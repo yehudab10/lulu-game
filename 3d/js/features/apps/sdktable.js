@@ -27,6 +27,7 @@ export const PERMS = {
     record: { name: "Your record", icon: "badge", line: "Stars, licence points, tickets and what you owe City Hall." },
     property: { name: "Your property", icon: "home", line: "The homes and shops you own." },
     progress: { name: "Your progress", icon: "trophy", line: "Badges and your standing in town." },
+    work: { name: "Your work", icon: "jobs", line: "The jobs you hold, your shift, and your calls and pay today. Looking only." },
 };
 
 export const SDK_ROWS = [
@@ -56,6 +57,11 @@ export const SDK_ROWS = [
     { name: "property.homes", min: 0, max: 0, perm: "property", since: 1, gives: "list of { id, address, town, kind, rooms, owed }", doc: "The homes she owns, and what is left on each mortgage.", eg: "for each h in property.homes() do" },
     { name: "property.shops", min: 0, max: 0, perm: "property", since: 1, gives: "list of { id, name, town, kind, how, missed }", doc: "The shops she runs.", eg: "for each s in property.shops() do" },
     { name: "me.progress", min: 0, max: 0, perm: "progress", since: 1, gives: "{ badges, badgesTotal, standing, rung }", doc: "Her badges and her standing in town.", eg: "text me.progress().standing" },
+    // — her work (roadmap 64: features/careers gives the code, careers/apps.js) —
+    { name: "job.roles", min: 0, max: 0, perm: "work", since: 1, gives: "list of { role, name, rank, rankName, place, days, onShift }", doc: "The jobs she holds. rank goes 1 to 5; place is her workplace on the Map (map.ping it); days since she joined.", eg: "for each j in job.roles() do" },
+    { name: "job.shift", min: 0, max: 0, perm: "work", since: 1, gives: "{ role, place, calls, done, endsIn } or nothing", doc: "Her shift right now: how many calls, how many done, seconds left. Nothing when she's off.", eg: "if job.shift() then" },
+    { name: "job.calls", min: 0, max: 0, perm: "work", since: 1, gives: "list of { id, kind, name, done, now, far, place }", doc: "The calls on her shift. now: the one she's on (far: metres to it). place: a Map place, or nothing for a house call.", eg: 'for each c in list.where(job.calls(), "done", false) do' },
+    { name: "job.ledger", min: 0, max: 0, perm: "work", since: 1, gives: "{ shifts, paid, cap, capLeft }", doc: "Her shifts and job pay today, and how much more the jobs can pay today. Looking only.", eg: 'text job.ledger().capLeft .. " left today"' },
     // — the few things an app can DO: only from her own press, one a press —
     { name: "map.ping", min: 1, max: 1, perm: "map", act: true, since: 1, gives: "true or false", doc: "Put her ping on a place (the same ping as her Map's).", eg: "map.ping(p.id)" },
     { name: "map.clear", min: 0, max: 0, perm: "map", act: true, since: 1, gives: "nothing", doc: "Take her ping off.", eg: "map.clear()" },

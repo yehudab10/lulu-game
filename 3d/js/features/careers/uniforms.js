@@ -1,0 +1,83 @@
+// features/careers/uniforms.js — what a uniform ADDS to her figure (golden rule 12: a uniform is drawn, not a recolour):
+// the cop's cap + badge + shoulder radio + duty belt, the nurse's stethoscope + name badge + the red bag in her hand,
+// the farmer's straw hat + the bib of her overalls + work gloves.
+// Each is the `acc` piece of the role's uniform (roles/<id>.js › uniform, shape "career_<id>") and is built by clothes'
+// own shape kit (clothes/wear.js › ACC_SHAPES: one merged, vertex-coloured mesh per limb) — so a friend who sees her
+// outfit id draws exactly the same thing, nothing extra sent.
+// Body-local metres: y up, she faces +z; an arm's parts hang from the shoulder (the hand is 0.44 m down).
+import { ACC_SHAPES } from "../clothes/wear.js";
+
+const GOLD = "#F2C230", DARK = "#15161C";
+
+ACC_SHAPES.set("career_cop", (p, K) => {
+    const c = p.color, body = [];
+    // the cap: a band round her head, the soft crown above it, a stiff peak, the shield in front
+    body.push(K.part(K.cyl(0.238, 0.232, 0.062, 20), K.shade(c, 0.7), { y: 1.748, z: -0.012 }));
+    body.push(K.part(K.sph(1, 18, 10), c, { y: 1.80, z: -0.018, sx: 0.262, sy: 0.062, sz: 0.262 }));
+    body.push(K.part(K.cyl(0.2, 0.2, 0.014, 18), DARK, { y: 1.722, z: 0.17, sx: 1, sz: 0.62, rx: 0.2 }));
+    body.push(K.part(K.cyl(0.036, 0.03, 0.012, 6), GOLD, { y: 1.772, z: 0.232, rx: Math.PI / 2 }));
+    // the badge on her chest (a shield: a disc and a point), the name bar under it
+    body.push(K.part(K.cyl(0.03, 0.03, 0.012, 10), GOLD, { x: 0.085, y: 1.2, z: 0.166, rx: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.0, 0.026, 0.03, 4), GOLD, { x: 0.085, y: 1.168, z: 0.166, rx: Math.PI, sz: 0.4 }));
+    body.push(K.part(K.box(0.07, 0.014, 0.008), "#E8ECF4", { x: -0.085, y: 1.2, z: 0.166 }));
+    // the radio on her left shoulder, its curly wire down to the belt
+    body.push(K.part(K.box(0.05, 0.085, 0.034), DARK, { x: -0.15, y: 1.3, z: 0.1, rz: 0.2 }));
+    body.push(K.part(K.cyl(0.005, 0.005, 0.07, 5), DARK, { x: -0.164, y: 1.37, z: 0.1 }));
+    // the duty belt, its buckle, the notebook pouch
+    body.push(K.part(K.tor(0.215, 0.022, Math.PI * 2, 6, 22), DARK, { y: 0.985, rx: Math.PI / 2, sz: 0.86 }));
+    body.push(K.part(K.box(0.05, 0.04, 0.012), GOLD, { y: 0.985, z: 0.2 }));
+    body.push(K.part(K.box(0.07, 0.085, 0.04), DARK, { x: 0.19, y: 0.95, z: 0.07 }));
+    return { body };
+});
+
+ACC_SHAPES.set("career_nurse", (p, K) => {
+    const c = p.color, body = [], armL = [];
+    // the stethoscope round her neck: the tube, two ear pieces up, the silver disc on her chest
+    body.push(K.part(K.tor(0.108, 0.012, Math.PI * 2, 6, 20), DARK, { y: 1.325, rx: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.011, 0.011, 0.19, 6), DARK, { x: 0.05, y: 1.235, z: 0.128, rz: 0.2, rx: -0.16 }));
+    body.push(K.part(K.cyl(0.011, 0.011, 0.19, 6), DARK, { x: -0.05, y: 1.235, z: 0.128, rz: -0.2, rx: -0.16 }));
+    body.push(K.part(K.cyl(0.032, 0.032, 0.016, 12), "#CFD8DC", { y: 1.13, z: 0.168, rx: Math.PI / 2 }));
+    // the name badge on a clip, a pen in the pocket
+    body.push(K.part(K.box(0.062, 0.078, 0.008), "#FFFFFF", { x: 0.1, y: 1.15, z: 0.158 }));
+    body.push(K.part(K.box(0.062, 0.02, 0.01), "#1E88E5", { x: 0.1, y: 1.178, z: 0.16 }));
+    body.push(K.part(K.cyl(0.006, 0.006, 0.07, 5), "#1565C0", { x: -0.1, y: 1.2, z: 0.16 }));
+    // the red bag in her left hand: the body, the handle, the white cross
+    armL.push(K.part(K.box(0.1, 0.17, 0.26), c, { x: 0.07, y: -0.6, z: 0.02 }));
+    armL.push(K.part(K.tor(0.055, 0.011, Math.PI, 5, 10), K.shade(c, 0.6), { x: 0.07, y: -0.515, z: 0.02, ry: Math.PI / 2 }));
+    armL.push(K.part(K.box(0.012, 0.03, 0.1), "#FFFFFF", { x: 0.124, y: -0.6, z: 0.02 }));
+    armL.push(K.part(K.box(0.012, 0.1, 0.03), "#FFFFFF", { x: 0.124, y: -0.6, z: 0.02 }));
+    return { body, armL };
+});
+
+ACC_SHAPES.set("career_farmer", (p, K) => {
+    const c = p.color, body = [], armR = [], armL = [];
+    // the straw hat: a wide brim, a round crown, a red band
+    body.push(K.part(K.cyl(0.4, 0.42, 0.018, 22), c, { y: 1.742, z: -0.01 }));
+    body.push(K.part(K.sph(1, 16, 10), K.lift(c, 0.12), { y: 1.775, z: -0.015, sx: 0.238, sy: 0.125, sz: 0.238 }));
+    body.push(K.part(K.cyl(0.24, 0.242, 0.04, 20), "#C0392B", { y: 1.765, z: -0.015 }));
+    // the bib of her overalls over the plaid: the panel, two straps, two brass buttons
+    body.push(K.part(K.box(0.2, 0.2, 0.012), "#3F5F8A", { y: 1.12, z: 0.163 }));
+    for (const s of [-1, 1]) {
+        body.push(K.part(K.box(0.034, 0.22, 0.012), "#3F5F8A", { x: s * 0.075, y: 1.29, z: 0.148, rx: -0.2 }));
+        body.push(K.part(K.sph(0.014, 8, 6), "#E8C766", { x: s * 0.075, y: 1.205, z: 0.172 }));
+    }
+    // work gloves
+    armR.push(K.part(K.sph(1, 10, 8), "#D9A441", { y: -0.455, sx: 0.07, sy: 0.085, sz: 0.07 }));
+    armL.push(K.part(K.sph(1, 10, 8), "#D9A441", { y: -0.455, sx: 0.07, sy: 0.085, sz: 0.07 }));
+    return { body, armR, armL };
+});
+
+ACC_SHAPES.set("career_clerk", (p, K) => {
+    const c = p.color, body = [];
+    // the lanyard: round her neck, two straps down to the badge (a photo, a blue bar), a clip
+    body.push(K.part(K.tor(0.106, 0.01, Math.PI * 2, 5, 18), c, { y: 1.325, rx: Math.PI / 2 }));
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.014, 0.26, 0.008), c, { x: s * 0.035, y: 1.2, z: 0.15, rz: s * 0.14, rx: -0.16 }));
+    body.push(K.part(K.box(0.085, 0.11, 0.008), "#FFFFFF", { y: 1.03, z: 0.178 }));
+    body.push(K.part(K.box(0.04, 0.045, 0.01), "#D7B899", { x: -0.014, y: 1.045, z: 0.18 }));
+    body.push(K.part(K.box(0.085, 0.022, 0.01), "#1565C0", { y: 0.985, z: 0.18 }));
+    // the pencil behind her ear
+    body.push(K.part(K.cyl(0.008, 0.008, 0.17, 6), "#FBC02D", { x: 0.2, y: 1.6, z: 0.05, rx: Math.PI / 2 - 0.25 }));
+    body.push(K.part(K.cyl(0.0, 0.008, 0.024, 6), "#3E2723", { x: 0.2, y: 1.58, z: 0.14, rx: Math.PI / 2 - 0.25 }));
+    // elbow patches on the cardigan
+    return { body, armR: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })], armL: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })] };
+});

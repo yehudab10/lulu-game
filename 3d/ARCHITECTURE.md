@@ -1207,6 +1207,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
+| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -4983,7 +4984,7 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
   comes into view, ≤ 1 per 15 s). A visitor's animals are drawn in the pen beside hers, both names on the gate's board,
   and leave when she does. Not kept by the relay (no server change). Measured in `farmmp`: a whole two-player visit ≤ 5
   messages a player.
-- **Hooks for the farmer career** (`ci/careers` §6.10 — not built): `ctx.farm.plots()` · `.stand` · `.sold()` · `.at()`.
+- **Hooks for the farmer career** (`ci/careers` §6.10 — BUILT 2026-12-13, `features/careers/farmwork.js`): `ctx.farm.plots()` · `.stand` · `.at()` · the live copy (`debug.live.L.spot`) · `live.js › YANKEL_ROWS` (rows in Yankel's menu). The eggs keep their own 20-a-day cap (`.sold()`); the crops are paid through careers' 500-a-day cap.
 - Tests: `farmrules` · `farm` (`FARM_SHOTS=1` [+ `FARM_UPRIGHT=1`, `FARM_TIER=low`] → `3d/docs/qa/farm-*.png`) · `farmmp`.
 
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
@@ -5039,3 +5040,74 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
 - **Tests**: `petsrules` (Node) · `petskit` (the studio) · `pets` (played: service, car, foot, fetch, tricks over days,
   species, Dina, the app brake, waits, home, phone) · `petsmp` (two players) · `petspics` (the picture set in Midwood,
   each with an in-frame check). Pictures: `3d/docs/qa/pets-*.png`.
+
+## Careers (`features/careers/`, roadmap 64, `ci/careers`)
+Become anyone (the owner 2026-12-07; plan + the 19 approved decisions: `3d/docs/next/ci-careers.md`). ONE engine; a role is
+a data row in `roles/<id>.js` (collected in `roles/index.js`, each with its `stage`): `home` { spot (a `ctx.town.spot`
+name), room (an interiors id), hot (the desk ✋ careers wraps), who } · `need` · `examFee / examPass / examRounds /
+examLines` · `ranks` (5 names + titles) · `shift` { mins, calls } · `pay` (5 bands) · `uniform` (clothes pieces) ·
+`calls` [{ id, emoji, name, min rank, at, who, ask, opts: [{ t, q, say, fact, envelope }], stances?, then? }] · `L`.
+`data.js` (SWITCH per stage, CAREER_DAY 500, PER_ROLE_DAY 2, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node:
+`careersrules`): `planShift(role, rank, seed)` (a reload never re-rolls), `quality`, `payFor`, `capPay`, `nextRank`,
+strikes / suspend / join / quit / `canJoin` / `canShift`, `office`, and the five fairness rules as `canAct(actor,
+target, action)` (stage 5 uses it). `engine.js`: `f.careers` (cleaned once per object: broken = no roles), the day's
+ledger in earn's save (`f.earn.career` { d, n, coins, by }), `startShift` (uniform on: `ctx.clothes.give/wear`, her
+outfit kept in the shift), `target()` (homes' doors sorted by id, seeded per call + leg; the home spot to clock out),
+`runCall` (core/dialog `choose`; the envelope → `payCareer` inside the cap or I.A. → `strike` + `ctx.law.addWarrant`),
+`endShift` (pay through earn's `payJob` — its 🌅 first job a day applies — SP, `nextRank` + the rank-up line; her clothes
+back via `restoreSoon`, never mid-chase: a change then would be purpose's disguise), a `hud` hook (the clock, the chip
+`H.OBJ.timed`, the beacon `careers:call`, arriving on foot; abroad / Shabbos end it in any state; a chase = a strike
+"seen" + the end; leaving town ends it), `law:arrest` (public roles suspended 3 d) + `law:verdict` (a charge weighted ≥ 3
+= a strike 2 in every role). `desks.js`: on `interior:enter` wraps the role's desk ✋ (`h._careers`): a menu [the role's
+row · 💬 Something else (the desk's own action) · Not now]; the gates' one lines; the exam (3 rounds seeded by the day,
+`K.force.exam` for tests), `licence()` (the wait, `ctx.purpose.reference()` guarded). `work.js`: a `JOB_EXTRAS` card in
+📱 💼 Jobs. `apps.js`: the "Your work" rows for apps (`job.roles` / `job.shift` / `job.calls` / `job.ledger`; their
+facts in `apps/sdktable.js`, the code `engine.js › app*`, added through `ctx.apps.sdk.add` on boot; empty when off).
+Events `careers:role` / `careers:shift` / `careers:call`. Test knobs `ctx.careers.debug.K` { clock, force:
+{ shabbos, abroad, exam, pick, sting, conn }, quiet }. Tests `careersrules`, `careers1`.
+**A call is STAGED** (`scene.js`, golden rule 12; the engine only asks it three things through `engine.js › STAGE`: `who()` →
+the person for the dialogue's face + the two-shot, `picked(def, opt)`, `done(def, q)`, + `wait()` = hold ≤ 1.5 s while the
+caller isn't built). A call's `stage` in its role file: `cast` (woman / man / kid / bubbe → `CAST` models, a seeded look
+per shift + call), `idle` (gestures he cycles while he waits, core/people `GESTURES`), `prop` (`PROPS`: box / keys / notes /
+chair / dominoes / napkins, the pulled-over `car`, or on him: balloon / thumb / bruise), `sit` / `lie` + `up` (he sits up
+on a good pick), `lulu` { well, okay, bad } = HER gesture, `follow` + `then` (the lost boy walks at her side, his mother
+waits at the second door). Built when she's within 85 m (nobody pops), on the GROUND 1.45 m beside her spot (`placeOf`: a
+stoop is a raised slab), moved once off a tree / bench / parked car (`settle` over the town's colliders), dropped 46 m
+behind her and at the shift's end. The beacon hides within 9 m of a staged caller. **Uniforms are drawn** (`uniforms.js`):
+each role's `acc` piece has a `shape` ("career_cop" / "career_nurse") registered in clothes' `ACC_SHAPES`
+(`clothes/wear.js`: name → fn(piece, kit) → { body, armR, armL } parts — the one hook careers added there).
+`careerspics` takes the pictures (`PICS_PART`, `PICS_CALLS=role:call,…`, `PICS_WIDE=1`).
+**The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
+name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
+beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage
+0–3 / ripe / wet / thirsty / q; `canPlant` · `plant` · `water` · `harvest` · `harvestSp` (the first of a real day) ·
+`marketPrice(crop, dateKey)` (seeded: one price for everyone) · `priceNow` (her dip) · `quote` · `sell(F, now, dateKey,
+room)` (whole units inside the cap's room) · `toWire` / `fromWire` (12 beds, ≤ 24 characters). `farmwork.js` builds one
+group under the farm's LIVE copy (`ctx.farm.debug.live.L.spot.obj`: the farm's own metres, gone with its chunk): six
+InstancedMeshes (leaf / stem / fruit / disc / wet soil / stake tag) redrawn only when `bedStates()` changes or a job
+animates, 12 mark sprites (a canvas atlas: seedling / drop / basket), her crates, the counter's crates, the price board
+(a canvas, redrawn on a new date). ONE ✋ spot (`bedSpot`, `ctx.foot.addSpot`): the nearest bed of hers that wants
+something → `work(i, kind, crop)`, a `ctx.foot.script` (two stops along the bed on her side: walk, gesture `dig` / `spray`
+/ `take`, `ctx.foot.pose(14 | 12)` for other players, the tool on her arm, `anim.k` brings the plants up / takes them
+off); the RULE is applied when the script finishes (`apply`: seeds through `wallet.spend`, `addSp`), a cut-short script
+changes nothing. Yankel: `farm/live.js › YANKEL_ROWS` (the hook careers added there: fn → [{ label, run → a line }]) —
+the lease (`hire("farmer")` + `payLease`), the crates (`sell` → `payCareer` → the counter). Work clothes: `dressFor` /
+`undress` (exported from the engine) with her outfit kept in `W.dress`, off 2.5 s after she leaves the grounds. Other
+players: `ctx.mp.event("farmer", { w })` when she arrives / changes something (≥ 30 s apart; a newcomer's event makes
+her answer once) → `W.guests` → drawn on the beds she doesn't use, counted down from bed 12. Events `careers:farm` { a:
+lease | plant | water | pick | sell }. Test knobs `debug.farm.W.force` { rest, crop }. Test `careersfarm` (+ pictures with
+`--shots`).
+**The clerk** (`roles/clerk.js` · `clerkshift.js`; `SWITCH.clerk`): an INDOOR shift. `engine.js › INDOOR[roleId]` = async
+(rt, role, opts) run by the desk's "Start my shift" (`desks.js › business`, now exported and given the speaker's name in
+`opts.name`) right after `startShift`; `K.indoor` is true while it runs, and the engine's hud hook ends any indoor shift it
+finds with `K.indoor` false (a reload). The runner: `rt.lock`, her figure behind the counter of the window with no clerk
+(`rt.hots` › `win_*` without `who`), per call `rt.person("careerLine<i>", …)` walked up by its `post` callback, a form
+(`ClerkForm`: a paper + ruled lines + a stamp mark from a 3-frame canvas atlas), `rt.choose` with the person as `person`,
+her gesture (`stage.lulu[q]`) then `swing` with the stamp on her arm, the mark shown (`opt.stamp`: ok / no / odd),
+`pushResult(q)` (the engine's indoor twin of finishCall), the person walked off and removed from `rt.people`; `finally`
+puts her back, unlocks, `endShift`. Its own camera: a `hud` hook sets the view camera while `CK.shot` is set (the room's
+cameras have no room behind a counter). The job's row: `cityhall/lobby.js › addWindowHook(id, fn, 4, offer)` on all
+three windows — with `picked: false` (the only offer) the hook asks itself and returns false for "Something else".
+Test `careers2` (+ pictures with `--shots`).
+Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
+paramedic's ambulance calls, the bandage timing; the exam is still three picked questions (the desk's person asks them).

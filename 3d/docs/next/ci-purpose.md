@@ -283,7 +283,7 @@ Careers keeps no standing number of its own (power's rung + react's facts + the 
   town she's in.
 - A uniform never blocks and never grants: at purpose's doors it counts as everyday clothes; changing into one unseen is
   an ordinary change of clothes for the disguise.
-- Later (AGENTS §2b rows 65–67, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
+- Later (AGENTS §2b rows 66–68, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
   react) and a play-coin stock market. Purpose keeps no status number of its own, so it has nothing to dent. The résumé (stage 4)
   reads a scandal and shares live from their owners when they exist: a line, never a second copy.
 

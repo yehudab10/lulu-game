@@ -406,7 +406,7 @@ The Bureau only ever TAKES (a fine, a day's hold, a stay). Nothing pays: no rewa
 
 ### 15.7 Room for later (nothing built)
 
-- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 65–67 in AGENTS §2b — a secretary, scandals,
+- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 66–68 in AGENTS §2b — a secretary, scandals,
   a play-coin stock market where player businesses "go public"): if that market is ever built, a tip leaked by a
   secretary and traded on could be one more thing that feeds the Bureau's case, the way the Remote's traces do. Same
   rules: derived from that feature's own record, never a second copy; only her own trades; nothing pays.

@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-13 ──
     { id: "pets-type-name", date: "2026-12-13", kind: "small", emoji: "✏️", title: "Name your pet yourself",
         text: "Type any name for your pet at the pet shop or in your phone. Or tap the dice for an idea." },
+    { id: "careers-clerk", date: "2026-12-13", kind: "small", emoji: "🗂️", title: "Work a window at City Hall",
+        text: "Ask at any open window for a job. Pass the test, then it's you behind the glass: forms, a stamp, and the man with ticket 38." },
+    { id: "careers-farmer", date: "2026-12-13", kind: "big", emoji: "🚜", title: "Farm your own beds", where: "hw:farm",
+        text: "Rent two beds from Yankel at Kugel Acres. Plant, water them every day, pick, and sell your crates at his stand." },
+    { id: "careers-get-a-job", date: "2026-12-13", kind: "big", emoji: "💼", title: "Get a job",
+        text: "Join the force at the precinct or the nurses at the hospital: a test, a uniform, and real calls at people's doors. Work your way up." },
     // ── 2026-12-11 ──
     { id: "pets-kvetch-fetch", date: "2026-12-11", kind: "big", emoji: "🐾", title: "Kvetch & Fetch is open", where: "petstore:midwood",
         text: "A pet shop on Avenue J and in Lakewood. Adopt a dog, a cat, a rabbit or a parrot and it comes along with you." },

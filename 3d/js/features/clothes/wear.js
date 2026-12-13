@@ -105,9 +105,15 @@ function coatParts(p, shirt) {
     }
     return out;
 }
+/** Shapes another feature brings (a uniform's cap + badge: features/careers): shape name → fn(piece, kit) →
+ *  { body?, armR?, armL? } of part()s. Registered at import, the same on every screen (a friend's outfit id draws it). */
+export const ACC_SHAPES = new Map();
+const KIT = { part, sph, box, cyl, tor, shade, lift };
 /** Parts of an accessory, by where they sit: { body: [...], armR: [...], armL: [...] }. */
 function accParts(p) {
     const c = p.color, out = { body: [], armR: [], armL: [] };
+    const extra = ACC_SHAPES.get(p.shape);
+    if (extra) { const r = extra(p, KIT) || {}; return { body: r.body || [], armR: r.armR || [], armL: r.armL || [] }; }
     if (p.shape === "shades") {
         for (const s of [-1, 1]) out.body.push(part(sph(1, 12, 8), c, { x: s * 0.074, y: 1.565, z: 0.188, sx: 0.07, sy: 0.054, sz: 0.022 }));
         out.body.push(part(box(0.05, 0.012, 0.012), shade(c, 0.7), { y: 1.578, z: 0.205 }));

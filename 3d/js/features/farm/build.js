@@ -4,7 +4,7 @@
 // `buildFarm()` → { group, solid: [[x, z, r, kind]…], lamps: [[x, y, z]…], plates: { id: uv rect } }.
 import * as THREE from "three";
 import { Geo } from "./geo.js";
-import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT } from "./data.js";
+import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN } from "./data.js";
 import { PLATES } from "./herd-data.js";
 
 // ── the painted signs: one 1024² canvas, regions in pixels [x, y, w, h] (y from the top) ──────────────────────────
@@ -96,7 +96,7 @@ function atlas() {
     });
     { const R = AT.feed; board(g, R, "#d8362b", "#7a1a12", 1); paint(g, "FEED", R[0] + 128, R[1] + 34, 44, "#fff6dc", 6, 900); paint(g, "1 coin a handful", R[0] + 128, R[1] + 72, 22, "#fff6dc", 8, 700); }
     { const R = AT.zoo; board(g, R, "#fbf3dc", "#7a5230", 1); paint(g, "PETTING ZOO", R[0] + 128, R[1] + 36, 32, "#3f5a2a", 9, 900); paint(g, "be nice. they talk.", R[0] + 128, R[1] + 70, 18, "#6b5a3a", 10, 700); }
-    { const R = AT.plots; board(g, R, "#fbf3dc", "#7a5230", 2); paint(g, "THE PLOTS", R[0] + 192, R[1] + 44, 46, "#5a2a16", 12, 900); paint(g, "resting this season. like me.  — Yankel", R[0] + 192, R[1] + 92, 19, "#6b5a3a", 13, 700); }
+    { const R = AT.plots; board(g, R, "#fbf3dc", "#7a5230", 2); paint(g, "THE PLOTS", R[0] + 192, R[1] + 44, 46, "#5a2a16", 12, 900); paint(g, typeof PLOTS_SIGN.line === "function" ? PLOTS_SIGN.line() : PLOTS_SIGN.line, R[0] + 192, R[1] + 92, 19, "#6b5a3a", 13, 700); }
     { const R = AT.pen; board(g, R, "#fbf3dc", "#7a5230", 2); paint(g, "THIS PEN: FREE", R[0] + 192, R[1] + 44, 40, "#5a2a16", 14, 900); paint(g, "your animals could live here. ask Yankel.", R[0] + 192, R[1] + 92, 18, "#6b5a3a", 15, 700); }
     { const R = AT.goats; board(g, R, "#fbf3dc", "#7a5230", 2); paint(g, "THE GOATS", R[0] + 128, R[1] + 42, 34, "#5a2a16", 16, 900); paint(g, "do not lend them money", R[0] + 128, R[1] + 90, 18, "#6b5a3a", 17, 700); }
     { const R = AT.pond; board(g, R, "#fbf3dc", "#7a5230", 2); paint(g, "DUCKS ONLY", R[0] + 192, R[1] + 44, 46, "#2f5f7a", 18, 900); paint(g, "you know who you are", R[0] + 192, R[1] + 92, 20, "#6b5a3a", 19, 700); }

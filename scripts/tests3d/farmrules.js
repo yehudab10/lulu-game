@@ -16,7 +16,7 @@ module.exports = {
     const imp = f => import(url.pathToFileURL(path.join(base, f)).href);
     const R = await imp("rules.js"), D = await imp("data.js"), P = D.PEN;
 
-    t.check("ON for the web; THE iPHONE-APP BRAKE is off in the source (flipping it is the owner's call)", D.SWITCH.on === true && D.SWITCH.app === false);
+    t.check("ON for the web AND in the iPhone app in the source (SWITCH.app true since 2026-12-13, the owner's word)", D.SWITCH.on === true && D.SWITCH.app === true);
     t.check("every kind has a price > 0, real days to grow, a cap", Object.values(P.kinds).every(K => K.price > 0 && K.growDays >= 1 && K.max >= 1 && K.max <= P.max));
     t.check("every kind has enough picked names for its cap, no doubles", Object.keys(P.kinds).every(k => P.names[k].length >= P.kinds[k].max && new Set(P.names[k]).size === P.names[k].length));
     t.check("the cap is small: ≤ 25 coins a real day, and a full pen can't even reach it by much", P.dayCap > 0 && P.dayCap <= 25 && P.kinds.chick.max * P.kinds.chick.eggs * P.eggPrice <= P.dayCap);

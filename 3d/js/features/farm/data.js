@@ -50,6 +50,9 @@ export const YARDS = {
 /** The 12 plots (the farmer career's — ci/careers §6.10; here they're empty tilled beds): 6 × 2, each w × d. */
 export const PLOTS = { cols: 6, rows: 2, w: 5.6, d: 6.2, x0: -50.2, z0: -44, gapX: 1.4, gapZ: 1.6 };
 export const SCARECROW = { x: -29.5, z: -36.4 };
+/** The second line of the board by the beds' gate. The farmer career (features/careers/farmwork.js) makes it a function:
+ *  read when the farm is built, so the board says the beds are for rent only where they are. */
+export const PLOTS_SIGN = { line: "resting this season. like me.  — Yankel" };
 /** Things the goats climb (sheep yard): [x, z, kind]. */
 export const CLIMB = [[-40, -12, "rock"], [-31, -2, "spool"], [-45, 0, "crates"], [-26, -16, "bales"]];
 /** The barn's stalls: [x centre, z centre, who sleeps there (herd id)] — a name plate over each. */

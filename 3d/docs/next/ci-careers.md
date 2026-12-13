@@ -315,6 +315,14 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **To players:** a player at a window may pick her window instead of the NPC's; she can only make it FASTER (skip the
   line) or warmer, never slower, never refuse what the rules give (§8.4).
 
+> **2026-12-13 — THE CLERK IS BUILT** (`roles/clerk.js`, `clerkshift.js`; `SWITCH.clerk` ON; test `careers2`; pictures
+> `3d/docs/qa/careers-clerk-*`). As built: the job is asked for at ANY open window (not only Mr. Stempler's — Permits is
+> the closed one some hours), the test is three picked questions for 40 (the stamping rhythm game is still to come, with
+> the other exams), the shift is her behind the glass of the window with the sign: six kinds of people in the line (the
+> boat permit, 27-B twice, Admiral Fishel, 400 cousins and a tuba, ticket 38, a complaint about Complaints), a form and
+> a stamp each. Still to come: the expediting fee, the coffee break behind the sign, the DMV's window 1 + the courthouse
+> clerk, the number machine on her word at rank 5, a player picking her window (stage 5: to the coordinator first).
+
 ### 6.6 🧑‍💼 Advisor — the mayor's office
 
 - **In:** **connections only**: power rung ≥ 3 OR a called-in react favour from City Hall OR purpose's reference + a
@@ -480,6 +488,16 @@ isn't paid). Nothing waits on her.
 >    20 a day), `ctx.farm.at()` (`toWorld` / `toLocal`). Add crop sales to Yankel's menu (`features/farm/live.js › talk`)
 >    rather than a second person at the stand, and keep ONE counter for what the stand pays. A blue tractor stands by the
 >    barn as scenery (`build.js › tractor`): swap it for the real ride.
+
+> **2026-12-13 — THE FARMER IS BUILT** (`roles/farmer.js`, `farming.js`, `farmwork.js`; `SWITCH.farm` ON; test
+> `careersfarm`; pictures `3d/docs/qa/careers-farm-*`). As built: the lease at Yankel's stand (150 a week, his own menu),
+> beds by rank, six crops with real-day growth + the once-a-day watering, Shabbos / Yom Tov pause, the day's market
+> (seeded by the world date) + her own dip, the stand as the one buyer, the SAME 500-a-day career cap, the straw hat +
+> overalls, the first harvest of a day → service points, other players see her beds. The work is animated (she walks the
+> row with the trowel / the can / the basket) and every crop is drawn on its bed. **Still to come from the text above:**
+> buying land through the realtor, the tractor ride (+ IMPEDING TRAFFIC), Glatt Mahal's produce buyer, her own player
+> shop's stock, the Sunday farmers' market, crows + the scarecrow from decor, the Co-op's shared beds (stage 5+),
+> `world.market` for apps. The board by the gate says "beds for rent. ask at the stand." where the career is on (`farm/data.js › PLOTS_SIGN`).
 
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
 
@@ -709,6 +727,26 @@ Each stage behind its own switch in `features/careers/data.js › SWITCH` (`?car
 | **4 — The town hall** | 🧑‍💼 **advisor** (to the NPC mayor at once), 📰 **reporter**, 🏛️ **the election + player mayors**, titles | `civic.mjs` (owner's word) |
 | **5 — Player law** | ⚖️ Player law setting, player cops / lawyers / DA / judges / nurses / clerks on players, reports + review | `civic.mjs` reports + lists |
 | **6 — Families + turf** | player families, opt-in turf | names + membership |
+
+**Stage 1 as built (2026-12-07, `features/careers/`, OFF until looked at).** The engine, 👮 cop and 🩺 nurse, as above,
+with these changes from the plan, each to come back in a **stage 1b** before stage 2: the academy is three drawn rounds at
+the precinct (radio codes, the line-up, the report: the DMV test's way) — the rest-area parking course comes back with the
+cruiser; a cop's shift is on foot at real doors (porch pirate, locked out, noise, a lost kid walked home, and from Officer
+up the traffic stop with react's four stances + the envelope) — the cruiser, the radar hour and underworld's bust-as-SP
+hook are 1b; a nurse's shift is house calls at real doors (fainted at a vort, Bubbe's "heart", the domino, "YOU again?",
+the purple thumb) — the ER bedside, the bandage timing and the paramedic's ambulance (roadmap 54) are 1b. 💼 Your work is
+a card in 📱 › 💼 Jobs (the app already there) rather than a row in 💬 Messages (decision 16's spirit: no new icon). Apps on
+the Kumquats get the "Your work" group (`work`) + four looking-only rows: `job.roles` / `job.shift` / `job.calls` /
+`job.ledger` (stage-1 shapes in `apps/sdktable.js`; careers gives the code in `careers/apps.js`; `job.cases` comes with stage 2).
+The owner said yes to these picks on 2026-12-08 ("Yes, all picks").
+
+**Taken over 2026-12-13** (a new session; the first stopped 2026-12-08). Stage 1 was text at a door with nobody there and a
+navy recolour for a uniform — not golden rule 12. Before it went ON: `scene.js` stages every call (a caller out front, props,
+gestures both ways, the lost boy at her side), `uniforms.js` draws the cap + badge + radio / the stethoscope + bag, the exam
+is asked by the desk's own person. ON since 2026-12-13 with the "Get a job" note. Known thin spots, for 1b: the exams are
+still picked questions; a caller who lies or sits is low in a sideways two-shot (the box covers him); the traffic stop's
+car stands where the walk meets the road, not at a measured curb. **Order changed by the owner (2026-12-11 / 13): the
+farmer (§6.10) is next, before stage 2.**
 
 ## 14. Where things live (for the builder)
 

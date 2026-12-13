@@ -393,6 +393,7 @@ let rampWas = false;
 function roadSign(s) {
     try { if (ctx.airport && ctx.airport.inside) return { kind: "place", glyph: "plane", name: "JFK International", sub: "Terminal 4½", frac: null }; } catch (e) { /* no airport */ }
     try { const r = ctx.exits && ctx.exits.inside; if (r) return { kind: "rest", glyph: "rest", name: String(r), sub: "Rest Area", frac: null }; } catch (e) { /* no rest areas */ }
+    try { const f = ctx.farm, p = f && f.on && ((ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos)); if (p && f.inside(p.x, p.z)) return { kind: "rest", glyph: "rest", name: "Kugel Acres", sub: "The farm", frac: null }; } catch (e) { /* no farm */ }
     const n = nextPlace(s);
     if (!n.kind) return { kind: "hw", name: "Highway", frac: null };
     const near = n.a < NEAR_M && !n.down, mi = n.a / 1609;
