@@ -9,6 +9,7 @@
 // CLOSING; the gavel; the judge rules by how the three went; her client cheers, nods or puts his head in his hands. In
 // Midwood, Abba is in the gallery. Then the lobby again: paid by rank inside the career cap.
 // A shift = one hearing (`indoor`): engine.js › INDOOR.lawyer. NPC cases only: nothing here acts on another player.
+import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { say as dlgSay, choose as dlgChoose } from "../../core/dialog.js";
 import { ui } from "../../core/uisfx.js";
@@ -29,10 +30,12 @@ const DEF_TABLE = [-1.95, 0, -0.35, Math.PI];
 const wide = () => innerWidth > innerHeight;
 const SHOTS = {
     lulu: () => (wide() ? [[-0.75, 1.55, -2.9], [-2.45, 0.92, -0.35], 40] : [[-0.7, 1.78, -3.2], [-2.3, 1.32, -0.35], 44]),
-    witness: () => (wide() ? [[1.7, 1.85, -2.6], [3.9, 1.3, -5.05], 34] : [[1.5, 2.1, -2.1], [3.9, 1.9, -5.05], 40]),
-    judge: () => (wide() ? [[0.35, 2.3, -3.4], [0, 2.25, -6.6], 26] : [[0.5, 2.4, -3.0], [0, 2.8, -6.6], 30]),
-    // the two of them at the defence table: her on her feet, her client beside her
-    pair: () => (wide() ? [[-2.5, 1.45, -3.1], [-2.6, 0.85, -0.35], 42] : [[-2.6, 1.8, -5.1], [-2.6, 1.15, -0.35], 44]),
+    // the witness, chest up: the stand's rail under her, the judge's bench a hint behind (room above her head for a word)
+    witness: () => (wide() ? [[2.55, 1.95, -3.55], [3.9, 1.5, -5.05], 34] : [[2.5, 2.1, -3.45], [3.9, 1.85, -5.05], 38]),
+    // the judge for the ruling: his head in the lower-middle, clear wall above it for the word
+    judge: () => (wide() ? [[0.3, 2.45, -3.3], [0, 2.95, -6.6], 30] : [[0.45, 2.5, -2.9], [0, 3.3, -6.6], 32]),
+    // the two of them after the ruling, from her right: side by side filling the frame, the wall behind (not the gallery)
+    pair: () => (wide() ? [[-0.9, 1.5, -2.6], [-2.35, 0.95, -0.35], 40] : [[-0.5, 1.6, -3.3], [-2.35, 1.22, -0.35], 44]),
 };
 const WORD = { well: "DISMISSED!", okay: "FINED!", bad: "GUILTY!" };
 
@@ -56,11 +59,14 @@ function caseDef(call, town, dice, onDone) {
         try { me.act(isObj ? "point" : (st.lulu && st.lulu[o.q]) || "gab"); } catch (e) { /* */ }
         if (isObj) {
             // OBJECTION! — on her feet, arm out, the word; the witness flinches, the judge looks over
-            try { word("OBJECTION!", "#D81B60", 1.2); ui("nope"); LW.stats.objections++; } catch (e) { /* */ }
-            await pause(0.75);
+            LW.pointing = true;
+            await pause(0.22);                              // (her arm is up before the word lands)
+            try { word("OBJECTION!", "#D81B60", 0.95, me.obj); ui("nope"); LW.stats.objections++; } catch (e) { /* */ }
+            await pause(1.1);
+            LW.pointing = false;
             if (gone()) return;
             try { api.shotOn("witness"); H.C.shot.cut(); H.cast.witness.act("flinch"); H.cast.judge.act("look"); } catch (e) { /* */ }
-            await pause(0.7);
+            await pause(0.8);
         } else {
             H.speaker = "lulu";
             await dlgSay("LULU", o.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H)));
@@ -100,7 +106,7 @@ function caseDef(call, town, dice, onDone) {
         await pause(0.5);
         try { H.gavelT = 0.45; api.sfx.gavel(); LW.shake = 1; } catch (e) { /* */ }
         await pause(0.25);
-        try { word(WORD[v], v === "well" ? "#2E7D32" : v === "okay" ? "#EF6C00" : "#C62828", 1.5); } catch (e) { /* */ }
+        try { word(WORD[v], v === "well" ? "#2E7D32" : v === "okay" ? "#EF6C00" : "#C62828", 1.5, H.cast.judge.obj); } catch (e) { /* */ }
         await pause(1.4);
         if (gone()) return;
         await dlgSay("THE JUDGE", pickOf(L.verdict[v], dice), { emoji: "👨‍⚖️", color: "#7E57C2", auto: 0, person: H.cast.judge });
@@ -108,8 +114,8 @@ function caseDef(call, town, dice, onDone) {
         H.speaker = "client";
         try {
             const cl = H.cast.client, me = H.cast.lulu;
-            if (cl) { cl.face(me.obj.position.x, me.obj.position.z, 1, 99); cl.act(v === "well" ? "hug" : v === "okay" ? "nod" : "facepalm"); }
-            me.face(cl.obj.position.x, cl.obj.position.z, 1, 99); me.act(v === "well" ? "clap" : v === "okay" ? "shrug" : "sigh");
+            if (cl) { cl.obj.position.set(-2.8, 0, -0.35); cl.face(me.obj.position.x, me.obj.position.z - 1.2, 1, 99); cl.act(v === "well" ? "hug" : v === "okay" ? "nod" : "facepalm"); }
+            me.face(cl.obj.position.x, cl.obj.position.z - 1.2, 1, 99); me.act(v === "well" ? "clap" : v === "okay" ? "shrug" : "sigh");
             LW.stood = true;
         } catch (e) { /* */ }
         await pause(0.6);
@@ -124,12 +130,18 @@ function caseDef(call, town, dice, onDone) {
         available: () => LW.active,
         hearings: [{ title: "legal aid, for the defence", steps }],
         // she's on her feet at the defence table (the scene seats "lulu" in the gallery by itself: moved here)
-        setup(H, api) { LW.stood = false; LW.shake = 0; api.place(H.cast.lulu, DEF_TABLE); H.onStand = true; H.seat.lulu = "petCounsel"; try { H.cast.lulu.update(0.01, { sit: false }); } catch (e) { /* */ } },
+        setup(H, api) { LW.stood = false; LW.shake = 0; LW.pointing = false; api.place(H.cast.lulu, DEF_TABLE); H.onStand = true; H.seat.lulu = "petCounsel"; try { H.cast.lulu.update(0.01, { sit: false }); } catch (e) { /* */ } },
         // (her client stands beside her; the gavel shakes the picture a little)
-        own: ["client"],
+        own: ["client", "lulu"],
         tick(H, dt) {
             const cl = H.cast.client;
             if (cl && cl.update) cl.update(dt, { talk: H.speaker === "client" });
+            // (her figure is the case's own: on her feet, talking when it's her line, her arm OUT while she objects)
+            const me = H.cast.lulu;
+            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu", sit: false });
+            // OBJECTION: her right arm thrown UP and out (it has to read in a chest-up shot), a small lean in
+            LW.armK = Math.max(0, Math.min(1, (LW.armK || 0) + (LW.pointing ? dt * 7 : -dt * 4)));
+            if (LW.armK > 0 && me && me.limbs) { const k = LW.armK * LW.armK * (3 - 2 * LW.armK), a = me.limbs.Arm_R, b = me.limbs.Body; if (a) { a.rotation.x = -2.55 * k; a.rotation.z = -0.5 * k; } if (b) b.rotation.x += 0.12 * k; }
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
         },
         shot: who => (view === "judge" ? SHOTS.judge() : view === "pair" ? SHOTS.pair() : who === "lulu" ? SHOTS.lulu() : who === "witness" ? SHOTS.witness() : who === "client" ? SHOTS.pair() : null),
@@ -138,16 +150,29 @@ function caseDef(call, town, dice, onDone) {
 }
 /** A beat of the scene (tests / pictures can stretch them: LW.force.slow). */
 const pause = s => new Promise(r => setTimeout(r, s * 1000 * (LW.force.slow || 1)));
-/** A comic WORD held on the picture for a beat (OBJECTION! · DISMISSED! · FINED! · GUILTY!): drawn letters, not a box. */
-function word(text, color, secs) {
+/** A comic WORD held on the picture for a beat (OBJECTION! · DISMISSED! · FINED! · GUILTY!): drawn letters, not a box.
+ *  It sits in the clear space ABOVE the head of whoever the shot is on (never over a face): the head's top is found on
+ *  the screen and the word goes above it; a head too near the top of the picture puts the word beside it instead. */
+const _hv = new THREE.Vector3(), _hb = new THREE.Box3();
+function word(text, color, secs, over = null) {
     try {
+        let top = 24, left = 50;
+        const cam = ctx.view && ctx.view.camera;
+        if (over && cam) {
+            _hb.setFromObject(over); _hv.set((_hb.min.x + _hb.max.x) / 2, _hb.max.y + 0.06, (_hb.min.z + _hb.max.z) / 2).project(cam);
+            const hx = (_hv.x + 1) * 50, hy = (1 - _hv.y) * 50, up = innerHeight > innerWidth, h = up ? 7 : 12;     // (the word's half height, % of the screen)
+            // (a long word needs the middle of a narrow screen: it never runs off an edge)
+            const lo = up ? 50 - Math.max(0, 9 - text.length) * 3 : 30, hi = 100 - lo;
+            if (hy - h * 1.4 >= 9) { top = hy - h * 1.25; left = Math.max(lo, Math.min(hi, hx)); }
+            else { top = Math.max(14, hy + h * 0.4); left = hx < 50 ? Math.min(78, hx + (up ? 34 : 26)) : Math.max(22, hx - (up ? 34 : 26)); }
+        }
         const el = document.createElement("div");
         el.className = "careers-word"; el.textContent = text;
-        el.style.cssText = `position:fixed;left:50%;top:27%;z-index:60;pointer-events:none;font:900 min(15vw,13vh)/1 "Fredoka","Baloo 2",system-ui,sans-serif;letter-spacing:.02em;color:${color};-webkit-text-stroke:.09em #fff;paint-order:stroke fill;text-shadow:0 .08em 0 rgba(43,27,46,.35);transform:translate(-50%,-50%) rotate(-7deg) scale(.2);opacity:0;transition:transform .22s cubic-bezier(.2,1.6,.4,1),opacity .15s;white-space:nowrap`;
+        el.style.cssText = `position:fixed;left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;z-index:60;pointer-events:none;font:900 min(13vw,13vh)/1 "Fredoka","Baloo 2",system-ui,sans-serif;letter-spacing:.02em;color:${color};-webkit-text-stroke:.09em #fff;paint-order:stroke fill;text-shadow:0 .08em 0 rgba(43,27,46,.35);transform:translate(-50%,-50%) rotate(-7deg) scale(.2);opacity:0;transition:transform .22s cubic-bezier(.2,1.6,.4,1),opacity .15s;white-space:nowrap`;
         document.body.appendChild(el);
         requestAnimationFrame(() => { el.style.opacity = "1"; el.style.transform = "translate(-50%,-50%) rotate(-7deg) scale(1)"; });
         setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translate(-50%,-50%) rotate(-7deg) scale(1.25)"; setTimeout(() => el.remove(), 260); }, secs * 1000 * (LW.force.slow || 1));
-        LW.stats.words++;
+        LW.stats.words++; LW.word = { text, top, left };
     } catch (e) { /* no document */ }
 }
 
