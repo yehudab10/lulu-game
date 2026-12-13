@@ -24,6 +24,7 @@ module.exports = {
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Pet Watcher" },
   save3d: SAVE3D(null),
   async run(t) {
+    process.env.ACCT_FAST = "1"; process.env.PETNAMES_CFG = '{"changeGapMs":0}';      // (the local relay: short gaps, a second name the same day)
     relay = await startRelay(PORT);
     setWallCap(8 * 60000);
     const pages = [];
@@ -79,7 +80,10 @@ async function body(t, pages) {
   t.check("on the ground on A's screen where it is on B's (within 1.5 m), sitting", P.clip === "sit" && Math.hypot(P.x - bw.x, P.z - bw.z) < 1.5, JSON.stringify({ P, bw }));
   await t.shot("A-sees-dog");
 
-  // ── TRICK ──
+  // ── TRICK ── (A gets out too: a one-time event goes to the players in the same place as B, as it does for real)
+  await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+  await A.until(`ctx.foot.phase === "walk"`, "A walking");
+  await A.until(`ctx.pets.netDebug().pups.some(p => p.letter === "s" && p.visible)`, "A (on foot now) still sees B's dog", 40000);
   const sent0 = await B.game(`ctx.pets.netDebug().sent`);
   await B.game(`(ctx.pets.world.doTrick(ctx.pets.world.activeRaw(), { id: "paw", name: "Paw", anim: "paw" }), true)`);
   await A.until(`ctx.pets.netDebug().pups.some(p => p.clip === "paw")`, "A sees the dog give its paw", 20000);
@@ -89,8 +93,6 @@ async function body(t, pages) {
   await A.frames(70);
 
   // ── PAT ──
-  await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
-  await A.until(`ctx.foot.phase === "walk"`, "A walking");
   await g(`(() => { const F = ctx.foot.debug.F, p = ctx.pets.netDebug().pups[0]; F.pos.set(p.x + 0.9, 0.05, p.z + 0.4); F.vel.set(0, 0, 0); return true; })()`);
   await A.frames(12);
   const lab = await g(`(ctx.foot.spots().map(s => { try { return s.pos && s.pos() ? (typeof s.label === "function" ? s.label() : s.label) : ""; } catch (e) { return ""; } }).find(l => /PET /.test(l || "")) || "")`);
@@ -106,6 +108,50 @@ async function body(t, pages) {
   t.check("… B's dog wiggles on B's screen", await B.game(`ctx.pets.world.W.comp.animal.clip === "happy"`));
   await A.frames(20);
   t.check("nobody was paid, nothing was taken", (await g(`ctx.pets.debug.coins()`)) === coinsA && (await B.game(`ctx.pets.debug.coins()`)) === coinsB && await B.game(`ctx.pets.mine().length === 1`));
+
+  // ── A TYPED NAME: B sees it at once; A sees the LIST name until the relay says yes, the typed one after ──
+  {
+    const tag = 100 + Math.floor(Math.random() * 899);
+    const nb = await B.game(`ctx.accounts.setName("Zippy_Babka${tag}")`), na = await g(`ctx.accounts.setName("Sunny_Kugel${tag}")`);
+    t.check("both take a username on the local relay", nb.ok === true && na.ok === true, JSON.stringify([nb, na]));
+    await A.until(`Object.values(${S}.peers).some(p => p.un)`, "A has B's name ticket", 30000);
+    const listName = (await pups())[0].name;
+    const seen = () => g(`(() => { const p = ctx.pets.netDebug().pups.find(q => q.sp === "dog" && q.look === "goofy"); return p ? { shown: p.shown, typed: p.typed, name: p.name } : null; })()`);
+    await B.page.route("**/pets/name", r => r.abort());                    // (the relay can't be asked yet)
+    const rn = await B.game(`ctx.pets.rename("p1", "  Sir   Wags ")`);
+    await B.frames(40); await A.frames(40);
+    const b1 = await B.game(`({ name: ctx.pets.active().name, seen: ctx.pets.active().nameSeen, wire: ctx.pets.wireNow()[0] })`), a1 = await seen();
+    t.check("B typed a name: on HER screen it is Sir Wags at once", rn.ok && rn.typed && b1.name === "Sir Wags", JSON.stringify([rn, b1]));
+    t.check("before the server's yes A still sees the LIST name (nothing typed rides the wire)", !b1.seen && !/~/.test(b1.wire) && a1 && a1.shown === listName && !a1.typed, JSON.stringify([b1, a1]));
+    await B.page.unroute("**/pets/name");
+    await B.game(`(ctx.pets.offerNames(), true)`);
+    await B.until(`ctx.pets.active().nameSeen`, "the relay says yes to B", 20000);
+    const b2 = await B.game(`ctx.pets.wireNow()[0]`);
+    t.check("after the yes the wire only says WHICH pet to ask about", /~1$/.test(b2) && !/wags/i.test(b2), b2);
+    await A.until(`ctx.pets.netDebug().pups.some(p => p.shown === "Sir Wags")`, "A sees the typed name (asked from the relay with B's ticket)", 30000);
+    const a2 = await seen();
+    t.check("after the yes A sees Sir Wags", a2 && a2.shown === "Sir Wags" && a2.name === listName, JSON.stringify(a2));
+    await g(`(() => { const F = ctx.foot.debug.F, p = ctx.pets.netDebug().pups[0]; F.pos.set(p.x + 0.9, 0.05, p.z + 0.4); F.vel.set(0, 0, 0); return true; })()`);
+    await A.frames(14);
+    const lab2 = await g(`(ctx.foot.spots().map(s => { try { return s.pos && s.pos() ? (typeof s.label === "function" ? s.label() : s.label) : ""; } catch (e) { return ""; } }).find(l => /PET /.test(l || "")) || "")`);
+    t.check("the ✋ by B's dog on A's screen says its typed name", /PET SIR WAGS/.test(lab2), lab2);
+    for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await A.frames(10); await t.shot(`typed-name-${w}x${h}`); }
+    await t.page.setViewportSize({ width: 960, height: 540 }); await A.frames(6);
+    // a patched client can't show a name the relay never passed: a wire that CLAIMS a typed name for a pet with none
+    const fake = await g(`(async () => { const N = await import("./js/features/pets/names.js"); const p = Object.values(${S}.peers).find(q => q.un); N.namesDebug().clear(); const who = { room: p.room || ctx.mp.roomPath(), rid: p.id, t: p.un }; N.lookup(who, 7); await new Promise(r => setTimeout(r, 2500)); return N.lookup(who, 7); })()`);
+    t.check("a pet number with no name on the relay: no typed name (the list name stays)", fake === null, String(fake));
+    // 🚩 A reports B's name: the pet's typed name is gone from A's screen at once
+    await g(`(() => { const p = Object.values(${S}.peers).find(q => q.un); ctx.accounts.report({ t: p.un, room: p.room || ctx.mp.roomPath(), rid: p.id }); return true; })()`);
+    await A.frames(10);
+    const a3 = await seen();
+    t.check("🚩 A reported B: B's pet is its list name on A's screen at once", a3 && a3.shown === listName, JSON.stringify(a3));
+    // a name the SERVER refuses (her game was patched past its own filter): back to the list name, one calm line
+    await B.game(`(() => { const p = ctx.pets.debug.S.list[0]; p.cn = "Stupid Dog"; p.cnOk = 0; ctx.pets.offerNames(); return true; })()`);
+    await B.until(`!ctx.pets.active().typed`, "the relay refuses it", 20000);
+    const b3 = await B.game(`({ name: ctx.pets.active().name, wire: ctx.pets.wireNow()[0], toast: [...document.querySelectorAll(".toast, .hud-toast, [class*=toast]")].map(e => e.textContent).join(" | "), log: ctx.pets.namesDebug().log.slice(-1)[0] })`);
+    t.check("a name the server refuses: her pet is its list name again, others never saw it", b3.name === listName && !/~/.test(b3.wire) && b3.log && b3.log.st === 200 && !b3.log.ok, JSON.stringify(b3));
+    t.check("… with one calm line", await B.until(`/can't be used/.test(document.body.innerText)`, "the calm line shows", 8000));
+  }
 
   // ── HELLO: two dogs ──
   await g(`(ctx.pets.adopt("dog", { look: "sausage", free: true }), true)`);

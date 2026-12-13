@@ -9,7 +9,8 @@
 //   • refused by the server → her pet goes back to its list name, with ONE calm line;
 //   • 🚩 a report on a player covers her pet's name (the relay counts it with the username's reports; on the reporter's
 //     screen the typed name is gone at once).
-// Routes (server/petnames.mjs): POST /pets/name { pid, sec, no, name } → { ok, name } | { ok: false, why, w }
+// Routes (server/petnames.mjs): POST /pets/name { pid, sec, no, name } → { ok, name } | { ok: false, why: "text" | "reported" (→ the list
+//                               name) | "wait" | "no" (→ it waits), w }
 //                               POST /pets/names { q: [[room, rid, ticket, no], …] } → { n: [name | null, …] }
 import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -18,15 +19,18 @@ import { req, call } from "../accounts/index.js";
 import { S, isOn } from "./index.js";
 import * as R from "./rules.js";
 
-const Q = { busy: new Set(), at: 0, cache: new Map(), queue: new Map(), hidden: new Set(), flushing: false, log: [] };
+const Q = { verified: false, busy: new Set(), at: 0, cache: new Map(), queue: new Map(), hidden: new Set(), flushing: false, log: [] };
 const now = () => Date.now();
 const roomKey = room => String(room || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 
 /** Offer every typed name that has no answer yet to the server (quietly; again later if it can't be asked). */
 export async function offer() {
     if (!isOn()) return;
+    // (once a session the names the relay already passed are offered AGAIN: the same name = yes again; names that were
+    //  reported away since answer "reported" — so she never believes others still see a name they don't)
+    const again = !Q.verified;
     for (const p of S.list.slice()) {
-        if (!p.cn || p.cnOk || Q.busy.has(p.id)) continue;
+        if (!p.cn || (p.cnOk && !again) || Q.busy.has(p.id)) continue;
         const text = p.cn, no = R.petNo(p);
         Q.busy.add(p.id);
         let r = { st: 0, j: null };
@@ -34,7 +38,8 @@ export async function offer() {
         Q.busy.delete(p.id);
         Q.log.push({ no, text, st: r.st, ok: !!(r.j && r.j.ok) });
         if (r.st !== 200 || !r.j) continue;                              // (can't be asked now: it waits)
-        if (r.j.ok && r.j.name === text) { if (R.nameAnswer(S, p.id, text, true)) { saveSoon(); emit("pets:named", { id: p.id, ok: true }); } }
+        Q.verified = true;
+        if (r.j.ok && r.j.name === text) { if (!p.cnOk && R.nameAnswer(S, p.id, text, true)) { saveSoon(); emit("pets:named", { id: p.id, ok: true }); } }
         else if (r.j.ok === false && (r.j.why === "text" || r.j.why === "reported")) {
             const list = R.listName(p);
             if (R.nameAnswer(S, p.id, text, false)) {
