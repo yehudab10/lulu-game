@@ -5105,8 +5105,10 @@ finds with `K.indoor` false (a reload). The runner: `rt.lock`, her figure behind
 (`ClerkForm`: a paper + ruled lines + a stamp mark from a 3-frame canvas atlas), `rt.choose` with the person as `person`,
 her gesture (`stage.lulu[q]`) then `swing` with the stamp on her arm, the mark shown (`opt.stamp`: ok / no / odd),
 `pushResult(q)` (the engine's indoor twin of finishCall), the person walked off and removed from `rt.people`; `finally`
-puts her back, unlocks, `endShift`. Its own camera: a `hud` hook sets the view camera while `CK.shot` is set (the room's
-cameras have no room behind a counter). The job's row: `cityhall/lobby.js › addWindowHook(id, fn, 4, offer)` on all
+puts her back, unlocks, `endShift`. Its own camera: a `hud` hook sets the view camera while `CK.shot` is set, from HER side of the glass
+(over her shoulder: her hands, the form, the stamp, the line's faces through the window; a small shake when the stamp
+lands). The whole line stands behind the one at the glass (`slot(win, k)`) and shuffles forward; she hangs a one-sided OPEN
+card over the hall's BACK IN 5 MINUTES sign for as long as she serves. The job's row: `cityhall/lobby.js › addWindowHook(id, fn, 4, offer)` on all
 three windows — with `picked: false` (the only offer) the hook asks itself and returns false for "Something else".
 Test `careers2` (+ pictures with `--shots`).
 Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
