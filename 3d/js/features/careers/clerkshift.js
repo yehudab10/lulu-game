@@ -68,15 +68,15 @@ function stampTexture() {
 }
 function makeForm(rt, hex, x, z) {
     const g = new THREE.Group(); g.name = "ClerkForm";
-    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.008, 0.4), rt.own(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.9 })));
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.008, 0.46), rt.own(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.9 })));
     g.add(paper);
     const ink = rt.own(new THREE.MeshBasicMaterial({ color: "#5D5D66" }));
     for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(k === 0 ? 0.16 : 0.22, 0.002, 0.012), ink); l.position.set(k === 0 ? -0.03 : 0, 0.006, -0.14 + k * 0.05); g.add(l); }
     const t = stampTexture().clone(); t.needsUpdate = true; t.repeat.set(1 / 3, 1);
-    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), rt.own(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })));
-    mark.rotation.x = -Math.PI / 2; mark.position.set(0.03, 0.012, 0.08); mark.visible = false;
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), rt.own(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })));
+    mark.rotation.x = -Math.PI / 2; mark.rotation.z = Math.PI; mark.position.set(0.0, 0.012, -0.03); mark.visible = false;
     g.add(mark); g.userData.mark = mark; g.userData.tex = t;
-    g.position.set(x, 1.11, z); g.rotation.y = 0.12;
+    g.position.set(x, 1.11, z); g.rotation.y = -0.1;
     rt.set.add(g);
     return g;
 }
@@ -92,6 +92,33 @@ function stampTool() {
 }
 
 // ── the shift ──
+/** Walk a room person to a spot (his `post` callback moves him; resolves when he's there). */
+function walk(rt, rec, x, z, speed = 1.5, faceTo = null) {
+    return new Promise(res => {
+        let t = 0;
+        rec.post = (p, dt) => {
+            t += dt;
+            const q = p.obj.position, dx = x - q.x, dz = z - q.z, m = Math.hypot(dx, dz);
+            if (m < 0.06 || t > 7 || rt.disposed) { rec.pose = {}; rec.post = null; if (faceTo) p.face(faceTo.x, faceTo.z, 1, 99); res(); return; }
+            const v = Math.min(m, speed * dt); q.x += dx / m * v; q.z += dz / m * v;
+            rec.pose = { walk: speed }; p.face(q.x + dx, q.z + dz, dt, 9);
+        };
+    });
+}
+/** The OPEN card she hangs over the BACK IN 5 MINUTES sign for as long as she serves (the sign itself is the hall's). */
+function openCard(rt, x, z) {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 160;
+    const g = c.getContext("2d");
+    g.fillStyle = "#2E7D32"; g.fillRect(0, 0, 256, 160); g.strokeStyle = "#FFFFFF"; g.lineWidth = 10; g.strokeRect(9, 9, 238, 142);
+    g.fillStyle = "#FFFFFF"; g.textAlign = "center"; g.font = "900 78px system-ui, sans-serif"; g.fillText("OPEN", 128, 92); g.font = "700 26px system-ui, sans-serif"; g.fillText("next, please", 128, 130);
+    const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+    // (one-sided, facing the lobby: from her chair she looks THROUGH it at the line, as through the back of any sign on glass)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.62), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.FrontSide })));
+    m.name = "ClerkOpen"; m.position.set(x, 1.45, z); m.scale.setScalar(0.001);
+    rt.set.add(m);
+    return m;
+}
+const slot = (win, k) => ({ x: win.x + (k ? 0.16 * (k % 2 ? 1 : -1) : 0), z: win.z - 0.12 + k * 0.82 });
 INDOOR[ID] = async function clerkShift(rt, r, o) {
     const sh = S().shift;
     if (!sh || sh.role !== ID) return;
@@ -101,41 +128,43 @@ INDOOR[ID] = async function clerkShift(rt, r, o) {
     if (!win) { endShift("walked"); return; }
     const cz = win.z - 0.95, me = rt.lulu.obj, was = { x: me.position.x, z: me.position.z, ry: me.rotation.y };
     K.indoor = true; rt.lock = true;
-    CK.shot = { rt, x: win.x, z: win.z, cz, k: 0 };
     try { await ensureModels(Object.values(MODEL)); } catch (e) { /* a missing model = that caller isn't drawn */ }
-    const done = [];
+    let card = null; const line = [];
     try {
         await rt.say(o.name || r.home.who, r.L.behind, o);
-        me.position.set(win.x, 0, cz - 0.78); me.rotation.y = 0;
+        if (rt.disposed) return;
+        me.position.set(win.x + 0.2, 0, cz - 0.62); me.rotation.y = -0.16;
+        CK.shot = { rt, x: win.x, z: win.z, cz, k: 0, shake: 0 };
+        // she turns the sign: OPEN goes up over "back in 5 minutes"
+        card = openCard(rt, win.x, cz + 0.11);
+        try { rt.lulu.act("reach"); ui("shutter"); } catch (e) { /* */ }
+        for (let k = 0; k <= 10; k++) { card.scale.setScalar(Math.max(0.001, (k / 10) * (1 + Math.sin(k / 10 * Math.PI) * 0.18))); await wait(rt, 0.03); }
         const dice = R.rng((sh.seed ^ 0x9e3779b9) >>> 0);
         const names = ["Katz", "Gross", "Weiss", "Stern", "Fried", "Adler", "Blum", "Roth"];
-        while (sh.i < sh.calls.length && !rt.disposed) {
-            const c = sh.calls[sh.i], def = r.calls.find(x => x.id === c.id);
-            if (!def) { pushResult("okay"); continue; }
-            const st = def.stage || {}, nm = names[Math.floor(dice() * names.length)], who = def.who.replace(/\{name\}/g, nm);
-            // he walks up from the lobby
-            const cast = MODEL[st.cast] || MODEL.man, pid = "careerLine" + sh.i;
-            const colors = { Top: TOPS[Math.floor(dice() * TOPS.length)], Shirt: TOPS[Math.floor(dice() * TOPS.length)], Bottom: BOTTOMS[Math.floor(dice() * BOTTOMS.length)], Hair: HAIRS[Math.floor(dice() * HAIRS.length)] };
+        // THE LINE: everyone she'll serve this shift is already standing there, one behind the other
+        for (let k = sh.i; k < sh.calls.length; k++) {
+            const def = r.calls.find(x => x.id === sh.calls[k].id), st = (def && def.stage) || {};
+            const nm = names[Math.floor(dice() * names.length)], who = def ? def.who.replace(/\{name\}/g, nm) : "Next";
+            const colors = { Top: TOPS[(k * 3 + Math.floor(dice() * 3)) % TOPS.length], Shirt: TOPS[(k * 5 + 1) % TOPS.length], Bottom: BOTTOMS[Math.floor(dice() * BOTTOMS.length)], Hair: HAIRS[(k * 2 + Math.floor(dice() * 2)) % HAIRS.length] };
+            const p0 = slot(win, k - sh.i);
             let rec = null;
-            try { rec = rt.person(pid, cast, { x: win.x + 0.9, z: win.z + 3.0, ry: Math.PI }, { name: who, colors, scale: st.cast === "kid" ? 0.84 : 1, pose: {}, collide: false, faceLulu: false }); } catch (e) { rec = null; }
-            const form = makeForm(rt, st.form || "#FFF59D", win.x - 0.05, cz + 0.12);
+            try { rec = rt.person("careerLine" + k, MODEL[st.cast] || MODEL.man, { x: p0.x, z: p0.z + 1.6, ry: Math.PI }, { name: who, colors, scale: st.cast === "kid" ? 0.84 : 1, pose: {}, collide: false, faceLulu: false }); } catch (e) { rec = null; }
+            line.push({ k, def, st, who, rec });
+            if (rec) walk(rt, rec, p0.x, p0.z, 1.3 + (k - sh.i) * 0.1, { x: win.x, z: cz - 0.8 });
+        }
+        while (sh.i < sh.calls.length && !rt.disposed) {
+            const L0 = line.find(x => x.k === sh.i);
+            if (!L0 || !L0.def) { pushResult("okay"); continue; }
+            const { def, st, who, rec } = L0;
+            // the line shuffles forward: he steps up to the glass, the others close up behind him
+            const moves = [];
+            for (const x of line) if (x.rec && x.k >= sh.i) { const p = slot(win, x.k - sh.i); moves.push(walk(rt, x.rec, p.x, p.z, 1.4, { x: win.x, z: cz - 0.8 })); }
+            await moves[0];
+            if (rt.disposed) break;
+            const form = makeForm(rt, st.form || "#FFF59D", win.x - 0.02, cz + 0.02);
             form.visible = false;
-            CK.cur = { rec, form, def };
-            if (rec) {
-                const goal = { x: win.x, z: win.z - 0.12 };
-                await new Promise(res => {
-                    let t = 0;
-                    rec.post = (p, dt) => {
-                        t += dt;
-                        const q = p.obj.position, dx = goal.x - q.x, dz = goal.z - q.z, m = Math.hypot(dx, dz);
-                        if (m < 0.08 || t > 6 || rt.disposed) { rec.pose = {}; rec.post = null; p.face(win.x, cz - 0.8, 1, 99); res(); return; }
-                        const v = Math.min(m, 1.5 * dt); q.x += dx / m * v; q.z += dz / m * v;
-                        rec.pose = { walk: 1.5 }; p.face(q.x + dx, q.z + dz, dt, 9);
-                    };
-                });
-                if (rt.disposed) break;
-                try { rec.p.act("place"); } catch (e) { /* */ }
-            }
+            CK.cur = { rec, form, def, line: line.filter(x => x.rec && x.k >= sh.i).length };
+            if (rec) { try { rec.p.act("place"); } catch (e) { /* */ } }
             await wait(rt, 0.35);
             form.visible = true; try { ui("pickup"); } catch (e) { /* */ }
             // while she reads it he acts his trouble out
@@ -151,32 +180,38 @@ INDOOR[ID] = async function clerkShift(rt, r, o) {
             if (pick == null || pick < 0 || pick >= order.length) {         // (she closes the window early: he shrugs and goes)
                 if (rec) { try { rec.p.act("shrug"); } catch (e) { /* */ } }
                 await rt.say(o.name || r.home.who, r.L.early, o);
-                leave(rt, rec, form, win);
+                form.removeFromParent();
                 break;
             }
             const opt = def.opts[order[pick]];
-            // her gesture, then the stamp comes down
+            // her gesture, then THE STAMP: her arm comes down, it lands with a thump, the counter jumps, the mark is on the form
             try { const g = st.lulu && st.lulu[opt.q]; if (g) rt.lulu.act(g); } catch (e) { /* */ }
-            await wait(rt, f ? 0.05 : 0.7);
+            await wait(rt, f ? 0.05 : 0.75);
             const arm = me.getObjectByName("Arm_R"), tool = arm ? stampTool() : null;
             if (tool) arm.add(tool);
             try { rt.lulu.act("swing"); } catch (e) { /* */ }
-            await wait(rt, f ? 0.05 : 0.32);
+            await wait(rt, f ? 0.05 : 0.3);
             const mk = form.userData.mark, kind = STAMP[opt.stamp] ? opt.stamp : "ok";
             form.userData.tex.offset.x = Object.keys(STAMP).indexOf(kind) / 3;
             mk.visible = true; CK.stats.stamps++;
-            try { ui(kind === "ok" ? "reward" : kind === "no" ? "nope" : "pick"); if (rt.particles) rt.particles.burst(form.position, [STAMP[kind][0], "#FFFFFF"], 8, 1.2, 0.03); } catch (e) { /* */ }
-            if (rec) { try { rec.p.act(opt.q === "well" ? "thanks" : opt.q === "bad" ? "facepalm" : "nod"); } catch (e) { /* */ } }
+            if (CK.shot) CK.shot.shake = 1;
+            form.userData.jump = 1;
+            try { if (ctx.usables && ctx.usables.sound) ctx.usables.sound("bounce"); ui(kind === "ok" ? "reward" : kind === "no" ? "nope" : "pick"); if (rt.particles) rt.particles.burst(form.position, [STAMP[kind][0], "#FFFFFF"], 10, 1.3, 0.035); } catch (e) { /* */ }
+            await wait(rt, f ? 0.05 : 0.45);
+            if (rec) { try { rec.p.act(opt.q === "well" ? "bow" : opt.q === "bad" ? "facepalm" : kind === "no" ? "no" : "nod"); } catch (e) { /* */ } }
             if (!f) await rt.say(who, opt.say, D);
             if (tool) tool.removeFromParent();
             if (opt.fact && ctx.react && ctx.react.did) { try { ctx.react.did("careers:" + def.id, { [opt.fact[1]]: 1 }, [], opt.fact[0]); } catch (e) { /* */ } }
-            pushResult(opt.q); CK.stats.served++; done.push(opt.q);
+            pushResult(opt.q); CK.stats.served++;
             leave(rt, rec, form, win);
-            if (sh.i < sh.calls.length && !f) { await wait(rt, 0.5); try { rt.bubbles.say(r.L.next[sh.i % r.L.next.length], me, 1.6); } catch (e) { /* */ } await wait(rt, 0.5); }
+            L0.rec = null;
+            if (sh.i < sh.calls.length && !f) { try { rt.bubbles.say(r.L.next[sh.i % r.L.next.length], me, 1.6); } catch (e) { /* */ } await wait(rt, 0.5); }
         }
     } catch (e) { console.error("[careers] clerk shift", e); }
     finally {
         CK.cur = null; K.indoor = false; CK.shot = null;
+        for (const x of line) if (x.rec) leave(rt, x.rec, null, win);          // (whoever is still in line goes back to the benches)
+        if (card) card.removeFromParent();
         if (!rt.disposed) { me.position.set(was.x, 0, was.z); me.rotation.y = was.ry; rt.lock = false; }
         const s2 = S().shift;
         if (s2 && s2.role === ID) endShift(s2.back ? "done" : "walked");
@@ -202,10 +237,10 @@ function gone(rt, rec) {
     if (rt.byId[rec.id] === rec) delete rt.byId[rec.id];
 }
 on("interior:leave", () => { CK.cur = null; CK.shot = null; });
-// 🎬 her window's own shot for the whole shift (the room's follow + talk cameras have no room behind a counter: sideways
-// they ended up over the ceiling): from the lobby, over the shoulder of whoever is at the glass — his back three-quarters,
-// the form on the counter between them, her face through the glass under the sign. Eased in; the room's camera is put
-// back the moment the shift ends (it is recomputed every frame anyway).
+// 🎬 her window's own shot for the whole shift, from HER side of the glass (she is the hero of her shift): over her
+// shoulder from behind the desk — her hands, the form on the counter, the stamp, and the line's FACES through the
+// window coming up to it. (The room's follow + talk cameras have no room behind a counter.) Eased in; a small shake when
+// the stamp lands; the room's camera is back the moment the shift ends (it is recomputed every frame anyway).
 const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
 hook("hud", dt => {
     const sh = CK.shot;
@@ -214,13 +249,17 @@ hook("hud", dt => {
     if (!cam) return;
     const up = innerHeight > innerWidth;
     sh.k = Math.min(1, sh.k + dt * 1.6);
-    const e = sh.k * sh.k * (3 - 2 * sh.k);
-    _eye.set(sh.x + (up ? 1.25 : 2.0), up ? 1.9 : 1.75, sh.z + (up ? 1.55 : 1.75));
-    _at.set(sh.x - (up ? 0.1 : 0.05), up ? 1.12 : 1.2, sh.cz - 0.2);
+    sh.shake = Math.max(0, sh.shake - dt * 4);
+    const e = sh.k * sh.k * (3 - 2 * sh.k), j = sh.shake * sh.shake * 0.035;
+    // (looking toward the lobby, +x is screen-LEFT: she sits left of the lens, the window opens to her right)
+    _eye.set(sh.x - (up ? 0.52 : 0.6), (up ? 2.05 : 1.8) + Math.sin(sh.rt.t * 60) * j, sh.cz - (up ? 1.24 : 1.2));
+    _at.set(sh.x + (up ? 0.14 : -0.05), up ? 1.08 : 1.18, sh.cz + (up ? 0.45 : 0.5));
     cam.position.lerp(_eye, e);
     if (e >= 1) cam.position.copy(_eye);
     cam.lookAt(_at);
-    if (cam.isPerspectiveCamera) { const f = up ? 56 : 44; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); } }
+    if (cam.isPerspectiveCamera) { const f = up ? 62 : 50; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); } }
+    // (the form hops when the stamp lands)
+    const fm = CK.cur && CK.cur.form;
+    if (fm && fm.userData.jump > 0) { fm.userData.jump = Math.max(0, fm.userData.jump - dt * 5); fm.position.y = 1.11 + Math.sin(fm.userData.jump * Math.PI) * 0.035; }
 });
-
 export const clerkDebug = { CK, label };

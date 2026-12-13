@@ -81,3 +81,20 @@ ACC_SHAPES.set("career_clerk", (p, K) => {
     // elbow patches on the cardigan
     return { body, armR: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })], armL: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })] };
 });
+
+ACC_SHAPES.set("career_lawyer", (p, K) => {
+    const c = p.color, body = [], armL = [];
+    // the white collar + its two points over the blazer, the lapels, a gold pin
+    body.push(K.part(K.tor(0.1, 0.022, Math.PI * 2, 6, 18), "#FFFFFF", { y: 1.335, rx: Math.PI / 2 }));
+    for (const s of [-1, 1]) {
+        body.push(K.part(K.box(0.05, 0.085, 0.012), "#FFFFFF", { x: s * 0.04, y: 1.275, z: 0.152, rz: s * 0.5, rx: -0.15 }));
+        body.push(K.part(K.box(0.05, 0.24, 0.012), K.shade("#1F2A44", 0.72), { x: s * 0.085, y: 1.17, z: 0.158, rz: s * 0.22, rx: -0.08 }));
+    }
+    body.push(K.part(K.sph(0.013, 8, 6), "#F2C230", { x: 0.105, y: 1.22, z: 0.17 }));
+    // the briefcase in her left hand: the body, the flap, the handle, two brass clasps
+    armL.push(K.part(K.box(0.085, 0.24, 0.34), c, { x: 0.065, y: -0.62, z: 0.02 }));
+    armL.push(K.part(K.box(0.09, 0.07, 0.345), K.shade(c, 0.78), { x: 0.065, y: -0.535, z: 0.02 }));
+    armL.push(K.part(K.tor(0.05, 0.011, Math.PI, 5, 10), K.shade(c, 0.6), { x: 0.065, y: -0.495, z: 0.02, ry: Math.PI / 2 }));
+    for (const z of [-0.09, 0.13]) armL.push(K.part(K.box(0.012, 0.03, 0.03), "#E8C766", { x: 0.112, y: -0.56, z }));
+    return { body, armL };
+});

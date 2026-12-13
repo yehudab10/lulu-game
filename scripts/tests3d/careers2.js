@@ -83,7 +83,7 @@ module.exports = {
       await pickOpt(/Start my shift/);
       // "You're behind the glass now. Next!" → the first of the line walks up → his form, his question
       const o = await opts(120);
-      const st = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position, w = rt.hots.find(h => /^win_/.test(h.id) && !h.who), cur = ${CK}.cur; return { on: ${C}.onShift(), lock: !!rt.lock, behind: me.z < w.z - 1.2 && Math.abs(me.x - w.x) < 0.3, acc: ctx.clothes.current().acc, n: ${D}.S().shift.calls.length,
+      const st = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position, w = rt.hots.find(h => /^win_/.test(h.id) && !h.who), cur = ${CK}.cur; return { on: ${C}.onShift(), lock: !!rt.lock, behind: me.z < w.z - 1.2 && Math.abs(me.x - w.x) < 0.4, acc: ctx.clothes.current().acc, n: ${D}.S().shift.calls.length,
         who: cur && cur.rec ? { d: Math.hypot(cur.rec.p.obj.position.x - w.x, cur.rec.p.obj.position.z - w.z), name: cur.rec.name } : null, form: !!(cur && cur.form && cur.form.visible && cur.form.parent) }; })()`);
       t.check(`on shift as a clerk: BEHIND the glass of the window with the sign, held there, the lanyard on (${JSON.stringify(st)})`, st.on === "clerk" && st.lock && st.behind && st.acc === "ck_lanyard" && st.n >= 3 && st.n <= 4);
       t.check("…the first of the line has walked up to her window, his FORM is on the counter", !!st.who && st.who.d < 0.6 && st.form);
