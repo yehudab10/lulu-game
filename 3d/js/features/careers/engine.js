@@ -206,8 +206,10 @@ export function target() {
         const from = home || herPos() || { x: 0, z: 0 };
         let c = doors.filter(d => { const m = Math.hypot(d.ap.x - from.x, d.ap.z - from.z); return m >= CALL.far[0] && m <= CALL.far[1]; });
         if (!c.length) c = doors;
-        const dice = R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (sh.leg * 104729)) >>> 0);
-        const d = c.length ? c[Math.floor(dice() * c.length)] : null;
+        const pickAt = (list, leg) => (list.length ? list[Math.floor(R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (leg * 104729)) >>> 0)() * list.length)] : null);
+        // (a second leg — the boy's own house — is never the door she found him at, nor its neighbour)
+        if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
+        const d = pickAt(c, sh.leg);
         const call = callDef(sh);
         if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };

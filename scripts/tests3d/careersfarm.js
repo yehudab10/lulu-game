@@ -103,7 +103,7 @@ module.exports = {
       const c0 = await coins();
       await g(`(${FW}.W.force.crop = "cucumber", true)`);
       await spotAct();
-      await t.frames(30);
+      await t.frames(SHOTS ? 62 : 30);
       t.check("she WORKS the bed (a foot script: her figure walks the row), the trowel in her hand", await g(`!!${FW}.W.job && ctx.foot.phase === "script" && !!ctx.foot.debug.F.lulu.obj.getObjectByName("Farmer_tool")`));
       t.check("…the straw hat went on for the work", await g(`ctx.clothes.current().acc === "farm_hat" && ctx.clothes.current().top === "farm_shirt"`));
       await shots("planting", 2);

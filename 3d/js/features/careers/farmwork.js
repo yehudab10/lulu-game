@@ -551,12 +551,21 @@ function drop() {
     }
     W.spot = null; W.G = null; W.inst = null; W.marks = []; W.crates = null; W.board = null; W.counter = null; W.anim.clear(); W.ghost.clear(); W.job = null; W.guests.clear();
 }
+// her work is the objective line at the farm (one put-away-able chip: the street's "find a car" has no business here)
+function chip(show) {
+    const n = show && rec() ? Array.from({ length: myBeds() }, (_, i) => wantOf(i)).filter(Boolean).length : -1;
+    const cr = FM.crateCount(F());
+    const txt = n < 0 ? "" : n > 0 ? `🚜 Your beds <span class="ok">${n}</span> want${n === 1 ? "s" : ""} you` : cr > 0 ? `🧺 Your crates <span class="ok">${cr}</span> to Yankel's stand` : W.job ? "🚜 Working the beds" : "";
+    if (!txt) { if (W.chip) { W.chip.remove(); W.chip = null; W.chipText = ""; } return; }
+    if (!W.chip) { W.chip = document.createElement("div"); W.chip.className = "earn-chip day-chip careers-chip"; H.hudSlot("left").appendChild(W.chip); W.chipText = ""; H.objective(W.chip, { prio: H.OBJ.mission, id: "careers-farm", icon: "🚜", badge: ".ok" }); }
+    if (txt !== W.chipText) { W.chipText = txt; W.chip.innerHTML = txt; }
+}
 on("run:start", drop);
 hook("hud", dt => {
     W.t += dt;
     const fl = farmL(), sp = on_() && fl ? fl.L.spot : null;
     if (sp !== W.spot) { if (sp) build(sp); else drop(); }
-    if (!W.spot) { if (W.dress && (W.awayT += dt) > 2) { W.awayT = 0; unwear(); } return; }
+    if (!W.spot) { chip(false); if (W.dress && (W.awayT += dt) > 2) { W.awayT = 0; unwear(); } return; }
     // her work clothes come off when she's off the farm's grounds
     const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     if (W.dress) { if (p && ctx.farm.inside(p.x, p.z) && ctx.foot && ctx.foot.active) W.awayT = 0; else if ((W.awayT += dt) > 2.5) { W.awayT = 0; unwear(); } }
@@ -574,6 +583,7 @@ hook("hud", dt => {
         s.material.map.offset.x = (w === "plant" ? 0 : w === "water" ? 1 : 2) / 3;
         s.position.set(b.x, hi + Math.sin(W.t * 2.4 + i) * 0.07, b.z);
     });
+    chip(showMarks);
     if (W.due) send();
     for (const [k, g] of W.guests) if ((ctx.time || 0) - g.at > 900) { W.guests.delete(k); W.key = ""; }
 });
@@ -589,9 +599,9 @@ on("boot", () => {
         const at = ctx.farm.at(400); if (!at) return null;
         const me = at.toLocal(Fo.pos.x, Fo.pos.z), up = innerHeight > innerWidth;
         // (the lens stands out on her side of the bed, past the bed's front end, and looks back at her hands over the rows)
-        const a = at.toWorld(me.x + j.side * (up ? 1.7 : 2.4), me.z + (up ? 3.4 : 3.0)), b2 = at.toWorld(me.x - j.side * 0.9, me.z - 0.3);
-        _cf.set(a.x, up ? 2.15 : 1.75, a.z); _cl.set(b2.x, up ? 0.62 : 0.8, b2.z);
-        return { from: _cf, look: _cl, fov: up ? 52 : 44, rate: 3.2 };
+        const a = at.toWorld(me.x + j.side * (up ? 0.9 : 2.4), me.z + (up ? 4.7 : 3.0)), b2 = at.toWorld(me.x - j.side * (up ? 0.35 : 0.9), me.z - 0.3);
+        _cf.set(a.x, up ? 2.7 : 1.75, a.z); _cl.set(b2.x, up ? 0.75 : 0.8, b2.z);
+        return { from: _cf, look: _cl, fov: up ? 54 : 44, rate: 3.2 };
     });
 });
 

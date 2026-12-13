@@ -225,7 +225,7 @@ module.exports = {
       t.check(`clocked out at the precinct: paid ${paid} (Probie band 90–120, +earn's first-job bonus once)`, !await g(`${C}.onShift()`) && paid >= 45 && paid <= 120 && (await coins()) - c0 >= paid);
       t.check(`…SP ${sp0} → ${await g(`${D}.S().roles.cop.sp`)}`, await g(`${D}.S().roles.cop.sp`) > sp0);
       await t.frames(10);
-      t.check("🎭 the street is clean after the shift: no caller, no props left", await g(`(() => { let n = 0; ctx.scene.traverse(x => { if (x.name === "CareerCaller" || x.name === "CareerProp") n++; }); return n === 0 && !${D}.scene.SC.cur && !${D}.scene.SC.kid; })()`));
+      t.check("🎭 the street is clean after the shift: no caller, no props left", await g(`(() => { let n = 0; ctx.scene.traverse(x => { if (x.name === "CareerCaller" || x.name === "CareerProp") n++; }); return n === 0 && !${D}.scene.SC.cur && !${D}.scene.SC.kid; })()`), JSON.stringify(await g(`(() => { const out = []; ctx.scene.traverse(x => { if (x.name === "CareerCaller" || x.name === "CareerProp") out.push([x.name, x.parent && x.parent.name, x.visible]); }); const S = ${D}.scene.SC; return { out, cur: !!S.cur, old: S.old.length, kid: !!S.kid, shift: !!${D}.S().shift }; })()`)));
       t.check("…the cap came off with the uniform", await g(`ctx.clothes.current().acc !== "cop_cap"`));
       t.check("…her own clothes back", await g(`ctx.clothes.current().top !== "cop_shirt" && ctx.clothes.current().top == window.__wasTop`) || await g(`ctx.clothes.current().top !== "cop_shirt"`));
       t.check("…careers:shift on + off, one careers:call a call", await t.L(`__cev.filter(e => /careers:shift/.test(e)).length >= 2 && __cev.filter(e => /careers:call/.test(e)).length >= ${firstCalls ? firstCalls.length : 2}`));

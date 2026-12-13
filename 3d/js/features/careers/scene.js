@@ -230,7 +230,7 @@ function build(sh, t, def, st, key) {
     p.obj.rotation.order = "YXZ";
     p.obj.rotation.y = Math.atan2(P.ox, P.oz);
     ctx.scene.add(p.obj);
-    const sc = { key, def, st, p, P, cast: st.cast, props: null, phase: "wait", t: 0, idleT: 1.5 + dice() * 2, idleI: 0, react: null, reactT: 0, talk: false, up: false, upK: 0, settled: false };
+    const sc = { key, def, st, p, P, ap: { x: t.x, z: t.z }, cast: st.cast, props: null, phase: "wait", t: 0, idleT: 1.5 + dice() * 2, idleI: 0, react: null, reactT: 0, talk: false, up: false, upK: 0, settled: false };
     if (st.prop) {
         const g = new THREE.Group();
         g.name = "CareerProp";
@@ -247,10 +247,14 @@ function build(sh, t, def, st, key) {
         }
     }
     SC.stats.scenes++;
+    ALL.add(sc);
     return sc;
 }
+/** Every scene that stands in the street right now, whoever still points at it: the end of a shift takes them ALL. */
+const ALL = new Set();
 function dropScene(sc) {
     if (!sc) return;
+    ALL.delete(sc);
     sc.p.obj.removeFromParent();
     if (sc.props) sc.props.removeFromParent();
 }
@@ -259,6 +263,7 @@ function clearAll() {
     for (const o of SC.old) dropScene(o);
     SC.old.length = 0;
     if (SC.kid) { dropScene(SC.kid); SC.kid = null; }
+    for (const sc of [...ALL]) dropScene(sc);
 }
 
 // ── the engine's three questions ──
@@ -268,7 +273,9 @@ STAGE.spot = () => {
     if (!sc) return null;
     // (she comes to HIM: a step in front of where he stands, toward the path she walks up — at the car, on its kerb side)
     if (sc.car) return { x: sc.P.x - sc.P.ox * 1.15, z: sc.P.z - sc.P.oz * 1.15, reach: 1.6 };
-    return { x: sc.P.x - sc.P.sx * 1.25, z: sc.P.z - sc.P.sz * 1.25, reach: 2.0 };
+    // (a step from him on the line back to the door's own spot — wherever a tree or a bench made him stand)
+    const dx = sc.ap.x - sc.P.x, dz = sc.ap.z - sc.P.z, m = Math.hypot(dx, dz) || 1, k = Math.min(1.25, m);
+    return { x: sc.P.x + dx / m * k, z: sc.P.z + dz / m * k, reach: 2.0 };
 };
 STAGE.wait = () => {
     const sh = live() ? S().shift : null;
@@ -400,7 +407,7 @@ hook("hud", dt => {
     const sh = live() ? S().shift : null;
     const foot = ctx.foot, L = foot && foot.active && foot.pos;
     const here = !!sh && !!L && (ctx.state === "footRun") && !!(ctx.town && ctx.town.active);
-    if (!sh) { if (SC.cur || SC.old.length || SC.kid) clearAll(); return; }
+    if (!sh) { if (SC.cur || SC.old.length || SC.kid || ALL.size) clearAll(); return; }
     if (!here) {                                                                  // (inside a building, in the car: the street waits)
         const vis = ctx.state === "playing" && !!(ctx.town && ctx.town.active);
         for (const sc of [SC.cur, SC.kid, ...SC.old]) if (sc) { sc.p.obj.visible = vis; if (sc.props) sc.props.visible = vis; }
