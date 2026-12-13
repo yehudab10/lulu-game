@@ -183,6 +183,10 @@ export function opinion(c = context(), all = false) {
     return pick(from[1]);
 }
 const YO = { emoji: YANKEL.emoji, color: YANKEL.color };
+/** MORE BUSINESS AT THE STAND (golden rule 13: one person, one menu): another feature adds rows to Yankel's menu —
+ *  fn({ yankel: the Person, say(line) }) → [{ label, run: async () => a line for him to say | null }] (the farmer career:
+ *  features/careers/farmwork.js — renting beds, selling her crates). Shown above "What do you think, Yankel?". */
+export const YANKEL_ROWS = [];
 /** ✋ at Yankel: he ASKS what she needs (golden rule 13) — her eggs, a chick, a goat kid, the kitten, or just his opinion. */
 async function talk() {
     if (L.busy) return;
@@ -195,10 +199,12 @@ async function talk() {
             if (cc.why !== "full" && cc.why !== "kind") ops.push([`🐥 A chick for my pen · ${PEN.kinds.chick.price}`, "chick"]);
             if (ck.why !== "full" && ck.why !== "kind") ops.push([`🐐 A goat kid for my pen · ${PEN.kinds.kid.price}`, "kid"]);
             if (!S.cat && ctx.pets && ctx.pets.on && ctx.pets.on()) ops.push(["🐈 That kitten keeps following me", "cat"]);
+            for (const fn of YANKEL_ROWS) { try { for (const row of fn({ yankel: L.yankel }) || []) if (row && row.label && row.run) ops.push([row.label, row]); } catch (e) { console.error("[farm] menu row", e); } }
             ops.push(["💬 What do you think, Yankel?", "think"], ["✖ Just looking", "bye"]);
             const i = await choose(YANKEL.name, k ? "Anything else?" : SHOP.ask, ops.map(o => o[0]), YO);
             const a = i >= 0 && ops[i] ? ops[i][1] : "bye";
             if (a === "bye") { await say(YANKEL.name, pick(SHOP.bye), YO); return; }
+            if (a && typeof a === "object") { let line = null; try { line = await a.run(); } catch (e) { console.error("[farm] menu row", e); } if (line) await say(YANKEL.name, line, YO); continue; }
             if (a === "think") { await say(YANKEL.name, opinion(), YO); continue; }
             if (a === "sell") {
                 const r = sellEggs();

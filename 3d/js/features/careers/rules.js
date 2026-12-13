@@ -2,13 +2,14 @@
 // its quality + pay, the real day's career cap, strikes, quitting / coming back, holding more than one, and the five
 // fairness rules as canAct(). No ctx, no three, no clock of its own (every function takes `now`): Node tests it
 // (scripts/tests3d/careersrules.js) with 20,000 random actions.
+import { cleanFarm } from "./farming.js";
 import { DAY, CAREER_DAY, PER_ROLE_DAY, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
 export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const days = ms => Math.floor(ms / DAY);
 
 /** A fresh save (f.careers). */
-export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0 }; }
+export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, farm: cleanFarm(null) }; }
 /** A save from disk, made safe: a missing or broken key = no roles (plan §4.7). */
 export function clean(raw) {
     const S = fresh();
@@ -27,6 +28,7 @@ export function clean(raw) {
     S.pl = ["off", "friends", "all"].includes(raw.pl) ? raw.pl : "off";
     S.showTitle = !!raw.showTitle;
     S.conv = num(raw.conv);
+    S.farm = cleanFarm(raw.farm);
     return S;
 }
 

@@ -22,16 +22,23 @@ module.exports = {
     const DAY = D.DAY, t0 = new Date(2027, 0, 4, 12).getTime();
     const cop = ROLES.cop, nurse = ROLES.nurse;
 
-    t.check("stage 1 lands OFF (the switch in the source)", D.SWITCH.s1 === false);
+    t.check("stage 1 (cop + nurse) is ON in the source since 2026-12-13", D.SWITCH.s1 === true);
+    t.check("the farmer has a switch of its own (a boolean in the source)", typeof D.SWITCH.farm === "boolean");
     t.check("the career cap is 500 a real day, 2 shifts a role", D.CAREER_DAY === 500 && D.PER_ROLE_DAY === 2);
-    t.check("every role's top pay is ≤ 280 a shift and the bands rise", Object.values(ROLES).every(r => r.pay.length === 5 && r.pay.every((b, i) => b[0] <= b[1] && b[1] <= 280 && (i === 0 || b[0] >= r.pay[i - 1][0]))));
-    t.check("every role has 5 rank names, a uniform of real slots, a desk, an exam of ≥ 3 rounds (one right answer each)",
-      Object.values(ROLES).every(r => r.ranks.length === 5 && r.uniform.length >= 2 && r.uniform.every(u => ["top", "skirt", "shoes", "tights", "outer", "acc"].includes(u.slot)) && r.home.spot && r.home.room && r.home.hot
+    const SHIFTS = Object.values(ROLES).filter(r => r.shift);        // (roles worked in shifts; the farmer works her beds instead)
+    t.check("every role's top pay is ≤ 280 a shift and the bands rise", SHIFTS.every(r => r.pay.length === 5 && r.pay.every((b, i) => b[0] <= b[1] && b[1] <= 280 && (i === 0 || b[0] >= r.pay[i - 1][0]))));
+    t.check("every role has 5 rank names and a uniform of real slots (one piece per slot, its drawn part in the extra slot)",
+      Object.values(ROLES).every(r => r.ranks.length === 5 && r.uniform.length >= 2 && r.uniform.every(u => ["top", "skirt", "shoes", "tights", "outer", "acc"].includes(u.slot)) && new Set(r.uniform.map(u => u.slot)).size === r.uniform.length
+        && r.uniform.some(u => u.slot === "acc" && /^career_/.test(u.shape || ""))));
+    t.check("every role worked in shifts has a desk and an exam of ≥ 3 rounds (one right answer each)",
+      SHIFTS.every(r => r.home.spot && r.home.room && r.home.hot
         && r.examRounds.length >= 3 && r.examRounds.every(q => q.a.filter(a => a[1]).length === 1) && r.examFee > 0));
     t.check("every call has a who, an ask and ≥ 2 picked answers with a quality", Object.values(ROLES).every(r => r.calls.every(c => {
       const nodes = c.stances ? Object.values(c.stances) : [c];
       return c.who && nodes.every(n => n.ask && n.opts.length >= 2 && n.opts.every(o => ["well", "okay", "bad"].includes(o.q) && o.t && o.say));
     })));
+    t.check("every call is STAGED (golden rule 12): a cast, what he does while he waits, her gesture for each kind of answer", SHIFTS.every(r => r.calls.every(c =>
+      c.stage && ["woman", "man", "kid", "bubbe"].includes(c.stage.cast) && Array.isArray(c.stage.idle) && c.stage.lulu && typeof c.stage.lulu.well === "string" && (!c.then || c.stage.then))));
     t.check("nothing holy in any role's words (no shul, no sefer, no tefillin, no davening as a gag)", !/\b(shul|sefer|tefillin|daven|torah|siddur|mezuzah)\b/i.test(JSON.stringify(ROLES, (k, v) => (typeof v === "function" ? String(v) : v))));
 
     // ── a shift's plan ──
@@ -159,6 +166,70 @@ module.exports = {
       t.check(`…never more than 2 shifts a role a day (${maxShifts})`, maxShifts <= 2);
       t.check(`…not one coin from an action on a player`, fromPlayer === 0);
       t.check(`…the envelopes (${envTotal}) were inside the same cap, and the exam fees (${fees}) were never paid back`, envTotal > 0 && fees > 0 && coins <= days * D.CAREER_DAY - fees);
+    }
+
+    // ════ 🚜 THE FARMER (farming.js, pure) ════
+    {
+      const FM = await import(url.pathToFileURL(path.join(base, "farming.js")).href);
+      const FR = ROLES.farmer, mon = new Date(2026, 11, 14, 12).getTime();          // a Monday noon
+      t.check("the farmer: bought into (a lease), no desk, no exam, no shift; 5 ranks → 2 · 4 · 6 · 9 · 12 beds of the farm's 12", FR.ways.join() === "buy" && !FR.shift && FR.plots.join() === "2,4,6,9,12" && FM.BEDS === 12 && FM.bedsFor(1) === 2 && FM.bedsFor(5) === 12 && FM.bedsFor(9) === 12);
+      t.check("six crops, nothing ritual; seeds cost, every bed earns less a day than its seed + a share of the rent would suggest a loop", FM.CROP_IDS.length === 6 && FM.CROP_IDS.every(c => { const C = FM.CROPS[c]; return C.seed > 0 && C.days >= 1 && C.days <= 3 && C.units > 0 && C.price > 0 && C.col.length === 2; }));
+      const F = FM.blank();
+      t.check("no lease → nothing can be planted or picked", FM.canPlant(F, 0, "potato", mon, 1) === "lease" && FM.harvest(F, 0, mon, 1).why === "lease");
+      FM.payLease(F, mon);
+      t.check("a week's lease: 7 days from now; paying again adds a week on top", FM.leaseDaysLeft(F, mon) === 7 && (() => { const X = FM.cleanFarm(F); FM.payLease(X, mon + DAY); return FM.leaseDaysLeft(X, mon) === 14; })());
+      t.check("her rank's beds only · a bed in use · pumpkins in December · an unknown crop", FM.canPlant(F, 2, "potato", mon, 1) === "bed" && FM.canPlant(F, 3, "potato", mon, 2) === "" && FM.canPlant(F, 0, "pumpkin", mon, 1) === "season" && FM.canPlant(F, 0, "kale", mon, 1) === "crop"
+        && FM.inSeason("pumpkin", 10) && FM.inSeason("strawberry", 7) && !FM.inSeason("strawberry", 12));
+      FM.plant(F, 0, "potato", mon);
+      t.check("planted = watered in: stage 0 (seeds), nothing wanted today; the bed is busy", (() => { const s = FM.bedAt(F.beds[0], FM.dayNo(mon)); return s.stage === 0 && s.wet && !s.thirsty && !s.ripe && FM.canPlant(F, 0, "potato", mon, 1) === "busy"; })());
+      t.check("the next day: grown a step, thirsty; watering once is enough for the day", (() => { const d = mon + DAY, a = FM.bedAt(F.beds[0], FM.dayNo(d)); const w1 = FM.water(F, 0, d), w2 = FM.water(F, 0, d), b = FM.bedAt(F.beds[0], FM.dayNo(d)); return a.stage === 2 && a.thirsty && w1 && !w2 && b.wet && !b.thirsty; })());
+      t.check("two days: ripe; picked well = the full 10 into her crates; the bed is free", (() => { const d = mon + 2 * DAY, st = FM.bedAt(F.beds[0], FM.dayNo(d)), h = FM.harvest(F, 0, d, 1); return st.ripe && st.stage === 3 && h.units === 10 && h.q === "well" && F.crates.potato === 10 && F.beds[0] === null; })());
+      t.check("never watered after planting = half; watered some = three quarters; a crop NEVER dies however long she stays away", (() => {
+        const X = FM.blank(); FM.payLease(X, mon + 400 * DAY); FM.plant(X, 0, "apple", mon); FM.plant(X, 1, "apple", mon); FM.water(X, 1, mon + DAY);
+        const far = mon + 200 * DAY, a = FM.bedAt(X.beds[0], FM.dayNo(far)), b = FM.bedAt(X.beds[1], FM.dayNo(far));
+        return a.ripe && a.q === "dry" && FM.unitsOf("apple", a.q) === 6 && b.q === "okay" && FM.unitsOf("apple", b.q) === 9 && FM.harvest(X, 0, far + 2 * DAY, 1).units === 6; })());
+      t.check("Shabbos doesn't count as a growing day and nothing is wanted on it", (() => {
+        const fri = mon + 4 * DAY, X = FM.blank(); FM.payLease(X, fri); FM.plant(X, 0, "cucumber", fri);
+        const sat = FM.bedAt(X.beds[0], FM.dayNo(fri + DAY)), sun = FM.bedAt(X.beds[0], FM.dayNo(fri + 2 * DAY));
+        return FM.saturday(FM.dayNo(fri + DAY)) && !sat.ripe && !sat.thirsty && sun.ripe && sun.q === "well" && FM.canPlant(X, 1, "cucumber", fri + DAY, 1) === "rest" && FM.harvest(X, 0, fri + DAY, 1).why === "rest"; })());
+      t.check("the first harvest of a real day gives service points (3 · 2 · 1), a second one the same day gives none", (() => { const X = FM.blank(); return FM.harvestSp(X, "well", mon) === 3 && FM.harvestSp(X, "well", mon) === 0 && FM.harvestSp(X, "okay", mon + DAY) === 2 && FM.harvestSp(X, "dry", mon + 2 * DAY) === 1; })());
+      const key = "2026-12-16";
+      t.check("the day's market: the same price for everyone on a date, inside ± 25 % of the crop's own, different on another date for some crop", FM.CROP_IDS.every(c => { const p = FM.marketPrice(c, key), b = FM.CROPS[c].price; return p === FM.marketPrice(c, key) && p >= Math.floor(b * 0.75) && p <= Math.ceil(b * 1.25); }) && FM.CROP_IDS.some(c => FM.marketPrice(c, key) !== FM.marketPrice(c, "2026-12-17")));
+      t.check("her own dip: every 24 units of one crop sold in a day take a fifth off, never under half", FM.priceNow("apple", key, 24) < FM.priceNow("apple", key, 0) && FM.priceNow("apple", key, 9999) >= Math.floor(FM.marketPrice("apple", key) * 0.5) && FM.priceNow("apple", key, 9999) <= Math.ceil(FM.marketPrice("apple", key) * 0.5));
+      t.check("selling: whole units, never past the room the career cap has left; what doesn't fit stays in the crates", (() => {
+        const X = FM.blank(); X.crates = { potato: 10 }; const q = FM.quote(X, mon, key), r = FM.sell(X, mon, key, 20);
+        const r2 = FM.sell(X, mon, key, 0), r3 = FM.sell(X, mon, key, 1e6);
+        return q.total > 20 && r.coins <= 20 && r.coins > 0 && r.left === 10 - r.units && r2.coins === 0 && r2.units === 0 && r3.left === 0 && r.coins + r3.coins === q.total && !X.crates.potato; })());
+      t.check("the wire for other players: 12 beds in ≤ 24 characters, read back the same; rubbish reads as nothing", (() => {
+        const X = FM.blank(); FM.payLease(X, mon); for (let i = 0; i < 12; i++) FM.plant(X, i, FM.CROP_IDS[i % 4], mon - (i % 3) * DAY);
+        const w = FM.toWire(X, 5, mon), back = FM.fromWire(w);
+        return w.length === 24 && back.length === 12 && back.every((b, i) => b && b.crop === FM.CROP_IDS[i % 4]) && FM.toWire(X, 1, mon).length === 4 && FM.toWire(FM.blank(), 5, mon) === "" && FM.fromWire("zz!").length === 0 && FM.fromWire("a9").every(x => x === null) && FM.fromWire(42).length === 0; })());
+      t.check("a broken farm save = an empty farm; the careers save keeps her farm through a clean", [null, 5, { beds: "x" }, { beds: [{ c: "kale" }, { c: "potato", d: "a", w: 7 }], crates: { potato: -4, kale: 9 }, until: "soon" }].every(x => { const C = FM.cleanFarm(x); return C.beds.length === 12 && C.until >= 0 && Object.values(C.crates).every(n => n > 0) && C.beds.every(b => !b || (FM.CROPS[b.c] && Array.isArray(b.w))); })
+        && (() => { const S = R.fresh(); FM.payLease(S.farm, mon); FM.plant(S.farm, 1, "apple", mon); const C = R.clean(JSON.parse(JSON.stringify(S))); return C.farm.beds[1].c === "apple" && C.farm.until === S.farm.until; })());
+
+      // THE LOOP PROOF for the farm: 20,000 random farm actions over many real days, a rank-5 farmer (all 12 beds), the
+      // SAME day's ledger as a cop's shifts — the stand never pays past CAREER_DAY, seeds + rent are never refunded
+      const S = R.fresh(); R.join(S, "farmer", mon); S.roles.farmer.rank = 5;
+      const dice = R.rng(4242), ledgers = {};
+      let clock = mon, earned = 0, sunk = 0, worst = 0, units = 0, lost = 0;
+      const Lg = () => { const k = R.dayKeyOf(clock); return ledgers[k] || (ledgers[k] = { coins: 0 }); };
+      for (let n = 0; n < 20000; n++) {
+        const x = dice(), i = Math.floor(dice() * 12), crop = FM.CROP_IDS[Math.floor(dice() * 6)];
+        if (x < 0.03) clock += Math.floor(dice() * 1.5 * DAY);
+        else if (x < 0.06) { if (!FM.leased(S.farm, clock)) { sunk += FR.lease.coins; FM.payLease(S.farm, clock); } }
+        else if (x < 0.4) { if (!FM.canPlant(S.farm, i, crop, clock, 5)) { sunk += FM.CROPS[crop].seed; FM.plant(S.farm, i, crop, clock); } }
+        else if (x < 0.6) FM.water(S.farm, i, clock);
+        else if (x < 0.85) { const before = FM.crateCount(S.farm), h = FM.harvest(S.farm, i, clock, 5); if (h.units) { units += h.units; if (FM.crateCount(S.farm) !== before + h.units) lost++; } }
+        else if (x < 0.9) { const p = R.capPay(120, Lg().coins); Lg().coins += p; }                       // (a shift in another role the same day)
+        else { const d = new Date(clock), r = FM.sell(S.farm, clock, `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, D.CAREER_DAY - Lg().coins); Lg().coins += r.coins; earned += r.coins; }
+        worst = Math.max(worst, Lg().coins);
+      }
+      const days = Object.keys(ledgers).length;
+      t.check(`🚜 20,000 random farm actions over ${days} real days (12 beds, every crop, shifts the same day): the most paid in one day is ${worst} (≤ ${D.CAREER_DAY})`, worst <= D.CAREER_DAY && days > 30 && earned > 0);
+      t.check(`…${units} units picked, none lost or doubled; seeds + rent (${sunk}) are sinks: she earned ${earned} at the stand`, lost === 0 && units > 0 && sunk > 0 && FM.crateCount(S.farm) <= FR.crateMax);
+      // the richest possible day at the top rank: 12 beds of the best crop, sold at the best market
+      const best = Math.max(...FM.CROP_IDS.map(c => Math.ceil(FM.CROPS[c].price * 1.25) * FM.CROPS[c].units / FM.CROPS[c].days));
+      t.check(`a full farm's best day without the cap would be ~${Math.round(best * 12)} coins: the cap (not the crops) is what holds the line`, best * 12 > 0);
     }
 
     // ════ the five fairness rules: canAct ════

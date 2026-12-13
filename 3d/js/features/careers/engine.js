@@ -27,7 +27,9 @@ const stageOpts = () => { let p = null; try { p = STAGE.who ? STAGE.who() : null
 const staged = (fn, ...a) => { try { if (STAGE[fn]) STAGE[fn](...a); } catch (e) { console.error("[careers] stage", e); } };
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 /** Is stage `n` on for her right now? */
-export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
+export const live = (n = 1) => !!SWITCH[typeof n === "number" ? "s" + n : n] && ctx.enabled(ID) && !dina();
+/** Any stage on? (the save, 📱 Your work, what careers tells others) */
+export const anyLive = () => Object.keys(SWITCH).some(k => SWITCH[k]) && ctx.enabled(ID) && !dina();
 const roleLive = id => { const r = ROLES[id]; return !!r && live(r.stage || 1); };
 const log = (ev, d = {}) => { K.log.push(Object.assign({ ev, at: now() }, d)); if (K.log.length > 120) K.log.shift(); };
 
@@ -48,7 +50,7 @@ export function ledger() {
     return EARN.career;
 }
 /** Career coins (envelopes too) under the cap → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus may add). */
-function payCareer(want, why, job = false) {
+export function payCareer(want, why, job = false) {
     const Lg = ledger(), n = R.capPay(want, Lg.coins, CAREER_DAY);
     Lg.coins += n;
     dirty();
@@ -63,7 +65,7 @@ for (const r of Object.values(ROLES)) for (const u of r.uniform || []) {
         name: u.name, icon: u.icon, line: u.line, style: "uniform", role: r.id, shape: u.shape });
 }
 const giveUniform = r => { if (ctx.clothes && ctx.clothes.give) for (const u of r.uniform || []) ctx.clothes.give(u.id); };
-function dressFor(r, sh) {
+export function dressFor(r, sh) {
     const C = ctx.clothes;
     if (!C || !C.wear || !C.current) return;
     giveUniform(r);
@@ -74,7 +76,7 @@ function dressFor(r, sh) {
     C.wear(o, "careers");
 }
 /** Her own clothes back (later if the cops are after her: a change mid-chase would be a disguise — plan §5.1). */
-function undress(sh) {
+export function undress(sh) {
     if (!sh || !sh.wear) return;
     S().restore = sh.wear;
     dirty();
@@ -164,7 +166,7 @@ export function strike(id, n, why = "") {
 const isCur = () => !!S().shift;
 /** Why she can't start a shift in `id` now ("" = she can). */
 export function blocked(id) {
-    if (!roleLive(id)) return "off";
+    if (!roleLive(id) || !ROLES[id].shift) return "off";
     return R.canShift(S(), id, now(), env(), ledger()) || "";
 }
 /** Clock in (at the role's desk). → true when it started. */
@@ -250,6 +252,17 @@ function conn() {
         if (ctx.react && ctx.react.favours && ctx.react.favours().length) return true;
     } catch (e) { /* */ }
     return !!K.force.conn;
+}
+/** Service points outside a shift (the farmer's harvest): the rank moves when its thresholds are met. → the new rank | null */
+export function addSp(id, sp) {
+    const rec = S().roles[id];
+    if (!rec || !(sp > 0)) return null;
+    rec.sp += sp;
+    const nr = R.nextRank(rec, now(), conn());
+    if (nr) { rec.rank = nr; rec.rankAt = now(); }
+    dirty();
+    if (nr) promoted(id, nr);
+    return nr;
 }
 /** The rank-up scene: the role's person says it (a moment in the place, not a toast) + a sticker stat. */
 function promoted(id, rank) {
@@ -401,31 +414,31 @@ on("law:verdict", e => {
 const townName = id => (id ? id.charAt(0).toUpperCase() + id.slice(1) : "");
 export function roles() {
     const s = S();
-    if (!live()) return [];
-    return Object.entries(s.roles).filter(([id]) => ROLES[id]).map(([id, rec]) => {
+    if (!anyLive()) return [];
+    return Object.entries(s.roles).filter(([id]) => roleLive(id)).map(([id, rec]) => {
         const r = ROLES[id], rk = r.ranks[rec.rank - 1] || r.ranks[0];
-        return { id, role: r.name, rank: rec.rank, rankName: rk.name, title: rk.name, where: `${townName(rec.town)} ${r.home.place}`.trim(), since: rec.since, onShift: !!(s.shift && s.shift.role === id) };
+        return { id, role: r.name, rank: rec.rank, rankName: rk.name, title: rk.name, where: r.home.name || `${townName(rec.town)} ${r.home.place}`.trim(), since: rec.since, onShift: !!(s.shift && s.shift.role === id) };
     });
 }
 export function line(id) {
     const x = roles().find(r => r.id === id);
     if (!x) return "";
-    return `${x.rankName} at the ${x.where} since ${HEB_MONTH[new Date(x.since).getMonth()]}`;
+    return `${x.rankName} at ${ROLES[id].home.name ? "" : "the "}${x.where} since ${HEB_MONTH[new Date(x.since).getMonth()]}`;
 }
-export const has = id => live() && !!S().roles[id];
-export const rank = id => (live() && S().roles[id] ? S().roles[id].rank : 0);
+export const has = id => roleLive(id) && !!S().roles[id];
+export const rank = id => (roleLive(id) && S().roles[id] ? S().roles[id].rank : 0);
 export const onShift = () => (live() && S().shift ? S().shift.role : null);
 export function title() {
-    if (!live()) return null;
+    if (!anyLive()) return null;
     let best = null;
-    for (const [id, rec] of Object.entries(S().roles)) { const r = ROLES[id]; if (!r) continue; if (!best || rec.rank > best.rank) best = { rank: rec.rank, t: r.ranks[rec.rank - 1].title }; }
+    for (const [id, rec] of Object.entries(S().roles)) { const r = ROLES[id]; if (!r || !roleLive(id)) continue; if (!best || rec.rank > best.rank) best = { rank: rec.rank, t: r.ranks[rec.rank - 1].title }; }
     return best ? `${best.t ? best.t + " " : ""}Lulu` : null;
 }
 export const office = () => (live() ? R.office(S(), PUBLIC, OFFICE) : 0);
 export function nextShift() {
     if (!live() || S().shift) return null;
     for (const id of Object.keys(S().roles)) {
-        if (!roleLive(id)) continue;
+        if (!roleLive(id) || !ROLES[id].shift) continue;
         const b = R.canShift(S(), id, now(), Object.assign(env(), { town: true, chase: false, busy: false }), ledger());
         if (!b) { const r = ROLES[id]; return { role: id, place: r.home.spot, at: "now", icon: r.icon }; }
     }
@@ -457,7 +470,7 @@ export function appCalls() {
     });
 }
 export function appLedger() {
-    if (!live()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
+    if (!anyLive()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
     const L = ledger(), paid = L.coins | 0;
     return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - paid) };
 }

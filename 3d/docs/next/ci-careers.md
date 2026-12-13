@@ -481,6 +481,16 @@ isn't paid). Nothing waits on her.
 >    rather than a second person at the stand, and keep ONE counter for what the stand pays. A blue tractor stands by the
 >    barn as scenery (`build.js › tractor`): swap it for the real ride.
 
+> **2026-12-13 — THE FARMER IS BUILT** (`roles/farmer.js`, `farming.js`, `farmwork.js`; `SWITCH.farm` ON; test
+> `careersfarm`; pictures `3d/docs/qa/careers-farm-*`). As built: the lease at Yankel's stand (150 a week, his own menu),
+> beds by rank, six crops with real-day growth + the once-a-day watering, Shabbos / Yom Tov pause, the day's market
+> (seeded by the world date) + her own dip, the stand as the one buyer, the SAME 500-a-day career cap, the straw hat +
+> overalls, the first harvest of a day → service points, other players see her beds. The work is animated (she walks the
+> row with the trowel / the can / the basket) and every crop is drawn on its bed. **Still to come from the text above:**
+> buying land through the realtor, the tractor ride (+ IMPEDING TRAFFIC), Glatt Mahal's produce buyer, her own player
+> shop's stock, the Sunday farmers' market, crows + the scarecrow from decor, the Co-op's shared beds (stage 5+),
+> `world.market` for apps. The farm's sign by the gate still says "resting this season" (the farm's own texture).
+
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
 
 - **Why:** a player mayor / judge / Don with nobody watching is how griefing starts. The paper is the game's own

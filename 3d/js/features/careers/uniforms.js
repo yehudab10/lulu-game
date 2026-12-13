@@ -1,5 +1,6 @@
 // features/careers/uniforms.js — what a uniform ADDS to her figure (golden rule 12: a uniform is drawn, not a recolour):
-// the cop's cap + badge + shoulder radio + duty belt, the nurse's stethoscope + name badge + the red bag in her hand.
+// the cop's cap + badge + shoulder radio + duty belt, the nurse's stethoscope + name badge + the red bag in her hand,
+// the farmer's straw hat + the bib of her overalls + work gloves.
 // Each is the `acc` piece of the role's uniform (roles/<id>.js › uniform, shape "career_<id>") and is built by clothes'
 // own shape kit (clothes/wear.js › ACC_SHAPES: one merged, vertex-coloured mesh per limb) — so a friend who sees her
 // outfit id draws exactly the same thing, nothing extra sent.
@@ -46,4 +47,22 @@ ACC_SHAPES.set("career_nurse", (p, K) => {
     armL.push(K.part(K.box(0.012, 0.03, 0.1), "#FFFFFF", { x: 0.124, y: -0.6, z: 0.02 }));
     armL.push(K.part(K.box(0.012, 0.1, 0.03), "#FFFFFF", { x: 0.124, y: -0.6, z: 0.02 }));
     return { body, armL };
+});
+
+ACC_SHAPES.set("career_farmer", (p, K) => {
+    const c = p.color, body = [], armR = [], armL = [];
+    // the straw hat: a wide brim, a round crown, a red band
+    body.push(K.part(K.cyl(0.4, 0.42, 0.018, 22), c, { y: 1.742, z: -0.01 }));
+    body.push(K.part(K.sph(1, 16, 10), K.lift(c, 0.12), { y: 1.775, z: -0.015, sx: 0.238, sy: 0.125, sz: 0.238 }));
+    body.push(K.part(K.cyl(0.24, 0.242, 0.04, 20), "#C0392B", { y: 1.765, z: -0.015 }));
+    // the bib of her overalls over the plaid: the panel, two straps, two brass buttons
+    body.push(K.part(K.box(0.2, 0.2, 0.012), "#3F5F8A", { y: 1.12, z: 0.163 }));
+    for (const s of [-1, 1]) {
+        body.push(K.part(K.box(0.034, 0.22, 0.012), "#3F5F8A", { x: s * 0.075, y: 1.29, z: 0.148, rx: -0.2 }));
+        body.push(K.part(K.sph(0.014, 8, 6), "#E8C766", { x: s * 0.075, y: 1.205, z: 0.172 }));
+    }
+    // work gloves
+    armR.push(K.part(K.sph(1, 10, 8), "#D9A441", { y: -0.455, sx: 0.07, sy: 0.085, sz: 0.07 }));
+    armL.push(K.part(K.sph(1, 10, 8), "#D9A441", { y: -0.455, sx: 0.07, sy: 0.085, sz: 0.07 }));
+    return { body, armR, armL };
 });

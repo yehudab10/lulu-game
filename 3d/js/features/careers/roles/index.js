@@ -1,9 +1,11 @@
 // features/careers/roles/index.js — every role row, by id (plan §4.1). PURE (Node imports it for careersrules).
-// Stage 1: 👮 cop + 🩺 nurse. Each row says its own stage; the engine only offers a role whose stage is on.
+// Stage 1: 👮 cop + 🩺 nurse · the farmer (plan §6.10, stage 3) has a switch of its own. Each row says its own stage; the engine only offers a role whose stage is on.
 import cop from "./cop.js";
 import nurse from "./nurse.js";
+import farmer from "./farmer.js";
 
 cop.stage = 1;
 nurse.stage = 1;
-export const ROLES = { cop, nurse };
+farmer.stage = "farm";       // (its own switch — data.js › SWITCH.farm — out of the plan's order: the owner asked for it first)
+export const ROLES = { cop, nurse, farmer };
 export const roleOf = id => ROLES[id] || null;

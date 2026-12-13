@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-13 ──
+    { id: "careers-farmer", date: "2026-12-13", kind: "big", emoji: "🚜", title: "Farm your own beds", where: "hw:farm", web: true,
+        text: "Rent two beds from Yankel at Kugel Acres. Plant, water them every day, pick, and sell your crates at his stand." },
     { id: "careers-get-a-job", date: "2026-12-13", kind: "big", emoji: "💼", title: "Get a job",
         text: "Join the force at the precinct or the nurses at the hospital: a test, a uniform, and real calls at people's doors. Work your way up." },
     // ── 2026-12-11 ──
