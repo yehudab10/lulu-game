@@ -267,9 +267,14 @@ function clearAll() {
 }
 
 // ── the engine's three questions ──
-STAGE.who = () => (SC.cur ? SC.cur.p : null);
+/** The scene of the call + leg she is on NOW (never the one that just ended: the boy she found is not his mother). */
+function curNow() {
+    const sc = SC.cur, sh = live() ? S().shift : null;
+    return sc && sh && sc.key === `${sh.seed}:${sh.i}:${sh.leg}` ? sc : null;
+}
+STAGE.who = () => { const sc = curNow(); return sc ? sc.p : null; };
 STAGE.spot = () => {
-    const sc = SC.cur;
+    const sc = curNow();
     if (!sc) return null;
     // (she comes to HIM: a step in front of where he stands, toward the path she walks up — at the car, on its kerb side)
     if (sc.car) return { x: sc.P.x - sc.P.ox * 1.15, z: sc.P.z - sc.P.oz * 1.15, reach: 1.6 };
@@ -279,7 +284,7 @@ STAGE.spot = () => {
 };
 STAGE.wait = () => {
     const sh = live() ? S().shift : null;
-    if (!sh || SC.cur || ctx.state !== "footRun") return false;
+    if (!sh || curNow() || ctx.state !== "footRun") return false;
     const r = ROLES[sh.role], c = sh.calls[sh.i], def = c && r ? r.calls.find(x => x.id === c.id) : null;
     return !!(def && def.stage);
 };

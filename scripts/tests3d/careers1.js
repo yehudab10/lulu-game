@@ -363,7 +363,9 @@ module.exports = {
       await at(p0.x, p0.z);
       await t.until(`__lulu3d.ctx.careers.debug.S().shift.leg === 1`, "she asked his name: now walk him home", 20000);
       await t.frames(12);
+      await t.frames(90);
       t.check("…he's HERS to walk home now (the follower), and the second leg is another door", await g(`!!${D}.scene.SC.kid && ${D}.scene.SC.kid.phase === "follow"`));
+      t.check("…the call is NOT done by standing where she found him: the second leg waits for her to walk him there", await g(`${D}.S().shift.leg === 1 && ${D}.S().shift.res.length === 0 && Math.hypot(${D}.aim().x - ctx.foot.pos.x, ${D}.aim().z - ctx.foot.pos.z) > 20`));
       const p1 = await g(`${D}.target()`);
       // she walks off: he keeps up at her side
       await at(p0.x + 5, p0.z + 5); await t.frames(150);
