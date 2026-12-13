@@ -101,6 +101,7 @@ module.exports = {
       await t.frames(8);
       t.check("OBJECTION! — the word is on the picture, she points", await g(`${LW}.stats.objections === 1`) && /OBJECTION/.test(await t.L(`(document.querySelector(".careers-word") || {}).textContent || ""`)));
       t.check(`…the word sits ABOVE her head, not on her face (${JSON.stringify(await g(`${LW}.word`))})`, await g(`${LW}.word.top < 40`));
+      console.log("    her figure while she objects: " + JSON.stringify(await g(`${LW}.dbg`)) + " pointing=" + await g(`${LW}.pointing`));
       await up1("objection-word");
       const o3 = await opts(160);
       t.check("her CLOSING: three picked lines", o3.length === 3);
