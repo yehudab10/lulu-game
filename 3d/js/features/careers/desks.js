@@ -42,6 +42,7 @@ function wrap(h, r) {
 }
 function greet(r) {
     const rec = S().roles[r.id];
+    if (!rec && r.L.greet) return r.L.greet;
     if (!rec) return r.id === "cop" ? "Precinct. What can I do for you?" : "Hi! Sign in, take a number. Unless you're here to work?";
     const rk = r.ranks[rec.rank - 1];
     return r.L.welcome(`${rk.title ? rk.title + " " : ""}Lulu`);

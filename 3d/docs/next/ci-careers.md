@@ -267,6 +267,14 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **Disbarred:** a conviction weighted ≥ 4, or a found-out bribe → disbarred 14 real days, the bar exam again.
 - **To players:** defending a player is HELP (the client asks for her; §8.4); prosecuting a player needs Player law.
 
+> **2026-12-13 — THE LAWYER IS BUILT (defence)** (`roles/lawyer.js`, `lawshift.js`; `SWITCH.lawyer` ON; test `careerslaw`;
+> pictures `3d/docs/qa/careers-law-*`). As built: the bar exam is three picked questions for 150 at the courthouse clerk;
+> a shift is ONE hearing in Courtroom 2B built on `ctx.civic.courts.addCase` (five cases with the game's own people:
+> Pincus's bench, Zelda's cats, Shimmy's cups, Mrs. Blau's chair, Yanky's e-bike): her opening, her objection, her closing
+> → dismissed / a small fine / guilty, said by the judge; Abba in the gallery in Midwood. It does NOT use law/court.js's
+> verdict maths or tiers (`mitig` / `blunder`): the hearing's quality is her three picks. Still to come: the DA's branch at
+> rank 2, the three drawn bar-exam rounds, react's cast as clients, the office door, disbarment, defending a PLAYER.
+
 ### 6.3 👩‍⚖️ Judge — Night Court (a new evening bench in each courthouse)
 
 - Courtroom 2B and Judge Pfeffer stay as they are; Judge Kessler keeps the Highway Traffic Court. Player judges sit in
