@@ -28,7 +28,7 @@ export async function publish(S, today, { force = false } = {}) {
     let r = { st: 0, j: null };
     try { r = await P.net.call("/farm/pen", { w }); } catch (e) { /* offline */ }
     P.busy = false;
-    P.log.push({ k: "pen", w, st: r.st, ok: !!(r.j && r.j.ok) });
+    P.log.push({ k: "pen", w, st: r.st, ok: !!(r.j && r.j.ok), why: (r.j && r.j.why) || "" });
     if (r.st === 200 && r.j && r.j.ok) { P.sentW = w; P.touchDay = today; return true; }
     return false;
 }

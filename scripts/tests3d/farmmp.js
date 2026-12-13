@@ -5,6 +5,8 @@
 //   FEED   A takes a handful → on B's screen the sheep come to A
 //   PEN    A's hens are in the pen on B's screen, A's name on the gate; B's on A's (once each, on arriving)
 //   COST   a handful of messages for the whole visit
+//   AWAY   both take a username; A's pen goes to the relay (one row); while A is here B sees it ONCE (live, in the big
+//          pen); A leaves → B still sees "A's pen" — her hens by name — in a neighbour's pen, from the relay
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
 let relay = null;
 const PORT = 29000 + ((process.pid + 11) % 20000);
@@ -22,6 +24,7 @@ module.exports = {
   save2d: SAVE2("Farm Girl A"),
   save3d: SAVE3,
   async run(t) {
+    process.env.ACCT_FAST = "1"; process.env.FARMPENS_CFG = '{"changeGapMs":0}';      // (the local relay: no waiting between changes)
     relay = await startRelay(PORT);
     setWallCap(8 * 60000);
     const pages = [];
@@ -118,4 +121,32 @@ async function body(t, pages) {
   await stand(B, mid.x + 1.7, mid.z + 0.9); await B.frames(40); await A.frames(60);
   await t.shot("farmmp");
   if (process.env.FARM_SHOTS) { const path = require("path"); await t.page.screenshot({ path: path.join(__dirname, "..", "..", "3d", "docs", "qa", "farm-two-players.png") }); }
+
+  // AWAY: her pen is there when she isn't (the relay's /farm/pen + /farm/pens, server/farmpens.mjs on the LOCAL relay).
+  // (B is the one who goes home; A — the page that stays — is the visitor.)
+  const tag = 100 + Math.floor(Math.random() * 899), UA = "Sunny_Kugel" + tag, UB = "Zippy_Babka" + tag;
+  const na = await A.game(`ctx.accounts.setName("${UA}")`), nb = await B.game(`ctx.accounts.setName("${UB}")`);
+  t.check("AWAY: both take a username on the local relay", na.ok === true && nb.ok === true, JSON.stringify([na, nb]));
+  const NBQ = `(() => { const N = ${LV}.NB; return { us: N.slots.map(s => s.u).join(), an: N.slots.map(s => s.herd.list.map(a => a.def.species + ":" + a.def.name).join("+")).join("|"), boards: N.slots.filter(s => s.board && s.board.parent).length }; })()`;
+  const pub = P => P.game(`(() => { const V = ${LV}; V.PENS.sentAt = -1e12; return V.publish(); })()`);
+  // (the checks above live on a pretend day; the relay only takes real ones — her hens were bought five real days ago)
+  for (const P of [A, B]) await P.game(`(() => { const V = ${LV}, d = V.R.dayNo(new Date()); V.S.list.forEach(a => { a.d = d - 5; }); V.L.force.day = d; return true; })()`);
+  const said = await pub(B); await pub(A);
+  t.check("AWAY: B's pen goes to the relay as one row (kind, name index, day — nothing typed)", said === true && /^c\d\.\d+$/.test(await B.game(`${LV}.PENS.sentW`)), JSON.stringify(await B.game(`${LV}.PENS.log.slice(-2)`)));
+  await A.until(`Object.values(${MP}.peers).some(p => p.name === "${UB}")`, "A knows B by her username", 40000);
+  await A.game(`(() => { const V = ${LV}; V.PENS.at = -1e12; return V.askRelay().then(() => true); })()`);
+  const live = await A.game(NBQ), got = await A.game(`${LV}.PENS.pens.map(p => p.u).join()`);
+  t.check("AWAY: the relay tells A about B's pen (never A's own) — and while B is HERE it is drawn once, live in the big pen", got === UB && live.us === "" && await A.game(`${LV}.L.pen.list.some(a => a.def.guest)`), JSON.stringify([got, live]));
+  // B goes home
+  try { await B.page.close(); } catch (e) { }
+  const gone = await A.until(`(() => { const N = __lulu3d.ctx.farm.debug.live.NB; return N.slots.length === 1 && N.slots[0].u === "${UB}"; })()`, "B's pen is still there", 120000);
+  const away = await A.game(NBQ);
+  t.check("AWAY: B has left — A still sees \"" + UB + "'s pen\": her hen by its name, her name on the board; nothing of hers in the big pen any more", gone && away.boards === 1 && /^chicken:\w+$/.test(away.an) && !(await A.game(`!!(${LV}.L.pen && ${LV}.L.pen.list.some(a => a.def.guest))`)), JSON.stringify(away));
+  if (process.env.FARM_SHOTS) {
+    const path = require("path");
+    await A.game(`(() => { const V = ${LV}, sp = V.L.spot, w = ctx.farm.debug.local(sp, 9.6, -33.6, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.PI; if (F.camYaw != null) F.camYaw = Math.PI; if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
+    await A.frames(60);
+    await t.page.screenshot({ path: path.join(__dirname, "..", "..", "3d", "docs", "qa", "farm-pens-away.png") });
+  }
+
 }

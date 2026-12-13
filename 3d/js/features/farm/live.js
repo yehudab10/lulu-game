@@ -132,7 +132,7 @@ function dropNeighbours() {
 export function syncNeighbours() {
     if (!L.spot) return;
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", low = tier === "low", t = today();
-    const skip = [...L.guests.values()].map(G => G.name); try { const me = ctx.player && ctx.player.name && ctx.player.name(); if (me) skip.push(me); } catch (e) { /* no name */ }
+    const skip = [...L.guests.values()].flatMap(G => [G.name, G.peer && G.peer.name]).filter(Boolean); try { const me = ctx.player && ctx.player.name && ctx.player.name(); if (me) skip.push(me); } catch (e) { /* no name */ }
     const rows = R.pickPens(L.force.pens || PENS.pens, t, { max: low ? NEIGH.low : NEIGH.max, skip });
     const key = L.spot.key + "#" + rows.map(r => r.u + ":" + r.list.map(a => a.kind + a.n).join("")).join("|");
     if (key === NB.key) return;
@@ -318,6 +318,7 @@ on("mp:event", e => {
     if (d.a === "n" && p) {
         const key = String(e.from).slice(0, 24), list = R.fromWire(d.w);
         if (list.length) L.guests.set(key, { name: String(p.name || "A friend").slice(0, 18), list, peer: p, at: now() }); else L.guests.delete(key);
+        syncNeighbours();
         L.penKey = ""; syncPen();
         if (!e.late) sharePen();              // (she just arrived: she should see mine too — at most one a minute)
         return;
@@ -463,6 +464,7 @@ export function tick(dt, nearSpot) {
     tickHerd(L.herd, dt, _pl, eye);
     if (L.pen) tickHerd(L.pen, dt, _pl, eye);
     for (const s of NB.slots) tickHerd(s.herd, dt, _pl, eye);
+    if (L.onGrounds && (L.pubT = (L.pubT || 0) + dt) > 20) { L.pubT = 0; publish(S, today()).catch(() => {}); }      // (a "wait" from the relay: said again later)
     L.fx.update(dt);
     tickYankel(dt, me);
     if (L.feedT > 0) {
@@ -493,7 +495,7 @@ export function tick(dt, nearSpot) {
     }
     dogAndGoose(dt, me);
     // guests who left: their animals go with them
-    for (const [key, G] of L.guests) if (now() - G.at > 20 && !(G.peer && G.peer.onScreen)) { L.guests.delete(key); L.penKey = ""; syncPen(); }
+    for (const [key, G] of L.guests) if (now() - G.at > 20 && !(G.peer && G.peer.onScreen && !G.peer.left && !G.peer.dropping)) { L.guests.delete(key); L.penKey = ""; syncPen(); syncNeighbours(); }
 }
 /** Her own dog herds the sheep — and gets told off by the goose. Comedy, no harm: the sheep bunch up, Mrs. Ganz honks. */
 function dogAndGoose(dt, me) {
@@ -515,4 +517,4 @@ function dogAndGoose(dt, me) {
         emit("farm:goose", { dog: dog.name });
     }
 }
-export const liveDebug = { NB, PENS, syncNeighbours, askRelay, shoulder, L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };
+export const liveDebug = { NB, PENS, syncNeighbours, askRelay, publish: () => publish(S, today(), { force: true }), shoulder, L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };
