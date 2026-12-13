@@ -138,10 +138,8 @@ function caseDef(call, town, dice, onDone) {
             if (cl && cl.update) cl.update(dt, { talk: H.speaker === "client" });
             // (her figure is the case's own: on her feet, talking when it's her line, her arm OUT while she objects)
             const me = H.cast.lulu;
-            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu", sit: false });
-            // OBJECTION: her right arm thrown UP and out (it has to read in a chest-up shot), a small lean in
-            LW.armK = Math.max(0, Math.min(1, (LW.armK || 0) + (LW.pointing ? dt * 7 : -dt * 4)));
-            if (LW.armK > 0 && me && me.limbs) { const k = LW.armK * LW.armK * (3 - 2 * LW.armK), a = me.limbs.Arm_R, b = me.limbs.Body; if (a) { a.rotation.x = -2.55 * k; a.rotation.z = -0.5 * k; } if (b) b.rotation.x += 0.12 * k; }
+// OBJECTION: both palms thrown out in front of her — "stop right there" — which reads in a chest-up shot from the front
+            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, stop: !!LW.pointing, sit: false });
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
         },
         shot: who => (view === "judge" ? SHOTS.judge() : view === "pair" ? SHOTS.pair() : who === "lulu" ? SHOTS.lulu() : who === "witness" ? SHOTS.witness() : who === "client" ? SHOTS.pair() : null),
