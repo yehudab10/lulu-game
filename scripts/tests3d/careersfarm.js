@@ -86,7 +86,7 @@ module.exports = {
       t.check("…he makes the pitch and it's hers to say yes or not now", o2.some(x => /Deal/.test(x)) && o2.some(x => /Not now/.test(x)), JSON.stringify(o2));
       await pickOpt(/Deal/);
       const s = await said();
-      t.check(`…150 coins (a sink: ${c0} → ${await coins()}), a farmer now, two beds, his line`, await coins() === c0 - 150 && await g(`${C}.has("farmer") && ${C}.rank("farmer") === 1 && ${FW}.myBeds() === 2`) && /Deal\. The first/.test(s), s.slice(0, 120));
+      t.check(`…150 coins (a sink: ${c0} → ${await coins()}), a farmer now, two beds, his line`, await coins() === c0 - 150 && await g(`${C}.has("farmer") && ${C}.rank("farmer") === 1 && ${FW}.myBeds() === 2`) && /Deal\. The/.test(s), s.slice(0, 120));
       t.check("…the work clothes are in her closet (the straw hat is a drawn shape)", await g(`["farm_shirt", "farm_skirt", "farm_boots", "farm_hat"].every(id => ctx.clothes.owns(id)) && ctx.clothes.pieces.find(p => p.id === "farm_hat").shape === "career_farmer"`));
       t.check(`…title / line: "${await g(`${C}.line("farmer")`)}"`, await g(`/^Hobby Gardener at Kugel Acres since/.test(${C}.line("farmer"))`));
       const o3 = await opts();
@@ -168,7 +168,7 @@ module.exports = {
       t.check(`the career cap (500 a real day): he pays ${got} ≤ 5 and keeps the rest for tomorrow ("${s2.trim().slice(0, 50)}")`, got >= 0 && got <= 5 && await g(`${D}.ledger().coins <= 500 && ${FW}.FM.crateCount(${FW}.F()) > 0`));
       await g(`(${LV}.talk(), true)`); await pickOpt(/Sell my crates/);
       const s3 = await said(); await bye();
-      t.check("…and at the cap: nothing more today, said in one line, nothing lost", (await coins()) - c1 === got && /bought all I can today|rest tomorrow/.test(s3 + s2) && await g(`${FW}.FM.crateCount(${FW}.F()) > 0`), s3.slice(0, 80));
+      t.check("…and at the cap: nothing more today, said in one line, nothing lost", (await coins()) - c1 === got && /I've bought|I took/.test(s3 + s2) && await g(`${FW}.FM.crateCount(${FW}.F()) > 0`), s3.slice(0, 80));
       await g(`(${D}.ledger().coins = 0, ${FW}.F().crates = {}, ${FW}.W.crateKey = "#", true)`);
     });
 

@@ -393,7 +393,7 @@ module.exports = {
       const ns = await g(`${C}.nextShift()`);
       t.check(`nextShift() for purpose's needs layer: ${JSON.stringify(ns)}`, !!ns && ns.at === "now" && ["precinct", "hospital"].includes(ns.place) && !!ns.icon);
       t.check(`office(): ${await g(`${C}.office()`)} (a rank-1 cop + nurse = 0)`, await g(`${C}.office() === 0`));
-      const off = await g(`(() => { const W = ${D}.SWITCH, was = W.s1; W.s1 = false; const A = ${D}.app; const o = { roles: A.roles(), shift: A.shift(), calls: A.calls(), ledger: A.ledger() }; W.s1 = was; return o; })()`);
+      const off = await g(`(() => { const W = ${D}.SWITCH, was = Object.assign({}, W); for (const k of Object.keys(W)) W[k] = false; const A = ${D}.app; const o = { roles: A.roles(), shift: A.shift(), calls: A.calls(), ledger: A.ledger() }; Object.assign(W, was); return o; })()`);
       t.check("📲 careers off → the job.* rows give nothing (empty lists, no shift, nothing paid)", off.roles.length === 0 && off.shift === null && off.calls.length === 0 && off.ledger.paid === 0 && off.ledger.capLeft === 500);
     });
   },
