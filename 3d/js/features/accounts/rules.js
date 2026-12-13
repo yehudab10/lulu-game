@@ -100,6 +100,9 @@ export function check(name) {
     if (sh) return sh;
     return lists(String(name));
 }
+/** The blocklists alone for ANOTHER short text other players read (a pet's name — features/pets/rules.js › checkName):
+ *  → "" | "rude" | "staff" | "contact". The caller checks its own shape first. */
+export function blocked(text) { return lists(String(text == null ? "" : text)); }
 /** The blocklists alone (no shape) — shared by check() and checkText(), so the two never drift apart. */
 function lists(n) {
     const digits = (n.match(/[0-9]/g) || []).length;

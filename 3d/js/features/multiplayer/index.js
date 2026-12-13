@@ -386,6 +386,7 @@ N.MEMH.hello = MEMORY.memHello; N.MEMH.in = MEMORY.memIn;
 Object.assign(ctx.mp, { claim: MEMORY.claim, note: MEMORY.note, unnote: MEMORY.unnote, memKey: MEMORY.memKey, claimsOn: MEMORY.claimsOn, memoryOn: MEMORY.memoryOn,
     claims: () => MEMORY.MEM.claims, notes: () => MEMORY.MEM.notes, memDebug: MEMORY.memDebug });           // (any feature: show her business to the players near her — net.js)             // (tests: the other players' encounter puppets drawn here)
 ctx.mp.peersIn = N.peersIn;
+ctx.mp.roomPath = N.roomPath;            // (pets: whose name ticket a pet's typed name is asked with — features/pets/names.js)
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.
 // Only while she's really online (connected, the clock measured, the relay's "clock" switch on); else her own day runs.

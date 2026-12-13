@@ -322,7 +322,8 @@ function acctReg() {
     return m.createAccounts(q, { clock: () => Date.now() + homesClock.offset,
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
-      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); } });
+      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); },
+      onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
 }
@@ -416,6 +417,34 @@ function handlePlaques(req, res, pathname) {
   req.on("data", (c) => { raw += c; if (raw.length > 2 * 1024) req.destroy(); });
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
+// --- 🐾 typed pet names (petnames.mjs — the SAME code the worker runs, on node:sqlite) ---------------------------------
+// Dev / test only: PETNAMES_OFF=1 starts with the kill switch off; PETNAMES_CFG='{"changeGapMs":0}' changes the knobs; the
+// clock is the accounts' (/acct/_clock or /plaques/_clock). The production worker has none of these.
+let petNamesP = null, petNamesNow = null;
+function petNamesReg() {
+  if (!petNamesP) petNamesP = acctReg().then((A) => Promise.all([import("./petnames.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    petNamesNow = m.createPetNames(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
+      pidOfTicket: (t, room, rid, now) => A.pidOfTicket(t, room, rid, now),
+      on: () => process.env.PETNAMES_OFF !== "1" && !!w.WORLD.petnames,
+      config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, readGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.PETNAMES_CFG || "{}"); } catch (e) { return {}; } })()) });
+    return petNamesNow;
+  }));
+  return petNamesP;
+}
+function handlePetNames(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj);
+  const run = (body) => {
+    petNamesReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req)) : { status: 404, body: { error: "no pet names here" } }))
+      .then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 4 * 1024) req.destroy(); });
+  req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
+}
 function handleAcct(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   const done = (st, obj) => sendBoard(res, st, obj);
@@ -465,6 +494,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
+  if (pathname.startsWith("/pets/")) { handlePetNames(req, res, pathname); return; }
   res.writeHead(426);
   res.end("expected websocket upgrade");
 });

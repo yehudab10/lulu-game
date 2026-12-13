@@ -407,6 +407,7 @@ export function createAccounts(q, opts = {}) {
       if (now - (row.made || now) < cfg.reportMinAgeMs) return ok({ ok: true, counted: false });
       if (q("SELECT COUNT(*) AS n FROM reports WHERE src = ? AND at > ?", me.pid, now - DAY)[0].n >= cfg.reportPerDay) return ok({ ok: true, counted: false });
       q("INSERT OR IGNORE INTO reports (src, dst, at) VALUES (?, ?, ?)", me.pid, f, now);
+      if (opts.onReport) { try { opts.onReport(f, me.pid, now); } catch (e) { /* a neighbour's table: never the report's problem */ } }      // (🐾 her pets' typed names: petnames.mjs)
       const n = q("SELECT COUNT(*) AS n FROM reports WHERE dst = ? AND at > ?", f, Math.max(now - cfg.reportDays * DAY, target.named || 0))[0].n;
       if (n >= cfg.reportNeed && !target.gen) {
         q("INSERT OR IGNORE INTO retired (norm, at) VALUES (?, ?)", target.norm, now);
@@ -420,7 +421,7 @@ export function createAccounts(q, opts = {}) {
     return { status: 404, body: { error: "not found" } };
   }
   const ok = (b) => ({ status: 200, body: b });
-  return { handle, schema, config: pubCfg, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; } };
+  return { handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; } };
 }
 
 /** The worker's SQL (a Durable Object's state.storage.sql) as `q`. */

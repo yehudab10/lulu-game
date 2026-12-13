@@ -127,6 +127,7 @@ module.exports = {
         const offered = await t.L(`[...document.querySelectorAll("#dialog button")].some(b => /bags/i.test(b.textContent))`);
         await choose(/bags/i);
         await t.frames(10);
+        await t.until(`/Finish the mail delivery first/.test((document.querySelector("#dialog") || {}).textContent || "")`, "her line is typed out", 4000);      // (the line types itself: 10 frames was one letter short on a slower page)
         const said = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
         t.check("🛍️ mid-delivery: the bags still offered → \"Finish the mail delivery first\"", offered && /Finish the mail delivery first/.test(said) && await g(`ctx.homes.delivery && ctx.homes.delivery.type === "mail"`), said.slice(0, 140));
         await talkThrough(); await t.until(`!__lulu3d.ctx.dialogOpen`, "closed", 15000);

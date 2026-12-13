@@ -190,6 +190,7 @@ setInterval(() => { flushNames(); }, 600);
 export async function report(who) {
     if (who && who.t) A.hidden.add(who.t);
     emit("accounts:names", {});
+    emit("accounts:report", { who });      // (what else of hers other players read: her pet's typed name — features/pets/names.js)
     const body = who && who.f ? { f: who.f } : { t: who.t, room: roomKey(who.room), rid: String(who.rid) };
     const r = await call("/acct/report", body);
     return r.st === 200;

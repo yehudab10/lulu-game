@@ -132,13 +132,22 @@ module.exports = {
       await t.L(`(${R}.use(${R}.hots.find(h => h.id === "puppies")), true)`);
       if (!await t.until(`!!document.querySelector(".shops-card .dp-opt")`, "the card opens", 8000)) return;
       await t.frames(40);
-      const c = await t.L(`({ tiles: [...document.querySelectorAll(".shops-card .dp-opt")].map(b => ({ id: b.dataset.opt, pic: !!b.querySelector("img.pst-pic, svg"), tag: b.querySelector("em").textContent })), want: ${R}.data.pens.puppies.want, name: (document.querySelector('[data-spbtn="name"]') || {}).textContent, adopt: (document.querySelector('[data-spbtn="adopt"]') || {}).textContent, coin: !!document.querySelector('[data-spbtn="adopt"] svg') })`);
+      const c = await t.L(`({ tiles: [...document.querySelectorAll(".shops-card .dp-opt")].map(b => ({ id: b.dataset.opt, pic: !!b.querySelector("img.pst-pic, svg"), tag: b.querySelector("em").textContent })), want: ${R}.data.pens.puppies.want, name: (document.querySelector('.shops-card #petsNm') || {}).value, dice: !!document.querySelector('.shops-card #petsNmDice'), adopt: (document.querySelector('[data-spbtn="adopt"]') || {}).textContent, coin: !!document.querySelector('[data-spbtn="adopt"] svg') })`);
       t.check("adopt: one tile per look, each with a picture and its fee", c.tiles.length === 3 && c.tiles.every(x => x.pic && /\d/.test(x.tag)), JSON.stringify(c));
       t.check("adopt: THE button says what it does — Adopt <name> · the fee, with a drawn coin", /Adopt\s*Kugel\s*·\s*900/.test(c.adopt || "") && c.coin, JSON.stringify([c.adopt, c.coin]));
-      t.check("adopt: the name is its own small control (the next name on the pet system's list)", /Kugel/.test(c.name || "") && !/Adopt/.test(c.name || ""), String(c.name));
-      await t.L(`(document.querySelector('[data-spbtn="name"]').click(), true)`); await t.frames(6);
-      const nm = await t.L(`[document.querySelector('[data-spbtn="name"]').textContent, document.querySelector('[data-spbtn="adopt"]').textContent]`);
-      t.check("adopt: a press on it picks the next name — and the button follows", /Cholent/.test(nm[0]) && /Adopt\s*Cholent/.test(nm[1]), JSON.stringify(nm));
+      t.check("adopt: the name is a FIELD on the same card (the first free list name in it) with a 🎲 beside it", c.name === "Kugel" && c.dice, JSON.stringify([c.name, c.dice]));
+      const typeIt = v => t.L(`(() => { const i = document.querySelector(".shops-card #petsNm"); i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+      const nameUi = () => t.L(`({ v: document.querySelector(".shops-card #petsNm").value, why: document.querySelector(".shops-card #petsNmWhy").textContent, bad: document.querySelector(".shops-card #petsNm").classList.contains("bad"), adopt: document.querySelector('[data-spbtn="adopt"]').textContent })`);
+      await t.L(`(document.querySelector(".shops-card #petsNmDice").click(), true)`); await t.frames(6);
+      let nm = await nameUi();
+      t.check("adopt: 🎲 fills the field with the next list name — and the button follows", nm.v === "Cholent" && /Adopt\s*Cholent/.test(nm.adopt), JSON.stringify(nm));
+      await typeIt("Stupid"); await t.frames(6); nm = await nameUi();
+      t.check("adopt: a rude name is refused at once with the username's polite line (the button keeps the list name)", nm.bad && /friendlier/.test(nm.why) && /Adopt\s*Cholent/.test(nm.adopt), JSON.stringify(nm));
+      await card(`C.press("${c.tiles[0].id}")`); await t.frames(4); await card(`C.press("${c.tiles[0].id}")`); await t.frames(6);
+      t.check("adopt: nothing is adopted or paid while the name is refused", await coins() === before && await g(`ctx.pets.mine().length`) === 0);
+      await typeIt("  Sir   Wags "); await t.frames(6); nm = await nameUi();
+      t.check("adopt: a name she TYPES goes on the button (tidied), with a quiet line that others see it once it's checked", /Adopt\s*Sir Wags\s*·/.test(nm.adopt) && !nm.bad && /checked/.test(nm.why), JSON.stringify(nm));
+      await pic("card-typed");
       await t.frames(50);
       const fr = await t.L(`(() => { const P = ${R}.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want); return { k: m.k, d: Math.hypot(m.x - 4.0, m.z + 2.98) }; })()`);
       t.check("adopt: the puppy on the card trots to the front of the pen", fr.k > 0.8 && fr.d < 0.4, JSON.stringify(fr));
@@ -148,7 +157,7 @@ module.exports = {
       const fr2 = await t.L(`(() => { const P = ${R}.data.pens.puppies; return { want: P.want, ks: P.list.filter(x => x.first).map(x => [x.look, +x.k.toFixed(2)]) }; })()`);
       // (a first press on a for-sale tile asks; it also moved the focus)
       t.check("adopt: moving to another look brings THAT puppy forward, the first goes back to play", fr2.want === c.tiles[1].id && fr2.ks.find(x => x[0] === c.tiles[1].id)[1] > 0.8 && fr2.ks.find(x => x[0] === c.tiles[0].id)[1] < 0.3, JSON.stringify(fr2));
-      t.check("adopt: one press only asks — nothing is paid yet, and the button now says 'Yes, adopt … · 1,200'", await coins() === before && await g(`ctx.pets.mine().length`) === 0 && /Yes, adopt\s*Cholent\s*·\s*1,200/.test(await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`)), await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`));
+      t.check("adopt: one press only asks — nothing is paid yet, and the button now says 'Yes, adopt … · 1,200'", await coins() === before && await g(`ctx.pets.mine().length`) === 0 && /Yes, adopt\s*Sir Wags\s*·\s*1,200/.test(await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`)), await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`));
       // the close-up: the animal is big in the picture (its head a good way up the screen, not a speck)
       const big = await t.L(`(() => { const r = ${R}, P = r.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want), cam = r.set.camera, v = m.a.obj.position.clone(); const d = cam.position.distanceTo(v); const fov = cam.fov * Math.PI / 180; return { d, share: 0.45 / (2 * d * Math.tan(fov / 2)) }; })()`);
       t.check("adopt: the camera is ON the animal (it fills about a third of the picture's height)", big.d < 3.2 && (VIEW === "up" || big.share > 0.16), JSON.stringify(big));      // (an upright phone is tall: the width is what the animal fills there)
@@ -157,7 +166,8 @@ module.exports = {
       await t.frames(10);
       const after = await coins(), mine = await g(`ctx.pets.mine()`);
       t.check(`adopt: the second press adopts — exactly the fee (${fee}) leaves her pocket`, before - after === fee, `${before} → ${after}`);
-      t.check("adopt: she owns it, with the look and the name she picked", mine.length === 1 && mine[0].species === "dog" && mine[0].look === c.tiles[1].id && mine[0].name === "Cholent", JSON.stringify(mine));
+      t.check("adopt: she owns it, with the look and the name she picked", mine.length === 1 && mine[0].species === "dog" && mine[0].look === c.tiles[1].id && mine[0].name === "Sir Wags", JSON.stringify(mine));
+      t.check("adopt: a typed name is HERS at once; other players get its list name until the server says yes", mine.length === 1 && mine[0].typed && !mine[0].nameSeen && mine[0].listName === "Kugel" && !String(await g(`ctx.pets.toWire(ctx.pets.debug.S.list[0])`)).includes("~"), JSON.stringify(mine));
       await t.until(`!!(${R}.data.fols && ${R}.data.fols.length) && !${R}.mode`, "the card closes, it walks out to her", 12000);
       t.check("adopt: the card is away", !await card(`C.cardOpen()`));
       await t.frames(30);
