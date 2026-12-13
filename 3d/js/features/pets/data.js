@@ -10,10 +10,10 @@
 
 /** THE SWITCH. `on`: the web (`?pets=1` / `?pets=0` for a page; a test page only with `&enable=…pets…`).
  *  `app`: THE iPHONE-APP BRAKE — false = inside the app pets do not exist at all (no pet, no 📱 row, nothing on the wire,
- *  no query turns them on), whatever `on` says. The app's review notes tell Apple the pet shop is switched off and players
- *  cannot enable it (store/RESUBMIT_18PLUS.md): flipping `app` is the OWNER's call, nobody else's. The pet store and the
- *  farm's pet parts ask `ctx.pets.on()`, so this one brake covers them too. */
-export const SWITCH = { on: true, app: false };      // (ON for the WEB since 2026-12-11, together with the pet store; the app brake stays OFF)
+ *  no query turns them on), whatever `on` says. ON since 2026-12-13 — the owner: "Put it in the iOS app. Every feature
+ *  should go to iOS automatically"; the Apple notes (store/RESUBMIT_18PLUS.md) describe pets, the shop and the farm. The
+ *  pet store and the farm's pet parts ask `ctx.pets.on()`, so this one brake covers them too. */
+export const SWITCH = { on: true, app: true };      // (the web since 2026-12-11, the iPhone app since 2026-12-13 — the owner's word)
 
 export const TUNE = {
     cap: 4,            // pets she can own (ONE comes along; the rest stay home)

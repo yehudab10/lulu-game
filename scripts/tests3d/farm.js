@@ -280,10 +280,13 @@ module.exports = {
 
     // ── THE iPHONE-APP BRAKE: inside the app the farm does not exist ──
     await step("app", async () => {
-      t.check("the brake is OFF in the source (SWITCH.app === false: the owner's call)", await t.L(`import("./js/features/farm/data.js").then(m => m.SWITCH.app === false)`));
+      t.check("the app brake is ON in the source (SWITCH.app === true: the owner, 2026-12-13 — the farm is in the iPhone app)", await t.L(`import("./js/features/farm/data.js").then(m => m.SWITCH.app === true)`));
       await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`); await t.frames(8);
+      t.check("inside the iPhone app the farm is there", await t.until(`__lulu3d.ctx.farm.on && !!__lulu3d.ctx.farm.debug.live.L.herd`, "the farm in the app", 20000));
+      await t.L(`import("./js/features/farm/data.js").then(m => (m.SWITCH.app = false, true))`); await t.L(`import("./js/features/pets/data.js").then(m => (m.SWITCH.app = false, true))`); await t.frames(8);      // (pull both brakes: they still have to work)
       const N = await t.L(`import("./js/world.js").then(m => { const ctx = __lulu3d.ctx, L = ctx.farm.debug.live.L; return { on: ctx.farm.on, live: !!L.spot, lot: m.pavedAt(${S0}, 20), chick: ctx.farm.canAddChick().why, buy: ctx.farm.addChick().why, spots: ctx.farm.debug.live.SPOTS.filter(s => s.pos()).length }; })`);
-      t.check("inside the iPhone app: no farm (not on, nothing alive, no gravel, no ✋, the pet store's hook says off)", N.on === false && !N.live && N.lot === 0 && N.chick === "off" && N.buy === "off" && N.spots === 0, JSON.stringify(N));
+      t.check("inside the iPhone app with the brake pulled: no farm (not on, nothing alive, no gravel, no ✋, the pet store's hook says off)", N.on === false && !N.live && N.lot === 0 && N.chick === "off" && N.buy === "off" && N.spots === 0, JSON.stringify(N));
+      await t.L(`import("./js/features/farm/data.js").then(m => (m.SWITCH.app = true, true))`); await t.L(`import("./js/features/pets/data.js").then(m => (m.SWITCH.app = true, true))`);
       await t.L(`(delete window.Capacitor, true)`); await t.frames(8);
       t.check("…and on the web it is back", await t.until(`__lulu3d.ctx.farm.on && !!__lulu3d.ctx.farm.debug.live.L.herd`, "the farm is back", 20000));
     });
