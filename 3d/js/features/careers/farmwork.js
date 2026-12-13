@@ -354,12 +354,13 @@ function work(i, kind, crop) {
     if (Math.abs(me.z - zs[1]) < Math.abs(me.z - zs[0])) zs.reverse();
     const stops = zs.map(z => ({ l: { x: px, z }, w: at.toWorld(px, z), f: at.toWorld(b.x, z) }));
     wear();
+    try { if (ctx.G && ctx.G.hint) ctx.G.hint = null; } catch (e) { /* the street's walk hint has no business over her work */ }
     const arm = P.obj.getObjectByName(wk.arm), tl = arm ? tool(wk.tool) : null;
     if (tl) arm.add(tl);
     const dr = kind === "water" && W.G ? drops(W.G) : null;
     if (kind === "plant") W.ghost.set(i, { crop, stage: 0, wet: false });
     const a = { kind, k: 0 }; W.anim.set(i, a);
-    const job = { i, kind, crop, n: 0, t: 0, acted: false, done: false };
+    const job = { i, kind, crop, n: 0, t: 0, acted: false, done: false, side, bx: b.x, bz: (b.z0 + b.z1) / 2, px, z1: b.z1, z0: b.z0 };
     W.job = job;
     const finish = ok => {
         if (job.done) return; job.done = true;
@@ -503,6 +504,7 @@ async function sellCrates() {
     const f = F(), t = now();
     if (restToday()) return LN.rest;
     if (!FM.crateCount(f)) return LN.empty;
+    try { if (ctx.G && ctx.G.hint) ctx.G.hint = null; } catch (e) { /* */ }
     const room = Math.max(0, CAREER_DAY - (ledger().coins | 0));
     const r = FM.sell(f, t, dateKey(), room);
     if (!r.units) return LN.capped;
@@ -576,5 +578,21 @@ hook("hud", dt => {
     for (const [k, g] of W.guests) if ((ctx.time || 0) - g.at > 900) { W.guests.delete(k); W.key = ""; }
 });
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(bedSpot); });
+// 🎬 while she works a bed the camera comes IN (foot's place framing): her a third of the screen, the bed she's working
+// under her hands, the tool readable — from the path's far end, a little to the path's side, looking along the bed
+const _cf = new THREE.Vector3(), _cl = new THREE.Vector3();
+on("boot", () => {
+    if (!ctx.foot || !ctx.foot.addFrame) return;
+    ctx.foot.addFrame(Fo => {
+        const j = W.job;
+        if (!j || !W.spot || !on_()) return null;
+        const at = ctx.farm.at(400); if (!at) return null;
+        const me = at.toLocal(Fo.pos.x, Fo.pos.z), up = innerHeight > innerWidth;
+        // (the lens stands out on her side of the bed, past the bed's front end, and looks back at her hands over the rows)
+        const a = at.toWorld(me.x + j.side * (up ? 1.7 : 2.4), me.z + (up ? 3.4 : 3.0)), b2 = at.toWorld(me.x - j.side * 0.9, me.z - 0.3);
+        _cf.set(a.x, up ? 2.15 : 1.75, a.z); _cl.set(b2.x, up ? 0.62 : 0.8, b2.z);
+        return { from: _cf, look: _cl, fov: up ? 52 : 44, rate: 3.2 };
+    });
+});
 
 export const farmDebug = { W, FM, FARMER, bedSpot, work, apply, doBed, lease, sellCrates, wantOf, bedStates, send, redraw, rest, dateKey, myBeds, F };

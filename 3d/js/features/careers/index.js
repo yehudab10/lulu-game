@@ -53,7 +53,7 @@ ctx.careers = {
     left: EN.left, paidToday: EN.paidToday, cap: CAREER_DAY,
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
-        start: EN.startShift, end: EN.endShift, target: EN.target, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
+        start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
         exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },

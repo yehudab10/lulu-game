@@ -107,8 +107,9 @@ module.exports = {
         await t.frames(4);
         await g(`(() => { const F = ctx.foot.debug.F, t = ${D}.target(); F.pos.set(t.x + 9, 0.05, t.z + 6); F.phase = "walk"; return true; })()`);
         if (!await t.until(`!!(__lulu3d.ctx.careers.debug.scene.SC.cur && __lulu3d.ctx.careers.debug.scene.SC.cur.phase === "wait")`, `${id}: the caller is out`, 20000)) return;
-        const tg = await g(`${D}.target()`);
-        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${tg.x}, 0.05, ${tg.z}); return true; })()`);
+        await t.frames(30);
+        const tg = await g(`${D}.aim()`);
+        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${tg.x}, 0.05, ${tg.z}); if (ctx.G) ctx.G.hint = null; return true; })()`);
         await waitOpts(); await t.frames(50);
         if (process.env.PICS_DBG) console.log("    dbg: " + JSON.stringify(await t.L(`import("./js/core/portrait.js").then(m => { const c = __lulu3d.ctx.world.activeChunks(); const cs = c.flatMap(k => [...(k.colliders || [])]); const sc = __lulu3d.ctx.careers.debug.scene.SC.cur; const o = sc.p.obj.position; return { PS: m.PS, n: cs.length, kinds: [...new Set(cs.map(x => x.kind))], near: cs.filter(x => Math.hypot(x.x - o.x, x.z - o.z) < 4).slice(0, 6), face: !!document.querySelector("#dialog .dlg-face"), who: document.querySelector("#dialog .who, #dialog [class*=who]") && document.querySelector("#dialog .who, #dialog [class*=who]").innerHTML.slice(0, 200) }; })`)).slice(0, 1800));
         await t.shot(`g-${role}-${id}-ask-390x844`);
@@ -122,9 +123,13 @@ module.exports = {
         await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${Math.max(0, k)}].click()`);
         await t.frames(36);
         await t.shot(`g-${role}-${id}-answer-390x844`);
+        if (process.env.PICS_WIDE) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(14); await t.shot(`g-${role}-${id}-answer-844x390`); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); }
         await closeAll(); await t.frames(30);
         if (id === "lostkid") {
-          await t.frames(40); await t.shot(`g-${role}-${id}-walk-390x844`);
+          // she walks him down the block: the camera comes in behind the two of them
+          await t.stick(0, -1); await t.frames(150); await t.shot(`g-${role}-${id}-walk-390x844`);
+          await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(30); await t.shot(`g-${role}-${id}-walk-844x390`); await t.page.setViewportSize({ width: 390, height: 844 });
+          await t.stick(0, 0); await t.frames(10);
         }
       };
       const LIST = (process.env.PICS_CALLS || "cop:porch,cop:noise,cop:lostkid,cop:stop,nurse:faint,nurse:bubbe,nurse:domino,nurse:bumped,nurse:thumb").split(",");

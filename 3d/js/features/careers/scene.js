@@ -154,6 +154,7 @@ function onPerson(p, kind) {
 
 // ── who's there ──
 function colorsFor(cast, st, dice) {
+    if (st.colors) return Object.assign({}, st.colors);
     const c = { Top: TOPS[Math.floor(dice() * TOPS.length)], Shirt: TOPS[Math.floor(dice() * TOPS.length)], Bottom: BOTTOMS[Math.floor(dice() * BOTTOMS.length)], Hair: HAIRS[Math.floor(dice() * HAIRS.length)] };
     if (cast === "bubbe") return { Top: "#8E6BA8", Bottom: "#5D4037" };
     if (st.socks) c.Shoes = "#F5F5F5";
@@ -169,23 +170,25 @@ function placeOf(t, corner) {
     else door = { x: t.x - 2, z: t.z };
     // (on the GROUND beside the front path — a stoop is a raised slab, and she herself stops at t: the spot to stand —,
     //  a good step to the side so the two of them and the trouble are all in the two-shot; a corner call: out by the walk)
-    const sx = -oz, sz = ox, side = 1.45, fwd = corner ? 1.7 : -0.15;
+    const sx = -oz, sz = ox, side = 1.25, fwd = corner ? 1.7 : -0.15;
     return { door, ox, oz, sx, sz, x: t.x + sx * side + ox * fwd, z: t.z + sz * side + oz * fwd };
 }
 /** Is there room for a person at x/z? (the town's own solids near her: trees, benches, parked cars, signs, house walls) */
-function roomAt(x, z) {
+function roomAt(x, z, canopy = 0) {
     let cs = [];
     try { cs = (ctx.world && ctx.world.activeChunks ? ctx.world.activeChunks() : []).flatMap(c => c.colliders ? [...c.colliders] : []); } catch (e) { cs = []; }
-    for (const c of cs) if (c && c.r != null && Math.hypot(c.x - x, c.z - z) < c.r + 0.55) return false;
+    for (const c of cs) if (c && c.r != null && Math.hypot(c.x - x, c.z - z) < c.r + 0.55 + (c.kind === "tree" ? canopy : 0)) return false;
     return true;
 }
 /** Move a waiting caller (and his things) off a tree trunk / a bench: the other side of the path, then wider. Once. */
 function settle(sc, t) {
     sc.settled = true;
+    if (sc.car) return void atKerb(sc, t);                  // (the street's parked cars are known now: his car lines up with them)
     const P = sc.P, fwd = (P.x - t.x) * P.ox + (P.z - t.z) * P.oz;
-    for (const side of [1.45, -1.45, 2.4, -2.4, 0.2]) {
+    // (first a spot well clear of any tree's crown — the camera would sit in its leaves —, then any free spot)
+    for (const [side, canopy] of [[1.25, 2.6], [-1.25, 2.6], [2.3, 2.6], [-2.3, 2.6], [1.25, 0], [-1.25, 0], [2.3, 0], [-2.3, 0], [0.2, 0]]) {
         const x = t.x + P.sx * side + P.ox * fwd, z = t.z + P.sz * side + P.oz * fwd;
-        if (!roomAt(x, z)) continue;
+        if (!roomAt(x, z, canopy)) continue;
         const dx = x - P.x, dz = z - P.z;
         if (Math.abs(dx) + Math.abs(dz) < 0.01) return;
         P.x = x; P.z = z;
@@ -194,9 +197,31 @@ function settle(sc, t) {
         return;
     }
 }
+/** Where a pulled-over car stands for the house at t: in line with the cars parked on that street (the town's own
+ *  colliders: a parked car is at the kerb), in a gap between them; no parked car near = 7 m out from her spot. */
+function kerb(t, P) {
+    let cs = [];
+    try { cs = (ctx.world && ctx.world.activeChunks ? ctx.world.activeChunks() : []).flatMap(c => c.colliders ? [...c.colliders] : []).filter(c => c && c.kind === "car"); } catch (e) { cs = []; }
+    let d = 7, best = 1e9;
+    for (const c of cs) { const out = (c.x - t.x) * P.ox + (c.z - t.z) * P.oz, m = Math.hypot(c.x - t.x, c.z - t.z); if (out > 3 && out < 16 && m < best) { best = m; d = out; } }
+    for (const along of [0, 5.5, -5.5, 11, -11, 16.5, -16.5]) {
+        const x = t.x + P.ox * d + P.sx * along, z = t.z + P.oz * d + P.sz * along;
+        if (!cs.some(c => Math.hypot(c.x - x, c.z - z) < 4.6)) return { x, z };
+    }
+    return { x: t.x + P.ox * d, z: t.z + P.oz * d };
+}
+/** The pulled-over car goes to the kerb and its driver stands at his door, on the house's side. */
+function atKerb(sc, t) {
+    const P = sc.P, k = kerb(t, P);
+    sc.car.position.set(k.x, 0, k.z);
+    P.x = k.x - P.ox * 1.3; P.z = k.z - P.oz * 1.3;
+    sc.p.obj.position.set(P.x, 0, P.z);
+}
 function build(sh, t, def, st, key) {
     const cs = CAST[st.cast] || CAST.man;
-    const dice = R.rng((sh.seed ^ ((sh.i + 1) * 2654435761) ^ (sh.leg * 40503)) >>> 0);
+    // (a look of his own: the shift, the call's place in it AND which call it is — two callers never dress alike)
+    let hid = 0; for (const ch of def.id) hid = (hid * 31 + ch.charCodeAt(0)) >>> 0;
+    const dice = R.rng((sh.seed ^ ((sh.i + 1) * 2654435761) ^ (sh.leg * 40503) ^ (hid * 2246822519)) >>> 0);
     const P = placeOf(t, def.at === "corner" && !st.atDoor);
     const p = spawnPerson(cs.model, { colors: colorsFor(st.cast, st, dice), scale: cs.scale });
     p.obj.name = "CareerCaller";
@@ -215,7 +240,7 @@ function build(sh, t, def, st, key) {
         else { onPerson(p, st.prop); ok = false; }
         if (ok) {
             const off = g.userData.off || { side: 0, out: 0 };
-            if (st.prop === "car") { g.position.set(P.x + P.ox * 4.4 + P.sx * 0.6, 0, P.z + P.oz * 4.4 + P.sz * 0.6); g.rotation.y = Math.atan2(P.sx, P.sz); }
+            if (st.prop === "car") { g.rotation.y = Math.atan2(P.sx, P.sz); sc.car = g; atKerb(sc, t); }
             else { g.position.set(P.x + P.sx * off.side + P.ox * off.out, 0, P.z + P.sz * off.side + P.oz * off.out); g.rotation.y = Math.atan2(P.ox, P.oz); }
             ctx.scene.add(g);
             sc.props = g;
@@ -238,6 +263,13 @@ function clearAll() {
 
 // ── the engine's three questions ──
 STAGE.who = () => (SC.cur ? SC.cur.p : null);
+STAGE.spot = () => {
+    const sc = SC.cur;
+    if (!sc) return null;
+    // (she comes to HIM: a step in front of where he stands, toward the path she walks up — at the car, on its kerb side)
+    if (sc.car) return { x: sc.P.x - sc.P.ox * 1.15, z: sc.P.z - sc.P.oz * 1.15, reach: 1.6 };
+    return { x: sc.P.x - sc.P.sx * 1.25, z: sc.P.z - sc.P.sz * 1.25, reach: 2.0 };
+};
 STAGE.wait = () => {
     const sh = live() ? S().shift : null;
     if (!sh || SC.cur || ctx.state !== "footRun") return false;
@@ -249,6 +281,7 @@ STAGE.picked = (def, o) => {
     if (!sc) return;
     const st = sc.st, q = o.q || "okay";
     const mine = o.then ? null : (st.lulu && st.lulu[q]) || (q === "well" ? "nod" : q === "bad" ? "shrug" : "write");
+    if (st.prop === "car" && me && !o.envelope) book(me);
     if (me && me.act && mine) { me.act(mine); SC.stats.gestures++; }
     sc.react = o.then ? (st.react || "thanks") : o.envelope ? "give" : q === "well" ? "thanks" : q === "bad" ? "facepalm" : "nod";
     sc.reactT = o.then ? 0.1 : 0.75;
@@ -263,6 +296,15 @@ STAGE.done = (def, q) => {
     if (SC.kid) { SC.kid.phase = "home"; SC.kid.t = 0; }
 };
 
+/** The ticket book in her hand while she writes (a few seconds). */
+function book(me) {
+    const arm = me.obj.getObjectByName("Arm_L");
+    if (!arm || arm.getObjectByName("CareerBook")) return;
+    const g = new THREE.Group(); g.name = "CareerBook";
+    g.add(mesh(B(0.11, 0.015, 0.15), "#1F2A6B", 0.02, -0.45, 0.07), mesh(B(0.1, 0.006, 0.14), "#FFFFFF", 0.02, -0.438, 0.07));
+    arm.add(g);
+    setTimeout(() => g.removeFromParent(), 4200);
+}
 // ── every frame ──
 const _v = new THREE.Vector3();
 function walkTo(sc, x, z, dt, speed = 1.25) {
@@ -279,11 +321,12 @@ function pose(sc, dt) {
     const o = sc.p.obj, st = sc.st;
     if (st.sit) { o.position.y = -0.3; return { sit: true }; }
     if (st.lie) {
+        // (down on the grass, slumped back on his elbows — his head stays where a camera can find it —, then he sits up)
         if (sc.up) sc.upK = Math.min(1, sc.upK + dt * 1.4);
         const k = sc.upK * sc.upK * (3 - 2 * sc.upK);
-        o.rotation.x = -Math.PI / 2 * (1 - k);
-        o.position.y = 0.17 * (1 - k) - 0.52 * k;
-        return k > 0.5 ? { sit: true } : { idle: false };
+        o.rotation.x = -0.62 * (1 - k) + Math.sin(SC.t * 1.1) * 0.03 * (1 - k);
+        o.position.y = -0.5;
+        return { sit: true, idle: k >= 1 };
     }
     return {};
 }
@@ -339,7 +382,7 @@ function tickKid(k, dt, L, h) {
         return;
     }
     if (k.phase === "stay") { k.p.face(L.x, L.z, dt, 4); k.p.update(dt, { wave: k.t > 1.4 && k.t < 3.6 }); if (Math.hypot(o.position.x - L.x, o.position.z - L.z) > GONE) k.gone = true; return; }
-    const tx = L.x - Math.sin(h) * 0.7 - Math.cos(h) * 0.75, tz = L.z - Math.cos(h) * 0.7 + Math.sin(h) * 0.75;
+    const tx = L.x - Math.sin(h) * 0.05 - Math.cos(h) * 0.85, tz = L.z - Math.cos(h) * 0.05 + Math.sin(h) * 0.85;
     const d = Math.hypot(tx - o.position.x, tz - o.position.z);
     if (d > 14) { o.position.set(tx, 0, tz); }                                   // (she ran: he keeps up rather than be lost twice)
     if (d > 0.35) walkTo(k, tx, tz, dt, Math.min(5.2, 1.2 + d * 1.6));
@@ -401,4 +444,19 @@ on("boot", () => {
     }
 });
 
-export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf, roomAt };
+// 🎬 walking the lost boy home: the camera comes in behind the two of them (foot's place framing) — "a cop walking a
+// little kid home" at a glance; the talk camera takes over when someone speaks
+const _from = new THREE.Vector3(), _look = new THREE.Vector3();
+on("boot", () => {
+    if (!ctx.foot || !ctx.foot.addFrame) return;
+    ctx.foot.addFrame(F => {
+        const k = SC.kid;
+        if (!k || k.phase !== "follow" || ctx.dialogOpen || !live()) return null;
+        const h = ctx.foot.facing || 0, x = F.pos.x - Math.cos(h) * 0.4, z = F.pos.z + Math.sin(h) * 0.4;
+        _from.set(x - Math.sin(h) * 3.3 + Math.cos(h) * 0.9, 2.0, z - Math.cos(h) * 3.3 - Math.sin(h) * 0.9);
+        _look.set(x + Math.sin(h) * 1.2, 1.0, z + Math.cos(h) * 1.2);
+        return { from: _from, look: _look, fov: 50, rate: 3 };
+    });
+});
+
+export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf, roomAt, kerb };

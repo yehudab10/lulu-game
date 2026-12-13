@@ -22,7 +22,15 @@ export const now = () => (K.clock != null ? K.clock : Date.now());
 /** THE STAGING (scene.js fills these: the engine never draws): who() → the person she's talking to (the dialogue's face +
  *  the two-shot) · picked(def, opt, leg) → her gesture + theirs · done(def, q) → the goodbye · wait() → true while
  *  the caller isn't out front yet (she got there first: the call holds a moment — ≤ 1.5 s — rather than talk to nobody). */
-export const STAGE = { who: null, picked: null, done: null, wait: null };
+export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
+/** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
+ *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
+export function aim() {
+    const t = target();
+    if (!t || t.home) return t;
+    let s = null; try { s = STAGE.spot ? STAGE.spot() : null; } catch (e) { s = null; }
+    return s ? Object.assign({}, t, { x: s.x, z: s.z, reach: s.reach }) : t;
+}
 const stageOpts = () => { let p = null; try { p = STAGE.who ? STAGE.who() : null; } catch (e) { p = null; } return p ? { person: p } : {}; };
 const staged = (fn, ...a) => { try { if (STAGE[fn]) STAGE[fn](...a); } catch (e) { console.error("[careers] stage", e); } };
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
@@ -341,7 +349,7 @@ const fmtT = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.m
 function chipTick(sh) {
     const def = ctx.states[ctx.state];
     if (!def || !def.hud) { clearChip(); return; }
-    const r = ROLES[sh.role], t = target(), p = herPos(), cd = callDef(sh);
+    const r = ROLES[sh.role], t = aim(), p = herPos(), cd = callDef(sh);
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
     const what = sh.back ? "Clock out" : cd ? `${cd.emoji} ${sh.leg === 1 && cd.then ? "Walk him home" : cd.name}` : "";
     const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> · ${fmtT(sh.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
@@ -368,14 +376,14 @@ hook("hud", dt => {
     const def = ctx.states[st];
     if (def && def.hud && !ctx.dialogOpen && !K.busy) { sh.t -= dt; if (Math.floor(sh.t) % 5 === 0) dirty(); }
     if (sh.t <= 0) return void endShift(sh.back ? "done" : "late");
-    const t = target();
+    const t = aim();
     chipTick(sh);
     const p = herPos();
     // (the beacon brings her to the block; once the caller is in sight it gets out of the picture)
     if (t && (t.home || !p || !STAGE.who || !STAGE.who() || Math.hypot(t.x - p.x, t.z - p.z) > 9)) beacon("careers:call", t.x, t.z, ROLES[sh.role].color || "#FFA000", 1.2, 18);
     else hideBeacon("careers:call");
     if (!t || !p || !onFoot() || K.busy || ctx.dialogOpen) return;
-    const reach = t.home ? 6 : CALL.reach, d = Math.hypot(t.x - p.x, t.z - p.z);
+    const reach = t.home ? 6 : t.reach || CALL.reach, d = Math.hypot(t.x - p.x, t.z - p.z);
     if (K.away) { if (d > reach + 1.5) K.away = false; return; }
     if (d > reach) return;
     if (t.home) return void endShift("done");
