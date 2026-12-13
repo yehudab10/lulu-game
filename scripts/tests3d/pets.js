@@ -188,11 +188,14 @@ module.exports = {
     await step("app", async () => {
       await reset("dog", "fluffy"); await t.frames(6);
       const web = await g(`ctx.pets.on() && ctx.pets.mine().length === 1`);
+      t.check("the app brake is ON in the source (SWITCH.app === true: the owner, 2026-12-13 — pets are in the iPhone app)", await g(`ctx.pets.debug.SWITCH.app === true`));
       await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`);
       await t.frames(8);
+      t.check("inside the iPhone app pets are there (her pet, adopting works)", await g(`ctx.pets.on() && ctx.pets.mine().length === 1`));
+      await g(`(ctx.pets.debug.SWITCH.app = false, true)`); await t.frames(8);      // (pull the brake: it still has to work)
       const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
-      t.check("THE APP BRAKE: when the page says it is the iPhone app, pets do not exist (no pet, no 📱 row, nothing on the wire, nothing to adopt)", web && await g(`!ctx.pets.on() && !ctx.pets.live() && ctx.pets.mine().length === 0 && ctx.pets.active() === null && ctx.pets.wireNow() === null && !ctx.pets.world.W.comp && ctx.pets.adopt("cat", { free: true }).why === "off" && ctx.pets.buy("kibble").why === "off"`) && !pins.includes("pets"), JSON.stringify(pins));
-      t.check("… and the brake is OFF in the source (flipping it is the owner's call)", await g(`ctx.pets.debug.SWITCH.app === false`));
+      t.check("THE APP BRAKE, pulled: when the page says it is the iPhone app, pets do not exist (no pet, no 📱 row, nothing on the wire, nothing to adopt)", web && await g(`!ctx.pets.on() && !ctx.pets.live() && ctx.pets.mine().length === 0 && ctx.pets.active() === null && ctx.pets.wireNow() === null && !ctx.pets.world.W.comp && ctx.pets.adopt("cat", { free: true }).why === "off" && ctx.pets.buy("kibble").why === "off"`) && !pins.includes("pets"), JSON.stringify(pins));
+      await g(`(ctx.pets.debug.SWITCH.app = true, true)`);
       await t.L(`(delete window.Capacitor, true)`); await t.frames(6);
       t.check("back on the web the pet is there again (the save was never touched)", await g(`ctx.pets.on() && ctx.pets.mine().length === 1`));
     });

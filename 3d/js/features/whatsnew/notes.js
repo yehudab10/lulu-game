@@ -17,9 +17,9 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-11 ──
-    { id: "pets-kvetch-fetch", date: "2026-12-11", kind: "big", emoji: "🐾", title: "Kvetch & Fetch is open", where: "petstore:midwood", web: true,
+    { id: "pets-kvetch-fetch", date: "2026-12-11", kind: "big", emoji: "🐾", title: "Kvetch & Fetch is open", where: "petstore:midwood",
         text: "A pet shop on Avenue J and in Lakewood. Adopt a dog, a cat, a rabbit or a parrot and it comes along with you." },
-    { id: "kugel-acres", date: "2026-12-11", kind: "big", emoji: "🐐", title: "Kugel Acres, the farm", where: "hw:farm", web: true,
+    { id: "kugel-acres", date: "2026-12-11", kind: "big", emoji: "🐐", title: "Kugel Acres, the farm", where: "hw:farm",
         text: "A farm just past Midwood: pet the cow, feed the goats, mind the goose. Keep your own chicks there and sell the eggs to Yankel." },
     // ── 2026-12-08 ──
     { id: "purpose-block-asks", date: "2026-12-08", kind: "small", emoji: "🙋", title: "The block asks",

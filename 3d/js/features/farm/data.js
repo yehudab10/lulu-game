@@ -5,9 +5,9 @@
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]farm=([^&]*)/) || [])[1];
 /** `on`: the web. `app`: THE iPHONE-APP BRAKE — false = inside the iPhone app the farm does not exist (switch.js ›
- *  farmSwitch), whatever `on` or a query says; the app updates over the air while Apple reviews it, so nothing new may
- *  appear there. Flipping `app` is the OWNER's call, nobody else's. */
-export const SWITCH = { on: true, app: false };
+ *  farmSwitch), whatever `on` or a query says. ON since 2026-12-13 — the owner: "Put it in the iOS app. Every feature
+ *  should go to iOS automatically"; the Apple notes (store/RESUBMIT_18PLUS.md) describe the farm. */
+export const SWITCH = { on: true, app: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bfarm\b/.test(Q);

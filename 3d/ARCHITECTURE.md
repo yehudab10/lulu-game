@@ -4991,9 +4991,9 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
 The owner, 2026-12-11: "a pet store and system in place. Must be viewable for all players. Must be integrated nicely.
 Maybe even combine the farmer system." Three parts on one base: THIS (the pet system + the animal kit), the pet store
 (`features/pets/store/`, `ci/petstore`) and Kugel Acres (`features/farm/`, `ci/farm`). `data.js › SWITCH` is **ON for the
-web since 2026-12-11** (with the pet store) and braked inside the iPhone app
+web since 2026-12-11** (with the pet store) and **in the iPhone app since 2026-12-13** (the owner: "Put it in the iOS app")
 (`?pets=1` / `?pets=0`; a test page only with `&enable=…pets…`); never in Dina's mode (`live()`); **never inside the
-iPhone app while `SWITCH.app` is false** (`isOn()` — the owner's call to flip; the store + the farm ask `ctx.pets.on()`). Report + the API
+iPhone app while `SWITCH.app` is false** (`isOn()` — it is TRUE since 2026-12-13, the owner's word; the store + the farm ask `ctx.pets.on()`). Report + the API
 contract for the two sibling features: `3d/docs/next/ci-pets.md`.
 
 - **Hard lines**: care is light — a pet never dies, runs away, is taken or sold; a neglected one sulks and "Ima fed it"

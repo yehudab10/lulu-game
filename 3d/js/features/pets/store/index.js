@@ -25,10 +25,10 @@ import * as SH from "./shop.js";
 
 // ── the switch: THE PETS SWITCH (features/pets/data.js › SWITCH — `?pets=1`, a test page with &enable=…pets…). The store has
 //    none of its own: off → both fronts keep their COMING SOON paper, the room can't be entered, nothing is sold. ──
-// 🍎 THE IPHONE APP: the store is OFF there until the owner says otherwise (the App Store notes say the pet shop is switched
-//    off and can't be enabled — coordinator, 2026-12-11). It follows the pet system's own answer (`ctx.pets.on()`, which
-//    carries the app brake) AND checks the app itself (`SWITCH.app`, unset = off), so both have to say yes: in the app both
-//    fronts stay COMING SOON — no door, no pin, no room, nothing sold — and a `?pets=1` there changes nothing.
+// 🍎 THE IPHONE APP: the store is ON there since 2026-12-13 (the owner's word; the App Store notes describe it). The brake
+//    itself stays: the store follows the pet system's own answer (`ctx.pets.on()`, which carries the app brake) AND checks
+//    the app itself (`SWITCH.app`, unset = off), so both have to say yes — with `app: false` both fronts stay COMING SOON
+//    in the app (no door, no pin, no room, nothing sold) and a `?pets=1` there changes nothing.
 const APP = { test: null };
 const inApp = () => (APP.test != null ? APP.test : isNative());
 const switchOn = () => !!SWITCH.on && !(inApp() && !SWITCH.app) && !(ctx.pets && typeof ctx.pets.on === "function" && !ctx.pets.on());
