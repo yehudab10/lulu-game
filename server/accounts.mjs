@@ -421,7 +421,8 @@ export function createAccounts(q, opts = {}) {
     return { status: 404, body: { error: "not found" } };
   }
   const ok = (b) => ({ status: 200, body: b });
-  return { handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; } };
+  return { handle, schema, config: pubCfg, pidOfTicket: (t, room, rid, now = clock()) => { schema(); return ticketPid(t, room, rid, now); }, nameOf: (pid) => { schema(); return nameOf(pid); }, madeOf: (pid) => { schema(); const r = acct(pid); return r ? r.made || 0 : 0; }, sechOf: (pid) => { schema(); const r = acct(pid); return r ? r.sech : null; },
+    friendsOf: (pid) => { schema(); return friendIds(pid); }, blocked: (a, b) => { schema(); return blocked(a, b); } };      // (🐓 farmpens.mjs: her friends' pens first, nobody blocked)
 }
 
 /** The worker's SQL (a Durable Object's state.storage.sql) as `q`. */
