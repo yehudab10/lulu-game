@@ -17,6 +17,7 @@ css("petsname", `
 .pets-nm .btn.pets-nm-ok { flex: none; width: auto; min-width: 64px; min-height: 44px; height: 44px; margin: 0; padding: 0 14px; border-radius: 14px; font-size: 14px; background: #E91E63; color: #fff; }
 .pets-nm .btn.pets-nm-ok:disabled { background: rgba(43, 27, 46, .1); color: rgba(43, 27, 46, .45); box-shadow: none; }
 .pets-nm-why { min-height: 16px; margin: 3px 6px 0; font-size: 12.5px; font-weight: 700; line-height: 1.25; color: #C62828; text-align: left; }
+.pets-nm-why:empty { display: none; }
 .pets-nm-why.soft { color: inherit; opacity: .62; font-weight: 600; }
 @media (max-height: 520px) { .pets-nm { margin-top: 4px; } .pets-nm input, .pets-nm .btn.pets-nm-dice, .pets-nm .btn.pets-nm-ok { height: 38px; min-height: 38px; } .pets-nm input { font-size: 16px; } .pets-nm-why { min-height: 14px; font-size: 12px; margin-top: 2px; } }
 `);

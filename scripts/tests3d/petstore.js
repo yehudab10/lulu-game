@@ -167,7 +167,7 @@ module.exports = {
       const after = await coins(), mine = await g(`ctx.pets.mine()`);
       t.check(`adopt: the second press adopts — exactly the fee (${fee}) leaves her pocket`, before - after === fee, `${before} → ${after}`);
       t.check("adopt: she owns it, with the look and the name she picked", mine.length === 1 && mine[0].species === "dog" && mine[0].look === c.tiles[1].id && mine[0].name === "Sir Wags", JSON.stringify(mine));
-      t.check("adopt: a typed name is HERS at once; other players get its list name until the server says yes", mine.length === 1 && mine[0].typed && !mine[0].nameSeen && mine[0].listName === "Cholent" && !String(await g(`ctx.pets.toWire(ctx.pets.debug.S.list[0])`)).includes("~"), JSON.stringify(mine));
+      t.check("adopt: a typed name is HERS at once; other players get its list name until the server says yes", mine.length === 1 && mine[0].typed && !mine[0].nameSeen && mine[0].listName === "Kugel" && !String(await g(`ctx.pets.toWire(ctx.pets.debug.S.list[0])`)).includes("~"), JSON.stringify(mine));
       await t.until(`!!(${R}.data.fols && ${R}.data.fols.length) && !${R}.mode`, "the card closes, it walks out to her", 12000);
       t.check("adopt: the card is away", !await card(`C.cardOpen()`));
       await t.frames(30);
