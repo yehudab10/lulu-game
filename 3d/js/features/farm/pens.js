@@ -42,7 +42,7 @@ export async function fetchPens({ force = false } = {}) {
     P.log.push({ k: "pens", st: r.st, n: r.j && Array.isArray(r.j.pens) ? r.j.pens.length : -1 });
     if (r.st !== 200 || !r.j || !Array.isArray(r.j.pens)) { P.ok = false; return false; }
     const before = JSON.stringify(P.pens);
-    P.pens = r.j.pens.slice(0, NEIGH.max).map(p => ({ u: p && p.u, w: p && p.w }));
+    P.pens = r.j.pens.slice(0, NEIGH.max * 2).map(p => ({ u: p && p.u, w: p && p.w }));
     P.ok = true;
     return JSON.stringify(P.pens) !== before;
 }

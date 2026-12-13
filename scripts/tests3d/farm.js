@@ -232,7 +232,7 @@ module.exports = {
       await g(`${LV}.askRelay().then(() => true)`); await t.frames(20);
       const q = await g(NBQ);
       t.check("the relay answers: six pens at most (the cap), junk rows and a bad name dropped, a board per pen", q.n === 6 && q.boards === 6 && q.us === "Miri_K,dovid22,Shani,Tzvi,Rivky,Yossi", JSON.stringify(q));
-      t.check("…their animals by their picked names, grown to their real age (a 10-day chick is a hen, today's is a chick; two kids → one: the cap)", /^chicken:\w+\+chick:\w+\+goat:\w+\|chick:\w+\|chicken/.test(q.an) && q.an.split("|")[2].split("+").length === 1, q.an);
+      t.check("…their animals by their picked names, grown to their real age (a 10-day chick is a hen, today's is a chick; two kids → one: the cap)", /^chicken:\w+\+chick:\w+\+goat:\w+\|chick:\w+\|goat:\w+\|chicken/.test(q.an) && q.an.split("|")[2].split("+").length === 1, q.an);
       await t.frames(60);
       const mv = await g(`(() => { const N = ${LV}.NB, Y = ctx.farm.debug.YARDS; return N.slots.every((s, i) => s.herd.list.every(a => { const y = Y["nb" + i]; return a.view ? (a.cur.x > y.x0 - 0.3 && a.cur.x < y.x1 + 0.3 && a.cur.z > y.z0 - 0.3 && a.cur.z < y.z1 + 0.3) : true; })); })()`);
       t.check("…each inside its own little pen", mv === true);

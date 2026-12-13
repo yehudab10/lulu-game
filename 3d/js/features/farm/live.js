@@ -114,8 +114,10 @@ function nbBoard(i, u, names) {
     let px = 62; const font = p => `900 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
     g.font = font(px); while (g.measureText(title).width > 452 && px > 24) { px -= 3; g.font = font(px); }
     g.save(); g.translate(256, 64); g.rotate(-0.012); g.fillText(title, 0, 0); g.restore();
-    g.fillStyle = "#6b5a3a"; g.font = "700 25px Fredoka, 'Trebuchet MS', Arial, sans-serif";
-    const who = names.join(" \u00b7 "); g.fillText(who.length > 36 ? who.slice(0, 34) + "\u2026" : who, 256, 122);
+    g.fillStyle = "#6b5a3a"; const who = names.join(" \u00b7 ");
+    let p2 = 26; const f2 = p => `700 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
+    g.font = f2(p2); while (g.measureText(who).width > 456 && p2 > 15) { p2 -= 1; g.font = f2(p2); }
+    g.fillText(who, 256, 122);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(at.w, at.h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
     m.position.set(at.x, at.y, at.z); m.name = "FarmNeighbourBoard";

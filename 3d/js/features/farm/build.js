@@ -495,7 +495,7 @@ function neighbours(G, T, S) {
     };
     NEIGH.pens.forEach(([x0, x1], i) => {
         const cx = (x0 + x1) / 2;
-        run(x0, z0, x1, z0); run(x0, z0, x0, z1); run(x1, z0, x1, z1); run(x0, z1, cx - 0.7, z1); run(cx + 0.7, z1, x1, z1);
+        run(x0, z0, x1, z0); if (!NEIGH.pens.some(p => p[1] === x0)) run(x0, z0, x0, z1); run(x1, z0, x1, z1); run(x0, z1, cx - 0.7, z1); run(cx + 0.7, z1, x1, z1);
         const hx = cx, hz = z0 + 1.25, c = HUT[i % HUT.length];
         for (const [px, pz] of [[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]]) G.box(hx + px - 0.05, hx + px + 0.05, 0, 0.25, hz + pz - 0.05, hz + pz + 0.05, COL.woodDark);
         G.box(hx - 0.95, hx + 0.95, 0.25, 1.15, hz - 0.65, hz + 0.65, c, 0.06);
@@ -503,12 +503,14 @@ function neighbours(G, T, S) {
         G.tri([hx - 0.95, 1.15, hz + 0.65], [hx - 0.95, 1.15, hz - 0.65], [hx - 0.95, 1.56, hz - 0.65], c); G.tri([hx + 0.95, 1.15, hz - 0.65], [hx + 0.95, 1.15, hz + 0.65], [hx + 0.95, 1.56, hz - 0.65], c);
         G.box(hx - 0.3, hx + 0.3, 0.3, 0.9, hz + 0.65, hz + 0.67, "#2a1a12"); G.box(hx - 0.36, hx + 0.36, 0.9, 0.96, hz + 0.65, hz + 0.7, COL.trim);
         G.quad([hx - 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.04, hz + 1.4], [hx - 0.3, 0.04, hz + 1.4], COL.woodLight, true);
+        G.disc(cx + 0.3, 0.03, (z0 + z1) / 2 + 0.9, 2.1, 1.7, COL.dirt, 10, 0.35);          // (pecked bare, as a kept pen is)
         G.disc(hx, 0.045, hz + 1.9, 0.8, 0.55, COL.straw, 8, 0.3);
+        G.box(x1 - 1.9, x1 - 0.6, 0, 0.2, z1 - 1.5, z1 - 1.1, COL.woodDark); G.box(x1 - 1.82, x1 - 0.68, 0.2, 0.22, z1 - 1.44, z1 - 1.16, COL.straw);
         G.prim("cyl12", x0 + 0.9, 0.03, z1 - 0.9, 0, 0.24, 0.07, 0.24, COL.siloDark); G.prim("cyl12", x0 + 0.9, 0.095, z1 - 0.9, 0, 0.2, 0.01, 0.2, "#5a9fd0");
         S.solid.push([hx, hz, 0.95, "building"]);
         const bx = cx + 1.75, bz = z1 + 0.12;                 // the board: on a post just outside the gate
         G.box(bx - 0.05, bx + 0.05, 0, 1.75, bz - 0.11, bz - 0.01, COL.post); G.box(bx - 0.82, bx + 0.82, 1.14, 1.72, bz - 0.02, bz + 0.02, COL.woodDark);
-        T.face([bx - 0.76, 1.19, bz + 0.03], [bx + 0.76, 1.19, bz + 0.03], [bx + 0.76, 1.67, bz + 0.03], [bx - 0.76, 1.67, bz + 0.03], uvOf("pen"));
+        G.box(bx - 0.76, bx + 0.76, 1.19, 1.67, bz + 0.02, bz + 0.03, COL.woodLight);          // (bare planks until somebody's pen moves in)
         S.nbPlates.push({ x: bx, y: 1.43, z: bz + 0.045, w: 1.52, h: 0.48 });
     });
 }
