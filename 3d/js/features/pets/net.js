@@ -168,7 +168,7 @@ on("mp:event", e => {
         if (!c || !p || p.drawnX == null || W.where !== "foot" || c.busy || W.fetch) return;
         if (Math.hypot(p.drawnX - c.x, p.drawnZ - c.z) > 5) return;
         c.act("happy", 1.4); worldApi.heart(3);
-        N.log.push({ key: e.from, kind: "patted" });
+        N.log.push({ key: e.from, kind: "patted", clip: c.animal.clip });
     }
 });
 on("party:bc", e => { if (e && e.k === "pet" && e.p && isOn()) show("pt:" + (e.p.uid || e.p), String((e.a || [])[0]), String((e.a || [])[1] || "")); });

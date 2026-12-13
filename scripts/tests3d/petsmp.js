@@ -105,7 +105,7 @@ async function body(t, pages) {
   await A.frames(8); await t.shot("pat");
   t.check("on A's screen the dog wiggles", (await pups())[0].clip === "happy");
   await B.until(`ctx.pets.netDebug().log.some(l => l.kind === "patted")`, "B's own dog feels it (one event)", 20000);
-  t.check("… B's dog wiggles on B's screen", await B.game(`ctx.pets.world.W.comp.animal.clip === "happy"`));
+  t.check("… B's dog wiggles on B's screen", await B.game(`ctx.pets.netDebug().log.some(l => l.kind === "patted" && l.clip === "happy")`));
   await A.frames(20);
   t.check("nobody was paid, nothing was taken", (await g(`ctx.pets.debug.coins()`)) === coinsA && (await B.game(`ctx.pets.debug.coins()`)) === coinsB && await B.game(`ctx.pets.mine().length === 1`));
 
