@@ -332,6 +332,8 @@ function tickKid(k, dt, L, h) {
     const o = k.p.obj;
     if (k.phase === "home") {
         const m = SC.cur || SC.old[SC.old.length - 1];
+        // (he was at her side: if she got here faster than his legs, he starts his run from beside her, not from down the block)
+        if (m && k.t <= dt * 1.5 && Math.hypot(o.position.x - L.x, o.position.z - L.z) > 6) o.position.set(L.x - Math.cos(h) * 0.9, 0, L.z + Math.sin(h) * 0.9);
         if (m && walkTo(k, m.p.obj.position.x + m.P.sx * 0.6, m.p.obj.position.z + m.P.sz * 0.6, dt, 2.4)) { k.p.act("hug"); k.phase = "stay"; k.P = m.P; k.t = 0; }
         else if (!m) k.gone = true;
         return;
@@ -399,4 +401,4 @@ on("boot", () => {
     }
 });
 
-export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf };
+export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf, roomAt };

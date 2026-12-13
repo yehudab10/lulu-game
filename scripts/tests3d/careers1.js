@@ -162,6 +162,7 @@ module.exports = {
       await pickOpt(/Start my shift/, "start");
       await closeAll();
       t.check("clocked in: on shift as a cop", await g(`${C}.onShift() === "cop"`));
+      t.check("🎨 the uniform is DRAWN on her: the cap + badge + radio piece is on (a shape of its own, earned not sold)", await g(`ctx.clothes.current().acc === "cop_cap" && ctx.clothes.pieces.find(p => p.id === "cop_cap").shape === "career_cop" && ctx.clothes.pieces.find(p => p.id === "cop_cap").style === "uniform"`));
       t.check("…the uniform ON", await g(`ctx.clothes.current().top === "cop_shirt" && ctx.clothes.current().shoes === "cop_shoes"`));
       const sh = await g(`(() => { const s = ${D}.S().shift; return { n: s.calls.length, t: s.t, ids: s.calls.map(c => c.id) }; })()`);
       t.check(`…${sh.n} calls (2–4), ${Math.round(sh.t / 60)} min`, sh.n >= 2 && sh.n <= 4 && sh.t >= 360 && sh.t <= 600, JSON.stringify(sh));
@@ -185,14 +186,26 @@ module.exports = {
       await t.L(`import("./js/core/save.js").then(m => { m.save3d.f.careers = JSON.parse(JSON.stringify(m.save3d.f.careers)); return true; })`);
       const after = JSON.stringify(await g(`${D}.S().shift.calls`)), tg2 = await g(`${D}.target()`);
       t.check("a reload mid-shift: the same calls, the same door", before === after && tg2 && tg2.door === door);
-      // the first call through the real dialog: walk to the door → the person asks
+      // 🎭 the call is STAGED (scene.js): a person out front of that house, on the ground, a step from where she'll stand
+      const SCN = `${D}.scene.SC`;
+      await g(`(() => { const F = ctx.foot.debug.F, t = ${D}.target(); F.pos.set(t.x + 7, 0.05, t.z + 5); F.phase = "walk"; return true; })()`);
+      await t.until(`!!__lulu3d.ctx.careers.debug.scene.SC.cur`, "the caller is out front", 30000);
+      await t.frames(20);
+      const who = await g(`(() => { const c = ${SCN}.cur, o = c.p.obj, t = ${D}.target(); let n = 0; ctx.scene.traverse(x => { if (x.name === "CareerCaller") n++; }); return { d: Math.hypot(o.position.x - t.x, o.position.z - t.z), y: o.position.y, inScene: !!o.parent, n, cast: c.cast, room: ${D}.scene.roomAt ? ${D}.scene.roomAt(o.position.x, o.position.z) : true }; })()`);
+      t.check(`🎭 a caller stands out front: ${who.d.toFixed(1)} m from her spot, on the ground, ONE of him (${who.cast})`, who.inScene && who.n === 1 && who.d > 0.8 && who.d < 3.2 && Math.abs(who.y) < 0.06, JSON.stringify(who));
+      t.check("…not inside a tree, a bench or a parked car", who.room === true);
+      t.check("…other players get him as a puppet on her update (showMine: 0 extra messages)", await t.L(`import("./js/features/multiplayer/net.js").then(m => { const d = m.ENC_REG.get("career_${who.cast}"); return !!d && typeof d.source === "function" && d.source().length === 1; })`));
       await at(tg.x, tg.z);
       const o = await (async () => { for (let i = 0; i < 80; i++) { const x = await opts(); if (x.length) return x; await t.frames(3); } return []; })();
       t.check(`at the door: a picked-line choice + "Not now" (${JSON.stringify(o).slice(0, 120)})`, o.length >= 3 && /Not now/.test(o[o.length - 1]));
       const said = await dlg();
       t.check(`…the person at the door is of that house, no {placeholders} (${said.slice(0, 60)})`, !/[{}]/.test(said) && (!/Mrs?\. /.test(said) || said.includes(tg.name || "@")));
+      t.check("…he talks with his own FACE in the box (a live portrait, not an icon)", await t.L(`!!document.querySelector("#dialog .dlg-face")`));
       await t.shot("careers1-call");
+      const g0 = await g(`${SCN}.stats.gestures`);
       await pickOpt(/^(?!Not now)/, "an answer");
+      await t.frames(70);
+      t.check(`…her pick is a GESTURE of hers and one of his (${await g(`${SCN}.stats.gestures`)} > ${g0})`, await g(`${SCN}.stats.gestures`) >= g0 + 2);
       await readOut(); await closeAll();
       await t.frames(6);
       // the rest: walk to each, the answer forced "well" (the same code path, no dialog)
@@ -212,6 +225,8 @@ module.exports = {
       t.check(`clocked out at the precinct: paid ${paid} (Probie band 90–120, +earn's first-job bonus once)`, !await g(`${C}.onShift()`) && paid >= 45 && paid <= 120 && (await coins()) - c0 >= paid);
       t.check(`…SP ${sp0} → ${await g(`${D}.S().roles.cop.sp`)}`, await g(`${D}.S().roles.cop.sp`) > sp0);
       await t.frames(10);
+      t.check("🎭 the street is clean after the shift: no caller, no props left", await g(`(() => { let n = 0; ctx.scene.traverse(x => { if (x.name === "CareerCaller" || x.name === "CareerProp") n++; }); return n === 0 && !${D}.scene.SC.cur && !${D}.scene.SC.kid; })()`));
+      t.check("…the cap came off with the uniform", await g(`ctx.clothes.current().acc !== "cop_cap"`));
       t.check("…her own clothes back", await g(`ctx.clothes.current().top !== "cop_shirt" && ctx.clothes.current().top == window.__wasTop`) || await g(`ctx.clothes.current().top !== "cop_shirt"`));
       t.check("…careers:shift on + off, one careers:call a call", await t.L(`__cev.filter(e => /careers:shift/.test(e)).length >= 2 && __cev.filter(e => /careers:call/.test(e)).length >= ${firstCalls ? firstCalls.length : 2}`));
     });
@@ -333,6 +348,38 @@ module.exports = {
       await at(home.x, home.z); await t.frames(10);
       t.check("…every house call done, clocked out at the hospital, paid", !await g(`${C}.onShift()`) && await g(`${D}.ledger().by.nurse === 1`));
       t.check("the nurse isn't a public role: an arrest doesn't suspend her", await g(`${D}.ROLES.nurse.public === false`));
+    });
+
+    // ════ 🎭 the lost boy walks at her side to his mother (scene.js: a call with two legs) ════
+    await step("lostkid", async () => {
+      await onFoot();
+      await g(`(${D}.K.force.pick = "well", ${D}.K.quiet = true, ${D}.end("walked"), ${D}.ledger().by = {}, ${D}.start("cop", 11), true)`);
+      if (!await g(`${C}.onShift() === "cop"`)) { t.check("lostkid: a cop shift started", false, await g(`${D}.blocked("cop")`)); return; }
+      await g(`(() => { const s = ${D}.S().shift; s.calls[0].id = "lostkid"; ${D}.K.tgt = null; ${D}.scene.clearAll(); return true; })()`);
+      const p0 = await g(`${D}.target()`);
+      await at(p0.x + 6, p0.z + 4);
+      await t.until(`!!__lulu3d.ctx.careers.debug.scene.SC.cur`, "the lost boy is there", 30000);
+      t.check("🎈 the lost boy is a KID with a balloon, on the walk", await g(`(() => { const c = ${D}.scene.SC.cur; return c.cast === "kid" && !!c.p.balloon; })()`));
+      await at(p0.x, p0.z);
+      await t.until(`__lulu3d.ctx.careers.debug.S().shift.leg === 1`, "she asked his name: now walk him home", 20000);
+      await t.frames(12);
+      t.check("…he's HERS to walk home now (the follower), and the second leg is another door", await g(`!!${D}.scene.SC.kid && ${D}.scene.SC.kid.phase === "follow"`));
+      const p1 = await g(`${D}.target()`);
+      // she walks off: he keeps up at her side
+      await at(p0.x + 5, p0.z + 5); await t.frames(150);
+      const far = await g(`(() => { const k = ${D}.scene.SC.kid; return k ? Math.hypot(k.p.obj.position.x - ctx.foot.pos.x, k.p.obj.position.z - ctx.foot.pos.z) : -1; })()`);
+      t.check(`…he keeps up with her (${far.toFixed(1)} m from her after she walked 7 m)`, far >= 0 && far < 2.2);
+      await at(p1.x + 5, p1.z + 3);
+      await t.until(`!!__lulu3d.ctx.careers.debug.scene.SC.cur`, "his mother is out front", 30000);
+      t.check("…his mother is waiting out front of the second house", await g(`${D}.scene.SC.cur.cast === "woman"`));
+      await at(p1.x, p1.z);
+      await t.until(`__lulu3d.ctx.careers.debug.S().shift.res.length === 1`, "home: the call is done", 20000);
+      await t.frames(200);
+      const end = await g(`(() => { const S = ${D}.scene.SC, k = S.kid, m = S.cur || S.old[S.old.length - 1]; return { kid: k && k.phase, d: k && m ? Math.hypot(k.p.obj.position.x - m.p.obj.position.x, k.p.obj.position.z - m.p.obj.position.z) : -1 }; })()`);
+      t.check(`…he runs to her (${JSON.stringify(end)})`, end.kid === "stay" && end.d >= 0 && end.d < 1.6);
+      await g(`(${D}.end("walked"), ${D}.K.force.pick = null, ${D}.K.quiet = false, true)`);
+      await t.frames(6);
+      t.check("…and the street is clean after the shift", await g(`(() => { let n = 0; ctx.scene.traverse(x => { if (x.name === "CareerCaller" || x.name === "CareerProp") n++; }); return n === 0; })()`));
     });
 
     // ════ 📱 Your work ════
