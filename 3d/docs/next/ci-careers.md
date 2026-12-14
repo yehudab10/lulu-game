@@ -288,7 +288,7 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 > check; one named child a session at a household's home, play-led, assent first, the clipboard, the note; capped pay);
 > (3) the master's + fieldwork hours + the big exam + BCBA work — BUILT, ON (2026-12-14: `bcbawork.js`, `roles/bcba.js`; the
 > exam fee is paid once); (4) NURSING as a REQUIRED degree (the owner: "nursing
-> should obviously need a degree") — anyone already a nurse keeps her job and rank and is treated as a graduate; (5) Night
+> should obviously need a degree") — BUILT (2026-12-14; `SWITCH.nursing`, on once the coordinator has read it) — anyone already a nurse keeps her job and rank and is treated as a graduate; (5) Night
 > Law as a lawyer's way UP (nobody loses anything) — BUILT, ON (2026-12-14: four evenings, +30 service points once, it
 > stands in for the top rank's connection; the coordinator put it BEFORE nursing); then Night Court. School is REQUIRED only where the real job needs a
 > degree (BCBA, nursing); the cop keeps the academy; farmer, clerk, mafia, guru: no school. THE TONE RULE: the jokes are on

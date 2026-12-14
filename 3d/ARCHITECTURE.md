@@ -5223,6 +5223,11 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   `rec.castId` on a room person (`prof:<id>`, `bt:<child>:<kid|mom|dad|sib>`; `room.js › CAST_LOOKS`); a new scene only
   sets `castId` + registers its look. The Kollege is in `SHARED` (one hall per town). Friends in a party only: strangers
   in the public room see her, not her scene's people. Test `careersshare` (two pages).
+- **The skills corner + the `dummy` class kind** (`room.js › AT.dummy / AT.dial`, `klass.js`): Mr. Felt is room furniture (a
+  group of capsules between joint points, `rt.data.dummy`), with a hidden cuff the class moves to one of `rt.data.cuffAt`'s
+  places, and two canvases on a stand (`rt.data.dial`, `rt.data.chart`; `dialTo` → `dialV` eased by `tickRoom`). A class row
+  of kind `dummy` carries `dummy: { v, read, row }`; its rounds' third option field names where the cuff goes.
+  A programme's `sw` names the careers switch it needs; a role's `need.certSw` likewise.
 - **A BCBA's case day** (`../bcbawork.js`, `INDOOR.bcba`; `roles/bcba.js`): built on the session kit below — the plan sheet is
   the same drawn clipboard (`clip({ saw })`), the technician is a classmate (`CAST_LOOKS.mate`, cast id `mate:<n>`), `BW.beat`
   names the moment. While any staged scene holds a shot the room reads `rt.staged` and `core/talkcam.js` stands down (it
