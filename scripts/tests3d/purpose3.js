@@ -255,6 +255,41 @@ module.exports = {
       await g(`(ctx.purpose.debug.SWITCH.s3c = true, ${CD}.reset(), true)`);
     });
 
+    // ════ 3c: Mrs. Birnbaum's package rides out in the suitcase ════
+    await step("package", async () => {
+      const E = `ctx.purpose.debug.ERRANDS`;
+      const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+      const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } t.check(`an option like ${re}`, false, JSON.stringify(await opts())); return false; };
+      const when = () => g(`(() => { const r = ${E}.ROWS.find(x => x.id === "askPackage"); return !!r.when({}); })()`);
+      await g(`(${D}.setRegion("us"), ${CD}.reset(), ${E}.reset(), true)`);
+      t.check("no flight: she isn't asked", !(await when()));
+      await g(`(${CD}.set("hand", 4, []), true)`);
+      t.check("her suitcase is out for a flight: Mrs. Birnbaum can ask", await when());
+      await emit("react:choice", { id: "askPackage", key: "yes" });
+      t.check("yes → the package is IN her suitcase (a slot), the errand is open", await g(`${SC}.items().includes("pkg_birnbaum") && ${SC}.left === 3 && ${E}.stateOf("package") === "open" && !!${E}.A.package`));
+      t.check("…she isn't asked twice", !(await when()));
+      t.check("…it has its own model + label", await g(`typeof ${CD}.ITEM3D.pkg_birnbaum === "function" && /<img/.test(${CD}.ICON2D.pkg_birnbaum)`));
+      // in the sem dorm
+      await g(`(${D}.setRegion("il"), ${CD}.set("room"), true)`);
+      await g(`(ctx.interiors.semDorm.warm().then(() => ctx.interiors.semDorm.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("semDorm", "the sem dorm (package)")) return;
+      await t.frames(10);
+      t.check("Bracha's ✋ says there's a package for her", /package/.test(String(await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semBracha"); return typeof h.label === "function" ? h.label(rt) : h.label; })()`))));
+      await use("semBracha"); await pickOpt(/From your mother/);
+      t.check("handed over: out of the suitcase, the errand done", await t.until(`!__lulu3d.ctx.purpose.suitcase.items().includes("pkg_birnbaum")`, "handed", 20000) && await g(`${E}.stateOf("package") === "done" && ${SC}.left === 4`));
+      for (let i = 0; i < 120 && !(await g(`(() => { let n = 0; ${R}.byId.bracha.p.obj.traverse(o => { if (o.name === "PurposeGift") n++; }); return n === 1; })()`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await closeAll();
+      t.check("…it's in Bracha's hands", await g(`(() => { let n = 0; ${R}.byId.bracha.p.obj.traverse(o => { if (o.name === "PurposeGift") n++; }); return n === 1; })()`));
+      await leave();
+      // forgotten: home again with it still inside → back to her mother, never onto the shelf
+      await g(`(${D}.setRegion("us"), ${CD}.reset(), ${E}.reset(), ${CD}.set("hand", 4, []), true)`);
+      await emit("react:choice", { id: "askPackage", key: "yes" });
+      await g(`(${CD}.S.items.push("il_halva"), true)`);
+      await emit("abroad:home", {});
+      t.check("home with it undelivered: it's out of the suitcase, the errand is missed, only the halva is left to unpack", await g(`${E}.stateOf("package") === "missed" && !${SC}.items().includes("pkg_birnbaum") && ${SC}.count === 1 && ${SC}.where === "unpack"`), JSON.stringify(await g(`({ st: ${E}.stateOf("package"), items: ${SC}.items(), where: ${SC}.where })`)));
+      await g(`(${CD}.reset(), ${E}.reset(), true)`);
+    });
+
     // ════ off: the switch / Dina's mode ════
     await step("off", async () => {
       await g(`(${D}.setRegion("il"), ${CD}.set("room", 4, []), true)`);

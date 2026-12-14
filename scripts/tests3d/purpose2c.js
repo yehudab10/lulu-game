@@ -109,7 +109,7 @@ module.exports = {
       t.check("💰 GOLDEN RULE 5: no choice pays a coin — and none even costs one", r.noCoins);
       t.check("nothing holy is a prop (no shul / prayer / Torah / kiddush / mitzvah words)", !r.holy);
       for (const [k, v] of Object.entries(r.wait)) t.check(`thread ${k}: the next beat waits ≥ 1 played day, then comes`, !v.same && v.later, JSON.stringify(v));
-      t.check(`a new player is only ever offered a first beat (${r.newOnly.join(", ")})`, r.newOnly.length === 3 && r.newOnly.every(id => r.firsts.includes(id)));
+      t.check(`a new player is only ever offered a first beat (${r.newOnly.join(", ")})`, r.newOnly.length === 4 && r.newOnly.every(id => r.firsts.includes(id)));
       t.check("Midwood's people: nothing in Lakewood", r.lakewood === 0);
     });
 
@@ -134,7 +134,7 @@ module.exports = {
     await step("registered", async () => {
       await fresh();
       const ids = await g(`ctx.react.ROWS.filter(r => r.chain === "errands").map(r => r.id).join(",")`);
-      t.check(`react has the 9 rows (${ids})`, ids.split(",").length === 9 && /askShop/.test(ids) && /askBabka/.test(ids));
+      t.check(`react has the 12 rows (${ids})`, ids.split(",").length === 12 && /askPackage/.test(ids) && /askShop/.test(ids) && /askBabka/.test(ids));
       t.check("…and the chain's ends (ctx.react.CHAINS.errands)", await g(`!!ctx.react.CHAINS.errands && !!ctx.react.CHAINS.errands.threads.shop`));
       t.check("Mrs. Fruchter can ask now", await whenNow("askShop"));
       await g(`(${SW}.s2c = false, true)`);
