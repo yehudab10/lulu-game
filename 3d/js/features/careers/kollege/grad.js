@@ -16,7 +16,7 @@ import { SHOPS } from "../../storefronts/data.js";
 import { S, live } from "../engine.js";
 import { PROGRAMMES, MATES } from "./data.js";
 
-export const GR = { run: null, done: 0, force: {}, beat: "" };
+export const GR = { run: null, done: 0, force: {}, beat: "", quad: null };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 const ROW = SHOPS["BROOKLYN KOLLEGE OF KNOWLEDGE"] || {};
 const school = () => S().school;
@@ -60,7 +60,8 @@ function due() {
     if (!prog || !PROGRAMMES[prog]) return null;
     if (ctx.state !== "footRun" || !ctx.foot || !ctx.foot.active || ctx.dialogOpen) return null;
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return null;
-    const T = ctx.town, sp = T && T.active && T.spot ? T.spot("college") : null;
+    const T = ctx.town, q = GR.quad;
+    const sp = T && T.active && q && q.town === T.id ? q : T && T.active && T.spot ? T.spot("college") : null;
     const me = ctx.foot.obj;
     if (!sp || !me || Math.hypot(me.position.x - sp.x, me.position.z - sp.z) > 14) return null;
     return { prog, sp };
