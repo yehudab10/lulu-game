@@ -5188,6 +5188,12 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   — decor's `earned: true` option (hidden in the picker until owned, never sold). Friends see the people through
   `ctx.mp.showMine("kollege_grad_<model>")`.
 - **What a career asks:** `ctx.careers.kollege.has(programme)`.
+- **A new room in a town** must be added to `features/heist/bank.js › TOWN_INTERIORS` (the rooms a town hosts): any other
+  interior entered in town quietly sends her back to the highway — the Kollege did, for a day.
+- **People in a room are drawn from the pose their own `update()` was given** (`app.js › present` runs the
+  `prerenderView` hook before a room's / a set's draw; `features/lulu` hands the limbs to the skinned figure there). A limb
+  turned later in a `post` step does not reach a townsperson's figure; a talking pair is turned by the talk camera (a
+  figure leaning a few degrees is left alone: grad.js).
 - **A fix that came out of it:** `features/lulu/person.js › every()` now asks the camera that DRAWS her
   (`ctx.view.camera` in a room / a set) — it asked the world's camera, so indoors her poses (sit, a raised hand) were
   skipped whenever the world's lens looked elsewhere.
