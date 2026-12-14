@@ -143,6 +143,17 @@ export const GIFTS = {
             il_coffee: "With hel! Like my mother made. I'm putting the finjan on. You're staying for supper. All week.",
             il_mud: "Mud. You flew across the world and brought your mother MUD. …It's for my face? Give. GIVE.",
             "*": "For ME? From Israel? Mamele! I'm cooking tonight. I'm cooking all WEEK. Sit!" } },
+    /** Heshy (the hospital's waiting room, in his sling): a thing from Israel → he OWES her one → at her next hearing — her
+     *  own, alone, already arrested — he takes the stand and ONE count (the lightest, only when there are two or more) is
+     *  dropped to a warning; then it's spent. `days`: at most one alibi per this many real days. Never touches a chase. */
+    heshy: { days: 7,
+        like: {
+            il_bomba: "BOMBA! From the real place! Lulu. LULU. I owe you one. A big one. You ever need a guy who saw NOTHING — I'm that guy.",
+            "*": "For me? From Israel? …I'm in a SLING and you thought of me. I owe you one. Anything. I'll swear you were at my pool." },
+        court: [
+            { who: "BAILIFF", p: "bailiff", text: "An alibi witness for the defence, your honor. He's… dripping." },
+            { who: "HESHY", p: "heshy", text: "She was at my pool. ALL day. I have a floatie that proves it. Ask the floatie." },
+            { who: "JUDGE", p: "judge", text: d => (d ? `…The court will not be asking the floatie. One count — ${d} — is reduced to a WARNING. The rest stands.` : "…The court will not be asking the floatie. But it is noted FAVORABLY.") }] },
     bubbe: {
         like: {
             il_halva: "REAL halva. Not the Brooklyn lie. Come here. I'm telling the whole block who brought it.",
@@ -157,6 +168,7 @@ export const L = {
     whichGift: "What should I give?", giftNot: "‹ Not now",
     imaLabel: "💬 Ima · 🎁 something from Israel", bubbeLabel: "💜 Bubbe · 🎁 something from Israel",
     bubbeAsk: "Lululeh! Come, sit by me. What's in the bag?",
+    heshyLabel: "🩹 Heshy · 🎁 something from Israel", heshyAsk: "LULU! You came to visit! Is that a BAG? Is the bag for ME?",
     imaFed: "🍽️ Ima's cooking with Israel all week",
     pkgLabel: "🎓 Bracha · 📦 a package from her mother",
     pkgAsk: "Why are you looking at me like that. …Is that my mother's handwriting?",

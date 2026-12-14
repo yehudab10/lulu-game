@@ -12,9 +12,11 @@ import { store, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { S as CASE_S, suitcase, attach, tw, shot, unshot, itemMesh, beep } from "./suitcase.js";
 import { gift as simchaGift } from "./simcha.js";
+import { EVENT_HOOKS } from "../law/court.js";
+import { ensureModels } from "../../models.js";
 import { GIFTS, IL_GOODS, L } from "./data.js";
 
-export const G = store("purposeGifts", { ima: 0, bubbe: -1, n: 0 });
+export const G = store("purposeGifts", { ima: 0, bubbe: -1, n: 0, heshy: 0, heshyUsed: 0 });
 const X = { live: () => false, busy: false };
 const DAY = 86400000;
 const weekNow = () => Math.floor((Date.now() / DAY + 4) / 7);
@@ -96,8 +98,19 @@ on("interior:enter", e => {
             const w = weekNow();
             if (G.bubbe !== w) { G.bubbe = w; saveSoon(); try { if (ctx.react && ctx.react.did) ctx.react.did("israelGift", { generous: 1 }, [], "block"); } catch (err) { /* */ } }
         });
+        if (e.id === "hospital") offer(rt, "heshy", "heshy", L.heshyLabel, L.heshyAsk, { who: "Heshy", emoji: "🩹" }, () => { G.heshy = 1; saveSoon(); });
     } catch (err) { console.error("[purpose] gifts", err); }
 });
+// ⚖️ Heshy's alibi (law/court.js › EVENT_HOOKS): he owes her one + none used in the last GIFTS.heshy.days real days + it is
+// HER OWN hearing, alone → he takes the stand; the lightest of two or more counts becomes a warning (law does the drop and
+// the sums). Spent when it has played. It exists only inside a hearing she is already in: nothing here touches a chase.
+const alibiReady = () => X.live() && !!G.heshy && Date.now() - (G.heshyUsed || 0) >= GIFTS.heshy.days * DAY;
+EVENT_HOOKS.push((court, info) => {
+    if (!info || !info.solo || !alibiReady()) return null;
+    return { id: "heshy", nudge: "help", drop: 1, lines: GIFTS.heshy.court, played(d) { G.heshy = 0; G.heshyUsed = Date.now(); saveSoon(); emit("purpose:alibi", { dropped: d || null }); emit("stat", { id: "purposeAlibis", n: 1 }); } };
+});
+on("purpose:gift", e => { if (e && e.to === "heshy") ensureModels(["heshyPerson"]).catch(() => { }); });
+on("boot", () => { if (G.heshy) ensureModels(["heshyPerson"]).catch(() => { }); });
 /** Ima's dinner while her week runs: a full Fed (perks' own short one came first; this one lasts). */
 on("day:home", () => {
     if (!X.live() || !(Date.now() < G.ima)) return;
@@ -109,5 +122,5 @@ export function initGifts(live) {
     X.live = live;
     on("boot", () => { try { if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", Object.assign(LIST, { can: () => live() && !(ctx.region && ctx.region.abroad) && shelfIds().length > 0 })); } catch (e) { console.warn("[purpose] list", e); } });
 }
-export const giftsApi = { imaWeek: () => Date.now() < G.ima, given: () => G.n };
-export const GIFTS_DBG = { G, X, LIST, handOver, weekNow, shelfIds };
+export const giftsApi = { imaWeek: () => Date.now() < G.ima, given: () => G.n, alibi: () => alibiReady() };
+export const GIFTS_DBG = { G, X, LIST, handOver, weekNow, shelfIds, alibiReady, EVENT_HOOKS };

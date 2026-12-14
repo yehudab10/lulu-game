@@ -183,6 +183,16 @@ module.exports = {
       await t.until(`!!(__lulu3d.ctx.dialogOpen)`, "Ima's line", 20000);
       await t.frames(14); await shots("zz-ima-has-it", 4);
       await closeAll(); await leave();
+      // Heshy, the hospital's waiting room
+      await g(`(${CD}.S.home = { il_bomba: 1 }, ctx.interiors.hospital.warm().then(() => ctx.interiors.hospital.enter({ exit: () => {} })), true)`);
+      if (await inRoom("hospital", "the hospital")) {
+        await t.frames(30);
+        await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "heshy"); rt.lulu.obj.position.set(h.x + 1.6, 0, h.z + 0.8); rt.use(h); return true; })()`);
+        await pickOpt(/Something from Israel/);
+        for (let i = 0; i < 200 && !(await t.L(`/owe you/.test((document.querySelector("#dialog.open") || { textContent: "" }).textContent)`)); i++) await t.frames(3);
+        await t.frames(40); await shots("hb-heshy-owes-her", 4);
+        await closeAll(); await leave();
+      }
     });
   },
 };

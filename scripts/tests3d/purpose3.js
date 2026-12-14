@@ -248,6 +248,17 @@ module.exports = {
         void d0;
         await leave();
       }
+      // Heshy in the hospital's waiting room: the last halva → he owes her one
+      await g(`(${GD}.G.heshy = 0, ctx.interiors.hospital.warm().then(() => ctx.interiors.hospital.enter({ exit: () => {} })), true)`);
+      if (await inRoom("hospital", "the hospital")) {
+        await t.frames(10);
+        await use("heshy"); await pickOpt(/Something from Israel/);
+        for (let i = 0; i < 200 && !(await g(`${GD}.G.heshy === 1`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+        await closeAll();
+        t.check("Heshy gets the last one by hand: he owes her one (an alibi is ready)", await g(`${GD}.G.heshy === 1 && ${SC}.homeCount() === 0 && ctx.purpose.gifts.alibi() === true`));
+        await g(`(${GD}.G.heshy = 0, true)`);
+        await leave();
+      }
       await g(`(${CD}.S.home = {}, true)`);
       t.check("an empty shelf: the errand can't come, nothing was paid", !(await errand()) && await coins() === c0);
       await g(`(ctx.purpose.debug.SWITCH.s3c = false, ${CD}.S.home = { il_halva: 1 }, true)`);
