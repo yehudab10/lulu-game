@@ -83,7 +83,7 @@ async function ceremony({ prog, sp }) {
     const face = Math.atan2(sp.nx, sp.nz);
     // (clear of the walk's lamp post and the tree rows: a few steps in from the gate; the Registrar a step to her side so
     //  the lens — on the other side — has both their faces)
-    const her = at(0, 5.5), regAt = at(1.35, 4.1);
+    const her = at(0, 5.5), regAt = at(0.6, 3.3);
     R.her = her; R.face = face;
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
     const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, Math.atan2(her.x - regAt.x, her.z - regAt.z), "the Registrar");
