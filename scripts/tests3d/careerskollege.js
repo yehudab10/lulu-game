@@ -159,7 +159,7 @@ module.exports = {
       t.check(`four classes in two real days → the certificate (${JSON.stringify(await g(`Object.keys(${KD}.school().certs)`))}), nothing left to sit`, await g(`${KO}.has("abaCert")`) && await g(`${KO}.timetable().length`) === 0);
       await useHot("registrar");
       const o = await opts();
-      t.check(`the Registrar has nothing more to enrol her in this term (${JSON.stringify(o)})`, !o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
+      t.check(`with the certificate the Registrar has ONE more thing to enrol her in: the master's (${JSON.stringify(o)}; ${JSON.stringify(await g(`${KO}.offered ? ${KO}.offered() : null`))})`, o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
       await pickOpt(/Not now/); await closeAll();
     });
 

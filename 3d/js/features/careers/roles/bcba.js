@@ -20,6 +20,7 @@ const BCBA = {
     ways: ["exam"],
     need: { cert: "abaMs", sessions: 12 },
     quietIn: true,
+    feeOnce: true,                    // (the big exam's 250 is paid ONCE: a failed sitting is retaken the next real day, no charge)
     exam: "bcbaExam",
     ranks: [
         { name: "New BCBA", title: "" },
@@ -44,6 +45,7 @@ const BCBA = {
         rowHeld: r => `🎓 My cases (${r})`,
         needCert: "That's the Master's first. Six evenings, across the hall. One of them is a group project. I'm sorry.",
         needSessions: n => `Fieldwork first: twelve sessions on your chart. You have ${n}. They add up. I counted mine on a napkin.`,
+        pitchAgain: "The big exam, again. You've paid. Three questions, two right. I took it twice. I'm told the second pencil helps.",
         pitch: "The big exam. 250 💰. Three questions out of everything you've ever learned. Two right and you're one of us. Bring a pencil. Bring two.",
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. Families trust us with a lot. Two weeks.`,
         hired: "You passed. Here's your chair. It's the same size as mine. They only make the one size.",
@@ -79,7 +81,7 @@ const BCBA = {
     examLines: {
         intro: "\"The big exam. Three questions. I can't help you. I'm going to look at the ceiling. The answers are not on the ceiling.\"",
         right: ["Yes.", "That's the one.", "I'd have said that. In more words."],
-        wrong: ["Hm. Think about whose day it is.", "No. Gently, no.", "That's the answer from the old textbook. We burned it. Respectfully."],
+        wrong: ["Hm. Think about whose day it is.", "No. Gently, no.", "That's the answer from the old textbook. We retired it. Respectfully."],
         pass: "You passed. I'm not crying. It's the chair. Welcome, colleague.",
         fail: "Not today. It's a hard one. I took it twice. Tomorrow.",
     },

@@ -286,7 +286,8 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 > maybe mainly as parody")**. Landing order on this branch: (1) the Kollege as a real school + the technician certificate
 > — BUILT (`careers/kollege/`, ARCHITECTURE › The Kollege); (2026-12-14 polish: he SAYS a line per slide, she plots at the dot, hands up round the room, the graduation three-quarters to the lens; two bugs it exposed are fixed game-wide — a room the town hosts must be on heist/bank.js › TOWN_INTERIORS, and people indoors now get their poses drawn: app.js › prerenderView); known thin spots: the catalogue has one programme, friends in the hall are the engine's own room sharing (no class puppets); (2) the behavior technician (the certificate + a competency
 > check; one named child a session at a household's home, play-led, assent first, the clipboard, the note; capped pay);
-> (3) the master's + fieldwork hours + the big exam + BCBA work; (4) NURSING as a REQUIRED degree (the owner: "nursing
+> (3) the master's + fieldwork hours + the big exam + BCBA work — BUILT, ON (2026-12-14: `bcbawork.js`, `roles/bcba.js`; the
+> exam fee is paid once); (4) NURSING as a REQUIRED degree (the owner: "nursing
 > should obviously need a degree") — anyone already a nurse keeps her job and rank and is treated as a graduate; (5) Night
 > Law as a lawyer's way UP (nobody loses anything); then Night Court. School is REQUIRED only where the real job needs a
 > degree (BCBA, nursing); the cop keeps the academy; farmer, clerk, mafia, guru: no school. THE TONE RULE: the jokes are on

@@ -49,7 +49,7 @@ Tone rule: the jokes are on the system (billing, the eleven pages, the tiny chai
 - opens: The plan. You've read eleven pages of mine every session. Tonight you find out why. I apologise in advance.
 - slide "THE PLAN" [Page 1: what she'll learn / Page 2–10: citations / Page 11: signatures / (nine signatures)] — he says: The plan. Eleven pages. Page one is what matters. Pages two through eleven are so that page one is allowed to exist.
 - slide "START WITH WHAT THEY LOVE" [Ask the child / Ask the family / Watch / THEN write] — he says: Start with what they love. If she loves trains, the plan has trains in it. If the plan has no trains, it's a plan for somebody else.
-- slide "GOALS SHE'D PICK" [Ask for help: yes / Ask for a break: yes / Say no: YES / Sit still: for whom?] — he says: Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a punishment with a number on it.
+- slide "GOALS SHE'D PICK" [Ask for help: yes / Ask for a break: yes / Say no: YES / Sit still: for whom?] — he says: Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a goal for the chair, not for her.
 - then: Paddles. Green: it goes in the plan. Red: it doesn't.
 - Q: "She will learn to say NO, and be listened to." In the plan? → 🟢 DO ✔ · 🔴 DON'T
   - right: DO. It's the first goal. Everything else is safer after it.
@@ -154,7 +154,7 @@ Tone rule: the jokes are on the system (billing, the eleven pages, the tiny chai
 - 🎓 The data says the plan isn't working. You: → 🔄 Change the plan. The child isn't wrong, the plan is. ✔ · ⏳ Wait six more months · ✏️ Change the data
 - 🎓 A child says no to the whole session. Your technician should: → 🧸 Play. Follow their lead. Write down what they chose. ✔ · ⏰ Wait them out at the table · 📋 Read them the schedule
 - right: Yes. / That's the one. / I'd have said that. In more words.
-- wrong: Hm. Think about whose day it is. / No. Gently, no. / That's the answer from the old textbook. We burned it. Respectfully.
+- wrong: Hm. Think about whose day it is. / No. Gently, no. / That's the answer from the old textbook. We retired it. Respectfully.
 - pass: You passed. I'm not crying. It's the chair. Welcome, colleague.
 - fail: Not today. It's a hard one. I took it twice. Tomorrow.
 

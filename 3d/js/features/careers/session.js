@@ -44,7 +44,7 @@ Object.assign(SHOTS, {
     lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
     // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
     // (from the gap in the fence, inside the Lab: the two of them side by side facing the lens, the game in front of them)
-    rug: () => (up() ? [[3.2, 2.2, -1.1], [3.2, 0.45, -3.95], 64] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
+    rug: () => (up() ? [[3.1, 2.2, -1.1], [3.1, 0.45, -3.95], 66] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
@@ -91,7 +91,7 @@ export function tickLab(rt, dt) {
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
-        const k = u.t / 2.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
+        const k = u.t / 3.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
         m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.2; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
         if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
     }
@@ -372,7 +372,7 @@ function drawClip(st) {
 function placeClip() {
     const e = CLIP.el; if (!e) return;
     const upR = innerHeight > innerWidth;
-    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "11%", top: "1.5%", height: "59vh", transform: "rotate(2deg)" });
+    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "76px", top: "1%", height: "89vh", transform: "rotate(1.5deg)" });
 }
 if (typeof addEventListener === "function") addEventListener("resize", placeClip);
 export function clip(patch) {
@@ -380,7 +380,7 @@ export function clip(patch) {
         if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
         if (!CLIP.el) {
             const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
-            cv.style.cssText = "position:fixed;z-index:40;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
+            cv.style.cssText = "position:fixed;z-index:39;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
             document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
             requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });
         }

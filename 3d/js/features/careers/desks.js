@@ -108,9 +108,11 @@ async function business(rt, r, o) {
     const ex = s.exams[r.exam || r.id];
     if (ex) return licence(rt, r, o, ex);
     if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
-    const i = await rt.choose(who, r.L.pitch, [`✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
+    // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again)
+    const feeKey = (r.exam || r.id) + "Fee", paid = !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
+    const i = await rt.choose(who, paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [paid ? "✅ Sit it again · paid" : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
     if (i !== 0) return true;
-    if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; }
+    if (!paid) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
     const ok = await exam(rt, r, o);
     if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }

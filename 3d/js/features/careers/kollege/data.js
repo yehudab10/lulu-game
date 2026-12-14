@@ -148,7 +148,7 @@ Object.assign(CLASSES, {
         slides: [
             { title: "THE PLAN", say: "The plan. Eleven pages. Page one is what matters. Pages two through eleven are so that page one is allowed to exist.", doodle: "box", lines: ["Page 1: what she'll learn", "Page 2–10: citations", "Page 11: signatures", "(nine signatures)"] },
             { title: "START WITH WHAT THEY LOVE", say: "Start with what they love. If she loves trains, the plan has trains in it. If the plan has no trains, it's a plan for somebody else.", doodle: "heart", lines: ["Ask the child", "Ask the family", "Watch", "THEN write"] },
-            { title: "GOALS SHE'D PICK", say: "Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a punishment with a number on it.", doodle: "star", lines: ["Ask for help: yes", "Ask for a break: yes", "Say no: YES", "Sit still: for whom?"] },
+            { title: "GOALS SHE'D PICK", say: "Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a goal for the chair, not for her.", doodle: "star", lines: ["Ask for help: yes", "Ask for a break: yes", "Say no: YES", "Sit still: for whom?"] },
         ],
         open: "The plan. You've read eleven pages of mine every session. Tonight you find out why. I apologise in advance.",
         ask: "Paddles. Green: it goes in the plan. Red: it doesn't.",

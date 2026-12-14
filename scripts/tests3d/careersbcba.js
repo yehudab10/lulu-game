@@ -108,10 +108,12 @@ module.exports = {
       // one evening class, played (the hand-up kind, with the master's own slides)
       await g(`(${KL}.force.slow = ${SHOTS ? 2 : 1}, true)`);
       await useHot("seat");
+      for (let i = 0; i < 40 && await g(`${KL}.beat`) !== "slide1"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
+      await t.until(`${KLP}.beat === "slide1" && __lulu3d.ctx.dialogOpen`, "the first slide", 60000);
+      await shots("ms-slide", 90);
       for (let i = 0; i < 40 && await g(`${KL}.beat`) !== "slide2"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
       await t.until(`${KLP}.beat === "slide2" && __lulu3d.ctx.dialogOpen`, "the second slide", 60000);
       t.check(`Feigenbaum SAYS his line about the slide (${(await dlgText()).slice(0, 60)})`, /authorization/.test(await dlgText()) && await g(`${R}.data.slide.title`) === "THE AUTHORIZATION");
-      await shots("ms-slide", 20);
       for (let i = 0; i < 200 && await g(`${KL}.on`); i++) {
         if (await hasOpts()) { const k = await g(`(() => { const C = ${KD}.CLASSES.billing; const vis = [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent); for (const r of C.rounds) { const a = r.opts.find(x => x[1])[0].replace(/^\\S+\\s/, "").slice(0, 16); if (vis.some(v => v.includes(a))) return a; } return null; })()`); await pickText(k); await t.until(`!document.querySelector("#dialog .opt")`, "the pick is taken", 20000); }
         else await next();
@@ -133,10 +135,19 @@ module.exports = {
       await g(`(() => { const s = ${D}.S(); s.n = s.n || {}; s.n.btSessions = 12; return true; })()`);
       const c0 = await coins();
       await useHot("super"); await pickOpt(/Sit the big exam/);
-      await g(`(${D}.K.force.exam = "pass", true)`);
+      await g(`(${D}.K.force.exam = "fail", true)`);
       await pickOpt(/Take the test · 250/);
       await closeAll();
-      t.check(`the big exam: −250 (${c0} → ${await coins()}), a New BCBA, the cardigan + the three-badge lanyard in her closet`, await coins() === c0 - 250 && await g(`ctx.careers.has("bcba") && ctx.careers.rank("bcba") === 1 && ctx.clothes.owns("bc_cardi") && ctx.clothes.pieces.find(p => p.id === "bc_kit").shape === "career_bcba"`));
+      t.check(`a failed sitting: −250 once (${c0} → ${await coins()}), not a BCBA yet`, await coins() === c0 - 250 && !await g(`ctx.careers.has("bcba")`));
+      await useHot("super"); await pickOpt(/Sit the big exam/);
+      t.check(`…and not again the same day (${(await dlgText()).slice(0, 50)})`, !(await opts(8)).some(x => /Take the test|Sit it again/.test(x)));
+      await closeAll();
+      T0 += DAY; await g(`(${D}.K.clock = ${T0}, true)`);
+      await useHot("super"); await pickOpt(/Sit the big exam/);
+      await g(`(${D}.K.force.exam = "pass", true)`);
+      await pickOpt(/Sit it again · paid/);
+      await closeAll();
+      t.check(`the big exam, the next day, NO second fee: (${c0} → ${await coins()}), a New BCBA, the cardigan + the three-badge lanyard in her closet`, await coins() === c0 - 250 && await g(`ctx.careers.has("bcba") && ctx.careers.rank("bcba") === 1 && ctx.clothes.owns("bc_cardi") && ctx.clothes.pieces.find(p => p.id === "bc_kit").shape === "career_bcba"`));
       await g(`(${D}.K.force.exam = null, true)`);
     });
 
@@ -176,7 +187,7 @@ module.exports = {
       await pickQ(qs[3]);
       for (let i = 0; i < 30 && await g(`${BW}.beat`) !== "done"; i++) { await next(); await t.frames(SHOTS ? 24 : 8); }
       await t.until(`${BWP}.beat === "done" && __lulu3d.ctx.dialogOpen`, "Mrs. Adler says how the day went", 30000);
-      await pic("done");
+      await pic("done", 110);
       for (let i = 0; i < 40 && await g(`${BW}.on`); i++) { await next(); await t.frames(10); }
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled", 20000);
       await t.until(`!__interiors.room.people.some(p => /^bc/.test(p.id))`, "everyone has left the hall", 30000);
