@@ -127,23 +127,31 @@ module.exports = {
       const P0 = await g(`(() => { const me = ${R}.lulu.obj.position, d = ${R}.data.dummy.position; return { her: [+me.x.toFixed(1), +me.z.toFixed(1)], apart: +Math.hypot(me.x - d.x, me.z - d.z).toFixed(2), sit: !!(${R}.luluPose && ${R}.luluPose.sit) }; })()`);
       t.check(`she is ON HER FEET beside him, an arm's length away (${JSON.stringify(P0)})`, !P0.sit && P0.apart > 0.6 && P0.apart < 1.6);
       await shots("corner", 40);
-      await pickRight(0);
+      // (a wrong first pick, on purpose: the cuff really goes on his ankle, she crouches to it — then Mrs. Pollak moves it)
+      await pickText("His ankle"); await t.until(`!document.querySelector("#dialog .opt")`, "the pick is taken", 20000);
       await t.until(`__interiors.room.data.cuff.visible && __lulu3d.ctx.dialogOpen`, "the cuff is on him", 20000);
-      const CU = await g(`(() => { const c = ${R}.data.cuff; return [+c.position.x.toFixed(2), +c.position.y.toFixed(2)]; })()`);
-      t.check(`THE CUFF goes on his upper arm (${JSON.stringify(CU)})`, CU[0] > 0.28 && CU[0] < 0.42 && CU[1] > 1.05 && CU[1] < 1.22);
-      await shots("cuff", 60);
+      const AN = await g(`(() => { const c = ${R}.data.cuff, p = ${R}.luluPose || {}; return { y: +c.position.y.toFixed(2), hands: !!p.stop, crouch: +${R}.lulu.obj.scale.y.toFixed(2), bits: ${R}.def.shareBits(${R}) }; })()`);
+      t.check(`a wrong pick is SEEN: the cuff on his ankle, her two hands out to it, crouched — and friends get the same hands (${JSON.stringify(AN)})`, AN.y < 0.5 && AN.hands && AN.crouch < 0.8 && AN.bits === 64);
+      await shots("ankle", 50);
+      await next();
+      await t.until(`__interiors.room.data.cuff.position.y > 1 && !(__interiors.room.luluPose || {}).stop`, "the cuff is moved to his arm; she's standing again", 20000);
+      const CU = await g(`(() => { const c = ${R}.data.cuff; return [+c.position.x.toFixed(2), +c.position.y.toFixed(2), +${R}.lulu.obj.scale.y.toFixed(2)]; })()`);
+      t.check(`THE CUFF ends on his upper arm (${JSON.stringify(CU)})`, CU[0] > 0.28 && CU[0] < 0.42 && CU[1] > 1.05 && CU[1] < 1.22 && CU[2] === 1);
+      await shots("cuff", 30);
       await toOpts(); await pickRight(1);
       await t.until(`!!__interiors.room.data.dialRead && __lulu3d.ctx.dialogOpen`, "the needle settles, she's read it", 30000);
-      const DI = await g(`({ v: +${R}.data.dialV.toFixed(2), read: ${R}.data.dialRead })`);
-      t.check(`THE DIAL: the needle went up and came down to the reading, which she read (${JSON.stringify(DI)})`, DI.read === "118 / 76" && DI.v > 0.3 && DI.v < 0.5);
+      const DI = await g(`(() => { let bulb = 0; ${R}.lulu.obj.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.055) bulb++; }); return { v: +${R}.data.dialV.toFixed(2), read: ${R}.data.dialRead, squeeze: !!(${R}.luluPose || {}).clap, bulb, bits: ${R}.def.shareBits(${R}) }; })()`);
+      t.check(`THE DIAL: she squeezes the bulb, the needle went up and came down to the reading, which she read (${JSON.stringify(DI)})`, DI.read === "118 / 76" && DI.v > 0.3 && DI.v < 0.5 && DI.squeeze && DI.bulb === 1 && DI.bits === 128);
       await shots("dial", 60);
       await toOpts(); await pickRight(2);
       await t.until(`(__interiors.room.data.chartRows || []).length === 1 && __lulu3d.ctx.dialogOpen`, "it's on his chart", 20000);
+      const CH = await g(`(() => { const me = ${R}.lulu.obj.position; return { pen: !!(${R}.luluPose || {}).point, at: [+me.x.toFixed(1), +me.z.toFixed(1)], row: ${R}.data.chartRows[0] }; })()`);
+      t.check(`THE CHART: she stepped to the stand, her pen out, the line is on it (${JSON.stringify(CH)})`, CH.pen && Math.abs(CH.at[1] - 5.4) < 0.25 && /118\/76/.test(CH.row));
       await shots("chart", 60);
       for (let i = 0; i < 200 && await g(`${KL}.on`); i++) { await next(); await t.frames(6); }
       for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await next(); await t.frames(8); }
       const a = await g(`({ grade: (${KD}.school().done.vitals || {}).grade, cert: !!${KD}.school().certs.nursing, walk: ${KD}.school().walk, cuff: ${R}.data.cuff.visible, seatY: +${R}.lulu.obj.position.y.toFixed(2), lock: ${R}.lock })`);
-      t.check(`an A, the programme finished, a ceremony owed, no coin paid for a class (${b} → ${await coins()}); the cuff's off him, she's free (${JSON.stringify(a)})`, a.grade === "A" && a.cert && a.walk === "nursing" && await coins() === b && a.cuff === false && !a.lock);
+      t.check(`two of three: a B, the programme finished, a ceremony owed, no coin paid for a class (${b} → ${await coins()}); the cuff's off him, she's free (${JSON.stringify(a)})`, a.grade === "B" && a.cert && a.walk === "nursing" && await coins() === b && a.cuff === false && !a.lock);
       await closeAll();
     });
   },
