@@ -37,7 +37,7 @@ module.exports = {
     // 📱 › 💼 Jobs: her classes
     await g(`(ctx.phone.openPhone("jobs"), true)`);
     await t.frames(SHOTS ? 40 : 8);
-    const txt = await t.L(`(document.querySelector(".phone, #phone, .lp") || document.body).textContent`);
+    const txt = await t.L(`document.body.textContent`);
     t.check("📱 › 💼 Jobs shows Brooklyn Kollege: the certificate, finished, her average", /Brooklyn Kollege/.test(txt) && /Behavior Technician Certificate/.test(txt) && /finished/.test(txt), txt.slice(0, 200));
     await shots("jobs", 25);
     await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
@@ -71,7 +71,7 @@ module.exports = {
     }
     const hot = await g(`(() => { const h = window.__interiors.room.hots.find(x => x.id === "slot:art"); return h ? [h.x, h.z] : null; })()`);
     t.check("the wall-art spot is in the room she's standing in", !!hot);
-    if (hot) await g(`(() => { const rt = window.__interiors.room; rt.lulu.obj.position.set(${hot ? hot[0] : 0}, 0, ${hot ? hot[1] + 0.5 : 0}); rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
+    if (hot) await g(`(() => { const rt = window.__interiors.room; rt.lulu.obj.position.set(${hot ? hot[0] - 0.75 : 0}, 0, ${hot ? hot[1] - 0.35 : 0}); rt.lulu.obj.rotation.y = Math.PI + 0.5; return true; })()`);
     await t.frames(SHOTS ? 90 : 10);
     await shots("wall", 40);
 

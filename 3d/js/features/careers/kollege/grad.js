@@ -198,7 +198,8 @@ function tick(dt) {
         try { x.p.update(dt, o); } catch (e) { /* */ }
     }
     // (the talk camera turns whoever is speaking square to her — this scene is staged three-quarters to OUR lens: held)
-    if (R.reg && R.regYaw != null) R.reg.p.obj.rotation.y = R.regYaw;
+    // (…and she leans in a few degrees over the scroll: the talk camera leaves a leaning figure's heading alone)
+    if (R.reg && R.regYaw != null) { R.reg.p.obj.rotation.y = R.regYaw; R.reg.p.obj.rotation.x = 0.07; }
     for (const f of R.fly) {
         f.t += dt; if (f.t < 0) continue;
         const T = 1.7, k = Math.min(1, f.t / T);
