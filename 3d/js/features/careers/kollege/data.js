@@ -18,7 +18,7 @@ export const PER_DAY = 2;
 export const PASS = 2;
 
 export const PROFS = {
-    feig: { name: "Dr. Feigenbaum", full: "Dr. Feigenbaum, BCBA-D, LBA, M.S., B.S., A.M., P.M.", cast: "man", colors: { Top: "#6D5A3A", Shirt: "#F5F1E6", Bottom: "#3E3A36", Hair: "#B8B0A2" } },
+    feig: { name: "Dr. Feigenbaum", full: "Dr. Feigenbaum, BCBA-D, LBA, M.S., B.S., A.M., P.M.", cast: "man", colors: { Top: "#6D5A3A", Bottom: "#3E3A36", Hair: "#B8B0A2" } },
 };
 
 export const PROGRAMMES = {
@@ -74,7 +74,7 @@ export const CLASSES = {
         ],
         open: "Reinforcement. It is not bribery. I will say that eleven times tonight. That was one.",
         ask: "Pair up. Mendy, you're the learner. Be yourself. You, with the toy bin.",
-        partner: { who: "Mendy", cast: "man", colors: { Top: "#3F7CAC", Shirt: "#3F7CAC", Bottom: "#2F2F36", Hair: "#5D4037" } },
+        partner: { who: "Mendy", cast: "man", colors: { Top: "#3F7CAC", Bottom: "#2F2F36", Hair: "#5D4037" } },
         rounds: [
             { ask: "Mendy keeps looking at the bubbles.", opts: [["🫧 Offer the bubbles", 1, "bubbles"], ["🧮 Offer the worksheet", 0, "sheet"], ["🔑 Offer what YOU like: car keys", 0, "keys"]], yes: "\"BUBBLES.\" — Mendy, age 34. He's very in character.", no: "\"I was LOOKING at the bubbles.\" — Mendy." },
             { ask: "You hold out the puzzle. Mendy says, \"No thanks.\"", opts: [["👍 \"Okay! What do you want to do?\"", 1, "ok"], ["🧩 Slide the puzzle closer. And closer.", 0, "push"], ["📋 Write \"REFUSED\" in capital letters", 0, "write"]], yes: "\"…The trampoline?\" There is no trampoline. He mimes one. It works.", no: "\"I said no thanks.\" — Mendy, firmly. Good for Mendy." },
@@ -103,14 +103,15 @@ export const CLASSES = {
 /** What classmates whisper while he reads (a bubble over a head, never a box). */
 export const WHISPERS = ["Is this on the test?", "What slide are we on?", "There was READING?", "I'm just here for the acronyms.", "Does he know the clock is wrong?", "Psst. Do you have a pen?", "He said \"see slide 40\". There are nine.", "I thought this was pottery."];
 /** Their names (the roll is the same every night). */
+// (no `Shirt` colour on these figures: with one, the model draws its own shirt sleeves and a raised hand doesn't show)
 export const MATES = [
-    { who: "Mendy", cast: "man", colors: { Top: "#3F7CAC", Shirt: "#3F7CAC", Bottom: "#2F2F36", Hair: "#5D4037" } },
+    { who: "Mendy", cast: "man", colors: { Top: "#3F7CAC", Bottom: "#2F2F36", Hair: "#5D4037" } },
     { who: "Shira", cast: "woman", colors: { Top: "#C2577A", Bottom: "#3A3550", Hair: "#3E2723" } },
-    { who: "Dovid", cast: "man", colors: { Top: "#5E8C4A", Shirt: "#5E8C4A", Bottom: "#37474F", Hair: "#212121" } },
+    { who: "Dovid", cast: "man", colors: { Top: "#5E8C4A", Bottom: "#37474F", Hair: "#212121" } },
     { who: "Rivky", cast: "woman", colors: { Top: "#E0A030", Bottom: "#4E342E", Hair: "#8D6E63" } },
     { who: "Mr. Pincus", cast: "man", colors: { Top: "#6D4C41", Bottom: "#37474F", Hair: "#9E9E9E" } },
     { who: "Tzippy", cast: "woman", colors: { Top: "#7E57C2", Bottom: "#263238", Hair: "#D7B98E" } },
-    { who: "Ari", cast: "man", colors: { Top: "#D9603B", Shirt: "#D9603B", Bottom: "#1A237E", Hair: "#3E2723" } },
+    { who: "Ari", cast: "man", colors: { Top: "#D9603B", Bottom: "#1A237E", Hair: "#3E2723" } },
 ];
 
 /** The Registrar's own words for the school (her 4:07 jokes stay hers: storefronts/data.js). */

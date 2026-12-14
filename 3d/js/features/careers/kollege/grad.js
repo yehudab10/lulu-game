@@ -175,7 +175,7 @@ on("boot", () => {
         if (!R || !R.her) return null;
         // from the street side, a little to her left: her and the Registrar in front, the row of caps behind, the library
         const up = innerHeight > innerWidth, sp = R.sp, caps = GR.beat === "caps";
-        const u = up ? -1.5 : -2.7, out = up ? 4.4 : 4.1;
+        const u = up ? -1.5 : -1.9, out = up ? 4.4 : 4.7;
         _from.set(R.her.x + sp.ux * u + sp.nx * out, caps ? 1.45 : up ? 1.95 : 1.7, R.her.z + sp.uz * u + sp.nz * out);
         _look.set(R.her.x + sp.ux * 0.45 + sp.nx * 0.4, caps ? 2.2 : up ? 1.4 : 1.1, R.her.z + sp.uz * 0.45 + sp.nz * 0.4);
         return { from: _from, look: _look, fov: up ? 62 : 46, rate: 3 };
