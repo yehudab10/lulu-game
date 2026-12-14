@@ -16,7 +16,7 @@ import { addCoins } from "../../core/driving.js";
 import { ROOM, SHOP_DEF } from "../playershops/room.js";
 import { D as ROOM_D } from "../realestate/rooms.js";
 import { current } from "../interiors/engine.js";
-import { S as CASE_S, suitcase, attach, tw, stageShot, unstage, itemMesh, beep, SHELF_HOOKS } from "./suitcase.js";
+import { S as CASE_S, suitcase, attach, tw, stageShot, unstage, staged, itemMesh, beep, SHELF_HOOKS } from "./suitcase.js";
 import { IL_GOODS, IMPORTED } from "./data.js";
 
 const T = IMPORTED.T;
@@ -143,8 +143,19 @@ async function bagScene(rt, d) {
 // ── in her shop ──────────────────────────────────────────────────────────────────────────────────────────────────
 const SPOT = rt => { const V = rt.data.V, SF = V && V.SF != null ? V.SF : 0; return { SF, x: SF + IMPORTED.at.x, z: IMPORTED.at.z, doorX: V && V.B ? V.B.doorX : SF + 1.6 }; };
 const shelfIds = () => I.shelf.map(x => x.id);
-// (the lens stands OUTSIDE the cut-away front wall, like the room's own camera: the whole stand + whoever is at it, head to toe)
-const lens = (rt, st, who, secs) => stageShot(rt, { x: st.x, z: st.z }, who, { secs, height: 1.7, lookY: 1.12, lean: 0.2, land: 0.75, at: { x: st.x - 1.25, z: st.z + 4.85 } });          // (from the left: the open shop door stays out of the picture)
+// (the lens stands OUTSIDE the cut-away front wall, like the room's own camera: the whole stand + whoever is at it, head to
+//  toe. ci/polish1: higher and looking down a little — upright the low front wall was an empty beige third under the scene (now nearer, and centred above the scene: the line has the room over their heads);
+//  and the open front door's leaf, which stood across the right third of a sideways phone, steps out of the picture
+//  for as long as the shot is up, like the wall it hangs in.)
+const lens = (rt, st, who, secs) => {
+    const ok = stageShot(rt, { x: st.x, z: st.z }, who, { secs, height: 1.9, lookY: 0.95, lookYUp: 1.45, lean: 0.2, land: 1.0, at: { x: st.x - 0.7, z: st.z + 3.6 } });
+    const B = rt.data.V && rt.data.V.B;
+    if (ok && B && B.door && !rt.data.impDoor) {
+        const door = rt.data.impDoor = B.door; door.visible = false;
+        (async () => { while (!rt.disposed && staged()) await rt.wait(0.2); door.visible = true; rt.data.impDoor = null; })();
+    }
+    return ok;
+};
 
 function shopRoom(rt) {
     const c = ROOM.cur;
@@ -236,7 +247,8 @@ async function customer(rt, d, st) {
         await go(P.doorX - 0.5, st.z + 0.95);
         await go(side.x, side.z);
         if (gone() || !I.shelf.length) return false;
-        o.rotation.y = rec.home.ry = Math.atan2(st.x - side.x, st.z - 0.05 - side.z);
+        // (turned to the stand AND a little to the front: her face in the picture, not the back of her sheitel; ci/polish1)
+        o.rotation.y = rec.home.ry = Math.atan2(st.x - 0.2 - side.x, st.z + 1.6 - side.z);
         if (!X.shown && !X.busy && !rt.busy) { X.shown = true; lens(rt, st, side, 8); }          // (the first one of a visit gets the picture)
         try { if (rec.p.act) rec.p.act("reach"); } catch (e) { /* */ }
         await tw(d, 0.4, () => { });

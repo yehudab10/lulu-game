@@ -110,7 +110,7 @@ function clearLine(rt, ax, az, bx, bz, skip = 0.5) {
 const segDist = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(px - ax - vx * k, pz - az - vz * k); };
 /** Frame `subj` {x, z} low and close (the thing in the foreground), with `beyond` {x, z} (her / the shelf) behind it:
  *  the lens goes on the far side of the thing from `beyond`, swung to whichever side is clear of walls and people. */
-export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1, over = false, swing = [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2], at = null } = {}) {
+export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lookYUp = null, lean = 0.35, avoid = [], from = null, land = 1, over = false, swing = [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2], at = null } = {}) {
     const B = rt.bounds;
     // (from: the side the lens stands on, as an angle from the thing — 0 = the room's front; else opposite `beyond`)
     const D0 = dist * 1.25, base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
@@ -130,11 +130,14 @@ export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.2
     CAM.rt = rt; CAM.on = true; CAM.t = secs;
     // (the pose is kept as a direction: the hook below stands the lens nearer on a sideways phone, every frame)
     CAM.subj = { x: subj.x, z: subj.z }; CAM.far = { x: best.cx, z: best.cz }; CAM.h = height; CAM.land = land;
+    CAM.lookY = lookY; CAM.lookYUp = lookYUp != null ? lookYUp : lookY;          // (lookYUp: where an UPRIGHT phone's picture is centred — a tall frame has room above the scene for the line, below it for nothing)
     CAM.pos.set(best.cx, height * 1.2, best.cz);
     CAM.look.set(subj.x + (beyond.x - subj.x) * lean, lookY, subj.z + (beyond.z - subj.z) * lean);
     return true;
 }
 export const unstage = () => { if (!CAM.hold) CAM.on = false; };          // (CAM.hold: a picture test keeps the shot up)
+/** Is a staged shot up (or still easing back to the room's own camera)? */
+export const staged = () => CAM.on || CAM.w > 0.05;
 hook("hud", dt => {
     if (!CAM.rt) return;
     const rt = CAM.rt, cam = rt.set && rt.set.camera;
@@ -145,7 +148,7 @@ hook("hud", dt => {
     CAM.w += ((CAM.on ? 1 : 0) - CAM.w) * Math.min(1, (dt || 0.016) * (ctx.TEST && !C.slow ? 30 : 3.4));
     if (!CAM.on && CAM.w < 0.01) { CAM.rt = null; CAM.w = 0; return; }
     const k = CAM.w * CAM.w * (3 - 2 * CAM.w);
-    if (CAM.subj) { const up = window.innerWidth < window.innerHeight, f = up ? 1 : CAM.land / 1.25; CAM.pos.set(CAM.subj.x + (CAM.far.x - CAM.subj.x) * f, CAM.h * (up ? 1.2 : Math.max(0.8, CAM.land)), CAM.subj.z + (CAM.far.z - CAM.subj.z) * f); }
+    if (CAM.subj) { const up = window.innerWidth < window.innerHeight, f = up ? 1 : CAM.land / 1.25; if (CAM.lookY != null) CAM.look.y = up ? CAM.lookYUp : CAM.lookY; CAM.pos.set(CAM.subj.x + (CAM.far.x - CAM.subj.x) * f, CAM.h * (up ? 1.2 : Math.max(0.8, CAM.land)), CAM.subj.z + (CAM.far.z - CAM.subj.z) * f); }
     cam.getWorldDirection(CAM.dir); CAM.tmp.copy(cam.position).addScaledVector(CAM.dir, 4);
     cam.position.lerp(CAM.pos, k); CAM.tmp.lerp(CAM.look, k); cam.lookAt(CAM.tmp);
     if (rt.fadeSelf && k > 0.5) { try { rt.selfA = 1; rt.fadeSelf(1); } catch (e) { /* */ } }

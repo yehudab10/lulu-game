@@ -70,7 +70,7 @@ export function rooms(rt, n, opts = {}) {
         else if (cw) col(name + x.toFixed(1), x - hw, x + hw, z - hd, z + hd);
         return o;
     };
-    return { cx, doorX, X0, X1, box, col, put, mat };
+    return { cx, doorX, X0, X1, box, col, put, mat, door };      // (door: the front door's leaf — a staged shot from the front may take it out of the picture)
 }
 
 /** A cardboard moving box (or a stack of them) — the house is being moved out of / into. */
