@@ -31,7 +31,7 @@ const changed = why => { saveSoon(); note("where", { where: S.where, n: S.items.
 const text = msg => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "TKA", emoji: "✈️", msg, dur: 5 }); } catch (e) { /* */ } };
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 const ticket = () => { try { return ctx.abroad && ctx.abroad.ticket; } catch (e) { return null; } };
-const beep = (f = 1320, d = 0.1) => { try { tone(f, d, "sine", 0.08, f); } catch (e) { /* no audio */ } };
+export const beep = (f = 1320, d = 0.1) => { try { tone(f, d, "sine", 0.08, f); } catch (e) { /* no audio */ } };
 
 // ── the record follows the trip (abroad's events) ──
 /** Keep the record honest whatever happened while the switch was off / in an old save. */
@@ -72,7 +72,7 @@ on("interior:exit", e => {
 
 // ── the model in a room ──
 const ROOMS = [];
-const itemMesh = (id, own) => {
+export const itemMesh = (id, own) => {
     try { if (ITEM3D[id]) return ITEM3D[id](own); } catch (e) { console.warn("[purpose] item3d", id, e); }
     const g = new THREE.Group();
     const m = new THREE.Mesh(own(new THREE.BoxGeometry(0.8, 0.6, 0.3)), own(new THREE.MeshStandardMaterial({ color: "#B08D57", roughness: 0.9 }))); m.position.set(0, 0, 0.15); g.add(m);
@@ -80,7 +80,7 @@ const itemMesh = (id, own) => {
     return g;
 };
 /** This room's suitcase record (built once a visit). */
-function attach(rt) {
+export function attach(rt) {
     if (rt.data.pcase) return rt.data.pcase;
     patch(rt.def);
     const own = o => rt.own(o);
@@ -94,18 +94,18 @@ function attach(rt) {
 }
 const fill = d => d.model.setItems(S.items.map(id => itemMesh(id, d.own)));
 /** A tween on the room's own frame: fn(k 0…1) for `dur` s → a promise (resolved early if she leaves). */
-const tw = (d, dur, fn, ease = k => k * k * (3 - 2 * k)) => new Promise(res => { if (d.gone || d.rt.disposed) return res(); d.anims.push({ t: 0, dur: ctx.TEST && !C.slow ? Math.min(dur, 0.25) : dur, fn, ease, res }); });
+export const tw = (d, dur, fn, ease = k => k * k * (3 - 2 * k)) => new Promise(res => { if (d.gone || d.rt.disposed) return res(); d.anims.push({ t: 0, dur: ctx.TEST && !C.slow ? Math.min(dur, 0.25) : dur, fn, ease, res }); });
 const fwd = a => ({ x: Math.sin(a), z: Math.cos(a) });
 /** 🎥 The room's own "use shot" (interiors/engine.js › useFrame): the camera swings to the side with space and frames HER +
  *  THE THING for `secs` (the player's own look always wins). at: an object, or { x, y, z }. */
-function shot(rt, at, secs) {
+export function shot(rt, at, secs) {
     let obj = at;
     if (!at.getWorldPosition) { obj = rt.data.pcaseAim || (rt.data.pcaseAim = new THREE.Object3D()); obj.position.set(at.x, at.y || 0, at.z); if (!obj.parent) rt.add(obj); obj.updateMatrixWorld(true); }
     // (a room with the fixed camera has no use shot: its look-at leans the picture toward the thing instead)
     if (rt.orbitOn && rt.orbitOn()) rt.useShot = { t: secs, u: { obj } };
     else { rt.focusAt = obj.getWorldPosition(new THREE.Vector3()); rt.data.pcaseFocus = rt.focusAt; }
 }
-const unshot = rt => { if (rt.useShot) rt.useShot.t = 0; if (rt.focusAt && rt.focusAt === rt.data.pcaseFocus) rt.focusAt = null; };
+export const unshot = rt => { if (rt.useShot) rt.useShot.t = 0; if (rt.focusAt && rt.focusAt === rt.data.pcaseFocus) rt.focusAt = null; };
 /** Stand it at her side now (no glide). */
 function beside(d) {
     const o = d.rt.lulu.obj, a = o.rotation.y, f = fwd(a), F = CASE.follow;
@@ -142,6 +142,8 @@ function post(rt, dt) {
         d.last = { x: o.position.x, z: o.position.z };
         if (Lm && Lm.Arm_R && d.k > 0.05) { Lm.Arm_R.rotateX(F.arm * d.k); Lm.Arm_R.rotateZ(F.armOut * d.k); }
     }
+    // (a thing carried in both hands — gifts.js: it rides in front of her chest, her arms out under it)
+    if (d.carry) { const f = fwd(o.rotation.y); d.carry.position.set(o.position.x + f.x * 0.34, 0.98, o.position.z + f.z * 0.34); d.carry.rotation.y = o.rotation.y; if (Lm) { if (Lm.Arm_R) Lm.Arm_R.rotateX(-1.15); if (Lm.Arm_L) Lm.Arm_L.rotateX(-1.15); } }
     if (d.lift > 0 && Lm) { if (Lm.Arm_R) Lm.Arm_R.rotateX(-1.5 * d.lift); if (Lm.Arm_L) Lm.Arm_L.rotateX(-1.3 * d.lift); }
 }
 /** The room's hooks, wrapped once per room definition (its own keep working). */

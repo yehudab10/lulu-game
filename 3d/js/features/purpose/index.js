@@ -37,6 +37,7 @@ import { initSimcha, SIMCHA_DBG } from "./simcha.js";
 import { initErrands, ERRANDS_DBG } from "./errands.js";
 import { initCase, suitcase, CASE_DBG } from "./suitcase.js";
 import { initGoods, GOODS_DBG } from "./goods.js";
+import { initGifts, giftsApi, GIFTS_DBG } from "./gifts.js";
 
 export const ID = "purpose";
 // ── THE SWITCHES ──
@@ -60,6 +61,8 @@ initErrands(() => live(2) && live("2c"));
 initCase(() => live(3) && !!(ctx.abroad && ctx.abroad.on));
 // 3b: the things sold only there (a stall in the shuk, a kiosk in Tel Aviv) → into the suitcase
 initGoods(() => live(3) && !!(ctx.abroad && ctx.abroad.on), !!SWITCH.s3);
+// 3c: what's on her shelf is given by hand (Ima at home, Bubbe at the simcha) + Ima's list asks for it
+initGifts(() => live(3) && live("3c"));
 
 // ── 👗 the look ──
 on("interior:enter", () => { try { onEnter(live(1)); } catch (e) { console.error("[purpose] enter", e); } });
@@ -155,6 +158,8 @@ ctx.purpose = {
     look, dressed, townLook, lineFor, meals, trunkOf, seatsOf,
     /** 🧳 Her suitcase (stage 3a): { where, cap, count, left, items(), home(), total(id), cant(), add(id), take(id), fullLine() }. */
     suitcase,
+    /** 🎁 Stage 3c: { imaWeek() — Ima's dinners are the full Fed now, given() }. */
+    gifts: giftsApi,
     /** A car's seats + trunk (its card) → { seats, trunk } | null (stage 1 off). */
     carry: k => (live(1) ? { seats: seatsOf(k), trunk: trunkOf(k) } : null),
     /** …as one plain line ("Seats 4 · Trunk 2 grocery bags") | "". */
@@ -163,5 +168,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG, GIFTS: GIFTS_DBG },
 };

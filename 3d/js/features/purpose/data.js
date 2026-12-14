@@ -9,7 +9,7 @@
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08; s3 = stage 3,
  *  Israel — landed a sub-step at a time: 3a the suitcase + 3b the goods ON 2026-12-14). */
-export const SWITCH = { s1: true, s2: true, s2c: true, s3: true };
+export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -131,7 +131,35 @@ export const IL_STALL = {
     kiosk: ["il_shoko", "il_bombaRed"],
 };
 
+// ── 🎁 STAGE 3c: HOME WANTS THEM ──────────────────────────────────────────
+/** What a thing off her shelf does when she GIVES it (never coins): Ima → her dinners are a full Fed for `days` real days
+ *  (`fedMins` each, instead of perks' short one); Bubbe (at the week's simcha) → she tells the block (one react deed a real
+ *  week) and it's the simcha's gift. `like`: what each of them says about a thing ("*" = anything else). */
+export const GIFTS = {
+    ima: { days: 7, fedMins: 120, from: "Ima's dinner (she's cooking with Israel)",
+        like: {
+            il_zaatar: "Za'atar! From the SHUK! Everything this week gets za'atar. The chicken. The eggs. Your father.",
+            il_halva: "A whole brick?! Hide it from Abba. …Too late, he heard the paper. Sit, sit — this week you eat like a queen.",
+            il_coffee: "With hel! Like my mother made. I'm putting the finjan on. You're staying for supper. All week.",
+            il_mud: "Mud. You flew across the world and brought your mother MUD. …It's for my face? Give. GIVE.",
+            "*": "For ME? From Israel? Mamele! I'm cooking tonight. I'm cooking all WEEK. Sit!" } },
+    bubbe: {
+        like: {
+            il_halva: "REAL halva. Not the Brooklyn lie. Come here. I'm telling the whole block who brought it.",
+            il_bomba: "Bomba! Your Zeidy, alav hashalom, ate these by the bag. Wait till Mrs. Fruchter hears MY granddaughter was in Israel.",
+            "*": "From Eretz Yisroel? For your Bubbe? I'm telling everyone. EVERYONE. Fraidy! FRAIDY! Look what she brought!" } },
+};
+
 export const L = {
+    // home wants them
+    imaAsk: "Lulu! You're home! …What's behind your back?",
+    giveYes: "🎁 Something from Israel", giveNo: "💬 Just talk",
+    whichGift: "What should I give?", giftNot: "‹ Not now",
+    imaLabel: "💬 Ima · 🎁 something from Israel", bubbeLabel: "💜 Bubbe · 🎁 something from Israel",
+    bubbeAsk: "Lululeh! Come, sit by me. What's in the bag?",
+    imaFed: "🍽️ Ima's cooking with Israel all week",
+    listIsrael: "Bubbe says the Brooklyn halva is a lie — give Ima something from Israel (your shelf)",
+    listIsraelIma: "something REAL from Israel off that shelf of yours — your Bubbe won't stop about the halva",
     // only in Israel
     goodDoes: "🧳 goes in your suitcase — you can't get it at home",
     tagFull: "Suitcase full", tagNoCase: "No suitcase",

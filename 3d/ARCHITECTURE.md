@@ -4946,6 +4946,12 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
   telaviv's `NIGHT.places.tlv_kiosk.day`. `shops:good` for one of them → `suitcase.add`. Each good is a `pack` (a slab /
   a jar with its label painted on a canvas): `ITEM3D[id]` draws it in the tray, on her shelf and on the stand beside
   Tzvika (built while she's in Jerusalem, hidden while the shuk is shut); `ICON2D[id]` is its drawn icon in 📱.
+- **3c gifts (`SWITCH.s3c`).** `gifts.js › offer(rt, hotId, who, …)` wraps a room person's ✋ on `interior:enter` (Ima's
+  `ima` in decor's `luluHome`, Bubbe's `purpose:bubbe` in `purposeSimcha`): with something on the shelf the ✋ ASKS first
+  (their own talk is the second answer). `suitcase.take(id)` runs BEFORE the scene (`handOver`: the pack rides in her
+  hands — `d.carry` in suitcase.js's `post` — she walks up, it passes over, `Object3D.attach` leaves it in their hands).
+  `store("purposeGifts") { ima: until ms, bubbe: week, n }`; `day:home` while `ima` runs → perks `fed` for `GIFTS.ima.fedMins`.
+  Ima's list: errand `purposeIsrael` (`kind: "event"`, `ev: "purpose:gift"`), `can()` only with a full shelf at home.
 - 👯 Multiplayer: her suitcase in the halls = the pose bit (0 messages); the bag drop, the carousel and the stand are
   scenery (the same for everyone); what's IN her suitcase is her own result. Party parity: as abroad's (a party in the
   open world can fly; Story / Dina's mode: none).

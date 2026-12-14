@@ -18,7 +18,7 @@
 export const NOTES = [
     // ── 2026-12-14 ──
     { id: "purpose-suitcase", date: "2026-12-14", kind: "big", emoji: "🧳", title: "Pack a suitcase in Israel",
-        text: "Your ticket comes with a suitcase. Fill it at Tzvika's stall in the shuk with things you can't get at home, then unpack in your room." },
+        text: "Your ticket comes with a suitcase. Fill it at Tzvika's stall in the shuk, unpack in your room, and give Ima something from Israel." },
     // ── 2026-12-13 ──
     { id: "farm-neighbours-pens", date: "2026-12-13", kind: "small", emoji: "🐔", title: "The neighbours' pens", where: "hw:farm",
         text: "Other players' hens and goat kids now live at Kugel Acres too, in little pens beside yours. Yours stay there when you're away." },

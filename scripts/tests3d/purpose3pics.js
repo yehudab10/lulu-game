@@ -123,5 +123,23 @@ module.exports = {
       await t.frames(110); await shots("r-home-shelf");
       await leave();
     });
+
+    await step("ima", async () => {
+      const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+      const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } return false; };
+      await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_zaatar: 1, il_halva: 1, il_bomba: 1 }, true)`);
+      await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("luluHome", "home (Ima)")) return;
+      await t.frames(30);
+      await g(`(() => { const rt = ${R}, P = rt.byId.ima.p.obj.position; rt.lulu.obj.position.set(P.x + 2.2, 0, P.z + 1.2); return true; })()`); await t.frames(30);
+      await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "ima")); return true; })()`);
+      await t.frames(20); await shots("x-ima-asks", 4);
+      await pickOpt(/Something from Israel/); await t.frames(10); await shots("y-ima-which", 4);
+      await pickOpt(/Halva/);
+      await t.frames(26); await shots("z-ima-carrying", 1);
+      await t.until(`!!(__lulu3d.ctx.dialogOpen)`, "Ima's line", 20000);
+      await t.frames(14); await shots("zz-ima-has-it", 4);
+      await closeAll(); await leave();
+    });
   },
 };

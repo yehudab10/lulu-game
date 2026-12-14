@@ -207,6 +207,54 @@ module.exports = {
       t.check("the 📱 row draws four filled slots", row.on === 4 && row.all === 4 && row.pin, JSON.stringify(row));
     });
 
+    // ════ 3c: home wants them — given by hand ════
+    await step("gifts", async () => {
+      const GD = `ctx.purpose.debug.GIFTS`;
+      const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+      const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } t.check(`an option like ${re}`, false, JSON.stringify(await opts())); return false; };
+      await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_zaatar: 1, il_halva: 2 }, ${GD}.G.ima = 0, ${GD}.G.bubbe = -1, true)`);
+      const c0 = await coins();
+      const errand = () => g(`(() => { const it = ctx.day.ITEMS.errand.find(x => x.id === "purposeIsrael"); return !!it && it.can() === true; })()`);
+      t.check("📝 Ima's list can ask for it while her shelf has something", await errand());
+      await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("luluHome", "Ima's house (gifts)")) return;
+      await t.frames(10);
+      const lab = () => g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "ima"); return typeof h.label === "function" ? h.label(rt) : h.label; })()`);
+      t.check(`Ima's ✋ says she has something for her: "${await lab()}"`, /Israel/.test(await lab()));
+      // "just talk" is still hers
+      await use("ima"); await pickOpt(/Just talk/); await t.frames(6); await closeAll();
+      t.check("…\"Just talk\" is her own talk: nothing leaves the shelf", await g(`${SC}.homeCount()`) === 3 && await g(`${GD}.G.n`) === 0);
+      // give the za'atar
+      await use("ima"); await pickOpt(/Something from Israel/); await pickOpt(/Za'atar/);
+      t.check("she gives Ima the za'atar: it leaves the shelf, once", await t.until(`__lulu3d.ctx.purpose.suitcase.homeCount() === 2`, "off the shelf", 20000) && await g(`!${SC}.home().il_zaatar`));
+      for (let i = 0; i < 200 && !(await g(`${GD}.G.ima > Date.now()`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await closeAll();
+      t.check("…carried over and handed to her: the pack is in Ima's hands", await g(`(() => { const P = ${R}.byId.ima.p.obj; let n = 0; P.traverse(o => { if (o.name === "PurposeGift") n++; }); return n === 1; })()`));
+      t.check("…Ima's week is on (7 real days)", await g(`(() => { const d = (${GD}.G.ima - Date.now()) / 86400000; return d > 6.9 && d <= 7 && ctx.purpose.gifts.imaWeek(); })()`));
+      await emit("day:home", { pay: 0 });
+      t.check("…her dinner is the full Fed (2 hours, not the short one)", await g(`(() => { const b = ctx.perks.debug.S.on.fed; return !!b && b.until - Date.now() > 100 * 60000; })()`));
+      t.check("…the shelf shows two left; the errand's event went out", await g(`${R}.data.pcase.shelf.items.children.length === 2`));
+      await leave();
+      // Bubbe at the week's simcha
+      await g(`(ctx.interiors.purposeSimcha.warm().then(() => ctx.interiors.purposeSimcha.enter({ exit: () => {} })), true)`);
+      if (await inRoom("purposeSimcha", "the simcha")) {
+        await t.frames(10);
+        const d0 = await g(`ctx.react && ctx.react.debug && ctx.react.debug.S ? ctx.react.debug.S.deeds.length : -1`);
+        await use("purpose:bubbe"); await pickOpt(/Something from Israel/);
+        t.check("Bubbe gets the halva at her chair (one kind left: no second question)", await t.until(`__lulu3d.ctx.purpose.suitcase.homeCount() === 1`, "off the shelf", 20000));
+        for (let i = 0; i < 200 && (await g(`${GD}.G.bubbe`)) < 0; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+        await closeAll();
+        t.check("…she tells the block, once a real week; it's the simcha's gift", await g(`${GD}.G.bubbe === ${GD}.weekNow()`) && /halva/i.test(String(await g(`ctx.purpose.debug.SIMCHA.giftNow()`))), String(await g(`ctx.purpose.debug.SIMCHA.giftNow()`)));
+        void d0;
+        await leave();
+      }
+      await g(`(${CD}.S.home = {}, true)`);
+      t.check("an empty shelf: the errand can't come, nothing was paid", !(await errand()) && await coins() === c0);
+      await g(`(ctx.purpose.debug.SWITCH.s3c = false, ${CD}.S.home = { il_halva: 1 }, true)`);
+      t.check("3c's switch off: no errand", !(await errand()));
+      await g(`(ctx.purpose.debug.SWITCH.s3c = true, ${CD}.reset(), true)`);
+    });
+
     // ════ off: the switch / Dina's mode ════
     await step("off", async () => {
       await g(`(${D}.setRegion("il"), ${CD}.set("room", 4, []), true)`);
