@@ -168,6 +168,14 @@ module.exports = {
       await g(`(${GR}.force.slow = ${SHOTS ? 2.5 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
+      // (this test walked into Midwood without driving there, so the door's way back lands on the highway: put her on the quad)
+      if (!await g(`ctx.town.active`)) {
+        await g(`(ctx.foot.active && ctx.foot.end("test"), true)`); await t.frames(6);
+        await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
+        await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "back into Midwood", 30000);
+        if (await g(`ctx.state`) !== "footRun") { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 10000); }
+      }
+      await g(`(() => { const q = ${GR}.quad, Fo = ctx.foot.debug.F; Fo.pos.set(q.x - q.nx * 2, 0.05, q.z - q.nz * 2); Fo.phase = "walk"; return true; })()`);
       if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), town: [ctx.town.active, ctx.town.id], quad: ${GR}.quad, me: ctx.foot.obj ? ctx.foot.obj.position.toArray().map(v => +v.toFixed(1)) : null, wanted: ctx.law && ctx.law.wanted, chasing: !!(ctx.law && ctx.law.chasing), on: ctx.careers.kollege.on })`))); return; }
       const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
       t.check(`on the quad: the Registrar with the diploma, four classmates in caps, her own cap on, she's on her mark — ${JSON.stringify(Q)}`, Q.people === 5 && Q.caps === 4 && Q.mine && Q.at < 0.3 && Q.script === "script");

@@ -31,8 +31,9 @@ const SHOTS = {
     // her, at her desk, from the front (the row behind her in the picture)
     her: () => (up() ? [[0.4, 1.75, 2.9], [-1.5, 1.2, 0.2], 46] : [[0.5, 1.5, 2.7], [-1.5, 0.85, 0.2], 40]),
     // the whole class from the front (hands / paddles up)
-    // (from the front CORNER, low: a hand that goes up is seen from the side, clear of its owner's face)
-    faces: () => (up() ? [[3.9, 1.8, 5.1], [-0.9, 1.2, 0.2], 72] : [[4.7, 1.6, 4.9], [-0.7, 0.85, 0.3], 52]),
+    // (from the SIDE wall, a little ahead of the rows: every raised hand in profile, clear of its owner's face, the faces
+    //  three-quarters to the lens)
+    faces: () => (up() ? [[5.3, 2.1, 3.7], [-0.7, 1.05, 0.4], 70] : [[5.4, 1.85, 3.4], [-0.9, 0.8, 0.5], 50]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.3, 1.95, 0.7], [0.0, 1.9, 5.86], 64] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the front table from the side: the two of them, the toy bin between
