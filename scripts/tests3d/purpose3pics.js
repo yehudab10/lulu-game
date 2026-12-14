@@ -151,19 +151,19 @@ module.exports = {
       await g(`(${D}.setRegion("il"), ${Y}.G.grad = 0, Object.assign(${Y}.SEM, { enrolled: 1, classes: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1, i: 1 }, chessed: 4, onTime: 3 }), true)`);
       await g(`(ctx.interiors.semMain.warm().then(() => ctx.interiors.semMain.enter({ exit: () => {} })), true)`);
       if (!await inRoom("semMain", "the sem's main building")) return;
-      await t.frames(40);
+      await t.frames(420);
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semBoard"); rt.lulu.obj.position.set(h.x + 0.9, 0, h.z + 0.9); rt.lulu.obj.rotation.y = Math.PI; if (ctx.cam.free) ctx.cam.free.yaw = Math.PI; return true; })()`); await t.frames(40);
       await shots("sa-sem-chart");
       await g(`(ctx.phone.openPhone("messages", { pin: "purposeSem" }), true)`); await t.frames(30); await shots("sb-sem-phone", 4); await g(`(ctx.phone.closePhone(), true)`); await t.frames(6);
-      await g(`(${Y}.SEM.onTime = 9, ${Y}.X.slow = true, ${CD}.CAM.hold = true, true)`);
+      await g(`(${Y}.SEM.onTime = 9, ${Y}.X.slow = true, ${Y}.X.pause = "peak", ${CD}.CAM.hold = true, true)`);
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semOffice"); rt.lulu.obj.position.set(h.x + 1.5, 0, h.z + 1.2); rt.use(h); return true; })()`);
       await pickOpt(/My graduation/);
       await t.until(`window.__lulu3d.ctx.purpose.debug.SEM.G.grad > 0`, "the reference is handed over", 40000);
-      await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95`, "the staged shot is up", 30000); await t.frames(45); await shots("sc-sem-reference", 1); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
+      await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95 && window.__interiors.room.data.pGradPeak === true`, "the page is up in her hands", 40000); await t.frames(5); await shots("sc-sem-reference", 1); await g(`(${Y}.X.pause = "hug", true)`); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${Y}.X.pause = "", true)`); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
       await closeAll(); await t.frames(30); await leave();
       await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_halva: 1 }, true)`);
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
-      if (await inRoom("luluHome", "home (the frame)")) { await g(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.9, 0, -0.9); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95`, "the look at the frame", 30000); await t.frames(4); await shots("se-home-reference", 1); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`); await leave(); }
+      if (await inRoom("luluHome", "home (the frame)")) { await t.frames(20); await g(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.3, 0, 0.3); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95`, "the look at the frame", 30000); await t.frames(4); await shots("se-home-reference", 1); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`); await leave(); }
       await g(`(${Y}.G.grad = 0, Object.assign(${Y}.SEM, { enrolled: 0, classes: {}, chessed: 0, onTime: 0 }), true)`);
     });
 
@@ -183,6 +183,16 @@ module.exports = {
       await t.until(`!!(__lulu3d.ctx.dialogOpen)`, "Ima's line", 20000);
       await t.frames(14); await shots("zz-ima-has-it", 4);
       await closeAll(); await leave();
+      // Heshy, the hospital's waiting room
+      await g(`(${CD}.S.home = { il_bomba: 1 }, ctx.interiors.hospital.warm().then(() => ctx.interiors.hospital.enter({ exit: () => {} })), true)`);
+      if (await inRoom("hospital", "the hospital")) {
+        await t.frames(30);
+        await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "heshy"); rt.lulu.obj.position.set(h.x + 1.6, 0, h.z + 0.8); rt.use(h); return true; })()`);
+        await pickOpt(/Something from Israel/);
+        for (let i = 0; i < 200 && !(await t.L(`/owe you/.test((document.querySelector("#dialog.open") || { textContent: "" }).textContent)`)); i++) await t.frames(3);
+        await t.frames(40); await shots("hb-heshy-owes-her", 4);
+        await closeAll(); await leave();
+      }
     });
   },
 };

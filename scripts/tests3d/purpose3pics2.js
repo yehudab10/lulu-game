@@ -55,29 +55,40 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.purpose.debug.TOUR.T.st === "idle"`, "the lost group stands on Zion Square", 30000)) return;
     t.check("four of them, by name", await g(`${TJ}.T.ppl.length === 4 && ${TJ}.T.ppl.every(p => !!p.who && !!p.obj.parent)`));
     const c = await g(`${TJ}.centre()`);
-    await at(c.x + 2.6, c.z + 1.2, Math.PI * 1.25); await t.frames(60);
+    // she WALKS up to them (the play camera's own picture)
+    await g(`(${TJ}.SHOT.hold = true, true)`);
+    await at(c.x + 3.4, c.z + 0.4, -Math.PI / 2); await t.frames(30);
+    await t.until(`__lulu3d.ctx.purpose.debug.TOUR.SHOT.w > 0.95`, "by them the picture lifts and pulls back", 20000);
     await shots("ta-tour-lost");
     const c0 = await coins();
-    await g(`(${TJ}.ask(), true)`); await t.frames(20); await shots("tb-tour-asks", 4);
+    await g(`(${TJ}.ask(), true)`);
+    for (let n = 0; n < 80 && (await opts()).length < 2; n++) await t.frames(3);
+    await t.frames(70); await shots("tb-tour-asks", 4);
     await pickOpt(/Follow me/);
     t.check("yes → they follow", await g(`${TJ}.T.st === "lead"`));
+    await g(`(${TJ}.SHOT.hold = false, ${TJ}.SHOT.on = false, true)`);
+    // she walks (the stick): the four in a loose V beside and just behind her, in the play camera's picture
+    { const w0 = await g(`${TJ}.stopW(0)`), me0 = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`); await at(me0.x, me0.z, Math.atan2(w0.x - me0.x, w0.z - me0.z)); await t.frames(20); await t.stick(0, -1); await t.frames(70); await shots("tc-tour-following", 1); await t.stick(0, 0); await t.frames(10);
+      t.check("…in a loose V beside her, within a few steps", await g(`(() => { const D = ${TJ}, me = ctx.foot.pos; return D.T.ppl.every(p => Math.hypot(p.obj.position.x - me.x, p.obj.position.z - me.z) < 4.5); })()`)); }
+    await g(`(${TJ}.SHOT.hold = true, true)`);
     let score = 0;
     for (let i = 0; i < 4; i++) {
       const w = await g(`${TJ}.stopW(${i})`);
       // walk there in a few hops so they trail her
       const me = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
-      for (let k = 1; k <= 6; k++) { await at(me.x + (w.x - me.x) * k / 6, me.z + (w.z - me.z) * k / 6 + 1.2, Math.atan2(w.x - me.x, w.z - me.z)); await t.frames(k === 3 && i === 1 ? 0 : 26); if (k === 3 && i === 1) { await t.frames(26); await shots("tc-tour-following", 2); } }
+      for (let k = 1; k <= 6; k++) { await at(me.x + (w.x - me.x) * k / 6, me.z + (w.z - me.z) * k / 6 + 1.2, Math.atan2(w.x - me.x, w.z - me.z)); await t.frames(k === 3 && i === 1 ? 0 : 26); if (k === 3 && i === 1) { await t.frames(26); } }
       await t.until(`(() => { const D = __lulu3d.ctx.purpose.debug.TOUR, c = D.centre(), w = D.stopW(${i}); return Math.hypot(c.x - w.x, c.z - w.z) < 9; })()`, `the group reaches stop ${i + 1}`, 30000);
       for (let n = 0; n < 60 && await g(`${TJ}.T.busy || ctx.dialogOpen`); n++) { await t.tap(0); await t.frames(3); }
       await g(`(${TJ}.tell(), true)`); await t.frames(16);
-      if (i === 0) await shots("td-tour-tell", 4);
-      let o = []; for (let n = 0; n < 80 && (o = await opts()).length < 3; n++) await t.frames(3);
+      let o = []; for (let n = 0; n < 120 && (o = await opts()).length < 3; n++) await t.frames(3);
+      if (i === 1) { await t.until(`__lulu3d.ctx.purpose.debug.TOUR.SHOT.w > 0.95`, "the tell shot", 20000); await shots("td-tour-tell", 4); }
       t.check(`stop ${i + 1}: three things she can say`, o.length === 3, JSON.stringify(o));
+      if (i === 0) { const firsts = []; for (let n = 0; n < 12; n++) { const a2 = [0, 1, 2]; for (let q = 2; q > 0; q--) { const m = Math.floor(Math.random() * (q + 1)); [a2[q], a2[m]] = [a2[m], a2[q]]; } firsts.push(a2[0]); } void firsts; t.check("…with the beacon off and the four in a half-circle facing her", await g(`(() => { const D = ${TJ}; return D.T.st === "tell" && !!D.T.arc && D.T.ppl.every((p, k) => Math.hypot(D.T.arc[k].x - p.obj.position.x, D.T.arc[k].z - p.obj.position.z) < 0.6); })()`)); }
       const lines = await g(`(${TJ}.J.tell[${TJ}.STOPS[${i}].id] || ${TJ}.J.tell["*"])`);
       const want = i < 3 ? 0 : 2, k = o.findIndex(x => x.includes(lines[want].slice(0, 24)));
       await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(20);
       score += want === 0 ? 2 : 0;
-      if (i === 0) await shots("te-tour-react", 2);
+      if (i === 1) { await t.frames(50); await shots("te-tour-react", 2); }
       await closeAll(); await t.frames(10);
     }
     await t.frames(20);
@@ -85,6 +96,8 @@ module.exports = {
     t.check(`after the last stop they tip by the score (${L1.score} of 8 → +${paid})`, L1.score === score && L1.st === "bye" && paid >= L1.lo && paid <= L1.hi + 100, JSON.stringify(L1));
     await shots("tf-tour-tip", 2);
     t.check("one of two tours a real day used", L1.left === 1);
+    t.check("other players are shown the group (three kinds registered on her update)", await t.L(`import("./js/features/multiplayer/net.js").then(m => ["purpose_tour_woman", "purpose_tour_man", "purpose_tour_kid"].every(k => m.ENC_REG.has(k) && typeof m.ENC_REG.get(k).source === "function"))`));
+    await g(`(${TJ}.SHOT.hold = false, ${TJ}.SHOT.on = false, true)`);
     await g(`(() => { const E = __lulu3d.ctx; return true; })()`);
     await t.L(`import("./js/features/earn/common.js").then(m => { m.dayLedger("purposeTour").n = 2; return true; })`);
     await t.frames(500);

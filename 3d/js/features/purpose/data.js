@@ -143,6 +143,17 @@ export const GIFTS = {
             il_coffee: "With hel! Like my mother made. I'm putting the finjan on. You're staying for supper. All week.",
             il_mud: "Mud. You flew across the world and brought your mother MUD. …It's for my face? Give. GIVE.",
             "*": "For ME? From Israel? Mamele! I'm cooking tonight. I'm cooking all WEEK. Sit!" } },
+    /** Heshy (the hospital's waiting room, in his sling): a thing from Israel → he OWES her one → at her next hearing — her
+     *  own, alone, already arrested — he takes the stand and ONE count (the lightest, only when there are two or more) is
+     *  dropped to a warning; then it's spent. `days`: at most one alibi per this many real days. Never touches a chase. */
+    heshy: { days: 7,
+        like: {
+            il_bomba: "BOMBA! From the real place! Lulu. LULU. I owe you one. A big one. You ever need a guy who saw NOTHING — I'm that guy.",
+            "*": "For me? From Israel? …I'm in a SLING and you thought of me. I owe you one. Anything. I'll swear you were at my pool." },
+        court: [
+            { who: "BAILIFF", p: "bailiff", text: "An alibi witness for the defence, your honor. He's… dripping." },
+            { who: "HESHY", p: "heshy", text: "She was at my pool. ALL day. I have a floatie that proves it. Ask the floatie." },
+            { who: "JUDGE", p: "judge", text: d => (d ? `…The court will not be asking the floatie. One count — ${d} — is reduced to a WARNING. The rest stands.` : "…The court will not be asking the floatie. But it is noted FAVORABLY.") }] },
     bubbe: {
         like: {
             il_halva: "REAL halva. Not the Brooklyn lie. Come here. I'm telling the whole block who brought it.",
@@ -157,6 +168,7 @@ export const L = {
     whichGift: "What should I give?", giftNot: "‹ Not now",
     imaLabel: "💬 Ima · 🎁 something from Israel", bubbeLabel: "💜 Bubbe · 🎁 something from Israel",
     bubbeAsk: "Lululeh! Come, sit by me. What's in the bag?",
+    heshyLabel: "🩹 Heshy · 🎁 something from Israel", heshyAsk: "LULU! You came to visit! Is that a BAG? Is the bag for ME?",
     imaFed: "🍽️ Ima's cooking with Israel all week",
     pkgLabel: "🎓 Bracha · 📦 a package from her mother",
     pkgAsk: "Why are you looking at me like that. …Is that my mother's handwriting?",
@@ -286,6 +298,7 @@ export const TOURJOB = {
     react: [["That is NOT what the book says. …I like yours better.", "shrug"], ["HA! Write that down, Murray. Write it DOWN.", "laugh"], ["Ooooh! Did you hear that? A local told us that!", "clap"]],
     done: s => (s >= 7 ? "Best tour of our LIVES. Better than Moti. Don't tell Moti." : s >= 4 ? "Wonderful! We learned so much. Some of it true!" : "Well. It was… a walk. We love a walk. Here."),
     gone: "We'll… wait here for Moti. He said ten minutes.",
+    tee: "Wait, wait — take a shirt! We had twelve made. There are four of us. Murray ordered.",
     label: "🚩 THE LOST TOUR — LEAD THEM", tellLabel: n => `🚩 TELL THEM ABOUT ${String(n).toUpperCase()}`,
     chip: (i, n, name) => `Tour · stop ${i} of ${n} · ${name}`,
     tip: (p, x) => `🚩 The tour tipped you +${p} 💰${x}`,
@@ -306,5 +319,16 @@ export const SEMYEAR = {
     ima: "I FLEW. Eleven hours. Middle seat. For THIS. …Come here. My graduate. Did you eat?",
     lulu: "A reference. With a STAMP. Somebody hire me.",
     done: "🎓 Graduated — a reference from Midreshet Tequila",
+    hoodie: "And this. Everybody gets the hoodie. You, I think, will actually wear it.",
     letter: ["MIDRESHET TEQUILA", "A REFERENCE", "Lulu Bruck showed up.", "Mostly on time."],
 };
+
+// ── 👕 STAGE 3: THINGS SHE EARNED THERE AND WEARS ─────────────────────────
+/** Two clothes pieces that are never sold (clothes' own `prize` kind, like the lanes' bowling shirt): the sem's hoodie —
+ *  handed over at her graduation — and the tour T-shirt the Shapiros give her after the first tour she leads. */
+export const IL_WEAR = [
+    { id: "sem_hoodie", slot: "top", shop: "prize", prize: true, price: 0, color: "#B4D800", brand: "Midreshet Tequila", name: "The sem hoodie", icon: "🧥",
+      line: "Earned, not bought: twenty stars. Lime green. It's pronounced te-KEE-lah. It says so on the back." },
+    { id: "il_tourtee", slot: "top", shop: "prize", prize: true, price: 0, color: "#29B6F6", brand: "Kugel Tours", name: "The tour T-shirt", icon: "👕",
+      line: "A gift from the Shapiros of Teaneck: \"I got lost in Jerusalem and all I got was this guide.\" In Hebrew. Probably." },
+];

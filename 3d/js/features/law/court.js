@@ -20,7 +20,7 @@ import * as X from "./sfx.js";
 import * as UI from "./ui.js";
 import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRULE, COURT_REACTS, COURT_GALLERY_GUESTS,
     AVIGAIL_FRIEND_LINES, AVIGAIL_FRIEND_EVENT, COURT_EVENTS, COURT_MISTRIAL, DEFENSE_POOL, SPEAKERS } from "./data.js";
-import { S, bump, rand, pick, clamp, bountyFor, worstCharge, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
+import { S, bump, rand, pick, clamp, bountyFor, worstCharge, chargeWeight, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
     lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit } from "./service.js";
@@ -146,7 +146,7 @@ function bang(n = 1) {
     rumble(0.3, 0.2, 90);
 }
 function shotFor(p) {
-    const s = SHOTS[p] || (p === "lawyer" || p === "abba" ? SHOTS.lawyer : ["avigail", "bubbe", "fayge"].includes(p) ? SHOTS.witness : p === "guest" ? null : SHOTS.wide);
+    const s = SHOTS[p] || (p === "lawyer" || p === "abba" ? SHOTS.lawyer : ["avigail", "bubbe", "fayge", "heshy"].includes(p) ? SHOTS.witness : p === "guest" ? null : SHOTS.wide);
     if (p === "guest" && C.guest) { const g = C.guest.obj.position; C.shot.set(V(g.x + 1.0, 1.55, g.z - 2.6), V(g.x, 1.05, g.z), 42); return; }
     C.shot.set(V(...s[0]), V(...s[1]), s[2]);
 }
@@ -171,6 +171,7 @@ function witnessFor(p) {
     let w = null;
     if (p === "avigail") w = person("avigailPerson", null, "npcWoman");
     else if (p === "fayge") w = person("npcWoman", { Top: "#26A69A", Bottom: "#37474F", Hair: "#4E342E" }, "npcWoman");
+    else if (p === "heshy") w = person("heshyPerson", null, "npcMan");
     else if (p === "bubbe" && models.bubbe) { const o = cloneWithColors(models.bubbe); w = { obj: o, update() {}, face() {}, static: true }; o.scale.setScalar(1.0); }
     else if (p === "bubbe") w = person("imaPerson", { Top: "#8E5CC2", Hair: "#D9D9DE" }, "npcWoman");
     if (!w) return;
@@ -320,8 +321,9 @@ async function trial(f, data) {
     const evChance = clamp(0.32 + 0.16 * tierD, 0.32, 0.9);
     // (another feature's charge can bring its own scene — ctx.law.addCharge({ court }): it always plays)
     const chargeEv = !FORCE.event && ctx.law && ctx.law.chargeEvent ? ctx.law.chargeEvent(court.charges) : null;
-    if (chargeEv || FORCE.event || (!FORCE.quietCourt && Math.random() < evChance)) {
-        let ev = await playEvent(f, court, chargeEv || (FORCE.event ? [...COURT_EVENTS, COURT_MISTRIAL].find(e => e.id === FORCE.event) : null));
+    const hookEv = !FORCE.event && !chargeEv ? hookEvent(court, { solo: !(st.co && st.co.length) && !(ctx.party && ctx.party.active) }) : null;
+    if (hookEv || chargeEv || FORCE.event || (!FORCE.quietCourt && Math.random() < evChance)) {
+        let ev = await playEvent(f, court, hookEv || chargeEv || (FORCE.event ? [...COURT_EVENTS, COURT_MISTRIAL].find(e => e.id === FORCE.event) : null));
         if (tierD >= 2 && !FORCE.event && Math.random() < 0.55) {
             let e2 = pickEvent(), guard = 0;
             while (e2.id === ev.id && guard++ < 6) e2 = pickEvent();
@@ -414,6 +416,17 @@ async function trial(f, data) {
     setState("lawExit", { kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
 }
 
+/** 🪝 Another feature may bring ONE event to her hearing (features/purpose: Heshy's alibi): fn(court, { solo }) → an event
+ *  row (law/data.js › COURT_EVENTS' shape) | null. solo = she stands alone as the defendant (no co-defendants, no party).
+ *  A row may say `drop: 1`: the LIGHTEST charge (law's own chargeWeight) leaves the sheet — only when two or more are on
+ *  it, so it can never empty a sheet — BEFORE the verdict, whose fine is law's own bountyFor on what's left. A line's
+ *  `text` may be a function (dropped charge | null) → words (so the judge says what left the sheet); `played(dropped)` is
+ *  called once it has run. */
+export const EVENT_HOOKS = [];
+function hookEvent(court, info) {
+    for (const h of EVENT_HOOKS) { try { const ev = h(court, info); if (ev && Array.isArray(ev.lines)) return ev; } catch (e) { console.error("[law] court event hook", e); } }
+    return null;
+}
 function pickEvent() { return Math.random() < 0.10 ? COURT_MISTRIAL : pick(COURT_EVENTS); }
 async function playEvent(f, court, forced) {
     let ev = forced || pickEvent();
@@ -423,14 +436,17 @@ async function playEvent(f, court, forced) {
     else if (ev.nudge === "help") addFactor(court, "💞 the court is CHARMED", 0.55);
     else if (ev.nudge === "hurt") addFactor(court, "😤 the court is ANNOYED", -0.55);
     if (ev.charge && !court.charges.includes(ev.charge)) court.charges.push(ev.charge);
+    let dropped = null;
+    if (ev.drop && court.charges.length >= 2) { let k = 0; court.charges.forEach((c, i) => { if (chargeWeight(c) < chargeWeight(court.charges[k])) k = i; }); dropped = court.charges.splice(k, 1)[0]; }
     const id = ev.id;
     if (id === "phone") X.ringRing(); else if (id === "mistrial") X.triumphant(); else if (id === "gasp") { X.gasp(); crowdUproar(2); }
     else if (id === "avigail") X.ominous(); else if (id === "bubbe") X.chime(); else X.blip("judge");
     if (court.dramaTier >= 2) bang(1);
     for (const ln of ev.lines) {
-        if (["avigail", "bubbe", "fayge"].includes(ln.p)) witnessFor(ln.p);
-        await say(f, ln.p, ln.text, { name: ln.who });
+        if (["avigail", "bubbe", "fayge", "heshy"].includes(ln.p)) witnessFor(ln.p);
+        await say(f, ln.p, typeof ln.text === "function" ? ln.text(dropped) : ln.text, { name: ln.who });
     }
+    if (ev.played) { try { ev.played(dropped); } catch (e) { console.error("[law] court event played", e); } }
     return ev;
 }
 

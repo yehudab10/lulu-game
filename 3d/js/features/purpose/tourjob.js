@@ -7,6 +7,7 @@
 //   THE COURIER    abroad's own favour (a box for someone's cousin, one a ticket) now also pays TOURJOB.courier.
 // Israel only (the group lives in Jerusalem; the courier is delivered at Ben Gurion). Never on Shabbos there, never in
 // Dina's mode. Local to her (the group is her job's own people, like a careers call).
+import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -58,8 +59,9 @@ async function ask() {
     T.busy = true;
     try {
         const lead = T.ppl[0], sp = { emoji: "🧳", color: "#F06292" };
-        for (const p of T.ppl) p.faceTo = ctx.foot.pos;
+        shotOn({ x: ctx.foot.pos.x, z: ctx.foot.pos.z }, centre(), "ask");
         const k = await choose(lead.who, J.ask, [J.yes, J.no], sp);
+        shotOff();
         if (k !== 0 || T.st !== "idle") return;
         T.st = "lead"; T.i = 0; T.score = 0; T.trail = []; T.away = 0;
         bubble(lead, J.go, 3);
@@ -67,24 +69,67 @@ async function ask() {
         emit("purpose:tour", { phase: "start" });
     } finally { T.busy = false; }
 }
+/** 🎬 THE STREET SHOT: for the ask and for each "tell them" the picture eases from the play camera to a side view of
+ *  Lulu and the group facing each other (a post-step, like core/talkcam.js; at weight 0 it is the play camera). */
+const SHOT = { on: false, w: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), tmp: new THREE.Vector3(), dir: new THREE.Vector3() };
+/** a = Lulu, b = the group's middle. mode "tell": the lens stands behind + beside HER (over her shoulder), so the four
+ *  faces read and she is in profile; mode "ask": lifted and pulled back behind her, so she and the four are a normal size. */
+function shotOn(a, b, mode = "tell") {
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+    const R = (ctx.town && ctx.town.occluders) || [], free = (x, z) => !R.some(r => x > r.x0 - 0.6 && x < r.x1 + 0.6 && z > r.z0 - 0.6 && z < r.z1 + 0.6);
+    // (candidates, the best first: for the ask farther back + higher, then closer + higher still when a wall is behind her)
+    const C = mode === "ask" ? [[5.2, 1.6, 3.5], [3.8, 1.2, 4.3], [2.6, 0.8, 5.2], [1.6, 0, 6.0]] : [[2.3, 2.7, 1.95], [1.6, 2.2, 2.3], [1.0, 1.7, 2.8]];
+    const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k));
+    let p = null, y = 0;
+    for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (open(q)) { p = q; y = yy; break; } } if (p) break; }
+    // (the ask is always at the group's own spot on Zion Square — open paving the town's blocks count as a lot: stand there anyway)
+    if (!p && mode === "ask") { p = { x: a.x - ux * 3.8 - uz * 1.2, z: a.z - uz * 3.8 + ux * 1.2 }; y = 4.3; }
+    if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
+    SHOT.at = p; SHOT.y = y;
+    SHOT.look.set(a.x + dx * (mode === "ask" ? 0.7 : 0.8), mode === "ask" ? 1.0 : 1.25, a.z + dz * (mode === "ask" ? 0.7 : 0.8));
+    SHOT.from = { x: a.x, z: a.z }; SHOT.on = true;
+    return true;
+}
+const shotOff = () => { if (!SHOT.hold) SHOT.on = false; };
+/** The four stand in a loose half-circle `r` m from her, on the side away from the thing she's telling them about. */
+function gather(me, away, r = 2.3) {
+    const a0 = Math.atan2(away.x, away.z);
+    T.arc = T.ppl.map((p, k) => { const a = a0 + (k - (T.ppl.length - 1) / 2) * 0.52; return { x: me.x + Math.sin(a) * r, z: me.z + Math.cos(a) * r }; });
+    return { x: me.x + away.x * r, z: me.z + away.z * r };
+}
+const settle = (secs = 2.4) => new Promise(res => { T.settle = { t: secs, res }; });
 async function tell() {
     if (T.busy || T.st !== "lead") return;
     T.busy = true;
     try {
-        const s = STOPS[T.i], lines = J.tell[s.id] || J.tell["*"];
-        // (the same three every time, in an order that turns with the stop — nothing to memorise by position)
-        const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2]][T.i % 4];
+        const s = STOPS[T.i], lines = J.tell[s.id] || J.tell["*"], me = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }, w = stopW(T.i);
+        // she turns her back to the thing and faces them; they come round into a half-circle; the beacon goes
+        let ax = me.x - w.x, az = me.z - w.z; const al = Math.hypot(ax, az);
+        if (al < 0.6) { const h = (ctx.foot.obj && ctx.foot.obj.rotation.y) || 0; ax = -Math.sin(h); az = -Math.cos(h); } else { ax /= al; az /= al; }
+        const gc = gather(me, { x: ax, z: az });
+        T.st = "tell"; hideBeacon("purpose:tour");
+        T.telling = true;
+        try { ctx.foot.script({ update(dt, P, F) { if (F.lulu) { F.lulu.face(gc.x, gc.z, dt, 6); F.lulu.update(dt, { walk: 0 }); } return T.telling; }, abort() { T.telling = false; } }); } catch (e) { /* she just stands */ }
+        shotOn(me, gc, "tell");
+        await settle();
+        try { if (ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.act) ctx.foot.debug.F.lulu.act("point"); } catch (e) { /* */ }
+        // (the three in a new order every time: there is no "always the first one")
+        const order = [0, 1, 2]; for (let n = 2; n > 0; n--) { const m = Math.floor(Math.random() * (n + 1)); [order[n], order[m]] = [order[m], order[n]]; }
         const k = await choose("Lulu", `${s.name}. Everyone's looking at you.`, order.map(o => `“${lines[o]}”`), { emoji: "🚩" });
-        if (k < 0 || k > 2 || T.st !== "lead") return;
-        const got = order[k], pts = got === 0 ? 2 : got === 1 ? 1 : 0;
-        T.score += pts;
-        const [line, gest] = J.react[pts];
-        T.ppl.forEach((p, n) => { try { p.act(n === 0 || pts ? gest : "shrug"); } catch (e) { /* */ } });
-        await say(T.ppl[(T.i + 1) % T.ppl.length].who, line, { emoji: "🧳", color: "#F06292" });
-        T.log.push({ stop: s.id, pts });
-        emit("purpose:tour", { phase: "stop", stop: s.id, pts });
-        if (++T.i >= STOPS.length) finish();
-    } finally { T.busy = false; }
+        if (k >= 0 && k <= 2 && T.st === "tell") {
+            const got = order[k], pts = got === 0 ? 2 : got === 1 ? 1 : 0;
+            T.score += pts;
+            const [line, gest] = J.react[pts];
+            T.ppl.forEach((p, n) => { try { p.act(n === 0 || pts ? gest : "shrug"); } catch (e) { /* */ } });
+            T.pose = pts;
+            await say(T.ppl[(T.i + 1) % T.ppl.length].who, line, { emoji: "🧳", color: "#F06292" });
+            T.log.push({ stop: s.id, pts });
+            emit("purpose:tour", { phase: "stop", stop: s.id, pts });
+            T.i++;
+        }
+        T.telling = false; T.arc = null; shotOff();
+        if (T.st === "tell") { T.st = "lead"; if (T.i >= STOPS.length) finish(); }
+    } finally { T.busy = false; T.telling = false; }
 }
 function finish() {
     const max = STOPS.length * 2, L = dayLedger("purposeTour");
@@ -93,6 +138,8 @@ function finish() {
     const extra = payJob(p, "purpose:tour");
     H.toast(J.tip(p, extra), "gold", { prio: 3, key: "purposeTour" });
     bubble(T.ppl[0], J.done(T.score), 4);
+    // 👕 the first tour she leads: the Shapiros' spare tour T-shirt — hers, and on her
+    try { if (ctx.clothes && ctx.clothes.give && ctx.clothes.wear && !(ctx.clothes.owns && ctx.clothes.owns("il_tourtee"))) { ctx.clothes.give("il_tourtee"); ctx.clothes.wear(Object.assign({}, ctx.clothes.current ? ctx.clothes.current() : {}, { top: "il_tourtee" }), "gift"); setTimeout(() => { if (T.ppl[1]) bubble(T.ppl[1], J.tee, 4); }, 2600); } } catch (e) { console.warn("[purpose] tee", e); }
     for (const q of T.ppl) { try { q.act("wave"); } catch (e) { /* */ } }
     emit("purpose:tour", { phase: "done", score: T.score, pay: p });
     emit("earn:job", { kind: "purposeTour", phase: "done", pay: p });
@@ -115,23 +162,37 @@ hook("hud", dt => {
             if ((p.gT -= dt) <= 0) { p.gT = 4 + Math.random() * 5; try { p.act(pick(["look", "shrug", "point", "sigh"])); } catch (e) { /* */ } }
             p.update(dt, {});
         }
+        // (by them, the ✋ up: the picture lifts and pulls back — the four and her at a normal size, not the back of her head)
+        if (!T.busy) { const nearThem = !!me && Math.hypot(me.x - T.c.x, me.z - T.c.z) < 4.2; if (nearThem && !SHOT.on) shotOn({ x: me.x, z: me.z }, centre(), "ask"); else if (!nearThem && SHOT.on) shotOff(); else if (nearThem && SHOT.on) { SHOT.from.x = me.x; SHOT.from.z = me.z; } }
         if (me && (T.idleT -= dt) <= 0 && Math.hypot(me.x - T.c.x, me.z - T.c.z) < 14 && !ctx.dialogOpen) { T.idleT = 9 + Math.random() * 6; bubble(pick(T.ppl), pick(J.idle)); }
+        return;
+    }
+    if (T.settle && (T.settle.t -= dt) <= 0) { const r = T.settle.res; T.settle = null; r(); }
+    if (T.st === "tell") {
+        // in the half-circle, facing her
+        T.ppl.forEach((p, k) => {
+            const o = p.obj.position, want = (T.arc && T.arc[k]) || o, dx = want.x - o.x, dz = want.z - o.z, d = Math.hypot(dx, dz);
+            let v = 0;
+            if (d > 0.15) { v = Math.min(3.2, d / Math.max(dt, 0.016)); o.x += dx / d * v * dt; o.z += dz / d * v * dt; p.face(o.x + dx, o.z + dz, dt, 8); }
+            else if (me) p.face(me.x, me.z, dt, 6);
+            p.update(dt, { walk: v > 0.3 ? 1 : 0 });
+        });
+        if (T.settle && T.arc && T.ppl.every((p, k) => Math.hypot(T.arc[k].x - p.obj.position.x, T.arc[k].z - p.obj.position.z) < 0.25)) { const r = T.settle.res; T.settle = null; r(); }
         return;
     }
     // leading: a gaggle on her trail
     if (!me) return;
     const last = T.trail[T.trail.length - 1];
     if (!last || Math.hypot(me.x - last.x, me.z - last.z) > 0.5) { T.trail.push({ x: me.x, z: me.z }); if (T.trail.length > 40) T.trail.shift(); }
+    // (a loose V beside and just behind her — inside the play camera's picture, never a queue behind the lens)
+    const hd = (ctx.foot.obj && ctx.foot.obj.rotation.y) || 0, fx = Math.sin(hd), fz = Math.cos(hd);
     T.ppl.forEach((p, k) => {
-        // (each keeps her own distance behind, on the way Lulu came: the first point of her trail that far back)
-        const o = p.obj.position, back = (k + 1) * 1.15;
-        let want = me;
-        for (let n = T.trail.length - 1; n >= 0; n--) { const q = T.trail[n]; if (Math.hypot(q.x - me.x, q.z - me.z) >= back) { want = q; break; } }
-        const side = (k % 2 ? 1 : -1) * 0.45, dx = want.x + side - o.x, dz = want.z + side * 0.4 - o.z, d = Math.hypot(dx, dz);
-        const gap = Math.hypot(me.x - o.x, me.z - o.z);
+        const o = p.obj.position, sg = k % 2 ? 1 : -1, row = k < 2 ? 1 : 2, lat = sg * (0.95 + (row - 1) * 0.85), back = 0.55 + (row - 1) * 1.15;
+        const want = { x: me.x - fx * back + fz * lat, z: me.z - fz * back - fx * lat };
+        const dx = want.x - o.x, dz = want.z - o.z, d = Math.hypot(dx, dz), gap = Math.hypot(me.x - o.x, me.z - o.z);
         let v = 0;
-        if (d > 0.35 && gap > 1.3) { v = Math.min(gap > 9 ? 4.2 : 2.9, d / Math.max(dt, 0.016)); o.x += dx / d * v * dt; o.z += dz / d * v * dt; p.face(o.x + dx, o.z + dz, dt, 8); }
-        else p.face(me.x, me.z, dt, 5);
+        if (d > 0.3) { v = Math.min(gap > 7 ? 5 : 3.4, d / Math.max(dt, 0.016)); o.x += dx / d * v * dt; o.z += dz / d * v * dt; p.face(o.x + dx, o.z + dz, dt, 8); }
+        else p.face(o.x + fx, o.z + fz, dt, 5);
         p.update(dt, { walk: v > 0.3 ? Math.min(1, v / 2.6) : 0 });
     });
     const c = centre(), far = Math.hypot(me.x - c.x, me.z - c.z);
@@ -140,6 +201,24 @@ hook("hud", dt => {
     const s = STOPS[T.i], w = stopW(T.i);
     beacon("purpose:tour", w.x, w.z, "#F06292", 1.2, 3);
     chip(T.chip, "purpose:tour", "🚩", J.chip(T.i + 1, STOPS.length, s.name));
+});
+hook("hud", dt => {
+    if (!SHOT.on && SHOT.w < 0.01) { SHOT.w = 0; return; }
+    const cam = ctx.camera;
+    if (!cam || !SHOT.at || T.st === "off") { SHOT.on = false; SHOT.w = 0; return; }
+    SHOT.w += ((SHOT.on ? 1 : 0) - SHOT.w) * Math.min(1, (dt || 0.016) * 3.2);
+    const k = SHOT.w * SHOT.w * (3 - 2 * SHOT.w), up = window.innerWidth < window.innerHeight, f = up ? 1.3 : 1;
+    SHOT.pos.set(SHOT.from.x + (SHOT.at.x - SHOT.from.x) * f, SHOT.y * (up ? 1.2 : 1), SHOT.from.z + (SHOT.at.z - SHOT.from.z) * f);
+    cam.getWorldDirection(SHOT.dir); SHOT.tmp.copy(cam.position).addScaledVector(SHOT.dir, 5);
+    cam.position.lerp(SHOT.pos, k); SHOT.tmp.lerp(SHOT.look, k); cam.lookAt(SHOT.tmp);
+});
+// 👯 other players see the group (golden rule 11 (b): puppets on her own update, 0 messages — the nearest three)
+on("boot", () => {
+    if (!ctx.mp || !ctx.mp.showMine) return;
+    for (const key of [...new Set(J.group.map(g => g.key))]) {
+        const g0 = J.group.find(g => g.key === key);
+        ctx.mp.showMine("purpose_tour_" + key.toLowerCase().slice(3), { model: key, colors: g0.colors, source: () => (T.st === "off" || !T.live() ? [] : T.ppl.filter((p, k) => J.group[k].key === key && p.obj.parent).map(p => ({ x: p.obj.position.x, z: p.obj.position.z, h: p.obj.rotation.y }))) });
+    }
 });
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
@@ -159,4 +238,4 @@ on("abroad:courier", () => {
     emit("earn:job", { kind: "purposeCourier", phase: "done", pay: J.courier });
 });
 export function initTourJob(live) { T.live = live; }
-export const TOURJOB_DBG = { T, STOPS, J, can, left, spawn, drop, ask, tell, finish, stopW, centre };
+export const TOURJOB_DBG = { T, SHOT, STOPS, J, can, left, spawn, drop, ask, tell, finish, stopW, centre };

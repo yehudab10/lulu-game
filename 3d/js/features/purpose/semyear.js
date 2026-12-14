@@ -56,25 +56,35 @@ function chart(rt) {
 }
 on("sem:class", () => { const rt = current(); if (rt && rt.data.pSemChart) rt.data.pSemChart.redraw(); });
 
-/** The certificate: a rolled scroll with a lime ribbon. */
+function letterCanvas() {
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 320; const g = cv.getContext("2d");
+    g.fillStyle = "#FFF8E7"; g.fillRect(0, 0, 256, 320); g.strokeStyle = "#B4D800"; g.lineWidth = 10; g.strokeRect(14, 14, 228, 292);
+    g.fillStyle = "#2b1b2e"; g.textAlign = "center"; g.font = "900 22px Arial"; g.fillText(Y.letter[0], 128, 70); g.font = "900 30px Arial"; g.fillStyle = "#C2185B"; g.fillText(Y.letter[1], 128, 118);
+    g.fillStyle = "#2b1b2e"; g.font = "700 19px Arial"; g.fillText(Y.letter[2], 128, 178); g.fillText(Y.letter[3], 128, 206);
+    g.fillStyle = "#C62828"; g.beginPath(); g.arc(190, 258, 24, 0, 7); g.fill(); g.fillStyle = "#FFE082"; starPath(g, 190, 258, 14); g.fill();
+    return cv;
+}
+/** The reference itself: a sealed page on a stiff lime backing (both faces drawn), big enough to read in a hand. */
 function scroll(own) {
-    const g = new THREE.Group();
-    const roll = new THREE.Mesh(own(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 12).rotateZ(Math.PI / 2)), own(new THREE.MeshStandardMaterial({ color: "#FFF8E7", roughness: 0.7 }))); g.add(roll);
-    const rb = new THREE.Mesh(own(new THREE.CylinderGeometry(0.039, 0.039, 0.05, 12).rotateZ(Math.PI / 2)), own(new THREE.MeshStandardMaterial({ color: "#B4D800", roughness: 0.5 }))); g.add(rb);
-    roll.castShadow = true;
+    const g = new THREE.Group(), tex = own(new THREE.CanvasTexture(letterCanvas())); tex.colorSpace = THREE.SRGBColorSpace;
+    const back = new THREE.Mesh(own(new THREE.BoxGeometry(0.36, 0.45, 0.012)), own(new THREE.MeshStandardMaterial({ color: "#B4D800", roughness: 0.6 }))); back.castShadow = true; g.add(back);
+    const m = own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), geo = own(new THREE.PlaneGeometry(0.33, 0.42));
+    for (const sgn of [1, -1]) { const pl = new THREE.Mesh(geo, m); pl.position.z = sgn * 0.008; pl.rotation.y = sgn > 0 ? 0 : Math.PI; g.add(pl); }
     return g;
 }
+/** (picture tests hold the beat at a named moment: X.pause = "peak" | "hug") */
+const gate = async (rt, name) => { while (X.pause === name && !rt.disposed) await rt.wait(0.15); };
 async function graduate(rt) {
     if (X.busy || G.grad) return;
-    X.busy = true;
+    X.busy = true; rt.busy = true;          // (rt.busy: no ✋ prompt on screen during the beat)
     try {
         const d = attach(rt), o = rt.lulu.obj, M = rt.byId.menaheles, sp = { emoji: "🗂️", person: M };
         if (!models.imaPerson) { try { await ensureModels(["imaPerson"]); } catch (e) { /* she's there in words */ } }
         if (rt.disposed) return;
         const mp = M.p.obj.position;
         let ima = null;
-        try { if (models.imaPerson) ima = rt.person("imaGrad", "imaPerson", { x: mp.x - 1.5, z: mp.z + 1.7, ry: 1.57 }, { name: "Ima", pose: {}, colors: { Bottom: "#55457E" } }); } catch (e) { ima = null; }
-        await rt.walkTo(mp.x + 0.1, mp.z + 1.8, 3);
+        try { if (models.imaPerson) ima = rt.person("imaGrad", "imaPerson", { x: mp.x - 1.7, z: mp.z + 2.0, ry: 2.6 }, { name: "Ima", pose: {}, colors: { Bottom: "#55457E" } }); } catch (e) { ima = null; }
+        await rt.walkTo(mp.x + 0.35, mp.z + 1.85, 3);
         if (rt.disposed) return;
         d.face = Math.atan2(mp.x - o.position.x, mp.z - o.position.z);
         await rt.say(M.name || "The menaheles", Y.ask, sp);
@@ -86,35 +96,49 @@ async function graduate(rt) {
         sc.position.copy(from);
         try { M.p.act && M.p.act("give"); } catch (e) { /* */ }
         // (a wordless beat, staged from the side: the scroll passes over, she holds it up, confetti, Ima claps — THEN the words)
-        stageShot(rt, { x: (o.position.x + mp.x) / 2, z: (o.position.z + mp.z) / 2 }, { x: mp.x - 1.2, z: mp.z + 0.9 }, { secs: 9, dist: 3.0, height: 1.5, lookY: 1.05, lean: 0.12, land: 0.8, from: Math.PI / 2, over: true, swing: [0.12, -0.12, 0.3, -0.3, 0.5, -0.5], avoid: [{ x: o.position.x, z: o.position.z }] });
+        // (the lens stands behind the menaheles' shoulder: Lulu and Ima side by side, facing us)
+        const subj = { x: o.position.x - 0.45, z: o.position.z };
+        stageShot(rt, subj, { x: subj.x, z: subj.z + 1 }, { secs: 12, at: { x: mp.x + 1.25, z: mp.z - 0.35 }, height: 1.62, lookY: 1.12, lean: 0, land: 1 });
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 0.9);
         beep(990, 0.08);
         await tw(d, 0.8, k => { sc.position.lerpVectors(from, to, k); sc.position.y += Math.sin(k * Math.PI) * 0.15; d.lift = 0.75 * k; });
-        d.lift = 0; d.carry = sc;
+        d.lift = 0; d.carry = sc; d.carryY = 1.22;          // (she holds it UP, its face to the room)
+        rt.data.pGradPeak = true;
+        try { rt.burst(new THREE.Vector3(o.position.x - 0.3, 2.3, o.position.z - 0.5), ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], 40, 3.2, 0.07); } catch (e) { /* */ }
         try { rt.burst(new THREE.Vector3(o.position.x, 2.2, o.position.z), ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], 26, 2.6, 0.06); } catch (e) { /* */ }
         beep(1320, 0.14);
         if (ima) { try { ima.p.act && ima.p.act("clap"); } catch (e) { /* */ } }
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 1.3);
+        await gate(rt, "peak");
         // (…and she turns to Ima, who steps in for the hug)
         if (ima && !rt.disposed) {
             const ip = ima.p.obj.position, i0 = ip.clone();
-            d.face = Math.atan2(ip.x - o.position.x, ip.z - o.position.z);
-            await tw(d, 0.6, k => { ip.x = i0.x + (o.position.x - 0.62 - i0.x) * k; ip.z = i0.z + (o.position.z - i0.z) * k; });
+            await tw(d, 0.6, k => { ip.x = i0.x + (o.position.x - 0.78 - i0.x) * k; ip.z = i0.z + (o.position.z + 0.05 - i0.z) * k; });
             try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ }
         }
         await rt.wait(ctx.TEST && !X.slow ? 0.2 : 1.8);
+        await gate(rt, "hug");
         unstage();
         if (rt.disposed) return;
         await rt.say(M.name || "The menaheles", Y.hand, sp);
         if (rt.disposed) return;
         if (ima) { await rt.say("Ima", Y.ima, { emoji: "👩", person: ima }); try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ } }
         if (rt.disposed) return;
+        // 🧥 the hoodie: hers, and ON her — a reward you can see
+        try {
+            if (ctx.clothes && ctx.clothes.give && ctx.clothes.wear) {
+                await rt.say(M.name || "The menaheles", Y.hoodie, sp);
+                ctx.clothes.give("sem_hoodie");
+                ctx.clothes.wear(Object.assign({}, ctx.clothes.current ? ctx.clothes.current() : {}, { top: "sem_hoodie" }), "gift");
+            }
+        } catch (e) { console.warn("[purpose] hoodie", e); }
+        if (rt.disposed) return;
         rt.bubble(Y.lulu, o, 3);
         emit("purpose:graduated", {});
         emit("stat", { id: "purposeGraduated", n: 1 });
         await rt.wait(2.2);
-        d.face = null; d.carry = null; sc.removeFromParent();
-    } finally { X.busy = false; }
+        d.face = null; d.carry = null; d.carryY = null; rt.data.pGradPeak = false; sc.removeFromParent();
+    } finally { X.busy = false; rt.busy = false; }
 }
 on("interior:enter", e => {
     if (!e || !X.live()) return;
@@ -140,16 +164,18 @@ on("interior:enter", e => {
         // the reference, framed over her shelf in her room at Ima's
         if (e.id === "luluHome" && G.grad) {
             const d = attach(rt), own = d.own, F = CASE.luluHome.shelf;
-            const cv = document.createElement("canvas"); cv.width = 256; cv.height = 320; const g = cv.getContext("2d");
-            g.fillStyle = "#FFF8E7"; g.fillRect(0, 0, 256, 320); g.strokeStyle = "#B4D800"; g.lineWidth = 10; g.strokeRect(14, 14, 228, 292);
-            g.fillStyle = "#2b1b2e"; g.textAlign = "center"; g.font = "900 22px Arial"; g.fillText(Y.letter[0], 128, 70); g.font = "900 30px Arial"; g.fillStyle = "#C2185B"; g.fillText(Y.letter[1], 128, 118);
-            g.fillStyle = "#2b1b2e"; g.font = "700 19px Arial"; g.fillText(Y.letter[2], 128, 178); g.fillText(Y.letter[3], 128, 206);
-            g.fillStyle = "#C62828"; g.beginPath(); g.arc(190, 258, 24, 0, 7); g.fill(); g.fillStyle = "#FFE082"; starPath(g, 190, 258, 14); g.fill();
+            const cv = letterCanvas();
             const tex = own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
             const fr = new THREE.Mesh(own(new THREE.BoxGeometry(0.62, 0.77, 0.03)), own(new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.6 }))); fr.position.set(F.x, 1.9, F.z - 0.16); rt.add(fr);
             const pl = new THREE.Mesh(own(new THREE.PlaneGeometry(0.54, 0.68)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }))); pl.position.set(F.x, 1.9, F.z - 0.14); rt.add(pl);
-            // (the first time she's home with it: one eased look at what she earned)
-            if (!G.seen) { G.seen = 1; saveSoon(); rt.wait(1.4).then(() => { if (!rt.disposed) { stageShot(rt, { x: F.x, z: F.z }, { x: F.x, z: F.z - 1 }, { secs: 4.5, dist: 2.3, height: 1.7, lookY: 1.75, lean: 0, from: 0.25, land: 0.75 }); rt.bubble(Y.lulu, rt.lulu.obj, 3.4); } }); }
+            // (the first time she walks into her room with it on the wall: one eased look at what she earned — no words over it)
+            if (!G.seen) rt.every(0.4, 0.4, r => {
+                if (G.seen || r.disposed) return;
+                const L0 = r.lulu.obj.position;
+                if (Math.hypot(L0.x - F.x, L0.z - F.z) > 3.4 || L0.x < 3.4) return;
+                G.seen = 1; saveSoon();
+                stageShot(r, { x: F.x, z: F.z }, { x: F.x, z: F.z - 1 }, { secs: 4.5, dist: 2.1, height: 1.6, lookY: 1.9, lean: 0, from: 0, land: 0.8, swing: [0.3, -0.3, 0.55, -0.55, 0], avoid: [{ x: L0.x, z: L0.z }] });
+            }, { gate: false, mine: true });
         }
     } catch (err) { console.error("[purpose] sem year", err); }
 });
