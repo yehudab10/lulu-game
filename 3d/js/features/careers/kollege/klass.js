@@ -24,7 +24,7 @@ const luluAct = (rt, g) => { try { rt.lulu.act(g); } catch (e) { /* */ } };
 const up = () => innerHeight > innerWidth;
 const SHOTS = {
     // from the back corner over the class: heads, the screen, him at the lectern — her seat in the middle of it
-    room: () => (up() ? [[-2.3, 3.3, -4.6], [0.3, 1.0, 5.6], 60] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
+    room: () => (up() ? [[-2.3, 3.7, -4.9], [0.2, 0.75, 4.6], 60] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
     // the screen, with him beside it reading it
     // (upright: straight down the aisle from the back, wide enough for the whole screen and him — the rows of heads below)
     screen: () => (up() ? [[0.25, 2.15, -3.0], [0.25, 1.7, 5.8], 78] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
