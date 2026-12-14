@@ -12,7 +12,7 @@
 // Hooks used (no edits in features/airport): abroad's events + TRIP_HOOKS.checkin; the rooms' luluPost / shareBits / mate
 // are wrapped at run time. Nothing here pays or costs a coin.
 import * as THREE from "three";
-import { ctx, on, emit } from "../../core/ctx.js";
+import { ctx, on, emit, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
@@ -416,19 +416,23 @@ on("interior:enter", e => {
 on("region", () => { try { settle(); } catch (e) { /* */ } });
 
 // ── 📱 › 💬 a pinned row: what's in it, drawn ──
-const SVG_CASE = (n, cap, icons) => {
-    const cols = cap > 4 ? 4 : 2, rows = Math.max(1, Math.ceil((cap || 4) / cols)), s = 46, g = 8, W = cols * s + (cols + 1) * g, H = rows * s + (rows + 1) * g;
-    let h = `<svg class="pc-svg" viewBox="-14 -34 ${W + 28} ${H + 58}" role="img" aria-label="${n} of ${cap} in the suitcase"><rect x="${W / 2 - 34}" y="-28" width="68" height="34" rx="12" fill="none" stroke="#39424A" stroke-width="8"/>`;
-    h += `<rect x="-8" y="-6" width="${W + 16}" height="${H + 12}" rx="22" fill="#F2679A" stroke="#2b1b2e" stroke-width="5"/><rect x="2" y="4" width="${W - 4}" height="${H - 8}" rx="14" fill="#FBD3E2"/>`;
-    for (let i = 0; i < (cap || 4); i++) {
-        const x = g + (i % cols) * (s + g), y = g + Math.floor(i / cols) * (s + g);
-        h += `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="10" fill="${i < n ? "#fff" : "none"}" stroke="${i < n ? "#2b1b2e" : "#D98BAA"}" stroke-width="3" ${i < n ? "" : 'stroke-dasharray="6 6"'}/>`;
-        if (i < n && icons[i]) h += `<g transform="translate(${x + 5} ${y + 5}) scale(${(s - 10) / 24})">${icons[i]}</g>`;
-    }
-    h += `<circle cx="${g + 10}" cy="${H + 12}" r="8" fill="#23282D"/><circle cx="${W - g - 10}" cy="${H + 12}" r="8" fill="#23282D"/></svg>`;
-    return h;
+css("purposeCase", `
+.lp-card.pc-card { display: block; text-align: center; }
+.pc-card h4 { margin: 0 0 4px; }
+.pc-case { position: relative; display: inline-grid; gap: 8px; padding: 12px; margin: 26px auto 16px; background: #F2679A; border: 4px solid #2b1b2e; border-radius: 22px; box-shadow: inset 0 0 0 6px #FBD3E2; }
+.pc-case::before { content: ""; position: absolute; left: 50%; top: -24px; width: 64px; height: 22px; margin-left: -36px; border: 7px solid #39424A; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.pc-case::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -13px; height: 9px; background: radial-gradient(circle at 8px 4px, #23282D 7px, transparent 8px), radial-gradient(circle at calc(100% - 8px) 4px, #23282D 7px, transparent 8px); }
+.pc-slot { width: 46px; height: 46px; border-radius: 10px; border: 3px dashed #D98BAA; display: flex; align-items: center; justify-content: center; background: #FBD3E2; }
+.pc-slot.on { border: 3px solid #2b1b2e; background: #fff; animation: pcPop .35s ease-out both; }
+@keyframes pcPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+`);
+const CASE_HTML = (n, cap, icons) => {
+    const c = cap || 4, cols = c > 4 ? 4 : 2;
+    let h = `<div class="pc-case" style="grid-template-columns: repeat(${cols}, 46px)" role="img" aria-label="${n} of ${c} in the suitcase">`;
+    for (let i = 0; i < c; i++) h += `<div class="pc-slot${i < n ? " on" : ""}" style="animation-delay:${i * 40}ms">${i < n ? icons[i] || "" : ""}</div>`;
+    return h + "</div>";
 };
-/** id → the inner markup of a 24 × 24 drawn icon for the phone row (3b fills it). */
+/** id → a drawn icon (an SVG string) for the phone row (3b fills it). */
 export const ICON2D = {};
 const whereLine = () => L.caseWhere[S.where] || "";
 export function initCase(live) {
@@ -440,7 +444,7 @@ export function initCase(live) {
             ctx.phone.addPin({ id: "purposeCase", order: 57, visible: () => C.live() && S.where !== "home",
                 row: () => ({ icon: "🧳", color: "#D94E84", title: L.caseRow, sub: `${S.items.length} of ${S.cap} · ${whereLine()}` }),
                 render(el) {
-                    el.innerHTML = `<div class="lp-card pc-card"><h4>${L.caseRow}</h4>${SVG_CASE(S.items.length, S.cap, S.items.map(id => ICON2D[id] || ""))}<p class="lp-fine">${whereLine()}</p>${R.homeCount(S) ? `<p class="lp-fine">${L.shelfLabel(R.homeCount(S))}</p>` : ""}</div>`;
+                    el.innerHTML = `<div class="lp-card pc-card"><h4>${L.caseRow}</h4>${CASE_HTML(S.items.length, S.cap, S.items.map(id => ICON2D[id] || ""))}<p class="lp-fine">${whereLine()}</p>${R.homeCount(S) ? `<p class="lp-fine">${L.shelfLabel(R.homeCount(S))}</p>` : ""}</div>`;
                 } });
         } catch (e) { console.warn("[purpose] case pin", e); }
     });
@@ -463,4 +467,4 @@ export const suitcase = {
     take(id) { const ok = R.take(S, id); if (ok) { changed("off the shelf: " + id); const rt = current(), d = rt && rt.data.pcase; if (d && d.shelf && !d.gone) d.shelf.fill(); } return ok; },
     fullLine: () => L.caseFull(S.cap),
 };
-export const CASE_DBG = { S, C, R, ROOMS, ITEM3D, ICON2D, settle, LOOK, set(where, cap, items) { S.where = where; if (cap != null) S.cap = cap; if (items) S.items = items.slice(); saveSoon(); return true; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; } };
+export const CASE_DBG = { S, C, R, ROOMS, ITEM3D, ICON2D, settle, LOOK, html: () => CASE_HTML(S.items.length, S.cap, S.items.map(id => ICON2D[id] || "")), set(where, cap, items) { S.where = where; if (cap != null) S.cap = cap; if (items) S.items = items.slice(); saveSoon(); return true; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; } };

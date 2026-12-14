@@ -169,6 +169,8 @@ export function buyGood(place, gd) {
     const o = offer(place, gd);
     if (o.sold) return { ok: false, why: "sold", gd };
     if (gd.def && gd.def.heal && full()) return { ok: false, why: "full", gd };
+    // (a good with its own "not now": def.cant() → "" | a short tag — features/purpose: her suitcase is full. Nothing is charged.)
+    if (gd.def && gd.def.cant) { const w = gd.def.cant(); if (w) return { ok: false, why: "cant", tag: w, gd }; }
     let r;
     if (gd.kind === "item") r = buyItem(gd.id, { price: o.price });
     else r = buyExtra("good", gd.id, o.price);
@@ -202,7 +204,7 @@ export function goodsTiles(place, opts = {}) {
             price: () => offer(place, gd).price,
             was: () => offer(place, gd).was,
             state: () => { const o = offer(place, gd); return o.sold || (gd.def && gd.def.heal && full()) ? "na" : gd.unlock && owns("item", id) ? "placed" : "buy"; },
-            tag: () => { const o = offer(place, gd); if (o.sold) return "SOLD OUT"; if (gd.def && gd.def.heal && full()) return "Full"; if (gd.unlock && owns("item", id)) return "✓ Yours"; return ""; },
+            tag: () => { const o = offer(place, gd); if (o.sold) return "SOLD OUT"; if (gd.def && gd.def.heal && full()) return "Full"; if (gd.unlock && owns("item", id)) return "✓ Yours"; if (gd.def && gd.def.cant) return gd.def.cant() || ""; return ""; },
             chip: () => offer(place, gd).chip,
             does: gd.does, has: () => hasLine(gd), joke: gd.joke,
             act: () => { const o = offer(place, gd); if (opts.act) opts.act(id, o.sold ? "sold" : gd.def && gd.def.heal && full() ? "full" : "owned"); },

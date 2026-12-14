@@ -105,7 +105,36 @@ export const CASE = {
     luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.6, z: -1.25 }, hot: { x: 6.75, z: -1.0 } },
 };
 
+// ── 🛍️ STAGE 3b: ONLY IN ISRAEL ───────────────────────────────────────────
+/** The goods sold only there (shop-kit rows are made from these in goods.js): the card's emoji (the drawn set swaps it),
+ *  ic = its drawn icon in 📱, price (a sink — nothing here is ever sold back), look = the pack as a model (unit ≈ 1 tall). */
+export const IL_GOODS = {
+    il_bomba:    { icon: "🥜", ic: "chips", name: "Bomba (peanut puffs)", price: 9, look: { kind: "bag", w: 0.72, h: 1.0, d: 0.2, color: "#FFD43B", crimp: "#1565C0" } },
+    il_bombaRed: { icon: "🍫", ic: "brownie", name: "Bomba Red (the chocolate one)", price: 11, look: { kind: "bag", w: 0.72, h: 1.0, d: 0.2, color: "#D32F2F", crimp: "#5D2A0C" } },
+    il_shoko:    { icon: "🧃", ic: "cup", name: "Shoko in a bag", price: 7, look: { kind: "bag", w: 0.62, h: 0.9, d: 0.16, color: "#FFFFFF", crimp: "#4E7BD9" } },
+    il_coffee:   { icon: "☕", ic: "coffee", name: "Botz coffee with hel", price: 18, look: { kind: "brick", w: 0.56, h: 0.9, d: 0.3, color: "#1E1A17", shiny: true } },
+    il_zaatar:   { icon: "🛍️", ic: "bag", name: "Za'atar, the kilo bag", price: 16, look: { kind: "sack", w: 0.64, h: 0.8, d: 0.26, color: "#5C7F2B" } },
+    il_halva:    { icon: "🍰", ic: "food", name: "Halva, a whole brick", price: 26, look: { kind: "brick", w: 0.95, h: 0.55, d: 0.34, color: "#EAD6A6" } },
+    il_mud:      { icon: "💅", ic: "polish", name: "Dead-ish Sea Mud", price: 34, look: { kind: "jar", w: 0.5, h: 0.8, color: "#1F6F78" } },
+};
+/** Where they're sold: Tzvika's stall in the shuk (a vendor row in the shuk's own shape — x along the lane, s the side, the
+ *  shuk's board 6 "nuts & seeds"; `full` = what he says when her suitcase is) with a stand of the packs beside him, and two
+ *  of them at Tel Aviv's Kiosk 172. */
+export const IL_STALL = {
+    vendor: { id: "shuk_home", good: "il_bomba", board: 6, x: -88, s: -1, title: "🧳 Tzvika's — For The Suitcase", label: "🧳 TZVIKA'S — FOR THE SUITCASE", key: "npcMan", colors: { Top: "#E53977", Bottom: "#37474F", Hair: "#5D4037" },
+        hello: ["For the suitcase! Everything travels! Even the halva — ESPECIALLY the halva!", "You're American. I can tell. You need Bomba for the whole block. I HAVE Bomba for the whole block."],
+        buy: ["Wrap it in a sock. Trust me. The sock is the system.", "Your mother will cry. Good crying.", "In America this costs triple and tastes like a box. Go, go."],
+        poor: ["No shekels? The smell is free. Don't tell the others."],
+        full: ["Motek. Your suitcase is FULL. I'm not a travel agent — but business class holds eight.", "No room! Eat something from it and come back. That's what I would do."] },
+    stand: { dx: 1.9, inset: -0.25 },
+    kiosk: ["il_shoko", "il_bombaRed"],
+};
+
 export const L = {
+    // only in Israel
+    goodDoes: "🧳 goes in your suitcase — you can't get it at home",
+    tagFull: "Suitcase full", tagNoCase: "No suitcase",
+    inCase: (n, cap) => `🧳 In your suitcase · ${n} of ${cap}`,
     // the suitcase
     caseRow: "Your suitcase",
     caseWhere: { hand: "with you", hold: "on the plane", carousel: "on the carousel at Ben Gurion", room: "open by your bed", lost: "at TKA's counter, Terminal 4½", unpack: "home — not unpacked yet" },
