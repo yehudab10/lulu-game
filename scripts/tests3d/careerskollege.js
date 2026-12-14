@@ -62,6 +62,7 @@ module.exports = {
     const toBeat = async (b, max = 60) => { for (let i = 0; i < max && await g(`${KL}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } };
     const right = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => o[1])[0]`);
     const wrong = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => !o[1])[0]`);
+    const RP = `__interiors.room`;
     const inHall = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "kollege"`, "in the Kollege's hall", 60000);
 
     await step("the door", async () => {
@@ -122,9 +123,9 @@ module.exports = {
         if (k === 0) t.check(`${id}: her part (${C}) — picks, round 1 (${JSON.stringify(o).slice(0, 110)})`, o.length >= 2);
         if (k === 0 && C === "hand") { const H = await g(`${R}.people.filter(p => p.pose && p.pose.wave).length`); t.check(`hands are UP round the room (${H})`, H >= 2); await t.frames(SHOTS ? 30 : 2); await shots("class-hands", 30); }
         if (k === 1 && C === "board") { const B = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position; return { at: [+me.x.toFixed(1), +me.z.toFixed(1)], dots: rt.data.graph.dots.length, screen: +rt.data.screenK.toFixed(2) }; })()`); t.check(`she is AT THE CHALKBOARD, her first dot on it, the screen rolled away — ${JSON.stringify(B)}`, B.at[1] > 4.8 && B.dots === 1 && B.screen < 0.2); await t.frames(SHOTS ? 30 : 2); await shots("class-board", 30); }
-        if (k === 0 && C === "practice") { const M = await g(`(() => { const rt = ${R}, m = rt.byId.mate0.p.obj.position, me = rt.lulu.obj.position; return { mendy: [+m.x.toFixed(1), +m.z.toFixed(1)], her: [+me.x.toFixed(1), +me.z.toFixed(1)] }; })()`); t.check(`she and Mendy are at the front table, the toy bin between them — ${JSON.stringify(M)}`, M.her[1] > 3 && M.mendy[1] > 4.5); await t.frames(SHOTS ? 30 : 2); await shots("class-table", 30); }
+        if (k === 0 && C === "practice") { await t.until(`${RP}.byId.mate0.p.obj.position.z > 4.85`, "Mendy at the table", 20000); const M = await g(`(() => { const rt = ${R}, m = rt.byId.mate0.p.obj.position, me = rt.lulu.obj.position; return { mendy: [+m.x.toFixed(1), +m.z.toFixed(1)], her: [+me.x.toFixed(1), +me.z.toFixed(1)] }; })()`); t.check(`she and Mendy are at the front table, the toy bin between them — ${JSON.stringify(M)}`, M.her[1] > 3 && M.mendy[1] > 4.5); await t.frames(SHOTS ? 30 : 2); await shots("class-table", 30); }
         await pickText(ans[k] === "right" ? await right(id, k) : await wrong(id, k));
-        if (k === 0 && C === "practice") { await t.until(`${KLP}.stats.bubbles > 0`, "bubbles", 20000); await t.frames(SHOTS ? 45 : 4); t.check("BUBBLES, right after: they rise over the table, Mendy cheers", await g(`(${R}.data.bubbles || []).length > 0 && !!${R}.byId.mate0.pose.cheer`)); if (SHOTS) { await t.shot("class-bubbles-390x844"); } }
+        if (k === 0 && C === "practice") { await t.until(`${KLP}.stats.bubbles > 0`, "bubbles", 20000); await t.frames(SHOTS ? 45 : 4); t.check("BUBBLES, right after: they rise over the table, Mendy cheers", await g(`(${R}.data.bubbles || []).length > 0 && !!${R}.byId.mate0.pose.cheer`)); if (SHOTS) { await t.shot("class-bubbles-390x844"); await t.until(`__lulu3d.ctx.dialogOpen`, "Mendy's line", 20000); await t.frames(20); await shots("class-mendy", 20); } }
         if (k === 0 && C === "paddle") { await t.until(`${KLP}.stats.paddles > 0 && __lulu3d.ctx.dialogOpen`, "paddles up", 30000); const U = await g(`${R}.people.filter(p => p.pose && p.pose.wave).length`); t.check(`DO / DON'T paddles go up round the room, hers too (${U})`, U === 7 && await g(`!!(${R}.luluPose && ${R}.luluPose.wave)`)); await t.frames(SHOTS ? 20 : 2); await shots("class-paddles", 30); }
         if (k === 0 && C === "hand") { await t.until(`__lulu3d.ctx.dialogOpen && /LULU/.test((document.querySelector("#dialog") || {}).textContent || "")`, "her answer", 20000); t.check("he picked HER: her hand is up as she answers", await g(`!!(${R}.luluPose && ${R}.luluPose.wave)`)); await t.frames(SHOTS ? 20 : 2); await shots("class-answer", 30); }
       }
@@ -159,6 +160,30 @@ module.exports = {
       const o = await opts();
       t.check(`the Registrar has nothing more to enrol her in this term (${JSON.stringify(o)})`, !o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
       await pickOpt(/Not now/); await closeAll();
+    });
+
+    await step("graduation on the quad", async () => {
+      const GR = `ctx.careers.kollege.debug.grad.GR`, GRP = `__lulu3d.ctx.careers.kollege.debug.grad.GR`;
+      t.check("a ceremony is owed (saved: she can walk out whenever she likes)", await g(`${KD}.school().walk`) === "abaCert" && !await g(`ctx.decor.owns("art", "diploma")`));
+      await g(`(${GR}.force.slow = ${SHOTS ? 2.5 : 1}, true)`);
+      await useHot("door");
+      await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
+      await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 60000);
+      const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
+      t.check(`on the quad: the Registrar with the diploma, four classmates in caps, her own cap on, she's on her mark — ${JSON.stringify(Q)}`, Q.people === 5 && Q.caps === 4 && Q.mine && Q.at < 0.3 && Q.script === "script");
+      await t.frames(SHOTS ? 40 : 4);
+      await shots("grad", 30);
+      await next();
+      await t.until(`${GRP}.beat === "caps"`, "the caps go up", 30000);
+      await t.frames(SHOTS ? 28 : 6);
+      const Fl = await g(`${GR}.run.fly.map(f => +f.c.position.y.toFixed(1))`);
+      t.check(`HATS: five caps in the air (${JSON.stringify(Fl)}), the diploma in her hand`, Fl.length === 5 && Fl.some(y => y > 2.4) && await g(`(() => { const d = ${GR}.run.dip; let o = d; while (o && o !== ctx.foot.obj) o = o.parent; return !!o; })()`));
+      if (SHOTS) { await t.shot("grad-caps-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("grad-caps-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); }
+      await t.until(`${GRP}.beat === "done" && __lulu3d.ctx.dialogOpen`, "the Registrar's last word", 30000);
+      await next();
+      await t.until(`!${GRP}.run`, "the quad is the quad again", 20000);
+      t.check("the diploma is HERS (decor's earned wall art), nothing more owed, she walks free; it cost and paid nothing", await g(`ctx.decor.owns("art", "diploma") && ${KD}.school().walk === "" && ${GR}.done === 1 && ctx.foot.debug.F.phase !== "script"`));
+      t.check("…and it was never for sale: the catalogue only lists it once it's earned", await g(`ctx.decor.slots.find(s => s.id === "art").opts.find(o => o.id === "diploma").earned === true`));
     });
   },
 };

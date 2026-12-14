@@ -115,14 +115,16 @@ export function drawBoard(g, w, h, st) {
         g.fillText("DO NOT ERASE", w * 0.05, h * 0.14); g.fillText("(since 2009)", w * 0.05, h * 0.26);
         return;
     }
-    const x0 = w * 0.2, x1 = w * 0.9, y0 = h * 0.82, y1 = h * 0.2;
+    // (the graph is drawn where she stands, not across the whole board: canvas 0.30 … 0.60 = the two metres to her left)
+    g.fillStyle = "rgba(243,240,228,0.35)"; g.font = `700 ${h * 0.06}px Fredoka, Arial, sans-serif`; g.textAlign = "left"; g.fillText("DO NOT ERASE", w * 0.04, h * 0.1);
+    const x0 = w * 0.33, x1 = w * 0.6, y0 = h * 0.8, y1 = h * 0.24;
     g.strokeStyle = chalk; g.lineWidth = h * 0.014; g.beginPath(); g.moveTo(x0, y1 - h * 0.04); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
     g.fillStyle = chalk; g.textAlign = "center"; g.font = `800 ${h * 0.075}px Fredoka, Arial, sans-serif`;
-    g.fillText(st.title, (x0 + x1) / 2, h * 0.08);
+    g.fillText(st.title, (x0 + x1) / 2, h * 0.1);
     g.font = `700 ${h * 0.055}px Fredoka, Arial, sans-serif`;
     const X = i => x0 + (x1 - x0) * (i + 0.5) / st.days.length, Y = v => y0 + (y1 - y0) * v / st.max;
     st.days.forEach((d, i) => g.fillText(d, X(i), y0 + h * 0.07));
-    g.textAlign = "right"; for (let v = 0; v <= st.max; v += 2) { g.fillText(String(v), x0 - w * 0.02, Y(v)); g.fillRect(x0 - w * 0.008, Y(v) - 1, w * 0.016, 2); }
+    g.textAlign = "right"; for (let v = 0; v <= st.max; v += 2) { g.fillText(String(v), x0 - w * 0.012, Y(v)); g.fillRect(x0 - w * 0.006, Y(v) - 2, w * 0.012, 4); }
     // her dots (a miss is a pale ✗, then the right one is put in dashed) and the line through the right ones
     const pts = [];
     (st.dots || []).forEach((d, i) => {
@@ -252,7 +254,9 @@ function build(rt) {
     box(WOOD, T.x - 1.0, T.x + 1.0, 0.72, 0.77, T.z + 0.05, T.z + 0.6);
     for (const [x, z] of [[-0.92, 0.1], [0.92, 0.1], [-0.92, 0.55], [0.92, 0.55]]) box(WOOD_D, T.x + x - 0.04, T.x + x + 0.04, 0, 0.72, T.z + z - 0.04, T.z + z + 0.04);
     col("table", T.x - 1.05, T.x + 1.05, T.z, T.z + 0.65);
-    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
+    // (the Registrar's counter is part of the room to the camera, like a wall: a counter that fades away leaves her standing
+    //  in the open with nothing between them)
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter");
     // the toy bin on the table (kept as its own things: the class uses them)
     const bin = new THREE.Group(); bin.name = "ToyBin";
     const binM = rt.own(new THREE.MeshStandardMaterial({ color: "#3A86C8", roughness: 0.6 }));

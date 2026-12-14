@@ -34,7 +34,7 @@ const SHOTS = {
     // (from the front CORNER, low: a hand that goes up is seen from the side, clear of its owner's face)
     faces: () => (up() ? [[3.9, 1.8, 5.1], [-0.9, 1.2, 0.2], 72] : [[4.7, 1.6, 4.9], [-0.7, 0.85, 0.3], 52]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
-    board: () => (up() ? [[-2.4, 1.9, 1.9], [-0.4, 1.95, 5.8], 58] : [[-3.6, 1.8, 2.6], [0.1, 1.6, 5.8], 44]),
+    board: () => (up() ? [[0.3, 1.95, 0.7], [0.0, 1.9, 5.86], 64] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
@@ -75,13 +75,18 @@ function wand() {
 }
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
-function bubbles(rt, x, y, z, n = 9) {
-    const mat = new THREE.MeshStandardMaterial({ color: "#DFF6FF", roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.55, emissive: "#9AD8F5", emissiveIntensity: 0.25 });
-    const list = [];
+function bubbles(rt, x, y, z, n = 11) {
+    const list = [], shine = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.9 });
     for (let i = 0; i < n; i++) {
-        const m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + Math.random() * 0.04, 10, 8), mat);
-        m.position.set(x + (Math.random() - 0.5) * 0.15, y, z + (Math.random() - 0.5) * 0.15);
-        m.userData = { t: -i * 0.09, vx: (Math.random() - 0.5) * 0.35, vz: 0.25 + Math.random() * 0.4, ph: Math.random() * 6 };
+        // a thin clear skin in a soap colour, a bright rim (its back faces, a little bigger) and a glint
+        const r = 0.04 + Math.random() * 0.05, hue = [0.52, 0.58, 0.83, 0.92, 0.45][i % 5];
+        const skin = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.75, 0.82), transparent: true, opacity: 0.22, depthWrite: false });
+        const rim = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.9, 0.9), transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false });
+        const m = new THREE.Group();
+        m.add(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), skin), new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 14, 10), rim));
+        const gl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.16, 6, 5), shine); gl.position.set(-r * 0.45, r * 0.5, -r * 0.55); m.add(gl);
+        m.position.set(x + (Math.random() - 0.5) * 0.12, y, z + (Math.random() - 0.5) * 0.12);
+        m.userData = { t: -i * 0.1, vx: (Math.random() - 0.5) * 0.3, vz: 0.3 + Math.random() * 0.45, ph: Math.random() * 6 };
         m.visible = false; rt.add(m); list.push(m);
     }
     KL.stats.bubbles += n;
@@ -96,7 +101,7 @@ export function tickRoom(rt, dt) {
         m.visible = true;
         m.position.x += (u.vx + Math.sin(u.t * 3 + u.ph) * 0.12) * dt; m.position.z += u.vz * dt * 0.6; m.position.y += (0.45 - u.t * 0.08) * dt;
         const s = 1 + Math.sin(u.t * 9 + u.ph) * 0.06; m.scale.set(s, 2 - s, s);
-        if (u.t > 2.6) { m.removeFromParent(); B.splice(i, 1); }
+        if (u.t > 3.2) { m.removeFromParent(); B.splice(i, 1); }
     }
 }
 
@@ -120,7 +125,7 @@ async function goTo(rt, x, z, ry) {
     me.position.set(x, 0, z); if (ry != null) me.rotation.y = ry;
 }
 // (her row's bench + desk stop being walls to her while she sits in it: the room's collision would shove her off the seat)
-const sit = (rt, on2) => { const me = rt.lulu.obj; for (const c of rt.cols) if (c.id === "seat1-1" || c.id === "desk1-1") c.on = !on2; if (on2) { me.position.set(AT.seat.x, 0.07, AT.seat.z - 0.06); me.rotation.y = 0; rt.luluPose = { sit: true }; } else { me.position.y = 0; rt.luluPose = null; } };
+const sit = (rt, on2) => { const me = rt.lulu.obj; if (on2) rt.faceTo = null; for (const c of rt.cols) if (c.id === "seat1-1" || c.id === "desk1-1") c.on = !on2; if (on2) { me.position.set(AT.seat.x, 0.07, AT.seat.z - 0.06); me.rotation.y = 0; rt.luluPose = { sit: true }; } else { me.position.y = 0; rt.luluPose = null; } };
 
 /** Run class `id` in the Kollege's room. → { right, cls } (the caller records it). */
 export async function runClass(rt, id) {
@@ -208,7 +213,8 @@ export async function runClass(rt, id) {
             d.graph = { title: C.board.title, days: C.board.days, max: C.board.max, dots: [] }; d.board.redraw(); d.screenTo = 0;
             sit(rt, false); me.obj.position.set(AT.aisle.x, 0, AT.aisle.z);
             shot(rt, "board");
-            await goTo(rt, AT.boardStand.x, AT.boardStand.z, 0);
+            await goTo(rt, AT.boardStand.x, AT.boardStand.z, 0.5);
+            rt.faceTo = { x: AT.boardStand.x + 0.9, z: AT.board.z + 0.6 };          // (three-quarters to the graph on her left)
             for (const [k, r] of C.rounds.entries()) {
                 KL.beat = "plot" + (k + 1);
                 const o = await answer(r, k);
@@ -226,6 +232,7 @@ export async function runClass(rt, id) {
             }
             KL.beat = "plotted";
             await wait(rt, 0.6);
+            rt.faceTo = null;
             await goTo(rt, AT.aisle.x, AT.aisle.z, -Math.PI / 2); sit(rt, true); shot(rt, "room");
         } else if (C.kind === "practice") {
             const mate = rt.byId.mate0, T = AT.table, home = mate ? { x: mate.p.obj.position.x, z: mate.p.obj.position.z, y: mate.p.obj.position.y } : null;
@@ -233,6 +240,7 @@ export async function runClass(rt, id) {
             d.screenTo = 0;
             if (mate) { mate.busy = true; mate.pose = {}; mate.p.obj.position.set(0.55, 0, AT.rows[0]); walk(rt, mate, AT.tableMate.x, AT.tableMate.z, 1.5, { x: T.x, z: 0 }); }
             await goTo(rt, AT.tableHer.x, AT.tableHer.z, 0);
+            rt.faceTo = { x: AT.tableMate.x, z: AT.tableMate.z };
             shot(rt, "table");
             let tool = null;
             for (const [k, r] of C.rounds.entries()) {
@@ -251,7 +259,7 @@ export async function runClass(rt, id) {
                 if (rt.disposed) return null;
             }
             if (tool) tool.removeFromParent();
-            KL.beat = "practiced";
+            KL.beat = "practiced"; rt.faceTo = null;
             if (mate && home) { walk(rt, mate, 0.55, AT.rows[0], 1.6).then(() => { mate.p.obj.position.set(home.x, home.y, home.z); mate.p.obj.rotation.y = 0; mate.pose = { sit: true }; mate.busy = false; }); }
             await goTo(rt, AT.aisle.x, AT.aisle.z, -Math.PI / 2); sit(rt, true); shot(rt, "room");
         } else if (C.kind === "paddle") {
@@ -299,6 +307,7 @@ export async function runClass(rt, id) {
         if (!rt.disposed) {
             d.screenTo = 0; d.graph = null; try { d.board.redraw(); } catch (e) { /* */ }
             for (const x of ms) { x.pose = { sit: true }; x.busy = false; }
+            rt.faceTo = null;
             sit(rt, false); rt.lulu.obj.position.set(AT.aisle.x, 0, AT.aisle.z); rt.lulu.obj.rotation.y = Math.PI;
             // he packs up and goes out the way he came
             if (prof) walk(rt, prof, 5.4, 4.9, 1.6).then(() => { try { prof.p.obj.removeFromParent(); const i = rt.people.indexOf(prof); if (i >= 0) rt.people.splice(i, 1); if (rt.byId.prof === prof) delete rt.byId.prof; } catch (e) { /* */ } });
