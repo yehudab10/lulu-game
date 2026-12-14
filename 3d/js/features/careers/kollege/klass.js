@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { ctx, hook, on } from "../../../core/ctx.js";
 import { ui } from "../../../core/uisfx.js";
 import { CLASSES, PROFS, WHISPERS, L } from "./data.js";
-import { AT, SEAT_Y, GRAPH } from "./room.js";
+import { AT, SEAT_Y, GRAPH, CAST_LOOKS } from "./room.js";
+CAST_LOOKS.prof = who => { const P = PROFS[who.split(":")[1]]; return P ? { key: MODEL[P.cast] || MODEL.man, colors: P.colors } : null; };
 
 export const KL = { on: false, shot: null, cls: null, beat: "", force: {}, stats: { classes: 0, whispers: 0, slides: 0, bubbles: 0, paddles: 0 }, last: null };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
@@ -153,6 +154,7 @@ export async function runClass(rt, id) {
         d.slide = { cover: true, code: C.code, title: C.name, by: P.full }; d.screen.redraw(); d.screenTo = 1;
         try { ui("bell"); } catch (e) { /* */ }
         prof = rt.person("prof", MODEL[P.cast] || MODEL.man, { x: 5.4, z: 4.9, ry: -Math.PI / 2 }, { name: P.name, colors: P.colors, faceLulu: false, collide: false });
+        prof.castId = "prof:" + C.prof;
         await walk(rt, prof, AT.prof.x, AT.prof.z, 1.5, { x: AT.prof.x, z: 0 });
         KL.beat = "open";
         // (the room's life while he talks: someone whispers, someone yawns, the one at the back nods off)

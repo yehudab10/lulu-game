@@ -356,6 +356,8 @@ function build(rt) {
     if (rt.data.onBuild) try { rt.data.onBuild(rt); } catch (e) { console.error("[kollege] room hooks", e); }
 }
 
+/** How a shared cast id is drawn (kind → fn(id) → { key, colors, scale }): klass.js and ../session.js register theirs. */
+export const CAST_LOOKS = {};
 /** Hooks the rest of the Kollege hangs on the room (index.js / klass.js): build(rt) and tick(rt, dt). */
 export const HOOKS = { build: [], tick: [], registrar: null };
 export const DEF = defineInterior({
@@ -364,6 +366,18 @@ export const DEF = defineInterior({
     light: "indoor", sky: "#e8e2d4", ceil: WALL - 0.15,
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.5 },
     cam: { dist: 7.2, height: 4.6 },
+    // 🌍 a friend in the hall sees the people of the scene she's in (together/rooms.js › shareCast / castOf): the
+    // professor of her class, the child + family of her session — ids on the wire, looks resolved here
+    shareCast(rt) {
+        const out = [];
+        for (const q of rt.people) {
+            const who = q.castId; if (!who) continue;
+            const o = q.p.obj, po = q.pose || {};
+            out.push([who, Math.round(o.position.x * 10), Math.round(o.position.z * 10), Math.round(o.position.y * 10), Math.round(o.rotation.y * 10), (po.sit ? 1 : 0) | (po.wave ? 2 : 0) | (po.cheer ? 4 : 0) | (po.walk ? 8 : 0)]);
+        }
+        return out;
+    },
+    castOf(who) { const f = CAST_LOOKS[who.split(":")[0]]; return f ? f(who) : null; },
     // (the room keeps her feet on its floor every frame: a scene that sits her DOWN on the rug says how far — rt.data.luluY)
     luluPost(rt) { if (rt.data.luluY != null) rt.lulu.obj.position.y = rt.data.luluY; },
     build(rt) {

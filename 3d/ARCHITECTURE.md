@@ -5199,6 +5199,13 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   — decor's `earned: true` option (hidden in the picker until owned, never sold). Friends see the people through
   `ctx.mp.showMine("kollege_grad_<model>")`.
 - **What a career asks:** `ctx.careers.kollege.has(programme)`.
+- **A scene's cast is shared with friends** (golden rule 11; `features/together/rooms.js`): a room def that stages a scene
+  gives `shareCast(rt)` → ≤ 8 rows `[who, x×10, z×10, y×10, facing×10, bits]` (bits: 1 sit · 2 a hand up · 4 both arms ·
+  8 walking) — it rides in her party extras as `d.x.rc` (ids + poses, never looks or lines) — and `castOf(who)` →
+  `{ key, colors, scale }` so a friend's copy of the room can draw each as a puppet. The Kollege does both from
+  `rec.castId` on a room person (`prof:<id>`, `bt:<child>:<kid|mom|dad|sib>`; `room.js › CAST_LOOKS`); a new scene only
+  sets `castId` + registers its look. The Kollege is in `SHARED` (one hall per town). Friends in a party only: strangers
+  in the public room see her, not her scene's people. Test `careersshare` (two pages).
 - **The Learning Lab + a session** (`room.js › AT.lab…`, `../session.js`): the technician's indoor shift (`INDOOR.bt`).
   It reuses the class's camera hook (`klass.js › SHOTS` + `shot()`), `rt.data.luluY` (the room's `luluPost` sits her ON the
   rug), gold stars (`star()`, ticked by `tickLab`) and a DRAWN clipboard (`clip()`: a canvas beside Mrs. Adler — upright

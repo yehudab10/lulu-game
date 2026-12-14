@@ -17,7 +17,15 @@ import { ui } from "../../core/uisfx.js";
 import BT from "./roles/bt.js";
 import * as R from "./rules.js";
 import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
-import { AT, HOOKS } from "./kollege/room.js";
+import { AT, HOOKS, CAST_LOOKS } from "./kollege/room.js";
+// 🌍 what a friend in the hall draws for "bt:<child>:<kid | mom | dad | sib>" (together/rooms.js)
+CAST_LOOKS.bt = who => {
+    const [, id, part] = who.split(":"), c = BT.calls.find(x => x.id === id), st = (c && c.stage) || {};
+    if (!c) return null;
+    if (part === "kid") return { key: "npcKid", colors: st.colors || null, scale: 0.82 };
+    if (part === "sib") return { key: "npcKid", colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (st.colors && st.colors.Hair) || "#5D4037" }, scale: 0.94 };
+    return part === "mom" ? { key: "npcWoman", colors: { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } } : { key: "npcMan", colors: { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" } };
+};
 import { KL, SHOTS, shot, bubbles } from "./kollege/klass.js";
 
 const ID = "bt";
@@ -36,7 +44,7 @@ Object.assign(SHOTS, {
     lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
     // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
     // (from the gap in the fence, inside the Lab: the two of them side by side facing the lens, the game in front of them)
-    rug: () => (up() ? [[3.2, 1.75, -2.05], [3.2, 0.3, -3.95], 60] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
+    rug: () => (up() ? [[3.05, 1.8, -1.95], [3.05, 0.42, -3.95], 62] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
@@ -45,7 +53,7 @@ Object.assign(SHOTS, {
     // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
     debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.1, 1.15, -2.95], [4.3, 0.8, -4.9], 50]),
     // the "no": her on the rug and the child on the trampoline in one picture
-    noShot: () => (up() ? [[3.3, 1.9, -1.95], [2.75, 0.55, -4.4], 64] : [[3.35, 1.3, -2.3], [2.75, 0.6, -4.45], 62]),
+    noShot: () => (up() ? [[2.85, 2.15, -1.7], [2.8, 0.45, -4.4], 70] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
     // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
     bye: () => (up() ? [[0.45, 1.5, -2.85], [3.1, 0.85, -2.8], 56] : [[1.4, 1.25, -2.85], [3.1, 0.85, -2.8], 52]),
     // Mrs. Adler on the very small chair
@@ -59,7 +67,7 @@ function star(rt, at) {
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
-    m.position.set(at.x, at.y + 1.15, at.z); m.userData = { t: 0, y0: at.y + 1.15 };
+    m.position.set(at.x, at.y + 1.0, at.z + 0.1); m.userData = { t: 0, y0: at.y + 1.0 };
     rt.add(m); (rt.data.stars || (rt.data.stars = [])).push(m);
     SE.stats.stars++;
     try { ui("reward"); } catch (e) { /* */ }
@@ -142,6 +150,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
+        kid.castId = `bt:${call.id}:kid`; parent.castId = `bt:${call.id}:${mom ? "mom" : "dad"}`; sib.castId = `bt:${call.id}:sib`;
         cast.push(kid, parent, sib);
         props = gameProps(rt, call.game, GAME.x, GAME.z);
         const PA = { person: parent, emoji: "🙂", color: "#7B6FA6" };
