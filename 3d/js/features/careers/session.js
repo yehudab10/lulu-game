@@ -152,7 +152,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const j = await choose("LULU", `${NAME} is busy. You:`, call.join, ME, "join"); qs.push(j.q);
         if (rt.disposed) return;
         if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
-        me.obj.position.set(AT.her.x, -0.36, AT.her.z); rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true };
+        me.obj.position.set(AT.her.x, 0, AT.her.z); rt.data.luluY = -0.38; rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true };
         cur.onRug = true;
         shot(rt, "rug");
         act(kid, j.q === "well" ? "clap" : "look"); try { me.act(j.q === "bad" ? "shrug" : "nod"); } catch (e) { /* */ }
@@ -202,7 +202,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const no = await choose("LULU", `${NAME} said no, and went to the trampoline. You:`, call.no, ME, "no"); qs.push(no.q);
         if (rt.disposed) return;
         // she goes over and counts the bounces out loud
-        rt.luluPose = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
+        rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
         if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.05, AT.tramp.z + 0.75, 4);
         rt.faceTo = { x: AT.tramp.x, z: AT.tramp.z };
         try { me.act("clap"); } catch (e) { /* */ }
@@ -217,7 +217,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         walk(rt, kid, [[AT.kid.x + 0.35, AT.kid.z]], 1.9, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
         rt.faceTo = null;
         if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
-        me.obj.position.set(AT.her.x, -0.36, AT.her.z); rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true }; cur.onRug = true;
+        me.obj.position.set(AT.her.x, 0, AT.her.z); rt.data.luluY = -0.38; rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true }; cur.onRug = true;
         shot(rt, "rug");
         SE.beat = "play";
         await wait(rt, 0.6);
@@ -247,7 +247,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         // THE END: the family goes home; how it went
         const q = sessionQ(qs);
         SE.beat = "bye"; shot(rt, "lab");
-        rt.luluPose = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = { x: 0.3, z: -4.9 };
+        rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = { x: 0.3, z: -4.9 };
         kid.pose = {}; kid.p.obj.position.y = 0; parent.pose = {}; parent.p.obj.position.set(5.0, 0, AT.parentSeat.z);
         act(kid, "wave"); try { me.act("wave"); rt.bubble("Bye!", kid.p.obj, 1.6); } catch (e) { /* */ }
         await wait(rt, 0.9);
@@ -266,7 +266,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         SE.on = false; SE.beat = ""; SE.cur = null; K.indoor = false;
         if (props) props.removeFromParent();
         for (const c of cast) if (rt.people.includes(c) && !c.post) gone(rt, c);
-        if (!rt.disposed) { rt.luluPose = null; rt.lulu.obj.position.y = 0; rt.faceTo = null; rt.lock = false; if (rt.data.tramp) { const m = rt.data.tramp.getObjectByName("mat"); if (m) m.position.y = 0.25; } }
+        if (!rt.disposed) { rt.luluPose = null; rt.data.luluY = null; rt.lulu.obj.position.y = 0; rt.faceTo = null; rt.lock = false; if (rt.data.tramp) { const m = rt.data.tramp.getObjectByName("mat"); if (m) m.position.y = 0.25; } }
         KL.shot = null;
         const s2 = S().shift;
         if (s2 && s2.role === ID) endShift(s2.back ? "done" : "walked");

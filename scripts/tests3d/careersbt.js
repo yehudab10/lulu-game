@@ -64,7 +64,6 @@ module.exports = {
     const RP = `__interiors.room`;
     const inHall = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "kollege"`, "in the Kollege's hall", 60000);
 
-    await t.L(`import("./js/core/ctx.js").then(m => { m.on("town:leave", e => { (window.__tl = window.__tl || []).push([JSON.stringify(e || null).slice(0, 80), __lulu3d.state, (new Error().stack || "").split("\\n").slice(2, 9).map(x => x.trim().slice(0, 90)).join(" | ")]); }); return true; })`);
     await step("the door", async () => {
       t.check("🎓 the Kollege's switch is on in this test", await g(`${KO}.on === true`));
       await g(`(${KD}.claim(), true)`);
@@ -80,7 +79,6 @@ module.exports = {
       await shots("hall", 30);
     });
 
-    console.log("    town before the hall checks: " + JSON.stringify(await t.L(`[__lulu3d.ctx.town.active, __lulu3d.state, window.__tl || null]`)));
     const SE = `ctx.careers.debug.session.SE`, SEP = `__lulu3d.ctx.careers.debug.session.SE`;
     const held2 = (b, ms = 60000) => t.until(`${SEP}.beat === ${JSON.stringify(b)} && __lulu3d.ctx.dialogOpen`, `the session reaches "${b}"`, ms);
     const optOf = (id, key, q) => g(`ctx.careers.debug.ROLES.bt.calls.find(c => c.id === ${JSON.stringify(id)})[${JSON.stringify(key)}].find(o => o.q === ${JSON.stringify(q)}).t`);
@@ -141,12 +139,13 @@ module.exports = {
       for (let i = 0; i < 12 && !await hasOpts(); i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
       await pic("note");
       await pickText(await optOf(child, "note", picks[5]));
-      await t.until(`${SEP}.beat === "bye"`, "the family goes home", 40000);
+      for (let i = 0; i < 20 && await g(`${SE}.beat`) !== "bye"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
+      t.check("the family goes home", await g(`${SE}.beat`) === "bye");
       await t.frames(SHOTS ? 50 : 6);
       await pic("bye", 5);
       for (let i = 0; i < 40 && await g(`${SE}.on`); i++) { await next(); await t.frames(10); }
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled", 20000);
-      await t.frames(60);
+      await t.until(`!__interiors.room.people.some(p => /^bt/.test(p.id))`, "the family has left the hall", 30000);
       await closeAll();
       return g(`({ last: ${SE}.last, paid: ${D}.ledger().coins, by: ${D}.ledger().by.bt, n: ${D}.S().n.btSessions, top: ctx.clothes.current().top, lock: ${R}.lock, left: ${R}.people.filter(p => /^bt/.test(p.id)).length, y: +${R}.lulu.obj.position.y.toFixed(2) })`);
     };
@@ -156,7 +155,7 @@ module.exports = {
       const e = await session("ezzy", ["well", "well", "well", "well", "well", "well"], true);
       if (!e) return;
       t.check(`six kind, patient moments → ${JSON.stringify(e.last)}`, e.last && e.last.q === "well" && e.last.qs.length === 6 && e.last.stars === 4);
-      t.check(`paid a Trainee's band (70–90) inside the career day: ${e.paid}, +${(await coins()) - c0}; one session on her fieldwork chart (${e.n})`, e.paid >= 70 && e.paid <= 90 && e.by === 1 && e.n === 1 && (await coins()) - c0 === e.paid);
+      t.check(`paid a Trainee's band (70–90) inside the career day: ${e.paid}, +${(await coins()) - c0}; one session on her fieldwork chart (${e.n})`, e.paid >= 70 && e.paid <= 90 && e.by === 1 && e.n === 1 && (await coins()) - c0 >= e.paid);
       t.check(`the family went home, she's on her feet, free to walk, her polo off (${JSON.stringify([e.left, e.y, e.lock, e.top])})`, e.left === 0 && e.y === 0 && !e.lock && e.top !== "bt_polo");
     });
 

@@ -364,6 +364,8 @@ export const DEF = defineInterior({
     light: "indoor", sky: "#e8e2d4", ceil: WALL - 0.15,
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.5 },
     cam: { dist: 7.2, height: 4.6 },
+    // (the room keeps her feet on its floor every frame: a scene that sits her DOWN on the rug says how far — rt.data.luluY)
+    luluPost(rt) { if (rt.data.luluY != null) rt.lulu.obj.position.y = rt.data.luluY; },
     build(rt) {
         if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
         build(rt);
