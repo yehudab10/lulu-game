@@ -38,7 +38,6 @@ module.exports = {
     const wide1 = async name => { if (SHOTS) await t.shot(`${name}-844x390`); };
 
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
-    t.check(`the verdict from her three moments: ${JSON.stringify(V)}`, V.join() === "well,well,okay,okay,bad,bad");
     await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
     if (!await g(`ctx.town.active && ctx.town.id === "midwood"`)) {

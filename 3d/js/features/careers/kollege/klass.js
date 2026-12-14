@@ -117,7 +117,8 @@ async function goTo(rt, x, z, ry) {
     if (!KL.force.fast) await rt.walkTo(x, z, 4);
     me.position.set(x, 0, z); if (ry != null) me.rotation.y = ry;
 }
-const sit = (rt, on2) => { const me = rt.lulu.obj; if (on2) { me.position.set(AT.seat.x, 0.07, AT.seat.z - 0.06); me.rotation.y = 0; rt.luluPose = { sit: true }; } else { me.position.y = 0; rt.luluPose = null; } };
+// (her row's bench + desk stop being walls to her while she sits in it: the room's collision would shove her off the seat)
+const sit = (rt, on2) => { const me = rt.lulu.obj; for (const c of rt.cols) if (c.id === "seat1-1" || c.id === "desk1-1") c.on = !on2; if (on2) { me.position.set(AT.seat.x, 0.07, AT.seat.z - 0.06); me.rotation.y = 0; rt.luluPose = { sit: true }; } else { me.position.y = 0; rt.luluPose = null; } };
 
 /** Run class `id` in the Kollege's room. → { right, cls } (the caller records it). */
 export async function runClass(rt, id) {
