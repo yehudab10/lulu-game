@@ -5,7 +5,8 @@
 import { stage } from "../../core/showit.js";
 import * as THREE from "three";
 import { save3d } from "../../core/save.js";
-import { ctx as game } from "../../core/ctx.js";
+import { ctx as game, hook } from "../../core/ctx.js";
+import { hudRects } from "../../hud.js";
 import { audio as coreAudio } from "../../audio.js";
 
 // ── particles ────────────────────────────────────────────────────────────
@@ -66,7 +67,7 @@ const AX = new THREE.Vector3(0.3, 1, 0.2).normalize();
 const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3(), UP = new THREE.Vector3();
 // the corner HUD (the hearts / coins pills, ❚❚, 📱) a room's bubble must never sit on (the owner: no clutter) — its boxes in
 // view coordinates (−1..1), read at most every 0.4 s
-const HUD_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button"];      // (ci/artpass: + the objective line, the prompt, the thumbs' buttons)      // (+ the room's own title chip)
+// (the list itself — and the one safe-area rule every world bubble keeps to — is hud.js › hudRects / bubbleSpot; ci/polish1)
 let hudAt = -1e9, hudBoxes = [];
 function hudCorners() {
     const now = performance.now();
@@ -74,11 +75,7 @@ function hudCorners() {
     hudAt = now; hudBoxes = [];
     if (typeof document === "undefined") return hudBoxes;
     const W = innerWidth || 1, H = innerHeight || 1;
-    for (const sel of HUD_SEL) for (const e of document.querySelectorAll(sel)) {
-        const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-        if (!r.width || !r.height || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
-        hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
-    }
+    for (const r of hudRects()) hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
     return hudBoxes;
 }
 
@@ -147,6 +144,9 @@ try {
         Promise.all(BFONTS.map(f => document.fonts.load(f))).then(() => { fontsReady = true; for (const fn of fontWaiters) { try { fn(); } catch (e) { /* gone */ } } fontWaiters.clear(); }, () => { fontsReady = true; });
     } else fontsReady = true;
 } catch (e) { fontsReady = true; }
+// (the rooms with a bubble up: placed once more right before the draw — Bubbles.late)
+const LIVE = new Set();
+hook("prerenderView", (dt, cam) => { for (const B of LIVE) { if (B.set.camera === cam) { try { B.late(); } catch (e) { console.error("[bubbles late]", e); } } } });
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
@@ -423,6 +423,9 @@ export class Bubbles {
         }
     }
     update(dt) {
+        const cam = this.set.camera;
+        if (cam && this.list.length) { (this._cp || (this._cp = new THREE.Vector3())).copy(cam.position); (this._cq || (this._cq = new THREE.Quaternion())).copy(cam.quaternion); this._ca = cam.aspect; LIVE.add(this); }
+        else LIVE.delete(this);
         for (let i = this.list.length - 1; i >= 0; i--) {
             const b = this.list[i];
             b.t -= dt;
@@ -437,7 +440,31 @@ export class Bubbles {
             if (b.t <= 0) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); this.list.splice(i, 1); }
         }
     }
-    clear() { for (const b of this.list) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); } this.list.length = 0; }
+    /** ci/polish1 — THE LAST WORD ON WHERE A BUBBLE SITS. update() runs with the room's own rig; a staged shot or the
+     *  talk camera (core/talkcam.js, purpose's stageShot — post-steps over the rig) then moves the lens, and a bubble fitted
+     *  to the rig's view came out off the left edge / under the objective chip of the picture actually drawn (the Imported
+     *  stand's neighbour: "Real halva. From there…"). So right before the draw, if the lens is not where update() saw it,
+     *  every bubble is sized, kept on screen and aimed again against the camera that draws. Nothing to do otherwise. */
+    late() {
+        const cam = this.set.camera, L = this.list;
+        if (!L.length || !cam || !cam.isPerspectiveCamera || !this._cp) return;
+        cam.updateMatrixWorld();
+        const same = this._cp.distanceToSquared(cam.position) < 1e-8 && Math.abs(this._cq.dot(cam.quaternion)) > 1 - 1e-9 && this._ca === cam.aspect;
+        if (same) return;
+        const now = performance.now();
+        if (now - (this._obsLate || 0) > 200) { this._obsLate = now; this._obsT = 0; }      // (the signs / heads as THIS lens sees them)
+        for (let i = L.length - 1; i >= 0; i--) {
+            const b = L[i], p = b.at.isVector3 ? b.at : b.at.position;
+            const rise = Math.min(1, (b.life - b.t) * 6);
+            const place = () => { b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z); this.fit(b); this.layout(b, i, 0); };
+            b.reT = 0;                                   // (aimed against the lens that draws; update() eases toward it)
+            place();
+            // (the first frame under a moved lens: straight to its place — no slide across the picture; eased from then on)
+            if (!b.lateOn) { b.lateOn = true; b.nx = b.tx || 0; b.ny = b.ty || 0; place(); }
+            if (b.off) b.mat.opacity = 0;
+        }
+    }
+    clear() { LIVE.delete(this); for (const b of this.list) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); } this.list.length = 0; }
 }
 
 // ── a tiny synth (the 2D game's playTone, plus a klezmer jukebox loop) ───

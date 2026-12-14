@@ -9,7 +9,7 @@
 import { stage, fill } from "../../core/showit.js";
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
-import { bubbleOk, phoneHud, dockSpot, inClearWindow, popSrc } from "../../hud.js";
+import { bubbleOk, phoneHud, dockSpot, inClearWindow, popSrc, bubbleSpot } from "../../hud.js";
 import { CAMS } from "../../core/camera.js";
 import { clamp } from "./util.js";
 import { face } from "../phone/faces.js";
@@ -209,7 +209,9 @@ function placeNpc(b, W, Hh) {
     //  pedestrian's "Shalom!" ran 58 px off the right edge; sweepphone "no text off the sides", sweep-health2)
     const hw = (b.el.offsetWidth || 0) * sc / 2;
     const xs = hw > 0 && hw * 2 < W - 8 ? clamp(x, hw + 4, W - hw - 4) : x;
-    b.el.style.transform = `translate(${xs.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${sc.toFixed(2)})`;
+    // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
+    const sp = hw > 0 ? bubbleSpot(xs, y, hw * 2, (b.el.offsetHeight || 30) * sc, 8) : { x: xs, y };
+    b.el.style.transform = `translate(${sp.x.toFixed(1)}px, ${sp.y.toFixed(1)}px) translate(-50%, -100%) scale(${sc.toFixed(2)})`;
 }
 
 // ── per frame ───────────────────────────────────────────────────────────────
