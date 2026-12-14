@@ -16,6 +16,7 @@ import { ctx, on, emit, css, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
+import { input } from "../../input.js";
 import { TRIP_HOOKS, ISLAND } from "../abroad/data.js";
 import { CUR as RE_CUR } from "../realestate/house.js";
 import * as R from "./caserules.js";
@@ -131,12 +132,14 @@ export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.2
     CAM.look.set(subj.x + (beyond.x - subj.x) * lean, lookY, subj.z + (beyond.z - subj.z) * lean);
     return true;
 }
-export const unstage = () => { CAM.on = false; };
+export const unstage = () => { if (!CAM.hold) CAM.on = false; };          // (CAM.hold: a picture test keeps the shot up)
 hook("hud", dt => {
     if (!CAM.rt) return;
     const rt = CAM.rt, cam = rt.set && rt.set.camera;
     if (rt.disposed || current() !== rt || !cam) { CAM.rt = null; CAM.w = 0; CAM.on = false; return; }
-    if (CAM.on && ((CAM.t -= dt || 0) <= 0 || (ctx.cam && ctx.cam.free && ctx.cam.free.idle < 0.2 && CAM.w > 0.9))) CAM.on = false;
+    // (the player's own look lets go — read from the look input itself: the rig's idle clock also restarts when the room
+    //  steers the camera toward someone she stands by)
+    if (CAM.on && !CAM.hold && ((CAM.t -= dt || 0) <= 0 || (CAM.w > 0.9 && Math.abs(input.lookX || 0) + Math.abs(input.lookY || 0) > 0.25))) CAM.on = false;
     CAM.w += ((CAM.on ? 1 : 0) - CAM.w) * Math.min(1, (dt || 0.016) * (ctx.TEST && !C.slow ? 30 : 3.4));
     if (!CAM.on && CAM.w < 0.01) { CAM.rt = null; CAM.w = 0; return; }
     const k = CAM.w * CAM.w * (3 - 2 * CAM.w);
