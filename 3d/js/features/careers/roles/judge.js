@@ -15,8 +15,9 @@ const JUDGE = {
     region: ["us"], adult: false, public: true, indoor: true,
     ways: ["exam"],
     // the way in (plan §6.3): a Name Partner's standing at the bar (now or before), ten cases won, a clean fortnight, and
-    // the Mayor's office nominates her once she's A Macher (power rung 3)
-    need: { convictedDays: 14, lawyerRank: 4, wins: 10, rung: 3 },
+    // the Mayor's office nominates her once she's A Macher (power rung 3). With the Kollege's Night Law degree a
+    // Partner (rank 3) may sit the test (the coordinator's ruling, 2026-12-14); everything else is the same.
+    need: { convictedDays: 14, lawyerRank: 4, lawyerRankWith: { cert: "nightLaw", rank: 3 }, wins: 10, rung: 3 },
     exam: "bench",
     ranks: [
         { name: "Magistrate", title: "" },
@@ -41,7 +42,7 @@ const JUDGE = {
         rowHeld: r => `👩‍⚖️ Night Court (${r})`,
         pitch: "The bench test. 200 💰. Three small claims on paper. Rule fairly on two and Night Court is yours.",
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. A judge can't have that. Two weeks.`,
-        needLawyer: "Night Court takes its judges from the bar. Make Name Partner first.",
+        needLawyer: "Night Court takes its judges from the bar. Make Name Partner first. Or make Partner and bring a Night Law degree from the Kollege.",
         needWins: n => `The bench wants ten cases won. You have ${n}.`,
         needRung: "Nobody's put your name forward. The Mayor's office nominates people the town knows. Be A Macher first.",
         hired: "The Mayor's office sent your name over. Magistrate. Night Court sits after dark. Bring a sweater.",

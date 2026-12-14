@@ -48,7 +48,12 @@ function wrap(h, r) {
 function inReach(r) {
     const need = r.need || {}, s = S();
     if (need.sessions && !s.roles.bt && !(s.school && s.school.certs && s.school.certs.abaCert)) return false;      // (the BCBA: only someone already in the field is offered the exam)
-    if (need.lawyerRank) { const a = s.roles.lawyer, p = s.past.lawyer; if (!((a && a.rank >= need.lawyerRank) || (p && p.rank >= need.lawyerRank))) return false; }
+    if (need.lawyerRank) {
+        // (a degree can stand in for a rank: with the Kollege's Night Law the bench takes a Partner — `need.lawyerRankWith`)
+        const W = need.lawyerRankWith, min = W && s.school && s.school.certs && s.school.certs[W.cert] ? W.rank : need.lawyerRank;
+        const a = s.roles.lawyer, p = s.past.lawyer;
+        if (!((a && a.rank >= min) || (p && p.rank >= min))) return false;
+    }
     return true;
 }
 const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
