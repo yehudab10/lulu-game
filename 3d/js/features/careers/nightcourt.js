@@ -32,19 +32,20 @@ const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1
  *  look a little DOWN and the faces sit in the band above it. */
 const SHOTS = {
     // over her right shoulder: her head and robe near, the bench top and the gavel, the well, both tables, the gate
-    seat: () => (wide() ? [[1.15, 3.55, -7.62], [-0.25, 1.0, -0.6], 50] : [[0.75, 3.9, -7.66], [-0.1, 1.2, -1.2], 64]),
+    seat: () => (wide() ? [[1.15, 3.55, -7.62], [-0.25, 1.0, -0.6], 50] : [[0.9, 3.3, -7.4], [-0.2, 1.3, 2.0], 44]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
     room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
-    // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word
-    bench: () => (wide() ? [[0.45, 3.15, -3.3], [0.1, 2.6, -6.6], 28] : [[0.4, 3.45, -2.5], [0.12, 2.72, -6.6], 38]),
+    // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word (the eye
+    // about level with her: the bench's edge hides the robe below her waist — from above it read as a tub)
+    bench: () => (wide() ? [[0.45, 2.8, -3.3], [0.1, 2.55, -6.6], 28] : [[0.4, 2.8, -2.6], [0.12, 2.55, -6.6], 36]),
     // the blow and the word: a little higher, so there is clear wall over her head for SO ORDERED!
-    gavel: () => (wide() ? [[0.45, 3.3, -3.3], [0.1, 2.9, -6.6], 32] : [[0.4, 3.45, -2.5], [0.12, 2.72, -6.6], 38]),
+    gavel: () => (wide() ? [[0.45, 2.95, -3.3], [0.1, 2.85, -6.6], 32] : [[0.4, 2.9, -2.5], [0.12, 2.75, -6.6], 40]),
     p: () => (wide() ? [[-0.85, 1.75, -3.0], [-1.95, 1.15, -0.35], 38] : [[-0.95, 1.85, -3.9], [-1.95, 1.42, -0.35], 44]),
     d: () => (wide() ? [[0.85, 1.75, -3.0], [1.95, 1.15, -0.35], 38] : [[0.95, 1.85, -3.9], [1.95, 1.42, -0.35], 44]),
     // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
     // the way: over her shoulder they hid one side)
     // (from her gavel side: the lamp stands on the other)
-    bar: () => (wide() ? [[0.8, 3.1, -6.35], [-0.05, 1.22, -3.5], 44] : [[0.55, 3.3, -6.4], [0.04, 1.3, -3.5], 64]),
+    bar: () => (wide() ? [[0.9, 2.65, -6.05], [-0.05, 1.45, -3.5], 44] : [[0.7, 2.7, -6.1], [-0.05, 1.45, -3.5], 50]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
     bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
 };
@@ -356,6 +357,7 @@ function caseDef(calls, dice, onDone) {
         tick(H, dt, api) {
             const me = H.cast.lulu, C = H.C;
             // (the phone turned: the same moment, framed for the new shape)
+            if (NC.force.reshot) { NC.force.reshot = false; try { api.shotOn("lulu"); C.shot.cut(); } catch (e) { /* */ } }      // (the pictures: a shot re-read)
             if (wide() !== gv.wide) { if (gv.wide != null && api) try { api.shotOn("lulu"); C.shot.cut(); } catch (e) { /* */ } gv.wide = wide(); }
             // her: on the bench, talking on her lines, both hands up for the gavel (head + spine from rest each frame: her
             // rig lays the talking nod on top of the bone)

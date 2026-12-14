@@ -2,6 +2,8 @@
 
 She sits as the judge. A sitting is THREE small claims between the game's own people (never a player), in the courtroom dressed for the night. Pay by rank 110–140 · 140–180 · 170–220 · 200–260 (rank 5, Chief Judge, is paid as rank 4: 200–260 — the plan has four bands for five ranks; the top rank's reward is the portrait, not more coins), inside the 500-a-day career cap; two sittings a real day. The bench test costs 200 (a sink). 12 claims; a day's two sittings never hear the same claim (the day's docket: nightcourt.js › docket). Three are SEASONAL, by the real calendar: the snowman (Grossman v. Birnbaum) and the shovelled spot (Katz v. The Neighbour, "till the thaw") December–February only, the leaf blower (Blau v. Pincus) October–December only — so 9 to 12 claims are on a day's docket, always enough for two sittings of three.
 
+**Fixes after the coordinator's read (2026-12-14):** the umbrella claim now true all year ("Nine months ago."; the answer "It was raining sideways"); the three seasonal claims by the real calendar; rank 5's pay said; every line checked against the upright box (390 wide ≈ 30 characters a line, 4 lines show): the three that ran to 5 lines as the bailiff reads them (chess, the chair, the bowler) and the bench's "needLawyer" line were trimmed to 4, nothing else changed.
+
 Not in this landing: an envelope / bribery path, ruling on another player.
 
 **For the coordinator — three things changed from the parked build besides the ruling on Night Law:** (1) four new claims (sock, snowman, chess, babka) and every claim open from the first rank, so two sittings a day don't repeat; (2) rank 4 is now "Presiding Judge" and rank 5 "Chief Judge of Night Court" (the two top ranks had the same name, and 📱 read "… to Chief Judge" for a Chief Judge); (3) "Katz v. The Neighbour" (was "The Neighbour v. A Kitchen Chair": the plaintiff is Mrs. Katz). Her three picks are now shown in a mixed order (the fair one was always the top row).
@@ -15,7 +17,7 @@ Not in this landing: an envelope / bribery path, ruling on another player.
 - not A Macher yet: Nobody's put your name forward. The Mayor's office nominates people the town knows. Be A Macher first.
 - still a practising lawyer: You can't be a judge and a lawyer at the same time.
 - convicted in the last 14 days: You were convicted today. A judge can't have that. Two weeks. · You were convicted yesterday. A judge can't have that. Two weeks. · You were convicted 5 days ago. A judge can't have that. Two weeks.
-- (said only if the row is ever reached without the rank) Night Court takes its judges from the bar. Make Name Partner first. Or make Partner and bring a Night Law degree from the Kollege.
+- (said only if the row is ever reached without the rank) Night Court takes its judges from the bar. Make Name Partner. Or Partner, with the Kollege's Night Law degree.
 - the pitch: The bench test. 200 💰. Three small claims on paper. Rule fairly on two and Night Court is yours.
   - ✅ Take the test · 200 💰
   - Not now
@@ -127,7 +129,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 
 ### 🪑 Katz v. The Neighbour (December–February)
 
-- THE BAILIFF: Katz versus the neighbour. One kitchen chair, saving a parking spot. He moved the chair. Now a leg is loose.
+- THE BAILIFF: Katz versus the neighbour. A chair, saving a parking spot. He moved it. Now a leg is loose.
 - MRS. KATZ: That chair was my mother's, Your Honor. It had four good legs. He THREW it.
 - THE NEIGHBOUR: I placed it, Your Honor. On the sidewalk. Gently. It fell over by itself.
 - a question for Mrs. Katz:
@@ -145,7 +147,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 
 ### 🎳 Sheldon v. The Bowler in Lane 8
 
-- THE BAILIFF: Sheldon versus the bowler in lane eight. A ball. Thrown into lane nine. His strike is in dispute.
+- THE BAILIFF: Sheldon versus the bowler in lane eight. His ball went into lane nine. A strike is in dispute.
 - SHELDON: I had nine down, Your Honor. HIS ball took the tenth. That's not my strike. That's his.
 - THE BOWLER: I slipped, Your Honor. They'd just waxed. I'm lucky to be alive.
 - a question for Sheldon:
@@ -271,7 +273,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 
 ### ♟️ Grossman v. Pincus
 
-- THE BAILIFF: Grossman versus Pincus. One chess game, on the park table. Begun in May. Somebody moved a rook. He says it was a pigeon.
+- THE BAILIFF: Grossman versus Pincus. A chess game, begun in May. A rook moved. He says it was a pigeon.
 - MR. GROSSMAN: I was winning, Your Honor. I had a rook on the open file. Now it's in the sandbox.
 - MR. PINCUS: A pigeon, Your Honor. I saw it. It looked right at me.
 - a question for Mr. Grossman:

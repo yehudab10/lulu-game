@@ -63,7 +63,7 @@ async function body(t, guests) {
   // she is a judge; her sitting starts (as the desk's ▶️ does)
   await g(`(() => { ${D}.hire("judge"); ${NC}.force.cases = ["pie", "sock", "hedge"]; ${D}.law.LW.force.slow = 1; return true; })()`);
   t.check(`a sitting may start in a party's Free Roam (${await g(`${D}.blocked("judge")`)})`, !await g(`${D}.blocked("judge")`));
-  await g(`(${D}.start("judge"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.judge(__interiors.room, ${D}.ROLES.judge, {}), true)))`);
+  await g(`(${D}.K.indoor = true, ${D}.start("judge"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.judge(__interiors.room, ${D}.ROLES.judge, {}), true)))`);
   if (!await Hp.until(`ctx.state === "placesHearing" && ${NC}.beat === "walkin"`, "her sitting: the two sides walk in", 120000)) return;
   // the friend at the 2B doors
   let lab = "";

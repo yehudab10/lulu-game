@@ -32,8 +32,10 @@ on("interior:enter", e => {
 // pane's plane (the glass is a hairline, the board is above the frame); upright, from further back on her side (both of
 // them fit a narrow screen; the board reads as a sign). Both are turned a little to the lens, as on a stage. A post-step
 // after the room's cameras (a `hud` hook, like the clerk's window shot): nothing to put back but the clerk's facing.
-// (the frame: [out to the side, eye height, how far onto her side of the pane, look-at height, lens] upright / sideways)
-export const DESK = { shot: null, at: { courthouse: { z: -2.005 } }, up: [5.5, 2.0, 0.8, 1.15, 54], wide: [3.1, 1.5, 0, 0.85, 44] };
+// (the frame: [out to the side, eye height, how far onto her side of the pane, look-at height, lens] upright / sideways —
+//  upright from higher, looking down: the ceiling's light fitting stays out of the top; sideways a little onto her side of
+//  the pane: the glass reads as glass, not a pale edge down the middle)
+export const DESK = { shot: null, at: { courthouse: { z: -2.005 } }, up: [5.2, 3.0, 0.8, 0.65, 44], wide: [3.1, 1.5, 0.35, 0.85, 44] };
 const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
 const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
 hook("hud", dt => {
