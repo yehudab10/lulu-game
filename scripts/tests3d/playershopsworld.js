@@ -21,7 +21,7 @@ module.exports = {
     setWallCap(10 * 60000);
     const guests = [];
     try { await body(t, guests); }
-    catch (e) { t.check("playershopsworld threw", false, String(e && e.stack || e).slice(0, 500)); }
+    catch (e) { t.check("playershopsworld threw", false, String(e && e.stack || e).slice(0, 500) + " — guests: " + JSON.stringify(guests.map(g => ({ navs: g.navs, errors: g.errors.slice(0, 2), closed: g.page.isClosed(), url: g.page.url() }))).slice(0, 700)); }
     finally {
       for (const g of guests) {
         t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | "));
