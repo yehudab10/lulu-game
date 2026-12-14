@@ -84,7 +84,7 @@ module.exports = {
     await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(0))`);
     for (let k = 0; k < 60 && !(await g(`L3.state === "interior"`)); k++) {
       const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
-      if (o.length) { const i = o.findIndex(x => /Go in/.test(x)); await t.L(`document.querySelectorAll("#dialog .opt")[${"${Math.max(0, i)}"}].click()`); }
+      if (o.length) { const i = o.findIndex(x => /Go in/.test(x)); await t.L(`document.querySelectorAll("#dialog .opt")[${Math.max(0, i)}].click()`); }
       else await t.tap(0);
       await t.frames(5);
     }
