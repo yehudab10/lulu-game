@@ -96,6 +96,16 @@ const fill = d => d.model.setItems(S.items.map(id => itemMesh(id, d.own)));
 /** A tween on the room's own frame: fn(k 0…1) for `dur` s → a promise (resolved early if she leaves). */
 const tw = (d, dur, fn, ease = k => k * k * (3 - 2 * k)) => new Promise(res => { if (d.gone || d.rt.disposed) return res(); d.anims.push({ t: 0, dur: ctx.TEST && !C.slow ? Math.min(dur, 0.25) : dur, fn, ease, res }); });
 const fwd = a => ({ x: Math.sin(a), z: Math.cos(a) });
+/** 🎥 The room's own "use shot" (interiors/engine.js › useFrame): the camera swings to the side with space and frames HER +
+ *  THE THING for `secs` (the player's own look always wins). at: an object, or { x, y, z }. */
+function shot(rt, at, secs) {
+    let obj = at;
+    if (!at.getWorldPosition) { obj = rt.data.pcaseAim || (rt.data.pcaseAim = new THREE.Object3D()); obj.position.set(at.x, at.y || 0, at.z); if (!obj.parent) rt.add(obj); obj.updateMatrixWorld(true); }
+    // (a room with the fixed camera has no use shot: its look-at leans the picture toward the thing instead)
+    if (rt.orbitOn && rt.orbitOn()) rt.useShot = { t: secs, u: { obj } };
+    else { rt.focusAt = obj.getWorldPosition(new THREE.Vector3()); rt.data.pcaseFocus = rt.focusAt; }
+}
+const unshot = rt => { if (rt.useShot) rt.useShot.t = 0; if (rt.focusAt && rt.focusAt === rt.data.pcaseFocus) rt.focusAt = null; };
 /** Stand it at her side now (no glide). */
 function beside(d) {
     const o = d.rt.lulu.obj, a = o.rotation.y, f = fwd(a), F = CASE.follow;
@@ -115,6 +125,7 @@ function post(rt, dt) {
         if (d.mode === "carousel") { const p = d.car.at(d.t * d.car.speed + 0.55 * d.car.P); d.model.obj.position.set(p.x, p.y, p.z); d.model.obj.rotation.y = p.ry + 0.2; d.riding = p; }
     }
     const o = rt.lulu.obj, Lm = rt.lulu.limbs;
+    if (d.face != null && !rt.auto) { const dy = Math.atan2(Math.sin(d.face - o.rotation.y), Math.cos(d.face - o.rotation.y)); o.rotation.y += dy * Math.min(1, dt * 10); }
     if (d.mode === "follow") {
         const F = CASE.follow, a = o.rotation.y, f = fwd(a);
         const moved = d.last ? Math.hypot(o.position.x - d.last.x, o.position.z - d.last.z) : 0;
@@ -170,11 +181,11 @@ async function drop(rt, d, D, sp, info) {
     await rt.walkTo(sx - 0.75, sz + sgn * 0.55, 4);
     if (rt.disposed || d.gone) return;
     d.mode = "anim";
-    const face0 = o.rotation.y, faceTo = Math.atan2(sx - o.position.x, sz - sgn * 0.25 - o.position.z), turn = k => { o.rotation.y = face0 + Math.atan2(Math.sin(faceTo - face0), Math.cos(faceTo - face0)) * k; };
-    rt.focusAt = new THREE.Vector3(sx, 0.7, sz - sgn * 0.5);
+    d.face = Math.atan2(sx - o.position.x, sz - sgn * 0.25 - o.position.z);
+    shot(rt, { x: sx, y: 0.5, z: sz - sgn * 0.6 }, 9);
     const m = d.model, p0 = m.obj.position.clone(), y0 = m.obj.rotation.y;
     const tilt0 = -CASE.follow.tilt * d.k;
-    await tw(d, 0.3, k => { turn(k); m.setHandle(1 - k); m.setTilt(tilt0 * (1 - k)); d.lift = k * 0.6; });
+    await tw(d, 0.3, k => { m.setHandle(1 - k); m.setTilt(tilt0 * (1 - k)); d.lift = k * 0.6; });
     const yTo = D.ry + Math.PI / 2;
     await tw(d, 0.6, k => {
         m.obj.position.set(p0.x + (sx - p0.x) * k, D.top * k + Math.sin(k * Math.PI) * 0.35, p0.z + (sz - p0.z) * k);
@@ -191,9 +202,8 @@ async function drop(rt, d, D, sp, info) {
         D.run((k - run0) * Math.hypot(D.end.x - sx, D.end.z - sz)); run0 = k;
         D.flap(k > 0.55 ? Math.sin(Math.min(1, (k - 0.55) / 0.45) * Math.PI) : 0);
     }, k => k);
-    m.obj.visible = false; d.mode = "hidden"; D.flap(0);
-    if (rt.focusAt) rt.focusAt = null;
-    if (!rt.disposed) rt.bubble(L.caseBye, o, 2.2);
+    m.obj.visible = false; d.mode = "hidden"; D.flap(0); d.face = null;
+    if (!rt.disposed) { rt.bubble(L.caseBye, o, 2.2); rt.wait(1.2).then(() => unshot(rt)); }
 }
 TRIP_HOOKS.checkin.push(async (rt, info) => {
     if (!C.live() || !rt || rt.disposed) return;
@@ -252,6 +262,8 @@ async function grab(rt, d) {
     d.mode = "anim";
     const m = d.model, p0 = m.obj.position.clone(), y0 = m.obj.rotation.y, a = o.rotation.y, f = fwd(a), F = CASE.follow;
     const tx = o.position.x + f.z * F.side - f.x * F.rest, tz = o.position.z - f.x * F.side - f.z * F.rest, yTo = a + Math.PI;
+    shot(rt, { x: c.x - c.len / 2, y: 0.5, z: c.z }, 4);
+    rt.wait(3).then(() => { if (!rt.disposed) unshot(rt); });
     beep(990, 0.08);
     await tw(d, 0.65, k => {
         m.obj.position.set(p0.x + (tx - p0.x) * k, p0.y * (1 - k) + Math.sin(k * Math.PI) * 0.3, p0.z + (tz - p0.z) * k);
@@ -286,8 +298,11 @@ function bedRoom(rt) {
     const at = floorNear(rt, bed.x, bed.z, [[0.9, 0.9], [-0.9, 0.9], [0.4, 1.3], [-0.4, 1.3], [1.5, 0.5], [-1.5, 0.5], [0, 1.8], [1.6, 1.4], [-1.6, 1.4]]) || { x: bed.x + 0.9, z: bed.z + 0.9 };
     layOpen(d, at.x, at.z, 0);
     rt.cols.push({ id: "pcase", x0: at.x - 0.3, x1: at.x + 0.3, z0: at.z - 0.36, z1: at.z + 0.36, on: true });
-    const hx = at.x + (at.x >= bed.x ? 0.85 : -0.85);
-    rt.hot({ id: "pcase", x: hx, z: at.z + 0.15, r: 1.0, label: () => L.caseLabel(S.items.length, S.cap), action: r => look(r, d, at) });
+    // (where she stands to look in: beside it, on the side with floor and nobody in the way)
+    const sg = at.x < (rt.bounds.x0 + rt.bounds.x1) / 2 ? 1 : -1, B = rt.bounds;
+    const hp = [[0.85 * sg, 0.1], [-0.85 * sg, 0.1], [0.6 * sg, 0.75], [-0.6 * sg, 0.75], [0, 0.95]].map(([dx, dz]) => ({ x: at.x + dx, z: at.z + dz }))
+        .find(p => p.x > B.x0 + 0.5 && p.x < B.x1 - 0.5 && p.z < B.z1 - 0.3 && !(rt.people || []).some(q => q.p && q.p.obj && Math.hypot(q.p.obj.position.x - p.x, q.p.obj.position.z - p.z) < 1.05)) || { x: at.x, z: at.z + 0.95 };
+    rt.hot({ id: "pcase", x: hp.x, z: hp.z, r: 1.0, label: () => L.caseLabel(S.items.length, S.cap), action: r => look(r, d, at) });
 }
 function layOpen(d, x, z, ry) {
     d.mode = "static";
@@ -296,10 +311,11 @@ function layOpen(d, x, z, ry) {
     d.model.obj.visible = true;
 }
 async function look(rt, d, at) {
-    rt.focusAt = new THREE.Vector3(at.x, 0.25, at.z);
-    rt.bubble(S.items.length ? (S.items.length >= S.cap ? L.caseFullLook : L.caseSome(S.cap - S.items.length)) : L.caseEmpty, rt.lulu.obj, 2.8);
-    await rt.wait(2.4);
-    if (!rt.disposed && rt.focusAt && rt.focusAt.x === at.x) rt.focusAt = null;
+    const o = rt.lulu.obj;
+    o.rotation.y = Math.atan2(at.x - o.position.x, at.z - o.position.z);
+    shot(rt, d.model.obj, 4);
+    rt.bubble(S.items.length ? (S.items.length >= S.cap ? L.caseFullLook : L.caseSome(S.cap - S.items.length)) : L.caseEmpty, o, 2.8);
+    rt.wait(3.6).then(() => { if (!rt.disposed) unshot(rt); });
 }
 
 // ── home: unpack onto her shelf ──
@@ -313,7 +329,7 @@ function homeRoom(rt, id) {
         // (a home she owns: against the back wall, the first free stretch beside her bed)
         const bed = rt.hots.find(h => h.id === "perks:bed") || { x: o.position.x, z: o.position.z }, bz = V && V.bz != null ? V.bz : rt.bounds.z0;
         sh = floorNear(rt, bed.x, bz + 0.22, [[1.3, 0], [-1.3, 0], [2.2, 0], [-2.2, 0], [3.1, 0], [-3.1, 0], [0.4, 0], [4, 0], [-4, 0]]) || { x: bed.x + 1.3, z: bz + 0.22 };
-        at = { x: sh.x + 0.35, z: sh.z + 1.0 }; hot = { x: sh.x - 0.45, z: sh.z + 1.5 };
+        at = { x: sh.x, z: sh.z + 1.05 }; hot = { x: sh.x - 0.95, z: sh.z + 1.4 };
     }
     d.shelf = shelf(rt, d, sh.x, sh.z);
     rt.cols.push({ id: "pshelf", x0: sh.x - 0.44, x1: sh.x + 0.44, z0: sh.z - 0.2, z1: sh.z + 0.2, on: true });
@@ -348,9 +364,11 @@ async function unpackScene(rt, d, at) {
     if (S.where !== "unpack" || d.busy) return;
     d.busy = true;
     const m = d.model, o = rt.lulu.obj;
-    rt.focusAt = new THREE.Vector3((at.x + d.shelf.obj.position.x) / 2, 0.55, (at.z + d.shelf.obj.position.z) / 2);
+    shot(rt, { x: (at.x + d.shelf.obj.position.x) / 2, y: 0.5, z: (at.z + d.shelf.obj.position.z) / 2 }, 14);
     beep(660, 0.08);
-    await tw(d, 0.55, k => { m.setLie(k); d.lift = Math.sin(k * Math.PI) * 0.5; });
+    const y0 = m.obj.rotation.y;
+    d.face = Math.atan2(at.x - o.position.x, at.z - 0.3 - o.position.z);
+    await tw(d, 0.55, k => { m.obj.rotation.y = y0 * (1 - k); m.setLie(k); d.lift = Math.sin(k * Math.PI) * 0.5; });
     await tw(d, 0.5, k => m.setOpen(k));
     // each thing hops out of the tray onto the shelf (the record moves at the END, all at once: a reload mid-scene = still packed)
     const have = R.homeCount(S), W = new THREE.Vector3();
@@ -371,9 +389,14 @@ async function unpackScene(rt, d, at) {
     if (d.gone || rt.disposed) return;
     d.shelf.fill();
     await tw(d, 0.4, k => m.setOpen(1 - k));
-    await tw(d, 0.4, k => { m.setLie(1 - k); m.obj.scale.setScalar(m.sc * (1 - 0.0 * k)); });
-    if (rt.focusAt) rt.focusAt = null;
+    await tw(d, 0.4, k => m.setLie(1 - k));
+    // (…and back into the closet: it's gone from the room)
+    await rt.wait(ctx.TEST && !C.slow ? 0.1 : 0.5);
+    await tw(d, 0.35, k => { m.obj.scale.setScalar(Math.max(0.001, m.sc * (1 - k))); m.obj.position.y = Math.sin(k * Math.PI) * 0.25; });
+    m.obj.visible = false; d.mode = "hidden"; d.face = null;
+    const hc = rt.cols.find(c => c.id === "pcaseHome"); if (hc) hc.on = false;
     rt.bubble(out.length ? L.unpacked : L.unpackedEmpty, o, 2.8);
+    rt.wait(1.5).then(() => unshot(rt));
     d.busy = false;
 }
 

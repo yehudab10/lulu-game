@@ -121,7 +121,7 @@ export function makeCase(own, { big = false } = {}) {
         /** 0 = upright · 1 = lying on its back (the lid up) */
         setLie(k) { S.lie = k; lieG.rotation.x = -Math.PI / 2 * k; lieG.position.set(0, K.y0 * (1 - k) + (hd + 0.01) * k, (h / 2) * k); },
         /** 0 = shut · 1 = the lid thrown right back */
-        setOpen(k) { S.open = k; hinge.rotation.y = 2.05 * k; linBack.visible = linLid.visible = k > 0.03; inside.visible = k > 0.03; tag.visible = k < 0.5; },
+        setOpen(k) { S.open = k; hinge.rotation.y = -1.95 * k; linBack.visible = linLid.visible = k > 0.03; inside.visible = k > 0.03; tag.visible = k < 0.5; },
         /** Lean it toward the hand that pulls it (radians) — about the back wheels. */
         setTilt(a) { tiltG.rotation.x = a; },
         /** It rolled `m` metres. */

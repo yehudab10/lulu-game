@@ -98,11 +98,11 @@ export const CASE = {
     bit: 0x2000,
     follow: { side: 0.3, rest: 0.18, back: 0.78, tilt: 0.62, arm: 0.75, armOut: -0.12 },
     jfk: { dx: -2.15, dz: 0.5, len: 1.5, lost: { x: 2.1, z: 0.75 } },
-    tlv: { car: { x: -1.35, z: 2.75, len: 1.3, r: 0.62 }, grab: { x: -2.35, z: 0 }, drop: { x: 7.15, z: -3.3, len: 1.0 } },
+    tlv: { car: { x: -0.63, z: 2.75, len: 0.9, r: 0.62 }, grab: { x: -2.16, z: -0.7 }, drop: { x: 7.15, z: -3.3, len: 1.0 } },
     beds: ["ilBed", "ilBunk", "ilCouchBed", "semBunk"],
     homes: ["luluHome", "realestateHouse"],
     /** Ima's house: her shelf on the back wall of Lulu's room, between the desk and the bookcase; the suitcase in front of it. */
-    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.95, z: -1.35 }, hot: { x: 7.3, z: -0.75 } },
+    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.6, z: -1.25 }, hot: { x: 6.75, z: -1.0 } },
 };
 
 export const L = {

@@ -76,11 +76,11 @@ module.exports = {
       await g(`(${R}.data.stamped = true, ${R}.data.gate.forEach(c => { c.on = false; }), true)`);
       await put(-3.9, 0.2, Math.PI / 2); await t.frames(30);
       await shots("h-tlv-carousel-far");
-      await put(-3.7, 2.75, Math.PI / 2); await t.frames(40);
+      await put(-2.79, 2.05, Math.PI / 2); await t.frames(40);
       await shots("i-tlv-carousel");
       await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseGrab")); return true; })()`);
       await t.until(`window.__interiors.room.data.pcase.mode === "anim"`, "she lifts it", 30000);
-      await t.frames(18); await shots("j-tlv-lifting", 2);
+      await t.frames(22); await shots("j-tlv-lifting", 1);
       await t.until(`window.__interiors.room.data.pcase.mode === "follow"`, "it's hers", 20000);
       await t.frames(30); await shots("k-tlv-got-it");
       await put(-3.6, -2.2, Math.PI / 2); await t.frames(6); await walk(0.6, -2.4); await t.frames(22); await shots("l-tlv-wheeling", 1);
@@ -104,7 +104,7 @@ module.exports = {
       await t.frames(40);
       const at = await g(`(() => { const h = ${R}.hots.find(x => x.id === "pcase"); return h ? { x: h.x, z: h.z } : null; })()`);
       t.check("the suitcase lies open by her bunk", !!at, JSON.stringify(at));
-      if (at) { await put(at.x, at.z, Math.PI); await t.frames(30); await shots("n-bed-open"); await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcase")); return true; })()`); await t.frames(40); await shots("o-bed-look"); }
+      if (at) { await put(at.x, at.z, Math.PI); await t.frames(30); await shots("n-bed-open"); await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcase")); return true; })()`); await t.frames(70); await shots("o-bed-look"); }
       await leave();
     });
 
@@ -116,11 +116,11 @@ module.exports = {
       const at = await g(`(() => { const h = ${R}.hots.find(x => x.id === "pcaseUnpack"); return h ? { x: h.x, z: h.z } : null; })()`);
       t.check("the suitcase stands by her shelf, packed", !!at, JSON.stringify(at));
       if (!at) return;
-      await put(at.x, at.z, Math.PI); await t.frames(30); await shots("p-home-packed");
+      await put(at.x, at.z, -Math.PI / 2); await t.frames(30); await shots("p-home-packed");
       await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseUnpack")); return true; })()`);
-      await t.frames(95); await shots("q-home-unpacking", 1);
+      await t.frames(72); await shots("q-home-unpacking", 1);
       await t.until(`__lulu3d.ctx.purpose.suitcase.where === "home"`, "unpacked", 30000);
-      await t.frames(70); await shots("r-home-shelf");
+      await t.frames(110); await shots("r-home-shelf");
       await leave();
     });
   },
