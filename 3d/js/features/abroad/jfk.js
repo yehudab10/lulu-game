@@ -14,7 +14,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { shared, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { pick } from "../interiors/engine.js";
-import { L, SKED, LINES, CLASSES, ISLAND, BOOTH, LOUNGE, LAW, SWITCH, GATEWAY } from "./data.js";
+import { L, SKED, LINES, CLASSES, ISLAND, BOOTH, LOUNGE, LAW, SWITCH, GATEWAY, runTripHooks } from "./data.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom } from "./kit.js";
@@ -187,6 +187,7 @@ async function checkin(rt, agent) {
         emit("stat", { id: "abroadCheckins", n: 1 });
         await tkaSay(rt, fill(biz ? L.checkinBiz : L.checkinAsk, { no: s.f.no, group: seat.group, seat: seat.seat }), agent);
         await CO.declare(rt, SAY(L.tka));     // (📦 a courier favour: declared here)
+        await runTripHooks("checkin", rt, { dir: "out", agent, cls: tk.cls, sp: SAY(L.tka) });     // (🧳 features/purpose: her suitcase)
     };
     const n = biz ? LINES.checkin.business : LINES.checkin.economy;
     J.line = new Line(rt, C, { id: "checkin", ahead: n, step: LINES.checkin.step, face: -Math.PI / 2, mates: biz ? [] : L.mates.slice(0, 3),

@@ -8,7 +8,7 @@
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08). */
-export const SWITCH = { s1: true, s2: true, s2c: true };
+export const SWITCH = { s1: true, s2: true, s2c: true, s3: false };
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -88,7 +88,50 @@ export const SIMCHA = {
     gifts: { babka: "a babka", challah: "a giant challah", rugelach: "rugelach", "FLOWERS BY FRIDAY": "flowers", "RUGELACH RUSH": "a bag of rugelach" },
 };
 
+// ── 🧳 STAGE 3a: THE SUITCASE ─────────────────────────────────────────────
+/** How many things it holds is caserules.js › CASE_SIZE (economy 4 · business 8). Here: where it is in each room.
+ *  bit: her room pose bit "wheeling a suitcase" (together/rooms.js › ROOM_BITS) · follow: where it rolls behind her
+ *  (side / back in m, the lean, her arm) · jfk: the bag drop by TKA's island (from the island's centre) + where a lost one
+ *  waits · tlv: Ben Gurion's carousel, where she stands to grab, the desk's bag drop · beds: the ✋ ids of the beds she
+ *  sleeps in abroad (it lies open beside one) · homes: the rooms it's unpacked in. */
+export const CASE = {
+    bit: 0x2000,
+    follow: { side: 0.3, rest: 0.18, back: 0.78, tilt: 0.62, arm: 0.75, armOut: -0.12 },
+    jfk: { dx: -2.15, dz: 0.5, len: 1.5, lost: { x: 2.1, z: 0.75 } },
+    tlv: { car: { x: -1.35, z: 2.75, len: 1.3, r: 0.62 }, grab: { x: -2.35, z: 0 }, drop: { x: 7.15, z: -3.3, len: 1.0 } },
+    beds: ["ilBed", "ilBunk", "ilCouchBed", "semBunk"],
+    homes: ["luluHome", "realestateHouse"],
+    /** Ima's house: her shelf on the back wall of Lulu's room, between the desk and the bookcase; the suitcase in front of it. */
+    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.95, z: -1.35 }, hot: { x: 7.3, z: -0.75 } },
+};
+
 export const L = {
+    // the suitcase
+    caseRow: "Your suitcase",
+    caseWhere: { hand: "with you", hold: "on the plane", carousel: "on the carousel at Ben Gurion", room: "open by your bed", lost: "at TKA's counter, Terminal 4½", unpack: "home — not unpacked yet" },
+    caseOut: "And the suitcase — on the belt, motek. Economy: it holds FOUR things coming home. Business holds eight. I'm just saying.",
+    caseOutBiz: "And the suitcase, on the belt. Business: EIGHT things coming home. Shop like you mean it.",
+    caseBack: (n, cap) => `The suitcase, on the belt. ${n} of ${cap} inside. …That's ALL you bought?`,
+    caseBackEmpty: "The suitcase… it's EMPTY. You came to Israel and bought NOTHING? Your mother will hear about this.",
+    caseBackFull: "The suitcase — oof. Full to the zipper. Kol hakavod.",
+    caseBye: "Bye, suitcase. See you on the other side.",
+    caseGrabLabel: "🧳 Grab your suitcase",
+    caseWait: "Come on, come on… there! The pink one!",
+    caseGrab: "Got it. Pink. Unmissable. MINE.",
+    caseSentOn: "Your suitcase went round 40 times without you. We sent it to where you're sleeping. — TKA",
+    caseLost: "Your suitcase missed your (sudden) flight. It's waiting at our counter in Terminal 4½. — TKA",
+    caseLostLabel: "🧳 Your suitcase — TKA kept it",
+    caseLostSay: "The pink one? It came in on the next flight. Alone. It behaved better than most passengers. Here.",
+    caseLabel: (n, cap) => `🧳 Your suitcase · ${n} of ${cap}`,
+    caseEmpty: "Empty. For now. The shuk and I need to talk.",
+    caseSome: left => `Room for ${left} more. I can fix that.`,
+    caseFullLook: "Full. If I sit on it, it closes.",
+    caseFull: cap => `Your suitcase is full — it holds ${cap}.${cap < 8 ? " Business class holds eight." : ""}`,
+    unpackLabel: n => (n ? `🧳 Unpack your suitcase · ${n}` : "🧳 Unpack your suitcase"),
+    unpacked: "Home. Everything survived. Even the halva.",
+    unpackedEmpty: "Unpacked: one sock and some sand. Next time I'm SHOPPING.",
+    shelfLabel: n => `From Israel · ${n} thing${n === 1 ? "" : "s"} on your shelf`,
+    shelfLook: "My shelf from Israel. It smells like the shuk. In a good way.",
     // the look
     look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
     lookCard: (pts, lv) => `Dressy ${"★".repeat(Math.min(3, pts))}${pts ? "" : "—"} · ${lv}`,

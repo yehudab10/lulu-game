@@ -1,0 +1,127 @@
+// 🧭 PURPOSE, stage 3 — THE PICTURES (ci/purpose): what a player sees, on an upright and a sideways phone, game camera, HUD
+// on (→ smoke-shots/3d-purpose3pics-*.png with --shots; the looked-at ones are copied to 3d/docs/qa/purpose3-*.png).
+// PICS_PART=<step,…> runs some of the steps.
+const Q = "&abroad=1&enable=airport,interiors,foot,cityhall,town,law,phone,perks,cars,homes,decor,family,day,jerusalem,telaviv,ilhotel,sem,shops,clothes,realestate,market,pins,seasons,storefronts,phonestore,react,earn,purpose";
+module.exports = {
+  name: "purpose3pics",
+  fast: false,
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  query: Q,
+  save2d: { totalCoins: 9000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
+  save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = c => t.game(c);
+    const ONLY = (process.env.PICS_PART || "").split(",").filter(Boolean);
+    const step = async (name, fn) => { if (ONLY.length && !ONLY.includes(name)) return; try { await fn(); } catch (e) { t.check(`${name}: no exception`, false, String(e && e.stack || e).slice(0, 400)); } };
+    const R = `window.__interiors.room`, D = `ctx.abroad.debug`, CD = `ctx.purpose.debug.CASE`;
+    const shots = async (name, settle = 10) => {
+      for (const [w, h] of [[390, 844], [844, 390]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(settle);
+        await t.shot(`${name}-${w}x${h}`);
+      }
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
+    };
+    const inRoom = (id, label) => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(id)}`, label, 60000);
+    const closeAll = async () => { for (let k = 0; k < 30 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); } };
+    const leave = async () => { await closeAll(); await g(`(${R} && ${R}.finishLeave ? (${R}.opts.exit = () => {}, ${R}.finishLeave()) : 0, true)`); await t.frames(10); };
+    const put = (x, z, ry) => g(`(() => { const o = ${R}.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry}; return true; })()`);
+    const walk = (x, z) => g(`(${R}.walkTo(${x}, ${z}, 4), true)`);
+    const hook = (dir, cls) => t.L(`import("./js/features/abroad/data.js").then(m => { window.__hk = false; m.runTripHooks("checkin", window.__interiors.room, { dir: ${JSON.stringify(dir)}, cls: ${JSON.stringify(cls)}, sp: { who: "Shira", emoji: "🎫", color: "#1A237E" } }).then(() => { window.__hk = true; }); return true; })`);
+    const onFoot = async () => {
+      if (await g(`ctx.state === "footRun"`)) return;
+      if (await g(`ctx.state`) !== "playing") { await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000); }
+      if (await g(`ctx.state === "playing" && !ctx.foot.active`)) await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "on foot", 60000);
+    };
+
+    await t.until(`__lulu3d.state === "title"`, "title", 90000);
+    t.check("stage 3 is on in this test", await g(`ctx.purpose.stage(3) === true`));
+    await g(`(${CD}.C.slow = true, ${D}.passport(), true)`);
+    const cls = process.env.PICS_BIZ ? "business" : "economy";
+
+    await step("jfk", async () => {
+      await onFoot();
+      const k = await g(`ctx.abroad.onSale("out")[1].k`);
+      t.check("a ticket", await g(`ctx.abroad.buy(${k}, ${JSON.stringify(cls)}).ok`));
+      t.check("the suitcase is out of the closet", await g(`ctx.purpose.suitcase.where`) === "hand");
+      await g(`(window.__entered = ctx.airport.debug.enterTerminal(), true)`);
+      if (!await inRoom("terminal", "inside Terminal 4½")) return;
+      await t.frames(30);
+      await shots("a-jfk-enter");
+      await put(-15.0, 3.2, -Math.PI / 2); await t.frames(4);
+      await walk(-18.2, 2.6); await t.frames(26);
+      await shots("b-jfk-wheeling", 2);
+      await t.frames(60);
+      await shots("c-jfk-at-the-desk");
+      await g(`(${D}.TK.advance("checkin", ${D}.TK.seatFor(ctx.abroad.status().f.k, ${JSON.stringify(cls)})), true)`);
+      await hook("out", cls);
+      await t.frames(20); await shots("d-jfk-shira-says", 4);
+      await closeAll();
+      await t.until(`window.__interiors.room.data.pcase.mode === "anim"`, "the belt scene starts", 20000);
+      await t.frames(34); await shots("e-jfk-on-the-scale", 2);
+      await t.frames(60); await shots("f-jfk-on-the-belt", 2);
+      await t.until(`window.__hk === true`, "the scene ends", 30000);
+      t.check("checked: in the hold", await g(`ctx.purpose.suitcase.where`) === "hold");
+      await t.frames(20); await shots("g-jfk-gone");
+      await leave();
+    });
+
+    await step("tlv", async () => {
+      if (await g(`ctx.purpose.suitcase.where`) !== "hold") { const k = await g(`ctx.abroad.onSale("out")[1].k`); await g(`(ctx.abroad.buy(${k}, ${JSON.stringify(cls)}), ${CD}.set("hold"), true)`); }
+      await g(`(${D}.TK.advance("boarded"), ctx.abroad.landed({ dir: "out", slept: true }), true)`);
+      if (!await inRoom("benGurion", "Ben Gurion")) return;
+      await g(`(ctx.abroad.cardHide(), true)`);
+      t.check("landed: on the carousel", await g(`ctx.purpose.suitcase.where`) === "carousel");
+      await g(`(${R}.data.stamped = true, ${R}.data.gate.forEach(c => { c.on = false; }), true)`);
+      await put(-3.9, 0.2, Math.PI / 2); await t.frames(30);
+      await shots("h-tlv-carousel-far");
+      await put(-3.7, 2.75, Math.PI / 2); await t.frames(40);
+      await shots("i-tlv-carousel");
+      await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseGrab")); return true; })()`);
+      await t.until(`window.__interiors.room.data.pcase.mode === "anim"`, "she lifts it", 30000);
+      await t.frames(18); await shots("j-tlv-lifting", 2);
+      await t.until(`window.__interiors.room.data.pcase.mode === "follow"`, "it's hers", 20000);
+      await t.frames(30); await shots("k-tlv-got-it");
+      await put(-3.6, -2.2, Math.PI / 2); await t.frames(6); await walk(0.6, -2.4); await t.frames(22); await shots("l-tlv-wheeling", 1);
+      await t.frames(80);
+      // the way home: the desk's belt
+      await put(5.6, -2.75, Math.PI); await t.frames(20);
+      await g(`(${CD}.S.items.push("x", "y", "z"), window.__interiors.room.data.pcase.model.setItems([]), true)`);
+      await hook("back", cls);
+      await t.frames(20); await closeAll();
+      await t.until(`window.__interiors.room.data.pcase.mode === "anim"`, "the belt scene (TLV)", 20000);
+      await t.frames(70); await shots("m-tlv-belt", 2);
+      await t.until(`window.__hk === true`, "the scene ends (TLV)", 30000);
+      await g(`(${CD}.set("room"), true)`);
+      await leave();
+    });
+
+    await step("bed", async () => {
+      await g(`(${D}.setRegion("il"), ${CD}.set("room", ${cls === "business" ? 8 : 4}, ["a", "b", "c"]), true)`);
+      await g(`(ctx.interiors.semDorm.warm().then(() => ctx.interiors.semDorm.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("semDorm", "the sem dorm")) return;
+      await t.frames(40);
+      const at = await g(`(() => { const h = ${R}.hots.find(x => x.id === "pcase"); return h ? { x: h.x, z: h.z } : null; })()`);
+      t.check("the suitcase lies open by her bunk", !!at, JSON.stringify(at));
+      if (at) { await put(at.x, at.z, Math.PI); await t.frames(30); await shots("n-bed-open"); await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcase")); return true; })()`); await t.frames(40); await shots("o-bed-look"); }
+      await leave();
+    });
+
+    await step("home", async () => {
+      await g(`(${D}.setRegion("us"), ${CD}.set("unpack", ${cls === "business" ? 8 : 4}, ["a", "b", "c", "d"]), true)`);
+      await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("luluHome", "home")) return;
+      await t.frames(40);
+      const at = await g(`(() => { const h = ${R}.hots.find(x => x.id === "pcaseUnpack"); return h ? { x: h.x, z: h.z } : null; })()`);
+      t.check("the suitcase stands by her shelf, packed", !!at, JSON.stringify(at));
+      if (!at) return;
+      await put(at.x, at.z, Math.PI); await t.frames(30); await shots("p-home-packed");
+      await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseUnpack")); return true; })()`);
+      await t.frames(95); await shots("q-home-unpacking", 1);
+      await t.until(`__lulu3d.ctx.purpose.suitcase.where === "home"`, "unpacked", 30000);
+      await t.frames(70); await shots("r-home-shelf");
+      await leave();
+    });
+  },
+};
