@@ -39,7 +39,7 @@ CAST_LOOKS.mate = who => { const m = MATES[+who.split(":")[1] | 0]; return m ? {
 
 Object.assign(SHOTS, {
     // the small chair: the technician and the child on the rug, her on the chair at the right, watching
-    chair: () => (up() ? [[3.5, 2.3, -1.3], [3.22, 0.45, -4.2], 70] : [[3.75, 1.2, -2.35], [3.3, 0.45, -4.2], 58]),
+    chair: () => (up() ? [[3.65, 2.3, -1.2], [3.4, 0.45, -4.2], 72] : [[3.75, 1.2, -2.35], [3.3, 0.45, -4.2], 58]),
     // the parent meeting: the two of them behind the small table, both to the lens
     meet: () => (up() ? [[4.35, 1.6, -1.6], [4.35, 0.95, -3.85], 56] : [[4.35, 1.25, -2.15], [4.35, 0.92, -3.85], 48]),
     // on the phone

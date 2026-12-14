@@ -19,6 +19,7 @@ const BCBA = {
     region: ["us"], adult: false, public: false, indoor: true,
     ways: ["exam"],
     need: { cert: "abaMs", sessions: 12 },
+    quietIn: true,
     exam: "bcbaExam",
     ranks: [
         { name: "New BCBA", title: "" },

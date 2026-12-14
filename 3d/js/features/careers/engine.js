@@ -193,7 +193,7 @@ export function startShift(id, seed = null) {
     K.tgt = null; K.away = false;
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
-    H.toast(`${r.icon} ${r.L.clockIn}`, "gold", { key: "careers", prio: 3 });
+    if (!r.quietIn) H.toast(`${r.icon} ${r.L.clockIn}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
     return true;
 }
 /** Where the current call (or the clock-out) is: { x, z, label, door } | null. Doors are seeded by the shift + call. */
