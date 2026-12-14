@@ -62,6 +62,9 @@ module.exports = {
     t.check("👩‍⚖️ the judge's stage is on in this test", await g(`${C}.stage("judge") === true`));
     // (a typed line is read once it is fully out)
     const dlgText = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.dialogFastForward(); return true; })`); await t.frames(3); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
+    // the line said after a pick (the menu has closed, a plain line is up)
+    const lineAfter = async () => { for (let i = 0; i < 60; i++) { if (await t.L(`import("./js/core/dialog.js").then(m => m.isOpen() && !m.isChoiceOpen())`)) break; await t.frames(4); } return dlgText(); };
+    const hold = k => g(`(${NC}.force.hold = ${JSON.stringify(SHOTS ? k : null)}, true)`);
     // close lines until the scene reaches a beat (a choice stops it)
     const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } return t.check(`the scene reaches "${b}"`, await g(`${NC}.beat`) === b) ; };
     const PEOPLE = `H.extra.filter(o => o !== H.cast.lulu.obj && o.isObject3D && !o.isMesh && !o.isSprite && o.children.length > 2 && o.position.y < 0.5)`;
@@ -85,8 +88,8 @@ module.exports = {
       await useHot("clerk");
       o = await opts();
       t.check(`a Partner WITH the Night Law degree is offered it (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)));
-      await pickOpt(/Sit in Night Court/); await t.frames(8);
-      t.check(`…and the other gates still stand: ten wins (${(await dlgText()).slice(0, 60)})`, /ten cases won\. You have 0/.test(await dlgText()));
+      await pickOpt(/Sit in Night Court/); let ln = await lineAfter();
+      t.check(`…and the other gates still stand: ten wins (${ln.slice(0, 60)})`, /ten cases won\. You have 0/.test(ln));
       await closeAll();
       await g(`(delete ${D}.S().school.certs.nightLaw, true)`);
       // a Name Partner with nine wins, nobody's nominated her
@@ -94,16 +97,17 @@ module.exports = {
       await useHot("clerk");
       o = await opts();
       t.check(`a Name Partner IS offered it, a row beside her docket (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)) && o.some(x => /My docket \(Name Partner\)/.test(x)) && o.some(x => /Something else/.test(x)));
-      await pickOpt(/Sit in Night Court/); await t.frames(8);
-      t.check(`nine wins: one plain line (${(await dlgText()).slice(0, 90)})`, /ten cases won\. You have 9/.test(await dlgText()));
+      await shots("desk", 30);
+      await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      t.check(`nine wins: one plain line (${ln.slice(0, 90)})`, /ten cases won\. You have 9/.test(ln));
       await closeAll();
       await g(`(${D}.S().n.lawWins = 10, true)`);
-      await useHot("clerk"); await pickOpt(/Sit in Night Court/); await t.frames(8);
-      t.check(`ten wins, nobody's put her name forward: the nomination (${(await dlgText()).slice(0, 80)})`, /nominates/.test(await dlgText()));
+      await useHot("clerk"); await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      t.check(`ten wins, nobody's put her name forward: the nomination (${ln.slice(0, 80)})`, /nominates/.test(ln));
       await closeAll();
       await g(`(${D}.K.force.rung = 3, true)`);
-      await useHot("clerk"); await pickOpt(/Sit in Night Court/); await t.frames(8);
-      t.check(`A Macher now — but a judge can't also practise: said only NOW, last (${(await dlgText()).slice(0, 80)})`, /can't be a judge and a lawyer/i.test(await dlgText()));
+      await useHot("clerk"); await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      t.check(`A Macher now — but a judge can't also practise: said only NOW, last (${ln.slice(0, 80)})`, /can't be a judge and a lawyer/i.test(ln));
       await closeAll();
       await g(`(${D}.quit("lawyer"), true)`);
       await useHot("clerk");
@@ -111,8 +115,16 @@ module.exports = {
       t.check(`she left the bar as a Name Partner: the bench is still offered (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)) && o.some(x => /Take the bar exam/.test(x)));
       const c0 = await coins();
       await pickOpt(/Sit in Night Court/);
-      await g(`(${D}.K.force.exam = "pass", true)`);
-      await pickOpt(/Take the test · 200/);
+      if (SHOTS) {
+        // (the pictures: the bench test is SAT — three questions, the fair answer picked each time)
+        await shots("pitch", 30);
+        await pickOpt(/Take the test · 200/);
+        const fair = await g(`${D}.ROLES.judge.examRounds.flatMap(q => q.a.filter(a => a[1]).map(a => a[0]))`);
+        for (let k = 0; k < 3; k++) { const q = await opts(); if (k === 0) await shots("test", 30); const hit = q.find(x => fair.some(f => x.includes(f.replace(/^\S+\s/, "")))); await pickText(hit.replace(/^\S+\s/, "")); }
+      } else {
+        await g(`(${D}.K.force.exam = "pass", true)`);
+        await pickOpt(/Take the test · 200/);
+      }
       await closeAll();
       t.check(`the bench test: −200 (${c0} → ${await coins()}), Magistrate, the robe + the jabot in her closet`, await coins() === c0 - 200 && await g(`${C}.has("judge") && ${C}.rank("judge") === 1 && ctx.clothes.owns("jd_robe") && ctx.clothes.pieces.find(p => p.id === "jd_jabot").shape === "career_judge"`));
       t.check("a public office: office() counts the judge (12)", await g(`${C}.office()`) === 12);
@@ -123,6 +135,7 @@ module.exports = {
     const sitting = async (way, ids, picks, tag) => {
       const pic = async (name, settle = 0) => { if (!SHOTS) return; if (settle) await t.frames(settle); await t.shot(`${name}-${way === "up" ? "390x844" : "844x390"}`); };
       await g(`(${NC}.force.cases = ${JSON.stringify(ids)}, ${LW}.force.slow = ${SHOTS ? 3 : 1}, true)`);
+      await hold("room");
       await useHot("clerk");
       await pickOpt(/Night Court \(Magistrate\)/);
       await pickOpt(/Start my shift/);
@@ -135,7 +148,8 @@ module.exports = {
         t.check("the room is dressed for the NIGHT: the sun down, a lamp on the bench, the NIGHT COURT plate, a thin late gallery", N && N.sun < 0.5 && N.lamp === 1 && N.plate === 1 && N.crowd < N.of);
         t.check("on shift as a judge, her robe on", await g(`${C}.onShift() === "judge" && ctx.clothes.current().top === "jd_robe" && ctx.clothes.current().acc === "jd_jabot"`));
       }
-      await pic("seat");
+      await pic("room", 20);
+      if (SHOTS) { await hold("asleep"); await t.frames(170); await pic("bailiff"); await hold("walkin"); }
       const out = [];
       for (let n = 0; n < ids.length; n++) {
         const call = await g(`(() => { const c = ${D}.ROLES.judge.calls.find(x => x.id === ${JSON.stringify(ids[n])}); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return { p: w(c.askP, ${JSON.stringify(picks[n][0])}), d: w(c.askD, ${JSON.stringify(picks[n][1])}), r: w(c.rule, ${JSON.stringify(picks[n][2])}), pn: c.p.who.toUpperCase(), dn: c.d.who.toUpperCase() }; })()`);
@@ -143,14 +157,15 @@ module.exports = {
         if (n === 0) {
           await t.until(`${NCP}.beat === "call" && __lulu3d.ctx.dialogOpen`, "the bailiff's line", 30000);
           if (tag === 1) t.check(`the bailiff was asleep on his feet: z's rose over him, his head down (${await g(`${NC}.nod`)})`, await court(`let z = 0; H.C.set.scene.traverse(o => { if (o.isSprite) z++; }); return z;`) >= 0 && /BAILIFF/.test(await dlgText()));
-          await pic("bailiff", 20);
+          await pic("call", 20);
         }
         await toBeat("walkin");
         await t.frames(SHOTS ? 55 : 10);
         if (n === 0) {
           const W = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           if (tag === 1) t.check(`the two sides are WALKING IN from the gallery doors (${JSON.stringify(W)})`, W && W.length === 2);
-          await pic("walkin");
+          await pic("walkin", SHOTS ? 40 : 0);
+          await hold(null);
         }
         await t.until(`${NCP}.beat === "sides" && __lulu3d.ctx.dialogOpen`, "the two at their tables, the plaintiff's say", 60000);
         if (n === 0) {
@@ -166,19 +181,22 @@ module.exports = {
         await pickText(call.p);
         const o2 = await opts(160);
         if (n === 0 && tag === 1) t.check("…and one to the defendant", o2.length === 3 && await g(`${NC}.beat`) === "ask-d");
+        if (n === 0) await hold("bar");
         await pickText(call.d);
+        if (SHOTS && n === 0) { await toBeat("bar", 200); await pic("approach", 40); await hold("up"); }
         const o3 = await opts(160);
         if (n === 0 && tag === 1) {
           const B = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)}); THE RULING: three picks`, o3.length === 3 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
         }
-        if (n === 0) await pic("ruling", 25);
+        if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);
+        if (SHOTS && n === 0) { await toBeat("gavel", 60); await t.frames(50); await pic("gavel-up"); await hold("down"); }
         await t.until(`!!document.querySelector(".careers-word")`, "SO ORDERED!", 30000);
         await t.frames(8);
         const w = await g(`${LW}.word`);
         if (tag === 1 || n === 0) t.check(`the gavel, then SO ORDERED! in the clear wall above her (${JSON.stringify(w)})`, w && /SO ORDERED/.test(w.text) && w.top < 45);
-        if (n === 0) await pic("word");
+        if (n === 0) { await pic("ruling"); await hold(null); }
         await t.until(`${NCP}.beat === "react" && __lulu3d.ctx.dialogOpen`, "how the two of them take it", 40000);
         if (n === 0 || (n === 1 && way === "up")) await pic(n === 0 ? "react" : "react-hard", 30);
         out.push(await dlgText());
@@ -189,6 +207,7 @@ module.exports = {
       for (let i = 0; i < 80 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return null;
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled in the lobby", 20000);
+      await pic("pay", 12);
       await closeAll();
       return out;
     };
@@ -209,7 +228,7 @@ module.exports = {
     await step("sideways + all fair", async () => {
       if (SHOTS) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
       const c0 = await coins();
-      const said = await sitting("wide", ["hedge", "lane9", "pie"], [["well", "well", "well"], ["well", "well", "well"], ["well", "okay", "well"]], 2);
+      const said = await sitting("wide", ["pie", "hedge", "lane9"], [["well", "okay", "well"], ["well", "well", "well"], ["well", "well", "well"]], 2);
       if (SHOTS) { await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6); }
       if (!said) return;
       const end = await g(`({ last: ${NC}.last, by: ${D}.ledger().by.judge })`);

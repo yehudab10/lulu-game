@@ -26,7 +26,7 @@ const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 const wide = () => innerWidth > innerHeight;
 const BENCH = [0, 1.32, -6.6, 0];                                    // (law/court.js › POS.judge)
 const TABLE = { p: [-1.95, 0, -0.35], d: [1.95, 0, -0.35] };         // (behind their chairs, facing the bench)
-const BAR = { p: [-0.95, 0, -3.5], d: [0.95, 0, -3.5] };             // ("Approach": in front of the bench)
+const BAR = { p: [-0.62, 0, -3.5], d: [0.62, 0, -3.5] };             // ("Approach": in front of the bench)
 const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1.3], d: [0.45, 0, 1.3] };
 /** The shots (from, look, lens), sideways and upright: the dialogue box covers the bottom of a sideways phone, so those
  *  look a little DOWN and the faces sit in the band above it. */
@@ -34,16 +34,20 @@ const SHOTS = {
     // over her right shoulder: her head and robe near, the bench top and the gavel, the well, both tables, the gate
     seat: () => (wide() ? [[1.15, 3.55, -7.62], [-0.25, 1.0, -0.6], 50] : [[0.75, 3.9, -7.66], [-0.1, 1.2, -1.2], 64]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
-    room: () => (wide() ? [[0, 2.5, 3.4], [0, 2.3, -6.6], 40] : [[0, 3.0, 4.6], [0, 2.3, -6.6], 50]),
+    room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
     // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word
     bench: () => (wide() ? [[0.45, 3.15, -3.3], [0.1, 2.6, -6.6], 28] : [[0.4, 3.45, -2.5], [0.12, 2.72, -6.6], 38]),
+    // the blow and the word: a little higher, so there is clear wall over her head for SO ORDERED!
+    gavel: () => (wide() ? [[0.45, 3.3, -3.3], [0.1, 2.9, -6.6], 32] : [[0.4, 3.45, -2.5], [0.12, 2.72, -6.6], 38]),
     p: () => (wide() ? [[-0.85, 1.75, -3.0], [-1.95, 1.15, -0.35], 38] : [[-0.95, 1.85, -3.9], [-1.95, 1.42, -0.35], 44]),
     d: () => (wide() ? [[0.85, 1.75, -3.0], [1.95, 1.15, -0.35], 38] : [[0.95, 1.85, -3.9], [1.95, 1.42, -0.35], 44]),
-    // the two of them at the bar, over her shoulder (their faces up at her)
-    bar: () => (wide() ? [[0.9, 3.3, -7.55], [0, 1.05, -3.3], 40] : [[0.55, 3.75, -7.62], [0, 1.3, -3.4], 50]),
+    // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
+    // the way: over her shoulder they hid one side)
+    bar: () => (wide() ? [[-0.8, 3.1, -6.35], [0.05, 1.22, -3.5], 44] : [[-0.55, 3.3, -6.4], [-0.04, 1.3, -3.5], 64]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
-    bailiff: () => (wide() ? [[-3.6, 1.7, -3.6], [-5.7, 1.5, -3.6], 30] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
+    bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
 };
+const _box = new THREE.Box3();
 const pickOf = (list, dice) => list[Math.floor(dice() * list.length)];
 /** Her three picks in the claim's own order (the data lists the fair one first: she must not learn "always the top row"). */
 const mixed = (list, dice) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -57,14 +61,14 @@ function plate() {
     const g = cv.getContext("2d");
     g.fillStyle = "#141A33"; g.fillRect(0, 0, 512, 112);
     g.strokeStyle = "#E8C766"; g.lineWidth = 6; g.strokeRect(7, 7, 498, 98);
-    g.fillStyle = "#F2D680"; g.font = "900 58px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("NIGHT COURT", 282, 60);
-    // a crescent moon at the left
-    g.beginPath(); g.arc(66, 56, 26, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#141A33"; g.beginPath(); g.arc(78, 48, 23, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#F2D680"; g.font = "900 50px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("NIGHT COURT", 298, 60, 372);
+    // a crescent moon at the left (clear of the N)
+    g.beginPath(); g.arc(60, 56, 24, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#141A33"; g.beginPath(); g.arc(71, 48, 21, 0, Math.PI * 2); g.fill();
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.376), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-    m.position.set(0, 1.95, -5.405);
+    m.position.set(0, 1.5, -5.405);
     return m;
 }
 function lamp() {
@@ -77,16 +81,16 @@ function lamp() {
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFE9B0" })); glow.position.y = 0.285;
     const light = new THREE.PointLight("#FFD9A0", 5.5, 6, 1.6); light.position.y = 0.42;
     g.add(base, stem, shade, glow, light);
-    g.position.set(-0.98, 2.3, -5.95);
+    g.position.set(-1.3, 2.3, -5.95);
     return g;
 }
 /** Dress the courtroom for the night. → what to undo. */
 function dress(H) {
     const C = H.C, set = C.set, undo = [];
     const keep = (o, k, v) => { const was = o[k] && o[k].clone ? o[k].clone() : o[k]; undo.push(() => { if (was && was.clone && o[k] && o[k].copy) o[k].copy(was); else o[k] = was; }); if (v !== undefined) { if (o[k] && o[k].set && typeof v === "string") o[k].set(v); else o[k] = v; } };
-    try { keep(set.sun, "intensity", 0.1); keep(set.sun, "color", "#8FA8FF"); keep(set.hemi, "intensity", 0.3); keep(set.hemi, "color", "#AAB6E8"); if (set.key) keep(set.key, "intensity", 0.12); } catch (e) { /* a set without them */ }
+    try { keep(set.sun, "intensity", 0.1); keep(set.sun, "color", "#8FA8FF"); keep(set.hemi, "intensity", 0.26); keep(set.hemi, "color", "#AAB6E8"); if (set.key) keep(set.key, "intensity", 0.12); } catch (e) { /* a set without them */ }
     // the room's two big ceiling lights down to lamp-light: pools under the globes, the corners dark
-    try { let n = 0; for (const o of set.scene.children) if (o.isPointLight) keep(o, "intensity", n++ ? 3.5 : 6); } catch (e) { /* */ }
+    try { let n = 0; for (const o of set.scene.children) if (o.isPointLight) keep(o, "intensity", 2.2); } catch (e) { /* */ }
     try { if (set.scene.background && set.scene.background.isColor) keep(set.scene, "background", new THREE.Color("#0B1024")); } catch (e) { /* */ }
     // the tall windows: night outside (their glass stops glowing like noon)
     const seen = new Set();
@@ -98,8 +102,13 @@ function dress(H) {
     for (const p of [C.judge, C.prosecutor, ...(C.jurors || [])]) if (p && p.obj) { keep(p.obj, "visible", false); }
     // (the gavel is in her hand tonight: the room's own stays in its drawer)
     if (C.gavel) keep(C.gavel, "visible", false);
-    (C.crowd || []).forEach((p, i) => { if (i % 4 !== 1 && p.obj) keep(p.obj, "visible", false); });
-    const extra = [plate(), lamp()];
+    // (a thin late gallery, in the back rows: nobody's head behind the two at their tables; no children at this hour)
+    let late = 0;
+    const tall = o => { try { _box.setFromObject(o); return _box.max.y - _box.min.y > 1.3; } catch (e) { return true; } };
+    (C.crowd || []).forEach(p => { if (!p.obj) return; const stay = p.obj.position.z > 5.5 && late < 4 && tall(p.obj); if (stay) late++; else keep(p.obj, "visible", false); });
+    // a low light over the well: the two sides' faces read at their tables
+    const well = new THREE.PointLight("#FFD9A0", 3.2, 7, 1.5); well.position.set(0, 3.3, -1.4);
+    const extra = [plate(), lamp(), well];
     for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
     return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
 }
@@ -124,12 +133,13 @@ function tickZ(H, dt, asleep) {
     if (asleep && Z.t <= 0 && Z.list.length < 4) {
         Z.t = 0.7;
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex(), transparent: true, depthWrite: false }));
-        s.userData.k = 0; s.position.copy(b.obj.position); s.position.y += 1.95; s.position.x += 0.25;
+        // (they start beside his cap, on the side away from the SKIP chip, and drift up and off that way)
+        s.userData.k = 0; s.position.copy(b.obj.position); s.position.y += 1.72; s.position.x += 0.15; s.position.z += 0.3;
         H.C.set.scene.add(s); Z.list.push(s);
     }
     for (let i = Z.list.length - 1; i >= 0; i--) {
         const s = Z.list[i], k = (s.userData.k += dt / 2.4);
-        s.position.y += dt * 0.32; s.position.x += dt * 0.14; s.position.z += Math.sin(k * 9) * dt * 0.12;
+        s.position.y += dt * 0.2; s.position.z += dt * (0.1 + Math.sin(k * 9) * 0.1);
         const sc = 0.16 + k * 0.2; s.scale.set(sc, sc, sc); s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
         if (k >= 1) { s.parent && s.parent.remove(s); Z.list.splice(i, 1); }
     }
@@ -208,13 +218,17 @@ function caseDef(calls, dice, onDone) {
     const walk = (p, pts, face) => new Promise(done => { M.push({ p, pts: pts.slice(), face, done }); });
     const sayAs = async (H, who, name, text, color) => { H.speaker = who; await dlgSay(name, text, { emoji: "🙂", color, auto: 0, person: who === "bailiff" ? H.C.bailiff : party[who] }); H.speaker = null; live(); };
     const act = (p, g) => { try { p && p.act && p.act(g); } catch (e) { /* */ } };
+    /** (the pictures: `NC.force.hold = "<beat>"` keeps the scene on a moment until it's cleared) */
+    const held = async k => { while (NC.force.hold === k) { await pause(0.1); live(); } };
+    const mid = who => who.replace(/^The /, "the ");
 
     async function claim(H, api, call, n) {
         const C = H.C, P = call.p, D = call.d, PN = P.who.toUpperCase(), DN = D.who.toUpperCase();
         // the bailiff wakes and calls it
         NC.beat = "call"; cut(H, api, n === 0 ? "room" : "bailiff");
-        if (n === 0) { await pause(1.8); live(); cut(H, api, "bailiff"); }
+        if (n === 0) { await pause(1.8); live(); await held("room"); cut(H, api, "bailiff"); }
         await pause(0.9); live();
+        await held("asleep");
         asleep = false; act(C.bailiff, "flinch"); ui("tick");
         await pause(0.45); live();
         if (n === 0) await sayAs(H, "bailiff", "THE BAILIFF", pickOf(L.wake, dice), "#546E7A");
@@ -240,7 +254,7 @@ function caseDef(calls, dice, onDone) {
         for (const [k, list, name, color] of [["p", mixed(call.askP, dice), PN, "#00695C"], ["d", mixed(call.askD, dice), DN, "#6A1B9A"]]) {
             NC.beat = "ask-" + k; cut(H, api, "bench");
             await pause(0.15); live();
-            const i = Math.max(0, await dlgChoose("LULU", `A question for ${k === "p" ? P.who : D.who}?`, list.map(o => o.t), LU(H))); live();
+            const i = Math.max(0, await dlgChoose("LULU", `A question for ${mid(k === "p" ? P.who : D.who)}?`, list.map(o => o.t), LU(H))); live();
             const o = list[i] || list[0]; qs.push(o.q);
             act(H.cast.lulu, o.q === "well" ? "point" : o.q === "okay" ? "gab" : "shrug");
             H.speaker = "lulu"; await dlgSay("LULU", o.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
@@ -251,6 +265,8 @@ function caseDef(calls, dice, onDone) {
         NC.beat = "approach"; cut(H, api, "bar");
         H.speaker = "lulu"; await dlgSay("LULU", "Approach.", Object.assign({ auto: 1.1 }, LU(H))); H.speaker = null; live();
         await Promise.all([walk(party.p, [BAR.p], BENCH), walk(party.d, [BAR.d], BENCH)]); live();
+        NC.beat = "bar"; await pause(0.35); live();
+        await held("bar");
         NC.beat = "rule"; cut(H, api, "bench");
         await pause(0.15); live();
         const rules = mixed(call.rule, dice);
@@ -258,7 +274,7 @@ function caseDef(calls, dice, onDone) {
         const rl = rules[j] || rules[0]; qs.push(rl.q);
         H.speaker = "lulu"; await dlgSay("LULU", rl.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
         // the gavel: both hands up, down it comes, the word on the wall above her
-        NC.beat = "gavel";
+        NC.beat = "gavel"; cut(H, api, "gavel");
         await blow(true); live();
         try { api.sfx.gavel(); H.C.shot.shake = 0.5; } catch (e) { /* */ }
         act(C.bailiff, "flinch");
@@ -317,8 +333,10 @@ function caseDef(calls, dice, onDone) {
             const put = NC.night;
             NC.night = () => { try { if (gv.obj && gv.obj.parent) gv.obj.parent.remove(gv.obj); if (gv.eyes && gv.eyes.parent) gv.eyes.parent.remove(gv.eyes); } catch (e) { /* */ } gv.obj = gv.eyes = null; if (put) put(); };
         },
-        tick(H, dt) {
+        tick(H, dt, api) {
             const me = H.cast.lulu, C = H.C;
+            // (the phone turned: the same moment, framed for the new shape)
+            if (wide() !== gv.wide) { if (gv.wide != null && api) try { api.shotOn("lulu"); C.shot.cut(); } catch (e) { /* */ } gv.wide = wide(); }
             // her: on the bench, talking on her lines, both hands up for the gavel (head + spine from rest each frame: her
             // rig lays the talking nod on top of the bone)
             try { const B = me && me.bones; for (const k of ["Head", "Spine"]) if (B && B[k] && B[k].userData.rest) B[k].quaternion.copy(B[k].userData.rest); } catch (e) { /* */ }
@@ -358,6 +376,8 @@ function caseDef(calls, dice, onDone) {
             for (let i = M.length - 1; i >= 0; i--) {
                 const m = M[i], pt = m.pts[0];
                 if (!m.p || !m.p.obj.parent) { M.splice(i, 1); m.done(); continue; }
+                // (the pictures: held mid-stride in the aisle, one through the gate and one behind)
+                if (NC.force.hold === "walkin" && m.p.obj.position.z < (m.p === party.p ? 1.9 : 3.3) && m.p.obj.position.z > 0.5) continue;
                 if (walkTo(m.p, pt[0], pt[2], 2.3, dt, { walk: 2.3 })) {
                     m.pts.shift();
                     if (!m.pts.length) { if (m.face) m.p.obj.rotation.y = Math.atan2(m.face[0] - m.p.obj.position.x, m.face[2] - m.p.obj.position.z); M.splice(i, 1); m.done(); }
