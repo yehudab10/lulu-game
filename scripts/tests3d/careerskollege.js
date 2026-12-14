@@ -77,6 +77,7 @@ module.exports = {
       await t.frames(SHOTS ? 60 : 10);
       const P = await g(`(() => { const rt = ${R}; return { people: rt.people.map(p => p.id).join(), hots: rt.hots.map(h => h.id).join(), seated: rt.people.filter(p => /^mate/.test(p.id) && p.pose && p.pose.sit).length, screen: rt.data.screen.mesh.visible }; })()`);
       t.check(`its own hall: the Registrar at her counter, seven classmates seated, a seat for her, the screen rolled up — ${JSON.stringify(P)}`, /registrar/.test(P.people) && P.seated === 7 && /registrar/.test(P.hots) && /seat/.test(P.hots) && !P.screen);
+      t.check("…and Midwood is still there around it (a room the town hosts: walking in doesn't send her back to the highway)", await g(`ctx.town.active && ctx.town.id === "midwood"`));
       await shots("hall", 30);
     });
 
@@ -168,15 +169,7 @@ module.exports = {
       await g(`(${GR}.force.slow = ${SHOTS ? 2.5 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
-      // (this test walked into Midwood without driving there, so the door's way back lands on the highway: put her on the quad)
-      if (!await g(`ctx.town.active`)) {
-        await g(`(ctx.foot.active && ctx.foot.end("test"), true)`); await t.frames(6);
-        await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
-        await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "back into Midwood", 30000);
-        await t.frames(10);
-        if (!await g(`!!(ctx.foot.active && ctx.foot.debug.F)`)) { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "on foot", 10000); }
-      }
-      await g(`(() => { const q = ${GR}.quad, Fo = ctx.foot.debug.F; Fo.pos.set(q.x - q.nx * 2, 0.05, q.z - q.nz * 2); Fo.phase = "walk"; return true; })()`);
+      t.check("she walks out of the hall onto the QUAD: still in Midwood, by the gate (the town hosts the Kollege's hall)", await g(`(() => { const q = ${GR}.quad, me = ctx.foot.obj.position; return ctx.town.active && ctx.town.id === "midwood" && Math.hypot(me.x - q.x, me.z - q.z) < 12; })()`));
       if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), town: [ctx.town.active, ctx.town.id], quad: ${GR}.quad, me: ctx.foot.obj ? ctx.foot.obj.position.toArray().map(v => +v.toFixed(1)) : null, wanted: ctx.law && ctx.law.wanted, chasing: !!(ctx.law && ctx.law.chasing), on: ctx.careers.kollege.on })`))); return; }
       const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
       await t.frames(40);
