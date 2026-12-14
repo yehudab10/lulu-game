@@ -463,10 +463,10 @@ on("boot", () => {
         if (!NEIGH.pens.some(([x0, x1]) => me.x >= x0 && me.x < x1)) return null;
         // (she stands at the left of the picture, the pen and its board open to her right; a phone held upright is a
         //  narrow window: from further back and higher, over her head)
-        const tall = window.innerHeight > window.innerWidth * 1.15, inPen = me.z < NEIGH.z1, back = (tall ? 4.6 : 3.0) + (inPen ? 0.6 : 0);
-        const a = W(me.x + (tall ? 1.15 : 0.95), me.z + back), b = W(me.x + 1.15, Math.min(me.z - 1.2, NEIGH.z1 - (tall ? 2.5 : 1.3)));
-        _from.set(a.x, tall ? 2.6 : 1.8, a.z); _lookV.set(b.x, tall ? 0.9 : 0.8, b.z);
-        return { from: _from, look: _lookV, fov: tall ? 68 : 46, rate: 2.6 };
+        const tall = window.innerHeight > window.innerWidth * 1.15, inPen = me.z < NEIGH.z1, back = (tall ? 3.4 : 3.0) + (inPen ? 0.6 : 0);
+        const a = W(me.x + (tall ? 0.75 : 0.95), me.z + back), b = W(me.x + (tall ? 1.2 : 1.15), Math.min(me.z - 1.2, NEIGH.z1 - (tall ? 3.6 : 1.3)));
+        _from.set(a.x, tall ? 4.2 : 1.8, a.z); _lookV.set(b.x, tall ? 0.3 : 0.8, b.z);
+        return { from: _from, look: _lookV, fov: tall ? 70 : 46, rate: 2.6 };
     });
 });
 

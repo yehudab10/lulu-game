@@ -6,7 +6,7 @@
 //   CAME ONLINE   a town entered offline re-seeds once the world clock is measured (the boot at home)
 //   OFFLINE       Settings › Play online OFF → the street's life stops following the clock (the game as it was)
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
-const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, clockSettled } = require("../lib/party3d.js");
 let relay = null;
 const PORT = 27000 + ((process.pid + 11) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
@@ -70,6 +70,7 @@ async function body(t, pages) {
   await B.frames(10);
 
   // the two screens' world clocks agree (both pages run on this machine)
+  await clockSettled(t.page); await clockSettled(B.page);   // (a few pings in + done slewing, in real time — see party3d.js)
   const dc = await B.game(`ctx.worldClock.now() - Date.now()`) - await g(`ctx.worldClock.now() - Date.now()`);
   t.check("the two screens' world clocks agree (≤ 150 ms)", Math.abs(dc) < 150, `${Math.round(dc)} ms`);
 
