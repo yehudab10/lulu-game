@@ -52,13 +52,16 @@ module.exports = {
     await g(`(${D}.K.clock = ${T0}, ${D}.K.force.shabbos = false, ${D}.K.force.abroad = false, true)`);
 
     const DAY = 86400000;
-    const dlgText = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.dialogFastForward(); return true; })`); await t.frames(3); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
+    // (read as it is: fast-forwarding a line that's already out would close it)
+    const dlgText = async () => { await t.frames(SHOTS ? 90 : 40); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
+    // close exactly ONE line
+    const next = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.closeDialog(); return true; })`); await t.frames(4); };
     const closeAll = async () => { for (let i = 0; i < 30 && await g(`ctx.dialogOpen`); i++) { if (await hasOpts()) await pickOpt(/Not now/); else await advance(); await t.frames(4); } };
     const beat = (b, ms = 60000) => t.until(`${KLP}.beat === ${JSON.stringify(b)}`, `the class reaches "${b}"`, ms);
     const held = (b, ms = 60000) => t.until(`${KLP}.beat === ${JSON.stringify(b)} && __lulu3d.ctx.dialogOpen`, `"${b}", a line up`, ms);
     const toBeat = async (b, max = 60) => { for (let i = 0; i < max && await g(`${KL}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } };
-    const right = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => o[1])[0].replace(/^\\S+\\s/, "").slice(0, 14)`);
-    const wrong = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => !o[1])[0].replace(/^\\S+\\s/, "").slice(0, 14)`);
+    const right = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => o[1])[0]`);
+    const wrong = (id, k) => g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].rounds[${k}].opts.find(o => !o[1])[0]`);
     const inHall = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "kollege"`, "in the Kollege's hall", 60000);
 
     await step("the door", async () => {
@@ -83,7 +86,7 @@ module.exports = {
       await shots("registrar", 30);
       await pickOpt(/what time/); await t.frames(8);
       t.check(`…"4:07" (${(await dlgText()).slice(0, 60)})`, /4:07/.test(await dlgText()));
-      await advance(); await t.frames(6);
+      await next();
       const c0 = await coins();
       await pickOpt(/Enrol in a programme/);
       o = await opts();
@@ -107,12 +110,12 @@ module.exports = {
         await t.frames(SHOTS ? 40 : 4);
         await shots("class-open", 30);
       }
-      await advance(); await held("slide1");
+      await next(); await held("slide1");
       if (first) { t.check(`he READS the slide (${(await dlgText()).slice(0, 80)})`, /WELCOME TO ABA/.test(await dlgText())); await t.frames(SHOTS ? 30 : 2); await shots("class-slide", 30); }
-      await advance(); await held("slide2");
+      await next(); await held("slide2");
       if (first) { await t.frames(SHOTS ? 30 : 2); await shots("class-her", 30); }
-      await advance(); await held("slide3"); await advance(); await held("do");
-      await advance();
+      await next(); await held("slide3"); await next(); await held("do");
+      await next();
       const C = await g(`ctx.careers.kollege.debug.CLASSES[${JSON.stringify(id)}].kind`);
       for (let k = 0; k < 3; k++) {
         const o = await opts(120);
@@ -142,7 +145,7 @@ module.exports = {
       const b = await klass("graph", ["wrong", "right", "right"], false);
       if (!b) return;
       t.check(`Graphing: one dot off → a B, still a pass (${b.done})`, b.last.grade === "B" && b.done === "acro,graph" && b.n === 2);
-      t.check("a third the same day: her seat's ✋ is just a seat; the class waits for tomorrow", await g(`${KO}.debug.classNow()`) === null && /Sit in the lecture room/.test(await g(`${R}.hots.find(h => h.id === "seat").label()`)));
+      t.check("a third the same day: her seat's ✋ is just a seat; the class waits for tomorrow", await g(`${KO}.classNow()`) === null && /Sit in the lecture room/.test(await g(`${R}.hots.find(h => h.id === "seat").label()`)));
     });
 
     await step("the next day: graduated", async () => {
