@@ -39,12 +39,12 @@ Object.assign(SHOTS, {
     rug: () => (up() ? [[3.2, 1.75, -2.05], [3.2, 0.3, -3.95], 60] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
-    tramp: () => (up() ? [[3.0, 1.5, -2.7], [2.3, 0.85, -4.8], 62] : [[3.3, 1.25, -3.0], [2.4, 0.75, -4.85], 50]),
+    tramp: () => (up() ? [[2.5, 1.5, -2.55], [2.45, 0.95, -4.75], 62] : [[2.5, 1.2, -2.75], [2.5, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
     // Mrs. Adler on the very small chair
     // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
-    adler: () => (up() ? [[3.45, 1.0, -3.1], [4.55, 0.2, -4.8], 56] : [[2.9, 0.95, -3.6], [4.1, 0.55, -4.8], 44]),
+    adler: () => (up() ? [[3.45, 1.0, -3.1], [4.55, 0.2, -4.8], 56] : [[3.1, 0.95, -3.7], [3.95, 0.55, -4.8], 46]),
 });
 
 // ── small props ──
@@ -138,8 +138,8 @@ INDOOR[ID] = async function session(rt, r, o) {
         props = gameProps(rt, call.game, GAME.x, GAME.z);
         const PA = { person: parent, emoji: "🙂", color: "#7B6FA6" };
         walk(rt, parent, [[2.9, -2.1], [4.9, -2.2], [5.0, AT.parentSeat.z]], 1.5).then(() => { parent.p.obj.position.set(AT.parentSeat.x, 0.02, AT.parentSeat.z); parent.p.obj.rotation.y = AT.parentSeat.ry; parent.pose = { sit: true }; });
-        walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: KID.x, z: KID.z });
-        await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x, z: KID.z + 3 });
+        walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: RUG_KID.x, z: RUG_KID.z });
+        await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [RUG_KID.x, RUG_KID.z]], 2.4, { x: RUG_KID.x, z: RUG_KID.z + 3 });
         if (rt.disposed) return;
         kid.p.obj.position.y = -0.36; kid.pose = { sit: true };                 // (down on the rug, at the game)
         SE.beat = "hello";
@@ -206,8 +206,8 @@ INDOOR[ID] = async function session(rt, r, o) {
         if (rt.disposed) return;
         // she goes over and counts the bounces out loud
         rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
-        if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.05, AT.tramp.z - 0.1, 4);
-        rt.faceTo = { x: AT.tramp.x, z: AT.tramp.z };
+        if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.0, AT.tramp.z + 0.05, 4);
+        rt.faceTo = { x: AT.tramp.x + 0.6, z: AT.tramp.z + 2.5 };          // (three-quarters to the lens, the child at her side)
         try { me.act("clap"); } catch (e) { /* */ }
         SE.beat = "bounce";
         for (let n = 1; n <= 3; n++) { try { rt.bubble(`${n}!`, me.obj, 0.7); } catch (e) { /* */ } await wait(rt, 0.55); }
@@ -217,7 +217,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         // back to the rug, by their own choice; the rest of the asks she'll have to count happen here
         cur.bounce = false; kid.pose = {}; kid.p.obj.position.set(AT.tramp.x + 0.75, 0, AT.tramp.z + 0.5);
         shot(rt, "lab");
-        walk(rt, kid, [[KID.x, KID.z]], 1.9, { x: KID.x, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[RUG_KID.x, RUG_KID.z]], 1.9, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
         rt.faceTo = null;
         if (!SE.force.fast) await rt.walkTo(HER.x, HER.z, 4);
         me.obj.position.set(HER.x, 0, HER.z); rt.data.luluY = -0.38; rt.faceTo = { x: 3.05, z: -2.3 }; rt.luluPose = { sit: true }; cur.onRug = true;
@@ -326,7 +326,7 @@ function clip(patch) {
         if (!CLIP.el) {
             const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
             const upR = innerHeight > innerWidth;
-            cv.style.cssText = `position:fixed;z-index:40;pointer-events:none;${upR ? "left:50%;top:8.5%;height:41vh;transform:translateX(-50%) rotate(-2deg)" : "left:15%;top:2.5%;height:60vh;transform:rotate(-3deg)"};filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s`;
+            cv.style.cssText = `position:fixed;z-index:40;pointer-events:none;${upR ? "left:50%;top:8.5%;height:41vh;transform:translateX(-50%) rotate(-2deg)" : "left:14%;top:1.5%;height:80vh;transform:rotate(-3deg)"};filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s`;
             document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
             requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });
         }
@@ -334,7 +334,7 @@ function clip(patch) {
     } catch (e) { /* no document */ }
 }
 /** Where the two of them sit on the rug (side by side, facing the hall: the lens), and the game in front of them. */
-const KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
+const RUG_KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
 const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));
