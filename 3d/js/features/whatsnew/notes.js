@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-14 ──
     { id: "sit-like-a-mentsh", date: "2026-12-14", kind: "small", emoji: "🪑", title: "Everybody sits properly",
         text: "Pull up a chair: Lulu, Mrs. Adler and the neighbours now sit with their feet on the floor and their skirts neatly over their knees." },
+    { id: "careers-nursing", date: "2026-12-14", kind: "small", emoji: "🩺", title: "Nursing school",
+        text: "New nurses now train at the Kollege: four classes and Mr. Felt, a very patient cloth patient. Already a nurse? You're a graduate." },
     { id: "careers-nightlaw", date: "2026-12-14", kind: "small", emoji: "⚖️", title: "Night Law",
         text: "Lawyers can take four evenings at the Kollege with Professor Kirschenbaum. Object loudly, bill honestly, move up a rank." },
     { id: "careers-bcba", date: "2026-12-14", kind: "small", emoji: "🎓", title: "The very small chair",

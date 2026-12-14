@@ -25,7 +25,7 @@ export const AT = {
     boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
     // the skills corner (front left): the practice dummy on his stool, the stand with the dial + his chart, where she stands
-    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 },
+    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 }, chartHer: { x: -3.55, z: 5.42 },
     // THE LEARNING LAB: the corner right of the door (x 1.3 … 5.8, z −5.5 … −2.5) — a rug, a trampoline, the toy shelf,
     // a small table, the supervisor's very small chair; the waiting bench along the wall is where a parent hovers
     lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
@@ -459,6 +459,13 @@ export const DEF = defineInterior({
     castOf(who) { const f = CAST_LOOKS[who.split(":")[0]]; return f ? f(who) : null; },
     // (the room keeps her feet on its floor every frame: a scene that sits her DOWN on the rug says how far — rt.data.luluY)
     luluPost(rt) { if (rt.data.luluY != null) rt.lulu.obj.position.y = rt.data.luluY; },
+    // 🌍 her hands in the skills corner, for the friends in the hall: 64 = both hands out (the cuff) · 128 = squeezing the bulb
+    shareBits(rt) { const p = rt.luluPose || {}; return (p.stop ? 64 : 0) | (p.clap ? 128 : 0); },
+    mate(rt, person, bits) {
+        const L = person && person.limbs; if (!L || !(bits & 192)) return;
+        const a = bits & 64 ? -1.55 : -1.25 + Math.sin(rt.t * 15) * 0.12;
+        if (L.Arm_L) L.Arm_L.rotateX(a); if (L.Arm_R) L.Arm_R.rotateX(a);
+    },
     build(rt) {
         if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
         build(rt);

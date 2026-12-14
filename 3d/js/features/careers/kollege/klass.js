@@ -38,7 +38,7 @@ export const SHOTS = {
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the skills corner: the dummy on his stool on the left, her beside him, the dial + his chart between them
-    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.9, 1.75, 2.75], [-4.15, 1.42, 4.95], 52]),
+    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.6, 2.5, 2.4], [-4.2, 0.75, 5.0], 58]),          // (sideways: from above the front row — his ankle and her hands are over the line box)
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
@@ -289,24 +289,55 @@ export async function runClass(rt, id) {
             await goTo(rt, AT.aisle.x, 3.4, null); await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.dummyHer.x, AT.dummyHer.z, null);
             rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 };                // (three-quarters to the lens, the dummy at her side)
             shot(rt, "dummy");
+            // HER HANDS (each held while Mrs. Pollak answers, so it reads; friends see them too — room.js › shareBits):
+            //   the cuff: both hands out to wrap it (crouched for his ankle, arms up for the "hat") · the dial: she squeezes the
+            //   bulb while the needle climbs · the chart: she steps to the stand, pen out, and the line appears
+            const rest = () => { rt.luluPose = null; me.obj.scale.y = 1; };
+            const toHim = { x: AT.dummy.x + 0.15, z: AT.dummy.z - 0.35 };
+            let bulb = null, pen = null;
             for (const [k, r] of C.rounds.entries()) {
                 KL.beat = "dummy" + (k + 1);
                 const o = await answer(r, k);
                 if (rt.disposed) return null;
-                luluAct(rt, k === 2 ? "write" : "reach"); try { ui("pick"); } catch (e) { /* */ }
-                await wait(rt, 0.4);
-                if (k === 0) putCuff(o[2]);
-                if (k === 1) { d.dialTo = 0.62; await wait(rt, 0.9); d.dialTo = o[1] ? DU.v : 0; await wait(rt, 0.9); if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; } }
-                if (k === 2 && o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); }
+                try { ui("pick"); } catch (e) { /* */ }
+                if (k === 0) {
+                    rt.faceTo = toHim;
+                    await wait(rt, 0.35);
+                    rt.luluPose = o[2] === "head" ? { cheer: true } : { stop: true }; if (o[2] === "ankle") me.obj.scale.y = 0.74;
+                    await wait(rt, 0.5);
+                    putCuff(o[2]);
+                }
+                if (k === 1) {
+                    rt.faceTo = o[1] ? { x: AT.dial.x, z: AT.dial.z } : { x: 0, z: 0 };          // (a wrong pick: she pumps, looking somewhere else)
+                    bulb = hold(me, new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: "#2B2440", roughness: 0.6 }))); bulb.position.set(0, -0.5, 0.06);
+                    rt.luluPose = { clap: true };
+                    d.dialTo = 0.62; await wait(rt, 1.1); d.dialTo = o[1] ? DU.v : 0; await wait(rt, 1.0);
+                    if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; }
+                }
+                if (k === 2) {
+                    if (bulb) { bulb.removeFromParent(); bulb = null; }
+                    rest(); rt.faceTo = null;
+                    if (o[1]) {
+                        await goTo(rt, AT.chartHer.x, AT.chartHer.z, null);
+                        rt.faceTo = { x: AT.dial.x - 0.1, z: AT.dial.z + 0.05 };
+                        pen = hold(me, new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), new THREE.MeshStandardMaterial({ color: "#1F4E8C", roughness: 0.5 }))); pen.position.set(0, -0.56, 0.05);
+                        await wait(rt, 0.35);
+                        rt.luluPose = { point: true };
+                        await wait(rt, 0.55);
+                        d.chartRows = [DU.row]; d.chart.redraw();
+                    } else { luluAct(rt, "shrug"); await wait(rt, 0.5); }
+                }
                 if (o[1]) { right++; act(pick(ms), "clap"); try { ui("reward"); } catch (e) { /* */ } } else { try { ui("nope"); } catch (e) { /* */ } }
                 await wait(rt, 0.5);
                 act(prof, o[1] ? "nod" : "facepalm");
                 await say(P.name, o[1] ? r.yes : r.no, PO());
                 if (rt.disposed) return null;
-                // (a wrong cuff comes off and goes where it belongs: he shows her once)
-                if (k === 0 && !o[1]) { putCuff("arm"); await wait(rt, 0.4); }
-                if (k === 2 && !o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); await wait(rt, 0.4); }
+                // (a wrong cuff comes off and goes where it belongs: she's shown once)
+                if (k === 0) { rest(); if (!o[1]) { putCuff("arm"); await wait(rt, 0.4); } rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 }; }
+                if (k === 1) { rest(); if (bulb) { bulb.removeFromParent(); bulb = null; } rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 }; }
+                if (k === 2) { rest(); if (pen) { pen.removeFromParent(); pen = null; } if (!o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); await wait(rt, 0.4); } }
             }
+            rest();
             KL.beat = "dummied";
             await wait(rt, 0.6);
             rt.faceTo = null;
@@ -358,7 +389,7 @@ export async function runClass(rt, id) {
         if (!rt.disposed) {
             d.screenTo = 0; d.graph = null; try { d.board.redraw(); } catch (e) { /* */ }
             for (const x of ms) { x.pose = { sit: true }; x.busy = false; }
-            rt.faceTo = null;
+            rt.faceTo = null; rt.lulu.obj.scale.y = 1;
             sit(rt, false); rt.lulu.obj.position.set(AT.aisle.x, 0, AT.aisle.z); rt.lulu.obj.rotation.y = Math.PI;
             // he packs up and goes out the way he came
             if (prof) walk(rt, prof, 5.4, 4.9, 1.6).then(() => { try { prof.p.obj.removeFromParent(); const i = rt.people.indexOf(prof); if (i >= 0) rt.people.splice(i, 1); if (rt.byId.prof === prof) delete rt.byId.prof; } catch (e) { /* */ } });
