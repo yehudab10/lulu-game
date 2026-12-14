@@ -91,7 +91,7 @@ export function tickLab(rt, dt) {
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
-        const k = u.t / 3.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
+        const k = u.t / 4.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
         m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.2; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
         if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
     }

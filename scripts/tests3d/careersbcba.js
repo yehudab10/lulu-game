@@ -187,7 +187,7 @@ module.exports = {
       await pickQ(qs[3]);
       for (let i = 0; i < 30 && await g(`${BW}.beat`) !== "done"; i++) { await next(); await t.frames(SHOTS ? 24 : 8); }
       await t.until(`${BWP}.beat === "done" && __lulu3d.ctx.dialogOpen`, "Mrs. Adler says how the day went", 30000);
-      await pic("done", 110);
+      await pic("done", 220);
       for (let i = 0; i < 40 && await g(`${BW}.on`); i++) { await next(); await t.frames(10); }
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled", 20000);
       await t.until(`!__interiors.room.people.some(p => /^bc/.test(p.id))`, "everyone has left the hall", 30000);
