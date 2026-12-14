@@ -39,18 +39,18 @@ CAST_LOOKS.mate = who => { const m = MATES[+who.split(":")[1] | 0]; return m ? {
 
 Object.assign(SHOTS, {
     // the small chair: the technician and the child on the rug, her on the chair at the right, watching
-    chair: () => (up() ? [[3.65, 2.3, -1.2], [3.4, 0.45, -4.2], 72] : [[3.75, 1.2, -2.35], [3.3, 0.45, -4.2], 58]),
+    chair: () => (up() ? [[3.6, 2.3, -1.2], [3.33, 0.45, -4.2], 72] : [[3.75, 1.45, -2.25], [3.3, 0.4, -4.2], 58]),
     // the parent meeting: the two of them behind the small table, both to the lens
-    meet: () => (up() ? [[4.35, 1.6, -1.6], [4.35, 0.95, -3.85], 56] : [[4.35, 1.25, -2.15], [4.35, 0.92, -3.85], 48]),
+    meet: () => (up() ? [[4.35, 1.6, -0.9], [4.38, 1.05, -3.85], 56] : [[4.35, 1.3, -1.45], [4.35, 1.1, -3.85], 48]),
     // on the phone
     phone: () => (up() ? [[3.15, 1.5, -1.7], [3.15, 1.12, -3.6], 50] : [[3.15, 1.3, -2.1], [3.15, 1.08, -3.6], 44]),
 });
 
 function phoneProp() {
     const g = new THREE.Group(); g.name = "Phone";
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.13, 0.014), new THREE.MeshStandardMaterial({ color: "#22303C", roughness: 0.4 }));
-    const scr = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.004), new THREE.MeshBasicMaterial({ color: "#9AD8F5" })); scr.position.z = 0.009;
-    g.add(body, scr); g.position.set(0, -0.5, 0.05);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.19, 0.022), new THREE.MeshStandardMaterial({ color: "#E63946", roughness: 0.4 }));
+    const scr = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.165, 0.004), new THREE.MeshBasicMaterial({ color: "#9AD8F5" })); scr.position.z = 0.012;
+    g.add(body, scr); g.position.set(0, -0.6, 0.05);      // (past her fist: it shows beside her ear)
     return g;
 }
 

@@ -44,16 +44,16 @@ Object.assign(SHOTS, {
     lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
     // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
     // (from the gap in the fence, inside the Lab: the two of them side by side facing the lens, the game in front of them)
-    rug: () => (up() ? [[3.05, 1.8, -1.95], [3.05, 0.42, -3.95], 62] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
+    rug: () => (up() ? [[3.2, 2.2, -1.1], [3.2, 0.45, -3.95], 64] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.5, 1.45, -2.75], [5.25, 0.85, -3.0], 54] : [[3.6, 1.15, -2.9], [5.3, 0.82, -3.02], 46]),
     // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
-    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.1, 1.15, -2.95], [4.3, 0.8, -4.9], 50]),
+    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.05, 1.35, -2.5], [4.3, 1.05, -4.9], 50]),
     // the "no": her on the rug and the child on the trampoline in one picture
-    noShot: () => (up() ? [[2.85, 2.15, -1.7], [2.8, 0.45, -4.4], 70] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
+    noShot: () => (up() ? [[2.8, 2.6, -0.5], [2.8, 0.5, -4.4], 76] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
     // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
     bye: () => (up() ? [[0.45, 1.5, -2.85], [3.1, 0.85, -2.8], 56] : [[1.4, 1.25, -2.85], [3.1, 0.85, -2.8], 52]),
     // Mrs. Adler on the very small chair
@@ -67,7 +67,7 @@ export function star(rt, at) {
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
-    m.position.set(at.x, at.y + 1.0, at.z + 0.1); m.userData = { t: 0, y0: at.y + 1.0 };
+    m.position.set(at.x, at.y + 0.95, at.z + 0.1); m.userData = { t: 0, y0: at.y + 0.95 };
     rt.add(m); (rt.data.stars || (rt.data.stars = [])).push(m);
     SE.stats.stars++;
     try { ui("reward"); } catch (e) { /* */ }
@@ -92,7 +92,7 @@ export function tickLab(rt, dt) {
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
         const k = u.t / 2.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
-        m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.3; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+        m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.2; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
         if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
     }
     const c = SE.cur;
