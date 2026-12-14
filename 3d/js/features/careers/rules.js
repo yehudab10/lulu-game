@@ -9,7 +9,7 @@ export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear(
 const days = ms => Math.floor(ms / DAY);
 
 /** A fresh save (f.careers). */
-export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, farm: cleanFarm(null) }; }
+export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, n: {}, farm: cleanFarm(null) }; }
 /** A save from disk, made safe: a missing or broken key = no roles (plan §4.7). */
 export function clean(raw) {
     const S = fresh();
@@ -28,6 +28,8 @@ export function clean(raw) {
     S.pl = ["off", "friends", "all"].includes(raw.pl) ? raw.pl : "off";
     S.showTitle = !!raw.showTitle;
     S.conv = num(raw.conv);
+    // (small counters a later role asks about: n.lawWins = her cases dismissed, for the bench)
+    for (const [k, v] of Object.entries(raw.n || {})) if (/^[a-zA-Z]{1,16}$/.test(k)) S.n[k] = Math.max(0, Math.min(1e6, num(v) | 0));
     S.farm = cleanFarm(raw.farm);
     return S;
 }

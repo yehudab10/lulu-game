@@ -163,12 +163,12 @@ function caseDef(call, town, dice, onDone) {
     };
 }
 /** A beat of the scene (tests / pictures can stretch them: LW.force.slow). */
-const pause = s => new Promise(r => setTimeout(r, s * 1000 * (LW.force.slow || 1)));
+export const pause = s => new Promise(r => setTimeout(r, s * 1000 * (LW.force.slow || 1)));
 /** A comic WORD held on the picture for a beat (OBJECTION! · DISMISSED! · FINED! · GUILTY!): drawn letters, not a box.
  *  It sits in the clear space ABOVE the head of whoever the shot is on (never over a face): the head's top is found on
  *  the screen and the word goes above it; a head too near the top of the picture puts the word beside it instead. */
 const _hv = new THREE.Vector3(), _hb = new THREE.Box3();
-function word(text, color, secs, over = null) {
+export function word(text, color, secs, over = null) {
     try {
         let top = 24, left = 50;
         const cam = ctx.view && ctx.view.camera;
@@ -201,6 +201,7 @@ INDOOR[ID] = async function lawShift(rt, r, o) {
     const def = C.addCase(caseDef(call, town, dice, (v, qs) => {
         // the hearing is over (played or skipped): the result is hers; the pay is said back in the lobby
         LW.last = { v, qs, case: call.id }; LW.stats.hearings++;
+        if (v === "well") { const s = S(); s.n = s.n || {}; s.n.lawWins = (s.n.lawWins | 0) + 1; }      // (ten of these and the bench will look at her: roles/judge.js)
         if (S().shift && S().shift.role === ID) pushResult(v === "bad" ? "bad" : v);
         LW.active = false; LW.pending = true;
         setTimeout(settle, 2500);                     // (the lobby's own soft cut first; settle() is safe to call twice)
