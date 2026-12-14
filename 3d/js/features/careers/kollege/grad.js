@@ -106,7 +106,8 @@ async function ceremony({ prog, sp }) {
                 if (m < 0.12 || R.t > 7) { o.position.x = her.x; o.position.z = her.z; R.phase = "stand"; }
                 else { const v = Math.min(m, 2.4 * dt); o.position.x += dx / m * v; o.position.z += dz / m * v; me.face(o.position.x + dx, o.position.z + dz, dt, 10); me.update(dt, { walk: 2.4 }); }
             } else {
-                me.face(regAt.x, regAt.z, dt, 9);
+                // (turned to the Registrar — toward the street, so toward the lens — eased, then held)
+                { const want = Math.atan2(regAt.x - o.position.x, regAt.z - o.position.z); let d = want - o.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; o.rotation.y += d * Math.min(1, dt * 8); if ("h" in F) F.h = o.rotation.y; }
                 me.update(dt, { talk: false, cheer: !!R.cheer });
             }
             F.pos.set(o.position.x, 0, o.position.z);

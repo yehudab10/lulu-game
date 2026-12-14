@@ -272,7 +272,7 @@ function build(rt) {
     col("table", T.x - 1.05, T.x + 1.05, T.z, T.z + 0.65);
     // (the Registrar's counter is part of the room to the camera, like a wall: a counter that fades away leaves her standing
     //  in the open with nothing between them)
-    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter");
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter" || name === "table");      // (…and the front table: the practice is played ON it)
     // the toy bin on the table (kept as its own things: the class uses them)
     const bin = new THREE.Group(); bin.name = "ToyBin";
     const binM = rt.own(new THREE.MeshStandardMaterial({ color: "#3A86C8", roughness: 0.6 }));
