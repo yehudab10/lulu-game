@@ -112,7 +112,7 @@ module.exports = {
       await useHot("super"); await pickOpt(/My sessions \(/); await pickOpt(/Start my shift/);
       if (!await held2("hello", 40000)) { console.log("    session: " + JSON.stringify(await g(`({ se: { on: ${SE}.on, beat: ${SE}.beat }, shift: ${D}.S().shift && ${D}.S().shift.role, blocked: ${D}.blocked("bt"), dlg: ctx.dialogOpen, text: (document.querySelector("#dialog") || {}).textContent || "", people: ${R}.people.map(p => p.id + ":" + p.p.obj.position.x.toFixed(1) + "," + p.p.obj.position.z.toFixed(1) + (p.post ? "*" : "")).join(" "), log: ${D}.K.log.slice(-3) })`))); return null; }
       const A = await g(`(() => { const rt = ${R}, k = rt.byId.btKid, p = rt.byId.btParent, s = rt.byId.btSib; return { kid: k ? [+k.p.obj.position.x.toFixed(1), +k.p.obj.position.z.toFixed(1), !!k.pose.sit] : null, parent: !!p, sib: !!s, top: ctx.clothes.current().top, lock: rt.lock }; })()`);
-      if (pics) t.check(`the family arrived: the child is on the rug at their game, a parent and a brother / sister came too; her polo is on — ${JSON.stringify(A)}`, A.kid && A.kid[2] && Math.abs(A.kid[0] - 3.45) < 0.3 && A.parent && A.sib && A.top === "bt_polo" && A.lock);
+      if (pics) t.check(`the family arrived: the child is on the rug at their game, a parent and a brother / sister came too; her polo is on — ${JSON.stringify(A)}`, A.kid && A.kid[2] && Math.abs(A.kid[0] - 2.75) < 0.3 && A.parent && A.sib && A.top === "bt_polo" && A.lock);
       await t.frames(SHOTS ? 60 : 4);
       await pic("arrive");
       await next();                                   // hello
@@ -134,11 +134,15 @@ module.exports = {
       const asks = await g(`ctx.careers.debug.ROLES.bt.calls.find(c => c.id === ${JSON.stringify(child)}).asks`);
       const o5 = await opts(160);
       if (pics) t.check(`THE TALLY — the stars she saw: ${await g(`${SE}.stats.stars`)} popped, ${asks} to count (${JSON.stringify(o5)})`, await g(`${SE}.beat`) === "tally" && o5.some(x => x.includes(String(asks))));
+      if (pics) t.check("the clipboard is a DRAWN thing on the picture: the session's data sheet, the tally box still empty", await t.L(`!!document.querySelector("canvas.careers-clip")`) && await g(`ctx.careers.debug.session.CLIP.st.tally === null`));
       await pic("tally");
       await pickText(picks[4] === "well" ? `✏️ ${asks}` : picks[4] === "okay" ? `✏️ ${Math.max(1, asks - 1)}` : `✏️ ${asks + 3}`);
       for (let i = 0; i < 12 && !await hasOpts(); i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
+      if (pics) t.check(`her tally marks are on the sheet (${await g(`ctx.careers.debug.session.CLIP.st.tally`)})`, await g(`ctx.careers.debug.session.CLIP.st.tally`) === asks);
       await pic("note");
       await pickText(await optOf(child, "note", picks[5]));
+      await t.frames(SHOTS ? 40 : 6);
+      if (pics) { t.check("…and the note, in her handwriting, with Mrs. Adler's tick", await g(`(() => { const c = ctx.careers.debug.session.CLIP.st; return !!c && c.note.length > 10 && c.tick === "well"; })()`)); await pic("note-written", 10); }
       for (let i = 0; i < 20 && await g(`${SE}.beat`) !== "bye"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
       t.check("the family goes home", await g(`${SE}.beat`) === "bye");
       await t.frames(SHOTS ? 50 : 6);

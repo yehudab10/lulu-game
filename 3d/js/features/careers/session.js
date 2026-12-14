@@ -35,13 +35,16 @@ Object.assign(SHOTS, {
     // the whole corner from the hall: the rug, the two of them, the bench with the parent, Mrs. Adler on her chair
     lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
     // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
-    rug: () => (up() ? [[2.95, 1.25, -1.35], [3.0, 0.62, -3.8], 50] : [[2.95, 0.95, -1.75], [3.0, 0.5, -3.8], 42]),
+    // (from the gap in the fence, inside the Lab: the two of them side by side facing the lens, the game in front of them)
+    rug: () => (up() ? [[3.2, 1.75, -2.05], [3.2, 0.3, -3.95], 60] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
-    tramp: () => (up() ? [[3.5, 1.5, -2.6], [2.1, 0.85, -4.6], 56] : [[3.6, 1.25, -2.9], [2.2, 0.7, -4.6], 44]),
+    // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
+    tramp: () => (up() ? [[3.0, 1.5, -2.7], [2.3, 0.85, -4.8], 62] : [[3.3, 1.25, -3.0], [2.4, 0.75, -4.85], 50]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
     // Mrs. Adler on the very small chair
-    adler: () => (up() ? [[3.2, 1.3, -3.2], [4.7, 0.75, -4.8], 50] : [[3.3, 1.05, -3.5], [4.7, 0.6, -4.8], 42]),
+    // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
+    adler: () => (up() ? [[3.45, 1.0, -3.1], [4.55, 0.2, -4.8], 56] : [[2.9, 0.95, -3.6], [4.1, 0.55, -4.8], 44]),
 });
 
 // ── small props ──
@@ -132,11 +135,11 @@ INDOOR[ID] = async function session(rt, r, o) {
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
         cast.push(kid, parent, sib);
-        props = gameProps(rt, call.game, AT.kid.x + 0.75, AT.kid.z - 0.1);
+        props = gameProps(rt, call.game, GAME.x, GAME.z);
         const PA = { person: parent, emoji: "🙂", color: "#7B6FA6" };
         walk(rt, parent, [[2.9, -2.1], [4.9, -2.2], [5.0, AT.parentSeat.z]], 1.5).then(() => { parent.p.obj.position.set(AT.parentSeat.x, 0.02, AT.parentSeat.z); parent.p.obj.rotation.y = AT.parentSeat.ry; parent.pose = { sit: true }; });
-        walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: AT.kid.x, z: AT.kid.z });
-        await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [AT.kid.x + 0.35, AT.kid.z]], 2.4, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 });
+        walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: KID.x, z: KID.z });
+        await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x, z: KID.z + 3 });
         if (rt.disposed) return;
         kid.p.obj.position.y = -0.36; kid.pose = { sit: true };                 // (down on the rug, at the game)
         SE.beat = "hello";
@@ -151,8 +154,8 @@ INDOOR[ID] = async function session(rt, r, o) {
         SE.beat = "join"; shot(rt, "lab");
         const j = await choose("LULU", `${NAME} is busy. You:`, call.join, ME, "join"); qs.push(j.q);
         if (rt.disposed) return;
-        if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
-        me.obj.position.set(AT.her.x, 0, AT.her.z); rt.data.luluY = -0.38; rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true };
+        if (!SE.force.fast) await rt.walkTo(HER.x, HER.z, 4);
+        me.obj.position.set(HER.x, 0, HER.z); rt.data.luluY = -0.38; rt.faceTo = { x: 3.05, z: -2.3 }; rt.luluPose = { sit: true };
         cur.onRug = true;
         shot(rt, "rug");
         act(kid, j.q === "well" ? "clap" : "look"); try { me.act(j.q === "bad" ? "shrug" : "nod"); } catch (e) { /* */ }
@@ -166,7 +169,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         if (rt.disposed) return;
         try { me.act("show"); } catch (e) { /* */ }
         await wait(rt, 0.45);
-        if (of.pick === "bubbles") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25);
+        if (of.pick === "bubbles") bubbles(rt, 3.2, 0.95, -3.7);
         kid.pose = { sit: true, cheer: true };
         if (of.q === "well") pop();
         await wait(rt, 0.8);
@@ -183,7 +186,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         await wait(rt, 0.6);
         if (te.q === "well") { try { rt.bubble("…", me.obj, 1.3); } catch (e) { /* */ } await wait(rt, 1.2); }
         if (te.q !== "bad") pop(); else act(kid, "give");
-        if (of.pick === "bubbles" && te.q !== "bad") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25, 7);
+        if (of.pick === "bubbles" && te.q !== "bad") bubbles(rt, 3.2, 0.95, -3.7, 7);
         await wait(rt, 0.6);
         await say(UP, te.say, KID());
         if (rt.disposed) return;
@@ -197,13 +200,13 @@ INDOOR[ID] = async function session(rt, r, o) {
         try { rt.bubble("No.", kid.p.obj, 1.6); } catch (e) { /* */ }
         await wait(rt, 0.9);
         shot(rt, "tramp");
-        await walk(rt, kid, [[AT.tramp.x + 0.75, AT.tramp.z + 0.5]], 2.0, { x: AT.her.x, z: AT.her.z });
+        await walk(rt, kid, [[AT.tramp.x + 0.75, AT.tramp.z + 0.5]], 2.0, { x: HER.x, z: HER.z });
         kid.p.obj.position.set(AT.tramp.x, 0.27, AT.tramp.z); kid.pose = { cheer: true }; cur.bounce = true; cur.bt = 0; cur.lastPh = 0; cur.count = 0;
         const no = await choose("LULU", `${NAME} said no, and went to the trampoline. You:`, call.no, ME, "no"); qs.push(no.q);
         if (rt.disposed) return;
         // she goes over and counts the bounces out loud
         rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
-        if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.05, AT.tramp.z + 0.75, 4);
+        if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.05, AT.tramp.z - 0.1, 4);
         rt.faceTo = { x: AT.tramp.x, z: AT.tramp.z };
         try { me.act("clap"); } catch (e) { /* */ }
         SE.beat = "bounce";
@@ -214,37 +217,41 @@ INDOOR[ID] = async function session(rt, r, o) {
         // back to the rug, by their own choice; the rest of the asks she'll have to count happen here
         cur.bounce = false; kid.pose = {}; kid.p.obj.position.set(AT.tramp.x + 0.75, 0, AT.tramp.z + 0.5);
         shot(rt, "lab");
-        walk(rt, kid, [[AT.kid.x + 0.35, AT.kid.z]], 1.9, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[KID.x, KID.z]], 1.9, { x: KID.x, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
         rt.faceTo = null;
-        if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
-        me.obj.position.set(AT.her.x, 0, AT.her.z); rt.data.luluY = -0.38; rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true }; cur.onRug = true;
+        if (!SE.force.fast) await rt.walkTo(HER.x, HER.z, 4);
+        me.obj.position.set(HER.x, 0, HER.z); rt.data.luluY = -0.38; rt.faceTo = { x: 3.05, z: -2.3 }; rt.luluPose = { sit: true }; cur.onRug = true;
         shot(rt, "rug");
         SE.beat = "play";
         await wait(rt, 0.6);
-        while (stars < call.asks && !rt.disposed) { pop(); if (of.pick === "bubbles") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25, 5); await wait(rt, 0.95); }
+        while (stars < call.asks && !rt.disposed) { pop(); if (of.pick === "bubbles") bubbles(rt, 3.2, 0.95, -3.7, 5); await wait(rt, 0.95); }
         if (rt.disposed) return;
 
         // 5 · THE TALLY: how many stars did she see? (the tablet has a view on this)
         SE.beat = "tally"; shot(rt, "adler");
         try { rt.bubble(pickOf(L.tablet, dice), adler.p.obj, 2.6); act(adler, "facepalm"); } catch (e) { /* */ }
         await wait(rt, 1.2);
+        clip({ emoji: call.emoji, name: NAME, age: call.age, goal: call.goal[1].replace(/^Page one, in pencil: /, ""), tally: null, real: null, note: "", tick: null });
         const n = stars, counts = [O2(n, "well"), O2(Math.max(1, n - 1), "okay"), O2(n + 3, "bad")];
         try { me.act("write"); } catch (e) { /* */ }
         const ta = await choose("Mrs. Adler", `Paper, then. How many times did ${NAME} ask all on their own?`, counts, AD, "tally"); qs.push(ta.q);
         if (rt.disposed) return;
+        clip({ tally: +ta.t.replace(/\D/g, ""), real: n }); try { ui("pick"); } catch (e) { /* */ }
         await say("Mrs. Adler", ta.q === "well" ? `${n}. I counted ${n} too. We agree. That's called IOA. Don't worry about it.` : ta.q === "okay" ? `Close. I had ${n}. One got past you. They do that.` : `I had ${n}. You were watching the bubbles. I understand. Watch ${NAME}.`, AD);
         if (rt.disposed) return;
 
-        // 6 · THE NOTE
-        SE.beat = "note"; shot(rt, "rug");
+        // 6 · THE NOTE (she writes it on the same sheet)
+        SE.beat = "note";
         try { me.act("write"); } catch (e) { /* */ }
         const nt = await choose("LULU", "The session note:", call.note, ME, "note"); qs.push(nt.q);
         if (rt.disposed) return;
+        clip({ note: nt.t.replace(/^\S+\s/, "").replace(/^"|"$/g, ""), tick: nt.q }); try { ui("pick"); } catch (e) { /* */ }
         shot(rt, "adler"); act(adler, nt.q === "well" ? "nod" : nt.q === "okay" ? "look" : "sigh");
         await say("Mrs. Adler", nt.say, AD);
         if (rt.disposed) return;
 
         // THE END: the family goes home; how it went
+        clip(null);
         const q = sessionQ(qs);
         SE.beat = "bye"; shot(rt, "lab");
         rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = { x: 0.3, z: -4.9 };
@@ -263,7 +270,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         await say("Mrs. Adler", L.fieldwork(s.n.btSessions), AD, 1.8);
     } catch (e) { console.error("[careers] session", e); }
     finally {
-        SE.on = false; SE.beat = ""; SE.cur = null; K.indoor = false;
+        SE.on = false; SE.beat = ""; SE.cur = null; K.indoor = false; clip(null);
         if (props) props.removeFromParent();
         for (const c of cast) if (rt.people.includes(c) && !c.post) gone(rt, c);
         if (!rt.disposed) { rt.luluPose = null; rt.data.luluY = null; rt.lulu.obj.position.y = 0; rt.faceTo = null; rt.lock = false; if (rt.data.tramp) { const m = rt.data.tramp.getObjectByName("mat"); if (m) m.position.y = 0.25; } }
@@ -272,8 +279,64 @@ INDOOR[ID] = async function session(rt, r, o) {
         if (s2 && s2.role === ID) endShift(s2.back ? "done" : "walked");
     }
 };
+// ── THE CLIPBOARD (drawn, not a text box): the session's data sheet — the child's name, the plan's one line, her tally
+// marks, the note in her handwriting, Mrs. Adler's tick. It sits in the clear part of the picture beside / above
+// Mrs. Adler while the tally and the note are done (pointer-events: none — it is part of the scene, like a held prop).
+const CLIP = { el: null, st: null };
+function wrap(g, text, x, y, w, lh) { let line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
+function drawClip(st) {
+    const cv = CLIP.el, g = cv.getContext("2d"), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    // the board, the paper, the clip
+    g.fillStyle = "#8D6E4B"; g.beginPath(); g.roundRect(6, 14, W - 12, H - 20, 16); g.fill();
+    g.fillStyle = "#6E5437"; g.beginPath(); g.roundRect(6, H - 22, W - 12, 16, 8); g.fill();
+    g.fillStyle = "#FFFDF5"; g.fillRect(26, 44, W - 52, H - 76);
+    g.fillStyle = "#B0B8C4"; g.beginPath(); g.roundRect(W / 2 - 62, 4, 124, 50, 10); g.fill();
+    g.fillStyle = "#8A93A0"; g.beginPath(); g.roundRect(W / 2 - 40, 0, 80, 22, 8); g.fill();
+    const INK = "#2B2440", PEN = "#1F4E8C", x0 = 44, w = W - 88;
+    g.textBaseline = "middle"; g.textAlign = "left";
+    g.fillStyle = "#00897B"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("SESSION DATA", x0, 84);
+    g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
+    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
+    g.fillStyle = "#6B6257"; g.font = "600 17px Fredoka, Arial, sans-serif";
+    let y = wrap(g, "Page 1 of 11: " + st.goal, x0, 156, w, 21) + 8;
+    // the tally: ruled box, her strokes (the fifth crosses the four)
+    g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Asked all on their own:", x0, y); y += 16;
+    g.strokeStyle = "#B8B2A2"; g.lineWidth = 2; g.strokeRect(x0, y, w, 62);
+    if (st.tally != null) {
+        g.strokeStyle = PEN; g.lineWidth = 5; g.lineCap = "round";
+        for (let i = 0; i < st.tally; i++) {
+            const grp = Math.floor(i / 5), k = i % 5, bx = x0 + 18 + grp * 78;
+            if (k < 4) { g.beginPath(); g.moveTo(bx + k * 13, y + 12); g.lineTo(bx + k * 13 - 2, y + 50); g.stroke(); }
+            else { g.beginPath(); g.moveTo(bx - 8, y + 44); g.lineTo(bx + 47, y + 18); g.stroke(); }
+        }
+        g.fillStyle = PEN; g.font = "900 30px Fredoka, Arial, sans-serif"; g.textAlign = "right"; g.fillText(String(st.tally), x0 + w - 12, y + 32); g.textAlign = "left";
+        if (st.real != null && st.real !== st.tally) { g.fillStyle = "#C62828"; g.font = "italic 800 20px Fredoka, Arial, sans-serif"; g.fillText(`${st.real}, M.A.`, x0 + w - 100, y + 78); }
+    } else { g.fillStyle = "#C9C3B4"; g.font = "900 34px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("?", x0 + w / 2, y + 33); g.textAlign = "left"; }
+    y += 96;
+    // the note: ruled lines, her handwriting
+    g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Session note:", x0, y); y += 12;
+    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0, y + 26 + k * 28); g.lineTo(x0 + w, y + 26 + k * 28); g.stroke(); }
+    if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
+    if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+}
+function clip(patch) {
+    try {
+        if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
+        if (!CLIP.el) {
+            const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
+            const upR = innerHeight > innerWidth;
+            cv.style.cssText = `position:fixed;z-index:40;pointer-events:none;${upR ? "left:50%;top:8.5%;height:41vh;transform:translateX(-50%) rotate(-2deg)" : "left:15%;top:2.5%;height:60vh;transform:rotate(-3deg)"};filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s`;
+            document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
+            requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });
+        }
+        Object.assign(CLIP.st, patch); drawClip(CLIP.st);
+    } catch (e) { /* no document */ }
+}
+/** Where the two of them sit on the rug (side by side, facing the hall: the lens), and the game in front of them. */
+const KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
 const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));
 
-export const sessionDebug = { SE, sessionQ, tickLab };
+export const sessionDebug = { SE, sessionQ, tickLab, CLIP };
