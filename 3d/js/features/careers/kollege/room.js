@@ -9,6 +9,7 @@ import { defineInterior } from "../../interiors/engine.js";
 import { canvasPlane } from "../../interiors/fx.js";
 import { bakeBoxes } from "../../interiors/dress.js";
 import { MATES, L } from "./data.js";
+import { SWITCH } from "../data.js";
 
 export const ROOM_ID = "kollege";
 export const W = 12, D = 12, WALL = 3.7;
@@ -23,6 +24,8 @@ export const AT = {
     prof: { x: 2.7, z: 4.95, ry: Math.PI }, lectern: { x: 3.55, z: 4.55 },
     boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
+    // the skills corner (front left): the practice dummy on his stool, the stand with the dial + his chart, where she stands
+    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 },
     // THE LEARNING LAB: the corner right of the door (x 1.3 … 5.8, z −5.5 … −2.5) — a rug, a trampoline, the toy shelf,
     // a small table, the supervisor's very small chair; the waiting bench along the wall is where a parent hovers
     lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
@@ -115,6 +118,34 @@ export function drawSlide(g, w, h, s) {
 /** Where the graph sits on the chalkboard's canvas (0 … 1 across): klass.js stands her at the dot she's plotting. */
 export const GRAPH = { x0: 0.37, x1: 0.61 };
 /** The chalkboard: empty (an old half-wiped lesson), or the graph she's plotting. st = { title, days, max, dots: [{ v, ok }] } */
+/** The big dial on the stand: a white face, ticks, a red needle at v (0…1); `read` is written under the pin once she's read it. */
+export function drawDial(g, w, h, v, read) {
+    g.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, R = w * 0.47;
+    g.fillStyle = "#8A93A0"; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#FFFDF5"; g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.fill();
+    const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+    g.strokeStyle = INK; g.lineCap = "round";
+    for (let i = 0; i <= 30; i++) { const a = A0 + (A1 - A0) * i / 30, big = i % 5 === 0, r0 = R * (big ? 0.68 : 0.76), r1 = R * 0.84; g.lineWidth = w * (big ? 0.014 : 0.007); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
+    g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${w * 0.07}px Fredoka, Arial, sans-serif`;
+    [0, 60, 120, 180, 240, 300].forEach((n, i) => { const a = A0 + (A1 - A0) * i / 5; g.fillText(String(n), cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55); });
+    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.1}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.5); }
+    const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, v));
+    g.strokeStyle = "#D62828"; g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); g.lineTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, w * 0.035, 0, Math.PI * 2); g.fill();
+}
+/** His chart: a clipboard page with ruled rows; `rows` are what she has written (her blue pen). */
+export function drawChart(g, w, h, rows) {
+    g.fillStyle = "#8D6E4B"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#FFFDF5"; g.fillRect(w * 0.06, h * 0.07, w * 0.88, h * 0.88);
+    g.fillStyle = "#B0B8C4"; g.fillRect(w * 0.36, 0, w * 0.28, h * 0.09);
+    g.fillStyle = BAR; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${h * 0.07}px Fredoka, Arial, sans-serif`; g.fillText("CHART · MR. FELT", w * 0.11, h * 0.16);
+    g.fillStyle = "#8A8296"; g.font = `700 ${h * 0.045}px Fredoka, Arial, sans-serif`; g.fillText("TIME      WHAT      WHO", w * 0.11, h * 0.25);
+    g.strokeStyle = "#D9D4C7"; g.lineWidth = h * 0.006;
+    for (let k = 0; k < 6; k++) { const y = h * (0.36 + k * 0.1); g.beginPath(); g.moveTo(w * 0.1, y); g.lineTo(w * 0.9, y); g.stroke(); }
+    g.fillStyle = "#1F4E8C"; g.font = `italic 600 ${h * 0.062}px Georgia, 'Times New Roman', serif`;
+    rows.forEach((t, k) => g.fillText(t, w * 0.12, h * (0.32 + k * 0.1)));
+}
 export function drawBoard(g, w, h, st) {
     g.fillStyle = "#234A3C"; g.fillRect(0, 0, w, h);
     g.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 9; i++) g.fillRect((i * 173) % w, (i * 97) % h, w * 0.22, h * 0.07);
@@ -277,6 +308,43 @@ function build(rt) {
     box(WOOD, T.x - 1.0, T.x + 1.0, 0.72, 0.77, T.z + 0.05, T.z + 0.6);
     for (const [x, z] of [[-0.92, 0.1], [0.92, 0.1], [-0.92, 0.55], [0.92, 0.55]]) box(WOOD_D, T.x + x - 0.04, T.x + x + 0.04, 0, 0.72, T.z + z - 0.04, T.z + z + 0.04);
     col("table", T.x - 1.05, T.x + 1.05, T.z, T.z + 0.65);
+    // ── THE SKILLS CORNER (nursing: klass.js › kind "dummy"): a cloth practice dummy on a stool, a rolling stand with
+    //    the big dial and his chart. He is part of the room: everyone in the hall sees him where he is. ──
+    if (SWITCH.nursing) {
+        const Dm = AT.dummy, g = new THREE.Group(); g.name = "Dummy";
+        const cloth = M("#E8D9BC"), seam = M("#B79F78"), gown = M("#9CC5D8");
+        const part = (geo, mat, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(rt.own(geo), mat); m.position.set(x, y, z); m.rotation.x = rx; m.rotation.z = rz; g.add(m); return m; };
+        box(WOOD_D, Dm.x - 0.2, Dm.x + 0.2, 0.52, 0.58, Dm.z - 0.2, Dm.z + 0.2);                                   // the stool
+        for (const [dx, dz] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) box(WOOD_D, Dm.x + dx - 0.025, Dm.x + dx + 0.025, 0, 0.52, Dm.z + dz - 0.025, Dm.z + dz + 0.025);
+        part(new THREE.CapsuleGeometry(0.2, 0.34, 6, 14), gown, 0, 0.95, 0);                                       // his body, in a gown
+        part(new THREE.SphereGeometry(0.2, 18, 14), cloth, 0, 1.46, 0);                                            // his head
+        part(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 10), cloth, 0, 1.24, 0);
+        part(new THREE.CapsuleGeometry(0.065, 0.3, 4, 10), cloth, -0.27, 1.0, 0.06, 0.2, 0.12);                     // his right arm, hanging
+        part(new THREE.CapsuleGeometry(0.065, 0.3, 4, 10), cloth, 0.3, 1.0, 0.1, -0.5, -0.5);                       // his left arm, held out for the cuff
+        part(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), cloth, -0.11, 0.6, 0.2, Math.PI / 2 - 0.15);             // legs, over the stool's edge
+        part(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), cloth, 0.11, 0.6, 0.2, Math.PI / 2 - 0.15);
+        part(new THREE.CapsuleGeometry(0.07, 0.28, 4, 10), cloth, -0.11, 0.33, 0.4); part(new THREE.CapsuleGeometry(0.07, 0.28, 4, 10), cloth, 0.11, 0.33, 0.4);
+        // a stitched face: two button eyes, a sewn smile; a name tag
+        const eye = M("#3B2F2F");
+        for (const dx of [-0.07, 0.07]) part(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 12), eye, dx, 1.5, 0.185, Math.PI / 2);
+        const smile = part(new THREE.TorusGeometry(0.06, 0.008, 6, 14, Math.PI), seam, 0, 1.43, 0.188); smile.rotation.z = Math.PI;
+        const tag = canvasPlane(rt.set, 0.2, 0.09, (c, w, h) => { c.fillStyle = "#FFFDF5"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7A1F2B"; c.lineWidth = h * 0.08; c.strokeRect(0, 0, w, h); c.fillStyle = "#2B2440"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${h * 0.5}px Fredoka, Arial, sans-serif`; c.fillText("MR. FELT", w / 2, h * 0.54); }, { px: 256 });
+        tag.mesh.position.set(-0.07, 1.06, 0.205); g.add(tag.mesh);
+        // the cuff: hidden until she puts it somewhere (klass.js moves it: his arm · his ankle · his head)
+        const cuff = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.095, 0.095, 0.13, 14, 1, true)), rt.own(new THREE.MeshStandardMaterial({ color: "#2F5D9B", roughness: 0.8, side: THREE.DoubleSide })));
+        cuff.visible = false; cuff.name = "cuff"; g.add(cuff);
+        g.position.set(Dm.x, 0, Dm.z); g.rotation.y = Dm.ry; rt.add(g);
+        rt.data.dummy = g; rt.data.cuff = cuff;
+        col("dummy", Dm.x - 0.3, Dm.x + 0.3, Dm.z - 0.3, Dm.z + 0.45);
+        // the stand: a pole on a base, the big dial, his chart on a clip under it
+        const St = AT.dial;
+        box("#9AA0AA", St.x - 0.2, St.x + 0.2, 0, 0.05, St.z - 0.2, St.z + 0.2); box("#B0B8C4", St.x - 0.025, St.x + 0.025, 0.05, 1.75, St.z - 0.025, St.z + 0.025);
+        const dial = canvasPlane(rt.set, 0.62, 0.62, (c, w, h) => drawDial(c, w, h, rt.data.dialV || 0, rt.data.dialRead || ""), { px: 384 });
+        dial.mesh.material.transparent = true; dial.mesh.position.set(St.x, 1.95, St.z - 0.05); dial.mesh.rotation.y = St.ry; rt.add(dial.mesh);
+        const chart = canvasPlane(rt.set, 0.5, 0.66, (c, w, h) => drawChart(c, w, h, rt.data.chartRows || []), { px: 512 });
+        chart.mesh.position.set(St.x, 1.2, St.z - 0.05); chart.mesh.rotation.y = St.ry; rt.add(chart.mesh);
+        rt.data.dial = dial; rt.data.chart = chart; rt.data.dialV = 0; rt.data.dialTo = 0;
+    }
     // (the Registrar's counter is part of the room to the camera, like a wall: a counter that fades away leaves her standing
     //  in the open with nothing between them)
     // ── THE LEARNING LAB (the technician's sessions: ../session.js) ──

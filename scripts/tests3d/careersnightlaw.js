@@ -94,7 +94,7 @@ module.exports = {
       for (let i = 0; i < 240 && await g(`${KL}.on`); i++) {
         if (await hasOpts()) {
           if (pics && !shot) { shot = true; await shots("hands", 30); }
-          const k = await g(`(() => { const C = ${KD}.CLASSES[${JSON.stringify(cls)}]; const vis = [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent); const box = (document.querySelector("#dialog") || {}).textContent || ""; for (const r of C.rounds) { if (!box.includes(r.ask.slice(0, 24))) continue; const a = r.opts.find(x => x[1])[0].replace(/^\\S+\\s/, "").slice(0, 16); if (vis.some(v => v.includes(a))) return a; } return null; })()`);
+          const k = await g(`(() => { const C = ${KD}.CLASSES[${JSON.stringify(cls)}]; const vis = [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent); const az = x => String(x).replace(/[^a-zA-Z]/g, ""), box = az((document.querySelector("#dialog") || {}).textContent); for (const r of C.rounds) { if (!box.includes(az(r.ask).slice(0, 18))) continue; const a = r.opts.find(x => x[1])[0].replace(/^\\S+\\s/, "").slice(0, 16); if (vis.some(v => v.includes(a))) return a; } return null; })()`);
           await pickText(k); await t.until(`!document.querySelector("#dialog .opt")`, "the pick is taken", 20000);
         } else await next();
         await t.frames(6);

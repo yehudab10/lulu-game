@@ -37,6 +37,8 @@ export const SHOTS = {
     faces: () => (up() ? [[-5.3, 2.3, 3.7], [0.5, 0.35, 0.4], 70] : [[-5.4, 1.85, 3.4], [0.7, 0.8, 0.5], 50]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
+    // the skills corner: the dummy on his stool on the left, her beside him, the dial + his chart between them
+    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.9, 1.6, 2.9], [-4.15, 1.2, 4.95], 52]),
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
@@ -101,6 +103,9 @@ export function bubbles(rt, x, y, z, n = 11) {
     (rt.data.bubbles || (rt.data.bubbles = [])).push(...list);
 }
 export function tickRoom(rt, dt) {
+    // the big dial's needle eases to where it's been sent (the nursing class: kind "dummy")
+    const d = rt.data;
+    if (d.dial && (Math.abs((d.dialTo || 0) - (d.dialV || 0)) > 0.003 || d.dialDirty)) { d.dialV = (d.dialV || 0) + ((d.dialTo || 0) - (d.dialV || 0)) * Math.min(1, dt * 3.5); d.dialDirty = false; try { d.dial.redraw(); } catch (e) { /* */ } }
     const B = rt.data.bubbles;
     if (!B || !B.length) return;
     for (let i = B.length - 1; i >= 0; i--) {
@@ -275,6 +280,39 @@ export async function runClass(rt, id) {
             KL.beat = "practiced"; rt.faceTo = null;
             if (mate && home) { walk(rt, mate, 0.55, AT.rows[0], 1.6).then(() => { mate.p.obj.position.set(home.x, home.y, home.z); mate.p.obj.rotation.y = 0; mate.pose = { sit: true }; mate.busy = false; }); }
             await goTo(rt, AT.aisle.x, AT.aisle.z, -Math.PI / 2); sit(rt, true); shot(rt, "room");
+        } else if (C.kind === "dummy") {
+            // 🩺 THE SKILLS CORNER: she goes up to the practice dummy — the cuff, the dial, his chart (her hands, three times)
+            const DU = C.dummy, cuff = d.cuff;
+            const CUFF = { arm: [0.3, 1.02, 0.1, -0.5, -0.5], ankle: [0.11, 0.24, 0.4, 0, 0], head: [0, 1.6, 0, 0, 0] };
+            sit(rt, false); me.obj.position.set(AT.aisle.x, 0, AT.aisle.z);
+            d.screenTo = 0; d.chartRows = []; d.chart.redraw(); d.dialRead = ""; d.dialTo = 0; if (cuff) cuff.visible = false;
+            await goTo(rt, AT.aisle.x, 3.4, null); await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.dummyHer.x, AT.dummyHer.z, null);
+            rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 };                // (three-quarters to the lens, the dummy at her side)
+            shot(rt, "dummy");
+            for (const [k, r] of C.rounds.entries()) {
+                KL.beat = "dummy" + (k + 1);
+                const o = await answer(r, k);
+                if (rt.disposed) return null;
+                luluAct(rt, k === 2 ? "write" : "reach"); try { ui("pick"); } catch (e) { /* */ }
+                await wait(rt, 0.4);
+                if (k === 0 && cuff) { const c = CUFF[o[2]] || CUFF.arm; cuff.position.set(c[0], c[1], c[2]); cuff.rotation.set(c[3], 0, c[4]); cuff.scale.setScalar(o[2] === "head" ? 2.2 : o[2] === "ankle" ? 0.95 : 1); cuff.visible = true; }
+                if (k === 1) { d.dialTo = 0.62; await wait(rt, 0.9); d.dialTo = o[1] ? DU.v : 0; await wait(rt, 0.9); if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; } }
+                if (k === 2 && o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); }
+                if (o[1]) { right++; act(pick(ms), "clap"); try { ui("reward"); } catch (e) { /* */ } } else { try { ui("nope"); } catch (e) { /* */ } }
+                await wait(rt, 0.5);
+                act(prof, o[1] ? "nod" : "facepalm");
+                await say(P.name, o[1] ? r.yes : r.no, PO());
+                if (rt.disposed) return null;
+                // (a wrong cuff comes off and goes where it belongs: he shows her once)
+                if (k === 0 && !o[1] && cuff) { const c = CUFF.arm; cuff.position.set(c[0], c[1], c[2]); cuff.rotation.set(c[3], 0, c[4]); cuff.scale.setScalar(1); await wait(rt, 0.4); }
+                if (k === 2 && !o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); await wait(rt, 0.4); }
+            }
+            KL.beat = "dummied";
+            await wait(rt, 0.6);
+            rt.faceTo = null;
+            await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.aisle.x, 3.4, null);
+            await goTo(rt, AT.aisle.x, AT.aisle.z, -Math.PI / 2); sit(rt, true); shot(rt, "room");
+            if (cuff) cuff.visible = false; d.dialTo = 0; d.dialRead = ""; d.dialDirty = true;
         } else if (C.kind === "paddle") {
             const P2 = new Map();
             for (const x of ms) P2.set(x, hold(x.p, paddle("#9AA0AA")));

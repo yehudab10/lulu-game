@@ -21,6 +21,7 @@ export const PASS = 2;
 export const PROFS = {
     feig: { name: "Dr. Feigenbaum", full: "Dr. Feigenbaum, BCBA-D, LBA, M.S., B.S., A.M., P.M.", cast: "man", colors: { Top: "#6D5A3A", Bottom: "#3E3A36", Hair: "#B8B0A2" } },
     kirsch: { name: "Professor Kirschenbaum", full: "Professor Kirschenbaum, Esq., LL.M., and she'd like that on the record", cast: "woman", colors: { Top: "#2F3E5C", Bottom: "#23262E", Hair: "#8C8C94" } },
+    pollak: { name: "Mrs. Pollak", full: "Mrs. Pollak, R.N., thirty-one years, all of it charted", cast: "woman", colors: { Top: "#2A9D8F", Bottom: "#1F6F66", Hair: "#6B4A3A" } },
 };
 
 export const PROGRAMMES = {
@@ -51,9 +52,88 @@ export const PROGRAMMES = {
         needLine: "Night Law is for lawyers. Pass the bar at the courthouse first. Then come back. At night. Obviously.",
         gradLine: "The firm's been told. They said \"finally\". I'm told that's warm, for a firm.",
     },
+    // 🩺 NURSING: the REQUIRED way to the nurse's job (the owner 2026-12-14: "nursing should obviously need a degree").
+    // Anyone who was already a nurse — or had already passed the hospital's test — is saved as a graduate (rules.js ›
+    // clean): no fee, no ceremony owed, her job and rank untouched. THE TONE RULE here: the jokes are on charting,
+    // handover, the pager, the vending machine — never on a patient, an illness, a body or a family; nothing graphic.
+    // The patient in class is Mr. Felt, a cloth practice dummy.
+    nursing: {
+        id: "nursing", icon: "🩺", name: "Nursing (R.N.)", short: "the nursing programme", sw: "nursing",
+        tuition: 250, classes: ["chart", "vitals", "handover", "longshift"],
+        diploma: ["NURSING PIN", "Registered Nurse Programme", "Four classes. She wrote all of it down."],
+        pitch: "Nursing. Four classes, then the hospital's own licence test. 250 💰. The pin is real. The patient is cloth. Be nice to him anyway.",
+        gradLine: "Take that to the hospital's front desk. They know. Mrs. Pollak called ahead. She always calls ahead.",
+    },
 };
 
 export const CLASSES = {
+    // ── 🩺 Nursing ──
+    chart: {
+        prog: "nursing", code: "NUR 101", name: "Charting: If It Isn't Written", prof: "pollak", kind: "hand",
+        slides: [
+            { title: "CHARTING", say: "Charting. If you didn't write it, it didn't happen. If you wrote it twice, it happened twice. Write it once.", lines: ["If it isn't written,", "it didn't happen", "Written twice?", "It happened twice"] },
+            { title: "THE TIME", say: "The time. Every line gets a time. Not \"earlier\". Not \"around lunch\". The clock is on the wall. It's usually right.", lines: ["Every line: a time", "Not \"earlier\"", "Not \"around lunch\"", "The wall clock: usually right"] },
+            { title: "ABBREVIATIONS", say: "Abbreviations. We have nine hundred. You may use eleven. Nobody will tell you which eleven. When in doubt, use a word.", doodle: "soup", lines: ["900 exist", "11 are allowed", "Nobody knows which 11", "Use a word"] },
+        ],
+        open: "Good evening. I'm Mrs. Pollak. I've been a nurse for thirty-one years, and I have written all of it down.",
+        ask: "Hands. Pens down first. Then hands.",
+        rounds: [
+            { ask: "You took Mr. Felt's temperature at 4:07. You chart it:", opts: [["🕓 Now. With the time.", 1], ["🌙 At the end of the shift, from memory", 0], ["🤝 You tell a colleague instead", 0]], yes: "Now, with the time. I could frame that.", no: "No. By the end of the shift you'll remember somebody else's Tuesday." },
+            { ask: "You wrote the wrong number. You:", opts: [["✏️ One line through it, the right one, your initials", 1], ["🖍️ Scribble it out completely", 0], ["📄 Start a fresh chart, lose the old one", 0]], yes: "One line. So anyone can see what it said. We hide nothing. Not even our sevens.", no: "No. One clean line. A chart is not a diary." },
+            { ask: "\"Pt. OK, FYI, ASAP, TBD.\" This note is:", opts: [["🔤 Too many letters. Use words.", 1], ["👍 Perfectly clear", 0], ["🎵 A song", 0]], yes: "Words. The night shift can't read minds. They can barely read my handwriting.", no: "No. Four abbreviations and no sentence. Words. Use words." },
+        ],
+        close: { A: "Three for three. You chart like someone who's been asked \"but did you write it down?\"", B: "Two of three. Write that down.", F: "See me. Bring a pen. A working one. Check it first." },
+    },
+    vitals: {
+        prog: "nursing", code: "NUR 110", name: "Vital Signs (With Mr. Felt)", prof: "pollak", kind: "dummy",
+        slides: [
+            { title: "VITAL SIGNS", say: "Vital signs. Four numbers. You take them, you write them, you take them again in four hours. That's most of nursing. The rest is finding a chair.", lines: ["Four numbers", "Take them", "Write them", "Find a chair"] },
+            { title: "THE CUFF", say: "The cuff. Upper arm. Snug. You're measuring him, not wrapping a gift.", lines: ["Upper arm", "Snug", "Not a gift wrap", "Say what you're doing"] },
+            { title: "MEET MR. FELT", say: "This is Mr. Felt. He's our practice patient. He has never once complained. Be gentle anyway. Say hello. Tell him what you're doing. He's a person tonight.", doodle: "heart", lines: ["Our practice patient", "Never complains", "Be gentle anyway", "Say hello first"] },
+        ],
+        open: "Tonight you use your hands. Mr. Felt is in the corner. He's been here longer than the Registrar.",
+        ask: "You. Up to the corner. Say hello to him first.",
+        dummy: { v: 0.4, read: "118 / 76", row: "4:07   118/76   L." },
+        rounds: [
+            { ask: "The cuff. Where does it go?", opts: [["💪 His upper arm. Snug.", 1, "arm"], ["🦵 His ankle", 0, "ankle"], ["🎩 His head, like a hat", 0, "head"]], yes: "Upper arm, snug, and you told him first. That's the whole skill.", no: "No. His arm. …I'll move it. There. He's been very patient. That's the job title." },
+            { ask: "Pump it up. Let it down slowly. You watch:", opts: [["👀 The dial, all the way down", 1], ["📟 Your pager", 0], ["🪟 The window, confidently", 0]], yes: "The dial, the whole way. One eighteen over seventy-six. He's very relaxed. He's made of cloth.", no: "No. The dial. The number happened while you were looking away. Now nobody knows it." },
+            { ask: "You have the number. Now:", opts: [["📝 On his chart. Now. With the time.", 1, "chart"], ["✋ On the back of your hand", 0], ["🧠 You'll remember it", 0]], yes: "On the chart, with the time. Mr. Felt thanks you. I'm translating.", no: "No. The chart. I'll write it this once. Watch where the time goes." },
+        ],
+        close: { A: "Three for three. Mr. Felt would recommend you. He recommends everyone. Still.", B: "Two of three. Practise on a cousin. Ask the cousin first.", F: "See me. Mr. Felt will be here. He's always here." },
+    },
+    handover: {
+        prog: "nursing", code: "NUR 120", name: "Handover: Say It In Order", prof: "pollak", kind: "hand",
+        slides: [
+            { title: "HANDOVER", say: "Handover. Your shift ends, theirs starts. For four minutes, everything you know has to fit in somebody else's head.", lines: ["Your shift ends", "Theirs begins", "Four minutes", "Everything you know"] },
+            { title: "IN ORDER", say: "In order. Who it is. Why they're here. What you did. What's next. Not what you had for lunch. That's fifth. Optional.", doodle: "star", lines: ["1. Who", "2. Why they're here", "3. What you did", "4. What's next"] },
+            { title: "THE PAGER", say: "The pager. It will go off during handover. It always does. It knows. Finish your sentence. Then look.", lines: ["It WILL go off", "It knows", "Finish the sentence", "THEN look"] },
+        ],
+        open: "Handover. The most important four minutes of the day. Followed closely by lunch.",
+        ask: "Hands up. In order, please. That's a joke. It's also the lesson.",
+        rounds: [
+            { ask: "Handover starts with:", opts: [["🪪 Who the patient is", 1], ["🥪 What the cafeteria has today", 0], ["😮‍💨 How tired you are", 0]], yes: "Who. First. Always. The soup is fifth.", no: "No. Who it is. The soup can wait. It's been waiting since Tuesday." },
+            { ask: "The pager goes off mid-sentence. You:", opts: [["🗣️ Finish the sentence, then look", 1], ["🏃 Run. Mid-word.", 0], ["🔕 Put it in a drawer", 0]], yes: "Finish, then look. Half a handover is how a lunch tray ends up in the wrong room.", no: "No. Finish the sentence. The pager has waited before. It's used to it." },
+            { ask: "The last thing you say at handover:", opts: [["➡️ What needs doing next", 1], ["👋 \"Good luck.\"", 0], ["🤫 Nothing. Leave quietly.", 0]], yes: "What's next. So nobody's guessing at two in the morning.", no: "No. What's NEXT. \"Good luck\" is not a plan. I've checked." },
+        ],
+        close: { A: "Three for three. I'd take a handover from you. I don't say that.", B: "Two of three. In order, next time.", F: "See me. I'll hand it over. In order." },
+    },
+    longshift: {
+        prog: "nursing", code: "NUR 130", name: "The Twelve-Hour Shift", prof: "pollak", kind: "paddle",
+        slides: [
+            { title: "TWELVE HOURS", say: "Twelve hours. It's long. You'll want good shoes, a water bottle, and one colleague who knows where the good chair is.", lines: ["Good shoes", "Water", "The good chair", "Someone who knows where it is"] },
+            { title: "THE VENDING MACHINE", say: "The vending machine. It takes exact change and gives nothing back. It's the only thing in the building that never charts.", doodle: "dont", lines: ["Exact change only", "B4 is always empty", "It never charts", "Bring a sandwich"] },
+            { title: "ASK", say: "Asking. You will not know something. Every day. For thirty-one years. Ask. The charge nurse would rather be asked twice than surprised once.", doodle: "heart", lines: ["You won't know something", "Every day", "ASK", "Twice is fine"] },
+        ],
+        open: "Last class. How to still be standing at hour eleven. And kind. That's the hard half.",
+        ask: "Paddles. Green is DO. Red is DON'T. They live in the closet with everyone else's.",
+        rounds: [
+            { ask: "There's a quiet minute and a chair. Sit?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. Sit. Drink the water. The next quiet minute is Thursday.", no: "DO! Sit! Nobody hands out medals for standing." },
+            { ask: "You're not sure what a note on the chart means. Guess?", opts: [["🔴 DON'T", 1], ["🟢 DO", 0]], yes: "Don't. Ask. Twice if you need to. That's what the charge nurse is for.", no: "DON'T. We don't guess. We ask. Then we write down that we asked." },
+            { ask: "Someone's been in the waiting room a long time. Tell them what's happening?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. Even if it's \"I don't know yet, and I'll come back.\" Then come back.", no: "DO. Waiting without knowing is the long part. Give them the knowing." },
+        ],
+        close: { A: "Three for three. You'll be tired and you'll be good. Both. Welcome.", B: "Two of three. The chair one, I'm guessing. Sit down.", F: "See me. Sit first." },
+    },
+
     // ── ⚖️ Night Law ──
     object: {
         prog: "nightLaw", code: "LAW 310", name: "Objecting, Loudly", prof: "kirsch", kind: "hand",
