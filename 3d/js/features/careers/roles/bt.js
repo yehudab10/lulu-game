@@ -89,13 +89,13 @@ const BT = {
 
     // ── her clients (one a session) ──
     calls: [
-        { id: "ezzy", emoji: "🚂", name: "Ezzy", min: 1, at: "college", who: "Ezzy", age: 5,
+        { id: "tuli", emoji: "🚂", name: "Tuli", min: 1, at: "college", who: "Tuli", age: 5,
           stage: { cast: "kid", colors: { Top: "#E65100", Bottom: "#263238", Hair: "#3E2723" }, idle: ["look"], lulu: { well: "clap", okay: "nod", bad: "shrug" } },
           loves: ["trains", "the trampoline", "saying \"all aboard\""], game: "trains", asks: 4,
-          hello: "Ezzy has every train in a line. The line goes under the table and comes out the other side.",
+          hello: "Tuli has every train in a line. The line goes under the table and comes out the other side.",
           goal: ["\"Client will mand for preferred items across 3 exemplars with 80% independence.\"", "Page one, in pencil: he asks for what he wants. With words, a point, or his picture card."],
-          ask: "A session with Ezzy.",
-          join: [O("🚂 Sit down. Be the tunnel.", "well", "\"ALL ABOARD.\" You are a tunnel now. It's a promotion."), O("🪑 Watch from the small chair", "okay", "He looks over. He drives one train a little closer to you. Just one."), O("📋 \"Okay Ezzy, time to work!\"", "bad", "He keeps driving. Fair. You sit down by the track instead, and wait to be invited.")],
+          ask: "A session with Tuli.",
+          join: [O("🚂 Sit down. Be the tunnel.", "well", "\"ALL ABOARD.\" You are a tunnel now. It's a promotion."), O("🪑 Watch from the small chair", "okay", "He looks over. He drives one train a little closer to you. Just one."), O("📋 \"Okay Tuli, time to work!\"", "bad", "He keeps driving. Fair. You sit down by the track instead, and wait to be invited.")],
           offer: [O("🫧🎈 Hold up two things. Let him pick.", "well", "He points at the bubbles so hard he falls over. Bubbles it is.", { pick: "bubbles" }), O("🫧 Bubbles. Everybody likes bubbles.", "okay", "He does like bubbles. He'd have picked them. He'd have liked to pick.", { pick: "bubbles" }), O("⭐ A sticker chart", "bad", "He puts the sticker on a train. The train is pleased. Bubbles, then.", { pick: "bubbles" })],
           teach: [O("☝️ Show him once. Then wait.", "well", "You wait. It's a long four seconds. \"…Bubbles?\" ALL BY HIMSELF."), O("🔁 Show him five times, fast", "okay", "He watches you say \"bubbles\" five times. He's impressed. He says \"choo\"."), O("📣 Say it louder", "bad", "It wasn't a volume problem. He hands you a train to cheer you up.")],
           no: [O("👍 \"Okay! Trampoline first.\"", "well", "He bounces. You count out loud. At ten he gets off and brings YOU the bubbles."), O("⏰ \"One more, then trampoline?\"", "okay", "He thinks about it. \"…Tramp'line.\" Trampoline."), O("📋 Point at the schedule", "bad", "He's already bouncing. The schedule says \"table\". You both look at it. Then you count his bounces.")],

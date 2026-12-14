@@ -152,7 +152,7 @@ module.exports = {
 
     await step("a session, done well", async () => {
       const c0 = await coins();
-      const e = await session("ezzy", ["well", "well", "well", "well", "well", "well"], true);
+      const e = await session("tuli", ["well", "well", "well", "well", "well", "well"], true);
       if (!e) return;
       t.check(`six kind, patient moments → ${JSON.stringify(e.last)}`, e.last && e.last.q === "well" && e.last.qs.length === 6 && e.last.stars === 4);
       t.check(`paid a Trainee's band (70–90) inside the career day: ${e.paid}, +${(await coins()) - c0}; one session on her fieldwork chart (${e.n})`, e.paid >= 70 && e.paid <= 90 && e.by === 1 && e.n === 1 && (await coins()) - c0 >= e.paid);
