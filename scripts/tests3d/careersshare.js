@@ -65,7 +65,10 @@ async function body(t, guests) {
   await g(`(() => { const s = ${D}.S(), t0 = Date.now() - 86400000; s.school.enrolled.abaCert = t0; s.school.certs.abaCert = t0; ${D}.hire("bt"); ${SE}.force.child = "tuli"; ${SE}.force.slow = 2; return true; })()`);
   t.check("she holds the job", await g(`ctx.careers.has("bt")`));
   t.check(`a shift may start in a party's Free Roam (${await g(`${D}.blocked("bt")`)})`, !await g(`${D}.blocked("bt")`));
-  await g(`(() => { ${D}.start("bt"); const rt = __interiors.room; import("./js/features/careers/engine.js").then(m => m.INDOOR.bt(rt, ${D}.ROLES.bt, {})); return true; })()`);
+  // (at Mrs. Adler's desk, as a player does: "Start my shift")
+  await g(`(${D}.desk.business(__interiors.room, ${D}.ROLES.bt, { person: __interiors.room.byId.super }), true)`);
+  await Hp.until(`[...document.querySelectorAll("#dialog .opt")].some(b => /Start my shift/.test(b.textContent))`, "her desk menu", 30000);
+  await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => /Start my shift/.test(b.textContent)); b.click(); b.click(); return true; })()`);
   if (!await Hp.until(`${SE}.beat === "hello"`, "her session: the family has arrived", 90000)) return;
   // the friend stands at the Lab's gate, looking in
   await B.game(`(() => { const rt = __interiors.room; rt.lulu.obj.position.set(3.0, 0, -1.95); rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
