@@ -129,7 +129,7 @@ export function drawDial(g, w, h, v, read) {
     for (let i = 0; i <= 30; i++) { const a = A0 + (A1 - A0) * i / 30, big = i % 5 === 0, r0 = R * (big ? 0.68 : 0.76), r1 = R * 0.84; g.lineWidth = w * (big ? 0.014 : 0.007); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
     g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${w * 0.07}px Fredoka, Arial, sans-serif`;
     [0, 60, 120, 180, 240, 300].forEach((n, i) => { const a = A0 + (A1 - A0) * i / 5; g.fillText(String(n), cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55); });
-    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.1}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.5); }
+    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.14}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.5); }
     const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, v));
     g.strokeStyle = "#D62828"; g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); g.lineTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); g.stroke();
     g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, w * 0.035, 0, Math.PI * 2); g.fill();
@@ -143,7 +143,7 @@ export function drawChart(g, w, h, rows) {
     g.fillStyle = "#8A8296"; g.font = `700 ${h * 0.045}px Fredoka, Arial, sans-serif`; g.fillText("TIME      WHAT      WHO", w * 0.11, h * 0.25);
     g.strokeStyle = "#D9D4C7"; g.lineWidth = h * 0.006;
     for (let k = 0; k < 6; k++) { const y = h * (0.36 + k * 0.1); g.beginPath(); g.moveTo(w * 0.1, y); g.lineTo(w * 0.9, y); g.stroke(); }
-    g.fillStyle = "#1F4E8C"; g.font = `italic 600 ${h * 0.062}px Georgia, 'Times New Roman', serif`;
+    g.fillStyle = "#1F4E8C"; g.font = `italic 700 ${h * 0.085}px Georgia, 'Times New Roman', serif`;
     rows.forEach((t, k) => g.fillText(t, w * 0.12, h * (0.32 + k * 0.1)));
 }
 export function drawBoard(g, w, h, st) {
@@ -316,33 +316,43 @@ function build(rt) {
         const part = (geo, mat, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(rt.own(geo), mat); m.position.set(x, y, z); m.rotation.x = rx; m.rotation.z = rz; g.add(m); return m; };
         box(WOOD_D, Dm.x - 0.2, Dm.x + 0.2, 0.52, 0.58, Dm.z - 0.2, Dm.z + 0.2);                                   // the stool
         for (const [dx, dz] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) box(WOOD_D, Dm.x + dx - 0.025, Dm.x + dx + 0.025, 0, 0.52, Dm.z + dz - 0.025, Dm.z + dz + 0.025);
-        part(new THREE.CapsuleGeometry(0.2, 0.34, 6, 14), gown, 0, 0.95, 0);                                       // his body, in a gown
-        part(new THREE.SphereGeometry(0.2, 18, 14), cloth, 0, 1.46, 0);                                            // his head
-        part(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 10), cloth, 0, 1.24, 0);
-        part(new THREE.CapsuleGeometry(0.065, 0.3, 4, 10), cloth, -0.27, 1.0, 0.06, 0.2, 0.12);                     // his right arm, hanging
-        part(new THREE.CapsuleGeometry(0.065, 0.3, 4, 10), cloth, 0.3, 1.0, 0.1, -0.5, -0.5);                       // his left arm, held out for the cuff
-        part(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), cloth, -0.11, 0.6, 0.2, Math.PI / 2 - 0.15);             // legs, over the stool's edge
-        part(new THREE.CapsuleGeometry(0.075, 0.3, 4, 10), cloth, 0.11, 0.6, 0.2, Math.PI / 2 - 0.15);
-        part(new THREE.CapsuleGeometry(0.07, 0.28, 4, 10), cloth, -0.11, 0.33, 0.4); part(new THREE.CapsuleGeometry(0.07, 0.28, 4, 10), cloth, 0.11, 0.33, 0.4);
+        // (a limb is a capsule between two points: every joint meets the next one)
+        const UPV = new THREE.Vector3(0, 1, 0), limbQ = (a, b) => new THREE.Quaternion().setFromUnitVectors(UPV, new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize());
+        const limb = (a, b, r, mat) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const m = new THREE.Mesh(rt.own(new THREE.CapsuleGeometry(r, len, 4, 10)), mat); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.copy(limbQ(a, b)); g.add(m); return m; };
+        part(new THREE.CapsuleGeometry(0.2, 0.3, 6, 14), gown, 0, 1.0, 0);                                         // his body, in a gown
+        part(new THREE.SphereGeometry(0.2, 18, 14), cloth, 0, 1.5, 0);                                             // his head
+        part(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), cloth, 0, 1.3, 0);
+        const SH_R = [-0.25, 1.22, 0.02], SH_L = [0.25, 1.22, 0.02], HAND_L = [0.5, 0.98, 0.34];
+        limb(SH_R, [-0.3, 0.84, 0.1], 0.062, cloth);                                                               // his right arm, hanging
+        limb(SH_L, HAND_L, 0.062, cloth);                                                                          // his left arm, held out for the cuff
+        part(new THREE.SphereGeometry(0.075, 10, 8), cloth, -0.3, 0.8, 0.1); part(new THREE.SphereGeometry(0.075, 10, 8), cloth, HAND_L[0] + 0.02, HAND_L[1] - 0.03, HAND_L[2] + 0.03);
+        for (const sx of [-1, 1]) {                                                                                // legs: over the stool's edge, down to his feet
+            limb([sx * 0.11, 0.68, 0.02], [sx * 0.12, 0.66, 0.36], 0.078, cloth);
+            limb([sx * 0.12, 0.66, 0.36], [sx * 0.12, 0.2, 0.4], 0.07, cloth);
+            part(new THREE.CapsuleGeometry(0.065, 0.1, 4, 8), cloth, sx * 0.12, 0.09, 0.46, Math.PI / 2);
+        }
+        // (where the cuff can end up — klass.js: his upper arm · his ankle · his head)
+        const armAt = k => [SH_L[0] + (HAND_L[0] - SH_L[0]) * k, SH_L[1] + (HAND_L[1] - SH_L[1]) * k, SH_L[2] + (HAND_L[2] - SH_L[2]) * k];
+        rt.data.cuffAt = { arm: { p: armAt(0.38), q: limbQ(SH_L, HAND_L), s: 1 }, ankle: { p: [0.12, 0.3, 0.4], q: new THREE.Quaternion(), s: 1.05 }, head: { p: [0, 1.66, 0], q: new THREE.Quaternion(), s: 2.3 } };
         // a stitched face: two button eyes, a sewn smile; a name tag
         const eye = M("#3B2F2F");
-        for (const dx of [-0.07, 0.07]) part(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 12), eye, dx, 1.5, 0.185, Math.PI / 2);
-        const smile = part(new THREE.TorusGeometry(0.06, 0.008, 6, 14, Math.PI), seam, 0, 1.43, 0.188); smile.rotation.z = Math.PI;
+        for (const dx of [-0.07, 0.07]) part(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 12), eye, dx, 1.54, 0.185, Math.PI / 2);
+        const smile = part(new THREE.TorusGeometry(0.06, 0.008, 6, 14, Math.PI), seam, 0, 1.47, 0.188); smile.rotation.z = Math.PI;
         const tag = canvasPlane(rt.set, 0.2, 0.09, (c, w, h) => { c.fillStyle = "#FFFDF5"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7A1F2B"; c.lineWidth = h * 0.08; c.strokeRect(0, 0, w, h); c.fillStyle = "#2B2440"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${h * 0.5}px Fredoka, Arial, sans-serif`; c.fillText("MR. FELT", w / 2, h * 0.54); }, { px: 256 });
-        tag.mesh.position.set(-0.07, 1.06, 0.205); g.add(tag.mesh);
+        tag.mesh.position.set(-0.07, 1.1, 0.205); g.add(tag.mesh);
         // the cuff: hidden until she puts it somewhere (klass.js moves it: his arm · his ankle · his head)
-        const cuff = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.095, 0.095, 0.13, 14, 1, true)), rt.own(new THREE.MeshStandardMaterial({ color: "#2F5D9B", roughness: 0.8, side: THREE.DoubleSide })));
+        const cuff = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.085, 0.085, 0.15, 14, 1, true)), rt.own(new THREE.MeshStandardMaterial({ color: "#2F5D9B", roughness: 0.8, side: THREE.DoubleSide })));
         cuff.visible = false; cuff.name = "cuff"; g.add(cuff);
         g.position.set(Dm.x, 0, Dm.z); g.rotation.y = Dm.ry; rt.add(g);
         rt.data.dummy = g; rt.data.cuff = cuff;
         col("dummy", Dm.x - 0.3, Dm.x + 0.3, Dm.z - 0.3, Dm.z + 0.45);
         // the stand: a pole on a base, the big dial, his chart on a clip under it
         const St = AT.dial;
-        box("#9AA0AA", St.x - 0.2, St.x + 0.2, 0, 0.05, St.z - 0.2, St.z + 0.2); box("#B0B8C4", St.x - 0.025, St.x + 0.025, 0.05, 1.75, St.z - 0.025, St.z + 0.025);
-        const dial = canvasPlane(rt.set, 0.62, 0.62, (c, w, h) => drawDial(c, w, h, rt.data.dialV || 0, rt.data.dialRead || ""), { px: 384 });
-        dial.mesh.material.transparent = true; dial.mesh.position.set(St.x, 1.95, St.z - 0.05); dial.mesh.rotation.y = St.ry; rt.add(dial.mesh);
-        const chart = canvasPlane(rt.set, 0.5, 0.66, (c, w, h) => drawChart(c, w, h, rt.data.chartRows || []), { px: 512 });
-        chart.mesh.position.set(St.x, 1.2, St.z - 0.05); chart.mesh.rotation.y = St.ry; rt.add(chart.mesh);
+        box("#9AA0AA", St.x - 0.2, St.x + 0.2, 0, 0.05, St.z - 0.2, St.z + 0.2); box("#B0B8C4", St.x - 0.025, St.x + 0.025, 0.05, 1.8, St.z - 0.025, St.z + 0.025);
+        const dial = canvasPlane(rt.set, 0.76, 0.76, (c, w, h) => drawDial(c, w, h, rt.data.dialV || 0, rt.data.dialRead || ""), { px: 384 });
+        dial.mesh.material.transparent = true; dial.mesh.position.set(St.x, 2.05, St.z - 0.05); dial.mesh.rotation.y = St.ry; rt.add(dial.mesh);
+        const chart = canvasPlane(rt.set, 0.62, 0.8, (c, w, h) => drawChart(c, w, h, rt.data.chartRows || []), { px: 512 });
+        chart.mesh.position.set(St.x, 1.22, St.z - 0.05); chart.mesh.rotation.y = St.ry; rt.add(chart.mesh);
         rt.data.dial = dial; rt.data.chart = chart; rt.data.dialV = 0; rt.data.dialTo = 0;
     }
     // (the Registrar's counter is part of the room to the camera, like a wall: a counter that fades away leaves her standing

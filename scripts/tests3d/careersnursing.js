@@ -130,7 +130,7 @@ module.exports = {
       await pickRight(0);
       await t.until(`__interiors.room.data.cuff.visible && __lulu3d.ctx.dialogOpen`, "the cuff is on him", 20000);
       const CU = await g(`(() => { const c = ${R}.data.cuff; return [+c.position.x.toFixed(2), +c.position.y.toFixed(2)]; })()`);
-      t.check(`THE CUFF goes on his upper arm (${JSON.stringify(CU)})`, CU[0] === 0.3 && CU[1] > 0.9 && CU[1] < 1.2);
+      t.check(`THE CUFF goes on his upper arm (${JSON.stringify(CU)})`, CU[0] > 0.28 && CU[0] < 0.42 && CU[1] > 1.05 && CU[1] < 1.22);
       await shots("cuff", 60);
       await toOpts(); await pickRight(1);
       await t.until(`!!__interiors.room.data.dialRead && __lulu3d.ctx.dialogOpen`, "the needle settles, she's read it", 30000);

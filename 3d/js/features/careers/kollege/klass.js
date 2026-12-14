@@ -283,7 +283,7 @@ export async function runClass(rt, id) {
         } else if (C.kind === "dummy") {
             // 🩺 THE SKILLS CORNER: she goes up to the practice dummy — the cuff, the dial, his chart (her hands, three times)
             const DU = C.dummy, cuff = d.cuff;
-            const CUFF = { arm: [0.3, 1.02, 0.1, -0.5, -0.5], ankle: [0.11, 0.24, 0.4, 0, 0], head: [0, 1.6, 0, 0, 0] };
+            const putCuff = where => { const c = (d.cuffAt || {})[where] || (d.cuffAt || {}).arm; if (!c || !cuff) return; cuff.position.set(c.p[0], c.p[1], c.p[2]); cuff.quaternion.copy(c.q); cuff.scale.setScalar(c.s); cuff.visible = true; };
             sit(rt, false); me.obj.position.set(AT.aisle.x, 0, AT.aisle.z);
             d.screenTo = 0; d.chartRows = []; d.chart.redraw(); d.dialRead = ""; d.dialTo = 0; if (cuff) cuff.visible = false;
             await goTo(rt, AT.aisle.x, 3.4, null); await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.dummyHer.x, AT.dummyHer.z, null);
@@ -295,7 +295,7 @@ export async function runClass(rt, id) {
                 if (rt.disposed) return null;
                 luluAct(rt, k === 2 ? "write" : "reach"); try { ui("pick"); } catch (e) { /* */ }
                 await wait(rt, 0.4);
-                if (k === 0 && cuff) { const c = CUFF[o[2]] || CUFF.arm; cuff.position.set(c[0], c[1], c[2]); cuff.rotation.set(c[3], 0, c[4]); cuff.scale.setScalar(o[2] === "head" ? 2.2 : o[2] === "ankle" ? 0.95 : 1); cuff.visible = true; }
+                if (k === 0) putCuff(o[2]);
                 if (k === 1) { d.dialTo = 0.62; await wait(rt, 0.9); d.dialTo = o[1] ? DU.v : 0; await wait(rt, 0.9); if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; } }
                 if (k === 2 && o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); }
                 if (o[1]) { right++; act(pick(ms), "clap"); try { ui("reward"); } catch (e) { /* */ } } else { try { ui("nope"); } catch (e) { /* */ } }
@@ -304,7 +304,7 @@ export async function runClass(rt, id) {
                 await say(P.name, o[1] ? r.yes : r.no, PO());
                 if (rt.disposed) return null;
                 // (a wrong cuff comes off and goes where it belongs: he shows her once)
-                if (k === 0 && !o[1] && cuff) { const c = CUFF.arm; cuff.position.set(c[0], c[1], c[2]); cuff.rotation.set(c[3], 0, c[4]); cuff.scale.setScalar(1); await wait(rt, 0.4); }
+                if (k === 0 && !o[1]) { putCuff("arm"); await wait(rt, 0.4); }
                 if (k === 2 && !o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); await wait(rt, 0.4); }
             }
             KL.beat = "dummied";
