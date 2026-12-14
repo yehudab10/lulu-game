@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-14 ──
+    { id: "kollege-school", date: "2026-12-14", kind: "big", emoji: "🎓", title: "Brooklyn Kollege is a real school",
+        text: "Enrol with the Registrar in Midwood and sit real classes: slides, the chalkboard, bubbles. Four classes make a certificate. With a cap." },
     // ── 2026-12-13 ──
     { id: "farm-neighbours-pens", date: "2026-12-13", kind: "small", emoji: "🐔", title: "The neighbours' pens", where: "hw:farm",
         text: "Other players' hens and goat kids now live at Kugel Acres too, in little pens beside yours. Yours stay there when you're away." },
