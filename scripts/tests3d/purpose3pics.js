@@ -83,7 +83,7 @@ module.exports = {
       await t.frames(22); await shots("j-tlv-lifting", 1);
       await t.until(`window.__interiors.room.data.pcase.mode === "follow"`, "it's hers", 20000);
       await t.frames(30); await shots("k-tlv-got-it");
-      await put(-3.6, -2.2, Math.PI / 2); await t.frames(6); await walk(0.6, -2.4); await t.frames(22); await shots("l-tlv-wheeling", 1);
+      await put(2.6, -1.0, Math.PI / 2); await t.frames(6); await g(`(ctx.cam.free.yaw = 0, true)`); await walk(9.5, -1.0); await t.frames(34); await shots("l-tlv-wheeling", 1);
       await t.frames(80);
       // the way home: the desk's belt
       await put(5.6, -2.75, Math.PI); await t.frames(20);
@@ -112,15 +112,15 @@ module.exports = {
       await g(`(${D}.setRegion("us"), ${CD}.set("unpack", ${cls === "business" ? 8 : 4}, ["il_bomba", "il_halva", "il_mud", "il_shoko"]), true)`);
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
       if (!await inRoom("luluHome", "home")) return;
-      await t.frames(40);
+      await t.frames(260);
       const at = await g(`(() => { const h = ${R}.hots.find(x => x.id === "pcaseUnpack"); return h ? { x: h.x, z: h.z } : null; })()`);
       t.check("the suitcase stands by her shelf, packed", !!at, JSON.stringify(at));
       if (!at) return;
       await put(at.x, at.z, -Math.PI / 2); await t.frames(30); await shots("p-home-packed");
       await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseUnpack")); return true; })()`);
-      await t.frames(72); await shots("q-home-unpacking", 1);
+      await t.until(`window.__interiors.room.data.pcase.model.state.open > 0.95`, "open", 20000); await t.frames(26); await shots("q-home-unpacking", 1);
       await t.until(`__lulu3d.ctx.purpose.suitcase.where === "home"`, "unpacked", 30000);
-      await t.frames(110); await shots("r-home-shelf");
+      await t.frames(50); await shots("r-home-shelf", 4);
       await leave();
     });
 

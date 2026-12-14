@@ -12,7 +12,7 @@
 // Hooks used (no edits in features/airport): abroad's events + TRIP_HOOKS.checkin; the rooms' luluPost / shareBits / mate
 // are wrapped at run time. Nothing here pays or costs a coin.
 import * as THREE from "three";
-import { ctx, on, emit, css } from "../../core/ctx.js";
+import { ctx, on, emit, css, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
@@ -96,6 +96,52 @@ const fill = d => d.model.setItems(S.items.map(id => itemMesh(id, d.own)));
 /** A tween on the room's own frame: fn(k 0…1) for `dur` s → a promise (resolved early if she leaves). */
 export const tw = (d, dur, fn, ease = k => k * k * (3 - 2 * k)) => new Promise(res => { if (d.gone || d.rt.disposed) return res(); d.anims.push({ t: 0, dur: ctx.TEST && !C.slow ? Math.min(dur, 0.25) : dur, fn, ease, res }); });
 const fwd = a => ({ x: Math.sin(a), z: Math.cos(a) });
+// ── 🎬 THE STAGED SHOT: for a beat that has to READ (the open suitcase, the unpack, a hand-over) the picture eases from
+// the play camera to a framed pose and back — a post-step over the room's rig (like core/talkcam.js): at weight 0 the
+// camera is exactly the rig's. The player's own look (stick / drag) lets go at once.
+const CAM = { rt: null, on: false, w: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), t: 0, tmp: new THREE.Vector3(), dir: new THREE.Vector3() };
+/** Is the straight line a → b (floor plan) clear of the room's furniture + walls? */
+function clearLine(rt, ax, az, bx, bz, skip = 0.5) {
+    const p = { x: 0, z: 0 }, n = 8;
+    for (let i = 0; i <= n; i++) { const k = i / n; if (k > 1 - skip / Math.max(0.5, Math.hypot(bx - ax, bz - az))) break; p.x = ax + (bx - ax) * k; p.z = az + (bz - az) * k; const x0 = p.x, z0 = p.z; rt.collide(p, 0.12); if (Math.hypot(p.x - x0, p.z - z0) > 0.04) return false; }
+    return true;
+}
+const segDist = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(px - ax - vx * k, pz - az - vz * k); };
+/** Frame `subj` {x, z} low and close (the thing in the foreground), with `beyond` {x, z} (her / the shelf) behind it:
+ *  the lens goes on the far side of the thing from `beyond`, swung to whichever side is clear of walls and people. */
+export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null } = {}) {
+    const B = rt.bounds, up = window.innerWidth < window.innerHeight;
+    // (from: the side the lens stands on, as an angle from the thing — 0 = the room's front; else opposite `beyond`)
+    const D0 = dist * (up ? 1.25 : 1), base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
+    let best = null;
+    for (const dd of [1, 0.85, 1.2]) for (const a of [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2]) {
+        const cx = subj.x + Math.sin(base + a) * D0 * dd, cz = subj.z + Math.cos(base + a) * D0 * dd;
+        if (cx < B.x0 + 0.25 || cx > B.x1 - 0.25 || cz < B.z0 + 0.25 || cz > B.z1 + 0.6) continue;
+        let sc = 3 - Math.abs(Math.abs(a) - 0.5) - Math.abs(dd - 1);
+        if (!clearLine(rt, cx, cz, subj.x, subj.z, 0.7)) sc -= 3;
+        for (const q of rt.people || []) { const o = q.p && q.p.obj; if (o && o.visible && segDist(o.position.x, o.position.z, cx, cz, beyond.x, beyond.z) < 0.55) sc -= 2; }
+        for (const v of avoid) if (segDist(v.x, v.z, cx, cz, subj.x, subj.z) < 0.5) sc -= 2;
+        if (!best || sc > best.sc) best = { sc, cx, cz };
+    }
+    if (!best) return false;
+    CAM.rt = rt; CAM.on = true; CAM.t = secs;
+    CAM.pos.set(best.cx, height * (up ? 1.2 : 1), best.cz);
+    CAM.look.set(subj.x + (beyond.x - subj.x) * lean, lookY, subj.z + (beyond.z - subj.z) * lean);
+    return true;
+}
+export const unstage = () => { CAM.on = false; };
+hook("hud", dt => {
+    if (!CAM.rt) return;
+    const rt = CAM.rt, cam = rt.set && rt.set.camera;
+    if (rt.disposed || current() !== rt || !cam) { CAM.rt = null; CAM.w = 0; CAM.on = false; return; }
+    if (CAM.on && ((CAM.t -= dt || 0) <= 0 || (ctx.cam && ctx.cam.free && ctx.cam.free.idle < 0.2 && CAM.w > 0.9))) CAM.on = false;
+    CAM.w += ((CAM.on ? 1 : 0) - CAM.w) * Math.min(1, (dt || 0.016) * (ctx.TEST && !C.slow ? 30 : 3.4));
+    if (!CAM.on && CAM.w < 0.01) { CAM.rt = null; CAM.w = 0; return; }
+    const k = CAM.w * CAM.w * (3 - 2 * CAM.w);
+    cam.getWorldDirection(CAM.dir); CAM.tmp.copy(cam.position).addScaledVector(CAM.dir, 4);
+    cam.position.lerp(CAM.pos, k); CAM.tmp.lerp(CAM.look, k); cam.lookAt(CAM.tmp);
+    if (rt.fadeSelf && k > 0.5) { try { rt.selfA = 1; rt.fadeSelf(1); } catch (e) { /* */ } }
+});
 /** 🎥 The room's own "use shot" (interiors/engine.js › useFrame): the camera swings to the side with space and frames HER +
  *  THE THING for `secs` (the player's own look always wins). at: an object, or { x, y, z }. */
 export function shot(rt, at, secs) {
@@ -205,6 +251,8 @@ async function drop(rt, d, D, sp, info) {
         D.flap(k > 0.55 ? Math.sin(Math.min(1, (k - 0.55) / 0.45) * Math.PI) : 0);
     }, k => k);
     m.obj.visible = false; d.mode = "hidden"; D.flap(0); d.face = null;
+    D.show(n, cap, info.dir === "out" ? "TLV" : "JFK", true);
+    rt.wait(6).then(() => { if (!rt.disposed) D.show(); });
     if (!rt.disposed) { rt.bubble(L.caseBye, o, 2.2); rt.wait(1.2).then(() => unshot(rt)); }
 }
 TRIP_HOOKS.checkin.push(async (rt, info) => {
@@ -297,8 +345,8 @@ function bedRoom(rt) {
     const bed = rt.hots.find(h => CASE.beds.includes(h.id));
     if (!bed) return;
     const d = attach(rt);
-    const at = floorNear(rt, bed.x, bed.z, [[0.9, 0.9], [-0.9, 0.9], [0.4, 1.3], [-0.4, 1.3], [1.5, 0.5], [-1.5, 0.5], [0, 1.8], [1.6, 1.4], [-1.6, 1.4]]) || { x: bed.x + 0.9, z: bed.z + 0.9 };
-    layOpen(d, at.x, at.z, 0);
+    const at = floorNear(rt, bed.x, bed.z, [[0, 1.5], [0.6, 1.5], [-0.6, 1.5], [0.9, 1.0], [-0.9, 1.0], [0, 2.0], [1.5, 1.2], [-1.5, 1.2], [1.6, 0.5], [-1.6, 0.5]]) || { x: bed.x + 0.9, z: bed.z + 0.9 };
+    layOpen(d, at.x, at.z, -Math.PI / 2);          // (the lid stands at the back: the tray opens toward the room)
     rt.cols.push({ id: "pcase", x0: at.x - 0.3, x1: at.x + 0.3, z0: at.z - 0.36, z1: at.z + 0.36, on: true });
     // (where she stands to look in: beside it, on the side with floor and nobody in the way)
     const sg = at.x < (rt.bounds.x0 + rt.bounds.x1) / 2 ? 1 : -1, B = rt.bounds;
@@ -314,10 +362,10 @@ function layOpen(d, x, z, ry) {
 }
 async function look(rt, d, at) {
     const o = rt.lulu.obj;
-    o.rotation.y = Math.atan2(at.x - o.position.x, at.z - o.position.z);
-    shot(rt, d.model.obj, 4);
+    d.face = Math.atan2(at.x - o.position.x, at.z - o.position.z);
+    stageShot(rt, at, { x: o.position.x, z: o.position.z }, { secs: 5, dist: 2.25, height: 1.5, lookY: 0.62, lean: 0.42, from: 0, avoid: [{ x: o.position.x, z: o.position.z }] });
+    rt.wait(5).then(() => { if (!d.gone) d.face = null; });
     rt.bubble(S.items.length ? (S.items.length >= S.cap ? L.caseFullLook : L.caseSome(S.cap - S.items.length)) : L.caseEmpty, o, 2.8);
-    rt.wait(3.6).then(() => { if (!rt.disposed) unshot(rt); });
 }
 
 // ── home: unpack onto her shelf ──
@@ -326,7 +374,7 @@ function homeRoom(rt, id) {
     if (S.where !== "unpack" && !R.homeCount(S)) return;
     const d = attach(rt), o = rt.lulu.obj, V = rt.data.V, fix = CASE[id];
     let sh, at, hot;
-    if (fix) { sh = fix.shelf; at = fix.at; hot = fix.hot; }
+    if (fix) { sh = fix.shelf; at = fix.at; hot = fix.hot; d.stand = fix.stand; d.back = fix.hot; }
     else {
         // (a home she owns: against the back wall, the first free stretch beside her bed)
         const bed = rt.hots.find(h => h.id === "perks:bed") || { x: o.position.x, z: o.position.z }, bz = V && V.bz != null ? V.bz : rt.bounds.z0;
@@ -366,10 +414,15 @@ async function unpackScene(rt, d, at) {
     if (S.where !== "unpack" || d.busy) return;
     d.busy = true;
     const m = d.model, o = rt.lulu.obj;
-    shot(rt, { x: (at.x + d.shelf.obj.position.x) / 2, y: 0.5, z: (at.z + d.shelf.obj.position.z) / 2 }, 14);
+    // (she steps to its open side, in profile; the lens stands in front: the tray, the hops and the shelf in one picture)
+    const st = d.stand || { x: at.x + 0.9, z: at.z - 0.15 };
+    await rt.walkTo(st.x, st.z, 3);
+    if (rt.disposed || d.gone) { d.busy = false; return; }
+    const shp = d.shelf.obj.position;
+    stageShot(rt, at, { x: shp.x, z: shp.z }, { secs: 30, dist: 2.3, height: 1.55, lookY: 0.65, lean: 0.55, from: 0, avoid: [{ x: o.position.x, z: o.position.z }] });
     beep(660, 0.08);
     const y0 = m.obj.rotation.y;
-    d.face = Math.atan2(at.x - o.position.x, at.z - 0.3 - o.position.z);
+    d.face = Math.atan2(at.x - o.position.x, at.z - 0.5 - o.position.z);
     await tw(d, 0.55, k => { m.obj.rotation.y = y0 * (1 - k); m.setLie(k); d.lift = Math.sin(k * Math.PI) * 0.5; });
     await tw(d, 0.5, k => m.setOpen(k));
     // each thing hops out of the tray onto the shelf (the record moves at the END, all at once: a reload mid-scene = still packed)
@@ -398,7 +451,11 @@ async function unpackScene(rt, d, at) {
     m.obj.visible = false; d.mode = "hidden"; d.face = null;
     const hc = rt.cols.find(c => c.id === "pcaseHome"); if (hc) hc.on = false;
     rt.bubble(out.length ? L.unpacked : L.unpackedEmpty, o, 2.8);
-    rt.wait(1.5).then(() => unshot(rt));
+    CAM.t = 2.8;
+    // (…then she steps back out of the corner, where the play camera has room)
+    await rt.wait(ctx.TEST && !C.slow ? 0.2 : 2.6);
+    d.face = null;
+    if (!rt.disposed && !d.gone && d.back) await rt.walkTo(d.back.x, d.back.z, 3);
     d.busy = false;
 }
 
@@ -469,4 +526,4 @@ export const suitcase = {
     take(id) { const ok = R.take(S, id); if (ok) { changed("off the shelf: " + id); const rt = current(), d = rt && rt.data.pcase; if (d && d.shelf && !d.gone) d.shelf.fill(); } return ok; },
     fullLine: () => L.caseFull(S.cap),
 };
-export const CASE_DBG = { S, C, R, ROOMS, ITEM3D, ICON2D, settle, LOOK, html: () => CASE_HTML(S.items.length, S.cap, S.items.map(id => ICON2D[id] || "")), set(where, cap, items) { S.where = where; if (cap != null) S.cap = cap; if (items) S.items = items.slice(); saveSoon(); return true; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; } };
+export const CASE_DBG = { S, C, R, ROOMS, CAM, ITEM3D, ICON2D, settle, LOOK, html: () => CASE_HTML(S.items.length, S.cap, S.items.map(id => ICON2D[id] || "")), set(where, cap, items) { S.where = where; if (cap != null) S.cap = cap; if (items) S.items = items.slice(); saveSoon(); return true; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; } };

@@ -202,8 +202,8 @@ module.exports = {
       c = await coins(); r = await buy("il_mud");
       t.check(`full: the fifth isn't sold — "${r.tag}", nothing charged`, !r.ok && r.why === "cant" && /full/i.test(r.tag) && await coins() === c && await g(`${SC}.count`) === 4);
       t.check("…her line says business holds eight", /eight/i.test(await g(`${SC}.fullLine()`)));
-      t.check("each good has its model + its drawn icon", await g(`(() => { const C = ${CD}; return Object.keys(ctx.purpose.debug.GOODS.IL_GOODS).every(id => typeof C.ITEM3D[id] === "function" && /<svg/.test(C.ICON2D[id])); })()`));
-      const row = await g(`(() => { const el = document.createElement("div"); el.innerHTML = ${CD}.html(); return { on: el.querySelectorAll(".pc-slot.on svg").length, all: el.querySelectorAll(".pc-slot").length, pin: ctx.phone.pins().includes("purposeCase") }; })()`);
+      t.check("each good has its model + its own label as its picture", await g(`(() => { const C = ${CD}; return Object.keys(ctx.purpose.debug.GOODS.IL_GOODS).every(id => typeof C.ITEM3D[id] === "function" && /<img/.test(C.ICON2D[id])); })()`));
+      const row = await g(`(() => { const el = document.createElement("div"); el.innerHTML = ${CD}.html(); return { on: el.querySelectorAll(".pc-slot.on img").length, all: el.querySelectorAll(".pc-slot").length, pin: ctx.phone.pins().includes("purposeCase") }; })()`);
       t.check("the 📱 row draws four filled slots", row.on === 4 && row.all === 4 && row.pin, JSON.stringify(row));
     });
 

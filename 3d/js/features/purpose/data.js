@@ -103,7 +103,7 @@ export const CASE = {
     beds: ["ilBed", "ilBunk", "ilCouchBed", "semBunk"],
     homes: ["luluHome", "realestateHouse"],
     /** Ima's house: her shelf on the back wall of Lulu's room, between the desk and the bookcase; the suitcase in front of it. */
-    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.6, z: -1.25 }, hot: { x: 6.75, z: -1.0 } },
+    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.45, z: -1.3 }, hot: { x: 6.75, z: -0.9 }, stand: { x: 8.3, z: -1.55 } },
 };
 
 // ── 🛍️ STAGE 3b: ONLY IN ISRAEL ───────────────────────────────────────────
@@ -127,7 +127,7 @@ export const IL_STALL = {
         buy: ["Wrap it in a sock. Trust me. The sock is the system.", "Your mother will cry. Good crying.", "In America this costs triple and tastes like a box. Go, go."],
         poor: ["No shekels? The smell is free. Don't tell the others."],
         full: ["Motek. Your suitcase is FULL. I'm not a travel agent — but business class holds eight.", "No room! Eat something from it and come back. That's what I would do."] },
-    stand: { dx: 1.9, inset: -0.25 },
+    stand: { dx: 0, inset: -0.15 },
     kiosk: ["il_shoko", "il_bombaRed"],
 };
 

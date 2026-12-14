@@ -7,9 +7,8 @@
 //     (shops/kit.js › a good's def.cant)
 // They cost coins and never pay any. Region: only where she is abroad (ctx.region) — a good can't be bought at home.
 import * as THREE from "three";
-import { ctx, on, hook } from "../../core/ctx.js";
+import { ctx, on, hook, css } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { icon } from "../../core/icons.js";
 import { GOODS, STOCK, KIT } from "../shops/data.js";
 import { FROM } from "../perks/data.js";
 import { PL, toWorld } from "../town/plan.js";
@@ -99,10 +98,30 @@ function pack(own, id) {
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return g;
 }
+/** The pack's own painted label as a small picture (a data: URL): the SAME art on the shop's tile, in the 📱 suitcase's
+ *  slots, in the tray and on her shelf — what she buys is visibly what she has. */
+const THUMB = {};
+function thumb(id) {
+    if (THUMB[id]) return THUMB[id];
+    const def = IL_GOODS[id].look, jar = def.kind === "jar", w = jar ? 0.56 : def.w, h = jar ? 0.86 : def.h, k = 120 / Math.max(w, h);
+    const W = Math.round(w * k), H = Math.round(h * k), c = document.createElement("canvas"); c.width = W + 8; c.height = H + 8;
+    const g = c.getContext("2d");
+    g.save(); g.translate(4, 4);
+    g.beginPath(); g.roundRect(0, 0, W, H, def.kind === "brick" ? 8 : jar ? 12 : 16); g.clip();
+    if (jar) { g.fillStyle = def.color; g.fillRect(0, 0, W, H); g.fillStyle = "#E0E0E0"; g.fillRect(0, 0, W, H * 0.2); g.translate(W * 0.06, H * 0.24); ART[id](g, W * 0.88, H * 0.66); }
+    else ART[id](g, W, H);
+    g.restore();
+    g.lineWidth = 5; g.strokeStyle = INK; g.beginPath(); g.roundRect(4, 4, W, H, def.kind === "brick" ? 8 : jar ? 12 : 16); g.stroke();
+    return (THUMB[id] = c.toDataURL("image/png"));
+}
 for (const id of Object.keys(IL_GOODS)) {
     ITEM3D[id] = own => pack(own, id);
-    ICON2D[id] = icon(IL_GOODS[id].ic, { size: 30 });
+    ICON2D[id] = `<img class="pg-thumb" alt="" src="${thumb(id)}">`;
 }
+// (the shop card's tile for one of them shows the pack itself in place of the kit's glyph — by the tile's own id)
+css("purposeGoods", `.pg-thumb { width: 36px; height: 36px; object-fit: contain; display: block; }
+` + Object.keys(IL_GOODS).map(id => `.shops-card .dp-opt[data-opt="${id}"] > i { background: url(${thumb(id)}) center / contain no-repeat; font-size: 0; width: 46px; height: 46px; border-radius: 0; box-shadow: none; }
+.shops-card .dp-opt[data-opt="${id}"] > i > * { display: none; }`).join("\n"));
 
 // ── the stand at Tzvika's stall (the shuk): a wooden table with a riser, one of each pack on it, a painted plate ──
 function standAt() {
@@ -119,7 +138,7 @@ function buildStand() {
     const g = new THREE.Group(); g.name = "IsraelGoodsStand"; g.position.set(at.x, 0, at.z); g.rotation.y = at.ry;
     const wood = own(new THREE.MeshStandardMaterial({ color: "#B07A45", roughness: 0.8 })), dark = own(new THREE.MeshStandardMaterial({ color: "#7A5230", roughness: 0.85 }));
     const b = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-    const W = 2.1;
+    const W = 2.7;
     b(W, 0.06, 0.62, wood, 0, 0.78, 0); b(W, 0.06, 0.3, wood, 0, 1.08, -0.2); b(W, 0.3, 0.04, dark, 0, 0.93, -0.06);
     for (const sx of [-1, 1]) { b(0.07, 0.78, 0.07, dark, sx * (W / 2 - 0.08), 0.39, 0.24); b(0.07, 1.08, 0.07, dark, sx * (W / 2 - 0.08), 0.54, -0.28); }
     b(W - 0.1, 0.05, 0.05, dark, 0, 0.3, 0.24);
@@ -127,6 +146,14 @@ function buildStand() {
     const aw = tex(own, 128, 32, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#FFFFFF" : "#E53977"; c.fillRect(i * 16, 0, 16, h); } });
     const awn = new THREE.Mesh(own(new THREE.PlaneGeometry(W + 0.3, 0.8)), own(new THREE.MeshStandardMaterial({ map: aw, side: THREE.DoubleSide, roughness: 0.8 })));
     awn.position.set(0, 2.05, 0.2); awn.rotation.x = -1.15; g.add(awn);
+    // his board over the awning, read from across the lane: TZVIKA'S · FOR THE SUITCASE
+    const bd = tex(own, 1024, 256, (c, w, h) => {
+        c.fillStyle = "#E53977"; c.fillRect(0, 0, w, h); c.strokeStyle = "#FFF3DC"; c.lineWidth = 14; c.strokeRect(12, 12, w - 24, h - 24);
+        c.save(); c.direction = "rtl"; c.font = "900 84px Arial"; c.textAlign = "center"; c.fillStyle = "#FFE082"; c.fillText("צביקה · למזוודה", w / 2, 104); c.restore();
+        c.font = "900 78px Fredoka, Arial Black, Arial"; c.textAlign = "center"; c.fillStyle = "#FFFFFF"; c.fillText("FOR THE SUITCASE", w / 2, 204);
+    });
+    const board = new THREE.Mesh(own(new THREE.PlaneGeometry(W + 0.2, (W + 0.2) / 4)), own(new THREE.MeshStandardMaterial({ map: bd, roughness: 0.7, emissive: "#ffffff", emissiveMap: bd, emissiveIntensity: 0.18 })));
+    board.position.set(0, 2.72, -0.1); g.add(board);
     for (const sx of [-1, 1]) b(0.05, 1.0, 0.05, dark, sx * (W / 2 - 0.08), 1.6, -0.28);
     // the painted plate on the table's front: a drawn suitcase + FOR THE SUITCASE (Hebrew above, drawn right-to-left)
     const pl = tex(own, 512, 128, (c, w, h) => {
@@ -142,7 +169,7 @@ function buildStand() {
     ids.forEach((id, i) => {
         const back = i < 4, n = back ? 4 : ids.length - 4, k = back ? i : i - 4;
         const p = pack(own, id), w = new THREE.Group();
-        w.position.set((k - (n - 1) / 2) * (W / (n + 0.6)), (back ? 1.11 : 0.81) + 0.19, back ? -0.24 : 0.02); w.scale.setScalar(0.36); w.rotation.set(-0.1, (k - (n - 1) / 2) * 0.08, 0);
+        w.position.set((k - (n - 1) / 2) * (W / (n + 0.4)), (back ? 1.11 : 0.81) + 0.26, back ? -0.24 : 0.04); w.scale.setScalar(0.5); w.rotation.set(-0.12, (k - (n - 1) / 2) * 0.06, 0);
         w.add(p); g.add(w);
     });
     ctx.scene.add(g);

@@ -129,7 +129,7 @@ export function makeCase(own, { big = false } = {}) {
         /** Put these meshes in the slots (each one's own size ≈ 1 unit: scaled to the slot). */
         setItems(meshes) {
             while (inside.children.length) inside.remove(inside.children[0]);
-            meshes.slice(0, slots.length).forEach((m, i) => { const s = slots[i]; const g = new THREE.Group(); g.position.set(s.x, s.y, 0.012); g.rotation.x = Math.PI / 2; g.scale.setScalar(s.s * 0.82); g.add(m); inside.add(g); });
+            meshes.slice(0, slots.length).forEach((m, i) => { const s = slots[i]; const g = new THREE.Group(); g.position.set(s.x, s.y - s.s * 0.12, 0.03); g.rotation.x = 0.5; g.scale.setScalar(s.s * 1.05); g.add(m); inside.add(g); });
         },
     };
     api.setHandle(1); api.setLie(0); api.setOpen(0);
@@ -165,14 +165,14 @@ export function bagDrop(rt, own, { x, z, len = 2.0, ry = 0 }) {
     screen.position.set(W / 2 + 0.22, 1.2, 0.2); screen.rotation.y = -0.5; screen.rotation.x = -0.12; g.add(screen);
     const back = new THREE.Mesh(own(new THREE.BoxGeometry(0.5, 0.33, 0.04)), own(new THREE.MeshStandardMaterial({ color: "#20262B", roughness: 0.5 })));
     back.position.copy(screen.position); back.rotation.copy(screen.rotation); back.translateZ(-0.025); g.add(back);
-    const show = (n = -1, cap = 0, city = "TLV") => {
-        const c = sc.getContext("2d"); c.fillStyle = "#0E1A2B"; c.fillRect(0, 0, 256, 160);
-        c.fillStyle = "#FFD54F"; c.font = "900 34px Arial"; c.textAlign = "left"; c.fillText("TKA", 14, 40);
-        c.textAlign = "right"; c.fillStyle = "#FFFFFF"; c.fillText(cap ? "→ " + city : "BAG DROP", 244, 40);
-        if (cap) {
-            const cols = cap > 4 ? 4 : 2, rows = cap / cols, s = cap > 4 ? 40 : 44, gx = 10, x0 = 128 - (cols * s + (cols - 1) * gx) / 2, y0 = 56;
-            for (let i = 0; i < cap; i++) { const cx = x0 + (i % cols) * (s + gx), cy = y0 + Math.floor(i / cols) * (s + 6); c.lineWidth = 4; c.strokeStyle = i < n ? "#69F0AE" : "#5C7A99"; c.fillStyle = i < n ? "#2E7D5B" : "#16283D"; c.beginPath(); c.roundRect(cx, cy, s, s - (rows > 1 ? 0 : 0), 8); c.fill(); c.stroke(); }
-        } else { c.strokeStyle = "#5C7A99"; c.lineWidth = 5; c.beginPath(); c.roundRect(96, 66, 64, 74, 10); c.stroke(); c.beginPath(); c.roundRect(112, 54, 32, 14, 5); c.stroke(); }
+    /** What the screen says, read in a glance: idle "BAG DROP" · weighed "HOLDS 4" / "3 OF 4" · sent "✓ TO TLV". */
+    const show = (n = -1, cap = 0, city = "TLV", sent = false) => {
+        const c = sc.getContext("2d"); c.fillStyle = sent ? "#0E2B1C" : "#0E1A2B"; c.fillRect(0, 0, 256, 160);
+        c.fillStyle = "#FFD54F"; c.font = "900 30px Arial"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillText("TKA", 14, 36);
+        c.textAlign = "center";
+        if (sent) { c.strokeStyle = "#69F0AE"; c.lineWidth = 14; c.lineCap = "round"; c.beginPath(); c.moveTo(34, 96); c.lineTo(62, 124); c.lineTo(104, 70); c.stroke(); c.fillStyle = "#FFFFFF"; c.font = "900 44px Arial"; c.fillText("TO " + city, 176, 112); }
+        else if (cap) { c.fillStyle = "#FFFFFF"; c.font = "900 30px Arial"; c.fillText(n > 0 ? "INSIDE" : "HOLDS", 128, 76); c.fillStyle = "#69F0AE"; c.font = "900 62px Arial"; c.fillText(n > 0 ? `${n} OF ${cap}` : `${cap} THINGS`, 128, 138); }
+        else { c.fillStyle = "#FFFFFF"; c.font = "900 40px Arial"; c.fillText("BAG DROP", 128, 104); }
         st.needsUpdate = true;
     };
     show();
