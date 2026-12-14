@@ -42,6 +42,20 @@ async function framesOn(page, n) {
   return false;
 }
 
+/** Wait until `page`'s WORLD CLOCK has settled: measured, a few socket pings in, and done slewing to its best sample.
+ *  The clock's first sample is taken while the page is still loading (a slow round trip on a busy CI machine, so up to a
+ *  few hundred ms off); better pings follow within seconds, but the offset only slews 2 ms per 100 ms of REAL time — and a
+ *  wait counted in game frames is no real time at all on the fast test clock. So: poll in wall time. → true / false */
+async function clockSettled(page, ms = 40000) {
+  const cap = Date.now() + ms;
+  for (;;) {
+    const ok = await evalT(page, `(() => { try { const i = window.__lulu3d.ctx.worldClock.info(); return i.synced && i.samples >= 3 && Math.abs(i.off - i.target) <= 2; } catch (e) { return false; } })()`, false, 10000);
+    if (ok) return true;
+    if (Date.now() > cap) return false;
+    await sleep(150);
+  }
+}
+
 /** The LOCAL relay (server/local-relay.js on a private port; never production). → { url, kill() } */
 function startRelay(port = 25000 + (process.pid % 20000)) {
   const { spawn } = require("child_process");
@@ -115,4 +129,4 @@ function hostPage(t) {
     },
   };
 }
-module.exports = { waitOn, framesOn, sleep, startRelay, guestPage, hostPage, setWallCap };
+module.exports = { waitOn, framesOn, clockSettled, sleep, startRelay, guestPage, hostPage, setWallCap };

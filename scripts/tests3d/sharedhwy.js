@@ -6,7 +6,7 @@
 //   HOLD BACK   a shared car never rear-ends a stopped player: it holds back behind her on that screen
 //   OFFLINE     Settings › Play online OFF → back to the spawner's own traffic within a few seconds
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
-const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, waitOn, clockSettled } = require("../lib/party3d.js");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
@@ -74,6 +74,7 @@ async function body(t, pages) {
   const same = pa.length >= 3 && JSON.stringify(pa) === JSON.stringify(pb);
   t.check("both screens: the same cars at the same lap metres (a lap apart, same place)", same, JSON.stringify({ n: pa.length, a: pa.slice(0, 4), b: pb.slice(0, 4) }));
   // the clocks agree (both measured against the relay) within a few frames' worth
+  await clockSettled(t.page); await clockSettled(B.page);   // (a few pings in + done slewing, in real time — see party3d.js)
   // (both pages run on this machine: each one's world clock minus its own Date.now() is the same offset when they agree)
   const dc = await B.game(`ctx.worldClock.now() - Date.now()`) - await g(`ctx.worldClock.now() - Date.now()`);
   t.check("the two screens' world clocks agree (≤ 150 ms)", Math.abs(dc) < 150, `${Math.round(dc)} ms`);
