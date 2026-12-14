@@ -203,8 +203,16 @@ async function body(t, pages) {
     t.check("▶ go now → start() runs on BOTH screens with the same members + seed", both && ma.members.length === 2 && ma.seed === mb.seed && ma.members.join() === mb.members.join() && !!ma.by && ma.by === mb.by, JSON.stringify([ma, mb]));
   }
   // 🚪 Leave the group (one tap in 👯): carry on alone from home — not the title screen
-  await A.game(`(ctx.phone.openPhone("owparty"), true)`);
-  await A.until(`!!document.getElementById("owLeave")`, "A: 👯 shows Leave the group", 20000);
+  // (the phone only opens when it may — not over a line of dialogue, a pause, a cutscene, a screen: right after the mission
+  //  above starts one of those can still be up on a slow machine, and ONE call was refused. A player taps again: so does this.)
+  let lv = false, why = "";
+  for (let k = 0; k < 20 && !lv; k++) {
+    await A.game(`(ctx.phone.openPhone("owparty"), true)`);
+    await A.frames(15);
+    lv = await A.L(`!!document.getElementById("owLeave")`);
+    if (!lv) why = JSON.stringify(await A.game(`({ state: ctx.state, paused: !!ctx.paused, dialog: !!ctx.dialogOpen, view: !!ctx.view, cut: !!(ctx.cutscene && ctx.cutscene.active()), open: !!ctx.phone.isOpen, party: !!ctx.party.active })`));
+  }
+  t.check("A: 👯 shows Leave the group", lv, why);
   await A.L(`(b => (b && b.click(), !!b))(document.getElementById("owLeave"))`);
   await B.game(`(ctx.party.leave(), true)`);
   await A.until(`!ctx.party.active && (ctx.state === "footRun" || ctx.state === "playing") && ctx.G.mode === "cruise"`, "A: left the group → home, still playing", 120000);

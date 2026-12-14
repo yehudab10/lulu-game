@@ -56,8 +56,12 @@ async function body(t, guests) {
   const chase = (p, why) => p.game(`(${D}.L.grace = 0, ctx.law.startChase(${JSON.stringify(why)}, { msg: "🚨" }))`);
   const CELL = `ctx.law._dbg.jail && ctx.law._dbg.jail() && ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`;
   const talk = async (p, untilCode, label, max = 400) => {
+    // (a wall-clock cap too: on a page that has stopped drawing each `frames(3)` below waits its full minute — 400 of
+    //  those is the job that "hangs" on CI. Five minutes, then it fails and says where it stood.)
+    const t0 = Date.now(), f0 = await p.game(`L3.frames`);
     for (let i = 0; i < max; i++) {
       if (await p.game(untilCode)) return true;
+      if (Date.now() - t0 > 5 * 60000) { t.check(`${p.label}: ${label}`, false, `gave up after 5 min (${i} presses, ${await p.game(`L3.frames`) - f0} frames drawn) · state ` + await p.game(`ctx.state + (ctx.paused ? " paused" : "") + (document.hidden ? " HIDDEN" : "")`)); return false; }
       const opts = await p.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
       if (opts.length) {
         const idx = opts.findIndex(o => !/💰|Plea|plea|[Bb]ribe|costs/.test(o));

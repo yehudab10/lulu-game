@@ -147,6 +147,12 @@ async function body(t, guests) {
   await chase(Hp, "GRAND THEFT MINIVAN"); await chase(A, "GRAND THEFT MINIVAN");
   for (const p of both) if (!await p.until(`!!${CR}.current()`, `${p.label}: partners in Lakewood`, 60000)) return;
   const c0H = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), c0G = await A.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+  // (two pages, two paces: the guest is booked at once (no cinematic) and her cell's court clock waits for the partner "on
+  //  her way in" — 40 GAME seconds of HER page, while the host's real arrest takes as long as this test's key presses take
+  //  on this machine. On a slow CI machine the guest's wait ran out, she went to court alone and the crew was over before
+  //  the host reached the cell ("both caught together" → no crew at all). The wait itself isn't what this test times: it
+  //  is held open here; that court then starts over for the pair is checked below ("one court clock").)
+  await all(p => p.L(`import("./js/features/law/crew.js").then(m => { m.CREW_TUNE.waitCell = 3600; return true; })`));
   // the host is cuffed (the real arrest, the cruiser to the precinct); the guest a moment later
   await g(`ctx.law.arrest(["GRAND THEFT MINIVAN"])`);
   await A.frames(20);
@@ -154,8 +160,12 @@ async function body(t, guests) {
   const CELL = `ctx.law._dbg.jail && ctx.law._dbg.jail() && ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`;
   const said = { host: [], guest: [] };
   const talk = async (p, untilCode, label, max = 400) => {
+    // (a wall-clock cap too: on a page that has stopped drawing each `frames(3)` below waits its full minute — 400 of
+    //  those is the job that "hangs" on CI. Five minutes, then it fails and says where it stood.)
+    const t0 = Date.now(), f0 = await p.game(`L3.frames`);
     for (let i = 0; i < max; i++) {
       if (await p.game(untilCode)) return true;
+      if (Date.now() - t0 > 5 * 60000) { t.check(`${p.label}: ${label}`, false, `gave up after 5 min (${i} presses, ${await p.game(`L3.frames`) - f0} frames drawn) · state ` + await p.game(`ctx.state + (ctx.paused ? " paused" : "") + (document.hidden ? " HIDDEN" : "")`)); return false; }
       const opts = await p.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
       if (opts.length) {
         const idx = opts.findIndex(o => !/💰|Plea|plea|[Bb]ribe|costs/.test(o));
@@ -171,6 +181,10 @@ async function body(t, guests) {
   };
   const okCells = await Promise.all([talk(Hp, CELL, "host: arrest → precinct → the cell"), talk(A, CELL, "guest: booked → the cell")]);
   if (!okCells.every(Boolean)) return;
+  // (…and the pair's court clock is 22 REAL seconds: the checks in the cell below take longer than that on a slow machine
+  //  ("sees the partner in the cell: timed out in lawCourt"). The same 240 s more on both clocks: their difference — what
+  //  "one court clock" measures — is untouched, and the test calls court itself when the cell is done (courtT = 1 below).)
+  await all(p => p.game(`(() => { const j = ctx.law._dbg.jail(); if (j && j.phase === "cell") j.courtT += 240; return true; })()`));
   t.check("both caught together (the host's crew record)", await g(`(() => { const c = ${CR}.current(); return !!c && c.caught.length === 2; })()`), JSON.stringify(await g(`${CR}.debug.crews()`)));
   // what each courtroom will say + show (recorded from the cell on: the clock runs on real time, court can come quickly)
   await all(p => p.L(`(window.__said = [], window.__coMate = false, setInterval(() => { const d = document.querySelector("#dialog.open .text"), L3 = window.__lulu3d;
