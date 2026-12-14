@@ -124,6 +124,26 @@ module.exports = {
       await leave();
     });
 
+    await step("pkg", async () => {
+      const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+      const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } return false; };
+      await g(`(${D}.setRegion("us"), ${CD}.reset(), ctx.purpose.debug.ERRANDS.reset(), ${CD}.set("hand", 4, []), true)`);
+      await t.L(`import("./js/core/ctx.js").then(m => (m.emit("react:choice", { id: "askPackage", key: "yes" }), true))`);
+      await g(`(${D}.setRegion("il"), ${CD}.set("room"), true)`);
+      await g(`(ctx.interiors.semDorm.warm().then(() => ctx.interiors.semDorm.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("semDorm", "the sem dorm (package)")) return;
+      await t.frames(40);
+      await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "pcase"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`);
+      await t.frames(70); await shots("pa-package-in-the-suitcase", 4);
+      await t.frames(260);
+      await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semBracha"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.6); rt.use(h); return true; })()`);
+      await t.frames(20); await shots("pb-bracha-asks", 4);
+      await pickOpt(/From your mother/);
+      await t.until(`!!(__lulu3d.ctx.dialogOpen)`, "her line", 20000);
+      await t.frames(14); await shots("pc-bracha-has-it", 4);
+      await closeAll(); await leave();
+    });
+
     await step("ima", async () => {
       const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
       const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } return false; };
