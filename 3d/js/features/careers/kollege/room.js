@@ -129,7 +129,7 @@ export function drawDial(g, w, h, v, read) {
     for (let i = 0; i <= 30; i++) { const a = A0 + (A1 - A0) * i / 30, big = i % 5 === 0, r0 = R * (big ? 0.68 : 0.76), r1 = R * 0.84; g.lineWidth = w * (big ? 0.014 : 0.007); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
     g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${w * 0.07}px Fredoka, Arial, sans-serif`;
     [0, 60, 120, 180, 240, 300].forEach((n, i) => { const a = A0 + (A1 - A0) * i / 5; g.fillText(String(n), cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55); });
-    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.14}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.5); }
+    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.14}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.34); }
     const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, v));
     g.strokeStyle = "#D62828"; g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); g.lineTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); g.stroke();
     g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, w * 0.035, 0, Math.PI * 2); g.fill();
