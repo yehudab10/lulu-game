@@ -126,8 +126,16 @@ module.exports = {
         if (key === "no") { const B = await g(`(() => { const k = ${R}.byId.btKid.p.obj.position; return [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(2), ${SE}.cur.bounce]; })()`); if (pics) t.check(`the child said no and is ON THE TRAMPOLINE, bouncing, before she has chosen anything (${JSON.stringify(B)})`, B[3] === true && Math.abs(B[0] - 1.95) < 0.2); await t.frames(SHOTS ? 20 : 2); await pic("no"); }
         await pickText(await optOf(child, key, picks[k]));
         if (key === "join") { await t.until(`${SEP}.beat === "join" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's answer", 30000); const J = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position; return { sit: !!(rt.luluPose && rt.luluPose.sit), y: +me.y.toFixed(2), at: [+me.x.toFixed(1), +me.z.toFixed(1)] }; })()`); if (pics) t.check(`she is DOWN ON THE RUG beside the child — ${JSON.stringify(J)}`, J.sit && J.y < -0.2); await t.frames(SHOTS ? 30 : 2); await pic("rug"); }
-        if (key === "offer") { await t.until(`${SEP}.beat === "offer" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's pick", 30000); if (pics) { t.check(`the child chose (bubbles really float: ${await g(`(${R}.data.bubbles || []).length`)}), a gold star for asking`, await g(`${SE}.stats.stars`) >= 1); if (SHOTS) await t.shot("offer-390x844"); } }
+        if (key === "offer") { await t.until(`${SEP}.beat === "offer" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's pick", 30000); if (pics) { t.check(`the child chose (bubbles really float: ${await g(`(${R}.data.bubbles || []).length`)}), a gold star for asking`, await g(`${SE}.stats.stars`) >= 1); await t.frames(SHOTS ? 70 : 2); if (SHOTS) await t.shot("offer-390x844"); } await next(); await held2("parent", 30000); if (pics) { t.check(`the parent says something from the bench (${(await dlgText()).slice(0, 60)})`, /MOTHER|FATHER/.test(await dlgText())); await pic("parent", 10); } }
         if (key === "no") { await t.until(`${SEP}.beat === "bounce"`, "she goes over and counts the bounces", 40000); await t.frames(SHOTS ? 40 : 6); if (pics && SHOTS) { await t.shot("bounce-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("bounce-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); } }
+        if (key === "teach") {
+          await t.until(`${SEP}.stats.stars >= 2 || (${SEP}.beat === "teach" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt"))`, "the ask, all by himself", 30000);
+          await t.frames(SHOTS ? 26 : 2);
+          if (pics) { const st = await g(`(${R}.data.stars || []).length`); t.check(`A GOLD STAR rises over the child when they ask on their own (${st} in the air)`, picks[k] === "bad" || st >= 1); if (SHOTS) { await t.shot("star-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("star-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); } }
+          await t.until(`${SEP}.beat === "teach" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's line", 30000); await next();
+          await held2("sibling", 30000);
+          if (pics) { t.check(`…and the brother / sister wants a turn (${(await dlgText()).slice(0, 60)})`, /SISTER|BROTHER/.test(await dlgText())); await pic("sibling", 10); }
+        }
         for (let i = 0; i < 12 && !await hasOpts(); i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
       }
       // the tally: she saw `asks` stars
@@ -145,9 +153,10 @@ module.exports = {
       if (pics) { t.check("…and the note, in her handwriting, with Mrs. Adler's tick", await g(`(() => { const c = ctx.careers.debug.session.CLIP.st; return !!c && c.note.length > 10 && c.tick === "well"; })()`)); await pic("note-written", 10); }
       for (let i = 0; i < 20 && await g(`${SE}.beat`) !== "bye"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
       t.check("the family goes home", await g(`${SE}.beat`) === "bye");
-      await t.frames(SHOTS ? 50 : 6);
-      await pic("bye", 5);
-      if (pics) { await t.until(`__lulu3d.ctx.dialogOpen && /That's the job|A good session|He had a nice time/.test((document.querySelector("#dialog") || {}).textContent || "")`, "Mrs. Adler says how it went", 30000); await pic("debrief", 30); }
+      await t.until(`${RP}.byId.btKid && ${RP}.byId.btKid.pose && ${RP}.byId.btKid.pose.wave`, "the wave at the gate", 30000);
+      await t.frames(SHOTS ? 20 : 2);
+      if (pics && SHOTS) { await t.shot("bye-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("bye-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); }
+      if (pics) { await t.until(`__lulu3d.ctx.dialogOpen && /That's the job|A good session|had a nice time/.test((document.querySelector("#dialog") || {}).textContent || "")`, "Mrs. Adler says how it went", 30000); await pic("debrief", 30); }
       for (let i = 0; i < 40 && await g(`${SE}.on`); i++) { await next(); await t.frames(10); }
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled", 20000);
       await t.until(`!__interiors.room.people.some(p => /^bt/.test(p.id))`, "the family has left the hall", 30000);
@@ -171,7 +180,7 @@ module.exports = {
       t.check(`every "bad" pick is HER misstep (paperwork, pacing) and the child still had a good time: ${JSON.stringify(e.last)}`, e.last && e.last.q === "bad" && e.last.stars === 3);
       t.check(`…paid the bottom of the band, never a penalty (+${(await coins()) - c0}); two sessions on the chart`, (await coins()) - c0 >= 0 && e.n === 2 && e.by === 2);
       const words = await g(`JSON.stringify(ctx.careers.debug.ROLES.bt.calls)`);
-      t.check("THE TONE RULE in the data: no restraint, no punishment, no diagnosis words, nothing done TO a child", !/\b(restrain|punish|time.?out|tantrum|meltdown|autis|disorder|diagnos|comply|compliance|non-?verbal|hold (him|her) down|force)\b/i.test(words));
+      t.check("THE TONE RULE in the data: no restraint, no punishment, no diagnosis words, nothing done TO a child", !/\b(restrain|punish|time.?out|tantrum|meltdown|autis|disorder|diagnos|comply|compliance|non-?verbal|hold (him|her) down|force|block (him|her)|stand between|out of reach|like a (boy|girl)|take (it|them) away)\b/i.test(words + JSON.stringify(await g(`[ctx.careers.debug.ROLES.bt.examRounds, ctx.careers.debug.ROLES.bt.L.parent, ctx.careers.debug.ROLES.bt.L.sibling]`))));
       t.check("every child is a person: a name, an age, three things they love, a line of their own in every moment", await g(`ctx.careers.debug.ROLES.bt.calls.every(c => c.who && c.age >= 3 && c.loves.length === 3 && c.hello && c.goal.length === 2 && ["join", "offer", "teach", "no", "note"].every(k => c[k].length === 3 && ["well", "okay", "bad"].every(q => c[k].some(o => o.q === q && o.say))))`));
     });
   },

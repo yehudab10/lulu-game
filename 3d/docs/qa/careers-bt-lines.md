@@ -1,6 +1,6 @@
 # The behavior technician — every line (generated from features/careers/roles/bt.js)
 
-Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the tiny chair). Never on a child or a family. A child's no is a no; every branch bends to it.
+Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the tiny chair). Never on a child or a family. A child's no is a no; every branch bends to it. ({name} = the child's name.)
 
 ## Mrs. Adler (the supervisor)
 - greet: Hi! Sit. Not that chair. That's mine. They're all this size.
@@ -15,10 +15,10 @@ Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the
 - promoted to rank 3: Senior Technician. You get the good clipboard. The clip works.
 - promoted to rank 4: Lead Technician. The new trainees follow YOU around now. They take notes. Don't look.
 - promoted to rank 5: Still Lead. The next step is my job. That's a master's. Across the hall.
-- after a session (well): That's the job. You followed him, and the plan came along.
+- after a session (well): That's the job. You followed {name}, and the plan came along.
 - after a session (okay): A good session. Next time: fewer words, more waiting.
-- after a session (bad): He had a nice time anyway. He usually does. Let's talk about the clipboard.
-- the tally, right: "N. I counted N too. We agree. That's called IOA. Don't worry about it." · one off: "Close. I had N. One got past you. They do that." · far off: "I had N. You were watching the bubbles. I understand. Watch <name>."
+- after a session (bad): {name} had a nice time anyway. {name} usually does. Let's talk about the clipboard.
+- the tally, right: "N. I counted N too. We agree. That's called IOA. Don't worry about it." · one off: "Close. I had N. One got past you. They do that." · far off: "I had N. You were watching the bubbles. I understand. Watch {name}."
 - fieldwork: Fieldwork: 3 sessions on the chart.
 
 ## The tablet
@@ -27,20 +27,20 @@ Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the
 - The tablet logged you out. You were holding it.
 
 ## A parent, from the bench
-- Is he doing okay? He's doing okay, right?
-- I'm not hovering. I'm standing. Near.
-- He did that at home yesterday! I didn't write it down. Should I have written it down?
+- Is {name} doing okay? {name}'s doing okay, right?
+- {name} told the whole bus about you. The WHOLE bus.
+- {name} did that at home yesterday! I didn't write it down. Should I have written it down?
 - Take your time. I'll just be here. Right here.
 
 ## A brother or sister
 - Can I have a turn? When is it MY turn?
 - I can do that. Watch. WATCH.
-- He likes the blue one. I told you. It's the blue one.
+- {name} likes the blue one. I told you. It's the blue one.
 
 ## The competency check
 - "Three little scenes. There's no trick. If you'd be kind and you'd write it down, you'll pass."
 - 🧩 He's lining up his cars when you walk in. You: → 🚗 Sit down and hand him the next car ✔ · 📋 Read him the plan · 🧹 Tidy the cars away
-- 🧩 He says "no" and walks to the window. You: → 👍 "Okay." And you go see what's out the window ✔ · 🗣️ Say his name eleven times · 🚪 Stand between him and the window
+- 🧩 He says "no" and walks to the window. You: → 👍 "Okay." And you go see what's out the window ✔ · 🗣️ Say his name eleven times · 📋 Tell him the window isn't on the schedule
 - 🧩 He asked for the bubbles all by himself. First time ever. You: → 🫧 Bubbles. Right now. Lots. ✔ · ⏰ "After we finish" · 📝 Stop and write a paragraph
 - 🧩 His mother offers you lunch. You: → 🙂 Thank her, and ask your supervisor what's okay ✔ · 🍽️ Move in · 🙅 Run
 - 🧩 The tablet deleted your data. You: → 📋 Write what you remember on paper, tell your supervisor ✔ · 🎲 Make up numbers that look nice · 🔨 Teach the tablet a lesson
@@ -120,7 +120,7 @@ Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the
 **JOIN their game**
 - [well] she: 🦖 Roar back. Smaller. → He stops. He stares. He roars again, to check. You roar. You're in.
 - [okay] she: 🪑 Watch from the small chair → He stomps past your chair twice. The second time, slower.
-- [bad] she: 📋 "Dovi, can you sit like a boy?" → He can. He's a dinosaur. You get down on the rug and ask what kind.
+- [bad] she: 📋 "Dovi, no roaring at the table." → There is no table. There's a dinosaur, and he's being very polite. You get down on the rug and ask what kind he is.
 
 **OFFER (they choose)**
 - [well] she: 🦕🫧 Hold up two things. Let him pick. → The big green dinosaur. He names it Dovi. Naturally.
@@ -190,9 +190,9 @@ Tone rule: the jokes are on the system (acronyms, the clipboard, the tablet, the
 - [bad] she: 📚 A quiet book → He builds a tower on the book. The book is a base now. Foam blocks, then.
 
 **TEACH (show once, wait)**
-- [well] she: ☝️ Put the top block just out of reach. Then wait. → He stretches. He looks at you. A hand out: "Help." You help so fast you nearly knock it over.
+- [well] she: ☝️ Keep building with him. When it's taller than his arms, wait. → The tower passes his head. He stretches. He looks at you. A hand out: "Help." You help so fast you nearly knock it over.
 - [okay] she: 🔁 "Say help! Say help!" → He says it, to make the block appear. It works. It's a bit of a quiz.
-- [bad] she: 📣 Put it on for him before he tries → The tower's done and nobody needed anybody. You take the top block off again and say "oops". He grins.
+- [bad] she: 📣 Put the top one on for him before he tries → The tower's done and nobody needed anybody. He knocks it down, delighted. Next tower, you'll wait.
 
 **THE NO (the child went to the trampoline)**
 - [well] she: 👍 "Okay. No more tower." → He lies in the blocks. You hand him one. He hands it back. A new game: it's called Block.

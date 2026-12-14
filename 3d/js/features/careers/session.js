@@ -41,12 +41,16 @@ Object.assign(SHOTS, {
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
-    bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
-    // the debrief: she stands by Mrs. Adler's chair — the two of them, her on the left
-    debrief: () => (up() ? [[3.1, 1.55, -2.45], [4.2, 0.85, -4.7], 58] : [[2.95, 1.25, -2.95], [4.2, 0.8, -4.7], 46]),
+    bench: () => (up() ? [[3.5, 1.45, -2.75], [5.25, 0.85, -3.0], 54] : [[3.6, 1.15, -2.9], [5.3, 0.82, -3.02], 46]),
+    // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
+    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.1, 1.15, -2.95], [4.3, 0.8, -4.9], 50]),
+    // the "no": her on the rug and the child on the trampoline in one picture
+    noShot: () => (up() ? [[3.3, 1.9, -1.95], [2.75, 0.55, -4.4], 64] : [[3.35, 1.3, -2.3], [2.75, 0.6, -4.45], 62]),
+    // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
+    bye: () => (up() ? [[0.45, 1.5, -2.85], [3.1, 0.85, -2.8], 56] : [[1.4, 1.25, -2.85], [3.1, 0.85, -2.8], 52]),
     // Mrs. Adler on the very small chair
     // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
-    adler: () => (up() ? [[4.1, 1.45, -2.55], [4.65, 1.12, -4.85], 56] : [[4.35, 0.95, -3.3], [4.15, 0.55, -4.85], 46]),
+    adler: () => (up() ? [[4.1, 1.45, -2.55], [4.65, 1.12, -4.85], 56] : [[4.2, 0.95, -3.3], [5.15, 0.55, -4.85], 46]),
 });
 
 // ── small props ──
@@ -55,7 +59,7 @@ function star(rt, at) {
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
-    m.position.set(at.x, 1.25, at.z); m.userData = { t: 0 };
+    m.position.set(at.x, at.y + 1.15, at.z); m.userData = { t: 0, y0: at.y + 1.15 };
     rt.add(m); (rt.data.stars || (rt.data.stars = [])).push(m);
     SE.stats.stars++;
     try { ui("reward"); } catch (e) { /* */ }
@@ -79,8 +83,8 @@ export function tickLab(rt, dt) {
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
-        const k = u.t / 1.8, s = k < 0.12 ? k / 0.12 * 1.25 : 1 + Math.sin(u.t * 8) * 0.05;
-        m.scale.setScalar(s); m.position.y = 1.25 + u.t * 0.35; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+        const k = u.t / 2.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
+        m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.3; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
         if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
     }
     const c = SE.cur;
@@ -125,7 +129,9 @@ INDOOR[ID] = async function session(rt, r, o) {
     const choose = async (who, text, list, opts, key) => {
         const f = SE.force.picks ? SE.force.picks[key] : null;
         const order = list.map((_, i) => i);
-        if (f == null) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        if (f == null || f) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        // (the best answer is not the one the cursor starts on, two times in three)
+        if (list[order[0]].q === "well" && dice() < 0.67) { const j = 1 + Math.floor(dice() * (order.length - 1)); [order[0], order[j]] = [order[j], order[0]]; }
         const i = f != null ? order.findIndex(k => list[k].q === f) : await rt.choose(who, text, order.map(k => list[k].t), opts);
         return list[order[Math.max(0, i)]] || list[0];
     };
@@ -178,7 +184,10 @@ INDOOR[ID] = async function session(rt, r, o) {
         await say(UP, of.say, KID());
         kid.pose = { sit: true };
         if (rt.disposed) return;
-        try { rt.bubble(pickOf(L.parent, dice), parent.p.obj, 2.6); act(parent, "gab"); } catch (e) { /* */ }
+        SE.beat = "parent"; shot(rt, "bench"); act(parent, "gab");
+        await say(parent.name.toUpperCase(), pickOf(L.parent, dice).replace(/\{name\}/g, NAME), PA);
+        if (rt.disposed) return;
+        shot(rt, "rug");
 
         // 3 · TEACH: show once, then WAIT
         SE.beat = "teach";
@@ -192,22 +201,23 @@ INDOOR[ID] = async function session(rt, r, o) {
         await wait(rt, 0.6);
         await say(UP, te.say, KID());
         if (rt.disposed) return;
-        shot(rt, "bench"); act(sib, "wave");
-        try { rt.bubble(pickOf(L.sibling, dice), sib.p.obj, 2.4); } catch (e) { /* */ }
-        await wait(rt, 1.6);
+        SE.beat = "sibling"; shot(rt, "bench"); act(sib, "wave");
+        await say(sib.name.toUpperCase(), pickOf(L.sibling, dice).replace(/\{name\}/g, NAME), { person: sib, emoji: "🙂", color: "#F6BD60" });
+        if (rt.disposed) return;
 
         // 4 · THE NO: the child heads for the trampoline. Every branch ends with bouncing.
         SE.beat = "no"; shot(rt, "rug");
         kid.pose = {}; kid.p.obj.position.y = 0; act(kid, "no");
         try { rt.bubble("No.", kid.p.obj, 1.6); } catch (e) { /* */ }
         await wait(rt, 0.9);
-        shot(rt, "tramp");
+        shot(rt, "noShot");
         await walk(rt, kid, [[AT.tramp.x + 0.75, AT.tramp.z + 0.5]], 2.0, { x: HER.x, z: HER.z });
         kid.p.obj.position.set(AT.tramp.x, 0.27, AT.tramp.z); kid.pose = { cheer: true }; cur.bounce = true; cur.bt = 0; cur.lastPh = 0; cur.count = 0;
         const no = await choose("LULU", `${NAME} said no, and went to the trampoline. You:`, call.no, ME, "no"); qs.push(no.q);
         if (rt.disposed) return;
         // she goes over and counts the bounces out loud
         rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
+        shot(rt, "tramp");
         if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.0, AT.tramp.z + 0.05, 4);
         rt.faceTo = { x: AT.tramp.x + 0.6, z: AT.tramp.z + 2.5 };          // (three-quarters to the lens, the child at her side)
         try { me.act("clap"); } catch (e) { /* */ }
@@ -255,23 +265,32 @@ INDOOR[ID] = async function session(rt, r, o) {
         // THE END: the family goes home; how it went
         clip(null);
         const q = sessionQ(qs);
-        SE.beat = "bye"; shot(rt, "lab");
-        rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = { x: 0.3, z: -4.9 };
+        SE.beat = "bye";
+        rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
         kid.pose = {}; kid.p.obj.position.y = 0; parent.pose = {}; parent.p.obj.position.set(5.0, 0, AT.parentSeat.z);
-        act(kid, "wave"); try { me.act("wave"); rt.bubble("Bye!", kid.p.obj, 1.6); } catch (e) { /* */ }
-        await wait(rt, 0.9);
-        const out = [[4.6, -2.15], [2.9, -2.0], [0.4, -4.6]];
-        walk(rt, parent, [[4.9, -2.2]].concat(out.slice(1)), 1.6).then(() => gone(rt, parent));
+        // the family gathers at the Lab's gate; she walks them to it — the wave, the parent's hand
+        walk(rt, parent, [[4.9, -2.2], [3.45, -2.1]], 1.7, { x: 3.1, z: -3.4 });
+        walk(rt, sib, [[4.6, -2.15], [3.9, -1.75]], 1.7, { x: 3.1, z: -3.4 });
+        walk(rt, kid, [[2.9, -3.0], [2.9, -2.3]], 2.0, { x: 3.1, z: -3.4 });
+        if (!SE.force.fast) await rt.walkTo(3.1, -3.35, 4);
+        rt.faceTo = { x: 2.95, z: -2.2 };
+        shot(rt, "bye");
+        await wait(rt, 0.5);
+        kid.pose = { wave: true }; act(parent, "pat"); try { me.act("wave"); rt.bubble("Bye!", kid.p.obj, 1.8); } catch (e) { /* */ }
+        await wait(rt, 1.6);
+        kid.pose = {};
+        const out = [[2.9, -2.0], [0.4, -4.6]];
+        walk(rt, parent, out, 1.6).then(() => gone(rt, parent));
         walk(rt, sib, out, 1.7).then(() => gone(rt, sib));
-        walk(rt, kid, [[2.9, -3.0], [2.9, -2.0], [0.4, -4.6]], 2.1).then(() => gone(rt, kid));
+        walk(rt, kid, out, 2.1).then(() => gone(rt, kid));
         const s = S(); s.n = s.n || {}; s.n.btSessions = (s.n.btSessions | 0) + 1;
         SE.last = { child: call.id, qs: qs.slice(), q, stars }; SE.stats.sessions++;
         pushResult(q);
         rt.faceTo = null;
-        if (!SE.force.fast) await rt.walkTo(3.7, -4.3, 3);
-        rt.faceTo = { x: AT.superSeat.x, z: AT.superSeat.z };
+        if (!SE.force.fast) await rt.walkTo(3.85, -4.85, 3);
+        rt.faceTo = { x: 4.45, z: -3.0 };
         shot(rt, "debrief"); act(adler, q === "bad" ? "shrug" : "clap");
-        await say("Mrs. Adler", L.super[q], AD);
+        await say("Mrs. Adler", L.super[q].replace(/\{name\}/g, NAME), AD);
         await say("Mrs. Adler", L.fieldwork(s.n.btSessions), AD, 1.8);
     } catch (e) { console.error("[careers] session", e); }
     finally {
@@ -329,7 +348,7 @@ function drawClip(st) {
 function placeClip() {
     const e = CLIP.el; if (!e) return;
     const upR = innerHeight > innerWidth;
-    Object.assign(e.style, upR ? { left: "50%", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "14%", top: "1.5%", height: "80vh", transform: "rotate(-3deg)" });
+    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "11%", top: "1.5%", height: "59vh", transform: "rotate(2deg)" });
 }
 if (typeof addEventListener === "function") addEventListener("resize", placeClip);
 function clip(patch) {
