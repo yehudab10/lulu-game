@@ -71,7 +71,7 @@ async function body(t, guests) {
   await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => /Start my shift/.test(b.textContent)); b.click(); b.click(); return true; })()`);
   if (!await Hp.until(`${SE}.beat === "hello"`, "her session: the family has arrived", 90000)) return;
   // the friend stands at the Lab's gate, looking in
-  await B.game(`(() => { const rt = __interiors.room; rt.lulu.obj.position.set(3.0, 0, -1.95); rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
+  await B.game(`(() => { const rt = __interiors.room; rt.lulu.obj.position.set(3.2, 0, -2.7); rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
   for (let i = 0; i < 30; i++) { await Promise.all([Hp.frames(30), B.frames(30)]); if (await B.game(`${ROOMS}.then(m => m.STATS.cast >= 3)`)) break; }
   const seen = await B.game(`(() => { const rt = __interiors.room, out = []; rt.set.scene.traverse(o => { if (o.userData && /^npcKid|^npcWoman|^npcMan/.test(o.userData.personKey || "") && !rt.people.some(p => p.p.obj === o)) out.push([o.userData.personKey, +o.position.x.toFixed(1), +o.position.z.toFixed(1), +o.position.y.toFixed(2)]); }); return out; })()`);
   t.check(`ON THE FRIEND's SCREEN: the child, the parent and the brother / sister of her session are in the hall (${JSON.stringify(seen)})`, seen.length === 3 && seen.filter(s => s[0] === "npcKid").length === 2);
@@ -79,7 +79,11 @@ async function body(t, guests) {
   t.check(`…the child on the rug, where she sees him, sitting (${JSON.stringify(kid || null)})`, !!kid && kid[3] < -0.2);
   t.check("…and nothing of it is the friend's: no session, no shift, no clipboard on the friend's side", await B.game(`!${SE}.on && !ctx.careers.onShift() && !document.querySelector("canvas.careers-clip")`));
   t.check(`cheap on the wire: ids + poses only (${await g(`JSON.stringify(ctx.party.debug && ctx.party.debug.X ? ctx.party.debug.X().rc : "n/a").slice(0, 160)`)})`, true);
-  await Promise.all([Hp.frames(40), B.frames(40)]);
+  // (she joins his game: down on the rug beside him — the friend's picture has both of them and the family)
+  for (let i = 0; i < 30 && !(await t.L(`[...document.querySelectorAll("#dialog .opt")].length > 0`)); i++) { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.closeDialog(); return true; })`); await Promise.all([Hp.frames(20), B.frames(20)]); }
+  await t.L(`(() => { const b = document.querySelector("#dialog .opt"); if (b) { b.click(); b.click(); } return true; })()`);
+  await Hp.until(`__interiors.room.luluPose && __interiors.room.luluPose.sit`, "she sits down on the rug", 40000);
+  await Promise.all([Hp.frames(90), B.frames(90)]);
   if (SHOTS) await B.page.screenshot({ path: path.join(__dirname, "..", "..", "smoke-shots", "3d-careersshare-friend.png") });
   // she ends it: the family is gone on the friend's screen too
   await g(`(__interiors.room.leave(), true)`);
