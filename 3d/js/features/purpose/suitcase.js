@@ -390,6 +390,7 @@ function homeRoom(rt, id) {
         at = { x: sh.x, z: sh.z + 1.05 }; hot = { x: sh.x - 0.95, z: sh.z + 1.4 };
     }
     d.shelf = shelf(rt, d, sh.x, sh.z);
+    d.at = at;          // (where the open suitcase stood: imported.js stands her shop tote there — the same framed corner)
     rt.cols.push({ id: "pshelf", x0: sh.x - 0.44, x1: sh.x + 0.44, z0: sh.z - 0.2, z1: sh.z + 0.2, on: true });
     rt.hot({ id: "pshelf", x: sh.x, z: sh.z + 0.75, r: 0.85, enabled: () => S.where !== "unpack" && R.homeCount(S) > 0, label: () => L.shelfLabel(R.homeCount(S)), action: r => { for (const h of SHELF_HOOKS) { try { if (h(r, d) === true) return; } catch (e) { console.error("[purpose] shelf", e); } } r.bubble(L.shelfLook, r.lulu.obj, 2.8); } });
     if (S.where !== "unpack") return;
