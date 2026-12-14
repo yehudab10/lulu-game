@@ -64,7 +64,7 @@ const BCBA = {
         parentIntro: n => `${n}'s family is here for the meeting. They took the afternoon off for it.`,
         phoneIntro: "And now the insurance company. For the hours. I'd do it myself but I did it in March.",
         hold: ["🎵 …your call is important to us…", "🎵 …please continue to hold…", "🎵 …did you know you can find answers on our website…"],
-        done: { well: "Page one's right, the technician's smiling, the family knows the plan, and you have a reference number. That's a perfect day. Frame the number.", okay: "A solid day. Next time: fewer pages, more questions. And get Denise's last name.", bad: "A long day. They're all long. You'll write a better page one tomorrow. I did, once." },
+        done: { well: "Page one's right, the technician's smiling, the family knows the plan, and you have a reference number. Frame the number.", okay: "A solid day. Next time: fewer pages, more questions. And get Denise's last name.", bad: "A long day. They're all long. You'll write a better page one tomorrow. I did, once." },
     },
 
     examFee: 250,

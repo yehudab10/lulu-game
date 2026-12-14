@@ -140,7 +140,7 @@ Tone rule: the jokes are on the system (billing, the eleven pages, the tiny chai
 - promoted to rank 3: Senior BCBA. You get the trainees with the most questions. That's a compliment. They asked for you.
 - promoted to rank 4: Clinical Lead. You run the Tuesday meeting now. It's on Thursday. It's always been on Thursday.
 - promoted to rank 5: Clinical Director. Your name's on the door. The door is to the supply closet. It's a good closet.
-- the day (well): Page one's right, the technician's smiling, the family knows the plan, and you have a reference number. That's a perfect day. Frame the number.
+- the day (well): Page one's right, the technician's smiling, the family knows the plan, and you have a reference number. Frame the number.
 - the day (okay): A solid day. Next time: fewer pages, more questions. And get Denise's last name.
 - the day (bad): A long day. They're all long. You'll write a better page one tomorrow. I did, once.
 - hold music: 🎵 …your call is important to us… / 🎵 …please continue to hold… / 🎵 …did you know you can find answers on our website…
