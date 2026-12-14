@@ -89,7 +89,7 @@ export const CLASSES = {
         slides: [
             { title: "VITAL SIGNS", say: "Vital signs. Four numbers. You take them, you write them, you take them again in four hours. That's most of nursing. The rest is finding a chair.", lines: ["Four numbers", "Take them", "Write them", "Find a chair"] },
             { title: "THE CUFF", say: "The cuff. Upper arm. Snug. You're measuring him, not wrapping a gift.", lines: ["Upper arm", "Snug", "Not a gift wrap", "Say what you're doing"] },
-            { title: "MEET MR. FELT", say: "This is Mr. Felt. He's our practice patient. He has never once complained. Be gentle anyway. Say hello. Tell him what you're doing. He's a person tonight.", doodle: "heart", lines: ["Our practice patient", "Never complains", "Be gentle anyway", "Say hello first"] },
+            { title: "MEET MR. FELT", say: "This is Mr. Felt, our practice patient. He has never once complained. Be gentle anyway. Say hello. He's a person tonight.", doodle: "heart", lines: ["Our practice patient", "Never complains", "Be gentle anyway", "Say hello first"] },
         ],
         open: "Tonight you use your hands. Mr. Felt is in the corner. He's been here longer than the Registrar.",
         ask: "You. Up to the corner. Say hello to him first.",

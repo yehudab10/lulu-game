@@ -38,7 +38,7 @@ export const SHOTS = {
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the skills corner: the dummy on his stool on the left, her beside him, the dial + his chart between them
-    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.9, 1.6, 2.9], [-4.15, 1.2, 4.95], 52]),
+    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.9, 1.75, 2.75], [-4.15, 1.42, 4.95], 52]),
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };

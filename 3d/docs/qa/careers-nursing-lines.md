@@ -40,7 +40,7 @@ The REQUIRED way to the nurse's job: 250 coins, four classes, then the hospital'
 - opens: Tonight you use your hands. Mr. Felt is in the corner. He's been here longer than the Registrar.
 - slide "VITAL SIGNS": [Four numbers / Take them / Write them / Find a chair] she says: Vital signs. Four numbers. You take them, you write them, you take them again in four hours. That's most of nursing. The rest is finding a chair.
 - slide "THE CUFF": [Upper arm / Snug / Not a gift wrap / Say what you're doing] she says: The cuff. Upper arm. Snug. You're measuring him, not wrapping a gift.
-- slide "MEET MR. FELT": [Our practice patient / Never complains / Be gentle anyway / Say hello first] she says: This is Mr. Felt. He's our practice patient. He has never once complained. Be gentle anyway. Say hello. Tell him what you're doing. He's a person tonight.
+- slide "MEET MR. FELT": [Our practice patient / Never complains / Be gentle anyway / Say hello first] she says: This is Mr. Felt, our practice patient. He has never once complained. Be gentle anyway. Say hello. He's a person tonight.
 - her part: You. Up to the corner. Say hello to him first.
 - Q: The cuff. Where does it go?
   - ✔ 💪 His upper arm. Snug.
