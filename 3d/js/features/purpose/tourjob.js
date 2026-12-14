@@ -82,6 +82,8 @@ function shotOn(a, b, mode = "tell") {
     const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k));
     let p = null, y = 0;
     for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (open(q)) { p = q; y = yy; break; } } if (p) break; }
+    // (the ask is always at the group's own spot on Zion Square — open paving the town's blocks count as a lot: stand there anyway)
+    if (!p && mode === "ask") { p = { x: a.x - ux * 3.8 - uz * 1.2, z: a.z - uz * 3.8 + ux * 1.2 }; y = 4.3; }
     if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
     SHOT.at = p; SHOT.y = y;
     SHOT.look.set(a.x + dx * (mode === "ask" ? 0.7 : 0.8), mode === "ask" ? 1.0 : 1.25, a.z + dz * (mode === "ask" ? 0.7 : 0.8));

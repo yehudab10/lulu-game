@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-14 ──
     { id: "careers-technician", date: "2026-12-14", kind: "big", emoji: "🧩", title: "Play is the job",
         text: "With her Kollege certificate, Lulu can work as a behavior technician: one child, a rug, bubbles. Follow their lead. Count the stars." },
+    { id: "purpose-heshy-owes", date: "2026-12-14", kind: "small", emoji: "🛟", title: "Heshy owes you one",
+        text: "Bring Heshy something from Israel at the hospital. Next time you're in court, he may just swear you were at his pool." },
     { id: "purpose-sem-year", date: "2026-12-14", kind: "small", emoji: "🎓", title: "Your sem year adds up",
         text: "Classes, visits to Mrs. Ganz and nights home by curfew now fill a star chart at Midreshet Tequila. Twenty stars: graduation." },
     { id: "purpose-lost-tour", date: "2026-12-14", kind: "small", emoji: "🚩", title: "Lead the lost tour",

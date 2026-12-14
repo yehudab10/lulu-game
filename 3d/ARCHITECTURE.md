@@ -4963,6 +4963,12 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
   at `SEMYEAR.need`; the easel is built on `interior:enter` of `semMain` (redrawn on `sem:class`); the graduation wraps the
   `semOffice` ✋ (rule 13: it asks) and plays in that room (Ima = a person added for the visit); `store("purposeSem")
   { grad }`; `ctx.purpose.reference()` = graduated + the switch.
+- **Heshy's alibi (law hook).** `law/court.js` exports `EVENT_HOOKS` — fn(court, { solo }) → ONE event row for her hearing
+  (asked before the charge's own event and the random ones; `solo` = no co-defendants, no party); a row's `drop: 1` removes
+  the lightest charge (`chargeWeight`) when ≥ 2 are on the sheet, BEFORE the verdict (the fine stays `bountyFor` on what's
+  left); a line's `text` may be a function of the dropped charge; `played(dropped)` runs after. `"heshy"` is a witness on
+  the stand (`heshyPerson`). Purpose's hook answers only while `G.heshy` (set by the hospital hand-over) and ≥ 7 real days
+  since `G.heshyUsed`.
 - 👯 Multiplayer: her suitcase in the halls = the pose bit (0 messages); the bag drop, the carousel and the stand are
   scenery (the same for everyone); what's IN her suitcase is her own result. Party parity: as abroad's (a party in the
   open world can fly; Story / Dina's mode: none).
