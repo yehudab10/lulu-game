@@ -141,6 +141,9 @@ export class LookPerson extends Person {
         this.rig.position.y -= 0.35 * this.sitK;
 
         this.poses(opts);
+        // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
+        // little past the knee; standing / walking the Lap bone is the Hips' own — nothing changes
+        if (this.bones.Lap) { const L = this.bones.Lap, k = this.sitK; poseBone(L, -1.4 * k); L.scale.set(1, 1 + 0.1 * k, 1 - 0.5 * k); }
         this.gesture();
         this.snap();
     }
@@ -210,8 +213,54 @@ export class LookPerson extends Person {
     }
 }
 
+// ── 👗 THE LAP (ci/polish1) ────────────────────────────────────────────────────────────────────
+// Her skirt's hem is skinned 55 % to the thighs, 45 % to the hips: seated, it went only half way and her thighs lay ON
+// it. Once per model, in code (no new .glb): a "Lap" bone under the Hips, at the hips, unturned in the model frame —
+// and the HIPS' share of every Bottom vertex below the waist moves to it. At rest Lap ≡ Hips, so standing, walking and
+// running are bit for bit what they were; update() turns it with the thighs when she sits.
+const LAPPED = new WeakSet();
+function addLap(template) {
+    if (LAPPED.has(template)) return;
+    LAPPED.add(template);
+    try {
+        template.updateMatrixWorld(true);
+        const B = {}, meshes = [];
+        template.traverse(o => { if (o.isBone) B[o.name] = o; else if (o.isSkinnedMesh) meshes.push(o); });
+        if (!B.Hips || !B.ThighL || !B.ThighR || B.Lap || !meshes.length) return;
+        const inv = new THREE.Matrix4().copy(template.matrixWorld).invert();
+        const a = new THREE.Vector3().setFromMatrixPosition(B.ThighL.matrixWorld), b = new THREE.Vector3().setFromMatrixPosition(B.ThighR.matrixWorld);
+        const mid = a.add(b).multiplyScalar(0.5).applyMatrix4(inv);                       // the hips, model frame
+        const lap = new THREE.Bone(); lap.name = "Lap";
+        const W = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(mid.x, mid.y, mid.z));
+        new THREE.Matrix4().copy(B.Hips.matrixWorld).invert().multiply(W).decompose(lap.position, lap.quaternion, lap.scale);
+        B.Hips.add(lap); lap.updateMatrixWorld(true);
+        const skels = new Map(), v = new THREE.Vector3();
+        for (const m of meshes) {
+            const old = m.skeleton; let nw = skels.get(old);
+            if (!nw) { nw = new THREE.Skeleton(old.bones.concat([lap]), old.boneInverses.map(x => x.clone()).concat([new THREE.Matrix4().copy(lap.matrixWorld).invert()])); skels.set(old, nw); }
+            m.bind(nw, m.bindMatrix);
+            const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (!mat || mat.name !== "Bottom") continue;
+            const g = m.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+            const hips = nw.bones.indexOf(B.Hips), li = nw.bones.length - 1, toModel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+            for (let i = 0; i < pos.count; i++) {
+                const y = v.fromBufferAttribute(pos, i).applyMatrix4(toModel).y;
+                const t = Math.min(1, Math.max(0, (mid.y + 0.1 - y) / 0.14)), k = t * t * (3 - 2 * t);
+                if (k <= 0) continue;
+                let hs = -1, free = -1;
+                for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > 0 && si.getComponent(i, c) === hips) hs = c; else if (w <= 1e-6 && free < 0) free = c; }
+                if (hs < 0 || free < 0) continue;
+                const wh = sw.getComponent(i, hs);
+                sw.setComponent(i, hs, wh * (1 - k)); sw.setComponent(i, free, wh * k); si.setComponent(i, free, li);
+            }
+            si.needsUpdate = sw.needsUpdate = true;
+        }
+    } catch (e) { console.error("[lulu] lap", e); }
+}
+
 /** A skinned Lulu: cloned with her skeleton, recoloured, given the sockets, dressed, wrapped. */
 export function lookPerson(template, clips, { colors = null, scale = 1, outfit } = {}, dresser = null) {
+    addLap(template);
     const obj = skClone(template);
     obj.scale.setScalar(1);
     if (colors) obj.traverse(o => {

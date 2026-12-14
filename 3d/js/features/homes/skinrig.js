@@ -51,17 +51,33 @@ if (skPt >= 1 && skPt <= 4) {
     mat3 skL = skRX(skLo);
     if (skW > 0.0) skP = mix(skP, skL * (skP - skJ) + skJ, skW);
     mat3 skM = skRX(skA) * skRZ(skAz);
-    skT = skM * skP + piv + vec3(0.0, skArm ? iB.w : 0.0, 0.0);
+    // (ci/polish1: someone SITTING — the body down in the seat — sits on her legs' hips too: the thighs came out of her chest)
+    skT = skM * skP + piv + vec3(0.0, skArm ? iB.w : (iB.w < -0.2 ? iB.w : 0.0), 0.0);
     skR = skW > 0.5 ? skM * skL : skM;
 } else if (skPt == 0) {
     skR = skRX(iB.z);
     skT = skR * (position - piv) + piv + vec3(0.0, iB.w, 0.0);
+} else if (skPt == 6) {
+    // a skirt / a long coat (bakeSkin › drape): it hangs from the body and goes where BOTH legs go — over the lap of
+    // someone sitting, down from the knees; standing or mid-stride (the legs apart) it is exactly the model's
+    float skA = (iB.x < 0.0 && iB.y < 0.0) ? max(iB.x, iB.y) : ((iB.x > 0.0 && iB.y > 0.0) ? min(iB.x, iB.y) : 0.0);
+    float skS = clamp(-skA / 1.4, 0.0, 1.0), skH = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
+    vec3 skHp = vec3(0.0, pv.y, pv.z), skP = position - skHp;
+    skP.y -= 0.13 * skS * skW;
+    // (seated: the waist comes in to her own, and the cloth lies ON the lap instead of standing round it like a pipe)
+    skP.x *= 1.0 - 0.38 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.38 * (1.0 - skH) + 0.45 * skH);
+    mat3 skL = skRX(min(iC.x, iC.y) * skW * skS), skM = skRX(skA * skH);
+    skP = skM * (skL * (skP - skJ) + skJ) + skHp;
+    vec3 skBp = vec3(0.0, pv.x, 0.0);
+    skR = skRX(iB.z);
+    skT = skR * (skP - skBp) + skBp + vec3(0.0, iB.w, 0.0);
+    skR = skR * skM * skL;
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin2";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin4";
     return MAT;
 }
 
@@ -111,6 +127,20 @@ export function bakeSkin(template, colors = null) {
             const len = Math.max(0.05, nodes[p].piv.y - (low[p] ?? nodes[p].piv.y - 0.6));
             out.joint[p] = { y: -len * (p.startsWith("Arm") ? 0.47 : 0.5), len };   // (relative to the pivot)
         }
+        // ci/polish1 — THE DRAPE: a Body mesh that hangs well below the hips (a skirt, a dress, a long coat) can't stay a
+        // stiff cone when she sits (it read as a tub she sat IN). Its vertices become part 6: pv = (the body's pivot y, the
+        // hips' y, z, the knee's height below them), sp.y = 6 + 0.4 × how much a vertex follows the thighs (0 at the
+        // waist → 1 from a hand under the hips), sp.z = how much it follows the shins. The shaders bend it with the legs.
+        const hipY = (nodes.Leg_L.piv.y + nodes.Leg_R.piv.y) / 2, hipZ = (nodes.Leg_L.piv.z + nodes.Leg_R.piv.z) / 2;
+        const legLen = (out.joint.Leg_L.len + out.joint.Leg_R.len) / 2, kneeY = (out.joint.Leg_L.y + out.joint.Leg_R.y) / 2, bp = nodes.Body.piv;
+        const drapeOk = Math.abs(bp.x) < 0.02 && Math.abs(bp.z) < 0.02;
+        for (const it of list) {
+            if (it.p !== "Body" || !drapeOk) continue;
+            const pos = it.mesh.geometry.attributes.position; let lo = 1e9, hi = -1e9;
+            for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(it.m); lo = Math.min(lo, _v.y); hi = Math.max(hi, _v.y); }
+            it.drape = lo < hipY - legLen * 0.3 && hi < hipY + legLen * 0.75;       // (hangs low, and isn't the whole figure)
+            if (it.drape) out.drape = true;
+        }
         // bake: position, normal, color, slot, part, piv, bend
         let nv = 0, ni = 0;
         for (const { mesh } of list) { const g = mesh.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -119,7 +149,7 @@ export function bakeSkin(template, colors = null) {
         const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SP = new Float32Array(nv * 3), PV = new Float32Array(nv * 4);
         const IDX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
         let ov = 0, oi = 0;
-        for (const { mesh, p, m } of list) {
+        for (const { mesh, p, m, drape } of list) {
             const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
             _c.copy(mat.color || _c.set(1, 1, 1));
@@ -139,6 +169,12 @@ export function bakeSkin(template, colors = null) {
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part;
+                if (drape) {
+                    const y = POS[k * 3 + 1], rel = y - hipY, band = legLen * 0.16;
+                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / (2 * band) + 0.5));
+                    SP[k * 3 + 1] = 6 + 0.4 * h * h * (3 - 2 * h); SP[k * 3 + 2] = t * t * (3 - 2 * t);
+                    PV[k * 4] = bp.y; PV[k * 4 + 1] = hipY; PV[k * 4 + 2] = hipZ; PV[k * 4 + 3] = kneeY;
+                }
             }
             if (g.index) for (let j = 0; j < g.index.count; j++) IDX[oi + j] = g.index.getX(j) + ov;
             else for (let j = 0; j < n; j++) IDX[oi + j] = ov + j;
