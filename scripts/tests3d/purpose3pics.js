@@ -155,17 +155,15 @@ module.exports = {
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semBoard"); rt.lulu.obj.position.set(h.x + 0.9, 0, h.z + 0.9); rt.lulu.obj.rotation.y = Math.PI; if (ctx.cam.free) ctx.cam.free.yaw = Math.PI; return true; })()`); await t.frames(40);
       await shots("sa-sem-chart");
       await g(`(ctx.phone.openPhone("messages", { pin: "purposeSem" }), true)`); await t.frames(30); await shots("sb-sem-phone", 4); await g(`(ctx.phone.closePhone(), true)`); await t.frames(6);
-      await g(`(${Y}.SEM.onTime = 9, true)`);
+      await g(`(${Y}.SEM.onTime = 9, ${Y}.X.slow = true, ${CD}.CAM.hold = true, true)`);
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semOffice"); rt.lulu.obj.position.set(h.x + 1.5, 0, h.z + 1.2); rt.use(h); return true; })()`);
       await pickOpt(/My graduation/);
       await t.until(`window.__lulu3d.ctx.purpose.debug.SEM.G.grad > 0`, "the reference is handed over", 40000);
-      await t.frames(50); await shots("sc-sem-reference", 2);
-      for (let i = 0; i < 200 && !(await g(`!!${R}.byId.imaGrad && ctx.dialogOpen && /FLEW/.test(document.querySelector("#dialog").textContent)`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); }
-      await t.frames(20); await shots("sd-sem-ima", 2);
+      await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95`, "the staged shot is up", 30000); await t.frames(45); await shots("sc-sem-reference", 1); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
       await closeAll(); await t.frames(30); await leave();
       await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_halva: 1 }, true)`);
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
-      if (await inRoom("luluHome", "home (the frame)")) { await t.frames(30); await g(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.75, 0, -0.9); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(40); await shots("se-home-reference"); await leave(); }
+      if (await inRoom("luluHome", "home (the frame)")) { await g(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.9, 0, -0.9); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95`, "the look at the frame", 30000); await t.frames(4); await shots("se-home-reference", 1); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`); await leave(); }
       await g(`(${Y}.G.grad = 0, Object.assign(${Y}.SEM, { enrolled: 0, classes: {}, chessed: 0, onTime: 0 }), true)`);
     });
 

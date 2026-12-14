@@ -49,8 +49,9 @@ function chart(rt) {
     const back = new THREE.Mesh(own(new THREE.BoxGeometry(0.05, 1.6, 0.05)), wood); back.position.set(0, 0.78, -0.42); back.rotation.x = 0.22; g.add(back);
     const board = new THREE.Mesh(own(new THREE.PlaneGeometry(0.92, 0.72)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }))); board.position.set(0, 1.28, 0.02); board.rotation.x = -0.12; g.add(board);
     const bk = new THREE.Mesh(own(new THREE.BoxGeometry(0.96, 0.76, 0.03)), wood); bk.position.set(0, 1.28, 0); bk.rotation.x = -0.12; g.add(bk);
+    g.scale.setScalar(1.5);
     rt.add(g);
-    rt.cols.push({ id: "pSemChart", x0: g.position.x - 0.45, x1: g.position.x + 0.45, z0: g.position.z - 0.5, z1: g.position.z + 0.15, on: true });
+    rt.cols.push({ id: "pSemChart", x0: g.position.x - 0.65, x1: g.position.x + 0.65, z0: g.position.z - 0.7, z1: g.position.z + 0.2, on: true });
     rt.data.pSemChart = { redraw() { drawChart(cv.getContext("2d"), 512, 400); tex.needsUpdate = true; } };
 }
 on("sem:class", () => { const rt = current(); if (rt && rt.data.pSemChart) rt.data.pSemChart.redraw(); });
@@ -72,8 +73,8 @@ async function graduate(rt) {
         if (rt.disposed) return;
         const mp = M.p.obj.position;
         let ima = null;
-        try { if (models.imaPerson) ima = rt.person("imaGrad", "imaPerson", { x: mp.x + 2.1, z: mp.z + 1.9, ry: -2.2 }, { name: "Ima", pose: {}, colors: { Bottom: "#55457E" } }); } catch (e) { ima = null; }
-        await rt.walkTo(mp.x + 0.9, mp.z + 1.75, 3);
+        try { if (models.imaPerson) ima = rt.person("imaGrad", "imaPerson", { x: mp.x - 1.5, z: mp.z + 1.7, ry: 1.57 }, { name: "Ima", pose: {}, colors: { Bottom: "#55457E" } }); } catch (e) { ima = null; }
+        await rt.walkTo(mp.x + 0.1, mp.z + 1.8, 3);
         if (rt.disposed) return;
         d.face = Math.atan2(mp.x - o.position.x, mp.z - o.position.z);
         await rt.say(M.name || "The menaheles", Y.ask, sp);
@@ -84,21 +85,35 @@ async function graduate(rt) {
         const from = new THREE.Vector3(mp.x + (o.position.x - mp.x) * 0.3, 1.05, mp.z + (o.position.z - mp.z) * 0.3), to = new THREE.Vector3(o.position.x + Math.sin(d.face) * 0.34, 0.98, o.position.z + Math.cos(d.face) * 0.34);
         sc.position.copy(from);
         try { M.p.act && M.p.act("give"); } catch (e) { /* */ }
-        stageShot(rt, { x: (o.position.x + mp.x) / 2, z: (o.position.z + mp.z) / 2 }, { x: mp.x, z: mp.z - 1 }, { secs: 14, dist: 2.6, height: 1.6, lookY: 1.05, lean: 0.1, from: 0.5, land: 0.8, avoid: ima ? [{ x: ima.p.obj.position.x, z: ima.p.obj.position.z }] : [] });
+        // (a wordless beat, staged from the side: the scroll passes over, she holds it up, confetti, Ima claps — THEN the words)
+        stageShot(rt, { x: (o.position.x + mp.x) / 2, z: (o.position.z + mp.z) / 2 }, { x: mp.x - 1.2, z: mp.z + 0.9 }, { secs: 9, dist: 3.0, height: 1.5, lookY: 1.05, lean: 0.12, land: 0.8, from: Math.PI / 2, over: true, swing: [0.12, -0.12, 0.3, -0.3, 0.5, -0.5], avoid: [{ x: o.position.x, z: o.position.z }] });
+        await rt.wait(ctx.TEST && !X.slow ? 0.1 : 0.9);
         beep(990, 0.08);
-        await tw(d, 0.6, k => { sc.position.lerpVectors(from, to, k); sc.position.y += Math.sin(k * Math.PI) * 0.15; d.lift = 0.75 * k; });
+        await tw(d, 0.8, k => { sc.position.lerpVectors(from, to, k); sc.position.y += Math.sin(k * Math.PI) * 0.15; d.lift = 0.75 * k; });
         d.lift = 0; d.carry = sc;
-        await rt.say(M.name || "The menaheles", Y.hand, sp);
-        if (rt.disposed) return;
         try { rt.burst(new THREE.Vector3(o.position.x, 2.2, o.position.z), ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], 26, 2.6, 0.06); } catch (e) { /* */ }
         beep(1320, 0.14);
-        if (ima) { try { ima.p.act && ima.p.act("clap"); } catch (e) { /* */ } await rt.say("Ima", Y.ima, { emoji: "👩", person: ima }); try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ } }
+        if (ima) { try { ima.p.act && ima.p.act("clap"); } catch (e) { /* */ } }
+        await rt.wait(ctx.TEST && !X.slow ? 0.1 : 1.3);
+        // (…and she turns to Ima, who steps in for the hug)
+        if (ima && !rt.disposed) {
+            const ip = ima.p.obj.position, i0 = ip.clone();
+            d.face = Math.atan2(ip.x - o.position.x, ip.z - o.position.z);
+            await tw(d, 0.6, k => { ip.x = i0.x + (o.position.x - 0.62 - i0.x) * k; ip.z = i0.z + (o.position.z - i0.z) * k; });
+            try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ }
+        }
+        await rt.wait(ctx.TEST && !X.slow ? 0.2 : 1.8);
+        unstage();
+        if (rt.disposed) return;
+        await rt.say(M.name || "The menaheles", Y.hand, sp);
+        if (rt.disposed) return;
+        if (ima) { await rt.say("Ima", Y.ima, { emoji: "👩", person: ima }); try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ } }
         if (rt.disposed) return;
         rt.bubble(Y.lulu, o, 3);
         emit("purpose:graduated", {});
         emit("stat", { id: "purposeGraduated", n: 1 });
         await rt.wait(2.2);
-        unstage(); d.face = null; d.carry = null; sc.removeFromParent();
+        d.face = null; d.carry = null; sc.removeFromParent();
     } finally { X.busy = false; }
 }
 on("interior:enter", e => {
@@ -131,8 +146,10 @@ on("interior:enter", e => {
             g.fillStyle = "#2b1b2e"; g.font = "700 19px Arial"; g.fillText(Y.letter[2], 128, 178); g.fillText(Y.letter[3], 128, 206);
             g.fillStyle = "#C62828"; g.beginPath(); g.arc(190, 258, 24, 0, 7); g.fill(); g.fillStyle = "#FFE082"; starPath(g, 190, 258, 14); g.fill();
             const tex = own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
-            const fr = new THREE.Mesh(own(new THREE.BoxGeometry(0.4, 0.5, 0.03)), own(new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.6 }))); fr.position.set(F.x, 1.72, F.z - 0.16); rt.add(fr);
-            const pl = new THREE.Mesh(own(new THREE.PlaneGeometry(0.34, 0.44)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }))); pl.position.set(F.x, 1.72, F.z - 0.14); rt.add(pl);
+            const fr = new THREE.Mesh(own(new THREE.BoxGeometry(0.62, 0.77, 0.03)), own(new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.6 }))); fr.position.set(F.x, 1.9, F.z - 0.16); rt.add(fr);
+            const pl = new THREE.Mesh(own(new THREE.PlaneGeometry(0.54, 0.68)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }))); pl.position.set(F.x, 1.9, F.z - 0.14); rt.add(pl);
+            // (the first time she's home with it: one eased look at what she earned)
+            if (!G.seen) { G.seen = 1; saveSoon(); rt.wait(1.4).then(() => { if (!rt.disposed) { stageShot(rt, { x: F.x, z: F.z }, { x: F.x, z: F.z - 1 }, { secs: 4.5, dist: 2.3, height: 1.7, lookY: 1.75, lean: 0, from: 0.25, land: 0.75 }); rt.bubble(Y.lulu, rt.lulu.obj, 3.4); } }); }
         }
     } catch (err) { console.error("[purpose] sem year", err); }
 });
