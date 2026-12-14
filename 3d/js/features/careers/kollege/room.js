@@ -209,10 +209,15 @@ function build(rt) {
     // hanging lamps in two rows (the room has no ceiling to the camera: they are what fills the top of an upright picture)
     const shadeM = rt.own(new THREE.MeshStandardMaterial({ color: "#F6E7B8", emissive: "#FFD98A", emissiveIntensity: 0.9, roughness: 0.6, side: THREE.DoubleSide }));
     const cordM = rt.own(new THREE.MeshBasicMaterial({ color: "#3A2E26" }));
-    for (const z of [-3.0, 0.4, 3.6]) for (const x of [-2.6, 2.6]) {
+    // the ceiling: one-sided, facing DOWN — the class's own low shots see it; the room's play camera (above it) looks
+    // straight through, as it does every room
+    const ceil = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = "#F4EEDF"; g.fillRect(0, 0, w, w); g.strokeStyle = "#D9CFB8"; g.lineWidth = w * 0.06; g.strokeRect(0, 0, w, w); g.strokeStyle = "#E8DFCB"; g.lineWidth = w * 0.02; g.strokeRect(w * 0.14, w * 0.14, w * 0.72, w * 0.72); }, { px: 128 });
+    const ct = ceil.mesh.material.map; ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(W / 2, D / 2);
+    const cm = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W + 0.3, D + 0.3)), ceil.mesh.material); cm.rotation.x = Math.PI / 2; cm.position.y = WALL; rt.add(cm);
+    for (const z of [-2.2, 1.0, 4.0]) for (const x of [-2.6, 2.6]) {
         const sh = new THREE.Mesh(rt.own(new THREE.ConeGeometry(0.34, 0.3, 16, 1, true)), shadeM); sh.position.set(x, 3.25, z); rt.add(sh);
         const bulb = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.08, 10, 8)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFF3C4" }))); bulb.position.set(x, 3.15, z); rt.add(bulb);
-        const cord = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 5)), cordM); cord.position.set(x, 4.2, z); rt.add(cord);
+        const cord = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.012, 0.012, WALL - 3.4, 5)), cordM); cord.position.set(x, (WALL + 3.4) / 2, z); rt.add(cord);
     }
     grp = "sills";
     for (const z of [1.2, 4.0]) box("#F3EBDD", -W / 2, -W / 2 + 0.14, 1.12, 1.18, z - 0.85, z + 0.85);
