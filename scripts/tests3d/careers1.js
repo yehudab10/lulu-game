@@ -319,6 +319,12 @@ module.exports = {
       if (!await enter("hospital", "hospital")) return;
       t.check("the reception's ✋ is careers'", await g(`${R}.hots.find(h => h.id === "reception")._careers === "nurse"`));
       await g(`(${D}.K.force.exam = "pass", true)`);
+      // (roadmap 69: the job asks for the Kollege's nursing programme — without it, one plain line and nothing charged)
+      const cN = await coins();
+      await desk("reception"); await pickOpt(/Work here/, "work here");
+      const nl = await readOut(); await closeAll();
+      t.check(`no nursing programme yet: the desk points to the Kollege, nothing charged (${nl.trim().slice(-80)})`, /We hire graduates\. Brooklyn Kollege/.test(nl) && await coins() === cN && !await g(`${C}.has("nurse")`));
+      await g(`(() => { const sc = ${D}.S().school; sc.certs.nursing = ${D}.K.clock || Date.now(); return true; })()`);
       const c0 = await coins();
       await desk("reception"); await pickOpt(/Work here/, "work here");
       await pickOpt(/Take the test · 80/, "take the test");

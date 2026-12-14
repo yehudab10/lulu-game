@@ -6,7 +6,8 @@ export default {
     home: { spot: "hospital", room: "hospital", hot: "reception", who: "Receptionist", place: "hospital" },
     region: ["us"], adult: false, public: false,
     ways: ["apply", "exam", "connections"],
-    need: {},
+    // (roadmap 69: the job asks for the Kollege's nursing programme — while SWITCH.nursing is on; desks.js › certSw)
+    need: { cert: "nursing", certSw: "nursing" },
     exam: "triage",
     // the licence comes this many real days after the exam — a reference (purpose's sem letter) skips the wait
     licenceWait: 2,
@@ -30,6 +31,7 @@ export default {
 
     L: {
         row: "🩺 Work here (nurse)",
+        needCert: "We hire graduates. Brooklyn Kollege has the nursing programme: four classes and a cloth patient. Then come back for the test.",
         rowHeld: r => `🩺 My shift (${r})`,
         pitch: "The licence test is 80 💰. Six patients, who goes first? Pass and you're a Volunteer. Interested?",
         hired: "Welcome aboard. Your scrubs are in the closet. The coffee machine is broken. It's always broken.",

@@ -9,7 +9,7 @@ import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR } from "./engine.js";
-import { DAY, L, RANKS } from "./data.js";
+import { DAY, L, RANKS, SWITCH } from "./data.js";
 
 const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
 
@@ -89,7 +89,7 @@ async function business(rt, r, o) {
     // ── not hers yet: the gates, one plain line each ──
     // (what she must HAVE first is said before what she must give up: nobody quits the bar to find she was two wins short)
     const need = r.need || {};
-    if (need.cert && !(s.school && s.school.certs && s.school.certs[need.cert])) { await rt.say(who, r.L.needCert, o); return true; }
+    if (need.cert && (!need.certSw || SWITCH[need.certSw]) && !(s.school && s.school.certs && s.school.certs[need.cert])) { await rt.say(who, r.L.needCert, o); return true; }
     if (need.sessions && ((s.n && s.n.btSessions) | 0) < need.sessions) { await rt.say(who, r.L.needSessions((s.n && s.n.btSessions) | 0), o); return true; }
     if (need.lawyerRank && !inReach(r)) { await rt.say(who, r.L.needLawyer, o); return true; }
     if (need.wins && ((s.n && s.n.lawWins) | 0) < need.wins) { await rt.say(who, r.L.needWins((s.n && s.n.lawWins) | 0), o); return true; }

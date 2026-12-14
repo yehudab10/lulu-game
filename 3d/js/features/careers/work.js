@@ -20,16 +20,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 function schoolHtml() {
     if (!SWITCH.kollege) return "";
     const sc = S().school, t = now();
-    const progs = Object.keys(sc.enrolled).concat(Object.keys(sc.certs).filter(p => !sc.enrolled[p])).filter(p => PROGRAMMES[p]);
+    const progs = Object.keys(sc.enrolled).concat(Object.keys(sc.certs).filter(p => !sc.enrolled[p])).filter(p => PROGRAMMES[p] && (!PROGRAMMES[p].sw || SWITCH[PROGRAMMES[p].sw]));
     if (!progs.length) return "";
     const leftToday = Math.max(0, PER_DAY - KR.satToday(sc, t));
     let h = `<p class="lp-sec">🎓 Brooklyn Kollege</p>`;
     for (const p of progs) {
         const P = PROGRAMMES[p], done = P.classes.filter(c => sc.done[c]).length, nx = KR.nextClass(sc, p), C = nx ? CLASSES[nx] : null;
         const why = nx ? KR.canAttend(sc, nx, t) : null;
-        const chips = sc.certs[p] ? `<i class="lp-chip">🎓 finished · ${esc(KR.average(sc, p))}</i>` + (sc.walk === p ? `<i class="lp-chip">🎉 the quad's waiting</i>` : "")
+        const avg = KR.average(sc, p);           // (no grades: she learned it on the job — a nurse from before the programme)
+        const chips = sc.certs[p] ? (avg ? `<i class="lp-chip">🎓 finished · ${esc(avg)}</i>` : `<i class="lp-chip">🎓 learned on the job</i>`) + (sc.walk === p ? `<i class="lp-chip">🎉 the quad's waiting</i>` : "")
             : `<i class="lp-chip">📚 ${done}/${P.classes.length} classes</i><i class="lp-chip">${why === "tried" ? "🔁 again tomorrow" : leftToday ? `🪑 ${leftToday} left today` : "🪑 tomorrow"}</i>`;
-        h += `<div class="lp-card"><span class="lp-av" style="--c:#7A1F2B">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${C ? `Next: ${esc(C.code)} · ${esc(C.name)}` : "On your wall."}</small><span class="lp-chips">${chips}</span></span></div>`;
+        h += `<div class="lp-card"><span class="lp-av" style="--c:#7A1F2B">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${C ? `Next: ${esc(C.code)} · ${esc(C.name)}` : avg || !sc.certs[p] ? "On your wall." : "Your years on the floor count."}</small><span class="lp-chips">${chips}</span></span></div>`;
     }
     return h;
 }

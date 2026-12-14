@@ -33,6 +33,14 @@ export function clean(raw) {
     for (const [k, v] of Object.entries(raw.n || {})) if (/^[a-zA-Z]{1,16}$/.test(k)) S.n[k] = Math.max(0, Math.min(1e6, num(v) | 0));
     S.farm = cleanFarm(raw.farm);
     S.school = cleanSchool(raw.school);
+    grandfather(S);
+    return S;
+}
+
+/** Roadmap 69: the nurse's job asks for the Kollege's nursing programme. Anyone who was ALREADY a nurse, had been one, or
+ *  had already passed the hospital's test (her licence on its way) is a graduate: no fee, no ceremony owed, nothing lost. */
+export function grandfather(S) {
+    if ((S.roles.nurse || S.past.nurse || S.exams.triage) && S.school && !S.school.certs.nursing) S.school.certs.nursing = (S.roles.nurse && S.roles.nurse.since) || (S.exams.triage && S.exams.triage.at) || 1;
     return S;
 }
 
