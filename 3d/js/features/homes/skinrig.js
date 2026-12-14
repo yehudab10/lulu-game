@@ -64,8 +64,8 @@ if (skPt >= 1 && skPt <= 4) {
     float skS = clamp(-skA / 1.4, 0.0, 1.0), skH = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
     vec3 skHp = vec3(0.0, pv.y, pv.z), skP = position - skHp;
     skP.y -= 0.13 * skS * skW;
-    // (seated: the waist comes in to her own, and the cloth lies ON the lap instead of standing round it like a pipe)
-    skP.x *= 1.0 - 0.38 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.38 * (1.0 - skH) + 0.45 * skH);
+    // (seated: the waist, already fitted (models.js › aLineSkirts), comes in a touch, and the cloth lies ON the lap instead of standing round it like a pipe)
+    skP.x *= 1.0 - 0.08 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.1 * (1.0 - skH) + 0.4 * skH);
     mat3 skL = skRX(min(iC.x, iC.y) * skW * skS), skM = skRX(skA * skH);
     skP = skM * (skL * (skP - skJ) + skJ) + skHp;
     vec3 skBp = vec3(0.0, pv.x, 0.0);
@@ -77,7 +77,7 @@ objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin4";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin5";
     return MAT;
 }
 

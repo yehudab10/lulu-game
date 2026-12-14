@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-14 ──
+    { id: "skirts-that-fit", date: "2026-12-14", kind: "small", emoji: "👗", title: "Skirts that fit",
+        text: "The ladies of Midwood and Lakewood traded their flowerpots for proper skirts. And on a tiny chair, Lulu's knees come up and her skirt behaves." },
     { id: "sit-like-a-mentsh", date: "2026-12-14", kind: "small", emoji: "🪑", title: "Everybody sits properly",
         text: "Pull up a chair: Lulu, Mrs. Adler and the neighbours now sit with their feet on the floor and their skirts neatly over their knees." },
     { id: "careers-nursing", date: "2026-12-14", kind: "small", emoji: "🩺", title: "Nursing school",

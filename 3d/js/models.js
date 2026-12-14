@@ -211,7 +211,61 @@ function prepare(root) {
         //  ~4 per person on screen)
         if (/^(Eye|EyeShine|Cheek|Mouth)$/.test(m.name)) o.castShadow = false;
     });
+    aLineSkirts(root);
     return root;
+}
+
+// 👗 THE A-LINE (ci/polish1): lib_people's skirt is a two-ring cone made with its radii swapped — 0.30 at the waist,
+// 0.18 at the hem — so every townswoman stood in an upside-down bucket. Once per loaded model (before anything is
+// cloned, baked for the skinned crowd / the townspeople or drawn rigid on LOW), each such skirt is re-shaped in place
+// to a plain A-line: fitted at the waist, a little wider at the hem, the same length, the same vertices and triangles
+// (no .glb regenerated). An apron that hung behind the old skirt is brought out to lie over the new one.
+const _ALINED = new WeakSet();
+function aLineSkirts(root) {
+    root.traverse(o => {
+        if (!o.isMesh || !o.material || o.material.name !== "Bottom" || !o.parent || !/^Body/.test(o.parent.name || o.name)) return;
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal;
+        if (_ALINED.has(g) || !P || P.count > 200) return;
+        let lo = 1e9, hi = -1e9, cx = 0, cz = 0;
+        for (let i = 0; i < P.count; i++) { const y = P.getY(i); lo = Math.min(lo, y); hi = Math.max(hi, y); cx += P.getX(i); cz += P.getZ(i); }
+        cx /= P.count; cz /= P.count;
+        let rl = 0, rh = 0;
+        for (let i = 0; i < P.count; i++) {
+            const y = P.getY(i), d = Math.hypot(P.getX(i) - cx, P.getZ(i) - cz);
+            if (y < lo + 1e-3) rl = Math.max(rl, d); else if (y > hi - 1e-3) rh = Math.max(rh, d); else return;   // (two rings only)
+        }
+        if (hi - lo < 0.2 || rh < rl * 1.25) return;                 // (not the swapped cone: leave it be)
+        _ALINED.add(g);
+        const H = hi - lo, top = { x: rl * 1.06, z: rl * 0.88 }, hem = { x: rh * 0.87, z: rh * 0.8 };
+        const rx = t => hem.x + (top.x - hem.x) * t, rz = t => hem.z + (top.z - hem.z) * t;
+        const dx = (top.x - hem.x) / H, dz = (top.z - hem.z) / H;
+        for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i) - cx, z = P.getZ(i) - cz, d = Math.hypot(x, z), t = (P.getY(i) - lo) / H;
+            if (d < 1e-5) continue;
+            const ux = x / d, uz = z / d, X = rx(t), Z = rz(t);
+            P.setX(i, cx + ux * X); P.setZ(i, cz + uz * Z);
+            if (N && Math.abs(N.getY(i)) < 0.9) {      // (the side: the ellipse's normal, now leaning out a little — the caps keep theirs)
+                const nx = ux / X, nz = uz / Z, ny = -(ux * ux * dx / X + uz * uz * dz / Z), l = Math.hypot(nx, ny, nz);
+                N.setXYZ(i, nx / l, ny / l, nz / l);
+            }
+        }
+        P.needsUpdate = true; if (N) N.needsUpdate = true;
+        g.boundingBox = g.boundingSphere = null;
+        // an apron over it (the homes' mother): each height of it at least just in front of the new skirt
+        for (const a of o.parent.children) {
+            if (!a.isMesh || !a.material || a.material.name !== "Apron" || _ALINED.has(a.geometry)) continue;
+            const A = a.geometry.attributes.position, need = new Map();
+            for (let i = 0; i < A.count; i++) {
+                const y = A.getY(i), t = (y - lo) / H; if (t < 0 || t > 1 || A.getZ(i) < cz) continue;
+                const k = Math.round(y * 50), w = cz + rz(t) + 0.008 - A.getZ(i);
+                need.set(k, Math.max(need.get(k) ?? 0, w));
+            }
+            if (!need.size) continue;
+            _ALINED.add(a.geometry);
+            for (let i = 0; i < A.count; i++) { const w = need.get(Math.round(A.getY(i) * 50)); if (w > 0) A.setZ(i, A.getZ(i) + w); }
+            A.needsUpdate = true; a.geometry.boundingBox = a.geometry.boundingSphere = null;
+        }
+    });
 }
 
 /** Find a node by (sanitized) name prefix: "Wheel_FL" matches "Wheel_FL001". */
