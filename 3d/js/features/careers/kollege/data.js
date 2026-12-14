@@ -20,6 +20,7 @@ export const PASS = 2;
 
 export const PROFS = {
     feig: { name: "Dr. Feigenbaum", full: "Dr. Feigenbaum, BCBA-D, LBA, M.S., B.S., A.M., P.M.", cast: "man", colors: { Top: "#6D5A3A", Bottom: "#3E3A36", Hair: "#B8B0A2" } },
+    kirsch: { name: "Professor Kirschenbaum", full: "Professor Kirschenbaum, Esq., LL.M., and she'd like that on the record", cast: "woman", colors: { Top: "#2F3E5C", Bottom: "#23262E", Hair: "#8C8C94" } },
 };
 
 export const PROGRAMMES = {
@@ -37,9 +38,89 @@ export const PROGRAMMES = {
         pitch: "The Master's. Six evening classes, one a day. 400 💰. Yes, all at once. The bursar is still my sister.",
         needLine: "The Master's is for people with the certificate. Four classes. Then come back. I'll be here. It'll be 4:07.",
     },
+    // ⚖️ NIGHT LAW: for someone who already IS a lawyer — a way UP, never a gate (nobody needs it to practise). Four
+    // evenings, one a real day. `grant`: what finishing it does for that career — service points toward her next rank,
+    // and it stands in for the connection the top rank asks for (careers/engine.js › conn). The jokes are on the
+    // profession: billing, objections, fine print. No real cases, no politics.
+    nightLaw: {
+        id: "nightLaw", icon: "⚖️", name: "Night Law (LL.M., Evenings)", short: "Night Law", sw: "nightlaw",
+        tuition: 300, perDay: 1, needs: { role: "lawyer" }, classes: ["object", "hours", "lawethics", "closing"],
+        grant: { role: "lawyer", sp: 30, conn: true },
+        diploma: ["MASTER OF LAWS", "Evening Division", "Four nights. She objected at every one."],
+        pitch: "Night Law. For lawyers who want to go up. Four evenings, one a day. 300 💰. Professor Kirschenbaum doesn't take questions. She takes objections.",
+        needLine: "Night Law is for lawyers. Pass the bar at the courthouse first. Then come back. At night. Obviously.",
+        gradLine: "The firm's been told. They said \"finally\". I'm told that's warm, for a firm.",
+    },
 };
 
 export const CLASSES = {
+    // ── ⚖️ Night Law ──
+    object: {
+        prog: "nightLaw", code: "LAW 310", name: "Objecting, Loudly", prof: "kirsch", kind: "hand",
+        slides: [
+            { title: "OBJECTIONS", say: "Objections. There are four. Hearsay, relevance, leading, and \"Your Honor, come ON.\" The fourth isn't in the book. It's in my heart.", lines: ["Hearsay", "Relevance", "Leading", "(a fourth, unofficial)"] },
+            { title: "HEARSAY", say: "Hearsay. He said that she said. If your sentence has two \"saids\" in it, sit down.", doodle: "dont", lines: ["He said that she said", "Two \"saids\": sit down", "Exceptions: 23", "You will remember 2"] },
+            { title: "VOLUME", say: "Volume. Object like you mean it. Not like you're asking for the salt. And stand up FIRST. I've seen it done the other way round.", lines: ["Stand up FIRST", "THEN object", "Not like asking for the salt", "(it happens)"] },
+        ],
+        open: "Good evening. I'm Professor Kirschenbaum. You're all lawyers already. That's the problem. Sit.",
+        ask: "Hands. And put the phone away, counselor. I can see it billing.",
+        rounds: [
+            { ask: "\"My neighbor told me he did it.\" Objection?", opts: [["🗣️ Hearsay", 1], ["🧂 Pass the salt", 0], ["🤷 Relevance. Probably.", 0]], yes: "Hearsay. Two \"saids\". You may sit, and I mean that warmly.", no: "No. Count the \"saids\". There were two. There are always two." },
+            { ask: "The witness is asked about his cousin's wedding. It's a parking case.", opts: [["🧭 Relevance", 1], ["💒 Ask who catered", 0], ["📣 Leading", 0]], yes: "Relevance. Nobody's wedding is relevant. Not even mine.", no: "No. Although now I also want to know who catered." },
+            { ask: "\"You were double-parked, WEREN'T you?\" To your own witness.", opts: [["👉 Leading", 1], ["🚗 Guilty", 0], ["🗣️ Hearsay", 0]], yes: "Leading. The question had the answer inside it, like a jelly donut.", no: "No. The lawyer was testifying. That's leading. Remember the donut." },
+        ],
+        close: { A: "Three for three. Loud AND right. Usually I get one.", B: "Two of three. In court that's called a good day.", F: "See me. Bring the rules of evidence. All of them. They're heavy. That's the point." },
+    },
+    hours: {
+        prog: "nightLaw", code: "LAW 320", name: "The Billable Hour: An Honest Graph", prof: "kirsch", kind: "board",
+        slides: [
+            { title: "THE BILLABLE HOUR", say: "The billable hour. It has ten pieces, six minutes each. Don't ask me why six. Somebody billed for deciding.", doodle: "graph", lines: ["1 hour = 10 units", "1 unit = 6 minutes", "Thinking: billable", "Thinking about lunch: no"] },
+            { title: "WRITE IT DOWN", say: "Write it down. What you did, for whom, how long. \"Stuff, nine hours\" is not an entry. It's a confession.", lines: ["WHAT you did", "For WHOM", "How long", "\"Stuff\" is not an entry"] },
+            { title: "ROUNDING", say: "Rounding. You round to the nearest six minutes. Not to the nearest hour. Not to the nearest weekend.", doodle: "dont", lines: ["Nearest 6 minutes", "Not the nearest hour", "Not the nearest weekend", "(clients check)"] },
+        ],
+        open: "Tonight: time. You sell it, so you write it down. Honestly. That's the whole class. Don't leave.",
+        ask: "You. Counselor with the nice pen. To the board.",
+        board: { title: "HOURS WORKED", days: ["MON", "TUE", "WED"], data: [3, 5, 8], max: 8 },
+        rounds: [
+            { ask: "Monday. You worked three hours. You write:", opts: [["✏️ A dot at 3", 1, 3], ["✏️ A dot at 8", 0, 8], ["✏️ Round up to the week", 0, 7]], yes: "Three. Honest. I may cry. I won't.", no: "That's not three. That's a hope." },
+            { ask: "Tuesday. Five hours, and a lunch.", opts: [["✏️ A dot at 5", 1, 5], ["✏️ A dot at 6: lunch counts", 0, 6], ["✏️ A dot at 1", 0, 1]], yes: "Five. Lunch is not billable. I hear they teach that across the hall, too.", no: "Five. Lunch is not an hour. Lunch is a sandwich." },
+            { ask: "Wednesday. Eight hours. A real day.", opts: [["✏️ A dot at 8", 1, 8], ["✏️ A dot at 4", 0, 4], ["✏️ Eight dots, to be thorough", 0, 6]], yes: "Eight. A real day, written down as a real day. Frame it.", no: "Eight. You were THERE. You lived it." },
+        ],
+        close: { A: "An honest timesheet. I've seen four. This is the fifth.", B: "Two of three. The client will only argue a little.", F: "See me. Bring a clock." },
+    },
+    lawethics: {
+        prog: "nightLaw", code: "LAW 330", name: "Ethics for People Who Argue", prof: "kirsch", kind: "paddle",
+        slides: [
+            { title: "THE CLIENT", say: "The client. It's their case. You advise. They decide. You may sigh. Privately. In the car.", lines: ["Their case", "You advise", "They decide", "Sigh in the car"] },
+            { title: "SECRETS", say: "Secrets. What a client tells you stays told to you. Not your husband. Not the bakery line. Especially not the bakery line.", doodle: "lock", lines: ["What they tell you", "stays with you", "Not your family", "NOT the bakery line"] },
+            { title: "THE COURT", say: "The court. You don't lie to it. You're allowed to lose. Losing is fine. I've lost beautifully.", doodle: "dont", lines: ["Don't lie to the court", "Losing is allowed", "Lying isn't", "Lose beautifully"] },
+        ],
+        open: "Ethics. Feigenbaum does his in one word. Mine takes two: \"don't\", and \"really\".",
+        ask: "Paddles. Green is DO. Red is DON'T. Yes, they're his paddles. We share a closet.",
+        rounds: [
+            { ask: "Your client's cousin asks how the case is going. Tell him?", opts: [["🔴 DON'T", 1], ["🟢 DO", 0]], yes: "Don't. \"Fine, thank you.\" That's the whole update.", no: "DON'T. He's a cousin. By Friday it's the whole block." },
+            { ask: "You found an old case that hurts your side. Tell the judge?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. It stings. You do it anyway. That's the job being a job.", no: "DO. The judge finds it anyway. Judges read. It's upsetting." },
+            { ask: "The client wants to settle. You wanted a trial. Argue until he gives in?", opts: [["🔴 DON'T", 1], ["🟢 DO", 0]], yes: "Don't. His case, his call. Sigh in the car.", no: "DON'T. It's HIS parking ticket. You're only holding it." },
+        ],
+        close: { A: "Three for three. You're a lawyer I'd hire. I don't say that. I just said it.", B: "Two of three. Re-read the one you missed. Out loud. In the car.", F: "See me. Bring the paddle." },
+    },
+    closing: {
+        prog: "nightLaw", code: "LAW 340", name: "Closing Arguments (Keep It Short)", prof: "kirsch", kind: "hand",
+        slides: [
+            { title: "THE CLOSING", say: "The closing. What happened, why it matters, what you want. Three things. I've seen closings with eleven. The jury aged.", doodle: "star", lines: ["What happened", "Why it matters", "What you want", "(that's it)"] },
+            { title: "SAY IT PLAINLY", say: "Say it plainly. Not \"pursuant to\". Nobody's grandmother ever said \"pursuant to\". Say it the way you'd say it to her.", lines: ["Not \"pursuant to\"", "Not \"heretofore\"", "\"Here's what happened.\"", "Like you'd tell your grandmother"] },
+            { title: "SIT DOWN", say: "Sitting down. The hardest part of a closing is the end. When you've said it, stop. Like this.", lines: ["Say it", "Stop", "Sit", "(the hard part)"] },
+        ],
+        open: "Last class. Closings. I'll be brief, to make a point.",
+        ask: "Hands up. Short answers. That's the lesson.",
+        rounds: [
+            { ask: "How many things does a closing need?", opts: [["3️⃣ Three: what, why, what you want", 1], ["📚 Eleven, with exhibits", 0], ["🎤 As many as there's time for", 0]], yes: "Three. And you said it in one breath.", no: "No. The jury has a train to catch. So do I." },
+            { ask: "You open your closing with:", opts: [["🗣️ \"Here's what happened.\"", 1], ["📜 \"Heretofore, whereas…\"", 0], ["🤐 Nothing. Point at the binder.", 0]], yes: "\"Here's what happened.\" A person said that. Good.", no: "No. Say it the way you'd say it to your aunt." },
+            { ask: "You've made your point. The room is nodding. Now:", opts: [["🪑 Sit down", 1], ["🔁 Make it again, louder", 0], ["📊 One more chart", 0]], yes: "Sit. Down. Beautiful. Class dismissed. See? I did it too.", no: "No. They were nodding. Now they're looking at the clock." },
+        ],
+        close: { A: "Three for three, and brief. You'll go far. Quietly.", B: "Two of three. Trim it and you're there.", F: "See me. Briefly." },
+    },
+
     acro: {
         prog: "abaCert", code: "ABA 101", name: "Intro to Acronyms", prof: "feig", kind: "hand",
         slides: [

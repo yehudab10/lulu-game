@@ -13,6 +13,7 @@ import { PIECES } from "../clothes/data.js";
 import { chargeWeight } from "../law/rules.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
+import { PROGRAMMES } from "./kollege/data.js";
 import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, L } from "./data.js";
 
 export const ID = "careers";
@@ -242,7 +243,7 @@ export function endShift(why = "walked") {
         const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true);
         paid = p.n; extra = p.extra; capped = p.capped;
         rec.sp += R.spFor(q);
-        const nr = R.nextRank(rec, now(), conn());
+        const nr = R.nextRank(rec, now(), conn(sh.role));
         if (nr) { rec.rank = nr; rec.rankAt = now(); up = nr; }
         log("paid", { role: sh.role, q, paid, sp: R.spFor(q), done, total });
         emit("stat", { id: "careersShifts", n: 1 });
@@ -259,8 +260,11 @@ export function endShift(why = "walked") {
     return paid;
 }
 /** A connection for rank 5 (plan §4.3): power rung ≥ 3 or a react favour. */
-function conn() {
+function conn(id) {
     try {
+        // (a Kollege degree that stands in for it: kollege/data.js › PROGRAMMES.<p>.grant { role, conn })
+        const sc = S().school;
+        for (const P of Object.values(PROGRAMMES)) if (P.grant && P.grant.conn && P.grant.role === id && sc && sc.certs && sc.certs[P.id]) return true;
         if (ctx.power && ctx.power.standing) { const st = ctx.power.standing(); if (st && st.rung >= 3) return true; }
         if (ctx.react && ctx.react.favours && ctx.react.favours().length) return true;
     } catch (e) { /* */ }
@@ -271,7 +275,7 @@ export function addSp(id, sp) {
     const rec = S().roles[id];
     if (!rec || !(sp > 0)) return null;
     rec.sp += sp;
-    const nr = R.nextRank(rec, now(), conn());
+    const nr = R.nextRank(rec, now(), conn(id));
     if (nr) { rec.rank = nr; rec.rankAt = now(); }
     dirty();
     if (nr) promoted(id, nr);

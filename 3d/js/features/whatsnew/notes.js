@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-14 ──
+    { id: "careers-nightlaw", date: "2026-12-14", kind: "small", emoji: "⚖️", title: "Night Law",
+        text: "Lawyers can take four evenings at the Kollege with Professor Kirschenbaum. Object loudly, bill honestly, move up a rank." },
     { id: "careers-bcba", date: "2026-12-14", kind: "small", emoji: "🎓", title: "The very small chair",
         text: "A master's at the Kollege, twelve sessions, one big exam: Lulu can become a BCBA. Write page one. Hold for the insurance company." },
     { id: "careers-technician", date: "2026-12-14", kind: "big", emoji: "🧩", title: "Play is the job",

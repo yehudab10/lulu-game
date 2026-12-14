@@ -9,7 +9,8 @@
 import { ctx, on, emit, setState } from "../../../core/ctx.js";
 import { saveSoon, wallet } from "../../../core/save.js";
 import { SHOPS } from "../../storefronts/data.js";
-import { S, now, live } from "../engine.js";
+import { S, now, live, addSp } from "../engine.js";
+import { SWITCH } from "../data.js";
 import * as KR from "./rules.js";
 import { PROGRAMMES, CLASSES, L } from "./data.js";
 import { ROOM_ID, HOOKS, AT } from "./room.js";
@@ -57,7 +58,7 @@ async function registrar(rt) {
     const o = { person: rt.byId.registrar, emoji: "🎓", color: "#7A1F2B" };
     for (let n = 0; n < 8 && !rt.disposed; n++) {
         const sc = school(), tt = KR.timetable(sc);
-        const open = Object.values(PROGRAMMES).filter(p => !sc.enrolled[p.id] && !sc.certs[p.id]);
+        const open = Object.values(PROGRAMMES).filter(p => !sc.enrolled[p.id] && !sc.certs[p.id] && (!p.sw || SWITCH[p.sw]));
         const rows = [];
         if (tt.length) rows.push(["mine", L.rowMine(tt.length)]);
         if (open.length) rows.push(["enrol", L.rowEnrol]);
@@ -111,6 +112,9 @@ async function seat(rt) {
         emit("careers:graduated", { prog: out.graduated });
         emit("stat", { id: "kollegeGraduated", n: 1 });
         if (!rt.disposed) await rt.say(WHO, L.grad(PROGRAMMES[out.graduated].name), { person: rt.byId.registrar, emoji: "🎓", color: "#7A1F2B" });
+        // (a degree that moves a career along: service points toward her next rank, once — a coin never)
+        const G = PROGRAMMES[out.graduated].grant;
+        if (G && S().roles[G.role]) { try { addSp(G.role, G.sp | 0); } catch (e) { console.error("[kollege] grant", e); } if (!rt.disposed && PROGRAMMES[out.graduated].gradLine) await rt.say(WHO, PROGRAMMES[out.graduated].gradLine, { person: rt.byId.registrar, emoji: "🎓", color: "#7A1F2B" }); }
     }
 }
 HOOKS.build.push(rt => {
