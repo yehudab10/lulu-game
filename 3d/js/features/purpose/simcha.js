@@ -46,7 +46,7 @@ export function simchaNow(hall) {
 }
 
 // ── the gift: something from a shop in town, this week ──
-function gift(name) {
+export function gift(name) {
     if (!S.live()) return;
     const { week } = weekOf();
     if (W.week !== week) { W.week = week; W.gift = null; }
