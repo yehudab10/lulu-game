@@ -50,7 +50,7 @@ function phoneProp() {
     const g = new THREE.Group(); g.name = "Phone";
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.19, 0.022), new THREE.MeshStandardMaterial({ color: "#E63946", roughness: 0.4 }));
     const scr = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.165, 0.004), new THREE.MeshBasicMaterial({ color: "#9AD8F5" })); scr.position.z = 0.012;
-    g.add(body, scr); g.position.set(-0.27, 1.34, 0.1); g.rotation.set(0.1, 0.5, 0.3);      // (her own space: at her right ear, in front of the hand that holds it)
+    g.add(body, scr); g.position.set(-0.21, 1.5, 0.14); g.rotation.set(0, 1.0, 0.22);      // (her own space: at her right ear, in front of the hand that holds it)
     return g;
 }
 
