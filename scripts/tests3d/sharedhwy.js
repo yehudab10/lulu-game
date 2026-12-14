@@ -106,10 +106,13 @@ async function body(t, pages) {
   t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
   // ── STAGE C2: a road event that stops the traffic (a train at a crossing just ahead of A) → the shared cars queue at its gates
   // (the gates are down for ~16 s: call the train once a shared car is coming up in a lane she isn't in, so one reaches them)
+  // (the crossing is BUILT first — its models load, however long that takes on this machine — and only then is its train
+  //  put on the timetable, 9 s out: started before the load, a slow load ate the whole time the gates are down)
+  const trainUp = await g(`(window.__trainT0 = Infinity, ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => window.__trainT0, rand: () => 0.3 }).then(r => !!r))`);
   await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
-  await g(`(T0 => (ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => T0, rand: () => 0.3 }), true))(ctx.worldClock.now() + 9000)`);
+  await g(`(window.__trainT0 = ctx.worldClock.now() + 9000, true)`);
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
-  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", queued, JSON.stringify(await g(`({ stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
+  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", trainUp && queued, JSON.stringify(await g(`({ built: ${trainUp}, stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it
   await g(`(ctx.roadevents.spawn("toll", { s: ctx.car.s + 420, open: [1] }), true)`);
   // (any narrowing on her screen counts — a work zone of her own may be out there too)
