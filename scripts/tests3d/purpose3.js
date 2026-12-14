@@ -290,6 +290,35 @@ module.exports = {
       await g(`(${CD}.reset(), ${E}.reset(), true)`);
     });
 
+    // ════ 3e: the sem year adds up → graduation → the reference ════
+    await step("semyear", async () => {
+      const Y = `ctx.purpose.debug.SEM`;
+      const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+      const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } t.check(`an option like ${re}`, false, JSON.stringify(await opts())); return false; };
+      await g(`(${D}.setRegion("il"), ${Y}.G.grad = 0, Object.assign(${Y}.SEM, { enrolled: 1, classes: { a: 1, b: 1, c: 1 }, chessed: 2, onTime: 2 }), true)`);
+      const c = await g(`${Y}.count()`);
+      t.check(`the sem's own counts add up: 3 classes + 2 chessed + 2 curfews = ${c.n} of ${c.need}`, c.n === 7 && c.need === 20 && c.stars.length === 7 && c.stars[0] === "cls" && c.stars[3] === "ch" && c.stars[6] === "cur");
+      t.check("no reference yet; a 📱 row counts it", !(await g(`ctx.purpose.reference()`)) && await g(`ctx.phone.pins().includes("purposeSem")`));
+      const c0 = await coins();
+      await g(`(ctx.interiors.semMain.warm().then(() => ctx.interiors.semMain.enter({ exit: () => {} })), true)`);
+      if (!await inRoom("semMain", "the sem's main building")) return;
+      await t.frames(10);
+      const lab = () => g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semOffice"); return typeof h.label === "function" ? h.label(rt) : h.label; })()`);
+      t.check("her star chart stands by the notice board; at 7 the office is just the office", await g(`!!${R}.data.pSemChart && ${R}.cols.some(c => c.id === "pSemChart")`) && !/graduation/i.test(await lab()), await lab());
+      await g(`(${Y}.SEM.onTime = 30, true)`);
+      t.check("at 20 (never more on the chart) the menaheles' ✋ offers her graduation", (await g(`${Y}.count().n`)) === 20 && /graduation/i.test(await lab()));
+      await use("semOffice"); await pickOpt(/My graduation/);
+      for (let i = 0; i < 400 && !(await g(`${Y}.G.grad > 0 && !${Y}.X.busy`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await closeAll();
+      t.check("graduated, once: the reference is hers (careers reads it)", await g(`${Y}.G.grad > 0 && ctx.purpose.reference() === true`) && !/graduation/i.test(await lab()));
+      t.check("…Ima was there", await g(`!!${R}.byId.imaGrad`));
+      t.check("…and not a coin moved", await coins() === c0);
+      await leave();
+      await g(`(ctx.purpose.debug.SWITCH.s3e = false, true)`);
+      t.check("3e's switch off: no reference", !(await g(`ctx.purpose.reference()`)));
+      await g(`(ctx.purpose.debug.SWITCH.s3e = true, ${Y}.G.grad = 0, Object.assign(${Y}.SEM, { enrolled: 0, classes: {}, chessed: 0, onTime: 0 }), ${D}.setRegion("us"), true)`);
+    });
+
     // ════ off: the switch / Dina's mode ════
     await step("off", async () => {
       await g(`(${D}.setRegion("il"), ${CD}.set("room", 4, []), true)`);
