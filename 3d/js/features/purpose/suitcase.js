@@ -527,6 +527,10 @@ export const suitcase = {
     },
     /** One thing off her shelf at home → true (3c: given / cooked / stocked). */
     take(id) { const ok = R.take(S, id); if (ok) { changed("off the shelf: " + id); const rt = current(), d = rt && rt.data.pcase; if (d && d.shelf && !d.gone) d.shelf.fill(); } return ok; },
+    /** Something that travels OUT with her (stage 3c: a package for someone there): in it, a slot, wherever she is. */
+    stow(id) { if (!C.live()) return { ok: false, why: "off" }; const r = R.add(S, id); if (r.ok) { changed("stowed: " + id); const rt = current(), d = rt && rt.data.pcase; if (d && !d.gone) fill(d); } return r; },
+    /** …and out of it again (handed over / gone back) → true if it was there. */
+    unstow(id) { const ok = R.remove(S, id); if (ok) { changed("out: " + id); const rt = current(), d = rt && rt.data.pcase; if (d && !d.gone) fill(d); } return ok; },
     fullLine: () => L.caseFull(S.cap),
 };
 export const CASE_DBG = { S, C, R, ROOMS, CAM, ITEM3D, ICON2D, settle, LOOK, html: () => CASE_HTML(S.items.length, S.cap, S.items.map(id => ICON2D[id] || "")), set(where, cap, items) { S.where = where; if (cap != null) S.cap = cap; if (items) S.items = items.slice(); saveSoon(); return true; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; } };

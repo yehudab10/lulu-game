@@ -118,6 +118,20 @@ for (const id of Object.keys(IL_GOODS)) {
     ITEM3D[id] = own => pack(own, id);
     ICON2D[id] = `<img class="pg-thumb" alt="" src="${thumb(id)}">`;
 }
+// 📦 Mrs. Birnbaum's package (stage 3c — errands.js › PKG): brown paper, string, a label in her handwriting
+const pkgArt = (g, w, h) => {
+    g.fillStyle = "#B98B4E"; g.fillRect(0, 0, w, h); g.fillStyle = "#A87B40"; for (let i = 0; i < 6; i++) g.fillRect(0, i * h / 6, w, 2);
+    g.fillStyle = "#F5F1E6"; g.fillRect(w * 0.46, 0, w * 0.08, h); g.fillRect(0, h * 0.44, w, h * 0.1);
+    g.fillStyle = "#FFFDF5"; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.roundRect(w * 0.1, h * 0.58, w * 0.8, h * 0.3, 6); g.fill(); g.stroke();
+    title(g, "BRACHA B.", w / 2, h * 0.68, h * 0.1, "#1A237E", null); title(g, "call your mother", w / 2, h * 0.8, h * 0.075, "#C62828", null);
+};
+ITEM3D.pkg_birnbaum = own => {
+    const g = new THREE.Group(), m = own(new THREE.MeshStandardMaterial({ color: "#B98B4E", roughness: 0.9 }));
+    const b = new THREE.Mesh(own(new THREE.BoxGeometry(0.9, 0.7, 0.34)), m); b.position.z = 0.17; b.castShadow = true; g.add(b);
+    const lb = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.7)), own(new THREE.MeshStandardMaterial({ map: tex(own, 256, 200, pkgArt), roughness: 0.9 }))); lb.position.z = 0.345; g.add(lb);
+    return g;
+};
+ICON2D.pkg_birnbaum = (() => { const c = document.createElement("canvas"); c.width = 120; c.height = 94; const g = c.getContext("2d"); pkgArt(g, 120, 94); g.lineWidth = 5; g.strokeStyle = INK; g.strokeRect(2, 2, 116, 90); return `<img class="pg-thumb" alt="" src="${c.toDataURL("image/png")}">`; })();
 // (the shop card's tile for one of them shows the pack itself in place of the kit's glyph — by the tile's own id)
 css("purposeGoods", `.pg-thumb { width: 36px; height: 36px; object-fit: contain; display: block; }
 ` + Object.keys(IL_GOODS).map(id => `.shops-card .dp-opt[data-opt="${id}"] > i { background: url(${thumb(id)}) center / contain no-repeat; font-size: 0; width: 46px; height: 46px; border-radius: 0; box-shadow: none; }

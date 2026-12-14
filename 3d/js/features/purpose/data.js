@@ -158,6 +158,10 @@ export const L = {
     imaLabel: "💬 Ima · 🎁 something from Israel", bubbeLabel: "💜 Bubbe · 🎁 something from Israel",
     bubbeAsk: "Lululeh! Come, sit by me. What's in the bag?",
     imaFed: "🍽️ Ima's cooking with Israel all week",
+    pkgLabel: "🎓 Bracha · 📦 a package from her mother",
+    pkgAsk: "Why are you looking at me like that. …Is that my mother's handwriting?",
+    pkgYes: "📦 From your mother",
+    pkgThanks: "A sweater. Rugelach — WHOLE. And a note: \"CALL YOUR MOTHER.\" Three exclamation marks. …Fine. I'm calling. Don't tell her I cried.",
     listIsrael: "Bubbe says the Brooklyn halva is a lie — give Ima something from Israel (your shelf)",
     listIsraelIma: "something REAL from Israel off that shelf of yours — your Bubbe won't stop about the halva",
     // only in Israel

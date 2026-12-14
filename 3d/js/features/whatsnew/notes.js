@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-14 ──
+    { id: "purpose-package", date: "2026-12-14", kind: "small", emoji: "📦", title: "A package for Bracha",
+        text: "Flying to Israel? Mrs. Birnbaum may ask you to take a package for her daughter in sem. It rides in your suitcase." },
     { id: "purpose-suitcase", date: "2026-12-14", kind: "big", emoji: "🧳", title: "Pack a suitcase in Israel",
         text: "Your ticket comes with a suitcase. Fill it at Tzvika's stall in the shuk, unpack in your room, and give Ima something from Israel." },
     { id: "kollege-school", date: "2026-12-14", kind: "big", emoji: "🎓", title: "Brooklyn Kollege is a real school",

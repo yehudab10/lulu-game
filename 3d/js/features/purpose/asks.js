@@ -16,13 +16,15 @@ export const ERRANDS = {
     shop:   { icon: "🛒", text: "Mrs. Fruchter's shopping at Glatt Mahal", place: "market", row: "askShop", yes: "yes" },
     babka:  { icon: "🍫", text: "A chocolate babka for Mrs. Birnbaum (the bakery)", place: "bakery", row: "askBabka", yes: "yes" },
     simcha: { icon: "🎉", text: "Take Ezzy to the simcha (the Avenue M Ballroom)", place: "simchaHall", row: "askSimcha", yes: "yes" },
+    // (stage 3c: it rides OUT in her suitcase — no town spot; it's done in the sem's dorm, in Jerusalem)
+    package: { icon: "📦", text: "Mrs. Birnbaum's package for Bracha (the sem dorm, Jerusalem)", place: null, row: "askPackage", yes: "yes" },
 };
 /** Played days a yes waits before "you forgot" (shop + babka; the simcha's is its own day passing). */
 export const LATE = 3;
 
 /** The chain's threads + the ends each can reach (the test proves every one). */
 export const ASK_CHAINS = {
-    errands: { name: "Errands", threads: { shop: ["supper", "thanks", "bus", "late"], babka: ["babka", "kind", "baked", "city"], simcha: ["danced", "home", "forgot"] } },
+    errands: { name: "Errands", threads: { shop: ["supper", "thanks", "bus", "late"], babka: ["babka", "kind", "baked", "city"], simcha: ["danced", "home", "forgot"], package: ["called", "kind", "mail", "carried"] } },
 };
 
 export function makeRows(P) {
@@ -110,6 +112,31 @@ function ROWS(P) {
               { key: "natural", label: "💃 \"He's a natural\"", say: "A natural. Wonderful. My floors are not.", end: "danced", marks: { trusted: 1 } },
               { key: "again", label: "😅 \"I'll take him again\"", say: "You will. Next time, YOU hold the squeaky shoes.", end: "danced", marks: { generous: 1 } },
           ], kill: ["simchaMissed"] },
+        // ── 📦 Mrs. Birnbaum's package for her Bracha in sem (asked only while her suitcase is out for a flight: P.flying) ──
+        { id: "askPackage", chain: "errands", thread: "package", who: "feldman", where: "street", town: "midwood", weight: 5,
+          when: () => (P.flying ? P.flying() : true),
+          hook: "Lulu! I heard. You're FLYING. Don't deny it, the whole block knows.",
+          ask: "My Bracha is in sem in Jerusalem. Second year. She never calls. One small package — it fits in your suitcase. It weighs nothing. It weighs a little.",
+          choices: [
+              { key: "yes", label: "📦 \"It goes in the suitcase\"", say: "A sweater, rugelach, and a note. Don't read the note. …It says CALL YOUR MOTHER.", flags: { "ask:package": "yes" } },
+              { key: "no", label: "🙅 \"My suitcase is full\"", say: "Full. With WHAT? …Fine. I'll mail it. It'll get there for Pesach.", end: "mail" },
+          ] },
+        { id: "packageDone", chain: "errands", thread: "package", who: "feldman", where: "street", town: "midwood", weight: 4,
+          when: F => yes(F, "package") && F.since("askPackage") >= 1 && st("package") === "done",
+          hook: "She CALLED!",
+          ask: "Bracha called. For eleven minutes! She said the rugelach arrived whole and a girl named Lulu snores less than she does. Take a kugel. TAKE it.",
+          choices: [
+              { key: "kugel", label: "😋 Take the kugel", say: "Eleven minutes. I timed it. Warm it at 350.", end: "called", boost: "fed" },
+              { key: "kind", label: "🤗 \"She misses you\"", say: "…She said that? Don't make me cry on Avenue J.", end: "kind", marks: { generous: 1 } },
+          ], kill: ["packageLate"] },
+        { id: "packageLate", chain: "errands", thread: "package", who: "feldman", where: "street", town: "midwood", weight: 3,
+          when: F => yes(F, "package") && F.since("askPackage") >= 1 && st("package") === "missed",
+          hook: "The package came BACK?",
+          ask: "To Jerusalem and home again. The best-travelled rugelach in Brooklyn. And my Bracha still didn't call.",
+          choices: [
+              { key: "sorry", label: "🙏 \"I'm so sorry, Mrs. Birnbaum\"", say: "Sorry. I'll mail it. Pesach, it'll get there.", end: "carried" },
+              { key: "next", label: "🤞 \"Next flight. I promise.\"", say: "Next flight. I'm writing it down. In pen.", end: "carried" },
+          ], kill: ["packageDone"] },
         { id: "simchaMissed", chain: "errands", thread: "simcha", who: "yanky", where: "street", town: "midwood", weight: 3,
           when: F => yes(F, "simcha") && F.since("askSimcha") >= 1 && st("simcha") === "missed",
           hook: "You FORGOT me.",
@@ -125,6 +152,7 @@ function ROWS(P) {
 export const ASK_LINES = [
     { end: ["shop", "supper"], line: "Mrs. Fruchter says you pick onions like a professional. High praise. From HER." },
     { end: ["babka", "babka"], line: "Mrs. Birnbaum told the whole block about the babka. The WHOLE block." },
+    { end: ["package", "called"], line: "Bracha Birnbaum CALLED her mother. Eleven minutes. They say it was you." },
     { end: ["simcha", "danced"], line: "Ezzy's still dancing. On the stoop. He says you taught him. Did you?" },
     { end: ["simcha", "forgot"], line: "Ezzy squeaks past in his good shoes and doesn't look at you. On purpose." },
 ];
