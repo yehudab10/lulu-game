@@ -75,13 +75,16 @@ if (!OFF) {
         sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
     });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
-    hook("prerender", () => {
+    const handOffAll = () => {
         npcHandOff();
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
             try { p.handOff(); } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
-    });
+    };
+    hook("prerender", handOffAll);
+    // (…and before a room's / a set's own draw: app.js › present — the same hand-off, none of the world's other hooks)
+    hook("prerenderView", handOffAll);
 }
 LULU.npc = NPC;
 LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
