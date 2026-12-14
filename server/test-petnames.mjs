@@ -3,6 +3,7 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { check as fineName } from "../3d/js/features/accounts/rules.js";
 import { NAME_WHY, NAME_MAX } from "../3d/js/features/pets/rules.js";
 
 const PORT = 41000 + (process.pid % 20000);
@@ -18,7 +19,9 @@ async function post(p, body) { await sleep(60); const r = await fetch(BASE + p, 
 async function get(p) { const r = await fetch(BASE + p); return { st: r.status, j: await r.json().catch(() => null) }; }
 const DAY = 86400000;
 const clock = (days) => post("/acct/_clock", { offset: days * DAY });
-const uniq = (b) => (b + Array.from({ length: 6 }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("")).slice(0, 15);
+// (a random tail now and then spells something the username filter refuses — "staff", a rude word — and the test then
+//  failed for no reason: draw again until the game's own filter says the name is fine)
+const uniq = (b) => { for (;;) { const n = (b + Array.from({ length: 6 }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("")).slice(0, 15); if (!fineName(n)) return n; } };
 async function account(tag, named = true) {
   const X = { pid: pid(), sec: sec() };
   await post("/acct/hello", X);
