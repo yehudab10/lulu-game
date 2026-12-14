@@ -6,6 +6,7 @@ import farmer from "./farmer.js";
 import clerk from "./clerk.js";
 import lawyer from "./lawyer.js";
 import judge from "./judge.js";
+import bt from "./bt.js";
 
 cop.stage = 1;
 nurse.stage = 1;
@@ -13,5 +14,6 @@ farmer.stage = "farm";       // (its own switch — data.js › SWITCH.farm — 
 clerk.stage = "clerk";        // (stage 2's first role, its own switch — data.js › SWITCH.clerk)
 lawyer.stage = "lawyer";      // (stage 2: defence in Courtroom 2B, the game's own clients — data.js › SWITCH.lawyer)
 judge.stage = "judge";        // (stage 2: Night Court, NPC small claims — data.js › SWITCH.judge)
-export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge };
+bt.stage = "bt";              // (roadmap 69: the behavior technician — the Kollege's certificate first; data.js › SWITCH.bt)
+export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt };
 export const roleOf = id => ROLES[id] || null;

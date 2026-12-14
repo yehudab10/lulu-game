@@ -1,0 +1,279 @@
+// features/careers/session.js — 🧩 A SESSION in the Learning Lab (roadmap 69; the row, the children, every line:
+// roles/bt.js — read its header first: THE TONE RULE). The Kollege's hall is kollege/room.js: the Lab is its corner by
+// the door (the rug, the trampoline, the toy shelf, Mrs. Adler on her very small chair, the waiting bench).
+//
+// What a player SEES: the child comes in with a parent (who takes the bench and hovers) and a brother or sister (who
+// wants a turn), goes straight to the rug and their own game. Lulu sits down on the rug. SIX moments are hers:
+//   join   their game first        offer  hold up two things, they choose (bubbles really float)
+//   teach  show once, then WAIT (a gold star pops each time the child asks by themselves — count them)
+//   no     the child says no and heads for the trampoline → okay: every branch ends with bouncing, her counting
+//   tally  the clipboard: how many stars did she see?      note   the session note Mrs. Adler reads
+// Then the family goes home and Mrs. Adler says how it went: paid by rank inside the career cap (engine.js), one more
+// session on her fieldwork chart (rules.js › n.btSessions — the BCBA path counts them).
+// A shift = one session (`indoor`): engine.js › INDOOR.bt. The game's own people only: nothing here touches another player.
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { ui } from "../../core/uisfx.js";
+import BT from "./roles/bt.js";
+import * as R from "./rules.js";
+import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
+import { AT, HOOKS } from "./kollege/room.js";
+import { KL, SHOTS, shot, bubbles } from "./kollege/klass.js";
+
+const ID = "bt";
+export const SE = { on: false, beat: "", last: null, force: {}, stats: { sessions: 0, stars: 0, bounces: 0 }, cur: null };
+const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
+const PTS = { well: 2, okay: 1, bad: 0 };
+/** The session's quality from her six moments: 10+ of 12 = well · 6+ = okay · less = bad. */
+export const sessionQ = qs => { const n = qs.reduce((s, q) => s + (PTS[q] || 0), 0); return n >= 10 ? "well" : n >= 6 ? "okay" : "bad"; };
+const up = () => innerHeight > innerWidth;
+const wait = (rt, s) => rt.wait(s * (SE.force.slow || 1));
+const pickOf = (list, dice) => list[Math.floor(dice() * list.length)];
+
+// ── the Lab's shots (the class's camera hook draws them: kollege/klass.js › SHOTS) ──
+Object.assign(SHOTS, {
+    // the whole corner from the hall: the rug, the two of them, the bench with the parent, Mrs. Adler on her chair
+    lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
+    // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
+    rug: () => (up() ? [[2.95, 1.25, -1.35], [3.0, 0.62, -3.8], 50] : [[2.95, 0.95, -1.75], [3.0, 0.5, -3.8], 42]),
+    // the trampoline
+    tramp: () => (up() ? [[3.5, 1.5, -2.6], [2.1, 0.85, -4.6], 56] : [[3.6, 1.25, -2.9], [2.2, 0.7, -4.6], 44]),
+    // the bench: the parent, the brother or sister beside it
+    bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
+    // Mrs. Adler on the very small chair
+    adler: () => (up() ? [[3.2, 1.3, -3.2], [4.7, 0.75, -4.8], 50] : [[3.3, 1.05, -3.5], [4.7, 0.6, -4.8], 42]),
+});
+
+// ── small props ──
+/** A gold star that pops over the child's head and floats up: one independent ask (she counts them for the tally). */
+function star(rt, at) {
+    const sh = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
+    m.position.set(at.x, 1.25, at.z); m.userData = { t: 0 };
+    rt.add(m); (rt.data.stars || (rt.data.stars = [])).push(m);
+    SE.stats.stars++;
+    try { ui("reward"); } catch (e) { /* */ }
+}
+/** What the child is playing with when she walks in (a few bright boxes: a line of trains, an easel, dinosaurs, a
+ *  xylophone, a tower) — on the rug beside them. */
+function gameProps(rt, game, x, z) {
+    const g = new THREE.Group(); g.name = "Game_" + game;
+    const box = (c, w, h, d, px, py, pz, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.y = ry; g.add(m); return m; };
+    const cyl = (c, r, h, px, py, pz, rx = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.x = rx; g.add(m); return m; };
+    if (game === "trains") { ["#E63946", "#457B9D", "#E9C46A", "#2A9D8F", "#F4A261"].forEach((c, k) => { box(c, 0.16, 0.11, 0.09, -0.36 + k * 0.19, 0.075, 0, 0); cyl("#22303C", 0.03, 0.1, -0.41 + k * 0.19, 0.03, 0, Math.PI / 2); cyl("#22303C", 0.03, 0.1, -0.31 + k * 0.19, 0.03, 0, Math.PI / 2); }); cyl("#22303C", 0.025, 0.07, -0.36, 0.16, 0); }
+    else if (game === "paint") { box("#C9A86A", 0.04, 0.7, 0.04, -0.2, 0.35, 0.05); box("#C9A86A", 0.04, 0.7, 0.04, 0.2, 0.35, 0.05); box("#FFFDF5", 0.5, 0.4, 0.02, 0, 0.5, 0); box("#8E44AD", 0.3, 0.2, 0.025, -0.04, 0.52, 0.004); box("#C39BD3", 0.14, 0.1, 0.027, 0.1, 0.42, 0.005); ["#8E44AD", "#E63946", "#F1C40F"].forEach((c, k) => cyl(c, 0.04, 0.07, -0.12 + k * 0.12, 0.035, 0.3)); }
+    else if (game === "dinos") { [["#2E7D32", 0], ["#F4A261", 0.34], ["#457B9D", -0.3]].forEach(([c, dx], k) => { box(c, 0.2, 0.12, 0.09, dx, 0.13, k * 0.12 - 0.1, k); box(c, 0.07, 0.08, 0.07, dx + 0.12, 0.22, k * 0.12 - 0.1, k); box(c, 0.03, 0.08, 0.03, dx - 0.05, 0.04, k * 0.12 - 0.07); box(c, 0.03, 0.08, 0.03, dx + 0.05, 0.04, k * 0.12 - 0.13); }); }
+    else if (game === "music") { box("#8D6E4B", 0.56, 0.04, 0.2, 0, 0.06, 0, 0); ["#E63946", "#F4A261", "#E9C46A", "#2A9D8F", "#457B9D", "#8E44AD"].forEach((c, k) => box(c, 0.07, 0.025, 0.24 - k * 0.022, -0.22 + k * 0.09, 0.095, 0)); cyl("#C9A86A", 0.012, 0.2, 0.2, 0.14, 0.16, 1.2); }
+    else { ["#E63946", "#457B9D", "#E9C46A", "#2A9D8F", "#F4A261", "#8E44AD"].forEach((c, k) => box(c, 0.16, 0.16, 0.16, (k % 2) * 0.03, 0.08 + k * 0.16, 0, k * 0.4)); }
+    g.position.set(x, 0.02, z); rt.add(g);
+    return g;
+}
+/** The room's tick: stars rise and fade; a child on the trampoline bounces. (kollege/index.js calls it.) */
+export function tickLab(rt, dt) {
+    const st = rt.data.stars;
+    if (st) for (let i = st.length - 1; i >= 0; i--) {
+        const m = st[i], u = m.userData; u.t += dt;
+        const k = u.t / 1.8, s = k < 0.12 ? k / 0.12 * 1.25 : 1 + Math.sin(u.t * 8) * 0.05;
+        m.scale.setScalar(s); m.position.y = 1.25 + u.t * 0.35; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+        if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
+    }
+    const c = SE.cur;
+    if (c && c.bounce && c.kid && !rt.disposed) {
+        c.bt = (c.bt || 0) + dt;
+        const ph = (c.bt * 1.9) % 1, y = 4 * ph * (1 - ph);
+        c.kid.p.obj.position.y = 0.27 + y * 0.34;
+        const mat = rt.data.tramp && rt.data.tramp.getObjectByName("mat"); if (mat) mat.position.y = 0.25 - (ph < 0.12 || ph > 0.88 ? 0.05 : 0);
+        if (ph < c.lastPh) { SE.stats.bounces++; c.count = (c.count || 0) + 1; }
+        c.lastPh = ph;
+    }
+}
+/** A person of the room walks along points (his `post` moves him). */
+function walk(rt, rec, pts, speed = 1.6, face = null) {
+    return new Promise(res => {
+        let t = 0, i = 0;
+        rec.post = (p, dt) => {
+            t += dt;
+            const [x, z] = pts[i], q = p.obj.position, dx = x - q.x, dz = z - q.z, m = Math.hypot(dx, dz);
+            if (m < 0.07 || t > 9 || rt.disposed) { if (++i >= pts.length || t > 9 || rt.disposed) { rec.pose = {}; rec.post = null; if (face) p.face(face.x, face.z, 1, 99); res(); } return; }
+            const v = Math.min(m, speed * dt); q.x += dx / m * v; q.z += dz / m * v; q.y = 0;
+            rec.pose = { walk: speed }; p.face(q.x + dx, q.z + dz, dt, 9);
+        };
+    });
+}
+const gone = (rt, rec) => { try { rec.p.obj.removeFromParent(); const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); if (rt.byId[rec.id] === rec) delete rt.byId[rec.id]; } catch (e) { /* */ } };
+const act = (rec, g) => { try { rec && rec.p && rec.p.act && rec.p.act(g); } catch (e) { /* */ } };
+
+INDOOR[ID] = async function session(rt, r, o) {
+    const sh = S().shift;
+    if (!sh || sh.role !== ID || SE.on || KL.on) return;
+    const call = r.calls.find(x => x.id === (SE.force.child || sh.calls[0].id)) || r.calls[0];
+    const dice = R.rng((sh.seed ^ 0x7f4a7c15) >>> 0), L = r.L, NAME = call.who, UP = NAME.toUpperCase();
+    const me = rt.lulu, adler = rt.byId.super;
+    const AD = { person: adler, emoji: "🧩", color: r.color }, ME = { person: me, emoji: "💁‍♀️", color: "#E91E63" };
+    K.indoor = true; rt.lock = true; SE.on = true; SE.beat = "arrive";
+    const cur = SE.cur = { kid: null, bounce: false }, qs = [], cast = [];
+    let props = null, stars = 0;
+    const KID = () => ({ person: cur.kid, emoji: call.emoji, color: "#F4A261" });
+    const say = (who, text, opts, auto) => rt.say(who, text, Object.assign({ auto: auto || 0 }, opts));
+    const pop = () => { stars++; star(rt, cur.kid.p.obj.position); act(cur.kid, "clap"); };
+    const choose = async (who, text, list, opts, key) => {
+        const f = SE.force.picks ? SE.force.picks[key] : null;
+        const order = list.map((_, i) => i);
+        if (f == null) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        const i = f != null ? order.findIndex(k => list[k].q === f) : await rt.choose(who, text, order.map(k => list[k].t), opts);
+        return list[order[Math.max(0, i)]] || list[0];
+    };
+    try {
+        // THE FAMILY ARRIVES: the child straight to the rug and the game, the parent to the bench, the brother / sister after
+        shot(rt, "lab");
+        const mom = dice() < 0.6, kidSt = call.stage || {};
+        const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
+        const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
+        const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
+        cast.push(kid, parent, sib);
+        props = gameProps(rt, call.game, AT.kid.x + 0.75, AT.kid.z - 0.1);
+        const PA = { person: parent, emoji: "🙂", color: "#7B6FA6" };
+        walk(rt, parent, [[2.9, -2.1], [4.9, -2.2], [5.0, AT.parentSeat.z]], 1.5).then(() => { parent.p.obj.position.set(AT.parentSeat.x, -0.33, AT.parentSeat.z); parent.p.obj.rotation.y = AT.parentSeat.ry; parent.pose = { sit: true }; });
+        walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: AT.kid.x, z: AT.kid.z });
+        await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [AT.kid.x + 0.35, AT.kid.z]], 2.4, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 });
+        if (rt.disposed) return;
+        kid.p.obj.position.y = -0.36; kid.pose = { sit: true };                 // (down on the rug, at the game)
+        SE.beat = "hello";
+        await say(`${call.emoji} ${NAME}, ${call.age}`, call.hello, { emoji: call.emoji, color: r.color });
+        if (rt.disposed) return;
+        shot(rt, "adler"); act(adler, "point");
+        await say("Mrs. Adler", `The plan: ${call.goal[0]}`, AD);
+        await say("Mrs. Adler", call.goal[1], AD);
+        if (rt.disposed) return;
+
+        // 1 · JOIN: their game first
+        SE.beat = "join"; shot(rt, "lab");
+        const j = await choose("LULU", `${NAME} is busy. You:`, call.join, ME, "join"); qs.push(j.q);
+        if (rt.disposed) return;
+        if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
+        me.obj.position.set(AT.her.x, -0.36, AT.her.z); rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true };
+        cur.onRug = true;
+        shot(rt, "rug");
+        act(kid, j.q === "well" ? "clap" : "look"); try { me.act(j.q === "bad" ? "shrug" : "nod"); } catch (e) { /* */ }
+        await wait(rt, 0.5);
+        await say(UP, j.say, KID());
+        if (rt.disposed) return;
+
+        // 2 · OFFER: two things held up, the child chooses
+        SE.beat = "offer";
+        const of = await choose("LULU", `What would ${NAME} like to work for?`, call.offer, ME, "offer"); qs.push(of.q);
+        if (rt.disposed) return;
+        try { me.act("show"); } catch (e) { /* */ }
+        await wait(rt, 0.45);
+        if (of.pick === "bubbles") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25);
+        kid.pose = { sit: true, cheer: true };
+        if (of.q === "well") pop();
+        await wait(rt, 0.8);
+        await say(UP, of.say, KID());
+        kid.pose = { sit: true };
+        if (rt.disposed) return;
+        try { rt.bubble(pickOf(L.parent, dice), parent.p.obj, 2.6); act(parent, "gab"); } catch (e) { /* */ }
+
+        // 3 · TEACH: show once, then WAIT
+        SE.beat = "teach";
+        const te = await choose("LULU", "The plan's one small thing. You:", call.teach, ME, "teach"); qs.push(te.q);
+        if (rt.disposed) return;
+        try { me.act(te.q === "well" ? "show" : te.q === "okay" ? "gab" : "point"); } catch (e) { /* */ }
+        await wait(rt, 0.6);
+        if (te.q === "well") { try { rt.bubble("…", me.obj, 1.3); } catch (e) { /* */ } await wait(rt, 1.2); }
+        if (te.q !== "bad") pop(); else act(kid, "give");
+        if (of.pick === "bubbles" && te.q !== "bad") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25, 7);
+        await wait(rt, 0.6);
+        await say(UP, te.say, KID());
+        if (rt.disposed) return;
+        shot(rt, "bench"); act(sib, "wave");
+        try { rt.bubble(pickOf(L.sibling, dice), sib.p.obj, 2.4); } catch (e) { /* */ }
+        await wait(rt, 1.6);
+
+        // 4 · THE NO: the child heads for the trampoline. Every branch ends with bouncing.
+        SE.beat = "no"; shot(rt, "rug");
+        kid.pose = {}; kid.p.obj.position.y = 0; act(kid, "no");
+        try { rt.bubble("No.", kid.p.obj, 1.6); } catch (e) { /* */ }
+        await wait(rt, 0.9);
+        shot(rt, "tramp");
+        await walk(rt, kid, [[AT.tramp.x + 0.75, AT.tramp.z + 0.5]], 2.0, { x: AT.her.x, z: AT.her.z });
+        kid.p.obj.position.set(AT.tramp.x, 0.27, AT.tramp.z); kid.pose = { cheer: true }; cur.bounce = true; cur.bt = 0; cur.lastPh = 0; cur.count = 0;
+        const no = await choose("LULU", `${NAME} said no, and went to the trampoline. You:`, call.no, ME, "no"); qs.push(no.q);
+        if (rt.disposed) return;
+        // she goes over and counts the bounces out loud
+        rt.luluPose = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = null;
+        if (!SE.force.fast) await rt.walkTo(AT.tramp.x + 1.05, AT.tramp.z + 0.75, 4);
+        rt.faceTo = { x: AT.tramp.x, z: AT.tramp.z };
+        try { me.act("clap"); } catch (e) { /* */ }
+        SE.beat = "bounce";
+        for (let n = 1; n <= 3; n++) { try { rt.bubble(`${n}!`, me.obj, 0.7); } catch (e) { /* */ } await wait(rt, 0.55); }
+        if (no.q !== "bad") pop();
+        await say(UP, no.say, KID());
+        if (rt.disposed) return;
+        // back to the rug, by their own choice; the rest of the asks she'll have to count happen here
+        cur.bounce = false; kid.pose = {}; kid.p.obj.position.set(AT.tramp.x + 0.75, 0, AT.tramp.z + 0.5);
+        shot(rt, "lab");
+        walk(rt, kid, [[AT.kid.x + 0.35, AT.kid.z]], 1.9, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        rt.faceTo = null;
+        if (!SE.force.fast) await rt.walkTo(AT.her.x, AT.her.z, 4);
+        me.obj.position.set(AT.her.x, -0.36, AT.her.z); rt.faceTo = { x: AT.kid.x + 0.35, z: AT.kid.z }; rt.luluPose = { sit: true }; cur.onRug = true;
+        shot(rt, "rug");
+        SE.beat = "play";
+        await wait(rt, 0.6);
+        while (stars < call.asks && !rt.disposed) { pop(); if (of.pick === "bubbles") bubbles(rt, AT.her.x + 0.3, 0.95, AT.her.z - 0.25, 5); await wait(rt, 0.95); }
+        if (rt.disposed) return;
+
+        // 5 · THE TALLY: how many stars did she see? (the tablet has a view on this)
+        SE.beat = "tally"; shot(rt, "adler");
+        try { rt.bubble(pickOf(L.tablet, dice), adler.p.obj, 2.6); act(adler, "facepalm"); } catch (e) { /* */ }
+        await wait(rt, 1.2);
+        const n = stars, counts = [O2(n, "well"), O2(Math.max(1, n - 1), "okay"), O2(n + 3, "bad")];
+        try { me.act("write"); } catch (e) { /* */ }
+        const ta = await choose("Mrs. Adler", `Paper, then. How many times did ${NAME} ask all on their own?`, counts, AD, "tally"); qs.push(ta.q);
+        if (rt.disposed) return;
+        await say("Mrs. Adler", ta.q === "well" ? `${n}. I counted ${n} too. We agree. That's called IOA. Don't worry about it.` : ta.q === "okay" ? `Close. I had ${n}. One got past you. They do that.` : `I had ${n}. You were watching the bubbles. I understand. Watch ${NAME}.`, AD);
+        if (rt.disposed) return;
+
+        // 6 · THE NOTE
+        SE.beat = "note"; shot(rt, "rug");
+        try { me.act("write"); } catch (e) { /* */ }
+        const nt = await choose("LULU", "The session note:", call.note, ME, "note"); qs.push(nt.q);
+        if (rt.disposed) return;
+        shot(rt, "adler"); act(adler, nt.q === "well" ? "nod" : nt.q === "okay" ? "look" : "sigh");
+        await say("Mrs. Adler", nt.say, AD);
+        if (rt.disposed) return;
+
+        // THE END: the family goes home; how it went
+        const q = sessionQ(qs);
+        SE.beat = "bye"; shot(rt, "lab");
+        rt.luluPose = null; me.obj.position.y = 0; cur.onRug = false; rt.faceTo = { x: 0.3, z: -4.9 };
+        kid.pose = {}; kid.p.obj.position.y = 0; parent.pose = {}; parent.p.obj.position.set(5.0, 0, AT.parentSeat.z);
+        act(kid, "wave"); try { me.act("wave"); rt.bubble("Bye!", kid.p.obj, 1.6); } catch (e) { /* */ }
+        await wait(rt, 0.9);
+        const out = [[4.6, -2.15], [2.9, -2.0], [0.4, -4.6]];
+        walk(rt, parent, [[4.9, -2.2]].concat(out.slice(1)), 1.6).then(() => gone(rt, parent));
+        walk(rt, sib, out, 1.7).then(() => gone(rt, sib));
+        walk(rt, kid, [[2.9, -3.0], [2.9, -2.0], [0.4, -4.6]], 2.1).then(() => gone(rt, kid));
+        const s = S(); s.n = s.n || {}; s.n.btSessions = (s.n.btSessions | 0) + 1;
+        SE.last = { child: call.id, qs: qs.slice(), q, stars }; SE.stats.sessions++;
+        pushResult(q);
+        shot(rt, "adler"); act(adler, q === "bad" ? "shrug" : "clap");
+        await say("Mrs. Adler", L.super[q], AD);
+        await say("Mrs. Adler", L.fieldwork(s.n.btSessions), AD, 1.8);
+    } catch (e) { console.error("[careers] session", e); }
+    finally {
+        SE.on = false; SE.beat = ""; SE.cur = null; K.indoor = false;
+        if (props) props.removeFromParent();
+        for (const c of cast) if (rt.people.includes(c) && !c.post) gone(rt, c);
+        if (!rt.disposed) { rt.luluPose = null; rt.lulu.obj.position.y = 0; rt.faceTo = null; rt.lock = false; if (rt.data.tramp) { const m = rt.data.tramp.getObjectByName("mat"); if (m) m.position.y = 0.25; } }
+        KL.shot = null;
+        const s2 = S().shift;
+        if (s2 && s2.role === ID) endShift(s2.back ? "done" : "walked");
+    }
+};
+const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
+
+HOOKS.tick.push((rt, dt) => tickLab(rt, dt));
+
+export const sessionDebug = { SE, sessionQ, tickLab };

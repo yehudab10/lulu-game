@@ -22,7 +22,7 @@ const luluAct = (rt, g) => { try { rt.lulu.act(g); } catch (e) { /* */ } };
 
 // ── the shots (eye, look-at, lens) — sideways the dialogue box covers the bottom, so they look a little down ──
 const up = () => innerHeight > innerWidth;
-const SHOTS = {
+export const SHOTS = {
     // from the back corner over the class: heads, the screen, him at the lectern — her seat in the middle of it
     room: () => (up() ? [[-1.7, 3.0, -5.3], [0.2, 1.0, 4.6], 62] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
     // the screen, with him beside it reading it
@@ -82,7 +82,7 @@ export function raise(rec, on2) {
 }
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
-function bubbles(rt, x, y, z, n = 11) {
+export function bubbles(rt, x, y, z, n = 11) {
     const list = [], shine = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.9 });
     for (let i = 0; i < n; i++) {
         // a thin clear skin in a soap colour, a bright rim (its back faces, a little bigger) and a glint
