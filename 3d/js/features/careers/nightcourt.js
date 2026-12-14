@@ -43,7 +43,8 @@ const SHOTS = {
     d: () => (wide() ? [[0.85, 1.75, -3.0], [1.95, 1.15, -0.35], 38] : [[0.95, 1.85, -3.9], [1.95, 1.42, -0.35], 44]),
     // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
     // the way: over her shoulder they hid one side)
-    bar: () => (wide() ? [[-0.8, 3.1, -6.35], [0.05, 1.22, -3.5], 44] : [[-0.55, 3.3, -6.4], [-0.04, 1.3, -3.5], 64]),
+    // (from her gavel side: the lamp stands on the other)
+    bar: () => (wide() ? [[0.8, 3.1, -6.35], [-0.05, 1.22, -3.5], 44] : [[0.55, 3.3, -6.4], [0.04, 1.3, -3.5], 64]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
     bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
 };
@@ -81,7 +82,7 @@ function lamp() {
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFE9B0" })); glow.position.y = 0.285;
     const light = new THREE.PointLight("#FFD9A0", 5.5, 6, 1.6); light.position.y = 0.42;
     g.add(base, stem, shade, glow, light);
-    g.position.set(-1.3, 2.3, -5.95);
+    g.position.set(-0.85, 2.3, -5.95);
     return g;
 }
 /** Dress the courtroom for the night. → what to undo. */
@@ -134,12 +135,12 @@ function tickZ(H, dt, asleep) {
         Z.t = 0.7;
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex(), transparent: true, depthWrite: false }));
         // (they start beside his cap, on the side away from the SKIP chip, and drift up and off that way)
-        s.userData.k = 0; s.position.copy(b.obj.position); s.position.y += 1.72; s.position.x += 0.15; s.position.z += 0.3;
+        s.userData.k = 0; s.position.copy(b.obj.position); s.position.y += 1.72; s.position.x += 0.15; s.position.z += 0.2;
         H.C.set.scene.add(s); Z.list.push(s);
     }
     for (let i = Z.list.length - 1; i >= 0; i--) {
         const s = Z.list[i], k = (s.userData.k += dt / 2.4);
-        s.position.y += dt * 0.2; s.position.z += dt * (0.1 + Math.sin(k * 9) * 0.1);
+        s.position.y += dt * 0.2; s.position.z += dt * (0.04 + Math.sin(k * 9) * 0.08);
         const sc = 0.16 + k * 0.2; s.scale.set(sc, sc, sc); s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
         if (k >= 1) { s.parent && s.parent.remove(s); Z.list.splice(i, 1); }
     }

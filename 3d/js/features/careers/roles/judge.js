@@ -56,7 +56,7 @@ const JUDGE = {
             5: "Chief Judge of Night Court. Your portrait goes up in the hall. You look stern. You practised.",
         })[r] || "",
         fired: "The bench would like its robe back.",
-        welcome: t => `${t ? t : "Your Honor"}. The docket's waiting. So is the bailiff. He's asleep.`,
+        welcome: t => `${/ /.test(t || "") ? t : "Your Honor"}. The docket's waiting. So is the bailiff. He's asleep.`,      // (a Magistrate has no title yet: "Your Honor")
         caption: "the evening docket",
         call: n => ["First on the docket", "Next", "Last one, Your Honor"][n] || "Next",
         wake: ["Hm? I'm up. I was resting my eyes.", "Wha— all rise. Sit. Whichever.", "I heard everything. Mostly."],

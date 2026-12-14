@@ -69,7 +69,8 @@ module.exports = {
     const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } return t.check(`the scene reaches "${b}"`, await g(`${NC}.beat`) === b) ; };
     const PEOPLE = `H.extra.filter(o => o !== H.cast.lulu.obj && o.isObject3D && !o.isMesh && !o.isSprite && o.children.length > 2 && o.position.y < 0.5)`;
     const closeAll = async () => { for (let i = 0; i < 30 && await g(`ctx.dialogOpen`); i++) { if (await hasOpts()) await pickOpt(/Not now/); else await advance(); await t.frames(4); } };
-    const beat = (b, ms = 60000) => t.until(`${NCP}.beat === ${JSON.stringify(b)}`, `the beat "${b}"`, ms);
+    const U = ms => (SHOTS ? ms * 20 : ms);      // (the pictures' clock: frames fly by while the scene's pauses are real seconds)
+    const beat = (b, ms = 60000) => t.until(`${NCP}.beat === ${JSON.stringify(b)}`, `the beat "${b}"`, U(ms));
     const court = code => t.L(`import("./js/features/places/courts.js").then(m => { const H = m.courtsDebug.H(); if (!H) return null; ${code} })`);
 
     await step("the way in", async () => {
@@ -134,12 +135,12 @@ module.exports = {
     // one sitting: three claims; `way` = which pictures ("up" | "wide"); picks = a quality per moment, per claim
     const sitting = async (way, ids, picks, tag) => {
       const pic = async (name, settle = 0) => { if (!SHOTS) return; if (settle) await t.frames(settle); await t.shot(`${name}-${way === "up" ? "390x844" : "844x390"}`); };
-      await g(`(${NC}.force.cases = ${JSON.stringify(ids)}, ${LW}.force.slow = ${SHOTS ? 3 : 1}, true)`);
+      await g(`(${NC}.force.cases = ${JSON.stringify(ids)}, ${LW}.force.slow = ${SHOTS ? 1.5 : 1}, true)`);
       await hold("room");
       await useHot("clerk");
       await pickOpt(/Night Court \(Magistrate\)/);
       await pickOpt(/Start my shift/);
-      if (!await t.until(`__lulu3d.state === "placesHearing"`, "into Night Court (the courtroom scene)", 60000)) return null;
+      if (!await t.until(`__lulu3d.state === "placesHearing"`, "into Night Court (the courtroom scene)", U(60000))) return null;
       await beat("call");
       await t.frames(SHOTS ? 50 : 6);
       const N = await court(`const C = H.C; let plate = 0, lamp = 0; C.set.scene.traverse(o => { if (o.isMesh && o.material && o.material.map && o.geometry.type === "PlaneGeometry" && Math.abs(o.position.z + 5.405) < 0.01) plate++; if (o.isPointLight && o.parent && Math.abs(o.parent.position.y - 2.3) < 0.01) lamp++; }); return { lulu: H.cast.lulu.obj.position.toArray().map(v => +v.toFixed(2)), judge: C.judge.obj.visible, pros: C.prosecutor.obj.visible, sun: +C.set.sun.intensity.toFixed(2), crowd: C.crowd.filter(p => p.obj.visible).length, of: C.crowd.length, plate, lamp, title: H.c.title };`);
@@ -155,7 +156,7 @@ module.exports = {
         const call = await g(`(() => { const c = ${D}.ROLES.judge.calls.find(x => x.id === ${JSON.stringify(ids[n])}); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return { p: w(c.askP, ${JSON.stringify(picks[n][0])}), d: w(c.askD, ${JSON.stringify(picks[n][1])}), r: w(c.rule, ${JSON.stringify(picks[n][2])}), pn: c.p.who.toUpperCase(), dn: c.d.who.toUpperCase() }; })()`);
         // the bailiff, asleep on his feet, wakes and reads the claim
         if (n === 0) {
-          await t.until(`${NCP}.beat === "call" && __lulu3d.ctx.dialogOpen`, "the bailiff's line", 30000);
+          await t.until(`${NCP}.beat === "call" && __lulu3d.ctx.dialogOpen`, "the bailiff's line", U(30000));
           if (tag === 1) t.check(`the bailiff was asleep on his feet: z's rose over him, his head down (${await g(`${NC}.nod`)})`, await court(`let z = 0; H.C.set.scene.traverse(o => { if (o.isSprite) z++; }); return z;`) >= 0 && /BAILIFF/.test(await dlgText()));
           await pic("call", 20);
         }
@@ -167,7 +168,7 @@ module.exports = {
           await pic("walkin", SHOTS ? 40 : 0);
           await hold(null);
         }
-        await t.until(`${NCP}.beat === "sides" && __lulu3d.ctx.dialogOpen`, "the two at their tables, the plaintiff's say", 60000);
+        await t.until(`${NCP}.beat === "sides" && __lulu3d.ctx.dialogOpen`, "the two at their tables, the plaintiff's say", U(60000));
         if (n === 0) {
           const T = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           if (tag === 1) t.check(`…and stand at their tables, either side (${JSON.stringify(T)})`, T && T.length === 2 && Math.abs(T[0][0] + 1.9) < 0.2 && Math.abs(T[1][0] - 1.9) < 0.2 && Math.abs(T[0][2] + 0.3) < 0.3);
@@ -192,12 +193,12 @@ module.exports = {
         if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);
         if (SHOTS && n === 0) { await toBeat("gavel", 60); await t.frames(50); await pic("gavel-up"); await hold("down"); }
-        await t.until(`!!document.querySelector(".careers-word")`, "SO ORDERED!", 30000);
+        await t.until(`!!document.querySelector(".careers-word")`, "SO ORDERED!", SHOTS ? 600000 : 30000);      // (the pictures' clock: frames fly by, the scene's pauses are real seconds)
         await t.frames(8);
         const w = await g(`${LW}.word`);
         if (tag === 1 || n === 0) t.check(`the gavel, then SO ORDERED! in the clear wall above her (${JSON.stringify(w)})`, w && /SO ORDERED/.test(w.text) && w.top < 45);
         if (n === 0) { await pic("ruling"); await hold(null); }
-        await t.until(`${NCP}.beat === "react" && __lulu3d.ctx.dialogOpen`, "how the two of them take it", 40000);
+        await t.until(`${NCP}.beat === "react" && __lulu3d.ctx.dialogOpen`, "how the two of them take it", SHOTS ? 600000 : 40000);
         if (n === 0 || (n === 1 && way === "up")) await pic(n === 0 ? "react" : "react-hard", 30);
         out.push(await dlgText());
         await toBeat("walkout");
@@ -206,7 +207,7 @@ module.exports = {
       await g(`(${LW}.force.slow = 1, true)`);
       for (let i = 0; i < 80 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return null;
-      await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled in the lobby", 20000);
+      await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled in the lobby", U(20000));
       await pic("pay", 12);
       await closeAll();
       return out;

@@ -5187,6 +5187,29 @@ progress is reset and it is launched with `courts.sitIn(def, back → ctx.civic.
 then `settle()` (on the lobby's `interior:enter`, or 2.5 s later) ends the shift: paid there. The desk is the lobby's
 `clerk` ✋, wrapped by `desks.js` like the precinct's (`L.greet` = what a desk says to someone who doesn't work there).
 Test `careerslaw` (+ pictures with `--shots`).
+**The judge — Night Court** (`roles/judge.js` · `nightcourt.js`; `SWITCH.judge`): the third INDOOR role, at the same
+courthouse desk (`desks.js` carries several roles on one ✋: a role that needs another career first is only OFFERED once
+`inReach(r)` — `need.lawyerRank` 4, or `need.lawyerRankWith { cert: "nightLaw", rank: 3 }`: the Kollege's degree lets a
+Partner sit the test; then ten wins, A Macher, not also a lawyer, the bench test 200). A sitting is ONE places hearing
+(`caseDef` → `courts.addCase` / `sitIn`, like the lawyer's) of THREE claims from `docket(r, dayKey, k)` — every claim
+shuffled by the real day, sitting k takes claims 3k…3k+2, so no claim comes up twice in a sitting or a day (the
+engine's own draw is replaced: `sh.calls`). `dress(H)` turns law's courtroom into the night and returns the undo
+(`NC.night`, run on leaving `placesHearing`): hemi / sun / key and the room's two ceiling lights down, the windows dark,
+the judge + prosecutor + jury + the room's gavel hidden, four adults left in the back rows, a banker's lamp + its light
+on the bench, a low light over the well, the NIGHT COURT plate. She stands at `BENCH` with `gavelFor()` on her `Arm_L`
+socket; every tick her arms are posed from rest (`poseBone`, `ARM.rest / up / down`) — `blow(hold)` runs the gavel's
+timeline in `tick` (up → down → the promise resolves on the hit: the sound, the shake, SO ORDERED! via lawshift's
+`word()`) and `release()` lets it back. The bailiff (`C.bailiff`, a baked townsperson) sleeps: `lids(p)` finds his eyes
+on his own figure (the dark vertices at eye height) and hangs two lids + lash lines on his Body node, shown while
+`NC.nod` > 0.5; his Body leans and sways; z sprites (`tickZ`). The two sides are `api.person` figures walked by
+`walkTo` along `DOOR → GATE → TABLE`, then `BAR` for "Approach.". `SHOTS` (sideways / upright each): `room` (the
+establishing shot from the aisle), `bailiff` (head-on, a window each side), `seat` (over her shoulder: the walk-in and
+the walk-out), `p` / `d` (a side at their table), `bench` (her questions + the ruling pick), `bar` (from beside her:
+both faces up at her), `gavel` (higher: clear wall for the word); a turned phone re-cuts the current shot. Her three
+picks are shuffled (`mixed`). `NC.force.hold = "room" | "asleep" | "walkin" | "bar" | "up" | "down"` keeps a moment
+for the pictures; `NC.force.cases` picks the claims. Multiplayer: hers alone, like every hearing (a set scene with its
+own state — not a room, so `together/rooms.js › shareCast` has nothing to carry it; a friend sees her robe + jabot in
+the lobby). NPC claims only: nothing rules on a player; no envelope. Test `careersnight` (+ pictures with `--shots`).
 Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
 paramedic's ambulance calls, the bandage timing; the exam is still three picked questions (the desk's person asks them).
 

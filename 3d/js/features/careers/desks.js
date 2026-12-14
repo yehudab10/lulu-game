@@ -4,7 +4,8 @@
 // test), pass 2 of 3, one try a real day, passing kept forever. The nurse's licence comes 2 real days later unless she
 // has a reference (purpose's sem letter: false until purpose's stage 3e — guarded).
 // Wraps the desk ✋ of the room the role names (police › desk, hospital › reception) when she walks in: no edit there.
-import { ctx, on } from "../../core/ctx.js";
+import * as THREE from "three";
+import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
@@ -25,12 +26,48 @@ on("interior:enter", e => {
     }
 });
 
+// 🎬 A DESK WITH GLASS ON IT (the courthouse clerk's): the room's talk camera finds no clear side there — its two-shot
+// looked along the pane (a pale slab down the middle of the picture) with the hanging CLERK OF COURT board edge-on above
+// it. While this desk's conversation runs the picture is careers' own: sideways, from the open end of the counter IN the
+// pane's plane (the glass is a hairline, the board is above the frame); upright, from further back on her side (both of
+// them fit a narrow screen; the board reads as a sign). Both are turned a little to the lens, as on a stage. A post-step
+// after the room's cameras (a `hud` hook, like the clerk's window shot): nothing to put back but the clerk's facing.
+export const DESK = { shot: null, at: { courthouse: { z: -2.005 } } };
+const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
+const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+hook("hud", dt => {
+    const sh = DESK.shot;
+    if (!sh) return;
+    const rt = sh.rt, po = sh.p && sh.p.p && sh.p.p.obj, me = rt.lulu && rt.lulu.obj;
+    if (rt.disposed || ctx.state !== "interior" || !po || !me) { DESK.shot = null; return; }
+    const cam = (ctx.view && ctx.view.camera) || ctx.camera;
+    if (!cam) return;
+    const up = innerHeight > innerWidth, L = me.position, C = po.position, mx = (L.x + C.x) / 2, mz = (L.z + C.z) / 2;
+    const sx = mx < 0 ? 1 : -1, hers = Math.sign(L.z - sh.z) || 1;
+    if (up) { _eye.set(mx + sx * 5.5, 2.0, sh.z + hers * 0.8); _at.set(mx, 1.15, mz); }
+    else { _eye.set(mx + sx * 3.1, 1.6, sh.z); _at.set(mx, 1.38, sh.z); }
+    sh.k = Math.min(1, sh.k + dt * 2.4);
+    const e = sh.k * sh.k * (3 - 2 * sh.k);
+    if (e >= 1) cam.position.copy(_eye); else cam.position.lerp(_eye, e);
+    cam.lookAt(_at);
+    if (cam.isPerspectiveCamera) { const f = up ? 54 : 44; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
+    // each faces the other, cheated toward the lens
+    const turn = (o, to, max) => { const base = Math.atan2(to.x - o.position.x, to.z - o.position.z), lens = Math.atan2(_eye.x - o.position.x, _eye.z - o.position.z); o.rotation.y = base + Math.max(-max, Math.min(max, wrapPi(lens - base))) * e; };
+    turn(me, C, 0.7); turn(po, L, 0.65);
+});
+
 function wrap(h, r) {
     const orig = h.action;
     h._careers = r.id; h._roles = [r];
     h.action = async (rt, hh) => {
         if (!live(r.stage || 1)) return orig(rt, hh);
         const o = { person: h.who ? rt.byId[h.who] : null, emoji: r.icon, color: r.color };
+        const cfg = DESK.at[rt.def && rt.def.id], po = o.person && o.person.p && o.person.p.obj;
+        const shot = cfg && po && !DESK.shot ? (DESK.shot = { rt, p: o.person, z: cfg.z, k: 0, ry: po.rotation.y }) : null;
+        try { return await desk(rt, hh, o); }
+        finally { if (shot) { if (DESK.shot === shot) DESK.shot = null; try { if (!rt.disposed) po.rotation.y = shot.ry; } catch (e) { /* */ } } }
+    };
+    async function desk(rt, hh, o) {
         for (let n = 0; n < 8; n++) {
             // one row per role this desk hires for (the first is the desk's own; another shows once it is hers, or in reach)
             const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
