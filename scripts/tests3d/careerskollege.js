@@ -173,7 +173,8 @@ module.exports = {
         await g(`(ctx.foot.active && ctx.foot.end("test"), true)`); await t.frames(6);
         await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
         await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "back into Midwood", 30000);
-        if (await g(`ctx.state`) !== "footRun") { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 10000); }
+        await t.frames(10);
+        if (!await g(`!!(ctx.foot.active && ctx.foot.debug.F)`)) { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "on foot", 10000); }
       }
       await g(`(() => { const q = ${GR}.quad, Fo = ctx.foot.debug.F; Fo.pos.set(q.x - q.nx * 2, 0.05, q.z - q.nz * 2); Fo.phase = "walk"; return true; })()`);
       if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), town: [ctx.town.active, ctx.town.id], quad: ${GR}.quad, me: ctx.foot.obj ? ctx.foot.obj.position.toArray().map(v => +v.toFixed(1)) : null, wanted: ctx.law && ctx.law.wanted, chasing: !!(ctx.law && ctx.law.chasing), on: ctx.careers.kollege.on })`))); return; }
