@@ -44,7 +44,7 @@ Object.assign(SHOTS, {
     bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
     // Mrs. Adler on the very small chair
     // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
-    adler: () => (up() ? [[3.45, 1.0, -3.1], [4.55, 0.2, -4.8], 56] : [[3.1, 0.95, -3.7], [3.95, 0.55, -4.8], 46]),
+    adler: () => (up() ? [[4.3, 1.0, -3.15], [4.6, 0.25, -4.8], 56] : [[4.35, 0.95, -3.3], [4.15, 0.55, -4.85], 46]),
 });
 
 // ── small props ──
@@ -320,17 +320,23 @@ function drawClip(st) {
     if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
     if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
 }
+/** Where the sheet sits: upright above Mrs. Adler, sideways to her left (kept right when the phone is turned). */
+function placeClip() {
+    const e = CLIP.el; if (!e) return;
+    const upR = innerHeight > innerWidth;
+    Object.assign(e.style, upR ? { left: "50%", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "14%", top: "1.5%", height: "80vh", transform: "rotate(-3deg)" });
+}
+if (typeof addEventListener === "function") addEventListener("resize", placeClip);
 function clip(patch) {
     try {
         if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
         if (!CLIP.el) {
             const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
-            const upR = innerHeight > innerWidth;
-            cv.style.cssText = `position:fixed;z-index:40;pointer-events:none;${upR ? "left:50%;top:8.5%;height:41vh;transform:translateX(-50%) rotate(-2deg)" : "left:14%;top:1.5%;height:80vh;transform:rotate(-3deg)"};filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s`;
+            cv.style.cssText = "position:fixed;z-index:40;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
             document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
             requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });
         }
-        Object.assign(CLIP.st, patch); drawClip(CLIP.st);
+        Object.assign(CLIP.st, patch); drawClip(CLIP.st); placeClip();
     } catch (e) { /* no document */ }
 }
 /** Where the two of them sit on the rug (side by side, facing the hall: the lens), and the game in front of them. */
