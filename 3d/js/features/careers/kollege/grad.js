@@ -100,6 +100,7 @@ async function ceremony({ prog, sp }) {
     const ok = ctx.foot.script({
         update(dt) {
             R.t += dt;
+            if (F.chatT != null && F.chatT < 8) F.chatT = 8;      // (her idle street chatter waits: "where do I get a car" over a graduation)
             const o = me.obj;
             if (R.phase === "walk") {
                 const dx = her.x - o.position.x, dz = her.z - o.position.z, m = Math.hypot(dx, dz);
