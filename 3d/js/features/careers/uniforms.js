@@ -137,3 +137,15 @@ ACC_SHAPES.set("career_bt", (p, K) => {
     armL.push(K.part(K.box(0.02, 0.03, 0.09), "#B0B8C4", { x: 0.088, y: -0.37, z: 0.04 }));
     return { body, armL };
 });
+
+// 🎓 the BCBA: a lanyard with THREE badges fanned on it, a laminated card, the good clipboard (its clip shines).
+ACC_SHAPES.set("career_bcba", (p, K) => {
+    const c = p.color, body = [], armL = [];
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.012, 0.25, 0.008), c, { x: s * 0.05, y: 1.2, z: 0.166, rz: s * 0.2, rx: -0.08 }));
+    [["#FFFFFF", -0.05, 0.16], ["#FFE082", 0, 0], ["#B3E5FC", 0.05, -0.16]].forEach(([col, x, rz], k) => body.push(K.part(K.box(0.07, 0.095, 0.008), col, { x, y: 1.05 - k * 0.004, z: 0.176 + k * 0.004, rz })));
+    body.push(K.part(K.box(0.05, 0.012, 0.012), c, { y: 1.02, z: 0.19 }));
+    armL.push(K.part(K.box(0.02, 0.32, 0.24), "#6E4F35", { x: 0.07, y: -0.5, z: 0.04 }));
+    armL.push(K.part(K.box(0.008, 0.28, 0.2), "#FFFDF5", { x: 0.084, y: -0.505, z: 0.04 }));
+    armL.push(K.part(K.box(0.022, 0.04, 0.11), "#E8ECF4", { x: 0.09, y: -0.36, z: 0.04 }));
+    return { body, armL };
+});

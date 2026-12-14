@@ -159,7 +159,7 @@ module.exports = {
       t.check(`four classes in two real days → the certificate (${JSON.stringify(await g(`Object.keys(${KD}.school().certs)`))}), nothing left to sit`, await g(`${KO}.has("abaCert")`) && await g(`${KO}.timetable().length`) === 0);
       await useHot("registrar");
       const o = await opts();
-      t.check(`the Registrar has nothing more to enrol her in this term (${JSON.stringify(o)})`, !o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
+      t.check(`with the certificate the Registrar has ONE more thing to enrol her in: the master's (${JSON.stringify(o)}; ${JSON.stringify(await g(`${KO}.offered ? ${KO}.offered() : null`))})`, o.some(x => /Enrol/.test(x)) && o.some(x => /what time/.test(x)));
       await pickOpt(/Not now/); await closeAll();
     });
 
@@ -179,7 +179,9 @@ module.exports = {
       await shots("grad", 30);
       await next();
       await t.until(`${GRP}.beat === "caps"`, "the caps go up", 30000);
-      await t.frames(SHOTS ? 28 : 6);
+      // (the caps are in the air for a moment: wait for the top of the throw, not a fixed number of frames)
+      await t.until(`(${GRP}.run.fly || []).some(f => f.c.position.y > 2.4)`, "a cap above their heads", 8000);
+      if (SHOTS) await t.frames(6);
       const Fl = await g(`${GR}.run.fly.map(f => +f.c.position.y.toFixed(1))`);
       t.check(`HATS: five caps in the air (${JSON.stringify(Fl)}), the diploma in her hand`, Fl.length === 5 && Fl.some(y => y > 2.4) && await g(`(() => { const d = ${GR}.run.dip; let o = d; while (o && o !== ctx.foot.obj) o = o.parent; return !!o; })()`));
       if (SHOTS) { await t.shot("grad-caps-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("grad-caps-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); }

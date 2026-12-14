@@ -591,7 +591,7 @@ export function talkRoom(room, camera, dt, snap) {
     if (ctx.dialogOpen && E.scene) for (const p of livePeople()) { const o = p.obj; if (o && !E.people.includes(o) && o !== E.lulu && shownIn(o) && rootOf(o) === E.scene) E.people.push(o); }
     E.mine = o => { for (let n = o; n; n = n.parent) { if (n === E.lulu) return true; const po = objOf(S.partner); if (po && n === po) return true; } return false; };
     E.lensOk = C => roomLensOk(room, C);
-    E.blocked = !!room.mode || !!room.leaving || !!snap && !ctx.dialogOpen;
+    E.blocked = !!room.mode || !!room.leaving || !!room.staged || !!snap && !ctx.dialogOpen;      // (staged: the room's scene holds its own shot + who faces where — a class, a session)
     try { return run(E, camera, dt); } catch (e) { console.error("[talkcam]", e); S.w = 0; return 0; }
 }
 const _bs = new THREE.Sphere();

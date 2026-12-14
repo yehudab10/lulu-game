@@ -5223,6 +5223,10 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   `rec.castId` on a room person (`prof:<id>`, `bt:<child>:<kid|mom|dad|sib>`; `room.js › CAST_LOOKS`); a new scene only
   sets `castId` + registers its look. The Kollege is in `SHARED` (one hall per town). Friends in a party only: strangers
   in the public room see her, not her scene's people. Test `careersshare` (two pages).
+- **A BCBA's case day** (`../bcbawork.js`, `INDOOR.bcba`; `roles/bcba.js`): built on the session kit below — the plan sheet is
+  the same drawn clipboard (`clip({ saw })`), the technician is a classmate (`CAST_LOOKS.mate`, cast id `mate:<n>`), `BW.beat`
+  names the moment. While any staged scene holds a shot the room reads `rt.staged` and `core/talkcam.js` stands down (it
+  was turning her to the last speaker, her back to the lens). `need: { cert, sessions }` + `feeOnce` + `quietIn` are row data.
 - **The Learning Lab + a session** (`room.js › AT.lab…`, `../session.js`): the technician's indoor shift (`INDOOR.bt`).
   It reuses the class's camera hook (`klass.js › SHOTS` + `shot()`), `rt.data.luluY` (the room's `luluPost` sits her ON the
   rug), gold stars (`star()`, ticked by `tickLab`) and a DRAWN clipboard (`clip()`: a canvas beside Mrs. Adler — upright

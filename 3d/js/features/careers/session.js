@@ -44,16 +44,16 @@ Object.assign(SHOTS, {
     lab: () => (up() ? [[1.5, 2.7, -0.4], [3.5, 0.55, -4.3], 62] : [[0.9, 2.2, -1.1], [3.7, 0.6, -4.2], 50]),
     // the two of them on the rug, through the gap in the fence: both faces, the toy shelf behind
     // (from the gap in the fence, inside the Lab: the two of them side by side facing the lens, the game in front of them)
-    rug: () => (up() ? [[3.05, 1.8, -1.95], [3.05, 0.42, -3.95], 62] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
+    rug: () => (up() ? [[3.1, 2.2, -1.1], [3.1, 0.45, -3.95], 66] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.5, 1.45, -2.75], [5.25, 0.85, -3.0], 54] : [[3.6, 1.15, -2.9], [5.3, 0.82, -3.02], 46]),
     // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
-    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.1, 1.15, -2.95], [4.3, 0.8, -4.9], 50]),
+    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.05, 1.35, -2.5], [4.3, 1.05, -4.9], 50]),
     // the "no": her on the rug and the child on the trampoline in one picture
-    noShot: () => (up() ? [[2.85, 2.15, -1.7], [2.8, 0.45, -4.4], 70] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
+    noShot: () => (up() ? [[2.8, 2.6, -0.5], [2.8, 0.5, -4.4], 76] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
     // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
     bye: () => (up() ? [[0.45, 1.5, -2.85], [3.1, 0.85, -2.8], 56] : [[1.4, 1.25, -2.85], [3.1, 0.85, -2.8], 52]),
     // Mrs. Adler on the very small chair
@@ -63,18 +63,18 @@ Object.assign(SHOTS, {
 
 // ── small props ──
 /** A gold star that pops over the child's head and floats up: one independent ask (she counts them for the tally). */
-function star(rt, at) {
+export function star(rt, at) {
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
-    m.position.set(at.x, at.y + 1.0, at.z + 0.1); m.userData = { t: 0, y0: at.y + 1.0 };
+    m.position.set(at.x, at.y + 0.95, at.z + 0.1); m.userData = { t: 0, y0: at.y + 0.95 };
     rt.add(m); (rt.data.stars || (rt.data.stars = [])).push(m);
     SE.stats.stars++;
     try { ui("reward"); } catch (e) { /* */ }
 }
 /** What the child is playing with when she walks in (a few bright boxes: a line of trains, an easel, dinosaurs, a
  *  xylophone, a tower) — on the rug beside them. */
-function gameProps(rt, game, x, z) {
+export function gameProps(rt, game, x, z) {
     const g = new THREE.Group(); g.name = "Game_" + game;
     const box = (c, w, h, d, px, py, pz, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.y = ry; g.add(m); return m; };
     const cyl = (c, r, h, px, py, pz, rx = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.x = rx; g.add(m); return m; };
@@ -91,8 +91,8 @@ export function tickLab(rt, dt) {
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
-        const k = u.t / 2.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
-        m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.3; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+        const k = u.t / 4.6, s = (k < 0.1 ? k / 0.1 * 1.3 : 1 + Math.sin(u.t * 8) * 0.06) * 1.7;
+        m.scale.setScalar(s); m.position.y = u.y0 + Math.min(u.t, 1.2) * 0.2; m.rotation.y = u.t * 2.2; m.material.opacity = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
         if (k >= 1) { m.removeFromParent(); st.splice(i, 1); }
     }
     const c = SE.cur;
@@ -106,7 +106,7 @@ export function tickLab(rt, dt) {
     }
 }
 /** A person of the room walks along points (his `post` moves him). */
-function walk(rt, rec, pts, speed = 1.6, face = null) {
+export function walk(rt, rec, pts, speed = 1.6, face = null) {
     return new Promise(res => {
         let t = 0, i = 0;
         rec.post = (p, dt) => {
@@ -118,7 +118,7 @@ function walk(rt, rec, pts, speed = 1.6, face = null) {
         };
     });
 }
-const gone = (rt, rec) => { try { rec.p.obj.removeFromParent(); const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); if (rt.byId[rec.id] === rec) delete rt.byId[rec.id]; } catch (e) { /* */ } };
+export const gone = (rt, rec) => { try { rec.p.obj.removeFromParent(); const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); if (rt.byId[rec.id] === rec) delete rt.byId[rec.id]; } catch (e) { /* */ } };
 const act = (rec, g) => { try { rec && rec.p && rec.p.act && rec.p.act(g); } catch (e) { /* */ } };
 
 INDOOR[ID] = async function session(rt, r, o) {
@@ -149,6 +149,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const mom = dice() < 0.6, kidSt = call.stage || {};
         const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
+        try { parent.p.obj.userData.portraitHide = [rt.data.catalogue]; } catch (e) { /* */ }      // (her small picture: the wall, not the catalogue's small print)
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
         kid.castId = `bt:${call.id}:kid`; parent.castId = `bt:${call.id}:${mom ? "mom" : "dad"}`; sib.castId = `bt:${call.id}:sib`;
         cast.push(kid, parent, sib);
@@ -328,6 +329,20 @@ function drawClip(st) {
     g.fillStyle = "#8A93A0"; g.beginPath(); g.roundRect(W / 2 - 40, 0, 80, 22, 8); g.fill();
     const INK = "#2B2440", PEN = "#1F4E8C", x0 = 44, w = W - 88;
     g.textBaseline = "middle"; g.textAlign = "left";
+    if (st.saw) {
+        // THE PLAN, page one: what was seen this week (jotted), then the goal in her hand, then the tick
+        g.fillStyle = "#5E35B1"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("THE PLAN · page 1 of 11", x0, 84);
+        g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
+        g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
+        g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Seen this week:", x0, 156);
+        let y = 184; g.fillStyle = "#6B6257"; g.font = "600 17px Fredoka, Arial, sans-serif";
+        for (const t of st.saw) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 5, y, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = "#6B6257"; y = wrap(g, t, x0 + 18, y, w - 18, 21) + 6; }
+        y += 8; g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 12;
+        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0, y + 26 + k * 28); g.lineTo(x0 + w, y + 26 + k * 28); g.stroke(); }
+        if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
+        if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+        return;
+    }
     g.fillStyle = "#00897B"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("SESSION DATA", x0, 84);
     g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
     g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
@@ -357,15 +372,15 @@ function drawClip(st) {
 function placeClip() {
     const e = CLIP.el; if (!e) return;
     const upR = innerHeight > innerWidth;
-    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "11%", top: "1.5%", height: "59vh", transform: "rotate(2deg)" });
+    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "76px", top: "1%", height: "89vh", transform: "rotate(1.5deg)" });
 }
 if (typeof addEventListener === "function") addEventListener("resize", placeClip);
-function clip(patch) {
+export function clip(patch) {
     try {
         if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
         if (!CLIP.el) {
             const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
-            cv.style.cssText = "position:fixed;z-index:40;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
+            cv.style.cssText = "position:fixed;z-index:39;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
             document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
             requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });
         }
@@ -373,7 +388,7 @@ function clip(patch) {
     } catch (e) { /* no document */ }
 }
 /** Where the two of them sit on the rug (side by side, facing the hall: the lens), and the game in front of them. */
-const RUG_KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
+export const RUG_KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
 const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));

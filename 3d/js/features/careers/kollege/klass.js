@@ -54,7 +54,7 @@ hook("hud", dt => {
     cam.position.copy(sh.pos); cam.lookAt(_look);
     if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
 });
-export const shot = (rt, name, cut = true) => { if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
+export const shot = (rt, name, cut = true) => { if (!("staged" in rt)) Object.defineProperty(rt, "staged", { get: () => !!KL.shot && KL.shot.rt === rt, configurable: true }); if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
 on("interior:leave", () => { KL.shot = null; KL.on = false; });
 
 // ── small props ──

@@ -29,6 +29,14 @@ export const PROGRAMMES = {
         diploma: ["CERTIFICATE", "in Behavior Technology", "Forty hours. It felt like forty."],
         pitch: "The Behavior Technician Certificate. Four classes. 120 💰 up front, no refunds, no exceptions, no change for a twenty.",
     },
+    // the master's: evenings, ONE class a real day (perDay), for someone who already has the certificate
+    abaMs: {
+        id: "abaMs", icon: "🎓", name: "Master's in Behavior Analysis", short: "the master's",
+        tuition: 400, perDay: 1, needs: { cert: "abaCert" }, classes: ["billing", "measure", "plan", "superv", "insure", "group"],
+        diploma: ["MASTER OF SCIENCE", "in Behavior Analysis", "Six classes. One group project. She did all of it."],
+        pitch: "The Master's. Six evening classes, one a day. 400 💰. Yes, all at once. The bursar is still my sister.",
+        needLine: "The Master's is for people with the certificate. Four classes. Then come back. I'll be here. It'll be 4:07.",
+    },
 };
 
 export const CLASSES = {
@@ -100,6 +108,107 @@ export const CLASSES = {
         close: { A: "Perfect paddles. You already knew. Most people already know. That's the secret of ethics.", B: "Two of three. When you're not sure: don't, then ask. You'll be fine.", F: "See me. Bring the red paddle. Just the red one." },
     },
 };
+
+Object.assign(CLASSES, {
+    billing: {
+        prog: "abaMs", code: "ABA 240", name: "Billing Codes and Other Tragedies", prof: "feig", kind: "hand",
+        slides: [
+            { title: "BILLING", say: "Billing. Every minute of your day has a five-digit number. Lunch does not have a number. That's how you know it's lunch.", doodle: "dont", lines: ["Every 15 minutes = 1 unit", "A unit is not a feeling", "Lunch is not billable", "(we checked)"] },
+            { title: "THE AUTHORIZATION", say: "The authorization. A letter that says you may help a child for ninety days. It arrives on day eighty-eight.", doodle: "lock", lines: ["Ask for hours in January", "Receive hours in March", "They expire in March", "Ask again"] },
+            { title: "THE MODIFIER", say: "The modifier. Two letters after the number. Nobody knows what they do. Leave them off and the claim comes back.", doodle: "soup", lines: ["HN · HO · HP · GT", "One of these is you", "Guess wrong: denied", "Guess right: also denied"] },
+        ],
+        open: "Good evening, graduate students. Tonight is about money. Nobody gets any. We just count it.",
+        ask: "Hands. And don't say 'it depends'. It always depends.",
+        rounds: [
+            { ask: "A fifteen-minute unit. You worked nine minutes. You bill:", opts: [["🕘 One unit, and you write what the nine minutes were", 1], ["💰 Four units, for the effort", 0], ["🤷 Nothing, ever, to be safe", 0]], yes: "Correct. And you WROTE IT DOWN. I heard the pen.", no: "No. The auditor has your address. She's very nice. That's what makes it worse." },
+            { ask: "The authorization expires Friday. Today is Thursday. You:", opts: [["📞 Call today, and tell the family today", 1], ["🙈 Hope", 0], ["📅 Call Monday", 0]], yes: "Today. And you told the FAMILY. They're the ones it happens to.", no: "Monday is after Friday. I'll draw it." },
+            { ask: "The form wants the child's 'deficits'. You write:", opts: [["✏️ What she's working on, and what she's great at", 1], ["📜 A list. A long one.", 0], ["🚫 'See attached' (nothing is attached)", 0]], yes: "Yes. The form asks a rude question. You answer it politely and truthfully. That's the degree.", no: "A person will read that. Possibly her mother. Try again." },
+        ],
+        close: { A: "Three for three. You may now explain a bill to a parent without either of you crying.", B: "Two of three. You bill like a person. That's above average.", F: "See me. Bring a calculator. And the modifier." },
+    },
+    measure: {
+        prog: "abaMs", code: "ABA 510", name: "Measurement: Counting, But Expensive", prof: "feig", kind: "board",
+        slides: [
+            { title: "MEASUREMENT", say: "Measurement. It's counting. You'll pay four hundred coins to learn to count. Then you'll count for a living. It's a good living.", doodle: "axes", lines: ["Frequency: how many", "Duration: how long", "Latency: how long till", "Vibes: not a measure"] },
+            { title: "INTEROBSERVER AGREEMENT", say: "I.O.A. Two people count the same thing and compare. When they agree, it's science. When they don't, it's lunch.", doodle: "graph", lines: ["You count 4", "She counts 4", "That's IOA", "(she counts 7: recount)"] },
+            { title: "THE BASELINE", say: "The baseline. What happens before you help. You must watch it and not help. It's the hardest week of the year.", doodle: "phase", lines: ["Measure first", "Then help", "Then measure again", "Then the line goes up"] },
+        ],
+        open: "Measurement. I've been counting since 1987. I'm at eleven million. I started with one.",
+        ask: "You. The graduate. To the board. We're graphing the tablet.",
+        board: { title: "TIMES THE TABLET FROZE", days: ["MON", "TUE", "WED"], data: [3, 5, 8], max: 8 },
+        rounds: [
+            { ask: "Monday. It froze three times. Plot it.", opts: [["✏️ A dot at 3", 1, 3], ["✏️ A dot at 8", 0, 8], ["💻 Draw the tablet", 0, 0]], yes: "Three. A clean dot. The tablet could learn from you.", no: "That's not three. That's a wish." },
+            { ask: "Tuesday. Five.", opts: [["✏️ A dot at 5", 1, 5], ["✏️ A dot at 2", 0, 2], ["🧽 Erase Monday", 0, 0]], yes: "Five. You didn't round. I respect a person who doesn't round.", no: "Five, I said. I counted it myself. Twice. That's IOA." },
+            { ask: "Wednesday. Eight. It updated.", opts: [["✏️ A dot at 8", 1, 8], ["✏️ A dot at 4", 0, 4], ["📈 A dot off the board", 0, 8]], yes: "Eight. The line goes up. For once that's bad news. Still a good graph.", no: "Eight. It was a long Wednesday. Plot it like you were there." },
+        ],
+        close: { A: "A perfect graph of a terrible week. That's the profession.", B: "Two dots. I can see a trend. I can also see the gap.", F: "See me. Bring the tablet. If it turns on." },
+    },
+    plan: {
+        prog: "abaMs", code: "ABA 530", name: "Writing the Plan (Eleven Pages)", prof: "feig", kind: "paddle",
+        slides: [
+            { title: "THE PLAN", say: "The plan. Eleven pages. Page one is what matters. Pages two through eleven are so that page one is allowed to exist.", doodle: "box", lines: ["Page 1: what she'll learn", "Page 2–10: citations", "Page 11: signatures", "(nine signatures)"] },
+            { title: "START WITH WHAT THEY LOVE", say: "Start with what they love. If she loves trains, the plan has trains in it. If the plan has no trains, it's a plan for somebody else.", doodle: "heart", lines: ["Ask the child", "Ask the family", "Watch", "THEN write"] },
+            { title: "GOALS SHE'D PICK", say: "Write goals she'd pick for herself. Asking for a break is a goal. Sitting still for forty minutes is a goal for the chair, not for her.", doodle: "star", lines: ["Ask for help: yes", "Ask for a break: yes", "Say no: YES", "Sit still: for whom?"] },
+        ],
+        open: "The plan. You've read eleven pages of mine every session. Tonight you find out why. I apologise in advance.",
+        ask: "Paddles. Green: it goes in the plan. Red: it doesn't.",
+        rounds: [
+            { ask: "\"She will learn to say NO, and be listened to.\" In the plan?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. It's the first goal. Everything else is safer after it.", no: "DO! If she can't say no, nothing else in the plan is really a yes." },
+            { ask: "\"He will stop flapping his hands when he's happy.\" In the plan?", opts: [["🔴 DON'T", 1], ["🟢 DO", 0]], yes: "Don't. He's happy. That's what happy looks like on him. Write something he needs.", no: "DON'T. It hurts nobody. It's joy with elbows. Leave it alone." },
+            { ask: "\"The family was asked what matters to THEM.\" In the plan?", opts: [["🟢 DO", 1], ["🔴 DON'T", 0]], yes: "DO. Page one, line one. They live there. You visit.", no: "DO. You see him two hours. They see him the other twenty-two." },
+        ],
+        close: { A: "You could write a plan a child would sign. That's the bar. It's a high bar. It's eleven pages high.", B: "Two of three. Your plans will have trains in them. Good.", F: "See me. Bring page one. Only page one." },
+    },
+    superv: {
+        prog: "abaMs", code: "ABA 560", name: "Supervision: The Tiny Chair", prof: "feig", kind: "practice",
+        slides: [
+            { title: "SUPERVISION", say: "Supervision. You'll sit on a very small chair and watch a new technician do your old job. Your knees will know.", doodle: "box", lines: ["You watch", "They work", "You say ONE thing", "(not eleven things)"] },
+            { title: "FEEDBACK", say: "Feedback. First what went right. Then one thing to try. Then stop talking. The stopping is the advanced part.", doodle: "star", lines: ["What went right", "One thing to try", "Stop talking", "Seriously, stop"] },
+            { title: "THEY'RE NERVOUS", say: "They're nervous. You were nervous. I was nervous in 1987 and I'm a little nervous now. Be kind. It's faster.", doodle: "heart", lines: ["Kind is not soft", "Kind is clear", "Clear is kind", "(embroider that)"] },
+        ],
+        open: "Supervision. Mendy has agreed to be a brand-new technician tonight. Mendy, look nervous. …Perfect. Too perfect.",
+        ask: "You, with the clipboard. You're his supervisor. Front table. Mendy just ran his first session.",
+        rounds: [
+            { ask: "Mendy looks at you. \"How did I do?\"", opts: [["👍 \"You waited for him. That was the hard part. You did it.\"", 1, "ok"], ["📋 Read him all eleven of your notes", 0, "talk"], ["😬 \"We'll talk later.\"", 0, "write"]], yes: "\"I DID wait!\" Mendy sits up four inches. He'll wait again tomorrow.", no: "Mendy's face does a thing. He was hoping for one sentence. A nice one." },
+            { ask: "He forgot the data sheet. The whole sheet.", opts: [["✏️ \"Let's write down what you remember. Together. Now.\"", 1, "ok"], ["😱 Gasp. Out loud.", 0, "push"], ["🤫 Fill it in yourself and say nothing", 0, "write"]], yes: "\"He asked four times. I remember because I counted on my fingers.\" Fingers are data, Mendy.", no: "Now he's forgotten the sheet AND he feels terrible. One of those was fixable." },
+            { ask: "\"Can I try the trampoline thing again tomorrow?\"", opts: [["🎉 \"Yes. I'll come watch. I'll bring the small chair.\"", 1, "bubbles"], ["⏰ \"After you finish the online module.\"", 0, "wait"], ["🗣️ Explain the history of trampolines", 0, "talk"]], yes: "Bubbles. For a grown accountant. He earned them. That was supervision.", no: "He nods. He'll do the module. It's ninety minutes. It has a quiz about a different job." },
+        ],
+        close: { A: "Mendy would follow you anywhere. Start with the Learning Lab.", B: "Good. You said the kind thing first. The rest is chairs.", F: "See me. Bring Mendy. He has feedback on your feedback." },
+    },
+    insure: {
+        prog: "abaMs", code: "ABA 580", name: "Insurance: A Love Story", prof: "feig", kind: "hand",
+        slides: [
+            { title: "THE PHONE TREE", say: "The phone tree. Press one for English. Press two to hear these options again. There is no three. People have looked.", doodle: "dont", lines: ["Press 1", "Press 1 again", "Say 'representative'", "Say it louder"] },
+            { title: "HOLD MUSIC", say: "Hold music. It's one song. It's been one song since 1994. You'll hum it at weddings. You won't know why.", doodle: "soup", lines: ["Your call is important", "(it says)", "Estimated wait:", "a number, then a longer one"] },
+            { title: "THE REFERENCE NUMBER", say: "The reference number. Always ask for it. Write it on your hand. It is the only proof the call happened. The call did happen. Didn't it?", doodle: "lock", lines: ["Get the number", "Get the name", "Get the date", "Frame it"] },
+        ],
+        open: "Insurance. I once spent a whole Tuesday on hold. I got the hours. I also learned to knit. Hands up when I ask.",
+        ask: "Hands. Quickly. We're on hold as it is.",
+        rounds: [
+            { ask: "\"Your request was denied: not medically necessary.\" You:", opts: [["📄 Ask for the denial in writing, and appeal", 1], ["📞 Hang up and cry", 0], ["🎤 Sing the hold music back at them", 0]], yes: "In writing. Then you appeal. Politely. With page one.", no: "No. Although the singing has been tried. It got someone transferred." },
+            { ask: "The representative is kind and can't help. You:", opts: [["🙏 Thank her, get her name, ask who CAN", 1], ["😤 Explain your whole degree", 0], ["🔁 Call back and hope for someone meaner", 0]], yes: "Her name is Denise. It's always Denise. Denise knows who can. Ask Denise.", no: "She's doing a job with a script. Be the nice call of her day. THEN ask for her supervisor." },
+            { ask: "They approve half the hours. The family asks what happens now. You:", opts: [["🗣️ Tell them the truth, and that you're appealing the rest", 1], ["🤐 Say 'it's fine' and worry alone", 0], ["📉 Do half a job", 0]], yes: "The truth, and a plan. That's all a family ever wanted from any of us.", no: "It isn't fine and they can tell. Tell them. They've handled worse than a phone tree." },
+        ],
+        close: { A: "You'll get the hours. It'll take a Tuesday. Bring knitting.", B: "Two of three. You asked for it in writing. That's the whole trick.", F: "See me. Bring the reference number. …You didn't get the number." },
+    },
+    group: {
+        prog: "abaMs", code: "ABA 599", name: "Thesis: The Group Project", prof: "feig", kind: "board",
+        slides: [
+            { title: "THE GROUP PROJECT", say: "The group project. Four of you. One of you will do it. I've taught this for thirty years. It is always one of you.", doodle: "graph", lines: ["4 names on the cover", "1 person on the slides", "0 replies in the chat", "Due: yesterday"] },
+            { title: "THE GROUP CHAT", say: "The group chat. Forty messages. Thirty-eight are 'sounds good'. One is a picture of soup. One is you, asking who has the data.", doodle: "soup", lines: ["'sounds good!'", "'sounds good'", "'sg'", "(a thumbs up, at 2 a.m.)"] },
+            { title: "THE PRESENTATION", say: "The presentation. You'll present. They'll stand behind you and nod. Ari will say 'as she mentioned'. He'll say it four times.", doodle: "star", lines: ["You: all 20 slides", "Ari: 'as she mentioned'", "Shira: holds the clicker", "Mendy: brought rugelach"] },
+        ],
+        open: "The last class. The thesis. A group project, so that you learn about people. You already know about people. Now you'll know more.",
+        ask: "You. Obviously you. To the board. Graph who made the slides.",
+        board: { title: "SLIDES MADE BY YOU", days: ["MON", "TUE", "WED"], data: [2, 5, 8], max: 8 },
+        rounds: [
+            { ask: "Monday. The group made two slides. You made two slides. Plot yours.", opts: [["✏️ A dot at 2", 1, 2], ["✏️ A dot at 0", 0, 0], ["👥 Four dots, to be fair", 0, 4]], yes: "Two. Yours. I know handwriting when I see it. It's a typed slide. I still know.", no: "Be honest with the graph. The graph is the only one in the group who'll be honest back." },
+            { ask: "Tuesday. Five slides. Ari sent a thumbs up.", opts: [["✏️ A dot at 5", 1, 5], ["✏️ A dot at 1", 0, 1], ["👍 Draw the thumb", 0, 0]], yes: "Five. The thumb does not get a dot.", no: "Five. A thumbs up is not a slide. I've checked the rubric. I wrote the rubric." },
+            { ask: "Wednesday. All eight. Mendy brought rugelach.", opts: [["✏️ A dot at 8", 1, 8], ["✏️ A dot at 6", 0, 6], ["🥐 A dot for the rugelach", 0, 3]], yes: "Eight. The line goes up, and it's all you. …The rugelach was good, though. Give Mendy that.", no: "Eight. Don't be modest on a graph. Graphs can't blush." },
+        ],
+        close: { A: "An A. For the group. You may tell them. They'll say 'sounds good'.", B: "A B-plus. For the group. Which is you.", F: "See me. Bring the group. …Just come yourself. I know." },
+    },
+});
 
 /** What classmates whisper while he reads (a bubble over a head, never a box). */
 export const WHISPERS = ["Is this on the test?", "What slide are we on?", "There was READING?", "I'm just here for the acronyms.", "Does he know the clock is wrong?", "Psst. Do you have a pen?", "He said \"see slide 40\". There are nine.", "I thought this was pottery."];

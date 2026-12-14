@@ -80,7 +80,7 @@ async function registrar(rt) {
         if (k !== 0) continue;
         const why = KR.canEnrol(sc, P.id, coins(), held);
         if (why === "poor" || (!why && !rt.pay(P.tuition))) { await rt.say(WHO, L.poor(P.tuition), o); continue; }
-        if (why) { await rt.say(WHO, why === "done" ? L.done : L.already, o); continue; }
+        if (why) { await rt.say(WHO, why === "done" ? L.done : why === "needsCert" || why === "needsRole" ? (P.needLine || L.already) : L.already, o); continue; }
         KR.enrol(sc, P.id, now()); saveSoon();
         emit("careers:enrol", { prog: P.id });
         emit("stat", { id: "kollegeEnrolled", n: 1 });

@@ -9,12 +9,13 @@ const num = (x, d = 0) => (typeof x === "number" && isFinite(x) ? x : d);
 
 /** A fresh / cleaned transcript (f.careers.school). A broken save = not enrolled anywhere. */
 export function cleanSchool(raw) {
-    const S = { v: 1, enrolled: {}, done: {}, tries: {}, day: "", n: 0, certs: {}, walk: "" };
+    const S = { v: 1, enrolled: {}, done: {}, tries: {}, day: "", n: 0, certs: {}, walk: "", last: {} };
     if (!raw || typeof raw !== "object" || raw.v !== 1) return S;
     for (const [id, at] of Object.entries(raw.enrolled || {})) if (PROGRAMMES[id]) S.enrolled[id] = num(at);
     for (const [id, d] of Object.entries(raw.done || {})) if (CLASSES[id] && d && typeof d === "object") S.done[id] = { at: num(d.at), grade: ["A", "B"].includes(d.grade) ? d.grade : "B" };
     for (const [id, k] of Object.entries(raw.tries || {})) if (CLASSES[id] && typeof k === "string") S.tries[id] = k;
     for (const [id, at] of Object.entries(raw.certs || {})) if (PROGRAMMES[id]) S.certs[id] = num(at);
+    for (const [id, k] of Object.entries(raw.last || {})) if (PROGRAMMES[id] && typeof k === "string") S.last[id] = k;
     S.day = typeof raw.day === "string" ? raw.day : "";
     S.walk = typeof raw.walk === "string" && PROGRAMMES[raw.walk] && S.certs[raw.walk] ? raw.walk : "";       // (a graduation she hasn't walked at yet)
     S.n = Math.max(0, Math.min(PER_DAY, num(raw.n) | 0));
@@ -51,6 +52,7 @@ export function canAttend(S, cls, now) {
     if (S.done[cls]) return "done";
     if (nextClass(S, C.prog) !== cls) return "order";
     if (S.tries[cls] === dayKeyOf(now)) return "tried";
+    if (PROGRAMMES[C.prog].perDay && S.last[C.prog] === dayKeyOf(now)) return "day";      // (an evening programme: one class a real day)
     if (satToday(S, now) >= PER_DAY) return "day";
     return null;
 }
@@ -62,6 +64,7 @@ export function record(S, cls, right, now) {
     const C = CLASSES[cls], k = dayKeyOf(now);
     if (S.day !== k) { S.day = k; S.n = 0; }
     S.n = Math.min(PER_DAY, S.n + 1);
+    S.last[C.prog] = k;
     const grade = gradeOf(right);
     if (!grade) { S.tries[cls] = k; return { grade: null, pass: false, graduated: null }; }
     delete S.tries[cls];

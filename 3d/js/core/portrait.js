@@ -105,7 +105,10 @@ export function portrait(name, opts = {}) {
         if (px < 24) { PS.last = "small " + cv.width + "x" + cv.height; return null; }
         r.getViewport(_vp); r.getScissor(_sc); const st = r.getScissorTest(), rt = r.getRenderTarget();
         r.setRenderTarget(null); r.setViewport(0, 0, px, px); r.setScissor(0, 0, px, px); r.setScissorTest(true);
-        r.render(scene, pcam);
+        // (a speaker can name things that are NOT its backdrop — a wall of small print right behind a bench: userData.portraitHide)
+        const hide = (obj.userData.portraitHide || []).filter(m => m && m.visible);
+        for (const m of hide) m.visible = false;
+        try { r.render(scene, pcam); } finally { for (const m of hide) m.visible = true; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

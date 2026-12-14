@@ -130,7 +130,8 @@ module.exports = {
         if (key === "no") { await t.until(`${SEP}.beat === "bounce"`, "she goes over and counts the bounces", 40000); await t.frames(SHOTS ? 40 : 6); if (pics && SHOTS) { await t.shot("bounce-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("bounce-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); } }
         if (key === "teach") {
           await t.until(`${SEP}.stats.stars >= 2 || (${SEP}.beat === "teach" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt"))`, "the ask, all by himself", 30000);
-          await t.frames(SHOTS ? 26 : 2);
+          if (SHOTS) { await t.until(`__lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's line", 20000); await t.frames(34); }
+          await t.frames(2);
           if (pics) { const st = await g(`(${R}.data.stars || []).length`); t.check(`A GOLD STAR rises over the child when they ask on their own (${st} in the air)`, picks[k] === "bad" || st >= 1); if (SHOTS) { await t.shot("star-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("star-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); } }
           await t.until(`${SEP}.beat === "teach" && __lulu3d.ctx.dialogOpen && !document.querySelector("#dialog .opt")`, "the child's line", 30000); await next();
           await held2("sibling", 30000);
