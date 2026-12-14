@@ -129,6 +129,8 @@ function finish() {
     const extra = payJob(p, "purpose:tour");
     H.toast(J.tip(p, extra), "gold", { prio: 3, key: "purposeTour" });
     bubble(T.ppl[0], J.done(T.score), 4);
+    // 👕 the first tour she leads: the Shapiros' spare tour T-shirt — hers, and on her
+    try { if (ctx.clothes && ctx.clothes.give && ctx.clothes.wear && !(ctx.clothes.owns && ctx.clothes.owns("il_tourtee"))) { ctx.clothes.give("il_tourtee"); ctx.clothes.wear(Object.assign({}, ctx.clothes.current ? ctx.clothes.current() : {}, { top: "il_tourtee" }), "gift"); setTimeout(() => { if (T.ppl[1]) bubble(T.ppl[1], J.tee, 4); }, 2600); } } catch (e) { console.warn("[purpose] tee", e); }
     for (const q of T.ppl) { try { q.act("wave"); } catch (e) { /* */ } }
     emit("purpose:tour", { phase: "done", score: T.score, pay: p });
     emit("earn:job", { kind: "purposeTour", phase: "done", pay: p });

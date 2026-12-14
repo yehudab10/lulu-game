@@ -298,6 +298,7 @@ export const TOURJOB = {
     react: [["That is NOT what the book says. …I like yours better.", "shrug"], ["HA! Write that down, Murray. Write it DOWN.", "laugh"], ["Ooooh! Did you hear that? A local told us that!", "clap"]],
     done: s => (s >= 7 ? "Best tour of our LIVES. Better than Moti. Don't tell Moti." : s >= 4 ? "Wonderful! We learned so much. Some of it true!" : "Well. It was… a walk. We love a walk. Here."),
     gone: "We'll… wait here for Moti. He said ten minutes.",
+    tee: "Wait, wait — take a shirt! We had twelve made. There are four of us. Murray ordered.",
     label: "🚩 THE LOST TOUR — LEAD THEM", tellLabel: n => `🚩 TELL THEM ABOUT ${String(n).toUpperCase()}`,
     chip: (i, n, name) => `Tour · stop ${i} of ${n} · ${name}`,
     tip: (p, x) => `🚩 The tour tipped you +${p} 💰${x}`,
@@ -318,5 +319,16 @@ export const SEMYEAR = {
     ima: "I FLEW. Eleven hours. Middle seat. For THIS. …Come here. My graduate. Did you eat?",
     lulu: "A reference. With a STAMP. Somebody hire me.",
     done: "🎓 Graduated — a reference from Midreshet Tequila",
+    hoodie: "And this. Everybody gets the hoodie. You, I think, will actually wear it.",
     letter: ["MIDRESHET TEQUILA", "A REFERENCE", "Lulu Bruck showed up.", "Mostly on time."],
 };
+
+// ── 👕 STAGE 3: THINGS SHE EARNED THERE AND WEARS ─────────────────────────
+/** Two clothes pieces that are never sold (clothes' own `prize` kind, like the lanes' bowling shirt): the sem's hoodie —
+ *  handed over at her graduation — and the tour T-shirt the Shapiros give her after the first tour she leads. */
+export const IL_WEAR = [
+    { id: "sem_hoodie", slot: "top", shop: "prize", prize: true, price: 0, color: "#B4D800", brand: "Midreshet Tequila", name: "The sem hoodie", icon: "🧥",
+      line: "Earned, not bought: twenty stars. Lime green. It's pronounced te-KEE-lah. It says so on the back." },
+    { id: "il_tourtee", slot: "top", shop: "prize", prize: true, price: 0, color: "#29B6F6", brand: "Kugel Tours", name: "The tour T-shirt", icon: "👕",
+      line: "A gift from the Shapiros of Teaneck: \"I got lost in Jerusalem and all I got was this guide.\" In Hebrew. Probably." },
+];

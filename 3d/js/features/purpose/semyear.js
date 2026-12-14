@@ -109,6 +109,15 @@ async function graduate(rt) {
         if (rt.disposed) return;
         if (ima) { await rt.say("Ima", Y.ima, { emoji: "👩", person: ima }); try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ } }
         if (rt.disposed) return;
+        // 🧥 the hoodie: hers, and ON her — a reward you can see
+        try {
+            if (ctx.clothes && ctx.clothes.give && ctx.clothes.wear) {
+                await rt.say(M.name || "The menaheles", Y.hoodie, sp);
+                ctx.clothes.give("sem_hoodie");
+                ctx.clothes.wear(Object.assign({}, ctx.clothes.current ? ctx.clothes.current() : {}, { top: "sem_hoodie" }), "gift");
+            }
+        } catch (e) { console.warn("[purpose] hoodie", e); }
+        if (rt.disposed) return;
         rt.bubble(Y.lulu, o, 3);
         emit("purpose:graduated", {});
         emit("stat", { id: "purposeGraduated", n: 1 });

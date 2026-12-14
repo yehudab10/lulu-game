@@ -28,7 +28,8 @@ import { enterStore, groceriesHot, GROC } from "./groceries.js";
 import { placeNear } from "../goodfor/index.js";
 import { current } from "../interiors/engine.js";
 import { CUR as RE_CUR } from "../realestate/house.js";
-import { SWITCH, STYLE_NAME, L } from "./data.js";
+import { SWITCH, STYLE_NAME, L, IL_WEAR } from "./data.js";
+import { PIECES } from "../clothes/data.js";
 import { LOOK, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } from "./look.js";
 import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js";
 import { initWeek, WEEK_DBG } from "./week.js";
@@ -59,6 +60,8 @@ initNeeds(() => live(2));
 initSimcha(() => live(2));
 // ── 🙋 stage 2c: the block's people ask her for errands at real places (react rows; their own switch) ──
 initErrands(() => live(2) && live("2c"));
+// (stage 3's two earned pieces join clothes' list — never on a rack: `prize`)
+for (const p of IL_WEAR) if (!PIECES.some(x => x.id === p.id)) PIECES.push(p);
 // ── 🧳 stage 3: Israel gives what home can't — 3a her suitcase ──
 initCase(() => live(3) && !!(ctx.abroad && ctx.abroad.on));
 // 3b: the things sold only there (a stall in the shuk, a kiosk in Tel Aviv) → into the suitcase
