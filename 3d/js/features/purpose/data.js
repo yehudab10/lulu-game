@@ -7,8 +7,9 @@
 // NOTHING here pays coins (golden rule 5): groceries are a sink; a look changes words, doors and the law — never a price.
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
- *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08). */
-export const SWITCH = { s1: true, s2: true, s2c: true };
+ *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08; s3 = stage 3,
+ *  Israel — landed a sub-step at a time: 3a the suitcase + 3b the goods ON 2026-12-14). */
+export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -88,7 +89,107 @@ export const SIMCHA = {
     gifts: { babka: "a babka", challah: "a giant challah", rugelach: "rugelach", "FLOWERS BY FRIDAY": "flowers", "RUGELACH RUSH": "a bag of rugelach" },
 };
 
+// ── 🧳 STAGE 3a: THE SUITCASE ─────────────────────────────────────────────
+/** How many things it holds is caserules.js › CASE_SIZE (economy 4 · business 8). Here: where it is in each room.
+ *  bit: her room pose bit "wheeling a suitcase" (together/rooms.js › ROOM_BITS) · follow: where it rolls behind her
+ *  (side / back in m, the lean, her arm) · jfk: the bag drop by TKA's island (from the island's centre) + where a lost one
+ *  waits · tlv: Ben Gurion's carousel, where she stands to grab, the desk's bag drop · beds: the ✋ ids of the beds she
+ *  sleeps in abroad (it lies open beside one) · homes: the rooms it's unpacked in. */
+export const CASE = {
+    bit: 0x2000,
+    follow: { side: 0.3, rest: 0.18, back: 0.78, tilt: 0.62, arm: 0.75, armOut: -0.12 },
+    jfk: { dx: -2.15, dz: 0.5, len: 1.5, lost: { x: 2.1, z: 0.75 } },
+    tlv: { car: { x: -0.63, z: 2.75, len: 0.9, r: 0.62 }, grab: { x: -2.16, z: -0.7 }, drop: { x: 7.15, z: -3.3, len: 1.0 } },
+    beds: ["ilBed", "ilBunk", "ilCouchBed", "semBunk"],
+    homes: ["luluHome", "realestateHouse"],
+    /** Ima's house: her shelf on the back wall of Lulu's room, between the desk and the bookcase; the suitcase in front of it. */
+    luluHome: { shelf: { x: 7.66, z: -2.5 }, at: { x: 7.45, z: -1.3 }, hot: { x: 6.75, z: -0.9 }, stand: { x: 8.3, z: -1.55 } },
+};
+
+// ── 🛍️ STAGE 3b: ONLY IN ISRAEL ───────────────────────────────────────────
+/** The goods sold only there (shop-kit rows are made from these in goods.js): the card's emoji (the drawn set swaps it),
+ *  ic = its drawn icon in 📱, price (a sink — nothing here is ever sold back), look = the pack as a model (unit ≈ 1 tall). */
+export const IL_GOODS = {
+    il_bomba:    { icon: "🥜", ic: "chips", name: "Bomba (peanut puffs)", price: 9, look: { kind: "bag", w: 0.72, h: 1.0, d: 0.2, color: "#FFD43B", crimp: "#1565C0" } },
+    il_bombaRed: { icon: "🍫", ic: "brownie", name: "Bomba Red (the chocolate one)", price: 11, look: { kind: "bag", w: 0.72, h: 1.0, d: 0.2, color: "#D32F2F", crimp: "#5D2A0C" } },
+    il_shoko:    { icon: "🧃", ic: "cup", name: "Shoko in a bag", price: 7, look: { kind: "bag", w: 0.62, h: 0.9, d: 0.16, color: "#FFFFFF", crimp: "#4E7BD9" } },
+    il_coffee:   { icon: "☕", ic: "coffee", name: "Botz coffee with hel", price: 18, look: { kind: "brick", w: 0.56, h: 0.9, d: 0.3, color: "#1E1A17", shiny: true } },
+    il_zaatar:   { icon: "🛍️", ic: "bag", name: "Za'atar, the kilo bag", price: 16, look: { kind: "sack", w: 0.64, h: 0.8, d: 0.26, color: "#5C7F2B" } },
+    il_halva:    { icon: "🍰", ic: "food", name: "Halva, a whole brick", price: 26, look: { kind: "brick", w: 0.95, h: 0.55, d: 0.34, color: "#EAD6A6" } },
+    il_mud:      { icon: "💅", ic: "polish", name: "Dead-ish Sea Mud", price: 34, look: { kind: "jar", w: 0.5, h: 0.8, color: "#1F6F78" } },
+};
+/** Where they're sold: Tzvika's stall in the shuk (a vendor row in the shuk's own shape — x along the lane, s the side, the
+ *  shuk's board 6 "nuts & seeds"; `full` = what he says when her suitcase is) with a stand of the packs beside him, and two
+ *  of them at Tel Aviv's Kiosk 172. */
+export const IL_STALL = {
+    vendor: { id: "shuk_home", good: "il_bomba", board: 6, x: -88, s: -1, title: "🧳 Tzvika's — For The Suitcase", label: "🧳 TZVIKA'S — FOR THE SUITCASE", key: "npcMan", colors: { Top: "#E53977", Bottom: "#37474F", Hair: "#5D4037" },
+        hello: ["For the suitcase! Everything travels! Even the halva — ESPECIALLY the halva!", "You're American. I can tell. You need Bomba for the whole block. I HAVE Bomba for the whole block."],
+        buy: ["Wrap it in a sock. Trust me. The sock is the system.", "Your mother will cry. Good crying.", "In America this costs triple and tastes like a box. Go, go."],
+        poor: ["No shekels? The smell is free. Don't tell the others."],
+        full: ["Motek. Your suitcase is FULL. I'm not a travel agent — but business class holds eight.", "No room! Eat something from it and come back. That's what I would do."] },
+    stand: { dx: 0, inset: -0.15 },
+    kiosk: ["il_shoko", "il_bombaRed"],
+};
+
+// ── 🎁 STAGE 3c: HOME WANTS THEM ──────────────────────────────────────────
+/** What a thing off her shelf does when she GIVES it (never coins): Ima → her dinners are a full Fed for `days` real days
+ *  (`fedMins` each, instead of perks' short one); Bubbe (at the week's simcha) → she tells the block (one react deed a real
+ *  week) and it's the simcha's gift. `like`: what each of them says about a thing ("*" = anything else). */
+export const GIFTS = {
+    ima: { days: 7, fedMins: 120, from: "Ima's dinner (she's cooking with Israel)",
+        like: {
+            il_zaatar: "Za'atar! From the SHUK! Everything this week gets za'atar. The chicken. The eggs. Your father.",
+            il_halva: "A whole brick?! Hide it from Abba. …Too late, he heard the paper. Sit, sit — this week you eat like a queen.",
+            il_coffee: "With hel! Like my mother made. I'm putting the finjan on. You're staying for supper. All week.",
+            il_mud: "Mud. You flew across the world and brought your mother MUD. …It's for my face? Give. GIVE.",
+            "*": "For ME? From Israel? Mamele! I'm cooking tonight. I'm cooking all WEEK. Sit!" } },
+    bubbe: {
+        like: {
+            il_halva: "REAL halva. Not the Brooklyn lie. Come here. I'm telling the whole block who brought it.",
+            il_bomba: "Bomba! Your Zeidy, alav hashalom, ate these by the bag. Wait till Mrs. Fruchter hears MY granddaughter was in Israel.",
+            "*": "From Eretz Yisroel? For your Bubbe? I'm telling everyone. EVERYONE. Fraidy! FRAIDY! Look what she brought!" } },
+};
+
 export const L = {
+    // home wants them
+    imaAsk: "Lulu! You're home! …What's behind your back?",
+    giveYes: "🎁 Something from Israel", giveNo: "💬 Just talk",
+    whichGift: "What should I give?", giftNot: "‹ Not now",
+    imaLabel: "💬 Ima · 🎁 something from Israel", bubbeLabel: "💜 Bubbe · 🎁 something from Israel",
+    bubbeAsk: "Lululeh! Come, sit by me. What's in the bag?",
+    imaFed: "🍽️ Ima's cooking with Israel all week",
+    listIsrael: "Bubbe says the Brooklyn halva is a lie — give Ima something from Israel (your shelf)",
+    listIsraelIma: "something REAL from Israel off that shelf of yours — your Bubbe won't stop about the halva",
+    // only in Israel
+    goodDoes: "🧳 goes in your suitcase — you can't get it at home",
+    tagFull: "Suitcase full", tagNoCase: "No suitcase",
+    inCase: (n, cap) => `🧳 In your suitcase · ${n} of ${cap}`,
+    // the suitcase
+    caseRow: "Your suitcase",
+    caseWhere: { hand: "with you", hold: "on the plane", carousel: "on the carousel at Ben Gurion", room: "open by your bed", lost: "at TKA's counter, Terminal 4½", unpack: "home — not unpacked yet" },
+    caseOut: "And the suitcase — on the belt, motek. Economy: it holds FOUR things coming home. Business holds eight. I'm just saying.",
+    caseOutBiz: "And the suitcase, on the belt. Business: EIGHT things coming home. Shop like you mean it.",
+    caseBack: (n, cap) => `The suitcase, on the belt. ${n} of ${cap} inside. …That's ALL you bought?`,
+    caseBackEmpty: "The suitcase… it's EMPTY. You came to Israel and bought NOTHING? Your mother will hear about this.",
+    caseBackFull: "The suitcase — oof. Full to the zipper. Kol hakavod.",
+    caseBye: "Bye, suitcase. See you on the other side.",
+    caseGrabLabel: "🧳 Grab your suitcase",
+    caseWait: "Come on, come on… there! The pink one!",
+    caseGrab: "Got it. Pink. Unmissable. MINE.",
+    caseSentOn: "Your suitcase went round 40 times without you. We sent it to where you're sleeping. — TKA",
+    caseLost: "Your suitcase missed your (sudden) flight. It's waiting at our counter in Terminal 4½. — TKA",
+    caseLostLabel: "🧳 Your suitcase — TKA kept it",
+    caseLostSay: "The pink one? It came in on the next flight. Alone. It behaved better than most passengers. Here.",
+    caseLabel: (n, cap) => `🧳 Your suitcase · ${n} of ${cap}`,
+    caseEmpty: "Empty. For now. The shuk and I need to talk.",
+    caseSome: left => `Room for ${left} more. I can fix that.`,
+    caseFullLook: "Full. If I sit on it, it closes.",
+    caseFull: cap => `Your suitcase is full — it holds ${cap}.${cap < 8 ? " Business class holds eight." : ""}`,
+    unpackLabel: n => (n ? `🧳 Unpack your suitcase · ${n}` : "🧳 Unpack your suitcase"),
+    unpacked: "Home. Everything survived. Even the halva.",
+    unpackedEmpty: "Unpacked: one sock and some sand. Next time I'm SHOPPING.",
+    shelfLabel: n => `From Israel · ${n} thing${n === 1 ? "" : "s"} on your shelf`,
+    shelfLook: "My shelf from Israel. It smells like the shuk. In a good way.",
     // the look
     look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
     lookCard: (pts, lv) => `Dressy ${"★".repeat(Math.min(3, pts))}${pts ? "" : "—"} · ${lv}`,

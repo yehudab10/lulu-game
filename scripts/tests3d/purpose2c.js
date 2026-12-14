@@ -51,6 +51,8 @@ module.exports = {
         await g(`(ctx.foot.end && ctx.foot.end("test"), true)`); await t.frames(10);
         await g(`(ctx.foot.start("droveOff"), true)`);
         await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot again", 30000);
+        // (the walk-up needs a spot ON SCREEN: let the camera arrive behind her and a picture be drawn before asking)
+        await t.frames(24);
         await g(`(${D}.WU.drop(), ${D}.S.lastWho = "", true)`);
         if (!await g(`!!${D}.offer(${JSON.stringify(id)})`)) return { ok: false, why: "not offered", probe: await t.L(`import("./js/features/react/walkup.js").then(m => ({ spot: m.findSpot(), fig: !!m.W.fig, live: __lulu3d.ctx.react.on, look: !!(m.lookOf && m.lookOf("gold")), cam: __lulu3d.ctx.camera && __lulu3d.ctx.camera.position.toArray().map(v => +v.toFixed(1)), me: [__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z].map(v => +v.toFixed(1)) }))`) };
       }

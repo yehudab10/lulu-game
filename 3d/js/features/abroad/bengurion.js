@@ -15,7 +15,7 @@ import { models } from "../../models.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
-import { L, SIGNS, LINES, SKED, COURIER } from "./data.js";
+import { L, SIGNS, LINES, SKED, COURIER, runTripHooks } from "./data.js";
 import * as CO from "./courier.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
@@ -266,6 +266,7 @@ async function desk(rt) {
                 TK.advance("checkin", seat);
                 if (who) { who.talkT = 2; }
                 await rt.say(L.tka.who, `Boarding pass: ${s.f.no}, group ${seat.group}, seat ${seat.seat}. Security's right there, then Gate C4.`, o);
+                await runTripHooks("checkin", rt, { dir: "back", agent: who, cls: S.ticket.cls, sp: o });     // (🧳 features/purpose: her suitcase)
             }, onLost: () => { d.line = null; } });
         return d.line.join();
     }
