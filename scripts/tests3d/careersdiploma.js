@@ -74,5 +74,25 @@ module.exports = {
     if (hot) await g(`(() => { const rt = window.__interiors.room; rt.lulu.obj.position.set(${hot ? hot[0] : 0}, 0, ${hot ? hot[1] + 0.5 : 0}); rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
     await t.frames(SHOTS ? 90 : 10);
     await shots("wall", 40);
+
+    // (a household at SUPPER, for the indoor-poses fix that came out of the Kollege: a family really seated at its table)
+    await g(`(window.__interiors.room.leave(), true)`);
+    await t.until(`__lulu3d.state === "footRun" && !window.__interiors.room`, "back out", 30000);
+    await t.frames(10);
+    await g(`(() => { ctx.homes.debug.scene("supper"); const h = ctx.homes.homes()[0], f = ctx.foot.pos; f.set(h.ap.x, 0.05, h.ap.z); ctx.foot.obj.position.copy(f); return true; })()`);
+    await t.frames(4);
+    await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(0))`);
+    for (let k = 0; k < 60 && !(await g(`L3.state === "interior"`)); k++) {
+      const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
+      if (o.length) { const i = o.findIndex(x => /Go in/.test(x)); await t.L(`document.querySelectorAll("#dialog .opt")[${"${Math.max(0, i)}"}].click()`); }
+      else await t.tap(0);
+      await t.frames(5);
+    }
+    if (!await t.until(`__lulu3d.state === "interior" && __lulu3d.ctx.homes.debug.room() && __lulu3d.ctx.homes.debug.room().res.length > 0`, "inside the house, at supper", 60000)) return;
+    for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`); await t.frames(6); }
+    await t.frames(SHOTS ? 120 : 10);
+    const sat = await g(`window.__interiors.room.people.filter(p => p.pose && p.pose.sit).map(p => p.id + "@" + p.p.obj.position.y.toFixed(2)).join(" ")`);
+    t.check(`a household at supper: people seated at the table (${sat})`, sat.length > 0);
+    await shots("supper", 40);
   },
 };
