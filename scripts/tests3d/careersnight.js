@@ -30,6 +30,8 @@ module.exports = {
     };
     const opts = async (max = 90) => { for (let i = 0; i < max; i++) { const r = await advance(); if (r.opts) break; await t.frames(5); } return t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`); };
     const pickOpt = async re => { const o = await opts(); const txt = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent)); if (!b) return null; b.click(); b.click(); return b.textContent; })()`); if (!txt) t.check(`an option like ${re}`, false, JSON.stringify(o)); await t.frames(6); return txt; };
+    // (a pick whose answer is a LINE: one tap — a second would close the line before it is read)
+    const pick1 = async re => { await opts(); await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent)); if (!b) return null; b.click(); return true; })()`); await t.frames(4); if (await hasOpts() && await t.L(`[...document.querySelectorAll("#dialog .opt")].some(b => ${re}.test(b.textContent))`)) { await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent)); if (b) b.click(); return true; })()`); await t.frames(4); } };
     const pickText = async txt => { const o = await opts(); const k = o.findIndex(x => x.includes(txt)); if (k < 0) { t.check(`an option with "${txt}"`, false, JSON.stringify(o)); return; } await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")][${k}]; b.click(); b.click(); return true; })()`); await t.frames(6); };
     const shots = async (name, settle = 14) => {
       if (!SHOTS) return;
@@ -63,7 +65,7 @@ module.exports = {
     // (a typed line is read once it is fully out)
     const dlgText = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.dialogFastForward(); return true; })`); await t.frames(3); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
     // the line said after a pick (the menu has closed, a plain line is up)
-    const lineAfter = async () => { for (let i = 0; i < 60; i++) { if (await t.L(`import("./js/core/dialog.js").then(m => m.isOpen() && !m.isChoiceOpen())`)) break; await t.frames(4); } return dlgText(); };
+    const lineAfter = async want => { let txt = ""; for (let i = 0; i < 90; i++) { txt = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); if (want.test(txt)) return txt; await t.frames(2); } return txt; };
     const hold = k => g(`(${NC}.force.hold = ${JSON.stringify(SHOTS ? k : null)}, true)`);
     // close lines until the scene reaches a beat (a choice stops it)
     const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } return t.check(`the scene reaches "${b}"`, await g(`${NC}.beat`) === b) ; };
@@ -89,7 +91,7 @@ module.exports = {
       await useHot("clerk");
       o = await opts();
       t.check(`a Partner WITH the Night Law degree is offered it (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)));
-      await pickOpt(/Sit in Night Court/); let ln = await lineAfter();
+      await pick1(/Sit in Night Court/); let ln = await lineAfter(/ten cases won\. You have 0/);
       t.check(`…and the other gates still stand: ten wins (${ln.slice(0, 60)})`, /ten cases won\. You have 0/.test(ln));
       await closeAll();
       await g(`(delete ${D}.S().school.certs.nightLaw, true)`);
@@ -99,15 +101,15 @@ module.exports = {
       o = await opts();
       t.check(`a Name Partner IS offered it, a row beside her docket (${JSON.stringify(o)})`, o.some(x => /Sit in Night Court/.test(x)) && o.some(x => /My docket \(Name Partner\)/.test(x)) && o.some(x => /Something else/.test(x)));
       await shots("desk", 30);
-      await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      await pick1(/Sit in Night Court/); ln = await lineAfter(/ten cases won\. You have 9/);
       t.check(`nine wins: one plain line (${ln.slice(0, 90)})`, /ten cases won\. You have 9/.test(ln));
       await closeAll();
       await g(`(${D}.S().n.lawWins = 10, true)`);
-      await useHot("clerk"); await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      await useHot("clerk"); await pick1(/Sit in Night Court/); ln = await lineAfter(/nominates/);
       t.check(`ten wins, nobody's put her name forward: the nomination (${ln.slice(0, 80)})`, /nominates/.test(ln));
       await closeAll();
       await g(`(${D}.K.force.rung = 3, true)`);
-      await useHot("clerk"); await pickOpt(/Sit in Night Court/); ln = await lineAfter();
+      await useHot("clerk"); await pick1(/Sit in Night Court/); ln = await lineAfter(/can't be a judge and a lawyer/i);
       t.check(`A Macher now — but a judge can't also practise: said only NOW, last (${ln.slice(0, 80)})`, /can't be a judge and a lawyer/i.test(ln));
       await closeAll();
       await g(`(${D}.quit("lawyer"), true)`);
@@ -222,7 +224,7 @@ module.exports = {
       const end = await g(`({ last: ${NC}.last, paid: ${D}.ledger().coins, by: ${D}.ledger().by.judge, sp: ${D}.S().roles.judge.sp, top: ctx.clothes.current().top, claims: ${NC}.stats.claims })`);
       t.check(`three claims ruled: fair · too hard · silly → ${JSON.stringify(end.last)}`, end.last && end.last.res.join() === "well,bad,bad" && end.claims === 3);
       t.check(`each ruling had its own reaction line (${said.map(s => s.slice(0, 40)).join(" | ")})`, said.length === 3 && new Set(said).size === 3);
-      t.check(`back in the lobby, paid a Magistrate's band (110–140) inside the career day: ${end.paid}, +${(await coins()) - c0}, SP ${end.sp}`, end.paid >= 110 && end.paid <= 140 && end.by === 1 && end.sp >= 2 && (await coins()) - c0 === end.paid);
+      t.check(`back in the lobby, paid a Magistrate's band (110–140) inside the career day: ${end.paid}, +${(await coins()) - c0}, SP ${end.sp}`, end.paid >= 110 && end.paid <= 140 && end.by === 1 && end.sp >= 2 && [end.paid, end.paid + 100].includes((await coins()) - c0));      // (+100: Ima's list for the day may have "a side job" on it — features/day, its own once-a-day reward)
       t.check("…her robe came off with the shift", end.top !== "jd_robe");
       const A = await t.L(`import("./js/features/law/court.js").then(m => m.courtStage()).then(C => ({ judge: C.judge.obj.visible, pros: C.prosecutor.obj.visible, sun: +C.set.sun.intensity.toFixed(2), crowd: C.crowd.every(p => p.obj.visible), z: (() => { let n = 0; C.set.scene.traverse(o => { if (o.isSprite) n++; }); return n; })() }))`);
       t.check(`the courtroom is put back for the day: the judge, the prosecutor, the sun, the gallery (${JSON.stringify(A)})`, A.judge && A.pros && A.sun > 1.5 && A.crowd && A.z === 0);
@@ -236,8 +238,8 @@ module.exports = {
       if (!said) return;
       const end = await g(`({ last: ${NC}.last, by: ${D}.ledger().by.judge })`);
       t.check(`a second sitting the same day, three fair rulings: ${JSON.stringify(end.last)}, +${(await coins()) - c0}`, end.last && end.last.res.join() === "well,well,well" && end.by === 2 && (await coins()) - c0 === 140);
-      await useHot("clerk"); await pickOpt(/Night Court \(Magistrate\)/); await pickOpt(/Start my shift/); await t.frames(8);
-      t.check(`a third the same day: one plain line, no sitting (${(await dlgText()).slice(0, 60)})`, /two shifts today/i.test(await dlgText()) && await g(`ctx.state`) === "interior");
+      await useHot("clerk"); await pickOpt(/Night Court \(Magistrate\)/); await pick1(/Start my shift/); const l3 = await lineAfter(/two shifts today/i);
+      t.check(`a third the same day: one plain line, no sitting (${l3.slice(0, 60)})`, /two shifts today/i.test(l3) && await g(`ctx.state`) === "interior");
       await closeAll();
     });
   },
