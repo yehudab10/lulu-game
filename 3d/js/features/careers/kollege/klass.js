@@ -200,7 +200,7 @@ export async function runClass(rt, id) {
             for (const [k, r] of C.rounds.entries()) {
                 KL.beat = "hand" + (k + 1);
                 shot(rt, "faces");
-                const upNow = ms.filter((_, i) => (i + k) % 3 === 0);
+                const upNow = ms.filter((_, i) => (i + k) % 2 === 0);          // (half the room knows; a different half each time)
                 for (const x of upNow) raise(x, true);
                 const o = await answer(r, k);
                 if (rt.disposed) return null;
