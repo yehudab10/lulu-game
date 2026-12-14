@@ -9,7 +9,7 @@
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time. The QA watchdog (scripts/lib/qawatch.js) runs
 // on the host page through the walk-out.
 const path = require("path");
-const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/party3d.js");
 let relay = null;
 const PORT = 27000 + (process.pid % 20000);
 const Q0 = `&enable=party,foot,town,atmos,openworld&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
@@ -134,8 +134,15 @@ async function body(t, guests) {
   for (const p of both) {
     await p.game(`(ctx.town.load("lakewood"), true)`);
     if (!await p.until(`ctx.town.loaded("lakewood")`, `${p.label}: Lakewood's models`, 120000)) return;
-    await p.game(`ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 })`);
-    if (!await p.until(`ctx.town.active && ctx.town.id === "lakewood" && !!ctx.civic.spot("precinct")`, `${p.label}: in Lakewood`, 60000)) return;
+    // (setup, not what this file tests: enter() can be refused for a moment — a run still starting, a beat on screen. CI
+    //  once sat 800 frames in "playing" with no town. Asked up to 3 times, 20 s each; a failure says what enter() answered.)
+    const IN = `ctx.town.active && ctx.town.id === "lakewood" && !!ctx.civic.spot("precinct")`, ans = [];
+    let inTown = false;
+    for (let k = 0; k < 3 && !inTown; k++) {
+      ans.push(await p.game(`(() => { if (${IN}) return "in"; try { return String(ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 })) + " @" + ctx.state; } catch (e) { return "threw " + e.message; } })()`));
+      inTown = await waitOn(p.page, IN, 20000);
+    }
+    if (!inTown) { t.check(`${p.label}: in Lakewood`, false, "enter() answered " + JSON.stringify(ans) + " · " + await p.game(`JSON.stringify({ state: ctx.state, town: ctx.town.active && ctx.town.id, loaded: ctx.town.loaded("lakewood"), precinct: !!ctx.civic.spot("precinct"), dialog: !!ctx.dialogOpen, paused: !!ctx.paused })`)); return; }
   }
   // both cars in front of the precinct, a car length apart
   const carAt = (p, dist, side) => p.game(`(() => { const sp = ctx.civic.spot("precinct"); const car = ctx.car;
@@ -160,12 +167,16 @@ async function body(t, guests) {
   const CELL = `ctx.law._dbg.jail && ctx.law._dbg.jail() && ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`;
   const said = { host: [], guest: [] };
   const talk = async (p, untilCode, label, max = 400) => {
-    // (a wall-clock cap too: on a page that has stopped drawing each `frames(3)` below waits its full minute — 400 of
-    //  those is the job that "hangs" on CI. Five minutes, then it fails and says where it stood.)
+    // (wall-clock caps too: on a page that has stopped drawing each `frames(3)` below waits its full minute — 400 of those
+    //  is the job that "hangs" on CI. On the old clock a CI machine steps these two pages at ~1 frame a second, so a slow
+    //  walk to the cell is NOT a hang: it gives up after 3 min without one new frame, or 25 min in all, and says where.)
     const t0 = Date.now(), f0 = await p.game(`L3.frames`);
+    let fLast = f0, tLast = t0;
     for (let i = 0; i < max; i++) {
       if (await p.game(untilCode)) return true;
-      if (Date.now() - t0 > 5 * 60000) { t.check(`${p.label}: ${label}`, false, `gave up after 5 min (${i} presses, ${await p.game(`L3.frames`) - f0} frames drawn) · state ` + await p.game(`ctx.state + (ctx.paused ? " paused" : "") + (document.hidden ? " HIDDEN" : "")`)); return false; }
+      const fNow = await p.game(`L3.frames`);
+      if (fNow !== fLast) { fLast = fNow; tLast = Date.now(); }
+      if (Date.now() - tLast > 3 * 60000 || Date.now() - t0 > 25 * 60000) { t.check(`${p.label}: ${label}`, false, `gave up: ${Date.now() - tLast > 3 * 60000 ? "the page drew no frame for 3 min" : "25 min"} (${i} presses, ${fNow - f0} frames drawn) · state ` + await p.game(`ctx.state + (ctx.paused ? " paused" : "") + (document.hidden ? " HIDDEN" : "")`)); return false; }
       const opts = await p.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
       if (opts.length) {
         const idx = opts.findIndex(o => !/💰|Plea|plea|[Bb]ribe|costs/.test(o));
