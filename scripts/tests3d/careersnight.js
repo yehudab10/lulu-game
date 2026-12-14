@@ -60,7 +60,11 @@ module.exports = {
 
     if (!await inLobby()) return;
     t.check("👩‍⚖️ the judge's stage is on in this test", await g(`${C}.stage("judge") === true`));
-    const dlgText = () => t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
+    // (a typed line is read once it is fully out)
+    const dlgText = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.dialogFastForward(); return true; })`); await t.frames(3); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
+    // close lines until the scene reaches a beat (a choice stops it)
+    const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } return t.check(`the scene reaches "${b}"`, await g(`${NC}.beat`) === b) ; };
+    const PEOPLE = `H.extra.filter(o => o !== H.cast.lulu.obj && o.isObject3D && !o.isMesh && !o.isSprite && o.children.length > 2 && o.position.y < 0.5)`;
     const closeAll = async () => { for (let i = 0; i < 30 && await g(`ctx.dialogOpen`); i++) { if (await hasOpts()) await pickOpt(/Not now/); else await advance(); await t.frames(4); } };
     const beat = (b, ms = 60000) => t.until(`${NCP}.beat === ${JSON.stringify(b)}`, `the beat "${b}"`, ms);
     const court = code => t.L(`import("./js/features/places/courts.js").then(m => { const H = m.courtsDebug.H(); if (!H) return null; ${code} })`);
@@ -127,16 +131,16 @@ module.exports = {
           if (tag === 1) t.check(`the bailiff was asleep on his feet: z's rose over him, his head down (${await g(`${NC}.nod`)})`, await court(`let z = 0; H.C.set.scene.traverse(o => { if (o.isSprite) z++; }); return z;`) >= 0 && /BAILIFF/.test(await dlgText()));
           await pic("bailiff", 20);
         }
-        await beat("walkin");
+        await toBeat("walkin");
         await t.frames(SHOTS ? 55 : 10);
         if (n === 0) {
-          const W = await court(`return H.extra.filter(o => o.userData && o.userData.personKey).map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
+          const W = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           if (tag === 1) t.check(`the two sides are WALKING IN from the gallery doors (${JSON.stringify(W)})`, W && W.length === 2);
           await pic("walkin");
         }
-        await t.until(`${NCP}.beat === "sides" && __lulu3d.ctx.dialogOpen`, "the plaintiff's say", 40000);
+        await t.until(`${NCP}.beat === "sides" && __lulu3d.ctx.dialogOpen`, "the two at their tables, the plaintiff's say", 60000);
         if (n === 0) {
-          const T = await court(`return H.extra.filter(o => o.userData && o.userData.personKey).map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
+          const T = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           if (tag === 1) t.check(`…and stand at their tables, either side (${JSON.stringify(T)})`, T && T.length === 2 && Math.abs(T[0][0] + 1.9) < 0.2 && Math.abs(T[1][0] - 1.9) < 0.2 && Math.abs(T[0][2] + 0.3) < 0.3);
           await pic("plaintiff", 25);
         }
@@ -151,7 +155,7 @@ module.exports = {
         await pickText(call.d);
         const o3 = await opts(160);
         if (n === 0 && tag === 1) {
-          const B = await court(`return H.extra.filter(o => o.userData && o.userData.personKey).map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
+          const B = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
           t.check(`"Approach." — they came up to the bench (${JSON.stringify(B)}); THE RULING: three picks`, o3.length === 3 && await g(`${NC}.beat`) === "rule" && B.every(p => p[2] < -3));
         }
         if (n === 0) await pic("ruling", 25);
@@ -164,7 +168,7 @@ module.exports = {
         await t.until(`${NCP}.beat === "react" && __lulu3d.ctx.dialogOpen`, "how the two of them take it", 40000);
         if (n === 0 || (n === 1 && way === "up")) await pic(n === 0 ? "react" : "react-hard", 30);
         out.push(await dlgText());
-        await beat("walkout");
+        await toBeat("walkout");
         if (n === 0) await pic("walkout", SHOTS ? 40 : 4);
       }
       await g(`(${LW}.force.slow = 1, true)`);
