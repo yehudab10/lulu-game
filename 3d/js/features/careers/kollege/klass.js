@@ -28,13 +28,13 @@ export const SHOTS = {
     room: () => (up() ? [[-1.7, 3.0, -5.3], [0.2, 1.0, 4.6], 62] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
     // the screen, with him beside it reading it
     // (upright: straight down the aisle from the back, wide enough for the whole screen and him — the rows of heads below)
-    screen: () => (up() ? [[0.25, 1.95, -3.0], [0.25, 2.05, 5.8], 74] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
+    screen: () => (up() ? [[0.25, 2.15, -3.0], [0.25, 0.75, 5.8], 74] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
     // her, at her desk, from the front (the row behind her in the picture)
     her: () => (up() ? [[0.4, 1.75, 2.9], [-1.5, 1.2, 0.2], 46] : [[0.5, 1.5, 2.7], [-1.5, 0.85, 0.2], 40]),
     // the whole class from the front (hands / paddles up)
     // (from the SIDE wall, a little ahead of the rows: every raised hand in profile, clear of its owner's face, the faces
     //  three-quarters to the lens — the wall on their RIGHT: the hand that goes up is the near one)
-    faces: () => (up() ? [[-5.3, 2.1, 3.7], [0.5, 1.05, 0.4], 70] : [[-5.4, 1.85, 3.4], [0.7, 0.8, 0.5], 50]),
+    faces: () => (up() ? [[-5.3, 2.3, 3.7], [0.5, 0.35, 0.4], 70] : [[-5.4, 1.85, 3.4], [0.7, 0.8, 0.5], 50]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the front table from the side: the two of them, the toy bin between
