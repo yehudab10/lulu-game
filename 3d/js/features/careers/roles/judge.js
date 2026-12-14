@@ -9,7 +9,7 @@
 // (her question: three picks, each with a quality + what they answer) · rule (three rulings: a quality, who it's `for`
 // — "p" | "d" | "both" | "none" — and the line someone says after the gavel, `by` "p" | "d" | "bailiff").
 const O = (t, q, say, x) => Object.assign({ t, q, say }, x || {});
-export default {
+const JUDGE = {
     id: "judge", name: "Judge", icon: "👩‍⚖️", color: "#4A148C",
     home: { spot: "court", room: "courthouse", hot: "clerk", place: "courthouse", who: "The Clerk" },
     region: ["us"], adult: false, public: true, indoor: true,
@@ -142,3 +142,7 @@ export default {
     ],
     radio: [],
 };
+// (the shape every role's call has for the engine + the rules test: an ask, picked answers with a quality, a staged cast —
+//  a claim's are its ruling)
+for (const c of JUDGE.calls) { c.ask = c.claim; c.opts = c.rule; c.stage = { cast: c.p.cast, idle: ["look"], lulu: { well: "point", okay: "gab", bad: "shrug" } }; }
+export default JUDGE;
