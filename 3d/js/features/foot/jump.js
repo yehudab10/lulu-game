@@ -156,6 +156,27 @@ function openAt(pl, r, x, z) {
     const q = pl.world(Math.min(r.x1 - 0.3, Math.max(r.x0 + 0.3, L.x)), Math.min(r.z1 - 0.3, Math.max(r.z0 + 0.3, L.z)), _cl3);
     return openLot(q.x, q.z);
 }
+/** Where the line from `tgt` first meets a town house's own collider circle before `lim` (→ lim when none): her side of
+ *  the front wall. Never nearer than FRONT_MIN — she still fits in the picture. */
+const FRONT_MIN = 0.9;
+function houseFront(F, tgt, dx, dz, h2, lim) {
+    let best = lim;
+    for (const ch of ctx.world.activeChunks()) {
+        if (Math.abs(ch.s0 + 100 - F.s) > 220) continue;
+        for (const c of ch.colliders) {
+            if (c.off || c.kind !== "house" || c.camWall || c.r < 0.8) continue;
+            const ox = tgt.x - c.x, oz = tgt.z - c.z, b = ox * dx + oz * dz;
+            if (b >= 0) continue;
+            const R = c.r + 0.05, cc = ox * ox + oz * oz - R * R;
+            if (cc <= 0) return Math.min(lim, FRONT_MIN);          // (she stands inside the ring: the wall is right there)
+            const disc = b * b - h2 * cc;
+            if (disc <= 0) continue;
+            const t = (-b - Math.sqrt(disc)) / h2;
+            if (t < best) best = t;
+        }
+    }
+    return best < lim ? Math.max(Math.min(lim, FRONT_MIN), best) : lim;
+}
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;
     if (h2 < 1e-4) return D;
@@ -216,8 +237,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             // (a block's outline sits ~2 m BEHIND its houses' front walls — FRONT + 1.2 — and a landmark like Lakewood's
             //  yeshiva protrudes past the front line: padded by only CAM_PAD, the camera behind her as she came out of a
             //  front door sat inside the house — one flat colour, her out of the picture. The lens stops at the walls.)
-            let p = CAM_PAD + CAM_FRONT;
-            if (ax > r.x0 - p && ax < r.x1 + p && az > r.z0 - p && az < r.z1 + p) p = 0.05;     // (right up against it)
+            let p = CAM_PAD + CAM_FRONT, close = false;
+            if (ax > r.x0 - p && ax < r.x1 + p && az > r.z0 - p && az < r.z1 + p) { p = 0.05; close = true; }     // (right up against it)
             const x0 = r.x0 - p, x1 = r.x1 + p, z0 = r.z0 - p, z1 = r.z1 + p;
             if (ax > x0 && ax < x1 && az > z0 && az < z1) {
                 // (she's INSIDE the block: an open lot in it — features/shops' car lot. The camera stays over the lot: it stops
@@ -243,6 +264,16 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                 for (let t = t0 + 0.3; t < tEnd; t += 0.3) if (!openAt(pl, r, tgt.x + wx * t, tgt.z + wz * t)) { lim = Math.max(CAM_MIN, t - 0.3); break; }
                 if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
                 continue;
+            }
+            // (ci/polish1 — right up against a block, the line going INTO its outline: the outline is BEHIND the front walls
+            //  (0.4 m at a townhouse, ~2 m at a house), so a lens stopped at it stood inside the house — at a townhouse's front
+            //  door, looking back from it: one flat brick colour. In that one case the ring of circles round the block (the
+            //  houses' own fronts, skipped above so a wall she walks along never pulls the lens in) says where the wall is.)
+            //  Only a look that goes INTO the block (within ~50° of square-on): a two-shot along the house fronts — a knock at
+            //  a door, seen from the side — grazes the outline far away and is left exactly as it was.
+            if (close) {
+                const dOut = Math.max(r.x0 - ax, ax - r.x1, r.z0 - az, az - r.z1);
+                if (dOut > 0 && dOut > 0.64 * t0 * Math.sqrt(h2)) { const tw = houseFront(F, tgt, wx, wz, h2, t0); if (tw < t0) t0 = tw; }
             }
             best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
