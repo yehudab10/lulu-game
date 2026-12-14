@@ -311,7 +311,14 @@ function present(dt, draw = true) {
     refreshTouchButtons();
     const v = ctx.view;
     vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
-    if (v) { if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } } if (draw) (post || renderer).render(v.scene, v.camera); }
+    if (v) {
+        if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } }
+        // (a room / a set has its own scene + camera: the world's prerender hooks stay out of it — but the people in it
+        //  still need their poses handed to their drawn figures right before the draw: features/lulu. Without this every
+        //  townsperson indoors stood stiff in their rest pose — never sat, never raised a hand)
+        runHooks("prerenderView", dt, v.camera);
+        if (draw) (post || renderer).render(v.scene, v.camera);
+    }
     else {
         updateLods(camera);
         runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)

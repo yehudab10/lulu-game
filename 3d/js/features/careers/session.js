@@ -134,7 +134,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         cast.push(kid, parent, sib);
         props = gameProps(rt, call.game, AT.kid.x + 0.75, AT.kid.z - 0.1);
         const PA = { person: parent, emoji: "🙂", color: "#7B6FA6" };
-        walk(rt, parent, [[2.9, -2.1], [4.9, -2.2], [5.0, AT.parentSeat.z]], 1.5).then(() => { parent.p.obj.position.set(AT.parentSeat.x, -0.33, AT.parentSeat.z); parent.p.obj.rotation.y = AT.parentSeat.ry; parent.pose = { sit: true }; });
+        walk(rt, parent, [[2.9, -2.1], [4.9, -2.2], [5.0, AT.parentSeat.z]], 1.5).then(() => { parent.p.obj.position.set(AT.parentSeat.x, 0.02, AT.parentSeat.z); parent.p.obj.rotation.y = AT.parentSeat.ry; parent.pose = { sit: true }; });
         walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: AT.kid.x, z: AT.kid.z });
         await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [AT.kid.x + 0.35, AT.kid.z]], 2.4, { x: AT.kid.x + 1.2, z: AT.kid.z - 0.1 });
         if (rt.disposed) return;

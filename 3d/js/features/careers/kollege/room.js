@@ -31,9 +31,8 @@ export const AT = {
     kid: { x: 3.1, z: -3.75 }, her: { x: 2.55, z: -3.15 },
 };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
-/** A seated classmate's lift: these figures don't lower themselves to sit (their legs only go forward), so the figure
- *  goes DOWN until its hips are on the bench (0.46 m) — at 0 they hover at standing height behind their desks. */
-export const SEAT_Y = -0.3;
+/** A seated classmate's lift: the figure lowers itself 0.35 m to sit, which puts its hips on the bench (0.46 m). */
+export const SEAT_Y = 0.02;
 
 function roomKit() {
     const g = new THREE.Group(); g.name = "KollegeRoomKit";

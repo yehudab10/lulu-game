@@ -89,7 +89,7 @@ async function ceremony({ prog, sp }) {
     const lens = at(U0 + 0.05, 1.2);
     R.her = her; R.face = face;
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
-    const cheat = (from, to) => { const a = Math.atan2(to.x - from.x, to.z - from.z), b = Math.atan2(lens.x - from.x, lens.z - from.z); let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * 0.42; };
+    const cheat = (from, to) => { const a = Math.atan2(to.x - from.x, to.z - from.z), b = Math.atan2(lens.x - from.x, lens.z - from.z); let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * 0.62; };
     const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, cheat(regAt, her), "the Registrar");
     R.regAt = regAt; R.lens = lens; R.herYaw = cheat(her, regAt); R.mid = at(U0 + 0.05, 5.5);
     R.reg = reg;
