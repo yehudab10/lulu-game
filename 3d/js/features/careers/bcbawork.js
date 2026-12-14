@@ -50,7 +50,7 @@ function phoneProp() {
     const g = new THREE.Group(); g.name = "Phone";
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.19, 0.022), new THREE.MeshStandardMaterial({ color: "#E63946", roughness: 0.4 }));
     const scr = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.165, 0.004), new THREE.MeshBasicMaterial({ color: "#9AD8F5" })); scr.position.z = 0.012;
-    g.add(body, scr); g.position.set(0, -0.6, 0.05);      // (past her fist: it shows beside her ear)
+    g.add(body, scr); g.position.set(-0.27, 1.34, 0.1); g.rotation.set(0.1, 0.5, 0.3);      // (her own space: at her right ear, in front of the hand that holds it)
     return g;
 }
 
@@ -161,7 +161,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         await say("Mrs. Adler", L.phoneIntro, AD);
         if (rt.disposed) return;
         await stand(3.15, -3.6, { x: 3.7, z: -1.5 });
-        const arm = me.limbs && me.limbs.Arm_R; phone = phoneProp(); if (arm) arm.add(phone);
+        phone = phoneProp(); me.obj.add(phone);
         rt.luluPose = { facepalm: true };                       // (her hand up at her ear: the phone's in it)
         shot(rt, "phone");
         for (const h of L.hold.slice(0, 2)) { try { rt.bubble(h, me.obj, 1.5); ui("tick"); } catch (e) { /* */ } await wait(rt, 1.3); if (rt.disposed) return; }
