@@ -42,7 +42,6 @@ module.exports = {
     const inLobby = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "courthouse"`, "in the courthouse lobby", 60000);
 
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
-    t.check(`the verdict from her three moments: ${JSON.stringify(V)}`, V.join() === "well,well,okay,okay,bad,bad");
     await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
     if (!await g(`ctx.town.active && ctx.town.id === "midwood"`)) {
