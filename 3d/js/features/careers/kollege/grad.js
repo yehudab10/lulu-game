@@ -91,6 +91,7 @@ async function ceremony({ prog, sp }) {
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
     const cheat = (from, to) => { const a = Math.atan2(to.x - from.x, to.z - from.z), b = Math.atan2(lens.x - from.x, lens.z - from.z); let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * 0.62; };
     const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, cheat(regAt, her), "the Registrar");
+    R.regYaw = reg.p.obj.rotation.y;
     R.regAt = regAt; R.lens = lens; R.herYaw = cheat(her, regAt); R.mid = at(U0 + 0.05, 5.5);
     R.reg = reg;
     const dip = scroll(); (reg.p.limbs && reg.p.limbs.Arm_R ? reg.p.limbs.Arm_R : reg.p.obj).add(dip); dip.position.set(0, -0.46, 0.06); R.dip = dip;
@@ -196,6 +197,8 @@ function tick(dt) {
         const o = Object.assign({ talk: x === R.reg && ctx.dialogOpen }, x.pose || {});
         try { x.p.update(dt, o); } catch (e) { /* */ }
     }
+    // (the talk camera turns whoever is speaking square to her — this scene is staged three-quarters to OUR lens: held)
+    if (R.reg && R.regYaw != null) R.reg.p.obj.rotation.y = R.regYaw;
     for (const f of R.fly) {
         f.t += dt; if (f.t < 0) continue;
         const T = 1.7, k = Math.min(1, f.t / T);
