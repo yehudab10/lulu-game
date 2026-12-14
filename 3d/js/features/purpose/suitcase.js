@@ -110,16 +110,17 @@ function clearLine(rt, ax, az, bx, bz, skip = 0.5) {
 const segDist = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(px - ax - vx * k, pz - az - vz * k); };
 /** Frame `subj` {x, z} low and close (the thing in the foreground), with `beyond` {x, z} (her / the shelf) behind it:
  *  the lens goes on the far side of the thing from `beyond`, swung to whichever side is clear of walls and people. */
-export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1 } = {}) {
+export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1, over = false, swing = [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2] } = {}) {
     const B = rt.bounds;
     // (from: the side the lens stands on, as an angle from the thing — 0 = the room's front; else opposite `beyond`)
     const D0 = dist * 1.25, base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
     let best = null;
-    for (const dd of [1, 0.85, 1.2]) for (const a of [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2]) {
+    for (const dd of [1, 0.85, 1.2]) for (const a of swing) {
         const cx = subj.x + Math.sin(base + a) * D0 * dd, cz = subj.z + Math.cos(base + a) * D0 * dd;
         if (cx < B.x0 + 0.25 || cx > B.x1 - 0.25 || cz < B.z0 + 0.25 || cz > B.z1 + 0.6) continue;
-        let sc = 3 - Math.abs(Math.abs(a) - 0.5) - Math.abs(dd - 1);
-        if (!clearLine(rt, cx, cz, subj.x, subj.z, 0.7)) sc -= 3;
+        let sc = 3 - swing.indexOf(a) * 0.12 - Math.abs(dd - 1);          // (the list is in order of preference)
+        // (over: the thing stands at low furniture the lens sees across — a desk; only where the lens itself stands must be free)
+        if (over ? !clearLine(rt, cx, cz, cx + (subj.x - cx) * 0.2, cz + (subj.z - cz) * 0.2, 0) : !clearLine(rt, cx, cz, subj.x, subj.z, 0.7)) sc -= 3;
         for (const q of rt.people || []) { const o = q.p && q.p.obj; if (o && o.visible && segDist(o.position.x, o.position.z, cx, cz, beyond.x, beyond.z) < 0.55) sc -= 2; }
         for (const v of avoid) if (segDist(v.x, v.z, cx, cz, subj.x, subj.z) < 0.5) sc -= 2;
         if (!best || sc > best.sc) best = { sc, cx, cz };
