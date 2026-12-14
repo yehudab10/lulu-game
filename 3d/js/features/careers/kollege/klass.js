@@ -24,13 +24,15 @@ const luluAct = (rt, g) => { try { rt.lulu.act(g); } catch (e) { /* */ } };
 const up = () => innerHeight > innerWidth;
 const SHOTS = {
     // from the back corner over the class: heads, the screen, him at the lectern — her seat in the middle of it
-    room: () => (up() ? [[-2.6, 3.0, -3.6], [0.3, 1.7, 5.6], 62] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
+    room: () => (up() ? [[-2.3, 3.3, -4.6], [0.3, 1.0, 5.6], 60] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
     // the screen, with him beside it reading it
-    screen: () => (up() ? [[0.9, 1.9, -0.4], [0.9, 2.25, 5.8], 60] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
+    // (upright: straight down the aisle from the back, wide enough for the whole screen and him — the rows of heads below)
+    screen: () => (up() ? [[0.25, 2.15, -3.0], [0.25, 1.7, 5.8], 78] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
     // her, at her desk, from the front (the row behind her in the picture)
     her: () => (up() ? [[0.4, 1.75, 2.9], [-1.5, 1.2, 0.2], 46] : [[0.5, 1.5, 2.7], [-1.5, 0.85, 0.2], 40]),
     // the whole class from the front (hands / paddles up)
-    faces: () => (up() ? [[-0.2, 2.5, 5.3], [-0.2, 1.05, 0.2], 74] : [[0.9, 2.3, 5.2], [-0.2, 0.75, 0.4], 56]),
+    // (from the front CORNER, low: a hand that goes up is seen from the side, clear of its owner's face)
+    faces: () => (up() ? [[3.9, 1.8, 5.1], [-0.9, 1.2, 0.2], 72] : [[4.7, 1.6, 4.9], [-0.7, 0.85, 0.3], 52]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[-2.4, 1.9, 1.9], [-0.4, 1.95, 5.8], 58] : [[-3.6, 1.8, 2.6], [0.1, 1.6, 5.8], 44]),
     // the front table from the side: the two of them, the toy bin between
@@ -179,7 +181,7 @@ export async function runClass(rt, id) {
             const f = KL.force.picks ? KL.force.picks[k] : null;
             const order = r.opts.map((_, i) => i);
             if (f == null) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-            const i = f != null ? order.findIndex(x => !!r.opts[x][1] === (f === "right")) : await rt.choose("LULU", r.ask, order.map(x => r.opts[x][0]), ME);
+            const i = f != null ? order.findIndex(x => !!r.opts[x][1] === (f === "right")) : await rt.choose(C.kind === "practice" ? "LULU" : P.name, r.ask, order.map(x => r.opts[x][0]), C.kind === "practice" ? ME : PO());
             return r.opts[order[Math.max(0, i)]] || r.opts[0];
         };
         if (C.kind === "hand") {

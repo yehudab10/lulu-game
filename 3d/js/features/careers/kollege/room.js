@@ -189,6 +189,36 @@ function build(rt) {
         g.fillStyle = "#D62828"; for (const [x, y] of [[0.1, 0.1], [0.9, 0.1]]) { g.beginPath(); g.arc(w * x, h * y, h * 0.022, 0, Math.PI * 2); g.fill(); }
     }, { px: 768 });
     cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh);
+    // tall windows down both sides (it's an evening school: dusk outside, the street lamps on), their sills
+    const win = canvasPlane(rt.set, 1.5, 2.2, (g, w, h) => {
+        const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#27325E"); sky.addColorStop(0.55, "#6C5B8E"); sky.addColorStop(1, "#E7A977");
+        g.fillStyle = sky; g.fillRect(0, 0, w, h);
+        g.fillStyle = "#1D2440"; for (const [x, bw, bh] of [[0.02, 0.2, 0.3], [0.26, 0.16, 0.42], [0.46, 0.24, 0.26], [0.74, 0.22, 0.36]]) g.fillRect(w * x, h * (1 - bh), w * bw, h * bh);
+        g.fillStyle = "#FFE08A"; for (const [x, y] of [[0.08, 0.78], [0.15, 0.86], [0.31, 0.66], [0.36, 0.8], [0.54, 0.82], [0.8, 0.72], [0.88, 0.86]]) g.fillRect(w * x, h * y, w * 0.035, h * 0.03);
+        g.strokeStyle = "#F3EBDD"; g.lineWidth = w * 0.07; g.strokeRect(0, 0, w, h);
+        g.lineWidth = w * 0.035; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.4); g.lineTo(w, h * 0.4); g.stroke();
+    }, { px: 256 });
+    for (const [x, z, ry] of [[-W / 2 + 0.03, 1.2, Math.PI / 2], [-W / 2 + 0.03, 4.0, Math.PI / 2], [W / 2 - 0.03, -0.8, -Math.PI / 2], [W / 2 - 0.03, 1.9, -Math.PI / 2], [W / 2 - 0.03, 4.4, -Math.PI / 2]]) {
+        const m = win.mesh.clone(); m.position.set(x, 2.3, z); m.rotation.y = ry; rt.add(m);
+    }
+    grp = "sills";
+    for (const z of [1.2, 4.0]) box("#F3EBDD", -W / 2, -W / 2 + 0.14, 1.12, 1.18, z - 0.85, z + 0.85);
+    for (const z of [-0.8, 1.9, 4.4]) box("#F3EBDD", W / 2 - 0.14, W / 2, 1.12, 1.18, z - 0.85, z + 0.85);
+    // either side of the board: the pennant, and the sign nobody obeys
+    const pen = canvasPlane(rt.set, 1.0, 1.5, (g, w, h) => {
+        g.clearRect(0, 0, w, h); g.fillStyle = TRIM; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w / 2, h); g.closePath(); g.fill();
+        g.strokeStyle = GOLD; g.lineWidth = w * 0.04; g.stroke();
+        g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${w * 0.34}px Georgia, serif`; g.fillText("BKK", w / 2, h * 0.2);
+        g.font = `700 ${w * 0.1}px Georgia, serif`; g.fillText("Lux et", w / 2, h * 0.4); g.fillText("Rugelach", w / 2, h * 0.49);
+    }, { px: 256 });
+    pen.mesh.material.transparent = true; pen.mesh.position.set(4.95, 2.45, D / 2 - 0.03); pen.mesh.rotation.y = Math.PI; rt.add(pen.mesh);
+    const quiet = canvasPlane(rt.set, 1.5, 0.9, (g, w, h) => {
+        g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, w, h); g.strokeStyle = "#3A2E26"; g.lineWidth = h * 0.06; g.strokeRect(0, 0, w, h);
+        g.fillStyle = "#3A2E26"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.24}px Fredoka, Arial, sans-serif`; g.fillText("NO FOOD", w / 2, h * 0.24);
+        g.font = `700 ${h * 0.13}px Fredoka, Arial, sans-serif`; g.fillText("in the lecture room", w / 2, h * 0.46);
+        g.fillStyle = "#9A6A4A"; g.font = `700 ${h * 0.12}px Fredoka, Arial, sans-serif`; g.fillText("(rugelach is not food.", w / 2, h * 0.67); g.fillText("it is a way of life.)", w / 2, h * 0.82);
+    }, { px: 384 });
+    quiet.mesh.position.set(-4.95, 2.3, D / 2 - 0.03); quiet.mesh.rotation.y = Math.PI; rt.add(quiet.mesh);
     grp = "bench";
     box(WOOD, 5.15, 5.7, 0.4, 0.47, -5.0, -2.6); box(WOOD_D, 5.2, 5.3, 0, 0.4, -4.9, -4.8); box(WOOD_D, 5.2, 5.3, 0, 0.4, -2.8, -2.7);
     col("waitbench", 5.05, 6, -5.1, -2.5);
