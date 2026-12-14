@@ -21,25 +21,36 @@ on("interior:enter", e => {
         if (r.home.room !== e.id || !live(r.stage || 1)) continue;
         const h = rt.hots.find(x => x.id === r.home.hot);
         if (h && !h._careers) wrap(h, r);
+        else if (h && h._roles && !h._roles.includes(r)) h._roles.push(r);      // (a second role at the same desk: its own row)
     }
 });
 
 function wrap(h, r) {
     const orig = h.action;
-    h._careers = r.id;
+    h._careers = r.id; h._roles = [r];
     h.action = async (rt, hh) => {
         if (!live(r.stage || 1)) return orig(rt, hh);
         const o = { person: h.who ? rt.byId[h.who] : null, emoji: r.icon, color: r.color };
         for (let n = 0; n < 8; n++) {
-            const rec = S().roles[r.id], sh = S().shift;
-            const row = !rec ? r.L.row : sh && sh.role === r.id ? `${r.icon} End my shift` : r.L.rowHeld(r.ranks[rec.rank - 1].name);
-            const i = await rt.choose(r.home.who, greet(r), [row, "💬 Something else", "Not now"], o);
-            if (i === 0) { if (await business(rt, r, o)) continue; return; }
-            if (i === 1) return orig(rt, hh);
+            // one row per role this desk hires for (the first is the desk's own; another shows once it is hers, or in reach)
+            const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
+            const label = x => { const rec = S().roles[x.id], sh = S().shift; return !rec ? x.L.row : sh && sh.role === x.id ? `${x.icon} End my shift` : x.L.rowHeld(x.ranks[rec.rank - 1].name); };
+            const held = rows.find(x => S().roles[x.id]) || r;
+            const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), "💬 Something else", "Not now"], o);
+            if (i >= 0 && i < rows.length) { if (await business(rt, rows[i], Object.assign({}, o, { emoji: rows[i].icon, color: rows[i].color }))) continue; return; }
+            if (i === rows.length) return orig(rt, hh);
             return;
         }
     };
 }
+/** A role that asks for another career first (the bench: a Name Partner at the bar) is only OFFERED once that's true —
+ *  the rest of its gates are said at the desk, one plain line each. */
+function inReach(r) {
+    const need = r.need || {}, s = S();
+    if (need.lawyerRank) { const a = s.roles.lawyer, p = s.past.lawyer; if (!((a && a.rank >= need.lawyerRank) || (p && p.rank >= need.lawyerRank))) return false; }
+    return true;
+}
+const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
 function greet(r) {
     const rec = S().roles[r.id];
     if (!rec && r.L.greet) return r.L.greet;
@@ -75,12 +86,16 @@ async function business(rt, r, o) {
         return true;
     }
     // ── not hers yet: the gates, one plain line each ──
+    // (what she must HAVE first is said before what she must give up: nobody quits the bar to find she was two wins short)
+    const need = r.need || {};
+    if (need.lawyerRank && !inReach(r)) { await rt.say(who, r.L.needLawyer, o); return true; }
+    if (need.wins && ((s.n && s.n.lawWins) | 0) < need.wins) { await rt.say(who, r.L.needWins((s.n && s.n.lawWins) | 0), o); return true; }
+    if (need.rung && (K.force.rung != null ? K.force.rung : rungNow()) < need.rung) { await rt.say(who, r.L.needRung, o); return true; }
     const t = now(), nope = R.canJoin(s, r.id, t);
     if (nope) {
         const line = nope.why === "fired" ? L.fired(nope.n) : nope.why === "max" ? L.maxRoles : nope.why === "office" ? L.office : nope.why === "conflict" ? L.conflict(nope.a, nope.b) : "";
         if (line) { await rt.say(who, line, o); return true; }
     }
-    const need = r.need || {};
     if (need.warrant === false && ctx.law && ((ctx.law.warrants && ctx.law.warrants.length) || ctx.law.wanted > 0 || ctx.law.fugitive)) { await rt.say(who, r.L.warrant, o); return true; }
     if (need.notorietyMax != null && ctx.memory && ctx.memory.notoriety) {
         let lv = 0; try { lv = ctx.memory.notoriety().level | 0; } catch (e) { /* */ }

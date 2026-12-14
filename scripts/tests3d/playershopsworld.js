@@ -21,7 +21,13 @@ module.exports = {
     setWallCap(10 * 60000);
     const guests = [];
     try { await body(t, guests); }
-    catch (e) { t.check("playershopsworld threw", false, String(e && e.stack || e).slice(0, 500)); }
+    catch (e) {
+      // (CI only, always at B's visitShop: "Execution context was destroyed" with no navigation, no crash, the page still
+      //  open — so: is it the same document (timeOrigin), does it still answer, what state is it in?)
+      const after = [];
+      for (const g of guests) after.push(await Promise.race([g.page.evaluate(`({ origin: Math.round(performance.timeOrigin), nav: (performance.getEntriesByType("navigation")[0] || {}).type, state: window.__lulu3d && __lulu3d.state, frames: window.__lulu3d && __lulu3d.frames, seeded: sessionStorage.getItem("__seeded"), sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller) })`).catch(x => "evaluate failed: " + String(x).slice(0, 120)), new Promise(r => setTimeout(() => r("no answer in 15 s"), 15000))]));
+      t.check("playershopsworld threw", false, String(e && e.stack || e).slice(0, 300) + " — guests: " + JSON.stringify(guests.map((g, i) => ({ navs: g.navs, errors: g.errors.slice(0, 2), closed: g.page.isClosed(), origin0: g.origin0, after: after[i] }))).slice(0, 900));
+    }
     finally {
       for (const g of guests) {
         t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | "));

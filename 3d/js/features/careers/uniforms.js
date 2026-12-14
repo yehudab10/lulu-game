@@ -98,3 +98,21 @@ ACC_SHAPES.set("career_lawyer", (p, K) => {
     for (const z of [-0.09, 0.13]) armL.push(K.part(K.box(0.012, 0.03, 0.03), "#E8C766", { x: 0.112, y: -0.56, z }));
     return { body, armL };
 });
+
+// 👩‍⚖️ the judge of Night Court: the white band at her throat, the two-tier lace jabot under it, reading glasses on a gold
+// chain against the black robe, a white cuff at each wrist.
+ACC_SHAPES.set("career_judge", (p, K) => {
+    const c = p.color, body = [], armL = [], armR = [];
+    body.push(K.part(K.tor(0.102, 0.024, Math.PI * 2, 6, 18), c, { y: 1.338, rx: Math.PI / 2 }));
+    // the jabot: two soft tiers, the lower one wider, each a little pleated (three flat folds)
+    for (const [y, w, h, z] of [[1.262, 0.1, 0.085, 0.158], [1.19, 0.135, 0.095, 0.166]])
+        for (const k of [-1, 0, 1]) body.push(K.part(K.box(w / 2.6, h, 0.014), k ? K.shade(c, 0.93) : c, { x: k * w / 3, y, z: z - Math.abs(k) * 0.006, rz: k * -0.12, rx: -0.12 }));
+    // the chain (two short runs from the collar) and the glasses hanging at its end
+    for (const s of [-1, 1]) body.push(K.part(K.cyl(0.004, 0.004, 0.2, 5), GOLD, { x: s * 0.075, y: 1.2, z: 0.17, rz: s * 0.42, rx: -0.1 }));
+    for (const s of [-1, 1]) body.push(K.part(K.tor(0.024, 0.005, Math.PI * 2, 5, 12), GOLD, { x: s * 0.028, y: 1.095, z: 0.178 }));
+    body.push(K.part(K.box(0.014, 0.005, 0.005), GOLD, { y: 1.1, z: 0.178 }));
+    // cuffs
+    armL.push(K.part(K.cyl(0.05, 0.052, 0.04, 10), c, { y: -0.4 }));
+    armR.push(K.part(K.cyl(0.05, 0.052, 0.04, 10), c, { y: -0.4 }));
+    return { body, armL, armR };
+});

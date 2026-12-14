@@ -97,15 +97,17 @@ function paint() {
 export function openPicker(slot, api, onClose) {
     if (PK.open) closePicker(true);
     Object.assign(PK, { open: true, slot, api, focusId: null, confirm: null, onClose });
-    const tiles = slot.opts.map(o => `<button class="dp-opt" data-opt="${o.id}"><i>${o.icon}</i><b>${o.name}</b><em></em></button>`).join("");
+    // (an EARNED piece — a diploma — is only on the shelf once it's hers)
+    const shown = slot.opts.filter(o => !o.earned || api.owns(slot.id, o.id));
+    const tiles = shown.map(o => `<button class="dp-opt" data-opt="${o.id}"><i>${o.icon}</i><b>${o.name}</b><em></em></button>`).join("");
     const html = `<div class="dp"><div class="dp-head"><span class="dp-title"><span class="ic-vh">${slot.icon} </span>${slot.verb}</span><span class="dp-coins"></span></div>
       <div class="dp-row">${tiles}</div><div class="dp-desc"></div></div>`;
-    const cur = Math.max(0, slot.opts.findIndex(o => o.id === api.placed(slot.id)));
+    const cur = Math.max(0, shown.findIndex(o => o.id === api.placed(slot.id)));
     document.body.classList.add("decor-picking");
     PK.card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, cls: "alt", action: () => closePicker() }],
         { onBack: () => closePicker(), focus: cur, cls: "decor-card shops-card icons" });      // ("icons": drawn icons for the emoji; one primary per card — Done is white)
     for (const b of PK.card.querySelectorAll(".dp-opt")) b.addEventListener("click", () => choose(b.dataset.opt, b));
-    PK.focusId = slot.opts[cur].id;
+    PK.focusId = shown[cur].id;
     paint();
     // (the pictures arrive a moment later; the emoji stays as hidden text)
     const card = PK.card;

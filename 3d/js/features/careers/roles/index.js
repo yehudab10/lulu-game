@@ -5,11 +5,13 @@ import nurse from "./nurse.js";
 import farmer from "./farmer.js";
 import clerk from "./clerk.js";
 import lawyer from "./lawyer.js";
+import judge from "./judge.js";
 
 cop.stage = 1;
 nurse.stage = 1;
 farmer.stage = "farm";       // (its own switch — data.js › SWITCH.farm — out of the plan's order: the owner asked for it first)
 clerk.stage = "clerk";        // (stage 2's first role, its own switch — data.js › SWITCH.clerk)
 lawyer.stage = "lawyer";      // (stage 2: defence in Courtroom 2B, the game's own clients — data.js › SWITCH.lawyer)
-export const ROLES = { cop, nurse, farmer, clerk, lawyer };
+judge.stage = "judge";        // (stage 2: Night Court, NPC small claims — data.js › SWITCH.judge)
+export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge };
 export const roleOf = id => ROLES[id] || null;

@@ -5161,3 +5161,33 @@ then `settle()` (on the lobby's `interior:enter`, or 2.5 s later) ends the shift
 Test `careerslaw` (+ pictures with `--shots`).
 Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
 paramedic's ambulance calls, the bandage timing; the exam is still three picked questions (the desk's person asks them).
+
+### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
+
+Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).
+
+- **The door:** the quad + gate are `features/town`'s landmark; its front (`midwood:college`) is storefronts' — careers
+  CLAIMS it (`ctx.storefronts.claim(id, { label, enter })`, `kollege/index.js › claim()`, on town:enter). Off = the old
+  one-joke Registrar room, untouched.
+- **The hall** (`room.js`): a box-built interior (`defineInterior`, like `storefronts/room.js`), `AT` = every position.
+  `HOOKS.build / tick` let the rest of the Kollege hang hots and per-frame work on it. The screen (`rt.data.screen`,
+  `drawSlide`) and the chalkboard (`rt.data.board`, `drawBoard`) are canvases; `rt.data.screenTo` 0 / 1 rolls the screen.
+- **A programme is a data row** (`data.js`): `PROGRAMMES[id] = { tuition, classes: [ids], diploma, needs? }`,
+  `CLASSES[id] = { prog, code, name, prof, slides ×3, kind, rounds ×3, close }`. Adding a programme = rows here, no code,
+  as long as its classes use the four kinds: `hand` (hands up, he picks her) · `board` (she plots on the chalkboard;
+  `board: { title, days, data, max }`) · `practice` (the front table with a classmate + the toy bin; an option's third
+  field is what she does: `bubbles` / `ok` / …) · `paddle` (DO / DON'T).
+- **Rules** (`rules.js`, PURE, in `careersrules`): `cleanSchool` (saved as `f.careers.school`), `canEnrol`, `nextClass`,
+  `canAttend` (`order` · `tried` today · `day` = PER_DAY), `record(S, cls, right, now)` → `{ grade, pass, graduated }`.
+  No function returns coins.
+- **A class** (`klass.js › runClass(rt, id)`): the room is locked, she sits (her row's colliders off), `KL.shot` replaces
+  the room's camera through a hud hook (`SHOTS`: room · screen · her · faces · board · table, each upright + sideways),
+  `KL.beat` names where the scene is (tests + pictures), `KL.force` = { slow, picks }.
+- **Graduation** (`grad.js`): `school.walk = prog` is owed after the last class; on foot within 14 m of the quad's spot a
+  foot script runs the ceremony (the Registrar, four classmates, caps that fly), then `ctx.decor.grant("art", "diploma")`
+  — decor's `earned: true` option (hidden in the picker until owned, never sold). Friends see the people through
+  `ctx.mp.showMine("kollege_grad_<model>")`.
+- **What a career asks:** `ctx.careers.kollege.has(programme)`.
+- **A fix that came out of it:** `features/lulu/person.js › every()` now asks the camera that DRAWS her
+  (`ctx.view.camera` in a room / a set) — it asked the world's camera, so indoors her poses (sit, a raised hand) were
+  skipped whenever the world's lens looked elsewhere.
