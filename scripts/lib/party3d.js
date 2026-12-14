@@ -78,6 +78,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
   page.on("console", m => { const x = m.text(); if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource|net::/.test(x)) errors.push(x); });
+  page.on("crash", () => errors.push("the page CRASHED (its renderer died — out of memory?)"));   // (else: only "Execution context was destroyed")
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   // (save3d: a 3D save to start from — e.g. { settings: { quality: "medium" } }, so AUTO can't step a slow CI machine's page
   //  down to LOW mid-test and switch off what the test watches)
