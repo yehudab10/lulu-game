@@ -28,6 +28,7 @@ import { farmDebug } from "./farmwork.js";
 import { clerkDebug } from "./clerkshift.js";
 import { lawDebug } from "./lawshift.js";
 import { nightDebug } from "./nightcourt.js";
+import { kollege } from "./kollege/index.js";
 import "./work.js";
 import "./apps.js";
 
@@ -52,6 +53,8 @@ ctx.careers = {
     stage: n => EN.live(n),
     roles: EN.roles, line: EN.line, has: EN.has, rank: EN.rank, onShift: EN.onShift, title: EN.title, office: EN.office,
     nextShift: EN.nextShift,
+    /** 🎓 Brooklyn Kollege: { on, has(programme), enrolled(programme), timetable() } (kollege/index.js). */
+    kollege,
     /** Shifts she has left today in `id`, and the career coins paid today (of CAREER_DAY). */
     left: EN.left, paidToday: EN.paidToday, cap: CAREER_DAY,
     debug: {

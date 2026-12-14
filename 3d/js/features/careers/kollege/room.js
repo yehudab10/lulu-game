@@ -1,0 +1,282 @@
+// features/careers/kollege/room.js — 🎓 the Kollege's HALL: one room on the interiors engine, built from boxes (no Blender
+// set — like storefronts/room.js): the Registrar's counter by the door (her clock says 4:07), the course catalogue on the
+// wall, and THE LECTURE ROOM — three rows of bench desks either side of an aisle, a chalkboard with a pull-down projector
+// screen over it, a lectern, the front table with the toy bin. The classmates are seated when she walks in; the professor
+// only comes out for a class (klass.js). Everything drawn on the screen / the board is a canvas this file owns.
+import * as THREE from "three";
+import { models } from "../../../models.js";
+import { defineInterior } from "../../interiors/engine.js";
+import { canvasPlane } from "../../interiors/fx.js";
+import { bakeBoxes } from "../../interiors/dress.js";
+import { MATES, L } from "./data.js";
+
+export const ROOM_ID = "kollege";
+export const W = 12, D = 12, WALL = 3.7;
+/** Where things are (metres; the door on −z, the board on +z). */
+export const AT = {
+    door: { x: 0, z: -5.4 },
+    registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
+    seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
+    rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
+    // the classmates' seats (row index, column index) — Mendy in the front row by the aisle
+    mates: [[0, 3], [0, 1], [0, 5], [1, 0], [1, 4], [2, 3], [2, 1]],
+    prof: { x: 2.7, z: 4.95, ry: Math.PI }, lectern: { x: 3.55, z: 4.55 },
+    boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
+    table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
+};
+const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
+
+function roomKit() {
+    const g = new THREE.Group(); g.name = "KollegeRoomKit";
+    const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(AT.door.x, 0, AT.door.z); g.add(d);
+    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(AT.door.x, 0, AT.door.z + 0.9); g.add(l);
+    return g;
+}
+models.kollege_roomkit = models.kollege_roomkit || roomKit();
+
+// ── what's on the screen / the board ──
+const INK = "#2B2440", BAR = "#7A1F2B", GOLD = "#E9C46A";
+function doodle(g, kind, x, y, s) {
+    g.save(); g.translate(x, y); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = s * 0.06;
+    if (kind === "soup") {
+        // a bowl of alphabet soup
+        g.fillStyle = "#F4A261"; g.beginPath(); g.ellipse(0, 0, s * 0.5, s * 0.2, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#3D5A80"; g.beginPath(); g.moveTo(-s * 0.52, 0); g.quadraticCurveTo(0, s * 0.7, s * 0.52, 0); g.closePath(); g.fill();
+        g.fillStyle = "#FFF8E7"; g.font = `900 ${s * 0.17}px Fredoka, Arial, sans-serif`; g.textAlign = "center";
+        [["B", -0.28, 0.02], ["T", -0.08, -0.04], ["D", 0.12, 0.05], ["R", 0.3, -0.02], ["A", 0.0, 0.09]].forEach(([c, a, b]) => g.fillText(c, a * s, b * s + s * 0.05));
+        g.strokeStyle = "#B0B8C4"; g.beginPath(); g.moveTo(s * 0.2, -s * 0.1); g.lineTo(s * 0.55, -s * 0.55); g.stroke();
+    } else if (kind === "graph" || kind === "axes" || kind === "phase") {
+        g.strokeStyle = INK; g.beginPath(); g.moveTo(-s * 0.45, -s * 0.45); g.lineTo(-s * 0.45, s * 0.4); g.lineTo(s * 0.5, s * 0.4); g.stroke();
+        if (kind === "axes") { g.fillStyle = BAR; g.font = `900 ${s * 0.2}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.fillText("Y", -s * 0.6, -s * 0.3); g.fillText("X", s * 0.45, s * 0.62); g.fillStyle = "#9AA0AA"; g.fillText("Z?", s * 0.2, -s * 0.2); }
+        else {
+            g.strokeStyle = "#2A9D8F"; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(-s * 0.35, s * 0.25); g.lineTo(-s * 0.1, s * 0.1); g.lineTo(s * 0.12, -s * 0.12); g.lineTo(s * 0.4, -s * 0.38); g.stroke();
+            if (kind === "phase") { g.strokeStyle = BAR; g.lineWidth = s * 0.04; g.setLineDash([s * 0.08, s * 0.07]); g.beginPath(); g.moveTo(0, -s * 0.5); g.lineTo(0, s * 0.4); g.stroke(); }
+        }
+    } else if (kind === "star") {
+        g.fillStyle = GOLD; g.strokeStyle = "#B8862B"; g.beginPath();
+        for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.22 : s * 0.5, a = -Math.PI / 2 + i * Math.PI / 5; g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+        g.closePath(); g.fill(); g.stroke();
+    } else if (kind === "box") {
+        g.fillStyle = "#C89B6D"; g.strokeStyle = "#8A6642"; g.fillRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6); g.strokeRect(-s * 0.4, -s * 0.2, s * 0.8, s * 0.6);
+        g.beginPath(); g.moveTo(-s * 0.4, -s * 0.2); g.lineTo(-s * 0.55, -s * 0.45); g.moveTo(s * 0.4, -s * 0.2); g.lineTo(s * 0.55, -s * 0.45); g.stroke();
+    } else if (kind === "heart") {
+        g.fillStyle = "#E76F51"; g.beginPath(); g.moveTo(0, s * 0.4); g.bezierCurveTo(-s * 0.7, -s * 0.1, -s * 0.3, -s * 0.55, 0, -s * 0.2); g.bezierCurveTo(s * 0.3, -s * 0.55, s * 0.7, -s * 0.1, 0, s * 0.4); g.fill();
+    } else if (kind === "dont") {
+        g.strokeStyle = "#D62828"; g.lineWidth = s * 0.12; g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.moveTo(-s * 0.3, -s * 0.3); g.lineTo(s * 0.3, s * 0.3); g.stroke();
+    } else if (kind === "kugel") {
+        g.fillStyle = "#B0B8C4"; g.fillRect(-s * 0.5, 0, s, s * 0.3); g.fillStyle = "#E9B44C"; g.beginPath(); g.ellipse(0, 0, s * 0.46, s * 0.16, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#C98A2B"; g.lineWidth = s * 0.03; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * s * 0.15 - s * 0.1, -s * 0.08); g.lineTo(i * s * 0.15 + s * 0.1, s * 0.08); g.stroke(); }
+    } else if (kind === "lock") {
+        g.strokeStyle = "#6C757D"; g.lineWidth = s * 0.1; g.beginPath(); g.arc(0, -s * 0.12, s * 0.22, Math.PI, 0); g.stroke();
+        g.fillStyle = GOLD; g.fillRect(-s * 0.34, -s * 0.12, s * 0.68, s * 0.5);
+    }
+    g.restore();
+}
+/** One projector slide: the title bar, the bullets he reads, a piece of clip art, the footer. */
+export function drawSlide(g, w, h, s) {
+    g.fillStyle = "#FBF7EC"; g.fillRect(0, 0, w, h);
+    if (!s) { g.fillStyle = "#9AA0AA"; g.font = `700 ${h * 0.07}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.fillText("NO SIGNAL", w / 2, h / 2); return; }
+    g.fillStyle = s.cover ? "#2B2440" : BAR; g.fillRect(0, 0, w, h * (s.cover ? 1 : 0.2));
+    g.fillStyle = "#FFF8E7"; g.textAlign = "left"; g.textBaseline = "middle";
+    if (s.cover) {
+        g.textAlign = "center";
+        g.fillStyle = GOLD; g.font = `900 ${h * 0.09}px Fredoka, Arial, sans-serif`; g.fillText(s.code, w / 2, h * 0.24);
+        g.fillStyle = "#FFF8E7"; let fs = h * 0.15; g.font = `900 ${fs}px Fredoka, Arial, sans-serif`;
+        while (g.measureText(s.title).width > w * 0.9 && fs > 20) { fs *= 0.94; g.font = `900 ${fs}px Fredoka, Arial, sans-serif`; }
+        g.fillText(s.title, w / 2, h * 0.47);
+        g.fillStyle = "#C9C3D6"; g.font = `600 ${h * 0.052}px Fredoka, Arial, sans-serif`; g.fillText(s.by, w / 2, h * 0.7);
+        g.fillStyle = "#8E86A3"; g.font = `600 ${h * 0.042}px Fredoka, Arial, sans-serif`; g.fillText("BROOKLYN KOLLEGE OF KNOWLEDGE · Lux et Rugelach", w / 2, h * 0.9);
+        return;
+    }
+    let fs = h * 0.115; g.font = `900 ${fs}px Fredoka, Arial, sans-serif`;
+    while (g.measureText(s.title).width > w * 0.9 && fs > 20) { fs *= 0.94; g.font = `900 ${fs}px Fredoka, Arial, sans-serif`; }
+    g.fillText(s.title, w * 0.045, h * 0.105);
+    const tw = s.doodle ? w * 0.63 : w * 0.9;
+    g.fillStyle = INK;
+    s.lines.forEach((t, i) => {
+        let f = h * 0.088; g.font = `700 ${f}px Fredoka, Arial, sans-serif`;
+        while (g.measureText(t).width > tw - w * 0.06 && f > 14) { f *= 0.95; g.font = `700 ${f}px Fredoka, Arial, sans-serif`; }
+        const y = h * (0.34 + i * 0.135);
+        g.fillStyle = BAR; g.beginPath(); g.arc(w * 0.06, y, h * 0.014, 0, Math.PI * 2); g.fill();
+        g.fillStyle = INK; g.fillText(t, w * 0.09, y);
+    });
+    if (s.doodle) doodle(g, s.doodle, w * 0.82, h * 0.55, h * 0.36);
+    g.fillStyle = "#9A93AD"; g.font = `600 ${h * 0.04}px Fredoka, Arial, sans-serif`; g.textAlign = "right";
+    g.fillText(`slide ${s.n} of ${s.of + 6} · do not photograph`, w * 0.97, h * 0.945);
+}
+/** The chalkboard: empty (an old half-wiped lesson), or the graph she's plotting. st = { title, days, max, dots: [{ v, ok }] } */
+export function drawBoard(g, w, h, st) {
+    g.fillStyle = "#234A3C"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 9; i++) g.fillRect((i * 173) % w, (i * 97) % h, w * 0.22, h * 0.07);
+    const chalk = "#F3F0E4";
+    g.lineCap = "round"; g.textBaseline = "middle";
+    if (!st) {
+        g.fillStyle = "rgba(243,240,228,0.5)"; g.font = `700 ${h * 0.09}px Fredoka, Arial, sans-serif`; g.textAlign = "left";
+        g.fillText("DO NOT ERASE", w * 0.05, h * 0.14); g.fillText("(since 2009)", w * 0.05, h * 0.26);
+        return;
+    }
+    const x0 = w * 0.2, x1 = w * 0.9, y0 = h * 0.82, y1 = h * 0.2;
+    g.strokeStyle = chalk; g.lineWidth = h * 0.014; g.beginPath(); g.moveTo(x0, y1 - h * 0.04); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
+    g.fillStyle = chalk; g.textAlign = "center"; g.font = `800 ${h * 0.075}px Fredoka, Arial, sans-serif`;
+    g.fillText(st.title, (x0 + x1) / 2, h * 0.08);
+    g.font = `700 ${h * 0.055}px Fredoka, Arial, sans-serif`;
+    const X = i => x0 + (x1 - x0) * (i + 0.5) / st.days.length, Y = v => y0 + (y1 - y0) * v / st.max;
+    st.days.forEach((d, i) => g.fillText(d, X(i), y0 + h * 0.07));
+    g.textAlign = "right"; for (let v = 0; v <= st.max; v += 2) { g.fillText(String(v), x0 - w * 0.02, Y(v)); g.fillRect(x0 - w * 0.008, Y(v) - 1, w * 0.016, 2); }
+    // her dots (a miss is a pale ✗, then the right one is put in dashed) and the line through the right ones
+    const pts = [];
+    (st.dots || []).forEach((d, i) => {
+        if (!d) return;
+        if (d.miss != null) { g.strokeStyle = "rgba(255,160,150,0.9)"; g.lineWidth = h * 0.012; const x = X(i), y = Y(d.miss), r = h * 0.03; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+        if (d.v != null) pts.push([X(i), Y(d.v), d.ok]);
+    });
+    if (pts.length > 1) { g.strokeStyle = "#FFE08A"; g.lineWidth = h * 0.016; g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke(); }
+    for (const [x, y, ok] of pts) { g.fillStyle = ok ? "#FFE08A" : "rgba(243,240,228,0.75)"; g.beginPath(); g.arc(x, y, h * 0.028, 0, Math.PI * 2); g.fill(); }
+}
+
+function build(rt) {
+    const mats = new Map();
+    const M = c => mats.get(c) || (mats.set(c, rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }))), mats.get(c));
+    const groups = new Map(); let grp = "shell";
+    const box = (c, x0, x1, y0, y1, z0, z1) => {
+        const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0)), typeof c === "string" ? M(c) : c);
+        m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); rt.add(m);
+        if (typeof c === "string") { if (!groups.has(grp)) groups.set(grp, []); groups.get(grp).push(m); }
+        return m;
+    };
+    rt.bounds = { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.5 };
+    rt.cols.length = 0;
+    const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
+    const WALLC = "#EFE6D2", WAIN = "#7A5A40", WOOD = "#9B7653", WOOD_D = "#6E4F35", TRIM = "#7A1F2B";
+    // floor (a parquet check), the walls with a wainscot and a maroon rail, the door wall either side of the door
+    const tile = canvasPlane(rt.set, 2, 2, (g, w) => { const n = 4, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? "#B88A5E" : "#A97C52"; g.fillRect(i * s, j * s, s, s); g.strokeStyle = "rgba(60,40,20,0.25)"; g.strokeRect(i * s, j * s, s, s); } }, { px: 128 });
+    const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 2, D / 2);
+    box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.85 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2);
+    box(WALLC, -W / 2, W / 2, 0, WALL, D / 2, D / 2 + 0.14);
+    box(WALLC, -W / 2 - 0.14, -W / 2, 0, WALL, -D / 2, D / 2);
+    box(WALLC, W / 2, W / 2 + 0.14, 0, WALL, -D / 2, D / 2);
+    box(WAIN, -W / 2, W / 2, 0, 1.0, D / 2 - 0.04, D / 2 + 0.02);
+    box(WAIN, -W / 2 - 0.02, -W / 2 + 0.04, 0, 1.0, -D / 2, D / 2); box(WAIN, W / 2 - 0.04, W / 2 + 0.02, 0, 1.0, -D / 2, D / 2);
+    box(TRIM, -W / 2, W / 2, 1.0, 1.07, D / 2 - 0.06, D / 2 + 0.02);
+    box(TRIM, -W / 2 - 0.02, -W / 2 + 0.06, 1.0, 1.07, -D / 2, D / 2); box(TRIM, W / 2 - 0.06, W / 2 + 0.02, 1.0, 1.07, -D / 2, D / 2);
+    box(WAIN, -W / 2, AT.door.x - 0.8, 0, 0.7, -D / 2 - 0.06, -D / 2 + 0.06); box(WAIN, AT.door.x + 0.8, W / 2, 0, 0.7, -D / 2 - 0.06, -D / 2 + 0.06);
+    col("back", -W, W, D / 2 - 0.25, D / 2 + 1);
+    col("f1", -W, AT.door.x - 0.8, -D / 2 - 1, -D / 2 + 0.12); col("f2", AT.door.x + 0.8, W, -D / 2 - 1, -D / 2 + 0.12);
+
+    // ── the Registrar's counter (left of the door), her sign, the clock that says 4:07 ──
+    grp = "counter";
+    box(WOOD_D, -4.35, -3.95, 0, 1.05, -5.2, -2.6); box(WOOD, -4.45, -3.85, 1.05, 1.1, -5.3, -2.5);
+    box("#C9C1AE", -4.3, -4.0, 1.1, 1.13, -4.9, -4.4);                         // a stack of forms
+    box("#3A6B8C", -4.28, -4.05, 1.1, 1.22, -3.3, -3.05);                       // the "TAKE A NUMBER" box (there are no numbers)
+    col("counter", -4.5, -3.8, -5.35, -2.45);
+    const sign = canvasPlane(rt.set, 2.6, 0.62, (g, w, h) => { g.fillStyle = TRIM; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = h * 0.06; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16); g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.4}px Georgia, serif`; g.fillText("REGISTRAR", w / 2, h * 0.42); g.font = `600 ${h * 0.17}px Georgia, serif`; g.fillText("open since 4:07", w / 2, h * 0.76); }, { px: 512 });
+    sign.mesh.position.set(-W / 2 + 0.03, 2.75, -3.9); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
+    const clock = canvasPlane(rt.set, 0.7, 0.7, (g, w) => {
+        g.clearRect(0, 0, w, w); g.fillStyle = "#FFFDF5"; g.beginPath(); g.arc(w / 2, w / 2, w * 0.46, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#3A2E26"; g.lineWidth = w * 0.05; g.stroke();
+        g.lineCap = "round"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = w * 0.02; g.beginPath(); g.moveTo(w / 2 + Math.sin(a) * w * 0.38, w / 2 - Math.cos(a) * w * 0.38); g.lineTo(w / 2 + Math.sin(a) * w * 0.42, w / 2 - Math.cos(a) * w * 0.42); g.stroke(); }
+        const hand = (a, len, lw) => { g.lineWidth = lw; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.sin(a) * len, w / 2 - Math.cos(a) * len); g.stroke(); };
+        hand((4 + 7 / 60) * Math.PI / 6, w * 0.24, w * 0.045); hand(7 * Math.PI / 30, w * 0.36, w * 0.03);
+    }, { px: 256 });
+    clock.mesh.material.transparent = true;
+    clock.mesh.position.set(-W / 2 + 0.03, 2.75, -1.85); clock.mesh.rotation.y = Math.PI / 2; rt.add(clock.mesh);
+    // the course catalogue, pinned to a cork board on the right wall by the door
+    const cat = canvasPlane(rt.set, 2.5, 1.7, (g, w, h) => {
+        g.fillStyle = "#B98B58"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6E4F35"; g.lineWidth = h * 0.04; g.strokeRect(0, 0, w, h);
+        g.fillStyle = "#FFFDF5"; g.fillRect(w * 0.07, h * 0.08, w * 0.86, h * 0.84);
+        g.fillStyle = TRIM; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.085}px Georgia, serif`; g.fillText("COURSE CATALOGUE", w / 2, h * 0.17);
+        g.textAlign = "left"; g.fillStyle = INK;
+        L.catalog.forEach((t, i) => { g.font = `${i ? 600 : 800} ${h * 0.058}px Fredoka, Arial, sans-serif`; g.fillStyle = i ? INK : "#8A8296"; g.fillText(t, w * 0.11, h * (0.29 + i * 0.083)); });
+        g.fillStyle = "#D62828"; for (const [x, y] of [[0.1, 0.1], [0.9, 0.1]]) { g.beginPath(); g.arc(w * x, h * y, h * 0.022, 0, Math.PI * 2); g.fill(); }
+    }, { px: 768 });
+    cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh);
+    grp = "bench";
+    box(WOOD, 5.15, 5.7, 0.4, 0.47, -5.0, -2.6); box(WOOD_D, 5.2, 5.3, 0, 0.4, -4.9, -4.8); box(WOOD_D, 5.2, 5.3, 0, 0.4, -2.8, -2.7);
+    col("waitbench", 5.05, 6, -5.1, -2.5);
+
+    // ── the lecture room: three rows of bench desks, an aisle down the middle ──
+    for (const [r, z] of AT.rows.entries()) for (const s of [-1, 1]) {
+        grp = `desk${r}${s}`;
+        const x0 = s < 0 ? -4.55 : 0.85, x1 = s < 0 ? -0.85 : 4.55;
+        box(WOOD, x0, x1, 0.4, 0.46, z - 0.28, z + 0.14);                        // the seat
+        box(WOOD_D, x0, x1, 0.46, 0.95, z - 0.34, z - 0.28);                      // its back
+        box(WOOD, x0, x1, 0.7, 0.75, z + 0.4, z + 0.86);                          // the desk top
+        box(WOOD_D, x0, x1, 0.1, 0.7, z + 0.82, z + 0.86);                        // its modesty panel
+        for (const x of [x0 + 0.04, x1 - 0.04]) { box(WOOD_D, x - 0.04, x + 0.04, 0, 0.7, z + 0.4, z + 0.86); box(WOOD_D, x - 0.04, x + 0.04, 0, 0.4, z - 0.28, z + 0.14); }
+        col(`desk${r}${s}`, x0, x1, z + 0.36, z + 0.9);
+        col(`seat${r}${s}`, x0, x1, z - 0.36, z + 0.16);
+    }
+    // the platform up front, the chalkboard in its frame, the chalk tray, the lectern, the front table + the toy bin
+    grp = "front";
+    const B = AT.board;
+    box(WOOD_D, B.x - B.w / 2 - 0.1, B.x + B.w / 2 + 0.1, B.y - B.h / 2 - 0.1, B.y + B.h / 2 + 0.1, D / 2 - 0.12, D / 2 - 0.02);
+    box(WOOD, B.x - B.w / 2, B.x + B.w / 2, B.y - B.h / 2 - 0.16, B.y - B.h / 2 - 0.1, D / 2 - 0.22, D / 2 - 0.02);
+    box("#F3F0E4", B.x - 1.2, B.x - 1.05, B.y - B.h / 2 - 0.1, B.y - B.h / 2 - 0.07, D / 2 - 0.2, D / 2 - 0.16);            // chalk
+    box("#8A8296", B.x + 0.9, B.x + 1.2, B.y - B.h / 2 - 0.1, B.y - B.h / 2 - 0.04, D / 2 - 0.2, D / 2 - 0.1);               // the eraser
+    grp = "lectern";
+    box(WOOD_D, AT.lectern.x - 0.32, AT.lectern.x + 0.32, 0, 1.12, AT.lectern.z - 0.22, AT.lectern.z + 0.22);
+    box(WOOD, AT.lectern.x - 0.38, AT.lectern.x + 0.38, 1.12, 1.17, AT.lectern.z - 0.3, AT.lectern.z + 0.26);
+    box("#2B2440", AT.lectern.x - 0.2, AT.lectern.x + 0.16, 1.17, 1.2, AT.lectern.z - 0.16, AT.lectern.z + 0.1);              // his laptop (closed: he reads the screen)
+    col("lectern", AT.lectern.x - 0.45, AT.lectern.x + 0.45, AT.lectern.z - 0.35, AT.lectern.z + 0.35);
+    grp = "table";
+    const T = AT.table;
+    box(WOOD, T.x - 1.0, T.x + 1.0, 0.72, 0.77, T.z + 0.05, T.z + 0.6);
+    for (const [x, z] of [[-0.92, 0.1], [0.92, 0.1], [-0.92, 0.55], [0.92, 0.55]]) box(WOOD_D, T.x + x - 0.04, T.x + x + 0.04, 0, 0.72, T.z + z - 0.04, T.z + z + 0.04);
+    col("table", T.x - 1.05, T.x + 1.05, T.z, T.z + 0.65);
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
+    // the toy bin on the table (kept as its own things: the class uses them)
+    const bin = new THREE.Group(); bin.name = "ToyBin";
+    const binM = rt.own(new THREE.MeshStandardMaterial({ color: "#3A86C8", roughness: 0.6 }));
+    for (const [w, h, d, x, y, z] of [[0.5, 0.04, 0.34, 0, 0.02, 0], [0.5, 0.22, 0.03, 0, 0.13, -0.17], [0.5, 0.22, 0.03, 0, 0.13, 0.17], [0.03, 0.22, 0.34, -0.25, 0.13, 0], [0.03, 0.22, 0.34, 0.25, 0.13, 0]]) { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(w, h, d)), binM); m.position.set(x, y, z); bin.add(m); }
+    const toy = (geo, c, x, y, z) => { const m = new THREE.Mesh(rt.own(geo), rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }))); m.position.set(x, y, z); bin.add(m); return m; };
+    toy(new THREE.SphereGeometry(0.075, 12, 10), "#E63946", -0.13, 0.16, 0.04); toy(new THREE.BoxGeometry(0.1, 0.1, 0.1), "#F4A261", 0.02, 0.14, -0.06); toy(new THREE.BoxGeometry(0.1, 0.1, 0.1), "#2A9D8F", 0.04, 0.24, -0.05);
+    toy(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 10), "#B5E2FA", 0.16, 0.2, 0.06);                    // the bubble bottle
+    bin.position.set(T.x - 0.62, 0.77, T.z + 0.33); rt.add(bin);
+    rt.data.bin = bin;
+
+    // the chalkboard and, over it, the pull-down screen (rolled up until a class)
+    const board = canvasPlane(rt.set, B.w, B.h, (g, w, h) => drawBoard(g, w, h, rt.data.graph || null), { px: 1024 });
+    board.mesh.position.set(B.x, B.y, D / 2 - 0.125); board.mesh.rotation.y = Math.PI; rt.add(board.mesh);
+    const SW = 5.0, SH = 2.5;
+    const screen = canvasPlane(rt.set, SW, SH, (g, w, h) => drawSlide(g, w, h, rt.data.slide || null), { px: 1024 });
+    screen.mesh.geometry.translate(0, -SH / 2, 0);                                   // (it hangs from its top edge: it unrolls downward)
+    screen.mesh.position.set(B.x, B.y + B.h / 2 + 0.22, D / 2 - 0.2); screen.mesh.rotation.y = Math.PI; screen.mesh.scale.y = 0.001; screen.mesh.visible = false;
+    rt.add(screen.mesh);
+    const roll = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.07, 0.07, SW + 0.3, 10)), M("#D9D4C7")); roll.rotation.z = Math.PI / 2; roll.position.set(B.x, B.y + B.h / 2 + 0.24, D / 2 - 0.2); rt.add(roll);
+    rt.data.board = board; rt.data.screen = screen; rt.data.screenK = 0; rt.data.screenTo = 0;
+    const l1 = rt.pointLight("hall", "#fff1d8", 7, 13); l1.position.set(0, 3.3, -3.2);
+    const l2 = rt.pointLight("class", "#fff6e6", 9, 15); l2.position.set(0, 3.4, 1.6);
+    const l3 = rt.pointLight("board", "#fffbe8", 6, 9, 1.6, true); l3.position.set(0, 3.2, 4.6);
+
+    // ── people: the Registrar behind her counter; the class, seated ──
+    const R = rt.data.registrar || {};
+    rt.person("registrar", R.key || "npcWoman", AT.registrar, { name: R.name || "the Registrar", colors: R.colors || { Top: "#5d4037", Bottom: "#3e2723" }, faceLulu: false, collide: false });
+    AT.mates.forEach(([r, c], k) => {
+        const m = MATES[k];
+        rt.person("mate" + k, MODEL[m.cast] || MODEL.man, { x: AT.cols[c], z: AT.rows[r] - 0.06, ry: 0 }, { name: m.who, colors: m.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.07 });
+    });
+    if (rt.data.onBuild) try { rt.data.onBuild(rt); } catch (e) { console.error("[kollege] room hooks", e); }
+}
+
+/** Hooks the rest of the Kollege hangs on the room (index.js / klass.js): build(rt) and tick(rt, dt). */
+export const HOOKS = { build: [], tick: [], registrar: null };
+export const DEF = defineInterior({
+    id: ROOM_ID, name: "Brooklyn Kollege", short: "the Kollege", emoji: "🎓", title: "🎓 BROOKLYN KOLLEGE OF KNOWLEDGE", tagline: "Lux et Rugelach",
+    model: "kollege_roomkit", models: ["npcMan", "npcWoman", "npcKid"], music: "../story-relax.mp3",
+    light: "indoor", sky: "#e8e2d4", ceil: WALL - 0.15,
+    bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.5 },
+    cam: { dist: 7.2, height: 4.6 },
+    build(rt) {
+        if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
+        build(rt);
+        for (const f of HOOKS.build) try { f(rt); } catch (e) { console.error("[kollege] build hook", e); }
+    },
+    tick(rt, dt) {
+        // the screen rolls down / up
+        const d = rt.data, s = d.screen && d.screen.mesh;
+        if (s) {
+            d.screenK += (d.screenTo - d.screenK) * Math.min(1, dt * 5);
+            s.visible = d.screenK > 0.01; s.scale.y = Math.max(0.001, d.screenK);
+        }
+        for (const f of HOOKS.tick) try { f(rt, dt); } catch (e) { console.error("[kollege] tick hook", e); }
+    },
+});
