@@ -110,7 +110,7 @@ function clearLine(rt, ax, az, bx, bz, skip = 0.5) {
 const segDist = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(px - ax - vx * k, pz - az - vz * k); };
 /** Frame `subj` {x, z} low and close (the thing in the foreground), with `beyond` {x, z} (her / the shelf) behind it:
  *  the lens goes on the far side of the thing from `beyond`, swung to whichever side is clear of walls and people. */
-export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1, over = false, swing = [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2] } = {}) {
+export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1, over = false, swing = [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2], at = null } = {}) {
     const B = rt.bounds;
     // (from: the side the lens stands on, as an angle from the thing — 0 = the room's front; else opposite `beyond`)
     const D0 = dist * 1.25, base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
@@ -125,6 +125,7 @@ export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.2
         for (const v of avoid) if (segDist(v.x, v.z, cx, cz, subj.x, subj.z) < 0.5) sc -= 2;
         if (!best || sc > best.sc) best = { sc, cx, cz };
     }
+    if (at) best = { cx: at.x, cz: at.z };          // (a scene that knows its room gives the lens's spot itself)
     if (!best) return false;
     CAM.rt = rt; CAM.on = true; CAM.t = secs;
     // (the pose is kept as a direction: the hook below stands the lens nearer on a sideways phone, every frame)
@@ -196,7 +197,7 @@ function post(rt, dt) {
         if (Lm && Lm.Arm_R && d.k > 0.05) { Lm.Arm_R.rotateX(F.arm * d.k); Lm.Arm_R.rotateZ(F.armOut * d.k); }
     }
     // (a thing carried in both hands — gifts.js: it rides in front of her chest, her arms out under it)
-    if (d.carry) { const f = fwd(o.rotation.y); d.carry.position.set(o.position.x + f.x * 0.34, 0.98, o.position.z + f.z * 0.34); d.carry.rotation.y = o.rotation.y; if (Lm) { if (Lm.Arm_R) Lm.Arm_R.rotateX(-1.15); if (Lm.Arm_L) Lm.Arm_L.rotateX(-1.15); } }
+    if (d.carry) { const f = fwd(o.rotation.y); d.carry.position.set(o.position.x + f.x * 0.34, d.carryY || 0.98, o.position.z + f.z * 0.34); d.carry.rotation.y = o.rotation.y; if (Lm) { const up = d.carryY ? -1.7 : -1.15; if (Lm.Arm_R) Lm.Arm_R.rotateX(up); if (Lm.Arm_L) Lm.Arm_L.rotateX(up); } }
     if (d.lift > 0 && Lm) { if (Lm.Arm_R) Lm.Arm_R.rotateX(-1.5 * d.lift); if (Lm.Arm_L) Lm.Arm_L.rotateX(-1.3 * d.lift); }
 }
 /** The room's hooks, wrapped once per room definition (its own keep working). */

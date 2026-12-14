@@ -56,20 +56,27 @@ module.exports = {
     t.check("four of them, by name", await g(`${TJ}.T.ppl.length === 4 && ${TJ}.T.ppl.every(p => !!p.who && !!p.obj.parent)`));
     const c = await g(`${TJ}.centre()`);
     // she WALKS up to them (the play camera's own picture)
-    await at(c.x + 3.4, c.z + 0.4, -Math.PI / 2); await t.frames(70);
+    await g(`(${TJ}.SHOT.hold = true, true)`);
+    await at(c.x + 3.4, c.z + 0.4, -Math.PI / 2); await t.frames(30);
+    await t.until(`__lulu3d.ctx.purpose.debug.TOUR.SHOT.w > 0.95`, "by them the picture lifts and pulls back", 20000);
     await shots("ta-tour-lost");
     const c0 = await coins();
-    await g(`(${TJ}.SHOT.hold = true, ${TJ}.ask(), true)`);
+    await g(`(${TJ}.ask(), true)`);
     for (let n = 0; n < 80 && (await opts()).length < 2; n++) await t.frames(3);
     await t.frames(70); await shots("tb-tour-asks", 4);
     await pickOpt(/Follow me/);
     t.check("yes → they follow", await g(`${TJ}.T.st === "lead"`));
+    await g(`(${TJ}.SHOT.hold = false, ${TJ}.SHOT.on = false, true)`);
+    // she walks (the stick): the four in a loose V beside and just behind her, in the play camera's picture
+    { const w0 = await g(`${TJ}.stopW(0)`), me0 = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`); await at(me0.x, me0.z, Math.atan2(w0.x - me0.x, w0.z - me0.z)); await t.frames(20); await t.stick(0, -1); await t.frames(70); await shots("tc-tour-following", 1); await t.stick(0, 0); await t.frames(10);
+      t.check("…in a loose V beside her, within a few steps", await g(`(() => { const D = ${TJ}, me = ctx.foot.pos; return D.T.ppl.every(p => Math.hypot(p.obj.position.x - me.x, p.obj.position.z - me.z) < 4.5); })()`)); }
+    await g(`(${TJ}.SHOT.hold = true, true)`);
     let score = 0;
     for (let i = 0; i < 4; i++) {
       const w = await g(`${TJ}.stopW(${i})`);
       // walk there in a few hops so they trail her
       const me = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
-      for (let k = 1; k <= 6; k++) { await at(me.x + (w.x - me.x) * k / 6, me.z + (w.z - me.z) * k / 6 + 1.2, Math.atan2(w.x - me.x, w.z - me.z)); await t.frames(k === 3 && i === 1 ? 0 : 26); if (k === 3 && i === 1) { await t.frames(26); await shots("tc-tour-following", 2); } }
+      for (let k = 1; k <= 6; k++) { await at(me.x + (w.x - me.x) * k / 6, me.z + (w.z - me.z) * k / 6 + 1.2, Math.atan2(w.x - me.x, w.z - me.z)); await t.frames(k === 3 && i === 1 ? 0 : 26); if (k === 3 && i === 1) { await t.frames(26); } }
       await t.until(`(() => { const D = __lulu3d.ctx.purpose.debug.TOUR, c = D.centre(), w = D.stopW(${i}); return Math.hypot(c.x - w.x, c.z - w.z) < 9; })()`, `the group reaches stop ${i + 1}`, 30000);
       for (let n = 0; n < 60 && await g(`${TJ}.T.busy || ctx.dialogOpen`); n++) { await t.tap(0); await t.frames(3); }
       await g(`(${TJ}.tell(), true)`); await t.frames(16);

@@ -59,7 +59,9 @@ async function ask() {
     T.busy = true;
     try {
         const lead = T.ppl[0], sp = { emoji: "🧳", color: "#F06292" };
-        const k = await choose(lead.who, J.ask, [J.yes, J.no], sp);          // (the street's own talk camera frames the ask)
+        shotOn({ x: ctx.foot.pos.x, z: ctx.foot.pos.z }, centre(), "ask");
+        const k = await choose(lead.who, J.ask, [J.yes, J.no], sp);
+        shotOff();
         if (k !== 0 || T.st !== "idle") return;
         T.st = "lead"; T.i = 0; T.score = 0; T.trail = []; T.away = 0;
         bubble(lead, J.go, 3);
@@ -70,16 +72,19 @@ async function ask() {
 /** 🎬 THE STREET SHOT: for the ask and for each "tell them" the picture eases from the play camera to a side view of
  *  Lulu and the group facing each other (a post-step, like core/talkcam.js; at weight 0 it is the play camera). */
 const SHOT = { on: false, w: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), tmp: new THREE.Vector3(), dir: new THREE.Vector3() };
-function shotOn(a, b, back = 5.0) {
-    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+/** a = Lulu, b = the group's middle. mode "tell": the lens stands behind + beside HER (over her shoulder), so the four
+ *  faces read and she is in profile; mode "ask": lifted and pulled back behind her, so she and the four are a normal size. */
+function shotOn(a, b, mode = "tell") {
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
     const R = (ctx.town && ctx.town.occluders) || [], free = (x, z) => !R.some(r => x > r.x0 - 0.6 && x < r.x1 + 0.6 && z > r.z0 - 0.6 && z < r.z1 + 0.6);
-    let px = -dz / d, pz = dx / d;
-    // (the lens needs open street all the way out on its side — upright it stands farther back; neither side open: no shot,
-    //  the street's own talk camera frames it)
-    const far = back * 1.5, open = sg => [0.35, 0.7, 1].every(k => free(mx + sg * px * far * k, mz + sg * pz * far * k));
-    if (!open(1)) { if (!open(-1)) { SHOT.on = false; return; } px = -px; pz = -pz; }
-    SHOT.side = { x: px, z: pz }; SHOT.mid = { x: mx, z: mz }; SHOT.back = back;
-    SHOT.look.set(mx, 1.2, mz); SHOT.on = true;
+    const spot = sg => (mode === "ask" ? { x: a.x - ux * 5.2 + sg * -uz * 1.6, z: a.z - uz * 5.2 + sg * ux * 1.6 } : { x: a.x - ux * 2.3 + sg * -uz * 2.7, z: a.z - uz * 2.3 + sg * ux * 2.7 });
+    const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k));
+    const p = [1, -1].map(spot).find(open);
+    if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
+    SHOT.at = p; SHOT.y = mode === "ask" ? 3.5 : 1.95;
+    SHOT.look.set(a.x + dx * (mode === "ask" ? 0.7 : 0.8), mode === "ask" ? 1.0 : 1.25, a.z + dz * (mode === "ask" ? 0.7 : 0.8));
+    SHOT.from = { x: a.x, z: a.z }; SHOT.on = true;
+    return true;
 }
 const shotOff = () => { if (!SHOT.hold) SHOT.on = false; };
 /** The four stand in a loose half-circle `r` m from her, on the side away from the thing she's telling them about. */
@@ -101,7 +106,7 @@ async function tell() {
         T.st = "tell"; hideBeacon("purpose:tour");
         T.telling = true;
         try { ctx.foot.script({ update(dt, P, F) { if (F.lulu) { F.lulu.face(gc.x, gc.z, dt, 6); F.lulu.update(dt, { walk: 0 }); } return T.telling; }, abort() { T.telling = false; } }); } catch (e) { /* she just stands */ }
-        shotOn(me, gc);
+        shotOn(me, gc, "tell");
         await settle();
         try { if (ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.act) ctx.foot.debug.F.lulu.act("point"); } catch (e) { /* */ }
         // (the three in a new order every time: there is no "always the first one")
@@ -153,6 +158,8 @@ hook("hud", dt => {
             if ((p.gT -= dt) <= 0) { p.gT = 4 + Math.random() * 5; try { p.act(pick(["look", "shrug", "point", "sigh"])); } catch (e) { /* */ } }
             p.update(dt, {});
         }
+        // (by them, the ✋ up: the picture lifts and pulls back — the four and her at a normal size, not the back of her head)
+        if (!T.busy) { const nearThem = !!me && Math.hypot(me.x - T.c.x, me.z - T.c.z) < 4.2; if (nearThem && !SHOT.on) shotOn({ x: me.x, z: me.z }, centre(), "ask"); else if (!nearThem && SHOT.on) shotOff(); else if (nearThem && SHOT.on) { SHOT.from.x = me.x; SHOT.from.z = me.z; } }
         if (me && (T.idleT -= dt) <= 0 && Math.hypot(me.x - T.c.x, me.z - T.c.z) < 14 && !ctx.dialogOpen) { T.idleT = 9 + Math.random() * 6; bubble(pick(T.ppl), pick(J.idle)); }
         return;
     }
@@ -173,16 +180,15 @@ hook("hud", dt => {
     if (!me) return;
     const last = T.trail[T.trail.length - 1];
     if (!last || Math.hypot(me.x - last.x, me.z - last.z) > 0.5) { T.trail.push({ x: me.x, z: me.z }); if (T.trail.length > 40) T.trail.shift(); }
+    // (a loose V beside and just behind her — inside the play camera's picture, never a queue behind the lens)
+    const hd = (ctx.foot.obj && ctx.foot.obj.rotation.y) || 0, fx = Math.sin(hd), fz = Math.cos(hd);
     T.ppl.forEach((p, k) => {
-        // (each keeps her own distance behind, on the way Lulu came: the first point of her trail that far back)
-        const o = p.obj.position, back = (k + 1) * 1.15;
-        let want = me;
-        for (let n = T.trail.length - 1; n >= 0; n--) { const q = T.trail[n]; if (Math.hypot(q.x - me.x, q.z - me.z) >= back) { want = q; break; } }
-        const side = (k % 2 ? 1 : -1) * 0.45, dx = want.x + side - o.x, dz = want.z + side * 0.4 - o.z, d = Math.hypot(dx, dz);
-        const gap = Math.hypot(me.x - o.x, me.z - o.z);
+        const o = p.obj.position, sg = k % 2 ? 1 : -1, row = k < 2 ? 1 : 2, lat = sg * (0.95 + (row - 1) * 0.85), back = 0.55 + (row - 1) * 1.15;
+        const want = { x: me.x - fx * back + fz * lat, z: me.z - fz * back - fx * lat };
+        const dx = want.x - o.x, dz = want.z - o.z, d = Math.hypot(dx, dz), gap = Math.hypot(me.x - o.x, me.z - o.z);
         let v = 0;
-        if (d > 0.35 && gap > 1.3) { v = Math.min(gap > 9 ? 4.2 : 2.9, d / Math.max(dt, 0.016)); o.x += dx / d * v * dt; o.z += dz / d * v * dt; p.face(o.x + dx, o.z + dz, dt, 8); }
-        else p.face(me.x, me.z, dt, 5);
+        if (d > 0.3) { v = Math.min(gap > 7 ? 5 : 3.4, d / Math.max(dt, 0.016)); o.x += dx / d * v * dt; o.z += dz / d * v * dt; p.face(o.x + dx, o.z + dz, dt, 8); }
+        else p.face(o.x + fx, o.z + fz, dt, 5);
         p.update(dt, { walk: v > 0.3 ? Math.min(1, v / 2.6) : 0 });
     });
     const c = centre(), far = Math.hypot(me.x - c.x, me.z - c.z);
@@ -195,10 +201,10 @@ hook("hud", dt => {
 hook("hud", dt => {
     if (!SHOT.on && SHOT.w < 0.01) { SHOT.w = 0; return; }
     const cam = ctx.camera;
-    if (!cam || !SHOT.mid || T.st === "off") { SHOT.on = false; SHOT.w = 0; return; }
+    if (!cam || !SHOT.at || T.st === "off") { SHOT.on = false; SHOT.w = 0; return; }
     SHOT.w += ((SHOT.on ? 1 : 0) - SHOT.w) * Math.min(1, (dt || 0.016) * 3.2);
-    const k = SHOT.w * SHOT.w * (3 - 2 * SHOT.w), up = window.innerWidth < window.innerHeight, b = SHOT.back * (up ? 1.45 : 1);
-    SHOT.pos.set(SHOT.mid.x + SHOT.side.x * b, up ? 2.6 : 2.0, SHOT.mid.z + SHOT.side.z * b);
+    const k = SHOT.w * SHOT.w * (3 - 2 * SHOT.w), up = window.innerWidth < window.innerHeight, f = up ? 1.3 : 1;
+    SHOT.pos.set(SHOT.from.x + (SHOT.at.x - SHOT.from.x) * f, SHOT.y * (up ? 1.2 : 1), SHOT.from.z + (SHOT.at.z - SHOT.from.z) * f);
     cam.getWorldDirection(SHOT.dir); SHOT.tmp.copy(cam.position).addScaledVector(SHOT.dir, 5);
     cam.position.lerp(SHOT.pos, k); SHOT.tmp.lerp(SHOT.look, k); cam.lookAt(SHOT.tmp);
 });
