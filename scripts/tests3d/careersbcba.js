@@ -91,7 +91,7 @@ module.exports = {
       if (!want) { t.check(`an option of quality "${q}"`, false, JSON.stringify(o)); return; }
       await pickText(want);
     };
-    const toBeat = async (b, max = 40) => { for (let i = 0; i < max && await g(`${BW}.beat`) !== b; i++) { if (await hasOpts()) break; await next(); await t.frames(SHOTS ? 24 : 8); } };
+    const toBw = async (b, max = 40) => { for (let i = 0; i < max && await g(`${BW}.beat`) !== b; i++) { if (await hasOpts()) break; await next(); await t.frames(SHOTS ? 24 : 8); } };
 
     await step("the master's", async () => {
       await useHot("registrar"); await pickOpt(/Enrol in a programme/);
@@ -151,7 +151,7 @@ module.exports = {
       await t.frames(SHOTS ? 50 : 6);
       if (pics) { t.check("…her goal goes onto page one in her handwriting, with Mrs. Adler's tick", await g(`(() => { const c = ctx.careers.debug.session.CLIP.st; return !!c && c.note.length > 12 && c.tick === ${JSON.stringify(qs[0])}; })()`)); await pic("plan-written", 10); }
       // the small chair
-      await toBeat("chair");
+      await toBw("chair");
       await t.until(`${BWP}.beat === "chair" && !!(__interiors.room.luluPose && __interiors.room.luluPose.sit) `, "she takes the second small chair", 60000);
       await t.until(`(__interiors.room.data.stars || []).length > 0 || document.querySelector("#dialog .opt")`, "the child asks on their own (a star)", 40000);
       await t.frames(SHOTS ? 22 : 2);
