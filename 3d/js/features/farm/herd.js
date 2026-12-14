@@ -201,6 +201,13 @@ export function tickHerd(H, dt, players, eye = null) {
                     ox = g.x - tx; oz = g.z - tz; drawn = true; face = p;
                     if (Math.hypot(g.x - c.x, g.z - c.z) < 0.8) { pose = B.scatter ? "peck" : "eat"; a.eatT = 0.4; }
                 }
+                // (a neighbour's small pen: whoever walks up to the rail is the day's event — they come over to look)
+                if (Y && Y.small && !drawn && p.foot && p.speed < 2.2 && d < 5.2 && d > B.r + 0.9) {
+                    const g = { x: p.x + dx / (d || 1) * (B.r + 0.8 + (a.k % 3) * 0.45), z: p.z + dz / (d || 1) * (B.r + 0.8 + (a.k % 3) * 0.45) };
+                    clampYard(g, Y, B.r + 0.3);
+                    ox = g.x - tx; oz = g.z - tz; face = p;
+                    if (B.scatter && Math.hypot(g.x - c.x, g.z - c.z) < 0.5 && ((a.k + Math.floor(T / 2.5)) % 3)) pose = "peck";
+                }
                 if (p.me) {
                     if (B.nibbles && p.foot && d < B.r + 1.15 && p.speed < 0.4) { a.still += dt; if (a.still > ZOO.nibbleSecs && a.nibCd <= 0) { a.nibT = 3.2; a.nibCd = 26; a.still = 0; a.nib = true; } }
                     else if (B.nibbles) a.still = 0;

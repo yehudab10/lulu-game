@@ -99,3 +99,11 @@ export const WAY = {
     fence: [[0, 6.6], [0, -4.5]],
     calf: [], aisle: [],
 };
+
+// the neighbours' pens (data.js › NEIGH): life at the FRONT — by the rail, the gate and the feed tray, where she looks in
+import { NEIGH } from "./data.js";
+NEIGH.pens.forEach(([x0, x1], i) => {
+    const cx = (x0 + x1) / 2;
+    FOCUS["nb" + i] = [cx + 0.5, NEIGH.z1 - 1.7, 1.5];
+    OBST["nb" + i] = [[cx, NEIGH.z0 + 1.25, 1.25], [x1 - 1.25, NEIGH.z1 - 1.3, 0.5]];
+});

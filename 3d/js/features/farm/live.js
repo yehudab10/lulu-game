@@ -99,18 +99,19 @@ function drawPlate() {
 }
 // ── THE NEIGHBOURS' PENS: other players' pens from the relay (pens.js), each in one of the six small pens, her animals
 //    on the same herd engine, her username hand-painted on the board. Looking + petting only. ──
-const NB = { key: "", slots: [] };
+const NB = { key: null, slots: [], dress: [] };
 function nbBoard(i, u, names) {
     const B = (ctx.farm.debug.built() || {}).nbPlates, at = B && B[i];
     if (!at) return null;
     const cv = document.createElement("canvas"); cv.width = 512; cv.height = 162;
-    const g = cv.getContext("2d");
-    g.fillStyle = "#fbf3dc"; g.fillRect(0, 0, 512, 162);
+    const g = cv.getContext("2d"), free = u == null;
+    g.fillStyle = free ? "#e9dcc0" : "#fbf3dc"; g.fillRect(0, 0, 512, 162);
     for (let k = 0; k < 2; k++) { g.fillStyle = k ? "rgba(120,80,30,0.07)" : "rgba(255,255,255,0.06)"; g.fillRect(0, 81 * k, 512, 81); }
     g.strokeStyle = "#7a5230"; g.lineWidth = 9; g.strokeRect(5, 5, 502, 152);
     g.fillStyle = "#5d4630"; for (const [x, y] of [[20, 20], [492, 20], [20, 142], [492, 142]]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#5a2a16";
-    const title = u + "\u2019s pen";
+    const title = free ? "Free pen" : u + "\u2019s pen";
+    if (free) { names = ["waiting for a neighbour"]; g.fillStyle = "#7a6a4c"; }
     let px = 62; const font = p => `900 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
     g.font = font(px); while (g.measureText(title).width > 452 && px > 24) { px -= 3; g.font = font(px); }
     g.save(); g.translate(256, 64); g.rotate(-0.012); g.fillText(title, 0, 0); g.restore();
@@ -124,9 +125,29 @@ function nbBoard(i, u, names) {
     L.spot.obj.add(m);
     return m;
 }
+const _bye = m => { if (!m) return; m.removeFromParent(); m.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); };
 function dropNeighbours() {
-    for (const s of NB.slots) { disposeHerd(s.herd); if (s.board) { s.board.removeFromParent(); s.board.material.map.dispose(); s.board.material.dispose(); s.board.geometry.dispose(); } }
-    NB.slots = []; NB.key = "";
+    for (const s of NB.slots) { disposeHerd(s.herd); _bye(s.board); }
+    for (const m of NB.dress) _bye(m);
+    NB.slots = []; NB.dress = []; NB.key = null;
+}
+const _mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 });
+/** What makes a pen read as KEPT (somebody's: pecked earth, straw by the hutch, feed in the tray, the hutch door open)
+ *  or as FREE on purpose (grass, the hutch shut, a "Free pen" board in the same hand). */
+function dressPen(i, kept) {
+    const [x0, x1] = NEIGH.pens[i], cx = (x0 + x1) / 2, hz = NEIGH.z0 + 1.25, G = new THREE.Group(); G.name = "FarmNeighbourDress";
+    const flat = (x, z, rx, rz, c, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 12), _mat(c)); m.rotation.x = -Math.PI / 2; m.scale.set(rx, rz, 1); m.position.set(x, y, z); m.receiveShadow = true; G.add(m); };
+    if (kept) {
+        flat(cx + 0.4, NEIGH.z1 - 2.1, 2.3, 1.7, "#a98a62", 0.03); flat(cx - 0.9, NEIGH.z1 - 1.2, 0.9, 0.7, "#b3946b", 0.034);
+        flat(cx, hz + 1.9, 0.95, 0.6, "#d9b24a", 0.04); flat(cx + 1.3, hz + 1.5, 0.5, 0.36, "#e3c160", 0.042);
+        const feed = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.05, 0.28), _mat("#e0b94e")); feed.position.set(x1 - 1.25, 0.215, NEIGH.z1 - 1.3); G.add(feed);
+        for (let k = 0; k < 7; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.05), _mat("#e6c765")); s.position.set(x1 - 1.9 + ((k * 37) % 13) / 10, 0.045, NEIGH.z1 - 0.95 + ((k * 53) % 7) / 14); G.add(s); }
+    } else {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.04), _mat("#b08a5c")); door.position.set(cx, 0.6, hz + 0.68); G.add(door);
+        for (const y of [0.42, 0.78]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.02), _mat("#7a5c3c")); bar.position.set(cx, y, hz + 0.71); G.add(bar); }
+        const b = nbBoard(i, null, []); if (b) { b.removeFromParent(); G.add(b); }
+    }
+    L.spot.obj.add(G); NB.dress.push(G);
 }
 /** Draw what the relay last said (never a player who is here live: her animals are in the big pen already). */
 export function syncNeighbours() {
@@ -137,6 +158,7 @@ export function syncNeighbours() {
     const key = L.spot.key + "#" + rows.map(r => r.u + ":" + r.list.map(a => a.kind + a.n).join("")).join("|");
     if (key === NB.key) return;
     dropNeighbours(); NB.key = key;
+    NEIGH.pens.forEach((_, i) => dressPen(i, i < rows.length));
     rows.forEach((r, i) => {
         const defs = r.list.map((a, j) => ({ id: "nb" + i + ":" + j, species: SPECIES_OF[a.kind], name: a.name, yard: "nb" + i, kid: a.kind === "kid", guest: r.u }));
         NB.slots.push({ u: r.u, herd: makeHerd(L.spot.obj, { defs, k0: 200 + i * 10, name: "FarmNeighbour" + i, tier, low }), board: nbBoard(i, r.u, r.list.map(a => a.name)) });
@@ -432,6 +454,19 @@ on("boot", () => {
         const a = W(me.x + dx * 4.4, me.z + dz * 4.4), b = W(me.x - dx * 1.6, me.z - dz * 1.6);
         _from.set(a.x, 2.3, a.z); _lookV.set(b.x, 0.8, b.z);
         return { from: _from, look: _lookV, fov: 52, rate: 2.4 };
+    });
+    // …and at a neighbour's rail it comes in and down: her at the rail, the animals coming over, the name on the board
+    ctx.foot.addFrame(F => {
+        if (!L.spot || !NB.dress.length || !farmSwitch() || L.busy === "yankel") return null;
+        const me = toLocal(L.spot, F.pos.x, F.pos.z);
+        if (me.z < NEIGH.z0 || me.z > NEIGH.z1 + 2.6) return null;
+        if (!NEIGH.pens.some(([x0, x1]) => me.x >= x0 && me.x < x1)) return null;
+        // (she stands at the left of the picture, the pen and its board open to her right; a phone held upright is a
+        //  narrow window: from further back and higher, over her head)
+        const tall = window.innerHeight > window.innerWidth * 1.15, inPen = me.z < NEIGH.z1, back = (tall ? 4.6 : 3.0) + (inPen ? 0.6 : 0);
+        const a = W(me.x + (tall ? 1.15 : 0.95), me.z + back), b = W(me.x + 1.15, Math.min(me.z - 1.2, NEIGH.z1 - (tall ? 2.5 : 1.3)));
+        _from.set(a.x, tall ? 2.6 : 1.8, a.z); _lookV.set(b.x, tall ? 0.9 : 0.8, b.z);
+        return { from: _from, look: _lookV, fov: tall ? 68 : 46, rate: 2.6 };
     });
 });
 

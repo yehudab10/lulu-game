@@ -87,10 +87,21 @@ module.exports = {
       await stand(2, 20); await t.frames(30);
       if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
       if (process.env.FARM_SHOTS === "pens") {
-        const rows = [["Miri_K", "c0.39990,c2.39999,k1.39980"], ["dovid22", "c1.40000,c3.39999"], ["Tzvi", "c3.39000,c4.39000,c5.39000,k0.39000"], ["Rivky", "c0.39998,k1.39999"], ["Yossi", "c1.39990,k0.39990"], ["Leah", "c2.39990,c5.39999"]];
+        // (three neighbours and three free pens: the common day)
+        const rows = [["Miri_K", "c0.39990,c2.39999,k1.39980"], ["dovid22", "c1.40000,c3.39990,c4.39999"], ["Tzvi", "c3.39000,c4.39000,c5.39000,k0.39000"]];
         await g(`(${LV}.L.force.day = 40000, ${LV}.buyAnimal("chick"), ${LV}.buyAnimal("kid"), ${LV}.L.force.pens = ${JSON.stringify(rows.map(([u, w]) => ({ u, w })))}, ${LV}.syncNeighbours(), true)`);
         await stand(30, -30); await t.frames(240);
-        await this.shots(t, "pens"); return;
+        await this.shots(t, "pens");
+        // the game's own camera + HUD: her at a neighbour's rail, then petting one of their animals
+        const at = async (x, z, tx, tz) => g(`(() => { const sp = ${LV}.L.spot, L = ctx.farm.debug.local, w = L(sp, ${x}, ${z}, {}), q = L(sp, ${tx}, ${tz}, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(q.x - w.x, q.z - w.z); if (F.camYaw != null) F.camYaw = F.lulu.obj.rotation.y; return true; })()`);
+        const hud = async (name, wait) => { await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`); await t.frames(wait); await t.page.waitForTimeout(300); await t.page.screenshot({ path: path.join(QA, `farm-pens-${name}${UPRIGHT ? "-upright" : ""}.png`) }); };
+        await at(44.0, -36.7, 44.3, -40); await hud("rail", 260);
+        await at(8.2, -36.7, 8.4, -40); await hud("rail-goat", 260);
+        await at(49.6, -36.2, 50, -40); await hud("free", 120);
+        await at(44.0, -36.7, 44.3, -40); await t.frames(200);
+        await g(`(() => { const V = ${LV}, me = V.L.me, a = V.NB.slots[1].herd.list.slice().sort((p, q) => Math.hypot(p.cur.x - me.x, p.cur.z - me.z) - Math.hypot(q.cur.x - me.x, q.cur.z - me.z))[0]; V.petIt(a); return true; })()`);
+        await hud("pet", 26);
+        return;
       }
       const WORDS = process.env.FARM_SHOTS === "words";
       if (!WORDS) {
@@ -236,6 +247,9 @@ module.exports = {
       await t.frames(60);
       const mv = await g(`(() => { const N = ${LV}.NB, Y = ctx.farm.debug.YARDS; return N.slots.every((s, i) => s.herd.list.every(a => { const y = Y["nb" + i]; return a.view ? (a.cur.x > y.x0 - 0.3 && a.cur.x < y.x1 + 0.3 && a.cur.z > y.z0 - 0.3 && a.cur.z < y.z1 + 0.3) : true; })); })()`);
       t.check("…each inside its own little pen", mv === true);
+      await stand(44.0, -36.7); await t.frames(160);
+      const rail = await g(`(() => { const V = ${LV}, me = V.L.me, l = V.NB.slots[1].herd.list; return l.filter(a => Math.hypot(a.cur.x - me.x, a.cur.z - me.z) < 3.2).length + "/" + l.length; })()`);
+      t.check("she walks up to a neighbour's rail: its animals come over to look", +rail.split("/")[0] >= 1, rail);
       // looking only: she can pet one; nothing of hers changes, no coins, no eggs
       const c0 = await coins(), e0 = await g(`JSON.stringify(ctx.farm.pen())`);
       const pet = await g(`(() => { const a = ${LV}.NB.slots[0].herd.list[0]; ${LV}.petIt(a); return a.petT > 0; })()`); await t.frames(40);
@@ -244,7 +258,9 @@ module.exports = {
       await net(`{ st: 503, j: null }`); await g(`${LV}.askRelay().then(() => true)`);
       t.check("the relay goes quiet afterwards: the pens she already sees stay", (await g(NBQ)).n === 6);
       await g(`(${LV}.L.force.pens = [], ${LV}.syncNeighbours(), true)`);
-      t.check("no pens any more → the boards and the animals are taken down", (await g(NBQ)).n === 0 && (await g(`${LV}.L.spot.obj.children.filter(c => /FarmNeighbour/.test(c.name)).length`)) === 0);
+      t.check("no pens any more → the boards and the animals are taken down", (await g(NBQ)).n === 0 && (await g(`${LV}.L.spot.obj.children.filter(c => /FarmNeighbour\\d/.test(c.name)).length`)) === 0);
+      const free = await g(`(() => { const N = ${LV}.NB; return [N.dress.length, N.dress.filter(G => G.children.some(c => c.name === "FarmNeighbourBoard")).length]; })()`);
+      t.check("an empty pen is FREE on purpose: all six dressed, each with its \"Free pen\" board and its hutch shut", free[0] === 6 && free[1] === 6, free.join());
       await g(`(${LV}.L.force.pens = null, ${LV}.PENS.pens = [], ${LV}.syncNeighbours(), true)`);
     });
 
@@ -348,7 +364,8 @@ module.exports = {
     const A = id => g(`(() => { const a = ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); return [a.cur.x, a.cur.z, a.cur.h, a.cur.y]; })()`);
     const LIST = tag === "animals" ? [] : tag === "night" ? [["barn-night", [0.6, 3.1, -4.6, -2.2, 0.6, -13]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
       : tag === "rain" ? [["yard-rain", [8, 2.6, 30, -4, 3, -6]]]
-      : tag === "pens" ? [["pens-row", UPRIGHT ? [43.5, 2.6, -27.5, 46.5, 0.9, -40] : [36, 2.3, -30.5, 47, 0.7, -42]], ["pens-board", UPRIGHT ? [45.4, 1.7, -30.6, 45.2, 1.0, -39] : [45.6, 1.5, -34.6, 45.1, 1.2, -38.5]], ["pens-close", UPRIGHT ? [44.2, 1.5, -35.6, 44.2, 0.4, -41.5] : [42.3, 1.25, -36.2, 44.6, 0.35, -41.5]], ["pens-west", [9, 2.2, -31.5, 2, 0.7, -42]], ["pens-wide", [26, 7, -18, 26, 0.5, -42]]]
+      : tag === "pens" ? (UPRIGHT ? [["pens-row", [45.6, 1.7, -32.4, 45.0, 0.9, -40]], ["pens-close", [8.6, 1.5, -36.0, 8.2, 0.5, -40.5]], ["pens-free", [50.4, 1.7, -32.6, 50.2, 0.9, -40]]]
+        : [["pens-row", [36, 2.3, -30.5, 47, 0.7, -42]], ["pens-board", [45.6, 1.5, -34.6, 45.1, 1.2, -38.5]], ["pens-close", [45.0, 1.35, -36.6, 44.6, 0.35, -40.8]], ["pens-west", [9, 2.2, -31.5, 2, 0.7, -42]], ["pens-free", [47.5, 1.9, -32.2, 51.5, 0.8, -41]], ["pens-wide", [26, 7, -18, 26, 0.5, -42]]])
       : tag === "pen" ? [["pen-hers", [29, 1.5, -31, 25.5, 0.4, -35.5]]]
       : tag === "feed" ? [["feeding", [at.x + 4.6, 1.7, at.z + 3.2, at.x - 0.6, 0.8, at.z - 0.4]], ["feeding-wide", [at.x + 9, 3.2, at.z + 8, at.x, 0.6, at.z]]]
       : [["road", [-78, 2.6, 43.5, 0, 4, 0]], ["road-down", [86, 2.6, 43.5, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.2, 2.6, -4.6, -2.4, 0.8, -13]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],

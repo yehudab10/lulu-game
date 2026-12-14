@@ -503,9 +503,7 @@ function neighbours(G, T, S) {
         G.tri([hx - 0.95, 1.15, hz + 0.65], [hx - 0.95, 1.15, hz - 0.65], [hx - 0.95, 1.56, hz - 0.65], c); G.tri([hx + 0.95, 1.15, hz - 0.65], [hx + 0.95, 1.15, hz + 0.65], [hx + 0.95, 1.56, hz - 0.65], c);
         G.box(hx - 0.3, hx + 0.3, 0.3, 0.9, hz + 0.65, hz + 0.67, "#2a1a12"); G.box(hx - 0.36, hx + 0.36, 0.9, 0.96, hz + 0.65, hz + 0.7, COL.trim);
         G.quad([hx - 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.04, hz + 1.4], [hx - 0.3, 0.04, hz + 1.4], COL.woodLight, true);
-        G.disc(cx + 0.3, 0.03, (z0 + z1) / 2 + 0.9, 2.1, 1.7, COL.dirt, 10, 0.35);          // (pecked bare, as a kept pen is)
-        G.disc(hx, 0.045, hz + 1.9, 0.8, 0.55, COL.straw, 8, 0.3);
-        G.box(x1 - 1.9, x1 - 0.6, 0, 0.2, z1 - 1.5, z1 - 1.1, COL.woodDark); G.box(x1 - 1.82, x1 - 0.68, 0.2, 0.22, z1 - 1.44, z1 - 1.16, COL.straw);
+        G.box(x1 - 1.9, x1 - 0.6, 0, 0.2, z1 - 1.5, z1 - 1.1, COL.woodDark);
         G.prim("cyl12", x0 + 0.9, 0.03, z1 - 0.9, 0, 0.24, 0.07, 0.24, COL.siloDark); G.prim("cyl12", x0 + 0.9, 0.095, z1 - 0.9, 0, 0.2, 0.01, 0.2, "#5a9fd0");
         S.solid.push([hx, hz, 0.95, "building"]);
         const bx = cx + 1.75, bz = z1 + 0.12;                 // the board: on a post just outside the gate

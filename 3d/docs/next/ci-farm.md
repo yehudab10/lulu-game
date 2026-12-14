@@ -191,6 +191,13 @@ showed before. Privacy page + the Apple resubmission doc (step C row, notes for 
 Pictures: `3d/docs/qa/farm-pens-{row,board,close,west,wide}[-upright].png`, `farm-pens-away.png` (two players: B went
 home, A still sees her pen). Checked: `farmrules`, `farm`, `farmmp` (local relay).
 
+**Polish round (same day, the coordinator's review):** an empty pen now reads as free on purpose (grass, the hutch door
+shut, a hand-painted "Free pen · waiting for a neighbour" board); a kept pen has pecked earth, straw by the hutch and
+feed in the tray; the animals keep to the front by the rail and come over when she walks up; at a neighbour's rail the
+camera eases in (her on the left, the pen and its board to her right; from higher and further on an upright phone).
+Pictures: game camera + HUD `farm-pens-{rail,rail-goat,free,pet}[-upright].png`; free camera `farm-pens-{row,close,free}[-upright].png`,
+`farm-pens-{board,west,wide}.png`.
+
 ## Left / ideas (not promised)
 
 - Animal voices are short lines in a bubble + the kit's motion; real moo / baa / cluck SOUNDS would be the next polish.
