@@ -4,7 +4,7 @@
 // camera on foot, the wedding set's camera at the chuppah).
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
-import { bubbleOk, popSrc } from "../../hud.js";
+import { bubbleOk, popSrc, bubbleSpot } from "../../hud.js";
 import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
@@ -128,6 +128,9 @@ export function updateBubbles(dt, camera) {
         const S = sign(), bh = b.bh || (b.bh = b.el.offsetHeight) || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
         const sy = Math.max(60, top, (-_v.y * 0.5 + 0.5) * H);
-        b.el.style.transform = `translate(${x.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`;
+        // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
+        //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
+        const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
+        b.el.style.transform = `translate(${(sp ? sp.x : x).toFixed(1)}px, ${(sp ? sp.y : sy).toFixed(1)}px) translate(-50%, -100%)`;
     }
 }

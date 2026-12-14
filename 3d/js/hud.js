@@ -623,6 +623,39 @@ const maxFull = () => phoneHud() ? 1 : innerWidth * innerHeight >= 1280 * 700 ? 
 export function clearWindow() {
     return innerWidth > innerHeight ? { x0: 0.3, x1: 0.7, y0: 0.4, y1: 1 } : { x0: 0.26, x1: 0.74, y0: 0.36, y1: 0.68 };
 }
+// ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
+// foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
+// objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
+const BUB_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+let bubAt = -1e9, bubRects = [];
+/** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
+export function hudRects() {
+    const now = performance.now();
+    if (now - bubAt < 400 && now >= bubAt) return bubRects;
+    bubAt = now; bubRects = [];
+    for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const cs = getComputedStyle(e);
+        if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
+        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+    }
+    return bubRects;
+}
+/** Keep a bubble (w × h px; x = its centre, y = its BOTTOM edge, where the tail starts) inside the safe area → { x, y }.
+ *  A piece of the top band it would sit under pushes it down below that piece; the prompt / the buttons / the line box
+ *  push it up; the top wins when there is no room for both. tail: the px its tail hangs under y. */
+export function bubbleSpot(x, y, w, h, tail = 10) {
+    const W = innerWidth, Hh = innerHeight, g = 8, hw = Math.min(w / 2, W / 2 - g);
+    x = Math.max(hw + g, Math.min(W - hw - g, x));
+    let top = g, bot = Hh - g - tail;
+    for (const r of hudRects()) {
+        if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
+        if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
+        else if (r.top - tail - 4 < bot && y + tail > r.top - 4) bot = r.top - tail - 4;
+    }
+    return { x, y: Math.max(top + h, Math.min(bot, y)) };
+}
 /** Is the screen point (px) inside the clear window? */
 export function inClearWindow(x, y) { const c = clearWindow(); return x > c.x0 * innerWidth && x < c.x1 * innerWidth && y > c.y0 * innerHeight && y < c.y1 * innerHeight; }
 /** A phone's spot for Lulu's speech bubble (w × h px), OUTSIDE the clear window: the left column, under the top band,

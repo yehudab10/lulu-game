@@ -8,7 +8,7 @@ import { ctx, on, emit, css, MPH } from "../../core/ctx.js";
 import { registerModels, ensureModels, models, cloneWithColors, findNodes } from "../../models.js";
 import { LANES_OURS, LAP } from "../../world.js";
 import { save3d } from "../../core/save.js";
-import { bubbleOk, popSrc } from "../../hud.js";
+import { bubbleOk, popSrc, bubbleSpot } from "../../hud.js";
 import * as A from "../../audio.js";
 
 export const ID = "roadevents";
@@ -237,7 +237,9 @@ export function updateBubbles(dt) {
         const x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * Hh;
         const sc = b.mark ? clamp(30 / dist, 0.55, 1.4) : clamp(26 / dist, 0.7, 1.15);
         b.el.style.opacity = b.t > b.dur - 0.3 ? "0" : "1";
-        b.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${b.mark ? "-50%" : "-100%"}) scale(${sc.toFixed(2)})`;
+        // (ci/polish1: a spoken line keeps to the one safe area every world bubble does — hud.js › bubbleSpot; a ❗ mark is not a line)
+        const bw = b.mark ? 0 : (b.bw || (b.bw = b.el.offsetWidth) || 0), sp = bw ? bubbleSpot(x, y, bw * sc, (b.bh || (b.bh = b.el.offsetHeight) || 30) * sc, 8) : { x, y };
+        b.el.style.transform = `translate(${sp.x.toFixed(1)}px, ${sp.y.toFixed(1)}px) translate(-50%, ${b.mark ? "-50%" : "-100%"}) scale(${sc.toFixed(2)})`;
     }
 }
 

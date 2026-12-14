@@ -261,8 +261,10 @@ export function updateBubbles(camera) {
         // (ci/artpass2: a bubble never sits on the plaque / its bar / the header — it slides down under them)
         const bw = b.el.offsetWidth || 0, bh = b.el.offsetHeight || 0;
         for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
-        b.el.style.left = x + "px";
-        b.el.style.top = Math.min(Hh - 20, y) + "px";
+        // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
+        const sp = bw ? H.bubbleSpot(x, Math.min(Hh - 20, y), bw, bh, 9) : { x, y: Math.min(Hh - 20, y) };
+        b.el.style.left = sp.x + "px";
+        b.el.style.top = sp.y + "px";
     }
 }
 
