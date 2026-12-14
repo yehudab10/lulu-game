@@ -47,6 +47,7 @@ export const SHARED = {
     casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
     phonestore: () => "midwood",                                // 📱 features/phonestore: Kumquat on Kings Hwy (one store; what she buys stays hers)
     petstore: () => (ctx.town && ctx.town.active ? ctx.town.id || "" : null),      // 🐾 features/pets/store: Kvetch & Fetch, one per town (what she adopts + buys stays hers)
+    kollege: () => (ctx.town && ctx.town.active ? ctx.town.id || "" : null),       // 🎓 features/careers/kollege: the Kollege's hall, one per town (her classes, sessions and tuition stay hers)
     hotelLobby: () => "jfk", hotelPlane: () => "jfk",                                    // 🛎️ features/hotel: the TKA Hotel's lobby (one hotel, by JFK)
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)
@@ -114,6 +115,14 @@ function inMine(p, R) {
     return Array.isArray(d) && !!m && Math.hypot(d[0] / 10 - m[0] / 10, d[1] / 10 - m[1] / 10) < DOOR_MATCH;
 }
 
+// ── A SCENE'S CAST, SHARED (golden rule 11; features/careers: a class's professor, a session's child + family) ──
+// A room that stages a scene with people of its own says who is in it right now: `def.shareCast(rt)` → up to 8 rows
+// [who, x×10, z×10, y×10, facing×10, bits] (bits: 1 sit · 2 a hand up · 4 both arms up · 8 walking) — it rides in my
+// extras as d.x.rc. On a friend's screen each row is a puppet in THEIR copy of the room: `def.castOf(who)` → { key,
+// colors, scale } resolves the id locally (ids, not looks or lines, go over the wire). Nothing a puppet does reaches
+// the friend's own room logic.
+const CAST_MAX = 8;
+const validCast = rc => (Array.isArray(rc) ? rc.filter(r => Array.isArray(r) && typeof r[0] === "string" && r[0].length <= 24 && [1, 2, 3, 4, 5].every(k => Number.isFinite(r[k]))).slice(0, CAST_MAX) : []);
 class Mate {
     constructor(uid, rt, p, look) {
         this.uid = uid; this.rt = rt; this.buf = []; this.leaving = 0; this.gone = false; this.emKey = ""; this.em = null; this.key = "";
@@ -202,8 +211,32 @@ class Mate {
             this.tag.sp.visible = dist > 1.6 && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
         }
     }
-    dispose() { this.person.obj.removeFromParent(); if (this.tag) this.tag.dispose(); }
+    /** The people of the scene my friend is in (d.x.rc), as puppets in my copy of the room. */
+    syncCast(rc, dt) {
+        const rt = this.rt, rows = this.leaving > 0 ? [] : validCast(rc), C = this.castMap || (this.castMap = new Map()), seen = new Set();
+        if (!rt.def || !rt.def.castOf) return;
+        for (const r of rows) {
+            const who = r[0]; seen.add(who);
+            let q = C.get(who);
+            if (!q) {
+                let d = null; try { d = rt.def.castOf(who); } catch (e) { d = null; }
+                if (!d || !d.key || !models[d.key]) continue;
+                const person = spawnPerson(d.key, { colors: d.colors || null, scale: d.scale || 1 });
+                person.obj.position.set(r[1] / 10, r[3] / 10, r[2] / 10); person.obj.rotation.y = r[4] / 10;
+                rt.set.add(person.obj);
+                q = { person }; C.set(who, q); STATS.cast++;
+            }
+            const o = q.person.obj, k = Math.min(1, dt * 9), px = o.position.x, pz = o.position.z;
+            o.position.x += (r[1] / 10 - o.position.x) * k; o.position.z += (r[2] / 10 - o.position.z) * k; o.position.y += (r[3] / 10 - o.position.y) * k;
+            turn(o, r[4] / 10, dt, 9);
+            const sp = dt > 0 ? Math.hypot(o.position.x - px, o.position.z - pz) / dt : 0, b = r[5] | 0;
+            q.person.update(dt, { walk: (b & 8) || sp > 0.4 ? Math.max(1.2, Math.min(3, sp)) : 0, sit: !!(b & 1), wave: !!(b & 2), cheer: !!(b & 4) });
+        }
+        for (const [who, q] of C) if (!seen.has(who)) { q.person.obj.removeFromParent(); C.delete(who); }
+    }
+    dispose() { this.person.obj.removeFromParent(); if (this.tag) this.tag.dispose(); if (this.castMap) { for (const q of this.castMap.values()) q.person.obj.removeFromParent(); this.castMap.clear(); } }
 }
+export const STATS = { cast: 0, sentCast: 0 };
 const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 function turn(o, want, dt, rate = 10) { o.rotation.y += wrap(want - o.rotation.y) * Math.min(1, dt * rate); }
 
@@ -223,8 +256,13 @@ export function tick(dt) {
             _a[4] = Math.round(wrap(o.rotation.y) * 100); _a[5] = myBits(R.rt);
             const k = _a.join("|");
             if (k !== M.sent) { M.sent = k; ctx.party.setX("in", _a.slice()); }
+            // (…and the cast of the scene I'm in, if this room stages one)
+            let rc = null;
+            if (R.rt.def.shareCast) { try { rc = validCast(R.rt.def.shareCast(R.rt)); } catch (e) { rc = null; } }
+            const ck = rc && rc.length ? JSON.stringify(rc) : "";
+            if (ck !== (M.sentCast || "")) { M.sentCast = ck; ctx.party.setX("rc", ck ? rc : null); if (ck) STATS.sentCast++; }
         }
-    } else if (M.sent) { M.sent = null; if (ctx.party && ctx.party.setX) ctx.party.setX("in", null); }
+    } else if (M.sent) { M.sent = null; M.sentCast = ""; if (ctx.party && ctx.party.setX) { ctx.party.setX("in", null); ctx.party.setX("rc", null); } }
     // ── a new room (or none): drop the old visitors ──
     const rt = R ? R.rt : null;
     if (rt !== M.rt) { clearMates(); M.rt = rt; M.id = R ? R.id : ""; M.inst = R ? R.inst : ""; M.t = 0; }
@@ -269,6 +307,7 @@ export function tick(dt) {
     for (const [uid, m] of M.mates) {
         if (!here.has(uid) && !m.leaving) { m.leaving = 1.6; emit("together:out", { uid, room: R.id }); }
         m.update(dt, m.mpView || (ctx.party && ctx.party.peer(uid)));
+        if (!m.mpView) { const pp = ctx.party && ctx.party.peer(uid); try { m.syncCast(pp && pp.x ? pp.x.rc : null, dt); } catch (e) { /* a friend's scene never breaks my room */ } }
         if (m.gone) { m.dispose(); M.mates.delete(uid); }
     }
 }
