@@ -47,8 +47,8 @@ module.exports = {
       if (!await at(id, sw)) continue;
       await t.frames(8); n++;
       const L = await lens();
-      if (!(L.out > 0.1) && !L.drive) bad.push      // (over the house's own driveway, beside it: open air — the camera may stand there)
-      (`${id}@${sw}:${L.out}`);
+      // (bad = behind the wall, IN that house: over its driveway or past its side — ≥ 3.5 m along the front from the door — the lens is in open air beside it)
+      if (!(L.out > 0.1) && !L.drive && L.side < 3.5) bad.push(`${id}@${sw}:${L.out}/side ${L.side}/boom ${L.boom}`);
     }
     t.check(`${n} looks back from every third of ${ids.length} front doors: the lens never goes behind the door's wall (${bad.length} bad)`, bad.length === 0, bad.slice(0, 12).join(" "));
   },
