@@ -63,7 +63,7 @@ Object.assign(SHOTS, {
 
 // ── small props ──
 /** A gold star that pops over the child's head and floats up: one independent ask (she counts them for the tally). */
-function star(rt, at) {
+export function star(rt, at) {
     const sh = new THREE.Shape();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = -Math.PI / 2 + i * Math.PI / 5; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: "#FFC93C", emissive: "#FFB300", emissiveIntensity: 0.7, roughness: 0.4, transparent: true }));
@@ -74,7 +74,7 @@ function star(rt, at) {
 }
 /** What the child is playing with when she walks in (a few bright boxes: a line of trains, an easel, dinosaurs, a
  *  xylophone, a tower) — on the rug beside them. */
-function gameProps(rt, game, x, z) {
+export function gameProps(rt, game, x, z) {
     const g = new THREE.Group(); g.name = "Game_" + game;
     const box = (c, w, h, d, px, py, pz, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.y = ry; g.add(m); return m; };
     const cyl = (c, r, h, px, py, pz, rx = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(px, py, pz); m.rotation.x = rx; g.add(m); return m; };
@@ -106,7 +106,7 @@ export function tickLab(rt, dt) {
     }
 }
 /** A person of the room walks along points (his `post` moves him). */
-function walk(rt, rec, pts, speed = 1.6, face = null) {
+export function walk(rt, rec, pts, speed = 1.6, face = null) {
     return new Promise(res => {
         let t = 0, i = 0;
         rec.post = (p, dt) => {
@@ -118,7 +118,7 @@ function walk(rt, rec, pts, speed = 1.6, face = null) {
         };
     });
 }
-const gone = (rt, rec) => { try { rec.p.obj.removeFromParent(); const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); if (rt.byId[rec.id] === rec) delete rt.byId[rec.id]; } catch (e) { /* */ } };
+export const gone = (rt, rec) => { try { rec.p.obj.removeFromParent(); const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1); if (rt.byId[rec.id] === rec) delete rt.byId[rec.id]; } catch (e) { /* */ } };
 const act = (rec, g) => { try { rec && rec.p && rec.p.act && rec.p.act(g); } catch (e) { /* */ } };
 
 INDOOR[ID] = async function session(rt, r, o) {
@@ -328,6 +328,20 @@ function drawClip(st) {
     g.fillStyle = "#8A93A0"; g.beginPath(); g.roundRect(W / 2 - 40, 0, 80, 22, 8); g.fill();
     const INK = "#2B2440", PEN = "#1F4E8C", x0 = 44, w = W - 88;
     g.textBaseline = "middle"; g.textAlign = "left";
+    if (st.saw) {
+        // THE PLAN, page one: what was seen this week (jotted), then the goal in her hand, then the tick
+        g.fillStyle = "#5E35B1"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("THE PLAN · page 1 of 11", x0, 84);
+        g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
+        g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
+        g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Seen this week:", x0, 156);
+        let y = 184; g.fillStyle = "#6B6257"; g.font = "600 17px Fredoka, Arial, sans-serif";
+        for (const t of st.saw) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 5, y, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = "#6B6257"; y = wrap(g, t, x0 + 18, y, w - 18, 21) + 6; }
+        y += 8; g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 12;
+        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0, y + 26 + k * 28); g.lineTo(x0 + w, y + 26 + k * 28); g.stroke(); }
+        if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
+        if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+        return;
+    }
     g.fillStyle = "#00897B"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("SESSION DATA", x0, 84);
     g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
     g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
@@ -360,7 +374,7 @@ function placeClip() {
     Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "11%", top: "1.5%", height: "59vh", transform: "rotate(2deg)" });
 }
 if (typeof addEventListener === "function") addEventListener("resize", placeClip);
-function clip(patch) {
+export function clip(patch) {
     try {
         if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
         if (!CLIP.el) {
@@ -373,7 +387,7 @@ function clip(patch) {
     } catch (e) { /* no document */ }
 }
 /** Where the two of them sit on the rug (side by side, facing the hall: the lens), and the game in front of them. */
-const RUG_KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
+export const RUG_KID = { x: 2.75, z: -3.95 }, HER = { x: 3.65, z: -3.95 }, GAME = { x: 3.2, z: -3.3 };
 const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));

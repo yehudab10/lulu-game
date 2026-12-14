@@ -28,7 +28,7 @@ export const AT = {
     lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
     superSeat: { x: 4.75, z: -4.85, ry: -0.5 }, superTalk: { x: 4.0, z: -4.2 },
     parentSeat: { x: 5.42, z: -3.2, ry: -Math.PI / 2 }, sibling: { x: 5.0, z: -2.75, ry: -2.2 },
-    kid: { x: 3.1, z: -3.75 }, her: { x: 2.55, z: -3.15 },
+    kid: { x: 3.1, z: -3.75 }, her: { x: 2.55, z: -3.15 }, smallChair: { x: 3.95, z: -4.55 },
 };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 /** A seated classmate's lift: the figure lowers itself 0.35 m to sit, which puts its hips on the bench (0.46 m). */
@@ -303,6 +303,7 @@ function build(rt) {
         for (const [x, z] of [[4.0, -3.4], [4.8, -3.4], [4.0, -2.9], [4.8, -2.9]]) box("#F3EBDD", x - 0.03, x + 0.03, 0, 0.46, z - 0.03, z + 0.03);
         const chair = (x, z, c) => { box(c, x - 0.17, x + 0.17, 0.26, 0.3, z - 0.17, z + 0.17); box(c, x - 0.17, x + 0.17, 0.3, 0.62, z - 0.17, z - 0.13); for (const [dx, dz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) box("#F3EBDD", x + dx - 0.02, x + dx + 0.02, 0, 0.26, z + dz - 0.02, z + dz + 0.02); };
         chair(AT.superSeat.x, AT.superSeat.z, "#F28482");
+        chair(AT.smallChair.x, AT.smallChair.z, "#8ECAE6");                 // (the second very small chair: the BCBA's)
         col("labtable", 3.9, 4.9, -3.5, -2.8);
         // the trampoline: a ring, the mat, six short legs, the handle bar
         const T2 = AT.tramp, tr = new THREE.Group(); tr.name = "Trampoline";

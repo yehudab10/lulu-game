@@ -30,6 +30,7 @@ import { lawDebug } from "./lawshift.js";
 import { nightDebug } from "./nightcourt.js";
 import { kollege } from "./kollege/index.js";
 import { sessionDebug } from "./session.js";
+import { bcbaDebug } from "./bcbawork.js";
 import "./work.js";
 import "./apps.js";
 
@@ -61,7 +62,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, law: lawDebug, night: nightDebug, session: sessionDebug, payCareer: EN.payCareer, addSp: EN.addSp,
+        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, law: lawDebug, night: nightDebug, session: sessionDebug, bcba: bcbaDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },
 };

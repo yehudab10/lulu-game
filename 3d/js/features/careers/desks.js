@@ -47,6 +47,7 @@ function wrap(h, r) {
  *  the rest of its gates are said at the desk, one plain line each. */
 function inReach(r) {
     const need = r.need || {}, s = S();
+    if (need.sessions && !s.roles.bt && !(s.school && s.school.certs && s.school.certs.abaCert)) return false;      // (the BCBA: only someone already in the field is offered the exam)
     if (need.lawyerRank) { const a = s.roles.lawyer, p = s.past.lawyer; if (!((a && a.rank >= need.lawyerRank) || (p && p.rank >= need.lawyerRank))) return false; }
     return true;
 }
@@ -89,6 +90,7 @@ async function business(rt, r, o) {
     // (what she must HAVE first is said before what she must give up: nobody quits the bar to find she was two wins short)
     const need = r.need || {};
     if (need.cert && !(s.school && s.school.certs && s.school.certs[need.cert])) { await rt.say(who, r.L.needCert, o); return true; }
+    if (need.sessions && ((s.n && s.n.btSessions) | 0) < need.sessions) { await rt.say(who, r.L.needSessions((s.n && s.n.btSessions) | 0), o); return true; }
     if (need.lawyerRank && !inReach(r)) { await rt.say(who, r.L.needLawyer, o); return true; }
     if (need.wins && ((s.n && s.n.lawWins) | 0) < need.wins) { await rt.say(who, r.L.needWins((s.n && s.n.lawWins) | 0), o); return true; }
     if (need.rung && (K.force.rung != null ? K.force.rung : rungNow()) < need.rung) { await rt.say(who, r.L.needRung, o); return true; }
