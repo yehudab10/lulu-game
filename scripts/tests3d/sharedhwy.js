@@ -241,8 +241,11 @@ async function body(t, pages) {
   await g(`(ctx.traffic.remove(window.__enc), true)`);
   t.check("B: …and gone once A's encounter is over", await B.until(`!(ctx.mp.encDebug() || []).length`, "B: A's encounter puppet gone", 30000));
   // …and ON FOOT too (a delivery while she walks, a robbery): a `source` kind, measured from where she walks
-  await g(`(ctx.mp.showMine("test_cart", { source: () => window.__srcOn && ctx.foot.active ? [{ x: ctx.foot.pos.x + 4, z: ctx.foot.pos.z + 2, h: 0 }] : [], model: "sedan" }), true)`);
-  await B.game(`(ctx.mp.showMine("test_cart", { source: () => [], model: "sedan" }), true)`);
+  const regA = await g(`ctx.mp.showMine("test_cart", { source: () => window.__srcOn && ctx.foot.active ? [{ x: ctx.foot.pos.x + 4, z: ctx.foot.pos.z + 2, h: 0 }] : [], model: "sedan" })`);
+  const regB = await B.game(`ctx.mp.showMine("test_cart", { source: () => [], model: "sedan" })`);
+  // (the table was full at 40 once: the last kinds registered — a careers caller — were silently never shown to anyone)
+  const regN = await g(`import("./js/features/multiplayer/net.js").then(m => [m.ENC_REG.size, m.ENC_MAX])`);
+  t.check("the table of shown kinds has room: every kind the game registers got in, and one more does too (≥ 8 free)", regA === true && regB === true && regN[1] - regN[0] >= 8, JSON.stringify({ regA, regB, regN }));
   await g(`(ctx.foot.start("parked", { noIntro: true }), window.__srcOn = true, true)`);
   await A.until(`ctx.foot.active`, "A on foot", 20000);
   const footSeen = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "test_cart")`, "B: A's on-foot thing drawn", 30000);
