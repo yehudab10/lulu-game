@@ -68,7 +68,9 @@ vec3 npcMove(vec3 p, out mat3 R) {
         // uS = (the turn both thighs share, the knees' bend); standing or mid-stride it is exactly the model's
         float s = clamp(-uS.x / 1.4, 0.0, 1.0), h = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
         vec3 hp = vec3(0.0, pv.y, pv.z), J = vec3(0.0, pv.w, 0.0), q = p - hp;
-        q.y -= 0.07 * s * sp.z;
+        q.y -= 0.13 * s * sp.z;
+        // (seated: the waist comes in to her own, and the cloth lies ON the lap instead of standing round it like a pipe)
+        q.x *= 1.0 - 0.38 * s * (1.0 - h); q.z *= 1.0 - s * (0.38 * (1.0 - h) + 0.45 * h);
         mat3 L = npcRX(uS.y * sp.z * s), T = npcRX(uS.x * h);
         q = T * (L * (q - J) + J) + hp;
         R = mat3(uM[0]) * T * L;
