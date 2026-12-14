@@ -113,7 +113,25 @@ function dress(H) {
     for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
     return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
 }
-function undress() { if (NC.night) { try { NC.night(); } catch (e) { /* */ } NC.night = null; } clearZ(); }
+function undress() { if (NC.night) { try { NC.night(); } catch (e) { /* */ } NC.night = null; } clearZ(); share(null); }
+
+// ── 🌍 a friend watches (golden rule 11): the sitting's cast, shared ──
+// The sitting is a set scene, not a room, so together/rooms.js's room cast can't carry it: it rides in its own snapshot
+// extra, d.x.nc = { z: her town, r: rows } — the same rows as rooms.js › shareCast ([who, x×10, z×10, y×10, facing×10,
+// bits]), ids and poses only, never lines. who: "lulu" · "bailiff" · "p:<claim>" / "d:<claim>". bits: 8 walking ·
+// 4 cheering · 128 a face in a hand · 16 asleep (the bailiff) · 32 the gavel up · 64 the gavel down (hers).
+// A friend in that courthouse's lobby gets "👀 Watch Night Court" at 2B (nightwatch.js): her own copy of the night
+// courtroom with these people in it.
+const SHARE = { t: 0, last: "" };
+function share(rows) {
+    const on = !!(ctx.party && ctx.party.active && ctx.party.setX);
+    const v = on && rows ? { z: ctx.town && ctx.town.active ? ctx.town.id || "" : "", r: rows } : null;
+    const k = v ? JSON.stringify(v) : "";
+    if (k === SHARE.last) return;
+    SHARE.last = k;
+    try { if (ctx.party && ctx.party.setX) ctx.party.setX("nc", v); } catch (e) { /* */ }
+}
+const row = (who, o, bits) => [who, Math.round(o.position.x * 10), Math.round(o.position.z * 10), Math.round(o.position.y * 10), Math.round(Math.atan2(Math.sin(o.rotation.y), Math.cos(o.rotation.y)) * 10), bits | 0];
 on("state", e => { if (e && e.from === "placesHearing") undress(); });
 
 // ── the bailiff's z's (he sleeps on his feet between claims) ──
@@ -206,7 +224,7 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ease = k => k * k 
 /** Her sitting as one Courtroom-2B "case" (courts.js › addCase): one scene, three claims. */
 function caseDef(calls, dice, onDone) {
     const L = JUDGE.L, res = [];
-    let view = "seat", M = [], asleep = true, party = { p: null, d: null }, pose = { p: {}, d: {} };
+    let view = "seat", M = [], asleep = true, party = { p: null, d: null }, pose = { p: {}, d: {} }, cur = "";
     // the gavel: `gv.t` < 0 = at rest in her hand · else the seconds into a blow (up → down → held down till `gv.held` clears → back)
     const gv = { t: -1, hit: false, held: false, back: 0, obj: null, eyes: null, onHit: null };
     /** Bring the gavel down once; resolves when it lands. `hold`: it stays down on the block until release(). */
@@ -225,6 +243,7 @@ function caseDef(calls, dice, onDone) {
 
     async function claim(H, api, call, n) {
         const C = H.C, P = call.p, D = call.d, PN = P.who.toUpperCase(), DN = D.who.toUpperCase();
+        cur = call.id;
         // the bailiff wakes and calls it
         NC.beat = "call"; cut(H, api, n === 0 ? "room" : "bailiff");
         if (n === 0) { await pause(1.8); live(); await held("room"); cut(H, api, "bailiff"); }
@@ -385,17 +404,32 @@ function caseDef(calls, dice, onDone) {
                 }
             }
             for (const k of ["p", "d"]) { const q = party[k]; if (q && q.update && !M.some(m => m.p === q)) q.update(dt, Object.assign({ talk: H.speaker === k }, pose[k])); }
+            // 🌍 (10 a second, and only what changed: her friends' copies of the room)
+            if ((SHARE.t -= dt) <= 0) {
+                SHARE.t = 0.1;
+                if (ctx.party && ctx.party.active) {
+                    const rows = [];
+                    try {
+                        rows.push(row("lulu", me.obj, gv.t < 0 ? 0 : gv.t < GAVEL.up ? 32 : 64));
+                        if (b && b.obj) rows.push(row("bailiff", b.obj, NC.nod > 0.5 ? 16 : 0));
+                        for (const k of ["p", "d"]) { const q = party[k]; if (q && q.obj && q.obj.parent && cur) rows.push(row(k + ":" + cur, q.obj, (M.some(m => m.p === q) ? 8 : 0) | (pose[k].cheer ? 4 : 0) | (pose[k].facepalm ? 128 : 0))); }
+                    } catch (e) { /* */ }
+                    share(rows);
+                } else share(null);
+            }
         },
         shot: () => (SHOTS[view] || SHOTS.seat)(),
-        done() { for (const m of M.splice(0)) m.done(); const f = gv.onHit; gv.onHit = null; if (f) f(); onDone(res.slice()); },
+        done() { share(null); for (const m of M.splice(0)) m.done(); const f = gv.onHit; gv.onHit = null; if (f) f(); onDone(res.slice()); },
     };
 }
 
 /** THE DAY'S DOCKET: every claim, in an order that belongs to the real day; the day's first sitting hears the first
- *  three, the second the next three — no claim twice in a sitting or in a day (the engine's own draw could repeat one). */
+ *  three, the second the next three — no claim twice in a sitting or in a day (the engine's own draw could repeat one).
+ *  A claim with `months` (the snowman, the shovelled spot: Dec–Feb; the leaf blower: Oct–Dec) is on it only then. */
 export function docket(r, dayKey, k) {
     const d = R.rng([...String(dayKey)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0x9c0f) || 1);
-    const ids = r.calls.map(c => c.id);
+    const mo = +String(dayKey).split("-")[1] || 0;       // the real month (rules' dayKeyOf: "Y-M-D")
+    const ids = r.calls.filter(c => !c.months || !mo || c.months.includes(mo)).map(c => c.id);   // the snow + leaf claims only in season
     for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
     const n = 3, at = (Math.max(0, k | 0) * n) % Math.max(1, ids.length - n + 1);
     return ids.slice(at, at + n);
@@ -430,4 +464,6 @@ function settle() {
 }
 on("interior:enter", e => { if (e && e.id === "courthouse" && NC.pending) setTimeout(settle, 600); });
 
-export const nightDebug = { NC, SHOTS, caseDef, settle, undress };
+export const nightDebug = { NC, SHOTS, caseDef, settle, undress, docket, SHARE };
+/** For nightwatch.js (a friend's copy of the room): the night dressing, the gavel, the bailiff's lids, her arms. */
+export const NIGHT = { dress, undress: () => { if (NC.night) { try { NC.night(); } catch (e) { /* */ } NC.night = null; } clearZ(); }, gavelFor, lids, poseBone, ARM, MODEL, SHOTS, BENCH, tickZ, mix, ease };

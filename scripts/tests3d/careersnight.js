@@ -62,6 +62,14 @@ module.exports = {
 
     if (!await inLobby()) return;
     t.check("👩‍⚖️ the judge's stage is on in this test", await g(`${C}.stage("judge") === true`));
+    await step("the docket by the real calendar", async () => {
+      // forced dates in + out of season: the snowman + the shovelled spot Dec–Feb, the leaf blower Oct–Dec; a day's two
+      // sittings never hear the same claim
+      const dk = await g(`(() => { const dk = ${D}.night.docket, r = ${D}.ROLES.judge || [].concat(${D}.ROLES).find(x => x && x.id === "judge"); const out = {}; for (const [key, y, m] of [["dec", 2026, 12], ["jan", 2027, 1], ["jul", 2027, 7], ["oct", 2026, 10], ["mar", 2027, 3]]) { const seen = []; let rep = 0; for (let d = 1; d <= 28; d++) { const a = dk(r, y + "-" + m + "-" + d, 0), b = dk(r, y + "-" + m + "-" + d, 1); if (new Set(a.concat(b)).size !== 6) rep++; seen.push(...a, ...b); } out[key] = { rep, snow: seen.includes("snowman"), chair: seen.includes("chair"), blower: seen.includes("blower") }; } return out; })()`);
+      t.check(`the docket follows the real calendar, never twice in a day — ${JSON.stringify(dk)}`, dk && Object.values(dk).every(v => v.rep === 0)
+        && dk.dec.snow && dk.dec.chair && dk.dec.blower && dk.jan.snow && dk.jan.chair && !dk.jan.blower
+        && !dk.jul.snow && !dk.jul.chair && !dk.jul.blower && dk.oct.blower && !dk.oct.snow && !dk.oct.chair && !dk.mar.snow && !dk.mar.blower);
+    });
     // (a typed line is read once it is fully out)
     const dlgText = async () => { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) m.dialogFastForward(); return true; })`); await t.frames(3); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
     // the line said after a pick (the menu has closed, a plain line is up)

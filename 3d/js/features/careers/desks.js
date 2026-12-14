@@ -32,7 +32,8 @@ on("interior:enter", e => {
 // pane's plane (the glass is a hairline, the board is above the frame); upright, from further back on her side (both of
 // them fit a narrow screen; the board reads as a sign). Both are turned a little to the lens, as on a stage. A post-step
 // after the room's cameras (a `hud` hook, like the clerk's window shot): nothing to put back but the clerk's facing.
-export const DESK = { shot: null, at: { courthouse: { z: -2.005 } } };
+// (the frame: [out to the side, eye height, how far onto her side of the pane, look-at height, lens] upright / sideways)
+export const DESK = { shot: null, at: { courthouse: { z: -2.005 } }, up: [5.5, 2.0, 0.8, 1.15, 54], wide: [3.1, 1.5, 0, 0.85, 44] };
 const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
 const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
 hook("hud", dt => {
@@ -44,13 +45,13 @@ hook("hud", dt => {
     if (!cam) return;
     const up = innerHeight > innerWidth, L = me.position, C = po.position, mx = (L.x + C.x) / 2, mz = (L.z + C.z) / 2;
     const sx = mx < 0 ? 1 : -1, hers = Math.sign(L.z - sh.z) || 1;
-    if (up) { _eye.set(mx + sx * 5.5, 2.0, sh.z + hers * 0.8); _at.set(mx, 1.15, mz); }
-    else { _eye.set(mx + sx * 3.1, 1.5, sh.z); _at.set(mx, 0.85, sh.z); }      // (looking a little down: the board stays above the frame, the faces above the box)
+    const F = up ? DESK.up : DESK.wide;
+    _eye.set(mx + sx * F[0], F[1], sh.z + hers * F[2]); _at.set(mx, F[3], up ? mz : sh.z);      // (sideways looking a little down: the board stays above the frame, the faces above the box)
     sh.k = Math.min(1, sh.k + dt * 2.4);
     const e = sh.k * sh.k * (3 - 2 * sh.k);
     if (e >= 1) cam.position.copy(_eye); else cam.position.lerp(_eye, e);
     cam.lookAt(_at);
-    if (cam.isPerspectiveCamera) { const f = up ? 54 : 44; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
+    if (cam.isPerspectiveCamera) { const f = F[4]; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
     // each faces the other, cheated toward the lens
     const turn = (o, to, max) => { const base = Math.atan2(to.x - o.position.x, to.z - o.position.z), lens = Math.atan2(_eye.x - o.position.x, _eye.z - o.position.z); o.rotation.y = base + Math.max(-max, Math.min(max, wrapPi(lens - base))) * e; };
     turn(me, C, 0.7); turn(po, L, 0.65);

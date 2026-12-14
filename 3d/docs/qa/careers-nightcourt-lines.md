@@ -1,6 +1,6 @@
 # Night Court — every line (roles/judge.js · nightcourt.js)
 
-She sits as the judge. A sitting is THREE small claims between the game's own people (never a player), in the courtroom dressed for the night. Pay by rank 110–140 · 140–180 · 170–220 · 200–260, inside the 500-a-day career cap; two sittings a real day. The bench test costs 200 (a sink). 12 claims; a day's two sittings never hear the same claim (the day's docket: nightcourt.js › docket).
+She sits as the judge. A sitting is THREE small claims between the game's own people (never a player), in the courtroom dressed for the night. Pay by rank 110–140 · 140–180 · 170–220 · 200–260 (rank 5, Chief Judge, is paid as rank 4: 200–260 — the plan has four bands for five ranks; the top rank's reward is the portrait, not more coins), inside the 500-a-day career cap; two sittings a real day. The bench test costs 200 (a sink). 12 claims; a day's two sittings never hear the same claim (the day's docket: nightcourt.js › docket). Three are SEASONAL, by the real calendar: the snowman (Grossman v. Birnbaum) and the shovelled spot (Katz v. The Neighbour, "till the thaw") December–February only, the leaf blower (Blau v. Pincus) October–December only — so 9 to 12 claims are on a day's docket, always enough for two sittings of three.
 
 Not in this landing: an envelope / bribery path, ruling on another player.
 
@@ -107,7 +107,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
   - ○ 💸 He pays $18 and says sorry twice. → THE PIZZA MAN: Sorry. Sorry. That's twice. For a pie she ATE.
   - ✘ 🧊 The pie is guilty. Lock up the pie. → THE BAILIFF: Your Honor… there's no pie. She ate the pie.
 
-### 🍂 Blau v. Pincus
+### 🍂 Blau v. Pincus (October–December)
 
 - THE BAILIFF: Blau versus Pincus. A leaf blower. Six in the morning. Every day since the leaves fell.
 - MRS. BLAU: Six o'clock, Your Honor. The birds aren't up. The BIRDS.
@@ -125,7 +125,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
   - ○ 🚫 The leaf blower is banned. For ever. → MR. PINCUS: For EVER? It was a gift. From my brother.
   - ✘ 🌳 Cut down the tree. → THE BAILIFF: Your Honor, the tree isn't on the docket.
 
-### 🪑 Katz v. The Neighbour
+### 🪑 Katz v. The Neighbour (December–February)
 
 - THE BAILIFF: Katz versus the neighbour. One kitchen chair, saving a parking spot. He moved the chair. Now a leg is loose.
 - MRS. KATZ: That chair was my mother's, Your Honor. It had four good legs. He THREW it.
@@ -181,12 +181,12 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 
 ### ☂️ Shimmy v. The Mailman
 
-- THE BAILIFF: Shimmy versus the mailman. One umbrella, lent in the rain. In March. It's December.
+- THE BAILIFF: Shimmy versus the mailman. One umbrella, lent in the rain. Nine months ago.
 - SHIMMY: A black umbrella, Your Honor. Wooden handle. I LENT it. Lent means back.
 - THE MAILMAN: I have eleven black umbrellas, Your Honor. People hand them to me. I don't know which is whose.
 - a question for Shimmy:
   - ✔ 🔎 "How would you know yours?" → "My name's inside. In marker. My mother wrote it."
-  - ○ 🌧️ "Was it raining hard?" → "It was March, Your Honor."
+  - ○ 🌧️ "Was it raining hard?" → "It was raining sideways, Your Honor."
   - ✘ ☂️ "Why lend it at all?" → "He's the MAILMAN. He was getting wet."
 - a question for The mailman:
   - ✔ 🎒 "Are the eleven in your truck tonight?" → "…All eleven. I could look inside them. I never looked inside them."
@@ -251,7 +251,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
   - ○ 💸 He buys her twelve pairs. → THE LAUNDROMAT MAN: Twelve PAIRS? She lost a half!
   - ✘ 🧦 The other sock is seized, to match. → THE BAILIFF: Now she has none, Your Honor. That's… even. I suppose.
 
-### ⛄ Grossman v. Birnbaum
+### ⛄ Grossman v. Birnbaum (December–February)
 
 - THE BAILIFF: Grossman versus Birnbaum. One snowman, on the property line. It's wearing his hat.
 - MR. GROSSMAN: That's my good hat, Your Honor. I know my hat. It's on a snowman.
