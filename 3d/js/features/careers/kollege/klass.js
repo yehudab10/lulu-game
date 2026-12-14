@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { ctx, hook, on } from "../../../core/ctx.js";
 import { ui } from "../../../core/uisfx.js";
 import { CLASSES, PROFS, WHISPERS, L } from "./data.js";
-import { AT, SEAT_Y } from "./room.js";
+import { AT, SEAT_Y, GRAPH } from "./room.js";
 
 export const KL = { on: false, shot: null, cls: null, beat: "", force: {}, stats: { classes: 0, whispers: 0, slides: 0, bubbles: 0, paddles: 0 }, last: null };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
@@ -22,7 +22,7 @@ const luluAct = (rt, g) => { try { rt.lulu.act(g); } catch (e) { /* */ } };
 
 // ── the shots (eye, look-at, lens) — sideways the dialogue box covers the bottom, so they look a little down ──
 const up = () => innerHeight > innerWidth;
-const SHOTS = {
+export const SHOTS = {
     // from the back corner over the class: heads, the screen, him at the lectern — her seat in the middle of it
     room: () => (up() ? [[-1.7, 3.0, -5.3], [0.2, 1.0, 4.6], 62] : [[-4.6, 2.7, -2.6], [0.6, 1.35, 5.6], 50]),
     // the screen, with him beside it reading it
@@ -35,7 +35,7 @@ const SHOTS = {
     //  three-quarters to the lens — the wall on their RIGHT: the hand that goes up is the near one)
     faces: () => (up() ? [[-5.3, 2.1, 3.7], [0.5, 1.05, 0.4], 70] : [[-5.4, 1.85, 3.4], [0.7, 0.8, 0.5], 50]),
     // her at the chalkboard, from the side: her arm, the graph, him watching
-    board: () => (up() ? [[0.3, 1.95, 0.7], [0.0, 1.9, 5.86], 64] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
+    board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
@@ -82,7 +82,7 @@ export function raise(rec, on2) {
 }
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
-function bubbles(rt, x, y, z, n = 11) {
+export function bubbles(rt, x, y, z, n = 11) {
     const list = [], shine = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.9 });
     for (let i = 0; i < n; i++) {
         // a thin clear skin in a soap colour, a bright rim (its back faces, a little bigger) and a glint
@@ -179,7 +179,7 @@ export async function runClass(rt, id) {
             try { prof.p.face(AT.board.x + 1.2, AT.board.z, 1, 99); } catch (e) { /* */ }
             act(prof, "point");
             if (i === 1) { luluAct(rt, "write"); }
-            await say(P.name, `"${s.title}." ${s.lines.join(" ").replace(/\s+/g, " ")}`, PO());
+            await say(P.name, s.say || `${s.title}.`, PO());
             if (rt.disposed) return null;
         }
         try { prof.p.face(AT.prof.x, 0, 1, 99); } catch (e) { /* */ }
@@ -202,6 +202,7 @@ export async function runClass(rt, id) {
                 shot(rt, "faces");
                 const upNow = ms.filter((_, i) => (i + k) % 2 === 0);          // (half the room knows; a different half each time)
                 for (const x of upNow) raise(x, true);
+                await wait(rt, 0.7);                           // (hands go UP before his question is: a figure's pose doesn't change under a line)
                 const o = await answer(r, k);
                 if (rt.disposed) return null;
                 rt.luluPose = { sit: true, wave: true }; shot(rt, "her");
@@ -220,10 +221,13 @@ export async function runClass(rt, id) {
             d.graph = { title: C.board.title, days: C.board.days, max: C.board.max, dots: [] }; d.board.redraw(); d.screenTo = 0;
             sit(rt, false); me.obj.position.set(AT.aisle.x, 0, AT.aisle.z);
             shot(rt, "board");
-            await goTo(rt, AT.boardStand.x, AT.boardStand.z, 0.5);
-            rt.faceTo = { x: AT.boardStand.x + 0.9, z: AT.board.z + 0.6 };          // (three-quarters to the graph on her left)
+            // (she stands at the dot she's about to plot: a step along the board each time, her arm to it)
+            const dotX = k => AT.board.x + (0.5 - (GRAPH.x0 + (GRAPH.x1 - GRAPH.x0) * (k + 0.5) / C.board.days.length)) * AT.board.w;
+            await goTo(rt, dotX(0) - 0.5, AT.boardStand.z, 0.5);
             for (const [k, r] of C.rounds.entries()) {
                 KL.beat = "plot" + (k + 1);
+                if (k) { rt.faceTo = null; await goTo(rt, dotX(k) - 0.5, AT.boardStand.z, 0.5); }
+                rt.faceTo = { x: dotX(k) + 0.2, z: AT.board.z + 0.5 };               // (three-quarters to the board, toward the dot)
                 const o = await answer(r, k);
                 if (rt.disposed) return null;
                 luluAct(rt, "reach"); try { ui("pick"); } catch (e) { /* */ }

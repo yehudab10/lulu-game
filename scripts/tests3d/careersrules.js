@@ -265,7 +265,7 @@ module.exports = {
       t.check("the Kollege has a switch of its own (a boolean in the source)", typeof D.SWITCH.kollege === "boolean");
       const KINDS = ["hand", "board", "practice", "paddle"];
       const rowsOk = Object.values(KD.PROGRAMMES).every(P => P.tuition > 0 && P.classes.length >= 3 && P.classes.every(c => KD.CLASSES[c] && KD.CLASSES[c].prog === P.id) && P.diploma.length === 3);
-      const classOk = Object.values(KD.CLASSES).every(C => KD.PROFS[C.prof] && KINDS.includes(C.kind) && C.slides.length === 3 && C.slides.every(s => s.title && s.lines.length >= 3 && s.lines.length <= 4)
+      const classOk = Object.values(KD.CLASSES).every(C => KD.PROFS[C.prof] && KINDS.includes(C.kind) && C.slides.length === 3 && C.slides.every(s => s.title && s.say && s.lines.length >= 3 && s.lines.length <= 4)
         && C.rounds.length === 3 && C.rounds.every(r => r.opts.filter(o => o[1]).length === 1 && r.yes && r.no) && C.close.A && C.close.B && C.close.F && (C.kind !== "board" || C.board.data.length === 3));
       t.check(`a programme is a DATA ROW (tuition, its classes, the diploma's words); a class is data (3 slides, one of ${KINDS.length} kinds, 3 rounds with ONE right answer each)`, rowsOk && classOk);
       const S = KR.cleanSchool(null), P = KD.PROGRAMMES.abaCert, d0 = new Date(2026, 11, 14, 12).getTime();

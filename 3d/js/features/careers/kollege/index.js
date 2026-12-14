@@ -118,6 +118,15 @@ HOOKS.build.push(rt => {
     rt.hot({ id: "seat", x: AT.aisle.x, z: AT.aisle.z, r: 1.15, enabled: () => !KL.on,
         label: () => { const id = classNow(); return id ? L.seat(CLASSES[id].name) : L.seatNone; }, action: rt2 => seat(rt2) });
 });
+// Mrs. Adler, the supervisor, on her very small chair in the Learning Lab (the technician's desk: ../desks.js wraps her ✋
+// with the job's row when that role is live; her own small talk is this)
+const ADLER = ["I'm supervising. From here. This is the chair they gave me.", "The plan is eleven pages. I wrote it. I'm sorry.", "The tablet's syncing. Don't touch it. Don't look at it.", "If you're not sure, ask me. That's what the small chair is for."];
+HOOKS.build.push(rt => {
+    rt.person("super", "npcWoman", AT.superSeat, { name: "Mrs. Adler", colors: { Top: "#6A4C93", Bottom: "#2F2F36", Hair: "#8D6E63" }, pose: { sit: true }, faceLulu: false, collide: false, y: -0.14 });      // (the chair's seat is 0.3 m up: a very small chair)
+    let said = 0;
+    rt.hot({ id: "super", x: AT.superTalk.x, z: AT.superTalk.z, who: "super", r: 1.25, label: "🧩 Talk to Mrs. Adler",
+        action: rt2 => rt2.say("Mrs. Adler", ADLER[said++ % ADLER.length], { person: rt2.byId.super, emoji: "🧩", color: "#00897B" }) });
+});
 HOOKS.tick.push((rt, dt) => { tickRoom(rt, dt); tickMates(rt, dt); });
 
 export const kollege = {

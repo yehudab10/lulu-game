@@ -83,15 +83,20 @@ async function ceremony({ prog, sp }) {
     const face = Math.atan2(sp.nx, sp.nz);
     // (clear of the walk's lamp post and the tree rows: a few steps in from the gate; the Registrar a step to her side so
     //  the lens — on the other side — has both their faces)
-    const her = at(0, 5.5), regAt = at(0.6, 3.3);
+    // (west of the walk — its lamp post stays out of the picture — the two of them a step apart ALONG the street, each
+    //  turned three-quarters to the lens: both faces, and the scroll changing hands between them)
+    const U0 = -2.3, her = at(U0 - 0.62, 5.5), regAt = at(U0 + 0.72, 5.5);
+    const lens = at(U0 + 0.05, 1.2);
     R.her = her; R.face = face;
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
-    const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, Math.atan2(her.x - regAt.x, her.z - regAt.z), "the Registrar");
-    R.regAt = regAt;
+    const cheat = (from, to) => { const a = Math.atan2(to.x - from.x, to.z - from.z), b = Math.atan2(lens.x - from.x, lens.z - from.z); let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * 0.62; };
+    const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, cheat(regAt, her), "the Registrar");
+    R.regYaw = reg.p.obj.rotation.y;
+    R.regAt = regAt; R.lens = lens; R.herYaw = cheat(her, regAt); R.mid = at(U0 + 0.05, 5.5);
     R.reg = reg;
     const dip = scroll(); (reg.p.limbs && reg.p.limbs.Arm_R ? reg.p.limbs.Arm_R : reg.p.obj).add(dip); dip.position.set(0, -0.46, 0.06); R.dip = dip;
     [0, 1, 3, 5].forEach((mi, k) => {
-        const m = MATES[mi], q = at((k - 1.5) * 1.15, 7.3 + (k % 2) * 0.25);
+        const m = MATES[mi], q = at(U0 + (k - 1.5) * 1.2, 7.4 + (k % 2) * 0.25);
         const rec = add(MODEL[m.cast] || MODEL.man, m.colors, q, face, m.who);
         rec.mate = true; R.caps.push({ rec, cap: wear(rec.p, cap()) });
     });
@@ -108,7 +113,7 @@ async function ceremony({ prog, sp }) {
                 else { const v = Math.min(m, 2.4 * dt); o.position.x += dx / m * v; o.position.z += dz / m * v; me.face(o.position.x + dx, o.position.z + dz, dt, 10); me.update(dt, { walk: 2.4 }); }
             } else {
                 // (turned to the Registrar — toward the street, so toward the lens — eased, then held)
-                { const want = Math.atan2(regAt.x - o.position.x, regAt.z - o.position.z); let d = want - o.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; o.rotation.y += d * Math.min(1, dt * 8); if ("h" in F) F.h = o.rotation.y; }
+                { const want = R.herYaw; let d = want - o.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; o.rotation.y += d * Math.min(1, dt * 8); if ("h" in F) F.h = o.rotation.y; }
                 me.update(dt, { talk: false, cheer: !!R.cheer });
             }
             F.pos.set(o.position.x, 0, o.position.z);
@@ -176,10 +181,12 @@ on("boot", () => {
         const R = GR.run;
         if (!R || !R.her) return null;
         // from the street side, a little to her left: her and the Registrar in front, the row of caps behind, the library
+        // from the street, square on to the pair: both faces three-quarters, the row of caps behind, the library; for
+        // the caps the lens drops and looks up — the sky
         const up = innerHeight > innerWidth, sp = R.sp, caps = GR.beat === "caps";
-        const u = up ? -1.5 : -1.9, out = up ? 4.4 : 4.7;
-        _from.set(R.her.x + sp.ux * u + sp.nx * out, caps ? 1.45 : up ? 1.95 : 1.7, R.her.z + sp.uz * u + sp.nz * out);
-        _look.set(R.her.x + sp.ux * 0.45 + sp.nx * 0.4, caps ? 2.2 : up ? 1.4 : 1.1, R.her.z + sp.uz * 0.45 + sp.nz * 0.4);
+        const out = up ? 5.3 : 4.2;
+        _from.set(R.mid.x + sp.nx * out, caps ? 1.3 : up ? 1.75 : 1.55, R.mid.z + sp.nz * out);
+        _look.set(R.mid.x, caps ? 2.35 : up ? 1.35 : 1.15, R.mid.z);
         return { from: _from, look: _look, fov: up ? 62 : 46, rate: 3 };
     });
 });
@@ -190,6 +197,9 @@ function tick(dt) {
         const o = Object.assign({ talk: x === R.reg && ctx.dialogOpen }, x.pose || {});
         try { x.p.update(dt, o); } catch (e) { /* */ }
     }
+    // (the talk camera turns whoever is speaking square to her — this scene is staged three-quarters to OUR lens: held)
+    // (…and she leans in a few degrees over the scroll: the talk camera leaves a leaning figure's heading alone)
+    if (R.reg && R.regYaw != null) { R.reg.p.obj.rotation.y = R.regYaw; R.reg.p.obj.rotation.x = 0.07; }
     for (const f of R.fly) {
         f.t += dt; if (f.t < 0) continue;
         const T = 1.7, k = Math.min(1, f.t / T);

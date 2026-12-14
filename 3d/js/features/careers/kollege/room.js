@@ -23,11 +23,16 @@ export const AT = {
     prof: { x: 2.7, z: 4.95, ry: Math.PI }, lectern: { x: 3.55, z: 4.55 },
     boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
+    // THE LEARNING LAB: the corner right of the door (x 1.3 … 5.8, z −5.5 … −2.5) — a rug, a trampoline, the toy shelf,
+    // a small table, the supervisor's very small chair; the waiting bench along the wall is where a parent hovers
+    lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
+    superSeat: { x: 4.75, z: -4.85, ry: -0.5 }, superTalk: { x: 4.0, z: -4.2 },
+    parentSeat: { x: 5.42, z: -3.2, ry: -Math.PI / 2 }, sibling: { x: 5.0, z: -2.75, ry: -2.2 },
+    kid: { x: 3.1, z: -3.75 }, her: { x: 2.55, z: -3.15 },
 };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
-/** A seated classmate's lift: these figures don't lower themselves to sit (their legs only go forward), so the figure
- *  goes DOWN until its hips are on the bench (0.46 m) — at 0 they hover at standing height behind their desks. */
-export const SEAT_Y = -0.3;
+/** A seated classmate's lift: the figure lowers itself 0.35 m to sit, which puts its hips on the bench (0.46 m). */
+export const SEAT_Y = 0.02;
 
 function roomKit() {
     const g = new THREE.Group(); g.name = "KollegeRoomKit";
@@ -107,6 +112,8 @@ export function drawSlide(g, w, h, s) {
     g.fillStyle = "#9A93AD"; g.font = `600 ${h * 0.04}px Fredoka, Arial, sans-serif`; g.textAlign = "right";
     g.fillText(`slide ${s.n} of ${s.of + 6} · do not photograph`, w * 0.97, h * 0.945);
 }
+/** Where the graph sits on the chalkboard's canvas (0 … 1 across): klass.js stands her at the dot she's plotting. */
+export const GRAPH = { x0: 0.37, x1: 0.61 };
 /** The chalkboard: empty (an old half-wiped lesson), or the graph she's plotting. st = { title, days, max, dots: [{ v, ok }] } */
 export function drawBoard(g, w, h, st) {
     g.fillStyle = "#234A3C"; g.fillRect(0, 0, w, h);
@@ -120,7 +127,7 @@ export function drawBoard(g, w, h, st) {
     }
     // (the graph is drawn where she stands, not across the whole board: canvas 0.30 … 0.60 = the two metres to her left)
     g.fillStyle = "rgba(243,240,228,0.35)"; g.font = `700 ${h * 0.06}px Fredoka, Arial, sans-serif`; g.textAlign = "left"; g.fillText("DO NOT ERASE", w * 0.04, h * 0.1);
-    const x0 = w * 0.33, x1 = w * 0.6, y0 = h * 0.8, y1 = h * 0.24;
+    const x0 = w * GRAPH.x0, x1 = w * GRAPH.x1, y0 = h * 0.8, y1 = h * 0.24;
     g.strokeStyle = chalk; g.lineWidth = h * 0.014; g.beginPath(); g.moveTo(x0, y1 - h * 0.04); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
     g.fillStyle = chalk; g.textAlign = "center"; g.font = `800 ${h * 0.075}px Fredoka, Arial, sans-serif`;
     g.fillText(st.title, (x0 + x1) / 2, h * 0.1);
@@ -272,7 +279,49 @@ function build(rt) {
     col("table", T.x - 1.05, T.x + 1.05, T.z, T.z + 0.65);
     // (the Registrar's counter is part of the room to the camera, like a wall: a counter that fades away leaves her standing
     //  in the open with nothing between them)
-    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter" || name === "table");      // (…and the front table: the practice is played ON it)
+    // ── THE LEARNING LAB (the technician's sessions: ../session.js) ──
+    {
+        const Lb = AT.rug, RUG = ["#F4A261", "#E9C46A", "#2A9D8F", "#8ECAE6"];
+        // the rug: rings of colour (flat discs, a hair apart so they don't fight)
+        RUG.forEach((c, k) => { const m = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(Lb.r * (1 - k * 0.22), Lb.r * (1 - k * 0.22), 0.012, 28)), M(c)); m.position.set(Lb.x, 0.008 + k * 0.004, Lb.z); rt.add(m); });
+        // a low picket fence round the corner with a gap to walk in by, the sign on the wall
+        grp = "labfence";
+        for (let x = 1.25; x <= 5.2; x += 0.33) { if (x > 2.3 && x < 3.5) continue; box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(x * 3) % 4], x - 0.05, x + 0.05, 0, 0.5, -2.5, -2.44); }
+        box("#FFFDF5", 1.2, 2.3, 0.3, 0.36, -2.5, -2.46); box("#FFFDF5", 3.5, 5.25, 0.3, 0.36, -2.5, -2.46);
+        for (let z = -5.3; z <= -2.6; z += 0.33) box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(-z * 3) % 4], 1.22, 1.28, 0, 0.5, z - 0.05, z + 0.05);
+        box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -5.35, -2.5);
+        col("labfenceA", 1.15, 2.3, -2.56, -2.38); col("labfenceB", 3.5, 5.3, -2.56, -2.38); col("labfenceC", 1.15, 1.33, -5.5, -2.45);
+        // the toy shelf along the door wall: cubbies with bins
+        grp = "labshelf";
+        const sx = AT.shelf.x;
+        box("#F3EBDD", sx - 1.1, sx + 1.1, 0, 1.0, -5.62, -5.3); box("#E7DCC6", sx - 1.14, sx + 1.14, 1.0, 1.05, -5.64, -5.26);
+        for (let k = 0; k < 4; k++) for (let r = 0; r < 2; r++) box(["#E76F51", "#2A9D8F", "#E9C46A", "#457B9D", "#F28482", "#84A59D", "#F6BD60", "#8ECAE6"][k + r * 4], sx - 1.02 + k * 0.52, sx - 0.56 + k * 0.52, 0.08 + r * 0.48, 0.4 + r * 0.48, -5.34, -5.26);
+        col("labshelf", sx - 1.2, sx + 1.2, -5.7, -5.22);
+        // the small table + two small chairs, the supervisor's chair (also small)
+        grp = "labtable";
+        box("#8ECAE6", 3.95, 4.85, 0.46, 0.5, -3.45, -2.85);
+        for (const [x, z] of [[4.0, -3.4], [4.8, -3.4], [4.0, -2.9], [4.8, -2.9]]) box("#F3EBDD", x - 0.03, x + 0.03, 0, 0.46, z - 0.03, z + 0.03);
+        const chair = (x, z, c) => { box(c, x - 0.17, x + 0.17, 0.26, 0.3, z - 0.17, z + 0.17); box(c, x - 0.17, x + 0.17, 0.3, 0.62, z - 0.17, z - 0.13); for (const [dx, dz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) box("#F3EBDD", x + dx - 0.02, x + dx + 0.02, 0, 0.26, z + dz - 0.02, z + dz + 0.02); };
+        chair(AT.superSeat.x, AT.superSeat.z, "#F28482");
+        col("labtable", 3.9, 4.9, -3.5, -2.8);
+        // the trampoline: a ring, the mat, six short legs, the handle bar
+        const T2 = AT.tramp, tr = new THREE.Group(); tr.name = "Trampoline";
+        const ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.52, 0.05, 8, 22)), M("#457B9D")); ring.rotation.x = Math.PI / 2; ring.position.y = 0.26; tr.add(ring);
+        const mat = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.48, 0.48, 0.02, 22)), M("#22303C")); mat.position.y = 0.25; mat.name = "mat"; tr.add(mat);
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, l = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 6)), M("#9AA0AA")); l.position.set(Math.cos(a) * 0.5, 0.13, Math.sin(a) * 0.5); tr.add(l); }
+        const bar = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.3, 0.02, 6, 14, Math.PI)), M("#E76F51")); bar.position.set(0, 0.62, -0.5); tr.add(bar);
+        for (const sgn of [-1, 1]) { const l = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 6)), M("#E76F51")); l.position.set(sgn * 0.3, 0.44, -0.5); tr.add(l); }
+        tr.position.set(T2.x, 0, T2.z); rt.add(tr); rt.data.tramp = tr;
+        col("tramp", T2.x - 0.5, T2.x + 0.5, T2.z - 0.5, T2.z + 0.5);
+        const lab = canvasPlane(rt.set, 1.9, 0.62, (g, w, h) => {
+            g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2A9D8F"; g.lineWidth = h * 0.08; g.strokeRect(0, 0, w, h);
+            g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#E76F51"; g.font = `900 ${h * 0.36}px Fredoka, Arial, sans-serif`; g.fillText("LEARNING LAB", w / 2, h * 0.38);
+            g.fillStyle = "#457B9D"; g.font = `700 ${h * 0.17}px Fredoka, Arial, sans-serif`; g.fillText("shoes off · bubbles on", w / 2, h * 0.75);
+        }, { px: 512 });
+        lab.mesh.position.set(W / 2 - 0.03, 3.05, -3.9); lab.mesh.rotation.y = -Math.PI / 2; rt.add(lab.mesh);
+        const l4 = rt.pointLight("lab", "#fff3dc", 6, 8, 1.6, true); l4.position.set(3.3, 3.0, -3.9);
+    }
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter" || name === "table" || /^lab/.test(name));      // (…and the front table: the practice is played ON it)
     // the toy bin on the table (kept as its own things: the class uses them)
     const bin = new THREE.Group(); bin.name = "ToyBin";
     const binM = rt.own(new THREE.MeshStandardMaterial({ color: "#3A86C8", roughness: 0.6 }));
@@ -315,6 +364,8 @@ export const DEF = defineInterior({
     light: "indoor", sky: "#e8e2d4", ceil: WALL - 0.15,
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.5 },
     cam: { dist: 7.2, height: 4.6 },
+    // (the room keeps her feet on its floor every frame: a scene that sits her DOWN on the rug says how far — rt.data.luluY)
+    luluPost(rt) { if (rt.data.luluY != null) rt.lulu.obj.position.y = rt.data.luluY; },
     build(rt) {
         if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
         build(rt);

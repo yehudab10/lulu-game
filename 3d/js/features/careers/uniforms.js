@@ -116,3 +116,24 @@ ACC_SHAPES.set("career_judge", (p, K) => {
     armR.push(K.part(K.cyl(0.05, 0.052, 0.04, 10), c, { y: -0.4 }));
     return { body, armL, armR };
 });
+
+// 🧩 the behavior technician: a lanyard with her badge, the clipboard in her left hand (its clip, a sheet, the pen on a
+// string), the toy bag on her shoulder.
+ACC_SHAPES.set("career_bt", (p, K) => {
+    const c = p.color, body = [], armL = [];
+    // the lanyard: two runs from her neck to the badge, the badge with a photo square and a name bar
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.012, 0.25, 0.008), "#00897B", { x: s * 0.05, y: 1.2, z: 0.166, rz: s * 0.2, rx: -0.08 }));
+    body.push(K.part(K.box(0.085, 0.11, 0.01), "#FFFFFF", { y: 1.05, z: 0.176 }));
+    body.push(K.part(K.box(0.04, 0.04, 0.012), "#F2C9A6", { x: -0.014, y: 1.065, z: 0.178 }));
+    body.push(K.part(K.box(0.065, 0.014, 0.012), "#00897B", { y: 1.015, z: 0.178 }));
+    // the toy bag on her right shoulder: the strap across, the bag at her hip, a block and a wand poking out
+    body.push(K.part(K.box(0.03, 0.56, 0.012), K.shade(c, 0.8), { x: 0.02, y: 1.13, z: 0.165, rz: 0.62 }));
+    body.push(K.part(K.box(0.2, 0.2, 0.1), c, { x: -0.25, y: 0.88, z: 0.06 }));
+    body.push(K.part(K.box(0.06, 0.06, 0.06), "#E63946", { x: -0.29, y: 1.0, z: 0.07 }));
+    body.push(K.part(K.cyl(0.008, 0.008, 0.14, 5), "#F28482", { x: -0.21, y: 1.03, z: 0.08, rz: 0.2 }));
+    // the clipboard in her left hand
+    armL.push(K.part(K.box(0.02, 0.3, 0.22), "#8D6E4B", { x: 0.07, y: -0.5, z: 0.04 }));
+    armL.push(K.part(K.box(0.008, 0.26, 0.19), "#FFFDF5", { x: 0.084, y: -0.505, z: 0.04 }));
+    armL.push(K.part(K.box(0.02, 0.03, 0.09), "#B0B8C4", { x: 0.088, y: -0.37, z: 0.04 }));
+    return { body, armL };
+});
