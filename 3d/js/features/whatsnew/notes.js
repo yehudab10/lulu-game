@@ -23,6 +23,8 @@ export const NOTES = [
         text: "A master's at the Kollege, twelve sessions, one big exam: Lulu can become a BCBA. Write page one. Hold for the insurance company." },
     { id: "careers-technician", date: "2026-12-14", kind: "big", emoji: "🧩", title: "Play is the job",
         text: "With her Kollege certificate, Lulu can work as a behavior technician: one child, a rug, bubbles. Follow their lead. Count the stars." },
+    { id: "purpose-imported-shelf", date: "2026-12-14", kind: "small", emoji: "🏷️", title: "Imported, on your own shelf",
+        text: "Own a shop? Bag the spare Bomba from your shelf at home and put it out on an IMPORTED stand. The neighbours come in for it." },
     { id: "purpose-heshy-owes", date: "2026-12-14", kind: "small", emoji: "🛟", title: "Heshy owes you one",
         text: "Bring Heshy something from Israel at the hospital. Next time you're in court, he may just swear you were at his pool." },
     { id: "purpose-sem-year", date: "2026-12-14", kind: "small", emoji: "🎓", title: "Your sem year adds up",

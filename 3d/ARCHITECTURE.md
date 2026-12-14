@@ -4963,6 +4963,17 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
   at `SEMYEAR.need`; the easel is built on `interior:enter` of `semMain` (redrawn on `sem:class`); the graduation wraps the
   `semOffice` ✋ (rule 13: it asks) and plays in that room (Ima = a person added for the visit); `store("purposeSem")
   { grad }`; `ctx.purpose.reference()` = graduated + the switch.
+- **The Imported shelf** (`purpose/imported.js`; store `purposeImported { bag, shelf: [{ id, paid }], paid: { id: [prices] },
+  shop, last, sold }`). `shops:good` records what she paid per pack; suitcase's `SHELF_HOOKS` (the home shelf's ✋) bags the
+  spares (lowest recorded price each, used once; unknown = 0); on `interior:enter` of `playershop` in owner mode the stand
+  is built at `IMPORTED.at` (shop-floor coordinates) with its own ✋. `sell(i)` is the ONLY way coins come out: pay = the
+  pack's `paid` + `ctx.playershops.orders.bookProfit(markup)` (orders.js: `profitRoom()` = `ORDERS.dayProfit − st().profit`;
+  `bookProfit(n)` adds what fits and returns it) — 0 fits → no sale, the pack waits. A live sale is booked when the
+  neighbour's coin lands on the counter (she left mid-way = nothing happened). Away sales: `floor((now − last) / awayMin)`
+  packs on entering, each through `sell` (today's room only). Purpose never writes playershops' state. Friends: the shop
+  def's `shareBits` / `mate` are wrapped at init → bit `IMPORTED.bit` (0x1000) = "stocked" → their copy shows
+  `IMPORTED.demo` on the stand while she is in the room. The scenes use suitcase's `stageShot` (lens outside the cut-away
+  front wall, from the left of the door).
 - **Heshy's alibi (law hook).** `law/court.js` exports `EVENT_HOOKS` — fn(court, { solo }) → ONE event row for her hearing
   (asked before the charge's own event and the random ones; `solo` = no co-defendants, no party); a row's `drop: 1` removes
   the lightest charge (`chargeWeight`) when ≥ 2 are on the sheet, BEFORE the verdict (the fine stays `bountyFor` on what's

@@ -234,6 +234,10 @@ function pay(c, late) {
     hideBeacon("ps:order"); chip(O.chip, "ps:order", "📋", null);
     return p;
 }
+/** Room left today under the orders' profit cap — and booking profit made beside the orders UNDER THE SAME CAP
+ *  (features/purpose's Imported shelf): → what fit (0 when the day is full). Client-side, like the rest of this file. */
+export const profitRoom = () => (live() ? Math.max(0, ORDERS.dayProfit - st().profit) : 0);
+export function bookProfit(n) { const t = Math.min(profitRoom(), Math.max(0, Math.round(n) || 0)); if (t > 0) { st().profit += t; saveSoon(); } return t; }
 /** ✋ at the door: delivered. → coins (0 = not here / not loaded) */
 export function deliver() {
     const c = curO(); if (!c || !c.loaded || c.type === "stall") return 0;
@@ -465,7 +469,7 @@ export async function upgradesMenu(rt, id) {
 export const stockCap = sh => STOCKROOM * (sh && sh.up && sh.up.stockroom ? 2 : 1);
 
 export const ordersApi = {
-    offers, accept, load, deliver, cancel, stallHand, rep, holy,
+    offers, accept, load, deliver, cancel, stallHand, rep, holy, profitRoom, bookProfit,
     get cur() { const c = curO(); return c ? Object.assign({}, c) : null; },
     target, counterOrders, upgradesMenu, stockCap,
     debug: { OF, O, st, stallOpen, stallClose, unitsIn, bestShop },

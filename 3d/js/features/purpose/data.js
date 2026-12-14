@@ -118,6 +118,37 @@ export const IL_GOODS = {
     il_halva:    { icon: "🍰", ic: "food", name: "Halva, a whole brick", price: 26, look: { kind: "brick", w: 0.95, h: 0.55, d: 0.34, color: "#EAD6A6" } },
     il_mud:      { icon: "💅", ic: "polish", name: "Dead-ish Sea Mud", price: 34, look: { kind: "jar", w: 0.5, h: 0.8, color: "#1F6F78" } },
 };
+/** 🏷️ THE IMPORTED SHELF (3c part 2c — imported.js): the spare packs on her shelf at home go, by hand, in a paper tote to
+ *  HER OWN shop's "Imported" stand; neighbours come in for them. A pack sells for what she PAID for it (kept on the pack;
+ *  0 if unknown) + a markup — and the markup is PROFIT booked through playershops' orders ledger (`bookProfit`: the same
+ *  450-a-day cap as her orders). The day's room is 0 → the packs WAIT. While she's out: one pack every `awayMin` real
+ *  minutes, settled when she next walks in, against THAT day's room only. */
+export const IMPORTED = {
+    bag: 8, shelf: 6, at: { x: 0.35, z: 1.3 }, bit: 0x1000,
+    markup: price => Math.round(price * 0.6) + 4,
+    awayMin: 25, first: 7, gap: [45, 80],
+    demo: ["il_bomba", "il_halva", "il_bombaRed"],           // (what a visiting friend's copy shows on it: one bit on the wire, no list)
+    buyers: [
+        { key: "npcWoman", name: "Mrs. Lerner", colors: { Shirt: "#7E57C2", Skirt: "#37474F", Hair: "#6D4C41" } },
+        { key: "npcMan", name: "Mr. Blum", colors: { Top: "#F5F5F5", Bottom: "#263238", Hair: "#424242" } },
+        { key: "npcWoman", name: "Mrs. Klein", colors: { Shirt: "#00897B", Skirt: "#4E342E", Hair: "#3E2723" } },
+    ],
+    T: {
+        ask: n => `${n === 1 ? "One thing" : n + " things"} from Israel, just sitting here. My shop could have an IMPORTED shelf. Take ${n === 1 ? "it" : "them"} over?`,
+        yes: n => `Bag ${n === 1 ? "it" : "all " + n} for the shop`, no: "They stay here",
+        bagged: "Imported. That's what the sign will say. IMPORTED.",
+        putLabel: n => `IMPORTED · put out ${n} from your tote`,
+        lookLabel: n => (n ? `IMPORTED · ${n} on the stand` : "IMPORTED · empty"),
+        placed: ["There. Imported. It even LOOKS imported.", "Straight from the shuk to Avenue J. Via me."],
+        waiting: "They'll come. The block talks. Bubbe made sure of that.",
+        full: "The block's shopped out for today. Tomorrow they'll want Bomba again. They always do.",
+        empty: "Sold out. I need another trip. For BUSINESS reasons.",
+        more: "The stand's full. The rest waits in my tote.",
+        away: n => (n === 1 ? "One went while I was out. The stand tells no lies." : `${n} went while I was out. The stand tells no lies.`),
+        buy: ["The RED Bomba! My grandchildren will think I flew there myself.", "Real halva. From there. I can tell by the weight.", "My sister in Bayit Vegan sends this. You're faster than my sister.", "Imported! On Avenue J! What a country. Both of them."],
+        thanks: "Enjoy it! It came in MY suitcase.",
+    },
+};
 /** Where they're sold: Tzvika's stall in the shuk (a vendor row in the shuk's own shape — x along the lane, s the side, the
  *  shuk's board 6 "nuts & seeds"; `full` = what he says when her suitcase is) with a stand of the packs beside him, and two
  *  of them at Tel Aviv's Kiosk 172. */

@@ -40,6 +40,7 @@ import { initCase, suitcase, CASE_DBG } from "./suitcase.js";
 import { initGoods, GOODS_DBG } from "./goods.js";
 import { initGifts, giftsApi, GIFTS_DBG } from "./gifts.js";
 import { initTourJob, TOURJOB_DBG } from "./tourjob.js";
+import { initImported, importedApi, IMPORTED_DBG } from "./imported.js";
 import { initSemYear, reference, SEMYEAR_DBG } from "./semyear.js";
 
 export const ID = "purpose";
@@ -68,6 +69,8 @@ initCase(() => live(3) && !!(ctx.abroad && ctx.abroad.on));
 initGoods(() => live(3) && !!(ctx.abroad && ctx.abroad.on), !!SWITCH.s3);
 // 3c: what's on her shelf is given by hand (Ima at home, Bubbe at the simcha) + Ima's list asks for it
 initGifts(() => live(3) && live("3c"));
+// 3c part 2c: the spare packs → her own shop's IMPORTED stand (profit inside playershops' 450-a-day orders ledger)
+initImported(() => live(3) && live("3c") && ctx.enabled("playershops") && !!(ctx.G && ctx.G.mode !== "dina"));
 // 3d: a little paid work there (the lost tour on Zion Square, the paid courier box) — capped on earn's real-day ledger
 initTourJob(() => live(3) && live("3d") && ctx.enabled("earn"));
 // 3e: the sem year adds up → a graduation → the reference (careers reads ctx.purpose.reference())
@@ -169,6 +172,8 @@ ctx.purpose = {
     suitcase,
     /** 🎁 Stage 3c: { imaWeek() — Ima's dinners are the full Fed now, given() }. */
     gifts: giftsApi,
+    /** 🏷️ her shop's Imported stand: { bag, shelf, sold } (imported.js) */
+    imported: importedApi,
     /** 🎓 Stage 3e: the sem's reference letter is hers (careers: one reference in an application). */
     reference,
     /** A car's seats + trunk (its card) → { seats, trunk } | null (stage 1 off). */
@@ -179,5 +184,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG, GIFTS: GIFTS_DBG, TOUR: TOURJOB_DBG, SEM: SEMYEAR_DBG },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG, CASE: CASE_DBG, GOODS: GOODS_DBG, GIFTS: GIFTS_DBG, TOUR: TOURJOB_DBG, SEM: SEMYEAR_DBG, IMPORTED: IMPORTED_DBG },
 };
