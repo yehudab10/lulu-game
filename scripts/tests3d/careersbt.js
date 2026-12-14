@@ -110,7 +110,7 @@ module.exports = {
       const pic = async (name, settle = 25) => { if (pics) await shots(name, settle); };
       await g(`(${SE}.force.child = ${JSON.stringify(child)}, ${SE}.force.slow = ${SHOTS ? 2.2 : 1}, true)`);
       await useHot("super"); await pickOpt(/My sessions \(/); await pickOpt(/Start my shift/);
-      if (!await held2("hello", 60000)) return null;
+      if (!await held2("hello", 40000)) { console.log("    session: " + JSON.stringify(await g(`({ se: { on: ${SE}.on, beat: ${SE}.beat }, shift: ${D}.S().shift && ${D}.S().shift.role, blocked: ${D}.blocked("bt"), dlg: ctx.dialogOpen, text: (document.querySelector("#dialog") || {}).textContent || "", people: ${R}.people.map(p => p.id + ":" + p.p.obj.position.x.toFixed(1) + "," + p.p.obj.position.z.toFixed(1) + (p.post ? "*" : "")).join(" "), log: ${D}.K.log.slice(-3) })`))); return null; }
       const A = await g(`(() => { const rt = ${R}, k = rt.byId.btKid, p = rt.byId.btParent, s = rt.byId.btSib; return { kid: k ? [+k.p.obj.position.x.toFixed(1), +k.p.obj.position.z.toFixed(1), !!k.pose.sit] : null, parent: !!p, sib: !!s, top: ctx.clothes.current().top, lock: rt.lock }; })()`);
       if (pics) t.check(`the family arrived: the child is on the rug at their game, a parent and a brother / sister came too; her polo is on — ${JSON.stringify(A)}`, A.kid && A.kid[2] && Math.abs(A.kid[0] - 3.45) < 0.3 && A.parent && A.sib && A.top === "bt_polo" && A.lock);
       await t.frames(SHOTS ? 60 : 4);

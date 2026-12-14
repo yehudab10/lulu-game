@@ -112,7 +112,7 @@ module.exports = {
         await shots("class-open", 30);
       }
       await next(); await held("slide1");
-      if (first) { t.check(`he READS the slide (${(await dlgText()).slice(0, 80)})`, /WELCOME TO ABA/.test(await dlgText())); await t.frames(SHOTS ? 30 : 2); await shots("class-slide", 30); }
+      if (first) { t.check(`the slide is on the screen and he SAYS his own line about it, in sentences (${(await dlgText()).slice(0, 70)})`, /Slide one\. It says welcome/.test(await dlgText()) && await g(`${R}.data.slide.title`) === "WELCOME TO ABA"); await t.frames(SHOTS ? 30 : 2); await shots("class-slide", 30); }
       await next(); await held("slide2");
       if (first) { await t.frames(SHOTS ? 30 : 2); await shots("class-her", 30); }
       await next(); await held("slide3"); await next(); await held("do");
@@ -122,7 +122,7 @@ module.exports = {
         const o = await opts(120);
         if (k === 0) t.check(`${id}: her part (${C}) — picks, round 1 (${JSON.stringify(o).slice(0, 110)})`, o.length >= 2);
         if (k === 0 && C === "hand") { await t.frames(6); const H = await g(`${R}.people.filter(p => p.pose && p.pose.wave).length`); t.check(`hands are UP round the room (${H})`, H >= 2); await t.frames(SHOTS ? 30 : 2); await shots("class-hands", 30); }
-        if (k === 1 && C === "board") { const B = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position; return { at: [+me.x.toFixed(1), +me.z.toFixed(1)], dots: rt.data.graph.dots.length, screen: +rt.data.screenK.toFixed(2) }; })()`); t.check(`she is AT THE CHALKBOARD, her first dot on it, the screen rolled away — ${JSON.stringify(B)}`, B.at[1] > 4.8 && B.dots === 1 && B.screen < 0.2); await t.frames(SHOTS ? 30 : 2); await shots("class-board", 30); }
+        if (k === 1 && C === "board") { const B = await g(`(() => { const rt = ${R}, me = rt.lulu.obj.position; return { at: [+me.x.toFixed(1), +me.z.toFixed(1)], dots: rt.data.graph.dots.length, screen: +rt.data.screenK.toFixed(2) }; })()`); t.check(`she is AT THE CHALKBOARD, her first dot on it, the screen rolled away — ${JSON.stringify(B)}`, B.at[1] > 4.8 && B.dots === 1 && B.screen < 0.2 && Math.abs(B.at[0] - (-0.4)) < 0.5); await t.frames(SHOTS ? 30 : 2); await shots("class-board", 30); }
         if (k === 0 && C === "practice") { await t.until(`${RP}.byId.mate0.p.obj.position.z > 4.85`, "Mendy at the table", 20000); const M = await g(`(() => { const rt = ${R}, m = rt.byId.mate0.p.obj.position, me = rt.lulu.obj.position; return { mendy: [+m.x.toFixed(1), +m.z.toFixed(1)], her: [+me.x.toFixed(1), +me.z.toFixed(1)] }; })()`); t.check(`she and Mendy are at the front table, the toy bin between them — ${JSON.stringify(M)}`, M.her[1] > 3 && M.mendy[1] > 4.5); await t.frames(SHOTS ? 30 : 2); await shots("class-table", 30); }
         await pickText(ans[k] === "right" ? await right(id, k) : await wrong(id, k));
         if (k === 0 && C === "practice") { await t.until(`${KLP}.stats.bubbles > 0`, "bubbles", 20000); await t.frames(SHOTS ? 45 : 4); t.check("BUBBLES, right after: they rise over the table, Mendy cheers", await g(`(${R}.data.bubbles || []).length > 0 && !!${R}.byId.mate0.pose.cheer`)); if (SHOTS) { await t.shot("class-bubbles-390x844"); await t.until(`__lulu3d.ctx.dialogOpen`, "Mendy's line", 20000); await t.frames(20); await shots("class-mendy", 20); } }
@@ -165,7 +165,7 @@ module.exports = {
     await step("graduation on the quad", async () => {
       const GR = `ctx.careers.kollege.debug.grad.GR`, GRP = `__lulu3d.ctx.careers.kollege.debug.grad.GR`;
       t.check("a ceremony is owed (saved: she can walk out whenever she likes)", await g(`${KD}.school().walk`) === "abaCert" && !await g(`ctx.decor.owns("art", "diploma")`));
-      await g(`(${GR}.force.slow = ${SHOTS ? 2.5 : 1}, true)`);
+      await g(`(${GR}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
       // (this test walked into Midwood without driving there, so the door's way back lands on the highway: put her on the quad)
@@ -180,7 +180,7 @@ module.exports = {
       if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), town: [ctx.town.active, ctx.town.id], quad: ${GR}.quad, me: ctx.foot.obj ? ctx.foot.obj.position.toArray().map(v => +v.toFixed(1)) : null, wanted: ctx.law && ctx.law.wanted, chasing: !!(ctx.law && ctx.law.chasing), on: ctx.careers.kollege.on })`))); return; }
       const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
       await t.frames(40);
-      { const Fc = await g(`(() => { const R = ${GR}.run, o = ctx.foot.obj; const want = Math.atan2(R.regAt.x - o.position.x, R.regAt.z - o.position.z); let d = want - o.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return +Math.abs(d).toFixed(2); })()`); t.check(`she FACES the Registrar (off by ${Fc} rad)`, Fc < 0.4); }
+      { const Fc = await g(`(() => { const R = ${GR}.run, o = ctx.foot.obj; const want = R.herYaw; let d = want - o.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return +Math.abs(d).toFixed(2); })()`); t.check(`she stands three-quarters to the lens, turned to the Registrar (off by ${Fc} rad)`, Fc < 0.3); }
       t.check(`on the quad: the Registrar with the diploma, four classmates in caps, her own cap on, she's on her mark — ${JSON.stringify(Q)}`, Q.people === 5 && Q.caps === 4 && Q.mine && Q.at < 0.3 && Q.script === "script");
       await t.frames(SHOTS ? 40 : 4);
       await shots("grad", 30);

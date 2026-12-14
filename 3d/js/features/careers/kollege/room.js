@@ -113,6 +113,8 @@ export function drawSlide(g, w, h, s) {
     g.fillStyle = "#9A93AD"; g.font = `600 ${h * 0.04}px Fredoka, Arial, sans-serif`; g.textAlign = "right";
     g.fillText(`slide ${s.n} of ${s.of + 6} · do not photograph`, w * 0.97, h * 0.945);
 }
+/** Where the graph sits on the chalkboard's canvas (0 … 1 across): klass.js stands her at the dot she's plotting. */
+export const GRAPH = { x0: 0.37, x1: 0.61 };
 /** The chalkboard: empty (an old half-wiped lesson), or the graph she's plotting. st = { title, days, max, dots: [{ v, ok }] } */
 export function drawBoard(g, w, h, st) {
     g.fillStyle = "#234A3C"; g.fillRect(0, 0, w, h);
@@ -126,7 +128,7 @@ export function drawBoard(g, w, h, st) {
     }
     // (the graph is drawn where she stands, not across the whole board: canvas 0.30 … 0.60 = the two metres to her left)
     g.fillStyle = "rgba(243,240,228,0.35)"; g.font = `700 ${h * 0.06}px Fredoka, Arial, sans-serif`; g.textAlign = "left"; g.fillText("DO NOT ERASE", w * 0.04, h * 0.1);
-    const x0 = w * 0.33, x1 = w * 0.6, y0 = h * 0.8, y1 = h * 0.24;
+    const x0 = w * GRAPH.x0, x1 = w * GRAPH.x1, y0 = h * 0.8, y1 = h * 0.24;
     g.strokeStyle = chalk; g.lineWidth = h * 0.014; g.beginPath(); g.moveTo(x0, y1 - h * 0.04); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
     g.fillStyle = chalk; g.textAlign = "center"; g.font = `800 ${h * 0.075}px Fredoka, Arial, sans-serif`;
     g.fillText(st.title, (x0 + x1) / 2, h * 0.1);

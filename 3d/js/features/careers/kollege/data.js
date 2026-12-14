@@ -7,7 +7,8 @@
 // grad school. Never on a child or a family. What the slides actually TEACH is kind and true: ask what they like, play
 // first, a "no" is a no, reinforcement comes after.
 //
-// A class: prog · code · name · prof (key of PROFS) · slides [{ title, lines, doodle? }] (he reads them) · kind — the ONE
+// A class: prog · code · name · prof (key of PROFS) · slides [{ title, say, lines, doodle? }] (the screen shows the
+// bullets; `say` is what he SAYS about it — his own line, never the bullets pasted together) · kind — the ONE
 // thing she does: "hand" (hands go up, he picks her) · "board" (she's called up and plots it) · "practice" (a classmate
 // and the toy bin at the front table) · "paddle" (DO / DON'T paddles round the room) · rounds [{ ask, opts: [[text, right?]],
 // yes, no }] — three of them; two right is a pass.
@@ -34,9 +35,9 @@ export const CLASSES = {
     acro: {
         prog: "abaCert", code: "ABA 101", name: "Intro to Acronyms", prof: "feig", kind: "hand",
         slides: [
-            { title: "WELCOME TO ABA", doodle: "soup", lines: ["ABA: Applied Behavior Analysis", "You will be a BT", "Supervised by a BCBA", "(see slide 40)"] },
-            { title: "THE BASICS", lines: ["SD: the thing you say", "R: what happens next", "SR+: the good stuff, after", "Handout: there is no handout"] },
-            { title: "MORE ACRONYMS", doodle: "soup", lines: ["DTT · NET · BIP · FBA", "DRA · DRO · DRI · FCT", "IOA · MO · EO · AO", "LOL (not one of ours)"] },
+            { title: "WELCOME TO ABA", say: "Slide one. It says welcome. I'll read it anyway: welcome. You'll be a B.T. I'm a B.C.B.A. The letters only get worse from here.", doodle: "soup", lines: ["ABA: Applied Behavior Analysis", "You will be a BT", "Supervised by a BCBA", "(see slide 40)"] },
+            { title: "THE BASICS", say: "The basics. An S.D. is the thing you say. The good stuff comes AFTER. There is a line about a handout. Ignore that line.", lines: ["SD: the thing you say", "R: what happens next", "SR+: the good stuff, after", "Handout: there is no handout"] },
+            { title: "MORE ACRONYMS", say: "More acronyms. I won't read them all. …I'll read them all. D.T.T. N.E.T. B.I.P. Take a breath with me. F.B.A.", doodle: "soup", lines: ["DTT · NET · BIP · FBA", "DRA · DRO · DRI · FCT", "IOA · MO · EO · AO", "LOL (not one of ours)"] },
         ],
         open: "Good evening. I'm Dr. Feigenbaum. The letters after my name are on slide two through nine.",
         ask: "Hands up. I'll know if you're guessing.",
@@ -50,9 +51,9 @@ export const CLASSES = {
     graph: {
         prog: "abaCert", code: "ABA 110", name: "Graphing: The Line Goes Up", prof: "feig", kind: "board",
         slides: [
-            { title: "WHY WE GRAPH", doodle: "graph", lines: ["If it isn't graphed,", "it didn't happen", "If it IS graphed,", "it happened on a Tuesday"] },
-            { title: "THE AXES", doodle: "axes", lines: ["X: the days", "Y: how many", "Z: there is no Z", "LABEL THEM. Label them."] },
-            { title: "THE PHASE LINE", doodle: "phase", lines: ["A line that says:", "\"we changed something\"", "Usually:", "the tablet updated"] },
+            { title: "WHY WE GRAPH", say: "Why we graph. If it isn't on a graph, it didn't happen. I graphed my own wedding. It went up.", doodle: "graph", lines: ["If it isn't graphed,", "it didn't happen", "If it IS graphed,", "it happened on a Tuesday"] },
+            { title: "THE AXES", say: "The axes. X is the days. Y is how many. Every year someone asks about Z. There is no Z. Label them.", doodle: "axes", lines: ["X: the days", "Y: how many", "Z: there is no Z", "LABEL THEM. Label them."] },
+            { title: "THE PHASE LINE", say: "The phase line. It means we changed something. Nine times out of ten, what changed is the tablet.", doodle: "phase", lines: ["A line that says:", "\"we changed something\"", "Usually:", "the tablet updated"] },
         ],
         open: "Tonight: graphs. There are two kinds. The line goes up, or you make another graph.",
         ask: "You. With the pencil behind your ear. To the board.",
@@ -68,9 +69,9 @@ export const CLASSES = {
     reinf: {
         prog: "abaCert", code: "ABA 120", name: "Reinforcement: It's Not Bribery", prof: "feig", kind: "practice",
         slides: [
-            { title: "REINFORCEMENT", doodle: "star", lines: ["Something good AFTER", "→ more of it later", "Bribery is BEFORE.", "We are AFTER."] },
-            { title: "WHAT DO THEY LIKE?", doodle: "box", lines: ["Ask. Watch. Offer a choice.", "It's never the toy you bought", "It's the box it came in"] },
-            { title: "IF THEY SAY NO", doodle: "heart", lines: ["Then it's no.", "Follow their lead. Play first.", "Try again later. Or don't.", "They're the boss of them."] },
+            { title: "REINFORCEMENT", say: "Reinforcement. Something good AFTER, and you'll see more of it. Before is bribery. We are an after profession.", doodle: "star", lines: ["Something good AFTER", "→ more of it later", "Bribery is BEFORE.", "We are AFTER."] },
+            { title: "WHAT DO THEY LIKE?", say: "How do you know what they like? You ask. You watch. You hold up two things. It is never the toy you paid for.", doodle: "box", lines: ["Ask. Watch. Offer a choice.", "It's never the toy you bought", "It's the box it came in"] },
+            { title: "IF THEY SAY NO", say: "If they say no. Then it's no. You follow them. You play. This is the slide I'd keep if I could keep one.", doodle: "heart", lines: ["Then it's no.", "Follow their lead. Play first.", "Try again later. Or don't.", "They're the boss of them."] },
         ],
         open: "Reinforcement. It is not bribery. I will say that eleven times tonight. That was one.",
         ask: "Pair up. Mendy, you're the learner. Be yourself. You, with the toy bin.",
@@ -85,9 +86,9 @@ export const CLASSES = {
     ethics: {
         prog: "abaCert", code: "ABA 130", name: "Ethics: Don't", prof: "feig", kind: "paddle",
         slides: [
-            { title: "ETHICS", doodle: "dont", lines: ["Rule 1: Don't.", "Rule 2: Not sure? Don't.", "Then ASK.", "Rule 3: See rule 1."] },
-            { title: "GIFTS", doodle: "kugel", lines: ["A family offers you a kugel.", "This is the hardest slide", "in the course.", "Say thank you. Ask your supervisor."] },
-            { title: "PRIVACY", doodle: "lock", lines: ["Don't post it.", "Don't tell your cousin.", "Not even the cute thing.", "ESPECIALLY the cute thing."] },
+            { title: "ETHICS", say: "Ethics. Rule one: don't. Rule two: if you're not sure, don't, and then ask. Rule three refers you to rule one.", doodle: "dont", lines: ["Rule 1: Don't.", "Rule 2: Not sure? Don't.", "Then ASK.", "Rule 3: See rule 1."] },
+            { title: "GIFTS", say: "Gifts. A family offers you a kugel. A warm one. This is the hardest slide in the course. You say thank you, and you ask your supervisor.", doodle: "kugel", lines: ["A family offers you a kugel.", "This is the hardest slide", "in the course.", "Say thank you. Ask your supervisor."] },
+            { title: "PRIVACY", say: "Privacy. You don't post it. You don't tell your cousin. Not even the cute thing. The cute thing is the one that gets out.", doodle: "lock", lines: ["Don't post it.", "Don't tell your cousin.", "Not even the cute thing.", "ESPECIALLY the cute thing."] },
         ],
         open: "Ethics. The textbook is four hundred pages. I can do it in one word. Paddles up when I ask.",
         ask: "Paddles under your chairs. Green is DO. Red is DON'T. Don't lose them. That's a third thing.",
