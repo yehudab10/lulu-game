@@ -147,6 +147,7 @@ module.exports = {
       t.check("the family goes home", await g(`${SE}.beat`) === "bye");
       await t.frames(SHOTS ? 50 : 6);
       await pic("bye", 5);
+      if (pics) { await t.until(`__lulu3d.ctx.dialogOpen && /That's the job|A good session|He had a nice time/.test((document.querySelector("#dialog") || {}).textContent || "")`, "Mrs. Adler says how it went", 30000); await pic("debrief", 30); }
       for (let i = 0; i < 40 && await g(`${SE}.on`); i++) { await next(); await t.frames(10); }
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled", 20000);
       await t.until(`!__interiors.room.people.some(p => /^bt/.test(p.id))`, "the family has left the hall", 30000);

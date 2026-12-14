@@ -42,6 +42,8 @@ Object.assign(SHOTS, {
     tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
+    // the debrief: she stands by Mrs. Adler's chair — the two of them, her on the left
+    debrief: () => (up() ? [[3.1, 1.55, -2.45], [4.2, 0.85, -4.7], 58] : [[2.95, 1.25, -2.95], [4.2, 0.8, -4.7], 46]),
     // Mrs. Adler on the very small chair
     // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
     adler: () => (up() ? [[4.1, 1.45, -2.55], [4.65, 1.12, -4.85], 56] : [[4.35, 0.95, -3.3], [4.15, 0.55, -4.85], 46]),
@@ -265,7 +267,10 @@ INDOOR[ID] = async function session(rt, r, o) {
         const s = S(); s.n = s.n || {}; s.n.btSessions = (s.n.btSessions | 0) + 1;
         SE.last = { child: call.id, qs: qs.slice(), q, stars }; SE.stats.sessions++;
         pushResult(q);
-        shot(rt, "adler"); act(adler, q === "bad" ? "shrug" : "clap");
+        rt.faceTo = null;
+        if (!SE.force.fast) await rt.walkTo(3.7, -4.3, 3);
+        rt.faceTo = { x: AT.superSeat.x, z: AT.superSeat.z };
+        shot(rt, "debrief"); act(adler, q === "bad" ? "shrug" : "clap");
         await say("Mrs. Adler", L.super[q], AD);
         await say("Mrs. Adler", L.fieldwork(s.n.btSessions), AD, 1.8);
     } catch (e) { console.error("[careers] session", e); }
