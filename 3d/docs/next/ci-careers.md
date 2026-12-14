@@ -284,7 +284,7 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 > **2026-12-14 — ROADMAP 69, THE KOLLEGE + ABA (the owner: "a behavior technician in ABA and maybe a path to being a BCBA
 > … use Brooklyn kollege in the game as an actual university for some careers like BCBA, lawyer … actual course work
 > maybe mainly as parody")**. Landing order on this branch: (1) the Kollege as a real school + the technician certificate
-> — BUILT (`careers/kollege/`, ARCHITECTURE › The Kollege); (2) the behavior technician (the certificate + a competency
+> — BUILT (`careers/kollege/`, ARCHITECTURE › The Kollege); known thin spots: in the hands-up class the CLASSMATES' raised hands don't show while his question is up (hers does; their paddles do), the catalogue has one programme, friends in the hall are the engine's own room sharing (no class puppets); (2) the behavior technician (the certificate + a competency
 > check; one named child a session at a household's home, play-led, assent first, the clipboard, the note; capped pay);
 > (3) the master's + fieldwork hours + the big exam + BCBA work; (4) NURSING as a REQUIRED degree (the owner: "nursing
 > should obviously need a degree") — anyone already a nurse keeps her job and rank and is treated as a graduate; (5) Night
