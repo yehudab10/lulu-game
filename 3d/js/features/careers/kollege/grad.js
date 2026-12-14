@@ -43,13 +43,17 @@ function scroll() {
     g.add(roll, rib);
     return g;
 }
-const headY = p => { try { const b = new THREE.Box3().setFromObject(p.obj); return b.max.y - p.obj.position.y; } catch (e) { return 1.7; } };
-/** Put a cap on a person: on the Head socket when there is one (it nods with her), else on the figure. */
+/** Put a cap on a person: placed in the WORLD on top of the figure (its drawn height, whatever the rig), then handed to
+ *  the Head socket when there is one (it nods with her), else to the figure. */
+const _bb = new THREE.Box3(), _wp = new THREE.Vector3();
 function wear(p, c) {
+    p.obj.updateMatrixWorld(true);
+    _bb.setFromObject(p.obj); p.obj.getWorldPosition(_wp);
+    ctx.scene.add(c);
+    c.position.set(_wp.x, Math.min(_bb.max.y, _wp.y + 2.1) - 0.09, _wp.z); c.rotation.y = p.obj.rotation.y;
+    c.updateMatrixWorld(true);
     const h = p.limbs && p.limbs.Head;
-    const top = headY(p);
-    if (h) { h.add(c); c.position.set(0, top - (h.userData.basePos ? h.userData.basePos.y : h.position.y) - 0.07, 0); }
-    else { p.obj.add(c); c.position.set(0, top - 0.07, 0); }
+    (h || p.obj).attach(c);
     return c;
 }
 
@@ -77,14 +81,17 @@ async function ceremony({ prog, sp }) {
     // library behind her in the picture); the Registrar in front of her, the class in a row at her back.
     const at = (u, back) => ({ x: sp.x + sp.ux * u - sp.nx * back, z: sp.z + sp.uz * u - sp.nz * back });
     const face = Math.atan2(sp.nx, sp.nz);
-    const her = at(0, 7), regAt = at(0.2, 4.9);
+    // (clear of the walk's lamp post and the tree rows: a few steps in from the gate; the Registrar a step to her side so
+    //  the lens — on the other side — has both their faces)
+    const her = at(0, 5.5), regAt = at(1.35, 4.1);
     R.her = her; R.face = face;
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
-    const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, face + Math.PI, "the Registrar");
+    const reg = add((ROW.who && ROW.who.key) || "npcWoman", (ROW.who && ROW.who.colors) || { Top: "#5d4037", Bottom: "#3e2723" }, regAt, Math.atan2(her.x - regAt.x, her.z - regAt.z), "the Registrar");
+    R.regAt = regAt;
     R.reg = reg;
     const dip = scroll(); (reg.p.limbs && reg.p.limbs.Arm_R ? reg.p.limbs.Arm_R : reg.p.obj).add(dip); dip.position.set(0, -0.46, 0.06); R.dip = dip;
     [0, 1, 3, 5].forEach((mi, k) => {
-        const m = MATES[mi], q = at((k - 1.5) * 1.15, 8.6 + (k % 2) * 0.25);
+        const m = MATES[mi], q = at((k - 1.5) * 1.15, 7.3 + (k % 2) * 0.25);
         const rec = add(MODEL[m.cast] || MODEL.man, m.colors, q, face, m.who);
         rec.mate = true; R.caps.push({ rec, cap: wear(rec.p, cap()) });
     });
@@ -99,7 +106,7 @@ async function ceremony({ prog, sp }) {
                 if (m < 0.12 || R.t > 7) { o.position.x = her.x; o.position.z = her.z; R.phase = "stand"; }
                 else { const v = Math.min(m, 2.4 * dt); o.position.x += dx / m * v; o.position.z += dz / m * v; me.face(o.position.x + dx, o.position.z + dz, dt, 10); me.update(dt, { walk: 2.4 }); }
             } else {
-                me.face(o.position.x + sp.nx * 4, o.position.z + sp.nz * 4, dt, 9);
+                me.face(regAt.x, regAt.z, dt, 9);
                 me.update(dt, { talk: false, cheer: !!R.cheer });
             }
             F.pos.set(o.position.x, 0, o.position.z);
@@ -168,9 +175,9 @@ on("boot", () => {
         if (!R || !R.her) return null;
         // from the street side, a little to her left: her and the Registrar in front, the row of caps behind, the library
         const up = innerHeight > innerWidth, sp = R.sp, caps = GR.beat === "caps";
-        const u = up ? 1.6 : 3.0, out = up ? 4.6 : 4.4;
-        _from.set(R.her.x + sp.ux * u + sp.nx * out, caps ? 1.5 : up ? 2.1 : 1.75, R.her.z + sp.uz * u + sp.nz * out);
-        _look.set(R.her.x + sp.nx * 0.9, caps ? 2.3 : up ? 1.45 : 1.15, R.her.z + sp.nz * 0.9);
+        const u = up ? -1.5 : -2.7, out = up ? 4.4 : 4.1;
+        _from.set(R.her.x + sp.ux * u + sp.nx * out, caps ? 1.45 : up ? 1.95 : 1.7, R.her.z + sp.uz * u + sp.nz * out);
+        _look.set(R.her.x + sp.ux * 0.45 + sp.nx * 0.4, caps ? 2.2 : up ? 1.4 : 1.1, R.her.z + sp.uz * 0.45 + sp.nz * 0.4);
         return { from: _from, look: _look, fov: up ? 62 : 46, rate: 3 };
     });
 });

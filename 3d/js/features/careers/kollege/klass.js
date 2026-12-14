@@ -74,6 +74,15 @@ function wand() {
     g.add(stick, ring);
     return g;
 }
+/** A classmate's hand goes UP and stays up (forced after his own update: a listener's idle nod was taking the arm back). */
+const _rq = new THREE.Quaternion(), _re = new THREE.Euler();
+function raise(rec, on2) {
+    if (rec.post && !rec.post.raise) return;                 // (walking somewhere: leave him)
+    if (!on2) { rec.post = null; return; }
+    const ph = Math.random() * 6;
+    rec.post = (p, dt, t) => { const a = p.limbs && p.limbs.Arm_R; if (a && a.userData.base) a.quaternion.copy(a.userData.base).multiply(_rq.setFromEuler(_re.set(-2.85, 0, -0.28 + Math.sin((t || 0) * 5 + ph) * 0.1, "XYZ"))); };
+    rec.post.raise = true;
+}
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
 function bubbles(rt, x, y, z, n = 11) {
@@ -195,13 +204,13 @@ export async function runClass(rt, id) {
                 KL.beat = "hand" + (k + 1);
                 shot(rt, "faces");
                 const upNow = ms.filter((_, i) => (i + k) % 3 === 0);
-                for (const x of upNow) x.pose = { sit: true, wave: true };
+                for (const x of upNow) raise(x, true);
                 const o = await answer(r, k);
                 if (rt.disposed) return null;
                 rt.luluPose = { sit: true, wave: true }; shot(rt, "her");
                 await wait(rt, 0.7);
                 act(prof, "point");
-                for (const x of upNow) x.pose = { sit: true };
+                for (const x of upNow) raise(x, false);
                 await say("LULU", o[0].replace(/^\S+\s/, ""), ME);
                 rt.luluPose = { sit: true };
                 if (o[1]) { right++; act(pick(ms), "clap"); try { ui("reward"); } catch (e) { /* */ } } else { try { ui("nope"); } catch (e) { /* */ } }
@@ -276,14 +285,14 @@ export async function runClass(rt, id) {
                 const col = isDo => (isDo ? "#2E9E4F" : "#D62828");
                 const herDo = !/DON'T/.test(o[0]);
                 mine.getObjectByName("disc").material.color.set(col(herDo)); rt.luluPose = { sit: true, wave: true };
-                ms.forEach((x, i) => { const wrong = i === 6; P2.get(x).getObjectByName("disc").material.color.set(col(wrong ? !rightIsDo : rightIsDo)); x.pose = { sit: true, wave: true }; });
+                ms.forEach((x, i) => { const wrong = i === 6; P2.get(x).getObjectByName("disc").material.color.set(col(wrong ? !rightIsDo : rightIsDo)); raise(x, true); });
                 KL.stats.paddles++;
                 try { ui(o[1] ? "reward" : "nope"); } catch (e) { /* */ }
                 await wait(rt, 1.3);
                 if (o[1]) right++;
                 act(prof, o[1] ? "nod" : "no");
                 await say(P.name, (o[1] ? r.yes : r.no) + (k === 0 ? " Ari. The OTHER paddle." : ""), PO());
-                rt.luluPose = { sit: true }; for (const x of ms) x.pose = { sit: true };
+                rt.luluPose = { sit: true }; for (const x of ms) raise(x, false);
                 if (rt.disposed) return null;
             }
             mine.removeFromParent(); for (const p of P2.values()) p.removeFromParent();
@@ -307,7 +316,7 @@ export async function runClass(rt, id) {
         KL.on = false; KL.beat = ""; KL.cls = null;
         if (!rt.disposed) {
             d.screenTo = 0; d.graph = null; try { d.board.redraw(); } catch (e) { /* */ }
-            for (const x of ms) { x.pose = { sit: true }; x.busy = false; }
+            for (const x of ms) { if (x.post && x.post.raise) x.post = null; x.pose = { sit: true }; x.busy = false; }
             rt.faceTo = null;
             sit(rt, false); rt.lulu.obj.position.set(AT.aisle.x, 0, AT.aisle.z); rt.lulu.obj.rotation.y = Math.PI;
             // he packs up and goes out the way he came
