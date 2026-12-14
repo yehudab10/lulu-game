@@ -14,6 +14,7 @@ import * as KR from "./rules.js";
 import { PROGRAMMES, CLASSES, L } from "./data.js";
 import { ROOM_ID, HOOKS, AT } from "./room.js";
 import { runClass, KL, tickRoom, tickMates } from "./klass.js";
+import { gradDebug } from "./grad.js";
 
 const NAME = "BROOKLYN KOLLEGE OF KNOWLEDGE", ROW = SHOPS[NAME] || {};
 const on_ = () => live("kollege");
@@ -124,7 +125,7 @@ export const kollege = {
     enrolled: id => !!school().enrolled[id],
     timetable: () => KR.timetable(school()),
     classNow,
-    debug: { K, KL, KR, PROGRAMMES, CLASSES, school, claim, registrar, seat,
+    debug: { K, KL, KR, PROGRAMMES, CLASSES, school, claim, registrar, seat, grad: gradDebug,
         /** tests: through the claimed door, as ✋ at the gate does */
         enterNow() { const SF = ctx.storefronts, f = SF && SF.fronts().find(x => x.landmark === "college"); return f ? enter(f) : false; } },
 };

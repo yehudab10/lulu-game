@@ -79,6 +79,7 @@ export function buy(slot, id) {
     if (!s || !o) return { ok: false, why: "bad" };
     if (!allowed()) return { ok: false, why: "party" };
     if (owns(slot, id)) { place(slot, id); return { ok: true, why: "owned" }; }
+    if (o.earned) return { ok: false, why: "bad" };          // (never for sale: grant())
     const price = Math.max(0, Math.round(o.price || 0));
     if (price > 0 && !wallet.spend(price)) {
         const short = price - wallet.coins;
@@ -99,6 +100,17 @@ export function buy(slot, id) {
     if (price >= 300) A.sfxFanfare(); else { A.sfxCloseCall(5); setTimeout(() => A.sfxCloseCall(8), 110); }
     rumble(0.25, 0.5, 160, true);
     return { ok: true, why: "bought" };
+}
+/** Something EARNED (data.js › `earned: true`: never sold) becomes hers — a diploma from the Kollege. It goes up at once
+ *  when that wall is bare (in a home of her own; at Ima's it waits in the boxes with the rest). → true the first time. */
+export function grant(slot, id) {
+    const o = optOf(slotById(slot), id);
+    if (!o || !o.earned || owns(slot, id)) return false;
+    (S.owned[slot] = S.owned[slot] || []).push(id);
+    if (isDefault(slot, placed(slot))) S.placed[slot] = id;
+    saveSoon();
+    emit("decor:place", { slot, opt: id, bought: false });
+    return true;
 }
 /** Her pick for a slot (free) — what goes up in a home of her own (Ima's house never shows it). */
 export function place(slot, id, bought = false) {
@@ -272,7 +284,7 @@ on("foot:end", () => { if (pickerOpen() && !houseRoom()) closePicker(true); });
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.decor = {
-    owns, placed, buy, place, allowed, enter, canEnter,
+    owns, placed, buy, place, grant, allowed, enter, canEnter,
     /** (roadmap 23: nobody visits Ima's house — always her own copy) */
     visitOwner: () => null,
     get visiting() { return false; },

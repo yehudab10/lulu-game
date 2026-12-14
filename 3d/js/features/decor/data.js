@@ -65,6 +65,8 @@ export const SLOTS = [
         { id: "ticket", icon: "🎫", name: "Framed speeding ticket", price: 60, set: "road", desc: "Her first. A classic. Framed in gold." },
         { id: "map", icon: "🗺️", name: "Road-trip map", price: 120, desc: "Every stop from Lakewood to Vegas, in red string." },
         { id: "bubbe", icon: "👵", name: "Portrait of Bubbe", price: 220, set: "bubbe", desc: "Oil on canvas. Her eyes follow you. With love." },
+        // (EARNED, never sold — `earned: true`: the picker only shows it once it's hers; features/careers' Kollege grants it)
+        { id: "diploma", icon: "🎓", name: "Her diploma", price: 0, earned: true, desc: "Brooklyn Kollege of Knowledge. Signed at 4:07. She did the reading. Some of it." },
     ] },
     { id: "rug", where: "inside", room: "lulu", icon: "🟣", name: "Rug", verb: "Pick a rug", opts: [
         { id: "none", icon: "🟫", name: "Bare floor", price: 0, desc: "Wood floor. Cold toes at 6 a.m." },
