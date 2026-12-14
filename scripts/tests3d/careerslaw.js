@@ -34,7 +34,9 @@ module.exports = {
       for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(settle); await t.shot(`${name}-${w}x${h}`); }
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     };
-    const useHot = id => g(`(() => { const rt = ${R}, h = rt && rt.hots.find(x => x.id === ${JSON.stringify(id)}); if (!h) return false; rt.use(h); return true; })()`);
+    const useHot = async id => { await g(`(() => { const rt = ${R}, h = rt && rt.hots.find(x => x.id === ${JSON.stringify(id)}); if (!h) return false; rt.lulu.obj.position.set(h.x, 0, h.z); return true; })()`); await t.frames(12); return g(`(() => { const rt = ${R}, h = rt && rt.hots.find(x => x.id === ${JSON.stringify(id)}); if (!h) return false; rt.use(h); return true; })()`); };
+    const up1 = async name => { if (SHOTS) await t.shot(`${name}-390x844`); };
+    const wide1 = async name => { if (SHOTS) await t.shot(`${name}-844x390`); };
     const inLobby = () => t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "courthouse"`, "in the courthouse lobby", 60000);
 
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
@@ -64,7 +66,8 @@ module.exports = {
       await useHot("clerk");
       const o = await opts();
       t.check(`rule 13: the clerk ASKS — "Take the bar exam" among the clerk's own (${JSON.stringify(o)})`, /Take the bar exam/.test(o[0] || "") && o.some(x => /Something else/.test(x)) && o.some(x => /Not now/.test(x)));
-      await shots("clerk-ask");
+      await t.frames(SHOTS ? 70 : 2);
+      await shots("clerk-ask", 30);
       const c0 = await coins();
       await pickOpt(/Take the bar exam/);
       await g(`(${D}.K.force.exam = "pass", true)`);
@@ -76,7 +79,7 @@ module.exports = {
 
     await step("hearing", async () => {
       const call = await g(`(() => { const c = ${D}.ROLES.lawyer.calls.find(x => x.id === "bench"); const w = l => l.find(o => o.q === "well").t.replace(/^\\S+\\s/, "").slice(0, 18); return { open: w(c.open), object: w(c.object.opts), close: w(c.opts), okay: c.opts.find(o => o.q === "okay").t.replace(/^\\S+\\s/, "").slice(0, 18) }; })()`);
-      await g(`(${LW}.force.case = "bench", ${LW}.force.slow = ${SHOTS ? 7 : 1}, true)`);
+      await g(`(${LW}.force.case = "bench", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       await useHot("clerk");
       await pickOpt(/My docket \(Fresh Out\)/);
       await pickOpt(/Start my shift/);
@@ -97,7 +100,10 @@ module.exports = {
       await t.until(`!!document.querySelector(".careers-word")`, "the OBJECTION! word", 8000);
       await t.frames(8);
       t.check("OBJECTION! — the word is on the picture, she points", await g(`${LW}.stats.objections === 1`) && /OBJECTION/.test(await t.L(`(document.querySelector(".careers-word") || {}).textContent || ""`)));
-      if (SHOTS) await shots("objection-word", 6);
+      t.check(`…the word sits ABOVE her head, not on her face (${JSON.stringify(await g(`${LW}.word`))})`, await g(`${LW}.word.top < 40`));
+      await up1("objection-word");
+      await t.until(`!document.querySelector(".careers-word")`, "the objection's beat over", 40000);
+      { const hu = await g(`${LW}.handUp`); t.check(`…and her hand is really UP while the word is held (forearm − head = ${hu} m)`, hu == null || hu > 0); }
       const o3 = await opts(160);
       t.check("her CLOSING: three picked lines", o3.length === 3);
       await pickText(call.close);
@@ -107,7 +113,7 @@ module.exports = {
       const c0 = await coins();
       await t.until(`/DISMISSED/.test((document.querySelector(".careers-word") || {}).textContent || "")`, "the word DISMISSED!", 20000);
       await t.frames(8);
-      await shots("verdict", 6);
+      await up1("verdict");
       // (the judge's line is closed ONCE; then the two of them at the table: her client's reaction)
       await t.until(`__lulu3d.ctx.dialogOpen && /JUDGE/.test((document.querySelector("#dialog") || {}).textContent || "")`, "the judge's ruling line", 40000);
       await t.frames(6);
@@ -115,7 +121,7 @@ module.exports = {
       await t.until(`__lulu3d.ctx.careers.debug.law.LW.beat === "client" && __lulu3d.ctx.dialogOpen`, "her client's reaction", 30000);
       await t.frames(SHOTS ? 50 : 4);
       t.check("after the ruling: the two of them at the defence table, her client's line", /PINCUS/.test(await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`)));
-      await shots("client", 6);
+      await up1("client");
       await g(`(${LW}.force.slow = 1, true)`);
       for (let i = 0; i < 60 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return;
@@ -129,11 +135,31 @@ module.exports = {
 
     await step("second", async () => {
       // a second case the same day, answered badly: guilty, the bottom of the band — and then no third shift today
-      await g(`(${LW}.force.case = "cats", true)`);
+      await g(`(${LW}.force.case = "cats", ${LW}.force.slow = ${SHOTS ? 4 : 1}, true)`);
+      if (SHOTS) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
       await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "a second hearing", 60000)) return;
-      const bad = await g(`(() => { const c = ${D}.ROLES.lawyer.calls.find(x => x.id === "cats"); const w = l => l.find(o => o.q === "bad").t.replace(/^\\S+\\s/, "").slice(0, 16); return [w(c.open), w(c.object.opts), w(c.opts)]; })()`);
-      for (const b of bad) { await opts(160); await pickText(b); }
+      // (answered badly but for ONE objection: still guilty — and, with --shots, the same beats pictured on a phone on its SIDE,
+      //  turned before the hearing so every shot is chosen for sideways)
+      const pk = await g(`(() => { const c = ${D}.ROLES.lawyer.calls.find(x => x.id === "cats"); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return [w(c.open, "bad"), w(c.object.opts, "well"), w(c.opts, "bad")]; })()`);
+      await opts(160); await t.frames(SHOTS ? 60 : 2); await wide1("opening"); await pickText(pk[0]);
+      await opts(160); await t.frames(SHOTS ? 20 : 2); await wide1("objection"); await pickText(pk[1]);
+      await t.until(`!!document.querySelector(".careers-word")`, "OBJECTION!", 20000); await t.frames(8);
+      const w1 = await g(`${LW}.word`);
+      t.check(`sideways too: the word is above her head (${JSON.stringify(w1)})`, w1 && /OBJECTION/.test(w1.text) && w1.top < 45);
+      await wide1("objection-word");
+      await t.until(`!document.querySelector(".careers-word")`, "the cut to the witness", 30000); await t.frames(SHOTS ? 14 : 2);
+      await wide1("witness");
+      await opts(160); await pickText(pk[2]);
+      for (let i = 0; i < 80 && !await g(`${LW}.ruling`); i++) { await advance(); await t.frames(5); }
+      await t.until(`/GUILTY/.test((document.querySelector(".careers-word") || {}).textContent || "")`, "the word GUILTY!", 60000); await t.frames(8);
+      await wide1("verdict");
+      await t.until(`__lulu3d.ctx.dialogOpen && /JUDGE/.test((document.querySelector("#dialog") || {}).textContent || "")`, "the ruling line", 60000); await t.frames(6);
+      await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+      await t.until(`__lulu3d.ctx.careers.debug.law.LW.beat === "client" && __lulu3d.ctx.dialogOpen`, "her client's reaction", 40000); await t.frames(SHOTS ? 40 : 2);
+      await wide1("client");
+      await g(`(${LW}.force.slow = 1, true)`);
+      if (SHOTS) { await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); }
       for (let i = 0; i < 80 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return;
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "settled", 20000);

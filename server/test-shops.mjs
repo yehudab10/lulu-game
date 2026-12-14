@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { check as fineName } from "../3d/js/features/accounts/rules.js";
 
 const ARG = process.argv.indexOf("--url");
 const REMOTE = ARG > 0 ? process.argv[ARG + 1].replace(/\/$/, "").replace(/^ws/, "http") : "";
@@ -28,7 +29,9 @@ async function post(p, body) {
   return { st: r.status, j: await r.json().catch(() => null) };
 }
 async function get(p) { const r = await fetch(BASE + p); return { st: r.status, j: await r.json().catch(() => null) }; }
-const uniq = (b) => (b + Array.from({ length: 6 }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("")).slice(0, 15);
+// (a random tail now and then spells something the username filter refuses — "staff", a rude word — and the test then
+//  failed for no reason: draw again until the game's own filter says the name is fine)
+const uniq = (b) => { for (;;) { const n = (b + Array.from({ length: 6 }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("")).slice(0, 15); if (!fineName(n)) return n; } };
 async function account(tag) {
   const A = { pid: pid(), sec: sec() };
   await post("/acct/hello", A);
