@@ -53,7 +53,7 @@ hook("hud", dt => {
     cam.position.copy(sh.pos); cam.lookAt(_look);
     if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
 });
-const shot = (rt, name, cut = true) => { if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
+export const shot = (rt, name, cut = true) => { if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
 on("interior:leave", () => { KL.shot = null; KL.on = false; });
 
 // ── small props ──
@@ -74,14 +74,11 @@ function wand() {
     g.add(stick, ring);
     return g;
 }
-/** A classmate's hand goes UP and stays up (forced after his own update: a listener's idle nod was taking the arm back). */
-const _rq = new THREE.Quaternion(), _re = new THREE.Euler();
-function raise(rec, on2) {
-    if (rec.post && !rec.post.raise) return;                 // (walking somewhere: leave him)
-    if (!on2) { rec.post = null; return; }
-    const ph = Math.random() * 6;
-    rec.post = (p, dt, t) => { const a = p.limbs && p.limbs.Arm_R; if (a && a.userData.base) a.quaternion.copy(a.userData.base).multiply(_rq.setFromEuler(_re.set(-2.85, 0, -0.28 + Math.sin((t || 0) * 5 + ph) * 0.1, "XYZ"))); };
-    rec.post.raise = true;
+/** A classmate's hand goes UP (the figure's own "wave" pose: these skinned figures are drawn from the pose their update
+ *  was given — a limb turned afterwards, in a post step, never reaches the picture). */
+export function raise(rec, on2) {
+    if (rec.post) return;                                    // (walking somewhere: leave him)
+    rec.pose = on2 ? { sit: true, wave: true } : { sit: true };
 }
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
@@ -316,7 +313,7 @@ export async function runClass(rt, id) {
         KL.on = false; KL.beat = ""; KL.cls = null;
         if (!rt.disposed) {
             d.screenTo = 0; d.graph = null; try { d.board.redraw(); } catch (e) { /* */ }
-            for (const x of ms) { if (x.post && x.post.raise) x.post = null; x.pose = { sit: true }; x.busy = false; }
+            for (const x of ms) { x.pose = { sit: true }; x.busy = false; }
             rt.faceTo = null;
             sit(rt, false); rt.lulu.obj.position.set(AT.aisle.x, 0, AT.aisle.z); rt.lulu.obj.rotation.y = Math.PI;
             // he packs up and goes out the way he came
