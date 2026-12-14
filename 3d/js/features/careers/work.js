@@ -42,7 +42,7 @@ export function html() {
     const sh = s.shift;
     if (sh && ROLES[sh.role]) {
         const r = ROLES[sh.role];
-        h += `<div class="lp-card lp-on"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>On shift: ${esc(r.name)}</b><small>${sh.res.length}/${sh.calls.length} calls${sh.back ? " · back to clock out" : ""}</small></span></div>
+        h += `<div class="lp-card lp-on"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>On shift: ${esc(r.name)}</b><small>${sh.res.length}/${sh.calls.length} ${r.L.unit || "calls"}${sh.back ? " · back to clock out" : ""}</small></span></div>
             <button class="btn lp-row lp-mini" id="crEnd">🏁 End my shift</button>`;
     }
     for (const id of ids) {

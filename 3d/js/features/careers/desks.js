@@ -71,7 +71,7 @@ async function business(rt, r, o) {
     if (rec) {
         const sh = s.shift;
         if (sh && sh.role === r.id) {
-            const i = await rt.choose(who, sh.back ? "All done? Clock out here." : `${sh.res.length} of ${sh.calls.length} calls done. Clock out now? You're paid for what's done.`, ["🏁 Clock out", "Not now"], o);
+            const i = await rt.choose(who, sh.back ? "All done? Clock out here." : `${sh.res.length} of ${sh.calls.length} ${r.L.unit || "calls"} done. Clock out now? You're paid for what's done.`, ["🏁 Clock out", "Not now"], o);
             if (i === 0) { endShift(sh.back ? "done" : "walked"); return false; }
             return true;
         }
