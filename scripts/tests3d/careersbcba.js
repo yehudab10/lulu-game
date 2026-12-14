@@ -108,11 +108,12 @@ module.exports = {
       // one evening class, played (the hand-up kind, with the master's own slides)
       await g(`(${KL}.force.slow = ${SHOTS ? 2 : 1}, true)`);
       await useHot("seat");
-      await t.until(`${KLP}.beat === "slide2" && __lulu3d.ctx.dialogOpen`, "the second slide", 90000);
+      for (let i = 0; i < 40 && await g(`${KL}.beat`) !== "slide2"; i++) { await next(); await t.frames(SHOTS ? 30 : 10); }
+      await t.until(`${KLP}.beat === "slide2" && __lulu3d.ctx.dialogOpen`, "the second slide", 60000);
       t.check(`Feigenbaum SAYS his line about the slide (${(await dlgText()).slice(0, 60)})`, /authorization/.test(await dlgText()) && await g(`${R}.data.slide.title`) === "THE AUTHORIZATION");
       await shots("ms-slide", 20);
       for (let i = 0; i < 200 && await g(`${KL}.on`); i++) {
-        if (await hasOpts()) { const k = await g(`(() => { const C = ${KD}.CLASSES.billing; const vis = [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent); for (const r of C.rounds) { const a = r.opts.find(x => x[1])[0].replace(/^\\S+\\s/, "").slice(0, 16); if (vis.some(v => v.includes(a))) return a; } return null; })()`); await pickText(k); }
+        if (await hasOpts()) { const k = await g(`(() => { const C = ${KD}.CLASSES.billing; const vis = [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent); for (const r of C.rounds) { const a = r.opts.find(x => x[1])[0].replace(/^\\S+\\s/, "").slice(0, 16); if (vis.some(v => v.includes(a))) return a; } return null; })()`); await pickText(k); await t.until(`!document.querySelector("#dialog .opt")`, "the pick is taken", 20000); }
         else await next();
         await t.frames(6);
       }
@@ -152,6 +153,7 @@ module.exports = {
       if (pics) { t.check("…her goal goes onto page one in her handwriting, with Mrs. Adler's tick", await g(`(() => { const c = ctx.careers.debug.session.CLIP.st; return !!c && c.note.length > 12 && c.tick === ${JSON.stringify(qs[0])}; })()`)); await pic("plan-written", 10); }
       // the small chair
       await toBw("chair");
+      for (let i = 0; i < 40 && !await g(`!!(${R}.luluPose && ${R}.luluPose.sit)`); i++) { if (await hasOpts()) break; await next(); await t.frames(SHOTS ? 30 : 12); }
       await t.until(`${BWP}.beat === "chair" && !!(__interiors.room.luluPose && __interiors.room.luluPose.sit) `, "she takes the second small chair", 60000);
       await t.until(`(__interiors.room.data.stars || []).length > 0 || document.querySelector("#dialog .opt")`, "the child asks on their own (a star)", 40000);
       await t.frames(SHOTS ? 22 : 2);
@@ -162,6 +164,7 @@ module.exports = {
       await pickQ(qs[1]);
       // the parent meeting
       for (let i = 0; i < 30 && !(await g(`${BW}.beat`) === "parent" && await hasOpts()); i++) { await next(); await t.frames(SHOTS ? 24 : 8); }
+      await t.until(`__interiors.room.byId.bcParent && !__interiors.room.byId.bcParent.post`, "the parent reaches the table", 30000);
       const PM = await g(`(() => { const rt = ${R}, p = rt.byId.bcParent, me = rt.lulu.obj.position; return p ? [+p.p.obj.position.x.toFixed(1), +p.p.obj.position.z.toFixed(1), +me.x.toFixed(1), +me.z.toFixed(1)] : null; })()`);
       if (pics) t.check(`THE PARENT MEETING: the parent and her behind the small table (${JSON.stringify(PM)})`, !!PM && Math.abs(PM[0] - 4.8) < 0.3 && Math.abs(PM[2] - 3.95) < 0.3);
       await pic("meet");
