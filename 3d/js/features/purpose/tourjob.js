@@ -77,11 +77,13 @@ const SHOT = { on: false, w: 0, pos: new THREE.Vector3(), look: new THREE.Vector
 function shotOn(a, b, mode = "tell") {
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
     const R = (ctx.town && ctx.town.occluders) || [], free = (x, z) => !R.some(r => x > r.x0 - 0.6 && x < r.x1 + 0.6 && z > r.z0 - 0.6 && z < r.z1 + 0.6);
-    const spot = sg => (mode === "ask" ? { x: a.x - ux * 5.2 + sg * -uz * 1.6, z: a.z - uz * 5.2 + sg * ux * 1.6 } : { x: a.x - ux * 2.3 + sg * -uz * 2.7, z: a.z - uz * 2.3 + sg * ux * 2.7 });
+    // (candidates, the best first: for the ask farther back + higher, then closer + higher still when a wall is behind her)
+    const C = mode === "ask" ? [[5.2, 1.6, 3.5], [3.8, 1.2, 4.3], [2.6, 0.8, 5.2], [1.6, 0, 6.0]] : [[2.3, 2.7, 1.95], [1.6, 2.2, 2.3], [1.0, 1.7, 2.8]];
     const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k));
-    const p = [1, -1].map(spot).find(open);
+    let p = null, y = 0;
+    for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (open(q)) { p = q; y = yy; break; } } if (p) break; }
     if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
-    SHOT.at = p; SHOT.y = mode === "ask" ? 3.5 : 1.95;
+    SHOT.at = p; SHOT.y = y;
     SHOT.look.set(a.x + dx * (mode === "ask" ? 0.7 : 0.8), mode === "ask" ? 1.0 : 1.25, a.z + dz * (mode === "ask" ? 0.7 : 0.8));
     SHOT.from = { x: a.x, z: a.z }; SHOT.on = true;
     return true;

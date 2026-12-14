@@ -72,6 +72,8 @@ function scroll(own) {
     for (const sgn of [1, -1]) { const pl = new THREE.Mesh(geo, m); pl.position.z = sgn * 0.008; pl.rotation.y = sgn > 0 ? 0 : Math.PI; g.add(pl); }
     return g;
 }
+/** (picture tests hold the beat at a named moment: X.pause = "peak" | "hug") */
+const gate = async (rt, name) => { while (X.pause === name && !rt.disposed) await rt.wait(0.15); };
 async function graduate(rt) {
     if (X.busy || G.grad) return;
     X.busy = true; rt.busy = true;          // (rt.busy: no ✋ prompt on screen during the beat)
@@ -107,6 +109,7 @@ async function graduate(rt) {
         beep(1320, 0.14);
         if (ima) { try { ima.p.act && ima.p.act("clap"); } catch (e) { /* */ } }
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 1.3);
+        await gate(rt, "peak");
         // (…and she turns to Ima, who steps in for the hug)
         if (ima && !rt.disposed) {
             const ip = ima.p.obj.position, i0 = ip.clone();
@@ -114,6 +117,7 @@ async function graduate(rt) {
             try { ima.p.act && ima.p.act("hug"); } catch (e) { /* */ }
         }
         await rt.wait(ctx.TEST && !X.slow ? 0.2 : 1.8);
+        await gate(rt, "hug");
         unstage();
         if (rt.disposed) return;
         await rt.say(M.name || "The menaheles", Y.hand, sp);
