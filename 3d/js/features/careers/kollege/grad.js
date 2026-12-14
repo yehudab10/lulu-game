@@ -175,7 +175,7 @@ on("boot", () => {
 });
 function tick(dt) {
     const R = GR.run;
-    if (!R) { if ((_poll -= dt) <= 0) { _poll = 0.5; const d = due(); if (d) ceremony(d); } return; }
+    if (!R) { if ((_poll -= dt) <= 0) { _poll = 0.5; const d = due(); if (d) ceremony(d).catch(e => { console.error("[kollege] ceremony", e); GR.err = String(e && e.stack || e); if (GR.run) cleanup(GR.run); _poll = 30; }); } return; }
     for (const x of R.people) {
         const o = Object.assign({ talk: x === R.reg && ctx.dialogOpen }, x.pose || {});
         try { x.p.update(dt, o); } catch (e) { /* */ }

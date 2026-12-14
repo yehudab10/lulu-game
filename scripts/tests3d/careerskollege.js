@@ -168,7 +168,7 @@ module.exports = {
       await g(`(${GR}.force.slow = ${SHOTS ? 2.5 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
-      await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 60000);
+      if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), sp: !!(ctx.town.spot && ctx.town.spot("college")) })`))); return; }
       const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
       t.check(`on the quad: the Registrar with the diploma, four classmates in caps, her own cap on, she's on her mark — ${JSON.stringify(Q)}`, Q.people === 5 && Q.caps === 4 && Q.mine && Q.at < 0.3 && Q.script === "script");
       await t.frames(SHOTS ? 40 : 4);
