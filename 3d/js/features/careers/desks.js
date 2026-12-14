@@ -45,7 +45,7 @@ hook("hud", dt => {
     const up = innerHeight > innerWidth, L = me.position, C = po.position, mx = (L.x + C.x) / 2, mz = (L.z + C.z) / 2;
     const sx = mx < 0 ? 1 : -1, hers = Math.sign(L.z - sh.z) || 1;
     if (up) { _eye.set(mx + sx * 5.5, 2.0, sh.z + hers * 0.8); _at.set(mx, 1.15, mz); }
-    else { _eye.set(mx + sx * 3.1, 1.6, sh.z); _at.set(mx, 1.38, sh.z); }
+    else { _eye.set(mx + sx * 3.1, 1.5, sh.z); _at.set(mx, 0.85, sh.z); }      // (looking a little down: the board stays above the frame, the faces above the box)
     sh.k = Math.min(1, sh.k + dt * 2.4);
     const e = sh.k * sh.k * (3 - 2 * sh.k);
     if (e >= 1) cam.position.copy(_eye); else cam.position.lerp(_eye, e);

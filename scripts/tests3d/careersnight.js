@@ -184,7 +184,7 @@ module.exports = {
         if (n === 0 && tag === 1) t.check("…and one to the defendant", o2.length === 3 && await g(`${NC}.beat`) === "ask-d");
         if (n === 0) await hold("bar");
         await pickText(call.d);
-        if (SHOTS && n === 0) { await toBeat("bar", 200); await pic("approach", 40); await hold("up"); }
+        if (SHOTS && n === 0) { await toBeat("bar", 200); await pic("approach", 40); await hold(null); }
         const o3 = await opts(160);
         if (n === 0 && tag === 1) {
           const B = await court(`return ${PEOPLE}.map(o => o.position.toArray().map(v => +v.toFixed(1)));`);
@@ -192,7 +192,9 @@ module.exports = {
         }
         if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);
-        if (SHOTS && n === 0) { await toBeat("gavel", 60); await t.frames(50); await pic("gavel-up"); await hold("down"); }
+        if (SHOTS && n === 0) await hold("up");
+        await toBeat("gavel", 60);      // (her ruling is said first: a line to close)
+        if (SHOTS && n === 0) { await t.frames(50); await pic("gavel-up"); await hold("down"); }
         await t.until(`!!document.querySelector(".careers-word")`, "SO ORDERED!", SHOTS ? 600000 : 30000);      // (the pictures' clock: frames fly by, the scene's pauses are real seconds)
         await t.frames(8);
         const w = await g(`${LW}.word`);
