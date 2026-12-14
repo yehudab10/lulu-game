@@ -109,10 +109,10 @@ function clearLine(rt, ax, az, bx, bz, skip = 0.5) {
 const segDist = (px, pz, ax, az, bx, bz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(px - ax - vx * k, pz - az - vz * k); };
 /** Frame `subj` {x, z} low and close (the thing in the foreground), with `beyond` {x, z} (her / the shelf) behind it:
  *  the lens goes on the far side of the thing from `beyond`, swung to whichever side is clear of walls and people. */
-export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null } = {}) {
-    const B = rt.bounds, up = window.innerWidth < window.innerHeight;
+export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.25, lookY = 0.35, lean = 0.35, avoid = [], from = null, land = 1 } = {}) {
+    const B = rt.bounds;
     // (from: the side the lens stands on, as an angle from the thing — 0 = the room's front; else opposite `beyond`)
-    const D0 = dist * (up ? 1.25 : 1), base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
+    const D0 = dist * 1.25, base = from != null ? from : Math.atan2(subj.x - beyond.x, subj.z - beyond.z);
     let best = null;
     for (const dd of [1, 0.85, 1.2]) for (const a of [0.5, -0.5, 0.25, -0.25, 0.85, -0.85, 0, 1.2, -1.2]) {
         const cx = subj.x + Math.sin(base + a) * D0 * dd, cz = subj.z + Math.cos(base + a) * D0 * dd;
@@ -125,7 +125,9 @@ export function stageShot(rt, subj, beyond, { secs = 6, dist = 1.9, height = 1.2
     }
     if (!best) return false;
     CAM.rt = rt; CAM.on = true; CAM.t = secs;
-    CAM.pos.set(best.cx, height * (up ? 1.2 : 1), best.cz);
+    // (the pose is kept as a direction: the hook below stands the lens nearer on a sideways phone, every frame)
+    CAM.subj = { x: subj.x, z: subj.z }; CAM.far = { x: best.cx, z: best.cz }; CAM.h = height; CAM.land = land;
+    CAM.pos.set(best.cx, height * 1.2, best.cz);
     CAM.look.set(subj.x + (beyond.x - subj.x) * lean, lookY, subj.z + (beyond.z - subj.z) * lean);
     return true;
 }
@@ -138,6 +140,7 @@ hook("hud", dt => {
     CAM.w += ((CAM.on ? 1 : 0) - CAM.w) * Math.min(1, (dt || 0.016) * (ctx.TEST && !C.slow ? 30 : 3.4));
     if (!CAM.on && CAM.w < 0.01) { CAM.rt = null; CAM.w = 0; return; }
     const k = CAM.w * CAM.w * (3 - 2 * CAM.w);
+    if (CAM.subj) { const up = window.innerWidth < window.innerHeight, f = up ? 1 : CAM.land / 1.25; CAM.pos.set(CAM.subj.x + (CAM.far.x - CAM.subj.x) * f, CAM.h * (up ? 1.2 : Math.max(0.8, CAM.land)), CAM.subj.z + (CAM.far.z - CAM.subj.z) * f); }
     cam.getWorldDirection(CAM.dir); CAM.tmp.copy(cam.position).addScaledVector(CAM.dir, 4);
     cam.position.lerp(CAM.pos, k); CAM.tmp.lerp(CAM.look, k); cam.lookAt(CAM.tmp);
     if (rt.fadeSelf && k > 0.5) { try { rt.selfA = 1; rt.fadeSelf(1); } catch (e) { /* */ } }
@@ -363,7 +366,7 @@ function layOpen(d, x, z, ry) {
 async function look(rt, d, at) {
     const o = rt.lulu.obj;
     d.face = Math.atan2(at.x - o.position.x, at.z - o.position.z);
-    stageShot(rt, at, { x: o.position.x, z: o.position.z }, { secs: 5, dist: 2.25, height: 1.5, lookY: 0.62, lean: 0.42, from: 0, avoid: [{ x: o.position.x, z: o.position.z }] });
+    stageShot(rt, at, { x: o.position.x, z: o.position.z }, { secs: 5, dist: 2.25, height: 1.5, lookY: 0.7, lean: 0.42, from: 0, land: 1.3, avoid: [{ x: o.position.x, z: o.position.z }] });
     rt.wait(5).then(() => { if (!d.gone) d.face = null; });
     rt.bubble(S.items.length ? (S.items.length >= S.cap ? L.caseFullLook : L.caseSome(S.cap - S.items.length)) : L.caseEmpty, o, 2.8);
 }
@@ -419,7 +422,7 @@ async function unpackScene(rt, d, at) {
     await rt.walkTo(st.x, st.z, 3);
     if (rt.disposed || d.gone) { d.busy = false; return; }
     const shp = d.shelf.obj.position;
-    stageShot(rt, at, { x: shp.x, z: shp.z }, { secs: 30, dist: 2.3, height: 1.55, lookY: 0.65, lean: 0.55, from: 0, avoid: [{ x: o.position.x, z: o.position.z }] });
+    stageShot(rt, at, { x: shp.x, z: shp.z }, { secs: 30, dist: 2.3, height: 1.55, lookY: 0.65, lean: 0.55, from: 0, land: 0.64, avoid: [{ x: o.position.x, z: o.position.z }] });
     beep(660, 0.08);
     const y0 = m.obj.rotation.y;
     d.face = Math.atan2(at.x - o.position.x, at.z - 0.5 - o.position.z);
@@ -450,12 +453,12 @@ async function unpackScene(rt, d, at) {
     await tw(d, 0.35, k => { m.obj.scale.setScalar(Math.max(0.001, m.sc * (1 - k))); m.obj.position.y = Math.sin(k * Math.PI) * 0.25; });
     m.obj.visible = false; d.mode = "hidden"; d.face = null;
     const hc = rt.cols.find(c => c.id === "pcaseHome"); if (hc) hc.on = false;
-    rt.bubble(out.length ? L.unpacked : L.unpackedEmpty, o, 2.8);
-    CAM.t = 2.8;
-    // (…then she steps back out of the corner, where the play camera has room)
-    await rt.wait(ctx.TEST && !C.slow ? 0.2 : 2.6);
-    d.face = null;
+    // (a beat on the full shelf, then the picture goes back to the play camera and she steps out of the corner — her line
+    //  is said there, at the bubble's normal size)
+    await rt.wait(ctx.TEST && !C.slow ? 0.2 : 1.8);
+    unstage(); d.face = null;
     if (!rt.disposed && !d.gone && d.back) await rt.walkTo(d.back.x, d.back.z, 3);
+    if (!rt.disposed) rt.bubble(out.length ? L.unpacked : L.unpackedEmpty, o, 3.2);
     d.busy = false;
 }
 

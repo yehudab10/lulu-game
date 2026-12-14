@@ -120,7 +120,7 @@ module.exports = {
       await g(`(() => { const rt = ${R}; rt.use(rt.hots.find(h => h.id === "pcaseUnpack")); return true; })()`);
       await t.until(`window.__interiors.room.data.pcase.model.state.open > 0.95`, "open", 20000); await t.frames(26); await shots("q-home-unpacking", 1);
       await t.until(`__lulu3d.ctx.purpose.suitcase.where === "home"`, "unpacked", 30000);
-      await t.frames(50); await shots("r-home-shelf", 4);
+      await t.frames(30); await shots("r-home-shelf", 4); await t.until(`!window.__interiors.room.data.pcase.busy && !window.__interiors.room.auto`, "back", 20000); await t.frames(12); await shots("r2-home-line", 2);
       await leave();
     });
 

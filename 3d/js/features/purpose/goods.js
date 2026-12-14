@@ -153,7 +153,8 @@ function buildStand() {
         c.font = "900 78px Fredoka, Arial Black, Arial"; c.textAlign = "center"; c.fillStyle = "#FFFFFF"; c.fillText("FOR THE SUITCASE", w / 2, 204);
     });
     const board = new THREE.Mesh(own(new THREE.PlaneGeometry(W + 0.2, (W + 0.2) / 4)), own(new THREE.MeshStandardMaterial({ map: bd, roughness: 0.7, emissive: "#ffffff", emissiveMap: bd, emissiveIntensity: 0.18 })));
-    board.position.set(0, 2.72, -0.1); g.add(board);
+    board.position.set(0, 3.12, -0.1); g.add(board);
+    for (const sx of [-1, 1]) b(0.05, 0.75, 0.05, dark, sx * (W / 2 - 0.08), 2.45, -0.12);
     for (const sx of [-1, 1]) b(0.05, 1.0, 0.05, dark, sx * (W / 2 - 0.08), 1.6, -0.28);
     // the painted plate on the table's front: a drawn suitcase + FOR THE SUITCASE (Hebrew above, drawn right-to-left)
     const pl = tex(own, 512, 128, (c, w, h) => {

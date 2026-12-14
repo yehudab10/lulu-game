@@ -170,9 +170,9 @@ export function bagDrop(rt, own, { x, z, len = 2.0, ry = 0 }) {
         const c = sc.getContext("2d"); c.fillStyle = sent ? "#0E2B1C" : "#0E1A2B"; c.fillRect(0, 0, 256, 160);
         c.fillStyle = "#FFD54F"; c.font = "900 30px Arial"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillText("TKA", 14, 36);
         c.textAlign = "center";
-        if (sent) { c.strokeStyle = "#69F0AE"; c.lineWidth = 14; c.lineCap = "round"; c.beginPath(); c.moveTo(34, 96); c.lineTo(62, 124); c.lineTo(104, 70); c.stroke(); c.fillStyle = "#FFFFFF"; c.font = "900 44px Arial"; c.fillText("TO " + city, 176, 112); }
-        else if (cap) { c.fillStyle = "#FFFFFF"; c.font = "900 30px Arial"; c.fillText(n > 0 ? "INSIDE" : "HOLDS", 128, 76); c.fillStyle = "#69F0AE"; c.font = "900 62px Arial"; c.fillText(n > 0 ? `${n} OF ${cap}` : `${cap} THINGS`, 128, 138); }
-        else { c.fillStyle = "#FFFFFF"; c.font = "900 40px Arial"; c.fillText("BAG DROP", 128, 104); }
+        if (sent) { c.strokeStyle = "#69F0AE"; c.lineWidth = 14; c.lineCap = "round"; c.beginPath(); c.moveTo(34, 96); c.lineTo(62, 124); c.lineTo(104, 70); c.stroke(); c.fillStyle = "#FFFFFF"; c.font = "900 44px Arial"; c.fillText("TO " + city, 176, 112, 132); }
+        else if (cap) { c.fillStyle = "#69F0AE"; c.font = "900 58px Arial"; c.fillText(n > 0 ? `${n} OF ${cap}` : `HOLDS ${cap}`, 128, 118, 232); }
+        else { c.fillStyle = "#FFFFFF"; c.font = "900 40px Arial"; c.fillText("BAG DROP", 128, 104, 232); }
         st.needsUpdate = true;
     };
     show();
