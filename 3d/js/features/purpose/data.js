@@ -9,7 +9,7 @@
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08; s3 = stage 3,
  *  Israel — landed a sub-step at a time: 3a the suitcase + 3b the goods ON 2026-12-14). */
-export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true, s3d: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
+export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true, s3d: true, s3e: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -290,4 +290,21 @@ export const TOURJOB = {
     chip: (i, n, name) => `Tour · stop ${i} of ${n} · ${name}`,
     tip: (p, x) => `🚩 The tour tipped you +${p} 💰${x}`,
     courierTip: (p, x) => `📦 "For your trouble." +${p} 💰${x}`,
+};
+
+// ── 🎓 STAGE 3e: THE SEM YEAR ─────────────────────────────────────────────
+/** What she does at Midreshet Tequila adds up across trips (the sem's own saved counts: classes sat through + chessed
+ *  visits + nights home by curfew): `need` of them → a graduation morning in the main building (the menaheles hands her
+ *  the reference by hand, Ima flew in) → ctx.purpose.reference() (features/careers reads it: a licence without the wait). */
+export const SEMYEAR = {
+    need: 20,
+    row: "Your sem year", legend: "classes · chessed · home by curfew",
+    chart: { x: 1.75, z: 0.1 },                  // (the star chart's easel: from the notice board's spot, in the main room)
+    gradYes: "🎓 My graduation", gradNo: "🗂️ The office",
+    ask: "Twenty. I counted twice. Lulu Bruck — eleven weeks late and TWENTY on the chart. Sit. No — stand. It's a graduation.",
+    hand: "This is a reference from Midreshet Tequila. It says you show up. Mostly on time. In this building that is summa cum laude.",
+    ima: "I FLEW. Eleven hours. Middle seat. For THIS. …Come here. My graduate. Did you eat?",
+    lulu: "A reference. With a STAMP. Somebody hire me.",
+    done: "🎓 Graduated — a reference from Midreshet Tequila",
+    letter: ["MIDRESHET TEQUILA", "A REFERENCE", "Lulu Bruck showed up.", "Mostly on time."],
 };
