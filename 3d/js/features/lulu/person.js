@@ -80,7 +80,9 @@ export class LookPerson extends Person {
     /** How often this one's skeleton is worth updating: every frame near the camera, every 2nd from 18 m, every 4th
      *  from 40 m, never while it's off screen / hidden (its pose catches up when it's seen again). */
     every() {
-        const cam = ctx.camera, o = this.obj;
+        // (the camera that DRAWS her: a room / a set has its own — asking the world's camera left her un-posed indoors
+        //  whenever the world's lens happened to look elsewhere: she stood at a desk she was sitting at)
+        const cam = (ctx.view && ctx.view.camera) || ctx.camera, o = this.obj;
         if (!o.visible || !o.parent || !cam) return 0;
         o.getWorldPosition(_p);
         const d2 = _p.distanceToSquared(cam.position);

@@ -257,5 +257,33 @@ module.exports = {
         && R.canAct(Object.assign({}, actor, { reported: ["p1"] }), base, "prosecute") === "recuse");
       t.check("paused powers (reports) stop actions on players", R.canAct(Object.assign({}, actor, { paused: true }), base, "arrest") === "paused");
     }
+    // 🎓 BROOKLYN KOLLEGE (kollege/rules.js + data.js; roadmap 69): programmes are data rows; tuition is a sink; ≤ 2 classes
+    // a real day; a class she didn't pass is free again TOMORROW; the last class = the certificate + a ceremony owed
+    {
+      const KR = await import(url.pathToFileURL(path.join(base, "kollege", "rules.js")).href);
+      const KD = await import(url.pathToFileURL(path.join(base, "kollege", "data.js")).href);
+      t.check("the Kollege has a switch of its own (a boolean in the source)", typeof D.SWITCH.kollege === "boolean");
+      const KINDS = ["hand", "board", "practice", "paddle"];
+      const rowsOk = Object.values(KD.PROGRAMMES).every(P => P.tuition > 0 && P.classes.length >= 3 && P.classes.every(c => KD.CLASSES[c] && KD.CLASSES[c].prog === P.id) && P.diploma.length === 3);
+      const classOk = Object.values(KD.CLASSES).every(C => KD.PROFS[C.prof] && KINDS.includes(C.kind) && C.slides.length === 3 && C.slides.every(s => s.title && s.lines.length >= 3 && s.lines.length <= 4)
+        && C.rounds.length === 3 && C.rounds.every(r => r.opts.filter(o => o[1]).length === 1 && r.yes && r.no) && C.close.A && C.close.B && C.close.F && (C.kind !== "board" || C.board.data.length === 3));
+      t.check(`a programme is a DATA ROW (tuition, its classes, the diploma's words); a class is data (3 slides, one of ${KINDS.length} kinds, 3 rounds with ONE right answer each)`, rowsOk && classOk);
+      const S = KR.cleanSchool(null), P = KD.PROGRAMMES.abaCert, d0 = new Date(2026, 11, 14, 12).getTime();
+      t.check("a fresh transcript: enrolled in nothing; too poor = no; enough = may enrol", KR.timetable(S).length === 0 && KR.canEnrol(S, "abaCert", P.tuition - 1) === "poor" && KR.canEnrol(S, "abaCert", P.tuition) === null && KR.canAttend(S, "acro", d0) === "enrol");
+      KR.enrol(S, "abaCert", d0);
+      t.check("enrolled: can't enrol twice; classes go in order", KR.canEnrol(S, "abaCert", 9999) === "enrolled" && KR.nextClass(S, "abaCert") === "acro" && KR.canAttend(S, "graph", d0) === "order" && KR.canAttend(S, "acro", d0) === null);
+      t.check("3 right = A · 2 = B · fewer = see me", KR.gradeOf(3) === "A" && KR.gradeOf(2) === "B" && KR.gradeOf(1) === null && KR.gradeOf(0) === null);
+      const r1 = KR.record(S, "acro", 3, d0), r2 = KR.record(S, "graph", 1, d0);
+      t.check("a class she didn't pass: not on the transcript, it counted against the day, free again TOMORROW (not today)", r1.pass && !r2.pass && !S.done.graph && KR.satToday(S, d0) === 2 && ["tried", "day"].includes(KR.canAttend(S, "graph", d0)) && KR.canAttend(S, "graph", d0 + DAY) === null);
+      const S2 = KR.cleanSchool(null); KR.enrol(S2, "abaCert", d0); KR.record(S2, "acro", 3, d0); KR.record(S2, "graph", 3, d0);
+      t.check(`at most ${KD.PER_DAY} classes a real day; the next day she may sit again`, KD.PER_DAY === 2 && KR.canAttend(S2, "reinf", d0) === "day" && KR.canAttend(S2, "reinf", d0 + DAY) === null);
+      KR.record(S2, "reinf", 2, d0 + DAY);
+      const fin = KR.record(S2, "ethics", 3, d0 + DAY);
+      t.check("the last class = the certificate, a ceremony owed, nothing left to sit; the certificate in 2 real days at the soonest", fin.graduated === "abaCert" && !!S2.certs.abaCert && S2.walk === "abaCert" && KR.timetable(S2).length === 0 && KR.canEnrol(S2, "abaCert", 9999) === "done" && KR.average(S2, "abaCert") === "A−");
+      t.check("a saved transcript comes back the same; a broken one = not enrolled anywhere", JSON.stringify(KR.cleanSchool(JSON.parse(JSON.stringify(S2)))) === JSON.stringify(S2) && Object.keys(KR.cleanSchool({ v: 7, enrolled: { abaCert: 1 } }).enrolled).length === 0 && Object.keys(KR.cleanSchool({ v: 1, enrolled: { nope: 1 }, done: { zzz: {} }, certs: { x: 1 }, walk: "abaCert" }).enrolled).length === 0 && KR.cleanSchool({ v: 1, walk: "abaCert" }).walk === "");
+      t.check("careers' own save carries it (rules.js › clean)", !!R.fresh().school && R.clean({ v: 1, school: JSON.parse(JSON.stringify(S2)) }).school.certs.abaCert === S2.certs.abaCert && R.clean(null).school.v === 1);
+      // nothing in the school's rules can hand out a coin: there is no pay in any row and record() returns none
+      t.check("classes never pay (golden rule 5): no coins in a class's result, no pay in any row", !("coins" in fin) && !("pay" in fin) && Object.values(KD.CLASSES).every(C => !("pay" in C)) && Object.values(KD.PROGRAMMES).every(P2 => !("pay" in P2)));
+    }
   },
 };

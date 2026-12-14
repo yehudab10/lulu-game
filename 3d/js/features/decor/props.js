@@ -450,6 +450,25 @@ const IN = {
             });
             picture(k, tex, 0.9, 0.6, 0.8, 1.66, "#6D4C41", 0.05, "solid");
         },
+        diploma(k) {
+            const tex = paintTex("art:diploma", 360, 270, (g, W, H) => {
+                g.fillStyle = "#FBF5E2"; g.fillRect(0, 0, W, H);
+                g.strokeStyle = "#7A1F2B"; g.lineWidth = 8; g.strokeRect(10, 10, W - 20, H - 20);
+                g.strokeStyle = "#C9A227"; g.lineWidth = 2; g.strokeRect(22, 22, W - 44, H - 44);
+                text(g, "BROOKLYN KOLLEGE", W / 2, 58, 27, "#7A1F2B", 900);
+                text(g, "OF KNOWLEDGE", W / 2, 86, 19, "#7A1F2B", 800);
+                text(g, "hereby certifies that", W / 2, 118, 14, "#6B6257", 600);
+                text(g, "Lulu", W / 2, 150, 38, "#2B2440", 900);
+                text(g, "sat through all of it", W / 2, 184, 15, "#6B6257", 600);
+                g.strokeStyle = "#2B2440"; g.lineWidth = 2; g.beginPath(); g.moveTo(60, 226); g.bezierCurveTo(90, 206, 110, 240, 150, 220); g.stroke();
+                text(g, "the Registrar, 4:07", 105, 242, 11, "#6B6257", 600);
+                // the gold seal, two ribbon tails under it
+                g.fillStyle = "#7A1F2B"; g.beginPath(); g.moveTo(262, 232); g.lineTo(254, 262); g.lineTo(268, 252); g.lineTo(276, 264); g.lineTo(280, 232); g.fill();
+                g.fillStyle = "#E3B93C"; g.beginPath(); for (let i = 0; i < 24; i++) { const r = i % 2 ? 26 : 31, a = i * Math.PI / 12; g[i ? "lineTo" : "moveTo"](270 + Math.cos(a) * r, 218 + Math.sin(a) * r); } g.closePath(); g.fill();
+                g.fillStyle = "#F6DD86"; g.beginPath(); g.arc(270, 218, 19, 0, Math.PI * 2); g.fill();
+            });
+            picture(k, tex, 0.72, 0.54, 0.8, 1.62, "#3E2A1C", 0.05, "solid");
+        },
         bubbe(k) {
             const tex = paintTex("art:bubbe", 240, 300, (g, W, H) => {
                 const gr = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 180); gr.addColorStop(0, "#6D8B74"); gr.addColorStop(1, "#2F3E33");

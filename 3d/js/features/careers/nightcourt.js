@@ -1,0 +1,301 @@
+// features/careers/nightcourt.js — 👩‍⚖️ NIGHT COURT: she sits as the judge (plan §6.3; the row, the docket, the lines:
+// roles/judge.js). The courthouses are features/places': this file builds her sitting as one of ITS OWN courtroom scenes
+// (`ctx.civic.courts.addCase`, launched the way the 2B doors are: `sitIn`) and dresses law's courtroom set for the
+// NIGHT while it runs — the windows dark, the room lit by the lamps, a banker's lamp on the bench, a NIGHT COURT plate
+// on its front, a thin late crowd — and puts everything back when the scene is left. Nothing in places/ or law/ is edited.
+//
+// What a player SEES: over her shoulder from the bench — her robe, the gavel, the two tables — the bailiff asleep on his
+// feet by the wall (z's drifting up); he wakes, reads the claim, the two sides WALK IN through the gate to their tables;
+// each has a say; she asks each ONE question (her face, on the bench, looking over the room); "Approach." — they come up
+// to the bench; she rules; the gavel comes down, SO ORDERED! on the wall above her; the two of them take it (a nod, a
+// cheer, a face in a hand), one says so, and they walk out together or apart. Three claims; then the lobby: paid by rank
+// inside the career cap. NPC small claims only: nothing here hears, fines or rules on another player.
+import * as THREE from "three";
+import { ctx, on } from "../../core/ctx.js";
+import { say as dlgSay, choose as dlgChoose } from "../../core/dialog.js";
+import { ui } from "../../core/uisfx.js";
+import { walkTo } from "../law/scene.js";
+import JUDGE from "./roles/judge.js";
+import * as R from "./rules.js";
+import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
+import { word, pause, verdictOf } from "./lawshift.js";
+
+const ID = "judge", CASE_ID = "careers_night";
+export const NC = { active: false, pending: false, last: null, force: {}, beat: "", stats: { sittings: 0, claims: 0, words: 0, walked: 0 }, night: null };
+const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
+const wide = () => innerWidth > innerHeight;
+const BENCH = [0, 1.32, -6.6, 0];                                    // (law/court.js › POS.judge)
+const TABLE = { p: [-1.95, 0, -0.35], d: [1.95, 0, -0.35] };         // (behind their chairs, facing the bench)
+const BAR = { p: [-0.95, 0, -3.5], d: [0.95, 0, -3.5] };             // ("Approach": in front of the bench)
+const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1.3], d: [0.45, 0, 1.3] };
+/** The shots (from, look, lens), sideways and upright: the dialogue box covers the bottom of a sideways phone, so those
+ *  look a little DOWN and the faces sit in the band above it. */
+const SHOTS = {
+    // over her right shoulder: her head and robe near, the bench top and the gavel, the well, both tables, the gate
+    seat: () => (wide() ? [[1.15, 3.55, -7.62], [-0.25, 1.0, -0.6], 50] : [[0.75, 3.9, -7.66], [-0.1, 1.2, -1.2], 64]),
+    // her face on the bench, the seal on the wall above her (room there for the word)
+    bench: () => (wide() ? [[0.35, 2.55, -3.5], [0, 2.75, -6.6], 30] : [[0.45, 2.7, -3.1], [0, 3.05, -6.6], 34]),
+    p: () => (wide() ? [[-0.85, 1.75, -3.0], [-1.95, 1.15, -0.35], 38] : [[-0.95, 1.85, -3.9], [-1.95, 1.42, -0.35], 44]),
+    d: () => (wide() ? [[0.85, 1.75, -3.0], [1.95, 1.15, -0.35], 38] : [[0.95, 1.85, -3.9], [1.95, 1.42, -0.35], 44]),
+    // the two of them at the bar, over her shoulder (their faces up at her)
+    bar: () => (wide() ? [[0.9, 3.3, -7.55], [0, 1.05, -3.3], 40] : [[0.55, 3.75, -7.62], [0, 1.3, -3.4], 50]),
+    bailiff: () => (wide() ? [[-3.4, 1.75, -1.6], [-5.7, 1.2, -3.6], 38] : [[-3.2, 1.95, -1.2], [-5.7, 1.55, -3.6], 42]),
+};
+const pickOf = (list, dice) => list[Math.floor(dice() * list.length)];
+const gone = () => ctx.state !== "placesHearing";
+const GONE = { gone: true };
+const live = () => { if (gone()) throw GONE; };
+
+// ── the room at night (put back when the scene is left) ──
+function plate() {
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 112;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#141A33"; g.fillRect(0, 0, 512, 112);
+    g.strokeStyle = "#E8C766"; g.lineWidth = 6; g.strokeRect(7, 7, 498, 98);
+    g.fillStyle = "#F2D680"; g.font = "900 58px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("NIGHT COURT", 282, 60);
+    // a crescent moon at the left
+    g.beginPath(); g.arc(66, 56, 26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#141A33"; g.beginPath(); g.arc(78, 48, 23, 0, Math.PI * 2); g.fill();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.376), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    m.position.set(0, 1.95, -5.405);
+    return m;
+}
+function lamp() {
+    const g = new THREE.Group(), brass = new THREE.MeshStandardMaterial({ color: "#C9A227", metalness: 0.7, roughness: 0.35 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.03, 14), brass); base.position.y = 0.015;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 8), brass); stem.position.y = 0.16;
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 14, 1, false, 0, Math.PI),
+        new THREE.MeshStandardMaterial({ color: "#1E7A4A", emissive: "#2E9E62", emissiveIntensity: 0.7, roughness: 0.4, side: THREE.DoubleSide }));
+    shade.rotation.z = Math.PI / 2; shade.rotation.y = Math.PI / 2; shade.position.y = 0.3;
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFE9B0" })); glow.position.y = 0.285;
+    const light = new THREE.PointLight("#FFD9A0", 5.5, 6, 1.6); light.position.y = 0.42;
+    g.add(base, stem, shade, glow, light);
+    g.position.set(-1.25, 2.3, -5.95);
+    return g;
+}
+/** Dress the courtroom for the night. → what to undo. */
+function dress(H) {
+    const C = H.C, set = C.set, undo = [];
+    const keep = (o, k, v) => { const was = o[k] && o[k].clone ? o[k].clone() : o[k]; undo.push(() => { if (was && was.clone && o[k] && o[k].copy) o[k].copy(was); else o[k] = was; }); if (v !== undefined) { if (o[k] && o[k].set && typeof v === "string") o[k].set(v); else o[k] = v; } };
+    try { keep(set.sun, "intensity", 0.22); keep(set.sun, "color", "#8FA8FF"); keep(set.hemi, "intensity", 0.62); } catch (e) { /* a set without them */ }
+    try { if (set.scene.background && set.scene.background.isColor) keep(set.scene, "background", new THREE.Color("#0B1024")); } catch (e) { /* */ }
+    // the tall windows: night outside (their glass stops glowing like noon)
+    const seen = new Set();
+    C.room.traverse(o => {
+        const ms = o.isMesh ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        for (const m of ms) if (m && /WindowLight/i.test(m.name || "") && !seen.has(m)) { seen.add(m); keep(m, "color", "#16224A"); if (m.emissive) keep(m, "emissive", "#22357A"); keep(m, "emissiveIntensity", 0.55); }
+    });
+    // no judge (she is), no prosecutor (small claims), a thin late gallery
+    for (const p of [C.judge, C.prosecutor]) if (p && p.obj) { keep(p.obj, "visible", false); }
+    (C.crowd || []).forEach((p, i) => { if (i % 4 !== 1 && p.obj) keep(p.obj, "visible", false); });
+    const extra = [plate(), lamp()];
+    for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
+    return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
+}
+function undress() { if (NC.night) { try { NC.night(); } catch (e) { /* */ } NC.night = null; } clearZ(); }
+on("state", e => { if (e && e.from === "placesHearing") undress(); });
+
+// ── the bailiff's z's (he sleeps on his feet between claims) ──
+const Z = { list: [], t: 0, tex: null };
+function zTex() {
+    if (Z.tex) return Z.tex;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64;
+    const g = cv.getContext("2d"); g.font = "900 54px 'Fredoka','Baloo 2',system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 8; g.strokeStyle = "#1B2550"; g.strokeText("z", 32, 30); g.fillStyle = "#FFFFFF"; g.fillText("z", 32, 30);
+    Z.tex = new THREE.CanvasTexture(cv); Z.tex.colorSpace = THREE.SRGBColorSpace;
+    return Z.tex;
+}
+function clearZ() { for (const z of Z.list) if (z.parent) z.parent.remove(z); Z.list.length = 0; }
+function tickZ(H, dt, asleep) {
+    const b = H.C.bailiff;
+    if (!b || !b.obj) return;
+    Z.t -= dt;
+    if (asleep && Z.t <= 0 && Z.list.length < 4) {
+        Z.t = 0.7;
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex(), transparent: true, depthWrite: false }));
+        s.userData.k = 0; s.position.copy(b.obj.position); s.position.y += 1.95; s.position.x += 0.25;
+        H.C.set.scene.add(s); Z.list.push(s);
+    }
+    for (let i = Z.list.length - 1; i >= 0; i--) {
+        const s = Z.list[i], k = (s.userData.k += dt / 2.4);
+        s.position.y += dt * 0.32; s.position.x += dt * 0.14; s.position.z += Math.sin(k * 9) * dt * 0.12;
+        const sc = 0.16 + k * 0.2; s.scale.set(sc, sc, sc); s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
+        if (k >= 1) { s.parent && s.parent.remove(s); Z.list.splice(i, 1); }
+    }
+}
+
+/** Her sitting as one Courtroom-2B "case" (courts.js › addCase): one scene, three claims. */
+function caseDef(calls, dice, onDone) {
+    const L = JUDGE.L, res = [];
+    let view = "seat", M = [], asleep = true, arms = 0, party = { p: null, d: null }, pose = { p: {}, d: {} };
+    const LU = H => ({ emoji: "👩‍⚖️", color: JUDGE.color, person: H.cast.lulu });
+    const cut = (H, api, v) => { view = v; api.shotOn("lulu"); try { H.C.shot.cut(); } catch (e) { /* */ } };
+    const pan = (H, api, v) => { view = v; api.shotOn("lulu"); };
+    /** Walk a person along points; resolves when there (or the scene is gone). */
+    const walk = (p, pts, face) => new Promise(done => { M.push({ p, pts: pts.slice(), face, done }); });
+    const sayAs = async (H, who, name, text, color) => { H.speaker = who; await dlgSay(name, text, { emoji: "🙂", color, auto: 0, person: who === "bailiff" ? H.C.bailiff : party[who] }); H.speaker = null; live(); };
+    const act = (p, g) => { try { p && p.act && p.act(g); } catch (e) { /* */ } };
+
+    async function claim(H, api, call, n) {
+        const C = H.C, P = call.p, D = call.d, PN = P.who.toUpperCase(), DN = D.who.toUpperCase();
+        // the bailiff wakes and calls it
+        NC.beat = "call"; cut(H, api, n === 0 ? "seat" : "bailiff");
+        if (n === 0) { await pause(1.3); live(); cut(H, api, "bailiff"); }
+        await pause(0.9); live();
+        asleep = false; act(C.bailiff, "flinch"); ui("tick");
+        await pause(0.45); live();
+        if (n === 0) await sayAs(H, "bailiff", "THE BAILIFF", pickOf(L.wake, dice), "#546E7A");
+        await sayAs(H, "bailiff", "THE BAILIFF", `${L.call(n)}. ${call.claim}`, "#546E7A");
+        // the two sides walk in through the gate to their tables (from over her shoulder)
+        NC.beat = "walkin"; cut(H, api, "seat");
+        for (const k of ["p", "d"]) {
+            const m = k === "p" ? P : D;
+            const q = party[k] = api.add(api.person(MODEL[m.cast] || MODEL.man, m.colors || null, "npcMan"));
+            api.place(q, [...DOOR[k], Math.PI]); pose[k] = {};
+        }
+        await Promise.all([walk(party.p, [GATE.p, TABLE.p], BENCH), pause(0.5).then(() => walk(party.d, [GATE.d, TABLE.d], BENCH))]); live();
+        NC.stats.walked++;
+        await pause(0.35); live();
+        // each has a say
+        NC.beat = "sides";
+        cut(H, api, "p"); act(party.p, "gab");
+        for (const t of P.says) await sayAs(H, "p", PN, t, "#00695C");
+        cut(H, api, "d"); act(party.d, "shrug");
+        for (const t of D.says) await sayAs(H, "d", DN, t, "#6A1B9A");
+        // her two questions: her face on the bench, the pick, the answer at the table
+        const qs = [];
+        for (const [k, list, name, color] of [["p", call.askP, PN, "#00695C"], ["d", call.askD, DN, "#6A1B9A"]]) {
+            NC.beat = "ask-" + k; cut(H, api, "bench");
+            await pause(0.15); live();
+            const i = Math.max(0, await dlgChoose("LULU", `A question for ${k === "p" ? P.who : D.who}?`, list.map(o => o.t), LU(H))); live();
+            const o = list[i] || list[0]; qs.push(o.q);
+            act(H.cast.lulu, o.q === "well" ? "point" : o.q === "okay" ? "gab" : "shrug");
+            H.speaker = "lulu"; await dlgSay("LULU", o.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
+            cut(H, api, k); act(party[k], o.q === "well" ? "sigh" : o.q === "okay" ? "gab" : "shrug");
+            await sayAs(H, k, name, o.say, color);
+        }
+        // "Approach." — they come up to the bench; the ruling
+        NC.beat = "approach"; cut(H, api, "bar");
+        H.speaker = "lulu"; await dlgSay("LULU", "Approach.", Object.assign({ auto: 1.1 }, LU(H))); H.speaker = null; live();
+        await Promise.all([walk(party.p, [BAR.p], BENCH), walk(party.d, [BAR.d], BENCH)]); live();
+        NC.beat = "rule"; cut(H, api, "bench");
+        await pause(0.15); live();
+        const j = Math.max(0, await dlgChoose("LULU", "Your ruling, Your Honor?", call.rule.map(o => o.t), LU(H))); live();
+        const rl = call.rule[j] || call.rule[0]; qs.push(rl.q);
+        H.speaker = "lulu"; await dlgSay("LULU", rl.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
+        // the gavel: both hands up, down it comes, the word on the wall above her
+        NC.beat = "gavel"; arms = 1;
+        await pause(0.42); live();
+        arms = 0;
+        try { H.gavelT = 0.45; api.sfx.gavel(); H.C.shot.shake = 0.5; } catch (e) { /* */ }
+        act(C.bailiff, "flinch");
+        await pause(0.2); live();
+        const v = verdictOf(qs);
+        try { word(L.order, v === "well" ? "#2E7D32" : v === "okay" ? "#EF6C00" : "#C62828", 1.35, H.cast.lulu.obj); NC.stats.words++; } catch (e) { /* */ }
+        NC.beat = "word";
+        await pause(1.5); live();
+        // how the two of them take it (over her shoulder, their faces up at her)
+        NC.beat = "react"; cut(H, api, "bar");
+        const w = rl.for, G = { p: w === "both" ? "nod" : w === "p" ? "cheer" : w === "d" ? "facepalm" : "shrug", d: w === "both" ? "nod" : w === "d" ? "cheer" : w === "p" ? "facepalm" : "shrug" };
+        for (const k of ["p", "d"]) { if (G[k] === "cheer") pose[k] = { cheer: true }; else if (G[k] === "facepalm") pose[k] = { facepalm: true }; else act(party[k], G[k]); }
+        if (w === "none") act(C.bailiff, "facepalm");
+        await pause(0.7); live();
+        if (rl.by === "bailiff") { cut(H, api, "bailiff"); await sayAs(H, "bailiff", "THE BAILIFF", rl.say, "#546E7A"); }
+        else await sayAs(H, rl.by, rl.by === "p" ? PN : DN, rl.say, rl.by === "p" ? "#00695C" : "#6A1B9A");
+        if (w === "both") { const o2 = rl.by === "p" ? "d" : "p"; cut(H, api, "bar"); await sayAs(H, o2, o2 === "p" ? PN : DN, pickOf(L.both, dice), o2 === "p" ? "#00695C" : "#6A1B9A"); }
+        res.push(v); NC.stats.claims++;
+        if (S().shift && S().shift.role === ID) pushResult(v);
+        // out they go (together when it was fair, one fast and one slow when it wasn't)
+        NC.beat = "walkout"; cut(H, api, "seat"); pose.p = {}; pose.d = {};
+        const out = k => walk(party[k], [GATE[k], DOOR[k]], null);
+        await Promise.all([out("p"), pause(w === "both" ? 0.25 : 0.9).then(() => out("d"))]); live();
+        for (const k of ["p", "d"]) { try { C.set.scene.remove(party[k].obj); } catch (e) { /* */ } party[k] = null; }
+        asleep = true;
+        await pause(0.5); live();
+    }
+    async function run(H, api) {
+        try {
+            for (let n = 0; n < calls.length; n++) await claim(H, api, calls[n], n);
+            NC.beat = "adjourn"; cut(H, api, "bench");
+            H.speaker = "lulu"; await dlgSay("LULU", L.adjourn, Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
+            try { H.gavelT = 0.45; api.sfx.gavel(); H.C.shot.shake = 0.5; } catch (e) { /* */ }
+            await pause(0.6);
+        } catch (e) { if (e !== GONE) console.error("[careers] night court", e); }
+    }
+    return {
+        id: CASE_ID, town: null, title: "NIGHT COURT", priority: 9, oneADay: false, solo: false,
+        cast: { lulu: { name: "LULU", emoji: "👩‍⚖️", color: JUDGE.color, seat: "gallery" } },
+        label: "👩‍⚖️ Night Court", models: ["npcWoman", "npcMan", "npcKid"],
+        available: () => NC.active,
+        hearings: [{ title: L.caption, steps: [{ do: run }] }],
+        own: ["lulu", "bailiff", "judge"],
+        setup(H, api) {
+            M = []; asleep = true; arms = 0; view = "seat"; NC.beat = "";
+            undress(); NC.night = dress(H);
+            const me = H.cast.lulu;
+            api.place(me, BENCH); H.onStand = true;
+            // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving would never pose her)
+            try { if (me.every) me.every = () => 1; me.update(0.01, { sit: false }); } catch (e) { /* the plain model */ }
+        },
+        tick(H, dt) {
+            const me = H.cast.lulu, C = H.C;
+            // her: on the bench, talking on her lines, both hands up for the gavel (head + spine from rest each frame: her
+            // rig lays the talking nod on top of the bone)
+            try { const B = me && me.bones; for (const k of ["Head", "Spine"]) if (B && B[k] && B[k].userData.rest) B[k].quaternion.copy(B[k].userData.rest); } catch (e) { /* */ }
+            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu", cheer: arms > 0, sit: false });
+            // the bailiff: asleep on his feet (his head down, swaying), awake when he calls a claim
+            const b = C.bailiff;
+            if (b && b.update) {
+                b.update(dt, { talk: H.speaker === "bailiff" });
+                NC.nod = (NC.nod || 0) + ((asleep ? 1 : 0) - (NC.nod || 0)) * Math.min(1, dt * (asleep ? 1.6 : 9));
+                try { const h = b.limbs && b.limbs.Head; if (h && NC.nod > 0.01) h.rotation.x += (0.5 + Math.sin(H.t * 1.3) * 0.07) * NC.nod; const bd = b.limbs && b.limbs.Body; if (bd && NC.nod > 0.01) bd.rotation.z += Math.sin(H.t * 0.9) * 0.035 * NC.nod; } catch (e) { /* */ }
+            }
+            tickZ(H, dt, asleep);
+            // the two sides: walking, or standing where they are (a pose held for the ruling)
+            for (let i = M.length - 1; i >= 0; i--) {
+                const m = M[i], pt = m.pts[0];
+                if (!m.p || !m.p.obj.parent) { M.splice(i, 1); m.done(); continue; }
+                if (walkTo(m.p, pt[0], pt[2], 2.3, dt, { walk: 2.3 })) {
+                    m.pts.shift();
+                    if (!m.pts.length) { if (m.face) m.p.obj.rotation.y = Math.atan2(m.face[0] - m.p.obj.position.x, m.face[2] - m.p.obj.position.z); M.splice(i, 1); m.done(); }
+                }
+            }
+            for (const k of ["p", "d"]) { const q = party[k]; if (q && q.update && !M.some(m => m.p === q)) q.update(dt, Object.assign({ talk: H.speaker === k }, pose[k])); }
+        },
+        shot: () => (SHOTS[view] || SHOTS.seat)(),
+        done() { for (const m of M.splice(0)) m.done(); onDone(res.slice()); },
+    };
+}
+
+INDOOR[ID] = async function nightShift(rt, r, o) {
+    const sh = S().shift, C = ctx.civic && ctx.civic.courts;
+    if (!sh || sh.role !== ID) return;
+    if (!C || !C.addCase) { endShift("walked"); return; }
+    const want = NC.force.cases || sh.calls.map(c => c.id);
+    const calls = want.map(id => r.calls.find(x => x.id === id)).filter(Boolean);
+    const dice = R.rng((sh.seed ^ 0x2b7e1516) >>> 0);
+    K.indoor = true; NC.active = true; NC.pending = false;
+    const def = C.addCase(caseDef(calls, dice, res => {
+        // the sitting is over (played or skipped): what she ruled on is hers; the pay is said back in the lobby
+        NC.last = { res }; NC.stats.sittings++;
+        NC.active = false; NC.pending = true;
+        setTimeout(settle, 2500);
+    }));
+    try { const p = C.progress(def); p.n = 0; p.day = ""; } catch (e) { /* */ }
+    let ok = false;
+    try { const M2 = await import("../places/courts.js"); ok = await M2.sitIn(def, () => !!(ctx.civic && ctx.civic.enter && ctx.civic.enter("court"))); } catch (e) { console.error("[careers] night court", e); }
+    if (!ok) { NC.active = false; K.indoor = false; endShift("walked"); }
+};
+/** Back in the lobby (or 2.5 s after the sitting): the shift ends, paid for the claims she ruled on. */
+function settle() {
+    if (!NC.pending) return;
+    if (ctx.state === "placesHearing") { setTimeout(settle, 800); return; }
+    NC.pending = false; K.indoor = false;
+    const s = S().shift;
+    if (s && s.role === ID) endShift(s.back ? "done" : "walked");
+}
+on("interior:enter", e => { if (e && e.id === "courthouse" && NC.pending) setTimeout(settle, 600); });
+
+export const nightDebug = { NC, SHOTS, caseDef, settle, undress };
