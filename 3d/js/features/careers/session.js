@@ -39,12 +39,12 @@ Object.assign(SHOTS, {
     rug: () => (up() ? [[3.2, 1.75, -2.05], [3.2, 0.3, -3.95], 60] : [[3.2, 0.95, -2.55], [3.2, 0.42, -3.95], 56]),
     // the trampoline
     // the trampoline: the child bouncing on the left, her beside it by the shelf — both three-quarters to the lens
-    tramp: () => (up() ? [[2.5, 1.5, -2.55], [2.45, 0.95, -4.75], 62] : [[2.5, 1.2, -2.75], [2.5, 0.85, -4.75], 54]),
+    tramp: () => (up() ? [[2.3, 1.5, -2.55], [2.4, 0.95, -4.75], 62] : [[2.15, 1.2, -2.85], [2.4, 0.85, -4.75], 54]),
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.0, 1.45, -2.9], [5.2, 0.95, -3.05], 50] : [[3.2, 1.25, -3.3], [5.2, 0.8, -3.0], 42]),
     // Mrs. Adler on the very small chair
     // Mrs. Adler on the very small chair — off to the right of the picture: the clipboard is drawn on the left / above
-    adler: () => (up() ? [[4.3, 1.0, -3.15], [4.6, 0.25, -4.8], 56] : [[4.35, 0.95, -3.3], [4.15, 0.55, -4.85], 46]),
+    adler: () => (up() ? [[4.1, 1.45, -2.55], [4.65, 1.12, -4.85], 56] : [[4.35, 0.95, -3.3], [4.15, 0.55, -4.85], 46]),
 });
 
 // ── small props ──
