@@ -137,6 +137,8 @@ export async function exam(rt, r, o = null) {
     for (const q of pool.slice(0, 3)) {
         const order = q.a.map((_, k) => k);
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        // (the right answer is not the one the cursor starts on, two times in three)
+        if (q.a[order[0]][1] && d() < 0.67) { const j = 1 + Math.floor(d() * (order.length - 1)); [order[0], order[j]] = [order[j], order[0]]; }
         const f = K.force.exam;
         const pick = f === "pass" ? order.findIndex(k => q.a[k][1]) : f === "fail" ? order.findIndex(k => !q.a[k][1])
             : await rt.choose(`📝 ${r.examName}`, q.q, order.map(k => q.a[k][0]), EX("📝"));

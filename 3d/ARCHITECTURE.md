@@ -5199,6 +5199,11 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   — decor's `earned: true` option (hidden in the picker until owned, never sold). Friends see the people through
   `ctx.mp.showMine("kollege_grad_<model>")`.
 - **What a career asks:** `ctx.careers.kollege.has(programme)`.
+- **The Learning Lab + a session** (`room.js › AT.lab…`, `../session.js`): the technician's indoor shift (`INDOOR.bt`).
+  It reuses the class's camera hook (`klass.js › SHOTS` + `shot()`), `rt.data.luluY` (the room's `luluPost` sits her ON the
+  rug), gold stars (`star()`, ticked by `tickLab`) and a DRAWN clipboard (`clip()`: a canvas beside Mrs. Adler — upright
+  above her, sideways on the right above the line box; never over a choice). `SE.beat` names the moment (tests, pictures);
+  a role that needs a Kollege certificate says so in its row: `need: { cert: programme }` (desks.js).
 - **A new room in a town** must be added to `features/heist/bank.js › TOWN_INTERIORS` (the rooms a town hosts): any other
   interior entered in town quietly sends her back to the highway — the Kollege did, for a day.
 - **People in a room are drawn from the pose their own `update()` was given** (`app.js › present` runs the

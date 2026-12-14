@@ -88,6 +88,9 @@ export function portrait(name, opts = {}) {
         _box.getCenter(_h);
         const hh = Math.max(0.12, Math.min(0.9, _box.max.y - _box.min.y));
         _h.y -= hh * 0.04;
+        // (a SEATED townsperson's figure lowers itself in its shader — features/lulu/npc.js — so its drawn head is 0.35 m
+        //  under where its geometry says: without this a seated person's portrait was the wall above their head)
+        { const q = p.p || p; if (q && q.npc && q.idleSit) _h.y -= 0.35 * (obj.scale ? obj.scale.y : 1); }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
