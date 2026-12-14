@@ -137,8 +137,9 @@ module.exports = {
       await t.until(`__interiors.room.data.cuff.position.y > 1 && !(__interiors.room.luluPose || {}).stop`, "the cuff is moved to his arm; she's standing again", 20000);
       const CU = await g(`(() => { const c = ${R}.data.cuff; return [+c.position.x.toFixed(2), +c.position.y.toFixed(2), +${R}.lulu.obj.scale.y.toFixed(2)]; })()`);
       t.check(`THE CUFF ends on his upper arm (${JSON.stringify(CU)})`, CU[0] > 0.28 && CU[0] < 0.42 && CU[1] > 1.05 && CU[1] < 1.22 && CU[2] === 1);
-      await shots("cuff", 30);
-      await toOpts(); await pickRight(1);
+      await toOpts();
+      await shots("cuff", 50);
+      await pickRight(1);
       await t.until(`!!__interiors.room.data.dialRead && __lulu3d.ctx.dialogOpen`, "the needle settles, she's read it", 30000);
       const DI = await g(`(() => { let bulb = 0; ${R}.lulu.obj.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.055) bulb++; }); return { v: +${R}.data.dialV.toFixed(2), read: ${R}.data.dialRead, squeeze: !!(${R}.luluPose || {}).clap, bulb, bits: ${R}.def.shareBits(${R}) }; })()`);
       t.check(`THE DIAL: she squeezes the bulb, the needle went up and came down to the reading, which she read (${JSON.stringify(DI)})`, DI.read === "118 / 76" && DI.v > 0.3 && DI.v < 0.5 && DI.squeeze && DI.bulb === 1 && DI.bits === 128);
