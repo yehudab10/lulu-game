@@ -25,6 +25,9 @@ export const AT = {
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
 };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
+/** A seated classmate's lift: these figures don't lower themselves to sit (their legs only go forward), so the figure
+ *  goes DOWN until its hips are on the bench (0.46 m) — at 0 they hover at standing height behind their desks. */
+export const SEAT_Y = -0.3;
 
 function roomKit() {
     const g = new THREE.Group(); g.name = "KollegeRoomKit";
@@ -294,7 +297,7 @@ function build(rt) {
     rt.person("registrar", R.key || "npcWoman", AT.registrar, { name: R.name || "the Registrar", colors: R.colors || { Top: "#5d4037", Bottom: "#3e2723" }, faceLulu: false, collide: false });
     AT.mates.forEach(([r, c], k) => {
         const m = MATES[k];
-        rt.person("mate" + k, MODEL[m.cast] || MODEL.man, { x: AT.cols[c], z: AT.rows[r] - 0.06, ry: 0 }, { name: m.who, colors: m.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.07 });
+        rt.person("mate" + k, MODEL[m.cast] || MODEL.man, { x: AT.cols[c], z: AT.rows[r] - 0.06, ry: 0 }, { name: m.who, colors: m.colors, pose: { sit: true }, faceLulu: false, collide: false, y: SEAT_Y });
     });
     if (rt.data.onBuild) try { rt.data.onBuild(rt); } catch (e) { console.error("[kollege] room hooks", e); }
 }

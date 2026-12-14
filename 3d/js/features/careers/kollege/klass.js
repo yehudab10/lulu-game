@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { ctx, hook, on } from "../../../core/ctx.js";
 import { ui } from "../../../core/uisfx.js";
 import { CLASSES, PROFS, WHISPERS, L } from "./data.js";
-import { AT } from "./room.js";
+import { AT, SEAT_Y } from "./room.js";
 
 export const KL = { on: false, shot: null, cls: null, beat: "", force: {}, stats: { classes: 0, whispers: 0, slides: 0, bubbles: 0, paddles: 0 }, last: null };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
