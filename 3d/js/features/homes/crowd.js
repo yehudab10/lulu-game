@@ -838,7 +838,8 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // a wave as she passes
     if (d < 5.5 && ctx.time - p.waved > 30 && Math.random() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
-        if (Math.random() < 0.45) sayAt(p, pick(PED.wave), 1.8, "nice");
+        // ("Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is — it was said on a Tuesday)
+        if (Math.random() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
         emit("homes:wave", { id: p.id });
     }
 }
