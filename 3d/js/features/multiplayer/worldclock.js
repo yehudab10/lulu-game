@@ -30,7 +30,15 @@ export function addSample(st, rtt, at = Date.now(), weak = false) {
     WC.target = best.off; WC.rtt = Math.round(best.rtt);
     if (!WC.synced || Math.abs(WC.target - WC.off) > 1500) { WC.off = WC.target; if (!WC.synced) { WC.synced = true; emit("world:clock", { off: WC.off, rtt: WC.rtt }); } }
 }
-setInterval(() => { if (!WC.synced) return; const e = WC.target - WC.off; WC.off += Math.max(-2, Math.min(2, e)); }, 100);
+// (the slew is 20 ms per second of REAL time, whatever the timer does: a tab in the background gets one tick a second —
+//  at 2 ms a tick the clock of a phone left in a pocket, or of a test's second page, stayed ~150 ms off for over a minute)
+let slewAt = performance.now();
+setInterval(() => {
+    const now = performance.now(), step = Math.min(100, Math.max(0, (now - slewAt) * 0.02));
+    slewAt = now;
+    if (!WC.synced) return;
+    const e = WC.target - WC.off; WC.off += Math.max(-step, Math.min(step, e));
+}, 100);
 
 export function setBase(httpBase) { WC.base = httpBase || ""; }
 const allowed = () => !!WC.base && (!ctx.TEST || !!QS.get("mpurl"));

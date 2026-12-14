@@ -5,7 +5,7 @@
 //   EVENTS    A sends a reliable event (ctx.mp.event) → B gets it exactly once (mp:event), even if A's retry repeats it;
 //             C, who arrives LATER, still gets it (late: true)
 //   RESTING   a relay over its free daily allowance → ONE quiet line "Online play is resting until …" and play goes on
-const { startRelay, waitOn, framesOn, setWallCap } = require("../lib/party3d.js");
+const { startRelay, waitOn, framesOn, clockSettled, setWallCap } = require("../lib/party3d.js");
 const PORT = 32500 + (process.pid % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
 const Q = u => `&enable=multiplayer,party,openworld,foot,atmos,phone&mpurl=${encodeURIComponent(u)}`;
@@ -58,7 +58,8 @@ module.exports = {
       t.check("the relay's kill switches arrive", await A.until(`ctx.worldClock.flags && ctx.worldClock.flags.clock === 1 && ctx.worldClock.flags.reliable === 1`, "flags"));
       t.check("both pages measure the world clock", await A.until(`ctx.worldClock.synced && ctx.worldClock.rtt >= 0 && ctx.worldClock.rtt < 1000`, "A synced") && await B.until(`ctx.worldClock.synced`, "B synced"));
       // A's device clock is right (the relay runs on this machine): offset ≈ 0. B's is 7 s fast: offset ≈ −7000.
-      await framesOn(B.page, 60);
+      // (settled = a few pings in and done slewing — in real time; 60 game frames is no time at all on the fast test clock)
+      t.check("both clocks settle on their best ping", await clockSettled(A.page) && await clockSettled(B.page), JSON.stringify([await A.game(`ctx.worldClock.info()`), await B.game(`ctx.worldClock.info()`)]).slice(0, 300));
       const oa = await A.game(`ctx.worldClock.offset`), ob = await B.game(`ctx.worldClock.offset`);
       t.check("A's offset ≈ 0 (its clock is right)", Math.abs(oa) < 60, oa);
       t.check("B's offset ≈ −7 s: its world clock is right although its own clock is wrong", Math.abs(ob + 7000) < 60, ob);
