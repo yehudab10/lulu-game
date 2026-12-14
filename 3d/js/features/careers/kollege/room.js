@@ -200,7 +200,7 @@ function build(rt) {
         L.catalog.forEach((t, i) => { g.font = `${i ? 600 : 800} ${h * 0.058}px Fredoka, Arial, sans-serif`; g.fillStyle = i ? INK : "#8A8296"; g.fillText(t, w * 0.11, h * (0.29 + i * 0.083)); });
         g.fillStyle = "#D62828"; for (const [x, y] of [[0.1, 0.1], [0.9, 0.1]]) { g.beginPath(); g.arc(w * x, h * y, h * 0.022, 0, Math.PI * 2); g.fill(); }
     }, { px: 768 });
-    cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh);
+    cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh); rt.data.catalogue = cat.mesh;
     // tall windows down both sides (it's an evening school: dusk outside, the street lamps on), their sills
     const win = canvasPlane(rt.set, 1.5, 2.2, (g, w, h) => {
         const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#27325E"); sky.addColorStop(0.55, "#6C5B8E"); sky.addColorStop(1, "#E7A977");

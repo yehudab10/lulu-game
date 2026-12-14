@@ -149,6 +149,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const mom = dice() < 0.6, kidSt = call.stage || {};
         const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
+        try { parent.p.obj.userData.portraitHide = [rt.data.catalogue]; } catch (e) { /* */ }      // (her small picture: the wall, not the catalogue's small print)
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
         kid.castId = `bt:${call.id}:kid`; parent.castId = `bt:${call.id}:${mom ? "mom" : "dad"}`; sib.castId = `bt:${call.id}:sib`;
         cast.push(kid, parent, sib);

@@ -20,11 +20,13 @@ import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
 import { AT, CAST_LOOKS } from "./kollege/room.js";
 import { MATES } from "./kollege/data.js";
 import { KL, SHOTS, shot } from "./kollege/klass.js";
-import { SE, star, gameProps, walk, gone, clip, RUG_KID, HER } from "./session.js";
+import { SE, star, gameProps, walk, gone, clip } from "./session.js";
 
 const ID = "bcba";
 export const BW = { on: false, beat: "", last: null, force: {}, stats: { days: 0 } };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
+// (the rug, a step left of where a session sits: the small chair is behind it on the right, and nobody is between her and the lens)
+const TECH = { x: 3.25, z: -3.9 }, KID = { x: 2.6, z: -3.9 };
 const PTS = { well: 2, okay: 1, bad: 0 };
 /** The day's quality from her four moments: 7+ of 8 = well · 4+ = okay · less = bad. */
 export const dayQ = qs => { const n = qs.reduce((s, q) => s + (PTS[q] || 0), 0); return n >= 7 ? "well" : n >= 4 ? "okay" : "bad"; };
@@ -37,7 +39,7 @@ CAST_LOOKS.mate = who => { const m = MATES[+who.split(":")[1] | 0]; return m ? {
 
 Object.assign(SHOTS, {
     // the small chair: the technician and the child on the rug, her on the chair at the right, watching
-    chair: () => (up() ? [[3.25, 1.95, -1.9], [3.3, 0.4, -4.1], 66] : [[3.3, 1.15, -2.45], [3.35, 0.42, -4.15], 60]),
+    chair: () => (up() ? [[3.5, 2.3, -1.3], [3.22, 0.45, -4.2], 70] : [[3.75, 1.2, -2.35], [3.3, 0.45, -4.2], 58]),
     // the parent meeting: the two of them behind the small table, both to the lens
     meet: () => (up() ? [[4.35, 1.6, -1.6], [4.35, 0.95, -3.85], 56] : [[4.35, 1.25, -2.15], [4.35, 0.92, -3.85], 48]),
     // on the phone
@@ -75,7 +77,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
     const stand = async (x, z, face) => { rt.faceTo = null; rt.luluPose = null; rt.data.luluY = null; me.obj.position.y = 0; if (!BW.force.fast) await rt.walkTo(x, z, 4); me.obj.position.set(x, 0, z); rt.faceTo = face; };
     try {
         // 1 · THE PLAN: what Mrs. Adler saw → page one
-        await stand(3.85, -4.85, { x: 4.45, z: -3.0 });
+        await stand(3.3, -4.3, { x: 4.75, z: -4.6 });            // (beside the picture: it's Mrs. Adler and the sheet)
         shot(rt, "adler"); act(adler, "give");
         clip({ saw: call.saw, emoji: kidD.emoji, name: NAME, age: kidD.age, note: "", tick: null, tally: null });
         await say("Mrs. Adler", L.intro(NAME), AD);
@@ -97,12 +99,12 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         const tech = rt.person("bcTech", MODEL[M.cast] || MODEL.man, { x: -0.3, z: -4.9, ry: Math.PI / 2 }, { name: M.who, colors: M.colors, faceLulu: false, collide: false });
         kid.castId = `bt:${kidD.id}:kid`; tech.castId = `mate:${mi}`;
         cast.push(kid, tech);
-        props = gameProps(rt, kidD.game, 3.2, -3.3);
+        props = gameProps(rt, kidD.game, 2.9, -3.3);
         shot(rt, "lab");
         await say("Mrs. Adler", L.chairIntro(M.who, NAME), AD);
         if (rt.disposed) return;
-        walk(rt, tech, [[2.9, -2.1], [2.9, -3.0], [HER.x, HER.z]], 2.0, { x: 3.05, z: -2.3 }).then(() => { tech.p.obj.position.y = -0.38; tech.pose = { sit: true }; });
-        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [RUG_KID.x, RUG_KID.z]], 2.4, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, tech, [[2.9, -2.1], [2.9, -3.0], [TECH.x, TECH.z]], 2.0, { x: 3.2, z: -2.3 }).then(() => { tech.p.obj.position.y = -0.38; tech.pose = { sit: true }; });
+        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x + 0.3, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
         // she takes the second very small chair
         rt.faceTo = null;
         if (!BW.force.fast) await rt.walkTo(AT.smallChair.x - 0.4, AT.smallChair.z + 0.3, 4);
@@ -158,7 +160,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         shot(rt, "adler");
         await say("Mrs. Adler", L.phoneIntro, AD);
         if (rt.disposed) return;
-        await stand(3.15, -3.6, { x: 3.15, z: -1.5 });
+        await stand(3.15, -3.6, { x: 3.7, z: -1.5 });
         const arm = me.limbs && me.limbs.Arm_R; phone = phoneProp(); if (arm) arm.add(phone);
         rt.luluPose = { facepalm: true };                       // (her hand up at her ear: the phone's in it)
         shot(rt, "phone");

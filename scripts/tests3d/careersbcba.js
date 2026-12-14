@@ -165,7 +165,7 @@ module.exports = {
       // the parent meeting
       for (let i = 0; i < 30 && !(await g(`${BW}.beat`) === "parent" && await hasOpts()); i++) { await next(); await t.frames(SHOTS ? 24 : 8); }
       await t.until(`__interiors.room.byId.bcParent && !__interiors.room.byId.bcParent.post`, "the parent reaches the table", 30000);
-      const PM = await g(`(() => { const rt = ${R}, p = rt.byId.bcParent, me = rt.lulu.obj.position; return p ? [+p.p.obj.position.x.toFixed(1), +p.p.obj.position.z.toFixed(1), +me.x.toFixed(1), +me.z.toFixed(1)] : null; })()`);
+      const PM = await g(`(() => { const rt = ${R}, p = rt.byId.bcParent, me = rt.lulu.obj.position; return p ? [+p.p.obj.position.x.toFixed(1), +p.p.obj.position.z.toFixed(1), +me.x.toFixed(1), +me.z.toFixed(1), +rt.lulu.obj.rotation.y.toFixed(2), JSON.stringify(rt.faceTo), !!rt.busy, !!rt.auto, +Math.hypot(rt.vel.x, rt.vel.z).toFixed(2)] : null; })()`);
       if (pics) t.check(`THE PARENT MEETING: the parent and her behind the small table (${JSON.stringify(PM)})`, !!PM && Math.abs(PM[0] - 4.8) < 0.3 && Math.abs(PM[2] - 3.95) < 0.3);
       await pic("meet");
       await pickQ(qs[2]);

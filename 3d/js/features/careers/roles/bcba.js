@@ -46,7 +46,7 @@ const BCBA = {
         pitch: "The big exam. 250 💰. Three questions out of everything you've ever learned. Two right and you're one of us. Bring a pencil. Bring two.",
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. Families trust us with a lot. Two weeks.`,
         hired: "You passed. Here's your chair. It's the same size as mine. They only make the one size.",
-        clockIn: "A case day. The observation's on the clipboard, a new technician's waiting, a parent's coming at four, and the insurance company is 'experiencing higher than normal call volume'.",
+        clockIn: "A case day: one plan, one small chair, one parent, one phone call.",
         clockOut: "That's a case day. Write it up. Then go home. The plan will still be eleven pages tomorrow.",
         promoted: r => ({
             2: "BCBA, no 'new'. I took the sticker off your badge. There was another sticker under it. I took that off too.",
@@ -56,7 +56,7 @@ const BCBA = {
         })[r] || "",
         fired: "I need the laminated card back. Nobody ever asked to see it. I still need it back.",
         welcome: () => "There's my colleague. Sit. Mind the knees.",
-        intro: n => `Here's what I saw with ${n} this week. Three things. You write page one.`,
+        intro: n => `A new technician's waiting, a parent's coming at four, and the insurance company is "experiencing higher than normal call volume". First: what I saw with ${n} this week. You write page one.`,
         chairIntro: (t, n) => `${t} is running a session with ${n}. First week. You're on the small chair. Just watch. That's the whole job. It's very hard.`,
         parentIntro: n => `${n}'s family is here for the meeting. They took the afternoon off for it.`,
         phoneIntro: "And now the insurance company. For the hours. I'd do it myself but I did it in March.",
