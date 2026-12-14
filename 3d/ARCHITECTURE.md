@@ -4952,6 +4952,13 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
   hands — `d.carry` in suitcase.js's `post` — she walks up, it passes over, `Object3D.attach` leaves it in their hands).
   `store("purposeGifts") { ima: until ms, bubbe: week, n }`; `day:home` while `ima` runs → perks `fed` for `GIFTS.ima.fedMins`.
   Ima's list: errand `purposeIsrael` (`kind: "event"`, `ev: "purpose:gift"`), `can()` only with a full shelf at home.
+- **3c the package / 3d work there.** The package: react rows in `asks.js` (thread `package`; asked while `P.flying` — her
+  suitcase out, at home, room in it), `suitcase.stow / unstow` (a slot, not sold, never unpacked onto the shelf), Bracha's
+  `semBracha` ✋ wrapped in `errands.js`; home with it inside → `missed`. The lost tour (`tourjob.js`): four `spawnPerson`
+  figures at `TOURJOB.start` (town-local) while `can()` (Jerusalem, Moti's tour done, not Shabbos there, tours left today);
+  two `ctx.foot.addSpot`s (the group; the stop she must tell them about); following = each keeps `(k + 1) × 1.15` m back
+  along her trail; pay through earn's `dayLedger("purposeTour")` + `payJob`. `abroad:courier` → `TOURJOB.courier`. The
+  group is local to her (not yet a `showMine` puppet).
 - 👯 Multiplayer: her suitcase in the halls = the pose bit (0 messages); the bag drop, the carousel and the stand are
   scenery (the same for everyone); what's IN her suitcase is her own result. Party parity: as abroad's (a party in the
   open world can fly; Story / Dina's mode: none).

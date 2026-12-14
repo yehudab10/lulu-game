@@ -5,7 +5,7 @@ module.exports = {
   fast: false,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport&abroad=il&town=jerusalem",
+  query: "&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport,earn&abroad=il&town=jerusalem",
   save2d: { totalCoins: 900, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -40,5 +40,57 @@ module.exports = {
     await t.L(`(() => { const b = [...document.querySelectorAll(".btn")].find(b => /Done/.test(b.textContent)); if (b) b.click(); return !!b; })()`); await t.frames(10);
     await g(`(ctx.phone.openPhone("messages", { pin: "purposeCase" }), true)`); await t.frames(30);
     await shots("w-phone-suitcase");
+    await g(`(ctx.phone.closePhone(), true)`); await t.frames(6);
+
+    // ════ 3d: the lost tour on Zion Square ════
+    const TJ = `${PD}.TOUR`;
+    const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+    const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`);
+    const pickOpt = async re => { for (let i = 0; i < 150; i++) { const o = await opts(); const k = o.findIndex(x => re.test(x)); if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(4); return true; } if (!o.length && await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); } t.check(`an option like ${re}`, false, JSON.stringify(await opts())); return false; };
+    const closeAll = async () => { for (let k = 0; k < 40 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); } };
+    const at = (x, z, h = 0) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0, ${z}); F.lulu.obj.position.set(${x}, 0, ${z}); F.lulu.obj.rotation.y = ${h}; F.h = F.camYaw = ${h}; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = ${h}; if (F.vel) F.vel.set(0, 0, 0); return true; })()`);
+    await t.frames(80);
+    t.check("before she's done Moti's tour herself: no lost group", await g(`${TJ}.T.st === "off" && !${TJ}.can()`));
+    await g(`(ctx.jlmdo.S.done.tour = 1, true)`);
+    if (!await t.until(`__lulu3d.ctx.purpose.debug.TOUR.T.st === "idle"`, "the lost group stands on Zion Square", 30000)) return;
+    t.check("four of them, by name", await g(`${TJ}.T.ppl.length === 4 && ${TJ}.T.ppl.every(p => !!p.who && !!p.obj.parent)`));
+    const c = await g(`${TJ}.centre()`);
+    await at(c.x + 2.6, c.z + 1.2, Math.PI * 1.25); await t.frames(60);
+    await shots("ta-tour-lost");
+    const c0 = await coins();
+    await g(`(${TJ}.ask(), true)`); await t.frames(20); await shots("tb-tour-asks", 4);
+    await pickOpt(/Follow me/);
+    t.check("yes → they follow", await g(`${TJ}.T.st === "lead"`));
+    let score = 0;
+    for (let i = 0; i < 4; i++) {
+      const w = await g(`${TJ}.stopW(${i})`);
+      // walk there in a few hops so they trail her
+      const me = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
+      for (let k = 1; k <= 6; k++) { await at(me.x + (w.x - me.x) * k / 6, me.z + (w.z - me.z) * k / 6 + 1.2, Math.atan2(w.x - me.x, w.z - me.z)); await t.frames(k === 3 && i === 1 ? 0 : 26); if (k === 3 && i === 1) { await t.frames(26); await shots("tc-tour-following", 2); } }
+      await t.until(`(() => { const D = __lulu3d.ctx.purpose.debug.TOUR, c = D.centre(), w = D.stopW(${i}); return Math.hypot(c.x - w.x, c.z - w.z) < 9; })()`, `the group reaches stop ${i + 1}`, 30000);
+      for (let n = 0; n < 60 && await g(`${TJ}.T.busy || ctx.dialogOpen`); n++) { await t.tap(0); await t.frames(3); }
+      await g(`(${TJ}.tell(), true)`); await t.frames(16);
+      if (i === 0) await shots("td-tour-tell", 4);
+      let o = []; for (let n = 0; n < 80 && (o = await opts()).length < 3; n++) await t.frames(3);
+      t.check(`stop ${i + 1}: three things she can say`, o.length === 3, JSON.stringify(o));
+      const lines = await g(`(${TJ}.J.tell[${TJ}.STOPS[${i}].id] || ${TJ}.J.tell["*"])`);
+      const want = i < 3 ? 0 : 2, k = o.findIndex(x => x.includes(lines[want].slice(0, 24)));
+      await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${k}].click()`); await t.frames(20);
+      score += want === 0 ? 2 : 0;
+      if (i === 0) await shots("te-tour-react", 2);
+      await closeAll(); await t.frames(10);
+    }
+    await t.frames(20);
+    const paid = (await coins()) - c0, L1 = await g(`(() => { const J = ${TJ}.J; return { score: ${TJ}.T.score, st: ${TJ}.T.st, left: ${TJ}.left(), lo: J.pay[0], hi: J.pay[1] }; })()`);
+    t.check(`after the last stop they tip by the score (${L1.score} of 8 → +${paid})`, L1.score === score && L1.st === "bye" && paid >= L1.lo && paid <= L1.hi + 100, JSON.stringify(L1));
+    await shots("tf-tour-tip", 2);
+    t.check("one of two tours a real day used", L1.left === 1);
+    await g(`(() => { const E = __lulu3d.ctx; return true; })()`);
+    await t.L(`import("./js/features/earn/common.js").then(m => { m.dayLedger("purposeTour").n = 2; return true; })`);
+    await t.frames(500);
+    t.check("two done today: the group isn't there, nothing more to earn", await g(`!${TJ}.can() && ${TJ}.T.st === "off"`), await g(`${TJ}.T.st`));
+    const c2 = await coins();
+    await t.L(`import("./js/core/ctx.js").then(m => (m.emit("abroad:courier", { id: "x" }), true))`);
+    t.check("the courier box pays its small fee", (await coins()) - c2 >= 40 && (await coins()) - c2 <= 140);
   },
 };

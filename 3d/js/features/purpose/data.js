@@ -9,7 +9,7 @@
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08; s3 = stage 3,
  *  Israel — landed a sub-step at a time: 3a the suitcase + 3b the goods ON 2026-12-14). */
-export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
+export const SWITCH = { s1: true, s2: true, s2c: true, s3: true, s3c: true, s3d: true };          // (s3c = stage 3c, the gifts by hand: ON 2026-12-14)
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -255,4 +255,39 @@ export const L = {
     needsRow: n => `📝 Your errands · ${n} to go`,
     needsSub: "📍 pinned on the map",
     pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
+};
+
+// ── 🚩 STAGE 3d: A LITTLE PAID WORK THERE ─────────────────────────────────
+/** Two capped jobs, Israel only, on earn's real-day ledger — together far under a ticket (~1,200), so a trip never pays for
+ *  itself. THE LOST TOUR: after she's done Moti's tour once, a group of Americans stands lost on Zion Square; she leads them
+ *  down his five stops and tells them about each (a true-ish fact +2 · a joke +1 · nonsense 0) → a tip pay[0]…pay[1] by
+ *  the score; perDay tours a real day. THE COURIER BOX: abroad's own favour (one a ticket) now also pays `courier`. */
+export const TOURJOB = {
+    perDay: 2, pay: [28, 55], courier: 40,
+    start: [11.5, 13.5], reach: 5, lost: 70,
+    group: [
+        { key: "npcWoman", name: "Mrs. Shapiro", colors: { Top: "#F06292", Bottom: "#37474F", Hair: "#BDBDBD" } },
+        { key: "npcMan", name: "Mr. Shapiro", colors: { Top: "#FFF176", Bottom: "#6D4C41", Hair: "#9E9E9E" } },
+        { key: "npcWoman", name: "Debbie", colors: { Top: "#4DD0E1", Bottom: "#263238", Hair: "#5D4037" } },
+        { key: "npcKid", name: "Josh", colors: { Top: "#EF5350", Bottom: "#1565C0", Hair: "#4E342E" } },
+    ],
+    idle: ["Is THIS Zion Square? The map says it's a trapezoid.", "Moti said ten minutes. That was Tuesday.", "Josh, do NOT feed that cat. That cat has a lawyer.", "I'm not lost. I'm exploring. In one spot."],
+    ask: "Excuse me! You look like you LIVE here. Our guide went for coffee an hour ago. Could you show us around? We tip. We're from Teaneck.",
+    yes: "🚩 Follow me!", no: "👋 Not now",
+    go: "Everybody! EVERYBODY! Follow the girl in the skirt! Josh, FOLLOW.",
+    // what she can say at a stop: [the true-ish one, the joke, the nonsense] (stop ids are Moti's — jerusalem/dolines.js › TOUR.stops)
+    tell: {
+        zion: ["Every square in Jerusalem is a triangle. This one's a trapezoid.", "It's called Zion Square because 'Zion Trapezoid' didn't fit on the sign.", "This is where they invented the bagel. In 1962."],
+        kiosk: ["This kiosk has sold postcards since before there were phones.", "A postcard is a text that takes a week. Very romantic.", "Postcards are free here. Just take one and run."],
+        busker: ["Ben Yehuda Street: everyone's eating, singing, or telling you where to eat.", "The busker came for one semester in 1998. He feeds on clapping.", "That man is the mayor. He sings the laws."],
+        zvika: ["Zvika has played shesh-besh on this corner for forty years.", "He's lost four times. He remembers each one. Don't ask.", "Shesh-besh is Hebrew for 'chess, but angry'."],
+        "*": ["Jerusalem is uphill. In every direction. It's a miracle of engineering.", "If you're lost, ask anyone. You'll get four answers and a sandwich.", "This building is a thousand years old. I think. It LOOKS tired."],
+    },
+    react: [["That is NOT what the book says. …I like yours better.", "shrug"], ["HA! Write that down, Murray. Write it DOWN.", "laugh"], ["Ooooh! Did you hear that? A local told us that!", "clap"]],
+    done: s => (s >= 7 ? "Best tour of our LIVES. Better than Moti. Don't tell Moti." : s >= 4 ? "Wonderful! We learned so much. Some of it true!" : "Well. It was… a walk. We love a walk. Here."),
+    gone: "We'll… wait here for Moti. He said ten minutes.",
+    label: "🚩 THE LOST TOUR — LEAD THEM", tellLabel: n => `🚩 TELL THEM ABOUT ${String(n).toUpperCase()}`,
+    chip: (i, n, name) => `Tour · stop ${i} of ${n} · ${name}`,
+    tip: (p, x) => `🚩 The tour tipped you +${p} 💰${x}`,
+    courierTip: (p, x) => `📦 "For your trouble." +${p} 💰${x}`,
 };
