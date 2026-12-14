@@ -90,6 +90,8 @@ module.exports = {
     }
     if (!await t.until(`__lulu3d.state === "interior" && __lulu3d.ctx.homes.debug.room() && __lulu3d.ctx.homes.debug.room().res.length > 0`, "inside the house, at supper", 60000)) return;
     for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`); await t.frames(6); }
+    // (she walks over to the table: the play camera follows her there)
+    await g(`(() => { const rt = window.__interiors.room, ps = rt.people.filter(p => p.pose && p.pose.sit); if (!ps.length) return false; let cx = 0, cz = 0; for (const p of ps) { cx += p.p.obj.position.x; cz += p.p.obj.position.z; } cx /= ps.length; cz /= ps.length; rt.lulu.obj.position.set(cx, 0, cz - 1.9); rt.lulu.obj.rotation.y = 0; return true; })()`);
     await t.frames(SHOTS ? 120 : 10);
     const sat = await g(`window.__interiors.room.people.filter(p => p.pose && p.pose.sit).map(p => p.id + "@" + p.p.obj.position.y.toFixed(2)).join(" ")`);
     t.check(`a household at supper: people seated at the table (${sat})`, sat.length > 0);
