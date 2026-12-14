@@ -87,7 +87,7 @@ module.exports = {
       await t.frames(80);
       // the way home: the desk's belt
       await put(5.6, -2.75, Math.PI); await t.frames(20);
-      await g(`(${CD}.S.items.push("x", "y", "z"), window.__interiors.room.data.pcase.model.setItems([]), true)`);
+      await g(`(${CD}.S.items.push("il_bomba", "il_coffee", "il_halva"), window.__interiors.room.data.pcase.model.setItems([]), true)`);
       await hook("back", cls);
       await t.frames(20); await closeAll();
       await t.until(`window.__interiors.room.data.pcase.mode === "anim"`, "the belt scene (TLV)", 20000);
@@ -98,7 +98,7 @@ module.exports = {
     });
 
     await step("bed", async () => {
-      await g(`(${D}.setRegion("il"), ${CD}.set("room", ${cls === "business" ? 8 : 4}, ["a", "b", "c"]), true)`);
+      await g(`(${D}.setRegion("il"), ${CD}.set("room", ${cls === "business" ? 8 : 4}, ["il_bomba", "il_halva", "il_zaatar"]), true)`);
       await g(`(ctx.interiors.semDorm.warm().then(() => ctx.interiors.semDorm.enter({ exit: () => {} })), true)`);
       if (!await inRoom("semDorm", "the sem dorm")) return;
       await t.frames(40);
@@ -109,7 +109,7 @@ module.exports = {
     });
 
     await step("home", async () => {
-      await g(`(${D}.setRegion("us"), ${CD}.set("unpack", ${cls === "business" ? 8 : 4}, ["a", "b", "c", "d"]), true)`);
+      await g(`(${D}.setRegion("us"), ${CD}.set("unpack", ${cls === "business" ? 8 : 4}, ["il_bomba", "il_halva", "il_mud", "il_shoko"]), true)`);
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);
       if (!await inRoom("luluHome", "home")) return;
       await t.frames(40);

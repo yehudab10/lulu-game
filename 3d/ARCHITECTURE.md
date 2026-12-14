@@ -4923,6 +4923,32 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
   back to foot like city hall's. `purposeSimcha` is in heist/bank.js `TOWN_INTERIORS`. Save `store("purposeSimcha")`
   { week, gift, been, gave, fed }. Tests force the hall's afternoon with `family.debug.avigail.force.hall` (its clock is the
   sky's, the pinned date only moves the weekday).
+
+### Stage 3 (`SWITCH.s3`) — Israel gives what home can't
+- **3a the suitcase.** `caserules.js` is PURE (Node / a page import): one record `{ where, cap, items, home, trip }`,
+  `where` ∈ home · hand · hold · carousel · room · lost · unpack, the legal `move`s, `add` (≤ cap: economy 4 / business 8),
+  `unpack` (once: items → `home` counts), `take`. `suitcase.js` moves it on abroad's EVENTS (`abroad:ticket` → out of the
+  closet; `abroad:landed` out → carousel, back → hand; `abroad:deported` → lost; `abroad:home` → unpack; leaving Ben Gurion
+  for the city → room) and `settle()` repairs it against `ctx.region` + the ticket on every room entry. The record moves
+  BEFORE a scene plays, and the unpack moves everything at the scene's end in one step: a reload never duplicates a thing.
+- **In rooms** (no edits in `features/airport`): on `interior:enter` the room's definition is wrapped once — `luluPost`
+  (her suitcase follows her: behind + beside, leaning with her speed, wheels turning, her arm back; the scenes' tweens),
+  `shareBits` / `mate` (👯 pose bit `CASE.bit` 0x2000 = "wheeling a suitcase": another player gets one at her side — 0
+  messages). Terminal 4½ + Ben Gurion get a BAG DROP (`casemodel.js › bagDrop`: scale, belt, flaps, a screen that draws
+  the slots) played by abroad's new `TRIP_HOOKS.checkin` (abroad/data.js: awaited after the desk's own words, both
+  airports); Ben Gurion gets the CAROUSEL (one instanced mesh of bags + hers; ✋ `pcaseGrab` once she's stamped). Abroad it
+  lies open beside the bed whose ✋ id is in `CASE.beds`; at home (`CASE.homes`; Ima's house has fixed spots in
+  `CASE.luluHome`, a home she owns: the back wall by her bed) it stands by her SHELF (`pshelf`; `SHELF_HOOKS` = stage 3c's
+  uses) until ✋ `pcaseUnpack`. The camera: the room's own use shot (`rt.useShot`).
+- **3b the goods.** `IL_GOODS` rows become shop-kit goods (no boost; `def.cant()` → "" | "Suitcase full" | "No suitcase":
+  shops/kit.js refuses the buy before any coin moves and shows the tag) at one more vendor in jerusalem's `SHUK`
+  (`IL_STALL.vendor`, pushed at init when the switch is on: the shuk's spot, person, card and hours are its own) and in
+  telaviv's `NIGHT.places.tlv_kiosk.day`. `shops:good` for one of them → `suitcase.add`. Each good is a `pack` (a slab /
+  a jar with its label painted on a canvas): `ITEM3D[id]` draws it in the tray, on her shelf and on the stand beside
+  Tzvika (built while she's in Jerusalem, hidden while the shuk is shut); `ICON2D[id]` is its drawn icon in 📱.
+- 👯 Multiplayer: her suitcase in the halls = the pose bit (0 messages); the bag drop, the carousel and the stand are
+  scenery (the same for everyone); what's IN her suitcase is her own result. Party parity: as abroad's (a party in the
+  open world can fly; Story / Dina's mode: none).
 - **Sol's tips**: perks/bar.js `addTip(fn)` (fn → `{ kind, name, line, act() } | null`); purpose's `solTip()` is null once
   she's been to this week's simcha or it's past.
 
