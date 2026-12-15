@@ -34,7 +34,12 @@ const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1
 const SHOTS = {
     // from above and behind the bench (her head below the frame: never the back of it), the well, both tables, the gate —
     // the two of them walk in facing the lens; upright the gavel in her hand at the bottom corner
-    seat: () => (wide() ? [[1.15, 4.6, -7.62], [-0.25, 1.2, 0.5], 32] : [[0.8, 3.6, -7.6], [-0.15, 1.1, 1.0], 52]),
+    // (ci/polish4: from just over the bench's FRONT edge — from behind it the empty bench top filled the bottom half of
+    //  the picture, the people small and dark beyond it; now the well, the tables, the gate and the door fill it)
+    seat: () => (wide() ? [[0.95, 3.25, -5.55], [-0.2, 1.15, 1.2], 40] : [[0.6, 2.75, -5.45], [-0.1, 1.3, 3.2], 56]),
+    // (ci/polish4) the two of them walking in: low, from the well, down the aisle — they come toward the lens with the
+    // gallery doors behind them, about a third of the picture's height by the gate
+    aisle: () => (wide() ? [[0.3, 1.6, -2.8], [0, 1.1, 3.0], 42] : [[0.2, 1.6, -2.4], [0, 1.0, 3.0], 54]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
     room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
     // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word (the eye
@@ -47,9 +52,12 @@ const SHOTS = {
     // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
     // the way: over her shoulder they hid one side)
     // (from her gavel side: the lamp stands on the other)
-    bar: () => (wide() ? [[0.85, 2.95, -6.3], [-0.05, 1.35, -3.5], 44] : [[0.5, 3.25, -6.6], [0.0, 1.3, -3.5], 70]),
+    // (ci/polish4: over the bench's front edge, not from behind it — the empty bench top was half the picture)
+    // (upright from the gavel side of the bench: over its front edge the two were cut by the sides of the narrow picture)
+    bar: () => (wide() ? [[0.8, 2.75, -5.55], [-0.05, 1.3, -3.4], 50] : [[2.6, 2.5, -4.6], [0.0, 0.95, -3.5], 56]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
-    bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
+    // (ci/polish4: a MEDIUM shot — waist up, the window either side — his face filled the phone before)
+    bailiff: () => (wide() ? [[-2.0, 1.7, -3.55], [-5.7, 1.35, -3.6], 32] : [[-1.7, 1.75, -3.55], [-5.7, 1.3, -3.6], 44]),
 };
 const _box = new THREE.Box3();
 const pickOf = (list, dice) => list[Math.floor(dice() * list.length)];
@@ -88,13 +96,34 @@ function lamp() {
     g.position.set(-0.85, 2.3, -5.95);
     return g;
 }
+/** Four brass pendant lamps hung from the courtroom's own ceiling over the pews (measured: the set comes from law's
+ *  courtroom), each a warm globe that lights the pews, the carpet and the walls round it. */
+function pendants(room) {
+    const out = [];
+    try {
+        const b = new THREE.Box3().setFromObject(room); if (b.isEmpty()) return out;
+        const top = Math.min(b.max.y, 6), cx = (b.min.x + b.max.x) / 2, hw = (b.max.x - b.min.x) / 2, y = Math.max(2.6, top - 1.0);
+        const brass = new THREE.MeshStandardMaterial({ color: "#B08A3E", roughness: 0.4, metalness: 0.6 });
+        const glass = new THREE.MeshStandardMaterial({ color: "#FFF1D6", emissive: "#FFD58A", emissiveIntensity: 1.15, roughness: 0.3 });
+        for (const x of [cx - hw * 0.45, cx + hw * 0.45]) for (const z of [1.4, 4.6]) {
+            const g = new THREE.Group(); g.name = "NightPendant";
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, top - y, 6), brass); rod.position.y = (top - y) / 2;
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.08, 12), brass); cap.position.y = 0.17;
+            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), glass);
+            const light = new THREE.PointLight("#FFD39A", 3.4, 8, 1.3); light.position.y = -0.1;
+            g.add(rod, cap, globe, light); g.position.set(x, y, z); out.push(g);
+        }
+    } catch (e) { /* */ }
+    return out;
+}
 /** Dress the courtroom for the night. → what to undo. */
 function dress(H) {
     const C = H.C, set = C.set, undo = [];
     const keep = (o, k, v) => { const was = o[k] && o[k].clone ? o[k].clone() : o[k]; undo.push(() => { if (was && was.clone && o[k] && o[k].copy) o[k].copy(was); else o[k] = was; }); if (v !== undefined) { if (o[k] && o[k].set && typeof v === "string") o[k].set(v); else o[k] = v; } };
-    try { keep(set.sun, "intensity", 0.1); keep(set.sun, "color", "#8FA8FF"); keep(set.hemi, "intensity", 0.26); keep(set.hemi, "color", "#AAB6E8"); if (set.key) keep(set.key, "intensity", 0.12); } catch (e) { /* a set without them */ }
+    // (ci/polish4: night is OUTSIDE — inside, warm lamp-light: the wood reads as wood, the carpet as carpet, nobody floats in the dark)
+    try { keep(set.sun, "intensity", 0.1); keep(set.sun, "color", "#8FA8FF"); keep(set.hemi, "intensity", 0.62); keep(set.hemi, "color", "#FFE6C4"); if (set.key) keep(set.key, "intensity", 0.3); } catch (e) { /* a set without them */ }
     // the room's two big ceiling lights down to lamp-light: pools under the globes, the corners dark
-    try { let n = 0; for (const o of set.scene.children) if (o.isPointLight) keep(o, "intensity", 2.2); } catch (e) { /* */ }
+    try { for (const o of set.scene.children) if (o.isPointLight) { keep(o, "intensity", 4.2); keep(o, "color", "#FFD9A8"); } } catch (e) { /* */ }
     try { if (set.scene.background && set.scene.background.isColor) keep(set.scene, "background", new THREE.Color("#0B1024")); } catch (e) { /* */ }
     // the tall windows: night outside (their glass stops glowing like noon)
     const seen = new Set();
@@ -111,8 +140,12 @@ function dress(H) {
     const tall = o => { try { _box.setFromObject(o); return _box.max.y - _box.min.y > 1.3; } catch (e) { return true; } };
     (C.crowd || []).forEach(p => { if (!p.obj) return; const stay = p.obj.position.z > 5.5 && late < 4 && tall(p.obj); if (stay) late++; else keep(p.obj, "visible", false); });
     // a low light over the well: the two sides' faces read at their tables
-    const well = new THREE.PointLight("#FFD9A0", 3.2, 7, 1.5); well.position.set(0, 3.3, -1.4);
-    const extra = [plate(), lamp(), well];
+    const well = new THREE.PointLight("#FFD9A0", 5.0, 8, 1.4); well.position.set(0, 3.3, -1.4);
+    // (…and one over the bar, where they stand for the ruling: the carpet there reads as blue carpet, not a void)
+    const barL = new THREE.PointLight("#FFE0B0", 3.6, 6, 1.3); barL.position.set(0, 3.1, -3.4);
+    // (…and a soft one over the gallery's aisle: the two of them walk in out of the dark, not as silhouettes)
+    const aisle = new THREE.PointLight("#FFE2B8", 2.0, 8, 1.6); aisle.position.set(0, 3.3, 3.2);
+    const extra = [plate(), lamp(), well, barL, aisle, ...pendants(C.room)];
     for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
     return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
 }
@@ -162,7 +195,7 @@ function tickZ(H, dt, asleep) {
     for (let i = Z.list.length - 1; i >= 0; i--) {
         const s = Z.list[i], k = (s.userData.k += dt / 2.4);
         s.position.y += dt * 0.2; s.position.z += dt * (0.04 + Math.sin(k * 9) * 0.08);
-        const sc = 0.16 + k * 0.2; s.scale.set(sc, sc, sc); s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
+        const sc = 0.1 + k * 0.12; s.scale.set(sc, sc, sc);          // (small z's: a doze, not a headline) s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
         if (k >= 1) { s.parent && s.parent.remove(s); Z.list.splice(i, 1); }
     }
 }
@@ -257,7 +290,7 @@ function caseDef(calls, dice, onDone) {
         if (n === 0) await sayAs(H, "bailiff", "THE BAILIFF", pickOf(L.wake, dice), "#546E7A");
         await sayAs(H, "bailiff", "THE BAILIFF", `${L.call(n)}. ${call.claim}`, "#546E7A");
         // the two sides walk in through the gate to their tables (from over her shoulder)
-        NC.beat = "walkin"; cut(H, api, "seat");
+        NC.beat = "walkin"; cut(H, api, "aisle");
         for (const k of ["p", "d"]) {
             const m = k === "p" ? P : D;
             const q = party[k] = api.add(api.person(MODEL[m.cast] || MODEL.man, m.colors || null, "npcMan"));

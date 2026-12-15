@@ -2,6 +2,7 @@
 // the places_courtlobby set — the metal detector + the bailiff, the clerk's window, the docket board, a bench of
 // nervous defendants, the locked doors of Courtroom 2B, a water fountain and a portrait. Lines only: nothing pays.
 // (The courtroom itself — law/court.js — is what's behind 2B when she's brought here from a cell.)
+import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
 import { defineInterior, pool, pick } from "../interiors/engine.js";
@@ -38,6 +39,10 @@ export const lobbyDef = defineInterior({
         // the clerk's glass is GLASS (the model's pane came through solid: from the lobby the clerk sat behind a pale
         // wall, and a conversation at her desk had a slab down the middle of the picture)
         try { set.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.name === "GlassCL" && !m.transparent) { m.transparent = true; m.opacity = 0.2; m.depthWrite = false; m.needsUpdate = true; } }); } catch (e) { /* */ }
+        // 🖥️ ci/polish4: the clerk's "computer" was the model's pale paper box (0.4 × 0.3 m) on the counter in FRONT of her —
+        //  from the hall it hid her face. It goes (its triangles folded away: it shares one mesh with the other papers) and a
+        //  slim monitor on a stand stands BESIDE her, its screen turned to her
+        try { clerkDesk(rt); } catch (e) { console.error("[places] clerk desk", e); }
         // ── people ──
         rt.person("clerk", "npcWoman", "clerk", { name: "The Clerk", colors: { Top: "#B0BEC5", Hair: "#424242" }, faceLulu: false, collide: false });
         rt.person("bailiff", "copPerson", "bailiff", { name: "The Bailiff", collide: false });
@@ -112,4 +117,34 @@ export const lobbyDef = defineInterior({
 export function nameLobby(n) {
     lobbyDef.name = n.name; lobbyDef.title = n.title; lobbyDef.tagline = n.tagline;
     if (ctx.interiors.courthouse) ctx.interiors.courthouse.name = n.name;
+}
+
+/** The clerk's desk: fold away the model's paper box in front of her; a drawn monitor beside her (ci/polish4). */
+const PAPER_BOX = { x0: -3.92, x1: -3.48, y0: 1.14, y1: 1.48, z0: -2.47, z1: -2.13 };
+function clerkDesk(rt) {
+    const B = PAPER_BOX;
+    rt.set.scene.traverse(o => {
+        if (!o.isMesh || ![].concat(o.material).some(m => m && m.name === "CLPaper")) return;
+        const g = o.geometry, P = g.attributes.position;
+        if (g.userData.clerkFolded) return;
+        let n = 0;
+        for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+            if (x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1 && z > B.z0 && z < B.z1) { P.setXYZ(i, (B.x0 + B.x1) / 2, B.y0 + 0.02, (B.z0 + B.z1) / 2); n++; }
+        }
+        if (n) { P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); g.userData.clerkFolded = n; }
+    });
+    const dark = rt.own(new THREE.MeshStandardMaterial({ color: "#2B2D33", roughness: 0.5, metalness: 0.2 }));
+    const glow = rt.own(new THREE.MeshBasicMaterial({ color: "#9FD3F0" }));
+    const m = new THREE.Group(); m.name = "ClerkMonitor";
+    const part = (w, h, d, mat, x, y, z) => { const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(w, h, d)), mat); b.position.set(x, y, z); m.add(b); return b; };
+    part(0.16, 0.014, 0.11, dark, 0, 0.007, 0);                  // the foot
+    part(0.03, 0.16, 0.025, dark, 0, 0.09, -0.01);               // the neck
+    part(0.42, 0.27, 0.022, dark, 0, 0.3, 0.0);                  // the screen's back + bezel
+    part(0.39, 0.24, 0.004, glow, 0, 0.3, 0.013);                // its picture (the clerk's side)
+    const sp = rt.spots && rt.spots.clerk;
+    m.position.set(-3.66, 1.16, -2.32);
+    if (sp) m.rotation.y = Math.atan2(sp.x - m.position.x, sp.z - m.position.z);
+    rt.add(m);
+    rt.data.clerkMonitor = m;
 }
