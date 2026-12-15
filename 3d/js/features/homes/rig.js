@@ -16,10 +16,16 @@ export function crowdMaterial() {
     MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
     MAT.onBeforeCompile = sh => {
         sh.vertexShader = sh.vertexShader
-            .replace("#include <common>", "#include <common>\nattribute float slot;\nattribute vec3 iTop;\nattribute vec3 iBot;\nattribute vec3 iHair;")
+            .replace("#include <common>", "#include <common>\nattribute float slot;\nattribute vec3 iTop;\nattribute vec3 iBot;\nattribute vec3 iHair;\nattribute vec3 dr;\nattribute float iSit;")
+            // (ci/polish3 — THE DRAPE on LOW: a skirt's vertex (dr.x = how much it follows the thighs, 0 at the waist → 1 a
+            //  hand under the hips; dr.yz = the hips' y, z in the body's frame) goes where her thighs go when she sits (iSit =
+            //  their angle, < 0) — flatter, over the lap, instead of standing round them like a pipe the legs came out of.
+            //  A geometry without dr / iSit reads 0: dogs, props, a standing figure — exactly as before)
+            .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nmat3 drR = mat3(1.0); vec3 drT = position;\nif (dr.x > 0.0 && iSit < -0.01) { float drC = cos(iSit * dr.x), drS = sin(iSit * dr.x); drR = mat3(1.0, 0.0, 0.0, 0.0, drC, drS, 0.0, -drS, drC); vec3 drH = vec3(0.0, dr.y, dr.z), drP = position - drH; float drK = clamp(-iSit / 1.12, 0.0, 1.0) * dr.x; drP.z *= 1.0 - 0.35 * drK; drP.x *= 1.0 - 0.06 * drK; drT = drR * drP + drH; objectNormal = drR * objectNormal; }")
+            .replace("#include <begin_vertex>", "vec3 transformed = drT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (slot > 0.5) vColor.xyz = slot < 1.5 ? iTop : (slot < 2.5 ? iBot : iHair);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowd1";
+    MAT.customProgramCacheKey = () => "homesCrowd2";
     return MAT;
 }
 
@@ -90,9 +96,27 @@ export class Rig {
         });
         this.parts = {};
         this.tris = 0;
+        // (ci/polish3 — the drape: a person's skirt / long coat in the Body part (hangs well below the hips, isn't the whole
+        //  figure; an apron with it) gets dr per vertex; the crowd sets each seated person's thigh angle (sit()))
+        const drape = this.drapeInfo = nodes.Body && nodes.Leg_L && nodes.Leg_R ? drapePlan(nodes, lists) : null;
         for (const p in lists) {
             if (!lists[p].length) continue;
             const geo = bakeMeshes(lists[p]);
+            if (p === "Body" && drape) {
+                const P = geo.attributes.position, DR = new Float32Array(P.count * 3);
+                let k = 0;
+                for (const it of lists.Body) {
+                    const n = it.mesh.geometry.attributes.position.count;
+                    if (drape.meshes.has(it.mesh)) for (let j = k; j < k + n; j++) {
+                        const rel = P.getY(j) - drape.hipY, h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14));
+                        DR[j * 3] = h * h * (3 - 2 * h); DR[j * 3 + 1] = drape.hipY; DR[j * 3 + 2] = drape.hipZ;
+                    }
+                    k += n;
+                }
+                geo.setAttribute("dr", new THREE.BufferAttribute(DR, 3));
+                const a = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute("iSit", a);
+                this.drapeOn = true;
+            }
             this.tris += geo.index.count / 3;
             for (const nm of ["iTop", "iBot", "iHair"]) { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, a); }
             const im = new THREE.InstancedMesh(geo, crowdMaterial(), max);
@@ -139,6 +163,29 @@ export class Rig {
         P.im.setMatrixAt(i, _m2);
         return _m2;
     }
+    /** (ci/polish3) Instance i's thigh angle for the skirt's drape (< 0 = forward, seated; 0 = none). */
+    sit(i, a) {
+        const B = this.drapeOn && this.parts.Body;
+        if (!B) return;
+        const at = B.geo.attributes.iSit;
+        if (at.getX(i) !== a) { at.setX(i, a); this.dirtySit = true; }
+    }
+    /** (tests) the skirt as drawn for instance i, in the Body's frame: { front: its most forward point − the hips' z,
+     *  thigh: the thighs' length, moved: the most any vertex moved }. The shader's own sums, on the CPU. */
+    drapeAt(i) {
+        const B = this.drapeOn && this.parts.Body, D = this.drapeInfo;
+        if (!B) return null;
+        const a = B.geo.attributes.iSit.getX(i), P = B.geo.attributes.position, R = B.geo.attributes.dr;
+        let front = -1e9, moved = 0;
+        for (let j = 0; j < P.count; j++) {
+            const w = R.getX(j); if (!(w > 0)) continue;
+            let x = P.getX(j), y = P.getY(j), z = P.getZ(j);
+            if (a < -0.01) { const c = Math.cos(a * w), s = Math.sin(a * w), k = Math.min(1, Math.max(0, -a / 1.12)) * w; let py = y - D.hipY, pz = (z - D.hipZ) * (1 - 0.35 * k); x *= 1 - 0.06 * k;
+                const ny = c * py - s * pz, nz = s * py + c * pz; moved = Math.max(moved, Math.hypot(x - P.getX(j), ny + D.hipY - y, nz + D.hipZ - z)); y = ny + D.hipY; z = nz + D.hipZ; }
+            front = Math.max(front, z - D.hipZ);
+        }
+        return { a: +a.toFixed(2), front: +front.toFixed(3), thigh: +D.thigh.toFixed(3), moved: +moved.toFixed(5) };
+    }
     /** Every part in its rest pose (props, a far / still figure). */
     still(i, root) { for (const k in this.parts) this.pose(i, k, root); }
     end() {
@@ -148,11 +195,33 @@ export class Rig {
             if (this.n) P.im.instanceMatrix.needsUpdate = true;
             if (this.dirtyColor) for (const nm of ["iTop", "iBot", "iHair"]) P.geo.attributes[nm].needsUpdate = true;
         }
-        this.dirtyColor = false;
+        if (this.dirtySit) this.parts.Body.geo.attributes.iSit.needsUpdate = true;
+        this.dirtyColor = false; this.dirtySit = false;
     }
     dispose() { for (const P of this.list) { P.geo.dispose(); P.im.dispose(); } if (this.group.parent) this.group.parent.remove(this.group); }
 }
 const _q = new THREE.Quaternion(), _m2 = new THREE.Matrix4();
+
+/** (ci/polish3) Which Body meshes drape, and where the hips are in the Body's frame (the legs' pivots) → { meshes, hipY,
+ *  hipZ, thigh } or null (the legs don't hang from a body without a turn / scale: nothing is draped). */
+function drapePlan(nodes, lists) {
+    const bInv = nodes.Body.matrixWorld.clone().invert(), hip = new THREE.Vector3(), t = new THREE.Vector3();
+    let low = 1e9;
+    for (const L of ["Leg_L", "Leg_R"]) {
+        t.setFromMatrixPosition(_m.multiplyMatrices(bInv, nodes[L].matrixWorld)); hip.addScaledVector(t, 0.5);
+        for (const it of lists[L] || []) { const pos = it.mesh.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(it.m); low = Math.min(low, _v.y); } }
+    }
+    const legLen = low < 1e8 ? -low : 0.8;          // (a leg's vertices are in its own frame: its pivot is y = 0)
+    if (!(legLen > 0.2)) return null;
+    const meshes = new Set();
+    for (const it of lists.Body || []) {
+        const pos = it.mesh.geometry.attributes.position; let lo = 1e9, hi = -1e9;
+        for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(it.m); lo = Math.min(lo, _v.y); hi = Math.max(hi, _v.y); }
+        const mat = Array.isArray(it.mesh.material) ? it.mesh.material[0] : it.mesh.material;
+        if ((lo < hip.y - legLen * 0.3 && hi < hip.y + legLen * 0.75) || (mat && mat.name === "Apron" && lo < hip.y)) meshes.add(it.mesh);
+    }
+    return meshes.size ? { meshes, hipY: hip.y, hipZ: hip.z, thigh: legLen * 0.5 } : null;
+}
 
 /** The far-LOD figure: ~70 triangles, coloured by the same slots (legs/skirt = Bottom, torso = Top, hair). */
 export function lodGeometry() {
