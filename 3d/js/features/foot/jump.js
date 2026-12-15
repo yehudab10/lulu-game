@@ -159,7 +159,7 @@ function openAt(pl, r, x, z) {
 /** Where the line from `tgt` first meets a town house's own collider circle before `lim` (→ lim when none): her side of
  *  the front wall. Never nearer than FRONT_MIN — she still fits in the picture. */
 const FRONT_MIN = 0.9;
-function houseFront(F, tgt, dx, dz, h2, lim) {
+function houseFront(F, tgt, dx, dz, h2, lim, skipIn = false) {
     let best = lim;
     for (const ch of ctx.world.activeChunks()) {
         if (Math.abs(ch.s0 + 100 - F.s) > 220) continue;
@@ -168,7 +168,7 @@ function houseFront(F, tgt, dx, dz, h2, lim) {
             const ox = tgt.x - c.x, oz = tgt.z - c.z, b = ox * dx + oz * dz;
             if (b >= 0) continue;
             const R = c.r + 0.05, cc = ox * ox + oz * oz - R * R;
-            if (cc <= 0) return Math.min(lim, FRONT_MIN);          // (she stands inside the ring: the wall is right there)
+            if (cc <= 0) { if (skipIn) continue; return Math.min(lim, FRONT_MIN); }          // (she stands inside the ring: the wall is right there)
             const disc = b * b - h2 * cc;
             if (disc <= 0) continue;
             const t = (-b - Math.sqrt(disc)) / h2;
@@ -262,6 +262,12 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             if (openAt(pl, r, tgt.x + wx * t0, tgt.z + wz * t0)) {
                 let lim = null;
                 for (let t = t0 + 0.3; t < tEnd; t += 0.3) if (!openAt(pl, r, tgt.x + wx * t, tgt.z + wz * t)) { lim = Math.max(CAM_MIN, t - 0.3); break; }
+                // (ci/polish3 — the lot is open, the house BESIDE it isn't: at a front door, the camera swung a little off
+                //  "back from the house" (lakewood:201:88), the line crossed the house's front corner and went on over its
+                //  driveway — the lens 8 m out behind the house, the wall hiding her, the minivan filling the picture. The
+                //  houses' own circles (their fronts) still stop it on the way)
+                const tw = houseFront(F, tgt, wx, wz, h2, lim != null ? lim : tEnd, true);
+                if (tw < (lim != null ? lim : tEnd) && tw < best) lim = tw;
                 if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
                 continue;
             }

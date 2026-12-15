@@ -41,7 +41,7 @@ module.exports = {
       const root = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), V = new THREE.Vector3();
       S.draw = () => { rig.begin(); S.people.forEach((p, i) => { const a = at(i ? S.sp : -S.sp); p.x = a.x; p.z = a.z; p.h = S.yaw + S.turn; p.sit = !!S.o.sit;
           q.setFromAxisAngle(V.set(0, 1, 0), p.h); root.compose(V.set(a.x, 0, a.z), q, one); CR.poseCrowdPerson(rig, p, root, Object.assign({}, S.o));
-          const s = S.seat[i]; s.visible = !!S.o.sit; s.position.set(a.x - Math.sin(p.h) * 0.12, 0.21, a.z - Math.cos(p.h) * 0.12); s.rotation.y = p.h; }); rig.end(); };
+          const s = S.seat[i]; s.visible = !!S.o.sit; s.position.set(a.x + Math.sin(p.h) * 0.05, 0.21, a.z + Math.cos(p.h) * 0.05); s.rotation.y = p.h; }); rig.end(); };
       // (the room's play camera is replaced by a fixed one at their height; the shop's furniture near them out of the way)
       r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), f = cam.fov * Math.PI / 360, E = S.o.sit ? 1.35 : 1.8;
         S.sp = a < 1 ? 0.42 : 0.6; S.draw();
