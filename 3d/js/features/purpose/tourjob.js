@@ -17,6 +17,7 @@ import { toWorld } from "../town/plan.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { dayLedger, payJob, chip } from "../earn/common.js";
 import { TOUR } from "../jerusalem/dolines.js";
+import { C as CROWD } from "../homes/crowd.js";
 import { TOURJOB as J } from "./data.js";
 
 const T = { live: () => false, st: "off", ppl: [], i: 0, score: 0, trail: [], chip: { el: null, text: "" }, t: 0, idleT: 4, away: 0, busy: false, log: [] };
@@ -79,7 +80,10 @@ function shotOn(a, b, mode = "tell") {
     const R = (ctx.town && ctx.town.occluders) || [], free = (x, z) => !R.some(r => x > r.x0 - 0.6 && x < r.x1 + 0.6 && z > r.z0 - 0.6 && z < r.z1 + 0.6);
     // (candidates, the best first: for the ask farther back + higher, then closer + higher still when a wall is behind her)
     const C = mode === "ask" ? [[5.2, 1.6, 3.5], [3.8, 1.2, 4.3], [2.6, 0.8, 5.2], [1.6, 0, 6.0]] : [[2.3, 2.7, 1.95], [1.6, 2.2, 2.3], [1.0, 1.7, 2.8]];
-    const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k));
+    // (ci/polish3: and nobody of the street's crowd standing at the lens — a passer-by's head filled a corner of the tell shot)
+    const peds = (CROWD && CROWD.on && CROWD.peds) || [];
+    const clearOfPeople = p => !peds.some(q => q && !q.hidden && Number.isFinite(q.x) && Math.hypot(q.x - p.x, q.z - p.z) < 1.5);
+    const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k)) && clearOfPeople(p);
     let p = null, y = 0;
     for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (open(q)) { p = q; y = yy; break; } } if (p) break; }
     // (the ask is always at the group's own spot on Zion Square — open paving the town's blocks count as a lot: stand there anyway)
@@ -87,7 +91,7 @@ function shotOn(a, b, mode = "tell") {
     if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
     SHOT.at = p; SHOT.y = y;
     SHOT.look.set(a.x + dx * (mode === "ask" ? 0.7 : 0.8), mode === "ask" ? 1.0 : 1.25, a.z + dz * (mode === "ask" ? 0.7 : 0.8));
-    SHOT.from = { x: a.x, z: a.z }; SHOT.on = true;
+    SHOT.from = { x: a.x, z: a.z }; SHOT.on = true; SHOT.mode = mode; SHOT.ly = SHOT.look.y;
     return true;
 }
 const shotOff = () => { if (!SHOT.hold) SHOT.on = false; };
@@ -209,6 +213,10 @@ hook("hud", dt => {
     SHOT.w += ((SHOT.on ? 1 : 0) - SHOT.w) * Math.min(1, (dt || 0.016) * 3.2);
     const k = SHOT.w * SHOT.w * (3 - 2 * SHOT.w), up = window.innerWidth < window.innerHeight, f = up ? 1.3 : 1;
     SHOT.pos.set(SHOT.from.x + (SHOT.at.x - SHOT.from.x) * f, SHOT.y * (up ? 1.2 : 1), SHOT.from.z + (SHOT.at.z - SHOT.from.z) * f);
+    // (ci/polish3: the ask's choice box covers the lower ~40 % of a sideways phone — Lulu stood under it; aimed lower, the
+    //  picture tilts down and she and the four sit in the clear top of the screen)
+    //  (a "tell" line's box is one line: a little lower is enough)
+    if (SHOT.ly != null) SHOT.look.y = up ? SHOT.ly : SHOT.mode === "ask" ? SHOT.ly - 1.6 : SHOT.ly - 0.6;
     cam.getWorldDirection(SHOT.dir); SHOT.tmp.copy(cam.position).addScaledVector(SHOT.dir, 5);
     cam.position.lerp(SHOT.pos, k); SHOT.tmp.lerp(SHOT.look, k); cam.lookAt(SHOT.tmp);
 });

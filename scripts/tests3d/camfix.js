@@ -367,7 +367,7 @@ module.exports = {
         const [seed, extra] = String(process.env.CAMFIX_DOORS).split(":");
         let sd = Number(seed) || 1; const rnd = () => ((sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648);
         doors = []; while (doors.length < Math.min(12, all.length)) { const x = all[Math.floor(rnd() * all.length)]; if (!doors.includes(x)) doors.push(x); }
-        for (const x of (extra || "").split(",").map(Number).filter(x => all.includes(x))) if (!doors.includes(x)) doors.push(x);
+        for (const x of (extra || "").split(",").filter(Boolean).map(Number).filter(x => all.includes(x))) if (!doors.includes(x)) doors.push(x);
         console.log("   doors:", JSON.stringify(doors));
       }
       for (const view of ["side", "up"]) for (const i of doors || list.slice(0, view === "side" ? 5 : 3)) {
