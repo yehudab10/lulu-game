@@ -139,6 +139,7 @@ export default {
 
     L: {
         greet: "Clerk of court. Filing something? Or are you here to practise?",
+        unit: "cases",
         row: "⚖️ Take the bar exam",
         rowHeld: r => `⚖️ My docket (${r})`,
         pitch: "The bar exam. 150 💰. Three questions. Two right and you may say \"objection\" in a real room. Ready?",
