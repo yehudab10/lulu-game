@@ -51,6 +51,13 @@ module.exports = {
       r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), y = o.rotation.y + 0.5, d = a < 1 ? 3.1 : 2.4; o.updateMatrixWorld(true); const p = new THREE.Vector3(); o.getWorldPosition(p);
         cam.position.set(p.x + Math.sin(y) * d, p.y + 1.3, p.z + Math.cos(y) * d); cam.lookAt(p.x, p.y + 0.95, p.z); };
       return true; })`);
-    for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(30); await t.shot(`${TAG}-dad-${w}x${h}`); }
+    // (ci/polish3: he's half-noticed her ("?") and says his line — the "?" must sit clear of the bubble, not on its words)
+    const said = async () => g(`(() => { const rt = ${D}.VISIT.cur.rt, q = rt.data.V.res.find(r => r.kind === "dad"); q.meter = Math.max(q.meter, 0.45); q.state = "routine"; rt.bubble("Has anyone seen my car keys? ...found them. In the FREEZER.", q.p.obj, 30); return true; })()`);
+    for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await said(); await t.frames(30); await t.shot(`${TAG}-dad-${w}x${h}`); }
+    const gap = await g(`(() => { const rt = ${D}.VISIT.cur.rt, q = rt.data.V.res.find(r => r.kind === "dad"), b = rt.bubbles.list.find(x => x.at === q.p.obj), i = q.ind.sp; if (!b || !i.visible) return null;
+      const side = Math.hypot(i.position.x - b.sp.position.x, i.position.z - b.sp.position.z) >= (b.sp.scale.x + i.scale.x) / 2 - 0.01;
+      return { bubbleTop: +(b.sp.position.y + b.sp.scale.y / 2).toFixed(2), iconBottom: +(i.position.y - i.scale.y / 2).toFixed(2), side }; })()`);
+    console.log("   · bubble vs ?:", JSON.stringify(gap));
+    if (TAG !== "before") t.check("the ? sits clear of his speech bubble (above it, or beside it when there's no room above)", !gap || gap.iconBottom >= gap.bubbleTop || gap.side, JSON.stringify(gap));
   },
 };

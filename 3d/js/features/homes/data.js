@@ -210,7 +210,7 @@ export const LULU_HIT = { pin: ["OW! Okay okay I'm GOING!", "Stars! I see STARS!
 /** Answering the door (a knock): who answers and how. */
 export const KNOCK = {
     kvetch: [
-        ["Do you know what TIME it is?! People are EATING!", "We don't BUY anything! We have a mezuzah, we GAVE already!", "*SLAM*"],
+        ["Do you know what TIME it is?! People are EATING!", "We don't BUY anything! We GAVE already! TWICE!", "*SLAM*"],
         ["If this is about the parking — that's NOT my minivan. It's my brother-in-law's.", "*SLAM*"],
         ["Are you collecting? For WHAT? ...I gave at the shul. TWICE.", "*SLAM*"],
     ],
@@ -258,7 +258,7 @@ export const COUCH_CAPPED = ["*digs* ...nothing. Every couch in town is cleaned 
 export const SOUVENIRS = [
     { id: "globe", name: "a Lakewood snow globe", emoji: "🔮" }, { id: "drawing", name: "a kid's fridge drawing (it's you, as a robber)", emoji: "🖍️" },
     { id: "magnet", name: "a 'KOSHER KITCHEN' fridge magnet", emoji: "🧲" }, { id: "hat", name: "a black hat off the coat rack", emoji: "🎩" },
-    { id: "spoon", name: "the cholent spoon", emoji: "🥄" }, { id: "napkin", name: "a bentcher from someone's wedding", emoji: "📘" },
+    { id: "spoon", name: "the cholent spoon", emoji: "🥄" }, { id: "napkin", name: "a napkin from someone's wedding", emoji: "🧻" },
 ];
 export const CHOLENT = ["*a spoonful of cholent* ...it's been on since FRIDAY. It's PERFECT. ❤️ +1", "*eats the cholent straight from the pot* ...the kishke. THE KISHKE. ❤️ +1"];
 /** Cholent hearts are capped per RUN across every house (≈200 doors must not be ≈200 hearts). */
