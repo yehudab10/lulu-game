@@ -70,7 +70,7 @@ module.exports = {
         const ok = await g(`(() => { const F = ctx.foot.debug.F, P = ${JSON.stringify(pr)}; let best = null;
           for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = P.x + Math.sin(a) * 3, z = P.z + Math.cos(a) * 3;
             const s = ctx.town.solidAt ? ctx.town.solidAt(x, z) : false; if (s) continue;
-            const ra = /^ShiftSign_/.test(P.n) ? Math.abs(Math.cos(a - P.ry)) : Math.abs(Math.sin(a - P.ry));   // along the pavement if (!best || ra > best.ra) best = { x, z, a, ra }; }
+            const ra = /^ShiftSign_/.test(P.n) ? Math.abs(Math.cos(a - P.ry)) : Math.abs(Math.sin(a - P.ry)); if (!best || ra > best.ra) best = { x, z, a, ra }; }
           if (!best) return false; F.pos.set(best.x, 0.05, best.z); F.vel.set(0, 0, 0); F.h = F.camYaw = best.a; F.lulu.obj.rotation.y = best.a;
           F.camFree = true; F.phase = "walk"; ctx.cam.free.reset(best.a); ctx.cam.snap(); return true; })()`);
         if (!ok) continue;
