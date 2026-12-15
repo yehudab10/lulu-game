@@ -33,7 +33,7 @@ module.exports = {
       for (const p of m.livePeople()) { const o = p.obj; if (!o || !o.visible || !o.parent) continue; o.getWorldPosition(v); const d = Math.hypot(v.x - cam.x, v.z - cam.z);
         let shown = false; o.traverse(q => { if ((q.isMesh || q.isSkinnedMesh) && q.layers.mask) shown = true; });
         if (String(o.userData.personKey || "").startsWith("luluPerson")) { if (!shown) out.lulu = false; continue; }
-        if (d < 1.3) { if (shown) out.drawnNear++; else out.outNear++; } }
+        if (o === (window.__lp && window.__lp.obj)) { if (shown) out.drawnNear++; else out.outNear++; } }
       return out; })`);
     let n = 0;
     for (const [w, h] of [[390, 844], [844, 390]]) {
@@ -42,10 +42,10 @@ module.exports = {
       for (const [sp, out, along] of [["cityhall", 3.5, -3], ["makolet", 3.5, -3], ["pizza", 1.4, -1.5], ["bakery", 3.5, -3]]) {
         if (!await stand(sp, out, along)) continue;
         await t.frames(60);
-        // a passer-by stepping right past the lens (0.8 m in front of it, toward her) — as the protesters did at City Hall
+        // a passer-by stepping between the lens and her (2.6 m in front of the lens, on the line to her) — as the protesters did
         await t.L(`import("./js/core/people.js").then(m => { const c = __lulu3d.ctx, cam = c.camera.position, F = c.foot.debug.F, dx = F.pos.x - cam.x, dz = F.pos.z - cam.z, L = Math.hypot(dx, dz) || 1;
           if (window.__lp) window.__lp.obj.parent && window.__lp.obj.parent.remove(window.__lp.obj);
-          const p = window.__lp = m.spawnPerson("npcMan", { colors: { Top: "#7B1FA2", Bottom: "#212121" } }); p.obj.position.set(cam.x + dx / L * 0.8 + dz / L * 0.3, 0.05, cam.z + dz / L * 0.8 - dx / L * 0.3); p.obj.rotation.y = Math.atan2(-dz, dx); c.scene.add(p.obj); return 1; })`);
+          const p = window.__lp = m.spawnPerson("npcMan", { colors: { Top: "#7B1FA2", Bottom: "#212121" } }); p.obj.position.set(cam.x + dx / L * 2.6, 0.05, cam.z + dz / L * 2.6); p.obj.rotation.y = Math.atan2(-dz, dx); c.scene.add(p.obj); return 1; })`);
         await t.frames(4);
         n++;
         const r = await atLens();

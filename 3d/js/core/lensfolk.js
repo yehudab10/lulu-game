@@ -6,13 +6,20 @@
 import * as THREE from "three";
 import { livePeople } from "./people.js";
 
-/** gone: m (flat) from the lens inside which a person is left out · near: m from her inside which they always stay ·
+/** gone: m (flat) from the lens inside which a person is left out · cover: …and anyone standing on the line from the lens to
+ *  her (within this many m of it, in the lens's half of it) — someone covering her · near: m from her inside which they always stay ·
  *  prop: the same for a registered street prop (lensProp: the arcade cabinet, a notice board, a HELP WANTED board). */
-export const LENS_FOLK = { gone: 1.3, near: 1.2, prop: 1.7 };
+export const LENS_FOLK = { gone: 2.0, near: 1.2, prop: 1.7, cover: 0.55 };
 /** Street props that step out of the picture at the lens like a passer-by (never a shop's door or its sign — those
  *  aren't registered). Weakly held: a prop thrown away with its town is gone from here too. */
 const PROPS = new Set();
 export function lensProp(obj) { if (obj) PROPS.add(typeof WeakRef === "function" ? new WeakRef(obj) : { deref: () => obj }); }
+/** Is p on the line from the lens c to her h (flat), in the lens's two thirds of it — standing between them? */
+const covers = (c, h, p) => {
+    const dx = h.x - c.x, dz = h.z - c.z, L2 = dx * dx + dz * dz; if (L2 < 1) return false;
+    const k = ((p.x - c.x) * dx + (p.z - c.z) * dz) / L2; if (k < 0.05 || k > 0.67) return false;
+    return Math.hypot(c.x + dx * k - p.x, c.z + dz * k - p.z) < LENS_FOLK.cover;
+};
 const inScene = o => { let p = o; while (p.parent) p = p.parent; return !!p.isScene; };
 const out = (o) => o.traverse(m => { if (m.isMesh || m.isSkinnedMesh || m.isSprite) { HID.push([m, m.layers.mask]); m.layers.mask = 0; } });
 const HID = [], _v = new THREE.Vector3();      // [mesh, its layers mask] pairs left out this frame
@@ -26,8 +33,8 @@ export function lensFolk(cam, her) {
         if (!o || !o.visible || !o.parent) continue;
         if (String(o.userData.personKey || "").startsWith("luluPerson")) continue;
         o.getWorldPosition(_v);
-        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.gone) continue;
         if (Math.hypot(_v.x - her.x, _v.z - her.z) < LENS_FOLK.near) continue;
+        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.gone && !covers(cam, her, _v)) continue;
         out(o);
     }
     for (const r of PROPS) {
@@ -35,8 +42,8 @@ export function lensFolk(cam, her) {
         if (!o) { PROPS.delete(r); continue; }
         if (!o.visible || !inScene(o)) continue;
         o.getWorldPosition(_v);
-        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.prop) continue;
         if (Math.hypot(_v.x - her.x, _v.z - her.z) < LENS_FOLK.near) continue;
+        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.prop && !covers(cam, her, _v)) continue;
         out(o);
     }
     return HID.length;
