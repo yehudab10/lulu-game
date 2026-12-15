@@ -142,7 +142,7 @@ export { carBox, pushC };
  * sign gantry (low things: a bench, a rail, a parked car's ring — and anything the camera is above — don't count).
  * Cheap: the same nearby circles collideAll walks, + a town's block rectangles.
  */
-const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {}, _cl3 = {}, _crowns = new Array(48).fill(null);
+const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {}, _cl3 = {}, _cl4 = {}, _crowns = new Array(48).fill(null);
 /** An open lot inside a town block (features/shops' car lot): walkable, the camera may stand over it. */
 const openLot = (x, z) => !!(ctx.shops && ctx.shops.onLot && ctx.shops.onLot(x, z))
     || !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(x, z))
@@ -176,6 +176,23 @@ function houseFront(F, tgt, dx, dz, h2, lim, skipIn = false) {
         }
     }
     return best < lim ? Math.max(Math.min(lim, FRONT_MIN), best) : lim;
+}
+/** Is the point (x, z) INSIDE a town block's houses — the block outline + its houses' fronts (CAM_PAD + CAM_FRONT out from
+ *  it), minus an open lot? (ci/lookpass: the camera swinging round her off a wall never settles its lens in a house front —
+ *  camClip only sees a line, and a line along a row of facades can pass in front of the outline yet inside the porches) */
+export function camSolidAt(x, z) {
+    // (a house's own circles — her family's house on its open lot, a strip's row — stand in for a BOX: its corners stand
+    //  up to ~CAM_WALL outside them; a lens there is in the wall)
+    for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) {
+        if (c.off || c.r < 0.8 || (c.kind !== "house" && !c.camWall) || topOf(c) != null) continue;
+        const R = c.r + CAM_WALL, dx = x - c.x, dz = z - c.z;
+        if (dx * dx + dz * dz < R * R) return true;
+    }
+    const T = ctx.town, pl = T && T.active && T.plan;
+    if (!pl || !pl.OCCLUDERS) return false;
+    const L = pl.local(x, z, _cl4), p = CAM_PAD + CAM_FRONT;
+    for (const r of pl.OCCLUDERS) if (L.x > r.x0 - p && L.x < r.x1 + p && L.z > r.z0 - p && L.z < r.z1 + p) return !openLot(x, z);
+    return false;
 }
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;
