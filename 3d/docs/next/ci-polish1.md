@@ -20,18 +20,22 @@ took over on a usage limit.
   Generator NOT fixed: `3d/blender/lib_people.py` line ~100 still has the radii swapped — whoever next regenerates people
   should swap them there (then `aLineSkirts` simply finds nothing to do: it only touches the swapped cone).
   Not touched: lib_people's `bottom="dress"` (long coats / robes: same swapped cone but merged into the Top mesh).
-- (b) The seated townswoman has no knee break because her LEGS have none: each leg is a two-ring cylinder (hip + ankle),
-  so a bent knee draws a straight stick hip → foot, and the skirt (also two rings) can only follow it. A knee needs a
-  middle ring in the legs + skirt (a generator change, more triangles) — left for the coordinator's call.
+- (b) The seated townswoman's legs had no knee (two-ring sticks hip → ankle) and the skirt two rings, so seated it was
+  one slide to the floor. `aLineSkirts` now adds ONE ring at the knee to each leg and to the skirt (`addRing`; +36
+  triangles a woman: skirt 60 → 92, legs 20 → 30 each) — the shader's knee already existed — and `bakeSkin`'s drape bends
+  everything under the knee ring: flat on the lap to the knee, then down. An apron drapes onto the lap with the skirt.
 - (c) Lulu on a LOW seat (the Kollege's tiny chairs, the rug — scenes keep her below the floor through def.luluPost):
   the interiors engine passes `seatDrop` to her update; `LookPerson.lowSeat` brings the knees up (shins upright, feet ON
-  the floor; lower than 0.2 m the thighs stop at 2.1 and the feet go forward) and the Lap bone follows the thighs. The
-  bag was the thighs' 55 % share of the skirt that the lap flattening never reached: `addLap` now gives each thigh a
-  LapL / LapR (≡ the thigh at rest, so walking is bit for bit the same) and seated all three flatten + narrow.
+  the floor; lower than 0.2 m the thighs stop at 2.1 and the feet go forward). Her skirt, seated (any seat): `addLap`
+  now has Lap (turns with the thighs) + LapF / LapL / LapR (the hips' and each thigh's share, flattened + narrowed —
+  the thighs' 55 % had kept its round shape: the "bag" / the blue disc) + Hem (the cloth past the knee, turned back to
+  hang from the knees). At rest every one of them ≡ its parent: standing is unchanged; walking, the last ring of her hem
+  now follows the hips instead of 55 % the thighs (no visible change in the walking pictures).
 
 ## Left
 - Purpose picture nits: sc / sd / confetti / te / hb / tb / wardrobe.
 - The camera over a house's driveway at lakewood:201:88, swing −0.6.
 - LOW graphics' rigid people still sit the old way (no drape; they DO get the A-line).
-- Townswomen on a low chair: their stick legs don't fold (see (b)).
+- Townswomen on a low chair: the seat-drop fold is Lulu's only (people.js poses aren't told the seat height).
+- lib_people `bottom="dress"` (robes / long coats) keeps the swapped cone (merged into the Top mesh).
 - Job B (main's standing reds) — see below once done.

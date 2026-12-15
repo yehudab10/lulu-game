@@ -251,6 +251,18 @@ function aLineSkirts(root) {
         }
         P.needsUpdate = true; if (N) N.needsUpdate = true;
         g.boundingBox = g.boundingSphere = null;
+        // ✂️ a KNEE: her legs were two-ring sticks (hip + ankle) and the skirt two rings (waist + hem), so seated the legs
+        // could only be one straight line hip → foot and the skirt one slide down it. One more ring in each, at the
+        // knee (where skinrig.js › bakeSkin bends them: halfway down the leg, shoe included) — seated the shins hang
+        // from it and the skirt lies flat on the lap to it, then falls (+16 + 10 + 10 triangles a woman).
+        const person = o.parent.parent, legs = person ? person.children.filter(c => /^Leg_[LR]/.test(c.name)) : [];
+        if (legs.length === 2) {
+            let low = 1e9; const piv = legs[0].position.y;
+            for (const L of legs) L.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); low = Math.min(low, m.geometry.boundingBox.min.y); } });
+            const knee = piv + low / 2;                                  // (in the person's frame; low is in the leg's)
+            addRing(g, knee - o.parent.position.y);
+            for (const L of legs) L.traverse(m => { if (m.isMesh && !_ALINED.has(m.geometry) && addRing(m.geometry, low / 2)) _ALINED.add(m.geometry); });
+        }
         // an apron over it (the homes' mother): each height of it at least just in front of the new skirt
         for (const a of o.parent.children) {
             if (!a.isMesh || !a.material || a.material.name !== "Apron" || _ALINED.has(a.geometry)) continue;
@@ -358,4 +370,52 @@ export function instanced(template, count, tint = [], filter = null) {
         },
         dispose() { for (const im of meshes) im.dispose(); },
     };
+}
+
+/** One more ring round a two-ring cylinder / cone (lib_people's legs + skirt), at height y: every side quad becomes two.
+ *  The caps are kept. false (and nothing changed) if it isn't one. */
+function addRing(g, y) {
+    const P = g.attributes.position, N = g.attributes.normal, I = g.index;
+    if (!P || !N || !I || P.count > 200 || Object.keys(g.attributes).some(a => a !== "position" && a !== "normal")) return false;
+    let lo = 1e9, hi = -1e9, cx = 0, cz = 0;
+    for (let i = 0; i < P.count; i++) { lo = Math.min(lo, P.getY(i)); hi = Math.max(hi, P.getY(i)); cx += P.getX(i); cz += P.getZ(i); }
+    cx /= P.count; cz /= P.count;
+    if (y < lo + 0.01 || y > hi - 0.01) return false;
+    const ang = i => Math.atan2(P.getZ(i) - cz, P.getX(i) - cx), side = i => Math.abs(N.getY(i)) < 0.9;
+    const bot = [], top = [];
+    for (let i = 0; i < P.count; i++) {
+        const py = P.getY(i);
+        if (py > lo + 1e-3 && py < hi - 1e-3) return false;           // (a third ring already: not a plain cylinder)
+        if (side(i)) (py < lo + 1e-3 ? bot : top).push(i);
+    }
+    if (bot.length < 3 || bot.length !== top.length) return false;
+    bot.sort((a, b) => ang(a) - ang(b));
+    const near = (a, list) => { let best = list[0], d = 9; for (const b of list) { let e = Math.abs(ang(a) - ang(b)); e = Math.min(e, Math.PI * 2 - e); if (e < d) { d = e; best = b; } } return best; };
+    const n = bot.length, k = (y - lo) / (hi - lo), base = P.count;
+    const pos = new Float32Array((base + n) * 3), nor = new Float32Array((base + n) * 3);
+    pos.set(P.array.subarray(0, base * 3)); nor.set(N.array.subarray(0, base * 3));
+    const tp = bot.map(b => near(b, top)), v = new THREE.Vector3();
+    bot.forEach((b, j) => {
+        const t = tp[j], o = (base + j) * 3;
+        for (let c = 0; c < 3; c++) pos[o + c] = P.array[b * 3 + c] + (P.array[t * 3 + c] - P.array[b * 3 + c]) * k;
+        v.set(N.getX(b) + (N.getX(t) - N.getX(b)) * k, N.getY(b) + (N.getY(t) - N.getY(b)) * k, N.getZ(b) + (N.getZ(t) - N.getZ(b)) * k).normalize();
+        nor[o] = v.x; nor[o + 1] = v.y; nor[o + 2] = v.z;
+    });
+    const idx = [];
+    for (let f = 0; f < I.count; f += 3) { const a = I.getX(f), b = I.getX(f + 1), c = I.getX(f + 2); if (!(side(a) && side(b) && side(c))) idx.push(a, b, c); }
+    const out = (a, b, c) => {     // (wound to face out)
+        const ax = pos[a * 3], ay = pos[a * 3 + 1], az = pos[a * 3 + 2];
+        const ux = pos[b * 3] - ax, uy = pos[b * 3 + 1] - ay, uz = pos[b * 3 + 2] - az, wx = pos[c * 3] - ax, wy = pos[c * 3 + 1] - ay, wz = pos[c * 3 + 2] - az;
+        const nx = uy * wz - uz * wy, nz = ux * wy - uy * wx;
+        if (nx * (ax - cx) + nz * (az - cz) >= 0) idx.push(a, b, c); else idx.push(a, c, b);
+    };
+    for (let j = 0; j < n; j++) {
+        const j2 = (j + 1) % n, b0 = bot[j], b1 = bot[j2], m0 = base + j, m1 = base + j2, t0 = tp[j], t1 = tp[j2];
+        out(b0, b1, m1); out(b0, m1, m0); out(m0, m1, t1); out(m0, t1, t0);
+    }
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    g.boundingBox = g.boundingSphere = null;
+    return true;
 }

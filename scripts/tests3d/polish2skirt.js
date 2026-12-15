@@ -44,12 +44,24 @@ module.exports = {
       for (const k of [-0.8, 0, 0.8]) { const s = new THREE.Group(), a = at(k); s.position.set(a.x, 0, a.z); r.set.add(s); s.visible = false; S.stools.push(s); }
       S.stool = h => { for (const s of S.stools) { s.clear(); const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 0.4), mat); m.position.y = h / 2; s.add(m); s.visible = h > 0; } };
       // (the room's play camera is replaced by a fixed one for these pictures)
-      r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), f = cam.fov * Math.PI / 360, E = S.E;
-        const d = Math.max((E / 0.6) / 2 / Math.tan(f), 1.3 / (Math.tan(f) * a));
-        cam.position.set(S.c.x + Math.sin(S.yaw) * d, E * 0.52, S.c.z + Math.cos(S.yaw) * d); cam.lookAt(S.c.x, E * 0.48, S.c.z); };
+      const mine = new Set([me, ...S.list.map(q => q.p.obj), ...S.stools]);
+      // (upright, the three stand closer — shoulder to shoulder — so they still fill the frame; a wall between the lens
+      //  and them is hidden)
+      const ray = new THREE.Raycaster(), hidden = []; ray.camera = cam;
+      r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), f = cam.fov * Math.PI / 360, E = S.E, sp = a < 1 ? 0.52 : 0.8;
+        S.list.forEach((q, i) => { const p = at(i ? sp : -sp); q.p.obj.position.x = p.x; q.p.obj.position.z = p.z; });
+        S.stools.forEach((s, i) => { const p = at(i === 0 ? -sp : i === 1 ? 0 : sp); s.position.x = p.x; s.position.z = p.z; });
+        me.position.x = c.x; me.position.z = c.z;
+        const d = Math.max((E / 0.6) / 2 / Math.tan(f), (sp + 0.3) / (Math.tan(f) * a));
+        cam.position.set(S.c.x + Math.sin(S.yaw) * d, E * 0.52, S.c.z + Math.cos(S.yaw) * d); cam.lookAt(S.c.x, E * 0.48, S.c.z);
+        const key = Math.round(d * 100); if (S.rayKey === key) return; S.rayKey = key;
+        for (const o of hidden.splice(0)) o.visible = true;
+        const from = new THREE.Vector3(S.c.x, E * 0.5, S.c.z), dir = cam.position.clone().sub(from); const far = dir.length(); dir.normalize();
+        for (const y of [0.3, 0.9, 1.5]) { from.y = y; ray.set(from, dir); ray.far = far + 0.3;
+          for (const h of ray.intersectObjects(r.set.scene.children, true)) { let m = false; for (let o = h.object; o; o = o.parent) if (mine.has(o)) m = true; if (!m && h.object.visible) { h.object.visible = false; hidden.push(h.object); } } } };
       const post = r.def.luluPost; r.def = Object.assign(Object.create(r.def), { luluPost: (rt, dt) => { if (post) post(rt, dt); if (S.low != null) rt.lulu.obj.position.y = S.low; } });
       // (the shop's chairs + tables near them out of the way: nothing between them and the lens)
-      const box = new THREE.Box3(), mid = new THREE.Vector3(), sz = new THREE.Vector3(), mine = new Set([me, ...S.list.map(q => q.p.obj)]);
+      const box = new THREE.Box3(), mid = new THREE.Vector3(), sz = new THREE.Vector3();
       r.set.scene.updateMatrixWorld(true);
       r.set.scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; for (let a = o; a; a = a.parent) if (mine.has(a)) return;
         box.setFromObject(o); box.getCenter(mid); box.getSize(sz);

@@ -139,6 +139,9 @@ export function bakeSkin(template, colors = null) {
             const pos = it.mesh.geometry.attributes.position; let lo = 1e9, hi = -1e9;
             for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(it.m); lo = Math.min(lo, _v.y); hi = Math.max(hi, _v.y); }
             it.drape = lo < hipY - legLen * 0.3 && hi < hipY + legLen * 0.75;       // (hangs low, and isn't the whole figure)
+            // (an apron goes with the skirt it lies on — onto the lap)
+            const mat = Array.isArray(it.mesh.material) ? it.mesh.material[0] : it.mesh.material;
+            if (mat && mat.name === "Apron" && lo < hipY) it.drape = true;
             if (it.drape) out.drape = true;
         }
         // bake: position, normal, color, slot, part, piv, bend
@@ -170,8 +173,10 @@ export function bakeSkin(template, colors = null) {
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part;
                 if (drape) {
-                    const y = POS[k * 3 + 1], rel = y - hipY, band = legLen * 0.16;
-                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / (2 * band) + 0.5));
+                    const y = POS[k * 3 + 1], rel = y - hipY;
+                    // (t: nothing above the knee, all of it from just under — models.js › aLineSkirts puts a ring AT the knee:
+                    //  the lap lies flat to it and the cloth below falls from it)
+                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / 0.02));
                     SP[k * 3 + 1] = 6 + 0.4 * h * h * (3 - 2 * h); SP[k * 3 + 2] = t * t * (3 - 2 * t);
                     PV[k * 4] = bp.y; PV[k * 4 + 1] = hipY; PV[k * 4 + 2] = hipZ; PV[k * 4 + 3] = kneeY;
                 }

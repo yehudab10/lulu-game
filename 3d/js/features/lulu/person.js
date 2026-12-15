@@ -144,8 +144,10 @@ export class LookPerson extends Person {
         // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
         // little past the knee; standing / walking the Lap bone is the Hips' own — nothing changes
         if (this.bones.Lap) {
-            const L = this.bones.Lap, k = this.sitK; poseBone(L, -(this.lapA || 1.4) * k); L.scale.set(1 - 0.25 * k, 1 + 0.04 * k, 1 - 0.56 * k);
-            for (const n of ["LapL", "LapR"]) if (this.bones[n]) this.bones[n].scale.set(1 - 0.25 * k, 1 + 0.04 * k, 1 - 0.56 * k);
+            const L = this.bones.Lap, k = this.sitK, a = (this.lapA || 1.4) * k; poseBone(L, -a);
+            for (const n of ["LapF", "LapL", "LapR"]) if (this.bones[n]) this.bones[n].scale.set(1 - 0.25 * k, 1, 1 - 0.56 * k);
+            // (past the knee: turned back to hang straight down, a little in at the sides and front-to-back)
+            const H = this.bones.Hem; if (H) { poseBone(H, a); H.scale.set(1 - 0.28 * k, 1 + 0.4 * k, 1 - 0.42 * k); }
         }
         this.gesture();
         this.snap();
@@ -269,7 +271,16 @@ function addLap(template) {
             new THREE.Matrix4().copy(T.matrixWorld).invert().multiply(M).decompose(b.position, b.quaternion, b.scale);
             T.add(b); b.updateMatrixWorld(true); return b;
         };
-        const lapL = side(B.ThighL, "LapL"), lapR = side(B.ThighR, "LapR"), ADD = [lap, lapL, lapR];
+        const lapL = side(B.ThighL, "LapL"), lapR = side(B.ThighR, "LapR");
+        // (+ LapF: the hips' share flattened — a child of Lap, so Lap itself only TURNS and HEM below hangs cleanly ·
+        //  + Hem: the cloth past the knee, a child of Lap at the knee — seated it turns back the other way, so the skirt
+        //  falls from the knees instead of ending in a round disc out in front of them)
+        const thighLen = B.ShinL ? new THREE.Vector3().setFromMatrixPosition(B.ShinL.matrixWorld).distanceTo(new THREE.Vector3().setFromMatrixPosition(B.ThighL.matrixWorld)) / (new THREE.Vector3().setFromMatrixScale(template.matrixWorld).y || 1) : 0.36;
+        const under = (name, y) => { const b = new THREE.Bone(); b.name = name; b.position.set(0, y, 0); lap.add(b); b.updateMatrixWorld(true); return b; };
+        const lapF = under("LapF", 0), hem = under("Hem", 0);
+        { const M = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(mid.x, mid.y - thighLen, mid.z));
+          new THREE.Matrix4().copy(lap.matrixWorld).invert().multiply(M).decompose(hem.position, hem.quaternion, hem.scale); hem.updateMatrixWorld(true); }
+        const ADD = [lap, lapL, lapR, lapF, hem];
         const skels = new Map(), v = new THREE.Vector3();
         for (const m of meshes) {
             const old = m.skeleton; let nw = skels.get(old);
@@ -280,16 +291,18 @@ function addLap(template) {
             const g = m.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
             const hips = nw.bones.indexOf(B.Hips), li = nw.bones.indexOf(lap), toModel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
             const tl = nw.bones.indexOf(B.ThighL), tr = nw.bones.indexOf(B.ThighR), ll = nw.bones.indexOf(lapL), lr = nw.bones.indexOf(lapR);
+            const fi = nw.bones.indexOf(lapF), hi = nw.bones.indexOf(hem), kneeY = mid.y - thighLen + 0.015;
             for (let i = 0; i < pos.count; i++) {
                 const y = v.fromBufferAttribute(pos, i).applyMatrix4(toModel).y;
                 const t = Math.min(1, Math.max(0, (mid.y + 0.1 - y) / 0.14)), k = t * t * (3 - 2 * t);
                 if (k <= 0) continue;
                 for (let c = 0; c < 4; c++) { const j = si.getComponent(i, c); if (sw.getComponent(i, c) > 0 && (j === tl || j === tr)) si.setComponent(i, c, j === tl ? ll : lr); }
+                if (y < kneeY) { for (let c = 0; c < 4; c++) { si.setComponent(i, c, c ? 0 : hi); sw.setComponent(i, c, c ? 0 : 1); } continue; }
                 let hs = -1, free = -1;
                 for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > 0 && si.getComponent(i, c) === hips) hs = c; else if (w <= 1e-6 && free < 0) free = c; }
                 if (hs < 0 || free < 0) continue;
                 const wh = sw.getComponent(i, hs);
-                sw.setComponent(i, hs, wh * (1 - k)); sw.setComponent(i, free, wh * k); si.setComponent(i, free, li);
+                sw.setComponent(i, hs, wh * (1 - k)); sw.setComponent(i, free, wh * k); si.setComponent(i, free, fi);
             }
             si.needsUpdate = sw.needsUpdate = true;
         }
