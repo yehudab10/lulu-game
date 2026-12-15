@@ -143,7 +143,23 @@ export class LookPerson extends Person {
         this.poses(opts);
         // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
         // little past the knee; standing / walking the Lap bone is the Hips' own — nothing changes
-        if (this.bones.Lap) { const L = this.bones.Lap, k = this.sitK; poseBone(L, -1.4 * k); L.scale.set(1, 1 + 0.1 * k, 1 - 0.5 * k); }
+        if (this.bones.Lap) {
+            const L = this.bones.Lap, k = this.sitK, a = (this.lapA || 1.4) * k; poseBone(L, -a);
+            // (flattened, and lifted two fingers' width — straight up, in their turned frame — so the knees stay under it)
+            for (const n of ["LapF", "LapL", "LapR", "LapD"]) {
+                const b = this.bones[n]; if (!b) continue;
+                const p0 = b.userData.p0 || (b.userData.p0 = b.position.clone());
+                b.scale.set(1 - 0.25 * k, 1, 1 - 0.62 * k);
+                b.position.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k).add(p0);
+            }
+            // (the dip between the knees: the middle of the cloth on top sinks a little — straight down)
+            const D = this.bones.LapD; if (D) D.position.add(_dip.set(0, -Math.cos(a), -Math.sin(a)).multiplyScalar(0.075 * k));
+            // (past the knee: turned back to hang straight down, a little in at the sides and front-to-back)
+            // (… and out in front of the shins, a hand forward of the knees)
+            const H = this.bones.Hem;
+            if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a); H.scale.set(1 - 0.28 * k, 1 + 0.4 * k, 1 - 0.42 * k);
+                     H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.06 * k).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k)); }
+        }
         this.gesture();
         this.snap();
     }
@@ -166,14 +182,36 @@ export class LookPerson extends Person {
         if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = [-1.25, 0.3 - c * 0.5]; armR = [-1.25, -(0.3 - c * 0.5)]; }
         if (o.facepalm) armR = [-2.55, 0.55];
         if (o.air) { const up = o.air > 0; legs = [-0.95, 0.35]; const a = up ? -2.5 : -1.6, z = up ? 0.3 : 0.9; armL = [a, z]; armR = [a, -z]; }
+        let knee = 1.4;
+        if (o.sit && !o.dance && !o.air) { const f = this.lowSeat(o.seatDrop || 0); legs = [-f.thigh, -f.thigh]; knee = f.knee; }
+        this.lapA = o.sit && legs ? -legs[0] : 1.4;
         if (legs) {
             poseBone(B.ThighL, legs[0]); poseBone(B.ThighR, legs[1]);
             // knees that bend (the old model had none): a sit folds them, the jump tucks the front one
-            poseBone(B.ShinL, o.sit ? 1.4 : o.air ? 1.1 : 0.1); poseBone(B.ShinR, o.sit ? 1.4 : o.air ? 0.4 : 0.1);
+            poseBone(B.ShinL, o.sit ? knee : o.air ? 1.1 : 0.1); poseBone(B.ShinR, o.sit ? knee : o.air ? 0.4 : 0.1);
         }
         if (armL) { poseBone(B.UpperArmL, armL[0], armL[1]); poseBone(B.ForeArmL, o.clap || o.stop ? -0.25 : -0.12); }
         if (armR) { poseBone(B.UpperArmR, armR[0], armR[1]); poseBone(B.ForeArmR, o.facepalm ? -1.2 : o.clap || o.stop ? -0.25 : -0.12); }
         if (o.talk && B.Head) { _q.setFromAxisAngle(_X, Math.sin(this.t * 6) * 0.05); B.Head.quaternion.multiply(_q); }
+    }
+
+    /** 🪑 A LOW seat (ci/polish1: the Kollege's tiny chairs, the rug — the room sits her `drop` m lower than a chair):
+     *  the old pose kept her thighs level and pushed her feet through the floor. The knees come up instead, shins
+     *  upright, the feet on the floor; lower still (on the floor itself) the thighs stop at 2.1 and the feet go forward.
+     *  → { thigh, knee } (the turns, a chair's 1.4 / 1.4 at drop 0). */
+    lowSeat(drop) {
+        if (drop < 0.01) return { thigh: 1.4, knee: 1.4 };
+        if (!this.legLen) {
+            const B = this.bones, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+            this.obj.updateMatrixWorld(true); this.obj.getWorldScale(s);
+            const ok = B.ThighL && B.ShinL && B.FootL;
+            if (ok) { B.ThighL.getWorldPosition(a); B.ShinL.getWorldPosition(b); B.FootL.getWorldPosition(c); }
+            this.legLen = ok ? { T: a.distanceTo(b) / (s.y || 1), S: b.distanceTo(c) / (s.y || 1) } : { T: 0.36, S: 0.355 };
+        }
+        const { T, S } = this.legLen, c0 = T * Math.cos(1.4) + S;              // (the hip over the floor, on a chair)
+        const thigh = Math.min(2.1, Math.acos(THREE.MathUtils.clamp(Math.cos(1.4) - drop / T, -1, 1)));
+        const shin = Math.acos(THREE.MathUtils.clamp((c0 - drop - T * Math.cos(thigh)) / S, -1, 1));
+        return { thigh, knee: thigh - shin };
     }
 
     /** A one-shot gesture (act()) on top — people.js' GESTURES, blended in over the first 10 % and out over the last 16 %. */
@@ -218,7 +256,7 @@ export class LookPerson extends Person {
 // it. Once per model, in code (no new .glb): a "Lap" bone under the Hips, at the hips, unturned in the model frame —
 // and the HIPS' share of every Bottom vertex below the waist moves to it. At rest Lap ≡ Hips, so standing, walking and
 // running are bit for bit what they were; update() turns it with the thighs when she sits.
-const LAPPED = new WeakSet();
+const LAPPED = new WeakSet(), _dip = new THREE.Vector3();
 function addLap(template) {
     if (LAPPED.has(template)) return;
     LAPPED.add(template);
@@ -234,24 +272,56 @@ function addLap(template) {
         const W = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(mid.x, mid.y, mid.z));
         new THREE.Matrix4().copy(B.Hips.matrixWorld).invert().multiply(W).decompose(lap.position, lap.quaternion, lap.scale);
         B.Hips.add(lap); lap.updateMatrixWorld(true);
+        // (+ LapL / LapR: the same for the THIGHS' share — a bone on each thigh at its joint, unturned in the model frame;
+        //  it rides the thigh exactly, so only the seated flattening (update) ever tells it apart: without it the 55 %
+        //  the thighs carry kept its round shape, a ~40 cm tube round the knees — "a shapeless bag")
+        const side = (T, name) => {
+            const b = new THREE.Bone(); b.name = name;
+            const p = new THREE.Vector3().setFromMatrixPosition(T.matrixWorld).applyMatrix4(inv);
+            const M = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
+            new THREE.Matrix4().copy(T.matrixWorld).invert().multiply(M).decompose(b.position, b.quaternion, b.scale);
+            T.add(b); b.updateMatrixWorld(true); return b;
+        };
+        const lapL = side(B.ThighL, "LapL"), lapR = side(B.ThighR, "LapR");
+        // (+ LapF: the hips' share flattened — a child of Lap, so Lap itself only TURNS and HEM below hangs cleanly ·
+        //  + Hem: the cloth past the knee, a child of Lap at the knee — seated it turns back the other way, so the skirt
+        //  falls from the knees instead of ending in a round disc out in front of them)
+        const thighLen = B.ShinL ? new THREE.Vector3().setFromMatrixPosition(B.ShinL.matrixWorld).distanceTo(new THREE.Vector3().setFromMatrixPosition(B.ThighL.matrixWorld)) / (new THREE.Vector3().setFromMatrixScale(template.matrixWorld).y || 1) : 0.36;
+        const under = (name, y) => { const b = new THREE.Bone(); b.name = name; b.position.set(0, y, 0); lap.add(b); b.updateMatrixWorld(true); return b; };
+        const lapF = under("LapF", 0), lapD = under("LapD", 0), hem = under("Hem", 0);
+        { const M = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(mid.x, mid.y - thighLen, mid.z));
+          new THREE.Matrix4().copy(lap.matrixWorld).invert().multiply(M).decompose(hem.position, hem.quaternion, hem.scale); hem.updateMatrixWorld(true); }
+        const ADD = [lap, lapL, lapR, lapF, hem, lapD];
         const skels = new Map(), v = new THREE.Vector3();
         for (const m of meshes) {
             const old = m.skeleton; let nw = skels.get(old);
-            if (!nw) { nw = new THREE.Skeleton(old.bones.concat([lap]), old.boneInverses.map(x => x.clone()).concat([new THREE.Matrix4().copy(lap.matrixWorld).invert()])); skels.set(old, nw); }
+            if (!nw) { nw = new THREE.Skeleton(old.bones.concat(ADD), old.boneInverses.map(x => x.clone()).concat(ADD.map(b => new THREE.Matrix4().copy(b.matrixWorld).invert()))); skels.set(old, nw); }
             m.bind(nw, m.bindMatrix);
             const mat = Array.isArray(m.material) ? m.material[0] : m.material;
             if (!mat || mat.name !== "Bottom") continue;
             const g = m.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-            const hips = nw.bones.indexOf(B.Hips), li = nw.bones.length - 1, toModel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+            const hips = nw.bones.indexOf(B.Hips), li = nw.bones.indexOf(lap), toModel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+            const tl = nw.bones.indexOf(B.ThighL), tr = nw.bones.indexOf(B.ThighR), ll = nw.bones.indexOf(lapL), lr = nw.bones.indexOf(lapR);
+            const fi = nw.bones.indexOf(lapF), hi = nw.bones.indexOf(hem), di = nw.bones.indexOf(lapD), kneeY = mid.y - thighLen + 0.015;
             for (let i = 0; i < pos.count; i++) {
                 const y = v.fromBufferAttribute(pos, i).applyMatrix4(toModel).y;
                 const t = Math.min(1, Math.max(0, (mid.y + 0.1 - y) / 0.14)), k = t * t * (3 - 2 * t);
                 if (k <= 0) continue;
+                for (let c = 0; c < 4; c++) { const j = si.getComponent(i, c); if (sw.getComponent(i, c) > 0 && (j === tl || j === tr)) si.setComponent(i, c, j === tl ? ll : lr); }
+                if (y < kneeY) { for (let c = 0; c < 4; c++) { si.setComponent(i, c, c ? 0 : hi); sw.setComponent(i, c, c ? 0 : 1); } continue; }
                 let hs = -1, free = -1;
                 for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c); if (w > 0 && si.getComponent(i, c) === hips) hs = c; else if (w <= 1e-6 && free < 0) free = c; }
                 if (hs < 0 || free < 0) continue;
                 const wh = sw.getComponent(i, hs);
-                sw.setComponent(i, hs, wh * (1 - k)); sw.setComponent(i, free, wh * k); si.setComponent(i, free, li);
+                sw.setComponent(i, hs, wh * (1 - k)); sw.setComponent(i, free, wh * k); si.setComponent(i, free, fi);
+                // (the front's middle — what lies on top between the knees, seated — partly on LapD: the dip)
+                const fx = Math.abs(v.x - mid.x), f = v.z > mid.z ? Math.max(0, 1 - fx / 0.11) * k : 0;
+                if (f > 0) {
+                    let sum = 0, slot = -1;
+                    for (let c = 0; c < 4; c++) { const j = si.getComponent(i, c), w = sw.getComponent(i, c); if (w > 0 && (j === fi || j === ll || j === lr)) { sum += w * f; sw.setComponent(i, c, w * (1 - f)); } else if (w <= 1e-6 && slot < 0) slot = c; }
+                    if (slot >= 0) { sw.setComponent(i, slot, sum); si.setComponent(i, slot, di); }
+                    else for (let c = 0; c < 4; c++) { const j = si.getComponent(i, c); if (j === fi || j === ll || j === lr) sw.setComponent(i, c, sw.getComponent(i, c) / (1 - f)); }
+                }
             }
             si.needsUpdate = sw.needsUpdate = true;
         }

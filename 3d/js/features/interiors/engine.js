@@ -996,7 +996,7 @@ export class Room {
         const k = 1 - Math.exp(-dt * 12);
         this.vel.x += (tx - this.vel.x) * k;
         this.vel.z += (tz - this.vel.z) * k;
-        const p = o.position;
+        const p = o.position, wasY = p.y;
         p.x += this.vel.x * dt;
         p.z += this.vel.z * dt;
         this.collide(p, 0.32);
@@ -1004,7 +1004,9 @@ export class Room {
         const sp = Math.hypot(this.vel.x, this.vel.z);
         if (sp > 0.25) this.turnTo(Math.atan2(this.vel.x, this.vel.z), dt, 10);
         else if (this.faceTo) this.turnTo(Math.atan2(this.faceTo.x - p.x, this.faceTo.z - p.z), dt, 8);
-        this.lulu.update(dt, Object.assign({ walk: sp }, this.luluPose || {}));
+        // (seated, a scene that keeps her LOWER than the floor — a tiny chair, the rug: def.luluPost — says how much: her legs fold to it)
+        const drop = this.luluPose && this.luluPose.sit ? Math.max(0, this.groundAt(p.x, p.z) - wasY) : 0;
+        this.lulu.update(dt, Object.assign({ walk: sp }, this.luluPose || {}, drop > 0.02 ? { seatDrop: drop } : null));
         if (this.def.luluPost) this.def.luluPost(this, dt);
     }
     turnTo(want, dt, rate) {

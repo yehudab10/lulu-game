@@ -64,8 +64,8 @@ if (skPt >= 1 && skPt <= 4) {
     float skS = clamp(-skA / 1.4, 0.0, 1.0), skH = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
     vec3 skHp = vec3(0.0, pv.y, pv.z), skP = position - skHp;
     skP.y -= 0.13 * skS * skW;
-    // (seated: the waist comes in to her own, and the cloth lies ON the lap instead of standing round it like a pipe)
-    skP.x *= 1.0 - 0.38 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.38 * (1.0 - skH) + 0.45 * skH);
+    // (seated: the waist, already fitted (models.js › aLineSkirts), comes in a touch, and the cloth lies ON the lap instead of standing round it like a pipe)
+    skP.x *= 1.0 - 0.08 * skS * (1.0 - skH); skP.z *= 1.0 - skS * (0.1 * (1.0 - skH) + 0.4 * skH);
     mat3 skL = skRX(min(iC.x, iC.y) * skW * skS), skM = skRX(skA * skH);
     skP = skM * (skL * (skP - skJ) + skJ) + skHp;
     vec3 skBp = vec3(0.0, pv.x, 0.0);
@@ -77,7 +77,7 @@ objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin4";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin5";
     return MAT;
 }
 
@@ -139,6 +139,9 @@ export function bakeSkin(template, colors = null) {
             const pos = it.mesh.geometry.attributes.position; let lo = 1e9, hi = -1e9;
             for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(it.m); lo = Math.min(lo, _v.y); hi = Math.max(hi, _v.y); }
             it.drape = lo < hipY - legLen * 0.3 && hi < hipY + legLen * 0.75;       // (hangs low, and isn't the whole figure)
+            // (an apron goes with the skirt it lies on — onto the lap)
+            const mat = Array.isArray(it.mesh.material) ? it.mesh.material[0] : it.mesh.material;
+            if (mat && mat.name === "Apron" && lo < hipY) it.drape = true;
             if (it.drape) out.drape = true;
         }
         // bake: position, normal, color, slot, part, piv, bend
@@ -170,8 +173,10 @@ export function bakeSkin(template, colors = null) {
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part;
                 if (drape) {
-                    const y = POS[k * 3 + 1], rel = y - hipY, band = legLen * 0.16;
-                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / (2 * band) + 0.5));
+                    const y = POS[k * 3 + 1], rel = y - hipY;
+                    // (t: nothing above the knee, all of it from just under — models.js › aLineSkirts puts a ring AT the knee:
+                    //  the lap lies flat to it and the cloth below falls from it)
+                    const h = Math.min(1, Math.max(0, (0.02 - rel) / 0.14)), t = Math.min(1, Math.max(0, (kneeY - rel) / 0.02));
                     SP[k * 3 + 1] = 6 + 0.4 * h * h * (3 - 2 * h); SP[k * 3 + 2] = t * t * (3 - 2 * t);
                     PV[k * 4] = bp.y; PV[k * 4 + 1] = hipY; PV[k * 4 + 2] = hipZ; PV[k * 4 + 3] = kneeY;
                 }

@@ -69,8 +69,8 @@ vec3 npcMove(vec3 p, out mat3 R) {
         float s = clamp(-uS.x / 1.4, 0.0, 1.0), h = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
         vec3 hp = vec3(0.0, pv.y, pv.z), J = vec3(0.0, pv.w, 0.0), q = p - hp;
         q.y -= 0.13 * s * sp.z;
-        // (seated: the waist comes in to her own, and the cloth lies ON the lap instead of standing round it like a pipe)
-        q.x *= 1.0 - 0.38 * s * (1.0 - h); q.z *= 1.0 - s * (0.38 * (1.0 - h) + 0.45 * h);
+        // (seated: the waist, already fitted (models.js › aLineSkirts), comes in a touch, and the cloth lies ON the lap instead of standing round it like a pipe)
+        q.x *= 1.0 - 0.08 * s * (1.0 - h); q.z *= 1.0 - s * (0.1 * (1.0 - h) + 0.4 * h);
         mat3 L = npcRX(uS.y * sp.z * s), T = npcRX(uS.x * h);
         q = T * (L * (q - J) + J) + hp;
         R = mat3(uM[0]) * T * L;
@@ -97,7 +97,7 @@ function hook(mat, U, withNormal) {
             .replace("#include <begin_vertex>", "vec3 transformed = npcT;");
         else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "mat3 npcR; vec3 transformed = npcMove(position, npcR);");
     };
-    mat.customProgramCacheKey = () => withNormal ? "npcSkin2" : "npcSkinDepth2";
+    mat.customProgramCacheKey = () => withNormal ? "npcSkin3" : "npcSkinDepth3";
 }
 
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
