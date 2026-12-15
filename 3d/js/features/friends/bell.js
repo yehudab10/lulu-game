@@ -43,24 +43,31 @@ export function where() {
     const out = { w: String(w).slice(0, 48), i: String(rg !== "us" ? "✈️" : (pr && pr.icon) || "🚗").slice(0, 8), rg };
     const M = ctx.mp;
     if (M && M.connected && M.room === "lobby" && validM(M.myId)) out.m = M.myId;        // (which ghost I am in EVERYONE)
+    // …and my SESSION TAG there (the relay id above changes with every room — every 2 km of highway, every town — so a
+    // friend's 👯 name fell off her car at each boundary until the next knock; the tag is the same all the way. It's
+    // already in my public state; sealed here it only tells a FRIEND that this one is me. 🙈 / a block make a new one.)
+    const sid = ctx.mpNet && ctx.mpNet.MP && ctx.mpNet.MP.sid;
+    if (M && M.connected && M.room === "lobby" && validS(sid)) out.ms = sid;
     return out;
 }
 /** A knock's / an answer's region ("us" when an older copy of the game didn't say). */
 export const rgOf = q => (q && typeof q.rg === "string" && /^[a-z]{2}$/.test(q.rg) ? q.rg : "us");
 const M_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const validM = m => typeof m === "string" && M_RE.test(m);
+const validS = m => typeof m === "string" && /^[a-z0-9]{8}$/.test(m);
+const mine = (v, id, sid) => (validM(id) && v.m === id) || (validS(sid) && v.ms === sid);
 /** A ghost in the EVERYONE room → my friend's label if it's one of my friends (they told me, sealed), else null. */
-export function byMp(id) {
-    if (!validM(id)) return null;
+export function byMp(id, sid) {
+    if (!validM(id) && !validS(sid)) return null;
     const t = Date.now();
-    for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000) { const f = friend(fid); if (f) return labelOf(f); }
+    for (const [fid, v] of seen) if (v.on && mine(v, id, sid) && t - v.at < 45 * 60000) { const f = friend(fid); if (f) return labelOf(f); }
     return null;
 }
 /** …and that friend's id (features/together's ✋ RIDE WITH on her car). */
-export function fidByMp(id) {
-    if (!validM(id)) return null;
+export function fidByMp(id, sid) {
+    if (!validM(id) && !validS(sid)) return null;
     const t = Date.now();
-    for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000 && friend(fid)) return fid;
+    for (const [fid, v] of seen) if (v.on && mine(v, id, sid) && t - v.at < 45 * 60000 && friend(fid)) return fid;
     return null;
 }
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
@@ -103,7 +110,7 @@ async function onKnock(r, pid, d) {
     if (typeof q.sk === "string" && /^[a-z0-9_]{1,24}$/.test(q.sk)) f.sk = q.sk;
     if (typeof q.nb === "string" && BELL_RE.test(q.nb)) f.b = q.nb;
     f.nb = 0;
-    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
+    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", ms: validS(q.ms) ? q.ms : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
     emit("friends:presence", { f: f.f });
     const base = Object.assign({ on: 1, j: S.join, re: q.nn }, where());
     if (q.q !== "join") { reply(pid, await seal(f.s, base)); return; }
@@ -160,7 +167,7 @@ export function knock(f, q = "where", onWait = null) {
         const finish = v => {
             if (done) return; done = true; clearTimeout(timer); r.close();
             const t = Date.now();
-            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", rg: rgOf(v), at: t, from: "knock" });
+            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", ms: validS(v.ms) ? v.ms : "", rg: rgOf(v), at: t, from: "knock" });
             else if (v) seen.set(f.f, { on: false, at: t, from: "knock" });
             emit("friends:presence", { f: f.f });
             resolve(v || { on: false });

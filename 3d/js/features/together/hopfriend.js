@@ -21,13 +21,13 @@ function friendCars() {
     for (const k in MP.peers) {
         const p = MP.peers[k];
         if (!p || !p.onScreen || p.m === 1 || p.ws == null || p.in) continue;      // (drawn · a car, not on foot · not inside)
-        const id = p.id || k, fid = fidByMp(id);
+        const id = p.id || k, fid = fidByMp(id, p.sid);
         if (!fid) continue;
         const L = S.last.get(k);
         let v = 0;
         if (L && t > L.t) v = Math.hypot(p.ws - L.x, p.wd - L.z) / Math.max(0.05, (t - L.t) / 1000);
         if (!L || t - L.t > 300) S.last.set(k, { x: p.ws, z: p.wd, t });
-        out.push({ id, fid, name: (byMp(id) || p.name || "your friend").replace(/^👯\s*/, ""), x: p.ws, z: p.wd, v: L ? v : 0 });
+        out.push({ id, fid, name: (byMp(id, p.sid) || p.name || "your friend").replace(/^👯\s*/, ""), x: p.ws, z: p.wd, v: L ? v : 0 });
     }
     return out;
 }

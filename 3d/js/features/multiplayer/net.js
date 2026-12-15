@@ -101,7 +101,7 @@ export function partyTag(code) { return (hash("pt:" + code) % 1679616).toString(
 export function strangerLabel(id, sk) { return `${COLOUR[sk] || "Rider"} ${10 + hash(id) % 90}`; }
 /** What I show for a peer: friends (a code room) by their curated name, everyone else by a generated label. */
 export function labelFor(p) {
-    const fr = MP.roomKind !== "friend" && ctx.friends && ctx.friends.byMp ? ctx.friends.byMp(p.id) : null;   // (features/friends: a friend told me which ghost she is — sealed)
+    const fr = MP.roomKind !== "friend" && ctx.friends && ctx.friends.byMp ? ctx.friends.byMp(p.id, p.sid) : null;   // (features/friends: a friend told me which ghost she is — sealed)
     if (fr) return "👯 " + fr;
     // (features/accounts: a USERNAME — never the text they sent: the server tells me whose ticket this is; ⚙️ can hide it)
     const un = p.un && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(p.room || roomPath(), p.id, p.un) : null;
@@ -943,7 +943,9 @@ export function tick(dt, me) {
 }
 
 // debug: shrink the tag game in tests, inspect state
-ctx.mpNet = { MP, connect, disconnect, switchRoom, sendEmote, raceStart, tagStart, noteRecord };
+/** A new session tag (features/friends: 🙈 appear offline / a block — the old tag told a friend which player was me). */
+export function newSid() { MP.sid = Math.random().toString(36).slice(2, 10).padEnd(8, "0"); return MP.sid; }
+ctx.mpNet = { MP, connect, disconnect, switchRoom, sendEmote, raceStart, tagStart, noteRecord, newSid };
 
 WC.setBase(MP_URL ? String(MP_URL).replace(/^ws/, "http") : "");   // 🌍 worldclock.js talks to the same relay
 

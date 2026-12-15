@@ -177,6 +177,7 @@ on("mp:status", e => {
 // link points at nobody. (Coming back: the new id goes out with the usual round on mp:status.)
 ST.hideHooks.push(hidden => {
     const N = ctx.mpNet, M = N && N.MP;
+    if (hidden && N && N.newSid) N.newSid();            // (…and a fresh session tag: friends knew that one too)
     if (hidden && M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); }
     else if (!hidden) { lastLobbyId = ""; lastLobbyCheck = 0; if (ST.S.list.length) BL.checkAll(); }
 });
@@ -223,6 +224,8 @@ ctx.friends = {
     remove: fid => { const ok = ST.removeFriend(fid); BL.seen.delete(fid); SV.removed(fid); UI.refresh(); return ok; },
     block: (fid, name) => {
         ST.block(fid, name); BL.seen.delete(fid); SV.blocked(fid); UI.refresh();
+        // (she knew which player in the everyone world was me — the relay id and my session tag: both change now)
+        { const N = ctx.mpNet, M = N && N.MP; if (N && N.newSid) N.newSid(); if (M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); } }
         // (blocked while we're in a group together: I step out of it — her own run goes on, nothing else changes)
         const P = ctx.party;
         if (P && P.active && P.players.some(p => { const q = P.peer(p.uid); return q && q.x && q.x.fid === fid; }) && ctx.group && ctx.group.leave) {
@@ -241,7 +244,7 @@ ctx.friends = {
     server: SV,
     check: () => BL.checkAll(),
     /** A ghost in EVERYONE → her friend label if she's my friend (she told me, sealed), else null. */
-    byMp: id => BL.byMp(id),
+    byMp: (id, sid) => BL.byMp(id, sid),
     joinFriend: (fid, onWait) => join(fid, onWait),
     joinAsks: () => BL.joinAsks(),
     answerJoin: (fid, yes) => BL.answerJoin(fid, yes),
