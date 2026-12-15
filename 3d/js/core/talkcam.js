@@ -238,20 +238,72 @@ function rayScore(env, heads, mid = null) {
     }
     return bad;
 }
+// 🎥 NOTHING GROWS OUT OF A HEAD (ci/polish4): in a room, the two-shot also looks at what stands just BEHIND the pair. A narrow
+// tall thing right behind a head or between the two heads (the dorm's closet between Bracha and Lulu, a post, a lamp) reads
+// as growing out of them; a wall there is just the background. Found by a DEPTH JUMP: of the rays past a head (and past the
+// middle between the two) and `side` m to either side of it, one meets something within `near` m and another goes on `jump` m
+// further: `cost` a head; a bystander just behind a head `who` (half beyond `near`). It only RANKS the candidates (a cleaner
+// bearing wins) — a shot is still judged clean / unclean on its own score, so a busy room never loses its two-shot. ?talkbg=0 = before (pictures).
+export const TALKBG = { near: 2.6, side: 0.42, jump: 0.9, cost: 1.0, who: 0.65, max: 1.5, person: [0.35, 0.3], far: 6, on: Q.get("talkbg") !== "0" };
+const _bg = new THREE.Vector3(), _bgR = new THREE.Vector3(), _bgP = new THREE.Vector3();
+/** How far past `p` (on the line from the lens tmpCam) the first room mesh is (∞: nothing within `far`). */
+function pastOf(env, p, far) {
+    _bg.subVectors(p, tmpCam.position); const D = _bg.length(); _bg.divideScalar(D || 1);
+    RAY.set(tmpCam.position, _bg); RAY.camera = tmpCam; RAY.near = D + 0.25; RAY.far = D + far;
+    for (const x of RAY.intersectObjects(env.roots, true)) {
+        if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+        if (env.mine && env.mine(x.object)) continue;
+        return x.distance - D;
+    }
+    return Infinity;
+}
+function bgScore(env, heads) {
+    if (!TALKBG.on || env.flat || !env.roots || !env.roots.length) return 0;
+    const pts = heads.map(h => h.clone());
+    if (heads.length === 2) pts.push(_bgP.addVectors(heads[0], heads[1]).multiplyScalar(0.5).clone());
+    let bad = 0;
+    if (DBG.on) DBG.bg = [];
+    for (const p of pts) {
+        _bgR.subVectors(p, tmpCam.position); _bgR.set(-_bgR.z, 0, _bgR.x).normalize();
+        // (the head itself and a step to either side: what's just behind it — a jump in depth there = an edge at the head)
+        const ds = [0, 1, -1].map(sg => pastOf(env, _bg.copy(p).addScaledVector(_bgR, TALKBG.side * sg), TALKBG.near + TALKBG.jump + 0.05));
+        const lo = Math.min(...ds), hi = Math.max(...ds);
+        if (DBG.on) DBG.bg.push(ds.map(v => +v.toFixed(2)));
+        if (lo < TALKBG.near && hi > lo + TALKBG.jump) bad += TALKBG.cost;
+    }
+    // (…and a bystander just behind a head: the roommate at her desk sat in Bracha's shoulder once the closet was out of it;
+    //  half as bad farther back than `near` — small in the picture)
+    const C = tmpCam.position;
+    for (const h of heads) {
+        const sx = h.x - C.x, sz = h.z - C.z, S = Math.hypot(sx, sz) || 1;
+        for (const o of env.others) {
+            o.getWorldPosition(_bgP);
+            const t = ((_bgP.x - C.x) * sx + (_bgP.z - C.z) * sz) / S;
+            if (t < S + 0.3 || t > S + TALKBG.far) continue;
+            // (overlapping on screen: her head + shoulders' half-width at her distance, theirs at theirs)
+            if (Math.abs((_bgP.x - C.x) * sz - (_bgP.z - C.z) * sx) / S < TALKBG.person[0] * t / S + TALKBG.person[1]) { bad += t - S < TALKBG.near ? TALKBG.who : TALKBG.who * 0.5; break; }
+        }
+    }
+    return Math.min(TALKBG.max, bad);
+}
 /** The best of a list of candidates { sc, pos, q, heads }: the cheap score first, then the rays for the best few. */
 function bestOf(env, list, fov, aspect, n = 6) {
     list.sort((a, b) => a.sc - b.sc);
     let best = null;
+    const tot = c => c.sc + (c.sc < 1.5 ? c.bg || 0 : 10);       // (an unclean shot never beats a clean one on its background)
     for (let i = 0; i < list.length && i < n; i++) {
         const c = list[i];
-        if (best && c.sc >= best.sc) break;
+        if (best && c.sc >= tot(best)) break;
         tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
         tmpCam.position.copy(c.pos); tmpCam.quaternion.copy(c.q); tmpCam.updateMatrixWorld(true);
         c.sc += rayScore(env, c.heads, c.kind === "ots" ? c : null);
-        if (DBG.on) DBG.c.push([c.kind, c.side, c.ag, +c.sc.toFixed(2)]);
-        if (!best || c.sc < best.sc) best = c;
-        if (best.sc < 0.6) break;
+        // (ci/polish4: what stands behind the pair RANKS the shots; it never makes one "unclean" — c.sc alone is judged)
+        c.bg = bgScore(env, c.heads);
+        if (DBG.on) DBG.c.push([c.kind, c.side, c.ag, +c.sc.toFixed(2), c.bg]);
+        if (!best || tot(c) < tot(best)) best = c;
+        if (tot(best) < 0.6) break;
     }
+    if (DBG.on) DBG.last = DBG.c.slice();
     return best;
 }
 /** The free picture (view y): under the top chips (hearts, coins, the room's plaque) and above the dialogue box. */
@@ -689,6 +741,16 @@ ctx.talkcam = {
     get cancelled() { return S.cancelled; },
     get pose() { return { pos: S.pos.clone(), quat: S.quat.clone(), fov: S.fov }; },
     stats: S.stats,
+    /** Tests: choose the shot again next frame (as if the phone turned). */
+    repick() { S.aspect = -1; S.pickT = 0; },
+    /** Tests: what stands just behind the pair in the room shot now (0 = nothing; TALKBG.cost per head / bystander). */
+    bgNow() {
+        if (!S.has || !S.shot || !S.shot.heads || !ENV_ROOM.roots) return null;
+        tmpCam.fov = S.goalFov; tmpCam.aspect = S.aspect > 0 ? S.aspect : 1; tmpCam.updateProjectionMatrix();
+        tmpCam.position.copy(S.goal); tmpCam.quaternion.copy(S.goalQ); tmpCam.updateMatrixWorld(true);
+        return bgScore(ENV_ROOM, S.shot.heads);
+    },
+    TALKBG,
     off: OFF,
     debug: DBG,
     TALK,

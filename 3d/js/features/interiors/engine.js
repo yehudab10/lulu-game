@@ -351,6 +351,17 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomy") !== "0" };
+// 🎥 NEAR THE LENS (ci/polish4): the street thins a tree's crown that stands right at the lens, on the line to her or not
+// (core/seethrough.js › SEE_NEAR); a room did nothing for a piece of furniture off that line — swung round at her shelf the
+// lens stood by the door, the open door + the wardrobe's corner filled a third of a sideways phone. Every `every` fade ticks a
+// coarse grid of rays (cols × rows) goes out through the picture; a furniture-sized PIECE (its whole group: a wardrobe's
+// doors + what hangs inside go with it; bounding radius ≤ `r` m) that is the first thing a `share` of them meet, nearer the
+// lens than `far` m AND `ahead` m nearer than her, goes — eased, like the faded pieces on the line. Never Lulu, never the
+// people (they aren't the room's meshes), never a piece within `keep` m of her or of whoever she's facing (the shelf she
+// stands at, the counter between them), never the room's shell. ?nearfade=0 = before (pictures).
+export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4,
+    on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
+const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
 const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
@@ -1139,6 +1150,7 @@ export class Room {
                 }
             }
         }
+        if (NEARFADE.on && ROOMY.on) for (const o of this.nearLens(cam, L)) { hit.add(o); gone.add(o); }
         for (const o of hit) if (!faded.has(o)) {
             const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(m => { const c = m.clone(); c.transparent = true; c.depthWrite = false; return c; });
             faded.set(o, { m0, ms, a: 1 });
@@ -1154,6 +1166,61 @@ export class Room {
             o.visible = f.a > 0.03 || !gone.has(o);
         }
     }
+    /** 🎥 NEARFADE: the meshes of the furniture pieces that fill a share of the picture right at the lens (→ an array,
+     *  re-measured every NEARFADE.every fade ticks, kept in between). */
+    nearLens(cam, L) {
+        const N = this.nearN || (this.nearN = { t: 0, meshes: [], pieces: new Map() });
+        if (N.t++ % NEARFADE.every) return N.meshes;
+        const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), far = Math.min(NEARFADE.far, dHer - NEARFADE.ahead);
+        const counts = new Map();
+        if (far > 0.2) {
+            const roots = this.rayRoots(), n = NEARFADE.cols * NEARFADE.rows;
+            for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
+                NV.set(-1 + (2 * i + 1) / NEARFADE.cols, -1 + (2 * j + 1) / NEARFADE.rows);
+                RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = far;
+                for (const h of RAY.intersectObjects(roots, true)) {
+                    if (!h.object.isMesh) continue;
+                    const pc = this.pieceOf(h.object);
+                    if (pc) counts.set(pc, (counts.get(pc) || 0) + 1 / n);
+                    break;              // (only the FIRST thing that ray meets: what the player sees there)
+                }
+            }
+        }
+        // who must stay whole: her, and whoever she's talking to / facing
+        const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who];
+        const keepAt = [L, who && who.p.obj.position, nw && nw.p.obj.position].filter(Boolean);
+        const out = [], prev = N.pieces; N.pieces = new Map(); N.why = [];
+        for (const [pc, sh] of counts) {
+            if (sh < (prev.has(pc) ? NEARFADE.stay : NEARFADE.share)) { N.why.push([pc.meshes.length, +sh.toFixed(3), "small"]); continue; }
+            let keep = false;
+            for (const q of keepAt) { NP.set(q.x, Math.max(pc.box.min.y, Math.min(q.y + 1.0, pc.box.max.y)), q.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) { keep = true; break; } }
+            if (keep) { N.why.push([pc.meshes.length, +sh.toFixed(3), "keep"]); continue; }
+            N.pieces.set(pc, sh);
+            out.push(...pc.meshes);
+        }
+        N.meshes = out;
+        return out;
+    }
+    /** The furniture piece a mesh belongs to → { box, meshes } (cached), or null (the shell, a wall-like slab, a big merged
+     *  cluster). The piece = the highest ancestor under the room's root that is still furniture-sized (a wardrobe's group). */
+    pieceOf(o) {
+        if (o.userData.nearPiece !== undefined) return o.userData.nearPiece;
+        let pc = null;
+        if (this.fadeable(o) && (!this.wallLike(o) || narrow(o))) {
+            const roots = new Set(this.rayRoots()), sizeOf = x => { NB.setFromObject(x); return NB.isEmpty() ? 99 : NB.getSize(NP).length() / 2; };
+            let top = o;
+            if (sizeOf(o) <= NEARFADE.r) {
+                for (let x = o.parent; x && !roots.has(x) && x.parent && sizeOf(x) <= NEARFADE.r; x = x.parent) top = x;
+                const meshes = []; top.traverse(m => { if (m.isMesh) meshes.push(m); });
+                if (meshes.every(m => !this.wallLike(m) || narrow(m))) pc = { box: new THREE.Box3().setFromObject(top), meshes };
+            }
+        }
+        if (pc) for (const m of pc.meshes) m.userData.nearPiece = pc;
+        else o.userData.nearPiece = null;
+        return pc;
+    }
+    /** Tests: the near-lens pieces faded right now → [{ n (meshes), share, box }]. */
+    nearDebug() { const N = this.nearN; return N ? [...N.pieces].map(([pc, sh]) => ({ n: pc.meshes.length, share: +sh.toFixed(2), name: pc.meshes[0].name || (pc.meshes[0].parent && pc.meshes[0].parent.name) || "", box: [pc.box.min.toArray(), pc.box.max.toArray()].map(a => a.map(v => +v.toFixed(2))) })) : []; }
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */
     debugBlocked() {
         const cam = this.set.camera, L = this.lulu.obj.position;
