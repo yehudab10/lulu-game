@@ -68,3 +68,19 @@ took over on a usage limit.
   place and snaps onto it — through her. Tried "a held car never snaps": then cars stack up on one spot behind a parked
   player for ever (sharedhwy went ~12 red). A real fix needs a held car to change lane round her (and cars to keep
   distance from each other while queued). NOT changed — needs the shared highway's owner / the coordinator.
+
+## Round 2 (coordinator's calls on job B)
+- yeshiva: LANDED 4acdc40 (hats only on the bochurim who wear one; 110,662 → 107,306; the budget untouched).
+- shared cars (`party/traffic.js › ai`): a car held behind a stopped player ~1.5 s changes lane round her when the
+  other lane of its direction is clear (no player / stop / car there), passes, returns; otherwise it queues 8 m behind
+  the held car ahead; it never snaps through what holds it. sharedhwy: B parks in the oncoming lane from the train step
+  on (A + B closed both lanes — cars only "got out" by snapping through A). Pictures `polish2-cars-{before,after}.png`;
+  sharedhwy 3/3 green. Landing on the coordinator's word.
+- door #131 talk camera (`core/talkcam.js`, `foot/jump.js › lineBlock`) — ON THE BRANCH, NOT LANDED. Done: a re-score
+  that changes side cuts (no slide past the pair — Lulu out of frame); outdoors 18 candidates get the rays; at a door a
+  street-side 3/4 two-shot first, then over her shoulder (her head + shoulders), then the general search; the person's
+  own doorway frame isn't a wall; a round street tree's crown is a ball. camfix knock green every run since. NOT reached:
+  the coordinator's clean over-the-shoulder look — side-on shots along the house front still win, with (a) the Midwood
+  rowhouse's IRON stoop railing in the foreground: `assets_midwood.py › build_rowhouse` models it as ONE SOLID
+  0.05 × 1.8 × 0.9 m slab ("railing", material Iron) — a black sheet, not a rail; (b) a glass porch pane. Proposed: an
+  open rail at load (+~80 tris a stoop, needs the coordinator's OK), then one more pass on the door shot.
