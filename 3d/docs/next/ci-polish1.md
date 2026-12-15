@@ -61,7 +61,9 @@ took over on a usage limit.
   before it, earlier rooms filled the skinned-people budget and the yeshiva's bochurim fell back to rigid figures; now
   they're all skinned (one draw each). Breakdown now: the townspeople drawn one by one 43.1k, the room's instanced
   batches ~79k (incl. the shadow pass in the max), Lulu ~13k. The skirt changes don't touch it (110,662 vs 110,664
-  without). Coordinator's call: the budget vs the people.
+  without). FIXED (coordinator: keep the budget, keep the skinned bochurim): the packed hall's instanced crowd drew a hat
+  shrunk to nothing on every bare head (~a quarter of them) — hats only for those who wear one (`yeshiva/crowd.js`):
+  weekday 110,662 → 107,306, purim 111,094 → 107,920; it looks the same.
 - `party/traffic.js › ai()` shared cars snapping: a car held behind a stopped player > ~2 s is > 40 m behind its clock
   place and snaps onto it — through her. Tried "a held car never snaps": then cars stack up on one spot behind a parked
   player for ever (sharedhwy went ~12 red). A real fix needs a held car to change lane round her (and cars to keep
