@@ -358,7 +358,19 @@ module.exports = {
         await g(`(window.__ovr = null, true)`); await t.page.setViewportSize({ width: 844, height: 390 });
       }
       let k = 0;
-      for (const view of ["side", "up"]) for (const i of list.slice(0, view === "side" ? 5 : 3)) {
+      // (CAMFIX_DOORS=<seed>: a contact sheet — 12 doors drawn at random (seeded: the same doors before and after), each in
+      //  both shapes, shots named knock-<view>-door<i>)
+      let doors = null;
+      if (process.env.CAMFIX_DOORS) {
+        const all = await g(`ctx.homes.homes().map((h, i) => (h.status === null && h.ap ? i : -1)).filter(i => i >= 0)`);
+        // (<seed>:<i>,<j>… — these doors too, after the 12 drawn)
+        const [seed, extra] = String(process.env.CAMFIX_DOORS).split(":");
+        let sd = Number(seed) || 1; const rnd = () => ((sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648);
+        doors = []; while (doors.length < Math.min(12, all.length)) { const x = all[Math.floor(rnd() * all.length)]; if (!doors.includes(x)) doors.push(x); }
+        for (const x of (extra || "").split(",").map(Number).filter(x => all.includes(x))) if (!doors.includes(x)) doors.push(x);
+        console.log("   doors:", JSON.stringify(doors));
+      }
+      for (const view of ["side", "up"]) for (const i of doors || list.slice(0, view === "side" ? 5 : 3)) {
         k++;
         if (view === "up") await t.page.setViewportSize({ width: 390, height: 844 });
         await g(`(() => { const h = ctx.homes.homes()[${i}], F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
@@ -373,7 +385,7 @@ module.exports = {
         await t.until(`(() => { const s = window.__wS, w = __lulu3d.ctx.talkcam.w; s.n = Math.abs(w - s.w) < 0.004 ? s.n + 1 : 0; s.w = w; return s.n >= 12; })()`, "the two-shot settled", 8000);
         if (process.env.CAMFIX_DUMP) console.log("   cands", JSON.stringify(await g(`ctx.talkcam.debug.c.slice(0, 12)`)), JSON.stringify(await g(`ctx.talkcam.stats`)));
         const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
-        await pic(`knock-${view}-${k}`);
+        await pic(doors ? `knock-${view}-door${i}` : `knock-${view}-${k}`);
         console.log(`   knock ${view} #${i}: ${JSON.stringify(r)}`);
         t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered)`, r.me && r.me.cover <= 0.15, JSON.stringify(r.me));
         t.check(`DOOR KNOCK ${view} #${i}: the person at the door in sight (≤ 35 % behind things — a boxed-in doorstep: their own stoop)`, !r.them || r.them.cover <= 0.35, JSON.stringify(r.them));

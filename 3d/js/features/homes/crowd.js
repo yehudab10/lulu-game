@@ -760,7 +760,10 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     rig.pose(i, "Arm_L", root, q3(armL, 0, armLz), sdp);
     const am = rig.pose(i, "Arm_R", root, q3(armR, 0, armRz), sdp);
     if (am) _arm.copy(am);
-    rig.pose(i, "Leg_L", root, q3(legL, 0, 0)); rig.pose(i, "Leg_R", root, q3(legR, 0, 0));
+    // (ci/polish3: seated, the legs hang from the hips she sits on — they came out of her middle, 0.35 m up — and the skirt
+    //  goes over the lap with them: rig.js › the drape, the thighs' angle when both go forward)
+    rig.pose(i, "Leg_L", root, q3(legL, 0, 0), sdp); rig.pose(i, "Leg_R", root, q3(legR, 0, 0), sdp);
+    if (rig.drapeOn) rig.sit(i, legL < 0 && legR < 0 ? Math.max(legL, legR) : 0);
     if (rig.parts._rest) rig.pose(i, "_rest", root);
 }
 /** (tests + scripts/looktest/lineup.js: pose a crowd person exactly as the crowd does, on either rig) */
