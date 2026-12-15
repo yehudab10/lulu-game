@@ -248,7 +248,12 @@ export function registerApps(engine) {
                 if (arg && arg.fl && ctx.friends && ctx.friends.ui) { ctx.friends.ui.render(el, api, arg.fl, "owparty"); return; }
                 partyHome(el, api);
             },
-            back(api) { if (V.party) { V.party = null; api.open("owparty", null); return true; } return false; },
+            back(api) {
+                // (features/friends: its pages are one tap deep each — ○ goes up ONE page, then back to this app's home)
+                if (V.party && V.party.fl && ctx.friends && ctx.friends.ui && ctx.friends.ui.back && ctx.friends.ui.back(api, V.party.fl)) return true;
+                if (V.party) { V.party = null; api.open("owparty", null); return true; }
+                return false;
+            },
         });
         ctx.phone.addApp({
             id: "nearby", icon: "📍", name: "Nearby", order: 25, home: false,      // (ci/hud: opened from 👯 Friends)

@@ -1,6 +1,6 @@
 // 🪪👯 FRIENDS THAT WORK OFFLINE (ci/accounts stage 2) — real pages, some CLOSED and REOPENED, against the LOCAL relay.
 //   REQUEST    A types B's name in 👯 › Add a friend by name while B's page is CLOSED → "Sent!"; B reopens → a quiet
-//              badge on 👯 (no pop-up) → 👯 lists "A wants to be friends" → Be friends; A's page (closed meanwhile)
+//              badge on 👯 (no pop-up) → 👯 lists "A wants to be friends" → ✓ Yes on the row; A's page (closed meanwhile)
 //              reopens → B is on A's list under B's name; their sealed cards cross on the server → A can knock at B's
 //              doorbell (presence: "playing")
 //   DECLINE    C asks A, A says no thanks → nothing tells C; C asking again doesn't reach A
@@ -94,9 +94,7 @@ module.exports = {
       await play(B);
       await B.game(`(ctx.phone.openPhone("friends"), true)`);
       t.check("B: 👯 lists 'A wants to be friends'", await B.until(`[...document.querySelectorAll("[data-rq]")].some(b => b.textContent.includes(${JSON.stringify(nameA)}))`, "the request row", 20000));
-      await B.L(`document.querySelector("[data-rq]").click()`);
-      await B.until(`!!document.getElementById("frRy")`, "the request page");
-      await B.L(`document.getElementById("frRy").click()`);
+      await B.L(`document.querySelector("[data-ry]").click()`);                     // (✓ Yes, right on the row — ci/friends-simple)
       t.check("B: A is on B's list (under A's name)", await B.until(`ctx.friends.list.some(f => f.f === ${JSON.stringify(idA)} && f.label === ${JSON.stringify(nameA)})`, "A on B's list", 30000));
       t.check("B: the badge is gone", await B.game(`ctx.friends.badge`) === 0);
       A = await open("A (reopened)", aStore);

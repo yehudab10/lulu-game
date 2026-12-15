@@ -135,10 +135,28 @@ async function body(t, pages) {
   // ── the 👯 app ──
   await A.game(`(ctx.phone.openPhone("friends"), true)`);
   await A.frames(4);
-  const appTx = await A.L(`(document.getElementById("lpApp") || {}).textContent || ""`);
-  t.check("👯 Friends app: B under \"Playing now\" with ▶ Join", /Playing now/.test(appTx) && /Latke Legend #\d\d/.test(appTx) && /Join/.test(appTx), appTx.slice(0, 300));
-  t.check("👯 has ➕ Add by code · who can join me · appear offline", /Add by code/.test(appTx) && /Who can join me: Ask me/.test(appTx) && /Appear offline/.test(appTx));
+  const APP = `(document.getElementById("lpApp") || {}).textContent || ""`;
+  const appTx = await A.L(APP);
+  // (ci/friends-simple: the home view is the friends + ➕ Add a friend + ⚙️ Settings; the rest is one tap further)
+  t.check("👯 Friends app: B's row says where she is, with ▶ Join", /Latke Legend #\d\d/.test(appTx) && /highway/.test(appTx) && await A.L(`/Join/.test((document.querySelector("#lpApp [data-join]") || {}).textContent || "")`), appTx.slice(0, 300));
+  t.check("👯 home: ➕ Add a friend + ⚙️ Settings, and no status line (A is online)", await A.L(`!!document.getElementById("frAdd") && !!document.getElementById("frSet") && !document.getElementById("frStatus")`), appTx.slice(0, 300));
+  await A.L(`document.getElementById("frSet").click()`);
+  await A.frames(4);
+  const setTx = await A.L(APP);
+  t.check("👯 › Settings has who can join me · appear offline", /Who can join me: Ask me/.test(setTx) && /Appear offline/.test(setTx), setTx.slice(0, 300));
+  await A.L(`document.getElementById("frBack").click()`);
+  await A.frames(4);
+  await A.L(`document.getElementById("frAdd").click()`);
+  await A.frames(4);
+  const addTx = await A.L(APP);
+  t.check("👯 › Add a friend has ➕ Add by code", /Add by code/.test(addTx) && await A.L(`!!document.getElementById("frCode")`), addTx.slice(0, 300));
   await A.game(`(ctx.phone.closePhone(), true)`);
+  // B switched ⚙️ Play online off above: B's 👯 says so in one line, with the one tap that undoes it
+  await B.game(`(ctx.phone.openPhone("friends"), true)`);
+  await B.frames(4);
+  const stB = await B.L(`(() => { const s = document.getElementById("frStatus"); return s ? s.dataset.why + " | " + s.textContent : ""; })()`);
+  t.check("B (Play online off): one line at the top of 👯 says so, with Turn on", /^online \| Play online is off\..*Turn on$/.test(stB), stB);
+  await B.game(`(ctx.phone.closePhone(), true)`);
 
   // ── JOIN: nobody → a no; ask me → one chip, ✓ → A lands next to B ──
   await B.game(`(${F}.join = "nobody", true)`);

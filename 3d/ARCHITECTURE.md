@@ -3402,8 +3402,20 @@ hosts a 🌍 Free Roam silently (`ctx.party.hostRoam()`), and answers with the p
 `ctx.party.join(code, { with: uid })` → lands next to her. **Remove / block** → her doorbell changes (`newBell`): the ex-friend's
 knocks find nobody; every friend left is owed the new name (`nb`), handed over inside her next knock at THEIR door. Names: the
 12 curated ones + `#NN` from the id (many players share a name), never free text. **Phone:** the 👯 Friends app (outside a
-party's Free Roam; inside one, openworld's 👯 has "📇 My friends list" → the same views) — playing now (▶ Join / with you) ·
-not playing · ➕ Add by code · 🚪 Who can join me · 🙈 Appear offline · ✏️ remove / block · 🚫 blocked (the 👯 app is their only home: ⚙️ Settings must fit 720p). 👯 is order 23 (after 💬 Messages + 📞 Phone); with it the phone is exactly 9 apps solo (🗞️ Kvetch moved to a pinned row in 💬 Messages) — the grid still goes four across past 9 so a 10th never falls off, but keep it one 3 × 3 screen. **Cost:** nothing without friends; with friends one idle
+party's Free Roam; inside one, openworld's 👯 has "📇 My friends list" → the same views). **The screen is simple on purpose**
+(the owner, 2026-12-15: "really simple with friends rather than all these buttons and features" — `friends/ui.js`, test
+`scripts/tests3d/friendsui.js`). The HOME view is, top to bottom, and nothing else: ① ONE status line, only when friends can't
+see her — why, in plain words, + a one-tap fix where there is one (`offline()`: a solo copy of the app · no connection ·
+⚙️ Play online off → Turn on · 🙈 appears offline → Show me · the relay not reached for 4 s; never in a group for the two
+everyone-world lines) ② asks, answered ON their row — "X wants to be friends" / "X wants to join you" + ✓ Yes / ✗ No (her
+name → her page: Block · Report this name) ③ her friends, one row each — playing: where she is + ▶ Join (▶ Go when she's
+with you) · not playing: greyed; a name → her small page (Join · Remove · Block) ④ ➕ **Add a friend** → ONE page: her
+username (Pick your name first when she has none), the asks she sent (tap = cancel), then the other ways as small rows —
+📤 Play with a friend (a link) · Add by code · 🔑 Join with a code · 📍 Players near you ⑤ ⚙️ **Settings** → ONE page: 🚪 Who
+can join me · 📨 Friend requests from · 🙈 Appear offline · 🚫 Blocked players. **A new row goes on one of those pages, never on
+the home view** (friendsui fails on any other control there). Pages are one tap deep each; ○ / ‹ Back goes up ONE page and
+lands on the row she left (`back()` — openworld's 👯 calls it for its "My friends list" pages); what she types survives a
+re-draw, and a passing update waits while she types a name. (The 👯 app is these settings' only home: ⚙️ Settings must fit 720p.) 👯 is order 23 (after 💬 Messages + 📞 Phone); with it the phone is exactly 9 apps solo (🗞️ Kvetch moved to a pinned row in 💬 Messages) — the grid still goes four across past 9 so a 10th never falls off, but keep it one 3 × 3 screen. **Cost:** nothing without friends; with friends one idle
 socket + a burst of ≤ 30 short knocks (3 at a time) when 👯 opens. **`ctx.group`** (`group.js`, stage 2 step 1): "with
 friends" as a GROUP you're in — today it IS the party (`active`, `roaming` = in 🌍 Free Roam, `members` [{ uid, name, me,
 friend }], `size`, `leave()`, `invite()`, `isFriend(uid)`; event `group:status`). **Read `ctx.group.active` instead of
@@ -3446,8 +3458,9 @@ party (a race / duet version isn't cheap: each is built around one player's cops
 **The list on the server (ci/accounts, `friends/server.js`):** the list, friend REQUESTS and blocks also live on the relay
 per account, so a request waits for a player who is offline. 👯 › ➕ Add a friend by name (or 📍 Nearby › a driver with a
 name: a server request by ticket, it waits if they drive off) → `/acct/ask`; she sees it next time as a quiet number on
-the 👯 app (`badge`, no pop-up) and a "Friend requests" row → Be friends / No thanks (they aren't told) / Block / Report
-this name; "Waiting for an answer" rows can be cancelled; 📨 Friend requests from: Everyone / Friends of friends / Nobody.
+the 👯 app (`badge`, no pop-up) and a row on its home view — ✓ Yes / ✗ No right there (a no isn't told to them); her name
+→ her page: Block / Report this name; the asks she sent wait on ➕ Add a friend and can be cancelled; 👯 › Settings › 📨 Friend
+requests from: Everyone / Friends of friends / Nobody.
 A friendship made on the server has no doorbell yet: each side seals its card ({ f, n, sk, b } — the handshake's card) with
 the secret ECDH(my long-term key, their public key) gives both (my key pair: `S.ek`, a JWK in the save → the 💾 code), and
 posts it on the friendship at hello; the other side opens it (`cin`) — the server only holds the sealed note; a changed
