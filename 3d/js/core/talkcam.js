@@ -62,11 +62,13 @@ export const TALK = {
     lens: 0.45,                            // m of clear air the lens keeps round it (walls)
     repick: 0.45,                          // s between re-scorings while on
     k: 5,                                  // the chosen pose's own smoothing (1/s) when a re-score moves it
+    cut: 1.2,                              // m: a re-score that moves the shot farther (the other side of the pair) CUTS to it
 };
 
 const S = {
     w: 0, t: 0, want: false, mode: "", partner: null, partnerP: null, lineN: -1, convo: false, closedT: 9, looks0: 0,
     cancelled: false, pickT: 0, side: 0, has: false, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 50,
+    goal: new THREE.Vector3(), goalQ: new THREE.Quaternion(), goalFov: 50,
     lean: 0, leanTo: 0, faceW: 0, beatT: 0, beatP: null, beatAt: new THREE.Vector3(), dip: 0, dipCut: false, lastFrame: -9, aspect: 1, yb: -0.4, ybT: 0,
     stats: { shots: 0, ots: 0, self: 0, none: 0, cancels: 0, last: "" },
 };
@@ -291,6 +293,17 @@ function pick(env, aspect, dt, first) {
     DBG.c = [];
     const port = aspect < 1, fa = freeArea(dt, aspect), yb = fa.bot;
     const fov = (S.rigFov || 58) + (port ? 14 : 0);      // (the play camera's own: upright it's 14° wider, as the rigs are)
+    // (ci/polish3, from ci/polish1: a shot that's still clean is KEPT — the pair hasn't moved, the lens is still clear.
+    //  Re-choosing at each re-score let a passer-by swap a good shot for a slightly "better-scoring" one, the lens wandering)
+    if (!first && S.has && S.shot && S.shot.heads) {
+        const sh = S.shot, A0 = headOf(env.luluQ, _a), B0 = S.mode === "two" ? headOf(env.partnerQ, _b) : null;
+        const still = sh.heads[0].distanceTo(A0) < 0.3 && (!B0 || !sh.B || sh.B.distanceTo(B0) < 0.3);
+        if (still) {
+            tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
+            tmpCam.position.copy(S.goal); tmpCam.quaternion.copy(S.goalQ); tmpCam.updateMatrixWorld(true);
+            if (score(env, sh.heads, aspect, yb) + rayScore(env, sh.heads, sh.kind === "ots" ? sh : null) < 1.5) return true;
+        }
+    }
     const lim = (from, dir, D) => { if (!env.clip) return D; let r = null; try { r = env.clip(from, dir.x, dir.y, dir.z, D); } catch (e) { r = null; } return r == null ? D : typeof r === "number" ? r : r.d; };
     let best = null;
     const list = [];
@@ -364,8 +377,12 @@ function pick(env, aspect, dt, first) {
     }
     if (!best || best.sc >= 1.5) return false;      // (nothing clean: the rig's own shot is the better picture)
     S.side = best.side; S.kind = best.kind; S.shot = best;
-    if (first) { S.pos.copy(best.pos); S.quat.copy(best.q); S.fov = fov; }
-    else { const k = Math.min(1, dt * TALK.k); S.pos.lerp(best.pos, k); S.quat.slerp(best.q, k); S.fov += (fov - S.fov) * k; }
+    // (ci/polish3, from ci/polish1: a re-score used to slide the pose a few % toward the new shot each re-pick — in a STRAIGHT
+    //  line: a change of side took seconds and went right past the pair, the lens beside the person at the door with her out
+    //  of the picture. Now the pose glides to its goal every frame (run), and a shot more than TALK.cut away is a CUT, as a
+    //  film would)
+    S.goal.copy(best.pos); S.goalQ.copy(best.q); S.goalFov = fov;
+    if (first || S.pos.distanceTo(best.pos) > TALK.cut) { S.pos.copy(best.pos); S.quat.copy(best.q); S.fov = fov; }
     return true;
 }
 
@@ -440,6 +457,7 @@ function run(env, camera, dt) {
             S.fresh = false;
         }
         if (!S.has) want = false;
+        else { const k = Math.min(1, dt * TALK.k); S.pos.lerp(S.goal, k); S.quat.slerp(S.goalQ, k); S.fov += (S.goalFov - S.fov) * k; }
     }
     S.want = want;
     // (the see-through tube holds the pair during a conversation even when no shot fits — a doorstep boxed in by a pine and
