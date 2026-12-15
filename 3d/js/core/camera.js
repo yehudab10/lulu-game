@@ -64,7 +64,8 @@ const lensOk = (clip, yaw, cp, l) => !clip.solidAt || ![l, l * 0.5].some(k => cl
 function swingTick(dt, looking, cut, D0, cp, sp, clip) {
     // the player turns the camera: the swing becomes part of where they put it (no jump), then it's theirs
     if (looking) { if (FREE.swing) { FREE.yaw = wrapAngle(FREE.yaw + FREE.swing); FREE.swing = FREE.swingTo = 0; } return; }
-    if (cut || ++FREE.swingN >= SWING.every) {
+    if (clip.noSwing && clip.noSwing(FREE.tgt)) FREE.swingTo = 0;
+    else if (cut || ++FREE.swingN >= SWING.every) {
         FREE.swingN = 0;
         const want = Math.min(D0, SWING.want), lim0 = limAt(clip, FREE.yaw, cp, sp, D0);
         if (lim0 >= SWING.short) FREE.swingTo = 0;

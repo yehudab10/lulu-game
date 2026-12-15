@@ -1372,6 +1372,13 @@ const clipCam = (tgt, dx, dy, dz, D) => {
 };
 // (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
 clipCam.solidAt = (x, z) => camSolidAt(x, z);
+// (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
+clipCam.noSwing = tgt => {
+    const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
+    if (!a || a.nx == null || !a.w) return false;
+    const dx = tgt.x - a.x, dz = tgt.z - a.z, u = dx * -a.nz + dz * a.nx, n = dx * a.nx + dz * a.nz;
+    return Math.abs(u) < a.w / 2 + 3 && Math.abs(n) < (a.d || 24) / 2 + 4;
+};
 /** Gentle auto-follow: only while she walks roughly "up" (away from the camera) and the camera is already within ~40°
  *  of the road / street's direction — then it eases onto it, so walking along a bend keeps the road ahead. Pointing the
  *  camera across the road, strafing, walking back toward it or standing still: it stays exactly where it is. */
