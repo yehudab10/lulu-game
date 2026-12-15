@@ -1418,7 +1418,7 @@ export class Room {
             if (!drop && o.visible && !(LA && LA.keep && LA.keep.includes(o))) {
                 const px = o.position.x, pz = o.position.z, top = o.position.y + 1.75 * (o.scale.y || 1);
                 const dy = cam.y > top ? cam.y - top : cam.y < o.position.y ? o.position.y - cam.y : 0;
-                if (Math.hypot(px - cam.x, pz - cam.z, dy) < PEOPLE_FADE.lens) want = PEOPLE_FADE.to;
+                if (Math.hypot(px - cam.x, pz - cam.z, dy) < (LA && LA.r || PEOPLE_FADE.lens)) want = PEOPLE_FADE.to;
                 else if (S2 > 0.25) {
                     const t = ((px - cam.x) * sx + (pz - cam.z) * sz) / S2;
                     // (on the line, nearer the lens than her by half a metre, and the line passes below their head)
