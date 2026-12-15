@@ -106,12 +106,13 @@ module.exports = {
         const at = await g(`(() => { const rt = ${R}, B = rt.bounds, cols = rt.cols.filter(c => c.on !== false); for (let k = 0; k < 40; k++) { const x = B.x0 + 0.6 + (B.x1 - B.x0 - 1.2) * ((${u} + k * 0.618) % 1), z = B.z0 + 0.6 + (B.z1 - B.z0 - 1.2) * ((${v} + k * 0.382) % 1); if (!cols.some(c => x > c.x0 - 0.3 && x < c.x1 + 0.3 && z > c.z0 - 0.3 && z < c.z1 + 0.3)) return { x: +x.toFixed(2), z: +z.toFixed(2) }; } return { x: (B.x0 + B.x1) / 2, z: (B.z0 + B.z1) / 2 }; })()`);
         for (const [w, h] of [[390, 844], [844, 390]]) {
           await size(w, h);
-          for (const on of [false, true]) {
-            await NF(on); await hold(at.x, at.z, yaw, yaw, 14);
-            if (on) rows.push({ i, id, w, near: await g(`${R}.nearDebug()`), self: await g(`${R}.selfA`) });
-            if (on) t.check(`sheet #${i} ${id} ${w}×${h}: she stays solid`, await g(`${R}.selfA`) === 1);
-            await t.shot(`sheet${SHEET}-${String(i).padStart(2, "0")}-${id}-${on ? "after" : "before"}-${w}x${h}`);
-          }
+          // (after first, then the switch flipped and the same moment shot again: only the fade differs)
+          await NF(true); await hold(at.x, at.z, yaw, yaw, 20);
+          rows.push({ i, id, w, near: await g(`${R}.nearDebug()`), self: await g(`${R}.selfA`) });
+          t.check(`sheet #${i} ${id} ${w}×${h}: she stays solid`, await g(`${R}.selfA`) === 1);
+          await t.shot(`sheet${SHEET}-${String(i).padStart(2, "0")}-${id}-after-${w}x${h}`);
+          await NF(false); for (let k = 0; k < 7; k++) { await g(`(ctx.cam.free.yaw = ${yaw}, true)`); await t.frames(2); }
+          await t.shot(`sheet${SHEET}-${String(i).padStart(2, "0")}-${id}-before-${w}x${h}`);
         }
         await NF(true);
         await size(390, 844);
