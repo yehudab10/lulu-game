@@ -59,6 +59,8 @@ const SHOTS = {
     // the judge for the ruling: his head in the lower-middle, clear wall above it for the word
     judge: () => (wide() ? [[0.3, 2.45, -3.3], [0, 2.95, -6.6], 30] : [[0.45, 2.5, -2.9], [0, 3.3, -6.6], 32]),
     // the two of them after the ruling, from her right: side by side filling the frame, the wall behind (not the gallery)
+    // (the DA's defendant answering her, at the defence table's far end: from the side away from Mr. Lefkowitz)
+    defendant: () => (wide() ? [[-4.25, 1.8, -3.0], [-3.1, 1.3, -0.35], 40] : [[-4.35, 1.85, -3.8], [-3.15, 1.42, -0.35], 46]),
     pair: () => (wide() ? [[-0.9, 1.5, -2.6], [-2.35, 0.95, -0.35], 40] : [[-0.5, 1.6, -3.3], [-2.35, 1.22, -0.35], 44]),
 };
 const WORD = { well: "DISMISSED!", okay: "FINED!", bad: "GUILTY!" };
@@ -224,7 +226,7 @@ function caseDef(call, town, dice, onDone, side = "") {
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
         },
         shot: who => (view === "object" ? (da ? mirror(SHOTS.object()) : SHOTS.object()) : view === "judge" ? SHOTS.judge() : view === "pair" ? SHOTS.pair()
-            : who === "lulu" ? (da ? mirror(SHOTS.lulu()) : SHOTS.lulu()) : who === "witness" ? SHOTS.witness() : who === "client" ? SHOTS.pair()
+            : who === "lulu" ? (da ? mirror(SHOTS.lulu()) : SHOTS.lulu()) : who === "witness" ? SHOTS.witness() : who === "client" ? (da ? SHOTS.defendant() : SHOTS.pair())
             : who === "defence" ? SHOTS.lulu() : null),
         done(H) { if (da) { prosHome(H.C); shareDa(null); } onDone(H.verdict || verdictOf(qs.length ? qs : ["okay"]), qs.slice()); },
     };

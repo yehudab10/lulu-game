@@ -173,13 +173,13 @@ module.exports = {
       for (let i = 0; i < 60 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return;
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled in the lobby", 20000);
-      await t.frames(SHOTS ? 30 : 4);
+      await t.until(`/Court is adjourned/.test(document.body.innerText)`, "the pay line", 20000);
+      await shots("pay", 3);
       const toast = await t.L(`document.body.innerText.split("\\n").find(l => /Court is adjourned/.test(l)) || ""`);
       const end = await g(`({ last: ${LW}.last, paid: ${D}.ledger().coins, by: ${D}.ledger().by.lawyer, wins: (${D}.S().n.lawWins) | 0 })`);
       t.check(`three good moments → GUILTY (the People win): ${JSON.stringify(end.last)}`, end.last && end.last.v === "well" && end.last.side === "da" && end.last.case === "da_polka");
       t.check(`paid inside the lawyer's rank-2 band (130–170) under the career day: ${end.paid}, +${(await coins()) - c0}; the pay line "${toast}"`, end.paid >= 130 && end.paid <= 170 && end.by === 1 && (await coins()) - c0 >= end.paid && /\+\d+/.test(toast));
       t.check(`…a DA win counts toward the bench's ten (${w0} → ${end.wins})`, end.wins === w0 + 1);
-      await shots("pay", 6);
       t.check(`Mr. Lefkowitz is the courtroom's prosecutor again, back at his own table (${JSON.stringify(await prosAt())})`, Math.abs((await prosAt())[0] - 3.25) < 0.05);
       await closeAll();
     });
