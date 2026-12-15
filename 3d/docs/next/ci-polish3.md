@@ -1,9 +1,11 @@
-# ci/polish3 — hand-off (2026-12-15)
+# ci/polish3 — hand-off (FINAL, 2026-12-15)
 
 Coordinator's POLISH 3: six jobs left over from ci/polish1 (`3d/docs/next/ci-polish1.md` › Left). Each landed on its own
 with before / after pictures, upright 390×844 and sideways 844×390, in `3d/docs/qa/polish3-*`.
 
 ## What landed
+Commits on main: job 1 a2f0bc1 · job 2 1e1ac55 · job 5 e6fd916 · job 4 ce962a2 · job 3 b97deba · job 6 (with this note).
+
 | job | what a player sees | where | pictures |
 |---|---|---|---|
 | 1 · the door talk camera, the safe part | a re-score that changes side is a CUT (it slid in a straight line past the pair for seconds, Lulu out of the picture); a shot that is still clean is kept. ci/polish1's `doorShot` scoring NOT taken | `core/talkcam.js` (TALK.cut, S.goal…, the "still clean" block in `pick`, the glide in `run`) | `polish3-doors-*`: 13 doors (seed 3115 + #0), before \| after: the same framing in both shapes |
@@ -18,7 +20,9 @@ with before / after pictures, upright 390×844 and sideways 844×390, in `3d/doc
   (`land: 1`): half her face at the right edge. Now 2.3 m off, `land: 1.25`: sideways she's whole at the side, upright out
   of the picture. **Confetti**: two bursts shot up out of the picture and died in 0.9 s; now a pop + a shower falling
   round Lulu and Ima for ~2.5 s (a test holding the beat with `X.pause = "peak"` keeps it falling).
-- **te**: the tell shot's lens now has to be 1.5 m clear of the street crowd (`homes/crowd.js › C.peds`).
+- **te**: the tell shot's lens now has to be 1.5 m clear of the street crowd (`homes/crowd.js › C.peds`) and tilts a
+  little on a sideways phone. Better (Lulu whole, the four clear) but a WALKING passer-by can still clip the right edge
+  sideways — the check is made when the shot starts, not while it holds.
 - **tb** (sideways): the ask's choice box covered Lulu: on a sideways phone the shot aims 1.6 m lower (a tell line 0.6).
 - **hb**: the gift is held up at the chest (it sat low in a lap) and grows a little as it's handed over (all three
   receivers: Ima, Bubbe, Heshy).
@@ -34,6 +38,12 @@ with before / after pictures, upright 390×844 and sideways 844×390, in `3d/doc
 - `polish1door`: `POLISH1_AT=<id>@<swing>` shoots both shapes. New test `polish3low` (LOW drape: standing moves nothing,
   seated the skirt reaches over the thighs, the rig's parts unchanged).
 - `purpose3pics`: sc taken 3 frames after the peak; pb / pc after the line has typed.
+
+Job 6 checked: the regenerated npc_woman / homes_mom (NOT committed) with today's `models.js`: polish2skirt (A-line
+0.185 / 0.261, the knee ring, seated drape) and polish3low green, pictures right.
+
+CI: one full-suite run on the branch (49477190675) — all green but careersnight + midwood (a lost page / a timeout on the
+runner); both pass locally on main AND the branch.
 
 ## Left
 - People NOT regenerated: a full `make_assets.py` with today's Blender (pip `bpy` 5.3.1; the committed files say 5.1)
