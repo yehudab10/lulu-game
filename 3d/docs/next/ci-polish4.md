@@ -1,36 +1,33 @@
 # ci/polish4 — hand-off (2026-12-15, in progress)
 
-Coordinator's POLISH 4: two jobs. Each lands alone, after the coordinator's GO on before / after pictures (upright 390×844
-and sideways 844×390) in `3d/docs/qa/polish4-*`.
+Coordinator's POLISH 4. Each piece lands alone, after the coordinator's GO on before / after pictures (upright 390×844
+and sideways 844×390) in `3d/docs/qa/polish4-*`, cut from main as `ci/polish4-<name>`; the coordinator lands it.
 
-## Job 1 — the room camera and what's near the lens / behind the pair (WAITING FOR GO)
+## Job 1 — the room camera: near the lens / behind the pair (GO given; cut as `ci/polish4-job1`, 2302c20)
 
 | what a player sees | where | pictures |
 |---|---|---|
-| A furniture piece that fills a share of the picture right at the lens fades out whole (the open door at her shelf at Ima's, the open entrance door in City Hall, the bank's desk + stanchion) — the way the street thins a tree's crown at the lens | `features/interiors/engine.js` › `NEARFADE`, `nearLens()`, `pieceOf()`, `nearDebug()`; `?nearfade=0` = before | `polish4-r2-*`, `polish4-sheet4-*` (12 random room shots, seed 4) |
-| The room two-shot doesn't pick a bearing with a narrow tall thing (the dorm's closet) or a bystander just behind a head. It only RANKS candidates (`c.bg`); clean / unclean is still judged on the shot's own score | `core/talkcam.js` › `TALKBG`, `bgScore()`, `pastOf()`; `ctx.talkcam.bgNow()` / `repick()` / `TALKBG` for tests; `?talkbg=0` = before | `polish4-pb-*`, `polish4-pc-*` |
+| A furniture piece that fills a share of the picture right at the lens fades out whole (the open door at her shelf at Ima's, City Hall's entrance door, the bank's desk + stanchion) | `features/interiors/engine.js` › `NEARFADE`, `nearLens()`, `pieceOf()`, `nearDebug()`; `?nearfade=0` | `polish4-r2-*`, `polish4-sheet4-*` |
+| The room two-shot doesn't pick a bearing with a narrow tall thing or a bystander right behind a head (ranks only) | `core/talkcam.js` › `TALKBG`, `bgScore()`; `ctx.talkcam.bgNow()` / `repick()`; `?talkbg=0` | `polish4-pb-*`, `polish4-pc-*` |
 
-Rules NEARFADE keeps: rays a 9×7 grid every 3 fade ticks; a piece = the highest ancestor still ≤ 1.6 m radius (a
-wardrobe's doors + what hangs inside fade with it); only the FIRST thing a ray meets counts; ≥ 4 % of the rays to start, ≥
-2.5 % to stay; nearer than 2.6 m and 0.7 m nearer than her; never the shell / a wall slab (a narrow door-sized slab is
-fine); never a piece within 0.4 m of her or of whoever she's talking to / facing; people are never room meshes.
+Test `scripts/tests3d/polish4cam.js` (`POLISH4_PICS=1`, `POLISH4_SHEET=<seed>`).
 
-Why the dorm closet isn't faded: it stands BEHIND the pair and is baked into the dorm's one merged mesh
-(`abroad/kit.js › bake`) — nothing can single it out; the fix is choosing the bearing (TALKBG).
+## Job 2 — the look pass → the coordinator's groups (built on `ci/polish4`, each waiting for its GO)
 
-Test: `scripts/tests3d/polish4cam.js` (`POLISH4_PICS=1` → the before | after pictures, the switch flipped live;
-`POLISH4_SHEET=<seed>` → 12 random room shots, both halves of a pair at the same moment). Contact sheets were made with a
-small PIL script (before | after side by side).
+Contact sheets of the look pass: `3d/docs/qa/polish4-look-*`.
 
-## Job 2 — the look pass (the list is with the coordinator; NOTHING FIXED until their pick)
-
-Contact sheets: `3d/docs/qa/polish4-look-{kollege,kollege-outside,bt,bcba,nursing,nightcourt}-{844x390,390x844}.jpg`.
-The numbered list (25 items) is in the message to the coordinator; the big ones: the Kollege's "door" is the campus gate
-(she's cut into the classroom halfway down the lawn), the first frame inside is the Learning Lab's baby gate + mat at
-the lens, the professor isn't in the shot while he talks, the nursing practical is filmed from far away (the cuff and the
-dial never close), the judge's view is half empty bench top, the BT catalogue poster's text runs through the parents'
-heads, the clipboard comes up over Mrs. Adler's head.
+| group | what changed | where | pictures |
+|---|---|---|---|
+| A · the Kollege way in | walked into at the LIBRARY's front doors (its door swings), the gate keeps a ✋; the quad is her ground to the steps (foot's far fence stood ~50 m off Avenue J); inside she comes in beside the Registrar looking up the rows (the Lab out of the first frame); every room: no "Leave" prompt until she has stepped in (✋ still works), the first-time toast waits for the room's title; the graduation on the library steps | `town/landmarks.js` (`collegeDoor`, `quad`), `town/build.js` (DOOR_KEYS), `town/index.js` (free area), `storefronts/index.js` (a landmark's door + gate), `kollege/room.js` (door, `inYaw`), `interiors/engine.js` (`hush`), `earn/index.js`, `kollege/grad.js` + `index.js` | `polish4-A-wayin-*` |
+| B · the class camera | ONE framing in `kollege/klass.js`: subjects + the speaker, the preset or a ring of eyes round them, scored (all in the free picture, nobody at the lens / cut by the edge / across a face, the speaker turned to it, slides square-on, her off the graph); people measured in the room's own metres (the hall is hosted in the town); only the class's own shots (`SOLVED`) — the BT/BCBA shots keep their presets; the room's people fade from the class eye (`rt.lensAt`); bigger bubbles | `kollege/klass.js` (`FRAME`, `solve`, `badness`, `subjects`, `SOLVED`), `interiors/engine.js` (`fadePeople` › `lensAt`) | `polish4-B-class-*` |
+| C · the nursing practical | Mrs. Pollak walks over; a dial close-up while she pumps; the reading on its own plate; hoses cuff → dial and cuff → a drawn bulb that squeezes | `kollege/klass.js` (`dial` shot, `pumpBulb`, `tickHoses`), `kollege/room.js` (`AT.pollak`, `drawDial`) | `polish4-C-nursing-*` |
+| D · night court | the seat + bar shots from over the bench's front edge, the bailiff medium with small z's, a light over the aisle; the clerk's paper box folded away + a drawn monitor beside her | `careers/nightcourt.js`, `places/lobby.js` (`clerkDesk`) | `polish4-D-nightcourt-*` |
+| E · BT poster + clipboard | the catalogue on the Registrar's wall, children's drawings by the Lab; the clipboard a centred card over a soft dim, fewer bigger lines | `kollege/room.js`, `careers/session.js` (`drawClip`, `placeClip`, `clip`) | `polish4-E-*` |
+| F · BCBA | the phone a medium shot, the insurance lines one line each; the debrief under the chips upright | `careers/bcbawork.js`, `roles/bcba.js`, `session.js` | `polish4-F-*` |
+| G · counter, Tuli, emoji | a real Registrar's counter; Tuli broader + a bigger head; emoji in the careers menus were already drawn (core/dialog.js turns a leading emoji into the icon set or hides it) | `kollege/room.js`, `session.js`, `bcbawork.js` | `polish4-G-*` |
+| H · semDorm + City Hall | (checking: the sheet's #07 / #08 were random headings, not the rooms' first frames) | | |
 
 ## Left
-- Job 1: the coordinator's GO, then `ci/polish4-job1` cut from main.
-- Job 2: the coordinator's pick, then the fixes, each with pictures.
+- The coordinator's GO for A, then each group cut from main in order; one What's New note for the whole of polish4 at the end.
+- Later (coordinator): benches + partitions in the Kollege (10), item 24's pictures, item 25 (the toast in the lobby).
+- She walks through the library's 0.5 m steps (no step-up); the opening "room" class shot is now from the side.
