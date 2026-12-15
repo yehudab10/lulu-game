@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-15 ──
+    { id: "midwood-railings", date: "2026-12-15", kind: "small", emoji: "🏘️", title: "Real railings",
+        text: "Midwood's stoops swapped their big black boards for proper iron railings. You can see who's at the door now." },
     { id: "careers-nightcourt", date: "2026-12-15", kind: "big", emoji: "👩‍⚖️", title: "Night Court",
         text: "A lawyer with ten wins can sit the bench test. Then: three small claims a night, a sleepy bailiff, and a gavel. SO ORDERED!" },
     // ── 2026-12-14 ──

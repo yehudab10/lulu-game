@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx } from "./core/ctx.js";
 import { LOD_BASE } from "./lod.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const FILES = {};
 const PRELOAD = new Set();
@@ -212,6 +213,7 @@ function prepare(root) {
         if (/^(Eye|EyeShine|Cheek|Mouth)$/.test(m.name)) o.castShadow = false;
     });
     aLineSkirts(root);
+    openRailings(root);
     return root;
 }
 
@@ -418,4 +420,37 @@ function addRing(g, y) {
     g.setIndex(idx);
     g.boundingBox = g.boundingSphere = null;
     return true;
+}
+
+// 🛤️ OPEN RAILINGS (ci/polish1): the Midwood rowhouse's stoop railing (assets_midwood.py › build_rowhouse: box "railing",
+// material Iron) is a SOLID 0.05 × 1.8 × 0.9 m slab — a black sheet beside every stoop that hid whoever stood at the door.
+// Once per loaded model, each such slab in an "Iron" mesh becomes an iron railing in the SAME mesh (no new draw call): a
+// top rail, a low rail, two end posts and slim bars ~22 cm apart (+120 triangles a railing). Blender isn't needed.
+const _RAILED = new WeakSet();
+function openRailings(root) {
+    root.traverse(o => {
+        if (!o.isMesh || !o.material || Array.isArray(o.material) || o.material.name !== "Iron") return;
+        const g = o.geometry, P = g.attributes.position;
+        if (_RAILED.has(g) || !P || P.count % 24 || P.count > 24 * 12 || Object.keys(g.attributes).some(a => a !== "position" && a !== "normal")) return;
+        const parts = [];
+        for (let b = 0; b < P.count; b += 24) {
+            let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+            for (let i = b; i < b + 24; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+            const dx = x1 - x0, dz = z1 - z0, H = y1 - y0, L = Math.max(dx, dz), T = Math.min(dx, dz);
+            if (T > 0.09 || L < 0.8 || H < 0.5 || H > 1.4) return;              // (not a slab railing: leave the whole mesh be)
+            const alongX = dx > dz, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+            const box = (len, h, w, along, y) => { const q = new THREE.BoxGeometry(alongX ? len : w, h, alongX ? w : len); q.deleteAttribute("uv"); q.translate(alongX ? cx + along : cx, y, alongX ? cz : cz + along); parts.push(q); };
+            box(L, 0.055, 0.06, 0, y1 - 0.0275);                                  // the top rail
+            box(L, 0.04, 0.035, 0, y0 + 0.12);                                    // the low rail
+            for (const e of [-1, 1]) box(0.06, H, 0.06, e * (L / 2 - 0.03), y0 + H / 2);   // the end posts
+            const n = Math.max(2, Math.round(L / 0.22) - 1);
+            for (let k = 1; k <= n; k++) box(0.022, H - 0.06, 0.022, -L / 2 + (L * k) / (n + 1), y0 + (H - 0.06) / 2);   // the bars
+        }
+        if (!parts.length) return;
+        const m = mergeGeometries(parts, false);
+        for (const q of parts) q.dispose();
+        if (!m) return;
+        _RAILED.add(m);
+        o.geometry = m;
+    });
 }

@@ -339,6 +339,24 @@ module.exports = {
         out.sort((a, b) => a.td - b.td); window.__knockTd = out.slice(0, 5).map(o => +o.td.toFixed(1)); return out.slice(0, 5).map(o => o.i); })()`);
       console.log("   nearest trees (m):", JSON.stringify(await g(`window.__knockTd`)));
       t.check("houses to knock at", list.length >= 3, JSON.stringify(list));
+      // (CAMFIX_RAIL=<tag>: a close sideways look at the iron railing on the stoop of the first three doors — the nearest
+      //  "Iron" vertices to the doorstep, the lens square to the rail's length, 2.4 m off, at a grown-up's eye)
+      if (process.env.CAMFIX_RAIL) for (const [k, i] of list.slice(0, 3).entries()) {
+        const ok = await g(`(() => { const h = ctx.homes.homes()[${i}], THREE = window.__THREE || null; const F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+        await t.frames(20);
+        const at = await g(`(() => { const h = ctx.homes.homes()[${i}], v = { x: 0, y: 0, z: 0 }, P = []; ctx.scene.updateMatrixWorld(true);
+          ctx.scene.traverse(o => { if (!o.isMesh || !o.visible || o.isInstancedMesh) return; const g = o.geometry, A = g.attributes.position, Cc = g.attributes.color, e = o.matrixWorld.elements; if (!Cc) return;
+            for (let j = 0; j < A.count; j++) { if (Math.abs(Cc.getY(j) - 0.0185) > 0.003 || Math.abs(Cc.getZ(j) - 0.0222) > 0.003) continue; const x = A.getX(j), y = A.getY(j), z = A.getZ(j); const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+              if (Math.hypot(wx - h.ap.x, wz - h.ap.z) < 4.5 && wy > 0.5 && wy < 2.5) P.push([wx, wy, wz]); } });
+          if (P.length < 4) return null; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = x1 - x0 > z1 - z0, nx = alongX ? 0 : 1, nz = alongX ? 1 : 0, sg = Math.sign((h.ap.x - cx) * nx + (h.ap.z - cz) * nz) || 1;
+          window.__ovr = { x: cx + nx * sg * 2.4, y: 1.75, z: cz + nz * sg * 2.4, lx: cx, ly: (y0 + y1) / 2, lz: cz }; return [P.length, +(x1 - x0).toFixed(2), +(z1 - z0).toFixed(2)]; })()`);
+        console.log("   rail", i, JSON.stringify(at));
+        if (!at) continue;
+        await g(`(() => { const r = window.__lulu3d.renderer; if (!window.__ovrWrap) { const o = r.render.bind(r); window.__ovrWrap = true; r.render = (sc, c) => { const V = window.__ovr; if (V && c === window.__lulu3d.ctx.camera) { c.position.set(V.x, V.y, V.z); c.lookAt(V.lx, V.ly, V.lz); c.updateMatrixWorld(); } o(sc, c); }; } return true; })()`);
+        for (const [vw, vh] of [[844, 390], [390, 844]]) { await t.page.setViewportSize({ width: vw, height: vh }); await t.frames(12); await t.shot(`rail-${process.env.CAMFIX_RAIL}-${k}-${vw}x${vh}`); }
+        await g(`(window.__ovr = null, true)`); await t.page.setViewportSize({ width: 844, height: 390 });
+      }
       let k = 0;
       for (const view of ["side", "up"]) for (const i of list.slice(0, view === "side" ? 5 : 3)) {
         k++;
