@@ -84,3 +84,14 @@ took over on a usage limit.
   rowhouse's IRON stoop railing in the foreground: `assets_midwood.py › build_rowhouse` models it as ONE SOLID
   0.05 × 1.8 × 0.9 m slab ("railing", material Iron) — a black sheet, not a rail; (b) a glass porch pane. Proposed: an
   open rail at load (+~80 tris a stoop, needs the coordinator's OK), then one more pass on the door shot.
+
+## Round 3
+- Shared cars LANDED 4531ea9 (+ a lane change's nose ≤ 12°: `traffic.js › place`).
+- The open stoop railing LANDED 64294b9 (`models.js › openRailings`, at load; + note "Real railings").
+- Door camera — ON THE BRANCH ONLY (`core/talkcam.js`): main's shot choice is the fallback, untouched; at a door a DOOR
+  shot (`doorShot`) is used only when it passes the coordinator's rules (person ≥ 1/3 of the height, face + chest clear;
+  no tree / post / car / glass / wall between — `strictRay` counts see-through things; her side to the lens); a clean shot
+  is kept between re-scores; a side change cuts. Contact sheets (12 random doors, seed 8912, before | after):
+  `polish2-doors12-{844x390,390x844}.png` — upright identical (no door shot fits), sideways 9 new: #97 better, #62 + #188
+  slightly worse (a neighbour's big window in the near corner: beside the lens, not between). NOT landed (rule: 12/12 at
+  least as good). Next: a foreground rule (no wall / window within ~1.5 m inside the picture), re-run the same seed.
