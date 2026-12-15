@@ -42,12 +42,19 @@ module.exports = {
       for (const [sp, out, along] of [["cityhall", 3.5, -3], ["makolet", 3.5, -3], ["makolet", 1.4, 0], ["bakery", 3.5, -3]]) {
         if (!await stand(sp, out, along)) continue;
         await t.frames(60);
+        // a passer-by stepping right past the lens (0.8 m in front of it, toward her) — as the protesters did at City Hall
+        await t.L(`import("./js/core/people.js").then(m => { const c = __lulu3d.ctx, cam = c.camera.position, F = c.foot.debug.F, dx = F.pos.x - cam.x, dz = F.pos.z - cam.z, L = Math.hypot(dx, dz) || 1;
+          if (window.__lp) window.__lp.obj.parent && window.__lp.obj.parent.remove(window.__lp.obj);
+          const p = window.__lp = m.spawnPerson("npcMan", { colors: { Top: "#7B1FA2", Bottom: "#212121" } }); p.obj.position.set(cam.x + dx / L * 0.8 + dz / L * 0.3, 0.05, cam.z + dz / L * 0.8 - dx / L * 0.3); p.obj.rotation.y = Math.atan2(-dz, dx); c.scene.add(p.obj); return 1; })`);
+        await t.frames(4);
         n++;
         const r = await atLens();
         log(view, sp, out, JSON.stringify(r));
         t.check(`${view} ${sp}: Lulu is always drawn`, r.lulu);
+        if (!TAG) t.check(`${view} ${sp}: a passer-by at the lens is left out of the picture`, r.outNear >= 1 && r.drawnNear === 0, JSON.stringify(r));
         if (TAG) { await t.L(`(window.__lulu3d && __lulu3d.realFrame && __lulu3d.realFrame(), true)`).catch(() => {}); await t.page.screenshot({ path: path.join(DIR, `lens-${TAG}-${String(n).padStart(2, "0")}-${sp}-${view}.png`) }); }
       }
     }
+    await t.L(`(window.__lp && window.__lp.obj.parent && window.__lp.obj.parent.remove(window.__lp.obj), 0)`);
   },
 };
