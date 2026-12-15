@@ -68,7 +68,7 @@ module.exports = {
     const makeSpots = (seed, kinds) => g(`(() => {
       let a = ${seed}; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       const D = ctx.town.debug, PL = D.PL, o = PL.ORIGIN, out = [];
-      const W = (st, al, d) => { const p = D.pt(st.name, al, d); return p ? { x: o.x + p.x, z: o.z + p.z } : null; };
+      const W = (st, al, d) => { const p = D.pt(st.name, al, d); return p ? PL.world(p.x, p.z, {}) : null; };
       const streets = PL.STREETS.filter(s => !s.approach && (s.a1 - s.a0) > 60);
       const doors = []; try { for (const s of ctx.foot.spots()) { if (!s.door) continue; const lb = String(typeof s.label === "function" ? s.label() : s.label || ""); if (/HOTWIRE|GET IN|ENTER|GO INTO|IMPOUND|LOT/i.test(lb)) continue; const p = s.pos ? s.pos() : s; if (p && p.nx != null) doors.push(p); } } catch (e) {}
       // (only a side with a BLOCK behind it: a town's outer edge has the skyline's wall, and a spot past it is off the map)

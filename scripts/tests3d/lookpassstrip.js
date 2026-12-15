@@ -29,10 +29,11 @@ module.exports = {
       const runs = [[s.from - 4, s.depth / 2, "u+"], [s.to + 4, s.depth / 2, "u-"], [mid, -1.5, "in"], [s.from - 3, -1.5, "slant+"], [s.to + 3, -1.5, "slant-"]];
       for (const [al, lat, hd] of runs) {
         const ok = await g(`(() => { const D = ctx.town.debug, PL = D.PL, o = PL.ORIGIN, st = PL.STREETS.find(q => q.name === ${JSON.stringify(s.street)}); if (!st) return false;
-          const P = (a, d) => { const p = D.pt(st.name, a, ${s.side} * (st.front + d)); return { x: o.x + p.x, z: o.z + p.z }; };
+          const P = (a, d) => { const p = D.pt(st.name, a, ${s.side} * (st.front + d)); return PL.world(p.x, p.z, {}); };
           const a = P(${al}, ${lat}); let b;
           if (${JSON.stringify(hd)} === "u+") b = P(${al} + 10, ${lat}); else if (${JSON.stringify(hd)} === "u-") b = P(${al} - 10, ${lat});
           else if (${JSON.stringify(hd)} === "in") b = P(${al}, ${lat} + 10); else if (${JSON.stringify(hd)} === "slant+") b = P(${al} + 8, ${lat} + 8); else b = P(${al} - 8, ${lat} + 8);
+          const u1 = P(${al} + 1, ${lat}), n1 = P(${al}, ${lat} + 1); window.__sf = { a, al: ${al}, lat: ${lat}, ux: u1.x - a.x, uz: u1.z - a.z, nx: n1.x - a.x, nz: n1.z - a.z };
           const F = ctx.foot.debug.F; F.pos.set(a.x, 0.05, a.z); F.vel.set(0, 0, 0); const h = Math.atan2(b.x - a.x, b.z - a.z);
           F.h = F.camYaw = h; F.lulu.obj.rotation.y = h; F.camFree = true; F.phase = "walk"; ctx.cam.free.reset(h); ctx.cam.snap(); return true; })()`);
         if (!ok) continue;
@@ -41,16 +42,16 @@ module.exports = {
         let worst = -99;
         for (let k = 0; k < 10; k++) {
           await t.frames(12);
-          const w = await g(`(() => { const PL = ctx.town.debug.PL, sp = PL.STRIPS[${s.i}], F = ctx.foot.debug.F, L = PL.local(F.pos.x, F.pos.z, {}), r = sp.rect;
-            // how far inside the row she stands (m; < 0 = outside it): the rect is front + 1.2 → front + depth
-            return Math.min(L.x - r.x0, r.x1 - L.x, L.z - r.z0, r.z1 - L.z); })()`);
+          // how far inside the row she stands (m; < 0 = outside it): along from → to, from 1.5 m behind the front line to its back
+          const w = await g(`(() => { const S = window.__sf, F = ctx.foot.debug.F, dx = F.pos.x - S.a.x, dz = F.pos.z - S.a.z;
+            const al = S.al + dx * S.ux + dz * S.uz, lat = S.lat + dx * S.nx + dz * S.nz;
+            return Math.min(al - ${s.from}, ${s.to} - al, lat - 1.5, ${s.depth} - lat); })()`);
+          if (k === 0 && typeof w !== "number") log("  (measure gave", JSON.stringify(w), ")");
           worst = Math.max(worst, w);
         }
         await t.L(`(window.__walkY = null, 0)`);
         tries++;
-        // (a strip's rect starts 1.2 m behind the front line; the front circles reach ~0.15 m in front of it — so inside by
-        //  more than 1.5 m is inside the buildings)
-        if (worst > 1.5) { inside++; bad.push(`${s.street}/${s.use} ${hd} ${worst.toFixed(1)} m`); }
+        if (worst > 0) { inside++; bad.push(`${s.street}/${s.use} ${hd} ${worst.toFixed(1)} m`); }
         log(`${s.street}/${s.use}`, hd, "deepest into the row:", worst.toFixed(1), "m");
       }
     }

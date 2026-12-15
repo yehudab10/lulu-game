@@ -92,6 +92,7 @@ export function* buildStrip(B, sp, counters) {
     const depth = sp.depth || 13, ring = (u, d) => { const p = streetPoint(st, sp.from + u, sp.side * (st.front + d), {}); B.col(p.x, p.z, 1.25, "house"); };
     for (let d = 1.4 + 2.1; d <= depth - 0.6; d += 2.1) { ring(0, d); ring(fr.len, d); }
     for (let u = 0; u <= fr.len; u += 2.1) ring(u, depth - 0.6);
+    ring(fr.len, 1.4); ring(fr.len, depth - 0.6);      // (the far corners: a 2.1 m step can stop short of the end)
 }
 
 // ── the college quad ─────────────────────────────────────────────────────
