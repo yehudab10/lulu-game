@@ -19,6 +19,8 @@ cap; two shifts a real day across both sides. A won case counts toward the bench
 is someone who plainly did the silly thing and is a bit proud of it; nobody sympathetic (no child, no struggling
 family, no bubbe who was just hungry) sits at the defence table. A loss is a plain DISMISSED.
 
+**Fixes after the coordinator's read (2026-12-15):** Sheldon's balloon jokes are about the balloon, not him; Shimmy's ○ objection no longer states Yanky's age; Yankel's paint line adds up; Yankel's ✔ opening is about the label lying to buyers (the undersold-pickles joke is now the ○).
+
 Every line checked against the upright box (~30 characters a line, 4 lines show = ≤ ~115 characters).
 
 ## The courthouse clerk's desk
@@ -141,7 +143,7 @@ Her picks are shown in a mixed order.
   - ✘ 🎟️ Ask for a ticket → THE JUDGE: "Counsel. Do NOT buy a ticket in my courtroom."
 - her objection:
   - ✔ 🙋 "Objection! Free, or a dollar?" → THE JUDGE: "Sustained. Yanky, which?" "…A free dollar?"
-  - ○ 🙋 "Objection! He's sixteen." → THE JUDGE: "Being sixteen is not a ground, counsel. It's a phase."
+  - ○ 🙋 "Objection! He's enjoying this." → THE JUDGE: "Enjoying a bench is not a ground. Overruled."
   - ✘ 🪙 Ask for change for a dollar → YANKY: "I have two quarters. And a pea." The judge looks at Shimmy.
 - her closing:
   - ✔ 📜 "You can't sell a seat that's free and isn't yours. That's two things, Your Honor." → SHIMMY: "…Two things. When you say it like that."
@@ -180,15 +182,15 @@ Her picks are shown in a mixed order.
 - the witness, MRS. KATZ: I bought a jar. For a salad. The salad was very… sour.
 - MRS. KATZ (doesn't hold up): Those were fresh cucumbers. I know. I'm a cucumber person. That's why the salad was sour.
 - her opening:
-  - ✔ 🥒 "He charged cucumber prices for pickles, Your Honor. Pickles cost MORE. He undersold the pickles." → THE JUDGE: "…He cheated himself? Go on. I'm curious."
-  - ○ 🏷️ "The sign is confusing." → THE JUDGE: "All signs are confusing, counsel."
+  - ✔ 🫙 "The jar says cucumber, Your Honor. Mrs. Katz made a salad. The salad is evidence." → THE JUDGE: "…The salad is in an evidence bag. I see it. It's sour from here."
+  - ○ 🥒 "He sold pickles at cucumber prices." → THE JUDGE: "So he undersold his own pickles? Counsel, that's HIS problem."
   - ✘ 🫙 Open a jar in court → The whole courtroom smells of dill. The judge sighs. It's lunchtime.
 - her objection:
   - ✔ 🙋 "Objection! Fresh cucumbers don't make a salad sour." → THE JUDGE: "Sustained. Mrs. Katz, think about the salad."
   - ○ 🙋 "Objection! She doesn't LIKE salad." → MRS. KATZ: "I LOVE salad." "Overruled."
   - ✘ 🥗 Ask for her salad recipe → MRS. KATZ: "Cucumbers. Very old cucumbers." The judge writes it down.
 - her closing:
-  - ✔ 🏷️ "A pickle is a pickle, Your Honor. The jar should say so. In big letters." → YANKEL: "…PICKLE. Fine. I'll paint it. It'll take one letter less."
+  - ✔ 🏷️ "A pickle is a pickle, Your Honor. The jar should say so. In big letters." → YANKEL: "…PICKLE. Six letters. I'll save on paint."
   - ○ 🙏 "He could call them 'cucumber-ish'?" → YANKEL: "Cucumber-ish. I like that. I'm keeping that."
   - ✘ 🌱 "All pickles are innocent." → YANKEL: "Thank you. They are. They're SOAKED in innocence."
 - THE JUDGE, if she wins: Guilty. New labels on every jar. And Mrs. Katz gets a fresh salad. Real cucumbers.
@@ -199,7 +201,7 @@ Her picks are shown in a mixed order.
 - THE JUDGE: The People versus Sheldon. One giant balloon, shaped like himself. Tied to a lamp post. Since his birthday.
 - DEFENCE COUNSEL: It's a celebration, Your Honor. Of Sheldon. Which is not a crime. Yet.
 - DEFENCE COUNSEL (later): It's going down slowly, Your Honor. It'll be gone by his next birthday. Probably.
-- the witness, BUBBE RAIZY: I walk past it every day. Very nice. Very round. Like him.
+- the witness, BUBBE RAIZY: I walk past it every day. Very nice. Very shiny. It waves at me.
 - BUBBE RAIZY (doesn't hold up): It doesn't block anything. I only walked into it twice. Today.
 - her opening:
   - ✔ 🚦 "The balloon covers the stop sign, Your Honor. Now it's a Sheldon sign." → THE JUDGE: "…People stop for Sheldon?" "They do, Your Honor. They stare."
@@ -208,7 +210,7 @@ Her picks are shown in a mixed order.
 - her objection:
   - ✔ 🙋 "Objection! It blocks nothing, but she walked into it twice?" → THE JUDGE: "Sustained. Bubbe, are you alright?" "It's soft. I'm fine."
   - ○ 🙋 "Objection! She likes Sheldon." → THE JUDGE: "Liking Sheldon is not a ground. It's unusual, but no."
-  - ✘ 📏 Ask how round exactly → BUBBE RAIZY: "Rounder than him. He's been eating."
+  - ✘ 📏 Ask how round exactly → BUBBE RAIZY: "Round enough to have its own weather."
 - her closing:
   - ✔ ✂️ "Untie it, Your Honor. Give it to a birthday party. A KID's." → SHELDON: "…A kid's party. With my face on it. They'll love it. They will."
   - ○ 🙏 "Maybe a smaller Sheldon?" → SHELDON: "There IS no smaller Sheldon."
