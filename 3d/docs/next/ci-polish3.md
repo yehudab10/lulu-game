@@ -51,3 +51,14 @@ runner); both pass locally on main AND the branch.
   fixed; the next agent who regenerates people gets the A-line from the generator, and `aLineSkirts` handles both.
 - r2's wardrobe corner; the wardrobe behind Bracha (above).
 - LOW's seated woman on a LOW seat (the tiny chairs) has no knee fold — LOW legs are rigid sticks.
+
+## Round 2 (the coordinator's follow-ups, 2026-12-15 afternoon) — on branches for the coordinator to land
+This session's permission check refuses pushes to `main`, so each change is ONE commit on its own branch, cut from main:
+| branch | what | pictures |
+|---|---|---|
+| `ci/polish3-crane` | stopped close at a house's front over its driveway, the lens CRANES up (≤ 1.3 m, eased) and looks ahead + down (`foot/jump.js › camClip` returns `crane`, carried through the tree / leaves returns too; `core/camera.js › orbit` › FREE.crane; `cam.free.crane` for tests) | `polish3-drive-compare-*` (before \| landed \| crane) |
+| `ci/polish3-knee` | LOW seated townswomen sit on a KNEE: thighs along the seat (−1.4), shins down, feet under the knees, the skirt falling from the knee (`homes/rig.js` › `dk` per vertex on the skirt + both legs, `iSit` on the legs too; only rigs whose legs have models.js's knee ring — men keep −1.12 straight) | `polish3-low-knee-*` |
+| `ci/polish3-shirt` | no shirtless dad: at the door always dressed (`homes/index.js › answerAt`), the guest man dressed, indoors the bath-time look a bathrobe over pyjamas (`house.js › DAD_LOOK.towel`, exported; lines reworded) + test `polish3robe` | `polish3-door167-shirt-*`, `polish3-robe-compare-*` |
+- Door #61 (sideways, Lulu behind the railing): NOT the keep rule (without it: the same shot) — run-to-run household
+  differences + the old slow slide. Left as is (coordinator); doorShot stays parked.
+- camgarage's 0.61 m jump (> 0.6) on one run: noise — passes on main and on the branch on a re-run.
