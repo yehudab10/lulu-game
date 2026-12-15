@@ -48,16 +48,22 @@ module.exports = {
     // the picture: the room's camera close on him, at his height
     await t.L(`import("three").then(THREE => { const r = __lulu3d.ctx.homes.debug.VISIT.cur.rt, q = __lulu3d.ctx.homes.debug.VISIT.cur.rt.data.V.res.find(x => x.kind === "dad"), o = q.p.obj, cam = r.set.camera;
       r.lock = true;
+<<<<<<< HEAD
       const yaw0 = o.rotation.y;
       r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), y = yaw0 + 0.5, d = a < 1 ? 3.1 : 2.4; o.rotation.y = yaw0; /* (he faces the lens: the bubble must keep off his FACE) */ o.updateMatrixWorld(true); const p = new THREE.Vector3(); o.getWorldPosition(p);
         cam.position.set(p.x + Math.sin(y) * d, p.y + 1.3, p.z + Math.cos(y) * d); cam.lookAt(p.x, p.y + 0.95, p.z); };
       q.wait = 999; q.path = null; q.roam = false;
       import("./js/core/ctx.js").then(m => m.hook("prerenderView", () => { o.rotation.y = yaw0; }));
+=======
+      r.updateCamera = function () { const a = innerWidth / Math.max(1, innerHeight), y = o.rotation.y + 0.5, d = a < 1 ? 3.1 : 2.4; o.updateMatrixWorld(true); const p = new THREE.Vector3(); o.getWorldPosition(p);
+        cam.position.set(p.x + Math.sin(y) * d, p.y + 1.3, p.z + Math.cos(y) * d); cam.lookAt(p.x, p.y + 0.95, p.z); };
+>>>>>>> origin/main
       return true; })`);
     // (ci/polish3: he's half-noticed her ("?") and says his line — the "?" must sit clear of the bubble, not on its words)
     const said = async () => g(`(() => { const rt = ${D}.VISIT.cur.rt, q = rt.data.V.res.find(r => r.kind === "dad"); q.meter = Math.max(q.meter, 0.45); q.state = "routine"; rt.bubble("Has anyone seen my car keys? ...found them. In the FREEZER.", q.p.obj, 30); return true; })()`);
     for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await said(); await t.frames(30); await t.shot(`${TAG}-dad-${w}x${h}`); }
     const gap = await g(`(() => { const rt = ${D}.VISIT.cur.rt, q = rt.data.V.res.find(r => r.kind === "dad"), b = rt.bubbles.list.find(x => x.at === q.p.obj), i = q.ind.sp; if (!b || !i.visible) return null;
+<<<<<<< HEAD
       const side = Math.hypot(i.position.x - b.sp.position.x, i.position.z - b.sp.position.z) >= (b.sp.scale.x * (b.fill || 1) + i.scale.x) / 2 - 0.01;
       return { bubbleTop: +(b.sp.position.y + b.sp.scale.y / 2).toFixed(2), iconBottom: +(i.position.y - i.scale.y / 2).toFixed(2), side }; })()`);
     console.log("   · bubble vs ?:", JSON.stringify(gap));
@@ -69,6 +75,11 @@ module.exports = {
       return { face: [+f.x.toFixed(2), +f.y.toFixed(2)], box: [+(c.x - hw).toFixed(2), +(c.x + hw).toFixed(2), +(c.y - hh).toFixed(2), +(c.y + hh).toFixed(2)] }; })`);
     console.log("   · face vs bubble:", JSON.stringify(face));
     if (TAG !== "before") t.check("his speech bubble isn't over his face", !face || !(face.face[0] > face.box[0] && face.face[0] < face.box[1] && face.face[1] > face.box[2] && face.face[1] < face.box[3]), JSON.stringify(face));
+=======
+      const side = Math.hypot(i.position.x - b.sp.position.x, i.position.z - b.sp.position.z) >= (b.sp.scale.x + i.scale.x) / 2 - 0.01;
+      return { bubbleTop: +(b.sp.position.y + b.sp.scale.y / 2).toFixed(2), iconBottom: +(i.position.y - i.scale.y / 2).toFixed(2), side }; })()`);
+    console.log("   · bubble vs ?:", JSON.stringify(gap));
+>>>>>>> origin/main
     if (TAG !== "before") t.check("the ? sits clear of his speech bubble (above it, or beside it when there's no room above)", !gap || gap.iconBottom >= gap.bubbleTop || gap.side, JSON.stringify(gap));
   },
 };

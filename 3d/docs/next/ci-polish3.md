@@ -62,3 +62,10 @@ This session's permission check refuses pushes to `main`, so each change is ONE 
 - Door #61 (sideways, Lulu behind the railing): NOT the keep rule (without it: the same shot) — run-to-run household
   differences + the old slow slide. Left as is (coordinator); doorShot stays parked.
 - camgarage's 0.61 m jump (> 0.6) on one run: noise — passes on main and on the branch on a re-run.
+- LANDED by the coordinator: crane + knee + shirt/robe (e6d1b86), then the "?"-off-the-bubble + holy-lines commit.
+- `ci/polish3-bubble` (28075b8, for the coordinator to land): a resident's bubble in a room keeps off its speaker's face
+  (`interiors/fx.js › layout`: own head weight 8 → 24, shrink floor 0.8 → 0.6, chest spots fy −1.2 / −1.6 tried), and the
+  "?" / "!" keeps off HUD chips (`homes/house.js › placeInd / indClear`: above the bubble, else left, else right; checks
+  `H.hudRects()` + `.int-meter`). Pictures `polish3-bubble-compare-*`. interiors, roomcam, artpassrooms, homes, polish3robe green.
+- Holy things out of the household lines: tefillin → car keys, the mezuzah door line, the bentcher souvenir → a napkin,
+  Zeidy's dvar Torah → his story about 1962.
