@@ -34,7 +34,9 @@ const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1
 const SHOTS = {
     // from above and behind the bench (her head below the frame: never the back of it), the well, both tables, the gate —
     // the two of them walk in facing the lens; upright the gavel in her hand at the bottom corner
-    seat: () => (wide() ? [[1.15, 4.6, -7.62], [-0.25, 1.2, 0.5], 32] : [[0.8, 3.6, -7.6], [-0.15, 1.1, 1.0], 52]),
+    // (ci/polish4: from just over the bench's FRONT edge — from behind it the empty bench top filled the bottom half of
+    //  the picture, the people small and dark beyond it; now the well, the tables, the gate and the door fill it)
+    seat: () => (wide() ? [[0.95, 3.25, -5.55], [-0.2, 1.15, 1.2], 40] : [[0.6, 2.75, -5.45], [-0.1, 1.3, 3.2], 56]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
     room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
     // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word (the eye
@@ -47,9 +49,11 @@ const SHOTS = {
     // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
     // the way: over her shoulder they hid one side)
     // (from her gavel side: the lamp stands on the other)
-    bar: () => (wide() ? [[0.85, 2.95, -6.3], [-0.05, 1.35, -3.5], 44] : [[0.5, 3.25, -6.6], [0.0, 1.3, -3.5], 70]),
+    // (ci/polish4: over the bench's front edge, not from behind it — the empty bench top was half the picture)
+    bar: () => (wide() ? [[0.8, 2.75, -5.55], [-0.05, 1.3, -3.4], 50] : [[0.45, 2.95, -5.6], [0.0, 1.25, -3.3], 74]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
-    bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
+    // (ci/polish4: a MEDIUM shot — waist up, the window either side — his face filled the phone before)
+    bailiff: () => (wide() ? [[-2.0, 1.7, -3.55], [-5.7, 1.35, -3.6], 32] : [[-1.7, 1.75, -3.55], [-5.7, 1.3, -3.6], 44]),
 };
 const _box = new THREE.Box3();
 const pickOf = (list, dice) => list[Math.floor(dice() * list.length)];
@@ -112,7 +116,9 @@ function dress(H) {
     (C.crowd || []).forEach(p => { if (!p.obj) return; const stay = p.obj.position.z > 5.5 && late < 4 && tall(p.obj); if (stay) late++; else keep(p.obj, "visible", false); });
     // a low light over the well: the two sides' faces read at their tables
     const well = new THREE.PointLight("#FFD9A0", 3.2, 7, 1.5); well.position.set(0, 3.3, -1.4);
-    const extra = [plate(), lamp(), well];
+    // (…and a soft one over the gallery's aisle: the two of them walk in out of the dark, not as silhouettes)
+    const aisle = new THREE.PointLight("#FFE2B8", 2.0, 8, 1.6); aisle.position.set(0, 3.3, 3.2);
+    const extra = [plate(), lamp(), well, aisle];
     for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
     return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
 }
@@ -162,7 +168,7 @@ function tickZ(H, dt, asleep) {
     for (let i = Z.list.length - 1; i >= 0; i--) {
         const s = Z.list[i], k = (s.userData.k += dt / 2.4);
         s.position.y += dt * 0.2; s.position.z += dt * (0.04 + Math.sin(k * 9) * 0.08);
-        const sc = 0.16 + k * 0.2; s.scale.set(sc, sc, sc); s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
+        const sc = 0.1 + k * 0.12; s.scale.set(sc, sc, sc);          // (small z's: a doze, not a headline) s.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.5) / 0.5);
         if (k >= 1) { s.parent && s.parent.remove(s); Z.list.splice(i, 1); }
     }
 }
