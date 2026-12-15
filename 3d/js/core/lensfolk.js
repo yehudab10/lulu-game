@@ -48,5 +48,6 @@ export function lensFolk(cam, her) {
     }
     return HID.length;
 }
-/** Tests: how many of their meshes are out this frame. */
+/** Tests: how many of their meshes are out this frame · the registered props still in the scene. */
 export const lensFolkOut = () => HID.length;
+export const lensProps = () => [...PROPS].map(r => r.deref()).filter(o => o && o.visible && inScene(o));

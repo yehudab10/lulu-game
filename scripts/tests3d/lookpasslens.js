@@ -55,6 +55,38 @@ module.exports = {
         if (TAG) { await t.L(`(window.__lulu3d && __lulu3d.realFrame && __lulu3d.realFrame(), true)`).catch(() => {}); await t.page.screenshot({ path: path.join(DIR, `lens-${TAG}-${String(n).padStart(2, "0")}-${sp}-${view}.png`) }); }
       }
     }
-    await t.L(`(window.__lp && window.__lp.obj.parent && window.__lp.obj.parent.remove(window.__lp.obj), 0)`);
+    await t.L(`(window.__lp && window.__lp.obj.parent && window.__lp.obj.parent.remove(window.__lp.obj), window.__lp = null, 0)`);
+    // the street props: her back to one (the arcade cabinet, a notice board, a HELP WANTED board), 3 m on — the lens lands
+    // on it. Shot with the rule off (as main draws it) and on; a shop's door and sign are never registered, so never go.
+    const props = await t.L(`import("./js/core/lensfolk.js").then(m => m.lensProps().map(o => ({ n: o.name || "prop", x: o.position.x, z: o.position.z, ry: o.rotation.y })))`);
+    log("props", JSON.stringify(props));
+    t.check("the street props are registered (arcade, notice board, HELP WANTED boards)", props.length >= 3, props.length);
+    const pick = [props.find(p => /^ShiftSign_/.test(p.n)), props.find(p => p.n === "SpotProp_arcade")].filter(Boolean);
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+      const view = w < h ? "up" : "side";
+      await t.page.setViewportSize({ width: w, height: h });
+      for (const pr of pick) {
+        // her 3 m from it, along the pavement, looking away from it
+        const ok = await g(`(() => { const F = ctx.foot.debug.F, P = ${JSON.stringify(pr)}; let best = null;
+          for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = P.x + Math.sin(a) * 3, z = P.z + Math.cos(a) * 3;
+            const s = ctx.town.solidAt ? ctx.town.solidAt(x, z) : false; if (s) continue;
+            const ra = /^ShiftSign_/.test(P.n) ? Math.abs(Math.cos(a - P.ry)) : Math.abs(Math.sin(a - P.ry));   // along the pavement if (!best || ra > best.ra) best = { x, z, a, ra }; }
+          if (!best) return false; F.pos.set(best.x, 0.05, best.z); F.vel.set(0, 0, 0); F.h = F.camYaw = best.a; F.lulu.obj.rotation.y = best.a;
+          F.camFree = true; F.phase = "walk"; ctx.cam.free.reset(best.a); ctx.cam.snap(); return true; })()`);
+        if (!ok) continue;
+        for (const tag of ["off", "on"]) {
+          await t.L(`import("./js/core/lensfolk.js").then(m => { const L = m.LENS_FOLK; window.__lf0 = window.__lf0 || { ...L };
+            Object.assign(L, ${tag === "off" ? "{ gone: -1, prop: -1, cover: 0 }" : "window.__lf0"}); return 1; })`);
+          await t.frames(30);
+          const r = await t.L(`import("./js/core/lensfolk.js").then(m => { const c = __lulu3d.ctx, cam = c.camera.position, P = ${JSON.stringify(pr)};
+            const o = m.lensProps().find(o => Math.abs(o.position.x - P.x) < 0.01 && Math.abs(o.position.z - P.z) < 0.01); let shown = false;
+            if (o) o.traverse(q => { if ((q.isMesh || q.isSprite) && q.layers.mask) shown = true; });
+            return { d: +Math.hypot(cam.x - P.x, cam.z - P.z).toFixed(2), shown }; })`);
+          log(view, pr.n, tag, JSON.stringify(r));
+          if (tag === "on" && r.d <= 1.7) t.check(`${view} ${pr.n}: right at the lens, it's left out`, !r.shown, JSON.stringify(r));
+          if (TAG) { n++; await t.page.screenshot({ path: path.join(DIR, `lens-prop-${tag}-${String(n).padStart(2, "0")}-${pr.n}-${view}.png`) }); }
+        }
+      }
+    }
   },
 };
