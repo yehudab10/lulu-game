@@ -219,10 +219,21 @@ function build(rt) {
 
     // ── the Registrar's counter (left of the door), her sign, the clock that says 4:07 ──
     grp = "counter";
-    box(WOOD_D, -4.35, -3.95, 0, 1.05, -5.2, -2.6); box(WOOD, -4.45, -3.85, 1.05, 1.1, -5.3, -2.5);
+    // (ci/polish4: a real counter, not a plank — a kick-plate, three inset panels on its face, a top that overhangs with a
+    //  maroon trim under it, a brass bell and a cup of pens beside her forms)
+    box(WOOD_D, -4.5, -3.95, 0, 1.05, -5.2, -2.6); box(WOOD, -4.6, -3.82, 1.05, 1.11, -5.3, -2.5);
+    box("#4A3424", -3.97, -3.92, 0, 0.12, -5.2, -2.6);                                        // the kick-plate
+    box(TRIM, -3.94, -3.9, 0.95, 1.02, -5.25, -2.55);                                        // the trim under the top
+    for (const z0 of [-5.08, -4.2, -3.32]) box(WOOD, -3.95, -3.91, 0.24, 0.86, z0, z0 + 0.72);         // the face's three panels
+    box(GOLD, -4.12, -4.0, 1.11, 1.125, -3.62, -3.5);                                         // the bell's base
+    box("#6E4F35", -4.4, -4.3, 1.11, 1.24, -2.9, -2.8);                                       // the pen cup
+    box("#1F4E8C", -4.36, -4.35, 1.2, 1.33, -2.86, -2.85); box("#D62828", -4.34, -4.33, 1.2, 1.31, -2.84, -2.83);
     box("#C9C1AE", -4.3, -4.0, 1.1, 1.13, -4.9, -4.4);                         // a stack of forms
     box("#3A6B8C", -4.28, -4.05, 1.1, 1.22, -3.3, -3.05);                       // the "TAKE A NUMBER" box (there are no numbers)
-    col("counter", -4.5, -3.8, -5.35, -2.45);
+    col("counter", -4.65, -3.8, -5.35, -2.45);
+    { const bell = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.055, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)), rt.own(new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.3, metalness: 0.7 })));
+      bell.position.set(-4.06, 1.125, -3.56); rt.add(bell);
+      const knob = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 6)), bell.material); knob.position.set(-4.06, 1.19, -3.56); rt.add(knob); }
     const sign = canvasPlane(rt.set, 2.6, 0.62, (g, w, h) => { g.fillStyle = TRIM; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = h * 0.06; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16); g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.4}px Georgia, serif`; g.fillText("REGISTRAR", w / 2, h * 0.42); g.font = `600 ${h * 0.17}px Georgia, serif`; g.fillText("open since 4:07", w / 2, h * 0.76); }, { px: 512 });
     sign.mesh.position.set(-W / 2 + 0.03, 2.75, -3.9); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
     const clock = canvasPlane(rt.set, 0.7, 0.7, (g, w) => {
@@ -233,8 +244,10 @@ function build(rt) {
     }, { px: 256 });
     clock.mesh.material.transparent = true;
     clock.mesh.position.set(-W / 2 + 0.03, 2.75, -1.85); clock.mesh.rotation.y = Math.PI / 2; rt.add(clock.mesh);
-    // the course catalogue, pinned to a cork board on the right wall by the door
-    const cat = canvasPlane(rt.set, 2.5, 1.7, (g, w, h) => {
+    // the course catalogue, pinned to a cork board on the Registrar's wall ("The catalogue's on the wall"), between her clock
+    // and the first window (ci/polish4: on the right wall by the Learning Lab its lines ran through the heads of the parent
+    // and the brother on the waiting bench in every session shot)
+    const cat = canvasPlane(rt.set, 1.65, 1.12, (g, w, h) => {
         g.fillStyle = "#B98B58"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6E4F35"; g.lineWidth = h * 0.04; g.strokeRect(0, 0, w, h);
         g.fillStyle = "#FFFDF5"; g.fillRect(w * 0.07, h * 0.08, w * 0.86, h * 0.84);
         g.fillStyle = TRIM; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.085}px Georgia, serif`; g.fillText("COURSE CATALOGUE", w / 2, h * 0.17);
@@ -242,7 +255,18 @@ function build(rt) {
         L.catalog.forEach((t, i) => { g.font = `${i ? 600 : 800} ${h * 0.058}px Fredoka, Arial, sans-serif`; g.fillStyle = i ? INK : "#8A8296"; g.fillText(t, w * 0.11, h * (0.29 + i * 0.083)); });
         g.fillStyle = "#D62828"; for (const [x, y] of [[0.1, 0.1], [0.9, 0.1]]) { g.beginPath(); g.arc(w * x, h * y, h * 0.022, 0, Math.PI * 2); g.fill(); }
     }, { px: 768 });
-    cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh); rt.data.catalogue = cat.mesh;
+    cat.mesh.position.set(-W / 2 + 0.03, 1.95, -0.55); cat.mesh.rotation.y = Math.PI / 2; rt.add(cat.mesh); rt.data.catalogue = cat.mesh;
+    // …and by the Lab, where it hung: the children's drawings on a cork board — pictures, not words, behind the family
+    const art = canvasPlane(rt.set, 1.9, 1.15, (g, w, h) => {
+        g.fillStyle = "#B98B58"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6E4F35"; g.lineWidth = h * 0.04; g.strokeRect(0, 0, w, h);
+        const sheet = (x, y, sw, sh, r, draw) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = "#FFFDF5"; g.fillRect(-sw / 2, -sh / 2, sw, sh); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = h * 0.022; draw(sw, sh); g.fillStyle = "#D62828"; g.beginPath(); g.arc(0, -sh / 2 + h * 0.03, h * 0.018, 0, Math.PI * 2); g.fill(); g.restore(); };
+        sheet(w * 0.2, h * 0.3, w * 0.28, h * 0.4, -0.06, (sw, sh) => { g.fillStyle = "#FFC93C"; g.beginPath(); g.arc(0, 0, sh * 0.2, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#FFC93C"; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * sh * 0.28, Math.sin(a) * sh * 0.28); g.lineTo(Math.cos(a) * sh * 0.4, Math.sin(a) * sh * 0.4); g.stroke(); } });
+        sheet(w * 0.52, h * 0.33, w * 0.3, h * 0.42, 0.05, (sw, sh) => { g.fillStyle = "#E76F51"; g.fillRect(-sw * 0.28, -sh * 0.02, sw * 0.56, sh * 0.32); g.fillStyle = "#264653"; g.beginPath(); g.moveTo(-sw * 0.34, 0); g.lineTo(0, -sh * 0.3); g.lineTo(sw * 0.34, 0); g.fill(); g.fillStyle = "#FFC93C"; g.fillRect(-sw * 0.06, sh * 0.12, sw * 0.12, sh * 0.18); });
+        sheet(w * 0.82, h * 0.3, w * 0.26, h * 0.38, -0.04, (sw, sh) => { for (const [c, r] of [["#E63946", 0.38], ["#F4A261", 0.31], ["#FFC93C", 0.24], ["#2A9D8F", 0.17], ["#457B9D", 0.1]]) { g.strokeStyle = c; g.beginPath(); g.arc(0, sh * 0.22, sw * r, Math.PI, 0); g.stroke(); } });
+        sheet(w * 0.33, h * 0.75, w * 0.32, h * 0.36, 0.07, (sw, sh) => { g.strokeStyle = "#6D4C41"; g.beginPath(); g.ellipse(0, 0, sw * 0.24, sh * 0.14, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(sw * 0.28, -sh * 0.12, sh * 0.1, 0, Math.PI * 2); g.stroke(); for (const lx of [-0.15, -0.05, 0.08, 0.18]) { g.beginPath(); g.moveTo(sw * lx, sh * 0.1); g.lineTo(sw * lx, sh * 0.3); g.stroke(); } g.beginPath(); g.moveTo(-sw * 0.24, -sh * 0.02); g.lineTo(-sw * 0.38, -sh * 0.2); g.stroke(); });
+        sheet(w * 0.7, h * 0.76, w * 0.3, h * 0.34, -0.05, (sw, sh) => { g.strokeStyle = "#2B2440"; g.beginPath(); g.moveTo(-sw * 0.38, sh * 0.15); g.lineTo(sw * 0.3, sh * 0.15); g.stroke(); g.fillStyle = "#E76F51"; g.fillRect(-sw * 0.36, -sh * 0.08, sw * 0.18, sh * 0.2); g.fillStyle = "#2A9D8F"; g.fillRect(-sw * 0.14, -sh * 0.08, sw * 0.18, sh * 0.2); g.fillStyle = "#457B9D"; g.fillRect(sw * 0.08, -sh * 0.08, sw * 0.18, sh * 0.2); });
+    }, { px: 512 });
+    art.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); art.mesh.rotation.y = -Math.PI / 2; rt.add(art.mesh);
     // tall windows down both sides (it's an evening school: dusk outside, the street lamps on), their sills
     const win = canvasPlane(rt.set, 1.5, 2.2, (g, w, h) => {
         const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#27325E"); sky.addColorStop(0.55, "#6C5B8E"); sky.addColorStop(1, "#E7A977");
