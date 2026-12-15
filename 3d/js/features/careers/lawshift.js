@@ -29,12 +29,16 @@ const DEF_TABLE = [-1.95, 0, -0.35, Math.PI];
  *  suited prosecutor is moved over to the defence table as Mr. Lefkowitz, the defendant beside him; put back after. */
 const PROS_TABLE = [1.95, 0, -0.35, Math.PI], PROS_HOME = [3.25, 0, -0.35, Math.PI];
 const mirror = s => [[-s[0][0], s[0][1], s[0][2]], [-s[1][0], s[1][1], s[1][2]], s[2]];
-const prosHome = C => { try { const p = C && C.prosecutor; if (p && p.obj) { p.obj.position.set(PROS_HOME[0], PROS_HOME[1], PROS_HOME[2]); p.obj.rotation.y = PROS_HOME[3]; } } catch (e) { /* */ } };
+/** The gallery's first two rows sit right behind her and the defendant in the DA's close shots: they step out of those
+ *  shots (law/court.js's own crowd; every one back with `prosHome`). */
+const galleryOff = (C, off) => { try { for (const p of (C && C.crowd) || []) p.obj.visible = !(off && p.obj.position.z < 4.8); } catch (e) { /* */ } };
+const prosHome = C => { galleryOff(C, false); try { const p = C && C.prosecutor; if (p && p.obj) { p.obj.position.set(PROS_HOME[0], PROS_HOME[1], PROS_HOME[2]); p.obj.rotation.y = PROS_HOME[3]; } } catch (e) { /* */ } };
 let lastC = null;
-// ── 🌍 a friend watches the DA's case (golden rule 11; dawatch.js is the friend's side) ──
-// The hearing is a set scene, not a room: its cast rides in its own snapshot extra, d.x.da = { z: her town, c: the case,
-// r: rows } — the rows of together/rooms.js › shareCast ([who, x×10, z×10, y×10, facing×10, bits]), ids and poses only,
-// never lines. who: "lulu" · "judge" · "counsel" (Mr. Lefkowitz) · "d" (the defendant) · "w" (the witness). bits:
+// ── 🌍 a friend watches her case, either side (golden rule 11; dawatch.js is the friend's side) ──
+// The hearing is a set scene, not a room: its cast rides in its own snapshot extra, d.x.da = { z: her town, s: her side
+// ("da" | "def"), c: the case, r: rows } — the rows of together/rooms.js › shareCast ([who, x×10, z×10, y×10, facing×10, bits]), ids and poses only,
+// never lines. who: "lulu" · "judge" · "counsel" (the other lawyer: Mr. Lefkowitz for the DA, the prosecutor for the
+// defence) · "d" (the defendant: her client, or the People's) · "w" (the witness). bits:
 // 32 her arm up (OBJECTION!) · 64 the gavel down · 4 cheering · 128 a face in a hand.
 const SHARE = { last: "" };
 export function shareDa(v) {
@@ -59,8 +63,12 @@ const SHOTS = {
     // the judge for the ruling: his head in the lower-middle, clear wall above it for the word
     judge: () => (wide() ? [[0.3, 2.45, -3.3], [0, 2.95, -6.6], 30] : [[0.45, 2.5, -2.9], [0, 3.3, -6.6], 32]),
     // the two of them after the ruling, from her right: side by side filling the frame, the wall behind (not the gallery)
-    // (the DA's defendant answering her, at the defence table's far end: from the side away from Mr. Lefkowitz)
-    defendant: () => (wide() ? [[-4.25, 1.8, -3.0], [-3.1, 1.3, -0.35], 40] : [[-4.35, 1.85, -3.8], [-3.15, 1.42, -0.35], 46]),
+    // THE DA's own (her at the prosecution table, waist-up — the lectern and her briefcase in front, the empty front
+    // pews and the wall behind: the gallery's first two rows step out of these shots, `galleryOff`; the defendant turned
+    // to her when he answers, a window behind him; the last word with the two of them spaced at the defence table)
+    daLulu: () => (wide() ? [[1.15, 1.5, -2.8], [1.9, 1.22, -0.35], 28] : [[0.85, 1.45, -3.2], [1.95, 1.15, -0.35], 44]),
+    defendant: () => (wide() ? [[-3.3, 1.45, -2.7], [-3.2, 1.15, -0.35], 30] : [[-1.5, 1.4, -2.9], [-3.25, 1.1, -0.35], 44]),
+    daPair: () => (wide() ? [[-1.0, 1.5, -2.9], [-2.5, 1.0, -0.35], 42] : [[-0.6, 1.6, -3.6], [-2.5, 1.22, -0.35], 46]),
     pair: () => (wide() ? [[-0.9, 1.5, -2.6], [-2.35, 0.95, -0.35], 40] : [[-0.5, 1.6, -3.3], [-2.35, 1.22, -0.35], 44]),
 };
 const WORD = { well: "DISMISSED!", okay: "FINED!", bad: "GUILTY!" };
@@ -105,6 +113,7 @@ function caseDef(call, town, dice, onDone, side = "") {
         const who = o.by || (kind === "close" ? "client" : "judge");
         if (who === "room") { await dlgSay("COURTROOM 2B", o.say, { emoji: "⚖️", color: "#4E342E", auto: 0 }); return; }
         const sp = H.c.cast[who];
+        if (da && who === "client") try { H.cast.client.obj.rotation.y = Math.PI - 0.64; } catch (e) { /* */ }
         H.speaker = who; api.shotOn(who);
         await dlgSay(sp.name, o.say, { emoji: sp.emoji, color: sp.color, auto: 0, person: H.cast[who] });
         H.speaker = null;
@@ -165,7 +174,7 @@ function caseDef(call, town, dice, onDone, side = "") {
                 // (the defence table: the defendant and Mr. Lefkowitz, the same two-shot the defence's pair has; she stays
                 //  at her table out of it — a win for the People is said by the judge, not cheered)
                 const df = H.cast.defence;
-                if (cl) { cl.obj.position.set(-2.8, 0, -0.35); cl.obj.rotation.y = Math.PI - 0.45; cl.act(v === "well" ? "sigh" : v === "okay" ? "shrug" : "clap"); }
+                if (cl) { cl.obj.position.set(-3.05, 0, -0.35); cl.obj.rotation.y = Math.PI - 0.45; cl.act(v === "well" ? "sigh" : v === "okay" ? "shrug" : "clap"); }
                 if (df && df.obj) { df.obj.rotation.y = Math.PI + 0.4; try { if (df.act) df.act(v === "bad" ? "nod" : "shrug"); } catch (e) { /* */ } }
                 try { me.act(v === "well" ? "nod" : v === "okay" ? "shrug" : "sigh"); } catch (e) { /* */ }
             } else {
@@ -212,23 +221,30 @@ function caseDef(call, town, dice, onDone, side = "") {
             if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
             // (for the test: is her hand really up? — her forearm's height against her head's, on the skinned rig)
             try { const B = me && me.bones; if (B && B.ForeArmR && B.Head) { const y = b => b.getWorldPosition(_hv).y; LW.hand = +(y(B.ForeArmR) - y(B.Head)).toFixed(2); if (LW.pointing) LW.handUp = Math.max(LW.handUp == null ? -9 : LW.handUp, LW.hand); } else LW.hand = null; } catch (e) { /* */ }
-            if (da) {
-                const rows = [], v = LW.ruling;
+            {
+                // 🌍 her hearing, shared (either side): ids + poses, never lines (dawatch.js shows it to a friend)
+                const rows = [], v = LW.ruling, glad = da ? v === "bad" : v === "well", glum = da ? v === "well" : v === "bad";
                 try {
                     if (me && me.obj) rows.push(castRow("lulu", me.obj, LW.pointing ? 32 : 0));
                     if (H.cast.judge && H.cast.judge.obj) rows.push(castRow("judge", H.cast.judge.obj, (H.gavelT || 0) > 0 ? 64 : 0));
-                    if (H.cast.defence && H.cast.defence.obj) rows.push(castRow("counsel", H.cast.defence.obj, 0));
-                    if (cl && cl.obj) rows.push(castRow("d", cl.obj, LW.beat === "client" ? (v === "bad" ? 4 : v === "well" ? 128 : 0) : 0));
+                    const cs = da ? H.cast.defence : H.cast.pros;
+                    if (cs && cs.obj) rows.push(castRow("counsel", cs.obj, 0));
+                    if (cl && cl.obj) rows.push(castRow("d", cl.obj, LW.beat === "client" ? (glad ? 4 : glum ? 128 : 0) : 0));
                     if (H.cast.witness && H.cast.witness.obj) rows.push(castRow("w", H.cast.witness.obj, 0));
                 } catch (e) { /* */ }
-                shareDa({ z: (ctx.town && ctx.town.active && ctx.town.id) || "", c: call.id, r: rows });
+                shareDa({ z: (ctx.town && ctx.town.active && ctx.town.id) || "", s: da ? "da" : "def", c: call.id, r: rows });
             }
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
         },
-        shot: who => (view === "object" ? (da ? mirror(SHOTS.object()) : SHOTS.object()) : view === "judge" ? SHOTS.judge() : view === "pair" ? SHOTS.pair()
-            : who === "lulu" ? (da ? mirror(SHOTS.lulu()) : SHOTS.lulu()) : who === "witness" ? SHOTS.witness() : who === "client" ? (da ? SHOTS.defendant() : SHOTS.pair())
-            : who === "defence" ? SHOTS.lulu() : null),
-        done(H) { if (da) { prosHome(H.C); shareDa(null); } onDone(H.verdict || verdictOf(qs.length ? qs : ["okay"]), qs.slice()); },
+        shot: who => {
+            const k = view === "object" ? "object" : view === "judge" ? "judge" : view === "pair" ? (da ? "daPair" : "pair")
+                : who === "lulu" ? (da ? "daLulu" : "lulu") : who === "witness" ? "witness" : who === "client" ? (da ? "defendant" : "pair")
+                : who === "defence" ? "lulu" : null;
+            LW.shotKey = k;
+            if (da) galleryOff(lastC, k === "daLulu" || k === "defendant" || k === "object");
+            return !k ? null : da && k === "object" ? mirror(SHOTS.object()) : SHOTS[k]();
+        },
+        done(H) { prosHome(H.C); shareDa(null); onDone(H.verdict || verdictOf(qs.length ? qs : ["okay"]), qs.slice()); },
     };
 }
 /** A beat of the scene (tests / pictures can stretch them: LW.force.slow). */

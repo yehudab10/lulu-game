@@ -146,7 +146,7 @@ export default {
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. The bar frowns on that. Two weeks.`,
         hired: "You passed the bar. Legal aid needs you in 2B. Your client is whoever's crying on the bench.",
         clockIn: "Your case is called. Courtroom 2B.",
-        clockOut: "Court is adjourned.",
+        clockOut: "Adjourned.",      // (short: the pay toast fits an upright phone, as Night Court's)
         promoted: r => ({
             2: "Associate. You get a desk. It's a shared desk. You get a HALF of a desk.",
             3: "Partner. They took you to dinner. You paid. That's how you know it's real.",

@@ -1,10 +1,10 @@
-// features/careers/dawatch.js — 🌍 A FRIEND WATCHES THE DA'S CASE (golden rule 11; the lawyer's DA branch, plan §6.2).
-// Her hearing (lawshift.js, her side "da") is a set scene, not a room, so it shares its cast in its own snapshot extra
-// (d.x.da = { z: her town, c: the case, r: rows } — the rows of together/rooms.js › shareCast: ids + poses, never
-// lines). A friend in her party in that town's courthouse lobby gets "👀 Watch the People's case (<her name>)" at the 2B
-// doors: the friend's own copy of Courtroom 2B, the friend in the gallery, and in it — her at the prosecution table in
-// her blazer (her arm goes up when she objects), Mr. Lefkowitz and the defendant at the defence table, the witness on
-// the stand, the judge's gavel coming down when hers does. Nothing of it is the friend's: no shift, no picks, no pay.
+// features/careers/dawatch.js — 🌍 A FRIEND WATCHES HER CASE (golden rule 11; the lawyer, plan §6.2 — either side).
+// Her hearing (lawshift.js: the defence, or her side "da") is a set scene, not a room, so it shares its cast in its own snapshot extra
+// (d.x.da = { z: her town, s: her side, c: the case, r: rows } — the rows of together/rooms.js › shareCast: ids + poses, never
+// lines). A friend in her party in that town's courthouse lobby gets "👀 Watch the People's case (<her name>)" (the DA)
+// or "👀 Watch the case (<her name>)" (the defence) at the 2B doors: the friend's own copy of Courtroom 2B, the friend
+// in the gallery, and in it — her at her table in her blazer (her arm goes up when she objects), the other lawyer and
+// the defendant, the witness on the stand, the judge's gavel coming down when hers does. Nothing of it is the friend's: no shift, no picks, no pay.
 // When her hearing ends (or the friend skips) back to the lobby. (Night Court's own watch is nightwatch.js.)
 import { ctx, on } from "../../core/ctx.js";
 import { models } from "../../models.js";
@@ -20,16 +20,16 @@ const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 export const DW = { uid: "", name: "", stats: { watched: 0, seen: 0 }, rows: null };
 const town = () => (ctx.town && ctx.town.active ? ctx.town.id || "" : "");
 const ok = r => Array.isArray(r) && typeof r[0] === "string" && r[0].length <= 12 && [1, 2, 3, 4, 5].every(k => Number.isFinite(r[k]));
-const caseOf = id => LAWYER.sides.da.cases.find(c => c.id === id) || null;
-/** A friend in her party prosecuting in 2B in this town now → { uid, p, c, rows } | null. */
+const caseOf = (id, side) => (side === "da" ? LAWYER.sides.da.cases : LAWYER.calls).find(c => c.id === id) || null;
+/** A friend in her party arguing a case in 2B in this town now (either side) → { uid, p, c, side, rows } | null. */
 export function prosecuting(only) {
-    if (!SWITCH.da || !(ctx.party && ctx.party.active && ctx.party.members)) return null;
+    if (!(ctx.party && ctx.party.active && ctx.party.members)) return null;
     for (const uid of ctx.party.members()) {
         if (uid === ctx.party.uid || (only && uid !== only)) continue;
         const p = ctx.party.peer(uid), x = p && p.x && p.x.da;
-        if (!x || !ctx.party.fresh(p, 8000) || x.z !== town() || !Array.isArray(x.r) || !caseOf(x.c)) continue;
+        if (!x || !ctx.party.fresh(p, 8000) || x.z !== town() || !Array.isArray(x.r) || !caseOf(x.c, x.s) || (x.s === "da" && !SWITCH.da)) continue;
         const rows = x.r.filter(ok).slice(0, 8);
-        if (rows.length) return { uid, p, c: caseOf(x.c), rows };
+        if (rows.length) return { uid, p, c: caseOf(x.c, x.s), side: x.s === "da" ? "da" : "def", rows };
     }
     return null;
 }
@@ -55,11 +55,11 @@ function watchDef() {
     };
     const clear = () => { for (const q of Q.values()) { try { q.p.obj.removeFromParent(); } catch (e) { /* */ } } Q.clear(); };
     return {
-        id: CASE_ID, town: null, title: "THE PEOPLE", priority: 0, oneADay: false, solo: false,
+        id: CASE_ID, town: null, title: "COURTROOM 2B", priority: 0, oneADay: false, solo: false,
         cast: { lulu: { name: "LULU", emoji: "👀", color: "#E91E63", seat: "gallery" } },
-        label: "👀 Watch the People's case", models: ["npcWoman", "npcMan", "npcKid"],
+        label: "👀 Watch the case", models: ["npcWoman", "npcMan", "npcKid"],
         available: () => !!prosecuting(DW.uid),
-        hearings: [{ title: "for the People (watching)", steps: [{ do: step }] }],
+        hearings: [{ title: "a hearing (watching)", steps: [{ do: step }] }],
         own: ["judge"],
         setup(H) { C = H.C; end = false; gv = false; caseId = ""; Q.clear(); DW.stats.watched++; },
         tick(H, dt) {
@@ -99,14 +99,14 @@ function watchDef() {
     };
 }
 
-/** ✋ the 2B doors in the courthouse lobby: while a friend prosecutes in this town, "👀 Watch the People's case (…)". */
+/** ✋ the 2B doors in the courthouse lobby: while a friend argues a case in this town, "👀 Watch … (her name)". */
 on("interior:enter", e => {
-    if (!e || e.id !== "courthouse" || !SWITCH.da || !(ctx.careers && ctx.careers.stage && ctx.careers.stage("lawyer"))) return;
+    if (!e || e.id !== "courthouse" || !(ctx.careers && ctx.careers.stage && ctx.careers.stage("lawyer"))) return;
     const rt = current(), h = rt && rt.hots && rt.hots.find(x => x.id === "doors2b");
     if (!h || h._dawatch) return;
     h._dawatch = true;
     const label0 = h.label, action0 = h.action;
-    h.label = () => { const s = prosecuting(); return s ? `👀 Watch the People's case (${nameOf(s.uid)})` : typeof label0 === "function" ? label0() : label0; };
+    h.label = () => { const s = prosecuting(); return s ? `👀 Watch ${s.side === "da" ? "the People's case" : "the case"} (${nameOf(s.uid)})` : typeof label0 === "function" ? label0() : label0; };
     h.action = async rt2 => {
         const s = prosecuting();
         if (!s) return action0(rt2);

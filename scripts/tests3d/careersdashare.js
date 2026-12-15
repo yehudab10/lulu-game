@@ -4,6 +4,7 @@
 // Courtroom 2B, sees her at the prosecution table, Mr. Lefkowitz + the defendant at the defence table, the witness on
 // the stand (ids + poses on the wire, never lines). Nothing of it is the friend's: no shift, no pay. When her hearing
 // ends, the friend is back in the lobby and the friend's courtroom has its prosecutor back at his own table.
+// Then the same for her DEFENCE hearing ("👀 Watch the case (…)", her at the defence table).
 // On the LOCAL relay (never production). + a picture FROM THE FRIEND's SCREEN (--shots): smoke-shots/3d-careersdashare-friend.png
 const path = require("path");
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
@@ -92,4 +93,26 @@ async function body(t, guests) {
   const back = await B.game(`import("./js/features/law/court.js").then(async m => (await m.courtStage()).prosecutor.obj.position.x)`);
   t.check(`…the friend's courtroom has its prosecutor back at his own table (x ${back})`, Math.abs(back - 3.25) < 0.05);
   t.check("…her share is off once the hearing is over", await g(`!(${D}.law.LW.active)`) );
+  for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`); await Hp.frames(6); }
+  // ── the DEFENCE is shared the same way (her side "def": "👀 Watch the case (…)", her at the defence table) ──
+  await g(`(() => { ${D}.S().roles.lawyer.branch = "def"; ${LW}.force.case = "bench"; return true; })()`);
+  t.check(`she is the defence now; a second shift may start (${await g(`${D}.blocked("lawyer")`)})`, await g(`${D}.side.of("lawyer") === "def"`) && !await g(`${D}.blocked("lawyer")`));
+  await g(`(${D}.K.indoor = true, ${D}.start("lawyer"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.lawyer(__interiors.room, ${D}.ROLES.lawyer, {}), true)))`);
+  if (!await Hp.until(`ctx.state === "placesHearing"`, "her defence hearing starts", 120000)) return;
+  for (let i = 0; i < 150; i++) { const r = await t.L(`import("./js/core/dialog.js").then(m => { if (m.isChoiceOpen()) return "choice"; if (m.isOpen()) { m.dialogFastForward(); } return "line"; })`); if (r === "choice") break; await Promise.all([Hp.frames(10), B.frames(4)]); }
+  let lab2 = "";
+  for (let i = 0; i < 40; i++) { await Promise.all([Hp.frames(10), B.frames(10)]); lab2 = await B.game(`(() => { const h = __interiors.room.hots.find(x => x.id === "doors2b"); return typeof h.label === "function" ? h.label() : h.label; })()`); if (/Watch the case/.test(lab2)) break; }
+  t.check(`the friend's 2B doors, for the defence: "${lab2}"`, /👀 Watch the case \(/.test(lab2));
+  await B.game(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "doors2b"); h.action(rt); return true; })()`);
+  if (!await B.until(`ctx.state === "placesHearing"`, "the friend: into Courtroom 2B again", 60000)) return;
+  let seen2 = null;
+  for (let i = 0; i < 40; i++) {
+    await Promise.all([Hp.frames(20), B.frames(20)]);
+    seen2 = await B.game(`(() => { const w = ${DW}; return { rows: (w.rows || []).map(r => r[0]), lulu: ((w.rows || []).find(r => r[0] === "lulu") || [])[1] }; })()`);
+    if (seen2.rows.includes("lulu") && seen2.rows.includes("d")) break;
+  }
+  t.check(`ON THE FRIEND's SCREEN, the defence: her at the DEFENCE table (x×10 = ${seen2 && seen2.lulu}), her client, the witness, the prosecutor (${JSON.stringify(seen2)})`, seen2 && ["lulu", "judge", "counsel", "d", "w"].every(k => seen2.rows.includes(k)) && Math.abs(seen2.lulu + 19.5) < 3);
+  if (SHOTS) { await Promise.all([Hp.frames(60), B.frames(60)]); await B.page.screenshot({ path: path.join(__dirname, "..", "..", "smoke-shots", "3d-careersdashare-friend-defence.png") }); }
+  for (let i = 0; i < 200 && await g(`ctx.state === "placesHearing"`); i++) { await t.L(`(() => { const b = document.querySelector("#dialog .opt"); if (b) { b.click(); b.click(); return true; } return import("./js/core/skip.js").then(m => (m.skipNow(), true)); })()`); await Promise.all([Hp.frames(30), B.frames(30)]); }
+  t.check("…the friend is back in the lobby after her defence hearing", await B.until(`ctx.state === "interior" && __interiors.room && __interiors.room.def.id === "courthouse"`, "the friend: back in the lobby (2)", 60000));
 }
