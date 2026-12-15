@@ -83,7 +83,7 @@ function subjects(rt, name) {
         case "her": body(me); break;
         case "faces": H(me); for (const r of mates(rt)) H(r.p.obj); break;
         case "board": body(me); H(prof); sc(-0.22, 0.55); sc(0.26, 0.55); sc(-0.22, -0.45); sc(0.26, -0.45); break;
-        case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); break;
+        case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); for (const dx of [-0.32, 0.32]) P.push(new THREE.Vector3(AT.dial.x + dx, 2.05, AT.dial.z - 0.05)); break;      // (the chart + the dial over it, whole)
         case "dial": { const D = AT.dial; for (const [dx, dy] of [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]]) P.push(new THREE.Vector3(D.x + dx, 2.05 + dy, D.z - 0.05)); break; }
         case "table": { body(me); const m = rt.byId.mate0; body(m && m.p.obj); for (const q of (rt.data.bubbles || []).slice(0, 4)) if (q.visible) P.push(q.position.clone()); break; }
         default: H(me); H(prof); sc(-0.6, 0.2); sc(0.6, 0.2);
