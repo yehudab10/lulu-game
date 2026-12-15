@@ -153,7 +153,12 @@ function college(B, fr, depth) {
         col(p.x, p.z, 0.45, "tree");
     }
     dressCampus(B, fr, at, quadOf, L, mid, depth);
-    T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
+    T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, quad: { len: L, depth, back: 6 } };
+    // (ci/polish4: the way IN is the library's own front doors under the portico, at the head of the walk — the model's
+    //  door is 7.55 m in front of its middle; the spot stands 2.6 m out, as the town's door spots do. Walking in at the gate
+    //  cut her into the hall halfway down the lawn. The gate keeps the ✋: storefronts › refresh)
+    const dr = at(mid, depth - 9 - 7.55 - 2.6);
+    T.spots.collegeDoor = { x: dr.x, z: dr.z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
 }
 // 🎓 ci/worldlook3 — the campus DRESSED (it read as a bare brick box by the sidewalk and an empty lawn): the gate's
 // piers get a limestone plinth, a lantern on each and a carved plaque at eye level (the whole parody name on one, never two words alone); the wall a stone coping and an

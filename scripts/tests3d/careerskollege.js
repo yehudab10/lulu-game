@@ -72,15 +72,23 @@ module.exports = {
       t.check(`careers took the Registrar's door (storefronts' own claim: ${JSON.stringify(F)})`, F && F.state === "claimed");
       // (the owner, 2026-12-15: "walking into Brooklyn Kollege doesn't work by foot — the only way in is pressing the button":
       //  a CLAIMED front had no walk-in; now the claim names its room, so pushing into the doorway goes in like a shop's)
-      const D = await g(`(() => { const sp = ctx.town.spot("college"); return sp && sp.nx != null ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz } : null; })()`);
+      // (ci/polish4: the way in is the library's own front doors at the head of the walk — "collegeDoor"; the gate on the
+      //  avenue keeps a ✋ for whoever presses, but walking through the gate is just walking onto the lawn)
+      const D = await g(`(() => { const sp = ctx.town.spot("collegeDoor"); return sp && sp.nx != null ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz } : null; })()`);
       t.check(`the Kollege's front has a door (${JSON.stringify(D)})`, !!D);
+      const G = await g(`(() => { const sp = ctx.town.spot("college"); return sp ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz } : null; })()`);
+      t.check(`…at the library, at the head of the walk — not at the gate (${G && D ? Math.hypot(G.x - D.x, G.z - D.z).toFixed(1) : "?"} m in)`, !!G && Math.hypot(G.x - D.x, G.z - D.z) > 20);
+      await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(G)}; F.peds.length = 0; F.phase = "walk"; F.pos.set(a.x + a.nx * 0.6, 0.05, a.z + a.nz * 0.6); F.vel.set(0, 0, 0); return true; })()`);
+      await t.frames(20);
+      const atGate = await g(`(() => { const f = ctx.storefronts.debug.nearFront(), sp = ctx.foot.spots().find(s => s.short === "SHOP" && typeof s.label === "function" && /KOLLEGE/i.test(s.label() || "")); return { f: f && f.landmark, gate: ctx.storefronts.debug.F.nearGate, label: sp && sp.label(), walkIn: !!(sp && sp.walkIn) }; })()`);
+      t.check(`at the gate: the ✋ still offers the Kollege, and walking on doesn't cut her in (${JSON.stringify(atGate)})`, atGate.f === "college" && atGate.gate === true && /KOLLEGE/i.test(atGate.label || "") && !atGate.walkIn);
       await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(D)}; F.peds.length = 0; F.phase = "walk"; F.pos.set(a.x + a.nx * 0.6, 0.05, a.z + a.nz * 0.6); F.vel.set(0, 0, 0);
         F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); F.camFree = true; ctx.cam.free.yaw = Math.atan2(-a.nx, -a.nz); return true; })()`);
       await t.frames(30);
       await t.until(`!!(__lulu3d.ctx.interiors.kollege && __lulu3d.ctx.interiors.kollege.ready())`, "the hall is ready before she reaches the door", 60000);
       await t.stick(0, -1);
       let went = false;
-      for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`__lulu3d.state === "interior"`); }
+      for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`__lulu3d.state === "interior"`);
       await t.stick(0, 0);
       t.check("🚶‍♀️ walking into the Kollege's doorway goes in (no ✋ needed)", went);
       if (!went) await g(`(${KD}.enterNow(), true)`);
@@ -180,7 +188,7 @@ module.exports = {
       await g(`(${GR}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);
-      t.check("she walks out of the hall onto the QUAD: still in Midwood, by the gate (the town hosts the Kollege's hall)", await g(`(() => { const q = ${GR}.quad, me = ctx.foot.obj.position; return ctx.town.active && ctx.town.id === "midwood" && Math.hypot(me.x - q.x, me.z - q.z) < 12; })()`));
+      t.check("she walks out of the hall onto the QUAD: still in Midwood, on the library's steps (the town hosts the Kollege's hall)", await g(`(() => { const q = ${GR}.quad, me = ctx.foot.obj.position; return ctx.town.active && ctx.town.id === "midwood" && Math.hypot(me.x - q.x, me.z - q.z) < 12; })()`));
       if (!await t.until(`${GRP}.beat === "read" && __lulu3d.ctx.dialogOpen`, "the Registrar reads her name", 40000)) { console.log("    ceremony: " + JSON.stringify(await g(`({ err: ${GR}.err || null, beat: ${GR}.beat, run: !!${GR}.run, due: !!ctx.careers.kollege.debug.grad.due(), state: ctx.state, walk: ${KD}.school().walk, dlg: ctx.dialogOpen, foot: !!(ctx.foot && ctx.foot.active), town: [ctx.town.active, ctx.town.id], quad: ${GR}.quad, me: ctx.foot.obj ? ctx.foot.obj.position.toArray().map(v => +v.toFixed(1)) : null, wanted: ctx.law && ctx.law.wanted, chasing: !!(ctx.law && ctx.law.chasing), on: ctx.careers.kollege.on })`))); return; }
       const Q = await g(`(() => { const R = ${GR}.run, me = ctx.foot.obj.position; return { people: R.people.length, caps: R.caps.length, mine: !!R.mine.parent, at: +Math.hypot(me.x - R.her.x, me.z - R.her.z).toFixed(2), script: ctx.foot.debug.F.phase }; })()`);
       await t.frames(40);
