@@ -3467,6 +3467,22 @@ pop-up for a stranger · presence, also off the EVERYONE room · nobody / ask me
 stranger at a leaked doorbell gets nothing · appear offline · add by code + the code dies with its screen · the save code
 restores the list · remove (new doorbell) · block).
 
+**Friends who are both playing find each other (owner 2026-12-15: "we couldn't see each other… it showed as if we're
+offline to each other").** Checked on the live game with two copies: the open world worked (same Midwood room, each
+heard the other), but (1) a friendship made BY NAME has no doorbell until each side's sealed card reached the other, and
+cards only travel with `accounts.hello` (boot, every 5 min, 👯 opened) — so both showed "not playing", no ▶ Join, for
+up to ten minutes; (2) players on the family lot are not drawn (roadmap 23), friends included. Now: `friends/server.js`
+› `quicken()` / `quickGap()` — the hello runs every 5 s for 3 min after an ask / a yes, every 8 s while 👯 is open,
+every 45 s while a card is owed or an ask of the last hour waits, and not at all otherwise (the server allows one per
+0.4 s per account); a card's arrival emits `friends:ready` → `index.js` knocks at once (presence both ways + which player
+each is). `bell.js`: a knock's `ts` is the RELAY's clock (`ctx.worldClock`), fresh by either clock on arrival — a device
+whose clock is over 10 min off used to get no answer, ever. Recognition: `where()` also carries `ms` = her session tag
+(`MP.sid`, already public in her place-room state), `byMp(id, sid)` / `fidByMp(id, sid)` match either — the relay id
+changes at every room boundary and dropped the 👯 name until the next knock. 🙈 appear offline and a block call
+`ctx.mpNet.newSid()` (one last hidden state under the old tag, then a new one) before re-joining. `ghosts.js`: the lot
+rule skips a recognised friend. Tests: `accountsfriends` (LIVE: both playing, one clock 3 h fast, nothing done by hand),
+`moveout` (a friend on the porch), `friendsride` (🙈).
+
 **Accounts + unique usernames (accounts, ci/accounts — `features/accounts` + `server/accounts.mjs`):** the owner (2026-11-26):
 "add real usernames … unique … make the friends thing work even if a player is offline. Like a real multiplayer game."
 **One account** = `ctx.player`'s random id + device secret (the pair the property registry already used; the server keeps
