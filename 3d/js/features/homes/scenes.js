@@ -181,7 +181,7 @@ export const SCENES = {
         door: { who: ["mom"], lines: [["Is that CARPOOL?! ...no? Then why are you HERE? Take a lunch, there's extra. *SLAM*"]] },
         hush: 0.8,
         caught: { "*kid": "pact" },
-        ambient: { mom: ["SHOES! TZITZIS! LUNCH! GO!", "Who ate the LAST yogurt?!"], dad: ["Has anyone seen my tefillin bag? ...found it. In the FREEZER."], "*kid": ["I can't find my OTHER shoe!", "I don't WANT a tuna sandwich!"] },
+        ambient: { mom: ["SHOES! TZITZIS! LUNCH! GO!", "Who ate the LAST yogurt?!"], dad: ["Has anyone seen my car keys? ...found them. In the FREEZER."], "*kid": ["I can't find my OTHER shoe!", "I don't WANT a tuna sandwich!"] },
         stage(S) {
             if (S.has("mom")) S.place("mom", S.A.counter, { path: [S.A.counter, S.A.door2, S.A.kidsFloor] });
             for (const k of S.cast) if ((k === "boy" || k === "girl") && !S.placed(k)) S.place(k, S.A.livingRun(S.n++), { path: [S.A.livingRun(1), S.A.kidsFloor, S.A.door2], fast: true });
@@ -273,7 +273,7 @@ export const SCENES = {
         caught: { "*": "shabbosGuest" },
         cholent: "served",
         guest: ["Gut Shabbos! Sit next to Bubbe, she won't stop talking but she's very nice.", "So — who knows the answer to the parsha sheet question? ...Mendy? MENDY knows.",
-            "Have more cholent. Nobody leaves this table hungry. It's a RULE.", "And now Zeidy's dvar Torah. Get comfortable."],
+            "Have more cholent. Nobody leaves this table hungry. It's a RULE.", "And now Zeidy's story about 1962. Get comfortable."],
         treat: "a bowl of cholent and a second bowl of cholent",
         ambient: { dad: ["*sings* Ya-ba-bam, ya-ba-bam...", "And the Rashi there says — this is beautiful —"], zeidy: ["When I was a boy in Williamsburg...", "One more vort. A SHORT one."],
             mom: ["More potato kugel? There's more.", "Who wants the end piece?"], "*kid": ["I know the answer! Ask ME!", "Is it time for dessert?"], bubbe: ["You'll eat. Another piece."] },
