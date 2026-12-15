@@ -2032,14 +2032,15 @@ function interactables() {
         const lon = dx * fx + dz * fz, lat = dx * -fz + dz * fx;
         const bd = Math.hypot(Math.max(0, Math.abs(lon) - D.len), Math.max(0, Math.abs(lat) - D.w));
         if (bd >= PARKED_REACH) continue;
-        // (…and only when she's turned to it — walking along the kerb beside it, it's not what she's after — unless she's
-        //  right against it)
+        // (…and unless she's turned to it or right against it, anything else of hers in reach comes first — a shop door, a
+        //  chat: walking along the kerb past a shop, the shop is what she's after; beside the car with nothing else, it's the car)
+        let aside = 0;
         if (bd > PARKED_TOUCH) {
             const cl = Math.max(-D.len, Math.min(D.len, lon)), cw = Math.max(-D.w, Math.min(D.w, lat));
             const tx = pc.x + fx * cl - fz * cw - p.x, tz = pc.z + fz * cl + fx * cw - p.z, tl = Math.hypot(tx, tz) || 1, y = F.lulu.obj.rotation.y;
-            if ((tx * Math.sin(y) + tz * Math.cos(y)) / tl < 0.5) continue;
+            if ((tx * Math.sin(y) + tz * Math.cos(y)) / tl < 0.5) aside = 1;
         }
-        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9, d: bd });
+        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9 + aside, d: bd, aside: !!aside });
     }
     if (F.car && F.car.stub && ctx.traffic.cars.includes(F.car.stub)) {
         const c = F.car.stub;
@@ -2081,7 +2082,7 @@ function interactables() {
     // THE RULE (ci/doors): someone / something she's standing right next to (≤ NEXT_TO m — Dina on the porch, a shopkeeper
     // in a doorway, the inspector at her door, a mailbox) always outranks a door's wide zone; the door's ✋ is there again a
     // step away from them. (A door's own zone made Ima's porch say GO INSIDE beside Dina.)
-    if (out.some(o => !o.door && !o.ambient && o.kind !== "enter" && o.kind !== "hail" && o.d != null && o.d <= NEXT_TO)) for (const o of out) if (o.door || o.kind === "enter") o.score += 1;
+    if (out.some(o => !o.door && !o.ambient && !o.aside && o.kind !== "enter" && o.kind !== "hail" && o.d != null && o.d <= NEXT_TO)) for (const o of out) if (o.door || o.kind === "enter") o.score += 1;
     out.sort((a, b) => a.score - b.score);
     return out[0] || null;
 }
