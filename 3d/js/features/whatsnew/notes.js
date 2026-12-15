@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-15 ──
+    { id: "careers-nightcourt", date: "2026-12-15", kind: "big", emoji: "👩‍⚖️", title: "Night Court",
+        text: "A lawyer with ten wins can sit the bench test. Then: three small claims a night, a sleepy bailiff, and a gavel. SO ORDERED!" },
     // ── 2026-12-14 ──
     { id: "skirts-that-fit", date: "2026-12-14", kind: "small", emoji: "👗", title: "Skirts that fit",
         text: "The ladies of Midwood and Lakewood traded their flowerpots for proper skirts. And on a tiny chair, Lulu's knees come up and her skirt behaves." },

@@ -48,7 +48,7 @@ const JUDGE = {
         hired: "The Mayor's office sent your name over. Magistrate. Night Court sits after dark. Bring a sweater.",
         unit: "claims",
         clockIn: "Night Court is in session. Three on the docket.",
-        clockOut: "Night Court is adjourned.",
+        clockOut: "Adjourned.",      // (short: the pay toast fits an upright phone)
         promoted: r => ({
             2: "Judge. They put your name on the door. In chalk. It's a start.",
             3: "Senior Judge. The bailiff brings YOU the coffee now.",

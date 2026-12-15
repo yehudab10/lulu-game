@@ -309,7 +309,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 
 ## After the sitting (the lobby)
 
-- toast, the pay line: 👩‍⚖️ Night Court is adjourned. 3/3 claims · +128 💰
+- toast, the pay line: 👩‍⚖️ Adjourned. 3/3 claims · +128 💰
 - the same, when the day's 500 is reached: … · the payroll office closed for the day
 - left early (skipped after one or two claims): 👩‍⚖️ You walked off the shift. 2/3 claims · +85 💰
 
@@ -320,7 +320,7 @@ Each: the bailiff reads the claim · each side has a say · she asks each ONE qu
 - tapping it: 👩‍⚖️ Judge — Your courthouse. What do you need? → 📍 Show me the way / 🎒 Quit the job / Not now
 - toast: 👩‍⚖️ The courthouse is on your map. · 👩‍⚖️ The courthouse is in town. · 👩‍⚖️ You quit. The door's open.
 
-## What's new (not added yet — goes in with the switch)
+## What's new (added with the switch, 2026-12-15: features/whatsnew/notes.js › careers-nightcourt)
 
 - 👩‍⚖️ **Night Court** — A lawyer with ten wins can sit the bench test. Then: three small claims a night, a sleepy bailiff, and a gavel. SO ORDERED!
 

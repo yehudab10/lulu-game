@@ -34,7 +34,7 @@ const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1
 const SHOTS = {
     // from above and behind the bench (her head below the frame: never the back of it), the well, both tables, the gate —
     // the two of them walk in facing the lens; upright the gavel in her hand at the bottom corner
-    seat: () => (wide() ? [[1.15, 4.6, -7.62], [-0.25, 1.2, 0.5], 44] : [[0.8, 3.6, -7.6], [-0.15, 1.1, 1.0], 52]),
+    seat: () => (wide() ? [[1.15, 4.6, -7.62], [-0.25, 1.2, 0.5], 32] : [[0.8, 3.6, -7.6], [-0.15, 1.1, 1.0], 52]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
     room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
     // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word (the eye
