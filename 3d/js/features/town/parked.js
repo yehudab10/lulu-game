@@ -152,6 +152,7 @@ function footPc(pc) {
     return {
         vtype: "car", key: pc.shape ? shellOf(pc.shape) : shellKey(pc.key), colors: { Paint: pc.paint }, obj: pc.live.obj,
         x: w.x, z: w.z, h: wH(pc.rot), circles: [pc.off, -pc.off], r: pc.sedan ? 0.95 : 1.0,
+        kerb: true,           // (a kerbside car beside a pavement: foot gives its ✋ by its body, and a shop on the pavement first)
         ext: {
             taken: () => {        // she drove off in it: gone from the kerb for the rest of the visit
                 // (🔧 repairs: until somebody parks a car there again — a car pulls in, seen)
