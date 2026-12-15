@@ -65,7 +65,12 @@ module.exports = {
     await t.frames(30);
     m = await moved();
     t.check("back in the car: the picture never jumps (≤ 1.5 m between two frames)", m.n > 20 && m.max <= 1.5, JSON.stringify(m));
-    t.check("the blend has ended", await g(`ctx.cam.blending === false`));
+    // (the glide from the door shot is a slow eased move round her — 1.2 s since fixes7, longer for a long swing (≤ 3 s,
+    //  core/camera.js › ARC_MAX_S) — so it may still be running ~1 s in: it must END, within the length it set itself)
+    const bi = await g(`ctx.cam.blendInfo`);
+    for (let i = 0; i < 40 && await g(`ctx.cam.blending`); i++) await t.frames(3);
+    const bi2 = await g(`ctx.cam.blendInfo`);
+    t.check("the blend has ended (within its own length)", !bi2.on && bi2.t <= bi.dur + 0.1 && bi.dur <= 3, JSON.stringify({ at: bi, end: bi2 }));
     t.check("her car doesn't blink after she hops in (a courtesy shield, no flicker)", await t.L(`window.__cam.hid === 0`) && await g(`ctx.G.invT > 0`), String(await t.L(`window.__cam.hid`)));
 
     // ── a teleport is still a cut ──
