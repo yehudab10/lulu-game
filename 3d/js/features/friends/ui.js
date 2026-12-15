@@ -69,7 +69,7 @@ css("friends", `
 /* a secondary row (the other ways to add a friend) */
 .lphone .btn.lp-row.fr-sm { min-height: 46px; box-shadow: none; background: rgba(43, 27, 46, .07); }
 .fr-sm .lp-av { width: 32px; height: 32px; font-size: 17px; }
-body.tv .lphone .btn.fr-b { min-width: 76px; min-height: 60px; padding: 0 18px; font-size: 19px; }
+body.tv .lphone .btn.fr-b { min-width: 76px; min-height: 60px; padding: 0 18px; font-size: 19px; } body.tv .fr-status { font-size: 18px; }
 body.tv .fr-sm .lp-av { width: 44px; height: 44px; font-size: 24px; }
 #frChip { display: none; align-items: center; gap: 8px; margin: 4px auto 0; width: max-content; max-width: min(92vw, 560px); border-radius: 999px;
   padding: 5px 14px; font: 700 14px var(--font); color: #fff; background: rgba(123,31,162,.9); box-shadow: 0 0 0 2px #CE93D8, 0 3px 8px rgba(0,0,0,.22);

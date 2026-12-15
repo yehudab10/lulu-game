@@ -36,6 +36,10 @@ const FOCUS = `((document.querySelector("#lpApp .focus") || {}).id || "")`;
 const STATUS = `(() => { const s = document.getElementById("frStatus"); return s ? { why: s.dataset.why, text: s.querySelector("span").textContent, fix: (s.querySelector("#frFix") || {}).textContent || "" } : null; })()`;
 const TEXT = `((document.getElementById("lpApp") || {}).textContent || "")`;
 const UI = `import("./js/features/friends/ui.js")`;
+// (the relay takes one call per account every 0.4 s — a player's taps are never that close together, a test's are: wait
+//  before a tap that talks to the server, and ask again while waiting for its answer to show)
+const calm = () => sleep(700);
+const HELLO = `__lulu3d.ctx.accounts.hello(true)`;
 const OLD_HOME_ROWS = ["frHost", "frPcode", "frCode", "frNear", "frPick", "frJoinSet", "frWho", "frHide", "frEdit", "frBlocked"];
 
 module.exports = {
@@ -100,12 +104,12 @@ async function body(t, relay) {
   t.check("…and a re-draw keeps what she typed", await L(`(document.getElementById("frName") || {}).value`) === "abc");
   // an ask she sends waits on THIS page (tap = cancel)
   await t.page.fill("#frName", G.name.toLowerCase());
-  await click("#frSendName");
+  await calm(); await click("#frSendName");
   t.check("she asks G by name → \"Sent!\"", await t.until(`/Sent!/.test((document.getElementById("frAddMsg") || {}).textContent || "")`, "the sent line", 30000));
   t.check("…and \"Asked G\" waits on the Add page", await t.until(`[...document.querySelectorAll("#lpApp [data-oq]")].some(b => b.textContent.includes(${J(G.name)}))`, "the waiting row", 20000));
   await t.shot("add-named");
-  await click("[data-oq]");
-  t.check("…a tap cancels it", await t.until(`!document.querySelector("#lpApp [data-oq]") && !__lulu3d.ctx.friends.requests.outReq.length`, "cancelled", 30000));
+  await calm(); await click("[data-oq]");
+  t.check("…a tap cancels it", await t.until(`(${HELLO}, !document.querySelector("#lpApp [data-oq]") && !__lulu3d.ctx.friends.requests.outReq.length)`, "cancelled", 30000));
 
   // ── CONTROLLER: a code page is two pages deep — ○ goes up ONE page each time ──
   await click("#frCode");
@@ -121,7 +125,7 @@ async function body(t, relay) {
   // ── ASKS: answered right on the row ──
   await post("/acct/ask", { pid: D.pid, sec: D.sec, to: me });
   await post("/acct/ask", { pid: E.pid, sec: E.sec, to: me });
-  await t.until(`(__lulu3d.ctx.accounts.hello(true), __lulu3d.ctx.friends.requests.inReq.length === 2)`, "both asks arrive", 30000);
+  await t.until(`(${HELLO}, __lulu3d.ctx.friends.requests.inReq.length === 2)`, "both asks arrive", 30000);
   await t.tap(1);
   t.check("○ → the home view, on ➕ Add a friend", await has("#frSet") && await L(FOCUS) === "frAdd", await L(FOCUS));
   await t.until(`document.querySelectorAll("#lpApp [data-rq]").length === 2`, "two asks on the home view", 20000);
@@ -142,14 +146,14 @@ async function body(t, relay) {
   await t.tap(1);
   t.check("○ → the home view, on her row", await L(FOCUS) === "frRq_" + E.pid, await L(FOCUS));
   // ✓ Yes, in place
-  await click("#frRy_" + D.pid);
-  t.check("✓ Yes on the row → D is a friend", await t.until(`__lulu3d.ctx.friends.list.some(f => f.f === ${J(D.pid)})`, "D on the list", 30000));
+  await calm(); await click("#frRy_" + D.pid);
+  t.check("✓ Yes on the row → D is a friend", await t.until(`(${HELLO}, __lulu3d.ctx.friends.list.some(f => f.f === ${J(D.pid)}))`, "D on the list", 30000));
   await t.until(`!document.getElementById(${J("frRq_" + D.pid)}) && !!document.getElementById(${J("frF_" + D.pid)})`, "the ask became a friend row", 20000);
   t.check("…answered in place: still the home view, the ask is now her row in the list", await has("#frAdd") && !await has("#frRy") && await has("#frF_" + D.pid) && !await has("#frRq_" + D.pid));
   t.check("…under her own name", (await L(`document.getElementById(${J("frF_" + D.pid)}).textContent`)).includes(D.name), await L(`document.getElementById(${J("frF_" + D.pid)}).textContent`));
   // ✗ No, in place
-  await click("#frRn_" + E.pid);
-  t.check("✗ No on the row → the ask is gone, E is not a friend", await t.until(`!__lulu3d.ctx.friends.requests.inReq.length && !document.querySelector("#lpApp [data-rq]")`, "E's ask gone", 30000) && !await g(`ctx.friends.list.some(f => f.f === ${J(E.pid)})`));
+  await calm(); await click("#frRn_" + E.pid);
+  t.check("✗ No on the row → the ask is gone, E is not a friend", await t.until(`(${HELLO}, !__lulu3d.ctx.friends.requests.inReq.length && !document.querySelector("#lpApp [data-rq]"))`, "E's ask gone", 30000) && !await g(`ctx.friends.list.some(f => f.f === ${J(E.pid)})`));
   t.check("…and no pop-up answered for her (still the home view)", await has("#frAdd") && await has("#frSet"));
 
   // ── THE LIST: one row per friend ──
