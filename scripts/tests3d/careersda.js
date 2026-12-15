@@ -173,9 +173,9 @@ module.exports = {
       for (let i = 0; i < 60 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return;
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift is settled in the lobby", 20000);
-      await t.until(`/Adjourned\. 1\/1 cases/.test(document.body.innerText)`, "the pay line", 20000);
+      await t.until(`/Adjourned\\. 1\\/1 cases/.test(document.body.innerText)`, "the pay line", 20000);
       await shots("pay", 3);
-      const toast = await t.L(`document.body.innerText.split("\\n").find(l => /Adjourned\. 1\/1 cases/.test(l)) || ""`);
+      const toast = await t.L(`document.body.innerText.split("\\n").find(l => /Adjourned\\. 1\\/1 cases/.test(l)) || ""`);
       const end = await g(`({ last: ${LW}.last, paid: ${D}.ledger().coins, by: ${D}.ledger().by.lawyer, wins: (${D}.S().n.lawWins) | 0 })`);
       t.check(`three good moments → GUILTY (the People win): ${JSON.stringify(end.last)}`, end.last && end.last.v === "well" && end.last.side === "da" && end.last.case === "da_polka");
       t.check(`paid inside the lawyer's rank-2 band (130–170) under the career day: ${end.paid}, +${(await coins()) - c0}; the pay line "${toast}"`, end.paid >= 130 && end.paid <= 170 && end.by === 1 && (await coins()) - c0 >= end.paid && /\+\d+/.test(toast));
