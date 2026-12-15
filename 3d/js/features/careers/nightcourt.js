@@ -25,14 +25,16 @@ export const NC = { active: false, pending: false, last: null, force: {}, beat: 
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 const wide = () => innerWidth > innerHeight;
 const BENCH = [0, 1.32, -6.6, 0];                                    // (law/court.js › POS.judge)
+const SEATED = [0, 1.22, -6.6, 0];                                   // (her, a little lower than the judge's mark: the bench's edge hides her robe below the waist)
 const TABLE = { p: [-1.95, 0, -0.35], d: [1.95, 0, -0.35] };         // (behind their chairs, facing the bench)
 const BAR = { p: [-0.62, 0, -3.5], d: [0.62, 0, -3.5] };             // ("Approach": in front of the bench)
 const DOOR = { p: [-0.45, 0, 5.2], d: [0.45, 0, 6.3] }, GATE = { p: [-0.45, 0, 1.3], d: [0.45, 0, 1.3] };
 /** The shots (from, look, lens), sideways and upright: the dialogue box covers the bottom of a sideways phone, so those
  *  look a little DOWN and the faces sit in the band above it. */
 const SHOTS = {
-    // over her right shoulder: her head and robe near, the bench top and the gavel, the well, both tables, the gate
-    seat: () => (wide() ? [[1.15, 3.55, -7.62], [-0.25, 1.0, -0.6], 50] : [[0.9, 3.3, -7.4], [-0.2, 1.3, 2.0], 44]),
+    // from above and behind the bench (her head below the frame: never the back of it), the well, both tables, the gate —
+    // the two of them walk in facing the lens; upright the gavel in her hand at the bottom corner
+    seat: () => (wide() ? [[1.15, 4.6, -7.62], [-0.25, 1.2, 0.5], 44] : [[0.8, 3.6, -7.6], [-0.15, 1.1, 1.0], 52]),
     // the room, from the aisle: her on the bench under the seal, the lamp, the NIGHT COURT plate, the dark windows
     room: () => (wide() ? [[0, 2.6, -0.2], [0, 2.3, -6.6], 36] : [[0, 2.9, 1.6], [0, 2.0, -6.6], 30]),
     // her on the bench from the well: her face, the gavel in her hand, the lamp, clear wall above her for the word (the eye
@@ -45,7 +47,7 @@ const SHOTS = {
     // the two of them at the bar, from beside her on the bench (their faces up at her; her head and the gavel out of
     // the way: over her shoulder they hid one side)
     // (from her gavel side: the lamp stands on the other)
-    bar: () => (wide() ? [[0.9, 2.65, -6.05], [-0.05, 1.45, -3.5], 44] : [[0.7, 2.7, -6.1], [-0.05, 1.45, -3.5], 50]),
+    bar: () => (wide() ? [[0.85, 2.95, -6.3], [-0.05, 1.35, -3.5], 44] : [[0.5, 3.25, -6.6], [0.0, 1.3, -3.5], 70]),
     // the bailiff, head-on (he faces the room): the night in the windows either side of him
     bailiff: () => (wide() ? [[-3.6, 1.72, -3.6], [-5.7, 1.6, -3.6], 32] : [[-2.7, 1.75, -3.6], [-5.7, 1.5, -3.6], 40]),
 };
@@ -210,7 +212,7 @@ function gavelFor() {
 }
 // her arms on the bench — [upper arm forward, forearm, upper arm out, the gavel's turn in her hand (x, z)]: the gavel
 // held up at rest · wound up over her shoulder · down on the block (its head lands on the room's sounding block)
-const ARM = { rest: [-0.5, -1.25, 0.4, 1.0, -0.5], up: [-1.5, -1.3, 0.5, 2.6, 0], down: [-0.8, -0.1, 0.55, 2.3, 0] };
+const ARM = { rest: [-0.5, -1.25, 0.4, 1.0, -0.5], up: [-1.5, -1.3, 0.5, 2.6, 0], down: [-0.95, -0.1, 0.55, 2.3, 0] };
 const GAVEL = { up: 0.34, hit: 0.46, back: 0.4 };      // (seconds: the wind-up · the blow lands · the way back to rest)
 const _pe = new THREE.Euler(), _pq = new THREE.Quaternion(), _pq2 = new THREE.Quaternion();
 /** Pose a bone of hers from its rest by a model-space turn (lulu/person.js › poseBone). */
@@ -345,7 +347,7 @@ function caseDef(calls, dice, onDone) {
             M = []; asleep = true; view = "seat"; NC.beat = ""; gv.t = -1; gv.held = false; gv.onHit = null;
             undress(); NC.night = dress(H);
             const me = H.cast.lulu;
-            api.place(me, BENCH); H.onStand = true;
+            api.place(me, SEATED); H.onStand = true;
             // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving would never pose her)
             try { if (me.every) me.every = () => 1; me.update(0.01, { sit: false }); } catch (e) { /* the plain model */ }
             // the gavel in her left hand (the block is on that side of the bench); the bailiff's closed eyes

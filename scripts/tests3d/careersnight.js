@@ -76,7 +76,7 @@ module.exports = {
     const lineAfter = async want => { let txt = ""; for (let i = 0; i < 90; i++) { txt = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); if (want.test(txt)) return txt; await t.frames(2); } return txt; };
     const hold = k => g(`(${NC}.force.hold = ${JSON.stringify(SHOTS ? k : null)}, true)`);
     // close lines until the scene reaches a beat (a choice stops it)
-    const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } return t.check(`the scene reaches "${b}"`, await g(`${NC}.beat`) === b) ; };
+    const toBeat = async (b, max = 80) => { for (let i = 0; i < max && await g(`${NC}.beat`) !== b; i++) { const r = await advance(); if (r.opts) break; await t.frames(6); } const at = await g(`${NC}.beat`); return t.check(`the scene reaches "${b}"`, at === b, `at "${at}" · ${(await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`)).slice(0, 160)}`); };
     const PEOPLE = `H.extra.filter(o => o !== H.cast.lulu.obj && o.isObject3D && !o.isMesh && !o.isSprite && o.children.length > 2 && o.position.y < 0.5)`;
     const closeAll = async () => { for (let i = 0; i < 30 && await g(`ctx.dialogOpen`); i++) { if (await hasOpts()) await pickOpt(/Not now/); else await advance(); await t.frames(4); } };
     const U = ms => (SHOTS ? ms * 20 : ms);      // (the pictures' clock: frames fly by while the scene's pauses are real seconds)
@@ -168,6 +168,13 @@ module.exports = {
         if (n === 0) {
           await t.until(`${NCP}.beat === "call" && __lulu3d.ctx.dialogOpen`, "the bailiff's line", U(30000));
           if (tag === 1) t.check(`the bailiff was asleep on his feet: z's rose over him, his head down (${await g(`${NC}.nod`)})`, await court(`let z = 0; H.C.set.scene.traverse(o => { if (o.isSprite) z++; }); return z;`) >= 0 && /BAILIFF/.test(await dlgText()));
+          // (the claim fully out: at 113 characters as long as any line on screen — the box's longest, upright)
+          if (SHOTS) for (let i = 0; i < 100; i++) {
+            const txt = await t.L(`import("./js/core/dialog.js").then(m => { if (!m.isOpen() || m.isChoiceOpen()) return ""; m.dialogFastForward(); return (document.querySelector("#dialog") || {}).textContent || ""; })`);
+            if (/versus/.test(txt)) break;
+            if (/resting my eyes|Whichever|Mostly/.test(txt)) await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+            await t.frames(4);
+          }
           await pic("call", 20);
         }
         await toBeat("walkin");
@@ -202,9 +209,10 @@ module.exports = {
         }
         if (n === 0) await pic("ruling-pick", 25);
         await pickText(call.r);
-        if (SHOTS && n === 0) await hold("up");
-        await toBeat("gavel", 60);      // (her ruling is said first: a line to close)
+        if (SHOTS) await hold("up");      // (the pictures' clock: the blow would be over before the test looks)
+        await toBeat("gavel", SHOTS ? 400 : 60);      // (her ruling is said first: a line to close)
         if (SHOTS && n === 0) { await t.frames(50); await pic("gavel-up"); await hold("down"); }
+        else if (SHOTS) await hold(null);
         await t.until(`!!document.querySelector(".careers-word")`, "SO ORDERED!", SHOTS ? 600000 : 30000);      // (the pictures' clock: frames fly by, the scene's pauses are real seconds)
         await t.frames(8);
         const w = await g(`${LW}.word`);
