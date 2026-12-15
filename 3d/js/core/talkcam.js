@@ -55,18 +55,21 @@ export const TALK = {
     anglesPort: [0.3, -0.3, 0, 0.55, -0.55, 0.8, -0.8],    // upright: a little staggered in depth (narrower across)
     // outdoors (ci/camfix): + wider bearings, round toward the sidewalk / the street — at a door between two houses the
     // side yards are narrow and planted, the open side is out front — and a little farther back allowed
-    anglesOut: [0.85, -0.85, 1.15, -1.15], rOut: 6.0,
+    anglesOut: [0.85, -0.85, 1.15, -1.15, 1.35, -1.35], rOut: 6.0,     // (1.35: nearly from out front — a door set into its house front)
+    raysOut: 18,                           // outdoors: how many of the cheapest candidates get the rays (a doorstep's sides are walls)
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
     self: { angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
     lens: 0.45,                            // m of clear air the lens keeps round it (walls)
     repick: 0.45,                          // s between re-scorings while on
     k: 5,                                  // the chosen pose's own smoothing (1/s) when a re-score moves it
+    cut: 1.2,                              // m: a re-score that moves the shot farther (the other side of the pair) CUTS to it
 };
 
 const S = {
     w: 0, t: 0, want: false, mode: "", partner: null, partnerP: null, lineN: -1, convo: false, closedT: 9, looks0: 0,
     cancelled: false, pickT: 0, side: 0, has: false, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 50,
+    goal: new THREE.Vector3(), goalQ: new THREE.Quaternion(), goalFov: 50,
     lean: 0, leanTo: 0, faceW: 0, beatT: 0, beatP: null, beatAt: new THREE.Vector3(), dip: 0, dipCut: false, lastFrame: -9, aspect: 1, yb: -0.4, ybT: 0,
     stats: { shots: 0, ots: 0, self: 0, none: 0, cancels: 0, last: "" },
 };
@@ -335,7 +338,7 @@ function pick(env, aspect, dt, first) {
             const y = Math.atan2(nx * s, nz * s) + ag;
             tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
         });
-        best = bestOf(env, list, fov, aspect);
+        best = bestOf(env, list, fov, aspect, env.flat ? TALK.raysOut : 6);
         // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
         if ((!best || best.sc >= 1.5) && !env.flat) {
             const ots = [];
@@ -364,8 +367,11 @@ function pick(env, aspect, dt, first) {
     }
     if (!best || best.sc >= 1.5) return false;      // (nothing clean: the rig's own shot is the better picture)
     S.side = best.side; S.kind = best.kind; S.shot = best;
-    if (first) { S.pos.copy(best.pos); S.quat.copy(best.q); S.fov = fov; }
-    else { const k = Math.min(1, dt * TALK.k); S.pos.lerp(best.pos, k); S.quat.slerp(best.q, k); S.fov += (fov - S.fov) * k; }
+    // (ci/polish1: a re-score used to slide the pose a few % toward the new shot each re-pick — in a STRAIGHT line: a change of
+    //  side took seconds and went right past the pair, the lens beside the person at the door with her out of the picture.
+    //  Now the pose glides to its goal every frame (run), and a shot more than TALK.cut away is a cut, as a film would)
+    S.goal.copy(best.pos); S.goalQ.copy(best.q); S.goalFov = fov;
+    if (first || S.pos.distanceTo(best.pos) > TALK.cut) { S.pos.copy(best.pos); S.quat.copy(best.q); S.fov = fov; }
     return true;
 }
 
@@ -440,6 +446,7 @@ function run(env, camera, dt) {
             S.fresh = false;
         }
         if (!S.has) want = false;
+        else { const k = Math.min(1, dt * TALK.k); S.pos.lerp(S.goal, k); S.quat.slerp(S.goalQ, k); S.fov += (S.goalFov - S.fov) * k; }
     }
     S.want = want;
     // (the see-through tube holds the pair during a conversation even when no shot fits — a doorstep boxed in by a pine and
