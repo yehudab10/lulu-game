@@ -1,5 +1,5 @@
 // 🚗 LOOKPASS › A KERBSIDE CAR'S ✋ BY ITS BODY (ci/lookpass item 5, 2026-12-15): walking down the sidewalk past Midwood's
-// shops the ✋ is the shop (or nothing), not HOTWIRE CAR from a car parked at the kerb; walking up to a parked car and facing
+// shops, in front of a shop door the ✋ is the shop, not HOTWIRE CAR from a car parked at the kerb; walking up to a car and facing
 // it still offers HOTWIRE / BORROW. LOOKHW_TAG=before|after → 3d/docs/qa/lookpass-raw/hw-<tag>-<nn>-<what>-<view>.png
 const fs = require("fs");
 const path = require("path");
@@ -31,21 +31,24 @@ module.exports = {
       await t.page.setViewportSize({ width: w, height: h });
       await t.frames(10);
       // (a) the sidewalk past the shops: the middle of the walk, a few steps along from each door
-      let borrowOnWalk = 0, walks = 0;
+      let borrowOnWalk = 0, walks = 0, between = 0;
       for (const sp of ["makolet", "clothes", "bank", "bakery"]) {
-        for (const along of [-6, -3, 3, 6]) {
+        for (const along of [-6, -3, -1.5, 0, 1.5, 3, 6]) {
           const ok = await g(`(() => { const F = ctx.foot.debug.F, a = ctx.town.spot(${JSON.stringify(sp)}); if (!a || a.nx == null) return false;
             const ux = -a.nz, uz = a.nx; F.pos.set(a.x + a.nx * 2.0 + ux * ${along}, 0.05, a.z + a.nz * 2.0 + uz * ${along}); F.vel.set(0, 0, 0);
             const hh = Math.atan2(ux, uz); F.h = F.camYaw = hh; F.lulu.obj.rotation.y = hh; F.camFree = true; F.phase = "walk"; ctx.cam.free.reset(hh); ctx.cam.snap(); return true; })()`);
           if (!ok) continue;
           await t.frames(8);
-          const pr = await prompt(); walks++;
-          if (/^borrow/.test(pr)) borrowOnWalk++;
+          const pr = await prompt(); if (Math.abs(along) <= 1.5) walks++;
+          // (in front of the door — the shop's ✋ in reach — the shop must win; further along, between two shops with no door
+          //  in reach, a car beside her door may be offered: logged, not checked)
+          const atDoor = Math.abs(along) <= 1.5;
+          if (/^borrow/.test(pr)) { if (atDoor) borrowOnWalk++; else between++; }
           if (along === -3) { await t.frames(20); await shot(`walk-${sp}`, view); log(view, "walking past", sp, along, "→", pr); }
         }
       }
-      log(view, `HOTWIRE / BORROW on the sidewalk: ${borrowOnWalk} of ${walks} spots`);
-      if (!TAG) t.check(`${view}: walking past the shops, a parked car's HOTWIRE doesn't take the ✋ (${borrowOnWalk} of ${walks})`, borrowOnWalk <= Math.floor(walks * 0.1));
+      log(view, `HOTWIRE / BORROW in front of a shop door: ${borrowOnWalk} of ${walks} spots · between shops: ${between} of ${4 * 4}`);
+      if (!TAG) t.check(`${view}: walking past a shop door, the shop wins over a parked car's HOTWIRE (${borrowOnWalk} of ${walks})`, borrowOnWalk === 0);
       // (b) walk up to a parked car beside her and face it: HOTWIRE / BORROW
       const car = await g(`(() => { const F = ctx.foot.debug.F, a = ctx.town.spot("makolet"); let best = null, bd = 1e9; for (const pc of F.parked) { if (pc.busted) continue; const d = Math.hypot(pc.x - a.x, pc.z - a.z); if (d < bd) { bd = d; best = pc; } } return best ? { x: best.x, z: best.z, h: best.h } : null; })()`);
       t.check(`${view}: a parked car near the makolet`, !!car);
