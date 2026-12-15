@@ -1950,7 +1950,7 @@ const spotList = [];
  */
 const DOOR = { w: 1.6, inn: 1.6, out: 1.0 }, DOOR_FLOOR = 0.5, NEXT_TO = 1.2, AMBIENT = 2;      // (floor: someone within half their reach — the inspector at her door, a chat — still wins)
 /** How near a kerbside car's BODY she must be for its ✋ (m), facing it; right against it (PARKED_TOUCH) any way — ci/lookpass. */
-const PARKED_REACH = 1.4, PARKED_TOUCH = 0.5;
+const PARKED_REACH = 1.4, PARKED_TOUCH = 0.5, PARKED_ASIDE = 0.92;     // (ASIDE: not turned to it — beside its door, as a step off the kerb)
 /**
  * 🚶‍♀️ NO CUT (ci/doors stage 2): a PUBLIC door (a spot with `walkIn: { id, n? }` — id = its interior) is entered by
  * walking into the doorway: within ±WALKIN.w of the door's middle, past n (metres from the spot toward the door —
@@ -2040,6 +2040,7 @@ function interactables() {
             const tx = pc.x + fx * cl - fz * cw - p.x, tz = pc.z + fz * cl + fx * cw - p.z, tl = Math.hypot(tx, tz) || 1, y = F.lulu.obj.rotation.y;
             if ((tx * Math.sin(y) + tz * Math.cos(y)) / tl < 0.5) aside = 1;
         }
+        if (aside && bd > PARKED_ASIDE) continue;
         out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9 + aside, d: bd, aside: !!aside });
     }
     if (F.car && F.car.stub && ctx.traffic.cars.includes(F.car.stub)) {
