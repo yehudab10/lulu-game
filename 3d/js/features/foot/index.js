@@ -39,7 +39,7 @@ import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, lineBlock } from "./jump.js";
+import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
 const LULU_R = 0.32;
@@ -1369,6 +1369,15 @@ const clipCam = (tgt, dx, dy, dz, D) => {
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
     const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity);
     return lim < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? lim : { d: lim, noLift: r.noLift }) : r;
+};
+// (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
+clipCam.solidAt = (x, z) => camSolidAt(x, z);
+// (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
+clipCam.noSwing = tgt => {
+    const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
+    if (!a || a.nx == null || !a.w) return false;
+    const dx = tgt.x - a.x, dz = tgt.z - a.z, u = dx * -a.nz + dz * a.nx, n = dx * a.nx + dz * a.nz;
+    return Math.abs(u) < a.w / 2 + 3 && Math.abs(n) < (a.d || 24) / 2 + 4;
 };
 /** Gentle auto-follow: only while she walks roughly "up" (away from the camera) and the camera is already within ~40°
  *  of the road / street's direction — then it eases onto it, so walking along a bend keeps the road ahead. Pointing the
