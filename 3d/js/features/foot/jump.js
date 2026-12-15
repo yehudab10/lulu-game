@@ -184,7 +184,7 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
     //  clear of it — core/camera.js lets that one glide in instead of coming in at once)
-    let exitAt = Infinity, nCrown = 0;
+    let exitAt = Infinity, nCrown = 0, crane = false;
     const T = ctx.town, pl = T && T.active && T.plan;
     // (in a town the BLOCK outlines below are the houses' real front line — the ring of circles round a block stands
     //  ~1 m out in front of it, and hugging a wall the camera behind her kept catching those)
@@ -267,7 +267,7 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                 //  driveway — the lens 8 m out behind the house, the wall hiding her, the minivan filling the picture. The
                 //  houses' own circles (their fronts) still stop it on the way)
                 const tw = houseFront(F, tgt, wx, wz, h2, lim != null ? lim : tEnd, true);
-                if (tw < (lim != null ? lim : tEnd) && tw < best) lim = tw;
+                if (tw < (lim != null ? lim : tEnd) && tw < best) { lim = tw; crane = true; }
                 if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
                 continue;
             }
@@ -309,8 +309,11 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     //  past every tree of Ocean Parkway's malls. On foot and in a scene's shot the old rule stands.)
     const leaves = best < solid - 1e-6 ? (solid >= D ? D : Math.max(CAM_MIN, solid)) : null;
     // (under a tree, a camera pulled in close must not rise over her head — that's up into the leaves)
-    if (under) return leaves != null ? { d, noLift: true, leaves } : { d, noLift: true };
-    if (leaves != null) return { d, leaves };
+    if (under) { const o = leaves != null ? { d, noLift: true, leaves } : { d, noLift: true }; if (crane && d < D) o.crane = true; return o; }
+    if (leaves != null) return crane && d < D ? { d, leaves, crane: true } : { d, leaves };
+    // (ci/polish3: stopped close at a house's front over its driveway — the lens CRANES up and looks down past her
+    //  (core/camera.js orbit › crane): her whole body + the street ahead, not a shoulder-cam jammed against her)
+    if (crane && d < D) return { d, crane: true };
     return d < D && exitAt < Infinity ? { d, out: exitAt } : d;
 }
 /** How far a tree's leaves reach from its trunk (tree_round's canopy is ~2.2 m × its scale; the colliders don't carry the
