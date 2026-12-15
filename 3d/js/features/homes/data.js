@@ -25,7 +25,8 @@ export const KINDS = {
     plumber: { key: "homesDad", like: "dad", emoji: "🔧", see: 4.2, cone: 0.8, gain: 0.85, speed: 1.8, adult: true, caller: 9, nocall: true, h: 1.72,
         colors: { Top: "#1565C0", Bottom: "#1565C0", Shoes: "#4E342E", Kippah: "#1565C0" } },
     guest: { key: "homesMom", like: "mom", emoji: "🙋‍♀️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.62 },
-    guestM: { key: "homesDad", like: "dad", emoji: "🙋‍♂️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.72 },
+    guestM: { key: "homesDad", like: "dad", emoji: "🙋‍♂️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.72,
+        colors: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" } },          // (ci/polish3: a guest is dressed — the model alone is the towel look)
 };
 /** homes_dad is modelled in a towel: a dressed one (a scene's dad, Zeidy, the plumber) says "tie" where the towel was. */
 export const dressLine = (r, line) => (r && r.dressed !== false && /towel/i.test(line || "") && (r.kind === "dad" || r.K.like === "dad")
