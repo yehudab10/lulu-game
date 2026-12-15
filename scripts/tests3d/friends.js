@@ -308,7 +308,8 @@ async function body(t, pages) {
   await A.game(`${F}.remove(${JSON.stringify(await C.game(`${F}.me`))})`);
   await A.until(`${F}.debug().bell.bell !== ${JSON.stringify(bell0)} && ${F}.debug().bell.open`, "A: a new doorbell", 20000);
   await C.game(`${F}.check()`);
-  t.check("removed: C now sees A as not playing (the doorbell C knew is gone)", (await C.game(`${F}.list[0].presence`) || {}).on === false);
+  // (C has 👯 open: with the accounts server her list also learns of the removal within seconds — A is then gone from it)
+  t.check("removed: C now sees A as not playing, or not at all (the doorbell C knew is gone)", await C.game(`(() => { const f = ${F}.list.find(f => f.f === ${JSON.stringify(fA)}); return !f || (f.presence || {}).on === false; })()`));
   // B still finds A: A's next knock hands B the new doorbell
   await A.game(`${F}.check()`);
   await B.game(`${F}.check()`);
