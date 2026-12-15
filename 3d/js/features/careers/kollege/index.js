@@ -34,7 +34,8 @@ function enter(f) {
     const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     K.visits++;
     // (where the quad is, for the graduation: the town only answers spot() from close by — she is AT the gate now)
-    try { const T = ctx.town, sp = T && T.spot ? T.spot("college") : null; if (sp) gradDebug.GR.quad = { town: T.id, x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz }; } catch (e) { /* */ }
+    // (ci/polish4: the library's doors when the town has them — she walks out there, and the class gathers on its steps)
+    try { const T = ctx.town, dr = T && T.spot ? T.spot("collegeDoor") : null, sp = dr || (T && T.spot ? T.spot("college") : null); if (sp) gradDebug.GR.quad = { door: !!dr, town: T.id, x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz }; } catch (e) { /* */ }
     emit("stat", { id: "footInteriors", n: 1 });
     const exit = () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); };
     return reg.enter({ exit, door: ROOM_ID, from: "foot" });

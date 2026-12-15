@@ -507,7 +507,9 @@ export class Room {
           this.shareKey = !mine && (seedKey || inst != null) ? `${def.id || def.name}|${inst == null ? "" : inst}` : null; }
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
-            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });
+            // (ci/polish4: its PROMPT waits until she has stepped in — outArmed, as walking out does: coming through the door
+            //  "Leave the Kollege" stood over the controls hint at the bottom in the very first frame. ✋ still works there)
+            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave(), hush: rt => rt.outArmed === false });
         }
         { const m = roomMusic(def); if (m) A.setMusic(m); }          // (which room plays what: js/score.js › ROOM_MUSIC)
         // (the free camera starts behind her as she comes in through the door, at the pitch it had outside — ci/doors)
@@ -867,7 +869,8 @@ export class Room {
         } else if (P.back && !ctx.dialogOpen && !this.mode && !this.leaving && !this.asking) this.askLeave();
         // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
         //  safe's dial) takes B itself and closes, and the next B asks)
-        H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
+        // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
+        H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
         // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)

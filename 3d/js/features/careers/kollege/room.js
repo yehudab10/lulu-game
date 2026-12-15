@@ -15,7 +15,9 @@ export const ROOM_ID = "kollege";
 export const W = 12, D = 12, WALL = 3.7;
 /** Where things are (metres; the door on −z, the board on +z). */
 export const AT = {
-    door: { x: 0, z: -5.4 },
+    // (ci/polish4: the doorway is left of the middle, a step right of the Registrar's counter (outside her ✋) — at x 0 the Learning Lab's trampoline,
+    //  gate and rug stood right at the lens in every first frame; from here she looks up the rows at the board)
+    door: { x: -1.7, z: -5.4 }, inYaw: -0.4,
     registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
     seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
     rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
@@ -40,7 +42,9 @@ export const SEAT_Y = 0.02;
 function roomKit() {
     const g = new THREE.Group(); g.name = "KollegeRoomKit";
     const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(AT.door.x, 0, AT.door.z); g.add(d);
-    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(AT.door.x, 0, AT.door.z + 0.9); g.add(l);
+    // (ci/polish4: she comes in turned a little away from the Learning Lab — the camera behind her looks up the rows at the
+    //  board with the Registrar on the right; straight up the room the sideways lens still caught the trampoline + the gate)
+    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(AT.door.x, 0, AT.door.z + 0.9); l.rotation.y = AT.inYaw; g.add(l);
     return g;
 }
 models.kollege_roomkit = models.kollege_roomkit || roomKit();
