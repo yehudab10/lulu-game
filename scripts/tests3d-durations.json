@@ -164,6 +164,9 @@
    "slow": 239,
    "fast": 42
   },
+  "friendsui": {
+   "fast": 25
+  },
   "gadgets": {
    "fast": 5,
    "slow": 41
