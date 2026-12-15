@@ -2017,7 +2017,7 @@ function interactables() {
         if (pc.busted) continue;
         // (ci/lookpass: a kerbside car is in reach by its BODY, as her own car is — its 3.4 m circle round the middle covered
         //  the whole sidewalk, so walking past a shop the ✋ said HOTWIRE CAR instead of the shop she was looking at)
-        const D = (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);
+        const D = pc.kerb && (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);     // (only a town's kerbside cars: a lot car at JFK, a roadside one, as ever)
         if (!D) { consider("borrow", pc, VEH[pc.vtype].label, pc.x, pc.z, pc.vtype === "bus" ? 6.2 : 3.4); continue; }
         const fx = Math.sin(pc.h), fz = Math.cos(pc.h), dx = p.x - pc.x, dz = p.z - pc.z;
         const lon = dx * fx + dz * fz, lat = dx * -fz + dz * fx;
@@ -2032,7 +2032,10 @@ function interactables() {
             if ((tx * Math.sin(y) + tz * Math.cos(y)) / tl < 0.5) aside = 1;
         }
         if (aside && bd > PARKED_ASIDE) continue;
-        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9 + aside, d: bd, aside: !!aside });
+        // (ranked as it always was — by its middle, out of 3.4 m — so a swing, a chat, a usable she's at still wins over a car
+        //  beside her: the body reach above only takes cars AWAY from the ✋, never makes one stronger — ci/lookpass-hotwire3)
+        const dc = Math.hypot(dx, dz);
+        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: Math.max(bd / PARKED_REACH * 0.9, dc / 3.4) + aside, d: dc, aside: !!aside });
     }
     if (F.car && F.car.stub && ctx.traffic.cars.includes(F.car.stub)) {
         const c = F.car.stub;

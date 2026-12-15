@@ -979,6 +979,17 @@ function dockPrompt(slot) {
     slot.style.left = "auto"; slot.style.transform = "none";
     slot.style.right = Math.round(innerWidth - hr.left + 10) + "px";
     slot.style.bottom = Math.round(Math.max(8, innerHeight - hr.bottom + (hr.height - pill.offsetHeight) / 2)) + "px";
+    // (a short landscape phone: the town's WELCOME banner reaches down beside ✋ — then the pill drops level with the button's
+    //  foot, or, if that still touches it, stays in its own undocked place while the banner is up)
+    const bn = document.getElementById("banner");
+    if (bn && shownEl(bn)) {
+        const hit = () => { const a = pill.getBoundingClientRect(), c = bn.getBoundingClientRect(); return a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2; };
+        if (hit()) slot.style.bottom = Math.round(Math.max(8, innerHeight - hr.bottom)) + "px";
+        if (hit()) {         // (still in its way: undocked — the prompt's own place — for the few seconds the banner is up)
+            slot.style.left = slot.style.right = slot.style.bottom = slot.style.transform = ""; pill.style.maxWidth = pill.style.whiteSpace = pill.style.fontSize = "";
+            delete slot.dataset.dock; return;
+        }
+    }
     slot.dataset.dock = "1";
 }
 
