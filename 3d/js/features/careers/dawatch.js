@@ -46,8 +46,6 @@ function spawn(who, p, c) {
     const key = MODEL[side.cast] || "npcMan";
     return spawnPerson(models[key] ? key : "npcMan", { colors: side.colors || null });
 }
-/** The friend's picture: the front of the room from the gallery's aisle — both tables, the stand, the bench. */
-const SHOT = () => (innerWidth > innerHeight ? [[0, 2.5, 4.6], [0, 1.25, -2.6], 52] : [[0, 3.1, 6.4], [0, 1.3, -2.4], 64]);
 
 function watchDef() {
     const Q = new Map();        // who → { p }
@@ -96,7 +94,7 @@ function watchDef() {
             }
             for (const [who, q] of Q) if (!seen.has(who)) { try { q.p.obj.removeFromParent(); } catch (e) { /* */ } Q.delete(who); }
         },
-        shot: () => SHOT(),
+        // (the friend's picture is the courtroom's own wide view from the gallery: both tables, the stand, the bench)
         done() { end = true; clear(); prosHome(C); },
     };
 }
