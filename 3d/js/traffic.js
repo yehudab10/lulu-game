@@ -162,7 +162,8 @@ export class Traffic {
         }
         const p = this.road.point(c.s, c.d, this.tmp);
         const lane = (c.dTarget - c.d);
-        const yawOff = Math.atan2(lane > 0 ? 1.2 : lane < 0 ? -1.2 : 0, Math.max(c.speed, 1)) * (Math.abs(lane) > 0.05 ? 1 : 0);
+        // (≤ 12° off the road: slow — pulling round a stopped player — it was up to 50°, a skid; at speed it's ~3° either way)
+        const yawOff = THREE.MathUtils.clamp(Math.atan2(lane > 0 ? 1.2 : lane < 0 ? -1.2 : 0, Math.max(c.speed, 1)), -0.21, 0.21) * (Math.abs(lane) > 0.05 ? 1 : 0);
         c.x = p.x; c.z = p.z;
         // forward along travel; lane drift turns the nose a touch
         c.h = c.dir > 0 ? p.h - yawOff : p.h + Math.PI + yawOff;
