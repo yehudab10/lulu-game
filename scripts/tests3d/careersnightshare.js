@@ -64,7 +64,11 @@ async function body(t, guests) {
   await g(`(() => { ${D}.hire("judge"); ${NC}.force.cases = ["pie", "sock", "hedge"]; ${D}.law.LW.force.slow = 1; return true; })()`);
   t.check(`a sitting may start in a party's Free Roam (${await g(`${D}.blocked("judge")`)})`, !await g(`${D}.blocked("judge")`));
   await g(`(${D}.K.indoor = true, ${D}.start("judge"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.judge(__interiors.room, ${D}.ROLES.judge, {}), true)))`);
-  if (!await Hp.until(`ctx.state === "placesHearing" && ${NC}.beat === "walkin"`, "her sitting: the two sides walk in", 120000)) return;
+  if (!await Hp.until(`ctx.state === "placesHearing"`, "her sitting starts", 120000)) return;
+  // (her lines closed as she reads them; the two sides held mid-aisle while the friend looks)
+  await g(`(${NC}.force.hold = "walkin", true)`);
+  for (let i = 0; i < 150 && await g(`${NC}.beat`) !== "walkin"; i++) { await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen() && !m.isChoiceOpen()) { m.dialogFastForward(); m.closeDialog(); } return true; })`); await Promise.all([Hp.frames(10), B.frames(4)]); }
+  t.check("her sitting: the two sides walk in", await g(`${NC}.beat === "walkin"`));
   // the friend at the 2B doors
   let lab = "";
   for (let i = 0; i < 40; i++) { await Promise.all([Hp.frames(10), B.frames(10)]); lab = await B.game(`(() => { const h = __interiors.room.hots.find(x => x.id === "doors2b"); return typeof h.label === "function" ? h.label() : h.label; })()`); if (/Watch Night Court/.test(lab)) break; }
@@ -85,7 +89,8 @@ async function body(t, guests) {
   t.check("…and nothing of it is the friend's: no shift", await B.game(`!ctx.careers.onShift()`));
   if (SHOTS) { await Promise.all([Hp.frames(60), B.frames(60)]); await B.page.screenshot({ path: path.join(__dirname, "..", "..", "smoke-shots", "3d-careersnightshare-friend.png") }); }
   // she walks off the bench (skips the scene): the friend is back in the lobby
-  for (let i = 0; i < 60 && await g(`ctx.state === "placesHearing"`); i++) { await t.L(`import("./js/core/skip.js").then(m => (m.skipNow(), true))`); await Promise.all([Hp.frames(30), B.frames(30)]); }
+  await g(`(${NC}.force.hold = null, true)`);
+  for (let i = 0; i < 200 && await g(`ctx.state === "placesHearing"`); i++) { await t.L(`(() => { const b = document.querySelector("#dialog .opt"); if (b) { b.click(); b.click(); return true; } return import("./js/core/skip.js").then(m => (m.skipNow(), true)); })()`); await Promise.all([Hp.frames(30), B.frames(30)]); }
   t.check("her sitting ends (she leaves the courtroom)", !await g(`ctx.state === "placesHearing"`));
   t.check("…the friend is back in the courthouse lobby", await B.until(`ctx.state === "interior" && __interiors.room && __interiors.room.def.id === "courthouse"`, "the friend: back in the lobby", 60000));
 }
