@@ -44,7 +44,7 @@ export async function offer() {
             const list = R.listName(p);
             if (R.nameAnswer(S, p.id, text, false)) {
                 saveSoon(); emit("pets:named", { id: p.id, ok: false }); emit("pets:active", { pet: ctx.pets.active() });
-                H.toast(`That name can't be used. It's ${list} for now.`, "", { key: "petname" });
+                H.toast(`That name can't be used. It's ${list} for now.`, "", { key: "petname", prio: 2 });   // (the answer to HER name: never dropped as chatter — a street bubble just before had swallowed it)
             }
         }
     }
