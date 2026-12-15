@@ -23,7 +23,7 @@ module.exports = {
     if (await g(`__lulu3d.state`) !== "footRun") { await g(`(ctx.onegame.home(), true)`); await t.until(`__lulu3d.state === "footRun"`, "home on foot", 60000); }
     await g(`(ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`).catch(() => {});
     await t.frames(60);
-    const prompt = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.kind + ":" + String(pr.label).replace(/<[^>]+>/g, "").slice(0, 40) : "nothing"; })()`);
+    const prompt = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.kind + ":" + String(pr.label).replace(/<[^>]+>/g, "").slice(0, 40) + (pr.kind === "borrow" ? " [" + pr.ent.vtype + " " + pr.ent.key + " d" + (pr.d != null ? pr.d.toFixed(1) : "?") + "]" : "") : "nothing"; })()`);
     let n = 0;
     const shot = async (what, view) => { n++; if (TAG) { await t.L(`(window.__lulu3d && __lulu3d.realFrame && __lulu3d.realFrame(), true)`).catch(() => {}); await t.page.screenshot({ path: path.join(DIR, `hw-${TAG}-${String(n).padStart(2, "0")}-${what}-${view}.png`) }); } };
     for (const [w, h] of [[390, 844], [844, 390]]) {
@@ -35,7 +35,7 @@ module.exports = {
       for (const sp of ["makolet", "clothes", "bank", "bakery"]) {
         for (const along of [-6, -3, 3, 6]) {
           const ok = await g(`(() => { const F = ctx.foot.debug.F, a = ctx.town.spot(${JSON.stringify(sp)}); if (!a || a.nx == null) return false;
-            const ux = -a.nz, uz = a.nx; F.pos.set(a.x + a.nx * 3.2 + ux * ${along}, 0.05, a.z + a.nz * 3.2 + uz * ${along}); F.vel.set(0, 0, 0);
+            const ux = -a.nz, uz = a.nx; F.pos.set(a.x + a.nx * 2.0 + ux * ${along}, 0.05, a.z + a.nz * 2.0 + uz * ${along}); F.vel.set(0, 0, 0);
             const hh = Math.atan2(ux, uz); F.h = F.camYaw = hh; F.lulu.obj.rotation.y = hh; F.camFree = true; F.phase = "walk"; ctx.cam.free.reset(hh); ctx.cam.snap(); return true; })()`);
           if (!ok) continue;
           await t.frames(8);

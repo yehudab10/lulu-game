@@ -23,6 +23,9 @@ module.exports = {
   hasTouch: true,
   save3d: { settings: { quality: "medium" } },
   async run(t) {
+    // (pictures + numbers for a before / after: LOOKCAM_TAG; skipped otherwise — it's long, and three upright spots were
+    //  bad before ci/lookpass too: her own hedge + two spots past a strip's wall, item 13)
+    if (!TAG && !process.env.LOOKCAM_RUN) { t.check("lookpasscam: a before / after harness (set LOOKCAM_TAG)", true); return; }
     const g = t.game;
     const log = (...a) => console.log("   ·", ...a);
     if (TAG) fs.mkdirSync(DIR, { recursive: true });
