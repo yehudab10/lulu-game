@@ -6,8 +6,15 @@
 import * as THREE from "three";
 import { livePeople } from "./people.js";
 
-/** gone: m (flat) from the lens inside which a person is left out · near: m from her inside which they always stay. */
-export const LENS_FOLK = { gone: 1.3, near: 1.2 };
+/** gone: m (flat) from the lens inside which a person is left out · near: m from her inside which they always stay ·
+ *  prop: the same for a registered street prop (lensProp: the arcade cabinet, a notice board, a HELP WANTED board). */
+export const LENS_FOLK = { gone: 1.3, near: 1.2, prop: 1.7 };
+/** Street props that step out of the picture at the lens like a passer-by (never a shop's door or its sign — those
+ *  aren't registered). Weakly held: a prop thrown away with its town is gone from here too. */
+const PROPS = new Set();
+export function lensProp(obj) { if (obj) PROPS.add(typeof WeakRef === "function" ? new WeakRef(obj) : { deref: () => obj }); }
+const inScene = o => { let p = o; while (p.parent) p = p.parent; return !!p.isScene; };
+const out = (o) => o.traverse(m => { if (m.isMesh || m.isSkinnedMesh || m.isSprite) { HID.push([m, m.layers.mask]); m.layers.mask = 0; } });
 const HID = [], _v = new THREE.Vector3();      // [mesh, its layers mask] pairs left out this frame
 /** Put back last frame's, then (cam + her given) leave out this frame's. → how many are out. */
 export function lensFolk(cam, her) {
@@ -21,7 +28,16 @@ export function lensFolk(cam, her) {
         o.getWorldPosition(_v);
         if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.gone) continue;
         if (Math.hypot(_v.x - her.x, _v.z - her.z) < LENS_FOLK.near) continue;
-        o.traverse(m => { if (m.isMesh || m.isSkinnedMesh) { HID.push([m, m.layers.mask]); m.layers.mask = 0; } });
+        out(o);
+    }
+    for (const r of PROPS) {
+        const o = r.deref();
+        if (!o) { PROPS.delete(r); continue; }
+        if (!o.visible || !inScene(o)) continue;
+        o.getWorldPosition(_v);
+        if (Math.hypot(_v.x - cam.x, _v.z - cam.z) > LENS_FOLK.prop) continue;
+        if (Math.hypot(_v.x - her.x, _v.z - her.z) < LENS_FOLK.near) continue;
+        out(o);
     }
     return HID.length;
 }

@@ -87,6 +87,11 @@ export function* buildStrip(B, sp, counters) {
         const p = streetPoint(st, sp.from + u, sp.side * (st.front + 1.4), {});
         B.col(p.x, p.z, 1.25, "house");
     }
+    // (ci/lookpass item 13: …and its two ENDS + its BACK — the row was only solid along its front, so round a corner she
+    //  walked in behind the buildings, or into them, the camera left on the street side of a wall)
+    const depth = sp.depth || 13, ring = (u, d) => { const p = streetPoint(st, sp.from + u, sp.side * (st.front + d), {}); B.col(p.x, p.z, 1.25, "house"); };
+    for (let d = 1.4 + 2.1; d <= depth - 0.6; d += 2.1) { ring(0, d); ring(fr.len, d); }
+    for (let u = 0; u <= fr.len; u += 2.1) ring(u, depth - 0.6);
 }
 
 // ── the college quad ─────────────────────────────────────────────────────

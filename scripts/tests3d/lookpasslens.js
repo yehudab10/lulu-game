@@ -1,7 +1,7 @@
 // 👥 LOOKPASS › NOTHING AT THE LENS (ci/lookpass item 6, 2026-12-15): on foot outdoors a passer-by right at the camera
 // (City Hall's protesters) and a coin right at the lens (by the makolet) filled the screen. Now a person within 1.3 m of
 // the lens (not beside her) is left out of that frame, a coin within 1 m is gone (shrinking from 2.2 m). Never Lulu, never
-// a talk shot's pair. LOOKLENS_TAG=before|after → 3d/docs/qa/lookpass-raw/lens-<tag>-<nn>-<where>-<view>.png
+// a talk shot's pair. Street props too (the arcade cabinet by the pizza shop, a notice board, a HELP WANTED board). LOOKLENS_TAG=before|after → 3d/docs/qa/lookpass-raw/lens-<tag>-<nn>-<where>-<view>.png
 const fs = require("fs");
 const path = require("path");
 const TAG = process.env.LOOKLENS_TAG || "";
@@ -39,7 +39,7 @@ module.exports = {
     for (const [w, h] of [[390, 844], [844, 390]]) {
       const view = w < h ? "up" : "side";
       await t.page.setViewportSize({ width: w, height: h });
-      for (const [sp, out, along] of [["cityhall", 3.5, -3], ["makolet", 3.5, -3], ["makolet", 1.4, 0], ["bakery", 3.5, -3]]) {
+      for (const [sp, out, along] of [["cityhall", 3.5, -3], ["makolet", 3.5, -3], ["pizza", 1.4, -1.5], ["bakery", 3.5, -3]]) {
         if (!await stand(sp, out, along)) continue;
         await t.frames(60);
         // a passer-by stepping right past the lens (0.8 m in front of it, toward her) — as the protesters did at City Hall

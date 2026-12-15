@@ -14,6 +14,7 @@
 // built when the town is entered and disposed with it. Placed from ctx.town.spot(…) — never fixed coordinates
 // (towns move: ci/oneworld).
 import * as THREE from "three";
+import { lensProp } from "../../core/lensfolk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { input, glyph } from "../../input.js";
@@ -173,6 +174,7 @@ function build() {
         const tag = makeTag(P.kind === "arcade" ? "🕹️" : "📋");
         tag.position.set(x, 3.0, z);
         SP.group.add(obj, tag);
+        lensProp(obj);           // (ci/lookpass: right at the lens it steps out of the picture — it filled half an upright phone)
         // where she stands to use it: just in front of it
         SP.list.push({ kind: P.kind, nx, nz, name: P.name(T.id, key), x, z, fx: x + nx * 1.1, fz: z + nz * 1.1, obj, tag });
     }
