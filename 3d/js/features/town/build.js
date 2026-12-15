@@ -924,6 +924,8 @@ export function lotSpot(spot) {
     }
     return null;
 }
+/** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
+const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;
 /** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 function* placeFace(B, kind, fr, counters) {
     const { R, T, S, merge, place, sign, anchorAt, parkedCar, col } = B;
@@ -936,6 +938,13 @@ function* placeFace(B, kind, fr, counters) {
         const back = D.prot + D.d / 2;       // centre's distance in from the lot line
         const lotX = fr.ox + fr.ux * it.u, lotZ = fr.oz + fr.uz * it.u;
         const cx = lotX - fr.nx * back, cz = lotZ - fr.nz * back;
+        // (ci/lookpass: a SHOP's front is paved from its wall out to the sidewalk — the sidewalk's own concrete, in the same
+        //  merged mesh (no new draw call). Brooklyn's store rows stood on a band of lawn; houses keep their lawns)
+        if (PAVE_SHOPS.test((it.use && (models[it.use.key] ? it.use.key : it.use.fallback)) || it.key) && !B.def.paveToFronts) {
+            const h = D.w / 2 + 0.25, a = it.u - h, b = it.u + h, o = FRONT - WALK + 0.15;
+            const P = (u, d) => [fr.ox + fr.ux * u + fr.nx * d, fr.oz + fr.uz * u + fr.nz * d];
+            B.walks.push({ pts: [P(a, -0.2), P(b, -0.2), P(b, o), P(a, o)], y: 0.045, color: null });
+        }
         if (it.key === "van") {         // a minivan in the driveway, nose to the street
             const vx = lotX - fr.nx * 3.2, vz = lotZ - fr.nz * 3.2;
             parkedCar(vx, vz, fr.rot);
