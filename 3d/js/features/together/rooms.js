@@ -85,7 +85,15 @@ export function publicRoom() {
     const R = roomNow();
     if (!R || R.id === "home") return null;
     const o = R.rt.lulu.obj;
-    return { id: R.id, inst: R.inst, x: Math.round(o.position.x * 100), z: Math.round(o.position.z * 100), h: Math.round(wrap(o.rotation.y) * 100), bits: myBits(R.rt) };
+    return { id: R.id, inst: R.inst, x: Math.round(o.position.x * 100), z: Math.round(o.position.z * 100), h: Math.round(wrap(o.rotation.y) * 100), bits: myBits(R.rt), rc: castNow(R.rt) };
+}
+/** The people of the scene I'm in right now (`def.shareCast`), checked — or null. Friends get it as d.x.rc, everyone else
+ *  in the same public room as d.ic (multiplayer/net.js): strangers see her scene too (golden rule 11). */
+function castNow(rt) {
+    if (!rt.def.shareCast) return null;
+    let rc = null;
+    try { rc = validCast(rt.def.shareCast(rt)); } catch (e) { rc = null; }
+    return rc && rc.length ? rc : null;
 }
 
 /** Pose bits of my Lulu in the room (what friends need to draw her like I see her). Bits 1–32 are the engine's; a room
@@ -240,6 +248,16 @@ export const STATS = { cast: 0, sentCast: 0 };
 const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 function turn(o, want, dt, rate = 10) { o.rotation.y += wrap(want - o.rotation.y) * Math.min(1, dt * rate); }
 
+/** A stranger's scene people, within the room's budget: the nearest strangers' scenes first, ≤ STRANGER_CAST puppets in
+ *  all (a full hall of strangers in class never costs more than a class or two). Recounted every frame from M.mates order. */
+const STRANGER_CAST = 10;
+function strangerCast(m, uid) {
+    const rows = validCast(m.mpCast);
+    if (!rows.length || m.leaving > 0) return null;
+    let used = 0;
+    for (const [k, o] of M.mates) { if (k === uid) break; if (o.mpView && o.castMap) used += o.castMap.size; }
+    return rows.slice(0, Math.max(0, STRANGER_CAST - used));
+}
 function clearMates() { for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
 
 /** Per frame (features/together's rAF). */
@@ -257,9 +275,7 @@ export function tick(dt) {
             const k = _a.join("|");
             if (k !== M.sent) { M.sent = k; ctx.party.setX("in", _a.slice()); }
             // (…and the cast of the scene I'm in, if this room stages one)
-            let rc = null;
-            if (R.rt.def.shareCast) { try { rc = validCast(R.rt.def.shareCast(R.rt)); } catch (e) { rc = null; } }
-            const ck = rc && rc.length ? JSON.stringify(rc) : "";
+            const rc = castNow(R.rt), ck = rc ? JSON.stringify(rc) : "";
             if (ck !== (M.sentCast || "")) { M.sentCast = ck; ctx.party.setX("rc", ck ? rc : null); if (ck) STATS.sentCast++; }
         }
     } else if (M.sent) { M.sent = null; M.sentCast = ""; if (ctx.party && ctx.party.setX) { ctx.party.setX("in", null); ctx.party.setX("rc", null); } }
@@ -285,6 +301,7 @@ export function tick(dt) {
             }
             m.push(p.in);
             m.mpView = view;
+            m.mpCast = p.ic || null;
         }
     }
     if (party) for (const uid of friends()) {
@@ -307,7 +324,9 @@ export function tick(dt) {
     for (const [uid, m] of M.mates) {
         if (!here.has(uid) && !m.leaving) { m.leaving = 1.6; emit("together:out", { uid, room: R.id }); }
         m.update(dt, m.mpView || (ctx.party && ctx.party.peer(uid)));
-        if (!m.mpView) { const pp = ctx.party && ctx.party.peer(uid); try { m.syncCast(pp && pp.x ? pp.x.rc : null, dt); } catch (e) { /* a friend's scene never breaks my room */ } }
+        // (the people of the scene she's in: a friend's from the party extras, a stranger's from d.ic — capped per room)
+        const pp = m.mpView ? null : ctx.party && ctx.party.peer(uid), rc = m.mpView ? strangerCast(m, uid) : pp && pp.x ? pp.x.rc : null;
+        try { m.syncCast(rc, dt); } catch (e) { /* another player's scene never breaks my room */ }
         if (m.gone) { m.dispose(); M.mates.delete(uid); }
     }
 }

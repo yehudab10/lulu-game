@@ -5244,8 +5244,10 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   8 walking) — it rides in her party extras as `d.x.rc` (ids + poses, never looks or lines) — and `castOf(who)` →
   `{ key, colors, scale }` so a friend's copy of the room can draw each as a puppet. The Kollege does both from
   `rec.castId` on a room person (`prof:<id>`, `bt:<child>:<kid|mom|dad|sib>`; `room.js › CAST_LOOKS`); a new scene only
-  sets `castId` + registers its look. The Kollege is in `SHARED` (one hall per town). Friends in a party only: strangers
-  in the public room see her, not her scene's people. Test `careersshare` (two pages).
+  sets `castId` + registers its look. The Kollege is in `SHARED` (one hall per town). Strangers in the same public room
+  see the scene too: the same rows ride beside her `d.in` as `d.ic` (multiplayer/net.js › `validIc`: ≤ 8 rows, a safe id,
+  whole numbers), drawn within `STRANGER_CAST` (10 puppets a room, nearest-first by arrival). No server change (the relay
+  passes `d` through, 2 KB a frame). Tests `careersshare` (friends) + `careersstranger` (strangers), two pages each.
 - **The skills corner + the `dummy` class kind** (`room.js › AT.dummy / AT.dial`, `klass.js`): Mr. Felt is room furniture (a
   group of capsules between joint points, `rt.data.dummy`), with a hidden cuff the class moves to one of `rt.data.cuffAt`'s
   places, and two canvases on a stand (`rt.data.dial`, `rt.data.chart`; `dialTo` → `dialV` eased by `tickRoom`). A class row
