@@ -140,10 +140,12 @@ function dress(H) {
     const tall = o => { try { _box.setFromObject(o); return _box.max.y - _box.min.y > 1.3; } catch (e) { return true; } };
     (C.crowd || []).forEach(p => { if (!p.obj) return; const stay = p.obj.position.z > 5.5 && late < 4 && tall(p.obj); if (stay) late++; else keep(p.obj, "visible", false); });
     // a low light over the well: the two sides' faces read at their tables
-    const well = new THREE.PointLight("#FFD9A0", 3.2, 7, 1.5); well.position.set(0, 3.3, -1.4);
+    const well = new THREE.PointLight("#FFD9A0", 5.0, 8, 1.4); well.position.set(0, 3.3, -1.4);
+    // (…and one over the bar, where they stand for the ruling: the carpet there reads as blue carpet, not a void)
+    const barL = new THREE.PointLight("#FFE0B0", 3.6, 6, 1.3); barL.position.set(0, 3.1, -3.4);
     // (…and a soft one over the gallery's aisle: the two of them walk in out of the dark, not as silhouettes)
     const aisle = new THREE.PointLight("#FFE2B8", 2.0, 8, 1.6); aisle.position.set(0, 3.3, 3.2);
-    const extra = [plate(), lamp(), well, aisle, ...pendants(C.room)];
+    const extra = [plate(), lamp(), well, barL, aisle, ...pendants(C.room)];
     for (const o of extra) { set.scene.add(o); H.extra.push(o); }       // (H.extra: the scene removes them itself)
     return () => { for (const f of undo.reverse()) try { f(); } catch (e) { /* */ } };
 }
