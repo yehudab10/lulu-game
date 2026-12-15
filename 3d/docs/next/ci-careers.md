@@ -294,6 +294,14 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 > degree (BCBA, nursing); the cop keeps the academy; farmer, clerk, mafia, guru: no school. THE TONE RULE: the jokes are on
 > the system, never on a child or a family; a child's "no" bends the session.
 
+> **2026-12-15 — THE DA'S OFFICE IS LANDED (ON)** (`roles/lawyer.js › SIDES`, `lawshift.js`, `dawatch.js`; `SWITCH.da`; tests
+> `careersda`, `careersdashare`; pictures `3d/docs/qa/careers-da-*`; lines `3d/docs/qa/careers-da-lines.md`). As built: from
+> rank 2 one calm pick at the clerk (defence / the DA / Not now), a switch free once a real week; the DA's own titles; a DA
+> shift = one of 6 NPC cases heard from the prosecution table (her picks argue FOR the charge; a win = a small sentence,
+> never jail; the defendant has the last word), the lawyer's pay bands inside the cap, a DA win counts toward the bench's
+> ten. Either side's hearing can now be watched by a friend from the 2B doors (rule 11). The pay line of a one-case shift
+> drops "1/1 …". Not yet: prosecuting a PLAYER (Player law), a DA envelope, the office door.
+
 ### 6.3 👩‍⚖️ Judge — Night Court (a new evening bench in each courthouse)
 
 - Courtroom 2B and Judge Pfeffer stay as they are; Judge Kessler keeps the Highway Traffic Court. Player judges sit in

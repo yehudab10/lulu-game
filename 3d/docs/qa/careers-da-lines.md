@@ -6,7 +6,7 @@ prosecutes the game's own people for small, silly charges — the same hearing i
 stands at the PROSECUTION table, the defendant sits at the defence table beside **Mr. Lefkowitz, for the defence** (an
 NPC lawyer), the defence calls a witness, she objects to the line that doesn't hold up, the judge rules.
 
-Never a player as the defendant (that's Player law, later). Behind `SWITCH.da` (OFF until GO).
+Never a player as the defendant (that's Player law, later). Behind `SWITCH.da` — ON since 2026-12-15.
 
 **Switching sides (my call):** free, at the same desk, but only once every **7 real days** (no coins: a cooldown is
 calmer than a fee, and a fee would be a sink nobody asked for). The first pick has no wait. Rank, service points, the
