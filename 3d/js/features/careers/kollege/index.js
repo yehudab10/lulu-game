@@ -46,7 +46,7 @@ function claim() {
     if (!id || !on_() || !SF || !SF.claim || !SF.fronts) return;
     const f = SF.fronts().find(x => x.landmark === "college");
     if (!f || K.claimed === f.id) return;
-    SF.claim(f.id, { label: "🎓 BROOKLYN KOLLEGE", enter: () => { const full = SF.fronts().find(x => x.id === f.id); return enter(full && full.door ? full : f); } });
+    SF.claim(f.id, { label: "🎓 BROOKLYN KOLLEGE", walkIn: { id: ROOM_ID }, enter: () => { const full = SF.fronts().find(x => x.id === f.id); return enter(full && full.door ? full : f); } });
     K.claimed = f.id;
 }
 on("town:enter", () => setTimeout(claim, 0));

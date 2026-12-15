@@ -87,6 +87,7 @@ function nearFront() {
     }
     // (walking up to an open shop: its room starts loading now, so the step through is short)
     if (F.near && stateOf(F.near) === "open") { const reg = ctx.interiors && ctx.interiors[ROOM_ID]; if (reg && reg.warm) reg.warm(); }
+    else if (F.near && stateOf(F.near) === "claimed") { const w = claimWalkIn(F.near), reg = w && ctx.interiors && ctx.interiors[w.id]; if (reg && reg.warm) reg.warm(); }
     return F.near;
 }
 const doorOf = f => f && f.door ? { x: f.door.x, z: f.door.z, nx: f.nx, nz: f.nz, ux: f.ux, uz: f.uz, len: f.w } : null;
@@ -127,11 +128,19 @@ export function enter(f) {
     const exit = () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); };
     return reg.enter({ exit, door: ROOM_ID, from: "foot" });
 }
+// (a claimed front whose claim names its room — `claim(id, { walkIn: { id } })`, e.g. the Kollege's hall — is walked into
+//  like an open shop: no ✋ needed; a claim without one keeps the ✋ only)
+function claimWalkIn(f) { const c = f && F.claims.get(f.id); return c && c.walkIn && c.walkIn.id ? c.walkIn : null; }
 const doorSpot = {
     r: 2.6, short: "SHOP",
     pos() { const f = nearFront(); return f ? doorOf(f) : null; },
-    get door() { const f = F.near; return !!f && stateOf(f) === "open"; },
-    get walkIn() { const f = F.near; return f && stateOf(f) === "open" && !hunted() ? { id: ROOM_ID } : null; },
+    get door() { const f = F.near, s = f && stateOf(f); return !!f && (s === "open" || (s === "claimed" && !!claimWalkIn(f))); },
+    get walkIn() {
+        const f = F.near, s = f && stateOf(f);
+        if (!f || hunted()) return null;
+        if (s === "open") return { id: ROOM_ID };
+        return s === "claimed" ? claimWalkIn(f) : null;
+    },
     label: () => label(F.near),
     act: () => act(F.near),
 };
