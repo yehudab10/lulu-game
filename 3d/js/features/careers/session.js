@@ -88,7 +88,17 @@ export function gameProps(rt, game, x, z) {
     return g;
 }
 /** The room's tick: stars rise and fade; a child on the trampoline bounces. (kollege/index.js calls it.) */
+/** ci/polish4: the five-year-old's build (broader than the kid figure scaled down evenly, a bigger head) — applied to
+ *  whatever figure he is right now (a figure can be swapped for its finished model after it spawned). */
+export function kidBuild(rec) {
+    const o = rec && rec.p && rec.p.obj;
+    if (!o || o.userData.p4kid === o.uuid) return;
+    o.scale.set(0.98, 0.82, 0.98);
+    const hd = rec.p.limbs && rec.p.limbs.Head; if (hd) hd.scale.multiplyScalar(1.18);
+    o.userData.p4kid = o.uuid;
+}
 export function tickLab(rt, dt) {
+    for (const id of ["btKid", "bcKid"]) if (rt.byId && rt.byId[id]) kidBuild(rt.byId[id]);
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
@@ -151,7 +161,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
         // (ci/polish4: a five-year-old, not a stick — the kid figure scaled down evenly came out thin: broader at the same
         //  height, a bigger head)
-        try { kid.p.obj.scale.set(0.98, 0.82, 0.98); const hd = kid.p.limbs && kid.p.limbs.Head; if (hd) hd.scale.multiplyScalar(1.18); } catch (e) { /* */ }
+        try { kidBuild(kid); } catch (e) { /* */ }
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
         try { parent.p.obj.userData.portraitHide = [rt.data.catalogue]; } catch (e) { /* */ }      // (her small picture: the wall, not the catalogue's small print)
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
@@ -322,6 +332,22 @@ INDOOR[ID] = async function session(rt, r, o) {
 // Mrs. Adler while the tally and the note are done (pointer-events: none — it is part of the scene, like a held prop).
 const CLIP = { el: null, st: null };
 function wrap(g, text, x, y, w, lh) { let line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
+/** Her handwriting on the three ruled lines: the hand gets smaller until it fits them (never runs off the page). */
+function penNote(g, text, x, y, w, PEN) {
+    g.fillStyle = PEN;
+    for (const px of [25, 23, 21, 19, 17]) {
+        g.font = `italic 600 ${px}px Georgia, 'Times New Roman', serif`;
+        let n = 1, line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { n++; line = word; } else line = t; }
+        if (n <= 3 || px === 17) break;
+    }
+    wrap(g, text, x, y, w, 34);
+}
+/** Mrs. Adler's tick + initials, up on the right of the "Note:" / "Goal:" heading — clear of the writing under it. */
+function tickMark(g, tick, xr, y) {
+    g.strokeStyle = tick === "well" ? "#2E7D32" : tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round";
+    g.beginPath(); g.moveTo(xr - 64, y + 2); g.lineTo(xr - 44, y + 22); g.lineTo(xr - 6, y - 26); g.stroke();
+    g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.textAlign = "right"; g.fillText("M. Adler", xr - 74, y + 8); g.textAlign = "left";
+}
 function drawClip(st) {
     const cv = CLIP.el, g = cv.getContext("2d"), W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
@@ -343,8 +369,8 @@ function drawClip(st) {
         for (const t of st.saw.slice(0, 2)) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 6, y, 5, 0, Math.PI * 2); g.fill(); g.fillStyle = "#4E463D"; y = wrap(g, t, x0 + 20, y, w - 20, 27) + 10; }
         y += 10; g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 14;
         g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
-        if (st.note) { g.fillStyle = PEN; g.font = "italic 600 25px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 18, w - 4, 34); }
-        if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+        if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
+        if (st.tick) tickMark(g, st.tick, x0 + w, y - 14);
         return;
     }
     // (ci/polish4: no paragraph of the plan here — who, the tally in a big box, her note; bigger type)
@@ -369,8 +395,8 @@ function drawClip(st) {
     // the note: ruled lines, her handwriting
     g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Note:", x0, y); y += 14;
     g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
-    if (st.note) { g.fillStyle = PEN; g.font = "italic 600 25px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 18, w - 4, 34); }
-    if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+    if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
+    if (st.tick) tickMark(g, st.tick, x0 + w, y - 14);
 }
 /** Where the sheet sits (ci/polish4): a card in the MIDDLE of the picture, above the dialogue box, the room dimmed behind
  *  it — beside Mrs. Adler it came up over her head and shoulder. */

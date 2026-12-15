@@ -20,7 +20,7 @@ import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
 import { AT, CAST_LOOKS } from "./kollege/room.js";
 import { MATES } from "./kollege/data.js";
 import { KL, SHOTS, shot } from "./kollege/klass.js";
-import { SE, star, gameProps, walk, gone, clip } from "./session.js";
+import { SE, star, gameProps, walk, gone, clip, kidBuild } from "./session.js";
 
 const ID = "bcba";
 export const BW = { on: false, beat: "", last: null, force: {}, stats: { days: 0 } };
@@ -97,7 +97,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         const ch = pickOf(r.chair, dice), mi = Math.max(0, MATES.findIndex(m => m.who === ch.tech)), M = MATES[mi];
         const st = kidD.stage || {};
         const kid = rt.person("bcKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: st.colors || null, scale: 0.82, faceLulu: false, collide: false });
-        try { kid.p.obj.scale.set(0.98, 0.82, 0.98); const hd = kid.p.limbs && kid.p.limbs.Head; if (hd) hd.scale.multiplyScalar(1.18); } catch (e) { /* */ }      // (the same five-year-old as the session's)
+        try { kidBuild(kid); } catch (e) { /* */ }      // (the same five-year-old as the session's)
         const tech = rt.person("bcTech", MODEL[M.cast] || MODEL.man, { x: -0.3, z: -4.9, ry: Math.PI / 2 }, { name: M.who, colors: M.colors, faceLulu: false, collide: false });
         kid.castId = `bt:${kidD.id}:kid`; tech.castId = `mate:${mi}`;
         cast.push(kid, tech);
