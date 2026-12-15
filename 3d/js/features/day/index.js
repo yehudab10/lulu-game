@@ -297,7 +297,14 @@ function beaconTick(dt) {
     b.position.set(t.x, 0, t.z);
     const k = 1 + Math.sin(ctx.time * 3) * 0.06;
     b.children[1].scale.set(k, k, k);
+    // (ci/lookpass: the column is for finding the place from down the street — up close it fades to a whisper and the ring
+    //  on the ground says "here": at the shop it stood as a washed-out yellow slab over the door, worst at night on HIGH)
+    const cp = ctx.camera && ctx.camera.position, cd = cp ? Math.hypot(cp.x - t.x, cp.z - t.z) : 99;
+    b.children[0].material.opacity = BEAM.op * (BEAM.min + (1 - BEAM.min) * smooth01((cd - BEAM.near) / (BEAM.far - BEAM.near)));
 }
+/** The day's beam: its opacity far off; from `far` m (the camera's distance to it) in to `near` m it fades to `min` of that. */
+export const BEAM = { op: 0.32, near: 9, far: 28, min: 0.12 };
+const smooth01 = x => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 // ── home for dinner: the day's ending ────────────────────────────────────
 function homeTick(dt) {

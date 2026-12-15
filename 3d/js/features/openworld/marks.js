@@ -7,12 +7,15 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 
-const VERT = `varying vec2 vUv;
-void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const FRAG = `uniform vec3 color; uniform float time; uniform float alpha; varying vec2 vUv;
+// (ci/lookpass: vNear — how close the camera stands to the column's axis: up close the column fades to a whisper and the
+//  ring on the ground says "here"; from down the street it's the full column. At a shop door it was a washed-out slab.)
+const VERT = `varying vec2 vUv; varying float vNear;
+void main() { vUv = uv; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vNear = distance(cameraPosition.xz, c.xz);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const FRAG = `uniform vec3 color; uniform float time; uniform float alpha; varying vec2 vUv; varying float vNear;
 void main() {
   float h = vUv.y;
-  float a = pow(1.0 - h, 1.6) * (0.8 + 0.2 * sin(h * 40.0 - time * 3.0)) * alpha;
+  float a = pow(1.0 - h, 1.6) * (0.8 + 0.2 * sin(h * 40.0 - time * 3.0)) * alpha * mix(0.15, 1.0, smoothstep(9.0, 28.0, vNear));
   gl_FragColor = vec4(color * 1.3, a);
 }`;
 const BEACONS = 6;
