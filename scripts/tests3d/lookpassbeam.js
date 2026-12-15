@@ -39,12 +39,15 @@ module.exports = {
         const L = Math.hypot(best.ux, best.uz), ux = best.ux / L, uz = best.uz / L;
         // along that street, ${d} m from the beam, on the sidewalk on the beam's side
         const side = Math.sign((b.x - best.x) * -uz + (b.z - best.z) * ux) || 1, lat = side * (best.st.walk - 1);
-        const p = D.pt(best.st.name, best.a - ${d}, lat), x = o.x + p.x, z = o.z + p.z;
-        F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); const h = Math.atan2(b.x - x, b.z - z); F.h = F.camYaw = h; F.lulu.obj.rotation.y = h; F.camFree = true; F.phase = "walk";
+        let p = D.pt(best.st.name, best.a - ${d}, lat), x = o.x + p.x, z = o.z + p.z;
+        // (at the door: just past the beam, facing the shop — the camera behind her looks through the beam, as walking up does)
+        let face = null;
+        if (${d} < 10) { const vx = best.x - b.x, vz = best.z - b.z, vl = Math.hypot(vx, vz) || 1; x = b.x - vx / vl * 1.0; z = b.z - vz / vl * 1.0; face = Math.atan2(-vx, -vz); }
+        F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); const h = face != null ? face : Math.atan2(b.x - x, b.z - z); F.h = F.camYaw = h; F.lulu.obj.rotation.y = h; F.camFree = true; F.phase = "walk";
         ctx.cam.free.reset(h); ctx.cam.free.pitch = ${d > 50 ? 0.12 : 0.29}; ctx.cam.snap(); return true; })()`);
       await t.frames(40);
     };
-    const shots = [["door", 3], ["40m", 40], ["110m", 110]];
+    const shots = [["door", 3], ["100m", 40], ["145m", 110]];
     let n = 0;
     for (const tod of ["noon", "night"]) {
       await g(`(ctx.atmos.debug.time(${JSON.stringify(tod)}), ctx.atmos.debug.freeze(true), ctx.atmos.debug.weather && ctx.atmos.debug.weather("clear", 0, true), true)`);
@@ -54,8 +57,8 @@ module.exports = {
         for (const [what, d] of shots) {
           await stand(d);
           const b = await beam(); n++;
-          log(tod, view, what, "opacity", b && b.op);
-          if (what === "110m") t.check(`${tod} ${view}: the beam is easy to see from ${d} m (opacity ≥ 0.3)`, b && b.op >= 0.3, JSON.stringify(b));
+          log(tod, view, what, "opacity", b && b.op, "camera", await g(`(() => { const p = ctx.camera.position, b = ${JSON.stringify(B)}; return Math.hypot(p.x - b.x, p.z - b.z).toFixed(1) + " m"; })()`));
+          if (what === "145m") t.check(`${tod} ${view}: the beam is easy to see from ${d} m (opacity ≥ 0.3)`, b && b.op >= 0.3, JSON.stringify(b));
           if (what === "door") t.check(`${tod} ${view}: the beam is faint at the door (opacity ≤ 0.1)`, b && b.op <= 0.1, JSON.stringify(b));
           if (TAG) { await t.L(`(window.__lulu3d && __lulu3d.realFrame && __lulu3d.realFrame(), true)`).catch(() => {}); await t.page.screenshot({ path: path.join(DIR, `beam-${TAG}-${String(n).padStart(2, "0")}-${tod}-${what}-${view}.png`) }); }
         }

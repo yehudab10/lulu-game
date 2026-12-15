@@ -15,7 +15,7 @@ void main() { vUv = uv; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; v
 const FRAG = `uniform vec3 color; uniform float time; uniform float alpha; varying vec2 vUv; varying float vNear;
 void main() {
   float h = vUv.y;
-  float a = pow(1.0 - h, 1.6) * (0.8 + 0.2 * sin(h * 40.0 - time * 3.0)) * alpha * mix(0.15, 1.0, smoothstep(9.0, 28.0, vNear));
+  float a = pow(1.0 - h, 1.6) * (0.8 + 0.2 * sin(h * 40.0 - time * 3.0)) * alpha * smoothstep(4.0, 28.0, vNear);
   gl_FragColor = vec4(color * 1.3, a);
 }`;
 const BEACONS = 6;
