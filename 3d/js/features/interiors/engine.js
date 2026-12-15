@@ -507,7 +507,9 @@ export class Room {
           this.shareKey = !mine && (seedKey || inst != null) ? `${def.id || def.name}|${inst == null ? "" : inst}` : null; }
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
-            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });
+            // (ci/polish4: its prompt waits until she has stepped in — outArmed, as walking out does: coming through the door
+            //  "Leave the Kollege" stood over the controls hint at the bottom in the very first frame)
+            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave(), enabled: rt => rt.outArmed !== false });
         }
         { const m = roomMusic(def); if (m) A.setMusic(m); }          // (which room plays what: js/score.js › ROOM_MUSIC)
         // (the free camera starts behind her as she comes in through the door, at the pitch it had outside — ci/doors)

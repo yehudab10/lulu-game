@@ -37,7 +37,16 @@ function first(key, pay, line) {
     saveSoon();
     addCoins(pay, "earn:first");
     emit("earn:first", { key, pay });
-    if (!ctx.skipping) H.toast(`${line} +${pay} 💰`, "gold", { prio: 3, key: "earn:first" });
+    // (ci/polish4: ONE title, then the toast — walking into a room, the "first time here" waited for nobody and sat beside
+    //  the room's name plaque at the top; it waits for the plaque to go, ≤ 7 s)
+    if (!ctx.skipping) {
+        const show = () => H.toast(`${line} +${pay} 💰`, "gold", { prio: 3, key: "earn:first" });
+        const up = () => { try { return !!(H.roomSignUp && H.roomSignUp()); } catch (e) { return false; } };
+        // (the plaque goes up a moment after interior:enter: look after ~0.7 s of drawn frames — ctx.time stands still in a
+        //  room — then until it's gone, ≤ ~7 s)
+        const f0 = ctx.frames || 0, wait = () => { const t = ((ctx.frames || 0) - f0) / 60; if (t < 0.7 && t >= 0) return setTimeout(wait, 100); if (!up() || t > 7 || t < 0) show(); else setTimeout(wait, 100); };
+        setTimeout(wait, 100);
+    }
     return pay;
 }
 
