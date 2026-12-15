@@ -944,7 +944,13 @@ export function tick(dt, me) {
 
 // debug: shrink the tag game in tests, inspect state
 /** A new session tag (features/friends: 🙈 appear offline / a block — the old tag told a friend which player was me). */
-export function newSid() { MP.sid = Math.random().toString(36).slice(2, 10).padEnd(8, "0"); return MP.sid; }
+// (the player she was is told to vanish first — one last "hidden" state under the OLD tag — or her old entry would stand
+//  on everyone's screen, name and all, until the "nothing heard for 6 s" rule let it go)
+export function newSid() {
+    if (sockOpen() && MP.lastD) send({ t: "s", d: Object.assign({}, MP.lastD, { w: ["~", 0, 0, 0] }) });
+    MP.sid = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    return MP.sid;
+}
 ctx.mpNet = { MP, connect, disconnect, switchRoom, sendEmote, raceStart, tagStart, noteRecord, newSid };
 
 WC.setBase(MP_URL ? String(MP_URL).replace(/^ws/, "http") : "");   // 🌍 worldclock.js talks to the same relay
