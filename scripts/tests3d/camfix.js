@@ -345,8 +345,8 @@ module.exports = {
         const ok = await g(`(() => { const h = ctx.homes.homes()[${i}], THREE = window.__THREE || null; const F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
         await t.frames(20);
         const at = await g(`(() => { const h = ctx.homes.homes()[${i}], v = { x: 0, y: 0, z: 0 }, P = []; ctx.scene.updateMatrixWorld(true);
-          ctx.scene.traverse(o => { if (!o.isMesh || !o.visible) return; const ms = [].concat(o.material); if (!ms.some(m => m && m.name === "Iron")) return; const g = o.geometry, A = g.attributes.position, e = o.matrixWorld.elements;
-            for (let j = 0; j < A.count; j++) { const x = A.getX(j), y = A.getY(j), z = A.getZ(j); const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+          ctx.scene.traverse(o => { if (!o.isMesh || !o.visible || o.isInstancedMesh) return; const g = o.geometry, A = g.attributes.position, Cc = g.attributes.color, e = o.matrixWorld.elements; if (!Cc) return;
+            for (let j = 0; j < A.count; j++) { if (Math.abs(Cc.getY(j) - 0.0185) > 0.003 || Math.abs(Cc.getZ(j) - 0.0222) > 0.003) continue; const x = A.getX(j), y = A.getY(j), z = A.getZ(j); const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
               if (Math.hypot(wx - h.ap.x, wz - h.ap.z) < 4.5 && wy > 0.5 && wy < 2.5) P.push([wx, wy, wz]); } });
           if (P.length < 4) return null; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
           const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = x1 - x0 > z1 - z0, nx = alongX ? 0 : 1, nz = alongX ? 1 : 0, sg = Math.sign((h.ap.x - cx) * nx + (h.ap.z - cz) * nz) || 1;
