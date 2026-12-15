@@ -349,6 +349,10 @@ module.exports = {
         await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(${i}))`);
         if (!await t.until(`__lulu3d.ctx.dialogOpen`, "someone answers", 20000)) continue;
         await t.frames(34);
+        // (the two-shot eases in: sampled mid-ease, the camera was half way between her shoulder and the shot and the
+        //  cover flaked — wait until its weight has held still for a dozen samples)
+        await g(`(window.__wS = { w: -1, n: 0 }, true)`);
+        await t.until(`(() => { const s = window.__wS, w = __lulu3d.ctx.talkcam.w; s.n = Math.abs(w - s.w) < 0.004 ? s.n + 1 : 0; s.w = w; return s.n >= 12; })()`, "the two-shot settled", 8000);
         if (process.env.CAMFIX_DUMP) console.log("   cands", JSON.stringify(await g(`ctx.talkcam.debug.c.slice(0, 12)`)), JSON.stringify(await g(`ctx.talkcam.stats`)));
         const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
         await pic(`knock-${view}-${k}`);
