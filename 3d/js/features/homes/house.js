@@ -4,7 +4,7 @@
 // Shabbos table, the kids' room) from the kit (homes_kit.glb); walls + floors are boxes sized here. The
 // residents are interiors people with an AI on top: a routine, a view cone on the floor (sneak mode) and a
 // "?"→"!" meter over their heads; once they SEE her, each kind reacts its own way (Bubbe's rolling pin, the
-// kid's foam blaster, Dad clutching his towel, the girl screaming the house awake, the dog barking it awake…)
+// kid's foam blaster, Dad clutching his bathrobe, the girl screaming the house awake, the dog barking it awake…)
 // and an adult heads for the wall phone to call it in. Lulu grabs household items off the furniture (or uses
 // her own: pepper spray, the horn, a disguise) and uses them on people — every item × resident has its own
 // cartoon reaction (data.js REACT). Crouch (D-pad ↓ / G / 🤫) to sneak: smaller cones, slower, and the couch
@@ -420,7 +420,7 @@ function build(rt) {
     const addRes = (id, kind, sp, opts = {}) => {
         const K = KINDS[kind];
         if (!K || !sp || !models[K.key]) return null;
-        const colors = opts.colors || (kind === "dad" ? (DAD_LOOK[dadLook] || null) : K.colors || null);
+        const colors = opts.colors || (kind === "dad" ? (DAD_LOOK[dadLook] || DAD_LOOK.dressed) : K.colors || null);
         const rec = rt.person(id, K.key, sp, { faceLulu: false, collide: !K.animal, r: K.animal ? 0.25 : 0.33, pose: sp.sit || sp.sleep ? { sit: true } : {}, name: opts.name || kind, colors });
         const res = { id, kind, K, rec, p: rec.p, name: opts.name || kind, meter: 0, state: "routine", t: 0, path: sp.path || null, pi: 0, wait: 1 + R() * 2,
             stun: 0, fx: null, friendly: hm.mode === "guest" || (hm.mode === "kid" && (kind === "boy" || kind === "girl")) || !!K.crowd || !!(sd.crowd && opts.extra),
@@ -482,7 +482,10 @@ function build(rt) {
     emit("homes:enter", { key: home.key, name: home.name, mode: hm.mode, via: hm.via, scene: sd.id || null });
 }
 /** What a dad wears in a scene (homes_dad is modelled in a towel — the break-in classic). */
-const DAD_LOOK = { dressed: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" }, pyjamas: { Top: "#90CAF9", Bottom: "#5C6BC0", Shoes: "#5C6BC0" }, towel: null };
+// (ci/polish3: the "towel" look — bath time — is a long BATHROBE over pyjamas now, the same blue flip-flops: the model alone
+//  is a bare chest + a towel, wrong for this game; never left uncoloured)
+export const DAD_LOOK = { dressed: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" }, pyjamas: { Top: "#90CAF9", Bottom: "#5C6BC0", Shoes: "#5C6BC0" },
+    towel: { Top: "#7B2D3A", Bottom: "#7B2D3A", Tights: "#5C6BC0", Shoes: "#4FC3F7" } };
 /** A line of the scene's chatter from someone who's home and calm. */
 const COSTUMES = [{ Top: "#E53935", Bottom: "#212121" }, { Top: "#FDD835", Bottom: "#1E88E5" }, { Top: "#8E24AA", Bottom: "#FFD54F" }, { Top: "#43A047", Bottom: "#43A047" },
     { Top: "#FB8C00", Bottom: "#5D4037" }, { Top: "#FFFFFF", Bottom: "#E91E63" }, { Top: "#00ACC1", Bottom: "#FFFFFF" }];
