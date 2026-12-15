@@ -199,7 +199,8 @@ module.exports = {
       await next();
       await t.until(`${GRP}.beat === "caps"`, "the caps go up", 30000);
       // (the caps are in the air for a moment: wait for the top of the throw, not a fixed number of frames)
-      await t.until(`(${GRP}.run.fly || []).some(f => f.c.position.y > 2.4)`, "a cap above their heads", 8000);
+      // (each cap leaves after its own small delay: wait for all five to be off the heads, then for one at the top)
+      await t.until(`(${GRP}.run.fly || []).length === 5 && ${GRP}.run.fly.every(f => f.t > 0.05) && ${GRP}.run.fly.some(f => f.c.position.y > 2.4)`, "five caps off, one above their heads", 8000);
       if (SHOTS) await t.frames(6);
       const Fl = await g(`${GR}.run.fly.map(f => +f.c.position.y.toFixed(1))`);
       t.check(`HATS: five caps in the air (${JSON.stringify(Fl)}), the diploma in her hand`, Fl.length === 5 && Fl.some(y => y > 2.4) && await g(`(() => { const d = ${GR}.run.dip; let o = d; while (o && o !== ctx.foot.obj) o = o.parent; return !!o; })()`));
