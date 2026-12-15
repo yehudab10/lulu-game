@@ -254,7 +254,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(`${head} ${done}/${total} calls · +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(`${head} ${done}/${total} ${r.L.unit || "calls"} · +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;

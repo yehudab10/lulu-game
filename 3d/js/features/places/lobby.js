@@ -35,6 +35,9 @@ export const lobbyDef = defineInterior({
         d.beepT = 0;
         // 🏛️ the lobby set-dressed (ci/roomdress): marble, mouldings, windows, the directory, security — lobby-set.js
         try { dressLobby(rt); } catch (e) { console.error("[places] lobby dress", e); }
+        // the clerk's glass is GLASS (the model's pane came through solid: from the lobby the clerk sat behind a pale
+        // wall, and a conversation at her desk had a slab down the middle of the picture)
+        try { set.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.name === "GlassCL" && !m.transparent) { m.transparent = true; m.opacity = 0.2; m.depthWrite = false; m.needsUpdate = true; } }); } catch (e) { /* */ }
         // ── people ──
         rt.person("clerk", "npcWoman", "clerk", { name: "The Clerk", colors: { Top: "#B0BEC5", Hair: "#424242" }, faceLulu: false, collide: false });
         rt.person("bailiff", "copPerson", "bailiff", { name: "The Bailiff", collide: false });

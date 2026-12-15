@@ -312,6 +312,7 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **Corruption:** an envelope from one side (power's envelope rules: the odds on the row, stored at hand-over); the
   Shmooze finds out → removed from the bench + BRIBERY.
 - **To players:** only when the player defendant CHOSE a player judge (§8.4).
+- **2026-12-15 — LANDED (ON).** As built: a Name Partner (or a Partner with Night Law) + 10 wins + A Macher + 14 clean days → the bench test (200) → Magistrate … Chief Judge of Night Court; a sitting = 3 NPC small claims (a question each, "Approach.", the ruling, the gavel); 12 claims, 3 seasonal by the real calendar; rank 5 paid as rank 4 (200–260); 2 sittings a day inside the 500 cap; the room is night whenever she sits (no game-clock gate); a friend in her party can watch from the 2B doors (`nightwatch.js`). Not yet: the envelope / BRIBERY path, ~30 claims + petty charges, player defendants (§8.4).
 
 ### 6.4 🩺 Nurse — Midwood General, St. Shloimy's, the Hatzalah Highway Station (absorbs roadmap 54)
 

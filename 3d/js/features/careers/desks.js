@@ -4,7 +4,8 @@
 // test), pass 2 of 3, one try a real day, passing kept forever. The nurse's licence comes 2 real days later unless she
 // has a reference (purpose's sem letter: false until purpose's stage 3e — guarded).
 // Wraps the desk ✋ of the room the role names (police › desk, hospital › reception) when she walks in: no edit there.
-import { ctx, on } from "../../core/ctx.js";
+import * as THREE from "three";
+import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
@@ -25,12 +26,51 @@ on("interior:enter", e => {
     }
 });
 
+// 🎬 A DESK WITH GLASS ON IT (the courthouse clerk's): the room's talk camera finds no clear side there — its two-shot
+// looked along the pane (a pale slab down the middle of the picture) with the hanging CLERK OF COURT board edge-on above
+// it. While this desk's conversation runs the picture is careers' own: sideways, from the open end of the counter IN the
+// pane's plane (the glass is a hairline, the board is above the frame); upright, from further back on her side (both of
+// them fit a narrow screen; the board reads as a sign). Both are turned a little to the lens, as on a stage. A post-step
+// after the room's cameras (a `hud` hook, like the clerk's window shot): nothing to put back but the clerk's facing.
+// (the frame: [out to the side, eye height, how far onto her side of the pane, look-at height, lens] upright / sideways —
+//  upright from higher, looking down: the ceiling's light fitting stays out of the top; sideways a little onto her side of
+//  the pane: the glass reads as glass, not a pale edge down the middle)
+export const DESK = { shot: null, at: { courthouse: { z: -2.005 } }, up: [5.2, 3.0, 0.8, 0.65, 44], wide: [3.1, 1.5, 0.35, 0.85, 44] };
+const _eye = new THREE.Vector3(), _at = new THREE.Vector3();
+const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+hook("hud", dt => {
+    const sh = DESK.shot;
+    if (!sh) return;
+    const rt = sh.rt, po = sh.p && sh.p.p && sh.p.p.obj, me = rt.lulu && rt.lulu.obj;
+    if (rt.disposed || ctx.state !== "interior" || !po || !me) { DESK.shot = null; return; }
+    const cam = (ctx.view && ctx.view.camera) || ctx.camera;
+    if (!cam) return;
+    const up = innerHeight > innerWidth, L = me.position, C = po.position, mx = (L.x + C.x) / 2, mz = (L.z + C.z) / 2;
+    const sx = mx < 0 ? 1 : -1, hers = Math.sign(L.z - sh.z) || 1;
+    const F = up ? DESK.up : DESK.wide;
+    _eye.set(mx + sx * F[0], F[1], sh.z + hers * F[2]); _at.set(mx, F[3], up ? mz : sh.z);      // (sideways looking a little down: the board stays above the frame, the faces above the box)
+    sh.k = Math.min(1, sh.k + dt * 2.4);
+    const e = sh.k * sh.k * (3 - 2 * sh.k);
+    if (e >= 1) cam.position.copy(_eye); else cam.position.lerp(_eye, e);
+    cam.lookAt(_at);
+    if (cam.isPerspectiveCamera) { const f = F[4]; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); } }
+    // each faces the other, cheated toward the lens
+    const turn = (o, to, max) => { const base = Math.atan2(to.x - o.position.x, to.z - o.position.z), lens = Math.atan2(_eye.x - o.position.x, _eye.z - o.position.z); o.rotation.y = base + Math.max(-max, Math.min(max, wrapPi(lens - base))) * e; };
+    turn(me, C, 0.7); turn(po, L, 0.65);
+});
+
 function wrap(h, r) {
     const orig = h.action;
     h._careers = r.id; h._roles = [r];
     h.action = async (rt, hh) => {
         if (!live(r.stage || 1)) return orig(rt, hh);
         const o = { person: h.who ? rt.byId[h.who] : null, emoji: r.icon, color: r.color };
+        const cfg = DESK.at[rt.def && rt.def.id], po = o.person && o.person.p && o.person.p.obj;
+        const shot = cfg && po && !DESK.shot ? (DESK.shot = { rt, p: o.person, z: cfg.z, k: 0, ry: po.rotation.y }) : null;
+        try { return await desk(rt, hh, o); }
+        finally { if (shot) { if (DESK.shot === shot) DESK.shot = null; try { if (!rt.disposed) po.rotation.y = shot.ry; } catch (e) { /* */ } } }
+    };
+    async function desk(rt, hh, o) {
         for (let n = 0; n < 8; n++) {
             // one row per role this desk hires for (the first is the desk's own; another shows once it is hers, or in reach)
             const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
@@ -48,7 +88,12 @@ function wrap(h, r) {
 function inReach(r) {
     const need = r.need || {}, s = S();
     if (need.sessions && !s.roles.bt && !(s.school && s.school.certs && s.school.certs.abaCert)) return false;      // (the BCBA: only someone already in the field is offered the exam)
-    if (need.lawyerRank) { const a = s.roles.lawyer, p = s.past.lawyer; if (!((a && a.rank >= need.lawyerRank) || (p && p.rank >= need.lawyerRank))) return false; }
+    if (need.lawyerRank) {
+        // (a degree can stand in for a rank: with the Kollege's Night Law the bench takes a Partner — `need.lawyerRankWith`)
+        const W = need.lawyerRankWith, min = W && s.school && s.school.certs && s.school.certs[W.cert] ? W.rank : need.lawyerRank;
+        const a = s.roles.lawyer, p = s.past.lawyer;
+        if (!((a && a.rank >= min) || (p && p.rank >= min))) return false;
+    }
     return true;
 }
 const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
@@ -66,7 +111,7 @@ async function business(rt, r, o) {
     if (rec) {
         const sh = s.shift;
         if (sh && sh.role === r.id) {
-            const i = await rt.choose(who, sh.back ? "All done? Clock out here." : `${sh.res.length} of ${sh.calls.length} calls done. Clock out now? You're paid for what's done.`, ["🏁 Clock out", "Not now"], o);
+            const i = await rt.choose(who, sh.back ? "All done? Clock out here." : `${sh.res.length} of ${sh.calls.length} ${r.L.unit || "calls"} done. Clock out now? You're paid for what's done.`, ["🏁 Clock out", "Not now"], o);
             if (i === 0) { endShift(sh.back ? "done" : "walked"); return false; }
             return true;
         }
