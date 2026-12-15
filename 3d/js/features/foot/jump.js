@@ -159,7 +159,7 @@ function openAt(pl, r, x, z) {
 /** Where the line from `tgt` first meets a town house's own collider circle before `lim` (→ lim when none): her side of
  *  the front wall. Never nearer than FRONT_MIN — she still fits in the picture. */
 const FRONT_MIN = 0.9;
-function houseFront(F, tgt, dx, dz, h2, lim) {
+function houseFront(F, tgt, dx, dz, h2, lim, skipIn = false) {
     let best = lim;
     for (const ch of ctx.world.activeChunks()) {
         if (Math.abs(ch.s0 + 100 - F.s) > 220) continue;
@@ -168,7 +168,7 @@ function houseFront(F, tgt, dx, dz, h2, lim) {
             const ox = tgt.x - c.x, oz = tgt.z - c.z, b = ox * dx + oz * dz;
             if (b >= 0) continue;
             const R = c.r + 0.05, cc = ox * ox + oz * oz - R * R;
-            if (cc <= 0) return Math.min(lim, FRONT_MIN);          // (she stands inside the ring: the wall is right there)
+            if (cc <= 0) { if (skipIn) continue; return Math.min(lim, FRONT_MIN); }          // (she stands inside the ring: the wall is right there)
             const disc = b * b - h2 * cc;
             if (disc <= 0) continue;
             const t = (-b - Math.sqrt(disc)) / h2;
@@ -184,7 +184,7 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
     //  clear of it — core/camera.js lets that one glide in instead of coming in at once)
-    let exitAt = Infinity, nCrown = 0;
+    let exitAt = Infinity, nCrown = 0, crane = false;
     const T = ctx.town, pl = T && T.active && T.plan;
     // (in a town the BLOCK outlines below are the houses' real front line — the ring of circles round a block stands
     //  ~1 m out in front of it, and hugging a wall the camera behind her kept catching those)
@@ -262,6 +262,12 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             if (openAt(pl, r, tgt.x + wx * t0, tgt.z + wz * t0)) {
                 let lim = null;
                 for (let t = t0 + 0.3; t < tEnd; t += 0.3) if (!openAt(pl, r, tgt.x + wx * t, tgt.z + wz * t)) { lim = Math.max(CAM_MIN, t - 0.3); break; }
+                // (ci/polish3 — the lot is open, the house BESIDE it isn't: at a front door, the camera swung a little off
+                //  "back from the house" (lakewood:201:88), the line crossed the house's front corner and went on over its
+                //  driveway — the lens 8 m out behind the house, the wall hiding her, the minivan filling the picture. The
+                //  houses' own circles (their fronts) still stop it on the way)
+                const tw = houseFront(F, tgt, wx, wz, h2, lim != null ? lim : tEnd, true);
+                if (tw < (lim != null ? lim : tEnd) && tw < best) { lim = tw; crane = true; }
                 if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
                 continue;
             }
@@ -303,8 +309,11 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     //  past every tree of Ocean Parkway's malls. On foot and in a scene's shot the old rule stands.)
     const leaves = best < solid - 1e-6 ? (solid >= D ? D : Math.max(CAM_MIN, solid)) : null;
     // (under a tree, a camera pulled in close must not rise over her head — that's up into the leaves)
-    if (under) return leaves != null ? { d, noLift: true, leaves } : { d, noLift: true };
-    if (leaves != null) return { d, leaves };
+    if (under) { const o = leaves != null ? { d, noLift: true, leaves } : { d, noLift: true }; if (crane && d < D) o.crane = true; return o; }
+    if (leaves != null) return crane && d < D ? { d, leaves, crane: true } : { d, leaves };
+    // (ci/polish3: stopped close at a house's front over its driveway — the lens CRANES up and looks down past her
+    //  (core/camera.js orbit › crane): her whole body + the street ahead, not a shoulder-cam jammed against her)
+    if (crane && d < D) return { d, crane: true };
     return d < D && exitAt < Infinity ? { d, out: exitAt } : d;
 }
 /** How far a tree's leaves reach from its trunk (tree_round's canopy is ~2.2 m × its scale; the colliders don't carry the

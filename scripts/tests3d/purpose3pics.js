@@ -137,10 +137,10 @@ module.exports = {
       await t.frames(70); await shots("pa-package-in-the-suitcase", 4);
       await t.frames(260);
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semBracha"); rt.lulu.obj.position.set(h.x, 0, h.z + 0.6); rt.use(h); return true; })()`);
-      await t.frames(20); await shots("pb-bracha-asks", 4);
+      await t.frames(80); await shots("pb-bracha-asks", 4);          // (ci/polish3: the line typed out, not caught mid-word)
       await pickOpt(/From your mother/);
       await t.until(`!!(__lulu3d.ctx.dialogOpen)`, "her line", 20000);
-      await t.frames(14); await shots("pc-bracha-has-it", 4);
+      await t.frames(70); await shots("pc-bracha-has-it", 4);
       await closeAll(); await leave();
     });
 
@@ -159,7 +159,7 @@ module.exports = {
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semOffice"); rt.lulu.obj.position.set(h.x + 1.5, 0, h.z + 1.2); rt.use(h); return true; })()`);
       await pickOpt(/My graduation/);
       await t.until(`window.__lulu3d.ctx.purpose.debug.SEM.G.grad > 0`, "the reference is handed over", 40000);
-      await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95 && window.__interiors.room.data.pGradPeak === true`, "the page is up in her hands", 40000); await t.frames(5); await shots("sc-sem-reference", 1); await g(`(${Y}.X.pause = "hug", true)`); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${Y}.X.pause = "", true)`); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
+      await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95 && window.__interiors.room.data.pGradPeak === true`, "the page is up in her hands", 40000); await t.frames(3); await shots("sc-sem-reference", 1); await g(`(${Y}.X.pause = "hug", true)`); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${Y}.X.pause = "", true)`); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
       await closeAll(); await t.frames(30); await leave();
       await g(`(${D}.setRegion("us"), ${CD}.reset(), ${CD}.S.home = { il_halva: 1 }, true)`);
       await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => {} })), true)`);

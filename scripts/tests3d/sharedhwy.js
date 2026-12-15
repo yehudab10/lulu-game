@@ -108,6 +108,10 @@ async function body(t, pages) {
   // (the gates are down for ~16 s: call the train once a shared car is coming up in a lane she isn't in, so one reaches them)
   // (the crossing is BUILT first — its models load, however long that takes on this machine — and only then is its train
   //  put on the timetable, 9 s out: started before the load, a slow load ate the whole time the gates are down)
+  // (B steps over to the oncoming lane from here on: parked 30 m ahead in lane 1.75 with A in 5.25, the two of them closed
+  //  both lanes of that direction — a shared car can't pass either and queues behind them (it used to snap through A), so
+  //  none reached the train's gates / the toll / the steamroller)
+  await B.game(PLACE(2400 + LAP + 30, -1.75)); await B.game(PARK); await A.frames(60);
   const trainUp = await g(`(window.__trainT0 = Infinity, ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => window.__trainT0, rand: () => 0.3 }).then(r => !!r))`);
   await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
   await g(`(window.__trainT0 = ctx.worldClock.now() + 9000, true)`);
@@ -296,6 +300,13 @@ async function body(t, pages) {
   if (!held) { await g(PLACE(Math.round(await g(`ctx.car.s`)) + 1300, 5.25)); await g(PARK); held = await A.until(HELD, "A: a shared car holds back behind her", 90000); }
   const cr = await g(`window.__crashes.filter(e => e.shared)`);
   t.check("a shared car never rear-ends her: it holds back behind her (this screen)", held && !cr.length, JSON.stringify({ held, crashes: cr.slice(0, 3) }));
+  // (SHAREDHWY_PICS=<tag>: a strip from above — a shared car comes up behind her parked in her lane, eight frames, from low behind her)
+  if (process.env.SHAREDHWY_PICS && held) {
+    await g(`(() => { const r = window.__lulu3d.renderer; if (!window.__ovrWrap) { const o = r.render.bind(r); window.__ovrWrap = true; r.render = (sc, c) => { const V = window.__ovr; if (V && c === window.__lulu3d.ctx.camera) { c.position.set(V.x, V.y, V.z); c.lookAt(V.lx, V.ly, V.lz); c.updateMatrixWorld(); } o(sc, c); }; }
+      const s = ctx.car.s, R = ctx.world.road, p = R.point(s - 30, 3.5, {}), q = R.point(s + 12, 3.5, {}); window.__ovr = { x: p.x, y: 7, z: p.z, lx: q.x, ly: 0, lz: q.z }; return true; })()`);
+    for (let k = 0; k < 8; k++) { await A.frames(k ? 40 : 2); await t.shot(`pass-${process.env.SHAREDHWY_PICS}-${k}`); }
+    await g(`(window.__ovr = null, true)`);
+  }
   // ── STAGE B: what one does to the road, the other sees — one small event each ──
   // A stops a shared car near both of them (a cop-style pull-over: the same claim as flagging / ramming / stepping out)
   const n0 = await g(`({ sent: ${S}.sentN || 0, rel: ${S}.relN || 0 })`);

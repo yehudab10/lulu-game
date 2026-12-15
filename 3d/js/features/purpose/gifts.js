@@ -41,11 +41,11 @@ export async function handOver(rt, who, id, say) {
         await tw(d, 0.35, () => { });
         // out of her hands, into theirs
         d.carry = null;
-        const from = g.position.clone(), tx = P.position.x + (o.position.x - P.position.x) * 0.3, tz = P.position.z + (o.position.z - P.position.z) * 0.3, ty = rec.pose && rec.pose.sit ? 0.78 : 1.0;
+        const from = g.position.clone(), tx = P.position.x + (o.position.x - P.position.x) * 0.3, tz = P.position.z + (o.position.z - P.position.z) * 0.3, ty = rec.pose && rec.pose.sit ? 0.95 : 1.15;          // (ci/polish3: held UP at their chest, not low in a lap — the picture never showed what she gave)
         d.lift = 0.75;
         try { if (rec.p.act) rec.p.act("take"); } catch (e) { /* */ }
         beep(990, 0.08);
-        await tw(d, 0.45, k => { g.position.set(from.x + (tx - from.x) * k, from.y + (ty - from.y) * k + Math.sin(k * Math.PI) * 0.12, from.z + (tz - from.z) * k); d.lift = 0.75 * (1 - k); });
+        await tw(d, 0.45, k => { g.position.set(from.x + (tx - from.x) * k, from.y + (ty - from.y) * k + Math.sin(k * Math.PI) * 0.12, from.z + (tz - from.z) * k); g.scale.setScalar(0.3 + 0.12 * k); d.lift = 0.75 * (1 - k); });
         d.lift = 0; d.face = null;
         // (theirs now: it stays in their hands for the rest of the visit)
         P.attach(g);

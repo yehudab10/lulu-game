@@ -98,14 +98,23 @@ async function graduate(rt) {
         // (a wordless beat, staged from the side: the scroll passes over, she holds it up, confetti, Ima claps — THEN the words)
         // (the lens stands behind the menaheles' shoulder: Lulu and Ima side by side, facing us)
         const subj = { x: o.position.x - 0.45, z: o.position.z };
-        stageShot(rt, subj, { x: subj.x, z: subj.z + 1 }, { secs: 12, at: { x: mp.x + 1.25, z: mp.z - 0.35 }, height: 1.62, lookY: 1.12, lean: 0, land: 1 });
+        // (ci/polish3: the lens on the menaheles' side as before — Lulu's face and the page to it — but 2.3 m off her shoulder,
+        //  not 1.25: she's whole at the side of a sideways picture, out of the tall one; and a sideways phone no longer brings
+        //  it nearer (land 1.25): it put half her face at the edge of the picture)
+        stageShot(rt, subj, { x: subj.x, z: subj.z + 1 }, { secs: 12, at: { x: mp.x + 2.3, z: mp.z - 0.2 }, height: 1.62, lookY: 1.12, lean: 0, land: 1.25 });
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 0.9);
         beep(990, 0.08);
         await tw(d, 0.8, k => { sc.position.lerpVectors(from, to, k); sc.position.y += Math.sin(k * Math.PI) * 0.15; d.lift = 0.75 * k; });
         d.lift = 0; d.carry = sc; d.carryY = 1.22;          // (she holds it UP, its face to the room)
         rt.data.pGradPeak = true;
-        try { rt.burst(new THREE.Vector3(o.position.x - 0.3, 2.3, o.position.z - 0.5), ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], 40, 3.2, 0.07); } catch (e) { /* */ }
-        try { rt.burst(new THREE.Vector3(o.position.x, 2.2, o.position.z), ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], 26, 2.6, 0.06); } catch (e) { /* */ }
+        // (ci/polish3: confetti that READS — two bursts used to shoot up past the top of the picture and were gone in 0.9 s;
+        //  now a pop over their heads, then a shower drifting down round her and Ima for ~2.5 s, flakes big enough to see on
+        //  a phone. A picture test holding the beat (X.pause) keeps it falling)
+        const CONF = ["#B4D800", "#FF4F9A", "#FFD54F", "#4AA8FF"], cx = o.position.x - 0.35, cz = o.position.z - 0.2;
+        try { rt.burst(new THREE.Vector3(cx, 2.15, cz), CONF, 36, 1.4, 0.075, 2.4, 0.5, 1.6); } catch (e) { /* */ }
+        (async () => { for (let t = 0; (t < 2.5 || X.pause === "peak") && !rt.disposed; t += 0.1) {
+            try { rt.burst(new THREE.Vector3(cx + (Math.random() - 0.5) * 1.6, 2.3, cz + (Math.random() - 0.5) * 1.0), CONF, 3, 0.5, 0.07, 2.0, 0.15, 1.2); } catch (e) { break; }
+            await rt.wait(0.1); } })();
         beep(1320, 0.14);
         if (ima) { try { ima.p.act && ima.p.act("clap"); } catch (e) { /* */ } }
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 1.3);

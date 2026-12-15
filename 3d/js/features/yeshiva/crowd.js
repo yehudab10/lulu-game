@@ -81,11 +81,12 @@ export function buildCrowd(rt, V, { tables, fill, skip, standers, rnd, bookAt = 
     V.mem = mem;
     const nSit = mem.filter(m => m.kind === "sit").length, nStand = mem.length - nSit;
     // (a phone's triangles cost the same hidden or not: each extra only exists for the members that use it)
-    let nArm = 0, nPh = 0, nPg = 0;
-    for (const m of mem) { m.ai = m.kind === "stand" || m.act !== "learn" ? nArm++ : -1; m.pi = m.act === "phone" ? nPh++ : -1; m.gi = m.act === "turn" ? nPg++ : -1; }
+    // (so does a hat shrunk to nothing on a bare head — ci/polish1: a hat only for those who wear one, ~a quarter fewer)
+    let nArm = 0, nPh = 0, nPg = 0, nHat = 0;
+    for (const m of mem) { m.hi = m.hat ? nHat++ : -1; m.ai = m.kind === "stand" || m.act !== "learn" ? nArm++ : -1; m.pi = m.act === "phone" ? nPh++ : -1; m.gi = m.act === "turn" ? nPg++ : -1; }
     const mk = (geo, n, dyn = true) => { const im = new THREE.InstancedMesh(own(geo), own(VC()), Math.max(1, n)); im.count = n; if (dyn) im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; rt.add(im); return im; };
     const C = {
-        sit: mk(SIT(), nSit), stand: mk(STAND(), nStand), head: mk(HEAD(), mem.length), hat: mk(HAT(), mem.length),
+        sit: mk(SIT(), nSit), stand: mk(STAND(), nStand), head: mk(HEAD(), mem.length), hat: mk(HAT(), nHat),
         arm: mk(ARM(), nArm), book: mk(BOOK(), nSit, false), page: mk(PAGE(), nPg), phone: mk(PHONE(), nPh),
     };
     const tints = ["#ffffff", "#e9eef5", "#f3eee2", "#dfe7f0", "#ffffff"];
@@ -163,7 +164,7 @@ export function crowdUpdate(rt, V, dt, force = false) {
         E.set(m.pit, m.yaw, 0, "YXZ"); Q.setFromEuler(E);
         P.set(m.x + fx * lean2, hy + 0.08 * m.look, m.z + fz * lean2);
         M.compose(P, Q, S1); C.head.setMatrixAt(i, M);
-        if (m.hat) C.hat.setMatrixAt(i, M); else { M.compose(P, Q, S0); C.hat.setMatrixAt(i, M); }
+        if (m.hi >= 0) C.hat.setMatrixAt(m.hi, M);
         // the right arm: from the shoulder, swung forward by `arm` (0 down … 2.4 up to the mouth / waving)
         const sy = sit ? 0.98 : 1.38, rx = Math.cos(bodyYaw), rz = -Math.sin(bodyYaw);
         E.set(-m.arm, bodyYaw, 0, "YXZ"); Q.setFromEuler(E);

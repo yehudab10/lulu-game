@@ -316,7 +316,9 @@ module.exports = {
           hits.sort((a, b) => a.distance - b.distance);
           for (const h of hits) { const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
             if (D - h.distance < near) continue;      // (their own doorway — the jamb, the open door leaf, the stoop's sides — right by them: framing, not in the way)
-            if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6)) continue;
+            // (life's puffs — breath, chimney smoke, steam: soft see-through particles, drawn camera-facing in the shader, so a
+            //  ray meets their flat CPU quads where nothing solid is; in the cold months the person at the door breathes them)
+            if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6) || x.name === "lifePuffs") continue;
             let vis = true; for (let q = x; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis) continue;
             if (x.isSkinnedMesh || (x.parent && x.parent.userData && x.parent.userData.person)) continue;
             if (m.userData && m.userData.seeThrough) { const col = x.geometry.attributes.color; if ((m.userData.seeThrough === "all" || (col && h.face && col.getX(h.face.a) > 3)) && inTube(h.point)) continue; }
@@ -339,8 +341,38 @@ module.exports = {
         out.sort((a, b) => a.td - b.td); window.__knockTd = out.slice(0, 5).map(o => +o.td.toFixed(1)); return out.slice(0, 5).map(o => o.i); })()`);
       console.log("   nearest trees (m):", JSON.stringify(await g(`window.__knockTd`)));
       t.check("houses to knock at", list.length >= 3, JSON.stringify(list));
+      // (CAMFIX_RAIL=<tag>: a close sideways look at the iron railing on the stoop of the first three doors — the nearest
+      //  "Iron" vertices to the doorstep, the lens square to the rail's length, 2.4 m off, at a grown-up's eye)
+      if (process.env.CAMFIX_RAIL) for (const [k, i] of list.slice(0, 3).entries()) {
+        const ok = await g(`(() => { const h = ctx.homes.homes()[${i}], THREE = window.__THREE || null; const F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+        await t.frames(20);
+        const at = await g(`(() => { const h = ctx.homes.homes()[${i}], v = { x: 0, y: 0, z: 0 }, P = []; ctx.scene.updateMatrixWorld(true);
+          ctx.scene.traverse(o => { if (!o.isMesh || !o.visible || o.isInstancedMesh) return; const g = o.geometry, A = g.attributes.position, Cc = g.attributes.color, e = o.matrixWorld.elements; if (!Cc) return;
+            for (let j = 0; j < A.count; j++) { if (Math.abs(Cc.getY(j) - 0.0185) > 0.003 || Math.abs(Cc.getZ(j) - 0.0222) > 0.003) continue; const x = A.getX(j), y = A.getY(j), z = A.getZ(j); const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+              if (Math.hypot(wx - h.ap.x, wz - h.ap.z) < 4.5 && wy > 0.5 && wy < 2.5) P.push([wx, wy, wz]); } });
+          if (P.length < 4) return null; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = x1 - x0 > z1 - z0, nx = alongX ? 0 : 1, nz = alongX ? 1 : 0, sg = Math.sign((h.ap.x - cx) * nx + (h.ap.z - cz) * nz) || 1;
+          window.__ovr = { x: cx + nx * sg * 2.4, y: 1.75, z: cz + nz * sg * 2.4, lx: cx, ly: (y0 + y1) / 2, lz: cz }; return [P.length, +(x1 - x0).toFixed(2), +(z1 - z0).toFixed(2)]; })()`);
+        console.log("   rail", i, JSON.stringify(at));
+        if (!at) continue;
+        await g(`(() => { const r = window.__lulu3d.renderer; if (!window.__ovrWrap) { const o = r.render.bind(r); window.__ovrWrap = true; r.render = (sc, c) => { const V = window.__ovr; if (V && c === window.__lulu3d.ctx.camera) { c.position.set(V.x, V.y, V.z); c.lookAt(V.lx, V.ly, V.lz); c.updateMatrixWorld(); } o(sc, c); }; } return true; })()`);
+        for (const [vw, vh] of [[844, 390], [390, 844]]) { await t.page.setViewportSize({ width: vw, height: vh }); await t.frames(12); await t.shot(`rail-${process.env.CAMFIX_RAIL}-${k}-${vw}x${vh}`); }
+        await g(`(window.__ovr = null, true)`); await t.page.setViewportSize({ width: 844, height: 390 });
+      }
       let k = 0;
-      for (const view of ["side", "up"]) for (const i of list.slice(0, view === "side" ? 5 : 3)) {
+      // (CAMFIX_DOORS=<seed>: a contact sheet — 12 doors drawn at random (seeded: the same doors before and after), each in
+      //  both shapes, shots named knock-<view>-door<i>)
+      let doors = null;
+      if (process.env.CAMFIX_DOORS) {
+        const all = await g(`ctx.homes.homes().map((h, i) => (h.status === null && h.ap ? i : -1)).filter(i => i >= 0)`);
+        // (<seed>:<i>,<j>… — these doors too, after the 12 drawn)
+        const [seed, extra] = String(process.env.CAMFIX_DOORS).split(":");
+        let sd = Number(seed) || 1; const rnd = () => ((sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648);
+        doors = []; while (seed !== "-" && doors.length < Math.min(12, all.length)) { const x = all[Math.floor(rnd() * all.length)]; if (!doors.includes(x)) doors.push(x); }
+        for (const x of (extra || "").split(",").filter(Boolean).map(Number).filter(x => all.includes(x))) if (!doors.includes(x)) doors.push(x);
+        console.log("   doors:", JSON.stringify(doors));
+      }
+      for (const view of ["side", "up"]) for (const i of doors || list.slice(0, view === "side" ? 5 : 3)) {
         k++;
         if (view === "up") await t.page.setViewportSize({ width: 390, height: 844 });
         await g(`(() => { const h = ctx.homes.homes()[${i}], F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
@@ -349,9 +381,13 @@ module.exports = {
         await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(${i}))`);
         if (!await t.until(`__lulu3d.ctx.dialogOpen`, "someone answers", 20000)) continue;
         await t.frames(34);
+        // (the two-shot eases in: sampled mid-ease, the camera was half way between her shoulder and the shot and the
+        //  cover flaked — wait until its weight has held still for a dozen samples)
+        await g(`(window.__wS = { w: -1, n: 0 }, true)`);
+        await t.until(`(() => { const s = window.__wS, w = __lulu3d.ctx.talkcam.w; s.n = Math.abs(w - s.w) < 0.004 ? s.n + 1 : 0; s.w = w; return s.n >= 12; })()`, "the two-shot settled", 8000);
         if (process.env.CAMFIX_DUMP) console.log("   cands", JSON.stringify(await g(`ctx.talkcam.debug.c.slice(0, 12)`)), JSON.stringify(await g(`ctx.talkcam.stats`)));
         const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
-        await pic(`knock-${view}-${k}`);
+        await pic(doors ? `knock-${view}-door${i}` : `knock-${view}-${k}`);
         console.log(`   knock ${view} #${i}: ${JSON.stringify(r)}`);
         t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered)`, r.me && r.me.cover <= 0.15, JSON.stringify(r.me));
         t.check(`DOOR KNOCK ${view} #${i}: the person at the door in sight (≤ 35 % behind things — a boxed-in doorstep: their own stoop)`, !r.them || r.them.cover <= 0.35, JSON.stringify(r.them));
@@ -371,7 +407,8 @@ module.exports = {
       await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.active && ctx.town.leave("reset"), L3.setState("playing"), true)`);
       await t.frames(5);
       if (await t.until(`!!__lulu3d.ctx.airport && !!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) {
-        const E = await g(`ctx.airport.planned.s`);
+        // (the airport can re-plan between two reads — read it where it's known to be planned)
+        let E = null; for (let q = 0; q < 40 && E == null; q++) { E = await g(`ctx.airport.planned ? ctx.airport.planned.s : null`); if (E == null) await t.frames(5); }
         await g(`(() => { const s = ${E} - 250, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
         await t.frames(10);
         await g(`ctx.airport.debug.buildNow()`);

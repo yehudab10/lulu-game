@@ -178,6 +178,7 @@ export const cam = {
         if (clip) {
             const r = clip(FREE.tgt, -fx * cp, sp, -fz * cp, D), lim = typeof r === "number" ? r : r.d;
             FREE.noLift = typeof r === "object" && !!r.noLift;
+            FREE.craneW = typeof r === "object" && !!r.crane ? 1 : 0;
             // (in: at once — unless the camera's own spot is already past what's in the way (the clip's r.out: where the line
             //  leaves it), i.e. clear of it. Then it's a quick glide, ≤ CLIP_IN m/s: walking up to a car's door beside a house,
             //  the line to the camera grazed the edge of the house's padded circle and "at once" put the camera 1.7 m nearer in
@@ -187,13 +188,19 @@ export const cam = {
             else if (lim < FREE.clipD) FREE.clipD = Math.max(lim, Math.min(FREE.clipD, D) - CLIP_IN * dt);
             else FREE.clipD = Math.min(lim, FREE.clipD + Math.min((D - FREE.clipD) * Math.min(1, dt * 4), dt * 7) + dt * 1.5);     // (≤ ~8.5 m/s: a slow frame can't pop it back out in one go — ci/doors)
             D = Math.min(D, FREE.clipD);
-        } else { FREE.clipD = 99; FREE.noLift = false; }
+        } else { FREE.clipD = 99; FREE.noLift = false; FREE.craneW = 0; }
+        // (ci/polish3: the clip asked to CRANE — stopped close at a house's front: up to 1.3 m higher the shorter the boom,
+        //  eased, looking on ahead and down: her whole body + where she's going)
+        FREE.crane = FREE.crane || 0;
+        const craneTo = FREE.craneW ? Math.min(1.3, Math.max(0, D0 - D) * 0.3) : 0;
+        FREE.crane = snapped || fresh ? craneTo : FREE.crane + (craneTo - FREE.crane) * Math.min(1, dt * 4);
+        const crane = FREE.crane;
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
         const lift = D < 1.5 && !FREE.noLift ? (1.5 - D) * 1.4 : 0;
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
-        camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow, FREE.tgt.z - fz * cp * D);
+        camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow + crane, FREE.tgt.z - fz * cp * D);
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small
@@ -201,7 +208,7 @@ export const cam = {
         //  (opts.aim "ahead": a room's camera at someone's ✋ looks on past her toward them, as the street camera does)
         const mid = own && aim !== "ahead";
         const ahead = mid ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(1.5, lift * 1.2);
-        const lookY = mid ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15;
+        const lookY = mid ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15 - crane * (portrait ? 0.2 : 0.6);
         camera.lookAt(FREE.tgt.x + fx * ahead, lookY, FREE.tgt.z + fz * ahead);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
@@ -219,6 +226,8 @@ export const cam = {
         get looks() { return FREE.n; },
         /** How far the walls let it sit right now (m; 99 = nothing in the way) — tests. */
         get clipD() { return FREE.clipD; },
+        /** How far it has craned up (m; ci/polish3) — tests. */
+        get crane() { return FREE.crane || 0; },
         /** Is the free camera the one on screen (it ran last frame)? */
         get on() { return FREE.frame >= ctx.frames - 1; },
         /** Start from where the camera is looking right now (no swing when the rig takes over). */

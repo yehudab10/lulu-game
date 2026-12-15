@@ -4,7 +4,7 @@
 // Shabbos table, the kids' room) from the kit (homes_kit.glb); walls + floors are boxes sized here. The
 // residents are interiors people with an AI on top: a routine, a view cone on the floor (sneak mode) and a
 // "?"→"!" meter over their heads; once they SEE her, each kind reacts its own way (Bubbe's rolling pin, the
-// kid's foam blaster, Dad clutching his towel, the girl screaming the house awake, the dog barking it awake…)
+// kid's foam blaster, Dad clutching his bathrobe, the girl screaming the house awake, the dog barking it awake…)
 // and an adult heads for the wall phone to call it in. Lulu grabs household items off the furniture (or uses
 // her own: pepper spray, the horn, a disguise) and uses them on people — every item × resident has its own
 // cartoon reaction (data.js REACT). Crouch (D-pad ↓ / G / 🤫) to sneak: smaller cones, slower, and the couch
@@ -420,7 +420,7 @@ function build(rt) {
     const addRes = (id, kind, sp, opts = {}) => {
         const K = KINDS[kind];
         if (!K || !sp || !models[K.key]) return null;
-        const colors = opts.colors || (kind === "dad" ? (DAD_LOOK[dadLook] || null) : K.colors || null);
+        const colors = opts.colors || (kind === "dad" ? (DAD_LOOK[dadLook] || DAD_LOOK.dressed) : K.colors || null);
         const rec = rt.person(id, K.key, sp, { faceLulu: false, collide: !K.animal, r: K.animal ? 0.25 : 0.33, pose: sp.sit || sp.sleep ? { sit: true } : {}, name: opts.name || kind, colors });
         const res = { id, kind, K, rec, p: rec.p, name: opts.name || kind, meter: 0, state: "routine", t: 0, path: sp.path || null, pi: 0, wait: 1 + R() * 2,
             stun: 0, fx: null, friendly: hm.mode === "guest" || (hm.mode === "kid" && (kind === "boy" || kind === "girl")) || !!K.crowd || !!(sd.crowd && opts.extra),
@@ -482,7 +482,10 @@ function build(rt) {
     emit("homes:enter", { key: home.key, name: home.name, mode: hm.mode, via: hm.via, scene: sd.id || null });
 }
 /** What a dad wears in a scene (homes_dad is modelled in a towel — the break-in classic). */
-const DAD_LOOK = { dressed: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" }, pyjamas: { Top: "#90CAF9", Bottom: "#5C6BC0", Shoes: "#5C6BC0" }, towel: null };
+// (ci/polish3: the "towel" look — bath time — is a long BATHROBE over pyjamas now, the same blue flip-flops: the model alone
+//  is a bare chest + a towel, wrong for this game; never left uncoloured)
+export const DAD_LOOK = { dressed: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" }, pyjamas: { Top: "#90CAF9", Bottom: "#5C6BC0", Shoes: "#5C6BC0" },
+    towel: { Top: "#7B2D3A", Bottom: "#7B2D3A", Tights: "#5C6BC0", Shoes: "#4FC3F7" } };
 /** A line of the scene's chatter from someone who's home and calm. */
 const COSTUMES = [{ Top: "#E53935", Bottom: "#212121" }, { Top: "#FDD835", Bottom: "#1E88E5" }, { Top: "#8E24AA", Bottom: "#FFD54F" }, { Top: "#43A047", Bottom: "#43A047" },
     { Top: "#FB8C00", Bottom: "#5D4037" }, { Top: "#FFFFFF", Bottom: "#E91E63" }, { Top: "#00ACC1", Bottom: "#FFFFFF" }];
@@ -911,7 +914,7 @@ function tick(rt, dt) {
             if (r.fx === "wet" && Math.random() < dt * 8) rt.particles.emit(o.position.x + (Math.random() - 0.5) * 0.3, (K.h || 1.5) * 0.9, o.position.z + (Math.random() - 0.5) * 0.3, 0, -0.5, 0, 0.04, 0.5, [0.5, 0.8, 1]);
             if (r.fx === "sneeze" && Math.random() < dt * 1.2) rt.bubble("ACHOO!", o, 0.8);
             drawIndicator(r.ind, r.fx === "eat" ? "😋" : r.fx === "dizzy" ? "💫" : "", 1 - r.stun / 4);
-            placeInd(r);
+            placeInd(r, rt);
             if (r.cone) r.cone.visible = false;
             if (r.stun <= 0) {
                 r.rec.pose = r.sit ? { sit: true } : {};
@@ -963,7 +966,7 @@ function tick(rt, dt) {
         if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
         else if (r.following && r.fRank === 1 && !mode) { mode = "?"; lvl = Math.max(lvl, r.fMeter || 0.5); }
         drawIndicator(r.ind, mode, lvl);
-        placeInd(r);
+        placeInd(r, rt);
         if (!r.friendly && V.mode !== "guest") maxM = Math.max(maxM, r.meter);
         if (r.state === "alarm") anySpot = true;
     }
@@ -992,7 +995,44 @@ function tickZones(rt, dt, moving) {
         emit("homes:wet", { key: V.home.key, n: V.wetSteps });
     }
 }
-function placeInd(r) { const o = r.p.obj; r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z); }
+// (ci/polish3: while they're saying something, the "?" / "!" sits just ABOVE their speech bubble — it sat on the bubble's
+//  words, both are camera-facing sprites over the same head; the bubble's place is last frame's, settled before drawing)
+const _ip = new THREE.Vector3(), _ir = new THREE.Vector3();
+/** Is the icon sprite S on screen and off every HUD chip (hud.js › hudRects, in view coordinates)? */
+function indClear(S, cam) {
+    _ip.copy(S.position).project(cam);
+    if (_ip.z > 1) return false;
+    const W = innerWidth || 1, Hh = innerHeight || 1;
+    // (its half-size on screen: the sprite's world size at its depth)
+    const d = cam.position.distanceTo(S.position), hh = Math.max(1e-3, d * Math.tan(cam.fov * Math.PI / 360)), ry = (S.scale.y / 2) / hh, rx = ry / (cam.aspect || 1);
+    if (_ip.x - rx < -0.98 || _ip.x + rx > 0.98 || _ip.y + ry > 0.97 || _ip.y - ry < -0.97) return false;
+    // (the HUD pieces bubbles keep off + this room's own meter chip, measured itself — its container can be zero-sized)
+    const rects = H.hudRects().slice(); if (typeof document !== "undefined") for (const e of document.querySelectorAll(".int-meter")) { const q = e.getBoundingClientRect(); if (q.width && q.height) rects.push(q); }
+    for (const q of rects) {
+        const x0 = q.left / W * 2 - 1, x1 = q.right / W * 2 - 1, y0 = 1 - q.bottom / Hh * 2, y1 = 1 - q.top / Hh * 2;
+        if (_ip.x + rx > x0 && _ip.x - rx < x1 && _ip.y + ry > y0 && _ip.y - ry < y1) return false;
+    }
+    return true;
+}
+function placeInd(r, rt) {
+    const o = r.p.obj, B = rt && rt.bubbles && rt.bubbles.list, b = B && B.find(x => x.at === o && x.t > 0 && x.sp && x.sp.visible !== false);
+    if (b) {
+        const P = b.sp.position, S = r.ind.sp, cam = rt.set && rt.set.camera;
+        // (above the bubble; no room there — a sideways phone puts the bubble near the top — or on a HUD chip: beside it,
+        //  left then right; the first spot that's on screen and clear of the HUD wins)
+        if (!cam) { S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z); return; }
+        _ir.setFromMatrixColumn(cam.matrixWorld, 0);
+        const k = (b.sp.scale.x * (b.fill || 1)) / 2 + S.scale.x / 2 + 0.04, up = b.sp.scale.y / 2 + S.scale.y / 2 + 0.04;
+        const spots = [[0, up], [-k, 0], [k, 0]];
+        for (const [dx, dy] of spots) {
+            S.position.set(P.x + _ir.x * dx, P.y + dy, P.z + _ir.z * dx);
+            if (indClear(S, cam)) return;
+        }
+        S.position.set(P.x, P.y + up, P.z);
+        return;
+    }
+    r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z);
+}
 function faceTo(o, at, dt, rate = 6) { const want = Math.atan2(at.x - o.position.x, at.z - o.position.z); o.rotation.y += wrap(want - o.rotation.y) * Math.min(1, dt * rate); }
 function moveTo(rt, r, x, z, sp, dt) {
     const o = r.p.obj, dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz);

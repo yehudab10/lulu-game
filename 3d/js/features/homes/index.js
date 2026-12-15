@@ -284,11 +284,16 @@ function doorstep(home, ans = null) {
 }
 const waitGame = (sc, sec) => new Promise(res => { sc.waitT = sc.t + sec; sc.waitRes = res; });
 function clearAns(sc) { if (sc.ans) { if (sc.ans.p.obj.parent) sc.ans.p.obj.parent.remove(sc.ans.p.obj); sc.ans = null; } }
+const DOOR_DRESSED = { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" };
 async function answerAt(sc, home, kind) {
     const K = KINDS[kind] || KINDS.mom;
     try { await ensureModels([K.key]); } catch (e) { return null; }
     if (sc.done) return null;
-    const p = spawnPerson(K.key);
+    // (ci/polish3: a man who comes to the door is DRESSED — the homes_dad model itself is the bath-time towel look (bare
+    //  chest, a towel, flip-flops: house.js › DAD_LOOK.towel, for inside); at the door: the house's own colours for him, else
+    //  a white shirt, dark trousers, dark shoes)
+    const colors = (home.colors && home.colors[kind]) || K.colors || (K.key === "homesDad" ? DOOR_DRESSED : null);
+    const p = spawnPerson(K.key, { colors });
     p.obj.position.set(home.door.x + home.nx * 0.35, home.model === "town_mw_house" ? 0.7 : home.model === "town_mw_rowhouse" ? 0.95 : 0.35, home.door.z + home.nz * 0.35);
     p.obj.rotation.y = Math.atan2(home.nx, home.nz);
     p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });

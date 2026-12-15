@@ -25,11 +25,13 @@ export const KINDS = {
     plumber: { key: "homesDad", like: "dad", emoji: "🔧", see: 4.2, cone: 0.8, gain: 0.85, speed: 1.8, adult: true, caller: 9, nocall: true, h: 1.72,
         colors: { Top: "#1565C0", Bottom: "#1565C0", Shoes: "#4E342E", Kippah: "#1565C0" } },
     guest: { key: "homesMom", like: "mom", emoji: "🙋‍♀️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.62 },
-    guestM: { key: "homesDad", like: "dad", emoji: "🙋‍♂️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.72 },
+    guestM: { key: "homesDad", like: "dad", emoji: "🙋‍♂️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.72,
+        colors: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" } },          // (ci/polish3: a guest is dressed — the model alone is the towel look)
 };
-/** homes_dad is modelled in a towel: a dressed one (a scene's dad, Zeidy, the plumber) says "tie" where the towel was. */
-export const dressLine = (r, line) => (r && r.dressed !== false && /towel/i.test(line || "") && (r.kind === "dad" || r.K.like === "dad")
-    ? String(line).replace(/a towel/gi, "my good tie").replace(/towel/gi, "tie") : line);
+/** A dad at bath time is in his bathrobe (house.js › DAD_LOOK.towel): a dressed one (a scene's dad, Zeidy, the plumber)
+ *  says "tie" where the bathrobe was. */
+export const dressLine = (r, line) => (r && r.dressed !== false && /bathrobe|towel/i.test(line || "") && (r.kind === "dad" || r.K.like === "dad")
+    ? String(line).replace(/a new bathrobe|a towel/gi, "a new tie").replace(/bathrobe|towel/gi, "tie") : line);
 export const PEOPLE_MODELS = { homesBubbe: "homes_bubbe", homesDad: "homes_dad", homesMom: "homes_mom", homesBoy: "homes_boy", homesGirl: "homes_girl",
     homesBaby: "homes_baby", homesCat: "homes_cat", homesDog: "homes_dog" };
 
@@ -58,7 +60,7 @@ export const EXTRA = [];
 export const REACT = {
     pan: {
         bubbe: { line: "BONG! ...I see Shabbos candles. Seven of them. 🕯️", lulu: "Sorry, Bubbe! It's NON-STICK!" },
-        dad: { line: "OY— *clutches towel* — DON'T— LOOK— ⭐⭐", lulu: "I'm not looking! I'm BONKING!" },
+        dad: { line: "OY— *clutches bathrobe* — DON'T— LOOK— ⭐⭐", lulu: "I'm not looking! I'm BONKING!" },
         mom: { line: "That's my GOOD pan! The FLEISHIG one!! 💫", lulu: "...I'll kasher it. Promise." },
         boy: { line: "WHOA. Do it AGAIN! ...no wait, everything's spinning.", lulu: "Gentle bonk! Gentle!" },
         girl: { line: "I'm telling TATTY!! ...after the room stops spinning.", lulu: "A tiny one! A tap!" },
@@ -88,7 +90,7 @@ export const REACT = {
     },
     pillow: {
         bubbe: { fx: "dizzy", line: "*THWUMP* ...I'll get you, you NOODNIK!", lulu: "PILLOW FIGHT! PILLOW FIGHT!" },
-        dad: { line: "*THWUMP* — PILLOW FIGHT?! ...one hand on the towel, ONE hand—", lulu: "Fair fight! Mostly." },
+        dad: { line: "*THWUMP* — PILLOW FIGHT?! ...one hand on the bathrobe, ONE hand—", lulu: "Fair fight! Mostly." },
         mom: { line: "Feathers! EVERYWHERE! It's EREV SHABBOS!", lulu: "Downy! Like a cloud!" },
         boy: { fight: true, line: "PILLOW WAAAR!! ⚔️ *grabs one*", lulu: "Oh it's ON." },
         girl: { fight: true, line: "*THWUMPS back* HAH! Take THAT!", lulu: "Okay, OKAY, you win!" },
@@ -128,7 +130,7 @@ export const REACT = {
     },
     pepper: {
         bubbe: { line: "ACHOO! ...is that PAPRIKA?! For the CHOLENT?! ACHOO!", lulu: "Bless you! ...bless you!" },
-        dad: { line: "AH— AH— ACHOO!! *the towel nearly goes* — CHOO!", lulu: "Gesundheit!!" },
+        dad: { line: "AH— AH— ACHOO!! *a slipper flies off* — CHOO!", lulu: "Gesundheit!!" },
         mom: { line: "*sneezing* I'm— ACHOO— calling— ACHOO—", lulu: "Shhh, rest your nose." },
         boy: { line: "ACHOO! Do it again, it's like a ROLLER COASTER for my nose!", lulu: "...weird kid." },
         girl: { line: "ACHOO! ...ACHOO! ...I sneeze in THREES. ACHOO!", lulu: "Good to know." },
@@ -175,7 +177,7 @@ SPOTTED.plumber = ["Whoa! Who're you? ...not my business. I'm just the plumber."
 SPOTTED.guest = ["Oh! Hello! Are you the cousin from Monsey?"]; SPOTTED.guestM = ["Mazel tov! ...who are you?"];
 export const SPOTTED_AGAIN = {
     bubbe: ["YOU AGAIN?! I'm hiding the KUGEL!", "The SELTZER girl! Moishe, get the ROLLING PIN!"],
-    dad: ["NOT AGAIN! I JUST got a new towel!", "The SAME LADY! I'm calling. I'm CALLING!"],
+    dad: ["NOT AGAIN! I JUST got a new bathrobe!", "The SAME LADY! I'm calling. I'm CALLING!"],
     mom: ["I KNEW you'd be back! I changed the LOCKS!", "YOU! I told the WHOLE carpool about you!"],
     boy: ["SHE'S BACK!! Best day EVER!", "Remember me?! I've been PRACTICING!"],
     girl: ["MOMMY, IT'S HER AGAIN!!", "I drew you! You're on the FRIDGE! As a WARNING!"],
@@ -208,7 +210,7 @@ export const LULU_HIT = { pin: ["OW! Okay okay I'm GOING!", "Stars! I see STARS!
 /** Answering the door (a knock): who answers and how. */
 export const KNOCK = {
     kvetch: [
-        ["Do you know what TIME it is?! People are EATING!", "We don't BUY anything! We have a mezuzah, we GAVE already!", "*SLAM*"],
+        ["Do you know what TIME it is?! People are EATING!", "We don't BUY anything! We GAVE already! TWICE!", "*SLAM*"],
         ["If this is about the parking — that's NOT my minivan. It's my brother-in-law's.", "*SLAM*"],
         ["Are you collecting? For WHAT? ...I gave at the shul. TWICE.", "*SLAM*"],
     ],
@@ -256,7 +258,7 @@ export const COUCH_CAPPED = ["*digs* ...nothing. Every couch in town is cleaned 
 export const SOUVENIRS = [
     { id: "globe", name: "a Lakewood snow globe", emoji: "🔮" }, { id: "drawing", name: "a kid's fridge drawing (it's you, as a robber)", emoji: "🖍️" },
     { id: "magnet", name: "a 'KOSHER KITCHEN' fridge magnet", emoji: "🧲" }, { id: "hat", name: "a black hat off the coat rack", emoji: "🎩" },
-    { id: "spoon", name: "the cholent spoon", emoji: "🥄" }, { id: "napkin", name: "a bentcher from someone's wedding", emoji: "📘" },
+    { id: "spoon", name: "the cholent spoon", emoji: "🥄" }, { id: "napkin", name: "a napkin from someone's wedding", emoji: "🧻" },
 ];
 export const CHOLENT = ["*a spoonful of cholent* ...it's been on since FRIDAY. It's PERFECT. ❤️ +1", "*eats the cholent straight from the pot* ...the kishke. THE KISHKE. ❤️ +1"];
 /** Cholent hearts are capped per RUN across every house (≈200 doors must not be ≈200 hearts). */
