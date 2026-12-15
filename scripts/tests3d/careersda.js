@@ -132,12 +132,12 @@ module.exports = {
       const P = await t.L(`import("./js/features/places/courts.js").then(m => { const H = m.courtsDebug.H(); return H ? { title: H.c.title, lulu: H.cast.lulu.obj.position.toArray().map(v => +v.toFixed(2)), client: H.cast.client.obj.position.toArray().map(v => +v.toFixed(2)), counsel: H.cast.defence.obj.position.toArray().map(v => +v.toFixed(2)), witness: !!H.cast.witness, abba: !!H.cast.abba, pros: !!H.cast.pros } : null; })`).catch(e => String(e));
       t.check(`she stands at the PROSECUTION table, the defendant + Mr. Lefkowitz at the defence table, the witness on the stand, Abba in the gallery — ${JSON.stringify(P)}`, P && Math.abs(P.lulu[0] - 1.95) < 0.2 && P.client[0] < -2.5 && Math.abs(P.counsel[0] + 1.95) < 0.2 && P.witness && P.abba && !P.pros && /MR\. PINCUS/.test(P.title));
       await t.frames(SHOTS ? 40 : 4);
-      await shots("table");
+      await up1("table");
       await pickText(call.open);
       const o2 = await opts(160);
       t.check(`the DEFENCE's witness said the thing that doesn't hold up; her OBJECTION: three picks (${JSON.stringify(o2).slice(0, 120)})`, o2.length === 3 && o2.some(x => /Objection/.test(x)));
       await t.frames(SHOTS ? 30 : 4);
-      await shots("objection");
+      await up1("objection");
       await pickText(call.object);
       await t.until(`!!document.querySelector(".careers-word")`, "the OBJECTION! word", 8000);
       await t.frames(8);
@@ -152,7 +152,7 @@ module.exports = {
       const ans = await sayLine(/waltz/);
       t.check(`the defendant answers her closing ("${ans.slice(0, 60)}")`, /MR\. PINCUS/.test(ans));
       await t.frames(SHOTS ? 30 : 2);
-      await shots("defendant");
+      await up1("defendant");
       for (let i = 0; i < 60 && !await g(`${LW}.ruling`); i++) { await advance(); await t.frames(5); }
       t.check("the judge RULES", await g(`${LW}.ruling`) === "well");
       const c0 = await coins();
@@ -189,24 +189,34 @@ module.exports = {
       if (SHOTS) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
       await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "a second hearing", 60000)) return;
-      const pk = await g(`(() => { const c = ${D}.ROLES.lawyer.sides.da.cases.find(x => x.id === "da_pickles"); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return [w(c.open, "bad"), w(c.object.opts, "bad"), w(c.opts, "bad")]; })()`);
-      await opts(160); await pickText(pk[0]);
+      const pk = await g(`(() => { const c = ${D}.ROLES.lawyer.sides.da.cases.find(x => x.id === "da_pickles"); const w = (l, q) => l.find(o => o.q === q).t.replace(/^\\S+\\s/, "").slice(0, 16); return [w(c.open, "bad"), w(c.object.opts, "well"), w(c.opts, "bad")]; })()`);
+      // (sideways from the start of the hearing: every shot chosen for a phone on its side)
+      await opts(160); await t.frames(SHOTS ? 60 : 2); await wide1("table"); await pickText(pk[0]);
       const room = await sayLine(/smells of dill/);
       t.check(`a "room" answer is a plain line with no speaker's face (${room.slice(0, 60)})`, /COURTROOM 2B/.test(room));
-      await opts(160); await pickText(pk[1]);
+      await opts(160); await t.frames(SHOTS ? 20 : 2); await wide1("objection"); await pickText(pk[1]);
+      await t.until(`!!document.querySelector(".careers-word")`, "OBJECTION!", 20000); await t.frames(8);
+      await wide1("objection-word");
+      await t.until(`!document.querySelector(".careers-word")`, "the objection's beat over", 30000);
       await opts(160); await pickText(pk[2]);
+      if (await sayLine(/SOAKED in innocence/)) { await t.frames(SHOTS ? 30 : 2); await wide1("defendant"); }
       for (let i = 0; i < 80 && !await g(`${LW}.ruling`); i++) { await advance(); await t.frames(5); }
       await t.until(`/DISMISSED/.test((document.querySelector(".careers-word") || {}).textContent || "")`, "the word DISMISSED!", 60000); await t.frames(8);
       await wide1("dismissed-word");
       await t.until(`__lulu3d.ctx.dialogOpen && /JUDGE/.test((document.querySelector("#dialog") || {}).textContent || "")`, "the ruling line", 60000);
       t.check(`a lost case: plain DISMISSED, said kindly (${(await boxText()).slice(0, 80)})`, /Dismissed\./.test(await boxText()));
+      await t.frames(SHOTS ? 20 : 2); await wide1("ruling");
       await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+      await t.until(`__lulu3d.ctx.careers.debug.law.LW.beat === "client" && __lulu3d.ctx.dialogOpen`, "the defendant's last word", 30000);
+      await t.frames(SHOTS ? 50 : 4);
+      t.check(`…and Yankel has the last word (${(await boxText()).slice(0, 70)})`, /YANKEL[\s\S]*Half price/.test(await boxText()));
+      await wide1("last-word");
       await g(`(${LW}.force.slow = 1, true)`);
       if (SHOTS) { await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); }
       for (let i = 0; i < 80 && await g(`ctx.state`) === "placesHearing"; i++) { await advance(); await t.frames(6); }
       if (!await inLobby()) return;
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "settled", 20000);
-      t.check(`three bad moments → dismissed (${JSON.stringify(await g(`${LW}.last`))}), still paid inside the band, 2 shifts today`, await g(`${LW}.last.v === "bad" && ${D}.ledger().by.lawyer === 2 && ${D}.ledger().coins <= 340`));
+      t.check(`two bad moments and one good objection → dismissed (${JSON.stringify(await g(`${LW}.last`))}), still paid inside the band, 2 shifts today`, await g(`${LW}.last.v === "bad" && ${LW}.last.qs.join() === "bad,well,bad" && ${D}.ledger().by.lawyer === 2 && ${D}.ledger().coins <= 340`));
       await closeAll();
     });
 
