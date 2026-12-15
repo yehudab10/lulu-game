@@ -112,6 +112,8 @@ function aim(eye, pts, fa) {
 }
 /** How bad a framing in _cam is: subjects out of the free picture, people at the lens / across a face, her over the graph. */
 const BP = {}, CLOSE = new Set(["her", "table", "dummy", "board"]);
+/** The class's own shots — the ones framed by subjects (FRAME). */
+export const SOLVED = new Set(["room", "screen", "her", "faces", "board", "dummy", "dial", "table"]);
 function badness(rt, name, pts, fa, M, meBox) {
     let bad = 0; const mark = k => { BP[k] = +(bad).toFixed(2); };
     for (const q of pts) { _v.copy(q).project(_cam); if (_v.z > 1) { bad += 6; continue; } bad += 4 * (Math.max(0, Math.abs(_v.x) - (q.head ? 0.8 : 0.9)) + Math.max(0, _v.y - (fa.top - 0.04)) + Math.max(0, (fa.bot + 0.04) - _v.y)); }
@@ -205,7 +207,9 @@ hook("hud", dt => {
     if (!sh || sh.rt.disposed || ctx.state !== "interior") { _has = false; return; }
     const cam = (ctx.view && ctx.view.camera) || ctx.camera;
     if (!cam) return;
-    if (!FRAME.on) {          // (?classcam=0: the fixed presets — before pictures)
+    // (?classcam=0: the fixed presets — before pictures; and every shot that isn't the class's own — session.js /
+    //  bcbawork.js add theirs to SHOTS (the Lab, the phone, the parents' meeting): those keep their presets exactly)
+    if (!FRAME.on || !SOLVED.has(sh.name)) {
         const [e, a, f] = (SHOTS[sh.name] || SHOTS.room)();
         _eye.set(e[0], e[1], e[2]);
         if (!_has || sh.cut) { sh.pos.copy(_eye); _look.set(a[0], a[1], a[2]); sh.cut = false; _has = true; }
