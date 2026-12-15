@@ -32,7 +32,7 @@ export const FIRSTS = {
     dayGood: { pay: 50, text: "Your first good day" },
     pets: { pay: 50, text: "Your first pet of a neighbourhood animal" },
     footChats: { pay: 50, text: "Your first chat on the street" },
-    footInteriors: { pay: 50, text: "Your first walk into a shop" },
+    footInteriors: { pay: 50, text: "Your first walk inside on foot" },      // (any door on foot — a shop, the hotel, the Kollege)
     passengers: { pay: 50, text: "Your first hitchhiker" },
 };
 /** 🪑 SMALL FIRSTS for other features (ci/useit, ci/safes — the first sit on a bench, the first stone skipped, the first
