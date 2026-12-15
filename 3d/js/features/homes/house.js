@@ -998,7 +998,6 @@ function tickZones(rt, dt, moving) {
 // (ci/polish3: while they're saying something, the "?" / "!" sits just ABOVE their speech bubble — it sat on the bubble's
 //  words, both are camera-facing sprites over the same head; the bubble's place is last frame's, settled before drawing)
 const _ip = new THREE.Vector3(), _ir = new THREE.Vector3();
-<<<<<<< HEAD
 /** Is the icon sprite S on screen and off every HUD chip (hud.js › hudRects, in view coordinates)? */
 function indClear(S, cam) {
     _ip.copy(S.position).project(cam);
@@ -1015,13 +1014,10 @@ function indClear(S, cam) {
     }
     return true;
 }
-=======
->>>>>>> origin/main
 function placeInd(r, rt) {
     const o = r.p.obj, B = rt && rt.bubbles && rt.bubbles.list, b = B && B.find(x => x.at === o && x.t > 0 && x.sp && x.sp.visible !== false);
     if (b) {
         const P = b.sp.position, S = r.ind.sp, cam = rt.set && rt.set.camera;
-<<<<<<< HEAD
         // (above the bubble; no room there — a sideways phone puts the bubble near the top — or on a HUD chip: beside it,
         //  left then right; the first spot that's on screen and clear of the HUD wins)
         if (!cam) { S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z); return; }
@@ -1033,12 +1029,6 @@ function placeInd(r, rt) {
             if (indClear(S, cam)) return;
         }
         S.position.set(P.x, P.y + up, P.z);
-=======
-        S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z);
-        // (no room above it — a sideways phone puts the bubble near the top: beside the bubble instead, on its left)
-        if (cam) { _ip.copy(S.position); _ip.y += S.scale.y / 2; _ip.project(cam);
-            if (_ip.y > 0.9) { _ir.setFromMatrixColumn(cam.matrixWorld, 0); const k = b.sp.scale.x / 2 + S.scale.x / 2 + 0.04; S.position.set(P.x - _ir.x * k, P.y, P.z - _ir.z * k); } }
->>>>>>> origin/main
         return;
     }
     r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z);
