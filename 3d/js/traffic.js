@@ -258,6 +258,10 @@ export class Traffic {
                     }
                 }
                 if (ahead && gap < 9) target = 0;
+                // (a FAST car — a responding Hatzalah at 33+ m/s — can't stop from 26 m at the brakes' 14 m/s²: it needs ~39 m,
+                //  and rear-ended her as she slowed in its lane. No faster than it can still stop behind what's ahead, ≥ 9 m off,
+                //  braking a touch softer than its brakes (12 m/s²); at ordinary speeds it only reaches a little past 26 m)
+                if (ahead) target = Math.min(target, Math.sqrt(Math.max(0, ahead.hit ? 0 : ahead.speed) ** 2 + 24 * Math.max(0, gap - 9)));
                 c.laneCooldown -= dt;
                 c.speed += Math.max(-14 * dt, Math.min(5 * dt, target - c.speed));
                 c.speed = Math.max(0, c.speed);
