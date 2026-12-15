@@ -18,13 +18,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const POPS = `[...document.querySelectorAll(".toast, #banner:not(.hidden), #frChip, #owChip")].filter(e => e.offsetParent !== null).map(e => e.textContent).join(" | ")`;
 const letters = n => Array.from({ length: n }, () => "abcdefghjkmnpqrstvwxyz"[Math.floor(Math.random() * 22)]).join("");
 
-async function phone(t, label, store) {
+async function phone(t, label, store, skewMs = 0) {
   const browser = t.page.context().browser();
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
   page.on("console", m => { const x = m.text(); if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource|net::/.test(x)) errors.push(x); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  // (a device whose clock is wrong: Date.now() is off by skewMs from the first line the page runs)
+  if (skewMs) await page.addInitScript(ms => { const D = Date.now.bind(Date); Date.now = () => D() + ms; }, skewMs);
   await page.addInitScript(({ store }) => {
     if (!sessionStorage.getItem("__seeded")) for (const k in store) if (store[k] != null) localStorage.setItem(k, store[k]);
     sessionStorage.setItem("__seeded", "1");
@@ -69,7 +71,7 @@ module.exports = {
     setWallCap(10 * 60000);
     const relay = await startRelay(PORT);
     const pages = [];
-    const open = async (label, store) => { const P = await phone(t, label, store); pages.push(P); return P; };
+    const open = async (label, store, skewMs) => { const P = await phone(t, label, store, skewMs); pages.push(P); return P; };
     const close = async P => { pages.splice(pages.indexOf(P), 1); t.check(`${P.label}: no page errors`, P.errors.length === 0, P.errors.slice(0, 3).join(" | ").slice(0, 600)); return P.close(); };
     try {
       // ── REQUEST while B is closed ──
@@ -147,6 +149,33 @@ module.exports = {
       await A.game(`ctx.accounts.hello(true)`); await sleep(600);
       t.check("…and doesn't come back on A", !await inList(A, idB));
 
+      // ── LIVE: both are PLAYING when they add each other (the owner, 2026-12-15: "we were able to add each other as
+      //    friends but then it showed as if we're offline to each other") — nobody reopens 👯, nobody waits 5 minutes ──
+      {
+        // (G's device clock is 3 HOURS FAST the whole time: a doorbell knock is judged by the relay's clock, not hers)
+        const G = await open("G", undefined, 3 * 3600000), H = await open("H");
+        const nameG = await named(G, "zz_live_G"), nameH = await named(H, "zz_live_H");
+        const idG = await G.game(`ctx.player.id()`), idH = await H.game(`ctx.player.id()`);
+        await play(G); await play(H);
+        await H.game(`(ctx.phone.openPhone("friends"), true)`);                     // (H is LOOKING at 👯 when G asks)
+        await H.until(`ctx.phone.isOpen`, "H's phone is open", 20000);
+        t.check("LIVE: G asks H by name", !!nameG && !!nameH && await G.game(`ctx.friends.askByName(${JSON.stringify(nameH)})`) === "sent");
+        t.check("LIVE: the ask shows up on H's open 👯 by itself", await H.until(`ctx.friends.requests.inReq.some(r => r.f === ${JSON.stringify(idG)}) && [...document.querySelectorAll("[data-rq]")].length > 0`, "the ask", 30000));
+        t.check("LIVE: H says yes", await H.game(`ctx.friends.answer(${JSON.stringify(idG)}, true)`) === "friends");
+        await H.game(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
+        // from here on nothing is done by hand on either page: no hello, no check, no 👯
+        const ready = (P, fid) => P.L(`import("./js/features/friends/store.js").then(m => m.ready(m.friend(${JSON.stringify(fid)})))`);
+        t.check("LIVE: G learns of the yes by itself (H is on G's list in seconds)", await G.until(`ctx.friends.list.some(f => f.f === ${JSON.stringify(idH)})`, "H on G's list", 40000));
+        let both = false;
+        for (let k = 0; k < 60 && !both; k++) { both = await ready(G, idH) && await ready(H, idG); if (!both) await sleep(500); }
+        t.check("LIVE: the sealed cards cross by themselves — each can ring the other's doorbell", both);
+        const on = (P, fid) => P.until(`(ctx.friends.list.find(f => f.f === ${JSON.stringify(fid)}) || {}).presence && ctx.friends.list.find(f => f.f === ${JSON.stringify(fid)}).presence.on`, "shows as playing", 40000);
+        t.check("LIVE: G sees H as PLAYING without opening 👯", await on(G, idH));
+        t.check("LIVE: H sees G as PLAYING without opening 👯", await on(H, idG));
+        t.check("LIVE: once settled, the quick hellos stop by themselves", await G.until(`ctx.friends.server.quickDebug().gap === 0`, "the quick hellos stop", 30000));
+        t.check("LIVE: …though G's device clock is 3 hours off (was: 'not playing', both ways, for good)", await G.L(`Math.abs(Date.now() - window.__lulu3d.ctx.worldClock.now()) > 2 * 3600000`));
+        await close(G); await close(H);
+      }
       // ── MIGRATION of an on-device friendship ──
       const E = await open("E"), F = await open("F");
       const idE = await E.game(`ctx.player.id()`), idF = await F.game(`ctx.player.id()`);

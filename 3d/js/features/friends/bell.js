@@ -18,6 +18,12 @@ import { S, me, bellRoom, friend, isBlocked, BELL_RE, validName, labelOf, ready 
 import { myName } from "../multiplayer/net.js";
 
 const SKEW = 10 * 60000, REPLY_LIFE = 30000, KNOCK_MS = 6000, JOIN_MS = 30000, PARALLEL = 3;
+// A knock carries the time (a stale one gets no answer). The DEVICE's clock was used for it: a phone / a car screen whose
+// clock is more than 10 minutes off never got an answer and showed every friend as "not playing", both ways. The
+// relay's clock (the world clock, when it has been measured) is the same on every screen; a knock is fresh when it is
+// fresh by EITHER clock, so a copy of the game from before this still gets its answer.
+const relayNow = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now());
+const fresh = ts => Math.abs(Date.now() - ts) <= SKEW || Math.abs(relayNow() - ts) <= SKEW;
 /** What I know about each friend right now: fid → { on, w, i, j, at, from: "knock" | "knocked" } */
 export const seen = new Map();
 const nonces = new Map();                // fid → recent nonces (replays get nothing)
@@ -88,7 +94,7 @@ async function onKnock(r, pid, d) {
     const f = friend(k.f);
     if (!f || !f.s || isBlocked(k.f)) return;
     const q = await open(f.s, k.c);
-    if (!q || typeof q.ts !== "number" || Math.abs(Date.now() - q.ts) > SKEW || typeof q.nn !== "string") return;
+    if (!q || typeof q.ts !== "number" || !fresh(q.ts) || typeof q.nn !== "string") return;
     const seenN = nonces.get(f.f) || [];
     if (seenN.includes(q.nn)) return;
     seenN.push(q.nn); if (seenN.length > 24) seenN.shift(); nonces.set(f.f, seenN);
@@ -178,7 +184,7 @@ export function knock(f, q = "where", onWait = null) {
         });
         async function go(rm) {
             if (sent) return; sent = true;
-            const m = me(), body = Object.assign({ q, ts: Date.now(), nn, n: myName(), sk: (ctx.car && ctx.car.skinKey) || "pink" }, where());
+            const m = me(), body = Object.assign({ q, ts: relayNow(), nn, n: myName(), sk: (ctx.car && ctx.car.skinKey) || "pink" }, where());
             if (f.nb) body.nb = m.bell;
             rm.state({ k: { f: m.fid, c: await seal(f.s, body) } });
         }

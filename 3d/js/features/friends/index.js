@@ -180,6 +180,9 @@ ST.hideHooks.push(hidden => {
     if (hidden && M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); }
     else if (!hidden) { lastLobbyId = ""; lastLobbyCheck = 0; if (ST.S.list.length) BL.checkAll(); }
 });
+// a friend made by NAME just became reachable (her sealed card came — server.js): ring her doorbell now, so she shows
+// as playing at once and her game learns that I'm on (it used to wait for the next time 👯 was opened)
+on("friends:ready", e => { const f = e && ST.friend(e.f); if (f && live() && !ST.S.hidden) BL.knock(f, "where").then(() => UI.refresh()); });
 on("friends:made", e => {
     if (!e) return;
     const msg = e.result === "full" ? `👯 Your friends list is full (${ST.CAP})` : e.result === "added" ? `🤝 You and ${ST.labelOf({ n: e.n, f: e.f })} are friends!` : e.result === "updated" ? `🤝 ${ST.labelOf({ n: e.n, f: e.f })} — still friends` : "";
