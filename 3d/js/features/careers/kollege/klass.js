@@ -42,19 +42,139 @@ export const SHOTS = {
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
-const _eye = new THREE.Vector3(), _at = new THREE.Vector3(), _look = new THREE.Vector3();
+// ── 🎥 THE CLASS CAMERA (ci/polish4): ONE framing for every beat. A shot names its SUBJECTS (her, him, the screen, the
+// graph, the dummy + the dial, the table…); whoever is speaking the line on screen is added to them; the eye is the
+// preset above or one of a ring of eyes round it (turned up to ±0.7 rad about the subjects, 1–1.3× as far, a little
+// wider), the one that keeps every subject inside the FREE picture (under the top chips, above the dialogue box) with
+// nobody at the lens or across a face — and, at the board, her body off the graph. The look is the subjects' middle,
+// tilted so their span sits in the free picture. A classmate who still ends up at the lens fades (rt.lensAt).
+const _eye = new THREE.Vector3(), _look = new THREE.Vector3(), _c = new THREE.Vector3(), _v = new THREE.Vector3(), _b3 = new THREE.Box3();
+const _cam = new THREE.PerspectiveCamera(50, 1, 0.05, 80);
 let _has = false;
+export const FRAME = { turns: [0, 0.3, -0.3, 0.55, -0.55, 0.75, -0.75], far: [1, 1.15, 1.3], wider: [0, 8], re: 0.6, at: 1.3, across: 0.36,
+    on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("classcam") !== "0" };
+/** A person's head (top of the figure − 0.12) and middle. */
+function headOf(obj, out) { _b3.setFromObject(obj); if (_b3.isEmpty()) return out.copy(obj.position).setY(obj.position.y + 1.5); return out.set((_b3.min.x + _b3.max.x) / 2, _b3.max.y - 0.12, (_b3.min.z + _b3.max.z) / 2); }
+/** The points a shot has to hold (world): her, him, the screen's corners, the graph, … + the speaker's head. */
+function subjects(rt, name) {
+    const P = [], H = o => o && P.push(headOf(o, new THREE.Vector3())), me = rt.lulu.obj, prof = rt.byId.prof && rt.byId.prof.p.obj;
+    const body = o => { if (!o) return; const h = headOf(o, new THREE.Vector3()); P.push(h, new THREE.Vector3(h.x, Math.max(o.position.y + 0.55, h.y - 0.95), h.z)); };
+    const B = AT.board, sc = (fx, fy) => P.push(new THREE.Vector3(B.x + fx * B.w / 2, B.y + fy * B.h / 2, B.z - 0.05));
+    switch (name) {
+        case "screen": H(prof); sc(-0.8, 0.75); sc(0.8, 0.75); sc(-0.8, -0.6); sc(0.8, -0.6); break;
+        case "her": body(me); break;
+        case "faces": H(me); for (const r of mates(rt)) H(r.p.obj); break;
+        case "board": body(me); H(prof); sc(-0.22, 0.55); sc(0.26, 0.55); sc(-0.22, -0.45); sc(0.26, -0.45); break;
+        case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); break;
+        case "table": { body(me); const m = rt.byId.mate0; body(m && m.p.obj); for (const q of (rt.data.bubbles || []).slice(0, 4)) if (q.visible) P.push(q.position.clone()); break; }
+        default: H(me); H(prof); sc(-0.6, 0.2); sc(0.6, 0.2);
+    }
+    const spk = KL.speaker === "prof" ? prof : KL.speaker === "mate" ? rt.byId.mate0 && rt.byId.mate0.p.obj : KL.speaker === "lulu" ? me : null;
+    if (spk) H(spk);
+    return P;
+}
+/** The free picture (view y): under the chips, above the open dialogue box. */
+function free() {
+    const Hh = innerHeight || 600, top = 1 - 2 * (70 / Hh);
+    const box = typeof document !== "undefined" && document.querySelector("#dialog.open .box");
+    let bot = -0.92;
+    if (box) { const r = box.getBoundingClientRect(); if (r.height > 0) bot = Math.min(top - 0.5, 1 - 2 * (r.top - 8) / Hh); }
+    return { top, bot };
+}
+/** Aim _cam from `eye` at the subjects: their middle across, their span centred in the free picture. */
+function aim(eye, pts, fa) {
+    _c.set(0, 0, 0); for (const q of pts) _c.add(q); _c.divideScalar(pts.length || 1);
+    _cam.position.copy(eye); _cam.lookAt(_c); _cam.updateMatrixWorld(true);
+    for (let k = 0; k < 3; k++) {
+        let y0 = 9, y1 = -9, x0 = 9, x1 = -9;
+        for (const q of pts) { _v.copy(q).project(_cam); if (_v.z > 1) continue; y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); }
+        if (y0 > y1) return;
+        const dy = (y0 + y1) / 2 - (fa.top + fa.bot) / 2, dx = (x0 + x1) / 2;
+        const vf = THREE.MathUtils.degToRad(_cam.fov) / 2, hf = Math.atan(Math.tan(vf) * _cam.aspect);
+        _cam.rotateX(Math.atan(dy * Math.tan(vf))); _cam.rotateOnWorldAxis(THREE.Object3D.DEFAULT_UP, -Math.atan(dx * Math.tan(hf))); _cam.updateMatrixWorld(true);
+    }
+}
+/** How bad a framing in _cam is: subjects out of the free picture, people at the lens / across a face, her over the graph. */
+function badness(rt, name, pts, fa, M, meBox) {
+    let bad = 0;
+    for (const q of pts) { _v.copy(q).project(_cam); if (_v.z > 1) { bad += 6; continue; } bad += 4 * (Math.max(0, Math.abs(_v.x) - 0.9) + Math.max(0, _v.y - (fa.top - 0.04)) + Math.max(0, (fa.bot + 0.04) - _v.y)); }
+    const E = _cam.position;
+    for (const m of M) {
+        const d = Math.hypot(m.x - E.x, m.z - E.z);
+        if (d < FRAME.at) { bad += 2.5; continue; }
+        _v.copy(m);
+        for (const q of pts) { const sx = q.x - E.x, sz = q.z - E.z, S2 = sx * sx + sz * sz || 1, t = ((_v.x - E.x) * sx + (_v.z - E.z) * sz) / S2;
+            if (t > 0.05 && t < 0.92 && Math.hypot(E.x + sx * t - _v.x, E.z + sz * t - _v.z) < FRAME.across && E.y + (q.y - E.y) * t < _v.y + 0.15) { bad += 1.2; break; } }
+    }
+    if (name === "board") {          // (her body over the graph: sample the graph, count what her outline hides)
+        let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+        for (let i = 0; i < 8; i++) { _v.set(i & 1 ? meBox.max.x : meBox.min.x, i & 2 ? meBox.max.y : meBox.min.y, i & 4 ? meBox.max.z : meBox.min.z).project(_cam); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
+        const B = AT.board;
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { _v.set(B.x - 0.75 + i * 0.42, 1.35 + j * 0.6, B.z - 0.05).project(_cam); if (_v.x > x0 && _v.x < x1 && _v.y > y0 && _v.y < y1) bad += 0.35; }
+    }
+    // (inside the room: walls, ceiling — the back is the open cut-away)
+    if (E.x < -5.8 || E.x > 5.8 || E.z > 5.7 || E.y > 3.45 || E.y < 0.6) bad += 5;
+    return bad;
+}
+/** Choose the eye for the shot now (the preset first; the ring round it). */
+function solve(rt, sh) {
+    const [e0, a0, f0] = (SHOTS[sh.name] || SHOTS.room)();
+    const pts = subjects(rt, sh.name), fa = free();
+    const M = mates(rt).map(r => headOf(r.p.obj, new THREE.Vector3())), meBox = new THREE.Box3().setFromObject(rt.lulu.obj);
+    _cam.aspect = (innerWidth || 1) / (innerHeight || 1);
+    let best = null;
+    _c.set(0, 0, 0); for (const q of pts) _c.add(q); _c.divideScalar(pts.length || 1);
+    const ox = e0[0] - _c.x, oz = e0[2] - _c.z, R0 = Math.hypot(ox, oz), y0 = Math.atan2(ox, oz);
+    for (const [ti, tn] of FRAME.turns.entries()) for (const [fi, fr] of FRAME.far.entries()) for (const [wi, wd] of FRAME.wider.entries()) {
+        const yy = y0 + tn, R = R0 * fr;
+        const eye = new THREE.Vector3(_c.x + Math.sin(yy) * R, e0[1] + (fr - 1) * 0.6, _c.z + Math.cos(yy) * R);
+        _cam.fov = f0 + wd; _cam.updateProjectionMatrix();
+        aim(eye, pts, fa);
+        const sc = badness(rt, sh.name, pts, fa, M, meBox) + ti * 0.04 + fi * 0.08 + wi * 0.1;
+        if (!best || sc < best.sc) best = { sc, eye, q: _cam.quaternion.clone(), fov: _cam.fov, look: _c.clone() };
+        if (best.sc < 0.05) break;
+    }
+    // (the same shot, re-checked while people move: the eye it has stays unless another is clearly better)
+    const prev = sh.sol && sh.solKey === sh.name + "|" + (KL.speaker || "") && sh.asp === Math.round((innerWidth / innerHeight) * 20) ? sh.sol : null;
+    if (prev && prev !== best) {
+        _cam.fov = prev.fov; _cam.updateProjectionMatrix(); aim(prev.eye, pts, fa);
+        const ps = badness(rt, sh.name, pts, fa, M, meBox);
+        if (ps < best.sc + 0.4) best = { sc: ps, eye: prev.eye, q: _cam.quaternion.clone(), fov: prev.fov, look: _c.clone() };
+    }
+    sh.sol = best; sh.solT = 0; sh.pts = pts.slice(0, 4); sh.solKey = sh.name + "|" + (KL.speaker || "");
+    if (sh.dbg !== undefined || KL.debug) KL.lastSolve = { name: sh.name, speaker: KL.speaker || "", sc: +best.sc.toFixed(2), eye: best.eye.toArray().map(v => +v.toFixed(2)), fov: Math.round(best.fov) };
+    return best;
+}
 hook("hud", dt => {
     const sh = KL.shot;
     if (!sh || sh.rt.disposed || ctx.state !== "interior") { _has = false; return; }
     const cam = (ctx.view && ctx.view.camera) || ctx.camera;
     if (!cam) return;
-    const [e, a, f] = (SHOTS[sh.name] || SHOTS.room)();
-    _eye.set(e[0], e[1], e[2]); _at.set(a[0], a[1], a[2]);
-    if (!_has || sh.cut) { sh.pos.copy(_eye); _look.copy(_at); sh.cut = false; _has = true; }
-    sh.pos.lerp(_eye, Math.min(1, dt * 3.2)); _look.lerp(_at, Math.min(1, dt * 4));
-    cam.position.copy(sh.pos); cam.lookAt(_look);
-    if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
+    if (!FRAME.on) {          // (?classcam=0: the fixed presets — before pictures)
+        const [e, a, f] = (SHOTS[sh.name] || SHOTS.room)();
+        _eye.set(e[0], e[1], e[2]);
+        if (!_has || sh.cut) { sh.pos.copy(_eye); _look.set(a[0], a[1], a[2]); sh.cut = false; _has = true; }
+        sh.pos.lerp(_eye, Math.min(1, dt * 3.2)); _look.lerp(_v.set(a[0], a[1], a[2]), Math.min(1, dt * 4));
+        cam.position.copy(sh.pos); cam.lookAt(_look);
+        if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
+        return;
+    }
+    // re-solve on a new shot / a new speaker / a turned phone, and every FRAME.re s while people move
+    const key = sh.name + "|" + (KL.speaker || ""), asp = Math.round((innerWidth / innerHeight) * 20);
+    sh.solT = (sh.solT || 0) + dt;
+    if (!sh.sol || sh.solKey !== key || sh.asp !== asp || sh.solT > FRAME.re) { solve(sh.rt, sh); sh.asp = asp; }
+    const S = sh.sol;
+    _cam.aspect = cam.aspect;
+    if (!_has || sh.cut) { sh.pos.copy(S.eye); sh.q = S.q.clone(); sh.cut = false; _has = true; }
+    // (a move of more than a couple of metres CUTS — a glide through the rows swung the picture past heads)
+    if (sh.pos.distanceTo(S.eye) > 2.2) { sh.pos.copy(S.eye); sh.q.copy(S.q); }
+    sh.pos.lerp(S.eye, Math.min(1, dt * 3.2)); sh.q.slerp(S.q, Math.min(1, dt * 4));
+    cam.position.copy(sh.pos); cam.quaternion.copy(sh.q);
+    if (cam.isPerspectiveCamera && Math.abs(cam.fov - S.fov) > 0.3) { cam.fov += (S.fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
+    // (whoever still stands at the lens / across them fades — the room engine's people fade, from this eye)
+    // (never the ones the shot is OF: him, the classmate at the table)
+    try { const r = sh.rt, keep = [r.byId.prof, sh.name === "table" || KL.speaker === "mate" ? r.byId.mate0 : null].filter(Boolean).map(x => x.p.obj);
+        r.lensAt = { f: ctx.frames, eye: cam.position.clone(), to: sh.pts || [], keep }; } catch (e) { /* */ }
 });
 export const shot = (rt, name, cut = true) => { if (!("staged" in rt)) Object.defineProperty(rt, "staged", { get: () => !!KL.shot && KL.shot.rt === rt, configurable: true }); if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
 on("interior:leave", () => { KL.shot = null; KL.on = false; });
@@ -85,15 +205,16 @@ export function raise(rec, on2) {
 }
 const hold = (person, obj) => { const a = person.limbs && person.limbs.Arm_R; if (a) a.add(obj); return obj; };
 /** Soap bubbles drifting up from a point (their own little meshes: they wobble and pop). */
-export function bubbles(rt, x, y, z, n = 11) {
+export function bubbles(rt, x, y, z, n = 14) {
     const list = [], shine = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.9 });
     for (let i = 0; i < n; i++) {
         // a thin clear skin in a soap colour, a bright rim (its back faces, a little bigger) and a glint
-        const r = 0.04 + Math.random() * 0.05, hue = [0.52, 0.58, 0.83, 0.92, 0.45][i % 5];
-        const skin = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.75, 0.82), transparent: true, opacity: 0.22, depthWrite: false });
-        const rim = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.9, 0.9), transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false });
+        // (ci/polish4: bigger, a deeper soap tint and a bright rim that reads against a light window — they were pale dots)
+        const r = 0.065 + Math.random() * 0.06, hue = [0.52, 0.58, 0.83, 0.92, 0.45][i % 5];
+        const skin = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.85, 0.68), transparent: true, opacity: 0.32, depthWrite: false });
+        const rim = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(hue, 0.95, 0.55), transparent: true, opacity: 0.85, side: THREE.BackSide, depthWrite: false });
         const m = new THREE.Group();
-        m.add(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), skin), new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 14, 10), rim));
+        m.add(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), skin), new THREE.Mesh(new THREE.SphereGeometry(r * 1.09, 14, 10), rim));
         const gl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.16, 6, 5), shine); gl.position.set(-r * 0.45, r * 0.5, -r * 0.55); m.add(gl);
         m.position.set(x + (Math.random() - 0.5) * 0.12, y, z + (Math.random() - 0.5) * 0.12);
         m.userData = { t: -i * 0.1, vx: (Math.random() - 0.5) * 0.3, vz: 0.3 + Math.random() * 0.45, ph: Math.random() * 6 };
@@ -149,7 +270,8 @@ export async function runClass(rt, id) {
     let prof = null, right = 0;
     const ms = mates(rt);
     const PO = () => ({ person: prof, emoji: "🎓", color: "#7A1F2B" }), ME = { person: me, emoji: "💁‍♀️", color: "#E91E63" };
-    const say = (who, text, o, auto) => rt.say(who, text, Object.assign({ auto: KL.force.fast ? 0.01 : auto || 0 }, o));
+    // (who's speaking: the class camera keeps them in the picture — FRAME)
+    const say = (who, text, o, auto) => { KL.speaker = who === "LULU" ? "lulu" : who === "MENDY" ? "mate" : "prof"; return rt.say(who, text, Object.assign({ auto: KL.force.fast ? 0.01 : auto || 0 }, o)); };
     let fidget = null;
     try {
         // her seat; the bell; he comes in from the side door and the screen rolls down on the cover slide
@@ -200,6 +322,7 @@ export async function runClass(rt, id) {
             const f = KL.force.picks ? KL.force.picks[k] : null;
             const order = r.opts.map((_, i) => i);
             if (f == null) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+            KL.speaker = C.kind === "practice" ? "lulu" : "prof";
             const i = f != null ? order.findIndex(x => !!r.opts[x][1] === (f === "right")) : await rt.choose(C.kind === "practice" ? "LULU" : P.name, r.ask, order.map(x => r.opts[x][0]), C.kind === "practice" ? ME : PO());
             return r.opts[order[Math.max(0, i)]] || r.opts[0];
         };
@@ -395,7 +518,8 @@ export async function runClass(rt, id) {
             if (prof) walk(rt, prof, 5.4, 4.9, 1.6).then(() => { try { prof.p.obj.removeFromParent(); const i = rt.people.indexOf(prof); if (i >= 0) rt.people.splice(i, 1); if (rt.byId.prof === prof) delete rt.byId.prof; } catch (e) { /* */ } });
             rt.lock = false;
         }
-        KL.shot = null;
+        KL.shot = null; KL.speaker = null;
+        if (!rt.disposed) rt.lensAt = null;
     }
 }
 /** Mendy miming a trampoline (practice, round 2): a bounce the room's tick applies. */
