@@ -97,8 +97,12 @@ def build_person(name, spec=None):
         top_r = 0.18 * k * wf
         hem_z = 0.40 * k if bottom == "skirt" else 0.36 * k
         sk = BOT if bottom == "skirt" else TOP
-        body.append(Part(coll, "skirt", bm_cyl(top_r, 0.30 * k * wf, waist - hem_z + 0.06 * k, 16), sk,
-                         loc=(0, 0, (waist + hem_z) / 2)))
+        # (ci/polish3: an A-line — fitted at the waist, wider at the hem. bm_cyl's radius1 is the BOTTOM ring: the two were
+        #  swapped, an upside-down bucket (models.js › aLineSkirts re-shaped it at load since ci/polish1; same sizes here:
+        #  waist ≈ 0.19 × 0.16, hem ≈ 0.26 × 0.24 at k = wf = 1)
+        skirt = bm_cyl(0.30 * k * wf * 0.87, top_r * 1.03, waist - hem_z + 0.06 * k, 16)
+        bmesh.ops.scale(skirt, vec=(1.0, 0.89, 1.0), verts=skirt.verts)
+        body.append(Part(coll, "skirt", skirt, sk, loc=(0, 0, (waist + hem_z) / 2)))
     else:
         body.append(Part(coll, "hips", bm_sphere(0.18 * k * wf, 0.14 * k * wf, 0.12 * k), BOT, loc=(0, 0, hip + 0.06 * k)))
     if "lab_coat" in extras:
