@@ -38,7 +38,10 @@ export const SHOTS = {
     // her at the chalkboard, from the side: her arm, the graph, him watching
     board: () => (up() ? [[0.05, 1.95, 0.9], [-0.05, 1.85, 5.86], 66] : [[2.1, 1.7, 1.9], [-0.15, 1.5, 5.86], 46]),
     // the skills corner: the dummy on his stool on the left, her beside him, the dial + his chart between them
-    dummy: () => (up() ? [[-4.1, 2.3, 1.5], [-4.15, 1.05, 4.95], 64] : [[-3.6, 2.5, 2.4], [-4.2, 0.75, 5.0], 58]),          // (sideways: from above the front row — his ankle and her hands are over the line box)
+    // (ci/polish4: closer — the three of them at the dummy: her, Mrs. Pollak, Mr. Felt, the dial between them)
+    dummy: () => (up() ? [[-3.6, 2.0, 2.2], [-4.15, 1.05, 4.95], 62] : [[-3.0, 1.85, 2.9], [-4.2, 0.9, 5.0], 50]),
+    // the dial, close: its face fills the middle of the picture while the needle climbs
+    dial: () => (up() ? [[-4.1, 1.95, 4.35], [-4.1, 1.95, 5.6], 44] : [[-4.1, 2.0, 4.6], [-4.1, 1.9, 5.6], 40]),          // (sideways: from above the front row — his ankle and her hands are over the line box)
     // the front table from the side: the two of them, the toy bin between
     table: () => (up() ? [[1.3, 1.85, 4.1], [-1.9, 1.3, 4.15], 58] : [[1.0, 1.55, 4.1], [-1.9, 0.95, 4.15], 44]),
 };
@@ -78,13 +81,16 @@ function subjects(rt, name) {
         case "faces": H(me); for (const r of mates(rt)) H(r.p.obj); break;
         case "board": body(me); H(prof); sc(-0.22, 0.55); sc(0.26, 0.55); sc(-0.22, -0.45); sc(0.26, -0.45); break;
         case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); break;
+        case "dial": { const D = AT.dial; for (const [dx, dy] of [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]]) P.push(new THREE.Vector3(D.x + dx, 2.05 + dy, D.z - 0.05)); break; }
         case "table": { body(me); const m = rt.byId.mate0; body(m && m.p.obj); for (const q of (rt.data.bubbles || []).slice(0, 4)) if (q.visible) P.push(q.position.clone()); break; }
         default: H(me); H(prof); sc(-0.6, 0.2); sc(0.6, 0.2);
     }
-    const spk = KL.speaker === "prof" ? prof : KL.speaker === "mate" ? rt.byId.mate0 && rt.byId.mate0.p.obj : KL.speaker === "lulu" ? me : null;
-    if (spk) H(spk);
+    // (someone still walking over isn't framed for: the shot would widen across the room and stay wide)
+    const still = rec => rec && !rec.post ? rec.p.obj : null;
+    const spk = KL.speaker === "prof" ? still(rt.byId.prof) : KL.speaker === "mate" ? still(rt.byId.mate0) : KL.speaker === "lulu" ? me : null;
+    if (spk && name !== "dial") H(spk);          // (a close-up of a THING holds the thing: whoever's talking is heard)
     // (the PEOPLE in the shot: none of them at the lens, each turned toward it — the speaker most of all)
-    const who = new Set([me]); if (prof && (name === "screen" || name === "board" || name === "room" || spk === prof)) who.add(prof);
+    const who = new Set(name === "dial" ? [] : [me]); if (name !== "dial" && prof && still(rt.byId.prof) && (name === "screen" || name === "board" || name === "room" || spk === prof)) who.add(prof);
     const m0 = rt.byId.mate0; if (m0 && (name === "table" || spk === m0.p.obj)) who.add(m0.p.obj);
     P.who = [...who]; P.spk = spk;
     return P;
@@ -279,7 +285,51 @@ export function bubbles(rt, x, y, z, n = 14) {
     KL.stats.bubbles += n;
     (rt.data.bubbles || (rt.data.bubbles = [])).push(...list);
 }
+/** The pump bulb: a black rubber pear, a brass valve, a stub of hose (it hangs from her hand). */
+function pumpBulb() {
+    const g = new THREE.Group(); g.name = "PumpBulb";
+    const rub = new THREE.MeshStandardMaterial({ color: "#23202B", roughness: 0.55 });
+    const pear = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), rub); pear.scale.set(1, 1.35, 1); g.add(pear);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, 0.05, 10), rub); neck.position.y = 0.085; g.add(neck);
+    const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), new THREE.MeshStandardMaterial({ color: "#C9A227", roughness: 0.35, metalness: 0.6 })); valve.position.y = -0.075; g.add(valve);
+    g.userData.pear = pear; g.userData.top = neck;
+    return g;
+}
+const _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3(), _hm = new THREE.Vector3();
+const HOSE = { r: 0.011, seg: 16, color: "#2E2F38" };
+/** A hose between two room points (a soft sag in the middle) — rebuilt in place. */
+function hose(rt, key, a, b, sag) {
+    const d = rt.data;
+    _hm.addVectors(a, b).multiplyScalar(0.5); _hm.y -= sag;
+    const curve = new THREE.CatmullRomCurve3([a.clone(), _hm.clone(), b.clone()]);
+    const geo = new THREE.TubeGeometry(curve, HOSE.seg, HOSE.r, 6, false);
+    let m = d[key];
+    if (!m) { m = new THREE.Mesh(geo, rt.own(new THREE.MeshStandardMaterial({ color: HOSE.color, roughness: 0.6 }))); m.name = key; m.castShadow = false; rt.add(m); d[key] = m; }
+    else { m.geometry.dispose(); m.geometry = geo; }
+    m.visible = true;
+    return m;
+}
+/** World → the room's own metres (the hall may be hosted elsewhere in the world). */
+const roomPt = (rt, o, out) => { o.getWorldPosition(out); return rt.data.dummy && rt.data.dummy.parent ? rt.data.dummy.parent.worldToLocal(out) : out; };
+function tickHoses(rt, dt) {
+    const d = rt.data, cuff = d.cuff;
+    if (!cuff) return;
+    if (!cuff.visible) { if (d.hoseDial) d.hoseDial.visible = false; if (d.hoseBulb) d.hoseBulb.visible = false; return; }
+    // the cuff → the dial's stand (its gauge hose), rebuilt only when the cuff has moved
+    roomPt(rt, cuff, _h1);
+    const k = _h1.x.toFixed(2) + _h1.y.toFixed(2) + _h1.z.toFixed(2);
+    if (d.hoseKey !== k) { d.hoseKey = k; hose(rt, "hoseDial", _h1, _h2.set(AT.dial.x, 1.62, AT.dial.z - 0.03), 0.35); }
+    // the cuff → the bulb in her hand, following her hand; the bulb squeezes while she pumps
+    const B = d.bulb;
+    if (B && B.parent) {
+        d.hoseT = (d.hoseT || 0) + dt;
+        if (d.hoseT > 0.05) { d.hoseT = 0; roomPt(rt, B.userData.top, _h2); hose(rt, "hoseBulb", _h1, _h2, 0.18); }
+        const sq = d.pumping ? 1 - 0.22 * Math.max(0, Math.sin(rt.t * 11)) : 1;
+        B.userData.pear.scale.set(1 / Math.sqrt(sq) , 1.35 * sq, 1 / Math.sqrt(sq));
+    } else if (d.hoseBulb) d.hoseBulb.visible = false;
+}
 export function tickRoom(rt, dt) {
+    try { tickHoses(rt, dt); } catch (e) { /* */ }
     // the big dial's needle eases to where it's been sent (the nursing class: kind "dummy")
     const d = rt.data;
     if (d.dial && (Math.abs((d.dialTo || 0) - (d.dialV || 0)) > 0.003 || d.dialDirty)) { d.dialV = (d.dialV || 0) + ((d.dialTo || 0) - (d.dialV || 0)) * Math.min(1, dt * 3.5); d.dialDirty = false; try { d.dial.redraw(); } catch (e) { /* */ } }
@@ -468,6 +518,8 @@ export async function runClass(rt, id) {
             d.screenTo = 0; d.chartRows = []; d.chart.redraw(); d.dialRead = ""; d.dialTo = 0; if (cuff) cuff.visible = false;
             await goTo(rt, AT.aisle.x, 3.4, null); await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.dummyHer.x, AT.dummyHer.z, null);
             rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 };                // (three-quarters to the lens, the dummy at her side)
+            // (ci/polish4: she comes over and stands with them — at the lectern she was a speck across the room)
+            if (prof) walk(rt, prof, AT.pollak.x, AT.pollak.z, 1.6, { x: AT.dummy.x, z: AT.dummy.z });
             shot(rt, "dummy");
             // HER HANDS (each held while Mrs. Pollak answers, so it reads; friends see them too — room.js › shareBits):
             //   the cuff: both hands out to wrap it (crouched for his ankle, arms up for the "hat") · the dial: she squeezes the
@@ -489,13 +541,15 @@ export async function runClass(rt, id) {
                 }
                 if (k === 1) {
                     rt.faceTo = o[1] ? { x: AT.dial.x, z: AT.dial.z } : { x: 0, z: 0 };          // (a wrong pick: she pumps, looking somewhere else)
-                    bulb = hold(me, new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: "#2B2440", roughness: 0.6 }))); bulb.position.set(0, -0.5, 0.06);
+                    // (the bulb: a pear of black rubber with its valve, in her hand — it squeezes while she pumps; a hose to the cuff)
+                    bulb = hold(me, pumpBulb()); bulb.position.set(0, -0.5, 0.06); d.bulb = bulb; d.pumping = true;
                     rt.luluPose = { clap: true };
-                    d.dialTo = 0.62; await wait(rt, 1.1); d.dialTo = o[1] ? DU.v : 0; await wait(rt, 1.0);
-                    if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; }
+                    d.dialTo = 0.62; await wait(rt, 0.5); if (o[1]) shot(rt, "dial");             // (watching the dial: the dial, close)
+                    await wait(rt, 0.6); d.dialTo = o[1] ? DU.v : 0; d.pumping = false; await wait(rt, 1.0);
+                    if (o[1]) { d.dialRead = DU.read; d.dialDirty = true; await wait(rt, 0.4); }
                 }
                 if (k === 2) {
-                    if (bulb) { bulb.removeFromParent(); bulb = null; }
+                    if (bulb) { bulb.removeFromParent(); bulb = null; d.bulb = null; }
                     rest(); rt.faceTo = null;
                     if (o[1]) {
                         await goTo(rt, AT.chartHer.x, AT.chartHer.z, null);
@@ -511,16 +565,19 @@ export async function runClass(rt, id) {
                 await wait(rt, 0.5);
                 act(prof, o[1] ? "nod" : "facepalm");
                 await say(P.name, o[1] ? r.yes : r.no, PO());
+                if (k === 1) shot(rt, "dummy");          // (the dial close-up holds until she's read the number out)
                 if (rt.disposed) return null;
                 // (a wrong cuff comes off and goes where it belongs: she's shown once)
                 if (k === 0) { rest(); if (!o[1]) { putCuff("arm"); await wait(rt, 0.4); } rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 }; }
-                if (k === 1) { rest(); if (bulb) { bulb.removeFromParent(); bulb = null; } rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 }; }
+                if (k === 1) { rest(); if (bulb) { bulb.removeFromParent(); bulb = null; d.bulb = null; } rt.faceTo = { x: AT.dummy.x + 0.5, z: AT.dummy.z - 1.2 }; }
                 if (k === 2) { rest(); if (pen) { pen.removeFromParent(); pen = null; } if (!o[1]) { d.chartRows = [DU.row]; d.chart.redraw(); await wait(rt, 0.4); } }
             }
             rest();
             KL.beat = "dummied";
             await wait(rt, 0.6);
             rt.faceTo = null;
+            if (prof) walk(rt, prof, AT.prof.x, AT.prof.z, 1.6, { x: AT.prof.x, z: 0 });
+            d.bulb = null; d.pumping = false;
             await goTo(rt, AT.dummyHer.x, 3.5, null); await goTo(rt, AT.aisle.x, 3.4, null);
             await goTo(rt, AT.aisle.x, AT.aisle.z, -Math.PI / 2); sit(rt, true); shot(rt, "room");
             if (cuff) cuff.visible = false; d.dialTo = 0; d.dialRead = ""; d.dialDirty = true;

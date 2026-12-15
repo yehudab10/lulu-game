@@ -27,7 +27,7 @@ export const AT = {
     boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
     // the skills corner (front left): the practice dummy on his stool, the stand with the dial + his chart, where she stands
-    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 }, chartHer: { x: -3.55, z: 5.42 },
+    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, pollak: { x: -2.85, z: 5.3 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 }, chartHer: { x: -3.55, z: 5.42 },
     // THE LEARNING LAB: the corner right of the door (x 1.3 … 5.8, z −5.5 … −2.5) — a rug, a trampoline, the toy shelf,
     // a small table, the supervisor's very small chair; the waiting bench along the wall is where a parent hovers
     lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
@@ -133,7 +133,14 @@ export function drawDial(g, w, h, v, read) {
     for (let i = 0; i <= 30; i++) { const a = A0 + (A1 - A0) * i / 30, big = i % 5 === 0, r0 = R * (big ? 0.68 : 0.76), r1 = R * 0.84; g.lineWidth = w * (big ? 0.014 : 0.007); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
     g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${w * 0.07}px Fredoka, Arial, sans-serif`;
     [0, 60, 120, 180, 240, 300].forEach((n, i) => { const a = A0 + (A1 - A0) * i / 5; g.fillText(String(n), cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55); });
-    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.14}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.34); }
+    // (ci/polish4: the reading on a little white plate of its own, low on the face — it was printed over the 300)
+    if (read) {
+        g.font = `900 ${w * 0.12}px Fredoka, Arial, sans-serif`;
+        const tw = g.measureText(read).width + w * 0.06, th = w * 0.15, ty = cy + R * 0.5;
+        g.fillStyle = "#FFFDF5"; g.strokeStyle = "#1F4E8C"; g.lineWidth = w * 0.012;
+        g.beginPath(); g.roundRect ? g.roundRect(cx - tw / 2, ty - th / 2, tw, th, th * 0.3) : g.rect(cx - tw / 2, ty - th / 2, tw, th); g.fill(); g.stroke();
+        g.fillStyle = "#1F4E8C"; g.fillText(read, cx, ty + w * 0.005);
+    }
     const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, v));
     g.strokeStyle = "#D62828"; g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); g.lineTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); g.stroke();
     g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, w * 0.035, 0, Math.PI * 2); g.fill();
