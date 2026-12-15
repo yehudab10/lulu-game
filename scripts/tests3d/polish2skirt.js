@@ -52,8 +52,9 @@ module.exports = {
         S.list.forEach((q, i) => { const p = at(i ? sp : -sp); q.p.obj.position.x = p.x; q.p.obj.position.z = p.z; });
         S.stools.forEach((s, i) => { const p = at(i === 0 ? -sp : i === 1 ? 0 : sp); s.position.x = p.x; s.position.z = p.z; });
         me.position.x = c.x; me.position.z = c.z;
-        const d = Math.max((E / 0.6) / 2 / Math.tan(f), (sp + 0.3) / (Math.tan(f) * a));
-        cam.position.set(S.c.x + Math.sin(S.yaw) * d, E * 0.52, S.c.z + Math.cos(S.yaw) * d); cam.lookAt(S.c.x, E * 0.48, S.c.z);
+        const d = S.solo ? Math.max(0.78 / Math.tan(f), 0.42 / (Math.tan(f) * a)) : Math.max((E / 0.6) / 2 / Math.tan(f), (sp + 0.3) / (Math.tan(f) * a));
+        const cy = S.solo ? 0.78 : E * 0.52, ly = S.solo ? 0.66 : E * 0.48;
+        cam.position.set(S.c.x + Math.sin(S.yaw) * d, cy, S.c.z + Math.cos(S.yaw) * d); cam.lookAt(S.c.x, ly, S.c.z);
         const key = Math.round(d * 100); if (S.rayKey === key) return; S.rayKey = key;
         for (const o of hidden.splice(0)) o.visible = true;
         const from = new THREE.Vector3(S.c.x, E * 0.5, S.c.z), dir = cam.position.clone().sub(from); const far = dir.length(); dir.normalize();
@@ -80,6 +81,14 @@ module.exports = {
     await turn(Math.PI / 2); await shots("seated-side");
     await pose("{ sit: true }", true); await turn(0); await shots("lowchair-front");
     await turn(Math.PI / 2); await shots("lowchair-side");
+    // Lulu alone, seated, from the front and close: the skirt over two thighs (the others out of the picture)
+    await g(`(() => { const S = window.__sk; for (const q of S.list) q.p.obj.visible = false; S.stools[0].visible = S.stools[2].visible = false; S.solo = true; return true; })()`);
+    const solo = async name => { for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await g(`(window.__sk.E = 1.0, true)`); await t.frames(30); await t.shot(`${TAG}-${name}-${w}x${h}`); } };
+    await turn(0); await solo("lulu-lowchair-front");
+    await pose("{ sit: true }", false); await g(`(() => { const S = window.__sk; for (const q of S.list) q.p.obj.visible = false; S.stools[0].visible = S.stools[2].visible = false; return true; })()`);
+    await turn(0); await solo("lulu-seated-front");
+    await turn(0.6); await solo("lulu-seated-34");
+    await pose("{ sit: true }", true);
     // on the low chair her feet stay on the floor (not through it)
     const feet = await t.L(`import("three").then(THREE => { const L = __interiors.room.lulu, v = new THREE.Vector3(); let lo = 1e9;
       L.obj.updateMatrixWorld(true); L.obj.traverse(o => { if (o.isBone && /Foot|Toe/.test(o.name)) { o.getWorldPosition(v); lo = Math.min(lo, v.y); } });

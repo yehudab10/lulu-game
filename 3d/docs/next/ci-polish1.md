@@ -32,6 +32,11 @@ took over on a usage limit.
   hang from the knees). At rest every one of them ≡ its parent: standing is unchanged; walking, the last ring of her hem
   now follows the hips instead of 55 % the thighs (no visible change in the walking pictures).
 
+- Follow-up (coordinator: "she's the main character"): Lulu seated, from the FRONT read as a round cushion. Now: the
+  cloth on her lap a touch flatter and lifted over the knees (they poked through), the middle of it sinks between the
+  knees (LapD: the front-middle vertices, ± 11 cm), and the hem hangs a hand in front of the shins. Pictures
+  `polish2-skirt-{before,after}-lulu-{seated-front,lowchair-front,seated-34}-*`.
+
 ## Left
 - Purpose picture nits: sc / sd / confetti / te / hb / tb / wardrobe.
 - The camera over a house's driveway at lakewood:201:88, swing −0.6.
