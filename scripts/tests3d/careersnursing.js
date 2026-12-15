@@ -141,8 +141,8 @@ module.exports = {
       await shots("cuff", 50);
       await pickRight(1);
       await t.until(`!!__interiors.room.data.dialRead && __lulu3d.ctx.dialogOpen`, "the needle settles, she's read it", 30000);
-      const DI = await g(`(() => { let bulb = 0; ${R}.lulu.obj.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.055) bulb++; }); return { v: +${R}.data.dialV.toFixed(2), read: ${R}.data.dialRead, squeeze: !!(${R}.luluPose || {}).clap, bulb, bits: ${R}.def.shareBits(${R}) }; })()`);
-      t.check(`THE DIAL: she squeezes the bulb, the needle went up and came down to the reading, which she read (${JSON.stringify(DI)})`, DI.read === "118 / 76" && DI.v > 0.3 && DI.v < 0.5 && DI.squeeze && DI.bulb === 1 && DI.bits === 128);
+      const DI = await g(`(() => { let bulb = 0; ${R}.lulu.obj.traverse(o => { if (o.name === "PumpBulb") bulb++; }); const hd = ${R}.data.hoseDial, hb = ${R}.data.hoseBulb; return { v: +${R}.data.dialV.toFixed(2), read: ${R}.data.dialRead, squeeze: !!(${R}.luluPose || {}).clap, bulb, bits: ${R}.def.shareBits(${R}), hoses: !!(hd && hd.visible) + !!(hb && hb.visible) }; })()`);
+      t.check(`THE DIAL: she squeezes the bulb (a hose to the cuff, the cuff's hose to the dial), the needle went up and came down to the reading, which she read (${JSON.stringify(DI)})`, DI.read === "118 / 76" && DI.v > 0.3 && DI.v < 0.5 && DI.squeeze && DI.bulb === 1 && DI.bits === 128 && DI.hoses === 2);
       await shots("dial", 60);
       await toOpts(); await pickRight(2);
       await t.until(`(__interiors.room.data.chartRows || []).length === 1 && __lulu3d.ctx.dialogOpen`, "it's on his chart", 20000);
