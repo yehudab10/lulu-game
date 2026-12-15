@@ -88,7 +88,7 @@ module.exports = {
       await t.until(`!!(__lulu3d.ctx.interiors.kollege && __lulu3d.ctx.interiors.kollege.ready())`, "the hall is ready before she reaches the door", 60000);
       await t.stick(0, -1);
       let went = false;
-      for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`__lulu3d.state === "interior"`);
+      for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`__lulu3d.state === "interior"`); }
       await t.stick(0, 0);
       t.check("🚶‍♀️ walking into the Kollege's doorway goes in (no ✋ needed)", went);
       if (!went) await g(`(${KD}.enterNow(), true)`);
