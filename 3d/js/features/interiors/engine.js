@@ -1406,16 +1406,19 @@ export class Room {
     /** 🎥 People in the way (ci/roomcam): anyone closer than PEOPLE_FADE.lens to the lens, or standing on the line from it
      *  to her head, fades out (eased), like the furniture does; solid again once clear. `drop`: the room is going. */
     fadePeople(dt, drop = false) {
-        const cam = this.set.camera.position, L = this.lulu.obj.position;
+        // (ci/polish4: a scene that holds its own shot — the Kollege's class — says where its eye is and what it frames:
+        //  rt.lensAt { f, eye, to: [points] }, fresh this frame or the last; the line is to its first subject)
+        const LA = this.lensAt && ctx.frames - this.lensAt.f <= 1 ? this.lensAt : null;
+        const cam = LA ? LA.eye : this.set.camera.position, L = LA && LA.to && LA.to[0] ? { x: LA.to[0].x, y: LA.to[0].y - 1.35, z: LA.to[0].z } : this.lulu.obj.position;
         const hx = L.x, hy = L.y + 1.35, hz = L.z, sx = hx - cam.x, sz = hz - cam.z, S2 = sx * sx + sz * sz, SL = Math.sqrt(S2);
         for (const q of this.people) {
             const o = q.p && q.p.obj;
             if (!o) continue;
             let want = 1;
-            if (!drop && o.visible) {
+            if (!drop && o.visible && !(LA && LA.keep && LA.keep.includes(o))) {
                 const px = o.position.x, pz = o.position.z, top = o.position.y + 1.75 * (o.scale.y || 1);
                 const dy = cam.y > top ? cam.y - top : cam.y < o.position.y ? o.position.y - cam.y : 0;
-                if (Math.hypot(px - cam.x, pz - cam.z, dy) < PEOPLE_FADE.lens) want = PEOPLE_FADE.to;
+                if (Math.hypot(px - cam.x, pz - cam.z, dy) < (LA && LA.r || PEOPLE_FADE.lens)) want = PEOPLE_FADE.to;
                 else if (S2 > 0.25) {
                     const t = ((px - cam.x) * sx + (pz - cam.z) * sz) / S2;
                     // (on the line, nearer the lens than her by half a metre, and the line passes below their head)
