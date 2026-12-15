@@ -21,6 +21,7 @@ export function clean(raw) {
         S.roles[id] = { rank: Math.max(1, Math.min(5, num(r.rank, 1) | 0)), sp: Math.max(0, num(r.sp)), since: num(r.since), rankAt: num(r.rankAt),
             strikes: Array.isArray(r.strikes) ? r.strikes.filter(s => Array.isArray(s) && s.length === 2).map(s => [num(s[0]), num(s[1])]) : [],
             susp: num(r.susp), branch: typeof r.branch === "string" ? r.branch : "" };
+        if (num(r.branchAt)) S.roles[id].branchAt = num(r.branchAt);      // (when she last picked a side: the lawyer's DA branch, a week between switches)
     }
     for (const [id, p] of Object.entries(raw.past || {})) if (p && typeof p === "object") S.past[id] = { rank: Math.max(1, Math.min(5, num(p.rank, 1) | 0)), quitAt: num(p.quitAt), firedAt: num(p.firedAt) };
     for (const [id, t] of Object.entries(raw.exams || {})) if (t && typeof t === "object") S.exams[id] = { at: num(t.at), ready: num(t.ready) };

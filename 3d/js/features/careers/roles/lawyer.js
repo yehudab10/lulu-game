@@ -8,6 +8,109 @@
 // (the prosecutor's two lines) · witness { who, cast, colors, says: [a line, the line that doesn't hold up] } · open /
 // object / opts (the closing): three picked answers each, with a quality.
 const O = (t, q, say) => ({ t, q, say });
+// ── THE DA'S OFFICE (plan §6.2 "Branch at rank 2"; `SWITCH.da`; every line: 3d/docs/qa/careers-da-lines.md) ──
+// From rank 2 she picks a side ONCE at the clerk's desk (switching again: free, once a week). As the DA she prosecutes
+// the game's own people for small silly charges — the same hearing in 2B from the prosecution table; the defendant sits
+// with Mr. Lefkowitz (the courtroom's own suited lawyer, moved to the defence table). Never a player. A win = a small
+// fine / community service / an apology, never jail; nobody sympathetic is in the dock.
+// A case: who · ask · stage { cast, colors } · def (defence counsel's two lines) · witness { who, cast, colors, says } ·
+// open / object.opts / opts: three picks (O(text, quality, answer, by: judge | witness | client | room)) · sentence (the
+// judge, when she wins) · last { well, okay, bad } (the defendant has the last word).
+const D = (t, q, say, by = "judge") => ({ t, q, say, by });
+const DA = {
+    name: "DA",
+    ranks: ["Fresh Out", "Assistant DA", "Senior ADA", "Deputy DA", "Chief Deputy DA"],
+    L: {
+        welcome: (_, rk) => `${rk} Lulu. The People are ready. The People are always ready.`,
+        clockIn: "The People call their case. Courtroom 2B. You're the People.",
+        promoted: r => ({
+            3: "Senior ADA. You get your own stapler. Nobody else may touch it. Write your name on it.",
+            4: "Deputy DA. Your name goes on a door. The door says DEPUTY. You'll take it.",
+            5: "Chief Deputy DA. The judge asks what the People think. You say \"the People are thinking\". Always.",
+        })[r] || "",
+        verdict: {
+            okay: ["A warning. Don't do it again. Counsel for the People, that was… fine. Fine is fine.", "A warning, and a very long look from me. Here it is. … That's the look."],
+            bad: ["Dismissed. Counsel for the People, bring me a case next time. Not a feeling.", "Dismissed. The defendant may go. The defendant may stop smiling like that."],
+        },
+        abba: ["That's my daughter. For the PEOPLE. I'm a people!", "She's prosecuting. Mr. Lefkowitz, nothing personal. She's very good."],
+    },
+    cases: [
+        { id: "da_polka", emoji: "🚗", name: "The People v. Mr. Pincus", who: "Mr. Pincus",
+          stage: { cast: "man", colors: { Top: "#6D4C41", Bottom: "#37474F", Hair: "#9E9E9E" } },
+          ask: "The People versus Pincus. One car alarm. It plays a polka. At three in the morning. Nine nights running.",
+          def: ["Your Honor, my client didn't SET the alarm. The alarm set itself. It's a very musical car.", "A polka is cheerful, Your Honor. Who complains about cheerful? At three. Fine. At three."],
+          witness: { who: "Mrs. Blau", cast: "woman", colors: { Top: "#2E7D32", Bottom: "#263238", Hair: "#4E342E" }, says: ["I live next door. I heard nothing. I sleep like a stone.", "The polka was in C major. I hummed along. All nine nights."] },
+          open: [D("🌙 \"Nine nights, Your Honor. The whole block knows the polka now. By heart.\"", "well", "…I know it too. I live two streets over."), D("🚗 \"It's a loud car.\"", "okay", "Most cars are, counsel. Go on."), D("💃 Hum the polka", "bad", "Counsel. Please don't. It's stuck in MY head too.")],
+          object: { opts: [D("🙋 \"Objection! She slept like a stone and HUMMED along?\"", "well", "Sustained. Mrs. Blau, which was it? …\"I'm a light stone.\""), D("🙋 \"Objection! Nobody hums at three.\"", "okay", "Some people do, counsel. Overruled."), D("🎵 Ask what key it was in", "bad", "She tells you. She sings the key. The bailiff joins in.", "room")] },
+          opts: [D("🔧 \"A car alarm is for thieves. Not for dancing. Turn it off, Mr. Pincus.\"", "well", "…It has a waltz setting. I could do the waltz.", "client"), D("🙏 \"Maybe just a quieter polka?\"", "okay", "There's no quiet polka. That's not a polka.", "client"), D("🪗 \"The People also like the polka.\"", "bad", "Thank you! Finally! The People get it.", "client")],
+          sentence: "Guilty. The alarm comes out tonight. And you play the block a polka. At NOON. Once.",
+          last: { well: "At noon. With the whole block. …That's a party, Your Honor.", okay: "A warning. The polka lives.", bad: "Dismissed! I'm putting on the polka. In the car. Right now." } },
+        { id: "da_cart", emoji: "🛒", name: "The People v. Mrs. Fruchter", who: "Mrs. Fruchter",
+          stage: { cast: "woman", colors: { Top: "#8E24AA", Bottom: "#4E342E", Hair: "#BDBDBD" } },
+          ask: "The People versus Fruchter. One shopping cart, from the supermarket. On her porch. Three years.",
+          def: ["Your Honor, the cart came to my client. She gave it a home. She gave it a NAME.", "Herschel is family now, Your Honor. You don't return family. To a car park."],
+          witness: { who: "The mailman", cast: "man", colors: { Top: "#1565C0", Bottom: "#263238", Hair: "#3E2723" }, says: ["I deliver to that porch. The cart has always been there. Like a lamp.", "She bought it, I think. At a sale. A cart sale. At the supermarket. In the car park."] },
+          open: [D("🏷️ \"The cart says MIDWOOD MART on the handle, Your Honor. It isn't hers.\"", "well", "It does say that. In red."), D("🧾 \"Three years is a long time.\"", "okay", "It is, counsel. For a cart."), D("🛒 Ask if the cart can testify", "bad", "The cart is not taking the stand. Again.")],
+          object: { opts: [D("🙋 \"Objection! There's no such thing as a cart sale.\"", "well", "Sustained. There isn't. I checked. Last year."), D("🙋 \"Objection! He's guessing.\"", "okay", "He did say \"I think\". Overruled. Barely."), D("💸 Ask how much the cart would cost", "bad", "With the wobbly wheel? Free. They'd PAY you.", "witness")] },
+          opts: [D("🛒 \"Herschel belongs to the supermarket. They have forty carts. They're down to thirty-nine.\"", "well", "…Thirty-nine? They're SHORT? Nobody told me.", "client"), D("🙏 \"She could rent the cart?\"", "okay", "Rent? Herschel? He's not a tuxedo.", "client"), D("🏡 \"Everyone should have a Herschel.\"", "bad", "Thank you! Write that down, counsel.", "client")],
+          sentence: "Guilty. Herschel goes back to the supermarket. Today. You may visit him on Thursdays.",
+          last: { well: "Thursdays. I'll bring him a wheel. A good one.", okay: "A warning? Herschel stays. Herschel, we're going home.", bad: "Dismissed! Herschel, did you hear? You're free!" } },
+        { id: "da_tickets", emoji: "🪑", name: "The People v. Shimmy", who: "Shimmy",
+          stage: { cast: "man", colors: { Top: "#00838F", Bottom: "#212121", Hair: "#212121" } },
+          ask: "The People versus Shimmy. Selling tickets to sit on a bench. Mr. Pincus's bench. A dollar a sit.",
+          def: ["My client provides a service, Your Honor. Ushering. He wipes the bench. Sometimes.", "He gave a discount for seniors, Your Honor. Fifty cents. A HUMANITARIAN."],
+          witness: { who: "Yanky", cast: "kid", colors: { Top: "#FBC02D", Shirt: "#FBC02D", Bottom: "#1A237E", Hair: "#5D4037" }, says: ["I bought a ticket. It was a good sit. Very comfortable.", "The ticket was free. I paid a dollar for it. Because it was free."] },
+          open: [D("🪑 \"It's not his bench, Your Honor. It's not even a city bench. It's Mr. Pincus's.\"", "well", "Ah. THAT bench. I know that bench."), D("💵 \"A dollar is too much to sit.\"", "okay", "And fifty cents, counsel? Is that too much?"), D("🎟️ Ask for a ticket", "bad", "Counsel. Do NOT buy a ticket in my courtroom.")],
+          object: { opts: [D("🙋 \"Objection! Free, or a dollar?\"", "well", "Sustained. Yanky, which? …\"A free dollar?\""), D("🙋 \"Objection! He's enjoying this.\"", "okay", "Enjoying a bench is not a ground. Overruled."), D("🪙 Ask for change for a dollar", "bad", "I have two quarters. And a pea.", "witness")] },
+          opts: [D("📜 \"You can't sell a seat that's free and isn't yours. That's two things, Your Honor.\"", "well", "…Two things. When you say it like that.", "client"), D("🙏 \"Maybe half price?\"", "okay", "Fifty cents for everyone? I'd lose money. On the WIPES.", "client"), D("🎪 \"Honestly, good business.\"", "bad", "Thank you! You want in? I have a second bench.", "client")],
+          sentence: "Guilty. Every dollar goes back. And you wipe that bench, free, for a month. Properly.",
+          last: { well: "A month of wiping. Fine. …Could I sell tickets to WATCH me wipe?", okay: "A warning. I'll make the tickets smaller.", bad: "Dismissed! Bench tickets, folks! A dollar a sit!" } },
+        { id: "da_knish", emoji: "🥟", name: "The People v. Officer Knish", who: "Officer Knish",
+          stage: { cast: "man", colors: { Top: "#1F2A6B", Bottom: "#141B4A", Hair: "#5D4037" } },
+          ask: "The People versus Officer Knish. A patrol car in a loading zone. Eleven times. All at the knish shop.",
+          def: ["My client was on patrol, Your Honor. Patrolling the knishes. For freshness.", "A police officer must eat, Your Honor. Must he walk forty feet? In the cold?"],
+          witness: { who: "The pizza man", cast: "man", colors: { Top: "#FAFAFA", Bottom: "#C62828", Hair: "#212121" }, says: ["I own the shop next door. He came for the knishes. Never for my pizza.", "He was there to stop a crime. The crime was: the last potato knish."] },
+          open: [D("📋 \"Eleven tickets, Your Honor. He wrote three of them himself. To other cars.\"", "well", "…To OTHER cars? In the same zone?"), D("🚓 \"Police cars can't park everywhere.\"", "okay", "Mostly true, counsel. Go on."), D("🥟 Ask which knish is best", "bad", "Kasha. Now ask a real question.")],
+          object: { opts: [D("🙋 \"Objection! Buying the last knish isn't stopping a crime.\"", "well", "Sustained. It is the opposite of stopping it."), D("🙋 \"Objection! He's jealous of the knishes.\"", "okay", "Everybody is jealous of those knishes. Overruled."), D("🍕 Ask about the pizza", "bad", "Two thermometers, counsel. TWO.", "witness")] },
+          opts: [D("🅿️ \"There's a parking spot forty feet away, Your Honor. It's free. It's EMPTY.\"", "well", "…Forty feet. With the wind? …Fine.", "client"), D("🙏 \"Maybe just on weekdays?\"", "okay", "Weekdays ARE the problem. That's when they're fresh.", "client"), D("🥟 \"The People would also like a knish.\"", "bad", "I can get you one. I know a spot. A LOADING spot.", "client")],
+          sentence: "Guilty. Eleven tickets, paid. And a month directing traffic at the knish shop. On foot.",
+          last: { well: "On foot. By the knishes. …This is a punishment? Okay.", okay: "A warning. I'll park at ten feet. Not zero.", bad: "Dismissed! Knishes for the whole court! I'll pull up right outside!" } },
+        { id: "da_pickles", emoji: "🥒", name: "The People v. Yankel", who: "Yankel",
+          stage: { cast: "man", colors: { Top: "#558B2F", Bottom: "#3E5C8A", Hair: "#6D4C41" } },
+          ask: "The People versus Yankel. Selling pickles at his farm stand. As \"very old cucumbers\". Forty jars.",
+          def: ["Your Honor, a pickle IS a cucumber. It's had experiences. That's all.", "The sign says \"very old\". That's honesty, Your Honor. That's labelling."],
+          witness: { who: "Mrs. Katz", cast: "woman", colors: { Top: "#EF6C00", Bottom: "#5D4037", Hair: "#D7CCC8" }, says: ["I bought a jar. For a salad. The salad was very… sour.", "Those were fresh cucumbers. I know. I'm a cucumber person. That's why the salad was sour."] },
+          open: [D("🫙 \"The jar says cucumber, Your Honor. Mrs. Katz made a salad. The salad is evidence.\"", "well", "…The salad is in an evidence bag. I see it. It's sour from here."), D("🥒 \"He sold pickles at cucumber prices.\"", "okay", "So he undersold his own pickles? Counsel, that's HIS problem."), D("🫙 Open a jar in court", "bad", "The whole courtroom smells of dill. The judge sighs. It's lunchtime.", "room")],
+          object: { opts: [D("🙋 \"Objection! Fresh cucumbers don't make a salad sour.\"", "well", "Sustained. Mrs. Katz, think about the salad."), D("🙋 \"Objection! She doesn't LIKE salad.\"", "okay", "I LOVE salad. Ask anyone. Ask the salad.", "witness"), D("🥗 Ask for her salad recipe", "bad", "Cucumbers. Very old cucumbers.", "witness")] },
+          opts: [D("🏷️ \"A pickle is a pickle, Your Honor. The jar should say so. In big letters.\"", "well", "…PICKLE. Six letters. I'll save on paint.", "client"), D("🙏 \"He could call them 'cucumber-ish'?\"", "okay", "Cucumber-ish. I like that. I'm keeping that.", "client"), D("🌱 \"All pickles are innocent.\"", "bad", "Thank you. They are. They're SOAKED in innocence.", "client")],
+          sentence: "Guilty. New labels on every jar. And Mrs. Katz gets a fresh salad. Real cucumbers.",
+          last: { well: "A new sign. And a salad. …Fresh. From the BED. Not the jar.", okay: "A warning. Very old cucumbers it stays.", bad: "Dismissed! Very old cucumbers! Half price! Today only!" } },
+        { id: "da_balloon", emoji: "🎈", name: "The People v. Sheldon", who: "Sheldon",
+          stage: { cast: "man", colors: { Top: "#6A1B9A", Bottom: "#37474F", Hair: "#212121" } },
+          ask: "The People versus Sheldon. One giant balloon, shaped like himself. Tied to a lamp post. Since his birthday.",
+          def: ["It's a celebration, Your Honor. Of Sheldon. Which is not a crime. Yet.", "It's going down slowly, Your Honor. It'll be gone by his next birthday. Probably."],
+          witness: { who: "Bubbe Raizy", cast: "woman", colors: { Top: "#8E6BA8", Bottom: "#5D4037", Hair: "#EEEEEE" }, says: ["I walk past it every day. Very nice. Very shiny. It waves at me.", "It doesn't block anything. I only walked into it twice. Today."] },
+          open: [D("🚦 \"The balloon covers the stop sign, Your Honor. Now it's a Sheldon sign.\"", "well", "…People stop for Sheldon? …I would. I'd stare."), D("🎈 \"It's a very big balloon.\"", "okay", "We've established that, counsel. We can see it from here."), D("🎂 Wish him happy birthday", "bad", "Thank you! It was in March.", "client")],
+          object: { opts: [D("🙋 \"Objection! It blocks nothing, but she walked into it twice?\"", "well", "Sustained. Bubbe, are you alright? …\"It's soft. I'm fine.\""), D("🙋 \"Objection! She likes Sheldon.\"", "okay", "Liking Sheldon is not a ground. It's unusual, but no."), D("📏 Ask how round exactly", "bad", "Round enough to have its own weather.", "witness")] },
+          opts: [D("✂️ \"Untie it, Your Honor. Give it to a birthday party. A KID's.\"", "well", "…A kid's party. With my face on it. They'll love it. They will.", "client"), D("🙏 \"Maybe a smaller Sheldon?\"", "okay", "There IS no smaller Sheldon.", "client"), D("🎈 \"Honestly, the block needs more Sheldons.\"", "bad", "THANK you. I said that. Nobody listens.", "client")],
+          sentence: "Guilty. The balloon comes down today. And you say sorry to the stop sign. Out loud.",
+          last: { well: "Sorry, stop sign. …You were very patient. Unlike some people.", okay: "A warning. I'll let a LITTLE air out.", bad: "Dismissed! I'm getting a second one. For the other lamp post." } },
+    ],
+};
+/** The two sides (engine.js › sides()): legal aid keeps the role's own ranks + lines; the DA has its own. */
+export const SIDES = { sw: "da", from: 2, every: 7, def: { name: "Defence" }, da: DA,
+    L: {
+        row: "⚖️ Pick a side",
+        offer: "Associate now. Legal aid wants you back. The DA's office has a desk too. Same building. Worse coffee.",
+        opts: { def: "🛡️ Stay with the defence", da: "🏛️ Join the DA's office" },
+        picked: { def: "Legal aid it is. Your clients are on the bench. Some of them are crying. Bring tissues.", da: "The DA's office. You're the People now. All of them. Don't let it go to your head." },
+        switchRow: "🔁 Switch sides",
+        ask: { da: "Switch to the DA's office? Then you can't switch back for a week. The paperwork is slow. On purpose.", def: "Switch back to legal aid? Then you can't switch again for a week. The paperwork is slow. On purpose." },
+        yes: "✅ Switch", no: "✖ Not now",
+        switched: "Done. New desk, same chair. Somebody already ate your granola bar.",
+        soon: (ago, left) => `You switched ${ago === 0 ? "today" : ago === 1 ? "yesterday" : `${ago} days ago`}. The paperwork takes a week. ${left} more day${left === 1 ? "" : "s"}.`,
+    } };
+
 export default {
     id: "lawyer", name: "Lawyer", icon: "⚖️", color: "#283593",
     home: { spot: "court", room: "courthouse", hot: "clerk", place: "courthouse", who: "The Clerk" },
@@ -32,16 +135,18 @@ export default {
     ],
     strikes: { convicted: 2 },
     players: { look: false, light: ["defend"], heavy: [] },
+    sides: SIDES,
 
     L: {
         greet: "Clerk of court. Filing something? Or are you here to practise?",
+        unit: "cases",
         row: "⚖️ Take the bar exam",
         rowHeld: r => `⚖️ My docket (${r})`,
         pitch: "The bar exam. 150 💰. Three questions. Two right and you may say \"objection\" in a real room. Ready?",
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. The bar frowns on that. Two weeks.`,
         hired: "You passed the bar. Legal aid needs you in 2B. Your client is whoever's crying on the bench.",
         clockIn: "Your case is called. Courtroom 2B.",
-        clockOut: "Court is adjourned.",
+        clockOut: "Adjourned.",      // (short: the pay toast fits an upright phone, as Night Court's)
         promoted: r => ({
             2: "Associate. You get a desk. It's a shared desk. You get a HALF of a desk.",
             3: "Partner. They took you to dinner. You paid. That's how you know it's real.",

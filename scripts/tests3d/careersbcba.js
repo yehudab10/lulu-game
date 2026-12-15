@@ -167,6 +167,9 @@ module.exports = {
       for (let i = 0; i < 40 && !await g(`!!(${R}.luluPose && ${R}.luluPose.sit)`); i++) { if (await hasOpts()) break; await next(); await t.frames(SHOTS ? 30 : 12); }
       await t.until(`${BWP}.beat === "chair" && !!(__interiors.room.luluPose && __interiors.room.luluPose.sit) `, "she takes the second small chair", 60000);
       await t.until(`(__interiors.room.data.stars || []).length > 0 || document.querySelector("#dialog .opt")`, "the child asks on their own (a star)", 40000);
+      // (the new technician walks to his chair after the child's star: on the fast clock 2 frames weren't always enough —
+      //  wait for him to sit, ≤ 60 polls; the check below still fails if he never does)
+      for (let i = 0; i < 60 && !await g(`(() => { const tc = ${R}.byId.bcTech; return !!(tc && tc.pose.sit); })()`); i++) await t.frames(5);
       await t.frames(SHOTS ? 22 : 2);
       const CH = await g(`(() => { const rt = ${R}, k = rt.byId.bcKid, tc = rt.byId.bcTech, me = rt.lulu.obj.position; return { kid: !!(k && k.pose.sit), tech: tc ? tc.name : null, techSit: !!(tc && tc.pose.sit), her: [+me.x.toFixed(1), +me.z.toFixed(1), +me.y.toFixed(2)], ids: rt.people.filter(p => p.castId).map(p => p.castId).join() }; })()`);
       if (pics) { t.check(`THE VERY SMALL CHAIR: a new technician and the child on the rug, her on the chair watching; both carry a shared-cast id — ${JSON.stringify(CH)}`, CH.kid && CH.techSit && CH.her[2] < -0.05 && /bt:.*:kid/.test(CH.ids) && /mate:\d/.test(CH.ids)); if (SHOTS) { await t.shot("chair-390x844"); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3); await t.shot("chair-844x390"); await t.page.setViewportSize({ width: 390, height: 844 }); } }

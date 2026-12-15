@@ -7,6 +7,7 @@
 // least 20 min) still catches a page that has stopped drawing altogether.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FW = require("./fastwait.js");     // (the fast test clock: gate-based waits — a no-op fallback on a slow page)
+const { evalRetry } = require("./evalretry.js");
 const FPS = 30;
 let WALL_MIN = 20 * 60000;
 /** A test can lower the wall-clock floor of every wait (it then fails within minutes when a page stops drawing). */
@@ -106,10 +107,11 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
   if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
   if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
   await page.goto(`${base}/3d/?test${query}`);
+  const ev = evalRetry(page, label);   // (one retry on the CI-only "Execution context was destroyed")
   return {
     label, page, errors, navs,
-    L: code => page.evaluate(code),
-    game: code => page.evaluate(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
+    L: code => ev(code),
+    game: code => ev(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, code, ms)) return true;

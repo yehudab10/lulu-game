@@ -378,6 +378,7 @@ function applyState(id, d, snap, src = LEGACY) {
     p.hn = typeof d.hn === "string" && /^[a-z0-9_]{1,16}$/.test(d.hn) ? d.hn : null;          // (her horn)
     p.ot = typeof d.ot === "string" && d.ot.length <= 160 && /^[a-z0-9_,-]*$/i.test(d.ot) ? d.ot : null;   // (her outfit: ids only)
     p.in = validIn(d.in);                                                                            // (inside a public room)
+    p.ic = p.in ? validIc(d.ic) : null;                                                              // (…the people of her scene in there)
     p.hi = typeof d.hi === "string" && /^[a-z0-9_]{1,24}$/.test(d.hi) ? d.hi : null;               // (her hand item / worn item)
     p.hw = typeof d.hw === "string" && /^[a-z0-9_]{1,24}$/.test(d.hw) ? d.hw : null;
     if (typeof d.sk === "string" && SK_RE.test(d.sk)) p.sk = d.sk;                                // (her car now)
@@ -438,6 +439,16 @@ function validIn(a) {
     if (!Array.isArray(a) || a.length !== 6 || typeof a[0] !== "string" || !/^[A-Za-z0-9_]{1,24}$/.test(a[0])) return null;
     if (typeof a[1] !== "string" || a[1].length > 40 || !/^[A-Za-z0-9_:.\-]*$/.test(a[1])) return null;
     for (let i = 2; i < 6; i++) if (!Number.isFinite(a[i]) || Math.abs(a[i]) > 100000) return null;
+    return a;
+}
+/** d.ic = the people of the scene she's in, inside that public room: ≤ 8 rows [who, x×10, z×10, y×10, facing×10, bits] —
+ *  ids + poses (together/rooms.js › shareCast; the room resolves `who` to a look locally), checked, or null. */
+export function validIc(a) {
+    if (!Array.isArray(a) || !a.length || a.length > 8) return null;
+    for (const r of a) {
+        if (!Array.isArray(r) || r.length !== 6 || typeof r[0] !== "string" || !/^[A-Za-z0-9_:.\-]{1,24}$/.test(r[0])) return null;
+        for (let i = 1; i < 6; i++) if (!Number.isInteger(r[i]) || Math.abs(r[i]) > 10000) return null;
+    }
     return a;
 }
 /** Other players inside room `id` / `inst` in my zone (together/rooms.js draws them) — never a friend my party draws. */
@@ -556,6 +567,7 @@ function sendState() {
     if (me.cr) d.cr = me.cr;                          // (🎡 the casino's roulette: [joined, the spin with her bet | −1])                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
     if (me.in) d.in = me.in;
+    if (me.in && me.ic) d.ic = me.ic;                 // (…and her scene's people in there: ≤ 8 × ~30 bytes)
     if (me.hi) d.hi = me.hi;                          // (what's in her hand on foot / worn on her head — houseitems ids)
     if (me.hw) d.hw = me.hw;
     if (me.sk) d.sk = me.sk;                          // (the car she's in now · a Tushla's [paint, wheels, interior] · [dirt 0..10, dents])

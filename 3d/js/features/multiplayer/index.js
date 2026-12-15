@@ -96,6 +96,7 @@ function myPose() {
     // never Ima's) she stays online: her spot in the room rides along as d.in, and nobody draws her out on the street
     const pr = !partyBusy && ctx.state === "interior" && ctx.together && ctx.together.publicRoom ? ctx.together.publicRoom() : null;
     me.in = pr ? [pr.id, pr.inst, pr.x, pr.z, pr.h, pr.bits] : null;
+    me.ic = pr && pr.rc ? pr.rc : null;                    // (…and the people of the scene she's in there — ids + poses, ≤ 8 rows)
     me.pt = pa && pa.code ? N.partyTag(pa.code) : null;
     me.foot = foot;
     me.driving = !!def.driving && !foot;

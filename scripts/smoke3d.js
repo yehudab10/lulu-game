@@ -32,6 +32,7 @@ catch (e) {
 const ROOT = path.resolve(__dirname, "..");
 const { installVirtualClock } = require("./lib/vclock.js");
 const FW = require("./lib/fastwait.js");
+const { evalRetry } = require("./lib/evalretry.js");
 const TESTS = path.join(__dirname, "tests3d");
 const SHOTS = process.argv.includes("--shots");
 const PROF = !!process.env.SMOKE3D_PROF;
@@ -148,7 +149,7 @@ async function runFile(browser, base, file) {
 
   const fails = [];
   let bootS = 0;
-  const L = code => page.evaluate(code);
+  const L = evalRetry(page);   // (one retry on the CI-only "Execution context was destroyed": scripts/lib/evalretry.js)
   /** Fast clock (scripts/lib/fastwait.js): a gate in the game — true (hit) · false (gave up) · null (poll instead). */
   const gate = (spec, maxFrames, wallCap) => FW.gateWait(page, spec, maxFrames, wallCap);
   const t = {

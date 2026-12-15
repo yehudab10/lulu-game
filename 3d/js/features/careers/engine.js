@@ -139,6 +139,34 @@ export function why(key, id) {
     }
 }
 
+// ── a role with two sides (plan §6.2: the lawyer — legal aid or the DA's office; `r.sides`, behind its own switch) ──
+/** The role's sides when their switch is on, else null. */
+export function sides(id) { const r = ROLES[id]; return r && r.sides && SWITCH[r.sides.sw] ? r.sides : null; }
+/** Her side in role `id` ("def" | "da" | "" = none picked yet / not offered). */
+export function sideOf(id, rec = S().roles[id]) { const sd = sides(id); return sd && rec && rec.rank >= sd.from && rec.branch && sd[rec.branch] ? rec.branch : ""; }
+/** She may (must) pick a side now: the rank is there and she hasn't. */
+export const sideDue = (id, rec = S().roles[id]) => { const sd = sides(id); return !!sd && !!rec && rec.rank >= sd.from && !sideOf(id, rec); };
+const sideDef = (id, rec) => { const b = sideOf(id, rec); return b ? sides(id)[b] : null; };
+/** A rank's name on her side (the DA's own titles; legal aid keeps the role's). */
+export function rankName(id, rec, rank = rec.rank) { const d = sideDef(id, rec), r = ROLES[id]; return (d && d.ranks && d.ranks[rank - 1]) || (r.ranks[rank - 1] || r.ranks[0]).name; }
+/** One of the role's lines (`L.<key>`), her side's own when it has one. */
+export function sideLine(id, key, rec = S().roles[id]) { const d = sideDef(id, rec); return d && d.L && d.L[key] != null ? d.L[key] : ROLES[id].L[key]; }
+/** Real days before she may switch sides again (0 = now). The first pick never waits. */
+export function sideWait(id, rec = S().roles[id]) { const sd = sides(id); if (!sd || !rec || !rec.branch || !rec.branchAt) return 0; return Math.max(0, Math.ceil((rec.branchAt + sd.every * DAY - now()) / DAY)); }
+/** Pick (or switch) her side. → true when it changed. */
+export function pickSide(id, b) {
+    const rec = S().roles[id], sd = sides(id);
+    if (!rec || !sd || !sd[b] || rec.rank < sd.from || rec.branch === b || sideWait(id, rec) > 0 || (S().shift && S().shift.role === id)) return false;
+    const first = !rec.branch;
+    rec.branch = b; rec.branchAt = now();
+    dirty();
+    log("side", { role: id, side: b, first });
+    emit("careers:role", { role: id, rank: rec.rank, how: "side", side: b });
+    return true;
+}
+/** A case by id among the role's calls and its sides' cases (the 📱 rows read names through it). */
+export function callById(r, id) { if (!r) return null; const c = (r.calls || []).find(x => x.id === id); if (c) return c; for (const k of ["def", "da"]) { const d = r.sides && r.sides[k]; const x = d && d.cases && d.cases.find(y => y.id === id); if (x) return x; } return null; }
+
 // ── joining, quitting, fired ──
 /** Hire her into role `id` now (the desk asked, the exam passed). → the record | null */
 export function hire(id, how = "hired") {
@@ -194,7 +222,7 @@ export function startShift(id, seed = null) {
     K.tgt = null; K.away = false;
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
-    if (!r.quietIn) H.toast(`${r.icon} ${r.L.clockIn}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
+    if (!r.quietIn) H.toast(`${r.icon} ${sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
     return true;
 }
 /** Where the current call (or the clock-out) is: { x, z, label, door } | null. Doors are seeded by the shift + call. */
@@ -254,7 +282,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(`${head} ${done}/${total} ${r.L.unit || "calls"} · +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(`${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;
@@ -287,7 +315,7 @@ function promoted(id, rank) {
     emit("careers:role", { role: id, rank, how: "promoted" });
     emit("stat", { id: "careersRank" + rank, n: 1 });
     log("promoted", { role: id, rank });
-    const line = r.L.promoted(rank);
+    const line = sideLine(id, "promoted")(rank);
     if (line && !K.quiet) setTimeout(() => { say(`${r.icon} ${r.home.who}`, line).catch(() => {}); }, 0);
 }
 
@@ -445,8 +473,8 @@ export function roles() {
     const s = S();
     if (!anyLive()) return [];
     return Object.entries(s.roles).filter(([id]) => roleLive(id)).map(([id, rec]) => {
-        const r = ROLES[id], rk = r.ranks[rec.rank - 1] || r.ranks[0];
-        return { id, role: r.name, rank: rec.rank, rankName: rk.name, title: rk.name, where: r.home.name || `${townName(rec.town)} ${r.home.place}`.trim(), since: rec.since, onShift: !!(s.shift && s.shift.role === id) };
+        const r = ROLES[id], nm = rankName(id, rec);
+        return { id, role: r.name, rank: rec.rank, rankName: nm, title: nm, side: sideOf(id, rec) || undefined, where: r.home.name || `${townName(rec.town)} ${r.home.place}`.trim(), since: rec.since, onShift: !!(s.shift && s.shift.role === id) };
     });
 }
 export function line(id) {
@@ -492,7 +520,7 @@ export function appCalls() {
     if (!sh || !ROLES[sh.role]) return [];
     const r = ROLES[sh.role], t = sh.back ? null : target(), me = herPos();
     return sh.calls.map((c, i) => {
-        const d = r.calls.find(x => x.id === c.id) || {};
+        const d = callById(r, c.id) || {};
         const here = i === sh.i && !sh.back;
         const far = here && t && me ? Math.round(Math.hypot(t.x - me.x, t.z - me.z)) : null;
         return { id: `${sh.role}:${i + 1}`, kind: c.id, name: String(d.name || c.id), done: i < sh.res.length, now: here, far, place: null };
