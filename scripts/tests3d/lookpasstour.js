@@ -122,6 +122,7 @@ module.exports = {
     }
 
     if (PART.includes("phone")) {
+      if (process.env.LOOKPASS_PHONE) await g(`(() => { const S = ctx.phonestore && ctx.phonestore.debug && ctx.phonestore.debug.SV; if (!S) return false; S.model = ${JSON.stringify(process.env.LOOKPASS_PHONE)}; if (!S.owned.includes(S.model)) S.owned.push(S.model); return true; })()`).catch(() => {});
       await g(`(ctx.phone.inbox.post({ from: "Ima", emoji: "👩", msg: "Don't forget the challah! And call your grandmother.", need: true }), ctx.phone.inbox.post({ from: "Avigail", emoji: "💜", msg: "are u coming tonight??", need: true }), true)`).catch(() => {});
       await step("phone home", async () => { await g(`ctx.phone.openPhone()`); await t.frames(30); await shot("phone-home"); });
       const apps = await g(`(() => { const v = ctx.phone._dbg && ctx.phone._dbg.view ? null : null; const A = ctx.phone.apps ? ctx.phone.apps() : []; return A.map(a => a.id || a); })()`).catch(() => []);
@@ -132,6 +133,12 @@ module.exports = {
           const ok = await g(`ctx.phone.openPhone(${JSON.stringify(id)})`);
           await t.frames(30);
           if (ok) await shot(`phone-${id}`);
+          // inside a folder of apps (the Kumquat's 📲 Apps): open each one it holds
+          if (ok && id === "apps") {
+            const inner = await g(`(() => { const A = ctx.apps && ctx.apps.kept ? ctx.apps.kept() : []; return (A || []).map(a => a.id || a).slice(0, 8); })()`).catch(() => []);
+            log("inside apps:", JSON.stringify(inner));
+            for (const a of inner) { await g(`(ctx.apps.open ? ctx.apps.open(${JSON.stringify(a)}) : 0, true)`).catch(() => {}); await t.frames(30); await shot(`phone-apps-${String(a).replace(/\W+/g, "")}`); }
+          }
         });
       }
       await g(`(ctx.phone.closePhone(), true)`);
