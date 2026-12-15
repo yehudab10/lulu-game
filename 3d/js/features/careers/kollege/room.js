@@ -236,7 +236,7 @@ function build(rt) {
       const knob = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 6)), bell.material); knob.position.set(-4.06, 1.19, -3.56); rt.add(knob); }
     const sign = canvasPlane(rt.set, 2.0, 0.48, (g, w, h) => { g.fillStyle = TRIM; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = h * 0.06; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16); g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.4}px Georgia, serif`; g.fillText("REGISTRAR", w / 2, h * 0.42); g.font = `600 ${h * 0.17}px Georgia, serif`; g.fillText("open since 4:07", w / 2, h * 0.76); }, { px: 512 });
     // (ci/polish4: smaller, lower, a step toward the room — sideways, the first frame cut it under the 📱 button at the top right)
-    sign.mesh.position.set(-W / 2 + 0.03, 2.42, -3.55); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
+    sign.mesh.position.set(-W / 2 + 0.03, 2.42, -3.2); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
     const clock = canvasPlane(rt.set, 0.7, 0.7, (g, w) => {
         g.clearRect(0, 0, w, w); g.fillStyle = "#FFFDF5"; g.beginPath(); g.arc(w / 2, w / 2, w * 0.46, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#3A2E26"; g.lineWidth = w * 0.05; g.stroke();
         g.lineCap = "round"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = w * 0.02; g.beginPath(); g.moveTo(w / 2 + Math.sin(a) * w * 0.38, w / 2 - Math.cos(a) * w * 0.38); g.lineTo(w / 2 + Math.sin(a) * w * 0.42, w / 2 - Math.cos(a) * w * 0.42); g.stroke(); }
