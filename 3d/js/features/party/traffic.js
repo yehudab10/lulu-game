@@ -179,11 +179,7 @@ function ai(dt, c) {
     // 🛣️ the shared highway: on the clock, except behind a slower player in its lane — it holds ~9 m back on THIS screen
     // and then slides back onto the clock (≤ 6 m/s faster than its lane), so it never rear-ends anyone. Along its way:
     const a = c.dir * conv, prev = c.dir * c.s;
-    // (spawned / a long pause: on the clock. NOT a car that was held back — behind a stopped player or a train's gates for
-    //  more than ~2 s it is > 40 m behind its clock place, and snapping put it straight through what held it: it waits and
-    //  slides back on as below — unless nothing that holds cars is anywhere near it any more)
-    const far = Math.abs(a - prev) > 40;
-    if (!(dt > 0) || (far && !(D.held && PT.block.some(b => Math.abs(c.dir * b.s - prev) < 200)))) { c.s = conv; c.d = c.dTarget = D.lane; c.speed = D.v; D.held = false; return; }
+    if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.d = c.dTarget = D.lane; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
     let lim = Math.min(a, prev + (D.v + 6) * dt), wantD = D.lane;
     // where the lanes narrow (a toll's booths, a work zone): over to the nearest open lane, at the funnel's speed, behind
     // whoever's already in it; afterwards back to its own lane and onto the clock (each screen; roadevents' funnels)

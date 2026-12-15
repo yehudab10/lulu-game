@@ -412,6 +412,9 @@ function roomBuild(rt) {
         bb(0.06, 0.35, BW + 0.3, BL + 0.02, 2.45, 0, C.drape);
     } else { B.box(1.3, 0.75, 0.05, bcx, 2.45, Z0 + 0.03, C.trim); B.box(1.15, 0.6, 0.06, bcx, 2.45, Z0 + 0.04, grand ? "#B7A17A" : "#4FC3F7"); }   // a painting over the bed
     B.col("bed", bcx - BW / 2 - 0.15, bcx + BW / 2 + 0.15, Z0, hz + BL + 0.1);
+    // a wall clock on the left wall, hands on the world clock (features/alive: its own search for a free back wall finds
+    // the window + the bed here, and the ceiling is too low for its fan — so the room was the one that never moved)
+    if (ctx.alive && ctx.alive.loop) { try { ctx.alive.loop(rt, "clock", { x: X0 + 0.025, y: 2.35, z: (Z0 + Z1) / 2 + 0.6, ry: Math.PI / 2 }); } catch (e) { console.error("[ilhotel] clock", e); } }
     // bedside tables + lamps (warm shades that glow) + the bed's own warm light
     for (const sg of [-1, 1]) {
         const a = sg * (BW / 2 + 0.45), x = bcx + a, z = hz + 0.32;
