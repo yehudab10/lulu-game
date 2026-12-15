@@ -64,7 +64,7 @@ async function body(t, guests) {
   // she is an Assistant DA; her hearing starts (as the desk's ▶️ does)
   await g(`(() => { ${D}.hire("lawyer"); const r = ${D}.S().roles.lawyer; r.rank = 2; r.sp = 12; ${D}.side.pick("lawyer", "da"); ${LW}.force.case = "da_polka"; ${LW}.force.slow = 1; return true; })()`);
   t.check(`she is the DA (${await g(`${D}.side.of("lawyer")`)}) and a shift may start in a party's Free Roam (${await g(`${D}.blocked("lawyer")`)})`, await g(`${D}.side.of("lawyer") === "da"`) && !await g(`${D}.blocked("lawyer")`));
-  await g(`(${D}.start("lawyer"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.lawyer(__interiors.room, ${D}.ROLES.lawyer, {}), true)))`);
+  await g(`(${D}.K.indoor = true, ${D}.start("lawyer"), import("./js/features/careers/engine.js").then(m => (m.INDOOR.lawyer(__interiors.room, ${D}.ROLES.lawyer, {}), true)))`);
   if (!await Hp.until(`ctx.state === "placesHearing"`, "her hearing starts", 120000)) { t.check(`why not: ${JSON.stringify(await g(`({ on: ctx.careers.onShift(), active: ${LW}.active, side: ${LW}.side, state: ctx.state, log: ${D}.K.log.slice(-4), err: (window.__errs || []).slice(-3) })`))}`, false); return; }
   // (her lines closed as she reads them, up to her opening: the hearing waits on her pick while the friend looks)
   for (let i = 0; i < 150; i++) { const r = await t.L(`import("./js/core/dialog.js").then(m => { if (m.isChoiceOpen()) return "choice"; if (m.isOpen()) { m.dialogFastForward(); } return "line"; })`); if (r === "choice") break; await Promise.all([Hp.frames(10), B.frames(4)]); }
