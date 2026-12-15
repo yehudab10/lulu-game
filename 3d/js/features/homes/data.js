@@ -28,9 +28,10 @@ export const KINDS = {
     guestM: { key: "homesDad", like: "dad", emoji: "🙋‍♂️", see: 5, cone: 0.85, gain: 0.8, speed: 1.6, adult: true, caller: 9, nocall: true, crowd: true, h: 1.72,
         colors: { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" } },          // (ci/polish3: a guest is dressed — the model alone is the towel look)
 };
-/** homes_dad is modelled in a towel: a dressed one (a scene's dad, Zeidy, the plumber) says "tie" where the towel was. */
-export const dressLine = (r, line) => (r && r.dressed !== false && /towel/i.test(line || "") && (r.kind === "dad" || r.K.like === "dad")
-    ? String(line).replace(/a towel/gi, "my good tie").replace(/towel/gi, "tie") : line);
+/** A dad at bath time is in his bathrobe (house.js › DAD_LOOK.towel): a dressed one (a scene's dad, Zeidy, the plumber)
+ *  says "tie" where the bathrobe was. */
+export const dressLine = (r, line) => (r && r.dressed !== false && /bathrobe|towel/i.test(line || "") && (r.kind === "dad" || r.K.like === "dad")
+    ? String(line).replace(/a new bathrobe|a towel/gi, "a new tie").replace(/bathrobe|towel/gi, "tie") : line);
 export const PEOPLE_MODELS = { homesBubbe: "homes_bubbe", homesDad: "homes_dad", homesMom: "homes_mom", homesBoy: "homes_boy", homesGirl: "homes_girl",
     homesBaby: "homes_baby", homesCat: "homes_cat", homesDog: "homes_dog" };
 
@@ -59,7 +60,7 @@ export const EXTRA = [];
 export const REACT = {
     pan: {
         bubbe: { line: "BONG! ...I see Shabbos candles. Seven of them. 🕯️", lulu: "Sorry, Bubbe! It's NON-STICK!" },
-        dad: { line: "OY— *clutches towel* — DON'T— LOOK— ⭐⭐", lulu: "I'm not looking! I'm BONKING!" },
+        dad: { line: "OY— *clutches bathrobe* — DON'T— LOOK— ⭐⭐", lulu: "I'm not looking! I'm BONKING!" },
         mom: { line: "That's my GOOD pan! The FLEISHIG one!! 💫", lulu: "...I'll kasher it. Promise." },
         boy: { line: "WHOA. Do it AGAIN! ...no wait, everything's spinning.", lulu: "Gentle bonk! Gentle!" },
         girl: { line: "I'm telling TATTY!! ...after the room stops spinning.", lulu: "A tiny one! A tap!" },
@@ -89,7 +90,7 @@ export const REACT = {
     },
     pillow: {
         bubbe: { fx: "dizzy", line: "*THWUMP* ...I'll get you, you NOODNIK!", lulu: "PILLOW FIGHT! PILLOW FIGHT!" },
-        dad: { line: "*THWUMP* — PILLOW FIGHT?! ...one hand on the towel, ONE hand—", lulu: "Fair fight! Mostly." },
+        dad: { line: "*THWUMP* — PILLOW FIGHT?! ...one hand on the bathrobe, ONE hand—", lulu: "Fair fight! Mostly." },
         mom: { line: "Feathers! EVERYWHERE! It's EREV SHABBOS!", lulu: "Downy! Like a cloud!" },
         boy: { fight: true, line: "PILLOW WAAAR!! ⚔️ *grabs one*", lulu: "Oh it's ON." },
         girl: { fight: true, line: "*THWUMPS back* HAH! Take THAT!", lulu: "Okay, OKAY, you win!" },
@@ -129,7 +130,7 @@ export const REACT = {
     },
     pepper: {
         bubbe: { line: "ACHOO! ...is that PAPRIKA?! For the CHOLENT?! ACHOO!", lulu: "Bless you! ...bless you!" },
-        dad: { line: "AH— AH— ACHOO!! *the towel nearly goes* — CHOO!", lulu: "Gesundheit!!" },
+        dad: { line: "AH— AH— ACHOO!! *a slipper flies off* — CHOO!", lulu: "Gesundheit!!" },
         mom: { line: "*sneezing* I'm— ACHOO— calling— ACHOO—", lulu: "Shhh, rest your nose." },
         boy: { line: "ACHOO! Do it again, it's like a ROLLER COASTER for my nose!", lulu: "...weird kid." },
         girl: { line: "ACHOO! ...ACHOO! ...I sneeze in THREES. ACHOO!", lulu: "Good to know." },
@@ -176,7 +177,7 @@ SPOTTED.plumber = ["Whoa! Who're you? ...not my business. I'm just the plumber."
 SPOTTED.guest = ["Oh! Hello! Are you the cousin from Monsey?"]; SPOTTED.guestM = ["Mazel tov! ...who are you?"];
 export const SPOTTED_AGAIN = {
     bubbe: ["YOU AGAIN?! I'm hiding the KUGEL!", "The SELTZER girl! Moishe, get the ROLLING PIN!"],
-    dad: ["NOT AGAIN! I JUST got a new towel!", "The SAME LADY! I'm calling. I'm CALLING!"],
+    dad: ["NOT AGAIN! I JUST got a new bathrobe!", "The SAME LADY! I'm calling. I'm CALLING!"],
     mom: ["I KNEW you'd be back! I changed the LOCKS!", "YOU! I told the WHOLE carpool about you!"],
     boy: ["SHE'S BACK!! Best day EVER!", "Remember me?! I've been PRACTICING!"],
     girl: ["MOMMY, IT'S HER AGAIN!!", "I drew you! You're on the FRIDGE! As a WARNING!"],
