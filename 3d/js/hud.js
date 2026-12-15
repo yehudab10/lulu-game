@@ -956,7 +956,30 @@ export function fitHud() {
     keepClear(s("right"), TOPS.concat("#slot-left > *"));
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
     keepClear(el.padHint, BOTTOM, -1);
+    dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+}
+/** A phone held SIDEWAYS, on foot: the ✋ pill docks on the bottom row, right beside the ✋ button it's about, between it and
+ *  the WALK stick — the middle of the screen is where she stands (it sat on her body: ci/lookpass item 2). Anything else
+ *  (upright, a pad, driving): the stylesheet's place. */
+function dockPrompt(slot) {
+    if (!slot) return;
+    const b = document.body, pill = slot.firstElementChild;
+    const hand = b.classList.contains("touch") && b.classList.contains("onfoot") && innerWidth > innerHeight && document.getElementById("tx_foot_hand");
+    if (!pill || !hand || !shownEl(hand)) {
+        if (slot.dataset.dock) { slot.style.left = slot.style.right = slot.style.bottom = slot.style.transform = ""; if (pill) pill.style.maxWidth = pill.style.whiteSpace = pill.style.fontSize = ""; delete slot.dataset.dock; }
+        return;
+    }
+    const hr = hand.getBoundingClientRect(), st = document.getElementById("stickBase");
+    const from = st && shownEl(st) ? st.getBoundingClientRect().right + 12 : 12;
+    // (one line if it can: a long name shrinks a little first — "GO INTO CHALLAH-DAY / INN" broke mid-name — then wraps)
+    const room = Math.max(150, hr.left - 10 - from);
+    pill.style.maxWidth = room + "px"; pill.style.whiteSpace = "nowrap"; pill.style.fontSize = "";
+    if (pill.scrollWidth > room + 1) { pill.style.fontSize = "15px"; if (pill.scrollWidth > room + 1) pill.style.whiteSpace = "normal"; }
+    slot.style.left = "auto"; slot.style.transform = "none";
+    slot.style.right = Math.round(innerWidth - hr.left + 10) + "px";
+    slot.style.bottom = Math.round(Math.max(8, innerHeight - hr.bottom + (hr.height - pill.offsetHeight) / 2)) + "px";
+    slot.dataset.dock = "1";
 }
 
 let lastHint = null;
