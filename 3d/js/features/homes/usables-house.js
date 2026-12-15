@@ -78,7 +78,8 @@ export function houseUsables(rt, V, api) {
             const onM = mat(rt, "tvOn", { color: "#90CAF9", emissive: "#4FC3F7", emissiveIntensity: 0.9 });
             const offM = scr.material;
             let loudT = 0;
-            U.attach(rt, { id: "tv", kind: "tv", what: "tv", obj: p.o, x: p.x + 1.15, z: p.z + 0.35, r: 0.8,
+            // (p.use: a house that knows where its TV's ✋ can stand — Ima's: the couch beside it leaves no floor right in front)
+            U.attach(rt, { id: "tv", kind: "tv", what: "tv", obj: p.o, x: p.use ? p.use.x : p.x + 1.15, z: p.use ? p.use.z : p.z + 0.35, r: 0.8,
                 onUse: (r2, u, s, remote) => {
                     scr.material = s ? onM : offM;
                     const base = (V.scene && V.scene.def && V.scene.def.hush) || 1;
