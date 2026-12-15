@@ -87,15 +87,7 @@ function buildSigns() {
         g.name = "ShiftSign_" + id;
         ctx.scene.add(g);
         SH.signs.set(id, { g, at });
-        // (ci/lookpass: the board is SOLID — she walked into it at the shop door and its post + edge-on board cut through her
-        //  in front of the lens. Once per standing copy of the town: the town keeps its colliders while it stands)
-        if (ctx.town && ctx.town.addCollider && !signCol(at.x, at.z)) ctx.town.addCollider({ x: at.x, z: at.z, r: 0.45, kind: "town", shiftSign: true });
     }
-}
-/** Is there already a shift sign's solid here (in the chunks she's in)? */
-function signCol(x, z) {
-    try { for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.shiftSign && Math.abs(c.x - x) < 0.1 && Math.abs(c.z - z) < 0.1) return true; } catch (e) { /* (no world yet) */ }
-    return false;
 }
 function dropSigns() {
     for (const s of SH.signs.values()) { ctx.scene && ctx.scene.remove(s.g); s.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
