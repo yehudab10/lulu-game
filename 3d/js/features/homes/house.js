@@ -914,7 +914,7 @@ function tick(rt, dt) {
             if (r.fx === "wet" && Math.random() < dt * 8) rt.particles.emit(o.position.x + (Math.random() - 0.5) * 0.3, (K.h || 1.5) * 0.9, o.position.z + (Math.random() - 0.5) * 0.3, 0, -0.5, 0, 0.04, 0.5, [0.5, 0.8, 1]);
             if (r.fx === "sneeze" && Math.random() < dt * 1.2) rt.bubble("ACHOO!", o, 0.8);
             drawIndicator(r.ind, r.fx === "eat" ? "😋" : r.fx === "dizzy" ? "💫" : "", 1 - r.stun / 4);
-            placeInd(r);
+            placeInd(r, rt);
             if (r.cone) r.cone.visible = false;
             if (r.stun <= 0) {
                 r.rec.pose = r.sit ? { sit: true } : {};
@@ -966,7 +966,7 @@ function tick(rt, dt) {
         if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
         else if (r.following && r.fRank === 1 && !mode) { mode = "?"; lvl = Math.max(lvl, r.fMeter || 0.5); }
         drawIndicator(r.ind, mode, lvl);
-        placeInd(r);
+        placeInd(r, rt);
         if (!r.friendly && V.mode !== "guest") maxM = Math.max(maxM, r.meter);
         if (r.state === "alarm") anySpot = true;
     }
@@ -995,7 +995,21 @@ function tickZones(rt, dt, moving) {
         emit("homes:wet", { key: V.home.key, n: V.wetSteps });
     }
 }
-function placeInd(r) { const o = r.p.obj; r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z); }
+// (ci/polish3: while they're saying something, the "?" / "!" sits just ABOVE their speech bubble — it sat on the bubble's
+//  words, both are camera-facing sprites over the same head; the bubble's place is last frame's, settled before drawing)
+const _ip = new THREE.Vector3(), _ir = new THREE.Vector3();
+function placeInd(r, rt) {
+    const o = r.p.obj, B = rt && rt.bubbles && rt.bubbles.list, b = B && B.find(x => x.at === o && x.t > 0 && x.sp && x.sp.visible !== false);
+    if (b) {
+        const P = b.sp.position, S = r.ind.sp, cam = rt.set && rt.set.camera;
+        S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z);
+        // (no room above it — a sideways phone puts the bubble near the top: beside the bubble instead, on its left)
+        if (cam) { _ip.copy(S.position); _ip.y += S.scale.y / 2; _ip.project(cam);
+            if (_ip.y > 0.9) { _ir.setFromMatrixColumn(cam.matrixWorld, 0); const k = b.sp.scale.x / 2 + S.scale.x / 2 + 0.04; S.position.set(P.x - _ir.x * k, P.y, P.z - _ir.z * k); } }
+        return;
+    }
+    r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z);
+}
 function faceTo(o, at, dt, rate = 6) { const want = Math.atan2(at.x - o.position.x, at.z - o.position.z); o.rotation.y += wrap(want - o.rotation.y) * Math.min(1, dt * rate); }
 function moveTo(rt, r, x, z, sp, dt) {
     const o = r.p.obj, dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz);
