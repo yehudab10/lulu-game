@@ -4,7 +4,7 @@
 // only while she's in a town — the highway pays nothing).
 //   • the car angled away from a block of houses: the camera behind it stays out of the block
 //   • the car nosing out of the traffic circle: the camera behind it stays out of the statue
-//   • the car stopped with a tree right behind it: the camera stays out of the leaves
+//   • the car stopped with a tree right behind it: the camera stays out of the leaves, or (ci/fixes7) the leaves round it are cut
 //   • a random drive round town (gas, steering, the handbrake): the watchdog sees nothing
 //   • back on the highway the chase cam has no clip (no cost there)
 const W = require("../lib/qawatch.js");
@@ -22,10 +22,14 @@ module.exports = {
     await W.install(t);
     const seg = async (label, kinds) => { const r = await W.report(t); W.log(r); W.check(t, label, r, kinds); await W.reset(t); return r; };
     // the chase cam vs. what's solid: is the camera inside a block / a big collider / a canopy right now?
-    const camIn = () => t.L(`(() => { const c = __lulu3d.ctx.camera.position, Q = window.__qa; const s = Q.solidAt(c.x, c.z, c.y, 0.05, 0.8); if (s) return s;
-      for (const ch of __lulu3d.ctx.world.activeChunks()) for (const k of ch.colliders) { if (k.kind !== "tree" || c.y < 2.0 || c.y > 7.5) continue; const R = Math.min(3.8, Math.max(k.r * 4.6 + 0.2, k.r < 0.42 ? 2.4 : 3.4)) - 0.3;
-        if ((c.x - k.x) ** 2 + (c.z - k.z) ** 2 < R * R) return "leaves@" + k.x.toFixed(1) + "," + k.z.toFixed(1); }
-      return null; })()`);
+    // (a canopy: since ci/fixes7 (ab9b4c88) the chase lens is NOT pulled in by a tree's leaves — pulled in to each crown it
+    //  pumped in and out along Ocean Parkway — the see-through cuts the leaves round the lens instead (core/seethrough.js,
+    //  SEE_NEAR). So a lens in a crown is wrong only when that cut isn't on at the lens: then she'd see a screen of leaves.)
+    const camIn = () => t.L(`import("./js/core/seethrough.js").then(SM => { const c = __lulu3d.ctx.camera.position, Q = window.__qa; const s = Q.solidAt(c.x, c.z, c.y, 0.05, 0.8); if (s) return s;
+      const see = SM.SEE.debug, cut = !!see.on && Math.hypot(see.a[0] - c.x, see.a[1] - c.y, see.a[2] - c.z) < 0.05;
+      for (const ch of __lulu3d.ctx.world.activeChunks()) for (const k of ch.colliders) { if (k.kind !== "tree" || c.y < 2.0 || c.y > 7.5 || cut) continue; const R = Math.min(3.8, Math.max(k.r * 4.6 + 0.2, k.r < 0.42 ? 2.4 : 3.4)) - 0.3;
+        if ((c.x - k.x) ** 2 + (c.z - k.z) ** 2 < R * R) return "leaves@" + k.x.toFixed(1) + "," + k.z.toFixed(1) + " (no see-through cut at the lens)"; }
+      return null; })`);
     // park the car at a world point with a heading, standing still, and let the camera settle
     const park = async (x, z, h, frames = 24) => {
       await W.moved(t);
@@ -84,7 +88,7 @@ module.exports = {
         await park(tr.x + 5, tr.z, Math.PI / 2);
         const s = await camIn(); if (s) bad3.push(s);
       }
-      t.check(`${id}: a tree right behind the car, the chase cam stays out of its leaves`, bad3.length === 0, bad3.join(" | "));
+      t.check(`${id}: a tree right behind the car, the chase cam stays out of its leaves (or they are cut round it)`, bad3.length === 0, bad3.join(" | "));
       await seg(`${id}: the chase cam beside houses / the statue / trees`, ["nan", "inwall", "underground", "flat"]);
 
       // ── a random drive round town ──

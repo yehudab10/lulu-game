@@ -166,6 +166,10 @@ function build(rt) {
     V.couchPos = V.couch.position.clone();
     const coffee = put("CoffeeTable", LCX - 0.8, 0.45, 0, 1.1, 0.6).position;
     put("TV", LCX - 2.7, -1.95, Math.PI / 2, 1.4, 0.45);       // (against the wall, clear of the kitchen doorway)
+    // (its ✋: the couch's end stands 0.58 m in front of it and Dina's pouf + the plant close the pocket — no floor she can
+    //  reach in front of the TV, so the usual spot was inside the couch and the TV wasn't usable at all: Dina "watched" a
+    //  dark screen. The ✋ is in front of the couch, past Dina — the remote's end of the couch.)
+    { const tvRec = (rt.data.pieces || []).find(p => p.name === "TV"); if (tvRec) tvRec.use = { x: tvRec.x + 1.85, z: tvRec.z + 0.9 }; }
     const lamp = put("FloorLamp", LCX + 0.45, bz + 0.42, 0, 0.3, 0.3).position;
     put("Plant", LCX - 2.72, -0.95, 0, 0.4, 0.4);
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
