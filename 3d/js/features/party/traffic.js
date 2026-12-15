@@ -179,7 +179,10 @@ function ai(dt, c) {
     // 🛣️ the shared highway: on the clock, except behind a slower player in its lane — it holds ~9 m back on THIS screen
     // and then slides back onto the clock (≤ 6 m/s faster than its lane), so it never rear-ends anyone. Along its way:
     const a = c.dir * conv, prev = c.dir * c.s;
-    if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.d = c.dTarget = D.lane; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
+    // (spawned / a long pause: on the clock. Not a car held back by something still near it — it would snap straight
+    //  through what held it (a stopped player, a train's gates): it passes or queues and slides back on, below)
+    const far = Math.abs(a - prev) > 40, holding = (D.held || D.pass) && PT.block.some(b => Math.abs(c.dir * b.s - prev) < 200);
+    if (!(dt > 0) || (far && !holding)) { c.s = conv; c.d = c.dTarget = D.lane; c.speed = D.v; D.held = false; D.pass = null; return; }
     let lim = Math.min(a, prev + (D.v + 6) * dt), wantD = D.lane;
     // where the lanes narrow (a toll's booths, a work zone): over to the nearest open lane, at the funnel's speed, behind
     // whoever's already in it; afterwards back to its own lane and onto the clock (each screen; roadevents' funnels)
@@ -195,6 +198,29 @@ function ai(dt, c) {
         }
         break;
     }
+    // ci/polish1 — a PLAYER stopped (or slow) in its lane ahead, held behind her a moment: over to the other lane of its direction when that's clear —
+    // no player, no stop, no car there round it — past her, then back into its own lane; when it isn't clear, it waits
+    if (D.pass && (prev > D.pass.past || D.pass.t < PT.tms - 20000)) D.pass = null;
+    if (!D.pass && D.held && (D.heldT || 0) > 1.5 && !D.slow) {      // (it slows behind her first, a moment, then pulls out)
+        let bA = null;
+        for (const b of PT.block) {
+            if (b.d0 != null || Math.abs(b.d - D.lane) > 2.3) continue;
+            const x = c.dir * b.s; if (x > prev - 3 && x - prev < 40 && (bA == null || x < bA)) bA = x;
+        }
+        const other = Math.sign(D.lane || c.dir) * (Math.abs(D.lane) < 3.5 ? 5.25 : 1.75);
+        let clear = bA != null;
+        if (clear) for (const b of PT.block) {
+            const x = c.dir * b.s;
+            if (b.d0 != null) { if ((!b.dir || b.dir === c.dir) && other >= b.d0 - 1.4 && other <= b.d1 + 1.4 && x > prev - 3 && x - prev < 70) { clear = false; break; } }
+            else if (Math.abs(b.d - other) <= 2.3 && x > prev - 12 && x - prev < 70) { clear = false; break; }
+        }
+        if (clear) for (const o of PT.cars.values()) {
+            if (o === c || o.dir !== c.dir || Math.abs(o.d - other) > 1.8) continue;
+            if (Math.abs(c.dir * o.s - prev) < 16) { clear = false; break; }
+        }
+        if (clear) D.pass = { d: other, past: bA + 14, t: PT.tms };
+    }
+    if (D.pass && wantD === D.lane) wantD = D.pass.d;
     if (D.weave && wantD === D.lane) wantD = D.lane + D.weave.amp * Math.sin(PT.t * D.weave.w + D.weave.ph);   // (a drunk: the same drift on every screen)
     if (D.flinch) {          // a honk behind it: a startled sway inside its own lane (honkAt), then straight on
         const tau = (PT.tms - D.flinch.t0) / 1000;
@@ -210,8 +236,13 @@ function ai(dt, c) {
         const bA = c.dir * b.s, gap = b.gap || 9;
         if (bA > prev - 3 && bA - prev < 45 + gap) lim = Math.min(lim, bA - gap);
     }
+    // (a queue: one held car never drives into the held car ahead of it in its lane — they wait 8 m apart, never stacked)
+    for (const o of PT.cars.values()) {
+        if (o === c || o.dir !== c.dir || !o.data.held || Math.abs(o.d - c.d) > 1.8) continue;
+        const x = c.dir * o.s; if (x > prev && x - prev < 14) lim = Math.min(lim, x - 8);
+    }
     const nA = Math.max(Math.min(prev, a), lim);     // (never backwards; a player who reversed into it: it waits)
-    D.held = nA < a - 0.05;
+    D.held = nA < a - 0.05; D.heldT = D.held ? (D.heldT || 0) + dt : 0;
     c.speed = dt > 0 ? Math.max(0, (nA - prev) / dt) : D.v;
     c.s = c.dir * nA;
 }
