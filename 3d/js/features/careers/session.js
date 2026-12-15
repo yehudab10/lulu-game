@@ -51,7 +51,8 @@ Object.assign(SHOTS, {
     // the bench: the parent, the brother or sister beside it
     bench: () => (up() ? [[3.5, 1.45, -2.75], [5.25, 0.85, -3.0], 54] : [[3.6, 1.15, -2.9], [5.3, 0.82, -3.02], 46]),
     // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
-    debrief: () => (up() ? [[4.15, 1.5, -2.5], [4.3, 0.85, -4.9], 58] : [[4.05, 1.35, -2.5], [4.3, 1.05, -4.9], 50]),
+    // (ci/polish4: upright a little wider and aimed higher — her head sat under the coin chip)
+    debrief: () => (up() ? [[4.1, 1.55, -2.2], [4.3, 1.1, -4.9], 64] : [[4.05, 1.35, -2.5], [4.3, 1.05, -4.9], 50]),
     // the "no": her on the rug and the child on the trampoline in one picture
     noShot: () => (up() ? [[2.8, 2.6, -0.5], [2.8, 0.5, -4.4], 76] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
     // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
@@ -87,7 +88,17 @@ export function gameProps(rt, game, x, z) {
     return g;
 }
 /** The room's tick: stars rise and fade; a child on the trampoline bounces. (kollege/index.js calls it.) */
+/** ci/polish4: the five-year-old's build (broader than the kid figure scaled down evenly, a bigger head) — applied to
+ *  whatever figure he is right now (a figure can be swapped for its finished model after it spawned). */
+export function kidBuild(rec) {
+    const o = rec && rec.p && rec.p.obj;
+    if (!o || o.userData.p4kid === o.uuid) return;
+    o.scale.set(0.98, 0.82, 0.98);
+    const hd = rec.p.limbs && rec.p.limbs.Head; if (hd) hd.scale.multiplyScalar(1.18);
+    o.userData.p4kid = o.uuid;
+}
 export function tickLab(rt, dt) {
+    for (const id of ["btKid", "bcKid"]) if (rt.byId && rt.byId[id]) kidBuild(rt.byId[id]);
     const st = rt.data.stars;
     if (st) for (let i = st.length - 1; i >= 0; i--) {
         const m = st[i], u = m.userData; u.t += dt;
@@ -148,6 +159,9 @@ INDOOR[ID] = async function session(rt, r, o) {
         shot(rt, "lab");
         const mom = dice() < 0.6, kidSt = call.stage || {};
         const kid = cur.kid = rt.person("btKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: kidSt.colors || null, scale: 0.82, faceLulu: false, collide: false });
+        // (ci/polish4: a five-year-old, not a stick — the kid figure scaled down evenly came out thin: broader at the same
+        //  height, a bigger head)
+        try { kidBuild(kid); } catch (e) { /* */ }
         const parent = rt.person("btParent", mom ? MODEL.woman : MODEL.man, { x: -0.2, z: -5.0, ry: Math.PI / 2 }, { name: mom ? `${NAME}'s mother` : `${NAME}'s father`, colors: mom ? { Top: "#7B6FA6", Bottom: "#3A3550", Hair: "#5D4037" } : { Top: "#5B7C99", Bottom: "#2F2F36", Hair: "#3E2723" }, faceLulu: false, collide: false });
         try { parent.p.obj.userData.portraitHide = [rt.data.catalogue]; } catch (e) { /* */ }      // (her small picture: the wall, not the catalogue's small print)
         const sib = rt.person("btSib", MODEL.kid, { x: -0.6, z: -4.7, ry: Math.PI / 2 }, { name: `${NAME}'s ${dice() < 0.5 ? "sister" : "brother"}`, colors: { Top: "#F6BD60", Bottom: "#3A3550", Hair: (kidSt.colors && kidSt.colors.Hair) || "#5D4037" }, scale: 0.94, faceLulu: false, collide: false });
@@ -318,6 +332,23 @@ INDOOR[ID] = async function session(rt, r, o) {
 // Mrs. Adler while the tally and the note are done (pointer-events: none — it is part of the scene, like a held prop).
 const CLIP = { el: null, st: null };
 function wrap(g, text, x, y, w, lh) { let line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
+/** Her handwriting on the ruled lines: the hand gets smaller (and its lines closer) until it fits above `maxY` — never off the page. */
+function penNote(g, text, x, y, w, PEN, maxY = 1e9) {
+    g.fillStyle = PEN;
+    let px = 25, lh = 34;
+    for (px of [25, 23, 21, 19, 17, 15]) {
+        g.font = `italic 600 ${px}px Georgia, 'Times New Roman', serif`; lh = Math.round(px * 1.36);
+        let n = 1, line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { n++; line = word; } else line = t; }
+        if ((n <= 3 && y + (n - 1) * lh <= maxY) || px === 15) break;
+    }
+    wrap(g, text, x, y, w, lh);
+}
+/** Mrs. Adler's tick + initials, up on the right of the "Note:" / "Goal:" heading — clear of the writing under it. */
+function tickMark(g, tick, xr, y) {
+    g.strokeStyle = tick === "well" ? "#2E7D32" : tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round";
+    g.beginPath(); g.moveTo(xr - 64, y + 2); g.lineTo(xr - 44, y + 22); g.lineTo(xr - 6, y - 26); g.stroke();
+    g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.textAlign = "right"; g.fillText("M. Adler", xr - 74, y + 8); g.textAlign = "left";
+}
 function drawClip(st) {
     const cv = CLIP.el, g = cv.getContext("2d"), W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
@@ -331,25 +362,26 @@ function drawClip(st) {
     g.textBaseline = "middle"; g.textAlign = "left";
     if (st.saw) {
         // THE PLAN, page one: what was seen this week (jotted), then the goal in her hand, then the tick
-        g.fillStyle = "#5E35B1"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("THE PLAN · page 1 of 11", x0, 84);
-        g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
-        g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
-        g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Seen this week:", x0, 156);
-        let y = 184; g.fillStyle = "#6B6257"; g.font = "600 17px Fredoka, Arial, sans-serif";
-        for (const t of st.saw) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 5, y, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = "#6B6257"; y = wrap(g, t, x0 + 18, y, w - 18, 21) + 6; }
-        y += 8; g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 12;
-        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0, y + 26 + k * 28); g.lineTo(x0 + w, y + 26 + k * 28); g.stroke(); }
-        if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
-        if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+        // (ci/polish4: fewer, bigger lines — the title, who, two things seen, the goal in her hand)
+        g.fillStyle = "#5E35B1"; g.font = "900 30px Fredoka, Arial, sans-serif"; g.fillText("THE PLAN", x0, 86);
+        g.fillStyle = INK; g.font = "700 27px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 124);
+        g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 146); g.lineTo(x0 + w, 146); g.stroke();
+        let y = 178; g.font = "600 22px Fredoka, Arial, sans-serif";
+        for (const t of st.saw.slice(0, 2)) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 6, y, 5, 0, Math.PI * 2); g.fill(); g.fillStyle = "#4E463D"; y = wrap(g, t, x0 + 20, y, w - 20, 27) + 10; }
+        y += 10; g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 14;
+        const bottom = H - 50;                     // (the paper ends at H − 32: the last line of her hand sits above it)
+        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 3 && y + 30 + k * 34 < bottom + 12; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
+        if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN, bottom);
+        if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
         return;
     }
-    g.fillStyle = "#00897B"; g.font = "900 26px Fredoka, Arial, sans-serif"; g.fillText("SESSION DATA", x0, 84);
-    g.fillStyle = INK; g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 116);
-    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 134); g.lineTo(x0 + w, 134); g.stroke();
-    g.fillStyle = "#6B6257"; g.font = "600 17px Fredoka, Arial, sans-serif";
-    let y = wrap(g, "Page 1 of 11: " + st.goal, x0, 156, w, 21) + 8;
+    // (ci/polish4: no paragraph of the plan here — who, the tally in a big box, her note; bigger type)
+    g.fillStyle = "#00897B"; g.font = "900 30px Fredoka, Arial, sans-serif"; g.fillText("SESSION DATA", x0, 86);
+    g.fillStyle = INK; g.font = "700 27px Fredoka, Arial, sans-serif"; g.fillText(`${st.emoji} ${st.name}, ${st.age}`, x0, 124);
+    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 146); g.lineTo(x0 + w, 146); g.stroke();
+    let y = 180;
     // the tally: ruled box, her strokes (the fifth crosses the four)
-    g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Asked all on their own:", x0, y); y += 16;
+    g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Asked on his own:", x0, y); y += 18;
     g.strokeStyle = "#B8B2A2"; g.lineWidth = 2; g.strokeRect(x0, y, w, 62);
     if (st.tally != null) {
         g.strokeStyle = PEN; g.lineWidth = 5; g.lineCap = "round";
@@ -363,23 +395,28 @@ function drawClip(st) {
     } else { g.fillStyle = "#C9C3B4"; g.font = "900 34px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.fillText("?", x0 + w / 2, y + 33); g.textAlign = "left"; }
     y += 96;
     // the note: ruled lines, her handwriting
-    g.fillStyle = INK; g.font = "800 19px Fredoka, Arial, sans-serif"; g.fillText("Session note:", x0, y); y += 12;
-    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0, y + 26 + k * 28); g.lineTo(x0 + w, y + 26 + k * 28); g.stroke(); }
-    if (st.note) { g.fillStyle = PEN; g.font = "italic 600 20px Georgia, 'Times New Roman', serif"; wrap(g, st.note, x0 + 2, y + 14, w - 4, 28); }
-    if (st.tick) { g.strokeStyle = st.tick === "well" ? "#2E7D32" : st.tick === "okay" ? "#EF6C00" : "#C62828"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(W - 120, H - 82); g.lineTo(W - 98, H - 58); g.lineTo(W - 56, H - 112); g.stroke(); g.fillStyle = g.strokeStyle; g.font = "italic 800 18px Georgia, serif"; g.fillText("M. Adler", W - 150, H - 44); }
+    g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Note:", x0, y); y += 14;
+    g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
+    if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN, H - 50);
+    if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
 }
-/** Where the sheet sits: upright above Mrs. Adler, sideways to her left (kept right when the phone is turned). */
+/** Where the sheet sits (ci/polish4): a card in the MIDDLE of the picture, above the dialogue box, the room dimmed behind
+ *  it — beside Mrs. Adler it came up over her head and shoulder. */
 function placeClip() {
     const e = CLIP.el; if (!e) return;
     const upR = innerHeight > innerWidth;
-    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "8.5%", height: "41vh", transform: "translateX(-50%) rotate(-2deg)" } : { left: "auto", right: "76px", top: "1%", height: "89vh", transform: "rotate(1.5deg)" });
+    Object.assign(e.style, upR ? { left: "50%", right: "auto", top: "9%", height: "50vh", transform: "translateX(-50%) rotate(-1.5deg)" } : { left: "50%", right: "auto", top: "1.5%", height: "72vh", transform: "translateX(-50%) rotate(1deg)" });
 }
 if (typeof addEventListener === "function") addEventListener("resize", placeClip);
 export function clip(patch) {
     try {
-        if (patch === null) { if (CLIP.el) { const e = CLIP.el; CLIP.el = null; CLIP.st = null; e.style.opacity = "0"; setTimeout(() => e.remove(), 250); } return; }
+        if (patch === null) { if (CLIP.el) { const e = CLIP.el, d = CLIP.dim; CLIP.el = null; CLIP.dim = null; CLIP.st = null; e.style.opacity = "0"; if (d) d.style.opacity = "0"; setTimeout(() => { e.remove(); if (d) d.remove(); }, 250); } return; }
         if (!CLIP.el) {
-            const cv = document.createElement("canvas"); cv.width = 400; cv.height = 560; cv.className = "careers-clip";
+            // (the room dims a little behind the card: it is what to read now)
+            const dim = document.createElement("div"); dim.className = "careers-clip-dim";
+            dim.style.cssText = "position:fixed;inset:0;z-index:38;pointer-events:none;background:radial-gradient(ellipse at 50% 38%, rgba(30,20,40,.12) 0%, rgba(30,20,40,.42) 70%);opacity:0;transition:opacity .25s";
+            document.body.appendChild(dim); CLIP.dim = dim; requestAnimationFrame(() => { if (CLIP.dim === dim) dim.style.opacity = "1"; });
+            const cv = document.createElement("canvas"); cv.width = 400; cv.height = 480; cv.className = "careers-clip";
             cv.style.cssText = "position:fixed;z-index:39;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(43,27,46,.35));opacity:0;transition:opacity .2s";
             document.body.appendChild(cv); CLIP.el = cv; CLIP.st = {};
             requestAnimationFrame(() => { if (CLIP.el === cv) cv.style.opacity = "1"; });

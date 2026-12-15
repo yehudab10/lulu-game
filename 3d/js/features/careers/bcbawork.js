@@ -20,7 +20,7 @@ import { S, K, endShift, pushResult, INDOOR } from "./engine.js";
 import { AT, CAST_LOOKS } from "./kollege/room.js";
 import { MATES } from "./kollege/data.js";
 import { KL, SHOTS, shot } from "./kollege/klass.js";
-import { SE, star, gameProps, walk, gone, clip } from "./session.js";
+import { SE, star, gameProps, walk, gone, clip, kidBuild } from "./session.js";
 
 const ID = "bcba";
 export const BW = { on: false, beat: "", last: null, force: {}, stats: { days: 0 } };
@@ -43,7 +43,8 @@ Object.assign(SHOTS, {
     // the parent meeting: the two of them behind the small table, both to the lens
     meet: () => (up() ? [[4.35, 1.6, -0.9], [4.38, 1.05, -3.85], 56] : [[4.35, 1.3, -1.45], [4.35, 1.1, -3.85], 48]),
     // on the phone
-    phone: () => (up() ? [[3.15, 1.5, -1.7], [3.15, 1.12, -3.6], 50] : [[3.15, 1.45, -1.6], [3.15, 1.3, -3.6], 44]),
+    // (ci/polish4: a MEDIUM shot, a step to her phone side — her face filled the phone screen, the phone itself a red dot)
+    phone: () => (up() ? [[3.7, 1.55, -1.0], [3.2, 1.2, -3.6], 54] : [[3.6, 1.48, -2.15], [3.2, 1.32, -3.6], 40]),      // (sideways a step closer: the phone at her ear reads)
 });
 
 function phoneProp() {
@@ -96,6 +97,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         const ch = pickOf(r.chair, dice), mi = Math.max(0, MATES.findIndex(m => m.who === ch.tech)), M = MATES[mi];
         const st = kidD.stage || {};
         const kid = rt.person("bcKid", MODEL.kid, { x: 0.3, z: -4.9, ry: Math.PI / 2 }, { name: NAME, colors: st.colors || null, scale: 0.82, faceLulu: false, collide: false });
+        try { kidBuild(kid); } catch (e) { /* */ }      // (the same five-year-old as the session's)
         const tech = rt.person("bcTech", MODEL[M.cast] || MODEL.man, { x: -0.3, z: -4.9, ry: Math.PI / 2 }, { name: M.who, colors: M.colors, faceLulu: false, collide: false });
         kid.castId = `bt:${kidD.id}:kid`; tech.castId = `mate:${mi}`;
         cast.push(kid, tech);
