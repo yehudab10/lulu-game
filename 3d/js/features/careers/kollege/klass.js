@@ -228,6 +228,9 @@ hook("hud", dt => {
         sh.pos.lerp(_eye, Math.min(1, dt * 3.2)); _look.lerp(_v.set(a[0], a[1], a[2]), Math.min(1, dt * 4));
         cam.position.copy(sh.pos); cam.lookAt(_look);
         if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
+        // (his slide to her: a classmate in the front row between the lens and the two of them fades, as in the class's own shots)
+        if (sh.name === "talk") try { const r = sh.rt, P = r.byId.prof && r.byId.prof.p.obj, to = [headOf(r.lulu.obj, new THREE.Vector3())]; if (P) to.push(headOf(P, new THREE.Vector3()));
+            r.lensAt = { f: ctx.frames, eye: cam.position.clone(), to, keep: P ? [P] : [], r: 2.8 }; r.fadePeople(dt); } catch (e) { /* */ }
         return;
     }
     // re-solve on a new shot / a new speaker / a turned phone, and every FRAME.re s while people move
