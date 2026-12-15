@@ -228,7 +228,9 @@ function ai(dt, c) {
         else if (wantD === D.lane) wantD = D.lane + D.flinch.side * FLINCH_M * Math.sin(Math.PI * tau / FLINCH_S);
     }
     c.dTarget = wantD;
-    c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), (D.weave ? 2.6 : 1.8) * dt);
+    // (pulling round a stopped player: a glide that goes with its speed, never a sideways crab from a standstill)
+    const latV = D.pass ? Math.min(1.8, Math.max(0.6, (c.speed || 0) * 0.3)) : D.weave ? 2.6 : 1.8;
+    c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), latV * dt);
     for (const b of PT.block) {
         // a player: { s, d } (its lane); a road event's stop: { s, d0, d1, dir, gap } (lanes d0…d1, one direction or both)
         if (b.d0 != null) { if ((b.dir && b.dir !== c.dir) || c.d < b.d0 - 1.4 || c.d > b.d1 + 1.4) continue; }
