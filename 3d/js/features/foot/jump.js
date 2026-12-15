@@ -330,18 +330,6 @@ export function lineBlock(F, a, b) {
                 const [d, t, y] = near(c.x, c.z);
                 if (t > 0.04 && t < 0.96 && d < c.r + 0.15 && y < 6) { bad += 1.5; continue; }
                 const R = canopyR(c) * 0.85, la = Math.hypot(a.x - c.x, a.z - c.z);
-                // (ci/polish1: a town's ROUND street tree (r < 0.42 — tree_round: leaves from 1.5 m to 5.2 m, a ball round
-                //  ~3.35 m × its scale) is a ball, not a column from the knees up: a face-high line or lens near its edge
-                //  passes UNDER the leaves — counted as through them, every shot at a door by a kerb tree was "blocked" and
-                //  the lens ended in the side yard. A pine (or anything else) keeps the old rule: its crown starts low.)
-                if (c.r < 0.42) {
-                    const s = canopyR(c) / 2.04, cy = 3.35 * s, rv = 1.85 * s, rh = canopyR(c) * 0.95;
-                    const inBall = (h, y) => (h / rh) ** 2 + ((y - cy) / rv) ** 2 < 1;
-                    if (inBall(la, a.y)) { bad += 2; continue; }
-                    if (la < rh + 0.6 && a.y > cy - rv) bad += 0.5;
-                    if (t > 0.04 && t < 0.92 && inBall(d, y)) bad += 1.6;
-                    continue;
-                }
                 if (la < R && a.y > 0.9) { bad += 2; continue; }
                 // (a crown right beside the lens — off the line but filling a side of the picture: a pine at a side yard)
                 if (la < R + 1.2) bad += 0.5;
