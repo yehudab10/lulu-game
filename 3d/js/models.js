@@ -236,12 +236,20 @@ function aLineSkirts(root) {
             const y = P.getY(i), d = Math.hypot(P.getX(i) - cx, P.getZ(i) - cz);
             if (y < lo + 1e-3) rl = Math.max(rl, d); else if (y > hi - 1e-3) rh = Math.max(rh, d); else return;   // (two rings only)
         }
-        if (hi - lo < 0.2 || rh < rl * 1.25) return;                 // (not the swapped cone: leave it be)
+        // (ci/polish3: a skirt the generator already makes an A-line — lib_people.py fixed — keeps its shape and still gets
+        //  the knee + the apron fit below; only the old swapped cone is re-shaped)
+        const aline = hi - lo >= 0.2 && rl >= rh * 1.15;
+        if (!aline && (hi - lo < 0.2 || rh < rl * 1.25)) return;      // (neither: leave it be)
         _ALINED.add(g);
-        const H = hi - lo, top = { x: rl * 1.06, z: rl * 0.88 }, hem = { x: rh * 0.87, z: rh * 0.8 };
+        const H = hi - lo;
+        let top, hem;
+        if (aline) {
+            let tz = 0, hz = 0; for (let i = 0; i < P.count; i++) { const z = Math.abs(P.getZ(i) - cz); if (P.getY(i) < lo + 1e-3) hz = Math.max(hz, z); else tz = Math.max(tz, z); }
+            top = { x: rh, z: tz }; hem = { x: rl, z: hz };
+        } else { top = { x: rl * 1.06, z: rl * 0.88 }; hem = { x: rh * 0.87, z: rh * 0.8 }; }
         const rx = t => hem.x + (top.x - hem.x) * t, rz = t => hem.z + (top.z - hem.z) * t;
         const dx = (top.x - hem.x) / H, dz = (top.z - hem.z) / H;
-        for (let i = 0; i < P.count; i++) {
+        if (!aline) for (let i = 0; i < P.count; i++) {
             const x = P.getX(i) - cx, z = P.getZ(i) - cz, d = Math.hypot(x, z), t = (P.getY(i) - lo) / H;
             if (d < 1e-5) continue;
             const ux = x / d, uz = z / d, X = rx(t), Z = rz(t);
