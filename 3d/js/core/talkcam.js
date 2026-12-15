@@ -296,7 +296,7 @@ function frame(pos, people, fa, fov, aspect) {
 //   + the lens clear of walls, nobody in front of / across either of them, both inside the free picture.
 // The biggest of the person at the door wins. None passes → null: pick() takes the shot it always took (never a worse one).
 const DOOR = { bearings: [40, -40, 50, -50, 30, -30, 60, -60, 20, -20], dists: [3.2, 3.8, 4.4, 5.0], heights: [1.6, 1.95, 2.3],
-    size: 0.33, back: 125 };
+    size: 0.33, back: 125, near: 1.5 };
 function strictRay(env, v, stop) {       // (blockedRay, but glass and see-through things count)
     _d.subVectors(v, tmpCam.position); const D = _d.length(); _d.divideScalar(D || 1);
     RAY.set(tmpCam.position, _d); RAY.camera = tmpCam; RAY.near = 0.05; RAY.far = D - stop;
@@ -308,6 +308,22 @@ function strictRay(env, v, stop) {       // (blockedRay, but glass and see-throu
         let own = false; for (let q = m; q; q = q.parent) if (q === env.lulu || q === DOOR.them) { own = true; break; }
         if (own) continue;
         return true;
+    }
+    return false;
+}
+/** (d) THE FOREGROUND: anything solid (a wall's corner, a neighbour's bay window, glass) within DOOR.near m of the lens
+ *  anywhere in the picture — a grid of rays across it. → true = a big shape in front: the candidate loses. */
+const _ndc = new THREE.Vector2();
+function foreground(env) {
+    for (const x of [-0.9, -0.45, 0, 0.45, 0.9]) for (const y of [-0.6, -0.2, 0.2, 0.6]) {
+        RAY.setFromCamera(_ndc.set(x, y), tmpCam); RAY.near = 0.05; RAY.far = DOOR.near;
+        for (const h of RAY.intersectObjects(env.roots || [], !env.flat)) {
+            const m = h.object, mm = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (!m.isMesh || !m.visible || m.userData.depthTwin || (mm && mm.colorWrite === false) || (m.isInstancedMesh && m.count === 0)) continue;
+            let own = false; for (let q = m; q; q = q.parent) if (q === env.lulu || q === DOOR.them) { own = true; break; }
+            if (own) continue;
+            return true;
+        }
     }
     return false;
 }
@@ -353,10 +369,11 @@ function doorShot(env, A, Af, B, Bf, PA, PB, fa, fov, aspect, M) {
     }
     ok.sort((x, y) => x.sc - y.sc);
     // the rays (the costly part) for the best few: her head, their head + chest — glass counts
-    for (const c of ok.slice(0, 8)) {
+    for (const c of ok.slice(0, 12)) {
         tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
         tmpCam.position.copy(c.pos); tmpCam.quaternion.copy(c.q); tmpCam.updateMatrixWorld(true);
         if (strictRay(env, A, 0.3) || strictRay(env, B, 0.25) || strictRay(env, _e2.set(B.x, B.y - 0.5, B.z), 0.25)) continue;
+        if (foreground(env)) continue;
         DOOR.last = { size: +c.size.toFixed(2), deg: c.ag, n: ok.length };
         c.sc = 0;
         return c;

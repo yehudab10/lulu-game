@@ -363,8 +363,11 @@ module.exports = {
       let doors = null;
       if (process.env.CAMFIX_DOORS) {
         const all = await g(`ctx.homes.homes().map((h, i) => (h.status === null && h.ap ? i : -1)).filter(i => i >= 0)`);
-        let sd = Number(process.env.CAMFIX_DOORS) || 1; const rnd = () => ((sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648);
+        // (<seed>:<i>,<j>… — these doors too, after the 12 drawn)
+        const [seed, extra] = String(process.env.CAMFIX_DOORS).split(":");
+        let sd = Number(seed) || 1; const rnd = () => ((sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648);
         doors = []; while (doors.length < Math.min(12, all.length)) { const x = all[Math.floor(rnd() * all.length)]; if (!doors.includes(x)) doors.push(x); }
+        for (const x of (extra || "").split(",").map(Number).filter(x => all.includes(x))) if (!doors.includes(x)) doors.push(x);
         console.log("   doors:", JSON.stringify(doors));
       }
       for (const view of ["side", "up"]) for (const i of doors || list.slice(0, view === "side" ? 5 : 3)) {
