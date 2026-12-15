@@ -1,9 +1,19 @@
 // features/friends — what you see: the 👯 FRIENDS app (outside a party's Free Roam; inside one, openworld's 👯 app
 // has a "My friends" row that opens the same views), 📍 Nearby's driver view (➕ ask a driver out in the world), the
-// rows in a party friend's page, ONE quiet chip ("🙋 Kugel Kid #37 wants to join you"), and two ⚙️ Settings lines.
+// rows in a party friend's page, and ONE quiet chip ("🙋 Kugel Kid #37 wants to join you").
 // Phone views are plain rows (D-pad + ✕/○, keyboard, touch). Nothing here pops up for a stranger: their ask shows
 // only as a line on their row in 📍 Nearby.
+//
+// THE SCREEN IS SIMPLE ON PURPOSE (the owner, 2026-12-15: "really simple with friends rather than all these buttons
+// and features"). The home view is, top to bottom, and nothing else:
+//   [one line, only when friends can't see me — why, + a one-tap fix]  ·  asks, answered right on their row (✓ Yes /
+//   ✗ No)  ·  my friends, one row each (playing: where + ▶ Join · not playing: greyed)  ·  ➕ Add a friend  ·  ⚙️ Settings
+// Everything else is one tap further: a friend's name → her page (Join · Remove · Block) · ➕ → ONE page (her name,
+// then the other ways as small rows: a link, a friend code, a 4-letter code, players near you, the asks I sent) ·
+// ⚙️ → ONE page (who can join me · friend requests from · appear offline · blocked players).
+// A new row belongs on one of those pages, not on the home view (test: scripts/tests3d/friendsui.js).
 import { ctx, on, css, hook } from "../../core/ctx.js";
+import { shared } from "../../core/save.js";
 import * as H from "../../hud.js";
 import * as ST from "./store.js";
 import * as HS from "./handshake.js";
@@ -16,12 +26,17 @@ import { CODE_ABC } from "../party/net.js";
 import { html as badgeHtml } from "../accounts/badges.js";
 
 let X = null;                                   // index.js's code / join helpers
-const V = { api: null, app: "friends", arg: null, lastCheck: -1e9, wait: "" };
+const V = { api: null, app: "friends", arg: null, lastCheck: -1e9, wait: "", busy: new Set(), downAt: 0, status: "" };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // (🏅 features/accounts/badges.js: a friend's label / her own name as safe HTML, a badge as a small pill)
 const nm = f => badgeHtml(ST.labelOf(f)), own = name => badgeHtml(name);
-const row = (id, av, title, sub, meta = "", data = "", dis = false) =>
-    `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${meta ? `<span class="lp-meta">${meta}</span>` : ""}</button>`;
+const row = (id, av, title, sub, meta = "", data = "", dis = false, cls = "") =>
+    `<button class="btn lp-row${cls}" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${meta ? `<span class="lp-meta">${meta}</span>` : ""}</button>`;
+/** A small button that sits ON a row (▶ Join · ✓ Yes · ✗ No · a status line's fix). */
+const tap = (id, label, data = "", cls = "", dis = false) => `<button class="btn fr-b${cls}" id="${id}"${data}${dis ? " disabled" : ""}>${label}</button>`;
+/** One line, two things to tap: the row itself (→ her page) + what she can do right here. */
+const duo = (main, ...taps) => `<div class="fr-two">${main}${taps.join("")}</div>`;
+const SM = " fr-sm";                              // (a secondary row: smaller, flat)
 const onc = (el, sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => fn(b)));
 const JOIN_TXT = { always: "Always", ask: "Ask me", nobody: "Nobody" };
 const WHO_TXT = { everyone: "Everyone", fof: "Friends of friends", nobody: "Nobody" };
@@ -38,6 +53,24 @@ css("friends", `
   border-radius: 12px; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; padding: 6px; margin: 4px 0; }
 .lp-row .fr-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .lp-row.fr-off { opacity: .62; }
+/* a row with a tap on it (▶ Join · ✓ Yes / ✗ No): two buttons side by side — the D-pad's ← → moves between them */
+.fr-two { display: flex; align-items: stretch; gap: 6px; flex: none; }
+.lphone .fr-two > .btn.lp-row { width: auto; flex: 1 1 0; min-width: 0; }
+.fr-two .lp-tx b { overflow-wrap: anywhere; }
+.lphone .btn.fr-b { width: auto; flex: none; min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 16px; font: 800 14px var(--font);
+  white-space: nowrap; color: var(--ink, #2b1b2e); background: rgba(43, 27, 46, .1); box-shadow: none; }
+.lphone .btn.fr-b.fr-y { color: #fff; background: #43c463; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
+.lphone .btn.fr-b.focus { transform: none; box-shadow: 0 0 0 3px var(--a, #E91E63); }
+.lphone .btn.fr-b[disabled] { opacity: .5; cursor: default; }
+/* the one line at the top when friends can't see me */
+.fr-status { justify-content: space-between; text-align: left; font-weight: 600; line-height: 1.25; }
+.fr-status > span { flex: 1; min-width: 0; }
+.lphone .fr-status .btn.fr-b { background: #fff; color: #2b1b2e; }
+/* a secondary row (the other ways to add a friend) */
+.lphone .btn.lp-row.fr-sm { min-height: 46px; box-shadow: none; background: rgba(43, 27, 46, .07); }
+.fr-sm .lp-av { width: 32px; height: 32px; font-size: 17px; }
+body.tv .lphone .btn.fr-b { min-width: 76px; min-height: 60px; padding: 0 18px; font-size: 19px; }
+body.tv .fr-sm .lp-av { width: 44px; height: 44px; font-size: 24px; }
 #frChip { display: none; align-items: center; gap: 8px; margin: 4px auto 0; width: max-content; max-width: min(92vw, 560px); border-radius: 999px;
   padding: 5px 14px; font: 700 14px var(--font); color: #fff; background: rgba(123,31,162,.9); box-shadow: 0 0 0 2px #CE93D8, 0 3px 8px rgba(0,0,0,.22);
   pointer-events: auto; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -57,90 +90,140 @@ body.tv #frChip { font-size: 20px; padding: 7px 18px; }
 function render(el, api, arg, app) {
     V.api = api; V.app = app || "friends"; V.arg = arg || null;
     const a = arg || {};
+    if (!a.code) { if (X.C.mine) X.closeCode(); V.codeVal = ""; }       // (a code lives only while its screen is up)
     if (a.code) return codeView(el, api);
     if (a.add) return addView(el, api);
+    if (a.set) return setView(el, api);
     if (a.req) return reqView(el, api, a.req);
     if (a.pick) return pickView(el, api);
     if (a.pcode) return partyCodeView(el, api);
     if (a.friend) return friendView(el, api, a.friend);
     if (a.blocked) return blockedView(el, api);
-    if (a.edit) return editView(el, api);
     home(el, api);
 }
 const go = (api, arg) => api.open(V.app, V.app === "friends" ? arg : { fl: arg || {} });
+/** The page above a page + the row she came from there (○ / ‹ Back lands on it). undefined = it IS the home view. */
+function above(a) {
+    if (!a) return undefined;
+    if (a.code) return [{ add: 1 }, "#frCode"];
+    if (a.pcode) return [{ add: 1 }, "#frPcode"];
+    if (a.pick) return [{ add: 1 }, "#frPick"];
+    if (a.blocked) return [{ set: 1 }, "#frBlocked"];
+    if (a.add) return [null, "#frAdd"];
+    if (a.set) return [null, "#frSet"];
+    if (a.friend) return [null, "#frF_" + a.friend];
+    if (a.req) return [null, "#frRq_" + a.req];
+    return undefined;
+}
+/** ○ / ‹ Back inside the friends views: up ONE page. → false on the home view (the phone takes it from there). */
+export function back(api, arg = V.arg) {
+    const up = above(arg);
+    if (!up) return false;
+    if (arg.pcode) { V.pCode = ""; V.pMsg = ""; }
+    if (arg.add) { V.addMsg = ""; V.addVal = ""; }
+    if (arg.pick) { V.pickMsg = ""; V.pickVal = ""; }
+    go(api, up[0]);
+    try { api.focus(up[1]); } catch (e) { /* an odd id: the page's first row it is */ }
+    return true;
+}
 const dot = sk => `<i class="fr-dot" style="background:${skinHex(sk)}"></i>`;
 function skinHex(sk) { const S = ctx.skins || null; const s = S && S[sk]; return (s && (s.hex || s.color)) || "#EC407A"; }
+/** A text box on a phone page: what she typed survives a re-draw (kept in V[key]); its keys stay with the box. */
+function typeBox(el, sel, key, enter) {
+    const inp = el.querySelector(sel);
+    if (V[key]) inp.value = V[key];
+    inp.addEventListener("input", () => { V[key] = inp.value; });
+    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") enter(); if (e.key === "Escape") inp.blur(); });
+    inp.addEventListener("click", () => inp.focus());
+    return inp;
+}
+
+// ── the one line at the top: why friends can't see me right now (nothing when all is well) ──
+/** → { id, text, fix?, go? } | null. Each reason in plain words; a one-tap fix where there is one. */
+function offline() {
+    if (ctx.native && ctx.native.ota && ctx.native.ota.solo) return { id: "solo", text: "You're playing solo because this copy of the app needs an update. Friends can't see you." };
+    if (!X.live()) return { id: "net", text: ctx.friends && !ctx.friends.ok ? "Friends need a secure connection." : "Friends need an internet connection." };
+    // (with friends in a group she's on the group's own connection, and "show other drivers" is her choice there:
+    //  the two lines about the everyone world are for when she's out on her own)
+    const M = ctx.mp, D = M._debug || {}, alone = !(ctx.party && ctx.party.active);
+    const down = alone && !!D.want && !D.connected;
+    if (!down) V.downAt = 0; else if (!V.downAt) V.downAt = Date.now();
+    if (alone && shared.get().mpAutoOff) return { id: "online", text: "Play online is off. Friends can't see you out in the world.", fix: "Turn on", go: () => M.setOnline(true) };
+    if (ST.S.hidden) return { id: "hidden", text: "You appear offline.", fix: "Show me", go: () => ST.setHidden(false) };
+    // (not for the second a room switch takes — driving into a town is a reconnect)
+    if (down && Date.now() - V.downAt >= (ctx.TEST ? 0 : 4000)) return { id: "server", text: "Can't reach the game server right now. Trying again…" };
+    return null;
+}
+/** The home view is on screen right now (the 👯 app, or openworld's 👯 at "My friends list"). */
+function homeUp() {
+    try {
+        const PH = ctx.phone && ctx.phone.isOpen && ctx.phone._dbg && ctx.phone._dbg.PH;
+        if (!PH || !PH.app) return false;
+        if (PH.app.id === "friends") return !above(PH.arg);
+        return PH.app.id === "owparty" && !!(PH.arg && PH.arg.fl) && !above(PH.arg.fl);
+    } catch (e) { return false; }
+}
+/** The line follows what's true while she looks at it (she turned Play online on → it goes once she's connected). */
+function statusTick() {
+    if (!homeUp()) return;
+    const o = offline(), id = o ? o.id : "";
+    if (id !== V.status) { V.status = id; refresh(); }
+}
 
 function home(el, api) {
     const L = ST.S.list, live = X.live();
     if (live && Date.now() - V.lastCheck > 20000 && L.length) { V.lastCheck = Date.now(); BL.checkAll(); }
-    const on = L.filter(f => (BL.seen.get(f.f) || {}).on), off = L.filter(f => !(BL.seen.get(f.f) || {}).on);
-    // (ci/phoneui: the header is a picture + numbers — who's on, how many friends — not a sentence)
-    let html = `<div class="lp-card lp-hero ow-head"><span class="lp-av" style="--c:#9b6bff">👯</span><span class="lp-tx"><b>${L.length ? "Your friends" : "No friends yet"}</b><span class="lp-chips">${L.length ? `<i class="lp-chip lp-live">${on.length} playing now${BL.checkingNow() ? " (checking…)" : ""}</i><i class="lp-chip">👯 ${L.length}</i>` : ""}${ST.S.hidden ? `<i class="lp-chip">🙈 you appear offline</i>` : ""}</span></span></div>`;
-    if (!live) html += `<p class="lp-note lp-lock">🌍 ${ctx.friends && !ctx.friends.ok ? "Friends need a secure connection." : "Friends need an internet connection."}</p>`;
+    const st = offline();
+    V.status = st ? st.id : "";
+    let html = st ? `<div class="lp-lock fr-status" id="frStatus" data-why="${st.id}"><span>${esc(st.text)}</span>${st.fix ? tap("frFix", st.fix) : ""}</div>` : "";
     if (V.wait) html += `<p class="lp-note">⏳ ${esc(V.wait)}</p>`;
+    // asks are answered right here: ✓ Yes / ✗ No on the row (her name opens her page — block / report live there)
     for (const q of BL.joinAsks()) {
         const f = ST.friend(q.f); if (!f) continue;
-        html += row("frJy_" + f.f, "🙋", `${esc(ST.labelOf(f))} wants to join you`, "They'll show up next to you.", "✓", ` data-jy="${f.f}"`);
-        html += row("frJn_" + f.f, "✋", "Not right now", "They'll get a friendly no.", "", ` data-jn="${f.f}"`);
+        html += duo(row("frJa_" + f.f, "🙋", nm(f), "wants to join you", "", ` data-fv="${f.f}"`),
+            tap("frJy_" + f.f, "✓ Yes", ` data-jy="${f.f}"`, " fr-y"), tap("frJn_" + f.f, "✗ No", ` data-jn="${f.f}"`));
     }
-    // (ci/accounts) requests that waited for her on the server — no pop-up, just this list + the badge on 👯
-    const RQ = SV.requests(), inReq = RQ.inReq.filter(r => !ST.isBlocked(r.f));
-    if (inReq.length) html += `<div class="ow-sec">Friend requests</div>`;
-    for (const r of inReq) html += row("frRq_" + r.f, "🙋", `${esc(r.n || "A player")} wants to be friends`, "Tap to say yes or no", "", ` data-rq="${r.f}"`);
-    if (on.length) html += `<div class="ow-sec">Playing now</div>`;
-    for (const f of on) {
-        const s = BL.seen.get(f.f) || {};
-        const can = s.j !== "nobody" && !together(f.f);
-        html += row("frF_" + f.f, esc(s.i || "🚗"), dot(f.sk) + nm(f), esc(s.w || "playing"), together(f.f) ? "with you" : can ? "▶ Join" : "", ` data-join="${f.f}"`);
+    // (ci/accounts) requests that waited for her on the server — no pop-up, just these rows + the badge on 👯
+    for (const r of SV.requests().inReq) {
+        if (ST.isBlocked(r.f)) continue;
+        const fid = esc(r.f), dis = V.busy.has(r.f);
+        html += duo(row("frRq_" + fid, "🙋", esc(r.n || "A player"), "wants to be friends", "", ` data-rq="${fid}"`),
+            tap("frRy_" + fid, "✓ Yes", ` data-ry="${fid}"`, " fr-y", dis), tap("frRn_" + fid, "✗ No", ` data-rn="${fid}"`, "", dis));
     }
-    if (off.length) html += `<div class="ow-sec">Not playing</div>`;
-    for (const f of off) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), "not playing right now", "", ` data-fv="${f.f}"`).replace("lp-row", "lp-row fr-off");
-    // (the title has no 👯 tile any more — owner 2026-11-27: friends are an in-game thing; these were the title hub's)
-    html += `<div class="ow-sec">Play together</div>`;
-    // (playing together needs the party relay, not the friends list's crypto / the EVERYONE layer)
-    const canPlay = !!(ctx.party && ctx.party.allowed);
-    html += row("frHost", "📤", "Play with a friend", "Send a link", "", "", !canPlay);
-    html += row("frPcode", "🔑", "Join with a code", "A friend's 4-letter code", "", "", !canPlay);
-    html += `<div class="ow-sec">Add a friend</div>`;
-    const myName = ctx.player && ctx.player.name ? ctx.player.name() : null;
-    if (SV.serverOn()) html += myName ? row("frAdd", "➕", "Add a friend by name", `Your name is ${own(myName)}. Tell your friends!`)
-        : row("frPick", "🪪", "Pick your name", "Then friends can find you by name");
-    html += row("frCode", "➕", "Add by code", "Yours or theirs", "", "", !live);
-    if (nearbyOn()) html += row("frNear", "📍", "Players near you", "");      // (ci/hud: 📍 Nearby lives here now, not on the home screen)
-    for (const r of RQ.outReq) html += row("frOq_" + r.f, "⏳", `Asked ${esc(r.n || "a player")}`, "Waiting for them to say yes. Tap to cancel.", "", ` data-oq="${r.f}"`);
-    html += `<div class="ow-sec">Settings</div>`;
-    html += row("frJoinSet", "🚪", `Who can join me: ${JOIN_TXT[ST.S.join]}`, JOIN_SUB[ST.S.join]);
-    if (SV.serverOn()) html += row("frWho", "📨", `Friend requests from: ${WHO_TXT[SV.who()]}`, WHO_SUB[SV.who()]);
-    html += row("frHide", "🙈", `Appear offline: ${ST.S.hidden ? "ON" : "OFF"}`, ST.S.hidden ? "Friends see you as not playing" : "Friends can see you're playing, and roughly where", `<i class="lp-sw${ST.S.hidden ? " on" : ""}"></i>`);
-    if (L.length) html += row("frEdit", "✏️", "Remove or block a friend", `${L.length} of ${ST.CAP} friends`);
-    if (ST.S.blocked.length) html += row("frBlocked", "🚫", `Blocked players (${ST.S.blocked.length})`, "Tap to unblock");
-    html += `<p class="lp-fine">To add someone you meet, tap them in Nearby. You both have to say yes. Only friends can see you're playing or join you.</p>`;
+    // my friends, one row each: who's playing first (where she is + ▶ Join), then the rest, greyed
+    const isOn = f => !!(BL.seen.get(f.f) || {}).on;
+    for (const f of L.filter(isOn)) {
+        const s = BL.seen.get(f.f) || {}, here = together(f.f);
+        const main = row("frF_" + f.f, esc(s.i || "🚗"), dot(f.sk) + nm(f), here ? "with you" : esc(s.w || "playing"), "", ` data-fv="${f.f}"`);
+        html += here || s.j !== "nobody" ? duo(main, tap("frJ_" + f.f, here ? "▶ Go" : "▶ Join", ` data-join="${f.f}"`, " fr-y")) : main;
+    }
+    for (const f of L.filter(f => !isOn(f))) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), !BL.seen.has(f.f) && BL.checkingNow() ? "checking…" : "not playing", "", ` data-fv="${f.f}"`, false, " fr-off");
+    if (!L.length) html += `<p class="lp-note" id="frNone">No friends yet.</p>`;
+    const myName = SV.serverOn() && ctx.player && ctx.player.name ? ctx.player.name() : null;
+    html += row("frAdd", "➕", "Add a friend", myName ? `Your name is ${own(myName)}. Tell your friends!` : "");
+    html += row("frSet", "⚙️", "Settings", "");
+    html += `<p class="lp-fine">You both have to say yes. Only friends can see you're playing or join you.</p>`;
     el.innerHTML = html;
-    onc(el, "#frNear", () => api.open("nearby"));
+    onc(el, "#frFix", () => { const o = offline(); if (o && o.go) o.go(); api.refresh(); });
     onc(el, "[data-join]", b => joinTap(api, b.dataset.join));
     onc(el, "[data-fv]", b => go(api, { friend: b.dataset.fv }));
     onc(el, "[data-jy]", b => { BL.answerJoin(b.dataset.jy, true); api.close(); });
     onc(el, "[data-jn]", b => { BL.answerJoin(b.dataset.jn, false); api.refresh(); });
-    onc(el, "#frCode", () => go(api, { code: 1 }));
-    onc(el, "#frHost", async () => {
-        if (!ctx.party || !ctx.party.hostRoam) return;
-        ctx.party.hostRoam();
-        api.close();
-        // (the link goes out once the group is up: the same 📤 as 👯 › Invite)
-        for (let i = 0; i < 40 && !(ctx.party.connected && ctx.party.code); i++) await new Promise(r => setTimeout(r, 250));
-        if (ctx.party.connected && ctx.party.invite) { const msg = await ctx.party.invite(); if (msg) H.toast(msg, "pink", { prio: 2 }); }
-    });
-    onc(el, "#frPcode", () => go(api, { pcode: 1 }));
-    onc(el, "#frAdd", () => go(api, { add: 1 }));
-    onc(el, "#frPick", () => go(api, { pick: 1 }));
     onc(el, "[data-rq]", b => go(api, { req: b.dataset.rq }));
-    onc(el, "[data-oq]", async b => { await SV.cancel(b.dataset.oq); api.refresh(); });
-    onc(el, "#frWho", async () => { await SV.setWho(SV.WHO[(SV.WHO.indexOf(SV.who()) + 1) % 3]); api.refresh(); });
-    onc(el, "#frJoinSet", () => { ST.setJoin(ST.JOIN[(ST.JOIN.indexOf(ST.S.join) + 1) % 3]); api.refresh(); });
-    onc(el, "#frHide", () => { ST.setHidden(!ST.S.hidden); api.refresh(); });
-    onc(el, "#frEdit", () => go(api, { edit: 1 }));
-    onc(el, "#frBlocked", () => go(api, { blocked: 1 }));
+    onc(el, "[data-ry]", b => answerReq(api, b.dataset.ry, true));
+    onc(el, "[data-rn]", b => answerReq(api, b.dataset.rn, false));
+    onc(el, "#frAdd", () => go(api, { add: 1 }));
+    onc(el, "#frSet", () => go(api, { set: 1 }));
+}
+/** ✓ Yes / ✗ No on a friend request, right on its row (a "no" is never told to them). */
+async function answerReq(api, fid, yes) {
+    if (V.busy.has(fid)) return;
+    const r = SV.requests().inReq.find(x => x.f === fid);
+    V.busy.add(fid); api.refresh();
+    let w = "offline";
+    try { w = await SV.answer(fid, yes); } finally { V.busy.delete(fid); }
+    if (yes) api.toast(w === "friends" ? `🤝 You and ${(r && r.n) || "they"} are friends!` : ASK_TXT[w] || ASK_TXT.offline);
+    refresh(true);
 }
 /** Already in the same party as that friend? */
 function together(fid) { const P = ctx.party; return !!(P && P.active && P.players.some(p => !p.me && (P.peer(p.uid) || {}).x && P.peer(p.uid).x.fid === fid)); }
@@ -155,7 +238,69 @@ async function joinTap(api, fid) {
     else if (msg) H.toast(msg, "", { prio: 2 });
 }
 
-// ── (ci/accounts) ➕ add by name · a request · pick a name ─────────────
+// ── ➕ Add a friend: ONE page — her name first, then the other ways, then the asks I sent ──
+function addView(el, api) {
+    const srv = SV.serverOn(), me = srv && ctx.player && ctx.player.name ? ctx.player.name() : null;
+    // (playing together needs the party relay, not the friends list's crypto / the EVERYONE layer)
+    const canPlay = !!(ctx.party && ctx.party.allowed), near = nearbyOn();
+    let html = "";
+    if (me) {
+        html += `<div class="lp-card"><span class="lp-tx"><b>Add a friend by name</b><small>Type their name. They say yes next time they play.</small></span></div>`;
+        html += `<input class="fr-in nav" id="frName" maxlength="16" placeholder="Their name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:.04em">`;
+        html += row("frSendName", "📨", "Send a friend request", `Your name is ${own(me)}`);
+        if (V.addMsg) html += `<p class="lp-note" id="frAddMsg">${esc(V.addMsg)}</p>`;
+    } else if (srv) html += row("frPick", "🪪", "Pick your name", "Then friends can find you by name");
+    for (const r of SV.requests().outReq) html += row("frOq_" + esc(r.f), "⏳", `Asked ${esc(r.n || "a player")}`, "Waiting for them to say yes. Tap to cancel.", "", ` data-oq="${esc(r.f)}"`);
+    if (srv) html += `<div class="ow-sec">Other ways</div>`;
+    html += row("frHost", "📤", "Play with a friend", "Send a link", "", "", !canPlay, SM);
+    html += row("frCode", "🤝", "Add by code", "Yours or theirs", "", "", !X.live(), SM);
+    html += row("frPcode", "🔑", "Join with a code", "A friend's 4-letter code", "", "", !canPlay, SM);
+    if (near) html += row("frNear", "📍", "Players near you", "", "", "", false, SM);      // (ci/hud: 📍 Nearby lives here, not on the phone's home screen)
+    html += row("frBack", "‹", "Back", "");
+    if (near) html += `<p class="lp-fine">To add someone you meet, tap them in Nearby.</p>`;
+    el.innerHTML = html;
+    const send = async () => {
+        const v = inp.value.trim(); V.addVal = v;
+        if (!v) { V.addMsg = "Type their name first."; api.refresh(); return; }
+        V.addMsg = "Sending…"; api.refresh();
+        const r = await SV.ask({ to: v });
+        V.addMsg = ASK_TXT[r] || ASK_TXT.offline;
+        if (r === "sent" || r === "friends") V.addVal = "";
+        refresh(true);
+    };
+    const inp = me ? typeBox(el, "#frName", "addVal", send) : null;
+    onc(el, "#frSendName", send);
+    onc(el, "#frPick", () => go(api, { pick: 1 }));
+    onc(el, "[data-oq]", async b => { await SV.cancel(b.dataset.oq); refresh(true); });
+    onc(el, "#frHost", async () => {
+        if (!ctx.party || !ctx.party.hostRoam) return;
+        ctx.party.hostRoam();
+        api.close();
+        // (the link goes out once the group is up: the same 📤 as 👯 › Invite)
+        for (let i = 0; i < 40 && !(ctx.party.connected && ctx.party.code); i++) await new Promise(r => setTimeout(r, 250));
+        if (ctx.party.connected && ctx.party.invite) { const msg = await ctx.party.invite(); if (msg) H.toast(msg, "pink", { prio: 2 }); }
+    });
+    onc(el, "#frCode", () => go(api, { code: 1 }));
+    onc(el, "#frPcode", () => go(api, { pcode: 1 }));
+    onc(el, "#frNear", () => api.open("nearby"));
+    onc(el, "#frBack", () => back(api));
+}
+// ── ⚙️ Settings: ONE page ──
+function setView(el, api) {
+    let html = row("frJoinSet", "🚪", `Who can join me: ${JOIN_TXT[ST.S.join]}`, JOIN_SUB[ST.S.join]);
+    if (SV.serverOn()) html += row("frWho", "📨", `Friend requests from: ${WHO_TXT[SV.who()]}`, WHO_SUB[SV.who()]);
+    html += row("frHide", "🙈", `Appear offline: ${ST.S.hidden ? "On" : "Off"}`, ST.S.hidden ? "Friends see you as not playing" : "Friends can see you're playing, and roughly where", `<i class="lp-sw${ST.S.hidden ? " on" : ""}"></i>`);
+    if (ST.S.blocked.length) html += row("frBlocked", "🚫", `Blocked players (${ST.S.blocked.length})`, "Tap to unblock");
+    html += row("frBack", "‹", "Back", "");
+    el.innerHTML = html;
+    onc(el, "#frJoinSet", () => { ST.setJoin(ST.JOIN[(ST.JOIN.indexOf(ST.S.join) + 1) % 3]); api.refresh(); });
+    onc(el, "#frWho", async () => { await SV.setWho(SV.WHO[(SV.WHO.indexOf(SV.who()) + 1) % 3]); api.refresh(); });
+    onc(el, "#frHide", () => { ST.setHidden(!ST.S.hidden); api.refresh(); });
+    onc(el, "#frBlocked", () => go(api, { blocked: 1 }));
+    onc(el, "#frBack", () => back(api));
+}
+
+// ── (ci/accounts) a request's page · pick a name ─────────────
 /** 🔑 Join with a code: a friend's party code (4 letters) on a letter pad (a controller / TV can type it too) → you're
  *  taken to her (features/party join = a teleport; your own day goes on). */
 function partyCodeView(el, api) {
@@ -174,32 +319,9 @@ function partyCodeView(el, api) {
         if (!(ctx.party && ctx.party.join && ctx.party.join(V.pCode || ""))) { V.pMsg = "That isn't a code. It's 4 letters."; api.refresh(); return; }
         V.pCode = ""; V.pMsg = ""; api.close();
     });
-    onc(el, "#frBack", () => { V.pCode = ""; V.pMsg = ""; go(api, null); });
+    onc(el, "#frBack", () => back(api));
 }
-function addView(el, api) {
-    const me = ctx.player.name();
-    let html = `<div class="lp-card"><span class="lp-tx"><b>Add a friend by name</b><small>Type their name. They say yes next time they play.</small></span></div>`;
-    html += `<input class="fr-in nav" id="frName" maxlength="16" placeholder="Their name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:.04em">`;
-    html += row("frSendName", "📨", "Send a friend request", me ? `Your name is ${own(me)}` : "");
-    if (V.addMsg) html += `<p class="lp-note" id="frAddMsg">${esc(V.addMsg)}</p>`;
-    html += row("frBack", "‹", "Back", "");
-    el.innerHTML = html;
-    const inp = el.querySelector("#frName");
-    if (V.addVal) inp.value = V.addVal;
-    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") inp.blur(); });
-    inp.addEventListener("click", () => inp.focus());
-    const send = async () => {
-        const v = inp.value.trim(); V.addVal = v;
-        if (!v) { V.addMsg = "Type their name first."; api.refresh(); return; }
-        V.addMsg = "Sending…"; api.refresh();
-        const r = await SV.ask({ to: v });
-        V.addMsg = ASK_TXT[r] || ASK_TXT.offline;
-        if (r === "sent" || r === "friends") V.addVal = "";
-        refresh();
-    };
-    onc(el, "#frSendName", send);
-    onc(el, "#frBack", () => { V.addMsg = ""; V.addVal = ""; go(api, null); });
-}
+/** A friend request's own page (her name on the home view): the same ✓ / ✗, plus Block and Report. */
 function reqView(el, api, fid) {
     const r = SV.requests().inReq.find(x => x.f === fid);
     if (!r) { home(el, api); return; }
@@ -214,7 +336,7 @@ function reqView(el, api, fid) {
     onc(el, "#frRn", async () => { await SV.answer(fid, false); go(api, null); });
     onc(el, "#frRb", async () => { await SV.answer(fid, false); ctx.friends.block(fid, ""); go(api, null); });
     onc(el, "#frRr", async () => { await ctx.accounts.report({ f: fid }); await SV.answer(fid, false); api.toast("🚩 Thanks for telling us."); go(api, null); });
-    onc(el, "#frBack", () => go(api, null));
+    onc(el, "#frBack", () => back(api));
 }
 function pickView(el, api) {
     const A = ctx.accounts;
@@ -225,21 +347,20 @@ function pickView(el, api) {
     if (V.pickMsg) html += `<p class="lp-note">${esc(V.pickMsg)}</p>`;
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
-    if (!V.ideas) A.ideas("").then(l => { V.ideas = l; refresh(); });
-    const inp = el.querySelector("#frMyName");
-    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") take(inp.value.trim()); if (e.key === "Escape") inp.blur(); });
-    inp.addEventListener("click", () => inp.focus());
+    if (!V.ideas) A.ideas("").then(l => { V.ideas = l; refresh(true); });
     const take = async n => {
         if (!n) { V.pickMsg = "Type a name, or tap one of the ideas."; api.refresh(); return; }
         const r = await A.setName(n);
-        if (r.ok) { V.pickMsg = ""; V.ideas = null; api.toast(`🪪 Hi, ${n}!`); go(api, null); return; }
+        // (she has a name now: on to what she came for — her friend's name)
+        if (r.ok) { V.pickMsg = ""; V.pickVal = ""; V.ideas = null; api.toast(`🪪 Hi, ${n}!`); go(api, { add: 1 }); return; }
         V.pickMsg = r.why === "taken" && r.sugg && r.sugg.length ? `Someone already has that name. Try ${r.sugg.slice(0, 2).join(", ")}…` : (A.rules.WHY[r.why] || A.rules.WHY.offline);
         if (r.sugg && r.sugg.length) V.ideas = r.sugg.slice(0, 3);
-        refresh();
+        refresh(true);
     };
+    const inp = typeBox(el, "#frMyName", "pickVal", () => take(inp.value.trim()));
     onc(el, "[data-idea]", b => take(b.dataset.idea));
     onc(el, "#frTake", () => take(inp.value.trim()));
-    onc(el, "#frBack", () => { V.pickMsg = ""; go(api, null); });
+    onc(el, "#frBack", () => back(api));
 }
 
 function codeView(el, api) {
@@ -253,13 +374,13 @@ function codeView(el, api) {
     }
     html += `<div class="ow-sec">A friend's code</div><input class="fr-in nav" id="frIn" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" spellcheck="false">`;
     html += row("frSend", "🤝", "Ask to be friends", "They say yes on their screen");
+    html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
-    const inp = el.querySelector("#frIn");
-    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") inp.blur(); });
     const send = async () => {
         const r = await X.useCode(inp.value);
         api.toast(r === "asked" ? "🤝 Asked! They say yes on their screen." : r === "full" ? `Your list is full (${ST.CAP})` : r === "bad" ? "That isn't a friend code" : r === "offline" ? "You're offline" : "That code isn't open right now");
     };
+    const inp = typeBox(el, "#frIn", "codeVal", send);
     onc(el, "#frSend", send);
     onc(el, "#frShare", async () => api.toast(await share(code)));
     onc(el, "[data-cy]", async b => {
@@ -270,6 +391,7 @@ function codeView(el, api) {
         api.refresh();
     });
     onc(el, "[data-cn]", b => { HS.decline("code", b.dataset.cn); api.refresh(); });
+    onc(el, "#frBack", () => back(api));
 }
 async function share(code) {
     const url = X.codeLink(code), text = `Be my friend in Lulu's Road Trip! Code ${code}`;
@@ -277,6 +399,7 @@ async function share(code) {
     try { await navigator.clipboard.writeText(url); return "📋 Link copied"; } catch (e) { return `Your code: ${code}`; }
 }
 
+/** A friend's small page (her name on the home view): Join when she's playing · Remove · Block. */
 function friendView(el, api, fid) {
     const f = ST.friend(fid);
     if (!f) { home(el, api); return; }
@@ -290,15 +413,7 @@ function friendView(el, api, fid) {
     onc(el, "#frJ", () => joinTap(api, fid));
     onc(el, "#frRm", () => { ctx.friends.remove(fid); go(api, null); });
     onc(el, "#frBl", () => { ctx.friends.block(fid, f.n); go(api, null); });
-    onc(el, "#frBack", () => go(api, null));
-}
-function editView(el, api) {
-    let html = `<p class="lp-note">Pick a friend to remove or block.</p>`;
-    for (const f of ST.S.list) html += row("frE_" + f.f, "👤", dot(f.sk) + nm(f), (BL.seen.get(f.f) || {}).on ? "playing now" : "not playing", "", ` data-fv="${f.f}"`);
-    html += row("frBack", "‹", "Back", "");
-    el.innerHTML = html;
-    onc(el, "[data-fv]", b => go(api, { friend: b.dataset.fv }));
-    onc(el, "#frBack", () => go(api, null));
+    onc(el, "#frBack", () => back(api));
 }
 function blockedView(el, api) {
     let html = `<p class="lp-note">Blocked players can't ask you again. Unblocking doesn't make you friends.</p>`;
@@ -306,7 +421,7 @@ function blockedView(el, api) {
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
     onc(el, "[data-ub]", b => { ctx.friends.unblock(b.dataset.ub); api.refresh(); });
-    onc(el, "#frBack", () => go(api, null));
+    onc(el, "#frBack", () => back(api));
 }
 
 const nearbyOn = () => { try { return !!(ctx.phone && ctx.phone._dbg && ctx.phone._dbg.APPS.some(a => a.id === "nearby" && (!a.visible || a.visible()))); } catch (e) { return false; } };
@@ -439,9 +554,19 @@ export function openApp(arg) {
     if (partyRoam()) ctx.phone.openPhone("owparty", arg && arg.party ? null : { fl: arg || {} });
     else ctx.phone.openPhone("friends", arg);
 }
-export function refresh() {
+/** Re-draw the friends view that's up. While she's typing a name a passing update waits (it would take the box from
+ *  under her fingers) — `force` = it's the answer to her own tap. */
+export function refresh(force) {
     chipKey = "\u0000";
-    try { if (ctx.phone && ctx.phone.isOpen && V.api && ctx.phone._dbg && ctx.phone._dbg.PH.app && /^(friends|owparty|nearby)$/.test(ctx.phone._dbg.PH.app.id)) V.api.refresh(); } catch (e) { /* closed */ }
+    const box = document.activeElement;
+    if (force !== true && box && (box.id === "frName" || box.id === "frMyName")) return;
+    try {
+        if (!(ctx.phone && ctx.phone.isOpen && V.api && ctx.phone._dbg && ctx.phone._dbg.PH.app && /^(friends|owparty|nearby)$/.test(ctx.phone._dbg.PH.app.id))) return;
+        // (the cursor stays on HER row: an ask arriving above it moves every row down one)
+        const f = document.querySelector("#lpApp .focus"), id = f && f.id;
+        V.api.refresh();
+        if (id) V.api.focus("#" + CSS.escape(id));
+    } catch (e) { /* closed */ }
 }
 
 export function install(helpers) {
@@ -454,22 +579,22 @@ export function install(helpers) {
             visible: () => !partyRoam(),
             badge: () => (BL.joinAsks().length || HS.incoming("party").length ? "!" : SV.badge() ? String(SV.badge()) : null),
             render(el, api, arg) { render(el, api, arg, "friends"); },
-            back(api) { if (V.arg) { if (V.arg.code) X.closeCode(); V.arg = null; api.open("friends", null); return true; } return false; },
+            back: api => back(api),
         });
         return true;
     };
     if (!tryAdd()) on("boot", tryAdd);
-    for (const ev of ["friends:presence", "friends:checked", "friends:asks", "friends:joinAsk", "friends:server"]) on(ev, refresh);
+    for (const ev of ["friends:presence", "friends:checked", "friends:asks", "friends:joinAsk", "friends:server"]) on(ev, () => refresh());
     // opening 👯 asks the server what's new (requests that waited) — at most every 20 s
     on("phone:app", e => { if (e && (e.app === "friends" || e.app === "owparty") && ctx.accounts) ctx.accounts.hello(); });
-    on("phone:close", () => { if (X.C.mine) X.closeCode(); });              // (a code lives only while its screen is up)
+    on("phone:close", () => { if (X.C.mine) X.closeCode(); V.addVal = V.addMsg = V.pickVal = V.codeVal = ""; });              // (a code lives only while its screen is up)
     on("phone:app", e => { if (e && e.app !== "friends" && !(e.app === "owparty" && V.app === "owparty")) { if (X.C.mine) X.closeCode(); } });
-    setInterval(() => { try { chipTick(); } catch (e) { /* hud not ready */ } }, 400);
+    setInterval(() => { try { chipTick(); statusTick(); } catch (e) { /* hud not ready */ } }, 400);
     hook("update", () => {
         // my random friend id in my party snapshot (members see who's already a friend)
         if (ctx.party && ctx.party.active && ctx.party.setX && !V.fidSet) { ctx.party.setX("fid", ST.me().fid); V.fidSet = true; }
         if (!(ctx.party && ctx.party.active)) V.fidSet = false;
     });
-    // (who can join me + appear offline live in 👯 itself — ⚙️ Settings must still fit 720p)
+    // (who can join me + appear offline live in 👯 › Settings — the game's ⚙️ Settings must still fit 720p)
 }
 export { render };
