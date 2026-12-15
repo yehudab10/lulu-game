@@ -43,4 +43,23 @@ took over on a usage limit.
 - LOW graphics' rigid people still sit the old way (no drape; they DO get the A-line).
 - Townswomen on a low chair: the seat-drop fold is Lulu's only (people.js poses aren't told the seat height).
 - lib_people `bottom="dress"` (robes / long coats) keeps the swapped cone (merged into the Top mesh).
-- Job B (main's standing reds) — see below once done.
+
+## Job B — main's standing reds (second agent)
+- `camfix` DOOR KNOCK (flaky): sampled while the two-shot was still easing in (weight 0 or 1 at the sample) — the test
+  now waits until `ctx.talkcam.w` has held still for 12 samples. Green.
+- `alive` ilRoom: nothing moved in the Israel hotel room (no people; alive's auto clock found the window + the bed on the
+  back wall and the ceiling is too low for its fan). The room hangs its own clock on the left wall (`ilhotel/rooms.js`).
+- `sharedhwy` C2 train gates (the two time-dependent checks): B was parked 30 m ahead in the forward lane A wasn't in,
+  so every shared car was held behind one of them and none reached the gates. B steps into the oncoming lane for the
+  train + toll steps. Green.
+- `collegelook`, `reactrules`: green on main (nothing to do).
+- `yeshiva` weekday "room is light": 110,662 tris > 110k — NOT trimmed, budget NOT moved. 83003b36 (the last green
+  main) measured 105,936 tris in 119 calls; now 110,662 in 36. Cause: 495fc25b "Rooms cost the same every visit" —
+  before it, earlier rooms filled the skinned-people budget and the yeshiva's bochurim fell back to rigid figures; now
+  they're all skinned (one draw each). Breakdown now: the townspeople drawn one by one 43.1k, the room's instanced
+  batches ~79k (incl. the shadow pass in the max), Lulu ~13k. The skirt changes don't touch it (110,662 vs 110,664
+  without). Coordinator's call: the budget vs the people.
+- `party/traffic.js › ai()` shared cars snapping: a car held behind a stopped player > ~2 s is > 40 m behind its clock
+  place and snaps onto it — through her. Tried "a held car never snaps": then cars stack up on one spot behind a parked
+  player for ever (sharedhwy went ~12 red). A real fix needs a held car to change lane round her (and cars to keep
+  distance from each other while queued). NOT changed — needs the shared highway's owner / the coordinator.
