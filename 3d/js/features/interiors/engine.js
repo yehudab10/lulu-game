@@ -661,7 +661,7 @@ export class Room {
         if (ok) { H.toast(`−${n} 💰`, "red"); tone(520, 0.08, "triangle", 0.1, 330); }
         return ok;
     }
-    burst(at, colors = CONFETTI, n = 14, speed = 2.4, size = 0.06) { this.particles.burst(at, colors, n, speed, size); }
+    burst(at, colors = CONFETTI, n = 14, speed = 2.4, size = 0.06, life, up, gravity) { this.particles.burst(at, colors, n, speed, size, life, up, gravity); }
     /** A speech bubble in the room. The room's entry title card (a banner, top-centre) never shares the screen with
      *  one (ci/roomtitle — the owner's biggest complaint is pop-ups on top of each other): when LULU speaks, the card
      *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
