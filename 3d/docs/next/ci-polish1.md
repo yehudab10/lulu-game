@@ -46,7 +46,10 @@ took over on a usage limit.
 
 ## Job B — main's standing reds (second agent)
 - `camfix` DOOR KNOCK (flaky): sampled while the two-shot was still easing in (weight 0 or 1 at the sample) — the test
-  now waits until `ctx.talkcam.w` has held still for 12 samples. Green.
+  now waits until `ctx.talkcam.w` has held still for 12 samples. LEFT: house #131 (Midwood) is a real talk-camera
+  problem, not timing — some runs the side two-shot has the person at the door 92 % behind the town's own blocks
+  (`Town:midwood` 2.6–3.6 m from them), and upright Lulu can be wholly out of the picture (0 of 12 points in frame).
+  Varies run to run with the shot talkcam picks; needs `features/talkcam`'s candidate scoring looked at for that door.
 - `alive` ilRoom: nothing moved in the Israel hotel room (no people; alive's auto clock found the window + the bed on the
   back wall and the ceiling is too low for its fan). The room hangs its own clock on the left wall (`ilhotel/rooms.js`).
 - `sharedhwy` C2 train gates (the two time-dependent checks): B was parked 30 m ahead in the forward lane A wasn't in,
