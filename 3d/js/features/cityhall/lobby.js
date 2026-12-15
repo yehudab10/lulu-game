@@ -172,7 +172,9 @@ function build(rt) {
     // 🏛️ set-dressed (ci/roomdress): marble, brass grilles, a rope line, pilasters, past mayors — hall-set.js
     try { dressHall(rt, { town, LB, WN, cz, accent }); } catch (e) { console.error("[cityhall] dress", e); }
     // Lulu: in through the front door
-    rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
+    // (ci/polish4: two steps in — at the door the camera behind her had the front wall at its back and looked straight down
+    //  on her head; from here it sits behind her and looks up the hall at the benches and the windows)
+    rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 1.9);
     rt.lulu.obj.rotation.y = Math.PI;
     rt.wait(0.9).then(() => {
         if (rt.disposed || !rt.byId.secretary) return;

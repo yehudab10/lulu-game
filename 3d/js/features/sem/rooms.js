@@ -346,7 +346,8 @@ function dormBuild(rt) {
     d.wakeAt = { x: BUNK.x - 0.2, z: BUNK.z + 1.1, ry: Math.PI };
     // where she starts: at the front door (the street), or by her bunk (the morning)
     if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; }
-    else { rt.lulu.obj.position.set(DOORP.x + 1.2, 0, DOORP.z - 2.0); rt.lulu.obj.rotation.y = Math.PI * 0.8; }
+    // (ci/polish4: upright the lens is narrow — turned a little further into the room, it held the corridor's rail and wall)
+    else { rt.lulu.obj.position.set(DOORP.x + 1.2, 0, DOORP.z - 2.0); rt.lulu.obj.rotation.y = Math.PI * (innerHeight > innerWidth ? 0.62 : 0.8); }
     // ── ✋ ──
     rt.hot({ id: "semEim", x: EIMP.x, z: EIMP.z + 1.1, r: 1.3, who: "eim", label: () => (d.sneak && !d.sneak.done ? "😬 Own up to the Eim Bayit" : "💜 The Eim Bayit"), action: r => eimTalk(r) });
     rt.hot({ id: "semBunk", x: d.wakeAt.x, z: d.wakeAt.z, r: 1.0, label: () => (d.morning ? "🛏️ Your bunk (made, ish)" : SM.dormStay() ? "😴 Sleep" : "🛏️ Your bunk · sleep here tonight"), action: r => sleep(r) });
