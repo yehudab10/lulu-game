@@ -31,6 +31,9 @@ export const SHOTS = {
     screen: () => (up() ? [[0.25, 2.15, -3.0], [0.25, 0.75, 5.8], 74] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
     // her, at her desk, from the front (the row behind her in the picture)
     her: () => (up() ? [[0.4, 1.75, 2.9], [-1.5, 1.2, 0.2], 46] : [[0.5, 1.5, 2.7], [-1.5, 0.85, 0.2], 40]),
+    // (ci/polish4) his slide to HER: he steps down to the front of her row (AT.talk) — a medium two-shot of the two of them,
+    // sideways from the side wall (each 40–50 % of the picture's height), upright over her shoulder (her a small near corner)
+    talk: () => (up() ? [[-2.1, 2.1, -3.0], [-0.83, 0.98, 1.7], 30] : [[-4.8, 1.9, 2.7], [-0.17, 0.63, 1.3], 42]),
     // the whole class from the front (hands / paddles up)
     // (from the SIDE wall, a little ahead of the rows: every raised hand in profile, clear of its owner's face, the faces
     //  three-quarters to the lens — the wall on their RIGHT: the hand that goes up is the near one)
@@ -113,7 +116,10 @@ function aim(eye, pts, fa) {
 /** How bad a framing in _cam is: subjects out of the free picture, people at the lens / across a face, her over the graph. */
 const BP = {}, CLOSE = new Set(["her", "table", "dummy", "board"]);
 /** The class's own shots — the ones framed by subjects (FRAME). */
-export const SOLVED = new Set(["room", "screen", "her", "faces", "board", "dummy", "dial", "table"]);
+// (the opening "room" and his slide to her, "talk", keep their presets: placed by hand, both checked in pictures)
+/** Where he stands for his slide to her: the front of her row, in the aisle. */
+const TALK_AT = { x: 0, z: 3.0 };
+export const SOLVED = new Set(["screen", "her", "faces", "board", "dummy", "dial", "table"]);
 function badness(rt, name, pts, fa, M, meBox) {
     let bad = 0; const mark = k => { BP[k] = +(bad).toFixed(2); };
     for (const q of pts) { _v.copy(q).project(_cam); if (_v.z > 1) { bad += 6; continue; } bad += 4 * (Math.max(0, Math.abs(_v.x) - (q.head ? 0.8 : 0.9)) + Math.max(0, _v.y - (fa.top - 0.04)) + Math.max(0, (fa.bot + 0.04) - _v.y)); }
@@ -216,6 +222,9 @@ hook("hud", dt => {
         sh.pos.lerp(_eye, Math.min(1, dt * 3.2)); _look.lerp(_v.set(a[0], a[1], a[2]), Math.min(1, dt * 4));
         cam.position.copy(sh.pos); cam.lookAt(_look);
         if (cam.isPerspectiveCamera && Math.abs(cam.fov - f) > 0.3) { cam.fov += (f - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); }
+        // (his slide to her: a classmate in the front row between the lens and the two of them fades, as in the class's own shots)
+        if (sh.name === "talk") try { const r = sh.rt, P = r.byId.prof && r.byId.prof.p.obj, to = [headOf(r.lulu.obj, new THREE.Vector3())]; if (P) to.push(headOf(P, new THREE.Vector3()));
+            r.lensAt = { f: ctx.frames, eye: cam.position.clone(), to, keep: P ? [P] : [], r: 2.8 }; r.fadePeople(dt); } catch (e) { /* */ }
         return;
     }
     // re-solve on a new shot / a new speaker / a turned phone, and every FRAME.re s while people move
@@ -364,13 +373,15 @@ export async function runClass(rt, id) {
             KL.beat = "slide" + (i + 1);
             d.slide = Object.assign({ n: i + 2, of: C.slides.length }, s); d.screen.redraw(); KL.stats.slides++;
             try { ui("tick"); } catch (e) { /* */ }
-            shot(rt, i === 1 ? "her" : "screen");
+            shot(rt, i === 1 ? "talk" : "screen");
             // (on her slide he turns to HER — the shot holds them both, his face to the lens; the others, to the screen)
+            if (i === 1) { await walk(rt, prof, TALK_AT.x, TALK_AT.z, 1.5, { x: AT.seat.x, z: AT.seat.z }); if (rt.disposed) return null; }
             try { if (i === 1) prof.p.face(AT.seat.x, AT.seat.z, 1, 99); else prof.p.face(AT.board.x + 1.2, AT.board.z, 1, 99); } catch (e) { /* */ }
             act(prof, "point");
             if (i === 1) { luluAct(rt, "write"); }
             await say(P.name, s.say || `${s.title}.`, PO());
             if (rt.disposed) return null;
+            if (i === 1) { await walk(rt, prof, AT.prof.x, AT.prof.z, 1.5, { x: AT.board.x + 1.2, z: AT.board.z }); if (rt.disposed) return null; }
         }
         try { prof.p.face(AT.prof.x, 0, 1, 99); } catch (e) { /* */ }
         // HER PART
