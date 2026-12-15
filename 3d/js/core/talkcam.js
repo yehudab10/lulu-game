@@ -56,7 +56,9 @@ export const TALK = {
     // outdoors (ci/camfix): + wider bearings, round toward the sidewalk / the street — at a door between two houses the
     // side yards are narrow and planted, the open side is out front — and a little farther back allowed
     anglesOut: [0.85, -0.85, 1.15, -1.15, 1.35, -1.35], rOut: 6.0,     // (1.35: nearly from out front — a door set into its house front)
-    raysOut: 18,                           // outdoors: how many of the cheapest candidates get the rays (a doorstep's sides are walls)
+    raysOut: 18,
+    door: { angles: [1.25, -1.25, 1.4, -1.4, 1.1, -1.1, 0.95, -0.95], lifts: [0.05, 0.35, -0.2], r: 4.4,   // (🚪 pick() › AT A DOOR)
+            ots: [[1.7, 0.95, 0.35, 0], [2.0, 1.2, 0.45, 0.1], [1.45, 0.75, 0.3, 0.15], [1.2, 1.5, 0.35, 0.2], [1.7, 1.7, 0.45, 0.3], [1.7, 0.95, 0.75, 0.25]] },     // (back, side, up, penalty)                           // outdoors: how many of the cheapest candidates get the rays (a doorstep's sides are walls)
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
     self: { angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
@@ -179,7 +181,9 @@ function score(env, heads, aspect, yb) {
         if (_p.z > 1) bad += 3;          // (the framing itself is pick()'s spill())
         // a wall between the lens and this face (the rig's own walls), then furniture (rooms)
         _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
-        if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3; }
+        // (🚪 at a door the person stands IN their doorway: the line out from their head meets the door's own frame / the
+        //  house front within a stride — that's framing, not a wall in the way; anything farther out still counts)
+        if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25 && !(env.door && h === env.doorHead && lim < 0.9)) bad += 3; }
     }
     // the lens itself: clear of every wall round it (a pose 0.1 m from a side wall reads as a wall filling the screen)
     const C = tmpCam.position;
@@ -230,7 +234,7 @@ function rayScore(env, heads, mid = null) {
     if (heads.length === 2) {
         const [A, B] = heads;
         for (const v of [_b.set(A.x, A.y - 0.55, A.z), _e2.set(B.x, B.y - 0.55, B.z), _m2.set((A.x + B.x) / 2, (A.y + B.y) / 2 - 0.3, (A.z + B.z) / 2)])
-            if (blockedRay(env, v, 0, v === _m2 ? 0.92 : 0.6)) bad += 0.9;
+            if (env.door && v === _e2 ? blockedRay(env, v, 0.22, 1) : blockedRay(env, v, 0, v === _m2 ? 0.92 : 0.6)) bad += env.door && v === _e2 ? 1.5 : 0.9;
     } else {
         if (blockedRay(env, _b.set(heads[0].x, heads[0].y - 0.55, heads[0].z), 0, 0.7)) bad += 0.9;
         // (over her shoulder: the middle of the picture, between her and them — a porch post standing there splits it)
@@ -291,7 +295,7 @@ function frame(pos, people, fa, fov, aspect) {
  *  people from the waist up with headroom, the pair inside the free picture (TALK.margin all round); the lens comes back
  *  from TALK.r[0] until it fits (FOV: the play camera's); a wall that stops it → higher, tilted down, never closer. */
 function pick(env, aspect, dt, first) {
-    DBG.c = [];
+    DBG.c = []; env.door = false; env.doorHead = null;
     const port = aspect < 1, fa = freeArea(dt, aspect), yb = fa.bot;
     const fov = (S.rigFov || 58) + (port ? 14 : 0);      // (the play camera's own: upright it's 14° wider, as the rigs are)
     const lim = (from, dir, D) => { if (!env.clip) return D; let r = null; try { r = env.clip(from, dir.x, dir.y, dir.z, D); } catch (e) { r = null; } return r == null ? D : typeof r === "number" ? r : r.d; };
@@ -299,10 +303,10 @@ function pick(env, aspect, dt, first) {
     const list = [];
     const A = headOf(env.luluQ, new THREE.Vector3()), Af = env.lulu.getWorldPosition(new THREE.Vector3());
     const PA = bodyOf(A, Af, {});
-    const lifts = port ? TALK.liftsPort : TALK.lifts;
+    const lifts0 = port ? TALK.liftsPort : TALK.lifts;
     /** One direction: the nearest distance that fits (per lift), or the farthest the walls allow with its spill. */
-    const rMax = env.flat ? TALK.rOut : TALK.r[1];
-    const tryDir = (people, M, dir, extra, meta) => {
+    const rMax0 = env.flat ? TALK.rOut : TALK.r[1];
+    const tryDir = (people, M, dir, extra, meta, lifts = lifts0, rMax = rMax0, perM = 0.08) => {
         const room = lim(M, dir, rMax + 0.4) - 0.25;
         if (room < TALK.r[0] * 0.75) return;
         for (const [li, up] of lifts.entries()) {
@@ -316,7 +320,7 @@ function pick(env, aspect, dt, first) {
             }
             if (!got) continue;
             tmpCam.position.copy(got.pos); tmpCam.quaternion.copy(got.q); tmpCam.updateMatrixWorld(true);
-            const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + Math.max(0, got.R - TALK.r[0]) * 0.08;
+            const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + Math.max(0, got.R - TALK.r[0]) * perM;
             list.push(Object.assign({ sc, pos: got.pos, q: got.q, R: got.R, heads: people.map(P => P.head) }, meta));
         }
     };
@@ -333,26 +337,49 @@ function pick(env, aspect, dt, first) {
         const ux = B.x - A.x, uz = B.z - A.z, d = Math.max(0.55, Math.hypot(ux, uz));
         const nx = -uz / d, nz = ux / d;
         const M = new THREE.Vector3((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
-        const ags = (port ? TALK.anglesPort : TALK.angles).concat(env.flat ? TALK.anglesOut : []);
-        for (const s of [1, -1]) ags.forEach((ag, i) => {
-            const y = Math.atan2(nx * s, nz * s) + ag;
-            tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
-        });
-        best = bestOf(env, list, fov, aspect, env.flat ? TALK.raysOut : 6);
-        // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
-        if ((!best || best.sc >= 1.5) && !env.flat) {
+        // (🚪 …and at a door outdoors too, when the street's two-shot isn't clean — a kerb tree a step from her: the lens comes
+        //  in close over her shoulder, wider round to her side so she reads 3/4, the person at the door in the picture's middle)
+        const tryOts = () => {
             const ots = [];
-            for (const s of [1, -1]) for (const [bk, sd, up, pen] of [[TALK.ots.back, TALK.ots.side, TALK.ots.up, 0], [TALK.ots.back, TALK.ots.side * 1.5, TALK.ots.up + 0.45, 0.25], [TALK.ots.back * 0.75, TALK.ots.side * 1.3, TALK.ots.up + 0.2, 0.3]]) {
+            const SH = env.door ? TALK.door.ots : [[TALK.ots.back, TALK.ots.side, TALK.ots.up, 0], [TALK.ots.back, TALK.ots.side * 1.5, TALK.ots.up + 0.45, 0.25], [TALK.ots.back * 0.75, TALK.ots.side * 1.3, TALK.ots.up + 0.2, 0.3]];
+            for (const s of [1, -1]) for (const [bk, sd, up, pen] of SH) {
                 _c.set(A.x - (ux / d) * bk + nx * s * sd, A.y + up, A.z - (uz / d) * bk + nz * s * sd);
                 _d.subVectors(_c, A); const D = _d.length(); _d.divideScalar(D);
                 if (lim(A, _d, D + 0.2) < D) continue;
-                frame(_c, [PB], fa, fov, aspect);
-                const sc = score(env, [B], aspect, yb) + spill([PB], fa) * 6 + 0.5 + pen;
+                const P2 = env.door ? [{ head: A, top: PA.top, waist: A.y - 0.4 }, PB] : [PB];      // (at a door: her too — her head + shoulders, side-on in the near corner)
+                frame(_c, P2, fa, fov, aspect);
+                const sc = score(env, [B], aspect, yb) + spill(P2, fa) * 6 + (env.door ? 0.2 : 0.5) + pen;
                 ots.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag: 0, kind: "ots", A, B, heads: [B] });
             }
             const o = bestOf(env, ots, fov, aspect);
             if (o && (!best || o.sc < best.sc)) best = o;
+        };
+        // 🚪 AT A DOOR (ci/polish1: outdoors, the person spoken to stands up on a stoop): the shot is the street's — from behind
+        // her, 3/4 (she turns to them: her side, not the back of her head), near eye level and close, the person at the door
+        // whole with nothing in front; the rays run the whole way to their body (a stoop's side wall right in front of them
+        // used to count as "their own doorway" and hid them to the chest). Only when no such shot is clean: the general search.
+        env.door = !!(env.flat && Bf && Af && Bf.y - Af.y > 0.3); env.doorHead = env.door ? B : null;
+        if (env.door) {
+            const ax = (A.x - B.x) / d, az = (A.z - B.z) / d;
+            for (const s of [1, -1]) TALK.door.angles.forEach((ag, i) => {
+                const y = Math.atan2(nx * s, nz * s) + ag, dir = new THREE.Vector3(Math.sin(y), 0, Math.cos(y));
+                if (dir.x * ax + dir.z * az < 0.3) return;                     // (the street side only)
+                tryDir([PA, PB], M, dir, i * 0.06 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B }, TALK.door.lifts, TALK.door.r, 0.3);
+            });
+            best = bestOf(env, list, fov, aspect, TALK.raysOut);
+            if (!best || best.sc >= 1.5) tryOts();
         }
+        if (!best || best.sc >= 1.5) {
+            const ags = (port ? TALK.anglesPort : TALK.angles).concat(env.flat ? TALK.anglesOut : []);
+            for (const s of [1, -1]) ags.forEach((ag, i) => {
+                const y = Math.atan2(nx * s, nz * s) + ag;
+                tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0) + (env.door ? 0.5 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
+            });
+            const b2 = bestOf(env, list, fov, aspect, env.flat ? TALK.raysOut : 6);
+            if (b2 && (!best || b2.sc < best.sc)) best = b2;
+        }
+        // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
+        if ((!best || best.sc >= 1.5) && !env.flat) tryOts();
     }
     // (nothing clean: the rig's own shot — unless that is worse still. Outdoors at a door on a tree-lined street every
     //  candidate had a branch or a post somewhere, the talk shot gave up, and the play camera behind a kerb tree hid the
