@@ -108,6 +108,9 @@ async function body(t, pages) {
   // (the gates are down for ~16 s: call the train once a shared car is coming up in a lane she isn't in, so one reaches them)
   // (the crossing is BUILT first — its models load, however long that takes on this machine — and only then is its train
   //  put on the timetable, 9 s out: started before the load, a slow load ate the whole time the gates are down)
+  // (B steps over to the oncoming lane for the train + the toll: parked 30 m ahead in lane 1.75 with A in 5.25, she held
+  //  back every shared car behind the two of them — none could ever reach the gates; she's back in her lane after)
+  await B.game(PLACE(2400 + LAP + 30, -1.75)); await B.game(PARK); await A.frames(60);
   const trainUp = await g(`(window.__trainT0 = Infinity, ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => window.__trainT0, rand: () => 0.3 }).then(r => !!r))`);
   await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
   await g(`(window.__trainT0 = ctx.worldClock.now() + 9000, true)`);
@@ -118,6 +121,7 @@ async function body(t, pages) {
   // (any narrowing on her screen counts — a work zone of her own may be out there too)
   const merged = await A.until(`ctx.roadevents.funnels().some(f => [...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && f.s - c.s > 2 && f.s - c.s < f.len - 20 && f.lanes.some(l => Math.abs(l - c.d) < 0.3) && c.speed <= f.speed + 0.5))`, "A: a shared car through the toll's open booth", 60000);
   t.check("C2: at a toll the shared cars merge into the open booth's lane and slow down", merged, JSON.stringify(await g(`({ f: ctx.roadevents.funnels(), cars: [...ctx.party._debug.traffic.cars.values()].filter(c => c.dir > 0).map(c => [Math.round(c.s - ctx.car.s), +c.d.toFixed(2), +c.speed.toFixed(1)]) })`)));
+  await B.game(PLACE(2400 + LAP + 30, 1.75)); await B.game(PARK); await A.frames(30);
   // ── STAGE C3: the law on the shared highway — the same cruisers in the traffic and the same planned speed traps for both ──
   const T1 = await g(`Math.round(ctx.worldClock.now())`);
   const copsA = await g(`ctx.party._debug.trafficAt(${T1}, 0, ${LAP}).filter(c => c.kind === "cop").map(c => [c.key, ${LM}(c.s)])`);
