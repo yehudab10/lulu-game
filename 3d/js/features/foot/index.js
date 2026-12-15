@@ -1949,6 +1949,8 @@ const spotList = [];
  *   o = { w: half-width along u, inn: metres toward the door, out: metres toward the kerb }
  */
 const DOOR = { w: 1.6, inn: 1.6, out: 1.0 }, DOOR_FLOOR = 0.5, NEXT_TO = 1.2, AMBIENT = 2;      // (floor: someone within half their reach — the inspector at her door, a chat — still wins)
+/** How near a kerbside car's BODY she must be for its ✋ (m) — ci/lookpass. */
+const PARKED_REACH = 1.4;
 /**
  * 🚶‍♀️ NO CUT (ci/doors stage 2): a PUBLIC door (a spot with `walkIn: { id, n? }` — id = its interior) is entered by
  * walking into the doorway: within ±WALKIN.w of the door's middle, past n (metres from the spot toward the door —
@@ -2022,7 +2024,13 @@ function interactables() {
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
         if (pc.busted) continue;
-        consider("borrow", pc, VEH[pc.vtype].label, pc.x, pc.z, pc.vtype === "bus" ? 6.2 : 3.4);
+        // (ci/lookpass: a kerbside car is in reach by its BODY, as her own car is — its 3.4 m circle round the middle covered
+        //  the whole sidewalk, so walking past a shop the ✋ said HOTWIRE CAR instead of the shop she was looking at)
+        const D = (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);
+        if (!D) { consider("borrow", pc, VEH[pc.vtype].label, pc.x, pc.z, pc.vtype === "bus" ? 6.2 : 3.4); continue; }
+        const fx = Math.sin(pc.h), fz = Math.cos(pc.h), dx = p.x - pc.x, dz = p.z - pc.z;
+        const bd = Math.hypot(Math.max(0, Math.abs(dx * fx + dz * fz) - D.len), Math.max(0, Math.abs(dx * -fz + dz * fx) - D.w));
+        if (bd < PARKED_REACH) out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9, d: bd });
     }
     if (F.car && F.car.stub && ctx.traffic.cars.includes(F.car.stub)) {
         const c = F.car.stub;
