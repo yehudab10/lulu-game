@@ -370,7 +370,7 @@ function drawClip(st) {
         y += 10; g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 14;
         g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
         if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
-        if (st.tick) tickMark(g, st.tick, x0 + w, y - 14);
+        if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
         return;
     }
     // (ci/polish4: no paragraph of the plan here — who, the tally in a big box, her note; bigger type)
@@ -396,7 +396,7 @@ function drawClip(st) {
     g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Note:", x0, y); y += 14;
     g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
     if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
-    if (st.tick) tickMark(g, st.tick, x0 + w, y - 14);
+    if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
 }
 /** Where the sheet sits (ci/polish4): a card in the MIDDLE of the picture, above the dialogue box, the room dimmed behind
  *  it — beside Mrs. Adler it came up over her head and shoulder. */

@@ -31,6 +31,9 @@ export const SHOTS = {
     screen: () => (up() ? [[0.25, 2.15, -3.0], [0.25, 0.75, 5.8], 74] : [[0.2, 1.9, 0.6], [0.9, 1.75, 5.8], 46]),
     // her, at her desk, from the front (the row behind her in the picture)
     her: () => (up() ? [[0.4, 1.75, 2.9], [-1.5, 1.2, 0.2], 46] : [[0.5, 1.5, 2.7], [-1.5, 0.85, 0.2], 40]),
+    // (ci/polish4) his slide to HER: a medium two-shot of the two of them, both faces to the lens — sideways from the side
+    // wall ahead of her row (each about a third of the picture's height); upright over her shoulder, her a small near corner
+    talk: () => (up() ? [[-4.2, 1.9, -1.8], [-0.41, 1.18, 1.39], 30] : [[-5.4, 1.6, 3.6], [-0.66, 0.77, 2.25], 38]),
     // the whole class from the front (hands / paddles up)
     // (from the SIDE wall, a little ahead of the rows: every raised hand in profile, clear of its owner's face, the faces
     //  three-quarters to the lens — the wall on their RIGHT: the hand that goes up is the near one)
@@ -80,7 +83,7 @@ function subjects(rt, name) {
         case "her": body(me); break;
         case "faces": H(me); for (const r of mates(rt)) H(r.p.obj); break;
         case "board": body(me); H(prof); sc(-0.22, 0.55); sc(0.26, 0.55); sc(-0.22, -0.45); sc(0.26, -0.45); break;
-        case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); break;
+        case "dummy": body(me); H(rt.data.dummy || null); P.push(new THREE.Vector3(AT.dial.x, 1.45, AT.dial.z)); for (const dx of [-0.32, 0.32]) P.push(new THREE.Vector3(AT.dial.x + dx, 2.05, AT.dial.z - 0.05)); break;      // (the chart + the dial over it, whole)
         case "dial": { const D = AT.dial; for (const [dx, dy] of [[-0.38, 0.38], [0.38, 0.38], [-0.38, -0.38], [0.38, -0.38]]) P.push(new THREE.Vector3(D.x + dx, 2.05 + dy, D.z - 0.05)); break; }
         case "table": { body(me); const m = rt.byId.mate0; body(m && m.p.obj); for (const q of (rt.data.bubbles || []).slice(0, 4)) if (q.visible) P.push(q.position.clone()); break; }
         default: H(me); H(prof); sc(-0.6, 0.2); sc(0.6, 0.2);
@@ -119,7 +122,8 @@ function aim(eye, pts, fa) {
 /** How bad a framing in _cam is: subjects out of the free picture, people at the lens / across a face, her over the graph. */
 const BP = {}, CLOSE = new Set(["her", "table", "dummy", "board"]);
 /** The class's own shots — the ones framed by subjects (FRAME). */
-export const SOLVED = new Set(["room", "screen", "her", "faces", "board", "dummy", "dial", "table"]);
+// (the opening "room" and his slide to her, "talk", keep their presets: placed by hand, both checked in pictures)
+export const SOLVED = new Set(["screen", "her", "faces", "board", "dummy", "dial", "table"]);
 function badness(rt, name, pts, fa, M, meBox) {
     let bad = 0; const mark = k => { BP[k] = +(bad).toFixed(2); };
     for (const q of pts) { _v.copy(q).project(_cam); if (_v.z > 1) { bad += 6; continue; } bad += 4 * (Math.max(0, Math.abs(_v.x) - (q.head ? 0.8 : 0.9)) + Math.max(0, _v.y - (fa.top - 0.04)) + Math.max(0, (fa.bot + 0.04) - _v.y)); }
@@ -414,7 +418,7 @@ export async function runClass(rt, id) {
             KL.beat = "slide" + (i + 1);
             d.slide = Object.assign({ n: i + 2, of: C.slides.length }, s); d.screen.redraw(); KL.stats.slides++;
             try { ui("tick"); } catch (e) { /* */ }
-            shot(rt, i === 1 ? "her" : "screen");
+            shot(rt, i === 1 ? "talk" : "screen");
             // (on her slide he turns to HER — the shot holds them both, his face to the lens; the others, to the screen)
             try { if (i === 1) prof.p.face(AT.seat.x, AT.seat.z, 1, 99); else prof.p.face(AT.board.x + 1.2, AT.board.z, 1, 99); } catch (e) { /* */ }
             act(prof, "point");
