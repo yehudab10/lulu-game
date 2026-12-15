@@ -9,7 +9,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR } from "./engine.js";
+import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
 import { DAY, L, RANKS, SWITCH } from "./data.js";
 
 const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
@@ -74,7 +74,7 @@ function wrap(h, r) {
         for (let n = 0; n < 8; n++) {
             // one row per role this desk hires for (the first is the desk's own; another shows once it is hers, or in reach)
             const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
-            const label = x => { const rec = S().roles[x.id], sh = S().shift; return !rec ? x.L.row : sh && sh.role === x.id ? `${x.icon} End my shift` : x.L.rowHeld(x.ranks[rec.rank - 1].name); };
+            const label = x => { const rec = S().roles[x.id], sh = S().shift; return !rec ? x.L.row : sh && sh.role === x.id ? `${x.icon} End my shift` : sideDue(x.id, rec) ? sides(x.id).L.row : x.L.rowHeld(sideTag(x.id, rec)); };
             const held = rows.find(x => S().roles[x.id]) || r;
             const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), "💬 Something else", "Not now"], o);
             if (i >= 0 && i < rows.length) { if (await business(rt, rows[i], Object.assign({}, o, { emoji: rows[i].icon, color: rows[i].color }))) continue; return; }
@@ -102,7 +102,27 @@ function greet(r) {
     if (!rec && r.L.greet) return r.L.greet;
     if (!rec) return r.id === "cop" ? "Precinct. What can I do for you?" : "Hi! Sign in, take a number. Unless you're here to work?";
     const rk = r.ranks[rec.rank - 1];
-    return r.L.welcome(`${rk.title ? rk.title + " " : ""}Lulu`);
+    return sideLine(r.id, "welcome", rec)(`${rk.title ? rk.title + " " : ""}Lulu`, rankName(r.id, rec));
+}
+/** The desk row's rank (with her side: "Associate · Defence"; the DA's titles say it themselves). */
+function sideTag(id, rec) { const b = sideOf(id, rec); return rankName(id, rec) + (b === "def" ? ` · ${sides(id).def.name}` : ""); }
+/** THE SIDE (plan §6.2): picked once from the role's `sides.from` rank, calmly, at the desk; switching again is free,
+ *  once a week (`sides.every`). → true = back to the desk's menu. */
+async function chooseSide(rt, r, o, who) {
+    const sd = sides(r.id), rec = S().roles[r.id], Ls = sd.L;
+    const i = await rt.choose(who, Ls.offer, [Ls.opts.def, Ls.opts.da, "Not now"], o);
+    if (i !== 0 && i !== 1) return true;
+    const b = i === 0 ? "def" : "da";
+    if (pickSide(r.id, b)) await rt.say(who, Ls.picked[b], o);
+    return !!rec;
+}
+async function switchSide(rt, r, o, who) {
+    const sd = sides(r.id), rec = S().roles[r.id], Ls = sd.L, wait = sideWait(r.id, rec);
+    if (wait > 0) { await rt.say(who, Ls.soon(Math.max(0, Math.floor((now() - rec.branchAt) / DAY)), wait), o); return true; }
+    const to = sideOf(r.id, rec) === "da" ? "def" : "da";
+    const i = await rt.choose(who, Ls.ask[to], [Ls.yes, Ls.no], o);
+    if (i === 0 && pickSide(r.id, to)) await rt.say(who, Ls.switched, o);
+    return true;
 }
 
 /** The role's business at its desk. → true = back to the desk's menu. */
@@ -115,9 +135,14 @@ async function business(rt, r, o) {
             if (i === 0) { endShift(sh.back ? "done" : "walked"); return false; }
             return true;
         }
-        const rk = r.ranks[rec.rank - 1].name, nx = RANKS[rec.rank];
-        const status = `${rk}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${r.ranks[rec.rank].name}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
-        const i = await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
+        if (sideDue(r.id, rec)) return chooseSide(rt, r, o, who);
+        const side = sideOf(r.id, rec);
+        const rk = rankName(r.id, rec) + (side === "def" ? ", for the defence" : ""), nx = RANKS[rec.rank];
+        const status = `${rk}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];
+        if (side) opts.splice(1, 0, sides(r.id).L.switchRow);
+        let i = await rt.choose(who, status, opts, o);
+        if (side) { if (i === 1) return switchSide(rt, r, o, who); if (i > 1) i--; }
         if (i === 0) {
             const b = blocked(r.id);
             if (b) { await rt.say(who, why(b, r.id) || L.busy, o); return true; }

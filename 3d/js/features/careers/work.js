@@ -8,7 +8,7 @@ import * as H from "../../hud.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, now, anyLive as live, endShift, quit, left, paidToday } from "./engine.js";
+import { S, now, anyLive as live, endShift, quit, left, paidToday, rankName } from "./engine.js";
 import * as FM from "./farming.js";
 import { CAREER_DAY, RANKS, SWITCH } from "./data.js";
 import * as KR from "./kollege/rules.js";
@@ -54,11 +54,11 @@ export function html() {
             const ripe = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).ripe).length, dry = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).thirsty).length;
             second = !n ? `<i class="lp-chip">🌱 rent's due</i>` : `<i class="lp-chip">🌱 ${n} beds</i>` + (ripe ? `<i class="lp-chip">🧺 ${ripe} ripe</i>` : "") + (dry ? `<i class="lp-chip">💧 ${dry} thirsty</i>` : "");
         }
-        const chips = [`<i class="lp-chip">${nx ? `⭐ ${Math.max(0, nx.sp - rec.sp)} to ${esc(r.ranks[rec.rank].name)}` : "⭐ top rank"}</i>`, second]
+        const chips = [`<i class="lp-chip">${nx ? `⭐ ${Math.max(0, nx.sp - rec.sp)} to ${esc(rankName(id, rec, rec.rank + 1))}` : "⭐ top rank"}</i>`, second]
             .concat(id === "bt" && SWITCH.bcba && !s.roles.bcba && (s.school.enrolled.abaMs || s.school.certs.abaMs) ? [`<i class="lp-chip">📋 fieldwork ${Math.min(12, (s.n && s.n.btSessions) | 0)}/12</i>`] : [])
             .concat(st ? [`<i class="lp-chip">⚠️ ${st}/3</i>`] : []).concat(sus ? [`<i class="lp-chip">⏸️ ${sus} d</i>`] : []).join("");
-        h += `<button class="btn lp-row lp-career" data-role="${id}" aria-label="${esc(r.ranks[rec.rank - 1].name)}, ${esc(r.name)}"><span class="lp-av" style="--c:${r.color}">${r.icon}</span>
-            <span class="lp-tx"><b>${esc(r.ranks[rec.rank - 1].name)} · ${esc(r.name)}</b><span class="lp-chips">${chips}</span></span><span class="lp-meta lp-go lp-goic" title="More">›</span></button>`;
+        h += `<button class="btn lp-row lp-career" data-role="${id}" aria-label="${esc(rankName(id, rec))}, ${esc(r.name)}"><span class="lp-av" style="--c:${r.color}">${r.icon}</span>
+            <span class="lp-tx"><b>${esc(rankName(id, rec))} · ${esc(r.name)}</b><span class="lp-chips">${chips}</span></span><span class="lp-meta lp-go lp-goic" title="More">›</span></button>`;
     }
     return h + schoolHtml();
 }

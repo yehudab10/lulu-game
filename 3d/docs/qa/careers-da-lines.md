@@ -21,6 +21,8 @@ family, no bubbe who was just hungry) sits at the defence table. A loss is a pla
 
 **Fixes after the coordinator's read (2026-12-15):** Sheldon's balloon jokes are about the balloon, not him; Shimmy's ○ objection no longer states Yanky's age; Yankel's paint line adds up; Yankel's ✔ opening is about the label lying to buyers (the undersold-pickles joke is now the ○).
 
+**As built (2026-12-15):** an answer marked (the room) is a plain line in the box with no one's face ("COURTROOM 2B"). Three wordings changed to fit one speaker each: Mrs. Katz's ○ answer, the judge's ✔ answer in Sheldon's case, Yanky's ✘ answer (the judge's look at Shimmy dropped). The clock-in toast starts with the lawyer's ⚖️. A friend in her party can watch her case from the 2B doors ("👀 Watch the People's case (her name)").
+
 Every line checked against the upright box (~30 characters a line, 4 lines show = ≤ ~115 characters).
 
 ## The courthouse clerk's desk
@@ -43,7 +45,7 @@ Every line checked against the upright box (~30 characters a line, 4 lines show 
   - too soon: You switched 3 days ago. The paperwork takes a week. 4 more days. (1 day / 2 days … said right)
 - as the DA, the clerk greets her: Assistant DA Lulu. The People are ready. The People are always ready.
   (rank 3+: Senior ADA Lulu. … · rank 4: Deputy DA Lulu. … · rank 5: Chief Deputy DA Lulu. …)
-- clocking in (toast): 🏛️ The People call their case. Courtroom 2B. You're the People.
+- clocking in (toast): ⚖️ The People call their case. Courtroom 2B. You're the People.
 - clocking out (toast): Court is adjourned. (the same as the defence)
 - the pay line (toast, the engine's own, unchanged): the shift result + "+150 💰" in the usual words
 
@@ -100,7 +102,7 @@ Her picks are shown in a mixed order.
 - her objection:
   - ✔ 🙋 "Objection! She slept like a stone and HUMMED along?" → THE JUDGE: "Sustained. Mrs. Blau, which was it?" "…I'm a light stone."
   - ○ 🙋 "Objection! Nobody hums at three." → THE JUDGE: "Some people do, counsel. Overruled."
-  - ✘ 🎵 Ask what key it was in → She tells you. She sings the key. The bailiff joins in.
+  - ✘ 🎵 Ask what key it was in → (the room) She tells you. She sings the key. The bailiff joins in.
 - her closing:
   - ✔ 🔧 "A car alarm is for thieves. Not for dancing. Turn it off, Mr. Pincus." → MR. PINCUS: "…It has a waltz setting. I could do the waltz."
   - ○ 🙏 "Maybe just a quieter polka?" → MR. PINCUS: "There's no quiet polka. That's not a polka."
@@ -144,7 +146,7 @@ Her picks are shown in a mixed order.
 - her objection:
   - ✔ 🙋 "Objection! Free, or a dollar?" → THE JUDGE: "Sustained. Yanky, which?" "…A free dollar?"
   - ○ 🙋 "Objection! He's enjoying this." → THE JUDGE: "Enjoying a bench is not a ground. Overruled."
-  - ✘ 🪙 Ask for change for a dollar → YANKY: "I have two quarters. And a pea." The judge looks at Shimmy.
+  - ✘ 🪙 Ask for change for a dollar → YANKY: "I have two quarters. And a pea."
 - her closing:
   - ✔ 📜 "You can't sell a seat that's free and isn't yours. That's two things, Your Honor." → SHIMMY: "…Two things. When you say it like that."
   - ○ 🙏 "Maybe half price?" → SHIMMY: "Fifty cents for everyone? I'd lose money. On the WIPES."
@@ -184,10 +186,10 @@ Her picks are shown in a mixed order.
 - her opening:
   - ✔ 🫙 "The jar says cucumber, Your Honor. Mrs. Katz made a salad. The salad is evidence." → THE JUDGE: "…The salad is in an evidence bag. I see it. It's sour from here."
   - ○ 🥒 "He sold pickles at cucumber prices." → THE JUDGE: "So he undersold his own pickles? Counsel, that's HIS problem."
-  - ✘ 🫙 Open a jar in court → The whole courtroom smells of dill. The judge sighs. It's lunchtime.
+  - ✘ 🫙 Open a jar in court → (the room) The whole courtroom smells of dill. The judge sighs. It's lunchtime.
 - her objection:
   - ✔ 🙋 "Objection! Fresh cucumbers don't make a salad sour." → THE JUDGE: "Sustained. Mrs. Katz, think about the salad."
-  - ○ 🙋 "Objection! She doesn't LIKE salad." → MRS. KATZ: "I LOVE salad." "Overruled."
+  - ○ 🙋 "Objection! She doesn't LIKE salad." → MRS. KATZ: "I LOVE salad. Ask anyone. Ask the salad."
   - ✘ 🥗 Ask for her salad recipe → MRS. KATZ: "Cucumbers. Very old cucumbers." The judge writes it down.
 - her closing:
   - ✔ 🏷️ "A pickle is a pickle, Your Honor. The jar should say so. In big letters." → YANKEL: "…PICKLE. Six letters. I'll save on paint."
@@ -204,7 +206,7 @@ Her picks are shown in a mixed order.
 - the witness, BUBBE RAIZY: I walk past it every day. Very nice. Very shiny. It waves at me.
 - BUBBE RAIZY (doesn't hold up): It doesn't block anything. I only walked into it twice. Today.
 - her opening:
-  - ✔ 🚦 "The balloon covers the stop sign, Your Honor. Now it's a Sheldon sign." → THE JUDGE: "…People stop for Sheldon?" "They do, Your Honor. They stare."
+  - ✔ 🚦 "The balloon covers the stop sign, Your Honor. Now it's a Sheldon sign." → THE JUDGE: "…People stop for Sheldon? …I would. I'd stare."
   - ○ 🎈 "It's a very big balloon." → THE JUDGE: "We've established that, counsel. We can see it from here."
   - ✘ 🎂 Wish him happy birthday → SHELDON: "Thank you! It was in March."
 - her objection:
