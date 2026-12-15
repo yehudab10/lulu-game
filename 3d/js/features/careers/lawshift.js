@@ -67,7 +67,7 @@ const SHOTS = {
     // pews and the wall behind: the gallery's first two rows step out of these shots, `galleryOff`; the defendant turned
     // to her when he answers, a window behind him; the last word with the two of them spaced at the defence table)
     daLulu: () => (wide() ? [[1.15, 1.5, -2.8], [1.9, 1.22, -0.35], 28] : [[0.85, 1.45, -3.2], [1.95, 1.15, -0.35], 44]),
-    defendant: () => (wide() ? [[-3.3, 1.45, -2.7], [-3.2, 1.15, -0.35], 30] : [[-1.5, 1.4, -2.9], [-3.25, 1.1, -0.35], 44]),
+    defendant: () => (wide() ? [[-3.95, 1.45, -2.65], [-3.35, 1.15, -0.35], 30] : [[-1.5, 1.4, -2.9], [-3.25, 1.1, -0.35], 44]),
     daPair: () => (wide() ? [[-1.0, 1.5, -2.9], [-2.5, 1.0, -0.35], 42] : [[-0.6, 1.6, -3.6], [-2.5, 1.22, -0.35], 46]),
     pair: () => (wide() ? [[-0.9, 1.5, -2.6], [-2.35, 0.95, -0.35], 40] : [[-0.5, 1.6, -3.3], [-2.35, 1.22, -0.35], 44]),
 };
