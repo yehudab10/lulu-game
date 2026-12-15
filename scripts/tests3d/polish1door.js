@@ -38,7 +38,7 @@ module.exports = {
         return { her: [+L.x.toFixed(2), +L.z.toFixed(2)], door: [+D.x.toFixed(2), +D.z.toFixed(2)], key: rec.key || rec.kind, near, n: [rec.nx, rec.nz], rec: Object.keys(rec) }; })()`)));
       return;
     }
-    if (process.env.POLISH1_AT) { const [id, sw] = process.env.POLISH1_AT.split("@"); await at(id, +sw); await t.frames(40); console.log("   · at:", JSON.stringify(await lens()), JSON.stringify(await g(`(() => { const c = ctx.camera.position; return { drive: !!(ctx.town.onDrive && ctx.town.onDrive(c.x, c.z)), fam: !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(c.x, c.z)) }; })()`))); await t.shot("at"); return; }
+    if (process.env.POLISH1_AT) { const [id, sw] = process.env.POLISH1_AT.split("@"); await at(id, +sw); await t.frames(40); console.log("   · at:", JSON.stringify(await lens()), JSON.stringify(await g(`(() => { const c = ctx.camera.position; return { drive: !!(ctx.town.onDrive && ctx.town.onDrive(c.x, c.z)), fam: !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(c.x, c.z)) }; })()`))); for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(30); console.log(`   · at ${w}x${h}:`, JSON.stringify(await lens())); await t.shot(`at-${(process.env.POLISH1_AT_TAG || "")}${w}x${h}`); } return; }
     // every house in town, three swings
     const ids = await g(`ctx.realestate.homes().map(r => r.id)`);
     const bad = [];
