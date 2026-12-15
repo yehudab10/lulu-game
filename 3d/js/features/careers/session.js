@@ -332,15 +332,16 @@ INDOOR[ID] = async function session(rt, r, o) {
 // Mrs. Adler while the tally and the note are done (pointer-events: none — it is part of the scene, like a held prop).
 const CLIP = { el: null, st: null };
 function wrap(g, text, x, y, w, lh) { let line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
-/** Her handwriting on the three ruled lines: the hand gets smaller until it fits them (never runs off the page). */
-function penNote(g, text, x, y, w, PEN) {
+/** Her handwriting on the ruled lines: the hand gets smaller (and its lines closer) until it fits above `maxY` — never off the page. */
+function penNote(g, text, x, y, w, PEN, maxY = 1e9) {
     g.fillStyle = PEN;
-    for (const px of [25, 23, 21, 19, 17]) {
-        g.font = `italic 600 ${px}px Georgia, 'Times New Roman', serif`;
+    let px = 25, lh = 34;
+    for (px of [25, 23, 21, 19, 17, 15]) {
+        g.font = `italic 600 ${px}px Georgia, 'Times New Roman', serif`; lh = Math.round(px * 1.36);
         let n = 1, line = ""; for (const word of String(text).split(" ")) { const t = line ? line + " " + word : word; if (g.measureText(t).width > w && line) { n++; line = word; } else line = t; }
-        if (n <= 3 || px === 17) break;
+        if ((n <= 3 && y + (n - 1) * lh <= maxY) || px === 15) break;
     }
-    wrap(g, text, x, y, w, 34);
+    wrap(g, text, x, y, w, lh);
 }
 /** Mrs. Adler's tick + initials, up on the right of the "Note:" / "Goal:" heading — clear of the writing under it. */
 function tickMark(g, tick, xr, y) {
@@ -368,8 +369,9 @@ function drawClip(st) {
         let y = 178; g.font = "600 22px Fredoka, Arial, sans-serif";
         for (const t of st.saw.slice(0, 2)) { g.fillStyle = "#5E35B1"; g.beginPath(); g.arc(x0 + 6, y, 5, 0, Math.PI * 2); g.fill(); g.fillStyle = "#4E463D"; y = wrap(g, t, x0 + 20, y, w - 20, 27) + 10; }
         y += 10; g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Goal:", x0, y); y += 14;
-        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
-        if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
+        const bottom = H - 50;                     // (the paper ends at H − 32: the last line of her hand sits above it)
+        g.strokeStyle = "#D9D4C7"; for (let k = 0; k < 3 && y + 30 + k * 34 < bottom + 12; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
+        if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN, bottom);
         if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
         return;
     }
@@ -395,7 +397,7 @@ function drawClip(st) {
     // the note: ruled lines, her handwriting
     g.fillStyle = INK; g.font = "800 24px Fredoka, Arial, sans-serif"; g.fillText("Note:", x0, y); y += 14;
     g.strokeStyle = "#D9D4C7"; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x0, y + 30 + k * 34); g.lineTo(x0 + w, y + 30 + k * 34); g.stroke(); }
-    if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN);
+    if (st.note) penNote(g, st.note, x0 + 2, y + 18, w - 4, PEN, H - 50);
     if (st.tick) tickMark(g, st.tick, x0 + w, y - 25);
 }
 /** Where the sheet sits (ci/polish4): a card in the MIDDLE of the picture, above the dialogue box, the room dimmed behind

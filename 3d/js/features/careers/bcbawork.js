@@ -44,7 +44,7 @@ Object.assign(SHOTS, {
     meet: () => (up() ? [[4.35, 1.6, -0.9], [4.38, 1.05, -3.85], 56] : [[4.35, 1.3, -1.45], [4.35, 1.1, -3.85], 48]),
     // on the phone
     // (ci/polish4: a MEDIUM shot, a step to her phone side — her face filled the phone screen, the phone itself a red dot)
-    phone: () => (up() ? [[3.7, 1.55, -1.0], [3.2, 1.2, -3.6], 54] : [[3.95, 1.5, -1.15], [3.2, 1.25, -3.6], 44]),
+    phone: () => (up() ? [[3.7, 1.55, -1.0], [3.2, 1.2, -3.6], 54] : [[3.6, 1.48, -2.15], [3.2, 1.32, -3.6], 40]),      // (sideways a step closer: the phone at her ear reads)
 });
 
 function phoneProp() {

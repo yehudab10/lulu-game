@@ -17,7 +17,7 @@ export const W = 12, D = 12, WALL = 3.7;
 export const AT = {
     // (ci/polish4: the doorway is left of the middle, a step right of the Registrar's counter (outside her ✋) — at x 0 the Learning Lab's trampoline,
     //  gate and rug stood right at the lens in every first frame; from here she looks up the rows at the board)
-    door: { x: -1.7, z: -5.4 }, inYaw: -0.4,
+    door: { x: -1.7, z: -5.4 }, inYaw: -0.4, inYawUp: -0.8,      // (upright the lens is narrow: she comes in turned further toward the counter + its sign)
     registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
     seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
     rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
@@ -505,6 +505,8 @@ export const DEF = defineInterior({
     build(rt) {
         if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
         build(rt);
+        // (ci/polish4: upright, the counter and the REGISTRAR sign in the first frame too — she comes in turned toward them)
+        if (innerHeight > innerWidth && rt.lulu) { rt.lulu.obj.rotation.y = AT.inYawUp; if (rt.spots && rt.spots.lulu) rt.spots.lulu.ry = AT.inYawUp; }
         for (const f of HOOKS.build) try { f(rt); } catch (e) { console.error("[kollege] build hook", e); }
     },
     tick(rt, dt) {
