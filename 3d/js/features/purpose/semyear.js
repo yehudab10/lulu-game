@@ -98,10 +98,10 @@ async function graduate(rt) {
         // (a wordless beat, staged from the side: the scroll passes over, she holds it up, confetti, Ima claps — THEN the words)
         // (the lens stands behind the menaheles' shoulder: Lulu and Ima side by side, facing us)
         const subj = { x: o.position.x - 0.45, z: o.position.z };
-        // (ci/polish3: the lens out in front of the desk, off its end — Lulu + Ima side-on, the menaheles whole behind her desk
-        //  on a sideways phone, out of the tall picture; it stood 1.25 m off her shoulder and a sideways phone brought it
-        //  nearer still: half her face at the edge of the picture)
-        stageShot(rt, subj, { x: subj.x, z: subj.z + 1 }, { secs: 12, at: { x: mp.x + 3.2, z: mp.z + 1.1 }, height: 1.5, lookY: 1.12, lean: 0, land: 1.25 });
+        // (ci/polish3: the lens on the menaheles' side as before — Lulu's face and the page to it — but 2.3 m off her shoulder,
+        //  not 1.25: she's whole at the side of a sideways picture, out of the tall one; and a sideways phone no longer brings
+        //  it nearer (land 1.25): it put half her face at the edge of the picture)
+        stageShot(rt, subj, { x: subj.x, z: subj.z + 1 }, { secs: 12, at: { x: mp.x + 2.3, z: mp.z - 0.2 }, height: 1.62, lookY: 1.12, lean: 0, land: 1.25 });
         await rt.wait(ctx.TEST && !X.slow ? 0.1 : 0.9);
         beep(990, 0.08);
         await tw(d, 0.8, k => { sc.position.lerpVectors(from, to, k); sc.position.y += Math.sin(k * Math.PI) * 0.15; d.lift = 0.75 * k; });

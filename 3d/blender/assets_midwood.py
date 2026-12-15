@@ -115,7 +115,16 @@ def build_rowhouse():
         parts.append(B(coll, "door", (1.0, 0.12, 2.1), m["DOOR"], (x + 1.6, fy, 2.0)))
         parts.append(B(coll, "lintel", (1.4, 0.16, 0.2), m["STONE"], (x + 1.6, fy - 0.04, 3.2)))
         parts.append(B(coll, "stoop", (1.4, 1.8, 0.95), m["STONE"], (x + 1.6, fy - 0.9, 0.47)))
-        parts.append(B(coll, "railing", (0.05, 1.8, 0.9), m["IRON"], (x + 2.3, fy - 0.9, 1.4)))
+        # (ci/polish3: an OPEN iron railing — top rail, low rail, two end posts, bars — not a solid black slab; the same
+        #  railing models.js › openRailings builds at load from the old slab, which finds nothing to do once this is out)
+        rx, ry0, L, z0, H = x + 2.3, fy - 0.9, 1.8, 0.95, 0.9
+        parts.append(B(coll, "railTop", (0.06, L, 0.055), m["IRON"], (rx, ry0, z0 + H - 0.0275)))
+        parts.append(B(coll, "railLow", (0.035, L, 0.04), m["IRON"], (rx, ry0, z0 + 0.12)))
+        for e in (-1, 1):
+            parts.append(B(coll, "railPost", (0.06, 0.06, H), m["IRON"], (rx, ry0 + e * (L / 2 - 0.03), z0 + H / 2)))
+        nb = max(2, round(L / 0.22) - 1)
+        for kb in range(1, nb + 1):
+            parts.append(B(coll, "railBar", (0.022, 0.022, H - 0.06), m["IRON"], (rx, ry0 - L / 2 + L * kb / (nb + 1), z0 + (H - 0.06) / 2)))
         windows(coll, parts, m["WIN"], (x + 1.6,), fy, 4.9, w=1.0, h=1.3)
     bake(parts, "TownMwRowhouse_body", coll, parent=root)
     return coll

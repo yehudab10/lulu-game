@@ -316,7 +316,9 @@ module.exports = {
           hits.sort((a, b) => a.distance - b.distance);
           for (const h of hits) { const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
             if (D - h.distance < near) continue;      // (their own doorway — the jamb, the open door leaf, the stoop's sides — right by them: framing, not in the way)
-            if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6)) continue;
+            // (life's puffs — breath, chimney smoke, steam: soft see-through particles, drawn camera-facing in the shader, so a
+            //  ray meets their flat CPU quads where nothing solid is; in the cold months the person at the door breathes them)
+            if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6) || x.name === "lifePuffs") continue;
             let vis = true; for (let q = x; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis) continue;
             if (x.isSkinnedMesh || (x.parent && x.parent.userData && x.parent.userData.person)) continue;
             if (m.userData && m.userData.seeThrough) { const col = x.geometry.attributes.color; if ((m.userData.seeThrough === "all" || (col && h.face && col.getX(h.face.a) > 3)) && inTube(h.point)) continue; }
@@ -405,7 +407,8 @@ module.exports = {
       await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.active && ctx.town.leave("reset"), L3.setState("playing"), true)`);
       await t.frames(5);
       if (await t.until(`!!__lulu3d.ctx.airport && !!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) {
-        const E = await g(`ctx.airport.planned.s`);
+        // (the airport can re-plan between two reads — read it where it's known to be planned)
+        let E = null; for (let q = 0; q < 40 && E == null; q++) { E = await g(`ctx.airport.planned ? ctx.airport.planned.s : null`); if (E == null) await t.frames(5); }
         await g(`(() => { const s = ${E} - 250, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
         await t.frames(10);
         await g(`ctx.airport.debug.buildNow()`);
