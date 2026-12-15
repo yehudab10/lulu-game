@@ -71,5 +71,7 @@ module.exports = {
     await turn(Math.PI / 2); await shots("seated-side");
     const se = await reach(); console.log("   · seated:", JSON.stringify(se));
     if (TAG !== "before") t.check("seated, the skirt goes out over the thighs (its front ≥ half the thigh in front of the hips)", se && se.front >= se.thigh * 0.5, JSON.stringify(se));
+    // (ci/polish3 round 2: her legs have a knee — thighs along the seat, shins down from the knee, the skirt falling from it)
+    if (TAG !== "before") t.check("seated, she sits on a knee: the rig's legs bend there (thighs along the seat, shins down)", se && se.knee && se.a <= -1.3, JSON.stringify(se));
   },
 };
