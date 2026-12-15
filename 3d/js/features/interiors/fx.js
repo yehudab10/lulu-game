@@ -378,12 +378,15 @@ export class Bubbles {
                 let ceil = -9;
                 for (const dx of [0, mx0, -mx0]) { const c = ceilAt(dx); if (c > ceil + 0.01) { ceil = c; baseX = dx; } }
                 const room = ceil - top - 0.015;
-                const k = room > 0 && room < 2 * full ? Math.max(0.8, room / (2 * full)) : 1;
+                // (ci/polish3: down to 0.6 — a close upright shot has little room over his head, and the bubble went on his face)
+                const k = room > 0 && room < 2 * full ? Math.max(0.6, room / (2 * full)) : 1;
                 if (Math.abs(k - (b.shrink || 1)) > 0.03) { b.sp.scale.multiplyScalar(k / (b.shrink || 1)); halfW *= k / (b.shrink || 1); halfH *= k / (b.shrink || 1); b.shrink = k; }
                 // (its tail on the top of his head: never lower than that, never above the ceiling)
                 if (cy - halfH < top) base = Math.min(top + halfH - cy, Math.max(0, ceil - halfH - cy));
             }
-            const groups = [[hudCorners(), 30], [mine, 8], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
+            // (ci/polish3: his OWN face weighs nearly what the HUD does — a close room shot put "Kids? Is someone up?" right over
+            //  the speaker's face: over his chest or beside him reads, over his face never does)
+            const groups = [[hudCorners(), 30], [mine, 24], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
             const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); }
@@ -397,7 +400,7 @@ export class Bubbles {
                 // (beside him when there's no room above: a full bubble-width over, the tail still at his shoulder)
                 const side = mine.length ? (halfW + (mine[0].x1 - mine[0].x0) / 2) / Math.max(1e-6, mx) : 0;
                 const fxs = side ? [0, -0.5, 0.5, -1, 1, -side, side] : [0, -0.5, 0.5, -1, 1];
-                for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of fxs) {
+                for (const fy of [0, 0.5, 1, -0.35, -0.7, -1.2, -1.6]) for (const fx of fxs) {
                     const dx = baseX + fx * mx, dy = base + fy * halfH * 2, ax = cx + dx, ay = cy + dy;
                     const c = cost(ax, ay) + Math.min(1, Math.abs(fx)) * 0.25 + (Math.abs(fx) > 1 ? 2 : 0) + Math.abs(fy) * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };

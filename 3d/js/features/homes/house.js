@@ -998,14 +998,37 @@ function tickZones(rt, dt, moving) {
 // (ci/polish3: while they're saying something, the "?" / "!" sits just ABOVE their speech bubble — it sat on the bubble's
 //  words, both are camera-facing sprites over the same head; the bubble's place is last frame's, settled before drawing)
 const _ip = new THREE.Vector3(), _ir = new THREE.Vector3();
+/** Is the icon sprite S on screen and off every HUD chip (hud.js › hudRects, in view coordinates)? */
+function indClear(S, cam) {
+    _ip.copy(S.position).project(cam);
+    if (_ip.z > 1) return false;
+    const W = innerWidth || 1, Hh = innerHeight || 1;
+    // (its half-size on screen: the sprite's world size at its depth)
+    const d = cam.position.distanceTo(S.position), hh = Math.max(1e-3, d * Math.tan(cam.fov * Math.PI / 360)), ry = (S.scale.y / 2) / hh, rx = ry / (cam.aspect || 1);
+    if (_ip.x - rx < -0.98 || _ip.x + rx > 0.98 || _ip.y + ry > 0.97 || _ip.y - ry < -0.97) return false;
+    // (the HUD pieces bubbles keep off + this room's own meter chip, measured itself — its container can be zero-sized)
+    const rects = H.hudRects().slice(); if (typeof document !== "undefined") for (const e of document.querySelectorAll(".int-meter")) { const q = e.getBoundingClientRect(); if (q.width && q.height) rects.push(q); }
+    for (const q of rects) {
+        const x0 = q.left / W * 2 - 1, x1 = q.right / W * 2 - 1, y0 = 1 - q.bottom / Hh * 2, y1 = 1 - q.top / Hh * 2;
+        if (_ip.x + rx > x0 && _ip.x - rx < x1 && _ip.y + ry > y0 && _ip.y - ry < y1) return false;
+    }
+    return true;
+}
 function placeInd(r, rt) {
     const o = r.p.obj, B = rt && rt.bubbles && rt.bubbles.list, b = B && B.find(x => x.at === o && x.t > 0 && x.sp && x.sp.visible !== false);
     if (b) {
         const P = b.sp.position, S = r.ind.sp, cam = rt.set && rt.set.camera;
-        S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z);
-        // (no room above it — a sideways phone puts the bubble near the top: beside the bubble instead, on its left)
-        if (cam) { _ip.copy(S.position); _ip.y += S.scale.y / 2; _ip.project(cam);
-            if (_ip.y > 0.9) { _ir.setFromMatrixColumn(cam.matrixWorld, 0); const k = b.sp.scale.x / 2 + S.scale.x / 2 + 0.04; S.position.set(P.x - _ir.x * k, P.y, P.z - _ir.z * k); } }
+        // (above the bubble; no room there — a sideways phone puts the bubble near the top — or on a HUD chip: beside it,
+        //  left then right; the first spot that's on screen and clear of the HUD wins)
+        if (!cam) { S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z); return; }
+        _ir.setFromMatrixColumn(cam.matrixWorld, 0);
+        const k = (b.sp.scale.x * (b.fill || 1)) / 2 + S.scale.x / 2 + 0.04, up = b.sp.scale.y / 2 + S.scale.y / 2 + 0.04;
+        const spots = [[0, up], [-k, 0], [k, 0]];
+        for (const [dx, dy] of spots) {
+            S.position.set(P.x + _ir.x * dx, P.y + dy, P.z + _ir.z * dx);
+            if (indClear(S, cam)) return;
+        }
+        S.position.set(P.x, P.y + up, P.z);
         return;
     }
     r.ind.sp.position.set(o.position.x, (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y, o.position.z);
