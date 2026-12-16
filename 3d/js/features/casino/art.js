@@ -99,6 +99,12 @@ export function drawSymbol(g, key, cx, cy, s) {
             g.beginPath(); g.roundRect(-38, -38, 76, 76, 14); blob(g, "#1E88E5", W);
             g.font = `900 64px Fredoka, "Arial Black", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#FFFFFF"; g.fillText("P", 0, 4); break;
         }
+        case "kugel": {      // (a square of potato kugel: golden, a crisp brown top, a fork-mark or two)
+            g.beginPath(); g.roundRect(-40, -26, 80, 56, 8); blob(g, "#F2C46D", W);
+            g.beginPath(); g.roundRect(-40, -26, 80, 18, 8); g.fillStyle = "#B8702A"; g.fill(); outline(g, W);
+            g.fillStyle = "#D99A45"; for (const [x, y] of [[-24, 8], [-2, 14], [20, 4], [-14, 20], [26, 20]]) { g.beginPath(); g.ellipse(x, y, 6, 3, 0.3, 0, 7); g.fill(); }
+            shine(g, -22, -18, 6); break;
+        }
         case "car": case "minivan": {
             const van = key === "minivan", col = van ? "#F06292" : "#FFB300";
             g.beginPath(); if (van) { g.moveTo(-44, 18); g.lineTo(-44, -14); g.quadraticCurveTo(-40, -32, -16, -32); g.lineTo(30, -32); g.quadraticCurveTo(44, -32, 46, -10); g.lineTo(46, 18); }
@@ -157,4 +163,20 @@ export function drawDieFace(g, s, n) {
     const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || [];
     g.fillStyle = "#C62828";
     for (const i of P) { const x = (0.25 + (i % 3) * 0.25) * s, y = (0.25 + Math.floor(i / 3) * 0.25) * s; g.beginPath(); g.arc(x, y, s * 0.085, 0, 7); g.fill(); }
+}
+
+/** 🥯 A bagel (Bagel Drop's ball): a golden ring with its hole, sesame seeds, a shine — centred, `s` px across. `spin` turns it. */
+export function drawBagel(g, cx, cy, s, spin = 0) {
+    const u = s / 100;
+    g.save(); g.translate(cx, cy); g.scale(u, u); g.rotate(spin);
+    g.beginPath(); g.arc(0, 0, 46, 0, 7); g.arc(0, 0, 15, 0, 7, true);
+    g.fillStyle = "#C77B30"; g.fill("evenodd"); outline(g, 6);
+    g.beginPath(); g.arc(0, 0, 15, 0, 7); outline(g, 5);
+    g.beginPath(); g.arc(0, -2, 38, Math.PI * 1.05, Math.PI * 1.95); g.lineWidth = 9; g.strokeStyle = "#E0A55C"; g.stroke();      // (the baked top)
+    g.fillStyle = "#FFF3D6";
+    for (const [x, y, a] of [[-26, -18, 0.4], [-8, -34, -0.2], [14, -30, 0.7], [30, -12, -0.5], [28, 16, 0.3], [-30, 12, -0.6], [6, 32, 0.1], [-14, 28, 0.9]]) {
+        g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, 4.5, 2.2, 0, 0, 7); g.fill(); g.restore();
+    }
+    shine(g, -20, -26, 7);
+    g.restore();
 }

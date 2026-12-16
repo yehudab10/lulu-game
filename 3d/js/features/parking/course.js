@@ -75,12 +75,62 @@ export function vecWorld(c, X, Z, out = {}) { out.x = X * c.cos + Z * c.sin; out
 export const hWorld = (c, hl) => hl + c.phi;
 export const hLocal = (c, hw) => hw - c.phi;
 
-/** The courses of this run's rest areas (the ones whose rest area is still planned). */
+/** The courses of this run's rest areas (the ones whose rest area is still planned) + the town lot's while it stands. */
 export function courses() {
     const out = [];
     for (const R of (ctx.exits && ctx.exits.rests) || []) { const c = courseAt(R.s); if (c) out.push(c); }
+    if (TC.c) out.push(TC.c);
     return out;
 }
+
+// ── 🏘️ STAGE 2: a course on a TOWN's empty lot (ci/parkinglot2) ────────────
+// Midwood's municipal lot on E 8th St (town data: midwood.js › uses.parkLot, 26 × 20 m, EMPTY — the town builds nothing
+// on it). The same course, the same ten levels: the kerb + bollards along the lot's back, the lane toward the street;
+// she drives in off E 8th St across the sidewalk (the lot is open along its front) and drives out the same way. What's
+// different: an asphalt pad (a town lot has no rest-area asphalt), the booth on the back sidewalk by the entrance end
+// and the sign facing the street (the rest areas' stand past the entrance, where a town lot has its neighbour's
+// yard), no carts. It stands while she's in that town (built on town:enter, dropped on town:leave); key "<town>:<x>:<z>" (the lot's front, world — one per town copy).
+export const TOWN_LOTS = [{ town: "midwood", spot: "parkLot", name: "the Midwood municipal lot (E 8th St)" }];
+const TOWN_BACK = 1.2;                        // local Z of the lot's back edge = −TOWN_BACK
+/** The town-lot variant's own places (local; everything else is COURSE's). */
+export const TOWN_COURSE = { booth: { x: 11.8, z: 0.45 }, sign: { x: 11.6, z: 19.2 }, pad: { x0: -13, x1: 13, z0: -TOWN_BACK, z1: 21.2 } };
+const TC = { c: null, cols: new Set() };
+/** The town lot (TOWN_LOTS row) of the town she's in, or null. */
+export function townLot() { const T = ctx.town; return T && T.active ? TOWN_LOTS.find(l => l.town === T.id) || null : null; }
+function townCourse() {
+    const T = ctx.town, lot = townLot();
+    if (!lot || !T.spot) return null;
+    const sp = T.spot(lot.spot);
+    if (!sp || sp.nx == null || sp.lotX == null) return null;
+    const key = `${lot.town}:${Math.round(sp.lotX)}:${Math.round(sp.lotZ)}`;
+    if (TC.c && TC.c.key === key) return TC.c;
+    dropTown();
+    const inward = (sp.d || 20) - TOWN_BACK, phi = Math.atan2(sp.nx, sp.nz);
+    const O = { x: sp.lotX - sp.nx * inward, z: sp.lotZ - sp.nz * inward };
+    const c = { s: -1, key, town: lot.town, lot, O, phi, cos: Math.cos(phi), sin: Math.sin(phi), chunk: { dead: false, town: true }, statics: null, person: null, board: null };
+    try { buildStatic(c, null); } catch (e) { console.error("[parking] town course", e); return null; }
+    TC.c = c;
+    return c;
+}
+function dropTown() {
+    const c = TC.c;
+    if (!c) return;
+    if (c.statics) c.statics.removeFromParent();
+    c.chunk.dead = true; c.statics = null;
+    dropAttendant(c);
+    TC.c = null;
+}
+on("town:enter", () => { try { townCourse(); } catch (e) { console.error("[parking] town course", e); } });
+on("town:built", () => { try { if (ctx.town && ctx.town.active) townCourse(); } catch (e) { /* not yet */ } });
+on("town:leave", () => dropTown());
+let townT = 0;
+hook("hud", dt => {
+    if ((townT -= dt) > 0) return;
+    townT = 1;
+    if (townLot()) { if (!TC.c || TC.c.chunk.dead) townCourse(); } else if (TC.c) dropTown();
+});
+/** The town course standing now (or null). */
+export const townCourseNow = () => (TC.c && !TC.c.chunk.dead ? TC.c : null);
 /** The course nearest to (x, z) within `max` metres of its middle, or null. */
 export function nearestCourse(x, z, max = 1e9) {
     let best = null, bd = max;
@@ -95,7 +145,7 @@ export const insideLocal = (X, Z, m = 0) => X > COURSE.x0 - 1 - m && X < COURSE.
 
 // ── materials (made once): the whole static course is TWO draw calls — one vertex-coloured mesh (concrete, kerb,
 //    paint, bollards, cones, the booth, the carts) + one textured mesh off a small atlas (the sign, the 🅿️ cube, START) ──
-const COLS = { concrete: "#CFC8BC", kerb: "#d9d3c7", yellow: "#FBC02D", white: "#F5F5EE", orange: "#FF6D00", wall: "#ECEFF1",
+const COLS = { asphalt: "#4A4D52", concrete: "#CFC8BC", kerb: "#d9d3c7", yellow: "#FBC02D", white: "#F5F5EE", orange: "#FF6D00", wall: "#ECEFF1",
     trim: "#1565C0", glass: "#9FD3F0", steel: "#B0BEC5", red: "#E53935" };
 // atlas regions (canvas px of a 512 × 512 canvas): the sign · the P · START
 const ATLAS = { sign: [0, 0, 512, 256], p: [0, 256, 128, 128], start: [128, 256, 256, 128] };
@@ -166,15 +216,18 @@ function cart(L, x, z, ry) {
     for (const [wx, wz] of [[0.22, 0.38], [-0.22, 0.38], [0.22, -0.38], [-0.22, -0.38]]) { const [px, pz] = at(wx, wz); L.kerb.push(box(0.05, 0.12, 0.12, px, 0.06, pz, ry)); }
 }
 
-/** Build the static course into `chunk` (the highway chunk that holds its middle). */
+/** Build the static course into `chunk` (the highway chunk that holds its middle) — or, chunk null, a town lot's
+ *  course into the scene (its colliders into the town). */
 function buildStatic(c, chunk) {
-    const Mt = mats(), C = COURSE;
-    const L = { concrete: [], kerb: [], yellow: [], white: [], orange: [], wall: [], trim: [], glass: [], steel: [], red: [], sign: [], start: [], p: [] };
+    const Mt = mats(), C = COURSE, town = !chunk;
+    const L = { asphalt: [], concrete: [], kerb: [], yellow: [], white: [], orange: [], wall: [], trim: [], glass: [], steel: [], red: [], sign: [], start: [], p: [] };
     const len = C.x1 - C.x0, mid = (C.x0 + C.x1) / 2;
     // the kerb (yellow-topped) + the sidewalk behind it
     L.kerb.push(box(len, 0.18, 0.3, mid, 0.09, C.curbZ - 0.15));
     L.yellow.push(box(len, 0.02, 0.12, mid, 0.19, C.curbZ - 0.08));
     L.concrete.push(box(len, 0.15, 1.5, mid, 0.075, C.curbZ - 0.3 - 0.75));
+    // (a town lot: its own asphalt pad, back edge to the sidewalk)
+    if (town) { const P = TOWN_COURSE.pad; L.asphalt.push(box(P.x1 - P.x0, 0.02, P.z1 - P.z0, (P.x0 + P.x1) / 2, 0.012, (P.z0 + P.z1) / 2)); }
     // the bay row's edge line (the lane starts past it) + the far edge's dashes
     const zz1 = lotZ(168 + 62);
     L.white.push(stripe(len, 0.12, mid, zz1 + 0.06));
@@ -190,19 +243,27 @@ function buildStatic(c, chunk) {
     // the far edge's cones (a soft line toward the trucks: no colliders, she can see where the course ends)
     for (let x = C.x0 + 0.6; x <= 9.4; x += 2.4) { L.orange.push(cone(0.18, 0.55, x, 0.275, C.farZ + 0.35)); L.white.push(cyl(0.2, 0.2, 0.06, x, 0.03, C.farZ + 0.35, 10)); }
     // the booth (the old onegame booth: white box, blue roof, a window, a 🅿️ cube on a post)
-    const Bt = C.booth;
+    const Bt = town ? TOWN_COURSE.booth : C.booth;
     L.wall.push(box(1.6, 2.2, 1.6, Bt.x, 1.1, Bt.z));
     L.trim.push(box(2.0, 0.18, 2.0, Bt.x, 2.29, Bt.z), cyl(0.05, 0.05, 1.2, Bt.x, 2.9, Bt.z));
     L.glass.push(box(0.05, 0.8, 1.2, Bt.x - 0.81, 1.45, Bt.z));
     L.p.push(box(0.72, 0.72, 0.72, Bt.x, 3.5, Bt.z));
     cols.push([Bt.x, Bt.z, 1.15]);
     // the sign by the entrance (faces the way she comes in: +X)
+    if (town) {
+        // (a town lot: the sign faces the street (+Z), by the entrance end)
+        const Sg = TOWN_COURSE.sign;
+        L.steel.push(cyl(0.05, 0.05, 2.1, Sg.x - 0.9, 1.05, Sg.z), cyl(0.05, 0.05, 2.1, Sg.x + 0.9, 1.05, Sg.z));
+        { const g = new THREE.PlaneGeometry(2.4, 1.2); g.translate(Sg.x, 2.0, Sg.z + 0.03); L.sign.push(g); L.trim.push(box(2.48, 1.28, 0.05, Sg.x, 2.0, Sg.z - 0.01)); }
+        cols.push([Sg.x - 0.9, Sg.z, 0.15], [Sg.x + 0.9, Sg.z, 0.15]);
+    } else {
     const Sg = C.sign;
     L.steel.push(cyl(0.05, 0.05, 2.1, Sg.x, 1.05, Sg.z - 0.9), cyl(0.05, 0.05, 2.1, Sg.x, 1.05, Sg.z + 0.9));
     { const g = new THREE.PlaneGeometry(2.4, 1.2); g.rotateY(Math.PI / 2); g.translate(Sg.x + 0.03, 2.0, Sg.z); L.sign.push(g); L.trim.push(box(0.05, 1.28, 2.48, Sg.x - 0.01, 2.0, Sg.z)); }
     cols.push([Sg.x, Sg.z - 0.9, 0.15], [Sg.x, Sg.z + 0.9, 0.15]);
     // two shopping carts left on the sidewalk by the booth
     cart(L, 11.6, 0.35, 0.2); cart(L, 10.7, 0.4, -0.15);
+    }
     const g = new THREE.Group();
     g.name = "ParkingCourse";
     const solid = [], tex = [];
@@ -216,6 +277,18 @@ function buildStatic(c, chunk) {
     g.add(ms, mt);
     g.position.set(c.O.x, 0, c.O.z);
     g.rotation.y = c.phi;
+    if (town) {
+        g.name = "ParkingCourseTown";
+        ctx.scene.add(g);
+        // (the town's solids, once per town copy: they live as long as that town does)
+        if (!TC.cols.has(c.key) && ctx.town && ctx.town.addCollider) {
+            TC.cols.add(c.key);
+            for (const [x, z, r] of cols) { const p = toWorld(c, x, z, {}); ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "prop" }); }
+        }
+        c.statics = g;
+        g.updateMatrixWorld(true);
+        return;
+    }
     chunk.group.add(g);
     if (chunk.addCollider) for (const [x, z, r] of cols) { const p = toWorld(c, x, z, {}); chunk.addCollider({ x: p.x, z: p.z, r, kind: "prop" }); }
     c.chunk = chunk;
@@ -233,7 +306,7 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
 on("chunk:dispose", ({ chunk }) => {
     for (const c of CACHE.values()) if (c.chunk === chunk) { c.chunk = null; c.statics = null; dropAttendant(c); }
 });
-on("run:start", () => { for (const c of CACHE.values()) dropAttendant(c); CACHE.clear(); });
+on("run:start", () => { for (const c of CACHE.values()) dropAttendant(c); CACHE.clear(); dropTown(); TC.cols.clear(); });
 /** Courses standing right now (their chunk is alive). */
 export function liveCourses() { return courses().filter(c => c.chunk && !c.chunk.dead); }
 
@@ -269,9 +342,9 @@ const ATT = { busy: null };
 /** Each frame: spawn / drop the attendant with distance; idle him (index.js drives him during a level via `ATT.busy`). */
 hook("hud", dt => {
     const car = ctx.car;
-    if (!car || !CACHE.size) return;
+    if (!car || (!CACHE.size && !TC.c)) return;
     const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || car.pos;
-    for (const c of CACHE.values()) {
+    for (const c of TC.c ? [...CACHE.values(), TC.c] : CACHE.values()) {
         const live = c.chunk && !c.chunk.dead;
         const at = live ? toWorld(c, COURSE.att.x, COURSE.att.z, {}) : null;
         const near = live && Math.hypot(at.x - me.x, at.z - me.z) < COURSE.near;
@@ -280,7 +353,7 @@ hook("hud", dt => {
         if (!c.person || ATT.busy === c) continue;
         // idle: face whoever's coming, a wave now and then
         c.person.face(me.x, me.z, dt, 2);
-        c.person.update(dt, { wave: Math.sin(ctx.time * 0.7 + c.s) > 0.93 });
+        c.person.update(dt, { wave: Math.sin(ctx.time * 0.7 + (c.town ? 3 : c.s)) > 0.93 });
     }
 });
 on("boot", () => { ensureModels(["npcMan"]).catch(() => {}); });
@@ -289,4 +362,6 @@ export { ATT as attendantCtl };
 /** The world point of a course's START box / attendant / booth spot (for marks, tests, foot's ✋). */
 export const startPoint = c => toWorld(c, COURSE.start.x, COURSE.start.z, {});
 export const attendantPoint = c => toWorld(c, COURSE.att.x, COURSE.att.z, {});
-export const boothPoint = c => toWorld(c, COURSE.booth.x - 1.3, COURSE.booth.z + 1.4, {});
+export const boothPoint = c => (c.town ? toWorld(c, TOWN_COURSE.booth.x - 1.3, TOWN_COURSE.booth.z + 1.6, {}) : toWorld(c, COURSE.booth.x - 1.3, COURSE.booth.z + 1.4, {}));
+/** A short name for where a course is ("the Midwood municipal lot (E 8th St)" / "the rest area"). */
+export const courseName = c => (c && c.town ? c.lot.name : "the rest area");
