@@ -297,6 +297,8 @@ function comp({ nights = 1, suite = false, from = "casino" } = {}) {
 
 ctx.hotel = {
     get open() { return OPEN.on; },
+    /** Its name (the casino's host says it when he invites her). */
+    name: NAME,
     /** Standing in the world now (the airport is built and the hotel with it). */
     get ready() { return !!H_.group; },
     enter,

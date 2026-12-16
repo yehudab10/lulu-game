@@ -108,7 +108,7 @@ function jobsBlock() {
     if (partyOn() && ctx.town && ctx.town.active) return "Get back on the highway first 🛣️";
     if (!inCarNow()) return "Get back in a car first 🚗";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return "Lose the cops first 🚓";
-    if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return "Finish the driving lesson first 📝";
+    if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return "Jobs open after your first drive.";
     if (ctx.multiplayer && ctx.multiplayer.inRace) return "Not in the middle of a race!";
     if (ctx.phone && ctx.phone.busy && ctx.phone.busy()) return "You're on a call 📞";
     if (h.marker && !h.marker.done) return "A job's already waiting up the road — follow the beacon ☎️";
@@ -130,7 +130,8 @@ addApp({
                 <button class="btn lp-row lp-mini" id="lpQuitJob">✋ Quit this job</button>`;
         } else {
             // (QA 2026-11-27: why she can't take one goes FIRST — under six greyed-out rows it was off the bottom of a phone)
-            if (why) html += `<p class="lp-note lp-why lp-lock">🔒 ${esc(why)}</p>`;
+            // (the lock pill: the drawn lock + the words — a trailing emoji drew as a white blob on the dark pill: lookpass6)
+            if (why) html += `<p class="lp-note lp-why lp-lock">🔒 ${esc(why.replace(/\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*$/u, ""))}</p>`;
             const ids = ["cab", "delivery"].concat(ctx.law && !(partyOn() && !ctx.enabled("law")) ? ["getaway"] : [], h.listed ? h.listed() : []);
             // (QA 2026-11-27: none takeable right now → one line of what's waiting, not six greyed-out rows that pushed
             //  the reason — and on a phone on its side everything else — off the screen)

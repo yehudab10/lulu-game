@@ -53,7 +53,9 @@ module.exports = {
     // the title's LOOK: drawn at golden hour whatever the device's hour; the real clock stays under it (and the game's)
     const tl = await g(`(() => { const lc = ctx.places.debug.localClock(), lk = ctx.atmos.titleLook ? ctx.atmos.titleLook() : null, A = ctx.atmos.info();
       return { lk, clock: +A.clock.toFixed(3), local: +lc.toFixed(3), night: +A.night.toFixed(2), street: ctx.places.debug.home.group.visible }; })()`);
-    t.check("the title is drawn at golden hour (the look), the real clock under it is the device's", tl.lk != null && Math.abs(tl.lk - 0.42) < 0.01 && Math.abs(tl.clock - tl.local) < 0.02 && tl.night < 0.35, JSON.stringify(tl));
+    // (lookpass6: the look is the device's hour nudged ≤ 1.5 h toward that part of the day's best light — no sunny title over a night world)
+    const off = (() => { let d = (tl.lk - tl.local) * 24; d -= Math.round(d / 24) * 24; return Math.abs(d); })();
+    t.check("the title is drawn near the device's hour (≤ 1.5 h, its best light), the real clock under it is the device's", tl.lk != null && off <= 1.51 && Math.abs(tl.clock - tl.local) < 0.02, JSON.stringify(Object.assign({ off }, tl)));
     t.check("the title shows the home street (not left hidden from the loading camera)", tl.street, JSON.stringify(tl));
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: starts on foot at home", 20000)) return;

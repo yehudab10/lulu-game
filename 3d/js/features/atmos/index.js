@@ -136,7 +136,7 @@ function tick(dt) {
     const looking = S.clock !== real;
     try { lookedTick(st, mode, own, looking, real); } finally { S.clock = real; }
 }
-const LOOK_EASE = 1.5;
+const LOOK_EASE = 2.4;      // (lookpass6: the look is ≤ 1.5 h off the real hour now — a slow, small ease as the camera pushes in)
 const titleLk = { from: null, t: 0 };
 function lookedTick(st, mode, own, looking, real) {
     const vis = worldVisible();

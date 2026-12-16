@@ -5,6 +5,8 @@
 import { ctx, on, css, addMenuItem } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { glyph } from "../../input.js";
+import { icon } from "../../core/icons.js";
+import { ui } from "../../core/uisfx.js";
 import { showTitle } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
 import * as R from "./rules.js";
@@ -32,6 +34,52 @@ css("accounts", `
 .acct-card .fine { opacity: .8; margin: 2px 0 6px; }
 body.tv .acct-ideas .btn { font-size: 22px; } body.tv .acct-in { font-size: 26px; }
 @media (max-width: 420px) { .acct-ideas .btn { flex-basis: 100%; max-width: none; font-size: 16px; padding: 7px; } .acct-in { font-size: 19px; } }
+/* ── lookpass6 A (2026-12-16): THE NAME CARD AS A GAME SCREEN — the field first, the ideas as small chips (one picked =
+   it's in the field) + a drawn die for more, ONE primary button, Later always on the card's foot; whole on a phone
+   upright, sideways and the small 667 × 375 (it used to be five equal pink buttons, cut off sideways). ── */
+.card.acct-card.acct-v2 { width: min(420px, calc(100vw - 32px)); padding: 16px 18px 14px; max-height: calc(100dvh - 24px); overflow: hidden;
+  display: flex; flex-direction: column; text-align: left; }
+.acct-v2 .acct-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.acct-v2 .acct-pic { flex: none; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(160deg, #FF6FB0, #E91E63);
+  display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -4px 0 rgba(0,0,0,.14), 0 3px 8px rgba(233,30,99,.3); }
+.acct-v2 .acct-pic .ic, .acct-v2 .acct-pic svg { width: 32px; height: 32px; }
+.acct-v2 h2 { margin: 0; font-size: 24px; line-height: 1.05; }
+.acct-v2 .acct-sub { margin: 3px 0 0; font-size: 14px; opacity: .75; }
+.acct-v2 .acct-in { font-size: 22px; padding: 10px 12px; border-radius: 14px; margin: 0; min-height: 48px; }
+.acct-v2 .acct-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.acct-v2 .acct-ideas { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; margin: 0; }
+/* (a narrow phone: the three ideas share the width, two rows at most — every idea whole) */
+@media (max-width: 480px) { .acct-v2 .acct-ideas .chip { flex: 1 1 auto; padding: 0 10px; font-size: 14px; } }
+.acct-v2 .acct-ideas .chip { flex: 0 1 auto; width: auto; min-width: 0; min-height: 0; max-width: none; margin: 0; padding: 0 12px; height: 40px; border-radius: 999px; font: 700 15px var(--font);
+  background: #fff; color: #5b3a63; border: 2px solid #F3D3E3; box-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background .15s, color .15s, border-color .15s, transform .12s; }
+.acct-v2 .acct-ideas .chip.on { background: #FCE4EC; color: #C2185B; border-color: #E91E63; }
+.acct-v2 .acct-ideas .chip.focus { box-shadow: 0 0 0 3px rgba(233,30,99,.35); transform: none; }
+.acct-v2 .acct-row { align-items: flex-start; }
+.acct-v2 .acct-dice { flex: none; align-self: flex-start; margin-top: -2px; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; background: #2b1b2e; display: flex;
+  align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.25); transition: transform .12s; }
+.acct-v2 .acct-dice svg, .acct-v2 .acct-dice .ic { width: 26px; height: 26px; }
+.acct-v2 .acct-dice:active, .acct-v2 .acct-dice.roll svg { transform: rotate(180deg) scale(.92); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.acct-v2 .acct-dice.focus { box-shadow: 0 0 0 3px rgba(233,30,99,.5); }
+.acct-v2 .acct-why { min-height: 18px; margin: 6px 2px 0; font-size: 14px; }
+.acct-v2 .acct-why.ok { color: #2E7D32; } .acct-v2 .acct-why.no { color: #C62828; }
+.acct-v2 .acct-fine { display: flex; align-items: center; gap: 6px; margin: 2px 2px 10px; font-size: 13px; font-weight: 600; opacity: .7; }
+.acct-v2 .acct-fine svg, .acct-v2 .acct-fine .ic { width: 16px; height: 16px; flex: none; }
+.acct-v2 .menu { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0; }
+.acct-v2 .menu .btn { margin: 0; min-height: 48px; }
+.acct-v2 .menu #acctLater { padding: 0 18px; }
+/* a phone on its side (and the small 667 × 375): the card is short — the head on one line, everything on the screen */
+@media (max-height: 520px) {
+  .card.acct-card.acct-v2 { padding: 10px 14px 10px; width: min(460px, calc(100vw - 32px)); }
+  .acct-v2 .acct-head { margin-bottom: 8px; gap: 10px; } .acct-v2 .acct-pic { width: 40px; height: 40px; border-radius: 12px; }
+  .acct-v2 .acct-pic svg, .acct-v2 .acct-pic .ic { width: 24px; height: 24px; }
+  .acct-v2 h2 { font-size: 20px; } .acct-v2 .acct-sub { font-size: 13px; margin-top: 1px; }
+  .acct-v2 .acct-in { min-height: 42px; padding: 6px 10px; font-size: 19px; }
+  .acct-v2 .acct-row { margin-top: 8px; } .acct-v2 .acct-ideas .chip { height: 38px; font-size: 14px; padding: 0 10px; }
+  .acct-v2 .acct-why { min-height: 16px; margin-top: 4px; font-size: 13px; } .acct-v2 .acct-fine { margin-bottom: 8px; font-size: 12px; }
+  .acct-v2 .menu .btn { min-height: 44px; }
+}
+body.tv .card.acct-card.acct-v2 { width: min(640px, 60vw); } body.tv .acct-v2 h2 { font-size: 34px; } body.tv .acct-v2 .acct-ideas .chip { font-size: 22px; height: 54px; }
 `);
 
 const whyText = (w, sugg) => {
@@ -49,35 +97,42 @@ export function nameCard(opts = {}) {
     const seq = ++U.seq;
     U.open = true; U.first = !!opts.first;
     const cur = ctx.player.name();
-    const title = opts.first || !cur ? "🪪 Pick your name" : "🪪 Change your name";
+    const title = opts.first || !cur ? "Pick your name" : "Change your name";
     const sub = opts.replaced ? "Other players reported your name, so it was changed. Pick a new one."
         : opts.first || !cur ? "Other players and your friends will see it." : `Right now you're <b>${esc(cur)}</b>.`;
     const close = name => { if (seq !== U.seq) return; U.open = false; (opts.done || (() => showTitle(true)))(name || null); };
-    const card = H.showScreen(`<h2>${title}</h2><p class="acct-sub">${sub}</p>
-        <div class="acct-ideas" id="acctIdeas"></div>
-        <input class="acct-in nav" id="acctIn" maxlength="${R.MAX}" placeholder="Or type your own" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    const card = H.showScreen(`<div class="acct-head"><span class="acct-pic">${icon("user", { size: 32 })}</span>
+            <div><h2>${title}</h2><p class="acct-sub">${sub}</p></div></div>
+        <input class="acct-in nav" id="acctIn" maxlength="${R.MAX}" placeholder="Type a name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <div class="acct-row"><div class="acct-ideas" id="acctIdeas"></div>
+            <button class="acct-dice nav" id="acctMore" type="button" aria-label="More ideas">${icon("dice", { size: 26 })}</button></div>
         <p class="acct-why" id="acctWhy"></p>
-        <p class="fine">🙈 Don't use your real name.</p>`,
-        [{ label: "✓ Use this name", id: "acctUse", action: () => use() },
-         { label: "🎲 More ideas", id: "acctMore", action: () => fill() },
-         { label: opts.first ? `Later ${glyph("back")}` : `Back ${glyph("back")}`, id: "acctLater", cls: "alt", action: () => later() }],
-        { onBack: () => later(), cls: "acct-card", focus: 0 });
-    const box = card.querySelector("#acctIdeas"), inp = card.querySelector("#acctIn"), why = card.querySelector("#acctWhy");
+        <p class="acct-fine">${icon("shield", { size: 16 })}<span>Don't use your real name.</span></p>`,
+        [{ label: "Use this name", id: "acctUse", action: () => use() },
+         { label: (opts.first ? "Later " : "Back ") + glyph("back"), id: "acctLater", cls: "alt", action: () => later() }],
+        { onBack: () => later(), cls: "acct-card acct-v2", focus: "acctUse" });
+    const box = card.querySelector("#acctIdeas"), inp = card.querySelector("#acctIn"), why = card.querySelector("#acctWhy"), dice = card.querySelector("#acctMore");
     const say = (t, ok) => { why.textContent = t || ""; why.className = "acct-why" + (t ? ok ? " ok" : " no" : ""); };
     let busy = false;
-    function showIdeas(list) {
+    // (an idea picked = it's in the field, its chip lit; typing un-lights them — ONE button names her: Use this name)
+    const mark = () => { const v = inp.value.trim(); box.querySelectorAll("[data-n]").forEach(b => b.classList.toggle("on", b.dataset.n === v)); };
+    function choose(n) { inp.value = n; mark(); say(""); }
+    function showIdeas(list, pickFirst) {
         if (seq !== U.seq) return;
-        box.innerHTML = list.slice(0, 3).map((n, i) => `<button class="btn nav acct-idea" id="acctIdea${i}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
-        box.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => take(b.dataset.n)));
-        const f = H.screenCard().querySelector(".focus");
-        if (!f || !f.isConnected) H.setFocus(box.querySelector("button") ? "acctIdea0" : "acctIn");
+        box.innerHTML = list.slice(0, 3).map((n, i) => `<button class="btn chip nav acct-idea" type="button" id="acctIdea${i}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+        box.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => { ui("pick"); choose(b.dataset.n); }));
+        if (pickFirst && list.length && (!inp.value.trim() || box.dataset.auto === inp.value.trim())) { choose(list[0]); box.dataset.auto = list[0]; }
+        mark();
     }
+    dice.addEventListener("click", () => { dice.classList.remove("roll"); void dice.offsetWidth; dice.classList.add("roll"); ui("pick"); fill(); });
     async function fill(baseName) {
         if (busy) return;
         say("");
-        showIdeas(R.ideas(baseName || "", 3));               // something right away, swapped for checked ones
+        showIdeas(R.ideas(baseName || "", 3), true);          // something right away, swapped for checked ones
         const l = await ideas(baseName || "");
-        if (seq === U.seq) showIdeas(l);
+        // (always three: the server's checked ones first, topped up with local ideas — a short answer left a gap)
+        const all = [...new Set([...(l || []), ...R.ideas(baseName || "", 6)])].slice(0, 3);
+        if (seq === U.seq) showIdeas(all, true);
     }
     async function take(name) {
         if (busy || seq !== U.seq) return;
@@ -88,7 +143,7 @@ export function nameCard(opts = {}) {
         if (r.ok) { H.toast(`🪪 Hi, ${name}! That's your name now.`, "pink", { prio: 2 }); close(name); return; }
         if (r.why === "wait") { say(`${R.WHY.wait} You can change it again on ${dateOf(r.next)}.`); return; }
         say(whyText(r.why, r.sugg));
-        if (r.sugg && r.sugg.length) showIdeas(r.sugg);
+        if (r.sugg && r.sugg.length) showIdeas(r.sugg, false);
     }
     function use() {
         const v = inp.value.trim();
@@ -103,8 +158,11 @@ export function nameCard(opts = {}) {
     let tm = 0;
     inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); use(); } if (e.key === "Escape") inp.blur(); });
     inp.addEventListener("click", () => inp.focus());
+    inp.addEventListener("focus", () => { if (box.dataset.auto && inp.value.trim() === box.dataset.auto) inp.select(); });
     inp.addEventListener("input", () => {
         clearTimeout(tm);
+        box.dataset.auto = "";
+        mark();
         const v = inp.value.trim();
         if (!v) { say(""); return; }
         const local = R.check(v);
@@ -114,7 +172,7 @@ export function nameCard(opts = {}) {
             const r = await check(v);
             if (seq !== U.seq || inp.value.trim() !== v) return;
             if (r.ok) say("✓ That one's free!", true);
-            else { say(whyText(r.why, r.sugg)); if (r.sugg && r.sugg.length) showIdeas(r.sugg); }
+            else { say(whyText(r.why, r.sugg)); if (r.sugg && r.sugg.length) showIdeas(r.sugg, false); }
         }, 350);
     });
     fill();
@@ -176,6 +234,7 @@ function deleteCard(back) {
 addMenuItem("settings", {
     id: "account", order: 57,
     visible: () => A.on || !!ctx.player.name() || !!S.off,
-    label: () => `🪪 Your name <b>${ctx.player.name() ? badgeHtml(ctx.player.name()) : S.off ? "Off" : "None yet"}</b>`,
+    // (a 16-letter name is wider than a small phone's settings row: cut it with "…", the full name is on the 🪪 card)
+    label: () => `🪪 Your name <b>${ctx.player.name() ? `<span style="display:inline-block;max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom">${badgeHtml(ctx.player.name())}</span>` : S.off ? "Off" : "None yet"}</b>`,
     action: (b, back) => { setTimeout(() => accountCard(back || (() => H.hideScreen())), 0); return "card"; },
 });
