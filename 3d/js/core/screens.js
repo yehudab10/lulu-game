@@ -364,7 +364,7 @@ export const TOUCH_AT = {
     side: {
         drive: [["stick", 0.028, 0.61, 0.152, 0.328, "STEER"], ["pill", 0.717, 0.579, 0.052, 0.113, "NITRO"], ["pill", 0.717, 0.713, 0.052, 0.113, "HONK"], ["pill", 0.717, 0.846, 0.052, 0.113, "CAM"],
             ["pedal", 0.779, 0.713, 0.096, 0.246, "REVERSE", "#FB8C00"], ["pedal", 0.885, 0.677, 0.096, 0.282, "GAS", "#43A047"]],
-        foot: [["stick", 0.028, 0.61, 0.152, 0.328, "WALK"], ["round", 0.588, 0.697, 0.114, 0.246, "HAND", "#43A047"], ["pill", 0.713, 0.831, 0.052, 0.113, "EMOTE"],
+        foot: [["stick", 0.028, 0.61, 0.152, 0.328, "WALK"], ["round", 0.588, 0.697, 0.114, 0.246, "HAND", "#43A047"], ["pill", 0.713, 0.831, 0.052, 0.113, "EMOTE", null, "up"],
             ["round", 0.78, 0.769, 0.076, 0.164, "ROLL", "#00897B"], ["round", 0.87, 0.708, 0.109, 0.236, "JUMP", "#E91E63"]],
     },
 };
@@ -372,11 +372,14 @@ function touchHtml() {
     const side = innerWidth > innerHeight, at = TOUCH_AT[side ? "side" : "up"];
     const W = side ? 320 : 160, H = side ? 160 : 320, R = 16;
     const lab = (x, y, t, size, c = "#fff") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}" font-weight="800" fill="${c}" letter-spacing=".02em">${t}</text>`;
-    const item = ([k, fx, fy, fw, fh, t, col]) => {
+    const item = ([k, fx, fy, fw, fh, t, col, where]) => {
         const x = fx * W, y = fy * H, w = fw * W, h = fh * H, cx = x + w / 2, cy = y + h / 2, fs = Math.max(5.5, Math.min(9, w / (t.length * 0.68), h * 0.42));
         if (k === "stick") { const r = Math.min(w, h) / 2; return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#FF8FBF" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, y + h + 6, t, 6.5, "#2b1b2e")}`; }
         if (k === "round") { const r = Math.min(w, h) / 2; return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, cy, t, Math.min(fs, r * 0.62))}`; }
         if (k === "pedal") return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.22}" fill="${col}" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, cy, t, fs)}`;
+        // (a small button — sideways NITRO / HONK / CAM / EMOTE are ~5 % of the screen: its word goes beside it, readable)
+        if (w < 22) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.45}" fill="#5d4a60" stroke="#2b1b2e" stroke-width="1.4"/>`
+            + `<text x="${(where === "up" ? cx : x - 3).toFixed(1)}" y="${(where === "up" ? y - 5 : cy).toFixed(1)}" text-anchor="${where === "up" ? "middle" : "end"}" dominant-baseline="central" font-size="8" font-weight="800" fill="#2b1b2e" stroke="#fff" stroke-width="2.6" paint-order="stroke" letter-spacing=".02em">${t}</text>`;
         return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.45}" fill="#5d4a60" stroke="#2b1b2e" stroke-width="1.4"/>${lab(cx, cy, t, fs)}`;
     };
     const top = `<g fill="#fff" stroke="#2b1b2e" stroke-width="1.2"><rect x="${W * 0.05}" y="${H * 0.03}" width="${W * 0.2}" height="${H * 0.05 * (side ? 1.4 : 1)}" rx="5"/><rect x="${W - W * 0.11}" y="${H * 0.03}" width="${W * 0.07}" height="${H * 0.06 * (side ? 1.4 : 1)}" rx="4"/></g>`;
