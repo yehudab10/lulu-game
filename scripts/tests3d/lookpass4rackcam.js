@@ -1,6 +1,7 @@
 // 👗 LOOKPASS 4 › THE RACK, NOT THE DOLLHOUSE (ci/lookpass4-rackcam, 2026-12-16): with a clothes rack's card up, the room's
 // camera pulled out to a doll's-house view of the whole shop (upright: a tiny box over an empty beige half-screen). Now it
 // frames HER at the rack (clothes/shop.js: the room's own focus + a closer framing while the card is up, back after):
+//   no sky-blue band over the shop (the old pulled-out camera showed the backdrop above the room at 667×375 — look pass 4 item I);
 //   at 390×844 / 844×390 / 667×375 — her whole, mid-picture (not cut by a screen edge), her head well above the card's top edge, at least ~half of her above it (a small
 //   phone on its side gives the card ¾ of the screen: there her head + shoulders above it), and she stands ≥ 12 % of the screen's height (it was 4 % upright); after Done the room's camera is the usual one again.
 const { make, W } = require("../lib/sweepplaces.js");
@@ -37,6 +38,11 @@ module.exports = {
           const f = await frame();
           t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > f.W * 0.15 && f.x < f.W * 0.85 && f.head < f.cardTop - 10 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= (f.cardTop < h / 3 ? 0.2 : 0.45));
           await t.shot(`${hot}-${w}x${h}`);
+          // no empty sky band over the shop (the old pulled-out camera showed the sky-blue backdrop above the room at 667×375)
+          const b64 = (await t.page.screenshot()).toString("base64");
+          const sky = await t.L(`new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+            const top = Math.round(im.height * 0.3), d = x.getImageData(0, 0, im.width, top).data; let n = 0; for (let i = 0; i < d.length; i += 16) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (b > 215 && b - r > 50 && g > 165) n++; } res(+(n / (d.length / 16)).toFixed(3)); }; im.src = "data:image/png;base64,${b64}"; })`);
+          t.check(`${w}×${h} ${hot}: no sky-blue band over the shop (${sky} of the top third)`, sky < 0.05);
           if (hot === "rackA" && w === 390) {
             // nobody's chatter bubble over the room while she browses (the clerk's patter waits) — 16 s of browsing
             let most = 0, said = new Set(); for (let k = 0; k < 16; k++) { await t.frames(30); if (k < 3) continue; const L = await g(`(__interiors.room.bubbles ? __interiors.room.bubbles.list.filter(b => b.shown).map(b => String(b.text || b.shown).slice(0, 40)) : [])`); L.forEach(x => said.add(x)); most = Math.max(most, L.length); }
