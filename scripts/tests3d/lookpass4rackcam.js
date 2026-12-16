@@ -1,0 +1,48 @@
+// 👗 LOOKPASS 4 › THE RACK, NOT THE DOLLHOUSE (ci/lookpass4-rackcam, 2026-12-16): with a clothes rack's card up, the room's
+// camera pulled out to a doll's-house view of the whole shop (upright: a tiny box over an empty beige half-screen). Now it
+// frames HER at the rack (clothes/shop.js: the room's own focus + a closer framing while the card is up, back after):
+//   at 390×844 / 844×390 / 667×375 — her head well above the card's top edge, at least ~half of her above it (a small
+//   phone on its side gives the card ¾ of the screen: there only her size + her head on screen are checked), and she stands ≥ 12 % of the screen's height (it was 4 % upright); after Done the room's camera is the usual one again.
+const { make, W } = require("../lib/sweepplaces.js");
+module.exports = {
+  name: "lookpass4rackcam",
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  query: "&enable=all&randomCalls=0",
+  save2d: { totalCoins: 2400, cruiseUnlocked: true, cruisePlayed: true },
+  save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game, S = make(t);
+    await W.install(t);
+    try {
+      if (!await S.start()) return;
+      await W.pause(t, false);
+      await S.town("midwood"); await S.onFoot(); await t.frames(20);
+      const d = (await S.findDoors()).find(d => d.name === "clothes");
+      if (!t.check("Avenue J'adore's door", !!d)) return;
+      if (!t.check("into the clothes shop", await S.enter(d, "clothes") === true)) return;
+      await t.frames(30);
+      const fl = await S.flood();
+      const frame = () => t.L(`import("three").then(T => { const r = window.__interiors.room, cam = r.set.camera, o = r.lulu.obj.position, H = innerHeight, Wd = innerWidth;
+        const p = (y) => { const v = new T.Vector3(o.x, o.y + y, o.z).project(cam); return { x: (v.x + 1) / 2 * Wd, y: (1 - v.y) / 2 * H }; };
+        const head = p(1.55), feet = p(0), c = document.querySelector("#screenCard"), top = c ? c.getBoundingClientRect().top : H;
+        return { head: Math.round(head.y), feet: Math.round(feet.y), cardTop: Math.round(top), tall: +((feet.y - head.y) / H).toFixed(3), x: Math.round(head.x), W: Wd, cam: r.def.cam && r.def.cam.dist }; })`);
+      for (const hot of ["rackA", "mannequin"]) {
+        for (const [w, h] of [[390, 844], [844, 390], [667, 375]]) {
+          await t.page.setViewportSize({ width: w, height: h }); await t.frames(8);
+          const i = await g(`__interiors.room.hots.findIndex(h => h.id === ${JSON.stringify(hot)})`);
+          await S.useHot(i, fl[i]);
+          if (!await t.until(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null && c.getBoundingClientRect().height > 40); })()`, `${hot}: its card`, 8000)) continue;
+          await t.frames(60);
+          const f = await frame();
+          t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > 0 && f.x < f.W && (f.cardTop < h / 3 || (f.head < f.cardTop - 20 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= 0.45)));
+          await t.shot(`${hot}-${w}x${h}`);
+          for (let k = 0; k < 6 && await t.L(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null); })()`); k++) { await t.tap(1); await t.frames(6); }
+          await t.until(`!(window.__interiors.room.mode)`, "the browse is over", 4000);
+          await t.frames(20);
+        }
+      }
+      t.check("after Done: the room's usual camera again", await g(`__interiors.room.def.cam.dist === 7.6 && !__interiors.room.focusAt`));
+    } finally { W.dropRelayErrors(t); }
+  },
+};

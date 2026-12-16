@@ -136,7 +136,7 @@ function build(rt) {
             });
             col(gr.id, gr.x - 0.9, gr.x + 0.9, gr.z - 0.3, gr.z + 0.3);
         }
-        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} · ${items.length}`, action: () => browse(rt, items, gr.label) });
+        rt.hot({ id: gr.id, x: gr.x, z: gr.z + (gr.table ? 0.95 : 0.7), r: 1.25, label: `${gr.label} · ${items.length}`, action: () => browse(rt, items, gr.label, { x: gr.x, y: gr.table ? 0.85 : 1.15, z: gr.z }) });
     }
 
     // the mannequin in the window outfit (a Lulu-shaped dummy in the shop's best look)
@@ -150,7 +150,7 @@ function build(rt) {
         col("mannequin", -4.25, -3.55, 2.05, 2.75);
         rt.data.mannequin = man;
         const items = Object.values(look).map(pieceById);
-        rt.hot({ id: "mannequin", x: -3.4, z: 1.8, r: 1.15, label: "🧍‍♀️ The window outfit", action: () => browse(rt, items, "🧍‍♀️ The window outfit") });
+        rt.hot({ id: "mannequin", x: -3.4, z: 1.8, r: 1.15, label: "🧍‍♀️ The window outfit", action: () => browse(rt, items, "🧍‍♀️ The window outfit", { x: -3.9, y: 1.1, z: 2.4 }) });
     }
 
     // somebody else shopping + the clerk's patter
@@ -196,13 +196,23 @@ function stateTag(p) {
     if (owns(p.id)) return "Yours";
     return "";
 }
-async function browse(rt, items, title) {
-    let next = null;
+// (lookpass4: while a rack's card is up the room's camera frames HER at the rack — the room's own focus, as Kumquat's
+//  phones table does — instead of pulling out to a doll's-house view of the whole shop over an empty beige half-screen)
+// (closer, and aimed low so she + the rack sit ABOVE the card: upright the card takes the bottom third, on its side the
+//  bottom half — the numbers are read every frame, so turning the phone re-frames)
+const BROWSE_CAM = {
+    get dist() { return innerWidth > innerHeight ? 5.2 : 3.2; },
+    get height() { return innerWidth > innerHeight ? 2.6 : 2.2; },
+    get lookY() { return innerWidth > innerHeight ? -1.5 : -0.05; },
+};
+async function browse(rt, items, title, at = null) {
+    let next = null, camWas = null;
     // (features/purpose: what a piece adds to her LOOK — "Dressy ★★ · Lakewood classic")
     const lookTag = p => { const t = ctx.purpose && ctx.purpose.pieceTag ? ctx.purpose.pieceTag(p.id) : ""; return t ? `<br><small>${t}</small>` : ""; };
     const desc = p => { const lt = limitedTag(p.id); return `<b>${p.brand}</b> · ${p.name}<br>${lt ? `<b>${lt.line}</b> ` : ""}${p.line}${lookTag(p)}`; };
     await rt.runMode({
         start() {
+            if (at) { rt.focusAt = new THREE.Vector3(at.x, at.y, at.z); camWas = rt.def; rt.def = Object.assign(Object.create(camWas), { cam: Object.defineProperties(Object.assign({}, camWas.cam), Object.getOwnPropertyDescriptors(BROWSE_CAM)) }); }
             openCard({
                 title,
                 tiles: items.map(p => ({ id: p.id, dot: p.color, name: p.name, price: p.price, desc: () => desc(p),
@@ -214,7 +224,7 @@ async function browse(rt, items, title) {
             });
         },
         update(r, dt, P) { return !cardTick(P); },
-        stop() { if (cardOpen()) closeCard(true); },
+        stop() { if (cardOpen()) closeCard(true); if (at) { rt.focusAt = null; if (camWas) rt.def = camWas; } },
     });
     if (rt.disposed || !next) return;
     if (next.kind === "try") return tryOn(rt, next.p);
