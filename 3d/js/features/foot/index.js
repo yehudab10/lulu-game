@@ -897,6 +897,7 @@ function walk(dt, P = {}) {
     if (F.air && mag < 0.05) _v.copy(F.vel);           // (let go mid-air: she keeps her momentum)
     F.vel.lerp(_v, Math.min(1, dt * grip));
     B.damp(F);                   // at the fence line she slides along it (no wall to grind against)
+    const px0 = F.pos.x, pz0 = F.pos.z;
     F.pos.x += F.vel.x * dt;
     F.pos.z += F.vel.z * dt;
     const g = collideStatic();
@@ -918,7 +919,11 @@ function walk(dt, P = {}) {
     const lean = F.air ? (F.vy > 0 ? -0.12 : 0.1) : (speed > RUN * 0.7 ? 0.14 : 0) + lk * 0.3;
     L1.obj.rotation.x += (lean - L1.obj.rotation.x) * Math.min(1, dt * (F.air ? 10 : 6));
     L1.obj.rotation.z = 0;
-    L1.update(dt, { walk: F.air ? 0 : speed, dance: F.buskT > 0, wave: F.waveT > 0, air: F.air ? (F.vy > 0 ? 1 : -1) : 0 });
+    // 🧱 (ci/lookpass5-treadmill) her legs go at the speed she REALLY covers the ground — pushing into a wall / a car she
+    // comes to a stand instead of stepping on the spot; sliding along it she walks at the slide (smoothed: a push-out jitters)
+    const real = dt > 0 ? Math.min(RUN * 1.3, Math.hypot(F.pos.x - px0, F.pos.z - pz0) / dt) : speed;
+    F.legSp = F.legSp == null ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
+    L1.update(dt, { walk: F.air ? 0 : F.legSp, dance: F.buskT > 0, wave: F.waveT > 0, air: F.air ? (F.vy > 0 ? 1 : -1) : 0 });
     if (F.waveT > 0) F.waveT -= dt;
     // shield blink
     // (the blink says "just been hit": a courtesy shield — out of the car, out of a door: G.invSoft — doesn't flicker her)

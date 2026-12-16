@@ -1653,7 +1653,7 @@ function publish() {
     const foot = st === "footRun" && run && ctx.foot && ctx.foot.active && !!ctx.foot.pos;
     if (st === "partyLobby") m = 1;
     else if (st === "partyGrid") m = 2;
-    else if ((st === "playing" && (ctx.G.mode === "party" || lightRoam())) || foot) m = 3;
+    else if ((st === "playing" && (ctx.G.mode === "party" || lightRoam())) || foot || (st === "parking" && lightRoam())) m = 3;     // (🅿️ the course with friends: they watch her park — parking/friends.js)
     else if (st === "partyWait") m = 4;
     else if (st === "partySpectate") m = 5;
     else if (st === "partyResults") m = N.A.k === "trip" ? 4 : 6;
