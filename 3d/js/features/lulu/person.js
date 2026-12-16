@@ -218,8 +218,13 @@ export class LookPerson extends Person {
         this.rig.position.y -= 0.35 * this.sitK;
         // (… and the hips sit so the foot she stands on is ON the ground — a longer stride would lift it, the clip's own bob
         //  doesn't know about k; walking only: the run has its moment in the air)
+        // (on a slope — a stair's ramp, a pit's step — the floor under each foot isn't hers: trackSlope() learns it from how she moves)
+        if (G) this.trackSlope(dt, sp, opts);
         if (G && W.walk > 0.01 && this.sitK < 0.01 && !opts.air) {
-            const a = this.ankles(_ank), drop = Math.min(a.lh, a.rh) - G.rest;
+            const a = this.ankles(_ank);
+            let sf = this.slopeF || 0;
+            if (this.groundAt) { const O = this.obj.position, y = this.obj.rotation.y; sf = (this.groundAt(O.x + Math.sin(y) * 0.3, O.z + Math.cos(y) * 0.3) - this.groundAt(O.x - Math.sin(y) * 0.3, O.z - Math.cos(y) * 0.3)) / 0.6; }
+            const drop = Math.min(a.lh - sf * a.lz, a.rh - sf * a.rz) - G.rest;
             this.rig.position.y -= THREE.MathUtils.clamp(drop, -0.06, 0.12) * W.walk;
         }
         this.plantFeet(dt, G, opts, sp);
@@ -248,6 +253,32 @@ export class LookPerson extends Person {
         this.snap();
     }
 
+    /** The slope she's walking on (rise over run, along the way she's going), learnt from her own movement: a stair's
+     *  ramp, a pit's step. Flat ground (the street) stays 0; standing still keeps the last one. */
+    trackSlope(dt, sp, opts) {
+        const P = this.obj.position, L = this.slp || (this.slp = { x: P.x, y: P.y, z: P.z });
+        const dx = P.x - L.x, dz = P.z - L.z, dh = Math.hypot(dx, dz), dy = P.y - L.y;
+        if (opts.air || opts.sit || dh >= 2 || Math.abs(dy) > 0.12) { this.slope = 0; if (this.sdx == null) { this.sdx = 0; this.sdz = 1; } }   // (a jump, a seat, a teleport, a snap up a step: not a slope)
+        else if (dh > 0.02) {
+            const s = THREE.MathUtils.clamp(dy / dh, -1.2, 1.2), k = Math.min(1, dt * 10);
+            this.slope = (this.slope || 0) + (s - (this.slope || 0)) * k;
+            this.sdx = dx / dh; this.sdz = dz / dh;
+        } else this.slope = (this.slope || 0) * (1 - Math.min(1, dt * 2));      // (standing: it fades back to level)
+        if (this.sdx == null) { this.sdx = 0; this.sdz = 1; }
+        // (along her facing — the frame the hips are clamped in)
+        const y = this.obj.rotation.y;
+        this.slopeF = (this.slope || 0) * (Math.sin(y) * this.sdx + Math.cos(y) * this.sdz);
+        L.x = P.x; L.y = P.y; L.z = P.z;
+    }
+
+    /** Where an ankle sits when its foot stands at (x, z): her floor (gr, this frame), tilted by the slope she's on. */
+    floorY(x, z) {
+        const O = this.obj.position;
+        // (a place that knows its floor — a room's ramps + steps: person.groundAt(x, z), set by whoever moves her there — exact)
+        if (this.groundAt) return this.groundAt(x, z) + (this.gr - O.y);
+        return this.gr + (this.slope || 0) * ((x - O.x) * (this.sdx || 0) + (z - O.z) * (this.sdz || 0));
+    }
+
     /** 🦶 THE PLANTED FOOT (ci/lookpass5-feet): a foot that comes down is pinned where it landed — the knee and the hip
      *  reach for it (two-bone IK, the foot keeps its own angle) until the clip lifts it again. Standing, the feet stay
      *  pinned too: a foot the pose wants somewhere else (she turned, she stopped mid-stride) is lifted and put down
@@ -256,18 +287,22 @@ export class LookPerson extends Person {
         const B = this.bones, W = this.w, mov = W.walk + W.run, still = sp < 0.15;      // (standing: by her SPEED — the blend to Idle lags behind it)
         const on = !!G && this.sitK < 0.01 && !opts.air && !opts.sit && !!B.ShinL && !!B.ShinR;
         const L = this.lock || (this.lock = [0, 1].map(() => ({ p: new THREE.Vector3(), q: new THREE.Vector3(), on: false, w: 0, arc: 0 })));
+        // (she was moved — a room, a car, a teleport, a long time unseen: nothing she stood on is under her any more)
+        const P = this.obj.position, lp = this.lockAt || (this.lockAt = { x: P.x, y: P.y, z: P.z });
+        if (Math.hypot(P.x - lp.x, P.y - lp.y, P.z - lp.z) > 1.0) for (const k of L) { k.on = false; k.w = 0; }
+        lp.x = P.x; lp.y = P.y; lp.z = P.z;
         if (!on) { for (const k of L) { k.on = false; k.w = 0; } return; }
         this.rig.parent.updateWorldMatrix(true, false);          // (her root AND every node between it and the armature: where she is NOW)
         this.ankles(_ank);
         const sc = this.obj.matrixWorld.getMaxScaleOnAxis() || 1, win = W.run > W.walk ? G.runWin : G.walkWin;
-        const ground = _gv.set(0, G.rest, 0).applyMatrix4(this.rig.parent.matrixWorld).y;
+        this.gr = _gv.set(0, G.rest, 0).applyMatrix4(this.rig.parent.matrixWorld).y;
         for (let i = 0; i < 2; i++) {
             const k = L[i], foot = i ? B.FootR : B.FootL;
             _gv.setFromMatrixPosition(foot.matrixWorld);                       // where the clip puts it
             // on the ground: walking / running, the clip's own contact window; standing, always
             const ph = (this.cyc + (i ? 0.5 : 0) - win[0] + 1) % 1, stance = still || ph < win[1];
             if (!k.on) {
-                if (stance && k.w < 0.05) { k.on = true; k.w = 1; k.arc = 0; k.p.copy(_gv); if (k.p.y < ground) k.p.y = ground; }
+                if (stance && k.w < 0.05) { k.on = true; k.w = 1; k.arc = 0; k.p.copy(_gv); k.p.y = this.floorY(k.p.x, k.p.z); }      // (put down ON its floor)
             } else {
                 const far = Math.hypot(_gv.x - k.p.x, _gv.z - k.p.z) / sc;
                 // lifted · stretched too far · standing and the pose wants it elsewhere → let go (standing: a small step)
@@ -280,8 +315,8 @@ export class LookPerson extends Person {
             k.t = k.t || new THREE.Vector3();
             k.t.copy(_gv).lerp(k.on ? k.p : k.q, k.w);
             if (!k.on && k.arc) k.t.y += k.arc * 4 * k.w * (1 - k.w);
-            if (!k.on && !k.arc && !still) k.t.y = Math.max(k.t.y, ground + 0.07 * sc * (1 - k.w));   // (let go walking: it lifts as it goes)
-            if (k.t.y < ground) k.t.y = ground;                                  // (a lowered hip would put a foot under the ground)
+            if (!k.on && !k.arc && !still) k.t.y = Math.max(k.t.y, this.floorY(k.t.x, k.t.z) + 0.07 * sc * (1 - k.w));   // (let go walking: it lifts as it goes)
+            { const fl = this.floorY(k.t.x, k.t.z); if (k.t.y < fl) k.t.y = fl; }      // (a lowered hip would put a foot under the ground)
             k.swing = !stance && !still ? (ph - win[1]) / (1 - win[1]) : -1;
         }
         // the hips come down as far as a pinned foot needs to stay in reach (a long stride: the back foot) — never up
@@ -299,7 +334,7 @@ export class LookPerson extends Person {
             else {
                 // the foot in the air clears the ground: an arc over the swing (the clip's own toe-scuff, the lowered hips)
                 foot.updateWorldMatrix(true, false); _gv.setFromMatrixPosition(foot.matrixWorld);
-                const lift = k.swing >= 0 ? ground + 0.09 * sc * Math.min(1, mov) * Math.sqrt(Math.sin(Math.PI * THREE.MathUtils.clamp(k.swing * 0.92, 0, 1))) : ground;     // (high through the step, straight down onto the heel)
+                const fl = this.floorY(_gv.x, _gv.z), lift = k.swing >= 0 ? fl + 0.09 * sc * Math.min(1, mov) * Math.sqrt(Math.sin(Math.PI * THREE.MathUtils.clamp(k.swing * 0.92, 0, 1))) : fl;     // (high through the step, straight down onto the heel)
                 if (_gv.y < lift) { _gv.y = lift; twoBoneIK(i ? B.ThighR : B.ThighL, i ? B.ShinR : B.ShinL, foot, _ikG.copy(_gv), sc); }
             }
         }
