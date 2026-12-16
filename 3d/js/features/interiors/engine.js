@@ -358,7 +358,7 @@ export function coverBox(cam, x, y0, y1, z) {
 // along a wall never starts it (she doesn't face it). Never by a door (the way out stays straight ahead), never while the
 // player is looking round (the rig only takes an auto yaw while the look is idle). ?wallease=0 = before (pictures).
 export const WALLEASE = { on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("wallease") !== "0",
-    on_: 1.0, off: 1.5, stay: 1.6, still: 0.6, turn: 0.62, k: 1.1, door: 1.8 };
+    on_: 1.0, off: 1.5, stay: 1.6, still: 0.6, turn: 0.62, k: 1.1, door: 1.8, after: 90 };
 const WV = new THREE.Vector3(), WD = new THREE.Vector3();
 // the camera clip also looks from her chest (this far under the rig's pivot) to the lens
 const CHEST_DROP = 0.4, CHEST_NEAR = 1.0, NO_OPEN = {};
@@ -1348,6 +1348,7 @@ export class Room {
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
         const shot = this.useFrame(snap ? 0 : dt);
+        if (shot || this.data.sitting || (this.useShot && this.useShot.t > 0)) this.shotF = ctx.frames;
         const who = this.active && this.active.who && this.byId[this.active.who];
         const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
@@ -1410,7 +1411,9 @@ export class Room {
             if (Math.hypot(L.x - W.x, L.z - W.z) > WALLEASE.stay || dPlane > WALLEASE.off) W.on = false;
             return W.on ? { yaw: W.yaw, k: WALLEASE.k } : null;
         }
-        if (snap || Math.hypot(this.vel.x, this.vel.z) > WALLEASE.still) return null;
+        // (never in a use shot's wake: at the jukebox she stands facing the wall — the shot letting go glides the lens back,
+        //  and a turn on top of that read as a snap; roomuse)
+        if (snap || Math.hypot(this.vel.x, this.vel.z) > WALLEASE.still || ctx.frames - (this.shotF || -1e9) < WALLEASE.after) return null;
         const ry = this.lulu.obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
         const ahead = this.wallAhead(L, fx, fz, WALLEASE.on_ + 0.4);
         if (ahead > WALLEASE.on_) return null;
