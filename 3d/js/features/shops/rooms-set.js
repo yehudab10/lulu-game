@@ -67,6 +67,7 @@ export function dressShopRoom(rt, kind, R) {
     TABLES.forEach(([x, z], k) => { D.cluster("chairs" + k); for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); });
     if (!low) {
         for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9]]) {
+            D.cluster(pizza ? "chairs" + TABLES.findIndex(q => q[0] === x) : "bistro" + x);      // (with their own table's set)
             D.cyl(0.035, 0.11, pizza ? "#E53935" : "#FFFFFF", x - 0.12, 0.85, z - 0.08, { seg: 8 });
             D.cyl(0.035, 0.11, pizza ? "#F5F0E1" : "#C8B58E", x + 0.02, 0.85, z - 0.12, { seg: 8 });
             D.cyl(0.036, 0.02, "#B0BEC5", x - 0.12, 0.915, z - 0.08, { seg: 8 }); D.cyl(0.036, 0.02, "#B0BEC5", x + 0.02, 0.915, z - 0.12, { seg: 8 });
