@@ -55,12 +55,12 @@ async function body(t, guests) {
   for (const p of both) await p.game(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(99999), ctx.law._dbg.FORCE.quietCourt = true,
       window.__noBust = setInterval(() => { const L = ctx.law._dbg.L; if (L.chase && !window.__bustOk) L.chase.bust = 0; }, 10), true)`);
   await all(p => p.L(`import("./js/features/law/crew.js").then(m => { m.CREW_TUNE.waitCell = 3600; return true; })`));
-  const enter = async (p, town) => {
+  const enter = async (p, town, exitS = null) => {
     if (await p.game(`!!(ctx.town.active && ctx.town.id !== "${town}")`)) { await p.game(`(ctx.town.leave("quiet"), true)`); await p.frames(10); }
     await p.game(`(ctx.town.load("${town}"), true)`);
     if (!await p.until(`ctx.town.loaded("${town}")`, `${p.label}: ${town}'s models`, 120000)) return false;
     if (await p.game(`ctx.state !== "playing"`)) { await p.game(`(ctx.foot.active && ctx.foot.end && ctx.foot.end("test"), true)`); await p.until(`ctx.state === "playing"`, `${p.label}: back in the car`, 30000); }
-    await p.game(`ctx.town.enter({ town: "${town}", exitS: ctx.town.exitOf("${town}"), speed: 0 })`);
+    await p.game(`ctx.town.enter({ town: "${town}", exitS: ${exitS != null ? exitS : `ctx.town.exitOf("${town}")`}, speed: 0 })`);
     return p.until(`ctx.town.active && ctx.openworld.zone === "${town}"`, `${p.label}: in ${town}`, 40000);
   };
   const walk = async (p, dx) => {
@@ -104,7 +104,8 @@ async function body(t, guests) {
   const h1 = await coins(Hp), g1 = await coins(A);
   t.check(`the host paid exactly her bail (💰${fr.bail}: ${h0} → ${h1}), her wallet untouched (${g0} → ${g1})`, h0 - h1 === fr.bail && g1 === g0);
   await calm();
-  if (!await enter(Hp, "lakewood")) return;
+  // (back to HER copy of Lakewood — the lap repeats, and from Midwood the next Lakewood exit is another lap's)
+  if (!await enter(Hp, "lakewood", await A.game(`ctx.town.debug.S.exitS`))) return;
   }
 
   // ══ 2. SEE IT: her crime in town shows on my screen ══
@@ -126,6 +127,7 @@ async function body(t, guests) {
   await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-see.png") }).catch(() => { });
   await calm();
   t.check("her cop gone from my screen when he gives up", await Hp.until(`!ctx.crime.debug.show.cops().length`, "host: cop puppet gone", 30000));
+  await A.until(`!ctx.foot.debug.F.chase`, "guest: her cop has walked off", 30000);
   }
 
   // ══ 3. THE LOOKOUT ══
@@ -142,7 +144,8 @@ async function body(t, guests) {
     && await A.game(`ctx.crime.debug.log.some(e => e.ev === "covered")`));
   t.check("…my screen hears my own whistle (the moment)", await Hp.until(`window.__fm.some(e => e.code === 5)`, "host: the whistle", 20000));
   t.check("past that, the law's own rules: a ⚠️ look", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "warn");
-  t.check("…then her chase", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "chase");
+  const third = await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`);
+  t.check("…then her chase", third === "chase", JSON.stringify({ third, log: await A.game(`ctx.crime.debug.log.slice(-3)`), chase: await A.game(`(c => c && { giveUp: c.giveUp, t: c.t })(ctx.foot.debug.F.chase)`), law: await A.game(`({ c: !!ctx.law.chasing, f: !!ctx.law.fugitive, w: ctx.law.wanted })`) }));
   if (!await Hp.until(`ctx.foot.chasing`, "host (the lookout): in the chase too", 30000)) return;
   t.check("…on my own charge (KEEPING LOOKOUT)", await g(`(ctx.foot.debug.F.chase.charges || []).includes("KEEPING LOOKOUT")`));
   for (const p of both) if (!await p.until(`!!${CR}.current() && ${CR}.current().mates.length === 1`, `${p.label}: partners (one wanted level)`, 60000)) return;
@@ -152,6 +155,10 @@ async function body(t, guests) {
   await g(`(() => { const F = ctx.foot.debug.F; ctx.foot.dropChase(); return ctx.law.arrest(["SERIAL JAYWALKING", "KEEPING LOOKOUT"], { onFoot: true, x: F.pos.x, z: F.pos.z, h: ctx.foot.facing || 0 }); })()`);
   await A.frames(10);
   await A.game(`(ctx.foot.dropChase(), ctx.law.arrest(["SERIAL JAYWALKING"], { skipCinematic: true }))`);
+  if (await Hp.until(`(${CR}.debug.escorts().arrest || []).includes(${GU})`, "host: she's beside me in the arrest scene", 30000)) {
+    await Hp.frames(40);
+    await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-arrest.png") }).catch(() => { });
+  }
   const okCells = await Promise.all([talk(Hp, CELL, "host: arrest → precinct → the cell"), talk(A, CELL, "guest: booked → the cell")]);
   if (!okCells.every(Boolean)) return;
   const esc = await g(`[...window.__esc]`);
@@ -161,5 +168,5 @@ async function body(t, guests) {
   if (!await Hp.until(`${CR}.debug.cell().includes(${GU})`, "host: my partner in the cell", 30000)) return;
   const hair = await Hp.until(`(m => !!m && m.key === "luluPerson_bouncy")(${CR}.debug.C.cell.mates.get(${GU}))`, "host: her salon hairdo in the cell", 60000);
   t.check("in the cell she wears HER salon hairdo (bouncy), not the plain sheitel", hair, await g(`(m => m && m.key)(${CR}.debug.C.cell.mates.get(${GU}))`));
-  await t.shot("cell-hair");
+  await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-cell.png") }).catch(() => { });
 }
