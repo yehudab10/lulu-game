@@ -53,7 +53,9 @@ export function wantsDeparture(G, opts) {
     // (from the title, the pause menu's Restart, or back home from inside the world — opts.home: features/onegame)
     if (!home.ready || (ctx.state !== "title" && !(opts && (opts.restart || opts.home))) || (opts && opts.quick)) return false;
     if (!ctx.enabled("world")) return false;
-    if ((ctx.party && ctx.party.active) || G.mode === "party") return false;
+    // (a group on her OWN run starts at home too — features/onegame home({ via: "group" }) from the title / a link:
+    //  ci/friends-stage2, "a group forms where the players are, never on the highway")
+    if (((ctx.party && ctx.party.active) && !(opts && opts.homeVia === "group")) || G.mode === "party") return false;
     if (!ctx.foot || typeof ctx.foot.start !== "function") return false;
     const s0 = opts && opts.s != null ? opts.s : 12;
     return s0 < 60;

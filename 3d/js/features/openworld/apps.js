@@ -29,9 +29,11 @@ function resultsHtml() {
     return `<div class="lp-card ow-head"><span class="lp-av">${G.emoji}</span><span class="lp-tx"><b>${CL.lastTitle}</b><small>${esc(G.name)}${g.cut ? " · ended early" : ""}</small></span></div>${best}
         <div class="ow-res">${CL.lastRows.map((r, i) => `<button class="btn lp-row${r.uid === E.me() ? " me" : ""}"><span class="rk">${medal[i] || i + 1}</span><span class="lp-tx"><b><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.hex};margin-right:6px"></i>${esc(r.name)}${r.uid === E.me() && r.uid !== "me" ? " (you)" : ""}</b><small>${esc(r.val)}</small></span></button>`).join("")}</div>
         ${row("owRematch", "🔁", "Rematch", `Play ${esc(G.name)} again, from here`)}
+        ${E.canGoBack() ? row("owGoBack", "↩️", "Back where I was", "Before the game lined you up here") : ""}
         ${row("owDone", "🌍", "Back to driving around", "Closes the phone")}`;
 }
 function wireResults(el, api) {
+    on(el, "#owGoBack", () => { api.close(); E.warpBack(); });
     on(el, "#owRematch", () => { const why = E.requestGame(E.CL.last.k); if (why) api.toast(why); else api.close(); });
     on(el, "#owDone", () => api.close());
 }

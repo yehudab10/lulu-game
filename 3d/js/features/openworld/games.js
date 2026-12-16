@@ -284,7 +284,193 @@ export const GAMES = {
         },
     },
 };
-export const ORDER = ["cnr", "pin", "kugel", "photo"];
+// ── THE OLD LOBBY GAMES, ON EVERYONE'S OWN RUN (ci/friends-stage2, roadmap 25 stage 2) ──────────────────────
+// 🏁 race · 🏡 road trip · 🪙 gelt dash · 🚓 cop tag used to throw the whole group into a separate "party run" on a
+// highway grid (hearts reset, the run's coins gone, home afterwards). Now they are games like the four above: they start
+// where the starter is (friends who opt in line up behind her), they play out in the real world on each player's own
+// run, and when they end everyone just carries on from there (📱 results: ↩️ back where I was, for anyone it moved).
+/** A finish ahead of the starter: on the highway a line `m` metres up the road (crossed = s past it); in town the
+ *  farthest sights / corners at least `minD` away. → { pins } | reason */
+function finishAhead(X, m, minD, name) {
+    if (X.inTown()) {
+        const pins = X.pins(minD, 3);
+        return pins.length ? { pins } : "Nowhere far enough to go from here — try another street 🏙️";
+    }
+    const p = X.ahead(m);
+    return p ? { pins: [Object.assign(p, { name, icon: "🏁" })] } : "Not from here — get on the road 🛣️";
+}
+/** Am I past finish p? (highway: her road metre crossed it; town: within 14 m) */
+const crossed = (X, me, p) => (p.s != null && !X.inTown() ? X.s() >= p.s - 1 : near(X.pos(me), p, 14));
+GAMES.race = {
+    id: "race", emoji: "🏁", name: "Race", blurb: "Line up behind whoever starts it · first to the finish", min: 2,
+    request(X) { return finishAhead(X, 1600, 220, "the finish line"); },
+    setup(g, req, rnd) {
+        if (g.ps.length < 2) return "A race needs a friend 👯";
+        const k = Math.floor(rnd() * Math.min(2, req.pins.length));
+        Object.assign(g, { pin: req.pins[k], dur: 300000, fin: {} });
+        return "";
+    },
+    event(g, uid, k, a, t) { return GAMES.pin.event(g, uid, k, a, t); },
+    tick(g, t, mem) { return GAMES.pin.tick(g, t, mem); },
+    play(g, me, t, X) {
+        if (t < g.t0 || X.L.fin || !crossed(X, me, g.pin)) return;
+        X.L.fin = true;
+        X.send("owf", g.n, Math.round(t));
+        const place = 1 + Object.keys(g.fin).filter(u => u !== me).length;
+        X.banner(`<b>🏁 ${place === 1 ? "YOU WIN!" : `${X.ord(place)}!`}</b><small>${fmtRace(t - g.t0)}</small>`, 2600);
+        X.fanfare(); X.burst();
+    },
+    hud(g, me, t, X) {
+        const rows = GAMES.pin.rows(g, X), mine = rows.findIndex(r => r.uid === me);
+        const done = g.fin[me] != null || X.L.fin;
+        const chip = done ? `🏁 Finished — <b>${X.ord(mine + 1)}</b> · waiting for the gang…` : `🏁 Race to <b>${esc(g.pin.name)}</b> · ${X.ord(mine + 1)} of ${rows.length}`;
+        return { chip, cls: done ? "gold" : "", to: done ? null : g.pin, rows, unit: r => (r.t != null ? "🏁 " + fmtRace(r.t) : r.d < 1e6 ? Math.round(r.d) + " m" : "") };
+    },
+    rows(g, X) { return GAMES.pin.rows(g, X); },
+    title(g, me, rows, X) {
+        if (!rows[0] || rows[0].t == null) return "🏁 Nobody finished!";
+        return rows[0].uid === me ? "🏆 You won the race!" : `🏁 ${esc(X.name(rows[0].uid))} won the race!`;
+    },
+};
+const TOGETHER_MS = 25000;          // a road trip counts as "together" when the last car is in within this of the first
+GAMES.trip = {
+    id: "trip", emoji: "🏡", name: "Road trip", blurb: "Drive there together · nobody gets left behind", min: 2, coop: true,
+    request(X) { return finishAhead(X, 2600, 260, "the meeting spot"); },
+    setup(g, req, rnd) {
+        if (g.ps.length < 2) return "A road trip needs a friend 👯";
+        Object.assign(g, { pin: Object.assign({}, req.pins[0], { icon: "🏡" }), dur: 420000, fin: {} });
+        return "";
+    },
+    event(g, uid, k, a, t) { return GAMES.pin.event(g, uid, k, a, t); },
+    tick(g, t, mem) {
+        const c = crew(g, mem), times = Object.values(g.fin), first = times.length ? Math.min(...times) : 0;
+        return (c.length && c.every(u => g.fin[u] != null)) || (first && t > first + 60000) || t > g.t0 + g.dur;
+    },
+    play(g, me, t, X) {
+        if (t < g.t0 || X.L.fin || !crossed(X, me, g.pin)) return;
+        X.L.fin = true;
+        X.send("owf", g.n, Math.round(t));
+        const n = Object.keys(g.fin).filter(u => u !== me).length;
+        X.banner(`<b>🏡 You made it!</b><small>${n ? `${n} already here` : "First in — wait for the others 👋"}</small>`, 2400);
+        X.burst();
+    },
+    hud(g, me, t, X) {
+        const rows = GAMES.trip.rows(g, X), done = g.fin[me] != null || X.L.fin;
+        // the spread: how far back the last car is from the first one still driving (keep the convoy together)
+        const ds = rows.filter(r => r.t == null && r.d < 1e6).map(r => r.d);
+        const spread = ds.length > 1 ? Math.round(Math.max(...ds) - Math.min(...ds)) : 0;
+        const chip = done ? `🏡 You're there · waiting for <b>${rows.filter(r => r.t == null).length}</b>…`
+            : `🏡 Road trip to <b>${esc(g.pin.name)}</b>${spread > 150 ? ` · the convoy's ${spread} m apart — wait up!` : " · stay together"}`;
+        return { chip, cls: done ? "green" : "", to: done ? null : g.pin, rows, unit: r => (r.t != null ? "🏡 here" : r.d < 1e6 ? Math.round(r.d) + " m" : "") };
+    },
+    rows(g, X) {
+        const rows = g.ps.map(u => ({ uid: u, t: g.fin[u] != null ? g.fin[u] - g.t0 : null, d: X ? dist(X.pos(u), g.pin) : 1e9 }));
+        rows.sort((a, b) => (a.t != null) !== (b.t != null) ? (a.t != null ? -1 : 1) : a.t != null ? a.t - b.t : a.d - b.d);
+        rows.forEach(r => { r.val = r.t != null ? `🏡 ${fmtRace(r.t)}` : "still on the road"; });
+        return rows;
+    },
+    together(g) { const ts = g.ps.map(u => g.fin[u]); return ts.every(x => x != null) && Math.max(...ts) - Math.min(...ts) <= TOGETHER_MS; },
+    winners(g) { return GAMES.trip.together(g) ? g.ps.slice() : []; },
+    title(g) { return GAMES.trip.together(g) ? "🏡 Everyone got there together!" : Object.keys(g.fin).length ? "🏡 Somebody got left behind…" : "🏡 Nobody made it — the GPS is sorry"; },
+};
+const GELT_N = 8, GELT_R = 4.5;
+GAMES.dash = {
+    id: "dash", emoji: "🪙", name: "Gelt dash", blurb: "Golden gelt all around · grab the most in 90 s", min: 2,
+    request(X) {
+        const spots = X.scatter(GELT_N);
+        return spots.length >= 5 ? { spots } : "Not enough road around here for the gelt 🤷";
+    },
+    setup(g, req) {
+        if (g.ps.length < 2) return "A gelt dash needs a friend 👯";
+        Object.assign(g, { spots: req.spots.slice(0, GELT_N), got: {}, dur: 90000 });
+        return "";
+    },
+    event(g, uid, k, a) {
+        const i = a[1] | 0;
+        if (k !== "owc" || !g.spots[i] || g.got[i] != null) return false;
+        g.got[i] = uid;
+        return true;
+    },
+    tick(g, t, mem) { return Object.keys(g.got).length >= g.spots.length || t > g.t0 + g.dur || !crew(g, mem).length; },
+    play(g, me, t, X) {
+        if (t < g.t0) return;
+        const p = X.pos(me);
+        g.spots.forEach((s, i) => {
+            if (g.got[i] != null || X.L.claimed[i] || !near(p, s, GELT_R)) return;
+            X.L.claimed[i] = true;
+            X.send("owc", g.n, i);
+            X.coin(s);
+        });
+    },
+    hud(g, me, t, X) {
+        const left = g.spots.filter((s, i) => g.got[i] == null && !X.L.claimed[i]);
+        let to = null, best = Infinity;
+        const p = X.pos(me);
+        for (const s of left) { const d = dist(p, s); if (d < best) { best = d; to = s; } }
+        const mine = GAMES.dash.rows(g).find(r => r.uid === me);
+        const chip = `🪙 Gelt dash · you've got <b>${mine ? mine.n : 0}</b> · ${left.length} left · ${fmtT(g.t0 + g.dur - t)}`;
+        return { chip, cls: "gold", to, rows: GAMES.dash.rows(g), unit: r => r.val };
+    },
+    rows(g) {
+        const rows = g.ps.map(u => ({ uid: u, n: Object.values(g.got).filter(x => x === u).length }));
+        rows.sort((a, b) => b.n - a.n);
+        rows.forEach(r => { r.val = `🪙 ${r.n}`; });
+        return rows;
+    },
+    winners(g) { const r = GAMES.dash.rows(g); return r.length && r[0].n && !(r[1] && r[1].n === r[0].n) ? [r[0].uid] : []; },
+    title(g, me, rows, X) {
+        if (!rows[0] || !rows[0].n) return "🪙 Nobody grabbed any gelt!";
+        if (rows[1] && rows[1].n === rows[0].n) return `🪙 A tie — ${rows[0].n} each!`;
+        return rows[0].uid === me ? `🪙 You grabbed the most gelt (${rows[0].n})!` : `🪙 ${esc(X.name(rows[0].uid))} grabbed the most gelt!`;
+    },
+};
+GAMES.tag = {
+    id: "tag", emoji: "🚓", name: "Cop tag", blurb: "One cop · bump someone and THEY'RE the cop · least time as cop wins", min: 2,
+    request() { return { pins: [] }; },
+    setup(g, req, rnd) {
+        if (g.ps.length < 2) return "Cop tag needs a friend 👯";
+        Object.assign(g, { it: g.ps[Math.floor(rnd() * g.ps.length)], itN: 0, since: g.t0, held: {}, guard: g.t0 + 3000, dur: 120000, fuse: g.t0 + 120000, by: null });
+        return "";
+    },
+    event(g, uid, k, a, t) { return k === "owt" && GAMES.kugel.event(g, uid, "owk", a, t); },
+    tick(g, t, mem) {
+        const r = GAMES.kugel.tick(g, t, mem);
+        if (r === true) delete g.loser;            // (time's up: nobody "blew up" — the least time as the cop wins)
+        return r;
+    },
+    play(g, me, t, X) {
+        if (me !== g.it || t < g.guard || t >= g.fuse || X.L.passed === g.itN) return;
+        for (const u of g.ps) {
+            if (u === me || !X.touching(u)) continue;
+            X.L.passed = g.itN;
+            X.send("owt", g.n, g.itN, u);
+            X.siren();
+            break;
+        }
+    },
+    hud(g, me, t, X) {
+        let chip, cls = "cop", to = null;
+        const left = fmtT(g.fuse - t);
+        if (g.it === me) {
+            chip = t < g.guard ? `🚓 You're the COP! (lights warming up…) · ${left}` : `🚓 You're the COP — bump someone! · ${left}`;
+            let best = Infinity; for (const u of g.ps) { if (u === me) continue; const d = dist(X.pos(u), X.pos(me)); if (d < best) { best = d; to = X.pos(u); } }
+        } else { chip = `🚓 <b>${esc(X.name(g.it))}</b> is the cop — run! · ${left}`; cls = ""; to = X.pos(g.it); }
+        return { chip, cls, to, rows: GAMES.tag.rows(g, X, t), unit: r => r.val };
+    },
+    rows(g, X, tNow) {
+        const rows = GAMES.kugel.rows(g, X, tNow);
+        rows.forEach(r => { r.val = `🚓 ${Math.round(r.ms / 1000)} s`; r.out = false; });
+        return rows;
+    },
+    winners(g) { const r = GAMES.tag.rows(g); return r.length ? [r[0].uid] : []; },
+    title(g, me, rows, X) {
+        return rows[0] && rows[0].uid === me ? "🚓 You were the cop the least — you win!" : `🚓 ${esc(X.name(rows[0] ? rows[0].uid : ""))} was the cop the least!`;
+    },
+};
+export const ORDER = ["cnr", "pin", "kugel", "photo", "race", "trip", "dash", "tag"];
+/** The games a friend on an OLDER copy of the game doesn't know (they'd see a game with no rules): they need
+ *  everyone in the group to be on this version (openworld publishes x.g2 = 1). */
+export const NEW_GAMES = new Set(["race", "trip", "dash", "tag"]);
 /** Winners of a finished game: [uid…]. */
 export function winners(g) {
     const G = GAMES[g.k];
