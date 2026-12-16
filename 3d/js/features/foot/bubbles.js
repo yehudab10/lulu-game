@@ -125,10 +125,13 @@ export function updateBubbles(dt, camera) {
         b.el.style.display = "";
         // (kept whole on the screen: a speaker near the edge of a phone held upright had half her line cut off — the
         //  bubble's own half-width, measured once it's shown; ci/sweep-phone)
-        const hw = b.hw || (b.hw = b.el.offsetWidth / 2) || 70, m = Math.min(hw + 8, W / 2);
+        //  (re-measured twice a second — ci/polish5: a first-frame size can be stale, a web font landing late — and the tail's
+        //  reach along the edge is measured from it)
+        if (!(clock - (b.mt || -9) < 0.5)) { b.mt = clock; b.hw = b.el.offsetWidth / 2; b.bh = b.el.offsetHeight; }
+        const hw = b.hw || 70, m = Math.min(hw + 8, W / 2);
         const x = Math.max(m, Math.min(W - m, (_v.x * 0.5 + 0.5) * W));
         // (never over the road sign at the top — ci/exitsign: a bubble under it is nudged down, the sign never moves; ci/cardoors)
-        const S = sign(), bh = b.bh || (b.bh = b.el.offsetHeight) || 40;
+        const S = sign(), bh = b.bh || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
         const sy = Math.max(60, top, (-_v.y * 0.5 + 0.5) * H);
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
