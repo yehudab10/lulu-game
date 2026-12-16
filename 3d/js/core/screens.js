@@ -28,7 +28,7 @@
 //
 // Tests (and anything else) can reach a tucked-away item with
 // openMenuItem("title", id) / revealMenuItem(menu, re) — both on window.__lulu3d.
-import { ctx, registerState, setState, addMenuItem, menuItems, emit, on } from "./ctx.js";
+import { ctx, registerState, setState, addMenuItem, menuItems, emit, on, css } from "./ctx.js";
 import { save3d, saveSoon, shared, wallet } from "./save.js";
 import { cam } from "./camera.js";
 import { canSkip, skipNow } from "./skip.js";
@@ -315,21 +315,107 @@ export function setControlRow(action, label, after = null) {
     const j = after ? ROWS.findIndex(r => r[0] === after) : -1;
     ROWS.splice(j >= 0 ? j + 1 : ROWS.length, 0, [action, label]);
 }
-export function controlsHtml() {
-    const pad = input.padConnected ? input.padKind : "ps";
-    const G1 = glyphSet(pad), K = glyphSet("keyboard");
-    const g = a => `<span class="glyph">${G1[a] || "—"}</span>`, k = a => `<span class="glyph k">${K[a] || "—"}</span>`;
-    return `<div class="controls ctl3">
-        <div class="hdr">ACTION</div><div class="hdr">🎮 ${pad === "ps" ? "PLAYSTATION" : pad === "nintendo" ? "SWITCH" : "XBOX"}</div><div class="hdr">⌨️ KEYBOARD</div>
-        ${ROWS.map(([a, t]) => `<div>${t}</div><div>${g(a)}</div><div>${k(a)}</div>`).join("")}
-    </div>`;
+// lookpass4 (2026-12-16): the button guide was a 3-column wall of text (labels wrapping to four lines on a phone). Now ONE
+// device at a time — tabs Touch · Controller · Keyboard, opening on the one she's holding — rows grouped Driving / On foot
+// / Anywhere, each a drawn button + a short name (a feature's long note stays as hidden text); a touch phone gets a
+// PICTURE of its two layouts instead of rows. Same rows, same bindings: nothing about play changes.
+const GROUPS = [
+    ["drive", "Driving", ["steer", "gas", "brake", "handbrake", "boost", "honk", "camera", "fire", "item", "radio", "bail", "rideAct"]],
+    ["foot", "On foot", ["interact", "footMove", "jump", "freeLook", "recentre", "lookBack"]],
+    ["any", "Anywhere", null],
+];
+const vhEsc = t => esc(t);
+/** A row's name on screen: short; the rest of a long label stays as hidden text (searchable, read aloud). */
+function shortLabel(t, group) {
+    let s = String(t).replace(/^[^\p{L}\p{N}]+/u, "");
+    if (group === "foot") s = s.replace(/^On foot:\s*/i, "");
+    let vis = s.replace(/\s*\(.*?\)\s*/g, " ").trim();
+    if (vis.length > 22 && vis.includes(" · ")) vis = vis.slice(0, vis.indexOf(" · "));
+    if (vis.length > 24 && vis.includes(" / ")) vis = vis.slice(0, vis.indexOf(" / "));
+    vis = vis.charAt(0).toUpperCase() + vis.slice(1);
+    return vis === s ? esc(vis) : `${esc(vis)}<span class="ic-vh"> — ${vhEsc(t)}</span>`;
 }
+function groupedRows() {
+    const used = new Set(), out = [];
+    for (const [id, name, list] of GROUPS) {
+        const rows = list ? ROWS.filter(r => list.includes(r[0])) : ROWS.filter(r => !used.has(r[0]));
+        rows.forEach(r => used.add(r[0]));
+        if (rows.length) out.push({ id, name, rows });
+    }
+    return out;
+}
+/** The guide for one device: "pad" (the connected pad's family, else PlayStation) or "keyboard". */
+export function controlsHtml(dev = "pad") {
+    const kind = dev === "keyboard" ? "keyboard" : input.padConnected ? input.padKind : "ps";
+    const G = glyphSet(kind);
+    return `<div class="ctl4" data-dev="${dev}">${groupedRows().map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
+        <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a] || "—"}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
+}
+/** The touch screen's two layouts, drawn (the real controls' colours + words). */
+function touchHtml() {
+    const W = 300, H = 150;
+    const phone = (title, body) => `<figure class="ctl-ph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
+        <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="18" fill="#7FC8F8" stroke="#2b1b2e" stroke-width="3"/>
+        <path d="M5 92 L${W - 5} 92 L${W - 5} ${H - 18} Q${W - 5} ${H - 5} ${W - 18} ${H - 5} L18 ${H - 5} Q5 ${H - 5} 5 ${H - 18} Z" fill="#8BC34A" opacity=".55"/>
+        <g fill="#fff" stroke="#2b1b2e" stroke-width="1.5"><rect x="14" y="12" width="40" height="13" rx="6.5"/><rect x="58" y="12" width="30" height="13" rx="6.5"/><rect x="${W - 34}" y="10" width="20" height="18" rx="6"/></g>
+        <g fill="#E91E63"><circle cx="22" cy="18.5" r="3"/><circle cx="31" cy="18.5" r="3"/><circle cx="40" cy="18.5" r="3"/></g><circle cx="65" cy="18.5" r="3.4" fill="#F6C344"/>
+        ${body}</svg><figcaption>${title}</figcaption></figure>`;
+    const lab = (x, y, t, c = "#fff") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="9" font-weight="800" fill="${c}" letter-spacing=".04em">${t}</text>`;
+    const btn = (x, y, r, fill, t) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#2b1b2e" stroke-width="2"/>${lab(x, y + 3, t)}`;
+    const stick = (t) => `<circle cx="44" cy="106" r="28" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="106" r="12" fill="#FF8FBF" stroke="#2b1b2e" stroke-width="2"/>${lab(44, 145, t, "#2b1b2e")}`;
+    const car = `<path d="M128 112 q22 -26 44 0 l4 10 h-52 z" fill="#E91E63" stroke="#2b1b2e" stroke-width="2"/><circle cx="136" cy="123" r="5" fill="#2b1b2e"/><circle cx="164" cy="123" r="5" fill="#2b1b2e"/>`;
+    const girl = `<circle cx="150" cy="96" r="7" fill="#8D5524" stroke="#2b1b2e" stroke-width="2"/><path d="M142 104 h16 l3 22 h-22 z" fill="#4FC3F7" stroke="#2b1b2e" stroke-width="2"/>`;
+    const drive = phone("Driving", car + stick("STEER")
+        + `<rect x="${W - 58}" y="86" width="44" height="52" rx="12" fill="#43A047" stroke="#2b1b2e" stroke-width="2"/>${lab(W - 36, 116, "GAS")}`
+        + `<rect x="${W - 106}" y="98" width="42" height="40" rx="12" fill="#FB8C00" stroke="#2b1b2e" stroke-width="2"/>${lab(W - 85, 121, "REVERSE")}`
+        + btn(W - 28, 46, 13, "#5d4a60", "CAM") + btn(W - 62, 52, 13, "#5d4a60", "HONK") + btn(W - 96, 58, 13, "#5d4a60", "NITRO"));
+    const foot = phone("On foot", girl + stick("WALK")
+        + btn(W - 34, 114, 20, "#E91E63", "JUMP") + btn(W - 78, 124, 14, "#00897B", "ROLL") + btn(W - 36, 68, 18, "#43A047", "HAND") + btn(W - 80, 80, 16, "#5d4a60", "EMOTE"));
+    return `<div class="ctl-touch">${drive}${foot}</div>
+        <ul class="ctl-tips"><li>${icon("hand")}<span>Drag on the picture to look around</span></li><li>${icon("phone")}<span>Your phone is top right</span></li></ul>`;
+}
+let ctlTab = null;
+const CTL_TABS = [["touch", "Touch", "hand"], ["pad", "Controller", "pad"], ["keyboard", "Keyboard", "text"]];
 export function showControls(back) {
-    H.showScreen(`<h2>🎮 Controls</h2>${controlsHtml()}
-        <p class="fine">PS5 DualSense, PS4, Xbox, Switch Pro and most Bluetooth/USB controllers work in Chrome, Edge, Safari and Firefox.
-        Menus: D-pad to move, ${glyph("confirm", "gamepad")} pick, ${glyph("back", "gamepad")} back, ${glyph("tabPrev", "gamepad")} ${glyph("tabNext", "gamepad")} tabs.</p>`,
-        [{ label: `Got it ${glyph("confirm")}`, action: () => back() }], { onBack: () => back(), wide: true, cls: "controls-card" });
+    if (!ctlTab) ctlTab = input.device === "touch" ? "touch" : input.device === "gamepad" || input.padConnected ? "pad" : "keyboard";
+    const tabs = `<div class="ctl-tabs" role="tablist">${CTL_TABS.map(([id, name, ic]) => `<button class="ctl-tab nav${id === ctlTab ? " on" : ""}" id="ctlTab_${id}" data-ct="${id}" role="tab">${icon(ic)}<span>${name}</span></button>`).join("")}</div>`;
+    const body = ctlTab === "touch" ? touchHtml() : controlsHtml(ctlTab);
+    const menus = ctlTab === "pad" ? `<p class="ctl-menus">Menus: ${glyph("confirm", "gamepad")} pick · ${glyph("back", "gamepad")} back · ${glyph("tabPrev", "gamepad")} ${glyph("tabNext", "gamepad")} tabs</p>` : "";
+    const go = d => { const k = CTL_TABS.findIndex(t => t[0] === ctlTab); ctlTab = CTL_TABS[(k + d + CTL_TABS.length) % CTL_TABS.length][0]; A.sfxMove(); showControls(back); };
+    const card = H.showScreen(`<h2>${icon("pad")} Controls</h2>${tabs}<div class="ctl-body">${body}</div>${menus}`,
+        [{ label: `Got it ${glyph("confirm")}`, action: () => { ctlTab = null; back(); } }], { onBack: () => { ctlTab = null; back(); }, onTab: go, wide: true, cls: "controls-card", focus: "ctlTab_" + ctlTab });
+    card.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { if (b.dataset.ct !== ctlTab) { ctlTab = b.dataset.ct; A.sfxMove(); showControls(back); } }));
 }
+css("controls-lp4", `
+#screenCard.controls-card { width: min(820px, 100%); }
+#screenCard.controls-card h2 { display: flex; align-items: center; justify-content: center; gap: 8px; } #screenCard.controls-card h2 .ic { width: 1.05em; height: 1.05em; }
+.ctl-tabs { display: flex; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+.ctl-tab { flex: 1 1 0; max-width: 200px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 14px;
+  font: 700 15px var(--font); background: rgba(43, 27, 46, .07); color: var(--ink); cursor: pointer; transition: transform .1s; }
+.ctl-tab .ic { width: 20px; height: 20px; } .ctl-tab.on { background: var(--ink); color: #fff; } .ctl-tab:active { transform: scale(.96); }
+.ctl-tab.focus { box-shadow: var(--ring); }
+.ctl-body { animation: ctlIn .2s cubic-bezier(.2, .8, .2, 1) both; text-align: left; }
+@keyframes ctlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ctl4 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ctl-g { background: #fff; border-radius: 18px; padding: 8px 10px 10px; box-shadow: 0 3px 0 rgba(43, 27, 46, .08), inset 0 0 0 1.5px rgba(43, 27, 46, .05); min-width: 0; }
+.ctl-g h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #6d5a70; display: flex; align-items: center; gap: 6px; }
+.ctl-g h3 .ic { width: 18px; height: 18px; }
+.ctl-rows { display: grid; gap: 5px; }
+.ctl-r { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; font-weight: 600; line-height: 1.15; }
+.ctl-r .glyph { flex: none; min-width: 34px; height: 26px; font-size: 12.5px; }
+.ctl-t { min-width: 0; overflow-wrap: anywhere; }
+.ctl-touch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ctl-ph { margin: 0; text-align: center; } .ctl-ph svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 0 rgba(43, 27, 46, .12)); }
+.ctl-ph figcaption { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.ctl-tips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; font-weight: 600; color: #6d5a70; }
+.ctl-tips li { display: inline-flex; align-items: center; gap: 6px; } .ctl-tips .ic { width: 18px; height: 18px; }
+.ctl-menus { text-align: center; font-size: 13px; color: #6d5a70; margin: 10px 0 0; }
+@media (max-width: 600px) { .ctl4 { grid-template-columns: 1fr; } .ctl-touch { grid-template-columns: 1fr; } .ctl-tab span { font-size: 14px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { #screenCard.controls-card h2 { font-size: 22px; margin: 0; } .ctl-tabs { margin: 4px 0 6px; } .ctl-tab { min-height: 40px; }
+  .ctl-r { font-size: 13px; min-height: 24px; } .ctl-r .glyph { height: 22px; min-width: 30px; } .ctl-g { padding: 6px 8px 8px; } .ctl-ph svg { max-height: 150px; } .ctl-tips { margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { .ctl-body { animation: none; } }
+body.tv .ctl-r { font-size: 20px; min-height: 40px; } body.tv .ctl-r .glyph { height: 34px; min-width: 46px; font-size: 18px; } body.tv .ctl-g h3 { font-size: 17px; } body.tv .ctl-tab { font: 700 22px var(--font); min-height: 60px; }
+`);
 
 // ── settings ─────────────────────────────────────────────────────────────
 const QUALITY = ["auto", "high", "medium", "low"];
