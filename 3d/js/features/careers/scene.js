@@ -165,6 +165,7 @@ function colorsFor(cast, st, dice) {
 function placeOf(t, corner) {
     let door = null;
     try { const hh = t.door && ctx.homes && ctx.homes.household && ctx.homes.household(t.door); if (hh && hh.door) door = hh.door; } catch (e) { /* */ }
+    if (!door && t.doorPt) door = t.doorPt;          // (a shop's door: the family's round — the shopkeeper steps out onto the pavement)
     let ox = 1, oz = 0, dist = 2;
     if (door) { ox = t.x - door.x; oz = t.z - door.z; dist = Math.hypot(ox, oz) || 1; ox /= dist; oz /= dist; }
     else door = { x: t.x - 2, z: t.z };

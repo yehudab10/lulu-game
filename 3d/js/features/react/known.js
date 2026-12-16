@@ -44,8 +44,6 @@ export const KNOWN = {
     // her look only: the mayor's NAME stays "The mayor" — react's mayor asks for a crooked favour, and Midwood's mayor's
     // name is a pun on a real one (cityhall/data.js › MIDWOOD_MAYOR); a corruption story never hangs on it (no real politics)
     mayor: { src: "cityhall/data.js › TOWNS.midwood.mayor (look; name withheld)", look: true, get: () => ({ name: "The mayor", at: TOWNS.midwood.name, colors: TOWNS.midwood.mayor.colors }) },
-    // a person nobody else has, at a place somebody else named
-    kvetchman: { src: "new (her paper: power/data.js › STORY.paper)", place: true, get: () => ({ name: "Yenta Kvetchman", at: STORY.paper }) },
 };
 export const TEXT = {
     sol: { src: "interiors/bar.js › bartender", file: "interiors/bar", name: "Sol" },
@@ -56,6 +54,8 @@ export const TEXT = {
     gabbai: { src: "shul/room.js › gabbai", file: "shul/room", name: "The gabbai" },
     rebbetzin: { src: "shul/room.js › rebb", file: "shul/room", name: "The rebbetzin" },
     drFeh: { src: "interiors/hospital.js › doctor", file: "interiors/hospital", name: "The doctor" },
+    // (she was react's own until careers' reporter gave her a desk: the Midwood Shmooze's newsroom, 2026-12-16)
+    kvetchman: { src: "careers/reporter.js › ROW.who (the Shmooze's newsroom)", file: "careers/reporter", name: "Yenta Kvetchman" },
 };
 
 /** Lay the existing records over the cast (once, at load) and give the walk-up figure their look. */

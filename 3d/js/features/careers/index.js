@@ -33,6 +33,13 @@ import { daWatchDebug } from "./dawatch.js";
 import { kollege } from "./kollege/index.js";
 import { sessionDebug } from "./session.js";
 import { bcbaDebug } from "./bcbawork.js";
+import { mafiaDebug } from "./mafia.js";
+import { tractorDebug } from "./tractor.js";
+import { crowsDebug } from "./crows.js";
+import { marketDebug } from "./market.js";
+import { guruDebug } from "./guru.js";
+import { advisorDebug } from "./advisor.js";
+import { reporterDebug } from "./reporter.js";
 import "./work.js";
 import "./apps.js";
 
@@ -49,6 +56,19 @@ on("boot", () => {
         cop: ["Internal Affairs. That envelope was marked.", "Taking a \"donation\" on duty? You're under arrest."],
         lulu: ["It was for the Kugel Fund!", "I was going to give it back. Eventually."],
         defense: "My client thought it was a thank-you card. A very thick thank-you card." });
+    // the family's round (roles/mafia.js): cartoon charges with their own court lines
+    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "RACKETEERING", name: "RACKETEERING (CARTOON)", weight: 3,
+        cop: ["Insurance? For a PICKLE SHOP? You're coming with me.", "Nice tracksuit. Turn around."],
+        lulu: ["It was a courtesy visit!", "I was selling herring. Mostly herring."],
+        defense: "My client is in the appetizing business. The appetizing business is very competitive." });
+    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "FRAUD (A", name: "FRAUD (A LITTLE)", weight: 2,
+        cop: ["The State Attorney would like a word. About pyramids.", "Essential Schmaltz™ does NOT cure everything, ma'am."],
+        lulu: ["It was a TRIANGLE of OPPORTUNITY!", "I gave everyone a free bagel!"],
+        defense: "My client believed in the Kvell Method™. Briefly. Like everyone." });
+    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "EXTORTION", name: "EXTORTION OF A BAKERY", weight: 3,
+        cop: ["You threatened the RUGELACH?", "The baker's very upset. So are the rugelach."],
+        lulu: ["I said it'd be a SHAME. That's not a threat. That's an opinion.", "I didn't touch the rugelach!"],
+        defense: "Your Honour, my client merely observed that the rugelach looked fragile." });
 });
 
 ctx.careers = {
@@ -64,7 +84,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, payCareer: EN.payCareer, addSp: EN.addSp,
+        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         side: { sides: EN.sides, of: EN.sideOf, due: EN.sideDue, pick: EN.pickSide, wait: EN.sideWait, rankName: EN.rankName },
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },
