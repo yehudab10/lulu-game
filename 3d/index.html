@@ -73,14 +73,35 @@
     </div>
 
     <!-- ── screens ──────────────────────────────────────────── -->
-    <div id="screen" class="screen">
+    <!-- (hidden until the first card: an empty card showed as a grey bar behind the loading screen — lookpass6) -->
+    <div id="screen" class="screen hidden">
         <div class="card" id="screenCard"></div>
     </div>
 
-    <div id="loading" class="screen">
-        <div class="card loading-card">
+    <!-- THE LOADING SCREEN (lookpass6 C): the title's own sky + logo over a drawn evening street, her car driving a road
+         that IS the progress bar; it fades into the title (hud.js › hideLoading). Plain HTML/CSS/SVG: it paints before
+         any script or font. -->
+    <div id="loading" class="screen ld">
+        <svg class="ld-street" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#6E3F72">
+                <path d="M0 300V170l60-40 60 40v-20h50v-30l55-38 55 38v100h40V150l70-50 70 50v20h40v-60h90v60l45-32 45 32v-10h60V120l65-46 65 46v60h50v-40l60-42 60 42v160z"/>
+            </g>
+            <g fill="#FFD98A" opacity=".9">
+                <rect x="40" y="200" width="16" height="18" rx="3"/><rect x="74" y="200" width="16" height="18" rx="3"/>
+                <rect x="200" y="170" width="16" height="18" rx="3"/><rect x="236" y="170" width="16" height="18" rx="3"/><rect x="236" y="214" width="16" height="18" rx="3"/>
+                <rect x="390" y="168" width="16" height="18" rx="3"/><rect x="428" y="200" width="16" height="18" rx="3"/>
+                <rect x="560" y="138" width="14" height="16" rx="3"/><rect x="590" y="138" width="14" height="16" rx="3"/><rect x="560" y="176" width="14" height="16" rx="3"/>
+                <rect x="760" y="150" width="16" height="18" rx="3"/><rect x="800" y="190" width="16" height="18" rx="3"/>
+                <rect x="1010" y="180" width="16" height="18" rx="3"/><rect x="1046" y="180" width="16" height="18" rx="3"/>
+            </g>
+            <rect y="262" width="1200" height="38" fill="#4A2A55"/>
+        </svg>
+        <div class="ld-mid">
             <div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>
-            <div class="loadbar"><div id="loadFill"></div></div>
+            <div class="ld-road" aria-hidden="true">
+                <div id="loadFill"></div><i class="ld-lane"></i>
+                <svg class="ld-car" viewBox="0 0 64 34"><path d="M6 22c0-5 3-8 9-9l8-6c2-1.5 4-2 7-2h9c3 0 5 1 7 3l5 5c7 1 10 4 10 9v3H6z" fill="#FF3D8B" stroke="#2b1b2e" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 9l-4 4h15l-3-5z" fill="#BEE7FF" stroke="#2b1b2e" stroke-width="2"/><circle cx="18" cy="26" r="6" fill="#2b1b2e"/><circle cx="18" cy="26" r="2.4" fill="#fff"/><circle cx="47" cy="26" r="6" fill="#2b1b2e"/><circle cx="47" cy="26" r="2.4" fill="#fff"/><path d="M9 17h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>
+            </div>
             <div id="loadText">Warming up the engine…</div>
         </div>
     </div>
