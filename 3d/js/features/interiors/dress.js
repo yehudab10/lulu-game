@@ -256,6 +256,49 @@ export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } =
     g.lineWidth = Math.max(4, w * 0.025); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
 }
 
+/** THE STREET seen from a shop's window / a door at street level (ci/lookpass3 — the walk-in shop's window read as a sky
+ *  poster): a strip of sky, the row of houses across the way (brick + siding, windows lit at night, doors up stoops, a
+ *  tree), a parked car, the road, the kerb, the pavement. Painted on `g` (w × h), by the hour. */
+export function streetView(g, w, h, hour) {
+    const night = hour != null && (hour >= 20 || hour < 5.5), dusk = hour != null && !night && (hour >= 17.5 || hour < 7);
+    const sky = g.createLinearGradient(0, 0, 0, h * 0.4);
+    if (night) { sky.addColorStop(0, "#0d1640"); sky.addColorStop(1, "#2b3a78"); }
+    else if (dusk) { sky.addColorStop(0, "#5b6fb8"); sky.addColorStop(1, "#f6b07e"); }
+    else { sky.addColorStop(0, "#7cc0f4"); sky.addColorStop(1, "#d6eeff"); }
+    g.fillStyle = sky; g.fillRect(0, 0, w, h * 0.4);
+    // the houses across the way: 3 fronts, alternating brick and siding, a roofline each
+    const yb = h * 0.7, fronts = [[0, 0.36, 0.14, "#A0522D"], [0.36, 0.33, 0.2, "#D9C9A8"], [0.69, 0.31, 0.1, "#8E4B32"]];
+    for (const [x0, ww, top, col] of fronts) {
+        const X = x0 * w, Wd = ww * w + 1, Y = top * h;
+        g.fillStyle = night ? "#2a2238" : col; g.fillRect(X, Y, Wd, yb - Y);
+        g.fillStyle = night ? "#1a1528" : "rgba(0,0,0,0.22)"; g.fillRect(X, Y, Wd, h * 0.025);                     // the cornice
+        // windows: two rows, lit at night
+        for (const ry of [0.24, 0.4]) for (let k = 0; k < 2; k++) {
+            const wx = X + Wd * (0.2 + k * 0.42), wy = (top + ry - 0.1) * h + h * 0.04;
+            if (wy > yb - h * 0.12) continue;
+            g.fillStyle = "#F3EEE2"; g.fillRect(wx - 3, wy - 3, Wd * 0.22 + 6, h * 0.08 + 6);
+            g.fillStyle = night ? ((wx * 7 + wy) % 3 > 1 ? "#ffd56a" : "#3a4570") : "#9FC3DF"; g.fillRect(wx, wy, Wd * 0.22, h * 0.08);
+        }
+        // a door up a stoop
+        const dx = X + Wd * 0.42;
+        g.fillStyle = night ? "#3b2a20" : "#5D4037"; g.fillRect(dx, yb - h * 0.13, Wd * 0.16, h * 0.13);
+        g.fillStyle = "#9E968A"; g.fillRect(dx - Wd * 0.04, yb - h * 0.02, Wd * 0.24, h * 0.02);
+    }
+    // a street tree
+    g.fillStyle = "#5D4037"; g.fillRect(w * 0.3, yb - h * 0.16, w * 0.025, h * 0.18);
+    g.fillStyle = night ? "#1e3a28" : "#4E8F3A"; g.beginPath(); g.ellipse(w * 0.31, yb - h * 0.2, w * 0.1, h * 0.09, 0, 0, 7); g.fill();
+    // the road + a parked car
+    g.fillStyle = night ? "#2b2b33" : "#5f6066"; g.fillRect(0, yb, w, h * 0.12);
+    const cx = w * 0.55, cy = yb + h * 0.03;
+    g.fillStyle = night ? "#5a2630" : "#C62828"; g.fillRect(cx, cy, w * 0.3, h * 0.055); g.fillRect(cx + w * 0.06, cy - h * 0.035, w * 0.17, h * 0.04);
+    g.fillStyle = "#9FC3DF"; g.fillRect(cx + w * 0.075, cy - h * 0.028, w * 0.065, h * 0.028); g.fillRect(cx + w * 0.15, cy - h * 0.028, w * 0.065, h * 0.028);
+    g.fillStyle = "#1d1d1d"; for (const k of [0.06, 0.24]) { g.beginPath(); g.arc(cx + w * k, cy + h * 0.06, h * 0.022, 0, 7); g.fill(); }
+    // the kerb + the pavement (this side)
+    g.fillStyle = "#9E968A"; g.fillRect(0, yb + h * 0.12, w, h * 0.02);
+    g.fillStyle = night ? "#6d6a64" : "#C4BDB1"; g.fillRect(0, yb + h * 0.14, w, h - yb - h * 0.14);
+    g.strokeStyle = "rgba(90,84,76,0.35)"; g.lineWidth = 2; for (let x = 0; x < w; x += w / 5) { g.beginPath(); g.moveTo(x, yb + h * 0.14); g.lineTo(x - w * 0.08, h); g.stroke(); }
+}
+
 /** Merge plain-coloured box meshes a room already built (rt.add-ed) into ONE vertex-coloured mesh, taking the originals out
  *  (a box-built room: ~100 boxes → one draw). `wall`: the merged mesh is the room's shell to the camera (never faded). */
 export function bakeBoxes(rt, list, wall = false) {

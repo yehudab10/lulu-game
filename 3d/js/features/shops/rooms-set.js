@@ -7,10 +7,13 @@
 // Room coordinates (rooms.js): back wall z = −3.6 (the counter at z ≈ −2.1, x −4.1 … 1.7; the menu board x −3 … 0.6),
 // the open side z = +3.6 (the door at x 3.2), side walls x = ±5; the tables at (−3.4, 1.2) (−0.8, 1.9) (1.6, 0.9), their
 // chairs 0.85 m either side.
-import { dresser, text, rrect } from "../interiors/dress.js";
+import { ctx } from "../../core/ctx.js";
+import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 
 export function dressShopRoom(rt, kind, R) {
     const D = dresser(rt), low = D.low, pizza = kind === "pizza";
+    let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
+    if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
     const W = 10, DEP = 7.2;
 
     // ── the wainscot: white subway tile with a red stripe (pizza) · warm beadboard (bakery) ──
@@ -60,11 +63,33 @@ export function dressShopRoom(rt, kind, R) {
     }
     for (const [x, z, r] of [[-1.2, -1.6, 2.6], [-3.55, -1.7, 1.2], [1.15, -1.7, 1.2], [-3.4, 1.2, 1.3], [-0.8, 1.9, 1.3], [1.6, 0.9, 1.3]]) D.pool(x, z, r);
 
-    // ── backs on the block chairs, shakers on two tables ──
+    // ── backs on the block chairs (pizza) · the bakery's café bistro sets: a marble top on a cast-iron foot, bentwood chairs
+    //    (rooms.js builds the pizza shop's tables; the bakery's are all here — ci/lookpass3) ──
     // (one cluster per TABLE: furniture-sized, so the room camera fades a set that stands right at the lens — one cluster
-    //  across the room was too big to ever fade; ci/lookpass3)
+    //  across the room was too big to ever fade)
     const TABLES = [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]];
-    TABLES.forEach(([x, z], k) => { D.cluster("chairs" + k); for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); });
+    if (pizza) TABLES.forEach(([x, z], k) => {
+        D.cluster("chairs" + k);
+        D.cyl(0.55, 0.06, "#8D6E63", x, 0.76, z, { seg: 18 }); D.cyl(0.06, 0.74, "#8D6E63", x, 0.37, z, { seg: 8 });
+        for (const sd of [-1, 1]) { D.box(0.42, 0.45, 0.42, R.chair, x + sd * 0.85, 0.23, z); D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); }
+    });
+    else {
+        const IRON = "#2B2B2B", MARBLE = "#EEEAE2", BENT = "#6B4426";
+        for (const [x, z] of TABLES) {
+            D.cluster("bistro" + x);
+            D.cyl(0.5, 0.045, MARBLE, x, 0.77, z, { seg: 20 }); D.cyl(0.505, 0.015, "#C9C2B6", x, 0.742, z, { seg: 20 });
+            D.cyl(0.035, 0.72, IRON, x, 0.38, z, { seg: 8 }); D.cyl(0.24, 0.03, IRON, x, 0.02, z, { seg: 12, r2: 0.28 });
+            for (const sd of [-1, 1]) {
+                const cx = x + sd * 0.85;
+                D.cyl(0.21, 0.04, BENT, cx, 0.46, z, { seg: 14 });
+                for (const [lx, lz] of [[0.14, 0.14], [-0.14, 0.14], [0.14, -0.14], [-0.14, -0.14]]) D.cyl(0.016, 0.45, BENT, cx + lx, 0.225, z + lz, { seg: 5 });
+                // the bentwood back: two uprights + a top rail + a middle rail, on the side away from the table
+                const bx = cx + sd * 0.19;
+                for (const bz of [-0.15, 0.15]) D.cyl(0.016, 0.5, BENT, bx, 0.72, z + bz, { seg: 5 });
+                D.box(0.035, 0.06, 0.34, BENT, bx, 0.96, z); D.box(0.025, 0.035, 0.3, BENT, bx, 0.74, z);
+            }
+        }
+    }
     if (!low) {
         for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9]]) {
             D.cluster(pizza ? "chairs" + TABLES.findIndex(q => q[0] === x) : "bistro" + x);      // (with their own table's set)
@@ -76,6 +101,76 @@ export function dressShopRoom(rt, kind, R) {
         D.cluster("counterEnd");
         if (pizza) for (let i = 0; i < 5; i++) D.box(0.46, 0.05, 0.46, i % 2 ? "#E8D4B0" : "#DCC39A", 1.32, 1.11 + i * 0.052, -2.12, { ry: (i % 3 - 1) * 0.06 });
         else { D.cyl(0.22, 0.12, "#8D5A2B", -3.75, 1.14, -2.1, { seg: 12, r2: 0.25 }); for (let i = 0; i < 5; i++) D.sph(0.07, "#D9973F", -3.75 + Math.cos(i * 1.3) * 0.11, 1.22, -2.1 + Math.sin(i * 1.3) * 0.11, { sy: 0.75 }); }
+    }
+
+    // ── the upper walls (ci/lookpass3: on a phone held upright the top half of the picture was bare wall) ──
+    // a cornice along both side walls (the back wall has its trim) + a high shelf of stock along the right wall
+    D.cluster("cornice", { wall: true, cast: false });
+    for (const sx of [-1, 1]) { D.box(0.1, 0.16, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.12), 2.88, 0); D.box(0.05, 0.05, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.1), 2.3, 0); }
+    // (three runs, each furniture-sized and NOT part of the wall: walked up to the right wall, the lens sat by the shelf and
+    //  its tins came out huge — a run there fades like any piece at the lens)
+    const SX = W / 2 - 0.2, SY = 2.48, seg = z => D.cluster("highShelf" + (z < -1.35 ? 0 : z < 0.15 ? 1 : 2), { cast: false });
+    for (const [z0, z1] of [[-3.0, -1.35], [-1.35, 0.15], [0.15, 1.6]]) {
+        seg((z0 + z1) / 2);
+        D.box(0.3, 0.04, z1 - z0 - 0.02, pizza ? "#6D4C41" : "#8D6E4F", SX, SY, (z0 + z1) / 2);
+        D.box(0.05, 0.22, 0.05, "#3E2723", W / 2 - 0.09, SY - 0.12, (z0 + z1) / 2);
+    }
+    // (each prop goes into the run it stands on: seg(z) before it)
+    if (!low) {
+        if (pizza) {
+            // tomato cans, olive-oil tins, a jar of peppers, two pizza peels on hooks below the shelf
+            for (let i = 0; i < 6; i++) { const z = -2.7 + i * 0.32; seg(z); D.cyl(0.07, 0.17, "#C62828", SX, SY + 0.105, z, { seg: 10 }); D.cyl(0.071, 0.06, "#F5F0E1", SX, SY + 0.1, z, { seg: 10 }); }
+            for (let i = 0; i < 3; i++) { const z = -0.6 + i * 0.36; seg(z); D.box(0.16, 0.3, 0.12, "#2E7D32", SX, SY + 0.17, z); D.box(0.161, 0.08, 0.121, "#F9A825", SX, SY + 0.2, z); D.cyl(0.02, 0.05, "#F9A825", SX, SY + 0.345, z, { seg: 6 }); }
+            for (let i = 0; i < 2; i++) { seg(0.6); D.cyl(0.08, 0.2, "#FBC02D", SX, SY + 0.12, 0.6 + i * 0.22, { seg: 10 }); }
+            for (const pz of [0.95, 1.35]) { seg(pz); D.box(0.02, 0.62, 0.26, "#C49A6C", W / 2 - 0.1, 1.95, pz); D.cyl(0.13, 0.02, "#C49A6C", W / 2 - 0.1, 2.32, pz, { seg: 12, rz: Math.PI / 2 }); }
+        } else {
+            // flour sacks, copper pots, glass jars of sprinkles + raisins
+            for (let i = 0; i < 3; i++) { const z = -2.65 + i * 0.42; seg(z); D.box(0.24, 0.32, 0.3, "#F3EEE2", SX, SY + 0.18, z); D.sph(0.13, "#F3EEE2", SX, SY + 0.32, z, { sy: 0.45 }); D.box(0.241, 0.06, 0.301, "#8D6E63", SX, SY + 0.12, z); }
+            for (let i = 0; i < 3; i++) { const z = -1.2 + i * 0.4; seg(z); D.cyl(0.12 - i * 0.015, 0.16, "#B5652A", SX, SY + 0.1, z, { seg: 12 }); D.box(0.2, 0.025, 0.03, "#B5652A", SX, SY + 0.17, z + 0.16); }
+            for (let i = 0; i < 3; i++) { const z = 0.25 + i * 0.3; seg(z); D.cyl(0.075, 0.2, ["#F48FB1", "#6D4C41", "#FFF59D"][i], SX, SY + 0.12, z, { seg: 10 }); D.cyl(0.08, 0.03, "#B0BEC5", SX, SY + 0.235, z, { seg: 10 }); }
+        }
+    }
+    // a window onto the street by the door, on the right wall: the hour's sky + the houses across the way, a white frame
+    const street = D.paint("streetWin", 300, 360, (g, w, h) => streetView(g, w, h, hour));
+    D.decal(street, 1.1, 1.35, W / 2 - 0.075, 1.62, 2.65, { ry: -Math.PI / 2, lit: true });
+    D.cluster("streetWinFrame", { wall: true, cast: false });
+    for (const dz of [-0.58, 0.58]) D.box(0.08, 1.5, 0.07, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65 + dz);
+    for (const dy of [-0.7, 0.7]) D.box(0.08, 0.07, 1.23, "#FAFAFA", W / 2 - 0.1, 1.62 + dy, 2.65);
+    D.box(0.05, 1.35, 0.04, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65); D.box(0.05, 0.04, 1.1, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65);
+    D.box(0.16, 0.05, 1.3, "#FAFAFA", W / 2 - 0.13, 0.92, 2.65);                       // the sill
+    // (the shop's gilt lettering faces the street: from inside, just its gold edge line along the glass)
+    D.decal(D.paint("winGold", 256, 32, (g, w, h) => { g.fillStyle = pizza ? "#E8B04A" : "#C9A15B"; g.fillRect(0, h * 0.35, w, h * 0.3); }), 1.0, 0.04, W / 2 - 0.07, 1.25, 2.65, { ry: -Math.PI / 2, lit: true });
+
+    if (!pizza) {
+        // ── the bread rack (back left): an open wooden frame, four shelves of loaves — challahs, round loaves, baguettes ──
+        D.cluster("breadRack");
+        const RX = -4.0, RZ = -DEP / 2 + 0.4, WOODR = "#7A5230";
+        for (const dx of [-0.78, 0.78]) for (const dz of [-0.22, 0.22]) D.box(0.05, 1.85, 0.05, WOODR, RX + dx, 0.925, RZ + dz);
+        for (let k = 0; k < 4; k++) {
+            const y = 0.22 + k * 0.44;
+            D.box(1.6, 0.03, 0.48, WOODR, RX, y, RZ);
+            if (low && k % 2) continue;
+            for (let i = 0; i < 5; i++) {
+                const x = RX - 0.6 + i * 0.3, kind2 = (i + k) % 3;
+                if (kind2 === 0) { for (let b = 0; b < 3; b++) D.sph(0.07, b % 2 ? "#C68B3E" : "#B5752F", x - 0.08 + b * 0.08, y + 0.07, RZ + (b % 2 ? 0.02 : -0.02), { sx: 0.9, sy: 0.6, sz: 1.5 }); }   // a challah, braided
+                else if (kind2 === 1) D.sph(0.12, "#A0632B", x, y + 0.06, RZ, { sy: 0.55 });                                                                     // a round loaf
+                else D.cyl(0.045, 0.26, "#D7A35A", x, y + 0.05, RZ, { seg: 8, rx: Math.PI / 2 });                                                             // a baguette
+            }
+        }
+        D.box(1.66, 0.04, 0.52, WOODR, RX, 1.86, RZ);
+        // ── the coffee station (back right, where the pizza shop has its soda fridge): a cabinet, a silver urn, cups ──
+        D.cluster("coffee");
+        const CX = 2.7, CZ = -DEP / 2 + 0.38;
+        D.box(0.86, 0.9, 0.58, "#6D4C41", CX, 0.45, CZ); D.box(0.9, 0.04, 0.62, "#D7CCC8", CX, 0.92, CZ);
+        D.box(0.4, 0.3, 0.02, "#5D4037", CX - 0.2, 0.5, CZ + 0.3); D.box(0.4, 0.3, 0.02, "#5D4037", CX + 0.2, 0.5, CZ + 0.3);
+        D.cyl(0.17, 0.46, "#B0BEC5", CX - 0.12, 1.17, CZ - 0.05, { seg: 14 }); D.sph(0.17, "#90A4AE", CX - 0.12, 1.4, CZ - 0.05, { sy: 0.35 });
+        D.cyl(0.03, 0.04, "#263238", CX - 0.12, 1.47, CZ - 0.05, { seg: 8 });
+        D.box(0.05, 0.05, 0.1, "#263238", CX - 0.12, 1.05, CZ + 0.15);
+        for (const sd of [-1, 1]) D.box(0.04, 0.1, 0.04, "#263238", CX - 0.12 + sd * 0.15, 1.1, CZ - 0.05);
+        for (let i = 0; i < 4; i++) D.cyl(0.045, 0.05, "#FFFFFF", CX + 0.25, 0.965 + i * 0.045, CZ, { seg: 10, r2: 0.035 });
+        D.box(0.16, 0.12, 0.1, "#E0E0E0", CX + 0.25, 1.0, CZ - 0.18);
+        const coffeeSign = D.paint("coffeeSign", 256, 120, (g, w, h) => { g.fillStyle = "#2E2420"; rrect(g, 0, 0, w, h, 14); g.fill(); text(g, "COFFEE", w / 2, h * 0.42, 40, "#FFE0B2"); text(g, "1 · pour your own", w / 2, h * 0.76, 22, "#BCAAA4", { weight: 600 }); });
+        D.decal(coffeeSign, 0.6, 0.28, CX, 1.75, -DEP / 2 + 0.02);
     }
 
     // ── the bare band above the tile: a lit sign right of the menu board + the wall of fame continued along the right wall ──
@@ -112,5 +207,8 @@ export function dressShopRoom(rt, kind, R) {
         text(g, pizza ? "COME IN · WE'RE HOT" : "COME IN · IT'S WARM", w / 2, h / 2 + 2, 30, "#9C8F86", { maxW: w * 0.84 });
     });
     D.decal(mat, 1.2, 0.72, 3.2, 0.014, 2.85, { rx: -Math.PI / 2 });
-    return D.finish();
+    const out = D.finish();
+    // (the high shelf's runs fade whenever the lens has them nearer than her — over the lens, its tins came out huge)
+    rt.set.scene.traverse(m => { if (m.isMesh && /^Dress_highShelf/.test(m.name)) m.userData.fadeNear = true; });
+    return out;
 }
