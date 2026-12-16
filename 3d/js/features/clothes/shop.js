@@ -165,7 +165,7 @@ function build(rt) {
     useThings(rt, box, cyl, col, M, R);
     // 🏛️ set-dressed (ci/roomdress): damask + wainscot, wall shelves, a print, a window, pendants, a rug — shop-set.js
     try { dressClothes(rt, R); } catch (e) { console.error("[clothes] dress", e); }
-    rt.every(9, 15, () => { const s = rt.byId.clerk; if (s && !rt.busy) rt.bubble(pick(R.look), s.p.obj, 2.4); });
+    rt.every(9, 15, () => { const s = rt.byId.clerk; if (s && !rt.busy && !cardOpen()) rt.bubble(pick(R.look), s.p.obj, 2.4); });      // (not over the room while she browses a card — lookpass4)
     setTimeout(() => { if (!rt.disposed) rt.bubble(HELLO(), clerk.p.obj, 3.2); }, 700);
     // (ci/shops3 — the shop kit: the bell on the door; tick: the clerk follows her, a word as she heads out)
     kit.bell();
@@ -205,7 +205,8 @@ const SHAPE = () => (innerWidth <= innerHeight ? 0 : innerHeight > 380 ? 1 : 2);
 const BROWSE_CAM = {
     get dist() { return [3.2, 5.2, 4.4][SHAPE()]; },
     get height() { return [2.2, 2.6, 4.8][SHAPE()]; },
-    get lookY() { return [-0.05, -1.5, -3.8][SHAPE()]; },       // (the small one: the card takes ¾ — from higher up, she sits in the strip above it)
+    get lookY() { return [-0.5, -1.5, -3.8][SHAPE()]; },       // (the small one: the card takes ¾ — from higher up, she sits in the strip above it)
+    clampX: 0.6,                                                // (the room keeps its lens off the side walls; here it may centre on her by a wall)
 };
 async function browse(rt, items, title, at = null) {
     let next = null, camWas = null;
@@ -214,7 +215,8 @@ async function browse(rt, items, title, at = null) {
     const desc = p => { const lt = limitedTag(p.id); return `<b>${p.brand}</b> · ${p.name}<br>${lt ? `<b>${lt.line}</b> ` : ""}${p.line}${lookTag(p)}`; };
     await rt.runMode({
         start() {
-            if (at) { rt.focusAt = new THREE.Vector3(at.x, at.y, at.z); camWas = rt.def; rt.def = Object.assign(Object.create(camWas), { cam: Object.defineProperties(Object.assign({}, camWas.cam), Object.getOwnPropertyDescriptors(BROWSE_CAM)) }); }
+            if (at) { const L = rt.lulu.obj.position; rt.focusAt = new THREE.Vector3(L.x + (at.x - L.x) * 0.3, at.y, L.z + (at.z - L.z) * 0.3);      // (mostly her, a little toward the rack: she's framed whole, mid-picture)
+                camWas = rt.def; rt.def = Object.assign(Object.create(camWas), { cam: Object.defineProperties(Object.assign({}, camWas.cam), Object.getOwnPropertyDescriptors(BROWSE_CAM)) }); }
             openCard({
                 title,
                 tiles: items.map(p => ({ id: p.id, dot: p.color, icon: garment(p), name: p.name, price: p.price, desc: () => desc(p),

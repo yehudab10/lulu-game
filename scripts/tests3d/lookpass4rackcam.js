@@ -1,7 +1,7 @@
 // 👗 LOOKPASS 4 › THE RACK, NOT THE DOLLHOUSE (ci/lookpass4-rackcam, 2026-12-16): with a clothes rack's card up, the room's
 // camera pulled out to a doll's-house view of the whole shop (upright: a tiny box over an empty beige half-screen). Now it
 // frames HER at the rack (clothes/shop.js: the room's own focus + a closer framing while the card is up, back after):
-//   at 390×844 / 844×390 / 667×375 — her head well above the card's top edge, at least ~half of her above it (a small
+//   at 390×844 / 844×390 / 667×375 — her whole, mid-picture (not cut by a screen edge), her head well above the card's top edge, at least ~half of her above it (a small
 //   phone on its side gives the card ¾ of the screen: there her head + shoulders above it), and she stands ≥ 12 % of the screen's height (it was 4 % upright); after Done the room's camera is the usual one again.
 const { make, W } = require("../lib/sweepplaces.js");
 module.exports = {
@@ -35,8 +35,13 @@ module.exports = {
           if (!await t.until(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null && c.getBoundingClientRect().height > 40); })()`, `${hot}: its card`, 8000)) continue;
           await t.frames(60);
           const f = await frame();
-          t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > 0 && f.x < f.W && f.head < f.cardTop - 10 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= (f.cardTop < h / 3 ? 0.2 : 0.45));
+          t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > f.W * 0.15 && f.x < f.W * 0.85 && f.head < f.cardTop - 10 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= (f.cardTop < h / 3 ? 0.2 : 0.45));
           await t.shot(`${hot}-${w}x${h}`);
+          if (hot === "rackA" && w === 390) {
+            // nobody's chatter bubble over the room while she browses (the clerk's patter waits) — 16 s of browsing
+            let most = 0, said = new Set(); for (let k = 0; k < 16; k++) { await t.frames(30); if (k < 3) continue; const L = await g(`(__interiors.room.bubbles ? __interiors.room.bubbles.list.filter(b => b.shown).map(b => String(b.text || b.shown).slice(0, 40)) : [])`); L.forEach(x => said.add(x)); most = Math.max(most, L.length); }
+            t.check(`${w}×${h} ${hot}: no chatter bubble pops over the room while the card is up (most at once: ${most} ${JSON.stringify([...said])})`, most === 0);
+          }
           for (let k = 0; k < 6 && await t.L(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null); })()`); k++) { await t.tap(1); await t.frames(6); }
           await t.until(`!(window.__interiors.room.mode)`, "the browse is over", 4000);
           await t.frames(20);
