@@ -4,7 +4,7 @@ A harsh look at the places she walks into: a stranger's house (knocked in + snea
 Midwood's pizza place + bakery, a walk-in shop (Avenue M Market), Brooklyn Kollege, the pet store, Lakewood City Hall, the
 bank, the shul (respectfully — camera only), the Lakewood pizza place, the TKA lobby + a hotel room. Upright 390×844 and
 sideways 844×390 (+ 667×375 for the chip), scale 1. STEP 1 was a ranked list of 12 with sheets; the coordinator OK'd all
-12 in three groups, each its own branch cut from main (c contains b — merged in so they land in order). (b) + (c) landed on main at 92594835.
+12 in three groups, each its own branch cut from main (c contains b — merged in so they land in order). (b) + (c) landed on main at 92594835; (a) the coordinator lands after its own local run (the CI full-suite run 49833836905 came back mostly cancelled jobs — unusable).
 
 ## The tour
 
@@ -34,6 +34,8 @@ as she arrives, after a few steps, and looking back at the door, in both shapes.
 
 ## Left / known
 
+- OPEN (spotted by lookpass4, not checked by lookpass3): a light-blue strip across the top of the clothes shop at
+  667×375. Not known whether it's real — lookpass3's tour never shot the clothes shop at that size; start by shooting it.
 - OPEN: upright, the first frame in the realtor, the Kollege, the pet store and the phone store shows the back of her
   head (the camera starts close behind her, not looking into the room the way a house's first frame now does — item 2).
 - Dina's room door at Ima's is a flat pink slab — left alone on purpose (Dina's things get nothing new).
