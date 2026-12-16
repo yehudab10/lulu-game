@@ -57,8 +57,9 @@ function pigeonGeometry() {
     // eyes: two dark specks
     for (const sx of [-1, 1]) { const e0 = [sx * 0.047, 0.232, 0.15], e1 = [sx * 0.047, 0.222, 0.158], e2 = [sx * 0.047, 0.222, 0.142]; tri(e0, sx > 0 ? e1 : e2, sx > 0 ? e2 : e1, [0.15, 0.12, 0.12]); }
     // the tail: a fanned wedge with a dark tip band
-    const tl0 = [-0.04, 0.115, -0.14], tr0 = [0.04, 0.115, -0.14], tl1 = [-0.075, 0.1, -0.3], tr1 = [0.075, 0.1, -0.3], tlu = [-0.04, 0.095, -0.14], tru = [0.04, 0.095, -0.14];
-    const tailCol = q => q[2] < -0.255 ? BAR : DARK;
+    // (narrow, low and angled DOWN toward the pavement — up and wide, with the wing tips it read as one flat plate)
+    const tl0 = [-0.03, 0.1, -0.14], tr0 = [0.03, 0.1, -0.14], tl1 = [-0.048, 0.055, -0.27], tr1 = [0.048, 0.055, -0.27], tlu = [-0.03, 0.084, -0.14], tru = [0.03, 0.084, -0.14];
+    const tailCol = q => q[2] < -0.235 ? BAR : DARK;
     tri(tl0, tl1, tr1, tailCol); tri(tl0, tr1, tr0, tailCol); tri(tlu, tr1, tl1, tailCol); tri(tlu, tru, tr1, tailCol);
     // legs: little pink prisms
     for (const sx of [-1, 1]) {
@@ -97,7 +98,8 @@ function ensureMesh() {
         sh.uniforms.uTime = PG.uTime;
         sh.vertexShader = "attribute float aWing; attribute vec3 iFlap; uniform float uTime;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
             float wing = step(0.02, aWing);
-            transformed.x *= mix(1.0, 0.25, iFlap.z * wing);      // (folded: the tips just past the body's sides)
+            transformed.x *= mix(1.0, 0.18, iFlap.z * wing);      // (folded: the tips inside the body's outline from above)
+            transformed.y -= 0.012 * iFlap.z * wing;
             transformed.y += aWing * (sin(uTime * 24.0 + iFlap.y) * 0.3 * iFlap.x - iFlap.z * 0.03);`);
     };
     mat.customProgramCacheKey = () => "lifePigeon2";
