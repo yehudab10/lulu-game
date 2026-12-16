@@ -160,7 +160,7 @@ module.exports = {
     await t.click(/Settings/);
     t.check("controls live inside Settings", await t.L(`!!document.getElementById("set_controls")`));
     await t.click(/Button guide/);
-    t.check("…the button guide opens", await t.L(`/ACTION/.test(document.querySelector("#screenCard .controls").textContent)`));
+    t.check("…the button guide opens", await t.L(`!!document.querySelector("#screenCard.controls-card .ctl-tabs") && !!document.querySelector("#screenCard .ctl4, #screenCard .ctl-touch")`));      // (lookpass4: tabs + a page of controls, not the old ACTION table)
     await t.tap(1);
     t.check("○ → back in Settings on the guide row", await focusId() === "set_controls");
     await t.tap(1);
