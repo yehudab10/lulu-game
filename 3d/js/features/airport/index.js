@@ -401,6 +401,7 @@ ctx.airport = {
         placeAt(s, { force = false, rebuild = true } = {}) {
             const E = findSpot(Math.round(s), { force });
             if (E == null) return null;
+            S.search = null;        // (a run's search still going — slow machines — would re-plan it elsewhere a few frames later)
             plan(E);
             if (rebuild) rebuildChunks();
             return E;

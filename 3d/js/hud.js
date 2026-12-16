@@ -985,6 +985,22 @@ function dockPrompt(slot) {
     const st = document.getElementById("stickBase"), from = st && shownEl(st) ? st.getBoundingClientRect().right + 12 : 12;
     // (only where it fits between the WALK stick and ✋: a short landscape phone has ✋ mid-screen — the pill spilled over the
     //  stick, the layout then lifted it into the town's WELCOME banner — and there it keeps its own place)
+    // (lookpass4, driving on a phone on its side: the prompt's place is low, between the STEER stick and the column of
+    //  NITRO / HONK / CAM — a long one (the parking level's name, two lines) was wider than that gap, the layout lifted it
+    //  over the column and into the rest area's banner. It fits the gap instead: narrower, wrapping, a touch smaller.)
+    const drive = !hand && pill && b.classList.contains("touch") && !b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st);
+    const col = drive && [...document.querySelectorAll("#tBoost, #tHonk, #tCam, #tBrake")].filter(shownEl).map(e => e.getBoundingClientRect().left);
+    if (drive && col.length) {
+        const to = Math.min(...col) - 12, room = to - from;
+        if (room >= DOCK_MIN) {
+            pill.style.whiteSpace = "normal"; pill.style.fontSize = ""; pill.style.maxWidth = room + "px";
+            if (pill.offsetHeight > 64) pill.style.fontSize = "14px";
+            slot.style.left = Math.round(from + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
+            slot.style.bottom = Math.round(Math.max(8, innerHeight - st.getBoundingClientRect().bottom + 4)) + "px";
+            slot.dataset.dock = "drive";
+            return;
+        }
+    }
     if (!pill || !hand || !shownEl(hand) || hand.getBoundingClientRect().left - 10 - from < DOCK_MIN) {
         if (slot.dataset.dock) { slot.style.left = slot.style.right = slot.style.bottom = slot.style.transform = ""; if (pill) pill.style.maxWidth = pill.style.whiteSpace = pill.style.fontSize = ""; delete slot.dataset.dock; }
         return;
@@ -1019,9 +1035,16 @@ export function flash() {
 
 export function setLoading(frac, text) {
     el.loadFill.style.width = (frac * 100).toFixed(0) + "%";
+    el.loading.style.setProperty("--ld-p", `calc(29px + (100% - 58px) * ${Math.max(0, Math.min(1, frac)).toFixed(3)})`);   // (her car drives the road)
     if (text) el.loadText.textContent = text;
 }
-export function hideLoading() { el.loading.classList.add("hidden"); }
+/** The loading screen fades into the title (it was a hard cut). */
+export function hideLoading() {
+    const L = el.loading;
+    if (L.classList.contains("hidden") || L.classList.contains("out")) return;
+    L.classList.add("out");
+    setTimeout(() => L.classList.add("hidden"), 560);
+}
 
 // ── menus ──────────────────────────────────────────────────────────────
 // One screen at a time (title, pause, shop, scrapbook…). Navigation is SPATIAL:

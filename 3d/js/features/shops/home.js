@@ -11,6 +11,7 @@ import { SKIN_SHOP, inv, syncInv } from "../garage/data.js";
 import { equipSkin, owns } from "../garage/buy.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay } from "./card.js";
 import { GARAGE_LINES } from "./data.js";
+import { carPic } from "./carpic.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const ORDER = ["pink", "purple", "orange", "blue", "green", "red", "gold", "ninja"];
@@ -83,7 +84,7 @@ export function openGarage() {
         title: "🔑 My cars",
         head: () => n > 1 ? `Which one today? <small>(${n} in the garage)</small>` : GARAGE_LINES.one,
         tiles: ORDER.concat(Object.keys(SKIN_SHOP).filter(k => !ORDER.includes(k) && SKINS[k] && owns("car", k))).map(k => ({
-            id: k, name: SKINS[k].name, dot: SKINS[k].body, dotIcon: "car",
+            id: k, name: SKINS[k].name, dot: SKINS[k].body, dotIcon: "car", pic: carPic(k),
             state: () => (owns("car", k) ? (ctx.car.skinKey === k ? "placed" : "owned") : "na"),
             tag: () => (owns("car", k) ? (ctx.car.skinKey === k ? "✓ In the driveway" : away(k) ? `📍 ${away(k)}` : "Yours") : `🚗 ${SKIN_SHOP[k].price.toLocaleString("en-US")} 💰`),
             desc: () => (owns("car", k) ? `<i>${SKIN_SHOP[k].flavor}</i>` : SKIN_SHOP[k].where ? `At <b>${SKIN_SHOP[k].where}</b>.` : `At <b>Uncle Refael's Pre-Loved Cars</b> — Lakewood (Route 9) or Midwood (Coney Island Ave).`),

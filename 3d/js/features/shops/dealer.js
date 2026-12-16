@@ -27,6 +27,7 @@ import { LOT, LOT_GAP } from "./lot.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, cardFocus } from "./card.js";
 import { REFAEL, PASS_DEALER } from "./data.js";
+import { carPic } from "./carpic.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -173,7 +174,7 @@ const away = k => carAway(k);
 const awayLine = k => `Yours — but your <b>${SKINS[k].name}</b> isn't here: it's ${away(k)}. Go get it! <small>(📱 🗺️ Map)</small>`;
 function tiles() {
     return LOT.map(k => ({
-        id: k, name: SKINS[k].name, dot: SKINS[k].body, dotIcon: "car", price: SKIN_SHOP[k].price,
+        id: k, name: SKINS[k].name, dot: SKINS[k].body, dotIcon: "car", pic: carPic(k), price: SKIN_SHOP[k].price,
         state: () => (owns("car", k) ? (inv.selectedSkin === k ? "placed" : "owned") : "buy"),
         tag: () => (owns("car", k) ? (inv.selectedSkin === k ? "✓ Driving it" : "Yours") : ""),
         desc: () => owns("car", k) ? pick(REFAEL.owned) : "",
