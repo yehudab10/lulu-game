@@ -681,7 +681,10 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   "Wrong Address" crowd (on half the real days at lunchtime, ~36 calls in that view); the test now pins it off (`PD.force.wa = false`).
 - **SOLVED (ci/polish5-wadraws, 2026-12-16): city hall's "Wrong Address" crowd draw calls** — the whole scene is now one
   skinned mesh on one atlas material: 43–46 calls in view → 1 (test `wadraws`).
-- **RED on main since 2026-11-29 ~10:15–11:15 (for whoever owns town's parked cars — `ci/repairs2` / `ci/crimefix` /
+- **NO LONGER RED (re-checked 2026-12-16 on main be8a8e13, locally: `qaweekend` — the rammed car is `live` and slides,
+  `moved: 2.2` — `qa17`, `qa20`, `qa9`, `earnvalet`, `qafriends`, `exitsign` all green; `exitsign`'s GitHub-only red was a
+  race: the test's `ctx.airport.debug.placeAt` was re-planned by the run's own search still going on a slow machine —
+  `placeAt` now stops that search). The old note, for history:** RED on main since 2026-11-29 ~10:15–11:15 (for whoever owns town's parked cars — `ci/repairs2` / `ci/crimefix` /
   the shared towns landed in that window): `qaweekend` › "a parked car rammed 8 times… but it still gets shoved (it
   moved)"** — on main 1708e9f7 the car the test rams is `live: false` at the same spot all 8 times (`moved: 0`, one
   alarm); at b3c721e1 (09:54) the same test passes locally (`moved: 10.3`, a `live` car sliding ~1.5 m a ram). Not the
