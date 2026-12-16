@@ -31,6 +31,9 @@ export const CAMS = [
 // narrower (it was +16° of fov), looking further up the road, + a small lens shift — the car stays just above the
 // pedals, the horizon ~30% from the top, the road ahead between them. Sideways is untouched. (tests tune `cam.upright`)
 export const UPRIGHT = { dist: 1.1, height: 2.1, fov: 4, ahead: 4, look: 0, shift: -0.02 };
+// (in a town — streets between houses, kerbs, driveways — the upright chase keeps its old lower framing: up there the
+//  lens was held in by the houses far more often. The switch at the town line eases: the lens glides, the fov eases.)
+export const UPRIGHT_TOWN = { dist: 1.25, height: 1.25, fov: 16, ahead: 4, look: 0, shift: 0 };
 const st = { mode: save3d.cam || 0, shift: 0, shiftOn: false, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new THREE.Vector3(), orbit: 0, snap: true, look: new THREE.Vector3() };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
@@ -617,7 +620,7 @@ function updateCamera(dt) {
     let desiredYaw = car.h;
     if (sp > 4 && car.vF > 0) desiredYaw = car.h + wrapAngle(Math.atan2(car.vx, car.vz) - car.h) * 0.55;
     st.yaw += wrapAngle(desiredYaw - st.yaw) * Math.min(1, dt * 5);
-    const U = portrait ? UPRIGHT : null;
+    const U = !portrait ? null : ctx.town && ctx.town.active ? UPRIGHT_TOWN : UPRIGHT;
     const dist = cfg.dist * (U ? U.dist : 1) + (G.boosting ? 1.2 : 0) + Math.min(sp, 45) * 0.025;
     const height = cfg.height * (U ? U.height : 1) + st.lookPitch * 3;
     const yaw = st.yaw + st.lookYaw + back + carSwing(dt, st.yaw + st.lookYaw + back, dist, height, sp, L.active, st.snap);
