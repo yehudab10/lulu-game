@@ -26,7 +26,15 @@ export const CAMS = [
     { name: "Lulu's eyes", fp: true, fov: 72 },
 ];
 
-const st = { mode: save3d.cam || 0, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new THREE.Vector3(), orbit: 0, snap: true, look: new THREE.Vector3() };
+// 📱 UPRIGHT ON THE ROAD (ci/lookpass2-upright2): a phone held upright drove with ~45% of the screen empty sky above a
+// thin band of road ahead. Upright only, the chase cam frames the road AHEAD: a little higher and further back, a little
+// narrower (it was +16° of fov), looking further up the road, + a small lens shift — the car stays just above the
+// pedals, the horizon ~30% from the top, the road ahead between them. Sideways is untouched. (tests tune `cam.upright`)
+export const UPRIGHT = { dist: 1.1, height: 2.1, fov: 4, ahead: 4, look: 0, shift: -0.02 };
+// (in a town — streets between houses, kerbs, driveways — the upright chase keeps its old lower framing: up there the
+//  lens was held in by the houses far more often. The switch at the town line eases: the lens glides, the fov eases.)
+export const UPRIGHT_TOWN = { dist: 1.25, height: 1.25, fov: 16, ahead: 4, look: 0, shift: 0 };
+const st = { mode: save3d.cam || 0, shift: 0, shiftOn: false, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new THREE.Vector3(), orbit: 0, snap: true, look: new THREE.Vector3() };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
@@ -305,6 +313,10 @@ export const cam = {
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */
     get carClipD() { return CAR.clipD; },
+    /** The upright lens shift on the picture this frame (a share of its height; 0 sideways / off the chase cam). */
+    get shift() { return st.shiftOn ? st.shift : 0; },
+    /** The upright chase framing (tunables: dist / height factors, fov added, ahead + look of the aim point, shift). */
+    upright: UPRIGHT,
     /** The chase lens's swing round the car off a wall right now (rad; 0 = behind her) — tests. */
     get carSwing() { return CAR.swing; },
     /** The last frame the camera cut on its own (a glide that would have gone through a wall) — tests. */
@@ -542,6 +554,7 @@ function carClip(snapped, dt) {
 
 function updateCamera(dt) {
     const camera = ctx.camera, car = ctx.car, G = ctx.G;
+    if (st.shiftOn) { st.shiftOn = false; camera.updateProjectionMatrix(); }       // (last frame's upright lens shift off: whoever draws now starts clean)
     const def = ctx.states[ctx.state];
     // the car's look: HELD — the right stick / a drag turns it and it stays a moment, then drifts back behind the car
     // (outside a driving state it just settles to the middle; the free camera on foot keeps its own)
@@ -607,8 +620,9 @@ function updateCamera(dt) {
     let desiredYaw = car.h;
     if (sp > 4 && car.vF > 0) desiredYaw = car.h + wrapAngle(Math.atan2(car.vx, car.vz) - car.h) * 0.55;
     st.yaw += wrapAngle(desiredYaw - st.yaw) * Math.min(1, dt * 5);
-    const dist = cfg.dist * (portrait ? 1.25 : 1) + (G.boosting ? 1.2 : 0) + Math.min(sp, 45) * 0.025;
-    const height = cfg.height * (portrait ? 1.25 : 1) + st.lookPitch * 3;
+    const U = !portrait ? null : ctx.town && ctx.town.active ? UPRIGHT_TOWN : UPRIGHT;
+    const dist = cfg.dist * (U ? U.dist : 1) + (G.boosting ? 1.2 : 0) + Math.min(sp, 45) * 0.025;
+    const height = cfg.height * (U ? U.height : 1) + st.lookPitch * 3;
     const yaw = st.yaw + st.lookYaw + back + carSwing(dt, st.yaw + st.lookYaw + back, dist, height, sp, L.active, st.snap);
     _v.set(car.pos.x - Math.sin(yaw) * dist, height, car.pos.z - Math.cos(yaw) * dist);
     const snapped = st.snap;
@@ -618,11 +632,23 @@ function updateCamera(dt) {
     carClip(snapped, dt);
     if (shake > 0) camera.position.add(_w.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake * 0.6, (Math.random() - 0.5) * shake));
     camera.position.y += car.bump * 0.6;
-    _w.set(car.pos.x + Math.sin(yaw) * 4, cfg.look, car.pos.z + Math.cos(yaw) * 4);
+    const ahead = U ? U.ahead : 4;
+    _w.set(car.pos.x + Math.sin(yaw) * ahead, cfg.look + (U ? U.look : 0), car.pos.z + Math.cos(yaw) * ahead);
     if (CAR.rise > 0) { const a = CAR.rise, bk = portrait ? -0.6 : -1.8; _w.set(_w.x + (car.pos.x + Math.sin(yaw) * bk - _w.x) * a, _w.y + (0.55 - _w.y) * a, _w.z + (car.pos.z + Math.cos(yaw) * bk - _w.z) * a); }     // (held in by a wall: look down onto the car — ci/camfix2)
     camera.lookAt(_w);
     SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip; SEEF.free = false;
-    const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0) + CAR.rise * 8;
+    const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (U ? U.fov : 0) + CAR.rise * 8;
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
+    // (the upright lens shift — held in by a wall the look already drops onto the car: none then)
+    const want = U ? U.shift * (1 - CAR.rise) : 0;
+    st.shift = snapped ? want : st.shift + (want - st.shift) * Math.min(1, dt * 3);
+    if (Math.abs(st.shift) > 1e-4) lensShift(camera, st.shift);
+}
+/** Slide the picture down by `f` of its height (content up): the projection's y-offset term, then its inverse. Undone by
+ *  the next updateProjectionMatrix (every camera path calls it; updateCamera calls it first when the last frame shifted). */
+function lensShift(camera, f) {
+    camera.projectionMatrix.elements[9] -= 2 * f;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    st.shiftOn = true;
 }
