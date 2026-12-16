@@ -264,3 +264,82 @@ css("meta-look", `
 .meta-book .uw-stats > span .ic { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) { .mb-tab, .mb-badge { transition: none; } .mb-badge.got .medal { animation: none; } .mb-tab:active, .mb-badge:active { transform: none; } }
 `);
+
+// ── lookpass4 (2026-12-16): one card family. ⬅ Back docks in a footer bar on the card (it floated over the badges when the
+//    book scrolled); the scrapbook's tab strip scrolls with soft edges instead of cutting a name; the quest board is a cream
+//    card like the rest (Side Jobs, the drawers): white quest cards, a tinted picture tile, a soft gold bar; a locked board
+//    is one small strip + the three quests, greyed. Same numbers, same rewards — only the look. ──
+css("meta-lookpass4", `
+.card.meta-book > .menu, .card.meta-quests > .menu { position: sticky; bottom: -18px; z-index: 3; margin: 10px -20px -18px -30px; padding: 12px 20px 16px 30px; }
+.card.meta-book > .menu { background: linear-gradient(180deg, rgba(160, 126, 85, 0), #A88660 22%, #A07E55); border-radius: 0 0 var(--r-card, 26px) var(--r-card, 26px); }
+.card.meta-quests > .menu { margin: 10px -20px -18px; padding: 12px 20px 16px; background: linear-gradient(180deg, rgba(255, 248, 238, 0), var(--cream) 24%); border-radius: 0 0 var(--r-card, 26px) var(--r-card, 26px); }
+.card.meta-book > .menu .btn, .card.meta-quests > .menu .btn { margin: 0 auto; }
+@media (max-width: 600px) { .card.meta-book > .menu { margin: 10px -12px -14px -22px; padding: 10px 12px 12px 22px; bottom: -14px; }
+  .card.meta-quests > .menu { margin: 10px -14px -14px; padding: 10px 14px 12px; bottom: -14px; } }
+.mb-tabs { overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; padding: 4px 2px; margin-left: -2px; margin-right: -2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%); }
+.mb-tabs::-webkit-scrollbar { display: none; }
+.mb-tab { flex: 1 0 auto; min-width: max-content; text-overflow: clip; }
+@media (max-width: 600px) { .mb-tab { min-width: 44px; } }
+/* sideways: the picked badge a slim column on the left (it stays put), the badge grid beside it — two full rows of badges show */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .mb-bwrap { display: grid; grid-template-columns: minmax(150px, 30%) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  .mb-bwrap > .mb-info { position: sticky; top: 0; flex-direction: column; text-align: center; gap: 6px; min-height: 0; margin: 8px 0 6px; padding: 10px 10px 12px; }
+  .mb-bwrap > .mb-info .mb-info-ic { width: 52px; height: 52px; font-size: 28px; } .mb-bwrap > .mb-info .mb-info-ic .ic { width: 32px; height: 32px; }
+  .mb-bwrap > .mb-info .mb-info-nm { font-size: 16px; } .mb-bwrap > .mb-info .mb-info-ds { font-size: 13px; }
+  .mb-bgrids .mb-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 2px; margin: 4px 0; }
+  .mb-bgrids .mb-badge { padding: 4px 2px; gap: 2px; font-size: 11px; } .mb-bgrids .mb-badge .medal { width: 44px; height: 44px; font-size: 22px; }
+  .mb-bgrids .mb-badge .medal .ic { width: 26px; height: 26px; }
+  /* (room for two full rows: the title + the count on one line, slim tabs, a compact footer) */
+  .meta-book .mb-head { display: flex; align-items: baseline; justify-content: center; gap: 10px; } .meta-book .mb-head h2 { font-size: 20px; margin: 0; }
+  .mb-tabs { margin: 4px 0 0; } .mb-tab { padding: 5px 8px; font-size: 14px; }
+  .mb-bgrids .mb-badge { font-size: 10.5px; } .mb-bgrids .mb-badge .medal { width: 40px; height: 40px; }
+  .card.meta-book > .menu, .card.meta-quests > .menu { padding-top: 6px; padding-bottom: 8px; margin-top: 2px; }
+  .card.meta-book > .menu .btn, .card.meta-quests > .menu .btn { min-height: 40px; padding: 4px 16px; width: min(220px, 100%); font-size: 16px; }
+  .card.meta-quests .mq-head h2 { font-size: 20px; } .mq-sub { font-size: 12px; } .mq-lock b { font-size: 13px; }
+}
+
+.card.meta-quests { color: var(--ink, #2b1b2e); background: var(--cream); padding: 16px 20px 18px; }
+.mq-head h2 { color: var(--ink, #2b1b2e); text-shadow: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mq-head h2 .ic { width: 1em; height: 1em; }
+.mq-coins { background: #FFF3C4; color: #7A5A00; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
+.mq-sub { color: #6d5a70; font-size: 13px; }
+.mq-card { background: #fff; border: none; border-radius: 20px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 3px 0 rgba(43, 27, 46, .1), inset 0 0 0 1.5px rgba(43, 27, 46, .06);
+  animation: mqIn .22s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes mqIn { from { transform: translateY(8px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.mq-card.done { box-shadow: 0 3px 0 rgba(43, 27, 46, .1), inset 0 0 0 2.5px #FFC107; } .mq-card.claimed { box-shadow: 0 3px 0 rgba(43, 27, 46, .1), inset 0 0 0 2px #43A047; opacity: .8; }
+.mq-ic { width: 60px; height: 60px; border-radius: 18px; border: none; background: var(--mqc, #FFE1EE); box-shadow: inset 0 -3px 0 rgba(43, 27, 46, .1); font-size: 32px; }
+.mq-ic .ic { width: 38px; height: 38px; }
+.mq-card:nth-of-type(3n+2) .mq-ic { --mqc: #DCECFF; } .mq-card:nth-of-type(3n) .mq-ic { --mqc: #FFF1C7; }
+.mq-nm { color: var(--ink, #2b1b2e); font-size: 18px; }
+.mq-rw { background: #FFF3C4; border: none; color: #7A5A00; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
+.mq-ds { color: #6d5a70; }
+.mq-bar { height: 16px; background: #F1E8F0; border: none; box-shadow: inset 0 2px 3px rgba(43, 27, 46, .12); }
+.mq-bar i { background: linear-gradient(90deg, #FFB300, #FFD54F); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
+.mq-bar b { color: var(--ink, #2b1b2e); text-shadow: 0 1px 0 rgba(255, 255, 255, .8); font-size: 11.5px; line-height: 16px; }
+.mq-claimed { background: #E8F5E9; border: none; color: #2E7D32; }
+.mq-done { color: #2E7D32; }
+.mq-lock { background: #fff; border-radius: 16px; padding: 8px 12px; margin: 6px 0 4px; gap: 10px; box-shadow: inset 0 0 0 1.5px rgba(43, 27, 46, .08); }
+.mq-lock-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #ECE3FF; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+.mq-lock-ic .ic { width: 22px; height: 22px; }
+.mq-lock b { font-size: 14px; } .mq-lock .mq-bar { margin: 5px 0 0; height: 10px; } .mq-lock small { color: #6d5a70; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mq-card.locked { opacity: .62; } .mq-card.locked .mq-ic { filter: saturate(.4); }
+@media (max-width: 600px) { .card.meta-quests { padding: 12px 14px 14px; } .mq-ic { width: 50px; height: 50px; border-radius: 15px; } .mq-ic .ic { width: 32px; height: 32px; } .mq-nm { font-size: 16px; } }
+@media (max-height: 620px) { .mq-card { padding: 8px 12px; margin: 6px 0; } .mq-ic { width: 46px; height: 46px; border-radius: 14px; } .mq-ic .ic { width: 30px; height: 30px; } }
+@media (prefers-reduced-motion: reduce) { .mq-card { animation: none; } .mb-tabs { scroll-behavior: auto; } }
+body.tv .mq-ic { width: 84px; height: 84px; } body.tv .mq-ic .ic { width: 54px; height: 54px; }
+`);
+
+// ── lookpass4 (coordinator's review): sideways the three quests stand side by side — all three whole without scrolling ──
+css("meta-lookpass4-quests", `
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .mq-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .mq-list > .mq-card { margin: 0; flex-direction: column; align-items: stretch; text-align: center; gap: 6px; padding: 8px 10px 10px; }
+  .mq-list > .mq-card .mq-ic { align-self: center; width: 42px; height: 42px; border-radius: 13px; } .mq-list > .mq-card .mq-ic .ic { width: 28px; height: 28px; }
+  .mq-list > .mq-card .mq-top { flex-direction: column; gap: 4px; } .mq-list > .mq-card .mq-nm { font-size: 15px; line-height: 1.15; }
+  .mq-list > .mq-card .mq-ds { font-size: 12px; margin: 0 0 4px; line-height: 1.25; }
+  .mq-list > .mq-card .mq-foot { flex-direction: column; align-items: stretch; gap: 6px; } .mq-list > .mq-card .mq-claim { justify-content: center; padding: 6px 10px; font-size: 14px; }
+  .mq-lock { margin: 4px 0 2px; padding: 6px 10px; } .mq-sub { margin-bottom: 2px; }
+  .card.meta-quests { padding-top: 10px; } .meta-quests h2 { font-size: 22px; }
+}
+`);
