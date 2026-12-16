@@ -35,7 +35,7 @@ const PROPS = { Stroller: 6, Scooter: 6, Rocker: 8, Newspaper: 8, LemonadeStand:
 /** Hooks other modules set: porch(p, d) → a line (a wave-in / her name) | null · sayHi(p, town) → a line instead of the
  *  person's own now and then (features/purpose: what they make of her outfit) | null. */
 export const HOOKS = { porch: null, sayHi: null };
-export const TUNE = { RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
+export const TUNE = { STAG: 3.5, HYST: 2.5, RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
 /** 🧍 STANDERS (ci/jlm3 — the owner: "people in Jerusalem streets aren't real … don't have the same types of faces as regular
  *  people"): a town's people who stay PUT — two talking on a corner, a family waiting for the tram, a café table, a vendor
  *  behind a stall — as the SAME people as the walkers (these rigs: the faces, the hair, the clothes' slots, the idles, a ✋
@@ -591,7 +591,12 @@ export function tickCrowd(dt) {
         //  little, so it's always the closest ones, and a look whose pool is full takes the LOD rather than vanishing)
         if (d < nearR) cand++; if (d < nearR + 1.5) cand2++;
         const rg = C.rigs[p.look];
-        const near = d < nearR && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max);
+        // (👥 ci/lookpass5-crowd: not one hard line at nearR where everyone pops at once — each person has their own distance
+        //  (± TUNE.STAG, from their id) and stays the full figure TUNE.HYST further out than where they became one, so
+        //  nobody flickers between the two at the edge)
+        const nr = Math.max(6, nearR + ((((p.id * 2654435761) >>> 0) % 1000) / 1000 * 2 - 1) * TUNE.STAG) + (p.wasNear ? TUNE.HYST : 0);
+        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max);
+        p.wasNear = near;
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
@@ -609,14 +614,17 @@ export function tickCrowd(dt) {
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
         if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
-        const y = (p.y || 0) + (p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0);
+        let y = (p.y || 0) + (p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0);
         if (p.jumpT > 0) p.jumpT -= dt;
         _root.compose(_v.set(p.x, y, p.z), q3(0, p.h, 0), _s.set(1, 1, 1));
         if (!near) {
             nFar++;
             const sc = p.look === "kid" ? 0.72 : 1;
+            // (far off, a walker still WALKS: the stand-in bobs + sways with her step instead of gliding along frozen)
+            const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : 0;
+            if (fw > 0.05) { p.phase += dt * (2.2 + fw * 2.4); y += Math.abs(Math.cos(p.phase)) * 0.045 * Math.min(1, fw); }
             if (p.kind === "bike") { _m.compose(_v.set(p.x, 0.42, p.z), q3(0, p.h, 0), _s.set(1, 0.8, 1)); C.lod.add(p, p.colors, _m); }
-            else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
+            else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, fw > 0.05 ? Math.sin(p.phase) * 0.05 : 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
             if (p.buddy) { _v.set(0.75, 0, 0).applyAxisAngle(UP, p.h); _m.compose(_v.add(_v2.set(p.x, 0, p.z)), q3(0, p.h, 0), _s.set(1, 1, 1)); C.lod.add(p.buddy, p.buddy.colors, _m); }
             continue;
         }
