@@ -26,7 +26,12 @@ export const CAMS = [
     { name: "Lulu's eyes", fp: true, fov: 72 },
 ];
 
-const st = { mode: save3d.cam || 0, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new THREE.Vector3(), orbit: 0, snap: true, look: new THREE.Vector3() };
+// 📱 UPRIGHT ON THE ROAD (ci/lookpass2-upright): a phone held upright drove with ~45% of the screen empty sky and the road +
+// car squeezed between it and the controls. The chase cam's picture slides DOWN (a lens shift — the camera doesn't tilt,
+// so the road doesn't turn more top-down): the horizon ~30% from the top, the car higher, clear of the pedals. A share
+// of the picture's height; upright only (sideways is untouched), eased in and out, gone the moment another camera draws.
+export const UPRIGHT_SHIFT = 0.12;
+const st = { mode: save3d.cam || 0, shift: 0, shiftOn: false, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new THREE.Vector3(), orbit: 0, snap: true, look: new THREE.Vector3() };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
@@ -305,6 +310,8 @@ export const cam = {
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */
     get carClipD() { return CAR.clipD; },
+    /** The upright lens shift on the picture this frame (a share of its height; 0 sideways / off the chase cam). */
+    get shift() { return st.shiftOn ? st.shift : 0; },
     /** The last frame the camera cut on its own (a glide that would have gone through a wall) — tests. */
     get cutFrame() { return CUT.f; },
     state: st,
@@ -515,6 +522,7 @@ function carClip(snapped, dt) {
 
 function updateCamera(dt) {
     const camera = ctx.camera, car = ctx.car, G = ctx.G;
+    if (st.shiftOn) { st.shiftOn = false; camera.updateProjectionMatrix(); }       // (last frame's upright lens shift off: whoever draws now starts clean)
     const def = ctx.states[ctx.state];
     // the car's look: HELD — the right stick / a drag turns it and it stays a moment, then drifts back behind the car
     // (outside a driving state it just settles to the middle; the free camera on foot keeps its own)
@@ -598,4 +606,15 @@ function updateCamera(dt) {
     const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0) + CAR.rise * 8;
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
+    // (the upright lens shift — held in by a wall the look already drops onto the car: none then)
+    const want = portrait ? UPRIGHT_SHIFT * (1 - CAR.rise) : 0;
+    st.shift = snapped ? want : st.shift + (want - st.shift) * Math.min(1, dt * 3);
+    if (st.shift > 1e-4) lensShift(camera, st.shift);
+}
+/** Slide the picture down by `f` of its height (content up): the projection's y-offset term, then its inverse. Undone by
+ *  the next updateProjectionMatrix (every camera path calls it; updateCamera calls it first when the last frame shifted). */
+function lensShift(camera, f) {
+    camera.projectionMatrix.elements[9] -= 2 * f;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    st.shiftOn = true;
 }
