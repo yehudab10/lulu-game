@@ -113,7 +113,7 @@ function build(rt, kind) {
         box(2.1, 0.6, 0.7, M("#BFE3F2", { transparent: true, opacity: 0.45, roughness: 0.1 }), cx + 1.72, 1.38, cz);
         for (let i = 0; i < 4; i++) { const ch = cyl(0.11, 0.11, 0.5, M("#C68B3E"), cx + 0.95 + i * 0.5, 1.2, cz, 8); ch.rotation.z = Math.PI / 2; }
         for (let i = 0; i < 6; i++) box(0.12, 0.08, 0.12, M("#8D5524"), cx - 1.6 + (i % 3) * 0.2, 1.12, cz - 0.15 + Math.floor(i / 3) * 0.25);
-        box(1.6, 1.8, 0.5, M("#8D6E63"), -4.0, 0.9, -D / 2 + 0.4);   // bread racks
+        // (the bread rack itself — an open wooden frame, its shelves of loaves — is dressed in rooms-set.js; ci/lookpass3)
         col("racks", -5, -3.1, -D / 2, -D / 2 + 0.8);
     }
     // the menu board on the back wall (+ the "now serving" gag)
@@ -124,10 +124,10 @@ function build(rt, kind) {
     rt.add(menu.mesh); menu.mesh.position.set(cx, 2.25, -D / 2 + 0.02);
 
     // tables + chairs
-    const wood = M("#8D6E63"), seat = M(R.chair);
+    // (the tables, stools and chair backs themselves — the pizza shop's wood + block stools, the bakery's bistro sets — are
+    //  dressed in rooms-set.js, ONE piece per table: a stool left as its own mesh stayed solid at the lens while its back
+    //  faded; ci/lookpass3)
     for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]]) {
-        cyl(0.55, 0.55, 0.06, wood, x, 0.76, z, 18); cyl(0.06, 0.06, 0.74, wood, x, 0.37, z, 8);
-        for (const a of [0, Math.PI]) box(0.42, 0.45, 0.42, seat, x + Math.cos(a) * 0.85, 0.23, z + Math.sin(a) * 0.15);
         col("t" + x, x - 0.6, x + 0.6, z - 0.6, z + 0.6);
     }
 
@@ -162,9 +162,26 @@ function build(rt, kind) {
         action: () => rt.bubble(EATER(), rt.byId.eater.p.obj, 3) });
     rt.hot({ id: "wall", x: 4.0, z: -2.4, r: 1.1, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3) });
     // ✋ the free chairs at the tables (ci/roomuse — features/usables: sit, her pose, friends see her sitting; the eater's is his)
-    if (ctx.usables && ctx.usables.attach) {
-        // 🥤 the soda fridge (back wall, right): its glass door swings open on a hinge
+    if (ctx.usables && ctx.usables.attach && kind !== "pizza") {
+        // ☕ the bakery's coffee station where the pizza shop has its soda fridge (the cabinet + the urn: rooms-set.js) —
+        //    a cup for a coin, poured from the urn's tap (ci/lookpass3: the bakery was the pizza shop repainted)
         const fx = 2.7, fz = -D / 2 + 0.38;
+        col("coffee", fx - 0.45, fx + 0.45, -D / 2, fz + 0.32);
+        const cup = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.045, 0.035, 0.1, 10)), M("#FFFFFF")); cup.visible = false; rt.add(cup);
+        ctx.usables.attach(rt, { id: "coffee", kind: "buy", what: "coffee", label: "☕ A coffee · 1 💰", x: fx, z: fz + 1.0, r: 0.7,
+            onUse: (r, u, st, remote) => {
+                if (remote) return;
+                if (!wallet.spend(1)) { r.bubble("*eyes the urn* …no coin for coffee. She inhales deeply instead. Free.", r.lulu.obj, 2.6); return; }
+                cup.position.set(fx + 0.1, 1.0, fz + 0.12); cup.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(cup, { "position.y": 1.3 }, { dur: 0.5, ease: "out", key: "cup" });
+                r.timers.push({ once: true, t: 1.4, gate: false, fn: () => { cup.visible = false; } });
+                r.bubble(pick(["*clink* 1 💰 … *glug glug* — coffee from the urn. It's been there since six. It's perfect.", "*clink* 1 💰 … a coffee, milk, two sugars. Bakery coffee hits different.", "*clink* 1 💰 … she blows on it. Twice. Still lava."]), r.lulu.obj, 2.6);
+            } });
+    }
+    if (ctx.usables && ctx.usables.attach) {
+        // 🥤 the soda fridge (back wall, right): its glass door swings open on a hinge (the pizza shop; the bakery's coffee ↑)
+        const fx = 2.7, fz = -D / 2 + 0.38;
+        if (kind === "pizza") {
         // (an OPEN cabinet behind the glass door — a dark back, sides, a top, a lit header: it was one solid white box with the
         //  cans buried inside it; ci/roomdress)
         { const fw = M("#ECEFF1", { roughness: 0.4 });
@@ -186,6 +203,7 @@ function build(rt, kind) {
                 r.bubble(pick(["*clink* 1 💰 … *psssht* — a cream soda. In THIS economy.", "*clink* 1 💰 … *psssht* — black cherry. The good one.", "*clink* 1 💰 … *psssht* — the very last Coke, from the very back."]), r.lulu.obj, 2.6);
             } });
         const can = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 10)), M("#E53935")); can.visible = false; rt.add(can);
+        }
         // 🍬 the gumball machine against the left wall (a 1-coin treat: the knob turns, a gumball rolls down; by a wall, so the
         //    camera behind her is out in the room — by the front window it sat inside the glass globe)
         const gx = -W / 2 + 0.32, gz = -0.7;

@@ -32,7 +32,7 @@ export const HOUSE_DEF = defineInterior({
     id: "realestateHouse", name: "the house", short: "the house", emoji: "🏠",
     title: "🏠 A HOUSE FOR SALE", tagline: "",
     model: "homesKit", models: ["npcWoman", "npcMan"], music: "../story-relax.mp3",
-    light: "indoor", cam: { dist: 7.0, height: 5.4, lookY: 0.8, clampX: 2.4 }, walkSpeed: 3.5,
+    light: "indoor", cam: { dist: 7.0, height: 5.4, lookY: 0.8, clampX: 2.4, open: { z1: 1.0 } }, walkSpeed: 3.5,      // (open: as at Ima's — ci/lookpass3)
     build, tick, dispose,
 });
 /** Title + tagline for what she's walking into. */
