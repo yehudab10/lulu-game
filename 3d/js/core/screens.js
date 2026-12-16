@@ -149,7 +149,7 @@ function groupHtml(g, items, info) {
             `<button class="tsub-tab nonav${t === g ? " on" : ""}" id="tt_${t}" data-tt="${t}" data-group-tile="${t}">${TITLE_GROUPS[t].icon} <span>${TITLE_GROUPS[t].name}</span></button>`).join("")}</div>${tabs.length > 1 ? `<span class="tsub-g">${glyph("tabNext")}</span>` : ""}</div>
         ${head ? `<div class="tsub-info">${head}</div>` : ""}
         <div class="tsub-list">${rows}</div>
-        <div class="tsub-foot"><button class="btn ghost" id="tBack">‹ Back ${glyph("back")}</button></div>
+        <div class="tsub-foot"><button class="btn ghost" id="tBack">${icon("back")}Back ${glyph("back")}</button></div>
     </div>`;
 }
 
