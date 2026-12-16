@@ -295,7 +295,7 @@ function dropFade(m, f) {
 }
 /** Anyone (her, a person in the room) see-through (a < 1) or solid again (their own materials back; `drop`: the room is
  *  going) — a depth-only twin per faded part, so only the nearest surface shows. → is it faded now? */
-function fadeObj(o, a, drop = false) {
+export function fadeObj(o, a, drop = false) {
     const solid = drop || a > 0.985;
     if (solid && !o.userData.fadedNow) return false;
     o.userData.fadedNow = !solid;
@@ -392,7 +392,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
 //  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
 //  house's door: big, dark, and not quite "at the lens")
-export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.08, ahead2: 0.25, far2: 3.6,
+export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
@@ -1218,7 +1218,10 @@ export class Room {
                     if (!h.object.isMesh) continue;
                     const pc = this.pieceOf(h.object);
                     if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); }
-                    break;              // (only the FIRST thing that ray meets: what the player sees there)
+                    // (only the FIRST thing that ray meets: what the player sees there — but a piece already faded away is
+                    //  seen THROUGH: the ray goes on to what's behind it, so a chair's back behind its faded seat goes too)
+                    if (pc && N.pieces.has(pc)) continue;
+                    break;
                 }
             }
         }
@@ -1230,7 +1233,8 @@ export class Room {
         for (const [pc, sh] of counts) {
             if (sh < (prev.has(pc) ? NEARFADE.stay : NEARFADE.share)) { N.why.push([pc.meshes.length, +sh.toFixed(3), "small"]); continue; }
             let keep = false;
-            for (const q of keepAt) { NP.set(q.x, Math.max(pc.box.min.y, Math.min(q.y + 1.0, pc.box.max.y)), q.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) { keep = true; break; } }
+            // (…at her height: a high shelf over her head stood "within 0.4 m" of her and never faded at the lens; ci/lookpass3)
+            for (const q of keepAt) { if (pc.box.min.y > q.y + 1.9) continue; NP.set(q.x, Math.max(pc.box.min.y, Math.min(q.y + 1.0, pc.box.max.y)), q.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) { keep = true; break; } }
             if (keep) { N.why.push([pc.meshes.length, +sh.toFixed(3), "keep"]); continue; }
             N.pieces.set(pc, sh);
             out.push(...pc.meshes);
@@ -1268,12 +1272,36 @@ export class Room {
             for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
                 const o = h.object; if (!o.isMesh || !o.visible) continue;
                 const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
-                const pc = this.pieceOf(o); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
+                // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
+                const pc = this.pieceOf(o) || (this.fadeable(o) && !this.wallLike(o) ? o : null); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
                 break;
             }
         }
-        let max = 0, name = ""; for (const [pc, sh] of cnt) if (sh > max) { max = sh; name = pc.meshes[0].name || (pc.meshes[0].parent && pc.meshes[0].parent.name) || "mesh"; }
+        let max = 0, name = ""; for (const [pc, sh] of cnt) if (sh > max) { max = sh; const m0 = pc.meshes ? pc.meshes[0] : pc; name = m0.name || (m0.parent && m0.parent.name) || "mesh"; }
         return { max: +max.toFixed(3), name, dHer: +dHer.toFixed(2) };
+    }
+    /** Tests: what the near-lens grid's rays meet first → [{ name, d, share, piece (radius) | why }] (by mesh, biggest first). */
+    nearHitsDebug() {
+        const cam = this.set.camera; cam.updateMatrixWorld();
+        const by = new Map(), n = NEARFADE.cols * NEARFADE.rows;
+        for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
+            NV.set(-1 + (2 * i + 1) / NEARFADE.cols, -1 + (2 * j + 1) / NEARFADE.rows); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = 6;
+            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                const o = h.object; if (!o.isMesh) continue;
+                const e = by.get(o) || { name: o.name || (o.parent && o.parent.name) || "mesh", d: 99, share: 0 };
+                e.d = Math.min(e.d, +h.distance.toFixed(2)); e.share += 1 / n; by.set(o, e);
+                break;
+            }
+        }
+        const out = [];
+        for (const [o, e] of by) {
+            const pc = this.pieceOf(o);
+            e.share = +e.share.toFixed(3);
+            e.piece = pc ? +pc.box.getSize(NP).length().toFixed(2) : (!this.fadeable(o) ? "too big" : this.wallLike(o) ? "wall-like" : "group too big");
+            e.faded = this.faded && this.faded.has(o) ? +this.faded.get(o).a.toFixed(2) : null; e.inNear = !!(pc && this.nearN && this.nearN.pieces.has(pc));
+            out.push(e);
+        }
+        return out.sort((a, b) => b.share - a.share).slice(0, 10);
     }
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */
     debugBlocked() {
