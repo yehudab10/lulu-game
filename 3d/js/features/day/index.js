@@ -300,10 +300,15 @@ function beaconTick(dt) {
     // (ci/lookpass: the column is for finding the place from down the street — up close it fades to a whisper and the ring
     //  on the ground says "here": at the shop it stood as a washed-out yellow slab over the door, worst at night on HIGH)
     const cp = ctx.camera && ctx.camera.position, cd = cp ? Math.hypot(cp.x - t.x, cp.z - t.z) : 99;
-    b.children[0].material.opacity = BEAM.op * (BEAM.min + (1 - BEAM.min) * smooth01((cd - BEAM.near) / (BEAM.far - BEAM.near)));
+    // (ci/lookpass item 8: on HIGH the scene is drawn into the bloom's HDR target, where an additive column adds in linear
+    //  light — the same opacity came out ~3× as strong and deep yellow, a shaft across the shop sign behind it. Up close
+    //  `hdr` brings it back to what LOW / MEDIUM show; from `far` m out it's the full beam, for finding the place.)
+    const f = smooth01((cd - BEAM.near) / (BEAM.far - BEAM.near));
+    b.children[0].material.opacity = BEAM.op * (BEAM.min + (1 - BEAM.min) * f) * (ctx.gfx && ctx.gfx.bloom ? BEAM.hdr + (1 - BEAM.hdr) * f : 1);
 }
-/** The day's beam: its opacity far off; from `far` m (the camera's distance to it) in to `near` m it fades to `min` of that. */
-export const BEAM = { op: 0.32, near: 9, far: 28, min: 0.12 };
+/** The day's beam: its opacity far off; from `far` m (the camera's distance to it) in to `near` m it fades to `min` of that;
+ *  `hdr`: × this up close while HIGH's bloom draws the scene in linear light (core/post.js); full again by `far`. */
+export const BEAM = { op: 0.32, near: 9, far: 28, min: 0.12, hdr: 0.35 };
 const smooth01 = x => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 // ── home for dinner: the day's ending ────────────────────────────────────
