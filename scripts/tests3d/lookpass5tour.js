@@ -2,7 +2,8 @@
 // frames: the fast clock's gate holds the game while each picture is taken) of Lulu on foot, getting in / out of the car
 // and through a shop door, the town's people, her pet and the car — plus numbers measured every game frame
 // (the planted foot's drift, the turn per frame, teleports, the crowd's walk phases, pop-in distance, wheel spin).
-//   LP5_VIEW=up (390×844) | side (844×390) | small (667×375)   LP5_TAG=before|after   LP5_PART=foot|car|door|people|pet|drive|all
+//   LP5_VIEW=up (390×844) | side (844×390) | small (667×375)   LP5_TAG=before|after   LP5_PART=foot|feetside|push|car|door|people|bike|pet|drive|all
+//   LP5_DOORIN=1 (door: a strip from the first room frame) · LP5_DIR=<folder> (pictures from another worktree, e.g. main's for BEFORE)
 //   → 3d/docs/qa/lookpass5-raw/<tag>-<view>-<what>-<nn>.png + a contact sheet <tag>-<view>-<what>.jpg per strip
 // Skipped unless LP5_TAG is set (pictures only).
 const fs = require("fs");
@@ -11,7 +12,7 @@ const { execFileSync } = require("child_process");
 const VIEW = process.env.LP5_VIEW || "up";
 const TAG = process.env.LP5_TAG || "";
 const PART = process.env.LP5_PART || "all";
-const DIR = path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "lookpass5-raw");
+const DIR = process.env.LP5_DIR || path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "lookpass5-raw");
 const SIZE = VIEW === "up" ? { width: 390, height: 844 } : VIEW === "small" ? { width: 667, height: 375 } : { width: 844, height: 390 };
 
 module.exports = {
@@ -190,6 +191,62 @@ module.exports = {
       log("FOOT", JSON.stringify(results));
     }
 
+    if (want("feetside")) {
+      // her feet from the side, on the street (traffic off): the lens 3.2 m to her side at knee height (a test-only hook);
+      // "up" on the stick held to the street's heading, so she goes straight along it
+      await onFoot();
+      await g(`(ctx.foot.debug.F.parked = [], ctx.traffic && ctx.traffic.config && (ctx.traffic.config.enabled = false), ctx.traffic && ctx.traffic.clear && ctx.traffic.clear(), true)`);
+      const h0 = await g(`(() => { const F = ctx.foot.debug.F, r = ctx.world.road, p = r.point(F.s - 30, -2.2, {}); F.pos.set(p.x, 0.05, p.z); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = p.h; F.camFree = true; if (ctx.cam.free) ctx.cam.free.yaw = p.h; return p.h; })()`);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__sideH = ${h0}; if (window.__sideHook) return; window.__sideHook = m.hook("prerender", (dt, cam) => { if (!window.__side) return; const C = m.ctx, F = C.foot.debug.F; if (!F || !F.lulu) return; if (C.cam.free) C.cam.free.yaw = window.__sideH; const o = F.lulu.obj, h = window.__sideH, c = cam || C.camera;
+        c.position.set(o.position.x - Math.cos(h) * 3.2, 0.75, o.position.z + Math.sin(h) * 3.2); c.lookAt(o.position.x, 0.55, o.position.z); c.updateMatrixWorld(); }, -999); })`);
+      await t.L(`(window.__side = true)`);
+      const L = `ctx.foot.debug.F.lulu.obj`;
+      await t.frames(10);
+      await t.stick(0, -0.6); await t.frames(30);
+      await strip("side-walk", { every: 2, n: 8, focus: L, crop: 260 });
+      await t.stick(0, -1); await t.hold(7, 1); await t.frames(30);
+      await strip("side-run", { every: 2, n: 8, focus: L, crop: 260 });
+      await t.hold(7, 0); await t.stick(0, -0.6); await t.frames(30);
+      await t.stick(0, 0);
+      await strip("side-stop", { every: 2, n: 8, focus: L, crop: 260 });
+      await t.L(`(window.__side = false)`);
+    }
+
+    if (want("push")) {
+      // walking into her parked car head on, and pushing on (a 3/4 camera from behind her shoulder, held still)
+      await onFoot();
+      await t.frames(20);
+      await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub, rx = Math.cos(c.h), rz = -Math.sin(c.h);
+        F.pos.set(c.x + rx * 2.6, 0.05, c.z + rz * 2.6); F.vel.set(0, 0, 0); F.parked = []; F.peds = [];
+        const y = Math.atan2(c.x - F.pos.x, c.z - F.pos.z); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = y; F.camFree = true; window.__pushY = y; if (ctx.cam.free) ctx.cam.free.yaw = y; ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+      await t.L(`import("./js/core/ctx.js").then(m => { if (window.__pushHook) return; window.__pushHook = m.hook("prerender", (dt, cam) => { if (window.__pushY == null) return; const C = m.ctx; if (C.cam.free) C.cam.free.yaw = window.__pushY; const F = C.foot.debug.F, o = F.lulu.obj, h = window.__pushY + 0.9, c = cam || C.camera;
+        c.position.set(o.position.x - Math.sin(h) * 2.6, 1.1, o.position.z - Math.cos(h) * 2.6); c.lookAt(o.position.x, 0.6, o.position.z); c.updateMatrixWorld(); }, -999); })`);
+      await t.frames(5);
+      await t.stick(0, -0.6);
+      await t.frames(45);
+      await strip("push", { every: 3, n: 8, focus: `ctx.foot.debug.F.lulu.obj`, crop: 260 });
+      await t.stick(0, 0);
+      await t.L(`(window.__pushY = null)`);
+    }
+
+    if (want("bike")) {
+      // an e-bike put 9 m before its street's end, riding toward it: the U-turn, filmed from above + to the side
+      await onFoot();
+      await t.frames(30);
+      const ok = await t.L(`import("./js/features/homes/crowd.js").then(M => { const C = M.C; const b = C.peds.find(p => p.kind === "bike" && p.out); if (!b) return false; window.__bike = b;
+        b.dir = 1; b.along = b.st.a1 - 6 - 9; b.speed = b.base; b.lastNode = null; return true; })`);
+      log("bike", ok);
+      if (ok) {
+        await t.L(`import("./js/core/ctx.js").then(m => { if (window.__bikeHook) return; window.__bikeHook = m.hook("prerender", (dt, cam) => { const b = window.__bike; if (!b || !window.__bikeCam) return; const c = cam || m.ctx.camera;
+          if (!window.__bc) window.__bc = { x: b.x, z: b.z }; c.position.set(window.__bc.x + 6, 6.5, window.__bc.z + 6); c.lookAt(window.__bc.x, 0.5, window.__bc.z); c.updateMatrixWorld(); }, -999); })`);
+        await t.L(`(window.__bikeCam = true, window.__bc = null)`);
+        // (hold the bike's place in front of the lens: move her near it so the town around it is drawn)
+        await g(`(() => { const b = window.__bike, F = ctx.foot.debug.F; F.pos.set(b.x + 6, 0.05, b.z + 6); F.lulu.obj.position.copy(F.pos); return true; })()`);
+        await strip("bike-uturn", { every: 3, n: 12, focus: `window.__bike`, crop: 230, before: async i => { if (i === 0) await t.L("(window.__bc = { x: window.__bike.x + Math.sin(window.__bike.h) * 6, z: window.__bike.z + Math.cos(window.__bike.h) * 6 }, 0)"); } });
+        await t.L(`(window.__bikeCam = false)`);
+      }
+    }
+
     if (want("car")) {
       await onFoot();
       await t.frames(20);
@@ -225,7 +282,13 @@ module.exports = {
           F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = y; F.camYaw = y; if (ctx.cam) { if (ctx.cam.free) ctx.cam.free.yaw = y; ctx.cam.snap(); } return true; })()`);
         await t.frames(30);
         await rec(`(ctx) => { const c = ((ctx.view && ctx.view.camera) || ctx.camera).position; return { f: ctx.frames, st: ctx.state, cx: c.x, cy: c.y, cz: c.z, room: !!(ctx.view && ctx.view.camera) }; }`);
-        await t.stick(0, -1);
+        await t.stick(0, -0.7);
+        if (process.env.LP5_DOORIN) {
+          // from the last street frames through the swap and the first 1.6 s in the room, the stick held
+          await t.until(`__lulu3d.state === "interior"`, "in", 10000);
+          await strip("door-enter", { every: 3, n: 16, before: async i => { if (i === 0) await t.L("0"); } });
+          await t.stick(0, 0); return;
+        }
         await strip("door-in", { every: 3, n: 16 });
         await t.stick(0, 0);
         await t.frames(40);
