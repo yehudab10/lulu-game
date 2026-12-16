@@ -440,6 +440,83 @@ function vanLoop() {
 
 // ── where things are ─────────────────────────────────────────────────────
 /** Within r m of the house (world distance: the highway site and a town lot alike). */
+// ── THE FAMILY HOUSE AS A BOX FOR THE WALKING CAMERA (lookpass6 G, 2026-12-16) ──
+// The house stands for the camera as two r 4.4 circles + the garage's r 2.9 (houseColliders): a box's corners stand outside
+// circles, and walking round her lot the lens sat INSIDE the house's walls / under its porch roof (one dark flat picture).
+// Its real footprint, once, in the house's own frame (x across, z out of the front), padded a little: a ray / point test.
+const HBOX = { k: null, cx: 0, cz: 0, c: 1, s: 0, x0: 0, x1: 0, z0: 0, z1: 0, y1: 0, pad: 0.35,
+    eave: null };            // (the porch roof's overhang out front: { x0, x1, z0, z1, y0, y1 } — solid only at its height)
+const _hb = new THREE.Box3(), _hb2 = new THREE.Box3(), _hb3 = new THREE.Box3();
+function houseBox() {
+    const h = home.house;
+    if (!h || !home.ready) return null;
+    const key = h.uuid + ":" + h.position.x.toFixed(2) + ":" + h.position.z.toFixed(2) + ":" + h.rotation.y.toFixed(3);
+    if (HBOX.k === key) return HBOX;
+    const ry = h.rotation.y, px = h.position.x, pz = h.position.z;
+    h.rotation.y = 0; h.position.set(0, 0, 0); h.updateMatrixWorld(true);
+    _hb.makeEmpty(); _hb3.makeEmpty();
+    // (the house's own volume: its tall body parts that reach back past its origin — the walls, the roof + its overhang over
+    //  the porch; not the front walk, the steps, the railings or a bike on the lawn, where she walks)
+    h.traverse(o => {
+        if (!o.isMesh || o.visible === false || /^(Deco_|Anchor_)/.test(o.name || "") || (o.parent && /^Deco_/.test(o.parent.name || "")) || o.name === "shadowProxy") return;
+        _hb2.setFromObject(o);
+        if (_hb2.min.z <= 0 && _hb2.max.y >= 4.5 && _hb2.max.z <= 5) _hb.union(_hb2);
+        else if (_hb2.min.z <= 0 && _hb2.max.z > 5 && _hb2.min.y >= 2) _hb3.union(_hb2);      // (the roof reaching out over the porch)      // (the walls; not the porch roof's overhang — a box from the ground up would take in the driveway under it)
+    });
+    h.rotation.y = ry; h.position.set(px, 0, pz); h.updateMatrixWorld(true);
+    if (_hb.isEmpty()) return null;
+    Object.assign(HBOX, { k: key, cx: px, cz: pz, c: Math.cos(ry), s: Math.sin(ry), x0: _hb.min.x, x1: _hb.max.x, z0: _hb.min.z, z1: _hb.max.z, y1: _hb.max.y,
+        eave: _hb3.isEmpty() ? null : { x0: _hb3.min.x, x1: _hb3.max.x, z0: _hb.max.z, z1: _hb3.max.z, y0: _hb3.min.y - 0.25, y1: Math.min(_hb3.max.y, _hb3.min.y + 1.6) } });
+    return HBOX;
+}
+/** World (x, z) → the house's frame (rotation.y = r: local x = (dx cos r − dz sin r), local z = (dx sin r + dz cos r)). */
+const toHouse = (B, x, z, out) => { const dx = x - B.cx, dz = z - B.cz; out.x = dx * B.c - dz * B.s; out.z = dx * B.s + dz * B.c; return out; };
+const _hl = {}, _hd = {};
+/** Is (x, z) inside the family house (its padded footprint)? — the walking camera's lens test. */
+export function houseSolidAt(x, z, pad) {
+    const B = houseBox(); if (!B) return false;
+    const L = toHouse(B, x, z, _hl), p = pad != null ? pad : B.pad;
+    return L.x > B.x0 - p && L.x < B.x1 + p && L.z > B.z0 - p && L.z < B.z1 + p;
+}
+/** The farthest the camera may sit from tgt along (dx, dy, dz) (unit-ish horizontal part) before the house: a ray vs its
+ *  padded box (in its frame) — D when it's clear, or she's inside the box (never then). */
+export function houseCamClip(tgt, dx, dy, dz, D) {
+    const B = houseBox(); if (!B) return D;
+    const p = B.pad;
+    let x0 = B.x0 - p, x1 = B.x1 + p, z0 = B.z0 - p, z1 = B.z1 + p;
+    const L = toHouse(B, tgt.x, tgt.z, _hl);
+    // (she's within the padded box — right up against a wall, or in front of the garage door where the box's eaves stand
+    //  out past the wall: the house is what's BEHIND her — its face nearest her moves to just behind her)
+    if (L.x > x0 && L.x < x1 && L.z > z0 && L.z < z1) {
+        const dz1 = z1 - L.z, dz0 = L.z - z0, dx1 = x1 - L.x, dx0 = L.x - x0, m = Math.min(dz1, dz0, dx1, dx0), back = 0.3;
+        if (m === dz1) z1 = L.z - back; else if (m === dz0) z0 = L.z + back; else if (m === dx1) x1 = L.x - back; else x0 = L.x + back;
+        if (x0 >= x1 || z0 >= z1) return eaveClip(B, L, dx * B.c - dz * B.s, dy, dx * B.s + dz * B.c, tgt.y, D);
+    }
+    const ldx = dx * B.c - dz * B.s, ldz = dx * B.s + dz * B.c;
+    let t0 = 0, t1 = D;
+    const eD = () => eaveClip(B, L, ldx, dy, ldz, tgt.y, D);
+    if (Math.abs(ldx) < 1e-9) { if (L.x < x0 || L.x > x1) return eD(); }
+    else { let a = (x0 - L.x) / ldx, b = (x1 - L.x) / ldx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return eD(); }
+    if (Math.abs(ldz) < 1e-9) { if (L.z < z0 || L.z > z1) return eD(); }
+    else { let a = (z0 - L.z) / ldz, b = (z1 - L.z) / ldz; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return eD(); }
+    if (tgt.y + dy * t0 > B.y1 + 0.3) return eaveClip(B, L, ldx, dy, ldz, tgt.y, D);          // (over the roof: clear)
+    return Math.max(0.05, Math.min(eaveClip(B, L, ldx, dy, ldz, tgt.y, D), t0));
+}
+/** The porch roof's overhang: the line from her to the lens passing through that slab (at ITS height) stops just before it —
+ *  the lens over / under the eave looked at a flat dark roof instead of her. */
+function eaveClip(B, L, ldx, dy, ldz, y, D) {
+    const E = B.eave; if (!E) return D;
+    if (L.x > E.x0 && L.x < E.x1 && L.z > E.z0 && L.z < E.z1 && y > E.y0 && y < E.y1) return D;       // (she's up in it?! leave it)
+    let t0 = 0, t1 = D;
+    if (Math.abs(ldx) < 1e-9) { if (L.x < E.x0 || L.x > E.x1) return D; }
+    else { let a = (E.x0 - L.x) / ldx, b = (E.x1 - L.x) / ldx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
+    if (Math.abs(ldz) < 1e-9) { if (L.z < E.z0 || L.z > E.z1) return D; }
+    else { let a = (E.z0 - L.z) / ldz, b = (E.z1 - L.z) / ldz; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
+    // (the y band along [t0, t1]: the line enters the slab where it is between y0 and y1)
+    if (Math.abs(dy) < 1e-6) { if (y < E.y0 || y > E.y1) return D; }
+    else { let a = (E.y0 - y) / dy, b = (E.y1 - y) / dy; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
+    return Math.max(0.05, t0 - 0.2);
+}
 export function nearHome(x, z, r = 90) { const h = home.hp; return !!(h && home.ready) && Math.hypot(x - h.x, z - h.z) < r; }
 /** How far the street's edge is from its centre line where home is (the highway's shoulder · a town street's kerb). */
 export const homeEdge = () => home.site === "town" ? 4.6 : SHOULDER;

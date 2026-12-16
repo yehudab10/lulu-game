@@ -1368,11 +1368,14 @@ const clipCam = (tgt, dx, dy, dz, D) => {
     // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
     let ppl = null;
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
-    const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity);
+    // (the family house as its real box — its circles let the lens into its corners / under the porch roof: lookpass6 G)
+    let hb = null;
+    if (ctx.home && ctx.home.camClip) { try { hb = ctx.home.camClip(tgt, dx, dy, dz, D); } catch (e) { hb = null; } }
+    const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity, hb != null && hb < D ? hb : Infinity);
     return lim < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? lim : { d: lim, noLift: r.noLift }) : r;
 };
 // (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
-clipCam.solidAt = (x, z) => camSolidAt(x, z);
+clipCam.solidAt = (x, z) => camSolidAt(x, z) || !!(ctx.home && ctx.home.camSolid && ctx.home.camSolid(x, z));
 // (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
 clipCam.noSwing = tgt => {
     const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
@@ -2850,6 +2853,8 @@ ctx.foot = {
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
         interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
+        /** Would the walking camera's lens at (x, z) be inside something solid (a town block front, the family house)? — tests. */
+        camSolid: (x, z) => clipCam.solidAt(x, z),
         /** Hop into her own car (as ✋ GET IN would) — tests. */
         getIn: () => { if (!F || !F.car || !F.car.drivable || !F.car.stub) return false; doInteract({ kind: "own", ent: F.car.stub }); return true; },
     },
