@@ -1277,6 +1277,8 @@ export class Room {
                 break;
             }
         }
+        // (a piece she stands at — within NEARFADE.keep of her, at her height — stays solid on purpose: not counted)
+        for (const pc of [...cnt.keys()]) { if (!pc.box) continue; if (pc.box.min.y > L.y + 1.9) continue; NP.set(L.x, Math.max(pc.box.min.y, Math.min(L.y + 1.0, pc.box.max.y)), L.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) cnt.delete(pc); }
         let max = 0, name = ""; for (const [pc, sh] of cnt) if (sh > max) { max = sh; const m0 = pc.meshes ? pc.meshes[0] : pc; name = m0.name || (m0.parent && m0.parent.name) || "mesh"; }
         return { max: +max.toFixed(3), name, dHer: +dHer.toFixed(2) };
     }
