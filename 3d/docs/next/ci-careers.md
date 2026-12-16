@@ -469,6 +469,17 @@ isn't paid). Nothing waits on her.
   follows her once (underworld's tail job, reversed).
 - **To players:** none in stages 1–5. Stage 6: families + opt-in turf (§12).
 
+> **2026-12-16 — THE FAMILY IS BUILT** (`ci/careers-roles`; `roles/mafia.js`, `mafia.js`; `SWITCH.mafia` ON; test
+> `careersmafia`). Two things differ from the text above: (1) **the Don's place is SHPILKIS APPETIZING, a herring shop on a
+> Midwood street** (a claimed FOR LEASE front, the shop room dressed as it), not the Thirsty Scholar's back room — the bar
+> stands on the highway's shop blocks, where a round (which works the town's shop doors) can't run; (2) **the sit-down**
+> (three picked answers, no fee) stands in for the payphone call, and Aunt Frumie's one text says where to go. Built: the
+> deeds gate (8 Fixer jobs, heat < 50), the oath on the recipe card, ranks Associate → Don, rounds at shop doors (the
+> insurance, the hot cholent, the bootleg tichels, a favour for the Don) with heat + the shopkeeper calling the cops,
+> outlaw rules, the corrupt cop's I.A., "Nobody leaves the family", the drawn tracksuit + shades. **Still to come:** the
+> Capo's crew, the Consigliere's secrets, naming her own family, the card game (18+), the talk / don't-talk choice in
+> court, the grey sedan after quitting, the hot truck as a road event.
+
 ### 6.9 ✨ The guru — "The Kvell Method™" (secular parody; behind `ctx.adult`, decision 9)
 
 - **What it is:** a self-help + multi-level-marketing parody. **Never** a religion, a prayer, a holy word or object,
