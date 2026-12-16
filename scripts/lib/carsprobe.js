@@ -121,7 +121,9 @@ const INSTALL = `(async () => {
       // the town's own rule hides a car with a building between (a real occlusion, not the bug)
       if (town && plan && d > 45) { plan.toLocal(c.x, c.z, ol); if (plan.sightBlocked(cl.x, cl.z, ol.x, ol.z)) continue; }
       CV.checks++;
-      const td = c.data && c.data.town;
+      // (the through-traffic corridor cars — data.flowCar, town/cars.js since ci/fixes7c — go into the same instanced builds
+      //  past LOD_D / on LOW / past the nearest few full builds, by their own flags: judged the same way as the town's cars)
+      const td = c.data && (c.data.town || (c.data.flowCar ? { lod: !!c.data.flowLod, low: !!c.data.flowLow } : null));
       let drawn = false, via = "own";
       if (td && (td.lod || td.low)) {
         via = td.lod ? "lod" : "low";

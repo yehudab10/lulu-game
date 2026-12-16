@@ -39,12 +39,19 @@ module.exports = {
     // (nothing in the game touches layers) for a few seconds → it must report them; then back
     {
       await into(ONLY.find(x => /wood$/.test(x)) || "midwood");
-      await g(`(window.__cvBlind = [], ctx.traffic.cars.filter(c => c.data && c.data.town).forEach(c => c.obj.traverse(o => { if (o.isMesh) { o.layers.set(30); window.__cvBlind.push(o); } })), true)`);
+      await g(`(window.__cvBlind = [], true)`);
       await P.reset(t);
-      await runFor(12);
-      const r = await P.report(t);
+      // (12 s of looks, up to 3 times — a sparse moment gave it 3 looks and nothing to catch (ci/redsweep8); the town cars
+      //  that turned up since are hidden too each round. It still has to catch a hidden car to pass.)
+      const caught = r => r && r.nBad > 0 && r.bad.some(b => b.why.some(w => /layer/.test(w)));
+      let r = null;
+      for (let round = 0; round < 3 && !caught(r); round++) {
+        await g(`(ctx.traffic.cars.filter(c => c.data && c.data.town).forEach(c => c.obj.traverse(o => { if (o.isMesh && o.layers.mask !== (1 << 30)) { o.layers.set(30); window.__cvBlind.push(o); } })), true)`);
+        await runFor(12);
+        r = await P.report(t);
+      }
       await g(`((window.__cvBlind || []).forEach(o => o.layers.set(0)), window.__cvBlind = null, true)`);
-      t.check(`the probe catches moving cars that aren't drawn (a control: every town car hidden — ${r && r.nBad} caught in ${r && r.checks} looks)`, r && r.nBad > 0 && r.bad.some(b => b.why.some(w => /layer/.test(w))), JSON.stringify(r && { n: r.nBad, why: r.byWhy }).slice(0, 400));
+      t.check(`the probe catches moving cars that aren't drawn (a control: every town car hidden — ${r && r.nBad} caught in ${r && r.checks} looks)`, caught(r), JSON.stringify(r && { n: r.nBad, why: r.byWhy }).slice(0, 400));
     }
     // 🎯 THE BUG (LOW): a town minivan driving through the line between the camera and her. LOW draws its moving minivans
     // in the kerb cars' code-built build (town/cars.js › townLowCars), and that build's material was the kerb cars'
