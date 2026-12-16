@@ -209,6 +209,6 @@ export function dressShopRoom(rt, kind, R) {
     D.decal(mat, 1.2, 0.72, 3.2, 0.014, 2.85, { rx: -Math.PI / 2 });
     const out = D.finish();
     // (the high shelf's runs fade whenever the lens has them nearer than her — over the lens, its tins came out huge)
-    for (const m of out.meshes || []) if (/^Dress_highShelf/.test(m.name)) m.userData.fadeNear = true;
+    rt.set.scene.traverse(m => { if (m.isMesh && /^Dress_highShelf/.test(m.name)) m.userData.fadeNear = true; });
     return out;
 }
