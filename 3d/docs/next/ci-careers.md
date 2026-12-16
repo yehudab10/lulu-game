@@ -578,6 +578,11 @@ isn't paid). Nothing waits on her.
   Never a private player, never anything the game didn't publish. Stories show in the town's 🥯 Shmooze pin.
 - **Pay:** 80–110 · 110–150 · 140–190 · 170–230.
 
+> **2026-12-16 — THE REPORTER IS BUILT, NPC news only** (`ci/careers-roles`; `roles/reporter.js`, `reporter.js`;
+> `SWITCH.reporter` ON; test `careersreporter`). The newsroom is a claimed shopfront in Midwood; the headline test; a beat
+> of door calls; her best story runs in the group chat (📱). Five ranks (Stringer → Editor). Not built: the photo engine's
+> higher beat, the weekly column line in a pin, and anything about player officials (stage 4, the server).
+
 ### 6.12 Roles that already exist, shown in 💼 Work (no new code)
 Shop owner (`ctx.playershops.mine()`), landlord (`ctx.realestate.owned()` with a tenant), the sem student (purpose),
 the Fixer's courier (underworld). Read-only rows, so 💼 Work is the one place her "jobs" live.

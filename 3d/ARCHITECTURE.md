@@ -5324,6 +5324,10 @@ room's `secretary` hot (desks.js wraps it; the clerk keeps its window hooks). `n
 `q` may be `{ lakewood, midwood }` (his taste); a `kind: "ribbon"` call lists three of cityhall's `RIBBONS[town]` (seeded) +
 her driveway; her pick → `f.careers.adv` { town, what, at, used }. The one hook in cityhall: `ribbon.js › RB.pick(town,
 list)` → her item (once, its speech + "My advisor's idea"), her own world only.
+**The reporter** (plan §6.11; `roles/reporter.js` · `reporter.js`; `SWITCH.reporter`; test `careersreporter`). The engine's
+door calls (staged like the cop's); an option's `story` → engine emits `careers:story` { role, story, q }; reporter.js keeps
+the shift's and on `careers:shift` off (something done) files the best (`file()` → `f.careers.news`, ≤ 5). The one hook in
+react: `index.js › CHAT_EXTRA` (fns(played day) → extra group-chat lines; hers under `kvetchman`, `paper: true`).
 ### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
 
 Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).
