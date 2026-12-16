@@ -65,6 +65,8 @@ export class Particles {
 }
 const AX = new THREE.Vector3(0.3, 1, 0.2).normalize();
 const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3(), UP = new THREE.Vector3();
+/** The edges a room bubble never crosses, in screen units (−1…1): its whole box — the tail included — inside them every frame. */
+export const EDGE_Y = 0.97, EDGE_X = 0.98;
 // the corner HUD (the hearts / coins pills, ❚❚, 📱) a room's bubble must never sit on (the owner: no clutter) — its boxes in
 // view coordinates (−1..1), read at most every 0.4 s
 // (the list itself — and the one safe-area rule every world bubble keeps to — is hud.js › hudRects / bubbleSpot; ci/polish1)
@@ -411,6 +413,12 @@ export class Bubbles {
         const k = Math.min(1, dt * 7);
         b.nx = (b.nx || 0) + ((b.tx || 0) - (b.nx || 0)) * k;
         b.ny = (b.ny || 0) + ((b.ty || 0) - (b.ny || 0)) * k;
+        // (ci/lookpass3 — THE HARD RULE, LAST: whatever the search aimed for and however far the easing has got, the whole
+        //  bubble is on screen THIS frame. The search runs 5× a second against the lens it saw; when the lens jumps — she
+        //  stepped to the Lakewood pizza place's gumball machine — the old aim is wrong for a few frames, and a long line in
+        //  the line eased in from above the top edge: sweepplaces2 measured its top at 1.03.)
+        if (halfH < EDGE_Y) b.ny = Math.max(-EDGE_Y + halfH - cy, Math.min(EDGE_Y - halfH - cy, b.ny));
+        if (halfW < EDGE_X) b.nx = Math.max(-EDGE_X + halfW - cx, Math.min(EDGE_X - halfW - cx, b.nx));
         if (Math.abs(b.nx) > 1e-4 || Math.abs(b.ny) > 1e-4) { P.addScaledVector(SC, b.nx * hw); P.addScaledVector(UP, b.ny * hh); }
         const fx = cx + b.nx, fy = cy + b.ny;
         b.rect = { x0: fx - halfW, x1: fx + halfW, y0: fy - halfH, y1: fy + halfH };
