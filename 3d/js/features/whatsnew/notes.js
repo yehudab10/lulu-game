@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-16 ──
     { id: "protest-with-friends", date: "2026-12-16", kind: "small", emoji: "🪧", title: "Protests with friends",
         text: "Friends in the same town now see the same protest and the same signs, and the inspector too. Walk into the picket line? Excuse you!" },
+    { id: "lookpass4-see-it", date: "2026-12-16", kind: "small", emoji: "🛍️", title: "See what you're buying",
+        text: "Shops show the real thing now: cars in their paint, every outfit drawn, the Mazelati on its stand. Menus got a tidy new look too." },
     { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",
         text: "House windows show the street, the bakery got bread racks and a coffee urn, and the camera stops hugging walls indoors." },
     { id: "nitro-by-the-pedals", date: "2026-12-16", kind: "small", emoji: "🔥", title: "Nitro by the pedals",
