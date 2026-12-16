@@ -19,7 +19,7 @@ import { models, findNodes } from "../../models.js";
 import { input, glyph, addTouchButton, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { heal } from "../../core/driving.js";
-import { defineInterior } from "../interiors/engine.js";
+import { defineInterior, fadeObj } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPICIOUS, FIGHT, LULU_HIT, TALK, COUCH, COUCH_LINES, COUCH_EMPTY, COUCH_CAPPED,
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
@@ -600,6 +600,21 @@ function makeCone(rt, K) {
     rt.add(mesh);
     return mesh;
 }
+// (ci/lookpass3: while the lens stands out past the cut-away front — cam.open — the furniture along the front wall by her
+//  (the coat rack by the door) is in the foreground of every picture: tall, dark, beside her head. It fades there, eased,
+//  as the front wall itself does; solid again once the lens is back inside the room)
+const FRONT = { band: 0.75, near: 2.6, to: 0.15, k: 6 };
+function frontFade(rt, V, dt) {
+    const cam = rt.set && rt.set.camera, B = rt.bounds, L = rt.lulu && rt.lulu.obj.position;
+    if (!cam || !B || !L || !V.pieces) return;
+    const out = cam.position.z > B.z1 + 0.3;
+    for (const pc of V.pieces) {
+        if (pc.z < B.z1 - FRONT.band && pc.fa == null) continue;
+        const want = out && pc.z >= B.z1 - FRONT.band && Math.hypot(pc.o.position.x - L.x, pc.o.position.z - L.z) < FRONT.near ? FRONT.to : 1;
+        pc.fa = pc.fa == null ? 1 : pc.fa + (want - pc.fa) * Math.min(1, dt * FRONT.k);
+        fadeObj(pc.o, pc.fa);
+    }
+}
 // "?" / "!" over a head + its meter ring (a canvas sprite, redrawn only when what it shows changes)
 function makeIndicator(rt) {
     const c = document.createElement("canvas"); c.width = c.height = 128;
@@ -888,6 +903,7 @@ function tick(rt, dt) {
     const V = rt.data.V;
     if (!V) return;
     V.t += dt;
+    frontFade(rt, V, dt);
     const P = input.pressed || {};
     if (P.item && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
     // 🤸 the quiet roll: □ / X · C (the keyboard's C is "camera" off foot) · 🤸 ROLL

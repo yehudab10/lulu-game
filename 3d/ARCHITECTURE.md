@@ -1032,7 +1032,7 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
 - **🎥 Look pass 3 — the room camera** (ci/lookpass3, `engine.js`): `PEOPLE_FADE.cover / tall` — a person nearer the lens
   than her covering > 9 % of the picture (or 45 % of its height) goes for the frame (never the one she talks to / faces);
-  `NEARFADE.big` — a furniture piece filling > 8 % of the picture fades when merely nearer than her (furniture-sized
+  `NEARFADE.big` — a furniture piece filling > 5 % of the picture fades when merely nearer than her (furniture-sized
   CLUSTERS only: dress one cluster per table / shelf run, never one across the room); `WALLEASE` — stopped facing a wall
   within 1 m, the camera eases 0.62 rad toward the open side, the side picked once and held until she moves off, never by
   a door, never while the player looks round (`?wallease=0` = before). A partition merged into a room's shell can't fade —

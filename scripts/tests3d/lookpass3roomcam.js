@@ -156,6 +156,10 @@ module.exports = {
       await pic(`wall-face2-${shape}`);
       t.check(`${shape}: stopped facing the wall, the camera eases round to the open side (${turned.toFixed(2)} rad, ≥ 0.4)`, turned >= 0.4);
       t.check(`${shape}: …calmly: never more than 0.08 rad in two frames (${step.toFixed(3)})`, step <= 0.08);
+      // (the ease swings the lens round: whatever furniture it brings to the lens fades — the pizza shop's chair)
+      await t.frames(20);
+      const sh = await g(`__interiors.room.nearShareDebug()`);
+      t.check(`${shape}: …and no solid piece it swings to the lens fills over 12 % of the picture (${sh.max})`, sh.max <= 0.12, JSON.stringify(sh));
       // held: a step back from the wall keeps the same side, no swing back
       const yh = await g(`ctx.cam.free.yaw`);
       await g(`(() => { const r = __interiors.room, o = r.lulu.obj; o.position.x -= 0.5; return true; })()`);
