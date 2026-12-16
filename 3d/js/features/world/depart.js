@@ -327,6 +327,7 @@ function planPullOut() {
     try { w = ctx.town && ctx.town.wayOut ? ctx.town.wayOut() : null; } catch (e) { w = null; }
     PA.dir = w ? ((w.x - car.pos.x) * rfx + (w.z - car.pos.z) * rfz >= 0 ? 1 : -1) : (Math.sin(car.h) * rfx + Math.cos(car.h) * rfz >= 0 ? 1 : -1);
     PA.lane = PA.dir * LANE;
+    PA.s0 = n.s; PA.side = n.d >= 0 ? 1 : -1;
     const e = road.point(n.s + PA.dir * PULL.ahead, PA.lane, PA.e);
     PA.he = wrapAngle(n.h + (PA.dir < 0 ? Math.PI : 0));
     const x0 = car.pos.x, z0 = car.pos.z, x3 = e.x, z3 = e.z;
@@ -387,7 +388,11 @@ registerState("worldPullOut", {
     enter() {
         PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true;
         PA.on = false;
-        if (!PULL_OFF && home.site === "town" && !HS.drives && ctx.town && ctx.town.active) planPullOut();
+        if (!PULL_OFF && home.site === "town" && !HS.drives && ctx.town && ctx.town.active) {
+            planPullOut();
+            // (no cut: glide on from wherever the get-in shot left the lens)
+            PO.snap = false; PO.pos.copy(ctx.camera.position); PO.look.set(ctx.car.pos.x, 1.0, ctx.car.pos.z);
+        }
     },
     exit() { if (PO.hint && ctx.G && ctx.G.hint === PO.hint) ctx.G.hint = null; PO.hint = null; if (PO.coach) { PO.coach = false; coachOff("gas"); } },
     update(dt, P) {
@@ -433,6 +438,24 @@ registerState("worldPullOut", {
         const al = Math.abs(wrapAngle(car.h - rh));
         PO.yaw += wrapAngle((al < 1.2 ? car.h : rh) - PO.yaw) * Math.min(1, dt * (al < 1.2 ? 3 : 6));
         const portrait = cam.aspect < 1;
+        if (PA.on && !PA.done) {
+            // the drawn pull-out: from the street a few metres back the way she'll NOT go, on the far side — she rolls out
+            // of the driveway, turns into her lane and drives away from the lens: the chase view she's handed at the end
+            // (the kerb shot below had her car pass a metre from the lens as the curve swung out to the lane)
+            const b = ctx.world.road.point(PA.s0 - PA.dir * (portrait ? 11 : 7.5), PA.lane, PA.n);
+            PO.v.set(b.x, portrait ? 5.2 : 3.3, b.z);
+            // (the look leads her a little down the street: she sits in the middle of the picture, clear of the HUD)
+            PO.w.set(car.pos.x + Math.sin(PA.he) * 2.5, 1.0, car.pos.z + Math.cos(PA.he) * 2.5);
+            if (PO.snap) { PO.pos.copy(PO.v); PO.look.copy(PO.w); PO.snap = false; }
+            PO.pos.lerp(PO.v, Math.min(1, dt * 2.5));
+            PO.look.lerp(PO.w, Math.min(1, dt * 8));
+            cam.position.copy(PO.pos);
+            cam.lookAt(PO.look);
+            cam.fov += (52 + (portrait ? 16 : 0) - cam.fov) * Math.min(1, dt * 3);
+            cam.updateProjectionMatrix();
+            if (ctx.cam) ctx.cam.state.pos.copy(cam.position);
+            return true;
+        }
         if (home.site === "town") {
             // a town lot (neighbours' houses either side, the porch roof behind): from out by the kerb, looking back at her
             // car, the house and Ima in the doorway as she pulls out — then the chase cam glides in once she's on the street

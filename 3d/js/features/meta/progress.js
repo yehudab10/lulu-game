@@ -294,8 +294,9 @@ function streakBox() {
 export function dockStreak() {
     const b = document.getElementById("metaStreakBox"), tl = document.querySelector("#hud .hud-tl");
     if (!b || !tl || !streakEl || !b.contains(streakEl)) return;
-    let top = 0, left = 12;
-    for (const p of tl.querySelectorAll(".pill")) { if (p.offsetParent === null) continue; const r = p.getBoundingClientRect(); if (r.width) { top = Math.max(top, r.bottom); left = Math.min(left === 12 ? r.left : left, r.left); } }
+    let top = 0, left = Infinity;
+    for (const p of tl.querySelectorAll(".pill")) { if (p.offsetParent === null) continue; const r = p.getBoundingClientRect(); if (r.width) { top = Math.max(top, r.bottom); left = Math.min(left, r.left); } }
+    if (!Number.isFinite(left)) left = 12;
     const w = streakEl.getBoundingClientRect().width || 160;
     for (const sel of ["#objLine:not(.empty)", "#hud .hud-top"]) {
         const o = document.querySelector(sel); if (!o || o.offsetParent === null) continue;

@@ -44,6 +44,11 @@ module.exports = {
       const strip = [];
       let k = 0;
       const shoot = async tag => { if (!PICS) return; fs.mkdirSync(PICS, { recursive: true }); const f = path.join(PICS, `lp6d-${shape}-${String(k++).padStart(2, "0")}-${tag}.png`); await t.page.screenshot({ path: f }); strip.push(f); };
+      // "Day 1" (a new player's first run of the day): in the HUD corner, lined up under the hearts, never mid-picture
+      const day = await (async () => { for (let i = 0; i < 30; i++) { const r = await t.L(`(() => { const c = document.querySelector(".meta-streak"), h = document.querySelector("#hearts");
+          if (!c || !h || c.offsetParent === null) return null; const a = c.getBoundingClientRect(), b = h.getBoundingClientRect(); return { cl: Math.round(a.left), ct: Math.round(a.top), cb: Math.round(a.bottom), hl: Math.round(b.left), hb: Math.round(b.bottom), vh: innerHeight }; })()`);
+          if (r) return r; await t.frames(3); } return null; })();
+      t.check(`${shape}: "Day 1" sits in the HUD corner under the hearts`, !!day && Math.abs(day.cl - day.hl) <= 14 && day.ct >= day.hb && day.cb < day.vh * 0.3, JSON.stringify(day));
       let handed = null;
       for (let i = 0; i < 60; i++) {
         if (i % 4 === 0) await shoot("pull");
