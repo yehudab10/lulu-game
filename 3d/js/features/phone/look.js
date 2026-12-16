@@ -135,6 +135,13 @@ body.phone-open #hud { opacity: 0; pointer-events: none; }
 .lp-strip i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, var(--a, #FFA000) 16%, #fff); font-size: 22px; } .lp-strip .ic { width: 28px; height: 28px; }
 
+/* 💬 Messages' shelf (lookpass6 F): her status rows as small tiles under the chats — 3 across upright, more on a wide phone */
+.lp-sec { flex: none; margin: 8px 4px 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a6f8f; }
+.lp-tiles.lp-shelf { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.lphone .btn.lp-row.lp-tile.lp-stile { min-height: 84px; padding: 8px 4px 6px; gap: 4px; }
+.lp-stile .lp-av { width: 42px; height: 42px; border-radius: 13px; font-size: 22px; } .lphone .btn.lp-row.lp-tile.lp-stile .lp-av .ic { width: 28px; height: 28px; }
+.lp-stile .lp-tx b { font-size: 12.5px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-stile .lp-meta { top: 4px; right: 5px; }
 /* 📞 contacts: a grid of tiles (a picture + a name) */
 .lp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: none; }
 .lphone .btn.lp-row.lp-tile { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; min-height: 104px; padding: 10px 6px 8px; position: relative; }
