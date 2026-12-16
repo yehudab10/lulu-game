@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",
+        text: "House windows show the street, the bakery got bread racks and a coffee urn, and the camera stops hugging walls indoors." },
     { id: "lookpass-sideways", date: "2026-12-16", kind: "small", emoji: "📱", title: "A sharper Midwood and phone",
         text: "Hold your phone sideways: apps spread out, and the Map sits beside its list, with street names and you in pink. Midwood looks sharper too." },
     // ── 2026-12-15 ──
