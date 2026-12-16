@@ -48,7 +48,7 @@ module.exports = {
       const steady = await frameMs(40);
       const f = await fit();
       t.check(`the lot: every car is a picture of the car (${f && f.imgs}/${f && f.tiles})`, !!f && f.imgs === f.tiles && f.tiles >= 7);
-      t.check(`…the focused car big beside its line (${JSON.stringify(f && [f.hero, f.heroPic])})`, !!f && f.heroPic === "IMG" && f.hero && f.hero[0] >= 80);
+      t.check(`…the focused car big beside its line (${JSON.stringify(f && [f.hero, f.heroPic])})`, !!f && f.heroPic === "IMG" && f.hero && f.hero[0] >= 64);
       // …and it's a real picture of a car: it fills a good part of its square, in that car's paint (a blank or a speck fails)
       const fill = await t.L(`new Promise(res => { const im = document.querySelector("#screenCard .sp-hero img"); if (!im) return res(null); const go = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, c.width, c.height).data; let a = 0, x0 = 1e9, x1 = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 10) { a++; const px = (i / 4) % c.width; x0 = Math.min(x0, px); x1 = Math.max(x1, px); } res({ fill: +(a / (d.length / 4)).toFixed(2), wide: +((x1 - x0) / c.width).toFixed(2) }); }; im.complete ? go() : (im.onload = go); })`);
@@ -63,7 +63,7 @@ module.exports = {
       for (const [w, h] of [[390, 844], [844, 390], [667, 375]]) {
         await t.page.setViewportSize({ width: w, height: h }); await t.frames(10);
         const q = await fit();
-        t.check(`${w}×${h}: the lot's card fits — on screen, no sideways scroll, names ≥ 11 px and whole, the hero shown (${JSON.stringify(q)})`, !!q && q.on && q.over <= 1 && q.small >= 11 && !q.cut.length && !!q.hero && q.hero[0] >= 70);
+        t.check(`${w}×${h}: the lot's card fits — on screen, no sideways scroll, names ≥ 11 px and whole, the hero shown (${JSON.stringify(q)})`, !!q && q.on && q.over <= 1 && q.small >= 11 && !q.cut.length && !!q.hero && q.hero[0] >= 64);
         await t.shot(`lot-${w}x${h}`);
       }
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);

@@ -57,7 +57,7 @@ body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { fon
 .sp-today { display: none; }    /* (the special is the TODAY badge on its tile — the head doesn't say it again; ci/artpass) */
 @media (max-width: 560px) { .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
   .shops-card .dp-opt { padding: 4px 2px; } .shops-card .dp-opt b { font-size: 10.5px; } .shops-card .dp-opt em { font-size: 10px; padding: 0 5px; } }
-@media (max-width: 560px) { .card.decor-card.shops-card { max-height: 64vh; } }
+@media (max-width: 560px) { .card.decor-card.shops-card { max-height: 72vh; } }
 @media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt { min-height: 58px; } .shops-card .dp-opt i { font-size: 20px; } .sp-head { font-size: 12px; margin-bottom: 5px; } .sp-stats { gap: 2px 6px; } .shops-card .dp-opt i.sp-dot { width: 22px; height: 22px; } }
 @media (max-height: 460px) { .card.decor-card.shops-card { max-height: 72vh; padding: 6px 10px 6px; } .shops-card .dp-head { margin-bottom: 4px; }
   .shops-card .dp-opt { min-height: 50px; padding: 3px 2px; } .shops-card .dp-opt i { font-size: 18px; line-height: 1; } .shops-card .dp-desc { margin: 3px 2px 0; font-size: 11.5px; }
@@ -132,21 +132,21 @@ css("shops-card-look", `
   .sp-main { grid-template-columns: 1fr; }
   .sp-main > .dp-row { grid-column: 1; grid-row: auto; }
   .sp-feat { flex-direction: row; align-items: center; gap: 10px; }
-  .sp-hero { width: 92px; height: 80px; flex: none; border-radius: 18px; }
-  .sp-hero .ic, .sp-hero svg { width: 56px; height: 56px; } .sp-hero .sp-hdot { width: 48px; height: 48px; } .sp-hero .sp-hglyph { font-size: 44px; }
+  .sp-hero { width: 76px; height: 64px; flex: none; border-radius: 16px; }
+  .sp-hero .ic, .sp-hero svg { width: 46px; height: 46px; } .sp-hero .sp-hdot { width: 40px; height: 40px; } .sp-hero .sp-hglyph { font-size: 38px; }
   .sp-feat .dp-desc { text-align: left; flex: 1; }
   .shops-card .dp-opt b { font-size: 11px; }
   .shops-card .dp-opt i.sp-img { width: 50px; height: 42px; }
 }
 @media (max-height: 460px) {
-  .sp-main { grid-template-columns: 112px minmax(0, 1fr); gap: 4px 10px; }
-  .sp-hero { width: 108px; height: 86px; border-radius: 16px; }
+  .sp-main { grid-template-columns: 98px minmax(0, 1fr); gap: 4px 8px; }
+  .sp-hero { width: 96px; height: 70px; border-radius: 14px; }
+  .shops-card .sp-main > .dp-row { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   .sp-hero .ic, .sp-hero svg { width: 56px; height: 56px; } .sp-hero .sp-hdot { width: 46px; height: 46px; } .sp-hero .sp-hglyph { font-size: 44px; }
-  .sp-feat .dp-desc { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .sp-hero { height: 76px; }
+  .sp-feat .dp-desc { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .shops-card .dp-opt > i:not(.sp-dot):not(.sp-img) { width: 32px; height: 32px; } .shops-card .dp-opt > i:not(.sp-img) .ic { width: 28px; height: 28px; }
   .shops-card .dp-opt i.sp-img { width: 44px; height: 34px; border-radius: 10px; }
-  .shops-card .dp-opt b { font-size: 11px; -webkit-line-clamp: 1; }
+  .shops-card .dp-opt b { font-size: 11px; line-height: 1.1; }
 }
 body.tv .sp-main { grid-template-columns: 220px minmax(0, 1fr); } body.tv .sp-hero { width: 210px; height: 180px; } body.tv .sp-hero .ic, body.tv .sp-hero svg { width: 120px; height: 120px; }
 body.tv .shops-card .dp-opt i.sp-img { width: 84px; height: 72px; } body.tv .shops-card .dp-opt b { font-size: 16px; }
