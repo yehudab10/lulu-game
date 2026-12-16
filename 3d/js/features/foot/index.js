@@ -911,7 +911,7 @@ function walk(dt, P = {}) {
     else if (ev === "land") landed(was);
     if (F.landT > 0) F.landT -= dt;
     const speed = Math.hypot(F.vel.x, F.vel.z);
-    if (speed > 0.25) L1.face(F.pos.x + F.vel.x, F.pos.z + F.vel.z, dt, F.air ? 4 : 10);
+    if (speed > 0.25) faceTurn(L1, F.vel.x, F.vel.z, dt, F.air ? 4 : 10);
     // pose: a dip + a forward crouch as she lands, a lean when running
     const lk = F.landT > 0 ? Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) : 0;
     L1.obj.position.set(F.pos.x, 0.05 + F.y - lk * (0.05 + 0.08 * (F.landP || 0)), F.pos.z);
@@ -924,6 +924,17 @@ function walk(dt, P = {}) {
     // (the blink says "just been hit": a courtesy shield — out of the car, out of a door: G.invSoft — doesn't flicker her)
     L1.obj.visible = !(ctx.G.invT > 0 && !ctx.G.invSoft && F.phase === "walk" && Math.floor(ctx.time * 12) % 2 === 0 && ctx.G.invT < 1.9);
     F.distAcc += speed * dt;
+}
+/** 🔄 (ci/lookpass5-turn) She turns to face where she's going — eased as before for a small change of way, but never
+ *  faster than TURN.max (a half-turn takes ~0.25 s, not one 60° whip); her movement itself still answers the stick at once. */
+const TURN = { max: 12.5 };      // rad/s (≈ 720°/s)
+function faceTurn(L1, vx, vz, dt, rate) {
+    const o = L1.obj;
+    let d = Math.atan2(vx, vz) - o.rotation.y;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    const cap = TURN.max * dt;
+    o.rotation.y += Math.max(-cap, Math.min(cap, d * Math.min(1, dt * rate)));
 }
 function jumped() {
     if (F.jumps <= 1 || (S.coach.jump || 0) < 3) coachDid("jump");
