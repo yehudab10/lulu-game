@@ -66,7 +66,7 @@ const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, 
 /** THE SWING (ci/lookpass): the boom behind her shorter than `short` m → try the yaws `steps` (rad) round her, nearest first,
  *  and ease there (≤ `rate` rad/s) once one gives `want` m (or `gain` m more than straight behind); re-checked every `every`
  *  frames; clear behind her again → back to 0. `lift`: the most the lens climbs over her head pressed against a wall. */
-export const SWING = { short: 2.2, want: 3.4, gain: 1.2, steps: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6], every: 4, rate: 2.2, lift: 1.0, tight: 1.3, head: 1.15 };
+export const SWING = { short: 2.2, want: 3.4, gain: 1.2, steps: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6], every: 4, rate: 2.2, lift: 1.0, tight: 1.3, head: 1.2, headUp: 0.4 };
 // (lookpass6 G: `tight` — a clip's noSwing (her own lot's tuned shots) still lets the lens swing round her when it's pinned
 //  closer than this behind her (walked into the hedge / her car: it sat in her hair); `head` — the lens never nearer her
 //  pivot than this: the lift over her head grows past `lift` just enough to keep it)
@@ -247,7 +247,8 @@ export const cam = {
         // (ci/lookpass: at most SWING.lift — over that the lens looked straight down at the top of her head)
         let lift = D < 1.5 && !FREE.noLift ? Math.min(SWING.lift, (1.5 - D) * 1.4) : 0;
         // (never in her hair: the lens at least SWING.head from her pivot — up over her, not into her)
-        if (clip && !own && !FREE.noLift) { const hz = cp * D, vy = sp * D + lift; if (hz * hz + vy * vy < SWING.head * SWING.head) lift = Math.max(lift, Math.sqrt(Math.max(0, SWING.head * SWING.head - hz * hz)) - sp * D); }
+        // (measured from her HEAD — the pivot sits ~SWING.headUp below the top of it)
+        if (clip && !own && !FREE.noLift) { const hz = cp * D, vy = sp * D + lift - SWING.headUp; if (hz * hz + vy * vy < SWING.head * SWING.head) lift = Math.max(lift, SWING.headUp + Math.sqrt(Math.max(0, SWING.head * SWING.head - hz * hz)) - sp * D); }
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;

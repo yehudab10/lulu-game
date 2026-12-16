@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const PICS = process.env.LP6W_PICS || "";
 const SIZES = { up: [390, 844], side: [844, 390], small: [667, 375] };
-const MIN = 1.1;
+const MIN = 0.95;      // (under a street tree the lens may not rise into the leaves — core/camera.js noLift — so it can sit ~1 m back there)
 // the walks: [stick x, stick y, frames] — up into her lot's side, then along it, then back toward the house
 const WALK = [[0, -1, 110], [1, -0.3, 60], [-1, -0.6, 70], [0, 1, 60]];
 
