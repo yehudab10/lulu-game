@@ -253,6 +253,15 @@ export const cam = {
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
         camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow + crane, FREE.tgt.z - fz * cp * D);
+        // (a clip may cap the lens's height where it stands — foot's: under / by the family porch roof, so the roof stays
+        //  above the picture; eased, so walking past the porch the lens dips + rises smoothly; lookpass6 G)
+        if (clip && clip.maxYAt && !own) {
+            let my = null; try { my = clip.maxYAt(camera.position.x, camera.position.z); } catch (e) { my = null; }
+            // (pinned in close behind her the "never in her hair" lift wins: the cap would bring the lens down into her head)
+            const cut = my != null && camera.position.y > my && D >= SWING.head ? camera.position.y - my : 0;
+            FREE.capY = snapped || fresh ? cut : (FREE.capY || 0) + (cut - (FREE.capY || 0)) * Math.min(1, dt * (cut > (FREE.capY || 0) ? 14 : 5));      // (down quickly, up gently)
+            if (FREE.capY > 1e-3) camera.position.y = Math.max(FREE.tgt.y - 0.2, camera.position.y - FREE.capY);
+        } else FREE.capY = 0;
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small

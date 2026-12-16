@@ -1381,6 +1381,8 @@ const clipCam = (tgt, dx, dy, dz, D) => {
 };
 // (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
 clipCam.solidAt = (x, z) => camSolidAt(x, z) || !!(ctx.home && ctx.home.camSolid && ctx.home.camSolid(x, z));
+// (lookpass6 G: by the family porch the lens stays under its roof's height — core/camera.js asks maxYAt)
+clipCam.maxYAt = (x, z) => ctx.home && ctx.home.lensMaxY ? ctx.home.lensMaxY(x, z) : null;
 // (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
 clipCam.noSwing = tgt => {
     const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;

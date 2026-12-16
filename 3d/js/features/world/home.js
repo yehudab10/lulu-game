@@ -504,6 +504,11 @@ export function houseCamClip(tgt, dx, dy, dz, D) {
 }
 /** The porch roof's overhang: the line from her to the lens passing through that slab (at ITS height) stops just before it —
  *  the lens over / under the eave looked at a flat dark roof instead of her. */
+// (lookpass6 G round 2 — the coordinator: sideways the lens sat beside / under the porch roof's edge, the slab a dark third of
+//  the picture. The slab still stops the line at its height (eaveClip); and near it — under it or within EAVE_NEAR m of
+//  its edge — the lens stays LOW, EAVE_DROP m under the slab, so the roof is above the picture, not in it (lensMaxY).
+//  Padding the slab as a wall instead pinned the lens right behind her as she walked along the porch front.)
+export const EAVE_NEAR = 1.4, EAVE_DROP = 0.55;
 function eaveClip(B, L, ldx, dy, ldz, y, D) {
     const E = B.eave; if (!E) return D;
     if (L.x > E.x0 && L.x < E.x1 && L.z > E.z0 && L.z < E.z1 && y > E.y0 && y < E.y1) return D;       // (she's up in it?! leave it)
@@ -512,11 +517,21 @@ function eaveClip(B, L, ldx, dy, ldz, y, D) {
     else { let a = (E.x0 - L.x) / ldx, b = (E.x1 - L.x) / ldx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
     if (Math.abs(ldz) < 1e-9) { if (L.z < E.z0 || L.z > E.z1) return D; }
     else { let a = (E.z0 - L.z) / ldz, b = (E.z1 - L.z) / ldz; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
-    // (the y band along [t0, t1]: the line enters the slab where it is between y0 and y1)
     if (Math.abs(dy) < 1e-6) { if (y < E.y0 || y > E.y1) return D; }
     else { let a = (E.y0 - y) / dy, b = (E.y1 - y) / dy; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return D; }
     return Math.max(0.05, t0 - 0.2);
 }
+/** The highest the walking camera's lens may sit at (x, z): under the porch roof / near its edge, EAVE_DROP m below the
+ *  slab; elsewhere null (no limit). */
+export function lensMaxY(x, z) {
+    const B = houseBox(); if (!B || !B.eave) return null;
+    const E = B.eave, L = toHouse(B, x, z, _hd), n = EAVE_NEAR;
+    return L.x > E.x0 - n && L.x < E.x1 + n && L.z > E.z0 && L.z < E.z1 + n ? E.y0 + 0.25 - EAVE_DROP : null;      // (y0 is the slab's underside less 0.25)
+}
+/** Tests: (x, z) in the house's own frame. */
+export function houseLocal(x, z) { const B = houseBox(); if (!B) return null; const L = toHouse(B, x, z, {}); return [+L.x.toFixed(2), +L.z.toFixed(2), +B.x0.toFixed(1), +B.x1.toFixed(1), +B.z0.toFixed(1), +B.z1.toFixed(1)]; }
+/** Tests: is a lens at (x, y, z) up by the porch roof (near / under it, higher than lensMaxY allows)? */
+export function underEave(x, y, z) { const m = lensMaxY(x, z); return m != null && y > m + 0.05; }
 export function nearHome(x, z, r = 90) { const h = home.hp; return !!(h && home.ready) && Math.hypot(x - h.x, z - h.z) < r; }
 /** How far the street's edge is from its centre line where home is (the highway's shoulder · a town street's kerb). */
 export const homeEdge = () => home.site === "town" ? 4.6 : SHOULDER;
