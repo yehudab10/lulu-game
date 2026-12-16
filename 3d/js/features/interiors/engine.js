@@ -112,8 +112,9 @@ body.lulu-interior #hud .hud-top > :not(#tripLabel), body.lulu-interior #tripLab
 body.lulu-interior #touch .pedals { display: none !important; }
 body.lulu-interior #stickZone span { visibility: hidden; }
 .int-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-/* (a phone held sideways: the chip lives in the LEFT slot — see the HUD chip below — left-aligned and a little smaller) */
-.hud-slot.left .int-chip { align-items: flex-start; transform: scale(.85); transform-origin: top left; }
+/* (the chip lives in the RIGHT slot under the 📱 — see the HUD chip below — right-aligned and a little smaller; ci/lookpass3) */
+.hud-slot.right .int-chip { align-items: flex-end; transform: scale(.85); transform-origin: top right; }
+.hud-slot.right .int-chip .int-meter { max-width: min(250px, 44vw); }
 /* (the room's name is the sign family's door plaque at the top — hud.js › roomSign; this keeps its words for screen readers
    + tests, out of sight: ONE title per room) */
 .int-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -479,10 +480,10 @@ export class Room {
         set.add(this.lulu.obj);
 
         // HUD chip
-        // (a phone held sideways: top-centre is where a centred Lulu's speech bubble floats — the chip goes to the left
-        //  slot under the hearts / coins instead, so it never covers a line; ci/safes' human-pace check)
-        const short = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
-        const slot = H.hudSlot(short ? "left" : "center");
+        // (ci/lookpass3: the chip — "A GUEST of the Levys", the sneak meter — docks top-RIGHT under the 📱, in every shape: at
+        //  top-centre it sat on the room and on her head, and a phone turned after she walked in kept it there; the left
+        //  column is the hearts / coins / the day's streak + the room's USE / LEAVE buttons sideways)
+        const slot = H.hudSlot("right");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
         this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-extra"></div>`;

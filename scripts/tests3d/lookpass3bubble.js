@@ -5,6 +5,7 @@
 // interiors/fx.js › layout() now ends with a hard rule (EDGE_Y / EDGE_X). Here: the long line said with the WORST stale
 // aim there is (far above / beside the speaker, never re-searched) on a 1280×720 screen, a phone upright and sideways —
 // the whole bubble stays on screen every frame; and from every ✋ spot in the room, the line said as she arrives there.
+// + a speaker out of her picture (far away / behind the lens) says nothing on screen; her own lines always show.
 const { make, W } = require("../lib/sweepplaces.js");
 const LONG = "Is this the line for the line? I think this is the line for the line.";
 
@@ -30,6 +31,7 @@ module.exports = {
     // (the bubble's box on screen as it is drawn: the sprite's top / bottom / sides through the room's camera)
     const box = `(() => { const r = __interiors.room, b = r.bubbles.list.find(b => /line for the line/.test(b.text)); if (!b) return null;
       r.bubbles.late();      // (what the draw does right before it — the fast test clock skips most draws)
+      if (b.gone || b.off) return null;      // (not drawn: its speaker is out of her picture)
       const cam = r.set.camera, P = b.sp.position, V = P.clone(), w = b.sp.scale.x * (b.fill || 1) / 2, h = b.sp.scale.y / 2;
       cam.updateMatrixWorld();
       // (a sprite faces the lens: its edges lie along the camera's own right / up — not world up, which over-reads the top
@@ -61,7 +63,8 @@ module.exports = {
       await g(`(() => { const r = __interiors.room, h = r.hots.find(h => /gumball/i.test(h.id)); if (h) { r.lulu.obj.position.x = h.x; r.lulu.obj.position.z = h.z; } r.vel && r.vel.set(0, 0, 0); return true; })()`);
       await t.frames(20);
       for (const [dx, dy, dir] of [[0, 1.6, "above"], [0, -1.6, "below"], [-1.6, 0, "to the left"], [1.6, 0, "to the right"]]) {
-        await g(`(__interiors.room.bubble(${JSON.stringify(LONG)}, __interiors.room.byId.line0.p.obj, 4), true)`);
+        // (said by HER — her lines always show; a person's line from off her picture isn't drawn at all, part 3)
+        await g(`(__interiors.room.bubble(${JSON.stringify(LONG)}, __interiors.room.lulu.obj, 4), true)`);
         await t.frames(2);
         await g(`(() => { const b = __interiors.room.bubbles.list.find(b => /line for the line/.test(b.text)); if (!b) return false;
           b.tx = b.nx = ${dx}; b.ty = b.ny = ${dy}; b.reT = 1e9; b.lateOn = true; b.pin = true; return true; })()`);
@@ -80,7 +83,7 @@ module.exports = {
     await t.frames(12);
     const reach = await S.flood();
     const hots = await g(`__interiors.room.hots.map((h, i) => ({ i, id: h.id }))`);
-    let bad = [], n = 0;
+    let bad = [], n = 0, drawn = 0;
     for (const h of hots) {
       const at = reach[h.i];
       if (!at || h.id === "door") continue;
@@ -88,10 +91,34 @@ module.exports = {
         r.bubble(${JSON.stringify(LONG)}, r.byId.line0.p.obj, 3); return true; })()`);
       const o = await worstOf(24, 1);
       n++;
-      if (!onScreen(o)) bad.push(`${h.id}: ${JSON.stringify(o)}`);
+      if (o.n) drawn++;
+      if (o.n && !onScreen(o)) bad.push(`${h.id}: ${JSON.stringify(o)}`);
       await g(`(() => { for (const b of __interiors.room.bubbles.list) b.t = Math.min(b.t, 0.05); return true; })()`);
       await t.frames(6);
     }
-    t.check(`from all ${n} ✋ spots, the long line said as she arrives stays whole on screen every frame`, n > 5 && !bad.length, bad.join(" ‖ "));
+    t.check(`from all ${n} ✋ spots (drawn at ${drawn}; elsewhere he's out of her picture), the long line said as she arrives stays whole on screen every frame`, n > 5 && drawn >= 5 && !bad.length, bad.join(" ‖ "));
+
+    // ── 3. a speaker out of her picture says nothing on screen (the lobby's chatter up in her hotel room, the bank guard's
+    //       zzZ from off screen): far away → not drawn; behind the lens → not drawn; in the picture → drawn; her own → drawn ──
+    const said = async (who, setup) => {
+      await g(`(() => { const r = __interiors.room; for (const b of r.bubbles.list) b.t = Math.min(b.t, 0.02); return true; })()`);
+      await t.frames(6);
+      await g(`(() => { const r = __interiors.room, q = ${who === "her" ? "r.lulu" : "r.byId.line0.p"}; ${setup}; r.bubble(${JSON.stringify(LONG)}, q.obj, 3); return true; })()`);
+      await t.frames(16);
+      return g(`(() => { const r = __interiors.room, b = r.bubbles.list.find(b => /line for the line/.test(b.text)); return b ? +b.mat.opacity.toFixed(2) : -1; })()`);
+    };
+    const home0 = await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; return { x: o.x, z: o.z }; })()`);
+    await g(`(() => { const r = __interiors.room, o = r.lulu.obj, h = r.hots.find(h => h.id === "line"); o.position.x = h.x; o.position.z = h.z + 0.4; r.vel.set(0, 0, 0); return true; })()`);
+    await t.frames(20);
+    const near = await said("line0", "");
+    t.check(`a person in her picture: their line shows (opacity ${near})`, near > 0.5);
+    const far = await said("line0", "q.obj.position.x += 40");
+    t.check(`a person 40 m away (the lobby, seen from her hotel room): their line isn't drawn (opacity ${far})`, far === 0);
+    await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
+    const behind = await said("line0", "{ const c = r.set.camera.position, L = r.lulu.obj.position; q.obj.position.x = c.x + (c.x - L.x) * 0.6; q.obj.position.z = c.z + (c.z - L.z) * 0.6; }");
+    t.check(`a person behind the lens (off her screen): their line isn't drawn — not slid onto the edge (opacity ${behind})`, behind === 0);
+    await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
+    const hers = await said("her", "");
+    t.check(`her own line always shows (opacity ${hers})`, hers > 0.5);
   },
 };
