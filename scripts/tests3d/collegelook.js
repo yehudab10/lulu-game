@@ -25,6 +25,10 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: on foot at home", 30000)) return;
     await g(hush);
     await g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
+    // (city hall's "Wrong Address" crowd stands outside a Midwood shop at lunchtime on half the REAL days (cityhall/parodyday.js,
+    //  keyed on today's date) — in the avenue2 view on those days, ~36 draw calls of signs: the same commit passed one day
+    //  and failed the next (ci/redsweep8). This measures the campus dressing, so the date's street scene is pinned off.)
+    await t.L(`import("./js/features/cityhall/parodyday.js").then(m => { m.PD.force.wa = false; return true; })`);
     await t.frames(40);
     const sp = await g(`(() => { const s = ctx.town.debug.S.T.spots.college; if (!s) return null; const o = ctx.town.debug.PL.ORIGIN, R = ctx.town.debug.PL.ROT || 0, c = Math.cos(R), sn = Math.sin(R);
       const w = (x, z) => ({ x: o.x + x * c + z * sn, z: o.z - x * sn + z * c }); const dir = (x, z) => ({ x: x * c + z * sn, z: -x * sn + z * c });
@@ -51,7 +55,7 @@ module.exports = {
     }
     console.log("   views: " + JSON.stringify(out));
     // (the dressing is merged into the town's clusters: no draw call of its own; the triangle budgets are midwood's / places' / nightlife's)
-    t.check("the campus views stay inside the town's draw budget (≤ 240 a frame incl. shadows)", Object.values(out).every(o => o.calls <= 280), JSON.stringify(out));
+    t.check("the campus views stay inside the town's draw budget (≤ 280 a frame incl. shadows)", Object.values(out).every(o => o.calls <= 280), JSON.stringify(out));
     const d = await g(`(() => { const T = ctx.town.debug.S.T, s = T.spots.college; return { lamps: T.lamps.length, benches: (T.benches || []).length }; })()`);
     t.check("the campus has its lamps + benches (the town's lists)", d.lamps > 0 && d.benches >= 4, JSON.stringify(d));
   },

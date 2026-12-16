@@ -33,6 +33,24 @@ module.exports = {
         }
         ap.d = dodge(c, want);
       });
+      // (…and both back out when they're wedged: nose-in against a wreck at a slant, the gas down, under 1 m/s for 2 s —
+      //  a crawl never shoves a wreck (traffic.js moves one only on an impact) and it stays till she's 40 m past it, so the
+      //  bot sat pushing it till the leg timed out (2 of 4 local runs, 2026-12-16). Back up till nothing stopped is in her
+      //  path for 14 m (≤ 5 s), then carry on, as a player would.)
+      const U = window.__unstick = { slowT: 0, backT: 0, n: 0 };
+      m.hook("controls", (ctl, dt) => {
+        const c = __lulu3d.ctx, ap = c.banter.autopilot, car = c.car;
+        if (!ap) { U.slowT = U.backT = 0; return; }
+        if (U.backT > 0) {
+          U.backT -= dt;
+          const inPath = c.traffic.cars.some(o => Math.abs((o.d || 0) - car.d) < 3 && o.s - car.s > -2 && o.s - car.s < 14 && (o.hit || (o.speed || 0) < 1));
+          if (!inPath) U.backT = 0;
+          ctl.throttle = 0; ctl.brake = 1; ctl.steer = 0;
+          return;
+        }
+        if (Math.abs(car.vF || 0) < 1 && ctl.throttle > 0) U.slowT += dt; else U.slowT = 0;
+        if (U.slowT > 2) { U.slowT = 0; U.backT = 5; U.n++; }
+      }, 1);
       return true;
     })`);
     const SPEED = 30;
@@ -45,7 +63,7 @@ module.exports = {
             // (what she is stuck AGAINST: every static collider within 5 m, her heading vs the road's, her last crash)
             cols: Array.from(ctx.world.activeChunks()).flatMap(ch => ch.colliders).filter(k => !k.off && Math.hypot(k.x - c.pos.x, k.z - c.pos.z) < k.r + 5).map(k => [k.kind, +k.r.toFixed(1), +Math.hypot(k.x - c.pos.x, k.z - c.pos.z).toFixed(1)]).slice(0, 8),
             h: +c.h.toFixed(2), vF: +(c.vF || 0).toFixed(1), offroad: c.offroad, onWreck: c.wrecked || c.hit || null }; })()`)));
-      return g(`({ coins: window.__road, km: (ctx.car.s - window.__s0) / 1000 })`);
+      return g(`({ coins: window.__road, km: (ctx.car.s - window.__s0) / 1000, backOuts: window.__unstick.n })`);
     };
     const lazy = await leg(false, 4000), keen = await leg(true, 4000);
     const rate = r => ({ perKm: +(r.coins / r.km).toFixed(1), perMin: +(r.coins / r.km * SPEED * 60 / 1000).toFixed(1), perHour: Math.round(r.coins / r.km * SPEED * 3.6) });
