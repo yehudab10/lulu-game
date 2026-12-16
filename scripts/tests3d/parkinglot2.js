@@ -6,7 +6,7 @@
 //     drives it to the municipal lot's VALET bay → stop in it → paid (earn's helpers), back on foot; 4 a day.
 //   • friends: a friend's run on the course (her d.x.pk) — the START box waits for her turn, the group's best on the
 //     booth's board, the level's parked cars drawn on my screen; mine published while I park.
-// Parts: PARKINGLOT2_PART=town,refael,friends (default: all).
+// Parts: PARKINGLOT2_PART=town,refael,friends (default: all; friends runs before refael — the valet leaves her out of her own car).
 const S = `__lulu3d.ctx.parking._debug`;
 const PARTS = (process.env.PARKINGLOT2_PART || "town,refael,friends").split(",");
 module.exports = {
@@ -62,6 +62,26 @@ module.exports = {
       t.check("driving out onto E 8th St ends the run (plain driving, still in town)", !(await g(`ctx.parking.active`)) && await g(`ctx.state`) === "playing" && await g(`ctx.town.active`));
     });
 
+    if (PARTS.includes("friends")) await step("friends", async () => {
+      const FR = `ctx.parking.friends`;
+      await drive();
+      // a pretend friend on the town course, level 4, 9 stars, best 6
+      const key = (await course()).key;
+      await g(`${FR}.debug.fake({ uid: "f1", name: "Shira", pk: [${JSON.stringify(key)}, 4, 9, 2, 6, 1] })`);
+      await t.frames(30);
+      t.check("a friend's run on the course: her level's parked cars drawn on my screen", await g(`${FR}.debug.ghostCars()`) >= 2);
+      await g(`ctx.parking.debug.toBox(ctx.parking.debug.CO.townCourseNow())`);
+      await t.frames(40);
+      t.check("…the START box waits for her turn (no run starts)", !(await g(`ctx.parking.active`)) && /turn/i.test(await t.L(`document.querySelector(".prompt") ? document.querySelector(".prompt").textContent : ""`)), await t.L(`document.querySelector(".prompt") ? document.querySelector(".prompt").textContent : ""`));
+      t.check("…the group's best: Shira, level 6", /Shira/.test(await g(`${FR}.bestLine()`) || ""), await g(`${FR}.bestLine()`));
+      await g(`${FR}.debug.fake(null)`);
+      await t.frames(30);
+      t.check("she's done: the ghost cars go", (await g(`${FR}.debug.ghostCars()`)) === 0);
+      await g(`ctx.parking.debug.toBox(ctx.parking.debug.CO.townCourseNow())`);
+      t.check("…and my turn starts", await t.until(`__lulu3d.state === "parking"`, "my turn", 20000));
+      t.check("…mine is published (d.x.pk: the course, my level)", JSON.stringify(await g(`${FR}.mine()`)).includes(key));
+      await g(`ctx.parking.debug.endRun("quit")`);
+    });
     if (PARTS.includes("refael")) await step("refael", async () => {
       const R = `ctx.parking.refael`;
       await foot();
@@ -93,25 +113,5 @@ module.exports = {
       t.check("the day's cap: no car at the kerb", !(await g(`!!${R}.car`)));
     });
 
-    if (PARTS.includes("friends")) await step("friends", async () => {
-      const FR = `ctx.parking.friends`;
-      await drive();
-      // a pretend friend on the town course, level 4, 9 stars, best 6
-      const key = (await course()).key;
-      await g(`${FR}.debug.fake({ uid: "f1", name: "Shira", pk: [${JSON.stringify(key)}, 4, 9, 2, 6, 1] })`);
-      await t.frames(30);
-      t.check("a friend's run on the course: her level's parked cars drawn on my screen", await g(`${FR}.debug.ghostCars()`) >= 2);
-      await g(`ctx.parking.debug.toBox(ctx.parking.debug.CO.townCourseNow())`);
-      await t.frames(40);
-      t.check("…the START box waits for her turn (no run starts)", !(await g(`ctx.parking.active`)) && /turn/i.test(await t.L(`document.querySelector(".prompt") ? document.querySelector(".prompt").textContent : ""`)), await t.L(`document.querySelector(".prompt") ? document.querySelector(".prompt").textContent : ""`));
-      t.check("…the group's best: Shira, level 6", /Shira/.test(await g(`${FR}.bestLine()`) || ""), await g(`${FR}.bestLine()`));
-      await g(`${FR}.debug.fake(null)`);
-      await t.frames(30);
-      t.check("she's done: the ghost cars go", (await g(`${FR}.debug.ghostCars()`)) === 0);
-      await g(`ctx.parking.debug.toBox(ctx.parking.debug.CO.townCourseNow())`);
-      t.check("…and my turn starts", await t.until(`__lulu3d.state === "parking"`, "my turn", 20000));
-      t.check("…mine is published (d.x.pk: the course, my level)", JSON.stringify(await g(`${FR}.mine()`)).includes(key));
-      await g(`ctx.parking.debug.endRun("quit")`);
-    });
   },
 };
