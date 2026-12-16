@@ -23,7 +23,11 @@ module.exports = {
       await S.town("midwood"); await S.onFoot(); await t.frames(20);
       const fit = () => t.L(`(() => { const c = document.querySelector("#screenCard"); if (!c || !c.querySelector(".sp")) return null; const r = c.getBoundingClientRect(), W = innerWidth, H = innerHeight;
         const names = [...c.querySelectorAll(".dp-opt b")]; const small = names.map(e => parseFloat(getComputedStyle(e).fontSize)).reduce((a, b) => Math.min(a, b), 99);
-        const cut = names.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
+        const cut = names.filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent);
+        const dd = c.querySelector(".dp-desc"); if (dd && dd.offsetParent && (dd.scrollHeight > dd.clientHeight + 1 || dd.scrollWidth > dd.clientWidth + 1)) cut.push("line: " + dd.textContent.slice(0, 30));
+        // every tile whole on screen (inside the card's visible box, the card not scrolling to reach it)
+        const cb = c.getBoundingClientRect(), hidden = [...c.querySelectorAll(".dp-opt")].filter(b => { const q = b.getBoundingClientRect(); return q.bottom > Math.min(cb.bottom, innerHeight) + 1 || q.top < cb.top - 1; }).map(b => b.textContent.slice(0, 14));
+        if (hidden.length) cut.push("tiles off: " + hidden.join(","));
         const h = c.querySelector(".sp-hero"), hr = h && h.getBoundingClientRect(), pic = h && h.querySelector("img, svg");
         return { on: r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1, over: c.scrollWidth - c.clientWidth, small, cut, hero: hr ? [Math.round(hr.width), Math.round(hr.height)] : null, heroPic: pic ? pic.tagName : null,
           imgs: c.querySelectorAll(".dp-opt i.sp-img img").length, tiles: names.length, garments: c.querySelectorAll(".dp-opt svg.ic-garment").length, dots: c.querySelectorAll(".dp-opt i.sp-dot").length }; })()`);
@@ -69,6 +73,24 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
       await close();
 
+      // ── 1b. Refael's Bling Bay: 13 tiles, the busiest card — every tile whole in every shape ──
+      {
+        const ds0 = await S.findDoors(), bd = ds0.find(d => d.name === "bling");
+        if (t.check("Bling Bay's counter", !!bd)) {
+          await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(bd ? bd.at : {})}; F.peds.length = 0; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); ctx.cam.snap(); return true; })()`);
+          await t.frames(6); await t.tap(0);
+          if (await t.until(`!!document.querySelector("#screenCard .sp")`, "Bling Bay's card", 8000)) {
+            for (const [w, h] of [[390, 844], [844, 390], [667, 375]]) {
+              await t.page.setViewportSize({ width: w, height: h }); await t.frames(10);
+              const q = await fit();
+              t.check(`${w}×${h}: Bling Bay — all ${q && q.tiles} tiles whole on screen, names + line whole (${JSON.stringify(q)})`, !!q && q.tiles >= 13 && q.on && q.over <= 1 && q.small >= 11 && !q.cut.length);
+              await t.shot(`bling-${w}x${h}`);
+            }
+            await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+            await close();
+          }
+        }
+      }
       // ── 2. the clothes racks: drawn pieces ──
       const ds = await S.findDoors();
       const d = ds.find(d => d.name === "clothes");
