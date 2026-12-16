@@ -49,6 +49,23 @@ module.exports = {
           const f = await fit();
           t.check(`${mode}, walked in ${first}, now ${shape}: the chip «${f.text}» is on screen, right of the middle, on no HUD piece (${JSON.stringify(f.box)})`, !f.none && f.on && f.right && !f.hit.length, JSON.stringify(f));
         }
+        // the "!" alert over a resident who spots her (sneaked in): a resident stood near the lens — its ring stays small and
+        // off the 📱, the chip, the hearts / coins, in every shape (it covered the phone + the chip at 667×375)
+        if (mode === "sneak") for (const [w, h, shape] of SHAPES) {
+          await t.page.setViewportSize({ width: w, height: h });
+          await t.frames(10);
+          const who = await g(`(() => { const D = ctx.homes.debug, c = D.VISIT.cur; if (!c) return null; const r = c.V.res.find(q => !q.K.animal && q.kind !== "baby") || c.V.res[0]; if (!r) return null;
+            const cam = c.rt.set.camera.position, L = c.rt.lulu.obj.position, o = r.p.obj; o.position.x = cam.x + (L.x - cam.x) * 0.45 + 0.35; o.position.z = cam.z + (L.z - cam.z) * 0.45; D.notice(r.kind); return r.kind; })()`);
+          await t.frames(20);
+          const a = await t.L(`(() => { const c = __lulu3d.ctx.homes.debug.VISIT.cur, cam = c.rt.set.camera; let S = null; for (const r of c.V.res) if (r.ind && r.ind.sp.visible && r.ind.sp.material.opacity > 0.5) { S = r.ind.sp; break; } if (!S) return { none: true };
+            cam.updateMatrixWorld(); const p = S.position.clone().project(cam); if (p.z > 1) return { behind: true };
+            const d = cam.position.distanceTo(S.position), hh = d * Math.tan(cam.fov * Math.PI / 360), ry = (S.scale.y / 2) / hh, rx = ry / cam.aspect, W = innerWidth, H = innerHeight;
+            const R = { l: (p.x - rx + 1) / 2 * W, r: (p.x + rx + 1) / 2 * W, t: (1 - (p.y + ry)) / 2 * H, b: (1 - (p.y - ry)) / 2 * H }, hit = [];
+            for (const sel of ["#phoneBtn", "#pauseBtn", ".int-chip .int-meter", "#hud .hud-tl .pill"]) for (const e of document.querySelectorAll(sel)) { const q = e.getBoundingClientRect(); if (!q.width || e.offsetParent === null) continue; if (q.left < R.r && q.right > R.l && q.top < R.b && q.bottom > R.t) hit.push(sel); }
+            return { box: [R.l, R.t, R.r, R.b].map(Math.round), share: +((R.r - R.l) / W).toFixed(2), hit }; })()`);
+          // (shown and clear, or not drawn that frame because no clear spot exists — never on the HUD)
+          t.check(`sneak, ${shape}: the "!" over ${who} near the lens keeps off the 📱, the chip and the pills (${JSON.stringify(a)})`, !!who && (a.none || a.behind || a.hit.length === 0), JSON.stringify(a));
+        }
         await g(`(window.__interiors.force && (window.__interiors.force.escape = false), __interiors.room.leave(), true)`);
         await t.until(`__lulu3d.state !== "interior"`, "out of the house", 30000);
         await g(`(ctx.law && ctx.law.debug && ctx.law.debug.clear ? ctx.law.debug.clear() : 0, true)`).catch(() => {});

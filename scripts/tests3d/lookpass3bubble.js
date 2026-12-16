@@ -120,5 +120,19 @@ module.exports = {
     await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
     const hers = await said("her", "");
     t.check(`her own line always shows (opacity ${hers})`, hers > 0.5);
+    // …and a NOISE (a stage direction → a drawn burst, the bank guard's "*snores*") from someone off her screen isn't drawn
+    //    in the middle of the picture (over HER head, as if she snored); from someone in view it pops over them
+    const snore = async setup => {
+      await g(`(() => { const r = __interiors.room, q = r.byId.line0.p; ${setup}; r.bubble("*snores*", q.obj, 2); return true; })()`);
+      let seen = [];
+      for (let k = 0; k < 6; k++) { await t.frames(2); seen = seen.concat(await g(`ctx.showit.live()`)); }
+      await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
+      await t.frames(30);
+      return seen;
+    };
+    const offS = await snore("{ const c = r.set.camera.position, L = r.lulu.obj.position; q.obj.position.x = c.x + (c.x - L.x) * 0.6; q.obj.position.z = c.z + (c.z - L.z) * 0.6; }");
+    t.check(`a snore from someone behind the lens draws no burst on her picture (${JSON.stringify(offS.slice(0, 2))})`, offS.length === 0);
+    const onS = await snore("");
+    t.check(`…from someone in view, the burst pops (${JSON.stringify(onS.slice(0, 1))})`, onS.length > 0);
   },
 };
