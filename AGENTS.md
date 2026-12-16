@@ -741,10 +741,14 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   players (each rider ~5 states/s to everyone in its shard): the owner should keep an eye on the Cloudflare free-tier usage.
 
 - **City hall (`ci/cityhall`, roadmap 17, landed 2026-11-22):** every number is in `features/cityhall/data.js` (TAX, FEES, FEE_CAP,
-  STORY_PAY, PROTEST_HOURS, INSPECT_TUNE). Known / left: the inspector, the paving crew and the expediter's crew are SOLO (in a party
-  only the room is shared; tax / fees / permits are each player's own save); protests + ribbon cuttings are local + cosmetic (not
-  synced between friends); the lien case goes on the docket of the town of the home with the oldest unpaid tax bill; the protesters
-  have no colliders (she walks through the picket line); the hall's sign cell is small on purpose — Midwood's ONE sign atlas sits at
+  STORY_PAY, PROTEST_HOURS, INSPECT_TUNE). Known / left: tax / fees / permits are each player's own save; the lien case goes on
+  the docket of the town of the home with the oldest unpaid tax bill. **Done 2026-12-16 (`ci/protest-sync`):** a protest is the
+  same for friends in a group in one town (topic, place on the loop, size, signs, hours; a friend's honking wins), the inspector
+  + the paving crew run with friends out in the world and are seen by friends (`x.chi`) and strangers (`showMine ch_*`), and the
+  picket line is soft-solid (on foot / in the car; nobody hurt). Still open: strangers online (no group) share the protest's clock
+  but each sees her own day's topic (her honking + the struck edicts are her save — one agreed topic for strangers would need a
+  room note or a claim); the wrong-address crowd (wrongaddress.js) still thins out by HER walk-by, not on a shared clock; an old
+  copy in a group keeps its own crowd. The hall's sign cell is small on purpose — Midwood's ONE sign atlas sits at
   scale 0.53 (the `midwood` test needs ≥ 0.5), so the next sign added to Midwood may tip it (shrink cells or raise the atlas size).
   `ctx.cityhall.windows` / `addWindowHook` / `LOBBY_BUILDERS` / `MAYOR_LINES` / `CONTACT_EXTRAS` let another feature add to the
   room, the windows and the 📞 City Hall contact without touching the files.

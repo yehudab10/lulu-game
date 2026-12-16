@@ -11,7 +11,7 @@
 // group in the same town agree on ONE topic: each publishes its own (d.x.chp = [town, topic id, cheers]); her honking wins
 // (the protest is about a friend's honking), else the friend with the lowest id. A friend's chant / honk → my crowd cheers
 // too. Old copies publish nothing and keep their own crowd. 🧍 The crowd is SOFT-SOLID: on foot she bumps off the marchers
-// (ctx.foot.addBodies), in the car she's slowed and nudged back to the street with a "HEY!" — nobody is hurt (cartoon).
+// (footBump, after her step each frame), in the car she's slowed and nudged back to the street with a "HEY!" — nobody is hurt (cartoon).
 import * as THREE from "three";
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
@@ -316,7 +316,7 @@ function bumped(m) {
     m.dodge = 0.5;
     if (ctx.time < PR.bumpT) return;
     PR.bumpT = ctx.time + 3.5;
-    bubble(m, pick(PL.bump || ["Excuse me!"]), 1.6);
+    if (!H.bubbleOk || H.bubbleOk(1.6)) bubble(m, pick(PL.bump), 1.6);
     log("bump", { i: m.i });
 }
 /** Her car in the picket line: slowed to a crawl and nudged back off the crowd; a marcher hops aside with a "HEY!". */
@@ -340,10 +340,29 @@ export function carBump(W = PR.on, c = ctx.car) {
     if (vn < 0 && c.applyImpulse) try { c.applyImpulse(-vn * nx * 0.8, -vn * nz * 0.8, 0); } catch (e) { /* */ }
     hit.dodge = 0.7;
     PR.carBumps++;
-    if (ctx.time >= PR.bumpT) { PR.bumpT = ctx.time + 3; bubble(hit, pick(PL.carBump || ["HEY! We have a PERMIT!"]), 1.8); log("carBump", { i: hit.i }); }
+    if (ctx.time >= PR.bumpT) { PR.bumpT = ctx.time + 3; if (!H.bubbleOk || H.bubbleOk(1.8)) bubble(hit, pick(PL.carBump), 1.8); log("carBump", { i: hit.i }); }
     return true;
 }
-on("boot", () => { if (ctx.foot && ctx.foot.addBodies) ctx.foot.addBodies(bodies); });
+/** On foot: push her out of the marchers she walked into (after her step this frame; below 1.6 m — she can hop over). → bool */
+export function footBump() {
+    const p = ctx.foot && ctx.foot.active && ctx.foot.pos;
+    if (!p || (ctx.foot.height || 0) > 1.6) return false;
+    const l = bodies(p);
+    if (!l) return false;
+    let hit = false;
+    for (let pass = 0; pass < 2; pass++) for (const b of l) {
+        const dx = p.x - b.x, dz = p.z - b.z, rr = b.r + HER_R, d2 = dx * dx + dz * dz;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 1e-3, ux = d2 > 1e-8 ? dx / d : W_NX(), uz = d2 > 1e-8 ? dz / d : W_NZ();
+        p.x = b.x + ux * rr; p.z = b.z + uz * rr;
+        if (!hit) b.hit();
+        hit = true;
+    }
+    if (hit && ctx.foot.obj) { ctx.foot.obj.position.x = p.x; ctx.foot.obj.position.z = p.z; }
+    return hit;
+}
+const HER_R = 0.32;
+const W_NX = () => (PR.on ? PR.on.nx : 1), W_NZ = () => (PR.on ? PR.on.nz : 0);
 
 /** ~every frame from index.js: start / stop by the clock and the town; animate; the walk-by line. */
 export function protestTick(dt) {
@@ -367,6 +386,7 @@ export function protestTick(dt) {
     W.cheerT = Math.max(0, W.cheerT - dt);
     friendsCheer(W);
     if (ctx.state === "playing" && !(ctx.foot && ctx.foot.active)) carBump(W, ctx.car);
+    else if (onFoot()) footBump();
     // the chant passes down the line every few seconds (only while she's near: a bubble nobody sees isn't spent)
     const p = herPos(), d = p ? Math.hypot(p.x - W.x, p.z - W.z) : 1e9;
     if (!W.chant && d < 35 && (W.chantT -= dt) <= 0) {

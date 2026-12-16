@@ -2631,8 +2631,8 @@ the shared sky. Friends in the same town agree on ONE topic: each publishes its 
 cheers]`, ~20 bytes, 0 messages); a friend's honking wins, else the lowest player id's (`agreedTopic`; a change holds 1.2 s
 before the crowd is rebuilt). A friend's chant / honk bumps `cheers` → my crowd cheers. Old copies send nothing and keep their
 own crowd. Strangers online share the clock (the place on the loop); their topic is each one's own day (her honking / the
-struck edicts are her save). The crowd is SOFT-SOLID: on foot `ctx.foot.addBodies(fn)` (foot's hook: circles she is pushed out
-of below 1.6 m; a marcher hops aside + a line, `PROTEST_LINES.bump`), in the car `carBump` slows her to 2.5 m/s and nudges
+struck edicts are her save). The crowd is SOFT-SOLID: on foot `footBump` pushes her out of the marchers after her step each frame
+(below 1.6 m — she can hop over; a marcher hops aside + a line, `PROTEST_LINES.bump`), in the car `carBump` slows her to 2.5 m/s and nudges
 the car out (`PROTEST_LINES.carBump`). Nobody is hurt or knocked down. **Her business, shown** (`show.js`): the inspector at
 her home / a shop and her paving crew run with friends out in the world too (`sync.groupOk`; never in a party game) and ride
 on her update — friends: `d.x.chi = [town, ≤ 3 × (code, x×10, z×10, h×100)]` (1 Pinchas · 2 Pnina · 3 the crew); a friend in

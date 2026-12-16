@@ -2,7 +2,8 @@
 // (Free Roam) in Lakewood, on foot, on the LOCAL relay (never production):
 //   TOPIC     each copy would picket something else → both show ONE topic (the lowest id's); a friend's honking wins
 //   PLACE     the picket line is at the same spot of its loop on both screens (the group's clock), the same signs + size
-//   HOURS     when it's on / when it breaks up: the same answer on both screens (the shared sky's hour)
+//   HOURS     when it's on / when it breaks up: the same answer on both screens (the shared sky's hour); Midwood's wrong-address
+//             crowd thins out on the same beats
 //   CHEER     a friend honks at it → my crowd cheers too
 //   BODIES    she walks into the line → she's pushed out of the marchers (a bump, a line), never inside one;
 //             her car in it → slowed to a crawl + nudged out (nobody hurt)
@@ -91,6 +92,10 @@ async function body(t, guests) {
   t.check(`HOURS: protest time is the same on both screens (the shared sky: ${JSON.stringify(hrs)})`, hrs.every(([a, b]) => a[0] === b[0] && Math.abs(a[1] - b[1]) <= 1));
   await both(A, B, P => P.game(`(${CH}.debug.force.protest = true, true)`));
   await topicOn(A, want); await topicOn(B, want);
+  // (Midwood's "wrong address" crowd: on a shared clock the same number has given up on both screens)
+  const WAG = `import("./js/features/cityhall/wrongaddress.js").then(m => [0, 1, 2].map(k => (m.sharedGone({ people: new Array(9).fill(0) }))))`;
+  const [ga, gb] = await Promise.all([A.L(WAG).catch(e => String(e)), B.L(WAG).catch(e => String(e))]);
+  t.check(`WRONG ADDRESS: the same number have given up on both screens (${JSON.stringify([ga, gb])})`, Array.isArray(ga) && Array.isArray(gb) && Math.abs(ga[0] - gb[0]) <= 1);
 
   // ── CHEER: A honks at it → B's crowd cheers ──
   await both(A, B, P => P.game(`(() => { const W = ${PR}.on, F = ctx.foot.debug.F; F.pos.set(W.x + W.nx * 5, 0.05, W.z + W.nz * 5); F.vel.set(0, 0, 0); return true; })()`));
