@@ -149,3 +149,19 @@ ACC_SHAPES.set("career_bcba", (p, K) => {
     armL.push(K.part(K.box(0.022, 0.04, 0.11), "#E8ECF4", { x: 0.09, y: -0.36, z: 0.04 }));
     return { body, armL };
 });
+
+ACC_SHAPES.set("career_mafia", (p, K) => {
+    const c = p.color, body = [], armR = [], armL = [];
+    // the sunglasses (two dark lenses, a gold bridge) — indoors too: it's a look
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.078, 0.042, 0.012), DARK, { x: s * 0.058, y: 1.612, z: 0.214 }));
+    body.push(K.part(K.box(0.04, 0.008, 0.01), GOLD, { y: 1.622, z: 0.218 }));
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.008, 0.008, 0.16), DARK, { x: s * 0.1, y: 1.62, z: 0.14 }));
+    // the gold chain over the zip, a herring charm on it
+    body.push(K.part(K.tor(0.112, 0.011, Math.PI * 2, 6, 20), GOLD, { y: 1.3, z: 0.02, rx: Math.PI / 2 - 0.35 }));
+    body.push(K.part(K.sph(1, 10, 6), GOLD, { y: 1.205, z: 0.168, sx: 0.032, sy: 0.014, sz: 0.01 }));
+    // the zip up the front of the top and the white stripe down each sleeve
+    body.push(K.part(K.box(0.012, 0.3, 0.008), K.lift(c, 0.35), { y: 1.12, z: 0.164 }));
+    armR.push(K.part(K.box(0.014, 0.38, 0.014), "#FAFAFA", { x: -0.052, y: -0.2 }));
+    armL.push(K.part(K.box(0.014, 0.38, 0.014), "#FAFAFA", { x: 0.052, y: -0.2 }));
+    return { body, armR, armL };
+});

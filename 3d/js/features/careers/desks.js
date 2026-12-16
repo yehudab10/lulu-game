@@ -11,6 +11,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
 import { DAY, L, RANKS, SWITCH } from "./data.js";
+import { SAVE as UWS } from "../underworld/common.js";
 
 const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
 
@@ -20,6 +21,7 @@ on("interior:enter", e => {
     if (!rt || !rt.hots) return;
     for (const r of Object.values(ROLES)) {
         if (r.home.room !== e.id || !live(r.stage || 1)) continue;
+        if (r.home.when && !r.home.when()) continue;          // (a role at a SHARED room — the family's herring shop is the one-joke shop room — only in its own dressing)
         const h = rt.hots.find(x => x.id === r.home.hot);
         if (h && !h._careers) wrap(h, r);
         else if (h && h._roles && !h._roles.includes(r)) h._roles.push(r);      // (a second role at the same desk: its own row)
@@ -96,6 +98,9 @@ function inReach(r) {
     }
     return true;
 }
+/** The Fixer's dirty jobs she has done (underworld's own count) and the street's heat — the family's way in. */
+export const uwJobs = () => (K.force.uwJobs != null ? K.force.uwJobs : (UWS && UWS.stats && UWS.stats.uwJobs) | 0);
+const heatNow = () => (K.force.heat != null ? K.force.heat : (ctx.underworld && ctx.underworld.heat) || 0);
 const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
 function greet(r) {
     const rec = S().roles[r.id];
@@ -151,8 +156,8 @@ async function business(rt, r, o) {
             return false;
         }
         if (i === 1) {
-            const j = await rt.choose(who, "Quit? Come back within 30 days and you start one rank lower.", ["🎒 Yes, I quit", "Not now"], o);
-            if (j === 0) { quit(r.id); await rt.say(who, "Okay. The door's open if you want to come back.", o); return false; }
+            const j = await rt.choose(who, r.L.quitAsk || "Quit? Come back within 30 days and you start one rank lower.", [r.L.quitYes || "🎒 Yes, I quit", "Not now"], o);
+            if (j === 0) { quit(r.id); await rt.say(who, r.L.quitSaid || "Okay. The door's open if you want to come back.", o); return false; }
         }
         return true;
     }
@@ -164,6 +169,9 @@ async function business(rt, r, o) {
     if (need.lawyerRank && !inReach(r)) { await rt.say(who, r.L.needLawyer, o); return true; }
     if (need.wins && ((s.n && s.n.lawWins) | 0) < need.wins) { await rt.say(who, r.L.needWins((s.n && s.n.lawWins) | 0), o); return true; }
     if (need.rung && (K.force.rung != null ? K.force.rung : rungNow()) < need.rung) { await rt.say(who, r.L.needRung, o); return true; }
+    // (rising by deeds — the family: the Fixer's jobs done, and the street not too hot)
+    if (need.uwJobs) { const n = uwJobs(); if (n < need.uwJobs) { await rt.say(who, r.L.needJobs(n), o); return true; } }
+    if (need.heatMax != null && heatNow() >= need.heatMax) { await rt.say(who, r.L.needCool, o); return true; }
     const t = now(), nope = R.canJoin(s, r.id, t);
     if (nope) {
         const line = nope.why === "fired" ? L.fired(nope.n) : nope.why === "max" ? L.maxRoles : nope.why === "office" ? L.office : nope.why === "conflict" ? L.conflict(nope.a, nope.b) : "";
@@ -180,9 +188,9 @@ async function business(rt, r, o) {
     if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
     // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again)
     const feeKey = (r.exam || r.id) + "Fee", paid = !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
-    const i = await rt.choose(who, paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [paid ? "✅ Sit it again · paid" : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
+    const i = await rt.choose(who, paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [paid ? "✅ Sit it again · paid" : !r.examFee && r.L.examRow ? r.L.examRow : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
     if (i !== 0) return true;
-    if (!paid) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
+    if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
     const ok = await exam(rt, r, o);
     if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }
