@@ -29,6 +29,21 @@ export function partsOf(template) {
     template.userData.townParts = parts;
     return parts;
 }
+/** How far out in front of a template's walls (its `Walls` parts' front, model +z) a part must stand to be its PORCH
+ *  (ci/lookpass item 7): a Midwood house's Trim is its porch columns + rail AND its window frames — only the porch thins
+ *  at the lens (core/seethrough.js › FRAME_FLAG); a window frame stays on its wall (it went, leaving the glass alone in
+ *  the air, a pane sticking out of the wall at the corner of the screen). */
+const PORCH_OUT = 0.5;
+function wallFront(template, parts) {
+    if (template.userData.townWallFront !== undefined) return template.userData.townWallFront;
+    let z = -Infinity;
+    for (const p of parts) {
+        if (p.name !== "Walls") continue;
+        const pos = p.g.attributes.position;
+        for (let i = 0; i < pos.count; i++) z = Math.max(z, _v.fromBufferAttribute(pos, i).applyMatrix4(p.local).z);
+    }
+    return (template.userData.townWallFront = z);
+}
 
 /** 🚪 DOOR PANELS (ci/realdoors — the owner: "anything that doesn't have animation should be added"): a part whose
  *  material is a door is kept OUT of the merge when add() is asked (opts.doors) and drawn as one instanced box per
@@ -183,7 +198,13 @@ export class Merger {
             const t = tints && tints[p.name];
             if (t) _c.set(t); else _c.copy(p.mat.color);
             _m.multiplyMatrices(m, p.local);
-            const bg = bakeGeometry(p.g, _m, _c, look === "solid" || look === "flat" ? seeFlag(p.name, opts.fkey) : 0);
+            const flag = look === "solid" || look === "flat" ? seeFlag(p.name, opts.fkey) : 0;
+            const porchOnly = flag === FRAME_FLAG && p.name === "Trim" && Number.isFinite(wallFront(template, parts));
+            const bg = bakeGeometry(p.g, _m, _c, porchOnly ? 0 : flag);
+            if (porchOnly) {     // (only the Trim standing out in front of the walls — the porch — gets the near-lens flag)
+                const pos = p.g.attributes.position, C = bg.attributes.color, zf = wallFront(template, parts) + PORCH_OUT;
+                for (let i = 0; i < pos.count; i++) if (_v.fromBufferAttribute(pos, i).applyMatrix4(p.local).z > zf) C.setX(i, C.getX(i) + FRAME_FLAG);
+            }
             // (ci/worldlook3: a Midwood house's PORCH roof shares the house's Roof material — only its low vertices, the
             //  porch's, get the porch frame's near-lens flag; the main roof stays solid)
             if (p.name === "Roof" && (look === "solid" || look === "flat") && seeFlag("Trim", opts.fkey) === FRAME_FLAG) {

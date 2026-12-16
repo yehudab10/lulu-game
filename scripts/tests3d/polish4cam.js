@@ -92,6 +92,17 @@ module.exports = {
     }
 
     // ── POLISH4_SHEET=<seed>: 12 room shots at random, NEARFADE off | on ──
+    // ── POLISH4_ENTRY=1: the REAL first frames walking in (no turning, no placing) — city hall and the seminary dorm ──
+    if (process.env.POLISH4_ENTRY) {
+      for (const [id, reg] of [["cityhall", "us"], ["semDorm", "il"]]) for (const [w, h] of [[390, 844], [844, 390]]) {
+        await size(w, h);
+        await g(`(${D}.setRegion(${JSON.stringify(reg)}), true)`);
+        if (!await g(`!!(ctx.interiors.${id})`) || !await enter(id)) { t.check(`entry ${id}: entered`, false); continue; }
+        await t.frames(4); await t.shot(`entry-${id}-first-${w}x${h}`);
+        await t.frames(90); await t.shot(`entry-${id}-later-${w}x${h}`);
+        await leave();
+      }
+    }
     if (SHEET) {
       let a = (+SHEET || 1) >>> 0;
       const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };

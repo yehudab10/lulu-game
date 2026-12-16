@@ -507,7 +507,9 @@ export class Room {
           this.shareKey = !mine && (seedKey || inst != null) ? `${def.id || def.name}|${inst == null ? "" : inst}` : null; }
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
-            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });
+            // (ci/polish4: its PROMPT waits until she has stepped in — outArmed, as walking out does: coming through the door
+            //  "Leave the Kollege" stood over the controls hint at the bottom in the very first frame. ✋ still works there)
+            this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave(), hush: rt => rt.outArmed === false });
         }
         { const m = roomMusic(def); if (m) A.setMusic(m); }          // (which room plays what: js/score.js › ROOM_MUSIC)
         // (the free camera starts behind her as she comes in through the door, at the pitch it had outside — ci/doors)
@@ -867,7 +869,8 @@ export class Room {
         } else if (P.back && !ctx.dialogOpen && !this.mode && !this.leaving && !this.asking) this.askLeave();
         // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
         //  safe's dial) takes B itself and closes, and the next B asks)
-        H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
+        // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
+        H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
         // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)
@@ -1403,16 +1406,19 @@ export class Room {
     /** 🎥 People in the way (ci/roomcam): anyone closer than PEOPLE_FADE.lens to the lens, or standing on the line from it
      *  to her head, fades out (eased), like the furniture does; solid again once clear. `drop`: the room is going. */
     fadePeople(dt, drop = false) {
-        const cam = this.set.camera.position, L = this.lulu.obj.position;
+        // (ci/polish4: a scene that holds its own shot — the Kollege's class — says where its eye is and what it frames:
+        //  rt.lensAt { f, eye, to: [points] }, fresh this frame or the last; the line is to its first subject)
+        const LA = this.lensAt && ctx.frames - this.lensAt.f <= 1 ? this.lensAt : null;
+        const cam = LA ? LA.eye : this.set.camera.position, L = LA && LA.to && LA.to[0] ? { x: LA.to[0].x, y: LA.to[0].y - 1.35, z: LA.to[0].z } : this.lulu.obj.position;
         const hx = L.x, hy = L.y + 1.35, hz = L.z, sx = hx - cam.x, sz = hz - cam.z, S2 = sx * sx + sz * sz, SL = Math.sqrt(S2);
         for (const q of this.people) {
             const o = q.p && q.p.obj;
             if (!o) continue;
             let want = 1;
-            if (!drop && o.visible) {
+            if (!drop && o.visible && !(LA && LA.keep && LA.keep.includes(o))) {
                 const px = o.position.x, pz = o.position.z, top = o.position.y + 1.75 * (o.scale.y || 1);
                 const dy = cam.y > top ? cam.y - top : cam.y < o.position.y ? o.position.y - cam.y : 0;
-                if (Math.hypot(px - cam.x, pz - cam.z, dy) < PEOPLE_FADE.lens) want = PEOPLE_FADE.to;
+                if (Math.hypot(px - cam.x, pz - cam.z, dy) < (LA && LA.r || PEOPLE_FADE.lens)) want = PEOPLE_FADE.to;
                 else if (S2 > 0.25) {
                     const t = ((px - cam.x) * sx + (pz - cam.z) * sz) / S2;
                     // (on the line, nearer the lens than her by half a metre, and the line passes below their head)

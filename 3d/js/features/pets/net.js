@@ -21,7 +21,7 @@ import * as R from "./rules.js";
 import { lookup } from "./names.js";
 
 const MAX = 4, SEAT = [-0.52, 0.6, -0.3], SHOULDER = [-0.42, 1.36, 0.0];
-export const N = { pups: new Map(), lastShow: -9, lastPat: -9, t: 0, near: null, sent: 0, got: 0, log: [] };
+export const N = { pups: new Map(), lastShow: -9, lastPat: -9, t: 0, near: null, sent: 0, got: 0, log: [], wait: [] };
 const party = () => !!(ctx.party && ctx.party.active);
 const _v = new THREE.Vector3();
 
@@ -132,6 +132,9 @@ function tick(dt) {
         drive(P, w.pe, w.base, dt, w.o);
     }
     for (const [key, P] of N.pups) if (!keep.has(key)) { P.comp.dispose(); N.pups.delete(key); }
+    // (a show that came before its pet was drawn — the room she just joined says hello before her new room's states
+    //  rebuild the visiting pets: it waits here a moment for the pet, then plays)
+    if (N.wait.length) { const w = N.wait; N.wait = []; for (const x of w) show(x.key, x.kind, x.trick, x.peer, x.until); }
     // two dogs say hello: hers looks at the nearest visiting dog, and it looks back (each screen does its own half)
     N.near = null;
     const c = W.comp, me = ctx.foot && ctx.foot.pos;
@@ -144,15 +147,18 @@ function tick(dt) {
     if (np && !c.busy && !W.fetch) { W.greet = 0.3; W.greetAt = { x: np.x, z: np.z }; if (!np.comp.busy) { np.comp.animal.lookAt(_v.set(c.x, 0.3, c.z)); np.comp.animal.wag(1); } }
 }
 hook("tick", dt => { if (!isOn() || ctx.paused) { if (N.pups.size && !isOn()) clear(); return; } tick(dt); });
-function clear() { for (const P of N.pups.values()) P.comp.dispose(); N.pups.clear(); }
+function clear() { for (const P of N.pups.values()) P.comp.dispose(); N.pups.clear(); N.wait.length = 0; }
 on("title", clear);
 on("interior:enter", clear); on("interior:exit", clear);
 
 // a trick / a pat / a throw from its owner
-function show(key, kind, trick, peer) {
+const WAIT_S = 2;
+function show(key, kind, trick, peer, until = 0) {
     let P = N.pups.get(key) || N.pups.get("r:" + key);
     if (!P && peer) { const peers = (ctx.mp._debug && ctx.mp._debug.peers) || {}; for (const [k, Q] of N.pups) if (peers[k] === peer || (peer.id != null && k === "r:" + peer.id)) { P = Q; break; } }
-    if (!P || P.comp.busy) { N.log.push({ key, kind, miss: P ? "busy" : "nobody", have: [...N.pups.keys()].join() }); return; }
+    if (!P && (!until ? N.wait.length < 8 : N.t < until)) { N.wait.push({ key, kind, trick, peer, until: until || N.t + WAIT_S }); return; }
+    if (!P) { N.log.push({ key, kind, miss: "nobody", have: [...N.pups.keys()].join() }); return; }
+    if (P.comp.busy) { N.log.push({ key, kind, miss: "busy", have: [...N.pups.keys()].join() }); return; }
     N.got++;
     const t = TRICKS.find(x => x.id === trick), c = P.comp;
     if (kind === "trick" && t && t.for.includes(P.d.sp)) { c.act(t.anim, null); if (trick === "speak") worldApi.voice(P.d.sp); }
@@ -160,8 +166,13 @@ function show(key, kind, trick, peer) {
     else if (kind === "eat") c.act("eat", 2.2);
     N.log.push({ key, kind, trick }); if (N.log.length > 20) N.log.shift();
 }
+// (a "late" event came in the hello of a room she just joined — what happened there before she came. One from the last
+//  few seconds is NOT old news: she was changing rooms as it happened (getting out of the car moves her from the lobby to
+//  her place's room) — a trick done in that second was lost: the paw never showed on her screen. Older ones stay dropped.)
+const FRESH_MS = 3000;
+const stale = e => e.late && !(Number.isFinite(e.st) && ctx.worldClock && ctx.worldClock.synced && ctx.worldClock.now() - e.st <= FRESH_MS);
 on("mp:event", e => {
-    if (!e || !isOn() || e.late) return;
+    if (!e || !isOn() || stale(e)) return;
     if (e.k === "pet" && e.d && Array.isArray(e.d.a)) show(e.from, String(e.d.a[0]), String(e.d.a[1] || ""), e.peer);
     else if (e.k === "petpat") {                        // somebody petted MINE: only if they really are beside it
         const c = W.comp, p = e.peer;

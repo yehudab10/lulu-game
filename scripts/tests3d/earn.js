@@ -20,7 +20,8 @@ module.exports = {
     let c0 = await coins();
     await emit("interior:enter", { id: "bank" }); await t.frames(2);
     t.check(`📍 first time in the bank: +${D.PLACE}`, (await coins()) - c0 === D.PLACE, `${c0} → ${await coins()}`);
-    t.check("…a gold toast says so (no pop-up)", await t.L(`[...document.querySelectorAll(".toast, .lt-toast, [class*=toast]")].some(e => /First time here/.test(e.textContent))`) && !(await g(`ctx.dialogOpen`)));
+    // (ci/polish4: the toast waits for a room's name plaque — here there is none, so it shows ~0.7 s later)
+    t.check("…a gold toast says so (no pop-up)", !!(await t.until(`[...document.querySelectorAll(".toast, .lt-toast, [class*=toast]")].some(e => /First time here/.test(e.textContent))`, "the first-time toast", 30000)) && !(await g(`ctx.dialogOpen`)));
     c0 = await coins();
     await emit("interior:enter", { id: "bank" }); await t.frames(2);
     t.check("…the second time: nothing", (await coins()) === c0);

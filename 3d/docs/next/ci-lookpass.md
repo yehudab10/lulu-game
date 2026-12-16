@@ -38,6 +38,8 @@ and the coordinator landed it. `ci/lookpass` itself holds only the pictures, the
 - **The town map sideways**: north stays up, so a tall town (Midwood) leaves green margins left/right.
 - **lookpassbeam on HIGH**: its 0.3-at-100 m floor still holds (the HDR factor only applies inside `BEAM.far`).
 - The Kumquat "Apps" folder was skipped (coordinator).
+- **`collegelook`'s `avenue2` view is flaky** (~170 ↔ ~300 draw calls by run, same code): logged in AGENTS.md §7. It showed
+  up red in both full suites here (item 10, item 8) and was proved on the base commit without the change.
 
 ## Scratch tests (never committed)
 

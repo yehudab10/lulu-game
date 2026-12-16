@@ -995,6 +995,14 @@ on("foot:start", () => {
 
 // a carjackable town minivan (streets' table of rides)
 on("boot", () => {
+    // 🎓 ci/polish4: the college quad is her ground right up to the library's doors (the far fence stood ~50 m off Avenue J,
+    //  short of the steps: foot's bounds ask)
+    if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.free) ctx.foot.bounds.free.push((x, z) => {
+        const sp = S.active && S.T && S.T.spots && S.T.spots.college;
+        if (!sp || !sp.quad) return false;
+        const w = spotWorld(sp), dx = x - w.x, dz = z - w.z, u = dx * w.ux + dz * w.uz, b = sp.quad.back - (dx * w.nx + dz * w.nz);
+        return Math.abs(u) < sp.quad.len / 2 && b > 0 && b < sp.quad.depth;
+    });
     const R = ctx.streets && ctx.streets.rides;
     if (R && R.van && !R.town_van) R.town_van = Object.assign({}, R.van, { model: "town_minivan" });
     if (R && R.sedan && !R.town_carsvc) R.town_carsvc = Object.assign({}, R.sedan, { model: "sedan", label: "🚕 JACK THE CAR SERVICE" });

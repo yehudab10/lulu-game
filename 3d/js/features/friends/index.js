@@ -177,9 +177,13 @@ on("mp:status", e => {
 // link points at nobody. (Coming back: the new id goes out with the usual round on mp:status.)
 ST.hideHooks.push(hidden => {
     const N = ctx.mpNet, M = N && N.MP;
+    if (hidden && N && N.newSid) N.newSid();            // (…and a fresh session tag: friends knew that one too)
     if (hidden && M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); }
     else if (!hidden) { lastLobbyId = ""; lastLobbyCheck = 0; if (ST.S.list.length) BL.checkAll(); }
 });
+// a friend made by NAME just became reachable (her sealed card came — server.js): ring her doorbell now, so she shows
+// as playing at once and her game learns that I'm on (it used to wait for the next time 👯 was opened)
+on("friends:ready", e => { const f = e && ST.friend(e.f); if (f && live() && !ST.S.hidden) BL.knock(f, "where").then(() => UI.refresh()); });
 on("friends:made", e => {
     if (!e) return;
     const msg = e.result === "full" ? `👯 Your friends list is full (${ST.CAP})` : e.result === "added" ? `🤝 You and ${ST.labelOf({ n: e.n, f: e.f })} are friends!` : e.result === "updated" ? `🤝 ${ST.labelOf({ n: e.n, f: e.f })} — still friends` : "";
@@ -220,6 +224,8 @@ ctx.friends = {
     remove: fid => { const ok = ST.removeFriend(fid); BL.seen.delete(fid); SV.removed(fid); UI.refresh(); return ok; },
     block: (fid, name) => {
         ST.block(fid, name); BL.seen.delete(fid); SV.blocked(fid); UI.refresh();
+        // (she knew which player in the everyone world was me — the relay id and my session tag: both change now)
+        { const N = ctx.mpNet, M = N && N.MP; if (N && N.newSid) N.newSid(); if (M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); } }
         // (blocked while we're in a group together: I step out of it — her own run goes on, nothing else changes)
         const P = ctx.party;
         if (P && P.active && P.players.some(p => { const q = P.peer(p.uid); return q && q.x && q.x.fid === fid; }) && ctx.group && ctx.group.leave) {
@@ -238,13 +244,13 @@ ctx.friends = {
     server: SV,
     check: () => BL.checkAll(),
     /** A ghost in EVERYONE → her friend label if she's my friend (she told me, sealed), else null. */
-    byMp: id => BL.byMp(id),
+    byMp: (id, sid) => BL.byMp(id, sid),
     joinFriend: (fid, onWait) => join(fid, onWait),
     joinAsks: () => BL.joinAsks(),
     answerJoin: (fid, yes) => BL.answerJoin(fid, yes),
     showCode, closeCode, useCode, codeLink,
     get code() { return C.mine ? C.code : ""; },
     /** the views openworld's 👯 / 📍 Nearby borrow */
-    ui: { missionRows: UI.missionRows, wireMissions: UI.wireMissions, voteRows: UI.voteRows, wireVote: UI.wireVote, render: UI.render, partyRow: UI.partyRow, wirePartyRow: UI.wirePartyRow, driverNote: UI.driverNote, driverView: UI.driverView, open: UI.openApp },
+    ui: { missionRows: UI.missionRows, wireMissions: UI.wireMissions, voteRows: UI.voteRows, wireVote: UI.wireVote, render: UI.render, partyRow: UI.partyRow, wirePartyRow: UI.wirePartyRow, driverNote: UI.driverNote, driverView: UI.driverView, open: UI.openApp, back: UI.back },
     debug: () => ({ hs: HS.debug(), bell: BL.debug(), store: { me: ST.S.me, n: ST.S.list.length, blocked: ST.S.blocked.length, join: ST.S.join, hidden: ST.S.hidden } }),
 };

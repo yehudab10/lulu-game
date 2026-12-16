@@ -68,7 +68,7 @@ async function reconcile(view) {
     try {
         const S = ST.S, mine = ST.me();
         let changed = false, needHello = false;
-        const onServer = new Set();
+        const onServer = new Set(), arrived = [];
         for (const F of view.friends || []) {
             if (!ST.FID_RE.test(F.f) || F.f === mine.fid) continue;
             if ((S.rm || []).includes(F.f)) continue;             // (I removed them; the server hears it below)
@@ -89,7 +89,7 @@ async function reconcile(view) {
             }
             if (f.s && typeof F.c === "string" && F.c !== f.cin) {
                 const card = await open(f.s, F.c), c = ST.cleanCard(card);
-                if (c && c.f === f.f) { f.b = c.b; f.n = c.n; f.sk = c.sk; f.cin = F.c; changed = true; }
+                if (c && c.f === f.f) { const first = !ST.ready(f); f.b = c.b; f.n = c.n; f.sk = c.sk; f.cin = F.c; changed = true; if (first) arrived.push(f.f); }
             }
             // my card for them: not on the server yet, or my doorbell changed since I posted it
             if (f.s && (!F.mine || f.pb !== mine.bell)) {
@@ -109,6 +109,10 @@ async function reconcile(view) {
         const sig = JSON.stringify([(view.inReq || []).map(r => r.f), (view.outReq || []).map(r => r.f), [...onServer]]);
         if (changed || sig !== V.lastSig) { V.lastSig = sig; emit("friends:server", { view }); }
         if (needHello) setTimeout(() => acc() && acc().hello(true), ctx.TEST ? 200 : 1200);
+        // her card just came: we can ring her doorbell now — index.js knocks at once (she shows as playing in a second,
+        // and the knock tells HER game that I'm on)
+        for (const fid of arrived) emit("friends:ready", { f: fid });
+        if (ST.S.list.some(f => f.sv && !ST.ready(f))) quicken();
     } finally {
         V.busy = false;
         if (V.again) { V.again = false; reconcile(acc() && acc().view); }
@@ -119,6 +123,41 @@ on("accounts:view", e => { reconcile(e && e.view).catch(err => console.warn("[fr
 on("friends:made", e => { if (e && e.result !== "server" && serverOn()) setTimeout(() => acc().hello(true), ctx.TEST ? 300 : 1500); });
 // she deleted her online account: the friends list went with it
 on("accounts:deleted", () => { ST.S.list.length = 0; ST.newBell(); saveSoon(); emit("friends:server", {}); });
+
+// ── a NEW friendship settles in seconds (owner 2026-12-15: two players added each other and each showed the other as
+//    "not playing" — they were both right there). A friendship made on the server needs each side's sealed card before
+//    a doorbell can be rung, and cards only travel with a hello: boot, every 5 minutes, 👯 opened. So A learnt of B's yes
+//    up to 5 minutes late, and B got A's card up to 5 minutes after that. Now, while something is still on its way
+//    (I just asked / answered, a friend's card hasn't come, an ask of mine from the last hour is waiting), the hello
+//    runs every few seconds — and stops by itself. The server allows a hello every 0.4 s per account. ──
+const QUICK = { until: 0, at: 0, fast: 5000, slow: 45000, span: 180000, looking: 8000, app: "" };
+if (ctx.TEST) { QUICK.fast = 400; QUICK.slow = 2500; QUICK.span = 8000; QUICK.looking = 1200; }
+// (times that are compared with the SERVER's — an ask's `at` — use the relay's clock: a device whose own clock is wrong
+//  must not fall out of the lane)
+const relayNow = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now());
+// while she is LOOKING at 👯 the list keeps itself fresh: an ask a friend sent a moment ago shows up while the screen is
+// open (it used to need the screen closed and opened again, 20 s after the last hello)
+on("phone:app", e => { QUICK.app = (e && e.app) || ""; });
+on("phone:close", () => { QUICK.app = ""; });
+const looking = () => (QUICK.app === "friends" || QUICK.app === "owparty") && !!(ctx.phone && ctx.phone.isOpen);
+/** Something just changed between me and a friend: hello every few seconds for a while. */
+export function quicken(ms = QUICK.span) { QUICK.until = Math.max(QUICK.until, Date.now() + ms); }
+function quickGap(t = Date.now()) {
+    if (t < QUICK.until) return QUICK.fast;
+    if (looking()) return QUICK.looking;
+    if (ST.S.list.some(f => f.sv && !ST.ready(f))) return QUICK.slow;                       // a card still owed
+    const rt = relayNow();
+    if (requests().outReq.some(r => rt - (r.at || 0) < 3600000)) return QUICK.slow;       // she may say yes any minute
+    return 0;
+}
+setInterval(() => {
+    if (!serverOn() || !subtle || (typeof document !== "undefined" && document.hidden)) return;
+    const t = Date.now(), gap = quickGap(t);
+    if (!gap || t - QUICK.at < gap) return;
+    QUICK.at = t;
+    acc().hello(true);
+}, ctx.TEST ? 200 : 1000);
+export const quickDebug = () => ({ gap: quickGap(), until: QUICK.until });
 
 // ── requests ──
 /** → the server's waiting requests: { inReq: [{ f, n, at }], outReq: [...] } */
@@ -132,6 +171,7 @@ export async function ask(who) {
     if (r.st === 429) return "slow";
     if (r.st !== 200 || !r.j) return "offline";
     if (r.j.f && ST.S.rm) ST.S.rm = ST.S.rm.filter(x => x !== r.j.f);
+    quicken();
     return after(r.j.why || (r.j.ok ? "sent" : "none"));
 }
 export async function answer(fid, yes) {
@@ -139,6 +179,7 @@ export async function answer(fid, yes) {
     if (yes && ST.S.rm) ST.S.rm = ST.S.rm.filter(x => x !== fid);
     const r = await acc().call("/acct/answer", { f: fid, yes: !!yes });
     if (r.st !== 200 || !r.j) return "offline";
+    if (yes) quicken();
     return after(r.j.why || "gone");
 }
 export async function cancel(fid) { if (!serverOn()) return false; await acc().call("/acct/cancel", { f: fid }); await after(0); return true; }

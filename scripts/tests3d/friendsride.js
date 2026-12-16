@@ -159,7 +159,9 @@ async function body(t, pages) {
   t.check("A's car going faster than a crawl: no RIDE prompt", !ridePrompt, ridePrompt || await B.game(LABEL));
   await A.game(`(ctx.banter.autopilot = null, ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
   // ── 🙈 B appears offline → A's screen no longer knows which ghost is B (no 👯 name, no RIDE) ──
-  const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => !!bl.fidByMp(p.id)))`;
+  // (a player who is DRAWN and known as a friend — by her relay id or her session tag. B's old entry may stay in the
+  //  list for a few seconds after she left it, told to vanish: nothing is drawn for it, no name, no ✋)
+  const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => p.onScreen && !!bl.fidByMp(p.id, p.sid)))`;
   const knew = await A.L(KNOWN);
   const id0 = await B.game(`ctx.mp.myId`);
   await B.game(`(ctx.friends.hidden = true, true)`);

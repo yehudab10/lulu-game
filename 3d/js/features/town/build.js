@@ -26,10 +26,11 @@ import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
 export const DOOR_KEYS = new Set(["town_mw_store", "town_mw_shul", "town_yeshiva", "cityhall_hall", "yeshiva_hall", "yeshiva_wing", "places_hospital",
-    "town_mw_house", "town_mw_rowhouse", "town_duplex", "town_townhouses", "places_precinct", "places_court"]);
+    "town_mw_house", "town_mw_rowhouse", "town_duplex", "town_townhouses", "places_precinct", "places_court",
+    "town_mw_library"]);
 /** …and which of a building's door materials move (the houses: the front door — a garage door nothing drives through stays merged). */
 export const DOOR_ONLY = { town_mw_house: ["Door"], town_mw_rowhouse: ["Door"], town_duplex: ["Door"], town_townhouses: ["Door"],
-    places_precinct: ["Door"], places_court: ["Door"] };
+    places_precinct: ["Door"], places_court: ["Door"], town_mw_library: ["Door"] };
 const DOORS_OFF = typeof location !== "undefined" && /[?&]doors=0\b/.test(location.search || "");   // (?doors=0: today's still doors)
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -924,9 +925,9 @@ export function lotSpot(spot) {
     }
     return null;
 }
-/** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 /** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
 const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;
+/** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 function* placeFace(B, kind, fr, counters) {
     const { R, T, S, merge, place, sign, anchorAt, parkedCar, col } = B;
     const next = (key, list) => { const c = counters[key] || 0; counters[key] = c + 1; return list[c % list.length]; };

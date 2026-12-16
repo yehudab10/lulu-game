@@ -105,7 +105,11 @@ export const L = {
     rebookFree: "Business changes free. You're on {no} at {when}. Breathe.",
     standby: "You're on the standby list for {no}. Sit by the gate and look hopeful.",
     standbyWon: "STANDBY: LULU? …Lulu! There's a seat. Middle. Next to a man eating a whole salami.",
-    statusNone: "No ticket. ✋ the TKA counter or 📱 Messages › ✈️ TKA.",
+    statusNone: "No ticket yet",
+    // (📱 the pinned row's line + the ticket row inside it, when there's no ticket: say what to do, in words — ci/lookpass)
+    rowNone: "No ticket yet · tap to book",
+    pickNone: "Pick a flight below, or book at the TKA counter at JFK",
+    passFirst: "A passport first (City Hall), then pick a flight",
     // the ✋ / 📱 status line
     st: {
         booked: "check in at the TKA counter",

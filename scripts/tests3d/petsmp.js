@@ -91,6 +91,13 @@ async function body(t, pages) {
   t.check("a trick is ONE small event", (await B.game(`ctx.pets.netDebug().sent`)) - sent0 === 1 && (await g(`ctx.pets.netDebug().got`)) === 1);
   await t.shot("A-sees-paw");
   await A.frames(70);
+  // (a trick done the second she changes rooms comes in her new room's hello, marked "late": one from just now still shows,
+  //  an old one doesn't — getting out of the car moves her from the lobby to her place's room, and the paw was lost)
+  {
+    const late = ago => g(`(() => { const P = ctx.pets.netDebug().pups[0], n0 = ctx.pets.netDebug().got; L3.emit("mp:event", { from: P.key, peer: null, k: "pet", d: { a: ["trick", "sit"] }, st: ctx.worldClock.now() - ${ago}, late: true }); return ctx.pets.netDebug().got - n0; })()`);
+    t.check("a trick from just now, heard in a room's hello as she joins it, still shows; one from 10 s ago doesn't", (await late(10000)) === 0 && (await late(300)) === 1);
+    await A.frames(70);
+  }
 
   // ── PAT ──
   await g(`(() => { const F = ctx.foot.debug.F, p = ctx.pets.netDebug().pups[0]; F.pos.set(p.x + 0.9, 0.05, p.z + 0.4); F.vel.set(0, 0, 0); return true; })()`);
@@ -146,11 +153,14 @@ async function body(t, pages) {
     const a3 = await seen();
     t.check("🚩 A reported B: B's pet is its list name on A's screen at once", a3 && a3.shown === listName, JSON.stringify(a3));
     // a name the SERVER refuses (her game was patched past its own filter): back to the list name, one calm line
+    // (the line is watched for from before the refusal: B is the second page — on a busy machine the toast had been and gone
+    //  before a poll afterwards looked, so "… with one calm line" failed now and then though the line was shown)
+    await B.L(`(() => { window.__calm = 0; const mo = new MutationObserver(() => { if (/can't be used/.test(document.body.innerText)) { window.__calm++; mo.disconnect(); } }); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); return true; })()`);
     await B.game(`(() => { const p = ctx.pets.debug.S.list[0]; p.cn = "Stupid Dog"; p.cnOk = 0; ctx.pets.offerNames(); return true; })()`);
     await B.until(`!ctx.pets.active().typed`, "the relay refuses it", 20000);
     const b3 = await B.game(`({ name: ctx.pets.active().name, wire: ctx.pets.wireNow()[0], toast: [...document.querySelectorAll(".toast, .hud-toast, [class*=toast]")].map(e => e.textContent).join(" | "), log: ctx.pets.namesDebug().log.slice(-1)[0] })`);
     t.check("a name the server refuses: her pet is its list name again, others never saw it", b3.name === listName && !/~/.test(b3.wire) && b3.log && b3.log.st === 200 && !b3.log.ok, JSON.stringify(b3));
-    t.check("… with one calm line", await B.until(`/can't be used/.test(document.body.innerText)`, "the calm line shows", 8000));
+    t.check("… with one calm line", await B.until(`window.__calm > 0 || /can't be used/.test(document.body.innerText)`, "the calm line shows", 8000));
   }
 
   // ── HELLO: two dogs ──

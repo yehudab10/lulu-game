@@ -65,7 +65,8 @@ function due() {
     if (ctx.state !== "footRun" || !ctx.foot || !ctx.foot.active || ctx.dialogOpen) return null;
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return null;
     const T = ctx.town, q = GR.quad;
-    const sp = T && T.active && q && q.town === T.id ? q : T && T.active && T.spot ? T.spot("college") : null;
+    const dr = !q && T && T.active && T.spot ? T.spot("collegeDoor") : null;
+    const sp = T && T.active && q && q.town === T.id ? q : dr ? Object.assign({ door: true }, dr) : T && T.active && T.spot ? T.spot("college") : null;
     const me = ctx.foot.obj;
     if (!sp || !me || Math.hypot(me.position.x - sp.x, me.position.z - sp.z) > 14) return null;
     return { prog, sp };
@@ -79,13 +80,17 @@ async function ceremony({ prog, sp }) {
     if (ctx.state !== "footRun") { GR.run = null; return; }
     // the quad's own axes: n = out toward the street, u = along it. She stands a few steps in, facing the street (the
     // library behind her in the picture); the Registrar in front of her, the class in a row at her back.
-    const at = (u, back) => ({ x: sp.x + sp.ux * u - sp.nx * back, z: sp.z + sp.uz * u - sp.nz * back });
+    // (ci/polish4: at the library's doors — where she walks out now — the class stands at the foot of its steps, the
+    //  portico + the clock tower behind them, east of the walk (its last lamp post is on the west side); `back` is
+    //  measured from the gate's spot, so from the door's spot the same marks are 8.5 m nearer the street: the row of caps just off the steps)
+    const B0 = sp.door ? -8.5 : 0;
+    const at = (u, back) => ({ x: sp.x + sp.ux * u - sp.nx * (back + B0), z: sp.z + sp.uz * u - sp.nz * (back + B0) });
     const face = Math.atan2(sp.nx, sp.nz);
     // (clear of the walk's lamp post and the tree rows: a few steps in from the gate; the Registrar a step to her side so
     //  the lens — on the other side — has both their faces)
     // (west of the walk — its lamp post stays out of the picture — the two of them a step apart ALONG the street, each
     //  turned three-quarters to the lens: both faces, and the scroll changing hands between them)
-    const U0 = -2.3, her = at(U0 - 0.62, 5.5), regAt = at(U0 + 0.72, 5.5);
+    const U0 = sp.door ? 2.3 : -2.3, her = at(U0 - 0.62, 5.5), regAt = at(U0 + 0.72, 5.5);
     const lens = at(U0 + 0.05, 1.2);
     R.her = her; R.face = face;
     const add = (key, colors, pos, ry, name) => { const p = spawnPerson(key, { colors }); p.obj.position.set(pos.x, 0, pos.z); p.obj.rotation.y = ry; ctx.scene.add(p.obj); const rec = { p, name, key }; R.people.push(rec); return rec; };
