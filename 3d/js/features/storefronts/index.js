@@ -60,8 +60,13 @@ function refresh() {
     for (const name of Object.keys(SHOPS)) {
         const R = SHOPS[name], sp = R.landmark && T.spot ? T.spot(R.landmark) : null;
         if (!sp) continue;
-        F.list.push({ id: `${T.id}:${R.landmark}`, i: -1, list: "landmark", name, sub: "", st: { state: "open", shop: name }, door: { x: sp.x, z: sp.z },
-            nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz, w: 8, facade: null, landmark: R.landmark });
+        // (ci/polish4: a landmark with a door of its own — `<landmark>Door`, the Kollege's library — is walked into THERE;
+        //  its own spot (the gate on the avenue) stays a ✋-only way in, for whoever presses)
+        const dr = T.spot(R.landmark + "Door");
+        const at = dr || sp;
+        F.list.push({ id: `${T.id}:${R.landmark}`, i: -1, list: "landmark", name, sub: "", st: { state: "open", shop: name }, door: { x: at.x, z: at.z },
+            nx: at.nx, nz: at.nz, ux: at.ux, uz: at.uz, w: dr ? 2.4 : 8, facade: null, landmark: R.landmark,
+            gate: dr ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz } : null });
     }
     buildLook();
     buildBoards();
@@ -81,16 +86,20 @@ function nearFront() {
     F.near = null;
     if (!p || !F.list.length) return null;
     let bd = 7;
+    F.nearGate = false;
     for (const f of F.list) {
         const d = f.door ? Math.hypot(f.door.x - p.x, f.door.z - p.z) : 1e9;
-        if (d < bd) { bd = d; F.near = f; }
+        if (d < bd) { bd = d; F.near = f; F.nearGate = false; }
+        const g = f.gate ? Math.hypot(f.gate.x - p.x, f.gate.z - p.z) : 1e9;
+        if (g < bd) { bd = g; F.near = f; F.nearGate = true; }
     }
     // (walking up to an open shop: its room starts loading now, so the step through is short)
     if (F.near && stateOf(F.near) === "open") { const reg = ctx.interiors && ctx.interiors[ROOM_ID]; if (reg && reg.warm) reg.warm(); }
     else if (F.near && stateOf(F.near) === "claimed") { const w = claimWalkIn(F.near), reg = w && ctx.interiors && ctx.interiors[w.id]; if (reg && reg.warm) reg.warm(); }
     return F.near;
 }
-const doorOf = f => f && f.door ? { x: f.door.x, z: f.door.z, nx: f.nx, nz: f.nz, ux: f.ux, uz: f.uz, len: f.w } : null;
+const doorOf = f => !f || !f.door ? null : F.nearGate && f.gate ? Object.assign({ len: 8 }, f.gate)
+    : { x: f.door.x, z: f.door.z, nx: f.nx, nz: f.nz, ux: f.ux, uz: f.uz, len: f.w };
 function label(f) {
     if (!f) return "";
     const s = stateOf(f), R = rowOf(f), name = title(f.name);
@@ -134,10 +143,10 @@ function claimWalkIn(f) { const c = f && F.claims.get(f.id); return c && c.walkI
 const doorSpot = {
     r: 2.6, short: "SHOP",
     pos() { const f = nearFront(); return f ? doorOf(f) : null; },
-    get door() { const f = F.near, s = f && stateOf(f); return !!f && (s === "open" || (s === "claimed" && !!claimWalkIn(f))); },
+    get door() { const f = F.near, s = f && stateOf(f); return !!f && !F.nearGate && (s === "open" || (s === "claimed" && !!claimWalkIn(f))); },
     get walkIn() {
         const f = F.near, s = f && stateOf(f);
-        if (!f || hunted()) return null;
+        if (!f || hunted() || F.nearGate) return null;          // (a landmark's gate: ✋ only — its door is walked into)
         if (s === "open") return { id: ROOM_ID };
         return s === "claimed" ? claimWalkIn(f) : null;
     },

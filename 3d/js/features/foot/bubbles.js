@@ -19,6 +19,9 @@ css("foot-bubbles", `
 .fbub.cop { background: #E3EAFF; } .fbub.cop::after { border-top-color: #E3EAFF; }
 .fbub.drunk { background: #FFF5D6; } .fbub.drunk::after { border-top-color: #FFF5D6; }
 .fbub.big { font-size: 22px; font-weight: 700; color: #C2185B; }
+/* (ci/lookpass: a bubble the safe area pushed BELOW the one speaking — under a banner — points its tail UP at them) */
+.fbub.under::after { bottom: auto; top: -8px; border-top: 0; border-bottom: 8px solid #fff; }
+.fbub.under.pink::after { border-bottom-color: #FFE4F1; } .fbub.under.cop::after { border-bottom-color: #E3EAFF; } .fbub.under.drunk::after { border-bottom-color: #FFF5D6; }
 .ffloat { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); font: 700 18px var(--font); white-space: nowrap;
   color: #FFE082; text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.25); }
 body.tv .fbub { font-size: 24px; max-width: 420px; padding: 10px 18px; } body.tv .ffloat { font-size: 30px; }
@@ -131,6 +134,9 @@ export function updateBubbles(dt, camera) {
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
-        b.el.style.transform = `translate(${(sp ? sp.x : x).toFixed(1)}px, ${(sp ? sp.y : sy).toFixed(1)}px) translate(-50%, -100%)`;
+        const by = sp ? sp.y : sy, under = !!sp && by - bh > (-_v.y * 0.5 + 0.5) * H - 2;     // (its top below the speaker's point)
+        if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
+        // (under: the tail is on the top edge, so the bubble sits a tail's height lower to keep it off the speaker)
+        b.el.style.transform = `translate(${(sp ? sp.x : x).toFixed(1)}px, ${(by + (under ? 8 : 0)).toFixed(1)}px) translate(-50%, -100%)`;
     }
 }

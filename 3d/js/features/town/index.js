@@ -696,6 +696,8 @@ function phoneText(who, k, quiet = false) {
 
 // ── per frame (an actor, so it runs driving AND on foot) ─────────────────
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+/** A coin this close to the camera (m, flat) is gone; from the second it starts to shrink (ci/lookpass). */
+const LENS_COIN = [1.0, 2.2];
 function tick(dt) {
     if (!S.active) return;
     const T = S.T, car = ctx.car, G = ctx.G;
@@ -724,11 +726,14 @@ function tick(dt) {
     for (const k of T.cranes) k.obj.rotation.y += k.speed * dt * (Math.sin(ctx.time * 0.1 + k.speed * 50) > -0.3 ? 1 : 0);
     if (T.trains.length) tickRail(T, dt, ctx.camera.position, RAIL_HOOKS);
     // coins
-    const t = ctx.time;
+    const t = ctx.time, cam = ctx.camera.position;
     T.coins.forEach((c, i) => {
         const P = coinPose(c, t, c.value > 1 ? 1.25 : 1, i * 1.7, _cpose);
         _q.setFromAxisAngle(UP, P.yaw);
-        _m.compose(_p.set(c.x, P.y, c.z), _q, _s.setScalar(P.k));
+        // (ci/lookpass: a coin right at the lens shrinks away — a giant gold disc filled a corner of the screen by the
+        //  makolet; one she's walking toward is far ahead of the lens and stays whole)
+        const ld = Math.hypot(c.x - cam.x, c.z - cam.z), lk = ld >= LENS_COIN[1] ? 1 : Math.max(0, (ld - LENS_COIN[0]) / (LENS_COIN[1] - LENS_COIN[0]));
+        _m.compose(_p.set(c.x, P.y, c.z), _q, _s.setScalar(P.k * lk));
         T.coinMesh.setMatrixAt(i, _m);
     });
     T.coinMesh.instanceMatrix.needsUpdate = true;
@@ -990,6 +995,14 @@ on("foot:start", () => {
 
 // a carjackable town minivan (streets' table of rides)
 on("boot", () => {
+    // 🎓 ci/polish4: the college quad is her ground right up to the library's doors (the far fence stood ~50 m off Avenue J,
+    //  short of the steps: foot's bounds ask)
+    if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.free) ctx.foot.bounds.free.push((x, z) => {
+        const sp = S.active && S.T && S.T.spots && S.T.spots.college;
+        if (!sp || !sp.quad) return false;
+        const w = spotWorld(sp), dx = x - w.x, dz = z - w.z, u = dx * w.ux + dz * w.uz, b = sp.quad.back - (dx * w.nx + dz * w.nz);
+        return Math.abs(u) < sp.quad.len / 2 && b > 0 && b < sp.quad.depth;
+    });
     const R = ctx.streets && ctx.streets.rides;
     if (R && R.van && !R.town_van) R.town_van = Object.assign({}, R.van, { model: "town_minivan" });
     if (R && R.sedan && !R.town_carsvc) R.town_carsvc = Object.assign({}, R.sedan, { model: "sedan", label: "🚕 JACK THE CAR SERVICE" });

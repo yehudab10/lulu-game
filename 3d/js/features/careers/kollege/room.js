@@ -15,7 +15,9 @@ export const ROOM_ID = "kollege";
 export const W = 12, D = 12, WALL = 3.7;
 /** Where things are (metres; the door on −z, the board on +z). */
 export const AT = {
-    door: { x: 0, z: -5.4 },
+    // (ci/polish4: the doorway is left of the middle, a step right of the Registrar's counter (outside her ✋) — at x 0 the Learning Lab's trampoline,
+    //  gate and rug stood right at the lens in every first frame; from here she looks up the rows at the board)
+    door: { x: -1.7, z: -5.4 }, inYaw: -0.4, inYawUp: -1.0,      // (upright the lens is narrow: she comes in turned further toward the counter + its sign)
     registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
     seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
     rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
@@ -25,7 +27,7 @@ export const AT = {
     boardStand: { x: -1.35, z: 5.2 }, board: { x: 0, y: 2.1, z: 5.86, w: 7.2, h: 2.4 },
     table: { x: -1.9, z: 4.1 }, tableHer: { x: -1.9, z: 3.35 }, tableMate: { x: -1.9, z: 4.95 },
     // the skills corner (front left): the practice dummy on his stool, the stand with the dial + his chart, where she stands
-    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 }, chartHer: { x: -3.55, z: 5.42 },
+    dummy: { x: -4.7, z: 4.85, ry: Math.PI - 0.55 }, pollak: { x: -2.85, z: 5.3 }, dial: { x: -4.1, z: 5.6, ry: Math.PI }, dummyHer: { x: -3.55, z: 4.95 }, chartHer: { x: -3.55, z: 5.42 },
     // THE LEARNING LAB: the corner right of the door (x 1.3 … 5.8, z −5.5 … −2.5) — a rug, a trampoline, the toy shelf,
     // a small table, the supervisor's very small chair; the waiting bench along the wall is where a parent hovers
     lab: { x: 3.3, z: -3.9 }, rug: { x: 3.1, z: -3.85, r: 1.35 }, tramp: { x: 1.95, z: -4.75 }, shelf: { x: 3.5, z: -5.45 },
@@ -40,7 +42,9 @@ export const SEAT_Y = 0.02;
 function roomKit() {
     const g = new THREE.Group(); g.name = "KollegeRoomKit";
     const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(AT.door.x, 0, AT.door.z); g.add(d);
-    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(AT.door.x, 0, AT.door.z + 0.9); g.add(l);
+    // (ci/polish4: she comes in turned a little away from the Learning Lab — the camera behind her looks up the rows at the
+    //  board with the Registrar on the right; straight up the room the sideways lens still caught the trampoline + the gate)
+    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(AT.door.x, 0, AT.door.z + 0.9); l.rotation.y = AT.inYaw; g.add(l);
     return g;
 }
 models.kollege_roomkit = models.kollege_roomkit || roomKit();
@@ -129,7 +133,14 @@ export function drawDial(g, w, h, v, read) {
     for (let i = 0; i <= 30; i++) { const a = A0 + (A1 - A0) * i / 30, big = i % 5 === 0, r0 = R * (big ? 0.68 : 0.76), r1 = R * 0.84; g.lineWidth = w * (big ? 0.014 : 0.007); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); }
     g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${w * 0.07}px Fredoka, Arial, sans-serif`;
     [0, 60, 120, 180, 240, 300].forEach((n, i) => { const a = A0 + (A1 - A0) * i / 5; g.fillText(String(n), cx + Math.cos(a) * R * 0.55, cy + Math.sin(a) * R * 0.55); });
-    if (read) { g.fillStyle = "#1F4E8C"; g.font = `900 ${w * 0.14}px Fredoka, Arial, sans-serif`; g.fillText(read, cx, cy + R * 0.34); }
+    // (ci/polish4: the reading on a little white plate of its own, low on the face — it was printed over the 300)
+    if (read) {
+        g.font = `900 ${w * 0.12}px Fredoka, Arial, sans-serif`;
+        const tw = g.measureText(read).width + w * 0.06, th = w * 0.15, ty = cy + R * 0.5;
+        g.fillStyle = "#FFFDF5"; g.strokeStyle = "#1F4E8C"; g.lineWidth = w * 0.012;
+        g.beginPath(); g.roundRect ? g.roundRect(cx - tw / 2, ty - th / 2, tw, th, th * 0.3) : g.rect(cx - tw / 2, ty - th / 2, tw, th); g.fill(); g.stroke();
+        g.fillStyle = "#1F4E8C"; g.fillText(read, cx, ty + w * 0.005);
+    }
     const a = A0 + (A1 - A0) * Math.max(0, Math.min(1, v));
     g.strokeStyle = "#D62828"; g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.12, cy - Math.sin(a) * R * 0.12); g.lineTo(cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74); g.stroke();
     g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, w * 0.035, 0, Math.PI * 2); g.fill();
@@ -208,12 +219,24 @@ function build(rt) {
 
     // ── the Registrar's counter (left of the door), her sign, the clock that says 4:07 ──
     grp = "counter";
-    box(WOOD_D, -4.35, -3.95, 0, 1.05, -5.2, -2.6); box(WOOD, -4.45, -3.85, 1.05, 1.1, -5.3, -2.5);
+    // (ci/polish4: a real counter, not a plank — a kick-plate, three inset panels on its face, a top that overhangs with a
+    //  maroon trim under it, a brass bell and a cup of pens beside her forms)
+    box(WOOD_D, -4.5, -3.95, 0, 1.05, -5.2, -2.6); box(WOOD, -4.6, -3.82, 1.05, 1.11, -5.3, -2.5);
+    box("#4A3424", -3.97, -3.92, 0, 0.12, -5.2, -2.6);                                        // the kick-plate
+    box(TRIM, -3.94, -3.9, 0.95, 1.02, -5.25, -2.55);                                        // the trim under the top
+    for (const z0 of [-5.08, -4.2, -3.32]) box(WOOD, -3.95, -3.91, 0.24, 0.86, z0, z0 + 0.72);         // the face's three panels
+    box(GOLD, -4.12, -4.0, 1.11, 1.125, -3.62, -3.5);                                         // the bell's base
+    box("#6E4F35", -4.4, -4.3, 1.11, 1.24, -2.9, -2.8);                                       // the pen cup
+    box("#1F4E8C", -4.36, -4.35, 1.2, 1.33, -2.86, -2.85); box("#D62828", -4.34, -4.33, 1.2, 1.31, -2.84, -2.83);
     box("#C9C1AE", -4.3, -4.0, 1.1, 1.13, -4.9, -4.4);                         // a stack of forms
     box("#3A6B8C", -4.28, -4.05, 1.1, 1.22, -3.3, -3.05);                       // the "TAKE A NUMBER" box (there are no numbers)
-    col("counter", -4.5, -3.8, -5.35, -2.45);
-    const sign = canvasPlane(rt.set, 2.6, 0.62, (g, w, h) => { g.fillStyle = TRIM; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = h * 0.06; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16); g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.4}px Georgia, serif`; g.fillText("REGISTRAR", w / 2, h * 0.42); g.font = `600 ${h * 0.17}px Georgia, serif`; g.fillText("open since 4:07", w / 2, h * 0.76); }, { px: 512 });
-    sign.mesh.position.set(-W / 2 + 0.03, 2.75, -3.9); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
+    col("counter", -4.65, -3.8, -5.35, -2.45);
+    { const bell = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.055, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)), rt.own(new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.3, metalness: 0.7 })));
+      bell.position.set(-4.06, 1.125, -3.56); rt.add(bell);
+      const knob = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 6)), bell.material); knob.position.set(-4.06, 1.19, -3.56); rt.add(knob); }
+    const sign = canvasPlane(rt.set, 2.0, 0.48, (g, w, h) => { g.fillStyle = TRIM; g.fillRect(0, 0, w, h); g.strokeStyle = GOLD; g.lineWidth = h * 0.06; g.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16); g.fillStyle = "#FFF3D0"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.4}px Georgia, serif`; g.fillText("REGISTRAR", w / 2, h * 0.42); g.font = `600 ${h * 0.17}px Georgia, serif`; g.fillText("open since 4:07", w / 2, h * 0.76); }, { px: 512 });
+    // (ci/polish4: smaller, lower, a step toward the room — sideways, the first frame cut it under the 📱 button at the top right)
+    sign.mesh.position.set(-W / 2 + 0.03, 2.42, -3.2); sign.mesh.rotation.y = Math.PI / 2; rt.add(sign.mesh);
     const clock = canvasPlane(rt.set, 0.7, 0.7, (g, w) => {
         g.clearRect(0, 0, w, w); g.fillStyle = "#FFFDF5"; g.beginPath(); g.arc(w / 2, w / 2, w * 0.46, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#3A2E26"; g.lineWidth = w * 0.05; g.stroke();
         g.lineCap = "round"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = w * 0.02; g.beginPath(); g.moveTo(w / 2 + Math.sin(a) * w * 0.38, w / 2 - Math.cos(a) * w * 0.38); g.lineTo(w / 2 + Math.sin(a) * w * 0.42, w / 2 - Math.cos(a) * w * 0.42); g.stroke(); }
@@ -222,8 +245,10 @@ function build(rt) {
     }, { px: 256 });
     clock.mesh.material.transparent = true;
     clock.mesh.position.set(-W / 2 + 0.03, 2.75, -1.85); clock.mesh.rotation.y = Math.PI / 2; rt.add(clock.mesh);
-    // the course catalogue, pinned to a cork board on the right wall by the door
-    const cat = canvasPlane(rt.set, 2.5, 1.7, (g, w, h) => {
+    // the course catalogue, pinned to a cork board on the Registrar's wall ("The catalogue's on the wall"), between her clock
+    // and the first window (ci/polish4: on the right wall by the Learning Lab its lines ran through the heads of the parent
+    // and the brother on the waiting bench in every session shot)
+    const cat = canvasPlane(rt.set, 1.65, 1.12, (g, w, h) => {
         g.fillStyle = "#B98B58"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6E4F35"; g.lineWidth = h * 0.04; g.strokeRect(0, 0, w, h);
         g.fillStyle = "#FFFDF5"; g.fillRect(w * 0.07, h * 0.08, w * 0.86, h * 0.84);
         g.fillStyle = TRIM; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${h * 0.085}px Georgia, serif`; g.fillText("COURSE CATALOGUE", w / 2, h * 0.17);
@@ -231,7 +256,18 @@ function build(rt) {
         L.catalog.forEach((t, i) => { g.font = `${i ? 600 : 800} ${h * 0.058}px Fredoka, Arial, sans-serif`; g.fillStyle = i ? INK : "#8A8296"; g.fillText(t, w * 0.11, h * (0.29 + i * 0.083)); });
         g.fillStyle = "#D62828"; for (const [x, y] of [[0.1, 0.1], [0.9, 0.1]]) { g.beginPath(); g.arc(w * x, h * y, h * 0.022, 0, Math.PI * 2); g.fill(); }
     }, { px: 768 });
-    cat.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); cat.mesh.rotation.y = -Math.PI / 2; rt.add(cat.mesh); rt.data.catalogue = cat.mesh;
+    cat.mesh.position.set(-W / 2 + 0.03, 1.95, -0.55); cat.mesh.rotation.y = Math.PI / 2; rt.add(cat.mesh); rt.data.catalogue = cat.mesh;
+    // …and by the Lab, where it hung: the children's drawings on a cork board — pictures, not words, behind the family
+    const art = canvasPlane(rt.set, 1.9, 1.15, (g, w, h) => {
+        g.fillStyle = "#B98B58"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6E4F35"; g.lineWidth = h * 0.04; g.strokeRect(0, 0, w, h);
+        const sheet = (x, y, sw, sh, r, draw) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = "#FFFDF5"; g.fillRect(-sw / 2, -sh / 2, sw, sh); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = h * 0.022; draw(sw, sh); g.fillStyle = "#D62828"; g.beginPath(); g.arc(0, -sh / 2 + h * 0.03, h * 0.018, 0, Math.PI * 2); g.fill(); g.restore(); };
+        sheet(w * 0.2, h * 0.3, w * 0.28, h * 0.4, -0.06, (sw, sh) => { g.fillStyle = "#FFC93C"; g.beginPath(); g.arc(0, 0, sh * 0.2, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#FFC93C"; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * sh * 0.28, Math.sin(a) * sh * 0.28); g.lineTo(Math.cos(a) * sh * 0.4, Math.sin(a) * sh * 0.4); g.stroke(); } });
+        sheet(w * 0.52, h * 0.33, w * 0.3, h * 0.42, 0.05, (sw, sh) => { g.fillStyle = "#E76F51"; g.fillRect(-sw * 0.28, -sh * 0.02, sw * 0.56, sh * 0.32); g.fillStyle = "#264653"; g.beginPath(); g.moveTo(-sw * 0.34, 0); g.lineTo(0, -sh * 0.3); g.lineTo(sw * 0.34, 0); g.fill(); g.fillStyle = "#FFC93C"; g.fillRect(-sw * 0.06, sh * 0.12, sw * 0.12, sh * 0.18); });
+        sheet(w * 0.82, h * 0.3, w * 0.26, h * 0.38, -0.04, (sw, sh) => { for (const [c, r] of [["#E63946", 0.38], ["#F4A261", 0.31], ["#FFC93C", 0.24], ["#2A9D8F", 0.17], ["#457B9D", 0.1]]) { g.strokeStyle = c; g.beginPath(); g.arc(0, sh * 0.22, sw * r, Math.PI, 0); g.stroke(); } });
+        sheet(w * 0.33, h * 0.75, w * 0.32, h * 0.36, 0.07, (sw, sh) => { g.strokeStyle = "#6D4C41"; g.beginPath(); g.ellipse(0, 0, sw * 0.24, sh * 0.14, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(sw * 0.28, -sh * 0.12, sh * 0.1, 0, Math.PI * 2); g.stroke(); for (const lx of [-0.15, -0.05, 0.08, 0.18]) { g.beginPath(); g.moveTo(sw * lx, sh * 0.1); g.lineTo(sw * lx, sh * 0.3); g.stroke(); } g.beginPath(); g.moveTo(-sw * 0.24, -sh * 0.02); g.lineTo(-sw * 0.38, -sh * 0.2); g.stroke(); });
+        sheet(w * 0.7, h * 0.76, w * 0.3, h * 0.34, -0.05, (sw, sh) => { g.strokeStyle = "#2B2440"; g.beginPath(); g.moveTo(-sw * 0.38, sh * 0.15); g.lineTo(sw * 0.3, sh * 0.15); g.stroke(); g.fillStyle = "#E76F51"; g.fillRect(-sw * 0.36, -sh * 0.08, sw * 0.18, sh * 0.2); g.fillStyle = "#2A9D8F"; g.fillRect(-sw * 0.14, -sh * 0.08, sw * 0.18, sh * 0.2); g.fillStyle = "#457B9D"; g.fillRect(sw * 0.08, -sh * 0.08, sw * 0.18, sh * 0.2); });
+    }, { px: 512 });
+    art.mesh.position.set(W / 2 - 0.03, 1.95, -3.7); art.mesh.rotation.y = -Math.PI / 2; rt.add(art.mesh);
     // tall windows down both sides (it's an evening school: dusk outside, the street lamps on), their sills
     const win = canvasPlane(rt.set, 1.5, 2.2, (g, w, h) => {
         const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#27325E"); sky.addColorStop(0.55, "#6C5B8E"); sky.addColorStop(1, "#E7A977");
@@ -469,6 +505,8 @@ export const DEF = defineInterior({
     build(rt) {
         if (HOOKS.registrar) rt.data.registrar = HOOKS.registrar;
         build(rt);
+        // (ci/polish4: upright, the counter and the REGISTRAR sign in the first frame too — she comes in turned toward them)
+        if (innerHeight > innerWidth && rt.lulu) { rt.lulu.obj.rotation.y = AT.inYawUp; if (rt.spots && rt.spots.lulu) rt.spots.lulu.ry = AT.inYawUp; }
         for (const f of HOOKS.build) try { f(rt); } catch (e) { console.error("[kollege] build hook", e); }
     },
     tick(rt, dt) {

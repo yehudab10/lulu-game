@@ -262,8 +262,10 @@ export function updateGhosts(dt, me, show) {
     for (const [, id] of near) {
         const p = MP.peers[id];
         if (!placeOf(p, me, road, at)) continue;
-        // (roadmap 23: everyone's day starts on the same porch — strangers on Ima's lot aren't drawn: ctx.home.near)
-        if (ctx.home && ctx.home.near && ctx.home.near(at.x, at.z, LOT_R)) continue;
+        // (roadmap 23: everyone's day starts on the same porch — STRANGERS on Ima's lot aren't drawn: ctx.home.near.
+        //  A FRIEND is: two friends who press PLAY together stand on that porch, and each saw an empty lot — "we
+        //  weren't in the same server", the owner 2026-12-15. She told me which player she is, sealed: friends › byMp)
+        if (ctx.home && ctx.home.near && ctx.home.near(at.x, at.z, LOT_R) && !(ctx.friends && ctx.friends.byMp && ctx.friends.byMp(p.id, p.sid))) continue;
         let g = ghosts[id];
         // 🚪 her door on this screen (ci/cardoors — her foot code 8 = into / out of a car, no extra message): stepping OUT
         // leaves her car standing a moment with its door swinging; getting IN, the car appears with its door shutting

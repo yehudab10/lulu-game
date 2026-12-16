@@ -137,7 +137,7 @@ function pinHtml() {
     const pp = TK.passport(), st = TK.status(), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     let h = `<div class="lp-card lp-hero"><span class="lp-av" style="background:#1A237E">✈️</span><span class="lp-tx"><b>TKA · Trans Kugel Airlines</b><small>JFK ⇄ Tel Aviv · round trips only</small></span></div>`;
     h += `<div class="btn lp-row"><span class="lp-av">📘</span><span class="lp-tx"><b>Passport · ${pp.state === "ready" ? "ready" : pp.state === "applied" ? "being made · " + TK.mmss(pp.left) : "none"}</b><small>${pp.state === "none" ? "City Hall · the Permits window" : "photo: " + esc(PHOTOS[pp.photo | 0] || PHOTOS[0])}</small></span></div>`;
-    h += `<div class="btn lp-row"><span class="lp-av">🎫</span><span class="lp-tx"><b>${S.ticket ? esc(S.ticket.cls === "business" ? "Business" : "Economy") + " · round trip" : "No ticket"}</b><small>${esc(statusLine())}</small></span></div>`;
+    h += `<div class="btn lp-row"><span class="lp-av">🎫</span><span class="lp-tx"><b>${S.ticket ? esc(S.ticket.cls === "business" ? "Business" : "Economy") + " · round trip" : "No ticket"}</b><small>${esc(S.ticket ? statusLine() : pp.state === "ready" ? L.pickNone : L.passFirst)}</small></span></div>`;
     if (!S.ticket && pp.state === "ready" && !region.abroad) {
         for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) {
             const p = TK.fare(f, cls);
@@ -179,7 +179,7 @@ function intercity(to) {
     transit(() => arrive(() => d.go()).then(ok => { if (!ok) startAbroad(); }), `🚐 → ${d.emoji || ""} ${d.name}`, sub, 1.6);
     return true;
 }
-const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: "TKA · Tel Aviv", sub: statusLine() });
+const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: region.abroad ? "TKA · flights home" : "TKA · flights to Tel Aviv", sub: S.ticket ? statusLine() : L.rowNone });
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;

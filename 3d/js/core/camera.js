@@ -18,6 +18,7 @@ import { ctx, wrapAngle, runHooks, claimHooks } from "./ctx.js";
 import { save3d, saveSoon } from "./save.js";
 import { input } from "../input.js";
 import { SEE } from "./seethrough.js";
+import { lensFolk } from "./lensfolk.js";
 
 export const CAMS = [
     { name: "Chase cam", dist: 7.4, height: 2.7, look: 1.2, fov: 60 },
@@ -53,7 +54,38 @@ function lookInput(dt) {
 // the free camera's state (on foot)
 /** m/s: how fast the free camera comes in to this side of a wall (out again: the slower ease below). */
 const CLIP_IN = 30;
-const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99 };
+const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99, swing: 0, swingTo: 0, swingN: 0 };
+/** THE SWING (ci/lookpass): the boom behind her shorter than `short` m → try the yaws `steps` (rad) round her, nearest first,
+ *  and ease there (≤ `rate` rad/s) once one gives `want` m (or `gain` m more than straight behind); re-checked every `every`
+ *  frames; clear behind her again → back to 0. `lift`: the most the lens climbs over her head pressed against a wall. */
+export const SWING = { short: 2.2, want: 3.4, gain: 1.2, steps: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6], every: 4, rate: 2.2, lift: 1.0 };
+const limAt = (clip, yaw, cp, sp, D) => { const r = clip(FREE.tgt, -Math.sin(yaw) * cp, sp, -Math.cos(yaw) * cp, D); return typeof r === "number" ? r : r.d; };
+/** A swung lens at yaw, l m out: not inside a house front (the clip's solidAt, when it has one — foot's town blocks). */
+const lensOk = (clip, yaw, cp, l) => !clip.solidAt || ![l, l * 0.5].some(k => clip.solidAt(FREE.tgt.x - Math.sin(yaw) * cp * k, FREE.tgt.z - Math.cos(yaw) * cp * k));
+function swingTick(dt, looking, cut, D0, cp, sp, clip) {
+    // the player turns the camera: the swing becomes part of where they put it (no jump), then it's theirs
+    if (looking) { if (FREE.swing) { FREE.yaw = wrapAngle(FREE.yaw + FREE.swing); FREE.swing = FREE.swingTo = 0; } return; }
+    if (clip.noSwing && clip.noSwing(FREE.tgt)) FREE.swingTo = 0;
+    else if (cut || ++FREE.swingN >= SWING.every) {
+        FREE.swingN = 0;
+        const want = Math.min(D0, SWING.want), lim0 = limAt(clip, FREE.yaw, cp, sp, D0);
+        if (lim0 >= SWING.short) FREE.swingTo = 0;
+        // (already swung somewhere clear and it's still clear: stay — no hunting back and forth)
+        else if (!(FREE.swingTo && limAt(clip, FREE.yaw + FREE.swingTo, cp, sp, D0) >= want)) {
+            let to = 0, bestL = lim0 + SWING.gain, bestO = 0;
+            for (const o of SWING.steps) {
+                const l = limAt(clip, FREE.yaw + o, cp, sp, D0);
+                if (l < bestL && l < want) continue;
+                if (!lensOk(clip, FREE.yaw + o, cp, Math.min(l, D0))) continue;
+                if (l >= want) { to = o; break; }
+                bestL = l; bestO = o;
+            }
+            FREE.swingTo = to || bestO;
+        }
+    }
+    const d = FREE.swingTo - FREE.swing;
+    FREE.swing = cut ? FREE.swingTo : FREE.swing + Math.sign(d) * Math.min(Math.abs(d), SWING.rate * dt);
+}
 const _t = new THREE.Vector3();
 /** The frame the free / chase rig last placed the camera + what it framed (her pivot / the car): the see-through line. */
 const SEEF = { f: -9, who: new THREE.Vector3(), piv: new THREE.Vector3(), clip: null };
@@ -170,7 +202,12 @@ export const cam = {
         } else { FREE.tgt.x += (_t.x - FREE.tgt.x) * Math.min(1, dt * 12); FREE.tgt.z += (_t.z - FREE.tgt.z) * Math.min(1, dt * 12); FREE.tgt.y += (_t.y - FREE.tgt.y) * Math.min(1, dt * 7); }
         const snapped = st.snap;
         st.snap = false;
-        const cp = Math.cos(FREE.pitch), sp = Math.sin(FREE.pitch), fx = Math.sin(FREE.yaw), fz = Math.cos(FREE.yaw);
+        const cp = Math.cos(FREE.pitch), sp = Math.sin(FREE.pitch);
+        // (ci/lookpass: boxed in — a wall / a house right behind her — the lens swings ROUND her to where the boom is clear
+        //  rather than climbing over her head and looking straight down; the player's own look always wins)
+        if (clip && !own) swingTick(dt, L.active, snapped || fresh, D0, cp, sp, clip);
+        else FREE.swing = 0;
+        const yawP = FREE.yaw + FREE.swing, fx = Math.sin(yawP), fz = Math.cos(yawP);
         let D = D0;
         if (FREE.tgt.y + sp * D < 0.4) D = Math.max(1.6, (FREE.tgt.y - 0.4) / -sp);      // looking up: slide in along the ground
         // a wall / a house between her and the camera (opts.clip — foot's: the same colliders she bumps into): the camera
@@ -196,7 +233,8 @@ export const cam = {
         FREE.crane = snapped || fresh ? craneTo : FREE.crane + (craneTo - FREE.crane) * Math.min(1, dt * 4);
         const crane = FREE.crane;
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
-        const lift = D < 1.5 && !FREE.noLift ? (1.5 - D) * 1.4 : 0;
+        // (ci/lookpass: at most SWING.lift — over that the lens looked straight down at the top of her head)
+        const lift = D < 1.5 && !FREE.noLift ? Math.min(SWING.lift, (1.5 - D) * 1.4) : 0;
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
@@ -207,7 +245,7 @@ export const cam = {
         //  room dropped her to the bottom of a phone with her feet cut off; ci/camfix)
         //  (opts.aim "ahead": a room's camera at someone's ✋ looks on past her toward them, as the street camera does)
         const mid = own && aim !== "ahead";
-        const ahead = mid ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(1.5, lift * 1.2);
+        const ahead = mid ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(own ? 1.5 : 0.6, lift * 1.2);
         const lookY = mid ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15 - crane * (portrait ? 0.2 : 0.6);
         camera.lookAt(FREE.tgt.x + fx * ahead, lookY, FREE.tgt.z + fz * ahead);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
@@ -220,7 +258,10 @@ export const cam = {
     },
     /** The free camera's state: yaw / pitch (rad), idle (s since the player last looked), looks (how many frames they did). */
     free: {
-        get yaw() { return FREE.yaw; }, set yaw(v) { FREE.yaw = wrapAngle(v); },
+        // (the yaw ON SCREEN: the player's + the swing round a wall — "up" walks away from what she sees; setting it ends a swing)
+        get yaw() { return wrapAngle(FREE.yaw + FREE.swing); }, set yaw(v) { FREE.yaw = wrapAngle(v); FREE.swing = 0; FREE.swingTo = 0; },
+        /** How far the lens has swung round her off a wall (rad; ci/lookpass) — tests. */
+        get swing() { return FREE.swing; },
         get pitch() { return FREE.pitch; }, set pitch(v) { FREE.pitch = clamp(v, LOOK.pitchMin, LOOK.pitchMax); },
         get idle() { return FREE.idle; },
         get looks() { return FREE.n; },
@@ -241,7 +282,7 @@ export const cam = {
         release() { FREE.frame = -9; },
         /** Swing it back behind a yaw (R3 / V on foot), over a moment. */
         recentre(yaw) { FREE.reYaw = yaw; FREE.reT = 0.45; },
-        reset(yaw = 0, pitch = LOOK.pitch) { FREE.yaw = wrapAngle(yaw); FREE.pitch = pitch; FREE.idle = 9; FREE.reT = 0; },
+        reset(yaw = 0, pitch = LOOK.pitch) { FREE.yaw = wrapAngle(yaw); FREE.pitch = pitch; FREE.idle = 9; FREE.reT = 0; FREE.swing = FREE.swingTo = 0; },
     },
     update(dt) {
         updateCamera(dt); applyBlend(dt);
@@ -251,6 +292,8 @@ export const cam = {
         // a tree's leaves between the lens and her (on foot) / the car (the chase cam) thin out — core/seethrough.js;
         // off for every other shot (cutscenes, the title, Lulu's eyes). In a talk shot: toward the middle of the pair (ci/camfix)
         if (SEEF.f === ctx.frames && ctx.camera) { const ps = (tw > 0.3 || cam.postSeeOn) && cam.postSee; SEE.set(ctx.camera.position, ps ? cam.postSee : SEEF.who, ps ? cam.postSeeR || 0 : 0); } else SEE.off();
+        // (ci/lookpass: a passer-by right at the lens on foot is left out of the picture — core/lensfolk.js; never a talk shot)
+        lensFolk(SEEF.f === ctx.frames && SEEF.free && ctx.camera && !(tw > 0.3 || cam.postSeeOn) ? ctx.camera.position : null, SEEF.who);
     },
     /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
     post: null,

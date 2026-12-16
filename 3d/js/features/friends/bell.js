@@ -18,6 +18,12 @@ import { S, me, bellRoom, friend, isBlocked, BELL_RE, validName, labelOf, ready 
 import { myName } from "../multiplayer/net.js";
 
 const SKEW = 10 * 60000, REPLY_LIFE = 30000, KNOCK_MS = 6000, JOIN_MS = 30000, PARALLEL = 3;
+// A knock carries the time (a stale one gets no answer). The DEVICE's clock was used for it: a phone / a car screen whose
+// clock is more than 10 minutes off never got an answer and showed every friend as "not playing", both ways. The
+// relay's clock (the world clock, when it has been measured) is the same on every screen; a knock is fresh when it is
+// fresh by EITHER clock, so a copy of the game from before this still gets its answer.
+const relayNow = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now());
+const fresh = ts => Math.abs(Date.now() - ts) <= SKEW || Math.abs(relayNow() - ts) <= SKEW;
 /** What I know about each friend right now: fid → { on, w, i, j, at, from: "knock" | "knocked" } */
 export const seen = new Map();
 const nonces = new Map();                // fid → recent nonces (replays get nothing)
@@ -37,24 +43,31 @@ export function where() {
     const out = { w: String(w).slice(0, 48), i: String(rg !== "us" ? "✈️" : (pr && pr.icon) || "🚗").slice(0, 8), rg };
     const M = ctx.mp;
     if (M && M.connected && M.room === "lobby" && validM(M.myId)) out.m = M.myId;        // (which ghost I am in EVERYONE)
+    // …and my SESSION TAG there (the relay id above changes with every room — every 2 km of highway, every town — so a
+    // friend's 👯 name fell off her car at each boundary until the next knock; the tag is the same all the way. It's
+    // already in my public state; sealed here it only tells a FRIEND that this one is me. 🙈 / a block make a new one.)
+    const sid = ctx.mpNet && ctx.mpNet.MP && ctx.mpNet.MP.sid;
+    if (M && M.connected && M.room === "lobby" && validS(sid)) out.ms = sid;
     return out;
 }
 /** A knock's / an answer's region ("us" when an older copy of the game didn't say). */
 export const rgOf = q => (q && typeof q.rg === "string" && /^[a-z]{2}$/.test(q.rg) ? q.rg : "us");
 const M_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const validM = m => typeof m === "string" && M_RE.test(m);
+const validS = m => typeof m === "string" && /^[a-z0-9]{8}$/.test(m);
+const mine = (v, id, sid) => (validM(id) && v.m === id) || (validS(sid) && v.ms === sid);
 /** A ghost in the EVERYONE room → my friend's label if it's one of my friends (they told me, sealed), else null. */
-export function byMp(id) {
-    if (!validM(id)) return null;
+export function byMp(id, sid) {
+    if (!validM(id) && !validS(sid)) return null;
     const t = Date.now();
-    for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000) { const f = friend(fid); if (f) return labelOf(f); }
+    for (const [fid, v] of seen) if (v.on && mine(v, id, sid) && t - v.at < 45 * 60000) { const f = friend(fid); if (f) return labelOf(f); }
     return null;
 }
 /** …and that friend's id (features/together's ✋ RIDE WITH on her car). */
-export function fidByMp(id) {
-    if (!validM(id)) return null;
+export function fidByMp(id, sid) {
+    if (!validM(id) && !validS(sid)) return null;
     const t = Date.now();
-    for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000 && friend(fid)) return fid;
+    for (const [fid, v] of seen) if (v.on && mine(v, id, sid) && t - v.at < 45 * 60000 && friend(fid)) return fid;
     return null;
 }
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
@@ -88,7 +101,7 @@ async function onKnock(r, pid, d) {
     const f = friend(k.f);
     if (!f || !f.s || isBlocked(k.f)) return;
     const q = await open(f.s, k.c);
-    if (!q || typeof q.ts !== "number" || Math.abs(Date.now() - q.ts) > SKEW || typeof q.nn !== "string") return;
+    if (!q || typeof q.ts !== "number" || !fresh(q.ts) || typeof q.nn !== "string") return;
     const seenN = nonces.get(f.f) || [];
     if (seenN.includes(q.nn)) return;
     seenN.push(q.nn); if (seenN.length > 24) seenN.shift(); nonces.set(f.f, seenN);
@@ -97,7 +110,7 @@ async function onKnock(r, pid, d) {
     if (typeof q.sk === "string" && /^[a-z0-9_]{1,24}$/.test(q.sk)) f.sk = q.sk;
     if (typeof q.nb === "string" && BELL_RE.test(q.nb)) f.b = q.nb;
     f.nb = 0;
-    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
+    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", ms: validS(q.ms) ? q.ms : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
     emit("friends:presence", { f: f.f });
     const base = Object.assign({ on: 1, j: S.join, re: q.nn }, where());
     if (q.q !== "join") { reply(pid, await seal(f.s, base)); return; }
@@ -154,7 +167,7 @@ export function knock(f, q = "where", onWait = null) {
         const finish = v => {
             if (done) return; done = true; clearTimeout(timer); r.close();
             const t = Date.now();
-            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", rg: rgOf(v), at: t, from: "knock" });
+            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", ms: validS(v.ms) ? v.ms : "", rg: rgOf(v), at: t, from: "knock" });
             else if (v) seen.set(f.f, { on: false, at: t, from: "knock" });
             emit("friends:presence", { f: f.f });
             resolve(v || { on: false });
@@ -178,7 +191,7 @@ export function knock(f, q = "where", onWait = null) {
         });
         async function go(rm) {
             if (sent) return; sent = true;
-            const m = me(), body = Object.assign({ q, ts: Date.now(), nn, n: myName(), sk: (ctx.car && ctx.car.skinKey) || "pink" }, where());
+            const m = me(), body = Object.assign({ q, ts: relayNow(), nn, n: myName(), sk: (ctx.car && ctx.car.skinKey) || "pink" }, where());
             if (f.nb) body.nb = m.bell;
             rm.state({ k: { f: m.fid, c: await seal(f.s, body) } });
         }

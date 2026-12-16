@@ -241,7 +241,7 @@ export function openApp(id, arg = null) {
     PH.focus = id;
     const el = body();
     scrTint(app);
-    el.innerHTML = `<div class="lp-appv" style="--a:${app.color || "#EC407A"};--b:${app.color2 || app.color || "#AD1457"}">
+    el.innerHTML = `<div class="lp-appv" data-app="${esc(id)}" style="--a:${app.color || "#EC407A"};--b:${app.color2 || app.color || "#AD1457"}">
         <div class="lp-head"><span class="lp-hic">${app.icon}</span><b>${esc(app.name)}</b></div>
         <div class="lp-appbody" id="lpApp"></div></div>`;
     renderApp(false);

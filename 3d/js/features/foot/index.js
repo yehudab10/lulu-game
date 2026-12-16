@@ -39,7 +39,7 @@ import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, lineBlock } from "./jump.js";
+import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
 const LULU_R = 0.32;
@@ -1370,6 +1370,15 @@ const clipCam = (tgt, dx, dy, dz, D) => {
     const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity);
     return lim < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? lim : { d: lim, noLift: r.noLift }) : r;
 };
+// (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
+clipCam.solidAt = (x, z) => camSolidAt(x, z);
+// (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
+clipCam.noSwing = tgt => {
+    const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
+    if (!a || a.nx == null || !a.w) return false;
+    const dx = tgt.x - a.x, dz = tgt.z - a.z, u = dx * -a.nz + dz * a.nx, n = dx * a.nx + dz * a.nz;
+    return Math.abs(u) < a.w / 2 + 3 && Math.abs(n) < (a.d || 24) / 2 + 4;
+};
 /** Gentle auto-follow: only while she walks roughly "up" (away from the camera) and the camera is already within ~40°
  *  of the road / street's direction — then it eases onto it, so walking along a bend keeps the road ahead. Pointing the
  *  camera across the road, strafing, walking back toward it or standing still: it stays exactly where it is. */
@@ -2017,7 +2026,7 @@ function interactables() {
         if (pc.busted) continue;
         // (ci/lookpass: a kerbside car is in reach by its BODY, as her own car is — its 3.4 m circle round the middle covered
         //  the whole sidewalk, so walking past a shop the ✋ said HOTWIRE CAR instead of the shop she was looking at)
-        const D = (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);
+        const D = pc.kerb && (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);     // (only a town's kerbside cars: a lot car at JFK, a roadside one, as ever)
         if (!D) { consider("borrow", pc, VEH[pc.vtype].label, pc.x, pc.z, pc.vtype === "bus" ? 6.2 : 3.4); continue; }
         const fx = Math.sin(pc.h), fz = Math.cos(pc.h), dx = p.x - pc.x, dz = p.z - pc.z;
         const lon = dx * fx + dz * fz, lat = dx * -fz + dz * fx;
@@ -2032,7 +2041,10 @@ function interactables() {
             if ((tx * Math.sin(y) + tz * Math.cos(y)) / tl < 0.5) aside = 1;
         }
         if (aside && bd > PARKED_ASIDE) continue;
-        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: bd / PARKED_REACH * 0.9 + aside, d: bd, aside: !!aside });
+        // (ranked as it always was — by its middle, out of 3.4 m — so a swing, a chat, a usable she's at still wins over a car
+        //  beside her: the body reach above only takes cars AWAY from the ✋, never makes one stronger — ci/lookpass-hotwire3)
+        const dc = Math.hypot(dx, dz);
+        out.push({ kind: "borrow", ent: pc, label: VEH[pc.vtype].label, score: Math.max(bd / PARKED_REACH * 0.9, dc / 3.4) + aside, d: dc, aside: !!aside });
     }
     if (F.car && F.car.stub && ctx.traffic.cars.includes(F.car.stub)) {
         const c = F.car.stub;

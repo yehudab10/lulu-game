@@ -81,7 +81,10 @@ async function partyRun(t, guests) {
   const run0 = await g(`ctx.G.startS`);
   await g(`ctx.phone.openPhone("friends")`);
   await t.frames(6);
-  t.check("📱 👯 Friends: Play with a friend + Join with a code", await t.L(`!!document.getElementById("frHost") && !!document.getElementById("frPcode")`));
+  // (ci/friends-simple: the ways to get together are one tap in — 👯 › ➕ Add a friend)
+  await t.L(`document.getElementById("frAdd").click()`);
+  await t.frames(6);
+  t.check("📱 👯 Friends › Add a friend: Play with a friend + Join with a code", await t.L(`!!document.getElementById("frHost") && !!document.getElementById("frPcode")`));
   await t.L(`(() => { window.__states = []; import("./js/core/ctx.js").then(m => m.on("state", e => window.__states.push(e.to))); return true; })()`);
   await t.L(`document.getElementById("frHost").click()`);
   if (!await Hp.until(`ctx.state === "playing" && ctx.party.activity && ctx.party.activity.k === "roam"`, "🌍 Hang out → driving in Free Roam", 120000)) return;

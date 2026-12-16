@@ -87,6 +87,12 @@ export function* buildStrip(B, sp, counters) {
         const p = streetPoint(st, sp.from + u, sp.side * (st.front + 1.4), {});
         B.col(p.x, p.z, 1.25, "house");
     }
+    // (ci/lookpass item 13: …and its two ENDS + its BACK — the row was only solid along its front, so round a corner she
+    //  walked in behind the buildings, or into them, the camera left on the street side of a wall)
+    const depth = sp.depth || 13, ring = (u, d) => { const p = streetPoint(st, sp.from + u, sp.side * (st.front + d), {}); B.col(p.x, p.z, 1.25, "house"); };
+    for (let d = 1.4 + 2.1; d <= depth - 0.6; d += 2.1) { ring(0, d); ring(fr.len, d); }
+    for (let u = 0; u <= fr.len; u += 2.1) ring(u, depth - 0.6);
+    ring(fr.len, 1.4); ring(fr.len, depth - 0.6);      // (the far corners: a 2.1 m step can stop short of the end)
 }
 
 // ── the college quad ─────────────────────────────────────────────────────
@@ -147,7 +153,12 @@ function college(B, fr, depth) {
         col(p.x, p.z, 0.45, "tree");
     }
     dressCampus(B, fr, at, quadOf, L, mid, depth);
-    T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
+    T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, quad: { len: L, depth, back: 6 } };
+    // (ci/polish4: the way IN is the library's own front doors under the portico, at the head of the walk — the model's
+    //  door is 7.55 m in front of its middle; the spot stands 2.6 m out, as the town's door spots do. Walking in at the gate
+    //  cut her into the hall halfway down the lawn. The gate keeps the ✋: storefronts › refresh)
+    const dr = at(mid, depth - 9 - 7.55 - 2.6);
+    T.spots.collegeDoor = { x: dr.x, z: dr.z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
 }
 // 🎓 ci/worldlook3 — the campus DRESSED (it read as a bare brick box by the sidewalk and an empty lawn): the gate's
 // piers get a limestone plinth, a lantern on each and a carved plaque at eye level (the whole parody name on one, never two words alone); the wall a stone coping and an
@@ -270,7 +281,8 @@ export function* buildSkyline(B) {
             const off = 6 + d / 2 + R() * 6;
             const x = x0 + ux * (u + w / 2) + nx * off, z = z0 + uz * (u + w / 2) + nz * off;
             const body = new THREE.BoxGeometry(d, h, w); body.rotateY(rot); body.translate(x, h / 2, z);
-            addColored(merge, body, WALLS[Math.floor(R() * WALLS.length)], x, z, "far");
+            const wall = WALLS[Math.floor(R() * WALLS.length)];
+            addColored(merge, body, wall, x, z, "far");
             const cap = new THREE.BoxGeometry(d + 0.6, 0.6, w + 0.6); cap.rotateY(rot); cap.translate(x, h + 0.3, z);
             addColored(merge, cap, "#D7CFC2", x, z, "far");
             // floors of windows (some lit at night, some not)
@@ -278,6 +290,21 @@ export function* buildSkyline(B) {
                 const band = new THREE.BoxGeometry(d + 0.12, 1.15, w - 2.4); band.rotateY(rot); band.translate(x, y, z);
                 addColored(merge, band, "#33414F", x, z, R() < 0.7 ? "farglow" : "far");
             }
+            // (ci/lookpass item 9: up close the bands read as black stripes on a grey box — piers in the wall's own colour
+            //  cut each floor's band into windows, and a darker base course stands it on the ground. Flat strips: ~2 triangles a pier)
+            const top = 3.4 + Math.floor((h - 1.6 - 3.4) / 3.2) * 3.2;
+            const nP = Math.max(2, Math.round((w - 2.4) / 2.6)), nE = Math.max(1, Math.round((d - 2.4) / 2.6)), ph = top - 2.6, py = 2.6 + ph / 2;
+            const strip = (along, side, endFace) => {       // one flat pier (2 triangles) on a face, just proud of the bands
+                const q = new THREE.PlaneGeometry(0.62, ph);
+                if (endFace) { if (side < 0) q.rotateY(Math.PI); q.translate(along, py, side * (w / 2 + 0.08)); }
+                else { q.rotateY(side * Math.PI / 2); q.translate(side * (d / 2 + 0.08), py, along); }
+                q.rotateY(rot); q.translate(x, 0, z);
+                addColored(merge, q, wall, x, z, "far");
+            };
+            for (let k = 0; k <= nP; k++) { const a = -(w - 2.4) / 2 + (w - 2.4) * k / nP; strip(a, 1, false); strip(a, -1, false); }
+            for (let k = 0; k <= nE; k++) { const a = -(d - 2.4) / 2 + (d - 2.4) * k / nE; strip(a, 1, true); strip(a, -1, true); }
+            const base = new THREE.BoxGeometry(d + 0.3, 2.2, w + 0.3); base.rotateY(rot); base.translate(x, 1.1, z);
+            addColored(merge, base, "#6D625A", x, z, "far");
             const roofThing = R() < 0.35;
             if (roofThing && def.solar) {       // (a stone town's roofs: solar water heaters — a white tank + a tilted panel, ci/jerusalem)
                 const tx = x + (R() - 0.5) * d * 0.4, tz = z + (R() - 0.5) * w * 0.4;
@@ -302,6 +329,30 @@ export function* buildSkyline(B) {
             yield "skyline";
         }
         for (let t = 0; t <= len; t += 2.4) col(x0 + ux * t + nx * 3, z0 + uz * t + nz * 3, 1.5, "wall");
+        // (ci/lookpass item 9: the lawn up to the skyline ends in a clipped hedge along that wall, trees behind it — not
+        //  open grass running into the boxes. Plain shapes in the skyline's own merge (no new draw call, ~60 triangles a
+        //  tree), placed off the town's dice: nothing else in the town moves)
+        // (the hedge: a dark body, and on it a clipped top in lighter, slightly varied greens — segments of a little
+        //  different height and width, so its top edge reads soft and bumpy, not one flat slab)
+        const hedge = new THREE.BoxGeometry(1.1, 1.0, len); hedge.translate(0, 0.5, 0); hedge.rotateY(rot);
+        hedge.translate(x0 + ux * len / 2 + nx * 2.4, 0, z0 + uz * len / 2 + nz * 2.4);
+        addColored(merge, hedge, "#3B7136", x0 + ux * len / 2, z0 + uz * len / 2, "far");
+        const HG = ["#5E9A4C", "#6AA653", "#558F45", "#64A04F"];
+        for (let t = 0, k = 0; t < len; t += 2.9, k++) {
+            const sl = Math.min(2.9, len - t), q = Math.abs(Math.sin((x0 + t) * 7.13 + z0 * 3.71)) * 9173.3 % 1;
+            const cap = new THREE.BoxGeometry(1.0 + q * 0.16, 0.34 + q * 0.12, sl - 0.12); cap.translate(0, 1.0 + (0.34 + q * 0.12) / 2 - 0.08, 0); cap.rotateY(rot);
+            cap.translate(x0 + ux * (t + sl / 2) + nx * 2.4, 0, z0 + uz * (t + sl / 2) + nz * 2.4);
+            addColored(merge, cap, HG[(k + Math.floor(q * 4)) % HG.length], x0 + ux * t, z0 + uz * t, "far");
+        }
+        const TL = ["#5FA84A", "#6CC24A", "#4E9A45", "#7FB24A"];
+        for (let t = 6, k = 0; t < len - 4; t += 11, k++) {
+            const hsh = Math.abs(Math.sin((x0 + t) * 12.9898 + z0 * 78.233)) * 43758.5453 % 1, sc = 1 + hsh * 0.45;
+            const tx = x0 + ux * t + nx * 4.8, tz = z0 + uz * t + nz * 4.8;
+            const trunk = new THREE.CylinderGeometry(0.22 * sc, 0.3 * sc, 2.6 * sc, 6); trunk.translate(tx, 1.3 * sc, tz);
+            addColored(merge, trunk, "#6D4C41", tx, tz, "far");
+            const crown = new THREE.IcosahedronGeometry(2.1 * sc, 0); crown.scale(1, 1.15, 1); crown.rotateY(hsh * 6.28); crown.translate(tx, 3.9 * sc, tz);
+            addColored(merge, crown, TL[k % TL.length], tx, tz, "far");
+        }
     }
 }
 

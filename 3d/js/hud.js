@@ -626,7 +626,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -959,6 +959,8 @@ export function fitHud() {
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
 }
+/** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
+const DOCK_MIN = 150;
 /** A phone held SIDEWAYS, on foot: the ✋ pill docks on the bottom row, right beside the ✋ button it's about, between it and
  *  the WALK stick — the middle of the screen is where she stands (it sat on her body: ci/lookpass item 2). Anything else
  *  (upright, a pad, driving): the stylesheet's place. */
@@ -966,14 +968,16 @@ function dockPrompt(slot) {
     if (!slot) return;
     const b = document.body, pill = slot.firstElementChild;
     const hand = b.classList.contains("touch") && b.classList.contains("onfoot") && innerWidth > innerHeight && document.getElementById("tx_foot_hand");
-    if (!pill || !hand || !shownEl(hand)) {
+    const st = document.getElementById("stickBase"), from = st && shownEl(st) ? st.getBoundingClientRect().right + 12 : 12;
+    // (only where it fits between the WALK stick and ✋: a short landscape phone has ✋ mid-screen — the pill spilled over the
+    //  stick, the layout then lifted it into the town's WELCOME banner — and there it keeps its own place)
+    if (!pill || !hand || !shownEl(hand) || hand.getBoundingClientRect().left - 10 - from < DOCK_MIN) {
         if (slot.dataset.dock) { slot.style.left = slot.style.right = slot.style.bottom = slot.style.transform = ""; if (pill) pill.style.maxWidth = pill.style.whiteSpace = pill.style.fontSize = ""; delete slot.dataset.dock; }
         return;
     }
-    const hr = hand.getBoundingClientRect(), st = document.getElementById("stickBase");
-    const from = st && shownEl(st) ? st.getBoundingClientRect().right + 12 : 12;
+    const hr = hand.getBoundingClientRect();
     // (one line if it can: a long name shrinks a little first — "GO INTO CHALLAH-DAY / INN" broke mid-name — then wraps)
-    const room = Math.max(150, hr.left - 10 - from);
+    const room = hr.left - 10 - from;
     pill.style.maxWidth = room + "px"; pill.style.whiteSpace = "nowrap"; pill.style.fontSize = "";
     if (pill.scrollWidth > room + 1) { pill.style.fontSize = "15px"; if (pill.scrollWidth > room + 1) pill.style.whiteSpace = "normal"; }
     slot.style.left = "auto"; slot.style.transform = "none";
