@@ -1217,7 +1217,7 @@ export class Room {
                 for (const h of RAY.intersectObjects(roots, true)) {
                     if (!h.object.isMesh) continue;
                     const pc = this.pieceOf(h.object);
-                    if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); if (h.distance < NEARFADE.close) closes.add(pc); }
+                    if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); if (h.distance < NEARFADE.close || (h.object.userData.fadeNear && h.distance < dHer - NEARFADE.ahead2)) closes.add(pc); }
                     // (only the FIRST thing that ray meets: what the player sees there — but a piece already faded away is
                     //  seen THROUGH: the ray goes on to what's behind it, so a chair's back behind its faded seat goes too)
                     if (pc && N.pieces.has(pc)) continue;
@@ -1231,7 +1231,8 @@ export class Room {
         const out = [], prev = N.pieces; N.pieces = new Map(); N.why = [];
         for (const [pc, sh] of bigs) if (!counts.has(pc) && sh >= (prev.has(pc) ? NEARFADE.big * 0.75 : NEARFADE.big)) counts.set(pc, Math.max(sh, NEARFADE.share));
         // (…and anything right AT the lens — within `close` m — goes on one ray: a shelf's tins in the picture's corner
-        //  were two rays of the grid, under `share`, and filled that corner huge)
+        //  were two rays of the grid, under `share`, and filled that corner huge; a room can opt a piece in from further
+        //  off — `mesh.userData.fadeNear`: any ray that meets it nearer than her — a high shelf over the lens)
         for (const pc of closes) counts.set(pc, Math.max(counts.get(pc) || 0, NEARFADE.share));
         for (const [pc, sh] of counts) {
             if (sh < (prev.has(pc) ? NEARFADE.stay : NEARFADE.share)) { N.why.push([pc.meshes.length, +sh.toFixed(3), "small"]); continue; }
