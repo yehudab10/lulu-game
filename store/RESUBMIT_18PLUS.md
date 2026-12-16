@@ -37,7 +37,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 
 | Question | New answer | Why |
 |---|---|---|
-| Simulated Gambling | **Frequent** | a casino with five games and a lottery, played for in-game coins |
+| Simulated Gambling | **Frequent** | a casino with seven games and a lottery, played for in-game coins |
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
 | Mature or Suggestive Themes | **Frequent** | crime, bribes, a recovery storyline, political satire |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
@@ -55,7 +55,7 @@ Answering "Frequent" on the other lines costs nothing once the app is 18+, and l
 **Description** — add this block after the "CARTOON TROUBLE" block:
 ```
 FOR GROWN-UPS (18+)
-• Resorts Whirled, a casino by the airport: slots, blackjack, craps, roulette and poker against the dealer
+• Resorts Whirled, a casino by the airport: slots, blackjack, craps, roulette, poker against the dealer, Bagel Drop (a peg board) and a money wheel
 • The Tri-State Mazel Lottery: scratch cards and a nightly draw
 • All of it is played with in-game coins only. Coins are earned in the game and can't be bought or cashed out. There are no in-app purchases
 • Bars, drinks and made-up cartoon substances, each with its price to pay
@@ -89,7 +89,7 @@ The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the 
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,660 of Apple's 4,000 characters).
+Replace the whole old note with this (3,723 of Apple's 4,000 characters).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -104,7 +104,7 @@ GETTING AROUND
 The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Midwood. Stick = walk; hand button = interact. Walk to the pink car, tap GET IN, drive to the highway: exits lead to towns and the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck", the older 2D game.
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
-- CASINO "Resorts Whirled": Exit 12, by the airport car park; on Phone > Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em against the dealer.
+- CASINO "Resorts Whirled": Exit 12, by the airport car park; on Phone > Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em against the dealer, Bagel Drop (a peg-board game), Wheel of Kugel (a money wheel).
 - LOTTERY "Tri-State Mazel Lottery": machines outside each town's grocery and Midwood's gas station. Scratch cards and a nightly draw.
 
 ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
@@ -149,7 +149,7 @@ Thank you for the review, and you are right. Version 2.1.0 added a casino and a 
 
 We have now gone through the whole app and corrected the submission:
 
-1. The Notes for Review are rewritten and list every feature: the casino (slots, blackjack, craps, roulette, Casino Hold'em), the lottery, the bars and made-up substances, all user-generated content (usernames, name plaques, player-run shops), online play, ads and the app's content updates, with where to find each one.
+1. The Notes for Review are rewritten and list every feature: the casino (slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop, a money wheel), the lottery, the bars and made-up substances, all user-generated content (usernames, name plaques, player-run shops), online play, ads and the app's content updates, with where to find each one.
 2. The age rating is changed to 18+ (Simulated Gambling: Frequent; Alcohol, Tobacco or Drug Use or References: Frequent; Mature or Suggestive Themes: Frequent).
 3. The App Store description now states the casino, the lottery and the alcohol references.
 4. The App Privacy answers and the privacy policy now include the plaque text and shop data.
