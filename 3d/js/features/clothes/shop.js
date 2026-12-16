@@ -21,6 +21,7 @@ import { S, current, owns, wear, addOwned, dress, clean } from "./wear.js";
 import { dressClothes } from "./shop-set.js";
 import { changeAnim, mirrorOn, setCurtain, walkPath, lastChange } from "./stage.js";
 import { isLimited, tagOf as limitedTag, buyLimited, hasAccount, refresh as refreshStock } from "./limited.js";
+import { garment } from "./art.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const W = 10, D = 7.2, WALL = 3.0;
@@ -205,7 +206,7 @@ async function browse(rt, items, title) {
         start() {
             openCard({
                 title,
-                tiles: items.map(p => ({ id: p.id, dot: p.color, name: p.name, price: p.price, desc: () => desc(p),
+                tiles: items.map(p => ({ id: p.id, dot: p.color, icon: garment(p), name: p.name, price: p.price, desc: () => desc(p),
                     state: () => (owns(p.id) ? "owned" : (limitedTag(p.id) || {}).sold ? "na" : "buy"), tag: () => stateTag(p),
                     act: () => { if (!owns(p.id) && (limitedTag(p.id) || {}).sold) { cardSay(limitedTag(p.id).line); return; } next = { kind: "try", p }; closeCard(true); },
                     buy: () => { next = { kind: "buy", p }; closeCard(true); return { ok: true }; } })),
