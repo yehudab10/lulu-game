@@ -45,7 +45,20 @@ export function coinPose(c, time, base, phase, out) {
 }
 
 /** Teach a coin material the struck face + the glint (patched once; the glint's clock is advanced by coinTick). */
-export const COIN_U = { uCoinT: { value: 0 } };
+// 🎥 (ci/lookpass2-coins: a coin trail running between the camera and her car drew a coin as big as the car right over
+//  her.) A coin between the LENS and her dissolves (an ordered dither — no transparency, no sorting): whole from
+//  uCoinNear.y on, gone nearer than uCoinNear.x. Set each frame from how far the lens is from her (the car, or her on
+//  foot): whole from `keep` m in front of her toward the lens, faded over `over` m, never nearer than `min` — so a coin
+//  beside her, one she's about to take, is always whole; only the ones passing the lens go.
+export const COIN_NEAR = { keep: 2.0, over: 2.2, min: 3.2, max: 9 };
+export const COIN_U = { uCoinT: { value: 0 }, uCoinNear: { value: new THREE.Vector2(2.6, 5.4) } };
+function coinNear() {
+    const cam = ctx.camera, car = ctx.car;
+    if (!cam || !car || !car.pos) return;
+    const d = Math.hypot(cam.position.x - car.pos.x, cam.position.y - 1, cam.position.z - car.pos.z);
+    const to = Math.max(COIN_NEAR.min, Math.min(COIN_NEAR.max, d - COIN_NEAR.keep));
+    COIN_U.uCoinNear.value.set(Math.max(0.5, to - COIN_NEAR.over), to);
+}
 export function coinTick(t) { COIN_U.uCoinT.value = t; }
 export function patchCoinMaterial(m) {
     if (m.userData.coin) return m;
@@ -69,6 +82,7 @@ varying float vFace;
 varying vec2 vCuv;
 varying float vPh;
 uniform float uCoinT;
+uniform vec2 uCoinNear;
 float coinStar( vec2 p, float r, float rf ) {
     // a five-pointed star's distance (after iq)
     const vec2 k1 = vec2( 0.809016994375, -0.587785252292 );
@@ -81,6 +95,14 @@ float coinStar( vec2 p, float r, float rf ) {
     vec2 ba = rf * vec2( -k1.y, k1.x ) - vec2( 0, 1 );
     float h = clamp( dot( p, ba ) / dot( ba, ba ), 0.0, r );
     return length( p - ba * h ) * sign( p.y * ba.x - p.x * ba.y );
+}`)
+            .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+{   // (near the lens: dissolve — interleaved-gradient dither against how far in from uCoinNear.y it is)
+    float coinD = length( vViewPosition );
+    if ( coinD < uCoinNear.y ) {
+        float coinA = smoothstep( uCoinNear.x, uCoinNear.y, coinD );
+        if ( coinA < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+    }
 }`)
             .replace("#include <color_fragment>", `#include <color_fragment>
 float coinLit = 0.0, coinGlint = 0.0;
@@ -119,9 +141,9 @@ diffuseColor.rgb *= 1.0 + coinLit;`)
 #include <opaque_fragment>`);
     };
     const key = m.customProgramCacheKey;
-    m.customProgramCacheKey = () => (key ? key.call(m) : "") + "|coin";
+    m.customProgramCacheKey = () => (key ? key.call(m) : "") + "|coin2";
     return m;
 }
 
 // (once a frame, before the draw: the glint's clock + the size on foot / in the car)
-hook("prerender", dt => { coinTick(ctx.time || 0); coinFrame(dt, !!(ctx.foot && ctx.foot.active)); });
+hook("prerender", dt => { coinTick(ctx.time || 0); coinFrame(dt, !!(ctx.foot && ctx.foot.active)); coinNear(); });
