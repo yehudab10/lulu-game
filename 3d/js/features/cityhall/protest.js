@@ -182,10 +182,10 @@ function draw(W, dt) {
     const speed = loopSpeed(W);
     for (const m of W.marchers) {
         const P = loopAt(W, m.at + W.t * speed);
-        if (m.dodge > 0) {             // (bumped: a little hop out toward the building side, then back into the line)
+        if (m.dodge > 0) {             // (bumped: a little hop away from her, then back into the line)
             m.dodge = Math.max(0, m.dodge - dt);
             const k = Math.sin(Math.min(1, m.dodge / 0.7) * Math.PI) * 0.45;
-            P.x -= W.nx * k; P.z -= W.nz * k;
+            P.x += (m.dax || 0) * k; P.z += (m.daz || 0) * k;
         }
         m.x = P.x; m.z = P.z; m.anchor.position.set(P.x, 0, P.z);
         const ph = W.t * 5 + m.phase, bob = Math.abs(Math.cos(ph)) * 0.035;
@@ -316,12 +316,13 @@ function bodies(p) {
     const W = PR.on;
     if (!W || !W.ready || !p || !onFoot() || Math.hypot(p.x - W.x, p.z - W.z) > W.len + 4) return null;
     _bodies.length = 0;
-    for (const m of W.marchers) if (m.x != null) _bodies.push({ x: m.x, z: m.z, r: BODY_R, hit: () => bumped(m) });
+    for (const m of W.marchers) if (m.x != null) _bodies.push({ x: m.x, z: m.z, r: BODY_R, hit: (ax, az) => bumped(m, ax, az) });
     return _bodies;
 }
-function bumped(m) {
+/** (ax, az): the way AWAY from her — he hops that way, never back onto her. */
+function bumped(m, ax = 0, az = 0) {
     PR.bumps++;
-    m.dodge = 0.5;
+    m.dodge = 0.5; m.dax = ax; m.daz = az;
     if (ctx.time < PR.bumpT) return;
     PR.bumpT = ctx.time + 3.5;
     if (!H.bubbleOk || H.bubbleOk(1.6)) bubble(m, pick(PL.bump), 1.6);
@@ -346,7 +347,7 @@ export function carBump(W = PR.on, c = ctx.car) {
     if (Math.abs(c.speed || 0) > 2.5) c.speed = Math.sign(c.speed) * 2.5;        // (a crawl through the crowd)
     const vn = (c.vx || 0) * nx + (c.vz || 0) * nz;
     if (vn < 0 && c.applyImpulse) try { c.applyImpulse(-vn * nx * 0.8, -vn * nz * 0.8, 0); } catch (e) { /* */ }
-    hit.dodge = 0.7;
+    hit.dodge = 0.7; hit.dax = -nx; hit.daz = -nz;
     PR.carBumps++;
     if (ctx.time >= PR.bumpT) { PR.bumpT = ctx.time + 3; if (!H.bubbleOk || H.bubbleOk(1.8)) bubble(hit, pick(PL.carBump), 1.8); log("carBump", { i: hit.i }); }
     return true;
@@ -363,7 +364,7 @@ export function footBump() {
         if (d2 >= rr * rr) continue;
         const d = Math.sqrt(d2) || 1e-3, ux = d2 > 1e-8 ? dx / d : W_NX(), uz = d2 > 1e-8 ? dz / d : W_NZ();
         p.x = b.x + ux * rr; p.z = b.z + uz * rr;
-        if (!hit) b.hit();
+        if (!hit) b.hit(-ux, -uz);
         hit = true;
     }
     if (hit && ctx.foot.obj) { ctx.foot.obj.position.x = p.x; ctx.foot.obj.position.z = p.z; }

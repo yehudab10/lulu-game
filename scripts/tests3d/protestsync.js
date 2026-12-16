@@ -71,6 +71,9 @@ async function body(t, guests) {
   t.check(`TOPIC: both screens picket the same thing (${want}: the lowest player id's)`, ta && tb,
     JSON.stringify({ a: await A.game(`${PR}.on && ${PR}.on.topic.id`), b: await B.game(`${PR}.on && ${PR}.on.topic.id`) }));
   // ── PLACE: the same place on the loop, the same signs + size ──
+  // (both walk over to it — the sauce protest stands at the pizza shop, and a crowd is drawn only within 140 m of her)
+  const goTo = P => P.game(`(() => { const W = ${PR}.on, F = ctx.foot.debug.F; F.pos.set(W.x + W.nx * 5, 0.05, W.z + W.nz * 5); F.vel.set(0, 0, 0); return true; })()`);
+  await both(A, B, goTo);
   // (both crowds built + drawn) — and no flicker: the crowd isn't rebuilt over the next few seconds on either screen
   await both(A, B, P => P.until(`!!(${PR}.on && ${PR}.on.ready && ${PR}.on.marchers.every(m => m.x != null))`, `${P.label}: the crowd's drawn`, 20000));
   const starts = P => P.game(`${PR}.log.filter(l => l.ev === "start").length`);
@@ -92,6 +95,7 @@ async function body(t, guests) {
   t.check("TOPIC: B got the honking surcharge → the protest is about B's honking on BOTH screens", await topicOn(B, "honk") && await topicOn(A, "honk"));
   await B.game(`(${CH}.debug.force.topic = "sauce", true)`);
   await topicOn(A, want); await topicOn(B, want);
+  await both(A, B, goTo);
   // ── HOURS: when it's on / breaks up — the same answer on both screens ──
   await both(A, B, P => P.game(`(${CH}.debug.force.protest = null, true)`));
   const hrs = [];
@@ -148,6 +152,19 @@ async function body(t, guests) {
   t.check("CREW: B sees A's crew in front of city hall", await B.until(`${CH}.sync.show().crews.includes("lakewood")`, "B: the crew", 20000));
   const pos = await B.game(`(() => { const C = ${CH}.sync.SHOW.crews.get("lakewood"); return C ? [C.x, C.z] : null; })()`), posA = await A.game(`[${CH}.story.ST.crew.x, ${CH}.story.ST.crew.z]`);
   t.check("CREW: …in the same place", !!pos && Math.hypot(pos[0] - posA[0], pos[1] - posA[1]) < 0.1, JSON.stringify({ pos, posA }));
+  if (process.env.PROTESTSYNC_SHOTS) {
+    // (B on the sidewalk a little way off, looking back at city hall: the protest + A's crew on B's screen)
+    const dir = process.env.PROTESTSYNC_SHOTS;
+    await both(A, B, P => P.game(`(${CH}.debug.force.topic = "eruv", true)`));
+    await topicOn(A, "eruv"); await topicOn(B, "eruv");
+    await B.game(`(() => { const sp = ctx.town.spot("cityhall"), F = ctx.foot.debug.F, x = sp.x + sp.nx * 1.0 + sp.ux * 17, z = sp.z + sp.nz * 1.0 + sp.uz * 17;
+      const tx = sp.x + sp.ux * 2, tz = sp.z + sp.uz * 2, yaw = Math.atan2(tx - x, tz - z); F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); F.h = yaw; ctx.cam.free.reset(yaw, 0.6); return true; })()`);
+    await A.game(`(() => { const W = ${PR}.on; ${CH}.inspect.start({ id: "lakewood:0:1", address: "test", x: W.x + W.ux * 3 + W.nx * 3, z: W.z + W.uz * 3 + W.nz * 3 }); return true; })()`);
+    await B.until(`${CH}.sync.show().inspectors.length > 0`, "B: sees the inspector (shot)", 20000);
+    await B.frames(40);
+    await B.page.screenshot({ path: require("path").join(dir, "protestsync-friend.png") });
+    await A.game(`(${CH}.inspect.end(), true)`);
+  }
   await A.game(`(${CH}.story.crewStop(), true)`);
   t.check("CREW: packed up → gone on B's screen too", await B.until(`${CH}.sync.show().crews.length === 0`, "B: crew gone", 20000));
 
