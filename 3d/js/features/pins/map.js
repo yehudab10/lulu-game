@@ -75,7 +75,7 @@ export function html() {
             if (here && p.town === here) { const t = PN.target(p.id); if (t && t.kind === "at") meta = dist(Math.hypot(t.x - me.x, t.z - me.z)); }
             // (QA 2026-11-27: ONE tap pings — the row used to open a drawer holding only "📍 Ping"; the pinned row says ✕)
             const on = cur && cur.id === p.id, sel = F.sel === p.id;
-            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(p.sub || "")}${on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : ""}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
+            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(keepLast((p.sub || "") + (on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : "")))}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
         }
     }
     out += `<p class="lp-fine">📍 Tap a place: a light over it shows the way. New places appear once you've walked past them.</p>`;

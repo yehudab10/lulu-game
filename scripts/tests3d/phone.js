@@ -206,7 +206,7 @@ module.exports = {
     await t.key("Tab");
     await clickSel("#lpa_lapmap");
     await t.frames(4);
-    t.check("…the lap as a ring + the places with how far up the road", await t.L(`!!document.querySelector("#screenCard canvas.lp-lapmap") && document.querySelectorAll("#screenCard .lp-row").length >= 2 && /\\d+\\.\\d mi|NOW/.test(document.getElementById("screenCard").textContent)`), await t.L(`document.getElementById("screenCard").textContent.slice(0, 200)`));
+    t.check("…the lap as a ring + the places with how far up the road", await t.L(`!!document.querySelector("#screenCard canvas.lp-lapmap") && document.querySelectorAll("#screenCard .lp-row").length >= 2 && /\\d+\\.\\d\\smi|NOW/.test(document.getElementById("screenCard").textContent)`), await t.L(`document.getElementById("screenCard").textContent.slice(0, 200)`));
     await t.shot("lapmap");
     await t.key("Tab");
     await t.frames(4);
