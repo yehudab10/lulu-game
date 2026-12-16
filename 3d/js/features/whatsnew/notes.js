@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "nitro-by-the-pedals", date: "2026-12-16", kind: "small", emoji: "🔥", title: "Nitro by the pedals",
+        text: "Phone sideways? NITRO, HONK and CAM now sit right beside the brake, so every town's welcome sign stays in view." },
     { id: "lookpass-sideways", date: "2026-12-16", kind: "small", emoji: "📱", title: "A sharper Midwood and phone",
         text: "Hold your phone sideways: apps spread out, and the Map sits beside its list, with street names and you in pink. Midwood looks sharper too." },
     // ── 2026-12-15 ──
