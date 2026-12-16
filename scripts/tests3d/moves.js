@@ -93,6 +93,10 @@ module.exports = {
     // …and back in her own lane, straight: after a hard drift she may be on the wrong side, which
     // (by design) keeps a combo alive for as long as she stays there
     await t.hold(7, 0); await t.stick(0);
+    // (…and no road event either — an ambulance / a fender bender / a drunk driver added straight into the traffic: since
+    //  lookpass2 the highway after a day from home has its random traffic back, and with it those events' cars — a crash
+    //  into one broke the chain; the last crash is logged if it ever does)
+    await G(`(() => { window.__mvCrash = null; window.__mvOff = ctx.G.roadeventsOff; ctx.G.roadeventsOff = true; if (!window.__mvCrashOn) { window.__mvCrashOn = true; L3.on("crash", e => { const c = e && e.car; window.__mvCrash = { kind: c && c.kind, data: c && c.data ? Object.keys(c.data) : null, ai: !!(c && c.ai), why: e && (e.why || e.kind), s: Math.round(ctx.car.s) }; }); } return true; })()`);
     await G(`(() => { window.__mvTraffic = ctx.traffic.config.enabled; ctx.traffic.config.enabled = false; ctx.traffic.clear();
       const car = ctx.car, r = ctx.world.road, v = Math.max(18, Math.hypot(car.vx, car.vz)), s = car.s + 10, p = r.point(s, 5.25, {});
       car.place(p.x, p.z, p.h); car.s = s; car.d = 5.25; car.vx = Math.sin(p.h) * v; car.vz = Math.cos(p.h) * v; ctx.cam.snap(); return true; })()`);
@@ -100,7 +104,8 @@ module.exports = {
       console.log("   DIAG", JSON.stringify(await G(`({ combo: { n: ${M}.combo.n, t: ${M}.combo.t, kinds: ${M}.combo.kinds }, drifting: ${M}.drifting, d: ctx.car.d, vF: ctx.car.vF, state: __lulu3d.state })`)));
     const bk = await G(`${M}.debug.LOG[${M}.debug.LOG.length - 1]`);
     // (n ≥ 2: on a fast machine more road goes by while it runs out — a close shave can join the chain)
-    t.check("banked: score × multiplier", bk && bk.type === "bank" && bk.n >= 2 && bk.mult >= 1.5 && bk.total > 0 && (await G(`ctx.G.score`)) > score0, JSON.stringify(bk));
+    t.check("banked: score × multiplier", bk && bk.type === "bank" && bk.n >= 2 && bk.mult >= 1.5 && bk.total > 0 && (await G(`ctx.G.score`)) > score0, JSON.stringify(bk) + " crash " + JSON.stringify(await G(`window.__mvCrash`)));
+    await G(`(ctx.G.roadeventsOff = window.__mvOff, true)`);
     await t.shot("bank");
     await G(`(ctx.traffic.config.enabled = window.__mvTraffic !== false, true)`);
 
