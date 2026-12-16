@@ -4,6 +4,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { models, findNodes } from "../../models.js";
+import { ctx } from "../../core/ctx.js";
+import { windowView } from "../interiors/dress.js";
 
 export const W = 6.2, D = 5.6, WALL = 2.9;
 
@@ -81,6 +83,20 @@ export function rooms(rt, n, opts = {}) {
     col("f2", doorX + 0.62, X1 + 1, D / 2 - 0.12, D / 2 + 1);
     const door = kit("Door"); door.position.set(doorX, 0, D / 2); rt.add(door);
     rt.spots.door = { x: doorX, z: D / 2 - 0.8, ry: Math.PI };
+    // (the street beyond the open front door — the hour's sky, the houses across the way, the pavement: looking back at
+    //  the door, the open leaf stood against nothing at all; ci/lookpass3)
+    {
+        let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
+        if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
+        const c = document.createElement("canvas"); c.width = 256; c.height = 384;
+        const g = c.getContext("2d");
+        windowView(g, 256, 300, hour, { blinds: false, frame: "rgba(0,0,0,0)" });
+        g.fillStyle = "#BDB6AA"; g.fillRect(0, 300, 256, 84); g.fillStyle = "#9E968A"; g.fillRect(0, 300, 256, 6);
+        g.strokeStyle = "rgba(90,84,76,0.35)"; g.lineWidth = 2; for (let x = 0; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 306); g.lineTo(x - 30, 384); g.stroke(); }
+        const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+        const out = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.8, 2.7)), rt.own(new THREE.MeshBasicMaterial({ map: tex, color: "#E6E6E6", toneMapped: false })));
+        out.name = "DoorStreet"; out.position.set(doorX, 1.3, D / 2 + 1.15); out.rotation.y = Math.PI; rt.add(out);
+    }
     /** A kit piece at (x, z), turned ry, with a collision box cw × cd (0 = walk-through). */
     const put = (name, x, z, ry = 0, cw = 0, cd = 0, y = 0) => {
         const o = kit(name); o.position.set(x, y, z); o.rotation.y = ry; rt.add(o);

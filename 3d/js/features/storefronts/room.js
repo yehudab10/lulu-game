@@ -85,11 +85,17 @@ function build(rt) {
     col("counter", -1.15, 1.15, -1.75, -1.05);
     grp = "table";
     box(shade(shelfC, 0.05), -3.6, -2.2, 0, 0.8, -0.2, 0.7); box(accent, -3.65, -2.15, 0.8, 0.84, -0.25, 0.75);
-    for (let i = 0; i < 5; i++) box(shade(accent, (r() - 0.5) * 0.6), -3.45 + i * 0.25, -3.3 + i * 0.25, 0.84, 0.95 + r() * 0.18, 0.05 + r() * 0.3, 0.2 + r() * 0.3);
+    // (what's ON the table — the shop's own wares, modelled by kind — is room-set.js's: five random dark blocks here read as
+    //  nothing at all; ci/lookpass3)
     col("table", -3.7, -2.1, -0.3, 0.8);
     // the shop's own sign over the counter
     const sign = (R.sign || [id]).slice(0, 2);
-    const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); drawLines(g, `${sign[0]}\n${sign[1] || ""}`, w / 2, h / 2, h * 0.26, [accent, shade(accent, 0.1)]); }, { px: 512 });
+    // (each line sized to fit the board — a long tagline ran off its ends: "…older th"; ci/lookpass3)
+    const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
+        const fit = (t, sz, wt) => { g.font = `${wt} ${sz}px Fredoka, Arial, sans-serif`; const m = g.measureText(t).width; return m > w * 0.9 ? Math.floor(sz * w * 0.9 / m) : sz; };
+        const s0 = fit(sign[0], Math.round(h * 0.3), 700), s1 = sign[1] ? fit(sign[1], Math.round(h * 0.2), 700) : 0;
+        drawLines(g, sign[0], w / 2, sign[1] ? h * 0.36 : h / 2, s0, accent);
+        if (sign[1]) drawLines(g, sign[1], w / 2, h * 0.72, s1, shade(accent, 0.1)); }, { px: 512 });
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
     rt.pointLight("shop", "#fff4e0", 6, 10).position.set(0, 2.7, 0);
     try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }

@@ -29,6 +29,7 @@ import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
+import { windowView } from "../interiors/dress.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
 import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf } from "./types.js";
@@ -240,16 +241,30 @@ function build(rt) {
     const tint = tinter(rt, T);         // (the type's recolours: the couch, the rug, the wood, the curtains)
     // windows: on the back wall, as many as the type gives the room (night outside → dark glass)
     V.windows = [];
-    const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
+    // (ci/lookpass3: the street outside by the hour — the same painted view as Ima's windows (interiors/dress.js
+    //  windowView): a plane just inside the glass, behind the bars, one texture for the house. The kit's glass alone read
+    //  as a blank white pane by day and a black one at dusk.)
+    let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
+    if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
+    let viewMat = null;
+    const view = () => {
+        if (viewMat) return viewMat;
+        const c = document.createElement("canvas"); c.width = 256; c.height = 266;
+        windowView(c.getContext("2d"), c.width, c.height, hour, { blinds: false, frame: "rgba(0,0,0,0)" });      // (the kit window has its own frame + bars)
+        const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+        return (viewMat = rt.own(new THREE.MeshBasicMaterial({ map: tex, color: "#EDEDED", toneMapped: false })));
+    };
+    const viewGeo = rt.own(new THREE.PlaneGeometry(1.2, 1.25)), panes = [];
     for (const r of rooms) {
         windowsOf(T, r, WALL).forEach((wd, j) => {
             const low = home.basement && plan.id !== "basement";
             const wx = r.cx + wd.dx, wy = low ? 2.15 : wd.y, sy = low ? 0.55 : wd.sy;
             const w = kit("Window"); if (tint) tint(w); w.position.set(wx, wy, -D / 2); if (sy !== 1 || wd.sx !== 1) w.scale.set(wd.sx, sy, 1); rt.add(w);
-            if (night > 0.4) w.traverse(o => { if (o.isMesh && /Glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set("#1B2440"); o.material.opacity = 0.9; rt.own(o.material); } });
+            panes.push(new THREE.Matrix4().compose(new THREE.Vector3(wx, wy, -D / 2 + 0.012), new THREE.Quaternion(), new THREE.Vector3(wd.sx || 1, sy, 1)));
             V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j });
         });
     }
+    if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
     // ── furniture (+ colliders: tall pieces block a resident's view; low ones only hide her while she crouches) ──
     // (nothing solid in a doorway / the strip inside the front door — interiors/clear.js; the owner: "a tv blocks some
     //  of the entrances")
