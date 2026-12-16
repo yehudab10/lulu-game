@@ -23,7 +23,10 @@ import { S, clamp, lerp, smooth, dirFrom, moonTex, C1, C2, V1, V2, V3, M4, Q4, D
 const NOON = { top: "#3f9be6", mid: "#9fd4fa", bottom: "#dff3ff", fog: "#d4efff", near: 160, far: 640, hs: "#cfeaff", hg: "#5f8a45", hi: 1.35, sc: "#fff1dc", si: 2.6, cl: "#ffffff", ce: "#ffffff", cei: 0.35 };
 // (night: a moonlit fill that keeps colours + shapes — ci/nightlight: was hs #5c6cb0 · hg #1a1a2c · hi 0.72 · si 0.55, a black
 //  street on a phone; core/nightlight.js adds the soft key from over the camera's shoulder. The SKY colours are unchanged.)
-const NIGHT = { top: "#070b24", mid: "#111c44", bottom: "#26345e", fog: "#162040", near: 75, far: 440, hs: "#6f80c8", hg: "#2c3050", hi: 0.86, sc: "#b0beff", si: 0.66, cl: "#56608a", ce: "#2c3660", cei: 0.32 };
+// (ci/lookpass2-nightclouds: the clouds at night were dark navy, their facets near-black — darker than the sky round
+//  them, they read as rocks floating by the moon. Now a soft moonlit blue-grey a touch lighter than the sky, lit mostly
+//  by their own glow so the facets stay soft: cl/ce/cei were #56608a / #2c3660 / 0.32; the blue hours eased to match.)
+const NIGHT = { top: "#070b24", mid: "#111c44", bottom: "#26345e", fog: "#162040", near: 75, far: 440, hs: "#6f80c8", hg: "#2c3050", hi: 0.86, sc: "#b0beff", si: 0.66, cl: "#5d6a9c", ce: "#3c4a80", cei: 0.62 };
 const MORNING = { w: 0.55, top: "#4f8fd6", mid: "#b9d6ef", bottom: "#ffd9b8", fog: "#eadbc8", near: 140, far: 600, hs: "#ffe6cc", hg: "#6b7a4a", hi: 1.2, sc: "#ffcf96", si: 2.2, el: 14, az: -150, night: 0, cl: "#fff3ea", ce: "#ffd8bf", cei: 0.4 };
 const RAW = [
     Object.assign({ t: 0 }, MORNING),
@@ -35,10 +38,10 @@ const RAW = [
     { t: 0.41, w: 0.75, top: "#3a68c0", mid: "#f2b06c", bottom: "#ffd08c", fog: "#f2c48e", near: 135, far: 580, hs: "#ffd29c", hg: "#6d5a3a", hi: 1.18, sc: "#ffaa52", si: 2.6, el: 8.5, az: 24, night: 0, cl: "#ffe0b8", ce: "#ffa860", cei: 0.48 },
     { t: 0.445, w: 0.85, top: "#33569c", mid: "#f39a58", bottom: "#ffbf6e", fog: "#eeae78", near: 128, far: 560, hs: "#ffc088", hg: "#5e4a38", hi: 1.08, sc: "#ff9838", si: 2.45, el: 5, az: 25, night: 0, cl: "#ffcfa0", ce: "#ff9a58", cei: 0.5 },
     { t: 0.48, w: 0.92, top: "#29306e", mid: "#e2715d", bottom: "#ffae5e", fog: "#d98b6c", near: 115, far: 520, hs: "#ffa587", hg: "#4c3b4f", hi: 0.95, sc: "#ff7b3d", si: 1.7, el: 2.5, az: 26, night: 0.15, cl: "#ffb59a", ce: "#ff7a5c", cei: 0.5 },
-    { t: 0.535, w: 1, top: "#0f1d55", mid: "#2c4692", bottom: "#6f78b8", fog: "#3a4676", near: 90, far: 470, hs: "#7088d0", hg: "#2a3052", hi: 0.9, sc: "#8fa6ff", si: 0.6, el: -6, az: 22, night: 0.65, cl: "#5a6a9a", ce: "#3a4a7a", cei: 0.35 },
+    { t: 0.535, w: 1, top: "#0f1d55", mid: "#2c4692", bottom: "#6f78b8", fog: "#3a4676", near: 90, far: 470, hs: "#7088d0", hg: "#2a3052", hi: 0.9, sc: "#8fa6ff", si: 0.6, el: -6, az: 22, night: 0.65, cl: "#6474a6", ce: "#44548a", cei: 0.52 },
     Object.assign({ t: 0.6, w: 1, el: -30, az: 0, night: 1 }, NIGHT),
     Object.assign({ t: 0.83, w: 1, el: -25, az: -140, night: 1 }, NIGHT),
-    { t: 0.875, w: 1, top: "#14225e", mid: "#34508f", bottom: "#7c7cb4", fog: "#404a78", near: 92, far: 475, hs: "#7288cc", hg: "#2c3050", hi: 0.9, sc: "#98a8ff", si: 0.62, el: -8, az: -142, night: 0.68, cl: "#5c6a98", ce: "#3c4a78", cei: 0.35 },
+    { t: 0.875, w: 1, top: "#14225e", mid: "#34508f", bottom: "#7c7cb4", fog: "#404a78", near: 92, far: 475, hs: "#7288cc", hg: "#2c3050", hi: 0.9, sc: "#98a8ff", si: 0.62, el: -8, az: -142, night: 0.68, cl: "#6474a4", ce: "#445288", cei: 0.52 },
     { t: 0.9, w: 0.95, top: "#2a3876", mid: "#c98aa6", bottom: "#ffbf96", fog: "#c4a0ae", near: 105, far: 510, hs: "#c0a6d8", hg: "#4a4650", hi: 0.95, sc: "#ff9e72", si: 1.3, el: -1, az: -145, night: 0.35, cl: "#f0b8c0", ce: "#d08098", cei: 0.45 },
     { t: 0.95, w: 0.8, top: "#3f6fc0", mid: "#e8b0a0", bottom: "#ffd2a8", fog: "#e6c4b0", near: 125, far: 560, hs: "#ffd0b8", hg: "#5a5a48", hi: 1.05, sc: "#ffb27a", si: 1.8, el: 6, az: -148, night: 0.05, cl: "#ffe0d0", ce: "#ffb8a0", cei: 0.45 },
     Object.assign({ t: 1 }, MORNING),
