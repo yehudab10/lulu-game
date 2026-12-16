@@ -69,7 +69,8 @@ module.exports = {
       const k = await g(`${R}.kerb()`);
       t.check("Uncle Refael's trade-in waits at his kerb (Midwood)", !!k, JSON.stringify(k));
       if (!k) return;
-      await t.until(`!!${R}.car`, "the trade-in car", 8000);
+      await at(k.x + 3, k.z + 3); await t.frames(4);
+      await t.until(`!!__lulu3d.${R}.car`, "the trade-in car (she walks up to his lot)", 8000);
       const car = await g(`${R}.car`);
       await at(car.x + 1.0, car.z + 1.0); await t.frames(4);
       t.check("…✋ PARK IT FOR UNCLE REFAEL", /UNCLE REFAEL/.test(await label() || ""), await label());
@@ -82,7 +83,7 @@ module.exports = {
       t.check("…the VALET bay is on the municipal lot", !!bay, JSON.stringify(bay));
       const c0 = await coins();
       await g(`(ctx.car.place(${bay.x}, ${bay.z}, ${bay.h}), ctx.car.vx = ctx.car.vz = 0, true)`);
-      await t.until(`!${R}.job`, "parked in the bay", 8000);
+      await t.until(`!__lulu3d.${R}.job`, "parked in the bay", 8000);
       const got = (await coins()) - c0;
       t.check(`parked neatly in the bay: paid (+${got})`, got >= (await g(`${R}.debug.PAY[0]`)), `${c0} → ${await coins()}`);
       await t.until(`__lulu3d.state === "footRun"`, "back on foot", 8000);

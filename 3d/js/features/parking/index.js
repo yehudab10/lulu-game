@@ -40,6 +40,8 @@ import * as LOT from "./lot.js";
 import * as CO from "./course.js";
 import { PH } from "./hud.js";
 import { tone, notes, wompWomp, crunch } from "./sfx.js";
+import { refael } from "./refael.js";
+import { friends, setRun } from "./friends.js";
 
 export const UNLOCK_COST = 1000;          // PARKING_UNLOCK_COST in src/01-engine-core.js
 const MAXF = 4.0, MAXR = 2.5;             // lot speed governor (2D: 60 / 42 px/s)
@@ -102,6 +104,8 @@ ctx.parking = {
     selfPark: () => startAuto(),
     /** Stopped in a START box: foot's "get out & walk" stands down (pulling up IS the start). */
     holdsStop: () => !!S.offer || (S.active && ctx.state === "parking"),
+    /** 🔑 valet for Uncle Refael (refael.js) · 👯 friends at the course (friends.js) — stage 2. */
+    refael, friends,
 };
 function hereCourse(max) {
     if (!ctx.car) return null;
@@ -166,6 +170,9 @@ hook("update", (dt, P, controlsOn) => {
     }
     const why = parkBlock();
     if (why) { H.prompt(`🅿️ ${why}`); return; }
+    // 👯 a friend is mid-run on this course: take turns
+    const turn = friends.turnAt(c);
+    if (turn) { H.prompt(`🅿️ ${turn}'s turn — wait, then it's yours`); S.boxT = 0; return; }
     if (unlocked()) {
         // stop in the box → level 1 (no button: she pulled up to the attendant)
         H.prompt(testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`);
@@ -232,8 +239,10 @@ function endRun(why) {
     const c = S.c;
     showBoard(c, victory ? ["🏆 ALL 10!", `★ ${st.stars} · 💰 ${st.coins}`] : ["RUN OVER", `level ${st.level} · ★ ${st.stars}`, `best: ${best}`], victory ? "#2E7D32" : "#1565C0", 7);
     say(c, pick(LINES[victory ? "win" : why === "lives" ? "over" : "left"]), 3.2);
-    H.toast(victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`, victory ? "gold" : "");
+    const grp = friends.bestLine();
+    H.toast((victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`) + (grp ? ` · ${grp}` : ""), victory ? "gold" : "");
     S.active = false;
+    setRun(null);
     clearLevel(true);
     if (ctx.state === "parking") {
         setState("playing");
@@ -267,6 +276,7 @@ registerState("parking", {
         H.prompt("");
         hideBeacon("parkBox");
         removeBubble();
+        setRun(null);
         if (S.active) {
             // something else took over (a wreck, an arrest, the title, a party): the run just stops
             S.active = false;
@@ -287,6 +297,7 @@ registerState("parking", {
             default: break;
         }
         tickPops(dt);
+        setRun(S);
         if (S.active) chip(chipHtml());
     },
     camera(dt) { return lotCamera(dt); },
@@ -998,7 +1009,8 @@ function updateBox(dt, P) {
 function chipHtml() {
     const low = S.phase === "drive" && S.timeLeft <= 10;
     const t = S.phase === "drive" || S.phase === "result" ? `<span class="${low ? "pk-low" : ""}">⏱ ${Math.max(0, Math.ceil(S.timeLeft || 0))}s</span>` : "⏱ —";
-    return `🅿️ <b>LVL ${S.level}</b> · ♥${Math.max(0, S.lives)} · ★${S.chStars} · ${t}<small>💰 ${S.chCoins} · ${LOT.LEVEL_NAMES[Math.min(Math.max(S.level, 1) - 1, 9)]}</small>`;
+    const grp = friends.bestLine();
+    return `🅿️ <b>LVL ${S.level}</b> · ♥${Math.max(0, S.lives)} · ★${S.chStars} · ${t}<small>💰 ${S.chCoins} · ${grp || LOT.LEVEL_NAMES[Math.min(Math.max(S.level, 1) - 1, 9)]}</small>`;
 }
 let chipEl = null, chipLast = "";
 function chip(html) {

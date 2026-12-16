@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "parking-in-midwood", date: "2026-12-16", kind: "small", emoji: "🅿️", title: "Parking in Midwood",
+        text: "The Parking Challenge has a lot on E 8th St now. Uncle Refael pays you to park his trade-ins there, and friends take turns." },
     { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",
         text: "House windows show the street, the bakery got bread racks and a coffee urn, and the camera stops hugging walls indoors." },
     { id: "nitro-by-the-pedals", date: "2026-12-16", kind: "small", emoji: "🔥", title: "Nitro by the pedals",
