@@ -955,6 +955,8 @@ function collideStatic() {
     return collideAll(F, (p, reach) => {
         if (F.booth) pushC(p, F.booth.x, F.booth.z, 0.95);
         if (F.y < 1.6) for (const ped of F.peds) pushC(p, ped.p.obj.position.x, ped.p.obj.position.z, 0.3);
+        // (another feature's people she bumps into — City Hall's picket line: ctx.foot.addBodies; fn(p) → [{ x, z, r }] | null)
+        if (F.y < 1.6) for (const fn of BODIES) { let l = null; try { l = fn(p); } catch (e) { l = null; } if (l) for (const b of l) if (pushC(p, b.x, b.z, b.r) && b.hit) b.hit(); }
         // a stopped car she can hop onto (her own, a stopped traffic car): two boxes, hood + roof
         for (const c of ctx.traffic.cars) {
             if (!standable(c)) continue;
@@ -2007,6 +2009,7 @@ function doorReach(at, o, p = F && F.pos) {
 const QUIET = [];
 /** Places that frame their own shot (see footCamera › FRAMES). */
 const FRAMES = [];
+const BODIES = [];
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
     if (F.hush) return null;
@@ -2776,6 +2779,9 @@ ctx.foot = {
     addQuiet(fn) { QUIET.push(fn); },
     /** 🎬 A place's own camera while she stands in it: fn(F) → { from: Vector3, look: Vector3, fov?, rate? } | null (ci/jerusalem2). */
     addFrame(fn) { FRAMES.push(fn); },
+    /** People she bumps into (not solid scenery): fn(her pos) → [{ x, z, r, hit?() }] | null, asked every walking frame while
+     *  she's below 1.6 m; she's pushed out of each circle (hit() when she touched it). → remover */
+    addBodies(fn) { BODIES.push(fn); return () => { const i = BODIES.indexOf(fn); if (i >= 0) BODIES.splice(i, 1); }; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's
