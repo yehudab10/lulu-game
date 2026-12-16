@@ -281,7 +281,23 @@ css("meta-lookpass4", `
 .mb-tabs::-webkit-scrollbar { display: none; }
 .mb-tab { flex: 1 0 auto; min-width: max-content; text-overflow: clip; }
 @media (max-width: 600px) { .mb-tab { min-width: 44px; } }
-@media (max-height: 520px) { .mb-info { position: relative; top: auto; } }
+/* sideways: the picked badge a slim column on the left (it stays put), the badge grid beside it — two full rows of badges show */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .mb-bwrap { display: grid; grid-template-columns: minmax(150px, 30%) minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  .mb-bwrap > .mb-info { position: sticky; top: 0; flex-direction: column; text-align: center; gap: 6px; min-height: 0; margin: 8px 0 6px; padding: 10px 10px 12px; }
+  .mb-bwrap > .mb-info .mb-info-ic { width: 52px; height: 52px; font-size: 28px; } .mb-bwrap > .mb-info .mb-info-ic .ic { width: 32px; height: 32px; }
+  .mb-bwrap > .mb-info .mb-info-nm { font-size: 16px; } .mb-bwrap > .mb-info .mb-info-ds { font-size: 13px; }
+  .mb-bgrids .mb-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 2px; margin: 4px 0; }
+  .mb-bgrids .mb-badge { padding: 4px 2px; gap: 2px; font-size: 11px; } .mb-bgrids .mb-badge .medal { width: 44px; height: 44px; font-size: 22px; }
+  .mb-bgrids .mb-badge .medal .ic { width: 26px; height: 26px; }
+  /* (room for two full rows: the title + the count on one line, slim tabs, a compact footer) */
+  .meta-book .mb-head { display: flex; align-items: baseline; justify-content: center; gap: 10px; } .meta-book .mb-head h2 { font-size: 20px; margin: 0; }
+  .mb-tabs { margin: 4px 0 0; } .mb-tab { padding: 5px 8px; font-size: 14px; }
+  .mb-bgrids .mb-badge { font-size: 10.5px; } .mb-bgrids .mb-badge .medal { width: 40px; height: 40px; }
+  .card.meta-book > .menu, .card.meta-quests > .menu { padding-top: 6px; padding-bottom: 8px; margin-top: 2px; }
+  .card.meta-book > .menu .btn, .card.meta-quests > .menu .btn { min-height: 40px; padding: 4px 16px; width: min(220px, 100%); font-size: 16px; }
+  .card.meta-quests .mq-head h2 { font-size: 20px; } .mq-sub { font-size: 12px; } .mq-lock b { font-size: 13px; }
+}
 
 .card.meta-quests { color: var(--ink, #2b1b2e); background: var(--cream); padding: 16px 20px 18px; }
 .mq-head h2 { color: var(--ink, #2b1b2e); text-shadow: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -312,4 +328,18 @@ css("meta-lookpass4", `
 @media (max-height: 620px) { .mq-card { padding: 8px 12px; margin: 6px 0; } .mq-ic { width: 46px; height: 46px; border-radius: 14px; } .mq-ic .ic { width: 30px; height: 30px; } }
 @media (prefers-reduced-motion: reduce) { .mq-card { animation: none; } .mb-tabs { scroll-behavior: auto; } }
 body.tv .mq-ic { width: 84px; height: 84px; } body.tv .mq-ic .ic { width: 54px; height: 54px; }
+`);
+
+// ── lookpass4 (coordinator's review): sideways the three quests stand side by side — all three whole without scrolling ──
+css("meta-lookpass4-quests", `
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .mq-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .mq-list > .mq-card { margin: 0; flex-direction: column; align-items: stretch; text-align: center; gap: 6px; padding: 8px 10px 10px; }
+  .mq-list > .mq-card .mq-ic { align-self: center; width: 42px; height: 42px; border-radius: 13px; } .mq-list > .mq-card .mq-ic .ic { width: 28px; height: 28px; }
+  .mq-list > .mq-card .mq-top { flex-direction: column; gap: 4px; } .mq-list > .mq-card .mq-nm { font-size: 15px; line-height: 1.15; }
+  .mq-list > .mq-card .mq-ds { font-size: 12px; margin: 0 0 4px; line-height: 1.25; }
+  .mq-list > .mq-card .mq-foot { flex-direction: column; align-items: stretch; gap: 6px; } .mq-list > .mq-card .mq-claim { justify-content: center; padding: 6px 10px; font-size: 14px; }
+  .mq-lock { margin: 4px 0 2px; padding: 6px 10px; } .mq-sub { margin-bottom: 2px; }
+  .card.meta-quests { padding-top: 10px; } .meta-quests h2 { font-size: 22px; }
+}
 `);

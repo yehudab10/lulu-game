@@ -6,6 +6,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { shared, save3d, saveNow, flushShared, wallet } from "../../core/save.js";
 import { showTitle, showPauseMenu } from "../../core/screens.js";
 import { glyph } from "../../input.js";
+import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { fmt, esc, distStr, clamp01, metaToast, chime, tone, PX_PER_M } from "./util.js";
 import {
@@ -98,7 +99,7 @@ function renderScrapbook(focus, nopop = true) {
       <div class="mb-tabs"><span class="mb-g">${glyph("tabPrev")}</span>${TABS.map((t, i) =>
         `<button class="mb-tab${i === tab ? " on" : ""}" id="mbTab${i}" data-tab="${i}">${t[0]} <span>${t[1]}</span></button>`).join("")}<span class="mb-g">${glyph("tabNext")}</span></div>
       <div class="mb-body">${tab < BASE_TABS.length ? [badgesTab, recordTab, crewTab, statsTab][tab](S) : EXTRA_TABS[tab - BASE_TABS.length].render(S)}</div>`;
-    const card = open(html, [{ label: `‹ Back ${glyph("back")}`, cls: "alt", id: "mbBack", action: goBack }],
+    const card = open(html, [{ label: `${icon("back")}Back ${glyph("back")}`, cls: "alt", id: "mbBack", action: goBack }],
         { onBack: goBack, onTab: d => switchTab(d), focus, cls: "meta-book icons" + (nopop ? " nopop" : ""), wide: true });
     card.querySelectorAll(".mb-tab").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.tab; if (i !== tab) { tab = i; selBadge = null; tone(520, 0.04, "square", 0.05); renderScrapbook(`mbTab${tab}`); } }));
     { const on = card.querySelector(".mb-tab.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" }); }      // (lookpass4: the strip scrolls)
@@ -141,11 +142,12 @@ function badgesTab(S) {
     const list = visibleBadges(S);
     const two = list.filter(b => !b.three), three = list.filter(b => b.three);
     const pickB = list.find(b => b.id === selBadge) || list.find(b => !badgeEarned(b, S)) || list[0];
-    return `<div class="mb-paper mb-info" id="mbInfo">${badgeInfo(pickB, S)}</div>
+    // (lookpass4: a wrapper — sideways the picked badge is a column on the left and the grid fills the rest)
+    return `<div class="mb-bwrap"><div class="mb-paper mb-info" id="mbInfo">${badgeInfo(pickB, S)}</div><div class="mb-bgrids">
       <div class="mb-grid">${two.map(b => badgeCell(b, S)).join("")}</div>
       <div class="mb-sect">🧊 Road Trip 3D badges</div>
       <div class="mb-grid">${three.map(b => badgeCell(b, S)).join("")}</div>
-      <p class="mb-foot">Badges are shared with the 2D game — earn them in either one.</p>`;
+      <p class="mb-foot">Badges are shared with the 2D game — earn them in either one.</p></div></div>`;
 }
 let badgeMO = null;
 function wireBadges(card, S) {
@@ -279,7 +281,7 @@ export function openTransfer(back) {
         <p class="fine"><b>On the old device:</b> copy your save code and send it to yourself. <b>On the new device:</b> open this page and load it. Loading replaces what's on that device.</p>`,
         [{ label: "📋 Copy my save code", id: "mbXCopy", action: () => showCopyCode() },
          { label: "📥 Load a save code", id: "mbXLoad", action: () => showLoadCode() },
-         { label: `‹ Back ${glyph("back")}`, id: "mbXBack", cls: "alt", action: done }],
+         { label: `${icon("back")}Back ${glyph("back")}`, id: "mbXBack", cls: "alt", action: done }],
         { onBack: done, cls: "meta-book meta-code nopop" });
 }
 
@@ -410,7 +412,7 @@ async function showCopyCode(long = false) {
     } });
     btns.push(isShort ? { label: "Long code (for Classic 2D)", id: "mbLongCode", cls: "alt", action: () => showCopyCode(true) }
         : canShort() ? { label: "Short code", id: "mbShortCode", cls: "alt", action: () => showCopyCode(false) } : null);
-    btns.push({ label: `‹ Back ${glyph("back")}`, cls: "alt", action: back });
+    btns.push({ label: `${icon("back")}Back ${glyph("back")}`, cls: "alt", action: back });
     const card = open(`<h2>💾 Your save code</h2><p>Copy it and keep it somewhere safe. Paste it into <b>📥 Load a save code</b> on the other device to get everything back.</p>
         ${codeBox("mbCodeOut", code, true)}<p class="fine">${fmt(code.length)} characters · coins, cars, badges, quests, story and your 3D progress${isShort ? "" : " · this long one also loads in Classic 2D"}</p>`,
         btns.filter(Boolean), { onBack: back, cls: "meta-book meta-code nopop", wide: true });
@@ -478,16 +480,16 @@ function renderQuests(focus, nopop = true) {
         body = `<div class="mq-lock nav" id="mqLock"><span class="mq-lock-ic">🔒</span>
             <div><b>Unlocks at ${fmt(QUEST_UNLOCK)} lifetime score</b>
             <div class="mq-bar"><i style="width:${pct}%"></i></div><small>${fmt(life)} / ${fmt(QUEST_UNLOCK)} · ${pct}%</small></div></div>
-          ${ids.map(id => questCard(id, true)).join("")}`;
+          <div class="mq-list">${ids.map(id => questCard(id, true)).join("")}</div>`;
     } else {
         questState();
         const allClaimed = ids.every(questClaimed);
-        body = ids.map(questCard).join("") + (allClaimed ? `<div class="mq-done">all done — new quests in ${questCountdown()} 🎉</div>` : "");
+        body = `<div class="mq-list">${ids.map(id => questCard(id)).join("")}</div>` + (allClaimed ? `<div class="mq-done">all done — new quests in ${questCountdown()} 🎉</div>` : "");
     }
     const html = `<div class="mq-head"><h2>📜 Weekly quests</h2><div class="mq-coins"><span class="coin"></span> <b id="mqCoins">${fmt(wallet.coins)}</b></div></div>
         <div class="mq-sub">New quests in ${questCountdown()}</div>${body}`;
     const firstClaim = unlocked && ids.find(id => questComplete(id) && !questClaimed(id));
-    const card = open(html, [{ label: `‹ Back ${glyph("back")}`, cls: "alt", id: "mqBack", action: goBack }],
+    const card = open(html, [{ label: `${icon("back")}Back ${glyph("back")}`, cls: "alt", id: "mqBack", action: goBack }],
         { onBack: goBack, focus: focus || (firstClaim ? `mqClaim_${firstClaim}` : 0), cls: "meta-quests icons" + (nopop ? " nopop" : ""), wide: true });
     card.querySelectorAll(".mq-claim").forEach(b => b.addEventListener("click", () => doClaim(b.dataset.id, b)));
     return card;

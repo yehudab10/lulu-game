@@ -62,7 +62,7 @@ function html() {
 }
 export function openLog(from = "title") {
     const back = () => { if (from === "title" && ctx.state === "title") showTitle(true); else H.hideScreen(); };
-    H.showScreen(html(), [{ label: `‹ Back ${glyph("back")}`, cls: "alt", action: back }], { onBack: back, wide: true, cls: "hs-logcard" });
+    H.showScreen(html(), [{ label: `${icon("back")}Back ${glyph("back")}`, cls: "alt", action: back }], { onBack: back, wide: true, cls: "hs-logcard" });
 }
 
 addMenuItem("title", {

@@ -82,4 +82,7 @@ css("menulook-lp4", `
   #screenCard.pause-card .pm-exit .btn { min-height: 44px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { #screenCard.pause-card { animation: none; } }
+/* ‹ Back: a drawn chevron at the label's weight (the old ⬅ was swapped for a drawn one; "‹" read thin) */
+.btn > .ic.ic-back:first-child { width: 1.2em; height: 1.2em; margin-right: -2px; flex: none; }
+.btn > .ic.ic-back:first-child .n { stroke: currentColor; }
 `);

@@ -31,11 +31,15 @@ module.exports = {
         const pics = rows.filter(b => b.querySelector(".sg-ic svg")).length;
         const details = rows.filter(b => { const m = b.querySelector(".sg-more"); return m && m.offsetParent !== null; }).length;
         const card = document.getElementById("screenCard"), cr = card.getBoundingClientRect();
-        return { rows: rows.length, pinkish, pics, details, over: card.scrollWidth - card.clientWidth, on: cr.left >= -1 && cr.right <= innerWidth + 1 }; })()`);
-      t.check(`${w}×${h}: Where to shop — white rows with drawn pictures, details on the focused row only (${JSON.stringify(r)})`, !!r && r.rows >= 5 && r.pinkish === 0 && r.pics === r.rows && r.details <= 1 && r.over <= 1 && r.on);
+        // PLAY + Done: on screen without scrolling, and not covered (the thing at their middle is the button)
+        const btns = [...card.querySelectorAll(".menu .btn:not(.sg-row)")].map(b => { const q = b.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+          return { t: b.textContent.replace(/\\s+/g, " ").trim().slice(0, 8), on: q.top >= cr.top - 1 && q.bottom <= Math.min(cr.bottom, innerHeight) + 1 && !!top && b.contains(top) }; });
+        return { rows: rows.length, pinkish, pics, details, btns, over: card.scrollWidth - card.clientWidth, on: cr.left >= -1 && cr.right <= innerWidth + 1 }; })()`);
+      t.check(`${w}×${h}: Where to shop — white rows with drawn pictures, details on the focused row only, PLAY + Done both on screen without scrolling (${JSON.stringify(r)})`,
+        !!r && r.rows >= 5 && r.pinkish === 0 && r.pics === r.rows && r.details <= 1 && r.over <= 1 && r.on && r.btns.length === 2 && r.btns.every(b => b.on));
       await t.shot(`shop-${w}x${h}`);
     }
-    // ── 📒 the scrapbook: Back in a footer bar, whole tab names ──
+    // ── 📒 the scrapbook: Back in a footer bar with a drawn chevron, whole tab names, ≥ 2 full rows of badges in view ──
     for (const [w, h] of SHAPES) {
       await at(w, h); await home();
       await g(`L3.openMenuItem("title", "metaScrapbook")`); await t.frames(14);
@@ -43,19 +47,24 @@ module.exports = {
         const bg = getComputedStyle(m).backgroundImage, mr = m.getBoundingClientRect(), cr = card.getBoundingClientRect();
         const tabs = [...card.querySelectorAll(".mb-tab")].filter(b => { const s = b.querySelector("span"); return s && s.offsetParent !== null; });
         const cut = tabs.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim());
-        const back = m.querySelector(".btn"), label = back ? back.textContent.replace(/\\s+/g, " ").trim() : "";
-        return { footer: bg !== "none", inCard: mr.bottom <= cr.bottom + 1 && mr.top >= cr.top, cut, label }; })()`);
-      t.check(`${w}×${h}: the scrapbook's Back is a footer bar on the card, no tab name cut, "‹ Back" (${JSON.stringify(r)})`, !!r && r.footer && r.inCard && !r.cut.length && /^‹ Back/.test(r.label));
+        const back = m.querySelector(".btn"), label = back ? back.textContent.replace(/\\s+/g, " ").trim() : "", chev = !!(back && back.querySelector("svg.ic-back"));
+        const lo = Math.max(cr.top, card.querySelector(".mb-tabs").getBoundingClientRect().bottom), hi = Math.min(mr.top, innerHeight), info = card.querySelector(".mb-info").getBoundingClientRect();
+        const whole = [...card.querySelectorAll(".mb-badge")].filter(b => { const q = b.getBoundingClientRect(); return q.top >= lo - 1 && q.bottom <= hi + 1 && !(q.left < info.right && q.right > info.left && q.top < info.bottom && q.bottom > info.top); });
+        const rows = new Set(whole.map(b => Math.round(b.getBoundingClientRect().top / 10))).size;
+        return { footer: bg !== "none", inCard: mr.bottom <= cr.bottom + 1 && mr.top >= cr.top, cut, label, chev, rows }; })()`);
+      t.check(`${w}×${h}: the scrapbook — Back a footer bar with a drawn chevron, no tab name cut, ≥ 2 full rows of badges in view (${JSON.stringify(r)})`, !!r && r.footer && r.inCard && !r.cut.length && /Back/.test(r.label) && r.chev && r.rows >= 2);
       await t.shot(`book-${w}x${h}`);
     }
-    // ── 📜 the quest board: a cream card, three quest cards ──
+    // ── 📜 the quest board: a cream card, all three quests whole without scrolling ──
     for (const [w, h] of SHAPES) {
       await at(w, h); await home();
       await g(`L3.openMenuItem("title", "metaQuests")`); await t.frames(14);
       const r = await t.L(`(() => { const card = document.getElementById("screenCard"); if (!card || !card.classList.contains("meta-quests")) return null;
         const c = getComputedStyle(card).backgroundColor.match(/\\d+/g).map(Number), light = (c[0] + c[1] + c[2]) / 3;
-        const back = card.querySelector(":scope > .menu .btn"); return { light: Math.round(light), cards: card.querySelectorAll(".mq-card").length, label: back ? back.textContent.replace(/\\s+/g, " ").trim() : "", over: card.scrollWidth - card.clientWidth }; })()`);
-      t.check(`${w}×${h}: the quest board is a cream card with its 3 quests, "‹ Back" (${JSON.stringify(r)})`, !!r && r.light > 200 && r.cards === 3 && /^‹ Back/.test(r.label) && r.over <= 1);
+        const back = card.querySelector(":scope > .menu .btn"), ft = card.querySelector(":scope > .menu").getBoundingClientRect(), cr = card.getBoundingClientRect();
+        const whole = [...card.querySelectorAll(".mq-card")].filter(q => { const b = q.getBoundingClientRect(); return b.top >= cr.top - 1 && b.bottom <= Math.min(ft.top, innerHeight) + 1; }).length;
+        return { light: Math.round(light), cards: card.querySelectorAll(".mq-card").length, whole, label: back ? back.textContent.replace(/\\s+/g, " ").trim() : "", chev: !!(back && back.querySelector("svg.ic-back")), over: card.scrollWidth - card.clientWidth }; })()`);
+      t.check(`${w}×${h}: the quest board — a cream card, all 3 quests whole above the footer without scrolling, Back with a drawn chevron (${JSON.stringify(r)})`, !!r && r.light > 200 && r.cards === 3 && r.whole === 3 && /Back/.test(r.label) && r.chev && r.over <= 1);
       await t.shot(`quests-${w}x${h}`);
     }
     // ── ⚙️ Settings: no value cut ──
