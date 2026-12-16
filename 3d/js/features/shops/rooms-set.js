@@ -207,5 +207,8 @@ export function dressShopRoom(rt, kind, R) {
         text(g, pizza ? "COME IN · WE'RE HOT" : "COME IN · IT'S WARM", w / 2, h / 2 + 2, 30, "#9C8F86", { maxW: w * 0.84 });
     });
     D.decal(mat, 1.2, 0.72, 3.2, 0.014, 2.85, { rx: -Math.PI / 2 });
-    return D.finish();
+    const out = D.finish();
+    // (the high shelf's runs fade whenever the lens has them nearer than her — over the lens, its tins came out huge)
+    for (const m of out.meshes || []) if (/^Dress_highShelf/.test(m.name)) m.userData.fadeNear = true;
+    return out;
 }
