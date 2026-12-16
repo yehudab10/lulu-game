@@ -140,7 +140,7 @@ export class LookPerson extends Person {
         this.rig.position.copy(this.rigBase);
         this.rig.position.y -= 0.35 * this.sitK;
 
-        this.poses(opts);
+        this.poses(opts, dt);
         // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
         // little past the knee; standing / walking the Lap bone is the Hips' own — nothing changes
         if (this.bones.Lap) {
@@ -169,9 +169,15 @@ export class LookPerson extends Person {
     snap() { for (const k of this.socks) (k.b.userData.anim || (k.b.userData.anim = new THREE.Quaternion())).copy(k.b.quaternion); }
 
     /** The old people.js poses, over the cycles: only the limbs a pose uses are taken over. */
-    poses(o) {
+    poses(o, dt = 0) {
         const B = this.bones;
-        if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk)) return;
+        // 🦘 (ci/lookpass5-jump) the jump pose EASES: in over ~0.2 s on take-off, out over ~0.17 s on landing, and the arms
+        // go from up (rising) to out (falling) through the top instead of switching on the sign of her vertical speed
+        const air = o.air ? 1 : 0;
+        this.airK = THREE.MathUtils.clamp((this.airK || 0) + (air ? dt * 4.5 : -dt * 5.5), 0, 1);   // (a steady ramp: ~0.22 s in, ~0.18 s out)
+        if (o.air) this.airU = this.airU == null ? (o.air > 0 ? 1 : 0) : this.airU + ((o.air > 0 ? 1 : 0) - this.airU) * Math.min(1, dt * 7);
+        if (this.airK < 0.01) { this.airK = 0; this.airU = null; }
+        if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk || this.airK > 0)) return;
         let legs = null, armL = null, armR = null;
         if (o.sit) { legs = [-1.4, -1.4]; armL = [-0.5, 0.06]; armR = [-0.5, -0.06]; }
         if (o.dance) { const d = Math.sin(this.t * 7); armL = [-2.4 + d * 0.4, 0.4]; armR = [-2.4 - d * 0.4, -0.4]; legs = [d * 0.25, -d * 0.25]; }
@@ -181,17 +187,19 @@ export class LookPerson extends Person {
         if (o.stop) { armL = [-1.55, 0.18]; armR = [-1.55, -0.18]; }
         if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = [-1.25, 0.3 - c * 0.5]; armR = [-1.25, -(0.3 - c * 0.5)]; }
         if (o.facepalm) armR = [-2.55, 0.55];
-        if (o.air) { const up = o.air > 0; legs = [-0.95, 0.35]; const a = up ? -2.5 : -1.6, z = up ? 0.3 : 0.9; armL = [a, z]; armR = [a, -z]; }
+        let airW = 1;
+        if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = [-0.95, 0.35]; const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = [a, z]; armR = [a, -z]; airW = this.airK; }
         let knee = 1.4;
         if (o.sit && !o.dance && !o.air) { const f = this.lowSeat(o.seatDrop || 0); legs = [-f.thigh, -f.thigh]; knee = f.knee; }
         this.lapA = o.sit && legs ? -legs[0] : 1.4;
+        const jw = this.airK > 0 && !o.sit && !o.dance ? airW : 1, jumping = this.airK > 0 && !o.sit && !o.dance;
         if (legs) {
-            poseBone(B.ThighL, legs[0]); poseBone(B.ThighR, legs[1]);
+            poseBone(B.ThighL, legs[0], 0, 0, jw); poseBone(B.ThighR, legs[1], 0, 0, jw);
             // knees that bend (the old model had none): a sit folds them, the jump tucks the front one
-            poseBone(B.ShinL, o.sit ? knee : o.air ? 1.1 : 0.1); poseBone(B.ShinR, o.sit ? knee : o.air ? 0.4 : 0.1);
+            poseBone(B.ShinL, o.sit ? knee : jumping ? 1.1 : 0.1, 0, 0, jw); poseBone(B.ShinR, o.sit ? knee : jumping ? 0.4 : 0.1, 0, 0, jw);
         }
-        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1]); poseBone(B.ForeArmL, o.clap || o.stop ? -0.25 : -0.12); }
-        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1]); poseBone(B.ForeArmR, o.facepalm ? -1.2 : o.clap || o.stop ? -0.25 : -0.12); }
+        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
+        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
         if (o.talk && B.Head) { _q.setFromAxisAngle(_X, Math.sin(this.t * 6) * 0.05); B.Head.quaternion.multiply(_q); }
     }
 
