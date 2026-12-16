@@ -682,6 +682,10 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 
 ## 7. Backlog / known rough edges (good next tasks)
 
+- **FLAKY (from `ci/lookpass`, 2026-12-16): `collegelook` › "the campus views stay inside the town's draw budget"** — its
+  `avenue2` view swings ~170 ↔ ~300 draw calls BY RUN, not by code: the same commit (7a37ebd3, a clean worktree) gave 169,
+  then 292 an hour later; budget 240. The other three views hold steady. For whoever owns collegelook / the college town
+  dressing: find what that one view sometimes draws (a streamed chunk? traffic? a crowd?) and pin it, or measure a settled frame.
 - **RED on main since 2026-11-29 ~10:15–11:15 (for whoever owns town's parked cars — `ci/repairs2` / `ci/crimefix` /
   the shared towns landed in that window): `qaweekend` › "a parked car rammed 8 times… but it still gets shoved (it
   moved)"** — on main 1708e9f7 the car the test rams is `live: false` at the same spot all 8 times (`moved: 0`, one
