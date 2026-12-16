@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "casino-bagel-drop", date: "2026-12-16", kind: "small", emoji: "🥯", title: "Drop a bagel, win big", adult: true, where: "jfk:casino",
+        text: "New at the casino: Bagel Drop. Watch your bagel bounce down the pegs. The corners pay 20 times your bet. The middle is the hole." },
     { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",
         text: "House windows show the street, the bakery got bread racks and a coffee urn, and the camera stops hugging walls indoors." },
     { id: "nitro-by-the-pedals", date: "2026-12-16", kind: "small", emoji: "🔥", title: "Nitro by the pedals",

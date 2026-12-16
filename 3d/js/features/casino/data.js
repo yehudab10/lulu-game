@@ -66,6 +66,17 @@ export const ROUL = {
 // ── 🂡 Casino Hold'em (odds.js: each player vs the dealer; the ante paytable HOLDEM_PAY) ──
 export const HOLDEM = { antes: [5, 10, 25, 50, 100], deal: 0.32 };
 
+// ── 🥯 BAGEL DROP (bagel.js; a parody peg-board game — no real game's name, art or sound): a bagel drops through `rows` rows of
+//    pegs and bounces into one of rows + 1 bins; each peg sends it left or right (an honest coin flip — odds.js › dropBin), so
+//    the middle bins come up most. `pay` = bet × this per bin, left to right; the middle one is THE HOLE (pays nothing).
+//    Return 92.2 % (odds.js › dropRtp — the test checks < 1). Bets are even so every half pays whole coins. ──
+export const BAGEL = {
+    name: "Bagel Drop", bets: [2, 10, 20, 50, 100], rows: 8,
+    pay: [20, 3.5, 1.5, 0.5, 0, 0.5, 1.5, 3.5, 20],
+    hop: 0.2,                          // s a bounce from one peg to the next
+    color: "#C77B30", glow: "#FFE0A3",
+};
+
 // ── 🤵 the host notices high rollers (host.js): her all-time bets (casino.bet) → a tier; a big night at a high tier → now and
 //    then an invitation to stay at the hotel next door (ctx.hotel.comp — features/hotel, ci/hotel), ≤ once in `inviteDays`
 //    real days. Nothing here pays coins. ──

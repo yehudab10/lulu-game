@@ -10,6 +10,7 @@
 //   room.js      the casino floor (interiors engine; one shared room): the slot banks, the cage, the tables' corner
 //                ("coming soon": blackjack → roulette → craps → poker land one by one), the buffet door, the cast
 //   slots.js     a slot machine's card (touch / pad / keys)
+//   bagel.js     🥯 Bagel Drop, the first parody game: a peg-board cabinet (a bagel bounces into a bin; the middle is THE HOLE)
 //
 //  THE 18+ SWITCH: `ctx.adult` (core/ctx.js) — on for the web, OFF in the iPhone app until the owner approves an 18+ build.
 //  Off → the building stands "closed for renovations" (a banner, a ✋ that only says so), no bets anywhere, no 📍 pin, no
@@ -34,6 +35,7 @@ import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, HE_TABLE, CASINO
 import { playHoldem, heDebug } from "./holdem.js";
 import { rouletteBuild, rouletteTick, rouletteDispose, playRoulette, publicWire as roulWire, roulDebug } from "./roulette.js";
 import { playSlots, slotsDebug } from "./slots.js";
+import { playBagel, bagelDebug, BAGEL_SPOT } from "./bagel.js";
 import { playBlackjack, bjDebug } from "./blackjack.js";
 import { playCraps, crapsDebug } from "./craps.js";
 import { hostStart, hostAfterBet, hostTalk, hostLabel, rewardsLine, hostDebug } from "./host.js";
@@ -139,6 +141,7 @@ roomV.build = rt => {
     rt.hot({ id: "craps", x: CRAPS_TABLE.x, z: CRAPS_TABLE.z + 1.35, r: 1.4, who: "stick", label: () => "🎲 Play craps", action: r => dice(r), enabled: () => open() });
     rt.hot({ id: "holdem", x: HE_TABLE.x, z: HE_TABLE.z + 1.3, r: 1.4, who: "dealer2", label: () => "🂡 Play hold'em", action: async r => { if (open()) await playHoldem(r); }, enabled: () => open() });
     rt.hot({ id: "roulette", x: ROUL_TABLE.x + 0.3, z: ROUL_TABLE.z + 1.3, r: 1.4, who: "croupier", label: () => "🎡 Play roulette", action: r => wheel(r), enabled: () => open() });
+    rt.hot({ id: "bagel", x: BAGEL_SPOT.x, z: BAGEL_SPOT.z, r: 1.4, label: () => "🥯 Play Bagel Drop", action: async r => { if (open()) await playBagel(r); }, enabled: () => open() });
     rt.hot({ id: "buffet", x: 8.8, z: -6, r: 1.4, label: () => "🍽️ The buffet", action: r => r.bubble(LINES.buffet, r.lulu.obj, 3) });
     // (the cast's lines: on the room's shared clock — everyone in the casino hears the same one)
     rt.every(16, 30, r => { if (!r.disposed) r.bubble(pick(LINES.feder), r.byId.feder.p.obj, 3.2); }, { first: 8 });
@@ -171,5 +174,5 @@ ctx.casino = {
     publicWire: () => roulWire(),
     get inside() { return !!(V.inside && roomV.rt && !roomV.rt.disposed); },
     get open() { return open(); },
-    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, roul: roulDebug, he: heDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
+    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, roul: roulDebug, he: heDebug, bagel: bagelDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
 };

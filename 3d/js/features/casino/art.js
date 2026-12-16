@@ -158,3 +158,19 @@ export function drawDieFace(g, s, n) {
     g.fillStyle = "#C62828";
     for (const i of P) { const x = (0.25 + (i % 3) * 0.25) * s, y = (0.25 + Math.floor(i / 3) * 0.25) * s; g.beginPath(); g.arc(x, y, s * 0.085, 0, 7); g.fill(); }
 }
+
+/** 🥯 A bagel (Bagel Drop's ball): a golden ring with its hole, sesame seeds, a shine — centred, `s` px across. `spin` turns it. */
+export function drawBagel(g, cx, cy, s, spin = 0) {
+    const u = s / 100;
+    g.save(); g.translate(cx, cy); g.scale(u, u); g.rotate(spin);
+    g.beginPath(); g.arc(0, 0, 46, 0, 7); g.arc(0, 0, 15, 0, 7, true);
+    g.fillStyle = "#C77B30"; g.fill("evenodd"); outline(g, 6);
+    g.beginPath(); g.arc(0, 0, 15, 0, 7); outline(g, 5);
+    g.beginPath(); g.arc(0, -2, 38, Math.PI * 1.05, Math.PI * 1.95); g.lineWidth = 9; g.strokeStyle = "#E0A55C"; g.stroke();      // (the baked top)
+    g.fillStyle = "#FFF3D6";
+    for (const [x, y, a] of [[-26, -18, 0.4], [-8, -34, -0.2], [14, -30, 0.7], [30, -12, -0.5], [28, 16, 0.3], [-30, 12, -0.6], [6, 32, 0.1], [-14, 28, 0.9]]) {
+        g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, 4.5, 2.2, 0, 0, 7); g.fill(); g.restore();
+    }
+    shine(g, -20, -26, 7);
+    g.restore();
+}
