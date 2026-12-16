@@ -19,7 +19,7 @@ import { models, findNodes } from "../../models.js";
 import { input, glyph, addTouchButton, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { heal } from "../../core/driving.js";
-import { defineInterior } from "../interiors/engine.js";
+import { defineInterior, fadeObj } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPICIOUS, FIGHT, LULU_HIT, TALK, COUCH, COUCH_LINES, COUCH_EMPTY, COUCH_CAPPED,
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
@@ -29,6 +29,7 @@ import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
+import { windowView } from "../interiors/dress.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
 import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf } from "./types.js";
@@ -57,7 +58,9 @@ export function prepare(h) { HM = h; }
 const DEF = defineInterior({
     id: "home", name: "a house", short: "the house", emoji: "🏠", title: "🏠 A HOUSE", model: "homesKit",
     models: ["homesItems", "homesBubbe", "homesDad", "homesMom", "homesBoy", "homesGirl", "homesBaby", "homesCat", "homesDog"],
-    light: "indoor", cam: { dist: 7.6, height: 6.2, lookY: 0.8, clampX: 2.4 }, walkSpeed: 3.4,
+    // (open: the lens may stand back past the front wall, a dollhouse cut-away, as at Ima's — without it the front wall pinned
+    //  it 0.9 m behind her at the door and the first frame looked straight down on her head; ci/lookpass3)
+    light: "indoor", cam: { dist: 7.6, height: 6.2, lookY: 0.8, clampX: 2.4, open: { z1: 1.0 } }, walkSpeed: 3.4,
     build, tick, beforeLeave, dispose,
     luluPost(rt) {
         const V = rt.data.V;
@@ -240,16 +243,30 @@ function build(rt) {
     const tint = tinter(rt, T);         // (the type's recolours: the couch, the rug, the wood, the curtains)
     // windows: on the back wall, as many as the type gives the room (night outside → dark glass)
     V.windows = [];
-    const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
+    // (ci/lookpass3: the street outside by the hour — the same painted view as Ima's windows (interiors/dress.js
+    //  windowView): a plane just inside the glass, behind the bars, one texture for the house. The kit's glass alone read
+    //  as a blank white pane by day and a black one at dusk.)
+    let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
+    if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
+    let viewMat = null;
+    const view = () => {
+        if (viewMat) return viewMat;
+        const c = document.createElement("canvas"); c.width = 256; c.height = 266;
+        windowView(c.getContext("2d"), c.width, c.height, hour, { blinds: false, frame: "rgba(0,0,0,0)" });      // (the kit window has its own frame + bars)
+        const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+        return (viewMat = rt.own(new THREE.MeshBasicMaterial({ map: tex, color: "#EDEDED", toneMapped: false })));
+    };
+    const viewGeo = rt.own(new THREE.PlaneGeometry(1.2, 1.25)), panes = [];
     for (const r of rooms) {
         windowsOf(T, r, WALL).forEach((wd, j) => {
             const low = home.basement && plan.id !== "basement";
             const wx = r.cx + wd.dx, wy = low ? 2.15 : wd.y, sy = low ? 0.55 : wd.sy;
             const w = kit("Window"); if (tint) tint(w); w.position.set(wx, wy, -D / 2); if (sy !== 1 || wd.sx !== 1) w.scale.set(wd.sx, sy, 1); rt.add(w);
-            if (night > 0.4) w.traverse(o => { if (o.isMesh && /Glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set("#1B2440"); o.material.opacity = 0.9; rt.own(o.material); } });
+            panes.push(new THREE.Matrix4().compose(new THREE.Vector3(wx, wy, -D / 2 + 0.012), new THREE.Quaternion(), new THREE.Vector3(wd.sx || 1, sy, 1)));
             V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j });
         });
     }
+    if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
     // ── furniture (+ colliders: tall pieces block a resident's view; low ones only hide her while she crouches) ──
     // (nothing solid in a doorway / the strip inside the front door — interiors/clear.js; the owner: "a tv blocks some
     //  of the entrances")
@@ -598,6 +615,21 @@ function makeCone(rt, K) {
     rt.add(mesh);
     return mesh;
 }
+// (ci/lookpass3: while the lens stands out past the cut-away front — cam.open — the furniture along the front wall by her
+//  (the coat rack by the door) is in the foreground of every picture: tall, dark, beside her head. It fades there, eased,
+//  as the front wall itself does; solid again once the lens is back inside the room)
+const FRONT = { band: 0.75, near: 2.6, to: 0.15, k: 6 };
+function frontFade(rt, V, dt) {
+    const cam = rt.set && rt.set.camera, B = rt.bounds, L = rt.lulu && rt.lulu.obj.position;
+    if (!cam || !B || !L || !V.pieces) return;
+    const out = cam.position.z > B.z1 + 0.3;
+    for (const pc of V.pieces) {
+        if (pc.z < B.z1 - FRONT.band && pc.fa == null) continue;
+        const want = out && pc.z >= B.z1 - FRONT.band && Math.hypot(pc.o.position.x - L.x, pc.o.position.z - L.z) < FRONT.near ? FRONT.to : 1;
+        pc.fa = pc.fa == null ? 1 : pc.fa + (want - pc.fa) * Math.min(1, dt * FRONT.k);
+        fadeObj(pc.o, pc.fa);
+    }
+}
 // "?" / "!" over a head + its meter ring (a canvas sprite, redrawn only when what it shows changes)
 function makeIndicator(rt) {
     const c = document.createElement("canvas"); c.width = c.height = 128;
@@ -886,6 +918,7 @@ function tick(rt, dt) {
     const V = rt.data.V;
     if (!V) return;
     V.t += dt;
+    frontFade(rt, V, dt);
     const P = input.pressed || {};
     if (P.item && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
     // 🤸 the quiet roll: □ / X · C (the keyboard's C is "camera" off foot) · 🤸 ROLL

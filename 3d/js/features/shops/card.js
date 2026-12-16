@@ -143,10 +143,20 @@ css("shops-card-look", `
   .sp-hero { width: 96px; height: 70px; border-radius: 14px; }
   .shops-card .sp-main > .dp-row { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   .sp-hero .ic, .sp-hero svg { width: 56px; height: 56px; } .sp-hero .sp-hdot { width: 46px; height: 46px; } .sp-hero .sp-hglyph { font-size: 44px; }
-  .sp-feat .dp-desc { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sp-feat .dp-desc { font-size: 11.5px; }
   .shops-card .dp-opt > i:not(.sp-dot):not(.sp-img) { width: 32px; height: 32px; } .shops-card .dp-opt > i:not(.sp-img) .ic { width: 28px; height: 28px; }
   .shops-card .dp-opt i.sp-img { width: 44px; height: 34px; border-radius: 10px; }
-  .shops-card .dp-opt b { font-size: 11px; line-height: 1.1; }
+  .shops-card .dp-opt b { font-size: 11px; line-height: 1.1; -webkit-line-clamp: 3; }
+}
+/* a small phone on its side (≤ 400 px tall): every tile whole on screen — a slimmer picture column, slimmer tiles */
+@media (max-height: 400px) {
+  .sp-main { grid-template-columns: 86px minmax(0, 1fr); gap: 2px 8px; }
+  .sp-hero { width: 84px; height: 58px; } .sp-hero .ic, .sp-hero svg { width: 44px; height: 44px; }
+  .shops-card .sp-main > .dp-row { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px; }
+  .shops-card .dp-opt { min-height: 46px; padding: 2px 2px 3px; }
+  .shops-card .dp-opt i.sp-img { width: 40px; height: 30px; } .shops-card .dp-opt > i:not(.sp-dot):not(.sp-img) { width: 28px; height: 28px; } .shops-card .dp-opt > i:not(.sp-img) .ic { width: 24px; height: 24px; }
+  .shops-card .dp-opt > i .ic.ic-garment { width: 30px; height: 30px; }
+  .sp-feat .dp-desc { font-size: 11px; line-height: 1.25; }
 }
 body.tv .sp-main { grid-template-columns: 220px minmax(0, 1fr); } body.tv .sp-hero { width: 210px; height: 180px; } body.tv .sp-hero .ic, body.tv .sp-hero svg { width: 120px; height: 120px; }
 body.tv .shops-card .dp-opt i.sp-img { width: 84px; height: 72px; } body.tv .shops-card .dp-opt b { font-size: 16px; }

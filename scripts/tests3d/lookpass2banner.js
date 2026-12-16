@@ -3,9 +3,12 @@
 // phone. Placement only (hud.js): the card keeps clear of it, and of the speech bubbles.
 //   • the card (the banner, or the road sign at the top) covers ≤ 10% of the 3D welcome sign while it's on screen
 //   • the card and Lulu's speech bubble don't overlap
+//   • (ci/polish6-nitro) no touch button — NITRO / HONK / CAM, the pedals — over the sign (≤ 3 %) or the card
+//   LP2B_TOWN=lakewood|midwood · LP2B_MORE=1: 5 more samples as she rolls up to the sign
 //   LP2B_VIEW=up|side|small  LP2B_PICS=before|after → 3d/docs/qa/lookpass2-raw/banner-<tag>-<view>-<n>.png
 const fs = require("fs"), path = require("path");
 const VIEW = process.env.LP2B_VIEW || "side";
+const TOWN = process.env.LP2B_TOWN || "lakewood";
 const PICS = process.env.LP2B_PICS || "";
 const DIR = path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "lookpass2-raw");
 const SIZE = { up: { width: 390, height: 844 }, side: { width: 844, height: 390 }, small: { width: 667, height: 375 } }[VIEW];
@@ -30,10 +33,10 @@ module.exports = {
     await g(`ctx.town.leave("highway")`);
     if (!await t.until(`!__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "on the highway", 30000)) return;
     await t.frames(150);      // (the highway's own banner gone)
-    await g(`ctx.town.load("lakewood")`);
-    await t.until(`__lulu3d.ctx.town.loaded("lakewood")`, "lakewood models", 60000);
-    await g(`ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood", ctx.town.home ? ctx.town.home.exitS + 100 : 4000), speed: 8 })`);
-    if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood"`, "in Lakewood", 60000)) return;
+    await g(`ctx.town.load("${TOWN}")`);
+    await t.until(`__lulu3d.ctx.town.loaded("${TOWN}")`, "the town's models", 60000);
+    await g(`ctx.town.enter({ town: "${TOWN}", exitS: ctx.town.exitOf("${TOWN}", ctx.town.home ? ctx.town.home.exitS + 100 : 4000), speed: 8 })`);
+    if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "${TOWN}"`, "in " + TOWN, 60000)) return;
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
     // the card on screen, the 3D sign's box on screen, and Lulu's bubble
     const look = () => t.L(`(() => { const L = __lulu3d, c = L.ctx, cam = c.camera, W = innerWidth, H = innerHeight; if (L.realFrame) L.realFrame();
@@ -48,15 +51,21 @@ module.exports = {
       const area = a => a ? (a.x1 - a.x0) * (a.y1 - a.y0) : 1;
       const bub = [...document.querySelectorAll("#banterBubbles .bubble, .lulu-bubble, .bbl")].map(R).filter(Boolean);
       const cover = sign ? +(Math.max(ov(card, sign), ov(signTop, sign)) / area(sign)).toFixed(2) : null;
-      return { card: card && Object.values(card).map(Math.round), signTop: !!signTop, sign: sign && Object.values(sign).map(Math.round), cover, bubHit: bub.some(b => ov(b, card) > 4) }; })()`);
+      // (ci/polish6-nitro: the touch buttons — NITRO / HONK / CAM + the pedals — over the sign / the card)
+      const btns = [...document.querySelectorAll("#touch .pedals .tbtn")].map(e => [e.id, R(e)]).filter(b => b[1]);
+      const bSign = sign ? +(btns.reduce((a, b) => a + ov(b[1], sign), 0) / area(sign)).toFixed(2) : null;
+      const bCard = btns.filter(b => ov(b[1], card) > 4 || ov(b[1], signTop) > 4).map(b => b[0]);
+      return { card: card && Object.values(card).map(Math.round), signTop: !!signTop, sign: sign && Object.values(sign).map(Math.round), cover, bubHit: bub.some(b => ov(b, card) > 4), bSign, bCard, by: sign ? btns.filter(b => ov(b[1], sign) > 4).map(b => b[0]) : [] }; })()`);
     const out = [];
-    for (const [n, f] of [[1, 6], [2, 30], [3, 40]]) {
+    for (const [n, f] of [[1, 6], [2, 30], [3, 40]].concat(process.env.LP2B_MORE ? [[4, 12], [5, 12], [6, 12], [7, 12], [8, 12]] : [])) {
       await t.frames(f);
       out.push(await look());
-      if (PICS) { fs.mkdirSync(DIR, { recursive: true }); await t.page.screenshot({ path: path.join(DIR, `banner-${PICS}-${VIEW}-${n}.png`) }); }
+      if (PICS) { fs.mkdirSync(DIR, { recursive: true }); await t.page.screenshot({ path: path.join(DIR, `banner-${PICS}-${TOWN === "lakewood" ? "" : TOWN + "-"}${VIEW}-${n}.png`) }); }
     }
     console.log("   BANNER " + JSON.stringify(out));
-    t.check("arriving in Lakewood: the welcome card covers ≤ 10% of the town's own welcome sign", out.every(o => o.cover == null || o.cover <= 0.1), JSON.stringify(out));
+    t.check(`arriving in ${TOWN}: the welcome card covers ≤ 10% of the town's own welcome sign`, out.every(o => o.cover == null || o.cover <= 0.1), JSON.stringify(out));
     t.check("…and the card and Lulu's speech bubble don't overlap", out.every(o => !o.bubHit), JSON.stringify(out));
+    // (ci/polish6-nitro: sideways the NITRO / HONK / CAM column stood over the sign as she drove in — up to 44 %)
+    t.check("…and no touch button (NITRO / HONK / CAM, the pedals) covers > 3% of the sign, or sits on the card", out.every(o => !(o.bSign > 0.03) && !o.bCard.length), JSON.stringify(out.map(o => [o.bSign, o.by, o.bCard])));
   },
 };

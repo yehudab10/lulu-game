@@ -103,9 +103,11 @@ body.dialog-open #coachOn, body.phone-open #coachOn { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #coachOn * { animation: none !important; } }
 `);
 let onEl = null, onKind = "", offT = 0;
-function ghost(kind) {
-    // a 100 × 100 box centred on the control; the thumb's pad at the centre
-    const th = thumb(0, 0, -14).replace(/^<g transform="translate\(0 0\) rotate\(-14\)">/, '<g transform="rotate(-14)">');
+function ghost(kind, fromTop) {
+    // a 100 × 100 box centred on the control; the thumb's pad at the centre (fromTop: the thumb reaches down from above —
+    // a button with a word under its picture keeps the word in sight: the thumb from below hid "DRIVE", lookpass4)
+    const rot = fromTop ? 166 : -14;
+    const th = thumb(0, 0, rot).replace(new RegExp(`^<g transform="translate\\(0 0\\) rotate\\(${rot}\\)">`), `<g transform="rotate(${rot})">`);
     if (kind === "walk") return `<path class="gh-trail" d="M50 54 V20" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9" fill="none"/><path class="gh-trail" d="M50 10 l9 11 h-18z" fill="#fff"/>` +
         `<g transform="translate(50 54)"><g class="gh-up">${th}</g></g>`;
     if (kind === "steer") return `<path d="M14 50 l9 -8 v16z M86 50 l-9 -8 v16z" fill="#fff"/><g transform="translate(50 52)"><g class="gh-x">${th}</g></g>`;
@@ -115,11 +117,15 @@ export function coachOn(targetId, kind, opts = {}) {
     const t = document.getElementById(targetId);
     // (offsetParent is null for a position: fixed control — the stick sideways: check what's drawn instead)
     if (!t || !t.getClientRects().length || (t.checkVisibility && !t.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))) { coachOff(); return false; }
-    const r = t.getBoundingClientRect();
+    let r = t.getBoundingClientRect();
     if (r.width < 4) { coachOff(); return false; }
+    // a tap on a button with a word under its picture (✋ DRIVE): on the picture, the thumb from above — the word stays clear
+    const word = kind === "tap" && t.querySelector(":scope > small"), pic = word && t.querySelector(":scope > .ie, :scope > svg");
+    const fromTop = !!(pic && pic.getBoundingClientRect().width > 4);
+    if (fromTop) { const q = pic.getBoundingClientRect(), s = Math.min(r.width, r.height); r = { left: q.left + q.width / 2 - s / 2, top: q.top + q.height / 2 - s / 2, width: s, height: s }; }
     if (!onEl) { onEl = document.createElement("div"); onEl.id = "coachOn"; onEl.setAttribute("aria-hidden", "true"); document.body.appendChild(onEl); }
-    const key = targetId + "|" + kind;
-    if (onKind !== key) { onKind = key; onEl.innerHTML = `<svg viewBox="0 0 100 100" class="coach-pic coach-ghost">${ghost(kind)}</svg>`; onEl.dataset.kind = kind; onEl.dataset.target = targetId; }
+    const key = targetId + "|" + kind + (fromTop ? "|top" : "");
+    if (onKind !== key) { onKind = key; onEl.innerHTML = `<svg viewBox="0 0 100 100" class="coach-pic coach-ghost">${ghost(kind, fromTop)}</svg>`; onEl.dataset.kind = kind; onEl.dataset.target = targetId; onEl.dataset.from = fromTop ? "top" : ""; }
     clearTimeout(offT);
     const size = Math.max(64, Math.min(120, Math.min(r.width, r.height) * 0.95));
     onEl.style.width = onEl.style.height = `${Math.round(size)}px`;
