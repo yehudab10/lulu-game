@@ -168,6 +168,10 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
   @container (max-width: 499px) { .lp-appv[data-app="lapmap"] .lp-mapl { flex-basis: 42%; } }     /* (a small phone: the five chips keep ≥ 40 px) */
   .lp-appv[data-app="lapmap"] .lp-mapr { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; overflow-y: auto;
     overscroll-behavior: contain; padding: 0 2px 6px 0; }
+  /* (in that narrow column a place's distance sits at the card's top right: the name + the lines under it get the width) */
+  .lp-appv[data-app="lapmap"] .lp-mapr .pin-row { position: relative; }
+  .lp-appv[data-app="lapmap"] .lp-mapr .pin-row .lp-meta { position: absolute; top: 8px; right: 10px; }
+  .lp-appv[data-app="lapmap"] .lp-mapr .pin-row .lp-tx > b { padding-right: 46px; }
   .lp-appv[data-app="lapmap"] .lp-mapl .lp-note { position: absolute; z-index: 1; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content;
     max-width: calc(100% - 16px); margin: 0; padding: 3px 12px; border-radius: 999px; font-size: 13px; background: rgba(255, 255, 255, .92);
     box-shadow: 0 2px 6px rgba(43, 27, 46, .18); }

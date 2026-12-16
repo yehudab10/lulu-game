@@ -48,7 +48,10 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
 
 /** The place's "what you get here" line (ci/places2) under its row. */
-const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">✨ ${esc(g)}</small>` : ""; };
+// (ci/lookpass: a line's last two words stay together — no "here" alone on a line — and a distance keeps its unit)
+const keepLast = s => String(s).replace(/ (\S+)$/, "\u00a0$1");
+const dist = m => fmtDist(m).replace(" ", "\u00a0");
+const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">✨ ${esc(keepLast(g))}</small>` : ""; };
 /** The list card (HTML). */
 export function html() {
     const cur = PN.get(PN.ctxCurrent());
@@ -57,7 +60,7 @@ export function html() {
     for (const N of MAP_NOTES) { try { out += N.html() || ""; } catch (e) { console.error("[pins] note", N.id, e); } }
     if (cur) {
         const t = PN.target(cur.id);
-        out += `<div class="lp-card pin-now"><span class="lp-av">📍</span><span class="lp-tx"><b>${esc(cur.name)}</b><small>${t ? esc(t.label || "follow the light") + " · " + fmtDist(t.d) : "pinned"}</small></span>
+        out += `<div class="lp-card pin-now"><span class="lp-av">📍</span><span class="lp-tx"><b>${esc(cur.name)}</b><small>${t ? esc(t.label || "follow the light") + " · " + dist(t.d) : "pinned"}</small></span>
             <button class="btn lp-mini" id="pinClear">✕ Clear</button></div>`;
     }
     out += `<div class="pin-filter">${CATS.map(([k, l]) => `<button class="btn lp-mini${F.cat === k ? " on" : ""}" data-pcat="${k}">${l}</button>`).join("")}</div>`;
@@ -65,11 +68,11 @@ export function html() {
     for (const g of groups) {
         const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat));
         if (!ps.length) continue;
-        const far = g.ahead < 0 ? "you're here" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${fmtDist(g.ahead)} up the road` : "";
+        const far = g.ahead < 0 ? "you're here" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${dist(g.ahead)} up the road` : "";
         out += `<div class="pin-grp">${g.icon} ${esc(g.name)} <span>${far}</span></div>`;
         for (const p of ps) {
             let meta = "";
-            if (here && p.town === here) { const t = PN.target(p.id); if (t && t.kind === "at") meta = fmtDist(Math.hypot(t.x - me.x, t.z - me.z)); }
+            if (here && p.town === here) { const t = PN.target(p.id); if (t && t.kind === "at") meta = dist(Math.hypot(t.x - me.x, t.z - me.z)); }
             // (QA 2026-11-27: ONE tap pings — the row used to open a drawer holding only "📍 Ping"; the pinned row says ✕)
             const on = cur && cur.id === p.id, sel = F.sel === p.id;
             out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(p.sub || "")}${on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : ""}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
