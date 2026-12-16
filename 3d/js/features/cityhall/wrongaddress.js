@@ -11,6 +11,10 @@
 //   ✋ 🪧 THE… PROTEST?: 📢 her own rhythm chant ("WHAT DO WE WANT? / A SLICE!") · 💬 a line from someone · 📢 what's it
 //   about · 🛒 buy the shop's thing (its price; she never earns) · 📸 a picture (a scrapbook stat) · walk on.
 //   ✋ 🥨 the counter-protest. Honking → an eye-roll. Never blocks the shop's door; no pop-ups (bubbles near her only).
+// (ci/polish5 — ONE DRAW CALL: the people, their signs, the folding table + its banner are one skinned mesh on one atlas
+//  material — every sign's face a cell of one canvas; each person's moving parts (the crowd rigs' baked parts, posed with
+//  the same maths) are bones. It cost ~40 draw calls in view: each sign a box of 6 material groups, each look's rig 6
+//  instanced parts, the table 6 meshes. Test `wadraws`.)
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
@@ -81,26 +85,23 @@ export function waStart() {
     return true;
 }
 const at = (W, a, n) => ({ x: W.sp.x + W.ux * a + W.nx * n, z: W.sp.z + W.uz * a + W.nz * n });
-function signMesh(W, lines, i) {
-    const tex = signTexture(lines, 0.9, 0.6, { bg: ["#FFFDE7", "#FFFFFF", "#FFF3E0", "#E3F2FD"][i % 4], fg: ["#C62828", "#1A237E", "#1B5E20", "#4A148C"][i % 4], font: 64 });
-    const front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), plain = W.plainMat;
-    W.own.push(front, tex);
-    const m = new THREE.Mesh(W.board, [plain, plain, plain, plain, front, plain]);       // (the back of every sign is blank — "see other side")
-    m.castShadow = false;
-    W.group.add(m);
-    return m;
+// ── the atlas: every sign's face (+ the counter's banner) a cell of ONE canvas, a white patch for everything else ──
+const AT = { size: 1024, cw: 512, ch: 341, pad: 8 };
+const SIGN_BG = ["#FFFDE7", "#FFFFFF", "#FFF3E0", "#E3F2FD"], SIGN_FG = ["#C62828", "#1A237E", "#1B5E20", "#4A148C"];
+/** Draw a sign texture's canvas into the atlas cell (x, y, w, h) on its own background (a padded gutter: no bleed at a
+ *  distance) → the cell's inner rect as uv { u0, u1, v0, v1 } (v up, like the canvas texture's flipY). */
+function atlasCell(g, tex, bg, x, y, w, h) {
+    const S = AT.size, p = AT.pad;
+    g.fillStyle = bg; g.fillRect(x, y, w, h);
+    g.drawImage(tex.image, x + p, y + p, w - 2 * p, h - 2 * p);
+    tex.dispose();
+    return { u0: (x + p + 0.5) / S, u1: (x + w - p - 0.5) / S, v0: 1 - (y + h - p - 0.5) / S, v1: 1 - (y + p + 0.5) / S };
 }
 function build(W) {
     W.group = new THREE.Group(); W.group.name = "CityhallWrongAddress";
     ctx.scene.add(W.group);
-    for (const [k, key] of Object.entries(LOOKS)) {
-        if (!models[key]) continue;
-        W.rigs[k] = new Rig(models[key], PERSON, 10, { name: "wa-" + k });
-        W.group.add(W.rigs[k].group);
-    }
-    W.board = new THREE.BoxGeometry(0.9, 0.6, 0.03);
-    W.plainMat = new THREE.MeshStandardMaterial({ color: "#F5F5F5", roughness: 0.9 });
-    W.own.push(W.board, W.plainMat);
+    // (the crowd rigs are only the TEMPLATES here: their baked parts + each part's frame; never drawn themselves)
+    for (const [k, key] of Object.entries(LOOKS)) if (models[key]) W.rigs[k] = new Rig(models[key], PERSON, 1, { name: "wa-" + k });
     const face = Math.atan2(W.nx, W.nz), P = W.plan, n = P.ids.length;
     P.ids.forEach((id, i) => {
         const A = WA.people[id];
@@ -108,20 +109,11 @@ function build(W) {
         const pos = at(W, a, nn);
         const anchor = new THREE.Object3D(); anchor.position.set(pos.x, 0, pos.z); W.group.add(anchor);
         const lines = i === 0 ? P.flyer : P.signs[i - 1].map(s => fill(s, W.shop));
-        W.people.push({ id, A, anchor, x: pos.x, z: pos.z, rot: face + (i - (n - 1) / 2) * 0.12, look: A.look, phase: i * 1.7, sign: signMesh(W, lines, i), signText: lines.join(" "),
+        W.people.push({ id, A, anchor, x: pos.x, z: pos.z, rot: face + (i - (n - 1) / 2) * 0.12, look: A.look, phase: i * 1.7, signLines: lines, signText: lines.join(" "),
             colors: cols(A.colors), state: "stand" });
     });
     if (P.counter) {
-        const g = new THREE.Group(); g.position.set(W.cmid.x, 0, W.cmid.z); g.rotation.y = face; W.group.add(g);
-        const wood = new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.8 }); W.own.push(wood);
-        const top = new THREE.BoxGeometry(1.7, 0.05, 0.7), leg = new THREE.BoxGeometry(0.05, 0.72, 0.05); W.own.push(top, leg);
-        const t = new THREE.Mesh(top, wood); t.position.set(0, 0.74, 0); g.add(t);
-        for (const [lx, lz] of [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]]) { const l = new THREE.Mesh(leg, wood); l.position.set(lx, 0.36, lz); g.add(l); }
-        const btex = signTexture(WA.counter.banner, 1.6, 0.5, { bg: "#1565C0", fg: ["#FFFFFF", "#FFE082"], font: 64 });
-        const bm = new THREE.MeshStandardMaterial({ map: btex, roughness: 0.8 }); W.own.push(btex, bm);
-        const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), bm); W.own.push(banner.geometry);
-        banner.position.set(0, 0.45, 0.37); g.add(banner);
-        W.table = g;
+        W.table = { x: W.cmid.x, z: W.cmid.z, rot: face };
         WA.counter.people.forEach((c, i) => {
             const lx = (i ? 0.45 : -0.45), lz = -0.75;
             const x = W.cmid.x + Math.cos(face) * lx + Math.sin(face) * lz, z = W.cmid.z - Math.sin(face) * lx + Math.cos(face) * lz;
@@ -133,8 +125,94 @@ function build(W) {
             W.bubbe = { id: "bubbe", anchor, x: W.cmid.x, z: W.cmid.z, rot: 0, look: "woman", phase: 0, colors: cols({ Top: "#6D4C41", Bottom: "#4E342E", Hair: "#ECEFF1" }), state: "walk", f: 0 };
         }
     }
+    buildMesh(W);
     W.ready = true;
     log("built", { people: W.people.length, counter: W.counter.length, bubbe: !!W.bubbe });
+}
+const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R", "_rest"], ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+/** The whole scene → ONE SkinnedMesh: a bone per person's part (6 each), per sign, one for the table. */
+function buildMesh(W) {
+    const all = W.people.concat(W.counter, W.bubbe ? [W.bubbe] : []);
+    // the atlas
+    const cv = document.createElement("canvas"); cv.width = cv.height = AT.size;
+    const g2 = cv.getContext("2d");
+    g2.fillStyle = "#FFFFFF"; g2.fillRect(0, 0, AT.size, AT.size);
+    const white = { u: (AT.cw + AT.cw / 2) / AT.size, v: 1 - (AT.size - 60) / AT.size };      // (bottom-right: plain white)
+    W.people.forEach((m, i) => {
+        const c = i % 4, x = (i % 2) * AT.cw, y = Math.floor(i / 2) * AT.ch;
+        m.cell = atlasCell(g2, signTexture(m.signLines, 0.9, 0.6, { bg: SIGN_BG[c], fg: SIGN_FG[c], font: 64 }), SIGN_BG[c], x, y, AT.cw, AT.ch);
+    });
+    const bannerCell = W.table ? atlasCell(g2, signTexture(WA.counter.banner, 1.6, 0.5, { bg: "#1565C0", fg: ["#FFFFFF", "#FFE082"], font: 64 }), "#1565C0", AT.cw, 2 * AT.ch, AT.cw, 160) : null;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    // the geometry, filled part by part
+    const pos = [], nor = [], col = [], uv = [], si = [], idx = [];
+    const bones = [], _c = new THREE.Color(), _n3 = new THREE.Matrix3(), _p = new THREE.Vector3();
+    const bone = () => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; b.matrixWorld.copy(ZERO); bones.push(b); return bones.length - 1; };
+    const addGeo = (geo, bi, { m = null, color = null, colorOf = null, uvOf = null } = {}) => {
+        const P = geo.attributes.position, N = geo.attributes.normal, C = geo.attributes.color, U = geo.attributes.uv, base = pos.length / 3;
+        if (m) _n3.getNormalMatrix(m);
+        for (let j = 0; j < P.count; j++) {
+            _p.fromBufferAttribute(P, j); if (m) _p.applyMatrix4(m); pos.push(_p.x, _p.y, _p.z);
+            _p.fromBufferAttribute(N, j); if (m) _p.applyMatrix3(_n3).normalize(); nor.push(_p.x, _p.y, _p.z);
+            const cc = colorOf ? colorOf(j) : color || (C ? _c.fromBufferAttribute(C, j) : _c.set(1, 1, 1)); col.push(cc.r, cc.g, cc.b);
+            const t = uvOf ? uvOf(j, U) : null; if (t) uv.push(t[0], t[1]); else uv.push(white.u, white.v);
+            si.push(bi);
+        }
+        if (geo.index) for (let k = 0; k < geo.index.count; k++) idx.push(geo.index.getX(k) + base); else for (let k = 0; k < P.count; k++) idx.push(base + k);
+    };
+    for (const m of all) {
+        const rig = W.rigs[m.look];
+        if (!rig) continue;
+        m.bones = {};
+        for (const part of PARTS) {
+            const R = rig.parts[part];
+            if (!R) continue;
+            const bi = m.bones[part] = bone(), S = R.geo.attributes.slot, C = R.geo.attributes.color;
+            addGeo(R.geo, bi, { colorOf: j => { const sl = S ? S.getX(j) : 0; return sl > 0.5 ? (sl < 1.5 ? m.colors.top : sl < 2.5 ? m.colors.bot : m.colors.hair) : _c.fromBufferAttribute(C, j); } });
+        }
+    }
+    // the signs: a thin board, its front face the sign's cell, the rest plain (the back of every sign is blank)
+    const board = new THREE.BoxGeometry(0.9, 0.6, 0.03), plain = new THREE.Color("#F5F5F5"), front = new THREE.Color(1, 1, 1);
+    const groupOf = j => { for (const gr of board.groups) if (j >= gr.start && j < gr.start + gr.count) return gr.materialIndex; return 0; };
+    const vGroup = new Int8Array(board.attributes.position.count).fill(-1);
+    for (let k = 0; k < board.index.count; k++) vGroup[board.index.getX(k)] = groupOf(k);
+    for (const m of W.people) {
+        if (!m.bones) continue;
+        const bi = bone(), c = m.cell;
+        m.sign = bones[bi]; m.signBone = bi;
+        addGeo(board, bi, { colorOf: j => (vGroup[j] === 4 ? front : plain), uvOf: (j, U) => vGroup[j] === 4 ? [c.u0 + U.getX(j) * (c.u1 - c.u0), c.v0 + U.getY(j) * (c.v1 - c.v0)] : null });
+    }
+    board.dispose();
+    // the counter-protest's folding table + its banner (still: one bone, set once)
+    if (W.table) {
+        const bi = bone(), wood = new THREE.Color("#8D6E63"), M = new THREE.Matrix4();
+        const top = new THREE.BoxGeometry(1.7, 0.05, 0.7), leg = new THREE.BoxGeometry(0.05, 0.72, 0.05), ban = new THREE.PlaneGeometry(1.6, 0.5);
+        addGeo(top, bi, { m: M.makeTranslation(0, 0.74, 0), color: wood });
+        for (const [lx, lz] of [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]]) addGeo(leg, bi, { m: M.makeTranslation(lx, 0.36, lz), color: wood });
+        const c = bannerCell;
+        addGeo(ban, bi, { m: M.makeTranslation(0, 0.45, 0.37), color: front, uvOf: (j, U) => [c.u0 + U.getX(j) * (c.u1 - c.u0), c.v0 + U.getY(j) * (c.v1 - c.v0)] });
+        for (const q of [top, leg, ban]) q.dispose();
+        bones[bi].matrixWorld.makeRotationY(W.table.rot).setPosition(W.table.x, 0, W.table.z);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    const SI = new Uint16Array(si.length * 4), SW = new Float32Array(si.length * 4);
+    si.forEach((b, j) => { SI[j * 4] = b; SW[j * 4] = 1; });
+    geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(SI, 4));
+    geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(SW, 4));
+    geo.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+    const mat = new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 0.8, metalness: 0 });
+    const mesh = new THREE.SkinnedMesh(geo, mat);
+    mesh.name = "CityhallWrongAddress:all";
+    mesh.bind(new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+    mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
+    mesh.visible = false;                                   // (until the first pose: every bone starts folded away)
+    W.group.add(mesh);
+    W.mesh = mesh;
+    W.own.push(geo, mat, tex, mesh.skeleton);
 }
 const cols = c => ({ top: new THREE.Color(c.Top), bot: new THREE.Color(c.Bottom), hair: new THREE.Color(c.Hair) });
 export function waStop() {
@@ -149,30 +227,46 @@ export function waStop() {
     log("stop");
 }
 
-// ── drawing (instanced bodies; the signs follow the left hand) ──
+// ── drawing (one skinned mesh: each part's bone posed like the crowd rigs pose their instances; signs follow the left hand) ──
+const _pv = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pm = new THREE.Matrix4();
+/** A part's bone: root (world) × the part's parent frame × T(pos + dp) R(rest ∘ q) — homes/rig.js › pose, into the bone. */
+function poseBone(W, rig, m, part, root, q = null, dp = null) {
+    const R = rig.parts[part], bi = m.bones[part];
+    if (!R || bi == null) return;
+    _pv.copy(R.pos); if (dp) _pv.add(dp);
+    _pq.copy(R.quat); if (q) _pq.multiply(q);
+    _pm.compose(_pv, _pq, R.scale);
+    W.mesh.skeleton.bones[bi].matrixWorld.multiplyMatrices(root, R.parentM).multiply(_pm);
+}
+function hideOne(W, m) {
+    if (!m.bones) return;
+    for (const p in m.bones) W.mesh.skeleton.bones[m.bones[p]].matrixWorld.copy(ZERO);
+    if (m.sign) m.sign.matrixWorld.copy(ZERO);
+}
 function drawOne(W, rig, m, walking) {
+    if (!m.bones) return;
     const ph = W.t * (walking ? 7 : 1.4) + m.phase, bob = walking ? Math.abs(Math.cos(ph)) * 0.04 : Math.sin(ph) * 0.01;
     _m.compose(_v.set(m.x, bob, m.z), q3(0, m.rot + (walking ? 0 : Math.sin(W.t * 0.6 + m.phase) * 0.08), 0), _s);
-    const i = rig.add(m, m.colors);
-    if (i < 0) return;
     const s = walking ? Math.sin(ph) * 0.45 : 0;
-    rig.pose(i, "Body", _m, null, _dp.set(0, 0, 0));
-    rig.pose(i, "Arm_L", _m, q3(m.sign && !walking ? -2.5 : s * 0.8, 0, 0.1));
-    rig.pose(i, "Arm_R", _m, q3(walking ? -s * 0.8 : -0.15, 0, -0.12));
-    rig.pose(i, "Leg_L", _m, q3(s, 0, 0)); rig.pose(i, "Leg_R", _m, q3(-s, 0, 0));
-    if (rig.parts._rest) rig.pose(i, "_rest", _m);
+    poseBone(W, rig, m, "Body", _m, null, _dp.set(0, 0, 0));
+    poseBone(W, rig, m, "Arm_L", _m, q3(m.sign && !walking ? -2.5 : s * 0.8, 0, 0.1));
+    poseBone(W, rig, m, "Arm_R", _m, q3(walking ? -s * 0.8 : -0.15, 0, -0.12));
+    poseBone(W, rig, m, "Leg_L", _m, q3(s, 0, 0)); poseBone(W, rig, m, "Leg_R", _m, q3(-s, 0, 0));
+    poseBone(W, rig, m, "_rest", _m);
     if (m.sign) {
         const fx = Math.sin(m.rot), fz = Math.cos(m.rot), lx = Math.cos(m.rot), lz = -Math.sin(m.rot);
         m.sign.visible = !walking;
         m.sign.position.set(m.x + lx * 0.28 + fx * 0.12, 2.05 + bob, m.z + lz * 0.28 + fz * 0.12);
         m.sign.rotation.set(0, Math.atan2(W.nx, W.nz) + Math.sin(W.t * 1.3 + m.phase) * 0.1, 0);
+        m.sign.updateMatrix();
+        m.sign.matrixWorld.copy(m.sign.visible ? m.sign.matrix : ZERO);
     }
 }
 function draw(W) {
-    for (const r of Object.values(W.rigs)) r.begin();
-    for (const m of W.people.concat(W.counter)) { if (m.state === "gone") continue; const rig = W.rigs[m.look]; if (rig) drawOne(W, rig, m, m.state === "leave"); }
+    if (!W.mesh) return;
+    for (const m of W.people.concat(W.counter)) { const rig = W.rigs[m.look]; if (m.state === "gone" || !rig) hideOne(W, m); else drawOne(W, rig, m, m.state === "leave"); }
     if (W.bubbe && W.rigs.woman) drawOne(W, W.rigs.woman, W.bubbe, true);
-    for (const r of Object.values(W.rigs)) r.end();
+    W.mesh.visible = true;
 }
 
 // ── the clock: start / stop, people giving up for lunch, the walk-by lines ──
