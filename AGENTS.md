@@ -684,8 +684,8 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 
 - **SOLVED (ci/redsweep8, 2026-12-16): `collegelook` avenue2's draw-call swing** — the cause was city hall's date-rotating
   "Wrong Address" crowd (on half the real days at lunchtime, ~36 calls in that view); the test now pins it off (`PD.force.wa = false`).
-- **City hall's "Wrong Address" crowd costs ≈ 36 draw calls in view** (`cityhall/wrongaddress.js`: one mesh + material per sign) —
-  merge them (one atlas / one build) for phones.
+- **SOLVED (ci/polish5-wadraws, 2026-12-16): city hall's "Wrong Address" crowd draw calls** — the whole scene is now one
+  skinned mesh on one atlas material: 43–46 calls in view → 1 (test `wadraws`).
 - **RED on main since 2026-11-29 ~10:15–11:15 (for whoever owns town's parked cars — `ci/repairs2` / `ci/crimefix` /
   the shared towns landed in that window): `qaweekend` › "a parked car rammed 8 times… but it still gets shoved (it
   moved)"** — on main 1708e9f7 the car the test rams is `live: false` at the same spot all 8 times (`moved: 0`, one
