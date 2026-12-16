@@ -26,7 +26,9 @@ function assign(c) {
     c.data.reSeen = true;
     if (!NORMAL.has(c.kind) || c.ai) return;
     const G = ctx.G;
-    const travelled = ctx.car.s - (G.startS || 0);
+    // (from where she joined the highway — core/driving.js G.trafS0; from the run's start it was a town's street metre since
+    //  the day starts at home in Midwood: always negative, so no drunk / texting driver ever came — lookpass2)
+    const travelled = G.trafS0 != null ? Math.abs(ctx.car.s - G.trafS0) : ctx.car.s - (G.startS || 0);
     if (travelled > 340 && ctx.enabled("roadevents") && !G.roadeventsOff) {     // 2D: calm for the first 4000 px
         let drunk = 0.06, texting = 0.10;
         if (R.zone === "bars") drunk += 0.30;

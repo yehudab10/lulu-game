@@ -37,7 +37,7 @@ export function resetRun(opts = {}) {
     Object.assign(G, {
         mode: opts.mode || G.mode || "cruise",   // "cruise" | "story" | anything a feature defines
         hearts: MAX_HEARTS, maxHearts: MAX_HEARTS, coins: 0, score: 0, closeCalls: 0, combo: 0, comboT: 0,
-        boost: 0.35, boosting: false, invT: 0, runTime: 0, lastS: 12, startS: 12, shake: 0,
+        boost: 0.35, boosting: false, invT: 0, runTime: 0, lastS: 12, startS: 12, trafS0: 12, shake: 0,
         tickets: 0, crashes: 0, coinStreak: 0, coinStreakT: 0, distance: 0, ended: false,
     });
     const { traffic, world, car } = ctx;
@@ -50,7 +50,7 @@ export function resetRun(opts = {}) {
     car.boosting = false;
     car.showDriver(true);
     car.obj.visible = true;
-    G.lastS = G.startS = s0;
+    G.lastS = G.startS = G.trafS0 = s0;
     world.prebuild(s0);
     world.resetCoins();
     if (ctx.cam) ctx.cam.snap();
@@ -388,7 +388,13 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     G.coinStreakT -= dt;
 
     // traffic
-    const difficulty = Math.min(1, (car.s - G.startS) / 9000);
+    // (the traffic's difficulty: how far she's come along the highway, from where she JOINED it. A day starts at home in
+    //  Midwood since ci/hometown — a town's streets are numbered far off the highway's metres (~500 000), so measured from
+    //  the run's start it came out hugely negative on the highway: the spawner's limit went below zero and no random car
+    //  was added all session (lookpass2). Either way along the lap (the far carriageway runs down it — ci/twoway);
+    //  re-anchored when she turns up far off it (a town ↔ the highway).)
+    if (!(Math.abs(car.s - G.trafS0) < 60000)) G.trafS0 = car.s;
+    const difficulty = Math.min(1, Math.abs(car.s - G.trafS0) / 9000);
     const honk = controlsOn && !!P.honk;
     if (honk) { emit("honk", {}); rumble(0.1, 0.3, 120); }
     traffic.dir = ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1;      // (ci/twoway: spawn the way she's going)
