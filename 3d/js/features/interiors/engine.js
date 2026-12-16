@@ -392,7 +392,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
 //  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
 //  house's door: big, dark, and not quite "at the lens")
-export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6,
+export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
@@ -1208,7 +1208,7 @@ export class Room {
         const N = this.nearN || (this.nearN = { t: 0, meshes: [], pieces: new Map() });
         if (N.t++ % NEARFADE.every) return N.meshes;
         const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), far = Math.min(NEARFADE.far2, dHer - NEARFADE.ahead2), near1 = Math.min(NEARFADE.far, dHer - NEARFADE.ahead);
-        const counts = new Map(), bigs = new Map();
+        const counts = new Map(), bigs = new Map(), closes = new Set();
         if (far > 0.2) {
             const roots = this.rayRoots(), n = NEARFADE.cols * NEARFADE.rows;
             for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
@@ -1217,7 +1217,7 @@ export class Room {
                 for (const h of RAY.intersectObjects(roots, true)) {
                     if (!h.object.isMesh) continue;
                     const pc = this.pieceOf(h.object);
-                    if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); }
+                    if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); if (h.distance < NEARFADE.close) closes.add(pc); }
                     // (only the FIRST thing that ray meets: what the player sees there — but a piece already faded away is
                     //  seen THROUGH: the ray goes on to what's behind it, so a chair's back behind its faded seat goes too)
                     if (pc && N.pieces.has(pc)) continue;
@@ -1230,6 +1230,9 @@ export class Room {
         const keepAt = [L, who && who.p.obj.position, nw && nw.p.obj.position].filter(Boolean);
         const out = [], prev = N.pieces; N.pieces = new Map(); N.why = [];
         for (const [pc, sh] of bigs) if (!counts.has(pc) && sh >= (prev.has(pc) ? NEARFADE.big * 0.75 : NEARFADE.big)) counts.set(pc, Math.max(sh, NEARFADE.share));
+        // (…and anything right AT the lens — within `close` m — goes on one ray: a shelf's tins in the picture's corner
+        //  were two rays of the grid, under `share`, and filled that corner huge)
+        for (const pc of closes) counts.set(pc, Math.max(counts.get(pc) || 0, NEARFADE.share));
         for (const [pc, sh] of counts) {
             if (sh < (prev.has(pc) ? NEARFADE.stay : NEARFADE.share)) { N.why.push([pc.meshes.length, +sh.toFixed(3), "small"]); continue; }
             let keep = false;
