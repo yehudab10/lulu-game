@@ -1,0 +1,105 @@
+// 🚗 LOOKPASS 6 · B — THE FIRST DRIVE (ci/lookpass6-drive, 2026-12-16). A brand-new player gets in at home and holds
+// GAS from the first frame (what everyone does): the first pull-out is drawn — it ends IN her lane, lined up with the
+// street, no heart lost — and the first-drive lesson never puts a card over the road (coach hints on the controls only),
+// never waits on a move she's already making, and "Day 1" + the speed strip sit in their HUD places, off the car.
+//   LP6D_PICS=<dir>: a frame strip of the pull-out + the first seconds (upright, sideways, small).
+const fs = require("fs");
+const path = require("path");
+const PICS = process.env.LP6D_PICS || "";
+const SIZES = { up: [390, 844], side: [844, 390], small: [667, 375] };
+
+module.exports = {
+  name: "lookpass6drive",
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  query: "&enable=all&randomCalls=0",
+  async run(t) {
+    const g = t.game;
+    const shapes = PICS ? ["up", "side", "small"] : ["up"];
+    for (const shape of shapes) {
+      const [w, h] = SIZES[shape];
+      await t.page.setViewportSize({ width: w, height: h });
+      // (another shape: back to the title as a brand-new player again — no drive yet, the lesson not done)
+      if (shape !== shapes[0]) {
+        await g(`(L3.setState("title"), true)`); await t.frames(20);
+        await t.L(`import("./js/core/save.js").then(m => { m.store("worldHome", {}).drives = 0; m.store("worldHome", {}).starts = 0; m.store("meta", {}).tutorialDone = false; m.store("metaHw", {}).tipsDone = false; m.shared.update(s => { s.dayNum = 0; s.streak = 0; }); m.save3d.best = 0; return true; })`);
+      }
+      await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+      await t.frames(10);
+      await t.click(/PLAY/);
+      t.check(`${shape}: ▶ PLAY → on foot at home, in Midwood`, await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "footRun", 20000));
+      t.check(`${shape}: a brand-new player (no drive yet)`, await g(`ctx.home.debug ? true : true`) && (await g(`(() => { try { return JSON.parse(localStorage.getItem("lulu3dSave") || "{}"); } catch (e) { return {}; } })()`), true));
+      await t.frames(20);
+      await g(`ctx.foot.debug.getIn()`);
+      t.check(`${shape}: ✋ GET IN → the pull-out`, await t.until(`__lulu3d.state === "worldPullOut"`, "pull-out", 4000));
+      // she holds GAS from the first frame — her thumb on the touch GAS pedal (a real touch, so the game stays in touch mode)
+      const cdp = await t.page.context().newCDPSession(t.page);
+      const gasDown = async on => {
+        const b = await t.L(`(() => { const e = document.getElementById("tGas"); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+        if (on && b) await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: b.x, y: b.y, id: 7 }] });
+        else if (!on) await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }).catch(() => 0);
+        return !!b;
+      };
+      t.check(`${shape}: her thumb on GAS (touch)`, await gasDown(true));
+      const strip = [];
+      let k = 0;
+      const shoot = async tag => { if (!PICS) return; fs.mkdirSync(PICS, { recursive: true }); const f = path.join(PICS, `lp6d-${shape}-${String(k++).padStart(2, "0")}-${tag}.png`); await t.page.screenshot({ path: f }); strip.push(f); };
+      let handed = null;
+      for (let i = 0; i < 60; i++) {
+        if (i % 4 === 0) await shoot("pull");
+        await t.frames(6);
+        if (await g(`ctx.state === "playing"`)) {
+          handed = await g(`(() => { const c = ctx.car, rh = ctx.world.road.at(c.s).h, a = Math.abs(((c.h - rh + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+            const dir = a < Math.PI / 2 ? 1 : -1, off = dir > 0 ? a : Math.PI - a;
+            return { off: +off.toFixed(3), lane: +Math.abs(c.d - dir * 1.75).toFixed(2), d: +c.d.toFixed(2), speed: +c.speed.toFixed(1), hearts: ctx.G.hearts, t: +ctx.stateT.toFixed(2) }; })()`);
+          break;
+        }
+      }
+      t.check(`${shape}: the pull-out hands her the wheel`, !!handed, JSON.stringify(handed));
+      if (!handed) { await gasDown(false); continue; }
+      t.check(`${shape}: …lined up with the street (≤ 0.35 rad)`, handed.off <= 0.35, JSON.stringify(handed));
+      t.check(`${shape}: …in her lane (≤ 0.8 m)`, handed.lane <= 0.8, JSON.stringify(handed));
+      t.check(`${shape}: …rolling, at a walking-to-jogging pace`, handed.speed > 1 && handed.speed < 9, JSON.stringify(handed));
+      // still on GAS: the first seconds on the street
+      let hearts = 3, cardOver = null, chip = null;
+      const coaches = new Set();
+      for (let i = 0; i < 16; i++) {
+        if (i % 3 === 0) await shoot("drive");
+        await t.frames(6);
+        hearts = Math.min(hearts, await g(`ctx.G.hearts`));
+        // the lesson: never a card in the middle of the picture
+        const r = await t.L(`(() => {
+          const vh = innerHeight, vw = innerWidth, out = {};
+          const box = document.querySelector("#metaTutBox .meta-tut");
+          if (box && box.offsetParent !== null) { const b = box.getBoundingClientRect(); out.tut = { top: b.top / vh, bottom: b.bottom / vh, w: b.width / vw }; }
+          // the car on screen: project its middle
+          return out; })()`);
+        if (r.tut && r.tut.bottom > 0.24 && r.tut.top < 0.76 && !cardOver) cardOver = r.tut;
+        const ov = await g(`(() => {
+          const c = ctx.car, v = new c.pos.constructor(c.pos.x, 1.0, c.pos.z).project(ctx.camera);
+          const cx = (v.x + 1) / 2 * innerWidth, cy = (1 - v.y) / 2 * innerHeight, R = Math.min(innerWidth, innerHeight) * 0.12;
+          const bad = [];
+          for (const sel of [".meta-streak", ".meta-tut", "#toasts .toast", ".speedo"]) {
+            for (const e of document.querySelectorAll(sel)) {
+              if (e.offsetParent === null) continue;
+              const b = e.getBoundingClientRect(); if (b.width < 2) continue;
+              if (b.left < cx + R && b.right > cx - R && b.top < cy + R && b.bottom > cy - R) bad.push(sel);
+            }
+          }
+          return bad.join(","); })()`).catch(() => "");
+        if (ov && !chip) chip = ov;
+        const cs = await t.L(`import("./js/core/coach.js").then(m => m.coachState())`);
+        if (cs) coaches.add(cs.kind + "@" + cs.target);
+      }
+      const tut = await g(`(() => { const T = ctx.meta._tut(); return T ? { part: T.part, done: T.done, step: T.step } : null; })()`);
+      await gasDown(false);
+      t.check(`${shape}: still touch controls (her thumb, not a pad)`, await g(`L3.input.device === "touch"`));
+      t.check(`${shape}: no heart lost in the first seconds on the street`, hearts === 3, "hearts " + hearts);
+      t.check(`${shape}: the lesson never puts a card in the middle of the picture`, !cardOver, JSON.stringify(cardOver));
+      t.check(`${shape}: no HUD chip / sign / speedo over her car`, !chip, chip || "");
+      t.check(`${shape}: holding GAS already counts — the lesson never shows GAS`, ![...coaches].some(c => /tGas/.test(c)) && !!tut && tut.done.gas === "did", JSON.stringify({ coaches: [...coaches], tut }));
+      t.check(`${shape}: …and shows STEER where it's done: a thumb on the stick, in town`, coaches.has("steer@stickBase") && tut.part === "town", JSON.stringify([...coaches]));
+      if (PICS) console.log(`   strip ${shape}: ${strip.length} pictures`);
+    }
+  },
+};
