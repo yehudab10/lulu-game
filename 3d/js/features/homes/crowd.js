@@ -521,13 +521,33 @@ function addBike(st, along, dir, R) {
     bikePlace(p);
     return p;
 }
-function bikePlace(p) {
+/** Where the bike is on its lane. With dt (riding), 🚲 (ci/lookpass5-townmove) it STEERS there:
+ *  a new lane (a corner, a U-turn at the street's end — the other side of a two-lane street is 12 m over) is reached
+ *  along a curve at up to BIKE.catchK × its speed, turning at most BIKE.turn rad/s — main put it there on one frame.
+ *  Without dt (a respawn, out of sight) it's simply put there. */
+export const BIKE = { catchK: 1.3, turn: 3.2, snap: 25 };
+const _bk = { x: 0, z: 0 };
+function bikePlace(p, dt) {
     const lane = p.dir * (3.5 * (p.st.lanes || 1) - 0.9);
     const pt = streetPoint(p.st, p.along, lane, _p);
-    toWorld(pt.x, pt.z, p);
+    toWorld(pt.x, pt.z, _bk);
     const want = headingOf(p.st, p.dir);
-    let d = want - p.h; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
-    p.h += d * Math.min(1, 0.3);
+    const dx = _bk.x - p.x, dz = _bk.z - p.z, dd = Math.hypot(dx, dz);
+    if (!dt || !p.rode || dd > BIKE.snap) { p.x = _bk.x; p.z = _bk.z; p.h = want; p.rode = !!dt; return; }
+    const step = Math.max(0.02, p.speed * dt * BIKE.catchK);
+    let goal = want;
+    if (dd > step) {
+        // off its line: ride toward it — the heading turns toward the point (capped), and it moves the way it faces
+        goal = Math.atan2(dx, dz);
+        let dh = goal - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+        p.h += Math.max(-BIKE.turn * dt, Math.min(BIKE.turn * dt, dh));
+        const ahead = Math.max(0, Math.cos(dh));            // (facing away from it: turn first, then go)
+        p.x += Math.sin(p.h) * step * (0.35 + 0.65 * ahead); p.z += Math.cos(p.h) * step * (0.35 + 0.65 * ahead);
+        return;
+    }
+    p.x = _bk.x; p.z = _bk.z;
+    let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+    p.h += Math.max(-BIKE.turn * dt, Math.min(BIKE.turn * dt, dh * Math.min(1, dt * 8)));
 }
 function stepBike(p, dt, lp) {
     const st = p.st;
@@ -550,7 +570,7 @@ function stepBike(p, dt, lp) {
     if (along < p.st.a0 + 6 || along > p.st.a1 - 6) { p.dir = -p.dir; along = Math.max(p.st.a0 + 6, Math.min(p.st.a1 - 6, along)); }
     p.along = along;
     p.spin += p.speed * dt / 0.34;
-    bikePlace(p);
+    bikePlace(p, dt);
     if (block && p.ring <= 0) { p.ring = 4; sayAt(p, sayPick(p, "bell", ["DING DING!", "Move it, lady!", "Delivery! DELIVERY!", "*bell*"]), 1.6); }
     p.ring -= dt;
 }
