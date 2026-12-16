@@ -24,6 +24,68 @@ const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
+// 🦶 THE GAIT (ci/lookpass5-feet): how far each clip's planted foot sweeps a cycle at stride k (the thighs' swing × k),
+// measured once per model on its own skeleton (gait()). At speed the stride grows until the cadence is GAIT_F cycles a
+// second (2 steps a cycle), up to GAIT_K; beyond that the cadence picks up. GAIT_MAX: the quickest it ever steps.
+const GAIT = new WeakMap(), GAIT_KS = [1, 1.25, 1.5, 1.75, 2];
+const GAIT_F = { walk: 1.7, run: 2.25 }, GAIT_K = { walk: 1.4, run: 1 }, GAIT_MAX = 3.2;
+const _gq = new THREE.Quaternion(), _gq2 = new THREE.Quaternion(), _gm = new THREE.Matrix4(), _gv = new THREE.Vector3();
+const _ank = { lh: 0, lz: 0, rh: 0, rz: 0 };
+/** The thigh's turn from its rest, × k (a longer stride; k = 1 leaves the clip alone). */
+function ampThigh(b, k) {
+    if (!b || k === 1) return;
+    _gq.copy(b.userData.rest).invert().multiply(b.quaternion);
+    _gq2.identity().slerp(_gq, k);
+    b.quaternion.copy(b.userData.rest).multiply(_gq2);
+}
+const _ikT = new THREE.Vector3(), _ikG = new THREE.Vector3(), _ikH = new THREE.Vector3(), _ikK = new THREE.Vector3(), _ikA = new THREE.Vector3(), _ikN = new THREE.Vector3(),
+    _ikU = new THREE.Vector3(), _ikV = new THREE.Vector3(), _ikQ = new THREE.Quaternion(), _ikP = new THREE.Quaternion(), _ikF = new THREE.Quaternion(), _ikR = new THREE.Quaternion();
+/** Turn a bone by a WORLD rotation r (its parent's world turn must be current). */
+function turnWorld(b, r) {
+    b.parent.getWorldQuaternion(_ikP);
+    b.quaternion.premultiply(_ikP).premultiply(r).premultiply(_ikP.invert());
+    b.updateMatrixWorld(true);
+}
+/** Two-bone IK: thigh + shin so the ankle (foot bone) reaches T (world); the foot keeps its world angle. */
+function twoBoneIK(thigh, shin, foot, T, sc) {
+    thigh.updateMatrixWorld(true);
+    _ikH.setFromMatrixPosition(thigh.matrixWorld); _ikK.setFromMatrixPosition(shin.matrixWorld); _ikA.setFromMatrixPosition(foot.matrixWorld);
+    foot.getWorldQuaternion(_ikF);
+    const l1 = _ikH.distanceTo(_ikK), l2 = _ikK.distanceTo(_ikA);
+    if (l1 < 1e-4 || l2 < 1e-4) return;
+    const d = THREE.MathUtils.clamp(_ikH.distanceTo(T), Math.abs(l1 - l2) + 1e-3, (l1 + l2) * 0.998);
+    // the knee: open / close it about its bend axis until hip → ankle is d long
+    _ikU.subVectors(_ikH, _ikK).normalize(); _ikV.subVectors(_ikA, _ikK).normalize();
+    const now = Math.acos(THREE.MathUtils.clamp(_ikU.dot(_ikV), -1, 1));
+    const want = Math.acos(THREE.MathUtils.clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1));
+    _ikN.crossVectors(_ikV, _ikU);
+    if (_ikN.lengthSq() < 1e-8) { thigh.getWorldQuaternion(_ikQ); _ikN.set(1, 0, 0).applyQuaternion(_ikQ); }
+    _ikN.normalize();
+    if (Math.abs(want - now) > 1e-4) {
+        // (which way opens it: the turn that brings the ankle to d from the hip)
+        _ikR.setFromAxisAngle(_ikN, want - now);
+        const a1 = _ikU.subVectors(_ikA, _ikK).applyQuaternion(_ikR).add(_ikK).distanceTo(_ikH);
+        _ikR.setFromAxisAngle(_ikN, now - want);
+        const a2 = _ikV.subVectors(_ikA, _ikK).applyQuaternion(_ikR).add(_ikK).distanceTo(_ikH);
+        if (Math.abs(a1 - d) < Math.abs(a2 - d)) _ikR.setFromAxisAngle(_ikN, want - now);
+        turnWorld(shin, _ikR);
+        _ikA.setFromMatrixPosition(foot.matrixWorld);
+    }
+    // the hip: swing the whole leg so the ankle points at T
+    _ikU.subVectors(_ikA, _ikH).normalize(); _ikV.subVectors(T, _ikH).normalize();
+    _ikR.setFromUnitVectors(_ikU, _ikV);
+    turnWorld(thigh, _ikR);
+    // the foot keeps the angle the clip gave it (flat on the ground, not tipped by the leg's new turn)
+    shin.getWorldQuaternion(_ikQ);
+    foot.quaternion.copy(_ikQ.invert().multiply(_ikF));
+    foot.updateMatrixWorld(true);
+}
+/** The stride (m a cycle) at k, from the measured table. */
+function strideAt(T, k) {
+    const f = THREE.MathUtils.clamp((k - 1) / 0.25, 0, T.length - 1), i = Math.min(T.length - 2, Math.floor(f));
+    return T[i] + (T[i + 1] - T[i]) * (f - i);
+}
+
 /** The model-space turn (Euler x, y, z — people.js' convention) as a turn in the bone's own frame → into `out`. */
 function local(b, x, z, y, out) {
     const R = b.userData.restW;                               // rest orientation relative to the model root
@@ -67,6 +129,7 @@ export class LookPerson extends Person {
         if (this.idle) this.idle.time = Math.random() * this.idle.getClip().duration;
         this.w = { idle: 1, walk: 0, run: 0 };
         this.cyc = 0;                                          // the walk / run phase, 0..1
+        this.kStride = 1;                                      // the stride this frame (the thighs' swing × k — gait())
         this.lastYaw = null; this.bank = 0; this.sitK = 0;
         this.skipT = 0; this.skipN = 0;
         this.socks = [];
@@ -119,13 +182,27 @@ export class LookPerson extends Person {
         W.idle += (ti - W.idle) * Math.min(1, rate); W.walk += (tw - W.walk) * Math.min(1, rate); W.run += (tr - W.run) * Math.min(1, rate);
         // one shared phase: the cycle rate follows the speed (each clip's own pace at its own speed)
         const wd = this.walkA ? this.walkA.getClip().duration : 0.8, rd = this.runA ? this.runA.getClip().duration : 0.5;
-        const sw = W.walk + W.run || 1;
-        const rateW = THREE.MathUtils.clamp(sp / 2.6, 0.55, 1.6) / wd, rateR = THREE.MathUtils.clamp(sp / 7.0, 0.7, 1.3) / rd;
-        this.cyc = (this.cyc + dt * (rateW * W.walk + rateR * W.run) / sw) % 1;
+        // 🦶 (ci/lookpass5-feet) the cycle runs at HER GROUND SPEED: each clip's planted foot sweeps a measured distance a
+        // cycle (gait(), once per model); the faster she goes the longer the stride (the thighs' swing × k, up to KW / KR)
+        // and the rest is cadence — so a foot on the ground stays where it was put, at any speed, and a stop stops the legs
+        const G = this.gait();
+        let cr;
+        if (G) {
+            const kw = THREE.MathUtils.clamp(sp / (GAIT_F.walk * G.walk[0]), 1, GAIT_K.walk), kr = THREE.MathUtils.clamp(sp / (GAIT_F.run * G.run[0]), 1, GAIT_K.run);
+            const stride = W.walk * strideAt(G.walk, kw) + W.run * strideAt(G.run, kr);          // m a cycle (the idle share: none)
+            cr = Math.min(GAIT_MAX, sp / Math.max(stride, 0.05));
+            this.kStride = W.idle + W.walk * kw + W.run * kr;
+        } else {
+            const sw = W.walk + W.run || 1;
+            cr = (THREE.MathUtils.clamp(sp / 2.6, 0.55, 1.6) / wd * W.walk + THREE.MathUtils.clamp(sp / 7.0, 0.7, 1.3) / rd * W.run) / sw;
+            this.kStride = 1;
+        }
+        this.cyc = (this.cyc + dt * cr) % 1;
         if (this.walkA) { this.walkA.time = this.cyc * wd; this.walkA.setEffectiveWeight(W.walk); }
         if (this.runA) { this.runA.time = this.cyc * rd; this.runA.setEffectiveWeight(W.run); }
         if (this.idle) this.idle.setEffectiveWeight(W.idle);
         this.mixer.update(dt);
+        if (this.kStride !== 1) { ampThigh(this.bones.ThighL, this.kStride); ampThigh(this.bones.ThighR, this.kStride); }
 
         // a lean into turns (from how fast she's turning × how fast she's going)
         const yaw = this.obj.rotation.y;
@@ -139,6 +216,13 @@ export class LookPerson extends Person {
         this.sitK += ((opts.sit ? 1 : 0) - this.sitK) * Math.min(1, dt * 10);
         this.rig.position.copy(this.rigBase);
         this.rig.position.y -= 0.35 * this.sitK;
+        // (… and the hips sit so the foot she stands on is ON the ground — a longer stride would lift it, the clip's own bob
+        //  doesn't know about k; walking only: the run has its moment in the air)
+        if (G && W.walk > 0.01 && this.sitK < 0.01 && !opts.air) {
+            const a = this.ankles(_ank), drop = Math.min(a.lh, a.rh) - G.rest;
+            this.rig.position.y -= THREE.MathUtils.clamp(drop, -0.06, 0.12) * W.walk;
+        }
+        this.plantFeet(dt, G, opts, sp);
 
         this.poses(opts);
         // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
@@ -162,6 +246,134 @@ export class LookPerson extends Person {
         }
         this.gesture();
         this.snap();
+    }
+
+    /** 🦶 THE PLANTED FOOT (ci/lookpass5-feet): a foot that comes down is pinned where it landed — the knee and the hip
+     *  reach for it (two-bone IK, the foot keeps its own angle) until the clip lifts it again. Standing, the feet stay
+     *  pinned too: a foot the pose wants somewhere else (she turned, she stopped mid-stride) is lifted and put down
+     *  there — a small step, never a slide. Off when seated, in the air, or for a model without the bones. */
+    plantFeet(dt, G, opts, sp) {
+        const B = this.bones, W = this.w, mov = W.walk + W.run, still = sp < 0.15;      // (standing: by her SPEED — the blend to Idle lags behind it)
+        const on = !!G && this.sitK < 0.01 && !opts.air && !opts.sit && !!B.ShinL && !!B.ShinR;
+        const L = this.lock || (this.lock = [0, 1].map(() => ({ p: new THREE.Vector3(), q: new THREE.Vector3(), on: false, w: 0, arc: 0 })));
+        if (!on) { for (const k of L) { k.on = false; k.w = 0; } return; }
+        this.rig.parent.updateWorldMatrix(true, false);          // (her root AND every node between it and the armature: where she is NOW)
+        this.ankles(_ank);
+        const sc = this.obj.matrixWorld.getMaxScaleOnAxis() || 1, win = W.run > W.walk ? G.runWin : G.walkWin;
+        const ground = _gv.set(0, G.rest, 0).applyMatrix4(this.rig.parent.matrixWorld).y;
+        for (let i = 0; i < 2; i++) {
+            const k = L[i], foot = i ? B.FootR : B.FootL;
+            _gv.setFromMatrixPosition(foot.matrixWorld);                       // where the clip puts it
+            // on the ground: walking / running, the clip's own contact window; standing, always
+            const ph = (this.cyc + (i ? 0.5 : 0) - win[0] + 1) % 1, stance = still || ph < win[1];
+            if (!k.on) {
+                if (stance && k.w < 0.05) { k.on = true; k.w = 1; k.arc = 0; k.p.copy(_gv); if (k.p.y < ground) k.p.y = ground; }
+            } else {
+                const far = Math.hypot(_gv.x - k.p.x, _gv.z - k.p.z) / sc;
+                // lifted · stretched too far · standing and the pose wants it elsewhere → let go (standing: a small step)
+                _ikH.setFromMatrixPosition((i ? B.ThighR : B.ThighL).matrixWorld);
+                const behind = Math.hypot(k.p.x - _ikH.x, k.p.z - _ikH.z) / sc;     // (toe-off: half a leg behind the hip at most)
+                const other = L[1 - i];
+                if (!stance || far > 0.45 || behind > (W.run > W.walk ? 0.4 : 0.5) * G.leg || (still && far > 0.08 && other.on && other.w > 0.99)) { k.on = false; k.arc = still ? THREE.MathUtils.clamp(far * 0.5, 0.04, 0.08) * sc : 0; k.q.copy(k.p); }
+            }
+            if (!k.on) k.w = Math.max(0, k.w - dt * (k.arc ? 7 : 10));
+            k.t = k.t || new THREE.Vector3();
+            k.t.copy(_gv).lerp(k.on ? k.p : k.q, k.w);
+            if (!k.on && k.arc) k.t.y += k.arc * 4 * k.w * (1 - k.w);
+            if (!k.on && !k.arc && !still) k.t.y = Math.max(k.t.y, ground + 0.07 * sc * (1 - k.w));   // (let go walking: it lifts as it goes)
+            if (k.t.y < ground) k.t.y = ground;                                  // (a lowered hip would put a foot under the ground)
+            k.swing = !stance && !still ? (ph - win[1]) / (1 - win[1]) : -1;
+        }
+        // the hips come down as far as a pinned foot needs to stay in reach (a long stride: the back foot) — never up
+        let drop = 0;
+        for (let i = 0; i < 2; i++) {
+            const k = L[i]; if (k.w < 0.005) continue;
+            _ikH.setFromMatrixPosition((i ? B.ThighR : B.ThighL).matrixWorld);
+            const reach = 0.985 * G.leg * sc, dxz = Math.hypot(k.t.x - _ikH.x, k.t.z - _ikH.z);
+            if (dxz < reach) drop = Math.max(drop, (_ikH.y - k.t.y - Math.sqrt(reach * reach - dxz * dxz)) * k.w);
+        }
+        if (drop > 0) { this.rig.position.y -= Math.min(drop, (W.run > W.walk ? 0.07 : 0.14) * sc) / sc; this.rig.updateMatrixWorld(true); }
+        for (let i = 0; i < 2; i++) {
+            const k = L[i], foot = i ? B.FootR : B.FootL;
+            if (k.w >= 0.005) twoBoneIK(i ? B.ThighR : B.ThighL, i ? B.ShinR : B.ShinL, foot, k.t, sc);
+            else {
+                // the foot in the air clears the ground: an arc over the swing (the clip's own toe-scuff, the lowered hips)
+                foot.updateWorldMatrix(true, false); _gv.setFromMatrixPosition(foot.matrixWorld);
+                const lift = k.swing >= 0 ? ground + 0.09 * sc * Math.min(1, mov) * Math.sqrt(Math.sin(Math.PI * THREE.MathUtils.clamp(k.swing * 0.92, 0, 1))) : ground;     // (high through the step, straight down onto the heel)
+                if (_gv.y < lift) { _gv.y = lift; twoBoneIK(i ? B.ThighR : B.ThighL, i ? B.ShinR : B.ShinL, foot, _ikG.copy(_gv), sc); }
+            }
+        }
+    }
+
+    /** Her ankles in the frame the armature stands in (model metres): heights + how far forward. */
+    ankles(o) {
+        const B = this.bones, P = this.rig.parent;
+        if (!B.FootL || !B.FootR || !P) { o.lh = o.rh = 0; o.lz = o.rz = 0; return o; }
+        this.rig.updateMatrixWorld(true);
+        _gm.copy(P.matrixWorld).invert();
+        _gv.setFromMatrixPosition(B.FootL.matrixWorld).applyMatrix4(_gm); o.lh = _gv.y; o.lz = _gv.z;
+        _gv.setFromMatrixPosition(B.FootR.matrixWorld).applyMatrix4(_gm); o.rh = _gv.y; o.rz = _gv.z;
+        return o;
+    }
+
+    /** 🦶 The gait table for this model (see GAIT): played through once on this skeleton, then put back as it was. */
+    gait() {
+        const wc = this.walkA && this.walkA.getClip();
+        if (!wc || !this.runA || !this.idle || !this.bones.ThighL || !this.bones.ThighR || !this.bones.FootL) return null;
+        let G = GAIT.get(wc);
+        if (G) return G;
+        G = { rest: 0, leg: 0, walk: [], run: [] };
+        const acts = [this.idle, this.walkA, this.runA], wts = acts.map(a => a.getEffectiveWeight()), times = acts.map(a => a.time);
+        const keep = this.rig.position.clone(), keepZ = this.rig.rotation.z;
+        this.rig.position.copy(this.rigBase); this.rig.rotation.z = 0;
+        const only = a => { for (const x of acts) x.setEffectiveWeight(x === a ? 1 : 0); };
+        only(this.idle); this.idle.time = 0; this.mixer.update(0);
+        const a0 = this.ankles(_ank); G.rest = Math.min(a0.lh, a0.rh);
+        { const B = this.bones, P = this.rig.parent; _gm.copy(P.matrixWorld).invert();
+          const h = _gv.setFromMatrixPosition(B.ThighL.matrixWorld).applyMatrix4(_gm).clone(), k = new THREE.Vector3().setFromMatrixPosition(B.ShinL.matrixWorld).applyMatrix4(_gm), f = new THREE.Vector3().setFromMatrixPosition(B.FootL.matrixWorld).applyMatrix4(_gm);
+          G.leg = h.distanceTo(k) + k.distanceTo(f); }
+        const N = 40, S = [];
+        for (const [name, act] of [["walk", this.walkA], ["run", this.runA]]) {
+            only(act);
+            const d = act.getClip().duration;
+            for (const k of GAIT_KS) {
+                S.length = 0;
+                for (let i = 0; i < N; i++) {
+                    act.time = i / N * d; this.mixer.update(0);
+                    ampThigh(this.bones.ThighL, k); ampThigh(this.bones.ThighR, k);
+                    const a = this.ankles(_ank), drop = name === "walk" ? Math.min(a.lh, a.rh) - G.rest : 0;
+                    S.push([a.lh - drop, a.lz, a.rh - drop, a.rz]);
+                }
+                // the foot on the ground: the lower one, near the lowest it gets — how fast it goes back (m a cycle)
+                let lo = Infinity; for (const x of S) lo = Math.min(lo, x[0], x[2]);
+                let sum = 0, n = 0;
+                for (let i = 0; i < N; i++) {
+                    const p = S[(i + N - 1) % N], c = S[i], q = S[(i + 1) % N];
+                    for (const j of [0, 2]) {
+                        const o = 2 - j;
+                        const v = -(q[j + 1] - p[j + 1]) / (2 / N);
+                        if (c[j] <= c[o] && c[j] < lo + 0.03 && v > 0) { sum += v; n++; }
+                    }
+                }
+                G[name].push(Math.max(0.2, n ? sum / n : 1));
+                // (k = 1: WHEN the left foot is on the ground — the longest run of samples where it's the lower one, low,
+                //  and going back; the right foot is the same half a cycle on)
+                if (k === 1) {
+                    const dn = []; for (let i = 0; i < N; i++) { const p = S[(i + N - 1) % N], c = S[i], q = S[(i + 1) % N]; dn.push(c[0] <= c[2] + 0.004 && c[0] < lo + 0.04 && q[1] < p[1]); }
+                    let best = [0, 0];
+                    for (let i = 0; i < N; i++) { if (!dn[i] || dn[(i + N - 1) % N]) continue; let n2 = 0; while (n2 < N && dn[(i + n2) % N]) n2++; if (n2 > best[1]) best = [i, n2]; }
+                    // (a walk is on the ground more than half the time — the clip's own contact is too short and would float
+                    //  her between steps; a run keeps a moment in the air)
+                    const len = Math.max(best[1] / N, name === "walk" ? 0.56 : 0.3);
+                    G[name + "Win"] = [(best[0] / N - (len - best[1] / N) * 0.35 + 1) % 1, len];
+                }
+            }
+        }
+        acts.forEach((a, i) => { a.setEffectiveWeight(wts[i]); a.time = times[i]; });
+        this.mixer.update(0);
+        this.rig.position.copy(keep); this.rig.rotation.z = keepZ;
+        GAIT.set(wc, G);
+        return G;
     }
 
     /** The bones' pose after this update — what a socket turn is laid on (handOff stays the same every frame until the
