@@ -38,6 +38,26 @@ function voice(type) {
     else { tone(110, 0.35, "sine", 0.18, 0, 70); tone(95, 0.3, "sine", 0.14, 0.32, 65); }
 }
 
+// 💫 DAZED STARS (ci/lookpass2-raccoon): a bonked animal tumbles, lands on its FEET (the spin settles as it comes down — it
+// was caught belly-up on the road mid-tumble, reading as roadkill) and sits dazed under three little drawn stars circling
+// its head, then runs off. One shared star shape; the ring exists only while it's dazed.
+let STAR_GEO = null, STAR_MAT = null;
+function starRing(h) {
+    if (!STAR_GEO) {
+        const sh = new THREE.Shape();
+        for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.045 : 0.11; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }
+        STAR_GEO = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }).center();
+        STAR_MAT = new THREE.MeshBasicMaterial({ color: "#FFD54F" });
+    }
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(STAR_GEO, STAR_MAT); m.userData.a = i * Math.PI * 2 / 3; g.add(m); }
+    g.position.y = h;
+    return g;
+}
+function spinStars(g, t) {
+    for (const m of g.children) { const a = m.userData.a + t * 5.5; m.position.set(Math.cos(a) * 0.22, Math.sin(t * 9 + m.userData.a) * 0.03, Math.sin(a) * 0.22); m.rotation.y = -a; m.rotation.z = t * 6; }
+}
+
 /** One animal crossing at road distance s, from side (±1), at speed v (m/s). */
 function addAnimal(type, s, d, vx, opts = {}) {
     const sp = SPEC[type];
@@ -61,19 +81,28 @@ function addAnimal(type, s, d, vx, opts = {}) {
                 // tumbling through the air after a bonk (cartoon physics), then dazed, then off it runs
                 A.flyV.y -= 16 * dt;
                 holder.position.addScaledVector(A.flyV, dt);
-                inner.rotation.x += 9 * dt; inner.rotation.z += 5 * dt;
+                // (spinning on the way up; coming down, the spin settles to the nearest whole turn: feet first)
+                if (A.flyV.y < 0 && holder.position.y < 1.6) {
+                    const TAU = Math.PI * 2, e = Math.min(1, dt * 12);
+                    inner.rotation.x += (Math.round(inner.rotation.x / TAU) * TAU - inner.rotation.x) * e;
+                    inner.rotation.z += (Math.round(inner.rotation.z / TAU) * TAU - inner.rotation.z) * e;
+                } else { inner.rotation.x += 9 * dt; inner.rotation.z += 5 * dt; }
                 if (holder.position.y <= 0) {
                     holder.position.y = 0;
                     inner.rotation.set(0, 0, 0);
                     A.flyV = null; A.dazed = 1.6;
-                    bubble("💫", holder, { t: 1.6, y: 1.0 * sc });
+                    if (!A.stars) { const b = new THREE.Box3().setFromObject(inner); A.stars = starRing(Math.max(0.2, b.max.y / (holder.scale.y || 1)) + 0.06); holder.add(A.stars); }
                     const n = ctx.world.road.nearest(holder.position.x, holder.position.z, A.s);
                     A.s = n.s; A.d = n.d;
                     A.vx = (A.d > 0 ? 1 : -1) * SPEC[type].v[1] * 1.4;
                 }
                 return true;
             }
-            if (A.dazed > 0) { A.dazed -= dt; inner.rotation.z = Math.sin(A.t * 14) * 0.25; animate(A, 0, dt); return true; }
+            if (A.dazed > 0) {
+                A.dazed -= dt; inner.rotation.z = Math.sin(A.t * 14) * 0.25; animate(A, 0, dt);
+                if (A.stars) { spinStars(A.stars, A.t); if (A.dazed <= 0) { holder.remove(A.stars); A.stars = null; } }
+                return true;
+            }
             inner.rotation.z = 0;
             // the parade's last duckling trips halfway across
             if (A.trip === 1 && Math.abs(A.d) < 2.5) { A.trip = 2; A.tripT = 0; bubble("*trips*", holder, { t: 1.2, y: 0.9 }); }
