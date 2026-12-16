@@ -8,7 +8,7 @@ import { ctx, on, emit, css, MPH } from "../../core/ctx.js";
 import { registerModels, ensureModels, models, cloneWithColors, findNodes } from "../../models.js";
 import { LANES_OURS, LAP } from "../../world.js";
 import { save3d } from "../../core/save.js";
-import { bubbleOk, popSrc, bubbleSpot } from "../../hud.js";
+import { bubbleOk, popSrc, bubbleSpot, tailShift } from "../../hud.js";
 import * as A from "../../audio.js";
 
 export const ID = "roadevents";
@@ -163,7 +163,7 @@ css(ID, `
 .re-bub { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); background: #fff; color: var(--ink);
   font: 700 15px var(--font); padding: 6px 12px; border-radius: 16px; white-space: nowrap; max-width: 46vw; text-overflow: ellipsis; overflow: hidden;
   box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 4px 14px rgba(0,0,0,.18); transition: opacity .25s; will-change: transform; }
-.re-bub::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.re-bub::after { content: ""; position: absolute; left: calc(50% + var(--tx, 0px)); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
 .re-bub.pink { background: #FCE4EC; } .re-bub.pink::after { border-top-color: #FCE4EC; }
 .re-bub.gold { background: #FFF8E1; } .re-bub.gold::after { border-top-color: #FFF8E1; }
 .re-bub.red { background: #FFEBEE; color: #B71C1C; } .re-bub.red::after { border-top-color: #FFEBEE; }
@@ -239,6 +239,8 @@ export function updateBubbles(dt) {
         b.el.style.opacity = b.t > b.dur - 0.3 ? "0" : "1";
         // (ci/polish1: a spoken line keeps to the one safe area every world bubble does — hud.js › bubbleSpot; a ❗ mark is not a line)
         const bw = b.mark ? 0 : (b.bw || (b.bw = b.el.offsetWidth) || 0), sp = bw ? bubbleSpot(x, y, bw * sc, (b.bh || (b.bh = b.el.offsetHeight) || 30) * sc, 8) : { x, y };
+        // (ci/polish5: kept on screen beside its speaker, the tail still points at them — hud.js › tailShift, in the bubble's own px)
+        if (bw) { const tx = tailShift((x - sp.x) / sc, bw / 2); if (tx !== b.tx) { b.tx = tx; b.el.style.setProperty("--tx", tx + "px"); } }
         b.el.style.transform = `translate(${sp.x.toFixed(1)}px, ${sp.y.toFixed(1)}px) translate(-50%, ${b.mark ? "-50%" : "-100%"}) scale(${sc.toFixed(2)})`;
     }
 }

@@ -4,7 +4,7 @@
 // camera on foot, the wedding set's camera at the chuppah).
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
-import { bubbleOk, popSrc, bubbleSpot } from "../../hud.js";
+import { bubbleOk, popSrc, bubbleSpot, tailShift } from "../../hud.js";
 import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
@@ -13,7 +13,7 @@ css("foot-bubbles", `
 .fbub { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); max-width: min(260px, 60vw);
   background: #fff; color: var(--ink); border-radius: 16px; padding: 7px 12px; font: 600 15px var(--font); line-height: 1.25;
   text-align: center; white-space: pre-line; box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.18); }
-.fbub::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent;
+.fbub::after { content: ""; position: absolute; left: calc(50% + var(--tx, 0px)); bottom: -8px; margin-left: -8px; border: 8px solid transparent;
   border-bottom: 0; border-top-color: #fff; }
 .fbub.pink { background: #FFE4F1; } .fbub.pink::after { border-top-color: #FFE4F1; }
 .fbub.cop { background: #E3EAFF; } .fbub.cop::after { border-top-color: #E3EAFF; }
@@ -125,10 +125,13 @@ export function updateBubbles(dt, camera) {
         b.el.style.display = "";
         // (kept whole on the screen: a speaker near the edge of a phone held upright had half her line cut off — the
         //  bubble's own half-width, measured once it's shown; ci/sweep-phone)
-        const hw = b.hw || (b.hw = b.el.offsetWidth / 2) || 70, m = Math.min(hw + 8, W / 2);
+        //  (re-measured twice a second — ci/polish5: a first-frame size can be stale, a web font landing late — and the tail's
+        //  reach along the edge is measured from it)
+        if (!(clock - (b.mt || -9) < 0.5)) { b.mt = clock; b.hw = b.el.offsetWidth / 2; b.bh = b.el.offsetHeight; }
+        const hw = b.hw || 70, m = Math.min(hw + 8, W / 2);
         const x = Math.max(m, Math.min(W - m, (_v.x * 0.5 + 0.5) * W));
         // (never over the road sign at the top — ci/exitsign: a bubble under it is nudged down, the sign never moves; ci/cardoors)
-        const S = sign(), bh = b.bh || (b.bh = b.el.offsetHeight) || 40;
+        const S = sign(), bh = b.bh || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
         const sy = Math.max(60, top, (-_v.y * 0.5 + 0.5) * H);
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
@@ -136,6 +139,10 @@ export function updateBubbles(dt, camera) {
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
         const by = sp ? sp.y : sy, under = !!sp && by - bh > (-_v.y * 0.5 + 0.5) * H - 2;     // (its top below the speaker's point)
         if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
+        // (ci/polish5 — the tail points AT the speaker: a bubble kept on screen at a corner / an edge, or slid off the HUD,
+        //  sits beside them, so its tail slides along its edge to their point — never past the rounded corners)
+        const tx = tailShift((_v.x * 0.5 + 0.5) * W - (sp ? sp.x : x), hw);
+        if (tx !== b.tx) { b.tx = tx; b.el.style.setProperty("--tx", tx + "px"); }
         // (under: the tail is on the top edge, so the bubble sits a tail's height lower to keep it off the speaker)
         b.el.style.transform = `translate(${(sp ? sp.x : x).toFixed(1)}px, ${(by + (under ? 8 : 0)).toFixed(1)}px) translate(-50%, -100%)`;
     }

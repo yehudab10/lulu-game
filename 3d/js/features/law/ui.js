@@ -37,8 +37,9 @@ css("law", `
 #lawUI .law-bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: var(--ink); border-radius: 16px;
   padding: 8px 14px; font-weight: 700; font-size: 16px; max-width: 280px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2);
   white-space: normal; animation: lawPop .3s cubic-bezier(.2,1.6,.4,1); }
-#lawUI .law-bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+#lawUI .law-bubble::after { content: ""; position: absolute; left: calc(50% + var(--tx, 0px)); bottom: -9px; transform: translateX(-50%);
   border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; }
+#lawUI .law-bubble.under::after { bottom: auto; top: -9px; border-top: 0; border-bottom: 10px solid #fff; }
 #lawUI .law-bubble b { display: block; font-size: 11px; letter-spacing: .1em; opacity: .6; }
 #lawUI .law-toasts { position: absolute; left: 50%; top: 32%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 #lawUI .law-toast { font-weight: 700; font-size: 24px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.6); animation: toast 1.9s ease-out forwards; white-space: nowrap; }
@@ -256,15 +257,21 @@ export function updateBubbles(camera) {
         _v.project(camera);
         if (_v.z > 1 || _v.z < -1) { b.el.style.display = "none"; continue; }
         b.el.style.display = "";
-        const x = Math.max(90, Math.min(W - 90, (_v.x + 1) / 2 * W));
-        let y = Math.max(60, Math.min(Hh - 20, (1 - _v.y) / 2 * Hh));
+        // (ci/polish5: kept on screen by its OWN half-width — a fixed 90 px shoved a small "❓" well in from a corner, its
+        //  tail pointing at nobody)
+        const bw = b.el.offsetWidth || 0, bh = b.el.offsetHeight || 0, sx = (_v.x + 1) / 2 * W, sy = (1 - _v.y) / 2 * Hh, m = bw ? Math.min(bw / 2 + 8, W / 2) : 90;
+        const x = Math.max(m, Math.min(W - m, sx));
+        let y = Math.max(60, Math.min(Hh - 20, sy));
         // (ci/artpass2: a bubble never sits on the plaque / its bar / the header — it slides down under them)
-        const bw = b.el.offsetWidth || 0, bh = b.el.offsetHeight || 0;
         for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
         // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
         const sp = bw ? H.bubbleSpot(x, Math.min(Hh - 20, y), bw, bh, 9) : { x, y: Math.min(Hh - 20, y) };
+        // (the tail points AT the speaker: it slides along the edge toward them; pushed below them, it points up — foot/bubbles.js)
+        const under = !!bw && sp.y - bh > sy - 2, tx = H.tailShift(sx - sp.x, bw / 2);
+        if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
+        if (tx !== b.tx) { b.tx = tx; b.el.style.setProperty("--tx", tx + "px"); }
         b.el.style.left = sp.x + "px";
-        b.el.style.top = sp.y + "px";
+        b.el.style.top = (sp.y + (under ? 10 : 0)) + "px";
     }
 }
 
