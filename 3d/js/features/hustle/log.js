@@ -55,14 +55,14 @@ function html() {
         const d = JOBS[r.id] || { emoji: "💼" };
         return `<div class="hl-r ${r.r}">${icon(r.r === "pass" ? "check" : r.r === "fail" ? "close" : "back", { size: 16 })}<span class="hl-l">${esc(r.line)}</span>${r.pay ? chip("coin", "+" + r.pay) : ""}</div>`;
     }).join("") : `<div class="hl-empty">${icon("phone", { size: 18 })} No jobs yet</div>`;
-    return `<div class="hs-log"><h2>${icon("jobs", { size: 26 })} Side Jobs</h2>
+    return `<div class="hs-log"><h2>${icon("jobs", { size: 26 })} Side jobs</h2>
         <div class="grid">${cell(LOG.passed, "DONE", "check")}${cell(LOG.earned.toLocaleString(), "EARNED", "coin")}${cell(LOG.failed, "BOTCHED", "close")}</div>
         <div class="jobs">${jobs}</div>
         <div class="recent">${recent}</div></div>`;
 }
 export function openLog(from = "title") {
     const back = () => { if (from === "title" && ctx.state === "title") showTitle(true); else H.hideScreen(); };
-    H.showScreen(html(), [{ label: `⬅ Back ${glyph("back")}`, cls: "alt", action: back }], { onBack: back, wide: true, cls: "hs-logcard" });
+    H.showScreen(html(), [{ label: `‹ Back ${glyph("back")}`, cls: "alt", action: back }], { onBack: back, wide: true, cls: "hs-logcard" });
 }
 
 addMenuItem("title", {
