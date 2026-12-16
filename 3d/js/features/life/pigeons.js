@@ -31,23 +31,59 @@ export const PG = { key: "", flocks: [], live: [], scanT: 0, sx: 1e9, sz: 1e9, m
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 
 // ── the mesh: a plump low-poly pigeon, wings flap in the vertex shader ────
+// (ci/lookpass2-pigeons: it was ~26 flat triangles — the folded wings two flat plates sticking out, up close on a
+//  pavement it read as grey paper shards. Now a rounded body + head, a beak, a fanned tail, two-layer wings that fold
+//  flush along its sides, little pink legs, the iridescent neck band and the dark wing bars — tinted per bird by the
+//  instance colour. ~120 triangles a bird, still ONE instanced draw.)
 function pigeonGeometry() {
-    const P = [], W = [];
-    const tri = (a, b, c, wa = 0, wb = 0, wc = 0) => { P.push(...a, ...b, ...c); W.push(wa, wb, wc); };
-    // body: a fat diamond (nose / tail / top / belly / sides)
-    const nose = [0, 0.13, 0.17], tail = [0, 0.1, -0.2], top = [0, 0.2, 0.0], bot = [0, 0.0, 0.02], l = [-0.085, 0.1, 0.0], r = [0.085, 0.1, 0.0];
-    for (const [a, b] of [[top, l], [l, bot], [bot, r], [r, top]]) { tri(nose, a, b); tri(tail, b, a); }
-    // head: a little pyramid up front with a beak
-    const h0 = [0, 0.27, 0.15], hl = [-0.04, 0.18, 0.13], hr = [0.04, 0.18, 0.13], hf = [0, 0.2, 0.22], beak = [0, 0.215, 0.27];
-    tri(h0, hl, hf); tri(h0, hf, hr); tri(h0, hr, hl); tri(hf, hl, beak); tri(hf, beak, hr);
-    tri([0, 0.11, -0.16], [-0.07, 0.1, -0.3], [0.07, 0.1, -0.3]);                    // tail fan
-    for (const s of [-1, 1]) {                                                       // wings (aWing: 0 at the root → 1 at the tip)
-        const root0 = [s * 0.06, 0.15, 0.07], root1 = [s * 0.06, 0.15, -0.1], mid0 = [s * 0.22, 0.16, 0.04], mid1 = [s * 0.22, 0.16, -0.12], tip = [s * 0.36, 0.16, -0.1];
-        tri(root0, mid0, root1, 0.05, 0.55, 0.05); tri(root1, mid0, mid1, 0.05, 0.55, 0.55); tri(mid0, tip, mid1, 0.55, 1, 0.55);
+    const P = [], W = [], C = [];
+    const tri = (a, b, c, col, wa = 0, wb = 0, wc = 0) => { P.push(...a, ...b, ...c); W.push(wa, wb, wc); for (let k = 0; k < 3; k++) C.push(...(typeof col === "function" ? col([a, b, c][k]) : col)); };
+    // an ellipsoid (centre, radii), `rings` × `segs`, its colour by the vertex (fn) or flat
+    const blob = (cx, cy, cz, rx, ry, rz, rings, segs, col, tilt = 0) => {
+        const v = (i, j) => { const th = Math.PI * i / rings, ph = 2 * Math.PI * j / segs; let x = Math.sin(th) * Math.cos(ph) * rx, y = Math.cos(th) * ry, z = Math.sin(th) * Math.sin(ph) * rz;
+            const ct = Math.cos(tilt), st = Math.sin(tilt), y2 = y * ct - z * st, z2 = y * st + z * ct; return [cx + x, cy + y2, cz + z2]; };
+        for (let i = 0; i < rings; i++) for (let j = 0; j < segs; j++) {
+            const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1);
+            if (i > 0) tri(a, b, d, col); if (i < rings - 1) tri(b, c, d, col);
+        }
+    };
+    const GREY = [1, 1, 1], DARK = [0.62, 0.62, 0.66], BAR = [0.42, 0.42, 0.46], BEAK = [0.32, 0.3, 0.3], LEG = [1.55, 0.78, 0.78];
+    // the neck's sheen: a green-violet band where the head meets the body
+    const neck = q => (q[1] > 0.155 && q[2] > 0.05) ? [0.78, 1.08, 0.92] : (q[1] > 0.14 && q[2] > 0.02 ? [0.95, 0.85, 1.05] : GREY);
+    blob(0, 0.11, 0, 0.088, 0.082, 0.17, 5, 8, neck, -0.18);                          // the body, nose a little up
+    blob(0, 0.215, 0.135, 0.048, 0.05, 0.055, 4, 6, [0.88, 0.88, 0.92]);               // the head
+    const b0 = [0, 0.225, 0.178], b1 = [0.012, 0.21, 0.178], b2 = [-0.012, 0.21, 0.178], bt = [0, 0.208, 0.222];
+    tri(b0, b2, bt, BEAK); tri(b0, bt, b1, BEAK); tri(b1, bt, b2, BEAK);
+    // eyes: two dark specks
+    for (const sx of [-1, 1]) { const e0 = [sx * 0.047, 0.232, 0.15], e1 = [sx * 0.047, 0.222, 0.158], e2 = [sx * 0.047, 0.222, 0.142]; tri(e0, sx > 0 ? e1 : e2, sx > 0 ? e2 : e1, [0.15, 0.12, 0.12]); }
+    // the tail: a fanned wedge with a dark tip band
+    const tl0 = [-0.04, 0.115, -0.14], tr0 = [0.04, 0.115, -0.14], tl1 = [-0.075, 0.1, -0.3], tr1 = [0.075, 0.1, -0.3], tlu = [-0.04, 0.095, -0.14], tru = [0.04, 0.095, -0.14];
+    const tailCol = q => q[2] < -0.255 ? BAR : DARK;
+    tri(tl0, tl1, tr1, tailCol); tri(tl0, tr1, tr0, tailCol); tri(tlu, tr1, tl1, tailCol); tri(tlu, tru, tr1, tailCol);
+    // legs: little pink prisms
+    for (const sx of [-1, 1]) {
+        const x = sx * 0.032, a = [x - 0.008, 0.045, 0.01], b = [x + 0.008, 0.045, 0.01], c = [x, 0.045, -0.006], f = [x, 0.0, 0.02];
+        tri(a, f, b, LEG); tri(b, f, c, LEG); tri(c, f, a, LEG);
+    }
+    // wings (aWing: 0 at the root → 1 at the tip) — two layers 1.4 cm apart, closed at the edges: not a paper plate
+    for (const s of [-1, 1]) {
+        const T = 0.007, up = q => [q[0], q[1] + T, q[2]], dn = q => [q[0], q[1] - T, q[2]];
+        const root0 = [s * 0.07, 0.165, 0.08], root1 = [s * 0.07, 0.16, -0.11], mid0 = [s * 0.22, 0.17, 0.04], mid1 = [s * 0.22, 0.165, -0.13], tip = [s * 0.36, 0.165, -0.11];
+        const wc = q => { const t = Math.abs(q[0]); return t > 0.29 ? BAR : (t > 0.12 && t < 0.2 ? DARK : GREY); };
+        const L = [[root0, mid0, root1, 0.05, 0.55, 0.05], [root1, mid0, mid1, 0.05, 0.55, 0.55], [mid0, tip, mid1, 0.55, 1, 0.55]];
+        for (const [a, b, c, wa, wb, wc2] of L) {
+            if (s > 0) { tri(up(a), up(b), up(c), wc, wa, wb, wc2); tri(dn(a), dn(c), dn(b), wc, wa, wc2, wb); }
+            else { tri(up(a), up(c), up(b), wc, wa, wc2, wb); tri(dn(a), dn(b), dn(c), wc, wa, wb, wc2); }
+        }
+        // the leading + trailing edges (closed)
+        for (const [a, b, wa, wb] of [[root0, mid0, 0.05, 0.55], [mid0, tip, 0.55, 1], [tip, mid1, 1, 0.55], [mid1, root1, 0.55, 0.05]]) {
+            tri(up(a), dn(a), up(b), wc, wa, wa, wb); tri(dn(a), dn(b), up(b), wc, wa, wb, wb);
+        }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute("aWing", new THREE.Float32BufferAttribute(W, 1));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
     g.computeVertexNormals();
     return g;
 }
@@ -56,15 +92,15 @@ function ensureMesh() {
     const g = pigeonGeometry();
     PG.flap = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("iFlap", PG.flap);
-    const mat = new THREE.MeshLambertMaterial({ color: "#ffffff", side: THREE.DoubleSide, flatShading: true });
+    const mat = new THREE.MeshLambertMaterial({ color: "#ffffff", side: THREE.DoubleSide, flatShading: true, vertexColors: true });
     mat.onBeforeCompile = sh => {
         sh.uniforms.uTime = PG.uTime;
         sh.vertexShader = "attribute float aWing; attribute vec3 iFlap; uniform float uTime;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
             float wing = step(0.02, aWing);
-            transformed.x *= mix(1.0, 0.3, iFlap.z * wing);
+            transformed.x *= mix(1.0, 0.25, iFlap.z * wing);      // (folded: the tips just past the body's sides)
             transformed.y += aWing * (sin(uTime * 24.0 + iFlap.y) * 0.3 * iFlap.x - iFlap.z * 0.03);`);
     };
-    mat.customProgramCacheKey = () => "lifePigeon";
+    mat.customProgramCacheKey = () => "lifePigeon2";
     PG.mesh = new THREE.InstancedMesh(g, mat, MAX);
     PG.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     PG.mesh.frustumCulled = false; PG.mesh.castShadow = false;
