@@ -48,11 +48,12 @@ addApp({
         const tall = side ? Math.max(140, Math.min(w * 0.82, (el.clientHeight || 0) - 16)) : w * 0.82;
         cv.width = Math.round(w * dpr); cv.height = Math.round(tall * dpr); cv.__u = dpr;
         const paint = () => {
-            if (PINS.drawTown(cv)) return;
-            drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv);
-            // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS)
+            // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS; ci/lookpass: on a town's map too)
             const old = cv.parentNode && cv.parentNode.querySelector(".lp-here"); if (old) old.remove();
-            if (LAYOUT.me) cv.insertAdjacentHTML("afterend", `<i class="lp-here" style="left:${(LAYOUT.me.x / cv.width * 100).toFixed(2)}%;top:${(LAYOUT.me.y / cv.height * 100).toFixed(2)}%"></i>`);
+            let at = null;
+            if (PINS.drawTown(cv)) at = PINS.TOWN_ME;
+            else { drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv); at = LAYOUT.me; }
+            if (at) cv.insertAdjacentHTML("afterend", `<i class="lp-here" style="left:${(at.x / cv.width * 100).toFixed(2)}%;top:${(at.y / cv.height * 100).toFixed(2)}%"></i>`);
         };
         paint();
         // (the first open can draw before the chips' Fredoka weight / the drawn icons have decoded: once they have, draw again)
