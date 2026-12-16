@@ -150,7 +150,9 @@ module.exports = {
     //       person, at every ✋ hot-spot: the camera in the room, she's seen, nothing between, nothing filling the screen ──
     const room = expr => g(`(() => { const r = window.__interiors && window.__interiors.room; if (!r) return null; return ${expr}; })()`);
     const camIn = () => room(`(() => { const cam = r.set.camera, B = r.bounds, Lp = r.lulu.obj.position, v = Lp.clone().setY(1).project(cam);
-        return { in: cam.position.x > B.x0 - 0.7 && cam.position.x < B.x1 + 0.7 && cam.position.z > B.z0 - 0.7 && cam.position.z < B.z1 + 0.7,
+        // (a room with a cut-away side — def.cam.open, Ima's + every house since ci/lookpass3 — lets the lens stand back past it)
+        const O = (r.def.cam && r.def.cam.open) || {};
+        return { in: cam.position.x > B.x0 - 0.7 - (O.x0 || 0) && cam.position.x < B.x1 + 0.7 + (O.x1 || 0) && cam.position.z > B.z0 - 0.7 - (O.z0 || 0) && cam.position.z < B.z1 + 0.7 + (O.z1 || 0),
           seen: Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1, wall: r.debugBlocked ? r.debugBlocked() : "",
           behind: (() => { const f = { x: Math.sin(r.lulu.obj.rotation.y), z: Math.cos(r.lulu.obj.rotation.y) }, dx = Lp.x - cam.position.x, dz = Lp.z - cam.position.z, L = Math.hypot(dx, dz) || 1; return +((dx * f.x + dz * f.z) / L).toFixed(2); })(),
           into: (() => { const f = { x: Math.sin(r.lulu.obj.rotation.y), z: Math.cos(r.lulu.obj.rotation.y) }, dx = (B.x0 + B.x1) / 2 - Lp.x, dz = (B.z0 + B.z1) / 2 - Lp.z, L = Math.hypot(dx, dz) || 1; return +((dx * f.x + dz * f.z) / L).toFixed(2); })() }; })()`);

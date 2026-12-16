@@ -451,6 +451,11 @@ const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0, swing: 
 //  the climb is capped: never a top-down at speed.
 const SWING_TRY = [0.6, -0.6, 1.0, -1.0, 1.4, -1.4, 1.85, -1.85], SWING_SLOW = 3, SWING_EVERY = 0.25;
 const MOVE_LIFT = 1.6, MOVE_RISE = 0.35;
+// (ci/polish6-carcam: driving off with the lens swung round, the look stayed 4 m AHEAD along the swung line — upright, the
+//  car broadside close up slid half out of the picture as the swing unwound. While the swing is big the look is drawn onto
+//  the car itself (SWING_AIM rad = all of it). Unwinding faster is no cure: the lens comes back behind her while the garage
+//  still is, and the wall pulls it in close and high)
+const SWING_AIM = 0.6;
 /** The chase lens's swing round the car this frame (rad), from the walls the clip knows (cam.carClip). */
 function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
     const fn = cam.carClip, car = ctx.car;
@@ -632,7 +637,7 @@ function updateCamera(dt) {
     carClip(snapped, dt);
     if (shake > 0) camera.position.add(_w.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake * 0.6, (Math.random() - 0.5) * shake));
     camera.position.y += car.bump * 0.6;
-    const ahead = U ? U.ahead : 4;
+    const ahead = (U ? U.ahead : 4) * (1 - Math.min(1, Math.abs(CAR.swing) / SWING_AIM));      // (swung round: look at the car)
     _w.set(car.pos.x + Math.sin(yaw) * ahead, cfg.look + (U ? U.look : 0), car.pos.z + Math.cos(yaw) * ahead);
     if (CAR.rise > 0) { const a = CAR.rise, bk = portrait ? -0.6 : -1.8; _w.set(_w.x + (car.pos.x + Math.sin(yaw) * bk - _w.x) * a, _w.y + (0.55 - _w.y) * a, _w.z + (car.pos.z + Math.cos(yaw) * bk - _w.z) * a); }     // (held in by a wall: look down onto the car — ci/camfix2)
     camera.lookAt(_w);
