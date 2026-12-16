@@ -5296,6 +5296,19 @@ quitYes / quitSaid`. Aunt Frumie's text (`mafia.js › frumie`, `f.careers.n.fru
 / entering a town. Charges RACKETEERING (CARTOON) + EXTORTION OF A BAKERY (weight 3, their court lines) in `index.js`.
 Drawn: `uniforms.js › career_mafia` (shades, the chain with a herring charm, the zip, the sleeve stripes). 0 messages:
 friends see her tracksuit (her outfit) and the shopkeeper as the call's puppet, like every round.
+**The farmer's leftovers** (plan §6.10; `SWITCH.farmx`; test `careersfarm2`). `tractor.js`: farm/build.js's `SCENERY` (the
+one hook added there: `tractor()` → false while careers draws its own, `tractorAt` its spot) — careers builds the same tractor
+as `models.farm_tractor` (a Group: body, seat, stack, `Wheel_RL/RR/FL/FR` groups, `Paint` material) and parks a clone in the
+farm's LIVE copy; a foot spot (farmer only) → `ctx.foot.drive({ key: "farm_tractor", handling: TR.handling })`; the parked
+one hides while `ctx.foot.vehicle.kind` is the tractor (on it or left parked); `hud`: on the highway's lanes (not a town,
+|d| < 8.5, not at the farm) for `TR.citeAfter` s → `cite()` once a ride (`wallet.spend`, never below 0). `crows.js` + the
+pure rule `farming.js › CROWS / crowDay / crowBeds / crowsGo` (a bed's `k` = pecks, cleaned; `harvest` takes them off;
+`F.crow` = the day's settled beds): one flock at a time in the farmer's group (`farmDebug.W.G`), in → peck → out; within
+`CROWS.scare` m = scared, `peckAfter` s = a peck. `market.js`: `open()` (Sunday 8–15 by `ctx.worldDate`; `MK.force` for
+tests), five `STALLS` on the town's `parkLot` spot (its `ux/nx` axes), stallholders by `spawnPerson`, one foot spot for the
+nearest stall front; `sellHere()` → `farming.sell(…, MK.mult)` + `payCareer` (the same cap). 0 messages: the market is on
+the world clock; the tractor is her car shell; the crows are hers.
+
 ### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
 
 Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).

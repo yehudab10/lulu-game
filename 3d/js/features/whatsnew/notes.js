@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "careers-farm-tractor", date: "2026-12-16", kind: "small", emoji: "🚜", title: "Tractor, crows, Sunday market",
+        text: "Farmers can drive Yankel's old tractor (slowly!), shoo crows off their beds, and sell at Midwood's Sunday market for a better price." },
     { id: "careers-shpilkis", date: "2026-12-16", kind: "big", emoji: "🐟", title: "The Shpilkis family",
         text: "Done eight jobs for the Fixer? A herring shop in Midwood has a back room. Wear the tracksuit, do the rounds, don't touch the rugelach." },
     { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",
