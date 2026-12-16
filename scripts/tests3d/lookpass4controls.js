@@ -8,7 +8,7 @@ module.exports = {
   name: "lookpass4controls",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&randomCalls=0",
+  query: "&enable=all&randomCalls=0",
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game;
@@ -33,6 +33,23 @@ module.exports = {
       t.check(`${w}×${h} keyboard tab too (${JSON.stringify(k)})`, !!k && k.tab === "keyboard" && k.groups === 3 && !k.tall.length && k.over <= 1);
       await t.shot(`keys-${w}x${h}`);
       await t.tap(1); await t.frames(6);
+    }
+    // the drawing is the REAL layout: every drawn button within 3 % of the screen of where the game puts it (upright + sideways,
+    // driving + on foot) — a layout change that forgets the drawing fails here
+    const ID = { STEER: "stickBase", WALK: "stickBase", NITRO: "tBoost", HONK: "tHonk", CAM: "tCam", REVERSE: "tBrake", GAS: "tGas", HAND: "tx_foot_hand", EMOTE: "tx_partyChat", ROLL: "tRoll", JUMP: "tJump" };
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
+    if (await g(`ctx.foot.active`)) await g(`(ctx.foot.end("test"), L3.setState("playing"), true)`);
+    for (const mode of ["drive", "foot"]) {
+      if (mode === "foot") { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 8000); }
+      for (const [shape, w, h] of [["up", 390, 844], ["side", 844, 390]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`); await t.frames(20);
+        const off = await t.L(`import("./js/core/screens.js").then(m => { const ID = ${JSON.stringify(ID)}, bad = [];
+          for (const [k, x, y, w, h, name] of m.TOUCH_AT[${JSON.stringify(shape)}][${JSON.stringify(mode)}]) { const e = document.getElementById(ID[name]); if (!e || !e.checkVisibility()) { bad.push(name + ": not on screen"); continue; }
+            const r = e.getBoundingClientRect(), W = innerWidth, H = innerHeight, d = Math.max(Math.abs(r.left / W - x), Math.abs(r.top / H - y), Math.abs(r.width / W - w), Math.abs(r.height / H - h));
+            if (d > 0.03) bad.push(name + " off by " + d.toFixed(3)); } return bad; })`);
+        t.check(`the drawn ${mode === "drive" ? "driving" : "on-foot"} layout (${shape}) is where the real buttons are (${JSON.stringify(off)})`, off.length === 0);
+      }
     }
     const html = await t.L(`import("./js/core/screens.js").then(m => m.controlsHtml())`);
     t.check("the long notes stay as hidden text (carjack, Ride trick, Bail out, Jump, Look around, the phone)", /carjack/.test(html) && /Ride trick/.test(html) && /Bail out/.test(html) && /Jump/.test(html) && /Look around/.test(html) && /Lulu's phone/.test(html));

@@ -351,32 +351,51 @@ export function controlsHtml(dev = "pad") {
     return `<div class="ctl4" data-dev="${dev}">${groupedRows().map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
         <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a] || "—"}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
 }
-/** The touch screen's two layouts, drawn (the real controls' colours + words). */
+/** The touch screen's two layouts, drawn from where the real buttons sit (measured from the game, as fractions of the
+ *  screen — keep in step with style3d.css's touch layout: polish6 put NITRO / HONK / CAM in a column beside the brake on a
+ *  phone on its side). The phone is drawn the way she's holding it: upright or on its side. */
+export const TOUCH_AT = {
+    up: {
+        drive: [["stick", 0.062, 0.794, 0.385, 0.178, "STEER"], ["pill", 0.062, 0.678, 0.159, 0.062, "NITRO"], ["pill", 0.8, 0.668, 0.159, 0.062, "HONK"], ["pill", 0.8, 0.742, 0.159, 0.062, "CAM"],
+            ["pedal", 0.462, 0.839, 0.236, 0.142, "REVERSE", "#FB8C00"], ["pedal", 0.723, 0.815, 0.236, 0.166, "GAS", "#43A047"]],
+        foot: [["stick", 0.062, 0.794, 0.385, 0.178, "WALK"], ["round", 0.708, 0.661, 0.246, 0.114, "HAND", "#43A047"], ["pill", 0.795, 0.787, 0.159, 0.062, "EMOTE"],
+            ["round", 0.523, 0.893, 0.164, 0.076, "ROLL", "#00897B"], ["round", 0.718, 0.865, 0.236, 0.109, "JUMP", "#E91E63"]],
+    },
+    side: {
+        drive: [["stick", 0.028, 0.61, 0.152, 0.328, "STEER"], ["pill", 0.717, 0.579, 0.052, 0.113, "NITRO"], ["pill", 0.717, 0.713, 0.052, 0.113, "HONK"], ["pill", 0.717, 0.846, 0.052, 0.113, "CAM"],
+            ["pedal", 0.779, 0.713, 0.096, 0.246, "REVERSE", "#FB8C00"], ["pedal", 0.885, 0.677, 0.096, 0.282, "GAS", "#43A047"]],
+        foot: [["stick", 0.028, 0.61, 0.152, 0.328, "WALK"], ["round", 0.588, 0.697, 0.114, 0.246, "HAND", "#43A047"], ["pill", 0.713, 0.831, 0.052, 0.113, "EMOTE"],
+            ["round", 0.78, 0.769, 0.076, 0.164, "ROLL", "#00897B"], ["round", 0.87, 0.708, 0.109, 0.236, "JUMP", "#E91E63"]],
+    },
+};
 function touchHtml() {
-    const W = 300, H = 150;
-    const phone = (title, body) => `<figure class="ctl-ph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">
-        <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="18" fill="#7FC8F8" stroke="#2b1b2e" stroke-width="3"/>
-        <path d="M5 92 L${W - 5} 92 L${W - 5} ${H - 18} Q${W - 5} ${H - 5} ${W - 18} ${H - 5} L18 ${H - 5} Q5 ${H - 5} 5 ${H - 18} Z" fill="#8BC34A" opacity=".55"/>
-        <g fill="#fff" stroke="#2b1b2e" stroke-width="1.5"><rect x="14" y="12" width="40" height="13" rx="6.5"/><rect x="58" y="12" width="30" height="13" rx="6.5"/><rect x="${W - 34}" y="10" width="20" height="18" rx="6"/></g>
-        <g fill="#E91E63"><circle cx="22" cy="18.5" r="3"/><circle cx="31" cy="18.5" r="3"/><circle cx="40" cy="18.5" r="3"/></g><circle cx="65" cy="18.5" r="3.4" fill="#F6C344"/>
-        ${body}</svg><figcaption>${title}</figcaption></figure>`;
-    const lab = (x, y, t, c = "#fff") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="9" font-weight="800" fill="${c}" letter-spacing=".04em">${t}</text>`;
-    const btn = (x, y, r, fill, t) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#2b1b2e" stroke-width="2"/>${lab(x, y + 3, t)}`;
-    const stick = (t) => `<circle cx="44" cy="106" r="28" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="106" r="12" fill="#FF8FBF" stroke="#2b1b2e" stroke-width="2"/>${lab(44, 145, t, "#2b1b2e")}`;
-    const car = `<path d="M128 112 q22 -26 44 0 l4 10 h-52 z" fill="#E91E63" stroke="#2b1b2e" stroke-width="2"/><circle cx="136" cy="123" r="5" fill="#2b1b2e"/><circle cx="164" cy="123" r="5" fill="#2b1b2e"/>`;
-    const girl = `<circle cx="150" cy="96" r="7" fill="#8D5524" stroke="#2b1b2e" stroke-width="2"/><path d="M142 104 h16 l3 22 h-22 z" fill="#4FC3F7" stroke="#2b1b2e" stroke-width="2"/>`;
-    const drive = phone("Driving", car + stick("STEER")
-        + `<rect x="${W - 58}" y="86" width="44" height="52" rx="12" fill="#43A047" stroke="#2b1b2e" stroke-width="2"/>${lab(W - 36, 116, "GAS")}`
-        + `<rect x="${W - 106}" y="98" width="42" height="40" rx="12" fill="#FB8C00" stroke="#2b1b2e" stroke-width="2"/>${lab(W - 85, 121, "REVERSE")}`
-        + btn(W - 28, 46, 13, "#5d4a60", "CAM") + btn(W - 62, 52, 13, "#5d4a60", "HONK") + btn(W - 96, 58, 13, "#5d4a60", "NITRO"));
-    const foot = phone("On foot", girl + stick("WALK")
-        + btn(W - 34, 114, 20, "#E91E63", "JUMP") + btn(W - 78, 124, 14, "#00897B", "ROLL") + btn(W - 36, 68, 18, "#43A047", "HAND") + btn(W - 80, 80, 16, "#5d4a60", "EMOTE"));
-    return `<div class="ctl-touch">${drive}${foot}</div>
+    const side = innerWidth > innerHeight, at = TOUCH_AT[side ? "side" : "up"];
+    const W = side ? 320 : 160, H = side ? 160 : 320, R = 16;
+    const lab = (x, y, t, size, c = "#fff") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size.toFixed(1)}" font-weight="800" fill="${c}" letter-spacing=".02em">${t}</text>`;
+    const item = ([k, fx, fy, fw, fh, t, col]) => {
+        const x = fx * W, y = fy * H, w = fw * W, h = fh * H, cx = x + w / 2, cy = y + h / 2, fs = Math.max(5.5, Math.min(9, w / (t.length * 0.68), h * 0.42));
+        if (k === "stick") { const r = Math.min(w, h) / 2; return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#FF8FBF" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, y + h + 6, t, 6.5, "#2b1b2e")}`; }
+        if (k === "round") { const r = Math.min(w, h) / 2; return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, cy, t, Math.min(fs, r * 0.62))}`; }
+        if (k === "pedal") return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.22}" fill="${col}" stroke="#2b1b2e" stroke-width="1.6"/>${lab(cx, cy, t, fs)}`;
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * 0.45}" fill="#5d4a60" stroke="#2b1b2e" stroke-width="1.4"/>${lab(cx, cy, t, fs)}`;
+    };
+    const top = `<g fill="#fff" stroke="#2b1b2e" stroke-width="1.2"><rect x="${W * 0.05}" y="${H * 0.03}" width="${W * 0.2}" height="${H * 0.05 * (side ? 1.4 : 1)}" rx="5"/><rect x="${W - W * 0.11}" y="${H * 0.03}" width="${W * 0.07}" height="${H * 0.06 * (side ? 1.4 : 1)}" rx="4"/></g>`;
+    const phone = (title, list, subject) => `<figure class="ctl-ph ${side ? "side" : "up"}"><svg viewBox="-3 -3 ${W + 6} ${H + 6}" role="img" aria-label="${title}">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="${R}" fill="#7FC8F8" stroke="#2b1b2e" stroke-width="3"/>
+        <path d="M0 ${H * 0.55} L${W} ${H * 0.55} L${W} ${H - R} Q${W} ${H} ${W - R} ${H} L${R} ${H} Q0 ${H} 0 ${H - R} Z" fill="#8BC34A" opacity=".55"/>
+        ${top}${subject(W / 2, H * (side ? 0.5 : 0.52))}${list.map(item).join("")}</svg><figcaption>${title}</figcaption></figure>`;
+    const s = side ? 1 : 0.8;
+    const car = (x, y) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 8 q22 -26 44 0 l4 10 h-52 z" fill="#E91E63" stroke="#2b1b2e" stroke-width="2"/><circle cx="-14" cy="19" r="5" fill="#2b1b2e"/><circle cx="14" cy="19" r="5" fill="#2b1b2e"/></g>`;
+    const girl = (x, y) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-10" r="7" fill="#8D5524" stroke="#2b1b2e" stroke-width="2"/><path d="M-8 -2 h16 l4 22 h-24 z" fill="#283593" stroke="#2b1b2e" stroke-width="2"/><path d="M-8 -2 h16 v9 h-16 z" fill="#4FC3F7" stroke="#2b1b2e" stroke-width="2"/></g>`;
+    return `<div class="ctl-touch ${side ? "side" : "up"}">${phone("Driving", at.drive, car)}${phone("On foot", at.foot, girl)}</div>
         <ul class="ctl-tips"><li>${icon("hand")}<span>Drag on the picture to look around</span></li><li>${icon("phone")}<span>Your phone is top right</span></li></ul>`;
 }
+let ctlBack = null;
+addEventListener("resize", () => { if (ctlBack && ctlTab === "touch" && H.screenOpen() && H.screenCard().classList.contains("controls-card")) showControls(ctlBack); });
 let ctlTab = null;
 const CTL_TABS = [["touch", "Touch", "hand"], ["pad", "Controller", "pad"], ["keyboard", "Keyboard", "text"]];
 export function showControls(back) {
+    ctlBack = back;
     if (!ctlTab) ctlTab = input.device === "touch" ? "touch" : input.device === "gamepad" || input.padConnected ? "pad" : "keyboard";
     const tabs = `<div class="ctl-tabs" role="tablist">${CTL_TABS.map(([id, name, ic]) => `<button class="ctl-tab nav${id === ctlTab ? " on" : ""}" id="ctlTab_${id}" data-ct="${id}" role="tab">${icon(ic)}<span>${name}</span></button>`).join("")}</div>`;
     const body = ctlTab === "touch" ? touchHtml() : controlsHtml(ctlTab);
@@ -404,13 +423,13 @@ css("controls-lp4", `
 .ctl-r { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; font-weight: 600; line-height: 1.15; }
 .ctl-r .glyph { flex: none; min-width: 34px; height: 26px; font-size: 12.5px; }
 .ctl-t { min-width: 0; overflow-wrap: anywhere; }
-.ctl-touch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ctl-touch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ctl-touch.up { max-width: 340px; margin: 0 auto; }
 .ctl-ph { margin: 0; text-align: center; } .ctl-ph svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 0 rgba(43, 27, 46, .12)); }
 .ctl-ph figcaption { font-weight: 800; font-size: 14px; margin-top: 4px; }
 .ctl-tips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; font-weight: 600; color: #6d5a70; }
 .ctl-tips li { display: inline-flex; align-items: center; gap: 6px; } .ctl-tips .ic { width: 18px; height: 18px; }
 .ctl-menus { text-align: center; font-size: 13px; color: #6d5a70; margin: 10px 0 0; }
-@media (max-width: 600px) { .ctl4 { grid-template-columns: 1fr; } .ctl-touch { grid-template-columns: 1fr; } .ctl-tab span { font-size: 14px; } }
+@media (max-width: 600px) { .ctl4 { grid-template-columns: 1fr; } .ctl-tab span { font-size: 14px; } }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { #screenCard.controls-card h2 { font-size: 22px; margin: 0; } .ctl-tabs { margin: 4px 0 6px; } .ctl-tab { min-height: 40px; }
   .ctl-r { font-size: 13px; min-height: 24px; } .ctl-r .glyph { height: 22px; min-width: 30px; } .ctl-g { padding: 6px 8px 8px; } .ctl-ph svg { max-height: 150px; } .ctl-tips { margin-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .ctl-body { animation: none; } }
