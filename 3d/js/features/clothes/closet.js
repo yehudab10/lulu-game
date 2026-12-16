@@ -13,6 +13,7 @@ import { SLOTS, LULU, pieceById, BASE, OWN } from "./data.js";
 import { S, current, owns, wear, dress, clean } from "./wear.js";
 import { changeAnim, mirrorOn, walkPath } from "./stage.js";
 import { tagOf as limitedTag } from "./limited.js";
+import { garment } from "./art.js";
 
 export const MAX_LOOKS = 3;
 const W = 1.05, D = 0.55, H = 2.05;
@@ -79,7 +80,7 @@ async function openCloset(rt) {
         const own = OWN.map(pieceById).find(p => p.slot === sl.id);
         if (own) {
             // her own piece is always there (the original look) — wearing it = no shop piece in that slot
-            tiles.push({ id: own.id, dot: own.color, name: own.name, desc: () => `<b>${own.brand}</b> · ${own.line}`, state: () => "owned",
+            tiles.push({ id: own.id, dot: own.color, icon: garment(own), name: own.name, desc: () => `<b>${own.brand}</b> · ${own.line}`, state: () => "owned",
                 tag: () => (!look[sl.id] || look[sl.id] === own.id ? "On" : "Mine"), act: () => { delete look[sl.id]; preview(); } });
         } else if (mine.length) {
             tiles.push({ id: "plain:" + sl.id, icon: sl.icon, name: sl.id === "outer" ? "No coat" : "No extra",
@@ -88,7 +89,7 @@ async function openCloset(rt) {
         }
         for (const p of mine) {
             const lt = () => limitedTag(p.id);          // (👜 a numbered piece: "No. 17 of 50")
-            tiles.push({ id: p.id, dot: p.color, name: p.name, desc: () => `<b>${p.brand}</b> · ${lt() ? `<b>${lt().line}</b> ` : ""}${p.line}`, state: () => "owned",
+            tiles.push({ id: p.id, dot: p.color, icon: garment(p), name: p.name, desc: () => `<b>${p.brand}</b> · ${lt() ? `<b>${lt().line}</b> ` : ""}${p.line}`, state: () => "owned",
                 tag: () => (look[sl.id] === p.id ? "On" : lt() ? lt().tag : ""), act: () => { look[sl.id] = p.id; preview(); } });
         }
     }

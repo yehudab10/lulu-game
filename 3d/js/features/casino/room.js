@@ -13,6 +13,8 @@ import { canvasPlane, drawLines } from "../interiors/fx.js";
 import { NAME, FULL, MACHINES, MACHINE_IDS, CAST, LINES } from "./data.js";
 import { drawSymbol } from "./art.js";
 import { TRACK } from "../../score.js";
+import { bagelBuild } from "./bagel.js";
+import { wheelBuild } from "./wheel.js";
 
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
@@ -39,7 +41,7 @@ function roomKit() {
 }
 models.casino_roomkit = models.casino_roomkit || roomKit();
 
-function kit(rt) {
+export function kit(rt) {
     const groups = new Map();
     const api = {
         box(w, h, d, color, x, y, z, o = {}) {
@@ -317,6 +319,10 @@ function build(rt) {
     col("cart", 6.8, 7.6, 2.0, 3.2);
     K.box(0.9, 1.1, 0.6, "#3A1F5C", 3.6, 0.55, 5.2).box(1.0, 0.06, 0.7, "#E0B23A", 3.6, 1.12, 5.2);
     col("podium", 3.1, 4.1, 4.9, 5.5);
+    // 🥯 the parody corner (back right, past the craps table): Bagel Drop's two cabinets (bagel.js)
+    bagelBuild(rt, K, col);
+    // 🎡 …and the back-left one, past Dovi's table: the Wheel of Kugel on the wall, Yanky beside it (wheel.js)
+    wheelBuild(rt, K, col);
     K.finish();
     wallpaper(rt);
     // the people
