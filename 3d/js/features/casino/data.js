@@ -155,7 +155,7 @@ export const LINES = {
     ],
     host: [
         "Having fun? Fun is free. Everything else is a little extra.",
-        "Roulette opens soon. I've been saying that since Sukkos.",
+        "Try the Wheel of Kugel. Yanky spins it himself. He insists.",
     ],
     tables: "BLACKJACK · ROULETTE · CRAPS · HOLD'EM",
     bj: {
