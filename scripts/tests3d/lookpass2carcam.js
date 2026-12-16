@@ -32,7 +32,7 @@ module.exports = {
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
     await t.click(/PLAY/);
     if (!await t.until(`/footRun|playing/.test(__lulu3d.state)`, "PLAY → in the game", 60000)) return;
-    await g(`(ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), ctx.G.invT = 999, true)`);
+    await g(`(ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), true)`);
     await g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     const out = {};
     // ── 1. home: into her car in the driveway ──
