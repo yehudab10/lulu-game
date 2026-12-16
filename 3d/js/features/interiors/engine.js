@@ -184,6 +184,10 @@ function roomKeys(def) {
     return { s2, luluKey, all: [def.model, "interiorsProps", luluKey, ...(def.models || [])] };
 }
 
+/** 🚪 THE ENTRY SHOT (ci/lookpass5-door): from the street, the room opens on her walking in — a front three-quarter
+ *  view (off: radians off straight-on), held `hold` s, then `t` s round to behind her. ?entryshot=0 = before. */
+const ENTRY = { off: 0.75, hold: 0.45, t: 1.1, pitch: 0.24,
+    on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("entryshot") !== "0" };
 function enterInterior(def, opts) {
     if (cur) { console.warn("[interiors] already inside", cur.def.id); return false; }
     cur = new Room(def, opts || {});
@@ -191,15 +195,19 @@ function enterInterior(def, opts) {
     // ci/doors stage 2: she WALKED into the doorway (features/foot walkIn) and the room is built-ready → no fade at all:
     // the swap happens on this frame, the free camera carried over (same pitch; behind her, as she faces in)
     if (ctx.foot && ctx.foot.walkingIn && ctx.interiors[def.id].ready()) {
-        room.walked = true;
-        setState("interior", { id: def.id });
-        if (room.loadNow() || room.disposed) return true;
+        room.walked = true; room.entryShot = true;
+        // (🚪 ci/lookpass5-door: the street's last frame melts into the room — the swap on one frame was a hard cut)
+        let ok = false;
+        if (!ctx.skipping) dissolve(() => { setState("interior", { id: def.id }); ok = room.loadNow(); });
+        else { setState("interior", { id: def.id }); ok = room.loadNow(); }
+        if (ok || room.disposed) return true;
         room.load();
         return true;
     }
     // Everything's loaded (the door warmed it): a SOFT CUT — the frame of the street melts into the room, no black.
     if (!ctx.skipping && ctx.interiors[def.id].ready()) {
         let ok = false;
+        room.entryShot = true;
         dissolve(() => { setState("interior", { id: def.id }); ok = room.loadNow(); });
         if (ok || room.disposed) return true;
         room.load();          // (couldn't build in place: the loading path, behind its fade)
@@ -555,7 +563,25 @@ export class Room {
             this.out = Math.abs(ox) / Math.max(1, B.x1 - B.x0) > Math.abs(oz) / Math.max(1, B.z1 - B.z0) ? { x: Math.sign(ox), z: 0 } : { x: 0, z: Math.sign(oz) || 1 };
             this.outArmed = false;
         }
+        // 🚪 (ci/lookpass5-door) coming in from the street: the first picture is HER walking in — the lens inside the room, in
+        // front of her and to the side with more room (behind her it stood in the doorway's wall: the walls pushed it up
+        // over her head, a top-down cut onto her hair); over ENTRY.t it swings round behind her, the stick meanwhile held
+        // to "into the room" so the moving lens never turns her round
+        if (this.entryShot && this.orbitOn() && ctx.cam && ctx.cam.free && ENTRY.on) {
+            // ("in" = away from the room's door — a room that stood her facing the doorway (the shul) turns her round)
+            if (this.out) this.lulu.obj.rotation.y = Math.atan2(-this.out.x, -this.out.z);
+            const y = this.lulu.obj.rotation.y, L = this.lulu.obj.position, B = this.bounds, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
+            const side = s => { const a = y + Math.PI + s * ENTRY.off; return Math.hypot(L.x - Math.sin(a) * 3 - cx, L.z - Math.cos(a) * 3 - cz); };
+            const sg = side(1) <= side(-1) ? 1 : -1;
+            this.entry = { t: 0, from: y + Math.PI + sg * ENTRY.off, to: y, sg, hold: true, yaw: y };
+            ctx.cam.free.yaw = this.entry.from; ctx.cam.free.pitch = ENTRY.pitch;
+        }
         this.updateCamera(0, true);
+        // (that first picture must SEE her: something solid between the lens and her → the other side; both → behind her, as before)
+        if (this.entry && this.debugBlocked()) {
+            const E = this.entry; E.sg = -E.sg; E.from = E.to + Math.PI + E.sg * ENTRY.off; ctx.cam.free.yaw = E.from; this.updateCamera(0, true);
+            if (this.debugBlocked()) { this.entry = null; ctx.cam.free.yaw = this.lulu.obj.rotation.y; this.updateCamera(0, true); }
+        }
         // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
         const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
         H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
@@ -1027,7 +1053,12 @@ export class Room {
             const ix = input.moveX, iy = input.moveY;
             if (this.orbiting) {
                 // (as on foot: relative to the free camera — up = away from it; a full push / the boost = a run)
-                const h = ctx.cam.free.yaw, fx = Math.sin(h), fz = Math.cos(h);
+                // (🚪 the entry swing: the stick held through the door keeps meaning "in"; let go and pushed again = the
+                //  player's own move — the swing stops where it is and the stick follows the camera, as everywhere)
+                const E = this.entry;
+                if (E && E.hold && Math.hypot(ix, iy) < 0.2) E.hold = false;
+                else if (E && !E.hold && Math.hypot(ix, iy) >= 0.2) this.entry = null;
+                const h = this.entry && this.entry.hold ? this.entry.yaw : ctx.cam.free.yaw, fx = Math.sin(h), fz = Math.cos(h);
                 mx = fx * -iy - fz * ix; mz = fz * -iy + fx * ix;
                 if (input.boost || (input.device === "touch" && Math.hypot(ix, iy) > 0.9)) run = 1.45;
             } else {
@@ -1147,7 +1178,8 @@ export class Room {
     }
     /** Fade whatever furniture-sized thing stands between the lens and her (restored once it's clear). */
     fadeOccluders() {
-        if (!this.root || (this.fadeTick = (this.fadeTick || 0) + 1) % 2) return;
+        // (🚪 during the entry swing the lens moves fast: every frame, and quick — a hanger mustn't sit solid across her face)
+        if (!this.root || ((this.fadeTick = (this.fadeTick || 0) + 1) % 2 && !this.entry)) return;
         const cam = this.set.camera, L = this.lulu.obj.position;
         const faded = this.faded || (this.faded = new Map()), hit = new Set(), gone = new Set();
         // (two lines: her chest AND her head — one line at chest height slipped just under a thin clothes rail 1.2 m from
@@ -1196,7 +1228,7 @@ export class Room {
             // (ci/camfix2: a piece nearer the lens than her — the front wall + the open front door behind her at Ima's
             //  door — goes ALL the way: a 0.18 wash across a phone read as a pale fog band, not as "see-through")
             const want = hit.has(o) ? (gone.has(o) ? 0 : ORBIT.fadeTo) : 1;
-            f.a += (want - f.a) * 0.35;
+            f.a += (want - f.a) * (this.entry ? 0.85 : 0.35);
             if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
             for (const m of f.ms) m.opacity = f.a;
             o.visible = f.a > 0.03 || !gone.has(o);
@@ -1379,6 +1411,24 @@ export class Room {
             snap = true;
         }
         if (snap) F.release();          // (a snap: the rig's follow point jumps to her this frame)
+        // 🚪 the entry swing (above): front three-quarter → behind her over ENTRY.t, eased; the player's own look ends it
+        const E = this.entry;
+        if (E) {
+            // (the player's own look, or she was moved — a script, a seat, a teleport — ends it where it is)
+            const L0 = this.lulu.obj.position, jump = E.px != null && Math.hypot(L0.x - E.px, L0.z - E.pz) > 0.8;
+            let dy = E.last != null ? F.yaw - E.last : 0; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+            E.px = L0.x; E.pz = L0.z;
+            // (…or someone else turned the lens — a feature's own framing: it's theirs from here)
+            if (jump || Math.abs(dy) > 0.3 || Math.abs(input.lookX || 0) > 0.15 || Math.abs(input.lookY || 0) > 0.15) this.entry = null;
+            else {
+                E.t += snap ? 0 : dt;
+                const k = Math.min(1, Math.max(0, (E.t - ENTRY.hold) / ENTRY.t)), e = k * k * (3 - 2 * k);
+                let d = E.to - E.from; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+                if (Math.abs(d) > Math.PI * 0.98) d = -E.sg * Math.abs(d);          // (round the side it started on)
+                F.yaw = E.from + d * e; E.last = F.yaw;
+                if (k >= 1) this.entry = null;
+            }
+        }
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
         const shot = this.useFrame(snap ? 0 : dt);
