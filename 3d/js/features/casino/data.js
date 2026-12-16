@@ -77,6 +77,25 @@ export const BAGEL = {
     color: "#C77B30", glow: "#FFE0A3",
 };
 
+// ── 🎡 THE WHEEL OF KUGEL (wheel.js; a parody money wheel — its own name + drawn art): a tall wheel on the left wall with
+//    54 stops; she puts her chip on ONE spot, the wheel spins, the clapper stops on a stop. `n` = how many stops show that spot,
+//    a win pays bet × pay ON TOP of the bet back. Each spot's return = n × (pay + 1) / 54 (odds.js › wheelRtp — the test
+//    checks every one < 1: 76 … 89 %, the house's edge is the long shots'). Yanky runs it. ──
+export const WHEEL = {
+    name: "The Wheel of Kugel", bets: [5, 10, 25, 50, 100],
+    spots: [
+        { key: "1", pay: 1, n: 24, color: "#FFF8E1" },
+        { key: "2", pay: 2, n: 15, color: "#90CAF9" },
+        { key: "5", pay: 5, n: 7, color: "#A5D6A7" },
+        { key: "10", pay: 10, n: 4, color: "#CE93D8" },
+        { key: "20", pay: 20, n: 2, color: "#FFAB91" },
+        { key: "kugel", pay: 40, n: 1, color: "#FFD54F" },
+        { key: "pickle", pay: 40, n: 1, color: "#C5E1A5" },
+    ],
+    spin: 5.2,                         // s the wheel turns before it stops
+    turns: 3,                          // whole turns at least
+};
+
 // ── 🤵 the host notices high rollers (host.js): her all-time bets (casino.bet) → a tier; a big night at a high tier → now and
 //    then an invitation to stay at the hotel next door (ctx.hotel.comp — features/hotel, ci/hotel), ≤ once in `inviteDays`
 //    real days. Nothing here pays coins. ──
@@ -100,6 +119,7 @@ export const CAST = {
     stick: { name: "Shloimy", full: "Stickman Shloimy", key: "npcMan", colors: { Top: "#B71C1C", Bottom: "#212121" } },
     croupier: { name: "Pinny", full: "Pinny the croupier", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#1A237E", Hair: "#212121" } },
     dealer2: { name: "Faigy", full: "Faigy the poker dealer", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#4A148C", Hair: "#4E342E" } },
+    wheel: { name: "Yanky", full: "Yanky at the wheel", key: "npcMan", colors: { Top: "#C62828", Bottom: "#212121" } },
     cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
 };
 
@@ -175,6 +195,13 @@ export const LINES = {
         midPoint: "Roll the point out first.",
     },
 
+    wheel: {
+        hello: ["Round and round! Pick a spot.", "Step right up! The wheel doesn't bite. It nibbles."],
+        spin: ["Round she goes!", "Spinning!", "Where she stops, nobody knows. Mostly me. I don't know either."],
+        win: ["We have a winner!", "Mazel tov! Pay the lady!"],
+        big: ["THE KUGEL! Forty to one!", "A PICKLE! Somebody call Lenny!"],
+        lose: ["Ooh. Next time.", "The wheel is not personal. Mostly."],
+    },
     he: {
         hello: ["Hold'em. You against me. Ante up.", "Two cards, five on the board. Call or fold."],
         fold: ["Folded. Next hand.", "Smart. Or scared. Next hand."],

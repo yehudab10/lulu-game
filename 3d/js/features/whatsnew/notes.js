@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "casino-wheel-of-kugel", date: "2026-12-16", kind: "small", emoji: "🎡", title: "Spin the Wheel of Kugel", adult: true, where: "jfk:casino",
+        text: "A giant money wheel at the casino. Put your chip on a number, or on the kugel, and Yanky spins it. The kugel pays 40 to 1." },
     { id: "casino-bagel-drop", date: "2026-12-16", kind: "small", emoji: "🥯", title: "Drop a bagel, win big", adult: true, where: "jfk:casino",
         text: "New at the casino: Bagel Drop. Watch your bagel bounce down the pegs. The corners pay 20 times your bet. The middle is the hole." },
     { id: "lookpass3-insides", date: "2026-12-16", kind: "small", emoji: "🥖", title: "Nicer places inside",

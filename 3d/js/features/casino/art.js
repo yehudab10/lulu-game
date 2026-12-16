@@ -99,6 +99,12 @@ export function drawSymbol(g, key, cx, cy, s) {
             g.beginPath(); g.roundRect(-38, -38, 76, 76, 14); blob(g, "#1E88E5", W);
             g.font = `900 64px Fredoka, "Arial Black", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#FFFFFF"; g.fillText("P", 0, 4); break;
         }
+        case "kugel": {      // (a square of potato kugel: golden, a crisp brown top, a fork-mark or two)
+            g.beginPath(); g.roundRect(-40, -26, 80, 56, 8); blob(g, "#F2C46D", W);
+            g.beginPath(); g.roundRect(-40, -26, 80, 18, 8); g.fillStyle = "#B8702A"; g.fill(); outline(g, W);
+            g.fillStyle = "#D99A45"; for (const [x, y] of [[-24, 8], [-2, 14], [20, 4], [-14, 20], [26, 20]]) { g.beginPath(); g.ellipse(x, y, 6, 3, 0.3, 0, 7); g.fill(); }
+            shine(g, -22, -18, 6); break;
+        }
         case "car": case "minivan": {
             const van = key === "minivan", col = van ? "#F06292" : "#FFB300";
             g.beginPath(); if (van) { g.moveTo(-44, 18); g.lineTo(-44, -14); g.quadraticCurveTo(-40, -32, -16, -32); g.lineTo(30, -32); g.quadraticCurveTo(44, -32, 46, -10); g.lineTo(46, 18); }

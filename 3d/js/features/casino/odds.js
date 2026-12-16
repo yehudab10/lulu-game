@@ -237,3 +237,21 @@ export function dropPath(rows, k, r = rand01) {
 }
 /** The exact return to player of a pay row (bet × pay[k] for bin k). */
 export function dropRtp(B) { let e = 0; for (let k = 0; k <= B.rows; k++) e += dropP(B.rows, k) * B.pay[k]; return e; }
+
+// ── 🎡 THE WHEEL OF KUGEL (data.js WHEEL): a money wheel; every stop equally likely. ──
+/** The wheel's stops in order (spot indices), spread out evenly (a smooth weighted round-robin — the same every time). */
+export function wheelLayout(W) {
+    const total = W.spots.reduce((a, s) => a + s.n, 0), cur = W.spots.map(() => 0), out = [];
+    for (let k = 0; k < total; k++) {
+        let best = 0;
+        W.spots.forEach((s, i) => { cur[i] += s.n; if (cur[i] > cur[best]) best = i; });
+        cur[best] -= total; out.push(best);
+    }
+    return out;
+}
+/** The stop the clapper lands on, drawn AFTER the bet left the wallet. */
+export const wheelStop = (n, r = rand01) => Math.floor(r() * n);
+/** The coins back on `bet` on spot `i` when the wheel stops on spot `hit` (the bet included; 0 = lost). */
+export const wheelPay = (W, i, hit, bet) => (i === hit ? bet * (W.spots[i].pay + 1) : 0);
+/** Spot i's exact return to player. */
+export function wheelRtp(W, i) { const total = W.spots.reduce((a, s) => a + s.n, 0); return W.spots[i].n * (W.spots[i].pay + 1) / total; }
