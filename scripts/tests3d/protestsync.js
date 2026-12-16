@@ -71,6 +71,13 @@ async function body(t, guests) {
   t.check(`TOPIC: both screens picket the same thing (${want}: the lowest player id's)`, ta && tb,
     JSON.stringify({ a: await A.game(`${PR}.on && ${PR}.on.topic.id`), b: await B.game(`${PR}.on && ${PR}.on.topic.id`) }));
   // ── PLACE: the same place on the loop, the same signs + size ──
+  // (both crowds built + drawn) — and no flicker: the crowd isn't rebuilt over the next few seconds on either screen
+  await both(A, B, P => P.until(`!!(${PR}.on && ${PR}.on.ready && ${PR}.on.marchers.every(m => m.x != null))`, `${P.label}: the crowd's drawn`, 20000));
+  const starts = P => P.game(`${PR}.log.filter(l => l.ev === "start").length`);
+  const s0 = [await starts(A), await starts(B)];
+  await both(A, B, P => P.frames(240));
+  const s1 = [await starts(A), await starts(B)];
+  t.check(`TOPIC: the crowd stays put on both screens (no rebuild over ~4 s: ${JSON.stringify([s0, s1])})`, s0[0] === s1[0] && s0[1] === s1[1]);
   const snap = P => P.game(`(() => { const W = ${PR}.on; return { t: W.t, sh: W.shared, x: W.x, z: W.z, n: W.marchers.length, signs: W.topic.signs, m: W.marchers.slice(0, 3).map(m => [m.x, m.z, m.look, m.sign]) }; })()`);
   await both(A, B, P => P.frames(20));
   const sa = await snap(A), sb = await snap(B);
@@ -78,7 +85,7 @@ async function body(t, guests) {
   // (read one after the other: B's crowd has walked on by the clock time between the reads — 0.9 m/s)
   const allow = 0.9 * Math.abs(sa.t - sb.t) + 0.6;
   t.check(`PLACE: the same picket line on both screens (shared clock "${sa.sh}"; marchers ≤ ${allow.toFixed(1)} m apart: ${gap.map(d => d.toFixed(2)).join(", ")})`,
-    sa.sh === "party" && sb.sh === "party" && Math.abs(sa.x - sb.x) < 0.01 && Math.abs(sa.z - sb.z) < 0.01 && gap.every(d => d <= allow), JSON.stringify({ ta: sa.t, tb: sb.t }));
+    sa.sh === "party" && sb.sh === "party" && Math.abs(sa.x - sb.x) < 0.01 && Math.abs(sa.z - sb.z) < 0.01 && gap.every(d => d <= allow), JSON.stringify({ ta: sa.t, tb: sb.t, ma: sa.m, mb: sb.m }));
   t.check(`PLACE: the same size (${sa.n}) and the same signs, the same marcher holds the same sign`, sa.n === sb.n && JSON.stringify(sa.signs) === JSON.stringify(sb.signs) && JSON.stringify(sa.m.map(m => m.slice(2))) === JSON.stringify(sb.m.map(m => m.slice(2))));
   // ── a friend's honking wins ──
   await B.game(`(${CH}.debug.force.topic = "honk", true)`);

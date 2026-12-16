@@ -38,7 +38,7 @@ css("cityhall-chant", `
 .ch-chant span.on { opacity: 1; transform: scale(1.18); background: #E91E63; color: #fff; }
 .ch-chant span.hit { background: #43A047; color: #fff; opacity: 1; }
 `);
-export const PR = { on: null, log: [], said: false, honkT: 0, cheers: 0, seen: {}, pend: null, pendT: 0, bumpT: 0, bumps: 0, carBumps: 0 };
+export const PR = { on: null, log: [], said: false, honkT: 0, cheers: 0, seen: {}, peers: {}, pend: null, pendT: 0, bumpT: 0, bumps: 0, carBumps: 0 };
 function log(ev, d = {}) { PR.log.push(Object.assign({ ev }, d)); if (PR.log.length > 40) PR.log.shift(); }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();
 const q3 = (x, y, z) => _q.setFromEuler(_e.set(x, y, z, "XYZ"));
@@ -72,14 +72,22 @@ export function topicById(id) {
 }
 /** The topic the protest in `town` is about on MY screen: my own (topicToday), or — with friends in a group in that town —
  *  the one the group agrees on: a friend's honking wins, else the lowest player id's topic. → { topic, uid } */
+const PEER_KEEP = 15;
 export function agreedTopic(town = townId()) {
     const mine = topicToday(town);
     let best = { topic: mine, uid: syncMode() === "party" && ctx.party ? String(ctx.party.uid || "") : "" };
     if (!best.uid) return best;
+    // (what each friend last said, kept PEER_KEEP s: one late update must not flip the crowd and back)
+    const T = ctx.time || 0;
     for (const f of friendsIn(town)) {
         const a = f.x && f.x.chp;
-        if (!Array.isArray(a) || a[0] !== town) continue;
-        const t = topicById(a[1]);
+        if (Array.isArray(a) && a[0] === town && topicById(a[1])) PR.peers[f.uid] = { town, id: a[1], at: T };
+    }
+    const members = ctx.party && ctx.party.members ? new Set(ctx.party.members().map(String)) : new Set();
+    for (const [uid, r] of Object.entries(PR.peers)) {
+        if (T - r.at > PEER_KEEP || !members.has(String(uid))) { delete PR.peers[uid]; continue; }
+        if (r.town !== town) continue;
+        const t = topicById(r.id), f = { uid };
         if (!t) continue;
         const honk = t.id === "honk", bh = best.topic.id === "honk";
         if (honk !== bh) { if (honk) best = { topic: t, uid: String(f.uid) }; continue; }
@@ -376,7 +384,7 @@ export function protestTick(dt) {
     const ag = agreedTopic(W.town).topic;
     if (ag.id !== W.topic.id) {
         if (!PR.pend || PR.pend.id !== ag.id) { PR.pend = ag; PR.pendT = 0; }
-        else if ((PR.pendT += dt) > 1.2) { PR.pend = null; protestStart(ag); return; }
+        else if ((PR.pendT += dt) > 3) { PR.pend = null; protestStart(ag); return; }
     } else PR.pend = null;
     if (ctx.paused || !W.ready) return;
     // the clock: the group's / the world's when shared (the same place on the loop on every screen), else her own
