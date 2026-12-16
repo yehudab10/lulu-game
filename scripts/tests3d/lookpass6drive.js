@@ -50,16 +50,45 @@ module.exports = {
           if (r) return r; await t.frames(3); } return null; })();
       t.check(`${shape}: "Day 1" sits in the HUD corner under the hearts`, !!day && Math.abs(day.cl - day.hl) <= 14 && day.ct >= day.hb && day.cb < day.vh * 0.3, JSON.stringify(day));
       let handed = null;
-      for (let i = 0; i < 60; i++) {
-        if (i % 4 === 0) await shoot("pull");
-        await t.frames(6);
-        if (await g(`ctx.state === "playing"`)) {
+      // (her car's height on the picture: its box's corners projected — the chase-style pull-out keeps it big; and the lens's
+      //  step each frame round the hand-over: no jump to the driving camera)
+      const SIZE = `(() => { const T = window.__lp6; if (!T) return 0; const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h); let y0 = 9, y1 = -9;
+        // (the car's body as a box round it: ±0.9 m across, ±2 m along, 0–1.4 m up — the object's own bounds take in its shadow / effects)
+        for (let i = 0; i < 8; i++) { const a = i & 1 ? 0.9 : -0.9, l = i & 2 ? 2 : -2, h = i & 4 ? 1.4 : 0;
+          T.p.set(c.pos.x + fz * a + fx * l, h, c.pos.z - fx * a + fz * l).project(ctx.camera); y0 = Math.min(y0, T.p.y); y1 = Math.max(y1, T.p.y); }
+        return +((Math.min(1, y1) - Math.max(-1, y0)) / 2).toFixed(3); })()`;
+      await t.L(`import("three").then(T => { window.__lp6 = { b: new T.Box3(), p: new T.Vector3(), q: new T.Vector3(), d: new T.Vector3() }; return true; })`);
+      const POSE = `(() => { const c = ctx.camera, d = window.__lp6.d; c.getWorldDirection(d); return [c.position.x, c.position.y, c.position.z, d.x, d.y, d.z, ctx.state]; })()`;
+      let size0 = null, sizeMin = 1, sizeMax = 0, jump = { m: 0, deg: 0 }, prev = null;
+      for (let i = 0; i < 200 && !handed; i++) {
+        if (i % 8 === 0) await shoot("pull");
+        const near = await g(`(() => { const P = ctx.places && ctx.places.home && ctx.places.home.depart ? null : null; return ctx.state; })()`);
+        await t.frames(near === "worldPullOut" && i > 6 ? 2 : 3);
+        const st = await g(`ctx.state`);
+        const prog = st === "worldPullOut" ? await t.L(`import("./js/features/world/depart.js").then(m => { const p = m.pullInfo(); return p.total ? p.at / p.total : 0; })`) : 1;
+        if (st === "worldPullOut" && prog > 0.08) {
+          const sz = await g(SIZE);
+          if (size0 == null) size0 = sz;
+          sizeMin = Math.min(sizeMin, sz); sizeMax = Math.max(sizeMax, sz);
+        }
+        const pose = await g(POSE);
+        if (prev) {
+          const m = Math.hypot(pose[0] - prev[0], pose[1] - prev[1], pose[2] - prev[2]);
+          const dot = Math.max(-1, Math.min(1, pose[3] * prev[3] + pose[4] * prev[4] + pose[5] * prev[5])), deg = Math.acos(dot) * 180 / Math.PI;
+          if (pose[6] !== prev[6] || (prev[6] === "worldPullOut" && prog > 0.6)) { jump.m = Math.max(jump.m, m); jump.deg = Math.max(jump.deg, deg); }
+        }
+        prev = pose;
+        if (st === "playing") {
+          // a few more steps on the driving camera, still measuring the step
+          for (let j = 0; j < 4; j++) { await t.frames(2); const q = await g(POSE); const m = Math.hypot(q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]); const dot = Math.max(-1, Math.min(1, q[3] * prev[3] + q[4] * prev[4] + q[5] * prev[5])); jump.m = Math.max(jump.m, m); jump.deg = Math.max(jump.deg, Math.acos(dot) * 180 / Math.PI); prev = q; }
           handed = await g(`(() => { const c = ctx.car, rh = ctx.world.road.at(c.s).h, a = Math.abs(((c.h - rh + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
             const dir = a < Math.PI / 2 ? 1 : -1, off = dir > 0 ? a : Math.PI - a;
             return { off: +off.toFixed(3), lane: +Math.abs(c.d - dir * 1.75).toFixed(2), d: +c.d.toFixed(2), speed: +c.speed.toFixed(1), hearts: ctx.G.hearts, t: +ctx.stateT.toFixed(2) }; })()`);
-          break;
         }
       }
+      t.check(`${shape}: the pull-out camera starts close beside her car (its height 20–50 % of the picture)`, size0 != null && size0 >= 0.2 && size0 <= 0.5, JSON.stringify({ size0, sizeMin, sizeMax }));
+      t.check(`${shape}: …and keeps it big all the way (12–55 %)`, sizeMin >= 0.12 && sizeMax <= 0.55, JSON.stringify({ size0, sizeMin, sizeMax }));
+      t.check(`${shape}: …no jump at the hand-over to the driving camera (each 2-frame step ≤ 0.9 m, ≤ 9°, from ⅗ of the curve on)`, jump.m <= 0.9 && jump.deg <= 9, JSON.stringify({ m: +jump.m.toFixed(2), deg: +jump.deg.toFixed(1) }));
       t.check(`${shape}: the pull-out hands her the wheel`, !!handed, JSON.stringify(handed));
       if (!handed) { await gasDown(false); continue; }
       t.check(`${shape}: …lined up with the street (≤ 0.35 rad)`, handed.off <= 0.35, JSON.stringify(handed));
