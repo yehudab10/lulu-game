@@ -656,6 +656,11 @@ export function bubbleSpot(x, y, w, h, tail = 10) {
     }
     return { x, y: Math.max(top + h, Math.min(bot, y)) };
 }
+/** (ci/polish5) How far (px) a world bubble's tail slides off its middle toward its speaker, dx px from the bubble's
+ *  centre: kept 24 px inside its rounded corners (radius 16 + the tail's half-width 8); whole pixels (no restyle for
+ *  sub-pixel drift). A bubble kept on screen at a corner or slid off the HUD sits beside its speaker — its tail still
+ *  points at them. */
+export function tailShift(dx, hw) { const lim = Math.max(0, hw - 24); return Math.round(Math.max(-lim, Math.min(lim, dx))); }
 /** Is the screen point (px) inside the clear window? */
 export function inClearWindow(x, y) { const c = clearWindow(); return x > c.x0 * innerWidth && x < c.x1 * innerWidth && y > c.y0 * innerHeight && y < c.y1 * innerHeight; }
 /** A phone's spot for Lulu's speech bubble (w × h px), OUTSIDE the clear window: the left column, under the top band,
