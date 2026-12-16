@@ -4,6 +4,8 @@
 //   • in her car at home, and backed up to a wall / in a tight spot: the camera looks at the car from a normal angle
 //     (pitch ≤ 45° down), the whole car on screen
 //   • moving at speed past walls: never a top-down
+//   • (ci/polish6-carcam) pulling off from the open-side swing: the whole car on screen at every 4th frame of the first 2 s
+//     — the look comes onto the car while the swing is big (core/camera.js SWING_AIM); LP2C_PICS: pull-8 … pull-32
 //   LP2C_VIEW=up|side  LP2C_PICS=before|after → 3d/docs/qa/lookpass2-raw/carcam-<tag>-<view>-<spot>.png
 const fs = require("fs"), path = require("path");
 const VIEW = process.env.LP2C_VIEW || "up";
@@ -45,7 +47,14 @@ module.exports = {
     out.drive = [];
     // (nose-out in the driveway: GAS takes her down it to the street)
     await gas(true);
-    for (let i = 0; i < 6; i++) { await t.frames(20); const o = await look(); o.swing = +(await g(`ctx.cam.carSwing || 0`)).toFixed(2); out.drive.push(o); if (i === 2) await shot("home-drive"); }
+    // (ci/polish6-carcam: the first 2 s of the pull-off every 4 frames — the swing unwinding — + a 4-picture strip of it)
+    out.dense = [];
+    for (let f = 4; f <= 120; f += 4) {
+      await t.frames(4); const o = await look(); o.swing = +(await g(`ctx.cam.carSwing || 0`)).toFixed(2); o.f = f; out.dense.push(o);
+      if (f % 20 === 0) out.drive.push(o);
+      if (f === 8 || f === 16 || f === 24 || f === 32) await shot("pull-" + f);
+      if (f === 60) await shot("home-drive");
+    }
     await gas(false);
     // ── 3. Lakewood: backed up to a shopfront, stopped; then rolling along the fronts ──
     await g(`ctx.town.load("lakewood")`);
@@ -65,6 +74,9 @@ module.exports = {
     console.log("   CARCAM " + JSON.stringify(out));
     t.check("in her car at home: a normal angle on the car (≤ 45° down), the whole car on screen", [out.home0, out.home1].every(o => o.pitch <= 45 && o.inside), JSON.stringify([out.home0, out.home1]));
     t.check("driving off down the driveway: never a top-down (≤ 45°), the car on screen", out.drive.every(o => o.pitch <= 45 && o.inside), JSON.stringify(out.drive));
+    // (ci/polish6-carcam: …at every 4th frame of the first 2 s, while the swing unwinds)
+    const off = out.dense.filter(o => !o.inside || o.pitch > 45);
+    t.check("…every 4th frame of the pull-off (the swing unwinding): the whole car on screen, never a top-down", !off.length, JSON.stringify(off.slice(0, 4).map(o => [o.f, o.speed, o.swing, o.pitch, o.inside])));
     t.check("…and the lens is back behind her once she's moving (swing ≤ 0.35 rad at the end)", Math.abs(out.drive[out.drive.length - 1].swing) <= 0.35, JSON.stringify(out.drive.map(o => [o.speed, o.swing])));
     if (out.wall) t.check("Lakewood, backed up to a shopfront: a normal angle on the car (≤ 45°), whole on screen", out.wall.pitch <= 45 && out.wall.inside, JSON.stringify(out.wall));
     if (out.roll) t.check("Lakewood, rolling along the shopfronts at ~20 mph: never a top-down (≤ 45°)", out.roll.every(o => o.pitch <= 45), JSON.stringify(out.roll));
