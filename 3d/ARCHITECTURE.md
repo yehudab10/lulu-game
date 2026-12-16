@@ -1026,9 +1026,17 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   both shoulders). The room camera aims nearer and at her middle (`core/camera.js` orbit with `opts.camera`), so a raised
   lens doesn't cut her feet; upright it stands back `ROOMY.port`× less than the street camera. The furniture fade keeps
   a CLEAR ZONE round her (lines ±0.45 / ±0.9 m either side of her chest + knees; a door-sized thing standing open there
-  fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (unused: sweepcamera
-  keeps every lens inside its room's box). `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
+  fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (Ima's house and,
+  since ci/lookpass3, every stranger's house + her own bought ones: `z1: 1.0`, the dollhouse cut-away front — sweepcamera
+  allows the declared side). `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
   3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
+- **🎥 Look pass 3 — the room camera** (ci/lookpass3, `engine.js`): `PEOPLE_FADE.cover / tall` — a person nearer the lens
+  than her covering > 9 % of the picture (or 45 % of its height) goes for the frame (never the one she talks to / faces);
+  `NEARFADE.big` — a furniture piece filling > 8 % of the picture fades when merely nearer than her (furniture-sized
+  CLUSTERS only: dress one cluster per table / shelf run, never one across the room); `WALLEASE` — stopped facing a wall
+  within 1 m, the camera eases 0.62 rad toward the open side, the side picked once and held until she moves off, never by
+  a door, never while the player looks round (`?wallease=0` = before). A partition merged into a room's shell can't fade —
+  give it its own mesh (`userData.fadeOk = true, wallLike = false`; the shul's). Test `lookpass3roomcam`.
 - **🎥 Talk shots outdoors see trees** (ci/camfix): the street two-shot's cheap score adds `cam.lineBlock(lens, face)` —
   foot's colliders (`foot/jump.js › lineBlock`: a tree's trunk, its crown — a pine's starts low —, a crown right beside
   the lens, a pole, a car at the kerb) — and tries wider bearings out toward the sidewalk (`TALK.anglesOut`, ≤ `rOut` m).
