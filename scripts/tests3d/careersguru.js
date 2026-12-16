@@ -10,7 +10,7 @@
 const SHOTS = process.argv.includes("--shots");
 module.exports = {
   name: "careersguru",
-  fast: !SHOTS,
+  fast: !SHOTS || !!process.env.SHOTS_FAST,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,storefronts,careers,atmos",

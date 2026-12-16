@@ -499,6 +499,12 @@ isn't paid). Nothing waits on her.
 - **To players:** a player may sit in the audience (a shared room, emote reactions). Nothing costs or binds a player.
 - **Gates:** `ctx.adult`; never Dina; US only.
 
+> **2026-12-16 — THE GURU IS BUILT** (`ci/careers-roles`; `roles/guru.js`, `guru.js`; `SWITCH.guru` ON; test `careersguru`).
+> One difference: the seminar room is a claimed shopfront in Lakewood, not the TKA Hotel's conference floor (the hotel is
+> another fleet's, out by JFK, and a seminar is an indoor scene that fits the shop room). Built: the kit (once), the
+> orientation, the seated seminar with the room's reactions, the five ranks, both endings. Still to come: players in the
+> audience (a shared room), recruits who drop out as numbers on a board.
+
 ### 6.10 🚜 Farmer — Kugel Acres, a farm off the highway
 
 - **The place:** Kugel Acres, a new roadside pull-off once a lap (the `places/roadside.js` pattern; a lot in AGENTS

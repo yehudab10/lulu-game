@@ -5309,6 +5309,15 @@ tests), five `STALLS` on the town's `parkLot` spot (its `ux/nx` axes), stallhold
 nearest stall front; `sellHere()` → `farming.sell(…, MK.mult)` + `payCareer` (the same cap). 0 messages: the market is on
 the world clock; the tractor is her car shell; the crows are hers.
 
+**The guru** (plan §6.9; `roles/guru.js` · `guru.js`; `SWITCH.guru`; test `careersguru`). An `adult: true` role is live only
+with `engine.js › adultNow()` (ctx.adult, `K.force.adult` for tests) — roles(), the desk wrap, its front. `fronts.js ›
+claimFront(spec)` is the shared "a role's own shopfront" (the family's herring shop, the seminar room, the newsroom): the
+first `leasable()` front by id in `spec.town` (`spec.list` first), `walkIn` storefronts' `ROOM_ID`, its `enter` dresses the
+room with `spec.row`, `role.home.at / when` set; a once-a-second retry in the right town (the town's fronts can refresh
+after `town:enter`). The seminar is an INDOOR runner (`INDOOR.guru`): chairs + whiteboard added to the room, attendees by
+`rt.person(…, { pose: { sit: true } })`, Brendan moved aside and put back; `GU.force.pick` for tests. `ENDINGS.guru`
+(engine.js › ENDINGS: a role's ending asked at its desk before anything else; desks.js runs it): at rank ≥ 4 the letter.
+FRAUD (A LITTLE) is a charge (weight 2) in `index.js`.
 ### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
 
 Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).
