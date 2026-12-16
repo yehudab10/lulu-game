@@ -24,6 +24,7 @@ export default {
     origin: { x: -152, z: -3200 },        // far south of the highway (which only ever heads north from (0, 0))
     s0: 500000,
     ground: "#ffffff",
+    soil: 0.6,       // 🌲 the pine barrens: its lawns thin over sandy soil, pine-needle drifts (features/journey's ground, ci/lookpass2-lkwground)
 
     streets: [
         ns("Route 9", 0, -96), ns("Clifton Ave", 1), ns("Madison Ave", 2), ns("Forest Ave", 3), ns("Lake Dr", 4),

@@ -1138,6 +1138,9 @@ ctx.town = {
     /** In a town that stands attached to the highway (she drove in off the interchange, or warped to one there). */
     get attached() { return !!(S.active && S.att); },
     /** The attached towns standing (or being built) by the road now: [{ town, exitS, k, ready, at: {x, z, rot}, steps, ms, worst }]. */
+    /** The attached towns standing (or being built) by the road, for the ground under them (features/journey keeps the
+     *  beach / desert sand off it): [{ id, x, z, rot (its placement), box (local x0, z0, x1, z1), soil (def.soil) }]. */
+    get grounds() { return S.built.map(b => ({ id: b.def.id, x: b.at.x, z: b.at.z, rot: b.at.rot, box: b.box, soil: b.def.soil || 0 })); },
     get standing() { return S.built.map(b => { const T = (b.times || []).slice().sort((p, q) => p - q), pc = f => T.length ? +T[Math.min(T.length - 1, Math.floor(T.length * f))].toFixed(2) : 0;
         return { town: b.def.id, exitS: b.exitS, k: b.k, ready: b.ready, at: Object.assign({}, b.at), steps: b.steps, ms: +b.ms.toFixed(1), worst: +b.worst.toFixed(2), p95: pc(0.95), p99: pc(0.99) }; }); },
     blocksSight,
