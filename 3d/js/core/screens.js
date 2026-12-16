@@ -53,6 +53,10 @@ export function controllerLine() {
         const kind = input.padKind === "ps" ? "PlayStation" : input.padKind === "nintendo" ? "Switch" : "Xbox";
         return `<span class="pad-status on" title="${esc(input.padName)} — ${kind} layout">🎮 ${kind === "Xbox" ? "Controller" : kind} ✓</span>`;
     }
+    // (a phone / tablet player never needs the controller sentence on the title — lookpass6: words she doesn't need)
+    let coarse = false;
+    try { coarse = input.device === "touch" || (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches); } catch (e) { coarse = input.device === "touch"; }
+    if (coarse) return "";
     return `<div class="pad-status">🎮 Got a controller? Pair or plug it in, then press any button.</div>`;
 }
 

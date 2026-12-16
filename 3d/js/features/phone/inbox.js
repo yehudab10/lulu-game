@@ -154,7 +154,8 @@ function imaNote() {
     if (!D || !D.imaLine || D.imaLine() == null) return null;
     const list = D.list();
     if (!list.length) return null;
-    const done = list.filter(x => x.done).length, next = list.find(x => !x.done);
+    // (the HUD's goal line and this row point at the SAME next thing — lookpass6: the line said "Side job", the 📱 "Milk")
+    const hn = D.next ? D.next() : null, done = list.filter(x => x.done).length, next = (hn && list.find(x => x.id === hn.id && !x.done)) || list.find(x => !x.done);
     // (ci/hudaway: 🙅 "not today" / 🫳 put away — the row says so, and the list view has the buttons to change her mind)
     const no = !!D.declined, away = !no && !!(H.isAway && H.isAway("day", D.today));
     return { list, done, next, home: !!D.home, no, away };
