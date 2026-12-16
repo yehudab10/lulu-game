@@ -20,6 +20,9 @@ module.exports = {
     const stage = sel => t.L(`new Promise(res => { const im = document.querySelector("#screenCard ${sel} img"); if (!im) return res(null); const go = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let a = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) a++; const r = im.getBoundingClientRect(); res({ fill: +(a / (d.length / 4)).toFixed(2), w: Math.round(r.width), h: Math.round(r.height), src: im.src.length }); }; im.complete ? go() : (im.onload = go); })`);
     const btnOn = id => t.L(`(() => { const b = document.getElementById(${JSON.stringify(id)}); if (!b) return null; const r = b.getBoundingClientRect(); const c = document.getElementById("screenCard").getBoundingClientRect(); return { on: r.top >= 0 && r.bottom <= innerHeight + 1 && r.bottom <= c.bottom + 1 && r.top >= c.top - 1, top: Math.round(r.top), bottom: Math.round(r.bottom), H: innerHeight }; })()`);
+    // nothing runs under the button bar: the scrolling part's box ends above it
+    const clear = sel => t.L(`(() => { const c = document.getElementById("screenCard"), body = c.querySelector(${JSON.stringify(sel)}), m = c.querySelector(":scope > .menu"); if (!body || !m) return null;
+      const a = body.getBoundingClientRect(), b = m.getBoundingClientRect(); return { bodyBottom: Math.round(a.bottom), barTop: Math.round(b.top), ok: a.bottom <= b.top + 1, scrolls: body.scrollHeight > body.clientHeight + 2 }; })()`);
     for (const [w, h] of [[390, 844], [844, 390], [667, 375]]) {
       await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
       await g(`(ctx.dealers.open("kvetchtoria"), true)`);
@@ -28,6 +31,8 @@ module.exports = {
       const s = await stage(".lux-stage"), b = await btnOn("luxAct");
       const gold = await t.L(`getComputedStyle(document.getElementById("screenCard")).backgroundImage.includes("radial-gradient")`);
       t.check(`${w}×${h}: Mazelati — the car on its stand (${JSON.stringify(s)}), "Talk to Sal" on screen without scrolling (${JSON.stringify(b)}), the dark showroom look kept`, !!s && s.fill > 0.12 && s.w >= 100 && !!b && b.on && gold);
+      const cl = await clear(".lux");
+      t.check(`${w}×${h}: Mazelati — the numbers end above the button bar, nothing under it (${JSON.stringify(cl)})`, !!cl && cl.ok);
       await t.shot(`lux-${w}x${h}`);
       await g(`(ctx.dealers.debug.lux.close(), true)`); await t.frames(3);
       await g(`(ctx.dealers.tablet("tushla_shh"), true)`);
@@ -35,6 +40,8 @@ module.exports = {
       await t.frames(4);
       const s2 = await stage(".tsl-stage"), b2 = await btnOn("tslOrder");
       t.check(`${w}×${h}: Tushla — the car being built on its stand (${JSON.stringify(s2)}), Order on screen without scrolling (${JSON.stringify(b2)})`, !!s2 && s2.fill > 0.12 && !!b2 && b2.on);
+      const cl2 = await clear(".tsl");
+      t.check(`${w}×${h}: Tushla — the options end above the button bar, nothing under it (${JSON.stringify(cl2)})`, !!cl2 && cl2.ok);
       if (h < 500) { const mh = await t.L(`Math.round(document.querySelector("#screenCard.tsl-card > .menu").getBoundingClientRect().height)`);
         t.check(`${w}×${h}: Tushla's pinned buttons are one row (${mh} px), not a stack over the card`, mh <= 60); }
       if (w === 390) {

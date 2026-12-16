@@ -82,6 +82,18 @@ css("dealers-lux", `
   #screenCard.lux-card .menu { margin: 4px -16px -8px; padding: 6px 16px 8px; bottom: -8px; flex-wrap: nowrap; }
   #screenCard.lux-card .menu .btn.lux-go { flex: 2 1 auto; } #screenCard.lux-card .menu .btn.lux-arrow { flex: 0 0 56px; min-width: 56px; } }
 @media (prefers-reduced-motion: reduce) { .lux-stage img, .lux-stage .lux-wait { animation: none; } }
+/* lookpass4 (review): the numbers scroll INSIDE the card above the buttons (a soft fade at their foot) — nothing runs under
+   the button bar; the car stands in a pool of warm light on a glossy black floor (a showroom, still black and gold) */
+#screenCard.card.lux-card { display: flex; flex-direction: column; overflow: hidden; }
+#screenCard.card.lux-card > .lux { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
+#screenCard.card.lux-card > .lux::-webkit-scrollbar { display: none; }
+#screenCard.card.lux-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
+.lux-stage { border-radius: 16px; overflow: hidden;
+  background: radial-gradient(ellipse 46% 16% at 50% 80%, rgba(255, 228, 150, .75), rgba(233, 199, 90, .26) 55%, transparent 80%),
+    linear-gradient(180deg, transparent 0 66%, rgba(255, 236, 180, .3) 66.5%, rgba(255, 236, 180, .08) 68%, rgba(233, 199, 90, .12) 82%, rgba(233, 199, 90, .03) 100%); }
+.lux-stage::before { top: -30%; bottom: 20%; left: 18%; right: 18%; background: radial-gradient(closest-side, rgba(255, 240, 200, .22), rgba(233, 199, 90, .06) 60%, transparent 100%); }
+.lux-stage::after { left: 22%; right: 22%; bottom: 13%; height: 10%; background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); z-index: 0; }
 body.tv .lux-stage { height: 260px; }
 body.tv #screenCard.card.lux-card { width: min(1100px, calc(100vw - 80px)); } body.tv .lux-name { font-size: 54px; } body.tv .lux-row { grid-template-columns: 180px 1fr 80px; }
 body.tv .lux-row b { font-size: 18px; } body.tv .lux-row em { font-size: 28px; } body.tv .lux-bar { height: 16px; } body.tv .lux-perks { font-size: 19px; } body.tv .lux-price b { font-size: 42px; }

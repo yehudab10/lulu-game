@@ -126,6 +126,11 @@ css("dealers-config", `
   #screenCard.tsl-card .menu .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 40px; padding: 4px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #screenCard.tsl-card .menu .btn.tsl-order { flex: 1.6 1 0; } }
 @media (prefers-reduced-motion: reduce) { .tsl-stage img, .tsl-stage .tsl-wait { animation: none; } }
+/* lookpass4 (review): the options scroll inside the card above the buttons (a soft fade) — nothing behind the button bar */
+#screenCard.card.tsl-card { display: flex; flex-direction: column; overflow: hidden; }
+#screenCard.card.tsl-card > .tsl { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); }
+#screenCard.card.tsl-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
 body.tv .tsl-stage { height: 260px; }
 body.tv #screenCard.card.tsl-card { width: min(1200px, calc(100vw - 80px)); } body.tv .tsl-model { font-size: 48px; } body.tv .tsl-opts .btn { font-size: 18px; padding: 10px 16px; } body.tv .tsl-sum b { font-size: 36px; }
 `);
