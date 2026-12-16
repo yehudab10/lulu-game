@@ -8,7 +8,7 @@ const path = require("path");
 const TAG = process.env.LOOKPASS4_TAG || "";
 const PART = (process.env.LOOKPASS4_PART || "title,menus,shops,rooms").split(",");
 const ONLY = process.env.LOOKPASS4_ONLY ? new RegExp(process.env.LOOKPASS4_ONLY, "i") : null;
-const DIR = path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "lookpass4-raw");
+const DIR = process.env.LOOKPASS4_DIR || path.resolve(__dirname, "..", "..", "3d", "docs", "qa", "lookpass4-raw");
 const SIZES = { up: [390, 844], side: [844, 390], small: [667, 375] };
 
 module.exports = {
@@ -117,7 +117,7 @@ module.exports = {
       const S = make(t);
       const opened = `(() => { const c = document.getElementById("screenCard"); const sc = !!(c && c.offsetParent !== null && c.getBoundingClientRect().width > 0); return sc || !!__lulu3d.ctx.dialogOpen; })()`;
       const closeAll = async () => { for (let k = 0; k < 10 && await t.L(opened); k++) { await t.tap(1); await t.frames(8); } };
-      const two = (name) => shapes(name, ["up", "side"]);
+      const two = (name) => shapes(name, /arrive/.test(name) ? ["up", "side"] : ["up", "side", "small"]);
       const inRoomNow = () => g(`!!(window.__interiors && __interiors.room && __interiors.room.ready)`);
       // inside: arrive, then every ✋ that opens a card / a line (≤ max), each shot
       const roomTour = async (place, { max = 5, skip = /leave|exit|door|out$/i } = {}) => {
