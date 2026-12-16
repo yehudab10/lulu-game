@@ -305,6 +305,8 @@ export const cam = {
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */
     get carClipD() { return CAR.clipD; },
+    /** The chase lens's swing round the car off a wall right now (rad; 0 = behind her) — tests. */
+    get carSwing() { return CAR.swing; },
     /** The last frame the camera cut on its own (a glide that would have gone through a wall) — tests. */
     get cutFrame() { return CUT.f; },
     state: st,
@@ -429,7 +431,31 @@ const CUT = { f: -9 };
 // ── the chase cam's walls (cam.carClip — set by foot while she's in a TOWN; null on the highway: no cost there) ──
 // Like the free camera on foot: a house / a block / the circle's statue / a tree's leaves between the car and the camera
 // brings it in at once to this side (rising a little when it's very close), then it eases back out.
-const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0 }, _cp = new THREE.Vector3();
+const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0, swing: 0, swingTo: 0, swingT: 0 }, _cp = new THREE.Vector3();
+// 🎥 (ci/lookpass2-carcam — every session's first in-car frame: her car stands nose-out in the driveway, the garage right
+//  behind it; the lens was held in and climbed over to look straight down, upright the car cut off.) Stopped (or crawling)
+//  with a wall behind, the lens first SWINGS round the car to the open side at its normal height — the smallest turn
+//  that's clear — and swings back behind her once she drives off; it climbs (camfix2) only when no side is open. Moving,
+//  the climb is capped: never a top-down at speed.
+const SWING_TRY = [0.6, -0.6, 1.0, -1.0, 1.4, -1.4, 1.85, -1.85], SWING_SLOW = 3, SWING_EVERY = 0.25;
+const MOVE_LIFT = 1.6, MOVE_RISE = 0.35;
+/** The chase lens's swing round the car this frame (rad), from the walls the clip knows (cam.carClip). */
+function carSwing(dt, yaw, dist, height, sp, looking, snapped) {
+    const fn = cam.carClip, car = ctx.car;
+    const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
+    if (!fn || !town || looking || Math.abs(sp) > SWING_SLOW) CAR.swingTo = 0;
+    else if (snapped || (CAR.swingT -= dt) <= 0) {
+        CAR.swingT = SWING_EVERY;
+        _cp.set(car.pos.x, 1.4, car.pos.z);
+        const dy = height - 1.4, D = Math.hypot(dist, dy);
+        const lim = o => { const a = yaw + o, r = fn(_cp, -Math.sin(a) * dist / D, dy / D, -Math.cos(a) * dist / D, D); return r == null ? 99 : typeof r === "number" ? r : r.leaves != null ? 99 : r.d; };
+        if (lim(CAR.swingTo) >= D * 0.85) { /* the current swing is still clear: keep it (no hunting) */ }
+        else if (lim(0) >= D * 0.8) CAR.swingTo = 0;
+        else { let best = CAR.swingTo; for (const o of SWING_TRY) if (lim(o) >= D * 0.85) { best = o; break; } CAR.swingTo = best; }
+    }
+    CAR.swing = snapped ? CAR.swingTo : CAR.swing + (CAR.swingTo - CAR.swing) * Math.min(1, dt * (CAR.swingTo ? 2.5 : 1.5));
+    return CAR.swing;
+}
 // (ci/fixes7 — the owner: "on Ocean Parkway's service road the camera cuts back and forth". The lens is pulled in by what
 //  ENCLOSES it — a wall, a block, the garage, a big trunk, a vehicle the lens would sit in — never by what merely passes:
 //  a tree's leaves (the see-through cuts them: foot/jump.js camClip's `leaves`), a car crossing the line for a moment
@@ -502,8 +528,9 @@ function carClip(snapped, dt) {
     const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
     const port = (camera.aspect || 1) < 0.9;
     const lost = D - d;
-    const lift0 = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0);
-    const rise0 = noLift || !town ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
+    const fast = Math.abs(car.speed || 0) > SWING_SLOW + 1;
+    const lift0 = noLift ? 0 : Math.min(fast ? MOVE_LIFT : 99, Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0));
+    const rise0 = noLift || !town ? 0 : Math.min(fast ? MOVE_RISE : 1, lost / Math.max(2, D * 0.6));
     // (the climb eases: a wall coming in at once mustn't throw the lens 2 m up in one frame — ci/fixes7)
     const e = snapped ? 1 : Math.min(1, dt * 5);
     CAR.lift += (lift0 - CAR.lift) * e; CAR.rise += (rise0 - CAR.rise) * e;
@@ -580,9 +607,9 @@ function updateCamera(dt) {
     let desiredYaw = car.h;
     if (sp > 4 && car.vF > 0) desiredYaw = car.h + wrapAngle(Math.atan2(car.vx, car.vz) - car.h) * 0.55;
     st.yaw += wrapAngle(desiredYaw - st.yaw) * Math.min(1, dt * 5);
-    const yaw = st.yaw + st.lookYaw + back;
     const dist = cfg.dist * (portrait ? 1.25 : 1) + (G.boosting ? 1.2 : 0) + Math.min(sp, 45) * 0.025;
     const height = cfg.height * (portrait ? 1.25 : 1) + st.lookPitch * 3;
+    const yaw = st.yaw + st.lookYaw + back + carSwing(dt, st.yaw + st.lookYaw + back, dist, height, sp, L.active, st.snap);
     _v.set(car.pos.x - Math.sin(yaw) * dist, height, car.pos.z - Math.cos(yaw) * dist);
     const snapped = st.snap;
     if (st.snap) st.pos.copy(_v); else st.pos.lerp(_v, Math.min(1, dt * 9));
