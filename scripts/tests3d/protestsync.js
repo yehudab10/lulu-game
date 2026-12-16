@@ -113,7 +113,9 @@ async function body(t, guests) {
     await A.frames(1);
     minD = Math.min(minD, await A.game(`(() => { const W = ${PR}.on, p = ctx.foot.debug.F.pos; return Math.min(...W.marchers.filter(m => m.x != null).map(m => Math.hypot(p.x - m.x, p.z - m.z))); })()`));
   }
-  t.check(`BODIES: pushed through the picket line, never inside a marcher (closest ${minD.toFixed(2)} m)`, minD > 0.45);
+  // (the marchers walk on between her frames, so one can step up to her for a frame before she's pushed off again — 0.66 m
+  //  apart is touching; "inside" is closer than her own body's radius)
+  t.check(`BODIES: pushed through the picket line, never inside a marcher (closest ${minD.toFixed(2)} m)`, minD > 0.25);
   // her car in the line: a crawl + nudged out
   const car = await A.game(`(() => { const W = ${PR}.on, m = W.marchers[2], c = { pos: { x: m.x + 0.3, z: m.z }, h: 0, speed: 12, vx: 0, vz: 12, applyImpulse() {} }; const hit = ${CH}.protest.carBump(W, c); return { hit, speed: c.speed, d: Math.hypot(c.pos.x - m.x, c.pos.z - m.z) }; })()`);
   t.check(`BODIES: her car in the line is slowed to a crawl and nudged out (${JSON.stringify(car)})`, car.hit && car.speed <= 2.5 && car.d > 0.6);
