@@ -367,7 +367,7 @@ export function burst(word, at = null, el = null, delay = 0) {
     if (!live.includes(p)) live.push(p);
     S.bursts++;
 }
-export function burstsLive() { return live.filter(p => p.on && p.t >= 0).map(p => ({ word: p.word, x: p.x, y: p.y })); }
+export function burstsLive() { return live.filter(p => p.on && p.t >= 0 && !p.off).map(p => ({ word: p.word, x: p.x, y: p.y })); }
 
 const LIFE = 0.72;
 function place(p) {
@@ -380,6 +380,9 @@ function place(p) {
             _v.y += p.at.isVector3 ? 1.2 : 1.35;
             _v.project(cam);
             if (_v.z < 1 && _v.z > -1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1) { x = (_v.x * 0.5 + 0.5) * W + 56; y = (-_v.y * 0.5 + 0.5) * H; }
+            // (ci/lookpass3: a noise from someone OFF the screen isn't drawn at all — it fell back to the middle of the
+            //  picture, over Lulu's head: the bank guard's SNORE! read as hers. The sound still plays.)
+            else return false;
         }
     }
     if (x < 0 && p.el2 && p.el2.isConnected) {
@@ -399,7 +402,8 @@ hook("tick", (dt) => {
         p.t += Math.min(0.1, dt || 0);
         if (p.t < 0) continue;
         if (was < 0 || !p.el.classList.contains("on")) p.el.classList.add("on");
-        place(p);
+        p.off = place(p) === false;
+        p.el.style.visibility = p.off ? "hidden" : "";
         // the pop, on GAME time (a pause holds it; the fast test clock sees what a player sees): overshoot in, a hold
         // drifting up, a fade out
         const k = p.t / LIFE;

@@ -65,6 +65,13 @@ export class Particles {
 }
 const AX = new THREE.Vector3(0.3, 1, 0.2).normalize();
 const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3(), UP = new THREE.Vector3();
+/** The edges a room bubble never crosses, in screen units (−1…1): its whole box — the tail included — inside them every frame. */
+export const EDGE_Y = 0.97, EDGE_X = 0.98;
+/** ci/lookpass3 — a room PERSON's line is shown only while they're in her picture: farther than `far` m from the lens, or
+ *  their head off screen (by `out`; back once it's `back` inside — no flicker at the edge), their bubble isn't drawn at all
+ *  (the lobby's chatter up in her hotel room, the bank guard's zzZ from off screen, slid onto the edge). Her own lines,
+ *  and a bubble pinned to a spot rather than a person, always show. */
+export const SPEAKER = { far: 16, out: 1.08, back: 1.0, head: 1.6 };
 // the corner HUD (the hearts / coins pills, ❚❚, 📱) a room's bubble must never sit on (the owner: no clutter) — its boxes in
 // view coordinates (−1..1), read at most every 0.4 s
 // (the list itself — and the one safe-area rule every world bubble keeps to — is hud.js › hudRects / bubbleSpot; ci/polish1)
@@ -75,7 +82,10 @@ function hudCorners() {
     hudAt = now; hudBoxes = [];
     if (typeof document === "undefined") return hudBoxes;
     const W = innerWidth || 1, H = innerHeight || 1;
-    for (const r of hudRects()) hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
+    const rs = hudRects().slice();
+    // (ci/lookpass3: and a toast — "First time here +25" printed over the rebbetzin's line in the shul)
+    for (const e of document.querySelectorAll("#toasts .toast")) { const q = e.getBoundingClientRect(); if (q.width && q.height && +getComputedStyle(e).opacity > 0.05) rs.push(q); }
+    for (const r of rs) hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
     return hudBoxes;
 }
 
@@ -345,6 +355,7 @@ export class Bubbles {
     layout(b, i, dt) {
         const cam = this.set.camera;
         if (!cam || !cam.isPerspectiveCamera || b.off) return;
+        if (b.gone) { b.rect = null; return; }
         const P = b.sp.position, tn = Math.tan(cam.fov * Math.PI / 360);
         FWD.setFromMatrixColumn(cam.matrixWorld, 2).negate(); SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1);
         const rx = P.x - cam.position.x, ry = P.y - cam.position.y, rz = P.z - cam.position.z;
@@ -411,6 +422,12 @@ export class Bubbles {
         const k = Math.min(1, dt * 7);
         b.nx = (b.nx || 0) + ((b.tx || 0) - (b.nx || 0)) * k;
         b.ny = (b.ny || 0) + ((b.ty || 0) - (b.ny || 0)) * k;
+        // (ci/lookpass3 — THE HARD RULE, LAST: whatever the search aimed for and however far the easing has got, the whole
+        //  bubble is on screen THIS frame. The search runs 5× a second against the lens it saw; when the lens jumps — she
+        //  stepped to the Lakewood pizza place's gumball machine — the old aim is wrong for a few frames, and a long line in
+        //  the line eased in from above the top edge: sweepplaces2 measured its top at 1.03.)
+        if (halfH < EDGE_Y) b.ny = Math.max(-EDGE_Y + halfH - cy, Math.min(EDGE_Y - halfH - cy, b.ny));
+        if (halfW < EDGE_X) b.nx = Math.max(-EDGE_X + halfW - cx, Math.min(EDGE_X - halfW - cx, b.nx));
         if (Math.abs(b.nx) > 1e-4 || Math.abs(b.ny) > 1e-4) { P.addScaledVector(SC, b.nx * hw); P.addScaledVector(UP, b.ny * hh); }
         const fx = cx + b.nx, fy = cy + b.ny;
         b.rect = { x0: fx - halfW, x1: fx + halfW, y0: fy - halfH, y1: fy + halfH };
@@ -435,11 +452,12 @@ export class Bubbles {
             const p = b.at.isVector3 ? b.at : b.at.position;
             const rise = Math.min(1, (b.life - b.t) * 6);
             b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
+            b.gone = this.away(b, cam);
             this.fit(b);
             this.layout(b, i, dt);
             // (🎥 a dialogue box is up: the pair's own bubbles are hidden — the box says it; core/talkcam.js)
             const hush = game.dialogOpen && game.talkcam && game.talkcam.hush && game.talkcam.hush(p);
-            b.mat.opacity = b.off || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
+            b.mat.opacity = b.off || b.gone || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
             if (b.t <= 0) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); this.list.splice(i, 1); }
         }
     }
@@ -464,8 +482,18 @@ export class Bubbles {
             place();
             // (the first frame under a moved lens: straight to its place — no slide across the picture; eased from then on)
             if (!b.lateOn) { b.lateOn = true; b.nx = b.tx || 0; b.ny = b.ty || 0; place(); }
-            if (b.off) b.mat.opacity = 0;
+            b.gone = this.away(b, cam);
+            if (b.off || b.gone) b.mat.opacity = 0;
         }
+    }
+    /** Is this bubble's speaker out of her picture (SPEAKER)? → true = don't draw it. */
+    away(b, cam) {
+        if (b.cap || !b.at || b.at.isVector3 || !b.at.getWorldPosition || !cam || !cam.isPerspectiveCamera) return false;
+        b.at.getWorldPosition(TMP);
+        if (TMP.distanceTo(cam.position) > SPEAKER.far) return true;
+        TMP.y += SPEAKER.head; TMP.project(cam);
+        const m = b.gone ? SPEAKER.back : SPEAKER.out;
+        return !(TMP.z < 1 && Math.abs(TMP.x) < m && TMP.y > -m && TMP.y < m + 0.12);
     }
     clear() { LIVE.delete(this); for (const b of this.list) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); } this.list.length = 0; }
 }

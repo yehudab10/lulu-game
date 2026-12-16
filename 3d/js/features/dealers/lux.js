@@ -15,6 +15,8 @@ import { owns, equipSkin, carAway } from "../garage/buy.js";
 import { LUX_CARS, LUX_IDS, OPTIONS, BUILT_IN, LUX } from "./data.js";
 import { perksOf } from "./perks.js";
 import { homeLine } from "./deliver.js";
+import { thumbUrl } from "../../core/thumbs.js";
+import { carPic } from "../shops/carpic.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 /** A stat multiplier → 0..10 (0.7 → 0, 1.6 → 10: Refael's best sits about halfway). */
@@ -60,10 +62,50 @@ css("dealers-lux", `
 @media (max-height: 480px) { #screenCard.card.lux-card { padding: 10px 16px 8px; } .lux-name { font-size: 24px; margin: 2px 0 0; } .lux-flavor { margin-bottom: 4px; font-size: 12px; }
   .lux-row { margin: 3px 0; } .lux-perks { margin: 4px 0 6px; font-size: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } .lux-price b { font-size: 22px; } .lux-dots { margin-top: 4px; }
   #screenCard.lux-card .menu { margin-top: 4px; } #screenCard.lux-card .menu .btn { padding: 5px 12px; font-size: 14px; } }
+/* lookpass4: THE CAR ON THE FLOOR, ON THE CARD — the car itself on a lit stand (her car model in this marque's paint + kit,
+   drawn once: core/thumbs.js); sideways the car + its name on the left, the numbers on the right; the buttons pinned to
+   the card's foot (they were below the fold on a phone on its side) */
+.lux-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4px 22px; align-items: start; }
+.lux-stage { position: relative; height: 170px; margin: 2px 0 6px; display: flex; align-items: center; justify-content: center; }
+.lux-stage::before { content: ""; position: absolute; left: 6%; right: 6%; top: 4%; bottom: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(233, 199, 90, .26), rgba(233, 199, 90, .06) 62%, transparent 100%); }
+.lux-stage::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: 8%; height: 16%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
+.lux-stage img { position: relative; z-index: 1; height: 118%; max-width: 100%; object-fit: contain; scale: 1.3; animation: luxIn .32s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.lux-stage .lux-wait { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(233, 199, 90, .25); border-top-color: #E9C75A; animation: luxSpin .8s linear infinite; }
+@keyframes luxIn { from { opacity: 0; transform: translateX(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes luxSpin { to { transform: rotate(1turn); } }
+#screenCard.lux-card .menu { position: sticky; bottom: -14px; z-index: 3; margin: 6px -22px -14px; padding: 10px 22px 14px;
+  background: linear-gradient(180deg, rgba(11, 9, 7, 0), #0B0907 26%); }
+@media (max-width: 560px) { .lux-body { grid-template-columns: 1fr; } .lux-stage { height: 150px; } #screenCard.lux-card .menu { margin: 6px -14px -10px; padding: 10px 14px 10px; bottom: -10px; } }
+@media (max-height: 480px) { .lux-stage { height: 128px; margin: 0; } .lux-body { gap: 2px 16px; }
+  #screenCard.lux-card .menu { margin: 4px -16px -8px; padding: 6px 16px 8px; bottom: -8px; flex-wrap: nowrap; }
+  #screenCard.lux-card .menu .btn.lux-go { flex: 2 1 auto; } #screenCard.lux-card .menu .btn.lux-arrow { flex: 0 0 56px; min-width: 56px; } }
+@media (prefers-reduced-motion: reduce) { .lux-stage img, .lux-stage .lux-wait { animation: none; } }
+/* lookpass4 (review): the numbers scroll INSIDE the card above the buttons (a soft fade at their foot) — nothing runs under
+   the button bar; the car stands in a pool of warm light on a glossy black floor (a showroom, still black and gold) */
+#screenCard.card.lux-card { display: flex; flex-direction: column; overflow: hidden; }
+#screenCard.card.lux-card > .lux { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
+#screenCard.card.lux-card > .lux::-webkit-scrollbar { display: none; }
+#screenCard.card.lux-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
+.lux-stage { border-radius: 16px; overflow: hidden;
+  background: radial-gradient(ellipse 46% 16% at 50% 80%, rgba(255, 228, 150, .75), rgba(233, 199, 90, .26) 55%, transparent 80%),
+    linear-gradient(180deg, transparent 0 66%, rgba(255, 236, 180, .3) 66.5%, rgba(255, 236, 180, .08) 68%, rgba(233, 199, 90, .12) 82%, rgba(233, 199, 90, .03) 100%); }
+.lux-stage::before { top: -30%; bottom: 20%; left: 18%; right: 18%; background: radial-gradient(closest-side, rgba(255, 240, 200, .22), rgba(233, 199, 90, .06) 60%, transparent 100%); }
+.lux-stage::after { left: 22%; right: 22%; bottom: 13%; height: 10%; background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); z-index: 0; }
+body.tv .lux-stage { height: 260px; }
 body.tv #screenCard.card.lux-card { width: min(1100px, calc(100vw - 80px)); } body.tv .lux-name { font-size: 54px; } body.tv .lux-row { grid-template-columns: 180px 1fr 80px; }
 body.tv .lux-row b { font-size: 18px; } body.tv .lux-row em { font-size: 28px; } body.tv .lux-bar { height: 16px; } body.tv .lux-perks { font-size: 19px; } body.tv .lux-price b { font-size: 42px; }
 `);
 
+/** The car on its stand: its picture (drawn once), or a gold spinner for the frame it takes. */
+function stage(id) {
+    const P = carPic(id);
+    if (!P) return "";
+    const u = thumbUrl(P.key, P.build, P.opts, url => { const st = V.open && V.ids[V.i] === id && document.querySelector(`#screenCard .lux[data-lux="${id}"] .lux-stage`); if (st) st.innerHTML = `<img alt="" src="${url}">`; });
+    return u ? `<img alt="" src="${u}">` : `<i class="lux-wait"></i>`;
+}
 const mine = () => (ctx.car && SKINS[ctx.car.skinKey] ? ctx.car.skinKey : inv.selectedSkin || "pink");
 function html(id) {
     const sk = SKINS[id], c = LUX_CARS[id], me = SKINS[mine()] || SKINS.pink, meName = (me && me.name) || "your car";
@@ -81,12 +123,16 @@ function html(id) {
     const n = V.ids.length;
     return `<div class="lux" data-lux="${id}">
       <div class="lux-top"><span>${LUX.full || "Mazelati of Monsey"}</span><span class="lux-n">${V.i + 1} / ${n}</span></div>
+      <div class="lux-body"><div class="lux-l">
       <div class="lux-name">${c.name}</div><div class="lux-flavor">${c.flavor}</div>
+      <div class="lux-stage">${stage(id)}</div>
+      <div class="lux-price"><span>${own ? "In your garage" : "Sticker"}</span>${own ? `<b class="own">${drv ? "✓ You're driving it" : "✓ Yours"}</b>` : `<b>${fmt(c.price)} 💰</b>`}</div>
+      <div class="lux-dots">${V.ids.map((_, k) => (k === V.i ? "<b>●</b>" : "●")).join("")}</div>
+      </div><div class="lux-r">
       ${rows}
       <div class="lux-cmp"><u></u>= ${meName} (what you drive now) · the small number is the difference</div>
       <div class="lux-perks">${perks.length ? perks.map(p => `<div>${p}</div>`).join("") : "<div>Options in the F&amp;I office — ask Sal.</div>"}</div>
-      <div class="lux-price"><span>${own ? "In your garage" : "Sticker"}</span>${own ? `<b class="own">${drv ? "✓ You're driving it" : "✓ Yours"}</b>` : `<b>${fmt(c.price)} 💰</b>`}</div>
-      <div class="lux-dots">${V.ids.map((_, k) => (k === V.i ? "<b>●</b>" : "●")).join("")}</div>
+      </div></div>
     </div>`;
 }
 /** Open the card at car `id` (✋ at a car on the floor). onTalk(id): Sal's haggle — only from its button. */
