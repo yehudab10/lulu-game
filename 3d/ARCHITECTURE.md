@@ -1003,7 +1003,16 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   angles × distances, upright staggered in depth + higher) on a cheap score (heads in frame + above the box's top,
   walls, people in the lens / across a face / big in the foreground), then rays for the best few (room meshes; outdoors
   the meshes ≤ 9 m, gathered once a second while talking); nothing clean → an over-the-shoulder, still nothing → no talk
-  cam. The pair turn to each other, cheated toward the lens. The player's look lets go until the next talk; never in a
+  cam. OUTDOORS (ci/polish6-knock) a shot is clean only if the PICTURE says so: rays to 5 points of each face (centre,
+  cheeks, forehead, chin — `TALK.faceRay`) meet nothing, LEAVES COUNTING (the see-through only thins them for the
+  walking camera), and leaves nearer than the pair cover ≤ 6 % of a 6 × 4 grid of rays (`TALK.fg`); once those rays
+  look, the colliders' rough guesses (a crown as a cylinder, a stoop as tall as a house) only rank; and no mesh within
+  `TALK.lensRoom` (22 cm) of the lens — a porch post hidden only by the near plane. No clean two-shot at
+  the usual heights → the same ring higher (`liftsHigh`) → never an unclean two-shot outdoors: an over-the-shoulder, or a
+  SINGLE on them from just in front of her at their eye level (`TALK.single`: a pine pressed against her at a boxed-in
+  stoop), or the play camera — whichever shows THEM best. Test `lookpass2knock` (a seeded draw of doors in Midwood +
+  Lakewood, both shapes, judged on the picture as drawn: clean / fallback / bad). The pair turn to each other, cheated
+  toward the lens. The player's look lets go until the next talk; never in a
   car / a chase / a fugitive / a room's mini-game (`rt.mode`) / a set framing itself / Dina; reduced motion (⚙️ Calm
   screen or the OS) = a quick dip. A street chat in bubbles: `ctx.talkcam.beat(who, sec)` (who: a Person, an Object3D,
   or a spot `{ spot: true, x, z, hh }` for an instanced crowd figure). Lines from a person on screen: pass

@@ -33,6 +33,7 @@ import { DLG } from "./dialog.js";
 import { speaker } from "./portrait.js";
 import { livePeople } from "./people.js";
 import { cam } from "./camera.js";
+import { LEAF_FLAG } from "./seethrough.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 const OFF = Q.get("talkcam") === "0";
@@ -55,6 +56,13 @@ export const TALK = {
     //  kerb tree — a high two-shot over the wall before giving up to the play camera, which could leave the person at the
     //  door behind their stoop; `highPen` keeps the usual heights first)
     liftsHigh: [2.1, 2.8], liftsHighPort: [2.4, 3.2], highPen: 0.3,
+    // (ci/polish6-knock: …and then at the pair's eye level — under a kerb tree's crown, the crown behind the lens)
+    liftsLow: [0.0, 0.15], liftsLowPort: [0.1, 0.3], lowPen: 0.35,
+    // (ci/polish6-knock: outdoors a shot is CLEAN only if the picture says so — rays to 5 points of each face (centre, the
+    //  cheeks, the forehead, the chin) meet nothing, LEAVES INCLUDED (the see-through thins them for the walking camera; a held
+    //  two-shot through a crown is still a crown), and leaves nearer than the pair cover ≤ fgMax of the picture (a 6 × 4 grid
+    //  of rays — lookpass2's high door-147 shot: a kerb tree's crown a third of the frame). `faceRay`: m round a head centre)
+    faceRay: { side: 0.09, up: 0.1, down: 0.11, stop: 0.35 }, fg: { cols: 6, rows: 4, max: 0.06 }, lensRoom: 0.22,
     angles: [0, 0.28, -0.28, 0.55, -0.55], // rad off the pair's perpendicular
     anglesPort: [0.3, -0.3, 0, 0.55, -0.55, 0.8, -0.8],    // upright: a little staggered in depth (narrower across)
     // outdoors (ci/camfix): + wider bearings, round toward the sidewalk / the street — at a door between two houses the
@@ -63,6 +71,9 @@ export const TALK = {
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
     self: { angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
+    // outdoors, the last try before the play camera (ci/polish6-knock): a single on them from just in front of her
+    // [m toward them, m aside, m over her head, penalty] — about their eye level (a person at a door stands a step up)
+    single: [[0.3, 0.22, 0.6, 0.45], [0.3, -0.22, 0.6, 0.45], [0.15, 0.3, 0.75, 0.5], [0.15, -0.3, 0.75, 0.5], [0.3, 0, 0.8, 0.5], [0.45, 0.2, 0.25, 0.6], [0.45, -0.2, 0.25, 0.6]],
     lens: 0.45,                            // m of clear air the lens keeps round it (walls)
     repick: 0.45,                          // s between re-scorings while on
     k: 5,                                  // the chosen pose's own smoothing (1/s) when a re-score moves it
@@ -160,6 +171,7 @@ function blockedRay(env, v, stop, share = 1) {
     for (const x of RAY.intersectObjects(env.roots, !env.flat)) {
         if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
         if (env.mine && env.mine(x.object)) continue;
+        if (DBG.on) (DBG.hits = DBG.hits || []).push((x.object.name || (x.object.parent && x.object.parent.name) || "?") + "@" + (D - x.distance).toFixed(2));
         return true;
     }
     return false;
@@ -180,10 +192,10 @@ function score(env, heads, aspect, yb) {
     for (const h of heads) {
         _p.copy(h).project(tmpCam);
         if (_p.z > 1) bad += 3;          // (the framing itself is pick()'s spill())
-        // a wall between the lens and this face (the rig's own walls), then furniture (rooms)
-        _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
-        if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3; }
     }
+    // a wall between the lens and a face (the rig's own walls), then furniture (rooms)
+    const wall = wallOf(env, heads);
+    bad += wall;
     // the lens itself: clear of every wall round it (a pose 0.1 m from a side wall reads as a wall filling the screen)
     const C = tmpCam.position;
     if (env.lensOk) { if (!env.lensOk(C)) bad += 3; }
@@ -195,9 +207,10 @@ function score(env, heads, aspect, yb) {
     // outdoors: a street tree's crown / trunk, a lamp post, a parked car between the lens and a face (or the body under it)
     // — the colliders foot knows (cam.lineBlock): a door knock was framed through a tree's crown, a third of the picture
     // leaves with Lulu behind them (ci/camfix). The first clear candidate wins; what's left on the line is cut (seethrough)
-    if (env.flat && cam.lineBlock && !NOBLOCK) for (const h of heads) {
-        try { bad += cam.lineBlock(C, h) + 0.6 * cam.lineBlock(C, _e2.set(h.x, h.y - 0.6, h.z)); } catch (e) { /* no colliders */ }
-    }
+    const lb = lbOf(env, heads, C);
+    bad += lb;
+    // (outdoors the rays may stand in for these two guesses: bestOf takes back exactly this much — SCP.guess)
+    SCP.guess = env.flat ? 0.75 * lb + wall : 0;
     // people: nobody in the lens, nobody across a face, nobody big in the foreground of the picture
     let pd = 0;
     for (const h of heads) pd += C.distanceTo(h) / heads.length;
@@ -222,6 +235,26 @@ function score(env, heads, aspect, yb) {
     }
     return bad;
 }
+const SCP = { guess: 0 };
+/** A wall (the rig's own walls: env.clip) between the lens (tmpCam) and a face → 3 a face. */
+function wallOf(env, heads) {
+    if (!env.clip) return 0;
+    let bad = 0;
+    for (const h of heads) {
+        _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
+        let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; }
+        const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3;
+    }
+    return bad;
+}
+/** The colliders' guess at what stands between the lens and the faces (score()'s cheap part outdoors). */
+function lbOf(env, heads, C) {
+    let bad = 0;
+    if (env.flat && cam.lineBlock && !NOBLOCK) for (const h of heads) {
+        try { bad += cam.lineBlock(C, h) + 0.6 * cam.lineBlock(C, _e2.set(h.x, h.y - 0.6, h.z)); } catch (e) { /* no colliders */ }
+    }
+    return bad;
+}
 const DBG = { on: false, c: [] };
 /** The rays (the costly part — only for the few best candidates): anything solid between the lens (tmpCam) and a face;
  *  and the bodies under the faces + the space between them — a big thing in the foreground (a slumped regular, a stool,
@@ -240,7 +273,71 @@ function rayScore(env, heads, mid = null) {
         const o = mid;
         if (o && blockedRay(env, _m2.set((o.A.x + o.B.x) / 2, (o.A.y + o.B.y) / 2 - 0.1, (o.A.z + o.B.z) / 2), 0, 0.95)) bad += 1.2;
     }
+    // (outdoors, ci/polish6-knock: the faces themselves, leaves counting, and no crown filling the foreground)
+    if (env.flat) { const f = faceScore(env, heads), l = fgLeaves(env, heads), r = lensRoom(env); if (DBG.on) DBG.rs = [+bad.toFixed(2), f, +l.toFixed(2), r]; bad += f + l + r; }
     return bad;
+}
+const ROOM_DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(a => new THREE.Vector3(...a));
+/** Outdoors: a porch post, an eave, a railing within TALK.lensRoom m of the lens (tmpCam) — hidden by the near plane,
+ *  but a hair's move shows a sliver of it filling the screen → 3 (an unclean shot). The meshes, not the colliders. */
+function lensRoom(env) {
+    if (!env.roots || !env.roots.length) return 0;
+    for (const v of ROOM_DIRS) {
+        RAY.set(tmpCam.position, v); RAY.camera = tmpCam; RAY.near = 0; RAY.far = TALK.lensRoom;
+        for (const x of RAY.intersectObjects(env.roots, false)) {
+            if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+            if (env.mine && env.mine(x.object)) continue;
+            return 3;
+        }
+    }
+    return 0;
+}
+const _fr = new THREE.Vector3(), _fp = new THREE.Vector3();
+const FACE_PTS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+/** Anything — a wall, a door jamb, a railing, a crown's leaves, a passer-by — on the line from the lens (tmpCam) to one of
+ *  5 points of a face (TALK.faceRay) → 1.6 a face (an unclean shot). */
+function faceScore(env, heads) {
+    const F = TALK.faceRay;
+    let bad = 0;
+    for (const h of heads) {
+        _fr.subVectors(h, tmpCam.position); _fr.set(-_fr.z, 0, _fr.x).normalize();
+        for (const [k, v] of FACE_PTS) {
+            _fp.copy(h).addScaledVector(_fr, F.side * k); _fp.y += v > 0 ? F.up : v < 0 ? -F.down : 0;
+            if (blockedRay(env, _fp, F.stop)) { bad += 1.6; break; }
+        }
+    }
+    return bad;
+}
+/** A tree's leaves (or its trunk / a pole: the scenery bakers' LEAF_FLAG in the vertex colour; the highway's leaf material). */
+function leafy(x) {
+    const o = x.object, m = Array.isArray(o.material) ? o.material[0] : o.material, st = m && m.userData && m.userData.seeThrough;
+    if (!st) return false;
+    if (st === "all") return true;
+    const c = o.geometry && o.geometry.attributes.color;
+    if (!c || !x.face) return false;
+    const r = c.getX(x.face.a);
+    return r >= LEAF_FLAG - 0.5 && r < LEAF_FLAG + 1.5;
+}
+/** Leaves NEARER than the pair across the picture (TALK.fg's grid of rays from tmpCam): a share over fg.max → 1.6 (unclean);
+ *  under it, a little (it ranks the shots). */
+function fgLeaves(env, heads) {
+    if (!env.roots || !env.roots.length) return 0;
+    const G = TALK.fg;
+    let pd = 0, n = 0, hit = 0;
+    for (const h of heads) pd += tmpCam.position.distanceTo(h) / heads.length;
+    if (pd < 0.8) return 0;
+    for (let iy = 0; iy < G.rows; iy++) for (let ix = 0; ix < G.cols; ix++) {
+        _fp.set(-1 + (ix + 0.5) * 2 / G.cols, -1 + (iy + 0.5) * 2 / G.rows, 0.5).unproject(tmpCam).sub(tmpCam.position).normalize();
+        RAY.set(tmpCam.position, _fp); RAY.camera = tmpCam; RAY.near = 0.05; RAY.far = pd - 0.3; n++;
+        for (const x of RAY.intersectObjects(env.roots, false)) {
+            if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+            if (env.mine && env.mine(x.object)) continue;
+            if (leafy(x)) hit++;
+            break;
+        }
+    }
+    const sh = hit / n;
+    return sh > G.max ? 1.6 : sh * 4;
 }
 // 🎥 NOTHING GROWS OUT OF A HEAD (ci/polish4): in a room, the two-shot also looks at what stands just BEHIND the pair. A narrow
 // tall thing right behind a head or between the two heads (the dorm's closet between Bracha and Lulu, a post, a lamp) reads
@@ -292,6 +389,11 @@ function bgScore(env, heads) {
 }
 /** The best of a list of candidates { sc, pos, q, heads }: the cheap score first, then the rays for the best few. */
 function bestOf(env, list, fov, aspect, n = 6) {
+    // (outdoors, ci/polish6-knock: the rays below see the real leaves, trunks, posts and walls — the colliders' crown is only
+    //  a cylinder round a trunk (a pine's narrow top counted as wide as its skirt) and env.clip is flat (a stoop's collider
+    //  stands as tall as a house: the line from the face at the door over its railing counted as through it). Once the rays
+    //  will look, rank on a quarter of the crowns' guess and none of the walls')
+    if (env.flat && env.roots && env.roots.length) for (const c of list) { c.sc -= c.guess || 0; c.guess = 0; }
     list.sort((a, b) => a.sc - b.sc);
     let best = null;
     const tot = c => c.sc + (c.sc < 1.5 ? c.bg || 0 : 10);       // (an unclean shot never beats a clean one on its background)
@@ -300,10 +402,14 @@ function bestOf(env, list, fov, aspect, n = 6) {
         if (best && c.sc >= tot(best)) break;
         tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
         tmpCam.position.copy(c.pos); tmpCam.quaternion.copy(c.q); tmpCam.updateMatrixWorld(true);
-        c.sc += rayScore(env, c.heads, c.kind === "ots" ? c : null);
-        // (ci/polish4: what stands behind the pair RANKS the shots; it never makes one "unclean" — c.sc alone is judged)
-        c.bg = bgScore(env, c.heads);
-        if (DBG.on) DBG.c.push([c.kind, c.side, c.ag, +c.sc.toFixed(2), c.bg]);
+        const sc0 = c.sc;
+        if (!c.rayed) {      // (a list ranked again after more candidates joined it: the ones already looked at keep their score)
+            c.rayed = true;
+            c.sc += rayScore(env, c.heads, c.kind === "ots" && !c.single ? c : null);
+            // (ci/polish4: what stands behind the pair RANKS the shots; it never makes one "unclean" — c.sc alone is judged)
+            c.bg = bgScore(env, c.heads);
+        }
+        if (DBG.on) { DBG.c.push([c.kind, c.side, c.ag, +c.sc.toFixed(2), c.bg, +sc0.toFixed(2), DBG.rs, c.pos.toArray().map(v => +v.toFixed(1)), (DBG.hits || []).slice(0, 4)]); DBG.hits = []; }
         if (!best || tot(c) < tot(best)) best = c;
         if (tot(best) < 0.6) break;
     }
@@ -383,7 +489,7 @@ function pick(env, aspect, dt, first) {
             if (!got) continue;
             tmpCam.position.copy(got.pos); tmpCam.quaternion.copy(got.q); tmpCam.updateMatrixWorld(true);
             const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + liftPen + Math.max(0, got.R - TALK.r[0]) * 0.08;
-            list.push(Object.assign({ sc, pos: got.pos, q: got.q, R: got.R, heads: people.map(P => P.head) }, meta));
+            list.push(Object.assign({ sc, guess: SCP.guess, pos: got.pos, q: got.q, R: got.R, heads: people.map(P => P.head) }, meta));
         }
     };
     if (S.mode === "self") {
@@ -411,10 +517,18 @@ function pick(env, aspect, dt, first) {
             lifts = port ? TALK.liftsHighPort : TALK.liftsHigh; liftPen = TALK.highPen;
             ring();
             best = bestOf(env, list, fov, aspect);
+            if (!best || best.sc >= 1.5) {
+                lifts = port ? TALK.liftsLowPort : TALK.liftsLow; liftPen = TALK.lowPen;
+                ring();
+                best = bestOf(env, list, fov, aspect);
+            }
             lifts = port ? TALK.liftsPort : TALK.lifts; liftPen = 0;
         }
-        // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
-        if ((!best || best.sc >= 1.5) && !env.flat) {
+        // (no clean two-shot: a gentle over-the-shoulder on them. Outdoors too since ci/polish6-knock — the last try before
+        //  the play camera, which can leave the person at a boxed-in door behind their stoop's wall or a crown. Outdoors an
+        //  unclean two-shot is never taken: the over-the-shoulder, or the play camera — whichever shows THEM best, below)
+        if (best && best.sc >= 1.5 && env.flat) best = null;
+        if (!best || best.sc >= 1.5) {
             const ots = [];
             for (const s of [1, -1]) for (const [bk, sd, up, pen] of [[TALK.ots.back, TALK.ots.side, TALK.ots.up, 0], [TALK.ots.back, TALK.ots.side * 1.5, TALK.ots.up + 0.45, 0.25], [TALK.ots.back * 0.75, TALK.ots.side * 1.3, TALK.ots.up + 0.2, 0.3]]) {
                 _c.set(A.x - (ux / d) * bk + nx * s * sd, A.y + up, A.z - (uz / d) * bk + nz * s * sd);
@@ -422,9 +536,19 @@ function pick(env, aspect, dt, first) {
                 if (lim(A, _d, D + 0.2) < D) continue;
                 frame(_c, [PB], fa, fov, aspect);
                 const sc = score(env, [B], aspect, yb) + spill([PB], fa) * 6 + 0.5 + pen;
-                ots.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag: 0, kind: "ots", A, B, heads: [B] });
+                ots.push({ sc, guess: SCP.guess, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag: 0, kind: "ots", A, B, heads: [B] });
             }
-            const o = bestOf(env, ots, fov, aspect);
+            // (outdoors: + a SINGLE on them from just in front of her — her point of view, the reverse shot. ci/polish6-knock: a
+            //  doorstep with a pine pressed against her had no clean two-shot or over-the-shoulder, every one through its crown)
+            if (env.flat) for (const [f, sd, up, pen] of TALK.single) {
+                _c.set(A.x + (ux / d) * f + nx * sd, A.y + up, A.z + (uz / d) * f + nz * sd);
+                _d.subVectors(_c, A); const D = _d.length(); _d.divideScalar(D);
+                if (f > d - 0.9 || lim(A, _d, D + 0.2) < D) continue;
+                frame(_c, [PB], fa, fov, aspect);
+                const sc = score(env, [B], aspect, yb) + spill([PB], fa) * 6 + 0.5 + pen, guess = SCP.guess;
+                ots.push({ sc, guess, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: Math.sign(sd) || 1, ag: 0, kind: "ots", single: true, A, B, heads: [B] });
+            }
+            const o = bestOf(env, ots, fov, aspect, env.flat ? 10 : 6);
             if (o && (!best || o.sc < best.sc)) best = o;
         }
     }
@@ -435,8 +559,10 @@ function pick(env, aspect, dt, first) {
     if (best && best.sc >= 1.5 && env.flat && env.camera && S.mode === "two") {
         tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
         tmpCam.position.copy(env.camera.position); tmpCam.quaternion.copy(env.camera.quaternion); tmpCam.updateMatrixWorld(true);
-        const heads = best.heads, people = heads.length === 2 ? [PA, bodyOf(heads[1], feetOf(env.partnerQ, new THREE.Vector3()), {})] : [PA];
-        const rigSc = score(env, heads, aspect, yb) + spill(people, fa) * 6 + rayScore(env, heads);
+        // (an over-the-shoulder best frames only them: judge the rig's picture on them too)
+        const heads = best.heads, PBr = bodyOf(heads[heads.length - 1], feetOf(env.partnerQ, new THREE.Vector3()), {}), people = heads.length === 2 ? [PA, PBr] : [PBr];
+        const rigS = score(env, heads, aspect, yb), rigG = env.roots && env.roots.length ? SCP.guess : 0;      // (as bestOf ranks)
+        const rigSc = rigS - rigG + spill(people, fa) * 6 + rayScore(env, heads);
         if (best.sc < rigSc - 0.75) best.sc = Math.min(best.sc, 1.49);
     }
     if (!best || best.sc >= 1.5) return false;      // (nothing clean: the rig's own shot is the better picture)
@@ -720,6 +846,7 @@ export function talkStreet(camera, dt, clip) {
     if ((ctx.dialogOpen || S.beatT > 0) && !(E.rootsT > ctx.time - 1 && E.rootsT <= ctx.time)) { E.rootsT = ctx.time; E.roots = nearMeshes(ctx.scene, foot.obj.position, 9); }
     else if (!ctx.dialogOpen && S.beatT <= 0 && S.w <= 0) E.roots = null;
     E.blocked = false;
+    E.mine = E.mine || (o => { const po = objOf(S.partner); for (let n = o; n; n = n.parent) if (n === E.lulu || (po && n === po)) return true; return false; });
     try { return run(E, camera, dt); } catch (e) { console.error("[talkcam]", e); S.w = 0; return 0; }
 }
 
@@ -750,6 +877,8 @@ ctx.talkcam = {
     get kind() { return S.kind || ""; },
     get side() { return S.side; },
     get partner() { return objOf(S.partner); },
+    /** Tests: the meshes the street shot's rays look at right now. */
+    get roots() { return ENV_ST.roots; },
     get cancelled() { return S.cancelled; },
     get pose() { return { pos: S.pos.clone(), quat: S.quat.clone(), fov: S.fov }; },
     stats: S.stats,
