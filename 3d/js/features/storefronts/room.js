@@ -92,8 +92,10 @@ function build(rt) {
     const sign = (R.sign || [id]).slice(0, 2);
     // (each line sized to fit the board — a long tagline ran off its ends: "…older th"; ci/lookpass3)
     const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
-        const fit = (t, sz, wt) => { g.font = `${wt} ${sz}px Fredoka, Arial, sans-serif`; const m = g.measureText(t).width; return m > w * 0.9 ? Math.floor(sz * w * 0.9 / m) : sz; };
-        const s0 = fit(sign[0], Math.round(h * 0.3), 700), s1 = sign[1] ? fit(sign[1], Math.round(h * 0.2), 700) : 0;
+        // (the second line hangs low enough that the two shelf units in front hide the board's ends — it keeps to the
+        //  middle 3/4, the gap between them)
+        const fit = (t, sz, wt, k) => { g.font = `${wt} ${sz}px Fredoka, Arial, sans-serif`; const m = g.measureText(t).width; return m > w * k ? Math.floor(sz * w * k / m) : sz; };
+        const s0 = fit(sign[0], Math.round(h * 0.3), 700, 0.9), s1 = sign[1] ? fit(sign[1], Math.round(h * 0.2), 700, 0.74) : 0;
         drawLines(g, sign[0], w / 2, sign[1] ? h * 0.36 : h / 2, s0, accent);
         if (sign[1]) drawLines(g, sign[1], w / 2, h * 0.72, s1, shade(accent, 0.1)); }, { px: 512 });
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
