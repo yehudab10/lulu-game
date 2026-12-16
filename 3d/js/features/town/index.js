@@ -739,7 +739,9 @@ function tick(dt) {
     T.coinMesh.instanceMatrix.needsUpdate = true;
     // night: windows, lamps, pools of light
     const n = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    T.mats.glow.emissiveIntensity = n * 1.7;
+    // (ci/lookpass item 8: with HIGH's bloom on, 1.7 put the lit shop glass far past white — it bloomed into a white slab
+    //  and the sign over it couldn't be read. Under the bloom the glass stays just under white: lit, warm, readable.)
+    T.mats.glow.emissiveIntensity = n * (ctx.gfx && ctx.gfx.bloom ? GLOW_BLOOM : 1.7);
     facadeTier(ctx.gfx && ctx.gfx.tier);          // (🏠 ci/facades: the walls' + windows' detail is off on LOW)
     T.mats.lit.emissiveIntensity = 0.2 + n * 3.6;
     T.halos.visible = T.pools.visible = n > 0.04;
@@ -776,6 +778,8 @@ const RAIL_HOOKS = {
 // ── culling: a block of houses hides everything behind it ──────────────
 // (the frustum alone sees "through" the whole town from any street). Per merged cluster: hidden when
 // it's past its look's distance, or when every sample point is behind some other block.
+/** Lit windows' night glow when HIGH's bloom is on (core/post.js blooms what's past white; 1.7 is LOW / MEDIUM's). */
+const GLOW_BLOOM = 0.8;
 const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700, door: 300 };
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
