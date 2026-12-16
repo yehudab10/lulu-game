@@ -67,7 +67,7 @@ module.exports = {
     if (await t.until(`!!document.getElementById("acctIdeas")`, "the name card again (for the server-down case)", 10000)) {
       relay.kill();
       await new Promise(r => setTimeout(r, 1500));
-      await t.L(`(() => { const b = document.getElementById("acctIdea0"); if (b) b.click(); return !!b; })()`);
+      await t.L(`(() => { const b = document.getElementById("acctIdea0"); if (b) { b.click(); document.getElementById("acctUse").click(); } return !!b; })()`);
       await t.until(`!/Checking/.test((document.getElementById("acctWhy") || {}).textContent || "")`, "the answer (server down)", 20000);
       const why = await t.L(`(document.getElementById("acctWhy") || {}).textContent || ""`);
       console.log("   server down, picked an idea →", JSON.stringify(why));

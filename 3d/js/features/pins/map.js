@@ -10,6 +10,7 @@ import * as PN from "./index.js";
 import { disc, warm } from "../world/mapicons.js";
 import { LAYOUT } from "../world/lapmap.js";
 import { on } from "../../core/ctx.js";
+import { icon as drawn, emojiIcon } from "../../core/icons.js";
 
 css("pins-map", `
 .lphone .pin-new { color: #E91E63; font-style: normal; font-size: 10px; vertical-align: middle; }
@@ -51,7 +52,21 @@ const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
 // (ci/lookpass: a line's last two words stay together — no "here" alone on a line — and a distance keeps its unit)
 const keepLast = s => String(s).replace(/ (\S+)$/, "\u00a0$1");
 const dist = m => fmtDist(m).replace(" ", "\u00a0");
-const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">✨ ${esc(keepLast(g))}</small>` : ""; };
+const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">${drawn("sparkle", { size: 14 })}<span class="ic-vh">✨ </span>${esc(keepLast(g))}</small>` : ""; };
+// (lookpass6 F: a row's picture is DRAWN (its emoji kept as hidden text), a leading emoji is taken off its line; and the list
+//  starts with what matters — her own house, then where Ima's list sends her next, then shops + town, help + chargers last;
+//  the first row was an EV charger)
+const rowAv = e => { const n = e && emojiIcon(e); return n ? drawn(n, { size: 26 }) + `<span class="ic-vh">${e}</span>` : esc(e || ""); };
+const plainSub = s => String(s || "").replace(/^\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*/u, "");
+const CAT_RANK = { mine: 0, shops: 2, town: 2, help: 4 };
+function nextPlace() {
+    try {
+        const D = ctx.day, n = D && (D.next ? D.next() : (D.list() || []).find(x => !x.done));
+        const it = n && D.list().find(x => x.id === n.id);
+        return n ? { id: n.id, place: it && it.place } : null;
+    } catch (e) { return null; }
+}
+const rankOf = (p, nx) => (nx && (p.spot && nx.place && p.spot === nx.place || nx.place && p.id.endsWith(":" + nx.place)) ? 1 : CAT_RANK[p.cat] != null ? CAT_RANK[p.cat] : 3);
 /** The list card (HTML). */
 export function html() {
     const cur = PN.get(PN.ctxCurrent());
@@ -64,9 +79,9 @@ export function html() {
             <button class="btn lp-mini" id="pinClear">✕ Clear</button></div>`;
     }
     out += `<div class="pin-filter">${CATS.map(([k, l]) => `<button class="btn lp-mini${F.cat === k ? " on" : ""}" data-pcat="${k}">${l}</button>`).join("")}</div>`;
-    const here = inTown(), me = myPos();
+    const here = inTown(), me = myPos(), nx = nextPlace();
     for (const g of groups) {
-        const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat));
+        const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat)).map((p, i) => ({ p, i, r: rankOf(p, nx) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.p);
         if (!ps.length) continue;
         const far = g.ahead < 0 ? "you're here" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${dist(g.ahead)} up the road` : "";
         out += `<div class="pin-grp">${g.icon} ${esc(g.name)} <span>${far}</span></div>`;
@@ -75,7 +90,7 @@ export function html() {
             if (here && p.town === here) { const t = PN.target(p.id); if (t && t.kind === "at") meta = dist(Math.hypot(t.x - me.x, t.z - me.z)); }
             // (QA 2026-11-27: ONE tap pings — the row used to open a drawer holding only "📍 Ping"; the pinned row says ✕)
             const on = cur && cur.id === p.id, sel = F.sel === p.id;
-            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(keepLast((p.sub || "") + (on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : "")))}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
+            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${rowAv(p.icon)}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(keepLast(plainSub(p.sub) + (on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : "")))}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
         }
     }
     out += `<p class="lp-fine">📍 Tap a place: a light over it shows the way. New places appear once you've walked past them.</p>`;
@@ -115,7 +130,7 @@ export function bind(el, api) {
 // (ci/phoneui: a place is its DRAWN icon on a white disc with the ink rim — world/mapicons.js; warmed when the phone opens)
 on("phone:open", () => { try { warm(PN.list().map(p => p.icon)); } catch (e) { /* no places yet */ } });
 function icon(g, U, x, y, ic, on, sz = 13) {
-    const r = (on ? 11.5 : 9.5) * U;
+    const r = (on ? 13 : 11) * U;        // (lookpass6: a touch bigger — the pins read on a phone)
     if (on) { g.beginPath(); g.arc(x, y, r + 3.5 * U, 0, Math.PI * 2); g.fillStyle = "rgba(124,77,255,.3)"; g.fill(); }
     disc(g, U, x, y, ic, r, on ? "#7C4DFF" : null);
 }

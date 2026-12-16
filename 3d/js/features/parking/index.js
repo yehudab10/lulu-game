@@ -40,6 +40,8 @@ import * as LOT from "./lot.js";
 import * as CO from "./course.js";
 import { PH } from "./hud.js";
 import { tone, notes, wompWomp, crunch } from "./sfx.js";
+import { refael } from "./refael.js";
+import { friends, setRun } from "./friends.js";
 
 export const UNLOCK_COST = 1000;          // PARKING_UNLOCK_COST in src/01-engine-core.js
 const MAXF = 4.0, MAXR = 2.5;             // lot speed governor (2D: 60 / 42 px/s)
@@ -65,7 +67,10 @@ const S = { active: false, phase: "idle", t: 0, c: null, L: null, opts: {}, leve
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const _a = {}, _b = {}, _c = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const solo = () => !(ctx.party && ctx.party.active) && !(ctx.G && ctx.G.mode === "party");
+/** 👯 Friends in HER world (a group's 🌍 Free Roam rides on her own run — features/party › lightRoam): the course is
+ *  open, one at a time (friends.js: take turns). A party GAME (race, dash, tag, a trip) still keeps it shut. */
+const roamFriends = () => !!(ctx.party && ctx.party.active && ctx.party.activity && ctx.party.activity.k === "roam" && ctx.G && ctx.G.mode === "cruise");
+const solo = () => (!(ctx.party && ctx.party.active) || roamFriends()) && !(ctx.G && ctx.G.mode === "party");
 /** 🪪 features/dmv: a road test booked for today — the START box starts a run for it without the 1,000 unlock. */
 const roadTest = () => !!(ctx.dmv && ctx.dmv.roadTest && ctx.dmv.roadTest());
 /** …and a run that IS the test (she never unlocked the challenge): no coins, it ends after its one bay (dmv ends it). */
@@ -99,6 +104,8 @@ ctx.parking = {
     selfPark: () => startAuto(),
     /** Stopped in a START box: foot's "get out & walk" stands down (pulling up IS the start). */
     holdsStop: () => !!S.offer || (S.active && ctx.state === "parking"),
+    /** 🔑 valet for Uncle Refael (refael.js) · 👯 friends at the course (friends.js) — stage 2. */
+    refael, friends,
 };
 function hereCourse(max) {
     if (!ctx.car) return null;
@@ -129,7 +136,8 @@ function start(opts) {
 /** A light over the nearest live course's START box (or the next rest area's), + one line. */
 function markCourse() {
     const car = ctx.car;
-    let c = CO.nearestCourse(car.pos.x, car.pos.z, 400);
+    let c = CO.townCourseNow() || CO.nearestCourse(car.pos.x, car.pos.z, 400);
+    if (c && c.town) { H.toast(`🅿️ The Parking Challenge is on ${c.lot.name} — drive into the START box`, "gold"); S.mark = c; return true; }
     if (!c) {
         const R = ((ctx.exits && ctx.exits.rests) || []).filter(r => r.s > car.s - 150).sort((a, b) => a.s - b.s)[0];
         if (R) c = CO.courseAt(R.s);
@@ -144,7 +152,7 @@ function markTick() {
     if (!c || S.active || !ctx.car) { if (S.markOn) { hideBeacon("parkDest"); S.markOn = false; } return; }
     const p = CO.startPoint(c), me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos;
     const d = Math.hypot(p.x - me.x, p.z - me.z);
-    if (d > 900 && Math.abs(c.s - ctx.car.s) > 1500) { S.mark = null; return; }
+    if (c.town ? c.chunk.dead : d > 900 && Math.abs(c.s - ctx.car.s) > 1500) { S.mark = null; return; }
     if (d < 600) { beacon("parkDest", p.x, p.z, "#1E88E5", 2.2, 26); S.markOn = true; } else if (S.markOn) { hideBeacon("parkDest"); S.markOn = false; }
 }
 
@@ -162,6 +170,9 @@ hook("update", (dt, P, controlsOn) => {
     }
     const why = parkBlock();
     if (why) { H.prompt(`🅿️ ${why}`); return; }
+    // 👯 a friend is mid-run on this course: take turns
+    const turn = friends.turnAt(c);
+    if (turn) { H.prompt(`🅿️ ${turn}'s turn — wait, then it's yours`); S.boxT = 0; return; }
     if (unlocked()) {
         // stop in the box → level 1 (no button: she pulled up to the attendant)
         H.prompt(testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`);
@@ -228,8 +239,10 @@ function endRun(why) {
     const c = S.c;
     showBoard(c, victory ? ["🏆 ALL 10!", `★ ${st.stars} · 💰 ${st.coins}`] : ["RUN OVER", `level ${st.level} · ★ ${st.stars}`, `best: ${best}`], victory ? "#2E7D32" : "#1565C0", 7);
     say(c, pick(LINES[victory ? "win" : why === "lives" ? "over" : "left"]), 3.2);
-    H.toast(victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`, victory ? "gold" : "");
+    const grp = friends.bestLine();
+    H.toast((victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`) + (grp ? ` · ${grp}` : ""), victory ? "gold" : "");
     S.active = false;
+    setRun(null);
     clearLevel(true);
     if (ctx.state === "parking") {
         setState("playing");
@@ -263,6 +276,7 @@ registerState("parking", {
         H.prompt("");
         hideBeacon("parkBox");
         removeBubble();
+        setRun(null);
         if (S.active) {
             // something else took over (a wreck, an arrest, the title, a party): the run just stops
             S.active = false;
@@ -283,6 +297,7 @@ registerState("parking", {
             default: break;
         }
         tickPops(dt);
+        setRun(S);
         if (S.active) chip(chipHtml());
     },
     camera(dt) { return lotCamera(dt); },
@@ -750,8 +765,8 @@ function updateTraffic(dt, lc) {
     }
     for (let i = L.traffic.length - 1; i >= 0; i--) {
         const t = L.traffic[i], o = t.obj;
-        // turn toward the entrance once on the lane's far side
-        const want = o.position.z < 17.8 ? Math.PI / 2 : Math.PI;
+        // turn toward the entrance once on the lane's far side (a town lot: in off the street, across, back out to it)
+        const want = c.town ? (o.position.x > 7.5 ? 0 : o.position.z < 17.8 ? Math.PI / 2 : Math.PI) : o.position.z < 17.8 ? Math.PI / 2 : Math.PI;
         t.h += clamp(wrapAngle(want - t.h), -1.7 * dt, 1.7 * dt);
         const fx = Math.sin(t.h), fz = Math.cos(t.h);
         // politely stop for her when she's right in front
@@ -761,7 +776,7 @@ function updateTraffic(dt, lc) {
         o.position.x += fx * t.v * dt; o.position.z += fz * t.v * dt;
         o.rotation.y = t.h;
         for (const w of t.wheels) w.rotation.x += t.v * dt / 0.34;
-        if (o.position.x > 19) { o.removeFromParent(); L.traffic.splice(i, 1); continue; }
+        if (o.position.x > 19 || (c.town && o.position.z > 27.5 && t.h < 1)) { o.removeFromParent(); L.traffic.splice(i, 1); continue; }
         for (const off of [-t.len, 0, t.len]) {
             const px = o.position.x + fx * off, pz = o.position.z + fz * off;
             const dx = px - lc.x, dz = pz - lc.z;
@@ -994,7 +1009,8 @@ function updateBox(dt, P) {
 function chipHtml() {
     const low = S.phase === "drive" && S.timeLeft <= 10;
     const t = S.phase === "drive" || S.phase === "result" ? `<span class="${low ? "pk-low" : ""}">⏱ ${Math.max(0, Math.ceil(S.timeLeft || 0))}s</span>` : "⏱ —";
-    return `🅿️ <b>LVL ${S.level}</b> · ♥${Math.max(0, S.lives)} · ★${S.chStars} · ${t}<small>💰 ${S.chCoins} · ${LOT.LEVEL_NAMES[Math.min(Math.max(S.level, 1) - 1, 9)]}</small>`;
+    const grp = friends.bestLine();
+    return `🅿️ <b>LVL ${S.level}</b> · ♥${Math.max(0, S.lives)} · ★${S.chStars} · ${t}<small>💰 ${S.chCoins} · ${grp || LOT.LEVEL_NAMES[Math.min(Math.max(S.level, 1) - 1, 9)]}</small>`;
 }
 let chipEl = null, chipLast = "";
 function chip(html) {
@@ -1233,6 +1249,9 @@ const START_H_LOCAL = CO.START_H;
 const AUTO = { dz: 1.6, zT: 3.9, dx: 0.3 };
 const tr = (A, lc) => (S.trace = S.trace || []).push({ ph: A.phase, x: +lc.x.toFixed(2), z: +lc.z.toFixed(2), h: +lc.h.toFixed(2), v: +ctx.car.vF.toFixed(2) });
 
+// 🏘️ a town lot's course (stage 2): the "parking" state may play in town (features/town leaves a town on any other state)
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("parking"); });
+
 // test / debug hook
 ctx.parking._debug = S;
 ctx.parking.debug = {
@@ -1244,8 +1263,7 @@ ctx.parking.debug = {
         const p = CO.startPoint(c);
         ctx.car.place(p.x, p.z, CO.hWorld(c, CO.START_H));
         ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0;
-        const r = ctx.world.highway || ctx.world.road, n = r.nearest(p.x, p.z, c.s + 160, {});
-        ctx.car.s = n.s; ctx.car.d = n.d;
+        if (!c.town) { const r = ctx.world.highway || ctx.world.road, n = r.nearest(p.x, p.z, c.s + 160, {}); ctx.car.s = n.s; ctx.car.d = n.d; }
         if (ctx.cam) ctx.cam.snap();
         return true;
     },
@@ -1261,7 +1279,7 @@ ctx.parking.debug = {
     /** The bay's middle (local) for the level that's out. */
     bay() { const L = S.L; return L ? { x: (L.zx0 + L.zx1) / 2, z: (Math.max(L.curbZ, L.zz0) + L.zz1) / 2 } : null; },
     local: () => S.c ? local(S.c, {}) : null,
-    courses: () => CO.liveCourses().map(c => { const st = CO.startPoint(c), at = CO.attendantPoint(c), bt = CO.boothPoint(c); return { s: c.s, x: st.x, z: st.z, attendant: !!c.person, ax: at.x, az: at.z, bx: bt.x, bz: bt.z }; }),
+    courses: () => CO.liveCourses().map(c => { const st = CO.startPoint(c), at = CO.attendantPoint(c), bt = CO.boothPoint(c); return { s: c.s, town: c.town || null, key: c.key || null, x: st.x, z: st.z, attendant: !!c.person, ax: at.x, az: at.z, bx: bt.x, bz: bt.z }; }),
     /** The autopilot on (parks every level + drives back to the START box) / off. */
     autopark(on = true, p = null) { S.autoAll = !!on; S.auto = null; S.boxAuto = null; S.autoP = p ? Object.assign({}, AUTO, p) : null; return true; },
     endRun, unlock, markCourse,

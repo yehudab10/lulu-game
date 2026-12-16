@@ -20,6 +20,7 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import * as S from "../garage/sound.js";
 import { icon } from "../../core/icons.js";
+import { thumbUrl } from "../../core/thumbs.js";
 
 css("shops-card", `
 .card.decor-card.shops-card { width: min(820px, 100%); max-height: 66vh; overflow-y: auto; padding: 10px 14px 8px; }
@@ -56,7 +57,7 @@ body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { fon
 .sp-today { display: none; }    /* (the special is the TODAY badge on its tile — the head doesn't say it again; ci/artpass) */
 @media (max-width: 560px) { .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
   .shops-card .dp-opt { padding: 4px 2px; } .shops-card .dp-opt b { font-size: 10.5px; } .shops-card .dp-opt em { font-size: 10px; padding: 0 5px; } }
-@media (max-width: 560px) { .card.decor-card.shops-card { max-height: 64vh; } }
+@media (max-width: 560px) { .card.decor-card.shops-card { max-height: 72vh; } }
 @media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt { min-height: 58px; } .shops-card .dp-opt i { font-size: 20px; } .sp-head { font-size: 12px; margin-bottom: 5px; } .sp-stats { gap: 2px 6px; } .shops-card .dp-opt i.sp-dot { width: 22px; height: 22px; } }
 @media (max-height: 460px) { .card.decor-card.shops-card { max-height: 72vh; padding: 6px 10px 6px; } .shops-card .dp-head { margin-bottom: 4px; }
   .shops-card .dp-opt { min-height: 50px; padding: 3px 2px; } .shops-card .dp-opt i { font-size: 18px; line-height: 1; } .shops-card .dp-desc { margin: 3px 2px 0; font-size: 11.5px; }
@@ -101,6 +102,65 @@ css("shops-card-look", `
   .shops-card .dp-title .ic { width: 1em; height: 1em; }
   .shops-card .dp-opt i.sp-dot.sp-pic { width: 36px; height: 26px; border-radius: 8px; } .shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 26px; height: 26px; }
 }
+/* ── lookpass4: THE THING, BIG — the focused tile's picture beside its line (a product shot, not a 16 px glyph); tiles show
+   their drawn / rendered picture larger; names ≥ 11 px ── */
+.sp-main { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.sp-feat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.sp-hero { width: 124px; height: 112px; border-radius: 22px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #fff 0, color-mix(in srgb, var(--hero, #FF8FBF) 22%, #fff) 62%, color-mix(in srgb, var(--hero, #FF8FBF) 34%, #fff) 100%);
+  box-shadow: inset 0 -5px 0 rgba(43, 27, 46, .07), 0 2px 0 rgba(43, 27, 46, .08); }
+.sp-hero::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 12%; height: 9%; border-radius: 50%; background: rgba(43, 27, 46, .13); filter: blur(3px); z-index: 0; }
+.sp-hero > * { position: relative; z-index: 1; }
+.sp-hero img { width: 112%; height: 112%; object-fit: contain; }
+.sp-hero .ic, .sp-hero svg { width: 74px; height: 74px; }
+.sp-hero .sp-hdot { width: 64px; height: 64px; border-radius: 50%; box-shadow: inset 0 -7px 0 rgba(0,0,0,.2), inset 0 5px 0 rgba(255,255,255,.35); }
+.sp-hero .sp-hglyph { font-size: 60px; line-height: 1; }
+.sp-hero.swap > * { animation: spHero .26s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes spHero { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
+.sp-feat .dp-desc { text-align: center; margin: 0; font-size: 12.5px; line-height: 1.3; }
+.sp-feat .sp-eff, .sp-feat .sp-has { border-radius: 10px; }
+.sp-main > .dp-row { grid-column: 2; grid-row: 1 / span 2; }
+.shops-card .dp-opt i.sp-img { width: 56px; height: 50px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #fff, #FFE7F0 75%); overflow: hidden; }
+.shops-card .dp-opt i.sp-img img { width: 118%; height: 118%; object-fit: contain; }
+.shops-card .dp-opt > i.sp-tint { background: radial-gradient(circle at 50% 38%, #fff, color-mix(in srgb, var(--dot) 16%, #fff8fb) 75%); }
+.shops-card .dp-opt > i .ic.ic-garment { width: 38px; height: 38px; }
+.shops-card .dp-opt > i:not(.sp-img) > img { width: 115%; height: 115%; object-fit: contain; }
+.shops-card .dp-opt > i:not(.sp-img):has(> img) { overflow: hidden; }
+.shops-card .dp-opt > i .ic-garment, .sp-hero .ic-garment { filter: drop-shadow(0 2px 0 rgba(43, 27, 46, .12)); }
+.shops-card .dp-opt b { font-size: 11.5px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .sp-main { grid-template-columns: 1fr; }
+  .sp-main > .dp-row { grid-column: 1; grid-row: auto; }
+  .sp-feat { flex-direction: row; align-items: center; gap: 10px; }
+  .sp-hero { width: 76px; height: 64px; flex: none; border-radius: 16px; }
+  .sp-hero .ic, .sp-hero svg { width: 46px; height: 46px; } .sp-hero .sp-hdot { width: 40px; height: 40px; } .sp-hero .sp-hglyph { font-size: 38px; }
+  .sp-feat .dp-desc { text-align: left; flex: 1; }
+  .shops-card .dp-opt b { font-size: 11px; }
+  .shops-card .dp-opt i.sp-img { width: 50px; height: 42px; }
+}
+@media (max-height: 460px) {
+  .sp-main { grid-template-columns: 98px minmax(0, 1fr); gap: 4px 8px; }
+  .sp-hero { width: 96px; height: 70px; border-radius: 14px; }
+  .shops-card .sp-main > .dp-row { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .sp-hero .ic, .sp-hero svg { width: 56px; height: 56px; } .sp-hero .sp-hdot { width: 46px; height: 46px; } .sp-hero .sp-hglyph { font-size: 44px; }
+  .sp-feat .dp-desc { font-size: 11.5px; }
+  .shops-card .dp-opt > i:not(.sp-dot):not(.sp-img) { width: 32px; height: 32px; } .shops-card .dp-opt > i:not(.sp-img) .ic { width: 28px; height: 28px; }
+  .shops-card .dp-opt i.sp-img { width: 44px; height: 34px; border-radius: 10px; }
+  .shops-card .dp-opt b { font-size: 11px; line-height: 1.1; -webkit-line-clamp: 3; }
+}
+/* a small phone on its side (≤ 400 px tall): every tile whole on screen — a slimmer picture column, slimmer tiles */
+@media (max-height: 400px) {
+  .sp-main { grid-template-columns: 86px minmax(0, 1fr); gap: 2px 8px; }
+  .sp-hero { width: 84px; height: 58px; } .sp-hero .ic, .sp-hero svg { width: 44px; height: 44px; }
+  .shops-card .sp-main > .dp-row { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px; }
+  .shops-card .dp-opt { min-height: 46px; padding: 2px 2px 3px; }
+  .shops-card .dp-opt i.sp-img { width: 40px; height: 30px; } .shops-card .dp-opt > i:not(.sp-dot):not(.sp-img) { width: 28px; height: 28px; } .shops-card .dp-opt > i:not(.sp-img) .ic { width: 24px; height: 24px; }
+  .shops-card .dp-opt > i .ic.ic-garment { width: 30px; height: 30px; }
+  .sp-feat .dp-desc { font-size: 11px; line-height: 1.25; }
+}
+body.tv .sp-main { grid-template-columns: 220px minmax(0, 1fr); } body.tv .sp-hero { width: 210px; height: 180px; } body.tv .sp-hero .ic, body.tv .sp-hero svg { width: 120px; height: 120px; }
+body.tv .shops-card .dp-opt i.sp-img { width: 84px; height: 72px; } body.tv .shops-card .dp-opt b { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .sp-hero.swap > * { animation: none; } }
 body.tv .shops-card .dp-opt > i:not(.sp-dot) { width: 72px; height: 72px; } body.tv .shops-card .dp-opt > i .ic { width: 48px; height: 48px; }
 body.tv .shops-card .dp-opt em .ic, body.tv .shops-card .dp-coins .ic { width: 24px; height: 24px; }
 @media (prefers-reduced-motion: reduce) { .shops-card .dp-opt { transition: none; } .shops-card .dp-opt:active { transform: none; } .shops-card .dp-opt.confirm em { animation: none; } }
@@ -165,6 +225,7 @@ function paint() {
         if (u) { u.textContent = ch; u.style.display = ch ? "" : "none"; u.classList.toggle("sold", /SOLD/.test(ch)); }
     }
     const f = tileOf(C.focusId), d = card.querySelector(".dp-desc");
+    hero(card, f);
     if (d) d.innerHTML = C.msg ? parseLine(C.msg).text : (f ? descOf(f) : "");      // (🎬 never a *direction* — core/showit.js)
     for (const bt of C.spec.buttons || []) {
         const el = card.querySelector(`[data-spbtn="${bt.id}"]`);
@@ -174,6 +235,37 @@ function paint() {
         const lab = typeof bt.label === "function" ? bt.label(C.focusId) : bt.label;
         if (el.dataset.lab !== lab) { el.dataset.lab = lab; el.innerHTML = lab; }
     }
+}
+
+// ── lookpass4: pictures. A tile's picture, in order: `pic` (a model drawn once — core/thumbs.js), `icon` (a drawn
+//    picture / an icons.js glyph), `dot` (+ `dotIcon`: the thing in its colour). The hero is the focused one, big. ──
+const picUrl = (t, onReady) => (t.pic ? thumbUrl(t.pic.key, t.pic.build, t.pic.opts || {}, onReady) : "");
+function tilePic(t) {
+    if (t.pic) {
+        const u = picUrl(t, url => { const b = C.open && C.card && C.card.querySelector(`.dp-opt[data-opt="${t.id}"] i.sp-img`); if (b) b.innerHTML = `<img alt="" src="${url}">`; if (C.open && C.focusId === t.id) { C.heroId = null; paint(); } });
+        if (u) return `<i class="sp-img"><img alt="" src="${u}"></i>`;
+        // (still being drawn: its colour + kind for the frame or two until it lands)
+        return `<i class="sp-img">${t.dotIcon ? icon(t.dotIcon, { a: t.dot || "#FF4F9A" }) : t.icon || ""}</i>`;
+    }
+    if (t.dot && !t.icon) return t.dotIcon ? `<i class="sp-dot sp-pic" style="--dot:${t.dot}">${icon(t.dotIcon, { a: t.dot })}</i>` : `<i class="sp-dot" style="background:${t.dot}"></i>`;
+    return `<i${t.dot ? ` class="sp-tint" style="--dot:${t.dot}"` : ""}>${t.icon || ""}</i>`;
+}
+function hero(card, t) {
+    const h = card.querySelector(".sp-hero");
+    if (!h) return;
+    const key = t ? t.id + "|" + (t.pic ? picUrl(t) ? "p" : "q" : "") : "";
+    if (C.heroId === key) return;
+    C.heroId = key;
+    if (!t) { h.innerHTML = ""; return; }
+    let inner;
+    const u = picUrl(t);
+    if (u) inner = `<img alt="" src="${u}">`;
+    else if (t.icon) inner = /^\s*</.test(t.icon) ? t.icon : `<span class="sp-hglyph">${t.icon}</span>`;
+    else if (t.dot) inner = t.dotIcon ? icon(t.dotIcon, { a: t.dot }) : `<i class="sp-hdot" style="background:${t.dot}"></i>`;
+    else inner = "";
+    h.style.setProperty("--hero", t.dot || "#FF8FBF");
+    h.innerHTML = inner;
+    h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap");
 }
 
 /** The description row: a tile's own desc(), or (ci/shops3) what it DOES · what she HAS · the shop's joke. */
@@ -194,9 +286,10 @@ export function openCard(spec) {
     if (spec.tiles.some(t => t.try) && !(spec.buttons || []).some(b => b.id === "try")) {
         spec.buttons = [{ id: "try", label: id => (tileOf(id) && tileOf(id).tryLabel) || "🎧 Try it", visible: id => !!(tileOf(id) && tileOf(id).try), action: id => { const t = tileOf(id); if (t && t.try) t.try(); } }, ...(spec.buttons || [])];
     }
-    const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${t.dot ? (t.dotIcon ? `<i class="sp-dot sp-pic" style="--dot:${t.dot}">${icon(t.dotIcon, { a: t.dot })}</i>` : `<i class="sp-dot" style="background:${t.dot}"></i>`) : `<i>${t.icon || ""}</i>`}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
+    const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${tilePic(t)}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>
-      <div class="sp-head"></div><div class="dp-row">${tiles}</div><div class="dp-desc"></div></div>`;
+      <div class="sp-head"></div><div class="sp-main"><div class="sp-feat"><div class="sp-hero"></div><div class="dp-desc"></div></div><div class="dp-row">${tiles}</div></div></div>`;
+    C.heroId = null;
     const cur = Math.max(0, spec.tiles.findIndex(t => t.id === spec.focus));
     const buttons = (spec.buttons || []).map(b => ({ label: typeof b.label === "function" ? b.label(spec.tiles[cur].id) : b.label, cls: b.cls || "", action: () => { if (C.open) { b.action(C.focusId); paint(); } } }));
     buttons.push({ label: `Done ${glyph("back")}`, cls: "alt", action: () => closeCard() });      // (one primary per card: Done is the white one — ci/phoneui)
