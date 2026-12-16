@@ -51,6 +51,10 @@ export const TALK = {
     // r[1] m off the pair's middle until it fits; lifts: m over the heads (a wall that stops it → higher, tilted down)
     hair: 0.24, shoulder: 0.3, margin: 0.12, topPx: 66, botPx: 92, r: [2.6, 4.6],
     lifts: [0.3, 0.75, 1.25], liftsPort: [0.55, 1.0, 1.5],
+    // (ci/lookpass2-knock: outdoors, when none of those fits — a doorstep boxed in by the stoop's own wall + railing and a
+    //  kerb tree — a high two-shot over the wall before giving up to the play camera, which could leave the person at the
+    //  door behind their stoop; `highPen` keeps the usual heights first)
+    liftsHigh: [2.1, 2.8], liftsHighPort: [2.4, 3.2], highPen: 0.3,
     angles: [0, 0.28, -0.28, 0.55, -0.55], // rad off the pair's perpendicular
     anglesPort: [0.3, -0.3, 0, 0.55, -0.55, 0.8, -0.8],    // upright: a little staggered in depth (narrower across)
     // outdoors (ci/camfix): + wider bearings, round toward the sidewalk / the street — at a door between two houses the
@@ -361,7 +365,7 @@ function pick(env, aspect, dt, first) {
     const list = [];
     const A = headOf(env.luluQ, new THREE.Vector3()), Af = env.lulu.getWorldPosition(new THREE.Vector3());
     const PA = bodyOf(A, Af, {});
-    const lifts = port ? TALK.liftsPort : TALK.lifts;
+    let lifts = port ? TALK.liftsPort : TALK.lifts, liftPen = 0;
     /** One direction: the nearest distance that fits (per lift), or the farthest the walls allow with its spill. */
     const rMax = env.flat ? TALK.rOut : TALK.r[1];
     const tryDir = (people, M, dir, extra, meta) => {
@@ -378,7 +382,7 @@ function pick(env, aspect, dt, first) {
             }
             if (!got) continue;
             tmpCam.position.copy(got.pos); tmpCam.quaternion.copy(got.q); tmpCam.updateMatrixWorld(true);
-            const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + Math.max(0, got.R - TALK.r[0]) * 0.08;
+            const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + liftPen + Math.max(0, got.R - TALK.r[0]) * 0.08;
             list.push(Object.assign({ sc, pos: got.pos, q: got.q, R: got.R, heads: people.map(P => P.head) }, meta));
         }
     };
@@ -396,11 +400,19 @@ function pick(env, aspect, dt, first) {
         const nx = -uz / d, nz = ux / d;
         const M = new THREE.Vector3((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
         const ags = (port ? TALK.anglesPort : TALK.angles).concat(env.flat ? TALK.anglesOut : []);
-        for (const s of [1, -1]) ags.forEach((ag, i) => {
+        const ring = () => { for (const s of [1, -1]) ags.forEach((ag, i) => {
             const y = Math.atan2(nx * s, nz * s) + ag;
             tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
-        });
+        }); };
+        ring();
         best = bestOf(env, list, fov, aspect);
+        // (outdoors and nothing clean at the usual heights: the same ring, higher — over the stoop's wall, looking down)
+        if ((!best || best.sc >= 1.5) && env.flat) {
+            lifts = port ? TALK.liftsHighPort : TALK.liftsHigh; liftPen = TALK.highPen;
+            ring();
+            best = bestOf(env, list, fov, aspect);
+            lifts = port ? TALK.liftsPort : TALK.lifts; liftPen = 0;
+        }
         // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
         if ((!best || best.sc >= 1.5) && !env.flat) {
             const ots = [];
