@@ -1017,7 +1017,8 @@ function trafficStep(dt) {
             T.add(kind, s, d, 1, rand(15, 23));
         }
     }
-    const diff = Math.min(1, (F.s - (ctx.G.startS || 0)) / 9000) * 0.6 + Math.min(0.4, F.level * 0.03);
+    // (never below 0: a day that started at home in Midwood measured this from a town street's metre — lookpass2)
+    const diff = Math.max(0, Math.min(1, (F.s - (ctx.G.startS || 0)) / 9000)) * 0.6 + Math.min(0.4, F.level * 0.03);
     const events = T.update(dt, PROXY, F.s, F.d, diff, false, ctx.time);
     for (const e of events) {
         if (e.type === "oncomingHonk" && F.phase === "walk") H.toast("📣 BEEP! Off the road, lady!", "red");
