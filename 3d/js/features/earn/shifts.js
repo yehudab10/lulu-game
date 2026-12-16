@@ -6,6 +6,7 @@
 // Golden rule 5: SHIFT.perDay a real day across all places, SHIFT.perPlace at each. Solo pay — with friends each player
 // works her own shift. Never in Dina's mode; asleep in ?test unless &enable=earn.
 import * as THREE from "three";
+import { lensProp } from "../../core/lensfolk.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { choose } from "../../core/dialog.js";
@@ -86,6 +87,7 @@ function buildSigns() {
         g.rotation.y = Math.atan2(at.sp.ux, at.sp.uz);
         g.name = "ShiftSign_" + id;
         ctx.scene.add(g);
+        lensProp(g);             // (ci/lookpass: right at the lens it steps out of the picture — never through her in a door shot)
         SH.signs.set(id, { g, at });
     }
 }

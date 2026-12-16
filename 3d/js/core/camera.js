@@ -18,6 +18,7 @@ import { ctx, wrapAngle, runHooks, claimHooks } from "./ctx.js";
 import { save3d, saveSoon } from "./save.js";
 import { input } from "../input.js";
 import { SEE } from "./seethrough.js";
+import { lensFolk } from "./lensfolk.js";
 
 export const CAMS = [
     { name: "Chase cam", dist: 7.4, height: 2.7, look: 1.2, fov: 60 },
@@ -291,6 +292,8 @@ export const cam = {
         // a tree's leaves between the lens and her (on foot) / the car (the chase cam) thin out — core/seethrough.js;
         // off for every other shot (cutscenes, the title, Lulu's eyes). In a talk shot: toward the middle of the pair (ci/camfix)
         if (SEEF.f === ctx.frames && ctx.camera) { const ps = (tw > 0.3 || cam.postSeeOn) && cam.postSee; SEE.set(ctx.camera.position, ps ? cam.postSee : SEEF.who, ps ? cam.postSeeR || 0 : 0); } else SEE.off();
+        // (ci/lookpass: a passer-by right at the lens on foot is left out of the picture — core/lensfolk.js; never a talk shot)
+        lensFolk(SEEF.f === ctx.frames && SEEF.free && ctx.camera && !(tw > 0.3 || cam.postSeeOn) ? ctx.camera.position : null, SEEF.who);
     },
     /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
     post: null,
