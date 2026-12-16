@@ -1014,13 +1014,35 @@ function indClear(S, cam) {
     }
     return true;
 }
+// (ci/lookpass3: the alert's size on screen is capped — a resident near the lens drew a "!" ring a quarter of a small
+//  sideways phone across, over the 📱 and the room's chip — and off a speech bubble it also keeps clear of the HUD: over the
+//  head, else beside it, else not drawn that frame (the chip says SPOTTED! in words anyway))
+const IND = { world: 0.62, view: 0.11 };
+function sizeInd(S, cam) {
+    if (!cam || !cam.isPerspectiveCamera) return;
+    const d = Math.max(0.3, cam.position.distanceTo(S.position)), cap = 2 * d * Math.tan(cam.fov * Math.PI / 360) * IND.view;
+    const s = Math.min(IND.world, cap); S.scale.set(s, s, 1);
+}
 function placeInd(r, rt) {
     const o = r.p.obj, B = rt && rt.bubbles && rt.bubbles.list, b = B && B.find(x => x.at === o && x.t > 0 && x.sp && x.sp.visible !== false);
+    const cam0 = rt && rt.set && rt.set.camera;
+    r.ind.sp.material.opacity = 1;
+    if (!b && cam0) {
+        const S = r.ind.sp, hy = (r.K.h || 1.5) + 0.55 + (r.sit ? -0.35 : 0) + o.position.y;
+        S.position.set(o.position.x, hy, o.position.z); sizeInd(S, cam0);
+        if (!S.visible || indClear(S, cam0)) return;
+        _ir.setFromMatrixColumn(cam0.matrixWorld, 0);
+        const k = S.scale.x * 0.9;
+        for (const [dx, dy] of [[-k, -0.25], [k, -0.25], [0, -0.45]]) { S.position.set(o.position.x + _ir.x * dx, hy + dy, o.position.z + _ir.z * dx); if (indClear(S, cam0)) return; }
+        S.position.set(o.position.x, hy, o.position.z); S.material.opacity = 0;
+        return;
+    }
     if (b) {
         const P = b.sp.position, S = r.ind.sp, cam = rt.set && rt.set.camera;
         // (above the bubble; no room there — a sideways phone puts the bubble near the top — or on a HUD chip: beside it,
         //  left then right; the first spot that's on screen and clear of the HUD wins)
         if (!cam) { S.position.set(P.x, P.y + b.sp.scale.y / 2 + S.scale.y / 2 + 0.04, P.z); return; }
+        sizeInd(S, cam);
         _ir.setFromMatrixColumn(cam.matrixWorld, 0);
         const k = (b.sp.scale.x * (b.fill || 1)) / 2 + S.scale.x / 2 + 0.04, up = b.sp.scale.y / 2 + S.scale.y / 2 + 0.04;
         const spots = [[0, up], [-k, 0], [k, 0]];
