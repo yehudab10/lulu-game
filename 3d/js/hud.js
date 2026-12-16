@@ -442,7 +442,7 @@ export function banner(html, ms = 2200, opts = {}) {
     // (a place's title card — JFK, a rest area, a town's welcome — goes on the road sign at the top, never a second card
     //  under it: ci/exitsign. Only while playing / walking; centre stage elsewhere, as before.)
     if (opts.sign && signShows()) { placeSign(html, ms); return; }
-    const b = { html, ms, prio: opts.prio || 1, key: opts.key || "", age: 0, t: 0, src: srcNow() };
+    const b = { html, ms, prio: opts.prio || 1, key: opts.key || "", age: 0, t: 0, src: srcNow(), side: !!opts.sign };
     if (NT.cur && b.key && NT.cur.key === b.key && !popupsBlocked()) { showBanner(b); return; }
     const qi = b.key ? NT.bq.findIndex(x => x.key === b.key) : -1;
     if (qi >= 0) NT.bq.splice(qi, 1);
@@ -454,18 +454,27 @@ export function banner(html, ms = 2200, opts = {}) {
 /** Tucked under the chips (free driving / walking — and inside a room: its title + hint chips sit centre stage, a
  *  full banner there drew under them for its first seconds on a phone) or centre stage (a countdown, a cutscene…). */
 const bannerCompact = () => document.body.classList.contains("in-play") || document.body.classList.contains("lulu-interior");
-function placeBanner() {
+// (ci/lookpass2-banner: a place's title card that couldn't go on the road sign — a town's WELCOME while the sign is folded
+//  under Ima's list — sat mid-screen on a phone held sideways, right over the town's own 3D welcome sign at the kerb.
+//  Sideways on a touch screen it docks top-left under the hearts instead: the road ahead — the sign's on its right — stays
+//  clear. Upright it already carries on the left column.)
+const sideDock = () => document.body.classList.contains("touch") && innerWidth > innerHeight;
+function placeBanner(b) {
     // While driving / walking it tucks under the trip bar (top of the "center" slot) so it
     // never covers the road; elsewhere (countdown, wrecked, interiors…) it stays centre stage.
-    const compact = bannerCompact();
-    const home = compact ? hudSlot("center") : el.hud;
-    if (el.banner.parentNode !== home) { if (compact) home.prepend(el.banner); else home.insertBefore(el.banner, el.padHint); }
+    const compact = bannerCompact(), side = compact && !!(b && b.side) && sideDock();
+    const home = side ? el.hud : compact ? hudSlot("center") : el.hud;
+    if (el.banner.parentNode !== home) { if (compact && !side) home.prepend(el.banner); else home.insertBefore(el.banner, el.padHint); }
     el.banner.classList.toggle("compact", compact);
+    el.banner.classList.toggle("side", side);
+    // (docked: just under the hearts + coins, however they wrap — two rows on a small phone)
+    if (side) { const tl = document.querySelector("#hud .hud-tl"), hb = el.hud.getBoundingClientRect(), r = tl && tl.getBoundingClientRect(); el.banner.style.top = r && r.height ? Math.round(r.bottom - hb.top + 8) + "px" : ""; }
+    else el.banner.style.top = "";
 }
 function showBanner(b) {
     b.t = 0;
     NT.cur = b;
-    placeBanner();
+    placeBanner(b);
     el.banner.innerHTML = b.html;
     popSrc(el.banner, b.src);
     el.banner.classList.remove("hidden", "held");
@@ -537,7 +546,7 @@ export function notifyTick(dt) {
         cur.t += dt;
         if (cur.ms > 0 && cur.t >= cur.ms / 1000) { NT.cur = null; el.banner.classList.add("hidden"); }
         // driving started / stopped under a banner (GO!) → move it to the right place
-        else if (el.banner.classList.contains("compact") !== bannerCompact()) placeBanner();
+        else if (el.banner.classList.contains("compact") !== bannerCompact()) placeBanner(NT.cur);
     }
     for (const b of NT.bq) b.age += dt;
     pumpBanners();

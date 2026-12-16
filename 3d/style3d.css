@@ -261,6 +261,9 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
     background: rgba(255, 250, 244, 0.9); animation: bannerDrop .38s cubic-bezier(.2, 1.5, .4, 1); }
 #banner.compact small { font-size: 13px; margin-top: 1px; }
 @keyframes bannerDrop { from { transform: translateY(-14px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+/* a place's title card on a phone held sideways (hud.js sideDock): top-left under the hearts, clear of the road ahead */
+#banner.compact.side { position: absolute; left: max(12px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+    max-width: min(320px, 38vw); text-align: left; }
 @keyframes toastR { 0% { opacity: 0; transform: translateX(40px); } 10% { opacity: 1; transform: translateX(-4px); }
     18% { transform: none; } 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-12px); } }
 
