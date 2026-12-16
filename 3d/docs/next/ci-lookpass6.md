@@ -48,7 +48,7 @@ is independent); `ci/lookpass6-handoff` (this file, the AGENTS row, the What's N
 | D | 6 12 | `ci/lookpass6-goals` @ fe3dfdcd | day/index.js: the goal line = a drawn list + pips, the next thing's drawn picture, the distance chip; `ctx.day.next()`; the 📱 list's Next is the same. core/screens.js: no "Got a controller?" on touch. phone/apps.js: "Jobs open after your first drive.", no emoji blob on the lock | `lookpass6goals` | `lookpass6-D-*` |
 | F | 8 11 | `ci/lookpass6-phoneapps` @ 44191649 | phone/inbox.js + look.js: Messages = Ima's list, the chats, then a "Your stuff" tile shelf. pins/map.js: her house / next stop / shops first, help + chargers last; drawn row pictures; no leading emoji; bigger pins | `lookpass6phone` | `lookpass6-F-phone-*` |
 | E | 7 | `ci/lookpass6-photo` @ d38a506d | play/photo.js: a camera app — drawn round tools over the shutter row (filter swatch, the last photo as the Album, a green Done), no top chips, the how-to line only the first two opens | `lookpass6photo` | `lookpass6-E-photomode-*` |
-| G | 9 | `ci/lookpass6-walkcam` @ a05a151d | world/home.js `houseCamClip`/`houseSolidAt`: the family house's real box (walls + the porch roof's overhang at its height) for the walking camera (foot's clipCam, `ctx.home.camClip/camSolid`); core/camera.js `SWING.tight` (a swing allowed on her lot when pinned) + `SWING.head` (never nearer her head than 1.15 m); the pink car cone hidden by the lens | `lookpass6walk` | `lookpass6-G-walkcam-*` |
+| G | 9 | `ci/lookpass6-walkcam` @ 4b75f602 | world/home.js `houseCamClip`/`houseSolidAt`: the family house's real box (walls + the porch roof's overhang at its height) for the walking camera (foot's clipCam, `ctx.home.camClip/camSolid`); core/camera.js `SWING.tight` (a swing allowed on her lot when pinned) + `SWING.head` (never nearer her head than 1.2 m; not under a street tree, where it may not rise into the leaves); the pink car cone hidden by the lens | `lookpass6walk` | `lookpass6-G-walkcam-*` |
 | — | note | `ci/lookpass6-handoff` | ONE What's New note `lookpass6-first-ride`, this hand-off, the AGENTS §6 row | — | — |
 
 ## Left / known
@@ -59,7 +59,7 @@ is independent); `ci/lookpass6-handoff` (this file, the AGENTS row, the What's N
 - Upright, the name card's third idea wraps to a second row alone on a narrow phone.
 - The pink car cone can still sit over a house wall when her car is behind the house corner on the first frame (the start
   camera's job: it tries to keep the car in view).
-- G: right against her car the lens can look down into the car's seats (≥ 1.15 m away, not inside it).
+- G: right against her car the lens can look down into the car's seats (≥ 1.2 m from her head, not inside it); under a street tree it can sit ~1 m back (it never rises into the leaves).
 - meta + world have no FEATURES.md entry; the lesson's new shape is described in meta/tutorial.js's header.
 - `scripts/lookpass6survey.js` (on `ci/lookpass6-shots`) re-shoots the whole first ten minutes + the phone: `node
   scripts/lookpass6survey.js after up side small`.
