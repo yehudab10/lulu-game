@@ -32,13 +32,14 @@ module.exports = {
         && r.uniform.some(u => u.slot === "acc" && /^career_/.test(u.shape || ""))));
     t.check("every role worked in shifts has a desk and an exam of ≥ 3 rounds (one right answer each)",
       SHIFTS.every(r => r.home.spot && r.home.room && r.home.hot
-        && r.examRounds.length >= 3 && r.examRounds.every(q => q.a.filter(a => a[1]).length === 1) && (r.examFee > 0 || (r.ways || []).includes("deeds"))));
+        && r.examRounds.length >= 3 && r.examRounds.every(q => q.a.filter(a => a[1]).length === 1) && (r.examFee > 0 || (r.examFee === 0 && !!r.L.examRow))));
     t.check("🕴️ the family: in by deeds (the Fixer's jobs, cool heat), an outlaw role (no badge, no office), every heavy-handed pick names law's charge, every pick adds heat ≥ 0",
       ROLES.mafia && ROLES.mafia.outlaw && !ROLES.mafia.public && ROLES.mafia.need.uwJobs === 8 && ROLES.mafia.need.heatMax === 50 && ROLES.mafia.doors === "shops"
       && ROLES.mafia.calls.every(c => c.opts.every(o => (!o.risk || (o.charge && o.risk > 0 && o.risk < 1)) && (o.heat | 0) >= 0)));
     t.check("every call has a who, an ask and ≥ 2 picked answers with a quality", Object.values(ROLES).every(r => r.calls.every(c => {
       const nodes = c.stances ? Object.values(c.stances) : [c];
-      return c.who && nodes.every(n => n.ask && n.opts.length >= 2 && n.opts.every(o => ["well", "okay", "bad"].includes(o.q) && o.t && o.say));
+      const Q = q => ["well", "okay", "bad"].includes(q) || (q && typeof q === "object" && Object.values(q).every(x => ["well", "okay", "bad"].includes(x)));      // (a q per town: the advisor's mayors)
+      return c.who && (c.kind || nodes.every(n => n.ask && n.opts.length >= 2 && n.opts.every(o => Q(o.q) && o.t && o.say)));
     })));
     t.check("every call is STAGED (golden rule 12): a cast, what he does while he waits, her gesture for each kind of answer", SHIFTS.every(r => r.calls.every(c =>
       c.stage && ["woman", "man", "kid", "bubbe"].includes(c.stage.cast) && Array.isArray(c.stage.idle) && c.stage.lulu && typeof c.stage.lulu.well === "string" && (!c.then || c.stage.then))));

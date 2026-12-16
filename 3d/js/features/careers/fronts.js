@@ -4,7 +4,7 @@
 // DRESSED as the role's place (storefronts' `dress`: the sign, the person behind the counter, her one thing).
 // claimFront(spec) → F { claimed, front: { x, z }, inside, claim(), enter(f) }; the role row's `home.at` / `home.when` are
 // set from it (the clock-out spot, "she's in THIS dressing of the shared room").
-import { ctx, on, emit, setState } from "../../core/ctx.js";
+import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { dress, ROOM_ID } from "../storefronts/room.js";
 
 /** spec: { id, town, list?, label, row, on(), role? } */
@@ -36,6 +36,9 @@ export function claimFront(spec) {
     on("town:built", () => setTimeout(claim, 0));
     on("town:leave", () => setTimeout(claim, 0));
     on("boot", () => setTimeout(claim, 0));
+    // (the town's fronts may be refreshed after the events above: once a second, in the right town, until it's claimed)
+    let tick = 0;
+    hook("hud", dt => { if ((tick += dt) < 1) return; tick = 0; if (!F.claimed && spec.on() && ctx.town && ctx.town.active && ctx.town.id === spec.town) claim(); else if (F.claimed && !spec.on()) claim(); });
     on("interior:exit", () => { F.inside = false; });
     on("interior:enter", e => { if (e && e.id !== ROOM_ID) F.inside = false; });
     if (spec.role) {

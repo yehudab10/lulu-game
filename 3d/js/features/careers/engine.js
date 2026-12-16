@@ -26,6 +26,9 @@ export const now = () => (K.clock != null ? K.clock : Date.now());
 /** INDOOR shifts (a role with `indoor: true`: the clerk at her window): role id → async fn(rt, role, opts) that runs the
  *  whole shift inside the room (clerkshift.js). The street's clock, beacon and doors have no part in it. */
 export const INDOOR = {};
+/** A role's ENDING asked at its desk before anything else (the guru's State Attorney letter): role id → async fn(rt, role,
+ *  rec, o) → true = handled (back to the desk's menu), false = carry on as usual. */
+export const ENDINGS = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
@@ -42,7 +45,9 @@ const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.
 export const live = (n = 1) => !!SWITCH[typeof n === "number" ? "s" + n : n] && ctx.enabled(ID) && !dina();
 /** Any stage on? (the save, 📱 Your work, what careers tells others) */
 export const anyLive = () => Object.keys(SWITCH).some(k => SWITCH[k]) && ctx.enabled(ID) && !dina();
-const roleLive = id => { const r = ROLES[id]; return !!r && live(r.stage || 1); };
+/** THE 18+ SWITCH as careers reads it (`K.force.adult` for tests: ctx.adult itself can't be turned off in a page). */
+export const adultNow = () => (K.force.adult != null ? !!K.force.adult : !!ctx.adult);
+const roleLive = id => { const r = ROLES[id]; return !!r && live(r.stage || 1) && (!r.adult || adultNow()); };      // (an 18+ role — the guru — only where THE 18+ SWITCH is on)
 const log = (ev, d = {}) => { K.log.push(Object.assign({ ev, at: now() }, d)); if (K.log.length > 120) K.log.shift(); };
 
 // ── the save ──
@@ -377,6 +382,7 @@ export async function runCall() {
         if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say), stageOpts());
         react(o.fact, def.id);
         street(o, c);
+        if (o.story) emit("careers:story", { role: sh.role, story: o.story, q: o.q, call: def.id });
         if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
         if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }

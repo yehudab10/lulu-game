@@ -9,6 +9,9 @@ import judge from "./judge.js";
 import bt from "./bt.js";
 import bcba from "./bcba.js";
 import mafia from "./mafia.js";
+import guru from "./guru.js";
+import advisor from "./advisor.js";
+import reporter from "./reporter.js";
 
 cop.stage = 1;
 nurse.stage = 1;
@@ -17,7 +20,10 @@ clerk.stage = "clerk";        // (stage 2's first role, its own switch — data.
 lawyer.stage = "lawyer";      // (stage 2: defence in Courtroom 2B, the game's own clients — data.js › SWITCH.lawyer)
 judge.stage = "judge";        // (stage 2: Night Court, NPC small claims — data.js › SWITCH.judge)
 bt.stage = "bt";              // (roadmap 69: the behavior technician — the Kollege's certificate first; data.js › SWITCH.bt)
+reporter.stage = "reporter";  // (stage 4: the Midwood Shmooze, NPC news only — data.js › SWITCH.reporter)
+advisor.stage = "advisor";    // (stage 4: the mayor's advisor, NPC mayors only — data.js › SWITCH.advisor)
+guru.stage = "guru";          // (stage 3: the Kvell Method™, 18+ — data.js › SWITCH.guru; ctx.adult)
 mafia.stage = "mafia";        // (stage 3: the Shpilkis family at their herring shop — data.js › SWITCH.mafia)
 bcba.stage = "bcba";          // (roadmap 69: the master's + fieldwork + the big exam — data.js › SWITCH.bcba)
-export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia };
+export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia, guru, advisor, reporter };
 export const roleOf = id => ROLES[id] || null;

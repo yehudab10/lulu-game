@@ -165,3 +165,40 @@ ACC_SHAPES.set("career_mafia", (p, K) => {
     armL.push(K.part(K.box(0.014, 0.38, 0.014), "#FAFAFA", { x: 0.052, y: -0.2 }));
     return { body, armR, armL };
 });
+
+ACC_SHAPES.set("career_guru", (p, K) => {
+    const c = p.color, body = [];
+    // the headset: a band over her head, an ear cup, the thin boom round to her mouth, its little foam mic
+    body.push(K.part(K.tor(0.235, 0.012, Math.PI, 6, 16), c, { y: 1.62, rz: 0, ry: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.05, 0.05, 0.03, 10), c, { x: 0.232, y: 1.6, rz: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.006, 0.006, 0.2, 5), c, { x: 0.19, y: 1.55, z: 0.1, rx: Math.PI / 2, ry: -0.5 }));
+    body.push(K.part(K.sph(0.024, 8, 6), "#111111", { x: 0.1, y: 1.535, z: 0.19 }));
+    // the name tag: HELLO, I'M THRIVING (a white card, a red top band)
+    body.push(K.part(K.box(0.1, 0.06, 0.008), "#FFFFFF", { x: 0.09, y: 1.18, z: 0.163 }));
+    body.push(K.part(K.box(0.1, 0.018, 0.01), "#E53935", { x: 0.09, y: 1.2, z: 0.165 }));
+    return { body };
+});
+
+ACC_SHAPES.set("career_advisor", (p, K) => {
+    const c = p.color, body = [], armL = [];
+    // the red folder under her left arm (BRIEFING in gold on its front), a town-seal pin on her lapel
+    armL.push(K.part(K.box(0.03, 0.3, 0.23), c, { x: 0.07, y: -0.3, z: 0.04 }));
+    armL.push(K.part(K.box(0.034, 0.04, 0.16), GOLD, { x: 0.07, y: -0.24, z: 0.04 }));
+    body.push(K.part(K.cyl(0.022, 0.022, 0.01, 10), GOLD, { x: -0.09, y: 1.24, z: 0.165, rx: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.012, 0.012, 0.012, 8), "#8D6E63", { x: -0.09, y: 1.24, z: 0.17, rx: Math.PI / 2 }));
+    return { body, armL };
+});
+
+ACC_SHAPES.set("career_reporter", (p, K) => {
+    const c = p.color, body = [];
+    // the camera on its strap: the strap round her neck, the body, the lens, the flash
+    body.push(K.part(K.tor(0.11, 0.008, Math.PI * 2, 5, 18), DARK, { y: 1.3, z: 0.02, rx: Math.PI / 2 - 0.45 }));
+    body.push(K.part(K.box(0.14, 0.09, 0.06), DARK, { y: 1.12, z: 0.19 }));
+    body.push(K.part(K.cyl(0.032, 0.036, 0.05, 12), "#37474F", { y: 1.12, z: 0.235, rx: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.022, 0.022, 0.012, 10), "#90CAF9", { y: 1.12, z: 0.262, rx: Math.PI / 2 }));
+    body.push(K.part(K.box(0.035, 0.02, 0.02), "#ECEFF1", { x: 0.045, y: 1.172, z: 0.2 }));
+    // the press pass clipped to her collar: PRESS on a white card, a band in her colour
+    body.push(K.part(K.box(0.08, 0.055, 0.008), "#FFFFFF", { x: -0.1, y: 1.3, z: 0.15, rx: -0.2 }));
+    body.push(K.part(K.box(0.08, 0.016, 0.01), c, { x: -0.1, y: 1.32, z: 0.152, rx: -0.2 }));
+    return { body };
+});
