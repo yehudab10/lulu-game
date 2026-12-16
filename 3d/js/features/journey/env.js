@@ -142,7 +142,25 @@ function restoreDefault() {
 // ── sandy ground (beach sand at the coast, desert sand from the desert on) ─
 // Blended into the core grass material in its shader (no extra transparent
 // plane → no z-fighting far away): diffuse = mix(grass, sand, jSand), etc.
-const GU = { jSand: { value: 0 }, jDesert: { value: 0 }, jSandMap: { value: null }, jDesertMap: { value: null } };
+const GU = { jSand: { value: 0 }, jDesert: { value: 0 }, jSandMap: { value: null }, jDesertMap: { value: null },
+    // (ci/lookpass2-lkwground: a TOWN standing by the road keeps its own ground — Lakewood's exit is on the beach stretch and
+    //  every yard, lot and its edge were beach sand. Up to two towns: jT = (x, z, cos rot, sin rot) of its placement, jB = its
+    //  local box (x0, z0, x1, z1), jS = its sandy-soil + pine-needle patches (def.soil). Inside the box (faded over 28 m) the
+    //  beach sand goes; outside it the beach stays. No town: an empty box.)
+    jT0: { value: new THREE.Vector4(0, 0, 1, 0) }, jB0: { value: new THREE.Vector4(1, 1, -1, -1) }, jS0: { value: 0 },
+    jT1: { value: new THREE.Vector4(0, 0, 1, 0) }, jB1: { value: new THREE.Vector4(1, 1, -1, -1) }, jS1: { value: 0 } };
+/** The nearest two towns standing by the road → the ground's town uniforms (features/town's grounds). */
+function townGrounds() {
+    const list = (ctx.town && ctx.town.grounds) || [], c = ctx.camera && ctx.camera.position;
+    if (c && list.length > 2) list.sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z));
+    for (let i = 0; i < 2; i++) {
+        const t = list[i], T = GU["jT" + i].value, B = GU["jB" + i].value;
+        if (!t) { B.set(1, 1, -1, -1); GU["jS" + i].value = 0; continue; }
+        T.set(t.x, t.z, Math.cos(t.rot), Math.sin(t.rot));
+        B.set(t.box.x0, t.box.z0, t.box.x1, t.box.z1);
+        GU["jS" + i].value = t.soil || 0;
+    }
+}
 function sandTexture(base, dots) {
     return canvasTex(256, 256, (g, w, h) => {
         g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -167,9 +185,24 @@ function makeGroundBlend(world) {
         if (prev) prev(shader, r);
         Object.assign(shader.uniforms, GU);
         shader.fragmentShader = "uniform float jSand; uniform float jDesert; uniform sampler2D jSandMap; uniform sampler2D jDesertMap;\n" +
+            "uniform vec4 jT0; uniform vec4 jB0; uniform float jS0; uniform vec4 jT1; uniform vec4 jB1; uniform float jS1;\n" +
             shader.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
             #ifdef USE_MAP
-              if (jSand > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(jSandMap, vMapUv).rgb, jSand);
+              // (the towns' ground: how far inside a standing town's box this pixel is — 1 inside, 0 beyond 28 m out)
+              vec2 jd0 = vGW - jT0.xy, jl0 = vec2(jd0.x * jT0.z - jd0.y * jT0.w, jd0.x * jT0.w + jd0.y * jT0.z);
+              vec2 jd1 = vGW - jT1.xy, jl1 = vec2(jd1.x * jT1.z - jd1.y * jT1.w, jd1.x * jT1.w + jd1.y * jT1.z);
+              float jm0 = jB0.x > jB0.z ? 0.0 : 1.0 - smoothstep(0.0, 28.0, length(max(max(jB0.xy - jl0, jl0 - jB0.zw), 0.0)));
+              float jm1 = jB1.x > jB1.z ? 0.0 : 1.0 - smoothstep(0.0, 28.0, length(max(max(jB1.xy - jl1, jl1 - jB1.zw), 0.0)));
+              float jTown = max(jm0, jm1), jSoil = max(jm0 * jS0, jm1 * jS1);
+              if (jSand > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(jSandMap, vMapUv).rgb, jSand * (1.0 - jTown));
+              if (jSoil > 0.001) {
+                // sandy-soil patches (pine barrens: grass thin over sand) + pine-needle drifts, fixed to the world
+                float jp = 0.5 + 0.5 * sin(vGW.x * 0.083 + sin(vGW.y * 0.047) * 2.3) * sin(vGW.y * 0.071 + sin(vGW.x * 0.041) * 1.9);
+                float jn = 0.5 + 0.5 * sin(vGW.x * 0.21 + vGW.y * 0.13 + sin(vGW.y * 0.09) * 1.4) * sin(vGW.y * 0.19 - vGW.x * 0.07);
+                float jq = 0.5 + 0.5 * sin(vGW.x * 0.29 + sin(vGW.y * 0.23) * 1.7) * sin(vGW.y * 0.31 + sin(vGW.x * 0.17) * 1.3);
+                diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(jSandMap, vMapUv).rgb * vec3(0.88, 0.82, 0.70), jSoil * smoothstep(0.38, 0.78, jp * 0.75 + jq * 0.35));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.38, 0.21) * (0.85 + 0.3 * jn), jSoil * smoothstep(0.55, 0.9, jn) * smoothstep(0.15, 0.55, jp) * 0.75);
+              }
               if (jDesert > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(jDesertMap, vMapUv).rgb, jDesert);
             #endif`);
     };
@@ -199,6 +232,7 @@ export function envTick(dt) {
     const o = sandAt(s);
     env.sand = o.sand; env.desert = o.desert;
     GU.jSand.value = o.sand * 0.94;
+    townGrounds();
     GU.jDesert.value = o.desert;
     const r = regionAt(s);
     if (r.key !== lastRegionKey) {
