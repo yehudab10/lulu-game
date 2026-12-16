@@ -124,6 +124,8 @@ css("shops-card-look", `
 .shops-card .dp-opt i.sp-img img { width: 118%; height: 118%; object-fit: contain; }
 .shops-card .dp-opt > i.sp-tint { background: radial-gradient(circle at 50% 38%, #fff, color-mix(in srgb, var(--dot) 16%, #fff8fb) 75%); }
 .shops-card .dp-opt > i .ic.ic-garment { width: 38px; height: 38px; }
+.shops-card .dp-opt > i:not(.sp-img) > img { width: 115%; height: 115%; object-fit: contain; }
+.shops-card .dp-opt > i:not(.sp-img):has(> img) { overflow: hidden; }
 .shops-card .dp-opt > i .ic-garment, .sp-hero .ic-garment { filter: drop-shadow(0 2px 0 rgba(43, 27, 46, .12)); }
 .shops-card .dp-opt b { font-size: 11.5px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 @media (max-width: 560px) {
