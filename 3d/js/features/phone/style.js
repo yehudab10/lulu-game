@@ -165,6 +165,7 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
      small label on its bottom edge; the chips, the pinged place and the list of places on the right, scrolling on their own */
   .lp-appv[data-app="lapmap"] .lp-appbody { display: flex; flex-direction: row; align-items: stretch; gap: 10px; overflow: hidden; }
   .lp-appv[data-app="lapmap"] .lp-mapl { display: block; position: relative; flex: 0 0 48%; min-width: 0; align-self: flex-start; }
+  @container (max-width: 499px) { .lp-appv[data-app="lapmap"] .lp-mapl { flex-basis: 42%; } }     /* (a small phone: the five chips keep ≥ 40 px) */
   .lp-appv[data-app="lapmap"] .lp-mapr { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; overflow-y: auto;
     overscroll-behavior: contain; padding: 0 2px 6px 0; }
   .lp-appv[data-app="lapmap"] .lp-mapl .lp-note { position: absolute; z-index: 1; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content;
