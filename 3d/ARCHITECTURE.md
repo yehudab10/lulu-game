@@ -5318,6 +5318,12 @@ after `town:enter`). The seminar is an INDOOR runner (`INDOOR.guru`): chairs + w
 `rt.person(…, { pose: { sit: true } })`, Brendan moved aside and put back; `GU.force.pick` for tests. `ENDINGS.guru`
 (engine.js › ENDINGS: a role's ending asked at its desk before anything else; desks.js runs it): at rank ≥ 4 the letter.
 FRAUD (A LITTLE) is a charge (weight 2) in `index.js`.
+**The advisor** (plan §6.6; `roles/advisor.js` · `advisor.js`; `SWITCH.advisor`; test `careersadvisor`). Desk: the cityhall
+room's `secretary` hot (desks.js wraps it; the clerk keeps its window hooks). `need.conn` → desks.js › `connected()`
+(`K.force.conn`). INDOOR runner `INDOOR.advisor`: the person is `rt.byId.mayor` when he's in, else the secretary; a call's
+`q` may be `{ lakewood, midwood }` (his taste); a `kind: "ribbon"` call lists three of cityhall's `RIBBONS[town]` (seeded) +
+her driveway; her pick → `f.careers.adv` { town, what, at, used }. The one hook in cityhall: `ribbon.js › RB.pick(town,
+list)` → her item (once, its speech + "My advisor's idea"), her own world only.
 ### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
 
 Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).

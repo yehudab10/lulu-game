@@ -374,6 +374,12 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **To a player mayor:** the mayor appoints an advisor who agrees (both tap yes); she proposes, the mayor decides. The
   mayor's scandals splash on her standing (power's scandal part, half).
 
+> **2026-12-16 — THE ADVISOR IS BUILT, to the NPC mayors** (`ci/careers-roles`; `roles/advisor.js`, `advisor.js`;
+> `SWITCH.advisor` ON; test `careersadvisor`). The secretary's desk asks; connections only; the interview; the briefing
+> (the ribbon — really his next cutting on her street —, the protest, the speech, the newspaper's question), scored by
+> each mayor's taste. Five ranks (Intern → Right Hand: the engine's ladder is five). Not built: the pothole and the
+> welcome sign's line (they need hooks in roads / power), and anything with a player mayor (stage 4, the server).
+
 ### 6.7 🏛️ Mayor — one real mayor per town, elected (stage 4, the server)
 
 **Who is mayor.** Each US town (Midwood, Lakewood) has ONE mayor for the whole world. While no player holds the

@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "careers-advisor", date: "2026-12-16", kind: "big", emoji: "🧑‍💼", title: "The mayor's advisor",
+        text: "Know the right people? Ask the mayor's secretary. Then you pick what he does: his speech, his protests, the next ribbon he cuts." },
     { id: "careers-kvell", date: "2026-12-16", kind: "small", emoji: "✨", title: "The Kvell Method™", adult: true,
         text: "A seminar room in Lakewood sells a Starter Kit. Run seminars, sell Essential Schmaltz, recruit cousins. The money goes up. Always up." },
     { id: "careers-farm-tractor", date: "2026-12-16", kind: "small", emoji: "🚜", title: "Tractor, crows, Sunday market",
