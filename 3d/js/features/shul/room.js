@@ -152,11 +152,14 @@ function build(rt) {
     S.box(0.16, WALL, Z1 - Z0, X1 + 0.08, WALL / 2, 0, CREAM2);
     col("back", X0 - 1, X1 + 1, Z0 - 0.6, Z0 + 0.3);
     col("endL", X0 - 1, X0 + 0.15, Z0, Z1); col("endR", X1 - 0.15, X1 + 1, Z0, Z1);
+    // (ci/lookpass3: each partition segment — and what hangs on it — is its OWN mesh, so the room camera treats it as the
+    //  near piece it is: the lens may stand back past it and it fades while it's between the lens and her. Merged into the
+    //  shell, it pinned the lens 0.6 m behind her at the memorial board and the picture looked straight down on her head.)
+    const SEG = {};
     for (const [x, id] of [[WP, "p1"], [LP, "p2"]]) {
         // (dwarf walls: a tall one between the camera and the next room would hide it — the archway is just a gap)
-        S.box(0.2, PW, GAP[0] - Z0, x, PW / 2, (Z0 + GAP[0]) / 2, CREAM2);
-        S.box(0.2, PW, Z1 - GAP[1], x, PW / 2, (GAP[1] + Z1) / 2, CREAM2);
-        S.box(0.3, PW + 0.1, 0.14, x, (PW + 0.1) / 2, GAP[0], WOOD2); S.box(0.3, PW + 0.1, 0.14, x, (PW + 0.1) / 2, GAP[1], WOOD2);
+        SEG[id + "a"] = new Pile().box(0.2, PW, GAP[0] - Z0, x, PW / 2, (Z0 + GAP[0]) / 2, CREAM2).box(0.3, PW + 0.1, 0.14, x, (PW + 0.1) / 2, GAP[0], WOOD2);
+        SEG[id + "b"] = new Pile().box(0.2, PW, Z1 - GAP[1], x, PW / 2, (GAP[1] + Z1) / 2, CREAM2).box(0.3, PW + 0.1, 0.14, x, (PW + 0.1) / 2, GAP[1], WOOD2);
         col(id + "a", x - 0.12, x + 0.12, Z0 - 1, GAP[0]); col(id + "b", x - 0.12, x + 0.12, GAP[1], Z1 + 1);
     }
     // the low front (the cut-away wall) with the women's entrance + the men's door (closed)
@@ -200,11 +203,11 @@ function build(rt) {
     S.box(2.9, 0.1, 0.5, 4.9, 1.05, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 1.55, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 2.05, Z0 + 0.3, WOOD)
         .box(2.9, 0.1, 0.5, 4.9, 2.55, Z0 + 0.3, WOOD).box(2.9, 2.3, 0.05, 4.9, 1.7, Z0 + 0.03, "#8C6A45");
     // the memorial board: a dark wooden panel on the partition, rows of small plaques, each with a little light
-    S.box(0.08, 2.1, 3.3, LP - 0.14, 1.55, -2.25, "#4A3322");
+    SEG.p2a.box(0.08, 2.1, 3.3, LP - 0.14, 1.55, -2.25, "#4A3322");
     const plaques = [], lights = [];
     for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) {
         const z = -3.55 + q * 0.54, y = 0.85 + r * 0.45;
-        S.box(0.04, 0.2, 0.4, LP - 0.2, y, z, "#C9B27A");
+        SEG.p2a.box(0.04, 0.2, 0.4, LP - 0.2, y, z, "#C9B27A");
         lights.push([LP - 0.24, y + 0.2, z + 0.12]);
     }
     // the candy man's seat: a chair + a small table with a jar
@@ -214,7 +217,7 @@ function build(rt) {
     S.ball(0.045, 5.1, 0.99, -1.5, "#E53935").ball(0.045, 5.2, 0.99, -1.52, "#8E24AA").ball(0.045, 5.15, 0.99, -1.42, "#FDD835");
     col("candytable", 4.8, 5.5, -1.85, -1.15);
     // the announcements board on the lobby partition's women's side
-    S.box(0.06, 0.9, 1.4, WP + 0.14, 1.7, -2.0, "#8D6E4F"); S.box(0.04, 0.7, 1.2, WP + 0.18, 1.7, -2.0, "#EFE6C8");
+    SEG.p1a.box(0.06, 0.9, 1.4, WP + 0.14, 1.7, -2.0, "#8D6E4F").box(0.04, 0.7, 1.2, WP + 0.18, 1.7, -2.0, "#EFE6C8");
 
     // ── the kiddush room: a long table under a white cloth, a kitchen counter at the back ──
     S.box(1.3, 0.1, 5.2, 8.0, 0.82, -0.8, "#F7F3EA"); S.box(1.2, 0.8, 5.1, 8.0, 0.4, -0.8, "#EFEADD");
@@ -245,6 +248,9 @@ function build(rt) {
     // ── the merged statics + the lattice's panels ──
     const mesh = new THREE.Mesh(own(S.geo()), own(VC()));
     mesh.castShadow = false; mesh.receiveShadow = true; add(mesh);
+    // (the partitions: fadeable, never the shell — under 2.2 m bar the boards on them, which go with their partition)
+    V.segs = {};
+    for (const id in SEG) { const m = new THREE.Mesh(own(SEG[id].geo()), own(VC())); m.receiveShadow = true; m.name = "shulPartition_" + id; m.userData.fadeOk = true; m.userData.wallLike = false; add(m); V.segs[id] = m; }
     const latt = new THREE.Mesh(own(new THREE.BoxGeometry(0.04, 1.6, Z1 - Z0)), own(new THREE.MeshStandardMaterial({ color: "#F4E6C6", transparent: true, opacity: 0.42, roughness: 0.6, depthWrite: false })));
     latt.position.set(MECH, 1.4, 0); add(latt);
 
@@ -276,7 +282,7 @@ function build(rt) {
     const lg = own(new THREE.BoxGeometry(0.05, 0.05, 0.05)), lm = own(new THREE.MeshBasicMaterial({ color: "#FFC56B" }));
     const il = new THREE.InstancedMesh(lg, lm, lights.length);
     lights.forEach(([x, y, z], i) => place(il, i, x, y, z));
-    add(il); V.pulse.push(lm);
+    add(il); V.pulse.push(lm); V.memLights = il;      // (they go with their board when the camera fades it — tick())
 
     // ── the crowd (cheap: instanced seated figures — a body mesh + the heads) ──
     crowd(rt, V, P, { place, benches, chairs });
@@ -489,6 +495,8 @@ function ambient(rt) {
 function tick(rt, dt) {
     const V = rt.data.V;
     V.t += dt;
+    // (the memorial's little lights: shown while their board is — the room camera fades the board's partition at the lens)
+    if (V.memLights && V.segs && V.segs.p2a) { const m = V.segs.p2a, mt = m.material; V.memLights.visible = m.visible && !(mt.transparent && mt.opacity < 0.6); }
     const frozen = rt.busy || ctx.dialogOpen;
     const clk = rt.shared ? roomClock() / 1000 : null;         // (the world clock, s — null when she's alone in it)
     for (const w of V.walkers) {
