@@ -386,10 +386,12 @@ module.exports = {
         await g(`(window.__wS = { w: -1, n: 0 }, true)`);
         await t.until(`(() => { const s = window.__wS, w = __lulu3d.ctx.talkcam.w; s.n = Math.abs(w - s.w) < 0.004 ? s.n + 1 : 0; s.w = w; return s.n >= 12; })()`, "the two-shot settled", 8000);
         if (process.env.CAMFIX_DUMP) console.log("   cands", JSON.stringify(await g(`ctx.talkcam.debug.c.slice(0, 12)`)), JSON.stringify(await g(`ctx.talkcam.stats`)));
-        const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
+        const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, shot: T.shot, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
         await pic(doors ? `knock-${view}-door${i}` : `knock-${view}-${k}`);
         console.log(`   knock ${view} #${i}: ${JSON.stringify(r)}`);
-        t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered)`, r.me && r.me.cover <= 0.15, JSON.stringify(r.me));
+        // (ci/polish6-knock: at a doorstep with no clean two-shot — a crown pressed against her — the talk camera takes a
+        //  SINGLE on the person at the door from just in front of her: her point of view, she isn't in it)
+        t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered) — or a single on them from her side`, r.shot === "single" || (r.me && r.me.cover <= 0.15), JSON.stringify(r.me) + " " + r.shot);
         t.check(`DOOR KNOCK ${view} #${i}: the person at the door in sight (≤ 35 % behind things — a boxed-in doorstep: their own stoop)`, !r.them || r.them.cover <= 0.35, JSON.stringify(r.them));
         for (let q = 0; q < 20 && await g(`ctx.dialogOpen`); q++) {
           const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);

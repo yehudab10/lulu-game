@@ -875,6 +875,8 @@ ctx.talkcam = {
     get want() { return S.want; },
     get mode() { return S.mode; },
     get kind() { return S.kind || ""; },
+    /** The shot on screen: "two" | "ots" | "single" (outdoors: on them, from in front of her — she isn't in it) | "self" | "". */
+    get shot() { return S.w > 0.001 && S.shot ? (S.shot.single ? "single" : S.shot.kind || "") : ""; },
     get side() { return S.side; },
     get partner() { return objOf(S.partner); },
     /** Tests: the meshes the street shot's rays look at right now. */
