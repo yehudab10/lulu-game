@@ -771,6 +771,23 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
     body.touch #stickBase { width: 140px; height: 140px; }
     body.touch #stickZone span { width: 140px; }
 }
+/* a phone on its side (touch, ci/polish6-nitro): NITRO / HONK / CAM are a slim column LEFT of the BRAKE pedal, as low as
+   the pedals — stacked above them they stood in the right-hand roadside band, over the town's 3D welcome sign as she
+   drives in (and every roadside sign after it). The three columns stay inside the right-hand band (H.clearWindow: x > 70 %
+   of the width) — the pedals a little narrower on a small phone. Tests: lookpass2banner (the touch buttons over the sign /
+   the card), hudworst (the clear window) */
+@media (min-aspect-ratio: 1/1) {
+    body.touch .pedals { grid-template-columns: auto auto auto; grid-template-rows: auto auto auto; gap: 8px clamp(6px, 1vw, 10px); }
+    body.touch .tbtn.pedal { width: clamp(64px, 9.6vw, 92px); padding: 0 5px; font-size: clamp(11px, 1.75vw, 15px); }
+    body.touch .tbtn.brake.rev { font-size: clamp(9.5px, 1.5vw, 13px); letter-spacing: 0.02em; }      /* (REVERSE fits a 64 px pedal) */
+    body.touch #tBoost { grid-column: 1; grid-row: 1; }
+    body.touch #tHonk { grid-column: 1; grid-row: 2; }
+    body.touch #tCam { grid-column: 1; grid-row: 3; justify-self: end; }
+    body.touch .tbtn.brake { grid-column: 2; grid-row: 1 / span 3; }
+    body.touch .tbtn.gas { grid-column: 3; grid-row: 1 / span 3; }
+    body.touch .tbtn.small { width: 44px; height: 44px; font-size: 17px; border-radius: 14px; }
+    body.touch .tbtn.small small { font-size: 8px; letter-spacing: 0.06em; margin-top: 2px; }
+}
 /* ══ THE OBJECTIVE LINE (ci/hud — hud.js › THE PLAY HUD'S LAYOUT CONTRACT) ══════════════════════════════════════
    One line under the top band: the objective that matters most (full), everything else that's on as small badges
    (a tap shows it for a few seconds). On a phone it has its own spot (hud.js places it) and the trip bar shares it;

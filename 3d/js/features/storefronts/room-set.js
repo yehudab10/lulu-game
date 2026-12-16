@@ -7,7 +7,7 @@
 // Room coordinates (as built): the door at z = −2.9 (the camera's side), the back wall z = +3 (the shelves + the sign),
 // side walls x = ±4; the counter x ±1.1 at z 1.15 … 1.65 (the owner behind it at z 2.1), the display table x −3.6 … −2.2.
 import * as THREE from "three";
-import { dresser, text, rrect, windowView } from "../interiors/dress.js";
+import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 import { ctx } from "../../core/ctx.js";
 
 /** A shop's KIND from its data row (its emoji): what its shelves hold + its floor. Unknown → "goods" (boxes, room.js). */
@@ -109,12 +109,49 @@ export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods
         }
     }
 
+    // ── the display table's wares (room.js's table, x −3.65 … −2.15, z −0.75 … 0.25, top at 0.84): the shop's own goods,
+    //    modelled by kind (ci/lookpass3: they were five random dark blocks) ──
+    {
+        Dz.cluster("display");
+        const TX = -2.9, TZ = -0.25, TY = 0.84;
+        if (kind === "grocery") {
+            for (const [dx, dz, c] of [[-0.45, -0.18, "#E53935"], [0.0, 0.15, "#7CB342"], [0.45, -0.15, "#FB8C00"]]) {
+                Dz.block(0.36, 0.14, 0.3, "#B58A5A", TX + dx, TY, TZ + dz); Dz.box(0.37, 0.02, 0.31, "#8D6534", TX + dx, TY + 0.13, TZ + dz);
+                if (!low) for (let k = 0; k < 6; k++) Dz.sph(0.055, c, TX + dx - 0.11 + (k % 3) * 0.11, TY + 0.18, TZ + dz - 0.06 + Math.floor(k / 3) * 0.12);
+            }
+            for (let k = 0; k < 4; k++) Dz.cyl(0.03, 0.22, "#FDD835", TX + 0.1 + k * 0.035, TY + 0.06, TZ - 0.32, { seg: 6, rz: Math.PI / 2 - 0.3 + k * 0.05 });
+        } else if (kind === "books") {
+            for (const [dx, n, c0] of [[-0.5, 5, 0], [-0.15, 3, 3], [0.45, 4, 5]]) for (let k = 0; k < n; k++) Dz.block(0.28 - (k % 2) * 0.03, 0.05, 0.2, ["#7B1F24", "#1F3A5F", "#2E5D3A", "#5D4037", "#8D6E3C", "#283593", "#4E342E"][(c0 + k) % 7], TX + dx, TY + k * 0.05, TZ + 0.05, { ry: (k % 3 - 1) * 0.08 });
+            for (const sd of [-1, 1]) Dz.box(0.18, 0.012, 0.26, "#F5F0E1", TX + 0.15 + sd * 0.09, TY + 0.03, TZ - 0.2, { rz: sd * 0.12 });
+        } else if (kind === "deli") {
+            for (let k = 0; k < 5; k++) { const x = TX - 0.5 + k * 0.22; Dz.cyl(0.06, 0.18, "#D7CCC8", x, TY + 0.09, TZ + 0.18, { seg: 10 }); Dz.cyl(0.063, 0.03, accent, x, TY + 0.195, TZ + 0.18, { seg: 10 }); }
+            Dz.cyl(0.2, 0.14, "#F2C94C", TX + 0.2, TY + 0.07, TZ - 0.18, { seg: 16 }); Dz.box(0.5, 0.025, 0.32, "#8D6534", TX - 0.3, TY + 0.012, TZ - 0.18);
+            if (!low) for (let k = 0; k < 3; k++) Dz.sph(0.06, "#E57373", TX - 0.42 + k * 0.13, TY + 0.05, TZ - 0.18, { sy: 0.5, sz: 1.4 });
+        } else if (kind === "bakery") {
+            for (const dz of [-0.2, 0.18]) { Dz.box(0.9, 0.025, 0.32, "#8D6534", TX, TY + 0.012, TZ + dz); for (let k = 0; k < 3; k++) Dz.sph(0.1, k % 2 ? "#C68B3E" : "#B5722E", TX - 0.3 + k * 0.3, TY + 0.07, TZ + dz, { sx: 1.4, sy: 0.6, sz: 0.9 }); }
+        } else if (kind === "style") {
+            for (const [dx, c] of [[-0.45, accent], [0.0, shade(accent, 0.25)], [0.42, shade(accent, -0.2)]]) for (let k = 0; k < 3; k++) Dz.block(0.3, 0.05, 0.26, k % 2 ? shade(c, 0.12) : c, TX + dx, TY + k * 0.05, TZ);
+            Dz.cyl(0.11, 0.1, "#3E2723", TX + 0.05, TY + 0.2, TZ - 0.3, { seg: 14 }); Dz.cyl(0.19, 0.015, "#3E2723", TX + 0.05, TY + 0.15, TZ - 0.3, { seg: 16 });
+        } else {
+            // general goods: gift-wrapped boxes with ribbon bands, a little tower of them
+            for (const [dx, dz, w, h, d, c] of [[-0.45, -0.1, 0.32, 0.22, 0.3, accent], [0.02, 0.12, 0.26, 0.18, 0.26, shade(accent, 0.3)], [0.42, -0.12, 0.36, 0.26, 0.28, shade(accent, -0.15)], [-0.45, -0.1, 0.22, 0.14, 0.2, shade(accent, 0.4)]]) {
+                const y = TY + (w === 0.22 ? 0.22 : 0);
+                Dz.block(w, h, d, c, TX + dx, y, TZ + dz); Dz.block(w + 0.01, h + 0.01, 0.04, "#FAFAFA", TX + dx, y, TZ + dz); Dz.block(0.04, h + 0.01, d + 0.01, "#FAFAFA", TX + dx, y, TZ + dz);
+            }
+        }
+    }
+
     // ── a window to the street on the left wall, by the hour ──
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
-    const win = Dz.paint("window", 300, 240, (g, w, h) => windowView(g, w, h, hour, { blinds: false, frame: "#F3EEE2" }));
+    const win = Dz.paint("window", 300, 240, (g, w, h) => streetView(g, w, h, hour));      // (the street, at street level — ci/lookpass3)
     Dz.decal(win, 1.3, 1.05, -W / 2 + 0.04, 1.95, -0.85, { ry: Math.PI / 2, lit: true });
     Dz.cluster("walls");
     Dz.box(0.1, 0.06, 1.45, "#F3EEE2", -W / 2 + 0.05, 1.4, -0.85);
+    // (its frame: a casing all round, a cross of glazing bars — a flat picture of the sky on the wall read as a poster;
+    //  ci/lookpass3)
+    for (const dz of [-0.69, 0.69]) Dz.box(0.08, 1.2, 0.08, "#F3EEE2", -W / 2 + 0.06, 1.95, -0.85 + dz);
+    Dz.box(0.08, 0.08, 1.46, "#F3EEE2", -W / 2 + 0.06, 2.51, -0.85);
+    Dz.box(0.05, 1.05, 0.04, "#F3EEE2", -W / 2 + 0.06, 1.95, -0.85); Dz.box(0.05, 0.04, 1.3, "#F3EEE2", -W / 2 + 0.06, 1.95, -0.85);
 
     // ── a doormat, crates by the right shelves, a plant by the door ──
     const mat = Dz.paint("doormat", 300, 180, (g, w, h) => {

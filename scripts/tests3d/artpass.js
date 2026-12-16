@@ -67,6 +67,18 @@ module.exports = {
     await t.frames(10);
     c = await coach();
     t.check(`at her car: the thumb taps the ✋ button (${JSON.stringify(c)})`, !!c && c.kind === "tap" && c.target === "tx_foot_hand");
+    // (lookpass4) …and never covers the button's word (DRIVE): the thumb comes from above onto the picture, upright + sideways
+    const wordHid = () => t.L(`(() => { const b = document.getElementById("tx_foot_hand"), w = b && b.querySelector(":scope > small"), th = document.querySelector("#coachOn .gh-tap path");
+      if (!w || !th) return null; let worst = 0; const a = w.getBoundingClientRect(), q = th.getBoundingClientRect();
+      const ix = Math.max(0, Math.min(a.right, q.right) - Math.max(a.left, q.left)), iy = Math.max(0, Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top));
+      worst = ix * iy / Math.max(1, a.width * a.height); return { word: w.textContent, hid: +worst.toFixed(2) }; })()`);
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+      await t.page.setViewportSize({ width: w, height: h }); await touch(); await t.frames(10);
+      let worst = 0, seen = null;
+      for (let k = 0; k < 6; k++) { const r = await wordHid(); if (r) { seen = r; worst = Math.max(worst, r.hid); } await t.frames(5); }
+      t.check(`${w}×${h}: the thumb leaves the button's word in sight (${JSON.stringify(seen)}, worst ${worst})`, !!seen && worst <= 0.05);
+    }
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     await shot("car-coach");
     // the prompt there: GET IN, no sentence (the real label through the real prompt — her spot may be nearer the hoop)
     // (the car's real label through the prompt's own wording rule — foot rewrites the slot every frame, so a DOM read can catch

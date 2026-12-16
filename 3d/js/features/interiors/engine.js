@@ -295,7 +295,7 @@ function dropFade(m, f) {
 }
 /** Anyone (her, a person in the room) see-through (a < 1) or solid again (their own materials back; `drop`: the room is
  *  going) — a depth-only twin per faded part, so only the nearest surface shows. → is it faded now? */
-function fadeObj(o, a, drop = false) {
+export function fadeObj(o, a, drop = false) {
     const solid = drop || a > 0.985;
     if (solid && !o.userData.fadedNow) return false;
     o.userData.fadedNow = !solid;
@@ -329,7 +329,37 @@ const yawOf = o => { const q = o.quaternion; return Math.atan2(2 * (q.w * q.y + 
 // another side has room; the pivot slides this far toward the thing (m). A seat is framed from in front (3/4).
 const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9 };
 // a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
-const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12 };
+const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12,
+    // (ci/lookpass3: …and anyone nearer the lens than her by `ahead` m whose body covers over `cover` of the picture, or
+    //  stands over `tall` of its height on screen (`seen` of it in view) — a
+    //  diner at the next table, a customer by the bank's counter drawn huge across a phone — goes for the frame, as the
+    //  street hides people right at the lens; never the one she's talking to / facing)
+    cover: 0.09, tall: 0.45, seen: 0.035, ahead: 0.6 };
+const PV1 = new THREE.Vector3();
+/** The share of the picture (0–1) a person's box (0.5 m wide, feet `y0` → head `y1`) covers through `cam`, clipped to the
+ *  screen (1 when a corner is behind the lens); coverBox.h = how tall it stands, unclipped (share of the picture's height). */
+export function coverBox(cam, x, y0, y1, z) {
+    coverBox.h = 1;
+    let x0 = 1, x1 = -1, ya = 1, yb = -1;
+    for (const dx of [-0.25, 0.25]) for (const dz of [-0.25, 0.25]) for (const y of [y0, y1]) {
+        PV1.set(x + dx, y, z + dz).project(cam);
+        if (PV1.z > 1) return 1;
+        x0 = Math.min(x0, PV1.x); x1 = Math.max(x1, PV1.x); ya = Math.min(ya, PV1.y); yb = Math.max(yb, PV1.y);
+    }
+    const cl = a => Math.max(-1, Math.min(1, a));
+    coverBox.h = (yb - ya) / 2;
+    return Math.max(0, cl(x1) - cl(x0)) * Math.max(0, cl(yb) - cl(ya)) / 4;
+}
+// 🎥 FACING A WALL (ci/lookpass3): she walked up to a wall and stopped there, and half the picture was the blank wall right
+// behind her head. Once she's STOPPED (speed < `still`) facing a wall within `on` m (the room's bounds or its shell — never
+// furniture), the camera eases (k: slow, no snap) `turn` rad round toward the side of her with more room, so the wall is
+// seen at a slant and the room beside it opens up. The side is picked ONCE and held while she stays near that spot (≤ `stay`
+// m from where it started, ≤ `off` m from the wall) — no hunting, no swinging back and forth as she walks along it; walking
+// along a wall never starts it (she doesn't face it). Never by a door (the way out stays straight ahead), never while the
+// player is looking round (the rig only takes an auto yaw while the look is idle). ?wallease=0 = before (pictures).
+export const WALLEASE = { on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("wallease") !== "0",
+    on_: 1.0, off: 1.5, stay: 1.6, still: 0.6, turn: 0.62, k: 1.1, door: 1.8, after: 90 };
+const WV = new THREE.Vector3(), WD = new THREE.Vector3();
 // the camera clip also looks from her chest (this far under the rig's pivot) to the lens
 const CHEST_DROP = 0.4, CHEST_NEAR = 1.0, NO_OPEN = {};
 // 🎥 ROOM TO STAND BACK (ci/camfix): in a small room the walls behind her pulled the lens in to ~1–2 m — her back filled the
@@ -359,7 +389,10 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // lens than `far` m AND `ahead` m nearer than her, goes — eased, like the faded pieces on the line. Never Lulu, never the
 // people (they aren't the room's meshes), never a piece within `keep` m of her or of whoever she's facing (the shelf she
 // stands at, the counter between them), never the room's shell. ?nearfade=0 = before (pictures).
-export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4,
+// (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
+//  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
+//  house's door: big, dark, and not quite "at the lens")
+export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
@@ -1174,8 +1207,8 @@ export class Room {
     nearLens(cam, L) {
         const N = this.nearN || (this.nearN = { t: 0, meshes: [], pieces: new Map() });
         if (N.t++ % NEARFADE.every) return N.meshes;
-        const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), far = Math.min(NEARFADE.far, dHer - NEARFADE.ahead);
-        const counts = new Map();
+        const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), far = Math.min(NEARFADE.far2, dHer - NEARFADE.ahead2), near1 = Math.min(NEARFADE.far, dHer - NEARFADE.ahead);
+        const counts = new Map(), bigs = new Map(), closes = new Set();
         if (far > 0.2) {
             const roots = this.rayRoots(), n = NEARFADE.cols * NEARFADE.rows;
             for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
@@ -1184,8 +1217,11 @@ export class Room {
                 for (const h of RAY.intersectObjects(roots, true)) {
                     if (!h.object.isMesh) continue;
                     const pc = this.pieceOf(h.object);
-                    if (pc) counts.set(pc, (counts.get(pc) || 0) + 1 / n);
-                    break;              // (only the FIRST thing that ray meets: what the player sees there)
+                    if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); if (h.distance < NEARFADE.close || (h.object.userData.fadeNear && h.distance < dHer - NEARFADE.ahead2)) closes.add(pc); }
+                    // (only the FIRST thing that ray meets: what the player sees there — but a piece already faded away is
+                    //  seen THROUGH: the ray goes on to what's behind it, so a chair's back behind its faded seat goes too)
+                    if (pc && N.pieces.has(pc)) continue;
+                    break;
                 }
             }
         }
@@ -1193,10 +1229,16 @@ export class Room {
         const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who];
         const keepAt = [L, who && who.p.obj.position, nw && nw.p.obj.position].filter(Boolean);
         const out = [], prev = N.pieces; N.pieces = new Map(); N.why = [];
+        for (const [pc, sh] of bigs) if (!counts.has(pc) && sh >= (prev.has(pc) ? NEARFADE.big * 0.75 : NEARFADE.big)) counts.set(pc, Math.max(sh, NEARFADE.share));
+        // (…and anything right AT the lens — within `close` m — goes on one ray: a shelf's tins in the picture's corner
+        //  were two rays of the grid, under `share`, and filled that corner huge; a room can opt a piece in from further
+        //  off — `mesh.userData.fadeNear`: any ray that meets it nearer than her — a high shelf over the lens)
+        for (const pc of closes) counts.set(pc, Math.max(counts.get(pc) || 0, NEARFADE.share));
         for (const [pc, sh] of counts) {
             if (sh < (prev.has(pc) ? NEARFADE.stay : NEARFADE.share)) { N.why.push([pc.meshes.length, +sh.toFixed(3), "small"]); continue; }
             let keep = false;
-            for (const q of keepAt) { NP.set(q.x, Math.max(pc.box.min.y, Math.min(q.y + 1.0, pc.box.max.y)), q.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) { keep = true; break; } }
+            // (…at her height: a high shelf over her head stood "within 0.4 m" of her and never faded at the lens; ci/lookpass3)
+            for (const q of keepAt) { if (pc.box.min.y > q.y + 1.9) continue; NP.set(q.x, Math.max(pc.box.min.y, Math.min(q.y + 1.0, pc.box.max.y)), q.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) { keep = true; break; } }
             if (keep) { N.why.push([pc.meshes.length, +sh.toFixed(3), "keep"]); continue; }
             N.pieces.set(pc, sh);
             out.push(...pc.meshes);
@@ -1224,6 +1266,49 @@ export class Room {
     }
     /** Tests: the near-lens pieces faded right now → [{ n (meshes), share, box }]. */
     nearDebug() { const N = this.nearN; return N ? [...N.pieces].map(([pc, sh]) => ({ n: pc.meshes.length, share: +sh.toFixed(2), name: pc.meshes[0].name || (pc.meshes[0].parent && pc.meshes[0].parent.name) || "", box: [pc.box.min.toArray(), pc.box.max.toArray()].map(a => a.map(v => +v.toFixed(2))) })) : []; }
+    /** Tests: through a 15 × 11 grid of rays, the largest share of the picture one SOLID furniture piece (not faded below
+     *  half) nearer the lens than her by 0.3 m fills → { max, name }. */
+    nearShareDebug() {
+        const cam = this.set.camera, L = this.lulu.obj.position; cam.updateMatrixWorld();
+        const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), cnt = new Map(), n = 15 * 11;
+        for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) {
+            NV.set(-1 + (2 * i + 1) / 15, -1 + (2 * j + 1) / 11); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = Math.max(0.1, dHer - 0.3);
+            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                const o = h.object; if (!o.isMesh || !o.visible) continue;
+                const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
+                // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
+                const pc = this.pieceOf(o) || (this.fadeable(o) && !this.wallLike(o) ? o : null); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
+                break;
+            }
+        }
+        // (a piece she stands at — within NEARFADE.keep of her, at her height — stays solid on purpose: not counted)
+        for (const pc of [...cnt.keys()]) { if (!pc.box) continue; if (pc.box.min.y > L.y + 1.9) continue; NP.set(L.x, Math.max(pc.box.min.y, Math.min(L.y + 1.0, pc.box.max.y)), L.z); if (pc.box.distanceToPoint(NP) < NEARFADE.keep) cnt.delete(pc); }
+        let max = 0, name = ""; for (const [pc, sh] of cnt) if (sh > max) { max = sh; const m0 = pc.meshes ? pc.meshes[0] : pc; name = m0.name || (m0.parent && m0.parent.name) || "mesh"; }
+        return { max: +max.toFixed(3), name, dHer: +dHer.toFixed(2) };
+    }
+    /** Tests: what the near-lens grid's rays meet first → [{ name, d, share, piece (radius) | why }] (by mesh, biggest first). */
+    nearHitsDebug() {
+        const cam = this.set.camera; cam.updateMatrixWorld();
+        const by = new Map(), n = NEARFADE.cols * NEARFADE.rows;
+        for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
+            NV.set(-1 + (2 * i + 1) / NEARFADE.cols, -1 + (2 * j + 1) / NEARFADE.rows); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = 6;
+            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                const o = h.object; if (!o.isMesh) continue;
+                const e = by.get(o) || { name: o.name || (o.parent && o.parent.name) || "mesh", d: 99, share: 0 };
+                e.d = Math.min(e.d, +h.distance.toFixed(2)); e.share += 1 / n; by.set(o, e);
+                break;
+            }
+        }
+        const out = [];
+        for (const [o, e] of by) {
+            const pc = this.pieceOf(o);
+            e.share = +e.share.toFixed(3);
+            e.piece = pc ? +pc.box.getSize(NP).length().toFixed(2) : (!this.fadeable(o) ? "too big" : this.wallLike(o) ? "wall-like" : "group too big");
+            e.faded = this.faded && this.faded.has(o) ? +this.faded.get(o).a.toFixed(2) : null; e.inNear = !!(pc && this.nearN && this.nearN.pieces.has(pc));
+            out.push(e);
+        }
+        return out.sort((a, b) => b.share - a.share).slice(0, 10);
+    }
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */
     debugBlocked() {
         const cam = this.set.camera, L = this.lulu.obj.position;
@@ -1297,6 +1382,7 @@ export class Room {
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
         const shot = this.useFrame(snap ? 0 : dt);
+        if (shot || this.data.sitting || (this.useShot && this.useShot.t > 0)) this.shotF = ctx.frames;
         const who = this.active && this.active.who && this.byId[this.active.who];
         const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
@@ -1313,6 +1399,8 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
+        if (!auto && !shot && !at2 && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
+        else if (this.wallE) this.wallE.on = false;
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
         // (upright, the orbit stands 1.3× farther back; in a room that made her a sixth of the picture — a little less: ci/camfix)
@@ -1347,6 +1435,51 @@ export class Room {
         }
         this.selfA = this.selfA == null ? 1 : this.selfA + (want - this.selfA) * (snap ? 1 : Math.min(1, dt * 8));
         this.fadeSelf(this.selfA);
+    }
+    /** 🎥 FACING A WALL (WALLEASE): → { yaw, k } while she stands facing a wall, else null. */
+    wallEase(snap) {
+        const W = this.wallE || (this.wallE = { on: false, x: 0, z: 0, yaw: 0, wx: 0, wz: 0, nx: 0, nz: 0 });
+        const L = this.lulu.obj.position;
+        if (W.on) {
+            const dPlane = (L.x - W.wx) * W.nx + (L.z - W.wz) * W.nz;
+            if (Math.hypot(L.x - W.x, L.z - W.z) > WALLEASE.stay || dPlane > WALLEASE.off) W.on = false;
+            return W.on ? { yaw: W.yaw, k: WALLEASE.k } : null;
+        }
+        // (never in a use shot's wake: at the jukebox she stands facing the wall — the shot letting go glides the lens back,
+        //  and a turn on top of that read as a snap; roomuse)
+        if (snap || Math.hypot(this.vel.x, this.vel.z) > WALLEASE.still || ctx.frames - (this.shotF || -1e9) < WALLEASE.after) return null;
+        const ry = this.lulu.obj.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
+        const ahead = this.wallAhead(L, fx, fz, WALLEASE.on_ + 0.4);
+        if (ahead > WALLEASE.on_) return null;
+        // (the camera must be looking at it: behind her, not off to a side already)
+        const F = ctx.cam.free, dy = Math.atan2(Math.sin(F.yaw - ry), Math.cos(F.yaw - ry));
+        if (Math.abs(dy) > 0.5) return null;
+        // (never at a door: the way out stays straight up the stick)
+        const D = this.spots.door;
+        if (D && Math.hypot(D.x - L.x, D.z - L.z) < WALLEASE.door) return null;
+        for (const h of this.hots) if (h.id === "door" && Math.hypot(h.x - L.x, h.z - L.z) < WALLEASE.door) return null;
+        // the side with more room along the wall (her right = facing turned +90°)
+        const rx = fz, rz = -fx, right = this.wallAhead(L, rx, rz, 4), left = this.wallAhead(L, -rx, -rz, 4);
+        const side = right >= left ? 1 : -1;
+        W.on = true; W.x = L.x; W.z = L.z; W.wx = L.x + fx * ahead; W.wz = L.z + fz * ahead; W.nx = -fx; W.nz = -fz;
+        W.yaw = ry + side * WALLEASE.turn;
+        return { yaw: W.yaw, k: WALLEASE.k };
+    }
+    /** How far (m) from her chest along (dx, dz) to the room's bounds or a piece of its shell (furniture doesn't count). */
+    wallAhead(L, dx, dz, far) {
+        const B = this.bounds;
+        let t = far;
+        if (dx > 1e-4) t = Math.min(t, (B.x1 - L.x) / dx); else if (dx < -1e-4) t = Math.min(t, (B.x0 - L.x) / dx);
+        if (dz > 1e-4) t = Math.min(t, (B.z1 - L.z) / dz); else if (dz < -1e-4) t = Math.min(t, (B.z0 - L.z) / dz);
+        if (this.root) {
+            RAY.set(WV.set(L.x, L.y + 1.0, L.z), WD.set(dx, 0, dz).normalize()); RAY.near = 0.05; RAY.far = t;
+            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                if (!h.object.isMesh || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
+                t = Math.min(t, h.distance);
+                break;
+            }
+        }
+        return Math.max(0, t);
     }
     /** 🎥 ROOMY: → { yaw, k } toward the nearest bearing with room to stand back (null: there's room where it looks now).
      *  Re-aimed every ROOMY.every frames (a dozen of the room clip's rays at most); kept while it's still the best. */
@@ -1411,6 +1544,9 @@ export class Room {
         const LA = this.lensAt && ctx.frames - this.lensAt.f <= 1 ? this.lensAt : null;
         const cam = LA ? LA.eye : this.set.camera.position, L = LA && LA.to && LA.to[0] ? { x: LA.to[0].x, y: LA.to[0].y - 1.35, z: LA.to[0].z } : this.lulu.obj.position;
         const hx = L.x, hy = L.y + 1.35, hz = L.z, sx = hx - cam.x, sz = hz - cam.z, S2 = sx * sx + sz * sz, SL = Math.sqrt(S2);
+        const lens = LA ? null : this.set.camera, dHer = Math.hypot(sx, sz);
+        const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who];
+        if (lens) lens.updateMatrixWorld();
         for (const q of this.people) {
             const o = q.p && q.p.obj;
             if (!o) continue;
@@ -1423,6 +1559,10 @@ export class Room {
                     const t = ((px - cam.x) * sx + (pz - cam.z) * sz) / S2;
                     // (on the line, nearer the lens than her by half a metre, and the line passes below their head)
                     if (t > 0 && t < 1 - 0.5 / SL && cam.y + (hy - cam.y) * t < top + 0.1 && Math.hypot(cam.x + sx * t - px, cam.z + sz * t - pz) < PEOPLE_FADE.line) want = PEOPLE_FADE.to;
+                }
+                if (want === 1 && lens && q !== who && q !== nw && Math.hypot(px - cam.x, pz - cam.z) < dHer - PEOPLE_FADE.ahead) {
+                    const cv = coverBox(lens, px, o.position.y, top, pz);
+                    if (cv > PEOPLE_FADE.cover || (cv > PEOPLE_FADE.seen && coverBox.h > PEOPLE_FADE.tall)) want = 0;
                 }
             }
             q.camA = q.camA == null ? 1 : drop ? 1 : q.camA + (want - q.camA) * Math.min(1, dt * PEOPLE_FADE.k);
