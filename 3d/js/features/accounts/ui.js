@@ -234,6 +234,7 @@ function deleteCard(back) {
 addMenuItem("settings", {
     id: "account", order: 57,
     visible: () => A.on || !!ctx.player.name() || !!S.off,
-    label: () => `🪪 Your name <b>${ctx.player.name() ? badgeHtml(ctx.player.name()) : S.off ? "Off" : "None yet"}</b>`,
+    // (a 16-letter name is wider than a small phone's settings row: cut it with "…", the full name is on the 🪪 card)
+    label: () => `🪪 Your name <b>${ctx.player.name() ? `<span style="display:inline-block;max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom">${badgeHtml(ctx.player.name())}</span>` : S.off ? "Off" : "None yet"}</b>`,
     action: (b, back) => { setTimeout(() => accountCard(back || (() => H.hideScreen())), 0); return "card"; },
 });
