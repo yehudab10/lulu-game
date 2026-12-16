@@ -2173,8 +2173,22 @@ the airport's planes, rooms, missions, crimes for two, the bank job, the law cre
 traffic and roadside set pieces (like EVERYONE's ghosts) — her traffic follows a friend's car as a lead
 (`traffic.leads`, so it never drives through her from behind). 🚗 Flag & grab's ONE car on her own run: `lightFlag`
 stops a car of hers and broadcasts `"lcl"` [key, kind, paint, x, z, h] → friends within 400 m add the same car
-parked there under the same key (`data.lightClaim`, jackable for 90 s). Party GAMES (race, dash, tag, the Road Trip)
-are still lobby activities with a party run (and the shared seeded highway). Test: `friendsworld`.
+parked there under the same key (`data.lightClaim`, jackable for 90 s). Test: `friendsworld`.
+**Stage 2 — games end back in your run (ci/friends-stage2, 2026-12-16).** The old lobby games (🏁 race, 🏡 road trip,
+🪙 gelt dash, 🚓 cop tag) are openworld GAMES now (`openworld/games.js` › `race` · `trip` · `dash` · `tag`, next to pin /
+cnr / kugel / photo): asked for from 📱 👯 › Games (or `ctx.group.vote.propose(k)`, kept as a shim — `friends/vote.js`
+no longer votes), an invitation friends opt into, lined up behind the starter's spot (`g.at`), played on each player's own
+run (hearts, coins, car, errand, town untouched), and when it's over everyone carries on from there; a player the line-up
+moved gets 📱 results › ↩️ Back where I was (`CL.before`, once; `ctx.openworld.back()`). Race / road trip: a finish
+`ahead(m)` up the highway (crossed = her road metre past it) or the far side of town (`pins`); gelt: `scatter(8)` on the
+lanes ahead / town streets 40–300 m around, the 4 nearest beamed (the beacon pool is 6); tag = kugel's bump-pass with a
+2-minute clock, least time as the cop wins; a road trip in together (≤ 25 s apart) is everyone's win and pays nothing
+(`coop`). Mixed versions: a copy that knows them publishes `x.g2 = 1` in its roam extras; with any friend without it the
+four are not offered ("ask them to reload") — an older copy would see a game with no rules. The old vote's events (gvp /
+gvy / gvx) are no longer answered. The party-run versions (`party/index.js` ACTS race / trip / dash / tag, the lobby) are
+only reachable by `ctx.party.hostParty()` (tests) now. **A group from the title starts at home**: world/depart.js lets the
+home start through for `homeVia: "group"` (onegame's `home({ via: "group" })`) — it used to be a plain drive at the
+highway's start. Tests: `friendsgames`, `friendsform`.
 **Open world (openworld):** 🌍 **Free Roam** is a party lobby activity registered through `ctx.party.addActivity("roam", …)`:
 everyone drives the seeded highway and can take the town exits (planned from s = 0 for every friend, all of them up to
 `startS + 1800` at run start so a late joiner's first chunks already have their ramps; `planFirst` makes the party

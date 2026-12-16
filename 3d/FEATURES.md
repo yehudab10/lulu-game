@@ -23,7 +23,7 @@ section) — not in `CLAUDE.md`. Contracts and how features plug together are in
 
 - **moves** — 🏁 drift-boost tiers, rocket starts, slipstream, air tricks, bootlegger, PIT, foot roll/slide/vault (the roll makes a lunging cop sprawl — `features/foot/lunge.js` —, tackles a crook on the run and slips past a look in a house) + the style combo (foot's JUMP + low obstacles live in `features/foot/jump.js`; the free camera on foot + the car's held look in `core/camera.js` › `orbit` / `LOOK`)
 
-- **openworld** — 🌍 Free Roam with friends + party games + 📍 Nearby, 🕹️ game spots in town + opt-in invitations (party games never pull anyone in)
+- **openworld** — 🌍 Free Roam with friends + party games + 📍 Nearby, 🕹️ game spots in town + opt-in invitations (party games never pull anyone in); **8 games, all on each player's OWN run** (ci/friends-stage2, 2026-12-16): 🚓 cops & robbers, 📍 race to a pin, 🥘 hot kugel, 📸 photo hunt + the old lobby games 🏁 race (a line up the highway / the far side of town), 🏡 road trip (in together = everyone's win, no coins), 🪙 gelt dash (8 gelt on the road / streets around), 🚓 cop tag (`games.js` › `NEW_GAMES` — offered only when every friend's copy knows them: `x.g2`); a game starts where the starter is, ends where it ends (📱 results: ↩️ Back where I was for anyone it lined up elsewhere) — test `friendsgames`
 
 - **native** — 📱 the iOS app: AdMob + ATT + Taptic haptics, a no-op on the web
 
