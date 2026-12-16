@@ -3,7 +3,7 @@
 //   OFFLINE FIRST START  the page boots with the relay down: no name card, PLAY works at once under "Kugel Kid #NN"
 //   NAMED LATER          the relay comes up → back on the title → the card asks (fits a 360×800 phone), 3 one-tap ideas,
 //                        "Don't use your real name"; a rude name → instant "isn't allowed"; a TAKEN name (B has it, any
-//                        case) → "Someone already has that name. Try …" + fresh ideas; a tap on an idea → that's her name
+//                        case) → "Someone already has that name. Try …" + fresh ideas; a tap on an idea + Use this name → hers
 //   NAMES ON CARS        A and B out in the world: each sees the other's USERNAME over the car (from the server, by ticket);
 //                        a ghost that sends a forged ticket stays colour + number; ⚙️ Other players' names Off → colour +
 //                        number; 🚩 Report this name (Nearby) → hidden on A's screen at once
@@ -128,6 +128,9 @@ async function body(t, pages, keep) {
   for (let k = 0; k < 6 && !await t.L(`(() => { const b = document.getElementById("acctIdea0"); return !!(b && b.classList.contains("focus")); })()`); k++) await t.tap(12);
   const pickNow = await t.L(`(document.querySelector("#acctIdeas .focus") || {}).dataset?.n || ""`);
   await t.tap(0);
+  // (lookpass6: ✕ on an idea puts it in the field; the one button — Use this name — names her)
+  t.check("✕ on an idea puts it in the field", await t.L(`document.getElementById("acctIn").value === ${JSON.stringify(pickNow || pick)}`));
+  await t.L(`document.getElementById("acctUse").click()`);
   t.check("✕ on an idea takes it (controller)", await t.until(`__lulu3d.ctx.player.name() === ${JSON.stringify(pickNow || pick)}`, "the idea became her name", 20000) && !await t.L(`!!document.getElementById("acctIdeas")`), pickNow || pick);
   t.check("back on the title after picking", await t.until(`!!document.querySelector("#screenCard [data-title-seq]")`, "the title again", 10000));
   const nameA = await t.game(`ctx.player.name()`);
@@ -180,7 +183,7 @@ async function body(t, pages, keep) {
   t.check("B reopened: the card says her name was reported", await B2.until(`/reported your name/.test((document.getElementById("screenCard") || {}).textContent || "")`, "the reported card", 30000));
   t.check("B's old name isn't shown any more", await B2.game(`ctx.player.name()`) !== nameB);
   const idea = (await B2.L(IDEAS))[0];
-  await B2.L(`document.getElementById("acctIdea0").click()`);
+  await B2.L(`(document.getElementById("acctIdea0").click(), document.getElementById("acctUse").click())`);
   t.check("B picks a new one at once (no 30-day wait)", await B2.until(`ctx.player.name() === ${JSON.stringify(idea)}`, "B's new name", 20000));
 
   // ── CHANGE: within 30 days → refused with the date; after → fine ──

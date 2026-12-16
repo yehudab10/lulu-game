@@ -40,7 +40,7 @@ import { placesApi, reservePlaces } from "./places.js";
 import { openFamilyMap } from "./map.js";
 import "./lapsigns.js";        // 🌍 ci/onemap: real distances on the highway's boards
 import "./uturn.js";           // ↺ ci/twoway: a painted U-turn crossover before each exit, for drivers coming down the lap
-import { clockFor } from "../../core/daytime.js";
+import { clockFor, hourOf } from "../../core/daytime.js";
 
 registerModels({ world_home: "world_home" }, { preload: true });
 registerModels({ world_gas: "world_gas", world_lookout: "world_lookout" });
@@ -49,6 +49,24 @@ registerModels({ world_gas: "world_gas", world_lookout: "world_lookout" });
 //    shop doors and the households read the same hour off the sky) ──
 export function localClock(date = new Date()) { return clockFor(date.getHours() + date.getMinutes() / 60); }
 let clockOverride = null;
+// (lookpass6 C, the coordinator 2026-12-16: "the title should show the same hour as the world she'll land in … so there's
+//  no sunny → night cut". The look is now the device's own hour, nudged at most TITLE_SHIFT hours toward that part of the
+//  day's best light — the afternoon's golden hour by day, dawn from 5, the blue hour after 18, deep night as it is — so ▶ PLAY's
+//  ease is a small one: a night title is the lit street under the moon she'll walk out onto. ?titlelook=<clock> still pins it.)
+export const TITLE_SHIFT = 1.5;
+const TITLE_PINNED = (() => { try { return new URLSearchParams(location.search).get("titlelook") != null; } catch (e) { return false; } })();
+/** The drawn title clock for the real one (see above). */
+export function titleLookFor(real) {
+    if (TITLE_LOOK == null) return null;
+    if (TITLE_PINNED) return TITLE_LOOK;
+    // (deep night stays the night — a lit street under the moon is the world she'll land in; dawn and dusk lean to their best
+    //  light; the day to the afternoon's golden hour)
+    const h = hourOf(real), target = h < 5 || h >= 20.5 ? h : h < 6.6 ? 6.6 : h < 18 ? hourOf(TITLE_LOOK) : 19.4;
+    let d = target - h;
+    d -= Math.round(d / 24) * 24;
+    d = Math.max(-TITLE_SHIFT, Math.min(TITLE_SHIFT, d));
+    return clockFor(h + d);
+}
 const TITLE_LOOK = (() => { try { const q = new URLSearchParams(location.search).get("titlelook"); if (q === "0") return null; if (q != null && isFinite(+q)) return ((+q % 1) + 1) % 1; } catch (e) { /* no URL */ } return 0.42; })();
 
 on("boot", () => {
@@ -67,9 +85,14 @@ on("boot", () => {
     reservePlaces(ctx.world);
     // atmos keeps the day + weather running on the title, on the device's clock
     if (ctx.atmos && ctx.enabled("world")) ctx.atmos.titleClock = () => clockOverride != null ? clockOverride : localClock();
-    // …but DRAWN at its best light (ci/icons): golden hour, whatever the device's hour (atmos keeps the real clock under it
-    // and eases to it on PLAY). A pinned clock (a test, ctx.places.debug.clock) is drawn as it is. ?titlelook=0 = the real hour.
-    if (ctx.atmos && ctx.enabled("world")) ctx.atmos.titleLook = () => clockOverride != null || TITLE_LOOK == null ? null : TITLE_LOOK;
+    // …but DRAWN at its best light (ci/icons), near the device's hour (titleLookFor: at most TITLE_SHIFT hours off — atmos keeps
+    // the real clock under it and eases to it on PLAY). A pinned clock (a test, ctx.places.debug.clock) is drawn as it is. ?titlelook=0 = the real hour.
+    if (ctx.atmos && ctx.enabled("world")) ctx.atmos.titleLook = () => {
+        if (clockOverride != null || TITLE_LOOK == null) return null;
+        let real = null;
+        try { real = ctx.atmos.titleClock ? ctx.atmos.titleClock() : localClock(); } catch (e) { real = null; }
+        return real == null ? TITLE_LOOK : titleLookFor(real);
+    };
 });
 hook("titleCamera", (dt, camera) => titleCamera(dt, camera), -1000);
 hook("update", dt => { tendSite(dt); streetVisibility(); }, -90);
