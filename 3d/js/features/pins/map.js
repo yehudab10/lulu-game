@@ -150,8 +150,8 @@ export function drawTown(cv) {
     const bx0 = x0 - 40, bx1 = x1 + 40, bz0 = z0 - 40, bz1 = z1 + 40;
     for (const m of marks) if (m.lx > bx0 && m.lx < bx1 && m.lz > bz0 && m.lz < bz1) grow(m.lx, m.lz);
     grow(meL.x, meL.z);
-    // (a wide map — the phone held sideways — has the "You're in …" label laid over its bottom edge: keep that band clear)
-    const pad = 26 * U, padB = W > Hh * 1.25 ? 48 * U : pad;
+    // (the phone held sideways — apps.js marks the canvas — has the "You're in …" label laid over the map's bottom edge: keep that band clear)
+    const pad = 26 * U, padB = cv.__side || W > Hh * 1.25 ? 44 * U : pad;
     const sc = Math.min((W - pad * 2) / Math.max(1, x1 - x0), (Hh - pad - padB) / Math.max(1, z1 - z0));
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, my0 = (pad + Hh - padB) / 2;
     const lpx = x => W / 2 - (x - cx) * sc, lpy = z => my0 - (z - cz) * sc;

@@ -36,17 +36,19 @@ addApp({
         //  streets with the places on them, on the highway the lap ring with each town's places beside its exit)
         const me = myLapM();
         const inTown = ctx.town && ctx.town.active ? ctx.town.def && ctx.town.def.name : "";
-        el.innerHTML = `<div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px;position:relative"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
-            ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}
-            ${MAP_EXTRAS.map(x => { try { return x.html() || ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
+        // (ci/lookpass: two groups — the map + where she is, and the list beside it. Upright they're invisible wrappers
+        //  (display: contents): one column as before; a phone held sideways sets them side by side, the list scrolling alone)
+        el.innerHTML = `<div class="lp-mapl"><div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px;position:relative"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
+            ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}</div>
+            <div class="lp-mapr">${MAP_EXTRAS.map(x => { try { return x.html() || ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
             ${PINS.html()}
-            <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
+            <p class="lp-fine">One loop — keep driving and you're back where you started.</p></div>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
-        // (ci/lookpass item 10: a phone held SIDEWAYS — the map fills the panel, its full width and as tall as the panel shows; both
-        //  drawings fit any shape. Upright keeps its 0.82 shape.)
+        // (ci/lookpass: a phone held SIDEWAYS — the map is the left column, as tall as the panel shows; both drawings fit any
+        //  shape. Upright keeps its 0.82 shape.)
         const side = window.matchMedia && matchMedia("(max-height: 520px) and (orientation: landscape)").matches;
-        const tall = side ? Math.max(140, Math.min(w * 0.82, (el.clientHeight || 0) - 16)) : w * 0.82;
-        cv.width = Math.round(w * dpr); cv.height = Math.round(tall * dpr); cv.__u = dpr;
+        const tall = side ? Math.max(140, (el.clientHeight || 0) - 18) : w * 0.82;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(tall * dpr); cv.__u = dpr; cv.__side = side;
         const paint = () => {
             // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS; ci/lookpass: on a town's map too)
             const old = cv.parentNode && cv.parentNode.querySelector(".lp-here"); if (old) old.remove();

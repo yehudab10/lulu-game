@@ -145,6 +145,8 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
   .lp-appbody { padding: 7px 8px 4px; gap: 6px; } .lphone .btn.lp-row { min-height: 46px; padding: 5px 9px; }
   .lp-head { padding: 5px 12px 6px; font-size: 15px; }
 }
+/* the Map's two groups (ci/lookpass): invisible wrappers upright — one column as before; side by side when held sideways */
+.lp-mapl, .lp-mapr { display: contents; }
 /* a phone held SIDEWAYS (ci/lookpass item 10): a wide handset — a 330 px column showed 1–2 rows of an app. Lists read in
    order (Messages, Contacts, chats, Friends, Radio) stay ONE full-width column; a list of cards to pick from (💼 the shifts,
    🗺️ the places) goes two across; an info card (a hero, the side-jobs strip, a 🔒 line, a note) always spans the width.
@@ -154,14 +156,19 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
   body .lphone .lp-grid, body .lphone .lp-grid[data-n] { grid-template-columns: repeat(6, 1fr); }
   .lp-appv { container-type: inline-size; }
   @container (min-width: 500px) {
-    .lp-appv:is([data-app="jobs"], [data-app="lapmap"], [data-app="map"]) .lp-appbody { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; }
-    .lp-appv:is([data-app="jobs"], [data-app="lapmap"], [data-app="map"]) .lp-appbody > * { grid-column: 1 / -1; min-width: 0; }
-    .lp-appv:is([data-app="jobs"], [data-app="lapmap"], [data-app="map"]) .lp-appbody > :is(.lp-shift, .lp-job, .pin-row) { grid-column: auto; }
+    .lp-appv:is([data-app="jobs"], [data-app="map"]) .lp-appbody { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px; }
+    .lp-appv:is([data-app="jobs"], [data-app="map"]) .lp-appbody > * { grid-column: 1 / -1; min-width: 0; }
+    .lp-appv:is([data-app="jobs"], [data-app="map"]) .lp-appbody > :is(.lp-shift, .lp-job, .pin-row) { grid-column: auto; }
   }
   .lp-appbody { padding-top: 9px; }
-  /* the map: fills the panel (apps.js sizes it to the panel's height), and "You're in …" is a small label on its bottom edge */
-  .lp-appv[data-app="lapmap"] .lp-appbody > .lp-card:first-child + .lp-note { position: relative; z-index: 1; justify-self: center; align-self: center;
-    width: fit-content; margin: -40px auto 6px; padding: 3px 12px; border-radius: 999px; font-size: 13px; background: rgba(255, 255, 255, .92);
+  /* the Map sideways (ci/lookpass): the map on the left at the panel's full height (apps.js sizes it), "You're in …" a
+     small label on its bottom edge; the chips, the pinged place and the list of places on the right, scrolling on their own */
+  .lp-appv[data-app="lapmap"] .lp-appbody { display: flex; flex-direction: row; align-items: stretch; gap: 10px; overflow: hidden; }
+  .lp-appv[data-app="lapmap"] .lp-mapl { display: block; position: relative; flex: 0 0 48%; min-width: 0; align-self: flex-start; }
+  .lp-appv[data-app="lapmap"] .lp-mapr { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; overflow-y: auto;
+    overscroll-behavior: contain; padding: 0 2px 6px 0; }
+  .lp-appv[data-app="lapmap"] .lp-mapl .lp-note { position: absolute; z-index: 1; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content;
+    max-width: calc(100% - 16px); margin: 0; padding: 3px 12px; border-radius: 999px; font-size: 13px; background: rgba(255, 255, 255, .92);
     box-shadow: 0 2px 6px rgba(43, 27, 46, .18); }
 }
 /* portrait: centred at the bottom, a bit bigger */

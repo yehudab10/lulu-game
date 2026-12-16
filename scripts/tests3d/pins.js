@@ -142,5 +142,22 @@ module.exports = {
     const rs = await g(`(() => { const T = ctx.pins.target(); return { k: T && T.kind, d: T && T.d }; })()`);
     t.check("a rest area: up the road, less than a lap away", rs.d > 0 && rs.d < 16000, JSON.stringify(rs));
     await g(`ctx.pins.clear()`);
+
+    // ── the phone held SIDEWAYS (ci/lookpass): the map on the left, the chips + the list of places on the right — both on
+    //    screen without scrolling the map away, and a tap on a place pins it exactly as upright
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+    await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("lapmap"), true)`); await t.frames(30);
+    const side = await t.L(`(() => { const a = document.getElementById("lpApp"), R = e => e && e.getBoundingClientRect(), A = R(a);
+      const seen = e => { const r = R(e); if (!r || !r.width || !r.height) return false; const x = r.left + Math.min(r.width / 2, 40), y = r.top + Math.min(r.height / 2, 20);
+        return r.top >= A.top - 1 && r.top < A.bottom - 10 && r.left >= A.left - 1 && r.right <= A.right + 1 && e.contains(document.elementFromPoint(x, y)); };
+      const cv = a.querySelector("canvas"), f = a.querySelector(".pin-filter"), row = [...a.querySelectorAll("[data-pin]")].find(seen);
+      return { map: seen(cv), chips: seen(f), row: row ? row.dataset.pin : null, beside: !!(cv && f && R(cv).right <= R(f).left + 1) }; })()`);
+    t.check("📱 sideways: the map on the left, the filter chips beside it, a place in the list on screen", side.map && side.chips && side.beside && !!side.row, JSON.stringify(side));
+    if (side.row) {
+      await t.L(`document.querySelector('#lpApp [data-pin="${side.row}"]').click()`); await t.frames(10);
+      t.check("…a tap on a place in that list pins it (the phone closes), as upright", await g(`ctx.pins.current === ${JSON.stringify(side.row)} && !ctx.phone.isOpen`), side.row);
+      await g(`ctx.pins.clear()`);
+    }
+    await t.page.setViewportSize({ width: 412, height: 915 }); await t.frames(6);
   },
 };
