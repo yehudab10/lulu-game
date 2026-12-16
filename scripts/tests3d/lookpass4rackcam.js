@@ -2,7 +2,7 @@
 // camera pulled out to a doll's-house view of the whole shop (upright: a tiny box over an empty beige half-screen). Now it
 // frames HER at the rack (clothes/shop.js: the room's own focus + a closer framing while the card is up, back after):
 //   at 390×844 / 844×390 / 667×375 — her head well above the card's top edge, at least ~half of her above it (a small
-//   phone on its side gives the card ¾ of the screen: there only her size + her head on screen are checked), and she stands ≥ 12 % of the screen's height (it was 4 % upright); after Done the room's camera is the usual one again.
+//   phone on its side gives the card ¾ of the screen: there her head + shoulders above it), and she stands ≥ 12 % of the screen's height (it was 4 % upright); after Done the room's camera is the usual one again.
 const { make, W } = require("../lib/sweepplaces.js");
 module.exports = {
   name: "lookpass4rackcam",
@@ -35,7 +35,7 @@ module.exports = {
           if (!await t.until(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null && c.getBoundingClientRect().height > 40); })()`, `${hot}: its card`, 8000)) continue;
           await t.frames(60);
           const f = await frame();
-          t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > 0 && f.x < f.W && (f.cardTop < h / 3 || (f.head < f.cardTop - 20 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= 0.45)));
+          t.check(`${w}×${h} ${hot}: she's framed above the card, not a dollhouse (${JSON.stringify(f)})`, f.head > 0 && f.tall >= 0.12 && f.x > 0 && f.x < f.W && f.head < f.cardTop - 10 && (f.cardTop - f.head) / Math.max(1, f.feet - f.head) >= (f.cardTop < h / 3 ? 0.2 : 0.45));
           await t.shot(`${hot}-${w}x${h}`);
           for (let k = 0; k < 6 && await t.L(`(() => { const c = document.querySelector("#screenCard"); return !!(c && c.querySelector(".sp") && c.offsetParent !== null); })()`); k++) { await t.tap(1); await t.frames(6); }
           await t.until(`!(window.__interiors.room.mode)`, "the browse is over", 4000);

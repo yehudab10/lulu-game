@@ -200,10 +200,11 @@ function stateTag(p) {
 //  phones table does — instead of pulling out to a doll's-house view of the whole shop over an empty beige half-screen)
 // (closer, and aimed low so she + the rack sit ABOVE the card: upright the card takes the bottom third, on its side the
 //  bottom half — the numbers are read every frame, so turning the phone re-frames)
+const SHAPE = () => (innerWidth <= innerHeight ? 0 : innerHeight > 380 ? 1 : 2);     // upright · on its side · a small phone on its side
 const BROWSE_CAM = {
-    get dist() { return innerWidth > innerHeight ? 5.2 : 3.2; },
-    get height() { return innerWidth > innerHeight ? 2.6 : 2.2; },
-    get lookY() { return innerWidth > innerHeight ? -1.5 : -0.05; },
+    get dist() { return [3.2, 5.2, 4.4][SHAPE()]; },
+    get height() { return [2.2, 2.6, 4.8][SHAPE()]; },
+    get lookY() { return [-0.05, -1.5, -3.8][SHAPE()]; },       // (the small one: the card takes ¾ — from higher up, she sits in the strip above it)
 };
 async function browse(rt, items, title, at = null) {
     let next = null, camWas = null;
