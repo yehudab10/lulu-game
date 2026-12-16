@@ -59,6 +59,14 @@ function say(obj, text) { try { if (obj && ctx.foot && ctx.foot.say) ctx.foot.sa
 function partners(uid) { try { if (ctx.law && ctx.law.crew) ctx.law.crew.partners([me(), uid], "LOOKOUT"); } catch (e) { /* no law */ } }
 
 // ── the offer: ✋ 👀 KEEP WATCH beside a friend on foot ──────────────────
+/** (tests) why there's no ✋ KEEP WATCH right now. */
+function why() {
+    if (!party()) return "no group"; if (!onFoot()) return "not on foot"; if (ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
+    if (W.watch) return "watching"; if (chasedMe()) return "I'm chased"; if (!(ctx.crime && ctx.crime.active)) return "crime off";
+    const p0 = myPos();
+    return P().members().filter(u => u !== me()).map(u => { const p = friendHere(u), at = friendAt(u), tr = trouble(u);
+        return `${u}: here ${!!p} at ${at ? `${at.foot ? "foot" : "car"} ${dist(at, p0).toFixed(1)}m` : "none"} trouble ${tr ? JSON.stringify(tr) : "-"}`; }).join(" · ") || "no friends";
+}
 function candidate() {
     if (!party() || !onFoot() || ctx.foot.phase !== "walk" || W.watch || chasedMe() || !(ctx.crime && ctx.crime.active)) return null;
     const p0 = myPos();
@@ -78,7 +86,7 @@ function offerTick() {
     const c = candidate();
     W.cand = c;
     if (c && !W.spot && ctx.foot && ctx.foot.addSpot) {
-        W.spot = ctx.foot.addSpot({ r: LOOK.reach, ambient: true, short: "WATCH",
+        W.spot = ctx.foot.addSpot({ r: LOOK.reach, ambient: true, short: "KEEP WATCH",
             pos: () => (W.cand ? { x: W.cand.at.x, z: W.cand.at.z } : null),
             label: () => (W.cand ? `👀 KEEP WATCH for ${nameOf(W.cand.uid)}` : ""),
             act: () => { if (W.cand) start(W.cand.uid); } });
@@ -200,10 +208,10 @@ function frame() {
         offerTick();
         watchTick(dt);
         crookTick();
-    } catch (e) { console.error("[lookout]", e); }
+    } catch (e) { W.err = String(e && e.stack || e).slice(0, 300); console.error("[lookout]", e); }
 }
 requestAnimationFrame(frame);
 on("town:leave", () => stop("town"));
 on("title", () => stop("title"));
 
-export const lookoutDebug = { W, LOOK, start, stop, cover, myLookout, candidate };
+export const lookoutDebug = { W, LOOK, start, stop, cover, myLookout, candidate, why };

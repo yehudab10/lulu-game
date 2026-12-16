@@ -9,8 +9,9 @@
 //   a 🎉 party            the party draws friends itself (no d.ec in a party), so: d.x.cs = ≤ 3 × [code, x×10, z×10,
 //                         h×100] (code 1 cart · 2 pirate) and each friend in the same town draws them here
 // ci/crime-friends (the owner 2026-12-16: "a friend along doesn't see it happen"): what happens TO her is shown too —
-//   the cop on foot running after her   d.x.cf = [x×10, z×10, h×100] while he's on her (her own screen's cop: friends
-//                                       draw a running copPerson there; strangers get the "crime_footcop" puppet)
+//   the cop on foot running after her   d.x.cf = [dx×10, dz×10, h×100] FROM HER while he's on her (her own screen's cop:
+//                                       friends draw a running copPerson that far from where they draw her; strangers get
+//                                       the "crime_footcop" puppet)
 //   the moment itself                   d.x.cm = [code, seq] for a few seconds: 1 a cop saw that · 2 RUN (a chase) ·
 //                                       3 got away with it (paid) · 5 her lookout whistled (features/partners/lookout.js)
 //                                       → a bubble over her on every friend's screen in the same town (never a toast)
@@ -82,7 +83,10 @@ function publish(dt) {
     const l = zone() ? mine().slice(0, 3) : [];
     const ang = h => Math.round(((h % 6.2832) + 6.2832) % 6.2832 * 100);
     const a = l.length ? l.flatMap(e => [e.code, Math.round(e.x * 10), Math.round(e.z * 10), ang(e.h)]) : null;
-    const fc = zone() ? footCop() : null, cf = fc ? [Math.round(fc.x * 10), Math.round(fc.z * 10), ang(fc.h)] : null;
+    // (the cop's place FROM HER: a friend's copy of the town can be another lap's — her figure on his screen is placed by
+    //  her street coordinates, so the cop goes where she's drawn, plus this)
+    const fc = zone() ? footCop() : null, me0 = ctx.foot && ctx.foot.pos;
+    const cf = fc && me0 && Math.hypot(fc.x - me0.x, fc.z - me0.z) < 300 ? [Math.round((fc.x - me0.x) * 10), Math.round((fc.z - me0.z) * 10), ang(fc.h)] : null;
     const cm = zone() && MO.code && performance.now() < MO.until ? [MO.code, MO.seq] : null;
     if (!cm) MO.code = 0;
     const k = (a ? a.join(",") : "") + "|" + (cf ? cf.join(",") : "") + "|" + (cm ? cm.join(",") : "");
@@ -114,8 +118,8 @@ function draw(dt) {
             if (u === pt.uid) continue;
             const p = pt.peer(u);
             if (!p || !pt.fresh(p, 6000) || !p.x || p.x.z !== z) continue;
-            const f = p.x.cf;
-            if (Array.isArray(f) && f.length >= 3 && f.slice(0, 3).every(Number.isFinite)) cops.set(u, f);
+            const f = p.x.cf, rc = pt.remoteCar ? pt.remoteCar(u) : null;
+            if (rc && rc.shown && Array.isArray(f) && f.length >= 3 && f.slice(0, 3).every(Number.isFinite)) cops.set(u, [rc.x * 10 + f[0], rc.z * 10 + f[1], f[2]]);
             // the moment: a bubble over her (once per seq)
             const m = p.x.cm, key = Array.isArray(m) ? (m[0] | 0) + ":" + (m[1] | 0) : "";
             if (key && SH.seen.get(u) !== key) {
@@ -164,4 +168,4 @@ hook("hud", dt => {
 on("town:leave", clear);
 on("state", ({ to }) => { if (to !== "playing" && to !== "footRun" && SH.pup.size) clear(); });
 on("title", clear);
-export const showDebug = { SH, MO, mine, footCop, moment, cops: () => [...SH.cops.entries()].map(([u, C]) => ({ uid: u, x: +C.p.obj.position.x.toFixed(1), z: +C.p.obj.position.z.toFixed(1) })), puppets: () => [...SH.pup.entries()].map(([k, P]) => ({ key: k, code: P.code, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) })) };
+export const showDebug = { SH, MO, mine, footCop, moment, cops: () => [...SH.cops.entries()].map(([u, C]) => { const rc = ctx.party.remoteCar(u); return { uid: u, x: +C.p.obj.position.x.toFixed(1), z: +C.p.obj.position.z.toFixed(1), dx: rc ? +(C.p.obj.position.x - rc.x).toFixed(1) : null, dz: rc ? +(C.p.obj.position.z - rc.z).toFixed(1) : null }; }), puppets: () => [...SH.pup.entries()].map(([k, P]) => ({ key: k, code: P.code, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) })) };

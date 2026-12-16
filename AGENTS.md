@@ -755,8 +755,10 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   generic people models (npcWoman / npcMan / hustle_detective) recoloured; the herring table / air stand / cups table are
   baked boxes (no Blender model); a corrupt character reassigned by I.A. stays gone for good (no un-doing it); Malka only
   comes to a double-park she started (the ✕ prompt), never to an ordinary stop. The partners agent's three leftovers (bail
-  after a party highway arrest, the friend in the arrest cinematic / ride, the friend's salon hair in the cell) were NOT
-  small: each needs another owner's file (a highway building, the arrest cinematic, a party profile field) — still open.
+  after a party highway arrest, the friend in the arrest cinematic / ride, the friend's salon hair in the cell) — DONE by
+  `ci/crime-friends` (2026-12-16), and with a friend along in town she now sees it happen + can be the 👀 lookout (in the
+  chase too). Still solo-only: a friend can't join HER cart ride / herring swipe as a second rider / swiper (each crime's
+  pay stays its starter's); strangers (no group) see the foot cop as a puppet that glides, not runs.
 - **Partners in crime (`ci/partners`, landed 2026-11-20):** a party SNAPSHOT has a ~1900-character budget (party/net.js
   `sendSnap`): over it, every `d.x` extra but presence is DROPPED for that snapshot (friends lose cops, walkers, race
   finishes…). The host's activity `A` rides in every host snapshot — keep feature state in it tiny and REMOVE it when empty
@@ -764,8 +766,9 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   Seen: an always-on extra broke `openworld`'s C&R light-bar check and `party`'s race results on CI. Party broadcasts are
   ephemeral (~1.5 s of real time): a crawling page can miss one — anything that settles coins is sent 3× (partners'
   `shout`) with idempotent handlers. Open: bail / spring need a TOWN precinct (party highway arrests keep the stand-in
-  set); the arrest + the precinct ride-in show only her own Lulu; the partner in the cell / dock wears her hair colour,
-  not her salon style.
+  set); — all three DONE 2026-12-16 (`ci/crime-friends`: bail from any precinct desk, partners cuffed beside her in the
+  arrest + the ride-in, her salon hairdo in the cell / dock). Open: the roadside rooms (Trooper Post 7, the Weigh
+  Station) have no bail desk of their own (a town precinct's desk pays for a friend held there).
 - `phone` "…D-pad + ✕ reach its buttons" failing locally (2026-11-20) was the test reading the phone's own toast after it had hidden (1.8 s of REAL time) on a slow page — fixed in the test (`ci/calm`): it's read at the click now.
 - **Together (`ci/together`, landed 2026-11-20):** each screen runs its OWN copy of a room's people (the bartender, a house's
   residents, Ima) — a friend inside is a visitor nobody there reacts to on my screen, so two friends can see different

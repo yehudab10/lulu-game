@@ -87,6 +87,8 @@ async function body(t, guests) {
 
   // ══ 1. BAIL ANYWHERE: she's alone in Lakewood's cell, I'm at Midwood's precinct ══
   for (const p of both) if (!await enter(p, "lakewood")) return;
+  const from = +(process.env.CRIMEFRIENDS_FROM || 1);      // (a developer's shortcut: CRIMEFRIENDS_FROM=3 starts at the lookout)
+  if (from <= 1) {
   await A.game(`ctx.law.arrest(["LOITERING NEAR A KNISH"], { skipCinematic: true })`);
   if (!await talk(A, CELL, "guest → Lakewood's cell (alone)")) return;
   await A.game(`(ctx.law._dbg.jail().courtT = 900, true)`);
@@ -102,33 +104,37 @@ async function body(t, guests) {
   const h1 = await coins(Hp), g1 = await coins(A);
   t.check(`the host paid exactly her bail (💰${fr.bail}: ${h0} → ${h1}), her wallet untouched (${g0} → ${g1})`, h0 - h1 === fr.bail && g1 === g0);
   await calm();
+  if (!await enter(Hp, "lakewood")) return;
+  }
 
   // ══ 2. SEE IT: her crime in town shows on my screen ══
-  if (!await enter(Hp, "lakewood")) return;
-  if (!await walk(Hp, -2) || !await walk(A, 2)) return;
-  await all(p => p.frames(30));
   await t.L(`import("./js/core/ctx.js").then(m => { window.__fm = []; m.on("crime:friendMoment", e => window.__fm.push(e)); return true; })`);
+  if (!await walk(Hp, -2) || !await walk(A, 2)) return;
+  if (from <= 2) {
+  await all(p => p.frames(30));
   await A.game(`(ctx.crime.debug.force.cop = true, true)`);
   t.check("her first jaywalk a cop sees: a ⚠️ look", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "warn");
   t.check("…and I see the moment (a bubble over her: a cop saw that)", await Hp.until(`window.__fm.some(e => e.code === 1)`, "host: the warn moment", 20000));
   t.check("her second: the chase", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "chase");
   t.check("…the RUN moment on my screen", await Hp.until(`window.__fm.some(e => e.code === 2 && e.shown)`, "host: the chase moment, drawn over her", 20000));
   await A.frames(20);
-  const copHers = await A.game(`(o => o && { x: o.position.x, z: o.position.z })(ctx.foot.chaser)`);
+  const copHers = await A.game(`(o => o && { x: o.position.x - ctx.foot.pos.x, z: o.position.z - ctx.foot.pos.z })(ctx.foot.chaser)`);
   const seenCop = await Hp.until(`ctx.crime.debug.show.cops().some(c => c.uid === ${GU})`, "host: her cop on foot drawn", 20000);
   const copMine = seenCop ? (await g(`ctx.crime.debug.show.cops()`)).find(c => c.uid === guestUid) : null;
-  t.check("I see the cop running after her, where her screen has him", !!copHers && !!copMine && Math.hypot(copMine.x - copHers.x, copMine.z - copHers.z) < 6, JSON.stringify({ copHers, copMine }));
+  t.check("I see the cop running after her, where her screen has him (from her)", !!copHers && !!copMine && copMine.dx != null && Math.hypot(copMine.dx - copHers.x, copMine.dz - copHers.z) < 6, JSON.stringify({ copHers, copMine }));
   t.check("…and I'm not in it (no chase of mine, no crew)", await g(`!ctx.foot.chasing && !ctx.law.chasing && ${CR}.current() === null`));
   await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-see.png") }).catch(() => { });
   await calm();
   t.check("her cop gone from my screen when he gives up", await Hp.until(`!ctx.crime.debug.show.cops().length`, "host: cop puppet gone", 30000));
+  }
 
   // ══ 3. THE LOOKOUT ══
   if (!await walk(Hp, 0.4) || !await walk(A, 1.8)) return;
   await all(p => p.frames(20));
-  const spot = `ctx.foot.spots().find(s => s.short === "WATCH")`;
-  if (!await Hp.until(`(s => !!s && /KEEP WATCH for Latke Legend/.test(s.label()))(${spot})`, "host beside her: ✋ 👀 KEEP WATCH for her", 30000)) return;
+  const spot = `ctx.foot.spots().find(s => s.short === "KEEP WATCH")`;
+  if (!await Hp.until(`(s => !!s && /KEEP WATCH for Latke Legend/.test(s.label()))(${spot})`, "host beside her: ✋ 👀 KEEP WATCH for her", 30000)) { console.log("    why:", await g(`${LK}.why()`), await g(`JSON.stringify({ c: !!${LK}.candidate(), cand: !!${LK}.W.cand, spot: !!${LK}.W.spot, err: ${LK}.W.err, shorts: ctx.foot.spots().map(s => s.short), f: ctx.time })`)); return; }
   await g(`(${spot}.act(), true)`);
+  await A.game(`(ctx.crime.debug.force.cop = true, ctx.crime.debug.CR.sus = {}, true)`);
   t.check("I'm her lookout (my objective line says so)", await g(`${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
   await g(`(window.__fm = [], true)`);
