@@ -48,10 +48,10 @@ module.exports = {
       const u = await g(`__interiors.room.data.usables.map(u => u.id)`);
       const c = await calls();
       console.log(`   · ${name}: ${c.calls} draw calls, ${c.tris} triangles · ${m.join(", ")}`);
-      t.check(`(8) the ${name}: a cornice, a high shelf of stock, a framed street window`, m.includes("Dress_cornice") && m.includes("Dress_highShelf") && m.includes("Dress_streetWinFrame"), m.join(","));
+      t.check(`(8) the ${name}: a cornice, a high shelf of stock, a framed street window`, m.includes("Dress_cornice") && m.filter(x => /^Dress_highShelf/.test(x)).length === 3 && m.includes("Dress_streetWinFrame"), m.join(","));
       if (name === "pizza") t.check(`the pizza shop keeps its soda fridge, no coffee urn (${u.join(",")})`, u.includes("fridge") && !u.includes("coffee"));
       else {
-        t.check(`(9) the bakery: a bread rack of loaves + a coffee station, bistro sets — not the pizza shop's fridge (${u.join(",")})`, m.includes("Dress_breadRack") && m.includes("Dress_coffee") && u.includes("coffee") && !u.includes("fridge"), m.join(","));
+        t.check(`(9) the bakery: a bread rack of loaves + a coffee station, three bistro sets — not the pizza shop's fridge (${u.join(",")})`, m.includes("Dress_breadRack") && m.includes("Dress_coffee") && m.filter(x => /^Dress_bistro/.test(x)).length === 3 && u.includes("coffee") && !u.includes("fridge"), m.join(","));
         // a coffee is a coin (counted at the wallet: other coins come and go in the background)
         await t.L(`import("./js/core/save.js").then(m => { const w = m.wallet; window.__spent = []; if (!w.__spy) { const f = w.spend.bind(w); w.spend = n => { window.__spent.push(n); return f(n); }; w.__spy = f; } return true; })`);
         await g(`(() => { const u = __interiors.room.data.usables.find(u => u.id === "coffee"); if (u) ctx.usables.use(__interiors.room, u); return true; })()`); await t.frames(10);

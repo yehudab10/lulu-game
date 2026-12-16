@@ -65,12 +65,14 @@ export function dressShopRoom(rt, kind, R) {
 
     // ── backs on the block chairs (pizza) · the bakery's café bistro sets: a marble top on a cast-iron foot, bentwood chairs
     //    (rooms.js builds the pizza shop's tables; the bakery's are all here — ci/lookpass3) ──
-    D.cluster("chairs");
+    // (one cluster per TABLE: furniture-sized, so the room camera fades a set that stands right at the lens — one cluster
+    //  across the room was too big to ever fade)
     const TABLES = [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]];
-    if (pizza) for (const [x, z] of TABLES) for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z);
+    if (pizza) TABLES.forEach(([x, z], k) => { D.cluster("chairs" + k); for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); });
     else {
         const IRON = "#2B2B2B", MARBLE = "#EEEAE2", BENT = "#6B4426";
         for (const [x, z] of TABLES) {
+            D.cluster("bistro" + x);
             D.cyl(0.5, 0.045, MARBLE, x, 0.77, z, { seg: 20 }); D.cyl(0.505, 0.015, "#C9C2B6", x, 0.742, z, { seg: 20 });
             D.cyl(0.035, 0.72, IRON, x, 0.38, z, { seg: 8 }); D.cyl(0.24, 0.03, IRON, x, 0.02, z, { seg: 12, r2: 0.28 });
             for (const sd of [-1, 1]) {
@@ -100,22 +102,27 @@ export function dressShopRoom(rt, kind, R) {
     // a cornice along both side walls (the back wall has its trim) + a high shelf of stock along the right wall
     D.cluster("cornice", { wall: true, cast: false });
     for (const sx of [-1, 1]) { D.box(0.1, 0.16, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.12), 2.88, 0); D.box(0.05, 0.05, DEP, R.trim || "#5D4037", sx * (W / 2 - 0.1), 2.3, 0); }
-    D.cluster("highShelf", { wall: true, cast: false });
-    const SX = W / 2 - 0.2, SY = 2.48;
-    D.box(0.3, 0.04, 4.4, pizza ? "#6D4C41" : "#8D6E4F", SX, SY, -0.8);
-    for (const bz of [-2.8, -0.8, 1.2]) D.box(0.05, 0.22, 0.05, "#3E2723", W / 2 - 0.09, SY - 0.12, bz);
+    // (three runs, each furniture-sized and NOT part of the wall: walked up to the right wall, the lens sat by the shelf and
+    //  its tins came out huge — a run there fades like any piece at the lens)
+    const SX = W / 2 - 0.2, SY = 2.48, seg = z => D.cluster("highShelf" + (z < -1.35 ? 0 : z < 0.15 ? 1 : 2), { cast: false });
+    for (const [z0, z1] of [[-3.0, -1.35], [-1.35, 0.15], [0.15, 1.6]]) {
+        seg((z0 + z1) / 2);
+        D.box(0.3, 0.04, z1 - z0 - 0.02, pizza ? "#6D4C41" : "#8D6E4F", SX, SY, (z0 + z1) / 2);
+        D.box(0.05, 0.22, 0.05, "#3E2723", W / 2 - 0.09, SY - 0.12, (z0 + z1) / 2);
+    }
+    // (each prop goes into the run it stands on: seg(z) before it)
     if (!low) {
         if (pizza) {
             // tomato cans, olive-oil tins, a jar of peppers, two pizza peels on hooks below the shelf
-            for (let i = 0; i < 6; i++) { const z = -2.7 + i * 0.32; D.cyl(0.07, 0.17, "#C62828", SX, SY + 0.105, z, { seg: 10 }); D.cyl(0.071, 0.06, "#F5F0E1", SX, SY + 0.1, z, { seg: 10 }); }
-            for (let i = 0; i < 3; i++) { const z = -0.6 + i * 0.36; D.box(0.16, 0.3, 0.12, "#2E7D32", SX, SY + 0.17, z); D.box(0.161, 0.08, 0.121, "#F9A825", SX, SY + 0.2, z); D.cyl(0.02, 0.05, "#F9A825", SX, SY + 0.345, z, { seg: 6 }); }
-            for (let i = 0; i < 2; i++) D.cyl(0.08, 0.2, "#FBC02D", SX, SY + 0.12, 0.6 + i * 0.22, { seg: 10 });
-            for (const pz of [0.95, 1.35]) { D.box(0.02, 0.62, 0.26, "#C49A6C", W / 2 - 0.1, 1.95, pz); D.cyl(0.13, 0.02, "#C49A6C", W / 2 - 0.1, 2.32, pz, { seg: 12, rz: Math.PI / 2 }); }
+            for (let i = 0; i < 6; i++) { const z = -2.7 + i * 0.32; seg(z); D.cyl(0.07, 0.17, "#C62828", SX, SY + 0.105, z, { seg: 10 }); D.cyl(0.071, 0.06, "#F5F0E1", SX, SY + 0.1, z, { seg: 10 }); }
+            for (let i = 0; i < 3; i++) { const z = -0.6 + i * 0.36; seg(z); D.box(0.16, 0.3, 0.12, "#2E7D32", SX, SY + 0.17, z); D.box(0.161, 0.08, 0.121, "#F9A825", SX, SY + 0.2, z); D.cyl(0.02, 0.05, "#F9A825", SX, SY + 0.345, z, { seg: 6 }); }
+            for (let i = 0; i < 2; i++) { seg(0.6); D.cyl(0.08, 0.2, "#FBC02D", SX, SY + 0.12, 0.6 + i * 0.22, { seg: 10 }); }
+            for (const pz of [0.95, 1.35]) { seg(pz); D.box(0.02, 0.62, 0.26, "#C49A6C", W / 2 - 0.1, 1.95, pz); D.cyl(0.13, 0.02, "#C49A6C", W / 2 - 0.1, 2.32, pz, { seg: 12, rz: Math.PI / 2 }); }
         } else {
             // flour sacks, copper pots, glass jars of sprinkles + raisins
-            for (let i = 0; i < 3; i++) { const z = -2.65 + i * 0.42; D.box(0.24, 0.32, 0.3, "#F3EEE2", SX, SY + 0.18, z); D.sph(0.13, "#F3EEE2", SX, SY + 0.32, z, { sy: 0.45 }); D.box(0.241, 0.06, 0.301, "#8D6E63", SX, SY + 0.12, z); }
-            for (let i = 0; i < 3; i++) { const z = -1.2 + i * 0.4; D.cyl(0.12 - i * 0.015, 0.16, "#B5652A", SX, SY + 0.1, z, { seg: 12 }); D.box(0.2, 0.025, 0.03, "#B5652A", SX, SY + 0.17, z + 0.16); }
-            for (let i = 0; i < 3; i++) { const z = 0.25 + i * 0.3; D.cyl(0.075, 0.2, ["#F48FB1", "#6D4C41", "#FFF59D"][i], SX, SY + 0.12, z, { seg: 10 }); D.cyl(0.08, 0.03, "#B0BEC5", SX, SY + 0.235, z, { seg: 10 }); }
+            for (let i = 0; i < 3; i++) { const z = -2.65 + i * 0.42; seg(z); D.box(0.24, 0.32, 0.3, "#F3EEE2", SX, SY + 0.18, z); D.sph(0.13, "#F3EEE2", SX, SY + 0.32, z, { sy: 0.45 }); D.box(0.241, 0.06, 0.301, "#8D6E63", SX, SY + 0.12, z); }
+            for (let i = 0; i < 3; i++) { const z = -1.2 + i * 0.4; seg(z); D.cyl(0.12 - i * 0.015, 0.16, "#B5652A", SX, SY + 0.1, z, { seg: 12 }); D.box(0.2, 0.025, 0.03, "#B5652A", SX, SY + 0.17, z + 0.16); }
+            for (let i = 0; i < 3; i++) { const z = 0.25 + i * 0.3; seg(z); D.cyl(0.075, 0.2, ["#F48FB1", "#6D4C41", "#FFF59D"][i], SX, SY + 0.12, z, { seg: 10 }); D.cyl(0.08, 0.03, "#B0BEC5", SX, SY + 0.235, z, { seg: 10 }); }
         }
     }
     // a window onto the street by the door, on the right wall: the hour's sky + the houses across the way, a white frame
