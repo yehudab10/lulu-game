@@ -561,8 +561,8 @@ isn't paid). Nothing waits on her.
 > **2026-12-16 — THE TRACTOR, CROWS, THE SUNDAY MARKET** (`ci/careers-roles`; `tractor.js`, `crows.js`, `market.js`;
 > `SWITCH.farmx` ON; test `careersfarm2`). The tractor is driven from beside the barn (a farmer only), slow, IMPEDING
 > TRAFFIC once a ride on the highway (a 25-coin sink). Crows land on a growing bed while she's there: she shoos them, or
-> one unit comes off that bed (≤ 2). The market is Sundays 8–3 (world clock) in Midwood's lot by the homes — not on Avenue
-> J's pavement (the stalls would block the shop doors); her crates sell there at 1.25 × the day's price, the same cap.
+> one unit comes off that bed (≤ 2). The market is Sundays 8–3 (world clock) along Ocean Parkway's walk — not on Avenue J's
+> pavement (the stalls would block the shop doors), not the E 8th St lot (the Parking Challenge's); her crates sell there at 1.25 × the day's price, the same cap.
 > Still to come: buying land through the realtor, Glatt Mahal's buyer, her player shop's stock, the Co-op, `world.market`.
 
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)

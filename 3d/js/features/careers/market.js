@@ -1,6 +1,6 @@
 // features/careers/market.js — 🧺 THE SUNDAY FARMERS' MARKET (plan §6.10: "a world-clock street market" in Midwood).
-// Sundays, 8 to 3 by the world's clock (the same morning for everyone online: ctx.worldDate), five stalls stand in
-// Midwood's lot off the homes (the town's `parkLot`): striped awnings on poles, tables of drawn produce in crates, a
+// Sundays, 8 to 3 by the world's clock (the same morning for everyone online: ctx.worldDate), five stalls stand along
+// Midwood's Ocean Parkway walk (from the town's `bench` spot; the E 8th St lot is the Parking Challenge's): striped awnings on poles, tables of drawn produce in crates, a
 // vendor behind each who looks up, chats, waves. The middle stall is KUGEL ACRES' — hers when she farms: ✋ there sells
 // her crates at the market's better price (MK.mult × the day's farm price, the same price for everyone on a world date)
 // through the SAME 500-a-day career cap as Yankel's stand. Anyone else: a stallholder's one line and a taste.
@@ -19,7 +19,7 @@ import { S, K, now, live, payCareer, ledger } from "./engine.js";
 import { CAREER_DAY } from "./data.js";
 
 /** When + where + how much better than Yankel's stand. */
-export const MK = { day: 0, from: 8, to: 15, town: "midwood", spot: "parkLot", mult: 1.25, n: -5.5, force: {}, G: null, people: [], built: false, stats: { sold: 0, tastes: 0 } };
+export const MK = { day: 0, from: 8, to: 15, town: "midwood", spot: "bench", mult: 1.25, n: 1.6, u0: 9, gap: 3.4, force: {}, G: null, people: [], built: false, stats: { sold: 0, tastes: 0 } };
 const STALLS = [
     { name: "BUBBE'S HONEY", awn: ["#F9A825", "#FFF8E1"], goods: ["#F9A825", "#FFB300", "#FFD54F"], who: { key: "npcWoman", name: "Bubbe Raizy", colors: { Top: "#8D6E63", Bottom: "#4E342E" } },
       line: "Honey from a man in Monsey. The bees are frum. Don't ask me how." },
@@ -77,12 +77,12 @@ function build() {
     if (!sp) return;
     const G = new THREE.Group(); G.name = "SundayMarket";
     const ux = sp.ux != null ? sp.ux : 1, uz = sp.uz != null ? sp.uz : 0, nx = sp.nx != null ? sp.nx : 0, nz = sp.nz != null ? sp.nz : 1;
-    const face = Math.atan2(-nx, -nz);           // (the stalls' fronts face out of the lot, toward the street side)
+    const face = Math.atan2(-nx, -nz);           // (the stalls' fronts face the walk, their backs to the kerb)
     MK.stalls = [];
     STALLS.forEach((def, i) => {
-        const u = (i - 2) * 3.6, x = sp.x + ux * u + nx * MK.n, z = sp.z + uz * u + nz * MK.n;
-        const s = stall(def); s.position.set(x, 0, z); s.rotation.y = face + Math.PI; G.add(s);
-        const fx = Math.sin(face + Math.PI), fz = Math.cos(face + Math.PI);
+        const u = MK.u0 + i * MK.gap, x = sp.x + ux * u + nx * MK.n, z = sp.z + uz * u + nz * MK.n;
+        const s = stall(def); s.position.set(x, 0, z); s.rotation.y = face; G.add(s);
+        const fx = Math.sin(face), fz = Math.cos(face);
         MK.stalls.push({ def, x, z, fx, fz, front: { x: x + fx * 1.4, z: z + fz * 1.4 } });
     });
     ctx.scene.add(G);

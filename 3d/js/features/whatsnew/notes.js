@@ -27,6 +27,8 @@ export const NOTES = [
         text: "Farmers can drive Yankel's old tractor (slowly!), shoo crows off their beds, and sell at Midwood's Sunday market for a better price." },
     { id: "careers-shpilkis", date: "2026-12-16", kind: "big", emoji: "🐟", title: "The Shpilkis family",
         text: "Done eight jobs for the Fixer? A herring shop in Midwood has a back room. Wear the tracksuit, do the rounds, don't touch the rugelach." },
+    { id: "parking-in-midwood", date: "2026-12-16", kind: "small", emoji: "🅿️", title: "Parking in Midwood",
+        text: "The Parking Challenge has a lot on E 8th St now. Uncle Refael pays you to park his trade-ins there, and friends take turns." },
     { id: "casino-wheel-of-kugel", date: "2026-12-16", kind: "small", emoji: "🎡", title: "Spin the Wheel of Kugel", adult: true, where: "jfk:casino",
         text: "A giant money wheel at the casino. Put your chip on a number, or on the kugel, and Yanky spins it. The kugel pays 40 to 1." },
     { id: "casino-bagel-drop", date: "2026-12-16", kind: "small", emoji: "🥯", title: "Drop a bagel, win big", adult: true, where: "jfk:casino",
