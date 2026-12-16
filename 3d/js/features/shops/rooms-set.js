@@ -61,8 +61,10 @@ export function dressShopRoom(rt, kind, R) {
     for (const [x, z, r] of [[-1.2, -1.6, 2.6], [-3.55, -1.7, 1.2], [1.15, -1.7, 1.2], [-3.4, 1.2, 1.3], [-0.8, 1.9, 1.3], [1.6, 0.9, 1.3]]) D.pool(x, z, r);
 
     // ── backs on the block chairs, shakers on two tables ──
-    D.cluster("chairs");
-    for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]]) for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z);
+    // (one cluster per TABLE: furniture-sized, so the room camera fades a set that stands right at the lens — one cluster
+    //  across the room was too big to ever fade; ci/lookpass3)
+    const TABLES = [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]];
+    TABLES.forEach(([x, z], k) => { D.cluster("chairs" + k); for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); });
     if (!low) {
         for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9]]) {
             D.cyl(0.035, 0.11, pizza ? "#E53935" : "#FFFFFF", x - 0.12, 0.85, z - 0.08, { seg: 8 });
