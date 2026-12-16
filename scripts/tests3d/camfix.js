@@ -330,6 +330,20 @@ module.exports = {
       await t.page.setViewportSize({ width: 844, height: 390 });
       if (await g(`!!(window.__interiors && window.__interiors.room && L3.state === "interior")`)) { await g(`(window.__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out of the house", 20000); }
       if (!await g(`ctx.town && ctx.town.active && ctx.foot.active`)) { await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.onegame.home(), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "home", 15000); }
+      // (ci/polish5 — CAMFIX_TOWN=<id>: the doors of another town (her home town otherwise); CAMFIX_DOORSHOT=0|1: talkcam's
+      //  door shot off / on (the same build shoots both sides of a contact sheet))
+      if (process.env.CAMFIX_DOORSHOT) await g(`(ctx.talkcam.DOOR.on = ${process.env.CAMFIX_DOORSHOT !== "0"}, true)`);
+      const TOWN = process.env.CAMFIX_TOWN;
+      if (TOWN && await g(`ctx.town.id`) !== TOWN) {
+        await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.active && ctx.town.leave("reset"), true)`); await t.frames(10);
+        await g(`(L3.setState("playing"), ctx.town.load(${JSON.stringify(TOWN)}), true)`);
+        await t.until(`__lulu3d.ctx.town.loaded(${JSON.stringify(TOWN)})`, `${TOWN}'s models load`, 90000);
+        await g(`ctx.town.enter({ town: ${JSON.stringify(TOWN)}, speed: 0 })`);
+        await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === ${JSON.stringify(TOWN)}`, `into ${TOWN}`, 8000);
+        await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+        await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 8000);
+        await t.frames(20);
+      }
       // the houses on her street with a tree by the walk (the case the art pass found) + a couple without
       const list = await g(`(() => { const H = ctx.homes.homes(), F = ctx.foot.debug.F, out = [];
         const p0 = F.pos.clone();
