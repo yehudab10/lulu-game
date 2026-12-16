@@ -778,7 +778,8 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
    the card), hudworst (the clear window) */
 @media (min-aspect-ratio: 1/1) {
     body.touch .pedals { grid-template-columns: auto auto auto; grid-template-rows: auto auto auto; gap: 8px clamp(6px, 1vw, 10px); }
-    body.touch .tbtn.pedal { width: clamp(64px, 9.6vw, 92px); }
+    body.touch .tbtn.pedal { width: clamp(64px, 9.6vw, 92px); padding: 0 5px; font-size: clamp(11px, 1.75vw, 15px); }
+    body.touch .tbtn.brake.rev { font-size: clamp(9.5px, 1.5vw, 13px); letter-spacing: 0.02em; }      /* (REVERSE fits a 64 px pedal) */
     body.touch #tBoost { grid-column: 1; grid-row: 1; }
     body.touch #tHonk { grid-column: 1; grid-row: 2; }
     body.touch #tCam { grid-column: 1; grid-row: 3; justify-self: end; }
