@@ -42,7 +42,11 @@ addApp({
             ${PINS.html()}
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
-        cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.82 * dpr); cv.__u = dpr;
+        // (ci/lookpass item 10: a phone held SIDEWAYS — the map fills the panel, its full width and as tall as the panel shows; both
+        //  drawings fit any shape. Upright keeps its 0.82 shape.)
+        const side = window.matchMedia && matchMedia("(max-height: 520px) and (orientation: landscape)").matches;
+        const tall = side ? Math.max(140, Math.min(w * 0.82, (el.clientHeight || 0) - 16)) : w * 0.82;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(tall * dpr); cv.__u = dpr;
         const paint = () => {
             if (PINS.drawTown(cv)) return;
             drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv);
