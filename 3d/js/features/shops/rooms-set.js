@@ -8,7 +8,7 @@
 // the open side z = +3.6 (the door at x 3.2), side walls x = ±5; the tables at (−3.4, 1.2) (−0.8, 1.9) (1.6, 0.9), their
 // chairs 0.85 m either side.
 import { ctx } from "../../core/ctx.js";
-import { dresser, text, rrect, windowView } from "../interiors/dress.js";
+import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 
 export function dressShopRoom(rt, kind, R) {
     const D = dresser(rt), low = D.low, pizza = kind === "pizza";
@@ -68,7 +68,11 @@ export function dressShopRoom(rt, kind, R) {
     // (one cluster per TABLE: furniture-sized, so the room camera fades a set that stands right at the lens — one cluster
     //  across the room was too big to ever fade)
     const TABLES = [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]];
-    if (pizza) TABLES.forEach(([x, z], k) => { D.cluster("chairs" + k); for (const sd of [-1, 1]) D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); });
+    if (pizza) TABLES.forEach(([x, z], k) => {
+        D.cluster("chairs" + k);
+        D.cyl(0.55, 0.06, "#8D6E63", x, 0.76, z, { seg: 18 }); D.cyl(0.06, 0.74, "#8D6E63", x, 0.37, z, { seg: 8 });
+        for (const sd of [-1, 1]) { D.box(0.42, 0.45, 0.42, R.chair, x + sd * 0.85, 0.23, z); D.box(0.06, 0.55, 0.42, R.chair, x + sd * 1.04, 0.72, z); }
+    });
     else {
         const IRON = "#2B2B2B", MARBLE = "#EEEAE2", BENT = "#6B4426";
         for (const [x, z] of TABLES) {
@@ -127,7 +131,7 @@ export function dressShopRoom(rt, kind, R) {
         }
     }
     // a window onto the street by the door, on the right wall: the hour's sky + the houses across the way, a white frame
-    const street = D.paint("streetWin", 300, 360, (g, w, h) => windowView(g, w, h, hour, { blinds: false, frame: "#FAFAFA" }));
+    const street = D.paint("streetWin", 300, 360, (g, w, h) => streetView(g, w, h, hour));
     D.decal(street, 1.1, 1.35, W / 2 - 0.075, 1.62, 2.65, { ry: -Math.PI / 2, lit: true });
     D.cluster("streetWinFrame", { wall: true, cast: false });
     for (const dz of [-0.58, 0.58]) D.box(0.08, 1.5, 0.07, "#FAFAFA", W / 2 - 0.1, 1.62, 2.65 + dz);

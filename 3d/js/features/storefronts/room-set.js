@@ -7,7 +7,7 @@
 // Room coordinates (as built): the door at z = −2.9 (the camera's side), the back wall z = +3 (the shelves + the sign),
 // side walls x = ±4; the counter x ±1.1 at z 1.15 … 1.65 (the owner behind it at z 2.1), the display table x −3.6 … −2.2.
 import * as THREE from "three";
-import { dresser, text, rrect, windowView } from "../interiors/dress.js";
+import { dresser, text, rrect, streetView } from "../interiors/dress.js";
 import { ctx } from "../../core/ctx.js";
 
 /** A shop's KIND from its data row (its emoji): what its shelves hold + its floor. Unknown → "goods" (boxes, room.js). */
@@ -143,7 +143,7 @@ export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods
 
     // ── a window to the street on the left wall, by the hour ──
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
-    const win = Dz.paint("window", 300, 240, (g, w, h) => windowView(g, w, h, hour, { blinds: false, frame: "#F3EEE2" }));
+    const win = Dz.paint("window", 300, 240, (g, w, h) => streetView(g, w, h, hour));      // (the street, at street level — ci/lookpass3)
     Dz.decal(win, 1.3, 1.05, -W / 2 + 0.04, 1.95, -0.85, { ry: Math.PI / 2, lit: true });
     Dz.cluster("walls");
     Dz.box(0.1, 0.06, 1.45, "#F3EEE2", -W / 2 + 0.05, 1.4, -0.85);

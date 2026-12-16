@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { models, findNodes } from "../../models.js";
 import { ctx } from "../../core/ctx.js";
-import { windowView } from "../interiors/dress.js";
+import { streetView } from "../interiors/dress.js";
 
 export const W = 6.2, D = 5.6, WALL = 2.9;
 
@@ -90,9 +90,7 @@ export function rooms(rt, n, opts = {}) {
         if (hour == null && ctx.atmos && typeof ctx.atmos.night === "number") hour = ctx.atmos.night > 0.5 ? 22 : 12;
         const c = document.createElement("canvas"); c.width = 256; c.height = 384;
         const g = c.getContext("2d");
-        windowView(g, 256, 300, hour, { blinds: false, frame: "rgba(0,0,0,0)" });
-        g.fillStyle = "#BDB6AA"; g.fillRect(0, 300, 256, 84); g.fillStyle = "#9E968A"; g.fillRect(0, 300, 256, 6);
-        g.strokeStyle = "rgba(90,84,76,0.35)"; g.lineWidth = 2; for (let x = 0; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 306); g.lineTo(x - 30, 384); g.stroke(); }
+        streetView(g, 256, 384, hour);
         const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
         const out = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.8, 2.7)), rt.own(new THREE.MeshBasicMaterial({ map: tex, color: "#E6E6E6", toneMapped: false })));
         out.name = "DoorStreet"; out.position.set(doorX, 1.3, D / 2 + 1.15); out.rotation.y = Math.PI; rt.add(out);

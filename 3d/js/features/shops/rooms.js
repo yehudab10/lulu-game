@@ -124,12 +124,10 @@ function build(rt, kind) {
     rt.add(menu.mesh); menu.mesh.position.set(cx, 2.25, -D / 2 + 0.02);
 
     // tables + chairs
-    const wood = M("#8D6E63"), seat = M(R.chair);
+    // (the tables, stools and chair backs themselves — the pizza shop's wood + block stools, the bakery's bistro sets — are
+    //  dressed in rooms-set.js, ONE piece per table: a stool left as its own mesh stayed solid at the lens while its back
+    //  faded; ci/lookpass3)
     for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]]) {
-        // (the bakery's are café bistro sets — a marble top on an iron foot, bentwood chairs — dressed in rooms-set.js;
-        //  the pizza shop keeps its wooden tables + block stools; ci/lookpass3)
-        if (kind === "pizza") { cyl(0.55, 0.55, 0.06, wood, x, 0.76, z, 18); cyl(0.06, 0.06, 0.74, wood, x, 0.37, z, 8);
-            for (const a of [0, Math.PI]) box(0.42, 0.45, 0.42, seat, x + Math.cos(a) * 0.85, 0.23, z + Math.sin(a) * 0.15); }
         col("t" + x, x - 0.6, x + 0.6, z - 0.6, z + 0.6);
     }
 
