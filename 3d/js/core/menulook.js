@@ -48,3 +48,41 @@ body.tv .btn.setting b.set-sw { min-width: 60px; width: 60px; height: 34px; } bo
 @media (prefers-reduced-motion: reduce) { .t-car { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .tsub-list > .btn.row { animation: none; transition: none; } .tsub-list > .btn.row:active { transform: none; } }
 `);
+
+// ── lookpass4 (2026-12-16): SETTINGS never cut a value ("AUTO · ME…", "NORM…" on a small phone on its side): two columns
+//    there, the value chip whole and the row's name wrapping instead; the section names readable. PAUSE: a dimmed world
+//    behind it, a real title, every button a full thumb target (≥ 44 px), the tools with their drawn icon on a tile. ──
+css("menulook-lp4", `
+.btn.setting b:not(.set-sw) { max-width: none; flex: none; overflow: visible; text-overflow: clip; }
+.btn.setting > span { min-width: 0; overflow-wrap: anywhere; }
+.settings .set-h { opacity: .72; font-size: 12px; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 760px) { .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.screen:has(> #screenCard.pause-card) { background: radial-gradient(ellipse at 50% 50%, rgba(43, 27, 46, .22), rgba(43, 27, 46, .58)); }
+#screenCard.pause-card { animation: pmIn .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pmIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+#screenCard.pause-card .pause-menu h2 { font-size: 28px; margin: 0 0 12px; letter-spacing: .01em; display: flex; align-items: center; justify-content: center; gap: 10px; }
+#screenCard.pause-card .pause-menu h2::before { content: ""; width: 26px; height: 26px; border-radius: 8px; flex: none;
+  background: linear-gradient(90deg, transparent 6px, #fff 6px 10px, transparent 10px 16px, #fff 16px 20px, transparent 20px) center / 26px 14px no-repeat, var(--pink, #FF4F9A);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+#screenCard.pause-card .pm-main .btn { min-height: 54px; font-size: 19px; }
+#screenCard.pause-card .pm-tools { gap: 10px; }
+#screenCard.pause-card .pm-tools .btn { min-height: 52px; font-size: 15px; justify-content: flex-start; padding: 6px 10px; gap: 8px; text-align: left; line-height: 1.15; }
+#screenCard.pause-card .pm-tools .btn .ie { flex: none; width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--pmc, #FFE1EE); box-shadow: inset 0 -2px 0 rgba(43, 27, 46, .1); }
+#screenCard.pause-card .pm-tools .btn .ie .ic { width: 22px; height: 22px; }
+#screenCard.pause-card .pm-tools .btn:nth-child(5n+2) { --pmc: #DCECFF; } #screenCard.pause-card .pm-tools .btn:nth-child(5n+3) { --pmc: #FFF1C7; }
+#screenCard.pause-card .pm-tools .btn:nth-child(5n+4) { --pmc: #DCF5E2; } #screenCard.pause-card .pm-tools .btn:nth-child(5n) { --pmc: #ECE3FF; }
+#screenCard.pause-card .pm-tools .btn:active, #screenCard.pause-card .pm-main .btn:active { transform: scale(.97); }
+#screenCard.pause-card .pm-exit .btn { min-height: 46px; font-size: 15px; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #screenCard.pause-card .pause-menu h2 { font-size: 22px; margin: 0 0 8px; } #screenCard.pause-card .pause-menu h2::before { width: 22px; height: 22px; background-size: 22px 12px; }
+  #screenCard.pause-card .pm-main .btn { min-height: 46px; font-size: 17px; }
+  #screenCard.pause-card .pm-tools { gap: 6px; } #screenCard.pause-card .pm-tools .btn { min-height: 44px; font-size: 14px; padding: 4px 8px; }
+  #screenCard.pause-card .pm-tools .btn .ie { width: 28px; height: 28px; border-radius: 9px; } #screenCard.pause-card .pm-tools .btn .ie .ic { width: 18px; height: 18px; }
+  #screenCard.pause-card .pm-exit .btn { min-height: 44px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #screenCard.pause-card { animation: none; } }
+/* ‹ Back: a drawn chevron at the label's weight (the old ⬅ was swapped for a drawn one; "‹" read thin) */
+.btn > .ic.ic-back:first-child { width: 1.2em; height: 1.2em; margin-right: -2px; flex: none; }
+.btn > .ic.ic-back:first-child .n { stroke: currentColor; }
+`);
