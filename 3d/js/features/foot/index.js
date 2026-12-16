@@ -2824,6 +2824,8 @@ ctx.foot = {
     end(why = "end") { if (F) end(why); },
     /** The cop on foot (when she's WANTED): is one chasing her? · drop it (he gives up and walks off) · start one from {x, z}. */
     get chasing() { return !!(F && F.chase && !F.chase.giveUp); },
+    /** The cop on foot after her (his figure, world space) — friends' screens draw him too (features/crime/show.js) — or null. */
+    get chaser() { return F && F.chase && F.chase.p && F.chase.p.obj ? F.chase.p.obj : null; },
     dropChase() { if (F && F.chase && !F.chase.giveUp) { F.chase.giveUp = 2.5; F.chaseCool = 10; return true; } return false; },
     startChase(from, opts = {}) { const ch = F && !F.chase && startFootChase(from); if (ch && opts.charges) ch.charges = opts.charges.slice(); return !!ch; },
     /** Walk into another feature's interior from your own ✋ spot (features/homes' houses): like a door — the interior's

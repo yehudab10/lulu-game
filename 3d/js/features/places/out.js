@@ -233,11 +233,14 @@ registerState("placesArrive", {
         if (!AR) return;
         for (const o of [AR.cruiser, AR.lulu && AR.lulu.obj, AR.cop && AR.cop.obj]) if (o && o.parent) o.parent.remove(o);
         if (AR.cf) disposeCuffs(AR.cf);
+        if (ctx.law && ctx.law.crew && ctx.law.crew.escort) ctx.law.crew.escort("arrive", null);     // (partners walked in with her)
         AR = null;
     },
     update(dt) {
         if (!AR || AR.done) return;
         AR.t += dt;
+        // 🔗 partners caught with her (law/crew.js): walked up the precinct steps beside her, cuffed
+        if (ctx.law && ctx.law.crew && ctx.law.crew.escort) { try { ctx.law.crew.escort("arrive", AR.lulu && AR.lulu.obj, dt); } catch (e) { console.error("[places] escort", e); } }
         for (const m of AR.lit || []) m.emissiveIntensity = Math.sin(AR.t * 12 + (m.name.includes("Blue") ? Math.PI : 0)) > 0 ? 6 : 0.4;
         if (AR.phase === "drive") {
             const k = Math.min(1, AR.t / 2.2), e = 1 - (1 - k) * (1 - k);
