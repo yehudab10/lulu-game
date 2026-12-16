@@ -222,3 +222,36 @@ export function holdemPayout(A, mine, hers) {
     if (P.score === D.score) return 3 * A;
     return 0;
 }
+
+// ── 🥯 BAGEL DROP (data.js BAGEL): `rows` honest left / right bounces → bin k = how many went right (0 … rows). ──
+const choose = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
+/** The chance of bin k with `rows` rows of pegs. */
+export const dropP = (rows, k) => choose(rows, k) / 2 ** rows;
+/** Where the bagel lands (the bin), drawn AFTER the bet left the wallet. */
+export function dropBin(rows, r = rand01) { let k = 0; for (let i = 0; i < rows; i++) if (r() < 0.5) k++; return k; }
+/** A path into bin k: one left (−1) / right (+1) per row, k rights in a random order (what the bagel shows on the way down). */
+export function dropPath(rows, k, r = rand01) {
+    const p = Array.from({ length: rows }, (_, i) => (i < k ? 1 : -1));
+    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    return p;
+}
+/** The exact return to player of a pay row (bet × pay[k] for bin k). */
+export function dropRtp(B) { let e = 0; for (let k = 0; k <= B.rows; k++) e += dropP(B.rows, k) * B.pay[k]; return e; }
+
+// ── 🎡 THE WHEEL OF KUGEL (data.js WHEEL): a money wheel; every stop equally likely. ──
+/** The wheel's stops in order (spot indices), spread out evenly (a smooth weighted round-robin — the same every time). */
+export function wheelLayout(W) {
+    const total = W.spots.reduce((a, s) => a + s.n, 0), cur = W.spots.map(() => 0), out = [];
+    for (let k = 0; k < total; k++) {
+        let best = 0;
+        W.spots.forEach((s, i) => { cur[i] += s.n; if (cur[i] > cur[best]) best = i; });
+        cur[best] -= total; out.push(best);
+    }
+    return out;
+}
+/** The stop the clapper lands on, drawn AFTER the bet left the wallet. */
+export const wheelStop = (n, r = rand01) => Math.floor(r() * n);
+/** The coins back on `bet` on spot `i` when the wheel stops on spot `hit` (the bet included; 0 = lost). */
+export const wheelPay = (W, i, hit, bet) => (i === hit ? bet * (W.spots[i].pay + 1) : 0);
+/** Spot i's exact return to player. */
+export function wheelRtp(W, i) { const total = W.spots.reduce((a, s) => a + s.n, 0); return W.spots[i].n * (W.spots[i].pay + 1) / total; }
