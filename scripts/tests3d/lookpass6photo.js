@@ -41,6 +41,13 @@ module.exports = {
       t.check(`${shape}: every button ≥ 44 px`, !!r && !r.small.length, JSON.stringify(r && r.small));
       t.check(`${shape}: the bar whole on the screen`, !!r && r.whole, JSON.stringify(r));
       t.check(`${shape}: no badge / chip row across the top of the picture`, !!r && !r.topText, JSON.stringify(r && r.topText));
+      // the world's markers (her car's pink cone, the goal beam, "go here" lights) stay out of her pictures
+      const MK = `(() => { const out = { drawn: 0, all: 0 }; ctx.scene.traverse(o => { if (!/^(HomeCarMarker|DayBeacon|WorldBeacon)$/.test(o.name || "")) return;
+        let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false; if (!vis) return;
+        o.traverse(m => { if (!m.isMesh) return; out.all++; if (m.layers.test(ctx.camera.layers)) out.drawn++; }); }); return out; })()`;
+      const mk = await g(MK);
+      t.check(`${shape}: no world marker (the pink car cone, a goal beam) drawn in photo mode`, mk.drawn === 0, JSON.stringify(mk));
+      if (shape === "up") t.check("(there was a marker up to hide: her car's cone at home)", mk.all > 0, JSON.stringify(mk));
       if (PICS) await t.page.screenshot({ path: path.join(PICS, `lp6e-${shape}.png`) });
       // (later opens: the how-to line is gone after its moment)
       if (n === 3) {
@@ -50,6 +57,8 @@ module.exports = {
       }
       await t.L(`(() => { const b = document.querySelector('[data-act="exit"]'); if (b) b.click(); return !!b; })()`);
       await t.until(`__lulu3d.state !== "playPhoto"`, `${shape}: Done closes it`, 10000);
+      const back = await g(MK);
+      t.check(`${shape}: …and they're back after Done`, back.drawn === back.all, JSON.stringify(back));
       await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
       await t.frames(6);
     }

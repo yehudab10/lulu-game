@@ -97,6 +97,7 @@ export function openPhoto(from = "pause") {
     if (!FRAMES[PH.frame] || !frameOk(FRAMES[PH.frame])) PH.frame = 0;
     initCamera(camObj);
     ensureUI();
+    hideMarkers();
     ui.root.classList.remove("hidden");
     ui.ui.classList.remove("off");
     applyFilter();
@@ -127,9 +128,29 @@ export function closePhoto() {
     emit("photo", { open: false });
 }
 
+// ── THE WORLD'S MARKERS STAY OUT OF HER PHOTOS (lookpass6 E; the coordinator: "the pink goal cone … ends up in her
+// photos") — the car's pink cone, the goal beam, every "go here" light (openworld/marks.js › WorldBeacon), the tamper
+// beacons: while photo mode is open their meshes move to a layer the camera doesn't draw (so a feature setting .visible
+// each frame can't bring one back), and back on Done. New markers made mid-photo stay as they are (rare).
+const MARKERS = /^(HomeCarMarker|DayBeacon|WorldBeacon|tamperBeacons|tamperBeaconGlow)$/;
+export const MARKER_LAYER = 5;
+const hidden = [];
+function hideMarkers() {
+    hidden.length = 0;
+    if (!ctx.scene) return;
+    ctx.scene.traverse(o => {
+        if (!o.name || !MARKERS.test(o.name)) return;
+        o.traverse(m => { if (m.layers.mask === 1) { m.layers.set(MARKER_LAYER); hidden.push(m); } });
+    });
+}
+function showMarkers() { for (const m of hidden) m.layers.set(0); hidden.length = 0; }
+/** Tests: the marker meshes hidden right now. */
+export const markersHidden = () => hidden.length;
+
 function teardown(next, external) {
     const sv = PH.saved;
     PH.on = false;
+    showMarkers();
     PH.lastPhoto = null;            // a full-size PNG data URL is a few MB: don't keep it around
     clearPose();
     if (H.screenOpen()) H.hideScreen();
