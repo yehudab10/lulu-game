@@ -46,20 +46,29 @@ function cast(rt, o, d, far) {
 // ── the props (code-built, a few boxes each; materials + geometry freed with the room) ──
 function mat(rt, color, opts = {}) { return rt.set.own(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.6 }, opts))); }
 function geo(rt, g) { return rt.set.own(g); }
+/** A geometry painted one colour (vertex colours, un-indexed) — so a prop's fixed parts merge into ONE draw. */
+function tinted(geom, color) {
+    const c = new THREE.Color(color), n = geom.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+    geom.setAttribute("color", new THREE.BufferAttribute(a, 3));
+    return geom.index ? geom.toNonIndexed() : geom;
+}
+/** The wall clock: FOUR draws — the face, rim, twelve ticks and the pin are one merged mesh (they were 15 of its 18: a shop
+ *  that opens on a picture of the whole room went 20 draws over its budget), plus the three hands that turn. */
 function buildClock(rt) {
     const g = new THREE.Group();
     g.name = "AliveClock";
-    const face = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.25, 0.25, 0.035, 28)), mat(rt, "#FBF8EF"));
-    face.rotation.x = Math.PI / 2;
-    const rim = new THREE.Mesh(geo(rt, new THREE.TorusGeometry(0.255, 0.028, 8, 28)), mat(rt, "#3E2C23", { roughness: 0.4, metalness: 0.2 }));
-    rim.position.z = 0.012;
-    g.add(face, rim);
-    const tick = geo(rt, new THREE.BoxGeometry(0.018, 0.045, 0.006)), tm = mat(rt, "#37474F");
+    const parts = [];
+    parts.push(tinted(new THREE.CylinderGeometry(0.25, 0.25, 0.035, 28).rotateX(Math.PI / 2), "#FBF8EF"));
+    parts.push(tinted(new THREE.TorusGeometry(0.255, 0.028, 8, 28).translate(0, 0, 0.012), "#3E2C23"));
     for (let i = 0; i < 12; i++) {
-        const t = new THREE.Mesh(tick, tm), a = i / 12 * Math.PI * 2;
-        t.position.set(Math.sin(a) * 0.2, Math.cos(a) * 0.2, 0.021); t.rotation.z = -a;
-        g.add(t);
+        const a = i / 12 * Math.PI * 2;
+        parts.push(tinted(new THREE.BoxGeometry(0.018, 0.045, 0.006).rotateZ(-a).translate(Math.sin(a) * 0.2, Math.cos(a) * 0.2, 0.021), "#37474F"));
     }
+    parts.push(tinted(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10).rotateX(Math.PI / 2).translate(0, 0, 0.034), "#D32F2F"));
+    const body = mergeGeometries(parts, false);
+    for (const q of parts) q.dispose();
+    g.add(new THREE.Mesh(geo(rt, body), mat(rt, "#FFFFFF", { roughness: 0.55, vertexColors: true })));
     const hand = (len, w, color) => {
         const b = new THREE.BoxGeometry(w, len, 0.008); b.translate(0, len / 2 - 0.02, 0);
         const m = new THREE.Mesh(geo(rt, b), mat(rt, color));
@@ -68,8 +77,6 @@ function buildClock(rt) {
     g.userData.h = hand(0.13, 0.026, "#263238");
     g.userData.m = hand(0.19, 0.016, "#263238");
     g.userData.s = hand(0.2, 0.006, "#D32F2F"); g.userData.s.position.z = 0.03;
-    const pin = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10)), mat(rt, "#D32F2F"));
-    pin.rotation.x = Math.PI / 2; pin.position.z = 0.034; g.add(pin);
     return g;
 }
 /** The ceiling fan: ONE draw — the rod + the hub are round, so the whole fan spins with its blades (they were 6 meshes:

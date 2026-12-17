@@ -95,6 +95,10 @@ export function footCrime(kind, charge, at) {
     if (!onFoot() || chasing()) return "";
     const cop = copWatching(at.x, at.z);
     if (!cop) return "";
+    // 👀 a friend keeping watch for her (features/partners/lookout.js) spots him first: a whistle, and it doesn't count
+    let saved = "";
+    try { saved = ctx.partners && ctx.partners.cover ? ctx.partners.cover(kind) : ""; } catch (e) { saved = ""; }
+    if (saved) { log("covered", { kind, charge, by: saved }); return ""; }
     const live = (CR.sus[kind] || 0) > ctx.time;
     if (!live) {
         CR.sus[kind] = ctx.time + TUNE.susLife;

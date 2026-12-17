@@ -46,6 +46,8 @@ import * as MAYORM from "./mayor.js";
 import * as WRONG from "./wrongaddress.js";
 import * as COMMENT from "./comment.js";
 import * as PDAY from "./parodyday.js";
+import * as SHOWM from "./show.js";
+import * as SYNC from "./sync.js";
 
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
 const C = { said: false, t: 0, doorsAt: 0, outAt: null };
@@ -141,7 +143,9 @@ ctx.cityhall = {
     permits: { need: PERMITS.needPermit, has: PERMITS.hasPermit, open: PERMITS.openPermits, stampWindow: PERMITS.stampWindow, wave: PERMITS.wavePermit, revoke: PERMITS.revokePermit, PM: PERMITS.PM },
     inspect: { start: INSPECT.startInspection, end: INSPECT.endInspection, inspector: INSPECT.inspector, homesHere: INSPECT.homesHere, IN: INSPECT.IN, reset: INSPECT.inspectReset },
     /** Stage 4 — protests (protest.js). */
-    protest: { start: PROTEST.protestStart, stop: PROTEST.protestStop, hours: PROTEST.protestHours, topic: PROTEST.topicToday, chant: PROTEST.startChant, PR: PROTEST.PR },
+    protest: { start: PROTEST.protestStart, stop: PROTEST.protestStop, hours: PROTEST.protestHours, topic: PROTEST.topicToday, agreed: PROTEST.agreedTopic, byId: PROTEST.topicById, carBump: PROTEST.carBump, chant: PROTEST.startChant, PR: PROTEST.PR },
+    /** ci/protest-sync — the shared clock (sync.js) + her business seen by the players near her (show.js). */
+    sync: { mode: SYNC.mode, now: SYNC.now, friendsIn: SYNC.friendsIn, show: SHOWM.showDebug, SHOW: SHOWM.SHOW },
     /** Roadmap 31 — Midwood's mayor (mayor.js): today's edict, striking one down, Pickleman's recount stand. */
     mayor31: { struck: id => !!MAYORM.isStruck(id), today: MAYORM.todayEdict, topic: MAYORM.edictTopic, strike: MAYORM.strike, file: MAYORM.file, addCase: MAYORM.addEdictCase, standStart: MAYORM.standStart, standStop: MAYORM.standStop, MY: MAYORM.MY },
     /** Roadmap 38 — the owner's two parodies (guardrails in data.js): 🪧 the wrong address (Midwood, lunchtime) + 🎤 public

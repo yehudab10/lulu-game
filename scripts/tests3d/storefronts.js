@@ -102,7 +102,9 @@ module.exports = {
           if (r.people < 1 || r.hots < 3) bad.push(`${fid}: ${JSON.stringify(r)}`);
           // her ONE thing (a 5-coin buy is a sink: never below 0)
           await g(`(window.__interiors.room.leave(), true)`);
-          for (let i = 0; i < 20 && await st() !== "footRun"; i++) await t.tap(0);
+          // (a goodbye line is tapped away — but ONLY a line: a blind A press that lands on her first frames back on the
+          //  pavement is "✋ walk in" at the door she is standing at, and she'd be inside again with nobody to walk her out)
+          for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
           if (!await t.until(`__lulu3d.state === "footRun"`, `back out of ${fid}`, 30000)) { bad.push(fid + ": stuck inside"); continue; }
           const back = await g(`(() => { const p = ctx.foot.pos; return +Math.hypot(p.x - ${d.x}, p.z - ${d.z}).toFixed(1); })()`);
           if (back > 7) bad.push(`${fid}: out ${back} m from its door`); else ok++;

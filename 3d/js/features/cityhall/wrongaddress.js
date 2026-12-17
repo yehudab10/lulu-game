@@ -25,8 +25,10 @@ import * as H from "../../hud.js";
 import { ID, WRONG_ADDRESS as WA, PROTEST_TUNE as K } from "./data.js";
 import { inTown, stat } from "./state.js";
 import { signTexture } from "./rooms.js";
-import { PD, now, dayKey, onNow, rng, shuffled } from "./parodyday.js";
+import { PD, now, dayKey, onNow, rng, shuffled, fhour } from "./parodyday.js";
 import { PR } from "./protest.js";
+import { now as syncNow } from "./sync.js";
+import { realMinutes, clockFor } from "../../core/daytime.js";
 
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
 const LOOKS = { man: "npcMan", woman: "npcWoman" };
@@ -279,8 +281,12 @@ export function waTick(dt) {
     if (ctx.paused || !W.ready) return;
     W.t += dt;
     const p = herPos(), d = p ? Math.hypot(p.x - W.mid.x, p.z - W.mid.z) : 1e9;
-    // one by one they give up and go in for lunch (only while she's around to see it)
-    if (d < 60 && !W.chant && (W.leaveT -= dt) <= 0) { W.leaveT = WA.leaveEvery; leaveOne(W); }
+    // one by one they give up and go in for lunch (only while she's around to see it) — on a shared clock (friends in a
+    // group / online: sync.js) on the same beats for everyone there, counted from when the lunch hour began
+    if (syncNow() != null) {
+        const gone = sharedGone(W), have = W.people.filter(m => m.state !== "stand").length;
+        if (gone > have) { if (W.t < 0.6) { for (let k = have; k < gone; k++) goneNow(W); } else leaveOne(W); }
+    } else if (d < 60 && !W.chant && (W.leaveT -= dt) <= 0) { W.leaveT = WA.leaveEvery; leaveOne(W); }
     for (const m of W.people) if (m.state === "leave") {
         const dx = W.door.x - m.x, dz = W.door.z - m.z, L = Math.hypot(dx, dz);
         if (L < 0.4) { m.state = "gone"; if (m.sign) m.sign.visible = false; continue; }
@@ -307,6 +313,23 @@ export function waTick(dt) {
     }
     if (WAS.said !== W.plan.key && d < 22 && onFoot()) { WAS.said = W.plan.key; try { if (ctx.foot.obj) ctx.foot.say(ctx.foot.obj, fill(pick(WA.lulu.walkBy), W.shop), 2.6); } catch (e) { /* none */ } }
     if (d < 150) draw(W);
+}
+/** How many have given up by now on the shared clock (ci/protest-sync): real seconds since the lunch hour began ÷ leaveEvery. */
+export function sharedGone(W = WAS.on) {
+    if (!W) return 0;
+    // (forced on whatever the hour — tests / the dev menu: PD.force — or outside its hours: nobody has left yet)
+    if (PD.force.wa === true && PD.force.hour == null) return 0;
+    const h = fhour(), h0 = WA.hours[0];
+    if (h < h0 || h >= WA.hours[1]) return 0;
+    const sec = realMinutes(clockFor(h0), clockFor(h)) * 60;
+    return Math.min(W.people.length, Math.floor(sec / WA.leaveEvery));
+}
+/** One of them already went in before she got here (no walk, no line). */
+function goneNow(W) {
+    const m = W.people.find(x => x.state === "stand");
+    if (!m) return false;
+    m.state = "gone"; if (m.sign) m.sign.visible = false;
+    return true;
 }
 export function leaveOne(W = WAS.on) {
     const m = W && W.people.find(x => x.state === "stand");
