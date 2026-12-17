@@ -130,3 +130,20 @@ const mins = s => (s / 60).toFixed(0);
 console.log(`affected: ${files.length} changed file(s) → ${chosen.length} of ${tests.length} test files${wide ? ` (WIDE: ${wide})` : ""}, ~${mins(total)} machine-min on ${groups.length} machine(s), the slowest ~${mins(groups[0].t)} min`);
 if (WHY) for (const [t, why] of [...pick].sort()) console.log(`  ${t.padEnd(22)} ${why}`);
 console.log(`\ngroups=${groups.map(g => g.f.join(",")).join(";")}`);
+
+// ── where to run it (2026-12-17) ──
+// A GitHub machine waits in a queue shared by every agent (hours on a busy day) and runs a file ~1.2–2.5× slower than
+// an agent's own machine (measured 2026-12-16). So a change's own files run HERE, side by side in the test slots
+// (scripts/testslot.sh: cores − 1, at most 3); only a set too big for one machine goes to GitHub — once, on the final head.
+const LOCAL_SPEED = 1.6, LOCAL_MAX_MIN = 45;
+const slots = Math.max(1, Math.min(3, require("os").cpus().length - 1, chosen.length));
+const lanes = Array.from({ length: slots }, () => ({ t: 0, f: [] }));
+for (const t of [...chosen].sort((a, b) => sec(b) - sec(a))) { const b = lanes.reduce((x, y) => y.t < x.t ? y : x); b.t += sec(t); b.f.push(t); }
+const wall = Math.max(...lanes.map(l => l.t)) / LOCAL_SPEED / 60;
+if (wall <= LOCAL_MAX_MIN) {
+  console.log(`\n→ RUN THESE ON YOUR OWN MACHINE (~${Math.max(1, Math.round(wall))} min; no GitHub run needed) — side by side, each in the background:`);
+  for (const l of lanes) console.log(`  NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=${l.f.join(",")} scripts/testslot.sh node scripts/smoke3d.js > /tmp/t-${l.f[0]}.log 2>&1`);
+} else {
+  console.log(`\n→ TOO BIG FOR ONE MACHINE (~${Math.round(wall)} min here): ONE GitHub run with the groups= line above, on your FINAL head — and run core,platform + your own feature's files here while you work.`);
+}
+
