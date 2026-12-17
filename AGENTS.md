@@ -291,17 +291,20 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 
 > **How to run tests now (2026-12-17 — the owner: "do whatever's more efficient"; replaces "use CI for everything"):**
 > 1. `node scripts/affected.js` → the test files YOUR change can break (`--why` explains) AND where to run them.
-> 2. **It says "RUN THESE ON YOUR OWN MACHINE" → do that** (it prints the commands, side by side in the test slots), and
->    land on them: NO GitHub run for the branch. Your machine has no queue and runs a file ~1.2–2.5× faster than a
->    GitHub one (measured 2026-12-16; that day GitHub's queue was 2.5+ h deep: ~50 full-suite runs started, 5 passed).
->    **It says "A BIG SET"** (a core / HUD / world / harness change, a hub feature: hundreds of files) →
->    `node scripts/runlocal.js --affected` in the background: it runs the set here in 3 lanes, keeps every file's result
->    on disk, and carries on where it stopped when you call it again with no arguments (a background command stops after
->    2 h) — a second call also re-runs the failures once. ~4–5 h for 300 files, no queue. GitHub (ONE run on your FINAL
->    head, its `groups=` line) is only quicker when its machines are free (2026-12-16/17: 5–6 machines at a time, a
->    16-machine run took 5+ h and three branches waited behind each other) — more than 2 runs queued → run it here.
->    **The nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) is the reference for what is red on main:
->    read it before blaming your change, and don't start your own everything-run on main to find out.
+> 2. **"RUN IT ON YOUR OWN MACHINE"** (a normal change: up to ~2 h of tests) → `node scripts/runlocal.js --affected` in the
+>    background, and land on it: NO GitHub run for the branch. It keeps every file's result on disk; call
+>    `node scripts/runlocal.js` again (no arguments) to carry on after a stop (a background command ends after 2 h), and
+>    once more to re-run the failures (`--status` = where it stands).
+>    **"A BIG SET"** (a hub feature, core, HUD, world, the harness: hundreds of files ≈ 15–25 h on one machine, 15–30
+>    machine-hours on GitHub, which hands this repo ~5–6 machines at a time) → `node scripts/runlocal.js --close`: the
+>    CLOSE files (the tests you changed, the ones named after / importing / enabling the changed feature, ≤ ~90 min) —
+>    land on those; **the nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) covers the rest: read it
+>    the next morning and fix what your change broke. A WIDE change (core…) also takes ONE GitHub run on its FINAL
+>    head, only when nothing is queued there. Never one per iteration, never "to be safe" (2026-12-16: ~50 full-suite
+>    runs started in a day, 5 passed, the queue was 2.5+ h deep and the Pages deploy waited behind it).
+>    The nightly run is also the reference for what is red on main: read it before blaming your change, and don't start
+>    your own everything-run on main to find out. Measured 2026-12-16/17: ONE file runs ~1.2–2.5× faster here than on a
+>    GitHub machine, but lanes side by side slow each other — a set takes about its recorded machine-minutes × 0.85.
 > 3. Every file runs on the **fast test clock** by default (~5–8× quicker, same checks); `-f clock=slow` = the old one.
 > 4. Locally: `SMOKE3D_ONLY=<files> node scripts/smoke3d.js` (fast too); `SMOKE3D_PROF=1` shows where the time goes.
 >    Several agents on one machine: `SMOKE3D_ONLY=<files> scripts/testslot.sh node scripts/smoke3d.js` — up to 3 runs at
@@ -370,8 +373,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 - **Landing a branch on `main`:** merge the latest `origin/main` into it, resolve
   conflicts keeping both sides (every import line in `features/index.js`, every
   doc/parity row, the party `OFF` set = the union minus what's been turned on),
-  run the tests `node scripts/affected.js` names on the merged head (on your own machine: §4; a big set with
-  `scripts/runlocal.js`), then fast-forward `main` to it. Then update the table below.
+  run the tests `node scripts/affected.js` names on the merged head (on your own machine with
+  `scripts/runlocal.js`: §4; for a big set its CLOSE files — the nightly run covers the rest), then fast-forward `main` to it. Then update the table below.
 
 ### The QA inbox (the tester's bug reports — owner 2026-12-06)
 

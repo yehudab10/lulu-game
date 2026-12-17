@@ -97,21 +97,23 @@ const WIDE = [
 ];
 const files = changed();
 const pick = new Map();            // test → reason
-const add = (t, why) => { if (tests.includes(t) && !pick.has(t)) pick.set(t, why); };
+/** How CLOSE a test is to the change: 1 the test itself changed / a canary · 2 named after the changed feature · 3 imports it · 4 enables it. */
+const close = new Map();
+const add = (t, why, rank) => { if (!tests.includes(t)) return; if (rank && rank < (close.get(t) || 9)) close.set(t, rank); if (!pick.has(t)) pick.set(t, why); };
 let wide = null;
 for (const f of files) {
   if (WIDE.some(r => r.test(f))) { wide = wide || f; continue; }
   let m;
-  if ((m = f.match(/^scripts\/tests3d\/(.+)\.js$/))) { add(m[1], "the test changed"); continue; }
+  if ((m = f.match(/^scripts\/tests3d\/(.+)\.js$/))) { add(m[1], "the test changed", 1); continue; }
   if ((m = f.match(/^3d\/js\/features\/([^/]+)\//))) {
     // the feature + the features that import it directly (one level: a hub like law is imported by half the game,
     // and following imports further picked nearly every test for any change)
     const seen = new Set([m[1], ...(importers[m[1]] || [])]);
-    for (const id of seen) for (const [t, why] of testsFor(id)) add(t, id === m[1] ? `${f.split("/").slice(3, 5).join("/")}: ${why}` : `${id} imports ${m[1]}: ${why}`);
+    for (const id of seen) for (const [t, why] of testsFor(id)) add(t, id === m[1] ? `${f.split("/").slice(3, 5).join("/")}: ${why}` : `${id} imports ${m[1]}: ${why}`, id !== m[1] ? 0 : why === "named after it" ? 2 : why.startsWith("imports ") ? 3 : why.startsWith("&enable=") ? 4 : 0);
   }
 }
 if (wide) for (const t of tests) add(t, `wide: ${wide}`);
-if (pick.size) for (const t of ALWAYS) add(t, "always (canary)");
+if (pick.size) for (const t of ALWAYS) add(t, "always (canary)", 1);
 
 // ── pack ──
 let dur = {};
@@ -132,19 +134,29 @@ if (WHY) for (const [t, why] of [...pick].sort()) console.log(`  ${t.padEnd(22)}
 console.log(`\ngroups=${groups.map(g => g.f.join(",")).join(";")}`);
 
 // ── where to run it (2026-12-17) ──
-// A GitHub machine waits in a queue shared by every agent (hours on a busy day) and runs a file ~1.2–2.5× slower than
-// an agent's own machine (measured 2026-12-16). So a change's own files run HERE, side by side in the test slots
-// (scripts/testslot.sh: cores − 1, at most 3); only a set too big for one machine goes to GitHub — once, on the final head.
-const LOCAL_SPEED = 1.6, LOCAL_MAX_MIN = 45;
-const slots = Math.max(1, Math.min(3, require("os").cpus().length - 1, chosen.length));
-const lanes = Array.from({ length: slots }, () => ({ t: 0, f: [] }));
-for (const t of [...chosen].sort((a, b) => sec(b) - sec(a))) { const b = lanes.reduce((x, y) => y.t < x.t ? y : x); b.t += sec(t); b.f.push(t); }
-const wall = Math.max(...lanes.map(l => l.t)) / LOCAL_SPEED / 60;
-if (wall <= LOCAL_MAX_MIN) {
-  console.log(`\n→ RUN THESE ON YOUR OWN MACHINE (~${Math.max(1, Math.round(wall))} min; no GitHub run needed) — side by side, each in the background:`);
-  for (const l of lanes) console.log(`  NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=${l.f.join(",")} scripts/testslot.sh node scripts/smoke3d.js > /tmp/t-${l.f[0]}.log 2>&1`);
-} else {
-  console.log(`\n→ A BIG SET (~${Math.round(wall)} min on this machine, in the background): \`node scripts/runlocal.js --affected\` runs it here in ${slots} lane(s), saves every file's result, and carries on where it stopped when you call it again (no arguments) — also the one re-run of a failure.`);
-  console.log(`  GitHub (the groups= line above, ONE run, on your FINAL head) is only quicker when its machines are free: count \`gh api "repos/<owner>/<repo>/actions/runs?status=queued&per_page=1" --jq .total_count\` — more than 2 waiting → run it here.`);
+// A GitHub machine waits in a queue shared by every agent and GitHub hands this repo only ~5–6 machines at a time
+// (2026-12-16/17: a 16-machine run took 5+ h; ~50 runs were started in a day and 5 passed). One file runs ~1.2–2.5×
+// faster on an agent's own machine than on a GitHub one — but lanes side by side slow each other (software WebGL
+// uses every core), so a whole set takes about as many minutes here as its recorded machine-minutes × 0.85
+// (measured: 364 files ≈ 20 h). So: a normal change's set runs HERE (scripts/runlocal.js); for a BIG set the CLOSE
+// files run here and the nightly run on main (every file, 08:23 UTC) covers the rest.
+const HERE = t => t * 0.85 / 60, LOCAL_MAX_MIN = 120;
+// (the close set, nearest first, up to ~90 min here: a hub like law is enabled by 150 tests)
+const CLOSE_MAX_MIN = 90, near = [];
+let nearS = 0;
+for (const t of chosen.filter(t => close.has(t)).sort((a, b) => close.get(a) - close.get(b) || sec(a) - sec(b))) {
+  if (close.get(t) > 1 && HERE(nearS + sec(t)) > CLOSE_MAX_MIN) continue;
+  near.push(t); nearS += sec(t);
 }
-
+console.log(`close=${near.join(",")}`);
+if (HERE(total) <= LOCAL_MAX_MIN) {
+  console.log(`\n→ RUN IT ON YOUR OWN MACHINE (~${Math.max(1, Math.round(HERE(total)))} min, in the background; no GitHub run):  node scripts/runlocal.js --affected`);
+  console.log(`  (it saves every file's result; call \`node scripts/runlocal.js\` again to carry on after a stop, and once more to re-run the failures)`);
+} else {
+  console.log(`\n→ A BIG SET (${chosen.length} files ≈ ${(HERE(total) / 60).toFixed(0)} h on this machine — too long, and GitHub would need ~${Math.round(total / 3600)} machine-hours):`);
+  console.log(`  1. run the CLOSE set here and land on it (${near.length} files, ~${Math.max(1, Math.round(HERE(nearS)))} min):  node scripts/runlocal.js --close`);
+  console.log(`  2. the other ${chosen.length - near.length} files are the NIGHTLY run's (every file on main, 08:23 UTC): read it the next morning and fix what your change broke.`);
+  console.log(wide
+    ? `  3. THIS IS A WIDE CHANGE (${wide}): also run the files of whatever you had in mind here (node scripts/runlocal.js a,b,c), and take ONE GitHub run on your FINAL head (the groups= line) when nothing is queued there — at most one per branch.`
+    : `  3. (a risky one may also take ONE GitHub run on its FINAL head — the groups= line — only when nothing is queued there.)`);
+}

@@ -3,6 +3,8 @@
 // result kept on disk, so a run that is stopped (a 2-hour background limit, a restart) picks up where it left off.
 //
 //   node scripts/runlocal.js --affected          # the files `node scripts/affected.js` picks for your change
+//   node scripts/runlocal.js --close             # only the CLOSE ones (the test changed / named after / enables / imports the
+//                                                #   changed feature) — for a big set: the nightly run on main covers the rest
 //   node scripts/runlocal.js law,town,friends    # these files
 //   node scripts/runlocal.js                     # carry on with the set of the last call (same --dir)
 //
@@ -13,8 +15,9 @@
 //
 // A file that passed is not run again. A file that FAILED is run again by the next call (one re-run before blaming
 // your change: AGENTS.md §4) — so "run it, then run it once more" leaves only the real failures.
-// Why: GitHub's machines are shared by every agent (hours of queue on a busy day) and run a file ~1.2–2.5× slower
-// than this machine; three lanes here do ~300 files in 4–5 h with no queue (2026-12-17).
+// Why: GitHub's machines are shared by every agent and come 5–6 at a time (hours of queue on a busy day). Lanes here
+// slow each other (software WebGL uses every core): a set takes about its recorded machine-minutes × 0.85 on this
+// machine (measured 2026-12-17: 364 files ≈ 20 h) — fine for a change's own set, too long for a hub's: use --close.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -38,9 +41,9 @@ const save = () => fs.writeFileSync(RES, JSON.stringify(state, null, 1));
 // ── which files ──
 const all = fs.readdirSync(path.join(ROOT, "scripts", "tests3d")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
 const listArg = args.find((a, i) => !a.startsWith("--") && !["--dir", "--lanes"].includes(args[i - 1]));
-if (has("--affected")) {
+if (has("--affected") || has("--close")) {
   const out = execFileSync("node", [path.join(ROOT, "scripts", "affected.js")], { cwd: ROOT, encoding: "utf8" });
-  const m = out.match(/^groups=(.*)$/m);
+  const m = out.match(has("--close") ? /^close=(.*)$/m : /^groups=(.*)$/m);
   state.files = m ? m[1].split(/[;,]/).map(s => s.trim()).filter(Boolean) : [];
   if (!state.files.length) { console.log(out.trim().split("\n")[0]); process.exit(0); }
 } else if (listArg) {
@@ -70,7 +73,7 @@ const sec = f => (state.results[f] && state.results[f].s) || (dur[f] && (dur[f].
 const first = summary();
 const queue = [...first.left.sort((a, b) => sec(b) - sec(a)), ...first.bad];
 if (!queue.length) { report(); process.exit(0); }
-console.log(`runlocal: ${queue.length} file(s) to run (${first.bad.length} of them a re-run of a failure) in ${Math.min(LANES, queue.length)} lane(s); ~${Math.round(queue.reduce((a, f) => a + sec(f), 0) / 1.6 / Math.min(LANES, queue.length) / 60)} min`);
+console.log(`runlocal: ${queue.length} file(s) to run (${first.bad.length} of them a re-run of a failure) in ${Math.min(LANES, queue.length)} lane(s); roughly ${Math.max(1, Math.round(queue.reduce((a, f) => a + sec(f), 0) * 0.85 / 60))} min`);
 
 const nextBatch = () => { const b = []; let t = 0; while (queue.length && (b.length === 0 || t + sec(queue[0]) <= BATCH_S)) { const f = queue.shift(); b.push(f); t += sec(f); } return b; };
 let batchNo = 0, running = 0, stopped = false;
