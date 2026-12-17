@@ -4,6 +4,7 @@
 // apps (Map, Jobs, Paint) also hide in a 🎉 party, where those features are off.
 import { ctx } from "../../core/ctx.js";
 import { STATIONS, SONGS, JOBS } from "../hustle/data.js";
+import { jobPic } from "./jobart.js";
 import { addApp, esc, partyOn, roomHere } from "./ui.js";
 import { lapWorld } from "../../world.js";
 import { drawLap, myLapM, LAYOUT } from "../world/lapmap.js";
@@ -126,7 +127,7 @@ addApp({
         if (chop) html += `<div class="lp-card lp-chop"><span class="lp-av">🔧</span><span class="lp-tx"><b>Shmuel's order</b><small>Jack a ${esc(chop.text)} and bring it in. Pays ${chop.pay} coins.</small></span></div>`;
         if (job) {
             const d = job.def || {};
-            html += `<div class="lp-card lp-on"><span class="lp-av">${d.emoji || "💼"}</span><span class="lp-tx"><b>On the clock: ${esc(d.name || job.id)}</b><small>${esc(job.intro || d.blurb || "")}</small></span></div>
+            html += `<div class="lp-card lp-on"><span class="lp-av" style="--c:${d.color || "#FFA000"}">${jobPic(job.id, d.emoji)}</span><span class="lp-tx"><b>On the clock: ${esc(d.name || job.id)}</b><small>${esc(job.intro || d.blurb || "")}</small></span></div>
                 <button class="btn lp-row lp-mini" id="lpQuitJob">✋ Quit this job</button>`;
         } else {
             // (QA 2026-11-27: why she can't take one goes FIRST — under six greyed-out rows it was off the bottom of a phone)
@@ -135,8 +136,8 @@ addApp({
             const ids = ["cab", "delivery"].concat(ctx.law && !(partyOn() && !ctx.enabled("law")) ? ["getaway"] : [], h.listed ? h.listed() : []);
             // (QA 2026-11-27: none takeable right now → one line of what's waiting, not six greyed-out rows that pushed
             //  the reason — and on a phone on its side everything else — off the screen)
-            if (why) html += `<div class="lp-card lp-jobswait"><span class="lp-strip">${ids.filter(id => JOBS[id]).map(id => `<i>${JOBS[id].emoji}</i>`).join("")}</span><small class="lp-chip">${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></div>`;
-            else html += ids.filter(id => JOBS[id]).map(id => { const d = JOBS[id]; return `<button class="btn lp-row lp-job" data-job="${id}"><span class="lp-av" style="--c:${d.color}">${d.emoji}</span>
+            if (why) html += `<div class="lp-card lp-jobswait"><span class="lp-strip">${ids.filter(id => JOBS[id]).map(id => `<i style="--a:${JOBS[id].color || "#FFA000"}">${jobPic(id, JOBS[id].emoji)}</i>`).join("")}</span><small class="lp-chip">${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></div>`;
+            else html += ids.filter(id => JOBS[id]).map(id => { const d = JOBS[id]; return `<button class="btn lp-row lp-job" data-job="${id}"><span class="lp-av" style="--c:${d.color}">${jobPic(id, d.emoji)}</span>
                 <span class="lp-tx"><b>${esc(d.name)}</b><small>${esc(d.blurb)}</small></span><span class="lp-meta lp-go">Take it</span></button>`; }).join("");
             html += `<p class="lp-fine lp-tip">…or drive into a ringing ☎️ payphone.</p>`;
         }
