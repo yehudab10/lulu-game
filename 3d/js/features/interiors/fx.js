@@ -89,6 +89,24 @@ function hudCorners() {
     return hudBoxes;
 }
 
+// ci/lookpass7-clerk — an OPEN CARD (a rack's / a shelf's buy card, a menu: #screenCard) is what she's reading: no room
+// bubble may cover it (the clerk's hello was drawn over the rack card). Its box in view coordinates (−1..1), read at most
+// every 0.25 s; null while no card is up.
+let cardAt = -1e9, cardBox = null;
+export function cardRect() {
+    const now = performance.now();
+    if (now - cardAt < 250) return cardBox;
+    cardAt = now; cardBox = null;
+    if (typeof document === "undefined") return null;
+    const sc = document.getElementById("screenCard"), scr = document.getElementById("screen");
+    if (!sc || !sc.offsetParent || (scr && scr.classList.contains("hidden"))) return null;
+    const q = sc.getBoundingClientRect();
+    if (q.width < 20 || q.height < 20) return null;
+    const W = innerWidth || 1, H = innerHeight || 1;
+    cardBox = { x0: q.left / W * 2 - 1 - 0.02, x1: q.right / W * 2 - 1 + 0.02, y0: 1 - q.bottom / H * 2 - 0.02, y1: 1 - q.top / H * 2 + 0.03 };
+    return cardBox;
+}
+
 // ── canvas-painted planes (signs, TV screens, posters, chalkboards) ──────
 /**
  * canvasPlane(set, w, h, draw(g, W, H, t), { px: 512, lit: false, emissive })
@@ -286,6 +304,34 @@ export class Bubbles {
         if (moved) { size(); side(); }      // (moved = a new depth: sized again, and its ends checked again at that size)
         this.clearHud(b, k, cam, tn, FW);
     }
+    /** The bubble's box on the picture (view coordinates −1..1) — null when it's behind the lens. */
+    box(b, cam) {
+        if (!cam || !cam.isPerspectiveCamera) return null;
+        const P = b.sp.position, tn = Math.tan(cam.fov * Math.PI / 360);
+        SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1); cam.getWorldDirection(FWD);
+        const rx = P.x - cam.position.x, ry = P.y - cam.position.y, rz = P.z - cam.position.z;
+        const z = rx * FWD.x + ry * FWD.y + rz * FWD.z;
+        if (z <= 0.3) return null;
+        const hh = z * tn, hw = hh * cam.aspect;
+        const cx = (rx * SC.x + ry * SC.y + rz * SC.z) / hw, cy = (rx * UP.x + ry * UP.y + rz * UP.z) / hh;
+        const halfW = (b.sp.scale.x * (b.fill || 1) / 2) / hw, halfH = (b.sp.scale.y / 2) / hh;
+        return { x0: cx - halfW, x1: cx + halfW, y0: cy - halfH, y1: cy + halfH, cy, hh };
+    }
+    /** ci/lookpass7-clerk — never over an open card: a bubble that would overlap it slides UP to just above the card (if
+     *  it fits there under the screen's top and off the corner HUD); no room → it isn't drawn while the card is up.
+     *  → true = hide it this frame. */
+    offCard(b, cam) {
+        const c = cardRect();
+        if (!c) return false;
+        const q = this.box(b, cam);
+        if (!q || q.x1 < c.x0 || q.x0 > c.x1 || q.y1 < c.y0 || q.y0 > c.y1) return false;
+        const half = (q.y1 - q.y0) / 2, want = c.y1 + half + 0.02;
+        const hit = (y) => hudCorners().some(r => q.x1 > r.x0 && q.x0 < r.x1 && y + half > r.y0 && y - half < r.y1);
+        if (want + half > EDGE_Y || hit(want)) return true;
+        UP.setFromMatrixColumn(cam.matrixWorld, 1);
+        b.sp.position.addScaledVector(UP, (want - q.cy) * q.hh);
+        return false;
+    }
     /** Never on the corner HUD (the pills, ❚❚, 📱): a bubble that would overlap one slides down below it; if there's no room
      *  below, it shrinks (≥ half its size) until it clears. */
     clearHud(b, k, cam, tn, FW) {
@@ -455,9 +501,10 @@ export class Bubbles {
             b.gone = this.away(b, cam);
             this.fit(b);
             this.layout(b, i, dt);
+            b.card = this.offCard(b, cam);
             // (🎥 a dialogue box is up: the pair's own bubbles are hidden — the box says it; core/talkcam.js)
             const hush = game.dialogOpen && game.talkcam && game.talkcam.hush && game.talkcam.hush(p);
-            b.mat.opacity = b.off || b.gone || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
+            b.mat.opacity = b.off || b.gone || b.card || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
             if (b.t <= 0) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); this.list.splice(i, 1); }
         }
     }
@@ -483,7 +530,8 @@ export class Bubbles {
             // (the first frame under a moved lens: straight to its place — no slide across the picture; eased from then on)
             if (!b.lateOn) { b.lateOn = true; b.nx = b.tx || 0; b.ny = b.ty || 0; place(); }
             b.gone = this.away(b, cam);
-            if (b.off || b.gone) b.mat.opacity = 0;
+            b.card = this.offCard(b, cam);
+            if (b.off || b.gone || b.card) b.mat.opacity = 0;
         }
     }
     /** Is this bubble's speaker out of her picture (SPEAKER)? → true = don't draw it. */
