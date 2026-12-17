@@ -1,7 +1,7 @@
 # The FULL 3D test suite: every feature's scripts/tests3d/*.js (journey, law,
 # garage, parking, multiplayer, roadevents, cameos, foot, interiors, dina, meta…).
 # It plays each feature through with a fake controller in software WebGL, which
-# is slow (one machine: a couple of hours), so it runs on demand (Actions →
+# is slow (one machine: a couple of hours), so it runs nightly on main + on demand (Actions →
 # "3D full suite" → Run workflow) — SPLIT ACROSS MACHINES that run at the same
 # time: one test file per machine (up to 16), so the whole thing takes about as
 # long as the slowest file (~45 min) instead of the sum.
@@ -17,6 +17,11 @@
 name: 3D full suite
 
 on:
+  # THE NIGHTLY RUN (2026-12-17): every file, on main, once a day at 08:23 UTC — the reference for "what is red on
+  # main". Agents test their own change's files on their own machine (`node scripts/affected.js`); this run covers
+  # the rest. Find it: gh api "repos/<owner>/<repo>/actions/workflows/smoke3d-full.yml/runs?event=schedule&per_page=1"
+  schedule:
+    - cron: "23 8 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -35,8 +40,9 @@ on:
 # ONE run per branch: starting a new run on a branch cancels that branch's older run, so a superseded run never
 # keeps machines busy (they are shared by every agent — jobs were waiting 15–50 min for one). Put everything you
 # need into ONE dispatch (`only` / `groups`) instead of starting two side by side.
+# (The nightly run has its own group, so a run someone starts on main by hand never cancels it.)
 concurrency:
-  group: full-suite-${{ github.ref }}
+  group: full-suite-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 
 jobs:

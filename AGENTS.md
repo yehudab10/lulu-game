@@ -289,9 +289,16 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 
 ## 4. Setup and tests
 
-> **How to run tests now (2026-11-27, `ci/fasttests`):**
-> 1. `node scripts/affected.js` → the test files YOUR change can break, as a ready `groups=` string (`--why` explains).
-> 2. Paste it: `gh workflow run smoke3d-full.yml --ref ci/<name> -f groups="<that string>"` — one dispatch per branch.
+> **How to run tests now (2026-12-17 — the owner: "do whatever's more efficient"; replaces "use CI for everything"):**
+> 1. `node scripts/affected.js` → the test files YOUR change can break (`--why` explains) AND where to run them.
+> 2. **It says "RUN THESE ON YOUR OWN MACHINE" → do that** (it prints the commands, side by side in the test slots), and
+>    land on them: NO GitHub run for the branch. Your machine has no queue and runs a file ~1.2–2.5× faster than a
+>    GitHub one (measured 2026-12-16; that day GitHub's queue was 2.5+ h deep: ~50 full-suite runs started, 5 passed).
+>    **It says "TOO BIG FOR ONE MACHINE"** (a core / HUD / world / harness change, a hub feature) → ONE GitHub run on your
+>    FINAL head with its `groups=` line: `gh api -X POST repos/<owner>/<repo>/actions/workflows/smoke3d-full.yml/dispatches
+>    -f ref=ci/<name> -f "inputs[groups]=<that string>"`. Never one per iteration, never "to be safe".
+>    **The nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) is the reference for what is red on main:
+>    read it before blaming your change, and don't start your own everything-run on main to find out.
 > 3. Every file runs on the **fast test clock** by default (~5–8× quicker, same checks); `-f clock=slow` = the old one.
 > 4. Locally: `SMOKE3D_ONLY=<files> node scripts/smoke3d.js` (fast too); `SMOKE3D_PROF=1` shows where the time goes.
 >    Several agents on one machine: `SMOKE3D_ONLY=<files> scripts/testslot.sh node scripts/smoke3d.js` — up to 3 runs at
@@ -311,11 +318,12 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 - Tests need Node 22 + `playwright` (`npm i -g playwright@1.56.1 && npx playwright install chromium`,
   or `NODE_PATH` pointing at an install). They boot the game in headless Chromium
   with a fake controller.
-- 3D tests run in **software WebGL and are slow** (the full suite is ~2 h on one
-  machine). Don't run everything locally — use CI:
+- 3D tests run in **software WebGL and are slow** (every file, one after the other, is many hours on one
+  machine). Your change's own files: your machine (above). Everything: CI, where 16 machines at once beat one:
 - **CI (GitHub Actions):**
-  - `smoke.yml` runs on every push (2D smoke + `core,platform,skip,ux,music`).
-  - **"3D full suite"** (`smoke3d-full.yml`, manual) splits test files across up
+  - `smoke.yml` runs on every push (2D smoke + `core,platform,skip,ux,music`), ONE at a time: while one runs only the
+    newest push waits (an older waiting run is dropped — its commit is inside the newer one).
+  - **"3D full suite"** (`smoke3d-full.yml`: nightly on main + manual) splits test files across up
     to 16 machines (~45 min). Inputs: `only` (comma list) or `groups`
     (`;`-separated groups, each on its own machine). Works on any branch:
     ```bash
@@ -359,8 +367,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 - **Landing a branch on `main`:** merge the latest `origin/main` into it, resolve
   conflicts keeping both sides (every import line in `features/index.js`, every
   doc/parity row, the party `OFF` set = the union minus what's been turned on),
-  run CI on the merged head, then fast-forward `main` to it. Then update the
-  table below.
+  run the tests `node scripts/affected.js` names on the merged head (on your own machine unless it says the set is
+  too big — §4), then fast-forward `main` to it. Then update the table below.
 
 ### The QA inbox (the tester's bug reports — owner 2026-12-06)
 
@@ -682,6 +690,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 
 ## 7. Backlog / known rough edges (good next tasks)
 
+- **Flaky, not a code change (ci/parkinglot2, 2026-12-17):** `earnshared` › "B sees the person waving for A's ride (a puppet where A sees them)" — failed on GitHub (ci/parkinglot2 run 49900411322, ci/friends-stage2's run) and 1 of 2 local runs on main 965477b run 3 side by side; passed on e3a5b6d (before parkinglot2) and on main's re-run. `useitbus` › "A on the bus" failed on that GitHub run only; green 3/3 locally on main and before. parkinglot2's 4 fails on that run were the test's order (fixed in 2a0f36e: friends runs before the valet).
 - **SOLVED (ci/redsweep8, 2026-12-16): `collegelook` avenue2's draw-call swing** — the cause was city hall's date-rotating
   "Wrong Address" crowd (on half the real days at lunchtime, ~36 calls in that view); the test now pins it off (`PD.force.wa = false`).
 - **SOLVED (ci/polish5-wadraws, 2026-12-16): city hall's "Wrong Address" crowd draw calls** — the whole scene is now one
