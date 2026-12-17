@@ -53,11 +53,16 @@ module.exports = {
       await t.frames(20);
     };
     const out = {};
+    // (a coin SPINS — face-on it fills its spot, edge-on it's a sliver — so a single sample read whatever turn the coin was at
+    //  that frame, which moves with anything that changes how long the start of a day takes: face-on fooled "mostly gone",
+    //  edge-on fooled "drawn whole". Both are read at the coin's WIDEST over a full half-turn: ~1.65 s, 50 frames.)
+    const widest = async () => { let best = null; for (let k = 0; k < 14; k++) { const s = await gold(); if (!best || s.gold > best.gold) best = s; await t.frames(4); } return best; };
     // (ahead first, one lane over so her car doesn't hide it)
-    await park(-12, 3.5); out.ahead = await gold(); await shot("ahead");
-    await park(3.5); out.lens = await gold(); await shot("over-her");
+    await park(-12, 3.5); out.ahead = await widest(); await shot("ahead");
+    await park(3.5); out.lens = await widest(); await shot("over-her");
     console.log("   COINS " + JSON.stringify(out));
-    t.check("a coin ~4 m from the lens, right over her car: mostly gone (≤ 20% of its spot gold; about half before)", out.lens.onScreen && out.lens.gold <= 0.2, JSON.stringify(out.lens));
-    t.check("a coin 12 m ahead of her car: drawn whole (≥ 25% of its spot gold — the same as before)", out.ahead.gold >= 0.25, JSON.stringify(out.ahead));
+    // (face-on, the dissolved coin's dither leaves ~0.2 of its spot gold; a whole coin face-on fills it — 0.7+)
+    t.check("a coin ~4 m from the lens, right over her car: mostly gone (≤ 30% of its spot gold at its widest; a whole coin 70%+)", out.lens.onScreen && out.lens.gold <= 0.3, JSON.stringify(out.lens));
+    t.check("a coin 12 m ahead of her car: drawn whole (≥ 50% of its spot gold at its widest — 70% as before)", out.ahead.gold >= 0.5, JSON.stringify(out.ahead));
   },
 };

@@ -74,7 +74,9 @@ module.exports = {
         const c = await calls();
         console.log(`   · walk-in shop «${f}»: ${c.calls} draw calls, ${c.tris} triangles · ${m.join(", ")}`);
         t.check(`(10) the walk-in shop «${f}»: its display table carries modelled wares`, m.includes("Dress_display"), m.join(","));
-        t.check(`(10) …its draw calls stay sane (${c.calls}; 41 before — ≤ 44)`, c.calls <= 44, JSON.stringify(c));
+        // (the budget is for the picture a shop opens on NOW — the settled view into the whole room, lookpass5 #4 — which has the
+        //  wall clock + both stock walls in it: 49 with the clock as 4 draws; the old door view saw 41–43 of the same room)
+        t.check(`(10) …its draw calls stay sane (${c.calls}; 49 on the whole-room picture — ≤ 52)`, c.calls <= 52, JSON.stringify(c));
         await out();
       }
     }

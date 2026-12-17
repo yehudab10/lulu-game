@@ -2,8 +2,9 @@
 // engine, built from boxes (no Blender set — like features/shops' rooms): Trooper Post 7's front office (+ its first-aid room) (Sgt. Feldman's
 // desk, the two-bunk holding cell, the coffee, the MOST WANTED board), the Highway Traffic Court (a trailer: wood panelling,
 // the judge's bench, folding chairs, a golf bag), the Hatzalah garage (the ambulance, the cot, the radio, Yossi) and
-// the Weigh Station (Officer Dot, a one-bunk lock-up, Judge Pfeffer on a video screen) and Doc-in-a-Box next to it (the desk, the chairs, a vending machine that only hums). Walk-in visits: lines only, nothing pays.
+// the Weigh Station (Officer Dot, a one-bunk lock-up, Judge Pfeffer on a video screen) and Doc-in-a-Box next to it (the desk, the chairs, a vending machine that only hums). Walk-in visits: lines only, nothing pays (the lock-ups' desk officer can bail a friend out — ci/crime-friends).
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
@@ -31,6 +32,7 @@ const ROOMS = {
             ["#212121", 3.6, 4.4, 0, 1.0, -3.4, -2.8], ["#d32f2f", 3.7, 4.3, 1.0, 1.4, -3.3, -2.9]],                         // the coffee machine
         bars: { x0: -4.9, x1: -2.9, z: -0.6 },
         board: { x: 1.6, y: 1.8, z: -3.55, w: 1.8, h: 1.1, bg: "#fff8e1", fg: "#bf360c", text: "MOST WANTED\nthe guy who\ndrives 41 in\nthe left lane" },
+        desk: "sarge",              // (bails a friend out — law/crew.js)
         people: [["sarge", "copPerson", { x: -1.0, z: -2.7, ry: 0 }, { name: "Sgt. Feldman" }],
             ["lenny", "npcMan", { x: -3.9, z: -2.0, ry: Math.PI / 2 }, { name: "Lenny", pose: { sit: true }, y: 0.5, colors: { Top: "#ff7043", Bottom: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-2.7, 0.7, -2.0, -1.0], [-5, -2.9, -3.6, -0.5], [3.5, 4.5, -3.5, -2.7]],
@@ -131,6 +133,7 @@ const ROOMS = {
             ["#fdd835", -0.6, 1.6, 0, 0.08, 0.6, 1.8]],                                                                      // a scale (for people)
         bars: { x0: -4.9, x1: -3.0, z: -1.2 },
         board: { x: 3.5, y: 1.75, z: -3.4, w: 1.6, h: 0.9, bg: "#0d47a1", fg: "#ffffff", text: "JUDGE PFEFFER\n(you're on mute)" },
+        desk: "dot",
         people: [["dot", "copPerson", { x: 0.5, z: -2.8, ry: 0 }, { name: "Officer Dot" }],
             ["trucker", "npcMan", { x: -3.9, z: -2.6, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.5, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-1.1, 2.1, -2.3, -1.3], [-5, -2.9, -3.6, -1.1]],
@@ -212,10 +215,25 @@ function build(rt, R) {
     for (const m of furn) { const k = Math.round(m.position.x / 3) + ":" + Math.round(m.position.z / 3); if (!patches.has(k)) patches.set(k, []); patches.get(k).push(m); }
     // (each 3 m patch of furniture is ONE mesh — still furniture to the camera: bakeBoxes marks it fadeable)
     for (const list of patches.values()) bakeBoxes(rt, list, false);
+    // 💰 the desk officer (a lock-up's: Sgt. Feldman, Officer Dot) bails a friend out too — one in this lock-up, or in any
+    //  other (law/crew.js friendsInside(true), ci/crime-friends); one row a friend, then the usual chat (golden rule 13)
+    const friends = () => (ctx.law && ctx.law.crew ? ctx.law.crew.friendsInside(true).slice(0, 3) : []);
     for (const h of R.hots) {
-        const next = pool(h.lines);
-        rt.hot({ id: h.id, x: h.x, z: h.z, who: h.who, r: 1.4, label: h.label,
-            action: rt => { tone(520, 0.06, "sine", 0.08); return rt.say(h.who ? rt.byId[h.who].name : h.label.replace(/^\S+\s/, ""), next(), Object.assign({ emoji: h.emoji, color: h.color }, h.who ? { person: rt.byId[h.who] } : {})); } });
+        const next = pool(h.lines), desk = h.who && h.who === R.desk;
+        const chat = rt => { tone(520, 0.06, "sine", 0.08); return rt.say(h.who ? rt.byId[h.who].name : h.label.replace(/^\S+\s/, ""), next(), Object.assign({ emoji: h.emoji, color: h.color }, h.who ? { person: rt.byId[h.who] } : {})); };
+        rt.hot({ id: h.id, x: h.x, z: h.z, who: h.who, r: 1.4,
+            label: desk ? () => { const fr = friends(); return fr.length === 1 ? `💰 Bail out ${fr[0].name} · 💰${fr[0].bail}` : fr.length ? "💰 Bail out a friend" : h.label; } : h.label,
+            action: async rt => {
+                const fr = desk ? friends() : [];
+                if (fr.length) {
+                    const who = rt.byId[h.who], S = { person: who, emoji: h.emoji, color: h.color };
+                    const i = await rt.choose(who.name, fr.length === 1 ? `${fr[0].name}?${fr[0].here ? "" : ` She's in ${fr[0].where}. I'll call it in.`} Bail's 💰${fr[0].bail}.` : "Bail? Which one?",
+                        [...fr.map(f => `💰 Pay ${f.bail} — bail out ${f.name}${f.here ? "" : ` (${f.where})`}`), "💬 Something else", "Never mind"], S);
+                    if (i >= 0 && i < fr.length) { const why = ctx.law.crew.bailOut(fr[i].uid); return rt.say(who.name, why || "Done. She'll be out the front door in a minute.", S); }
+                    if (i !== fr.length) return;
+                }
+                return chat(rt);
+            } });
     }
 }
 
