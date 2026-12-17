@@ -45,7 +45,7 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // ── 5. (landing 2) the objective line: one line, the distance a small chip; emoji in bubbles + toasts drawn or hidden ──
     await t.frames(10);
-    const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist"); const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
+    const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist, .dc-far");     /* (Ima's list draws its own distance chip — lookpass6 D) */ const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
       return { dist: d ? d.textContent : null, vis: window.__vis(m), h: r ? Math.round(r.height) : 0 }; })()`);
     t.check(`the objective line ends in a distance chip (${JSON.stringify(ol)})`, !!ol && !!ol.dist && /\d|here/.test(ol.dist));
     t.check("…on one line (≤ 40 px tall)", !!ol && ol.h > 0 && ol.h <= 40);
@@ -91,25 +91,17 @@ module.exports = {
     c = await coach();
     t.check(`in the car: the walking coach is gone (${JSON.stringify(c)})`, !c || c.kind === "gas");
 
-    // ── 2. the first-drive tutorial: a picture + one word ──
+    // ── 2. the first-drive lesson: the move drawn ON the control, no card, no words (lookpass6) ──
     await t.until(`__lulu3d.state === "playing"`, "driving", 30000);
     await touch();
-    if (await t.until(`!!document.querySelector(".meta-tut")`, "the first-drive tutorial card", 30000)) {
-      await g(`(() => { const T = ctx.meta && ctx.meta.debug && ctx.meta.debug.tut ? ctx.meta.debug.tut() : null; return true; })()`);
-      // fast-forward to the STEER step
-      await t.L(`import("./js/features/meta/tutorial.js").then(m => { const T = m.tutState(); if (T) { T.step = 1; T.t = 0; } return !!T; })`);
+    if (await t.until(`!!__lulu3d.ctx.meta.tutorial`, "the first-drive lesson", 30000)) {
+      // fast-forward to the STEER step (GAS passed)
+      await t.L(`import("./js/features/meta/tutorial.js").then(m => { const T = m.tutState(); if (T) { T.done.gas = "did"; T.step = 1; T.t = 5; T.show = true; } return !!T; })`);
       await t.frames(6);
-      const card = await t.L(`(() => { const e = document.querySelector(".meta-tut"); if (!e) return null; const r = e.getBoundingClientRect();
-        return { vis: window.__vis(e), all: e.textContent, pic: !!e.querySelector(".ic svg.coach-pic"), h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top) }; })()`);
-      t.check(`STEER: the card draws the move (an animated stick + thumb)`, !!card && card.pic, JSON.stringify(card));
-      t.check(`…and says ONE word on screen (${card && JSON.stringify(card.vis)})`, !!card && card.vis.length <= 12 && /STEER/.test(card.vis));
-      t.check("…the sentence is kept as hidden text", !!card && /Drag the STEER stick/.test(card.all));
-      t.check(`…compact: ≤ 96 px tall (${card && card.h})`, !!card && card.h <= 96);
+      const cs = await t.L(`import("./js/core/coach.js").then(m => m.coachState())`);
+      t.check(`STEER: a ghost thumb on the STEER stick itself (${JSON.stringify(cs)})`, !!cs && cs.kind === "steer" && cs.target === "stickBase");
+      t.check("…no lesson card on screen", !(await t.L(`!!document.querySelector(".meta-tut")`)));
       await shot("tutorial-steer");
-      await t.L(`import("./js/features/meta/tutorial.js").then(m => { const T = m.tutState(); if (T) { T.step = 2; T.t = 0; } return !!T; })`);
-      await t.frames(6);
-      t.check("GAS: a pedal pressed by a thumb", await t.L(`!!document.querySelector(".meta-tut .coach-gas")`));
-      await shot("tutorial-gas");
     }
 
     // ── 2a. the phone: a thread from City Hall wears City Hall's picture, never the 👯 Friends glyph ──
