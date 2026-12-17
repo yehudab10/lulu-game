@@ -18,7 +18,7 @@
 // d.x.lk only to SOFTEN her own risk, never to raise it. No coins (golden rule 5): the lookout earns nothing, her crime
 // pays her own capped pay. Old copies ignore d.x.lk (the crook just has no lookout); a lookout's chase pairs through the
 // crew's ordinary "two chases close together" rule, which an old host already runs.
-import { ctx, on, emit } from "../../core/ctx.js";
+import { ctx, on, emit, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 
 const TM = ctx.TEST ? 3 : 1;
@@ -197,20 +197,19 @@ function registerCharge() {
 }
 on("boot", registerCharge);
 
-let last = 0;
-function frame() {
-    requestAnimationFrame(frame);
-    const t = ctx.time || 0, dt = Math.max(0, Math.min(0.25, t - last));
-    last = t;
+// (on the game's own per-frame HUD hook — playing / on foot, where it matters — not a frame loop of its own)
+hook("hud", dt => {
     try {
+        if (ctx.state !== "playing" && ctx.state !== "footRun") { if (W.spot) { W.spot(); W.spot = null; } return; }
         if (!party()) { if (W.watch) stop("party"); if (W.spot) { W.spot(); W.spot = null; } return; }
         registerCharge();
         offerTick();
-        watchTick(dt);
+        watchTick(Math.max(0, Math.min(0.25, dt || 0)));
         crookTick();
     } catch (e) { W.err = String(e && e.stack || e).slice(0, 300); console.error("[lookout]", e); }
-}
-requestAnimationFrame(frame);
+});
+// (custody: the watch ends even though the HUD hook doesn't run in the law's scenes)
+on("state", ({ to }) => { if (W.watch && /^law|^placesArrive/.test(to || "")) stop("custody"); });
 on("town:leave", () => stop("town"));
 on("title", () => stop("title"));
 
