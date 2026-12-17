@@ -185,9 +185,11 @@ function roomKeys(def) {
     return { s2, luluKey, all: [def.model, "interiorsProps", luluKey, ...(def.models || [])] };
 }
 
-/** 🚪 THE ENTRY SHOT (ci/lookpass5-door): from the street, the room opens on her walking in — a front three-quarter
- *  view (off: radians off straight-on), held `hold` s, then `t` s round to behind her. ?entryshot=0 = before. */
-const ENTRY = { off: 0.75, hold: 0.45, t: 1.1, pitch: 0.24,
+/** 🚪 THE ENTRY (ci/lookpass5-door): from the street, the room's first picture is the SETTLED one — her a step inside
+ *  (up to `in` m past the doorway — the first spot where the lens rests ≤ `down` behind her instead of standing in the
+ *  door's wall and climbing over her head), facing into the room, the camera already eased to where it rests (`settle` s of its own easing run before
+ *  the first frame). For `hold` s the stick held from the street keeps meaning "in". ?entryshot=0 = before. */
+const ENTRY = { in: 4.0, settle: 0.8, hold: 1.5, down: 33 * Math.PI / 180, cover: 0.12, near: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("entryshot") !== "0" };
 function enterInterior(def, opts) {
     if (cur) { console.warn("[interiors] already inside", cur.def.id); return false; }
@@ -295,6 +297,7 @@ const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
 const FADE_AT = [0.95, 1.5];
 const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere(), RV2 = new THREE.Vector3();
+const _LC = new THREE.Vector2();      // (🚪 lensCover: a point on the screen)
 /** Her see-through (fadeSelf): a depth-only copy of each faded part, and taking one apart. */
 const DEPTH_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false });
 function dropFade(m, f) {
@@ -564,25 +567,43 @@ export class Room {
             this.out = Math.abs(ox) / Math.max(1, B.x1 - B.x0) > Math.abs(oz) / Math.max(1, B.z1 - B.z0) ? { x: Math.sign(ox), z: 0 } : { x: 0, z: Math.sign(oz) || 1 };
             this.outArmed = false;
         }
-        // 🚪 (ci/lookpass5-door) coming in from the street: the first picture is HER walking in — the lens inside the room, in
-        // front of her and to the side with more room (behind her it stood in the doorway's wall: the walls pushed it up
-        // over her head, a top-down cut onto her hair); over ENTRY.t it swings round behind her, the stick meanwhile held
-        // to "into the room" so the moving lens never turns her round
+        // 🚪 (ci/lookpass5-door) coming in from the street: see ENTRY
         if (this.entryShot && this.orbitOn() && ctx.cam && ctx.cam.free && ENTRY.on) {
-            // ("in" = away from the room's door — a room that stood her facing the doorway (the shul) turns her round)
-            if (this.out) this.lulu.obj.rotation.y = Math.atan2(-this.out.x, -this.out.z);
-            const y = this.lulu.obj.rotation.y, L = this.lulu.obj.position, B = this.bounds, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
-            const side = s => { const a = y + Math.PI + s * ENTRY.off; return Math.hypot(L.x - Math.sin(a) * 3 - cx, L.z - Math.cos(a) * 3 - cz); };
-            const sg = side(1) <= side(-1) ? 1 : -1;
-            this.entry = { t: 0, from: y + Math.PI + sg * ENTRY.off, to: y, sg, hold: true, yaw: y };
-            ctx.cam.free.yaw = this.entry.from; ctx.cam.free.pitch = ENTRY.pitch;
+            // (a room that left her on its door spot: she faces in — away from the door; a room that put her somewhere itself —
+            //  the shul, in its women's section — keeps the way it stood her. Either way she steps in along it, below)
+            const ds = this.spots.door, P0 = this.lulu.obj.position, atDoor = !this.spots.lulu && ds && Math.hypot(P0.x - ds.x, P0.z - ds.z) < 0.6;
+            if (this.out && atDoor) this.lulu.obj.rotation.y = Math.atan2(-this.out.x, -this.out.z);
+            this.entryOwn = !atDoor;
+            const y = this.lulu.obj.rotation.y, L = this.lulu.obj.position, B = this.bounds, fx = Math.sin(y), fz = Math.cos(y);
+            // a step inside — far enough that the lens rests at its normal height behind her (a small room's walls pull it in
+            // and up): in 0.5 m steps, stopping at furniture (the room's own push-out) and short of the far walls, the first
+            // spot where the settled lens looks down ≤ ENTRY.down (else the best one found)
+            const P = new THREE.Vector3(), cam = this.set.camera;
+            ctx.cam.free.yaw = y;
+            this.entry = { t: 0, hold: true, yaw: y };
+            let best = null;
+            const towardDoor = this.out && (fx * this.out.x + fz * this.out.z) > 0.3;      // (never a step toward the way out)
+            for (let d = 0; d <= (towardDoor ? 0 : ENTRY.in) + 1e-6; d += 0.5) {
+                if (d > 0) {
+                    P.set(L.x + fx * 0.5, L.y, L.z + fz * 0.5);
+                    if (P.x < B.x0 + 0.8 || P.x > B.x1 - 0.8 || P.z < B.z0 + 0.8 || P.z > B.z1 - 0.8) break;
+                    const bx = P.x, bz = P.z; this.collide(P, 0.32);
+                    if (Math.hypot(P.x - bx, P.z - bz) > 0.05) break;
+                    L.x = P.x; L.z = P.z; L.y = this.groundAt(L.x, L.z);
+                }
+                this.updateCamera(0, true);
+                for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false);
+                const down = Math.atan2(cam.position.y - (L.y + 1.1), Math.hypot(cam.position.x - L.x, cam.position.z - L.z)), cv = this.lensCover(cam);
+                const score = down + cv * 2;
+                if (!best || score < best.score) best = { score, x: L.x, z: L.z };
+                if (down <= ENTRY.down && cv <= ENTRY.cover) break;
+            }
+            if (best && (Math.abs(best.x - L.x) > 1e-3 || Math.abs(best.z - L.z) > 1e-3)) { L.x = best.x; L.z = best.z; L.y = this.groundAt(L.x, L.z); }
+            this.entryYaw = y;
         }
         this.updateCamera(0, true);
-        // (that first picture must SEE her: something solid between the lens and her → the other side; both → behind her, as before)
-        if (this.entry && this.debugBlocked()) {
-            const E = this.entry; E.sg = -E.sg; E.from = E.to + Math.PI + E.sg * ENTRY.off; ctx.cam.free.yaw = E.from; this.updateCamera(0, true);
-            if (this.debugBlocked()) { this.entry = null; ctx.cam.free.yaw = this.lulu.obj.rotation.y; this.updateCamera(0, true); }
-        }
+        // (…and the lens already where it rests: its own easing — the rise / widen in a small room, the fades — run now)
+        if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false); this.entry = { t: 0, hold: true, yaw: this.entryYaw }; }
         // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
         const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
         H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
@@ -1343,6 +1364,21 @@ export class Room {
         return out.sort((a, b) => b.share - a.share).slice(0, 10);
     }
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */
+    /** 🚪 How much of the picture is something solid right at the lens (≤ ENTRY.near m; the floor doesn't count) — 0..1. */
+    lensCover(cam) {
+        const L = this.lulu.obj.position, roots = this.rayRoots(); let hit = 0, n = 0;
+        cam.updateMatrixWorld();
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+            n++; _LC.set(-0.9 + i * 0.45, -0.9 + j * 0.45); RAY.setFromCamera(_LC, cam); RAY.near = 0.02; RAY.far = ENTRY.near;
+            for (const h of RAY.intersectObjects(roots, true)) {
+                const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
+                if (!x.isMesh || !x.visible || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
+                let mine = false; for (let a = x; a; a = a.parent) if (a === this.lulu.obj) mine = true;
+                if (!mine) { hit++; break; }
+            }
+        }
+        return hit / n;
+    }
     debugBlocked() {
         const cam = this.set.camera, L = this.lulu.obj.position;
         RV.copy(cam.position); RD.set(L.x, L.y + 1.0, L.z).sub(RV);
@@ -1412,23 +1448,12 @@ export class Room {
             snap = true;
         }
         if (snap) F.release();          // (a snap: the rig's follow point jumps to her this frame)
-        // 🚪 the entry swing (above): front three-quarter → behind her over ENTRY.t, eased; the player's own look ends it
+        // 🚪 the entry (above): the stick's "in" lasts ENTRY.hold s — or until she's moved by something else
         const E = this.entry;
         if (E) {
-            // (the player's own look, or she was moved — a script, a seat, a teleport — ends it where it is)
             const L0 = this.lulu.obj.position, jump = E.px != null && Math.hypot(L0.x - E.px, L0.z - E.pz) > 0.8;
-            let dy = E.last != null ? F.yaw - E.last : 0; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-            E.px = L0.x; E.pz = L0.z;
-            // (…or someone else turned the lens — a feature's own framing: it's theirs from here)
-            if (jump || Math.abs(dy) > 0.3 || Math.abs(input.lookX || 0) > 0.15 || Math.abs(input.lookY || 0) > 0.15) this.entry = null;
-            else {
-                E.t += snap ? 0 : dt;
-                const k = Math.min(1, Math.max(0, (E.t - ENTRY.hold) / ENTRY.t)), e = k * k * (3 - 2 * k);
-                let d = E.to - E.from; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-                if (Math.abs(d) > Math.PI * 0.98) d = -E.sg * Math.abs(d);          // (round the side it started on)
-                F.yaw = E.from + d * e; E.last = F.yaw;
-                if (k >= 1) this.entry = null;
-            }
+            E.px = L0.x; E.pz = L0.z; E.t += snap ? 0 : dt;
+            if (jump || E.t > ENTRY.hold) this.entry = null;
         }
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
@@ -1438,7 +1463,7 @@ export class Room {
         const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
-        const nw = !at && this.near && this.near.who && this.byId[this.near.who];
+        const nw = !at && !this.entry && this.near && this.near.who && this.byId[this.near.who];      // (🚪 not while she walks in through the door: ENTRY)
         const at2 = at || (nw ? nw.p.obj.position : null);
         if (shot) dist = Math.min(dist, shot.dist);
         else if (at2 && Math.hypot(at2.x - L.x, at2.z - L.z) > 0.3) {
