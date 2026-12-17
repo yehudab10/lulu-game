@@ -138,6 +138,13 @@ body.phone-open #hud { opacity: 0; pointer-events: none; }
 /* 💬 Messages' shelf (lookpass6 F): her status rows as small tiles under the chats — 3 across upright, more on a wide phone */
 .lp-sec { flex: none; margin: 8px 4px 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a6f8f; }
 .lp-tiles.lp-shelf { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+/* (lookpass7 E: upright, "Your stuff" is ONE row of four — smaller tiles, names on two short lines) */
+@media (max-aspect-ratio: 1/1) {
+  .lp-tiles.lp-shelf { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
+  .lphone .btn.lp-row.lp-tile.lp-stile { min-height: 76px; padding: 7px 2px 5px; gap: 3px; }
+  .lp-stile .lp-av { width: 38px; height: 38px; border-radius: 12px; } .lphone .btn.lp-row.lp-tile.lp-stile .lp-av .ic { width: 25px; height: 25px; }
+  .lp-stile .lp-tx b { font-size: 11.5px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+}
 .lphone .btn.lp-row.lp-tile.lp-stile { min-height: 84px; padding: 8px 4px 6px; gap: 4px; }
 .lp-stile .lp-av { width: 42px; height: 42px; border-radius: 13px; font-size: 22px; } .lphone .btn.lp-row.lp-tile.lp-stile .lp-av .ic { width: 28px; height: 28px; }
 .lp-stile .lp-tx b { font-size: 12.5px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
