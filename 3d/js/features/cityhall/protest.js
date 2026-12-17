@@ -359,7 +359,7 @@ export function footBump() {
     const l = bodies(p);
     if (!l) return false;
     let hit = false;
-    for (let pass = 0; pass < 2; pass++) for (const b of l) {
+    for (let pass = 0; pass < 3; pass++) for (const b of l) {
         const dx = p.x - b.x, dz = p.z - b.z, rr = b.r + HER_R, d2 = dx * dx + dz * dz;
         if (d2 >= rr * rr) continue;
         const d = Math.sqrt(d2) || 1e-3, ux = d2 > 1e-8 ? dx / d : W_NX(), uz = d2 > 1e-8 ? dz / d : W_NZ();

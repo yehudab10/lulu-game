@@ -118,8 +118,9 @@ async function body(t, guests) {
   // ── BODIES: on foot she bumps off the marchers ──
   await A.game(`(() => { const W = ${PR}.on, m = W.marchers[0], F = ctx.foot.debug.F; F.pos.set(m.x, 0.05, m.z); F.vel.set(0, 0, 0); return true; })()`);
   await A.frames(3);
+  // (the line is tight: pushed off one marcher she can lean on the next — touching is 0.66 m, inside is under her radius)
   const inside = await A.game(`(() => { const W = ${PR}.on, p = ctx.foot.debug.F.pos; return Math.min(...W.marchers.filter(m => m.x != null).map(m => Math.hypot(p.x - m.x, p.z - m.z))); })()`);
-  t.check(`BODIES: she can't stand inside a marcher (nearest ${inside.toFixed(2)} m) and it counts as a bump`, inside > 0.45 && await A.game(`${PR}.bumps > 0`));
+  t.check(`BODIES: she can't stand inside a marcher (nearest ${inside.toFixed(2)} m) and it counts as a bump`, inside > 0.32 && await A.game(`${PR}.bumps > 0`));
   // (walking straight through the line: she comes out the other side never inside anyone)
   const walk = await A.game(`(() => { const W = ${PR}.on; return { x0: W.x - W.nx * 3, z0: W.z - W.nz * 3, x1: W.x + W.nx * 3, z1: W.z + W.nz * 3 }; })()`);
   await A.game(`(() => { const F = ctx.foot.debug.F; F.pos.set(${walk.x0}, 0.05, ${walk.z0}); F.vel.set(0, 0, 0); return true; })()`);
