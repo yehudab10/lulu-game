@@ -294,9 +294,12 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 > 2. **It says "RUN THESE ON YOUR OWN MACHINE" → do that** (it prints the commands, side by side in the test slots), and
 >    land on them: NO GitHub run for the branch. Your machine has no queue and runs a file ~1.2–2.5× faster than a
 >    GitHub one (measured 2026-12-16; that day GitHub's queue was 2.5+ h deep: ~50 full-suite runs started, 5 passed).
->    **It says "TOO BIG FOR ONE MACHINE"** (a core / HUD / world / harness change, a hub feature) → ONE GitHub run on your
->    FINAL head with its `groups=` line: `gh api -X POST repos/<owner>/<repo>/actions/workflows/smoke3d-full.yml/dispatches
->    -f ref=ci/<name> -f "inputs[groups]=<that string>"`. Never one per iteration, never "to be safe".
+>    **It says "A BIG SET"** (a core / HUD / world / harness change, a hub feature: hundreds of files) →
+>    `node scripts/runlocal.js --affected` in the background: it runs the set here in 3 lanes, keeps every file's result
+>    on disk, and carries on where it stopped when you call it again with no arguments (a background command stops after
+>    2 h) — a second call also re-runs the failures once. ~4–5 h for 300 files, no queue. GitHub (ONE run on your FINAL
+>    head, its `groups=` line) is only quicker when its machines are free (2026-12-16/17: 5–6 machines at a time, a
+>    16-machine run took 5+ h and three branches waited behind each other) — more than 2 runs queued → run it here.
 >    **The nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) is the reference for what is red on main:
 >    read it before blaming your change, and don't start your own everything-run on main to find out.
 > 3. Every file runs on the **fast test clock** by default (~5–8× quicker, same checks); `-f clock=slow` = the old one.
@@ -367,8 +370,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 - **Landing a branch on `main`:** merge the latest `origin/main` into it, resolve
   conflicts keeping both sides (every import line in `features/index.js`, every
   doc/parity row, the party `OFF` set = the union minus what's been turned on),
-  run the tests `node scripts/affected.js` names on the merged head (on your own machine unless it says the set is
-  too big — §4), then fast-forward `main` to it. Then update the table below.
+  run the tests `node scripts/affected.js` names on the merged head (on your own machine: §4; a big set with
+  `scripts/runlocal.js`), then fast-forward `main` to it. Then update the table below.
 
 ### The QA inbox (the tester's bug reports — owner 2026-12-06)
 
