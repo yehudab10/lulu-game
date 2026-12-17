@@ -2996,7 +2996,10 @@ verdict / fine from her own save, and her partner's verdict as her screen ruled 
 together:** the release waits (≤ `waitDoor` 10 s) for a partner still inside, then both walk out of the precinct /
 courthouse side by side (`walkOut({ side })` ±1.6 m, their cars one behind the other at the kerb); on the highway both come
 back to the road at the crew's spot a few car lengths apart (`crewResume`). **Bail a friend out:** any party friend in a
-cell in THIS building (each screen publishes `x.pw`, the building her cell is in — the town's id, or `hw:trooper` /
+cell — in ANY lockup since ci/crime-friends (2026-12-16; the desk "phones it through": a party highway arrest used to leave
+her friends no desk at all), the desk's menu one row a friend — interiors' precinct (Officer Pomerantz) and the
+roadside lock-ups' desk officer (Sgt. Feldman, Officer Dot — places/roadrooms.js `desk`) (`friendsInside(true)`:
+`{ here, where }`); before that only in THIS building (each screen publishes `x.pw`, the building her cell is in — the town's id, or `hw:trooper` /
 `hw:weigh` for a roadside place, the nearest-place rule holding with friends too; the helper's desk is the precinct she's
 standing in) — the precinct desk (interiors' `police`, Officer Pomerantz, or the roadside place's own desk) offers 💰 Bail out <name> · 💰<her bail>; the
 helper pays from HER OWN wallet, only once the prisoner's screen took it (host-validated `pzh` → the prisoner's `pzha`);
@@ -3014,7 +3017,12 @@ charge, heat, msg })`** — another feature's crime for a crew (ci/bankfriends' 
 screen (idempotent per id): she asks to be partners with `crew` and her own chase starts at `heat` (in a car the pursuit, on
 foot a foot cop); when it's over for HER, that screen emits `law:crew` { id, uid, result: "ok" (got away) | "busted" (taken
 into custody) }. Events `law:crewFormed` {n, ps, why, mates}, `law:crewSplit`, `law:crewCaught`, `law:crewCell`, `law:crewVote`, `law:crewBail`, `law:crewSpring`; stats
-`crewFormed`, `crewSurrenders`, `crewBails`, `crewSprings`. Tests: `scripts/tests3d/partners.js` (together / not together /
+`crewFormed`, `crewSurrenders`, `crewBails`, `crewSprings`. **Taken in together (ci/crime-friends):** `escort(key, anchor, dt)`
+— law/arrest.js (key "arrest") and places' placesArrive ("arrive") call it every frame with their Lulu figure: every partner
+whose d.x.pz says she's in custody too is drawn cuffed beside her (her salon hairdo — party/remote.js `personKey(hs)` —
+her hair colour, her name), walking where she walks, hidden with her (into the cruiser); nothing sent. The cell / dock
+`CellMate` wears her salon hairdo too (rebuilt when its model arrives). `trouble(uid)` → { chased, custody, cell, x, z }
+(features/partners' lookout), `inCustody()`. Tests: `scripts/tests3d/partners.js` (together / not together /
 a hacked friend / a stranger, one wanted level, hiding together, splitting up, caught together in Lakewood → the same cell
 on both screens + a cell emote + one court clock → co-defendants → out of the courthouse side by side) and `partners2.js`
 (breaking out together, one out one in → spring, bailing a friend out at the desk + a lowball refused, a leaver mid-cell).
@@ -3157,13 +3165,30 @@ catcher (all of it if she never touched it, ≤ `PUB.catchDay` paid catches a re
 never more than the pot, never × bystanders. Claims off (the flag, offline, a party) → every call is null → today's
 robbery. Test `robpublic` (three pages on the local relay).
 
+**The lookout (partners, `features/partners/lookout.js` — ci/crime-friends, the owner 2026-12-16):** 👀 on foot in a town
+with a group friend right beside her (≤ `LOOK.reach` 2.4 m, crime live, neither in trouble): ✋ 👀 KEEP WATCH for <name>
+(an `ambient` spot — anything of hers in reach comes first). The lookout's screen: an objective line (errand, put-away-able)
++ `d.x.lk` = her uid; over when > `LOOK.r` 35 m apart for 4 s, either leaves town, `maxSec` 300, or the law has one of them.
+HER screen: a fresh friend in her town within `r` whose `lk` names her = her lookout (a bubble over the lookout once: "I've got your
+back"); crime/common.js `footCrime` asks `ctx.partners.cover(kind)` before the ⚠️ look — once every `coverSec` 60 the
+lookout spots the cop first ("🫢 Psst — COP!" over the lookout on both screens: `d.x.cm` 5) and it doesn't count. IN THE
+CHASE: her chase starts (her `d.x.pz` flags) while the lookout is on foot within `r` → the lookout's OWN foot chase on that screen, charge
+KEEPING LOOKOUT (registered here), and both screens ask `crew.partners` — the crew pairs them anyway through "two chases
+close together", which an old host runs too. Opt-in only (a friend's `lk` can only soften HER risk); no coins; old copies
+ignore `lk` / `cm` / `cf`. Events `partners:lookout` {uid, on}, `partners:lookoutCover`, `partners:lookoutChase`; stat
+`lookouts`. Test `crimefriends`.
+
 **Town crimes with friends around (crime/show.js, ci/crimefix):** crime's `live()` also runs in a 🎉 party's Road Trip /
 Free Roam in the world (never while a party game she's in is on). Each crime is the business of whoever started it — her
 screen, her caps (`payCapped`), her charges (`footCrime`); a friend who watches earns nothing and is never charged (law's
 crew only ever adopts a screen whose own player is in trouble), unless they do one TOGETHER (features/partners). What
 moves (the 🛒 cart she rides, the 📦 porch pirate near her) is shown: to strangers via `ctx.mp.showMine("crime_cart" /
 "crime_pirate")`, to party friends (the party sends no `d.ec`) via `d.x.cs` = ≤ 3 × [code, x×10, z×10, h×100], drawn by
-show.js. Test `crimecar` › 5.
+show.js. Test `crimecar` › 5. **What happens to her, too (ci/crime-friends):** the cop on foot after her
+(`ctx.foot.chaser`) rides as `d.x.cf` = [x×10, z×10, h×100] → friends in her town draw a running copPerson there (strangers:
+`showMine("crime_footcop")`); the moment as `d.x.cm` = [code, seq] for 4 s (1 a cop saw that · 2 RUN · 3 got away with it ·
+5 her lookout whistled) → a bubble over her on friends' screens (`crime:friendMoment` {uid, code, shown}), never a toast.
+Test `crimefriends`.
 
 **The street's crime, the same for everyone there (crime/sync.js, ci/crimefix):** what isn't anybody's doing runs on a common
 clock + seed — online with no group the WORLD's (town/shared.js: the world seed, `ctx.worldClock`), in a 🎉 party's Road

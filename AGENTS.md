@@ -291,17 +291,20 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 
 > **How to run tests now (2026-12-17 — the owner: "do whatever's more efficient"; replaces "use CI for everything"):**
 > 1. `node scripts/affected.js` → the test files YOUR change can break (`--why` explains) AND where to run them.
-> 2. **It says "RUN THESE ON YOUR OWN MACHINE" → do that** (it prints the commands, side by side in the test slots), and
->    land on them: NO GitHub run for the branch. Your machine has no queue and runs a file ~1.2–2.5× faster than a
->    GitHub one (measured 2026-12-16; that day GitHub's queue was 2.5+ h deep: ~50 full-suite runs started, 5 passed).
->    **It says "A BIG SET"** (a core / HUD / world / harness change, a hub feature: hundreds of files) →
->    `node scripts/runlocal.js --affected` in the background: it runs the set here in 3 lanes, keeps every file's result
->    on disk, and carries on where it stopped when you call it again with no arguments (a background command stops after
->    2 h) — a second call also re-runs the failures once. ~4–5 h for 300 files, no queue. GitHub (ONE run on your FINAL
->    head, its `groups=` line) is only quicker when its machines are free (2026-12-16/17: 5–6 machines at a time, a
->    16-machine run took 5+ h and three branches waited behind each other) — more than 2 runs queued → run it here.
->    **The nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) is the reference for what is red on main:
->    read it before blaming your change, and don't start your own everything-run on main to find out.
+> 2. **"RUN IT ON YOUR OWN MACHINE"** (a normal change: up to ~2 h of tests) → `node scripts/runlocal.js --affected` in the
+>    background, and land on it: NO GitHub run for the branch. It keeps every file's result on disk; call
+>    `node scripts/runlocal.js` again (no arguments) to carry on after a stop (a background command ends after 2 h), and
+>    once more to re-run the failures (`--status` = where it stands).
+>    **"A BIG SET"** (a hub feature, core, HUD, world, the harness: hundreds of files ≈ 15–25 h on one machine, 15–30
+>    machine-hours on GitHub, which hands this repo ~5–6 machines at a time) → `node scripts/runlocal.js --close`: the
+>    CLOSE files (the tests you changed, the ones named after / importing / enabling the changed feature, ≤ ~90 min) —
+>    land on those; **the nightly run** (every file, on `main`, 08:23 UTC, `event=schedule`) covers the rest: read it
+>    the next morning and fix what your change broke. A WIDE change (core…) also takes ONE GitHub run on its FINAL
+>    head, only when nothing is queued there. Never one per iteration, never "to be safe" (2026-12-16: ~50 full-suite
+>    runs started in a day, 5 passed, the queue was 2.5+ h deep and the Pages deploy waited behind it).
+>    The nightly run is also the reference for what is red on main: read it before blaming your change, and don't start
+>    your own everything-run on main to find out. Measured 2026-12-16/17: ONE file runs ~1.2–2.5× faster here than on a
+>    GitHub machine, but lanes side by side slow each other — a set takes about its recorded machine-minutes × 0.85.
 > 3. Every file runs on the **fast test clock** by default (~5–8× quicker, same checks); `-f clock=slow` = the old one.
 > 4. Locally: `SMOKE3D_ONLY=<files> node scripts/smoke3d.js` (fast too); `SMOKE3D_PROF=1` shows where the time goes.
 >    Several agents on one machine: `SMOKE3D_ONLY=<files> scripts/testslot.sh node scripts/smoke3d.js` — up to 3 runs at
@@ -370,8 +373,8 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
 - **Landing a branch on `main`:** merge the latest `origin/main` into it, resolve
   conflicts keeping both sides (every import line in `features/index.js`, every
   doc/parity row, the party `OFF` set = the union minus what's been turned on),
-  run the tests `node scripts/affected.js` names on the merged head (on your own machine: §4; a big set with
-  `scripts/runlocal.js`), then fast-forward `main` to it. Then update the table below.
+  run the tests `node scripts/affected.js` names on the merged head (on your own machine with
+  `scripts/runlocal.js`: §4; for a big set its CLOSE files — the nightly run covers the rest), then fast-forward `main` to it. Then update the table below.
 
 ### The QA inbox (the tester's bug reports — owner 2026-12-06)
 
@@ -403,6 +406,7 @@ is based on an older `main`: merge `origin/main` into it first
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
 | `ci/protest-sync` | 🪧 CITY HALL BETWEEN FRIENDS (owner's rough-edges round, 2026-12-16) — a protest the same for friends in a group in one town (who, where, how big, the signs, when it breaks up), the inspector + the paving crew seen by a friend, simple colliders on the picket line (slowed + bumped, nobody hurt). Files: `features/cityhall/` only (protest.js, inspect.js, story.js, wrongaddress.js, new sync.js + show.js; test `protestsync`). Client only, no relay change. Started 2026-12-16. | **BUILT, on CI before landing** — all three done + the wrong-address crowd on the shared clock; `protestsync` + `cityhall3` + `cityhall5` + `wadraws` + `whatsnew` green locally. Left (in §7 › City hall): strangers without a group each see their own day's topic; an old copy in a group keeps its own crowd. |
+| `ci/crime-friends` | 🦹 CRIME WITH FRIENDS — THE LEFTOVERS (owner 2026-12-16: fix the known rough edges). (1) town crimes with a friend in the same town: she sees it happen, can be the lookout, is in the chase; (2) partners leftovers: bail a partner anywhere there's a desk (not only a town precinct), the friend in the arrest scene, the friend's salon hair in the cell. Client only, the relay's existing messages; owns `features/crime`, `features/partners`, `features/law` (crew). Started 2026-12-16. | **LANDED 2026-12-17 (main ea305833; test `crimefriends`)**: friends in her town SEE it (the moment as a bubble over her — `d.x.cm`; the cop on foot running after her — `d.x.cf`, placed FROM her so another lap's copy of the town still lines up) · 👀 THE LOOKOUT (`partners/lookout.js`: ✋ KEEP WATCH beside her → her first cop is spotted ("Psst — COP!"), her chase is the lookout's own chase too (KEEPING LOOKOUT) → partners) · 💰 bail a friend from ANY precinct desk, the roadside lock-ups' too ("phoned through"; the desk asks which friend) · 🚓 partners cuffed beside her in the arrest + the precinct ride-in (`crew.escort`) · her salon hairdo in the cell / dock. Seen once in a picture: the host's on-foot arrest right after a lookout chase showed a black frame (the camera inside something) — a solo on-foot arrest by the same kerb frames fine; worth a look in law/arrest.js's foot camera. The landing's full CI run (16 machines, a very busy night) had 16 red files outside this work; each one that could touch it (arrestfix, earnplay, uisound, roll, useit, perf, farm) passed re-run locally. Re-run of the rest on this machine (runlocal, 2026-12-17): sweephealth fails on main before this work too; idlelife ("every person moves within a second", always 4–4.9° against a 5° line, a different room each time) flakes under load on main before this work as well — someone owning idle life might widen it. Left: see §7 › Crime. |
 | `ci/lookpass6-drive` · `-name` · `-title` · `-goals` · `-phoneapps` · `-photo` · `-walkcam` · `-handoff` | 🔎 LOOK PASS 6 (coordinator 2026-12-16) — a brand-new player's FIRST TEN MINUTES + THE PHONE, 12 items in 7 groups: B the first drive (a drawn pull-out into her lane, the lesson as hints on the controls, Day 1 in the HUD corner), A the name card, C loading → title → world (the title's sky + logo while loading, the title at the world's hour), D the first goal line + words, F 📱 Messages + Map, E photo mode as a camera app, G the walking camera vs her own house; each its own branch off main with a test + BEFORE/AFTER sheets | A, C, D, F LANDED 2026-12-16; B, E, G (round 2) wait for the coordinator's GO — hand-off `3d/docs/next/ci-lookpass6.md` (on `ci/lookpass6-handoff`, + the What's New note `lookpass6-first-ride`; land it last) |
 | `ci/lookpass5` + `ci/lookpass5-feet` · `-turn` · `-door` · `-petguard` · `-whatsnew` (`-treadmill` · `-jump` · `-crowd` · `-townmove` landed / landing) | 🎞️ LOOK PASS 5: MOTION (coordinator 2026-12-16) — survey (frame strips, `scripts/tests3d/lookpass5tour.js`) + fixes, one branch each: Lulu's planted feet (gait + foot-lock IK + per-foot floors on steps, `lulu/person.js`), capped turns (`foot`), no treadmill (`foot`), the jump's eased pose (`person.js`), the shop door's soft cut + settled first picture (`interiors/engine.js` › ENTRY), staggered crowd LOD (`homes/crowd.js`), steered e-bikes (`homes/crowd.js`), a dog guard test | DONE 2026-12-17 — all pushed and reported; waiting on the coordinator to land `-feet` (then `-turn`, which contains it), `-door`, `-petguard`, `-whatsnew`. Dropped (not reproduced): #8 dog, #10 get-in camera, car roll. Hand-off: `3d/docs/next/ci-lookpass5.md` |
 | `ci/parkinglot2` | 🅿️ PARKING STAGE 2 (session 2026-12-16; follows `ci/parkinglot`) — a second course on Midwood's empty municipal lot (E 8th St, `parkLot`), 🔑 valet for Uncle Refael (his trade-ins → the municipal lot; earn's helpers, its own small daily cap), friends: take turns + the group's best + friends see the level. Owns `features/parking/` (+ a 1-line hook in party's publish). Test `parkinglot2` | **LANDED 2026-12-16** — Midwood's municipal lot course, 🔑 Refael's valet (4 a day, 15–25), 👯 friends (turns, group best, a friend's level drawn; party publish mode 3 while parking with friends); What's New `parking-in-midwood`; FEATURES › parking (its first entry), ARCHITECTURE › The Parking Challenge on a lot › Stage 2 + parity row. Tests green LOCALLY: parkinglot2, parking, parking-levels, core, platform, party, shops, town, dmv, earnvalet, friendsworld, hometown, family, unstuck, multiplayer, onegame (midwood's 'every car in sight' check flakes the same on main — a town_van ~90 m). The GitHub full suite (run 49900411322, 188 affected files) sat queued for 3 h behind a jammed Actions queue: re-run it when machines free up. earnvalet passed locally here. Left: a 🗺️ pin for the lot; Lakewood has no empty lot for a course |
@@ -775,8 +779,10 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   generic people models (npcWoman / npcMan / hustle_detective) recoloured; the herring table / air stand / cups table are
   baked boxes (no Blender model); a corrupt character reassigned by I.A. stays gone for good (no un-doing it); Malka only
   comes to a double-park she started (the ✕ prompt), never to an ordinary stop. The partners agent's three leftovers (bail
-  after a party highway arrest, the friend in the arrest cinematic / ride, the friend's salon hair in the cell) were NOT
-  small: each needs another owner's file (a highway building, the arrest cinematic, a party profile field) — still open.
+  after a party highway arrest, the friend in the arrest cinematic / ride, the friend's salon hair in the cell) — DONE by
+  `ci/crime-friends` (2026-12-16), and with a friend along in town she now sees it happen + can be the 👀 lookout (in the
+  chase too). Still solo-only: a friend can't join HER cart ride / herring swipe as a second rider / swiper (each crime's
+  pay stays its starter's); strangers (no group) see the foot cop as a puppet that glides, not runs.
 - **Partners in crime (`ci/partners`, landed 2026-11-20):** a party SNAPSHOT has a ~1900-character budget (party/net.js
   `sendSnap`): over it, every `d.x` extra but presence is DROPPED for that snapshot (friends lose cops, walkers, race
   finishes…). The host's activity `A` rides in every host snapshot — keep feature state in it tiny and REMOVE it when empty
@@ -784,8 +790,8 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   Seen: an always-on extra broke `openworld`'s C&R light-bar check and `party`'s race results on CI. Party broadcasts are
   ephemeral (~1.5 s of real time): a crawling page can miss one — anything that settles coins is sent 3× (partners'
   `shout`) with idempotent handlers. Open: bail / spring need a TOWN precinct (party highway arrests keep the stand-in
-  set); the arrest + the precinct ride-in show only her own Lulu; the partner in the cell / dock wears her hair colour,
-  not her salon style.
+  set); — all three DONE 2026-12-16 (`ci/crime-friends`: bail from any precinct desk, partners cuffed beside her in the
+  arrest + the ride-in, her salon hairdo in the cell / dock; the roadside lock-ups' desk officers bail too).
 - `phone` "…D-pad + ✕ reach its buttons" failing locally (2026-11-20) was the test reading the phone's own toast after it had hidden (1.8 s of REAL time) on a slow page — fixed in the test (`ci/calm`): it's read at the click now.
 - **Together (`ci/together`, landed 2026-11-20):** each screen runs its OWN copy of a room's people (the bartender, a house's
   residents, Ima) — a friend inside is a visitor nobody there reacts to on my screen, so two friends can see different
