@@ -48,6 +48,7 @@ export function beaconGroup(hex = "#FFD54F", r = 1, h = 3) {
     col.scale.set(r * 0.55, h, r * 0.55); ring.scale.setScalar(r); ring.position.y = 0.04;
     col.frustumCulled = false;
     g.add(col, ring);
+    g.name = "WorldBeacon";          // (photo mode keeps these out of her pictures — features/play/photo.js › MARKERS)
     return g;
 }
 export function beaconTime(t) { for (const m of mats.values()) m.col.uniforms.time.value = t; }
@@ -61,6 +62,7 @@ class Beacon {
         this.col.frustumCulled = false;
         this.ring.position.y = 0.06;
         this.g.add(this.col, this.ring);
+        this.g.name = "WorldBeacon";
         this.g.visible = false;
         this.hex = "#FFD54F"; this.r = 3; this.key = null;
         ctx.scene.add(this.g);
