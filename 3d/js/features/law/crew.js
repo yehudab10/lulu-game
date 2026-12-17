@@ -36,9 +36,10 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { personKey } from "../party/remote.js";
 import * as H from "../../hud.js";
 import { L, escape } from "./cops.js";
-import { JUMPSUIT } from "./scene.js";
+import { JUMPSUIT, cuffs, disposeCuffs } from "./scene.js";
 import * as UI from "./ui.js";
 import { wallet } from "../../core/save.js";
 import { chargeCoins } from "./rules.js";
@@ -453,7 +454,7 @@ export function cellInfo(dt, bail = 0) {
 /** Draw the partners in the cell set (jail.js's animate). */
 export function cellTick(dt, J) {
     const want = new Set(C.inCell ? cellMates().filter(inCellNow) : []);
-    for (const [uid, m] of C.cell.mates) if (!want.has(uid) || m.set !== J.set) { m.dispose(); C.cell.mates.delete(uid); }
+    for (const [uid, m] of C.cell.mates) if (!want.has(uid) || m.set !== J.set || m.stale()) { m.dispose(); C.cell.mates.delete(uid); }
     if (want.size && !models.luluPerson) { ensureModels(["luluPerson"]).catch(() => { }); return; }
     let i = 0;
     for (const uid of want) {
@@ -476,7 +477,9 @@ class CellMate {
         this.uid = uid; this.set = set; this.emKey = ""; this.em = null; this.seats = seats;
         const p = P().peer(uid) || {};
         const colors = Object.assign({}, JUMPSUIT, p.hc ? { Hair: p.hc } : {});
-        this.person = spawnPerson("luluPerson", { colors });
+        // (her salon hairdo, as the party draws her walking — ci/crime-friends: it was the plain sheitel in her colour)
+        this.key = personKey(p.hs);
+        this.person = spawnPerson(this.key, { colors });
         set.add(this.person.obj);
         const NT = P().visuals && P().visuals.NameTag;
         this.tag = NT ? new NT() : null;
@@ -501,6 +504,8 @@ class CellMate {
             this.tag.sp.scale.set(this.tag.base * 0.5, this.tag.base * this.tag.aspect * 0.5, 1);
         }
     }
+    /** Her salon hairdo's model has loaded since (or she changed it): build her again. */
+    stale() { const p = P().peer(this.uid); return !!p && personKey(p.hs) !== this.key; }
     dispose() { this.person.obj.removeFromParent(); if (this.tag) { this.tag.sp.removeFromParent(); this.tag.dispose(); } }
 }
 // (the party's 8 gestures — the same slots as party/emotes.js, so a friend's d.x.e reads the same everywhere)
@@ -525,6 +530,57 @@ export function cellEmote(i, J) {
 }
 const LINES = ["Fancy meeting you here.", "This is all your fault.", "Same time next week?", "Nice jumpsuit. 🧡", "Don't tell Ima.", "We are SO grounded."];
 function pickLine() { return LINES[Math.floor(Math.random() * LINES.length)]; }
+
+// ── 🚓 partners taken in WITH her: in the arrest scene + the ride-in to the precinct (ci/crime-friends; the partners
+// agent's leftover: "the arrest cinematic + the precinct ride-in show only her own Lulu — the partner first appears in the
+// cell"). Each scene calls escort(key, anchor, dt) every frame with its Lulu figure: every partner whose screen says she's
+// in custody too is drawn beside her — her salon hairdo + hair colour, cuffed, her name over her head — walking where
+// she walks, hidden when she is (into the cruiser). Nothing is sent: it's what the partners' d.x.pz already say.
+const ESC = new Map();          // key → Map(uid → { p, cf, tag, key, placed })
+const _e = new THREE.Vector3();
+function escortMates() {
+    const c = myCrew();
+    if (!c) return [];
+    return mates(c).filter(u => { const s = statusOf(u); return !!(s && (s.f & F_CUSTODY)); }).slice(0, 2);
+}
+function escortPerson(uid) {
+    const p = P().peer(uid) || {}, key = personKey(p.hs);
+    const person = spawnPerson(key, { colors: p.hc ? { Hair: p.hc } : {} });
+    const cf = cuffs(); person.obj.add(cf); cf.position.set(0, 0.86, 0.2);
+    const NT = P().visuals && P().visuals.NameTag, tag = NT ? new NT() : null;
+    if (tag) { let hex = "#E91E63"; try { hex = P().skinHex(P().skinOf(uid)); } catch (e) { /* default */ } tag.set(nameOf(uid), hex, {}); ctx.scene.add(tag.sp); }
+    ctx.scene.add(person.obj);
+    return { p: person, cf, tag, key, placed: false };
+}
+function escortDrop(E) { E.p.obj.removeFromParent(); disposeCuffs(E.cf); if (E.tag) { E.tag.sp.removeFromParent(); E.tag.dispose(); } }
+export function escort(key, anchor, dt = 0, opts = {}) {
+    let M = ESC.get(key);
+    const want = anchor && crewParty() ? escortMates() : [];
+    if (!want.length) { if (M) { for (const E of M.values()) escortDrop(E); ESC.delete(key); } return 0; }
+    if (!models.luluPerson) { ensureModels(["luluPerson"]).catch(() => { }); return 0; }
+    if (!M) { M = new Map(); ESC.set(key, M); }
+    for (const [u, E] of M) if (!want.includes(u) || E.key !== personKey((P().peer(u) || {}).hs)) { escortDrop(E); M.delete(u); }
+    const o = anchor, h = o.rotation.y, side = opts.side != null ? opts.side : 1;
+    let i = 0;
+    for (const u of want) {
+        let E = M.get(u);
+        if (!E) { E = escortPerson(u); M.set(u, E); }
+        const q = E.p.obj, k = (i++ + 1) * 1.25 * side;
+        // beside her (her right, then her left), half a step behind
+        _e.set(o.position.x + Math.cos(h) * k - Math.sin(h) * 0.5, 0, o.position.z - Math.sin(h) * k - Math.cos(h) * 0.5);
+        const ox = q.position.x, oz = q.position.z, a = E.placed ? Math.min(1, dt * 5) : 1;
+        q.position.x += (_e.x - ox) * a; q.position.z += (_e.z - oz) * a; q.position.y = 0;
+        q.rotation.y = h;
+        q.visible = o.visible !== false && (!o.parent || o.parent.visible !== false);
+        const sp = E.placed && dt > 0 ? Math.hypot(q.position.x - ox, q.position.z - oz) / dt : 0;
+        E.placed = true;
+        E.p.update(dt, { walk: sp > 0.25 ? Math.min(2, sp) : 0 });
+        if (E.tag) { E.tag.sp.visible = q.visible; E.tag.sp.position.set(q.position.x, 2.2, q.position.z); E.tag.sp.scale.set(E.tag.base * 0.6, E.tag.base * E.tag.aspect * 0.6, 1); }
+    }
+    return M.size;
+}
+/** (tests) who each scene draws: { key: [uid] } */
+const escortDebug = () => Object.fromEntries([...ESC].map(([k, M]) => [k, [...M.keys()]]));
 
 // ── stage 2: the cell's choice (court together, or BREAK OUT together) ───
 /** I want to break out with my cellmates (the cell card's 🏃): my vote. → "go" (everyone here voted) | "wait" | "" (no crew). */
@@ -581,21 +637,30 @@ function hostHelp(uid, k, a) {
     }
 }
 function helpOf(target) { const A = P() && P().activity; return A && A.pz && A.pz.h ? A.pz.h[target] || null : null; }
-/** Friends sitting in a cell in THIS building (the precinct I'm at — a town's, or a roadside place's): [{ uid, name, bail, crew }]. */
-export function friendsInside() {
+/** Friends sitting in a cell: in THIS building (the precinct I'm at — a town's, or a roadside place's), or with
+ *  `anywhere` in any lockup at all (ci/crime-friends: any precinct desk phones a friend's bail through — a party highway
+ *  arrest used to leave her friends no desk to pay at). [{ uid, name, bail, crew, here, where }] */
+export function friendsInside(anywhere = false) {
     if (!crewParty()) return [];
     const out = [], c = myCrew(), z = building();
     for (const u of P().members()) {
         if (u === me()) continue;
         const s = statusOf(u);
-        if (!s || !(s.f & F_CELL) || s.bld !== z) continue;
-        out.push({ uid: u, name: nameOf(u), bail: s.bail, crew: !!(c && c.caught.includes(u)) });
+        if (!s || !(s.f & F_CELL) || (!anywhere && s.bld !== z)) continue;
+        out.push({ uid: u, name: nameOf(u), bail: s.bail, crew: !!(c && c.caught.includes(u)), here: s.bld === z, where: placeName(s.bld) });
     }
-    return out;
+    return out.sort((a, b) => (b.here - a.here) || (b.crew - a.crew));
 }
-/** 💰 Bail friend uid out from MY wallet (interiors' precinct desk). → "" | why not */
+/** A lockup's name for the desk's line ("Lakewood", "Trooper Post 7"…). */
+function placeName(bld) {
+    const b = String(bld || "");
+    if (b.startsWith("hw:")) { const id = b.slice(3); return id === "trooper" ? "Trooper Post 7" : id === "weigh" ? "the Weigh Station" : "the roadside post"; }
+    const T = ctx.town && ctx.town.towns && ctx.town.towns[b];
+    return (T && T.name) || (b ? b.charAt(0).toUpperCase() + b.slice(1) : "the precinct");
+}
+/** 💰 Bail friend uid out from MY wallet (any precinct desk — interiors' police room, a roadside place's). → "" | why not */
 export function bailOut(uid) {
-    const f = friendsInside().find(x => x.uid === uid);
+    const f = friendsInside(true).find(x => x.uid === uid);
     if (!f) return "She's not in a cell here.";
     if (!f.bail) return "No bail set yet.";
     if (wallet.coins < f.bail) return `Bail's 💰${f.bail} — you're short.`;
@@ -778,14 +843,26 @@ export const crewApi = {
     },
     /** I'm out of this crew (it ends for me; a caught member stays till the cell's done). */
     leave() { const c = myCrew(); if (!c) return false; P().sendEvent("pzx", c.n); C.refused.add(c.n); C.adopted = 0; return true; },
-    /** Friends in a cell in this town (the precinct desk offers to bail them out): [{ uid, name, bail, crew }]. */
-    friendsInside: () => friendsInside(),
+    /** Friends in a cell — in this building, or (anywhere = true) in any lockup: the precinct desk offers to bail them
+     *  out. [{ uid, name, bail, crew, here, where }] */
+    friendsInside: (anywhere = false) => friendsInside(anywhere),
+    /** A friend's trouble as her screen publishes it: { chased, custody, cell, x, z } | null (features/partners' lookout). */
+    trouble(uid) {
+        if (!crewParty() || !uid) return null;
+        const s = statusOf(uid);
+        return s ? { chased: !!(s.f & (F_CAR | F_FOOT)) && !!(s.f & F_SEEN), custody: !!(s.f & F_CUSTODY), cell: !!(s.f & F_CELL), x: s.x, z: s.z } : null;
+    },
+    /** Am I in the law's hands (arrest → booking → cell → court → the walk out)? */
+    inCustody: () => CUSTODY.has(ctx.state),
+    /** 🚓 Partners taken in WITH me, for the arrest scene + the ride-in (law/arrest.js, places' placesArrive): drawn
+     *  cuffed beside her. escort(key, anchor, dt) each frame · escort(key, null) to clear. → how many drawn */
+    escort: (key, anchor, dt = 0, opts = {}) => escort(key, anchor, dt, opts),
     /** 💰 Bail friend uid out from MY OWN wallet (paid only once her screen takes it). → "" | why not */
     bailOut: uid => bailOut(uid),
     /** 🔓 Spring a partner (caught with me) from the precinct door. → "" | why not */
     springOut: uid => springOut(uid),
     tune: CREW_TUNE,
-    debug: { C, hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
+    debug: { C, escorts: () => escortDebug(), hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
 };
 
 // its own rAF (the status rides over driving, walking and the law's scenes alike; nothing runs outside a party)

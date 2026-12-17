@@ -1,12 +1,13 @@
 // features/cityhall/inspect.js — 📋 THE INSPECTOR (stage 3). Inspector Pinchas is features/crime's character (the same name,
 // look and memory — `ctx.crime.corruption.who("pinchas")`): if Internal Affairs reassigned him, it's Inspector Pnina (by
 // the book) instead; if he's nervous of Lulu, he finds nothing and hurries off; if she's paid him before, he winks.
-//   • AT HER HOMES: once a real day, walking within INSPECT_TUNE.near m of one of her homes in a town (solo), now and then
+//   • AT HER HOMES: once a real day, walking within INSPECT_TUNE.near m of one of her homes in a town (solo or with friends), now and then
 //     (always, when that home is waiting on a permit) he's on the front path with a clipboard: an absurd finding → ✋:
 //     📄 show the permit (granted → he leaves, disappointed) · 🙄 write it up (a tiny finding fee on the ledger, within the
 //     fee cap) · 🍩 a "donation" (INSPECT_TUNE.donation coins, only if she has them → no finding; `cityhall:corrupt`) ·
 //     👋 walk away (nothing happens).
 //   • AT THE SHOPS: once a run, walking past the pizza shop / makolet / bakery, he's inspecting it (bubbles only).
+//   Seen by the players near her (show.js): her friends in the same town and, online, strangers — he's her business (✋ is hers).
 import { ctx, on, emit } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
 import { wallet } from "../../core/save.js";
@@ -25,7 +26,8 @@ function log(ev, d = {}) { IN.log.push(Object.assign({ ev }, d)); if (IN.log.len
 const realDay = () => { const d = IN.force.day || new Date(); return typeof d === "string" ? d : `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun");
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || null;
-const solo = () => !(ctx.party && ctx.party.active);
+import { groupOk } from "./sync.js";
+const solo = groupOk;          // (ci/protest-sync: with friends out in the world too — a friend sees him: show.js; never in a party race / game)
 const bubble = (obj, text, sec = 2.6) => { try { if (obj && ctx.foot && ctx.foot.say && !ctx.skipping) ctx.foot.say(obj, text, sec); } catch (e) { /* none */ } };
 
 /** Who inspects today: "pinchas" | "pnina", and his mood with her (crime's memory). */

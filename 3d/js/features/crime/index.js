@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, addActor } from "../../core/ctx.js";
 import { ID, PAY, TUNE, CHARGES } from "./data.js";
-import { CR, SAVE, live, inTown, onFoot, log, today, paidToday } from "./common.js";
+import { CR, SAVE, live, inTown, onFoot, log, today, paidToday, footCrime } from "./common.js";
 import { CART, buildCart, clearCart, cartTick, startRide } from "./cart.js";
 import { JAY, jayTick, resetJay, settleJay } from "./jaywalk.js";
 import { PARK, parkTick, parkReset, parkStart, parkEnd } from "./doublepark.js";
@@ -115,5 +115,7 @@ ctx.crime = {
         /** 🌍 the shared street (sync.js): mode() · now() · h01 · monte(t) → the cups at t · herring(t) → 0 watching / 1 away · porch(doorKey, t) */
         sync: { mode: SY.mode, now: SY.now, h01: SY.h01, monte: t => (MONTE.cups.length === 3 ? (idleTick(t), MONTE.cups.map(c => [+c.position.x.toFixed(3), +c.position.y.toFixed(3), +c.position.z.toFixed(3)])) : null), herring: t => lookAt(t), porch: (k, t) => slotAt(k, t) },
         s3: { TAGS, maybeTip, rip, clearTags, HER, swipe, getzelSees, AIR, airEnd, CO, spawnScene, snap, handIn, ticket },
+        /** (tests) a petty thing on foot a cop may see — the real path (⚠️ → chase; a lookout covers it). */
+        footCrime: (kind, charge) => footCrime(kind, charge, ctx.foot && ctx.foot.pos ? { x: ctx.foot.pos.x, z: ctx.foot.pos.z } : { x: 0, z: 0 }),
         rebuild() { if (CR.town) { leaveTown(); enterTown(); } return !!CR.town; }, get log() { return CR.log; }, get force() { return CR.force; } },
 };
