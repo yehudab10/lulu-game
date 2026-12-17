@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-16 ──
+    { id: "lookpass5-motion", date: "2026-12-16", kind: "small", emoji: "👟", title: "Lulu moves like a star",
+        text: "Her feet stay put on the floor and the stairs, she turns and lands smoothly, and stepping into a shop opens on the whole room." },
     { id: "lookpass6-first-ride", date: "2026-12-16", kind: "small", emoji: "🚗", title: "A smoother first ride",
         text: "Your first drive eases out of the driveway into your lane, hints sit on the buttons, and the phone and camera look like real apps." },
     { id: "careers-shmooze", date: "2026-12-16", kind: "small", emoji: "📰", title: "Write for the Shmooze",
