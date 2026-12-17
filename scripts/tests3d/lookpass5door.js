@@ -9,7 +9,8 @@
 //     women's side), the way it stands her (the counter, the clerk, the board — who's in view is logged)
 //   · nothing solid within 2 m of the lens covers > 20 % of the screen (no wall slab, no prop across the lens)
 //   · the lens stays behind her — no swing round her (yaw within 30° of her heading)
-//   · the stick held "up" keeps taking her INTO the room (never turned back out)
+//   · the stick held "up" keeps taking her INTO the room, and never walks her back out of it — where the room stands her
+//     facing the door she came in by (the shul's women's section), the carried-in push stops her; the next push is hers
 // LP5_VIEW=up (390×844, default) | side (844×390) | small (667×375); LP5_TAG=before|after also films the first 1.2 s.
 // ?entryshot=0 puts the old start back (pictures).
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
@@ -49,7 +50,7 @@ module.exports = {
       const tick = () => { const R = window.__dr, C = m.ctx; if (R.on && C.frames !== R.last) { R.last = C.frames;
         const sc = document.getElementById("softCut"), o = { f: C.frames, st: C.state, soft: !!(sc && sc.style.display !== "none" && +sc.style.opacity > 0.05), softA: sc && sc.style.display !== "none" ? +sc.style.opacity || 0 : 0, room: false };
         const r = C.state === "interior" ? E.current() : null;
-        if (r && r.lulu && r.set && r.set.camera) { const cam = r.set.camera, L = r.lulu.obj; o.room = true; o.lx = L.position.x; o.lz = L.position.z;
+        if (r && r.lulu && r.set && r.set.camera) { const cam = r.set.camera, L = r.lulu.obj; o.room = true; o.lx = L.position.x; o.lz = L.position.z; o.block = !!r.entryBlock;
           cam.updateMatrixWorld(); L.updateMatrixWorld(true);
           // her figure's height on screen (her box's corners, projected)
           // (her skeleton: the top of her head to her lower foot — a skinned mesh's box is its unposed bind box, too big)
@@ -105,7 +106,9 @@ module.exports = {
       t.check(`${d.short}: the first picture looks INTO the room — away from the door, or the way the room stands her (${r0.own ? "its own spot" : "its door"}: ${r0.inward.toFixed(2)} ≥ 0.7; ${people} of its people in view)`, r0.inward >= 0.7);
       t.check(`${d.short}: nothing solid at the lens (≤ 2 m) covers > 20 % of the screen in 1.5 s (${(cover * 100).toFixed(0)} %)`, cover <= 0.2);
       t.check(`${d.short}: the lens stays behind her — no swing (≤ 30° off her heading: ${yawOff.toFixed(0)}°)`, yawOff <= 30);
-      t.check(`${d.short}: the stick keeps her going in (${walked.toFixed(1)} m in, ${back.toFixed(2)} m back)`, walked > 0.8 && back < 0.15);
+      t.check(`${d.short}: the push she carried in never walks her back out of the room (in 1.5 s with the stick held)`, left < 0 || left >= 45);
+      if (r0.block) t.check(`${d.short}: the room stands her facing its door — the carried-in push stops her there (${walked.toFixed(2)} m moved)`, walked < 0.3);
+      else t.check(`${d.short}: the stick keeps her going in (${walked.toFixed(1)} m in, ${back.toFixed(2)} m back)`, walked > 0.8 && back < 0.15);
       await t.L(`import("./js/features/interiors/engine.js").then(m => { const r = m.current(); if (r) r.leave(); return true; })`);
       await t.until(`__lulu3d.state === "footRun"`, `back out of ${d.short}`, 15000);
       await t.frames(20);

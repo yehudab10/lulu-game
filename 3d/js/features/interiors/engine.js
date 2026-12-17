@@ -599,11 +599,11 @@ export class Room {
                 if (down <= ENTRY.down && cv <= ENTRY.cover) break;
             }
             if (best && (Math.abs(best.x - L.x) > 1e-3 || Math.abs(best.z - L.z) > 1e-3)) { L.x = best.x; L.z = best.z; L.y = this.groundAt(L.x, L.z); }
-            this.entryYaw = y;
+            this.entryYaw = y; this.entryBlock = !!towardDoor;      // (the room stands her facing the door she came in by: see the stick)
         }
         this.updateCamera(0, true);
         // (…and the lens already where it rests: its own easing — the rise / widen in a small room, the fades — run now)
-        if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false); this.entry = { t: 0, hold: true, yaw: this.entryYaw }; }
+        if (this.entryYaw != null) { for (let i = 0, n = Math.round(ENTRY.settle * 30); i < n; i++) this.updateCamera(1 / 30, false); this.entry = { t: 0, hold: true, yaw: this.entryYaw, block: this.entryBlock }; }
         // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
         const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
         H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
@@ -1082,6 +1082,9 @@ export class Room {
                 else if (E && !E.hold && Math.hypot(ix, iy) >= 0.2) this.entry = null;
                 const h = this.entry && this.entry.hold ? this.entry.yaw : ctx.cam.free.yaw, fx = Math.sin(h), fz = Math.cos(h);
                 mx = fx * -iy - fz * ix; mz = fz * -iy + fx * ix;
+                // (a room that stands her facing the door she came in by — the shul's women's section — : the push she carried
+                //  in from the street would walk her straight back out; it stops her instead, the next push is hers)
+                if (this.entry && this.entry.hold && this.entry.block) mx = mz = 0;
                 if (input.boost || (input.device === "touch" && Math.hypot(ix, iy) > 0.9)) run = 1.45;
             } else {
                 const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
@@ -1453,7 +1456,7 @@ export class Room {
         if (E) {
             const L0 = this.lulu.obj.position, jump = E.px != null && Math.hypot(L0.x - E.px, L0.z - E.pz) > 0.8;
             E.px = L0.x; E.pz = L0.z; E.t += snap ? 0 : dt;
-            if (jump || E.t > ENTRY.hold) this.entry = null;
+            if (jump || (E.t > ENTRY.hold && !(E.block && E.hold))) this.entry = null;      // (a blocked push lasts till she lets go)
         }
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
