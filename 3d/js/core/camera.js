@@ -66,14 +66,17 @@ const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, 
 /** THE SWING (ci/lookpass): the boom behind her shorter than `short` m → try the yaws `steps` (rad) round her, nearest first,
  *  and ease there (≤ `rate` rad/s) once one gives `want` m (or `gain` m more than straight behind); re-checked every `every`
  *  frames; clear behind her again → back to 0. `lift`: the most the lens climbs over her head pressed against a wall. */
-export const SWING = { short: 2.2, want: 3.4, gain: 1.2, steps: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6], every: 4, rate: 2.2, lift: 1.0 };
+export const SWING = { short: 2.2, want: 3.4, gain: 1.2, steps: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6], every: 4, rate: 2.2, lift: 1.0, tight: 1.3, head: 1.2, headUp: 0.4 };
+// (lookpass6 G: `tight` — a clip's noSwing (her own lot's tuned shots) still lets the lens swing round her when it's pinned
+//  closer than this behind her (walked into the hedge / her car: it sat in her hair); `head` — the lens never nearer her
+//  pivot than this: the lift over her head grows past `lift` just enough to keep it)
 const limAt = (clip, yaw, cp, sp, D) => { const r = clip(FREE.tgt, -Math.sin(yaw) * cp, sp, -Math.cos(yaw) * cp, D); return typeof r === "number" ? r : r.d; };
 /** A swung lens at yaw, l m out: not inside a house front (the clip's solidAt, when it has one — foot's town blocks). */
 const lensOk = (clip, yaw, cp, l) => !clip.solidAt || ![l, l * 0.5].some(k => clip.solidAt(FREE.tgt.x - Math.sin(yaw) * cp * k, FREE.tgt.z - Math.cos(yaw) * cp * k));
 function swingTick(dt, looking, cut, D0, cp, sp, clip) {
     // the player turns the camera: the swing becomes part of where they put it (no jump), then it's theirs
     if (looking) { if (FREE.swing) { FREE.yaw = wrapAngle(FREE.yaw + FREE.swing); FREE.swing = FREE.swingTo = 0; } return; }
-    if (clip.noSwing && clip.noSwing(FREE.tgt)) FREE.swingTo = 0;
+    if (clip.noSwing && clip.noSwing(FREE.tgt) && limAt(clip, FREE.yaw + FREE.swingTo, cp, sp, D0) >= SWING.tight) FREE.swingTo = 0;
     else if (cut || ++FREE.swingN >= SWING.every) {
         FREE.swingN = 0;
         const want = Math.min(D0, SWING.want), lim0 = limAt(clip, FREE.yaw, cp, sp, D0);
@@ -242,11 +245,23 @@ export const cam = {
         const crane = FREE.crane;
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
         // (ci/lookpass: at most SWING.lift — over that the lens looked straight down at the top of her head)
-        const lift = D < 1.5 && !FREE.noLift ? Math.min(SWING.lift, (1.5 - D) * 1.4) : 0;
+        let lift = D < 1.5 && !FREE.noLift ? Math.min(SWING.lift, (1.5 - D) * 1.4) : 0;
+        // (never in her hair: the lens at least SWING.head from her pivot — up over her, not into her)
+        // (measured from her HEAD — the pivot sits ~SWING.headUp below the top of it)
+        if (clip && !own && !FREE.noLift) { const hz = cp * D, vy = sp * D + lift - SWING.headUp; if (hz * hz + vy * vy < SWING.head * SWING.head) lift = Math.max(lift, SWING.headUp + Math.sqrt(Math.max(0, SWING.head * SWING.head - hz * hz)) - sp * D); }
         // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
         //  never over opts.maxY, the room's ceiling less a margin)
         const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
         camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow + crane, FREE.tgt.z - fz * cp * D);
+        // (a clip may cap the lens's height where it stands — foot's: under / by the family porch roof, so the roof stays
+        //  above the picture; eased, so walking past the porch the lens dips + rises smoothly; lookpass6 G)
+        if (clip && clip.maxYAt && !own) {
+            let my = null; try { my = clip.maxYAt(camera.position.x, camera.position.z); } catch (e) { my = null; }
+            // (pinned in close behind her the "never in her hair" lift wins: the cap would bring the lens down into her head)
+            const cut = my != null && camera.position.y > my && D >= SWING.head ? camera.position.y - my : 0;
+            FREE.capY = snapped || fresh ? cut : (FREE.capY || 0) + (cut - (FREE.capY || 0)) * Math.min(1, dt * (cut > (FREE.capY || 0) ? 14 : 5));      // (down quickly, up gently)
+            if (FREE.capY > 1e-3) camera.position.y = Math.max(FREE.tgt.y - 0.2, camera.position.y - FREE.capY);
+        } else FREE.capY = 0;
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small

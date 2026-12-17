@@ -17,3 +17,4 @@ smoke-shots/
 # Blender asset build cache
 __pycache__/
 *.blend1
+3d/docs/qa/lookpass6-raw/

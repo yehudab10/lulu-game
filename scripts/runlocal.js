@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// Run a BIG set of 3D test files on THIS machine — a few lanes side by side, in small batches, with every file's
+// result kept on disk, so a run that is stopped (a 2-hour background limit, a restart) picks up where it left off.
+//
+//   node scripts/runlocal.js --affected          # the files `node scripts/affected.js` picks for your change
+//   node scripts/runlocal.js law,town,friends    # these files
+//   node scripts/runlocal.js                     # carry on with the set of the last call (same --dir)
+//
+//   --dir <folder>   where results + logs go (default /tmp/lulu-runlocal)
+//   --lanes <n>      runs side by side (default cores − 1, at least 1, at most 3: one core per browser)
+//   --fresh          forget earlier results in --dir
+//   --status         print where it stands and exit
+//
+// A file that passed is not run again. A file that FAILED is run again by the next call (one re-run before blaming
+// your change: AGENTS.md §4) — so "run it, then run it once more" leaves only the real failures.
+// Why: GitHub's machines are shared by every agent (hours of queue on a busy day) and run a file ~1.2–2.5× slower
+// than this machine; three lanes here do ~300 files in 4–5 h with no queue (2026-12-17).
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawn, execFileSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const args = process.argv.slice(2);
+const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const has = k => args.includes(k);
+const DIR = path.resolve(opt("--dir") || "/tmp/lulu-runlocal");
+const LANES = Math.max(1, Math.min(+opt("--lanes") || 3, +opt("--lanes") || Math.max(1, os.cpus().length - 1)));
+const BATCH_S = 420;          // (a batch ≈ 7 min of recorded test time: results are saved that often)
+const RES = path.join(DIR, "results.json");
+
+fs.mkdirSync(DIR, { recursive: true });
+if (has("--fresh")) for (const f of fs.readdirSync(DIR)) fs.rmSync(path.join(DIR, f), { recursive: true, force: true });
+let state = { files: [], results: {} };
+try { state = JSON.parse(fs.readFileSync(RES, "utf8")); } catch (e) { /* first call */ }
+const save = () => fs.writeFileSync(RES, JSON.stringify(state, null, 1));
+
+// ── which files ──
+const all = fs.readdirSync(path.join(ROOT, "scripts", "tests3d")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
+const listArg = args.find((a, i) => !a.startsWith("--") && !["--dir", "--lanes"].includes(args[i - 1]));
+if (has("--affected")) {
+  const out = execFileSync("node", [path.join(ROOT, "scripts", "affected.js")], { cwd: ROOT, encoding: "utf8" });
+  const m = out.match(/^groups=(.*)$/m);
+  state.files = m ? m[1].split(/[;,]/).map(s => s.trim()).filter(Boolean) : [];
+  if (!state.files.length) { console.log(out.trim().split("\n")[0]); process.exit(0); }
+} else if (listArg) {
+  state.files = listArg.split(",").map(s => s.trim()).filter(Boolean);
+}
+const unknown = state.files.filter(f => !all.includes(f));
+if (unknown.length) { console.error("runlocal: no such test file(s): " + unknown.join(", ")); process.exit(2); }
+if (!state.files.length) { console.error("runlocal: nothing to run — pass --affected or a comma list of test files."); process.exit(2); }
+save();
+
+const summary = () => {
+  const R = state.results, ok = state.files.filter(f => R[f] && R[f].pass), bad = state.files.filter(f => R[f] && !R[f].pass);
+  return { ok, bad, left: state.files.filter(f => !R[f]) };
+};
+const report = () => {
+  const { ok, bad, left } = summary();
+  console.log(`runlocal: ${ok.length} passed, ${bad.length} failed, ${left.length} not run yet (of ${state.files.length}) — results in ${DIR}`);
+  for (const f of bad) console.log(`  ✗ ${f}  (${(state.results[f].fails || []).join(", ").slice(0, 300)})`);
+  return { ok, bad, left };
+};
+if (has("--status")) { report(); process.exit(0); }
+
+// ── the queue: everything without a pass (never-run first, then one re-run of the failed ones), longest first ──
+let dur = {};
+try { dur = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts", "tests3d-durations.json"), "utf8")).files || {}; } catch (e) { /* none */ }
+const sec = f => (state.results[f] && state.results[f].s) || (dur[f] && (dur[f].fast || dur[f].slow)) || 300;
+const first = summary();
+const queue = [...first.left.sort((a, b) => sec(b) - sec(a)), ...first.bad];
+if (!queue.length) { report(); process.exit(0); }
+console.log(`runlocal: ${queue.length} file(s) to run (${first.bad.length} of them a re-run of a failure) in ${Math.min(LANES, queue.length)} lane(s); ~${Math.round(queue.reduce((a, f) => a + sec(f), 0) / 1.6 / Math.min(LANES, queue.length) / 60)} min`);
+
+const nextBatch = () => { const b = []; let t = 0; while (queue.length && (b.length === 0 || t + sec(queue[0]) <= BATCH_S)) { const f = queue.shift(); b.push(f); t += sec(f); } return b; };
+let batchNo = 0, running = 0, stopped = false;
+const kids = new Set();
+function lane(i) {
+  if (stopped) return;
+  const batch = nextBatch();
+  if (!batch.length) return;
+  running++;
+  const times = path.join(DIR, `times-${process.pid}-${++batchNo}.json`);
+  const log = fs.openSync(path.join(DIR, `lane${i}.log`), "a");
+  const child = spawn("node", [path.join(ROOT, "scripts", "smoke3d.js")], {
+    cwd: ROOT, stdio: ["ignore", log, log],
+    env: { ...process.env, NODE_PATH: process.env.NODE_PATH || "/opt/node-tools/node_modules", SMOKE3D_ONLY: batch.join(","), SMOKE3D_TIMES: times },
+  });
+  kids.add(child);
+  child.on("exit", () => {
+    kids.delete(child);
+    fs.closeSync(log);
+    let got = [];
+    try { got = JSON.parse(fs.readFileSync(times, "utf8")); fs.rmSync(times, { force: true }); } catch (e) { /* the run died before it wrote its times */ }
+    for (const f of batch) {
+      const r = got.find(x => x.name === f);
+      state.results[f] = r ? { pass: !!r.pass, fails: r.fails || [], s: r.s, runs: ((state.results[f] || {}).runs || 0) + 1 }
+        : { pass: false, fails: ["the test run stopped before this file finished (see lane" + i + ".log)"], runs: ((state.results[f] || {}).runs || 0) + 1 };
+    }
+    save();
+    const { ok, bad, left } = summary();
+    console.log(`  lane ${i}: ${batch.map(f => (state.results[f].pass ? "✓" : "✗") + " " + f).join("  ")}   [${ok.length} ✓ ${bad.length} ✗ ${left.length} left]`);
+    running--;
+    lane(i);
+    if (!running) { const r = report(); process.exit(r.bad.length || r.left.length ? 1 : 0); }
+  });
+}
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { stopped = true; for (const k of kids) k.kill("SIGTERM"); });   // (the files in flight count as not finished: the next call runs them)
+for (let i = 1; i <= LANES; i++) lane(i);

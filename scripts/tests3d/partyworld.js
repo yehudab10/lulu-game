@@ -254,7 +254,15 @@ async function freeRoam(t, guests) {
   for (const p of pages) if (!await p.until(`ctx.state === "partyLobby"`, "back to the lobby", 40000)) return;
   const hp2 = await g(`ctx.party.isHost`) ? pages[0] : A;
   await hp2.game(`ctx.party._debug.start("roam")`);
-  for (const p of pages) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "roam"`, "free roam: GO", 60000)) return;
+  // (ci/friends-stage2: a group that leaves the lobby starts each player's own run AT HOME on foot — not a drive on the
+  //  highway; this test's road checks want the car on the highway: in the car, out onto the road)
+  for (const p of pages) if (!await p.until(`(ctx.state === "playing" || (ctx.state === "footRun" && ctx.foot.phase === "walk")) && ctx.party.activity.k === "roam"`, "free roam: GO", 90000)) return;
+  for (const p of pages) {
+    await p.game(`(() => { if (ctx.foot.active) { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } return true; })()`);
+    await p.until(`ctx.state === "playing"`, "free roam: in the car", 30000);
+    await p.game(`(ctx.party.place(60, 5.25, 0), true)`);
+    await p.until(`ctx.state === "playing" && !ctx.town.active`, "free roam: on the highway", 30000);
+  }
   // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town
   //  meanwhile raced it)
   for (const p of pages) await p.until(`!ctx.party.joining`, "free roam: the join settled", 30000);

@@ -90,3 +90,13 @@ LULU.npc = NPC;
 LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
 /** The look panel's 🚶‍♀️ toggle (features/looktest): new spawns are skinned or today's from now on. */
 export function setLuluLive(on) { LULU.live = !!on && !OFF; }
+
+// 🦶 (ci/lookpass5-feet) a room that knows its floor — a stair's ramp, a pit's step (def.ground) — hands it to the Lulu
+// walking in it, so her planted feet stand on it exactly (person.js › floorY); elsewhere she reads the slope from how she
+// moves. (The room module is loaded by then: no new dependency at start-up.)
+on("interior:enter", () => {
+    import("../interiors/engine.js").then(m => {
+        const r = m.current && m.current();
+        if (r && r.def && r.def.ground && r.lulu && r.lulu.look) r.lulu.groundAt = (x, z) => r.groundAt(x, z);
+    }).catch(e => console.error("[lulu] room floor", e));
+});

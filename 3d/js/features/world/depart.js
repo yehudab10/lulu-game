@@ -16,11 +16,13 @@ import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, wrapAngle } from "../../core/ctx.js";
 import { updateDriving } from "../../core/driving.js";
+import { CAMS, UPRIGHT_TOWN } from "../../core/camera.js";
 import { save3d, store, saveSoon } from "../../core/save.js";
 import { input, glyph, rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { ONEGAME } from "../onegame/switches.js";
+import { LANE } from "../town/plan.js";
 import { home, luluSpots, placeParked, peopleTick, titleShot, nearHome, homeEdge, enterHomeTown } from "./home.js";
 
 const HS = store("worldHome", { starts: 0, drives: 0, wayHint: 0 });
@@ -287,7 +289,9 @@ hook("hud", dt => {
     }
     // (at the car the walk hint is done — "Walk to your car (L) · A to hop in" stayed up at the door; ci/artpass)
     if (dist <= 3.6 && D.first && ctx.G.hint && input.device !== "touch") ctx.G.hint = null;
-    m.visible = !D.left && dist > 2.6;
+    // (lookpass6 G: never a big pink cone across the picture — hidden while the walking camera is right by it)
+    const cp = ctx.camera && ctx.camera.position, mx = car ? car.x : P.x, mz = car ? car.z : P.z;
+    m.visible = !D.left && dist > 2.6 && !(cp && Math.hypot(cp.x - mx, cp.z - mz) < 3.6);
     if (m.visible) m.position.set(car ? car.x : P.x, 2.3 + Math.sin(ctx.time * 3.2) * 0.18, car ? car.z : P.z), m.rotation.y += dt * 1.6;
     // moved yet? if she just stands there a while, Ima says something (once)
     if (input.moveX * input.moveX + input.moveY * input.moveY > 0.04) { D.moved = true; D.walkT = (D.walkT || 0) + dt; }
@@ -308,11 +312,125 @@ hook("hud", dt => {
 // road this state frames her from the lawn side, along the road — which IS the chase cam's view once she turns
 // onto the street, so the hand-over to "playing" doesn't move the picture.
 const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new THREE.Vector3(), w: new THREE.Vector3(), f: new THREE.Vector3() };
+
+// ── THE FIRST PULL-OUT IS DRAWN (ci/lookpass6-drive; the coordinator, 2026-12-16) ──
+// A brand-new player's first instinct is to hold GAS — and the car waits nose-out, so GAS went straight across the
+// street into the house opposite (a heart, a red flash, then a scene: lookpass6 item 2). The FIRST time she drives off
+// from home in town the car eases out on its own along a drawn curve (a cubic from the driveway onto her lane, heading
+// down the street toward the way out), at a walking pace, and hands her the wheel IN the lane, lined up, rolling.
+// Physics stays real (a steered ctl on updateDriving — the wheels turn, the camera is the pull-out's own); damage can't
+// happen here anyway (core: only "playing" takes hearts). Every later pull-out is hers as before. `?pullout=0` = off.
+export const PULL = { ahead: 15, speed: 4.2, ramp: 1.1, look: 3.4, steerK: 2.8, hand: 1.2, lined: 0.14, laneTol: 0.7, maxT: 9, N: 24 };
+const PA = { on: false, done: false, i: 0, total: 0, dir: 1, lane: 0, he: 0, xs: new Float32Array(PULL.N + 1), zs: new Float32Array(PULL.N + 1), len: new Float32Array(PULL.N + 1),
+    n: {}, e: {}, ctl: { steer: 0, throttle: 0, brake: 0, handbrake: false, analog: true }, at: 0, endD: 0 };
+const PULL_OFF = /[?&]pullout=0/.test(location.search);
+function planPullOut() {
+    const car = ctx.car, road = ctx.world.road;
+    const n = road.nearest(car.pos.x, car.pos.z, car.s, PA.n);
+    const rfx = Math.sin(n.h), rfz = Math.cos(n.h);
+    let w = null;
+    try { w = ctx.town && ctx.town.wayOut ? ctx.town.wayOut() : null; } catch (e) { w = null; }
+    PA.dir = w ? ((w.x - car.pos.x) * rfx + (w.z - car.pos.z) * rfz >= 0 ? 1 : -1) : (Math.sin(car.h) * rfx + Math.cos(car.h) * rfz >= 0 ? 1 : -1);
+    PA.lane = PA.dir * LANE;
+    PA.s0 = n.s; PA.side = n.d >= 0 ? 1 : -1;
+    const e = road.point(n.s + PA.dir * PULL.ahead, PA.lane, PA.e);
+    PA.he = wrapAngle(n.h + (PA.dir < 0 ? Math.PI : 0));
+    const x0 = car.pos.x, z0 = car.pos.z, x3 = e.x, z3 = e.z;
+    const k = Math.hypot(x3 - x0, z3 - z0) * 0.42;
+    const x1 = x0 + Math.sin(car.h) * k, z1 = z0 + Math.cos(car.h) * k;
+    const x2 = x3 - Math.sin(PA.he) * k, z2 = z3 - Math.cos(PA.he) * k;
+    let L = 0;
+    for (let i = 0; i <= PULL.N; i++) {
+        const t = i / PULL.N, u = 1 - t;
+        const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+        PA.xs[i] = a * x0 + b * x1 + c * x2 + d * x3; PA.zs[i] = a * z0 + b * z1 + c * z2 + d * z3;
+        if (i) L += Math.hypot(PA.xs[i] - PA.xs[i - 1], PA.zs[i] - PA.zs[i - 1]);
+        PA.len[i] = L;
+    }
+    PA.total = L; PA.i = 0; PA.on = true; PA.done = false; PA.at = 0;
+}
+/** One frame of the drawn pull-out: the ctl that keeps her on the curve (no allocations). */
+function pullCtl() {
+    const car = ctx.car;
+    // (progress: the nearest sample, searched a few ahead of the last — the curve only ever moves forward)
+    let bi = PA.i, bd = 1e9;
+    for (let i = PA.i, m = Math.min(PULL.N, PA.i + 5); i <= m; i++) {
+        const dd = (PA.xs[i] - car.pos.x) ** 2 + (PA.zs[i] - car.pos.z) ** 2;
+        if (dd < bd) { bd = dd; bi = i; }
+    }
+    PA.i = bi;
+    PA.at = PA.len[bi];
+    // the point PULL.look metres further along (past the end: straight on along the lane)
+    const want = PA.at + PULL.look;
+    let tx, tz;
+    if (want >= PA.total) { const over = want - PA.total; tx = PA.xs[PULL.N] + Math.sin(PA.he) * over; tz = PA.zs[PULL.N] + Math.cos(PA.he) * over; }
+    else {
+        let j = bi; while (j < PULL.N && PA.len[j + 1] < want) j++;
+        const seg = PA.len[j + 1] - PA.len[j] || 1, f = (want - PA.len[j]) / seg;
+        tx = PA.xs[j] + (PA.xs[j + 1] - PA.xs[j]) * f; tz = PA.zs[j] + (PA.zs[j + 1] - PA.zs[j]) * f;
+    }
+    const diff = wrapAngle(Math.atan2(tx - car.pos.x, tz - car.pos.z) - car.h);
+    const target = PULL.speed * Math.min(1, ctx.stateT / PULL.ramp);
+    const c = PA.ctl, sp = car.speed;
+    c.steer = Math.max(-1, Math.min(1, -diff * PULL.steerK));
+    c.throttle = sp < target ? 0.45 : 0;
+    c.brake = sp > target + 1.2 ? 0.3 : 0;
+    c.handbrake = false;
+    return c;
+}
+/** Handed over yet? In the lane, lined up with the street, near the curve's end. */
+function pullDone() {
+    const car = ctx.car;
+    PA.endD = Math.abs(car.d - PA.lane);
+    return PA.at >= PA.total - PULL.hand && Math.abs(wrapAngle(car.h - PA.he)) < PULL.lined * 2.5 && PA.endD < PULL.laneTol * 1.6
+        || PA.at >= PA.total - 0.2 || ctx.stateT > PULL.maxT;
+}
+/** The pull-out camera: k0 / h0 = the chase cam's distance / height share at the driveway (eased to 1 by the curve's end),
+ *  ease = how fast the lens follows its pose (1/s). */
+export const PULLCAM = { k0: 0.6, k0Up: 0.95, h0: 0.66, ease: 6, easeIn: 2.2, inT: 1.2 };      // (k0Up: upright — a narrow picture: further back, or her car beside the lens ran off its edge; camfix)
+function pullCamPose(portrait, dt) {
+    const car = ctx.car, S = ctx.cam && ctx.cam.state, cfg = CAMS[S && CAMS[S.mode] && !CAMS[S.mode].fp ? S.mode : 0];
+    const U = portrait ? UPRIGHT_TOWN : null, sp = car.speed;
+    const f = PA.total > 0 ? Math.min(1, PA.at / PA.total) : 1, u = f * f * (3 - 2 * f);
+    const k0 = portrait ? PULLCAM.k0Up : PULLCAM.k0, k = k0 + (1 - k0) * u, hk = PULLCAM.h0 + (1 - PULLCAM.h0) * u;
+    const Y = PA.he, fx = Math.sin(Y), fz = Math.cos(Y);
+    let dist = (cfg.dist * (U ? U.dist : 1) + Math.min(sp, 45) * 0.025) * k;
+    const height = cfg.height * (U ? U.height : 1) * hk;
+    // (the town's walls — a neighbour's house beside the driveway: the lens comes in on this side, like the chase cam)
+    const clip = ctx.cam && ctx.cam.carClip;
+    if (clip) { try { PO.f.set(car.pos.x, 1.4, car.pos.z); const hz = Math.hypot(dist, height - 1.4) || 1, r = clip(PO.f, -fx * dist / hz, (height - 1.4) / hz, -fz * dist / hz, hz); const lim = r == null ? hz : typeof r === "number" ? r : r.d; if (lim < hz) dist *= Math.max(0.35, lim / hz); } catch (e) { /* no clip */ } }
+    PO.v.set(car.pos.x - fx * dist, height, car.pos.z - fz * dist);
+    const ahead = (U ? U.ahead : 4) * u;      // (at the driveway it looks AT her car — leading down the street pushed it off the side)
+    PO.w.set(car.pos.x + fx * ahead, cfg.look + (U ? U.look : 0), car.pos.z + fz * ahead);
+    PO.fov = cfg.fov + Math.min(sp, 50) * 0.3 + (U ? U.fov : 0);
+}
+/** Test / debug: the drawn pull-out. */
+export const pullInfo = () => ({ on: PA.on, done: PA.done, at: PA.at, total: PA.total, dir: PA.dir, lane: PA.lane, he: PA.he, endD: PA.endD });
+
 registerState("worldPullOut", {
     hud: true, touch: true, pausable: true, driving: true,
-    enter() { PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true; },
+    enter() {
+        PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true;
+        PA.on = false;
+        if (!PULL_OFF && home.site === "town" && !HS.drives && ctx.town && ctx.town.active) {
+            planPullOut();
+            // (no cut: glide on from wherever the get-in shot left the lens)
+            PO.snap = false; PO.pos.copy(ctx.camera.position); PO.look.set(ctx.car.pos.x, 1.0, ctx.car.pos.z);
+        }
+    },
     exit() { if (PO.hint && ctx.G && ctx.G.hint === PO.hint) ctx.G.hint = null; PO.hint = null; if (PO.coach) { PO.coach = false; coachOff("gas"); } },
     update(dt, P) {
+        if (PA.on && !PA.done) {
+            updateDriving(dt, P, true, pullCtl());
+            if (!pullDone()) return;
+            PA.done = true;
+            emit("world:pulledOut", { first: true });
+            // (the lens is already where the chase cam puts it: hand it over as it is — no blend, no jump)
+            const st = ctx.cam && ctx.cam.state;
+            if (st) { st.yaw = PA.he; st.pos.copy(ctx.camera.position); st.snap = false; }
+            setState("playing");
+            return;
+        }
         updateDriving(dt, P, true);
         const car = ctx.car, rh = ctx.world.road.at(car.s).h;
         // (sitting still in the driveway: the one thing to do — a first-time player sat at 0 MPH with nothing on screen
@@ -344,6 +462,24 @@ registerState("worldPullOut", {
         const al = Math.abs(wrapAngle(car.h - rh));
         PO.yaw += wrapAngle((al < 1.2 ? car.h : rh) - PO.yaw) * Math.min(1, dt * (al < 1.2 ? 3 : 6));
         const portrait = cam.aspect < 1;
+        if (PA.on && !PA.done) {
+            // the drawn pull-out's camera (the coordinator, 2026-12-16: "a chase-style swing … the car big, no jump at the
+            // hand-over"): the chase cam's own pose, looking down the street the way she'll go — so at the driveway it sits
+            // BESIDE her car, close (her car big in the picture), and as she turns into the lane the car comes round in front
+            // of it while it eases back to the chase cam's distance + height: when she gets the wheel, it IS the chase cam
+            pullCamPose(portrait, dt);
+            if (PO.snap) { PO.pos.copy(PO.v); PO.look.copy(PO.w); PO.snap = false; }
+            // (out of the get-in shot: a slower glide for the first moment, then it holds the pose tight)
+            const e = ctx.stateT < PULLCAM.inT ? PULLCAM.easeIn + (PULLCAM.ease - PULLCAM.easeIn) * (ctx.stateT / PULLCAM.inT) : PULLCAM.ease;
+            PO.pos.lerp(PO.v, Math.min(1, dt * e));
+            PO.look.lerp(PO.w, Math.min(1, dt * e * 1.6));
+            cam.position.copy(PO.pos);
+            cam.lookAt(PO.look);
+            cam.fov += (PO.fov - cam.fov) * Math.min(1, dt * 3);
+            cam.updateProjectionMatrix();
+            if (ctx.cam) { ctx.cam.state.pos.copy(cam.position); ctx.cam.state.yaw = PA.he; }
+            return true;
+        }
         if (home.site === "town") {
             // a town lot (neighbours' houses either side, the porch roof behind): from out by the kerb, looking back at her
             // car, the house and Ima in the doorway as she pulls out — then the chase cam glides in once she's on the street

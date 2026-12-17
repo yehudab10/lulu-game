@@ -20,6 +20,10 @@ export const NOTES = [
     { id: "friends-games-in-the-world", date: "2026-12-17", kind: "big", emoji: "🏁", title: "Friend games where you are",
         text: "Race, road trip, gelt dash and cop tag now start where you are. When it's over you carry on: same hearts, same coins, no lobby." },
     // ── 2026-12-16 ──
+    { id: "lookpass5-motion", date: "2026-12-16", kind: "small", emoji: "👟", title: "Lulu moves like a star",
+        text: "Her feet stay put on the floor and the stairs, she turns and lands smoothly, and stepping into a shop opens on the whole room." },
+    { id: "lookpass6-first-ride", date: "2026-12-16", kind: "small", emoji: "🚗", title: "A smoother first ride",
+        text: "Your first drive eases out of the driveway into your lane, hints sit on the buttons, and the phone and camera look like real apps." },
     { id: "careers-shmooze", date: "2026-12-16", kind: "small", emoji: "📰", title: "Write for the Shmooze",
         text: "Yenta Kvetchman's newsroom is hiring. Pass the headline test, knock on doors for the scoop, and see your story in the group chat." },
     { id: "careers-advisor", date: "2026-12-16", kind: "big", emoji: "🧑‍💼", title: "The mayor's advisor",
