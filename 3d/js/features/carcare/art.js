@@ -21,6 +21,10 @@ const D = {
     sponge: ["#ffd84a", "#43c463", "#e0ad1f", `<path class="a" d="M3.2 10.6c0-1.6 1.2-2.8 2.8-2.8h11.6c1.6 0 2.8 1.2 2.8 2.8v4H3.2z"/><path class="b" d="M3.2 14.6h17.2v2.2c0 1.5-1.2 2.6-2.7 2.6H5.9c-1.5 0-2.7-1.1-2.7-2.6z"/>
       <g class="c" style="stroke:none"><ellipse cx="7" cy="11.2" rx="1.1" ry=".8"/><ellipse cx="11.4" cy="12.6" rx="1.3" ry=".9"/><ellipse cx="15.8" cy="10.8" rx=".9" ry=".7"/><ellipse cx="17.4" cy="13" rx=".7" ry=".5"/><ellipse cx="9.2" cy="9.4" rx=".6" ry=".45"/></g>
       <circle cx="16.8" cy="4.6" r="2.6" style="fill:#e3f6ff"/><path class="h" style="opacity:.95" d="M15.4 4a1.6 1.6 0 0 1 1.2-1.1l.2.8a.8.8 0 0 0-.6.5z"/><circle cx="20.6" cy="6.2" r="1.4" style="fill:#e3f6ff"/><path class="h" d="M5 9.2h4.4l-.5 1H5z"/>`],
+    gossip: ["#fff3dc", "#8a5230", "#ff4f9a", `<path class="n" d="M17.4 11.4h1.4a2.4 2.4 0 0 1 0 4.8h-1.6" style="stroke-width:1.8"/><path class="a" d="M4 10.2h13.6v5.6c0 3-2.4 5.4-5.4 5.4H9.4c-3 0-5.4-2.4-5.4-5.4z"/>
+      <path class="b" d="M5.2 11.4h11.2v1.4H5.2z" style="stroke:none"/><path class="h" d="M6 14h1.2v3.6H6z"/>
+      <path class="c" d="M12.6 2.4h8.2a1.6 1.6 0 0 1 1.6 1.6v3.6a1.6 1.6 0 0 1-1.6 1.6h-4.4l-2.4 1.8V9.2h-1.4A1.6 1.6 0 0 1 11 7.6V4a1.6 1.6 0 0 1 1.6-1.6z"/>
+      <circle cx="14.4" cy="5.8" r=".8" style="fill:#fff;stroke:none"/><circle cx="16.8" cy="5.8" r=".8" style="fill:#fff;stroke:none"/><circle cx="19.2" cy="5.8" r=".8" style="fill:#fff;stroke:none"/>`],
     hammer: ["#c9c1cf", "#c9844a", 0, `<g transform="rotate(-38 12 12)"><rect class="b" x="10.7" y="8.6" width="2.8" height="13" rx="1.3"/><path class="a" d="M4.6 3.4h11.2a1.6 1.6 0 0 1 1.6 1.6v3a1.6 1.6 0 0 1-1.6 1.6H4.6L2.8 7.4V5.6z"/><path class="h" d="M5.6 4.6h8.6v1H5.6z"/></g>
       <path class="n" d="M17.6 16.6l2.6.6M15.8 19l1.2 2.2M19.4 13.6l2.2-.6" style="stroke-width:1.6"/>`],
     toolbox: ["#ff4b4b", "#c9c1cf", "#ffc62b", `<path class="n" d="M8.4 8.2V6a1.4 1.4 0 0 1 1.4-1.4h4.4A1.4 1.4 0 0 1 15.6 6v2.2" style="stroke-width:2"/><rect class="a" x="2.6" y="8.2" width="18.8" height="12" rx="2.2"/>
@@ -74,6 +78,21 @@ css("carcare-meter", `
   .cc-meter .cc-segs i { width: 10px; height: 9px; } .cc-meter .cc-bar { width: 54px; } .cc-meter .cc-lab { font-size: 10px; } .cc-meter .cc-st { font-size: 11px; padding: 1px 7px; } }
 @media (max-width: 360px) { .cc-meter .cc-lab { display: none; } }
 body.tv .cc-meter .cc-car { width: 48px; height: 36px; } body.tv .cc-meter .cc-car .ic { width: 36px; height: 36px; } body.tv .cc-meter .cc-lab, body.tv .cc-meter .cc-st { font-size: 16px; }
+/* (sideways — a short screen: the shared buy card is a full-width box; a car-care card has 1–3 tiles, so it HUGS them: the
+   picture column + one column per tile, centred; its tiles a touch bigger) */
+@media (max-height: 520px) and (min-width: 561px) {
+  .card.decor-card.shops-card.cc-card { width: auto; max-width: min(820px, calc(100vw - 24px)); }
+  .cc-card .sp-main { grid-template-columns: 124px auto; justify-content: center; }
+  .cc-card .sp-hero { width: 118px; height: 84px; }
+  .shops-card.cc-card .sp-main > .dp-row { grid-template-columns: repeat(var(--cc-n, 3), 112px); gap: 8px; }
+  .shops-card.cc-card .dp-opt { min-height: 82px; }
+  .cc-card .cc-meter { min-width: 0; }
+  .card.decor-card.shops-card.cc-card .menu .btn { min-width: 200px; }
+}
+@media (max-height: 400px) and (min-width: 561px) {
+  .cc-card .sp-main { grid-template-columns: 100px auto; } .cc-card .sp-hero { width: 96px; height: 64px; }
+  .shops-card.cc-card .sp-main > .dp-row { grid-template-columns: repeat(var(--cc-n, 3), 100px); gap: 6px; } .shops-card.cc-card .dp-opt { min-height: 66px; }
+}
 body.tv .cc-meter .cc-segs i { width: 20px; height: 14px; } body.tv .cc-meter .cc-bar { width: 120px; height: 14px; }
 `);
 const DENT = `<svg class="cc-dent" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="#cfc6d4" stroke="${INK}" stroke-width="1.4"/><path d="M4.6 9.4c1.2-1.8 5.6-1.8 6.8 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg>`;

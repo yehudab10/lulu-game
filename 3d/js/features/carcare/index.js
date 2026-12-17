@@ -300,7 +300,9 @@ function withCard(spec) {
         abort() { if (cardOpen()) closeCard(true); },
     });
     if (!ok) return false;
-    openCard(spec);
+    const el = openCard(spec);
+    // (lookpass7: sideways the card hugs its tiles — carcare/art.js .cc-card — instead of a full-width box half empty)
+    if (el) { el.classList.add("cc-card"); el.style.setProperty("--cc-n", String(spec.tiles.length)); }
     return true;
 }
 const served = (kind, key, id, price) => { emit("carcare:service", { kind, key, id, price }); log("service", { kind, key, id, price }); };

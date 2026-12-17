@@ -57,7 +57,8 @@ module.exports = {
       const h = c.querySelector(".sp-hero"), hr = h && h.getBoundingClientRect(), pic = h && h.querySelector("svg, img");
       const words = (c.querySelector(".sp-head") || {}).textContent || "";
       const tilesSvg = [...c.querySelectorAll(".dp-opt > i")].filter(i => i.querySelector("svg, img")).length;
-      return { on: r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1, over: c.scrollWidth - c.clientWidth, small, cut, emo: [...new Set(emo)],
+      const tr = Math.max(...[...c.querySelectorAll(".dp-opt")].map(e => e.getBoundingClientRect().right)), slack = Math.round(r.right - tr);
+      return { slack, cw: +(r.width / W).toFixed(2), on: r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1, over: c.scrollWidth - c.clientWidth, small, cut, emo: [...new Set(emo)],
         hero: hr ? [Math.round(hr.width), Math.round(hr.height)] : null, heroPic: pic ? pic.tagName.toLowerCase() : null, tiles: names.length, tilesSvg,
         meter: !!c.querySelector(".cc-meter"), headWords: words.trim().split(/\\s+/).filter(Boolean).length,
         desc: dd ? dd.textContent.trim().split(/\\s+/).filter(Boolean).length : 0 }; })()`);
@@ -74,6 +75,7 @@ module.exports = {
           !!q && !q.emo.length && q.tilesSvg === q.tiles && q.heroPic === "svg");
         t.check(`${label} ${w}×${h}: the car's state is a drawn meter + a few words, the line short (${JSON.stringify(q && { meter: q.meter, head: q.headWords, desc: q.desc })})`,
           !!q && q.meter && q.headWords <= 8 && q.desc <= 16);
+        if (w > h) t.check(`${label} ${w}×${h}: sideways the card hugs its tiles — no wide empty box (${JSON.stringify(q && { slack: q.slack, cw: q.cw })})`, !!q && q.slack <= 48);
         await t.shot(`${label}-${w}x${h}`);
       }
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
@@ -123,6 +125,12 @@ module.exports = {
     {
       const f = await atShop("24 HR GAS & GOSSIP", false);
       if (t.check("at Gas & Gossip", !!f)) {
+        await t.frames(6);
+        const pr = await t.L(`(() => { const p = document.querySelector("#hud .prompt"); if (!p) return null; let emo = []; const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
+          while ((n = tw.nextNode())) { const e = n.parentElement; if (!e || e.closest(".vh, .ic-vh, svg")) continue; const m = n.textContent.match(/\\p{Extended_Pictographic}/gu); if (m) emo.push(...m); }
+          return { pic: !!p.querySelector("svg.ic-gossip"), emo, text: p.textContent.trim().slice(0, 40) }; })()`);
+        t.check(`gossip: the ✋ prompt shows the stand's drawn picture, no emoji (${JSON.stringify(pr)})`, !!pr && pr.pic && !pr.emo.filter(e => e !== "✋").length);
+        await t.shot("gossip-prompt-390x844");
         for (const [w, h] of SIZES) {
           await t.page.setViewportSize({ width: w, height: h }); await t.frames(4);
           await g(`(${D}.SAVE.told = "", true)`);

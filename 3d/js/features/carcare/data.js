@@ -56,7 +56,7 @@ export const SHOPS = {
     "BUMPER TO BUMPER BODY SHOP": { kind: "body", emoji: "🔧", art: "hammer", who: ["npcMan", "Big Mottel", { Top: "#455A64", Bottom: "#212121" }], hours: "0-4 7-23; 5 7-13; 6 20-23" },
     "TIRE-D OF IT TIRES": { kind: "tires", emoji: "🔧", art: "tire-all", who: ["npcMan", "Yossi Tread", { Top: "#F9A825", Bottom: "#3E2723" }], hours: "0-4 7-23; 5 7-13; 6 20-23" },
     "CONEY ISLAND AVE MUFFLER": { kind: "muffler", emoji: "🔊", art: "pipe-loud", who: ["npcMan", "Shaya", { Top: "#B71C1C", Bottom: "#212121" }], hours: "0-4 8-23; 5 8-13; 6 20-23" },
-    "24 HR GAS & GOSSIP": { kind: "gossip", emoji: "⛽", art: "coffee", who: ["npcWoman", "Bracha", { Top: "#6A1B9A", Bottom: "#424242" }], hours: "0-6 0-24" },
+    "24 HR GAS & GOSSIP": { kind: "gossip", emoji: "⛽", art: "gossip", who: ["npcWoman", "Bracha", { Top: "#6A1B9A", Bottom: "#424242" }], hours: "0-6 0-24" },
 };
 
 export const L = {
