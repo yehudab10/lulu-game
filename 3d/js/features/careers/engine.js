@@ -14,7 +14,7 @@ import { chargeWeight } from "../law/rules.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { PROGRAMMES } from "./kollege/data.js";
-import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, L } from "./data.js";
+import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
 
 export const ID = "careers";
 /** Test knobs: clock (ms) pins "now"; shabbos / abroad force the gates; sting: true/false decides I.A.'s envelope. */
@@ -26,6 +26,9 @@ export const now = () => (K.clock != null ? K.clock : Date.now());
 /** INDOOR shifts (a role with `indoor: true`: the clerk at her window): role id → async fn(rt, role, opts) that runs the
  *  whole shift inside the room (clerkshift.js). The street's clock, beacon and doors have no part in it. */
 export const INDOOR = {};
+/** A role's ENDING asked at its desk before anything else (the guru's State Attorney letter): role id → async fn(rt, role,
+ *  rec, o) → true = handled (back to the desk's menu), false = carry on as usual. */
+export const ENDINGS = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
@@ -42,7 +45,9 @@ const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.
 export const live = (n = 1) => !!SWITCH[typeof n === "number" ? "s" + n : n] && ctx.enabled(ID) && !dina();
 /** Any stage on? (the save, 📱 Your work, what careers tells others) */
 export const anyLive = () => Object.keys(SWITCH).some(k => SWITCH[k]) && ctx.enabled(ID) && !dina();
-const roleLive = id => { const r = ROLES[id]; return !!r && live(r.stage || 1); };
+/** THE 18+ SWITCH as careers reads it (`K.force.adult` for tests: ctx.adult itself can't be turned off in a page). */
+export const adultNow = () => (K.force.adult != null ? !!K.force.adult : !!ctx.adult);
+const roleLive = id => { const r = ROLES[id]; return !!r && live(r.stage || 1) && (!r.adult || adultNow()); };      // (an 18+ role — the guru — only where THE 18+ SWITCH is on)
 const log = (ev, d = {}) => { K.log.push(Object.assign({ ev, at: now() }, d)); if (K.log.length > 120) K.log.shift(); };
 
 // ── the save ──
@@ -117,7 +122,7 @@ const shabbosNow = () => {
     return !!(d && (d.shabbos || d.yomtov));
 };
 const abroad = () => (K.force.abroad != null ? !!K.force.abroad : !!(ctx.region && ctx.region.abroad));
-const chasing = () => !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive));
+const chasing = () => (K.force.chase != null ? !!K.force.chase : !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)));
 export function env() {
     return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown(),
         busy: !!(ctx.hustle && ctx.hustle.job) || !!(ctx.earnShifts && ctx.earnShifts.cur) };
@@ -223,6 +228,21 @@ export function startShift(id, seed = null) {
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
     if (!r.quietIn) H.toast(`${r.icon} ${sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
+    internalAffairs(id, sd);
+    return true;
+}
+/** THE CORRUPT COP (plan §4.6): a public role's shift while she's also in an outlaw role (the family) — Internal Affairs
+ *  looks, 1 in IA_ODDS a shift (seeded by the shift: a reload never re-rolls). Caught = fired from the public job + law's
+ *  RACKETEERING on file. The family doesn't mind. */
+function internalAffairs(id, seed) {
+    const r = ROLES[id], s = S();
+    if (!r.public || !Object.keys(s.roles).some(k => ROLES[k] && ROLES[k].outlaw && roleLive(k))) return false;
+    const hit = K.force.ia != null ? !!K.force.ia : R.rng((seed ^ 0x1b873593) >>> 0)() < 1 / IA_ODDS;
+    log("ia", { role: id, hit });
+    if (!hit) return false;
+    if (!K.quiet) say("🕵️ Internal Affairs", "We've seen the tracksuit. We've seen the herring shop. Badge on the desk.").catch(() => {});
+    if (ctx.law && ctx.law.addWarrant) try { ctx.law.addWarrant(["RACKETEERING (CARTOON)"]); } catch (e) { /* */ }
+    strike(id, STRIKES.ia, "ia");
     return true;
 }
 /** Where the current call (or the clock-out) is: { x, z, label, door } | null. Doors are seeded by the shift + call. */
@@ -234,7 +254,7 @@ export function target() {
     let t = null;
     if (sh.back || sh.i >= sh.calls.length) t = home ? { x: home.x, z: home.z, label: `back to the ${r.home.place}`, home: true } : null;
     else {
-        const doors = ctx.homes && ctx.homes.doors ? ctx.homes.doors().slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) : [];
+        const doors = (r.doors === "shops" ? shopDoors() : ctx.homes && ctx.homes.doors ? ctx.homes.doors().slice() : []).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
         const from = home || herPos() || { x: 0, z: 0 };
         let c = doors.filter(d => { const m = Math.hypot(d.ap.x - from.x, d.ap.z - from.z); return m >= CALL.far[0] && m <= CALL.far[1]; });
         if (!c.length) c = doors;
@@ -243,14 +263,28 @@ export function target() {
         if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
         const d = pickAt(c, sh.leg);
         const call = callDef(sh);
-        if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
+        if (d && d.shop) t = { x: d.ap.x, z: d.ap.z, label: d.shop, fam: d.shop, name: d.who || "the owner", shop: d.id, doorPt: d.at };
+        else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
         if (t && call && call.at === "corner") t.label = `near ${t.label}`;
     }
     K.tgt = t ? Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, t) : null;
     return K.tgt;
 }
-const homeSpot = r => (inTown() && ctx.town.spot ? ctx.town.spot(r.home.spot) : null);
+const homeSpot = r => { if (!inTown()) return null; if (r.home.at) { try { return r.home.at(); } catch (e) { return null; } } return ctx.town.spot ? ctx.town.spot(r.home.spot) : null; };
+/** The town's shop doors as call targets (a role with `doors: "shops"`): open or closed one-joke shops — never a claimed,
+ *  leased or kept front — the spot to stand 1.6 m out on the pavement, the shopkeeper's first name for the lines. */
+function shopDoors() {
+    const SF = ctx.storefronts;
+    if (!SF || !SF.fronts) return [];
+    const tc = s => String(s || "").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    return SF.fronts().filter(f => f.door && f.list !== "landmark" && (f.state === "open" || f.state === "closed")).map(f => {
+        const row = (SF.debug && SF.debug.row && SF.debug.row(f)) || {}, nx = f.nx || 0, nz = f.nz || 0, n = Math.hypot(nx, nz) || 0;
+        const ap = n ? { x: f.door.x + (nx / n) * 1.6, z: f.door.z + (nz / n) * 1.6 } : { x: f.door.x, z: f.door.z };
+        const who = row.who && row.who.name ? String(row.who.name).replace(/^the /, "The ") : "the owner";
+        return { id: "shop:" + f.id, shop: tc(f.name), who, ap, at: { x: f.door.x, z: f.door.z } };
+    });
+}
 const callDef = sh => { const r = ROLES[sh.role], c = sh.calls[sh.i]; return c ? r.calls.find(x => x.id === c.id) || null : null; };
 /** Clock out / walk off / the shift ends → what was paid. why: "done" | "late" | "walked" | "town" | "chase" | "arrested" | "quit" | "fired" | "abroad" | "shabbos" */
 export function endShift(why = "walked") {
@@ -347,6 +381,8 @@ export async function runCall() {
         staged("picked", def, o, 0);
         if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say), stageOpts());
         react(o.fact, def.id);
+        street(o, c);
+        if (o.story) emit("careers:story", { role: sh.role, story: o.story, q: o.q, call: def.id });
         if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
         if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }
@@ -373,6 +409,15 @@ function finishCall(sh, q) {
     if (!sh.back && r.radio && !K.quiet) H.toast(r.radio[sh.i % r.radio.length], "", { key: "careers:radio" });
     if (sh.back) H.toast(`${r.icon} That's all the calls. Back to the ${r.home.place} to clock out.`, "", { key: "careers:radio" });
     return q;
+}
+/** An outlaw's pick on the street (the family's round): the HEAT it adds (underworld's) and, for a heavy hand, the
+ *  shopkeeper calling the cops (`risk`, seeded per call: a reload never re-rolls) → law's own warrant + chase. */
+function street(o, c) {
+    if (o.heat && ctx.underworld && ctx.underworld.addHeat) try { ctx.underworld.addHeat(o.heat, "careers"); } catch (e) { /* */ }
+    if (!o.risk || !o.charge) return;
+    const call = K.force.risk != null ? !!K.force.risk : R.rng((c.pick ^ 0x2545f491) >>> 0)() < o.risk;
+    log("risk", { call, charge: o.charge });
+    if (call && ctx.law && ctx.law.addWarrant) try { ctx.law.addWarrant([o.charge]); } catch (e) { /* */ }
 }
 const react = (f, id) => { if (f && ctx.react && ctx.react.did) try { ctx.react.did("careers:" + id, { [f[1]]: 1 }, [], f[0]); } catch (e) { /* */ } };
 /** The envelope (plan §6.1): coins inside the cap; I.A.'s sting (1 in ENVELOPE.sting) = fired + BRIBERY on file. → fired? */
@@ -419,7 +464,10 @@ hook("hud", dt => {
     if (abroad()) return void endShift("abroad");
     if (shabbosNow()) return void endShift("shabbos");
     if (!playing) { clearChip(); return; }                        // (inside a building, a cutscene: the clock waits)
-    if (chasing()) { strike(sh.role, STRIKES.seen, "seen"); if (S().shift) endShift("chase"); return; }
+    if (chasing()) {
+        if (ROLES[sh.role].outlaw) { if (!K.quiet && ROLES[sh.role].L.caught) H.toast(`${ROLES[sh.role].icon} ${ROLES[sh.role].L.caught}`, "", { key: "careers", prio: 3 }); endShift("chase"); return; }
+        strike(sh.role, STRIKES.seen, "seen"); if (S().shift) endShift("chase"); return;
+    }
     if (!inTown() || (sh.town && townId() !== sh.town)) { K.out += dt; if (K.out > 2) { K.out = 0; endShift("town"); } return; }
     K.out = 0;
     const def = ctx.states[st];
@@ -445,7 +493,8 @@ hook("hud", dt => {
 // walking into her role's own building with every call done = clocking out there
 on("interior:enter", e => {
     const sh = S().shift;
-    if (sh && sh.back && e && e.id === ROLES[sh.role].home.room) endShift("done");
+    const hm = sh && ROLES[sh.role].home;
+    if (sh && sh.back && e && e.id === hm.room && (!hm.when || hm.when())) endShift("done");
 });
 
 // ── the law (plan §4.5): arrested in a public role = suspended; a conviction for a heavy charge = a strike ──
@@ -464,7 +513,8 @@ on("law:verdict", e => {
     s.conv = now(); dirty();
     let w = 0;
     for (const c of e.charges || []) { try { w = Math.max(w, chargeWeight(c) || 0); } catch (err) { /* */ } }
-    if (w >= STRIKES.heavy) for (const id of Object.keys(s.roles)) strike(id, STRIKES.convicted, "convicted");
+    // (an outlaw role — the family — keeps her: she "didn't talk"; every other role takes the strike)
+    if (w >= STRIKES.heavy) for (const id of Object.keys(s.roles)) if (!(ROLES[id] && ROLES[id].outlaw)) strike(id, STRIKES.convicted, "convicted");
 });
 
 // ── what careers tells others (plan §5) ──

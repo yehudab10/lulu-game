@@ -460,7 +460,7 @@ on("boot", () => {
 
 ctx.storefronts = {
     /** The town's fronts: [{ id, i, list, name, sub, st, state (live), x, z, door }] (world). */
-    fronts: () => F.list.map(f => ({ id: f.id, i: f.i, list: f.list, name: f.name, sub: f.sub, st: f.st, state: stateOf(f), door: f.door ? { x: f.door.x, z: f.door.z } : null, facade: !!f.facade, landmark: f.landmark || null })),
+    fronts: () => F.list.map(f => ({ id: f.id, i: f.i, list: f.list, name: f.name, sub: f.sub, st: f.st, state: stateOf(f), door: f.door ? { x: f.door.x, z: f.door.z } : null, nx: f.nx, nz: f.nz, facade: !!f.facade, landmark: f.landmark || null })),
     stateOf: f => stateOf(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     enter: f => enter(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     directory, leasable, reservedFor, claim, release,

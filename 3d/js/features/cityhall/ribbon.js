@@ -17,6 +17,8 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
 const C = { next: K.firstAfter, n: 0, log: [] };
 export const RB = C;
+/** Another feature may choose what HER next ribbon cutting opens (careers' advisor): RB.pick = (town, list) → an item of list | null. Her own world only. */
+C.pick = null;
 function log(ev, d = {}) { C.log.push(Object.assign({ ev, t: +ctx.time.toFixed(2) }, d)); if (C.log.length > 60) C.log.shift(); }
 
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun");
@@ -69,6 +71,7 @@ export function startRibbon(at = null, opts = {}) {
         st = n.street;
         if (!st) return false;
         it = list[(S.ribbons + C.n) % list.length];
+        try { const w = RB.pick && RB.pick(town, list); if (w) it = w; } catch (e) { /* */ }      // (careers' advisor: the ribbon she picked for him this week)
         // up the sidewalk she's walking, near–far m ahead (whichever way along is longer); in the middle of a block
         const along = n.s - st.base, dir = (st.a1 - along) > (along - st.a0) ? 1 : -1;
         sd = Math.sign(n.d) || 1; s = n.s + dir * rand(K.near[0], K.near[1]);
