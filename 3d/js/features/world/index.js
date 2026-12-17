@@ -33,6 +33,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
 import * as H from "../../hud.js";
+import { houseCamClip, houseSolidAt, underEave, lensMaxY } from "./home.js";
 import { home, homeTick, titleCamera, onTitle, streetVisibility, applyHoliday, placeParked, holidayNow, S_HOME, tendSite, relocate, FIT } from "./home.js";
 import { store, saveSoon } from "../../core/save.js";
 import { departInfo, comeHome } from "./depart.js";
@@ -114,6 +115,13 @@ function onLot(sp, x, z, pad = 1) {
     return Math.abs(a) <= (sp.w || 14) / 2 + pad && Math.abs(b) <= (sp.d || 24) / 2 + pad;
 }
 ctx.home = {
+    /** The walking camera vs the family house's real box (lookpass6 G): foot's clipCam asks these. */
+    camClip: (tgt, dx, dy, dz, D) => houseCamClip(tgt, dx, dy, dz, D),
+    camSolid: (x, z, pad) => houseSolidAt(x, z, pad),
+    /** The lens under / at the edge of the porch roof? (x, y, z) — tests. */
+    underEave: (x, y, z) => underEave(x, y, z),
+    /** The highest the walking camera may sit at (x, z) — by the porch roof — or null. */
+    lensMaxY: (x, z) => lensMaxY(x, z),
     /** "town" (the family house on its lot) | "highway" (the old cul-de-sac — only while the town engine has no lot). */
     get site() { return home.site; },
     /** The town the family house is in ("midwood"), or null on the highway site. */

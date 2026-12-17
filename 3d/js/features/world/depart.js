@@ -285,7 +285,9 @@ hook("hud", dt => {
     }
     // (at the car the walk hint is done — "Walk to your car (L) · A to hop in" stayed up at the door; ci/artpass)
     if (dist <= 3.6 && D.first && ctx.G.hint && input.device !== "touch") ctx.G.hint = null;
-    m.visible = !D.left && dist > 2.6;
+    // (lookpass6 G: never a big pink cone across the picture — hidden while the walking camera is right by it)
+    const cp = ctx.camera && ctx.camera.position, mx = car ? car.x : P.x, mz = car ? car.z : P.z;
+    m.visible = !D.left && dist > 2.6 && !(cp && Math.hypot(cp.x - mx, cp.z - mz) < 3.6);
     if (m.visible) m.position.set(car ? car.x : P.x, 2.3 + Math.sin(ctx.time * 3.2) * 0.18, car ? car.z : P.z), m.rotation.y += dt * 1.6;
     // moved yet? if she just stands there a while, Ima says something (once)
     if (input.moveX * input.moveX + input.moveY * input.moveY > 0.04) { D.moved = true; D.walkT = (D.walkT || 0) + dt; }
