@@ -13,7 +13,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { INSPECTOR } from "./data.js";
+import { ID, INSPECTOR } from "./data.js";
 import { IN } from "./inspect.js";
 import { ST, crewSet, crewDrop, crewModel, crewPlace } from "./story.js";
 import { inTown, townId } from "./state.js";
@@ -40,7 +40,7 @@ export function mine() {
 // ── strangers: the encounter puppets (multiplayer/net.js) ──
 on("boot", () => {
     const mp = ctx.mp;
-    if (!mp || !mp.showMine) return;
+    if (!mp || !mp.showMine || !ctx.enabled(ID)) return;     // (City Hall off: nothing registered, no model loaded)
     const of = code => () => { if (syncMode() === "party") return null; const l = mine().filter(e => e.code === code).map(e => ({ x: e.x, z: e.z, h: wrapH(e.h) })); return l.length ? l : null; };
     mp.showMine("ch_pinchas", { model: INSPECTOR.pinchas.key, colors: INSPECTOR.pinchas.colors, source: of(CODE.pinchas) });
     mp.showMine("ch_pnina", { model: INSPECTOR.pnina.key, colors: INSPECTOR.pnina.colors, source: of(CODE.pnina) });
@@ -103,6 +103,7 @@ export function showClear() {
     SHOW.crews.clear();
 }
 hook("hud", dt => {
+    if (!ctx.enabled(ID)) return;
     try { publish(dt); draw(dt); } catch (e) { console.error("[cityhall] show", e); }
 });
 on("town:leave", () => { showClear(); setX("chi", null); });
