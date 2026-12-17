@@ -37,6 +37,7 @@ import { ID, PRICE, TUNE, TIRES, MUFFLERS, SHOPS, L } from "./data.js";
 import { paintLook, dentLook, grime, bodyPoint, lookDebug } from "./look.js";
 import { startDiy, D as DIY, diyTap } from "./dents.js";
 import { gossipNow, facts, hourKey } from "./gossip.js";
+import { art, meter } from "./art.js";
 
 const SAVE = store(ID, { pins: {}, imaDay: "", told: "", washes: 0, fixes: 0, diy: 0 });
 const S = { t: 0, town: null, claims: [], staff: new Map(), look: 1, hear: 1, splash: -1, popT: 0, pops: [], acc: 0, twT: 0, log: [], local: {}, saveT: 0 };
@@ -201,7 +202,7 @@ function claimTown() {
         SF.claim(f.id, {
             get label() {
                 if (!shopOpen(f)) return fill(L.label.closed, { name: name.toUpperCase(), when: nextOpen(R.hours) || "back soon" });
-                return fill(L.label[R.kind], { name: name.toUpperCase(), price: PRICE.wash });
+                return fill(L.label[R.kind], { name: name.toUpperCase(), price: PRICE.wash, art: art(R.art) });
             },
             enter: () => act(f),
         });
@@ -252,9 +253,14 @@ function staffSay(f, text, dur = 4) {
     const st = S.staff.get(f.id);
     if (st) st.talk = Math.min(dur, 2.5);
     const target = st ? st.p.obj : ctx.foot && ctx.foot.obj;
+    // 🎥 the one talking is framed while the line is up (a talk beat — core/talkcam.js; not while a buy card is open:
+    //    the card's own shot stays) — ci/lookpass7-carcare: Bracha's gossip used to play behind the camera
+    try { if (st && !cardOpen() && ctx.talkcam && ctx.talkcam.beat) ctx.talkcam.beat(st.p.obj, Math.min(dur, 5)); } catch (e) { /* no talk cam */ }
+    // (on foot the street's bubbles are foot's: banter's layer clears itself every frame outside a drive, so a line
+    //  sent there never showed — Bracha's gossip, "bring the car", the wash jokes; ci/lookpass7-carcare)
     try {
-        if (ctx.banter && ctx.banter.bubble && target) { ctx.banter.bubble(text, target, { dur }); return; }
-        if (ctx.foot && ctx.foot.say && target) ctx.foot.say(target, text, dur);
+        if (ctx.foot && ctx.foot.active && ctx.foot.say && target) { ctx.foot.say(target, text, dur); return; }
+        if (ctx.banter && ctx.banter.bubble && target) ctx.banter.bubble(text, target, { dur });
     } catch (e) { console.error("[carcare] say", e); }
 }
 
@@ -294,7 +300,9 @@ function withCard(spec) {
         abort() { if (cardOpen()) closeCard(true); },
     });
     if (!ok) return false;
-    openCard(spec);
+    const el = openCard(spec);
+    // (lookpass7: sideways the card hugs its tiles — carcare/art.js .cc-card — instead of a full-width box half empty)
+    if (el) { el.classList.add("cc-card"); el.style.setProperty("--cc-n", String(spec.tiles.length)); }
     return true;
 }
 const served = (kind, key, id, price) => { emit("carcare:service", { kind, key, id, price }); log("service", { kind, key, id, price }); };
@@ -314,12 +322,21 @@ function foam(obj) {
     for (let i = 0; i < 6; i++) { bodyPoint(obj, _p); fx.burst(_p.x, _p.y + 0.2, _p.z, 6, 1.4, [0.95, 0.97, 1], 0.6, 0.9); }
 }
 function dirtWord(c) { return shining(c) ? L.dirtState[0] : L.dirtState[c.dirt < 0.15 ? 1 : c.dirt < 0.4 ? 2 : c.dirt < 0.8 ? 3 : 4]; }
+/** A joke line on the card: its first sentence after a drawn picture (the whole joke is the attendant's bubble). */
+const shortOf = (line, pic) => { const t = String(line).replace(/^[^A-Za-z0-9'"]+/u, ""); const m = /^.*?[.!?](?=\s|$)/.exec(t); return `${pic ? art(pic) + " " : ""}${m ? m[0] : t}`; };
+const paintOf = k => (SKINS[k] ? SKINS[k].body : "#E91E63");
+const titleOf = (kind, f) => fill(L.title[kind], { name: titleCase(f.name), art: art(SHOPS[f.st.named].art) });
+/** The head line: her car, its name, one drawn gauge + one word (art.js meter). */
+function head(k, lab, gauge, chip, chipBg, chipFg) { return meter({ paint: paintOf(k), name: nameOf(k), lab, gauge, chip, chipBg, chipFg }); }
+/** After a buy: the attendant says the whole joke, the card its first sentence. */
+function said(f, line, pic) { staffSay(f, String(line).replace(/^[^A-Za-z0-9'"]+/u, ""), 4.5); cardSay(shortOf(line, pic)); }
 function washCard(f, t) {
     const c = cond(t.key);
     return {
-        title: fill(L.title.wash, { name: titleCase(f.name) }),
-        head: () => fill(L.washHead, { name: nameOf(t.key), state: dirtWord(c) }),
-        tiles: [{ id: "wash", icon: "🧽", name: L.washTile, price: PRICE.wash, desc: L.washDesc,
+        title: titleOf("wash", f),
+        head: () => shining(c) ? head(t.key, L.dirtLab, null, `${art("sparkle")} ${dirtWord(c)}`, "#E0F7FA", "#00796B")
+            : head(t.key, L.dirtLab, { segs: [Math.ceil(clamp(c.dirt) * 5), 5, "#b8874f"] }, dirtWord(c)),
+        tiles: [{ id: "wash", icon: art("sponge"), name: L.washTile, price: PRICE.wash, desc: L.washDesc,
             state: () => (shining(c) ? "na" : "buy"), act: () => cardSay(L.alreadyClean),
             buy: () => {
                 const r = buyExtra(ID, "wash", PRICE.wash);
@@ -330,8 +347,9 @@ function washCard(f, t) {
                 if (ctx.anim && d0 > 0.05 && t.obj) { const st = { d: d0 }; paintLook(t.obj, d0, 0);
                     ctx.anim.to(st, { d: 0 }, { dur: 0.9, ease: "inOut", key: "wash", onUpdate: () => paintLook(t.obj, st.d, 1 - st.d / d0), onDone: () => paintLook(t.obj, 0, 1) }); }
                 served("wash", t.key, "wash", PRICE.wash);
-                staffSay(f, pick(L.washed), 4.5);
-                cardSay(pick(L.washed));
+                const line = pick(L.washed);
+                staffSay(f, line, 4.5);
+                cardSay(shortOf(line, "sparkle"));
                 return { ok: true };
             } }],
         focus: "wash",
@@ -346,20 +364,21 @@ export function fix(k, n = 1) {
     return was - c.dents;
 }
 function dentWord(c) { return L.dentState[clamp(c.dents, 0, 3)]; }
+const dentHead = (k, c) => head(k, L.dentLab, { dents: [clamp(c.dents, 0, TUNE.dentMax), TUNE.dentMax] }, c.dents ? "" : dentWord(c), "#E8F5E9", "#2E7D32");
 function bodyCard(f, t) {
     const c = cond(t.key);
     const redress = () => { t.obj.userData.careSig = null; dress(t.obj, t.key); };
     return {
-        title: fill(L.title.body, { name: titleCase(f.name) }),
-        head: () => fill(L.bodyHead, { name: nameOf(t.key), state: dentWord(c) }),
+        title: titleOf("body", f),
+        head: () => dentHead(t.key, c),
         tiles: [
-            { id: "one", icon: "🔧", name: L.fixTile, price: PRICE.dent, desc: fill(L.fixDesc, { price: PRICE.dent }),
+            { id: "one", icon: art("hammer"), name: L.fixTile, price: PRICE.dent, desc: L.fixDesc,
                 state: () => (c.dents > 0 ? "buy" : "na"), act: () => cardSay(L.noDents),
-                buy: () => { const r = buyExtra(ID, "dent", PRICE.dent); if (!r.ok) return r; fix(t.key, 1); redress(); served("body", t.key, "one", PRICE.dent); cardSay(pick(L.fixed)); return { ok: true }; } },
-            { id: "all", icon: "🛠️", name: L.fixAllTile, get price() { return PRICE.dent * Math.max(1, c.dents); }, desc: fill(L.fixDesc, { price: PRICE.dent }),
-                state: () => (c.dents > 1 ? "buy" : "na"), act: () => cardSay(c.dents ? fill(L.fixDesc, { price: PRICE.dent }) : L.noDents),
-                buy: () => { const p = PRICE.dent * c.dents; const r = buyExtra(ID, "dents", p); if (!r.ok) return r; fix(t.key, c.dents); redress(); served("body", t.key, "all", p); cardSay(pick(L.fixed)); return { ok: true }; } },
-            { id: "diy", icon: "🪠", name: L.diyTile, price: PRICE.diy, desc: L.diyDesc,
+                buy: () => { const r = buyExtra(ID, "dent", PRICE.dent); if (!r.ok) return r; fix(t.key, 1); redress(); served("body", t.key, "one", PRICE.dent); said(f, pick(L.fixed), "hammer"); return { ok: true }; } },
+            { id: "all", icon: art("toolbox"), name: L.fixAllTile, get price() { return PRICE.dent * Math.max(1, c.dents); }, desc: L.fixAllDesc,
+                state: () => (c.dents > 1 ? "buy" : "na"), act: () => cardSay(c.dents ? L.fixDesc : L.noDents),
+                buy: () => { const p = PRICE.dent * c.dents; const r = buyExtra(ID, "dents", p); if (!r.ok) return r; fix(t.key, c.dents); redress(); served("body", t.key, "all", p); said(f, pick(L.fixed), "toolbox"); return { ok: true }; } },
+            { id: "diy", icon: art("plunger"), name: L.diyTile, price: PRICE.diy, desc: L.diyDesc,
                 state: () => (c.dents > 0 ? "buy" : "na"), act: () => cardSay(L.noDents),
                 buy: () => {
                     const r = buyExtra(ID, "diy", PRICE.diy);
@@ -390,20 +409,22 @@ export function fit(k, id) {
 function tirePrice(c, id) { const p = PRICE[id] || 0; return c.tire === id && wear(c) >= 1 ? Math.round(p * PRICE.refit) : p; }
 function tireCard(f, t) {
     const c = cond(t.key);
-    const head = () => {
-        const w = wear(c), wr = c.tire === "all" ? "" : w >= 1 ? L.tireWorn : fill(L.tireWear, { pct: Math.round((1 - w) * 100) });
-        return fill(L.tireHead, { name: nameOf(t.key), tire: TIRES[c.tire].name, wear: wr });
+    const tHead = () => {
+        const w = wear(c), on = `${art(TIRES[c.tire].art)} ${TIRES[c.tire].name}`;
+        if (c.tire === "all") return head(t.key, "", null, on);
+        const left = 1 - w;
+        return head(t.key, w >= 1 ? L.tireWorn : `${Math.round(left * 100)}%`, { bar: [left, left > 0.5 ? "#43c463" : left > 0.2 ? "#ffc62b" : "#ff4b4b"] }, on);
     };
     return {
-        title: fill(L.title.tires, { name: titleCase(f.name) }), head,
-        tiles: Object.keys(TIRES).map(id => ({ id, icon: TIRES[id].emoji, name: TIRES[id].name, get price() { return tirePrice(c, id); }, desc: TIRES[id].desc,
+        title: titleOf("tires", f), head: tHead,
+        tiles: Object.keys(TIRES).map(id => ({ id, icon: art(TIRES[id].art), name: TIRES[id].name, get price() { return tirePrice(c, id); }, desc: TIRES[id].desc,
             state: () => (c.tire === id && (id === "all" || wear(c) < 1) ? "placed" : "buy"),
             buy: () => {
                 const p = tirePrice(c, id);
                 const r = buyExtra(ID, "tire:" + id, p);
                 if (!r.ok) return r;
                 fit(t.key, id); served("tires", t.key, id, p);
-                cardSay(fill(pick(L.tireDone), { tire: TIRES[id].name }));
+                said(f, fill(pick(L.tireDone), { tire: TIRES[id].name }), TIRES[id].art);
                 return { ok: true };
             } })),
         focus: c.tire === "all" ? "sport" : c.tire,
@@ -419,16 +440,16 @@ export function muffler(k, id) {
 function mufCard(f, t) {
     const c = cond(t.key);
     return {
-        title: fill(L.title.muffler, { name: titleCase(f.name) }),
-        head: () => fill(L.mufHead, { name: nameOf(t.key), muf: MUFFLERS[c.muf].name }),
-        tiles: Object.keys(MUFFLERS).map(id => ({ id, icon: MUFFLERS[id].emoji, name: MUFFLERS[id].name, price: PRICE[id] || 0, desc: MUFFLERS[id].desc,
+        title: titleOf("muffler", f),
+        head: () => head(t.key, "", { segs: [MUFFLERS[c.muf].loud, 5, c.muf === "loud" ? "#ff9a2e" : c.muf === "quiet" ? "#4aa8ff" : "#9aa3ad"] }, `${art(MUFFLERS[c.muf].art)} ${MUFFLERS[c.muf].name}`),
+        tiles: Object.keys(MUFFLERS).map(id => ({ id, icon: art(MUFFLERS[id].art), name: MUFFLERS[id].name, price: PRICE[id] || 0, desc: MUFFLERS[id].desc,
             state: () => (c.muf === id ? "placed" : "buy"),
             buy: () => {
                 const r = buyExtra(ID, "muffler:" + id, PRICE[id] || 0);
                 if (!r.ok) return r;
                 muffler(t.key, id); served("muffler", t.key, id, PRICE[id] || 0);
                 if (id === "loud") { A.sfxPop(0.8); setTimeout(() => A.sfxPop(1), 140); }
-                cardSay(L.mufDone[id]);
+                said(f, L.mufDone[id], MUFFLERS[id].art);
                 return { ok: true };
             } })),
         focus: c.muf === "stock" ? "loud" : c.muf,
