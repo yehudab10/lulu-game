@@ -27,7 +27,7 @@ section) — not in `CLAUDE.md`. Contracts and how features plug together are in
 
 - **native** — 📱 the iOS app: AdMob + ATT + Taptic haptics, a no-op on the web
 
-- **lulu** — 🎞️ the ANIMATED LULU by default (every Lulu on foot has a skeleton: walk / run / idle that blend, knees + elbows, the old poses + gestures on top, a budget by graphics level; all 3 salon hairstyles; `?look=0` = today's) + her improved car (`ctx.carBuild.pick`: full / lite / today's by graphics level)
+- **lulu** — 🎞️ the ANIMATED LULU by default (every Lulu on foot has a skeleton: walk / run / idle that blend, knees + elbows, feet that stay planted — the cycle runs at her ground speed with a longer stride as she speeds up, a planted foot is pinned by leg IK until it lifts, a stop settles with a small step (`person.js` › `gait()` / `plantFeet()`, `GAIT_*`; test `lookpass5feet`), the old poses + gestures on top, a budget by graphics level; all 3 salon hairstyles; `?look=0` = today's) + her improved car (`ctx.carBuild.pick`: full / lite / today's by graphics level)
 
 - **cardoors** — 🚪 real car doors: her convertible's door swings open, she steps in and sits (≤ ~0.7 s, steering hers at once), it shuts behind her; out on the side that's clear; in a hurry (a chase, running, the run button) today's 0.42 s hop over the door; a second ✋ skips; doors carved out of the merged body (0 extra draws while shut, `ctx.carDoors`), none on LOW; other players see the door through her foot code 8 (no new message); tests `cardoors` + `cardoorsmp`
 
