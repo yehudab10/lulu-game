@@ -154,7 +154,8 @@ function imaNote() {
     if (!D || !D.imaLine || D.imaLine() == null) return null;
     const list = D.list();
     if (!list.length) return null;
-    const done = list.filter(x => x.done).length, next = list.find(x => !x.done);
+    // (the HUD's goal line and this row point at the SAME next thing — lookpass6: the line said "Side job", the 📱 "Milk")
+    const hn = D.next ? D.next() : null, done = list.filter(x => x.done).length, next = (hn && list.find(x => x.id === hn.id && !x.done)) || list.find(x => !x.done);
     // (ci/hudaway: 🙅 "not today" / 🫳 put away — the row says so, and the list view has the buttons to change her mind)
     const no = !!D.declined, away = !no && !!(H.isAway && H.isAway("day", D.today));
     return { list, done, next, home: !!D.home, no, away };
@@ -226,11 +227,16 @@ addApp({
             const list = threads();
             const pin = note ? `<button class="btn lp-row lp-ima" id="lpImaList"><span class="lp-av" style="--c:#E91E63">📝</span>
                 <span class="lp-tx"><b>Ima's list · ${note.no ? "not today" : note.done + "/" + note.list.length}</b><small>${note.no ? "Changed your mind? Tap to see it" : note.done >= note.list.length ? "All done — home for dinner! 🍲" : (note.away ? "Put away · " : "Next: ") + esc((note.next.icon || "") + " " + (note.next.text || note.next.id))}</small></span></button>` : "";
-            const hpin = hn ? `<button class="btn lp-row lp-hse" id="lpHouse"><span class="lp-av" style="--c:#8E24AA">🏠</span>
-                <span class="lp-tx"><b>My house · ${hn.s.bought.length} things</b><small>${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
-            const ppins = PINS.filter(pinOn).map(p => [p, pinRow(p)]).filter(([, r]) => r).map(([p, r]) => `<button class="btn lp-row lp-pin" data-pin="${esc(p.id)}">
-                <span class="lp-av" style="--c:${r.color || "#78909C"}">${r.icon || "📌"}</span>
-                <span class="lp-tx"><b>${esc(r.title || p.id)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`).join("");
+            // (lookpass6 F: the texts come first — "Messages" opened on seven status rows and the family's texts were below
+            //  the fold. My house + the pinned rows are a SHELF of small tiles under the chats: a picture + a short name,
+            //  the line under it kept as hidden text, a badge in the corner)
+            const tileAv = (ic, c) => { const n = ic && emojiIcon(ic); return `<span class="lp-av" style="--c:${c}">${n ? icon(n, { size: 30 }) + `<span class="ic-vh">${ic}</span>` : ic || icon("pin", { size: 30 })}</span>`; };
+            const hpin = hn ? `<button class="btn lp-row lp-tile lp-stile lp-hse" id="lpHouse">${tileAv("🏠", "#8E24AA")}
+                <span class="lp-tx"><b>My house</b><small>${hn.s.bought.length} things · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
+            const ppins = PINS.filter(pinOn).map(p => [p, pinRow(p)]).filter(([, r]) => r).map(([p, r]) => `<button class="btn lp-row lp-tile lp-stile lp-pin" data-pin="${esc(p.id)}">
+                ${tileAv(r.icon, r.color || "#78909C")}
+                <span class="lp-tx"><b>${esc(String(r.title || p.id).replace(/ · .*$/, ""))}</b><small>${esc(r.title || "")}${r.sub ? " — " + esc(r.sub) : ""}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`).join("");
+            const shelf = hpin + ppins ? `<div class="lp-sec">Your stuff</div><div class="lp-tiles lp-shelf">${hpin}${ppins}</div>` : "";
             const bind = () => {
                 const b = el.querySelector("#lpImaList"); if (b) b.addEventListener("click", () => { V.list = true; api.refresh(); });
                 const h = el.querySelector("#lpHouse"); if (h) h.addEventListener("click", () => { V.house = true; api.refresh(); });
@@ -240,11 +246,11 @@ addApp({
                     V.pin = b.dataset.pin; api.refresh();
                 }));
             };
-            if (!list.length) { el.innerHTML = pin + hpin + ppins + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
-            el.innerHTML = pin + hpin + ppins + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
+            if (!list.length) { el.innerHTML = pin + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>` + shelf; bind(); return; }
+            el.innerHTML = pin + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
                 ${avOf(t)}
                 <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
-                <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("");
+                <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("") + shelf;
             el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             bind();
             return;

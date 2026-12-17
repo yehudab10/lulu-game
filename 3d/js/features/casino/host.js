@@ -17,7 +17,9 @@ export const HV = { night: 0, wave: false, said: 0 };
 export const tierOf = (bet = S.bet) => { let k = 0; HOST.tiers.forEach((t, i) => { if (bet >= t.at) k = i; }); return k; };
 export const tierName = (k = tierOf()) => HOST.tiers[k].name;
 const herName = () => (ctx.accounts && ctx.accounts.name) || "Lulu";
-const hotelOK = () => !!(ctx.hotel && typeof ctx.hotel.comp === "function");
+/** The hotel takes comps right now (it's there and open — `?hotel=0` / its switch off → Lenny promises instead of handing
+ *  out a stay nobody could use). */
+const hotelOK = () => !!(ctx.hotel && typeof ctx.hotel.comp === "function" && ctx.hotel.open !== false);
 const hotelName = () => (ctx.hotel && ctx.hotel.name) || "the hotel next door";
 
 /** A line of his that waits until she's out of a game card (never over the card — the calm budget). */

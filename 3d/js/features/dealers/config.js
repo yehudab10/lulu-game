@@ -22,6 +22,8 @@ import { DS } from "./perks.js";
 import { schlep } from "./schlep.js";
 import { score10 } from "./lux.js";
 import { carsLive, deliverBought, forecourt, homeLine, slotFor } from "./deliver.js";
+import { thumbUrl } from "../../core/thumbs.js";
+import { carPic } from "../shops/carpic.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -109,8 +111,38 @@ css("dealers-config", `
 @media (max-width: 560px) { .tsl-model { font-size: 26px; } #screenCard.card.tsl-card { padding: 14px 12px 10px; } .tsl-specs { gap: 14px; } .tsl-specs b { font-size: 18px; } }
 @media (max-height: 480px) { #screenCard.card.tsl-card { padding: 8px 14px 6px; } .tsl-model { font-size: 22px; margin: 0; } .tsl-sub { margin-bottom: 2px; font-size: 12px; } .tsl-specs { margin: 2px 0 4px; }
   .tsl-specs b { font-size: 16px; } .tsl-g { margin: 4px 0 1px; } .tsl-opts .btn { padding: 4px 9px; font-size: 12px; } .tsl-sum { margin-top: 6px; padding-top: 5px; } .tsl-sum b { font-size: 20px; } .tsl-post { display: none; } }
+/* lookpass4: the car you're building, on the screen — its picture in the paint / wheels / interior picked (each look drawn
+   once: core/thumbs.js); sideways the car + the price on the left, the options on the right; Order pinned at the foot */
+.tsl-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 24px; align-items: start; }
+.tsl-stage { position: relative; height: 168px; display: flex; align-items: center; justify-content: center; margin: 0 0 4px; }
+.tsl-stage::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 9%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(23, 26, 32, .22), transparent); }
+.tsl-stage img { position: relative; z-index: 1; height: 120%; max-width: 100%; object-fit: contain; scale: 1.3; animation: tslIn .3s cubic-bezier(.2, .8, .2, 1) both; }
+.tsl-stage .tsl-wait { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #E4E6EA; border-top-color: #3E6AE1; animation: tslSpin .8s linear infinite; }
+@keyframes tslIn { from { opacity: .2; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tslSpin { to { transform: rotate(1turn); } }
+#screenCard.tsl-card .menu { position: sticky; bottom: -14px; z-index: 3; margin: 6px -22px -14px; padding: 10px 22px 14px; background: linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF 26%); }
+@media (max-width: 560px) { .tsl-body { grid-template-columns: 1fr; } .tsl-stage { height: 140px; } #screenCard.tsl-card .menu { margin: 6px -12px -10px; padding: 10px 12px 10px; bottom: -10px; } }
+@media (max-height: 480px) { .tsl-stage { height: 112px; } .tsl-body { gap: 0 16px; } #screenCard.tsl-card .menu { margin: 4px -14px -6px; padding: 6px 14px 6px; bottom: -6px; flex-wrap: nowrap; gap: 6px; }
+  #screenCard.tsl-card .menu .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 40px; padding: 4px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #screenCard.tsl-card .menu .btn.tsl-order { flex: 1.6 1 0; } }
+@media (prefers-reduced-motion: reduce) { .tsl-stage img, .tsl-stage .tsl-wait { animation: none; } }
+/* lookpass4 (review): the options scroll inside the card above the buttons (a soft fade) — nothing behind the button bar */
+#screenCard.card.tsl-card { display: flex; flex-direction: column; overflow: hidden; }
+#screenCard.card.tsl-card > .tsl { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); }
+#screenCard.card.tsl-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
+body.tv .tsl-stage { height: 260px; }
 body.tv #screenCard.card.tsl-card { width: min(1200px, calc(100vw - 80px)); } body.tv .tsl-model { font-size: 48px; } body.tv .tsl-opts .btn { font-size: 18px; padding: 10px 16px; } body.tv .tsl-sum b { font-size: 36px; }
 `);
+/** The car being built, on its stand: drawn once per look (model · paint · wheels · interior), a spinner for that frame. */
+function stage(id, cfg) {
+    const look = [cfg.paint, cfg.wheels, cfg.interior].join("-");
+    const P = carPic(id, { key: look, dress: o => applyCfg(o, cfg) });
+    if (!P) return "";
+    P.opts = Object.assign({}, P.opts, { dispose: o => o.traverse(m => { if (m.isMesh && m.material && m.material.userData.cfgOwn) m.material.dispose(); }) });
+    const u = thumbUrl(P.key, P.build, P.opts, url => { const st = CF.open && CF.id === id && [CF.cfg.paint, CF.cfg.wheels, CF.cfg.interior].join("-") === look && document.querySelector("#screenCard .tsl-stage"); if (st) st.innerHTML = `<img alt="" src="${url}">`; });
+    return u ? `<img alt="" src="${u}">` : `<i class="tsl-wait"></i>`;
+}
 function html() {
     const id = CF.id, c = EV_CARS[id], sk = SKINS[id], cfg = CF.cfg, own = owns("car", id), L = lines(), tot = L.reduce((a, l) => a + l.price, 0);
     const cr = ctx.purpose && ctx.purpose.carry ? ctx.purpose.carry(id) : null;     // (features/purpose: seats + trunk)
@@ -127,15 +159,19 @@ function html() {
     const FU = ctx.fuel, homeBtn = FU && FU.buyHome && FU.HOME ? `<button class="btn nav${FU.home ? " on" : ""}" id="tsl-home" data-thome="1">🏠 Home charger<em>${FU.home ? "✓ installed" : `+${fmt(FU.HOME.price)}`}</em></button>` : "";
     return `<div class="tsl">
       <div class="tsl-brand">${(EV.full || "TUSHLA").toUpperCase().includes("TUSHLA") ? "T U S H L A" : EV.full}</div>
+      <div class="tsl-body"><div class="tsl-l">
       <div class="tsl-model">${c.name}</div>
       <div class="tsl-sub">${own ? "Yours. Configure it, or just drive it." : "Order online. No salesmen. No haggling. Delivery: today (it drives itself over)."}</div>
+      <div class="tsl-stage">${stage(id, cfg)}</div>
       <div class="tsl-specs">${specs}</div>
+      <div class="tsl-sum"><span>${L.length ? L.map(l => l.what).join(" · ") : own ? "Nothing new to pay for" : ""}</span><b>${tot ? fmt(tot) + " 💰" : own ? "✓" : "0 💰"}</b></div>
+      <div class="tsl-msg">${CF.msg || ""}</div>
+      </div><div class="tsl-r">
       <div class="tsl-g">Model</div><div class="tsl-opts">${models}</div>
       ${GROUPS.map(group).join("")}
       <div class="tsl-g">Add-ons</div><div class="tsl-opts">${sub}${homeBtn}</div>
-      <div class="tsl-sum"><span>${L.length ? L.map(l => l.what).join(" · ") : own ? "Nothing new to pay for" : ""}</span><b>${tot ? fmt(tot) + " 💰" : own ? "✓" : "0 💰"}</b></div>
-      <div class="tsl-msg">${CF.msg || ""}</div>
       <div class="tsl-post">📱 ${ZEV.name}: “${CF.post}”</div>
+      </div></div>
     </div>`;
 }
 /** Open the screen on model `id` (✋ the tablet / a car on the floor). */
