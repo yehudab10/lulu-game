@@ -25,7 +25,7 @@ const D = {
       <path class="h" d="M9 6.4h1v4.2H9z"/>`],
     parcel: ["#d9a066", "#f4d8a8", "#c43d3d", `<path class="a" d="M3 8.2L12 4l9 4.2v9.4L12 21.8 3 17.6z"/><path class="b" d="M3 8.2L12 12.4l9-4.2L12 4z"/><path class="n" d="M12 12.4v9.4" style="opacity:.55"/>
       <path class="n" d="M7.4 6.1l9 4.3v3.4" style="stroke:#c43d3d;stroke-width:2.2"/><path class="h" d="M5 10.4l1.2.6v3.2L5 13.6z"/>`],
-    wheel: ["#3d3442", "#c9c1cf", "#ff4f9a", `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="w" cx="12" cy="12" r="6.4"/>
+    wheel: ["#ff5a4e", "#c9c1cf", "#3d3442", `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="w" cx="12" cy="12" r="6.4"/>
       <path class="a" d="M5.8 11.2h12.4v2.2l-3.4.6-1.4 4.8h-2.8L9.2 14l-3.4-.6z"/><circle class="c" cx="12" cy="12.6" r="1.9"/><path class="h" d="M5.4 8.6a7.4 7.4 0 0 1 3-3.4l.5 1a6.2 6.2 0 0 0-2.5 2.8z"/>`],
     binoculars: ["#455a64", "#8fd3ff", 0, `<path class="a" d="M3.4 9.6l2-4.2h4l.8 4.2zM20.6 9.6l-2-4.2h-4l-.8 4.2z"/><circle class="a" cx="7" cy="15" r="4.8"/><circle class="a" cx="17" cy="15" r="4.8"/>
       <rect class="a" x="9.6" y="10.4" width="4.8" height="3.6" rx="1"/><circle class="b" cx="7" cy="15" r="2.8"/><circle class="b" cx="17" cy="15" r="2.8"/>

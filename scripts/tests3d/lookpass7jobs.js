@@ -21,7 +21,9 @@ module.exports = {
       const bare = avs.filter(a => !a.querySelector("svg, img")).map(a => a.textContent.slice(0, 6));
       const ar = app.getBoundingClientRect();
       const off = [...app.querySelectorAll(".lp-row, .lp-card, .lp-note, .lp-fine")].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && (r.left < ar.left - 1 || r.right > ar.right + 1); }).map(e => e.textContent.slice(0, 16));
-      return { emo: [...new Set(emo)], pics: avs.length, bare, off, rows: app.querySelectorAll(".lp-job").length, strip: app.querySelectorAll(".lp-strip i").length };
+      const hd = document.querySelector(".lphone .lp-head"), why = app.querySelector(".lp-why"), hb = hd ? hd.getBoundingClientRect().bottom : 0;
+      const bar = why ? { top: Math.round(why.getBoundingClientRect().top), head: Math.round(hb), ok: why.getBoundingClientRect().top >= hb - 1 } : null;
+      return { bar, emo: [...new Set(emo)], pics: avs.length, bare, off, rows: app.querySelectorAll(".lp-job").length, strip: app.querySelectorAll(".lp-strip i").length };
     })()`);
     const SIZES = [[390, 844], [844, 390], [667, 375]];
     const shoot = async (state, want) => {
@@ -33,6 +35,7 @@ module.exports = {
         t.check(`${state} ${w}×${h}: the app shows what it should (${JSON.stringify(q && { rows: q.rows, strip: q.strip })})`, !!q && want(q));
         t.check(`${state} ${w}×${h}: every picture drawn, no emoji showing (${JSON.stringify(q && { emo: q.emo, bare: q.bare, pics: q.pics })})`, !!q && !q.emo.length && !q.bare.length && q.pics > 0);
         t.check(`${state} ${w}×${h}: nothing off the sides (${JSON.stringify(q && q.off)})`, !!q && !q.off.length);
+        if (state === "waiting") t.check(`${state} ${w}×${h}: the "why" bar opens whole below the header (${JSON.stringify(q && q.bar)})`, !!q && !!q.bar && q.bar.ok);
         await t.shot(`${state}-${w}x${h}`);
       }
       await g(`(ctx.phone.closePhone(), true)`);

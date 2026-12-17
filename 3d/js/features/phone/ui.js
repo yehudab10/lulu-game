@@ -262,7 +262,13 @@ function renderApp(keep) {
     if (f) H.setFocus(f);
     // (QA 2026-11-27: with fingers a new page starts at its TOP — the focus ring scrolled it to the first usable button,
     //  so 💼 Jobs on foot opened at the bottom on a phone on its side, the reason why off the screen)
-    if (!keep && input.device === "touch") { const sc = el.closest(".lp-appbody") || el; sc.scrollTop = 0; }
+    // (lookpass7 D: with a controller / keys too — the focus ring scrolled 💼 Jobs at 667×375 so its "Get back in a car first"
+    //  bar opened half under the header. A new page starts at its top; only a focused button entirely out of sight brings
+    //  the list down to it)
+    if (!keep) {
+        const sc = el.closest(".lp-appbody") || el; sc.scrollTop = 0;
+        if (f && input.device !== "touch") { const r = f.getBoundingClientRect(), b = sc.getBoundingClientRect(); if (r.top >= b.bottom - 4) f.scrollIntoView({ block: "nearest" }); }
+    }
 }
 
 /** A little notice inside the phone (H.toast waits while a menu is open). */
