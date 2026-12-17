@@ -196,7 +196,12 @@ async function body(t, pages, riders) {
   await g(`(L3.setState("title"), true)`);
   await A.frames(5);
   await g(`(ctx.mp.setOnline(true), ctx.party.hostRoam(), true)`);
-  if (!await A.until(`ctx.state === "playing" && ctx.party.activity && ctx.party.activity.k === "roam"`, "friends: Free Roam", 120000)) return;
+  // (ci/friends-stage2: a group from the title starts her own run AT HOME on foot — into the car, out onto the highway)
+  if (!await A.until(`(ctx.state === "playing" || (ctx.state === "footRun" && ctx.foot.phase === "walk")) && ctx.party.activity && ctx.party.activity.k === "roam"`, "friends: Free Roam", 120000)) return;
+  await g(`(() => { if (ctx.foot.active) { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } return true; })()`);
+  await A.until(`ctx.state === "playing"`, "friends: in the car", 30000);
+  await g(`(ctx.party._debug.place(60, 5.25, 0), true)`);
+  await A.until(`ctx.state === "playing" && !ctx.town.active`, "friends: on the highway", 30000);
   const code = await g(`ctx.party.code`), uid = await g(`ctx.party.uid`);
   const B = await guestPage(t, "friend", { totalCoins: 0, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, `${Q}&party=${code}&with=${uid}`, PHONE);
   pages.push(B);
