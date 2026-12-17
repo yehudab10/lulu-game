@@ -2962,7 +2962,8 @@ together:** the release waits (≤ `waitDoor` 10 s) for a partner still inside, 
 courthouse side by side (`walkOut({ side })` ±1.6 m, their cars one behind the other at the kerb); on the highway both come
 back to the road at the crew's spot a few car lengths apart (`crewResume`). **Bail a friend out:** any party friend in a
 cell — in ANY lockup since ci/crime-friends (2026-12-16; the desk "phones it through": a party highway arrest used to leave
-her friends no desk at all — the roadside rooms have none), the desk's menu one row a friend (`friendsInside(true)`:
+her friends no desk at all), the desk's menu one row a friend — interiors' precinct (Officer Pomerantz) and the
+roadside lock-ups' desk officer (Sgt. Feldman, Officer Dot — places/roadrooms.js `desk`) (`friendsInside(true)`:
 `{ here, where }`); before that only in THIS building (each screen publishes `x.pw`, the building her cell is in — the town's id, or `hw:trooper` /
 `hw:weigh` for a roadside place, the nearest-place rule holding with friends too; the helper's desk is the precinct she's
 standing in) — the precinct desk (interiors' `police`, Officer Pomerantz, or the roadside place's own desk) offers 💰 Bail out <name> · 💰<her bail>; the
