@@ -16,9 +16,26 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
-    // ── 2026-12-16 ──
-    { id: "crime-friends-lookout", date: "2026-12-16", kind: "big", emoji: "👀", title: "Keep watch for a friend",
+    // ── 2026-12-17 ──
+    { id: "crime-friends-lookout", date: "2026-12-17", kind: "big", emoji: "👀", title: "Keep watch for a friend",
         text: "In town with a friend? Stand beside her and keep watch: you whistle when a cop looks. Get caught and you're cuffed together." },
+    // ── 2026-12-16 ──
+    { id: "lookpass5-motion", date: "2026-12-16", kind: "small", emoji: "👟", title: "Lulu moves like a star",
+        text: "Her feet stay put on the floor and the stairs, she turns and lands smoothly, and stepping into a shop opens on the whole room." },
+    { id: "lookpass6-first-ride", date: "2026-12-16", kind: "small", emoji: "🚗", title: "A smoother first ride",
+        text: "Your first drive eases out of the driveway into your lane, hints sit on the buttons, and the phone and camera look like real apps." },
+    { id: "careers-shmooze", date: "2026-12-16", kind: "small", emoji: "📰", title: "Write for the Shmooze",
+        text: "Yenta Kvetchman's newsroom is hiring. Pass the headline test, knock on doors for the scoop, and see your story in the group chat." },
+    { id: "careers-advisor", date: "2026-12-16", kind: "big", emoji: "🧑‍💼", title: "The mayor's advisor",
+        text: "Know the right people? Ask the mayor's secretary. Then you pick what he does: his speech, his protests, the next ribbon he cuts." },
+    { id: "careers-kvell", date: "2026-12-16", kind: "small", emoji: "✨", title: "The Kvell Method™", adult: true,
+        text: "A seminar room in Lakewood sells a Starter Kit. Run seminars, sell Essential Schmaltz, recruit cousins. The money goes up. Always up." },
+    { id: "careers-farm-tractor", date: "2026-12-16", kind: "small", emoji: "🚜", title: "Tractor, crows, Sunday market",
+        text: "Farmers can drive Yankel's old tractor (slowly!), shoo crows off their beds, and sell at Midwood's Sunday market for a better price." },
+    { id: "careers-shpilkis", date: "2026-12-16", kind: "big", emoji: "🐟", title: "The Shpilkis family",
+        text: "Done eight jobs for the Fixer? A herring shop in Midwood has a back room. Wear the tracksuit, do the rounds, don't touch the rugelach." },
+    { id: "parking-in-midwood", date: "2026-12-16", kind: "small", emoji: "🅿️", title: "Parking in Midwood",
+        text: "The Parking Challenge has a lot on E 8th St now. Uncle Refael pays you to park his trade-ins there, and friends take turns." },
     { id: "casino-wheel-of-kugel", date: "2026-12-16", kind: "small", emoji: "🎡", title: "Spin the Wheel of Kugel", adult: true, where: "jfk:casino",
         text: "A giant money wheel at the casino. Put your chip on a number, or on the kugel, and Yanky spins it. The kugel pays 40 to 1." },
     { id: "casino-bagel-drop", date: "2026-12-16", kind: "small", emoji: "🥯", title: "Drop a bagel, win big", adult: true, where: "jfk:casino",

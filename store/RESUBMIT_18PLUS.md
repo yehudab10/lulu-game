@@ -39,7 +39,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 |---|---|---|
 | Simulated Gambling | **Frequent** | a casino with seven games and a lottery, played for in-game coins |
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
-| Mature or Suggestive Themes | **Frequent** | crime, bribes, a recovery storyline, political satire |
+| Mature or Suggestive Themes | **Frequent** | crime (a cartoon mafia family job too), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
 | User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), player-run shops |
 | Messaging and Chat | No | unchanged — preset gestures only |
@@ -60,6 +60,7 @@ FOR GROWN-UPS (18+)
 • All of it is played with in-game coins only. Coins are earned in the game and can't be bought or cashed out. There are no in-app purchases
 • Bars, drinks and made-up cartoon substances, each with its price to pay
 • Talk radio and politicians, all parody
+• The Kvell Method™: a job running self-help seminars, a pyramid-scheme parody
 ```
 
 **Description** — in the "FRIENDS" block, replace the last bullet with:
@@ -89,7 +90,7 @@ The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the 
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,723 of Apple's 4,000 characters).
+Replace the whole old note with this (3,850 of Apple's 4,000 characters; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -111,7 +112,7 @@ ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
 Three bars serve drinks: Lulu gets tipsy, then hung over. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have short comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
 
 CONTENT
-Slapstick crime (car theft, a bank heist, chases, jail, court), parody talk radio and political satire. No blood, no sexual content, no realistic weapons.
+Slapstick crime (car theft, a bank heist, chases, jail, court, a cartoon mafia family job), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, no sexual content, no realistic weapons.
 
 USER-GENERATED CONTENT
 - USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation and contact details are refused.

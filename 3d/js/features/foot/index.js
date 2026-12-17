@@ -912,7 +912,7 @@ function walk(dt, P = {}) {
     else if (ev === "land") landed(was);
     if (F.landT > 0) F.landT -= dt;
     const speed = Math.hypot(F.vel.x, F.vel.z);
-    if (speed > 0.25) L1.face(F.pos.x + F.vel.x, F.pos.z + F.vel.z, dt, F.air ? 4 : 10);
+    if (speed > 0.25) faceTurn(L1, F.vel.x, F.vel.z, dt, F.air ? 4 : 10);
     // pose: a dip + a forward crouch as she lands, a lean when running
     const lk = F.landT > 0 ? Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) : 0;
     L1.obj.position.set(F.pos.x, 0.05 + F.y - lk * (0.05 + 0.08 * (F.landP || 0)), F.pos.z);
@@ -929,6 +929,17 @@ function walk(dt, P = {}) {
     // (the blink says "just been hit": a courtesy shield — out of the car, out of a door: G.invSoft — doesn't flicker her)
     L1.obj.visible = !(ctx.G.invT > 0 && !ctx.G.invSoft && F.phase === "walk" && Math.floor(ctx.time * 12) % 2 === 0 && ctx.G.invT < 1.9);
     F.distAcc += speed * dt;
+}
+/** 🔄 (ci/lookpass5-turn) She turns to face where she's going — eased as before for a small change of way, but never
+ *  faster than TURN.max (a half-turn takes ~0.25 s, not one 60° whip); her movement itself still answers the stick at once. */
+const TURN = { max: 12.5 };      // rad/s (≈ 720°/s)
+function faceTurn(L1, vx, vz, dt, rate) {
+    const o = L1.obj;
+    let d = Math.atan2(vx, vz) - o.rotation.y;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    const cap = TURN.max * dt;
+    o.rotation.y += Math.max(-cap, Math.min(cap, d * Math.min(1, dt * rate)));
 }
 function jumped() {
     if (F.jumps <= 1 || (S.coach.jump || 0) < 3) coachDid("jump");
@@ -1373,11 +1384,16 @@ const clipCam = (tgt, dx, dy, dz, D) => {
     // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
     let ppl = null;
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
-    const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity);
+    // (the family house as its real box — its circles let the lens into its corners / under the porch roof: lookpass6 G)
+    let hb = null;
+    if (ctx.home && ctx.home.camClip) { try { hb = ctx.home.camClip(tgt, dx, dy, dz, D); } catch (e) { hb = null; } }
+    const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity, hb != null && hb < D ? hb : Infinity);
     return lim < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? lim : { d: lim, noLift: r.noLift }) : r;
 };
 // (ci/lookpass: core/camera.js's swing round her asks this before it settles the lens somewhere — never in a house front)
-clipCam.solidAt = (x, z) => camSolidAt(x, z);
+clipCam.solidAt = (x, z) => camSolidAt(x, z) || !!(ctx.home && ctx.home.camSolid && ctx.home.camSolid(x, z));
+// (lookpass6 G: by the family porch the lens stays under its roof's height — core/camera.js asks maxYAt)
+clipCam.maxYAt = (x, z) => ctx.home && ctx.home.lensMaxY ? ctx.home.lensMaxY(x, z) : null;
 // (…and leaves her own lot alone: Ima's house, its porch, the hedge + the driveway have their own tuned shots — ci/camfix)
 clipCam.noSwing = tgt => {
     const T = ctx.town, a = T && T.active && T.spot ? T.spot("luluHome") : null;
@@ -2857,6 +2873,8 @@ ctx.foot = {
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
         interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
+        /** Would the walking camera's lens at (x, z) be inside something solid (a town block front, the family house)? — tests. */
+        camSolid: (x, z) => clipCam.solidAt(x, z),
         /** Hop into her own car (as ✋ GET IN would) — tests. */
         getIn: () => { if (!F || !F.car || !F.car.drivable || !F.car.stub) return false; doInteract({ kind: "own", ent: F.car.stub }); return true; },
     },

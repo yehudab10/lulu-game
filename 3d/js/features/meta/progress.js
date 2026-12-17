@@ -263,10 +263,13 @@ export function metaHudBox() {
     return box;
 }
 export function showStreak(streak, pay) {
-    const slot = input.device === "touch" ? metaHudBox() : H.hudSlot("center");
+    // (touch: in the HUD's own corner — under the hearts + coins it adds to, and under the goal line when that's there;
+    //  it sat mid-picture on top of her car / the street sign as she pulled out: lookpass6 item 10. dockStreak below)
+    const tl = input.device === "touch" && streakBox();
+    const slot = tl || (input.device === "touch" ? metaHudBox() : H.hudSlot("center"));
     if (streakEl) streakEl.remove();
     streakEl = document.createElement("div");
-    streakEl.className = "meta-streak";
+    streakEl.className = "meta-streak" + (tl ? " in-tl" : "");
     // (ci/cardui2: shown — a flame on a disc, the day big, this week's days as pips, the pay a coin chip; the words stay hidden)
     const wk = ((streak - 1) % 7) + 1;
     streakEl.innerHTML = `<span class="ms-fl">${icon("flame")}</span><span class="ms-tx"><b><span class="ic-vh">🔥 </span>Day ${streak}<span class="ic-vh"> streak!</span>`
@@ -274,14 +277,39 @@ export function showStreak(streak, pay) {
         + Array.from({ length: 7 }, (_, i) => `<i class="${i < wk ? "on" : ""}${i === wk - 1 ? " now" : ""}"></i>`).join("") + `</span>`
         + `<small class="ic-vh">${streak >= 2 ? "come back tomorrow for more!" : "play again tomorrow to grow it!"}</small></span>`;
     slot.prepend(streakEl);
+    if (tl) dockStreak();
     streakUntil = ctx.time + 6.5;   // game time: covers the 3-2-1 and the first seconds of driving
 }
 // (a run that starts at home ON FOOT: the card waits for the drive — the first seconds at the porch already have Ima's
 //  line + the walk hint, and the card sat on top of Ima's speech bubble; ci/sweep-phone. The coins are hers at once.)
 let streakPending = null;
+/** Touch: the streak chip's own little box in the HUD corner (fixed; placed by dockStreak). */
+function streakBox() {
+    let b = document.getElementById("metaStreakBox");
+    if (!b) { b = document.createElement("div"); b.id = "metaStreakBox"; document.getElementById("hud").appendChild(b); }
+    return b;
+}
+/** Put the touch chip under the hearts + coins (and under the goal line if it reaches over that corner) — a few rect
+ *  reads, only while the chip is up. */
+export function dockStreak() {
+    const b = document.getElementById("metaStreakBox"), tl = document.querySelector("#hud .hud-tl");
+    if (!b || !tl || !streakEl || !b.contains(streakEl)) return;
+    let top = 0, left = Infinity;
+    for (const p of tl.querySelectorAll(".pill")) { if (p.offsetParent === null) continue; const r = p.getBoundingClientRect(); if (r.width) { top = Math.max(top, r.bottom); left = Math.min(left, r.left); } }
+    if (!Number.isFinite(left)) left = 12;
+    const w = streakEl.getBoundingClientRect().width || 160;
+    for (const sel of ["#objLine:not(.empty)", "#hud .hud-top"]) {
+        const o = document.querySelector(sel); if (!o || o.offsetParent === null) continue;
+        const r = o.getBoundingClientRect();
+        if (r.width && r.height && r.left < left + w && r.right > left && r.top < top + 60) top = Math.max(top, r.bottom);
+    }
+    b.style.left = Math.round(left) + "px";
+    b.style.top = Math.round(top + 6) + "px";
+}
 const driveNow = () => !!(ctx.states[ctx.state] || {}).driving && !(ctx.foot && ctx.foot.active);
 hook("hud", () => {
     if (streakPending && driveNow()) { const [s, p] = streakPending; streakPending = null; showStreak(s, p); }
+    if (streakEl && ctx.time < streakUntil) dockStreak();
     if (!streakEl || ctx.time < streakUntil) return;
     const el = streakEl;
     streakEl = null;

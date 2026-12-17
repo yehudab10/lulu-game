@@ -1035,9 +1035,16 @@ export function flash() {
 
 export function setLoading(frac, text) {
     el.loadFill.style.width = (frac * 100).toFixed(0) + "%";
+    el.loading.style.setProperty("--ld-p", `calc(29px + (100% - 58px) * ${Math.max(0, Math.min(1, frac)).toFixed(3)})`);   // (her car drives the road)
     if (text) el.loadText.textContent = text;
 }
-export function hideLoading() { el.loading.classList.add("hidden"); }
+/** The loading screen fades into the title (it was a hard cut). */
+export function hideLoading() {
+    const L = el.loading;
+    if (L.classList.contains("hidden") || L.classList.contains("out")) return;
+    L.classList.add("out");
+    setTimeout(() => L.classList.add("hidden"), 560);
+}
 
 // ── menus ──────────────────────────────────────────────────────────────
 // One screen at a time (title, pause, shop, scrapbook…). Navigation is SPATIAL:

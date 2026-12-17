@@ -206,17 +206,16 @@ module.exports = {
     await t.frames(10);
     s = await S2();
     t.check("daily streak: day 3 → +75 coins", s.streak === 3 && s.dayNum === today && s.totalCoins === coins0 + 75, `streak ${s.streak}, day ${s.dayNum}, coins ${coins0} → ${s.totalCoins}`);
-    t.check("first-drive tutorial card is up (non-modal)", await t.L(`!!document.querySelector(".meta-tut")`) && await t.game(`ctx.state === "playing" && !ctx.paused && ctx.meta.tutorial`));
+    // (lookpass6: the lesson is hints ON the controls, never a card — and a move she's already making counts at once)
+    t.check("first-drive lesson is on (non-modal), no card", await t.game(`ctx.state === "playing" && !ctx.paused && ctx.meta.tutorial`) && !(await t.L(`!!document.querySelector(".meta-tut")`)));
     await t.hold(7, 1);
     await t.frames(10);
     await t.shot("tutorial-streak");
-    // fast-forward the info beat, then steer to learn STEER
-    await t.game(`ctx.meta._tut().t = 99`); await t.frames(3);
-    t.check("tutorial moves on to STEER", await t.game(`ctx.meta._tut().step === 1`));
+    t.check("holding GAS passes GAS → STEER", await t.until(`__lulu3d.ctx.meta._tut() && __lulu3d.ctx.meta._tut().step === 1`, "STEER", 4000), JSON.stringify(await t.game(`ctx.meta._tut() && ctx.meta._tut().done`)));
     for (let i = 0; i < 60 && !(await t.game(`ctx.meta._tut().step >= 2`)); i++) { await t.stick(i % 10 < 5 ? -1 : 1); await t.frames(2); }
     await t.stick(0);
-    await t.game(`ctx.meta._tut().t = Math.max(ctx.meta._tut().t, 1.3)`); await t.frames(3);
     t.check("steering for real completes STEER", await t.game(`ctx.meta._tut().step >= 2`), `step ${await t.game(`ctx.meta._tut().step`)}`);
+    t.check("…a pad player's hint is ONE chip at the bottom (the button + a word)", await t.until(`!__lulu3d.ctx.meta._tut() || !__lulu3d.ctx.meta._tut().show || /Brake/.test(__lulu3d.ctx.G.hint || "")`, "brake chip", 8000));
     await t.shot("tutorial-speed");
     // skip from the pause menu (controller-friendly)
     await t.tap(9);

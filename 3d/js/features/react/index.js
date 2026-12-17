@@ -520,6 +520,8 @@ function ruchie() {
 }
 
 // ── 🗞️ the group chat (read-only; one message each time the story reached a chatty person) + the paper's weekly line ──
+/** Lines another feature puts in the group chat (careers' reporter: her stories in the Shmooze): fn(played day) → [{ day, who (a cast id), text, paper? }]. */
+export const CHAT_EXTRA = [];
 export function chatNow() {
     if (!live()) return [];
     const extra = [];
@@ -528,6 +530,7 @@ export function chatNow() {
     for (const [id, s] of Object.entries(S.secrets)) if (s.did === "told" && SECRETS[id]) extra.push({ day: s.d2 | 0, who: SECRETS[id].wants, text: `EVERYONE. ${SECRETS[id].line} (You didn't hear it from me. You heard it from me.)` });
     for (const [k, v] of Object.entries(S.rel)) if (v === "" ) { const [a, c] = k.split("|"); if (CAST[a] && CAST[c]) extra.push({ day: S.played, who: "grossman", text: `${person(a).name} and ${person(c).name} SHOOK HANDS. On the corner. I have a picture. It's blurry. It happened.` }); }
     if (S.ends.match === "pair") extra.push({ day: (S.chose.introduceNext && S.chose.introduceNext.d) | 0, who: "gold", text: "My niece Blimi and Lipa — the soup one — are on the bench. TOGETHER. Lulu's doing. I'm not crying, you're crying." });
+    for (const fn of CHAT_EXTRA) { try { const x = fn(S.played); if (x && x.length) extra.push(...x); } catch (e) { /* */ } }
     return SO.chat(S.deeds, CAST, rels(), S.played, TELL, VOICE, extra);
 }
 

@@ -1,11 +1,11 @@
 // features/meta — the FIRST-DRIVE TUTORIAL (port of src/10g-tutorial.js).
 // Quick steps taught DURING a real run: each advances when the player actually
 // does the thing (or after a generous timeout), so it never feels like homework.
-// Only for a genuinely new 3D player (no 3D best score yet); "Skip" (the pill, or
-// ⏭ in the pause menu) ends it forever. Non-modal: it's a HUD card, the game
-// never stops. 3D-only flag: store("meta").tutorialDone.
+// Only for a genuinely new 3D player (no 3D best score yet); ⏭ in the pause menu ends it
+// forever. Non-modal: a hint ON the control (no card), the game never stops.
+// 3D-only flags: store("meta").tutorialDone (the town part) + store("metaHw").tipsDone (the highway tips).
 import { icon } from "../../core/icons.js";
-import { coachPic } from "../../core/coach.js";
+import { coachOn, coachOff } from "../../core/coach.js";
 import { ctx, on, hook, emit, addMenuItem, css } from "../../core/ctx.js";
 import { save3d, saveSoon, store } from "../../core/save.js";
 import { input, glyph } from "../../input.js";
@@ -19,32 +19,30 @@ export const M = store("meta", { tutorialDone: false });
 
 const g = a => glyph(a);
 const touch = () => input.device === "touch";
-// a/b: the two text lines (strings or functions of G). done(T, G): learnt it?
-// The ROAD TRIP and STAY ALIVE beats are info only (min === timeout).
-// point: on touch screens, which on-screen control to pulse during the step (2D: the 👇 arrow)
+// LOOKPASS 6 (ci/lookpass6-drive; the coordinator, 2026-12-16: "no lesson cards in the middle of the road. Teach with short
+// in-world coach hints … only for what applies where she is: town steps on the street, highway steps once on the
+// highway. Never wait on a step she's already doing (holding GAS counts). No long text."):
+//   • no card: on touch a ghost thumb on the control itself (core/coach.js › coachOn); on a pad / keys ONE chip at the
+//     bottom (the button + one word, G.hint — the controls-hint place). The words a/b stay for tests / screen readers.
+//   • what she's done counts from the moment she's behind the wheel (T.did), not per step: a step she's already doing
+//     is passed without ever showing; a step shows only after `wait` s of not doing it, and gives up after `timeout`.
+//   • WHERE: the driving steps (GAS, STEER, BRAKE) where her first drive is — the street outside home; the highway steps
+//     (NITRO, HONK) only once she's on the highway. Only the first part is "the lesson" (G.tutorial: exits / jobs / cops
+//     wait for it — ≤ ~45 s, as before); the highway tips never block anything.
 const STEPS = [
-    { icon: "🏡", title: "ROAD TRIP!", short: "Go anywhere", pic: { icon: "map" },
-      // (a cruise starts at home, on a town street: "the open road" read wrong there — ci/sweep-phone)
-      a: G => G.mode === "story" ? "You're driving to Bubbe's for Shabbos —" : ctx.town && ctx.town.active ? "Drive anywhere you like —" : "The open road — go anywhere you like:",
-      b: G => G.mode === "story" ? "watch the bar up top. Hot cholent awaits!" : ctx.town && ctx.town.active ? "around town, out to the highway, other towns…" : "take an exit into town, pull into a rest area…", min: 3.4, timeout: 3.4 },
-    { icon: "🕹️", title: "STEER", short: "", pic: { coach: "steer", key: "steer" },
-      a: () => touch() ? "Drag the STEER stick" : `${g("steer")} to steer`, b: "to weave through traffic.",
-      min: 1.2, timeout: 99, done: T => T.steerAcc > 6, point: ["stickBase"] },
-    { icon: "⏫", title: "GAS", short: "", pic: { coach: "gas", key: "gas" },
-      a: () => touch() ? "Hold GAS to go, BRAKE to slow —" : `Hold ${g("gas")} to go, ${g("brake")} to brake —`, b: "hold the brake when stopped to reverse.",
-      min: 1.2, timeout: 12, done: T => T.speedHeld > 0.7, point: ["tGas", "tBrake"] },
-    { icon: "🔥", title: "NITRO", short: "", pic: { coach: "tap", key: "boost", color: "#FF8A1F", icon: "nitro" },
-      a: () => `Tap ${g("boost")} for a blast of NITRO —`, b: "coins & close calls refill the flame bar.",
-      min: 1.2, timeout: 10, done: T => T.boosted, point: ["tBoost"] },
-    { icon: "🪙", title: "COINS", short: "Grab them", pic: { icon: "coins" }, a: "Grab coins — quick pickups", b: "chain into a COMBO.",
-      min: 1.2, timeout: 10, done: (T, G) => G.coins > T.coins0 },
-    { icon: "😤", title: "CLOSE CALLS", short: "Shave past cars", pic: { icon: "car" }, a: "Shave past cars for bonus points —", b: "chain them to multiply your score!",
-      min: 1.2, timeout: 10, done: (T, G) => G.closeCalls > T.cc0 },
-    { icon: "📣", title: "HONK", short: "", pic: { coach: "tap", key: "honk", color: "#9B6BFF", icon: "horn" },
-      a: () => `${g("honk")} honks — slowpokes in your lane`, b: "scoot over (or speed up). Rude? A little.",
-      min: 1.2, timeout: 8, done: T => T.honked, point: ["tHonk"] },
-    { icon: "❤️", title: "STAY ALIVE", short: "3 hearts", pic: { icon: "heart" }, a: "Hearts are lives — crashes cost one.", b: "Good luck out there, Lulu! 🍀", min: 3.5, timeout: 3.5 },
+    { id: "gas", where: "town", word: "Gas", coach: "gas", target: "tGas", key: "gas", wait: 1.0, timeout: 14,
+      a: () => touch() ? "Hold GAS to go" : `Hold ${g("gas")} to go`, b: "" },
+    { id: "steer", where: "town", word: "Steer", coach: "steer", target: "stickBase", key: "steer", wait: 2.0, timeout: 14,
+      a: () => touch() ? "Drag the STEER stick" : `${g("steer")} to steer`, b: "" },
+    { id: "brake", where: "town", word: "Brake", coach: "gas", target: "tBrake", key: "brake", wait: 4.0, timeout: 12,
+      a: () => touch() ? "BRAKE to slow down" : `${g("brake")} to brake`, b: "hold it when stopped to reverse." },
+    { id: "boost", where: "highway", word: "Nitro", coach: "tap", target: "tBoost", key: "boost", wait: 3.0, timeout: 12,
+      a: () => `Tap ${g("boost")} for a blast of NITRO`, b: "" },
+    { id: "honk", where: "highway", word: "Honk", coach: "tap", target: "tHonk", key: "honk", wait: 6.0, timeout: 10,
+      a: () => `${g("honk")} honks`, b: "" },
 ];
+/** The steps' timing (tests read / tune it). */
+export const TUT = { gasHold: 0.4, steerHold: 0.35, brakeHold: 0.25, okT: 0.6 };
 
 css("meta-tut", `
 #metaTutBox { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 46px);
@@ -113,106 +111,109 @@ body.tv .meta-tut .tt { font-size: 32px; } body.tv .meta-tut .sh { font-size: 20
 body.tv .meta-tut .ic { width: 120px; height: 90px; } body.tv .meta-tut .ic .coach-pic { width: 120px; height: 90px; }
 `);
 
-let T = null;      // the running tutorial (null = off)
-let el = null;
+let T = null;      // the running lesson (null = off)
+let el = null;     // (a pad / keys: nothing on screen but the bottom chip — el stays null; kept for the old Skip path)
 
 export const tutorialActive = () => !!T;
 /** The live tutorial state (tests poke .t to fast-forward a beat). */
 export const tutState = () => T;
+export const HW = store("metaHw", { tipsDone: false });
 
 function wants() {
     return ctx.enabled("meta") && !M.tutorialDone && !(save3d.best > 0) && !/dina|foot|party/i.test(ctx.G.mode || "");   // (a party: friends are waiting — no lesson)
 }
-function start() {
+function start(part) {
     const G = ctx.G;
-    T = { step: 0, t: 0, steerAcc: 0, lastD: ctx.car.d, speedHeld: 0, boosted: false, honked: false, coins0: G.coins, cc0: G.closeCalls, okT: 0, shown: -1, key: "" };
-    G.tutorial = true;
+    T = { part, step: -1, t: 0, show: false, okT: 0, did: { gas: 0, steer: 0, brake: 0, boost: 0, honk: 0 }, done: {}, key: "", shown: 0 };
+    G.tutorial = part === "town";
+}
+const where = () => (ctx.town && ctx.town.active) || (ctx.world && ctx.world.district) ? "town" : "highway";
+const hintOf = st => `${g(st.key)} ${st.word}`;
+function clearShow() {
+    if (!T) return;
+    if (T.show && T.step >= 0) coachOff();
+    if (ctx.G.hint && T.hint && ctx.G.hint === T.hint) ctx.G.hint = null;
+    T.hint = null; T.show = false;
 }
 export function finishTutorial(skipped) {
     if (!T) return;
+    const part = T.part;
+    clearShow();
     T = null;
     ctx.G.tutorial = false;
-    M.tutorialDone = true;
+    if (part === "town") M.tutorialDone = true;
+    if (part === "highway" || skipped) HW.tipsDone = true;
+    if (skipped) M.tutorialDone = true;
     saveSoon();
     if (el) { el.remove(); el = null; }
     point(null);
-    if (!skipped) { note("🎉 You're ready!", "gold"); ui("reward"); }
-    emit("tutorial:done", { skipped: !!skipped });
+    if (!skipped && part === "town") { ui("reward"); }
+    emit("tutorial:done", { skipped: !!skipped, part });
 }
 
-const txt = (v, G) => (typeof v === "function" ? v(G) : v);
 let pointed = [];
 function point(ids) {
     for (const e of pointed) e.classList.remove("meta-point");
     pointed = [];
     for (const id of ids || []) { const e = document.getElementById(id); if (e) { e.classList.add("meta-point"); pointed.push(e); } }
 }
-function render(force) {
-    if (!T) return;
-    const st = STEPS[T.step], G = ctx.G;
-    // re-render on step change or when the device (→ glyphs) changes
-    const key = T.step + "|" + input.device + "|" + input.padKind;
-    if (!force && key === T.key && el && el.isConnected) { el.classList.toggle("ok", T.okT > 0); return; }
-    const newStep = T.shown !== T.step;
-    T.key = key; T.shown = T.step;
-    if (!el || !el.isConnected) {
-        const box = metaHudBox();
-        el = document.createElement("div");
-        el.className = "meta-tut ic-dark";
-        box.appendChild(el);
+/** The hint for the step she's on — a ghost thumb on the control (touch) or one chip at the bottom (a pad / keys). */
+function render() {
+    if (!T || T.step < 0) return;
+    const st = STEPS[T.step];
+    if (!T.show) return;
+    if (touch()) {
+        if (T.hint && ctx.G.hint === T.hint) ctx.G.hint = null;
+        T.hint = null;
+        coachOn(st.target, st.coach);
+    } else {
+        const h = hintOf(st);
+        if (!ctx.G.hint || ctx.G.hint === T.hint) { ctx.G.hint = h; T.hint = h; }
     }
-    // (ci/artpass: SHOW the move, don't write it — the control drawn + animated (a thumb on the touch stick / pedal / button,
-    //  the key chip on a pad or keys), ONE word; the old sentences stay as hidden text for screen readers + tests)
-    const P = st.pic || {};
-    const pic = P.coach ? coachPic(P.coach, { key: touch() ? "" : g(P.key), color: P.color, icon: P.icon })
-        : `<span class="pic-ic">${icon(P.icon || "star", { size: 52 })}</span>`;
-    el.innerHTML = `<div class="ic">${pic}</div><div class="tx"><div class="tt">${st.title}</div>${st.short ? `<div class="sh">${st.short}</div>` : ""}
-        <span class="ic-vh">${txt(st.a, G)} ${txt(st.b, G)}</span>
-        <div class="pips">${STEPS.map((_, i) => `<i class="${i < T.step ? "d" : i === T.step ? "c" : ""}"></i>`).join("")}</div></div>
-        <button class="skip" type="button" aria-label="Skip tutorial">${icon("close", { size: 18 })}<span class="ic-vh"> Skip tutorial</span></button>`;
-    el.querySelector(".skip").addEventListener("click", e => { e.stopPropagation(); ui("back"); finishTutorial(true); });
-    if (newStep) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
-    point(st.point);
-    el.classList.toggle("ok", T.okT > 0);
 }
 
 on("run:start", () => {
-    if (T) { T = null; if (el) { el.remove(); el = null; } }
-    if (wants()) start();
+    if (T) { clearShow(); T = null; if (el) { el.remove(); el = null; } }
+    if (wants()) start("town");
 });
-on("boost", () => { if (T) T.boosted = true; });
-on("honk", () => { if (T) T.honked = true; });
+on("boost", () => { if (T) T.did.boost = 1; });
+on("honk", () => { if (T) T.did.honk = 1; });
 on("state", ({ to }) => {
-    // the card only shows while actually driving (not during the 3-2-1, wrecks, scenes…)
-    if (T && to !== "playing") { if (el) { el.remove(); el = null; } T.key = ""; point(null); }
+    // the hint only shows while actually driving (not during a scene, a wreck, the pull-out…)
+    if (T && to !== "playing") { clearShow(); T.t = 0; point(null); }
     if (T && (to === "title" || to === "gameover")) { T = null; ctx.G.tutorial = false; }
 });
 
+/** The next step for HERE she hasn't done (or given up on), or -1. */
+function nextStep(part) {
+    for (let i = 0; i < STEPS.length; i++) if (STEPS[i].where === part && !T.done[STEPS[i].id]) return i;
+    return -1;
+}
 hook("update", (dt, P, controlsOn) => {
+    if (!T && ctx.state === "playing" && controlsOn && M.tutorialDone && !HW.tipsDone && where() === "highway"
+        && ctx.enabled("meta") && !/dina|party/i.test(ctx.G.mode || "") && !(ctx.party && ctx.party.active)) start("highway");
     if (!T || ctx.state !== "playing" || !controlsOn) return;
-    const G = ctx.G, car = ctx.car;
-    T.t += dt;
+    // what she's doing counts from the first frame behind the wheel, whatever step is up (holding GAS counts)
+    const D = T.did;
+    if (input.throttle > 0.5) D.gas += dt;
+    if (Math.abs(input.steer) > 0.35) D.steer += dt;
+    if (input.brake > 0.5) D.brake += dt;
+    const learnt = id => id === "gas" ? D.gas >= TUT.gasHold : id === "steer" ? D.steer >= TUT.steerHold : id === "brake" ? D.brake >= TUT.brakeHold : !!D[id];
+    for (const st of STEPS) if (!T.done[st.id] && learnt(st.id)) T.done[st.id] = "did";
     if (T.okT > 0) T.okT -= dt;
-    if (T.step === 1) T.steerAcc += Math.min(1, Math.abs(car.d - T.lastD));
-    T.lastD = car.d;   // always track, so entering the STEER step sees no stale jump
-    if (T.step === 2 && (input.throttle > 0.5 || input.brake > 0.5)) T.speedHeld += dt;
-    const st = STEPS[T.step];
-    const done = st.done ? st.done(T, G) : false;
-    if (T.t >= st.min && (done || T.t >= st.timeout)) {
-        T.step++; T.t = 0; T.okT = 0.5;
-        if (T.step === 4) T.coins0 = G.coins;        // only coins grabbed DURING the coins step
-        if (T.step === 5) T.cc0 = G.closeCalls;
-        if (T.step === 3) T.boosted = false;
-        if (T.step === 6) T.honked = false;
-        if (T.step >= STEPS.length) { finishTutorial(false); return; }
-        ui("pick");                                  // (a coach step done — the shared set)
-    }
-    render(false);
+    const i = nextStep(T.part);
+    if (i < 0) { finishTutorial(false); return; }
+    if (i !== T.step) { clearShow(); T.step = i; T.t = 0; T.okT = TUT.okT; if (T.shown) ui("pick"); }
+    T.t += dt;
+    const st = STEPS[i];
+    if (!T.show && T.t >= st.wait) { T.show = true; T.shown++; }
+    if (T.t >= st.wait + st.timeout) { T.done[st.id] = "gave up"; clearShow(); return; }
+    render();
 });
 
 // ⏭ in the pause menu (controller-friendly skip)
 addMenuItem("pause", { id: "metaSkipTut", order: 5, cls: "alt", label: "⏭ Skip tutorial", visible: () => !!T,
     action: () => { finishTutorial(true); resume(); } });
 
-/** For other features: true while a new player is learning (2D: ambient cop heat stays calm). */
-export const tutorialCalm = () => !!T;
+/** For other features: true while a new player is learning (2D: ambient cop heat stays calm). Only the town part. */
+export const tutorialCalm = () => !!T && T.part === "town";
