@@ -317,8 +317,10 @@ export function waTick(dt) {
 /** How many have given up by now on the shared clock (ci/protest-sync): real seconds since the lunch hour began ÷ leaveEvery. */
 export function sharedGone(W = WAS.on) {
     if (!W) return 0;
+    // (forced on whatever the hour — tests / the dev menu: PD.force — or outside its hours: nobody has left yet)
+    if (PD.force.wa === true && PD.force.hour == null) return 0;
     const h = fhour(), h0 = WA.hours[0];
-    if (h < h0) return 0;
+    if (h < h0 || h >= WA.hours[1]) return 0;
     const sec = realMinutes(clockFor(h0), clockFor(h)) * 60;
     return Math.min(W.people.length, Math.floor(sec / WA.leaveEvery));
 }
