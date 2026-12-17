@@ -260,7 +260,7 @@ async function freeRoam(t, guests) {
   for (const p of pages) {
     await p.game(`(() => { if (ctx.foot.active) { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } return true; })()`);
     await p.until(`ctx.state === "playing"`, "free roam: in the car", 30000);
-    await p.game(`(ctx.party.place(60, 5.25, 0), true)`);
+    await p.game(`(ctx.party._debug.place(60, 5.25, 0), true)`);
     await p.until(`ctx.state === "playing" && !ctx.town.active`, "free roam: on the highway", 30000);
   }
   // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town

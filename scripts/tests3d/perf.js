@@ -412,7 +412,7 @@ module.exports = {
         await sleep(300);
         await t.L(`document.getElementById("pt_go") && document.getElementById("pt_go").click()`);
         // (ci/friends-stage2: a group out of the lobby starts each run AT HOME on foot — into the car, out onto the highway)
-        const TO_ROAD = `(() => { const ctx = __lulu3d.ctx; if (ctx.foot.active && ctx.foot.phase === "walk") { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } if (__lulu3d.state === "playing" && ctx.town.active) ctx.party.place(60, 5.25, 0); return __lulu3d.state === "playing" && !ctx.town.active; })()`;
+        const TO_ROAD = `(() => { const ctx = __lulu3d.ctx; if (ctx.foot.active && ctx.foot.phase === "walk") { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } if (__lulu3d.state === "playing" && ctx.town.active) ctx.party._debug.place(60, 5.25, 0); return __lulu3d.state === "playing" && !ctx.town.active; })()`;
         if (!await t.until(`(__lulu3d.state === "playing" || __lulu3d.state === "footRun") && __lulu3d.ctx.party.activity.k === "roam"`, "free roam: GO", 90000)) return;
         if (!await t.until(TO_ROAD, "free roam: on the highway", 60000)) return;
         await gUntil(TO_ROAD, 60000);
