@@ -690,6 +690,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 
 ## 7. Backlog / known rough edges (good next tasks)
 
+- **Flaky, not a code change (ci/parkinglot2, 2026-12-17):** `earnshared` › "B sees the person waving for A's ride (a puppet where A sees them)" — failed on GitHub (ci/parkinglot2 run 49900411322, ci/friends-stage2's run) and 1 of 2 local runs on main 965477b run 3 side by side; passed on e3a5b6d (before parkinglot2) and on main's re-run. `useitbus` › "A on the bus" failed on that GitHub run only; green 3/3 locally on main and before. parkinglot2's 4 fails on that run were the test's order (fixed in 2a0f36e: friends runs before the valet).
 - **SOLVED (ci/redsweep8, 2026-12-16): `collegelook` avenue2's draw-call swing** — the cause was city hall's date-rotating
   "Wrong Address" crowd (on half the real days at lunchtime, ~36 calls in that view); the test now pins it off (`PD.force.wa = false`).
 - **SOLVED (ci/polish5-wadraws, 2026-12-16): city hall's "Wrong Address" crowd draw calls** — the whole scene is now one
