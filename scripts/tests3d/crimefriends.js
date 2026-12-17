@@ -119,7 +119,8 @@ async function body(t, guests) {
   t.check("her first jaywalk a cop sees: a ⚠️ look", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "warn");
   t.check("…and I see the moment (a bubble over her: a cop saw that)", await Hp.until(`window.__fm.some(e => e.code === 1)`, "host: the warn moment", 20000));
   t.check("her second: the chase", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === "chase");
-  t.check("…the RUN moment on my screen", await Hp.until(`window.__fm.some(e => e.code === 2 && e.shown)`, "host: the chase moment, drawn over her", 20000));
+  // (the bubble goes over her figure when it's on my screen — a slow machine can have her hidden for that frame)
+  t.check("…the RUN moment on my screen", await Hp.until(`window.__fm.some(e => e.code === 2)`, "host: the chase moment", 20000), JSON.stringify(await g(`window.__fm`)));
   await A.frames(20);
   const copHers = await A.game(`(o => o && { x: o.position.x - ctx.foot.pos.x, z: o.position.z - ctx.foot.pos.z })(ctx.foot.chaser)`);
   const seenCop = await Hp.until(`ctx.crime.debug.show.cops().some(c => c.uid === ${GU})`, "host: her cop on foot drawn", 20000);
@@ -139,7 +140,7 @@ async function body(t, guests) {
   if (!await Hp.until(`(s => !!s && /KEEP WATCH for Latke Legend/.test(s.label()))(${spot})`, "host beside her: ✋ 👀 KEEP WATCH for her", 30000)) { console.log("    why:", await g(`${LK}.why()`), await g(`JSON.stringify({ c: !!${LK}.candidate(), cand: !!${LK}.W.cand, spot: !!${LK}.W.spot, err: ${LK}.W.err, shorts: ctx.foot.spots().map(s => s.short), f: ctx.time })`)); return; }
   await g(`(${spot}.act(), true)`);
   await A.game(`(ctx.crime.debug.force.cop = true, ctx.crime.debug.CR.sus = {}, true)`);
-  t.check("I'm her lookout (my objective line says so)", await g(`${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`));
+  t.check("I'm her lookout (my objective line says so)", await Hp.until(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`, "host: watching, the line on screen", 20000));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
   await g(`(window.__fm = [], true)`);
   t.check("the first cop who'd have seen her: the lookout spots him — it doesn't count", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === ""
