@@ -306,9 +306,16 @@ async function partyRun(t, guests) {
   for (let tries = 0; tries < 3 && !roamGo; tries++) {
     const host = (await g(`ctx.party.isHost`)) ? pages[0] : A;
     await host.game(`(ctx.party._debug.start("roam"), true)`);
-    roamGo = await waitOn(host === A ? A.page : t.page, `ctx.state === "playing" && ctx.party.activity.k === "roam"`, 30000);   // (quietly: the loop retries)
+    roamGo = await waitOn(host === A ? A.page : t.page, `(ctx.state === "playing" || (ctx.state === "footRun" && ctx.foot.phase === "walk")) && ctx.party.activity.k === "roam"`, 30000);   // (quietly: the loop retries)
   }
-  for (const p of pages) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "roam"`, "free roam: GO", 90000)) return;
+  // (ci/friends-stage2: a group out of the lobby starts each run AT HOME on foot — into the car, out onto the highway)
+  for (const p of pages) if (!await p.until(`(ctx.state === "playing" || (ctx.state === "footRun" && ctx.foot.phase === "walk")) && ctx.party.activity.k === "roam"`, "free roam: GO", 90000)) return;
+  for (const p of pages) {
+    await p.game(`(() => { if (ctx.foot.active) { const q = ctx.foot.pos; ctx.foot.drive({ own: true, x: q.x, z: q.z, h: ctx.foot.facing || 0 }); } return true; })()`);
+    await p.until(`ctx.state === "playing"`, "free roam: in the car", 30000);
+    await p.game(`(ctx.party._debug.place(60, 5.25, 0), true)`);
+    await p.until(`ctx.state === "playing" && !ctx.town.active`, "free roam: on the highway", 30000);
+  }
   // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town
   //  meanwhile raced it)
   for (const p of pages) await p.until(`!ctx.party.joining`, "free roam: the join settled", 30000);

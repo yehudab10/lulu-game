@@ -42,7 +42,9 @@ module.exports = {
     // a day with the biggest line-up (5 people + the counter-protest + Bubbe), at the pizza shop
     const day = await g(`(() => { const p = ${P}; for (let i = 0; i < 400; i++) { const d = new Date(2027, 0, 4 + i, 12, 30); const pl = p.waPlan(d); if (pl.ids.length === 5 && pl.counter && pl.bubbe) return d.toISOString(); } return null; })()`);
     if (!t.check("a day with the whole line-up exists", !!day, day)) return;
-    await g(`(${P}.PD.force.date = ${JSON.stringify(day)}, ${P}.PD.force.wa = true, ${P}.PD.force.shop = "pizza", ${P}.WAS.done = "", true)`);
+    // (…and a scene the REAL date already put up — a wrong-address day like 2026-12-17 — is taken down first: the forced day's
+    //  line-up is the one measured, not today's)
+    await g(`(${P}.PD.force.date = ${JSON.stringify(day)}, ${P}.PD.force.wa = true, ${P}.PD.force.shop = "pizza", ${P}.waStop(), ${P}.WAS.done = "", true)`);
     if (!await t.until(`!!(__lulu3d.ctx.cityhall.parody.WAS.on && __lulu3d.ctx.cityhall.parody.WAS.on.ready)`, "the crowd stands", 30000)) return;
     const info = await g(`(() => { const W = ${P}.WAS.on; return { shop: W.shop, people: W.people.length, counter: W.counter.length, bubbe: !!W.bubbe }; })()`);
     t.check(`the whole scene: ${JSON.stringify(info)}`, info.people === 5 && info.counter === 2 && info.bubbe);

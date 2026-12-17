@@ -49,6 +49,8 @@ module.exports = {
     await t.page.setViewportSize({ width: 1280, height: 720 });
     await g(`ctx.places.debug.clock(0.7)`);
     await t.frames(25);
+    // (the drawn sky EASES to a newly pinned hour — a couple of seconds since the title's look follows the real hour — so wait for it)
+    await t.until(`__lulu3d.ctx.atmos.info().night > 0.8 && __lulu3d.ctx.atmos.info().lights.windowGlow > 0.4`, "the title's night settles", 20000);
     const An = await g(`ctx.atmos.info()`);
     t.check("night on the title: windows glow", An.night > 0.8 && An.lights.windowGlow > 0.4, `night ${An.night.toFixed(2)} glow ${An.lights.windowGlow}`);
     await t.shot("title-night");
