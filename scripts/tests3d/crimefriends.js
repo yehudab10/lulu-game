@@ -53,7 +53,9 @@ async function body(t, guests) {
   const coins = p => p.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
   // (nothing bumps into anyone; the BUSTED meter held at 0 until the test arrests them itself)
   for (const p of both) await p.game(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(99999), ctx.law._dbg.FORCE.quietCourt = true,
-      window.__noBust = setInterval(() => { const L = ctx.law._dbg.L; if (L.chase && !window.__bustOk) L.chase.bust = 0; }, 10), true)`);
+      window.__noBust = setInterval(() => { const L = ctx.law._dbg.L; if (L.chase && !window.__bustOk) L.chase.bust = 0;
+        const fc = ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.chase; if (fc && !fc.giveUp) fc.stunT = 3; }, 10), true)`);
+  // (…and a cop on foot stands where he started — "stunned": on a slow CI machine he caught her before the other screen looked)
   await all(p => p.L(`import("./js/features/law/crew.js").then(m => { m.CREW_TUNE.waitCell = 3600; return true; })`));
   const enter = async (p, town, exitS = null) => {
     if (await p.game(`!!(ctx.town.active && ctx.town.id !== "${town}")`)) { await p.game(`(ctx.town.leave("quiet"), true)`); await p.frames(10); }
