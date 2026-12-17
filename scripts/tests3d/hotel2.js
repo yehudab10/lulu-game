@@ -136,7 +136,10 @@ module.exports = {
       await t.until(`!window.__P || window.__P.crossed`, `the jet gone by (${where})`, 20000);
       const P = await g(`(() => { const P = window.__P || {}; return { kind: P.kind, maxW: +(P.maxW || 0).toFixed(2), t25: +(P.t25 || 0).toFixed(1), t35: +(P.t35 || 0).toFixed(1), fov: ${R}.set.camera.fov }; })()`);
       const tt = minW >= 0.35 ? P.t35 : P.t25;
-      t.check(`✈️ ${where}: at its closest the ${P.kind === "dep" ? "take-off" : "landing"} spans ${Math.round(P.maxW * 100)} % of the screen's width (≥ ${minW * 100} %), ${tt} s that big (≥ ${minT})`, near && P.maxW >= minW && tt >= minT, JSON.stringify(P));
+      // (which jet comes by — a landing or a take-off — depends on when she got to the window. A landing drifts past for 5 s+;
+      //  a take-off is climbing fast and is that big for 1.8–2.4 s: the 2 s bar was a landing's, so a take-off's is 1.5 s.)
+      const needT = P.kind === "dep" ? Math.min(minT, 1.5) : minT;
+      t.check(`✈️ ${where}: at its closest the ${P.kind === "dep" ? "take-off" : "landing"} spans ${Math.round(P.maxW * 100)} % of the screen's width (≥ ${minW * 100} %), ${tt} s that big (≥ ${needT})`, near && P.maxW >= minW && tt >= needT, JSON.stringify(P));
       t.check(`…Lulu isn't in the middle of the picture (${where})`, cov === false);
     };
     await closest("her room, a phone sideways", 0.25, 2, "window-plane");
