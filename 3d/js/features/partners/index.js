@@ -23,7 +23,8 @@ import { addCoins } from "../../core/driving.js";
 import { store, saveSoon } from "../../core/save.js";
 import { input, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
-import "./missions.js";          // 👯 › Missions: the crimes for two as invitations (ctx.group.invitable)
+import "./missions.js";
+import { cover as lookoutCover, myLookout, lookoutDebug } from "./lookout.js";     // 👀 the lookout (ci/crime-friends)          // 👯 › Missions: the crimes for two as invitations (ctx.group.invitable)
 
 const TM = ctx.TEST ? 3 : 1;
 export const PAY = {
@@ -218,7 +219,11 @@ ctx.partners = {
     /** 🍌 toss a peel (riding in a chased friend's car). → bool */
     peel: () => peel(),
     get peelOk() { return peelOk(); },
-    debug: { S, R, offence: c => myOffence(c), flag: key => { const p = myPos(); R.flag = { key, t: now() }; shout("pzf", key, Math.round(p.x * 10), Math.round(p.z * 10)); return true; },
+    /** 👀 crime/common.js footCrime, when a cop would have seen it: her lookout spots him first? → the lookout's name | "". */
+    cover: kind => lookoutCover(kind),
+    /** 👀 a friend keeping watch for me right now: { uid } | null. */
+    lookout: () => { const L = myLookout(); return L ? { uid: L.uid } : null; },
+    debug: { S, R, lookout: lookoutDebug, offence: c => myOffence(c), flag: key => { const p = myPos(); R.flag = { key, t: now() }; shout("pzf", key, Math.round(p.x * 10), Math.round(p.z * 10)); return true; },
         jack: key => { emit("streets:carjack", { key, kind: "sedan", x: myPos().x, z: myPos().z, witnessed: false }); return true; },
         resetCaps() { S.day = ""; S.dare = 0; R.grab = 0; R.ring = 0; R.peels = 0; R.paid.clear(); saveSoon(); return true; } },
 };

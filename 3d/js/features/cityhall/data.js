@@ -346,6 +346,9 @@ export const PROTEST_LINES = {
     honk: ["HONK IF YOU AGREE!", "SHE HONKED! SHE AGREES!", "*cheering*"],
     pointHonk: "IT'S HER! THE HONKER!",
     lulu: ["A protest about the eruv wire. This town, I swear.", "Hand-written signs. Somebody's bubbe made those.", "They brought folding chairs to a protest. Of course they did."],
+    // (ci/protest-sync: she walks into the picket line / drives up onto it — a bump, never a hurt)
+    bump: ["Excuse me! This is a PICKET line!", "Watch the sign, it's laminated!", "Join or go around, sweetie!", "Single file, please!"],
+    carBump: ["HEY! We have a PERMIT!", "This is a SIDEWALK!", "Honk, don't park!", "We're not moving! …okay we're moving a little."],
 };
 export const PROTEST_TUNE = { marchers: 9, beat: 0.95, window: 0.32 };
 

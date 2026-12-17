@@ -16,7 +16,14 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-17 ──
+    { id: "friends-games-in-the-world", date: "2026-12-17", kind: "big", emoji: "🏁", title: "Friend games where you are",
+        text: "Race, road trip, gelt dash and cop tag now start where you are. When it's over you carry on: same hearts, same coins, no lobby." },
+    { id: "crime-friends-lookout", date: "2026-12-17", kind: "big", emoji: "👀", title: "Keep watch for a friend",
+        text: "In town with a friend? Stand beside her and keep watch: you whistle when a cop looks. Get caught and you're cuffed together." },
     // ── 2026-12-16 ──
+    { id: "protest-with-friends", date: "2026-12-16", kind: "small", emoji: "🪧", title: "Protests with friends",
+        text: "Friends in the same town now see the same protest and the same signs, and the inspector too. Walk into the picket line? Excuse you!" },
     { id: "lookpass5-motion", date: "2026-12-16", kind: "small", emoji: "👟", title: "Lulu moves like a star",
         text: "Her feet stay put on the floor and the stairs, she turns and lands smoothly, and stepping into a shop opens on the whole room." },
     { id: "lookpass6-first-ride", date: "2026-12-16", kind: "small", emoji: "🚗", title: "A smoother first ride",

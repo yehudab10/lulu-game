@@ -17,6 +17,7 @@ import { ARREST_LINES, LULU_ARREST_LINES, CUFF_LINES } from "./data.js";
 import { pick, chargeDialogueFor } from "./rules.js";
 import { runFlow, check, line, person, lulu, walkTo, cuffs, disposeCuffs, quietRoad, restoreRoad } from "./scene.js";
 import { cast, windowSpot, copDoor, roadsideShot } from "./bust.js";
+import { escort } from "./crew.js";
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), tmp = {};
 let flow = null, st = null;
@@ -89,6 +90,7 @@ registerState("lawArrest", {
             if (st.unit && st.unit.car) { st.unit.mode = "giveup"; st.unit.siren = false; ctx.traffic.remove(st.unit.car); }
         }
         cast.cop = null; cast.unit = null;
+        try { escort("arrest", null); } catch (e) { /* none */ }
         ctx.car.showDriver(true);
         ctx.car.obj.visible = true;
         st = null;
@@ -112,6 +114,8 @@ registerState("lawArrest", {
             cast.cop.update(dt, { talk: st.copTalk, point: st.copPoint });
         }
         if (st.lulu && !st.walkers.some(w => w.p === st.lulu && !w.done)) st.lulu.update(dt, { talk: st.luluTalk });
+        // 🔗 partners caught with her are cuffed beside her and walked to the cruiser too (crew.js escort)
+        try { escort("arrest", st.lulu && st.lulu.obj, dt); } catch (e) { console.error("[law] escort", e); }
         if (st.cuffs && st.lulu) {
             st.lulu.obj.updateMatrixWorld(true);
             st.cuffs.position.set(0, 0.86, 0.2);

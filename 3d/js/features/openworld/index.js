@@ -37,7 +37,7 @@ import { rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { tone } from "../parking/sfx.js";
-import { GAMES, ORDER, winners } from "./games.js";
+import { GAMES, ORDER, NEW_GAMES, winners } from "./games.js";
 import * as HUD from "./hud.js";
 import { beacon, hideBeacon, hideBeacons, roofProp, tickProps, beaconCount } from "./marks.js";
 import { syncTownTraffic, clearTownTraffic, townCarsAt, townLive, TT, loopPoint, townClaims } from "./towntraffic.js";
@@ -120,7 +120,8 @@ const FLAT = {
 };
 
 // ── 🌍 FREE ROAM: the party activity ─────────────────────────────────────
-const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0 } };
+// (g2: this copy knows the old lobby games as world games — games.js NEW_GAMES; an older copy in the group blocks them)
+const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0, g2: 1 } };
 const POSE = { s: 0, d: 0, h: 0 };
 function registerRoam() {
     if (!ctx.party || !ctx.party.addActivity) return;
@@ -562,8 +563,11 @@ function blockReason(k) {
     if (g && g.ph === "go") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is already on`;
     if (g && g.ph === "in") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is starting — join in!`;
     if (G.town && !zone()) return "Happens in town — take the exit 🏙️";
+    if (roam() && NEW_GAMES.has(k) && members().some(u => u !== me() && !olderOk(u))) return "A friend has an older version — ask them to reload the game 🔄";
     return "";
 }
+/** Does friend uid's copy know the world versions of the old lobby games (their x.g2)? */
+function olderOk(uid) { const p = ctx.party.peer(uid); return !!(p && p.x && p.x.g2); }
 /** Ask for game k (anyone: the host starts it from MY spot). → "" or the reason it didn't. */
 function requestGame(k, opts = {}) {
     const why = blockReason(k);
@@ -670,13 +674,55 @@ function pins(minD, n, sightsOnly = false) {
     return out;
 }
 
+/** A spot `m` metres up the highway from her (lane-ish, x/z + its road metre s) — or null in town. */
+function ahead(m) {
+    if (zone() || !ctx.car || !ctx.world || !ctx.world.road) return null;
+    const s = ctx.car.s + m, p = ctx.world.road.point(s, 3.5, {});
+    return { x: +p.x.toFixed(1), z: +p.z.toFixed(1), s: Math.round(s) };
+}
+/** n spots spread around her on drivable road (a gelt dash): the highway's lanes ahead; in town the streets 40–300 m
+ *  around, at least 25 m apart. (Asked on the requesting screen: it knows where it is.) → [{x, z}] */
+function scatter(n) {
+    const out = [], c = ctx.car.pos, apart = (x, z) => out.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > 25 * 25);
+    const r = Math.random;
+    if (!zone()) {
+        const road = ctx.world.road;
+        for (let i = 0; i < n; i++) {
+            const s = ctx.car.s + 90 + (i + 0.2 + r() * 0.6) * (900 / n), p = road.point(s, r() < 0.5 ? 1.75 : 5.25, {});
+            out.push({ x: +p.x.toFixed(1), z: +p.z.toFixed(1) });
+        }
+        return out;
+    }
+    const plan = ctx.town && ctx.town.plan;
+    if (!plan) return out;
+    const cand = [];
+    for (const st of plan.STREETS) {
+        if (st.axis !== "ns" && st.axis !== "ew") continue;
+        for (let a = st.a0 + 10; a <= st.a1 - 10; a += 28) {
+            const d = r() < 0.5 ? 1.75 : -1.75, lx = st.axis === "ns" ? st.c - d : a, lz = st.axis === "ns" ? a : st.c + d;
+            const w = plan.world(lx, lz, {}), dd = Math.hypot(w.x - c.x, w.z - c.z);
+            if (dd > 40 && dd < 300) cand.push({ x: +w.x.toFixed(1), z: +w.z.toFixed(1) });
+        }
+    }
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+    for (const p of cand) { if (out.length >= n) break; if (apart(p.x, p.z)) out.push(p); }
+    return out;
+}
+
 // the helpers a game's rules get (games.js)
-const CL = { key: "", n: -1, L: null, res: "", last: null, lastRows: null, props: new Map(), sirens: new Map(), goShown: "", warped: "" };
+const CL = { key: "", n: -1, L: null, res: "", last: null, lastRows: null, props: new Map(), sirens: new Map(), goShown: "", warped: "", before: null };
 const X = {
     pos: uid => posOf(uid), touching, pins, inTown: () => !!zone(), name: nameOf, ord,
     send: (k, ...a) => send(k, ...a),
     get L() { return CL.L; },
     speed: () => (ctx.car ? Math.hypot(ctx.car.vx, ctx.car.vz) : 0),
+    /** her road metre (the highway's s) */
+    s: () => (ctx.car ? ctx.car.s : 0),
+    ahead, scatter,
+    coin(s) {
+        tone(1320, 0.06, "triangle", 0.16, 1760); tone(1760, 0.08, "triangle", 0.12, 0, 0.06); rumble(0.15, 0.3, 90);
+        if (ctx.car && ctx.car.fx) ctx.car.fx.burst(s.x, 1.2, s.z, 14, 4, [1, 0.85, 0.2], 0.5, 0.9);
+    },
     banner: (h, ms) => H.banner(h, ms, { key: "ow", prio: 2 }),
     fanfare() { tone(523, 0.12, "triangle", 0.2); tone(659, 0.14, "triangle", 0.2, 0, 0.12); tone(784, 0.2, "triangle", 0.2, 0, 0.24); rumble(0.3, 0.6, 220, true); },
     burst() { const c = ctx.car; for (let i = 0; i < 3; i++) c.fx.burst(c.pos.x, 1.6, c.pos.z, 18, 6, [[1, 0.3, 0.55], [1, 0.85, 0.2], [0.3, 0.75, 1]][i], 0.5, 1.2); },
@@ -736,6 +782,10 @@ function roleLine(g) {
     if (g.k === "kugel") return g.it === u ? "🥘 YOU start with the hot kugel — bump someone!" : `🥘 ${HUD.esc(nameOf(g.it))} has the hot kugel — scatter!`;
     if (g.k === "pin") return `📍 First to ${HUD.esc(g.pin.name)}!`;
     if (g.k === "photo") return `📸 Stop at ${g.spots.length} sights to snap them`;
+    if (g.k === "race") return `🏁 First to ${HUD.esc(g.pin.name)}!`;
+    if (g.k === "trip") return `🏡 Drive to ${HUD.esc(g.pin.name)} together — nobody gets left behind`;
+    if (g.k === "dash") return "🪙 Grab the golden gelt — follow the gold beams!";
+    if (g.k === "tag") return g.it === u ? "🚓 YOU'RE THE COP — bump someone to pass it on!" : `🚓 ${HUD.esc(nameOf(g.it))} is the cop — don't get bumped!`;
     return "";
 }
 function enterGame(g, key) {
@@ -765,7 +815,8 @@ function enterGame(g, key) {
         const i = g.ps.indexOf(me()), cop = g.k === "cnr" && g.cop === me();
         const back = g.ps[0] === me() && !cop ? 0 : (i + (cop ? 2 : 0)) * 9;
         const far = !posNear(g.at, back);
-        if (far) warpTo(g.at, back);
+        // (where she was: when it's over, 📱 offers ↩️ back there — the game moved her, she didn't drive there herself)
+        if (far) { CL.before = Object.assign(here(), { n: g.n }); warpTo(g.at, back); } else CL.before = null;
     }
     emit("openworld:start", { k: g.k, n: g.n });
     emit("stat", { id: "owGames", n: 1 });
@@ -779,6 +830,23 @@ function backInCar() {
         if (pk && !pk.wrecked && pk.key === "lulu") ctx.foot.drive({ own: true, x: pk.x, z: pk.z, h: pk.h });
         else ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 });
     } catch (e) { console.error("[openworld] back in car", e); }
+}
+/** ↩️ Back to where she was when a game lined her up somewhere else (once; → true when on her way). */
+function warpBack() {
+    const b = CL.before;
+    if (!b || onFoot() || ctx.state !== "playing") return false;
+    const g = getG();
+    if (g && g.ph === "go" && g.ps.includes(me())) return false;          // (not while the game is still on)
+    CL.before = null;
+    return warpTo(b, 0);
+}
+/** Is there somewhere to go back to (she's more than ~150 m from it, or in another zone)? */
+function canGoBack() {
+    const b = CL.before;
+    if (!b || !CL.last || b.n !== CL.last.n) return false;
+    if ((b.zone || "") !== zone()) return true;
+    const p = ctx.car.pos;
+    return b.zone ? Math.hypot(b.x - p.x, b.z - p.z) > 150 : Math.abs(b.s - ctx.car.s) > 150;
 }
 /** Back to the game I'm in (it moved to another zone without me). */
 function warpToGame() {
@@ -816,7 +884,7 @@ function finishGame(g) {
     if (!mine) { H.toast(`${G.emoji} ${CL.lastTitle.replace(/<[^>]+>/g, "")}`, "gold"); return; }
     const won = winners(g).includes(me());
     SAVE.games++;
-    if (won) { SAVE.wins++; emit("stat", { id: "owWins", n: 1 }); if (g.ps.length > 1) addCoins(20, "openworld"); }
+    if (won) { SAVE.wins++; emit("stat", { id: "owWins", n: 1 }); if (g.ps.length > 1 && !G.coop) addCoins(20, "openworld"); }
     if (g.k === "pin" && g.ps.length === 1 && g.fin[me()] != null) {
         const ms = g.fin[me()] - g.t0, k = g.pin.name, best = SAVE.best[k];
         CL.lastBest = best;
@@ -844,7 +912,8 @@ function markers(g, t) {
         return;
     }
     if (!live) hideBeacons("g:");
-    else if (g.k === "pin") beacon("g:pin", g.pin.x, g.pin.z, "#FFD54F", 4);
+    else if (g.k === "pin" || g.k === "race" || g.k === "trip") beacon("g:pin", g.pin.x, g.pin.z, g.k === "trip" ? "#81C784" : "#FFD54F", 4);
+    else if (g.k === "dash") geltBeacons(g);
     else if (g.k === "cnr") beacon("g:drop", g.drop.x, g.drop.z, "#66BB6A", 4.5);
     else if (g.k === "photo") g.spots.forEach((s, i) => { const done = (CL.L && CL.L.snap[i]) || (g.got[i] || []).includes(me()); if (done) hideBeacon("g:ph" + i); else beacon("g:ph" + i, s.x, s.z, "#F06292", 3.2, 22); });
     // roof props: who's the cop / who has the kugel / who still carries the stash
@@ -852,6 +921,7 @@ function markers(g, t) {
     if (live && t >= g.t0 - 4000) {
         if (g.k === "cnr") for (const u of g.ps) { if (u === g.cop) want.set(u, "cop"); else if (!g.out[u]) want.set(u, "stash"); }
         if (g.k === "kugel") want.set(g.it, "kugel");
+        if (g.k === "tag") want.set(g.it, "cop");
     }
     const list = [];
     for (const [uid, kind] of want) {
@@ -867,6 +937,14 @@ function markers(g, t) {
     }
     for (const pr of CL.props.values()) if (want.get(pr.uid) !== pr.kind) { pr.g.visible = false; if (pr.kind === "cop") stopSiren(pr.uid); }
     tickProps(ctx.time, list);
+}
+/** 🪙 the gelt still lying around: a gold beam over the 4 nearest (the beacon pool is small). */
+function geltBeacons(g) {
+    const p = posOf(me()), L = CL.L || { claimed: {} };
+    const left = g.spots.map((s, i) => ({ s, i, d: p ? Math.hypot(s.x - p.x, s.z - p.z) : 0 })).filter(o => g.got[o.i] == null && !L.claimed[o.i]);
+    left.sort((a, b) => a.d - b.d);
+    const show = new Set(left.slice(0, 4).map(o => o.i));
+    g.spots.forEach((s, i) => { if (show.has(i)) beacon("g:d" + i, s.x, s.z, "#FFC107", 1.6, 18); else hideBeacon("g:d" + i); });
 }
 function siren(uid, obj) {
     if (CL.sirens.has(uid)) return;
@@ -996,7 +1074,7 @@ requestAnimationFrame(frame);
 // ── the service ──────────────────────────────────────────────────────────
 const E = {
     roam, party, me, now, zone, members, nameOf, skinHex, posOf, isHost, getG, requestGame, blockReason, endGameNow, optIn, invitePos, send,
-    warpToFriend, warpToGame, startRide, stopRide, riding, setRide(uid) { if (uid) ROAM.extra.rd = uid; else delete ROAM.extra.rd; }, pin, unpin, get pinned() { return NP.pin; }, townSights, findFriend, zoneOfPeer, GAMES, ORDER, CL, SAVE,
+    warpToFriend, warpToGame, warpBack, canGoBack, startRide, stopRide, riding, setRide(uid) { if (uid) ROAM.extra.rd = uid; else delete ROAM.extra.rd; }, pin, unpin, get pinned() { return NP.pin; }, townSights, findFriend, zoneOfPeer, GAMES, ORDER, CL, SAVE,
     fmtRace: HUD.fmtRace,
 };
 registerApps(E);
@@ -1015,6 +1093,9 @@ ctx.openworld = {
     /** Opt in to the game invitation that's open (→ true when sent). */
     join: () => optIn(),
     end: () => endGameNow(),
+    /** ↩️ after a game that lined her up somewhere else: back where she was (→ true when on her way) · can she? */
+    back: () => warpBack(),
+    get canGoBack() { return canGoBack(); },
     warpTo: uid => warpToFriend(uid),
     /** 🚗 Ride along in friend uid's passenger seat ("" or why not) · hop out. */
     ride: uid => startRide(uid),

@@ -330,19 +330,20 @@ export default defineInterior({
 
         // ── hotspots ──
         rt.hot({ id: "desk", spot: "desk", who: "deskcop", r: 1.4,
-            label: () => { const fr = ctx.law && ctx.law.crew ? ctx.law.crew.friendsInside() : []; return fr.length ? `💰 Bail out ${fr[0].name} · 💰${fr[0].bail}` : "👮 Talk to the desk cop"; },
+            label: () => { const fr = ctx.law && ctx.law.crew ? ctx.law.crew.friendsInside(true) : []; return fr.length === 1 ? `💰 Bail out ${fr[0].name} · 💰${fr[0].bail}` : fr.length ? `💰 Bail out a friend` : "👮 Talk to the desk cop"; },
             action: async rt => {
-                // 🔗 a friend in the cell here (a 🎉 party — law/crew.js): bail her out from MY wallet, if I want to
-                const fr = ctx.law && ctx.law.crew ? ctx.law.crew.friendsInside() : [];
+                // 🔗 a friend in a cell — here, or in any lockup (ci/crime-friends: the desk phones it through) — in a 🎉
+                // party (law/crew.js): bail her out from MY wallet, if I want to; one row a friend, then the desk's own lines
+                const fr = ctx.law && ctx.law.crew ? ctx.law.crew.friendsInside(true).slice(0, 3) : [];
                 if (fr.length) {
-                    const f = fr[0];
-                    const i = await rt.choose("Officer Pomerantz", `${f.name}? Bail's 💰${f.bail}. Cash or card. (We don't take card.)`,
-                        [`💰 Pay ${f.bail} — bail her out`, "👮 Something else", "Never mind"], Object.assign({ person: rt.byId.deskcop }, COP_S));
-                    if (i === 0) {
-                        const why = ctx.law.crew.bailOut(f.uid);
-                        return rt.say("Officer Pomerantz", why || `Paperwork's in. She'll be out the front door in a minute. 🍩`, Object.assign({ person: rt.byId.deskcop }, COP_S));
+                    const rows = fr.map(f => `💰 Pay ${f.bail} — bail out ${f.name}${f.here ? "" : ` (${f.where})`}`);
+                    const ask = fr.length === 1 ? `${fr[0].name}?${fr[0].here ? "" : ` She's in ${fr[0].where}. I'll phone it through.`} Bail's 💰${fr[0].bail}. Cash or card. (We don't take card.)` : "Which one? Cash or card. (We don't take card.)";
+                    const i = await rt.choose("Officer Pomerantz", ask, [...rows, "👮 Something else", "Never mind"], Object.assign({ person: rt.byId.deskcop }, COP_S));
+                    if (i >= 0 && i < fr.length) {
+                        const f = fr[i], why = ctx.law.crew.bailOut(f.uid);
+                        return rt.say("Officer Pomerantz", why || (f.here ? `Paperwork's in. She'll be out the front door in a minute. 🍩` : `Faxed to ${f.where}. She'll be out their front door in a minute. 🍩`), Object.assign({ person: rt.byId.deskcop }, COP_S));
                     }
-                    if (i !== 1) return;          // ("Something else" → the desk's own lines, below)
+                    if (i !== fr.length) return;          // ("Something else" → the desk's own lines, below)
                 }
                 return rt.say("Officer Pomerantz", DESK(), Object.assign({ person: rt.byId.deskcop }, COP_S));
             } });

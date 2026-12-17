@@ -5,7 +5,13 @@
 // follows the real day (PROTESTS); if she got the loud-honk surcharge today, the protest is about HER honking.
 //   ✋ 🪧 THE PROTEST: 🪧 join in → a short rhythm chant (foot's script: press ✕ when each word lights up; 4 beats) → the
 //   crowd's verdict · 📢 what's it about? · 🚶‍♀️ walk on. Honking near it: "HONK IF YOU AGREE!" — the crowd cheers.
-// Local + cosmetic (each screen its own; nothing pays, nothing is remembered but a stat). Never real-world politics.
+// Nothing pays, nothing is remembered but a stat. Never real-world politics.
+// 🌍 THE SAME PROTEST FOR EVERYONE THERE (ci/protest-sync; sync.js): on a shared clock (a group's, or the world's online) the
+// picket line is in the same place of its loop on every screen, and the protest hours follow the shared sky. Friends in a
+// group in the same town agree on ONE topic: each publishes its own (d.x.chp = [town, topic id, cheers]); her honking wins
+// (the protest is about a friend's honking), else the friend with the lowest id. A friend's chant / honk → my crowd cheers
+// too. Old copies publish nothing and keep their own crowd. 🧍 The crowd is SOFT-SOLID: on foot she bumps off the marchers
+// (footBump, after her step each frame), in the car she's slowed and nudged back to the street with a "HEY!" — nobody is hurt (cartoon).
 import * as THREE from "three";
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { choose, say } from "../../core/dialog.js";
@@ -16,7 +22,8 @@ import { ID, PROTESTS, PROTEST_HONK, PROTEST_HOURS, PROTEST_LINES as PL, PROTEST
 import { S, saveSoon, inTown, townId, stat, hour, force } from "./state.js";
 import { signTexture } from "./rooms.js";
 import { edictTopic } from "./mayor.js";
-import { MAYOR31 } from "./data.js";
+import { MAYOR31, EDICTS } from "./data.js";
+import { mode as syncMode, now as syncNow, friendsIn, setX } from "./sync.js";
 
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
 const LOOKS = { man: "npcMan", woman: "npcWoman" };
@@ -31,7 +38,7 @@ css("cityhall-chant", `
 .ch-chant span.on { opacity: 1; transform: scale(1.18); background: #E91E63; color: #fff; }
 .ch-chant span.hit { background: #43A047; color: #fff; opacity: 1; }
 `);
-export const PR = { on: null, log: [], said: false, honkT: 0 };
+export const PR = { on: null, log: [], said: false, honkT: 0, cheers: 0, seen: {}, peers: {}, pend: null, pendT: 0, bumpT: 0, bumps: 0, carBumps: 0 };
 function log(ev, d = {}) { PR.log.push(Object.assign({ ev }, d)); if (PR.log.length > 40) PR.log.shift(); }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();
 const q3 = (x, y, z) => _q.setFromEuler(_e.set(x, y, z, "XYZ"));
@@ -56,12 +63,45 @@ export function topicToday(town = townId()) {
     return PROTESTS[n % PROTESTS.length];
 }
 
+/** A topic by its id ("eruv", "honk", "edict:grocery"…) — what a friend's copy published. → topic | null */
+export function topicById(id) {
+    if (typeof id !== "string") return null;
+    if (id === "honk") return PROTEST_HONK;
+    if (/^edict:/.test(id)) { const e = EDICTS.find(x => "edict:" + x.id === id); return e ? { id, at: "cityhall", signs: e.signs, chant: e.chant, about: e.about } : null; }
+    return PROTESTS.find(p => p.id === id) || null;
+}
+/** The topic the protest in `town` is about on MY screen: my own (topicToday), or — with friends in a group in that town —
+ *  the one the group agrees on: a friend's honking wins, else the lowest player id's topic. → { topic, uid } */
+const PEER_KEEP = 15;
+export function agreedTopic(town = townId()) {
+    const mine = topicToday(town);
+    let best = { topic: mine, uid: syncMode() === "party" && ctx.party ? String(ctx.party.uid || "") : "" };
+    if (!best.uid) return best;
+    // (what each friend last said, kept PEER_KEEP s: one late update must not flip the crowd and back)
+    const T = ctx.time || 0;
+    for (const f of friendsIn(town)) {
+        const a = f.x && f.x.chp;
+        if (Array.isArray(a) && a[0] === town && topicById(a[1])) PR.peers[f.uid] = { town, id: a[1], at: T };
+    }
+    const members = ctx.party && ctx.party.members ? new Set(ctx.party.members().map(String)) : new Set();
+    for (const [uid, r] of Object.entries(PR.peers)) {
+        if (T - r.at > PEER_KEEP || !members.has(String(uid))) { delete PR.peers[uid]; continue; }
+        if (r.town !== town) continue;
+        const t = topicById(r.id), f = { uid };
+        if (!t) continue;
+        const honk = t.id === "honk", bh = best.topic.id === "honk";
+        if (honk !== bh) { if (honk) best = { topic: t, uid: String(f.uid) }; continue; }
+        if (String(f.uid) < best.uid) best = { topic: t, uid: String(f.uid) };
+    }
+    return best;
+}
+
 /** Start the protest in the town she's in (tests: force). → bool */
-export function protestStart() {
+export function protestStart(topic = null) {
     protestStop();
     const T = ctx.town;
     if (!T || !T.active || !T.spot) return false;
-    const topic = topicToday();
+    topic = topic || agreedTopic(T.id).topic;
     const sp = (topic.at && T.spot(topic.at)) || T.spot("cityhall");
     if (!sp || sp.nx == null) return false;
     // the loop: two lines along the sidewalk's middle, LEN m long, GAP apart (n points to the street)
@@ -122,6 +162,8 @@ export function protestStop() {
     if (W.group && W.group.parent) W.group.parent.remove(W.group);
     log("stop");
 }
+/** Loops a second (0.9 m/s along the loop). */
+const loopSpeed = W => 0.9 / (2 * W.len + Math.PI * W.gap);
 /** A marcher's place on the loop at loop-fraction f → { x, z, rot } */
 function loopAt(W, f) {
     const L = W.len, G = W.gap, per = 2 * L + Math.PI * G, k = ((f % 1) + 1) % 1 * per;
@@ -137,9 +179,14 @@ function draw(W, dt) {
     for (const r of Object.values(W.rigs)) r.begin();
     const signN = W.signs.map(() => 0);
     let sn = 0;
-    const speed = 0.9 / (2 * W.len + Math.PI * W.gap);
+    const speed = loopSpeed(W);
     for (const m of W.marchers) {
         const P = loopAt(W, m.at + W.t * speed);
+        if (m.dodge > 0) {             // (bumped: a little hop away from her, then back into the line)
+            m.dodge = Math.max(0, m.dodge - dt);
+            const k = Math.sin(Math.min(1, m.dodge / 0.7) * Math.PI) * 0.45;
+            P.x += (m.dax || 0) * k; P.z += (m.daz || 0) * k;
+        }
         m.x = P.x; m.z = P.z; m.anchor.position.set(P.x, 0, P.z);
         const ph = W.t * 5 + m.phase, bob = Math.abs(Math.cos(ph)) * 0.035;
         const cheer = W.cheerT > 0 && (m.i % 2 === 0);
@@ -230,6 +277,7 @@ function finishChant(W, aborted = false) {
     if (aborted) return;
     W.joined = true;
     W.cheerT = C.hits >= 3 ? 3.5 : 1.5;
+    PR.cheers = (PR.cheers + 1) % 1000;            // (friends' crowds cheer too — d.x.chp)
     stat("cityhallProtests");
     S.protests = (S.protests || 0) + 1; saveSoon();
     emit("cityhall:protest", { phase: "chant", topic: W.topic.id, hits: C.hits });
@@ -245,20 +293,109 @@ on("honk", () => {
     if (!W || !W.ready || !p || Math.hypot(p.x - W.x, p.z - W.z) > 30 || ctx.time < PR.honkT) return;
     PR.honkT = ctx.time + 4;
     W.cheerT = 2.5;
+    PR.cheers = (PR.cheers + 1) % 1000;
     const m = W.marchers[Math.floor(Math.random() * W.marchers.length)];
-    if (m && m.x != null) bubble(m, W.topic.id === "honk" ? PL.pointHonk : pick(PL.honk), 2.0);
+    if (m && m.x != null) bubble(m, W.topic.id === "honk" && topicToday().id === "honk" ? PL.pointHonk : pick(PL.honk), 2.0);
     log("honk");
 });
+
+/** A friend in the group chanted / honked at this protest → my crowd cheers too. */
+function friendsCheer(W) {
+    for (const f of friendsIn(W.town)) {
+        const a = f.x && f.x.chp;
+        if (!Array.isArray(a) || a[0] !== W.town || !Number.isFinite(a[2])) continue;
+        const was = PR.seen[f.uid];
+        PR.seen[f.uid] = a[2];
+        if (was != null && was !== a[2]) { W.cheerT = Math.max(W.cheerT, 2.5); log("friendCheer", { uid: f.uid }); }
+    }
+}
+// ── 🧍 the crowd is soft-solid (nobody is hurt: a bump, a line, the march goes on) ──
+const BODY_R = 0.34;
+const _bodies = [];
+function bodies(p) {
+    const W = PR.on;
+    if (!W || !W.ready || !p || !onFoot() || Math.hypot(p.x - W.x, p.z - W.z) > W.len + 4) return null;
+    _bodies.length = 0;
+    for (const m of W.marchers) if (m.x != null) _bodies.push({ x: m.x, z: m.z, r: BODY_R, hit: (ax, az) => bumped(m, ax, az) });
+    return _bodies;
+}
+/** (ax, az): the way AWAY from her — he hops that way, never back onto her. */
+function bumped(m, ax = 0, az = 0) {
+    PR.bumps++;
+    m.dodge = 0.5; m.dax = ax; m.daz = az;
+    if (ctx.time < PR.bumpT) return;
+    PR.bumpT = ctx.time + 3.5;
+    if (!H.bubbleOk || H.bubbleOk(1.6)) bubble(m, pick(PL.bump), 1.6);
+    log("bump", { i: m.i });
+}
+/** Her car in the picket line: slowed to a crawl and nudged back off the crowd; a marcher hops aside with a "HEY!". */
+export function carBump(W = PR.on, c = ctx.car) {
+    if (!W || !W.ready || !c || !c.pos) return false;
+    const cx = c.pos.x, cz = c.pos.z;
+    if (Math.hypot(cx - W.x, cz - W.z) > W.len + 6) return false;
+    const fx = Math.sin(c.h || 0), fz = Math.cos(c.h || 0), R = 1.0 + BODY_R;
+    let hit = null, push = 0, nx = 0, nz = 0;
+    for (const m of W.marchers) {
+        if (m.x == null) continue;
+        for (const o of [-1.2, 0, 1.2]) {
+            const px = cx + fx * o, pz = cz + fz * o, dx = px - m.x, dz = pz - m.z, d = Math.hypot(dx, dz);
+            if (d < R && d > 1e-4 && R - d > push) { push = R - d; nx = dx / d; nz = dz / d; hit = m; }
+        }
+    }
+    if (!hit) return false;
+    c.pos.x += nx * push; c.pos.z += nz * push;
+    if (Math.abs(c.speed || 0) > 2.5) c.speed = Math.sign(c.speed) * 2.5;        // (a crawl through the crowd)
+    const vn = (c.vx || 0) * nx + (c.vz || 0) * nz;
+    if (vn < 0 && c.applyImpulse) try { c.applyImpulse(-vn * nx * 0.8, -vn * nz * 0.8, 0); } catch (e) { /* */ }
+    hit.dodge = 0.7; hit.dax = -nx; hit.daz = -nz;
+    PR.carBumps++;
+    if (ctx.time >= PR.bumpT) { PR.bumpT = ctx.time + 3; if (!H.bubbleOk || H.bubbleOk(1.8)) bubble(hit, pick(PL.carBump), 1.8); log("carBump", { i: hit.i }); }
+    return true;
+}
+/** On foot: push her out of the marchers she walked into (after her step this frame; below 1.6 m — she can hop over). → bool */
+export function footBump() {
+    const p = ctx.foot && ctx.foot.active && ctx.foot.pos;
+    if (!p || (ctx.foot.height || 0) > 1.6) return false;
+    const l = bodies(p);
+    if (!l) return false;
+    let hit = false;
+    for (let pass = 0; pass < 3; pass++) for (const b of l) {
+        const dx = p.x - b.x, dz = p.z - b.z, rr = b.r + HER_R, d2 = dx * dx + dz * dz;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 1e-3, ux = d2 > 1e-8 ? dx / d : W_NX(), uz = d2 > 1e-8 ? dz / d : W_NZ();
+        p.x = b.x + ux * rr; p.z = b.z + uz * rr;
+        if (!hit) b.hit(-ux, -uz);
+        hit = true;
+    }
+    if (hit && ctx.foot.obj) { ctx.foot.obj.position.x = p.x; ctx.foot.obj.position.z = p.z; }
+    return hit;
+}
+const HER_R = 0.32;
+const W_NX = () => (PR.on ? PR.on.nx : 1), W_NZ = () => (PR.on ? PR.on.nz : 0);
 
 /** ~every frame from index.js: start / stop by the clock and the town; animate; the walk-by line. */
 export function protestTick(dt) {
     const want = inTown() && ctx.enabled(ID) && protestHours() && !(ctx.state === "interior");
+    // (my own topic on my update for friends in my group in this town; nothing when no protest is on here)
+    setX("chp", inTown() && ctx.enabled(ID) && protestHours() && syncMode() === "party" ? [townId(), topicToday().id, PR.cheers] : null);
     const W = PR.on;
     if (!want) { if (W && (!inTown() || !protestHours())) protestStop(); return; }
-    if (!W || W.town !== townId()) { protestStart(); return; }
+    if (!W || W.town !== townId()) { PR.pend = null; protestStart(); return; }
+    // the group's topic changed (a friend walked into town, a friend honked): switch after it has held a moment
+    const ag = agreedTopic(W.town).topic;
+    if (ag.id !== W.topic.id) {
+        if (!PR.pend || PR.pend.id !== ag.id) { PR.pend = ag; PR.pendT = 0; }
+        else if ((PR.pendT += dt) > 3) { PR.pend = null; protestStart(ag); return; }
+    } else PR.pend = null;
     if (ctx.paused || !W.ready) return;
-    W.t += dt;
+    // the clock: the group's / the world's when shared (the same place on the loop on every screen), else her own
+    const sn = syncNow();
+    if (sn != null) { const wrap = 100 / loopSpeed(W); W.t = ((sn % wrap) + wrap) % wrap; W.shared = syncMode(); }
+    else { W.t += dt; W.shared = ""; }
     W.cheerT = Math.max(0, W.cheerT - dt);
+    friendsCheer(W);
+    if (ctx.state === "playing" && !(ctx.foot && ctx.foot.active)) carBump(W, ctx.car);
+    else if (onFoot()) footBump();
     // the chant passes down the line every few seconds (only while she's near: a bubble nobody sees isn't spent)
     const p = herPos(), d = p ? Math.hypot(p.x - W.x, p.z - W.z) : 1e9;
     if (!W.chant && d < 35 && (W.chantT -= dt) <= 0) {
@@ -267,7 +404,7 @@ export function protestTick(dt) {
         if (m && m.x != null && H.bubbleOk && H.bubbleOk(2)) bubble(m, W.topic.chant[W.chantI % W.topic.chant.length], 2.0);
         W.chantI++;
     }
-    if (!PR.said && d < 22 && onFoot()) { PR.said = true; if (Math.random() < 0.6 && ctx.foot.obj) try { ctx.foot.say(ctx.foot.obj, W.topic.id === "honk" ? "…are they looking at me?" : pick(/^edict:/.test(W.topic.id) ? MAYOR31.lulu : PL.lulu), 2.6); } catch (e) { /* none */ } }
+    if (!PR.said && d < 22 && onFoot()) { PR.said = true; if (Math.random() < 0.6 && ctx.foot.obj) try { ctx.foot.say(ctx.foot.obj, W.topic.id === "honk" ? (topicToday().id === "honk" ? "…are they looking at me?" : "A protest about honking. …I know EXACTLY who that's about.") : pick(/^edict:/.test(W.topic.id) ? MAYOR31.lulu : PL.lulu), 2.6); } catch (e) { /* none */ } }
     if (d < 140) draw(W, dt);
 }
 on("town:leave", () => { protestStop(); PR.said = false; });

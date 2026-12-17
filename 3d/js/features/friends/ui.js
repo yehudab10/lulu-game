@@ -500,17 +500,8 @@ export function wireMissions(el, api) {
     onc(el, "#msOff", () => { MIS.callOffOffer(); api.refresh(); });
 }
 on("group:offer", () => refresh());
-export function voteRows() {
-    const v = VOTE.current();
-    if (v) {
-        const G = VOTE.LOBBY[v.k], who = ctx.party.players.find(m => m.uid === v.by);
-        let h = `<div class="lp-card"><span class="lp-av">${G.emoji}</span><span class="lp-tx"><b>${esc(G.name)}? ${v.yes.length} of ${v.need} in</b><small>${esc(who ? who.name : "A friend")} asked. It starts when everyone's in (${v.left} s left).</small></span></div>`;
-        if (!v.iAmIn) h += row("grYes", "✅", `I'm in`, `Play ${esc(G.name)} with everyone, then carry on`);
-        if (v.mine) h += row("grOff", "✖", "Call it off", "Nobody minds");
-        return h;
-    }
-    return Object.entries(VOTE.LOBBY).map(([k, G]) => row("grV_" + k, G.emoji, esc(G.name) + " (everyone)", esc(G.blurb) + ". Starts when every friend says yes.", "Ask", ` data-gv="${k}"`)).join("");
-}
+// (ci/friends-stage2: the old lobby games are in 👯 › Games now — openworld's list, as invitations on everyone's own run)
+export function voteRows() { return ""; }
 export function wireVote(el, api) {
     onc(el, "[data-gv]", b => { const why = VOTE.propose(b.dataset.gv); if (why) api.toast(why); else api.refresh(); });
     onc(el, "#grYes", () => { VOTE.voteYes(); api.refresh(); });

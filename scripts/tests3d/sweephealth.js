@@ -42,7 +42,7 @@ module.exports = {
       await t.frames(6);
       const after = await g(`({ open: ctx.phone.isOpen, ping: ctx.pins.current || null })`);
       const row = await t.L(`(document.querySelector('#lpApp [data-pin="${homeId}"]') || {}).textContent || ""`);
-      t.check("🗺️ Map: a tap on the place she's at keeps the phone open, pings nothing, the row says 'you're here'", clicked && after.open && !after.ping && /you're here/.test(row), JSON.stringify({ clicked, after, row: row.slice(0, 80) }));
+      t.check("🗺️ Map: a tap on the place she's at keeps the phone open, pings nothing, the row says 'you're here'", clicked && after.open && !after.ping && /you're\shere/.test(row), JSON.stringify({ clicked, after, row: row.slice(0, 80) }));
       await g(`(ctx.phone.closePhone(), true)`);
     }
     // ── a house's driveway is open ground (its minivan stands on it): not "inside the block" for the camera / unstuck / the watchdog

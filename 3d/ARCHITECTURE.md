@@ -1272,7 +1272,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | airport ✈️ terminal | **shared room**, personal scripts | The JFK terminal hall is `SHARED.terminal` (one instance, "jfk"): friends in a 🌍 Free Roam party who walk in see each other walk, sit (the gate seats) and emote; presence "✈️ in the JFK terminal". Everything else in the hall is each screen's own: the crowd, the check-in / bag / security gags, the snacks (each pays her own, capped per run), the planes. The law inside is personal: walked in wanted, the guard + Rex slow her, but the real cops only come in solo. Strangers are never inside. Not enterable mid-chase; with friends only in 🌍 Free Roam (`canEnter()`). |
 | airport ✈️ stage 3 (taxi runs, the lost suitcase, Dovid Dov) | **personal**; Dovid Dov **solo only** | 🚕 A JFK taxi run is a personal hustle job, and it is only offered where stage 1's airport is — stage 1 is off in a party for now, so `taxiWhy()` answers "party" (when the airport opens in a party it can follow hustle's party path: her fare, her seat, her pay). 🧳 The lost suitcase is each screen's own scene inside the SHARED terminal (Mrs. Shpilkes, the bag, Mr. Pilkes are crowd records only she sees; friends just see her walk and carry nothing special). 🎤 **Dovid Dov is SOLO ONLY** (chosen 2026-11-21): in a party the VIP carpet stays empty ("his flight's delayed") — a scene where one friend chats to a singer who isn't on the other friends' screens would look like talking to the air, and a shared version would need a host-seeded schedule on the relay. Every reward is capped per real day on each device. |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
-| cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings and the protests are local + cosmetic (each screen its own, nothing pays). Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew (the corruption story) are SOLO (not in a party). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
+| cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
 | lanes 🎳 | **shared room + shared games**, personal fees / rewards | One alley (`SHARED.lanes` = `"midwood"`). The games ride in the group state (`d.x.bw`: each player's OWN balls + the owner's roster) — every screen plays the same balls on the same lane; join = an ✋ invitation at that lane, never a pull. The fee, the knish, the shirt, the best score are each player's own. |
 | bank 🏦 | **personal** (nothing shared) | Behind its switch (`?bank=1`). The bank lobby is heist's room (shared in 🌍 Free Roam as before); her account, score, cards and loans are her own save — no lending between players, nothing shared with friends. With friends the teller works as solo; the 📱 💳 row shows only once her account is open |
@@ -2174,8 +2174,22 @@ the airport's planes, rooms, missions, crimes for two, the bank job, the law cre
 traffic and roadside set pieces (like EVERYONE's ghosts) — her traffic follows a friend's car as a lead
 (`traffic.leads`, so it never drives through her from behind). 🚗 Flag & grab's ONE car on her own run: `lightFlag`
 stops a car of hers and broadcasts `"lcl"` [key, kind, paint, x, z, h] → friends within 400 m add the same car
-parked there under the same key (`data.lightClaim`, jackable for 90 s). Party GAMES (race, dash, tag, the Road Trip)
-are still lobby activities with a party run (and the shared seeded highway). Test: `friendsworld`.
+parked there under the same key (`data.lightClaim`, jackable for 90 s). Test: `friendsworld`.
+**Stage 2 — games end back in your run (ci/friends-stage2, 2026-12-16).** The old lobby games (🏁 race, 🏡 road trip,
+🪙 gelt dash, 🚓 cop tag) are openworld GAMES now (`openworld/games.js` › `race` · `trip` · `dash` · `tag`, next to pin /
+cnr / kugel / photo): asked for from 📱 👯 › Games (or `ctx.group.vote.propose(k)`, kept as a shim — `friends/vote.js`
+no longer votes), an invitation friends opt into, lined up behind the starter's spot (`g.at`), played on each player's own
+run (hearts, coins, car, errand, town untouched), and when it's over everyone carries on from there; a player the line-up
+moved gets 📱 results › ↩️ Back where I was (`CL.before`, once; `ctx.openworld.back()`). Race / road trip: a finish
+`ahead(m)` up the highway (crossed = her road metre past it) or the far side of town (`pins`); gelt: `scatter(8)` on the
+lanes ahead / town streets 40–300 m around, the 4 nearest beamed (the beacon pool is 6); tag = kugel's bump-pass with a
+2-minute clock, least time as the cop wins; a road trip in together (≤ 25 s apart) is everyone's win and pays nothing
+(`coop`). Mixed versions: a copy that knows them publishes `x.g2 = 1` in its roam extras; with any friend without it the
+four are not offered ("ask them to reload") — an older copy would see a game with no rules. The old vote's events (gvp /
+gvy / gvx) are no longer answered. The party-run versions (`party/index.js` ACTS race / trip / dash / tag, the lobby) are
+only reachable by `ctx.party.hostParty()` (tests) now. **A group from the title starts at home**: world/depart.js lets the
+home start through for `homeVia: "group"` (onegame's `home({ via: "group" })`) — it used to be a plain drive at the
+highway's start. Tests: `friendsgames`, `friendsform`.
 **Open world (openworld):** 🌍 **Free Roam** is a party lobby activity registered through `ctx.party.addActivity("roam", …)`:
 everyone drives the seeded highway and can take the town exits (planned from s = 0 for every friend, all of them up to
 `startS + 1800` at run start so a late joiner's first chunks already have their ramps; `planFirst` makes the party
@@ -2631,7 +2645,7 @@ the stamp at TAXES (or COMPLAINTS when Taxes is "back in 5 minutes") → PERMITS
 While a form waits, Permits is never the closed window. The windows' labels say what's next (`WIN_LABELS`). **The
 inspector** is crime's Inspector Pinchas (`ctx.crime.corruption.who("pinchas").mood`: `gone` → Inspector Pnina, by the
 book; `nervous` → "everything's fine!" and off; bribed / partner / a past donation → a wink): once a real day, walking within
-30 m of one of her homes in a town (solo), 60 % (always while that home waits on a permit) he's on the front path with an
+30 m of one of her homes in a town (solo or with friends out in the world), 60 % (always while that home waits on a permit) he's on the front path with an
 absurd finding → ✋ 📄 show the permit (granted → he leaves) · 🙄 write it up (a finding fee on the ledger) · 🍩 a
 "donation" (3 coins if she has them → no finding; `cityhall:corrupt` {who: "pinchas", act: "donation"}) · 👋 walk away.
 Once a run he's inspecting the pizza shop / makolet / bakery as she walks past (bubbles only).
@@ -2641,12 +2655,27 @@ the sauce) — homes' instanced rigs + one InstancedMesh per slogan + one for th
 follows the real day: the crooked eruv wire · the pizza shop's new sauce · alternate-side parking · the Kugel Ordinance ·
 double strollers; the day she got the loud-honk surcharge it's HER honking (a marcher points). Chants pass down the line in
 bubbles (`H.bubbleOk`); ✋ 🪧 THE PROTEST: join in → a 4-beat rhythm chant (foot's `script`: ✕ while each word is lit) → the
-crowd's verdict · what's it about? · walk on; honking near it → "HONK IF YOU AGREE!". Local + cosmetic, nothing pays.
+crowd's verdict · what's it about? · walk on; honking near it → "HONK IF YOU AGREE!". Nothing pays.
 Never real-world politics, never a real group.
+**Between friends + solid** (`sync.js`, `show.js`; ci/protest-sync, 2026-12-16). `sync.mode()` = "party" (friends in a group out
+in the world: the group's clock) · "world" (online, no group: the world clock) · "" (solo / a party game: as before). On a
+shared clock the picket line's place on its loop is `clock mod (100 loops)` — the same spot on every screen — and its hours follow
+the shared sky. Friends in the same town agree on ONE topic: each publishes its own on its update (`d.x.chp = [town, topic id,
+cheers]`, ~20 bytes, 0 messages); a friend's honking wins, else the lowest player id's (`agreedTopic`; a change holds 1.2 s
+before the crowd is rebuilt). A friend's chant / honk bumps `cheers` → my crowd cheers. Old copies send nothing and keep their
+own crowd. Strangers online share the clock (the place on the loop); their topic is each one's own day (her honking / the
+struck edicts are her save). The crowd is SOFT-SOLID: on foot `footBump` pushes her out of the marchers after her step each frame
+(below 1.6 m — she can hop over; a marcher hops aside + a line, `PROTEST_LINES.bump`), in the car `carBump` slows her to 2.5 m/s and nudges
+the car out (`PROTEST_LINES.carBump`). Nobody is hurt or knocked down. **Her business, shown** (`show.js`): the inspector at
+her home / a shop and her paving crew run with friends out in the world too (`sync.groupOk`; never in a party game) and ride
+on her update — friends: `d.x.chi = [town, ≤ 3 × (code, x×10, z×10, h×100)]` (1 Pinchas · 2 Pnina · 3 the crew); a friend in
+the same town draws the inspector as a person and builds the same crew set (`story.js` › `crewSet`; not twice when her own
+crew is out); strangers: `ctx.mp.showMine("ch_pinchas" / "ch_pnina" / "ch_crew")`. The ✋, the fee, the cut stay hers. Test
+`protestsync` (two copies on the local relay).
 **Stage 5 — the corruption thread** (`story.js`, `STORY` / `STORY_PAY`), one story per town: SHMULY THE EXPEDITER on a
 folding chair in the lobby (`LOBBY_BUILDERS`) — with a form waiting, 5 coins and it's "stamped" (a sink) → the NOTICE BOARD's
 "PAVING CONTRACT AWARDED: <firm>. Number of bids: 1." starts it → from then the brother-in-law's crew is repaving the smooth
-street in front of city hall (solo): ✋ 📸 a photo (evidence) · 🤝 a cut (+6 once per town; 15 % an Internal Affairs sting →
+street in front of city hall (solo or with friends out in the world — a friend sees it): ✋ 📸 a photo (evidence) · 🤝 a cut (+6 once per town; 15 % an Internal Affairs sting →
 `ctx.law.arrest(["BRIBING A PUBLIC SERVANT (MINOR)"])`, crime's charge) · walk on → the photo in 📞 City Hall
 (`CONTACT_EXTRAS`): 📰 the local paper (+10) / 🕵️ Internal Affairs (+10) → exposed: the crew gone, the mayor sheepish
 (`MAYOR_LINES`) · 💰 sell it back (+6) → the mayor friendly. Every payout once per town, ≤ 15 a real day; `cityhall:corrupt`
@@ -2981,7 +3010,10 @@ verdict / fine from her own save, and her partner's verdict as her screen ruled 
 together:** the release waits (≤ `waitDoor` 10 s) for a partner still inside, then both walk out of the precinct /
 courthouse side by side (`walkOut({ side })` ±1.6 m, their cars one behind the other at the kerb); on the highway both come
 back to the road at the crew's spot a few car lengths apart (`crewResume`). **Bail a friend out:** any party friend in a
-cell in THIS building (each screen publishes `x.pw`, the building her cell is in — the town's id, or `hw:trooper` /
+cell — in ANY lockup since ci/crime-friends (2026-12-16; the desk "phones it through": a party highway arrest used to leave
+her friends no desk at all), the desk's menu one row a friend — interiors' precinct (Officer Pomerantz) and the
+roadside lock-ups' desk officer (Sgt. Feldman, Officer Dot — places/roadrooms.js `desk`) (`friendsInside(true)`:
+`{ here, where }`); before that only in THIS building (each screen publishes `x.pw`, the building her cell is in — the town's id, or `hw:trooper` /
 `hw:weigh` for a roadside place, the nearest-place rule holding with friends too; the helper's desk is the precinct she's
 standing in) — the precinct desk (interiors' `police`, Officer Pomerantz, or the roadside place's own desk) offers 💰 Bail out <name> · 💰<her bail>; the
 helper pays from HER OWN wallet, only once the prisoner's screen took it (host-validated `pzh` → the prisoner's `pzha`);
@@ -2999,7 +3031,12 @@ charge, heat, msg })`** — another feature's crime for a crew (ci/bankfriends' 
 screen (idempotent per id): she asks to be partners with `crew` and her own chase starts at `heat` (in a car the pursuit, on
 foot a foot cop); when it's over for HER, that screen emits `law:crew` { id, uid, result: "ok" (got away) | "busted" (taken
 into custody) }. Events `law:crewFormed` {n, ps, why, mates}, `law:crewSplit`, `law:crewCaught`, `law:crewCell`, `law:crewVote`, `law:crewBail`, `law:crewSpring`; stats
-`crewFormed`, `crewSurrenders`, `crewBails`, `crewSprings`. Tests: `scripts/tests3d/partners.js` (together / not together /
+`crewFormed`, `crewSurrenders`, `crewBails`, `crewSprings`. **Taken in together (ci/crime-friends):** `escort(key, anchor, dt)`
+— law/arrest.js (key "arrest") and places' placesArrive ("arrive") call it every frame with their Lulu figure: every partner
+whose d.x.pz says she's in custody too is drawn cuffed beside her (her salon hairdo — party/remote.js `personKey(hs)` —
+her hair colour, her name), walking where she walks, hidden with her (into the cruiser); nothing sent. The cell / dock
+`CellMate` wears her salon hairdo too (rebuilt when its model arrives). `trouble(uid)` → { chased, custody, cell, x, z }
+(features/partners' lookout), `inCustody()`. Tests: `scripts/tests3d/partners.js` (together / not together /
 a hacked friend / a stranger, one wanted level, hiding together, splitting up, caught together in Lakewood → the same cell
 on both screens + a cell emote + one court clock → co-defendants → out of the courthouse side by side) and `partners2.js`
 (breaking out together, one out one in → spring, bailing a friend out at the desk + a lowball refused, a leaver mid-cell).
@@ -3142,13 +3179,30 @@ catcher (all of it if she never touched it, ≤ `PUB.catchDay` paid catches a re
 never more than the pot, never × bystanders. Claims off (the flag, offline, a party) → every call is null → today's
 robbery. Test `robpublic` (three pages on the local relay).
 
+**The lookout (partners, `features/partners/lookout.js` — ci/crime-friends, the owner 2026-12-16):** 👀 on foot in a town
+with a group friend right beside her (≤ `LOOK.reach` 2.4 m, crime live, neither in trouble): ✋ 👀 KEEP WATCH for <name>
+(an `ambient` spot — anything of hers in reach comes first). The lookout's screen: an objective line (errand, put-away-able)
++ `d.x.lk` = her uid; over when > `LOOK.r` 35 m apart for 4 s, either leaves town, `maxSec` 300, or the law has one of them.
+HER screen: a fresh friend in her town within `r` whose `lk` names her = her lookout (a bubble over the lookout once: "I've got your
+back"); crime/common.js `footCrime` asks `ctx.partners.cover(kind)` before the ⚠️ look — once every `coverSec` 60 the
+lookout spots the cop first ("🫢 Psst — COP!" over the lookout on both screens: `d.x.cm` 5) and it doesn't count. IN THE
+CHASE: her chase starts (her `d.x.pz` flags) while the lookout is on foot within `r` → the lookout's OWN foot chase on that screen, charge
+KEEPING LOOKOUT (registered here), and both screens ask `crew.partners` — the crew pairs them anyway through "two chases
+close together", which an old host runs too. Opt-in only (a friend's `lk` can only soften HER risk); no coins; old copies
+ignore `lk` / `cm` / `cf`. Events `partners:lookout` {uid, on}, `partners:lookoutCover`, `partners:lookoutChase`; stat
+`lookouts`. Test `crimefriends`.
+
 **Town crimes with friends around (crime/show.js, ci/crimefix):** crime's `live()` also runs in a 🎉 party's Road Trip /
 Free Roam in the world (never while a party game she's in is on). Each crime is the business of whoever started it — her
 screen, her caps (`payCapped`), her charges (`footCrime`); a friend who watches earns nothing and is never charged (law's
 crew only ever adopts a screen whose own player is in trouble), unless they do one TOGETHER (features/partners). What
 moves (the 🛒 cart she rides, the 📦 porch pirate near her) is shown: to strangers via `ctx.mp.showMine("crime_cart" /
 "crime_pirate")`, to party friends (the party sends no `d.ec`) via `d.x.cs` = ≤ 3 × [code, x×10, z×10, h×100], drawn by
-show.js. Test `crimecar` › 5.
+show.js. Test `crimecar` › 5. **What happens to her, too (ci/crime-friends):** the cop on foot after her
+(`ctx.foot.chaser`) rides as `d.x.cf` = [x×10, z×10, h×100] → friends in her town draw a running copPerson there (strangers:
+`showMine("crime_footcop")`); the moment as `d.x.cm` = [code, seq] for 4 s (1 a cop saw that · 2 RUN · 3 got away with it ·
+5 her lookout whistled) → a bubble over her on friends' screens (`crime:friendMoment` {uid, code, shown}), never a toast.
+Test `crimefriends`.
 
 **The street's crime, the same for everyone there (crime/sync.js, ci/crimefix):** what isn't anybody's doing runs on a common
 clock + seed — online with no group the WORLD's (town/shared.js: the world seed, `ctx.worldClock`), in a 🎉 party's Road

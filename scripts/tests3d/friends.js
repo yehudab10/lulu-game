@@ -188,21 +188,23 @@ async function body(t, pages) {
   await A.game(`(ctx.phone.closePhone(), true)`);
   const aw = await A.L(`import("./js/features/friends/group.js").then(m => [m.awayFrom("lakewood", [{ zone: "midwood" }], z => z === "midwood" ? "Midwood" : z), m.awayFrom("lakewood", [{ zone: "lakewood" }]), m.awayFrom("", [{ zone: "midwood" }])])`);
   t.check("\"leave the group?\" only when she's in a town none of her friends are in", /friends are in Midwood — leave the group/.test(aw[0]) && aw[1] === "" && aw[2] === "", JSON.stringify(aw));
-  // 🏁 the old lobby games as a vote from 🌍 Free Roam: A asks, B gets ONE chip, it starts only when everyone's in
+  // 🏁 the old lobby games from 🌍 Free Roam (ci/friends-stage2): an INVITATION played on everyone's own run — B gets the
+  //  game chip (hop in), and when it starts nobody leaves Free Roam (no party run, no grid, no lobby after)
   await A.game(`(ctx.phone.isOpen && ctx.phone.closePhone(), true)`);
   const why = await A.game(`ctx.group.vote.propose("race")`);
-  t.check("👯 › Games: A asks for a 🏁 race (everyone)", why === "", why);
-  if (await B.until(`(ctx.group.vote.current() || {}).k === "race"`, "B: the race vote arrives", 30000)) {
+  t.check("👯 › Games: A asks for a 🏁 race (an invitation)", why === "", why);
+  if (await B.until(`(ctx.openworld.game || {}).k === "race" && ctx.openworld.game.ph === "in"`, "B: the race invitation arrives", 30000)) {
     await B.frames(6);
-    const vchip = await B.L(`(() => { const c = document.getElementById("frChip"); return c && c.offsetParent !== null ? c.textContent : ""; })()`);
-    t.check("B: ONE quiet chip — Kugel Kid wants a race (1/2 in)", /wants a race — 1\/2 in/.test(vchip), vchip);
+    const vchip = await B.L(`(() => { const c = document.getElementById("owChip"); return c && c.offsetParent !== null ? c.textContent : ""; })()`);
+    t.check("B: ONE quiet chip — Kugel Kid: 🏁 Race — join", /Kugel Kid: 🏁 Race/.test(vchip) && /join/.test(vchip), vchip);
     t.check("…and nothing has started yet (still 🌍 Free Roam on both)", await A.game(`ctx.party.activity.k === "roam"`) && await B.game(`ctx.party.activity.k === "roam"`));
     await B.game(`ctx.group.vote.yes()`);
-    const go = await A.until(`ctx.party.activity.k === "race" && ctx.party.activity.fromRoam === 1`, "A: everyone said yes → the race starts", 60000) && await B.until(`ctx.party.activity.k === "race"`, "B: the race starts", 60000);
-    t.check("everyone in → the race starts for both (and remembers it came from Free Roam)", go);
-    await B.game(`ctx.party.hostStart("roam")`);
-    t.check("…and back to 🌍 Free Roam after (no lobby)", await A.until(`ctx.party.activity.k === "roam"`, "A: back in Free Roam", 60000) && await B.until(`ctx.party.activity.k === "roam"`, "B: back in Free Roam", 60000));
+    const go = await A.until(`(ctx.openworld.game || {}).k === "race" && ctx.openworld.game.ph === "go"`, "A: B's in → the race starts", 60000) && await B.until(`(ctx.openworld.game || {}).ph === "go"`, "B: the race starts", 60000);
+    t.check("B hops in → the race starts for both, still in 🌍 Free Roam on their own runs", go && await A.game(`ctx.party.activity.k === "roam" && ctx.G.mode === "cruise"`) && await B.game(`ctx.party.activity.k === "roam" && ctx.G.mode === "cruise"`));
+    await A.game(`ctx.openworld.end()`);
+    t.check("…and when it's over they just carry on (no lobby)", await A.until(`(ctx.openworld.game || {}).ph === "done" && ctx.party.activity.k === "roam"`, "A: the race is over", 60000) && await B.until(`(ctx.openworld.game || {}).ph === "done"`, "B: the race is over", 60000));
     await A.until(`ctx.state === "playing" || ctx.state === "footRun"`, "A: roaming again", 60000);
+    await A.game(`(ctx.phone.isOpen && ctx.phone.closePhone(), true)`); await B.game(`(ctx.phone.isOpen && ctx.phone.closePhone(), true)`);
   }
   // 🤝 missions together (the API features adopt): a test mission on both screens; A offers, B joins, A goes → both start
   const REG = `(window.__ms = [], ctx.group.invitable({ id: "test.pair", icon: "🧪", title: "Test pair job", blurb: "two of us", max: 4, start: o => window.__ms.push(o) }))`;

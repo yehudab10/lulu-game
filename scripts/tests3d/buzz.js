@@ -333,11 +333,14 @@ module.exports = {
       for (const id of ["hangover", "crash", "hungry", "sleepy", "zoom", "jitters", "coma"]) await g(`ctx.buzz.debug.give(${JSON.stringify(id)}, 10)`);
       await g(`(ctx.phone.openPhone("messages"), true)`);
       await t.frames(20);
-      const row = await t.L(`(() => { const b = [...document.querySelectorAll(".lp-tx")].find(e => { const h = e.querySelector("b"); return h && /^\\s*Boosts/.test(h.textContent); }); if (!b) return null; const s = b.querySelector("small"); if (!s) return null;
-        const parts = s.textContent.split(" · ").length;
-        const glyphs = [...s.querySelectorAll(".ie svg")].filter(v => v.getBoundingClientRect().width > 0).length;
-        return { parts, glyphs, hidden: s.querySelectorAll(".ie-x").length, txt: s.textContent.slice(0, 200) }; })()`);
-      t.check("📱 › Boosts: every boost shows a glyph next to its time (none hidden)", row && row.glyphs >= row.parts && row.hidden === 0, JSON.stringify(row));
+      // (lookpass6 F: in Messages the Boosts row is a small tile on the "Your stuff" shelf — its line of times is not drawn
+      //  there any more; the boosts with their times are the rows the tile opens. Each row's picture must be a DRAWN glyph.)
+      await t.L(`(() => { const b = document.querySelector('#lpApp [data-pin="perks"]'); if (b) b.click(); return !!b; })()`);
+      await t.frames(20);
+      const row = await t.L(`(() => { const rows = [...document.querySelectorAll("#lpApp .lp-perk")]; if (!rows.length) return null;
+        const glyphs = rows.filter(r => { const v = r.querySelector(".lp-av svg"); return v && v.getBoundingClientRect().width > 0; }).length;
+        return { parts: rows.length, glyphs, hidden: document.querySelectorAll("#lpApp .lp-perk .lp-av .ie-x").length, txt: rows.map(r => r.querySelector("b").textContent).join(" | ").slice(0, 200) }; })()`);
+      t.check("📱 › Boosts: every boost shows a glyph next to its time (none hidden)", row && row.parts >= 7 && row.glyphs >= row.parts && row.hidden === 0, JSON.stringify(row));
       await t.shot("phone-boosts");
       await g(`(ctx.phone.closePhone(), true)`);
       await t.page.setViewportSize({ width: 1280, height: 720 });
