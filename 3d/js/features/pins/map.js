@@ -33,6 +33,12 @@ css("pins-map", `
 .lphone .pin-now .lp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lphone .pin-now .lp-tx small { display: block; opacity: .75; }
 .lphone .pin-now .btn.lp-mini { flex: none; width: auto; min-height: 34px; padding: 0 12px; color: #2b1838; }
+/* (lookpass7 C: sideways the places' column scrolls on its own — the chip row stays pinned whole at its top, the places
+   slide under it, instead of scrolling half under the app's header) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lp-appv[data-app="lapmap"] .lp-mapr .pin-filter { position: sticky; top: 0; z-index: 2; flex: none; margin-top: 0; background: #F0E8E1;
+    box-shadow: 0 -8px 0 #FFF8EE, 0 4px 6px -2px rgba(43, 27, 46, .14); }
+}
 body.tv .lphone .pin-filter .btn.lp-mini { font-size: 18px; min-height: 52px; } body.tv .pin-grp { font-size: 17px; }
 `);
 

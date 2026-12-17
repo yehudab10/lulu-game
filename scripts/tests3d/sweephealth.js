@@ -43,6 +43,24 @@ module.exports = {
       const after = await g(`({ open: ctx.phone.isOpen, ping: ctx.pins.current || null })`);
       const row = await t.L(`(document.querySelector('#lpApp [data-pin="${homeId}"]') || {}).textContent || ""`);
       t.check("🗺️ Map: a tap on the place she's at keeps the phone open, pings nothing, the row says 'you're here'", clicked && after.open && !after.ping && /you're\shere/.test(row), JSON.stringify({ clicked, after, row: row.slice(0, 80) }));
+      // ── the Map's filter chips (All / Shops / Town / Help / Mine) whole in the three phone shapes — opened, and with the list
+      //    scrolled down to her row (sideways the places' column scrolls: the chips stay pinned whole at its top; lookpass7 C) ──
+      for (const [w, h] of [[390, 844], [844, 390], [667, 375]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(8);
+        const chips = () => t.L(`(() => { const f = document.querySelector("#lpApp .pin-filter"), hd = document.querySelector(".lphone .lp-head"); if (!f) return null;
+          const r = f.getBoundingClientRect(), hb = hd ? hd.getBoundingClientRect().bottom : 0, sc = [f.closest(".lp-mapr"), f.closest(".lp-appbody")].find(e => e && e.getBoundingClientRect().height > 0), sb = sc.getBoundingClientRect();
+          return { top: Math.round(r.top), bottom: Math.round(r.bottom), head: Math.round(hb), box: [Math.round(sb.top), Math.round(sb.bottom)], whole: r.top >= hb - 1 && r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1 }; })()`);
+        const a = await chips();
+        await t.L(`(() => { const b = document.querySelector('#lpApp [data-pin="${homeId}"]'), sc = b && [b.closest(".lp-mapr"), b.closest(".lp-appbody")].find(e => e && e.getBoundingClientRect().height > 0); if (sc) sc.scrollTop = sc.scrollHeight; return !!b; })()`);
+        await t.frames(4);
+        const b = await chips();
+        const side = w > h;
+        t.check(`${w}×${h}: the Map's filter chips whole under the header — opened${side ? " and scrolled down" : ""} (${JSON.stringify({ a, b })})`, !!a && a.whole && (!side || (!!b && b.whole)));
+        await t.L(`(() => { const b = document.querySelector('#lpApp [data-pin="${homeId}"]'); if (b) b.scrollIntoView({ block: "center" }); return !!b; })()`);
+        await t.frames(4); await t.shot(`map-here-${w}x${h}`);
+        await t.L(`(() => { for (const sc of document.querySelectorAll("#lpApp .lp-mapr, .lphone .lp-appbody")) sc.scrollTop = 0; return true; })()`);
+      }
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(4);
       await g(`(ctx.phone.closePhone(), true)`);
     }
     // ── a house's driveway is open ground (its minivan stands on it): not "inside the block" for the camera / unstuck / the watchdog
