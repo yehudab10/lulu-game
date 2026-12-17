@@ -383,12 +383,12 @@ function pullDone() {
 }
 /** The pull-out camera: k0 / h0 = the chase cam's distance / height share at the driveway (eased to 1 by the curve's end),
  *  ease = how fast the lens follows its pose (1/s). */
-export const PULLCAM = { k0: 0.6, h0: 0.66, ease: 6, easeIn: 2.2, inT: 1.2 };
+export const PULLCAM = { k0: 0.6, k0Up: 0.95, h0: 0.66, ease: 6, easeIn: 2.2, inT: 1.2 };      // (k0Up: upright — a narrow picture: further back, or her car beside the lens ran off its edge; camfix)
 function pullCamPose(portrait, dt) {
     const car = ctx.car, S = ctx.cam && ctx.cam.state, cfg = CAMS[S && CAMS[S.mode] && !CAMS[S.mode].fp ? S.mode : 0];
     const U = portrait ? UPRIGHT_TOWN : null, sp = car.speed;
     const f = PA.total > 0 ? Math.min(1, PA.at / PA.total) : 1, u = f * f * (3 - 2 * f);
-    const k = PULLCAM.k0 + (1 - PULLCAM.k0) * u, hk = PULLCAM.h0 + (1 - PULLCAM.h0) * u;
+    const k0 = portrait ? PULLCAM.k0Up : PULLCAM.k0, k = k0 + (1 - k0) * u, hk = PULLCAM.h0 + (1 - PULLCAM.h0) * u;
     const Y = PA.he, fx = Math.sin(Y), fz = Math.cos(Y);
     let dist = (cfg.dist * (U ? U.dist : 1) + Math.min(sp, 45) * 0.025) * k;
     const height = cfg.height * (U ? U.height : 1) * hk;
@@ -396,7 +396,7 @@ function pullCamPose(portrait, dt) {
     const clip = ctx.cam && ctx.cam.carClip;
     if (clip) { try { PO.f.set(car.pos.x, 1.4, car.pos.z); const hz = Math.hypot(dist, height - 1.4) || 1, r = clip(PO.f, -fx * dist / hz, (height - 1.4) / hz, -fz * dist / hz, hz); const lim = r == null ? hz : typeof r === "number" ? r : r.d; if (lim < hz) dist *= Math.max(0.35, lim / hz); } catch (e) { /* no clip */ } }
     PO.v.set(car.pos.x - fx * dist, height, car.pos.z - fz * dist);
-    const ahead = (U ? U.ahead : 4) * k;
+    const ahead = (U ? U.ahead : 4) * u;      // (at the driveway it looks AT her car — leading down the street pushed it off the side)
     PO.w.set(car.pos.x + fx * ahead, cfg.look + (U ? U.look : 0), car.pos.z + fz * ahead);
     PO.fov = cfg.fov + Math.min(sp, 50) * 0.3 + (U ? U.fov : 0);
 }

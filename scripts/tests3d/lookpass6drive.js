@@ -52,14 +52,16 @@ module.exports = {
       let handed = null;
       // (her car's height on the picture: its box's corners projected — the chase-style pull-out keeps it big; and the lens's
       //  step each frame round the hand-over: no jump to the driving camera)
-      const SIZE = `(() => { const T = window.__lp6; if (!T) return 0; const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h); let y0 = 9, y1 = -9;
+      const SIZE = `(() => { const T = window.__lp6; if (!T) return 0; const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h); let y0 = 9, y1 = -9, x0 = 9, x1 = -9;
         // (the car's body as a box round it: ±0.9 m across, ±2 m along, 0–1.4 m up — the object's own bounds take in its shadow / effects)
         for (let i = 0; i < 8; i++) { const a = i & 1 ? 0.9 : -0.9, l = i & 2 ? 2 : -2, h = i & 4 ? 1.4 : 0;
-          T.p.set(c.pos.x + fz * a + fx * l, h, c.pos.z - fx * a + fz * l).project(ctx.camera); y0 = Math.min(y0, T.p.y); y1 = Math.max(y1, T.p.y); }
-        return +((Math.min(1, y1) - Math.max(-1, y0)) / 2).toFixed(3); })()`;
+          T.p.set(c.pos.x + fz * a + fx * l, h, c.pos.z - fx * a + fz * l).project(ctx.camera); x0 = Math.min(x0, T.p.x); x1 = Math.max(x1, T.p.x); y0 = Math.min(y0, T.p.y); y1 = Math.max(y1, T.p.y); }
+        return +Math.max((Math.min(1, y1) - Math.max(-1, y0)) / 2, (Math.min(1, x1) - Math.max(-1, x0)) / 2).toFixed(3); })()`;      // (its share of the picture's height OR width — upright the width is the narrow side)
+      // (the whole car inside the picture: its box's corners all within the frame)
+      const WHOLE = SIZE.replace(/return \+Math\.max\([^;]*;/, "return x0 > -1 && x1 < 1 && y0 > -1 && y1 < 1 ? 1 : [+x0.toFixed(2), +x1.toFixed(2), +y0.toFixed(2), +y1.toFixed(2)];");
       await t.L(`import("three").then(T => { window.__lp6 = { b: new T.Box3(), p: new T.Vector3(), q: new T.Vector3(), d: new T.Vector3() }; return true; })`);
       const POSE = `(() => { const c = ctx.camera, d = window.__lp6.d; c.getWorldDirection(d); return [c.position.x, c.position.y, c.position.z, d.x, d.y, d.z, ctx.state]; })()`;
-      let size0 = null, sizeMin = 1, sizeMax = 0, jump = { m: 0, deg: 0 }, prev = null;
+      let size0 = null, sizeMin = 1, sizeMax = 0, cropped = null, jump = { m: 0, deg: 0 }, prev = null;
       for (let i = 0; i < 200 && !handed; i++) {
         if (i % 8 === 0) await shoot("pull");
         const near = await g(`(() => { const P = ctx.places && ctx.places.home && ctx.places.home.depart ? null : null; return ctx.state; })()`);
@@ -70,6 +72,7 @@ module.exports = {
           const sz = await g(SIZE);
           if (size0 == null) size0 = sz;
           sizeMin = Math.min(sizeMin, sz); sizeMax = Math.max(sizeMax, sz);
+          const wh = await g(WHOLE); if (wh !== 1 && !cropped) cropped = { prog: +prog.toFixed(2), box: wh };
         }
         const pose = await g(POSE);
         if (prev) {
@@ -86,8 +89,9 @@ module.exports = {
             return { off: +off.toFixed(3), lane: +Math.abs(c.d - dir * 1.75).toFixed(2), d: +c.d.toFixed(2), speed: +c.speed.toFixed(1), hearts: ctx.G.hearts, t: +ctx.stateT.toFixed(2) }; })()`);
         }
       }
-      t.check(`${shape}: the pull-out camera starts close beside her car (its height 20–50 % of the picture)`, size0 != null && size0 >= 0.2 && size0 <= 0.5, JSON.stringify({ size0, sizeMin, sizeMax }));
-      t.check(`${shape}: …and keeps it big all the way (12–55 %)`, sizeMin >= 0.12 && sizeMax <= 0.55, JSON.stringify({ size0, sizeMin, sizeMax }));
+      t.check(`${shape}: the pull-out camera starts close beside her car (its height or width 20–80 % of the picture)`, size0 != null && size0 >= 0.2 && size0 <= 0.8, JSON.stringify({ size0, sizeMin, sizeMax }));
+      t.check(`${shape}: …the whole car in the picture all the way (never cropped by an edge)`, !cropped, JSON.stringify(cropped));
+      t.check(`${shape}: …and keeps it big all the way (12–80 %)`, sizeMin >= 0.12 && sizeMax <= 0.8, JSON.stringify({ size0, sizeMin, sizeMax }));
       t.check(`${shape}: …no jump at the hand-over to the driving camera (each 2-frame step ≤ 0.9 m, ≤ 9°, from ⅗ of the curve on)`, jump.m <= 0.9 && jump.deg <= 9, JSON.stringify({ m: +jump.m.toFixed(2), deg: +jump.deg.toFixed(1) }));
       t.check(`${shape}: the pull-out hands her the wheel`, !!handed, JSON.stringify(handed));
       if (!handed) { await gasDown(false); continue; }
