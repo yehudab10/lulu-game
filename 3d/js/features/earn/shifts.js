@@ -13,6 +13,7 @@ import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
+import { jobPic } from "../phone/jobart.js";
 import { SHIFT, SHIFTS } from "./data.js";
 import { fams, payJob } from "./common.js";
 
@@ -267,12 +268,12 @@ JOB_EXTRAS.push({
     html() {
         if (!live()) return "";
         const cur = SH.cur;
-        if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av">${S.emoji}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
+        if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av" style="--c:#FFA000">${jobPic(cur.id, S.emoji)}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
         const n = left();
         // (ci/phoneui: the shift is its picture + numbers as chips — how many, how long — and a 📍 that marks the shop)
         let h = `<p class="lp-sec">🕐 Shifts in town · ${n ? `${n} left today` : "none left today"}</p>`;
-        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}" aria-label="${esc(S.name)}: ${esc(S.blurb)} Show me"><span class="lp-av" style="--c:#FFA000">${S.emoji}</span>
-            <span class="lp-tx"><b>${esc(S.name)}</b><span class="lp-chips"><i class="lp-chip">${S.emoji} ×${S.n}</i><i class="lp-chip">⏱️ ${fmtT(S.secs)}</i></span></span><span class="lp-meta lp-go lp-goic" title="Show me">📍</span></button>`).join("");
+        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}" aria-label="${esc(S.name)}: ${esc(S.blurb)} Show me"><span class="lp-av" style="--c:#FFA000">${jobPic(id, S.emoji)}</span>
+            <span class="lp-tx"><b>${esc(S.name)}</b><span class="lp-chips"><i class="lp-chip">${jobPic(id, S.emoji)} ×${S.n}</i><i class="lp-chip">⏱️ ${fmtT(S.secs)}</i></span></span><span class="lp-meta lp-go lp-goic" title="Show me">📍</span></button>`).join("");
         return h;
     },
     bind(el, api) {
