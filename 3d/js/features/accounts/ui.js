@@ -79,6 +79,18 @@ body.tv .acct-ideas .btn { font-size: 22px; } body.tv .acct-in { font-size: 26px
   .acct-v2 .acct-why { min-height: 16px; margin-top: 4px; font-size: 13px; } .acct-v2 .acct-fine { margin-bottom: 8px; font-size: 12px; }
   .acct-v2 .menu .btn { min-height: 44px; }
 }
+/* (lookpass7 E: the die is a shuffle button at the field's right end, so the three ideas get the card's whole width — on a
+   phone upright ONE row; a long one gets a smaller font — ui.js fitIdeas — and only if a name still can't fit at 11 px do
+   they wrap: .wrap) */
+.acct-v2 .acct-inw { position: relative; }
+.acct-v2 .acct-inw .acct-in { width: 100%; box-sizing: border-box; padding-left: 52px; padding-right: 52px; }
+.acct-v2 .acct-inw .acct-dice { position: absolute; right: 6px; top: calc(50% - 19px); width: 38px; height: 38px; margin: 0; }
+.acct-v2 .acct-inw .acct-dice svg, .acct-v2 .acct-inw .acct-dice .ic { width: 23px; height: 23px; }
+@media (max-width: 480px) {
+  .acct-v2 .acct-ideas:not(.wrap) { flex-wrap: nowrap; gap: 6px; }
+  .acct-v2 .acct-ideas:not(.wrap) .chip { flex: 1 1 0; padding: 0 6px; text-overflow: clip; }
+}
+@media (max-height: 520px) { .acct-v2 .acct-inw .acct-dice { width: 34px; height: 34px; top: calc(50% - 17px); } }
 body.tv .card.acct-card.acct-v2 { width: min(640px, 60vw); } body.tv .acct-v2 h2 { font-size: 34px; } body.tv .acct-v2 .acct-ideas .chip { font-size: 22px; height: 54px; }
 `);
 
@@ -103,9 +115,9 @@ export function nameCard(opts = {}) {
     const close = name => { if (seq !== U.seq) return; U.open = false; (opts.done || (() => showTitle(true)))(name || null); };
     const card = H.showScreen(`<div class="acct-head"><span class="acct-pic">${icon("user", { size: 32 })}</span>
             <div><h2>${title}</h2><p class="acct-sub">${sub}</p></div></div>
-        <input class="acct-in nav" id="acctIn" maxlength="${R.MAX}" placeholder="Type a name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-        <div class="acct-row"><div class="acct-ideas" id="acctIdeas"></div>
+        <div class="acct-inw"><input class="acct-in nav" id="acctIn" maxlength="${R.MAX}" placeholder="Type a name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
             <button class="acct-dice nav" id="acctMore" type="button" aria-label="More ideas">${icon("dice", { size: 26 })}</button></div>
+        <div class="acct-row"><div class="acct-ideas" id="acctIdeas"></div></div>
         <p class="acct-why" id="acctWhy"></p>
         <p class="acct-fine">${icon("shield", { size: 16 })}<span>Don't use your real name.</span></p>`,
         [{ label: "Use this name", id: "acctUse", action: () => use() },
@@ -123,7 +135,26 @@ export function nameCard(opts = {}) {
         box.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => { ui("pick"); choose(b.dataset.n); }));
         if (pickFirst && list.length && (!inp.value.trim() || box.dataset.auto === inp.value.trim())) { choose(list[0]); box.dataset.auto = list[0]; }
         mark();
+        fitIdeas();
     }
+    // (lookpass7 E: every idea whole on its one row — a chip whose name doesn't fit steps its font down to 11 px; still
+    //  too long → the row wraps, as before)
+    function fitIdeas() {
+        if (seq !== U.seq || !box.isConnected) return;
+        box.classList.remove("wrap");
+        const chips = [...box.querySelectorAll(".chip")];
+        chips.forEach(c => { c.style.fontSize = ""; });
+        if (getComputedStyle(box).flexWrap !== "nowrap") return;
+        let bad = false;
+        for (const c of chips) {
+            let fs = parseFloat(getComputedStyle(c).fontSize) || 14;
+            while (c.scrollWidth > c.clientWidth + 1 && fs > 11) { fs -= 0.5; c.style.fontSize = fs + "px"; }
+            if (c.scrollWidth > c.clientWidth + 1) bad = true;
+        }
+        if (bad) { box.classList.add("wrap"); chips.forEach(c => { c.style.fontSize = ""; }); }
+    }
+    const onResize = () => { if (seq !== U.seq || !U.open) { removeEventListener("resize", onResize); return; } fitIdeas(); };
+    addEventListener("resize", onResize);
     dice.addEventListener("click", () => { dice.classList.remove("roll"); void dice.offsetWidth; dice.classList.add("roll"); ui("pick"); fill(); });
     async function fill(baseName) {
         if (busy) return;

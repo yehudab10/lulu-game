@@ -413,6 +413,17 @@ a.back2d { color: var(--pink-dark); font-weight: 700; }
 @keyframes ldBob { to { transform: translateX(-50%) translateY(-2px); } }
 #loading #loadText { font-size: 16px; font-weight: 700; color: #fff; opacity: 1; text-shadow: 0 2px 6px rgba(74, 42, 85, .5); }
 @media (max-height: 480px) { #loading .ld-mid { gap: 12px; margin-bottom: 18vh; } #loading .logo .l1 { font-size: clamp(44px, 9vw, 72px); } #loading .ld-street { height: 30vh; } }
+/* (lookpass7 E: a phone upright — the logo + the road were a small group in a tall sky; bigger, and the road wider) */
+@media (max-aspect-ratio: 3/4) {
+  #loading .ld-mid { width: 86vw; gap: 26px; margin-bottom: 14vh; }
+  #loading .logo .l1 { font-size: clamp(64px, 22.5vw, 116px); }
+  #loading .logo .l2 { font-size: clamp(26px, 8.6vw, 46px); margin-left: 14px; }
+  #loading .logo .l3 { font-size: clamp(15px, 4.4vw, 24px); }
+  #loading .ld-road { height: 28px; }
+  #loading .ld-lane { top: 13px; }
+  #loading .ld-car { width: 72px; height: 38px; bottom: 12px; }
+  #loading #loadText { font-size: 18px; }
+}
 @media (prefers-reduced-motion: reduce) { #loading .ld-car, #loading .logo { animation: none; } }
 .loadbar { height: 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.1); overflow: hidden; margin: 18px 0 10px; }
 #loadFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pink-light), var(--pink)); transition: width 0.2s; }
