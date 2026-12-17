@@ -175,6 +175,15 @@ css("day", `
   box-shadow: 0 2px 0 rgba(0,0,0,.12); max-width: 300px; line-height: 1.25; }
 .day-chip small { display: block; font-weight: 600; opacity: .72; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }      /* (one line, always: a long errand used to wrap and push the WELCOME banner into the ✋ button on a small phone) */
 .day-chip .ok { color: #2E7D32; }
+#hud #objLine .day-chip { align-items: center; }
+.day-chip .dc-list { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.day-chip .dc-list .ic { width: 16px; height: 16px; }
+.day-chip .dc-pips { display: inline-flex; gap: 3px; } .day-chip .dc-pips i { width: 7px; height: 7px; border-radius: 50%; background: rgba(59,33,64,.22); }
+.day-chip .dc-pips i.on { background: #43A047; box-shadow: 0 0 0 1.5px rgba(67,160,71,.3); }
+.day-chip .dc-next { display: inline-flex !important; align-items: center; gap: 5px; min-width: 0; }
+.day-chip .dc-next .ic { width: 18px; height: 18px; flex: none; }
+.day-chip .dc-next b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-chip .dc-far { flex: none; font-size: .9em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(59,33,64,.08); color: #6d4f72; }
 body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small { font-size: 16px; }
 `);
 function clearChip() { if (S.chip) { S.chip.remove(); S.chip = null; S.chipText = ""; } }
@@ -254,6 +263,18 @@ function shortLabel(t) {
     if (words.length > 4) w = words.slice(0, 4).join(" ") + "…";
     return `${it ? it.icon + " " : ""}${w.trim()}${way}`;
 }
+// (lookpass6 D: the goal line SHOWS instead of writing — a drawn picture for the thing, the list's progress as pips, the
+//  distance as its own little chip; the words stay as hidden text. ITEM_IC: an item's emoji → its icons.js drawing)
+const ITEM_IC = { "⛽": "fuel", "📸": "camera", "🥖": "food", "👔": "dress", "💼": "jobs", "🐾": "paw", "😎": "shades", "💬": "talk", "🚪": "door",
+    "🥛": "cup", "🏠": "home", "🥪": "sandwich", "🚗": "car", "🛒": "cart", "🎁": "gift", "🕯️": "candle", "🛍️": "bag", "🍲": "pot", "🧺": "cart" };
+const itemPic = e => { const n = ITEM_IC[e]; return n ? `${icon(n, { size: 18 })}<span class="ic-vh">${e} </span>` : e ? `${e} ` : ""; };
+function chipHtml(t, n, total, sl, dist) {
+    const em = t && t.it ? t.it.icon : t && t.kind === "home" ? "🏠" : "";
+    const words = em && sl.startsWith(em) ? sl.slice(em.length).trim() : sl;
+    const pips = `<span class="dc-pips" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+    return `<span class="dc-list">${icon("list", { size: 16 })}<span class="ic-vh">Ima's list </span><span class="ok ic-vh">${n}/${total}</span>${pips}</span>`
+        + `<small class="dc-next">${itemPic(em)}<b>${words}</b>${dist ? `<span class="dc-far">${dist.replace(/^ · /, "")}</span>` : ""}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
+}
 function chipTick() {
     const def = ctx.states[ctx.state];
     if (!S.active || !def || !def.hud) { clearChip(); return; }
@@ -266,7 +287,7 @@ function chipTick() {
     // (ci/artpass: the objective line is a picture + a count + ONE short noun + the distance — "📝 0/3 · 🥛 Milk · 1.2 mi";
     //  the full wording stays in the DOM as hidden text: the phone's list says it in full)
     const sl = t ? shortLabel(t) : "";
-    const txt = `📝 <span class="ic-vh">Ima's list </span><span class="ok">${n}/${DAY.list.length}</span><small>${sl}${dist}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
+    const txt = chipHtml(t, n, DAY.list.length, sl, dist);
     if (!S.chip) { S.chip = document.createElement("div"); S.chip.className = "day-chip"; H.hudSlot("left").appendChild(S.chip); S.chipText = "";
         // (🫳 a tap puts it away until she asks for it in 📱 — saved for today; tomorrow's list shows once, briefly, then stays away)
         H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok", label: "Ima's list", away: { stamp: () => DAY.day } }); }
@@ -403,6 +424,8 @@ ctx.day = {
     get today() { ensureToday(); return DAY.day; },
     list: () => { ensureToday(); return DAY.list.map(id => ({ id, done: isDone(id), prog: DAY.prog[id] || 0, n: (byId(id) || {}).n || 1, text: (byId(id) || {}).text, icon: (byId(id) || {}).icon })); },
     done: id => isDone(id),
+    /** The item the HUD's goal line is pointing her to now (the 📱 list's "Next" says the same) — null when none. */
+    next: () => { try { const t = target(); return t && t.it ? { id: t.it.id, icon: t.it.icon, text: t.it.text } : null; } catch (e) { return null; } },
     get complete() { return complete(); },
     get home() { return DAY.home; },
     imaLine: () => allowed() ? imaLine() : null,

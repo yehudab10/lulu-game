@@ -307,6 +307,9 @@ function barn(G, R, GL, SH, S, I) {
     wall(B.x0 + 0.5, B.z1 - 0.5, cx - B.door - 0.75, B.z1 - 0.5); wall(cx + B.door + 0.75, B.z1 - 0.5, B.x1 - 0.5, B.z1 - 0.5);
 }
 
+/** Scenery another feature may take over: the farmer career drives the tractor (careers/tractor.js says false while it
+ *  draws its own, drivable one at the same spot). */
+export const SCENERY = { tractor: () => true, tractorAt: { x: -12.6, z: 2.6, rot: 0.55 } };
 /** An old blue tractor (parked by the barn — the farmer career's ride comes later) and a hay wagon in the lot. */
 function tractor(G, S, x, z, rot) {
     const c = Math.cos(rot), s = Math.sin(rot), P = (u, w) => [x + u * c + w * s, z - u * s + w * c];      // u across, w along (its nose)
@@ -612,7 +615,7 @@ let BUILT = null;
 export function buildFarm() {
     if (BUILT) return BUILT;
     const G = new Geo(1301), R = new Geo(2), T = new Geo(3), GL = new Geo(4), SH = new Geo(6), I = new Geo(8), S = { solid: [], lamps: [], penPlate: null };
-    grounds(G); barn(G, R, GL, SH, S, I); tractor(G, S, -12.6, 2.6, 0.55); wagon(G, S, 17.5, 13.6, 1.35); silo(G, S); windmill(G, S); stand(G, T, GL, S); bigSign(G, T, S); pond(G, T, S); plots(G, T, S); yardsAndProps(G, T, GL, S);
+    grounds(G); barn(G, R, GL, SH, S, I); if (SCENERY.tractor()) tractor(G, S, -12.6, 2.6, 0.55); wagon(G, S, 17.5, 13.6, 1.35); silo(G, S); windmill(G, S); stand(G, T, GL, S); bigSign(G, T, S); pond(G, T, S); plots(G, T, S); yardsAndProps(G, T, GL, S);
     // the stall plates: over each stall's rail, facing the aisle
     STALLS.forEach(([x, z], i) => {
         const sgn = Math.sign(x), xa = sgn * 3.32, uv = uvOf("plate" + i);

@@ -1,0 +1,51 @@
+// features/careers/fronts.js — a role's own SHOPFRONT (the family's herring shop, the guru's seminar room): careers TAKES
+// one FOR LEASE front in a town (ctx.storefronts.claim — nothing edited there; the first leasable front on the town's list,
+// by id, so it is the same door every visit and for every friend) and its door opens on storefronts' one-joke shop room
+// DRESSED as the role's place (storefronts' `dress`: the sign, the person behind the counter, her one thing).
+// claimFront(spec) → F { claimed, front: { x, z }, inside, claim(), enter(f) }; the role row's `home.at` / `home.when` are
+// set from it (the clock-out spot, "she's in THIS dressing of the shared room").
+import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
+import { dress, ROOM_ID } from "../storefronts/room.js";
+
+/** spec: { id, town, list?, label, row, on(), role? } */
+export function claimFront(spec) {
+    const F = { town: null, claimed: null, front: null, inside: false, visits: 0 };
+    function enter(f) {
+        const reg = ctx.interiors && ctx.interiors[ROOM_ID];
+        if (!reg || !f || !f.door) return false;
+        dress(spec.id, spec.row);
+        const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
+        const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
+        F.inside = true; F.visits++;
+        emit("stat", { id: "footInteriors", n: 1 });
+        const exit = () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); };
+        return reg.enter({ exit, door: ROOM_ID, from: "foot" });
+    }
+    function claim() {
+        const SF = ctx.storefronts, T = ctx.town, id = T && T.active ? T.id : null;
+        if (F.claimed && (!spec.on() || F.town !== id)) { try { SF && SF.release && SF.release(F.claimed); } catch (e) { /* */ } F.claimed = null; F.front = null; }
+        F.town = id;
+        if (id !== spec.town || !spec.on() || !SF || !SF.claim || !SF.leasable || F.claimed) return;
+        const list = SF.leasable().slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        const f = (spec.list && list.find(x => x.list === spec.list)) || list[0];
+        if (!f) return;
+        SF.claim(f.id, { label: spec.label, walkIn: { id: ROOM_ID }, enter: () => enter(SF.fronts().find(x => x.id === f.id) || f) });
+        F.claimed = f.id; F.front = { x: f.x, z: f.z };
+    }
+    on("town:enter", () => setTimeout(claim, 0));
+    on("town:built", () => setTimeout(claim, 0));
+    on("town:leave", () => setTimeout(claim, 0));
+    on("boot", () => setTimeout(claim, 0));
+    // (the town's fronts may be refreshed after the events above: once a second, in the right town, until it's claimed)
+    let tick = 0;
+    hook("hud", dt => { if ((tick += dt) < 1) return; tick = 0; if (!F.claimed && spec.on() && ctx.town && ctx.town.active && ctx.town.id === spec.town) claim(); else if (F.claimed && !spec.on()) claim(); });
+    on("interior:exit", () => { F.inside = false; });
+    on("interior:enter", e => { if (e && e.id !== ROOM_ID) F.inside = false; });
+    if (spec.role) {
+        spec.role.home.at = () => (F.front ? { x: F.front.x, z: F.front.z } : null);
+        spec.role.home.when = () => F.inside;
+    }
+    F.claim = claim; F.enter = enter;
+    return F;
+}
+export { ROOM_ID };

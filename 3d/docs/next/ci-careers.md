@@ -374,6 +374,12 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **To a player mayor:** the mayor appoints an advisor who agrees (both tap yes); she proposes, the mayor decides. The
   mayor's scandals splash on her standing (power's scandal part, half).
 
+> **2026-12-16 — THE ADVISOR IS BUILT, to the NPC mayors** (`ci/careers-roles`; `roles/advisor.js`, `advisor.js`;
+> `SWITCH.advisor` ON; test `careersadvisor`). The secretary's desk asks; connections only; the interview; the briefing
+> (the ribbon — really his next cutting on her street —, the protest, the speech, the newspaper's question), scored by
+> each mayor's taste. Five ranks (Intern → Right Hand: the engine's ladder is five). Not built: the pothole and the
+> welcome sign's line (they need hooks in roads / power), and anything with a player mayor (stage 4, the server).
+
 ### 6.7 🏛️ Mayor — one real mayor per town, elected (stage 4, the server)
 
 **Who is mayor.** Each US town (Midwood, Lakewood) has ONE mayor for the whole world. While no player holds the
@@ -469,6 +475,17 @@ isn't paid). Nothing waits on her.
   follows her once (underworld's tail job, reversed).
 - **To players:** none in stages 1–5. Stage 6: families + opt-in turf (§12).
 
+> **2026-12-16 — THE FAMILY IS BUILT** (`ci/careers-roles`; `roles/mafia.js`, `mafia.js`; `SWITCH.mafia` ON; test
+> `careersmafia`). Two things differ from the text above: (1) **the Don's place is SHPILKIS APPETIZING, a herring shop on a
+> Midwood street** (a claimed FOR LEASE front, the shop room dressed as it), not the Thirsty Scholar's back room — the bar
+> stands on the highway's shop blocks, where a round (which works the town's shop doors) can't run; (2) **the sit-down**
+> (three picked answers, no fee) stands in for the payphone call, and Aunt Frumie's one text says where to go. Built: the
+> deeds gate (8 Fixer jobs, heat < 50), the oath on the recipe card, ranks Associate → Don, rounds at shop doors (the
+> insurance, the hot cholent, the bootleg tichels, a favour for the Don) with heat + the shopkeeper calling the cops,
+> outlaw rules, the corrupt cop's I.A., "Nobody leaves the family", the drawn tracksuit + shades. **Still to come:** the
+> Capo's crew, the Consigliere's secrets, naming her own family, the card game (18+), the talk / don't-talk choice in
+> court, the grey sedan after quitting, the hot truck as a road event.
+
 ### 6.9 ✨ The guru — "The Kvell Method™" (secular parody; behind `ctx.adult`, decision 9)
 
 - **What it is:** a self-help + multi-level-marketing parody. **Never** a religion, a prayer, a holy word or object,
@@ -487,6 +504,12 @@ isn't paid). Nothing waits on her.
   close the role; she can start again.
 - **To players:** a player may sit in the audience (a shared room, emote reactions). Nothing costs or binds a player.
 - **Gates:** `ctx.adult`; never Dina; US only.
+
+> **2026-12-16 — THE GURU IS BUILT** (`ci/careers-roles`; `roles/guru.js`, `guru.js`; `SWITCH.guru` ON; test `careersguru`).
+> One difference: the seminar room is a claimed shopfront in Lakewood, not the TKA Hotel's conference floor (the hotel is
+> another fleet's, out by JFK, and a seminar is an indoor scene that fits the shop room). Built: the kit (once), the
+> orientation, the seated seminar with the room's reactions, the five ranks, both endings. Still to come: players in the
+> audience (a shared room), recruits who drop out as numbers on a board.
 
 ### 6.10 🚜 Farmer — Kugel Acres, a farm off the highway
 
@@ -535,6 +558,13 @@ isn't paid). Nothing waits on her.
 > shop's stock, the Sunday farmers' market, crows + the scarecrow from decor, the Co-op's shared beds (stage 5+),
 > `world.market` for apps. The board by the gate says "beds for rent. ask at the stand." where the career is on (`farm/data.js › PLOTS_SIGN`).
 
+> **2026-12-16 — THE TRACTOR, CROWS, THE SUNDAY MARKET** (`ci/careers-roles`; `tractor.js`, `crows.js`, `market.js`;
+> `SWITCH.farmx` ON; test `careersfarm2`). The tractor is driven from beside the barn (a farmer only), slow, IMPEDING
+> TRAFFIC once a ride on the highway (a 25-coin sink). Crows land on a growing bed while she's there: she shoos them, or
+> one unit comes off that bed (≤ 2). The market is Sundays 8–3 (world clock) along Ocean Parkway's walk — not on Avenue J's
+> pavement (the stalls would block the shop doors), not the E 8th St lot (the Parking Challenge's); her crates sell there at 1.25 × the day's price, the same cap.
+> Still to come: buying land through the realtor, Glatt Mahal's buyer, her player shop's stock, the Co-op, `world.market`.
+
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
 
 - **Why:** a player mayor / judge / Don with nobody watching is how griefing starts. The paper is the game's own
@@ -547,6 +577,11 @@ isn't paid). Nothing waits on her.
   player OFFICIAL's **public** record: the decrees, election results, a scandal the game itself already made public.
   Never a private player, never anything the game didn't publish. Stories show in the town's 🥯 Shmooze pin.
 - **Pay:** 80–110 · 110–150 · 140–190 · 170–230.
+
+> **2026-12-16 — THE REPORTER IS BUILT, NPC news only** (`ci/careers-roles`; `roles/reporter.js`, `reporter.js`;
+> `SWITCH.reporter` ON; test `careersreporter`). The newsroom is a claimed shopfront in Midwood; the headline test; a beat
+> of door calls; her best story runs in the group chat (📱). Five ranks (Stringer → Editor). Not built: the photo engine's
+> higher beat, the weekly column line in a pin, and anything about player officials (stage 4, the server).
 
 ### 6.12 Roles that already exist, shown in 💼 Work (no new code)
 Shop owner (`ctx.playershops.mine()`), landlord (`ctx.realestate.owned()` with a tenant), the sem student (purpose),

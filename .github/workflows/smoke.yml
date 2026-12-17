@@ -11,6 +11,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+# ONE at a time per branch (2026-12-17): while a run is going, only the NEWEST push waits — an older waiting run is
+# dropped (its commit is inside the newer one). Nothing running is ever cancelled, so every run that starts finishes
+# and "App updates" still gets its green commits. Before this, 30+ pushes a day each queued a 12-minute run and the
+# Pages deploy waited behind them.
+concurrency:
+  group: smoke-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   smoke:
     # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.56.1 can't

@@ -18,7 +18,37 @@ export const monthOf = ms => new Date(ms).getMonth() + 1;
 /** A plain weekday rest (Saturday) for a day number — the live part passes the real calendar's when it has one. */
 export const saturday = day => ((day % 7) + 7) % 7 === 2;        // (day 0 = Thursday 1970-01-01)
 
-export function blank() { return { until: 0, beds: Array(BEDS).fill(null), crates: {}, sold: { d: -1, by: {} }, sp: -1 }; }
+export function blank() { return { until: 0, beds: Array(BEDS).fill(null), crates: {}, sold: { d: -1, by: {} }, sp: -1, crow: { d: -1, done: [] } }; }
+
+// ── 🐦‍⬛ CROWS (plan §6.10): on a real day some of her growing beds get a visit — only while she's at the farm do they land;
+//    she walks up and they scatter (nothing lost), or she lets them be and they take a little (one unit off that bed's
+//    harvest, at most CROWS.maxPeck a planting; never the whole bed, never a dead crop). Seeded by day + bed: the same
+//    visit on a reload. The farm's scarecrow is why it's only some beds, some days. ──
+export const CROWS = { chance: 0.34, maxPeck: 2, peckAfter: 40, scare: 2.4 };
+const crowH = (a, b) => { let h = (a * 374761393 + b * 668265263) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+/** The crow's day record (reset on a new day). */
+export function crowDay(F, day) { if (!F.crow || F.crow.d !== day) F.crow = { d: day, done: [] }; return F.crow; }
+/** Beds (of her first n) the crows want today and haven't been settled: growing (planted, not ripe), not a rest day. */
+export function crowBeds(F, day, n, rest = saturday) {
+    if (rest(day)) return [];
+    const done = crowDay(F, day).done, out = [];
+    for (let i = 0; i < n; i++) {
+        const b = F.beds[i];
+        if (!b || done.includes(i) || (b.k | 0) >= CROWS.maxPeck) continue;
+        const st = bedAt(b, day, rest);
+        if (st.ripe || st.stage < 1) continue;
+        if (crowH(day, i + 1) < CROWS.chance) out.push(i);
+    }
+    return out;
+}
+/** She scared them off bed i (true) or they had their peck (false). → the bed's pecks now */
+export function crowsGo(F, i, day, scared) {
+    const c = crowDay(F, day);
+    if (!c.done.includes(i)) c.done.push(i);
+    const b = F.beds[i];
+    if (b && !scared) b.k = Math.min(CROWS.maxPeck, (b.k | 0) + 1);
+    return b ? b.k | 0 : 0;
+}
 /** A save from disk, made safe (a broken key = an empty farm; her role is the engine's). */
 export function cleanFarm(raw) {
     const F = blank();
@@ -27,11 +57,12 @@ export function cleanFarm(raw) {
     F.until = Math.max(0, num(raw.until));
     if (Array.isArray(raw.beds)) for (let i = 0; i < BEDS; i++) {
         const b = raw.beds[i];
-        if (b && typeof b === "object" && CROPS[b.c]) F.beds[i] = { c: b.c, d: num(b.d) | 0, w: Array.isArray(b.w) ? [...new Set(b.w.filter(x => typeof x === "number" && isFinite(x)).map(x => x | 0))].slice(-12) : [] };
+        if (b && typeof b === "object" && CROPS[b.c]) { F.beds[i] = { c: b.c, d: num(b.d) | 0, w: Array.isArray(b.w) ? [...new Set(b.w.filter(x => typeof x === "number" && isFinite(x)).map(x => x | 0))].slice(-12) : [] }; const k = Math.max(0, Math.min(CROWS.maxPeck, num(b.k) | 0)); if (k) F.beds[i].k = k; }
     }
     if (raw.crates && typeof raw.crates === "object") for (const c of CROP_IDS) { const n = Math.max(0, Math.min(FARMER.crateMax, num(raw.crates[c]) | 0)); if (n) F.crates[c] = n; }
     if (raw.sold && typeof raw.sold === "object") { F.sold.d = num(raw.sold.d, -1) | 0; if (raw.sold.by && typeof raw.sold.by === "object") for (const c of CROP_IDS) { const n = Math.max(0, num(raw.sold.by[c]) | 0); if (n) F.sold.by[c] = n; } }
     F.sp = num(raw.sp, -1) | 0;
+    if (raw.crow && typeof raw.crow === "object") { F.crow.d = num(raw.crow.d, -1) | 0; if (Array.isArray(raw.crow.done)) F.crow.done = raw.crow.done.filter(x => typeof x === "number" && x >= 0 && x < BEDS).map(x => x | 0).slice(0, BEDS); }
     return F;
 }
 
@@ -104,7 +135,7 @@ export function harvest(F, i, now, rank, rest = saturday) {
     if (rest(d)) return { why: "rest" };
     const st = bedAt(b, d, rest);
     if (!st.ripe) return { why: "green" };
-    const units = unitsOf(b.c, st.q);
+    const units = Math.max(1, unitsOf(b.c, st.q) - (b.k | 0));        // (what the crows got: never the whole bed)
     if (crateCount(F) + units > FARMER.crateMax) return { why: "full" };
     F.crates[b.c] = (F.crates[b.c] | 0) + units;
     F.beds[i] = null;
@@ -147,13 +178,13 @@ export function quote(F, now, dateKey) {
  * Sell the crates, never past `room` coins (what the career cap has left today): whole units, in crop order. The caller
  * pays `coins` through the engine. → { coins, units, by: { crop: n }, left (units still in the crates) }
  */
-export function sell(F, now, dateKey, room) {
+export function sell(F, now, dateKey, room, mult = 1) {
     const day = dayNo(now), by = soldBy(F, day), out = { coins: 0, units: 0, by: {}, left: 0 };
     let cap = Math.max(0, room | 0);
     for (const c of CROP_IDS) {
         let n = F.crates[c] | 0;
         while (n > 0) {
-            const p = priceNow(c, dateKey, by[c] | 0);
+            const p = Math.max(1, Math.round(priceNow(c, dateKey, by[c] | 0) * mult));
             if (p > cap) break;
             cap -= p; out.coins += p; out.units++; out.by[c] = (out.by[c] | 0) + 1; by[c] = (by[c] | 0) + 1; n--;
         }
