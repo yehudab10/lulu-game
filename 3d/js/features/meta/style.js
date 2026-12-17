@@ -177,6 +177,14 @@ body.title-mode .card.meta-book, body.title-mode .card.meta-quests { width: min(
   text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: metaToastIn .4s cubic-bezier(.2,1.6,.4,1); transition: opacity .45s, transform .45s; }
 .meta-streak b { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 19px; }
 .meta-streak small { display: block; font-size: 13px; font-weight: 600; opacity: .75; }
+/* lookpass6: on touch the chip rides in the HUD corner under the hearts + coins (core HUD band; dockStreak places the box), compact */
+#metaStreakBox { position: absolute; left: 12px; top: 64px; z-index: 3; pointer-events: none; }
+#metaStreakBox .meta-streak.in-tl { padding: 4px 10px 4px 4px; gap: 7px; transform-origin: 0 50%; }
+#metaStreakBox .meta-streak.in-tl .ms-fl { width: 30px; height: 30px; }
+#metaStreakBox .meta-streak.in-tl .ms-fl .ic { width: 21px; height: 21px; }
+#metaStreakBox .meta-streak.in-tl b { font-size: 15px; }
+#metaStreakBox .meta-streak.in-tl .ms-pay { font-size: 13px; }
+#metaStreakBox .meta-streak.in-tl .ms-pips { display: none; }
 .meta-streak.out { opacity: 0; transform: translateY(-12px); }
 /* ci/cardui2: the streak as a little badge — flame disc · Day N + the pay chip · seven pips for this week */
 .meta-streak { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; text-align: left; }

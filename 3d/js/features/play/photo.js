@@ -20,6 +20,7 @@ import { shared } from "../../core/save.js";
 import { input, glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
+import { icon } from "../../core/icons.js";
 import { SAVE, saveSoon, sfx, stat, ALBUM_MAX, lift, clamp } from "./common.js";
 import { FILTERS, FRAMES, filterCss, applyMatrix, drawOverlay, compositeOverlay } from "./frames.js";
 import { poseTarget, posesFor, setPose, updatePose, clearPose } from "./poses.js";
@@ -96,10 +97,15 @@ export function openPhoto(from = "pause") {
     if (!FRAMES[PH.frame] || !frameOk(FRAMES[PH.frame])) PH.frame = 0;
     initCamera(camObj);
     ensureUI();
+    hideMarkers();
     ui.root.classList.remove("hidden");
     ui.ui.classList.remove("off");
     applyFilter();
+    // (lookpass6 E: the how-to line shows the first few times only, then fades — not a sentence on every picture)
+    PH.helpUntil = (SAVE.helpSeen || 0) < 2 ? Date.now() + 4500 : 0;
+    SAVE.helpSeen = (SAVE.helpSeen || 0) + 1; saveSoon();
     refreshUI();
+    if (PH.helpUntil) setTimeout(() => { if (ui && ui.help) ui.help.classList.add("gone"); }, 4500);
     PH.overlayKey = "";
     emit("photo", { open: true, from });
     return true;
@@ -122,9 +128,29 @@ export function closePhoto() {
     emit("photo", { open: false });
 }
 
+// ── THE WORLD'S MARKERS STAY OUT OF HER PHOTOS (lookpass6 E; the coordinator: "the pink goal cone … ends up in her
+// photos") — the car's pink cone, the goal beam, every "go here" light (openworld/marks.js › WorldBeacon), the tamper
+// beacons: while photo mode is open their meshes move to a layer the camera doesn't draw (so a feature setting .visible
+// each frame can't bring one back), and back on Done. New markers made mid-photo stay as they are (rare).
+const MARKERS = /^(HomeCarMarker|DayBeacon|WorldBeacon|tamperBeacons|tamperBeaconGlow)$/;
+export const MARKER_LAYER = 5;
+const hidden = [];
+function hideMarkers() {
+    hidden.length = 0;
+    if (!ctx.scene) return;
+    ctx.scene.traverse(o => {
+        if (!o.name || !MARKERS.test(o.name)) return;
+        o.traverse(m => { if (m.layers.mask === 1) { m.layers.set(MARKER_LAYER); hidden.push(m); } });
+    });
+}
+function showMarkers() { for (const m of hidden) m.layers.set(0); hidden.length = 0; }
+/** Tests: the marker meshes hidden right now. */
+export const markersHidden = () => hidden.length;
+
 function teardown(next, external) {
     const sv = PH.saved;
     PH.on = false;
+    showMarkers();
     PH.lastPhoto = null;            // a full-size PNG data URL is a few MB: don't keep it around
     clearPose();
     if (H.screenOpen()) H.hideScreen();
@@ -262,7 +288,7 @@ function cycleFilter(dir) {
     PH.filter = (PH.filter + dir + FILTERS.length) % FILTERS.length;
     applyFilter();
     sfx.click();
-    note(`${FILTERS[PH.filter].emoji} ${FILTERS[PH.filter].name}`);
+    note(FILTERS[PH.filter].name);
     refreshUI();
 }
 function cycleFrame(dir) {
@@ -271,7 +297,7 @@ function cycleFrame(dir) {
         if (frameOk(FRAMES[PH.frame])) break;
     }
     sfx.click();
-    note(`${FRAMES[PH.frame].emoji} ${FRAMES[PH.frame].name}`);
+    note(FRAMES[PH.frame].name);
     refreshUI();
 }
 function cyclePose(dir) {
@@ -280,7 +306,7 @@ function cyclePose(dir) {
     PH.pose = (PH.pose + dir + list.length) % list.length;
     setPose(PH.poseKind, list[PH.pose].id);
     sfx.click();
-    note(`${list[PH.pose].emoji} ${list[PH.pose].name}`);
+    note(list[PH.pose].name);
     refreshUI();
 }
 function toggleUI() {
@@ -481,6 +507,39 @@ body.play-photo > :not(#scene):not(#screen):not(#pp-root):not(script):not(style)
 .pp-th.focus { outline: 4px solid #fff; box-shadow: 0 0 0 8px rgba(233,30,99,.55); transform: scale(1.05); }
 .pp-view img { width: 100%; max-height: 52vh; object-fit: contain; border: 8px solid #fff; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.25); background: #fff; }
 .pp-empty { padding: 26px 0; opacity: .8; }
+/* ── lookpass6 E (2026-12-16): A CAMERA APP — drawn icons on round buttons (no emoji), a row of tools over the shutter
+   row (the last photo · the shutter · Done), no badge/chips row, the how-to line only the first times ── */
+.pp-top { display: none; }
+.pp-help { transition: opacity .6s; } .pp-help.gone { opacity: 0; }
+.pp-bar.cam { flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 8px 12px 10px; border-radius: 28px; background: rgba(20,16,30,.46); }
+.pp-tools, .pp-main { display: flex; align-items: center; justify-content: center; }
+.pp-tools { gap: 10px; } .pp-main { gap: 26px; }
+.pp-bar.cam .pp-btn { min-width: 0; width: 56px; padding: 0; background: none; box-shadow: none; color: #fff; gap: 3px; font: 700 10.5px var(--font); }
+.pp-bar.cam .pp-btn .e { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0;
+  background: rgba(255,255,255,.95); box-shadow: 0 3px 0 rgba(0,0,0,.25); --ic-line: #2b1b2e; transition: transform .12s; }
+.pp-bar.cam .pp-btn:active .e { transform: scale(.92); }
+.pp-bar.cam .pp-btn .e .ic, .pp-bar.cam .pp-btn .e svg { width: 26px; height: 26px; }
+.pp-bar.cam .pp-btn .l { max-width: 64px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.pp-bar.cam .pp-btn .glyph { margin-top: 1px; }
+.pp-bar.cam .pp-btn.on .e { background: #FFE07A; }
+.pp-bar.cam .pp-btn .sw { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.pp-bar.cam .pp-btn .e { position: relative; }
+.pp-bar.cam .pp-btn.snap { width: 74px; height: 74px; margin: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #FF4FA3, 0 0 0 8px rgba(255,255,255,.85), 0 6px 14px rgba(0,0,0,.4); }
+.pp-bar.cam .pp-btn.snap .e { width: 60px; height: 60px; background: radial-gradient(circle at 40% 35%, #fff, #ffe3ef 70%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); }
+.pp-bar.cam .pp-btn.snap .e svg, .pp-bar.cam .pp-btn.snap .e .ic { width: 30px; height: 30px; }
+.pp-bar.cam .pp-btn.thumb .e { border-radius: 12px; overflow: hidden; background: #fff; border: 2px solid #fff; }
+.pp-bar.cam .pp-btn.thumb .e img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-bar.cam .pp-btn.dim { opacity: .5; }
+.pp-bar.cam .pp-btn[data-act="exit"] .e { background: #43A047; box-shadow: 0 3px 0 #2E7D32; }
+@media (max-width: 700px) {
+  .pp-bar.cam { padding: 7px 8px 9px; gap: 6px; } .pp-tools { gap: 4px; } .pp-main { gap: 22px; }
+  .pp-bar.cam .pp-btn { width: 52px; } .pp-bar.cam .pp-btn .glyph { display: none; }
+  .pp-bar.cam .pp-btn.snap { width: 66px; height: 66px; order: 0; margin: 0; } .pp-bar.cam .pp-btn.snap .e { width: 54px; height: 54px; }
+  .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
+}
+@media (max-height: 420px) { .pp-bar.cam { flex-direction: row; gap: 14px; } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px); } }
+body.tv .pp-bar.cam .pp-btn { width: 96px; font-size: 16px; } body.tv .pp-bar.cam .pp-btn .e { width: 72px; height: 72px; } body.tv .pp-bar.cam .pp-btn .e svg { width: 42px; height: 42px; }
+body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-bar.cam .pp-btn.snap .e { width: 92px; height: 92px; }
 @media (max-width: 700px) {
   .pp-bar { gap: 4px; padding: 6px; }
   .pp-btn { min-width: 42px; padding: 4px 3px 3px; font-size: 9.5px; border-radius: 12px; } .pp-btn .e { font-size: 17px; } .pp-btn .l { max-width: 56px; }
@@ -528,28 +587,36 @@ function ensureUI() {
     bindPointer(ui.catcher);
     return ui;
 }
-function btn(act, emoji, label, g, cls = "") {
-    return `<button class="pp-btn ${cls}" data-act="${act}"><span class="e">${emoji}</span><span class="l">${label}</span>${g || ""}</button>`;
+function btn(act, pic, label, g, cls = "", hidden = "") {
+    return `<button class="pp-btn ${cls}" data-act="${act}" aria-label="${label || act}"><span class="e">${pic}</span>${label ? `<span class="l">${label}</span>` : ""}${hidden ? `<span class="ic-vh">${hidden}</span>` : ""}${g || ""}</button>`;
 }
+/** A filter's look as a little swatch (its colour wash) on the Filter button. */
+const SWATCH = { natural: "#9ED1F7", golden: "#FFB347", vintage: "#C8A27A", noir: "#555", pink: "#F8A5C8", pop: "#FF4F9A" };
 export function refreshUI() {
     if (!ui || !PH.on) return;
     const dev = input.device, gpad = dev === "gamepad", kb = dev === "keyboard", touch = dev === "touch";
     const G = (padAct, kbLabel) => touch ? "" : gpad ? glyph(padAct) : kbLabel ? `<span class="glyph k">${kbLabel}</span>` : glyph(padAct);
     const f = FILTERS[PH.filter], fr = FRAMES[PH.frame], poses = posesFor(PH.poseKind), po = poses[PH.pose];
-    ui.top.innerHTML = `<span class="pp-badge">📸 PHOTO MODE</span><span class="pp-chip">${f.emoji} ${f.name}</span><span class="pp-chip">${fr.emoji} ${fr.name}</span>${po ? `<span class="pp-chip">${po.emoji} ${po.name}</span>` : ""}`;
+    ui.top.innerHTML = `<span class="ic-vh">📸 PHOTO MODE · ${f.name} · ${fr.name}${po ? " · " + po.name : ""}</span>`;
     ui.help.innerHTML = gpad
         ? `${glyph("steer")} orbit · ${glyph("look")} height / tilt · ${glyph("brake")}${glyph("gas")} zoom`
         : kb ? `<span class="glyph k">WASD</span> orbit · <span class="glyph k">Shift</span>+<span class="glyph k">WASD</span> height / tilt · <span class="glyph k">Z</span><span class="glyph k">X</span> or wheel: zoom · drag with the mouse`
-        : `Drag to orbit · pinch to zoom · two fingers ↕ height`;
-    ui.bar.innerHTML =
-        btn("filterPrev", "◀", "Filter", G("tabPrev", "Q")) +
-        btn("filterNext", f.emoji, f.name, G("tabNext", "R")) +
-        btn("frame", fr.emoji, "Frame", G("handbrake", "F")) +
-        btn("pose", po ? po.emoji : "💃", "Pose", G("camera", "C"), poses.length ? "" : "dim") +
-        btn("snap", "📸", "", G("confirm", "Enter"), "snap") +
-        btn("album", "📒", `Album${SAVE.album.length ? " (" + SAVE.album.length + ")" : ""}`, G("pause", "Tab")) +
-        btn("hide", "👁️", "Hide UI", G("item", "H")) +
-        btn("exit", "✖", "Done", G("back", "Esc"));
+        : `Drag to look around · pinch to zoom`;
+    ui.help.classList.toggle("gone", !(PH.helpUntil && Date.now() < PH.helpUntil));
+    // (lookpass6 E: a camera app — the tools in a row of drawn round buttons, the shutter row under them; the Filter button
+    //  wears the filter's colour, the Album button the last photo; the names a button can't show are hidden text)
+    const last = SAVE.album[0];
+    ui.bar.className = "pp-bar cam";
+    ui.bar.innerHTML = `<div class="pp-tools">` +
+        btn("filterNext", `${icon("palette", { size: 26 })}<i class="sw" style="background:${SWATCH[f.id] || "#ddd"}"></i>`, f.name, G("tabNext", "R"), "", `${f.emoji} Filter`) +
+        btn("frame", icon("window", { size: 26 }), "Frame", G("handbrake", "F"), PH.frame ? "on" : "", `${fr.emoji} ${fr.name}`) +
+        btn("pose", icon("walk", { size: 26 }), "Pose", G("camera", "C"), poses.length ? (PH.pose ? "on" : "") : "dim", po ? `${po.emoji} ${po.name}` : "") +
+        btn("hide", icon("eye", { size: 26 }), "Hide", G("item", "H")) +
+        `</div><div class="pp-main">` +
+        btn("album", last && last.img ? `<img src="${last.img}" alt="">` : icon("book", { size: 26 }), `Album${SAVE.album.length ? " " + SAVE.album.length : ""}`, G("pause", "Tab"), last && last.img ? "thumb" : "") +
+        btn("snap", icon("camera", { size: 30 }), "", G("confirm", "Enter"), "snap", "📸 Take the photo") +
+        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Esc")) +
+        `</div>`;
 }
 on("device", () => refreshUI());
 

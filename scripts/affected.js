@@ -144,6 +144,7 @@ if (wall <= LOCAL_MAX_MIN) {
   console.log(`\n→ RUN THESE ON YOUR OWN MACHINE (~${Math.max(1, Math.round(wall))} min; no GitHub run needed) — side by side, each in the background:`);
   for (const l of lanes) console.log(`  NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=${l.f.join(",")} scripts/testslot.sh node scripts/smoke3d.js > /tmp/t-${l.f[0]}.log 2>&1`);
 } else {
-  console.log(`\n→ TOO BIG FOR ONE MACHINE (~${Math.round(wall)} min here): ONE GitHub run with the groups= line above, on your FINAL head — and run core,platform + your own feature's files here while you work.`);
+  console.log(`\n→ A BIG SET (~${Math.round(wall)} min on this machine, in the background): \`node scripts/runlocal.js --affected\` runs it here in ${slots} lane(s), saves every file's result, and carries on where it stopped when you call it again (no arguments) — also the one re-run of a failure.`);
+  console.log(`  GitHub (the groups= line above, ONE run, on your FINAL head) is only quicker when its machines are free: count \`gh api "repos/<owner>/<repo>/actions/runs?status=queued&per_page=1" --jq .total_count\` — more than 2 waiting → run it here.`);
 }
 
