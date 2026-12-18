@@ -504,12 +504,13 @@ function fitCamera() {
 }
 
 // ── 🤸 bailing out ───────────────────────────────────────────────────────
-export function canBail() {
+/** min: the speed (m/s) above which she may dive — 3 (foot/exit.js passes -1 while she's chased: the dive at any speed). */
+export function canBail(min = 3) {
     if (!(live() || partyOn() || force.bail) || !ctx.foot || !ctx.foot.start || ctx.foot.active || ctx.state !== "playing") return false;
     const G = ctx.G;
     if (G.arrived || G.hearts <= 0 || J.active || (ctx.phone && ctx.phone.talking)) return false;
     if (ctx.roadevents && ctx.roadevents.vehicle) return false;    // the steamroller has its own exit
-    return ctx.car.speed > 3;
+    return ctx.car.speed > min;
 }
 hook("update", (dt) => {
     fitCamera();

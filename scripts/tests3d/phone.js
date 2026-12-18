@@ -410,7 +410,7 @@ module.exports = {
       await t.until(`__lulu3d.ctx.car.speed > 6`, "rolling", 20000);
       const btns = await visBtns();
       const ov = await overlaps();
-      t.check("phone landscape, wanted: ✋ BAIL shows, nothing overlaps", btns.includes("tx_streets_bail") && ov.length === 0, btns.join(",") + " / " + ov.join(" | "));
+      t.check("phone landscape, wanted: ✋ BAIL shows, nothing overlaps", btns.includes("tx_foot_exit") && ov.length === 0, btns.join(",") + " / " + ov.join(" | "));
       await t.shot("phone-landscape-bail");
       await t.L(`document.getElementById("tGas").dispatchEvent(new PointerEvent("pointerup", { bubbles: true }))`);
       await g(`(ctx.streets.force.bail = false, ctx.law.clearHeat && ctx.law.clearHeat(""), true)`);

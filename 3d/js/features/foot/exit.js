@@ -44,18 +44,20 @@ function blocked() {
     if (G.arrived) return "arrived";                                  // the Story Trip's arrival scene takes it from here
     if (!(G.hearts > 0)) return "knockout";                           // core's knock-out puts her on her feet itself
     if (ctx.streets && ctx.streets.jacking) return "jacking";
-    if (ctx.openworld && ctx.openworld.riding && ctx.openworld.riding()) return "passenger";   // 🚪 HOP OUT
+    if (ctx.openworld && ctx.openworld.riding) return "passenger";      // (a getter: the driver's uid) — 🚪 HOP OUT   // 🚪 HOP OUT
     if (ctx.paused) return "paused";
     return null;
 }
 /** In the middle of a Parking Challenge level (state "parking", her controls): the way out quits the run — the pause
  *  menu's own "Leave the Parking Challenge" (endRun("quit")) — and then she gets out of the car on the lot. */
 const lot = () => ctx.state === "parking" && !!(ctx.parking && ctx.parking.active);
-const canDive = () => !!(ctx.streets && ctx.streets.canBail && ctx.streets.canBail());
+// (chased, the dive at any speed: stopping to stroll away was never a way out of a chase — the dive and its warrant are)
+const chased = () => !!(ctx.law && ctx.law.chasing);
+const canDive = () => !!(ctx.streets && ctx.streets.canBail && ctx.streets.canBail(chased() ? -1 : BAIL_AT));
 /** What the one way out does right now: "out" | "bail" | null. */
 export function exitMode() {
     if (blocked()) return null;
-    if (!lot() && canDive() && (ctx.car.speed > BAIL_AT || (ctx.law && ctx.law.chasing))) return "bail";
+    if (!lot() && canDive()) return "bail";
     return "out";
 }
 /** Use the way out now. → true when she's on her way out. */

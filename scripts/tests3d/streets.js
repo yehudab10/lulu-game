@@ -260,18 +260,18 @@ module.exports = {
       await t.frames(6);
       const o = await overlaps();
       t.check(`${name}: stars on screen, nothing overlaps`, o.inside && o.out.length === 0, JSON.stringify(o));
-      if (touch) t.check(`${name}: the ✋ BAIL touch button shows while wanted`, await t.L(`(() => { const b = document.getElementById("tx_streets_bail"); return !!b && b.style.display !== "none" && b.getBoundingClientRect().width > 30; })()`));
+      if (touch) t.check(`${name}: the one way-out touch button shows BAIL while wanted at speed`, await t.L(`(() => { const b = document.getElementById("tx_foot_exit"); return !!b && b.style.display !== "none" && b.getBoundingClientRect().width > 30 && /BAIL/.test(b.textContent); })()`));
       await t.shot(`layout-${name}`);
     }
     await t.page.setViewportSize({ width: 960, height: 540 });
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.tv = "off"; })`);
     await g(`(ctx.applySettings(), true)`);
-    if (await t.L(`!!document.getElementById("tx_streets_bail")`)) {
-      await t.L(`document.getElementById("tx_streets_bail").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    if (await t.L(`!!document.getElementById("tx_foot_exit")`)) {
+      await t.L(`document.getElementById("tx_foot_exit").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
       await t.frames(3);
-      await t.L(`document.getElementById("tx_streets_bail").dispatchEvent(new PointerEvent("pointerup", { bubbles: true }))`);
-      await t.until(`__lulu3d.state === "footRun"`, "touch ✋ BAIL bails out", 20000);
-      t.check("touch ✋ BAIL bails out", await st() === "footRun");
+      await t.L(`document.getElementById("tx_foot_exit").dispatchEvent(new PointerEvent("pointerup", { bubbles: true }))`);
+      await t.until(`__lulu3d.state === "footRun"`, "the touch way-out button (BAIL) bails out", 20000);
+      t.check("the touch way-out button (BAIL) bails out", await st() === "footRun");
     }
     await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "back on her feet", 30000);
 

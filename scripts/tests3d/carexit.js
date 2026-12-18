@@ -121,10 +121,10 @@ module.exports = {
     }
     // 7. a passenger in a friend's car: NOT this button (openworld's 🚪 HOP OUT is the way out there)
     await drive(0);
-    await g(`(window.__rd = ctx.openworld && ctx.openworld.riding, ctx.openworld && (ctx.openworld.riding = () => "friend"), true)`);
+    await g(`(ctx.openworld && (window.__rd = Object.getOwnPropertyDescriptor(ctx.openworld, "riding"), Object.defineProperty(ctx.openworld, "riding", { get: () => "friend", configurable: true })), true)`);
     await t.frames(2);
     t.check("a passenger: the driver's exit stays off (openworld's HOP OUT is hers)", !(await btn()).ok && await g(`ctx.foot.exitMode === null`));
-    await g(`(ctx.openworld && (ctx.openworld.riding = window.__rd), true)`);
+    await g(`(ctx.openworld && window.__rd && Object.defineProperty(ctx.openworld, "riding", window.__rd), true)`);
     // 8. a jacked car: stopped → GET OUT, the car stays a jacked car left behind
     await drive(0);
     await g(`ctx.foot.start("parked")`);
@@ -155,6 +155,7 @@ module.exports = {
     }
     // 10. the Parking Challenge mid-level: the way out ends the run (the pause menu's way), then she's out on the lot
     await drive(0);
+    await g(`ctx.exits && ctx.exits.debug && ctx.exits.debug.restAhead ? ctx.exits.debug.restAhead(320) : 0`);
     if (await g(`!!(ctx.parking && ctx.parking.debug && ctx.parking.quit)`) && await t.until(`__lulu3d.ctx.parking.debug.courses().length > 0`, "a parking course", 30000)) {
       await g(`ctx.parking.debug.toBox()`);
       if (await t.until(`__lulu3d.state === "parking" && __lulu3d.ctx.parking.phase === "drive"`, "a parking level", 30000)) {
