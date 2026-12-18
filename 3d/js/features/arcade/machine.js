@@ -2,14 +2,29 @@
 // played on it, never on a card), her spot + pose at it, the power meter by her hand, the aim dots, the one hint line (the
 // room chip's extra line — no pop-up), and a sound that gets quieter the further the machine is from her.
 import * as THREE from "three";
+import { how } from "./play.js";
 import { input, glyph } from "../../input.js";
 import { tone, noise } from "../interiors/fx.js";
 
 const CP = new THREE.Vector3(), CL = new THREE.Vector3();
+/** The lens at a machine: 60° — wider on a phone held upright (≤ 92°). → how much narrower than a 1.3 screen it is (≥ 1). */
+export function lens(cam) {
+    const asp = cam.aspect || 1.6, wide = asp < 1.3 ? 1.3 / asp : 1;
+    const fov = wide > 1 ? Math.min(92, 2 * Math.atan(Math.tan(Math.PI / 6) * Math.pow(wide, 0.6)) * 180 / Math.PI) : 60;
+    if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    return wide;
+}
 /** Ease the room's camera to a cabinet's shot: pos / look in the cabinet's metres. */
 export function cabCamera(rt, cab, pos, look, dt, snap, k = 3.2) {
     const cam = rt.set.camera;
     cab.v3(pos[0], pos[1], pos[2], CP); cab.v3(look[0], look[1], look[2], CL);
+    // (a phone held upright sees a narrow slice: a WIDER lens + a small step back — never through a wall — so the machine's
+    //  width fits and the play field fills the picture; the room's own camera puts its lens back when she steps away)
+    const wide = lens(cam);
+    if (wide > 1) {
+        CP.sub(CL).multiplyScalar(Math.min(1.35, Math.pow(wide, 0.35))).add(CL);
+        const B = rt.bounds; if (B) { CP.x = Math.max(B.x0, Math.min(B.x1, CP.x)); CP.z = Math.max(B.z0, Math.min(B.z1, CP.z)); }
+    }
     const a = snap ? 1 : 1 - Math.exp(-dt * k);
     cam.position.lerp(CP, a);
     rt.camLook.lerp(CL, snap ? 1 : 1 - Math.exp(-dt * (k + 0.8)));
@@ -43,7 +58,7 @@ export function aimKit(rt) {
         dotsAt(pts, flat = true) {
             dots.visible = !!pts;
             if (!pts) return;
-            Q.setFromEuler(new THREE.Euler(flat ? -Math.PI / 2 : 0, 0, 0));
+            if (flat) Q.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); else Q.copy(rt.set.camera.quaternion);       // (in the air: facing her eyes)
             for (let i = 0; i < N; i++) {
                 const p = pts[i];
                 if (!p) { M4.makeScale(0, 0, 0); dots.setMatrixAt(i, M4); continue; }
@@ -68,13 +83,16 @@ export function aimKit(rt) {
 
 /** The one line in the room chip (top-right) — what to do now, for her device. */
 export function hint(rt, text) {
+    if (document.body.classList.contains("arcade-play") || (text && typeof text === "object")) { how(text); return; }        // (at a machine: the scoreboard's line — play.js)
     if (!rt.extraEl) return;
     if (rt.extraEl.dataset.k !== text) { rt.extraEl.dataset.k = text; rt.extraEl.innerHTML = text ? `<div class="int-meter">${text}</div>` : ""; }
 }
 export function throwHint(what) {
-    return input.device === "touch" ? `swipe up to ${what}` : input.device === "gamepad" ? `${glyph("move")} aim · hold ${glyph("confirm")}, let go to ${what}` : `← → aim · hold Space, let go to ${what}`;
+    return input.device === "touch" ? `hold anywhere · slide to aim · let go to ${what}` : input.device === "gamepad" ? `${glyph("move")} aim · hold ${glyph("confirm")}, let go to ${what}` : `← → aim · hold Space, let go to ${what}`;
 }
 export const backHint = () => (input.device === "touch" ? "" : ` · ${glyph("back")} step away`);
+/** A line for each device: { touch, pad, keys } → the one for the device in her hands. */
+export const say3 = (touch, pad, keys) => (input.device === "touch" ? touch : input.device === "gamepad" ? pad : keys);
 
 /** A machine's sound: quieter with distance from her (≤ 12 m), never louder than a game's own. */
 export function near(rt, cab) {

@@ -37,13 +37,14 @@ import { rng, hashStr } from "./rules.js";
 import { STACK } from "./rules3.js";
 import { ticketsFor } from "./rules.js";
 import { Nav } from "./controls.js";
-import { cabCamera, hint, backHint } from "./machine.js";
+import { cabCamera, hint, backHint, lens } from "./machine.js";
 import { txt } from "./kit.js";
 import { ID, NAME, TAG, FRONT, CARD, GAMES, GAMES2, GAMES3, TICKETS2, TICKETS3, H2H_BONUS, SONGS2, TUNE, PRIZES, PLUSH, LINES, LINES2, BADGES, JACKPOT, PARTY, prizeById } from "./data.js";
 import { N as NET, publish, sync, peersHere, challengeForMe, acceptedBy, liveOf, nameOf, netDebug } from "./net.js";
 import { HOCKEY } from "./rules2.js";
 import { input, glyph } from "../../input.js";
 import * as THREE from "three";
+import { atMachine, playButtons, endCard, endOff, pop, cells } from "./play.js";
 
 export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false, board: { day: "", rows: {} }, h2h: { played: 0, won: 0 } });
 /** Every machine she can play (stage 1 + stage 2). */
@@ -199,6 +200,15 @@ function standFor(m, o = {}) {
     return c.stand(0.6);
 }
 const NAME_ME = () => (ctx.accounts && ctx.accounts.name) || "Lulu";
+/** A machine pays: the tickets are HERS the moment it does — straight on to her card (no press, never lost, even if she
+ *  walks out mid-stream), the end card says what she scored + what it paid, and the paper streams out of the machine. */
+async function pay(rt, m, n, title, scoreText) {
+    n = Math.max(0, n | 0);
+    addLoose(n); countLoose();
+    endCard(title, scoreText, fmt(n), fmt(S.tickets));
+    if (n > 0) { tone(1400, 0.06, "square", 0.05); tone(1900, 0.1, "square", 0.05, 0, 0.07); }
+    if (rt && !rt.disposed && n > 0) await V.tickets.stream(m.cab, m.slot, n, true);
+}
 async function finishGame(rt, m, G, res, opts = {}) {
     if (GAMES2[G.id]) return finish2(rt, m, G, res, opts);
     if (GAMES3[G.id]) return finish3(rt, m, G, res);
@@ -225,11 +235,7 @@ async function finishGame(rt, m, G, res, opts = {}) {
     emit("arcade:game", { game: G.id, score, tickets: n });
     if (G.id === "roller" && score >= 300) rt.bubble(pick(LINES.great), rt.lulu.obj, 2);
     // the tickets come out of the machine; she tears them off
-    const got = await V.tickets.stream(m.cab, m.slot, n, true);
-    if (rt.disposed) return;
-    addLoose(got);
-    hint(rt, "");
-    if (S.loose >= 25 && !A.toldLoose) { A.toldLoose = true; const b = rt.byId.bubbe; if (b) rt.bubble(LINES.loose(S.loose), b.p.obj, 3); }
+    await pay(rt, m, n, G.name, `${fmt(score)} points`);
 }
 async function h2hHoops(rt, uid, mineScore) {
     NET.live = [mineScore, 1];
@@ -253,9 +259,8 @@ async function finish2(rt, m, G, res, opts) {
     saveSoon();
     emit("arcade:game", { game: G.id, score: G.id === "race" ? res.place : G.id === "hockey" ? (res.score ? res.score[0] : 0) : res.score | 0, tickets: n, vs: opts.peer ? "friend" : "house", won });
     if (line) rt.bubble(line, rt.lulu.obj, 2.8);
-    const got = await V.tickets.stream(m.cab, m.slot, n, true);
-    if (rt.disposed) return;
-    addLoose(got);
+    const sc = G.id === "race" ? (res.place ? ["1st", "2nd", "3rd", "4th"][res.place - 1] + " place" : "the race") : G.id === "hockey" ? (res.score ? `${res.score[0]} – ${res.score[1]}` : "0 – 0") : `${fmt(res.score | 0)} points`;
+    await pay(rt, m, n, G.name, sc);
 }
 
 /** Stage 3's machines: their tickets, the stacker's JACKPOT (the room's show, for everyone in it). */
@@ -273,9 +278,7 @@ async function finish3(rt, m, G, res) {
     saveSoon();
     emit("arcade:game", { game: G.id, score, tickets: n, jackpot: !!res.jackpot });
     if (line) rt.bubble(line, rt.lulu.obj, 2.8);
-    const got = await V.tickets.stream(m.cab, m.slot, n, true);
-    if (rt.disposed) return;
-    addLoose(got);
+    await pay(rt, m, n, G.name, res.jackpot ? "JACKPOT!" : G.id === "stacker" ? `${score} rows` : G.id === "squirt" ? (res.won ? "first balloon!" : `${score}% full`) : `${fmt(score)} points`);
 }
 // ── 🎰 THE JACKPOT: the room's lights go wild + the bell — on every screen in the arcade (one small event, rare) ──
 const JK = { until: 0, sentAt: -1e9 };
@@ -331,7 +334,9 @@ export function miniCab(rt, at) {
 async function playMini(rt, at) {
     const { Stacker } = await import("./stacker.js");
     const mini = rt.data.miniCab || (rt.data.miniCab = Stacker.mini(rt, at));
-    const res = await mini.playMini(rt);
+    A.mini = rt; atMachine(true);
+    let res = { rows: 0 };
+    try { res = await mini.playMini(rt); } finally { A.mini = null; atMachine(false); }
     rt.bubble(res.rows >= STACK.rows ? "THE TOP! On my own shelf! Nobody saw. Everybody will hear." : res.rows >= STACK.minor ? `${res.rows} rows! At home! In my pyjamas!` : pick(["One more go. Just one.", "The tower always wins. Today.", LINES2.minicab]), rt.lulu.obj, 2.6);
 }
 
@@ -341,6 +346,10 @@ function boardRows(game) {
     if (S.board.day !== dayNow()) { S.board = { day: dayNow(), rows: {} }; }
     return S.board.rows[game] || (S.board.rows[game] = {});
 }
+/** Today's best on this machine (everyone she's seen today: hers + friends') — the scoreboards show it. */
+A.best = game => { const R = boardRows(game), v = Object.values(R).filter(x => x > 0); return v.length ? (game === "race" ? Math.min(...v) : Math.max(...v)) : 0; };
+A.plush = () => S.plush || {};
+A.tix = (game, score) => { try { return TICKETS3[game] && game === "pinball" ? TICKETS3.pinball(score) : ticketsFor(game, score); } catch (e) { return 0; } };
 function boardMine(game, v) {
     if (!v) return;
     const R = boardRows(game), me = NAME_ME();
@@ -381,7 +390,7 @@ async function cardMachine(rt) {
 async function muncher(rt) {
     if (busy()) return;
     const b = rt.byId.bubbe;
-    if (S.loose <= 0) { rt.bubble(LINES.nothingToCount, b ? b.p.obj : rt.lulu.obj, 2.6); return; }
+    if (S.loose <= 0) { rt.bubble(`The machines put them right on your card, sweetheart: ${fmt(S.tickets)} tickets!`, b ? b.p.obj : rt.lulu.obj, 3); return; }      // (tickets go on the card the moment a machine pays: the Muncher counts only old loose ones)
     A.busy = true;
     try {
         const s = V.muncher.w(0.32, 0, 0.55);
@@ -394,8 +403,9 @@ async function muncher(rt) {
         let t = 0;
         await rt.runMode({
             start() { A.cam = (r, dt, snap) => cabCamera(r, V.muncher, [-0.62, 1.95, 1.55], [0.02, 1.28, -0.25], dt, snap); },
-            update(r, dt) {
+            update(r, dt, P) {
                 if (r.disposed) return true;
+                if (P && P.back) return true;          // (✕: she steps away — the count still lands on her card, below)
                 t += dt;
                 r.lulu.obj.rotation.y = V.muncher.ry + Math.PI; r.lulu.update(dt, { walk: 0 });
                 const done = fly(dt);
@@ -406,8 +416,8 @@ async function muncher(rt) {
             },
             stop() { A.cam = null; },
         });
-        if (rt.disposed) return;
         const got = countLoose();
+        if (rt.disposed) return;
         tone(700, 0.08, "triangle", 0.08); tone(1050, 0.14, "triangle", 0.08, 0, 0.08);
         rt.bubble(LINES.countDone(fmt(got)), b ? b.p.obj : rt.lulu.obj, 3);
         setTimeout(() => { V.munch = null; if (V.atlas) V.atlas.dirty(V.muncherCell); }, 2500);
@@ -423,7 +433,7 @@ async function prizeCounter(rt) {
     A.busy = true;
     try {
         const i = await rt.choose("🏆 Dovid", `${pick(LINES.prizeHello)} You have ${fmt(S.tickets)} tickets.`, ["🏆 Pick a prize", "💬 How does it work?", "Not now"], { person: d });
-        if (i === 1) { await rt.say("🏆 Dovid", "Load the Fun Card by the door. Play anything. Tickets come out. Bubbe's machine counts them onto your card. Then you come to me. Simple! Like me.", { person: d }); return; }
+        if (i === 1) { await rt.say("🏆 Dovid", "Load the Fun Card by the door. Play anything. The tickets go right on your card. Then you come to me, point at a prize and trade. Simple! Like me.", { person: d }); return; }
         if (i !== 0) return;
         await walkPath(rt, COUNTER.x + 0.85, clamp(rt.lulu.obj.position.z, COUNTER.z0 + 0.4, COUNTER.z1 - 0.4), 5);
         if (rt.disposed) return;
@@ -463,6 +473,7 @@ function prizeMode(rt) {
         start() {
             const dv = rt.byId.dovid; if (dv) dv.goal = ASIDE;      // (Dovid steps aside, past the shelves' end: nothing behind him)
             A.cam = (r, dt, snap) => wallCam(r, prizeSpot(cur()), dt, snap);
+            A.trade = () => true;
             off = bindTaps(e => { const p = pickTap(e.clientX, e.clientY); if (p) taps.push(p); });
         },
         update(r, dt, P) {
@@ -475,17 +486,17 @@ function prizeMode(rt) {
                 if (n.dx) col = clamp(col - n.dx, 0, rows[row].length - 1);        // (the wall runs to her left: right on screen = toward the door)
                 armed = -1; tone(700, 0.03, "square", 0.03);
             }
-            while (taps.length) { const p = taps.shift(); const was = cur(); row = rows.findIndex(r => r.includes(p)); col = rows[row].indexOf(p); if (was === p) { if (armed === LIST.indexOf(p)) buy(p); else armed = LIST.indexOf(p); } else armed = -1; }
+            // (a tap on a prize points at it; 🎁 TRADE trades it — on touch one press, the button says what it does; ✕ is out)
+            while (taps.length) { const p = taps.shift(); const was = cur(); row = rows.findIndex(r => r.includes(p)); col = rows[row].indexOf(p); if (was !== p) { armed = -1; tone(700, 0.03, "square", 0.03); } }
             const p = cur();
-            if (P.interact || P.confirm) { const st = tagState(p); if (st.owned || st.off || !st.can) buy(p); else if (armed === LIST.indexOf(p)) buy(p); else { armed = LIST.indexOf(p); tone(880, 0.05, "square", 0.04); } }
+            if (P.interact || P.confirm) { const st = tagState(p); if (st.owned || st.off || !st.can || input.device === "touch") buy(p); else if (armed === LIST.indexOf(p)) buy(p); else { armed = LIST.indexOf(p); tone(880, 0.05, "square", 0.04); } }
             W.point(p);
             const st = tagState(p), ask = armed === LIST.indexOf(p) && st.can && !st.owned;
-            const act = input.device === "touch" ? (ask ? "tap again to trade" : "tap a prize") : `${glyph("move")} look · ${glyph("confirm")} ${ask ? "again to trade" : "trade"}${backHint()}`;
-            const line = `<b>${p.name}</b> · ${st.owned ? "yours" : `${fmt(p.t)} tickets`} · you have ${fmt(S.tickets)}<br>${act}`;
-            if (line !== said) { said = line; hint(r, line); }
+            cells([["prize", p.name, "#FFFFFF"], [st.owned ? "it's yours" : "price", st.owned ? "✓" : `${fmt(p.t)} 🎟️`, st.can || st.owned ? "#7CFF6B" : "#FF8A80"], ["you have", `${fmt(S.tickets)} 🎟️`, "#FFE14F"]]);
+            hint(r, { touch: "tap a prize · 🎁 TRADE · ✕ to go", pad: `${glyph("move")} look · ${glyph("confirm")} ${ask ? "again to trade" : "trade"} · ${glyph("back")} go`, keys: `arrows look · Enter ${ask ? "again to trade" : "trades"} · Esc go` });
             return false;
         },
-        stop(r) { if (off) off(); W.point(null); A.cam = null; hint(r, ""); const dv = r.byId.dovid; if (dv) dv.goal = { x: COUNTER.x - 0.85, z: 3.7 }; },
+        stop(r) { if (off) off(); A.trade = null; W.point(null); A.cam = null; hint(r, ""); const dv = r.byId.dovid; if (dv) dv.goal = { x: COUNTER.x - 0.85, z: 3.7 }; },
     });
 }
 function bindTaps(fn) {
@@ -503,6 +514,7 @@ const WC = { z: WALL.z0 + 2 * WALL.dz, y: (WALL.ys[0] + WALL.ys[3]) / 2 + 0.05, 
 const LK = new THREE.Vector3(), PW = new THREE.Vector3();
 function wallCam(r, s, dt, snap) {
     const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 3.5);
+    lens(cam);
     const tv = Math.tan((cam.fov || 50) * Math.PI / 360), d = Math.min(9, Math.max(WC.hh / tv, WC.hw / (tv * (cam.aspect || 1.6))));
     const z = WC.z + (s.z - WC.z) * 0.12;
     const low = s.x > WALL.x + 0.5 ? 0.5 : 0;          // (on the counter's own row: the view tips down to it)
@@ -536,7 +548,7 @@ V.build = rt => {
     A.hid = false;
     rt.updateCamera = (dt, snap) => {
         const on = !!A.cam;
-        if (on !== A.hid) { A.hid = on; rt.lulu.obj.visible = !on; }
+        if (on !== A.hid) { A.hid = on; rt.lulu.obj.visible = !on; atMachine(on); }
         return on ? A.cam(rt, dt, snap) : base(dt, snap);
     };
     for (const m of V.list) {
@@ -568,7 +580,7 @@ V.build = rt => {
     }
     for (const id of Object.keys(V.people)) { const q = V.people[id], m = V.cabs[id]; if (m && m.video) rt.hot({ id: "watch_" + id, x: q.p.obj.position.x, z: q.p.obj.position.z + 0.4, r: 0.8, label: () => `👀 Watch ${q.name.split(" ")[0]} play`, action: r => r.bubble(pick(LINES.videoWatch), q.p.obj, 2.6) }); }
     rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fun Card · ${fmt(S.credits)} credits`, action: r => cardMachine(r) });
-    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${fmt(S.loose)} tickets` : "🎟️ The Ticket Muncher"), action: r => muncher(r) });
+    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${fmt(S.loose)} tickets` : `🎟️ My card: ${fmt(S.tickets)} tickets`), action: r => muncher(r) });
     rt.hot({ id: "prizes", x: COUNTER.x + 0.85, z: 3.7, r: 1.6, who: "dovid", label: () => `🏆 Prizes · ${fmt(S.tickets)} tickets`, action: r => prizeCounter(r) });
     rt.hot({ id: "bubbe", x: MUNCHER.x - 0.6, z: MUNCHER.z + 1.0, r: 0.8, who: "bubbe", label: () => "💬 Bubbe Raizy", action: r => r.bubble(pick(["Every ticket counts. I count them. That's what counts.", "Forty years I'm counting tickets. Dovid says the machine counts. The machine LIES.", "You want a tip? Bop the bobka. Never the challah. That's life advice too."]), r.byId.bubbe.p.obj, 3) });
     // the room's life: the cheering, the claw kid watching, Dovid calling out a winner (shared timers)
@@ -578,7 +590,10 @@ V.build = rt => {
     if (!S.seen) { S.seen = true; saveSoon(); const d = rt.byId.dovid; if (d) rt.bubble(pick(LINES.hello), d.p.obj, 4); }
     emit("shops:open", { place: "arcade", town: "midwood" });
 };
+playButtons(() => !!(ctx.state === "interior" && ((A.mini && !A.mini.disposed) || (V.rt && !V.rt.disposed && (A.cam || V.rt.mode)))), () => !!(A.trade && A.trade()));
 V.tick = (rt, dt) => {
+    // 💳 her card, always where she can see it (the room's chip): credits + tickets
+    if (!rt.mode && !A.cam) hint(rt, `💳 ${fmt(S.credits)} credits · 🎟️ ${fmt(S.tickets)} tickets`);
     // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
     if (NET.mine) { const m = V.cabs[NET.mine.cab]; if (m && m.game && m.game.who === "me") NET.mine.score = m.game.score | 0; }
     try { liveTick(); } catch (e) { console.error("[arcade] live", e); }
@@ -733,7 +748,7 @@ ctx.arcade = {
     /** realestate/house.js: her shelf holds the mini cabinet → its ✋ (plays a Tower of Babka there; pays nothing). */
     miniCab,
     debug: {
-        viewCheck,
+        viewCheck, owned: p => prizeOwned(p, S),
         S, V, A, loadCard, payGame, countLoose, redeem, claimed, doorWorld, doorPos, canWalkIn, prizeSpot, def: ARCADE_DEF, dayKey,
         /** (tests) play a machine through its real controls: the hot's own action */
         use: id => { const rt = V.rt, h = rt && rt.hots.find(x => x.id === id); if (!h) return false; rt.use(h); return true; },

@@ -10,6 +10,7 @@ import { GAMES3 } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer, swipeThrow } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const TILT = 0.12, H0 = 0.86, SUB = 1 / 480;
@@ -103,10 +104,11 @@ export class Pinball {
         let stepAway = false, off = null, hold = -1, armed = false, over = 0, touch = { l: false, r: false }, pts = null;
         return rt.runMode({
             start() {
-                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.0, 1.95, 0.62], [0, H0 + 0.05, -0.55], dt, snap, 4);
+                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.0, 1.85, 0.08], [0, H0, -0.45], dt, snap, 4);
                 off = bindPointer({
-                    down: (e, P) => { touch[e.clientX < window.innerWidth / 2 ? "l" : "r"] = true; },
-                    up: (e, p) => { touch.l = touch.r = false; const t = swipeThrow(p); if (t && me.st.ball && me.st.ball.inLane) pinLaunch(me.st, t.p); },
+                    // (a ball in the lane: hold anywhere, let go — the plunger; in play: hold the left / right half — the flippers)
+                    down: (e, P) => { if (me.st.ball && me.st.ball.inLane) touch.plunge = true; else touch[e.clientX < window.innerWidth / 2 ? "l" : "r"] = true; },
+                    up: () => { touch.l = touch.r = false; if (touch.plunge) { touch.plunge = false; touch.fire = true; } },
                 });
             },
             update(r, dt, P) {
@@ -114,16 +116,17 @@ export class Pinball {
                 if (P.back) { stepAway = true; return true; }
                 standAt(r, me.cab, dt, 0.42, 0); r.lulu.update(dt, { walk: 0 });
                 const st = me.st;
+                cells([["score", st.score.toLocaleString("en-US")], ["ball", `${Math.min(PIN.balls, PIN.balls - st.balls + 1)}/${PIN.balls}`, "#6FE3FF"], ["tickets", A.tix ? A.tix("pinball", st.score) : 0, "#FFE14F"], ["best today", A.best ? A.best("pinball") : 0, "#7CFF6B"]]);
                 if (st.over) { hint(r, ""); return (over += dt) > 1.5; }
                 if (!st.ball) pinServe(st);
                 me.inp = { left: touch.l || input.moveX < -0.3, right: touch.r || input.moveX > 0.3 };
                 // the plunger: hold, let go
-                const holding = !!(input.interactHeld || input.handbrake);
+                const holding = !!(input.interactHeld || input.handbrake || touch.plunge);
                 if (!holding) armed = true;
                 if (holding && armed && hold < 0 && st.ball && st.ball.inLane) hold = 0;
-                if (hold >= 0) { hold += dt; st.plunge = Math.min(1, hold / 1.2); if (!holding) { pinLaunch(st, st.plunge); hold = -1; st.plunge = 0; blip(r, me.cab, 200, 0.2, "sawtooth", 0.05, 600); } }
-                hint(r, st.ball && st.ball.inLane ? (input.device === "touch" ? "swipe up on the right to launch" : input.device === "gamepad" ? `hold ${glyph("confirm")}, let go to launch${backHint()}` : `hold Space, let go to launch${backHint()}`)
-                    : input.device === "touch" ? "hold left / right for the flippers" : `← → the flippers${backHint()}`);
+                if (hold >= 0) { hold += dt; st.plunge = Math.min(1, hold / 1.2); if (!holding || touch.fire) { touch.fire = false; pinLaunch(st, st.plunge); hold = -1; st.plunge = 0; blip(r, me.cab, 200, 0.2, "sawtooth", 0.05, 600); } }
+                hint(r, st.ball && st.ball.inLane ? (input.device === "touch" ? "hold anywhere, let go to launch" : input.device === "gamepad" ? `hold ${glyph("confirm")}, let go to launch${backHint()}` : `hold Space, let go to launch${backHint()}`)
+                    : input.device === "touch" ? "hold the left / right half: the flippers" : `← → the flippers${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); me.inp = null; },

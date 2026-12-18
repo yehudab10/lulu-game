@@ -2475,8 +2475,8 @@ under them, slip near the edge, close on nothing further: no rigging), 🍞 `bop
 — only her bops count). Her hands (`controls.js`): a swipe up on the picture / hold ✕ (pad) / hold Space (keys) and let go for
 the throwing games; the stick / arrows / a drag for the claw; a tap on the hole / the stick / the arrows for the bop. **Money
 (golden rule 5):** `index.js › loadCard` (coins → credits through `wallet.spend` only), `payGame` (credits), the tickets
-(`data.js › TICKETS`, a pure function of the score) stream out of the machine (`tickets.js`) and go in her hand (`S.loose`),
-Bubbe's Ticket Muncher counts them onto the card (`countLoose`; leaving with loose ones → counted at the door), `redeem`
+(`data.js › TICKETS`, a pure function of the score) stream out of the machine (`tickets.js`) and go on her card at once (`pay()` — see "At a machine" below; `S.loose` is only an old save's),
+Bubbe's Ticket Muncher counts any loose ones onto the card (`countLoose`; leaving with loose ones → counted at the door), `redeem`
 (tickets only; the prize's own feature holds it: `decor.grant` earned options · `clothes.give` `prize` pieces · `pets.give`
 prize wear — not in the pets' `ITEM_ORDER`, never sold; their wire letters come after the sold ones). The test checks that
 nothing in `features/arcade` adds a coin. Save `store("arcade")`. One 📱 Messages pin (`ctx.phone.addPin`, order 57).
@@ -2505,6 +2505,7 @@ its own glass case at the counter's end) → `decor` `arcade_minicab` on a shelf
 (rule 13); the shift is behind the prize counter (the counter's collider is off while she's in the back), paid by careers' own bands
 inside its cap — the arcade's tickets / card are never touched. The arcade is an in-town interior (`heist/bank.js › TOWN_INTERIORS`):
 Midwood stays loaded while she's inside.
+**At a machine (`play.js`, the owner on touch, 2026-12-18):** `index.js`' camera wrapper (`A.cam` set = a machine / the wall / the Muncher has her) hides her + puts `body.arcade-play` on: CSS hides `#stickZone`, `#footPad`, the pedals, `#padHint` and every `#touchExtra` button but ✕ STEP AWAY (`tx_arcAway`, fires ○) and 🎁 TRADE (`tx_arcTrade`, ✋). Games call `cells([[label, value, colour]])` (the scoreboard strip) and `hint()` (→ the strip's one controls line, faded after 6 s); `pop("+2")`, `power(p, sweet)` (the hold-and-let-go bar), `arrows()` (the dance pad's tap zones). `pay()` puts a machine's tickets ON THE CARD the moment it pays (`addLoose` + `countLoose`), then the paper streams (never lost if she walks out); `endCard` says score + tickets. `cabCamera` steps back on an upright phone (aspect < 1.3). Test `arcadetouch` (CDP touch events only).
 
 **Lanes (lanes, ci/lanes):** 🎳 East Midwood Lanes — a retro bowling alley you walk into and really bowl in, alone, against the
 house bowler or with whoever's in the alley. **Where:** Midwood, the east end of Avenue M, north side — the run of six fronts `ci/storefronts` keeps for it (`BOWLING` in

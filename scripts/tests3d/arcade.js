@@ -78,12 +78,12 @@ module.exports = {
       }
       const rolled = await g(`(() => { const m = ${D}.V.cabs.roller0; return m.game ? m.game.rolled : -1; })()`);
       t.check(`nine balls rolled with the keys (${rolled})`, rolled === 9 || rolled === -1);
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "the game ends + the tickets are torn off", 60000);
       const last = await g(`JSON.stringify(${D}.S.best)`);
       const best = JSON.parse(last).roller | 0;
       const want = await t.L(`import("./js/features/arcade/data.js").then(D => D.TICKETS.roller(${best}))`);
-      t.check(`Roll-a-Latke paid its tickets for the score (${best} → ${want})`, await g(`${D}.S.loose`) === l0 + want, `${l0} → ${await g(`${D}.S.loose`)}`);
+      t.check(`Roll-a-Latke paid its tickets for the score, straight on to her card (${best} → ${want})`, await g(`${D}.S.tickets`) === l0 + want && await g(`${D}.S.loose`) === 0, `${l0} → ${await g(`${D}.S.tickets`)}`);
       t.check("…and not a coin", await coins() === c1);
     }
 
@@ -94,19 +94,16 @@ module.exports = {
       await t.hold(0, 1); await t.frames(16); await t.hold(0, 0); await t.frames(6);
       t.check("🎮 the pad: hold ✕, let go → a ball rolls", await g(`${D}.V.cabs.roller1.game.rolled`) === 1);
       await t.until(`__lulu3d.ctx.arcade.debug.V.cabs.roller1.tray.length > 0`, "a ball in the tray", 20000);
-      const sw = await t.L(`import("./js/features/arcade/controls.js").then(C => { const up = [{ x: 640, y: 650, t: 0 }, { x: 640, y: 540, t: 60 }, { x: 645, y: 400, t: 120 }, { x: 650, y: 300, t: 170 }]; const side = [{ x: 600, y: 600, t: 0 }, { x: 700, y: 605, t: 100 }]; return JSON.stringify([C.swipeThrow(up, 1280, 720), C.swipeThrow(side, 1280, 720)]); })`);
-      const [a, b] = JSON.parse(sw);
-      t.check("📱 a swipe up = a throw (its speed = the power), sideways = nothing", !!a && a.p > 0 && b === null, sw);
-      await t.page.mouse.move(640, 650); await t.page.mouse.down(); await t.frames(1);
-      for (const y of [560, 460, 360, 280]) { await t.page.mouse.move(642, y); }
+      // (a finger / the mouse: down anywhere, held — the power swings — let go)
+      await t.page.mouse.move(300, 500); await t.page.mouse.down(); await t.frames(10); await t.page.mouse.move(330, 500); await t.frames(2);
       await t.page.mouse.up(); await t.frames(6);
-      t.check("📱 a real swipe on the picture rolls the next ball", await g(`${D}.V.cabs.roller1.game ? ${D}.V.cabs.roller1.game.rolled : -1`) === 2);
-      const l1 = await g(`${D}.S.loose`);
+      t.check("📱 a finger held down on the picture + lifted rolls the next ball (the left side of the screen too)", await g(`${D}.V.cabs.roller1.game ? ${D}.V.cabs.roller1.game.rolled : -1`) === 2);
+      const l1 = await g(`${D}.S.tickets`);
       await t.until(`__lulu3d.ctx.arcade.debug.V.cabs.roller1.idle`, "the balls land", 20000);
       await t.page.keyboard.press("Backspace");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "stepped away: the game ends", 40000);
       await t.frames(3); t.check("stepped away from the machine: she's back in the picture", await g(`__interiors.room.lulu.obj.visible`));
-      t.check("stepping away ends the game: it still pays for the score so far (≥ 1 ticket)", await g(`${D}.S.loose`) >= l1 + 1);
+      t.check("stepping away ends the game: it still pays for the score so far (≥ 1 ticket, on the card)", await g(`${D}.S.tickets`) >= l1 + 1);
     }
 
     // ── 🏀 Nothing But Nosh: 40 seconds of shots ──
@@ -188,8 +185,9 @@ module.exports = {
     t.check(`four games played: not one coin came back (${c1} → ${c2})`, c2 === c1);
 
     // ── the Ticket Muncher ──
+    t.check("every game's tickets went straight on to the card: none loose in her hand", await g(`${D}.S.loose`) === 0 && await g(`${D}.S.tickets`) > 0);
+    await g(`(${D}.addLoose(15), true)`);      // (an old save's loose ones: the Muncher still counts them)
     const loose = await g(`${D}.S.loose`), tk0 = await g(`${D}.S.tickets`);
-    t.check(`she has loose tickets from the games (${loose})`, loose > 0);
     await g(`(${D}.use("muncher"), true)`);
     await t.until(`!!__lulu3d.ctx.arcade.debug.V.munch`, "Bubbe's machine counts", 15000);
     await t.frames(20);

@@ -11,6 +11,7 @@ import { GAMES2, RACERS } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, hint, backHint, blip, jingle } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const SCR = { w: 1.5, h: 0.96, y: 1.55, z: -0.62 }, SEAT = { x: 0.42, z: 0.35 };
@@ -139,8 +140,9 @@ export class Racer {
                 const k = R.karts[R.mine];
                 R.input.steer = touch.l && touch.r ? 0 : touch.l ? -1 : touch.r ? 1 : input.moveX;
                 R.input.brake = (touch.l && touch.r) || input.moveY > 0.5 || !!input.handbrake;
+                cells([["place", `${R.place || 1}/${R.karts.length}`, R.place === 1 ? "#7CFF6B" : "#FFFFFF"], ["lap", `${Math.max(1, Math.min(3, k.lap + 1))}/3`, "#6FE3FF"], ["best today", A.best && A.best("race") ? (A.best("race")).toFixed(1) + " s" : "—", "#FFE14F"]]);
                 if (k.done) { hint(r, ""); return (over += dt) > 2.2; }
-                hint(r, input.device === "touch" ? "hold left / right to steer · both to brake" : input.device === "gamepad" ? `${glyph("move")} steer · ↓ brake · 3 laps${backHint()}` : `← → steer · ↓ brake · 3 laps${backHint()}`);
+                hint(r, input.device === "touch" ? "hold the left / right half to steer · both to brake" : input.device === "gamepad" ? `${glyph("move")} steer · ↓ brake · 3 laps${backHint()}` : `← → steer · ↓ brake · 3 laps${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); r.lulu.obj.position.y = 0; },
