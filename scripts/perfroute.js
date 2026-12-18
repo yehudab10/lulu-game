@@ -31,8 +31,10 @@ const VIEW = { width: 844, height: 390 };
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
   ".mp3": "audio/mpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2" };
 const SAVE2D = { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Perf Pal" };
+// (PERFROUTE_F='{"interiors":{…}}': feature saves merged in — e.g. a room's remembered light set, as on a later visit)
 const SAVE3D = { best: 1000, settings: { quality: TIER, vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" },
   f: { meta: { tutorialDone: true } } };
+if (process.env.PERFROUTE_F) Object.assign(SAVE3D.f, JSON.parse(process.env.PERFROUTE_F));
 const BASEQ = (process.env.PERFROUTE_QUERY || "") + "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
 
 // ── the --compare table ──
@@ -189,6 +191,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const toPlaying = async () => { await g(`(window.__drive = 0, window.__straight = 0, ctx.foot.active && ctx.foot.end("car"), true)`); await frames(3); if (await g(`L3.state !== "playing"`)) { await g(`L3.setState("playing")`); await frames(3); } };
     // (an experiment: PERFROUTE_IN_<scene>="code" runs in the game inside a room, just before she leaves it)
     const inHook = async name => { const c = process.env["PERFROUTE_IN_" + name]; if (c) console.log(`  in ${name}: ` + JSON.stringify(await L(c))); };
+    // (the walk up to a door: the game warms the room from ~22 m — features/foot — about 3 s before she steps in)
+    const walkUp = async id => { await g(`(ctx.interiors[${JSON.stringify(id)}] && ctx.interiors[${JSON.stringify(id)}].warm && ctx.interiors[${JSON.stringify(id)}].warm(), true)`); await until(`!__lulu3d.ctx.interiors[${JSON.stringify(id)}] || __lulu3d.ctx.interiors[${JSON.stringify(id)}].ready()`, "warm " + id, 120000); await frames(90); };
     const leaveRoom = async () => { await inHook(R.cur); await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave && window.__interiors.room.leave(), true)`); await until(`!window.__interiors || !window.__interiors.room`, "out of the room", 30000); await frames(20); };
 
     if (leg === "us") {
@@ -233,18 +237,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await stick(0, -1); await frames(240); await stick(0, 0);
       });
       await scene("bar", async () => {
+        await walkUp("bar");
         await g(`ctx.interiors.bar.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`);
         await until(`window.__interiors && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.fadeIn >= 1`, "the bar", 90000);
         await stick(0.4, -1); await frames(60); await stick(0, 0);
         await leaveRoom();
       });
       await scene("arcade", async () => {
+        await walkUp("arcade");
         await g(`ctx.arcade.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`);
         await until(`window.__interiors && window.__interiors.room && window.__interiors.room.ready`, "the arcade", 90000);
         await stick(0.2, -1); await frames(90); await stick(0, 0);
         await leaveRoom();
       });
       await scene("casino", async () => {
+        await walkUp("casino");
         await g(`ctx.interiors.casino ? ctx.interiors.casino.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) }) : ctx.casino.enter()`);
         await until(`window.__interiors && window.__interiors.room && window.__interiors.room.ready`, "the casino", 90000);
         await stick(0.2, -1); await frames(90); await stick(0, 0);
@@ -263,6 +270,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await toPlaying();
         await g(`ctx.foot.start("droveOff", { noIntro: true })`);
         await until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot (terminal)", 60000);
+        await walkUp("terminal");
         await g(`(ctx.airport.debug.enterTerminal(), true)`);
         await until(`window.__interiors && window.__interiors.room && window.__interiors.room.def.id === "terminal" && window.__interiors.room.ready`, "the terminal", 120000);
         await g(`(() => { const r = window.__interiors.room; r.lulu.obj.position.set(6, 0, 0.5); r.updateCamera(0, true); return true; })()`);
