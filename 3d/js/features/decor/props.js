@@ -547,6 +547,10 @@ const IN = {
             const heart = [".xx.xx.", "xxxxxxx", "xxxxxxx", ".xxxxx.", "..xxx..", "...x..."];
             for (const [cx, cz, c] of [[-0.25, 0.1, "#FF4F9A"], [0.55, 0.75, "#6FE3FF"], [1.0, 0.15, "#FFE14F"]]) heart.forEach((row, r) => [...row].forEach((ch, i) => { if (ch === "x") k.box(0.07, 0.024, 0.07, c, 0.4 + cx + (i - 3) * 0.07, 0.014, cz + r * 0.07); }));
         },
+        arcade_beachrug(k) {
+            k.box(1.4, 0.02, 2.0, "#29B6F6", 0.4, 0.012, 0.5);
+            for (let i = 0; i < 6; i++) k.box(1.4, 0.022, 0.12, ["#FFE14F", "#FF4F9A", "#FFFFFF"][i % 3], 0.4, 0.014, -0.35 + i * 0.34);
+        },
         arcade_ticketrug(k) {
             k.box(2.2, 0.02, 0.9, "#FF9F1C", 0.4, 0.012, 0.5);
             for (let i = 0; i < 7; i++) { k.box(0.02, 0.024, 0.9, "#FFE0B2", -0.55 + i * 0.32, 0.014, 0.5); k.cyl(0.05, 0.05, 0.026, "#2A1B3A", -0.4 + i * 0.32, 0.013, 0.08, {}, 10); k.cyl(0.05, 0.05, 0.026, "#2A1B3A", -0.4 + i * 0.32, 0.013, 0.92, {}, 10); }
@@ -675,6 +679,14 @@ const IN = {
             plush(-0.24, SHELF.ys[1], "#7CB342", 1.1); plush(0, SHELF.ys[1], "#D7A15B", 1.2); plush(0.24, SHELF.ys[1], "#ECE3C8", 1.0);
             plush(-0.14, SHELF.ys[2], "#6D4C41", 1.0); plush(0.14, SHELF.ys[2], "#C98B3A", 1.0);
         },
+        arcade_minicab(k) {
+            const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z;
+            k.box(0.3, 0.46, 0.26, "#3A0D3A", x, y + 0.23, z); k.box(0.22, 0.26, 0.012, "#12051C", x, y + 0.3, z + 0.131);
+            for (let r = 0; r < 5; r++) k.box(0.03 * (r % 2 ? 2 : 3), 0.03, 0.014, r === 4 ? "#FFE14F" : "#FF4F9A", x, y + 0.2 + r * 0.045, z + 0.138, { m: "glow" });
+            k.box(0.26, 0.04, 0.1, "#24123F", x, y + 0.13, z + 0.16); k.cyl(0.025, 0.025, 0.02, "#E53935", x, y + 0.16, z + 0.17, {}, 10);
+            k.box(0.32, 0.04, 0.28, "#FFE14F", x, y + 0.48, z, { m: "glow" });
+        },
+        arcade_snowman(k) { const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z; k.ball(0.1, "#FAFAFA", x, y + 0.1, z); k.ball(0.07, "#FAFAFA", x, y + 0.24, z); k.cone(0.016, 0.06, "#FF9800", x, y + 0.24, z + 0.09, { rx: Math.PI / 2 }, 6); k.box(0.15, 0.02, 0.02, "#E53935", x, y + 0.18, z + 0.03); for (const s of [-1, 1]) k.ball(0.01, "#111", x + s * 0.025, y + 0.265, z + 0.065, {}, 4); },
         arcade_gumball(k) {
             const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z;
             k.box(0.18, 0.07, 0.18, "#C62828", x, y + 0.035, z); k.cyl(0.06, 0.08, 0.15, "#C62828", x, y + 0.14, z, {}, 10);

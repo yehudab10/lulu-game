@@ -12,6 +12,7 @@ import mafia from "./mafia.js";
 import guru from "./guru.js";
 import advisor from "./advisor.js";
 import reporter from "./reporter.js";
+import attendant from "./attendant.js";
 
 cop.stage = 1;
 nurse.stage = 1;
@@ -24,6 +25,7 @@ reporter.stage = "reporter";  // (stage 4: the Midwood Shmooze, NPC news only �
 advisor.stage = "advisor";    // (stage 4: the mayor's advisor, NPC mayors only — data.js › SWITCH.advisor)
 guru.stage = "guru";          // (stage 3: the Kvell Method™, 18+ — data.js › SWITCH.guru; ctx.adult)
 mafia.stage = "mafia";        // (stage 3: the Shpilkis family at their herring shop — data.js › SWITCH.mafia)
-bcba.stage = "bcba";          // (roadmap 69: the master's + fieldwork + the big exam — data.js › SWITCH.bcba)
-export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia, guru, advisor, reporter };
+bcba.stage = "bcba";
+attendant.stage = "attendant"; // (roadmap 70 stage 3: Dovid & Bubbe's prize counter, hired by Bubbe — data.js › SWITCH.attendant; only where features/arcade is)          // (roadmap 69: the master's + fieldwork + the big exam — data.js › SWITCH.bcba)
+export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia, guru, advisor, reporter, attendant };
 export const roleOf = id => ROLES[id] || null;
