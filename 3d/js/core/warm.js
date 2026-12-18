@@ -44,7 +44,7 @@ export function installWarm() {
 const kind = o => (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : "") + (o.isBatchedMesh ? "b" : "") + (o.morphTargetInfluences ? "m" : "") + (o.isPoints ? "p" : o.isLine ? "l" : o.isSprite ? "r" : "");
 function targetOf(o) {
     let a = o, last = o;
-    for (; a; a = a.parent) { if (a.isScene) return a.userData.warm ? a : null; if (a.userData && a.userData.warmIn) return a.userData.warmIn; last = a; }
+    for (; a; a = a.parent) { if (a.isScene) return a.userData.warm && !a.userData.disposed ? a : null;     // (a room already closed: never drawn again) if (a.userData && a.userData.warmIn) return a.userData.warmIn; last = a; }
     return last && last.userData && last.userData.warmIn ? last.userData.warmIn : undefined;     // (undefined = off-scene: wait)
 }
 
