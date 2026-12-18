@@ -64,6 +64,8 @@ module.exports = {
     await g(`(${D}.S.credits = 400, true)`);
 
     /** one machine: walk up (✋), play by finger with `play`, → { tickets on the card before / after, layout, result } */
+    /** the hoop fills the middle (the backboard ≥ a quarter of the screen's width, centred), the machines next door out */
+    const hoopCheck = (v, j) => { const o = JSON.parse(j); t.check(`${v}: hoops — the backboard big + centred, under the scoreboard, the neighbours out of the picture (${j})`, o && o.w >= 0.22 && Math.abs(o.cx) < 0.2 && o.cy + o.h < 0.55 && o.cy - o.h > -0.9 && o.neighbours.length === 0); };
     const ONLY = (process.env.AT_ONLY || "").split(",").filter(Boolean), QUICK = !!process.env.AT_QUICK;
     const machine = async (id, label, play, opts = {}) => {
       const out = { id };
@@ -79,10 +81,15 @@ module.exports = {
         out.layout = await layout();
         out.her = await g(`${R}.lulu.obj.visible`);
         await t.shot(`${id}-side`);
+        if (id === "hoops0") hoopCheck("sideways", await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`));
         await play();
         if (await mode()) { const ok = await tapEl("#tx_arcAway"); out.tappedAway = ok; }
         await t.until(`!__interiors.room.mode`, `${label}: done`, 90000);
-        if (id === "roller0" || id === "hoops0") { await t.frames(8); await t.shot(`${id}-end-side`); }
+        if (id !== "claw0") await t.until(`!!document.querySelector("#arcEnd.on")`, `${label}: the end card`, 15000);
+        await t.frames(8);
+        out.endClash = await g(`(() => { const rt = ${R}; return rt.bubbles ? rt.bubbles.list.filter(b => b.sp.visible && b.mat.opacity > 0.05).map(b => b.shown) : []; })()`);
+        out.endLine = await t.L(`(document.querySelector("#arcEnd .l") || {}).textContent || ""`);
+        if (id === "roller0" || id === "hoops0") await t.shot(`${id}-end-side`);
         await t.until(`!__lulu3d.ctx.arcade.debug.A.busy`, `${label}: paid`, 30000);
         await t.frames(10);
         out.after = await card(); out.before = before; out.loose = await g(`${D}.S.loose`);
@@ -98,6 +105,7 @@ module.exports = {
       if (r.id === "claw0") t.check(`claw0: played by touch to the drop — it pays a plush or nothing, never tickets (${r.before} → ${r.after})${r.err ? " " + r.err : ""}`, !r.err && r.after === r.before && r.loose === 0);
       else t.check(`${r.id}: played by touch → the tickets are ON THE CARD (${r.before} → ${r.after}, loose ${r.loose})${r.err ? " " + r.err : ""}`, r.after > r.before && r.loose === 0);
       t.check(`${r.id}: the card's tickets are on screen (${(r.shown || "").slice(0, 80)})`, new RegExp(String(r.after).replace(/\B(?=(\d{3})+(?!\d))/g, ",?")).test(r.shown || ""));
+      if (r.id !== "claw0") t.check(`${r.id}: the end card is up with NO speech bubble showing behind it (the game's line goes INTO the card${r.endLine ? ": " + r.endLine : ""})`, Array.isArray(r.endClash) && r.endClash.length === 0, JSON.stringify(r.endClash));
       t.check(`${r.id}: stepped away → the stick is back, she's back`, r.back && r.back.stick === true && r.herBack === true, JSON.stringify(r.back));
     };
 
@@ -147,6 +155,8 @@ module.exports = {
       const s = await scr(...want.s); await tap(s[0], s[1]); await t.frames(10);
       const said = await shown();
       t.check(`a tap on a prize points at it: its name, its price, what she has (${said.slice(0, 120)})`, said.includes(want.name) && /tickets/.test(said) && /you have/i.test(said));
+      await t.until(`(v => v && v.underBoard === v.prizes)(__lulu3d.ctx.arcade.debug.viewCheck())`, "the wall settles under the board", 15000);
+      { const v = await g(`JSON.stringify(${D}.viewCheck())`); t.check(`sideways: the whole wall fits BELOW the scoreboard — every prize + its tag in sight (${v})`, /"underBoard":(\d+)/.exec(v) && /"prizes":(\d+)/.exec(v) && /"underBoard":(\d+)/.exec(v)[1] === /"prizes":(\d+)/.exec(v)[1] && /"onScreen":(\d+)/.exec(v)[1] === /"prizes":(\d+)/.exec(v)[1]); }
       await t.shot("prizes-side");
       const tb = await rectOf("#tx_arcTrade");
       t.check("a 🎁 TRADE button is there", !!tb);
@@ -169,12 +179,14 @@ module.exports = {
         await t.frames(40);
         const L = await layout();
         t.check(`${v}: ${id} — the stick gone, ✕ there`, L.stick === false && L.away === true, JSON.stringify(L));
+        if (id === "hoops0") hoopCheck(v, await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`));
         await t.shot(`${id}-${v}`);
         await tapEl("#tx_arcAway");
         t.check(`${v}: ${id} — ✕ steps away`, await t.until(`!__interiors.room.mode`, "stepped away", 20000));
       }
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.arcade.debug.A.busy`, "free", 30000);
       await g(`(${D}.use("prizes"), true)`); await tapOpt(/Pick a prize/); await t.until(`!!__interiors.room.mode`, "wall", 15000); await t.frames(60);
+      { const q = await g(`JSON.stringify(${D}.viewCheck())`); t.check(`${v}: the whole wall below the scoreboard (${q})`, (o => o && o.underBoard === o.prizes && o.onScreen === o.prizes)(JSON.parse(q))); }
       await t.shot(`prizes-${v}`); await tapEl("#tx_arcAway"); await t.until(`!__interiors.room.mode`, "off", 10000);
     }
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);

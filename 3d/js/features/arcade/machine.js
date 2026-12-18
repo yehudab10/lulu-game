@@ -15,12 +15,19 @@ export function lens(cam) {
     return wide;
 }
 /** Ease the room's camera to a cabinet's shot: pos / look in the cabinet's metres. */
-export function cabCamera(rt, cab, pos, look, dt, snap, k = 3.2) {
+/** fit: { h, w } — instead of the room's lens, a lens that frames just h metres tall and w wide around the look point
+ *  (a far target — the hoop — filling the picture, the machines next door out of it), on any screen shape. */
+export function cabCamera(rt, cab, pos, look, dt, snap, k = 3.2, fit = null) {
     const cam = rt.set.camera;
     cab.v3(pos[0], pos[1], pos[2], CP); cab.v3(look[0], look[1], look[2], CL);
     // (a phone held upright sees a narrow slice: a WIDER lens + a small step back — never through a wall — so the machine's
     //  width fits and the play field fills the picture; the room's own camera puts its lens back when she steps away)
-    const wide = lens(cam);
+    if (fit) {
+        const D = Math.hypot(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]), asp = cam.aspect || 1.6;
+        const v = 2 * Math.atan(Math.max(fit.h / 2, fit.w / 2 / asp) / D) * 180 / Math.PI, fov = Math.max(20, Math.min(80, v));
+        if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    }
+    const wide = fit ? 1 : lens(cam);
     if (wide > 1) {
         CP.sub(CL).multiplyScalar(Math.min(1.35, Math.pow(wide, 0.35))).add(CL);
         const B = rt.bounds; if (B) { CP.x = Math.max(B.x0, Math.min(B.x1, CP.x)); CP.z = Math.max(B.z0, Math.min(B.z1, CP.z)); }

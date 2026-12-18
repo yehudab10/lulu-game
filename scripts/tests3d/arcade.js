@@ -210,8 +210,8 @@ module.exports = {
       for (let i = 0; i < 4; i++) { await t.page.keyboard.press("ArrowDown"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowRight"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowLeft"); await t.frames(3); }
-      await t.until(`(v => v.behindDovid === 0 && v.onScreen === v.prizes)(__lulu3d.ctx.arcade.debug.viewCheck())`, "the wall in view", 15000);
-      { const v = JSON.parse(await g(`JSON.stringify(${D}.viewCheck())`)); t.check(`the prize wall: every prize + tag on screen, none behind Dovid (${JSON.stringify(v)})`, v.onScreen === v.prizes && v.prizes >= 20 && v.behindDovid === 0); }
+      await t.until(`(v => v.behindDovid === 0 && v.onScreen === v.prizes && v.underBoard === v.prizes)(__lulu3d.ctx.arcade.debug.viewCheck())`, "the wall in view", 15000);
+      { const v = JSON.parse(await g(`JSON.stringify(${D}.viewCheck())`)); t.check(`the prize wall: every prize + tag on screen and below the scoreboard, none behind Dovid (${JSON.stringify(v)})`, v.onScreen === v.prizes && v.underBoard === v.prizes && v.prizes >= 20 && v.behindDovid === 0); }
       const pointed = await g(`(() => { const f = ${D}.V.wall.frame.position; return JSON.stringify([f.y.toFixed(2), f.z.toFixed(2)]); })()`);
       await t.page.keyboard.press("Enter"); await t.frames(4);
       t.check("the first press only asks (no tickets gone yet)", await g(`${D}.S.tickets`) === tk1);
