@@ -76,7 +76,7 @@ export function dresser(rt) {
     D.sph = (r, color, x, y, z, o = {}) => put(SPH, matrix(x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1)), color);
 
     // ── the atlas: painted things ──
-    let canvas = null, g2 = null, sx = PAD, sy = PAD, rowH = 0;
+    let canvas = null, g2 = null, sx = PAD, sy = PAD, rowH = 0, smear = null, s2 = null;
     const rects = new Map();
     const quads = { paint: [], lit: [] };
     /** Paint a w × h px picture onto the room's atlas once (cached by key): draw(g, w, h) in local px. → its rect */
@@ -93,12 +93,22 @@ export function dresser(rt) {
         g2.save(); g2.translate(sx, sy); g2.beginPath(); g2.rect(0, 0, w, h); g2.clip();
         try { draw(g2, w, h); } catch (e) { console.error("[dress] paint", key, e); }
         g2.restore();
-        // (the edge pixels smeared outwards: no seam bleeding in from a neighbour at a distance)
+        // (the edge pixels smeared outwards: no seam bleeding in from a neighbour at a distance) — on a small copy of just
+        // this picture + its gutter, then put back: drawing the 2048² atlas onto ITSELF copied the whole atlas on every one
+        // of the four smears (Ima's house: ~1 s in its first frame). Same pixels: 1:1 copies onto cleared pixels are exact
+        // and the copy holds every pixel the smears read (ci/perf-nolag: bit-identical atlas over 60 random pictures)
         try {
-            g2.drawImage(canvas, sx, sy, w, 1, sx, sy - PAD / 2, w, PAD / 2);
-            g2.drawImage(canvas, sx, sy + h - 1, w, 1, sx, sy + h, w, PAD / 2);
-            g2.drawImage(canvas, sx, sy - PAD / 2, 1, h + PAD, sx - PAD / 2, sy - PAD / 2, PAD / 2, h + PAD);
-            g2.drawImage(canvas, sx + w - 1, sy - PAD / 2, 1, h + PAD, sx + w, sy - PAD / 2, PAD / 2, h + PAD);
+            const X = sx - PAD, Y = sy - PAD, W = w + PAD * 2, H = h + PAD * 2;
+            if (!smear) { smear = document.createElement("canvas"); s2 = smear.getContext("2d"); }
+            if (smear.width < W || smear.height < H) { smear.width = Math.max(smear.width, W); smear.height = Math.max(smear.height, H); }
+            s2.clearRect(0, 0, W, H);
+            s2.drawImage(canvas, X, Y, W, H, 0, 0, W, H);
+            s2.drawImage(smear, PAD, PAD, w, 1, PAD, PAD - PAD / 2, w, PAD / 2);
+            s2.drawImage(smear, PAD, PAD + h - 1, w, 1, PAD, PAD + h, w, PAD / 2);
+            s2.drawImage(smear, PAD, PAD - PAD / 2, 1, h + PAD, PAD - PAD / 2, PAD - PAD / 2, PAD / 2, h + PAD);
+            s2.drawImage(smear, PAD + w - 1, PAD - PAD / 2, 1, h + PAD, PAD + w, PAD - PAD / 2, PAD / 2, h + PAD);
+            g2.clearRect(X, Y, W, H);
+            g2.drawImage(smear, 0, 0, W, H, X, Y, W, H);
         } catch (e) { /* (a tainted / zero-size canvas in a test) */ }
         sx += w + PAD; rowH = Math.max(rowH, h);
         rects.set(key, r);
