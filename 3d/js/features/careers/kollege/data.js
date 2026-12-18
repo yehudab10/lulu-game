@@ -39,18 +39,23 @@ export const PROGRAMMES = {
         pitch: "The Master's. Six evening classes, one a day. 400 💰. Yes, all at once. The bursar is still my sister.",
         needLine: "The Master's is for people with the certificate. Four classes. Then come back. I'll be here. It'll be 4:07.",
     },
-    // ⚖️ NIGHT LAW: for someone who already IS a lawyer — a way UP, never a gate (nobody needs it to practise). Four
-    // evenings, one a real day. `grant`: what finishing it does for that career — service points toward her next rank,
-    // and it stands in for the connection the top rank asks for (careers/engine.js › conn). The jokes are on the
-    // profession: billing, objections, fine print. No real cases, no politics.
+    // ⚖️ NIGHT LAW: THE LAW DEGREE — REQUIRED before the bar for anyone who isn't a lawyer yet (the coordinator for the
+    // owner, 2026-12-18: "decide … and build"; the owner's roadmap 69: the Kollege "as an actual university for some
+    // careers like BCBA, lawyer"), exactly as nursing is for the nurse. Anyone who was already a lawyer, had been one, or
+    // had passed the bar is grandfathered (careers/rules.js › grandfather → school.grand.nightLaw): her job, rank and
+    // docket untouched, and she may still take it as a way UP. Four evenings, one a real day. `grant`: what finishing it
+    // does for someone who already holds that career — service points toward her next rank — and the degree stands in
+    // for the connection the top rank asks for (careers/engine.js › conn). The jokes are on the profession: billing,
+    // objections, fine print. No real cases, no politics, no real legal instruction.
     nightLaw: {
-        id: "nightLaw", icon: "⚖️", name: "Night Law (LL.M., Evenings)", short: "Night Law", sw: "nightlaw",
-        tuition: 300, perDay: 1, needs: { role: "lawyer" }, classes: ["object", "hours", "lawethics", "closing"],
+        id: "nightLaw", icon: "⚖️", name: "Night Law (J.D., Evenings)", short: "Night Law", sw: "nightlaw",
+        tuition: 300, perDay: 1, classes: ["object", "hours", "lawethics", "closing"],
         grant: { role: "lawyer", sp: 30, conn: true },
-        diploma: ["MASTER OF LAWS", "Evening Division", "Four nights. She objected at every one."],
-        pitch: "Night Law. For lawyers who want to go up. Four evenings, one a day. 300 💰. Professor Kirschenbaum doesn't take questions. She takes objections.",
-        needLine: "Night Law is for lawyers. Pass the bar at the courthouse first. Then come back. At night. Obviously.",
+        diploma: ["DOCTOR OF LAW", "Evening Division", "Four nights. She objected at every one."],
+        pitch: "Night Law. The law degree. Four evenings, one a day. 300 💰. Then the bar, at the courthouse. Professor Kirschenbaum doesn't take questions. She takes objections.",
         gradLine: "The firm's been told. They said \"finally\". I'm told that's warm, for a firm.",
+        nextStep: "Next: the bar exam, at the courthouse clerk.",      // (📱 › 💼 Jobs, once she has the degree and not yet the job)
+        gradLineNew: "Take that to the courthouse clerk. The bar exam is hers. Bring a pen. Bring two. She keeps one.",
     },
     // 🩺 NURSING: the REQUIRED way to the nurse's job (the owner 2026-12-14: "nursing should obviously need a degree").
     // Anyone who was already a nurse — or had already passed the hospital's test — is saved as a graduate (rules.js ›
@@ -142,7 +147,7 @@ export const CLASSES = {
             { title: "HEARSAY", say: "Hearsay. He said that she said. If your sentence has two \"saids\" in it, sit down.", doodle: "dont", lines: ["He said that she said", "Two \"saids\": sit down", "Exceptions: 23", "You will remember 2"] },
             { title: "VOLUME", say: "Volume. Object like you mean it. Not like you're asking for the salt. And stand up FIRST. I've seen it done the other way round.", lines: ["Stand up FIRST", "THEN object", "Not like asking for the salt", "(it happens)"] },
         ],
-        open: "Good evening. I'm Professor Kirschenbaum. You're all lawyers already. That's the problem. Sit.",
+        open: "Good evening. I'm Professor Kirschenbaum. Half of you are lawyers already. That's the problem. Sit.",
         ask: "Hands. And put the phone away, counselor. I can see it billing.",
         rounds: [
             { ask: "\"My neighbor told me he did it.\" Objection?", opts: [["🗣️ Hearsay", 1], ["🧂 Pass the salt", 0], ["🤷 Relevance. Probably.", 0]], yes: "Hearsay. Two \"saids\". You may sit, and I mean that warmly.", no: "No. Count the \"saids\". There were two. There are always two." },

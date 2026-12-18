@@ -9,13 +9,16 @@ const num = (x, d = 0) => (typeof x === "number" && isFinite(x) ? x : d);
 
 /** A fresh / cleaned transcript (f.careers.school). A broken save = not enrolled anywhere. */
 export function cleanSchool(raw) {
-    const S = { v: 1, enrolled: {}, done: {}, tries: {}, day: "", n: 0, certs: {}, walk: "", last: {} };
+    // (grand: a degree she's treated as having because she held the job BEFORE the school asked for it — careers/rules.js ›
+    //  grandfather; it opens the job's desk, nothing else: no diploma, no "way up" given away)
+    const S = { v: 1, enrolled: {}, done: {}, tries: {}, day: "", n: 0, certs: {}, walk: "", last: {}, grand: {} };
     if (!raw || typeof raw !== "object" || raw.v !== 1) return S;
     for (const [id, at] of Object.entries(raw.enrolled || {})) if (PROGRAMMES[id]) S.enrolled[id] = num(at);
     for (const [id, d] of Object.entries(raw.done || {})) if (CLASSES[id] && d && typeof d === "object") S.done[id] = { at: num(d.at), grade: ["A", "B"].includes(d.grade) ? d.grade : "B" };
     for (const [id, k] of Object.entries(raw.tries || {})) if (CLASSES[id] && typeof k === "string") S.tries[id] = k;
     for (const [id, at] of Object.entries(raw.certs || {})) if (PROGRAMMES[id]) S.certs[id] = num(at);
     for (const [id, k] of Object.entries(raw.last || {})) if (PROGRAMMES[id] && typeof k === "string") S.last[id] = k;
+    for (const [id, at] of Object.entries(raw.grand || {})) if (PROGRAMMES[id]) S.grand[id] = num(at);
     S.day = typeof raw.day === "string" ? raw.day : "";
     S.walk = typeof raw.walk === "string" && PROGRAMMES[raw.walk] && S.certs[raw.walk] ? raw.walk : "";       // (a graduation she hasn't walked at yet)
     S.n = Math.max(0, Math.min(PER_DAY, num(raw.n) | 0));
@@ -23,6 +26,8 @@ export function cleanSchool(raw) {
 }
 /** Classes sat today (a new real day starts at 0). */
 export const satToday = (S, now) => (S.day === dayKeyOf(now) ? S.n : 0);
+/** Does she have what a job's desk asks for: the degree, or the job from before the school asked for it? */
+export const hasDegree = (S, prog) => !!(S && (S.certs[prog] || (S.grand && S.grand[prog])));
 /** Why she can't enrol in `prog` now (a key), or null. has(cert) = a programme she finished; held(role, rank) = a career. */
 export function canEnrol(S, prog, coins, held = () => false) {
     const P = PROGRAMMES[prog];

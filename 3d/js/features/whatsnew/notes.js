@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-18 ──
     { id: "lookout-cut", date: "2026-12-18", kind: "small", emoji: "👀", title: "A lookout gets a cut",
         text: "Keeping watch for a friend pays now: a small share of what her caper brings in. Her share gets smaller. Nobody gets extra." },
+    { id: "careers-lawschool", date: "2026-12-18", kind: "small", emoji: "⚖️", title: "Law school first",
+        text: "New lawyers now study Night Law at the Kollege before the bar exam. Already a lawyer? You keep your job." },
     // ── 2026-12-17 ──
     { id: "lookpass7-car-care", date: "2026-12-17", kind: "small", emoji: "🧽", title: "Bracha has the gossip",
         text: "The car-care row on Coney Island Ave got a makeover, and Bracha at Gas & Gossip finally tells you today's news." },

@@ -11,6 +11,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
 import { DAY, L, RANKS, SWITCH } from "./data.js";
+import * as KR from "./kollege/rules.js";
 import { SAVE as UWS } from "../underworld/common.js";
 
 const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
@@ -176,7 +177,8 @@ async function business(rt, r, o) {
     const need = r.need || {};
     if (need.adult && !adultNow()) { await rt.say(who, r.L.needAdult, o); return true; }
     if (need.conn && !connected()) { await rt.say(who, r.L.needConn, o); return true; }
-    if (need.cert && (!need.certSw || SWITCH[need.certSw]) && !(s.school && s.school.certs && s.school.certs[need.cert])) { await rt.say(who, r.L.needCert, o); return true; }
+    if (need.cert) R.grandfather(s);      // (whoever held the job before the school asked for it: the desk still knows her)
+    if (need.cert && (!need.certSw || SWITCH[need.certSw]) && !KR.hasDegree(s.school, need.cert)) { await rt.say(who, r.L.needCert, o); return true; }
     if (need.sessions && ((s.n && s.n.btSessions) | 0) < need.sessions) { await rt.say(who, r.L.needSessions((s.n && s.n.btSessions) | 0), o); return true; }
     if (need.lawyerRank && !inReach(r)) { await rt.say(who, r.L.needLawyer, o); return true; }
     if (need.wins && ((s.n && s.n.lawWins) | 0) < need.wins) { await rt.say(who, r.L.needWins((s.n && s.n.lawWins) | 0), o); return true; }
