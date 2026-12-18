@@ -461,8 +461,8 @@ function prizeMode(rt) {
     };
     return rt.runMode({
         start() {
-            const dv = rt.byId.dovid; if (dv) dv.goal = { x: COUNTER.x - 0.85, z: COUNTER.z1 - 0.25 };      // (Dovid steps aside: she sees the wall)
-            A.cam = (r, dt, snap) => { const s = prizeSpot(cur()); const cam = r.set.camera; const k = snap ? 1 : 1 - Math.exp(-dt * 3.5); cam.position.lerp(P0.set(s.counter ? COUNTER.x + 1.3 : COUNTER.x + 1.9, s.y + (s.counter ? 0.65 : 0.55), s.z + 0.15), k); r.camLook.lerp(new THREE.Vector3(s.counter ? s.x : WALL.x, s.y + 0.2, s.z), k); cam.lookAt(r.camLook); };
+            const dv = rt.byId.dovid; if (dv) dv.goal = ASIDE;      // (Dovid steps aside, past the shelves' end: nothing behind him)
+            A.cam = (r, dt, snap) => wallCam(r, prizeSpot(cur()), dt, snap);
             off = bindTaps(e => { const p = pickTap(e.clientX, e.clientY); if (p) taps.push(p); });
         },
         update(r, dt, P) {
@@ -496,11 +496,49 @@ function bindTaps(fn) {
     return () => cv.removeEventListener("pointerdown", h, { capture: true });
 }
 
+// ── the prize wall's view: the WHOLE wall, centred (fitted to the screen's shape), leaning a little toward the prize she's on;
+//    the counter's own row (the season's + the top shelf) stands in front of it, in the same view ──
+const ASIDE = { x: COUNTER.x - 0.9, z: COUNTER.z1 + 0.5 };
+const WC = { z: WALL.z0 + 2 * WALL.dz, y: (WALL.ys[0] + WALL.ys[3]) / 2 + 0.05, hw: 2.75, hh: 1.15 };
+const LK = new THREE.Vector3(), PW = new THREE.Vector3();
+function wallCam(r, s, dt, snap) {
+    const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 3.5);
+    const tv = Math.tan((cam.fov || 50) * Math.PI / 360), d = Math.min(9, Math.max(WC.hh / tv, WC.hw / (tv * (cam.aspect || 1.6))));
+    const z = WC.z + (s.z - WC.z) * 0.12;
+    const low = s.x > WALL.x + 0.5 ? 0.5 : 0;          // (on the counter's own row: the view tips down to it)
+    PW.set(WALL.x + d, WC.y + 0.25 - low * 0.3, z); LK.set(WALL.x, WC.y - low, z);
+    cam.position.lerp(PW, k); r.camLook.lerp(LK, k); cam.lookAt(r.camLook);
+}
+/** Test: how the view treats the wall — prizes on screen, prizes / tags behind Dovid, and whether she covers a machine. */
+function viewCheck() {
+    const rt = V.rt; if (!rt || rt.disposed) return null;
+    const cam = rt.set.camera; cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const ndc = (x, y, z) => new THREE.Vector3(x, y, z).project(cam);
+    const rectOf = obj => { const b = new THREE.Box3().setFromObject(obj); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const X of [b.min.x, b.max.x]) for (const Y of [b.min.y, b.max.y]) for (const Z of [b.min.z, b.max.z]) { const v = ndc(X, Y, Z); if (v.z > 1) continue; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } return { x0, x1, y0, y1 }; };
+    const inR = (R, v) => v.x > R.x0 && v.x < R.x1 && v.y > R.y0 && v.y < R.y1;
+    const dv = rt.byId.dovid, D = dv && dv.p.obj.visible ? rectOf(dv.p.obj) : null;
+    const wall = (V.wall && V.wall.list || PRIZES).filter(p => p.shelf !== 4);
+    let on = 0, behind = 0;
+    for (const p of wall) {
+        const s = prizeSpot(p), a = ndc(s.x, s.y + 0.15, s.z), t = ndc(s.x, s.y - 0.08, s.z);
+        if (Math.abs(a.x) < 1 && Math.abs(a.y) < 1 && Math.abs(t.x) < 1 && Math.abs(t.y) < 1) on++;
+        if (D && (inR(D, a) || inR(D, t))) behind++;
+    }
+    const her = rt.lulu.obj.visible ? rectOf(rt.lulu.obj) : null, look = ndc(rt.camLook.x, rt.camLook.y, rt.camLook.z);
+    return { prizes: wall.length, onScreen: on, behindDovid: behind, herCovers: !!(her && inR(her, look)), herShown: rt.lulu.obj.visible };
+}
+
 // ── the room's own setup (room.js builds the place; this adds the spots + the life) ──
 V.build = rt => {
     A.busy = false; A.cam = null; A.toldLoose = false;
     const base = rt.updateCamera.bind(rt);
-    rt.updateCamera = (dt, snap) => (A.cam ? A.cam(rt, dt, snap) : base(dt, snap));
+    // (at a machine the camera is her eyes — the casino's way: she'd cover the glass / the screen; back on when she steps away)
+    A.hid = false;
+    rt.updateCamera = (dt, snap) => {
+        const on = !!A.cam;
+        if (on !== A.hid) { A.hid = on; rt.lulu.obj.visible = !on; }
+        return on ? A.cam(rt, dt, snap) : base(dt, snap);
+    };
     for (const m of V.list) {
         if (!ALL[m.cab.game]) continue;
         const s = m.cab.game === "hockey" ? m.cab.w(0, 0, HOCKEY.l + 0.7) : m.cab.game === "race" ? m.cab.w(0, 0, 1.05) : m.cab.stand(0.75);
@@ -695,6 +733,7 @@ ctx.arcade = {
     /** realestate/house.js: her shelf holds the mini cabinet → its ✋ (plays a Tower of Babka there; pays nothing). */
     miniCab,
     debug: {
+        viewCheck,
         S, V, A, loadCard, payGame, countLoose, redeem, claimed, doorWorld, doorPos, canWalkIn, prizeSpot, def: ARCADE_DEF, dayKey,
         /** (tests) play a machine through its real controls: the hot's own action */
         use: id => { const rt = V.rt, h = rt && rt.hots.find(x => x.id === id); if (!h) return false; rt.use(h); return true; },

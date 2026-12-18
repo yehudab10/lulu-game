@@ -96,7 +96,7 @@ export class Stacker {
         const P0 = new THREE.Vector3(), L0 = new THREE.Vector3(s.x, s.y, s.z);
         const base = rt.updateCamera.bind(rt);
         return rt.runMode({
-            start(r) { r.updateCamera = (dt, snap) => { const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 4); cam.position.lerp(P0.set(s.x + 0.12, s.y + 0.12, s.z + 0.75), k); r.camLook.lerp(L0, k); cam.lookAt(r.camLook); }; off = bindPointer({ down: () => { tap = true; } }); },
+            start(r) { r.lulu.obj.visible = false; r.updateCamera = (dt, snap) => { const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 4); cam.position.lerp(P0.set(s.x + 0.12, s.y + 0.12, s.z + 0.75), k); r.camLook.lerp(L0, k); cam.lookAt(r.camLook); }; off = bindPointer({ down: () => { tap = true; } }); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) return true;
@@ -108,7 +108,7 @@ export class Stacker {
                 if ((armed && (P.interact || P.confirm || P.jump)) || tap) { tap = false; me.stop(); }
                 return false;
             },
-            stop(r) { if (off) off(); r.updateCamera = base; },
+            stop(r) { if (off) off(); r.updateCamera = base; r.lulu.obj.visible = true; },
         }).then(() => { const G = me.game; me.game = null; me.draw(rt.t); return { rows: G.rows.length }; });
     }
     play(rt, A) {
