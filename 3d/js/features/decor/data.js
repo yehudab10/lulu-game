@@ -80,6 +80,7 @@ export const SLOTS = [
         { id: "shag", icon: "🟪", name: "Purple shag", price: 260, set: "disco", desc: "You will lose earrings in here. Worth it." },
         { id: "arcade_rug", icon: "💗", name: "Pixel-heart rug", price: 0, earned: true, desc: "Won at the arcade. Eight-bit hearts. Ten-out-of-ten cosy." },
         { id: "arcade_ticketrug", icon: "🎟️", name: "Ticket-roll rug", price: 0, earned: true, desc: "Looks like a strip of arcade tickets. Worth zero tickets. Priceless." },
+        { id: "arcade_beachrug", icon: "🏖️", name: "Beach-towel rug", price: 0, earned: true, desc: "Won at the arcade in summer. Sand not included. Sand included anyway." },
     ] },
     { id: "lamp", where: "inside", room: "lulu", icon: "💡", name: "Light", verb: "Change the light", opts: [
         { id: "desk", icon: "💡", name: "Plain lamp", price: 0, desc: "It turns on. It turns off. Great lamp." },
@@ -99,6 +100,8 @@ export const SLOTS = [
         { id: "arcade_pickle", icon: "🥒", name: "The big pickle plush", price: 0, earned: true, desc: "A pickle with a face. Won at the arcade. Its name is Mr. Brine." },
         { id: "arcade_squad", icon: "🧸", name: "The Nosh Squad", price: 0, earned: true, desc: "A bagel, a latke, a pickle, a fish and a bobka. Plush. Best friends." },
         { id: "arcade_gumball", icon: "🍬", name: "Gumball machine", price: 0, earned: true, desc: "It works. It takes pennies. Dina knows. Dina has found every penny." },
+        { id: "arcade_minicab", icon: "🕹️", name: "Her own mini cabinet", price: 0, earned: true, desc: "Ten thousand tickets. A Tower of Babka that sits on her shelf. It PLAYS. ✋ it at home." },
+        { id: "arcade_snowman", icon: "⛄", name: "Snowman plush", price: 0, earned: true, desc: "Won at the arcade in winter. Never melts. Bubbe checked." },
     ] },
     // ── inside: the living room ──
     { id: "couch", where: "inside", room: "living", icon: "🛋️", name: "Family couch", verb: "Redo the couch", opts: [

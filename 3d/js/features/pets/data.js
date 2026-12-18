@@ -167,6 +167,8 @@ ITEMS.arcadeBandana = { id: "arcadeBandana", kind: "wear", name: "Pixel bandana"
 ITEMS.arcadeBowtie = { id: "arcadeBowtie", kind: "wear", name: "Joystick bow tie", price: 0, prize: true, slot: "neck", shape: "bowtie", col: "#E53935", trim: "#FFE14F", for: ["dog", "cat", "parrot"] };
 ITEMS.arcadeCollar = { id: "arcadeCollar", kind: "wear", name: "Golden-ticket collar", price: 0, prize: true, slot: "neck", shape: "collar", col: "#E8B923", for: ["dog", "cat", "rabbit"] };
 ITEMS.arcadeSweater = { id: "arcadeSweater", kind: "wear", name: "High-score sweater", price: 0, prize: true, slot: "body", shape: "sweater", col: "#00897B", for: ["dog", "cat"] };
+// (stage 3: a seasonal prize — AFTER the others: the wire letters already out there never move)
+ITEMS.arcadeScarf = { id: "arcadeScarf", kind: "wear", name: "Winter scarf", price: 0, prize: true, slot: "neck", shape: "bandana", col: "#FAFAFA", trim: "#E53935", for: ["dog", "cat"] };
 ITEM_ORDER.push("bedPlush", "bedRoyal");
 
 /** HOW BIG A PET IS IN THE WORLD (× the kit's own size; key = species or species.look). She is a cartoon with a big head —

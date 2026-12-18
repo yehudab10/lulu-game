@@ -42,6 +42,31 @@ export const TICKETS2 = {
     dance: s => Math.max(1, Math.floor(Math.max(0, s) / 6) + (s >= 150 ? 8 : 0) + (s >= 240 ? 16 : 0)),
 };
 export const H2H_BONUS = 10;
+/** Stage 3's machines. */
+export const GAMES3 = {
+    stacker: { id: "stacker", name: "TOWER OF BABKA", short: "Tower of Babka", cost: 4, color: "#FFE14F" },
+    squirt: { id: "squirt", name: "SELTZER SQUIRT", short: "Seltzer Squirt", cost: 3, color: "#6FE3FF" },
+    pinball: { id: "pinball", name: "PINBALABUSTA", short: "Pinbalabusta", cost: 4, color: "#FF4F9A" },
+};
+/** What they pay (tickets; pure). The stacker's top row is THE JACKPOT. */
+export const TICKETS3 = {
+    stacker: rows => (rows >= 12 ? 300 : rows >= 8 ? 40 + (rows - 8) * 10 : Math.max(1, rows * 2)),
+    squirt: (won, fill) => (won ? 25 : Math.max(1, Math.floor(fill * 10))),
+    pinball: s => Math.max(1, Math.floor(s / 150) + (s >= 3000 ? 10 : 0) + (s >= 6000 ? 20 : 0)),
+};
+/** 🏆 THE TOP SHELF: a working mini cabinet for a home of her own (a Tower of Babka that sits on her shelf — she plays it
+ *  there, for fun; it pays nothing). Weeks of tickets. Its own glass case at the end of Dovid's counter. */
+export const TOP_SHELF = { id: "minicab", kind: "decor", slot: "shelf", opt: "arcade_minicab", t: 10000, name: "A real mini cabinet (it plays!)", look: "minicab" };
+/** 🍂 Seasonal prizes: on the wall only in their season (the seasons calendar's month / day). */
+export const SEASONAL = [
+    { id: "snowman", kind: "decor", slot: "shelf", opt: "arcade_snowman", t: 500, name: "Snowman plush (winter only)", look: "snowman", when: d => [11, 0, 1].includes(d.getMonth()) },
+    { id: "crown", kind: "clothes", piece: "arcade_crown", t: 600, name: "Purim party crown", look: "crown", when: (d, day) => !!(day && (day.purim || day.id === "purim")) || d.getMonth() === 2 },
+    { id: "scarf", kind: "pet", item: "arcadeScarf", t: 400, name: "Winter scarf (for a pet)", look: "scarf", when: d => [11, 0, 1].includes(d.getMonth()) },
+    { id: "beachball", kind: "decor", slot: "rug", opt: "arcade_beachrug", t: 450, name: "Beach-towel rug (summer only)", look: "beachball", when: d => [5, 6, 7].includes(d.getMonth()) },
+];
+/** 🎂 A birthday party in the corner: some days (seeded by the date — the same for everyone), always Sunday afternoons. */
+export const PARTY = { names: ["Chaya", "Moishy", "Raizy", "Dovi", "Shayna", "Ari"], ages: [6, 7, 8, 9, 10], from: 11, to: 18, chance: 0.35 };
+export const JACKPOT = { secs: 6, every: 60 };      // (the show's length; a jackpot event at most once a minute from one player)
 /** The house's karts (Carpool Karts, alone): who's in the other three. */
 export const RACERS = ["You", "Ima's minivan", "Bubbe's Buick", "Shmerel's van"];
 /** Simcha Steps' songs: tracks of the radio's SIMCHA 101.3 (features/hustle) — each one's tempo + first beat MEASURED from
@@ -142,6 +167,16 @@ export const LINES2 = {
     raceLose: "The Buick passed you. The BUICK.",
     danceGreat: "Bubbe saw that. Bubbe is clapping. Bubbe never claps.",
     board: "Today's best",
+    jackpot: "JACKPOT! JACKPOT! Bubbe, the BELL!",
+    jackpotOther: "Somebody hit the JACKPOT on the Tower of Babka!",
+    minor: "The minor prize! Forty tickets! Keep climbing next time!",
+    squirtWin: "POP! First balloon! Malky is NOT taking it well.",
+    squirtLose: "Yanky's balloon popped first. He's doing a lap of honour.",
+    pinball: n => `${n.toLocaleString("en-US")} points! The pinball wizard of Avenue M!`,
+    party: n => `Happy birthday, ${n}! Have some cake, sweetheart!`,
+    partySing: ["🎵 Happy birthday to youuu! 🎵", "🎵 Mazel tov, mazel tov! 🎵", "Who wants cake? EVERYBODY wants cake!", "Can we play the claw? PLEASE?"],
+    topShelf: "The top shelf. Ten thousand tickets. People have tried. People have cried. Bubbe cried. She was happy.",
+    minicab: "*the mini cabinet's tower climbs* …it plays! It really plays!",
 };
 export const LINES = {
     hello: ["Welcome to Dovid & Bubbe's! Load a card, play anything, win tickets. The prizes are behind me. Look, don't touch. Then touch.",

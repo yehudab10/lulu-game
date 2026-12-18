@@ -269,6 +269,23 @@ module.exports = {
       await t.frames(20);
       await t.shot("owned-inside");
       t.check("back out", await leaveRoom());
+      // 🚶‍♀️ her own front door is walked straight into — the stick alone, no ✋ (the owner, 2026-12-18: "no direct walking
+      // into the arcade… fix there and anywhere else")
+      {
+        const rec = await g(`(() => { const r = ctx.realestate.debug.W.owned[0]; return r && r.nx != null ? { x: r.ap.x, z: r.ap.z, nx: r.nx, nz: r.nz } : null; })()`);
+        t.check("her house's doorway has its frame", !!rec, JSON.stringify(rec));
+        if (rec) {
+          await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(rec)}; F.peds.length = 0; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); F.phase = "walk";
+            F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); F.camFree = true; ctx.cam.free.yaw = Math.atan2(-a.nx, -a.nz); return true; })()`);
+          await t.frames(20);
+          await t.stick(0, -1);
+          let went = false;
+          for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`L3.state`) === "interior"; }
+          await t.stick(0, 0);
+          t.check("walking into her own front door goes in — no ✋", went && await roomReady() && (await g(`ctx.realestate.debug.CUR.mode`)) === "owner");
+          if (went) t.check("…and back out", await leaveRoom());
+        }
+      }
       // …and a new day really starts there (ci/hometown's home start; Lakewood, not the family's Midwood)
       const st0 = await g(`ctx.home && ctx.home.startAt`);
       if (st0 && st0.key === homeId && await g(`ctx.enabled("world")`)) {      // (the home start is features/world — off here; realestatehome.js runs it)

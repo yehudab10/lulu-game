@@ -15,10 +15,9 @@
 // car coasts on without her (and plows into whatever's ahead).
 import * as THREE from "three";
 import { ctx, on, hook, emit, addActor, wrapAngle } from "../../core/ctx.js";
-import { save3d, saveSoon } from "../../core/save.js";
 import { CAMS } from "../../core/camera.js";
 import { spawnPerson } from "../../core/people.js";
-import { input, glyph, glyphSet, rumble } from "../../input.js";
+import { input, glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { models, need, live, partyOn, clamp, lerp, rand, pick, smooth, easeOut, backOut, left, fwd, luluSays, npcSays, crime, phoneIn, toast, stat, sfx, dizzyStars, spinStars } from "./common.js";
 import * as T from "./lines.js";
@@ -287,9 +286,8 @@ function finishJack(jk) {
 }
 const S = { hinted: false };
 export function bailHint() {
-    if (input.device === "touch") return "✋ BAIL";
-    if (input.device === "gamepad") return `hold ${glyph("camera")}`;
-    return `${glyph("interact")} at speed`;
+    if (input.device === "touch") return "🤸 BAIL";
+    return glyph("bail");          // hold △ / Y / X · hold E (features/foot/exit.js)
 }
 let famT = -1;
 function familyText() {
@@ -506,43 +504,22 @@ function fitCamera() {
 }
 
 // ── 🤸 bailing out ───────────────────────────────────────────────────────
-export function canBail() {
+/** min: the speed (m/s) above which she may dive — 3 (foot/exit.js passes -1 while she's chased: the dive at any speed). */
+export function canBail(min = 3) {
     if (!(live() || partyOn() || force.bail) || !ctx.foot || !ctx.foot.start || ctx.foot.active || ctx.state !== "playing") return false;
     const G = ctx.G;
     if (G.arrived || G.hearts <= 0 || J.active || (ctx.phone && ctx.phone.talking)) return false;
     if (ctx.roadevents && ctx.roadevents.vehicle) return false;    // the steamroller has its own exit
-    return ctx.car.speed > 3;
+    return ctx.car.speed > min;
 }
-const hold = { t: 0, armed: false, mode: 0 };
-function padTriangle() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const p = pads && (pads[input.padIndex] || pads[0]);
-    return !!(p && p.buttons && p.buttons[3] && (p.buttons[3].pressed || p.buttons[3].value > 0.5));
-}
-hook("update", (dt, P, controlsOn) => {
+hook("update", (dt) => {
     fitCamera();
     if (famT >= 0 && ctx.state === "playing") {
         famT -= dt;
         if (famT < 0) { famT = -2; const m = pick(T.FAMILY_TEXTS); try { ctx.phone.text({ from: m.from, emoji: m.emoji, msg: m.msg, dur: 6 }); } catch (e) { /* no phone */ } }
     }
-    if (ctx.state !== "playing" || !controlsOn) { hold.t = 0; hold.armed = false; return; }
-    const ok = canBail();
-    // △ / Y: a tap is the camera (core already cycled it this frame); HOLD it to bail — and put the camera back
-    if (P.camera && input.device === "gamepad" && padTriangle()) {
-        hold.armed = true; hold.t = 0;
-        hold.mode = ctx.cam ? (ctx.cam.mode + CAMS.length - 1) % CAMS.length : 0;
-    }
-    if (hold.armed && padTriangle()) {
-        hold.t += dt;
-        if (hold.t >= 0.42) {
-            hold.armed = false;
-            if (ok) { if (ctx.cam) { ctx.cam.state.mode = hold.mode; save3d.cam = hold.mode; saveSoon(); } bail(); return; }
-        }
-    } else { hold.armed = false; hold.t = 0; }
-    if (!ok) return;
-    // keyboard: E itself (not Enter) at speed — slower than that, E belongs to pull-over / get-out
-    if ((P.interact && input.interactHeld && input.device === "keyboard" && ctx.car.speed > 13) || P.bail) bail();
-
+    // (hold △ / Y, hold E, E at highway speed, the touch button: foot's ONE way out of the car — features/foot/exit.js —
+    //  calls bail() above 3 m/s and gets her out by the door below it; ci/exit-car)
 });
 
 /** Dive out of the moving car. Returns true if she's out. */
@@ -698,9 +675,7 @@ function coastAi(vx0, vz0) {
     };
 }
 
-// glyphs for the button guide / prompts: "bail" (△ hold on a pad)
-glyphSet("ps").bail = "hold △"; glyphSet("xbox").bail = "hold Y"; glyphSet("nintendo").bail = "hold X";
-glyphSet("keyboard").bail = "E (moving)"; glyphSet("touch").bail = "✋ BAIL";
+// (the "bail" glyphs — hold △ / Y / X · hold E · 🚪 GET OUT — are foot's: features/foot/exit.js)
 
 on("title", () => { J.active = null; famT = -1; S.hinted = false; });
 on("run:start", () => { famT = -1; });

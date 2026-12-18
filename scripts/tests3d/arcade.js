@@ -48,7 +48,7 @@ module.exports = {
     await t.frames(10);
     await t.shot("room");
     const calls = await g(`(() => { const rt = __interiors.room, skip = new Set([rt.lulu.obj, ...rt.people.map(q => q.p.obj)]); let n = 0; const walk = o => { if (skip.has(o) || !o.visible) return; if (o.isMesh || o.isSprite) n++; for (const c of o.children) walk(c); }; walk(rt.set.scene); return n; })()`);
-    t.check(`perf: the room is ≤ 45 draws without the people (${calls})`, calls <= 45, String(calls));
+    t.check(`perf: the room (every machine of all three stages) is ≤ 50 draws without the people (${calls})`, calls <= 50, String(calls));
     t.check("every attract screen is ONE mesh (the atlas)", await g(`${D}.V.atlas.mesh && ${D}.V.atlas.cells.length >= 12`));
     t.check("the machines: 4 rollers, 2 claws, 2 hoops, 2 bop tables, 4 video cabinets", await g(`(() => { const ids = Object.keys(${D}.V.cabs); const n = p => ids.filter(i => i.startsWith(p)).length; return n("roller") === 4 && n("claw") === 2 && n("hoops") === 2 && n("bop") === 2 && n("video") === 4; })()`));
     t.check("Dovid at the counter, Bubbe by her machine, players at the machines", await g(`!!__interiors.room.byId.dovid && !!__interiors.room.byId.bubbe && Object.keys(${D}.V.people).length >= 4`));
@@ -105,6 +105,7 @@ module.exports = {
       await t.until(`__lulu3d.ctx.arcade.debug.V.cabs.roller1.idle`, "the balls land", 20000);
       await t.page.keyboard.press("Backspace");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "stepped away: the game ends", 40000);
+      await t.frames(3); t.check("stepped away from the machine: she's back in the picture", await g(`__interiors.room.lulu.obj.visible`));
       t.check("stepping away ends the game: it still pays for the score so far (≥ 1 ticket)", await g(`${D}.S.loose`) >= l1 + 1);
     }
 
@@ -142,6 +143,7 @@ module.exports = {
       const at = await steer("claw0", target.x, target.z);
       t.check(`the arrows steer the claw over the plush (${Math.hypot(at.x - target.x, at.z - target.z).toFixed(3)} m off)`, Math.hypot(at.x - target.x, at.z - target.z) < 0.03);
       await t.shot("claw");
+      { const v = await g(`JSON.stringify(${D}.viewCheck())`); t.check(`at the claw her head doesn't cover the glass: the camera is her eyes (${v})`, /"herCovers":false/.test(v) && /"herShown":false/.test(v)); }
       const p0 = await g(`JSON.stringify(${D}.S.plush)`);
       await t.page.keyboard.press("Space");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "the claw comes back", 30000);
@@ -203,12 +205,15 @@ module.exports = {
     await t.frames(20);
     await t.click(/Pick a prize/); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/Pick a prize/);
     if (await t.until(`!!__interiors.room.mode && __lulu3d.ctx.arcade.debug.V.wall.frame.visible`, "pointing at the wall", 20000)) {
+      await t.until(`!__interiors.room.byId.dovid.goal`, "Dovid steps aside", 15000);
       await t.frames(20);
       await t.shot("prizes");
       // walk the pointer to the poster (shelf 0, first): down + left a few times
       for (let i = 0; i < 4; i++) { await t.page.keyboard.press("ArrowDown"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowRight"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowLeft"); await t.frames(3); }
+      await t.until(`(v => v.behindDovid === 0 && v.onScreen === v.prizes)(__lulu3d.ctx.arcade.debug.viewCheck())`, "the wall in view", 15000);
+      { const v = JSON.parse(await g(`JSON.stringify(${D}.viewCheck())`)); t.check(`the prize wall: every prize + tag on screen, none behind Dovid (${JSON.stringify(v)})`, v.onScreen === v.prizes && v.prizes >= 20 && v.behindDovid === 0); }
       const pointed = await g(`(() => { const f = ${D}.V.wall.frame.position; return JSON.stringify([f.y.toFixed(2), f.z.toFixed(2)]); })()`);
       await t.page.keyboard.press("Enter"); await t.frames(4);
       t.check("the first press only asks (no tickets gone yet)", await g(`${D}.S.tickets`) === tk1);

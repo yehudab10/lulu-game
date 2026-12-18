@@ -6,12 +6,22 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
 import { Kit } from "../decor/props.js";
-import { PRIZES } from "./data.js";
+import { PRIZES, TOP_SHELF, SEASONAL } from "./data.js";
 import { txt } from "./kit.js";
 
 /** Where the wall is (room metres): the left wall, the shelves facing +x. */
 export const WALL = { x: -7.05, z0: 1.7, dz: 1.02, ys: [0.92, 1.42, 1.92, 2.42], depth: 0.46 };
+/** The counter's own row (shelf 4): this season's specials, then THE TOP SHELF in its glass case at the end. */
+export const COUNTER_ROW = { x: -5.5, y: 1.05, z0: 1.75, dz: 0.72, top: 5.75 };
+/** Every prize on offer today: the wall's 20 + the season's + the top shelf. (date: the world's) */
+export function allPrizes(date = (ctx.worldDate ? ctx.worldDate() : new Date())) {
+    let day = null; try { day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; } catch (e) { /* */ }
+    const extra = SEASONAL.filter(p => { try { return p.when(date, day); } catch (e) { return false; } }).map(p => Object.assign({ shelf: 4, seasonal: true }, p));
+    return PRIZES.concat(extra, [Object.assign({ shelf: 4, top: true }, TOP_SHELF)]);
+}
+let ROW4 = [];
 export function prizeSpot(p) {
+    if (p.shelf === 4) { if (p.top) return { x: COUNTER_ROW.x, y: COUNTER_ROW.y, z: COUNTER_ROW.top, counter: true }; const i = Math.max(0, ROW4.findIndex(q => q.id === p.id)); return { x: COUNTER_ROW.x, y: COUNTER_ROW.y, z: COUNTER_ROW.z0 + i * COUNTER_ROW.dz, counter: true }; }
     const row = PRIZES.filter(q => q.shelf === p.shelf), i = row.indexOf(p);
     return { x: WALL.x, y: WALL.ys[p.shelf], z: WALL.z0 + i * WALL.dz };
 }
@@ -44,6 +54,16 @@ const LOOK = {
     gumball(k, x, y, z) { k.box(0.16, 0.06, 0.16, "#C62828", x, y + 0.03, z); k.cyl(0.05, 0.07, 0.14, "#C62828", x, y + 0.13, z, {}, 10); k.ball(0.13, "#E1F5FE", x, y + 0.32, z, { m: "glass" }, 14); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.07 * Math.sqrt(i / 14); k.ball(0.025, ["#FF4F9A", "#FFE14F", "#6FE3FF", "#7CFF6B", "#FF9F1C"][i % 5], x + Math.cos(a) * r, y + 0.25 + (i % 4) * 0.035, z + Math.sin(a) * r, {}, 6); } k.cyl(0.03, 0.03, 0.03, "#E8B923", x, y + 0.46, z, { m: "shiny" }, 8); k.box(0.03, 0.04, 0.04, "#E8B923", x + 0.07, y + 0.14, z, { m: "shiny" }); },
     bag(k, x, y, z) { k.box(0.14, 0.3, 0.24, "#6FE3FF", x, y + 0.16, z); k.box(0.15, 0.1, 0.2, "#00ACC1", x + 0.02, y + 0.1, z); k.box(0.16, 0.012, 0.012, "#C9CED6", x, y + 0.34, z, { m: "shiny" }); for (const s of [-1, 0, 1]) k.box(0.012, 0.08, 0.012, "#C9CED6", x + 0.07, y + 0.3, z + s * 0.04, { m: "shiny", rz: s * 0.3 }); k.ball(0.03, "#7CB342", x + 0.08, y + 0.22, z, {}, 6); },
     joystick(k, x, y, z) { k.box(0.03, 0.42, 0.42, "#1A1033", x - 0.12, y + 0.24, z); k.box(0.035, 0.03, 0.03, "#FF4F9A", x - 0.1, y + 0.16, z, { m: "glow" }); k.box(0.035, 0.18, 0.025, "#FF4F9A", x - 0.1, y + 0.26, z, { m: "glow", rx: 0.3 }); k.ball(0.045, "#FF4F9A", x - 0.1, y + 0.36, z + 0.03, { m: "glow" }, 8); for (const s of [-1, 1]) k.ball(0.03, s < 0 ? "#6FE3FF" : "#FFE14F", x - 0.1, y + 0.12, z + s * 0.12, { m: "glow" }, 8); },
+    minicab(k, x, y, z) {
+        k.box(0.2, 0.42, 0.22, "#3A0D3A", x, y + 0.21, z); k.box(0.012, 0.24, 0.14, "#12051C", x + 0.105, y + 0.27, z);
+        for (let r = 0; r < 5; r++) k.box(0.014, 0.03, 0.03 * (r % 2 ? 2 : 3), r === 4 ? "#FFE14F" : "#FF4F9A", x + 0.11, y + 0.18 + r * 0.04, z, { m: "glow" });
+        k.box(0.08, 0.03, 0.18, "#24123F", x + 0.12, y + 0.12, z); k.cyl(0.02, 0.02, 0.02, "#E53935", x + 0.13, y + 0.14, z, {}, 10);
+        k.box(0.22, 0.03, 0.24, "#FFE14F", x, y + 0.43, z, { m: "glow" });
+    },
+    snowman(k, x, y, z) { k.ball(0.09, "#FAFAFA", x, y + 0.09, z); k.ball(0.065, "#FAFAFA", x, y + 0.22, z); k.cone(0.015, 0.05, "#FF9800", x + 0.07, y + 0.22, z, { rz: -Math.PI / 2 }, 6); k.box(0.02, 0.02, 0.13, "#E53935", x, y + 0.165, z); for (const s of [-1, 1]) k.ball(0.009, "#111", x + 0.055, y + 0.245, z + s * 0.022, {}, 4); },
+    crown(k, x, y, z) { k.cyl(0.09, 0.09, 0.06, "#E8B923", x, y + 0.05, z, { m: "shiny" }, 16); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; k.cone(0.02, 0.06, "#E8B923", x + Math.cos(a) * 0.08, y + 0.11, z + Math.sin(a) * 0.08, { m: "shiny" }, 4); k.ball(0.012, ["#E53935", "#29B6F6", "#7CFF6B"][i % 3], x + Math.cos(a) * 0.09, y + 0.05, z + Math.sin(a) * 0.09, { m: "glow" }, 6); } },
+    scarf(k, x, y, z) { k.torus(0.07, 0.025, "#FAFAFA", x, y + 0.08, z, { ry: Math.PI / 2 }, Math.PI * 2, 14); for (let i = 0; i < 3; i++) k.box(0.02, 0.02, 0.15, "#E53935", x + 0.02, y + 0.06 + i * 0.03, z); },
+    beachball(k, x, y, z) { k.cyl(0.11, 0.11, 0.26, "#29B6F6", x, y + 0.11, z, { rx: Math.PI / 2 }, 16); for (let i = 0; i < 4; i++) k.box(0.225, 0.04, 0.02, ["#FFE14F", "#FF4F9A", "#FFFFFF", "#7CFF6B"][i], x, y + 0.03 + i * 0.05, z + 0.13); },
     jacket(k, x, y, z) { k.box(0.05, 0.44, 0.34, "#7B1FA2", x - 0.04, y + 0.24, z); for (const s of [-1, 1]) { k.box(0.05, 0.4, 0.09, "#FFE14F", x - 0.04, y + 0.24, z + s * 0.21, { rx: s * 0.25 }); k.box(0.055, 0.03, 0.09, "#FFFFFF", x - 0.03, y + 0.06, z + s * 0.23); } k.box(0.055, 0.42, 0.01, "#FFE14F", x - 0.02, y + 0.24, z); k.box(0.056, 0.1, 0.1, "#FF4F9A", x - 0.015, y + 0.32, z - 0.09, { m: "glow" }); },
 };
 
@@ -52,19 +72,26 @@ export function buildWall(rt, K) {
     const zEnd = WALL.z0 + 4 * WALL.dz;
     for (const y of WALL.ys) { K.box(WALL.depth, 0.04, zEnd - WALL.z0 + 0.9, "#5D4037", WALL.x - 0.02, y - 0.02, (WALL.z0 + zEnd) / 2); K.box(0.02, 0.03, zEnd - WALL.z0 + 0.9, "#FF4F9A", WALL.x + WALL.depth / 2 - 0.02, y - 0.03, (WALL.z0 + zEnd) / 2, { emissive: true }); }
     K.box(0.1, 2.0, zEnd - WALL.z0 + 1.1, "#2B1B3A", WALL.x - WALL.depth / 2 - 0.06, 1.75, (WALL.z0 + zEnd) / 2);
+    const LIST = allPrizes();
+    ROW4 = LIST.filter(p => p.shelf === 4 && !p.top);
+    // the top shelf's glass case on the counter's end (+ the season's specials stand along the counter)
+    K.box(0.5, 0.6, 0.5, "#CFE8F2", COUNTER_ROW.x, COUNTER_ROW.y + 0.3, COUNTER_ROW.top, { glass: true });
+    K.box(0.52, 0.04, 0.52, "#FFE14F", COUNTER_ROW.x, COUNTER_ROW.y + 0.61, COUNTER_ROW.top, { emissive: true });
     const k = new Kit();
-    for (const p of PRIZES) { const s = prizeSpot(p); try { (LOOK[p.look] || LOOK.poster)(k, s.x, s.y, s.z); } catch (e) { console.error("[arcade] prize look", p.id, e); } }
+    for (const p of LIST) { const s = prizeSpot(p); try { (LOOK[p.look] || LOOK.poster)(k, s.x, s.y, s.z); } catch (e) { console.error("[arcade] prize look", p.id, e); } }
     const wall = k.build("ArcadePrizes");
     rt.add(wall);
     // the price tags: one canvas, one merged mesh (redrawn when one is bought)
-    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 256;
+    const ROWS = Math.ceil(LIST.length / 5);
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 64 * ROWS;
     const g = cv.getContext("2d"), tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const quads = [];
-    PRIZES.forEach((p, i) => {
+    LIST.forEach((p, i) => {
         const s = prizeSpot(p), geo = new THREE.PlaneGeometry(0.4, 0.1), uv = geo.attributes.uv;
-        const u0 = (i % 5) / 5, v1 = 1 - Math.floor(i / 5) / 4, u1 = u0 + 0.2, v0 = v1 - 0.25;
+        const u0 = (i % 5) / 5, v1 = 1 - Math.floor(i / 5) / ROWS, u1 = u0 + 0.2, v0 = v1 - 1 / ROWS;
         uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
-        geo.rotateY(Math.PI / 2); geo.translate(WALL.x + WALL.depth / 2 + 0.005, s.y - 0.075, s.z);
+        geo.rotateY(Math.PI / 2);
+        if (s.counter) geo.translate(s.x + 0.33, s.y - 0.06, s.z); else geo.translate(WALL.x + WALL.depth / 2 + 0.005, s.y - 0.075, s.z);
         quads.push(geo);
     });
     const tags = new THREE.Mesh(rt.own(mergeGeometries(quads, false)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
@@ -77,10 +104,10 @@ export function buildWall(rt, K) {
     const frame = new THREE.Mesh(rt.own(mergeGeometries(fg, false)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFE14F", toneMapped: false })));
     frame.visible = false; frame.name = "arcade_pointer"; rt.add(frame);
     const W = {
-        wall, tags, frame, tex,
+        wall, tags, frame, tex, list: LIST,
         drawTags(state) {
             g.clearRect(0, 0, cv.width, cv.height);
-            PRIZES.forEach((p, i) => {
+            LIST.forEach((p, i) => {
                 const x = (i % 5) * 204.8, y = Math.floor(i / 5) * 64, st = state(p);
                 g.fillStyle = st.owned ? "#2E7D32" : st.can ? "#FFF8E1" : "#3A2A4A"; g.fillRect(x + 4, y + 6, 196.8, 52);
                 g.strokeStyle = "#FF9F1C"; g.lineWidth = 3; g.strokeRect(x + 5.5, y + 7.5, 193.8, 49);
@@ -96,7 +123,7 @@ export function buildWall(rt, K) {
             frame.visible = !!p;
             if (!p) return;
             const s = prizeSpot(p);
-            frame.position.set(WALL.x + WALL.depth / 2 + 0.01, s.y, s.z);
+            frame.position.set(s.counter ? s.x + 0.34 : WALL.x + WALL.depth / 2 + 0.01, s.y, s.z);
         },
     };
     return W;
@@ -126,4 +153,4 @@ export function grantPrize(p) {
     } catch (e) { console.error("[arcade] prize", p.id, e); }
     return false;
 }
-export { LOOK };
+export { LOOK, ROW4 };
