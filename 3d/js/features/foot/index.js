@@ -1978,7 +1978,8 @@ const PARKED_REACH = 1.4, PARKED_TOUCH = 0.5, PARKED_ASIDE = 0.92;     // (ASIDE
  * walking into the doorway: within ±WALKIN.w of the door's middle, past n (metres from the spot toward the door —
  * the town's door spots stand 2.6 m out; default WALKIN.n) and pushing the stick at the door for WALKIN.push s. The room
  * was built while she walked up (warm() from ~24 m); not ready yet → the handle rattles, never a black screen. ✋ still
- * works there too; a door with a choice (a stranger's house…) has no walkIn.
+ * works there too; a door with a choice (a stranger's house…) has no walkIn. `walkIn` may be a getter (null while the place
+ * is shut) and may carry `at()` → the doorway's frame {x, z, ux, uz, nx, nz} when the spot's own pos() has none.
  */
 const WALKIN = { w: 1.15, n: -0.9, push: 0.18, rattle: 1.2 };
 function walkIn(dt) {
@@ -1989,17 +1990,18 @@ function walkIn(dt) {
     const wx = fx * -my - fz * mx, wz = fz * -my + fx * mx, wl = Math.hypot(wx, wz) || 1;
     const p = F.pos;
     for (const sp of spotList) {
-        if (!sp.walkIn) continue;
+        const wi = sp.walkIn;                 // (may be a getter: read once)
+        if (!wi) continue;
         let at = null;
-        try { at = sp.pos ? sp.pos() : sp; } catch (e) { continue; }
+        try { at = sp.pos ? sp.pos() : sp; if (at && wi.at) at = wi.at(); } catch (e) { continue; }      // (walkIn.at: the doorway's own frame, for a spot whose pos() slides with her)
         if (!at || at.nx == null) continue;
         const dx = p.x - at.x, dz = p.z - at.z, u = dx * at.ux + dz * at.uz, n = dx * at.nx + dz * at.nz;
-        if (Math.abs(u) > WALKIN.w || n > (sp.walkIn.n != null ? sp.walkIn.n : WALKIN.n) || n < -4.5) continue;
+        if (Math.abs(u) > WALKIN.w || n > (wi.n != null ? wi.n : WALKIN.n) || n < -4.5) continue;
         if (-(wx * at.nx + wz * at.nz) / wl < 0.6) continue;           // (pushing AT the door, not along the wall)
         if (F.pushSp !== sp) { F.pushSp = sp; F.pushT = 0; }
         F.pushT += dt;
         if (F.pushT < WALKIN.push) return;
-        const wid = typeof sp.walkIn.id === "function" ? sp.walkIn.id() : sp.walkIn.id, reg = ctx.interiors && ctx.interiors[wid];
+        const wid = typeof wi.id === "function" ? wi.id() : wi.id, reg = ctx.interiors && ctx.interiors[wid];
         if (reg && reg.ready && !reg.ready()) {
             if (reg.warm) reg.warm();
             if (ctx.time > (F.rattleT || 0)) { F.rattleT = ctx.time + WALKIN.rattle; A.sfxCloseCall(-4); rumble(0.15, 0.1, 60); bubble(F.lulu.obj, pick(["*rattle rattle* — one sec…", "It's stuck. Hold on…", "*jiggles the handle*"]), 1.1); }
