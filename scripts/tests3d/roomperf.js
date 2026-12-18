@@ -80,8 +80,11 @@ module.exports = {
     }
     // (something loads lazily ONCE — a prop, a shader — in round 2, 3 or 4 depending on timing; a leak grows EVERY round)
     const steps = [2, 3, 4].map(r => ({ r, g: memAt[r + 1].geos - memAt[r].geos, x: memAt[r + 1].tex - memAt[r].tex, p: memAt[r + 1].progs - memAt[r].progs }));
-    const grew = steps.filter(d => d.g > 3 || d.x > 1 || d.p > 1);
-    t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow)`, grew.length <= 1);
+    // (programs: ≤ 2 steps — core/warm.js compiles a material in the state it is ADDED in, and a few change state before
+    //  they are drawn (a see-through wall's side, a hook set a frame later): that variant can land a round before the lazy
+    //  load's; still bounded — a leak grows every round; ci/perf-nolag)
+    const grew = steps.filter(d => d.g > 3 || d.x > 1), grewP = steps.filter(d => d.p > 1);
+    t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow, programs ≤ 2)`, grew.length <= 1 && grewP.length <= 2);
 
     const fb = await g(`ctx.lulu && ctx.lulu.npc ? ctx.lulu.npc.fallback : 0`);
     t.check(`no room's people fell back to the per-part figures after 20 visits (${fb})`, fb === 0);
