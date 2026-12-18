@@ -50,7 +50,7 @@ body.arcade-play #arcArrows.on { display: block; }
 #arcArrows i { position: absolute; font: 900 44px var(--font); font-style: normal; color: rgba(255,255,255,.5); text-shadow: 0 0 10px #FF4F9A; }
 #arcArrows .l { left: 18px; top: 50%; transform: translateY(-50%); } #arcArrows .r { right: 110px; top: 50%; transform: translateY(-50%); }
 #arcArrows .u { left: 50%; top: 22%; transform: translateX(-50%); } #arcArrows .d { left: 50%; bottom: 14px; transform: translateX(-50%); }
-@media (max-width: 520px) { #arcBoard { max-width: calc(100vw - 24px); top: calc(60px + env(safe-area-inset-top, 0px)); } #arcBoard .cell b { font-size: 20px; } #arcBoard .cell { min-width: 44px; padding: 2px 7px; } #arcBoard .how { font-size: 13px; } }
+@media (max-width: 520px) { #arcBoard { max-width: calc(100vw - 24px); top: calc(60px + env(safe-area-inset-top, 0px)); } #arcBoard .cell b { font-size: 20px; } #arcBoard .cell { min-width: 44px; padding: 2px 7px; } #arcBoard .how { font-size: 13px; white-space: normal; text-align: center; border-radius: 14px; line-height: 1.25; } }
 `);
 
 const B = { el: null, row: null, how: null, key: "", howKey: "", howT: 0, on: false, pop: null, end: null, endT: 0, playing: () => false, trading: () => false };

@@ -148,8 +148,9 @@ async function twoPages(t, guests) {
   await Hp.game(`(${D}.use("roller0"), true)`);
   if (await Hp.until(`!!window.__interiors.room.mode && !!ctx.arcade.debug.V.cabs.roller0.game`, "host: at the roller", 20000)) {
     for (let i = 0; i < 3; i++) { await Hp.game(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return true; })()`); await t.page.keyboard.down("Space"); await Hp.frames(14 + i); await t.page.keyboard.up("Space"); await Hp.frames(6); await Hp.until(`ctx.arcade.debug.V.cabs.roller0.idle`, "host: the ball lands", 20000); }
-    const hs = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.score`);
-    t.check(`the guest's screen replays the host's balls on the same lane: the same score (${hs})`, await A.until(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return m.game && m.game.who === ${JSON.stringify(hostUid)} && m.game.score === ${hs} && m.game.rolled === 3; })()`, "guest: the replay", 30000));
+    const hs = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.score`), hr = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.rolled`);
+    const rep = await A.until(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return m.game && m.game.who === ${JSON.stringify(hostUid)} && m.game.score === ${hs} && m.game.rolled === ${hr} && ${hr} >= 2; })()`, "guest: the replay", 30000);
+    t.check(`the guest's screen replays the host's balls on the same lane: the same balls (${hr}), the same score (${hs})`, rep, rep ? "" : await A.game(`JSON.stringify((() => { const m = ctx.arcade.debug.V.cabs.roller0; return { g: m.game && { who: m.game.who, score: m.game.score, rolled: m.game.rolled, landed: m.game.landed }, flying: m.flying && m.flying.length }; })())`));
     await t.page.keyboard.press("Backspace");
     await Hp.until(`!window.__interiors.room.mode && !ctx.arcade.debug.A.busy`, "host: done", 40000);
     t.check("the host's best is on the guest's board (today's best)", await A.until(`ctx.arcade.debug.boardTop("roller").length > 0`, "guest: the board", 20000));

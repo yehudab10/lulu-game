@@ -42,7 +42,15 @@ module.exports = {
     const card = () => g(`${D}.S.tickets`);
     const shown = () => t.L(`["#slot-right", "#arcBoard", "#arcEnd"].map(q => { const e = document.querySelector(q); return e ? e.textContent : ""; }).join(" ").replace(/\\s+/g, " ")`);
     /** hold-and-let-go: a finger down at (x, y), slide dx, held `f` frames, lifted */
-    const holdThrow = async (x, y, dx) => { await press(x, y); await finger("touchMove", [[x + dx, y]]); for (let i = 0; i < 60 && !await t.L(`!!document.querySelector("#arcPow.on .f.in")`); i++) await t.frames(1); await lift(); };
+    // (a player watches the bar and lets go on the green: the finger lifts IN the page on the very frame the bar turns green
+    //  — a round trip from here lands frames late — then the real touch ends; its pointerup finds nothing held)
+    await t.L(`(window.addEventListener("pointerdown", e => { window.__pid = e.pointerId; }, { capture: true }), 0)`);
+    const holdThrow = async (x, y, dx) => {
+      await press(x, y); await finger("touchMove", [[x + dx, y]]);
+      await t.until(`(() => { if (!document.querySelector("#arcPow.on")) return true; if (!document.querySelector("#arcPow.on .f.in")) return false; window.dispatchEvent(new PointerEvent("pointerup", { pointerId: window.__pid, pointerType: "touch", bubbles: true })); return true; })()`, "let go on the green", 8000);
+      await lift(); await t.frames(2);
+      if (process.env.AT_DBG) console.log("THROW", await g(`JSON.stringify(${D}.V.cabs.hoops0.flying.map(f => [f.r.made, +f.r.miss.toFixed(3)]))`));
+    };
 
     await g(`(${D}.A.force.open = true, true)`);
     await g(`ctx.arcade.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`);
@@ -74,6 +82,7 @@ module.exports = {
         await play();
         if (await mode()) { const ok = await tapEl("#tx_arcAway"); out.tappedAway = ok; }
         await t.until(`!__interiors.room.mode`, `${label}: done`, 90000);
+        if (id === "roller0" || id === "hoops0") { await t.frames(8); await t.shot(`${id}-end-side`); }
         await t.until(`!__lulu3d.ctx.arcade.debug.A.busy`, `${label}: paid`, 30000);
         await t.frames(10);
         out.after = await card(); out.before = before; out.loose = await g(`${D}.S.loose`);
@@ -102,7 +111,7 @@ module.exports = {
     report(await machine("hoops0", "Nothing But Nosh", async () => {
       for (let i = 0; i < 70 && await mode(); i++) { const x = i % 2 ? Wd * 0.2 : Wd * 0.6; if (i === 3) { await press(x, Hd * 0.6); await t.frames(4); await t.shot("hoops0-aim-side"); await lift(); await t.frames(20); continue; } await holdThrow(x, Hd * 0.6, 0); await t.frames(20); }
     }));
-    if (!ONLY.length || ONLY.includes("hoops0")) { const b = await g(`${D}.S.best.hoops | 0`); t.check(`hoops by touch: let go on the green of the power bar → baskets (${b} points)`, b >= 2);
+    if (!ONLY.length || ONLY.includes("hoops0")) { const b = await g(`${D}.S.best.hoops | 0`); t.check(`hoops by touch: let go on the green of the power bar → baskets (${b} points)`, b >= 10);
       t.check("the power bar's green band is honest: a release anywhere in it, aimed at the hoop, is a basket", await t.L(`import("./js/features/arcade/rules.js").then(R => { for (let p = 0.44; p <= 0.57; p += 0.005) if (!R.hoopShot({ aim: 0, p }, 0).made) return false; return !R.hoopShot({ aim: 0, p: 0.3 }, 0).made && !R.hoopShot({ aim: 0, p: 0.7 }, 0).made; })`)); }
     // 🦾 the claw: drag on the LEFT half, tap to drop
     report(await machine("claw0", "Kvetch-a-Claw", async () => {
