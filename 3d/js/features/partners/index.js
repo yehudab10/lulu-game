@@ -24,7 +24,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { input, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import "./missions.js";
-import { cover as lookoutCover, myLookout, lookoutDebug } from "./lookout.js";     // 👀 the lookout (ci/crime-friends)          // 👯 › Missions: the crimes for two as invitations (ctx.group.invitable)
+import { cover as lookoutCover, myLookout, lookoutDebug, shareOut } from "./lookout.js";     // 👀 the lookout (ci/crime-friends)          // 👯 › Missions: the crimes for two as invitations (ctx.group.invitable)
 
 const TM = ctx.TEST ? 3 : 1;
 export const PAY = {
@@ -221,6 +221,8 @@ ctx.partners = {
     get peelOk() { return peelOk(); },
     /** 👀 crime/common.js footCrime, when a cop would have seen it: her lookout spots him first? → the lookout's name | "". */
     cover: kind => lookoutCover(kind),
+    /** 💰 crime/common.js payCapped: hold her lookout's cut of a pay of k (out of it, never on top). → coins held */
+    shareOut: (kind, k) => shareOut(kind, k),
     /** 👀 a friend keeping watch for me right now: { uid } | null. */
     lookout: () => { const L = myLookout(); return L ? { uid: L.uid } : null; },
     debug: { S, R, lookout: lookoutDebug, offence: c => myOffence(c), flag: key => { const p = myPos(); R.flag = { key, t: now() }; shout("pzf", key, Math.round(p.x * 10), Math.round(p.z * 10)); return true; },

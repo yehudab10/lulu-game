@@ -3188,8 +3188,16 @@ back"); crime/common.js `footCrime` asks `ctx.partners.cover(kind)` before the �
 lookout spots the cop first ("🫢 Psst — COP!" over the lookout on both screens: `d.x.cm` 5) and it doesn't count. IN THE
 CHASE: her chase starts (her `d.x.pz` flags) while the lookout is on foot within `r` → the lookout's OWN foot chase on that screen, charge
 KEEPING LOOKOUT (registered here), and both screens ask `crew.partners` — the crew pairs them anyway through "two chases
-close together", which an old host runs too. Opt-in only (a friend's `lk` can only soften HER risk); no coins; old copies
-ignore `lk` / `cm` / `cf`. Events `partners:lookout` {uid, on}, `partners:lookoutCover`, `partners:lookoutChase`; stat
+close together", which an old host runs too. Opt-in only (a friend's `lk` can only soften HER risk); old copies
+ignore `lk` / `cm` / `cf`. **💰 The lookout's cut (2026-12-18; the owner via the coordinator: "a small share"):** when one of
+HER own crimes pays (crime/common.js `payCapped`, the kinds in `SHARE_CAP`: cart, jaywalk, park, tags, herring, air,
+porch:keep, monte:shill — never a report or corruption money) with a lookout at his post ≥ `LOOK.postSec` 8, `LOOK.cut`
+20 % (floored) is HELD out of her pay (her ledger counts it all — her cap) and offered: party broadcasts `pzlo` [id,
+lookout, kind, n] → the lookout's screen answers `pzla` [id, her, can] (what fits under HIS own daily cap for that kind,
+≤ ⌈cap × 20 %⌉; nothing credited yet) → she sends `pzlg` [id, lookout, give] and keeps n − give → he credits give on his own
+ledger (`ctx.crime.share.take`). Each sent 3×, every handler ignores a repeat; no answer within `waitMs` (an old copy, a
+lost message) → it all comes back to her (`share.back`); a lost `pzlg` → he gets nothing. Her wallet + his never exceed
+her unshared pay. A bubble says it on both screens (+ his objective line "· +N your cut"); no pop-up. Events `partners:lookout` {uid, on}, `partners:lookoutCover`, `partners:lookoutChase`; stat
 `lookouts`. Test `crimefriends`.
 
 **Town crimes with friends around (crime/show.js, ci/crimefix):** crime's `live()` also runs in a 🎉 party's Road Trip /
