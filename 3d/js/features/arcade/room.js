@@ -21,6 +21,10 @@ import { Hockey, hockeyShared } from "./hockey.js";
 import { Racer } from "./racer.js";
 import { Dance, danceShared } from "./dance.js";
 import { HOCKEY } from "./rules2.js";
+import { Stacker } from "./stacker.js";
+import { Squirt, squirtShared } from "./squirt.js";
+import { Pinball } from "./pinball.js";
+import { PIN } from "./rules3.js";
 import { Tickets } from "./tickets.js";
 import { buildWall, WALL } from "./prizes.js";
 import { NAME, VIDEO, STAFF, PLAYERS, GAMES } from "./data.js";
@@ -110,6 +114,10 @@ function build(rt) {
     const colL = (id, c, lx0, lx1, lz0, lz1) => { const a = c.w(lx0, 0, lz0), b = c.w(lx1, 0, lz1); col(id, a.x, b.x, a.z, b.z); };
     { const c = cabinet("race0", -6.25, -1.45, Math.PI / 2, { game: "race" }); const m = new Racer(rt, c, K, atlas, 0, {}); add(c, m); colL(c.id + "screen", c, -1.0, 1.0, -1.2, -0.62); colL(c.id + "seats", c, -0.72, 0.72, -0.3, 0.05); }
     { const c = cabinet("dance0", -1.0, 5.55, Math.PI, { game: "dance" }); const m = new Dance(rt, c, K, atlas, 0, danceShared(rt, 1)); add(c, m); colL(c.id, c, -1.2, 1.2, -1.55, -1.0); }
+    // ── stage 3: the tower on the right wall, the seltzer race by the front wall, the pinball table in the middle ──
+    { const c = cabinet("stacker0", 6.85, -0.75, -Math.PI / 2, { game: "stacker" }); const m = new Stacker(rt, c, K, atlas, 0, {}); add(c, m); colL(c.id, c, -0.47, 0.47, -0.7, 0.2); }
+    { const c = cabinet("squirt0", 1.6, 6.15, Math.PI, { game: "squirt" }); const m = new Squirt(rt, c, K, atlas, 0, squirtShared(rt, 1)); add(c, m); colL(c.id, c, -1.4, 1.4, -0.85, 0.12); }
+    { const c = cabinet("pinball0", 3.9, 2.0, 0, { game: "pinball" }); const m = new Pinball(rt, c, K, atlas, 0, {}); add(c, m); colL(c.id, c, -PIN.W - 0.08, PIN.W + 0.08, -PIN.L - 0.25, 0.02); }
     // the house's upright video cabinets (their attract screens + the kids glued to them)
     VIDEO.forEach((v, k) => {
         const c = cabinet(v.id, 3.35 + k * 0.92, -7.9, 0, { game: "video" });
@@ -169,7 +177,21 @@ function build(rt) {
         const pr = rt.person(pl.id, pl.key, { x: s.x, z: s.z, ry: s.ry }, { name: pl.name, colors: pl.colors, faceLulu: false, post: playPose(c.cab.game) });
         V.people[pl.at] = pr;
     }
-    K.finish();
+    const kitMeshes = K.finish();
+    // (the jackpot's show recolours the whole room's neon — one material: the kit's unlit vertex colours × this colour)
+    const neon = kitMeshes.find(m => m.name === "arcade_neon");
+    rt.data.neon = neon ? neon.material.color : null;
+    // 🎂 the party's table (index.js decides if there's a party today): a cake, balloons, a banner
+    rt.data.partyKit = (x, z, P) => {
+        const K2 = kit(rt, "arcade_party");
+        K2.box(1.6, 0.72, 0.8, "#ECEFF1", x, 0.36, z).box(1.66, 0.04, 0.86, "#F48FB1", x, 0.74, z);
+        K2.cyl(0.18, 0.18, 0.16, "#F8BBD0", x, 0.84, z, {}, 18).cyl(0.13, 0.13, 0.08, "#FFFFFF", x, 0.96, z, {}, 18);
+        for (let i = 0; i < P.age; i++) { const a = i / P.age * Math.PI * 2; K2.box(0.012, 0.07, 0.012, "#FFE14F", x + Math.cos(a) * 0.08, 1.04, z + Math.sin(a) * 0.08); K2.box(0.016, 0.02, 0.016, "#FF9800", x + Math.cos(a) * 0.08, 1.085, z + Math.sin(a) * 0.08, { emissive: true }); }
+        ["#E91E63", "#FFC107", "#03A9F4", "#7CFF6B"].forEach((c, i) => { K2.cyl(0.13, 0.13, 0.3, c, x - 0.6 + i * 0.4, 2.0 + (i % 2) * 0.18, z - 0.5, {}, 12); K2.box(0.006, 1.1, 0.006, "#FFFFFF", x - 0.6 + i * 0.4, 1.3 + (i % 2) * 0.18, z - 0.5); });
+        K2.finish();
+        const ban = canvasPlane(rt.set, 1.8, 0.4, (g, w, h) => { g.fillStyle = "#FFF59D"; g.fillRect(0, 0, w, h); txt(g, `HAPPY ${P.age}TH, ${P.name.toUpperCase()}!`, w / 2, h / 2, Math.round(h * 0.5), "#C2185B", { maxW: w * 0.94 }); }, { px: 512 });
+        ban.mesh.position.set(x, 2.45, z - 0.55); rt.add(ban.mesh);
+    };
     rt.def.ceil = CEIL - 0.15;
 }
 function add(c, m) { m.cab = m.cab || c; V.cabs[c.id] = m; V.list.push(m); }

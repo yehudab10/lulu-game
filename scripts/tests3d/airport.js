@@ -222,6 +222,16 @@ module.exports = {
           await t.frames(10);
           const q = await g(`(() => { const p = ctx.foot.pos, q = ctx.airport.debug.local(p.x, p.z); return { f: Math.round(q.f), r: +q.r.toFixed(1) }; })()`);
           t.check("…and back out onto the kerb sidewalk by the door she used", q.r > 190 && q.r < 204 && Math.abs(q.f - door) < 8, JSON.stringify(q));
+          // 🚶‍♀️ the doors are walked straight into — the stick alone, no ✋ (the owner, 2026-12-18)
+          await g(`(() => { const A = ctx.airport.debug, F = ctx.foot.debug.F, G = A.S.G.F, w = G.world(${door}, ${LY.TERM.r0} - 2.2, {}); F.pos.set(w.x, 0.05, w.z); F.vel.set(0, 0, 0); F.phase = "walk";
+            const y = Math.atan2(G.rx, G.rz); F.lulu.obj.rotation.y = y; F.camFree = true; ctx.cam.free.yaw = y; return true; })()`);
+          await t.frames(20);
+          await t.stick(0, -1);
+          let went = false;
+          for (let k = 0; k < 120 && !went; k++) { await t.frames(2); went = await g(`!!ctx.airport.terminal.inside`); }
+          await t.stick(0, 0);
+          t.check("walking into the terminal's doors goes in — no ✋", went);
+          if (went) { await t.frames(20); await g(`(ctx.airport.terminal.debug.room().leave(), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !__lulu3d.ctx.airport.terminal.inside`, "back out of the doors again", 90000); await t.frames(10); }
           await W.reset(t);
         }
       }

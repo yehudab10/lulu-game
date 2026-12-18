@@ -111,10 +111,12 @@ function syncClaims() {
     for (const [sid, what] of CL) if (!want.has(sid) || want.get(sid)[0] !== what) { SF.release(sid); CL.delete(sid); }
     for (const [sid, [what, f, x]] of want) {
         if (CL.get(sid) === what) continue;
-        const spec = what === "mine" ? { get label() { const n = S.car.length && carNear(f) ? Math.min(HANDS, S.car.length) : 0; return n ? `🏪 YOUR SHOP — CARRY ${n} BOX${n === 1 ? "" : "ES"} IN` : "🏪 YOUR SHOP — GO IN"; }, enter: () => goIn(f, "owner") }
+        const spec = what === "mine" ? { get label() { const n = S.car.length && carNear(f) ? Math.min(HANDS, S.car.length) : 0; return n ? `🏪 YOUR SHOP — CARRY ${n} BOX${n === 1 ? "" : "ES"} IN` : "🏪 YOUR SHOP — GO IN"; }, walkIn: { id: "playershop" }, enter: () => goIn(f, "owner") }
             : what === "lease" ? { label: `🪧 FOR LEASE — ${f.address}`, enter: () => { landlord(f); return true; } }
             : x.z ? { label: "🚧 UNDER RENOVATION", enter: () => { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, "Under renovation. The owner hasn't been by in weeks.", 2.6); return true; } }
-            : { get label() { const y = others().find(o => o.id === x.id) || x, nm = (y.shopName || y.name + "'S").toUpperCase(); return y.server && SVR.SV.on ? (y.op === false ? `🔒 ${nm} — CLOSED (back soon)` : `🛍️ SHOP AT ${nm}${y.at ? " — SHE'S IN!" : ""}`) : `👀 LOOK ROUND ${y.name.toUpperCase()}'S SHOP`; }, enter: () => { visitShop(f, others().find(o => o.id === x.id) || x); return true; } };
+            : { get label() { const y = others().find(o => o.id === x.id) || x, nm = (y.shopName || y.name + "'S").toUpperCase(); return y.server && SVR.SV.on ? (y.op === false ? `🔒 ${nm} — CLOSED (back soon)` : `🛍️ SHOP AT ${nm}${y.at ? " — SHE'S IN!" : ""}`) : `👀 LOOK ROUND ${y.name.toUpperCase()}'S SHOP`; },
+                get walkIn() { const y = others().find(o => o.id === x.id) || x; return y.server && SVR.SV.on && y.op === false ? null : { id: "playershop" }; },      // (open: walked straight into)
+                enter: () => { visitShop(f, others().find(o => o.id === x.id) || x); return true; } };
         SF.claim(sid, spec); CL.set(sid, what);
     }
 }
@@ -489,8 +491,10 @@ const leaseSpot = {
     label() { return W.near ? `🪧 FOR LEASE — ${W.near.address}` : null; },
     act() { if (W.near) landlord(W.near); },
 };
+/** A front's doorway as foot's walk-in wants it (ap stands 1.6 m out from the door; n points to the street). */
+const doorFrame = f => (f && f.nx != null && f.ux != null ? { x: f.ap.x, z: f.ap.z, ux: f.ux, uz: f.uz, nx: f.nx, nz: f.nz } : null);
 const shopSpot = {
-    r: 2.8, short: "MY SHOP", door: true,
+    r: 2.8, short: "MY SHOP", door: true, walkIn: { id: "playershop", n: -0.3, at: () => doorFrame(W.mine) },
     pos() { W.mine = canAct() ? nearestFront(fronts().filter(f => S.shops[f.id] && !(sfOn() && f.sid)), 2.8) : null; return W.mine ? W.mine.ap : null; },
     label() {
         if (!W.mine) return null;
@@ -500,7 +504,7 @@ const shopSpot = {
     act() { if (W.mine) goIn(W.mine, "owner"); },
 };
 const friendSpot = {
-    r: 2.8, short: "SHOP", door: true,
+    r: 2.8, short: "SHOP", door: true, walkIn: { id: "playershop", n: -0.3, at: () => doorFrame(W.fr) },
     pos() { W.fr = canAct() ? nearestFront(fronts().filter(f => !(sfOn() && f.sid) && others().some(x => x.id === f.id && !x.z)), 2.8) : null; return W.fr ? W.fr.ap : null; },
     label() {
         const x = W.fr && others().find(s => s.id === W.fr.id);
@@ -512,7 +516,10 @@ const friendSpot = {
 /** Into another player's shop: a friend's (looking) or, with the relay up, anyone's (buying). */
 async function visitShop(f, x) {
     if (x.server && SVR.SV.on) {
-        const v = await SVR.view(f.id);
+        if (W.viewing) return;                 // (walking into the door asks again every push: one answer at a time)
+        W.viewing = true;
+        let v = null;
+        try { v = await SVR.view(f.id); } finally { W.viewing = false; }
         if (v && v.ok && v.shop && v.shop.op === 0) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, `Locked. A note: "Back soon! — ${v.shop.o || "the owner"}". No clerk either.`, 2.8); return; }
         if (!v || !v.ok) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, "Closed. The sign says 'back in 5 minutes'. It always says that.", 2.6); return; }
         const shelf = new Array(SHELF.slots).fill(null);

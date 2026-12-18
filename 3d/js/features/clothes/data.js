@@ -116,6 +116,8 @@ PIECES.push(
       line: "Every step flashes pink. Sneaking anywhere is now impossible. Worth it." },
     { id: "arcade_bag", slot: "acc", shape: "bag", shop: "prize", prize: true, price: 0, color: "#6FE3FF", brand: "Dovid & Bubbe's", name: "Claw-Machine Backpack", icon: "🎒",
       line: "It has a little claw on the zip. It grabs nothing. Very on brand." },
+    { id: "arcade_crown", slot: "acc", shape: "headband", shop: "prize", prize: true, price: 0, color: "#E8B923", brand: "Dovid & Bubbe's", name: "Purim Party Crown", icon: "👑",
+      line: "Won at the arcade around Purim. Gold-ish. Royal-ish. Fabulous, fully." },
     { id: "arcade_jacket", slot: "outer", shape: "cardigan", shop: "prize", prize: true, price: 0, color: "#7B1FA2", brand: "Dovid & Bubbe's", name: "The Prize Counter Jacket", icon: "🧥",
       line: "Two thousand tickets. Purple and gold. People will ask. She will tell them. At length." },
 );

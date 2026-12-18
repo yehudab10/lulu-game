@@ -127,6 +127,20 @@ module.exports = {
       await t.shot("inside-shelved");
       await t.L(`(window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out", 15000);
+      // 🚶‍♀️ her own shop's door is walked straight into — the stick alone, no ✋ (the owner, 2026-12-18)
+      {
+        const fr = await g(`(() => { const f = ${P}.debug.frontById(${JSON.stringify(F.id)}); const s = f.sid && ctx.storefronts && ctx.storefronts.debug ? ctx.storefronts.debug.F.list.find(x => x.id === f.sid) : null;
+          const d = s ? s.door : f.ap; return { x: d.x, z: d.z, nx: s ? s.nx : f.nx, nz: s ? s.nz : f.nz, sf: !!s }; })()`);
+        await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(fr)}; F.peds.length = 0; F.pos.set(a.x + a.nx * 0.6, 0.05, a.z + a.nz * 0.6); F.vel.set(0, 0, 0); F.phase = "walk";
+          F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); F.camFree = true; ctx.cam.free.yaw = Math.atan2(-a.nx, -a.nz); return true; })()`);
+        await t.frames(20);
+        await t.stick(0, -1);
+        let went = false;
+        for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`L3.state`) === "interior"; }
+        await t.stick(0, 0);
+        t.check(`walking into her own shop's door goes in — no ✋ (${JSON.stringify(fr)})`, went);
+        if (went) { await t.until(`window.__interiors.room && window.__interiors.room.ready`, "inside again", 30000); await t.L(`(window.__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out again", 15000); }
+      }
     }
 
     // the lease's days: due each played day; three missed → the locks (stock home in boxes, the deposit back)

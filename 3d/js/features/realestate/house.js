@@ -93,6 +93,10 @@ function build(rt) {
         // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rd)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
         for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
+        // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
+        if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
+            try { ctx.arcade.miniCab(rt, { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }); } catch (e) { console.warn("[realestate] mini cabinet", e); }
+        }
         if (tn) {
             // a tenant lives here: their stuff everywhere, no redecorating (that's their home now)
             try {

@@ -40,6 +40,7 @@ export function claimTown() {
     FS.f = f;
     SF.claim(f.id, {
         get label() { return shopOpen() ? L.label.open : L.label.closed.replace("{when}", nextOpen(TUNE.hours) || "back soon"); },
+        get walkIn() { return shopOpen() ? { id: ROOM_ID } : null; },      // (open: walked straight into, like any shop)
         enter: () => enter(f),
     });
     look(f);

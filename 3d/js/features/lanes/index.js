@@ -340,7 +340,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor("lanes") || [], key = r.map(f => f.id).join(",");
-    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { label: `🎳 GO INTO ${NAME.toUpperCase()}`, enter: fr => enterLanes({ front: fr }) }); }
+    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { label: `🎳 GO INTO ${NAME.toUpperCase()}`, walkIn: { id: "lanes" }, enter: fr => enterLanes({ front: fr }) }); }
     return r;
 }
 /** The world spot of the door (the middle of the run, on the sidewalk): {x, z, nx, nz} | null. */

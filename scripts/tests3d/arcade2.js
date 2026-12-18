@@ -49,7 +49,7 @@ module.exports = {
     await g(`(${D}.loadCard(2), true)`);
     const c0 = await coins();
     const calls = await g(`(() => { const rt = __interiors.room, skip = new Set([rt.lulu.obj, ...rt.people.map(q => q.p.obj)]); let n = 0; const walk = o => { if (skip.has(o) || !o.visible) return; if (o.isMesh || o.isSprite) n++; for (const c of o.children) walk(c); }; walk(rt.set.scene); return n; })()`);
-    t.check(`perf: with the stage-2 machines the room is still ≤ 48 draws without the people (${calls})`, calls <= 48, String(calls));
+    t.check(`perf: with every machine the room is still ≤ 50 draws without the people (${calls})`, calls <= 50, String(calls));
     await t.shot("room2");
 
     // ── 🏒 hockey alone: the arrows move her paddle ──
