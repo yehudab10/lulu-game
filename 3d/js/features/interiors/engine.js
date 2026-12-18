@@ -296,6 +296,46 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
 const FADE_AT = [0.95, 1.5];
+// 🎯 a big mesh's triangles in 2 m cells, for the camera's rays only (never drawn): each chunk shares the mesh's positions
+// and holds its own index — the same triangles, one chunk each, so a ray meets exactly what it met on the whole mesh.
+// Only a plain indexed / non-indexed mesh with one material, no groups, no morphs and the whole draw range.
+const MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
+const CHUNKS = new WeakMap(), CHUNK_MIN = 1500, CHUNK_CELL = 2;
+function rayChunks(g, mat) {
+    let ch = CHUNKS.get(g);
+    if (ch !== undefined) return ch;
+    const pos = g.attributes.position, idx = g.index, n = (idx ? idx.count : pos.count) / 3;
+    ch = null;
+    if (n >= CHUNK_MIN && !Array.isArray(mat) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity && Number.isInteger(n)) {
+        const cells = new Map(), vi = k => idx ? idx.getX(k) : k;
+        for (let t = 0; t < n; t++) {
+            const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2);
+            const key = Math.floor((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3 / CHUNK_CELL) + "," + Math.floor((pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3 / CHUNK_CELL) + "," + Math.floor((pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3 / CHUNK_CELL);
+            let L = cells.get(key);
+            if (!L) cells.set(key, L = []);
+            L.push(a, b, c);
+        }
+        ch = [];
+        for (const L of cells.values()) {
+            const cg = new THREE.BufferGeometry();
+            cg.setAttribute("position", pos);
+            cg.setIndex(L);
+            // (bounds from THIS chunk's vertices: computeBounding* would measure the whole shared position buffer)
+            const bb = cg.boundingBox = new THREE.Box3(), v = new THREE.Vector3();
+            for (const k of L) bb.expandByPoint(v.fromBufferAttribute(pos, k));
+            const sp = cg.boundingSphere = new THREE.Sphere(bb.getCenter(new THREE.Vector3()), 0);
+            let r2 = 0; for (const k of L) r2 = Math.max(r2, sp.center.distanceToSquared(v.fromBufferAttribute(pos, k)));
+            sp.radius = Math.sqrt(r2);
+            const m = new THREE.Mesh(cg);
+            m.userData.rayChunk = true;
+            m.matrixAutoUpdate = false;
+            ch.push(m);
+        }
+    }
+    CHUNKS.set(g, ch);
+    return ch;
+}
+const NLO = new THREE.Vector3();
 const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere(), RV2 = new THREE.Vector3();
 const _LC = new THREE.Vector2();      // (🚪 lensCover: a point on the screen)
 /** Her see-through (fadeSelf): a depth-only copy of each faded part, and taking one apart. */
@@ -629,6 +669,55 @@ export class Room {
         if (this.built && this.built.some(o => !o.parent)) this.built = this.built.filter(o => o.parent);
         RAY.camera = this.set.camera;
         return this.built && this.built.length ? [this.root, ...this.built] : [this.root];
+    }
+    /** What a fan of rays from `o` can meet within `reach` m (→ rayHits). A plain mesh counts only if its world bounding
+     *  sphere comes that near (every point a ray can hit it at lies in that sphere); a BIG plain mesh (a room's merged shell,
+     *  JFK's terminal: 12k triangles) is tested as its spatial chunks (rayChunks), again only those in reach; anything else
+     *  (instanced, skinned, points…) as it is. The same objects in the order RAY.intersectObjects(rayRoots, true) visits
+     *  them, so rayHits() returns its hits — same objects, same distances — for any ray from `o` with RAY.far ≤ reach,
+     *  without walking the whole room and sweeping every triangle of the shell for each ray (JFK's terminal: ~100 ms every
+     *  third frame in nearLens; ci/perf-nolag). */
+    rayList(o, reach) {
+        const out = [];
+        const near = (sph, mw) => RS.copy(sph).applyMatrix4(mw).center.distanceTo(o) - RS.radius <= reach + 1e-3;
+        const walk = x => {
+            if (x.layers.test(RAY.layers) && x.raycast !== NO_RAYCAST) {
+                const g = x.geometry;
+                if (x.isMesh && x.raycast === MESH_RAYCAST && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh && g && g.attributes.position) {
+                    if (g.boundingSphere === null) g.computeBoundingSphere();
+                    if (near(g.boundingSphere, x.matrixWorld)) {
+                        const ch = rayChunks(g, x.material);
+                        if (!ch) out.push(x);
+                        else for (const c of ch) if (near(c.geometry.boundingSphere, x.matrixWorld)) { c.userData.src = x; c.material = x.material; c.matrixWorld.copy(x.matrixWorld); out.push(c); }
+                    }
+                } else out.push(x);
+            }
+            const ch = x.children;
+            for (let i = 0; i < ch.length; i++) walk(ch[i]);
+        };
+        for (const r of this.rayRoots()) walk(r);
+        return out;
+    }
+    /** RAY's hits on a rayList(), nearest first — what RAY.intersectObjects(rayRoots, true) returns for a ray in its reach
+     *  (a chunk's hit is its mesh's: h.object is the mesh). */
+    rayHits(list) {
+        const hits = [];
+        for (let i = 0; i < list.length; i++) {
+            const x = list[i], n = hits.length;
+            x.raycast(RAY, hits);
+            if (x.userData.rayChunk) for (let k = n; k < hits.length; k++) hits[k].object = x.userData.src;
+        }
+        hits.sort(byDistance);
+        return hits;
+    }
+    /** Tests (ci/perf-nolag): the camera's ray through screen point (x, y) out to `far`, plain (intersectObjects) and the
+     *  rayList / rayHits way → { plain, fast }: "uuid:distance" per hit, nearest first — they must be the same. */
+    rayDebug(x, y, far) {
+        const cam = this.set.camera, k = hs => hs.map(h => h.object.uuid + ":" + h.distance.toFixed(9));
+        NV.set(x, y); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = far;
+        const t0 = performance.now(), plain = k(RAY.intersectObjects(this.rayRoots(), true)), t1 = performance.now();
+        const fast = k(this.rayHits(this.rayList(NLO.setFromMatrixPosition(cam.matrixWorld), far)));
+        return { plain, fast, plainMs: t1 - t0, fastMs: performance.now() - t1 };
     }
     own(...x) { return this.set.own(...x); }
     groundAt(x, z) { return this.def.ground ? this.def.ground(x, z) : 0; }
@@ -1207,6 +1296,8 @@ export class Room {
         if (!this.root || ((this.fadeTick = (this.fadeTick || 0) + 1) % 2 && !this.entry)) return;
         const cam = this.set.camera, L = this.lulu.obj.position;
         const faded = this.faded || (this.faded = new Map()), hit = new Set(), gone = new Set();
+        // (every ray below starts at the lens and ends within ~1.7 m of her: what they can meet, gathered once)
+        const list = this.rayList(cam.position, cam.position.distanceTo(L) + 2.5);
         // (two lines: her chest AND her head — one line at chest height slipped just under a thin clothes rail 1.2 m from
         //  the lens in JFK's Maison de Gelt, left solid across her face; and FROM the lens — what the player sees is what
         //  faces the camera: from her side, a pizza oven she stood 0.27 m from started inside the ray's first 0.35 m and was
@@ -1216,7 +1307,7 @@ export class Room {
             const far = RD.length() - 0.3;
             if (far <= 0.2) continue;
             RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
-            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+            for (const h of this.rayHits(list)) {
                 const o = h.object;
                 if (!o.isMesh) continue;
                 if (h.distance < far * NEAR_GONE) gone.add(o);
@@ -1234,7 +1325,7 @@ export class Room {
                 const far = RD.length() * 0.85;
                 if (far <= 0.3) continue;
                 RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
-                for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                for (const h of this.rayHits(list)) {
                     const x = h.object;
                     if (x.isMesh && h.distance < far / 0.85 * NEAR_GONE) gone.add(x);
                     if (!x.isMesh || hit.has(x)) continue;
@@ -1267,11 +1358,12 @@ export class Room {
         const dHer = cam.position.distanceTo(NP.set(L.x, L.y + 1.0, L.z)), far = Math.min(NEARFADE.far2, dHer - NEARFADE.ahead2), near1 = Math.min(NEARFADE.far, dHer - NEARFADE.ahead);
         const counts = new Map(), bigs = new Map(), closes = new Set();
         if (far > 0.2) {
-            const roots = this.rayRoots(), n = NEARFADE.cols * NEARFADE.rows;
+            const n = NEARFADE.cols * NEARFADE.rows;
+            const list = this.rayList(NLO.setFromMatrixPosition(cam.matrixWorld), far);     // (= setFromCamera's origin)
             for (let i = 0; i < NEARFADE.cols; i++) for (let j = 0; j < NEARFADE.rows; j++) {
                 NV.set(-1 + (2 * i + 1) / NEARFADE.cols, -1 + (2 * j + 1) / NEARFADE.rows);
                 RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = far;
-                for (const h of RAY.intersectObjects(roots, true)) {
+                for (const h of this.rayHits(list)) {
                     if (!h.object.isMesh) continue;
                     const pc = this.pieceOf(h.object);
                     if (pc) { if (h.distance <= near1) counts.set(pc, (counts.get(pc) || 0) + 1 / n); bigs.set(pc, (bigs.get(pc) || 0) + 1 / n); if (h.distance < NEARFADE.close || (h.object.userData.fadeNear && h.distance < dHer - NEARFADE.ahead2)) closes.add(pc); }
