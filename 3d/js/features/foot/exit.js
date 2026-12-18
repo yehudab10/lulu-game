@@ -57,7 +57,9 @@ const canDive = () => !!(ctx.streets && ctx.streets.canBail && ctx.streets.canBa
 /** What the one way out does right now: "out" | "bail" | null. */
 export function exitMode() {
     if (blocked()) return null;
-    if (!lot() && canDive()) return "bail";
+    if (lot()) return "out";
+    // (chased: always the dive — even on a call, when streets' own check says no: a chase is never walked away from)
+    if (canDive() || (chased() && ctx.streets && ctx.streets.bail)) return "bail";
     return "out";
 }
 /** Use the way out now. → true when she's on her way out. */
