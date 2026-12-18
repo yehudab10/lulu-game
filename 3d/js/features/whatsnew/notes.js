@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-18 ──
+    { id: "walk-straight-in", date: "2026-12-18", kind: "small", emoji: "🚪", title: "Just walk in",
+        text: "No button needed: walk into the arcade, the lanes, the phone and pet shops, your own house or the airport, and in you go." },
     { id: "lookout-cut", date: "2026-12-18", kind: "small", emoji: "👀", title: "A lookout gets a cut",
         text: "Keeping watch for a friend pays now: a small share of what her caper brings in. Her share gets smaller. Nobody gets extra." },
     { id: "arcade-friends-head-to-head", date: "2026-12-18", kind: "big", emoji: "🏒", title: "Challenge a friend",
