@@ -4,7 +4,7 @@
 // after those the cycle of non-shops (FOR LEASE · COMING SOON · offices · closed for good). Midwood's east end of Avenue M
 // is kept as one long front for the bowling alley.
 import { ctx } from "../../core/ctx.js";
-import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE } from "./data.js";
+import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE, ARCADE } from "./data.js";
 
 const WEEK0 = Date.UTC(2026, 0, 4);
 /** The real week number (COMING SOON's sign changes each one). */
@@ -61,6 +61,13 @@ function pickState(f, memo) {
     if (PS && PS.list === list && Math.hypot(f.x - PS.x, f.z - PS.z) < PS.r && !memo.petstore) {
         memo.petstore = true;
         return { lines: soonLines(), state: ctx.petstore && ctx.petstore.on ? "use" : "soon", reserved: "petstore", style: PLAIN.soon, small: true };
+    }
+    // (features/arcade, ci/arcade: ONE papered COMING SOON front in Midwood is kept for Dovid & Bubbe's — the same sign + paper
+    //  as every other "soon" front while the arcade isn't here; with it → its own sign, no paper, its ✋ walks in)
+    const AR = state === "soon" ? ARCADE[town] : null;
+    if (AR && AR.list === list && Math.hypot(f.x - AR.x, f.z - AR.z) < AR.r && !memo.arcade) {
+        memo.arcade = true;
+        return { lines: ctx.arcade ? AR.open : soonLines(), state: ctx.arcade ? "use" : "soon", reserved: "arcade", style: ctx.arcade ? { bg: "#14082B", fg: ["#FF4F9A", "#6FE3FF"] } : PLAIN.soon, small: true };
     }
     return { lines: state === "soon" ? soonLines() : signs[state] || signs.lease, state, style: PLAIN[state] || PLAIN.lease, small: true };
 }

@@ -202,7 +202,8 @@ export function practice(p, today) {
 }
 
 // ── what other players get: a pet in a few bytes ("d1.4.cs" ≈ 6–9 characters on the update she already sends) ──
-const WEAR_IDS = ITEM_ORDER.filter(id => ITEMS[id].kind === "wear");
+// (the arcade's prize wear — never sold, so not in ITEM_ORDER — comes AFTER: the letters already on the wire never move)
+const WEAR_IDS = ITEM_ORDER.filter(id => ITEMS[id].kind === "wear").concat(Object.keys(ITEMS).filter(id => ITEMS[id].prize && ITEMS[id].kind === "wear"));
 const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 /** pet → "<species index><look index>.<name index>.<a letter per thing worn>" (+ "~<pet number>" once the server said yes to a typed name) */
 export function toWire(p) {

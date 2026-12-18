@@ -21,7 +21,7 @@ export const TRACK = {
 };
 
 export const ROOM_MUSIC = {
-    lanes: TRACK.bowling,
+    lanes: TRACK.bowling, arcade: TRACK.bowling,
     terminal: TRACK.terminal,
     cityhall: TRACK.office, bank: TRACK.office, realty: TRACK.office,
     luluHome: TRACK.home, realestateHouse: TRACK.home,

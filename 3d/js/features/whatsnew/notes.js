@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-18 ──
     { id: "lookout-cut", date: "2026-12-18", kind: "small", emoji: "👀", title: "A lookout gets a cut",
         text: "Keeping watch for a friend pays now: a small share of what her caper brings in. Her share gets smaller. Nobody gets extra." },
+    { id: "arcade-friends-head-to-head", date: "2026-12-18", kind: "big", emoji: "🏒", title: "Challenge a friend",
+        text: "Dovid & Bubbe's got air hockey, a two-seat kart racer and dance pads. Challenge a friend in the arcade, or watch their game." },
+    { id: "arcade-dovid-and-bubbes", date: "2026-12-18", kind: "big", emoji: "🕹️", title: "Dovid & Bubbe's arcade", where: "midwood:arcade",
+        text: "An arcade on Avenue M! Load a Fun Card, roll, shoot, grab and bop for tickets, then trade them at Dovid's prize wall." },
     { id: "careers-lawschool", date: "2026-12-18", kind: "small", emoji: "⚖️", title: "Law school first",
         text: "New lawyers now study Night Law at the Kollege before the bar exam. Already a lawyer? You keep your job." },
     // ── 2026-12-17 ──

@@ -36,4 +36,13 @@ async function body(t) {
   const st = await A.game(`window.__st.join(",")`);
   t.check("…no party run, no grid on the way", !/partyGrid|partyWait/.test(st), st);
   t.check("…and the group is roaming (games, friends) on it", await A.game(`ctx.group.roaming && ctx.group.active`));
+  // 🕹️ ONE list of games wherever she opens it (coordinator, 2026-12-18): alone at the arcade / notice board too — all 8,
+  //  the ones that need a friend greyed with a few words why (never silently missing)
+  await A.game(`(ctx.group.leave(), true)`);
+  await A.until(`!ctx.party.active && ctx.state === "footRun"`, "A: alone again, same run", 60000);
+  const card = await A.L(`import("./js/features/openworld/spots.js").then(m => { const sp = m.spotsDebug.SP.list[0]; if (!sp) return null; m.spotsDebug.open(sp); return [...document.querySelectorAll("[id^=owSpot_]")].filter(b => b.id !== "owSpot_Back" && b.id !== "owSpotBack").map(b => ({ id: b.id.slice(7), off: b.classList.contains("ow-off"), txt: b.textContent })); })`);
+  const off = (card || []).filter(b => b.off);
+  t.check("alone, the game spot's card lists all 8 games", !!card && card.length === 8, JSON.stringify(card && card.map(b => b.id)));
+  t.check("…the 6 that need a friend greyed, each saying why", off.length === 6 && off.every(b => /Needs a friend/.test(b.txt)), JSON.stringify(off.map(b => b.id + ": " + b.txt)));
+  await A.L(`(document.getElementById("owSpotBack") && document.getElementById("owSpotBack").click(), true)`);
 }

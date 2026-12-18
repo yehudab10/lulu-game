@@ -67,6 +67,10 @@ export const SLOTS = [
         { id: "bubbe", icon: "👵", name: "Portrait of Bubbe", price: 220, set: "bubbe", desc: "Oil on canvas. Her eyes follow you. With love." },
         // (EARNED, never sold — `earned: true`: the picker only shows it once it's hers; features/careers' Kollege grants it)
         { id: "diploma", icon: "🎓", name: "Her diploma", price: 0, earned: true, desc: "Brooklyn Kollege of Knowledge. Signed at 4:07. She did the reading. Some of it." },
+        // (🕹️ EARNED at Dovid & Bubbe's prize counter — features/arcade grants them for tickets; never sold for coins)
+        { id: "arcade_poster", icon: "🕹️", name: "Dovid & Bubbe's poster", price: 0, earned: true, desc: "Neon on black. Signed by Bubbe. In ballpoint. Firmly." },
+        { id: "arcade_score", icon: "🏅", name: "Her high score, framed", price: 0, earned: true, desc: "Proof. In case anyone asks. Nobody asks. She tells them anyway." },
+        { id: "arcade_pixel", icon: "👾", name: "Pixel Lulu", price: 0, earned: true, desc: "Her, in 64 squares. The nose is one square. It's a good square." },
     ] },
     { id: "rug", where: "inside", room: "lulu", icon: "🟣", name: "Rug", verb: "Pick a rug", opts: [
         { id: "none", icon: "🟫", name: "Bare floor", price: 0, desc: "Wood floor. Cold toes at 6 a.m." },
@@ -74,6 +78,8 @@ export const SLOTS = [
         { id: "road", icon: "🛣️", name: "Road-map play rug", price: 110, set: "road", desc: "Dina's toy cars are not allowed on it. They're on it." },
         { id: "zebra", icon: "🦓", name: "Faux zebra rug", price: 180, desc: "No zebras were harmed. It's polyester." },
         { id: "shag", icon: "🟪", name: "Purple shag", price: 260, set: "disco", desc: "You will lose earrings in here. Worth it." },
+        { id: "arcade_rug", icon: "💗", name: "Pixel-heart rug", price: 0, earned: true, desc: "Won at the arcade. Eight-bit hearts. Ten-out-of-ten cosy." },
+        { id: "arcade_ticketrug", icon: "🎟️", name: "Ticket-roll rug", price: 0, earned: true, desc: "Looks like a strip of arcade tickets. Worth zero tickets. Priceless." },
     ] },
     { id: "lamp", where: "inside", room: "lulu", icon: "💡", name: "Light", verb: "Change the light", opts: [
         { id: "desk", icon: "💡", name: "Plain lamp", price: 0, desc: "It turns on. It turns off. Great lamp." },
@@ -81,6 +87,8 @@ export const SLOTS = [
         { id: "neon", icon: "🌟", name: "Neon LULU sign", price: 260, desc: "Her name, in pink neon. As it should be." },
         { id: "chandelier", icon: "🕯️", name: "Tiny chandelier", price: 480, set: "bubbe", desc: "Crystal! Fancy! Bubbe approves." },
         { id: "disco", icon: "🪩", name: "Disco ball", price: 550, set: "disco", desc: "Spins. Sparkles. Ima has QUESTIONS." },
+        { id: "arcade_lava", icon: "🚀", name: "Rocket lava lamp", price: 0, earned: true, desc: "A rocket full of lava. Bloop. Liftoff. Bloop. Won with tickets." },
+        { id: "arcade_joystick", icon: "🕹️", name: "Neon joystick sign", price: 0, earned: true, desc: "A joystick in pink neon. The top shelf at Dovid & Bubbe's. Legend." },
     ] },
     { id: "shelf", where: "inside", room: "lulu", icon: "📚", name: "Shelf", verb: "Fill the shelf", opts: [
         { id: "books", icon: "📚", name: "Schoolbooks", price: 0, desc: "Mostly unread. Some highlighted. In pink." },
@@ -88,6 +96,9 @@ export const SLOTS = [
         { id: "globes", icon: "🔮", name: "Snow globes", price: 110, desc: "One from every stop. Shake gently." },
         { id: "cars", icon: "🚙", name: "Model cars", price: 200, set: "road", desc: "Every car she's ever wanted. In tiny." },
         { id: "trophies", icon: "🏆", name: "Trophy shelf", price: 320, desc: "'Most Improved Parallel Parker.' She earned it." },
+        { id: "arcade_pickle", icon: "🥒", name: "The big pickle plush", price: 0, earned: true, desc: "A pickle with a face. Won at the arcade. Its name is Mr. Brine." },
+        { id: "arcade_squad", icon: "🧸", name: "The Nosh Squad", price: 0, earned: true, desc: "A bagel, a latke, a pickle, a fish and a bobka. Plush. Best friends." },
+        { id: "arcade_gumball", icon: "🍬", name: "Gumball machine", price: 0, earned: true, desc: "It works. It takes pennies. Dina knows. Dina has found every penny." },
     ] },
     // ── inside: the living room ──
     { id: "couch", where: "inside", room: "living", icon: "🛋️", name: "Family couch", verb: "Redo the couch", opts: [
