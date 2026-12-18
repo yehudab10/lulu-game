@@ -139,7 +139,7 @@ module.exports = {
     const PROF = !!process.env.PERF3D_PROFILE;
     const short = u => (u || "").replace(/^.*\/3d\//, "").replace(/\?.*$/, "") || "(native)";
     const profStart = async () => { if (!PROF) return; await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 200 }); await cdp.send("Profiler.start");
-      await cdp.send("HeapProfiler.startSampling", { samplingInterval: 4096 }); };
+      await cdp.send("HeapProfiler.startSampling", { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); };
     const profStop = async (key, frames) => {
       if (!PROF) return null;
       const { profile: P } = await cdp.send("Profiler.stop"); const { profile: H } = await cdp.send("HeapProfiler.stopSampling");

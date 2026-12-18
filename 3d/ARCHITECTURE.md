@@ -384,6 +384,38 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   the sky shows, now ~3–6; each cloud is frustum-culled on its own — one mesh for the whole ring put all 6.4k cloud
   triangles on every frame); the group still turns / follows the camera and atmos tints their one shared material.
 * **Before / after numbers + screenshots** of this work: `3d/docs/gfx-perf.md`.
+* **No lag (`ci/perf-nolag`, 2026-12-18 — the same picture for less; nothing here changes a tier, a resolution or what's
+  drawn).** *Find it:* `node scripts/perfroute.js` walks one fixed route (title → ▶ PLAY → her house → highway → Midwood →
+  Lakewood on foot → bar → arcade → casino → night + rain → JFK terminal; + Jerusalem, Tel Aviv legs; MEDIUM 844×390, every
+  feature on, seeded) and times every frame: JS ms, frames > 33 / > 100 ms, KB allocated + GC ms a frame, shader programs
+  linked + ms waited on them, texture uploads, saves, innerHTML writes — each LONG frame with the game functions the CPU
+  profile saw in it (`PERFROUTE_CPU=4` = Chrome's CPU throttling; `PERFROUTE_DIAG=1` names the object behind every new
+  program; `--compare a.json b.json`). *Prove the picture:* `node scripts/perfpicture.js "<query A>" "<query B>"` freezes
+  the game at exact frames (ctx.hold) in fixed spots, twice for A (the noise floor) and once for B. *Keep it won:* test
+  `nolag` (counts, never timings). What landed:
+  * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
+    hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
+    ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
+    the world, every `makeSet` scene) is compiled with three's own `renderer.compile()` at the next frame's start, before
+    anything is drawn — just the new meshes, against that scene's lights; a root built OFF the scene for a known scene
+    (`root.userData.warmIn = scene`: the town engine's sliced builds) while it is still being built; anything else waits
+    until it joins a game scene. Same programs, only earlier — added ahead = ready by its first draw; added and drawn in the
+    same frame = at least all sent together (the browser compiles them side by side). `?warm=0` = off. Route: waits 5.05 s
+    → 3.50 s. What's left is things CREATED at the moment she arrives (a room's set, a town's entry cars / crowds): the
+    browser's own shader cache makes a second visit cheaper on a real device.
+  * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
+    times a sign (a whole-canvas copy each: ~1 s in the first frame of Ima's house); now on a small copy of that sign + its
+    gutter — bit-identical atlas.
+  * **The room camera's rays** (`interiors/engine.js` › `rayList` / `rayHits`): nearLens' 63-ray fan and fadeOccluders'
+    lines walked the whole room per ray and swept every triangle of the big merged shell (JFK's terminal: ~100 ms every 3rd
+    frame). Now what a fan from the lens can reach is gathered once, and a mesh ≥ 1500 triangles is tested as its 2 m chunks
+    (`rayChunks`: its own triangles, the mesh's positions — never drawn). Same hits, same distances (`rayDebug`, test).
+  * **`ctx.town.homes` / `stores` / `fronts`** map every spot to the world once while the same spots stand in the same
+    place (a fresh array each read, records shared): playershops read the stores a few times a frame on foot.
+  * *Measured, not landed:* three.js draws a transparent DoubleSide material in two passes and flags it `needsUpdate` twice a
+    frame (shader parameters rebuilt: ~0.1–0.2 ms + ~40 KB a frame where glass is in view) — inside the vendored library.
+    The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
+    a real GPU copies it, unmeasurable here). A room / town's textures upload in its first frame (16 MB atlases).
 * **Measure** with `node scripts/perf3d.js` (`scripts/tests3d/perf.js`; `--compare a.json b.json`; `PERF3D_TIER`,
   `PERF3D_DRIVE`, `PERF3D_TOP=1` lists what's on screen by draws): busy Cruise, a storm at night, a rest area,
   Lakewood, on foot, the bar, a 🌍 Free Roam convoy — draw calls, triangles, JS ms (update vs render), DOM

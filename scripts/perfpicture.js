@@ -6,6 +6,7 @@
 // asynchronously can land a frame apart); a change passes when its pictures differ from the base no more than that.
 //
 //   node scripts/perfpicture.js "" "&warm=0"           # variant A query vs variant B query (extra URL flags)
+//   PERFPIC_ROOT_A=<another checkout> node scripts/perfpicture.js     # build A (e.g. a worktree of main) vs this tree
 //   PERFPIC_SHOTS=title,bar  PERFPIC_TIER=medium  PERFPIC_OUT=dir
 const http = require("http");
 const fs = require("fs");
@@ -23,7 +24,7 @@ const SAVE2D = { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, own
 const SAVE3D = { best: 1000, settings: { quality: TIER, vibration: true, invertLook: false, steerSens: 1, calm: true, tv: "off", hud: 1, hudMode: "full", chatter: "off" }, f: { meta: { tutorialDone: true } } };
 const BASEQ = "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
 
-function serve() {
+function serve(ROOT) {
   const server = http.createServer((req, res) => {
     let url = decodeURIComponent(req.url.split("?")[0]);
     if (url.endsWith("/")) url += "index.html";
@@ -95,13 +96,13 @@ async function run(browser, base, q, tag) {
 
 (async () => {
   const qa = process.argv[2] || "", qb = process.argv[3] || "";
-  const server = await serve();
-  const base = `http://127.0.0.1:${server.address().port}`;
+  const server = await serve(ROOT), serverA = process.env.PERFPIC_ROOT_A ? await serve(path.resolve(process.env.PERFPIC_ROOT_A)) : server;
+  const base = `http://127.0.0.1:${server.address().port}`, baseA = `http://127.0.0.1:${serverA.address().port}`;
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
-  await run(browser, base, qa, "A1");
-  await run(browser, base, qa, "A2");
+  await run(browser, baseA, qa, "A1");
+  await run(browser, baseA, qa, "A2");
   await run(browser, base, qb, "B");
-  await browser.close(); server.close();
+  await browser.close(); server.close(); serverA.close();
   // compare: A1 vs A2 = the noise floor; A1 vs B = the change
   const cmp = await (async () => { const b2 = await chromium.launch(); const p = await b2.newPage(); const out = {};
     for (const name of WANT) {
