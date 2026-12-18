@@ -37,6 +37,7 @@ body.arcade-play #arcBoard.on { display: flex; }
 #arcEnd .s { font-size: 30px; font-weight: 900; }
 #arcEnd .k { font-size: 24px; font-weight: 900; color: #FFE14F; }
 #arcEnd .c { font-size: 14px; font-weight: 700; opacity: .9; }
+#arcEnd .l { font-size: 16px; font-weight: 800; color: #FFFFFF; font-style: italic; margin: 2px 0 4px; }
 @keyframes arcIn { from { opacity: 0; transform: translate(-50%, 10px) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 #arcPow { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 40; pointer-events: none;
   width: 26px; height: min(46vh, 240px); border-radius: 14px; background: rgba(20,10,40,.86); border: 3px solid #fff; display: none; overflow: hidden; }
@@ -124,11 +125,13 @@ export function pop(text, color = "#FFE14F") {
     B.pop.classList.remove("go"); void B.pop.offsetWidth; B.pop.classList.add("go");
 }
 /** The end: what she scored + the tickets the machine paid (already on her card). Goes by itself. */
-export function endCard(title, score, tickets, card) {
+export function endCard(title, score, tickets, card, line = "") {
     dom();
-    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div><div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} tickets</div>`;
+    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div>${line ? `<div class="l">${esc(line)}</div>` : ""}<div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} tickets</div>`;
     B.end.classList.add("on");
     clearTimeout(B.endT); B.endT = setTimeout(() => B.end.classList.remove("on"), 3200);
 }
+/** Is the end card up? (the room's speech bubbles keep out from behind it meanwhile — index.js) */
+export const endUp = () => !!(B.end && B.end.classList.contains("on"));
 export function endOff() { if (B.end) { clearTimeout(B.endT); B.end.classList.remove("on"); } }
 export const fmtN = n => Number(n || 0).toLocaleString("en-US");

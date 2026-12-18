@@ -42,9 +42,11 @@ import { txt } from "./kit.js";
 import { ID, NAME, TAG, FRONT, CARD, GAMES, GAMES2, GAMES3, TICKETS2, TICKETS3, H2H_BONUS, SONGS2, TUNE, PRIZES, PLUSH, LINES, LINES2, BADGES, JACKPOT, PARTY, prizeById } from "./data.js";
 import { N as NET, publish, sync, peersHere, challengeForMe, acceptedBy, liveOf, nameOf, netDebug } from "./net.js";
 import { HOCKEY } from "./rules2.js";
+import { HOOP } from "./rules.js";
+const HOOP_D = HOOP.d;
 import { input, glyph } from "../../input.js";
 import * as THREE from "three";
-import { atMachine, playButtons, endCard, endOff, pop, cells } from "./play.js";
+import { atMachine, playButtons, endCard, endOff, endUp, pop, cells } from "./play.js";
 
 export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false, board: { day: "", rows: {} }, h2h: { played: 0, won: 0 } });
 /** Every machine she can play (stage 1 + stage 2). */
@@ -202,10 +204,10 @@ function standFor(m, o = {}) {
 const NAME_ME = () => (ctx.accounts && ctx.accounts.name) || "Lulu";
 /** A machine pays: the tickets are HERS the moment it does — straight on to her card (no press, never lost, even if she
  *  walks out mid-stream), the end card says what she scored + what it paid, and the paper streams out of the machine. */
-async function pay(rt, m, n, title, scoreText) {
+async function pay(rt, m, n, title, scoreText, line = "") {
     n = Math.max(0, n | 0);
     addLoose(n); countLoose();
-    endCard(title, scoreText, fmt(n), fmt(S.tickets));
+    endCard(title, scoreText, fmt(n), fmt(S.tickets), line);      // (the game's line goes INTO the card: no bubble behind it)
     if (n > 0) { tone(1400, 0.06, "square", 0.05); tone(1900, 0.1, "square", 0.05, 0, 0.07); }
     if (rt && !rt.disposed && n > 0) await V.tickets.stream(m.cab, m.slot, n, true);
 }
@@ -233,9 +235,9 @@ async function finishGame(rt, m, G, res, opts = {}) {
     if (G.id === "hoops" && opts.peer && !res.stepAway) { const won = await h2hHoops(rt, opts.peer, score); if (won) n += H2H_BONUS; }
     saveSoon();
     emit("arcade:game", { game: G.id, score, tickets: n });
-    if (G.id === "roller" && score >= 300) rt.bubble(pick(LINES.great), rt.lulu.obj, 2);
+    const great = G.id === "roller" && score >= 300 ? pick(LINES.great) : "";
     // the tickets come out of the machine; she tears them off
-    await pay(rt, m, n, G.name, `${fmt(score)} points`);
+    await pay(rt, m, n, G.name, `${fmt(score)} points`, A.h2hLine || great); A.h2hLine = "";
 }
 async function h2hHoops(rt, uid, mineScore) {
     NET.live = [mineScore, 1];
@@ -244,7 +246,7 @@ async function h2hHoops(rt, uid, mineScore) {
     if (theirs == null) return false;
     const won = mineScore > theirs;
     S.h2h.played++; if (won) S.h2h.won++;
-    rt.bubble(won ? `${mineScore}–${theirs}! You beat ${nameOf(uid)}!` : mineScore === theirs ? `${mineScore}–${theirs}. A tie!` : `${mineScore}–${theirs}. ${nameOf(uid)} takes it.`, rt.lulu.obj, 3);
+    A.h2hLine = (won ? `${mineScore}–${theirs}! You beat ${nameOf(uid)}!` : mineScore === theirs ? `${mineScore}–${theirs}. A tie!` : `${mineScore}–${theirs}. ${nameOf(uid)} takes it.`);
     return won;
 }
 /** Stage 2's machines: their tickets (+ the head-to-head bonus), her bests, a line. */
@@ -258,9 +260,8 @@ async function finish2(rt, m, G, res, opts) {
     boardMine(G.id, G.id === "hockey" ? (S.best.hockey | 0) : best);
     saveSoon();
     emit("arcade:game", { game: G.id, score: G.id === "race" ? res.place : G.id === "hockey" ? (res.score ? res.score[0] : 0) : res.score | 0, tickets: n, vs: opts.peer ? "friend" : "house", won });
-    if (line) rt.bubble(line, rt.lulu.obj, 2.8);
     const sc = G.id === "race" ? (res.place ? ["1st", "2nd", "3rd", "4th"][res.place - 1] + " place" : "the race") : G.id === "hockey" ? (res.score ? `${res.score[0]} – ${res.score[1]}` : "0 – 0") : `${fmt(res.score | 0)} points`;
-    await pay(rt, m, n, G.name, sc);
+    await pay(rt, m, n, G.name, sc, line);
 }
 
 /** Stage 3's machines: their tickets, the stacker's JACKPOT (the room's show, for everyone in it). */
@@ -277,8 +278,7 @@ async function finish3(rt, m, G, res) {
     boardMine(G.id, S.best[G.id] | 0 ? score : 0);
     saveSoon();
     emit("arcade:game", { game: G.id, score, tickets: n, jackpot: !!res.jackpot });
-    if (line) rt.bubble(line, rt.lulu.obj, 2.8);
-    await pay(rt, m, n, G.name, res.jackpot ? "JACKPOT!" : G.id === "stacker" ? `${score} rows` : G.id === "squirt" ? (res.won ? "first balloon!" : `${score}% full`) : `${fmt(score)} points`);
+    await pay(rt, m, n, G.name, res.jackpot ? "JACKPOT!" : G.id === "stacker" ? `${score} rows` : G.id === "squirt" ? (res.won ? "first balloon!" : `${score}% full`) : `${fmt(score)} points`, line);
 }
 // ── 🎰 THE JACKPOT: the room's lights go wild + the bell — on every screen in the arcade (one small event, rare) ──
 const JK = { until: 0, sentAt: -1e9 };
@@ -510,16 +510,36 @@ function bindTaps(fn) {
 // ── the prize wall's view: the WHOLE wall, centred (fitted to the screen's shape), leaning a little toward the prize she's on;
 //    the counter's own row (the season's + the top shelf) stands in front of it, in the same view ──
 const ASIDE = { x: COUNTER.x - 0.9, z: COUNTER.z1 + 0.5 };
-const WC = { z: WALL.z0 + 2 * WALL.dz, y: (WALL.ys[0] + WALL.ys[3]) / 2 + 0.05, hw: 2.75, hh: 1.15 };
+const WC = { z: WALL.z0 + 2 * WALL.dz, y: (WALL.ys[0] - 0.2 + WALL.ys[3] + 0.42) / 2, hw: 2.75, hh: (WALL.ys[3] + 0.42 - WALL.ys[0] + 0.2) / 2 };      // (the shelves, the tags under the bottom one to the tallest prize on top)
 const LK = new THREE.Vector3(), PW = new THREE.Vector3();
 function wallCam(r, s, dt, snap) {
     const cam = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 3.5);
     lens(cam);
-    const tv = Math.tan((cam.fov || 50) * Math.PI / 360), d = Math.min(9, Math.max(WC.hh / tv, WC.hw / (tv * (cam.aspect || 1.6))));
-    const z = WC.z + (s.z - WC.z) * 0.12;
-    const low = s.x > WALL.x + 0.5 ? 0.5 : 0;          // (on the counter's own row: the view tips down to it)
-    PW.set(WALL.x + d, WC.y + 0.25 - low * 0.3, z); LK.set(WALL.x, WC.y - low, z);
+    const tv = Math.tan((cam.fov || 50) * Math.PI / 360), asp = cam.aspect || 1.6;
+    // (the scoreboard strip sits at the top: the WHOLE wall goes in the picture BELOW it — its real height, measured)
+    const bd = document.getElementById("arcBoard"), H = window.innerHeight || 1;
+    const top = bd && bd.classList.contains("on") ? Math.min(0.45, (bd.getBoundingClientRect().bottom + 10) / H) : 0.06;
+    const yTop = 1 - 2 * top, yBot = -0.94, span = (yTop - yBot) / 2, c = (yTop + yBot) / 2;     // (NDC: the space below the board)
+    // (…and right of the touch buttons' column — ✕ / 🎁 — so no prize or tag sits under a button)
+    let xl = -0.97; const W = window.innerWidth || 1;
+    for (const id of ["tx_arcAway", "tx_arcTrade"]) { const e = document.getElementById(id); if (e && e.offsetParent && getComputedStyle(e).display !== "none") { const q = e.getBoundingClientRect(); if (q.right < W * 0.4) xl = Math.max(xl, 2 * (q.right + 8) / W - 1); } }
+    const xr = 0.97, spanX = (xr - xl) / 2, cx = (xl + xr) / 2;
+    const d = Math.min(11, Math.max(WC.hh / (span * tv), WC.hw / (tv * asp * spanX) * 1.02));
+    const z = WC.z + cx * d * tv * asp;
+    const low = s.x > WALL.x + 0.5 ? 0.45 : 0;          // (on the counter's own row: the view tips down to it)
+    const yl = WC.y - c * d * tv - low;
+    PW.set(WALL.x + d, yl, z); LK.set(WALL.x, yl, z);
     cam.position.lerp(PW, k); r.camLook.lerp(LK, k); cam.lookAt(r.camLook);
+}
+/** Test: how a hoops machine's camera frames it — the backboard's share of the screen, where it sits, and which of the
+ *  machines next door have their middle in the picture. */
+function hoopFrame(id) {
+    const rt = V.rt, m = V.cabs[id]; if (!rt || !m) return null;
+    const cam = rt.set.camera; cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const P = (lx, ly, lz) => { const w = m.cab.w(lx, ly, lz); return new THREE.Vector3(w.x, w.y, w.z).project(cam); };
+    const bz = -HOOP_D - 0.29, by = 2.6, a = P(-0.475, by - 0.31, bz), b = P(0.475, by + 0.31, bz);
+    const others = V.list.filter(o => o !== m && Math.hypot(o.cab.x - m.cab.x, o.cab.z - m.cab.z) < 4).filter(o => { const v = new THREE.Vector3(o.cab.x, 1.5, o.cab.z).project(cam); return v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95; }).map(o => o.cab.id);
+    return { w: Math.abs(b.x - a.x) / 2, h: Math.abs(b.y - a.y) / 2, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, neighbours: others };
 }
 /** Test: how the view treats the wall — prizes on screen, prizes / tags behind Dovid, and whether she covers a machine. */
 function viewCheck() {
@@ -530,14 +550,20 @@ function viewCheck() {
     const inR = (R, v) => v.x > R.x0 && v.x < R.x1 && v.y > R.y0 && v.y < R.y1;
     const dv = rt.byId.dovid, D = dv && dv.p.obj.visible ? rectOf(dv.p.obj) : null;
     const wall = (V.wall && V.wall.list || PRIZES).filter(p => p.shelf !== 4);
-    let on = 0, behind = 0;
+    // (the scoreboard strip at the top: a prize "under the board" has its top AND its tag below the strip's bottom edge)
+    const bd = document.getElementById("arcBoard"), bOn = bd && bd.classList.contains("on") && document.body.classList.contains("arcade-play");
+    const bY = bOn ? 1 - 2 * bd.getBoundingClientRect().bottom / (window.innerHeight || 1) : 1;
+    const BTN = ["tx_arcAway", "tx_arcTrade"].map(id => document.getElementById(id)).filter(e => e && e.offsetParent && getComputedStyle(e).display !== "none").map(e => e.getBoundingClientRect());
+    let on = 0, behind = 0, under = 0;
     for (const p of wall) {
-        const s = prizeSpot(p), a = ndc(s.x, s.y + 0.15, s.z), t = ndc(s.x, s.y - 0.08, s.z);
+        const s = prizeSpot(p), a = ndc(s.x, s.y + 0.15, s.z), t = ndc(s.x, s.y - 0.08, s.z), top = ndc(s.x, s.y + 0.36, s.z), tag = ndc(s.x, s.y - 0.13, s.z);
         if (Math.abs(a.x) < 1 && Math.abs(a.y) < 1 && Math.abs(t.x) < 1 && Math.abs(t.y) < 1) on++;
+        const inBtn = v => BTN.some(q => { const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; return sx > q.left && sx < q.right && sy > q.top && sy < q.bottom; });
+        if (top.y < bY && tag.y > -1 && Math.abs(top.x) < 1 && !inBtn(a) && !inBtn(t) && !inBtn(tag)) under++;
         if (D && (inR(D, a) || inR(D, t))) behind++;
     }
     const her = rt.lulu.obj.visible ? rectOf(rt.lulu.obj) : null, look = ndc(rt.camLook.x, rt.camLook.y, rt.camLook.z);
-    return { prizes: wall.length, onScreen: on, behindDovid: behind, herCovers: !!(her && inR(her, look)), herShown: rt.lulu.obj.visible };
+    return { prizes: wall.length, onScreen: on, underBoard: under, behindDovid: behind, herCovers: !!(her && inR(her, look)), herShown: rt.lulu.obj.visible };
 }
 
 // ── the room's own setup (room.js builds the place; this adds the spots + the life) ──
@@ -592,6 +618,8 @@ V.build = rt => {
 };
 playButtons(() => !!(ctx.state === "interior" && ((A.mini && !A.mini.disposed) || (V.rt && !V.rt.disposed && (A.cam || V.rt.mode)))), () => !!(A.trade && A.trade()));
 V.tick = (rt, dt) => {
+    // (an end card up: the room's speech bubbles keep out from behind it — they'd collide and neither would read)
+    if (rt.bubbles) { const up = endUp(); for (const b of rt.bubbles.list) b.sp.visible = !up; }
     // 💳 her card, always where she can see it (the room's chip): credits + tickets
     if (!rt.mode && !A.cam) hint(rt, `💳 ${fmt(S.credits)} credits · 🎟️ ${fmt(S.tickets)} tickets`);
     // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
@@ -748,7 +776,7 @@ ctx.arcade = {
     /** realestate/house.js: her shelf holds the mini cabinet → its ✋ (plays a Tower of Babka there; pays nothing). */
     miniCab,
     debug: {
-        viewCheck, owned: p => prizeOwned(p, S),
+        viewCheck, hoopFrame, owned: p => prizeOwned(p, S),
         S, V, A, loadCard, payGame, countLoose, redeem, claimed, doorWorld, doorPos, canWalkIn, prizeSpot, def: ARCADE_DEF, dayKey,
         /** (tests) play a machine through its real controls: the hot's own action */
         use: id => { const rt = V.rt, h = rt && rt.hots.find(x => x.id === id); if (!h) return false; rt.use(h); return true; },

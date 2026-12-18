@@ -154,7 +154,7 @@ export class Hoops {
         this.start("me");
         let stepAway = false, reload = 0;
         return rt.runMode({
-            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.0, 1.25], [0, 1.95, -HOOP.d], dt, snap); },
+            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.05, 0.75], [0, 2.42, -HOOP.d + 0.1], dt, snap, 3.2, { h: 1.55, w: 1.35 }); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) { stepAway = true; return true; }
