@@ -1086,12 +1086,12 @@ ctx.town = {
     get coins() { return S.active && S.T ? S.T.coins : null; },
     /** The houses people live in (features/homes): [{ key (model), x, z (model origin), rot, ux, uz, nx (toward the street), nz, lotX, lotZ, w, dark, face }]
      *  and the driveway minivans [{ x, z, rot }] — WORLD coords, in build order (stable per town). */
-    get homes() { return S.active && S.T && S.T.homes ? S.T.homes.map(h => spotWorld(h)) : []; },
+    get homes() { return S.active && S.T && S.T.homes ? worldList("homes", S.T.homes, h => spotWorld(h)) : []; },
     /** The plain storefronts of the copy she's in (features/playershops, ci/storefronts): world coords, `lx` / `lz` = local (the id). */
-    get stores() { return S.active && S.T && S.T.stores ? S.T.stores.map(h => { const o = spotWorld(h); if (h.anchor) { const v = toWorld(h.anchor.x, h.anchor.z, {}); o.anchor = { x: v.x, y: h.anchor.y, z: v.z }; } return o; }) : []; },
+    get stores() { return S.active && S.T && S.T.stores ? worldList("stores", S.T.stores, h => { const o = spotWorld(h); if (h.anchor) { const v = toWorld(h.anchor.x, h.anchor.z, {}); o.anchor = { x: v.x, y: h.anchor.y, z: v.z }; } return o; }) : []; },
     /** The shopfronts (features/storefronts): [{ i, key, list, name, sub, st (its state: town/fronts.js' namer), x, z, rot, ux,
      *  uz, nx (toward the street), nz, lotX, lotZ, w, face }] — WORLD coords, in build order (stable per town). */
-    get fronts() { return S.active && S.T && S.T.fronts ? S.T.fronts.map(f => spotWorld(f)) : []; },
+    get fronts() { return S.active && S.T && S.T.fronts ? worldList("fronts", S.T.fronts, f => spotWorld(f)) : []; },
     get drives() { return S.active && S.T && S.T.drives ? S.T.drives.map(d => { const w = toWorld(d.x, d.z, {}); return { x: w.x, z: w.z, rot: wH(d.rot) }; }) : []; },
     /** Is world (x, z) on a house's DRIVEWAY (the paved strip its minivan stands on — open ground inside the block's rectangle,
      *  like her own lot and Refael's car lot)? For the camera's clip, unstuck and the QA watchdog. (sweep-health: hotwiring a
@@ -1371,6 +1371,17 @@ ctx.town = {
         world(lx, lz, id = null) { const en = id ? S.built.filter(b => b.def.id === id).sort((p, q) => Math.abs(p.exitS - hwS()) - Math.abs(q.exitS - hwS()))[0] : null; if (en) { const co = Math.cos(en.at.rot), si = Math.sin(en.at.rot); return { x: en.at.x + lx * co + lz * si, z: en.at.z - lx * si + lz * co }; } return toWorld(lx, lz, {}); },
     },
 };
+/** ctx.town.homes / stores / fronts: every spot mapped to the world — once while the same spots stand in the same place
+ *  (the plan's origin + turn, the same spot objects in the same order), not on every read: playershops read the stores a
+ *  few times a frame on foot (~126 storefronts → 800+ world copies a frame in Lakewood; ci/perf-nolag). A fresh array
+ *  each read, as before; the spot records in it are shared between reads. */
+const WL = {};
+function worldList(kind, src, map) {
+    let c = WL[kind];
+    const ok = c && c.src === src && c.n === src.length && c.ox === PL.ORIGIN.x && c.oz === PL.ORIGIN.z && c.rot === PL.ROT && src.every((p, i) => c.from[i] === p);
+    if (!ok) c = WL[kind] = { src, n: src.length, ox: PL.ORIGIN.x, oz: PL.ORIGIN.z, rot: PL.ROT, from: src.slice(), list: src.map(map) };
+    return c.list.slice();
+}
 /** A build spot / home (local: x, z, rot, ux uz, nx nz, cx cz, lotX lotZ) → world (lx / lz keep the local point). */
 function spotWorld(p) {
     const o = Object.assign({}, p, toWorld(p.x, p.z, {}), { lx: p.x, lz: p.z });
