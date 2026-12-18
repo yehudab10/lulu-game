@@ -8,6 +8,7 @@ import { TUNE, GAMES } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, aimKit, hint, throwHint, backHint, blip, jingle, thud } from "./machine.js";
 import { Thrower } from "./controls.js";
+import { cells, pop, power } from "./play.js";
 import { snap, packThrow } from "./wire.js";
 
 const NB = TUNE.roller.balls;
@@ -151,7 +152,7 @@ export class Roller {
     }
     scored(f) {
         const G = this.game, r = f.r;
-        if (G && G.who === f.who) { G.score += r.score; G.landed++; this.last = r; this.flash = 0.8; this.atlas.dirty(this.cell); }
+        if (G && G.who === f.who) { G.score += r.score; G.landed++; this.last = r; this.flash = 0.8; this.atlas.dirty(this.cell); if (G.who === "me") pop(r.score ? `+${r.score}` : "0", r.score >= 50 ? "#7CFF6B" : "#FFE14F"); }
         if (r.score >= 100) jingle(this.rt, this.cab, [784, 988, 1175, 1568], 0.08, "square", 0.06);
         else if (r.score >= 40) jingle(this.rt, this.cab, [659, 880], 0.07, "square", 0.05);
         else if (r.score > 0) blip(this.rt, this.cab, 330 + r.score * 6, 0.09, "triangle", 0.05);
@@ -191,7 +192,7 @@ export class Roller {
         const me = this;
         let stepAway = false;
         return rt.runMode({
-            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.42, 2.25, 1.35], [0.05, 0.9, -ROLL.L - 0.3], dt, snap); },
+            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.05, 1.05], [0, 0.95, -ROLL.L - 0.25], dt, snap); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) { stepAway = true; return true; }
@@ -199,18 +200,19 @@ export class Roller {
                 r.lulu.update(dt, { walk: 0 });
                 const G = me.game;
                 if (!G) return true;
-                if (G.rolled >= NB) { K.hide(); hint(r, `Score ${G.score}`); return me.idle && G.landed >= NB; }
+                cells([["score", G.score], ["ball", `${Math.min(NB, G.rolled + (G.rolled < NB ? 1 : 0))}/${NB}`, "#6FE3FF"], ["tickets", A.tix ? A.tix("roller", G.score) : 0, "#FFE14F"], ["best today", A.best ? A.best("roller") : 0, "#7CFF6B"]]);
+                if (G.rolled >= NB) { K.hide(); power(null); hint(r, ""); return me.idle && G.landed >= NB; }
                 const th = T.update(dt);
                 // the aim dots along the lane + the meter by her hand
                 const pts = []; const ax = T.aim * 0.09;
                 for (let i = 0; i < K.N; i++) { const z = -0.15 - i * (ROLL.L / K.N); pts.push(me.cab.w(Math.tan(ax) * -z, ROLL.y0 + 0.012, z)); }
                 K.dotsAt(pts);
-                K.meter(me.cab.w(0.42, 1.25, 0.45), T.holding ? T.power : null, [0.42, 0.58]);
+                power(T.holding ? T.power : 0, [0.42, 0.58]);
                 if (th && me.tray.length) { const q = snap(th), res = me.roll({ x0: 0, aim: q.aim, p: q.p }, "me"); if (res) { G.rolled++; r.lulu.update(0.01, {}); if (me.onThrow) me.onThrow(packThrow(q), G); } }
-                hint(r, `Ball ${Math.min(NB, G.rolled + 1)} of ${NB} · ${throwHint("roll")}${backHint()}`);
+                hint(r, `${throwHint("roll")}${backHint()}`);
                 return false;
             },
-            stop(r) { T.unbind(); K.hide(); hint(r, ""); A.cam = null; },
+            stop(r) { T.unbind(); K.hide(); power(null); hint(r, ""); A.cam = null; },
         }).then(() => { const G = me.end() || { score: 0 }; return { score: G.score, stepAway, rolled: G.rolled }; });
     }
     /** The house kid's roll (the room's shared timer: the same on every screen in the room). */

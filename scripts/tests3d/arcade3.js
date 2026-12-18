@@ -57,7 +57,7 @@ module.exports = {
     // ── 🍰 Tower of Babka: Space timed to the sliding row, all the way up ──
     await g(`(${D}.use("stacker0"), true)`);
     if (await t.until(`!!__interiors.room.mode && !!__lulu3d.ctx.arcade.debug.V.cabs.stacker0.game`, "at the Tower of Babka", 20000)) {
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.frames(10);
       for (let r = 0; r < 12; r++) {
         // wait for the frame where the sliding block sits right over the row below (row 0: anywhere in the middle)
@@ -75,7 +75,7 @@ module.exports = {
       await t.frames(8);
       await t.shot("jackpot");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "the jackpot's tickets", 60000);
-      t.check("…300 tickets (+ none of it coins)", await g(`${D}.S.loose`) === l0 + 300 && await coins() === c0);
+      t.check("…300 tickets (+ none of it coins)", await g(`${D}.S.tickets`) === l0 + 300 && await coins() === c0);
     }
 
     // ── 💦 the squirt race ──
@@ -87,9 +87,9 @@ module.exports = {
       const a1 = await g(`${D}.V.cabs.squirt0.aims[1].x`);
       t.check(`→ moves her aim (${a0.toFixed(3)} → ${a1.toFixed(3)})`, a1 > a0 + 0.05);
       await t.shot("squirt");
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "the race ends (a balloon pops)", 90000);
-      t.check("the race paid its tickets (not coins)", await g(`${D}.S.loose`) > l0 && await coins() === c0);
+      t.check("the race paid its tickets (not coins)", await g(`${D}.S.tickets`) > l0 && await coins() === c0);
     }
 
     // ── 🎱 pinball ──
@@ -105,10 +105,10 @@ module.exports = {
       t.check(`← lifts the left flipper (${a0.toFixed(2)} → ${a1.toFixed(2)})`, a1 > a0 + 0.3);
       await t.frames(60);
       await t.shot("pinball");
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.page.keyboard.press("Backspace");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "stepped away from the table", 40000);
-      t.check("stepping away: a few tickets, never coins", await g(`${D}.S.loose`) >= l0 + 1 && await coins() === c0);
+      t.check("stepping away: a few tickets, never coins", await g(`${D}.S.tickets`) >= l0 + 1 && await coins() === c0);
     }
 
     // ── 🏆 the top shelf → the mini cabinet; its own little Tower of Babka ──

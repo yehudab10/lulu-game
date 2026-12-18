@@ -9,6 +9,7 @@ import { GAMES2 } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const TOP = 0.78, STEP = 1 / 120;
@@ -135,12 +136,13 @@ export class Hockey {
                 standAt(r, me.cab, dt, s * (H.l + 0.42), 0);
                 if (G.side === 1) r.lulu.obj.rotation.y = me.cab.ry;
                 r.lulu.update(dt, { walk: 0 });
+                { const sc = me.st.score, o = 1 - G.side; cells([[G.names[G.side] || "YOU", sc[G.side], "#6FE3FF"], [G.names[o] || "THEM", sc[o], "#FF4F9A"], ["first to", HOCKEY.to, "#FFFFFF"]]); }
                 if (hockeyOver(me.st)) { hint(r, ""); return (over += dt) > 1.6; }
                 // the stick / arrows move the paddle in HER view (right is right, up is toward the other end)
                 const mx = input.moveX, my = input.moveY, p = me.st.pad[G.side];
                 if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) G.target = { x: p.x + mx * 0.5 * s, z: p.z + my * 0.5 * s };
                 else if (!drag && input.device !== "touch") G.target = { x: p.x, z: p.z };
-                hint(r, input.device === "touch" ? "drag your paddle · first to 7" : input.device === "gamepad" ? `${glyph("move")} your paddle · first to 7${backHint()}` : `arrows move your paddle · first to 7${backHint()}`);
+                hint(r, input.device === "touch" ? "drag anywhere: your paddle follows" : input.device === "gamepad" ? `${glyph("move")} your paddle · first to 7${backHint()}` : `arrows move your paddle · first to 7${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); },

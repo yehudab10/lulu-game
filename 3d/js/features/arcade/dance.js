@@ -9,6 +9,7 @@ import { GAMES2, SONGS2 } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, hint, backHint, blip, jingle } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells, arrows } from "./play.js";
 import { input, glyph } from "../../input.js";
 import * as AU from "../../audio.js";
 
@@ -116,7 +117,7 @@ export class Dance {
         const end = STEP.lead + STEP.secs + 1.5;
         return rt.runMode({
             start() {
-                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [sgn * 0.35, 1.75, 2.6], [sgn * 0.15, 1.25, SCR.z], dt, snap, 4);
+                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [sgn * 0.12, 1.95, 0.55], [sgn * 0.03, 1.8, SCR.z], dt, snap, 4);
                 off = bindPointer({ down: e => { const dx = e.clientX - window.innerWidth / 2, dy = e.clientY - window.innerHeight / 2; taps.push(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 3) : (dy > 0 ? 1 : 2)); } });
             },
             update(r, dt, P) {
@@ -127,13 +128,15 @@ export class Dance {
                 r.lulu.obj.rotation.y = me.cab.ry + Math.PI;
                 const G = me.game;
                 r.lulu.update(dt, { walk: 0, cheer: G.flash > 0.3 && G.judge !== "MISS" });
-                if (G.t >= end) { hint(r, `${G.score} points`); return (over += dt) > 1.0; }
+                cells([["score", G.score], [G.judge || "step", G.judge ? "!" : "♪", G.judge === "MISS" ? "#FF5252" : "#7CFF6B"], ["time", Math.max(0, Math.ceil(end - 1.5 - G.t)), "#FFFFFF"], ["best today", A.best ? A.best("dance") : 0, "#FFE14F"]]);
+                arrows(G.t < end);
+                if (G.t >= end) { arrows(false); hint(r, ""); return (over += dt) > 1.0; }
                 // the arrows: keys / d-pad edges; the stick flicks; taps
                 if (P.left || P.navLeft) me.step(0); if (P.down) me.step(1); if (P.up) me.step(2); if (P.right || P.navRight) me.step(3);
                 const sx = input.device === "gamepad" ? input.moveX : 0, sy = input.device === "gamepad" ? input.moveY : 0, dir = Math.hypot(sx, sy) > 0.6 ? (Math.abs(sx) > Math.abs(sy) ? (sx < 0 ? 0 : 3) : (sy > 0 ? 1 : 2)) : -1;
                 if (dir >= 0 && dir !== G.stick) me.step(dir); G.stick = dir;
                 while (taps.length) me.step(taps.shift());
-                hint(r, input.device === "touch" ? "tap left · bottom · top · right on the beat" : input.device === "gamepad" ? `${glyph("move")} step on the arrows${backHint()}` : `the arrows: step on the beat${backHint()}`);
+                hint(r, input.device === "touch" ? "tap the arrow side of the screen on the beat" : input.device === "gamepad" ? `${glyph("move")} step on the arrows${backHint()}` : `the arrows: step on the beat${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); try { if (prevMusic) AU.setMusic(prevMusic); } catch (e) { /* */ } },

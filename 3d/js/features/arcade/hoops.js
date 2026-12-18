@@ -7,6 +7,7 @@ import { TUNE, GAMES } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, aimKit, hint, throwHint, backHint, blip, jingle, thud } from "./machine.js";
 import { Thrower } from "./controls.js";
+import { cells, pop, power } from "./play.js";
 import { snap, packShot } from "./wire.js";
 
 const NBALL = 4, GV = 9.81, BED = { y: 0.95, z0: -0.05, z1: -0.85 };
@@ -120,7 +121,7 @@ export class Hoops {
         if (f.r.made) {
             this.swish = 0.6;
             const pts = f.at > TUNE.hoops.secs - TUNE.hoops.lastSecs ? 3 : 2;          // (by the shot's own moment: the same on every screen)
-            if (G && G.who === f.who && f.at <= TUNE.hoops.secs) { G.score += pts; G.made++; this.flash = 0.5; this.atlas.dirty(this.cell); }
+            if (G && G.who === f.who && f.at <= TUNE.hoops.secs) { G.score += pts; G.made++; this.flash = 0.5; this.atlas.dirty(this.cell); if (G.who === "me") pop(`+${pts}`, "#7CFF6B"); }
             jingle(this.rt, this.cab, f.r.rim ? [523, 659] : [659, 988], 0.06, "square", 0.05);
         } else if (f.r.rim) blip(this.rt, this.cab, 180, 0.1, "square", 0.05, 120);
         else thud(this.rt, this.cab, 0.05, 220);
@@ -135,6 +136,7 @@ export class Hoops {
             txt(g, "TIME", W * 0.25, 24, 20, "#FFFFFF"); txt(g, left, W * 0.25, 84, 66, left <= TUNE.hoops.lastSecs ? "#FF5252" : "#FFE14F", { glow: 10 });
             txt(g, "SCORE", W * 0.75, 24, 20, "#FFFFFF"); txt(g, G.score, W * 0.75, 84, 66, this.flash > 0 ? "#7CFF6B" : col, { glow: 10 });
             if (left <= TUNE.hoops.lastSecs && left > 0) txt(g, "3 POINTS!", W / 2, H - 18, 22, "#FF5252");
+            else txt(g, `BASKETS ${G.made}/${G.shots}`, W / 2, H - 18, 20, "#FFFFFF");
             return this.flash > 0 || (left <= TUNE.hoops.lastSecs);
         }
         txt(g, "NOTHING", W / 2, 30, 30, col, { glow: 14 }); txt(g, "BUT NOSH", W / 2, 62, 30, col, { glow: 14 });
@@ -152,7 +154,7 @@ export class Hoops {
         this.start("me");
         let stepAway = false, reload = 0;
         return rt.runMode({
-            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.4, 2.45, 1.9], [0, 1.85, -HOOP.d], dt, snap); },
+            start() { T.bind(() => true); A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.0, 1.25], [0, 1.95, -HOOP.d], dt, snap); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) { stepAway = true; return true; }
@@ -160,18 +162,22 @@ export class Hoops {
                 r.lulu.update(dt, { walk: 0 });
                 const G = me.game;
                 if (!G) return true;
-                if (G.t >= TUNE.hoops.secs) { K.hide(); hint(r, `Time! ${G.made} baskets`); return me.idle; }
+                const left = Math.max(0, Math.ceil(TUNE.hoops.secs - G.t));
+                cells([["score", G.score], ["baskets", `${G.made}/${G.shots}`, "#6FE3FF"], ["time", left, left <= TUNE.hoops.lastSecs ? "#FF5252" : "#FFFFFF"], ["best today", A.best ? A.best("hoops") : 0, "#7CFF6B"]]);
+                if (G.t >= TUNE.hoops.secs) { K.hide(); power(null); hint(r, ""); return me.idle; }
                 reload -= dt;
                 const th = T.update(dt);
-                const pts = []; const ax = Math.tan(T.aim * 0.16);
-                for (let i = 0; i < K.N; i++) { const z = -0.95 - i * 0.12; pts.push(me.cab.w(ax * -z, BED.y + 0.03, z)); }
-                K.dotsAt(pts);
-                K.meter(me.cab.w(0.5, 1.4, 0.35), T.holding ? T.power : null, [0.44, 0.57]);
+                // THE GUIDE: the ball's real flight at this aim + the power she'd throw now (rules.js' numbers) — dots in the air
+                const pw = T.holding ? T.power : 0.5, sh = hoopShot({ aim: T.aim, p: pw }, me.hx), v = sh.v, vh = v * Math.cos(HOOP.angle), vv = v * Math.sin(HOOP.angle);
+                const dirx = Math.tan(T.aim * 0.16), nz = 1 / Math.sqrt(1 + dirx * dirx), T1 = Math.max(0.3, sh.t || 0.9), pts = [];
+                for (let i = 0; i < K.N; i++) { const tt = T1 * (i + 1) / K.N; pts.push(me.cab.w(vh * tt * dirx * nz, HOOP.hand + vv * tt - GV * tt * tt / 2, -vh * tt * nz)); }
+                K.dotsAt(pts, false);
+                power(T.holding ? T.power : 0, [0.44, 0.57]);
                 if (th && reload <= 0 && me.rack.length) { const q = snap(th), at = G.t; if (me.shoot({ aim: q.aim, p: q.p }, "me")) { G.shots++; reload = TUNE.hoops.reload; if (me.onThrow) me.onThrow(packShot(q, at), G); } }
-                hint(r, `${Math.max(0, Math.ceil(TUNE.hoops.secs - G.t))} s · ${throwHint("shoot")}${backHint()}`);
+                hint(r, `${throwHint("shoot")}${backHint()}`);
                 return false;
             },
-            stop(r) { T.unbind(); K.hide(); hint(r, ""); A.cam = null; },
+            stop(r) { T.unbind(); K.hide(); power(null); hint(r, ""); A.cam = null; },
         }).then(() => { const G = me.end() || { score: 0, made: 0 }; return { score: G.score, made: G.made, stepAway }; });
     }
     npcShoot(R) {

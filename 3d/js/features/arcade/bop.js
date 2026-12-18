@@ -9,6 +9,7 @@ import { TUNE, GAMES } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer, Nav } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const TOP = 0.86, HOLES = [];
@@ -145,7 +146,7 @@ export class Bop {
         };
         return rt.runMode({
             start() {
-                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.18, 2.4, 0.9], [0.05, TOP + 0.02, -0.45], dt, snap, 4);
+                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.3, 0.78], [0, TOP + 0.02, -0.42], dt, snap, 4);
                 off = bindPointer({ down: e => { const i = pickTap(e.clientX, e.clientY); if (i >= 0) taps.push(i); } });
             },
             update(r, dt, P) {
@@ -155,7 +156,8 @@ export class Bop {
                 r.lulu.update(dt, { walk: 0 });
                 const G = me.game;
                 if (!G) return true;
-                if (G.t >= TUNE.bop.secs) { hint(r, `${G.score} points`); return (G.over = (G.over || 0) + dt) > 0.8; }
+                cells([["score", G.score], ["time", Math.max(0, Math.ceil(TUNE.bop.secs - G.t)), "#FFFFFF"], ["tickets", A.tix ? A.tix("bop", G.score) : 0, "#FFE14F"], ["best today", A.best ? A.best("bop") : 0, "#7CFF6B"]]);
+                if (G.t >= TUNE.bop.secs) { hint(r, ""); return (G.over = (G.over || 0) + dt) > 0.8; }
                 // pick: the stick points at a hole (pad) · the arrows step (keys) · a tap is a bop where she tapped
                 if (input.device === "gamepad" && Math.hypot(input.moveX, input.moveY) > 0.5) {
                     const col = input.moveX < -0.35 ? 0 : input.moveX > 0.35 ? 2 : 1, row = input.moveY > 0.25 ? 0 : input.moveY < -0.25 ? 1 : Math.floor(me.sel / 3);

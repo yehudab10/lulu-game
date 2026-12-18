@@ -10,6 +10,7 @@ import { GAMES3 } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const N = 3, PITCH = 0.82, WALL = -0.75, TY = 1.45, DROPS = 10;
@@ -108,6 +109,7 @@ export class Squirt {
                 if (P.back) { stepAway = true; return true; }
                 standAt(r, me.cab, dt, 0.45, sx(1) + 0.3); r.lulu.update(dt, { walk: 0 });
                 const R = me.race;
+                cells(R.names.map((n, i) => [n, `${Math.round((me.fill[i] || 0) * 100)}%`, i === R.me ? "#7CFF6B" : "#FF4F9A"]));
                 if (R.done) { hint(r, ""); return (over += dt) > 1.6; }
                 // her aim: the stick / arrows steer it (the target wobbles away — keep up with it)
                 const a = me.aims[1];
@@ -116,7 +118,7 @@ export class Squirt {
                     a.x = Math.max(-0.3, Math.min(0.3, a.x + input.moveX * 0.45 * dt - (T1.x - T0.x)));
                     a.y = Math.max(-0.25, Math.min(0.25, a.y - input.moveY * 0.45 * dt - (T1.y - T0.y)));
                 }
-                hint(r, input.device === "touch" ? "drag to keep the stream in the pickle's mouth" : input.device === "gamepad" ? `${glyph("move")} aim the seltzer${backHint()}` : `arrows aim the seltzer${backHint()}`);
+                hint(r, input.device === "touch" ? "drag anywhere to keep the stream in the pickle's mouth" : input.device === "gamepad" ? `${glyph("move")} aim the seltzer${backHint()}` : `arrows aim the seltzer${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); },

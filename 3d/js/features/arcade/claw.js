@@ -9,6 +9,7 @@ import { TUNE, GAMES, PLUSH } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells } from "./play.js";
 import { packSpot } from "./wire.js";
 import { input, glyph } from "../../input.js";
 
@@ -167,7 +168,7 @@ export class Claw {
         let off = null, drag = null;
         return rt.runMode({
             start() {
-                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [-0.05, 2.12, 1.05], [0, 1.25, BZ - 0.02], dt, snap);
+                A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 2.1, 0.98], [0, 1.25, BZ - 0.02], dt, snap);
                 off = bindPointer({
                     down: (e, P) => { drag = { x: e.clientX, y: e.clientY, cx: me.x, cz: me.z, t: performance.now(), moved: 0 }; },
                     move: e => { if (!drag || me.state !== "move") return; const k = 1.4 / Math.min(window.innerWidth, window.innerHeight); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); me.x = clampClaw(drag.cx + dx * k); me.z = clampClaw(drag.cz + dy * k); },
@@ -190,8 +191,9 @@ export class Claw {
                     if (!input.interactHeld && !input.handbrake) armed = true;
                     if ((press && armed) || tap || me.left <= 0) { tap = null; me.drop().then(x => { me.result = x; }); if (me.onMove) me.onMove(packSpot(me.x, me.z) + "d"); }
                     me.placeClaw();
+                    cells([["time", Math.max(0, Math.ceil(me.left)), me.left < 5 ? "#FF5252" : "#FFFFFF"], ["plushes won", Object.values(A.plush ? A.plush() : {}).reduce((a, b) => a + b, 0), "#FFE14F"]]);
                     if (me.onMove) me.onMove(packSpot(me.x, me.z) + (me.state === "move" ? "" : "d"));
-                    hint(r, input.device === "touch" ? "drag to move the claw · tap to drop it" : input.device === "gamepad" ? `${glyph("move")} move the claw · ${glyph("confirm")} drop it${backHint()}` : `arrows move the claw · Space drops it${backHint()}`);
+                    hint(r, input.device === "touch" ? "drag anywhere to move the claw · tap to drop it" : input.device === "gamepad" ? `${glyph("move")} move the claw · ${glyph("confirm")} drop it${backHint()}` : `arrows move the claw · Space drops it${backHint()}`);
                     return false;
                 }
                 hint(r, "");

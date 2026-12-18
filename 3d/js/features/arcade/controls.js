@@ -43,19 +43,27 @@ export function swipeThrow(pts, Wd = window.innerWidth, Hd = window.innerHeight)
     return { aim: clamp(ang / 0.45, -1, 1), p: clamp((sp - 0.6) / 3.4, 0, 1) };
 }
 
-/** Aim + hold-and-let-go (the pad / keys), the swipe on touch. throwFn({aim, p}) takes it. */
+/** Aim + hold-and-let-go — ONE gesture on every device (the owner: "the aiming can be improved"):
+ *    📱 touch: put a finger down ANYWHERE and hold — the power swings up and down — slide it sideways to aim, lift to throw
+ *    🎮 / ⌨️: ← → aim · hold ✕ / Space — the power swings — let go to throw
+ *  throwFn({aim, p}) takes it. */
 export class Thrower {
-    constructor(opts = {}) { this.opts = opts; this.aim = 0; this.hold = -1; this.power = 0; this.armed = false; this.period = opts.period || 1.4; this.off = null; this.queue = null; }
+    constructor(opts = {}) { this.opts = opts; this.aim = 0; this.hold = -1; this.power = 0; this.armed = false; this.period = opts.period || 1.4; this.off = null; this.queue = null; this.finger = null; }
     bind(active) {
-        this.off = bindPointer({ active, up: (e, pts) => { const t = swipeThrow(pts); if (t) this.queue = t; } });
+        this.off = bindPointer({
+            active,
+            down: e => { this.finger = { x0: e.clientX, aim0: this.aim }; this.armed = true; },
+            move: e => { if (!this.finger) return; this.aim = clamp(this.finger.aim0 + (e.clientX - this.finger.x0) / Math.max(120, window.innerWidth * 0.32), -1, 1); },
+            up: () => { if (!this.finger) return; this.finger = null; if (this.hold >= 0) { this.queue = { aim: this.aim, p: this.power }; } },
+        });
     }
-    unbind() { if (this.off) this.off(); this.off = null; }
-    /** Per frame → a throw {aim, p} when she lets go (or swiped), else null. */
+    unbind() { if (this.off) this.off(); this.off = null; this.finger = null; }
+    /** Per frame → a throw {aim, p} when she lets go, else null. */
     update(dt) {
-        if (this.queue) { const q = this.queue; this.queue = null; this.hold = -1; this.aim = q.aim; return q; }
-        const holding = !!(input.interactHeld || input.handbrake);
+        if (this.queue) { const q = this.queue; this.queue = null; this.hold = -1; this.armed = false; return q; }
+        const holding = !!(input.interactHeld || input.handbrake || this.finger);
         if (!holding) this.armed = true;                               // (the press that brought her here doesn't count)
-        if (this.hold < 0) this.aim = clamp(this.aim + (input.moveX + (input.lookX || 0)) * dt * 1.1, -1, 1);
+        if (this.hold < 0 && !this.finger) this.aim = clamp(this.aim + (input.moveX + (input.lookX || 0)) * dt * 1.1, -1, 1);
         if (holding && this.hold < 0 && this.armed) { this.hold = 0; this.power = 0; }
         if (this.hold >= 0) {
             this.hold += dt;

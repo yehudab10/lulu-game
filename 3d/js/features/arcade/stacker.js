@@ -8,6 +8,7 @@ import { GAMES3 } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { cells } from "./play.js";
 import { input, glyph } from "../../input.js";
 
 const SCR = { w: 0.66, h: 1.14, y: 1.45, z: -0.32 };
@@ -27,7 +28,7 @@ export class Stacker {
         this.cv = cv; this.g = cv.getContext("2d");
         this.tex = this.rt.own(new THREE.CanvasTexture(cv)); this.tex.colorSpace = THREE.SRGBColorSpace;
         const m = new THREE.Mesh(this.rt.own(new THREE.PlaneGeometry(SCR.w, SCR.h)), this.rt.own(new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false })));
-        const p = c.w(0, SCR.y, SCR.z + 0.27); m.position.set(p.x, p.y, p.z); m.rotation.y = c.ry; m.name = "arcade_stackScreen"; m.userData.keepClear = true;
+        const p = c.w(0, SCR.y, SCR.z + 0.29); m.position.set(p.x, p.y, p.z); m.rotation.y = c.ry; m.name = "arcade_stackScreen"; m.userData.keepClear = true;
         this.rt.add(m);
         this.idleT = 0; this.draw(0);
     }
@@ -35,7 +36,7 @@ export class Stacker {
         const g = this.g, W = 224, H = 388, G = this.game, cw = 26, ch = 26, x0 = (W - STACK.cols * cw) / 2, y0 = H - 22;
         g.fillStyle = "#12051C"; g.fillRect(0, 0, W, H);
         txt(g, "TOWER OF BABKA", W / 2, 16, 18, "#FFE14F", { glow: 8 });
-        for (let r = 0; r < STACK.rows; r++) for (let cI = 0; cI < STACK.cols; cI++) { g.fillStyle = r === STACK.minor - 1 ? "#2A2A10" : r === STACK.rows - 1 ? "#3A1030" : "#1E1030"; g.fillRect(x0 + cI * cw + 2, y0 - (r + 1) * ch + 2, cw - 4, ch - 4); }
+        for (let r = 0; r < STACK.rows; r++) for (let cI = 0; cI < STACK.cols; cI++) { g.fillStyle = r === STACK.minor - 1 ? "#6A6A26" : r === STACK.rows - 1 ? "#8A2A72" : "#4E3486"; g.fillRect(x0 + cI * cw + 2, y0 - (r + 1) * ch + 2, cw - 4, ch - 4); }
         txt(g, "MINOR", x0 - 2, y0 - (STACK.minor - 0.5) * ch, 9, "#FFE14F", { align: "right" });
         txt(g, "JACKPOT", W - x0 + 2, y0 - (STACK.rows - 0.5) * ch, 9, "#FF4F9A", { align: "left" });
         const lit = (r, x, w, col) => { for (let i = 0; i < w; i++) { g.fillStyle = col; g.fillRect(x0 + (x + i) * cw + 2, y0 - (r + 1) * ch + 2, cw - 4, ch - 4); } };
@@ -116,16 +117,17 @@ export class Stacker {
         this.game = { rows: [], w: STACK.start, t: 0, over: false, lastX: -1, fall: null };
         let stepAway = false, off = null, tap = false, armed = false, over = 0;
         return rt.runMode({
-            start() { A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0.25, 1.75, 1.35], [0, SCR.y, SCR.z], dt, snap, 4); off = bindPointer({ down: () => { tap = true; } }); },
+            start() { A.cam = (r, dt, snap) => cabCamera(r, me.cab, [0, 1.52, 1.2], [0, SCR.y + 0.04, SCR.z + 0.27], dt, snap, 4); off = bindPointer({ down: () => { tap = true; } }); },
             update(r, dt, P) {
                 if (r.disposed) return true;
                 if (P.back) { stepAway = true; return true; }
                 standAt(r, me.cab, dt, 0.5, -0.28); r.lulu.update(dt, { walk: 0 });
                 const G = me.game;
+                cells([["row", `${G.rows.length}/${STACK.rows}`], ["minor prize", `row ${STACK.minor}`, "#6FE3FF"], ["jackpot", "the top!", "#FFE14F"]]);
                 if (G.over) { hint(r, ""); return (over += dt) > 1.4; }
                 if (!input.interactHeld && !input.handbrake) armed = true;
                 if ((armed && (P.interact || P.confirm || P.jump)) || tap) { tap = false; me.stop(); }
-                hint(r, input.device === "touch" ? "tap to stop the row · stack to the top" : input.device === "gamepad" ? `${glyph("confirm")} stop the row${backHint()}` : `Space stops the row${backHint()}`);
+                hint(r, input.device === "touch" ? "tap anywhere to stop the row · stack to the top" : input.device === "gamepad" ? `${glyph("confirm")} stop the row${backHint()}` : `Space stops the row${backHint()}`);
                 return false;
             },
             stop(r) { if (off) off(); A.cam = null; hint(r, ""); },

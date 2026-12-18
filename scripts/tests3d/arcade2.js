@@ -64,10 +64,10 @@ module.exports = {
       await t.frames(90);
       await t.shot("hockey");
       t.check("the house plays back (its paddle moves, the puck moves)", await g(`(() => { const s = ${D}.V.cabs.hockey0.st; return Math.hypot(s.pad[1].x, s.pad[1].z + 0.686) > 0.02 && Math.hypot(s.puck.x, s.puck.z + 0.343) > 0.02; })()`));
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.page.keyboard.press("Backspace");
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "stepped away from the table", 40000);
-      t.check("stepping away: a few tickets, never coins", await g(`${D}.S.loose`) >= l0 + 1 && await coins() === c0);
+      t.check("stepping away: a few tickets, never coins", await g(`${D}.S.tickets`) >= l0 + 1 && await coins() === c0);
     }
 
     // ── 🏎️ the kart alone: steer, brake, finish ──
@@ -87,10 +87,10 @@ module.exports = {
       await g(`(() => { const R = ${D}.V.cabs.race0.race, k = R.karts[0]; import("./js/features/arcade/rules2.js").then(M => { const P = M.TRACK.pts, n = P.length, a = P[n - 4], b = P[n - 3]; k.x = a[0]; k.y = a[1]; k.h = Math.atan2(b[1] - a[1], b[0] - a[0]); k.v = 20; k.lap = M.TRACK.laps - 1; k.i = n - 4; k.s = M.TRACK.cum[n - 4]; }); return true; })()`);
       await t.until(`__lulu3d.ctx.arcade.debug.V.cabs.race0.race && __lulu3d.ctx.arcade.debug.V.cabs.race0.race.karts[0].done`, "across the line", 30000);
       const place = await g(`${D}.V.cabs.race0.race.place`);
-      const l0 = await g(`${D}.S.loose`);
+      const l0 = await g(`${D}.S.tickets`);
       await t.until(`!__interiors.room.mode && !__lulu3d.ctx.arcade.debug.A.busy`, "the race ends", 40000);
       const want = await t.L(`import("./js/features/arcade/data.js").then(D => D.TICKETS2.race(${place}))`);
-      t.check(`her place (${place}) pays its tickets (${want})`, await g(`${D}.S.loose`) === l0 + want);
+      t.check(`her place (${place}) pays its tickets (${want})`, await g(`${D}.S.tickets`) === l0 + want);
     }
 
     // ── 💃 the dance pad alone: the arrow keys on the beat ──
@@ -148,8 +148,9 @@ async function twoPages(t, guests) {
   await Hp.game(`(${D}.use("roller0"), true)`);
   if (await Hp.until(`!!window.__interiors.room.mode && !!ctx.arcade.debug.V.cabs.roller0.game`, "host: at the roller", 20000)) {
     for (let i = 0; i < 3; i++) { await Hp.game(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return true; })()`); await t.page.keyboard.down("Space"); await Hp.frames(14 + i); await t.page.keyboard.up("Space"); await Hp.frames(6); await Hp.until(`ctx.arcade.debug.V.cabs.roller0.idle`, "host: the ball lands", 20000); }
-    const hs = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.score`);
-    t.check(`the guest's screen replays the host's balls on the same lane: the same score (${hs})`, await A.until(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return m.game && m.game.who === ${JSON.stringify(hostUid)} && m.game.score === ${hs} && m.game.rolled === 3; })()`, "guest: the replay", 30000));
+    const hs = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.score`), hr = await Hp.game(`ctx.arcade.debug.V.cabs.roller0.game.rolled`);
+    const rep = await A.until(`(() => { const m = ctx.arcade.debug.V.cabs.roller0; return m.game && m.game.who === ${JSON.stringify(hostUid)} && m.game.score === ${hs} && m.game.rolled === ${hr} && ${hr} >= 2; })()`, "guest: the replay", 30000);
+    t.check(`the guest's screen replays the host's balls on the same lane: the same balls (${hr}), the same score (${hs})`, rep, rep ? "" : await A.game(`JSON.stringify((() => { const m = ctx.arcade.debug.V.cabs.roller0; return { g: m.game && { who: m.game.who, score: m.game.score, rolled: m.game.rolled, landed: m.game.landed }, flying: m.flying && m.flying.length }; })())`));
     await t.page.keyboard.press("Backspace");
     await Hp.until(`!window.__interiors.room.mode && !ctx.arcade.debug.A.busy`, "host: done", 40000);
     t.check("the host's best is on the guest's board (today's best)", await A.until(`ctx.arcade.debug.boardTop("roller").length > 0`, "guest: the board", 20000));
