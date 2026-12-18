@@ -104,6 +104,10 @@ ctx.parking = {
     selfPark: () => startAuto(),
     /** Stopped in a START box: foot's "get out & walk" stands down (pulling up IS the start). */
     holdsStop: () => !!S.offer || (S.active && ctx.state === "parking"),
+    /** Quit the run mid-level (the pause menu's "Leave the Parking Challenge"): foot's one way out of the car uses it —
+     *  features/foot/exit.js (ci/exit-car). Done at the top of the next lot frame (never inside its driving step, which
+     *  goes on using the level). → true if a run will end. */
+    quit() { if (!S.active || ctx.state !== "parking") return false; S.quitReq = true; return true; },
     /** 🔑 valet for Uncle Refael (refael.js) · 👯 friends at the course (friends.js) — stage 2. */
     refael, friends,
 };
@@ -287,6 +291,7 @@ registerState("parking", {
     },
     update(dt, P) {
         S.t += dt;
+        if (S.quitReq) { S.quitReq = false; if (S.active) { endRun("quit"); return; } }
         if (!S.active) return;
         if (P.camera) { P3.cam = (P3.cam + 1) % 3; saveSoon(); S.camToast = 1.8; S.camInit = false; if (P3.cam === 2 && ctx.cam) { ctx.cam.state.pos.copy(ctx.camera.position); if (ctx.cam.blend) ctx.cam.blend(0.6); } }
         switch (S.phase) {

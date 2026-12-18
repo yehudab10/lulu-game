@@ -668,7 +668,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor(ID) || [], key = r.map(f => f.id).join(",");
-    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { label: `🕹️ GO INTO ${NAME.toUpperCase()}`, walkIn: isOpen() ? { id: ID } : null, enter: fr => enterArcade({ front: fr }) }); }
+    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { label: `🕹️ GO INTO ${NAME.toUpperCase()}`, get walkIn() { return isOpen() ? { id: ID } : null; }, enter: fr => enterArcade({ front: fr }) }); }
     return r;
 }
 export function doorWorld() {

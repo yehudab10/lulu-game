@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-18 ──
+    { id: "exit-car-always", date: "2026-12-18", kind: "small", emoji: "🚗", title: "Out of the car, anytime",
+        text: "One button gets you out of any car you drive, wherever you stop. Going fast, it turns into BAIL. Hold △ or Y on a controller, E on keys." },
+    { id: "walk-straight-in", date: "2026-12-18", kind: "small", emoji: "🚪", title: "Just walk in",
+        text: "No button needed: walk into the arcade, the lanes, the phone and pet shops, your own house or the airport, and in you go." },
     { id: "arcade-jackpot-top-shelf", date: "2026-12-18", kind: "big", emoji: "🧁", title: "Ring Bubbe's bell",
         text: "Stack the Tower of Babka to the top for the jackpot, race the seltzer squirt, play pinball, or work Bubbe's prize counter." },
     { id: "lookout-cut", date: "2026-12-18", kind: "small", emoji: "👀", title: "A lookout gets a cut",

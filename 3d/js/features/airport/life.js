@@ -343,7 +343,10 @@ function smooth01(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * 
 const term = () => { const T = ctx.airport && ctx.airport.terminal; return T && T.enter ? T : null; };
 const canIn = T => !!T && (!T.canEnter || T.canEnter());
 export function doorSpot(S) {
+    // (the terminal's doors are walked straight into, like a shop's: the spot stands 1 m out from the wall; n → the kerb)
+    const WALK = { id: "terminal", n: 0.4, at: () => { const F = S.G && S.G.F, d = sp.door; return F && d ? { x: d.x, z: d.z, ux: F.fx, uz: F.fz, nx: -F.rx, nz: -F.rz } : null; } };
     const sp = {
+        get walkIn() { return sp.door && canIn(term()) ? WALK : null; },
         r: 2.6, short: "🚪",
         pos() {
             const G = S.G, p = ctx.foot && ctx.foot.pos;

@@ -732,7 +732,7 @@ Overpass (OFL, vendored `3d/vendor/fonts/`, modelled on the highway-sign letteri
 ("THE ROAD SIGN"). `H.sign()` → `{ kind, text, quiet }`. Test `exitsign`. **The clear
 window** `H.clearWindow()` (screen fractions: upright x 0.26–0.74, y 0.36–0.68; on its side x 0.3–0.7, y 0.4–1) holds
 no persistent HUD, ever — Lulu's car and the road ahead; the ✋ prompt keeps its one place, bubbles and toasts are pop-ups.
-On its side `#touchExtra` (BAIL, 🚀…) is a column beside the stick, not a row under the car. Tests:
+On its side `#touchExtra` (🚪 GET OUT / 🤸 BAIL — always the end nearest the bottom edge —, 🚀…) is a column beside the stick, not a row under the car. Tests:
 `scripts/tests3d/hudworst.js` (every chip at once at 360×800 / 390×844 / 412×915 / 430×932 / 800×360 / 844×390 / 932×430,
 a tablet with fingers + a controller, a laptop, TV 720p / 1080p: no overlaps, the window empty, ≤ 1 / 2 / 3 full chips,
 no "…"; before / after pictures in `3d/docs/hud/`), `hudfit.js`, and `calm` (on a phone ≤ 1 full objective and ≤ 3 chips at once).
@@ -1108,6 +1108,11 @@ Test: `scripts/tests3d/movement.js` + `movetouch.js` (the jump, low obstacles, t
 button map per device, the phone layout); `scripts/tests3d/flow.js` (the picture moves ≤ 1.5 m between two frames across a car ↔ foot change; the hop-in;
 a teleport still cuts; leaving a stand-alone town is a soft cut with no black; down the ramp into an attached Lakewood and
 back out: ≤ 1.5 m a frame, no fade, both towns built before the ramp in small slices, Lakewood in view before the STOP sign).
+
+(THE RULE, the owner 2026-12-18: a door that leads into a ROOM with no choice to make is walked into — never ✋-only. A
+front claimed from storefronts passes `walkIn` in its claim — as a GETTER when it follows opening hours, never a value read
+once; a spot whose `pos()` slides with her gives the doorway's own frame as `walkIn.at()`; and a room entered from a town
+must be in `TOWN_INTERIORS` (features/heist/bank.js) or the town is packed away behind her. Test `walkin`.)
 
 ## Audio (`js/audio.js`)
 `sfxCoin sfxCloseCall sfxBoost sfxCrash sfxBump sfxHorn(on) sfxSiren sfxFanfare sfxSelect sfxMove`,
@@ -3205,6 +3210,35 @@ OFF, so a scene can only ever slow her car and hold it. Her OWN brake held throu
 `BRAKE_STOP` (0.6 s, core/driving.js) before the same pedal reverses (a fresh press from a standstill reverses at once;
 the touch pedal says BRAKE meanwhile). In a town, stopped at the kerb / in the parking lane offers "Get out & walk"
 (foot › `atTownKerb`; it used to need the car up on the pavement). Test `crimecar` (two pages, a phone).
+
+**Always a way out of the car (foot/exit.js — ci/exit-car, the owner 2026-12-18: "there should always be a way to exit
+a car"):** while she has the wheel (state "playing" — or "parking" mid-level — the controls hers) there is ONE way out:
+touch = ONE button, `#tx_foot_exit`, in ONE place (the end of `#touchExtra` nearest the bottom edge: CSS `order`, so
+other buttons never move it) whose label says what it does — 🚪 GET OUT (≤ 3 m/s) / 🤸 BAIL (faster, or chased); a pad =
+HOLD △ / Y / X (a tap stays the camera, the hold puts the camera back); keys = HOLD E (a tap stays ✋ for whatever prompt
+is up; E at > 13 m/s still dives on the tap). Neither fights the gas. The button guide's `bail` row + glyphs say it;
+stopped 1.3 s mid-street, keys / a pad also get a bottom prompt ("hold △ 🚪 Get out" — only when no other feature's
+prompt has the line). The old kerb rule stays as it was (✕ / E tap after 1.3 s stopped at a kerb / the shoulder,
+`ctx.foot.offering`). What it does: stopped → `ctx.foot.start("droveOff")` there and then (the real door); crawling, or
+fast with no dive to be had (streets off, a call on) → the car brakes itself to a stop (`hook("controls")`: no gas,
+`hold`; ≤ 6 s) and then the same; fast or chased → `ctx.streets.bail()` (her own car too; its warrant / coasting car
+unchanged); mid Parking-Challenge level → `ctx.parking.quit()` (= the pause menu's "Leave the Parking Challenge") and
+then the brake + out. API: `ctx.foot.exitMode` ("out" | "bail" | null), `ctx.foot.exitCar()`, `ctx.foot.exitBraking`.
+Every in-a-vehicle moment and its way out (the audit, 2026-12-18):
+
+| situation | the way out, on screen |
+|---|---|
+| her own car / a hotwired or borrowed ride / a jacked car (`features/rides`) / the cab job + the getaway drive (hustle) / an openworld game she drives in (race to a pin, road trip, cop tag…) / the airport landside / a phone call (HONK also hangs up) | the one exit (above) |
+| the steamroller (roadevents) | the one exit (it had none: only its ~13 s diesel); getting out ends it (`endDozer` on the state change) |
+| the Parking Challenge mid-level (state "parking") | the one exit → the run ends the pause menu's way, then out on the lot |
+| a friend's car as a passenger (openworld ride) | NOT ours (`exitMode` null): its own 🚪 HOP OUT button + "✕ Hop out" prompt |
+| the Mazel Trails coach | waiting: "✋ Get off" + the ✋ HAND button; moving: none — it ends by itself on arrival (`tauOf ≥ dur` → `arrive`) |
+| the impound break-in drive-out | scripted, no input; ends by itself after `K.drive.dur` (`driveTick` → `hopInto`) |
+| cops: lawBust / lawStop / lawArrest, a wreck ("wrecked", 1.1 s → the knock-out on foot), the pull-out from home ("worldPullOut", ≤ 15 s), the Story Trip's "arriving" (≈ 3 s), intro 3-2-1, Paint & Pray, storyTalk, underworldDeal, communityScene, shabbosArrive | scripted moments that end by themselves (their states' own timers; most have ⏭ skip) — no exit while they run |
+| a party race / dash / tag mid-run (`G.arrived`) | none in the car by design (foot never let her out mid-race); the game ends on its clock (race 300 s · tag 120 s) or ❚❚ / 📱 end it |
+| Dina's mode | Dina never drives ("dinaBus" is a skippable cutscene); ❚❚ › 🏠 Dina's room — nothing new added |
+
+Test `carexit` (touch + keys + a pad; the button checked ON SCREEN and not covered, then used).
 
 **The bank job together (heist/crew.js, ci/crimefix):** 👯 › Missions › The bank job — saying yes IS joining
 (`fromMission`): every friend who said yes is in the crew at once with a part — two: 🔓 the vault + 🏎️ the driver; three:

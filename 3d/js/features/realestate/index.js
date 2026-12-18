@@ -167,7 +167,10 @@ const signSpot = {
     act() { if (W.sign) viewing(W.sign); },
 };
 // her own front door: the key
+/** A house's doorway as foot's walk-in wants it (ap is the front step; n points to the street). */
+const doorFrame = rec => (rec && rec.ap && rec.nx != null && rec.ux != null ? { x: rec.ap.x, z: rec.ap.z, ux: rec.ux, uz: rec.uz, nx: rec.nx, nz: rec.nz } : null);
 const doorSpot = {
+    walkIn: { id: "realestateHouse", n: 0.5, at: () => doorFrame(W.door) },      // (her own front door: walked straight into)
     r: 3.2, short: "MY HOUSE", door: true,       // (door: the score floor — her mailbox / a chat right beside her still win)
     pos() {
         W.door = canAct() && !locked() ? nearest(W.owned, "ap", 3.2) : null;
@@ -216,11 +219,13 @@ async function contest(rec) {
 
 // a FRIEND's front door (a 🎉 party's Free Roam): whose it is; join them inside when they're in
 const friendSpot = {
+    get walkIn() { return W.fdoor && friendInside(W.fdoor) ? FRIEND_IN : null; },      // (a friend is inside: in she goes; nobody home → the ✋ and its line)
     r: 2.6, short: "FRIEND", door: true,
     pos() { W.fdoor = canAct() && W.friends && W.friends.length ? nearest(W.friends, "ap", 2.6) : null; return W.fdoor ? W.at : null; },
     label() { const f = W.fdoor; if (!f) return null; return friendInside(f) ? `👯 JOIN ${f.who.name.toUpperCase()} INSIDE` : `🏠 ${f.who.name.toUpperCase()}'S HOUSE`; },
     act() { const f = W.fdoor; if (!f) return; if (friendInside(f)) goIn(f, "visit", f.who.name); else if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick([`${f.who.name}'s place! Nobody home. I'll wave at the window anyway. 👋`, `Ding-dong… ${f.who.name}'s out. Nice mailbox though.`, `${f.who.name} owns a HOUSE. I'm so proud. And jealous. Mostly proud.`]), 3.0); },
 };
+const FRIEND_IN = { id: "realestateHouse", n: 0.5, at: () => doorFrame(W.fdoor) };
 const friendInside = f => !!(ctx.together && ctx.together.friendIn && ctx.together.friendIn("realestateHouse", f.id));
 // the realtor's office door
 const officeSpot = {
