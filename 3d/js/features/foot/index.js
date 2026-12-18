@@ -38,6 +38,7 @@ import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
+import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, camSolidAt, lineBlock } from "./jump.js";
 
@@ -694,6 +695,12 @@ function updateDriveOff(dt, P, controlsOn) {
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
     const show = driveOff.t > 1.3;
+    // (ci/exit-car: stopped ANYWHERE else — mid-street, a lot — keys / a pad are told the held way out: hold E / △; ✕ /
+    //  E's tap stays the kerb's, where it can't be mistaken for the gas. Touch has the one 🚪 button all along — ./exit.js)
+    const mid = !ok && ctx.state === "playing" && controlsOn && EXIT.mode === "out" && !EXIT.braking && car.speed < 0.8 &&
+        input.throttle < 0.05 && !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());
+    driveOff.mt = mid ? (driveOff.mt || 0) + dt : 0;
+    midPrompt(driveOff.mt > 1.3);
     // Re-assert every frame while offered (H.prompt de-dupes), and tell the parking
     // pull-over to stand down: stopped on the shoulder = walk, crawling = park.
     if (ctx.foot) ctx.foot.offering = show;
@@ -2638,13 +2645,18 @@ on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
         visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
-    exitBtn = addTouchButton({ id: "foot_exit", emoji: "🚶‍♀️", label: "WALK", action: "interact",
-        visible: () => ctx.state === "playing" && driveOff.shown });
+    // (ci/exit-car: the 🚶‍♀️ WALK button that showed only stopped at a kerb + streets' ✋ BAIL are ONE button now — ./exit.js)
+    exitBtn = addExitButton();
 });
 
 // ── the service other features call ─────────────────────────────────────
 ctx.foot = {
     start,
+    /** 🚪 at the wheel: the one way out right now — "out" (stopped / crawling: she gets out) | "bail" (the dive) | null
+     *  (not hers to leave: on foot, a passenger, a scripted moment) · use it (→ true when she's on her way out). ./exit.js */
+    get exitMode() { return exitMode(); },
+    exitCar,
+    get exitBraking() { return !!EXIT.braking; },
     /** true from the moment she climbs out until she's behind a wheel again (incl. inside a building / the wedding). */
     get active() { return !!F; },
     get level() { return F ? F.level : (shared.get().footRunsPlayed || 0); },

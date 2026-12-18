@@ -104,6 +104,9 @@ ctx.parking = {
     selfPark: () => startAuto(),
     /** Stopped in a START box: foot's "get out & walk" stands down (pulling up IS the start). */
     holdsStop: () => !!S.offer || (S.active && ctx.state === "parking"),
+    /** Quit the run mid-level (the pause menu's "Leave the Parking Challenge"): foot's one way out of the car uses it —
+     *  features/foot/exit.js (ci/exit-car). → true if a run was ended. */
+    quit() { if (!S.active || ctx.state !== "parking") return false; endRun("quit"); return true; },
     /** 🔑 valet for Uncle Refael (refael.js) · 👯 friends at the course (friends.js) — stage 2. */
     refael, friends,
 };

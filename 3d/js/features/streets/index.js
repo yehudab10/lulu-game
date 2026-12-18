@@ -20,8 +20,7 @@
 // off in it — ctx.party.claimTraffic). Sports coupes join the shared traffic (ctx.party.addTrafficKind).
 // Events: streets:carjack · streets:bail · streets:roadblock · streets:spiked · streets:paint ·
 // streets:smash · streets:crime · streets:chop (see ARCHITECTURE.md › Cross-feature contracts).
-import { ctx, on, hook, css } from "../../core/ctx.js";
-import { addTouchButton } from "../../input.js";
+import { ctx, on, hook } from "../../core/ctx.js";
 import { setControlRow } from "../../core/screens.js";
 import { registerKind } from "../../traffic.js";
 import { live, need, flushCrimes, PROP_KINDS, models } from "./common.js";
@@ -45,15 +44,13 @@ on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(jackSpot);
     if (ctx.party && ctx.party.addTrafficKind) ctx.party.addTrafficKind("streets_sports", 0.04, () => live());
     if (live()) need(["npcMan", "npcWoman", "sports"]).catch(() => {});
-    addTouchButton({ id: "streets_bail", emoji: "✋", label: "BAIL", action: "bail",
-        visible: () => ctx.state === "playing" && canBail() && !!(currentRide() || (ctx.foot && ctx.foot.borrowed) || (ctx.law && ctx.law.wanted > 0)) });
+    // (the ✋ BAIL touch button + the "bail" guide row are foot's ONE way out of the car now — features/foot/exit.js,
+    //  ci/exit-car: 🚪 GET OUT slow, 🤸 BAIL fast, in any car, in one place)
     setControlRow("interact", "Interact · carjack (on foot)");
-    setControlRow("bail", "Bail out (moving car)", "interact");
 });
 // crimes a cop saw while she was on foot are reported the moment she's driving again
 hook("update", () => flushCrimes());
 
-css("streets", `#tx_streets_bail { background: rgba(230, 81, 0, 0.85); }`);
 
 ctx.streets = {
     // ── carjacking + rides ──
