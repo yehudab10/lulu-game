@@ -223,8 +223,8 @@ function openCard(spot) {
     } else {
         for (const k of E.ORDER) {
             const G = E.GAMES[k], why = E.blockReason(k);
-            if (!party && !G.solo) continue;
-            buttons.push({ id: "owSpot_" + k, cls: why ? "alt" : "", label: `<span>${G.emoji} ${esc(G.name)}</span><small>${esc(why || (party ? G.blurb + ". Friends can choose to join." : G.blurb))}</small>`,
+            // (ALL 8, solo too — one list wherever she opens it: a game that can't start from here is greyed with why)
+            buttons.push({ id: "owSpot_" + k, cls: why ? "alt ow-off" : "", label: `<span>${G.emoji} ${esc(G.name)}</span><small>${esc(why || (party ? G.blurb + ". Friends can choose to join." : G.blurb))}</small>`,
                 action: () => {
                     if (why) { H.toast(why, "red"); return; }
                     const res = E.requestGame(k, { spot: { name: spot.name, x: spot.fx, z: spot.fz } });
