@@ -5446,6 +5446,12 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
   — decor's `earned: true` option (hidden in the picker until owned, never sold). Friends see the people through
   `ctx.mp.showMine("kollege_grad_<model>")`.
 - **What a career asks:** `ctx.careers.kollege.has(programme)`.
+- **A degree a job's desk asks for** (`roles/<id>.js › need { cert, certSw }`, `desks.js`): nursing → the nurse, Night Law →
+  the bar (2026-12-18). The check is `kollege/rules.js › hasDegree(school, prog)` = `certs[prog]` (she studied) OR
+  `grand[prog]` (she held the job before the school asked: `careers/rules.js › grandfather`, run on every load and again at
+  the desk). `grand` opens the desk and nothing else — it is not a diploma, earns no `grant`, and is not the degree
+  `need.lawyerRankWith` / `engine.js › conn` read (those read `certs`). The nurse's grandfathering predates `grand` and
+  writes `certs.nursing` (shown as "🎓 learned on the job").
 - **A scene's cast is shared with friends** (golden rule 11; `features/together/rooms.js`): a room def that stages a scene
   gives `shareCast(rt)` → ≤ 8 rows `[who, x×10, z×10, y×10, facing×10, bits]` (bits: 1 sit · 2 a hand up · 4 both arms ·
   8 walking) — it rides in her party extras as `d.x.rc` (ids + poses, never looks or lines) — and `castOf(who)` →

@@ -38,10 +38,13 @@ export function clean(raw) {
     return S;
 }
 
-/** Roadmap 69: the nurse's job asks for the Kollege's nursing programme. Anyone who was ALREADY a nurse, had been one, or
+/** Roadmap 69: the nurse's job asks for the Kollege's nursing programme, the lawyer's for Night Law (2026-12-18). Anyone who was ALREADY a nurse, had been one, or
  *  had already passed the hospital's test (her licence on its way) is a graduate: no fee, no ceremony owed, nothing lost. */
 export function grandfather(S) {
     if ((S.roles.nurse || S.past.nurse || S.exams.triage) && S.school && !S.school.certs.nursing) S.school.certs.nursing = (S.roles.nurse && S.roles.nurse.since) || (S.exams.triage && S.exams.triage.at) || 1;
+    // a lawyer from before Night Law was required: the desk keeps her (school.grand), but the degree itself — the +30, the
+    // bench's Partner road — is still hers to earn at the Kollege, as it was
+    if ((S.roles.lawyer || S.past.lawyer || S.exams.bar) && S.school && !S.school.certs.nightLaw && !S.school.grand.nightLaw) S.school.grand.nightLaw = (S.roles.lawyer && S.roles.lawyer.since) || (S.exams.bar && S.exams.bar.at) || 1;
     return S;
 }
 
