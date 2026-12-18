@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-18 ──
+    { id: "arcade-dovid-and-bubbes", date: "2026-12-18", kind: "big", emoji: "🕹️", title: "Dovid & Bubbe's arcade", where: "midwood:arcade",
+        text: "An arcade on Avenue M! Load a Fun Card, roll, shoot, grab and bop for tickets, then trade them at Dovid's prize wall." },
     // ── 2026-12-17 ──
     { id: "lookpass7-car-care", date: "2026-12-17", kind: "small", emoji: "🧽", title: "Bracha has the gossip",
         text: "The car-care row on Coney Island Ave got a makeover, and Bracha at Gas & Gossip finally tells you today's news." },

@@ -219,6 +219,11 @@ export const PETSTORE = {
     lakewood: { list: "shops", x: 177, z: 136, r: 6.5 },   // (its door: (177, 144))
 };
 
+/** The ONE papered COMING SOON front kept for the arcade (features/arcade, ci/arcade — Dovid & Bubbe's): Avenue M's south side,
+ *  across from East Midwood Lanes — the fill-cycle "soon" front of `list` nearest this town-local spot (arcade/data.js › FRONT
+ *  says the same). With features/arcade on: its own sign, no paper, and its ✋ walks in (ctx.storefronts.claim). */
+export const ARCADE = { midwood: { list: "avem", x: 104, z: -74, r: 6.5, open: ["DOVID & BUBBE'S", "games · tickets · prizes"] } };
+
 /** The signs of the fronts that aren't a shop — a handful of textures shared by many fronts (the sign atlas is tight). */
 export const FILL_SIGN = {
     midwood: {

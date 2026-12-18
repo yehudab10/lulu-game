@@ -104,6 +104,21 @@ export const PIECES = [
 // 🎳 earned, never sold (features/lanes: a first 200+ game at East Midwood Lanes) — `prize`: not on any shop's rack
 PIECES.push({ id: "lanes_shirt", slot: "top", shop: "prize", prize: true, price: 0, color: "#B71C1C", brand: "East Midwood Lanes", name: "The LANES bowling shirt", icon: "🎳",
     line: "Earned, not bought: a 200 game. Sheldon stitched her name on the pocket himself. Spelled it wrong. Kept it." });
+// 🕹️ earned with tickets at Dovid & Bubbe's prize counter (features/arcade) — `prize`: not on any shop's rack, never for coins
+PIECES.push(
+    { id: "arcade_headband", slot: "acc", shape: "headband", shop: "prize", prize: true, price: 0, color: "#FF4F9A", brand: "Dovid & Bubbe's", name: "Pixel Headband", icon: "🎀",
+      line: "Won with tickets. Little neon squares. Level up." },
+    { id: "arcade_shades", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#FF9F1C", brand: "Dovid & Bubbe's", name: "Ticket-Stub Shades", icon: "🕶️",
+      line: "Orange, like a strip of tickets. Five hundred of them, to be exact." },
+    { id: "arcade_tee", slot: "top", shop: "prize", prize: true, price: 0, color: "#311B92", brand: "Dovid & Bubbe's", name: "The D&B Crew Top", icon: "👚",
+      line: "Long sleeves, neon letters. Dovid has the same one. In XXL." },
+    { id: "arcade_sneakers", slot: "shoes", shop: "prize", prize: true, price: 0, color: "#FFFFFF", brand: "Dovid & Bubbe's", name: "Light-Up Sneakers", icon: "👟",
+      line: "Every step flashes pink. Sneaking anywhere is now impossible. Worth it." },
+    { id: "arcade_bag", slot: "acc", shape: "bag", shop: "prize", prize: true, price: 0, color: "#6FE3FF", brand: "Dovid & Bubbe's", name: "Claw-Machine Backpack", icon: "🎒",
+      line: "It has a little claw on the zip. It grabs nothing. Very on brand." },
+    { id: "arcade_jacket", slot: "outer", shape: "cardigan", shop: "prize", prize: true, price: 0, color: "#7B1FA2", brand: "Dovid & Bubbe's", name: "The Prize Counter Jacket", icon: "🧥",
+      line: "Two thousand tickets. Purple and gold. People will ask. She will tell them. At length." },
+);
 export const pieceById = id => PIECES.find(p => p.id === id) || null;
 /** Her own pieces (owned from the start, never sold). */
 export const OWN = PIECES.filter(p => p.shop === "own").map(p => p.id);

@@ -162,6 +162,11 @@ export const MOODS = {
 // when she owns it. `col` = its colour.
 ITEMS.bedPlush = { id: "bedPlush", kind: "toy", shape: "bed", name: "Plush bed", price: 250, col: "#7E57C2", for: ["dog", "cat", "rabbit"] };
 ITEMS.bedRoyal = { id: "bedRoyal", kind: "toy", shape: "bed", name: "Royal bed (it has tassels)", price: 600, col: "#B8860B", for: ["dog", "cat"] };
+// 🕹️ EARNED with tickets at Dovid & Bubbe's (features/arcade) — not in ITEM_ORDER: never sold, the prize counter gives them (ctx.pets.give)
+ITEMS.arcadeBandana = { id: "arcadeBandana", kind: "wear", name: "Pixel bandana", price: 0, prize: true, slot: "neck", shape: "bandana", col: "#7C4DFF", trim: "#FFE14F", for: ["dog", "cat"] };
+ITEMS.arcadeBowtie = { id: "arcadeBowtie", kind: "wear", name: "Joystick bow tie", price: 0, prize: true, slot: "neck", shape: "bowtie", col: "#E53935", trim: "#FFE14F", for: ["dog", "cat", "parrot"] };
+ITEMS.arcadeCollar = { id: "arcadeCollar", kind: "wear", name: "Golden-ticket collar", price: 0, prize: true, slot: "neck", shape: "collar", col: "#E8B923", for: ["dog", "cat", "rabbit"] };
+ITEMS.arcadeSweater = { id: "arcadeSweater", kind: "wear", name: "High-score sweater", price: 0, prize: true, slot: "body", shape: "sweater", col: "#00897B", for: ["dog", "cat"] };
 ITEM_ORDER.push("bedPlush", "bedRoyal");
 
 /** HOW BIG A PET IS IN THE WORLD (× the kit's own size; key = species or species.look). She is a cartoon with a big head —

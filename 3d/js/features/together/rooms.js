@@ -44,6 +44,7 @@ export const SHARED = {
     terminal: () => "jfk",                                      // ✈️ the JFK terminal (features/airport): one hall
     clothesShop: () => (ctx.clothes && ctx.clothes.shopNow ? ctx.clothes.shopNow() : null),   // 👗 features/clothes: one per town (+ JFK's luxury house)
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
+    arcade: () => "midwood",                                    // 🕹️ features/arcade: Dovid & Bubbe's (one arcade; her card, tickets + prizes stay hers)
     casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
     phonestore: () => "midwood",                                // 📱 features/phonestore: Kumquat on Kings Hwy (one store; what she buys stays hers)
     petstore: () => (ctx.town && ctx.town.active ? ctx.town.id || "" : null),      // 🐾 features/pets/store: Kvetch & Fetch, one per town (what she adopts + buys stays hers)

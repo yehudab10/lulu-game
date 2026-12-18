@@ -487,6 +487,31 @@ const IN = {
             picture(k, tex, 0.6, 0.76, 0.8, 1.64, "#C9A227", 0.11);
             k.ball(0.05, "#E8B923", 0.8, 2.12, -2.72, { m: "shiny" }, 8);
         },
+        // 🕹️ the arcade's prizes (features/arcade — earned with tickets)
+        arcade_poster(k) {
+            const tex = paintTex("art:arcade_poster", 256, 360, (g, W, H) => {
+                g.fillStyle = "#12091F"; g.fillRect(0, 0, W, H);
+                g.shadowBlur = 14; g.shadowColor = "#FF4F9A"; text(g, "DOVID", W / 2, 70, 52, "#FF4F9A", 900); text(g, "& BUBBE'S", W / 2, 122, 40, "#FF4F9A", 900);
+                g.shadowColor = "#6FE3FF"; text(g, "GAMES", W / 2, 196, 34, "#6FE3FF"); g.shadowColor = "#FFE14F"; text(g, "TICKETS", W / 2, 240, 34, "#FFE14F"); g.shadowColor = "#7CFF6B"; text(g, "PRIZES", W / 2, 284, 34, "#7CFF6B");
+                g.shadowBlur = 0; text(g, "~ Bubbe ~", W / 2, 334, 22, "#FFFFFF", 600);
+            });
+            picture(k, tex, 0.6, 0.84, 0.8, 1.62, "#FF4F9A", 0.03, "glow");
+        },
+        arcade_score(k) {
+            const tex = paintTex("art:arcade_score", 320, 220, (g, W, H) => {
+                g.fillStyle = "#0B0620"; g.fillRect(0, 0, W, H);
+                text(g, "HIGH SCORE", W / 2, 44, 32, "#FFE14F", 900);
+                text(g, "LULU", W / 2, 104, 54, "#7CFF6B", 900);
+                text(g, "ROLL-A-LATKE", W / 2, 160, 24, "#FF4F9A");
+                text(g, "Dovid & Bubbe's", W / 2, 196, 18, "#FFFFFF", 600);
+            });
+            picture(k, tex, 0.64, 0.44, 0.8, 1.66, "#E8B923", 0.06);
+        },
+        arcade_pixel(k) {
+            const px = ["..hhhh..", ".hhhhhh.", "hhffffhh", "hfeffefh", "hffffffh", ".ffmmff.", "..tttt..", ".tttttt."], col = { h: "#4E342E", f: "#F2C9A6", e: "#111111", m: "#E91E63", t: "#4FC3F7" };
+            k.box(0.62, 0.62, 0.03, "#212121", 0.8, 1.62, -2.74);
+            px.forEach((row, r) => [...row].forEach((ch, c) => { if (col[ch]) k.box(0.07, 0.07, 0.035, col[ch], 0.8 - 0.245 + c * 0.07, 1.62 + 0.245 - r * 0.07, -2.72); }));
+        },
     },
     rug: {
         round(k) {
@@ -516,6 +541,15 @@ const IN = {
                 const a = i * 2.399, r = Math.sqrt(i / 70) * 1.02;
                 k.cone(0.055, 0.09, i % 3 ? "#9C5BD9" : "#B47AE8", 0.4 + Math.cos(a) * r, 0.07, 0.5 + Math.sin(a) * r, {}, 5);
             }
+        },
+        arcade_rug(k) {
+            k.box(2.0, 0.02, 1.4, "#2A0F3D", 0.4, 0.012, 0.5);
+            const heart = [".xx.xx.", "xxxxxxx", "xxxxxxx", ".xxxxx.", "..xxx..", "...x..."];
+            for (const [cx, cz, c] of [[-0.25, 0.1, "#FF4F9A"], [0.55, 0.75, "#6FE3FF"], [1.0, 0.15, "#FFE14F"]]) heart.forEach((row, r) => [...row].forEach((ch, i) => { if (ch === "x") k.box(0.07, 0.024, 0.07, c, 0.4 + cx + (i - 3) * 0.07, 0.014, cz + r * 0.07); }));
+        },
+        arcade_ticketrug(k) {
+            k.box(2.2, 0.02, 0.9, "#FF9F1C", 0.4, 0.012, 0.5);
+            for (let i = 0; i < 7; i++) { k.box(0.02, 0.024, 0.9, "#FFE0B2", -0.55 + i * 0.32, 0.014, 0.5); k.cyl(0.05, 0.05, 0.026, "#2A1B3A", -0.4 + i * 0.32, 0.013, 0.08, {}, 10); k.cyl(0.05, 0.05, 0.026, "#2A1B3A", -0.4 + i * 0.32, 0.013, 0.92, {}, 10); }
         },
     },
     lamp: {
@@ -566,6 +600,25 @@ const IN = {
             geo.dispose();
             k.child(b, { spin: 1, cx: x, cz: z });
         },
+        arcade_lava(k) {
+            const { x, z } = NIGHT;
+            k.cone(0.1, 0.1, "#37474F", x, 0.6, z, {}, 10);
+            for (const s of [-1, 1]) k.box(0.03, 0.12, 0.02, "#E53935", x, 0.62, z + s * 0.1);
+            k.cyl(0.07, 0.09, 0.36, "#7C4DFF", x, 0.83, z, { m: "glass" }, 14);
+            k.cone(0.07, 0.18, "#E53935", x, 1.1, z, {}, 12);
+            const b = new Kit();
+            b.ball(0.045, "#FF6E40", x, 0.78, z, { m: "glow", sy: 1.3 }, 8);
+            b.ball(0.035, "#FFB300", x + 0.01, 0.92, z, { m: "glow", sy: 1.2 }, 8);
+            k.child(b, { bob: 1 });
+        },
+        arcade_joystick(k) {
+            const x0 = -1.7, y0 = 1.62, z = -2.72, P = "#FF4FB0", t = 0.035;
+            k.box(0.9, 0.62, 0.03, "#1A1033", x0, y0 + 0.2, z - 0.01);
+            k.box(0.4, 0.07, t, P, x0, y0 - 0.02, z + 0.02, { m: "glow" });
+            k.box(t, 0.36, t, P, x0 + 0.03, y0 + 0.17, z + 0.02, { m: "glow", rz: -0.25 });
+            k.ball(0.07, P, x0 + 0.08, y0 + 0.37, z + 0.03, { m: "glow" }, 10);
+            k.ball(0.04, "#6FE3FF", x0 - 0.28, y0 + 0.06, z + 0.03, { m: "glow" }, 8); k.ball(0.04, "#FFE14F", x0 + 0.3, y0 + 0.06, z + 0.03, { m: "glow" }, 8);
+        },
     },
     shelf: {
         books(k) {
@@ -610,6 +663,24 @@ const IN = {
             cup(SHELF.x, SHELF.ys[1], 1.8);
             cup(SHELF.x - 0.2, SHELF.ys[2], 1.1); cup(SHELF.x + 0.22, SHELF.ys[2], 1.3);
             k.box(0.3, 0.06, 0.01, "#FFFFFF", SHELF.x, SHELF.ys[1] + 0.03, SHELF.z + 0.065);
+        },
+        arcade_pickle(k) {
+            const y = SHELF.ys[1];
+            k.add(new THREE.CapsuleGeometry(0.11, 0.24, 4, 10), "#7CB342", SHELF.x, y + 0.23, SHELF.z, { rz: 0.1 });
+            for (let i = 0; i < 6; i++) k.ball(0.02, "#AED581", SHELF.x + (i % 2 ? 0.06 : -0.06), y + 0.12 + i * 0.05, SHELF.z + 0.09, {}, 5);
+            for (const s of [-1, 1]) { k.ball(0.028, "#FFFFFF", SHELF.x + s * 0.04, y + 0.33, SHELF.z + 0.1, {}, 6); k.ball(0.013, "#111111", SHELF.x + s * 0.04, y + 0.33, SHELF.z + 0.125, {}, 5); }
+        },
+        arcade_squad(k) {
+            const plush = (px, y, c, s) => { k.ball(0.08 * s, c, SHELF.x + px, y + 0.07 * s, SHELF.z + 0.02, { sy: 0.85 }); k.ball(0.055 * s, c, SHELF.x + px, y + 0.18 * s, SHELF.z + 0.03); for (const q of [-1, 1]) k.ball(0.011 * s, "#111", SHELF.x + px + q * 0.02 * s, y + 0.19 * s, SHELF.z + 0.08 * s, {}, 4); };
+            plush(-0.24, SHELF.ys[1], "#7CB342", 1.1); plush(0, SHELF.ys[1], "#D7A15B", 1.2); plush(0.24, SHELF.ys[1], "#ECE3C8", 1.0);
+            plush(-0.14, SHELF.ys[2], "#6D4C41", 1.0); plush(0.14, SHELF.ys[2], "#C98B3A", 1.0);
+        },
+        arcade_gumball(k) {
+            const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z;
+            k.box(0.18, 0.07, 0.18, "#C62828", x, y + 0.035, z); k.cyl(0.06, 0.08, 0.15, "#C62828", x, y + 0.14, z, {}, 10);
+            k.ball(0.14, "#E1F5FE", x, y + 0.34, z, { m: "glass" }, 14);
+            for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.08 * Math.sqrt(i / 16); k.ball(0.026, ["#FF4F9A", "#FFE14F", "#6FE3FF", "#7CFF6B", "#FF9F1C"][i % 5], x + Math.cos(a) * r, y + 0.26 + (i % 4) * 0.035, z + Math.sin(a) * r, {}, 6); }
+            k.cyl(0.03, 0.03, 0.03, "#E8B923", x, y + 0.49, z, { m: "shiny" }, 8);
         },
     },
 };
