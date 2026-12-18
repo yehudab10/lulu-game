@@ -74,6 +74,17 @@ module.exports = {
           const d = r.rayDebug(-1 + (2 * i + 1) / 9, -1 + (2 * j + 1) / 7, far); n++; if (d.plain.join("|") === d.fast.join("|")) same++; else if (!bad) bad = d.plain.slice(0, 3).join(",") + " ≠ " + d.fast.slice(0, 3).join(","); }
         return { n, same, bad }; })()`);
       t.check("the precinct: the camera's rays meet the same things at the same distances (rayList / rayHits = intersectObjects)", rays.same === rays.n, JSON.stringify(rays));
+      // a BIG mesh whose vertices move after it was chunked (a crowd baked into one mesh): still the same hits
+      const dyn = await t.L(`import("three").then(T => { const r = window.__interiors.room, cam = r.set.camera, eye = new T.Vector3().setFromMatrixPosition(cam.matrixWorld);
+        const geo = new T.PlaneGeometry(4, 4, 32, 32), m = new T.Mesh(geo, new T.MeshBasicMaterial({ side: T.DoubleSide }));
+        m.position.copy(eye).addScaledVector(cam.getWorldDirection(new T.Vector3()), 2.2); m.lookAt(eye); r.root.add(m); m.updateMatrixWorld(true);
+        const cmp = () => { let same = 0, n = 0, hit = 0; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const q = r.rayDebug(-0.9 + i * 0.3, -0.9 + j * 0.3, 9); n++; if (q.plain.some(k => k.startsWith(m.uuid))) hit++; if (q.plain.join("|") === q.fast.join("|")) same++; } return { same, n, hit }; };
+        const a = cmp();
+        const p = geo.attributes.position; for (let k = 0; k < p.count; k++) p.setX(k, p.getX(k) + 2.5); p.needsUpdate = true; geo.computeBoundingSphere(); geo.computeBoundingBox();
+        const b = cmp();
+        m.removeFromParent(); geo.dispose(); m.material.dispose();
+        return { a, b }; })`);
+      t.check("a big mesh that moves its vertices after being chunked: still the same hits (it goes back to whole-mesh tests)", dyn.a.hit > 0 && dyn.a.same === dyn.a.n && dyn.b.same === dyn.b.n, JSON.stringify(dyn));
       await g(`(window.__interiors.force.escape = false, window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "title"`, "out of the precinct", 30000);
       await t.frames(6);

@@ -298,14 +298,20 @@ const SHOULDER = 0.45;
 const FADE_AT = [0.95, 1.5];
 // 🎯 a big mesh's triangles in 2 m cells, for the camera's rays only (never drawn): each chunk shares the mesh's positions
 // and holds its own index — the same triangles, one chunk each, so a ray meets exactly what it met on the whole mesh.
-// Only a plain indexed / non-indexed mesh with one material, no groups, no morphs and the whole draw range.
+// Only a plain indexed / non-indexed mesh with one material, no groups, no morphs, the whole draw range — and static.
 const MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
 const CHUNKS = new WeakMap(), CHUNK_MIN = 1500, CHUNK_CELL = 2;
 function rayChunks(g, mat) {
-    let ch = CHUNKS.get(g);
-    if (ch !== undefined) return ch;
-    const pos = g.attributes.position, idx = g.index, n = (idx ? idx.count : pos.count) / 3;
-    ch = null;
+    const pos = g.attributes.position, idx = g.index;
+    let e = CHUNKS.get(g);
+    if (e) {
+        // (STATIC geometry only: a mesh whose positions / index change — a crowd baked into one mesh every frame — would
+        //  leave its chunks' cells and bounds behind; once seen changing it is tested whole, as before, for good)
+        if (e.ch && (e.pos !== pos || e.pv !== pos.version || e.idx !== idx || (idx && e.iv !== idx.version))) e.ch = null;
+        return e.ch;
+    }
+    const n = (idx ? idx.count : pos.count) / 3;
+    let ch = null;
     if (n >= CHUNK_MIN && !Array.isArray(mat) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count === Infinity && Number.isInteger(n)) {
         const cells = new Map(), vi = k => idx ? idx.getX(k) : k;
         for (let t = 0; t < n; t++) {
@@ -332,7 +338,7 @@ function rayChunks(g, mat) {
             ch.push(m);
         }
     }
-    CHUNKS.set(g, ch);
+    CHUNKS.set(g, { ch, pos, pv: pos.version, idx, iv: idx ? idx.version : 0 });
     return ch;
 }
 const NLO = new THREE.Vector3();
