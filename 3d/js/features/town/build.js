@@ -15,6 +15,7 @@
 import { FRONTS } from "./fronts.js";
 import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
 import { coinGeometry } from "../../core/coin.js";
@@ -99,6 +100,7 @@ export function* buildTownSteps(def) {
     const O = PL.ORIGIN;
     const root = new THREE.Group();
     root.name = "Town:" + def.id;
+    root.userData.warmIn = ctx.scene;               // (its shaders compile as it's built, frames before it's put up — core/warm.js)
     root.position.set(O.x, 0, O.z);
     root.rotation.y = PL.ROT;                       // (a town placed at an interchange is turned to meet its ramp)
     const own = [];                     // geometries / materials / textures to dispose

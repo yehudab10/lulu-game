@@ -24,6 +24,7 @@ import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
+import { installWarm, warmPass } from "./core/warm.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -48,7 +49,9 @@ safeCompileAsync(renderer);          // (compileAsync that survives a material d
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
+installWarm();                        // (shaders compiled before first sight — core/warm.js)
 const scene = new THREE.Scene();
+scene.userData.warm = true;
 scene.fog = new THREE.Fog("#d4efff", 160, 640);
 const camera = trackCamera(new THREE.PerspectiveCamera(62, 1, 0.1, 2200));
 ctx.scene = scene;
@@ -309,6 +312,7 @@ function placeSun(p) {
  *  call itself — the LODs, the prerender hooks, gfx, audio, the touch buttons. */
 function present(dt, draw = true) {
     refreshTouchButtons();
+    warmPass(renderer);                 // (what was added since the last frame: its shaders, before it is drawn — core/warm.js)
     const v = ctx.view;
     vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
     if (v) {
