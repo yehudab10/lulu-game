@@ -32,12 +32,14 @@ import { walkPath } from "../clothes/stage.js";
 import { toW } from "../together/where.js";
 import { holyNow, openAt } from "../storefronts/hours.js";
 import { V, ARCADE_DEF, COUNTER, MUNCHER, CARD as CARDSPOT, dayKey } from "./room.js";
-import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL } from "./prizes.js";
+import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL, allPrizes } from "./prizes.js";
+import { rng, hashStr } from "./rules.js";
+import { STACK } from "./rules3.js";
 import { ticketsFor } from "./rules.js";
 import { Nav } from "./controls.js";
 import { cabCamera, hint, backHint } from "./machine.js";
 import { txt } from "./kit.js";
-import { ID, NAME, TAG, FRONT, CARD, GAMES, GAMES2, TICKETS2, H2H_BONUS, SONGS2, TUNE, PRIZES, PLUSH, LINES, LINES2, BADGES, prizeById } from "./data.js";
+import { ID, NAME, TAG, FRONT, CARD, GAMES, GAMES2, GAMES3, TICKETS2, TICKETS3, H2H_BONUS, SONGS2, TUNE, PRIZES, PLUSH, LINES, LINES2, BADGES, JACKPOT, PARTY, prizeById } from "./data.js";
 import { N as NET, publish, sync, peersHere, challengeForMe, acceptedBy, liveOf, nameOf, netDebug } from "./net.js";
 import { HOCKEY } from "./rules2.js";
 import { input, glyph } from "../../input.js";
@@ -45,7 +47,7 @@ import * as THREE from "three";
 
 export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false, board: { day: "", rows: {} }, h2h: { played: 0, won: 0 } });
 /** Every machine she can play (stage 1 + stage 2). */
-const ALL = Object.assign({}, GAMES, GAMES2);
+const ALL = Object.assign({}, GAMES, GAMES2, GAMES3);
 const HOURS = "0-4 10-23; 5 10-14; 6 20-25";          // (Fri closes early; Saturday night after Shabbos)
 const A = { cam: null, busy: false, force: { open: null } };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
@@ -77,7 +79,7 @@ function addLoose(n) { if (n > 0) { S.loose += n; S.ticketsWon += n; saveSoon();
 export function countLoose() { const n = S.loose; if (n <= 0) return 0; S.tickets += n; S.loose = 0; saveSoon(); emit("arcade:count", { n }); return n; }
 /** A prize for tickets (tickets only — never coins). → "ok" | "owned" | "short" | "off" | "nopet" | "fail" */
 export function redeem(id) {
-    const p = prizeById(id);
+    const p = prizeById(id) || allPrizes().find(q => q.id === id) || null;
     if (!p) return "fail";
     if (prizeOff(p)) return "off";
     if (prizeOwned(p, S)) return "owned";
@@ -199,6 +201,7 @@ function standFor(m, o = {}) {
 const NAME_ME = () => (ctx.accounts && ctx.accounts.name) || "Lulu";
 async function finishGame(rt, m, G, res, opts = {}) {
     if (GAMES2[G.id]) return finish2(rt, m, G, res, opts);
+    if (GAMES3[G.id]) return finish3(rt, m, G, res);
     const score = res.score | 0;
     if (G.id === "claw") {
         if (res.got) {
@@ -253,6 +256,83 @@ async function finish2(rt, m, G, res, opts) {
     const got = await V.tickets.stream(m.cab, m.slot, n, true);
     if (rt.disposed) return;
     addLoose(got);
+}
+
+/** Stage 3's machines: their tickets, the stacker's JACKPOT (the room's show, for everyone in it). */
+async function finish3(rt, m, G, res) {
+    let n = 1, line = "", score = 0;
+    if (G.id === "stacker") {
+        score = res.rows | 0; n = TICKETS3.stacker(score);
+        if (res.jackpot) { jackpot(rt, true); emit("stat", { id: "arcadeJackpot", n: 1 }); }
+        else if (score >= STACK.minor) line = LINES2.minor;
+    } else if (G.id === "squirt") { score = Math.round((res.fill || 0) * 100); n = TICKETS3.squirt(!!res.won, res.fill || 0); line = res.won ? LINES2.squirtWin : LINES2.squirtLose; }
+    else if (G.id === "pinball") { score = res.score | 0; n = TICKETS3.pinball(score); if (score >= 3000) line = LINES2.pinball(score); }
+    if (res.stepAway) n = Math.max(1, Math.floor(n / 3));
+    if (score > (S.best[G.id] | 0)) S.best[G.id] = score;
+    boardMine(G.id, S.best[G.id] | 0 ? score : 0);
+    saveSoon();
+    emit("arcade:game", { game: G.id, score, tickets: n, jackpot: !!res.jackpot });
+    if (line) rt.bubble(line, rt.lulu.obj, 2.8);
+    const got = await V.tickets.stream(m.cab, m.slot, n, true);
+    if (rt.disposed) return;
+    addLoose(got);
+}
+// ── 🎰 THE JACKPOT: the room's lights go wild + the bell — on every screen in the arcade (one small event, rare) ──
+const JK = { until: 0, sentAt: -1e9 };
+function jackpot(rt, mine) {
+    if (!rt || rt.disposed) return;
+    JK.until = rt.t + JACKPOT.secs;
+    const d = rt.byId.dovid, b = rt.byId.bubbe;
+    if (mine) { if (d) rt.bubble(LINES2.jackpot, d.p.obj, 3.4); } else if (b) rt.bubble(LINES2.jackpotOther, b.p.obj, 3.2);
+    for (let i = 0; i < 6; i++) sfx.bell && setTimeout(() => { if (!rt.disposed) sfx.bell(); }, i * 420);
+    rt.burst({ x: 0, y: 2.6, z: -2 }, ["#FFE14F", "#FF4F9A", "#6FE3FF", "#7CFF6B"], 40, 3.2, 0.07);
+    if (mine && Date.now() - JK.sentAt > JACKPOT.every * 1000) { JK.sentAt = Date.now(); try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ajack", { r: 1 }); } catch (e) { /* offline */ } }
+}
+on("mp:event", e => { try { if (e && e.k === "ajack" && ctx.state === "interior" && V.rt && !V.rt.disposed && V.rt.def.id === "arcade") jackpot(V.rt, false); } catch (err) { /* */ } });
+/** The show itself (every frame while it's on): the neon + the coloured lights cycle. */
+function jackpotTick(rt) {
+    const on = rt.t < JK.until, N = rt.data.neon;      // (the room's neon material's colour: × every neon strip's own)
+    if (!N) return;
+    if (on) { const h = (rt.t * 2.2) % 1; N.setHSL(h, 1, 0.6); for (const l of rt.lightsList) l.color.setHSL((h + 0.5) % 1, 1, 0.55); JK.showing = true; }
+    else if (JK.showing) { N.set("#ffffff"); rt.lightsList.forEach((l, i) => l.color.set(i % 2 ? "#6FE3FF" : "#FF4F9A")); JK.showing = false; }
+}
+
+// ── 🎂 a birthday party in the corner (some days — the same for everyone — and every Sunday afternoon) ──
+function partyToday() {
+    const d = ctx.worldDate ? ctx.worldDate() : new Date(), h = d.getHours();
+    if (h < PARTY.from || h >= PARTY.to) return null;
+    const R = rng(hashStr("arcade:party:" + dayKey()));
+    if (d.getDay() !== 0 && R() > PARTY.chance) return null;
+    return { name: PARTY.names[Math.floor(R() * PARTY.names.length)], age: PARTY.ages[Math.floor(R() * PARTY.ages.length)] };
+}
+function party(rt) {
+    const P = A.force.party !== undefined ? A.force.party : partyToday();
+    rt.data.party = P;
+    if (!P) return;
+    const x = -3.3, z = -2.5;
+    const kids = [0, 1, 2, 3].map(i => rt.person("pkid" + i, "npcKid", { x: x - 0.75 + i * 0.5, z: z + (i % 2 ? 0.62 : -0.62), ry: i % 2 ? Math.PI : 0 }, { name: i === 0 ? P.name : ["Gitty", "Avi", "Leah"][i - 1], colors: { Top: ["#EC407A", "#29B6F6", "#FFB300", "#7CFF6B"][i], Pants: "#37474F" } }));
+    rt.person("pmom", "npcWoman", { x: x + 1.25, z, ry: -Math.PI / 2 }, { name: `${P.name}'s mother`, colors: { Top: "#80DEEA", Skirt: "#37474F" } });
+    rt.data.partyKit(x, z, P);
+    rt.every(9, 16, r => { if (!r.disposed) r.bubble(pick(LINES2.partySing), pick(kids).p.obj, 2.4); }, { first: 3 });
+    rt.hot({ id: "party", x: x + 0.9, z: z + 0.9, r: 1.2, label: () => `🎂 Wish ${P.name} a happy birthday`, action: r => {
+        const mom = r.byId.pmom;
+        r.bubble(LINES2.party(P.name), mom ? mom.p.obj : r.lulu.obj, 3);
+        if (ctx.perks && ctx.perks.once && ctx.perks.once("arcade:cake") && ctx.perks.give) { ctx.perks.give("fed", { mins: 20, from: "a slice of birthday cake" }); r.bubble("*a slice of cake* …the frosting is mostly sprinkles. Perfect.", r.lulu.obj, 2.6); }
+        r.burst({ x, y: 1.4, z }, ["#FF4F9A", "#FFE14F", "#6FE3FF"], 16, 2.0, 0.05);
+    } });
+}
+
+// ── 🏆 the top shelf at home: the mini cabinet she won plays a Tower of Babka on its little screen (pays nothing) ──
+/** realestate/house.js asks: her shelf holds the mini cabinet → a ✋ to play it, at the shelf's spot. */
+export function miniCab(rt, at) {
+    if (!rt || !at) return;
+    rt.hot({ id: "minicab", x: at.x, z: at.z, r: 1.1, label: "🕹️ Play my mini cabinet", action: r => playMini(r, at) });
+}
+async function playMini(rt, at) {
+    const { Stacker } = await import("./stacker.js");
+    const mini = rt.data.miniCab || (rt.data.miniCab = Stacker.mini(rt, at));
+    const res = await mini.playMini(rt);
+    rt.bubble(res.rows >= STACK.rows ? "THE TOP! On my own shelf! Nobody saw. Everybody will hear." : res.rows >= STACK.minor ? `${res.rows} rows! At home! In my pyjamas!` : pick(["One more go. Just one.", "The tower always wins. Today.", LINES2.minicab]), rt.lulu.obj, 2.6);
 }
 
 // ── 📋 the daily boards: today's best on every cabinet — hers and her friends' (seen in the room today) ──
@@ -336,7 +416,7 @@ async function muncher(rt) {
 
 // ── Dovid's prize counter: she POINTS at the shelf ──
 const tagState = p => ({ owned: prizeOwned(p, S), off: prizeOff(p), can: !prizeOff(p) && S.tickets >= p.t });
-function shelfRows() { const rows = [[], [], [], []]; for (const p of PRIZES) rows[p.shelf].push(p); return rows; }
+function shelfRows() { const rows = [[], [], [], [], []], L = (V.wall && V.wall.list) || PRIZES; for (const p of L) rows[p.shelf].push(p); return rows.filter(r => r.length); }
 async function prizeCounter(rt) {
     if (busy()) return;
     const d = rt.byId.dovid;
@@ -354,14 +434,15 @@ function prizeMode(rt) {
     const rows = shelfRows(), nav = new Nav(), W = V.wall;
     let row = 0, col = 0, armed = -1, taps = [], off = null, said = "";
     // (start on the first one she can afford that isn't hers, else the cheapest)
-    { let best = null; for (const p of PRIZES) if (!tagState(p).owned && !tagState(p).off && S.tickets >= p.t) best = p; if (best) { row = best.shelf; col = rows[row].indexOf(best); } }
+    const LIST = rows.flat();
+    { let best = null; for (const p of LIST) if (!p.top && !tagState(p).owned && !tagState(p).off && S.tickets >= p.t) best = p; if (best) { row = rows.findIndex(r => r.includes(best)); col = rows[row].indexOf(best); } }
     const cur = () => rows[row][clamp(col, 0, rows[row].length - 1)];
     W.drawTags(tagState);
     const P0 = new THREE.Vector3();
     const pickTap = (cx, cy) => {
         const cam = rt.set.camera, r = document.getElementById("scene").getBoundingClientRect();
         let best = null, bd = 1e9;
-        for (const p of PRIZES) { const s = prizeSpot(p); P0.set(s.x + 0.1, s.y + 0.2, s.z).project(cam); if (P0.z > 1) continue; const sx = r.left + (P0.x + 1) / 2 * r.width, sy = r.top + (1 - P0.y) / 2 * r.height, dd = Math.hypot(sx - cx, sy - cy); if (dd < bd) { bd = dd; best = p; } }
+        for (const p of LIST) { const s = prizeSpot(p); P0.set(s.x + 0.1, s.y + 0.2, s.z).project(cam); if (P0.z > 1) continue; const sx = r.left + (P0.x + 1) / 2 * r.width, sy = r.top + (1 - P0.y) / 2 * r.height, dd = Math.hypot(sx - cx, sy - cy); if (dd < bd) { bd = dd; best = p; } }
         return bd < Math.max(60, r.width * 0.09) ? best : null;
     };
     const buy = p => {
@@ -381,7 +462,7 @@ function prizeMode(rt) {
     return rt.runMode({
         start() {
             const dv = rt.byId.dovid; if (dv) dv.goal = { x: COUNTER.x - 0.85, z: COUNTER.z1 - 0.25 };      // (Dovid steps aside: she sees the wall)
-            A.cam = (r, dt, snap) => { const s = prizeSpot(cur()); const cam = r.set.camera; const k = snap ? 1 : 1 - Math.exp(-dt * 3.5); cam.position.lerp(P0.set(COUNTER.x + 1.9, s.y + 0.55, s.z + 0.15), k); r.camLook.lerp(new THREE.Vector3(WALL.x, s.y + 0.2, s.z), k); cam.lookAt(r.camLook); };
+            A.cam = (r, dt, snap) => { const s = prizeSpot(cur()); const cam = r.set.camera; const k = snap ? 1 : 1 - Math.exp(-dt * 3.5); cam.position.lerp(P0.set(s.counter ? COUNTER.x + 1.3 : COUNTER.x + 1.9, s.y + (s.counter ? 0.65 : 0.55), s.z + 0.15), k); r.camLook.lerp(new THREE.Vector3(s.counter ? s.x : WALL.x, s.y + 0.2, s.z), k); cam.lookAt(r.camLook); };
             off = bindTaps(e => { const p = pickTap(e.clientX, e.clientY); if (p) taps.push(p); });
         },
         update(r, dt, P) {
@@ -390,15 +471,15 @@ function prizeMode(rt) {
             r.lulu.obj.rotation.y = -Math.PI / 2; r.lulu.update(dt, { walk: 0 });
             const n = nav.step(dt, P);
             if (n.edge) {
-                if (n.dy) { const z = prizeSpot(cur()).z; row = clamp(row - n.dy, 0, 3); col = rows[row].reduce((bi, q, i) => (Math.abs(prizeSpot(q).z - z) < Math.abs(prizeSpot(rows[row][bi]).z - z) ? i : bi), 0); }
+                if (n.dy) { const z = prizeSpot(cur()).z; row = clamp(row - n.dy, 0, rows.length - 1); col = rows[row].reduce((bi, q, i) => (Math.abs(prizeSpot(q).z - z) < Math.abs(prizeSpot(rows[row][bi]).z - z) ? i : bi), 0); }
                 if (n.dx) col = clamp(col - n.dx, 0, rows[row].length - 1);        // (the wall runs to her left: right on screen = toward the door)
                 armed = -1; tone(700, 0.03, "square", 0.03);
             }
-            while (taps.length) { const p = taps.shift(); const was = cur(); row = p.shelf; col = rows[row].indexOf(p); if (was === p) { if (armed === PRIZES.indexOf(p)) buy(p); else armed = PRIZES.indexOf(p); } else armed = -1; }
+            while (taps.length) { const p = taps.shift(); const was = cur(); row = rows.findIndex(r => r.includes(p)); col = rows[row].indexOf(p); if (was === p) { if (armed === LIST.indexOf(p)) buy(p); else armed = LIST.indexOf(p); } else armed = -1; }
             const p = cur();
-            if (P.interact || P.confirm) { const st = tagState(p); if (st.owned || st.off || !st.can) buy(p); else if (armed === PRIZES.indexOf(p)) buy(p); else { armed = PRIZES.indexOf(p); tone(880, 0.05, "square", 0.04); } }
+            if (P.interact || P.confirm) { const st = tagState(p); if (st.owned || st.off || !st.can) buy(p); else if (armed === LIST.indexOf(p)) buy(p); else { armed = LIST.indexOf(p); tone(880, 0.05, "square", 0.04); } }
             W.point(p);
-            const st = tagState(p), ask = armed === PRIZES.indexOf(p) && st.can && !st.owned;
+            const st = tagState(p), ask = armed === LIST.indexOf(p) && st.can && !st.owned;
             const act = input.device === "touch" ? (ask ? "tap again to trade" : "tap a prize") : `${glyph("move")} look · ${glyph("confirm")} ${ask ? "again to trade" : "trade"}${backHint()}`;
             const line = `<b>${p.name}</b> · ${st.owned ? "yours" : `${fmt(p.t)} tickets`} · you have ${fmt(S.tickets)}<br>${act}`;
             if (line !== said) { said = line; hint(r, line); }
@@ -454,6 +535,8 @@ V.build = rt => {
     rt.hot({ id: "bubbe", x: MUNCHER.x - 0.6, z: MUNCHER.z + 1.0, r: 0.8, who: "bubbe", label: () => "💬 Bubbe Raizy", action: r => r.bubble(pick(["Every ticket counts. I count them. That's what counts.", "Forty years I'm counting tickets. Dovid says the machine counts. The machine LIES.", "You want a tip? Bop the bobka. Never the challah. That's life advice too."]), r.byId.bubbe.p.obj, 3) });
     // the room's life: the cheering, the claw kid watching, Dovid calling out a winner (shared timers)
     rt.every(18, 30, r => { if (r.disposed) return; const ps = Object.values(V.people); if (ps.length) r.bubble(pick(["WOOO!", "One more! ONE more!", "I'm SO close!", "Ima, I need more credits!", "Did you see that?!"]), pick(ps).p.obj, 2.2); }, { first: 5 });
+    try { party(rt); } catch (e) { console.error("[arcade] party", e); }
+    rt.hot({ id: "topshelf", x: COUNTER.x + 0.85, z: 5.75, r: 0.9, label: "🏆 The top shelf", action: r => { const d = r.byId.dovid; r.bubble(LINES2.topShelf, d ? d.p.obj : r.lulu.obj, 3.6); } });
     if (!S.seen) { S.seen = true; saveSoon(); const d = rt.byId.dovid; if (d) rt.bubble(pick(LINES.hello), d.p.obj, 4); }
     emit("shops:open", { place: "arcade", town: "midwood" });
 };
@@ -461,6 +544,7 @@ V.tick = (rt, dt) => {
     // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
     if (NET.mine) { const m = V.cabs[NET.mine.cab]; if (m && m.game && m.game.who === "me") NET.mine.score = m.game.score | 0; }
     try { liveTick(); } catch (e) { console.error("[arcade] live", e); }
+    jackpotTick(rt);
     publish();
     sync(rt, { challenged: (uid, cab) => { const m = V.cabs[cab], d = rt.byId.dovid, G = m && ALL[m.cab.game]; if (G && d) rt.bubble(LINES2.challenge(nameOf(uid), G.short), d.p.obj, 3.6); }, bests: boardFriend });
     // (people with somewhere to be: Dovid stepping aside from the wall and back)
@@ -599,7 +683,7 @@ function phonePin() {
         });
     } catch (e) { console.warn("[arcade] phone", e); }
 }
-on("boot", () => { addDoor(); addPinAndBadges(); phonePin(); });
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("interior"); addDoor(); addPinAndBadges(); phonePin(); });
 
 ctx.arcade = {
     on: true,
@@ -608,13 +692,15 @@ ctx.arcade = {
     get tickets() { return S.tickets; },
     get loose() { return S.loose; },
     isOpen,
+    /** realestate/house.js: her shelf holds the mini cabinet → its ✋ (plays a Tower of Babka there; pays nothing). */
+    miniCab,
     debug: {
         S, V, A, loadCard, payGame, countLoose, redeem, claimed, doorWorld, doorPos, canWalkIn, prizeSpot, def: ARCADE_DEF, dayKey,
         /** (tests) play a machine through its real controls: the hot's own action */
         use: id => { const rt = V.rt, h = rt && rt.hots.find(x => x.id === id); if (!h) return false; rt.use(h); return true; },
         /** (tests) add loose tickets as if a machine paid them (never coins) */
         addLoose,
-        net: netDebug, boardTop,
+        net: netDebug, boardTop, allPrizes, jackpot: mine => jackpot(V.rt, mine), JK, partyToday,
         phoneRow: () => ({ sub: `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets` }),
     },
 };

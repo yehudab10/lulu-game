@@ -48,7 +48,7 @@ module.exports = {
     await t.frames(10);
     await t.shot("room");
     const calls = await g(`(() => { const rt = __interiors.room, skip = new Set([rt.lulu.obj, ...rt.people.map(q => q.p.obj)]); let n = 0; const walk = o => { if (skip.has(o) || !o.visible) return; if (o.isMesh || o.isSprite) n++; for (const c of o.children) walk(c); }; walk(rt.set.scene); return n; })()`);
-    t.check(`perf: the room is ≤ 45 draws without the people (${calls})`, calls <= 45, String(calls));
+    t.check(`perf: the room (every machine of all three stages) is ≤ 50 draws without the people (${calls})`, calls <= 50, String(calls));
     t.check("every attract screen is ONE mesh (the atlas)", await g(`${D}.V.atlas.mesh && ${D}.V.atlas.cells.length >= 12`));
     t.check("the machines: 4 rollers, 2 claws, 2 hoops, 2 bop tables, 4 video cabinets", await g(`(() => { const ids = Object.keys(${D}.V.cabs); const n = p => ids.filter(i => i.startsWith(p)).length; return n("roller") === 4 && n("claw") === 2 && n("hoops") === 2 && n("bop") === 2 && n("video") === 4; })()`));
     t.check("Dovid at the counter, Bubbe by her machine, players at the machines", await g(`!!__interiors.room.byId.dovid && !!__interiors.room.byId.bubbe && Object.keys(${D}.V.people).length >= 4`));

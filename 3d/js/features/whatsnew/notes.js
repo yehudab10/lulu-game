@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-18 ──
+    { id: "arcade-jackpot-top-shelf", date: "2026-12-18", kind: "big", emoji: "🧁", title: "Ring Bubbe's bell",
+        text: "Stack the Tower of Babka to the top for the jackpot, race the seltzer squirt, play pinball, or work Bubbe's prize counter." },
     { id: "arcade-friends-head-to-head", date: "2026-12-18", kind: "big", emoji: "🏒", title: "Challenge a friend",
         text: "Dovid & Bubbe's got air hockey, a two-seat kart racer and dance pads. Challenge a friend in the arcade, or watch their game." },
     { id: "arcade-dovid-and-bubbes", date: "2026-12-18", kind: "big", emoji: "🕹️", title: "Dovid & Bubbe's arcade", where: "midwood:arcade",

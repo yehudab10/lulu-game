@@ -82,6 +82,17 @@ ACC_SHAPES.set("career_clerk", (p, K) => {
     return { body, armR: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })], armL: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })] };
 });
 
+// 🕹️ the arcade attendant (roles/attendant.js): a yellow visor with a little ticket on its brim + a name tag on her top
+ACC_SHAPES.set("career_attendant", (p, K) => {
+    const c = p.color, body = [];
+    body.push(K.part(K.tor(0.118, 0.014, Math.PI * 2, 6, 20), c, { y: 1.69, rx: Math.PI / 2 }));
+    body.push(K.part(K.box(0.2, 0.012, 0.09), c, { y: 1.69, z: 0.145, rx: 0.12 }));
+    body.push(K.part(K.box(0.07, 0.008, 0.035), "#FF9F1C", { y: 1.7, z: 0.17, rx: 0.12 }));
+    body.push(K.part(K.box(0.075, 0.04, 0.008), "#FFFFFF", { x: -0.07, y: 1.24, z: 0.152 }));
+    body.push(K.part(K.box(0.075, 0.012, 0.009), "#AD1457", { x: -0.07, y: 1.255, z: 0.153 }));
+    return { body, armR: [], armL: [] };
+});
+
 ACC_SHAPES.set("career_lawyer", (p, K) => {
     const c = p.color, body = [], armL = [];
     // the white collar + its two points over the blazer, the lapels, a gold pin
