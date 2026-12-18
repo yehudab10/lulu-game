@@ -29,10 +29,36 @@ export function paidToday(kind) { rollDay(); return SAVE.paid[kind] || 0; }
 export function payCapped(kind, want, cap) {
     rollDay();
     const k = Math.max(0, Math.min(Math.round(want), cap - (SAVE.paid[kind] || 0)));
-    if (k > 0) { SAVE.paid[kind] = (SAVE.paid[kind] || 0) + k; addCoins(k, "crime:" + kind); dirty(); }
-    log("pay", { kind, want: Math.round(want), paid: k });
+    let held = 0;
+    if (k > 0) {
+        SAVE.paid[kind] = (SAVE.paid[kind] || 0) + k;
+        // 👀 her lookout's cut (features/partners/lookout.js): held back OUT OF this pay, never on top of it — what the
+        //  lookout doesn't take comes back to her (shareBack)
+        try { held = SHARE_CAP[kind] != null && ctx.partners && ctx.partners.shareOut ? Math.max(0, Math.min(k, ctx.partners.shareOut(kind, k) | 0)) : 0; } catch (e) { held = 0; }
+        if (k - held > 0) addCoins(k - held, "crime:" + kind);
+        dirty();
+    }
+    log("pay", { kind, want: Math.round(want), paid: k, held });
     return k;
 }
+
+// ── 👀 THE LOOKOUT'S CUT (ci/crime-friends; the owner 2026-12-18 via the coordinator: "a small share") ──
+// Her own crimes only (not a report, not corruption money): the lookout's share is taken out of HER capped pay, and it
+// counts against the LOOKOUT'S own daily cap for that crime — so the two wallets together never get more than she alone
+// would have. The handshake is features/partners/lookout.js's.
+export const SHARE_CAP = { cart: PAY.cart.maxRide * PAY.cart.ridesPerDay, jaywalk: PAY.jaywalk.perDay, park: PAY.park.perDay,
+    tags: PAY.tags.perDay, herring: PAY.herring.perDay, air: PAY.air.perDay, "porch:keep": PAY.porch.keepPerDay, "monte:shill": PAY.monte.shillMax };
+/** (the lookout's screen) how much of `kind`'s cut fits under MY own daily cap for it. */
+export function shareRoom(kind) { rollDay(); const c = SHARE_CAP[kind]; return c == null ? 0 : Math.max(0, c - (SAVE.paid[kind] || 0)); }
+/** (the lookout's screen) take a cut of `n` — on my own ledger, never past my cap. → coins paid */
+export function shareIn(kind, n) {
+    const k = Math.max(0, Math.min(n | 0, shareRoom(kind)));
+    if (k > 0) { SAVE.paid[kind] = (SAVE.paid[kind] || 0) + k; addCoins(k, "crime:lookout"); dirty(); }
+    log("cut", { kind, paid: k });
+    return k;
+}
+/** (her screen) the part of a held cut the lookout didn't take comes back to her (already on her ledger). */
+export function shareBack(kind, n) { const k = Math.max(0, n | 0); if (k > 0) addCoins(k, "crime:" + kind); log("cutBack", { kind, back: k }); return k; }
 
 // ── per-run state every module shares ─────────────────────────────────────
 export const CR = {

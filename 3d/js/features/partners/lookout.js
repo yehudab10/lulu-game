@@ -29,8 +29,12 @@ export const LOOK = {
     maxSec: 300,         // (game s) a watch lasts this long at most
     coverSec: 60,        // (game s) the lookout spots one cop for her this often
     charge: "KEEPING LOOKOUT",
+    // 💰 the lookout's cut (the owner 2026-12-18 via the coordinator: "a small share"): CUT of what HER crime paid, taken
+    //  out of her capped pay — only for a lookout at her post at least postSec before the pay; the lookout's own daily cap
+    //  for that crime applies; what isn't taken (her cap, an old copy, a lost message) goes back to her after waitMs
+    cut: 0.2, postSec: 8, waitMs: 12000 * TM, keepMs: 30000 * TM,
 };
-const W = { watch: null, spot: null, chip: null, chipText: "", farT: 0, chased: false, seenBy: new Set(), lastCover: -1e9, covered: 0, log: [] };
+const W = { since: new Map(), offers: new Map(), held: new Map(), cutLog: [], watch: null, spot: null, chip: null, chipText: "", farT: 0, chased: false, seenBy: new Set(), lastCover: -1e9, covered: 0, log: [] };
 
 const P = () => ctx.party;
 const party = () => { const p = P(); return !!(p && p.active && p.activity && (p.activity.k === "roam" || p.activity.k === "trip")); };
@@ -97,7 +101,7 @@ function offerTick() {
 export function start(uid) {
     if (!party() || !friendHere(uid) || W.watch) return false;
     W.watch = { uid, t0: ctx.time };
-    W.farT = 0; W.chased = false;
+    W.farT = 0; W.chased = false; W.cutTotal = 0;
     try { P().setX("lk", uid); } catch (e) { /* left */ }
     if (W.spot) { W.spot(); W.spot = null; }
     say(ctx.foot && ctx.foot.obj, `👀 I'll keep watch, ${nameOf(uid)}.`);
@@ -144,7 +148,7 @@ function watchTick(dt) {
         }
         partners(uid);
     }
-    chip(`👀 Keeping watch for <b>${nameOf(uid)}</b>`);
+    chip(`👀 Keeping watch for <b>${nameOf(uid)}</b>${W.cutTotal ? ` · +${W.cutTotal} your cut` : ""}`);
 }
 
 // ── her screen: who's watching out for me ─────────────────────────────────
@@ -174,11 +178,84 @@ function crookTick() {
     const L = myLookout(), k = L ? L.uid : "";
     if (k && !W.seenBy.has(k)) { W.seenBy.add(k); say(L.at.obj, "👀 I've got your back."); log("lookoutSeen", { uid: k }); }
     if (!k) W.seenBy.clear();
+    // (at her post since when — on MY screen: the cut needs postSec of it)
+    if (k && !W.since.has(k)) W.since.set(k, ctx.time);
+    for (const u of [...W.since.keys()]) if (u !== k) W.since.delete(u);
+    cutTick();
     // her chase began with a lookout by her: ask for the partnership from this side too
     const c = chasedMe();
     if (c && !W.crookChased && L) partners(L.uid);
     W.crookChased = c;
 }
+// ── 💰 THE LOOKOUT'S CUT ────────────────────────────────────────────────────
+// Party broadcasts (the existing relay protocol), each sent three times, every handler ignoring a repeat:
+//   her screen     pzlo [id, lookout, kind, n]   "my crime paid; n of it is held for you"
+//   lookout        pzla [id, her, can]           "I can take `can` (my own cap) — nothing credited yet"
+//   her screen     pzlg [id, lookout, give]      "it's yours": she keeps n − give, the lookout credits give
+// A lost pzla → after waitMs it all comes back to her; a lost pzlg → the lookout gets nothing (never both). Coins: her
+// wallet + the lookout's never get more than her unshared pay; a hacked page can only ever pay ITSELF ≤ its own cap.
+const shoutCut = (k, ...a) => { const pt = P(); pt.broadcast(k, ...a); for (const ms of [1500, 4000]) setTimeout(() => { try { if (party()) P().broadcast(k, ...a); } catch (e) { /* left */ } }, ms); };
+/** crime/common.js payCapped, on HER screen: hold the lookout's cut of a pay of k? → coins held (0 = no lookout at her post). */
+export function shareOut(kind, k) {
+    const L = myLookout();
+    if (!L || !party()) return 0;
+    const t0 = W.since.get(L.uid);
+    if (t0 == null || ctx.time - t0 < LOOK.postSec) return 0;
+    const n = Math.floor(k * LOOK.cut);
+    if (n <= 0) return 0;
+    const id = (me() + ":" + Math.round(performance.now())).slice(-24);
+    W.held.set(id, { uid: L.uid, kind, n, at: performance.now() });
+    shoutCut("pzlo", id, L.uid, kind, n);
+    log("cutOffer", { uid: L.uid, kind, n, id });
+    return n;
+}
+function cutTick() {
+    const now = performance.now();
+    for (const [id, h] of W.held) if (!h.done && now - h.at > LOOK.waitMs) {          // (no answer: it's all hers)
+        h.done = true; giveBack(h, h.n, "timeout"); W.held.delete(id);
+    }
+    for (const [id, o] of W.offers) if (now - o.at > LOOK.keepMs) W.offers.delete(id);
+}
+function giveBack(h, n, why) {
+    try { if (n > 0 && ctx.crime && ctx.crime.share) ctx.crime.share.back(h.kind, n); } catch (e) { /* none */ }
+    log("cutBack", { uid: h.uid, kind: h.kind, n, why });
+}
+function cutLine(text, uid) {
+    W.cutLog.push({ text, uid, t: ctx.time }); if (W.cutLog.length > 10) W.cutLog.shift();
+    const at = uid ? friendAt(uid) : null;
+    say(at ? at.obj : ctx.foot && ctx.foot.obj, text);            // (a bubble — never a toast)
+}
+on("party:bc", ({ p, k, a }) => {
+    if (!party() || !p || !Array.isArray(a) || !/^pzl[oag]$/.test(k)) return;
+    const from = p.uid, id = String(a[0] || "").slice(0, 24);
+    if (!id || from === me() || !P().members().includes(from)) return;
+    if (k === "pzlo") {
+        // I'm the lookout she names: say what fits under MY cap (nothing moves yet)
+        if (a[1] !== me() || W.offers.has(id) || !W.watch || W.watch.uid !== from) return;
+        const kind = String(a[2] || ""), cap = ctx.crime && ctx.crime.share ? ctx.crime.share.CAP[kind] : null;
+        if (cap == null) return;
+        const can = Math.max(0, Math.min(a[3] | 0, Math.ceil(cap * LOOK.cut), ctx.crime.share.room(kind)));
+        W.offers.set(id, { from, kind, can, at: performance.now(), paid: false });
+        shoutCut("pzla", id, from, can);
+        log("cutCan", { from, kind, can, id });
+    } else if (k === "pzla") {
+        const h = W.held.get(id);
+        if (a[1] !== me() || !h || h.done || h.uid !== from) return;
+        h.done = true; W.held.delete(id);
+        const give = Math.max(0, Math.min(a[2] | 0, h.n));
+        if (h.n - give > 0) giveBack(h, h.n - give, give ? "capped" : "full");
+        if (give > 0) { shoutCut("pzlg", id, from, give); cutLine(`👀 +${give} for ${nameOf(from)}, the lookout`, from); }
+        log("cutGive", { uid: from, kind: h.kind, give, id });
+    } else if (k === "pzlg") {
+        const o = W.offers.get(id);
+        if (a[1] !== me() || !o || o.paid || o.from !== from) return;
+        o.paid = true;
+        const got = ctx.crime && ctx.crime.share ? ctx.crime.share.take(o.kind, Math.min(a[2] | 0, o.can)) : 0;
+        if (got > 0) { W.cutTotal = (W.cutTotal || 0) + got; cutLine(`👀 +${got} — my cut for keeping watch`); emit("stat", { id: "lookoutCuts", n: got }); }
+        log("cutGot", { from, kind: o.kind, got, id });
+    }
+});
+
 // the lookout's whistle on MY screen (I'm the lookout): her moment 5 → I say it
 on("crime:friendMoment", e => { if (e && e.code === 5 && W.watch && W.watch.uid === e.uid) say(ctx.foot && ctx.foot.obj, "🫢 Psst — COP!"); });
 
@@ -213,4 +290,4 @@ on("state", ({ to }) => { if (W.watch && /^law|^placesArrive/.test(to || "")) st
 on("town:leave", () => stop("town"));
 on("title", () => stop("title"));
 
-export const lookoutDebug = { W, LOOK, start, stop, cover, myLookout, candidate, why };
+export const lookoutDebug = { W, LOOK, start, stop, cover, myLookout, candidate, why, shareOut };

@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, addActor } from "../../core/ctx.js";
 import { ID, PAY, TUNE, CHARGES } from "./data.js";
-import { CR, SAVE, live, inTown, onFoot, log, today, paidToday, footCrime } from "./common.js";
+import { CR, SAVE, live, inTown, onFoot, log, today, paidToday, footCrime, payCapped, SHARE_CAP, shareRoom, shareIn, shareBack } from "./common.js";
 import { CART, buildCart, clearCart, cartTick, startRide } from "./cart.js";
 import { JAY, jayTick, resetJay, settleJay } from "./jaywalk.js";
 import { PARK, parkTick, parkReset, parkStart, parkEnd } from "./doublepark.js";
@@ -105,6 +105,9 @@ ctx.crime = {
     /** Crime's town pieces are up (she's in a town with the feature on). */
     get active() { return !!CR.town && live(); },
     PAY, TUNE,
+    /** 👀 the lookout's cut (features/partners/lookout.js): which crimes share (kind → its daily cap), room under MY cap,
+     *  take a cut on my ledger, give a held cut back. */
+    share: { CAP: SHARE_CAP, room: shareRoom, take: shareIn, back: shareBack },
     /** Coins paid today for a crime (its per-real-day cap is in PAY). */
     paidToday,
     /** Start one now (tests / a phone tip): "cart" (she must be walking by it) · "park" (stopped double-parked). → bool */
@@ -115,6 +118,8 @@ ctx.crime = {
         /** 🌍 the shared street (sync.js): mode() · now() · h01 · monte(t) → the cups at t · herring(t) → 0 watching / 1 away · porch(doorKey, t) */
         sync: { mode: SY.mode, now: SY.now, h01: SY.h01, monte: t => (MONTE.cups.length === 3 ? (idleTick(t), MONTE.cups.map(c => [+c.position.x.toFixed(3), +c.position.y.toFixed(3), +c.position.z.toFixed(3)])) : null), herring: t => lookAt(t), porch: (k, t) => slotAt(k, t) },
         s3: { TAGS, maybeTip, rip, clearTags, HER, swipe, getzelSees, AIR, airEnd, CO, spawnScene, snap, handIn, ticket },
+        /** (tests) a crime of hers pays (the real path: the cap, the lookout's cut). → coins paid (before any cut) */
+        pay: (kind, want, cap) => payCapped(kind, want, cap),
         /** (tests) a petty thing on foot a cop may see — the real path (⚠️ → chase; a lookout covers it). */
         footCrime: (kind, charge) => footCrime(kind, charge, ctx.foot && ctx.foot.pos ? { x: ctx.foot.pos.x, z: ctx.foot.pos.z } : { x: 0, z: 0 }),
         rebuild() { if (CR.town) { leaveTown(); enterTown(); } return !!CR.town; }, get log() { return CR.log; }, get force() { return CR.force; } },

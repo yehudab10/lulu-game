@@ -142,6 +142,39 @@ async function body(t, guests) {
   await A.game(`(ctx.crime.debug.force.cop = true, ctx.crime.debug.CR.sus = {}, true)`);
   t.check("I'm her lookout (my objective line says so)", await Hp.until(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`, "host: watching, the line on screen", 20000));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
+  // ── 💰 THE LOOKOUT'S CUT: out of her pay, never on top; my own daily cap ──
+  await A.until(`(() => { const t0 = ${LK}.W.since.get(${HU}); return t0 != null && ctx.time - t0 > ${LK}.LOOK.postSec + 0.5; })()`, "guest: her lookout has been at his post a while", 60000);
+  const day = d => `(() => { const S = ctx.crime.debug.SAVE; ctx.crime.paidToday("jaywalk"); S.paid.jaywalk = ${d}; return true; })()`;
+  await A.game(day(0)); await g(day(0));
+  const pa0 = await coins(A), ph0 = await coins(Hp);
+  const paid = await A.game(`ctx.crime.debug.pay("jaywalk", 10, 12)`);
+  if (!await Hp.until(`ctx.crime.debug.log.some(e => e.ev === "cut" && e.kind === "jaywalk")`, "host: the cut arrives", 30000)) return;
+  await A.until(`${LK}.W.held.size === 0`, "guest: the cut settled", 30000);
+  await all(p => p.frames(10));
+  const pa1 = await coins(A), ph1 = await coins(Hp);
+  t.check(`her crime paid 10: she keeps 8, her lookout gets 2 — together exactly 10 (${pa0}→${pa1}, ${ph0}→${ph1})`, paid === 10 && pa1 - pa0 === 8 && ph1 - ph0 === 2);
+  t.check("…the cut is on the lookout's own jaywalking ledger (his cap)", await g(`ctx.crime.paidToday("jaywalk")`) === 2);
+  t.check("…his line says so (no pop-up)", /\+2 your cut/.test(await g(`(document.querySelector(".lookout-chip") || {}).textContent || ""`)));
+  // the lookout already at his cap: he gets nothing, she keeps it all
+  await A.game(day(0)); await g(day(12));
+  const pa2 = await coins(A), ph2 = await coins(Hp);
+  await A.game(`ctx.crime.debug.pay("jaywalk", 10, 12)`);
+  await A.until(`${LK}.W.held.size === 0`, "guest: the capped cut settled", 30000);
+  await all(p => p.frames(20));
+  const pa3 = await coins(A), ph3 = await coins(Hp);
+  t.check(`the lookout at his own cap: she keeps all 10, he gets 0 (${pa2}→${pa3}, ${ph2}→${ph3})`, pa3 - pa2 === 10 && ph3 === ph2);
+  // an older copy of the game as the lookout (it never answers): after a while it all comes back to her
+  await A.game(day(0)); await g(day(0));
+  await g(`(window.__bc0 = ctx.party.broadcast, ctx.party.broadcast = (k, ...a) => (/^pzl/.test(k) ? undefined : window.__bc0(k, ...a)), true)`);
+  const pa4 = await coins(A), ph4 = await coins(Hp);
+  await A.game(`ctx.crime.debug.pay("jaywalk", 10, 12)`);
+  await A.until(`${LK}.W.held.size === 0`, "guest: no answer — the held cut comes back", 120000);
+  await all(p => p.frames(10));
+  const pa5 = await coins(A), ph5 = await coins(Hp);
+  t.check(`a lookout on an older copy (no answer): she gets all 10 back, he 0 (${pa4}→${pa5}, ${ph4}→${ph5})`, pa5 - pa4 === 10 && ph5 === ph4);
+  await g(`(ctx.party.broadcast = window.__bc0, true)`);
+  await A.game(day(0)); await g(day(0));
+
   await g(`(window.__fm = [], true)`);
   t.check("the first cop who'd have seen her: the lookout spots him — it doesn't count", await A.game(`ctx.crime.debug.footCrime("jaywalk", "SERIAL JAYWALKING")`) === ""
     && await A.game(`ctx.crime.debug.log.some(e => e.ev === "covered")`));
