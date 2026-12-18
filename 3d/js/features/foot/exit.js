@@ -175,4 +175,7 @@ css("foot-exit", `
 #tx_foot_exit { order: 99; }
 @media (min-aspect-ratio: 1/1) { #tx_foot_exit { order: -99; } }
 #tx_foot_exit.bail { background: rgba(230, 81, 0, 0.85); }
+/* at the wheel it is 70 px wide, not on-foot's 84: beside the stick (sideways) and at the left edge (upright) 84 px reached
+   7–8 px into the clear window around her car (test hudworst, every phone size) */
+body:not(.onfoot) #tx_foot_exit { width: 70px; }
 `);

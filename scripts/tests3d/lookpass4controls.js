@@ -52,7 +52,7 @@ module.exports = {
       }
     }
     const html = await t.L(`import("./js/core/screens.js").then(m => m.controlsHtml())`);
-    t.check("the long notes stay as hidden text (carjack, Ride trick, Bail out, Jump, Look around, the phone)", /carjack/.test(html) && /Ride trick/.test(html) && /Bail out/.test(html) && /Jump/.test(html) && /Look around/.test(html) && /Lulu's phone/.test(html));
+    t.check("the long notes stay as hidden text (carjack, Ride trick, Bail out, Jump, Look around, the phone)", /carjack/.test(html) && /Ride trick/.test(html) && /bail out/i.test(html) && /Jump/.test(html) && /Look around/.test(html) && /Lulu's phone/.test(html));
     t.check("no row says 'On foot:' twice (the group says it)", !/On foot: /.test(html.replace(/<span class="ic-vh">.*?<\/span>/g, "")));
   },
 };

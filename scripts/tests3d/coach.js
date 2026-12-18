@@ -11,6 +11,9 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(3600), ctx.G.invT = 9999, true)`);
+    // (the service is pinned: on a real Friday afternoon the board says "LAST COACH 2:59* — it left at 2:45" and nothing
+    //  boards — the nightly run of Friday 2026-12-18 started at 15:08 UTC; the Shabbos / Friday boards are forced below)
+    await g(`(ctx.coach.debug.CO.force.service = "ok", true)`);
     const rail = sec => t.L(`import("./js/features/town/rail.js").then(m => m.railSkip(${sec}))`);
     const wallet = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
     const into = async id => {

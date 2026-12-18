@@ -40,6 +40,7 @@ async function intoMidwood(P, label) {
   await P.game(`L3.startRun({ mode: "cruise", quick: true })`);
   if (!await P.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, `${label}: a run starts`)) return false;
   await P.game(HOLD);
+  await P.game(`(ctx.coach.debug.CO.force.service = "ok", true)`);     // (not the real clock: a real Friday afternoon has no coach)
   await P.game(`(ctx.town.load("midwood"), true)`);
   if (!await P.until(`__lulu3d.ctx.town.loaded("midwood")`, `${label}: Midwood's models`, 120000)) return false;
   await P.game(`(ctx.foot.end && ctx.foot.end("test"), ctx.town.active ? ctx.town.leave("reset") : 0, L3.setState("playing"), ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 }))`);
