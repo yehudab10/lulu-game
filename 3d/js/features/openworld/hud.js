@@ -38,6 +38,7 @@ body.tv #owChip { font-size: 22px; padding: 7px 20px; } body.tv #owBoard { font-
 .ow-res .rk { font-size: 20px; width: 30px; text-align: center; }
 .lp-row .lp-meta.ow-d { font-variant-numeric: tabular-nums; opacity: .75; }
 .lp-row[disabled] { opacity: .5; }
+.ow-spot .btn.ow-off { opacity: .55; filter: grayscale(.6); }
 .ow-crew { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; margin: 4px 0 8px; font: 700 14px var(--font); }
 .ow-who { display: inline-flex; align-items: center; gap: 5px; } .ow-who i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .ow-who small { opacity: .7; font-weight: 600; }
