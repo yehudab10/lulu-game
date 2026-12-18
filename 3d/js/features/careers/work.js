@@ -30,7 +30,7 @@ function schoolHtml() {
         const avg = KR.average(sc, p);           // (no grades: she learned it on the job — a nurse from before the programme)
         const chips = sc.certs[p] ? (avg ? `<i class="lp-chip">🎓 finished · ${esc(avg)}</i>` : `<i class="lp-chip">🎓 learned on the job</i>`) + (sc.walk === p ? `<i class="lp-chip">🎉 the quad's waiting</i>` : "")
             : `<i class="lp-chip">📚 ${done}/${P.classes.length} classes</i><i class="lp-chip">${why === "tried" ? "🔁 again tomorrow" : leftToday ? `🪑 ${leftToday} left today` : "🪑 tomorrow"}</i>`;
-        h += `<div class="lp-card"><span class="lp-av" style="--c:#7A1F2B">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${C ? `Next: ${esc(C.code)} · ${esc(C.name)}` : avg || !sc.certs[p] ? "On your wall." : "Your years on the floor count."}</small><span class="lp-chips">${chips}</span></span></div>`;
+        h += `<div class="lp-card"><span class="lp-av" style="--c:#7A1F2B">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${C ? `Next: ${esc(C.code)} · ${esc(C.name)}` : sc.certs[p] && P.grant && P.nextStep && !S().roles[P.grant.role] ? esc(P.nextStep) : avg || !sc.certs[p] ? "On your wall." : "Your years on the floor count."}</small><span class="lp-chips">${chips}</span></span></div>`;
     }
     return h;
 }

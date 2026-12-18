@@ -1,6 +1,7 @@
-// ⚖️ NIGHT LAW at the Kollege (roadmap 69; kollege/data.js › nightLaw): four evening classes for someone who already IS a
-// lawyer — a way UP, never a gate. 300, one class a real day; finishing it grants service points toward her next rank,
-// once, and stands in for the connection the top rank asks for. Walked into through the Kollege's real door.
+// ⚖️ NIGHT LAW at the Kollege (roadmap 69; kollege/data.js › nightLaw): THE LAW DEGREE (2026-12-18) — four evening
+// classes, open to anyone; the courthouse's bar asks for it (careerslaw plays that desk). A lawyer from before keeps her
+// job and may still take it as a way UP: 300, one class a real day; finishing it grants service points toward her next
+// rank, once, and stands in for the connection the top rank asks for. Walked into through the Kollege's real door.
 // + the pictures (--shots): smoke-shots/3d-careersnightlaw-*.png, upright and sideways.
 const SHOTS = process.argv.includes("--shots");
 module.exports = {
@@ -101,20 +102,23 @@ module.exports = {
       }
     };
 
-    await step("not a lawyer: the Registrar says who it's for", async () => {
+    await step("not a lawyer yet: Night Law is the law degree, open to her", async () => {
       await useHot("registrar"); await pickOpt(/Enrol in a programme/);
       const o = await opts();
-      t.check(`the catalogue has Night Law (${JSON.stringify(o)})`, o.some(x => /Night Law \(LL\.M\., Evenings\) · 300/.test(x)));
+      t.check(`the catalogue has Night Law, the law degree (${JSON.stringify(o)})`, o.some(x => /Night Law \(J\.D\., Evenings\) · 300/.test(x)));
       const c0 = await coins();
-      await pickOpt(/Night Law/); await pickOpt(/Enrol · 300/);
-      t.check(`one plain line, nothing charged (${(await dlgText()).slice(0, 60)})`, /Night Law is for lawyers/.test(await dlgText()) && await coins() === c0 && !await g(`${KO}.enrolled("nightLaw")`));
+      await pickOpt(/Night Law/);
+      const o2 = await opts();
+      t.check(`no "lawyers only" line: the pitch says it's the degree, with Enrol · 300 (${(await dlgText()).slice(0, 70)} ${JSON.stringify(o2)})`, /The law degree/.test(await dlgText()) && o2.some(x => /Enrol · 300/.test(x)) && !/is for lawyers/.test(await dlgText()));
+      await pickOpt(/Not now/);
+      t.check("Not now charges nothing", await coins() === c0 && !await g(`${KO}.enrolled("nightLaw")`));
       await closeAll();
     });
 
     await step("a lawyer enrols and sits LAW 310", async () => {
       await g(`(${D}.hire("lawyer"), true)`);
       const r0 = await g(`({ rank: ctx.careers.rank("lawyer"), sp: ${D}.S().roles.lawyer.sp })`);
-      t.check(`she's a lawyer (${JSON.stringify(r0)}) — and she already practises: nothing about the job waits on the school`, r0.rank === 1 && await g(`ctx.careers.has("lawyer")`));
+      t.check(`she's a lawyer from before the degree was asked for (${JSON.stringify(r0)}) — she practises; for her it's a way UP`, r0.rank === 1 && await g(`ctx.careers.has("lawyer")`));
       const c0 = await coins();
       await useHot("registrar"); await pickOpt(/Enrol in a programme/); await pickOpt(/Night Law/); await pickOpt(/Enrol · 300/);
       t.check(`−300 (${c0} → ${await coins()}), enrolled, the first class named (${(await dlgText()).slice(0, 80)})`, await coins() === c0 - 300 && await g(`${KO}.enrolled("nightLaw")`) && /Objecting, Loudly/.test(await dlgText()));
