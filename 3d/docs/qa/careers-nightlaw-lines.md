@@ -1,16 +1,18 @@
 # Night Law — every line (kollege/data.js › nightLaw)
 
-For someone who already is a lawyer: a way up, never a gate. 300, four evenings, one a real day. Finishing it: +30 service points toward her next rank (once) and it stands in for the top rank's connection. No coins.
+THE LAW DEGREE (2026-12-18): the bar at the courthouse asks for it — a new player studies first; anyone who was already a lawyer keeps the job (grandfathered) and may still take it as a way up. 300, four evenings, one a real day. Finishing it while she holds the job: +30 service points toward her next rank (once); the degree stands in for the top rank's connection.
 
-- Registrar's pitch: Night Law. For lawyers who want to go up. Four evenings, one a day. 300 💰. Professor Kirschenbaum doesn't take questions. She takes objections.
-- not a lawyer: Night Law is for lawyers. Pass the bar at the courthouse first. Then come back. At night. Obviously.
-- after the last class: The firm's been told. They said "finally". I'm told that's warm, for a firm.
-- diploma: MASTER OF LAWS · Evening Division · Four nights. She objected at every one.
+- Registrar's pitch: Night Law. The law degree. Four evenings, one a day. 300 💰. Then the bar, at the courthouse. Professor Kirschenbaum doesn't take questions. She takes objections.
+- the courthouse clerk, to someone without it: The bar takes graduates. Brooklyn Kollege has Night Law: four evenings with Professor Kirschenbaum. Then come back for the exam.
+- after the last class, not a lawyer yet: Take that to the courthouse clerk. The bar exam is hers. Bring a pen. Bring two. She keeps one.
+- 📱 › 💼 Jobs, the degree and not yet the job: Next: the bar exam, at the courthouse clerk.
+- after the last class, already a lawyer: The firm's been told. They said "finally". I'm told that's warm, for a firm.
+- diploma: DOCTOR OF LAW · Evening Division · Four nights. She objected at every one.
 - professor: Professor Kirschenbaum, Esq., LL.M., and she'd like that on the record
 
 ## LAW 310 · Objecting, Loudly (hand)
 
-- opens: Good evening. I'm Professor Kirschenbaum. You're all lawyers already. That's the problem. Sit.
+- opens: Good evening. I'm Professor Kirschenbaum. Half of you are lawyers already. That's the problem. Sit.
 - slide "OBJECTIONS": [Hearsay / Relevance / Leading / (a fourth, unofficial)] she says: Objections. There are four. Hearsay, relevance, leading, and "Your Honor, come ON." The fourth isn't in the book. It's in my heart.
 - slide "HEARSAY": [He said that she said / Two "saids": sit down / Exceptions: 23 / You will remember 2] she says: Hearsay. He said that she said. If your sentence has two "saids" in it, sit down.
 - slide "VOLUME": [Stand up FIRST / THEN object / Not like asking for the salt / (it happens)] she says: Volume. Object like you mean it. Not like you're asking for the salt. And stand up FIRST. I've seen it done the other way round.

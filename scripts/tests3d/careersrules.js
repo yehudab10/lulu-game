@@ -287,6 +287,12 @@ module.exports = {
       t.check("a saved transcript comes back the same; a broken one = not enrolled anywhere", JSON.stringify(KR.cleanSchool(JSON.parse(JSON.stringify(S2)))) === JSON.stringify(S2) && Object.keys(KR.cleanSchool({ v: 7, enrolled: { abaCert: 1 } }).enrolled).length === 0 && Object.keys(KR.cleanSchool({ v: 1, enrolled: { nope: 1 }, done: { zzz: {} }, certs: { x: 1 }, walk: "abaCert" }).enrolled).length === 0 && KR.cleanSchool({ v: 1, walk: "abaCert" }).walk === "");
       t.check("careers' own save carries it (rules.js › clean)", !!R.fresh().school && R.clean({ v: 1, school: JSON.parse(JSON.stringify(S2)) }).school.certs.abaCert === S2.certs.abaCert && R.clean(null).school.v === 1);
       // nothing in the school's rules can hand out a coin: there is no pay in any row and record() returns none
+      // ⚖️ Night Law is the law degree (2026-12-18): a NEW player must study; anyone who was a lawyer before keeps the job
+      const lw = { v: 1, roles: { lawyer: { rank: 3, sp: 50, since: d0 } } }, old = R.clean(lw), was = R.clean({ v: 1, past: { lawyer: { rank: 2, quitAt: d0 } } }), bar = R.clean({ v: 1, exams: { bar: { at: d0 } } }), nu = R.clean({ v: 1 }), copS = R.clean({ v: 1, roles: { cop: { rank: 1 } } });
+      t.check("a lawyer from before (holding it, once one, or passed the bar) keeps the desk: grandfathered, NOT handed the degree (its +30 and the bench's Partner road stay to earn)",
+        [old, was, bar].every(x => KR.hasDegree(x.school, "nightLaw") && !x.school.certs.nightLaw) && old.roles.lawyer.rank === 3 && KR.canEnrol(old.school, "nightLaw", 9999) === null);
+      t.check("a brand-new player or a cop has no law degree; Night Law is open to her (no 'lawyers only' any more)", !KR.hasDegree(nu.school, "nightLaw") && !KR.hasDegree(copS.school, "nightLaw") && KR.canEnrol(nu.school, "nightLaw", 9999) === null && KR.canEnrol(nu.school, "nightLaw", 10) === "poor");
+      t.check("the grandfathering survives a save + load; the lawyer's row asks for the degree", JSON.stringify(R.clean(JSON.parse(JSON.stringify(old))).school.grand) === JSON.stringify(old.school.grand) && ROLES.lawyer.need.cert === "nightLaw" && ROLES.lawyer.need.certSw === "nightlaw");
       t.check("classes never pay (golden rule 5): no coins in a class's result, no pay in any row", !("coins" in fin) && !("pay" in fin) && Object.values(KD.CLASSES).every(C => !("pay" in C)) && Object.values(KD.PROGRAMMES).every(P2 => !("pay" in P2)));
     }
   },

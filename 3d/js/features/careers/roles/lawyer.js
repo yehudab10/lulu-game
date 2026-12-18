@@ -116,7 +116,9 @@ export default {
     home: { spot: "court", room: "courthouse", hot: "clerk", place: "courthouse", who: "The Clerk" },
     region: ["us"], adult: false, public: false, indoor: true,
     ways: ["exam"],
-    need: { convictedDays: 14 },
+    // (2026-12-18: the bar asks for the Kollege's Night Law degree — while SWITCH.nightlaw is on; anyone who was a lawyer
+    //  before is grandfathered: careers/rules.js › grandfather)
+    need: { convictedDays: 14, cert: "nightLaw", certSw: "nightlaw" },
     exam: "bar",
     ranks: [
         { name: "Fresh Out", title: "" },
@@ -142,6 +144,7 @@ export default {
         unit: "cases",
         row: "⚖️ Take the bar exam",
         rowHeld: r => `⚖️ My docket (${r})`,
+        needCert: "The bar takes graduates. Brooklyn Kollege has Night Law: four evenings with Professor Kirschenbaum. Then come back for the exam.",
         pitch: "The bar exam. 150 💰. Three questions. Two right and you may say \"objection\" in a real room. Ready?",
         convicted: d => `You were convicted ${d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. The bar frowns on that. Two weeks.`,
         hired: "You passed the bar. Legal aid needs you in 2B. Your client is whoever's crying on the bench.",

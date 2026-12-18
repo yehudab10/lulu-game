@@ -1,5 +1,6 @@
 // 💼 CAREERS, stage 2 — ⚖️ THE LAWYER (features/careers/lawshift.js + roles/lawyer.js; plan §6.2):
-//   • the courthouse clerk ASKS (rule 13): "Take the bar exam" among the clerk's own; 150 coins (a sink) → Fresh Out
+//   • the courthouse clerk ASKS (rule 13): "Take the bar exam" among the clerk's own; without the Kollege's Night Law
+//     degree (2026-12-18) one plain line sends her there, nothing charged; with it: 150 coins (a sink) → Fresh Out
 //   • a shift = ONE hearing in Courtroom 2B on places' own courtroom scene: she is on her feet at the defence table,
 //     her client beside her, a witness on the stand; the opening, the objection, the closing → the judge rules by them
 //   • then the lobby again: paid a Fresh Out's band inside the career cap; her blazer off
@@ -20,6 +21,7 @@ module.exports = {
     const coins = () => g(`L3.wallet.coins`);
     const C = `ctx.careers`, D = `ctx.careers.debug`, R = `window.__interiors.room`, LW = `ctx.careers.debug.law.LW`;
     const hasOpts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].length > 0`);
+    const dlgText = async () => { await t.frames(SHOTS ? 90 : 40); return t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); };
     const advance = async () => {
       if (!await g(`ctx.dialogOpen`)) return { closed: true };
       if (await hasOpts()) return { opts: true };
@@ -68,6 +70,15 @@ module.exports = {
       t.check(`rule 13: the clerk ASKS — "Take the bar exam" among the clerk's own (${JSON.stringify(o)})`, /Take the bar exam/.test(o[0] || "") && o.some(x => /Something else/.test(x)) && o.some(x => /Not now/.test(x)));
       await t.frames(SHOTS ? 70 : 2);
       await shots("clerk-ask", 30);
+      // (2026-12-18: the bar takes graduates — a NEW player is pointed to the Kollege's Night Law in one plain line, charged nothing)
+      const cA = await coins();
+      await pickOpt(/Take the bar exam/);
+      const said = await dlgText();
+      t.check(`a new player without the law degree: one plain line to the Kollege, nothing charged, no exam (${said.slice(0, 90)})`, /Night Law/.test(said) && /Brooklyn Kollege/.test(said) && await coins() === cA && !await g(`${C}.has("lawyer")`) && !await hasOpts());
+      for (let i = 0; i < 10 && await g(`ctx.dialogOpen`); i++) { if (await hasOpts()) await pickOpt(/Not now/); else await advance(); await t.frames(4); }
+      // she studies (kollege's four evenings: careersnightlaw plays them) → the degree on her transcript
+      await g(`(${D}.S().school.certs.nightLaw = ${D}.K.clock - 86400000, true)`);
+      await useHot("clerk");
       const c0 = await coins();
       await pickOpt(/Take the bar exam/);
       await g(`(${D}.K.force.exam = "pass", true)`);

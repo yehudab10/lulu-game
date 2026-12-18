@@ -116,6 +116,8 @@ async function seat(rt) {
         // (a degree that moves a career along: service points toward her next rank, once — a coin never)
         const G = PROGRAMMES[out.graduated].grant;
         if (G && S().roles[G.role]) { try { addSp(G.role, G.sp | 0); } catch (e) { console.error("[kollege] grant", e); } if (!rt.disposed && PROGRAMMES[out.graduated].gradLine) await rt.say(WHO, PROGRAMMES[out.graduated].gradLine, { person: rt.byId.registrar, emoji: "🎓", color: "#7A1F2B" }); }
+        // (a degree a job asks for, and she hasn't got the job yet: where to take it — Night Law → the courthouse clerk)
+        else if (G && !rt.disposed && PROGRAMMES[out.graduated].gradLineNew) await rt.say(WHO, PROGRAMMES[out.graduated].gradLineNew, { person: rt.byId.registrar, emoji: "🎓", color: "#7A1F2B" });
     }
 }
 HOOKS.build.push(rt => {
