@@ -1109,6 +1109,11 @@ button map per device, the phone layout); `scripts/tests3d/flow.js` (the picture
 a teleport still cuts; leaving a stand-alone town is a soft cut with no black; down the ramp into an attached Lakewood and
 back out: ≤ 1.5 m a frame, no fade, both towns built before the ramp in small slices, Lakewood in view before the STOP sign).
 
+(THE RULE, the owner 2026-12-18: a door that leads into a ROOM with no choice to make is walked into — never ✋-only. A
+front claimed from storefronts passes `walkIn` in its claim — as a GETTER when it follows opening hours, never a value read
+once; a spot whose `pos()` slides with her gives the doorway's own frame as `walkIn.at()`; and a room entered from a town
+must be in `TOWN_INTERIORS` (features/heist/bank.js) or the town is packed away behind her. Test `walkin`.)
+
 ## Audio (`js/audio.js`)
 `sfxCoin sfxCloseCall sfxBoost sfxCrash sfxBump sfxHorn(on) sfxSiren sfxFanfare sfxSelect sfxMove`,
 `setMusic(url)` (a 0.7 s crossfade where the browser can set an element's volume — an iPhone can't, and there a set READS BACK for one task before it is 1 again, so audio.js never reads `el.volume`, counts its own levels, and stops every track that isn't the current one: test `music`; one kept `<audio>` per track; `musicSrc()` = what's playing; the 📻 radio uses it to tell the game's pick from its own) — reuse the 2D tracks: `../lulu.mp3 ../luludriving.mp3 ../dina.mp3 ../avigail.mp3
