@@ -418,6 +418,16 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
     172 → 134, ms over 33 ms 79,974 → 69,591; her house's worst frame 6,941 → 2,469 ms; JFK terminal p90 547 → 154 ms
     (frames > 100 ms 45 → 24); the arcade p90 216 → 96 ms; ▶ PLAY → home frames > 100 ms 18 → 12. The median frame
     driving / walking is unchanged within run-to-run noise (interleaved re-runs: highway 52.3 / 50.8 / 49.8 ms).
+  * *Round 2 (the entry frame of a room / a town), measured and stopped:* a room's step through the door is ~0.25–0.4 s of
+    shader waits unthrottled, and nearly all of it is what the room's BUILD makes (its set clone's materials after the room
+    adjusts them, the dressing atlas, cabinets / tables, Lulu's + the people's figures, their shadow variants) — each room
+    has its own light set (0–8 point lamps, added by its code), so nothing is shared between rooms. Tried: a stand-in set
+    with the room's remembered light set compiling its model + her figure during the walk-up (`warm()`): the model's
+    programs still didn't match the built room's (the room changes its materials as it builds) — 40–100 ms, within noise,
+    nothing on a first visit: not landed. Going further = building each room off-screen before the door (`Room.build` and
+    ~40 room defs go live as they build: the HUD chip, music, people, world-clock seeds). A town's entry frame: the parked
+    cars / near cars / bus stop / protest / crowds / signs each made by their own feature on `town:enter`, 1–9 programs
+    each (< 100 ms apiece) — the same per-feature restructure.
   * *Measured, not landed:* three.js draws a transparent DoubleSide material in two passes and flags it `needsUpdate` twice a
     frame (shader parameters rebuilt: ~0.1–0.2 ms + ~40 KB a frame where glass is in view) — inside the vendored library.
     The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
