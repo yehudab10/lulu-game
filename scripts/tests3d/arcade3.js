@@ -140,6 +140,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "into Midwood", 30000)) return;
       await g(`(ctx.foot.start("parked", { noIntro: true }), ${CD}.K.force.shabbos = false, ${CD}.K.force.abroad = false, true)`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 10000);
+      await g(`(() => { const d = ctx.arcade.debug.doorWorld(); if (d && ctx.foot.pos) { ctx.foot.pos.x = d.x; ctx.foot.pos.z = d.z; } return true; })()`); await t.frames(3);   // (at the Avenue M door)
       await g(`ctx.arcade.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`);
       if (!await t.until(inArcade, "back inside (from Midwood)", 60000)) return;
       await t.frames(10);
@@ -168,6 +169,13 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.careers.onShift()`, "the shift ends", 60000);
       await g(`(${CD}.attendant.AT.force.pick = null, true)`);
       t.check("the shift paid by careers, inside its cap; the arcade's tickets + card untouched", await g(`${CD}.ledger().coins > 0 && ${CD}.ledger().coins <= 500`) && await g(`${D}.S.tickets`) === tk && await g(`${D}.S.credits`) === cr);
+      // ── out the door: back on Avenue M, Midwood still standing around her ──
+      await g(`(__interiors.room.leave(), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "out on the street", 20000);
+      await t.frames(10);
+      const out = await g(`JSON.stringify((() => { const d = ctx.arcade.debug.doorWorld && ctx.arcade.debug.doorWorld(), p = ctx.foot.active && ctx.foot.pos || null; return { town: !!(ctx.town.active && ctx.town.id === "midwood"), built: !!ctx.town.loaded("midwood"), d: d && p ? Math.hypot(p.x - d.x, p.z - d.z) : null }; })())`);
+      const O = JSON.parse(out);
+      t.check(`leaving the arcade: back on Avenue M by the door, Midwood still there (${out})`, O.town && O.built && (O.d == null || O.d < 6));
     } else t.check("careers' attendant stage is on in this test", false);
   },
 };
