@@ -7,6 +7,7 @@ import { TUNE, GAMES } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, aimKit, hint, throwHint, backHint, blip, jingle, thud } from "./machine.js";
 import { Thrower } from "./controls.js";
+import { snap, packShot } from "./wire.js";
 
 const NBALL = 4, GV = 9.81, BED = { y: 0.95, z0: -0.05, z1: -0.85 };
 
@@ -53,13 +54,14 @@ export class Hoops {
         this.shared.balls.instanceMatrix.needsUpdate = true;
     }
     /** Shoot from the rack: → the rules' result | null (no ball ready). */
-    shoot(t, who = "me") {
+    shoot(t, who = "me", at = null) {
         if (!this.rack.length) return null;
-        const i = this.rack.shift(), hx = this.hxAt(this.game ? this.game.t : 0);
+        const T = at != null ? at : this.game ? this.game.t : 0;          // (a friend's shot, replayed: at ITS moment)
+        const i = this.rack.shift(), hx = this.hxAt(T);
         // (the rim's x WHEN the ball gets there: the shot is judged against where the hoop will be)
-        const r0 = hoopShot(t, 0), hxThen = this.hxAt((this.game ? this.game.t : 0) + (r0.t || 0));
+        const r0 = hoopShot(t, 0), hxThen = this.hxAt(T + (r0.t || 0));
         const r = hoopShot(t, hxThen);
-        this.flying.push({ i, r, t: 0, who, aim: t.aim, hx, hxThen, phase: 0 });
+        this.flying.push({ i, r, t: 0, who, aim: t.aim, hx, hxThen, phase: 0, at: T });
         this.placeRack();
         blip(this.rt, this.cab, 220, 0.12, "triangle", who === "me" ? 0.05 : 0.025, 330);
         return r;
@@ -117,8 +119,8 @@ export class Hoops {
         const G = this.game;
         if (f.r.made) {
             this.swish = 0.6;
-            const pts = G && G.t > TUNE.hoops.secs - TUNE.hoops.lastSecs ? 3 : 2;
-            if (G && G.who === f.who && G.t <= TUNE.hoops.secs + 1.5) { G.score += pts; G.made++; this.flash = 0.5; this.atlas.dirty(this.cell); }
+            const pts = f.at > TUNE.hoops.secs - TUNE.hoops.lastSecs ? 3 : 2;          // (by the shot's own moment: the same on every screen)
+            if (G && G.who === f.who && f.at <= TUNE.hoops.secs) { G.score += pts; G.made++; this.flash = 0.5; this.atlas.dirty(this.cell); }
             jingle(this.rt, this.cab, f.r.rim ? [523, 659] : [659, 988], 0.06, "square", 0.05);
         } else if (f.r.rim) blip(this.rt, this.cab, 180, 0.1, "square", 0.05, 120);
         else thud(this.rt, this.cab, 0.05, 220);
@@ -165,7 +167,7 @@ export class Hoops {
                 for (let i = 0; i < K.N; i++) { const z = -0.95 - i * 0.12; pts.push(me.cab.w(ax * -z, BED.y + 0.03, z)); }
                 K.dotsAt(pts);
                 K.meter(me.cab.w(0.5, 1.4, 0.35), T.holding ? T.power : null, [0.44, 0.57]);
-                if (th && reload <= 0 && me.rack.length) { if (me.shoot({ aim: th.aim, p: th.p }, "me")) { G.shots++; reload = TUNE.hoops.reload; } }
+                if (th && reload <= 0 && me.rack.length) { const q = snap(th), at = G.t; if (me.shoot({ aim: q.aim, p: q.p }, "me")) { G.shots++; reload = TUNE.hoops.reload; if (me.onThrow) me.onThrow(packShot(q, at), G); } }
                 hint(r, `${Math.max(0, Math.ceil(TUNE.hoops.secs - G.t))} s · ${throwHint("shoot")}${backHint()}`);
                 return false;
             },

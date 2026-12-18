@@ -29,6 +29,29 @@ export const GAMES = {
     bop: { id: "bop", name: "BOP-A-BOBKA", short: "Bop-a-Bobka", cost: 3, color: "#7CFF6B", hint: "Bop the bobkas. Never the challah" },
 };
 
+/** Stage 2's machines — `cost` in credits a game (both players pay their own in a head-to-head). */
+export const GAMES2 = {
+    hockey: { id: "hockey", name: "SCHMEAR HOCKEY", short: "Schmear Hockey", cost: 5, color: "#6FE3FF", h2h: true },
+    race: { id: "race", name: "CARPOOL KARTS", short: "Carpool Karts", cost: 5, color: "#FF4F9A", h2h: true },
+    dance: { id: "dance", name: "SIMCHA STEPS", short: "Simcha Steps", cost: 4, color: "#7CFF6B", h2h: true },
+};
+/** What stage 2's games pay (tickets; a pure function of the result). A head-to-head WIN adds H2H_BONUS (tickets only). */
+export const TICKETS2 = {
+    hockey: (mine, won) => Math.max(1, mine * 2 + (won ? 16 : 0)),
+    race: place => [30, 18, 10, 5][Math.max(0, Math.min(3, (place | 0) - 1))],
+    dance: s => Math.max(1, Math.floor(Math.max(0, s) / 6) + (s >= 150 ? 8 : 0) + (s >= 240 ? 16 : 0)),
+};
+export const H2H_BONUS = 10;
+/** The house's karts (Carpool Karts, alone): who's in the other three. */
+export const RACERS = ["You", "Ima's minivan", "Bubbe's Buick", "Shmerel's van"];
+/** Simcha Steps' songs: tracks of the radio's SIMCHA 101.3 (features/hustle) — each one's tempo + first beat MEASURED from
+ *  the track itself (ffmpeg + an onset envelope's autocorrelation, 2026-12-18). */
+export const SONGS2 = [
+    { src: "assets/music/merge-left.mp3", title: "Mazel Tov, Merge Left", bpm: 150.0, offset: 0.186 },
+    { src: "assets/music/table-nine.mp3", title: "Table Nine", bpm: 126.25, offset: 0.023 },
+    { src: "../wedding.mp3", title: "Siman Tov (Turbo Hora Mix)", bpm: 141.75, offset: 0.163 },
+];
+
 /** What a game pays, in tickets — a pure function of her score (no dice). Every game pays at least 1 (a thank-you ticket). */
 export const TICKETS = {
     roller: s => Math.max(1, Math.floor(s / 20) + (s >= 300 ? 8 : 0) + (s >= 450 ? 20 : 0)),
@@ -108,6 +131,18 @@ export const VIDEO = [
     { id: "video3", name: "DONKEY KUGEL", c: "#00E676", art: "climb" },
 ];
 
+export const LINES2 = {
+    challenge: (who, game) => `${who} wants a game of ${game}! The machine's waiting.`,
+    waiting: who => `Waiting for ${who}…`,
+    accepted: who => `${who} is in! Here we go.`,
+    declined: "Nobody came. Bubbe says: their loss.",
+    hockeyWin: ["SCHMEARED!", "Mendy is devastated. Mendy will be fine.", "That wrist! Where did that come from?"],
+    hockeyLose: ["Mendy does a little dance. It's not a good dance.", "Next time, mammele. The puck is fickle."],
+    raceWin: "FIRST! Ahead of the minivan! Ima would be so proud. And worried.",
+    raceLose: "The Buick passed you. The BUICK.",
+    danceGreat: "Bubbe saw that. Bubbe is clapping. Bubbe never claps.",
+    board: "Today's best",
+};
 export const LINES = {
     hello: ["Welcome to Dovid & Bubbe's! Load a card, play anything, win tickets. The prizes are behind me. Look, don't touch. Then touch.",
         "Hello hello! Card's by the door. Tickets come out the machines. Bubbe counts them. I hand out the good stuff.",

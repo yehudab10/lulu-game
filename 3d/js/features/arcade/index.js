@@ -36,11 +36,16 @@ import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL } from "./prizes.js";
 import { ticketsFor } from "./rules.js";
 import { Nav } from "./controls.js";
 import { cabCamera, hint, backHint } from "./machine.js";
-import { ID, NAME, TAG, FRONT, CARD, GAMES, TUNE, PRIZES, PLUSH, LINES, BADGES, prizeById } from "./data.js";
+import { txt } from "./kit.js";
+import { ID, NAME, TAG, FRONT, CARD, GAMES, GAMES2, TICKETS2, H2H_BONUS, SONGS2, TUNE, PRIZES, PLUSH, LINES, LINES2, BADGES, prizeById } from "./data.js";
+import { N as NET, publish, sync, peersHere, challengeForMe, acceptedBy, liveOf, nameOf, netDebug } from "./net.js";
+import { HOCKEY } from "./rules2.js";
 import { input, glyph } from "../../input.js";
 import * as THREE from "three";
 
-export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false });
+export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false, board: { day: "", rows: {} }, h2h: { played: 0, won: 0 } });
+/** Every machine she can play (stage 1 + stage 2). */
+const ALL = Object.assign({}, GAMES, GAMES2);
 const HOURS = "0-4 10-23; 5 10-14; 6 20-25";          // (Fri closes early; Saturday night after Shabbos)
 const A = { cam: null, busy: false, force: { open: null } };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
@@ -61,7 +66,7 @@ export function loadCard(i) {
 }
 /** A game's credits off the card. → true if paid */
 export function payGame(game) {
-    const G = GAMES[game];
+    const G = ALL[game];
     if (!G || S.credits < G.cost) return false;
     S.credits -= G.cost; S.plays[game] = (S.plays[game] | 0) + 1; saveSoon();
     return true;
@@ -91,30 +96,109 @@ export function redeem(id) {
 const busy = () => A.busy || !!(V.rt && V.rt.mode);
 const npcAt = id => !!(V.people && V.people[id]);
 function cabLabel(m) {
-    const G = GAMES[m.cab.game];
+    const G = ALL[m.cab.game];
     if (!G) return "";
     if (npcAt(m.cab.id)) return `${G.short} · ${V.people[m.cab.id].name.split(" ")[0]}'s playing`;
+    const ch = challengeHere(m);
+    if (ch) return `${G.short} · play ${nameOf(ch.uid)}`;
+    const f = V.busy && V.busy.get(m.cab.id);
+    if (f && !(NET.mine && NET.mine.cab === m.cab.id)) return `${G.short} · ${nameOf(f)}'s playing`;
     return `${G.short} · ${G.cost} credits`;
 }
+/** A friend's challenge that this machine answers (the same machine; for hoops, the OTHER hoop next to hers). */
+function challengeHere(m) {
+    const ch = challengeForMe();
+    if (!ch) return null;
+    if (ch.cab === m.cab.id && m.cab.game !== "hoops") return ch;
+    if (m.cab.game === "hoops" && /^hoops/.test(ch.cab) && ch.cab !== m.cab.id) return ch;
+    return null;
+}
 async function playCab(rt, m) {
-    const G = GAMES[m.cab.game];
+    const G = ALL[m.cab.game];
     if (!G || busy()) return;
     if (npcAt(m.cab.id)) { const q = V.people[m.cab.id]; rt.bubble(pick(LINES.videoWatch), q.p.obj, 2.6); return; }
+    const f = V.busy && V.busy.get(m.cab.id), ch = challengeHere(m);
+    if (f && !ch) { rt.bubble(`*${nameOf(f)}'s on it* …next!`, rt.lulu.obj, 2.2); return; }
+    // (rule 13: a two-player machine ASKS — alone, or one of the friends here; a challenge waiting for her comes first)
+    let mode = { vs: "house" };
+    const two = G.h2h || G.id === "hoops";
+    if (two && (ch || peersHere().length)) {
+        A.busy = true;
+        let i = -1, opts = [];
+        try {
+            const ps = ch ? [] : peersHere().filter(q => !(q.w && q.w.cab)).slice(0, 3);
+            opts = [...(ch ? [{ t: `🤝 Play ${nameOf(ch.uid)} · ${G.cost} credits`, v: { accept: ch } }] : []), { t: `▶ Play alone · ${G.cost} credits`, v: { vs: "house" } }, ...ps.map(q => ({ t: `🤝 Challenge ${nameOf(q.uid)} · ${G.cost} credits`, v: { invite: q.uid } })), { t: "Not now", v: null }];
+            i = await rt.choose(`🕹️ ${G.short}`, ch ? LINES2.challenge(nameOf(ch.uid), G.short) : "Alone, or against a friend?", opts.map(o => o.t));
+        } finally { A.busy = false; }
+        if (i < 0 || !opts[i] || !opts[i].v) return;
+        mode = opts[i].v;
+    }
     if (S.credits < G.cost) { const d = rt.byId.dovid; rt.bubble(LINES.noCard, d ? d.p.obj : rt.lulu.obj, 3.4); return; }
     A.busy = true;
     try {
         payGame(G.id);
         tone(880, 0.06, "square", 0.05); tone(1320, 0.08, "square", 0.05, 0, 0.06);
-        const s = m.cab.stand(0.6);
-        await walkPath(rt, s.x, s.z, 6);
+        const play = await setUp(rt, m, G, mode);
+        if (!play || rt.disposed) return;
+        const s = standFor(play.m, play.opts);
+        if (!play.walked) await walkPath(rt, s.x, s.z, 6);
         if (rt.disposed) return;
-        const res = await m.play(rt, A);
+        mine(play.m, play.opts);
+        const res = await play.m.play(rt, A, play.opts);
         if (rt.disposed) return;
-        await finishGame(rt, m, G, res || {});
+        await finishGame(rt, play.m, G, res || {}, play.opts);
     } catch (e) { console.error("[arcade] game", e); }
-    finally { A.busy = false; }
+    finally { A.busy = false; endMine(); }
 }
-async function finishGame(rt, m, G, res) {
+/** Her machine for the group's update (net.js) + what it reports as she plays. */
+function mine(m, opts = {}) {
+    NET.mine = { cab: m.cab.id, gid: (Date.now() % 1e9).toString(36), score: 0, detail: "" };
+    m.onThrow = (s, G) => { if (NET.mine && NET.mine.cab === m.cab.id) { NET.mine.detail += s; } };
+    m.onMove = s => { if (NET.mine && NET.mine.cab === m.cab.id) NET.mine.detail = s; };
+}
+function endMine() { NET.mine = null; NET.inv = 0; NET.acc = 0; NET.live = 0; A.match = null; }
+/** Alone / a challenge sent (wait for the yes) / a challenge accepted → { m, opts, at } | null (nobody came: credits back). */
+async function setUp(rt, m, G, mode) {
+    const id = G.id;
+    if (mode.accept) {
+        const ch = mode.accept;
+        const other = id === "hoops" ? m : V.cabs[ch.cab];
+        NET.acc = [ch.uid, ch.cab];
+        A.match = { kind: id, peer: ch.uid, role: "guest", cab: other.cab.id };
+        const opts = { vs: ch.uid, side: 1, seat: 1, pad: 1, seed: ch.seed, song: ch.song, peer: ch.uid, names: [nameOf(ch.uid).toUpperCase(), "YOU"] };
+        rt.bubble(LINES2.accepted(nameOf(ch.uid)), rt.lulu.obj, 2);
+        return { m: other, opts };
+    }
+    if (mode.invite) {
+        const uid = mode.invite, seed = (Math.random() * 1e9) >>> 0, song = Math.floor(Math.random() * SONGS2.length);
+        NET.inv = [uid, m.cab.id, seed, song];
+        A.match = { kind: id, peer: uid, role: "host", cab: m.cab.id };
+        const s = standFor(m, { side: 0, seat: 0, pad: 0 });
+        await walkPath(rt, s.x, s.z, 6);
+        // wait for the yes (≤ 90 s; ○ / Back calls it off — the credits go back on the card)
+        let t = 0, gone = false;
+        const d = rt.byId.dovid; if (d) rt.bubble(`I'll call ${nameOf(uid)} over! ${G.short}, head to head!`, d.p.obj, 3);
+        await rt.runMode({
+            update(r, dt, P) { t += dt; r.lulu.update(dt, { walk: 0 }); hint(r, LINES2.waiting(nameOf(uid)) + backHint()); if (P.back || t > 90) { gone = true; return true; } return acceptedBy(uid); },
+            stop(r) { hint(r, ""); },
+        });
+        if (gone || rt.disposed) { NET.inv = 0; A.match = null; S.credits += G.cost; saveSoon(); if (!rt.disposed) rt.bubble(LINES2.declined, rt.lulu.obj, 2.4); return null; }
+        A.match.started = true;
+        return { m, walked: true, opts: { vs: uid, side: 0, seat: 0, pad: 0, seed, song, peer: uid, names: ["YOU", nameOf(uid).toUpperCase()] } };
+    }
+    return { m, opts: { vs: "house" } };
+}
+/** Where she stands to play a machine (her end of the table, her seat, her pad). */
+function standFor(m, o = {}) {
+    const g = m.cab.game, c = m.cab;
+    if (g === "hockey") return c.w(0, 0, (o.side ? -1 : 1) * (HOCKEY.l + 0.5));
+    if (g === "race") return c.w((o.seat ? 1 : -1) * 0.42, 0, 0.95);
+    if (g === "dance") return c.w((o.pad ? 1 : -1) * 0.55, 0, 0.55);
+    return c.stand(0.6);
+}
+const NAME_ME = () => (ctx.accounts && ctx.accounts.name) || "Lulu";
+async function finishGame(rt, m, G, res, opts = {}) {
+    if (GAMES2[G.id]) return finish2(rt, m, G, res, opts);
     const score = res.score | 0;
     if (G.id === "claw") {
         if (res.got) {
@@ -129,8 +213,11 @@ async function finishGame(rt, m, G, res) {
         emit("arcade:game", { game: G.id, score: res.got ? 1 : 0, tickets: 0 });
         return;
     }
-    const n = ticketsFor(G.id, score);
+    let n = ticketsFor(G.id, score);
     if (score > (S.best[G.id] | 0)) S.best[G.id] = score;
+    boardMine(G.id, score);
+    // (hoops, head to head: the higher score wins the bonus — her friend's score, once their clock is out too)
+    if (G.id === "hoops" && opts.peer && !res.stepAway) { const won = await h2hHoops(rt, opts.peer, score); if (won) n += H2H_BONUS; }
     saveSoon();
     emit("arcade:game", { game: G.id, score, tickets: n });
     if (G.id === "roller" && score >= 300) rt.bubble(pick(LINES.great), rt.lulu.obj, 2);
@@ -140,6 +227,56 @@ async function finishGame(rt, m, G, res) {
     addLoose(got);
     hint(rt, "");
     if (S.loose >= 25 && !A.toldLoose) { A.toldLoose = true; const b = rt.byId.bubbe; if (b) rt.bubble(LINES.loose(S.loose), b.p.obj, 3); }
+}
+async function h2hHoops(rt, uid, mineScore) {
+    NET.live = [mineScore, 1];
+    let t = 0, theirs = null;
+    await rt.runMode({ update(r, dt) { t += dt; r.lulu.update(dt, { walk: 0 }); const L = liveOf(uid); if (L && L[1] === 1) theirs = L[0] | 0; return theirs != null || t > 6; } });
+    if (theirs == null) return false;
+    const won = mineScore > theirs;
+    S.h2h.played++; if (won) S.h2h.won++;
+    rt.bubble(won ? `${mineScore}–${theirs}! You beat ${nameOf(uid)}!` : mineScore === theirs ? `${mineScore}–${theirs}. A tie!` : `${mineScore}–${theirs}. ${nameOf(uid)} takes it.`, rt.lulu.obj, 3);
+    return won;
+}
+/** Stage 2's machines: their tickets (+ the head-to-head bonus), her bests, a line. */
+async function finish2(rt, m, G, res, opts) {
+    let n = 0, line = "", won = false, best = 0;
+    if (G.id === "hockey") { won = !!res.won; n = TICKETS2.hockey(res.score ? res.score[0] : 0, won); best = won ? 1 : 0; line = won ? pick(LINES2.hockeyWin) : pick(LINES2.hockeyLose); if (won) S.best.hockey = (S.best.hockey | 0) + 1; }
+    else if (G.id === "race") { won = res.place === 1; n = TICKETS2.race(res.place); line = won ? LINES2.raceWin : res.place > 1 && res.place < 4 ? LINES2.raceLose : ""; if (res.time && (!S.best.race || res.time < S.best.race)) S.best.race = res.time; best = res.time || 0; }
+    else if (G.id === "dance") { n = TICKETS2.dance(res.score | 0); if ((res.score | 0) > (S.best.dance | 0)) S.best.dance = res.score | 0; best = res.score | 0; line = (res.score | 0) >= 150 ? LINES2.danceGreat : ""; if (opts.peer) { const L = liveOf(opts.peer); won = !!L && (res.score | 0) > (L[0] | 0); } }
+    if (res.stepAway) n = Math.max(1, Math.floor(n / 3));
+    if (opts.peer && !res.stepAway) { S.h2h.played++; if (won) { S.h2h.won++; n += H2H_BONUS; } }
+    boardMine(G.id, G.id === "hockey" ? (S.best.hockey | 0) : best);
+    saveSoon();
+    emit("arcade:game", { game: G.id, score: G.id === "race" ? res.place : G.id === "hockey" ? (res.score ? res.score[0] : 0) : res.score | 0, tickets: n, vs: opts.peer ? "friend" : "house", won });
+    if (line) rt.bubble(line, rt.lulu.obj, 2.8);
+    const got = await V.tickets.stream(m.cab, m.slot, n, true);
+    if (rt.disposed) return;
+    addLoose(got);
+}
+
+// ── 📋 the daily boards: today's best on every cabinet — hers and her friends' (seen in the room today) ──
+const dayNow = () => dayKey();
+function boardRows(game) {
+    if (S.board.day !== dayNow()) { S.board = { day: dayNow(), rows: {} }; }
+    return S.board.rows[game] || (S.board.rows[game] = {});
+}
+function boardMine(game, v) {
+    if (!v) return;
+    const R = boardRows(game), me = NAME_ME();
+    const better = game === "race" ? !(R[me] > 0) || v < R[me] : !(R[me] >= v);
+    if (better) { R[me] = v; saveSoon(); }
+    NET.bests = [dayNow(), S.board.rows.roller ? S.board.rows.roller[me] | 0 : 0, S.board.rows.hoops ? S.board.rows.hoops[me] | 0 : 0, S.board.rows.bop ? S.board.rows.bop[me] | 0 : 0, S.board.rows.hockey ? S.board.rows.hockey[me] | 0 : 0, S.board.rows.race ? Math.round((S.board.rows.race[me] || 0) * 10) : 0, S.board.rows.dance ? S.board.rows.dance[me] | 0 : 0];
+}
+function boardFriend(uid, b) {
+    if (!Array.isArray(b) || b[0] !== dayNow()) return;
+    const name = nameOf(uid);
+    ["roller", "hoops", "bop", "hockey", "race", "dance"].forEach((g, i) => { const v = +b[i + 1] || 0; if (!v) return; const R = boardRows(g); const val = g === "race" ? v / 10 : v; if (R[name] !== val) R[name] = val; });
+}
+/** The top three today for a cabinet: [[name, value]…] (race: the fastest time). */
+export function boardTop(game) {
+    const R = boardRows(game);
+    return Object.entries(R).filter(([, v]) => v > 0).sort((a, b) => (game === "race" ? a[1] - b[1] : b[1] - a[1])).slice(0, 3);
 }
 /** Hand-height spot for the tickets to fly to. */
 V.handAt = () => { const rt = V.rt; if (!rt || !rt.lulu) return null; const o = rt.lulu.obj.position; return { x: o.x + Math.sin(rt.lulu.obj.rotation.y + 0.6) * 0.25, y: 1.0, z: o.z + Math.cos(rt.lulu.obj.rotation.y + 0.6) * 0.25 }; };
@@ -284,14 +421,31 @@ V.build = rt => {
     const base = rt.updateCamera.bind(rt);
     rt.updateCamera = (dt, snap) => (A.cam ? A.cam(rt, dt, snap) : base(dt, snap));
     for (const m of V.list) {
-        if (!GAMES[m.cab.game]) continue;
-        const s = m.cab.stand(0.75);
+        if (!ALL[m.cab.game]) continue;
+        const s = m.cab.game === "hockey" ? m.cab.w(0, 0, HOCKEY.l + 0.7) : m.cab.game === "race" ? m.cab.w(0, 0, 1.05) : m.cab.stand(0.75);
         rt.hot({ id: m.cab.id, x: s.x, z: s.z, r: 0.95, label: () => `🕹️ ${cabLabel(m)}`, action: r => playCab(r, m) });
         // the ones the house's players are on: what they do (the room's shared timers: the same on every screen)
         if (m.cab.game === "roller" && npcAt(m.cab.id)) { m.onNpcDone = (mm, G) => { if (G && G.score) V.tickets.stream(mm.cab, mm.slot, ticketsFor("roller", G.score), false); }; rt.every(2.6, 4.2, r => { if (!r.disposed) m.npcRoll(Math.random); }); }
         if (m.cab.game === "hoops" && npcAt(m.cab.id)) { m.onNpcDone = (mm, G) => { if (G) V.tickets.stream(mm.cab, mm.slot, ticketsFor("hoops", G.score), false); const q = V.people[mm.cab.id]; if (q && G && G.score > 30) rt.bubble("Did you SEE that?!", q.p.obj, 2.2); }; rt.every(1.2, 2.0, r => { if (!r.disposed) m.npcShoot(Math.random); }); }
         if (m.cab.game === "bop" && npcAt(m.cab.id)) { m.onNpcDone = (mm, G) => { if (G) V.tickets.stream(mm.cab, mm.slot, ticketsFor("bop", G.score), false); }; rt.every(36, 46, r => { if (!r.disposed) m.npcPlay(Math.random); }, { first: 3 }); }
         if (m.cab.game === "bop") m.onChallah = () => { const b = rt.byId.bubbe; if (b) rt.bubble(LINES.bopChallah, b.p.obj, 2.4); };
+    }
+    // 📋 today's best: every cabinet's attract loop shows its board now and then (atlas cells), the big screens a line
+    for (const m of V.list) {
+        const g = m.cab.game;
+        if (!ALL[g]) continue;
+        if (m.cell != null && V.atlas && V.atlas.cells[m.cell]) {
+            const own = V.atlas.cells[m.cell].draw;
+            V.atlas.cells[m.cell].draw = (gg, W, H, t) => {
+                const top = boardTop(g), busyNow = (m.game && m.game.who) || m.state === "move" || m.state === "drop" || m.mine;
+                if (busyNow || !top.length || Math.floor(t / 4) % 3 !== 2) return own(gg, W, H, t);
+                gg.fillStyle = "#0A0618"; gg.fillRect(0, 0, W, H);
+                txt(gg, "TODAY'S BEST", W / 2, 20, 18, "#FFE14F");
+                top.forEach(([n, v], i) => { txt(gg, `${i + 1}. ${String(n).slice(0, 10)}`, 14, 52 + i * 34, 20, i ? "#FFFFFF" : "#7CFF6B", { align: "left" }); txt(gg, g === "race" ? `${v.toFixed(1)}s` : v, W - 14, 52 + i * 34, 20, "#FFFFFF", { align: "right" }); });
+                return true;
+            };
+        }
+        m.boardText = () => { const top = boardTop(g); return top.length ? `TODAY: ${top[0][0]} ${g === "race" ? top[0][1].toFixed(1) + "s" : top[0][1]}` : ""; };
     }
     for (const id of Object.keys(V.people)) { const q = V.people[id], m = V.cabs[id]; if (m && m.video) rt.hot({ id: "watch_" + id, x: q.p.obj.position.x, z: q.p.obj.position.z + 0.4, r: 0.8, label: () => `👀 Watch ${q.name.split(" ")[0]} play`, action: r => r.bubble(pick(LINES.videoWatch), q.p.obj, 2.6) }); }
     rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fun Card · ${fmt(S.credits)} credits`, action: r => cardMachine(r) });
@@ -304,6 +458,11 @@ V.build = rt => {
     emit("shops:open", { place: "arcade", town: "midwood" });
 };
 V.tick = (rt, dt) => {
+    // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
+    if (NET.mine) { const m = V.cabs[NET.mine.cab]; if (m && m.game && m.game.who === "me") NET.mine.score = m.game.score | 0; }
+    try { liveTick(); } catch (e) { console.error("[arcade] live", e); }
+    publish();
+    sync(rt, { challenged: (uid, cab) => { const m = V.cabs[cab], d = rt.byId.dovid, G = m && ALL[m.cab.game]; if (G && d) rt.bubble(LINES2.challenge(nameOf(uid), G.short), d.p.obj, 3.6); }, bests: boardFriend });
     // (people with somewhere to be: Dovid stepping aside from the wall and back)
     for (const q of rt.people) {
         if (!q.goal) continue;
@@ -312,6 +471,40 @@ V.tick = (rt, dt) => {
         const st = Math.min(d, dt * 1.6); o.x += dx / d * st; o.z += dz / d * st; q.p.obj.rotation.y = Math.atan2(dx, dz); q.pose.walk = 1;
     }
 };
+/** A head-to-head's live state: mine out (NET.live), theirs onto the machine. */
+function liveTick() {
+    const M = A.match;
+    if (!M || !M.peer) return;
+    const L = liveOf(M.peer);
+    if (M.kind === "hockey") {
+        const h = V.cabs.hockey0, G = h && h.game;
+        if (!G) return;
+        const st = h.st, me = st.pad[G.side], P = st.puck, k = 1000;
+        NET.live = [me.x * k | 0, me.z * k | 0, P.x * k | 0, P.z * k | 0, P.vx * k | 0, P.vz * k | 0, (st.seq = (st.seq | 0) + 1), st.score[0], st.score[1]];
+        if (!L || L.length < 9) return;
+        G.peerPad = { x: L[0] / k, z: L[1] / k };
+        // (the puck on THEIR half on my screen: they run it — take theirs; the scores only ever go up)
+        const onMine = G.side === 0 ? P.z >= 0 : P.z < 0;
+        if (!onMine) { P.x = L[2] / k; P.z = L[3] / k; P.vx = L[4] / k; P.vz = L[5] / k; G.ghost = true; }
+        for (const i of [0, 1]) if ((L[7 + i] | 0) > st.score[i]) { st.score[i] = L[7 + i] | 0; h.event("goal" + i); h.st.score[i] = L[7 + i] | 0; }
+    } else if (M.kind === "race") {
+        const r = V.cabs.race0, R = r && r.race;
+        if (!R) return;
+        const k = R.karts[R.mine];
+        NET.live = [Math.round(k.prog * 10), Math.round(k.x * 10), Math.round(k.y * 10), Math.round(k.h * 100), k.done ? 1 : 0, Math.round(k.time * 10)];
+        if (!L || L.length < 6) return;
+        const o = R.karts[1 - R.mine];
+        o.peer = M.peer; o.x = L[1] / 10; o.y = L[2] / 10; o.h = L[3] / 100; o.prog = L[0] / 10; o.done = L[4] === 1; o.time = L[5] / 10;
+    } else if (M.kind === "dance") {
+        const d = V.cabs.dance0, G = d && d.game;
+        if (!G) return;
+        const lit = d.lit[G.pad].reduce((a, v, i) => a | (v > 0.9 ? 1 << i : 0), 0);
+        NET.live = [G.score, Math.round(G.t * 10), lit];
+        if (!L) return;
+        const was = G.other ? G.other.mask : 0;
+        G.other = { score: L[0] | 0, mask: L[2] | 0, lit: [0, 1, 2, 3].filter(i => (L[2] & (1 << i)) && !(was & (1 << i))) };
+    }
+}
 V.beforeLeave = async rt => {
     if (S.loose > 0) { const n = countLoose(); const b = rt.byId.bubbe; rt.bubble(LINES.leaveCount(fmt(n)), b ? b.p.obj : rt.lulu.obj, 3); await rt.wait(1.2); }
 };
@@ -421,6 +614,7 @@ ctx.arcade = {
         use: id => { const rt = V.rt, h = rt && rt.hots.find(x => x.id === id); if (!h) return false; rt.use(h); return true; },
         /** (tests) add loose tickets as if a machine paid them (never coins) */
         addLoose,
+        net: netDebug, boardTop,
         phoneRow: () => ({ sub: `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets` }),
     },
 };

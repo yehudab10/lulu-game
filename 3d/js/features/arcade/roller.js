@@ -8,6 +8,7 @@ import { TUNE, GAMES } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, aimKit, hint, throwHint, backHint, blip, jingle, thud } from "./machine.js";
 import { Thrower } from "./controls.js";
+import { snap, packThrow } from "./wire.js";
 
 const NB = TUNE.roller.balls;
 const AL = Math.atan2(ROLL.board.rise, ROLL.board.len);
@@ -205,7 +206,7 @@ export class Roller {
                 for (let i = 0; i < K.N; i++) { const z = -0.15 - i * (ROLL.L / K.N); pts.push(me.cab.w(Math.tan(ax) * -z, ROLL.y0 + 0.012, z)); }
                 K.dotsAt(pts);
                 K.meter(me.cab.w(0.42, 1.25, 0.45), T.holding ? T.power : null, [0.42, 0.58]);
-                if (th && me.tray.length) { const res = me.roll({ x0: 0, aim: th.aim, p: th.p }, "me"); if (res) { G.rolled++; r.lulu.update(0.01, {}); } }
+                if (th && me.tray.length) { const q = snap(th), res = me.roll({ x0: 0, aim: q.aim, p: q.p }, "me"); if (res) { G.rolled++; r.lulu.update(0.01, {}); if (me.onThrow) me.onThrow(packThrow(q), G); } }
                 hint(r, `Ball ${Math.min(NB, G.rolled + 1)} of ${NB} · ${throwHint("roll")}${backHint()}`);
                 return false;
             },

@@ -9,6 +9,7 @@ import { TUNE, GAMES, PLUSH } from "./data.js";
 import { txt } from "./kit.js";
 import { cabCamera, standAt, hint, backHint, blip, jingle, thud } from "./machine.js";
 import { bindPointer } from "./controls.js";
+import { packSpot } from "./wire.js";
 import { input, glyph } from "../../input.js";
 
 const BZ = -0.56;                     // (the glass box's middle, cabinet-local z)
@@ -187,8 +188,9 @@ export class Claw {
                     if (input.moveX || input.moveY) { if ((me.hum = (me.hum || 0) - dt) <= 0) { me.hum = 0.22; blip(r, me.cab, 95, 0.2, "sawtooth", 0.02); } }
                     const press = !!(P.interact || P.confirm || P.jump);
                     if (!input.interactHeld && !input.handbrake) armed = true;
-                    if ((press && armed) || tap || me.left <= 0) { tap = null; me.drop().then(x => { me.result = x; }); }
+                    if ((press && armed) || tap || me.left <= 0) { tap = null; me.drop().then(x => { me.result = x; }); if (me.onMove) me.onMove(packSpot(me.x, me.z) + "d"); }
                     me.placeClaw();
+                    if (me.onMove) me.onMove(packSpot(me.x, me.z) + (me.state === "move" ? "" : "d"));
                     hint(r, input.device === "touch" ? "drag to move the claw · tap to drop it" : input.device === "gamepad" ? `${glyph("move")} move the claw · ${glyph("confirm")} drop it${backHint()}` : `arrows move the claw · Space drops it${backHint()}`);
                     return false;
                 }

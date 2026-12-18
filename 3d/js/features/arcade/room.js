@@ -17,6 +17,10 @@ import { Roller } from "./roller.js";
 import { Hoops, hoopsShared } from "./hoops.js";
 import { Claw, clawShared } from "./claw.js";
 import { Bop, bopShared } from "./bop.js";
+import { Hockey, hockeyShared } from "./hockey.js";
+import { Racer } from "./racer.js";
+import { Dance, danceShared } from "./dance.js";
+import { HOCKEY } from "./rules2.js";
 import { Tickets } from "./tickets.js";
 import { buildWall, WALL } from "./prizes.js";
 import { NAME, VIDEO, STAFF, PLAYERS, GAMES } from "./data.js";
@@ -84,7 +88,7 @@ function build(rt) {
     for (let z = 5; z > ZBACK + 1; z -= 3.2) for (const x of [-3.5, 0, 3.5]) K.box(1.2, 0.03, 0.18, (Math.round(z) + x) % 2 ? "#B388FF" : "#6FE3FF", x, CEIL - 0.01, z, { emissive: true });
     col("front1", -W, DOOR.x - 0.7, ZFRONT - 0.15, ZFRONT + 1); col("front2", DOOR.x + 0.7, W, ZFRONT - 0.15, ZFRONT + 1);
     // ── the screens (one atlas) + the shared moving parts ──
-    const atlas = V.atlas = screenAtlas(rt, { cols: 4, rows: 4, cw: 256, ch: 160, fps: 8 });
+    const atlas = V.atlas = screenAtlas(rt, { cols: 4, rows: 6, cw: 256, ch: 160, fps: 8 });
     const ballG = rt.own(new THREE.SphereGeometry(0.055, 14, 10));
     const S3 = () => ({ M4: new THREE.Matrix4(), Q: new THREE.Quaternion(), P3: new THREE.Vector3(), S3: new THREE.Vector3(), AX: new THREE.Vector3(1, 0, 0) });
     const rollShared = Object.assign(S3(), { balls: new THREE.InstancedMesh(ballG, rt.own(new THREE.MeshStandardMaterial({ color: "#F4F1E8", roughness: 0.35 })), 4 * 9), boards: [] });
@@ -100,6 +104,12 @@ function build(rt) {
     for (let k = 0; k < 2; k++) { const c = cabinet("claw" + k, -2.2 + k * 1.25, -6.8, 0, { game: "claw" }); const m = new Claw(rt, c, K, atlas, k, clawS); add(c, m); col(c.id, c.x - 0.52, c.x + 0.52, -8.0, -6.8); }
     for (let k = 0; k < 2; k++) { const c = cabinet("hoops" + k, 0.45 + k * 1.45, -5.6, 0, { game: "hoops" }); const m = new Hoops(rt, c, K, atlas, k, hoopShared); add(c, m); col(c.id, c.x - 0.7, c.x + 0.7, -8.25, -5.6); }
     for (let k = 0; k < 2; k++) { const c = cabinet("bop" + k, 6.45, -4.3 + k * 1.6, -Math.PI / 2, { game: "bop" }); const m = new Bop(rt, c, K, atlas, k, bopS); add(c, m); col(c.id, 6.4, W / 2, c.z - 0.62, c.z + 0.62); }
+    // ── stage 2: the two-player machines in the middle of the room ──
+    { const c = cabinet("hockey0", -1.2, 0.6, 0, { game: "hockey" }); const m = new Hockey(rt, c, K, atlas, 0, hockeyShared(rt, 1)); add(c, m); col(c.id, c.x - 0.66, c.x + 0.66, c.z - HOCKEY.l - 0.14, c.z + HOCKEY.l + 0.14); }
+    // (the kart cabinet against the left wall, its screen on the wall; the dance pads by the front wall, their screen facing in)
+    const colL = (id, c, lx0, lx1, lz0, lz1) => { const a = c.w(lx0, 0, lz0), b = c.w(lx1, 0, lz1); col(id, a.x, b.x, a.z, b.z); };
+    { const c = cabinet("race0", -6.25, -1.45, Math.PI / 2, { game: "race" }); const m = new Racer(rt, c, K, atlas, 0, {}); add(c, m); colL(c.id + "screen", c, -1.0, 1.0, -1.2, -0.62); colL(c.id + "seats", c, -0.72, 0.72, -0.3, 0.05); }
+    { const c = cabinet("dance0", -1.0, 5.55, Math.PI, { game: "dance" }); const m = new Dance(rt, c, K, atlas, 0, danceShared(rt, 1)); add(c, m); colL(c.id, c, -1.2, 1.2, -1.55, -1.0); }
     // the house's upright video cabinets (their attract screens + the kids glued to them)
     VIDEO.forEach((v, k) => {
         const c = cabinet(v.id, 3.35 + k * 0.92, -7.9, 0, { game: "video" });
