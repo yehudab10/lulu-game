@@ -45,7 +45,11 @@ const kind = o => (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : "") 
 function targetOf(o) {
     let a = o, last = o;
     // (a room already closed — its scene marked disposed by core/sets.js — is never drawn again: nothing to compile for it)
-    for (; a; a = a.parent) { if (a.isScene) return a.userData.warm && !a.userData.disposed ? a : null; if (a.userData && a.userData.warmIn) return a.userData.warmIn; last = a; }
+    for (; a; a = a.parent) { if (a.isScene) return a.userData.warm && !a.userData.disposed ? a : null; if (a.userData && a.userData.warmIn) return a.userData.warmIn;
+        // (inside a group that is waiting already: that group's compile covers it — one entry per off-scene tree, not
+        //  one per part: a town's ~4,700 parts were re-checked a few times a second; false = nothing to do here)
+        if (a !== o && waiting.has(a)) return false;
+        last = a; }
     return last && last.userData && last.userData.warmIn ? last.userData.warmIn : undefined;     // (undefined = off-scene: wait)
 }
 

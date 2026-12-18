@@ -402,7 +402,9 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
     until it joins a game scene. Same programs, only earlier — added ahead = ready by its first draw; added and drawn in the
     same frame = at least all sent together (the browser compiles them side by side). `?warm=0` = off. Route: waits 5.05 s
     → 3.50 s. What's left is things CREATED at the moment she arrives (a room's set, a town's entry cars / crowds): the
-    browser's own shader cache makes a second visit cheaper on a real device.
+    browser's own shader cache makes a second visit cheaper on a real device. Its own cost (4× CPU): 0.14–0.17 ms a
+    frame driving, 0.5–0.65 ms in towns / rooms; an off-scene tree is tracked by its top group only (~340 entries, was
+    ~4,400 parts).
   * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
     times a sign (a whole-canvas copy each: ~1 s in the first frame of Ima's house); now on a small copy of that sign + its
     gutter — bit-identical atlas.
@@ -412,6 +414,10 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
     (`rayChunks`: its own triangles, the mesh's positions — never drawn). Same hits, same distances (`rayDebug`, test).
   * **`ctx.town.homes` / `stores` / `fronts`** map every spot to the world once while the same spots stand in the same
     place (a fresh array each read, records shared): playershops read the stores a few times a frame on foot.
+  * **The whole route, CPU 4× (a phone-speed stand-in), main vs the same main with these changes reverted:** frames > 100 ms
+    172 → 134, ms over 33 ms 79,974 → 69,591; her house's worst frame 6,941 → 2,469 ms; JFK terminal p90 547 → 154 ms
+    (frames > 100 ms 45 → 24); the arcade p90 216 → 96 ms; ▶ PLAY → home frames > 100 ms 18 → 12. The median frame
+    driving / walking is unchanged within run-to-run noise (interleaved re-runs: highway 52.3 / 50.8 / 49.8 ms).
   * *Measured, not landed:* three.js draws a transparent DoubleSide material in two passes and flags it `needsUpdate` twice a
     frame (shader parameters rebuilt: ~0.1–0.2 ms + ~40 KB a frame where glass is in view) — inside the vendored library.
     The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
