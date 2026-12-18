@@ -33,7 +33,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const SAVE2D = { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Perf Pal" };
 const SAVE3D = { best: 1000, settings: { quality: TIER, vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" },
   f: { meta: { tutorialDone: true } } };
-const BASEQ = "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
+const BASEQ = (process.env.PERFROUTE_QUERY || "") + "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
 
 // ── the --compare table ──
 function compare(a, b) {
@@ -66,6 +66,7 @@ function serve() {
 const PROBE = ({ s2, s3 }) => {
   if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("luluSaveV2", JSON.stringify(s2)); localStorage.setItem("lulu3dSave", JSON.stringify(s3)); }
   sessionStorage.setItem("__seeded", "1");
+  if (/[?&]warmlog\b/.test(location.search)) window.__warmLog = [];
   let a = 1234567;
   Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pad = { id: "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)", index: 0, connected: true, mapping: "standard", timestamp: 0, axes: [0, 0, 0, 0],
@@ -91,12 +92,31 @@ const PROBE = ({ s2, s3 }) => {
   Storage.prototype.setItem = function (k, v) { const t0 = performance.now(); try { return ss.call(this, k, v); } finally { const c = C(); c.store++; c.storeKB += String(v).length / 1024; c.storeMs += performance.now() - t0; } };
   const ih = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
   Object.defineProperty(Element.prototype, "innerHTML", { get: ih.get, set(v) { const t0 = performance.now(); try { ih.set.call(this, v); } finally { const c = C(); c.html++; c.htmlMs += performance.now() - t0; } }, configurable: true });
+  // PERFROUTE_DIAG: who asked for each new shader program (the object, its material, main or shadow pass, how long it was in the scene)
+  PR.diag = []; PR.born = new WeakMap();
+  PR.wrapDiag = r => {
+    if (r.__diag) return; r.__diag = true;
+    const o = r.renderBufferDirect;
+    r.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+      const n0 = r.info.programs ? r.info.programs.length : 0;
+      const res = o.apply(this, arguments);
+      if (PR.on && r.info.programs && r.info.programs.length > n0) {
+        const p = []; for (let a = object; a && p.length < 5; a = a.parent) if (a.name) p.push(a.name);
+        if (!PR.born.has(object)) PR.born.set(object, -1);
+        PR.diag.push({ scene: PR.scene, f: window.__lulu3d.frames, pass: scene ? "main" : "shadow", obj: p.reverse().join("/") || object.type, mat: (material.name || "") + ":" + material.type,
+          kind: (object.isSkinnedMesh ? "skinned " : "") + (object.isInstancedMesh ? "instanced " : "") + (object.isBatchedMesh ? "batched " : ""), key: (r.info.programs[r.info.programs.length - 1].cacheKey || "").slice(0, 60), w: (material.userData && material.userData.__w ? "WARMED " : "") + "age" + (material.userData && material.userData.__seen != null ? window.__lulu3d.frames - material.userData.__seen : "?") + " " });
+      }
+      return res;
+    };
+  };
   const raf = window.requestAnimationFrame.bind(window);
   const mem = () => (performance.memory ? performance.memory.usedJSHeapSize : 0);
   window.requestAnimationFrame = cb => raf(ts => {
     // (work between frames — timers, network callbacks, model parses — lands in the NEXT frame's "outside" bucket)
     const out = PR.cur; PR.cur = Z();
     const L3 = window.__lulu3d, r = L3 && L3.renderer;
+    if (PR.diagOn && r) { PR.wrapDiag(r); const F = L3.frames, seen = o => { for (const m of [].concat(o.material || [])) if (m && m.userData && m.userData.__seen == null) m.userData.__seen = F; };
+      L3.ctx.scene.traverse(seen); if (L3.ctx.view && L3.ctx.view.scene) L3.ctx.view.scene.traverse(seen); }
     const h0 = mem(), p0 = r && r.info.programs ? r.info.programs.length : 0, t0 = performance.now();
     try { cb(ts); } finally {
       const t1 = performance.now();
@@ -141,17 +161,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const q = leg === "us" ? "" : `&abroad=il&town=${leg}`;
     await page.goto(`${base}/3d/?test${BASEQ}${q}`);
     if (!await until(`window.__lulu3d && __lulu3d.state === "title"`, "boot", 240000)) { await context.close(); continue; }
+    if (process.env.PERFROUTE_DIAG) await L(`(window.__pr.diagOn = true)`);
     await cdp.send("Profiler.start");
     const calib = await L(`(function __pfCalib() { const t = performance.now(), e = t + 25; while (performance.now() < e) { } return t; })()`);
     const scene = async (name, fn) => {
       if (ONLY && !ONLY.includes(name)) return;
-      const k = `${leg}:${name}`;
+      const k = `${leg}:${name}`; R.cur = name;
+      // (an experiment: PERFROUTE_BEFORE_<scene>="code" runs in the game just before that scene starts)
+      if (process.env["PERFROUTE_BEFORE_" + name]) { console.log(`  before ${name}: ` + JSON.stringify(await L(process.env["PERFROUTE_BEFORE_" + name]))); }
       await L(`(window.__pr.scene = ${JSON.stringify(k)}, window.__pr.on = true)`);
       const s0 = Date.now();
       try { await fn(); } catch (e) { R.skipped.push(`${k}: ${String(e && e.message || e).slice(0, 200)}`); }
       await L(`(window.__pr.on = false)`);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${leg}-${name}.png`) }).catch(() => { }); }
       const info = await g(`(() => { const r = L3.renderer; return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: (r.info.programs || []).length, state: L3.state }; })()`).catch(() => ({}));
+      info.warm = await L(`import("./js/core/warm.js").then(m => m.warmStats ? m.warmStats() : null).catch(() => null)`).catch(() => null);
       R.scenes[k] = Object.assign({ wallS: Math.round((Date.now() - s0) / 1000) }, info);
       console.log(`  ${k}: ${R.scenes[k].wallS} s · ${JSON.stringify(info)}`);
     };
@@ -163,10 +187,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       m.hook("damage", () => false, 9999);
     })`);
     const toPlaying = async () => { await g(`(window.__drive = 0, window.__straight = 0, ctx.foot.active && ctx.foot.end("car"), true)`); await frames(3); if (await g(`L3.state !== "playing"`)) { await g(`L3.setState("playing")`); await frames(3); } };
-    const leaveRoom = async () => { await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave && window.__interiors.room.leave(), true)`); await until(`!window.__interiors || !window.__interiors.room`, "out of the room", 30000); await frames(20); };
+    // (an experiment: PERFROUTE_IN_<scene>="code" runs in the game inside a room, just before she leaves it)
+    const inHook = async name => { const c = process.env["PERFROUTE_IN_" + name]; if (c) console.log(`  in ${name}: ` + JSON.stringify(await L(c))); };
+    const leaveRoom = async () => { await inHook(R.cur); await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave && window.__interiors.room.leave(), true)`); await until(`!window.__interiors || !window.__interiors.room`, "out of the room", 30000); await frames(20); };
 
     if (leg === "us") {
-      await scene("title", async () => { await frames(90); });
+      // (a player looks at the title a moment: until her street stands built behind it — the home start's own warm-up — then 2 s)
+      await scene("title", async () => { await frames(30);
+        await until(`(() => { const T = __lulu3d.ctx.town; return !T || !T.standing || T.standing.some(b => b.ready); })()`, "home standing behind the title", 120000); await frames(60); });
       // ▶ PLAY → the home start (on foot in Midwood), walk down her street
       await scene("play", async () => {
         await L(`document.querySelector("#screenCard #play").click()`);
@@ -250,6 +278,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await stick(0, -1); await frames(240); await stick(0, 0);
       });
     }
+    if (process.env.PERFROUTE_DIAG) { const D = await L(`window.__pr.diag`); (R.diag = R.diag || []).push(...D);
+      for (const w of await L(`window.__warmLog || []`)) console.log(`  WARM f${w.f} ${w.scene} +${w.n}: ${w.what.join(", ")}`);
+      for (const d of D) console.log(`  NEWPROG ${d.scene} f${d.f} ${d.pass} ${d.w || ""}${d.kind}${d.obj} · ${d.mat}`); }
     const { profile } = await cdp.send("Profiler.stop");
     // ── attribute: the profile's samples → each recorded frame ──
     const F = await L(`window.__pr.frames`);

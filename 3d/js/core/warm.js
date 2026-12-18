@@ -1,0 +1,115 @@
+// 🔥 Shaders compiled BEFORE first sight (ci/perf-nolag, 2026-12-18).
+//
+// The #1 hitch on every device was the first frame of a new place: three.js builds a shader program the first time it
+// DRAWS a material it hasn't seen with these lights / this fog, and the frame then waits for the GPU to finish compiling
+// it — ▶ PLAY → home waited ~0.7 s on 18 programs, a room ~0.5 s, a town ~0.3 s (scripts/perfroute.js, unthrottled).
+// Same picture, same programs — only WHEN they compile changes:
+//
+//   • every object added to a game scene (the world, or a set from core/sets.js — both carry userData.warm) is compiled
+//     at the next frame's start, before anything is drawn: things added while hidden, or ahead of being seen, are ready
+//     by their first draw; things added and drawn in the same frame are at least all sent to the GPU together (it builds
+//     them side by side) instead of one by one, each waited for in turn.
+//   • a root built OFF the scene for a known scene (`root.userData.warmIn = scene`: a town built in slices) is compiled
+//     against that scene while it is still being built — frames before it is put up.
+//   • a root added to something not (yet) in a game scene waits (re-checked a few times a second) until it is.
+//
+// Never draws anything, never changes a material or a program's key: it calls three's own renderer.compile() — the
+// same getProgram() the first draw would have called — on just the new meshes. The browser compiles in the background
+// (KHR_parallel_shader_compile); without it the work is the same as before, done a frame earlier. `?warm=0` turns it off
+// (an A / B for the perf route). Numbers: 3d/ARCHITECTURE.md › Graphics & performance › Shaders before first sight.
+import * as THREE from "three";
+import { ctx } from "./ctx.js";
+
+const OFF = typeof location !== "undefined" && /[?&]warm=0\b/.test(location.search);
+const fresh = [];               // objects added since the last pass
+let wait = [];                  // [object, frame it was added] — not in a game scene yet
+const waiting = new WeakSet();  // (…once each)
+const seen = new WeakMap();     // material → Set of "<scene id>:<kind>" it has been compiled for
+const stats = { passes: 0, compiled: 0, meshes: 0, ms: 0, waiting: 0 };
+const WAIT_FRAMES = 1800;
+const LOG = typeof window !== "undefined" && window.__warmLog ? window.__warmLog : null;     // (the perf route's diagnostics)       // (a root still off-scene after a minute is forgotten: it gets compiled when it's drawn, as before)
+
+/** Called once at boot (app.js). */
+export function installWarm() {
+    if (OFF || THREE.Object3D.prototype.__warm) return;
+    const add = THREE.Object3D.prototype.add;
+    THREE.Object3D.prototype.add = function (object) {
+        const r = add.apply(this, arguments);
+        if (arguments.length === 1 && object && object !== this && object.isObject3D) fresh.push(object);
+        return r;
+    };
+    THREE.Object3D.prototype.__warm = true;
+}
+
+const kind = o => (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : "") + (o.isBatchedMesh ? "b" : "") + (o.morphTargetInfluences ? "m" : "") + (o.isPoints ? "p" : o.isLine ? "l" : o.isSprite ? "r" : "");
+function targetOf(o) {
+    let a = o, last = o;
+    for (; a; a = a.parent) { if (a.isScene) return a.userData.warm ? a : null; if (a.userData && a.userData.warmIn) return a.userData.warmIn; last = a; }
+    return last && last.userData && last.userData.warmIn ? last.userData.warmIn : undefined;     // (undefined = off-scene: wait)
+}
+
+// one compile per scene per pass, over a duck-typed root that lists just the meshes that need it (renderer.compile
+// collects the scene's lights from `targetScene` and the root's own via root.traverseVisible — none here, so a light
+// inside a new group is never counted twice)
+const byScene = new Map();
+function collect(o, sc) {
+    o.traverse(x => {
+        if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite) || !x.material) return;
+        const k = sc.id + ":" + kind(x);
+        let need = false;
+        for (const m of Array.isArray(x.material) ? x.material : [x.material]) {
+            if (!m) continue;
+            let s = seen.get(m);
+            if (s && s.has(k)) continue;
+            if (!s) seen.set(m, s = new Set());
+            s.add(k);
+            need = true;
+        }
+        if (!need) return;
+        let L = byScene.get(sc);
+        if (!L) byScene.set(sc, L = []);
+        L.push(x);
+    });
+}
+
+/** The start of a frame's draw (app.js present): compile what's new. */
+export function warmPass(renderer) {
+    if (OFF || (!fresh.length && !wait.length)) return;
+    const t0 = performance.now(), F = ctx.frames || 0;
+    if (fresh.length) {
+        for (const o of fresh) {
+            const sc = targetOf(o);
+            if (sc) collect(o, sc);
+            else if (sc === undefined && !waiting.has(o)) { waiting.add(o); wait.push([o, F]); }
+        }
+        fresh.length = 0;
+    }
+    if (wait.length && F % 8 === 0) {
+        const keep = [];
+        for (const e of wait) {
+            const sc = targetOf(e[0]);
+            if (sc) collect(e[0], sc);
+            if (sc === undefined && F - e[1] < WAIT_FRAMES) keep.push(e); else waiting.delete(e[0]);
+        }
+        wait = keep;
+    }
+    stats.waiting = wait.length;
+    if (!byScene.size) return;
+    const n0 = renderer.info.programs ? renderer.info.programs.length : 0;
+    for (const [sc, list] of byScene) {
+        const cam = ctx.view && ctx.view.scene === sc && ctx.view.camera ? ctx.view.camera : ctx.camera;
+        const root = { traverse(cb) { for (const x of list) cb(x); }, traverseVisible() { } };
+        stats.meshes += list.length;
+        const k0 = renderer.info.programs ? renderer.info.programs.length : 0;
+        try { renderer.compile(root, cam, sc); } catch (e) { /* best effort: the first draw compiles it, as before */ }
+        if (LOG && renderer.info.programs && renderer.info.programs.length > k0) LOG.push({ f: ctx.frames, scene: sc === ctx.scene ? "world" : "set", n: renderer.info.programs.length - k0,
+            what: list.map(x => { const p = []; for (let a = x; a && p.length < 3; a = a.parent) if (a.name) p.push(a.name); return p.reverse().join("/") || x.type; }).slice(0, 40) });
+    }
+    byScene.clear();
+    stats.passes++;
+    stats.compiled += (renderer.info.programs ? renderer.info.programs.length : 0) - n0;
+    stats.ms += performance.now() - t0;
+}
+
+/** Tests / the perf route: how much it did. */
+export function warmStats() { return Object.assign({ off: OFF }, stats, { ms: +stats.ms.toFixed(1) }); }

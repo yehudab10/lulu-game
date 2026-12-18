@@ -46,6 +46,7 @@ export function vignette(on) {
 export function makeSet(opts = {}) {
     const P = PRESETS[opts.light || "day"];
     const scene = new THREE.Scene();
+    scene.userData.warm = true;         // (its new things get their shaders before first sight — core/warm.js)
     scene.background = new THREE.Color(opts.sky || P.sky);
     // 🕯️ a ROOM's backdrop (ci/nightlight): rooms are cut away on the camera's side, so past the open wall you see the
     // background — a near-black void in a dim room (the bar's whole right half). A room (opts.room: the interiors engine)
