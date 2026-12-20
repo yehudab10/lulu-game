@@ -5455,6 +5455,20 @@ behind her and at the shift's end. The beacon hides within 9 m of a staged calle
 each role's `acc` piece has a `shape` ("career_cop" / "career_nurse") registered in clothes' `ACC_SHAPES`
 (`clothes/wear.js`: name → fn(piece, kit) → { body, armR, armL } parts — the one hook careers added there).
 `careerspics` takes the pictures (`PICS_PART`, `PICS_CALLS=role:call,…`, `PICS_WIDE=1`).
+**On duty, on wheels** (stage 1b, `ci/careers-world`; `fleet.js`): a role's row may carry `vehicle` { key (a model: the rides'
+`cop` / `foot_ambulance`), vtype, from (the rank), ahead (m along the kerb from the place's door), label, line } — the cop's
+cruiser from Officer, the nurse's ambulance from Paramedic. On her shift, in its town, within 110 m of the place (or inside
+it) the car is built in the parking lane in front of it (`places/out.js › kerbAt`, slid along the kerb to a gap:
+`scene.js › kerbClear` over the town's collider grid `ctx.town.built.near`); ONE ✋ (`foot.addSpot`) → `foot.hopInto({ vtype,
+key, obj, how: "careers" })`: she drives the rides' own vehicle (siren, handling, light bar, trick). Out of it at a call, it
+is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or it's hers:
+`foot.vehicle` / `foot.parkedCar` with its key). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
+impostor checks (the suspicious real cop, the seen pull-over) and both rides' hints say "park by the call and walk up". It
+pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` — the waiting or parked car on her update
+(`fleet.shown(vtype)`); the one she drives is her ride. While she DRIVES in her shift's town the call's scene is built and
+ticked from the car (`scene.js`: the caller is out front before she pulls up; the lost boy rides along hidden). The traffic
+stop's car stands at a MEASURED kerb (`scene.js › kerb`: the street's parking lane at the house, heading with the traffic on
+that side, in a gap; the driver on the walk at `park + 1.45` m; she walks up behind him). Test `careersworld` (+ `--shots`).
 **The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
 name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
 beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage
@@ -5662,3 +5676,26 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
 - **A fix that came out of it:** `features/lulu/person.js › every()` now asks the camera that DRAWS her
   (`ctx.view.camera` in a room / a set) — it asked the world's camera, so indoors her poses (sit, a raised hand) were
   skipped whenever the world's lens looked elsewhere.
+
+## Secrets (`features/secrets/`, roadmap 71 e–f, `ci/secrets`)
+
+The plan: `3d/docs/next/ci-secrets.md`. Three files: `data.js` (every find, choice, line, trail, number — Node imports it),
+`rules.js` (pure: `findAt(doorId, type, month)`, the record she keeps, the choices that are left, the raid's day, the
+weekly cut cap, trail steps + the big choice; `secretsrules` runs it in Node), `index.js` (the switch, the save
+`lulu3dSave.secrets`, the 📱 pin, the raid scene, the favour spot, the hooks).
+- **Seeded, not sent (golden rule 11):** a door's find is `h01(door id + world month)` → the same house holds the same
+  thing for her and for a friend, zero messages; a trail's places come from its start door + month (`pickFor`). What
+  she SAW, chose and won is her own save. A raid at a door is ONE `ctx.mp.event("secretsraid", { d: doorId })` — a
+  friend in that town stages the same cruiser (nothing of theirs changes).
+- **Hooks it uses (a line each, never a copy):** `ctx.law.addCharge` (ACCESSORY TO A RACKET (CARTOON)) +
+  `addWarrant` (homes' BURGLARY when she'd sneaked in) + `clearHeat` (the favour); `ctx.react.did` (deeds:
+  secretsTold / Reported / Tipped / Family / Cut / Raid) + react's `CHAT_EXTRA` (the Shmooze's line); careers'
+  `has("mafia")`, `sideOf("lawyer")` + `addSp` (a DA-side lawyer's case — two lines added to `ctx.careers`);
+  `ctx.phone.addPin` (🔦 What I've seen, order 61); `ctx.homes.typeOf / household / doors / livedIn`.
+- **In the house** (landing 2): only through `ci/insides`' placement service on `ctx.homes` (a free footprint with
+  clearance in a given room, stable for the door id; a shut doorway; a door-menu row) — secrets never edits
+  `features/homes/`.
+- **Off:** Dina's mode, abroad (`ctx.region`), the tutorial; the raid waits out Shabbos / Yom Tov; the lab needs
+  `adultOk()` (react's 18+ gate, which follows buzz in the app).
+- **Party parity:** finds are seeded (the same in a party); the raid is staged for a friend in that town; the choices
+  and notes are hers.

@@ -41,6 +41,8 @@ function pullTarget() {
     }
     return best;
 }
+/** She's a cop on her shift, in her own cruiser (features/careers › fleet.js): no impostor, nobody suspicious. */
+const onDuty = () => !!(ctx.careers && ctx.careers.onDuty && ctx.careers.onDuty("cop"));
 /** +1 or −1: which way along the road she's heading. */
 function roadDir() {
     const car = ctx.car, p = ctx.world.road.point(car.s, 0, {});
@@ -50,7 +52,8 @@ add({
     id: "cop", name: "Cop car", emoji: "🚓", keys: ["cop"], vtype: "cop",
     handling: { top: 1.12, acc: 1.12, grip: 1.12, brake: 1.15 }, mass: 1.4,
     horn: "siren", siren: "siren",
-    hint: () => `${hornGlyph()} siren — traffic pulls over · ${trickWords("🚨")} pull someone over (🛑 spike strips in a chase). Real cops might notice…`,
+    hint: () => onDuty() ? `${hornGlyph()} siren — traffic pulls over · ${trickWords("🚨")} pull someone over · park by the call and walk up`
+        : `${hornGlyph()} siren — traffic pulls over · ${trickWords("🚨")} pull someone over (🛑 spike strips in a chase). Real cops might notice…`,
     enter(R) {
         R.data.spikes = SPIKE_KIT; R.data.tickets = TICKET_BOOK; R.data.megaT = 0; R.data.sus = 0; R.data.susSaid = false; R.data.impostor = false;
         ensureModels(["streets_spikes"]).catch(() => {});
@@ -97,7 +100,7 @@ add({
             S.tickets++; saveSoon();
             stat("ridesTickets", 1);
             emit("rides:ticket", { seen, left: R.data.tickets });
-            if (seen) R.data.impostor = true;     // the scene plays out — then the REAL cop pulls up
+            if (seen && !onDuty()) R.data.impostor = true;     // the scene plays out — then the REAL cop pulls up (not on her own shift)
             return;
         }
         // 📣 the megaphone: a line + the cars just ahead scoot over
@@ -114,7 +117,7 @@ add({
         // the copStop is over and a real cop watched the whole thing
         if (d.impostor) { d.impostor = false; impostor(R); return; }
         // real cops grow suspicious of a siren they don't recognise
-        if (R.siren && !ctx.law.chasing && ctx.law.copNear(ctx.car.pos.x, ctx.car.pos.z, 45)) {
+        if (R.siren && !ctx.law.chasing && !onDuty() && ctx.law.copNear(ctx.car.pos.x, ctx.car.pos.z, 45)) {
             d.sus += dt;
             if (d.sus > 2 && !d.susSaid) { d.susSaid = true; toast(`👮 "Hey… which precinct are YOU from?"`, "red", "rides:sus"); }
             if (d.sus > 7) { d.sus = 0; d.susSaid = false; impostor(R); }

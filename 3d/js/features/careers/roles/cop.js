@@ -30,6 +30,8 @@ export default {
         { id: "cop_cap", slot: "acc", shape: "career_cop", color: "#1F2A6B", name: "Cap, badge and radio", icon: "👮", line: "The cap sits a little crooked. The radio says \"kssht\" on its own." },
     ],
     strikes: { seen: 1, convicted: 2, envelope: 3 },
+    // her cruiser (fleet.js, stage 1b): waiting at the precinct's kerb when an Officer clocks in — the rides' cop car
+    vehicle: { key: "cop", vtype: "cop", from: 2, ahead: 7, label: "🚓 TAKE YOUR CRUISER", line: "Keys, radio, coffee holder. Let's roll." },
     players: { look: true, light: ["help"], heavy: ["arrest"] },
 
     // ── the desk (rule 13: one labelled row among the desk's own) ──
