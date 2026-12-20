@@ -233,7 +233,7 @@ function holdShot(R0, sp, sh) {
 /** The rally's shot: from the crowd's side, a little off-centre — her at the podium, City Hall behind her, heads below. */
 export const RALLY_SHOT = up => (up ? { from: [1.6, RS.podium + 7.6, 3.4], look: [0, RS.podium, 1.5], fov: 58 } : { from: [2.4, RS.podium + 5.6, 2.5], look: [0, RS.podium - 0.4, 1.55], fov: 46 });
 /** The count's shot: over her shoulder from the sidewalk — the board, the candidates on the steps, the hall's door. */
-export const COUNT_SHOT = up => (up ? { from: [CS.herU - 1.0, CS.her + 4.6, 3.6], look: [1.0, CS.cands, 1.5], fov: 60 } : { from: [CS.herU - 1.6, CS.her + 3.4, 2.7], look: [0.9, CS.cands, 1.6], fov: 48 });
+export const COUNT_SHOT = up => (up ? { from: [CS.herU - 1.0, CS.her + 4.6, 3.6], look: [1.0, CS.cands, 1.5], fov: 60 } : { from: [CS.herU - 3.4, CS.her + 1.3, 2.1], look: [CS.herU + 2.2, CS.cands + 0.8, 1.35], fov: 50 });      // (sideways: from her left, low — she's in the left third ABOVE the dialog, the board + the steps to her right)
 
 // ── 📣 THE RALLY ──
 function rallyWanted(town, p, c) { return !!(c.rally && c.rally.term === p.term && c.rally.booked && !c.rally.q && filedHere(town, p, c) && p.stage === "campaign"); }

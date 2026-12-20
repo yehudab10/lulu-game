@@ -79,6 +79,10 @@ LOBBY_BUILDERS.push((rt, B, I) => {
     rt.hots = rt.hots.filter(h => h.id !== "mayor");
     B.sign(["MAYOR LULU", "painted by herself"], MO, 1.85, bz + 0.035, 1.3, 0.9, { bg: "#1565C0", fg: ["#FFE082", "#FFFFFF"], font: 54, border: "#E0B84A" });
     B.box(0.5, 0.04, 0.35, "#ECEFF1", MO - 0.35, 0.81, -1.3);          // papers on HER desk
+    // the lobby's mayor poster is hers now (over the old one, a hair in front)
+    B.sign(["MAYOR", "LULU", "She answers texts."], I.LB - 0.85, 1.7, bz + 0.045, 0.9, 1.15, { bg: "#1565C0", fg: ["#FFE082", "#FFFFFF", "#FFE082"], font: 70 });
+    const ph = rt.hots.find(h => h.id === "poster");
+    if (ph) ph.action = r => r.say("Lulu", pick(["Me. On a poster. Smiling at everyone. All the time.", "Somebody drew a moustache on me. Rude. A little bit good.", "The poster's bigger than the notice board. Priorities."]), { emoji: "🖼️" });
     rt.data.mayorDesk = { x: MO, z: -2.1 };
     rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🏛️ Your desk", action: r => desk(r) });
     const sec = rt.hots.find(h => h.id === "secretary");

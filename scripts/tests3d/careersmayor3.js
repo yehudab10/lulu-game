@@ -115,7 +115,11 @@ module.exports = {
       const sp = await g(`(() => { const s = ctx.town.spot("cityhall"); return { x: s.x, z: s.z, nx: s.nx, nz: s.nz }; })()`);
       await place(sp.x + sp.nx * 12, sp.z + sp.nz * 12); await t.frames(30);
       t.check("the banner over City Hall's door says it", await g(`!!${O}.OF.banner && !!ctx.scene.getObjectByName("DecreeBanner")`));
-      await shots("banner", 24);
+      if (SHOTS) {          // (a camera on City Hall's front for the picture: the banner over the door)
+        await g(`(() => { const s = ctx.town.spot("cityhall"), THREE = window.__THREE || null; const from = { x: s.x + s.nx * 13 + s.ux * 3, y: 3.4, z: s.z + s.nz * 13 + s.uz * 3 }, look = { x: s.x, y: 3.2, z: s.z }; const V = ctx.camera.position.constructor; const a = new V(from.x, from.y, from.z), b = new V(look.x, look.y, look.z); window.__bannerShot = true; ctx.foot.script({ update: () => window.__bannerShot, camera: dt => { ctx.cam.cinematic(a, b, dt, 30, 50); return true; } }); return true; })()`);
+        await shots("banner", 24);
+        await g(`(window.__bannerShot = false, true)`); await t.frames(6);
+      }
       const chat = await g(`JSON.stringify(ctx.react.chat ? ctx.react.chat() : [])`);
       t.check("the Shmooze's line about HER decree is in the group chat", /MAYOR LULU'S DECREE/.test(chat));
       const look = await t.L(`import("./js/features/cityhall/ribbon.js").then(m => m.RB.mayorLook("midwood"))`);
