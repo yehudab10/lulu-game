@@ -6028,6 +6028,10 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   or careers' `BRIBERY`) through `ctx.law.addWarrant`, react's crooked deed, `n.caughtAt` (the Shmooze's page one). THE COUP
   (`coup_file`, rung 4, `play: "coup"`): no coins; `CROOK.coup.odds` (seeded; `CF.force.coup`) → rank 5 now, else strike 3
   (walked out) + the rep. `corporaterules` runs 20,000 takes (greedy → a loss; careful → "some").
+- **Hooks for siblings**: `careers:contract` (ci/careers-mayor's event) → `links.contract`; `ctx.corp.contractor(town)` → { co,
+  name } for the mayor's lines; `corp:promote { co, rung }` on a rung up (ci/kumquat moves her desk); a company row's `at()` → she
+  is at its own place off the town grid (Kumquat Park on the highway) — read through careers' ONE hook `K.placeOk` in
+  `engine.js › env()` (`town` = in a town OR at her company's place), set by corporate.
 - **Not yet**: two players in one company seeing each other's work on the board (today: the same seeded board + her own
   picks), a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
