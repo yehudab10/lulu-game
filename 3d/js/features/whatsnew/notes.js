@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Uncle Refael's test car doesn't vanish anymore. Bring it back, or don't. He'll phone. Then he'll phone the police." },
     { id: "freedom-pocket-it", date: "2026-12-20", kind: "small", emoji: "🤏", title: "Things walk off tables",
         text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
+    { id: "careers-own-signs", date: "2026-12-20", kind: "small", emoji: "🪧", title: "New signs on the street",
+        text: "The Shmooze's newsroom, the herring shop and the seminar room put up their own signs. No more FOR LEASE over the door." },
     { id: "safes-that-differ", date: "2026-12-20", kind: "big", emoji: "🔐", title: "Not every safe is a safe",
         text: "Some hide under the rug, in a cookie tin, a filing cabinet or a hollow book. Turn the old dial, roll the wheels, listen to the books." },
     { id: "houses-who-lives-here", date: "2026-12-20", kind: "big", emoji: "🏠", title: "Every house is someone's",
