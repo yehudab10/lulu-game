@@ -30,6 +30,7 @@ import { ROOMS } from "./rooms.js";
 import { wireDoors, DOORS, parkOpen, doorsDebug } from "./doors.js";
 import { showAt, keyClock, KEY } from "./keynote.js";
 import { wireLab, labApi, labDebug, LAB_ROOM } from "./lab.js";
+import { KUMQUAT, corpReady } from "./corp.js";
 
 const MODEL = "campus_kumquat";
 const AT = [];
@@ -170,6 +171,8 @@ ctx.campus = {
     rooms: Object.assign({ lab: LAB_ROOM }, ROOMS),
     /** 🔬 the lab + the leak (lab.js): onPlinth() · has() · badge() · sold() · spot() — ci/secrets: a trail may end at spot() */
     lab: labApi,
+    /** 🏢 Kumquat's company row on ci/corporate's ctx.corp (corp.js) — registered when ctx.corp is there. */
+    company: KUMQUAT, corp: () => corpReady(),
     /** The keynote at shared time T (s; default now): { on, n, phase, slide, deck, inSec } — the same on every screen. */
     keynote: T => showAt(T == null ? keyClock() : T, isShut()),
     debug: { C, AT, SWITCH, nearSpot, inPark, toLocal, local, LIFE, DOORS, doors: doorsDebug, KEY, lab: labDebug, built: () => buildPark() },

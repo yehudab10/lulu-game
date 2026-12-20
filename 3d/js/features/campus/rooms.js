@@ -19,6 +19,7 @@ import { drawKumquat, drawScreen } from "../phonestore/art.js";
 import { SHARED } from "../together/rooms.js";
 import { showAt, inWords, keyClock, KEY } from "./keynote.js";
 import { isShut } from "./life.js";
+import { openDesk } from "./corp.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const ORANGE = "#FF8A3D", INK = "#3a2f2a";
@@ -258,7 +259,7 @@ async function askTova(rt) {
     const i = await rt.choose(TOVA, pick(["Welcome to Kumquat! Visitor, delivery, or lost?", "Hi! Sign in? Just kidding. Mostly. What do you need?", "Good to see a face that isn't on a screen. How can I help?"]),
         ["🎤 The keynote", "💼 Working here", "🗺️ What's where", "Not now"], S);
     if (i === 0) return rt.say(TOVA, sh.on ? "It's on now — the dome by the plaza. Slip in at the back, nobody will notice. Everybody will notice." : `Next keynote ${inWords(sh.inSec)}, in the dome by the plaza.`, S);
-    if (i === 1) return rt.say(TOVA, ctx.corp && ctx.corp.apply ? "HR's upstairs. I'll call them — what do you do best?" : "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The lift needs a badge. So: soon.", S);
+    if (i === 1) { const d = openDesk(rt); if (d) return d; return rt.say(TOVA, "We're hiring soon — Mavens, guides, keynote crew, engineers. HR's upstairs. The lift needs a badge. So: soon.", S); }
     if (i === 2) return rt.say(TOVA, "Store's the glass box by the lot. The dome's the keynote hall. The Pith is the cafeteria, right side of the lawn. The lab's on the left, behind the hedge. Don't go in the lab.", S);
     return null;
 }
