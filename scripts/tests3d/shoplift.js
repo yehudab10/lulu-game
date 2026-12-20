@@ -24,6 +24,18 @@ module.exports = {
     const click = id => t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="${id}"]').click(), true)`);
     const btn = id => t.L(`(() => { const b = document.querySelector('[data-spbtn="${id}"]'); return b && b.style.display !== "none" ? b.textContent : null; })()`);
     const press = id => t.L(`(document.querySelector('[data-spbtn="${id}"]').click(), true)`);
+    // 💰 never coins (golden rule 5 — the coordinator: "a pocketed good can never be turned into coins anywhere"): what a
+    // lift gives is pepper spray / shields / missiles / the phone plan (the shared save's counts) or a timed boost — and NO
+    // code in the game pays coins for taking one of those counts down (no fence, no pawn row, no player-shop shelf takes them)
+    { const fs = require("fs"), path = require("path"), root = path.join(__dirname, "../../3d/js");
+      const bad = [];
+      const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith(".js")) {
+        const src = fs.readFileSync(p, "utf8");
+        // (a count taken DOWN with a payout within a few lines of it = a sale)
+        const re = /(missiles|pepperSpray|shields)\s*\|\s*0\)\s*-|(missiles|pepperSpray|shields)\s*=\s*Math\.max\(0,\s*\([^)]*\)\s*-/g;
+        for (let m; (m = re.exec(src));) { const near = src.slice(Math.max(0, m.index - 400), m.index + 400); if (/wallet\.add\(|payJob\(|earn\(\s*\d/.test(near)) { bad.push(path.relative(root, p)); break; } } } } };
+      walk(root);
+      t.check(`💰 nothing in the game sells pepper spray / shields / missiles back for coins (${bad.join(", ") || "none"})`, bad.length === 0); }
     await W.install(t);
     await t.L(`(window.__ev = [], import("./js/core/ctx.js").then(m => { for (const e of ["shops:lift", "shops:liftEnd", "shops:settle", "react:deed"]) m.on(e, d => window.__ev.push(e + ":" + JSON.stringify(d))); return true; }))`);
     const ev = () => t.L(`window.__ev.slice()`);
