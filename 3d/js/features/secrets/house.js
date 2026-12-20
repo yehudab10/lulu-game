@@ -32,6 +32,29 @@ function label(lines, bg = "#5D4037", ink = "#FFF3E0", w = 256, h = 96) {
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
 }
+/** The blackmail file's two photos on one small canvas: the inspector (grey coat, a clipboard, INSP. on his cap) taking a
+ *  white envelope across a counter · a car parked right on a red hydrant, a NO PARKING sign. Cartoon, labelled, dated. */
+function photos() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 200;
+    const g = c.getContext("2d");
+    const frame = x => { g.fillStyle = "#FFFFFF"; g.fillRect(x, 6, 240, 188); g.fillStyle = "#CFD8DC"; g.fillRect(x + 10, 16, 220, 140); };
+    frame(8); frame(264);
+    // photo 1: a counter, a hand out, the inspector in grey with his cap, the envelope between them
+    g.fillStyle = "#8D6E63"; g.fillRect(18, 110, 220, 46);
+    g.fillStyle = "#455A64"; g.fillRect(150, 52, 46, 60); g.beginPath(); g.arc(173, 42, 16, 0, Math.PI * 2); g.fillStyle = "#F2C9A6"; g.fill();
+    g.fillStyle = "#37474F"; g.fillRect(155, 22, 36, 10); g.fillStyle = "#FFEB3B"; g.font = "bold 9px Arial"; g.fillText("INSP.", 158, 31);
+    g.fillStyle = "#F2C9A6"; g.fillRect(70, 88, 70, 12);
+    g.save(); g.translate(120, 82); g.rotate(-0.15); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 40, 24); g.strokeStyle = "#90A4AE"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(20, 13); g.lineTo(40, 0); g.stroke(); g.restore();
+    // photo 2: a car parked on a red hydrant + the sign
+    g.fillStyle = "#9E9E9E"; g.fillRect(274, 128, 220, 28);
+    g.fillStyle = "#1E88E5"; g.fillRect(300, 92, 110, 34); g.fillRect(320, 74, 64, 22); g.fillStyle = "#212121"; g.beginPath(); g.arc(320, 128, 12, 0, Math.PI * 2); g.arc(392, 128, 12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#E53935"; g.fillRect(414, 104, 16, 26); g.fillRect(410, 100, 24, 6);
+    g.fillStyle = "#ECEFF1"; g.fillRect(450, 40, 40, 30); g.fillStyle = "#C62828"; g.font = "bold 10px Arial"; g.fillText("NO", 461, 53); g.fillText("PARKING", 451, 65); g.fillStyle = "#616161"; g.fillRect(468, 70, 4, 58);
+    // the dates, in pen
+    g.fillStyle = "#283593"; g.font = "italic bold 16px Arial"; g.fillText("Tues. 4:10", 24, 182); g.fillText("Thurs. 9:45", 280, 182);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
 const plane = (tex, w, h, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.ownGeometry = true; return m; };
 
 /** The find's props: { g (the group), cover (the moving part), open(t 0..1), focus } — in the spot's frame (+z = into the
@@ -39,6 +62,7 @@ const plane = (tex, w, h, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THR
 function buildFind(kind) {
     const k = new Kit(), c = new Kit();
     let open = () => { };
+    let faceCam = null;          // (a part that turns to the camera once it's up: the blackmail photos)
     const kids = [];
     if (kind === "fence") {
         // a wardrobe shut tight; inside: shelves of phones still in the plastic + car stereos, price tags in marker
@@ -66,7 +90,13 @@ function buildFind(kind) {
         D.box(dw, 0.16, 0.48, desk ? "#4E342E" : "#90A4AE", 0, 0, 0); D.box(dw * 0.4, 0.03, 0.02, "#FFD54F", 0, 0.02, 0.25);
         if (desk) { D.box(0.12, 0.07, 0.16, "#78909C", 0.11, 0.1, 0.12, { m: "shiny" }); D.box(0.03, 0.01, 0.01, "#FFC107", 0.11, 0.14, 0.2);      // (his grey cash box + its brass key)
             D.box(0.28, 0.04, 0.36, "#B71C1C", -0.04, 0.1, 0); D.box(0.26, 0.01, 0.34, "#FFF8E1", 0, 0.125, 0); D.box(0.16, 0.012, 0.012, "#C62828", 0.05, 0.135, 0.02, { ry: 0.6 }); }
-        else for (let i = 0; i < 6; i++) D.box(0.14, 0.18, 0.005, ["#FFFFFF", "#ECEFF1", "#FFF8E1"][i % 3], -0.17 + i * 0.07, 0.12, -0.1 + i * 0.03, { rx: -0.3 });
+        else {       // the photos say exactly what they are: an envelope changing hands at a counter · a car parked on a hydrant
+            for (let i = 0; i < 4; i++) D.box(0.14, 0.18, 0.005, ["#FFFFFF", "#ECEFF1", "#FFF8E1"][i % 3], -0.17 + i * 0.05, 0.1, -0.14 + i * 0.02, { rx: -0.3 });
+            // (the two photos rise up out of the cabinet as the drawer opens — above her shoulder, tilted to the room, readable)
+            const ph = new THREE.Group(); ph.add(plane(photos(), 0.95, 0.37, 0, 0, 0, 0));
+            kids.push({ obj: ph, at: [0, 1.0, 0.3], open: (o, t) => { o.position.y = 1.0 + t * 0.62; o.visible = t > 0.02; } });
+            faceCam = ph;
+        }
         const lock = new Kit(); lock.box(0.08, 0.09, 0.04, "#FFC107", 0, 0, 0, { m: "shiny" }); lock.torus(0.035, 0.008, "#B0BEC5", 0, 0.06, 0, {});
         kids.push({ kit: D, at: [dx, dy, 0.32], open: (o, t) => { o.position.z = 0.32 + t * 0.34; } }, { kit: lock, at: [dx, dy + 0.02, 0.57], open: (o, t) => { o.position.y = dy + 0.02 - t * 0.12; o.rotation.z = t * 0.9; } });
     } else if (kind === "lab") {
@@ -91,11 +121,11 @@ function buildFind(kind) {
         kids.push({ kit: c, at: [0, 0, 0], open: (o, t) => { o.position.z = -t * 0.55; o.position.y = t * 0.02; o.rotation.x = -t * 0.25; } });
     }
     const g = k.build("SecretFind");
-    const parts = kids.map(q => { const o = q.kit.build("SecretFindPart"); o.position.set(q.at[0], q.at[1], q.at[2]); g.add(o); return { o, open: q.open }; });
+    const parts = kids.map(q => { const o = q.obj || q.kit.build("SecretFindPart"); o.position.set(q.at[0], q.at[1], q.at[2]); g.add(o); return { o, open: q.open }; });
     open = t => { for (const p of parts) p.open(p.o, t); };
     open(0);
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.fadeOk = true; } });
-    return { g, open };
+    return { g, open, faceCam };
 }
 
 /** ci/insides' shape (ctx.homes.addInside(id, fn(H)) — agreed 2026-12-20) → the one this file reads. H: { key, home, type,
@@ -217,6 +247,20 @@ export function tick(dt) {
     const C = HV.cur;
     if (!C) return;
     if (C.rt ? C.rt.disposed : !(ctx.homes && ctx.homes.inside)) { HV.cur = null; return; }
+    // (the reveal is HER moment: for ~4 s anyone standing within 1.3 m of the find eases back out of the shot — the picture
+    //  rule: the find clear of people; a resident chasing her mid-reveal steps round it instead of standing in front)
+    if (C.t >= 0 && (C.held = (C.held || 0) + dt) < 4.2 && C.rt && C.V && C.V.res) {
+        for (const q of C.V.res) {
+            const o = q.p && q.p.obj; if (!o) continue;
+            const dx = o.position.x - C.sp.x, dz = o.position.z - C.sp.z, d = Math.hypot(dx, dz);
+            if (d < 1.3 && d > 0.01) { const k = Math.min(1.3 - d, 1.6 * dt) / d; o.position.x += dx * k; o.position.z += dz * k; }
+        }
+    }
+    // (the photos turn to whoever is looking — the room's camera — so what they show is read, not guessed)
+    if (C.B.faceCam && C.t > 0 && C.rt && C.rt.set && C.rt.set.camera) {
+        const cam = C.rt.set.camera.position, o = C.B.faceCam, gp = C.B.g.position;
+        o.rotation.y = Math.atan2(cam.x - gp.x, cam.z - gp.z) - C.B.g.rotation.y;
+    }
     if (C.t >= 0 && C.t < 1) { C.t = Math.min(1, C.t + dt / 0.85); const e = C.t < 0.5 ? 2 * C.t * C.t : 1 - (-2 * C.t + 2) ** 2 / 2; C.B.open(e); }
     if (!C.rt || !C.V || !C.V.res) return;
     if (!C.checked) { C.checked = true; clearOfPeople(C); if (C.dropped) return; }
