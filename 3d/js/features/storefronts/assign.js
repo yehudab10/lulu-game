@@ -4,7 +4,7 @@
 // after those the cycle of non-shops (FOR LEASE · COMING SOON · offices · closed for good). Midwood's east end of Avenue M
 // is kept as one long front for the bowling alley.
 import { ctx } from "../../core/ctx.js";
-import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE, ARCADE } from "./data.js";
+import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE, ARCADE, CORP } from "./data.js";
 
 const WEEK0 = Date.UTC(2026, 0, 4);
 /** The real week number (COMING SOON's sign changes each one). */
@@ -68,6 +68,13 @@ function pickState(f, memo) {
     if (AR && AR.list === list && Math.hypot(f.x - AR.x, f.z - AR.z) < AR.r && !memo.arcade) {
         memo.arcade = true;
         return { lines: ctx.arcade ? AR.open : soonLines(), state: ctx.arcade ? "use" : "soon", reserved: "arcade", style: ctx.arcade ? { bg: "#14082B", fg: ["#FF4F9A", "#6FE3FF"] } : PLAIN.soon, small: true };
+    }
+    // (features/corporate, ci/corporate: Midwood's first "offices upstairs" front is Gold Star ABA's door — its own sign with ctx.corp on)
+    const CO = state === "office" ? CORP[town] : null;
+    if (CO && !memo.corp) {
+        memo.corp = true;
+        const on = !!(ctx.corp && ctx.corp.on);
+        return { lines: on ? CO.open : signs.office, state: on ? "use" : "office", reserved: "corporate", style: on ? CO.style : PLAIN.office, small: true };
     }
     return { lines: state === "soon" ? soonLines() : signs[state] || signs.lease, state, style: PLAIN[state] || PLAIN.lease, small: true };
 }

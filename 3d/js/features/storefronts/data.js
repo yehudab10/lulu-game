@@ -224,6 +224,10 @@ export const PETSTORE = {
  *  says the same). With features/arcade on: its own sign, no paper, and its ✋ walks in (ctx.storefronts.claim). */
 export const ARCADE = { midwood: { list: "avem", x: 104, z: -74, r: 6.5, open: ["DOVID & BUBBE'S", "games · tickets · prizes"] } };
 
+/** The ONE "offices upstairs" front kept for the corporate world (features/corporate, ci/corporate — roadmap 72): Midwood's
+ *  FIRST `office` front in build order (the same door for everyone) becomes Gold Star ABA's street door; with ctx.corp off it
+ *  stays "ACCOUNTANT · LAWYER · 2nd floor". */
+export const CORP = { midwood: { open: ["GOLD STAR ABA", "behavioral group · 2nd floor"], style: { bg: "#1E3A5F", fg: ["#F2B705", "#EAF1F7"] } } };
 /** The signs of the fronts that aren't a shop — a handful of textures shared by many fronts (the sign atlas is tight). */
 export const FILL_SIGN = {
     midwood: {
