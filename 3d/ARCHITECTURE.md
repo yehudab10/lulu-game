@@ -5586,6 +5586,15 @@ Bubbe) driven along her side's lane on `ctx.world.road` (one car at a time), a f
 are hidden meanwhile (`scene.js › stageShow`, `sc.hide`) and on a clocked speeder moved to the measured kerb just past her
 (`restage(x, z)`), his car eases in on a curve and hands over. Local only (her own business): the passing cars + the trailer;
 the pulled-over driver is the stop's caller puppet as before (0 extra messages). Test `careersworld4`.
+A call can be INSIDE her role's building: `at: "home"` → `target()` is the home spot with `inside: <room id>`; arriving at the
+door doesn't run it (the room's runner does). `bedside.js` (the nurse's `bedside` call; `EXAMS.bedside` for her licence test,
+the row's `examPlay: "bedside"`): on `interior:enter` "hospital" with that call current it stages `rt.person("bed4", …,
+pose: { lie: true })` on the model's gurney (the triage bay, x 7.3 / z −0.2, head to the back wall: rotation.x −π/2 held in
+its `post`), the chart (`fx.js › canvasPlane`, drawn: name, why, the ONE line in red) on the foot rail and a hot "Bed four";
+the play: `rt.walkTo` the bedside, his hello, the chart as a DOM sheet (`#careersSheet`, the same drawing) beside his picked
+question, then `rt.runMode` THE RING (`#careersRing`, SVG: the green arc moves each wrap, the needle sweeps; `P.interact` or
+a tap on the ring; 3 wraps, a white band on `limbs[pat.limb]` per good one) → well (chart right + ≥ 2 good) / bad (chart wrong
+or 0 good) / okay → `pushResult(q)`. `BS.force { pick, wraps }` for tests. Test `careersworld5`.
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›

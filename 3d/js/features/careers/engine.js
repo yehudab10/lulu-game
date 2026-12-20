@@ -267,8 +267,14 @@ export function target() {
         const pickAt = (list, leg) => (list.length ? list[Math.floor(R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (leg * 104729)) >>> 0)() * list.length)] : null);
         // (a second leg — the boy's own house — is never the door she found him at, nor its neighbour)
         if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
-        const d = pickAt(c, sh.leg);
         const call = callDef(sh);
+        // (a call INSIDE her role's own building — the nurse's ER bedside, `at: "home"`: the beacon is the front door, and the
+        //  room's runner plays it once she walks in: bedside.js. Arriving at the door doesn't run it.)
+        if (call && call.at === "home" && home) {
+            K.tgt = Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, { x: home.x, z: home.z, label: call.place || `inside the ${r.home.place}`, inside: r.home.room });
+            return K.tgt;
+        }
+        const d = pickAt(c, sh.leg);
         if (d && d.shop) t = { x: d.ap.x, z: d.ap.z, label: d.shop, fam: d.shop, name: d.who || "the owner", shop: d.id, doorPt: d.at };
         else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
@@ -500,6 +506,7 @@ hook("hud", dt => {
     if (K.away) { if (d > reach + 1.5) K.away = false; return; }
     if (d > reach) return;
     if (t.home) return void endShift("done");
+    if (t.inside) return;                                         // (played inside the building: its room runs it)
     let hold = false;
     try { hold = !!(STAGE.wait && STAGE.wait()); } catch (e) { hold = false; }
     if (hold && (K.hold = (K.hold || 0) + dt) < 1.5) return;

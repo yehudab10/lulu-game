@@ -39,10 +39,13 @@ module.exports = {
     t.check("every call has a who, an ask and ≥ 2 picked answers with a quality", Object.values(ROLES).every(r => r.calls.every(c => {
       const nodes = c.stances ? Object.values(c.stances) : [c];
       const Q = q => ["well", "okay", "bad"].includes(q) || (q && typeof q === "object" && Object.values(q).every(x => ["well", "okay", "bad"].includes(x)));      // (a q per town: the advisor's mayors)
+      // (a call played INSIDE her building — the nurse's bed four, `at: "home"` + `play` — carries its picks in its role's own
+      //  table: every patient a hello, an ask and three picked answers)
+      if (c.play && c.at === "home") return c.who && r[c.id] && r[c.id].patients.every(p => p.hello && p.ask && p.key && p.opts.length >= 2 && p.opts.every(o => Q(o.q) && o.t && o.say));
       return c.who && (c.kind || nodes.every(n => n.ask && n.opts.length >= 2 && n.opts.every(o => Q(o.q) && o.t && o.say)));
     })));
-    t.check("every call is STAGED (golden rule 12): a cast, what he does while he waits, her gesture for each kind of answer", SHIFTS.every(r => r.calls.every(c =>
-      c.stage && ["woman", "man", "kid", "bubbe"].includes(c.stage.cast) && Array.isArray(c.stage.idle) && c.stage.lulu && typeof c.stage.lulu.well === "string" && (!c.then || c.stage.then))));
+    t.check("every call is STAGED (golden rule 12): a cast, what he does while he waits, her gesture for each kind of answer", SHIFTS.every(r => r.calls.every(c => (c.play && c.at === "home" ? r[c.id] && r[c.id].patients.every(p => p.cast && p.limb) :
+      c.stage && ["woman", "man", "kid", "bubbe"].includes(c.stage.cast) && Array.isArray(c.stage.idle) && c.stage.lulu && typeof c.stage.lulu.well === "string" && (!c.then || c.stage.then)))));
     t.check("nothing holy in any role's words (no shul, no sefer, no tefillin, no davening as a gag)", !/\b(shul|sefer|tefillin|daven|torah|siddur|mezuzah)\b/i.test(JSON.stringify(ROLES, (k, v) => (typeof v === "function" ? String(v) : v))));
 
     // ── a shift's plan ──
