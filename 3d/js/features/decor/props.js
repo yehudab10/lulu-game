@@ -518,6 +518,17 @@ const IN = {
             });
             picture(k, tex, 0.64, 0.34, 0.8, 1.66, "#E8B923", 0.06);
         },
+        secrets_badge(k) {
+            const tex = paintTex("art:secrets_badge", 220, 300, (g, W, H) => {
+                g.fillStyle = "#FFF3E0"; g.fillRect(0, 0, W, H);
+                g.fillStyle = "#FB8C00"; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 70); g.lineTo(W * 0.55, 95); g.lineTo(0, 60); g.fill();
+                text(g, "KUMQUAT", W / 2, 38, 30, "#FFFFFF", 900);
+                g.fillStyle = "#BDBDBD"; g.fillRect(60, 110, 100, 100);
+                text(g, "LAB", W / 2, 250, 54, "#E65100", 900);
+                g.strokeStyle = "#8D6E63"; g.lineWidth = 3; g.beginPath(); g.moveTo(W, 140); g.lineTo(150, 300); g.stroke();
+            });
+            picture(k, tex, 0.36, 0.5, 0.8, 1.62, "#3E2723", 0.05);
+        },
         secrets_blanket(k) {
             k.box(0.66, 0.5, 0.03, "#8D6E63", 0.8, 1.64, -2.74);
             k.box(0.58, 0.42, 0.035, "#F9A825", 0.8, 1.64, -2.72);

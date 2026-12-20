@@ -23,8 +23,10 @@ import { DEF, ROOM_ID, AT, CUR, HOOKS } from "./room.js";
 import { buildStaff, ST, slotOf, lineOf, inNow, borrow, release } from "./staff.js";
 import { WK } from "./work.js";
 import * as ABA from "./aba.js";
-import { MORE, TOWER } from "./companies.js";
+import { MORE, TOWER, VIEW } from "./companies.js";
 import * as LINKS from "./links.js";
+import * as SHARE from "./share.js";
+import { current } from "../interiors/engine.js";
 import { choose as dlgChoose } from "../../core/dialog.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR, payCareer, strike } from "../careers/engine.js";
 import { SWITCH as CSWITCH, RANKS } from "../careers/data.js";
@@ -418,7 +420,46 @@ async function bigChair(rt) {
 // ── the Kugelman Building's three companies (companies.js; landing 3) ──
 for (const [id, M] of Object.entries(MORE)) { addCompany(M.row); STAFF[id] = M.staff; CALLS[id] = M.calls.slice(); }
 /** A company's wall board this week (the agency's case board / the claims queue / the rent roll / the potholes). */
-const boardOf = co => (co === "aba" ? ABA.boardRows(R.weekKey(now())) : MORE[co] ? MORE[co].board(R.weekKey(now())) : { rows: [] });
+const boardOf = co => {
+    if (co === "aba") return SHARE.mergeBoard(ABA.boardRows(R.weekKey(now())));
+    const b = MORE[co] ? MORE[co].board(R.weekKey(now())) : { rows: [] };
+    // (the rent roll's last rows are REAL tenants when there are any: her own shops first, then the neighbours' — read only)
+    if (co === "shtark") { const t = shopsNow().slice(0, 2); t.forEach((x, k) => { const i = b.rows.length - 1 - k; if (i >= 0) b.rows[i] = { fam: x.label, slots: ["PAID", "", "", "", ""], hers: x.mine }; }); }
+    return b;
+};
+/** Player shops in Midwood as the companies' CLIENTS (ctx.playershops, read only — nothing here touches anyone's wallet). */
+function shopsNow() {
+    const P = ctx.playershops;
+    if (!P || !P.mine) return [];
+    const name = x => String(x.shopName || x.name || "").replace(/[^\w '&.-]/g, "").slice(0, 22);
+    let out = [];
+    try { out = P.mine().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "Your shop", mine: true })); } catch (e) { out = []; }
+    try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbour's shop", mine: false }))); } catch (e) { /* */ }
+    return out.filter(x => x.label);
+}
+// (ci/careers-world's family: ctx.careers.family.partner() → { member, talked, … } — read only; "talked" = she talked in court)
+const famInfo = () => { try { const F = ctx.careers && ctx.careers.family && ctx.careers.family.partner && ctx.careers.family.partner(); if (F) return F; } catch (e) { /* */ } return { member: !!(ctx.careers && ctx.careers.has && ctx.careers.has("mafia")), talked: false }; };
+VIEW.family = () => { const F = famInfo(); return F.talked ? "talked" : F.member ? "member" : ""; };
+VIEW.shop = () => { const s = shopsNow()[0]; return s ? (s.mine ? `${s.label} — yes, YOUR shop` : s.label) : ""; };
+
+// ── ci/secrets' trails may END at an office (a find she has to come and look for — at night, past the cleaner) ──
+/** spec: { id, co, spot: "file" | "shelf" | "desk3" | "printer" | "board", label, when?({ co, hour, night }) → bool,
+ *  run(rt, { co, night, seen }) } — a ✋ in that company's office while when() says so. `seen`: the cleaner (night) or the
+ *  staff (day) noticed her at it — the trail decides what that costs. */
+const FINDS = [];
+export function addFind(spec) { if (!spec || !spec.id || !spec.co || typeof spec.run !== "function") return false; const i = FINDS.findIndex(f => f.id === spec.id); if (i >= 0) FINDS.splice(i, 1); FINDS.push(spec); return true; }
+const SPOT = { file: () => ({ x: AT.file.x, z: AT.file.z - 0.25 }), shelf: () => ({ x: 6.1, z: 3.6 }), desk3: () => ({ x: AT.desk3.x, z: AT.desk3.z - 1.2 }), printer: () => ({ x: AT.printer.x - 0.7, z: AT.printer.z }), board: () => ({ x: AT.board.x - 0.55, z: AT.board.z + 0.9 }) };
+const hourNowC = () => { const h = ST.force.hour != null ? ST.force.hour : (ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null); return h == null ? 11 : h; };
+HOOKS.build.push(rt => {
+    if (!live()) return;
+    for (const f of FINDS) {
+        if (f.co !== CUR.co) continue;
+        const p = (SPOT[f.spot] || SPOT.file)();
+        rt.hot({ id: "find_" + f.id, x: p.x, z: p.z, r: 0.9, label: f.label || "✋ Look",
+            enabled: () => { const h = hourNowC(); try { return !f.when || !!f.when({ co: CUR.co, hour: h, night: h < 7 || h >= 19 }); } catch (e) { return false; } },
+            action: r => { const h = hourNowC(), night = h < 7 || h >= 19; const seen = night ? !!inNow(CUR.co, "clean") : Object.keys(ST.people).some(id => id !== "clean" && inNow(CUR.co, id)); emit("corp:find", { id: f.id, co: CUR.co, night, seen }); return f.run(r, { co: CUR.co, night, seen }); } });
+    }
+});
 /** Who reads the board aloud: the agency's scheduler, a floor's "a" person, else the board itself. */
 function boardSay(co) {
     const id = co === "aba" ? "sched" : "a", st = ST.people[id];
@@ -426,6 +467,17 @@ function boardSay(co) {
 }
 
 LINKS.bind({ live, job, effect, books, save: () => SAVE, now });
+SHARE.bind({
+    live, abaRole: ABA.abaRole,
+    myFamilies: () => ABA.boardRows(R.weekKey(now())).rows.reduce((m, r, i) => (r.hers ? m | (1 << i) : m), 0),
+    mark: () => { const rt = current(); return (rt && rt.data && rt.data.board && rt.data.board.mineMark) || ""; },
+    redraw: rt => {
+        const keep = rt.data.board || {}, b = boardOf(CUR.co);
+        // (her own Tuesday stays hers: laid back over the fresh board)
+        if (keep.mineMark) { const P = { fit: ["CHANI", "ROCHEL", "DOVI K."], ok: ["NEW", "NEW", "NEW"], push: ["", "", ""] }[keep.mineMark] || []; b.rows = b.rows.map((r, i) => (i < 3 ? Object.assign({}, r, { slots: r.slots.map((x, k) => (k === 1 && x !== "LULU" ? P[i] : x)) }) : r)); b.mark = keep.mineMark; b.mineMark = keep.mineMark; }
+        rt.data.board = b; if (rt.data.boardScreen) rt.data.boardScreen.redraw();
+    },
+});
 // a company's own place off the town grid (row.at() → she's there: Kumquat Park on the highway) counts as "in town" for a shift
 CK.placeOk = () => { const co = jobCo(), row = co && COMPANIES[co]; try { return !!(row && typeof row.at === "function" && row.at()); } catch (e) { return false; } };
 // the mayor's road contracts (ci/careers-mayor's event: careers:contract { town, by, kind, kick, crooked }) → Feldstein's books
@@ -440,11 +492,13 @@ ctx.corp = {
     books, history, job, effect, crooked, addWork, workDone, morale,
     /** 🏛️ the mayor's road contracts → Feldstein Paving (ci/careers-mayor's one call; links.js). */
     contract: LINKS.contract,
+    /** ci/secrets: a trail's find inside a company's office (see addFind above) + where the office's street door is. */
+    addFind, officeDoor: co => (co === "aba" ? (CF.front ? Object.assign({ town: "midwood" }, CF.front) : null) : MORE[co] ? (CF.front2 ? Object.assign({ town: "midwood" }, CF.front2) : null) : null), hour: hourNowC,
     /** Who gets a town's road contracts (read by ci/careers-mayor's lines, guarded). */
     contractor: town => (COMPANIES.paving ? { co: "paving", name: COMPANIES.paving.name } : null),
     /** Open a company's front desk (hiring / my job / the agency's rows) from ANY room's ✋ — a campus lobby too. */
     desk: (rt, co) => { CUR.co = COMPANIES[co] ? co : CUR.co; return frontDesk(rt); },
     enter: enterOffice,
-    debug: { CF, SAVE, ST, WK, AB: ABA.AB, R, CALLS, CUR, AT, ROOM_ID, frontHere, claimTick, towerHere, claimTower, pickFloor, aba: ABA, MORE, LK: LINKS.LK, links: LINKS },
+    debug: { CF, SAVE, ST, WK, AB: ABA.AB, R, CALLS, CUR, AT, ROOM_ID, frontHere, claimTick, towerHere, claimTower, pickFloor, aba: ABA, MORE, LK: LINKS.LK, links: LINKS, share: SHARE },
 };
 export { DEF };
