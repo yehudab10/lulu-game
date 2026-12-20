@@ -209,12 +209,15 @@ function stageRaid(key, r, hh, fromFriend = false) {
         const mk = (key2, x, z, face, colors) => { if (!models[key2]) return null; const p = spawnPerson(key2, { colors }); p.obj.position.set(x, 0, z); p.obj.rotation.y = face; g.add(p.obj); R0.people.push(p); return p; };
         const toDoor = Math.atan2(door.x - ap.x, door.z - ap.z);
         R0.cop1 = mk("copPerson", door.x + nx * 0.9 + ux * 0.6, door.z + nz * 0.9 + uz * 0.6, toDoor);
-        R0.cop2 = mk("copPerson", ap.x + ux * 1.4, ap.z + uz * 1.4, toDoor);
-        R0.fam = mk("npcMan", ap.x - ux * 1.6 + nx * 0.4, ap.z - uz * 1.6 + nz * 0.4, toDoor + Math.PI, { Top: "#6D4C41" });
+        R0.cop2 = mk("copPerson", door.x + nx * 1.2 - ux * 0.5, door.z + nz * 1.2 - uz * 0.5, toDoor + Math.PI);
+        R0.fam = mk("npcMan", door.x + nx * 0.7 - ux * 1.3, door.z + nz * 0.7 - uz * 1.3, toDoor + Math.PI * 0.75, { Top: "#6D4C41" });
+        // (cop 2 carries the boxes out: the door → the pile by the kerb, a box in his arms each trip)
+        R0.walk = { a: { x: door.x + nx * 1.2 - ux * 0.5, z: door.z + nz * 1.2 - uz * 0.5 }, b: { x: ap.x + nx * 2.0 + ux * 1.6, z: ap.z + nz * 2.0 + uz * 1.6 } };
         // the boxes: ONE merged mesh, carried out one by one (cardboard, an EVIDENCE stripe)
         const box = new THREE.BoxGeometry(0.5, 0.36, 0.4), mat = new THREE.MeshLambertMaterial({ color: "#C8A26B" });
         for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(box, mat); m.position.set(ap.x + nx * 2.4 + ux * (2.2 + i * 0.55), 0.18, ap.z + nz * 2.4 + uz * (2.2 + i * 0.55)); m.visible = false; g.add(m); R0.boxes.push(m); }
         R0.geo = box; R0.mat = mat;
+        if (R0.cop2) { const held = new THREE.Mesh(box, mat); held.position.set(0, 1.0, 0.35); R0.cop2.obj.add(held); R0.held = held; }
     }).catch(() => { });
     try { A.sfxSiren(1.2); } catch (e) { /* audio */ }
     log("stage", { key });
@@ -228,6 +231,13 @@ function tickRaid(dt) {
         [18, () => say(R0.fam, LINES.raidFam[1])], [22, () => { try { if (ctx.foot && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, LINES.raidHer, 2.2); } catch (e) { /* foot */ } }]];
     while (R0.said < beats.length && R0.t >= beats[R0.said][0]) { beats[R0.said][1](); R0.said++; }
     R0.boxes.forEach((b, i) => { if (R0.t > 9 + i * 6) b.visible = true; });
+    // cop 2's trips: 6 s each — out with a box (3 s), back empty (3 s)
+    if (R0.cop2 && R0.walk && R0.t > 3) {
+        const ph = ((R0.t - 3) % 6) / 6, out = ph < 0.5, k = out ? ph * 2 : (1 - ph) * 2, W = R0.walk, o = R0.cop2.obj;
+        o.position.set(W.a.x + (W.b.x - W.a.x) * k, o.position.y, W.a.z + (W.b.z - W.a.z) * k);
+        o.rotation.y = Math.atan2((W.b.x - W.a.x) * (out ? 1 : -1), (W.b.z - W.a.z) * (out ? 1 : -1));
+        if (R0.held) R0.held.visible = out;
+    }
     if (R0.lit) { const on = Math.floor(R0.t * 4) % 2; R0.lit.forEach(m => { if (!m.emissive) return; const red = /Red/.test(m.name), lit = red ? on : !on; m.emissive.set(lit ? (red ? "#FF2020" : "#2050FF") : "#000000"); }); }
     if (R0.t >= TUNE.raidSec) endRaid(true);
 }
