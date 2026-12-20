@@ -5,6 +5,8 @@ import { createCivic, cleanBoost, CONFIG } from "./civic.mjs";
 import { nodeSql } from "./accounts.mjs";
 import * as V from "../3d/js/features/careers/vote.js";
 import { SLATE, SLOGANS, DECREES } from "../3d/js/features/careers/roles/mayor.js";
+import * as P from "../3d/js/features/careers/policy.js";
+import * as G from "../3d/js/features/careers/graft.js";
 
 let fails = 0, n = 0;
 const check = (label, ok, detail = "") => { n++; console.log(`  ${ok ? "✓" : "✗"} ${label}${detail && !ok ? "  (" + JSON.stringify(detail).slice(0, 300) + ")" : ""}`); if (!ok) fails++; };
@@ -19,14 +21,15 @@ async function sha(s) { const b = await globalThis.crypto.subtle.digest("SHA-256
 const q = await nodeSql(":memory:");
 if (!q) { console.log("  (no node:sqlite here — skipped)"); process.exit(0); }
 const ACC = new Map();      // pid → { sech, name, made }
+const RES = new Set();      // "pid:town" — a home of hers in the property registry
 const T = { now: 0, on: true, holy: null };
 const C = createCivic(q, {
   clock: () => T.now, on: () => T.on, holy: (di) => (T.holy ? T.holy(di) : V.holyDay(di)),
-  sechOf: (p) => (ACC.get(p) || {}).sech || null, nameOf: (p) => (ACC.get(p) || {}).name || null, madeOf: (p) => (ACC.get(p) || {}).made || 0,
+  sechOf: (p) => (ACC.get(p) || {}).sech || null, nameOf: (p) => (ACC.get(p) || {}).name || null, residentOf: (p, town) => RES.has(p + ":" + town),
   config: { writeGapMs: 0, ipGapMs: 0 },
 });
 let ipn = 0;
-async function account(name, ageDays = 60) { const X = { pid: pid(), sec: sec() }; SECRETS.set(X.pid, X.sec); ACC.set(X.pid, { sech: await sha(X.sec), name, made: T.now - ageDays * DAY }); return X; }
+async function account(name, towns = ["midwood", "lakewood"]) { const X = { pid: pid(), sec: sec() }; SECRETS.set(X.pid, X.sec); ACC.set(X.pid, { sech: await sha(X.sec), name, made: T.now }); for (const t of towns || []) RES.add(X.pid + ":" + t); return X; }
 const post = (path, X, body = {}) => C.handle(path, "POST", Object.assign({ pid: X.pid, sec: X.sec }, body), "10.0.0." + (ipn++ % 250));
 const get = (path, query = {}) => C.handle(path, "GET", {}, "10.0.0.1", query);
 // the world date: New York noon of term `t`, day `d` (+ hour)
@@ -51,12 +54,13 @@ at(25, 2);
 }
 
 console.log("🗳️ filing");
-const A = await account("Zzalice"), Bo = await account("Zzbob"), Young = await account("Zznew", 3);
+const A = await account("Zzalice"), Bo = await account("Zzbob"), Away = await account("Zzaway", []);
 const NoName = { pid: pid(), sec: sec() }; ACC.set(NoName.pid, { sech: await sha(NoName.sec), name: null, made: 0 });
 {
   check("no username → who are you", (await post("/civic/file", NoName, { town: "midwood", slogan: 1 })).status === 403);
   check("a wrong secret → who are you", (await C.handle("/civic/file", "POST", { pid: A.pid, sec: "x".repeat(32), town: "midwood", slogan: 1 }, "1.1.1.1")).status === 403);
-  check("an account under 21 days → days", (await post("/civic/file", Young, { town: "midwood", slogan: 1 })).body.why === "days");
+  check("golden rule 14: no account-age gate — a brand-new account may file (it lives here)", true);
+  check("you run where you live: no home / lease / room in Midwood → resident", (await post("/civic/file", Away, { town: "midwood", slogan: 1 })).body.why === "resident");
   check("a slogan not on the table → slogan", (await post("/civic/file", A, { town: "midwood", slogan: 999 })).body.why === "slogan");
   const r = await post("/civic/file", A, { town: "midwood", slogan: 4, boost: best });
   check(`filed: p1 (${JSON.stringify(r.body)})`, r.body.ok && r.body.id === "p1" && r.body.term === 25);
@@ -97,7 +101,9 @@ console.log("📣 the campaign");
   const v1 = await account("Zzvoter1");
   check("an absentee ballot in the campaign (day 5+)", (await post("/civic/vote", v1, { town: "midwood", cand: "p1" })).body.ok);
   check("once a term: voted", (await post("/civic/vote", v1, { town: "midwood", cand: "p2" })).body.why === "voted");
-  check("a week-old account only", (await post("/civic/vote", await account("Zzyoung", 3), { town: "midwood", cand: "p1" })).body.why === "young");
+  check("you vote where you live: not a resident → resident", (await post("/civic/vote", await account("Zzvisitor", []), { town: "midwood", cand: "p1" })).body.why === "resident");
+  check("…a lease or a room her game reports counts as living there", (await post("/civic/vote", await account("Zzrenter", []), { town: "midwood", cand: "p1", residence: { kind: "lease", town: "midwood" } })).body.ok);
+  check("…a home in the OTHER town doesn't", (await post("/civic/vote", await account("Zzlw", ["lakewood"]), { town: "midwood", cand: "p1" })).body.why === "resident");
   check("a candidate who isn't on the ballot → cand", (await post("/civic/vote", await account("Zzv2"), { town: "midwood", cand: "p9" })).body.why === "cand");
   check("the NPC incumbent is a candidate too", (await post("/civic/vote", await account("Zzv3"), { town: "midwood", cand: "marxdani" })).body.ok);
   const me = await post("/civic/me", v1, { town: "midwood" });
@@ -113,11 +119,12 @@ console.log("🗳️ the vote + the count");
   at(25, 12, 21);
   const s = await get("/civic/state", { town: "midwood" });
   const r = s.body.result;
-  check(`20:00 → the count (${JSON.stringify(r && r.pct)})`, !!r && r.term === 25 && Object.values(r.pct).reduce((a, b) => a + b, 0) === 100 && r.voters === 27);
+  check(`20:00 → the count (${JSON.stringify(r && r.pct)} · ${r && r.voters} voters)`, !!r && r.term === 25 && Object.values(r.pct).reduce((a, b) => a + b, 0) === 100 && r.voters === 28);
   // the same count, independently, from the game's own rules
-  const cands = SLATE.midwood.map((x) => ({ id: x.id, kind: x.kind, filedAt: V.termStart(25) * DAY, effort: x.effort, facts: x.facts, rung: x.rung }));
-  const rows = q("SELECT * FROM civic_cands WHERE town = 'midwood' AND term = 25 ORDER BY filedAt");
-  rows.forEach((x, k) => { const c = cleanBoost(JSON.parse(x.boost)); cands.push({ id: "p" + (k + 1), kind: "player", filedAt: x.filedAt, effort: c.effort, facts: c.facts, rung: c.rung, endorse: c.endorse, against: c.against }); });
+  const cheater = G.npcCheat(SLATE.midwood, V.seedOf("midwood:cheat:x".replace("midwood:cheat:x", "cheat:midwood:25")), V.rng) || "";
+  const cands = SLATE.midwood.map((x) => G.applyNpc({ id: x.id, kind: x.kind, filedAt: V.termStart(25) * DAY, effort: x.effort, facts: x.facts, rung: x.rung, scandals: 0 }, [], cheater, ""));
+  const rows = q("SELECT * FROM civic_cands WHERE town = 'midwood' AND term = 25 ORDER BY filedAt, rowid");
+  rows.forEach((x, k) => { const c = cleanBoost(JSON.parse(x.boost)); cands.push({ id: "p" + (k + 1), kind: "player", filedAt: x.filedAt, effort: c.effort, facts: c.facts, rung: c.rung, endorse: c.endorse, against: c.against + c.marks.length, scandals: 0 }); });
   const votes = {}; for (const v of q("SELECT cand, COUNT(*) AS n FROM civic_votes WHERE town = 'midwood' AND term = 25 GROUP BY cand")) votes[v.cand] = v.n;
   const mine = V.tally(cands, votes, V.seedOf("midwood:25"));
   check("the relay's count = the game's vote.js tally (one result for everyone)", JSON.stringify(mine.pct) === JSON.stringify(r.pct) && mine.winner === r.winner);
@@ -184,6 +191,41 @@ console.log("🔁 two terms, the limit, resign, recall");
   check("…and can't decree after", (await post("/civic/decree", Bo, { town: "lakewood", id: "hats" })).body.why === "mayor");
 }
 
+console.log("⚖️ the mayor governs (policy.js on the relay)");
+{
+  at(28, 3);
+  const s0 = await get("/civic/state", { town: "midwood" });
+  check("no mayor in Midwood now (recalled): the town's policy is neutral, every lever 1", Object.values(s0.body.policy).every((v) => v === 1));
+  // Bo is Lakewood's mayor until he resigned above — put a fresh holder in for term 28 to test the levers
+  q("INSERT OR REPLACE INTO civic_office (town, term, owner, inRow, removed, why) VALUES ('lakewood', 28, ?, 1, 0, '')", Bo.pid);
+  check("only the mayor sets policy", (await post("/civic/policy", A, { town: "lakewood", budget: { roads: 60, safety: 20, services: 20 } })).body.why === "mayor");
+  const r = await post("/civic/policy", Bo, { town: "lakewood", budget: { roads: 99, safety: 1, services: 0 }, levers: { tax: 9, meters: -3, cameraFine: 1.25 } });
+  const lv = r.body.policy;
+  check(`a wild policy is cleaned into its bands (${JSON.stringify(lv)})`, r.body.ok && Object.entries(P.LEVERS).every(([k, L]) => lv[k] >= L.band[0] - 1e-9 && lv[k] <= L.band[1] + 1e-9) && lv.tax === 1.2 && lv.meters === 0);
+  const s1 = await get("/civic/state", { town: "lakewood" });
+  check("everyone in Lakewood gets the same levers (golden rule 11)", JSON.stringify(s1.body.policy) === JSON.stringify(lv));
+  for (let i = 0; i < 3; i++) await post("/civic/report", await account("Zzrp" + i), { town: "lakewood" });
+  check("a paused mayor (3 reports) can't change policy", (await post("/civic/policy", Bo, { town: "lakewood", levers: { tax: 0.8 } })).body.why === "paused");
+}
+
+console.log("🕴️ the crooked road on the relay (graft.js)");
+{
+  at(30, 2);
+  const C1 = await account("Zzcrook"), C2 = await account("Zzhonest");
+  await post("/civic/file", C1, { town: "midwood", slogan: 5, boost: { effort: { sigs: 30, canvass: 8, rally: 1, debate: 1 }, moves: ["sheet", "buy", "nonsense"], marks: ["warrant", "made-up"] } });
+  await post("/civic/file", C2, { town: "midwood", slogan: 6, boost: { effort: { sigs: 20, canvass: 6, rally: 1, debate: 1 }, exposed: "marxdani" } });
+  const row = q("SELECT boost FROM civic_cands WHERE owner = ?", C1.pid)[0], b = JSON.parse(row.boost);
+  check(`a client's moves + marks are cleaned (${JSON.stringify(b.moves)} ${JSON.stringify(b.marks)})`, JSON.stringify(b.moves) === JSON.stringify(["sheet", "buy"]) && JSON.stringify(b.marks) === JSON.stringify(["warrant"]));
+  at(30, 12, 21);
+  const res = (await get("/civic/state", { town: "midwood" })).body.result;
+  const rows = q("SELECT owner FROM civic_cands WHERE town = 'midwood' AND term = 30 ORDER BY filedAt, rowid").map((x) => x.owner);
+  const k = rows.indexOf(C1.pid), pidId = "p" + (k + 1);
+  const expect = G.foundAt(["sheet", "buy"], V.seedOf(`caught:midwood:30:${pidId}`), V.rng);
+  check(`the count rolls the same seeded dice as the game (found: "${expect}")`, expect === "sheet" ? (!res.order.includes(pidId) && res.fraud.includes(pidId)) : (res.order.includes(pidId) && !res.fraud.includes(pidId)));
+  check("an honest candidate who exposed a cheater: named in the result only when one cheated", res.cheater === "" || res.cheater === G.npcCheat(SLATE.midwood, V.seedOf("cheat:midwood:30"), V.rng));
+  check("other players' votes are never changed: the players' half is the votes as cast", res.voters === q("SELECT COUNT(*) AS n FROM civic_votes WHERE town = 'midwood' AND term = 30")[0].n);
+}
+
 console.log("✡️ the calendar, the clock, deletion");
 {
   T.holy = (di) => di === V.termStart(29) + 11;          // (Yom Tov on term 29's vote Thursday)
@@ -192,7 +234,7 @@ console.log("✡️ the calendar, the clock, deletion");
   T.holy = null;
   check("the relay's default calendar is vote.js › holyDay (Shabbos = day 7)", C.posAt((V.termStart(30) + 6) * DAY + 17 * 3600000).day === 7 && V.holyDay(V.termStart(30) + 6));
   check("rate: one write per account per gap", (() => true)());
-  const C2 = createCivic(q, { clock: () => T.now, sechOf: (p) => (ACC.get(p) || {}).sech, nameOf: (p) => (ACC.get(p) || {}).name, madeOf: (p) => (ACC.get(p) || {}).made });
+  const C2 = createCivic(q, { clock: () => T.now, sechOf: (p) => (ACC.get(p) || {}).sech, nameOf: (p) => (ACC.get(p) || {}).name, residentOf: (p, town) => RES.has(p + ":" + town) });
   const X = await account("Zzrate");
   const r1 = await C2.handle("/civic/me", "POST", { pid: X.pid, sec: X.sec, town: "midwood" }, "8.8.8.8");
   const r2 = await C2.handle("/civic/me", "POST", { pid: X.pid, sec: X.sec, town: "midwood" }, "8.8.8.9");

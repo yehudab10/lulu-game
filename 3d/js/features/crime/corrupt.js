@@ -40,7 +40,8 @@ function malkaTick(dt) {
     const P = PARK.on;
     if (!CO.malka) {
         if (!P || P.malka || P.t < K.malkaAfter || ctx.dialogOpen || !live()) return;
-        if (ctx.useit && ctx.useit.meterPaid && ctx.useit.meterPaid(ctx.car.pos.x, ctx.car.pos.z)) return;      // (features/useit: a fed parking meter right there — Malka respects the meter)
+        if (ctx.useit && ctx.useit.meterPaid && ctx.useit.meterPaid(ctx.car.pos.x, ctx.car.pos.z)) return;
+        if (ctx.policy && ctx.policy.here("meters") === 0) return;      // (careers › the mayor governs: free parking — Malka has the week off)      // (features/useit: a fed parking meter right there — Malka respects the meter)
         P.malka = true;
         if (moodOf("malka") === "nervous") { log("malka", { phase: "nervous" }); return; }
         const car = ctx.car, sa = streetAt(car.pos.x, car.pos.z, car.s);
@@ -68,7 +69,7 @@ function malkaTick(dt) {
 export async function ticket() {
     const strict = gone("malka");
     const name = strict ? M.strict : M.malka;
-    const t = PAY.ticket;
+    const t = Math.max(1, Math.round(PAY.ticket * (ctx.policy ? ctx.policy.here("meters") : 1)));      // (careers › the mayor governs: the meter fines)
     const opts = strict ? [fill(M.ticketOpts[0], { t })] : [fill(M.ticketOpts[0], { t }), M.ticketOpts[1], fill(M.ticketOpts[2], { d: PAY.donation })];
     if (!strict && hasEvidence("malka")) opts.push(M.ticketOpts[3]);
     stat("crimeTickets");

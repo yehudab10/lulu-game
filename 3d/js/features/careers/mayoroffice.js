@@ -34,6 +34,8 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, now, live, startShift, endShift, pushResult, INDOOR, blocked, why, payCareer, quit } from "./engine.js";
 import { EL, C, pos, on_ } from "./election.js";
+import { policyDesk, gripeLine } from "./govern.js";
+import { officeRow, officeOffer } from "./crooked.js";
 
 export const OF = { force: {}, stats: { hours: 0, decrees: 0, ribbons: 0, stipends: 0, scandals: 0, bubbles: 0 }, cur: null, banner: null, t: 0, said: 0 };
 const quiet = () => !!(EL.force.quiet || K.quiet);
@@ -103,8 +105,11 @@ async function desk(rt) {
     if (S().shift) { await rt.say(T.secretary.name, "Finish what you're doing first, Madam Mayor.", o); return; }
     const b = blocked("mayor");
     const d = decreeNow(rtTown(rt));
-    const opts = [b ? `🕐 Office hours · ${b === "twoShifts" ? "tomorrow" : "not now"}` : "🗂️ Hold office hours", "Not now"];
+    const mendelRow = officeRow(rtTown(rt));
+    const opts = [b ? `🕐 Office hours · ${b === "twoShifts" ? "tomorrow" : "not now"}` : "🗂️ Hold office hours", "⚖️ The town's policy"].concat(mendelRow ? [mendelRow] : []).concat(["Not now"]);
     const i = await rt.choose(T.secretary.name, d ? `This week's decree: ${d.name}. The town's talking. Papers?` : "No decree this week yet, Madam Mayor. The town's waiting. Papers?", opts, o);
+    if (i === 1) { if (await policyDesk(rt, T.secretary.name, o)) duty("policy"); return; }
+    if (mendelRow && i === 2) { await officeOffer(rt, T.secretary.name, o); return; }
     if (i !== 0) return;
     if (b) { await rt.say(T.secretary.name, b === "twoShifts" ? "Twice today already. Even mayors go home." : why(b, "mayor") || "Not now, Madam Mayor.", o); return; }
     if (!startShift("mayor")) return;
@@ -200,30 +205,36 @@ export function scandalCheck(pd = OF.force.played != null ? OF.force.played : pl
     const c = C();
     if (!c.envelope || !c.envelope.found || pd < c.envelope.out) return false;
     c.envelope = null;
+    scandal("MAYOR'S ENVELOPE: \"IT WAS FOR THE KUGEL FUND\". The decree is off.", "🗞️ The Shmooze found the envelope. Your decree's off. People are talking.");
+    return true;
+}
+/** A scandal in office (an envelope, a kickback found out — crooked.js): the decree undone, the Shmooze's story, the town
+ *  knows (react: crooked), power's standing takes its scandal; two in a term = removed. */
+export function scandal(story, line) {
+    const c = C();
     c.scandals = (c.scandals | 0) + 1;
     if (c.decree) c.decree.undone = true;
-    const story = "MAYOR'S ENVELOPE: \"IT WAS FOR THE KUGEL FUND\". The decree is off.";
     c.news.push(story); c.news = c.news.slice(-6);
     saveSoon();
     OF.stats.scandals++;
     if (ctx.react && ctx.react.did) try { ctx.react.did("careers:mayor:scandal", { crooked: 2 }, [], "hall"); } catch (e) { /* */ }
+    try { if (ctx.power && ctx.power.scandal) ctx.power.scandal(); } catch (e) { /* */ }
     emit("careers:mayor", { a: "scandal", n: c.scandals });
     if (c.scandals >= 2 && c.office) remove("scandal");
-    else if (!quiet()) H.toast("🗞️ The Shmooze found the envelope. Your decree's off. People are talking.", "", { key: "careers", prio: 3 });
-    return true;
+    else if (!quiet()) H.toast(line, "", { key: "careers", prio: 3 });
 }
 /** Out of office before the term's end (resigned / removed). removed = no running next term. */
 export function remove(why = "resigned") {
     const c = C();
     if (!c.office) return false;
     const o = c.office;
-    c.past = Object.assign({}, o, { lastTerm: o.term, inRow: why === "scandal" ? 9 : o.inRow });       // (removed: the next term's filing says "limit")
+    c.past = Object.assign({}, o, { lastTerm: o.term, removed: why === "scandal" });       // (removed: she may run again — with that on her record: election.js › marks)
     c.office = null; c.decree = null; c.elect = null;
     saveSoon();
     if (S().roles.mayor) { quit("mayor"); delete S().past.mayor; }
     emit("careers:role", { role: "mayor", rank: 0, how: why === "scandal" ? "removed" : "resigned" });
     EL.log.push({ ev: "outOfOffice", why, at: now() });
-    if (why === "scandal" && !quiet()) H.toast("🏛️ Two scandals in one term. The council voted. The old mayor's back in the chair — he's already cutting a ribbon.", "", { key: "careers", prio: 3 });
+    if (why === "scandal" && !quiet()) H.toast("🏛️ Two scandals in one term. The council voted. The old mayor's back in the chair — he's already cutting a ribbon. (You can run again. Everyone will remember.)", "", { key: "careers", prio: 3 });
     return true;
 }
 // resigning from 📱 (the role's quit) = out of office at once
@@ -289,6 +300,8 @@ function nearPerson() {
 on("boot", () => setTimeout(() => {
     const prev = CROWD_HOOKS.sayHi;
     CROWD_HOOKS.sayHi = (p, town) => {
+        const g = town && isMayor(town) ? gripeLine(town) : null;
+        if (g && Math.random() < 0.35) { OF.stats.bubbles++; return g; }      // (her policy, said back to her)
         const d = town ? decreeNow(town) : null;
         if (d && Math.random() < 0.5) { OF.stats.bubbles++; return pick(d.say); }
         return prev ? prev(p, town) : null;
@@ -305,7 +318,17 @@ CHAT_EXTRA.push(pd => {
     const d = town ? decreeNow(town) : null;
     if (d) out.push({ day: pd, who: "kvetchman", text: `MAYOR LULU'S DECREE: ${d.name.toUpperCase()}. ${d.chat}`, paper: true });
     for (const n of c.news.slice(-2)) out.push({ day: Math.max(0, pd - 1), who: "kvetchman", text: n, paper: true });
+    // (her record, used against her: the Shmooze's headline while she's on the ballot)
+    const p = pos(), m = c.filed && c.filed.term === p.term && c.filed.paid ? c.filed.marks || [] : [];
+    if (m.length && p.stage !== "results") out.push({ day: pd, who: "kvetchman", text: RECORD[m[0]], paper: true });
     return out;
 });
 
-export const officeDebug = { OF, C, isMayor, decreeNow, scandalCheck, remove, desk, duty, week };
+const RECORD = {
+    warrant: "CANDIDATE LULU: WANTED BY POLICE, ALSO WANTED BY VOTERS? We asked. The police said yes. The voters said \"maybe\".",
+    convicted: "FRESH FROM COURTROOM 2B, LULU RUNS FOR MAYOR. \"I've seen the inside of the system,\" she says. Literally.",
+    judge: "A JUDGE FOR MAYOR? Lulu keeps the robe AND the ballot. The robe is not pleased.",
+    fraud: "THE CAT VOTE: Lulu's campaign caught 'helping' democracy. She says it was enthusiasm.",
+    removed: "SHE'S BAAACK: the mayor the council removed is running again. Her poster says \"SECOND CHANCES\". Ours says \"REALLY?\"",
+};
+export const officeDebug = { OF, C: () => C(), isMayor, decreeNow, scandalCheck, remove, desk, duty, week };

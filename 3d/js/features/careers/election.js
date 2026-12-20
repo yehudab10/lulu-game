@@ -31,6 +31,8 @@ import * as V from "./vote.js";
 import { SLATE, SLOGANS, ENDORSERS, HER } from "./roles/mayor.js";
 import { ROLES } from "./roles/index.js";
 import { S, K, now, live, hire, quit, startShift, blocked, why } from "./engine.js";
+import { record } from "./govern.js";
+import { onBallot, onNpc, atCount } from "./crooked.js";
 
 export const EL = {
     /** Test knobs: pos { di, hour } pins the world date · holy(di) · rung · played · convDays · warrant · facts · endorse ·
@@ -97,17 +99,21 @@ export function endorsements() {
 export function effort(c = C()) { return V.cleanEffort({ sigs: c.sigs.length, canvass: c.canvass.length, posters: c.posters, rally: c.rally ? c.rally.q : 0, debate: c.debate && !c.debate.cut ? c.debate.q : 0 }); }
 /** The candidates on her town's ballot in term `term` (the NPCs + her, if she's on it). */
 export function ballot(term, town, c = C()) {
-    const list = (SLATE[town] || []).map(n => ({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }));
+    const list = (SLATE[town] || []).map(n => onNpc({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }, town, term));      // (crooked.js: a cheater's block, a smear, an exposé)
     if (c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town) {
         const en = endorsements();
+        const rec = c.office && c.office.town === town ? record(town) : { endorse: 0, against: 0 };      // (running again as mayor: her policy is her record)
         list.push({ id: HER, name: "Lulu", short: "Lulu", kind: "player", color: "#1565C0", slogan: SLOGANS[c.filed.slogan] || SLOGANS[0], filedAt: c.filed.at, effort: effort(c), facts: facts(), rung: rung(),
-            endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length, scandals: 0 });
+            endorse: en.filter(e => e.yes === true).length + rec.endorse, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length) + rec.against, scandals: 0, marks: (c.filed.marks || []).slice() });
+        onBallot(list[list.length - 1], town, term);      // (crooked.js: what she bought — unless it was found)
     }
     return list;
 }
 /** THE COUNT for term `term` in `town` → the result record (saved). */
 export function count(term, town) {
-    const c = C(), cands = ballot(term, town, c);
+    const c = C();
+    try { atCount(town, term); } catch (e) { console.error("[careers] count", e); }      // (crooked.js: found out? a forged sheet = off the ballot)
+    const cands = ballot(term, town, c);
     const votes = {};
     if (c.ballot && c.ballot.term === term && cands.some(x => x.id === c.ballot.cand)) votes[c.ballot.cand] = 1;
     const seed = V.seedOf(`${town}:${term}`);
@@ -140,10 +146,11 @@ export function sync() {
         const lapsed = !(c.filed && c.filed.paid) && (c.term !== p.term || p.stage !== "filing");
         if (counted || lapsed) {
             if (s.shift && s.shift.role === "candidate") return;           // (a round in progress finishes first)
-            quit("candidate");
+            EL.syncQuit = true;
+            try { quit("candidate"); } finally { EL.syncQuit = false; }
             delete S().past.candidate;                                     // (running again is never "coming back one rank lower")
             log("off", { why: counted ? "counted" : "lapsed" });
-            if (lapsed && !quiet()) H.toast("🗳️ Filing closed without your petition. Next term, maybe.", "", { key: "careers" });
+            if (lapsed && !quiet() && !(c.crook && c.crook.found === "sheet")) H.toast("🗳️ Filing closed without your petition. Next term, maybe.", "", { key: "careers" });
         }
     }
     // 3. a new term: the campaign's counters start again (the filing stays with the term it was for)
@@ -189,7 +196,7 @@ on("careers:call", e => {
     const c = C(), rec = S().roles.candidate, door = e.door || `x:${e.pick | 0}`;
     if (!rec) return;
     if (rec.rank < 2) {
-        const yes = e.q === "well" || (e.q === "okay" && V.rng((e.pick ^ 0x9e3779b9) >>> 0)() < 0.5);
+        const yes = EL.force.signs != null ? (EL.force.signs && e.q !== "bad") : V.signs(e.q, rung(), V.rng((e.pick ^ 0x9e3779b9) >>> 0)());      // (a nobody's door says yes less often: the world, not a gate)
         if (yes && !c.sigs.includes(door)) { c.sigs.push(door); EL.stats.sigs++; }
         log("sign", { door, yes, n: c.sigs.length });
         if (!quiet()) H.toast(yes ? `📝 Signed! ${c.sigs.length}/${sigsNeed()}` : "📝 No signature at that door.", yes ? "gold" : "", { key: "careers:radio" });
@@ -207,20 +214,16 @@ on("careers:call", e => {
 const WHY = {
     closed: p => `Filing's closed this term. It opens again on ${dayName(p, 1)}, the first day of the next one.`,
     already: () => "You're already on the ballot, dear.",
-    limit: () => "Two terms in a row. The rules say sit one out. Run again after that.",
-    judge: () => "A judge can't run for mayor. Hang up the robe first.",
+    limit: () => "Two terms in a row. The town charter says sit one out. Run again after that.",
     full: () => "The ballot's full. Six names. Try next term.",
-    warrant: () => "There's a warrant on your name. Candidates can't have warrants. It's a whole rule.",
-    convicted: () => "A conviction this week? Wait a week. Voters forget fast. The form doesn't.",
-    rung: () => "Nobody knows you yet, dear. Be a bit of a Somebody in town first.",
-    days: () => `You need ${V.FILE.days} days around town first. You've got ${played()}.`,
     sigs: () => `${C().sigs.length} of ${sigsNeed()} signatures. Keep knocking.`,
     poor: () => `That's ${V.FILE.fee.toLocaleString()} 💰. You don't have it yet.`,
 };
 /** The filing's facts for vote.js › canFile. */
 function fileFacts(town, p = pos()) {
     const c = C(), s = S();
-    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && (c.past.term === p.term || (c.past.inRow >= 9 && c.past.term === p.term - 1)) ? { term: p.term, inRow: c.past.inRow } : null, term: p.term,      // (inRow 9 = removed: the next term's filing is closed to her too)
+    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && c.past.term === p.term ? { term: p.term, inRow: c.past.inRow } : null, term: p.term,
+        removed: !!(c.past && c.past.removed && c.past.term >= p.term - 1),
         judge: !!s.roles.judge, rung: rung(), played: played(), convictedDays: convDays(), warrant: warrant(), coins: coins(), sigs: c.sigs.length, sigsNeed: sigsNeed(), count: (SLATE[town] || []).length, local: true };
 }
 export const filedHere = (town, p = pos(), c = C()) => !!(c.filed && c.filed.paid && c.filed.term === p.term && c.filed.town === town);
@@ -291,7 +294,7 @@ async function petitionDesk(rt, nm, o, town, p) {
     const sl = await pickSlogan(rt, nm, o, p);
     if (sl == null) return true;
     if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { await rt.say(nm, WHY.poor(p), o); return true; }
-    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true };
+    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true, marks: V.marks(fileFacts(town, p)) };
     const rec = S().roles.candidate; if (rec) { rec.rank = 2; rec.rankAt = now(); }
     EL.stats.filed++;
     saveSoon();
@@ -299,7 +302,7 @@ async function petitionDesk(rt, nm, o, town, p) {
     emit("careers:election", { phase: "filed", town, slogan: sl });
     try { if (who(rt)) who(rt).p.act("swing"); } catch (e) { /* */ }
     stampTimes(rt, 3);
-    await rt.say(nm, `*STAMP.* *STAMP.* *STAMP.* In triplicate. "${SLOGANS[sl]}" — you're on the ballot. The campaign starts ${dayName(p, p.fileEnd + 1)}.`, o);
+    await rt.say(nm, `*STAMP.* *STAMP.* *STAMP.* In triplicate. "${SLOGANS[sl]}" — you're on the ballot. The campaign starts ${dayName(p, p.fileEnd + 1)}.${c.filed.marks.length ? " The Shmooze will have a field day, mind you." : ""}`, o);
     return true;
 }
 const who = rt => (rt && rt.byId && (rt.byId.clerk_permits || rt.byId["clerk_permits"])) || null;
@@ -458,7 +461,7 @@ JOB_EXTRAS.unshift({ id: "election", html: cardHtml, bind: cardBind });
 on("careers:role", e => {
     if (!e || !on_() || e.how !== "quit") return;
     const c = C(), p = pos();
-    if (e.role === "candidate" && c.filed && c.filed.term === p.term) { c.filed = null; saveSoon(); log("dropOut", {}); emit("careers:election", { phase: "dropOut" }); }
+    if (e.role === "candidate" && !EL.syncQuit && c.filed && c.filed.term === p.term) { c.filed = null; saveSoon(); log("dropOut", {}); emit("careers:election", { phase: "dropOut" }); }
 });
 
 export const electionDebug = { EL, pos, sync, count, ballot, effort, facts, endorsements, vote, holy, cardState, fileFacts, offer, V, SLOGANS };
