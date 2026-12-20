@@ -37,7 +37,8 @@ import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
 import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders } from "./crowd.js";
-import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
+import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot, addInside } from "./house.js";
+import { whoOf } from "./who.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
 import { SURNAMES, FIRST, KINDS, PEOPLE_MODELS, KNOCK, LOCKED, UNLOCKED, TOWN_CFG, CHARGE, CHARGE_EXTRA, CALL_MSG, COURT_DIALOGUE, COURT_DEFENSE } from "./data.js";
@@ -630,6 +631,14 @@ ctx.homes = {
     householdAt(x, z, r = 6) { let b = null, bd = r; for (const h of HS.homes) { const d = Math.hypot(h.ap.x - x, h.ap.z - z); if (d < bd) { bd = d; b = h; } } return b ? ctx.homes.household(b.key) : null; },
     /** Does a family live behind door `id` right now? (false: claimed / moved out / not a door of this town) */
     livedIn: id => { const h = HS.byId.get(id); return !!h && lived(h); },
+    /** 🧩 THE PLACEMENT SERVICE (roadmap 71 — ci/insides for ci/secrets): fn(H) runs in every house's build, after the furniture,
+     *  before the residents. H: { key, type, mode, rooms, D, wall, home: { name, cast, names, traits, who }, rng(tag),
+     *  spot({ w, d, room, against, clear, tag, view }) → { x, z, ry, room, w, d } | null (reserved; the lane + the gaps kept),
+     *  add(obj, at, { solid, view }), look({ id, at, label, r, action(H), enabled(H) }) (a ✋, ids "sx_…"), bubble(text, who),
+     *  noise(r), seen() }. → unregister(). Seeded by the door + tag: the same on every visit and every screen. */
+    addInside: (id, fn) => addInside(id, fn),
+    /** 👪 Who lives behind door `id` (pure — homes/who.js): { stage, trade, money, hobby, state, ages, teen, label } | null. */
+    who(id) { const h = HS.byId.get(id); if (!h) return null; identity(h); return whoOf(h, houseType(h)); },
     /** What kind of house door `id` is inside (ci/housetypes — types.js): { id: "bubbe" | "starter" | "bigfamily" | "basement" |
      *  "newbuild" | "twofamily" | "classic", label } | null. The same for every run and every player. */
     typeOf(id) { const h = HS.byId.get(id); if (!h) return null; const t = houseType(h); return { id: t, label: HOUSE_TYPES[t].label }; },

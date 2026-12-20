@@ -111,6 +111,9 @@ function headOf(q, out) {
     const P = personOf(q), o = objOf(q);
     const h = (P && P.limbs && P.limbs.Head) || null;
     if (h) { h.getWorldPosition(out); out.y += 0.08 * (o ? o.scale.y || 1 : 1); return out; }
+    // (through the figure's own transform: a person lying back on the grass or tipped in a chair has his head where his
+    //  body puts it — not 1.55 m straight over his feet, where the two-shot used to aim: careers' fainted uncle)
+    if (o.rotation && (Math.abs(o.rotation.x) > 0.05 || Math.abs(o.rotation.z) > 0.05)) { o.updateWorldMatrix(true, false); return o.localToWorld(out.set(0, 1.55, 0)); }
     o.getWorldPosition(out); out.y += 1.55 * (o.scale.y || 1);
     return out;
 }

@@ -50,8 +50,9 @@ module.exports = {
     const leave = async () => {
       for (let k = 0; k < 20 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); }
       await g(`(window.__interiors.room.leave(), true)`);
-      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { await t.tap(0); await t.frames(3); }
-      await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
+      // (the precinct may play its comedic sneak-out on the way out: tap through it; a loaded machine is slow)
+      for (let i = 0; i < 120 && await st() !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(5); }
+      await t.until(`__lulu3d.state === "footRun"`, "back out", 60000);
     };
     const led0 = await g(`${D}.ledger().coins`);
     // (for a picture: Lulu a couple of metres from him, toward the middle of the room — the room's camera follows her)

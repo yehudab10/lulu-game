@@ -2186,6 +2186,41 @@ mail / 🥘 a kugel dish / 🎁 mishloach manos on Purim (a beacon over the othe
 Phones: nothing loads at the door beyond what the house already loaded; a scene adds ≤ 3 rigs + 1–3 prop draw calls inside the house
 and nothing in the street (porch wave-ins reuse the crowd's own figures + bubbles). Test `homelife`.
 
+**🧭 Room to walk (homes — `layout.js`, roadmap 71 c; ci/insides, the owner 2026-12-20: "too many things can be too close
+together in a house"):** ONE placement pass for everything that stands on a house's floor — the furniture, the type's own
+solid pieces (`types.js` dress `api.solid` / `api.put`), what another feature puts in (the placement service below) — and
+the ✋ spots. **The lane:** a band through every doorway at the doorways' height (`LANE` z 0.25–1.15, inside every doorway's
+gap) + the strip from the front door down to it: nothing solid stands in it (the Shabbos table stands back far enough that
+a guest on a front chair clears it, the kitchen table in front of it where the room is deep enough — else the little
+two-seat table), and people who stand still (stage.js `clearSpot`) stand out of it. **The gap (`GAP`):** two big pieces are
+one GROUP (the kitchen run, the table + the big family's extension) or ≥ 0.7 m apart (she fits through); a small piece (a
+lamp, a plant) keeps 0.12 m; pieces in two rooms with a wall between don't count; nothing tall in front of a window;
+nothing in a doorway's clear zone (interiors/clear.js) or through a wall. **The furniture is data** (`FURNISH[room type]`:
+each piece's footprint, view, group and its wanted spots best first — `at(room, F)`, F = the room's frame + the pieces
+already placed); a piece that doesn't fit slides along its wall (z first), then into the room, then tries its next spot,
+then is left out (`layout.dropped`); a must-have piece (the couch, the counter run, the table, the bunk bed) that can't
+fit stands where it was asked and says so (`layout.forced` — the test fails on it). house.js builds each piece where the
+pass put it (`V.at[name]` / `V.at["room:name"]` — stage.js `anchors()`, the safes' peeks + looks, `surf` and the usables
+all read the REAL places, facing included: a toy box on the front wall faces into the room). **✋ spots:** at the end of
+the build `spread()` moves any fixed ✋ that is on no free floor (inside a piece) or under `GAP.hot` (0.7 m) from another to
+the nearest free floor ≥ 0.7 m from all of them (≤ 2.6 m away; its reach grows by the move) — the grabs give way first,
+the door + the windows last; a table's chairs are a ✋ every other chair. The two extra pickups (features/houseitems) go
+on two different surfaces. Pure: the same door → the same pieces + ✋ in the same places (every visit, every screen; only
+the house's own dice). Test `insides` (every type × 4 doors × both towns: the gaps measured on the room's real colliders,
+the lane, nothing outside its room, ✋ ≥ 0.7 m + none in a piece, a 0.9 m-wide body walks from the door into every room,
+every ✋ reachable, nobody standing in a wall / furniture, the same house twice; `INSIDES_PERFONLY=1` prints the living
+room's draw calls + triangles for before / after numbers).
+
+**🧩 The placement service (`ctx.homes.addInside(id, fn)` — for features/secrets, roadmap 71 e–f):** another feature puts its
+things into houses ONLY through this. `fn(H)` runs in every regular house's build (not a family's / a special household's)
+after the furniture + the type's dressing, before the residents. `H`: { key, type, mode, rooms, D, wall, home: { name,
+cast, names, traits, who }, rng(tag) (seeded by door + feature + tag), spot({ w, d, room ("any" | a type | [types]),
+against ("wall" | "floor" | "any"), clear (m of walkable floor kept in front), tag }) → { x, z, ry, room, w, d } | null —
+RESERVED through the same pass (the lane, the gaps, the windows), add(obj, at, { solid, view }) (owned + disposed with
+the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) }) (a ✋ — ids `sx_…`, spread with the
+rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
+stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
+
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),
 `props.js` (every decoration built from primitives: a `Kit` merges boxes / balls / cylinders into ONE vertex-coloured mesh per material

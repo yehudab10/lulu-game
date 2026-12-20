@@ -320,11 +320,14 @@ export function build(rt, V, api) {
     const room = t => V.rooms.find(r => r.type === t);
     const bz = -D / 2;
     // where a peek could be in this house
+    // (a piece can stand on any wall now — homes/layout.js: "in front of it" follows the way it faces)
+    const fr = (p, d, sd = 0) => { const ry = p.ry || 0; return { x: p.x + Math.sin(ry) * d + Math.cos(ry) * sd, z: p.z + Math.cos(ry) * d - Math.sin(ry) * sd }; };
     const places = {};
     if (room("dining")) places.picture = { x: room("dining").cx - 1.2, z: bz + 0.75, safe: { x: room("dining").cx - 1.2, y: 1.45, z: bz + 0.12, ry: 0 } };
-    if (surf.souvenir) places.bookcase = { x: surf.souvenir.x, z: surf.souvenir.z + 0.15, safe: { x: surf.souvenir.x - 0.2, y: 0.95, z: bz + 0.28, ry: 0 } };
+    if (surf.souvenir) { const s0 = surf.souvenir, b = s0.at ? Object.assign({ ry: s0.ry }, s0.at) : { x: s0.x, z: bz + 0.21, ry: 0 }, pk = fr(s0, 0.15), sa = fr(b, 0.07, -0.2);
+        places.bookcase = { x: pk.x, z: pk.z, safe: { x: sa.x, y: 0.95, z: sa.z, ry: b.ry || 0 } }; }
     if (surf.sink) places.sink = { x: surf.sink.x, z: surf.sink.z + 0.75, safe: { x: surf.sink.x, y: 0.22, z: surf.sink.z + 0.05, ry: 0 } };
-    if (surf.toybox) places.toybox = { x: surf.toybox.x, z: surf.toybox.z + 0.65, safe: { x: surf.toybox.x, y: 0.62, z: surf.toybox.z, ry: 0 } };
+    if (surf.toybox) { const pk = fr(surf.toybox, 0.65); places.toybox = { x: pk.x, z: pk.z, safe: { x: surf.toybox.x, y: 0.62, z: surf.toybox.z, ry: surf.toybox.ry || 0 } }; }
     if (surf.fridge && (home.cast || []).includes("bubbe")) places.freezer = { x: surf.fridge.x - 0.1, z: surf.fridge.z + 0.1, safe: { x: surf.fridge.x, y: 1.25, z: bz + 0.55, ry: 0 } };
     const pk = Object.keys(places);
     if (!pk.length) return;
@@ -335,7 +338,7 @@ export function build(rt, V, api) {
     const looks = {};
     if (surf.fridge) looks.fridge = { x: surf.fridge.x - 0.55, z: surf.fridge.z + 0.3 };
     if (V.phone) looks.phone = { x: V.phone.x + 0.35, z: V.phone.z + 0.15 };
-    if (surf.desk) looks.desk = { x: surf.desk.x - 0.55, z: surf.desk.z + 0.35 };
+    if (surf.desk) looks.desk = surf.desk.ry != null ? fr(surf.desk, 0.55, 0.35) : { x: surf.desk.x - 0.55, z: surf.desk.z + 0.35 };
     if (surf.counter) looks.mail = { x: surf.counter.x - 0.3, z: surf.counter.z + 0.8 };
     if (surf.dsouvenir || (surf.souvenir && where !== "bookcase")) { const s = surf.dsouvenir || surf.souvenir; looks.album = { x: s.x - 0.6, z: s.z + 0.2 }; }
     if (room("dining") && where !== "picture") looks.photo = { x: room("dining").cx - 1.2, z: bz + 0.75 };
