@@ -1343,6 +1343,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]). 🥯 Bagel Drop + 🎡 the Wheel of Kugel: personal (each screen draws its own board / turns its own wheel; 0 messages — her result is her own; others see her at it).
 | farm 🐐 | **the world's** (the place + the herd); her pen personal, shown | Behind its switch (`?farm=1`). The place is a fixed lap metre; the herd is a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `herd.js › herdClock`): every friend sees the same animals in the same places, nothing sent. Petting / feeding / her pen / the eggs / Yankel's talk are her own; friends near her see her gesture (useit's pose), the animal answer and her pen's animals through one small `farm` event (`ctx.mp.event`; the public relay only — in a 🎉 party's own room the herd still matches, the pats aren't relayed). Never in Dina's mode. |
+| campus 🍊 | **the world's** (the place, its people, the food truck) | Behind its switch (`?campus=0`). The place is a fixed lap metre; the staff on its walks are a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `life.js › clockS`): every friend sees the same people in the same places, nothing sent. Rafi's line is said to her alone. Never in Dina's mode. |
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -5364,6 +5365,41 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
 - Tests: `farmrules` · `farm` (`FARM_SHOTS=1` [+ `FARM_UPRIGHT=1`, `FARM_TIER=low`] → `3d/docs/qa/farm-*.png`) · `farmmp`.
 
 **HER PEN IS THERE WHEN SHE ISN'T (2026-12-13, the owner: "Do the server changes"):** `pens.js` tells the relay what is in her pen (`rules.js › toRow`: kind, picked-name index, the day — no free text; `POST /farm/pen`, on a change and once a real day she visits) and asks who else keeps one (`POST /farm/pens` → ≤ 6, friends first; cached 5 min; `server/farmpens.mjs` is the coordinator's). `live.js › syncNeighbours` draws them in the SIX NEIGHBOURS' PENS along the back lane (`data.js › NEIGH`, yards `nb0…nb5`, built in `build.js › neighbours`; 3 on LOW) on the herd engine, grown by the VIEWER's day, with "<username>'s pen" painted on the board (`nbBoard`); an empty pen has bare planks. A player who is at the farm live is never drawn twice (her animals are in the big pen). Looking + petting only — no coins, no eggs. NO ANSWER (offline, 404, 5xx, the kill switch, no account) = exactly the farm before. Tests: `farmrules` (row rules, the cap K), `farm` › neighbours (no answer ×4, the cap, looking only), `farmmp` › AWAY (two players against the local relay). Pictures `3d/docs/qa/farm-pens-*.png`.
+
+## Kumquat Park (`features/campus/`, roadmap 72 B, `ci/kumquat`)
+
+🍊 The phone maker's campus at its own exit (the owner, 2026-12-20: "…the Apple parody company be somewhere… a huge
+place with things") — `ctx.campus`, behind `data.js › SWITCH` (`?campus=0` / `?campus=1`; tests `&enable=campus`).
+The plan: `3d/docs/next/ci-kumquat.md`. Kumquat is `features/phonestore`'s parody phone maker: its own name and look,
+never a real company's mark, building shape or product.
+
+- **The place** (`data.js` layout, `build.js`): the farm / `places/roadside.js` pattern — `addPlace` at lap metre `LAP_M`
+  = 2,745 (right side; the one straight free stretch between the Lookout's lake (ends 2,480) and Midwood's exit boards
+  (2,880 / 3,110) — measured from the live `world.reserved` list and the road's heading), `world.reserve` (s ±122,
+  d 7.5 … 210), `paved` (the visitor lot = 2: she drives + parks; the whole park = 1: grounds she walks) and
+  `foot.bounds.free` (past the highway's fence at 52 m; the park goes 200 m out). ONE model built once and cloned per lap
+  copy: `CampusStatic` (vertex-coloured, flat: the ground, the buildings' solid parts, trees, benches, lamps, the sculpture),
+  `CampusGlass` (every pane + the lamp heads; a warm emissive × `atmos.night`, a quarter on Shabbos), `CampusSigns` (ONE
+  1024² canvas atlas — the monument, every fascia, the plots' frames; the kumquat drawn by `phonestore/art.js ›
+  drawKumquat`), `CampusTruck` + `CampusTruckSign` (shown at lunch). ≈ 15.6 k triangles, 3 draws (+2 at lunch). The same
+  build returns the colliders (circles round each wall, a big one down each wing's middle; `rail` = the lab's hedge).
+- **The layout** (model-local, +z toward the road): the lot (z 30 … 61) · the plaza + Rafi's booth · the visitor centre
+  (a glass box, left) · the keynote hall (a dome, right) · the lawn ("the Peel", the kumquat on its plinth in the
+  middle) · the Rind (four curved wings, `RING.wings`, gaps at the front, back and sides) · the atrium (a glass drum in
+  the back gap) · the cafeteria (the right gap) · the lab wing (the left gap, behind a hedge + a shut badge gate) · the
+  monument by the road · `PLOTS` (three pads + blank sign frames for ci/corporate: `ctx.campus.plots()` →
+  `{ id, x, z, w, d, door, company, claim(company), world() }`).
+- **Life** (`life.js`, way (a), 0 messages): 22 staff + 3 on scooters on five routes (the spine lot → atrium, the ring
+  walk, the cafeteria ⇄ the atrium, the plaza), each a pure function of the shared clock (`clockS`: the world clock online,
+  a party's clock, else hers) — the same people in the same places on every screen; how many show = `busyAt(worldHour())`
+  (the morning in, lunch, the evening out; none at night or on Shabbos / Yom Tov — `storefronts/hours.js › holyNow`).
+  homes' instanced `Rig` (two body types; LOW one, ≤ 10 people). Rafi at the booth (`spawnPerson`): turns to her within
+  14 m and says one line within 7 m (`sayAt` — a bubble, never a pop-up; ≤ one each 40 s); `campus:guard`. Built within
+  260 m of a copy, dropped past 320 m.
+- **Next** (the plan's landings 2 + 3): the rooms on the interiors engine (visitor centre + flagship store through
+  `ctx.phonestore`'s own cards, the atrium, the cafeteria, the keynote hall on the world clock, the lab), then jobs through
+  `ci/corporate`'s `ctx.corp`, the badge, the lab and the leak (golden rules 14 + 5 › Corruption may pay).
+- Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`).
 
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
 
