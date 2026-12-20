@@ -31,6 +31,7 @@ import { wireDoors, DOORS, parkOpen, doorsDebug } from "./doors.js";
 import { showAt, keyClock, KEY } from "./keynote.js";
 import { wireLab, labApi, labDebug, LAB_ROOM } from "./lab.js";
 import { KUMQUAT, corpReady } from "./corp.js";
+import { WORK, addWorkRows } from "./work.js";
 
 const MODEL = "campus_kumquat";
 const AT = [];
