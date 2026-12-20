@@ -131,7 +131,8 @@ const shabbosNow = () => {
 const abroad = () => (K.force.abroad != null ? !!K.force.abroad : !!(ctx.region && ctx.region.abroad));
 const chasing = () => (K.force.chase != null ? !!K.force.chase : !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)));
 export function env() {
-    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown(),
+    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown() || !!(K.placeOk && K.placeOk()),      // (K.placeOk: a workplace off the town grid counts — features/corporate's companies on the highway, Kumquat Park)
+       
         busy: !!(ctx.hustle && ctx.hustle.job) || !!(ctx.earnShifts && ctx.earnShifts.cur) };
 }
 /** The one plain line for a reason key. */

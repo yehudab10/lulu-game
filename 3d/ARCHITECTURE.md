@@ -3044,6 +3044,13 @@ its door shut to a chase (another player's property). Events `storefronts:refuge
 stat `refugeHid`. Multiplayer: friends see her at the door + the chasing cop (crime/show.js); the owner is her scene. Test
 `storefrontrefuge`.
 
+**🔔 After hours (ci/freedom — `storefronts/afterhours.js`).** A CLOSED shop (never on Shabbos / Yom Tov: `holyNow()` → the old sign
+only): the first ✋ is the sign + the rattle as before; the label turns "🔔 KNOCK — <shop>"; a second ✋ knocks (three raps, the
+rattle) and the owner upstairs answers from the window (a bubble above the door): `opens(front)` = today's mood (`seed("knock|id|
+date") < KNOCK.soft`) → "Fine, FINE… {fee} for the trouble" and "💸 COME IN — 10" (a third ✋ within `KNOCK.window` s pays
+`KNOCK.fee` → `enter(front, { after: true })`), or "WE'RE CLOSED!". Events `storefronts:knock` {id, ev: open · no · in}; stat
+`afterHours`. Test `storefrontrefuge` (section 5).
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck
@@ -6047,6 +6054,10 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   or careers' `BRIBERY`) through `ctx.law.addWarrant`, react's crooked deed, `n.caughtAt` (the Shmooze's page one). THE COUP
   (`coup_file`, rung 4, `play: "coup"`): no coins; `CROOK.coup.odds` (seeded; `CF.force.coup`) → rank 5 now, else strike 3
   (walked out) + the rep. `corporaterules` runs 20,000 takes (greedy → a loss; careful → "some").
+- **Hooks for siblings**: `careers:contract` (ci/careers-mayor's event) → `links.contract`; `ctx.corp.contractor(town)` → { co,
+  name } for the mayor's lines; `corp:promote { co, rung }` on a rung up (ci/kumquat moves her desk); a company row's `at()` → she
+  is at its own place off the town grid (Kumquat Park on the highway) — read through careers' ONE hook `K.placeOk` in
+  `engine.js › env()` (`town` = in a town OR at her company's place), set by corporate.
 - **Not yet**: two players in one company seeing each other's work on the board (today: the same seeded board + her own
   picks), a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.

@@ -426,6 +426,12 @@ function boardSay(co) {
 }
 
 LINKS.bind({ live, job, effect, books, save: () => SAVE, now });
+// a company's own place off the town grid (row.at() → she's there: Kumquat Park on the highway) counts as "in town" for a shift
+CK.placeOk = () => { const co = jobCo(), row = co && COMPANIES[co]; try { return !!(row && typeof row.at === "function" && row.at()); } catch (e) { return false; } };
+// the mayor's road contracts (ci/careers-mayor's event: careers:contract { town, by, kind, kick, crooked }) → Feldstein's books
+on("careers:contract", e => { try { if (live() && e) LINKS.contract(e); } catch (er) { console.error("[corporate] contract", er); } });
+// a rung up in the office job → corp:promote { co, rung } (ci/kumquat moves her desk)
+on("careers:role", e => { if (e && e.role === "corp" && e.how === "promoted" && jobCo()) emit("corp:promote", { co: jobCo(), rung: e.rank }); });
 
 // ── ctx.corp (the contract ci/kumquat builds on: plan §2) ──
 ctx.corp = {
@@ -434,6 +440,8 @@ ctx.corp = {
     books, history, job, effect, crooked, addWork, workDone, morale,
     /** 🏛️ the mayor's road contracts → Feldstein Paving (ci/careers-mayor's one call; links.js). */
     contract: LINKS.contract,
+    /** Who gets a town's road contracts (read by ci/careers-mayor's lines, guarded). */
+    contractor: town => (COMPANIES.paving ? { co: "paving", name: COMPANIES.paving.name } : null),
     /** Open a company's front desk (hiring / my job / the agency's rows) from ANY room's ✋ — a campus lobby too. */
     desk: (rt, co) => { CUR.co = COMPANIES[co] ? co : CUR.co; return frontDesk(rt); },
     enter: enterOffice,
