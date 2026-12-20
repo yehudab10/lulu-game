@@ -122,7 +122,7 @@ INDOOR.corp = async function corpShift(rt, r, o) {
     K.indoor = true; rt.lock = true;
     const dice = R.h01;
     try {
-        while (sh.i < sh.calls.length && !rt.disposed) {
+        while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {      // (fired mid-shift — a crooked pick found — ends it)
             const def = CORP.calls.find(x => x.id === sh.calls[sh.i].id);
             if (!def) { pushResult("okay"); continue; }
             WK.beat = def.kind;
@@ -162,7 +162,12 @@ INDOOR.corp = async function corpShift(rt, r, o) {
             if (ctx.corp) {
                 if (opt.fx) ctx.corp.effect(co, opt.fx, def.id);
                 if (opt.also && opt.also.co && opt.also.fx) ctx.corp.effect(opt.also.co, opt.also.fx, `${co}:${def.id}`);      // (the link: another company's books move too — the insurer decides the agency's claims)
-                if (opt.crook) { WK.stats.crooked++; const res = ctx.corp.crooked(co, opt.crook, { rt, o }); if (res && res.caught && !f) await rt.say(row.boss, res.line, o); }
+                if (opt.crook) {
+                    WK.stats.crooked++;
+                    const res = ctx.corp.crooked(co, opt.crook, { rt, o });
+                    if (res && res.line && !f) await rt.say(res.coup ? (res.won ? "📰 The board" : row.boss) : res.who || row.boss, res.line, o);
+                    if (res && res.coup && !res.won) { pushResult(opt.q); break; }          // (walked out: the shift is over)
+                }
                 ctx.corp.workDone(co, def.id, opt.q);
             }
             pushResult(opt.q); WK.stats.done++;

@@ -10,7 +10,7 @@
 export const ID = "corporate";
 /** The switches: on (the feature) · aba (the agency + its rooms) · ladder (the office job on the careers engine) ·
  *  more (the Kugelman Building's three companies) · crook (corruption's plays). `?corporate=0|1` for a page; a test page only with `&enable=…corporate…`. */
-export const SWITCH = { on: true, aba: true, ladder: true, more: true, crook: false };
+export const SWITCH = { on: true, aba: true, ladder: true, more: true, crook: true };
 
 export const DAY = 86400000;
 
@@ -77,10 +77,21 @@ export const ABA = { supSp: 1, supEvery: 7, notesMax: 6, payDay: 4 /* Thursday: 
 export const CROOK = {
     fade: 1, step: 0.05, max: 0.85, claw: 1.6, min: 60, window: 30,
     plays: {
-        pad: { pay: 25, heat: 2, base: 0.08, rep: -6, label: "a padded bill" },
-        cook: { pay: 40, heat: 3, base: 0.12, rep: -10, label: "the cooked books" },
-        kick: { pay: 60, heat: 4, base: 0.15, rep: -12, label: "a kickback" },
+        // found: who finds it out (FOUND below) · charge: law's charge on file when she's found (a hearing in 2B)
+        pad: { pay: 25, heat: 2, base: 0.08, rep: -6, label: "a padded bill", found: "colleague", charge: "BILLING FRAUD (PAPER)" },
+        cook: { pay: 40, heat: 3, base: 0.12, rep: -10, label: "the cooked books", found: "audit", charge: "BILLING FRAUD (PAPER)" },
+        kick: { pay: 60, heat: 4, base: 0.15, rep: -12, label: "a kickback", found: "bureau", charge: "BRIBERY" },
     },
+    /** Climbing by getting the boss fired (rung 4, the boss's own padded file): no coins — a seeded chance she's CEO by
+     *  tomorrow's paper, else SHE'S the one walked out (fired + the company's name in the Shmooze). */
+    coup: { odds: 0.4, rep: -6 },
+};
+/** Who finds it out, and what they say (a person says it: golden rule 14). {co} = the company's short name. */
+export const FOUND = {
+    colleague: { who: "a colleague", line: "I'm sorry. I couldn't sign it. Forty-five isn't forty-one. I told the auditor. I had to." },
+    audit: { who: "the auditor", line: "Binder four. March. The numbers were very pretty. Too pretty. Pens down, please." },
+    bureau: { who: "the Bureau of Beeps", line: "The Bureau. We followed the envelope. Envelopes are easy to follow. They have addresses." },
+    shmooze: { who: "Yenta, the Shmooze", line: "Front page tomorrow: '{co} — WHAT ARE THEY BILLING?' Any comment? No? I'll write 'no comment'." },
 };
 
 /** Words (3d/docs/words.md: short, plain, kind — the people keep their voices). */

@@ -5815,6 +5815,32 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   SUPERVISION (Dr. Lowenthal's ✋, once a real week, seated across the meeting table, two picks) → `ctx.careers.addSp(role, 1)`.
 - **Rule 14** in the office: the file on the boss's desk (its numbers are the live books; the boss, if he's in, says so —
   staff who read it twice take a strike), the big chair (anyone may sit; Shaindy through the glass has a view).
-- **Not yet** (plan §9): the higher rungs' corner office life, more companies (paving, insurance, holding) + City Hall / bank /
-  Shmooze / DA links, corruption ON (with its hearing), a shared world-wide company (a relay step).
+- **The higher rungs** (landing 2): an opt's `board` moves the case board's magnets (Tuesday's column) + stamps a mark; the
+  staff meeting / hiring move the office's mood today (`morale()`: −3 … +3 in `SAVE.n.mood` + `tried.mood`), said first by
+  whoever she talks to; at rung 5 the plate reads LULU · CEO and the boss's `dayAlt` puts him at the meeting room's head ("the
+  board": `ST.alt`); walking into the corner office while he's in → his bubble, once a visit (`HOOKS.tick`). A call with
+  `run(rt, api)` stages itself (any room: ci/kumquat) — api { co, row, say, choose, effect, crooked, force } → "well" | "okay" |
+  "bad" (anything else = Not now). `addWork` rows count from their rung up (`max` 9). The runner stops when the shift is
+  gone (fired mid-shift).
+- **More companies** (landing 3, `companies.js`, PURE): `MORE[id]` = { row, staff (a `crew()` of five: receptionist, a, b, c,
+  boss — `dayAlt` for the boss), board(week) → { title, note, rows }, boardLine, calls }. They live in the Kugelman Building:
+  storefronts' namer keeps the SECOND `office` front as `corporate2` (`CORP.midwood.tower` sign); `index.js › claimTower`
+  claims it (no walk-in: `pickFloor` asks which floor through core/dialog — `TOWER.floors`), pins `midwood:corp_tower`. The
+  room is dressed by `CUR.co` (`room.js › markOf`: a drawn mark a company — star / umbrella / building / cone / a monogram).
+  A call's `staff` borrows that floor's person by id; an opt's `also` { co, fx } moves ANOTHER company's books (Nebech's claims
+  desk → Gold Star's income). Rank-up lines follow her company (`CORP.L.promoted` wrapped in index.js). `SWITCH.more`.
+- **Links** (`links.js`): City Hall's Permits window (`addWindowHook("permits", permits, 3, offer)` — rung ≥ 3, once a real week
+  a company: `PERMIT[co]`, three picks → `owes` / rep); react's `CHAT_EXTRA` (`chatFor`: a line a week about her company by its
+  rep; page one the week she was found out); `ctx.corp.contract({ town, by, kind, kick, crooked })` → Feldstein's books + a
+  `kicked` flag (ci/careers-mayor's one call, guarded on their side). Test knobs `LK.force` { pick, again }.
+- **Corruption** (landing 4; `SWITCH.crook`): a crooked opt (`crook: "pad" | "cook" | "kick"`) is offered only inside its
+  real work; `crooked(co, play)` → `rules.take` (roll seeded by the take count + the day; `CF.force.roll`); not found = paid
+  through careers' `payCareer` (CAREER_DAY); found = `FOUND[play.found]`'s person says it, the clawback (never below 0), a
+  strike (pad 2, cook / kick 3 = fired), the play's charge (`BILLING FRAUD (PAPER)` registered on boot with its court lines,
+  or careers' `BRIBERY`) through `ctx.law.addWarrant`, react's crooked deed, `n.caughtAt` (the Shmooze's page one). THE COUP
+  (`coup_file`, rung 4, `play: "coup"`): no coins; `CROOK.coup.odds` (seeded; `CF.force.coup`) → rank 5 now, else strike 3
+  (walked out) + the rep. `corporaterules` runs 20,000 takes (greedy → a loss; careful → "some").
+- **Not yet**: two players in one company seeing each other's work on the board (today: the same seeded board + her own
+  picks), a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
+  money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
 

@@ -15,7 +15,7 @@ import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
-import { SWITCH, ID, COMPANIES, L, INTERVIEW, CROOK, LADDER, STAFF } from "./data.js";
+import { SWITCH, ID, COMPANIES, L, INTERVIEW, CROOK, LADDER, STAFF, FOUND } from "./data.js";
 import * as R from "./rules.js";
 import CORP from "./roles.js";
 import "./uniform.js";
@@ -97,6 +97,7 @@ export function job() {
 }
 /** A crooked pick through the ONE risk ledger (plan §5). → { paid, caught, claw, line } */
 export function crooked(co, play, o = {}) {
+    if (play === "coup") return coup(co);
     if (!SWITCH.crook || !CROOK.plays[play]) return { paid: 0, caught: false, claw: 0, line: "" };
     const n = SAVE.n.takes = (SAVE.n.takes | 0) + 1;
     const roll = CF.force.roll != null ? CF.force.roll : R.h01(`${co}:${play}:${n}:${dayNow()}`);
@@ -115,13 +116,48 @@ export function crooked(co, play, o = {}) {
         effect(co, { rep: P.rep }, "caught:" + play);
         try { strike("corp", play === "pad" ? 2 : 3, "crook"); } catch (e) { /* */ }
         if (ctx.react && ctx.react.did) try { ctx.react.did("corp:" + play, { crooked: 2 }, [], "shops"); } catch (e) { /* */ }
-        line = `${P.label.charAt(0).toUpperCase() + P.label.slice(1)}. The auditor found it. ${take} 💰 back, today. And we'll talk about your badge.`;
+        const F = FOUND[P.found] || FOUND.audit;
+        res.who = F.who; res.found = P.found;
+        line = `${F.line.replace(/\{co\}/g, COMPANIES[co] ? COMPANIES[co].short : "the company")} ${take} 💰 back, today.`;
+        if (P.charge && ctx.law && ctx.law.addWarrant) try { ctx.law.addWarrant([P.charge]); } catch (e) { /* */ }
+        SAVE.n.caughtAt = Math.floor(now() / 86400000); SAVE.tried.caughtco = co.replace(/[^a-z]/g, "").slice(0, 16);
         H.toast(`🔎 −${take} 💰`, "red", { key: "corp:take" });
         emit("corp:caught", { co, play, claw: take });
     }
     saveSoon(); log("crook", { co, play, caught: res.caught, paid: res.paid, claw: res.claw });
     return Object.assign(res, { line });
 }
+/** Climbing by getting the boss fired (rung 4: the boss's padded file to the board + the Shmooze). No coins: a seeded
+ *  chance she's CEO tomorrow, else she's the one walked out. → { coup: true, won, line } */
+function coup(co) {
+    if (!SWITCH.crook) return { paid: 0, caught: false, claw: 0, line: "" };
+    const rec = CS().roles.corp, row = COMPANIES[co];
+    if (!rec || jobCo() !== co) return { paid: 0, caught: false, claw: 0, line: "" };
+    const n = SAVE.n.coups = (SAVE.n.coups | 0) + 1;
+    const won = CF.force.coup != null ? !!CF.force.coup : R.h01(`${co}:coup:${n}:${dayNow()}`) < CROOK.coup.odds;
+    let line;
+    if (won) {
+        rec.rank = 5; rec.rankAt = now(); rec.sp = Math.max(rec.sp, RANKS[4].sp);
+        line = `The board read the file. ${row.boss} is "spending more time with his family". The big chair is yours. Don't spin.`;
+        emit("careers:role", { role: "corp", rank: 5, how: "promoted" });
+    } else {
+        try { strike("corp", 3, "coup"); } catch (e) { /* */ }
+        effect(co, { rep: CROOK.coup.rep }, "coup");
+        SAVE.job = "";
+        line = `${row.boss} read the Shmooze before the board did. "Your badge, please. And the good stapler."`;
+    }
+    SAVE.n.coupWon = (SAVE.n.coupWon | 0) + (won ? 1 : 0);
+    saveSoon(); log("coup", { co, won });
+    emit("corp:coup", { co, won });
+    return { paid: 0, caught: !won, claw: 0, line, coup: true, won };
+}
+// the charge her crooked paper can bring (law: its own court lines)
+on("boot", () => {
+    if (ctx.law && ctx.law.addCharge) ctx.law.addCharge({ key: "BILLING FRAUD", name: "BILLING FRAUD (PAPER)", weight: 2,
+        cop: ["Forty-five sessions? The notes say forty-one. You're coming with me.", "The auditor sends her regards. And a highlighter."],
+        lulu: ["It was a ROUNDING error!", "The tablet said forty-five! …The tablet said forty."],
+        defense: "Your Honour, my client was confused by form 22-B. Everyone is confused by form 22-B." });
+});
 export function workDone(co, id, q) {
     SAVE.n.work = (SAVE.n.work | 0) + 1;
     const def = (CALLS[co] || []).find(c => c.id === id);

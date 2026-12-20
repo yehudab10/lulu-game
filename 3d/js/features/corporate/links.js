@@ -65,6 +65,8 @@ const CHAT = {
 };
 export function chatFor(day) {
     if (!API || !API.live()) return [];
+    const S0 = API.save(), dNow = Math.floor(API.now() / 86400000);
+    if (S0.n.caughtAt && dNow - S0.n.caughtAt <= 7 && COMPANIES[S0.tried.caughtco]) { LK.stats.chat++; return [{ day: Math.max(0, day | 0), who: "kvetchman", text: `${COMPANIES[S0.tried.caughtco].short} — WHAT ARE THEY BILLING? Page one. My best headline since the pigeons.`, paper: true }]; }
     const j = API.job();
     if (!j) return [];
     const row = COMPANIES[j.co], b = API.books(j.co);
