@@ -60,7 +60,26 @@ module.exports = {
       await g(`(${VA}.debug.L().n = 5, true)`);
       const p = await g(`${VA}.podiumAt()`);
       await at(p.x, p.z); await t.frames(4);
-      t.check("5 a night: THAT'S ALL FOR TONIGHT", /ALL FOR TONIGHT/.test(await label() || "") && !(await g(`${VA}.bringCar()`)), await label());
+      // (ci/freedom: the cap speaks through the captain at the podium, not a sign)
+      t.check("5 a night: the podium says ASK THE CAPTAIN, no 6th car", /ASK THE CAPTAIN/.test(await label() || "") && !(await g(`${VA}.bringCar()`)), await label());
+      await g(`(${VA}.debug.podiumSpot.act(), true)`); await t.frames(3);
+      t.check("…and the captain says why (tonight's cars are all parked)", await t.L(`[...document.querySelectorAll(".fbub")].some(b => /covered tonight/.test(b.textContent))`));
+    });
+    // 🗝️ ci/freedom (golden rule 14): she drives the guest's car OFF — no magic, the captain calls it in
+    await step("drive off", async () => {
+      await g(`(${VA}.debug.L().n = 0, ${VA}.debug.VA.banned = 0, true)`);
+      const p = await g(`${VA}.podiumAt()`);
+      await at(p.x, p.z); await t.frames(4);
+      t.check("another guest's car", await g(`${VA}.bringCar()`));
+      t.check("…she takes the keys", await g(`${VA}.takeKeys()`));
+      await t.until(`__lulu3d.state === "playing"`, "driving the guest's car (2)", 8000);
+      const c0 = await coins();
+      await g(`(() => { const sp = ctx.town.spot("makolet") || ctx.town.spot("police"); ctx.car.place(sp.x + sp.nx * 6, sp.z + sp.nz * 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+      await t.frames(6);
+      t.check("drove it off: she's STILL driving the guest's car (nobody took the keys by magic)", (await g(`ctx.state`)) === "playing" && !(await g(`${VA}.job`)));
+      t.check("…the captain called it in (law's call-in: GRAND THEFT AUTO)", await g(`!!ctx.law.reported`));
+      t.check("…no pay for it", (await coins()) === c0);
+      t.check("…and the podium won't hand her keys tonight (the captain says so)", /Feldmans/.test(await g(`${VA}.bannedLine()`)));
     });
   },
 };

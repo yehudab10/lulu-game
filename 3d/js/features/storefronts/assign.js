@@ -4,7 +4,7 @@
 // after those the cycle of non-shops (FOR LEASE · COMING SOON · offices · closed for good). Midwood's east end of Avenue M
 // is kept as one long front for the bowling alley.
 import { ctx } from "../../core/ctx.js";
-import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE, ARCADE } from "./data.js";
+import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE, ARCADE, CORP } from "./data.js";
 
 const WEEK0 = Date.UTC(2026, 0, 4);
 /** The real week number (COMING SOON's sign changes each one). */
@@ -17,9 +17,26 @@ const PLAIN = {
 };
 const townOf = (id, row) => (row.list === "shops" ? "lakewood" : row.list ? "midwood" : null);
 
+// ── a front another feature will CLAIM shows that feature's sign, not the realtor's (features/careers' newsroom, herring
+//    shop, seminar room): asked for each FOR LEASE front as the town builds, so the name goes on the town's own sign band
+//    (the same atlas + mesh — no draw call of its own) and the front is kept for `tag` (reservedFor(tag); no FOR LEASE card,
+//    not leasable to playershops). Unclaimed fronts stay FOR LEASE.
+const CLAIM_SIGNS = [];
+/** fn({ town, list, x, z, i }, memo) → { tag, lines, style? } | null — memo is the town build's (one per build). */
+export function addClaimSign(fn) { if (typeof fn === "function") CLAIM_SIGNS.push(fn); }
+function claimSign(f, memo, r) {
+    for (const fn of CLAIM_SIGNS) {
+        let c = null;
+        try { c = fn(f, memo); } catch (e) { console.error("[storefronts] claim sign", e); }
+        if (c && c.tag && c.lines) return { lines: c.lines, state: "use", reserved: c.tag, style: c.style || r.style, small: true, claimSign: true };
+    }
+    return r;
+}
+
 /** The namer: ({ town, list, lines, x, z, i }, memo) → { lines, state, shop?, named?, reserved?, bowling? }. */
 export function nameFront(f, memo) {
-    const r = pickState(f, memo);
+    let r = pickState(f, memo);
+    if (r && r.state === "lease" && !r.reserved && CLAIM_SIGNS.length) r = claimSign(f, memo, r);
     // (fronts another feature will take: ci/carcare — the named Coney Island Ave shops + both Minivan Washes; ci/lanes — the
     //  bowling alley's Avenue M run. Their state stays as it is until that feature claims them.)
     // (only the NAMED car-care shops: the row's unnamed copies are ordinary fronts — FOR LEASE for player shops etc.)
@@ -68,6 +85,13 @@ function pickState(f, memo) {
     if (AR && AR.list === list && Math.hypot(f.x - AR.x, f.z - AR.z) < AR.r && !memo.arcade) {
         memo.arcade = true;
         return { lines: ctx.arcade ? AR.open : soonLines(), state: ctx.arcade ? "use" : "soon", reserved: "arcade", style: ctx.arcade ? { bg: "#14082B", fg: ["#FF4F9A", "#6FE3FF"] } : PLAIN.soon, small: true };
+    }
+    // (features/corporate, ci/corporate: Midwood's first "offices upstairs" front is Gold Star ABA's door — its own sign with ctx.corp on)
+    const CO = state === "office" ? CORP[town] : null;
+    if (CO && !memo.corp) {
+        memo.corp = true;
+        const on = !!(ctx.corp && ctx.corp.on);
+        return { lines: on ? CO.open : signs.office, state: on ? "use" : "office", reserved: "corporate", style: on ? CO.style : PLAIN.office, small: true };
     }
     return { lines: state === "soon" ? soonLines() : signs[state] || signs.lease, state, style: PLAIN[state] || PLAIN.lease, small: true };
 }

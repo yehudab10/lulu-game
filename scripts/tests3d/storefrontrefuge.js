@@ -1,0 +1,86 @@
+// 🚪 ci/freedom (golden rule 14) — DUCK INTO A SHOP (features/storefronts/refuge.js). A cop on foot is after her; every shop
+// door used to say "Not with the police right behind her!". Now she can try one, and its OWNER answers at the door:
+//   • a hider: "In the back, quick! 20 for my nerves." — a second ✋ pays (exactly the price), she's inside, the cop loses her;
+//     when the cop saw her duck in, he's waiting when she walks back out (a new foot chase, the same charges)
+//   • not a hider: "NOT in MY shop! OUT!" — the chase goes on, nothing paid
+//   • can't pay: thrown out, nothing paid · never a coin from it
+const Q = "&enable=town,world,foot,law,discover,react";
+module.exports = {
+  name: "storefrontrefuge",
+  viewport: { width: 390, height: 844 },
+  query: Q,
+  save2d: { totalCoins: 500 },
+  async run(t) {
+    const g = c => t.game(c);
+    const st = () => t.L(`__lulu3d.state`);
+    const RF = `ctx.storefronts.debug.RF`;
+    const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+    await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-24T11:00"), true))`);
+    await t.until(`__lulu3d.state === "title"`, "title", 90000);
+    await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
+    await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
+    await g(`(ctx.town.load("midwood"), true)`);
+    await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood loads", 90000);
+    await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
+    await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.storefronts.fronts().length > 0`, "into Midwood", 30000);
+    if (await st() !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(4); }
+    await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+    await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "on foot", 8000);
+    const open = await g(`ctx.storefronts.fronts().filter(f => f.state === "open").map(f => f.id)`);
+    t.check(`open shops on a Tuesday at 11 (${open.length})`, open.length >= 2);
+    const at = (x, z) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.phase = "walk"; return true; })()`);
+    // (a step out on the pavement, facing the door — where she'd be running past)
+    const toDoor = async fid => { const f = await g(`(f => ({ x: f.door.x, z: f.door.z, nx: f.nx || 0, nz: f.nz || 0 }))(ctx.storefronts.fronts().find(f => f.id === ${JSON.stringify(fid)}))`); await at(f.x + f.nx * 1.6, f.z + f.nz * 1.6); await g(`(ctx.foot.debug.F.h = Math.atan2(${-f.nx}, ${-f.nz}), true)`); await t.frames(4); return f; };
+    const chase = async d => { await g(`(ctx.foot.startChase({ x: ${d.x} + 24, z: ${d.z} }, { charges: ["SHOPLIFTING"] }), true)`); await t.frames(2); return g(`ctx.foot.chasing`); };
+    const act = fid => g(`ctx.storefronts.debug.act(${JSON.stringify(fid)})`);
+    const label = fid => g(`ctx.storefronts.debug.label(${JSON.stringify(fid)})`);
+    const bubbles = () => t.L(`[...document.querySelectorAll(".fbub")].map(b => b.textContent).join(" | ")`);
+    const fid = open[0], fid2 = open[1];
+
+    // ════ 1. a hider: the owner at the door, a price, the second ✋ pays, inside, the cop loses her — and waits ════
+    let d = await toDoor(fid);
+    t.check("a cop on foot is after her", await chase(d));
+    t.check(`✋ the shop's door doesn't refuse her — it asks (${await label(fid)})`, /DUCK IN/.test(await label(fid)));
+    await g(`(${RF}.force = { hide: true, waits: true }, true)`);
+    await act(fid); await t.frames(4);
+    t.check("…the OWNER comes to the door", await g(`!!${RF}.owner`));
+    const said = await bubbles();
+    t.check(`…and offers the back room, for a price ("${said.slice(0, 60)}")`, /20/.test(said) && /back|counter|in here/i.test(said));
+    t.check(`…the ✋ now says what it costs (${await label(fid)})`, /HIDE INSIDE/.test(await label(fid)));
+    await t.shot("owner-at-door");
+    const c0 = await coins();
+    await act(fid);
+    t.check("second ✋: she pays exactly the price, the cop loses her", await coins() === c0 - 20 && !await g(`ctx.foot.chasing`));
+    t.check("…and she's inside the shop", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready`, "inside", 60000));
+    await t.frames(20);
+    await g(`(window.__interiors.room.leave(), true)`);
+    for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
+    await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
+    t.check("…he saw her duck in: he's waiting when she walks out (a new foot chase)", await t.until(`__lulu3d.ctx.foot.chasing`, "the cop waited", 8000));
+    t.check("…with the same charge as before", await g(`!!(ctx.foot.debug.F.chase && (ctx.foot.debug.F.chase.charges || []).includes("SHOPLIFTING"))`));
+    await t.shot("cop-waited");
+    await g(`(ctx.foot.dropChase(), true)`);
+    await t.until(`!__lulu3d.ctx.foot.debug.F.chase`, "the first cop walks off", 10000);
+
+    // ════ 2. not a hider: "NOT in MY shop! OUT!" — the chase goes on, nothing paid ════
+    d = await toDoor(fid2);
+    t.check("another chase", await chase(d));
+    await g(`(${RF}.force = { hide: false }, true)`);
+    const c1 = await coins();
+    await act(fid2); await t.frames(4);
+    t.check(`not a hider: the owner throws her out ("${(await bubbles()).slice(0, 50)}")`, /OUT/.test(await bubbles()) && await g(`!!${RF}.owner`));
+    t.check("…the chase goes on, nothing paid, she's still outside", await g(`ctx.foot.chasing`) && await coins() === c1 && await st() === "footRun");
+    await t.shot("thrown-out");
+
+    // ════ 3. can't pay: out, nothing paid ════
+    await g(`(${RF}.force = { hide: true, waits: false }, true)`);
+    await t.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.totalCoins = 5; }); })`);
+    await t.frames(2);
+    await act(fid2); await t.frames(2); await act(fid2); await t.frames(4);
+    t.check("can't pay: thrown out, nothing taken, still running", await coins() === 5 && await g(`ctx.foot.chasing`) && await st() === "footRun" && /No money/.test(await bubbles()));
+    await g(`(ctx.foot.dropChase(), ${RF}.force = null, true)`); await t.frames(10);
+
+    // ════ 4. without a chase, a shop is a shop ════
+    t.check(`no chase: the door is the usual walk-in (${await label(fid2)})`, /WALK IN/.test(await label(fid2)));
+  },
+};
