@@ -5461,8 +5461,10 @@ cruiser from Officer, the nurse's ambulance from Paramedic. On her shift, in its
 it) the car is built in the parking lane in front of it (`places/out.js › kerbAt`, slid along the kerb to a gap:
 `scene.js › kerbClear` over the town's collider grid `ctx.town.built.near`); ONE ✋ (`foot.addSpot`) → `foot.hopInto({ vtype,
 key, obj, how: "careers" })`: she drives the rides' own vehicle (siren, handling, light bar, trick). Out of it at a call, it
-is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or it's hers:
-`foot.vehicle` / `foot.parkedCar` with its key). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
+is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or she's driving
+it: `foot.vehicle` while `playing` — foot keeps the shell while she walks). Golden rule 14: below `from` the car is out
+there all the same (`early()`): ✋ `labelEarly` (BORROW …) → the role's `borrow` radio line + `strike(role, STRIKES.seen)`,
+once a shift (`careers:borrowed`). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
 impostor checks (the suspicious real cop, the seen pull-over) and both rides' hints say "park by the call and walk up". It
 pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` — the waiting or parked car on her update
 (`fleet.shown(vtype)`); the one she drives is her ride. While she DRIVES in her shift's town the call's scene is built and

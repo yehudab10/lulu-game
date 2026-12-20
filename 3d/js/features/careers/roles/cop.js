@@ -31,7 +31,8 @@ export default {
     ],
     strikes: { seen: 1, convicted: 2, envelope: 3 },
     // her cruiser (fleet.js, stage 1b): waiting at the precinct's kerb when an Officer clocks in — the rides' cop car
-    vehicle: { key: "cop", vtype: "cop", from: 2, ahead: 7, label: "🚓 TAKE YOUR CRUISER", line: "Keys, radio, coffee holder. Let's roll." },
+    vehicle: { key: "cop", vtype: "cop", from: 2, ahead: 7, label: "🚓 TAKE YOUR CRUISER", line: "Keys, radio, coffee holder. Let's roll.",
+        labelEarly: "🚓 BORROW A CRUISER (NO KEYS YET)", borrow: "📻 Pomerantz: \"PROBIE! That's Knish's cruiser! …Fine. It's going in your file.\"" },
     players: { look: true, light: ["help"], heavy: ["arrest"] },
 
     // ── the desk (rule 13: one labelled row among the desk's own) ──
