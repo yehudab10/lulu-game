@@ -117,6 +117,34 @@ module.exports = {
     t.check("the stipend is 400 and fits inside the career cap", V.STIPEND.coins === 400 && V.STIPEND.coins <= D.CAREER_DAY);
     t.check("the decree check: one of the table's · the NPC deputy's pick is seeded", V.checkDecree("parking", M.DECREES) === "" && V.checkDecree("casino", M.DECREES) === "decree" && V.npcDecree(M.DECREES, "midwood", 3) === V.npcDecree(M.DECREES, "midwood", 3));
 
+    // ── the mayor governs (policy.js — pure, shared with the relay) ──
+    const P = await import(url.pathToFileURL(path.join(base, "policy.js")).href);
+    t.check("no mayor = every lever 1 (the game exactly as before)", Object.values(P.NEUTRAL).every(v => v === 1));
+    let bandsOk = true, sumOk = true;
+    const dz2 = V.rng(77);
+    for (let i = 0; i < 5000; i++) {
+      const pol = { budget: { roads: dz2() * 200 - 50, safety: dz2() * 200 - 50, services: dz2() < 0.1 ? "x" : dz2() * 200 }, levers: { tax: dz2() * 5 - 2, meters: dz2() * 5 - 2, cameraFine: dz2() < 0.1 ? null : dz2() * 5 } };
+      const B = P.cleanBudget(pol.budget), v = P.derived(pol);
+      if (B.roads + B.safety + B.services !== 100 || Object.values(B).some(x => x < 15 || x > 60)) sumOk = false;
+      for (const [k, L] of Object.entries(P.LEVERS)) if (!(v[k] >= L.band[0] - 1e-9 && v[k] <= L.band[1] + 1e-9)) bandsOk = false;
+    }
+    t.check("5,000 wild policies: the budget always adds to 100, each part 15–60", sumOk);
+    t.check("…and every lever stays inside its band (one mayor can't ruin a town)", bandsOk);
+    const roadsFirst = P.derived({ budget: { roads: 52, safety: 24, services: 24 } });
+    t.check(`more money for roads = faster crews AND a slower Permits line (${JSON.stringify(roadsFirst)})`, roadsFirst.roads > 1.2 && roadsFirst.permits < 1 && roadsFirst.patrol < 1);
+    t.check("the town answers: a tax hike = a gripe about tax; free parking + fast crews = a happy town", P.mood({ levers: { tax: 1.2 } }).gripe === "tax" && P.mood({ levers: { tax: 1.2 } }).mood < 0 && P.mood({ levers: { meters: 0 }, budget: { roads: 52, safety: 24, services: 24 } }).mood > 0);
+
+    // ── corruption that pays, with risk (graft.js; golden rule 5 › Corruption may pay) ──
+    const G = await import(url.pathToFileURL(path.join(base, "graft.js")).href);
+    t.check("each election move costs coins up front (a sink) and carries a risk; more moves = more likely caught", Object.values(G.MOVES).every(m => m.cost > 0 && m.risk > 0 && m.risk < 1) && G.caughtChance(["buy", "smear", "clerk"]) > G.caughtChance(["buy"]) && G.caughtChance([]) === 0);
+    let hotter = true, hh = 0;
+    for (let i = 0; i < 6; i++) { const r = G.take(hh, "contract"); if (r.heat - hh < G.TAKES.contract.heat - 1e-9) hotter = false; hh = r.heat; }
+    t.check("each take in office is hotter than the last (the risk grows with use), capped", hotter && hh <= G.HEAT.cap);
+    const runs = [0.2, 0.5, 1].map(greed => { const d = V.rng(1234 + greed * 10); let net = 0, out = 0, taken = 0; for (let i = 0; i < 3000; i++) { const r = G.simulate(28, greed, d); net += r.net; taken += r.taken; out += r.out ? 1 : 0; } return { greed, net: Math.round(net / 3000), taken: Math.round(taken / 3000), out: out / 3000 }; });
+    t.check(`3 × 3,000 simulated terms of takes: a gamble, never a faucet — the greedier, the less she keeps of what she took and the likelier she's out (${JSON.stringify(runs)})`,
+      runs.every(r => r.net < r.taken) && runs[2].net <= runs[0].net + 20 && runs[2].out > runs[0].out && runs[2].out > 0.8 && runs.every(r => r.net < 28 * 60));
+    t.check("what a take pays is 'some' (≤ 90 before the careers cap) — never from another player", Object.values(G.TAKES).every(x => x.pay > 0 && x.pay <= 90));
+
     // ── the save ──
     const fresh = V.cleanCivic(null);
     t.check("a missing / broken civic save = a fresh one", JSON.stringify(V.cleanCivic({ v: 2 })) === JSON.stringify(fresh) && JSON.stringify(V.cleanCivic("x")) === JSON.stringify(fresh) && fresh.term === -1 && fresh.office === null);

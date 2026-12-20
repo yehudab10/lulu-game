@@ -147,7 +147,9 @@ export const SPONSOR_LINES = {
 export const DEALS = {
     max: 3,                                // open envelopes at once (not yet safe / not yet found out)
     safeAfter: 5,                          // played days: after this, nobody ever mentions it again
-    week: 7 * 86400000,                    // each kind once a rolling real week
+    week: 7 * 86400000,                    // the same kind again inside a rolling real week: riskier (risk.again)
+    // (ci/freedom: no rung lock, no weekly lock — what stood in the way is the chance it comes out; rules.js › odds)
+    risk: { nobody: 0.25, again: 0.25, crowd: 0.15, cap: 0.9 },
     ticket: { rung: 2, who: "Captain Ostrow", chance: 0.25, cut: 0.4, min: 40, maxOwed: 2000, outIn: [1, 4],
         charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Fix a camera ticket" },
     variance: { rung: 3, who: "the mayor's aide", chance: 1 / 3, price: 300, outIn: [1, 4],
@@ -156,7 +158,11 @@ export const DEALS = {
         charge: "ATTEMPTED BRIBERY (THE INSPECTOR'S DONUT FUND)" },
 };
 export const DEAL_LINES = {
-    odds: c => (c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    odds: c => (c >= 0.75 ? "3 in 4 it comes out" : c >= 0.5 ? "1 in 2 it comes out" : c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    // (ci/freedom: a Nobody may call — they say who they are to her, and the row says the worse odds)
+    captainNobody: "Who is this? …Bruck. Ostrow. I don't know you. That's usually good for you. What do you want?",
+    aideNobody: "The mayor's office. The mayor doesn't know you. The mayor's AIDE, though — the aide knows everybody's price.",
+    whyRisk: { nobody: "they don't know you", again: "twice in a week", crowd: "too many envelopes out" },
     ticketAsk: (owed, env) => `Captain Ostrow, low: "That ${owed}-coin ticket? An envelope — ${env} — for the Policemen's Kugel Fund, and it falls behind a filing cabinet. I'm not promising the cabinet keeps quiet."`,
     ticketDone: env => `The envelope's gone. So's the ticket. (${env} coins — the Kugel Fund thanks you.)`,
     ticketNone: "No camera ticket on file to lose. Drive worse, then call me. Don't drive worse.",

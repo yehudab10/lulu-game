@@ -229,6 +229,47 @@ module.exports = {
       t.check("…her own car is at the kerb, drivable", await g(`!!(ctx.foot.debug.F.car && ctx.foot.debug.F.car.drivable && Math.hypot(ctx.foot.debug.F.car.stub.x - ctx.town.spot("lot_red").x, ctx.foot.debug.F.car.stub.z - ctx.town.spot("lot_red").z) < 16)`));
       t.check("…no coins changed hands", await coins() === W0);
       await t.frames(30);
+
+      // 🔥 ci/freedom (golden rule 14): far from the lot when time's up → she simply HAS it: Refael phones, then reports it
+      const own = await g(`ctx.car.skinKey`);
+      await t.L(`(window.__td = [], import("./js/core/ctx.js").then(m => (m.on("shops:test", e => window.__td.push(e.phase + ":" + (e.why || ""))), true)))`);
+      if (!await look("red")) { t.check("card for red (again)", false); return; }
+      t.check("…a second 🔑 Test drive", await t.click(/Test drive/));
+      t.check("…in the red car again", await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.car.skinKey === "red" && ${D}.TD.on`, "test driving (2)", 8000));
+      await W.pause(t, false);
+      await t.L(`import("./js/features/places/out.js").then(m => { const ctx = __lulu3d.ctx, kb = m.kerbAt(ctx.town.spot("makolet"), 0), c = ctx.car; c.place(kb.x, kb.z, kb.h); c.s = kb.s; c.d = kb.d; c.vx = c.vz = c.vF = 0; return true; })`);
+      await t.frames(2); await W.pause(t, true); await W.moved(t);
+      const far = await g(`(() => { const sp = ctx.town.spot("lot_red"); return Math.round(Math.hypot(ctx.car.pos.x - sp.x, ctx.car.pos.z - sp.z)); })()`);
+      await g(`(${D}.TD.t = ${D}.TEST.secs + 1, true)`); await t.frames(6);
+      t.check(`time's up ${far} m from the lot: no magic swap — she's still in the red car, and it's OVERDUE`, far > 45 && await g(`ctx.car.skinKey === "red" && ${D}.TD.on && ${D}.TD.over && !${D}.TD.hot && ctx.state === "playing"`));
+      t.check("…Uncle Refael phones her (a text, not a pop-up)", await t.L(`!!document.querySelector(".shops-chip") && /Overdue/.test(document.querySelector(".shops-chip").textContent)`));
+      await t.shot("test-overdue");
+      await g(`(${D}.TD.overT = ${D}.TEST.grace, true)`); await t.frames(6);
+      t.check("…she kept it: he reports it — a 🔥 hot car, law's call-in out for GRAND THEFT AUTO", await g(`${D}.TD.hot && ctx.car.skinKey === "red"`) && await g(`!!ctx.law.reported`));
+      t.check("…word goes out that she stole it (connect: Refael says no test drive today · react: a deed)", (await t.L(`window.__td.slice()`)).includes("stolen:overdue"));
+      t.check("…never hers: nothing bought, her saved car unchanged, no coins", !(await save()).ownedSkins.includes("red") && await coins() === W0);
+      await t.shot("test-hot");
+      // 🔧 Velvel's chop shop knows a hot car when it sees one (golden rule 5 › Corruption may pay: a gamble, not a faucet)
+      const hc = await g(`ctx.shops.hotCar()`);
+      t.check(`🔧 the hot car is one Velvel would buy (${hc && hc.label}: ${hc && hc.pay} 💰, ${hc && Math.round(hc.report * 100)} % it reaches the law)`, !!hc && hc.hot && hc.pay > 0 && hc.report >= 0.5);
+      const sim = await g(`(() => { const T = ${D}.TEST; let sum = 0, last = 1; for (let n = 0; n < 200; n++) { sum += ${D}.chopPay(n); } const r = n => Math.min(T.chopMax, T.chopReport + T.chopRisk * n); return { sum, first: ${D}.chopPay(0), fifth: ${D}.chopPay(4), r0: r(0), r3: r(3) }; })()`);
+      t.check(`…a long run of chops (200) pays a small, fixed total — never an income (${sim.sum} 💰: ${sim.first}, … the 5th ${sim.fifth}); the law's odds climb (${sim.r0} → ${sim.r3})`, sim.sum <= 400 && sim.fifth < sim.first / 4 && sim.r3 > sim.r0);
+
+      // she brings it back after all
+      await W.pause(t, false);
+      await t.L(`import("./js/features/places/out.js").then(m => { const ctx = __lulu3d.ctx, kb = m.kerbAt(ctx.town.spot("lot_red"), 0), c = ctx.car; c.place(kb.x, kb.z, kb.h); c.s = kb.s; c.d = kb.d; c.vx = c.vz = c.vF = 0; return true; })`);
+      await t.frames(2); await W.pause(t, true); await W.moved(t);
+      t.check("brought back: she's on her feet at the lot, her own car again, the report called off", await t.until(`__lulu3d.state === "footRun" && !${D}.TD.on && __lulu3d.ctx.car.skinKey === ${JSON.stringify(own)}`, "brought back", 10000) && await g(`!ctx.law.reported`));
+      // …or Velvel chops it (a third drive, hot): Refael's car is parts, her own car comes round, never hers
+      await t.frames(20);
+      if (await g(`${D}.startTest("red")`)) {
+        await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.car.skinKey === "red"`, "test driving (3)", 8000);
+        await g(`(${D}.TD.hot = true, ${D}.TD.over = true, true)`);
+        const nb0 = await g(`${D}.CH.n`), p1 = await g(`ctx.shops.hotCar().pay`);
+        await g(`ctx.shops.chopped()`); await t.frames(6);
+        t.check(`…chopped at Velvel's: the test drive is over, her own car again, never hers (and the next one pays ${await g(`${D}.chopPay(${D}.CH.n)`)} < ${p1})`, await g(`!${D}.TD.on && ctx.car.skinKey === ${JSON.stringify(own)} && ${D}.CH.n === ${nb0} + 1`) && !(await save()).ownedSkins.includes("red") && await g(`${D}.chopPay(${D}.CH.n)`) < p1);
+      } else t.check("a third test drive for the chop shop", false);
+      await t.frames(30);
     });
 
     // ════ 5. the card fits phones + a TV ════

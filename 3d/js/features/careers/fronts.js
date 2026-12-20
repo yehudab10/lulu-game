@@ -1,15 +1,28 @@
 // features/careers/fronts.js — a role's own SHOPFRONT (the family's herring shop, the guru's seminar room): careers TAKES
-// one FOR LEASE front in a town (ctx.storefronts.claim — nothing edited there; the first leasable front on the town's list,
-// by id, so it is the same door every visit and for every friend) and its door opens on storefronts' one-joke shop room
+// one FOR LEASE front in a town (ctx.storefronts.claim; kept + signed as the town builds through storefronts'
+// addClaimSign — the first FOR LEASE front on the town's list in build order, so it is the same door every visit and for
+// every friend, and its sign band carries the role's own name) and its door opens on storefronts' one-joke shop room
 // DRESSED as the role's place (storefronts' `dress`: the sign, the person behind the counter, her one thing).
 // claimFront(spec) → F { claimed, front: { x, z }, inside, claim(), enter(f) }; the role row's `home.at` / `home.when` are
 // set from it (the clock-out spot, "she's in THIS dressing of the shared room").
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { dress, ROOM_ID } from "../storefronts/room.js";
+import { addClaimSign } from "../storefronts/assign.js";
 
-/** spec: { id, town, list?, label, row, on(), role? } */
+/** spec: { id, town, list?, label, row, on(), role?, style? } */
 export function claimFront(spec) {
     const F = { town: null, claimed: null, front: null, inside: false, visits: 0 };
+    const TAG = "careers:" + spec.id;
+    // (its OWN sign on the front: storefronts asks as the town builds — the first FOR LEASE front of the town, on the role's
+    //  street list, in build order, that no other role took — so the sign band says the role's name, not the realtor's,
+    //  and the front is kept for TAG. Built while the role was off → the old way below: a leasable front, claimed live.)
+    addClaimSign((f, memo) => {
+        if (f.town !== spec.town || (spec.list && f.list !== spec.list) || !spec.on() || !spec.row || !spec.row.sign) return null;
+        const took = memo.careers || (memo.careers = new Set());
+        if (took.has(TAG)) return null;
+        took.add(TAG);
+        return { tag: TAG, lines: spec.row.sign, style: spec.style };
+    });
     function enter(f) {
         const reg = ctx.interiors && ctx.interiors[ROOM_ID];
         if (!reg || !f || !f.door) return false;
@@ -26,8 +39,9 @@ export function claimFront(spec) {
         if (F.claimed && (!spec.on() || F.town !== id)) { try { SF && SF.release && SF.release(F.claimed); } catch (e) { /* */ } F.claimed = null; F.front = null; }
         F.town = id;
         if (id !== spec.town || !spec.on() || !SF || !SF.claim || !SF.leasable || F.claimed) return;
+        const kept = SF.reservedFor ? SF.reservedFor(TAG) : [];
         const list = SF.leasable().slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-        const f = (spec.list && list.find(x => x.list === spec.list)) || list[0];
+        const f = kept[0] || (spec.list && list.find(x => x.list === spec.list)) || list[0];
         if (!f) return;
         SF.claim(f.id, { label: spec.label, walkIn: { id: ROOM_ID }, enter: () => enter(SF.fronts().find(x => x.id === f.id) || f) });
         F.claimed = f.id; F.front = { x: f.x, z: f.z };

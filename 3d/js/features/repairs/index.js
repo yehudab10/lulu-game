@@ -87,7 +87,8 @@ export function damage(kind, key, at, data) {
     const rc = R.recipes.get(kind);
     if (!rc || !live()) return null;
     const t = now();
-    return note({ kind, key, since: t, until: t + rc.dur * 1000, at, data });
+    const crews = at && at.town && ctx.policy ? ctx.policy.of(at.town, "roads") : 1;      // (careers › the mayor governs: her road crews, faster or slower)
+    return note({ kind, key, since: t, until: t + rc.dur * 1000 / crews, at, data });
 }
 export const get = key => R.recs.get(key) || null;
 export const broken = key => { const r = R.recs.get(key); return !!(r && !r.fixed); };

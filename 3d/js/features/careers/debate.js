@@ -105,5 +105,5 @@ export function cutout(c = C(), p = pos()) {
     if (c.filed && c.filed.term === p.term && !(c.debate && c.debate.term === p.term)) { c.debate = { term: p.term, q: 0, cut: true }; saveSoon(); return true; }
     return false;
 }
-const JAB = { warrant: "Is that a WANTED poster or a campaign poster?", convicted: "My opponent knows Courtroom 2B very well. Very, very well.", judge: "She's a judge AND she wants my job? Pick one!", removed: "The council removed her once. Ask the council!" };
+const JAB = { warrant: "Is that a WANTED poster or a campaign poster?", convicted: "My opponent knows Courtroom 2B very well. Very, very well.", judge: "She's a judge AND she wants my job? Pick one!", removed: "The council removed her once. Ask the council!", fraud: "Ask my opponent how many CATS signed her petition." };
 export const debateDebug = { DB, debateNight, runDebate, cutout };
