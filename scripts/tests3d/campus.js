@@ -25,7 +25,7 @@ module.exports = {
   async run(t) {
     const g = t.game;
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
-    const shot = async name => { if (!SHOTS) return; await t.frames(SHOTS ? 40 : 4); await t.page.screenshot({ path: path.join(QA, `campus-${name}-${tag}.png`) }); };
+    const shot = async name => { if (!SHOTS) return; await g(`(ctx.foot && ctx.foot.debug && ctx.foot.debug.F && (ctx.foot.debug.F.goal = ""), true)`); await t.frames(SHOTS ? 40 : 4); await t.page.screenshot({ path: path.join(QA, `campus-${name}-${tag}.png`) }); };
     const carAt = (s, d = 5.25) => g(`(() => { const s = ${s}, p = ctx.world.road.point(s, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(s); ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
     const L = `ctx.campus.debug`;
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
