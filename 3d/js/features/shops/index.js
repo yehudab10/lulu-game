@@ -29,6 +29,7 @@ import { enterShop, roomsDebug } from "./rooms.js";
 import { makoletPropsDebug } from "./makoletprops.js";
 import * as card from "./card.js";
 import { kitDebug } from "./kit.js";
+import { liftDebug } from "./lift.js";
 
 // the old Shop counter no longer sells what a place in the world does
 retireTab("cars");
@@ -50,5 +51,5 @@ ctx.shops = {
     guide: openGuide, places, dest, setDest, openLot, openGarage, openCounter, openBling, enterShop,
     /** Is (x, z) on a car lot (open ground inside the block: unstuck + the watchdog)? */
     onLot: (x, z) => onLotOf(x, z),
-    debug: { dealer: dealerDebug, garage: garageDebug, guide: guideDebug, counter: counterDebug, bling: blingDebug, rooms: roomsDebug, makolet: makoletPropsDebug, card, kit: kitDebug },
+    debug: { dealer: dealerDebug, garage: garageDebug, guide: guideDebug, counter: counterDebug, bling: blingDebug, rooms: roomsDebug, makolet: makoletPropsDebug, card, kit: kitDebug, lift: liftDebug },
 };

@@ -87,4 +87,4 @@ hearts, full tank, not enough coins dims a button).
 
 ## Landings
 
-- **1 — 🤏 Take it off the table** (shops kit): see ARCHITECTURE › Shops › Pocket it.
+- **1 — 🤏 Take it off the table** (shops kit, makolet + Shmerel's van): `shops/lift.js`; ARCHITECTURE › Pocket it; test `shoplift`. Next on the same engine: the pizza shop / bakery rooms, Glatt Mahal, the arcade wall.
