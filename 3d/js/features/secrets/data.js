@@ -1,0 +1,230 @@
+// features/secrets/data.js — 🔦 WHAT SHE FINDS IN PEOPLE'S HOUSES + THE TRAILS (roadmap 71 e–f, ci/secrets; the owner
+// 2026-12-20: "the player can maybe even find illegal things in people's houses and can choose what to do with that
+// information" · "I'd make the illegal things to be found darker with occasional trails that could lead to big finds if a
+// player is dedicated enough"). The plan: 3d/docs/next/ci-secrets.md.
+//
+// PURE DATA — Node imports it too (scripts/tests3d/secretsrules.js). Every number, line and step lives here; rules.js
+// decides; index.js shows.
+//
+// THE HARD LINES (checked by secretsrules): dark in what it IS, cartoon in how it is DRAWN. No violence, no bodies, nothing
+// sexual; no child is part of a secret or a victim (finds never stand in a kids' room; a keeper is always a grown-up);
+// substances are buzz's made-up ones and she never makes or sells them; every gadget is invented (no real lock, press,
+// lab or money method); nothing holy is a prop, a hiding place or a secret; no real people, places or organisations, no
+// real-world politics. Every criminal is a neighbour with a line and a reason. Dina's mode gets none of it.
+// THE COIN RULE (golden rule 5): no choice pays coins except "take a cut" — small, capped per REAL week across every
+// secret, with a risk that grows — and a trail's big find pays its one-time prize once per trail, never again.
+
+/** THE SWITCH. OFF until the in-house part has been looked at on a phone (both ways) and a desktop. `?secrets=1` turns it
+ *  on for a page, `?secrets=0` off; on the test page only with `&enable=…secrets…` (index.js). */
+export const SWITCH = { on: false };
+export const ID = "secrets";
+
+export const TUNE = {
+    rate: 0.045,         // the share of fitting doors that hold a find this month (≈ 1 in 22)
+    thread: 0.25,        // the share of finds that are the first thread of a trail
+    near: 1.6,           // m: a tell's ✋ shows only this close
+    look: 1.1,           // s: hold ✋ to look closer (a ring fills)
+    keeperR: 3.2,        // m: within this of the find, the keeper drifts over + the "?" fills faster
+    keeperX: 2.0,        // × how fast the keeper's "?" fills near it
+    cutWeek: 60,         // coins: every cut from every secret together, a REAL week (Sunday to Sunday)
+    cut: [8, 14],        // one cut, a range (seeded by the find + the week)
+    riskMax: 3,          // cuts taken from ONE find before its raid has HER name on it too
+    raidDays: 1,         // played days from her report to the raid
+    raidSec: 70,         // s: the raid at the door, seen from the street
+    stepWait: 1,         // real days at least between one trail step and the next
+    warnWait: 1,         // one more real day when the next link was warned
+    bigCut: 250,         // coins: "her own cut" at a big find — ONCE per trail (golden rule 5)
+    notesMax: 24,        // rows kept in her notes
+};
+
+/** Which kinds of house each find can be in (ctx.homes.typeOf ids). A find never goes in a kids' room. */
+const ANY = ["bubbe", "starter", "bigfamily", "basement", "newbuild", "twofamily", "classic"];
+
+/**
+ * THE FINDS. Each:
+ *   name       what it is, in her words · types: which houses (types.js ids) · room: where in the house (in order of liking)
+ *   tell       how she notices it: "shut" (one door shut when the others stand open) · "rug" (a rug that doesn't lie flat) ·
+ *              "glow" (a light under a door) · "lock" (a padlock where nothing else locks) · "heavy" (a box too heavy) ·
+ *              "blanket" (something under a blanket that's too short)
+ *   tellLine   her line on the ✋ (the label) · see: her line when she UNDERSTANDS (her own bubble, never a pop-up)
+ *   keeper     what the keeper says when she's near it (a guest is steered away) · door: what they say when she tells them
+ *              she knows (their line + their reason) · kit: the props (props.js builds them — invented, cartoon)
+ *   adult      true: only where THE 18+ SWITCH is on (ctx.adult) and buzz is live
+ *   note       the row in her 📱 notes
+ */
+export const FINDS = {
+    fence: {
+        name: "a back room of stolen goods", emoji: "📦", types: ["starter", "twofamily", "classic", "bigfamily"], room: ["bedroom", "dining", "living"],
+        tell: "shut", tellLine: "🚪 Every door's open but this one", look: "Ease it open",
+        see: "Twelve Kumquats. Still in the plastic. Nobody needs twelve Kumquats.",
+        keeper: ["That room's a mess. Don't go in there.", "The back room? Storage. Boring storage."],
+        door: { line: "You saw the back room. …People sell me things. I don't ask. Rent went up, nu?", favour: "If the cops are ever on your heels, our back door is open. Once." },
+        kit: "fence", note: "A back room full of boxed phones and car stereos. Price tags in marker.",
+    },
+    press: {
+        name: "a press printing money", emoji: "💵", types: ["basement", "twofamily"], room: ["living", "kitchen", "dining"],
+        tell: "rug", tellLine: "🧶 This rug doesn't lie flat", look: "Lift the corner",
+        see: "That's not a printer. That's… twenties. Wet twenties.",
+        keeper: ["Mind the rug, it's an antique.", "Don't touch the rug. The rug is… vintage."],
+        door: { line: "So you found the Dubbel-O-Matic. …My pension is a joke. The machine is not.", favour: "When you need to vanish, knock twice. I'll hide you. Once." },
+        kit: "press", note: "Under a rug: a hatch, a hand-cranked press, green sheets on a drying line.",
+    },
+    ledger: {
+        name: "a loan shark's ledger", emoji: "📒", types: ["bubbe", "starter", "bigfamily", "basement", "twofamily", "classic"], room: ["living", "dining", "kitchen"],
+        tell: "lock", tellLine: "🔒 A padlock on a desk drawer?", look: "Jiggle the drawer",
+        see: "The Feldmans. The Rosens… Half the block owes this house.",
+        keeper: ["That drawer's private. Like a diary.", "Leave the desk. Please."],
+        door: { line: "You read my book. …Nobody else lends to them. I lend. I collect. Somebody has to.", favour: "Your name's not in the book. And if you need a door to duck behind, mine's open. Once." },
+        kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
+    },
+    lab: {
+        name: "a basement Zoom lab", emoji: "💊", types: ["basement"], room: ["kitchen", "living"], adult: true,
+        tell: "glow", tellLine: "🟣 Purple light under that door", look: "Crack the door",
+        see: "Purple. Humming. That's Zoom. They MAKE it down here.",
+        keeper: ["Don't open that. It's the boiler. Very angry boiler.", "Boiler room. Hot. Go away from it."],
+        door: { line: "So you saw the drum. …The landlord wants double. The drum pays double.", favour: "You never saw it, I never saw you. And if you need hiding, come down. Once." },
+        kit: "lab", note: "A purple glow: a candy-floss drum spitting Zoom pills, a label maker, a fan in the window.",
+    },
+    blackmail: {
+        name: "a blackmail file", emoji: "📸", types: ["newbuild", "classic", "bubbe"], room: ["living", "dining"],
+        tell: "lock", tellLine: "🔒 A locked filing cabinet. Here?", look: "Try the drawer",
+        see: "Pictures. Of grown-ups. With dates on the back. Somebody's getting letters.",
+        keeper: ["Tax papers. Very dull.", "That's my late husband's cabinet. Leave it be."],
+        door: { line: "You opened my cabinet. …Everybody on this street has done something. I just write it down.", favour: "There's nothing in there about you. Keep it that way, and my door is open if you need it. Once." },
+        kit: "blackmail", note: "A filing cabinet of photos: Inspector Pinchas with an envelope, a councilman's parking.",
+    },
+    payroll: {
+        name: "a payroll of envelopes", emoji: "✉️", types: ["newbuild", "bubbe", "classic"], room: ["living", "dining", "kitchen"],
+        tell: "heavy", tellLine: "👟 A shoe box. Way too heavy for shoes", look: "Lift the lid",
+        see: "Envelopes. For an inspector, a cop… and a judge.",
+        keeper: ["My good shoes. Don't scuff them.", "Shoes. Just shoes."],
+        door: { line: "You saw the envelopes. …Permits don't happen by themselves on this block. I make them happen.", favour: "One phone call, if you ever need the heat off you. Once." },
+        kit: "payroll", note: "A shoe box of envelopes: INSP. P · OFC. K · 2B. A calendar of Tuesdays.",
+    },
+    crates: {
+        name: "crates that skipped customs", emoji: "🧺", types: ["twofamily", "classic", "bigfamily"], room: ["hall", "porch", "living", "dining"],
+        tell: "blanket", tellLine: "🧺 Crates under a blanket that's too short", look: "Peek under it",
+        see: "JFK stencils. No customs stamp. And that is NOT cheese.",
+        keeper: ["Cheese. Imported. For a simcha.", "Don't touch, it's for a wedding."],
+        door: { line: "You looked under the blanket. …My cousin works cargo. Things fall off pallets. I catch them.", favour: "If you're ever running, the porch door's unlocked for you. Once." },
+        kit: "crates", note: "Crates stencilled JFK, no customs stamp: NOT CHEESE · FRAGILE: VERY.",
+    },
+};
+export const FIND_IDS = Object.keys(FINDS);
+export { ANY };
+
+/**
+ * THE CHOICE — what she can do with what she saw (at their door: one labelled row; or from her 📱 notes). Each:
+ *   label (a verb first) · when: who can choose it (index.js) · line: her line / the world's answer.
+ */
+export const CHOICES = {
+    nothing: { label: "🤐 Say nothing", line: "Not my business. …Probably." },
+    tell: { label: "🗝️ Tell them you know", where: "door", line: "I saw what's in there." },
+    report: { label: "📞 Call the precinct", line: "Hi, yes… I'd like to report… a house." },
+    reporter: { label: "📰 Tip the Shmooze", line: "Yenta? Are you sitting down?" },
+    da: { label: "⚖️ Take it to the DA", line: "I have something for the DA's office." },
+    family: { label: "🐟 Bring it to the family", line: "Don Zalman would want to know about this." },
+    cut: { label: "🤝 Ask for a cut", where: "door", adultIf: ["lab"], line: "Or… I could keep quiet for a little something. Every week." },
+};
+export const CHOICE_IDS = Object.keys(CHOICES);
+
+/** What the world says back (index.js picks by the find's kind where there's a choice of words). */
+export const LINES = {
+    raidCop: ["Police! Nobody move — except you, sir. Move out here.", "Box it all up. Every box. Label the boxes."],
+    raidFam: ["This is a misunderstanding!", "I want my lawyer. And my good coat."],
+    raidHer: "…That's the house.",
+    howSaw: "Detective Babka: \"One question, miss. How did YOU see inside a locked room?\"",
+    howSawGuest: "Detective Babka: \"They had you over for supper? Good. Then you saw it fair and square.\"",
+    reporterRun: (fam, what) => `🗞️ THE SHMOOZE: Neighbours stunned — ${what} found in the ${fam}' house. "They seemed so normal," says everyone.`,
+    daYes: "The DA's office: \"We'll take it from here. Nice work.\"",
+    daNo: "The clerk: \"The DA only takes it from a lawyer. Or with a very good story.\"",
+    donIn: "Don Zalman: \"Leave it with me. From now on, they pay rent to the right people.\"",
+    donOut: "Don Zalman: \"You came to me with this? …I'll remember your face. In a good way. Mostly.\"",
+    cutYes: "Fine. A little something every week. And you never saw a thing.",
+    cutNo: "Not this week. Come back when it's a new week.",
+    cutRisk: "…Did you see that car outside? That's the third time this week.",
+    favourUsed: (fam) => `The ${fam}' door swings open. "In. Quick. Under the coats."`,
+    warned: "Someone's been asking about you. They moved things.",
+};
+
+/** Charges this feature adds to law's table (ctx.law.addCharge) — her side of it. */
+export const CHARGES = [
+    {
+        key: "ACCESSORY TO A RACKET (CARTOON)", name: "ACCESSORY TO A RACKET (CARTOON)", weight: 2, nudge: "help",
+        cop: ["Your name was on the envelope, miss. In glitter pen.", "A cut every week? That's not a cut. That's a SALARY."],
+        lulu: ["I was… auditing them.", "It was a FEE. For not talking. Talking is very expensive."],
+        defense: "my client was a silent partner, your honour. Very silent. She barely knew what the partnership WAS.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A: a weekly envelope, addressed to 'the girl with the pink car'." },
+            { who: "JUDGE", p: "judge", text: "There is ONE girl with a pink car in this whole borough. Continue." },
+        ],
+    },
+];
+
+/**
+ * THE TRAILS. A trail starts only at a find that is a THREAD (TUNE.thread) of one of its `from` kinds. Each step:
+ *   at       where it is: "house" (ANOTHER door in the same town, seeded) · "shop" (a shopfront's back door, storefronts) ·
+ *            "storage" (the self-storage yard) · "jfk" (the cargo shed at the airport) · "cityhall" (an office after hours)
+ *   when     null | "night" (after dark on the game clock) | "weekday" (not Shabbos / Sunday) — when it can be found
+ *   guard    null | a guard on the view-cone engine (impound's way): { who, line }
+ *   find     what she finds there (a ✋ label + her line when she understands)
+ *   next     what her notes say it points to — her own words; never a pin, never a marker
+ * The last step is the BIG FIND: scene (a one-time staged scene), prize (decor's EARNED piece: { slot, id }), and the four
+ * big choices (law's raid of the year · the front page · the family's biggest favour · her own cut + a new enemy).
+ */
+export const TRAILS = {
+    shark: {
+        name: "Who really owns the loan shark", from: ["ledger"], emoji: "📒",
+        steps: [
+            { at: "start", find: "The ledger's last page", see: "Tuesdays: \"pay M.B.\" — at the back of a shop.", next: "The ledger says the money goes to \"M.B.\", Tuesdays, at the back of a shop on this street." },
+            { at: "shop", when: "night", find: "✋ A cash bag on a hook", see: "A tag on the bag: UNIT 14. A storage unit.", guard: null, next: "The cash bag at the back of the shop had a tag: UNIT 14. A storage place." },
+            { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …Raccoons. Always raccoons." }, find: "✋ Unit 14's padlock is open", see: "A key on City Hall letterhead. Room 3-B.", next: "Unit 14 held a key on City Hall letterhead: Room 3-B." },
+            { at: "cityhall", when: "night", guard: { who: "the cleaner, Esther", line: "We're CLOSED, hon. Who let you up here?" }, find: "✋ Room 3-B's filing drawer", see: "THE WHOLE BOOK. It's the Deputy Commissioner of Parking Meters. He writes the tickets AND the loans.", big: true },
+        ],
+        big: { scene: "shark", prize: { slot: "art", id: "secrets_redpen" }, line: "The man who writes the tickets owns the loans too." },
+    },
+    vault: {
+        name: "Where the money goes", from: ["press"], emoji: "💵",
+        steps: [
+            { at: "start", find: "A phone number on a drying sheet", see: "Somebody wrote a phone number on a sheet of wet money.", next: "A phone number was pencilled on one of the wet bills. A shop's number, maybe." },
+            { at: "shop", when: null, find: "✋ The shop's back door", see: "A shipping label: T4½ CARGO, BAY 3.", next: "The shop that answers that number ships to JFK: T4½ CARGO, BAY 3." },
+            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Ma'am, the cargo shed is for cargo. Are you cargo?" }, find: "✋ A lunch bag on a pallet", see: "On the lunch bag, in marker: VAULT 0-0-1-8. Under the floor.", next: "Bay 3 had a lunch bag with a vault code written on it. The vault is under the floor." },
+            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex, did you hear something? Rex. REX." }, find: "✋ A hatch with a dial", see: "Pallets of it. A whole vault of Dubbel-O-Matic money. Going OUT on planes.", big: true },
+        ],
+        big: { scene: "vault", prize: { slot: "art", id: "secrets_twenty" }, line: "The money isn't spent here. It flies." },
+    },
+    ring: {
+        name: "The ring behind a quiet block", from: ["fence", "crates"], emoji: "🧺",
+        steps: [
+            { at: "start", find: "A delivery slip", see: "A delivery slip to another house. Same street, other end.", next: "A delivery slip sends the boxes on to another house in town." },
+            { at: "house", when: null, find: "✋ The same crates, the same blanket", see: "Same crates. Same blanket. And a storage unit key: UNIT 22.", next: "The second house had the same crates and a key: UNIT 22, the storage place." },
+            { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …My sandwich. Somebody touched my sandwich." }, find: "✋ Unit 22's roll-up door", see: "A floor plan. Every garage on one quiet block, joined up. And a cargo bay at JFK.", next: "Unit 22 had a floor plan: one quiet block's garages all joined up — and JFK, BAY 5." },
+            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex smells something. Rex smells EVERYTHING." }, find: "✋ Bay 5's clipboard", see: "THE WHOLE BLOCK. Every garage opens into the next. It's one ring with twelve front doors.", big: true },
+        ],
+        big: { scene: "ring", prize: { slot: "art", id: "secrets_blanket" }, line: "Twelve front doors. One ring." },
+    },
+};
+export const TRAIL_IDS = Object.keys(TRAILS);
+
+/** The big choice at a big find (once per trail). */
+export const BIG = {
+    raid: { label: "🚔 Call it in — all of it", line: "The raid of the year. The block wakes up to sirens and boxes." },
+    front: { label: "📰 Give it to the Shmooze", line: "FRONT PAGE. Yenta prints it in red." },
+    family: { label: "🐟 Give it to the family", line: "Don Zalman: \"This? This is a gift. The family will not forget.\"" },
+    cut: { label: "💰 Take your own cut", line: "She takes a cut. Somebody on that block will never forget her face." },
+};
+
+/** Decor's EARNED pieces (features/decor/data.js gets the rows; never sold). */
+export const PRIZES = {
+    secrets_redpen: { name: "The Red Pen, framed", desc: "The pen that wrote every loan on the block. Retired." },
+    secrets_twenty: { name: "A framed wet twenty", desc: "Still a little damp. Not legal tender. Legal souvenir." },
+    secrets_blanket: { name: "The Golden Blanket", desc: "Too short for the crates. Just right for the wall." },
+};
+
+/** The out-of-house places a trail can lead to (index.js puts them in the world). */
+export const PLACES = {
+    shop: { name: "a shop's back door" },
+    storage: { name: "Kvetch-N-Store self storage", units: 30 },
+    jfk: { name: "T4½ cargo shed" },
+    cityhall: { name: "City Hall, after hours" },
+};

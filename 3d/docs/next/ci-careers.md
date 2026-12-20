@@ -836,6 +836,12 @@ still picked questions; a caller who lies or sits is low in a sideways two-shot 
 car stands where the walk meets the road, not at a measured curb. **Order changed by the owner (2026-12-11 / 13): the
 farmer (§6.10) is next, before stage 2.**
 
+**Stage 1b, `ci/careers-world` (2026-12-20).** LANDED: the cop's cruiser (from Officer, waiting at the precinct's kerb; the
+rides' cop car on duty, no impostor) + the paramedic's ambulance (from Paramedic, out front of the hospital), the callers
+staged before she drives up, the traffic stop's car at a measured kerb (`fleet.js`, `scene.js`; test `careersworld`).
+Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played, the lying caller in
+the sideways two-shot.
+
 ## 14. Where things live (for the builder)
 
 `features/careers/`: `data.js` (SWITCH, CAREER_DAY, thresholds, every number) · `rules.js` (pure: ranks, SP, pay vs
