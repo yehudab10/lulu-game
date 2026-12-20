@@ -26,6 +26,8 @@ const damaged = () => {
 };
 /** The "borrowed" ride she's in (a jacked / hotwired car): { key, label } | null. */
 export function rideNow() {
+    // (ci/freedom: Refael's test car once he has reported it stolen — features/shops; its own price + report odds)
+    try { const h = ctx.shops && ctx.shops.hotCar && ctx.shops.hotCar(); if (h) return h; } catch (e) { /* no shops */ }
     const v = ctx.foot && ctx.foot.vehicle;
     if (!v || !ctx.foot.borrowed) return null;
     // (Ima's family minivan — features/cars' never-stuck ride, no paint of its own — isn't hers to sell; and while her OWN car
@@ -205,6 +207,7 @@ function deal(O) {
             log("velvel", { result: "paint", hot, color: c.name });
         } else if (act === "sell") {
             earn(ride.pay, "velvel");
+            if (ride.hot && ctx.shops && ctx.shops.chopped) ctx.shops.chopped();      // (Refael's car: it's parts now — his own way back)
             await D.say("velvel", pick(MECH.sold));
             // his cousin brings her own car round (a puff of smoke covers the swap — the chop shop's trick)
             const car = ctx.car;
@@ -212,9 +215,9 @@ function deal(O) {
             if (ctx.foot && ctx.foot.drive) ctx.foot.drive({ own: true, x: car.pos.x, z: car.pos.z, h: car.h });
             addHeat(TUNE.heat.add.sell, "sell");
             stat("uwVelvelSales");
-            const report = UW.force.report != null ? !!UW.force.report : Math.random() < SPAWN.mechanic.report;
-            log("velvel", { result: "sell", pay: ride.pay, kind: ride.key, report });
-            if (report) D.after(() => { if (ctx.law && ctx.law.callIn) ctx.law.callIn(MECH.sellCharge, { msg: MECH.sellCall }); });
+            const report = UW.force.report != null ? !!UW.force.report : Math.random() < (ride.report != null ? ride.report : SPAWN.mechanic.report);
+            log("velvel", { result: "sell", pay: ride.pay, kind: ride.key, report, hot: !!ride.hot });
+            if (report) D.after(() => { if (ctx.law && ctx.law.callIn) ctx.law.callIn(ride.charge || MECH.sellCharge, { msg: MECH.sellCall }); });
         } else {
             await D.say("velvel", pick(MECH.bye));
             log("velvel", { result: "look" });

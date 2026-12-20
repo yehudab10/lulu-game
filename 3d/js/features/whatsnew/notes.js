@@ -17,8 +17,22 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
-    { id: "corp-gold-star-aba", date: "2026-12-20", kind: "big", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",
+    { id: "corp-gold-star-aba", date: "2026-12-20", kind: "small", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",
         text: "Gold Star ABA opened on a Midwood 2nd floor. Get hired at the front desk, take the calls, run the boss's day. Technicians report there." },
+    { id: "freedom-test-drive", date: "2026-12-20", kind: "small", emoji: "🔑", title: "Keep driving",
+        text: "Uncle Refael's test car doesn't vanish anymore. Bring it back, or don't. He'll phone. Then he'll phone the police." },
+    { id: "freedom-pocket-it", date: "2026-12-20", kind: "small", emoji: "🤏", title: "Things walk off tables",
+        text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
+    { id: "careers-own-signs", date: "2026-12-20", kind: "small", emoji: "🪧", title: "New signs on the street",
+        text: "The Shmooze's newsroom, the herring shop and the seminar room put up their own signs. No more FOR LEASE over the door." },
+    { id: "safes-that-differ", date: "2026-12-20", kind: "big", emoji: "🔐", title: "Not every safe is a safe",
+        text: "Some hide under the rug, in a cookie tin, a filing cabinet or a hollow book. Turn the old dial, roll the wheels, listen to the books." },
+    { id: "houses-who-lives-here", date: "2026-12-20", kind: "big", emoji: "🏠", title: "Every house is someone's",
+        text: "A plumber's toolbox, a baker's trays, a fish tank, a teenager's posters. And the fridge, the TV and the piano do more than one thing." },
+    { id: "careers-mayor-governs", date: "2026-12-20", kind: "big", emoji: "⚖️", title: "Run the town",
+        text: "As mayor, split the budget and set the tax and the fines. Faster road crews, a slower line at Permits. The town will tell you." },
+    { id: "careers-crooked-road", date: "2026-12-20", kind: "small", emoji: "💼", title: "Mendel has offers",
+        text: "Running for mayor? Mendel Brick sells votes, signatures and gossip. In office, kickbacks. It pays. Until the Shmooze finds out." },
     { id: "careers-glatt-buyer", date: "2026-12-20", kind: "small", emoji: "🥒", title: "Glatt Mahal buys your crops",
         text: "Farmers, Mr. Pinter at Glatt Mahal buys your cucumbers, potatoes and apples for a little more than Yankel. Not the sunflowers." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",

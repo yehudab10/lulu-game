@@ -2222,6 +2222,47 @@ the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) })
 rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
 stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
 
+**👪 What's in a house follows who lives there (homes — `who.js`, `dress.js`, roadmap 71 a):** `whoOf(home, type)` is pure per
+door id + the family + its traits: **stage** (newlyweds · young · family · big · bubbe · three generations), **trade** (21, each
+leaning on a trait ×4: handy → plumber / electrician / contractor, bakers → baker…; Bubbe on her own → retired), **money**
+(tight / comfortable / well-off — a new-build leans well-off, a basement tight), **hobby** (12: snow globes, clocks, a model
+railway, teapots, puzzles, knitting, a fish tank, a budgie, plants, chess, old radios, photos), the house's **state** (settled ·
+just moved in · mid-renovation · spotless · lived-in), the kids' **ages** (a teenager from 13). `dress.js` dresses by it as DATA
+(`TRADE_DRESS` / `HOBBY_DRESS` / `STATE_DRESS` / `MONEY_DRESS` / `STAGE_DRESS` / `TEEN_DRESS`): small things on the furniture
+(`onTop`), on the back wall where it's free (`wall` — windows, pictures, the bookcase kept clear: house.js `wallUsed`), on the
+floor out of the lane (`floor`), a chandelier, string lights, a KNOCK FIRST sign — all into the type's ONE merged Kit
+(types.js `dress(T, base, extra)`: no extra draw call) — and ≤ 2 SOLID pieces (`PIECES`: piano, keyboard, fish tank, model
+railway, birdcage, a programmer's desk, a mannequin, a stepladder, boxes, toolbox, flowers, a tyre, FOR SALE signs, stock,
+a globe, plants, a guitar, a recliner) through the placement pass (no room → left out). The grown-up with the trade dresses
+for it (`TRADES[t].look`) and, on an ordinary / quiet weekday (never Shabbos / Yom Tov), holds its thing (stage.js `HELD`:
+wrench, whisk, clipboard, laptop…); their lines lean on it half the time (`TRADE_BUSY[t].spotted / .talk`; a teenager's
+`TEEN_LINES`). Nothing holy is a prop. Pure — the same house on every visit and every screen.
+
+**🔁 Things with several uses (usables `uses` + homes/`uses.js`, roadmap 71 b):** a usable can carry `uses: [{ id, label, gesture
+(core/people.js GESTURES), pose, sound, line(s), state, noise, when(u), act(rt, u) }]` — the ✋ says the use it's on, a press does
+it (her gesture, the thing's motion to `state`, its sound, a line the first time, the room's `onUse` when the state changed)
+and moves on to the next one `when` offers: the fridge open · a juice box · the magnets · close; the TV on · change the
+channel · LOUD · off; the oven, the drawers, the bookcase, the toy box, the plants, the coat rack, the tap; and the pieces
+who-lives-here brought (`PIECE_USE`: the piano's scales, feeding the fish, the budgie's bell, the train set, the programmer's
+computer — "unmute the call" is LOUD —, the toolbox, the globe, the guitar; the recliner sits). Strangers' houses only (Ima's
+house keeps its one-use things). Friends see the states (usables' party mask). Nothing pays. Test `usables` (the fridge's uses
+in turn).
+
+**🔐 Safes that differ (homes — `safes-kinds.js`, roadmap 71 d):** the code hunt is unchanged (every kind's lock takes the family's
+CODE, so the inside + door + neighbour clues all still count); what differs is the KIND (`kindOf(home, who)`: pure, leaned by
+who lives there — Bubbe's cookie tin, an office's filing cabinet, a learner's hollow book, a well-off floor safe — and only
+where its place exists), its look and its own played step: **keypad** (the little grey wall safe, as before) · **dial** (a heavy
+black safe with a gold wheel behind the big books — TURN it ◀ ▶ and SET each number) · **floor** (roll back the living-room
+rug off a hatch, then its keypad) · **tin** (on top of the fridge / in Bubbe's freezer — ROLL the padlock's wheels ▲ ▼) ·
+**cabinet** (a filing cabinet placed through the layout — each ✋ slides the next drawer out, LOUD; the cash box in one of them
+has wheels) · **book** (TAP the spines and listen — the hollow one goes "tonk"; a wrong pull brings a shelf down, LOUD — then
+its little dial). A wrong try on any lock = tryCode's click-per-right-digit + CLUNK (noise), as the keypad. The cash, the caps
+(120–320, ≤ 4 / ≤ 1,000 a real day, again after 3 days), `exitPay`, SAFE-CRACKING in court and the shared one-cracker / open
+note are safes.js's, untouched — `opened()` is still the one way out. Golden rule 14: as a GUEST she may try a safe too — a
+grown-up within 7 m says so loudly and the visit is a break-in from there (`openDial` › caughtGuest). Two keepsakes fit who lives there (`KEEP_BY`: the baker's
+babka recipe, the plumber's forty spare keys, the tin's SEWING BUTTONS). `SF.force.kind` pins a kind (the five older safes
+tests pin the keypad); test `safes4` (every kind: its step, its lock, a wrong try, the code, paid once out of the door).
+
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),
 `props.js` (every decoration built from primitives: a `Kit` merges boxes / balls / cylinders into ONE vertex-coloured mesh per material
@@ -2945,6 +2986,57 @@ canvas price tag (yellow = special, red = can't afford, SOLD OUT, ✓ YOURS, �
 the van's side door while she's near on foot, on the pizza / bakery counter (each good its own ✋ → the card on it). Every
 number + line: `shops/data.js` › `GOODS`, `ITEM_DOES`, `STOCK`, `KIT`. Events `shops:keeper` {place, ev}, `shops:good`
 {place, id, price, free, special}. Test `shops3`.
+
+**🤏 Pocket it (ci/freedom, golden rule 14 — `shops/lift.js`).** A good on the makolet's / Shmerel's table can be TAKEN, not
+only bought: "🤏 Pocket it" on the card (`lift.buttons(host)` → the host's `openCard` buttons; a sly plum button, never the
+shop's pink) → the card closes, a staged beat (`ctx.foot.script`, its own shot: her + the table + the keeper, above the kerb's
+parked cars): she turns, reaches (`F.lulu.act("reach")` + `ctx.foot.pose(12)` — friends see the reach, 0 messages), the good
+leaves its spot, she whistles. The keeper sees it with `chance(place)` = `LIFT.watch[place]` + how alert she has made him
+(`store("shopsLift").watch`: + `after` / `seenAfter` per lift, − `calm` per played day, − `lowkey` while the 🕶️ boost is on),
+clamped to `LIFT.min … LIFT.max` — a risk every time, never a free source. NOT SEEN → hers at once (`garage/buy.js ›
+giveItem` / `kit.applyGood` — the same effects as the till), he notices once she has walked off. SEEN → he points and shouts
+(`own: true`), a cop on foot comes from `LIFT.copFrom` m down the street (`ctx.foot.startChase(from, { charges:
+["SHOPLIFTING"] })`; no foot chase possible → `ctx.law.callIn`); the good is hers only if she gets away (caught → evidence,
+back on the table); she OWES the shop the good's price — `kit.BLOCK` makes `buyGood` refuse with `why: "owes"` and the keeper
+SAYS so (golden rule 13), "💸 Pay for the … · N" is on his card (`settle(place)`: exactly the price, once), her punch card
+there is torn up. SHOPLIFTING joins law's court tables at boot (dialogue · defence · the judge, weight 1 — under BANK HEIST,
+like homes' BURGLARY). Word: `ctx.react.did("shoplift", { crooked: 1 }, [], seen ? "trade" : "")`. Events `shops:lift`
+{place, id, seen} · `shops:liftEnd` {place, id, kept} · `shops:settle` {place, id, price}; stats `shopsLifted`,
+`shopsLiftedSeen`. Numbers + lines: `shops/data.js › LIFT`. Multiplayer: the reach (pose 12) + the chasing cop
+(crime/show.js) are what others see; the keeper's debt is hers. The pizza shop / bakery (rooms on the interiors engine) are
+next. Test `shoplift`.
+
+**🔑 Keep driving (ci/freedom, golden rule 14 — `shops/dealer.js` › the test drive).** Time's up within `TEST.near` m of the
+lot → Yossi takes the keys, as before. Anywhere else the car does NOT swap back by itself: `overdue()` — Refael texts (📱,
+`REFAEL.overdue`), the chip turns to "Overdue · N s"; `TEST.grace` s later (or at once if she leaves town with it) `stolen(why)`
+— Refael texts again, `ctx.law.callIn("GRAND THEFT AUTO")` (law's 📞 REPORTED: a cruiser looks for the car she's in; a new
+look / another car drops it — law's own rules), `ctx.connect.did("testwreck", { why: "stolen" })` (Refael's greet row: no test
+drive that day, in his words), `ctx.react.did("testcar", { crooked: 2 })`; the chip says 🔥 Hot car. Overdue / hot, getting
+out leaves the car where she parked it (no swap); it ends when she brings it back to the lot (`endTest("back")` — Refael
+calls the police back, `law.clearHeat`, unless a chase is on), a cop gets her / a wreck / a new run (`abort` → his car goes
+back). Never hers: nothing is bought or sold, and the activity lock (`ctx.addActivity("testdrive")`) lets go once it's hot.
+Events `shops:test` {phase: overdue · stolen {why: overdue · left}}; stat `shopsTestStolen`. Test `shops` (step "test").
+🔧 **The chop shop** (golden rule 5 › Corruption may pay): once it's hot, Velvel's shack (`underworld/mechanic.js › rideNow`
+asks `ctx.shops.hotCar()`) takes it like any "borrowed" car — `chopPay(n)` = `TEST.chop` × `chopDecay`ⁿ for the n-th of
+Refael's cars (≈ 225 over a lifetime; at 0 he doesn't want it), the call-in odds `chopReport` + `chopRisk`·n (≤ `chopMax`);
+`ctx.shops.chopped()` ends the drive ("chopped": his car is parts, her own car comes round), Refael texts, connect's
+`testwreck` {why: chopped}, `react.did("chopcar")`. Stat `shopsTestChopped`; save `store("shopsChop").n`.
+The same for the 🔑 VALET (`earn/valet.js › stolen`): past `VALET.lose` from the hall she is still driving the guest's car —
+the captain texts, `ctx.law.callIn("GRAND THEFT AUTO")`, no pay, `react.did("valetcar")`, and his podium won't hand her keys
+for 12 real hours (`bannedLine()`, said at the podium); the night's cap is his line too (`VALET.full`). Test `earnvalet`.
+The EV test drive (dealers/config.js) keeps its "over-the-air update": the car itself says no — a reason in the world.
+
+**🚪 Duck into a shop (ci/freedom, golden rule 14 — `storefronts/refuge.js`).** A cop on foot after her used to shut every
+shop door ("Not with the police right behind her!"). Now ✋ at an OPEN one-joke shop (label "… — DUCK IN?") brings its OWNER
+to the doorway (`spawnPerson` from the shop's `who`, a gesture, a line `own: true`). `hider(front)`: today's mood of that shop
+= `seed("refuge|id|date") < REFUGE.soft` + `trusted` − `crooked` per level of react's street facts. A hider names
+`REFUGE.price` ("for my nerves"); a second ✋ within `REFUGE.window` s pays (`wallet.spend`, never below 0 — can't pay → "No
+money? OUT!") → `ctx.foot.dropChase()` + into the room as always (`enter`) + `react.did("hid")`; `REFUGE.waits` of the time
+the cop saw her: when she walks back out he's there (`waitedTick` → `ctx.foot.startChase` from 7 m off the door, the SAME
+charges). Not a hider: a point, "NOT in MY shop! OUT!", the door rattles, the chase goes on. A player's CLAIMED shop keeps
+its door shut to a chase (another player's property). Events `storefronts:refuge` {id, ev: offer · out · hid · waited};
+stat `refugeHid`. Multiplayer: friends see her at the door + the chasing cop (crime/show.js); the owner is her scene. Test
+`storefrontrefuge`.
 
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
@@ -4716,6 +4808,12 @@ or shul" — "server wide … just use the current names filter for that". Behin
   Shmooze* (`need: true`, no pop-up), the favour undone (`cameras` › `unlose(id)`, `permits.revoke(kind, home)` → open
   again, the inspector's finding via `fees.charge`), `ctx.power.scandal()`, `ctx.law.addWarrant("ATTEMPTED BRIBERY (…)")`
   (court), and 3 played days of street gossip (any rung). Safe after 5 played days. Never a refund, never a coin minted.
+- **Anyone may try (ci/freedom, golden rule 14):** both contacts are there for every rung (📞 Captain Ostrow answers a Nobody
+  "Who is this? …I don't know you"; the Mayor's office puts a Nobody through to the AIDE — the envelope row, never the mayor's
+  own favours, which stay for his friends). The rung, the "once a real week" and the "too many out" are no longer locks but
+  the ODDS (`rules.js › odds(kind, list, now, rung)`: + `DEALS.risk.nobody` below the deal's rung, + `again` the same kind
+  inside a week, + `crowd` at `DEALS.max` open, capped at `risk.cap`); the row says the odds and why ("1 in 2 it comes out
+  (they don't know you)"), the fate is rolled with them (`fate(…, chance)`). Prices unchanged. Tests `power`, `powerrules`.
 - **Toys** (`jet.js`, rung 4): ✈️ 📞 Your jet — buy (a 150,000 lease + 350 a played day; 2 unpaid → gone) or charter one
   way (6,000); from JFK — at the private gate (within 8 m of it); the documents stand exactly as for a TKA ticket
   (passport ready, `abroad/jfk.js` › `lawFile` clean, a booked ticket flies first). `board(dir)` is THE ONE PLACE to swap
@@ -4803,7 +4901,7 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
 - **End states the world shows**: `WORLD` rows become `ctx.connect` rows (a person's line where she walks in; an offer
   that is a THING — a waived round / slice / small fine); `LINES` are what passers-by say on foot now and then; 📱 › 🤝 Who
   knows you (connect's page asks `ctx.react.seenHtml()`) shows one line per group from its strongest fact.
-- **Stances** (`stances.js`, pure): kind · blunt · lie · bribe · threaten (needs feared) · pull rank (power rung ≥ 3) · say
+- **Stances** (`stances.js`, pure): kind · blunt · lie · bribe · threaten · pull rank (ci/freedom: offered to ANYONE — below feared 2 / rung 3 the sum loses `SHORT`, so a Nobody is laughed off; Sal's two haggle lines prefer truth › kind › rank › threaten) · say
   what you really think (tipsy / drunk only); drunk or high → the careful ones (kind, lie, bribe) are missing. The outcome is
   a SUM (`SCORE`: the stance's base + the person's nature + the facts THEY know + her rung), never a dice roll; each leaves
   marks (`MARKS`). Wired (`talks.js`): Sal's haggle (`dealers/haggle.js` adds ≤ 2 stance lines a round, each once a haggle;
@@ -5462,8 +5560,10 @@ cruiser from Officer, the nurse's ambulance from Paramedic. On her shift, in its
 it) the car is built in the parking lane in front of it (`places/out.js › kerbAt`, slid along the kerb to a gap:
 `scene.js › kerbClear` over the town's collider grid `ctx.town.built.near`); ONE ✋ (`foot.addSpot`) → `foot.hopInto({ vtype,
 key, obj, how: "careers" })`: she drives the rides' own vehicle (siren, handling, light bar, trick). Out of it at a call, it
-is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or it's hers:
-`foot.vehicle` / `foot.parkedCar` with its key). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
+is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or she's driving
+it: `foot.vehicle` while `playing` — foot keeps the shell while she walks). Golden rule 14: below `from` the car is out
+there all the same (`early()`): ✋ `labelEarly` (BORROW …) → the role's `borrow` radio line + `strike(role, STRIKES.seen)`,
+once a shift (`careers:borrowed`). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
 impostor checks (the suspicious real cop, the seen pull-over) and both rides' hints say "park by the call and walk up". It
 pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` — the waiting or parked car on her update
 (`fleet.shown(vtype)`); the one she drives is her ride. While she DRIVES in her shift's town the call's scene is built and
@@ -5618,8 +5718,12 @@ the world clock; the tractor is her car shell; the crows are hers.
 
 **The guru** (plan §6.9; `roles/guru.js` · `guru.js`; `SWITCH.guru`; test `careersguru`). An `adult: true` role is live only
 with `engine.js › adultNow()` (ctx.adult, `K.force.adult` for tests) — roles(), the desk wrap, its front. `fronts.js ›
-claimFront(spec)` is the shared "a role's own shopfront" (the family's herring shop, the seminar room, the newsroom): the
-first `leasable()` front by id in `spec.town` (`spec.list` first), `walkIn` storefronts' `ROOM_ID`, its `enter` dresses the
+claimFront(spec)` is the shared "a role's own shopfront" (the family's herring shop, the seminar room, the newsroom): kept
+AS THE TOWN BUILDS through storefronts' ONE hook `assign.js › addClaimSign(fn)` — asked for each FOR LEASE front in build
+order, the first one in `spec.town` on `spec.list` that no other role took (memo per build) is the role's: its sign band
+carries `spec.row.sign` in `spec.style` (the town's own sign atlas: no mesh or draw call of its own), its state is `use`
+with `reserved: "careers:<id>"` (no FOR LEASE card, not `leasable()` to playershops); claimed live from `reservedFor(tag)`
+(a town built while the role was off: the first `leasable()` front by id, the old way, FOR LEASE sign and all); `walkIn` storefronts' `ROOM_ID`, its `enter` dresses the
 room with `spec.row`, `role.home.at / when` set; a once-a-second retry in the right town (the town's fronts can refresh
 after `town:enter`). The seminar is an INDOOR runner (`INDOOR.guru`): chairs + whiteboard added to the room, attendees by
 `rt.person(…, { pose: { sit: true } })`, Brendan moved aside and put back; `GU.force.pick` for tests. `ENDINGS.guru`
@@ -5675,7 +5779,24 @@ line about HER decree; a scandal's headline); `duty(kind)` → the stipend at tw
 cityhall/ribbon.js › `RB.mayorLook(town)` (the one hook added there: her deputy at the ribbon, a `hers` cutting) → a ribbon
 duty; the envelope (40 inside the cap; found out by `envelope.out` played days → `scandalCheck`: the decree undone, react
 crooked; two in a term → `remove("scandal")`: the NPC back, `past.removed` = "removed" on her record if she runs again); resigning = the role's
-quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). `mayorwear.js` draws `career_candidate`
+quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). **The mayor governs** — `policy.js` (PURE, shared with the relay): `LEVERS` (tax · meters · cameraFine direct; roads · patrol ·
+permits derived), `BUDGET` (roads / safety / services, each 15–60 of 100), `cleanBudget` / `cleanLevers` (a lying client gets a
+legal policy), `derived(policy)` (every lever's multiplier, in its band; `NEUTRAL` = all 1), `mood(policy)` → { mood, gripe }.
+`govern.js`: `ctx.policy.of(town, key)` / `.here(key)` (1 unless she's that town's mayor; × crooked.js's `leverCut` while a
+kickback's crew works), the policy paper (`policyDesk`: presets + lever steps through rt.choose; a duty), the residents' answer
+(`TOPIC_HOOK.mayor` / `.byId` in cityhall/protest.js — "mayor:<gripe>" topics; `gripeLine` in the crowd's sayHi chain;
+`record(town)` → endorse / against when she runs again). The one-line readers: repairs/index.js › damage (`dur / roads` for a
+town record) · cityhall/tax.js (× tax) · cameras/index.js (× cameraFine) · crime/corrupt.js (× meters; 0 = Malka stays home) ·
+law/cops.js (the patrol chance × patrol) · cityhall/lobby.js (the ding's interval ÷ permits). Saved as `f.careers.civic.policy`.
+**The crooked road** — `graft.js` (PURE: `MOVES` buy / sheet / smear / clerk with cost + risk, `caughtChance`, `TAKES`
+contract / skim / permit with pay + heat, `take`, `day`, `npcCheat`, `simulate` — the long-run test). `crooked.js`: Mendel on
+the lobby bench while she runs (`WHEN[stage]`), `onBallot` / `onNpc` (election.js' ballot), `atCount` (seeded roll at the
+count: a forged sheet = `filed.paid = false`; ELECTION FRAUD (CARTOON) charge; `marks` + "fraud"), `officeRow` / `officeOffer`
+(at her desk once a real day: `payCareer`, `graft.heat`, `graft.lever`), `auditDay` (a played day: found → `wallet.spend` the
+pot back, never below 0, + mayoroffice.js › `scandal(story, line)` — now the one scandal path: decree undone, react, power's
+`scandal()`, two = removed). Test knobs `debug.govern.GV.force` { policy, pick } · `debug.crooked.CR.force` { pick, coins, roll,
+played }.
+`mayorwear.js` draws `career_candidate`
 (the rosette + the clipboard) and `career_mayor` (the chain of office). `civic.js` = `ctx.careers.civic` { mayorOf(town),
 stage(), result(), decree() } — her own town's term now; the relay's `/civic/*` (server/civic.mjs, `WORLD.civic` 0 until the
 owner's word on the deploy) when it's on. Test knobs: `debug.election.EL.force` { pos, holy, rung, played, convDays, warrant,

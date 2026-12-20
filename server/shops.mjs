@@ -37,7 +37,7 @@ export const CONFIG = {
   cap: { midwood: 3, lakewood: 5 }, total: 8,
   licences: { midwood: { kugel: 5, sushi: 4, carcare: 4, party: 4, handy: 4, cake: 4 }, lakewood: { kugel: 6, sushi: 5, carcare: 5, party: 5, handy: 5, cake: 5 } },
   bandMin: 1.2, bandMax: 1.8, salesTax: 0.15, slots: 36, perSlot: 6,
-  ownerDayProfit: 750, buyerPerOwner: 400, buysPerShop: 8, minDays: 3,
+  ownerDayProfit: 750, buyerPerOwner: 400, buysPerShop: 8, minDays: 3, strangerFee: 0.5,
   idleDays: 14, holdDays: 7, reportsToReset: 3,
   // stage 3: who minds the shop — the owner (seen in the game within mindMs) or a hired clerk (clerkShare of each sale she
   // sells while the owner isn't at the counter); the owner AT the counter (counterMs after her last ping) can be tipped
@@ -227,24 +227,31 @@ export function createShops(q, opts = {}) {
       if (row.owner === pid) return no("yours");
       if (!minded(row, now)) return no("unminded");                         // (nobody minding the shop: no owner around, no clerk)
       const made = opts.madeOf ? opts.madeOf(pid) : 0;
-      if (!made || now - made < cfg.minDays * DAY) return no("new");
+      if (!made) return no("new");                                          // (no account / no username: nobody to sell to)
+      const fresh = now - made < cfg.minDays * DAY;                          // (a new face — see the stranger's price below)
       const slot = Number.isInteger(body.slot) && body.slot < WS ? body.slot : -1;
       const it = q("SELECT good, n, price, stars FROM shop_stock WHERE id = ? AND slot = ?", id, slot)[0];
       if (!it || it.n < 1) return no("gone");
       if (body.p !== it.price) return no("price", { p: it.price });         // (she saw an old price: show the new one)
       const atCounter = row.counter > now;
       const tip = atCounter && cfg.tips.includes(body.tip) ? body.tip : 0;    // (a tip only to the owner herself, at the counter)
+      // 🧾 THE STRANGER'S PRICE (golden rule 14, owner 2026-12-20: the world says no, not an account's age): an account
+      // younger than minDays may buy, at a surcharge that goes to NOBODY (not the till: a bigger sink, so a fresh second
+      // account is the worst way to move coins). She is told the fee first (`why: "new", fee` — an old client shows its old
+      // line) and pays it only when she says so (`stranger: true`). It counts into what she may spend at this owner a day.
+      const fee = fresh ? Math.max(1, Math.ceil(it.price * cfg.strangerFee)) : 0;
+      if (fresh && body.stranger !== true) return no("new", { fee });
       const paid = it.price + tip;
       const kBO = `bo:${pid}:${row.owner}`, kBS = `bs:${pid}:${id}`, kOP = `op:${row.owner}`;
       if (getC(day, kBS) >= cfg.buysPerShop) return no("buys");
-      if (getC(day, kBO) + paid > cfg.buyerPerOwner) return no("spent");
+      if (getC(day, kBO) + paid + fee > cfg.buyerPerOwner) return no("spent");
       const clerk = row.clerk && !atCounter ? Math.floor(it.price * cfg.clerkShare) : 0;   // (the clerk's pay comes out of the sale)
       const share = Math.floor(it.price * (1 - cfg.salesTax)) - clerk + tip, margin = Math.max(0, share - GOODS[it.good]);
       if (getC(day, kOP) + margin > cfg.ownerDayProfit) return no("soldout");
       q("UPDATE shop_stock SET n = n - 1 WHERE id = ? AND slot = ?", id, slot);
-      addC(day, kBO, paid); addC(day, kBS, 1); addC(day, kOP, margin);
+      addC(day, kBO, paid + fee); addC(day, kBS, 1); addC(day, kOP, margin);
       q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share);
-      return ok({ ok: true, g: it.good, st: it.stars, p: paid, tip, clerk, left: it.n - 1 });
+      return ok({ ok: true, g: it.good, st: it.stars, p: paid + fee, tip, clerk, left: it.n - 1, ...(fee ? { fee } : {}) });
     }
     if (path === "/shops/clerk") {
       if (!mineRow) return no("not yours");

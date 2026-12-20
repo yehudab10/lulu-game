@@ -311,6 +311,17 @@ async function keysMenu(rt) {
 // ── buying in another player's shop (stage 2: the relay says yes first, then her coins move) ──
 const GIFT_LINES = { cake: "Honey cake. Still warm-ish. A heart's worth of happy.", rugelach: "Rugelach! Flaky. Dangerous.", sushi: "Sushi from Lakewood. Brave. Delicious. Brave.",
     giftbox: "A gift box! For a friend. Or for her. She's a friend.", washToken: "A car-wash token. The car will be SO clean (once the car wash opens).", airFresh: "Pine-scented. The car smells like a forest now. A forest that drives." };
+// (the shopkeeper's one line for a new face — golden rule 14: a cost said by a person, not a wall)
+const STRANGER = "New face? Strangers pay a little extra here — {fee} on top, the town's rule. That's {all} in all.";
+const fill = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+/** The relay's answer to a buy → the stranger's offer to put to her, or null (ok / any other refusal / an OLDER relay's
+ *  "new" without a fee: then the old "come back in a few days" line, exactly as before). Pure. */
+export function strangerOffer(r, price, tip, coins) {
+    if (!r || r.ok || r.why !== "new" || !(r.fee > 0)) return null;
+    const all = price + (tip | 0) + r.fee;
+    if (coins < all) return { fee: r.fee, all, short: `${fmt(price)} + ${fmt(r.fee)} for a new face is ${fmt(all)}. I have ${fmt(coins)}. Next time.` };
+    return { fee: r.fee, all, line: fill(STRANGER, { fee: fmt(r.fee), all: fmt(all) }), yes: `✅ Pay ${fmt(all)} 💰` };
+}
 async function buyMenu(rt, k) {
     const c = ROOM.cur, shelf = shelfOf(), idx = [0, 1, 2, 3, 4, 5].map(j => k * 6 + j).filter(s => shelf[s]);
     if (!idx.length) { await rt.say("Shelf " + (k + 1), "Empty. She'll restock. Probably.", { emoji: "🧺" }); return; }
@@ -328,7 +339,16 @@ async function buyMenu(rt, k) {
         const k = await rt.choose(`🛎️ ${c.friend.name}`, `${c.friend.name} wraps it herself. A tip?`, opts.map(n => (n ? `💝 Tip ${n} 💰` : "No tip, thanks")));
         tip = k > 0 ? opts[k] : 0;
     }
-    const r = await API.SVR.buy(c.id, slot, x.price, tip);
+    let r = await API.SVR.buy(c.id, slot, x.price, tip);
+    // (ci/freedom, golden rule 14: a new face isn't turned away — the relay names a stranger's surcharge (to nobody, a sink); the
+    //  shopkeeper says it in one line with the price and she says yes or no. An older relay answers "new" with no fee → the old line.)
+    const so = strangerOffer(r, x.price, tip, wallet.coins);
+    if (so) {
+        if (so.short) { await say(rt, so.short); return; }
+        const k = await rt.choose(`🛎️ ${c.friend.name}`, so.line, [so.yes, "‹ Not now"]);
+        if (k !== 0) return;
+        r = await API.SVR.buy(c.id, slot, x.price, tip, true);
+    }
     if (!r || !r.ok) {
         const why = r && r.why;
         if (why === "price" && r.p) { x.price = r.p; await say(rt, `The price changed to ${fmt(r.p)}. Shops!`); return; }

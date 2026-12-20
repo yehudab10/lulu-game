@@ -28,7 +28,8 @@ export default {
     ],
     strikes: { seen: 1, convicted: 2 },
     // the ambulance (fleet.js, stage 1b; roadmap 54): waiting out front of the hospital when a Paramedic clocks in
-    vehicle: { key: "foot_ambulance", vtype: "ambulance", from: 4, ahead: 7, label: "🚑 TAKE THE AMBULANCE", line: "Siren check. Wee-oo. Okay, it works." },
+    vehicle: { key: "foot_ambulance", vtype: "ambulance", from: 4, ahead: 7, label: "🚑 TAKE THE AMBULANCE", line: "Siren check. Wee-oo. Okay, it works.",
+        labelEarly: "🚑 BORROW THE AMBULANCE (NOT A PARAMEDIC YET)", borrow: "📻 Dispatch: \"Who took the ambulance?! …Bring it back with no dents. It's in your file.\"" },
     players: { look: false, light: ["help"], heavy: [] },
 
     L: {
