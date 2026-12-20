@@ -616,7 +616,7 @@ export async function bash(rt, st) {
     // (a guest: every grown-up at home hears the first BONG — caught, no safe)
     if (V.mode === "guest") {
         const who = V.res.find(q => q.K && q.K.adult && !(q.stun > 0) && !q.sleep);
-        if (who) { clang(0); guestCaught(rt, st, who, pick(BASH.guest)); return false; }
+        if (who) { clang(0); guestCaught(rt, st, who, pick(BASH.guest)); emit("homes:forced", { key: home.key, what: "safe", kind: st.kind || "keypad", how: "pan", loud: 1, heard: V.res.filter(q => !q.K.animal).map(q => q.kind), came: who.kind, ok: false, cash: 0, spotted: true, guest: true }); return false; }
     }
     // the strike: they heard it — whatever happens next (safes-talk.js › susOf: they talk less, change the code sooner)
     const r = rec(home), dk = dayKey();
@@ -626,16 +626,19 @@ export async function bash(rt, st) {
     rt.bubble(pick(BASH.start), rt.lulu.obj, 1.2);
     log("bash", { key: home.key, start: true });
     let t = 0, hits = 0, stopped = false;
+    const heard = new Set(); let came = null;
     await rt.runMode({
         update(r2, dt) {
             hold(dt);
             t += dt;
-            while (hits < BASH.hits && t >= BASH.at[hits]) { clang(hits); if (st.api.bang) st.api.bang(at); else st.api.noise(9); hits++; }
+            while (hits < BASH.hits && t >= BASH.at[hits]) { clang(hits); if (st.api.bang) { const b = st.api.bang(at); if (b) { b.heard.forEach(k => heard.add(k)); came = came || b.came; } } else st.api.noise(9); hits++; }
             if (V.spotted || r2.leaving) { stopped = true; return true; }
             return t >= BASH.time;
         },
     });
-    if (stopped || rt.disposed) { if (!rt.disposed && V.spotted) rt.bubble(BASH.stopped, rt.lulu.obj, 1.6); log("bash", { key: home.key, ok: false }); return false; }
+    // 🔓 THE HOOK (ci/robbery and anyone else): "homes:forced" — what was forced, how loud, who heard, how it went
+    const forced = ok => emit("homes:forced", { key: home.key, what: "safe", kind: st.kind || "keypad", how: "pan", loud: hits, heard: [...heard], came, ok, cash: ok ? st.cash : 0, spotted: !!V.spotted, guest: false });
+    if (stopped || rt.disposed) { if (!rt.disposed && V.spotted) rt.bubble(BASH.stopped, rt.lulu.obj, 1.6); log("bash", { key: home.key, ok: false }); forced(false); return false; }
     // it gives: crooked on its hinge, the same open as the code's (the same caps, the same cash, the code changes after)
     const hx = st.hinge || { axis: "y", angle: -1.9 };
     st.hinge = { axis: hx.axis, angle: hx.angle * 0.72 };
@@ -644,6 +647,7 @@ export async function bash(rt, st) {
     opened(rt, st);
     if (st.door) st.door.rotation.z = 0.12;
     log("bash", { key: home.key, ok: true, cash: st.cash });
+    forced(true);
     emit("stat", { id: "safesBashed", n: 1 });
     return true;
 }

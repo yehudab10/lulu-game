@@ -68,6 +68,7 @@ module.exports = {
     await t.shot("bash-card");
     // (who's home, awake: they'll hear it)
     const awake = await g(`${C}.V.res.filter(r => !r.friendly && !r.sleep && !(r.stun > 0) && r.K && !r.K.animal).length`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__forced = []; m.on("homes:forced", d => window.__forced.push(d)); return true; })`);
     await t.L(`document.querySelector("#screenCard .sd-bash").click()`);
     // the first BONG: the house hears it
     await t.until(`__lulu3d.ctx.homes.debug.safes.SF.log.some(e => e.ev === "bash" && e.start)`, "the bash starts", 5000);
@@ -79,6 +80,8 @@ module.exports = {
     const cash = await g(`${C}.V.safe.cash`);
     t.check(`the same cash as the code (120–320: ${cash}), not paid yet`, cash >= 120 && cash <= 320 && (await g(`ctx.G.coins`)) === c0);
     t.check(`a strike at their door today (${s0} → ${await sus(k1)})`, (await sus(k1)) === s0 + 1);
+    const fd = await t.L(`window.__forced`);
+    t.check("🔓 the hook: one \"homes:forced\" — the safe, by pan, how loud, who heard, the cash", fd.length === 1 && fd[0].what === "safe" && fd[0].how === "pan" && fd[0].loud === 3 && fd[0].ok === true && fd[0].cash === cash && Array.isArray(fd[0].heard) && fd[0].heard.length >= 1, JSON.stringify(fd));
     await leave(); await t.frames(10);
     t.check("out of the door → the cash is hers, once; one more safe today (the same count as the code)", (await g(`ctx.G.coins`)) === c0 + cash && (await g(`${X}.dayCount()`)) === day0 + 1, JSON.stringify({ c0, cash, now: await g(`ctx.G.coins`) }));
 

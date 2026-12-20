@@ -195,9 +195,10 @@ function lod(p) {
     const mesh = p.obj.children[0], B = p.bake;
     if (!mesh || mesh.name !== "NpcSkin" || !B) return;
     let k = "geo";
-    if (FAR.on()) {
-        let r = p.obj; while (r.parent) r = r.parent;
-        const cam = r === ctx.scene || !ctx.view ? ctx.camera : (ctx.view.camera || ctx.camera);
+    let r = p.obj; while (r.parent) r = r.parent;
+    // (the world only: a room / a set is small — and a far copy made there per visit would pile up, roomperf)
+    if (FAR.on() && r === ctx.scene) {
+        const cam = ctx.camera;
         const d = cam ? p.obj.getWorldPosition(_w).distanceTo(cam.position) : 0;
         // (a step of hysteresis so nobody flickers on the line)
         const was = p.tier || "geo", h = 1.5;

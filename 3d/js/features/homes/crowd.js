@@ -88,11 +88,13 @@ export const SKIN = { force: null, on: false, get DEFAULT() { return TOWNSKIN.DE
 // 🎲 the crowd's dice (offline: who walks where, which way, the waves). Math.random for a player; a test pins them with
 // crowdSeed(n) so the same crowd stands on the same street every run (scripts/tests3d/nightlife.js's budget). Online,
 // the shared town's walkers already come from town/shared.js's seeded rng.
-let RND = Math.random;
+// (Math.random is read at each roll, not kept: a party seeds it for the whole room — homes test "seeded from the party")
+let SEEDED = null;
+const RND = () => (SEEDED ? SEEDED() : Math.random());
 export function crowdSeed(n) {
-    if (n == null) { RND = Math.random; return; }
+    if (n == null) { SEEDED = null; return; }
     let a = n | 0;
-    RND = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    SEEDED = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
@@ -770,7 +772,10 @@ function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
 function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
     // (🔭 a skinned person past SKIN_FAR.at m — each at their own distance — is drawn as the far figure: skinrig.js › thinSkin)
-    const i = rig.add(p, p.colors, rig.mid && p.dist > SKIN_FAR.at + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag);
+    // (hysteresis: 1.5 m each way, so nobody flips figure and back at the line — lookpass5crowd's flicker check)
+    const far = !!rig.mid && p.dist > SKIN_FAR.at + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
+    p.wasFar = far;
+    const i = rig.add(p, p.colors, far);
     if (i < 0) return;
     if (rig.skinned) return poseSkin(rig, i, p, root, o, phase, t);
     const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase);

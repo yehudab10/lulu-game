@@ -2283,7 +2283,9 @@ awake who isn't on her side looks up and faces it, sleepers wake, the nearest gr
 usual spotting), a STRIKE at their door today (`r.sus.n += BASH.strike` — the door chat's SUS: they clam up / change the code
 sooner), and it gives crooked — through `opened()`, so the SAME cash, the SAME day caps and the code changes after. Seen before
 it gives → it stops, nothing opens (the strike stays). A guest can't: the first BONG and a grown-up at home catches her
-(`guestCaught`). Test `safes5`.
+(`guestCaught`). **The hook** for other features (ci/robbery): every bash emits `homes:forced` { key, what: "safe", kind,
+how: "pan", loud (BONGs), heard (resident kinds), came (who walked over), ok, cash, spotted, guest } — listen with `on()`,
+don't write a second loud safe. Test `safes5`.
 
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),

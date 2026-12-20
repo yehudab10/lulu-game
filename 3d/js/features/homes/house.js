@@ -1017,8 +1017,10 @@ function bang(rt, at = null) {
     if (V.mode === "guest") return null;
     const L = at || rt.lulu.obj.position;
     let near = null, nd = 1e9;
+    const heard = [];
     for (const q of V.res) {
         if (q.friendly || q.stun > 0 || q.state === "alarm" || q.state === "calling") continue;
+        heard.push(q.kind);
         if (q.sleep) { q.sleep = false; q.sit = false; }
         const d = Math.hypot(q.p.obj.position.x - L.x, q.p.obj.position.z - L.z);
         if (q.K && q.K.adult && d < nd) { nd = d; near = q; }
@@ -1026,7 +1028,7 @@ function bang(rt, at = null) {
     }
     // (the one who comes stays "routine" — walking — under the suspicious line of 0.4 until they see her)
     if (near) { if (near.state === "suspicious") near.state = "routine"; near.meter = 0.3; near.check = { x: L.x, z: L.z, t: 9 }; }
-    return near;
+    return { heard, came: near ? near.kind : null };
 }
 function makeNoise(rt, r = 2) {
     const V = rt.data.V;
