@@ -2974,6 +2974,11 @@ out leaves the car where she parked it (no swap); it ends when she brings it bac
 calls the police back, `law.clearHeat`, unless a chase is on), a cop gets her / a wreck / a new run (`abort` → his car goes
 back). Never hers: nothing is bought or sold, and the activity lock (`ctx.addActivity("testdrive")`) lets go once it's hot.
 Events `shops:test` {phase: overdue · stolen {why: overdue · left}}; stat `shopsTestStolen`. Test `shops` (step "test").
+🔧 **The chop shop** (golden rule 5 › Corruption may pay): once it's hot, Velvel's shack (`underworld/mechanic.js › rideNow`
+asks `ctx.shops.hotCar()`) takes it like any "borrowed" car — `chopPay(n)` = `TEST.chop` × `chopDecay`ⁿ for the n-th of
+Refael's cars (≈ 225 over a lifetime; at 0 he doesn't want it), the call-in odds `chopReport` + `chopRisk`·n (≤ `chopMax`);
+`ctx.shops.chopped()` ends the drive ("chopped": his car is parts, her own car comes round), Refael texts, connect's
+`testwreck` {why: chopped}, `react.did("chopcar")`. Stat `shopsTestChopped`; save `store("shopsChop").n`.
 The same for the 🔑 VALET (`earn/valet.js › stolen`): past `VALET.lose` from the hall she is still driving the guest's car —
 the captain texts, `ctx.law.callIn("GRAND THEFT AUTO")`, no pay, `react.did("valetcar")`, and his podium won't hand her keys
 for 12 real hours (`bannedLine()`, said at the podium); the night's cap is his line too (`VALET.full`). Test `earnvalet`.

@@ -93,3 +93,5 @@ hearts, full tank, not enough coins dims a button).
 - **Owner's call (put to the coordinator):** the weekly quests' 200,000-score unlock (opening them early changes a new player's coin income — golden rule 5).
 - **Caps that speak** (numbers untouched): the shift manager at the sign ("We're covered today", earn/shifts.js), the cart / double-park / air lines (crime/data.js), the valet captain at his podium. Tests `earnshifts`, `earnvalet`.
 - **4 — 🚪 Duck into a shop** (storefronts: the owner at the door hides her for a price or throws her out; the cop may wait outside). Test `storefrontrefuge`. Next on the same idea: the pizza shop / bakery / market doors (rooms.js, market) — their keepers.
+- **🔧 The chop shop** (Corruption may pay): Velvel buys the hot test car — each one pays less (≈ 225 for a lifetime), each one is likelier to reach the law. Test `shops`.
+- **Server (for the coordinator):** the player shops' 3-day rule is on the relay; the stranger's surcharge is written up in my message — `server/` edits were blocked here.

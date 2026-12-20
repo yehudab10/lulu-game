@@ -37,6 +37,7 @@ export const REFAEL = {
     overdue: ["Lulu. Sixty seconds. It's been sixty seconds. Where is my car?", "The car. Bring back the car. Yossi is pacing. Yossi doesn't pace."],
     stolen: ["That's it. I called the police. They asked what colour. I CRIED, Lulu.", "I reported it. Stolen. By my own customer. Who does that?! YOU do that."],
     stolenLeft: ["You took my test car OUT OF TOWN?! I'm calling the police. And your mother.", "Out of TOWN? With my car? Police. Now. Don't text back."],
+    chopped: ["Velvel. VELVEL?! My car is PARTS now? I'm calling the police AND my cousin the lawyer AND your mother.", "A man called me. He wanted to sell me a bumper. MY bumper. Lulu. LULU."],
     stolenBack: ["You brought it BACK? …I already called the police. Fine. I'll call them again. 'Never mind.' Embarrassing.", "Back. With gum on the seat. I'm telling the police never mind. I'm telling your mother EVERYTHING."],
     testBack: [
         "Back. No scratches. …Good. So? Buy it or don't.",

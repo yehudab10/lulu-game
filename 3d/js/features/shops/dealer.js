@@ -29,10 +29,16 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, cardFocus } from "./card.js";
 import { REFAEL, PASS_DEALER } from "./data.js";
 import { carPic } from "./carpic.js";
+import { store, saveSoon } from "../../core/save.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => Math.round(n).toLocaleString("en-US");
-export const TEST = { secs: 60, back: 14, near: 45, grace: 30, charge: "GRAND THEFT AUTO" };
+export const TEST = { secs: 60, back: 14, near: 45, grace: 30, charge: "GRAND THEFT AUTO",
+    // 🔧 Velvel's chop shop buys the hot test car (golden rule 5 › Corruption may pay: some coins, as a gamble) — the same scale
+    // as a jacked car at his shack; each one she has chopped makes the next more likely to reach the law (+chopRisk, ≤ chopMax)
+    // (and each pays less than the last — "the market's flooded with Refael's bumpers": a lifetime of it adds up to a small
+    //  fixed sum, chop / (1 − chopDecay) ≈ 225, never an income)
+    chop: 90, chopDecay: 0.6, chopMin: 0, chopReport: 0.5, chopRisk: 0.2, chopMax: 0.95 };
 // (ci/freedom, golden rule 14: time's up NEAR the lot → Yossi walks out and takes the keys, as always; far away / out of
 //  town she simply HAS the car — Refael phones (`grace` s to bring it back), then reports it: GRAND THEFT AUTO, a cruiser
 //  looking for that car (law's call-in), the lot remembers (connect: no test drive that day). She keeps driving it until it's
@@ -362,6 +368,25 @@ function testTick(dt) {
         else overdue();
     }
 }
+// ── 🔧 the chop shop (features/underworld › Velvel asks): the hot test car is one more "borrowed" car he'll take ──
+const CH = store("shopsChop", { n: 0 });
+/** What Velvel pays for the n-th Refael car (n = how many she has chopped already). Pure. */
+export const chopPay = n => Math.max(TEST.chopMin, Math.round(TEST.chop * Math.pow(TEST.chopDecay, Math.max(0, n | 0))));
+/** The hot test car she's in → { key, label, pay, hot, report } | null (only once Refael has reported it). */
+export function hotCar() {
+    if (!TD.on || !TD.hot || TD.ending || ctx.state !== "playing") return null;
+    if (chopPay(CH.n) <= 0) return null;          // (nobody's buying Refael's bumpers anymore: Velvel doesn't want it)
+    return { key: "testcar", label: `${SKINS[TD.k].name} (Refael's)`, pay: chopPay(CH.n), hot: true, report: Math.min(TEST.chopMax, TEST.chopReport + TEST.chopRisk * CH.n) };
+}
+/** Velvel took it: Refael's car is gone for parts — her own car is brought round (Velvel's trick), the lot remembers. */
+export function chopped() {
+    if (!TD.on || !TD.hot) return false;
+    CH.n++; saveSoon();
+    try { if (ctx.connect && ctx.connect.did) ctx.connect.did("testwreck", { why: "chopped", car: TD.k }); } catch (e) { /* */ }
+    try { if (ctx.react && ctx.react.did) ctx.react.did("chopcar", { crooked: 2 }, [], "trade"); } catch (e) { /* */ }
+    emit("stat", { id: "shopsTestChopped", n: 1 });
+    return endTest("chopped");
+}
 /** Time's up and she's nowhere near the lot: Refael phones. */
 function overdue() {
     TD.over = true; TD.overT = 0;
@@ -396,7 +421,7 @@ export function endTest(why = "back") {
     const restore = () => { if (ctx.car.skinKey !== orig) ctx.car.setSkin(orig); };
     const wasHot = TD.hot;
     TD.over = false; TD.hot = false;
-    if (why === "abort") { restore(); finish(); return true; }
+    if (why === "abort" || why === "chopped") { restore(); finish(); if (why === "chopped") setTimeout(() => refaelText(pick(REFAEL.chopped)), 2500); return true; }
     if (why === "left") {
         // (she drove it out of town: Yossi swaps them back at the next light — her own car, right where she is)
         const sw = () => { restore(); };
@@ -471,4 +496,4 @@ hook("hud", () => {
     DRIVE.on = show;
 });
 
-export const dealerDebug = { D, TD, TEST, openLot, startTest, endTest, canShop, canTest: canTestFrom, lift, drop, onLot, DRIVE };
+export const dealerDebug = { D, TD, TEST, CH, hotCar, chopped, chopPay, openLot, startTest, endTest, canShop, canTest: canTestFrom, lift, drop, onLot, DRIVE };

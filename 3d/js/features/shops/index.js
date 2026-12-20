@@ -20,7 +20,7 @@ import { ctx, on, addMenuItem } from "../../core/ctx.js";
 import { showPauseMenu } from "../../core/screens.js";
 import "./models.js";
 import { retireTab } from "../garage/shop.js";
-import { openLot, dealerDebug, onLot as onLotOf } from "./dealer.js";
+import { openLot, dealerDebug, onLot as onLotOf, hotCar, chopped } from "./dealer.js";
 import { openGarage, garageDebug } from "./home.js";
 import { openGuide, places, dest, setDest, guideDebug } from "./guide.js";
 import { openCounter, counterDebug } from "./counter.js";
@@ -51,5 +51,7 @@ ctx.shops = {
     guide: openGuide, places, dest, setDest, openLot, openGarage, openCounter, openBling, enterShop,
     /** Is (x, z) on a car lot (open ground inside the block: unstuck + the watchdog)? */
     onLot: (x, z) => onLotOf(x, z),
+    /** 🔧 ci/freedom: the hot test car she's in (Velvel's chop shop asks) → { key, label, pay, hot, report, charge } | null · chopped() */
+    hotCar, chopped,
     debug: { dealer: dealerDebug, garage: garageDebug, guide: guideDebug, counter: counterDebug, bling: blingDebug, rooms: roomsDebug, makolet: makoletPropsDebug, card, kit: kitDebug, lift: liftDebug },
 };
