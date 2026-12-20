@@ -13,7 +13,7 @@ module.exports = {
   fast: !SHOTS || !!process.env.SHOTS_FAST,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,cityhall,careers,careersmayor,atmos,power,react",
+  query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,cityhall,careers,careersmayor,atmos,power,react,repairs",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },
   save3d: { settings: { quality: SHOTS ? "high" : "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -108,6 +108,29 @@ module.exports = {
       t.check(`the decree is signed for the week (${picked} → ${d})`, !!d && picked.includes(d));
       t.check("office hours over: her clothes back, nothing paid by the shift itself", await g(`!${D}.S().shift`));
       t.check("two duties this week (the decree + office hours) → the stipend, inside the cap", await g(`${C}.paidToday()`) === 400);
+      await leaveHall();
+    });
+
+    await step("the town's policy", async () => {
+      if (!await enterHall()) return;
+      t.check("no policy yet: every lever 1", await g(`["tax", "meters", "cameraFine", "roads", "patrol", "permits"].every(k => ctx.policy.of("midwood", k) === 1)`));
+      // at her desk: ⚖️ The town's policy → the budget: roads first · then the tax up one step (×1.1) · done
+      await useHot("mayor"); await pickOpt(/town's policy/);
+      const o = await opts();
+      t.check(`the policy paper: the budget + three levers (${JSON.stringify(o).slice(0, 160)})`, o.some(x => /budget/.test(x)) && o.some(x => /Property tax/.test(x)) && o.some(x => /meter/i.test(x)) && o.some(x => /camera/i.test(x)));
+      await shots("policy", 10);
+      await pickOpt(/budget/); await pickOpt(/Roads first/);
+      await pickOpt(/Property tax/); await pickOpt(/×1\.2/);
+      await pickOpt(/^Done/); await drain(6);
+      const v = await g(`({ roads: ctx.policy.of("midwood", "roads"), permits: ctx.policy.of("midwood", "permits"), tax: ctx.policy.of("midwood", "tax"), lw: ctx.policy.of("lakewood", "tax") })`);
+      t.check(`set: crews faster, the Permits line slower, the tax ×1.2 — in HER town only (${JSON.stringify(v)})`, v.roads > 1.2 && v.permits < 1 && v.tax === 1.2 && v.lw === 1);
+      t.check("setting policy is a duty this week", await g(`Object.values(${D}.S().civic.duties).some(n => n >= 1)`));
+      // the owning features read it: a crew's job in Midwood is shorter; the town protests her tax
+      const rp = await g(`(() => { const R = ctx.repairs; if (!R || !R.damage) return null; const kinds = [...(R.debug && R.debug.R ? R.debug.R.recipes.keys() : [])]; const k = kinds[0]; if (!k) return null; const a = R.damage(k, "test:mayor1", { town: "midwood", lx: 0, lz: 0, lh: 0 }), b = R.damage(k, "test:mayor2", { town: "lakewood", lx: 0, lz: 0, lh: 0 }); const r = a && b ? { mw: a.until - a.since, lw: b.until - b.since } : null; R.clear && (R.clear("test:mayor1"), R.clear("test:mayor2")); return r; })()`);
+      t.check(`repairs: a crew's job in her town is shorter than in Lakewood (${JSON.stringify(rp)})`, rp == null || rp.mw < rp.lw);
+      const tp = await t.L(`import("./js/features/cityhall/protest.js").then(m => { const x = m.topicToday("midwood"); return { id: x.id, about: x.about, back: !!m.topicById(x.id) }; })`);
+      t.check(`the town protests what she did: the tax (${JSON.stringify(tp)})`, tp.id === "mayor:tax" && tp.back);
+      t.check("…and it's her record at the next election", await g(`${D}.govern.record("midwood").against >= 1`));
       await leaveHall();
     });
 

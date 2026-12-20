@@ -22,21 +22,27 @@
 //   civic_decrees (town, week, id, by, at)                      the decree of the week (one per town per real week)
 //   civic_recall  (town, term, voter)                           recall signatures (voters of the term she won)
 //   civic_reports (target, town, term, action, by, at)          🚩 on an official action (3 different accounts in 7 days = paused)
-// Limits: one write per writeGapMs per account + ipGapMs per IP (power's plaques numbers); a voter's account must have a
-// username and be ≥ voterDays old; a candidate's ≥ candDays old (the plan's "21 played days": the server can only see the
-// account's age). Coins never move here: the filing fee is paid on her phone AFTER the relay said yes (a filing that
+//   civic_policy  (town, term, policy, by, at)                  THE MAYOR GOVERNS: her budget + levers (policy.js cleans them
+//                                                               into their bands) — the town's shared policy for everyone there
+// Limits (technical, golden rule 14 keeps them): one write per writeGapMs per account + ipGapMs per IP; a username; NO
+// account-age gate — you run and vote where you LIVE (`opts.residentOf`: a home in the world-wide property registry in
+// that town; else the lease / room her game reports). Her campaign numbers, her record (`marks`) and her crooked moves
+// (graft.js: bought votes, a forged sheet, a smear, the clerk — each found or not at the count, seeded) are clamped to the
+// formula's bands: a lying client gets the cap, never more, and never touches another player's vote. Coins never move here: the filing fee is paid on her phone AFTER the relay said yes (a filing that
 // wasn't paid for is withdrawn by the client within releaseMs, like a plaque).
 //
 // MESSAGE COST (the Free plan): a filing, a vote, a decree = one request each (a handful per player a term); her campaign
 // numbers ≤ one write per effortGapMs (after a round); the state of a town = one GET when she enters it (cacheable for
 // stateMaxAge s). Titles ("Mayor") are read from here by the client (/civic/state) — nothing rides the room's messages.
 import * as V from "../3d/js/features/careers/vote.js";
+import * as P from "../3d/js/features/careers/policy.js";
+import * as G from "../3d/js/features/careers/graft.js";
 import { SLATE, SLOGANS, DECREES } from "../3d/js/features/careers/roles/mayor.js";
 
 export const CONFIG = {
   v: 1,
-  candDays: 21,                 // an account this old (days) may file
-  voterDays: V.FILE.voterDays,  // an account this old may vote
+  // (golden rule 14, the owner 2026-12-20: no account-age gates — you run and vote where you LIVE: a home in the world-wide
+  //  property registry (homes.mjs) in that town, or a lease / a room her game says she holds there)
   max: V.FILE.max,              // candidates a town a term (first come)
   releaseMs: 60 * 1000,         // a filing the client couldn't pay for: withdrawn within this
   effortGapMs: 10 * 60 * 1000,  // her campaign numbers: one write per this
@@ -57,12 +63,14 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, Number(x) || 0));
 export function cleanBoost(b) {
   const o = b && typeof b === "object" ? b : {};
   const f = o.facts && typeof o.facts === "object" ? o.facts : {};
-  return { effort: V.cleanEffort(o.effort), rung: clamp(o.rung, 0, 5) | 0, endorse: clamp(o.endorse, 0, ENDORSE_MAX) | 0, against: clamp(o.against, 0, ENDORSE_MAX) | 0,
+  return { moves: G.cleanMoves(o.moves), exposed: typeof o.exposed === "string" && /^[a-z]{1,16}$/.test(o.exposed) ? o.exposed : "",
+    marks: Array.isArray(o.marks) ? [...new Set(o.marks.filter((m) => ["warrant", "convicted", "judge", "removed", "fraud"].includes(m)))] : [],
+    effort: V.cleanEffort(o.effort), rung: clamp(o.rung, 0, 5) | 0, endorse: clamp(o.endorse, 0, ENDORSE_MAX) | 0, against: clamp(o.against, 0, ENDORSE_MAX) | 0,
     facts: { trusted: clamp(f.trusted, 0, 3) | 0, generous: clamp(f.generous, 0, 3) | 0, crooked: clamp(f.crooked, 0, 3) | 0, wild: clamp(f.wild, 0, 3) | 0, feared: clamp(f.feared, 0, 3) | 0 } };
 }
 const ENDORSE_MAX = 4;
 
-/** q(sql, ...args) → rows. opts: { sechOf(pid), nameOf(pid), madeOf(pid) → ms, on() → bool (the kill switch), clock, config, holy(di) } */
+/** q(sql, ...args) → rows. opts: { sechOf(pid), nameOf(pid), residentOf(pid, town) → bool, on() → bool (the kill switch), clock, config, holy(di) } */
 export function createCivic(q, opts = {}) {
   const cfg = Object.assign({}, CONFIG, opts.config || {});
   const clock = opts.clock || (() => Date.now());
@@ -78,6 +86,7 @@ export function createCivic(q, opts = {}) {
     q("CREATE TABLE IF NOT EXISTS civic_decrees (town TEXT, week INTEGER, id TEXT, by TEXT, at INTEGER, PRIMARY KEY (town, week))");
     q("CREATE TABLE IF NOT EXISTS civic_recall (town TEXT, term INTEGER, voter TEXT, PRIMARY KEY (town, term, voter))");
     q("CREATE TABLE IF NOT EXISTS civic_reports (target TEXT, town TEXT, term INTEGER, action TEXT, by TEXT, at INTEGER)");
+    q("CREATE TABLE IF NOT EXISTS civic_policy (town TEXT, term INTEGER, policy TEXT, by TEXT, at INTEGER, PRIMARY KEY (town, term))");
     q("CREATE INDEX IF NOT EXISTS civic_votes_tt ON civic_votes (town, term)");
     q("CREATE INDEX IF NOT EXISTS civic_reports_t ON civic_reports (target, at)");
     ready = true;
@@ -96,10 +105,11 @@ export function createCivic(q, opts = {}) {
     if (opts.nameOf && !opts.nameOf(body.pid)) return null;          // (an account with a username)
     return body.pid;
   }
+  /** Does she live in `town`? The property registry first (verified), else what her game says (a lease, a room). */
+  const resident = (pid, town, body) => { try { if (opts.residentOf && opts.residentOf(pid, town)) return true; } catch (e) { /* */ } return !!(body && body.residence && ["home", "lease", "room"].includes(body.residence.kind) && body.residence.town === town); };
   const ok = (b) => ({ status: 200, body: b });
   const no = (why, extra = {}) => ok(Object.assign({ ok: false, why }, extra));
   const nameOf = (pid) => (opts.nameOf && opts.nameOf(pid)) || "a player";
-  const ageDays = (pid, now) => { const m = opts.madeOf ? Number(opts.madeOf(pid)) || 0 : 0; return m ? (now - m) / DAY : 0; };
   /** The world date (New York's) as { di, hour } for `now`. */
   function nyPos(now) {
     let p = null;
@@ -116,6 +126,7 @@ export function createCivic(q, opts = {}) {
   const pubId = (rows, owner) => { const k = rows.findIndex((r) => r.owner === owner); return k >= 0 ? "p" + (k + 1) : null; };
   const officeOf = (town, term) => q("SELECT * FROM civic_office WHERE town = ? AND term = ?", town, term)[0] || null;
   const holder = (town, term) => { const o = officeOf(town, term); return o && !o.removed ? o : null; };
+  const policyRow = (town, term) => { const r = q("SELECT policy FROM civic_policy WHERE town = ? AND term = ?", town, term)[0]; try { return r ? JSON.parse(r.policy) : null; } catch (e) { return null; } };
   function paused(owner, now) {
     const n = q("SELECT COUNT(DISTINCT by) AS n FROM civic_reports WHERE target = ? AND at > ?", owner, now - cfg.reportDays * DAY)[0];
     if (!n || n.n < cfg.reportsToPause) return false;
@@ -127,15 +138,31 @@ export function createCivic(q, opts = {}) {
     const done = q("SELECT result FROM civic_terms WHERE town = ? AND term = ?", town, term)[0];
     if (done) { try { return JSON.parse(done.result); } catch (e) { return null; } }
     const rows = candsOf(town, term);
-    const cands = (SLATE[town] || []).map((n) => ({ id: n.id, kind: n.kind, filedAt: V.termStart(term) * DAY, effort: n.effort, facts: n.facts, rung: n.rung }));
-    rows.forEach((r, k) => { let b = {}; try { b = JSON.parse(r.boost || "{}"); } catch (e) { b = {}; } const c = cleanBoost(b); cands.push({ id: "p" + (k + 1), kind: "player", filedAt: r.filedAt, effort: c.effort, facts: c.facts, rung: c.rung, endorse: c.endorse, against: c.against, scandals: 0 }); });
+    const boosts = rows.map((r) => { let b = {}; try { b = JSON.parse(r.boost || "{}"); } catch (e) { b = {}; } return cleanBoost(b); });
+    // the crooked moves (graft.js — the same rules as the game): each player's found or not at the count, seeded
+    const found = boosts.map((b, k) => G.foundAt(b.moves, V.seedOf(`caught:${town}:${term}:p${k + 1}`), V.rng));
+    const live = boosts.map((b, k) => (found[k] ? [] : b.moves));
+    const cheater = G.npcCheat(SLATE[town] || [], V.seedOf(`cheat:${town}:${term}`), V.rng) || "";
+    const exposed = boosts.some((b) => b.exposed && b.exposed === cheater) ? cheater : "";
+    const smears = [].concat(...live).filter((m) => m === "smear").length;
+    const cands = (SLATE[town] || []).map((n) => { const x = G.applyNpc({ id: n.id, kind: n.kind, filedAt: V.termStart(term) * DAY, effort: n.effort, facts: n.facts, rung: n.rung, scandals: 0 }, [], cheater, exposed); if (n.kind === "incumbent") x.scandals = (x.scandals | 0) + Math.min(2, smears); return x; });
+    const off = holder(town, term), pol = off ? policyRow(town, term) : null;
+    rows.forEach((r, k) => {
+      if (found[k] === "sheet") return;                    // (a forged sheet: off the ballot)
+      const c = boosts[k];
+      const rec = off && off.owner === r.owner && pol ? P.mood(pol).mood : 0;          // (running as the mayor: her policy is her record)
+      const row = { id: "p" + (k + 1), kind: "player", filedAt: r.filedAt, effort: c.effort, facts: c.facts, rung: c.rung, endorse: c.endorse + (rec >= 1.5 ? 1 : 0),
+        against: c.against + c.marks.length + (found[k] ? 1 : 0) + (rec <= -1.5 ? 2 : rec <= -0.5 ? 1 : 0), scandals: 0 };
+      cands.push(G.applyMine(row, live[k]));
+    });
     const votes = {};
     for (const v of q("SELECT cand, COUNT(*) AS n FROM civic_votes WHERE town = ? AND term = ? GROUP BY cand", town, term)) votes[v.cand] = v.n;
     const r = V.tally(cands, votes, V.seedOf(`${town}:${term}`));
     const names = {};
     for (const n of SLATE[town] || []) names[n.id] = n.name;
     rows.forEach((x, k) => { names["p" + (k + 1)] = nameOf(x.owner); });
-    const res = { term, town, winner: r.winner, order: r.order, pct: r.pct, tie: r.tie, voters: r.voters, names };
+    const fraud = rows.map((x, k) => (found[k] ? "p" + (k + 1) : null)).filter(Boolean);
+    const res = { term, town, winner: r.winner, order: r.order, pct: r.pct, tie: r.tie, voters: r.voters, names, fraud, cheater: exposed || "" };
     q("INSERT OR IGNORE INTO civic_terms (town, term, result, countedAt) VALUES (?, ?, ?, ?)", town, term, JSON.stringify(res), now);
     const win = /^p\d+$/.test(r.winner || "") ? rows[+r.winner.slice(1) - 1] : null;
     if (win) {
@@ -159,7 +186,7 @@ export function createCivic(q, opts = {}) {
     if (method === "GET" && path === "/civic/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };       // (off: not even the tables are made)
     schema();
-    if (method === "GET" && path === "/civic/config") return ok({ v: cfg.v, cfg: { towns: TOWNS, sigs: V.FILE.sigs, fee: V.FILE.fee, max: cfg.max, slogans: SLOGANS.length, decrees: DECREES.map((d) => d.id), candDays: cfg.candDays, voterDays: cfg.voterDays } });
+    if (method === "GET" && path === "/civic/config") return ok({ v: cfg.v, cfg: { towns: TOWNS, sigs: V.FILE.sigs, fee: V.FILE.fee, max: cfg.max, slogans: SLOGANS.length, decrees: DECREES.map((d) => d.id), levers: P.LEVERS, budget: P.BUDGET, moves: Object.keys(G.MOVES) } });
     if (method === "GET" && path === "/civic/state") {
       const town = String(query.town || "");
       if (!TOWNS.includes(town)) return { status: 400, body: { error: "bad town" } };
@@ -172,7 +199,8 @@ export function createCivic(q, opts = {}) {
       return ok({ term: p.term, day: p.day, stage: p.stage, vote: p.vote, fileEnd: p.fileEnd,
         cands: rows.map((r, k) => ({ id: "p" + (k + 1), name: nameOf(r.owner), slogan: r.slogan })),       // (names only: what the poster and the ballot show — plan §10 decision 19)
         mayor: off ? { name: nameOf(off.owner), inRow: off.inRow, paused: paused(off.owner, now) ? 1 : 0 } : null,
-        decree: dec && off ? { id: dec.id } : null, result, maxAge: cfg.stateMaxAge });
+        decree: dec && off ? { id: dec.id } : null, result, maxAge: cfg.stateMaxAge,
+        policy: off && policyRow(town, p.term) ? P.derived(policyRow(town, p.term)) : P.NEUTRAL });       // (the levers everyone in that town plays under — golden rule 11)
     }
     if (method !== "POST") return { status: 404, body: { error: "not found" } };
     const pid = await auth(body);
@@ -193,16 +221,17 @@ export function createCivic(q, opts = {}) {
       const elsewhere = q("SELECT town FROM civic_cands WHERE term = ? AND owner = ?", p.term, pid)[0];
       const rows = candsOf(town, p.term);
       const off = holder(town, p.term), past = officeOf(town, p.term);
-      const f = { stage: p.stage, already: !!elsewhere, office: off && off.owner === pid ? { term: p.term, inRow: off.inRow } : past && past.owner === pid && past.removed ? { term: p.term, inRow: 9 } : null, term: p.term,
-        judge: false, rung: 5, played: ageDays(pid, now) >= cfg.candDays ? 99 : 0, convictedDays: Infinity, warrant: false, coins: V.FILE.fee, sigs: V.FILE.sigs, sigsNeed: V.FILE.sigs, count: rows.length };
+      const f = { stage: p.stage, already: !!elsewhere, office: off && off.owner === pid ? { term: p.term, inRow: off.inRow } : null, term: p.term,      // (removed before? she may run again: golden rule 14)
+        coins: V.FILE.fee, sigs: V.FILE.sigs, sigsNeed: V.FILE.sigs, count: rows.length };
       const why = V.canFile(f);
       if (why) return no(why);
+      if (!resident(pid, town, body)) return no("resident");          // (you run where you live — the world's rule, said in one line)
       q("INSERT INTO civic_cands (town, term, owner, slogan, filedAt, boost, boostAt) VALUES (?, ?, ?, ?, ?, ?, ?)", town, p.term, pid, slogan, now, JSON.stringify(cleanBoost(body.boost)), now);
       return ok({ ok: true, id: pubId(candsOf(town, p.term), pid), term: p.term });
     }
     if (path === "/civic/unfile") {      // (the fee didn't go through on her phone: within releaseMs)
       const r = q("SELECT * FROM civic_cands WHERE town = ? AND term = ? AND owner = ?", town, p.term, pid)[0];
-      if (!r || now - r.filedAt > cfg.releaseMs || p.stage !== "filing") return no("none");
+      if (!r || now - r.filedAt > cfg.releaseMs || p.stage !== "filing") return no("none");      // (unchanged)
       q("DELETE FROM civic_cands WHERE town = ? AND term = ? AND owner = ?", town, p.term, pid);
       return ok({ ok: true });
     }
@@ -215,13 +244,21 @@ export function createCivic(q, opts = {}) {
     }
     if (path === "/civic/vote") {
       if (!(p.stage === "vote" || (p.stage === "campaign" && p.day >= V.TERM.campaign[0]))) return no("closed");
-      const why = V.canVote({ name: opts.nameOf ? opts.nameOf(pid) : "x", ageDays: ageDays(pid, now), played: 99, voted: !!q("SELECT 1 AS x FROM civic_votes WHERE town = ? AND term = ? AND voter = ?", town, p.term, pid)[0] });
-      if (why) return no(why);
+      if (q("SELECT 1 AS x FROM civic_votes WHERE town = ? AND term = ? AND voter = ?", town, p.term, pid)[0]) return no("voted");
+      if (!resident(pid, town, body)) return no("resident");          // (you vote where you live: a home, a lease or a room in that town)
       const rows = candsOf(town, p.term), cand = String(body.cand || "");
       const valid = (SLATE[town] || []).some((n) => n.id === cand) || (/^p\d+$/.test(cand) && +cand.slice(1) >= 1 && +cand.slice(1) <= rows.length);
       if (!valid) return no("cand");
       q("INSERT OR IGNORE INTO civic_votes (town, term, voter, cand, at) VALUES (?, ?, ?, ?, ?)", town, p.term, pid, cand, now);
       return ok({ ok: true });
+    }
+    if (path === "/civic/policy") {        // the mayor sets the town's policy (policy.js cleans it: every lever in its band)
+      const off = holder(town, p.term);
+      if (!off || off.owner !== pid) return no("mayor");
+      if (paused(pid, now)) return no("paused");
+      const pol = { budget: P.cleanBudget(body.budget), levers: P.cleanLevers(body.levers) };
+      q("INSERT INTO civic_policy (town, term, policy, by, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (town, term) DO UPDATE SET policy = excluded.policy, by = excluded.by, at = excluded.at", town, p.term, JSON.stringify(pol), pid, now);
+      return ok({ ok: true, policy: P.derived(pol) });
     }
     if (path === "/civic/decree") {
       const off = holder(town, p.term);

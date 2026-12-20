@@ -39,6 +39,7 @@ const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, t
 async function toLakewood(P) {
   await P.game(`L3.startRun({ mode: "cruise", quick: true })`);
   await P.until(`__lulu3d.state === "playing"`, `${P.label}: cruise starts`);
+  await P.game(`(${X}.SF.force.kind = "keypad", true)`);      // (the little keypad safe — the other kinds: safes4)
   await P.game(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.town.load("lakewood"), true)`);
   await P.until(`__lulu3d.ctx.town.loaded("lakewood")`, `${P.label}: Lakewood loads`, 120000);
   await P.game(`ctx.town.enter({ town: "lakewood", speed: 0 })`);

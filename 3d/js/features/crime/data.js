@@ -164,7 +164,7 @@ export const LINES = {
         scatter: ["WATCH IT!", "Oy, a CART!", "Meshugge!", "My challah!"],
         crash: ["…I'm okay!", "Ten out of ten. Would cart again."],
         done: "{name} — {m} m · {n} scattered",
-        capped: "🛒 Pure joy. (No more coins from carts today.)",
+        capped: "🛒 Pure joy. The kids who bet you a quarter already went home.",
         owner: ["My CART! Bring back my cart!", "That's a quarter cart, young lady!"],
         hint: "steer with the stick · it stops by itself",
     },
@@ -181,7 +181,7 @@ export const LINES = {
         order: "🍕 The order's ready — the counter guy brings it out",
         done: "{name} — {n} cars held up",
         legal: ["🚓 \"…hazards are on. Carry on.\"", "🚓 *shrugs at the hazards* — it's Midwood."],
-        capped: "🅿️ (Enough honking for today — no more coins from it.)",
+        capped: "🅿️ Nobody honks anymore. The whole block knows your car by now — they just go round.",
     },
     copSees: "👮 A cop saw that!",
     monte: {
@@ -284,7 +284,7 @@ export const LINES = {
         believed: "Hm. Very… official. Carry on. *squints*",
         notBelieved: "That's a NAPKIN. That's a napkin with 'PERMIT' on it.",
         done: "🌬️ Sold out — {n} jars of air",
-        capped: "🌬️ (Nobody's buying air twice in a day)",
+        capped: "🌬️ \"Air? I bought air from you THIS MORNING. It's still in the jar.\"",
     },
     corrupt: {
         malka: "MALKA THE METER MAID",

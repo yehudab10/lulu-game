@@ -138,7 +138,8 @@ export const ROWS = [
     // ── 🚗 Uncle Refael: she wrecked (or drove off in) his last test car → no test drive today ──
     { id: "refaelWreck", who: "refael", where: "greet:refael", cap: { days: 1 },
       when: c => !!c.word("testwreck", 1),
-      line: c => c.word("testwreck", 1).why === "left" ? "You drove my test car out of TOWN. Yossi found it at a light. Today you look with your eyes. Buy, sure — test, no."
+      line: c => c.word("testwreck", 1).why === "stolen" ? "You. The one who 'test drove' my car into a police report. Today you look with your eyes. Buy, sure — test, never. Today."
+          : c.word("testwreck", 1).why === "left" ? "You drove my test car out of TOWN. Yossi found it at a light. Today you look with your eyes. Buy, sure — test, no."
           : "The last car I let you test came back in PIECES. Today, no test drives. Look all you want. Buy, I'm not crazy.",
       effect: (c, A) => A.refuse("testdrive"),
       knows: () => "you wrecked a test car — no test drives that day" },

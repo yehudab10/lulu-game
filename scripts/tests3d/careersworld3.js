@@ -50,6 +50,16 @@ module.exports = {
       t.check("📰 …with the paper's headline of the day", (await g(`${NB}.STOCK`)).includes(pg.head) && /Kvetchman/.test(pg.by), JSON.stringify(pg));
       const lane = await g(`(() => { const n = ctx.world.road.nearest(${sp.x}, ${sp.z}, ctx.car.s, {}); return { d: Math.abs(n.d), park: (n.street && n.street.parkLane && n.street.park) || 4.7 }; })()`);
       t.check("📰 …on the walk, not in the street", lane.d > lane.park + 1.0, JSON.stringify(lane));
+      // the claimed front's OWN sign (storefronts › addClaimSign): the town's sign band says the paper's name, kept for the
+      // role (not leasable, no FOR LEASE card in its window), and the street's other FOR LEASE fronts still say so
+      const fr = await g(`(() => { const L = ctx.storefronts.fronts(), id = ${D}.reporter && ${D}.reporter.FR ? ${D}.reporter.FR.claimed : null;
+        const f = L.find(x => x.st && x.st.reserved === "careers:shmooze"); const sf = ctx.storefronts.debug.F.list.find(x => f && x.id === f.id);
+        return f && { id: f.id, name: f.name, state: f.state, card: !!(sf && sf.card != null), leasable: ctx.storefronts.leasable().some(x => x.id === f.id),
+          others: L.filter(x => x.st && x.st.state === "lease").map(x => x.name).slice(0, 3) }; })()`);
+      t.check("🪧 the newsroom's front has its own sign (THE MIDWOOD SHMOOZE), not FOR LEASE", !!fr && fr.name === "THE MIDWOOD SHMOOZE" && fr.state === "claimed", JSON.stringify(fr));
+      t.check("🪧 …kept for the paper: not leasable, no FOR LEASE card", !!fr && !fr.leasable && !fr.card, JSON.stringify(fr));
+      t.check("🪧 …and the street's unclaimed fronts still say FOR LEASE", !!fr && fr.others.length > 0 && fr.others.every(n => n === "FOR LEASE"), JSON.stringify(fr && fr.others));
+      t.check("🪧 …the board stands at that front", !!fr && await g(`(() => { const f = ctx.storefronts.fronts().find(x => x.id === ${JSON.stringify(fr ? fr.id : "")}), s = ${NB}.spot(); return !!f && Math.hypot(f.door.x - s.x, f.door.z - s.z) < 8; })()`));
       await look();
       await shots("board-paper");
     });
