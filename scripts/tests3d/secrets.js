@@ -54,7 +54,7 @@ module.exports = {
     await g(`${D}.see(${JSON.stringify(b)}, { sneaked: false, fam: "Rosen" })`);
     await g(`${D}.see(${JSON.stringify(c)}, { sneaked: false, fam: "Feldman" })`);
     t.check("a thread starts its trail", await g(`ctx.secrets.trails().shark && ctx.secrets.trails().shark.step === 1`));
-    t.check("three notes rows", await g(`ctx.secrets.notes().length === 3`));
+    t.check("four notes rows (three finds + where the thread points)", await g(`ctx.secrets.notes().length === 4`));
     // the 📱 row
     const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
     t.check("📱 Messages has the 🔦 row", Array.isArray(pins) && pins.includes("secrets"));
@@ -63,6 +63,9 @@ module.exports = {
     const ka = await key(a), kb = await key(b), kc = await key(c);
     const c0 = await coins();
 
+    // ── at their door: ONE labelled row (ctx.homes.doorRow, ci/insides) — only at a door whose secret she's seen ──
+    t.check("the door row: \"Tell them you know\" at a house she's seen inside, nothing elsewhere",
+      await g(`(() => { const R = ${D}.SC.doorRow; if (!R) return false; const a = R(ctx.homes.debug.byId(${JSON.stringify(c)}), {}), b = R(ctx.homes.debug.byId(ctx.homes.doors()[5].id), {}); return !!(a && /Tell them/.test(a.label)) && !b; })()`));
     // ── TELL + the favour ──
     t.check("from the 📱 there's no 'tell' (that's at their door)", !(await g(`ctx.secrets.choicesFor(${JSON.stringify(kc)}, false)`)).includes("tell"));
     const tell = await g(`ctx.secrets.choose(${JSON.stringify(kc)}, "tell", { door: true })`);

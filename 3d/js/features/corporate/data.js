@@ -9,8 +9,8 @@
 
 export const ID = "corporate";
 /** The switches: on (the feature) · aba (the agency + its rooms) · ladder (the office job on the careers engine) ·
- *  crook (corruption's plays). `?corporate=0|1` for a page; a test page only with `&enable=…corporate…`. */
-export const SWITCH = { on: true, aba: true, ladder: true, crook: false };
+ *  more (the Kugelman Building's three companies) · crook (corruption's plays). `?corporate=0|1` for a page; a test page only with `&enable=…corporate…`. */
+export const SWITCH = { on: true, aba: true, ladder: true, more: true, crook: true };
 
 export const DAY = 86400000;
 
@@ -58,6 +58,7 @@ export const STAFF = {
           L: { desk3: "Eleven-page plans. I write them. Somebody has to read page one.", meet: "Supervision's in here. Bring your notes. Bring a snack." } },
         { id: "boss", name: "Mr. Gelt", job: "the CEO", model: "npcMan", colors: { Top: "#263238", Bottom: "#1C2429" },
           day: [[0, { off: true }], [10, { at: "corner", sit: true, phone: true }], [12, { at: "meetHead", sit: true, acts: ["gab", "point"] }], [14, { at: "corner", sit: true, type: true }], [16, { off: true }]],
+          dayAlt: [[0, { off: true }], [10, { at: "meetHead", sit: true, type: true }], [13, { at: "meetHead", sit: true, phone: true }], [16, { off: true }]],      // (she's CEO: he's "the board" now — the meeting room is his)
           L: { corner: "The numbers are fine. The numbers are always fine. Close the door. Gently.", meetHead: "This meeting could have been an email. I'm keeping the meeting." } },
         { id: "clean", name: "Mr. Boruch", job: "the cleaner", model: "npcMan", colors: { Top: "#546E7A", Bottom: "#37474F" },
           day: [[0, { walk: ["floorA", "floorB"], acts: ["look", "shrug"] }], [6, { off: true }], [19, { walk: ["floorA", "floorB"], acts: ["look", "shrug"] }]],
@@ -76,10 +77,21 @@ export const ABA = { supSp: 1, supEvery: 7, notesMax: 6, payDay: 4 /* Thursday: 
 export const CROOK = {
     fade: 1, step: 0.05, max: 0.85, claw: 1.6, min: 60, window: 30,
     plays: {
-        pad: { pay: 25, heat: 2, base: 0.08, rep: -6, label: "a padded bill" },
-        cook: { pay: 40, heat: 3, base: 0.12, rep: -10, label: "the cooked books" },
-        kick: { pay: 60, heat: 4, base: 0.15, rep: -12, label: "a kickback" },
+        // found: who finds it out (FOUND below) · charge: law's charge on file when she's found (a hearing in 2B)
+        pad: { pay: 25, heat: 2, base: 0.08, rep: -6, label: "a padded bill", found: "colleague", charge: "BILLING FRAUD (PAPER)" },
+        cook: { pay: 40, heat: 3, base: 0.12, rep: -10, label: "the cooked books", found: "audit", charge: "BILLING FRAUD (PAPER)" },
+        kick: { pay: 60, heat: 4, base: 0.15, rep: -12, label: "a kickback", found: "bureau", charge: "BRIBERY" },
     },
+    /** Climbing by getting the boss fired (rung 4, the boss's own padded file): no coins — a seeded chance she's CEO by
+     *  tomorrow's paper, else SHE'S the one walked out (fired + the company's name in the Shmooze). */
+    coup: { odds: 0.4, rep: -6 },
+};
+/** Who finds it out, and what they say (a person says it: golden rule 14). {co} = the company's short name. */
+export const FOUND = {
+    colleague: { who: "a colleague", line: "I'm sorry. I couldn't sign it. Forty-five isn't forty-one. I told the auditor. I had to." },
+    audit: { who: "the auditor", line: "Binder four. March. The numbers were very pretty. Too pretty. Pens down, please." },
+    bureau: { who: "the Bureau of Beeps", line: "The Bureau. We followed the envelope. Envelopes are easy to follow. They have addresses." },
+    shmooze: { who: "Yenta, the Shmooze", line: "Front page tomorrow: '{co} — WHAT ARE THEY BILLING?' Any comment? No? I'll write 'no comment'." },
 };
 
 /** Words (3d/docs/words.md: short, plain, kind — the people keep their voices). */
@@ -106,4 +118,10 @@ export const L = {
     interviewNo: "We'll call you. We won't. Come back tomorrow, ask again. I like people who ask again.",
     interviewTomorrow: "We talked today! Tomorrow. I have to pretend to think about it.",
     hired: "You're hired! Front desk. That's my desk. We share. The left drawer is mine.",
+    /** The office's mood after her meetings (morale −3 … +3, today): a line people say first. */
+    moodUp: ["Good meeting today. Somebody brought the GOOD bagels.", "I'm in a great mood. Don't tell Mr. Gelt, he'll want a meeting about it."],
+    moodDown: ["After that meeting? I'm keeping my head down. Under the desk, if I can.", "Nobody put a bagel back before. Nobody."],
+    /** Walking into the corner office while he's in it (rule 14: she may — he reacts). */
+    bossIn: ["Can I help you? There's a sign. It says KNOCK. It's on the glass. Everything here is glass.", "Oh! A visitor. In my office. Without Shaindy. Bold."],
+    bossInStaff: ["Knock first. On the glass. It's glass.", "Come in, come in. Don't sit in the big chair."],
 };

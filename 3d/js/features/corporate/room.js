@@ -64,16 +64,38 @@ export function starPath(g, x, y, r, k = 0.45) {
     for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * k : r, a = -Math.PI / 2 + i * Math.PI / 5; g[i ? "lineTo" : "moveTo"](x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
     g.closePath();
 }
+/** A company's drawn mark (golden rule 12: a picture, never an emoji): the agency's star, the insurer's umbrella, the
+ *  holding company's building, the paver's cone; any other company a monogram in a ring. */
+export function markOf(g, row, x, y, r) {
+    const C = row.colors;
+    g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = C.ink; g.lineWidth = r * 0.1;
+    if (row.id === "aba") { g.fillStyle = C.brand; starPath(g, x, y, r); g.fill(); g.stroke(); }
+    else if (row.id === "nebech") {
+        g.fillStyle = C.brand; g.beginPath(); g.arc(x, y + r * 0.1, r * 0.95, Math.PI, 0); for (let i = 3; i >= 0; i--) g.quadraticCurveTo(x - r * 0.95 + (i + 0.5) * r * 0.475, y + r * 0.32, x - r * 0.95 + i * r * 0.475, y + r * 0.1); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(x, y + r * 0.1); g.lineTo(x, y + r * 0.85); g.arc(x + r * 0.16, y + r * 0.85, r * 0.16, Math.PI, 0, true); g.stroke();
+    } else if (row.id === "shtark") {
+        g.fillStyle = C.brand; g.fillRect(x - r * 0.55, y - r * 0.85, r * 1.1, r * 1.7); g.strokeRect(x - r * 0.55, y - r * 0.85, r * 1.1, r * 1.7);
+        g.fillStyle = C.ink; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) g.fillRect(x - r * 0.38 + j * r * 0.48, y - r * 0.68 + i * r * 0.36, r * 0.26, r * 0.2);
+    } else if (row.id === "paving") {
+        g.fillStyle = C.brand; g.beginPath(); g.moveTo(x, y - r * 0.95); g.lineTo(x + r * 0.62, y + r * 0.7); g.lineTo(x - r * 0.62, y + r * 0.7); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(x - r * 0.33, y - r * 0.05); g.lineTo(x + r * 0.33, y - r * 0.05); g.lineTo(x + r * 0.42, y + r * 0.22); g.lineTo(x - r * 0.42, y + r * 0.22); g.closePath(); g.fill();
+        g.fillStyle = C.ink; g.fillRect(x - r * 0.85, y + r * 0.7, r * 1.7, r * 0.18);
+    } else {
+        g.fillStyle = C.brand; g.beginPath(); g.arc(x, y, r * 0.9, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = C.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${r}px ${F}`; g.fillText(String(row.short || row.id).charAt(0).toUpperCase(), x, y + r * 0.05);
+    }
+    g.restore();
+}
 /** The logo wall's sign: the mark, the name, the tagline. */
 export function drawLogo(g, w, h, row) {
     const C = row.colors;
     g.clearRect(0, 0, w, h);
-    g.fillStyle = C.brand; starPath(g, h * 0.42, h * 0.46, h * 0.36); g.fill();
-    g.strokeStyle = C.ink; g.lineWidth = h * 0.035; g.stroke();
+    markOf(g, row, h * 0.42, h * 0.46, h * 0.36);
     g.fillStyle = C.ink; g.textAlign = "left"; g.textBaseline = "middle";
     fit(g, row.short.toUpperCase(), w - h * 0.95, h * 0.42, 900); g.fillText(row.short.toUpperCase(), h * 0.88, h * 0.38);
-    g.fillStyle = C.accent; fit(g, row.kind === "ABA agency" ? "BEHAVIORAL GROUP, LLC" : row.kind.toUpperCase(), w - h * 0.95, h * 0.17, 700); g.fillText(row.kind === "ABA agency" ? "BEHAVIORAL GROUP, LLC" : row.kind.toUpperCase(), h * 0.9, h * 0.7);
-    g.fillStyle = "#6B7785"; fit(g, row.tagline, w - h * 0.95, h * 0.11, 600); g.fillText(row.tagline, h * 0.9, h * 0.89);
+    const sub = row.kind === "ABA agency" ? "BEHAVIORAL GROUP, LLC" : String(row.name || row.kind).replace(row.short, "").replace(/^[\s,]+/, "").toUpperCase() || String(row.kind).toUpperCase();
+    g.fillStyle = C.accent; fit(g, sub, w - h * 0.95, h * 0.17, 700); g.fillText(sub, h * 0.9, h * 0.7);
+    g.fillStyle = "#6B7785"; fit(g, row.tagline || "", w - h * 0.95, h * 0.11, 600); g.fillText(row.tagline || "", h * 0.9, h * 0.89);
 }
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI"];
 /** THE CASE BOARD: families down the side, the week across, a magnet per visit (her name in gold where it's hers).
@@ -82,8 +104,8 @@ export function drawBoard(g, w, h, st) {
     g.fillStyle = "#FBFCFD"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#90A4AE"; g.lineWidth = h * 0.02; g.strokeRect(0, 0, w, h);
     g.fillStyle = "#1E3A5F"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `900 ${h * 0.075}px ${F}`;
-    g.fillText("CASE BOARD", w * 0.035, h * 0.075);
-    g.fillStyle = "#D32F2F"; g.font = `700 ${h * 0.045}px ${F}`; g.textAlign = "right"; g.fillText("DO NOT MOVE MAGNETS (MORDY)", w * 0.965, h * 0.075);
+    g.fillText((st && st.title) || "CASE BOARD", w * 0.035, h * 0.075);
+    g.fillStyle = "#D32F2F"; g.font = `700 ${h * 0.045}px ${F}`; g.textAlign = "right"; g.fillText((st && st.note) || "DO NOT MOVE MAGNETS (MORDY)", w * 0.965, h * 0.075);
     const rows = (st && st.rows) || [], x0 = w * 0.28, cw = (w * 0.965 - x0) / 5, y0 = h * 0.16, rh = Math.min(h * 0.12, (h * 0.95 - y0) / Math.max(1, rows.length + 1));
     g.textAlign = "center"; g.fillStyle = "#546E7A"; g.font = `800 ${rh * 0.42}px ${F}`;
     DAYS.forEach((d, i) => g.fillText(d, x0 + cw * (i + 0.5), y0 + rh * 0.5));
@@ -114,7 +136,7 @@ export function drawCal(g, w, h, cal) {
     g.fillStyle = "#102030"; g.fillRect(0, 0, w, h);
     g.fillStyle = "#F5F7FA"; g.fillRect(w * 0.03, h * 0.05, w * 0.94, h * 0.9);
     g.fillStyle = "#1E3A5F"; g.fillRect(w * 0.03, h * 0.05, w * 0.94, h * 0.16);
-    g.fillStyle = "#FFFFFF"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `800 ${h * 0.09}px ${F}`; g.fillText("MR. GELT · TODAY", w * 0.06, h * 0.13);
+    g.fillStyle = "#FFFFFF"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `800 ${h * 0.09}px ${F}`; g.fillText(`${String(co().boss || "THE BOSS").toUpperCase()} · TODAY`, w * 0.06, h * 0.13);
     const slots = [["9", ""], ["10", ""], ["11", "INSURANCE / DENTIST / LUNCH ?!"], ["12", ""], ["2", "TBD"], ["3", ""], ["4", ""]];
     const c = cal || {};
     if (c.fix) { slots[2][1] = "INSURANCE"; slots[3][1] = "LUNCH"; slots[5][1] = "DENTIST"; }
@@ -380,7 +402,7 @@ function build(rt) {
 export const HOOKS = { build: [], tick: [] };
 
 export const DEF = defineInterior({
-    id: ROOM_ID, name: "the office", short: "the office", emoji: "🏢", get title() { return `⭐ ${co().short.toUpperCase()}`; }, get tagline() { return co().kind === "ABA agency" ? "an ABA agency · 2nd floor" : co().kind; },
+    id: ROOM_ID, name: "the office", short: "the office", emoji: "🏢", get title() { return `${co().id === "aba" ? "⭐" : "🏢"} ${co().short.toUpperCase()}`; }, get tagline() { return co().kind === "ABA agency" ? "an ABA agency · 2nd floor" : co().kind; },
     model: "corp_roomkit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3",
     light: "indoor", sky: "#e9eef2", ceil: WALL - 0.15,
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.35, z1: D / 2 - 0.4 },
