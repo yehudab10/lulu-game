@@ -83,7 +83,7 @@ export const FINDS = {
         see: "The Feldmans. The Rosens… Half the block owes this house.",
         keeper: ["That drawer's private. Like a diary.", "Leave the desk. Please."],
         door: { line: "You read my book. …Nobody else lends to them. I lend. I collect. Somebody has to.", favour: "Your name's not in the book. And if you need a door to duck behind, mine's open. Once." },
-        stash: "this week's collection tin", kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
+        stash: "his grey cash box", kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
     },
     lab: {
         name: "a basement Zoom lab", emoji: "💊", types: ["basement"], room: ["kitchen", "living"], adult: true,

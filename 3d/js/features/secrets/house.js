@@ -64,7 +64,8 @@ function buildFind(kind) {
         const D = new Kit();
         const dw = desk ? 0.36 : 0.5, dy = desk ? 0.55 : 0.95, dx = desk ? 0.28 : 0;
         D.box(dw, 0.16, 0.48, desk ? "#4E342E" : "#90A4AE", 0, 0, 0); D.box(dw * 0.4, 0.03, 0.02, "#FFD54F", 0, 0.02, 0.25);
-        if (desk) { D.box(0.28, 0.04, 0.36, "#B71C1C", 0, 0.1, 0); D.box(0.26, 0.01, 0.34, "#FFF8E1", 0, 0.125, 0); D.box(0.16, 0.012, 0.012, "#C62828", 0.05, 0.135, 0.02, { ry: 0.6 }); }
+        if (desk) { D.box(0.12, 0.07, 0.16, "#78909C", 0.11, 0.1, 0.12, { m: "shiny" }); D.box(0.03, 0.01, 0.01, "#FFC107", 0.11, 0.14, 0.2);      // (his grey cash box + its brass key)
+            D.box(0.28, 0.04, 0.36, "#B71C1C", -0.04, 0.1, 0); D.box(0.26, 0.01, 0.34, "#FFF8E1", 0, 0.125, 0); D.box(0.16, 0.012, 0.012, "#C62828", 0.05, 0.135, 0.02, { ry: 0.6 }); }
         else for (let i = 0; i < 6; i++) D.box(0.14, 0.18, 0.005, ["#FFFFFF", "#ECEFF1", "#FFF8E1"][i % 3], -0.17 + i * 0.07, 0.12, -0.1 + i * 0.03, { rx: -0.3 });
         const lock = new Kit(); lock.box(0.08, 0.09, 0.04, "#FFC107", 0, 0, 0, { m: "shiny" }); lock.torus(0.035, 0.008, "#B0BEC5", 0, 0.06, 0, {});
         kids.push({ kit: D, at: [dx, dy, 0.32], open: (o, t) => { o.position.z = 0.32 + t * 0.34; } }, { kit: lock, at: [dx, dy + 0.02, 0.57], open: (o, t) => { o.position.y = dy + 0.02 - t * 0.12; o.rotation.z = t * 0.9; } });
@@ -143,8 +144,9 @@ export function dress(P, api) {
             enabled: () => !C.revealed || (!!F.stash && C.t >= 1 && !robbed()),
             action: () => (!C.revealed ? reveal(C, api) : take(C, api)) };
         // (homes' look() puts the ✋ at.d / 2 + 0.45 m along +z from `at`: hand it the point that lands exactly on `front`)
-        if (H && H.look) H.look({ id: "tell", at: { x: front.x, z: front.z - 0.65, d: 0.4 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action });
-        else rt.hot(look);
+        C.hot = H && H.look ? H.look({ id: "tell", at: { x: front.x, z: front.z - 0.65, d: 0.4 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action })
+            : rt.hot(look);
+        C.fp = fp; C.checked = false;
         HV.log.push({ ev: "dress", door: P.doorId, kind: f.kind, room });
         return C;
     } catch (e) { console.error("[secrets] dress", e); return null; }
@@ -169,6 +171,35 @@ function reveal(C, api) {
     }, 900);
     HV.log.push({ ev: "reveal", kind: C.f.kind, sneaked });
 }
+/** Is anyone standing in the find or within arm's reach of it (residents are placed after us)? */
+const REACH = 0.45;
+function crowded(C, sp) {
+    const hw = C.fp.w / 2 + REACH, hd = C.fp.d / 2 + REACH;
+    return (C.V.res || []).some(r => { const o = r.p && r.p.obj; if (!o) return false; const dx = o.position.x - sp.x, dz = o.position.z - sp.z, c = Math.cos(sp.ry || 0), s = Math.sin(sp.ry || 0);
+        const lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < hw && Math.abs(lz) < hd; });
+}
+/** After the residents are in: someone in the way → the service's next spot; none free → no find in this house this visit. */
+function clearOfPeople(C) {
+    if (!crowded(C, C.sp)) return;
+    const H = C.P.H, rt = C.rt;
+    const cols = () => rt.cols.filter(c => /^sx_secrets/.test(c.id || ""));
+    let sp2 = null;
+    try { if (H && H.spot) for (let i = 1; i <= 3 && !sp2; i++) { const q = H.spot({ w: C.fp.w, d: C.fp.d, room: C.F.room, against: "any", clear: 0.5, tag: `secrets:${C.f.kind}:move${i}` }); if (q && !crowded(C, q)) sp2 = q; } } catch (e) { /* homes */ }
+    if (sp2) {
+        const dx = sp2.x - C.sp.x, dz = sp2.z - C.sp.z;
+        C.B.g.position.set(sp2.x, 0, sp2.z); C.B.g.rotation.y = sp2.ry || 0;
+        for (const c of cols()) { if (/:move/.test(c.id)) continue; c.x0 += dx; c.x1 += dx; c.z0 += dz; c.z1 += dz; }
+        if (C.hot) { C.hot.x += dx; C.hot.z += dz; }
+        C.sp = sp2;
+        HV.log.push({ ev: "moved", kind: C.f.kind });
+    } else {
+        C.dropped = true; C.revealed = true;
+        if (C.B.g.parent) C.B.g.parent.remove(C.B.g);
+        for (const c of cols()) c.on = false;
+        if (C.hot) C.hot.enabled = () => false;
+        HV.log.push({ ev: "dropped", kind: C.f.kind });
+    }
+}
 /** She helps herself to the stash (once a find): seen by anyone → they yell + it's a charge; either way the ring knows. */
 function take(C, api) {
     const seen = !!((C.P.H && C.P.H.seen && C.P.H.seen()) || (C.V && C.V.spotted));
@@ -188,6 +219,7 @@ export function tick(dt) {
     if (C.rt ? C.rt.disposed : !(ctx.homes && ctx.homes.inside)) { HV.cur = null; return; }
     if (C.t >= 0 && C.t < 1) { C.t = Math.min(1, C.t + dt / 0.85); const e = C.t < 0.5 ? 2 * C.t * C.t : 1 - (-2 * C.t + 2) ** 2 / 2; C.B.open(e); }
     if (!C.rt || !C.V || !C.V.res) return;
+    if (!C.checked) { C.checked = true; clearOfPeople(C); if (C.dropped) return; }
     // (the keeper: the household's grown-up who is HOME in this scene — the dad may be at work)
     const res = C.V.res.find(r => r.kind === C.keeper) || C.V.res.find(r => /^(dad|mom|bubbe|zeidy)$/.test(r.kind));
     if (!res || !res.p || !res.p.obj) return;

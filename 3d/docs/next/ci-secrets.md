@@ -115,7 +115,7 @@ switching it on.
   seeded roll that her name gets onto an envelope (12 % → 62 %, growing with every cut from that house); then the raid
   carries her name (ACCESSORY TO A RACKET (CARTOON)) and the court takes back 2 × everything she took from it. The long
   run (`secretsrules`): cutting a household until caught averages about −37 coins, the worst −130.
-- **Rob the stash:** after the reveal, a fence's cash box, a loan shark's collection tin, the fattest envelope — 30–60
+- **Rob the stash:** after the reveal, a fence's cash box, the loan shark's own grey cash box (never anything that reads as a charity box), the fattest envelope — 30–60
   coins ONCE per find; seen doing it → "HEY! That's OUR —" and ROBBING A ROBBER (CARTOON) on file; the ring remembers
   either way (a grudge driver, the household).
 - Unchanged: the hard lines; the big find's prize and its cut once per trail.
