@@ -96,27 +96,20 @@ export async function mendel(rt, town) {
 export function onBallot(b, town, term) {
     const c = C(), cr = c.crook && c.crook.term === term ? c.crook : null;
     if (!cr || cr.found) return b;
-    for (const m of cr.moves) {
-        if (m === "buy") b.effort = Object.assign({}, b.effort, { canvass: (b.effort.canvass | 0) + G.MOVES.buy.canvass });
-        if (m === "clerk") b.endorse = (b.endorse | 0) + 2;
-    }
-    return b;
+    return G.applyMine(b, cr.moves);
 }
 /** …and to the NPCs': the smear hits the incumbent, a cheater's bought block counts unless she exposed it. */
 export function onNpc(n, town, term) {
     const c = C(), cr = c.crook && c.crook.term === term ? c.crook : null;
-    const cheat = npcCheater(town, term);
-    if (cheat === n.id) { if (cr && cr.exposed === n.id) n.scandals = (n.scandals | 0) + 1; else n.effort = Object.assign({}, n.effort, { canvass: (n.effort.canvass | 0) + 4 }); }
-    if (cr && !cr.found && cr.moves.includes("smear") && n.kind === "incumbent") n.scandals = (n.scandals | 0) + 1;
-    return n;
+    return G.applyNpc(n, cr && !cr.found ? cr.moves : [], npcCheater(town, term), cr ? cr.exposed : "");
 }
 /** At the count (election.js, just before the tally): was any of it found? → "" | the move found. Seeded: no reload re-rolls. */
 export function atCount(town, term) {
     const c = C(), cr = c.crook && c.crook.term === term ? c.crook : null;
     if (!cr || !cr.moves.length || cr.found) return cr ? cr.found : "";
-    const roll = CR.force.roll != null ? CR.force.roll : V.rng(V.seedOf(`caught:${town}:${term}`))();
-    if (roll >= G.caughtChance(cr.moves)) return "";
-    cr.found = cr.moves.includes("sheet") ? "sheet" : cr.moves[cr.moves.length - 1];
+    const f = G.foundAt(cr.moves, V.seedOf(`caught:${town}:${term}`), V.rng, CR.force.roll);
+    if (!f) return "";
+    cr.found = f;
     CR.stats.found++;
     c.filed.marks = (c.filed.marks || []).concat(["fraud"]);
     if (cr.found === "sheet") c.filed.paid = false;            // (a forged sheet: off the ballot — the fee stays with City Hall)

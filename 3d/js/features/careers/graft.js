@@ -31,6 +31,31 @@ export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1 };
 /** The NPC candidates cheat too, sometimes: one per term at most, seeded by town + term. */
 export const NPC_CHEAT = 0.5;
 
+/** Moves made safe (what a client may claim: known ids, once each). */
+export const cleanMoves = m => (Array.isArray(m) ? [...new Set(m.filter(x => MOVES[x]))].slice(0, 4) : []);
+/** At the count: was any of it found? seeded by town + term (the relay and the game roll the same) → "" | the move found
+ *  (a forged sheet first: it takes her off the ballot). roll: a number 0–1 to use instead (tests). */
+export function foundAt(moves, seed, rng, roll = null) {
+    const ms = cleanMoves(moves);
+    if (!ms.length) return "";
+    const r = roll != null ? roll : rng(seed)();
+    if (r >= caughtChance(ms)) return "";
+    return ms.includes("sheet") ? "sheet" : ms[ms.length - 1];
+}
+/** What her (unfound) moves do to HER row on the ballot. */
+export function applyMine(b, moves) {
+    for (const m of cleanMoves(moves)) {
+        if (m === "buy") b.effort = Object.assign({}, b.effort, { canvass: ((b.effort && b.effort.canvass) | 0) + MOVES.buy.canvass });
+        if (m === "clerk") b.endorse = (b.endorse | 0) + 2;
+    }
+    return b;
+}
+/** …and to an NPC's row: a smear hits the incumbent; the term's cheater counts his block unless exposed (then a scandal). */
+export function applyNpc(n, moves, cheater, exposed) {
+    if (cheater && cheater === n.id) { if (exposed === n.id) n.scandals = (n.scandals | 0) + 1; else n.effort = Object.assign({}, n.effort, { canvass: ((n.effort && n.effort.canvass) | 0) + 4 }); }
+    if (cleanMoves(moves).includes("smear") && n.kind === "incumbent") n.scandals = (n.scandals | 0) + 1;
+    return n;
+}
 /** The chance at least one of these election moves is found out at the count. */
 export const caughtChance = moves => 1 - (moves || []).reduce((p, m) => p * (1 - ((MOVES[m] || {}).risk || 0)), 1);
 /** A take in office: → { heat (new), pay } (the pay is BEFORE the careers cap). */
