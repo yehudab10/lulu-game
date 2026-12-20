@@ -112,7 +112,7 @@ module.exports = {
     await step("leak", async () => {
       await g(`(${LB}.LABF.force.moti = true, ${LB}.LABF.force.trace = 0, ${LB}.LABF.force.traceMs = 500, true)`);
       t.check("Moti waits in the lot after dark", await t.until(`!!__lulu3d.ctx.campus.debug.lab.LABF.moti`, "Moti", 15000));
-      await g(`(() => { const M = ${LB}.LABF.moti.p.obj, F = ctx.foot.debug.F; F.pos.set(M.position.x + 1.5, 0, M.position.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
+      await g(`(() => { const M = ${LB}.LABF.moti.p.obj, sp = ${LB}.LABF.moti.sp, F = ctx.foot.debug.F, nx = Math.sin(sp.rot), nz = Math.cos(sp.rot); const ux = nz, uz = -nx; F.pos.set(M.position.x + nx * 1.3 + ux * 1.3, 0, M.position.z + nz * 1.3 + uz * 1.3); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = Math.atan2(M.position.x - F.pos.x, M.position.z - F.pos.z); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = F.lulu.obj.rotation.y + 0.55; return true; })()`);
       if (SHOTS) { await g(`(ctx.atmos.debug.time("night"), true)`); await shot("moti"); }
       const c0 = await coins();
       await t.L(`import("./js/core/ctx.js").then(m => { window.__tr = []; window.__lk = []; m.on("campus:traced", e => window.__tr.push(e)); m.on("campus:leak", e => window.__lk.push(e)); return true; })`);

@@ -63,6 +63,11 @@ footprint (+ `clear` m of floor in front) through `layout.js`; `H.add(obj, at)`;
 - 2026-12-20 — LANDING 2: who lives there, things with several uses, safes that differ. Whole-house totals vs main, same door
   (lakewood:57:216 starter, mid-renovation electrician with a train set): 149 → 154 meshes, 50.1k → 52.4k triangles (the
   dressing is in the type's ONE merged Kit; its solid pieces add ≤ 2 meshes). Living-room PERF: +0–5 calls, +1–3k tris.
+- 2026-12-20 — THE COORDINATOR'S ASKS: (1) the `nightlife` budget measure made repeatable — the game is HELD while the crowd
+  is rebuilt from pinned dice (`crowd.js` › `crowdSeed`) for the graphics level, the trains' offline timetable (the device's
+  real clock — `rail.js` › `railNow`) is put on a fixed second, and the count is one exact run of steps; (2) the crowd's far
+  figure (`skinrig.js` › `thinSkin`, past ~15 m: the man 4,728 → 2,148 triangles, same picture — `docs/qa/insides/farfig-*`);
+  (3) 🍳 the loud way to open a safe (`safes.js` › `bash`, test `safes5`). Numbers in the report to the coordinator.
 
 ## Left (ideas, not promises)
 - (done 2026-12-20) The kitchen table: the little two-seat one now stands mid-kitchen between the counters and the lane,

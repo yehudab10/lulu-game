@@ -161,6 +161,22 @@ export function groupNow(f, t = nowS()) {
     const into = t - (f.dep - SKED.boardOpen);
     return into < 0 ? 0 : 1 + Math.floor(into / SKED.groupEvery);
 }
+/** ci/freedom (golden rule 14): she tries to board before her group. Decided ONCE a leg (stored: no re-rolling) — a hash of the
+ *  flight + the leg, SKED.earlyOk of the time the agent lets her; no → she's moved to the LAST group, in front of everyone.
+ *  → { ok, group } */
+export function tryEarly(now) {
+    const tk = S.ticket, L = tk && tk[tk.leg];
+    if (!L) return { ok: false, group: 0 };
+    if (L.early == null) {
+        const r = EARLY.force != null ? EARLY.force : (hashOf(L.k | 0, tk.leg === "out" ? 7 : 13) % 100) / 100 < SKED.earlyOk;
+        L.early = r ? 1 : 0;
+        if (r) L.group = Math.max(1, now | 0); else L.group = Math.max(L.group | 0, SKED.lastGroup);
+        saveSoon();
+        emit("abroad:early", { ok: !!r, dir: tk.leg });
+    }
+    return { ok: !!L.early, group: L.group };
+}
+export const EARLY = { force: null };
 /** The leg is done (she landed): out → back (open) · back → the ticket is used up. */
 export function landed() {
     const tk = S.ticket;
