@@ -10,6 +10,15 @@ module.exports = {
   save2d: { totalCoins: 50000 },
   async run(t) {
     const g = t.game;
+    // 🗝️ ci/freedom (golden rule 14): a new face isn't turned away — both relay answers, the client's half (room.js › strangerOffer)
+    { const so = a => t.L(`import("./js/features/playershops/room.js").then(m => m.strangerOffer(${JSON.stringify(a[0])}, ${a[1]}, ${a[2]}, ${a[3]}))`);
+      const old = await so([{ ok: false, why: "new" }, 20, 0, 500]);
+      t.check("today's relay (\"new\", no fee): no offer — the old 'come back in a few days' line, exactly as before", old === null);
+      const nu = await so([{ ok: false, why: "new", fee: 10 }, 20, 5, 500]);
+      t.check(`the new relay ("new" + a fee): the shopkeeper names the stranger's surcharge and the total ("${nu && nu.line}")`, !!nu && nu.all === 35 && /10/.test(nu.line) && /35/.test(nu.line) && /Pay 35/.test(nu.yes));
+      const poor = await so([{ ok: false, why: "new", fee: 10 }, 20, 0, 25]);
+      t.check("…she can't afford price + surcharge: she says so, nothing asked", !!poor && !!poor.short && !poor.line);
+      t.check("…any other answer (ok, spent, sold out) is untouched", await so([{ ok: true, p: 20 }, 20, 0, 500]) === null && await so([{ ok: false, why: "spent", fee: 3 }, 20, 0, 500]) === null); }
     const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
     /** Answer a dialogue: for each regex in order, tap through lines until options show, then click the first match. */
     async function flow(res, max = 80) {
