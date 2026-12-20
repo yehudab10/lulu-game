@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "careers-bed-four", date: "2026-12-20", kind: "small", emoji: "🛏️", title: "Bed four",
         text: "Nurses now work inside the hospital too: read the patient's chart, answer his question, wrap the bandage on the green." },
+    { id: "freedom-duck-in", date: "2026-12-20", kind: "small", emoji: "🚪", title: "Duck into a shop",
+        text: "A cop on your tail? Try a shop door. Some owners hide you in the back, for a price. Some yell OUT. Some cops wait outside." },
+    { id: "freedom-envelope", date: "2026-12-20", kind: "small", emoji: "✉️", title: "Anyone can slip an envelope",
+        text: "The precinct captain and the mayor's aide take an envelope from anybody now. A nobody just gets worse odds of it staying quiet." },
     { id: "careers-radar-hour", date: "2026-12-20", kind: "small", emoji: "📡", title: "The radar hour",
         text: "Officers: set up the speed trailer, clock a speeder, pull him over. New cops park one bay on the municipal lot for the academy." },
     { id: "corp-gold-star-aba", date: "2026-12-20", kind: "small", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",

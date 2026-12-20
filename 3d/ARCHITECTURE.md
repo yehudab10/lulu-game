@@ -2219,7 +2219,9 @@ cast, names, traits, who }, rng(tag) (seeded by door + feature + tag), spot({ w,
 against ("wall" | "floor" | "any"), clear (m of walkable floor kept in front), tag }) → { x, z, ry, room, w, d } | null —
 RESERVED through the same pass (the lane, the gaps, the windows), add(obj, at, { solid, view }) (owned + disposed with
 the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) }) (a ✋ — ids `sx_…`, spread with the
-rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
+rest; `side` m puts it beside `at`, `label` may be a function), bubble(text, who), noise(r), seen() }. After the residents are
+placed, anyone standing is pushed clear of every collider (the caller's too). `ctx.homes.doorRow(fn)`: one labelled row in a
+front door's ✋ menu before "✊ Knock" — fn(home, { knock, answer(kind), wait(sec), done, end }) → { label, fn } | null. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
 stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
 
 **👪 What's in a house follows who lives there (homes — `who.js`, `dress.js`, roadmap 71 a):** `whoOf(home, type)` is pure per
@@ -3003,8 +3005,11 @@ there is torn up. SHOPLIFTING joins law's court tables at boot (dialogue · defe
 like homes' BURGLARY). Word: `ctx.react.did("shoplift", { crooked: 1 }, [], seen ? "trade" : "")`. Events `shops:lift`
 {place, id, seen} · `shops:liftEnd` {place, id, kept} · `shops:settle` {place, id, price}; stats `shopsLifted`,
 `shopsLiftedSeen`. Numbers + lines: `shops/data.js › LIFT`. Multiplayer: the reach (pose 12) + the chasing cop
-(crime/show.js) are what others see; the keeper's debt is hers. The pizza shop / bakery (rooms on the interiors engine) are
-next. Test `shoplift`.
+(crime/show.js) are what others see; the keeper's debt is hers. **In a ROOM** (`liftInRoom(rt, { place, gd, keeper, name,
+slot })` — the pizza shop + the bakery, rooms.js; any shop room on the interiors engine, e.g. Kumquat's flagship store): the
+same reach / odds / debt; seen, the server points and stands between her and the door — 💸 pay for it (the price, hers,
+nothing owed) · ↩️ put it back · 🏃 run for it (she owes the shop; `RUN.outside` → a foot chase with SHOPLIFTING just past
+her as she steps out). Test `shoplift`.
 
 **🔑 Keep driving (ci/freedom, golden rule 14 — `shops/dealer.js` › the test drive).** Time's up within `TEST.near` m of the
 lot → Yossi takes the keys, as before. Anywhere else the car does NOT swap back by itself: `overdue()` — Refael texts (📱,

@@ -23,7 +23,7 @@ import { defineInterior, fadeObj } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPICIOUS, FIGHT, LULU_HIT, TALK, COUCH, COUCH_LINES, COUCH_EMPTY, COUCH_CAPPED,
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
-import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS } from "./stage.js";
+import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS, clearSpot } from "./stage.js";
 import { linesFor } from "./scenes.js";
 import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
@@ -506,6 +506,13 @@ function build(rt) {
         if (res && W && W.teen === kind) res.teen = true;
     }
     ST.extras.forEach((e, i) => addRes(`x${i}_${e.kind}`, e.kind, e, { name: e.name || e.kind, colors: e.colors || null, extra: true }));
+    // (a last word for everyone on their feet: never inside a piece — another feature's things included (addInside), which
+    //  can stand where a scene's spot was written)
+    for (const q of V.res) {
+        if (q.sit || q.sleep || q.lie || q.y0 > 0.05) continue;
+        const o = q.p.obj.position, c = clearSpot(rt, { x: o.x, z: o.z });
+        if (Math.hypot(c.x - o.x, c.z - o.z) > 0.01) { o.x = c.x; o.z = c.z; q.home0 = { x: c.x, z: c.z }; }
+    }
     V.props = buildProps(rt, ST.props);
     if (hm.job) { try { setupJob(rt, V, hm.job, {}); } catch (e) { console.error("[homes] job", e); } }
     V.zones = ST.zones;
@@ -600,9 +607,10 @@ function insideApi(rt, V, id, plan) {
             return obj;
         },
         /** A ✋ / look spot in front of `at` (nudged off every other ✋ at the end of the build) → the hot. */
-        look({ id: hid, at, label, r = 1.0, action, enabled } = {}) {
+        look({ id: hid, at, label, r = 1.0, action, enabled, side = 0 } = {}) {
             if (!at || !hid || typeof action !== "function") return null;
-            return rt.hot({ id: "sx_" + hid, x: at.x, z: at.z + (at.d || 0.4) / 2 + 0.45, r, label, enabled: enabled ? () => { try { return !!enabled(H); } catch (e) { return false; } } : undefined,
+            // (side: she stands that far to one side of the thing — the camera sees it past her; label may be a function)
+            return rt.hot({ id: "sx_" + hid, x: at.x + side, z: at.z + (at.d || 0.4) / 2 + 0.45, r, label, enabled: enabled ? () => { try { return !!enabled(H); } catch (e) { return false; } } : undefined,
                 action: () => { try { return action(H); } catch (e) { console.error("[homes] inside look", hid, e); } } });
         },
         bubble(text, who = "lulu") { const q = who === "lulu" ? null : V.res.find(x => x.kind === who); rt.bubble(text, q ? q.p.obj : rt.lulu.obj, 2.8); },

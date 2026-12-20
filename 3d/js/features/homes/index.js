@@ -330,6 +330,8 @@ async function doorMenu(home) {
         // (carrying another family's delivery: the offer still shows — they tell her to finish that one first)
         const job = offerFor(home, scn.w, scn);
         if (job && opinion(rec, home) !== "furious") add(offerLabel(job), async () => { await offerHand(home, sc, scn, job, !!delivery()); return true; });
+        // (another feature's ONE labelled row at this door — ctx.homes.doorRow, e.g. features/secrets' "Tell them you know")
+        for (const f of DOOR_ROWS) { try { const row = f(home, { knock: () => doorKnock(home, sc), answer: kind => answerAt(sc, home, kind), wait: sec => waitGame(sc, sec), get done() { return sc.done; }, end: () => { sc.done = true; } }); if (row && row.label && row.fn) add(row.label, row.fn); } catch (e) { console.error("[homes] doorRow", e); } }
         add("✊ Knock", async () => { await knock(home, sc); return true; });
         add("🔑 Try the door", () => {
             const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
@@ -359,6 +361,9 @@ async function doorMenu(home) {
     } catch (e) { console.error("[homes] door", e); if (sc) sc.done = true; }
     finally { HS.busy = false; }
 }
+/** Rows other features add to a front door's ✋ menu (ctx.homes.doorRow). */
+const DOOR_ROWS = [];
+async function doorKnock(home, sc) { sc.knock = true; sc.t = 0; for (let k = 0; k < 3; k++) tone(170, 0.07, "triangle", 0.18, 0, k * 0.18); emit("stat", { id: "homesKnocks", n: 1 }); rec0(home).knocks = (rec0(home).knocks | 0) + 1; await waitGame(sc, 1.1); return !sc.done; }
 /** A household with its own door menu (features/family): homes keeps the doorstep, the answer at the door, the way in. */
 async function specialMenu(home, sc) {
     const scn = sceneNow(home);
@@ -637,6 +642,9 @@ ctx.homes = {
      *  add(obj, at, { solid, view }), look({ id, at, label, r, action(H), enabled(H) }) (a ✋, ids "sx_…"), bubble(text, who),
      *  noise(r), seen() }. → unregister(). Seeded by the door + tag: the same on every visit and every screen. */
     addInside: (id, fn) => addInside(id, fn),
+    /** 🚪 One labelled row in a front door's ✋ menu, just before "✊ Knock": fn(home, api) → { label, fn: async () => bool } | null.
+     *  api: { knock() → still there?, answer(kind) (someone comes to the door), wait(sec), done, end() }. → unregister(). */
+    doorRow(fn) { if (typeof fn !== "function") return () => { }; DOOR_ROWS.push(fn); return () => { const k = DOOR_ROWS.indexOf(fn); if (k >= 0) DOOR_ROWS.splice(k, 1); }; },
     /** 👪 Who lives behind door `id` (pure — homes/who.js): { stage, trade, money, hobby, state, ages, teen, label } | null. */
     who(id) { const h = HS.byId.get(id); if (!h) return null; identity(h); return whoOf(h, houseType(h)); },
     /** What kind of house door `id` is inside (ci/housetypes — types.js): { id: "bubbe" | "starter" | "bigfamily" | "basement" |
