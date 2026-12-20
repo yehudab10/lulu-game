@@ -27,8 +27,10 @@ export function placeOf(S, t, k) {
     const T = S.trails[t], st = TRAILS[t] && TRAILS[t].steps[k];
     if (!T || !st) return null;
     if (PL.force[`${t}:${k}`]) return PL.force[`${t}:${k}`];
-    const at = st.at === "jfk" && !PLACES.jfk.on ? st.alt : st.at;
+    const at = (st.at === "jfk" && !PLACES.jfk.on) || (st.at === "office" && !(ctx.corp && ctx.corp.addFind && ctx.enabled("corporate"))) || (st.at === "lab" && !(ctx.campus && ctx.campus.lab && ctx.enabled("campus"))) ? st.alt || "storage" : st.at;
     if (at === "jfk") return jfkPlace(st);
+    if (at === "office") return null;                  // (the office's own ✋ — index.js registers it with ctx.corp.addFind)
+    if (at === "lab") return labPlace(st);
     if (!ctx.town || !ctx.town.active || !ctx.town.def) return null;
     const town = ctx.town.def.id;
     if (T.town && T.town !== town) return null;
@@ -64,6 +66,16 @@ export function placeOf(S, t, k) {
         return { x: sp.x + nz * 6, z: sp.z - nx * 6, y: 0.15, nx, nz, ux: nz, uz: -nx, what: "cityhall" };
     }
     return null;
+}
+/** Kumquat Park's lab door (ctx.campus.lab.spot() — the park copy near her): a small set beside it, facing her side. */
+function labPlace(st) {
+    const L = ctx.campus && ctx.campus.lab, d = L && L.spot ? L.spot() : null;
+    if (!d) return null;
+    const P = viewPos() || d;
+    let nx = P.x - d.x, nz = P.z - d.z; const n = Math.hypot(nx, nz) || 1; nx /= n; nz /= n;
+    if (!PL.labN) PL.labN = { nx, nz };                // (keep the frame steady while she walks around it)
+    ({ nx, nz } = PL.labN);
+    return { x: d.x + nx * 0.4 + nz * 1.4, z: d.z + nz * 0.4 - nx * 1.4, y: 0.02, nx, nz, ux: nz, uz: -nx, what: "lab", far: 120 };
 }
 /** The cargo shed's front at JFK (the airport's public frame: f along the highway, r away from it) — its door faces the
  *  parking lot (−f). null when the landside isn't built (she's not near the airport). */
@@ -126,6 +138,10 @@ function buildSet(p, st, empty = false) {
         board(sign([["T4½ CARGO", 50, "#FFFFFF"], [`BAY ${p.bay} · AUTHORISED ONLY`, 22, "#FFE082"]], "#1A237E"), 4.6, 1.1, 0, Hh - 0.75, 0.14);
         if (p.hatch) { box(1.0, 0.05, 1.0, M.metal, 0, 0.05, -1.4); box(0.3, 0.06, 0.3, M.glow, 0, 0.09, -1.4); }
         else if (!empty) box(0.3, 0.2, 0.2, M.paper, -1.2, 1.15, -2.2);       // (the lunch bag / the clipboard on the pallet)
+    } else if (p.what === "lab") {         // by the lab's back door: two KUMQUAT boxes on a hand truck, a clipboard
+        box(0.5, 0.05, 0.4, M.metal, 0, 0.05, 0.3); box(0.05, 1.1, 0.05, M.metal, -0.22, 0.6, 0.1); box(0.05, 1.1, 0.05, M.metal, 0.22, 0.6, 0.1);
+        if (!empty) { box(0.44, 0.34, 0.36, mat("#FB8C00"), 0, 0.25, 0.3); box(0.44, 0.34, 0.36, mat("#FFA726"), 0, 0.6, 0.3); box(0.22, 0.3, 0.02, M.paper, 0.5, 1.0, 0.02); }
+        board(sign([["KUMQUAT", 40, "#FFFFFF"], ["8 · DO NOT SHIP", 22, "#FFE0B2"]], "#E65100", 256, 96), 0.42, 0.16, 0, 0.62, 0.49);
     } else if (p.what === "cityhall") {    // a lit office window at the side, its filing drawer pulled out on the sill
         box(1.3, 1.0, 0.05, M.glow, 0, 1.5, 0.03); box(1.42, 0.08, 0.2, M.paper, 0, 0.98, 0.1);
         box(0.5, 0.2, 0.42, M.metal, 0.2, 1.12, 0.22);
