@@ -21,6 +21,8 @@ export const NOTES = [
         text: "A shop's shut? Knock. Some owners come down in their slippers, for a small fee. Others yell from the window. Shabbos stays shut." },
     { id: "freedom-coffee-fund", date: "2026-12-20", kind: "small", emoji: "☕", title: "The coffee fund",
         text: "A City Hall window says BACK IN 5 MINUTES? The clerk next to it can help. For the coffee fund. Nobody has to know." },
+    { id: "careers-family-extras", date: "2026-12-20", kind: "small", emoji: "🕴️", title: "The back room",
+        text: "Shpilkis Appetizing has a card table: high card with the Don. Capos get two boys at their back. And in court: talk, or don't." },
     { id: "secrets-neighbours", date: "2026-12-20", kind: "small", emoji: "🔦", title: "Some neighbours hide things",
         text: "Look closely in other people's houses. A few hold dark secrets. What you do with one is up to you, and the street remembers." },
     { id: "corp-kugelman-building", date: "2026-12-20", kind: "small", emoji: "🏢", title: "Three companies upstairs", where: "midwood:corp_tower",
