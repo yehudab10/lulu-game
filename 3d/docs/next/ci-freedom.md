@@ -100,3 +100,4 @@ hearts, full tank, not enough coins dims a button).
 - **7 — 🔔 Knock after hours** (storefronts; Shabbos / Yom Tov stay shut): the owner upstairs comes down for a fee, or yells. Test `storefrontrefuge`. The break-in through the back (alarm, BREAK-IN) is still to come.
 - **8 — 🙋 Cut the DMV line**: the regulars shout (a mark), Mrs. Glick lets her through or sends her 3 numbers back. Test `dmv`.
 - **9 — 🔓 Try the lock again** (law jail): up to 3 tries a lockup (solo), each failed pick harder + ATTEMPTED ESCAPE; the guard's lines (`data.js › ESCAPE`). With friends the jailbreak keeps its one go. Test `law`.
+- **10 — 🛫 Board early** (JFK gate 18 + Ben Gurion C4): "I have a tight connection…" — the agent decides once a leg (`SKED.earlyOk`), no → the LAST group. Test `abroad` (trip).
