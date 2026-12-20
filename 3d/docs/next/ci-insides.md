@@ -65,8 +65,9 @@ footprint (+ `clear` m of floor in front) through `layout.js`; `H.add(obj, at)`;
   dressing is in the type's ONE merged Kit; its solid pieces add ≤ 2 meshes). Living-room PERF: +0–5 calls, +1–3k tris.
 
 ## Left (ideas, not promises)
-- The kitchen table stands in front of the lane: in the fixed dollhouse camera it's often faded in the foreground. A deeper
-  rethink (an island on the back half where the run is short) would bring it into view.
+- (done 2026-12-20) The kitchen table: the little two-seat one now stands mid-kitchen between the counters and the lane,
+  in view; the big one only in front of the lane where the middle has no room. A ✋ with nowhere of its own left (a crowded
+  kitchen's second window, an extra grab) is left out rather than stacked (house.js › spread).
 - More solid pieces per trade (a tailor's sewing table, a mechanic's engine on newspaper) and per hobby; a second wall
   thing for the bare new-build only when its owners are collectors.
 - Ima's house (decor) keeps its one-use things; it could take `uses` too (decor's call).

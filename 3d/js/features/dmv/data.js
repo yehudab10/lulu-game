@@ -16,6 +16,7 @@ export const TUNE = {
     classDays: 7,       // …once in this many real days
     stop: { first: 25, every: [40, 80], chance: 0.5 },   // driving suspended on the highway: the first look after 25 s, then every 40–80 s, a coin flip
     line: { ahead: [4, 6], tick: 6, sitTick: 3 },          // the line: 4–6 numbers ahead of hers, one called every 6 s (3 s sitting down)
+    cutOk: 0.5, cutBack: 3,                                // ci/freedom: cutting the line — Mrs. Glick lets her half the time; no → 3 numbers back
     quiz: { ask: 3, pass: 2 },                             // the written test: 3 questions, 2 right passes (retry at once, free)
     roadDays: 1,        // a booked road test (the permit to drive to it) is good for the rest of this real day
 };
@@ -74,6 +75,11 @@ export const L = {
     noNumber: "Number, please. The machine's by the door. Everybody takes a number. Even the mayor. ESPECIALLY the mayor.",
     notYet: (n, now) => `You're A-${String(n).padStart(3, "0")}. I'm on A-${String(now).padStart(3, "0")}. Have a seat. Sitting makes it go faster. Scientifically.`,
     clerk: { name: "Mrs. Fruma Glick", emoji: "🪪", color: "#1E4E8C" },
+    // ci/freedom (golden rule 14): cutting the line — the regulars shout, Mrs. Glick decides
+    cut: { wait: "🪑 I'll wait", try: "🙋 \"It's just ONE quick question…\"",
+        shout: ["HEY! I've been here since TUESDAY!", "Excuse me?! There's a LINE. It's a whole LINE.", "*wakes up* WHO CUT?! …Was it you? It was you."],
+        ok: ["ONE question. ONE. …Fine. Quick, before they riot.", "*sighs for eleven seconds* …Go. Quickly. Don't make eye contact with them."],
+        no: n => `Back of the line, missy. You're A-${String(n).padStart(3, "0")} now. They saw. EVERYBODY saw.` },
     clerkAsk: "Window one. What do you need?",
     clerkAgain: "Anything else? There's a line.",
     clerkChat: [

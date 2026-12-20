@@ -78,6 +78,7 @@ export default {
             { t: "📝 A trailer permit, Form 12", q: "well", stamp: "ok", say: "\"A TRAILER permit! You're a genius.\" Stamped. He's thrilled. The boat stays.", fact: ["block", "trusted"] },
             { t: "🚫 Boats aren't cars. Denied.", q: "okay", stamp: "no", say: "Denied. By the book. He'll be back with a lawyer. Or a paddle." },
             { t: "⚓ Stamp it \"SHIP\"", q: "bad", stamp: "odd", say: "There is no \"SHIP\" stamp. You used the date stamp. Four times." },
+            { t: "💵 His \"expediting fee\": to the front of the line", q: "okay", stamp: "ok", bent: true, say: "The envelope goes in your drawer. His form goes on top. Six people behind him sigh at once." },
           ] },
         { id: "triplicate", emoji: "📄", name: "Form 27-B, twice", min: 1, at: "window", who: "Mrs. {name}",
           stage: { cast: "woman", idle: ["show", "sigh"], form: "#F8BBD0", lulu: { well: "give", okay: "no", bad: "wipe" } },
@@ -121,4 +122,6 @@ export default {
           ] },
     ],
     radio: [],
+    // 💼 the crooked way (bent.js; numbers in data.js › BENT) — who finds out, and what they say
+    bent: { who: "🧾 The city auditor", icon: "💵", caught: "The city auditor. Your drawer. Your envelopes. Your line, which moved very strangely. Hand them over, plus the fine." },
 };

@@ -110,15 +110,21 @@ function build(rt) {
     });
 }
 
+/** 🪝 Another feature's business at the realtor's desk (golden rule 13: her menu ASKS): fn({ town }) → { label, run(rt, R, who) }
+ *  | null — features/careers: farmland at Kugel Acres. */
+export const REALTOR_ROWS = [];
 async function talkRealtor(rt) {
     const town = API ? API.townId() : "lakewood", R = realtorOf(town), who = rt.byId.realtor;
     const line = API && API.owns() && Math.random() < 0.4 ? pick(OFFICE.owns) : Math.random() < 0.5 ? patter() : talk();
     await rt.say(R.name, line, { emoji: R.emoji, person: who });
     const mine = API && API.owns();
-    const opts = ["📋 Show me what's for sale"].concat(mine ? ["🔑 My places — sell / a tenant"] : [], ["💬 Just saying hi"]);
+    const extra = REALTOR_ROWS.map(fn => { try { return fn({ town }); } catch (e) { return null; } }).filter(x => x && x.label && x.run);
+    const opts = ["📋 Show me what's for sale"].concat(mine ? ["🔑 My places — sell / a tenant"] : [], extra.map(x => x.label), ["💬 Just saying hi"]);
     const i = await rt.choose(R.name, "So! What can I do for you?", opts, { emoji: R.emoji, person: who });
     if (i === 0) return openBoard(rt);
     if (mine && i === 1) return API.myPlaces(rt, who, R);
+    const k = i - 1 - (mine ? 1 : 0);
+    if (k >= 0 && k < extra.length) return extra[k].run(rt, R, who);
 }
 
 /** The board: today's listings → one → her pitch → show me / buy. */

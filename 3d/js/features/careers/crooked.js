@@ -18,7 +18,7 @@ import * as H from "../../hud.js";
 import { LOBBY_BUILDERS } from "../cityhall/lobby.js";
 import * as V from "./vote.js";
 import * as G from "./graft.js";
-import { SLATE } from "./roles/mayor.js";
+import { SLATE, HER } from "./roles/mayor.js";
 import { K, now, payCareer } from "./engine.js";
 import { EL, C, pos, on_, filedHere } from "./election.js";
 import { isMayor, scandal } from "./mayoroffice.js";
@@ -104,10 +104,12 @@ export function onNpc(n, town, term) {
     return G.applyNpc(n, cr && !cr.found ? cr.moves : [], npcCheater(town, term), cr ? cr.exposed : "");
 }
 /** At the count (election.js, just before the tally): was any of it found? → "" | the move found. Seeded: no reload re-rolls. */
-export function atCount(town, term) {
+export function atCount(town, term, net = null) {
     const c = C(), cr = c.crook && c.crook.term === term ? c.crook : null;
     if (!cr || !cr.moves.length || cr.found) return cr ? cr.found : "";
-    const f = G.foundAt(cr.moves, V.seedOf(`caught:${town}:${term}`), V.rng, CR.force.roll);
+    // the shared ballot's count (civic.js): the relay rolled it — found = she's on its fraud list (off its ballot = the sheet)
+    const f = net ? (net.fraud ? (net.order.includes(HER) ? cr.moves.find(m => m !== "sheet") || cr.moves[0] : "sheet") : "")
+        : G.foundAt(cr.moves, V.seedOf(`caught:${town}:${term}`), V.rng, CR.force.roll);
     if (!f) return "";
     cr.found = f;
     CR.stats.found++;

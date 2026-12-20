@@ -115,6 +115,15 @@ module.exports = {
       const pv0 = await g(`${C}.books("paving").income`), coins0 = await g(`ctx.wallet ? 0 : 0`);
       const r = await g(`${C}.contract({ town: "midwood", by: "mayor", kind: "road", kick: 40, crooked: true })`);
       t.check("🚧 the mayor's road contract → Feldstein's books move (a flag for a later audit)", r.ok && (await g(`${C}.books("paving").income`)) > pv0 && (await g(`${CD}.SAVE.n.kicked`)) >= 1);
+      const pv1 = await g(`${C}.books("paving").income`);
+      await g(`(L3.emit("careers:contract", { town: "midwood", by: "mayor", kind: "road", kick: 0, crooked: false }), true)`);
+      t.check("🚧 …and through careers' own event (careers:contract)", (await g(`${C}.books("paving").income`)) > pv1);
+      t.check("🚧 the contractor's name for the mayor's lines", (await g(`${C}.contractor("midwood").name`)) === "Feldstein Paving & Sons");
+      await g(`(window.__promo = null, L3.on("corp:promote", e => { window.__promo = e; }), L3.emit("careers:role", { role: "corp", rank: 4, how: "promoted" }), true)`);
+      t.check("📣 a promotion in the office job → corp:promote { co, rung }", JSON.stringify(await g(`window.__promo`)) === JSON.stringify({ co: "nebech", rung: 4 }));
+      await g(`(${C}.company("nebech").at = () => true, true)`);
+      t.check("🛣️ a company's own place off the town grid counts for a shift (row.at)", await g(`ctx.careers.debug.K.placeOk() === true`));
+      await g(`(delete ${C}.company("nebech").at, true)`);
     });
   },
 };

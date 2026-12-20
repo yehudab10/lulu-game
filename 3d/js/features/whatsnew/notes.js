@@ -17,6 +17,23 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "campus-jobs", date: "2026-12-20", kind: "small", emoji: "💼", title: "Work at Kumquat", where: "hw:campus",
+        text: "Ask Tova in the atrium about a job: start as a Maven, run the tour, cue the keynote, fix the prototype, and one day face the board." },
+    { id: "campus-lab-leak", date: "2026-12-20", kind: "secret", emoji: "🔬", title: "Under the cloth",
+        text: "The Kumquat lab wing: a borrowed badge, next year's phone under a cloth, and Moti from Kvetchgadget in the lot after dark.",
+        hint: "Something very orange is under a cloth." },
+    { id: "campus-keynote", date: "2026-12-20", kind: "small", emoji: "🎤", title: "Catch a keynote", where: "hw:campus",
+        text: "Walk into Kumquat Park: the flagship store, the atrium, lunch at the Pith, and a keynote every two hours. Wait for one more thing." },
+    { id: "careers-farmland", date: "2026-12-20", kind: "small", emoji: "🚜", title: "Your own farmland",
+        text: "Ask the realtor about Kugel Acres: buy your beds for good and Yankel stops sending rent bills. Wear boots." },
+    { id: "careers-crooked-ways", date: "2026-12-20", kind: "small", emoji: "✉️", title: "The envelope",
+        text: "Cops, nurses, clerks and reporters get offered a little something on the job. It pays. Until somebody counts the envelopes." },
+    { id: "freedom-knock", date: "2026-12-20", kind: "small", emoji: "🔔", title: "Knock after hours",
+        text: "A shop's shut? Knock. Some owners come down in their slippers, for a small fee. Others yell from the window. Shabbos stays shut." },
+    { id: "freedom-coffee-fund", date: "2026-12-20", kind: "small", emoji: "☕", title: "The coffee fund",
+        text: "A City Hall window says BACK IN 5 MINUTES? The clerk next to it can help. For the coffee fund. Nobody has to know." },
+    { id: "careers-family-extras", date: "2026-12-20", kind: "small", emoji: "🕴️", title: "The back room",
+        text: "Shpilkis Appetizing has a card table: high card with the Don. Capos get two boys at their back. And in court: talk, or don't." },
     { id: "secrets-neighbours", date: "2026-12-20", kind: "small", emoji: "🔦", title: "Some neighbours hide things",
         text: "Look closely in other people's houses. A few hold dark secrets. What you do with one is up to you, and the street remembers." },
     { id: "corp-kugelman-building", date: "2026-12-20", kind: "small", emoji: "🏢", title: "Three companies upstairs", where: "midwood:corp_tower",
