@@ -113,17 +113,26 @@ export function hoursTo(pos, what = "close") {
 export function canFile(f) {
     if (!f || f.stage !== "filing") return "closed";
     if (f.already) return "already";
-    if (f.office && f.office.inRow >= TERM.limit && f.office.term === f.term) return "limit";
-    if (f.judge) return "judge";
+    if (f.office && f.office.inRow >= TERM.limit && f.office.term === f.term) return "limit";      // (the town's own law, said in one line)
     if ((f.count | 0) >= FILE.max) return "full";
-    if (f.warrant) return "warrant";
-    if ((f.convictedDays != null ? f.convictedDays : Infinity) < FILE.convicted) return "convicted";
-    if ((f.rung | 0) < FILE.rung) return "rung";
-    if ((f.played | 0) < FILE.days) return "days";
+    // (golden rule 14 — the world says no, not the game: no standing, played days, warrant, conviction or other office
+    //  stops her filing. A nobody just has a nobody's numbers at the doors; her record is used AGAINST her: `marks`.)
     if ((f.sigs | 0) < (f.sigsNeed != null ? f.sigsNeed : FILE.sigs)) return "sigs";
     if ((f.coins | 0) < FILE.fee) return "poor";
     return "";
 }
+/** What her record says, used against her in the campaign (the Shmooze's headline, the opponent's debate jab, a
+ *  minus with the NPC voters): f as canFile's → [keys] of "warrant" · "convicted" · "judge" · "removed". */
+export function marks(f) {
+    const m = [];
+    if (f.warrant) m.push("warrant");
+    if ((f.convictedDays != null ? f.convictedDays : Infinity) < FILE.convicted) m.push("convicted");
+    if (f.judge) m.push("judge");
+    if (f.removed) m.push("removed");
+    return m;
+}
+/** A household's yes at a petition door: a Somebody is easier to say yes to (power's rung 0–5). q: well | okay | bad. */
+export const signs = (q, rung, roll) => (q === "well" ? roll < Math.min(1, 0.6 + 0.1 * (rung | 0)) : q === "okay" ? roll < 0.25 + 0.1 * (rung | 0) : false);
 /** Term limits (plan §6.7): two in a row, then sit one out. inRow = the terms she served back to back ending at `lastTerm`. */
 export function mayRun(office, term) {
     if (!office || !office.lastTerm) return true;
@@ -258,7 +267,7 @@ export function cleanCivic(raw) {
     C.town = str(raw.town, 16);
     C.sigs = Array.isArray(raw.sigs) ? raw.sigs.filter(s => typeof s === "string").slice(0, 200).map(s => s.slice(0, 40)) : [];
     C.canvass = Array.isArray(raw.canvass) ? raw.canvass.filter(s => typeof s === "string").slice(0, 60).map(s => s.slice(0, 40)) : [];
-    if (raw.filed && typeof raw.filed === "object") C.filed = { term: num(raw.filed.term) | 0, town: str(raw.filed.town, 16), slogan: num(raw.filed.slogan) | 0, at: num(raw.filed.at), paid: !!raw.filed.paid };
+    if (raw.filed && typeof raw.filed === "object") C.filed = { term: num(raw.filed.term) | 0, town: str(raw.filed.town, 16), slogan: num(raw.filed.slogan) | 0, at: num(raw.filed.at), paid: !!raw.filed.paid, marks: Array.isArray(raw.filed.marks) ? raw.filed.marks.filter(x => ["warrant", "convicted", "judge", "removed"].includes(x)) : [] };
     C.posters = clamp(num(raw.posters) | 0, 0, 30);
     C.spent = clamp(num(raw.spent) | 0, 0, SPEND.cap);
     if (raw.rally && typeof raw.rally === "object") C.rally = { term: num(raw.rally.term) | 0, q: clamp(num(raw.rally.q), 0, 1) };
@@ -270,7 +279,7 @@ export function cleanCivic(raw) {
         C.result = { term: num(r.term) | 0, town: str(r.town, 16), winner: str(r.winner, 24), pct, order: Array.isArray(r.order) ? r.order.filter(x => typeof x === "string").slice(0, 8) : [], tie: !!r.tie, ran: !!r.ran };
     }
     C.shown = typeof raw.shown === "number" && isFinite(raw.shown) ? raw.shown | 0 : -1;
-    const off = o => (o && typeof o === "object" ? { town: str(o.town, 16), term: num(o.term) | 0, from: num(o.from), to: num(o.to), inRow: clamp(num(o.inRow) | 0, 1, 9), lastTerm: num(o.lastTerm) | 0 } : null);
+    const off = o => (o && typeof o === "object" ? { town: str(o.town, 16), term: num(o.term) | 0, from: num(o.from), to: num(o.to), inRow: clamp(num(o.inRow) | 0, 1, 9), lastTerm: num(o.lastTerm) | 0, removed: !!o.removed } : null);
     C.office = off(raw.office);          // (the term she is serving now)
     C.elect = off(raw.elect);            // (the term she won and hasn't started yet)
     C.past = off(raw.past);

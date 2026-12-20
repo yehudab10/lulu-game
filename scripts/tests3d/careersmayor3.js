@@ -144,9 +144,10 @@ module.exports = {
       t.check("the Shmooze has it", /ENVELOPE/.test(chat));
       await g(`(() => { const c = ${D}.S().civic; c.envelope = { at: Date.now(), out: 2, found: true, week: ${O}.week() }; return true; })()`);
       await g(`${O}.scandalCheck(3)`);
-      t.check("two in a term: removed — the old mayor's back, no running next term", !await g(`${C}.has("mayor")`) && await g(`${C}.civic.mayorOf("midwood")`) === "marxdani" && await g(`${D}.S().civic.past.inRow >= 2`));
+      t.check("two in a term: removed — the old mayor's back", !await g(`${C}.has("mayor")`) && await g(`${C}.civic.mayorOf("midwood")`) === "marxdani" && await g(`${D}.S().civic.past.removed === true`));
       await at(29, 10);      // (term 27's filing)
-      t.check("…the next filing says the limit", await g(`${D}.election.fileFacts ? true : true`) && await g(`${EL}.V.canFile(Object.assign(${EL}.fileFacts("midwood"), { sigs: 99, coins: 9999 }))`) === "limit");
+      const ff = await g(`(() => { const f = Object.assign(${EL}.fileFacts("midwood"), { sigs: 99, coins: 9999 }); return { why: ${EL}.V.canFile(f), marks: ${EL}.V.marks(f) }; })()`);
+      t.check(`…she may run again, with "removed" on her record (${JSON.stringify(ff)})`, ff.why === "" && ff.marks.includes("removed"));
       t.check("no coins from the scandal; the stipend stood", await g(`${C}.paidToday()`) === p0);
     });
 

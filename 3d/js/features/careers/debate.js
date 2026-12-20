@@ -67,6 +67,9 @@ export async function runDebate(rt) {
                 const P = rt.byId["deb_" + nn.id];
                 if (P && !quiet()) { try { P.p.act("gab"); } catch (e) { /* */ } rt.bubble(Q.npc[nn.id] || "…", P.p.obj, 2.4); await wait(rt, 1.6); }
             }
+            // (her record, used against her: the incumbent's jab on the first question)
+            const mk = (c.filed && c.filed.marks) || [];
+            if (k === 0 && mk.length && sl[0] && rt.byId["deb_" + sl[0].id] && !quiet()) { const P = rt.byId["deb_" + sl[0].id]; try { P.p.act("point"); } catch (e) { /* */ } rt.bubble(JAB[mk[0]], P.p.obj, 2.8); await wait(rt, 1.8); }
             const order = [0, 1, 2, 3].sort((a, b) => V.rng(V.seedOf(`deb:${p.term}:${k}:${a}`))() - V.rng(V.seedOf(`deb:${p.term}:${k}:${b}`))());
             const f = DB.force.pick;
             const i = f != null ? order.findIndex(j => (f === "best" ? Q.opts[j].q === 1 : Q.opts[j].q === 0)) : await rt.choose("Yenta Kvetchman", Q.ask, order.map(j => Q.opts[j].t).concat(["🚪 Step down"]), mod);
@@ -102,4 +105,5 @@ export function cutout(c = C(), p = pos()) {
     if (c.filed && c.filed.term === p.term && !(c.debate && c.debate.term === p.term)) { c.debate = { term: p.term, q: 0, cut: true }; saveSoon(); return true; }
     return false;
 }
+const JAB = { warrant: "Is that a WANTED poster or a campaign poster?", convicted: "My opponent knows Courtroom 2B very well. Very, very well.", judge: "She's a judge AND she wants my job? Pick one!", removed: "The council removed her once. Ask the council!" };
 export const debateDebug = { DB, debateNight, runDebate, cutout };
