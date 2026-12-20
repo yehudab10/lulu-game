@@ -196,6 +196,10 @@ export const GOODS = {
     rugelach: { icon: "🥐", name: "A rugelach", price: 4, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "rugelach" },
     babka:    { icon: "🍫", name: "Chocolate babka", price: 10, perk: "fed", mins: 40, does: "🍽️ Fed for 40 min — a lost heart comes back every minute", look: "babka" },
     challah:  { icon: "🍞", name: "The Giant Challah", price: 12, perk: "fed", mins: 75, does: "🍽️ Fed for 75 min (it's the size of a toddler)", look: "challah" },
+    // (🍊 Kumquat's flagship store at the campus — features/campus/accessories.js; agreed with ci/freedom for 🤏 Pocket it)
+    kqbuds:    { icon: "🎧", name: "Kumquat Buds", price: 22, perk: "charm", mins: 15, does: "😎 10% off in shops for 15 min — you look like you know a guy", look: "bag" },
+    kqlanyard: { icon: "🪪", name: "A Kumquat lanyard", price: 12, perk: "lowkey", mins: 20, does: "🕶️ low profile for 20 min — you look like staff", look: "bag" },
+    kqmug:     { icon: "☕", name: "The Keynote Mug", price: 16, perk: "coffee", mins: 30, does: "☕ walks + runs 15% faster for 30 min", look: "cup" },
 };
 /** What the garage catalogue's items DO, in plain words (the card's second line). */
 export const ITEM_DOES = {
@@ -212,6 +216,7 @@ export const STOCK = {
     black:   { goods: ["missile", "megapack", "pepper", "hoodie"], rare: "finale", special: ["missile", "megapack", "hoodie"] },
     pizza:   { goods: ["slice", "knots", "coffee"], rare: "pie", special: ["slice", "knots", "coffee"] },
     bakery:  { goods: ["rugelach", "babka", "coffee"], rare: "challah", special: ["rugelach", "babka", "coffee"] },
+    kumquat: { goods: ["kqbuds", "kqlanyard", "coffee"], rare: "kqmug", special: ["kqbuds", "kqlanyard"] },
 };
 export const KIT = {
     special: { pcts: [20, 25, 30], max: 3 },          // today's special: % off, this many a day at that price (then the usual price)
@@ -224,6 +229,7 @@ export const KIT = {
         black: { all: "0-6 0-24" },
         pizza: { all: "0-6 0-24" },
         bakery: { all: "0-6 0-24" },
+        kumquat: { all: "0-6 0-24" },
     },
     keeper: {
         any: {
@@ -271,7 +277,7 @@ export const KIT = {
 //    good itself, or a chase + SHOPLIFTING in court. Seen → she OWES the shop (the good's price) and he won't sell to her
 //    until she settles it (golden rule 13: he SAYS so, and "💸 Pay for it" is on his card). ──
 export const LIFT = {
-    watch: { makolet: 0.4, black: 0.55, pizza: 0.45, bakery: 0.5, any: 0.45 },   // how alert each keeper starts
+    watch: { makolet: 0.4, black: 0.55, pizza: 0.45, bakery: 0.5, kumquat: 0.8, any: 0.45 },   // how alert each keeper starts
     min: 0.35, max: 0.95,                     // never a sure thing either way (a lift is a risk, never a free source)
     after: 0.25, seenAfter: 0.15,             // + after one she got away with / one he saw
     calm: 0.08,                               // − a played day

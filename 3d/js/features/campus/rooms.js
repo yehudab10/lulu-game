@@ -20,6 +20,7 @@ import { SHARED } from "../together/rooms.js";
 import { showAt, inWords, keyClock, KEY } from "./keynote.js";
 import { isShut } from "./life.js";
 import { openDesk } from "./corp.js";
+import { accessoriesCard } from "./accessories.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const ORANGE = "#FF8A3D", INK = "#3a2f2a";
@@ -162,6 +163,16 @@ function buildStore(rt) {
         if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
     rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 The apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
+    sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
+        g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);
+        drawLines(g, "ACCESSORIES", w / 2, h * 0.1, h * 0.08, "#37474F");
+        for (let i = 0; i < 6; i++) { const x = w * (0.12 + (i % 3) * 0.3), y = h * (0.3 + Math.floor(i / 3) * 0.36);
+            g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(x, y, w * 0.22, h * 0.28, 10); g.fill();
+            if (i % 3 === 0) { g.fillStyle = "#FF8A3D"; g.beginPath(); g.arc(x + w * 0.07, y + h * 0.14, h * 0.05, 0, 7); g.arc(x + w * 0.15, y + h * 0.14, h * 0.05, 0, 7); g.fill(); }
+            else if (i % 3 === 1) { g.strokeStyle = "#FF8A3D"; g.lineWidth = 6; g.beginPath(); g.arc(x + w * 0.11, y + h * 0.1, h * 0.07, 0, Math.PI); g.stroke(); g.fillStyle = "#37474F"; g.fillRect(x + w * 0.08, y + h * 0.15, w * 0.06, h * 0.09); }
+            else { g.fillStyle = "#2B2F33"; g.fillRect(x + w * 0.06, y + h * 0.06, w * 0.1, h * 0.16); g.fillStyle = "#FF8A3D"; g.fillRect(x + w * 0.06, y + h * 0.11, w * 0.1, h * 0.03); } }
+    });
     rt.pointLight("store", "#ffffff", 7, 14).position.set(0, H - 1.2, -0.5);
     rt.pointLight("bar", "#fff4e6", 4, 9).position.set(0, H - 1.6, 2.6);
     S.bake();
@@ -174,6 +185,8 @@ function buildStore(rt) {
     rt.hot({ id: "phones", x: -1.75, z: -0.4, r: 1.5, label: "📱 Look at the phones", enabled: () => !!cards, action: r2 => cards.phones(r2) });
     rt.hot({ id: "maven", x: 0, z: 2.25, r: 1.3, who: "maven", label: "🍊 Talk to Noa", action: r2 => askMaven(r2) });
     rt.hot({ id: "demo", x: 1.75, z: -1.2, r: 1.2, label: "📱 Try a demo phone", action: r2 => { tone(880, 0.05, "sine", 0.06); return r2.say("", pick(DEMO), { emoji: "📱", color: ORANGE }); } });
+    // the accessories wall (shop-kit goods: the shops' buy card + ci/freedom's 🤏 Pocket it through its own engine)
+    rt.hot({ id: "accessories", x: W / 2 - 1.4, z: 1.2, r: 1.3, label: "🎧 The accessories wall", action: r2 => accessoriesCard(r2) });
     const nextModel = pool(MODEL_LINES);
     rt.hot({ id: "model", x: -5.8, z: 2.0, r: 1.4, label: "🔍 The park in miniature", action: r2 => r2.say("", nextModel(), { emoji: "🔍", color: ORANGE }) });
 }
