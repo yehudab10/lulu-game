@@ -1,0 +1,165 @@
+// features/secrets/house.js — 🔦 a find INSIDE a house (roadmap 71 e). The house is ci/insides' (features/homes/): this
+// file never builds a room. It asks homes' placement service for one free footprint with clearance in the right room
+// (`ctx.homes.onDress(fn(P))`, P.spot({ room, w, d, wall, key }) — stable for the door id) and stages the find there:
+//   THE TELL   a thing she can see that is a little wrong (a wardrobe shut tight, a rug with a lump, a padlock where nothing
+//              else locks, a purple line of light under a door, a shoe box too heavy for shoes, a blanket too short) — its
+//              ✋ shows only close (TUNE.near) and says what's odd, in her words
+//   THE KEEPER one grown-up of the household changes near it: their "?" fills faster within TUNE.keeperR and they say a
+//              line ("That's the linen closet. Nothing in there."); a guest is steered away
+//   THE REVEAL her ✋ → the cover moves (doors swing, the rug slides, the lid lifts), the camera holds on it, and SHE says
+//              what it is (her own bubble — never a pop-up). Then it's in her 📱 notes and the choice is hers.
+// Props are decor's Kit (shared vertex-coloured materials: no new shader, 1–3 draw calls + one moving part); a sign is a
+// small canvas texture. Every prop is made up: nothing holy, nothing real, no child's room (rooms are data.js › FINDS.room).
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { Kit } from "../decor/props.js";
+import * as A from "../../audio.js";
+import { FINDS, TRAILS, TUNE } from "./data.js";
+
+/** Footprints (w × d m) and whether the thing stands against a wall. */
+export const FOOT = {
+    fence: { w: 1.2, d: 0.6, wall: true }, press: { w: 1.6, d: 1.2, wall: false }, ledger: { w: 1.0, d: 0.55, wall: true },
+    lab: { w: 1.1, d: 0.9, wall: true }, blackmail: { w: 0.6, d: 0.6, wall: true }, payroll: { w: 0.7, d: 0.45, wall: true },
+    crates: { w: 1.6, d: 0.7, wall: false },
+};
+export const HV = { cur: null, log: [] };
+
+function label(lines, bg = "#5D4037", ink = "#FFF3E0", w = 256, h = 96) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
+    lines.forEach(([t, sz], i) => { g.font = `900 ${sz}px Arial, sans-serif`; g.fillText(t, w / 2, h * (i + 1) / (lines.length + 1)); });
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+const plane = (tex, w, h, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.ownGeometry = true; return m; };
+
+/** The find's props: { g (the group), cover (the moving part), open(t 0..1), focus } — in the spot's frame (+z = into the
+ *  room from the wall, x along it). */
+function buildFind(kind) {
+    const k = new Kit(), c = new Kit();
+    let open = () => { };
+    const kids = [];
+    if (kind === "fence") {
+        // a wardrobe shut tight; inside: shelves of phones still in the plastic + car stereos, price tags in marker
+        k.box(1.2, 2.1, 0.06, "#6D4C41", 0, 1.05, 0.03); k.box(0.06, 2.1, 0.6, "#6D4C41", -0.6, 1.05, 0.3); k.box(0.06, 2.1, 0.6, "#6D4C41", 0.6, 1.05, 0.3); k.box(1.2, 0.06, 0.6, "#6D4C41", 0, 2.1, 0.3);
+        for (const y of [0.45, 1.0, 1.55]) { k.box(1.14, 0.03, 0.55, "#8D6E63", 0, y, 0.3); for (let i = 0; i < 6; i++) { k.box(0.14, 0.22, 0.1, "#FFFFFF", -0.45 + i * 0.18, y + 0.13, 0.35, { m: "shiny" }); k.ball(0.025, "#FF9800", -0.45 + i * 0.18, y + 0.16, 0.41); } }
+        k.box(0.3, 0.1, 0.2, "#212121", -0.3, 0.12, 0.4); k.box(0.3, 0.1, 0.2, "#212121", 0.25, 0.12, 0.4); k.box(0.1, 0.05, 0.01, "#FFEB3B", 0.25, 0.14, 0.51);
+        const L = new Kit(), R = new Kit();
+        L.box(0.6, 2.06, 0.05, "#795548", 0.3, 1.05, 0); L.ball(0.03, "#FFD54F", 0.52, 1.05, 0.04);
+        R.box(0.6, 2.06, 0.05, "#795548", -0.3, 1.05, 0); R.ball(0.03, "#FFD54F", -0.52, 1.05, 0.04);
+        kids.push({ kit: L, at: [-0.6, 0, 0.6], open: (o, t) => { o.rotation.y = -t * 1.9; } }, { kit: R, at: [0.6, 0, 0.6], open: (o, t) => { o.rotation.y = t * 1.9; } });
+    } else if (kind === "press") {
+        // a rug with a lump; under it a hatch; the Dubbel-O-Matic's crank and green sheets rise out of it
+        k.box(0.9, 0.02, 0.9, "#3E2723", 0, 0.005, 0);
+        c.box(1.6, 0.03, 1.2, "#8E24AA", 0, 0.03, 0); c.box(1.3, 0.035, 0.9, "#BA68C8", 0, 0.035, 0); c.ball(0.22, "#8E24AA", 0.1, 0.02, 0.05, { sy: 0.35 });
+        const P = new Kit();
+        P.box(0.7, 0.5, 0.5, "#546E7A", 0, 0.25, 0, { m: "shiny" }); P.cyl(0.18, 0.18, 0.08, "#B0BEC5", 0.42, 0.4, 0, { rz: Math.PI / 2 }); P.box(0.03, 0.03, 0.25, "#B0BEC5", 0.47, 0.4, 0.12);
+        P.box(0.02, 0.02, 1.2, "#9E9E9E", 0, 0.9, 0); for (let i = 0; i < 5; i++) P.box(0.24, 0.12, 0.005, "#81C784", 0, 0.82, -0.48 + i * 0.24);
+        kids.push({ kit: c, at: [0, 0, 0], open: (o, t) => { o.position.x = t * 1.1; o.rotation.z = t * 0.05; } }, { kit: P, at: [0, -1.0, 0], open: (o, t) => { o.position.y = -1.0 + t * 0.98; } });
+    } else if (kind === "ledger" || kind === "blackmail") {
+        const desk = kind === "ledger";
+        if (desk) { k.box(1.0, 0.05, 0.55, "#6D4C41", 0, 0.74, 0.28); k.box(0.05, 0.72, 0.5, "#5D4037", -0.47, 0.36, 0.28); k.box(0.4, 0.62, 0.5, "#5D4037", 0.28, 0.36, 0.28); }
+        else { k.box(0.55, 1.3, 0.55, "#78909C", 0, 0.65, 0.28, { m: "shiny" }); }
+        const D = new Kit();
+        const dw = desk ? 0.36 : 0.5, dy = desk ? 0.55 : 0.95, dx = desk ? 0.28 : 0;
+        D.box(dw, 0.16, 0.48, desk ? "#4E342E" : "#90A4AE", 0, 0, 0); D.box(dw * 0.4, 0.03, 0.02, "#FFD54F", 0, 0.02, 0.25);
+        if (desk) { D.box(0.28, 0.04, 0.36, "#B71C1C", 0, 0.1, 0); D.box(0.26, 0.01, 0.34, "#FFF8E1", 0, 0.125, 0); D.box(0.16, 0.012, 0.012, "#C62828", 0.05, 0.135, 0.02, { ry: 0.6 }); }
+        else for (let i = 0; i < 6; i++) D.box(0.14, 0.18, 0.005, ["#FFFFFF", "#ECEFF1", "#FFF8E1"][i % 3], -0.17 + i * 0.07, 0.12, -0.1 + i * 0.03, { rx: -0.3 });
+        const lock = new Kit(); lock.box(0.08, 0.09, 0.04, "#FFC107", 0, 0, 0, { m: "shiny" }); lock.torus(0.035, 0.008, "#B0BEC5", 0, 0.06, 0, {});
+        kids.push({ kit: D, at: [dx, dy, 0.32], open: (o, t) => { o.position.z = 0.32 + t * 0.34; } }, { kit: lock, at: [dx, dy + 0.02, 0.57], open: (o, t) => { o.position.y = dy + 0.02 - t * 0.12; o.rotation.z = t * 0.9; } });
+    } else if (kind === "lab") {
+        // a door on the wall with a purple line of light under it; behind it a candy-floss drum spitting purple pills
+        k.box(1.1, 0.05, 0.9, "#4A148C", 0, 0.01, 0.45, { m: "glow" });
+        k.cyl(0.32, 0.32, 0.5, "#CFD8DC", 0, 0.75, 0.32, { m: "shiny" }); k.box(0.7, 0.5, 0.5, "#90A4AE", 0, 0.25, 0.32);
+        for (let i = 0; i < 9; i++) k.ball(0.035, "#CE93D8", -0.2 + (i % 3) * 0.2, 1.02 + Math.floor(i / 3) * 0.04, 0.2 + (i % 2) * 0.12, { m: "glow" });
+        k.box(0.22, 0.12, 0.14, "#FFEB3B", 0.42, 0.56, 0.55);
+        const Dr = new Kit(); Dr.box(0.95, 2.0, 0.05, "#ECEFF1", 0.475, 1.0, 0); Dr.ball(0.03, "#9E9E9E", 0.85, 1.0, 0.04); Dr.box(0.95, 0.015, 0.06, "#E040FB", 0.475, 0.008, 0.03, { m: "glow" });
+        kids.push({ kit: Dr, at: [-0.48, 0, 0.88], open: (o, t) => { o.rotation.y = -t * 1.7; } });
+    } else if (kind === "payroll") {
+        k.box(0.7, 0.04, 0.45, "#8D6E63", 0, 0.62, 0.23); for (const x of [-0.32, 0.32]) k.box(0.04, 0.6, 0.04, "#6D4C41", x, 0.3, 0.23);
+        k.box(0.42, 0.14, 0.3, "#E0E0E0", 0, 0.71, 0.23);
+        for (let i = 0; i < 5; i++) k.box(0.2, 0.01, 0.11, "#FFF8E1", -0.08 + i * 0.04, 0.79 + i * 0.008, 0.2 + i * 0.02, { ry: 0.2 * i - 0.4 });
+        const Lid = new Kit(); Lid.box(0.44, 0.04, 0.32, "#BDBDBD", 0, 0, 0.16); Lid.box(0.1, 0.005, 0.06, "#E91E63", 0.1, 0.022, 0.2);
+        kids.push({ kit: Lid, at: [0, 0.8, 0.07], open: (o, t) => { o.rotation.x = -t * 1.6; } });
+    } else if (kind === "crates") {
+        for (const [x, z] of [[-0.42, 0], [0.42, 0]]) { k.box(0.78, 0.55, 0.62, "#A1887F", x, 0.28, z); for (const y of [0.1, 0.46]) k.box(0.8, 0.05, 0.64, "#8D6E63", x, y, z); }
+        k.extra(plane(label([["JFK · NO STAMP", 26], ["NOT CHEESE", 34]], "rgba(0,0,0,0)", "#263238"), 0.7, 0.26, -0.42, 0.3, 0.315));
+        k.extra(plane(label([["FRAGILE:", 26], ["VERY", 40]], "rgba(0,0,0,0)", "#B71C1C"), 0.6, 0.22, 0.42, 0.3, 0.315));
+        c.box(1.5, 0.04, 0.7, "#6A1B9A", 0, 0.58, 0); c.box(1.5, 0.3, 0.03, "#6A1B9A", 0, 0.44, 0.34);
+        kids.push({ kit: c, at: [0, 0, 0], open: (o, t) => { o.position.z = -t * 0.55; o.position.y = t * 0.02; o.rotation.x = -t * 0.25; } });
+    }
+    const g = k.build("SecretFind");
+    const parts = kids.map(q => { const o = q.kit.build("SecretFindPart"); o.position.set(q.at[0], q.at[1], q.at[2]); g.add(o); return { o, open: q.open }; });
+    open = t => { for (const p of parts) p.open(p.o, t); };
+    open(0);
+    g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.fadeOk = true; } });
+    return { g, open };
+}
+
+/** onDress: is there a find behind this door this month? → stage it. `api` = index.js' { findAt, saw, live }. */
+export function dress(P, api) {
+    try {
+        if (!api.live()) return null;
+        const f = api.findAt(P.doorId);
+        if (!f) return null;
+        const F = FINDS[f.kind];
+        const rooms = (P.rooms || []).map(r => r.type);
+        const room = F.room.find(r => rooms.includes(r));
+        if (!room) return null;
+        const fp = FOOT[f.kind];
+        const sp = P.spot({ room, w: fp.w, d: fp.d, wall: fp.wall, key: "secrets:" + f.kind });
+        if (!sp) { HV.log.push({ ev: "nofit", door: P.doorId, kind: f.kind }); return null; }
+        const rt = P.rt, V = P.V;
+        const B = buildFind(f.kind);
+        B.g.position.set(sp.x, 0, sp.z); B.g.rotation.y = sp.ry || 0;
+        rt.add(B.g);
+        if (P.solid) try { P.solid(sp, f.kind === "press" ? "floor" : "low"); } catch (e) { /* homes */ }
+        const keeper = (P.home && P.home.cast || []).find(k => k === "dad" || k === "mom" || k === "bubbe" || k === "zeidy") || null;
+        const C = HV.cur = { rt, V, P, f, F, B, sp, t: -1, keeper, said: false, revealed: false, home: P.home };
+        // the ✋: only close; it says what's odd
+        const front = { x: sp.x + Math.sin(sp.ry || 0) * (fp.d / 2 + 0.55), z: sp.z + Math.cos(sp.ry || 0) * (fp.d / 2 + 0.55) };
+        rt.hot({ id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) });
+        HV.log.push({ ev: "dress", door: P.doorId, kind: f.kind, room });
+        return C;
+    } catch (e) { console.error("[secrets] dress", e); return null; }
+}
+function reveal(C, api) {
+    if (C.revealed) return;
+    C.revealed = true; C.t = 0;
+    const rt = C.rt;
+    A.sfxCloseCall(4);
+    rt.useShot = { t: 4.2, u: { obj: C.B.g } };
+    const sneaked = !!(C.V && C.V.mode === "sneak");
+    // (she UNDERSTANDS after it opens: her line, then — a thread — what it points to)
+    const say = (text, at, secs) => { try { rt.bubble(text, at, secs); } catch (e) { /* room gone */ } };
+    setTimeout(() => {
+        if (rt.disposed) return;
+        say(C.F.see, rt.lulu.obj, 3.4);
+        api.saw(C.P.doorId, C.f, { sneaked, fam: C.home && C.home.name });
+        if (C.f.thread && TRAILS[C.f.thread]) setTimeout(() => { if (!rt.disposed) say(TRAILS[C.f.thread].steps[0].see, rt.lulu.obj, 3.6); }, 3600);
+    }, 900);
+    HV.log.push({ ev: "reveal", kind: C.f.kind, sneaked });
+}
+/** Each frame while she's in a house with a find: the reveal's motion + the keeper. */
+export function tick(dt) {
+    const C = HV.cur;
+    if (!C) return;
+    if (C.rt.disposed) { HV.cur = null; return; }
+    if (C.t >= 0 && C.t < 1) { C.t = Math.min(1, C.t + dt / 0.85); const e = C.t < 0.5 ? 2 * C.t * C.t : 1 - (-2 * C.t + 2) ** 2 / 2; C.B.open(e); }
+    if (!C.V || !C.V.res) return;
+    // (the keeper: the household's grown-up who is HOME in this scene — the dad may be at work)
+    const res = C.V.res.find(r => r.kind === C.keeper) || C.V.res.find(r => /^(dad|mom|bubbe|zeidy)$/.test(r.kind));
+    if (!res || !res.p || !res.p.obj) return;
+    const L = C.rt.lulu.obj.position, d = Math.hypot(L.x - C.sp.x, L.z - C.sp.z);
+    if (d < TUNE.keeperR) {
+        // (sneaking: their "?" fills faster here — this is the one spot they watch)
+        if (C.V.mode === "sneak" && !res.friendly && res.meter != null && res.meter > 0) res.meter = Math.min(1, res.meter + dt * 0.25 * (TUNE.keeperX - 1));
+        if (!C.said && !C.revealed) {
+            C.said = true;
+            const line = C.F.keeper[(C.P.doorId.length + (C.V.mode === "guest" ? 1 : 0)) % C.F.keeper.length];
+            try { C.rt.bubble(line, res.p.obj, 2.8); } catch (e) { /* room */ }
+            HV.log.push({ ev: "keeper", kind: C.f.kind });
+        }
+    }
+}

@@ -30,6 +30,7 @@ import * as R from "./rules.js";
 import { CHAT_EXTRA, adultOk } from "../react/index.js";
 import { choose as menu } from "../../core/dialog.js";
 import * as PLC from "./places.js";
+import * as HSE from "./house.js";
 
 // ── the switch (tamper's way) ────────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -362,6 +363,40 @@ export function bigChoose(t, ch) {
     return out;
 }
 
+// ── in the house: through ci/insides' placement service (ctx.homes.onDress / doorRow) — nothing until it exists ──
+const houseApi = { live, findAt, saw };
+/** The record of what she saw behind door `id` this month (or null). */
+const recAt = id => S.seen[`${id}@${month()}`] || null;
+function houseHooks() {
+    const H = ctx.homes;
+    if (!H) return;
+    try { if (H.onDress) H.onDress(P => HSE.dress(P, houseApi)); } catch (e) { console.error("[secrets] onDress", e); }
+    // at their door: ONE labelled row (rule 13) — "I know what's in there" → the keeper comes to the door, their line + reason
+    try {
+        if (H.doorRow) H.doorRow((home, api) => {
+            const r = live() && recAt(home.key || home.id);
+            if (!r || r.raided || r.told) return null;
+            return { label: CHOICES.tell.label, fn: async () => doorTalk(home, api, r) };
+        });
+    } catch (e) { console.error("[secrets] doorRow", e); }
+}
+async function doorTalk(home, api, r) {
+    const key = `${r.id}@${month()}`, F = FINDS[r.kind];
+    try { if (api.knock) await api.knock(); } catch (e) { /* homes */ }
+    const kind = (home.cast || []).find(k => k === "dad" || k === "mom" || k === "bubbe" || k === "zeidy") || "dad";
+    try { if (api.answer) api.answer(kind); } catch (e) { /* homes */ }
+    const who = (home.names && home.names[kind]) || famOf(home.name);
+    const res = choose(key, "tell", { door: true });
+    if (!res.ok) return true;
+    await menu(who, `${res.line} ${F.door.favour}`, ["🤐 Understood"], { emoji: F.emoji }).catch(() => -1);
+    // the cut is offered once they know she knows (18+ for the lab)
+    if (choicesFor(key, true).includes("cut")) {
+        const i = await menu("Lulu", CHOICES.cut.line, ["🤝 Ask for a cut", "✖ Not now"], { emoji: "😏" }).catch(() => -1);
+        if (i === 0) { const c = choose(key, "cut", { door: true }); await menu(who, c.line, ["👍"], { emoji: F.emoji }).catch(() => -1); }
+    }
+    return true;
+}
+
 // ── wiring ───────────────────────────────────────────────────────────────
 let t5 = 0;
 hook("prerender", dt => {
@@ -372,6 +407,8 @@ hook("prerender", dt => {
         if ((t5 += dt || 0) > 5) { t5 = 0; checkRaids(); }
     } catch (e) { console.error("[secrets] frame", e); }
 });
+// (in a house: rooms run their own per-frame hook — the world's "prerender" stays out of a room)
+hook("prerenderView", dt => { if (HSE.HV.cur) try { HSE.tick(Math.min(0.1, dt || 0)); } catch (e) { console.error("[secrets] house", e); } });
 on("town:leave", () => { if (SC.raid) endRaid(false); PLC.drop(); });
 on("title", () => { if (SC.raid) endRaid(false); });
 on("mp:event", e => {
@@ -387,6 +424,7 @@ on("boot", () => {
     notesPin();
     favourSpot();
     try { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(PLC.spot(placeApi)); } catch (e) { console.error("[secrets] trail spot", e); }
+    houseHooks();
 });
 
 ctx.secrets = {
@@ -409,6 +447,7 @@ ctx.secrets = {
         see(id, o = {}) { const f = findAt(id); return f ? saw(id, f, o) : null; },
         raidNow(key) { const r = S.seen[key]; if (!r) return false; r.reported = true; r.raidDay = "2000-01-01"; S.lastRaid = ""; checkRaids(); return !!SC.raid || r.raided; },
         endRaid: () => endRaid(true),
+        house: HSE.HV, dress: P => HSE.dress(P, houseApi), doorTalk,
         /** Trails (tests): the place of step k, put it here, find it now, the big choice. */
         PL: PLC.PL, placeOf: (t, k) => PLC.placeOf(S, t, k), found: (t, k) => foundStep(t, k), big: (t, ch) => bigChoose(t, ch),
         /** Start trail t from a find at door `id` (tests). */
