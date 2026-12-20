@@ -96,3 +96,4 @@ hearts, full tank, not enough coins dims a button).
 - **🔧 The chop shop** (Corruption may pay): Velvel buys the hot test car — each one pays less (≈ 225 for a lifetime), each one is likelier to reach the law. Test `shops`.
 - **🛎️ A new face pays a stranger's surcharge** instead of being turned away (player shops): the coordinator applied the relay half (`server/shops.mjs` strangerFee, main 67378d729, deployed with the next relay deploy); the client half asks her with the total. Test `playershops` (both relay answers).
 - **5 — 🍕 Pocket it inside a room** (the pizza shop + the bakery; `liftInRoom` for any shop room — told to ci/kumquat): seen → pay / put it back / run for it (the cop's outside). Test `shoplift`.
+- **6 — ☕ The BACK IN 5 window** (City Hall): the next clerk covers it "for the coffee fund" (5, a crooked mark with the hall). Test `cityhall`.
