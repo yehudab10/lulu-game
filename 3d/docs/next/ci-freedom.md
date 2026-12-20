@@ -98,3 +98,4 @@ hearts, full tank, not enough coins dims a button).
 - **5 — 🍕 Pocket it inside a room** (the pizza shop + the bakery; `liftInRoom` for any shop room — told to ci/kumquat): seen → pay / put it back / run for it (the cop's outside). Test `shoplift`.
 - **6 — ☕ The BACK IN 5 window** (City Hall): the next clerk covers it "for the coffee fund" (5, a crooked mark with the hall). Test `cityhall`.
 - **7 — 🔔 Knock after hours** (storefronts; Shabbos / Yom Tov stay shut): the owner upstairs comes down for a fee, or yells. Test `storefrontrefuge`. The break-in through the back (alarm, BREAK-IN) is still to come.
+- **8 — 🙋 Cut the DMV line**: the regulars shout (a mark), Mrs. Glick lets her through or sends her 3 numbers back. Test `dmv`.
