@@ -2964,6 +2964,17 @@ like homes' BURGLARY). Word: `ctx.react.did("shoplift", { crooked: 1 }, [], seen
 (crime/show.js) are what others see; the keeper's debt is hers. The pizza shop / bakery (rooms on the interiors engine) are
 next. Test `shoplift`.
 
+**🔑 Keep driving (ci/freedom, golden rule 14 — `shops/dealer.js` › the test drive).** Time's up within `TEST.near` m of the
+lot → Yossi takes the keys, as before. Anywhere else the car does NOT swap back by itself: `overdue()` — Refael texts (📱,
+`REFAEL.overdue`), the chip turns to "Overdue · N s"; `TEST.grace` s later (or at once if she leaves town with it) `stolen(why)`
+— Refael texts again, `ctx.law.callIn("GRAND THEFT AUTO")` (law's 📞 REPORTED: a cruiser looks for the car she's in; a new
+look / another car drops it — law's own rules), `ctx.connect.did("testwreck", { why: "stolen" })` (Refael's greet row: no test
+drive that day, in his words), `ctx.react.did("testcar", { crooked: 2 })`; the chip says 🔥 Hot car. Overdue / hot, getting
+out leaves the car where she parked it (no swap); it ends when she brings it back to the lot (`endTest("back")` — Refael
+calls the police back, `law.clearHeat`, unless a chase is on), a cop gets her / a wreck / a new run (`abort` → his car goes
+back). Never hers: nothing is bought or sold, and the activity lock (`ctx.addActivity("testdrive")`) lets go once it's hot.
+Events `shops:test` {phase: overdue · stolen {why: overdue · left}}; stat `shopsTestStolen`. Test `shops` (step "test").
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck

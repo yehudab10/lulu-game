@@ -33,6 +33,11 @@ export const REFAEL = {
         "Sixty seconds. Bring it back how you found it. I'm counting.",
         "One lap. No highway. No friends in the back. Go.",
     ],
+    // (ci/freedom: she didn't bring it back — a text, then the report, then the line when she does bring it)
+    overdue: ["Lulu. Sixty seconds. It's been sixty seconds. Where is my car?", "The car. Bring back the car. Yossi is pacing. Yossi doesn't pace."],
+    stolen: ["That's it. I called the police. They asked what colour. I CRIED, Lulu.", "I reported it. Stolen. By my own customer. Who does that?! YOU do that."],
+    stolenLeft: ["You took my test car OUT OF TOWN?! I'm calling the police. And your mother.", "Out of TOWN? With my car? Police. Now. Don't text back."],
+    stolenBack: ["You brought it BACK? …I already called the police. Fine. I'll call them again. 'Never mind.' Embarrassing.", "Back. With gum on the seat. I'm telling the police never mind. I'm telling your mother EVERYTHING."],
     testBack: [
         "Back. No scratches. …Good. So? Buy it or don't.",
         "You liked it. I saw. Don't haggle, I don't haggle.",

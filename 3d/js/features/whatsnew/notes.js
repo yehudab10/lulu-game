@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "freedom-test-drive", date: "2026-12-20", kind: "small", emoji: "🔑", title: "Keep driving",
+        text: "Uncle Refael's test car doesn't vanish anymore. Bring it back, or don't. He'll phone. Then he'll phone the police." },
     { id: "freedom-pocket-it", date: "2026-12-20", kind: "small", emoji: "🤏", title: "Things walk off tables",
         text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",

@@ -13,6 +13,7 @@ import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 
 // ci/cardui2: on a phone held sideways the car card gives the picture room — the name + its stats on ONE row, the
 // flavour line only where there's space (the car itself stands above the card)
+css("dealer-hot", `.shops-chip .bad { color: #C62828; }`);
 css("dealer-card", `@media (max-height: 460px) { .sp-head:has(.sp-stats) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; }
   .sp-head .sp-fl { display: none; } .sp-head:has(.sp-stats) .sp-stats { margin-top: 0; } }`);
 import { models, cloneWithColors, findNodes, ensureModels } from "../../models.js";
@@ -31,7 +32,11 @@ import { carPic } from "./carpic.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => Math.round(n).toLocaleString("en-US");
-export const TEST = { secs: 60, back: 14 };
+export const TEST = { secs: 60, back: 14, near: 45, grace: 30, charge: "GRAND THEFT AUTO" };
+// (ci/freedom, golden rule 14: time's up NEAR the lot → Yossi walks out and takes the keys, as always; far away / out of
+//  town she simply HAS the car — Refael phones (`grace` s to bring it back), then reports it: GRAND THEFT AUTO, a cruiser
+//  looking for that car (law's call-in), the lot remembers (connect: no test drive that day). She keeps driving it until it's
+//  back on the lot, a cop gets her or the run ends — never hers to keep (it's Refael's: nothing is bought, nothing is sold).)
 
 // ── where / when ─────────────────────────────────────────────────────────
 const inTown = () => !!(ctx.town && ctx.town.active);
@@ -310,13 +315,13 @@ function driveOff(k, why) {
 }
 
 // ── the test drive ───────────────────────────────────────────────────────
-const TD = { on: false, k: null, orig: null, t: 0, chip: null, gone: null, ending: false };
+const TD = { on: false, k: null, orig: null, t: 0, chip: null, gone: null, ending: false, over: false, overT: 0, hot: false };
 // (one activity at a time — ci/sweep-logic2: a robbery to foil / a cameo / a job's offer started mid test drive, in a car
 //  that goes back to the lot in a minute)
-ctx.addActivity("testdrive", () => TD.on);
+ctx.addActivity("testdrive", () => TD.on && !TD.hot);      // (a stolen car is just the car she drives now)
 export function startTest(k) {
     if (!canTestFrom() || !spot("lot_" + k)) return false;
-    Object.assign(TD, { on: true, k, orig: ctx.car.skinKey, t: 0, ending: false, town: ctx.town.id });
+    Object.assign(TD, { on: true, k, orig: ctx.car.skinKey, t: 0, ending: false, town: ctx.town.id, over: false, overT: 0, hot: false });
     refaelSay(pick(REFAEL.testStart), 3);
     if (!seatAtKerb(k, "testDrive")) { TD.on = false; return false; }
     hideLot(k, true);
@@ -336,17 +341,46 @@ function testTick(dt) {
     const st = ctx.state;
     if (st === "playing") TD.t += dt;
     const left = Math.max(0, TEST.secs - TD.t);
-    const sp = inTown() ? spot("lot_" + TD.k) : null;
+    const here = inTown() && ctx.town.id === TD.town;
+    const sp = here ? spot("lot_" + TD.k) : null;
     const kb = sp ? kerbAt(sp, 0) : null;
-    if (kb) beacon("shopsTest", kb.x, kb.z, "#FF4F9A", 2.4, 16); else hideBeacon("shopsTest");
-    chip(`🔑 Test drive · <span class="ok">${Math.ceil(left)} s</span><small>bring the ${SKINS[TD.k].name} back to Uncle Refael's</small>`);
-    if (!inTown()) { endTest("left"); return; }
-    if (st === "footRun") { endTest("out"); return; }
+    if (kb && !TD.hot) beacon("shopsTest", kb.x, kb.z, "#FF4F9A", 2.4, 16); else hideBeacon("shopsTest");
+    const name = SKINS[TD.k].name;
+    if (TD.hot) chip(`🔥 Hot car · <span class="bad">the ${name}</span><small>Uncle Refael called it in</small>`);
+    else if (TD.over) chip(`🔑 Overdue · <span class="bad">${Math.max(0, Math.ceil(TEST.grace - TD.overT))} s</span><small>Uncle Refael wants the ${name} back</small>`);
+    else chip(`🔑 Test drive · <span class="ok">${Math.ceil(left)} s</span><small>bring the ${name} back to Uncle Refael's</small>`);
+    if (!here) { if (!TD.hot) stolen("left"); return; }           // (out of town with it: he calls it in at once)
+    if (TD.over && !TD.hot && (st === "playing" || st === "footRun")) { TD.overT += dt; if (TD.overT >= TEST.grace) stolen("overdue"); }
+    if (st === "footRun") { if (!TD.over && !TD.hot) endTest("out"); return; }      // (overdue / hot: the car stays where she left it)
     if (st !== "playing") return;
     const c = ctx.car;
-    const back = kb && TD.t > 6 && Math.hypot(c.pos.x - kb.x, c.pos.z - kb.z) < TEST.back && Math.abs(c.speed || c.vF || 0) < 1.6;
+    const d = kb ? Math.hypot(c.pos.x - kb.x, c.pos.z - kb.z) : 1e9;
+    const back = kb && TD.t > 6 && d < TEST.back && Math.abs(c.speed || c.vF || 0) < 1.6;
     if (back) endTest("back");
-    else if (left <= 0) endTest("time");
+    else if (left <= 0 && !TD.over) {
+        if (d < TEST.near) endTest("time");                         // (Yossi's right there: he takes the keys)
+        else overdue();
+    }
+}
+/** Time's up and she's nowhere near the lot: Refael phones. */
+function overdue() {
+    TD.over = true; TD.overT = 0;
+    refaelText(pick(REFAEL.overdue));
+    emit("shops:test", { id: TD.k, phase: "overdue" });
+}
+/** She kept it: Refael reports his car stolen (law's call-in: a cruiser looks for the car she's in). */
+function stolen(why) {
+    if (TD.hot) return;
+    TD.hot = true; TD.over = true;
+    refaelText(pick(why === "left" ? REFAEL.stolenLeft : REFAEL.stolen));
+    try { if (ctx.law && ctx.law.callIn) ctx.law.callIn(TEST.charge, { msg: `📞 Uncle Refael reported the ${SKINS[TD.k].name} stolen` }); } catch (e) { console.error("[shops] report", e); }
+    try { if (ctx.connect && ctx.connect.did) ctx.connect.did("testwreck", { why: "stolen", car: TD.k }); } catch (e) { /* */ }
+    try { if (ctx.react && ctx.react.did) ctx.react.did("testcar", { crooked: 2 }, [], "trade"); } catch (e) { /* */ }
+    emit("stat", { id: "shopsTestStolen", n: 1 });
+    emit("shops:test", { id: TD.k, phase: "stolen", why });
+}
+function refaelText(msg) {
+    try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: REFAEL.name, emoji: "🚗", color: "#455A64", msg, dur: 4.4 }); else H.toast(`📱 ${REFAEL.name}: “${msg}”`, "", { prio: 2, key: "shopsTest" }); } catch (e) { /* */ }
 }
 /** End the test drive. why: back (parked at the lot) | time | out (she got out) | left (out of town) | abort (a scene took over). */
 export function endTest(why = "back") {
@@ -360,6 +394,8 @@ export function endTest(why = "back") {
         emit("shops:test", { id: k, phase: "end", why });
     };
     const restore = () => { if (ctx.car.skinKey !== orig) ctx.car.setSkin(orig); };
+    const wasHot = TD.hot;
+    TD.over = false; TD.hot = false;
     if (why === "abort") { restore(); finish(); return true; }
     if (why === "left") {
         // (she drove it out of town: Yossi swaps them back at the next light — her own car, right where she is)
@@ -369,6 +405,7 @@ export function endTest(why = "back") {
         finish();
         return true;
     }
+    if (wasHot && why === "back" && ctx.law && !ctx.law.chasing && ctx.law.clearHeat) { try { ctx.law.clearHeat("📞 Uncle Refael called the police back: “never mind”", { lowKey: false }); } catch (e) { /* */ } }
     // back on the lot: on her feet on the sidewalk by the car's spot, her OWN car at the kerb out front
     const sp = spot("lot_" + k);
     const swap = () => {
@@ -380,7 +417,7 @@ export function endTest(why = "back") {
         const face = Math.atan2(-sp.nx, -sp.nz);
         ctx.foot.start("droveOff", { at: { x: sp.x - sp.nx * 0.4, z: sp.z - sp.nz * 0.4 }, face, noIntro: true, drivable: true, line: "" });
         D.said = true;
-        setTimeout(() => refaelSay(pick(REFAEL.testBack), 3.4), 500);
+        setTimeout(() => refaelSay(pick(wasHot ? REFAEL.stolenBack : REFAEL.testBack), 3.4), 500);
     };
     try { if (ctx.dissolve && !ctx.skipping) ctx.dissolve(swap); else swap(); } catch (e) { console.error("[shops] test end", e); restore(); }
     finish();

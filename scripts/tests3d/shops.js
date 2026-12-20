@@ -229,6 +229,32 @@ module.exports = {
       t.check("…her own car is at the kerb, drivable", await g(`!!(ctx.foot.debug.F.car && ctx.foot.debug.F.car.drivable && Math.hypot(ctx.foot.debug.F.car.stub.x - ctx.town.spot("lot_red").x, ctx.foot.debug.F.car.stub.z - ctx.town.spot("lot_red").z) < 16)`));
       t.check("…no coins changed hands", await coins() === W0);
       await t.frames(30);
+
+      // 🔥 ci/freedom (golden rule 14): far from the lot when time's up → she simply HAS it: Refael phones, then reports it
+      const own = await g(`ctx.car.skinKey`);
+      await t.L(`(window.__td = [], import("./js/core/ctx.js").then(m => (m.on("shops:test", e => window.__td.push(e.phase + ":" + (e.why || ""))), true)))`);
+      if (!await look("red")) { t.check("card for red (again)", false); return; }
+      t.check("…a second 🔑 Test drive", await t.click(/Test drive/));
+      t.check("…in the red car again", await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.car.skinKey === "red" && ${D}.TD.on`, "test driving (2)", 8000));
+      await W.pause(t, false);
+      await t.L(`import("./js/features/places/out.js").then(m => { const ctx = __lulu3d.ctx, kb = m.kerbAt(ctx.town.spot("makolet"), 0), c = ctx.car; c.place(kb.x, kb.z, kb.h); c.s = kb.s; c.d = kb.d; c.vx = c.vz = c.vF = 0; return true; })`);
+      await t.frames(2); await W.pause(t, true); await W.moved(t);
+      const far = await g(`(() => { const sp = ctx.town.spot("lot_red"); return Math.round(Math.hypot(ctx.car.pos.x - sp.x, ctx.car.pos.z - sp.z)); })()`);
+      await g(`(${D}.TD.t = ${D}.TEST.secs + 1, true)`); await t.frames(6);
+      t.check(`time's up ${far} m from the lot: no magic swap — she's still in the red car, and it's OVERDUE`, far > 45 && await g(`ctx.car.skinKey === "red" && ${D}.TD.on && ${D}.TD.over && !${D}.TD.hot && ctx.state === "playing"`));
+      t.check("…Uncle Refael phones her (a text, not a pop-up)", await t.L(`!!document.querySelector(".shops-chip") && /Overdue/.test(document.querySelector(".shops-chip").textContent)`));
+      await t.shot("test-overdue");
+      await g(`(${D}.TD.overT = ${D}.TEST.grace, true)`); await t.frames(6);
+      t.check("…she kept it: he reports it — a 🔥 hot car, law's call-in out for GRAND THEFT AUTO", await g(`${D}.TD.hot && ctx.car.skinKey === "red"`) && await g(`!!ctx.law.reported`));
+      t.check("…word goes out that she stole it (connect: Refael says no test drive today · react: a deed)", (await t.L(`window.__td.slice()`)).includes("stolen:overdue"));
+      t.check("…never hers: nothing bought, her saved car unchanged, no coins", !(await save()).ownedSkins.includes("red") && await coins() === W0);
+      await t.shot("test-hot");
+      // she brings it back after all
+      await W.pause(t, false);
+      await t.L(`import("./js/features/places/out.js").then(m => { const ctx = __lulu3d.ctx, kb = m.kerbAt(ctx.town.spot("lot_red"), 0), c = ctx.car; c.place(kb.x, kb.z, kb.h); c.s = kb.s; c.d = kb.d; c.vx = c.vz = c.vF = 0; return true; })`);
+      await t.frames(2); await W.pause(t, true); await W.moved(t);
+      t.check("brought back: she's on her feet at the lot, her own car again, the report called off", await t.until(`__lulu3d.state === "footRun" && !${D}.TD.on && __lulu3d.ctx.car.skinKey === ${JSON.stringify(own)}`, "brought back", 10000) && await g(`!ctx.law.reported`));
+      await t.frames(30);
     });
 
     // ════ 5. the card fits phones + a TV ════

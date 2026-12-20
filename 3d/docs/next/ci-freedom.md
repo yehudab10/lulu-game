@@ -88,3 +88,4 @@ hearts, full tank, not enough coins dims a button).
 ## Landings
 
 - **1 — 🤏 Take it off the table** (shops kit, makolet + Shmerel's van): `shops/lift.js`; ARCHITECTURE › Pocket it; test `shoplift`. Next on the same engine: the pizza shop / bakery rooms, Glatt Mahal, the arcade wall.
+- **2 — 🔑 Keep driving** (Refael's test car): `shops/dealer.js` overdue → stolen; ARCHITECTURE › Keep driving; test `shops`. Next: the EV test drive (dealers/config.js) and the valet's guest car (earn/valet.js) on the same pattern.
