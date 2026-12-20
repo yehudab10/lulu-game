@@ -322,7 +322,7 @@ function acctReg() {
     return m.createAccounts(q, { clock: () => Date.now() + homesClock.offset,
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
-      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); },
+      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -415,6 +415,38 @@ function handlePlaques(req, res, pathname) {
   if (req.method === "GET") { run({}); return; }
   let raw = "";
   req.on("data", (c) => { raw += c; if (raw.length > 2 * 1024) req.destroy(); });
+  req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
+}
+// --- 🏛️ civic: one mayor per town (civic.mjs — the SAME code the worker runs, on node:sqlite) ----------------------------
+// Dev / test only: CIVIC=1 switches it on (else world.mjs › WORLD.civic, 0 = it answers { off: 1 } like production today);
+// CIVIC_HOLY=0 = no day is Shabbos / Yom Tov (a test pins the date); CIVIC_CFG='{"writeGapMs":0}' changes the knobs; POST
+// /civic/_clock {offset} moves the accounts' clock. The production worker has none of these.
+let civicP = null, civicNow = null;
+function civicReg() {
+  if (!civicP) civicP = acctReg().then((A) => Promise.all([import("./civic.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    civicNow = m.createCivic(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
+      residentOf: (pid, town) => !!(homesStore && homesStore.byOwner(pid).some((r) => r.town === town && !r.seized)),
+      holy: process.env.CIVIC_HOLY === "0" ? () => false : undefined,
+      on: () => (process.env.CIVIC != null ? process.env.CIVIC === "1" : !!w.WORLD.civic),
+      config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, effortGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.CIVIC_CFG || "{}"); } catch (e) { return {}; } })()) });
+    return civicNow;
+  }));
+  return civicP;
+}
+function handleCivic(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj);
+  const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body) => {
+    if (pathname === "/civic/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true, offset: homesClock.offset }); return; }
+    civicReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no civic here" } }))
+      .then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 4 * 1024) req.destroy(); });
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
 // --- 🐓 farm pens (farmpens.mjs — the SAME code the worker runs, on node:sqlite) ----------------------------------------
@@ -522,6 +554,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
+  if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }
   if (pathname.startsWith("/pets/")) { handlePetNames(req, res, pathname); return; }
   if (pathname.startsWith("/farm/")) { handleFarmPens(req, res, pathname); return; }
   res.writeHead(426);

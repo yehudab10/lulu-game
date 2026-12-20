@@ -175,4 +175,8 @@ const JUDGE = {
 // (the shape every role's call has for the engine + the rules test: an ask, picked answers with a quality, a staged cast —
 //  a claim's are its ruling)
 for (const c of JUDGE.calls) { c.ask = c.claim; c.opts = c.rule; c.stage = { cast: c.p.cast, idle: ["look"], lulu: { well: "point", okay: "gab", bad: "shrug" } }; }
+// 💼 a bought verdict (bent.js; numbers in data.js › BENT.judge): now and then one side slips an envelope at the bar —
+// a fourth ruling, "for him · the envelope" (nightcourt.js). Found out by the judicial board.
+JUDGE.bent = { who: "⚖️ The judicial board", icon: "✉️", caught: "The judicial board. Envelopes on the bench? Every coin back, plus the fine. Hang up the robe.",
+    offer: "Your Honor… for the robe fund. No reason. No reason at all.", odds: 0.25 };
 export default JUDGE;

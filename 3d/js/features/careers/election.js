@@ -33,6 +33,7 @@ import { ROLES } from "./roles/index.js";
 import { S, K, now, live, hire, quit, startShift, blocked, why } from "./engine.js";
 import { record } from "./govern.js";
 import { onBallot, onNpc, atCount } from "./crooked.js";
+import * as NETC from "./civic.js";
 
 export const EL = {
     /** Test knobs: pos { di, hour } pins the world date · holy(di) · rung · played · convDays · warrant · facts · endorse ·
@@ -97,6 +98,11 @@ export function endorsements() {
 // ── the ballot ──
 /** Her effort as vote.js reads it. */
 export function effort(c = C()) { return V.cleanEffort({ sigs: c.sigs.length, canvass: c.canvass.length, posters: c.posters, rally: c.rally ? c.rally.q : 0, debate: c.debate && !c.debate.cut ? c.debate.q : 0 }); }
+/** Her campaign's numbers as the shared ballot's relay takes them (civic.js; it cleans each into the formula's bands). */
+export function boost(c = C()) {
+    const en = endorsements();
+    return { effort: effort(c), rung: rung(), facts: facts(), endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length };
+}
 /** The candidates on her town's ballot in term `term` (the NPCs + her, if she's on it). */
 export function ballot(term, town, c = C()) {
     const list = (SLATE[town] || []).map(n => onNpc({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }, town, term));      // (crooked.js: a cheater's block, a smear, an exposé)
@@ -112,14 +118,22 @@ export function ballot(term, town, c = C()) {
 /** THE COUNT for term `term` in `town` → the result record (saved). */
 export function count(term, town) {
     const c = C();
-    try { atCount(town, term); } catch (e) { console.error("[careers] count", e); }      // (crooked.js: found out? a forged sheet = off the ballot)
-    const cands = ballot(term, town, c);
-    const votes = {};
-    if (c.ballot && c.ballot.term === term && cands.some(x => x.id === c.ballot.cand)) votes[c.ballot.cand] = 1;
-    const seed = V.seedOf(`${town}:${term}`);
-    const r = V.tally(cands, votes, seed);
-    const ran = cands.some(x => x.id === HER);
+    // the shared ballot (civic.js): the relay's count is everyone's — "wait" = ask again next second (≤ 25 s, then at home)
+    const localFiling = !!(c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town && !c.filed.net);      // (the relay never took her filing — no username, unreachable then: her own count)
+    const nr = localFiling ? null : NETC.countFrom(town, term);
+    if (nr === "wait") return null;
+    try { atCount(town, term, nr); } catch (e) { console.error("[careers] count", e); }      // (crooked.js: found out? a forged sheet = off the ballot)
+    let r, ran;
+    if (nr) { r = nr; ran = nr.order.includes(HER); }
+    else {
+        const cands = ballot(term, town, c);
+        const votes = {};
+        if (c.ballot && c.ballot.term === term && cands.some(x => x.id === c.ballot.cand)) votes[c.ballot.cand] = 1;
+        r = V.tally(cands, votes, V.seedOf(`${town}:${term}`));
+        ran = cands.some(x => x.id === HER);
+    }
     c.result = { term, town, winner: r.winner, pct: r.pct, order: r.order, tie: r.tie, ran };
+    if (nr) { c.result.net = true; c.result.names = nr.names || {}; }
     EL.stats.counts++;
     log("count", { term, town, winner: r.winner, pct: r.pct });
     if (r.winner === HER) {
@@ -171,6 +185,8 @@ export function sync() {
         log("termEnd", { term: c.past.term });
     }
     if (c.office && p.term === c.office.term && !s.roles.mayor) takeOffice(c.office);
+    // 5. the shared ballot: her campaign's numbers go up (civic.js throttles to one write per 10 min)
+    if (c.filed && c.filed.paid && c.filed.net && c.filed.term === p.term && p.stage !== "results" && performance.now() - (EL.netAt || 0) > 60000) { EL.netAt = performance.now(); NETC.effort(c.filed.town, boost(c)); }
 }
 /** She takes the oath (the term she won has started). Roles that can't sit with the office are handed in. */
 function takeOffice(o) {
@@ -293,8 +309,11 @@ async function petitionDesk(rt, nm, o, town, p) {
     if (why0) { await rt.say(nm, WHY[why0](p), o); return true; }
     const sl = await pickSlogan(rt, nm, o, p);
     if (sl == null) return true;
-    if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { await rt.say(nm, WHY.poor(p), o); return true; }
-    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true, marks: V.marks(fileFacts(town, p)) };
+    // the shared ballot (civic.js): the relay holds her place first — one ballot a town, and you run where you live
+    const net = await NETC.file(town, sl, boost(c));
+    if (net && !net.ok) { await rt.say(nm, (NET_NO[net.why] || NET_NO.other)(town, p), o); return true; }
+    if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { if (net) NETC.unfile(town); await rt.say(nm, WHY.poor(p), o); return true; }
+    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true, marks: V.marks(fileFacts(town, p)), net: net ? net.id || 1 : 0 };
     const rec = S().roles.candidate; if (rec) { rec.rank = 2; rec.rankAt = now(); }
     EL.stats.filed++;
     saveSoon();
@@ -305,6 +324,15 @@ async function petitionDesk(rt, nm, o, town, p) {
     await rt.say(nm, `*STAMP.* *STAMP.* *STAMP.* In triplicate. "${SLOGANS[sl]}" — you're on the ballot. The campaign starts ${dayName(p, p.fileEnd + 1)}.${c.filed.marks.length ? " The Shmooze will have a field day, mind you." : ""}`, o);
     return true;
 }
+/** The relay's no, said by the person at the window (the world says no — one plain line each). */
+const NET_NO = {
+    resident: town => `The ballot's for people who live in ${townName(town)}. A house here, a lease, your family's place. Not a hotel. Rules.`,
+    full: () => `Six names on the ballot already. The form has six lines. I didn't design the form.`,
+    already: () => `You're on a ballot somewhere else this term. One town at a time, dear.`,
+    closed: () => `Filing's closed. The stamp is in the drawer. The drawer is locked.`,
+    rate: () => `One moment. The computer is thinking. It doesn't do that often.`,
+    other: () => `The computer says no. It says that a lot. Try again in a bit.`,
+};
 const who = rt => (rt && rt.byId && (rt.byId.clerk_permits || rt.byId["clerk_permits"])) || null;
 function stampTimes(rt, n) {
     try { for (let k = 0; k < n; k++) tone(150, 0.09, "square", 0.14, 0, k * 0.26); } catch (e) { /* */ }
@@ -365,7 +393,7 @@ LOBBY_BUILDERS.push((rt, B, I) => {
     if (p.stage === "vote") buildBooth(rt, B, I);
     if (p.stage === "results" && c.result && c.result.term === p.term && c.result.town === I.town) {
         const R0 = c.result, sl = SLATE[I.town] || [];
-        const nm = id => (id === HER ? "LULU" : ((sl.find(x => x.id === id) || {}).short || id).toUpperCase());
+        const nm = id => (id === HER ? "LULU" : ((sl.find(x => x.id === id) || {}).short || (R0.names && R0.names[id]) || id).toUpperCase().slice(0, 12));
         B.sign(["RESULTS"].concat(R0.order.slice(0, 3).map(id => `${nm(id)} ${R0.pct[id] | 0}%`)), LB + 0.4, 1.55, bz + 0.07, 1.4, 0.92, { bg: "#FFFDE7", fg: ["#C62828", "#1B1B1B"], font: 60, sizes: [1, 0.8, 0.8, 0.8] });
     }
 });
@@ -394,9 +422,11 @@ export async function vote(rt, how = "booth") {
     if (!usTown(town)) return false;
     if (c.ballot && c.ballot.term === p.term) { await say_("🗳️ The poll worker", "You voted already, dear. Once. It's on the sticker.", { emoji: "🗳️" }); return false; }
     if (how === "booth" ? p.stage !== "vote" : !(p.stage === "campaign" && p.day >= V.TERM.campaign[0]) && p.stage !== "vote") return false;
-    const list = ballot(p.term, town, c);
+    const list = ballot(p.term, town, c).concat(NETC.others(town, p.term));      // (the shared ballot: the other players who filed here)
     const i = await ch("🗳️ The ballot", how === "mail" ? "A ballot by mail. Mark one. Lick the envelope. (Don't lick the ballot.)" : "Behind the curtain. One lever. Who's it going to be?", list.map(x => `${x.id === HER ? "⭐ " : ""}${x.name} — "${x.slogan}"`).concat(["Not now"]), { emoji: "🗳️" });
     if (i == null || i < 0 || i >= list.length) return false;
+    const nv = await NETC.vote(town, list[i].id);
+    if (nv && !nv.ok && nv.why !== "voted") { await say_("🗳️ The poll worker", nv.why === "resident" ? `You're not on the rolls in ${townName(town)}, dear. You vote where you live.` : nv.why === "closed" ? "The polls are closed, dear. Next time." : "The machine jammed. Try again in a minute.", { emoji: "🗳️" }); return false; }
     c.ballot = { term: p.term, cand: list[i].id, how };
     EL.stats.ballots++;
     saveSoon();

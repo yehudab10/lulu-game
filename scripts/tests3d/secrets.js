@@ -66,6 +66,10 @@ module.exports = {
     // ── at their door: ONE labelled row (ctx.homes.doorRow, ci/insides) — only at a door whose secret she's seen ──
     t.check("the door row: \"Tell them you know\" at a house she's seen inside, nothing elsewhere",
       await g(`(() => { const R = ${D}.SC.doorRow; if (!R) return false; const a = R(ctx.homes.debug.byId(${JSON.stringify(c)}), {}), b = R(ctx.homes.debug.byId(ctx.homes.doors()[5].id), {}); return !!(a && /Tell them/.test(a.label)) && !b; })()`));
+    // ── for ci/robbery: the rings she knows, what they hold, that they remember her ──
+    const rings = await g(`ctx.secrets.rings()`);
+    t.check(`ctx.secrets.rings(): the finds with a stash (${rings.map(r => r.kind).join(", ")})`, rings.some(r => r.kind === "fence") && rings.every(r => r.stash));
+    t.check("…holds() + remember()", await g(`(() => { const k = ctx.secrets.rings()[0].key; const h = ctx.secrets.holds(k); const ok = ctx.secrets.remember(k, "robbed her back"); return !!(h && h.coins[1] > 0 && ok && ctx.secrets.rings()[0].knowsHer); })()`));
     // ── TELL + the favour ──
     t.check("from the 📱 there's no 'tell' (that's at their door)", !(await g(`ctx.secrets.choicesFor(${JSON.stringify(kc)}, false)`)).includes("tell"));
     const tell = await g(`ctx.secrets.choose(${JSON.stringify(kc)}, "tell", { door: true })`);

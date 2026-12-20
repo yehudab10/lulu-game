@@ -208,3 +208,12 @@ export function canAct(actor, target, action) {
 }
 /** Rule 5: nothing done to another player pays coins. */
 export const paysCoins = target => !(target && target.player);
+
+// ── 💼 corruption per role (bent.js; numbers in data.js › BENT) ──
+/** A take now, given what's still counted: → { count (with this take), risk (that THIS take is found out) }. */
+export function bentRisk(B, count, lastDay, day) {
+    const kept = Math.max(0, (count | 0) - Math.floor(Math.max(0, day - (lastDay | 0)) / B.decay));
+    return { count: kept + 1, risk: Math.min(B.cap, B.risk + B.grow * kept) };
+}
+/** What being found out costs on top of the take (before the wallet's floor): every counted take back + the fine. */
+export const bentCost = (B, count) => B.fine + B.coins * count;

@@ -114,6 +114,7 @@ const NURSE = {
             { t: "🧤 Take off the rubber band", q: "well", say: "A rubber band! From the challah bag. Pink again in a minute.", fact: ["block", "trusted"] },
             { t: "🧊 Ice and wait", q: "okay", say: "It's a little less purple. Lavender." },
             { t: "💜 Say purple suits him", q: "bad", say: "\"It's not a FASHION thumb!\"" },
+            { t: "📋 Bill him for the full work-up", q: "okay", bent: true, say: "An X-ray, two blood tests and a specialist. For a rubber band. You write very fast." },
           ] },
     ],
     radio: ["📟 The pager beeps. Next house call's on your board.", "📟 \"Nurse to the board, please.\"", "📟 Pessie: \"Grab more bandages on your way.\""],
@@ -121,6 +122,8 @@ const NURSE = {
 // 🛏️ BED FOUR (stage 1b, ci/careers-world: bedside.js PLAYS it): a call INSIDE the hospital (`at: "home"`) — a patient on
 // the gurney in the triage bay, his CHART hung at the foot (the one line that matters in red), his question (picked, but the
 // answer is on the drawn chart), then the BANDAGE: three wraps, each pressed on the green. Cartoon, mild, nothing graphic.
+// 💼 the crooked way (bent.js; data.js › BENT.nurse): billing for what wasn't done — found out by the billing audit
+NURSE.bent = { who: "📋 The hospital board", icon: "🧾", caught: "The billing audit. An X-ray for a THUMB? We'll take that back. All of it. And a bit more." };
 NURSE.calls.push({ id: "bedside", emoji: "🛏️", name: "Bed four", min: 1, at: "home", place: "bed four, inside the hospital", who: "{patient}", play: "bedside" });
 NURSE.bedside = {
     patients: [
