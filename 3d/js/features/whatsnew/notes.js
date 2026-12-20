@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "careers-bar-hearing", date: "2026-12-20", kind: "small", emoji: "⚖️", title: "The bar exam, in court",
+        text: "The bar exam is a mock hearing now: listen to the witness and shout \"Objection!\" at the one line that doesn't hold up." },
     { id: "freedom-board-early", date: "2026-12-20", kind: "small", emoji: "🛫", title: "A tight connection",
         text: "Not your group yet at the gate? Try a story. Sometimes the agent waves you on. Sometimes you board LAST, in front of everyone." },
     { id: "freedom-try-again", date: "2026-12-20", kind: "small", emoji: "🔓", title: "Pick the lock again",
