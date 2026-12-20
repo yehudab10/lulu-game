@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "careers-family-extras", date: "2026-12-20", kind: "small", emoji: "🕴️", title: "The back room",
+        text: "Shpilkis Appetizing has a card table: high card with the Don. Capos get two boys at their back. And in court: talk, or don't." },
     { id: "secrets-neighbours", date: "2026-12-20", kind: "small", emoji: "🔦", title: "Some neighbours hide things",
         text: "Look closely in other people's houses. A few hold dark secrets. What you do with one is up to you, and the street remembers." },
     { id: "corp-kugelman-building", date: "2026-12-20", kind: "small", emoji: "🏢", title: "Three companies upstairs", where: "midwood:corp_tower",

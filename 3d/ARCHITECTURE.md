@@ -5636,6 +5636,17 @@ the play: `rt.walkTo` the bedside, his hello, the chart as a DOM sheet (`#career
 question, then `rt.runMode` THE RING (`#careersRing`, SVG: the green arc moves each wrap, the needle sweeps; `P.interact` or
 a tap on the ring; 3 wraps, a white band on `limbs[pat.limb]` per good one) → well (chart right + ≥ 2 good) / bad (chart wrong
 or 0 good) / okay → `pushResult(q)`. `BS.force { pick, wraps }` for tests. Test `careersworld5`.
+**The family's extras** (`family.js`). Law's ONE hook `law/court.js › DEFENSE_HOOKS` (fn(charges, { solo }) → a
+`DEFENSE_POOL`-shaped row { label, says, outcomes, picked? }; the verdict is law's own `deliberate()` — careers hooks in on
+`law:arrest` with a dynamic import: a static import loaded the courtroom module at boot and moved other rooms' timing): a family member on her
+own gets 🤐 Say nothing (`picked` → `addSp("mafia", 6)`) and 🗣️ Talk (better odds; `picked` → `quit("mafia", true)` +
+`S.n.famTalked`; the desk's `r.refuse()` → `r.L.refused`, desks.js asks it before anything else). Aunt Frumie's word comes
+after the verdict as one toast. THE BACK-ROOM GAME: on `interior:enter` of storefronts' room dressed as "shpilkis", a
+code-built card table + two seated pals + a hot; `hand(rnd)` (pure: two cards from one deck, ties = the house) and
+`payout(stake, h)` (2× on a win) — the stake goes through `rt.pay` BEFORE the cards show, the win through `rt.coins`; a
+stake row only with `adultNow()` (golden rule 5's wager exception, recorded in `store/RESUBMIT_18PLUS.md`); the two cards
+are drawn on a canvas (`#careersCards`). THE CREW: from rank 3 on a mafia round (on foot), two spawned people follow a step
+behind / beside her (`hud` hook), plant and face her while she talks; dropped off the round. Local only. Test `careersworld6`.
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
