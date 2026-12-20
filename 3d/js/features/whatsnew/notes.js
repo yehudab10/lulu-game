@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Uncle Refael's test car doesn't vanish anymore. Bring it back, or don't. He'll phone. Then he'll phone the police." },
     { id: "freedom-pocket-it", date: "2026-12-20", kind: "small", emoji: "🤏", title: "Things walk off tables",
         text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
+    { id: "careers-glatt-buyer", date: "2026-12-20", kind: "small", emoji: "🥒", title: "Glatt Mahal buys your crops",
+        text: "Farmers, Mr. Pinter at Glatt Mahal buys your cucumbers, potatoes and apples for a little more than Yankel. Not the sunflowers." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
         text: "Houses got tidied up: furniture keeps its distance, a clear path runs through every room, and nothing to grab sits on top of another." },
     { id: "careers-run-for-mayor", date: "2026-12-20", kind: "big", emoji: "🗳️", title: "Run for mayor",
