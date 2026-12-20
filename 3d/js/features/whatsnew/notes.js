@@ -16,6 +16,17 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-20 ──
+    { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
+        text: "Houses got tidied up: furniture keeps its distance, a clear path runs through every room, and nothing to grab sits on top of another." },
+    { id: "careers-run-for-mayor", date: "2026-12-20", kind: "big", emoji: "🗳️", title: "Run for mayor",
+        text: "File at City Hall, knock on doors, hold a rally, win the debate. Win the vote and you sign the town's decree of the week." },
+    { id: "careers-shmooze-board", date: "2026-12-20", kind: "small", emoji: "🗞️", title: "Your story on the street",
+        text: "The Midwood Shmooze put a board out front with today's headline. File a story and it's yours, with your name on it." },
+    { id: "careers-town-knows", date: "2026-12-20", kind: "small", emoji: "👋", title: "The town knows your job",
+        text: "Got a job? People in town say so. At work, Officer Knish and Nurse Faigy get on with their day: coffee, rounds, a nap on the report." },
+    { id: "careers-cruiser", date: "2026-12-20", kind: "big", emoji: "🚓", title: "Your own cruiser",
+        text: "Made Officer? Your cruiser waits outside the precinct. Siren on, drive to your calls. Paramedics get the ambulance." },
     // ── 2026-12-18 ──
     { id: "smoother-walk-ins", date: "2026-12-18", kind: "small", emoji: "⚡", title: "Smoother walk-ins",
         text: "Walking into your house, a shop or a new town no longer freezes the picture for a moment, and the airport terminal stays smooth." },

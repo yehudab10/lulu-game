@@ -41,8 +41,18 @@ import { marketDebug } from "./market.js";
 import { guruDebug } from "./guru.js";
 import { advisorDebug } from "./advisor.js";
 import { reporterDebug } from "./reporter.js";
+import { fleetDebug, onDuty } from "./fleet.js";
+import { greetDebug } from "./greet.js";
+import { colleaguesDebug } from "./colleagues.js";
+import { newsboardDebug } from "./newsboard.js";
 import "./work.js";
 import "./apps.js";
+import { electionDebug } from "./election.js";
+import { campaignDebug } from "./campaign.js";
+import "./mayorwear.js";
+import { debateDebug } from "./debate.js";
+import { officeDebug } from "./mayoroffice.js";
+import { civic } from "./civic.js";
 
 // ── THE SWITCHES ──
 const Q = (typeof location !== "undefined" && location.search) || "";
@@ -50,6 +60,9 @@ const QP = (Q.match(/[?&]careers=([^&]*)/) || [])[1];
 const force = QP === "1" || QP === "on" ? true : QP === "0" || QP === "off" ? false : null;
 if (force != null) for (const k of Object.keys(SWITCH)) SWITCH[k] = force;
 if (ctx.TEST && force == null) { const t = /[?&]enable=[^&]*\bcareers\b/.test(Q); for (const k of Object.keys(SWITCH)) SWITCH[k] = t; }
+// (🗳️ stage 4 — the election + the mayor — on a test page only with its own word, `&enable=…careersmayor`: the Permits
+//  window's "Run for mayor" row and the lawn signs stay out of every other careers test's way)
+if (ctx.TEST && force == null) SWITCH.mayor = /[?&]enable=[^&]*\bcareersmayor\b/.test(Q);
 
 // the envelope's charge has its own court lines (law: the first match wins)
 on("boot", () => {
@@ -78,6 +91,10 @@ ctx.careers = {
     stage: n => EN.live(n),
     roles: EN.roles, line: EN.line, has: EN.has, rank: EN.rank, onShift: EN.onShift, title: EN.title, office: EN.office,
     nextShift: EN.nextShift,
+    /** 🗳️ Stage 4: her town's election + her term (civic.js): { on, mayorOf(town), stage(), result(), decree(town) }. */
+    civic,
+    /** On a shift whose vehicle is `vtype` ("cop" | "ambulance") — the rides' impostor checks stand down (fleet.js). */
+    onDuty,
     /** ⚖️ The side she works in role `id` ("da" | "defence" | "") + service points from outside (features/secrets: a case for the DA). */
     sideOf: id => EN.sideOf(id), addSp: (id, sp) => EN.addSp(id, sp),
     /** 🎓 Brooklyn Kollege: { on, has(programme), enrolled(programme), timetable() } (kollege/index.js). */
@@ -87,7 +104,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, payCareer: EN.payCareer, addSp: EN.addSp,
+        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, fleet: fleetDebug, greet: greetDebug, colleagues: colleaguesDebug, newsboard: newsboardDebug, election: electionDebug, campaign: campaignDebug, debate: debateDebug, office: officeDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         side: { sides: EN.sides, of: EN.sideOf, due: EN.sideDue, pick: EN.pickSide, wait: EN.sideWait, rankName: EN.rankName },
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },

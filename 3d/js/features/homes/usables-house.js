@@ -28,6 +28,8 @@ function hinged(rt, w, h, d, color, pivotAt, boxOff) {
     return { pivot, box };
 }
 const fwd = (p, d) => ({ x: p.x + Math.sin(p.ry || 0) * d, z: p.z + Math.cos(p.ry || 0) * d });
+/** A point d in front of piece p and `s` to its side (its own right = +x at ry 0). */
+const side = (p, d, s) => ({ x: p.x + Math.sin(p.ry || 0) * d + Math.cos(p.ry || 0) * s, z: p.z + Math.cos(p.ry || 0) * d - Math.sin(p.ry || 0) * s });
 
 export function houseUsables(rt, V, api) {
     const U = ctx.usables;
@@ -44,6 +46,8 @@ export function houseUsables(rt, V, api) {
             const st = fwd(p, 0.75);
             U.attach(rt, { id: "arm" + n("arm"), kind: "sit", what: "armchair", obj: p.o, x: st.x, z: st.z, seat: { x: p.x, z: p.z, ry: p.ry }, col: "Armchair" });
         } else if (nm === "Chair") {
+            // (a table's chairs are a row of seats: every OTHER one is a ✋ — ROOM TO WALK: no ✋ stacked on the next)
+            if (p.room === "dining" && n("chairAll") % 2 === 0) continue;
             const st = fwd(p, -0.55);
             U.attach(rt, { id: "chair" + n("chair"), kind: "sit", what: "chair", obj: p.o, x: st.x, z: st.z, r: 0.7, seat: { x: p.x, z: p.z, ry: p.ry } });
         } else if (nm === "BeanBag") {
@@ -74,12 +78,15 @@ export function houseUsables(rt, V, api) {
         } else if (nm === "TV") {
             // the screen: dark → a flickering blue glow while it's on
             const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.6), mat(rt, "tvOff", { color: "#111317", roughness: 0.3 }));
-            rt.own(scr.geometry); scr.position.set(p.x + 0.26, 0.98, p.z); scr.rotation.y = Math.PI / 2; rt.add(scr);
+            // (the screen is on the TV's front — local +z — wherever the placement pass turned it)
+            const sf = fwd(p, 0.26);
+            rt.own(scr.geometry); scr.position.set(sf.x, 0.98, sf.z); scr.rotation.y = p.ry != null ? p.ry : Math.PI / 2; rt.add(scr);
             const onM = mat(rt, "tvOn", { color: "#90CAF9", emissive: "#4FC3F7", emissiveIntensity: 0.9 });
             const offM = scr.material;
             let loudT = 0;
             // (p.use: a house that knows where its TV's ✋ can stand — Ima's: the couch beside it leaves no floor right in front)
-            U.attach(rt, { id: "tv", kind: "tv", what: "tv", obj: p.o, x: p.use ? p.use.x : p.x + 1.15, z: p.use ? p.use.z : p.z + 0.35, r: 0.8,
+            const tf = fwd(p, 1.0);
+            U.attach(rt, { id: "tv", kind: "tv", what: "tv", obj: p.o, x: p.use ? p.use.x : tf.x, z: p.use ? p.use.z : tf.z, r: 0.8,
                 onUse: (r2, u, s, remote) => {
                     scr.material = s ? onM : offM;
                     const base = (V.scene && V.scene.def && V.scene.def.hush) || 1;
@@ -106,7 +113,8 @@ export function houseUsables(rt, V, api) {
                     V.hush = s ? sh * 0.8 : sh;
                 } });
         } else if (nm === "Bookcase") {
-            U.attach(rt, { id: "book" + n("book"), kind: "book", what: "book", obj: p.o, x: p.x - 0.55, z: p.z + 0.7, r: 0.7 });
+            const bf = side(p, 0.7, -0.55);
+            U.attach(rt, { id: "book" + n("book"), kind: "book", what: "book", obj: p.o, x: bf.x, z: bf.z, r: 0.7 });
         } else if (nm === "ToyBox") {
             U.attach(rt, { id: "toy", kind: "squeak", what: "toy", obj: p.o, x: p.x - 0.5, z: p.z + 0.6, r: 0.7 });
         } else if (nm === "Plant") {

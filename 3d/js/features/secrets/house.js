@@ -102,7 +102,8 @@ function buildFind(kind) {
  *  r, action, enabled }), bubble(text, who), noise, seen, rt?, V? }. */
 export function fromInside(H) {
     return {
-        doorId: H.key, type: H.type, rooms: H.rooms, D: H.D, wall: H.wall, home: Object.assign({ key: H.key }, H.home), rt: H.rt || null, V: H.V || { mode: H.mode },
+        doorId: H.key, type: H.type, rooms: H.rooms, D: H.D, wall: H.wall, home: Object.assign({ key: H.key }, H.home), rt: H.rt || null,
+        V: (H.rt && H.rt.data && H.rt.data.V) || { mode: H.mode },
         spot: o => H.spot({ w: o.w, d: o.d, room: o.room, against: o.wall ? "wall" : "floor", clear: 0.7, tag: o.key }),
         H,
     };
@@ -133,7 +134,8 @@ export function dress(P, api) {
         const ry = sp.ry || 0, out = fp.d / 2 + 0.6, side = fp.w / 2 + 0.25;
         const front = { x: sp.x + Math.sin(ry) * out + Math.cos(ry) * side, z: sp.z + Math.cos(ry) * out - Math.sin(ry) * side };
         const look = { id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) };
-        if (H && H.look) H.look({ id: "tell", at: { x: front.x, z: front.z, ry: sp.ry || 0 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action });
+        // (homes' look() puts the ✋ at.d / 2 + 0.45 m along +z from `at`: hand it the point that lands exactly on `front`)
+        if (H && H.look) H.look({ id: "tell", at: { x: front.x, z: front.z - 0.65, d: 0.4 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action });
         else rt.hot(look);
         HV.log.push({ ev: "dress", door: P.doorId, kind: f.kind, room });
         return C;
