@@ -97,3 +97,4 @@ hearts, full tank, not enough coins dims a button).
 - **🛎️ A new face pays a stranger's surcharge** instead of being turned away (player shops): the coordinator applied the relay half (`server/shops.mjs` strangerFee, main 67378d729, deployed with the next relay deploy); the client half asks her with the total. Test `playershops` (both relay answers).
 - **5 — 🍕 Pocket it inside a room** (the pizza shop + the bakery; `liftInRoom` for any shop room — told to ci/kumquat): seen → pay / put it back / run for it (the cop's outside). Test `shoplift`.
 - **6 — ☕ The BACK IN 5 window** (City Hall): the next clerk covers it "for the coffee fund" (5, a crooked mark with the hall). Test `cityhall`.
+- **7 — 🔔 Knock after hours** (storefronts; Shabbos / Yom Tov stay shut): the owner upstairs comes down for a fee, or yells. Test `storefrontrefuge`. The break-in through the back (alarm, BREAK-IN) is still to come.
