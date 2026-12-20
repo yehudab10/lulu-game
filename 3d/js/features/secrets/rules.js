@@ -172,3 +172,5 @@ export function bigChoice(S, t, choice) {
 }
 /** Something she did alerted the next link (seen at a step; told the household of the start). */
 export function warn(S, t) { const T = S.trails[t]; if (T && !T.done) T.warned = true; return !!T; }
+/** She was SEEN at step k (a guard's light found her): this place shuts for today, and the next link hears of it. */
+export function spotted(S, t, day) { const T = S.trails[t]; if (!T || T.done) return false; T.day = day; T.warned = true; return true; }

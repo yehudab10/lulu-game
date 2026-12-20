@@ -28,6 +28,8 @@ import * as A from "../../audio.js";
 import { SWITCH, ID, TUNE, FINDS, CHOICES, LINES, CHARGES, TRAILS, BIG } from "./data.js";
 import * as R from "./rules.js";
 import { CHAT_EXTRA, adultOk } from "../react/index.js";
+import { choose as menu } from "../../core/dialog.js";
+import * as PLC from "./places.js";
 
 // ── the switch (tamper's way) ────────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -306,10 +308,59 @@ if (st0) {
 CHAT_EXTRA.push(played => {
     if (!live()) return [];
     const out = [], DAY = 86400000, t = Date.now();
-    for (const tip of S.tips) out.push({ day: Math.max(0, played - Math.floor((t - (tip.at || t)) / DAY)), who: "kvetchman", paper: true,
+    for (const tip of S.tips) if (tip.kind === "big") out.push({ day: Math.max(0, played - Math.floor((t - (tip.at || t)) / DAY)), who: "kvetchman", paper: true,
+        text: `🗞️ FRONT PAGE: ${TRAILS[tip.trail] ? TRAILS[tip.trail].big.line : "The block was never what it seemed."} Full story inside. Yes, that girl again.` }); else out.push({ day: Math.max(0, played - Math.floor((t - (tip.at || t)) / DAY)), who: "kvetchman", paper: true,
         text: LINES.reporterRun(famOf(tip.fam).replace(/^the /, ""), FINDS[tip.kind] ? FINDS[tip.kind].name : "something") });
     return out;
 });
+
+// ── the trails: a step found out in the world (places.js), the big find ──
+const placeApi = {
+    S, live, holy, today,
+    spotted(t, k) { R.spotted(S, t, today()); saveSoon(); log("spotted", { t, k }); emit("secrets:spotted", { trail: t, k }); },
+    found(t, k) { foundStep(t, k); },
+};
+function foundStep(t, k) {
+    const res = R.stepDone(S, t, k, today());
+    if (!res) return null;
+    saveSoon();
+    A.sfxCloseCall(7);
+    try { if (ctx.foot && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, res.step.see, 3.2); } catch (e) { /* foot */ }
+    emit("secrets:step", { trail: t, k });
+    emit("stat", { id: "secretsSteps", n: 1 });
+    log("step", { t, k, big: res.big });
+    if (res.big) setTimeout(() => { bigFind(t).catch(e => console.error("[secrets] big", e)); }, 3400);
+    return res;
+}
+/** The BIG FIND: what she knows now, and the big version of the choice — once per trail. */
+async function bigFind(t) {
+    const def = TRAILS[t], T = S.trails[t];
+    if (!T || T.done || !T.bigFound) return null;
+    const ids = Object.keys(BIG).filter(k => k !== "family" || inFamily());
+    const i = SC.force.big != null ? ids.indexOf(SC.force.big) : await menu(`${def.emoji} ${def.name}`, def.big.line, ids.map(k => BIG[k].label), { emoji: def.emoji });
+    if (i < 0 || !ids[i]) return null;             // (not now: the big choice waits in her 📱 notes)
+    return bigChoose(t, ids[i]);
+}
+export function bigChoose(t, ch) {
+    const def = TRAILS[t];
+    const out = R.bigChoice(S, t, ch);
+    if (!out) return null;
+    saveSoon();
+    if (out.prize) try { if (ctx.decor && ctx.decor.grant) ctx.decor.grant(out.prize.slot, out.prize.id); } catch (e) { /* decor */ }
+    if (ch === "raid") { react("secretsBigRaid", { trusted: 2 }, ["ostrow"], "law"); phoneText("Captain Ostrow", "🚔", "The raid of the year. Your name stays out of the paper. Thank you."); }
+    if (ch === "front") { S.tips.push({ key: "big:" + t, kind: "big", trail: t, day: today(), at: Date.now() }); react("secretsBigFront", { trusted: 1, wild: 1 }, ["kvetchman"], "street"); emit("secrets:tip", { key: "big:" + t, big: true, trail: t }); }
+    if (ch === "family") react("secretsBigFamily", { crooked: 1, feared: 2 }, [], "street");
+    if (ch === "cut") {
+        wallet.add(out.coins);
+        react("secretsBigCut", { crooked: 2, feared: 1 }, [], "street");
+        try { if (ctx.memory && ctx.memory.remember) ctx.memory.remember("grudge", { kind: "sedan", color: "#263238" }); } catch (e) { /* memory */ }
+    }
+    try { if (ctx.foot && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, BIG[ch].line, 3.4); } catch (e) { /* foot */ }
+    emit("secrets:big", { trail: t, choice: ch });
+    emit("stat", { id: "secretsBig", n: 1 });
+    log("big", { t, ch, prize: !!out.prize, coins: out.coins });
+    return out;
+}
 
 // ── wiring ───────────────────────────────────────────────────────────────
 let t5 = 0;
@@ -317,10 +368,11 @@ hook("prerender", dt => {
     if (!SWITCH.on) return;
     try {
         if (SC.raid) tickRaid(Math.min(0.1, dt || 0));
+        PLC.tick(Math.min(0.1, dt || 0), placeApi);
         if ((t5 += dt || 0) > 5) { t5 = 0; checkRaids(); }
     } catch (e) { console.error("[secrets] frame", e); }
 });
-on("town:leave", () => { if (SC.raid) endRaid(false); });
+on("town:leave", () => { if (SC.raid) endRaid(false); PLC.drop(); });
 on("title", () => { if (SC.raid) endRaid(false); });
 on("mp:event", e => {
     // a friend's raid: stage the same cruiser at that door if we're in that town (no record of ours changes)
@@ -334,6 +386,7 @@ on("boot", () => {
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { /* no law */ }
     notesPin();
     favourSpot();
+    try { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(PLC.spot(placeApi)); } catch (e) { console.error("[secrets] trail spot", e); }
 });
 
 ctx.secrets = {
@@ -356,6 +409,10 @@ ctx.secrets = {
         see(id, o = {}) { const f = findAt(id); return f ? saw(id, f, o) : null; },
         raidNow(key) { const r = S.seen[key]; if (!r) return false; r.reported = true; r.raidDay = "2000-01-01"; S.lastRaid = ""; checkRaids(); return !!SC.raid || r.raided; },
         endRaid: () => endRaid(true),
+        /** Trails (tests): the place of step k, put it here, find it now, the big choice. */
+        PL: PLC.PL, placeOf: (t, k) => PLC.placeOf(S, t, k), found: (t, k) => foundStep(t, k), big: (t, ch) => bigChoose(t, ch),
+        /** Start trail t from a find at door `id` (tests). */
+        startTrail(t, id, day = "2000-01-01") { S.trails[t] = { start: `${id}@${month()}`, door: id, town: id.split(":")[0], step: 1, day, warned: false, done: false, big: null }; saveSoon(); return true; },
         reset() { Object.assign(S, R.blank()); for (const k of Object.keys(SC.force)) delete SC.force[k]; saveSoon(); return true; },
         get log() { return SC.log; },
     },
