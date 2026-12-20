@@ -476,8 +476,8 @@ export function soundOf(T) {
  * Dress the house: the type's clutter (one merged Kit) + its solid pieces. solidApi: { fitAt(x, z, hw, hd, room) → {x, z} | null,
  * addCol(id, x0, x1, z0, z1, view), put } (house.js). Returns the clutter group (added + owned by the caller) or null.
  */
-export function dress(T, base) {
-    if (!T.dress) return null;
+export function dress(T, base, extra = null) {
+    if (!T.dress && !extra) return null;
     const k = new Kit();
     const api = Object.assign({}, base, {
         k,
@@ -498,6 +498,8 @@ export function dress(T, base) {
             return at;
         },
     });
-    try { T.dress(api); } catch (e) { console.error("[homes] dress", e); }
+    try { if (T.dress) T.dress(api); } catch (e) { console.error("[homes] dress", e); }
+    // (…then who lives there — dress.js: into the SAME merged Kit, through the same placement pass)
+    if (extra) try { extra(api); } catch (e) { console.error("[homes] dress who", e); }
     return k;
 }

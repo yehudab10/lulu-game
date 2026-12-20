@@ -30,7 +30,8 @@ import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones } from "../interiors/clear.js";
 import { Layout, FURNISH, frameOf, rectOf, spread, LANE } from "./layout.js";
-import { whoOf } from "./who.js";
+import { whoOf, TRADES, TRADE_BUSY, TEEN_LINES } from "./who.js";
+import { dressWho } from "./dress.js";
 import { windowView } from "../interiors/dress.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
@@ -373,8 +374,17 @@ function build(rt) {
     // ── the type's own look: its clutter (ONE merged Kit) + a few solid pieces, through the same placement pass (types.js) ──
     {
         const fitAt = (x, z, hw, hd) => { const p = LY.place({ id: "probe", w: hw * 2, d: hd * 2, at: [{ x, z }], slide: 2.0, solid: false }); if (!p) return null; LY.placed.pop(); return { x: p.x, z: p.z }; };
+        // (the back wall's taken spans — windows, pictures, posters — for the things who-lives-here hangs up)
+        const wallUsed = V.windows.map(w => ({ room: w.room, x0: w.x - 1.1, x1: w.x + 1.1, y0: 0, y1: 9 }));
+        for (const [nm, rm, dy0, dy1, half] of [["Couch", "living", 1.4, 2.1, 0.55], ["ShabbosTable", "dining", 1.45, 2.15, 0.55]]) { const p0 = V.at[rm + ":" + nm]; if (p0) wallUsed.push({ room: rm, x0: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) - half, x1: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) + half, y0: dy0, y1: dy1 }); }
+        if (room("kitchen")) wallUsed.push({ room: "kitchen", x0: room("kitchen").cx - 2.8, x1: room("kitchen").cx - 2.3, y0: 0.8, y1: 2.0 });
+        if (room("kids")) wallUsed.push({ room: "kids", x0: room("kids").cx + 1.5, x1: room("kids").cx + 2.3, y0: 1.1, y1: 2.1 });
+        for (const pc of V.pieces || []) if (/Bookcase|Fridge|BunkBed|Swap_/.test(pc.name) && Math.abs(pc.ry || 0) < 0.1 && pc.room) wallUsed.push({ room: pc.room, x0: pc.x - 0.85, x1: pc.x + 0.85, y0: 0, y1: 2.2 });
+        V.whoPieces = [];
+        V.who = whoOf(home, plan.id);
+        const extra = ctx.enabled("homes") ? (api => { V.dressed = dressWho(Object.assign(api, { wallUsed, whoPieces: V.whoPieces }), V.who); }) : null;
         const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put, layout: LY, at: (n, rm) => V.at[(rm ? rm + ":" : "") + n] || null,
-            addCol: (id, a, b, c, d2, view, reserved) => { rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }); if (!reserved) LY.take({ id: "t_" + id, name: id, room: roomAt((a + b) / 2) }, (a + b) / 2, (c + d2) / 2, 0, { x0: a, x1: b, z0: c, z1: d2 }); } });
+            addCol: (id, a, b, c, d2, view, reserved) => { rt.cols.push({ id: /^who_/.test(id) ? id : "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }); if (!reserved) LY.take({ id: "t_" + id, name: id, room: roomAt((a + b) / 2) }, (a + b) / 2, (c + d2) / 2, 0, { x0: a, x1: b, z0: c, z1: d2 }); } }, extra);
         // (the type's clutter is ONE merged mesh that spans the house — pipes along the ceiling, moulding wall to wall — so the
         //  engine would size it as the room's shell and clip the lens to it; it's furniture: fade it, never stop at it)
         if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) { rt.own(o.geometry); o.userData.fadeOk = true; o.userData.wallLike = false; } }); rt.add(g); }
@@ -471,13 +481,22 @@ function build(rt) {
         rt.hot({ id: "res_" + id, who: id, track: true, r: K.animal ? 1.3 : 1.55, label: () => resLabel(V, res), action: r2 => useOn(r2, res) });
         return res;
     };
+    // 👪 who lives here (who.js): the grown-up with the trade dresses for it, and on an ordinary weekday is busy with it —
+    //    their own thing in hand (never on Shabbos / Yom Tov: nothing of work is in a hand then)
+    const W = V.who, wk = W && sd && !(scene && scene.w && (scene.w.shabbos || scene.w.yomtov));
+    const tradeKind = W ? ["dad", "mom", "bubbe", "zeidy"].find(k => cast.includes(k)) : null;
+    const busyT = W && TRADE_BUSY[W.trade];
     for (const kind of cast) {
         const P0 = ST.place[kind];
         const sp = P0 ? { x: P0.x, z: P0.z, ry: P0.ry, y: P0.y, path: P0.path, sit: P0.sit, sleep: P0.sleep, lie: P0.lie, prop: P0.prop, pose: P0.pose, awake: P0.awake, fast: P0.fast }
             : (spotsFor[kind] || [])[0];
         // Purim: everyone's in costume (the same costumes on every screen — the house's seed)
         const costume = sd.costumes && !KINDS[kind].animal && kind !== "baby" ? COSTUMES[(seed + kind.length * 7 + kind.charCodeAt(0)) % COSTUMES.length] : null;
-        addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || null });
+        const tradeLook = kind === tradeKind && W && TRADES[W.trade].look && (kind !== "dad" || dadLook === "dressed") ? Object.assign({}, kind === "dad" ? DAD_LOOK.dressed : {}, TRADES[W.trade].look) : null;
+        if (sp && kind === tradeKind && busyT && wk && /^(ordinary|quiet)$/.test(sd.id || "") && !sp.prop && !sp.sit && !sp.sleep && !sp.lie && R() < 0.75) sp.prop = busyT.held;
+        const res = addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || tradeLook || null });
+        if (res && kind === tradeKind && W) res.trade = W.trade;
+        if (res && W && W.teen === kind) res.teen = true;
     }
     ST.extras.forEach((e, i) => addRes(`x${i}_${e.kind}`, e.kind, e, { name: e.name || e.kind, colors: e.colors || null, extra: true }));
     V.props = buildProps(rt, ST.props);
@@ -790,7 +809,8 @@ async function chat(rt, r) {
         if (r.friendly || V.mode === "guest" || r.K.animal || r.kind === "baby") {
             const sd = V.scene && V.scene.def;
             const own = V.home.talk ? V.home.talk(r.kind, V) : null;
-            const g = own ? [own] : V.mode === "guest" && sd && sd.guest && r.K.adult && Math.random() < 0.6 ? sd.guest : (TALK[r.kind] || TALK[r.K.like] || ["..."]);
+            const mine = r.trade && TRADE_BUSY[r.trade] ? TRADE_BUSY[r.trade].talk : r.teen ? TEEN_LINES.talk : null;
+            const g = own ? [own] : V.mode === "guest" && sd && sd.guest && r.K.adult && Math.random() < 0.6 ? sd.guest : mine && Math.random() < 0.6 ? mine : (TALK[r.kind] || TALK[r.K.like] || ["..."]);
             rt.bubble(own || dressLine(r, pick(g)), r.p.obj, 3); emit("stat", { id: "homesTalks", n: 1 }); return;
         }
         // "Shhh!" — a kid makes a pact; an adult… sees her, obviously
@@ -1266,7 +1286,10 @@ function spotNow(rt, r, quiet = false) {
     if (r.lie) { r.lie = false; r.y0 = 0; r.p.obj.rotation.z = 0; }
     if (!(r.kind === "baby" || r.K.animal)) r.sit = false;
     V.spotted = true;
-    const lines = (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.kind] || (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.K.like];
+    let lines = (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.kind] || (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.K.like];
+    // (who they are colours what they shout — their trade's lines, a teenager's; half the time)
+    const own = r.trade && TRADE_BUSY[r.trade] ? TRADE_BUSY[r.trade].spotted : r.teen ? TEEN_LINES.spotted : null;
+    if (own && !V.recognized && Math.random() < 0.55) lines = own;
     if (!quiet || !r.said.spot) rt.bubble(dressLine(r, pick(lines)), r.p.obj, 2.8);
     r.said.spot = 1;
     tone(r.K.adult ? 880 : 1200, 0.25, "square", 0.08, r.K.adult ? 1300 : 1700);
