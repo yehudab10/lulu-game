@@ -128,6 +128,11 @@ function buildStore(rt) {
         rt.data.phones[p.id] = { obj: holder, y0: 1.03, lift: 0, spin: 0 };
     });
     for (let i = 0; i < 8; i++) { const p = PH[(i % 3) + 1]; if (!p) break; const ph = phoneObj(p.finish[0], i + 2), h = new THREE.Group(); h.position.set(2.85 + ((i & 1) ? 0.25 : -0.25), 0.935, tz0 + 0.35 + (i >> 1) * 0.95 + (i & 1) * 0.35); h.rotation.set(-Math.PI / 2, 0, (i & 1) ? 0.25 : -0.2); h.add(ph); rt.add(h); }
+    // the hero phone on a turntable at the end of the demo table (it turns all day)
+    { const tt = new THREE.Group(); tt.position.set(2.85, 0.92, 1.25);
+      tt.add(new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 20)), S.M("#ECEFF1", { metalness: 0.3, roughness: 0.3 })));
+      const hero = phoneObj((PH[PH.length - 1] || { finish: ["#c9a86a"] }).finish[0], 7); hero.position.y = 0.13; tt.add(hero);
+      rt.add(tt); rt.data.turntable = tt; }
     // the Maven Bar at the back (where the Kings Hwy store's is), stools
     S.group("bar");
     S.box("#FAFAFA", -2.3, 2.3, 0, 1.0, 3.0, 3.5); S.box(wood, -2.4, 2.4, 1.0, 1.06, 2.9, 3.6);
@@ -207,6 +212,7 @@ defineInterior({
     cam: { dist: 6.6, height: 3.9, yaw: Math.PI, lookY: 0.35 },
     build(rt) { buildStore(rt); },
     tick(rt, dt) {
+        if (rt.data.turntable) rt.data.turntable.rotation.y += dt * 0.6;
         const ph = rt.data.phones || {};
         for (const id of Object.keys(ph)) {
             const q = ph[id], want = rt.data.focus === id ? 1 : 0;
@@ -302,6 +308,11 @@ function buildCafe(rt) {
     S.box("#cfd8dc", -4.4, -2.6, 1.12, 1.6, 3.3, 3.8); S.box("#ffe0b2", -4.3, -2.7, 1.12, 1.5, 3.32, 3.34);              // the salad bar's glass + its bowls
     for (let i = 0; i < 5; i++) S.box(["#66bb6a", ORANGE, "#ffca28", "#ef5350", "#8d6e63"][i], 2.5 + i * 0.35, 2.75 + i * 0.35, 1.12, 1.24, 3.4, 3.7);
     S.box("#37474f", 3.6, 4.4, 1.12, 1.7, 3.4, 3.8);                                                             // the coffee machine
+    { const jw = new THREE.Group(); jw.position.set(1.7, 1.5, 3.45);
+      jw.add(new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 16)), S.M(ORANGE)));
+      for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.06, 8, 6)), S.M("#FFB27A")); f.position.set(Math.cos(k * 1.047) * 0.15, 0.05, Math.sin(k * 1.047) * 0.15); jw.add(f); }
+      jw.rotation.x = Math.PI / 2; rt.add(jw); rt.data.juicer = jw;
+      S.box("#cfd8dc", 1.35, 2.05, 1.12, 1.25, 3.3, 3.7); }                                                   // the juicer (its wheel turns)
     sign(rt, 5.2, 1.6, 0, 2.9, D / 2 - 0.07, Math.PI, (g, w, h) => {
         g.fillStyle = "#2b2f33"; g.fillRect(0, 0, w, h);
         drawLines(g, "THE PITH", w / 2, h * 0.16, h * 0.15, "#ffb27a");
@@ -344,6 +355,7 @@ defineInterior({
     bounds: { x0: -CAF.W / 2 + 0.35, x1: CAF.W / 2 - 0.35, z0: -CAF.D / 2 + 0.4, z1: CAF.D / 2 - 0.35 },
     cam: { dist: 6.4, height: 3.8, lookY: 0.4 },
     build(rt) { buildCafe(rt); },
+    tick(rt, dt) { if (rt.data.juicer) rt.data.juicer.rotation.y += dt * 2.2; },
 });
 
 // ── 4. THE KEYNOTE HALL ────────────────────────────────────────────────────────────────────────────────────────────────
