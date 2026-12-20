@@ -188,8 +188,8 @@ export const TRAILS = {
         steps: [
             { at: "start", find: "A phone number on a drying sheet", see: "Somebody wrote a phone number on a sheet of wet money.", next: "A phone number was pencilled on one of the wet bills. A shop's number, maybe." },
             { at: "shop", when: null, find: "✋ The shop's back door", see: "A shipping label: T4½ CARGO, BAY 3.", next: "The shop that answers that number ships to JFK: T4½ CARGO, BAY 3." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Ma'am, the cargo shed is for cargo. Are you cargo?" }, find: "✋ A lunch bag on a pallet", see: "On the lunch bag, in marker: VAULT 0-0-1-8. Under the floor.", next: "Bay 3 had a lunch bag with a vault code written on it. The vault is under the floor." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex, did you hear something? Rex. REX." }, find: "✋ A hatch with a dial", see: "Pallets of it. A whole vault of Dubbel-O-Matic money. Going OUT on planes.", big: true },
+            { at: "jfk", alt: "storage", bay: 3, when: "night", guard: { who: "Officer Segal", line: "Ma'am, the cargo shed is for cargo. Are you cargo?" }, find: "✋ A lunch bag on a pallet", see: "On the lunch bag, in marker: VAULT 0-0-1-8. Under the floor.", next: "Bay 3 had a lunch bag with a vault code written on it. The vault is under the floor." },
+            { at: "jfk", alt: "shop", bay: 3, hatch: true, when: "night", guard: { who: "Officer Segal", line: "Rex, did you hear something? Rex. REX." }, find: "✋ A hatch with a dial", see: "Pallets of it. A whole vault of Dubbel-O-Matic money. Going OUT on planes.", big: true },
         ],
         big: { scene: "vault", prize: { slot: "art", id: "secrets_twenty" }, line: "The money isn't spent here. It flies." },
     },
@@ -199,7 +199,7 @@ export const TRAILS = {
             { at: "start", find: "A delivery slip", see: "A delivery slip to another house. Same street, other end.", next: "A delivery slip sends the boxes on to another house in town." },
             { at: "house", when: null, find: "✋ The same crates, the same blanket", see: "Same crates. Same blanket. And a storage unit key: UNIT 22.", next: "The second house had the same crates and a key: UNIT 22, the storage place." },
             { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …My sandwich. Somebody touched my sandwich." }, find: "✋ Unit 22's roll-up door", see: "A floor plan. Every garage on one quiet block, joined up. And a cargo bay at JFK.", next: "Unit 22 had a floor plan: one quiet block's garages all joined up — and JFK, BAY 5." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex smells something. Rex smells EVERYTHING." }, find: "✋ Bay 5's clipboard", see: "THE WHOLE BLOCK. Every garage opens into the next. It's one ring with twelve front doors.", big: true },
+            { at: "jfk", alt: "shop", bay: 5, when: "night", guard: { who: "Officer Segal", line: "Rex smells something. Rex smells EVERYTHING." }, find: "✋ Bay 5's clipboard", see: "THE WHOLE BLOCK. Every garage opens into the next. It's one ring with twelve front doors.", big: true },
         ],
         big: { scene: "ring", prize: { slot: "art", id: "secrets_blanket" }, line: "Twelve front doors. One ring." },
     },
@@ -225,6 +225,9 @@ export const PRIZES = {
 export const PLACES = {
     shop: { name: "a shop's back door" },
     storage: { name: "Kvetch-N-Store self storage", units: 30 },
-    jfk: { name: "T4½ cargo shed" },
+    /** The cargo shed on JFK's landside EAST island (airport frame f 112 … 144, r 113 … 152 — the casino has the west one;
+     *  the coordinator's yes 2026-12-20: built here, reading ctx.airport.at() only). `on: false` (or `?secretsjfk=0`) moves
+     *  those steps to their `alt` places with no code change. */
+    jfk: { name: "T4½ cargo shed", on: true, f: 128, r: 132, w: 12, d: 9, h: 5.2 },
     cityhall: { name: "City Hall, after hours" },
 };

@@ -349,7 +349,7 @@ export function bigChoose(t, ch) {
     saveSoon();
     if (out.prize) try { if (ctx.decor && ctx.decor.grant) ctx.decor.grant(out.prize.slot, out.prize.id); } catch (e) { /* decor */ }
     if (ch === "raid") { react("secretsBigRaid", { trusted: 2 }, ["ostrow"], "law"); phoneText("Captain Ostrow", "🚔", "The raid of the year. Your name stays out of the paper. Thank you."); }
-    if (ch === "front") { S.tips.push({ key: "big:" + t, kind: "big", trail: t, day: today(), at: Date.now() }); react("secretsBigFront", { trusted: 1, wild: 1 }, ["kvetchman"], "street"); emit("secrets:tip", { key: "big:" + t, big: true, trail: t }); }
+    if (ch === "front") { S.tips.push({ key: "big:" + t, kind: "big", big: true, trail: t, day: today(), at: Date.now() }); react("secretsBigFront", { trusted: 1, wild: 1 }, ["kvetchman"], "street"); emit("secrets:tip", { key: "big:" + t, big: true, trail: t }); }
     if (ch === "family") react("secretsBigFamily", { crooked: 1, feared: 2 }, [], "street");
     if (ch === "cut") {
         wallet.add(out.coins);
