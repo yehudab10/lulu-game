@@ -12,7 +12,7 @@
 //
 //  Files: data.js (THE SWITCH + every number + line) · build.js (the place) · life.js (Rafi, the crowd, the food truck) ·
 //  rooms.js (the insides: the visitor centre + store, the atrium, the Pith, the keynote hall) · doors.js (walked into) ·
-//  keynote.js (the show on the shared clock)
+//  keynote.js (the show on the shared clock) · lab.js + labrules.js (the lab wing, the badge, the leak — a gamble)
 //  ctx.campus = { on, addr, lap, at(), inside(x, z), plots(), open(), shut(), rooms, keynote(T), debug }
 //  Events: campus:near { s } · campus:guard { line } · campus:enter { room } · campus:shut { room } · campus:eat { id, price } ·
 //          campus:onemore { n } · campus:plot { id, company }.  Stats: campusVisits, campusMeals.
@@ -29,6 +29,7 @@ import { L as COACH_LINES } from "../coach/data.js";
 import { ROOMS } from "./rooms.js";
 import { wireDoors, DOORS, parkOpen, doorsDebug } from "./doors.js";
 import { showAt, keyClock, KEY } from "./keynote.js";
+import { wireLab, labApi, labDebug, LAB_ROOM } from "./lab.js";
 
 const MODEL = "campus_kumquat";
 const AT = [];
@@ -152,6 +153,7 @@ function plots() {
 
 
 wireDoors({ nearSpot, local, campusOn });
+wireLab({ nearSpot, local, campusOn });
 
 ctx.campus = {
     get on() { return campusOn(); },
@@ -165,9 +167,11 @@ ctx.campus = {
     open: () => campusOn() && parkOpen(),
     shut: () => isShut(),
     /** The rooms (interior ids): { store, atrium, cafe, keynote } — ctx.corp's rungs can name one as a workplace. */
-    rooms: Object.assign({}, ROOMS),
+    rooms: Object.assign({ lab: LAB_ROOM }, ROOMS),
+    /** 🔬 the lab + the leak (lab.js): onPlinth() · has() · badge() · sold() · spot() — ci/secrets: a trail may end at spot() */
+    lab: labApi,
     /** The keynote at shared time T (s; default now): { on, n, phase, slide, deck, inSec } — the same on every screen. */
     keynote: T => showAt(T == null ? keyClock() : T, isShut()),
-    debug: { C, AT, SWITCH, nearSpot, inPark, toLocal, local, LIFE, DOORS, doors: doorsDebug, KEY, built: () => buildPark() },
+    debug: { C, AT, SWITCH, nearSpot, inPark, toLocal, local, LIFE, DOORS, doors: doorsDebug, KEY, lab: labDebug, built: () => buildPark() },
 };
 export { C, nearSpot, inPark, toLocal, live };
