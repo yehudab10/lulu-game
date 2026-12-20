@@ -94,9 +94,10 @@ export const FINDS = {
         kit: "lab", note: "A purple glow: a candy-floss drum spitting Zoom pills, a label maker, a fan in the window.",
     },
     blackmail: {
+        // (what the photos show is ALWAYS said: an envelope changing hands, a car where it shouldn't park — never left to the imagination)
         name: "a blackmail file", emoji: "📸", types: ["newbuild", "classic", "bubbe"], room: ["living", "dining"],
         tell: "lock", tellLine: "🔒 A locked filing cabinet. Here?", look: "Try the drawer",
-        see: "Pictures. Of grown-ups. With dates on the back. Somebody's getting letters.",
+        see: "Photos. Inspector Pinchas taking an envelope. A councilman's car on a hydrant. Dated. Somebody's getting letters.",
         keeper: ["Tax papers. Very dull.", "That's my late husband's cabinet. Leave it be."],
         door: { line: "You opened my cabinet. …Everybody on this street has done something. I just write it down.", favour: "There's nothing in there about you. Keep it that way, and my door is open if you need it. Once." },
         kit: "blackmail", note: "A filing cabinet of photos: Inspector Pinchas with an envelope, a councilman's parking.",
