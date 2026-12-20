@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "careers-radar-hour", date: "2026-12-20", kind: "small", emoji: "📡", title: "The radar hour",
         text: "Officers: set up the speed trailer, clock a speeder, pull him over. New cops park one bay on the municipal lot for the academy." },
+    { id: "corp-gold-star-aba", date: "2026-12-20", kind: "small", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",
+        text: "Gold Star ABA opened on a Midwood 2nd floor. Get hired at the front desk, take the calls, run the boss's day. Technicians report there." },
+    { id: "freedom-test-drive", date: "2026-12-20", kind: "small", emoji: "🔑", title: "Keep driving",
+        text: "Uncle Refael's test car doesn't vanish anymore. Bring it back, or don't. He'll phone. Then he'll phone the police." },
+    { id: "freedom-pocket-it", date: "2026-12-20", kind: "small", emoji: "🤏", title: "Things walk off tables",
+        text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
     { id: "careers-own-signs", date: "2026-12-20", kind: "small", emoji: "🪧", title: "New signs on the street",
         text: "The Shmooze's newsroom, the herring shop and the seminar room put up their own signs. No more FOR LEASE over the door." },
     { id: "safes-that-differ", date: "2026-12-20", kind: "big", emoji: "🔐", title: "Not every safe is a safe",
