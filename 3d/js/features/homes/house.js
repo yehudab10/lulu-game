@@ -319,7 +319,10 @@ function build(rt) {
         curRoom = r;
         const list = FURNISH[r.type];
         if (list) {
-            const F = frameOf(LY, r, doorX);
+            // (the living room + the kids' room, mirrored in about half the houses — seeded: every house its own arrangement)
+            const flip = (r.type === "living" || r.type === "kids") && !home.inside && (hash(home.key + ":flip:" + r.type) & 1) === 1;
+            r.flip = flip;
+            const F = frameOf(LY, r, doorX, flip);
             for (const sp of list.filter(q => q.need).concat(list.filter(q => !q.need))) {
                 if (sp.baby && !hasBaby) continue;
                 if (sp.types && !sp.types.includes(plan.id)) continue;
@@ -365,7 +368,7 @@ function build(rt) {
             if (B) { const f = fr(B, 0.65); surf.dsouvenir = { x: f.x, z: f.z, kind: "shelf", ry: B.ry, at: { x: B.x, z: B.z } }; }
         } else if (r.type === "kids") {
             const Bk = A("BunkBed"), TB = A("ToyBox"), Dk = A("Desk");
-            onWall("Poster", cx + 1.9, 1.6);
+            onWall("Poster", cx + (r.flip ? -1.9 : 1.9), 1.6);
             if (TB) surf.toybox = { x: TB.x, z: TB.z, y: 0.55, ry: TB.ry };
             if (Bk) surf.bunk = { x: Bk.x, z: Bk.z, y: 0.62 };
             if (Dk) surf.desk = { x: Dk.x, z: Dk.z, y: 0.72, ry: Dk.ry };      // (where the desk really went)
@@ -379,7 +382,7 @@ function build(rt) {
         const wallUsed = V.windows.map(w => ({ room: w.room, x0: w.x - 1.1, x1: w.x + 1.1, y0: 0, y1: 9 }));
         for (const [nm, rm, dy0, dy1, half] of [["Couch", "living", 1.4, 2.1, 0.55], ["ShabbosTable", "dining", 1.45, 2.15, 0.55]]) { const p0 = V.at[rm + ":" + nm]; if (p0) wallUsed.push({ room: rm, x0: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) - half, x1: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) + half, y0: dy0, y1: dy1 }); }
         if (room("kitchen")) wallUsed.push({ room: "kitchen", x0: room("kitchen").cx - 2.8, x1: room("kitchen").cx - 2.3, y0: 0.8, y1: 2.0 });
-        if (room("kids")) wallUsed.push({ room: "kids", x0: room("kids").cx + 1.5, x1: room("kids").cx + 2.3, y0: 1.1, y1: 2.1 });
+        if (room("kids")) { const kx = room("kids").cx + (room("kids").flip ? -1.9 : 1.9); wallUsed.push({ room: "kids", x0: kx - 0.4, x1: kx + 0.4, y0: 1.1, y1: 2.1 }); }
         for (const pc of V.pieces || []) if (/Bookcase|Fridge|BunkBed|Swap_/.test(pc.name) && Math.abs(pc.ry || 0) < 0.1 && pc.room) wallUsed.push({ room: pc.room, x0: pc.x - 0.85, x1: pc.x + 0.85, y0: 0, y1: 2.2 });
         V.whoPieces = [];
         V.who = whoOf(home, plan.id);
@@ -498,7 +501,7 @@ function build(rt) {
         const costume = sd.costumes && !KINDS[kind].animal && kind !== "baby" ? COSTUMES[(seed + kind.length * 7 + kind.charCodeAt(0)) % COSTUMES.length] : null;
         const tradeLook = kind === tradeKind && W && TRADES[W.trade].look && (kind !== "dad" || dadLook === "dressed") ? Object.assign({}, kind === "dad" ? DAD_LOOK.dressed : {}, TRADES[W.trade].look) : null;
         if (sp && kind === tradeKind && busyT && wk && /^(ordinary|quiet)$/.test(sd.id || "") && !sp.prop && !sp.sit && !sp.sleep && !sp.lie && R() < 0.75) sp.prop = busyT.held;
-        const res = addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || tradeLook || null });
+        const res = addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || tradeLook || looksOf(home.key, kind, dadLook) || null });
         if (res && kind === tradeKind && W) res.trade = W.trade;
         if (res && W && W.teen === kind) res.teen = true;
     }
@@ -608,6 +611,21 @@ function insideApi(rt, V, id, plan) {
         get rt() { return rt; },
     };
     return H;
+}
+/** 👪 Every family its own looks (roadmap 71 a): seeded by the door + who — the same people on every visit and screen. */
+const LOOKS = {
+    mom: { Top: ["#7E57C2", "#26A69A", "#5C6BC0", "#8D6E63", "#EC407A", "#455A64", "#AD1457", "#00897B"], Bottom: ["#263238", "#37474F", "#4E342E", "#1A237E", "#3E2723"], Hair: ["#4E342E", "#3E2723", "#6D4C41", "#212121", "#8D6E63"] },
+    bubbe: { Top: ["#B39DDB", "#F8BBD0", "#A1887F", "#90A4AE", "#CE93D8", "#BCAAA4"], Bottom: ["#37474F", "#4E342E", "#5D4037"], Hair: ["#E0E0E0", "#BDBDBD", "#D7CCC8", "#9E9E9E"] },
+    boy: { Top: ["#81C784", "#4FC3F7", "#FFB74D", "#E57373", "#FFFFFF", "#9575CD", "#4DB6AC"], Bottom: ["#37474F", "#283593", "#212121", "#455A64"] },
+    girl: { Top: ["#F06292", "#BA68C8", "#4FC3F7", "#FFD54F", "#81C784", "#FF8A65"], Bottom: ["#283593", "#4A148C", "#37474F", "#880E4F"] },
+    dad: { Top: ["#FFFFFF", "#E3F2FD", "#F5F5F5", "#E8EAF6"] },
+};
+function looksOf(key, kind, dadLook) {
+    const L = LOOKS[kind];
+    if (!L || (kind === "dad" && dadLook !== "dressed")) return null;
+    const R = rngOf(hash(key + ":look:" + kind)), out = kind === "dad" ? Object.assign({}, DAD_LOOK.dressed) : {};
+    for (const k of Object.keys(L)) out[k] = L[k][Math.floor(R() * L[k].length)];
+    return out;
 }
 /** What a dad wears in a scene (homes_dad is modelled in a towel — the break-in classic). */
 // (ci/polish3: the "towel" look — bath time — is a long BATHROBE over pyjamas now, the same blue flip-flops: the model alone

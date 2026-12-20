@@ -2221,6 +2221,46 @@ the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) })
 rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
 stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
 
+**👪 What's in a house follows who lives there (homes — `who.js`, `dress.js`, roadmap 71 a):** `whoOf(home, type)` is pure per
+door id + the family + its traits: **stage** (newlyweds · young · family · big · bubbe · three generations), **trade** (21, each
+leaning on a trait ×4: handy → plumber / electrician / contractor, bakers → baker…; Bubbe on her own → retired), **money**
+(tight / comfortable / well-off — a new-build leans well-off, a basement tight), **hobby** (12: snow globes, clocks, a model
+railway, teapots, puzzles, knitting, a fish tank, a budgie, plants, chess, old radios, photos), the house's **state** (settled ·
+just moved in · mid-renovation · spotless · lived-in), the kids' **ages** (a teenager from 13). `dress.js` dresses by it as DATA
+(`TRADE_DRESS` / `HOBBY_DRESS` / `STATE_DRESS` / `MONEY_DRESS` / `STAGE_DRESS` / `TEEN_DRESS`): small things on the furniture
+(`onTop`), on the back wall where it's free (`wall` — windows, pictures, the bookcase kept clear: house.js `wallUsed`), on the
+floor out of the lane (`floor`), a chandelier, string lights, a KNOCK FIRST sign — all into the type's ONE merged Kit
+(types.js `dress(T, base, extra)`: no extra draw call) — and ≤ 2 SOLID pieces (`PIECES`: piano, keyboard, fish tank, model
+railway, birdcage, a programmer's desk, a mannequin, a stepladder, boxes, toolbox, flowers, a tyre, FOR SALE signs, stock,
+a globe, plants, a guitar, a recliner) through the placement pass (no room → left out). The grown-up with the trade dresses
+for it (`TRADES[t].look`) and, on an ordinary / quiet weekday (never Shabbos / Yom Tov), holds its thing (stage.js `HELD`:
+wrench, whisk, clipboard, laptop…); their lines lean on it half the time (`TRADE_BUSY[t].spotted / .talk`; a teenager's
+`TEEN_LINES`). Nothing holy is a prop. Pure — the same house on every visit and every screen.
+
+**🔁 Things with several uses (usables `uses` + homes/`uses.js`, roadmap 71 b):** a usable can carry `uses: [{ id, label, gesture
+(core/people.js GESTURES), pose, sound, line(s), state, noise, when(u), act(rt, u) }]` — the ✋ says the use it's on, a press does
+it (her gesture, the thing's motion to `state`, its sound, a line the first time, the room's `onUse` when the state changed)
+and moves on to the next one `when` offers: the fridge open · a juice box · the magnets · close; the TV on · change the
+channel · LOUD · off; the oven, the drawers, the bookcase, the toy box, the plants, the coat rack, the tap; and the pieces
+who-lives-here brought (`PIECE_USE`: the piano's scales, feeding the fish, the budgie's bell, the train set, the programmer's
+computer — "unmute the call" is LOUD —, the toolbox, the globe, the guitar; the recliner sits). Strangers' houses only (Ima's
+house keeps its one-use things). Friends see the states (usables' party mask). Nothing pays. Test `usables` (the fridge's uses
+in turn).
+
+**🔐 Safes that differ (homes — `safes-kinds.js`, roadmap 71 d):** the code hunt is unchanged (every kind's lock takes the family's
+CODE, so the inside + door + neighbour clues all still count); what differs is the KIND (`kindOf(home, who)`: pure, leaned by
+who lives there — Bubbe's cookie tin, an office's filing cabinet, a learner's hollow book, a well-off floor safe — and only
+where its place exists), its look and its own played step: **keypad** (the little grey wall safe, as before) · **dial** (a heavy
+black safe with a gold wheel behind the big books — TURN it ◀ ▶ and SET each number) · **floor** (roll back the living-room
+rug off a hatch, then its keypad) · **tin** (on top of the fridge / in Bubbe's freezer — ROLL the padlock's wheels ▲ ▼) ·
+**cabinet** (a filing cabinet placed through the layout — each ✋ slides the next drawer out, LOUD; the cash box in one of them
+has wheels) · **book** (TAP the spines and listen — the hollow one goes "tonk"; a wrong pull brings a shelf down, LOUD — then
+its little dial). A wrong try on any lock = tryCode's click-per-right-digit + CLUNK (noise), as the keypad. The cash, the caps
+(120–320, ≤ 4 / ≤ 1,000 a real day, again after 3 days), `exitPay`, SAFE-CRACKING in court and the shared one-cracker / open
+note are safes.js's, untouched — `opened()` is still the one way out. Two keepsakes fit who lives there (`KEEP_BY`: the baker's
+babka recipe, the plumber's forty spare keys, the tin's SEWING BUTTONS). `SF.force.kind` pins a kind (the five older safes
+tests pin the keypad); test `safes4` (every kind: its step, its lock, a wrong try, the code, paid once out of the door).
+
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),
 `props.js` (every decoration built from primitives: a `Kit` merges boxes / balls / cylinders into ONE vertex-coloured mesh per material

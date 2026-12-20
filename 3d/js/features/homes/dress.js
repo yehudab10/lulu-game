@@ -257,7 +257,7 @@ export function dressWho(api, who) {
                 if (pc.door && api.doorX >= r.x0 && api.doorX < r.x1) at.push({ x: api.doorX - 1.15, z: F.fz - pc.d / 2 - 0.02, ry: Math.PI }, { x: api.doorX + 1.15, z: F.fz - pc.d / 2 - 0.02, ry: Math.PI });
                 for (let i = 0; i < 4; i++) at.push({ x: r.x0 + 0.3 + pc.w / 2 + R() * Math.max(0, r.w - 0.6 - pc.w), z: F.wz(pc.d), ry: 0, lockZ: true });
                 for (let i = 0; i < 2; i++) at.push({ x: r.x0 + 0.3 + pc.w / 2 + R() * Math.max(0, r.w - 0.6 - pc.w), z: F.fz - pc.d / 2 - 0.02, ry: Math.PI });
-                const p = LY.place({ id: "who_" + id, name: id, room: r, w: pc.w, d: pc.d, view: pc.view || "", small: !!pc.small, at, slide: 0.9 });
+                const p = LY.place({ id: "who_" + id, name: id, room: r, w: pc.w, d: pc.d, view: pc.view || "", small: !!pc.small && Math.max(pc.w, pc.d) < 0.6, at, slide: 0.9 });
                 if (!p) continue;
                 pc.draw(P(k, p.x, p.z, p.ry), R);
                 api.addCol("who_" + id, p.rect.x0, p.rect.x1, p.rect.z0, p.rect.z1, pc.view || "", true);

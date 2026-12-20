@@ -365,6 +365,11 @@ export function build(rt, V, api) {
     const peek = freeSpot(rt, P0.x, P0.z);
     rt.hot({ id: "safe_peek", x: peek.x, z: peek.z, r: 1.05, label: () => st.obj ? safeLabel(st) : preLabel(st, pl),
         action: r2 => st.obj ? openDial(r2, st) : doPeek(r2, st) });
+    if (sf && seen && kind === "cabinet" && V.cabinet) {
+        // (she found it before: the right drawer stands open, the cash box in it)
+        const right = hash(home.key + ":drawer:" + verOf(home.key)) % 3, d = V.cabinet.drawers[right];
+        if (d) { d.position.z = 0.62; st.drawer = right; st.place = Object.assign({}, st.place, { safe: { x: V.cabinet.x, y: d.position.y + 0.12, z: V.cabinet.z + 0.62, ry: 0 } }); }
+    }
     if (sf && seen) showSafe(st);
     if (sf && !seen && isWarm(home)) rt.wait(WARM.wait).then(() => { if (!rt.disposed && !rt.leaving) rt.bubble(WARM.line, rt.lulu.obj, 3.4); });
     // ── the looks: two in a house without a safe (just the family's life), three with one (two pieces + a decoy) ──
