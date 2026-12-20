@@ -128,7 +128,7 @@ export function buildCams() {
         const st = T.plan.byName && T.plan.byName[PKWY.street];
         if (st && st.axis === "ns") PKWY.at.forEach((z, i) => {
             const side = PKWY.side[i], w = T.plan.world(st.c + side * (st.outer + 1.0), z, {});
-            const cam = { kind: "pkwy", town: T.id, i, where: PKWY.where, limit: PKWY.limit, trigger: PKWY.trigger, fine: PKWY.fine, x: w.x, z: w.z, st, lz: z, armed: true };
+            const cam = { kind: "pkwy", town: T.id, i, where: PKWY.where, limit: PKWY.limit, trigger: PKWY.trigger, fine: Math.round(PKWY.fine * (ctx.policy ? ctx.policy.of(T.id, "cameraFine") : 1)), x: w.x, z: w.z, st, lz: z, armed: true };
             const c0 = T.plan.world(st.c, z, {});
             pole(cam, w.x, w.z, Math.atan2(c0.x - w.x, c0.z - w.z));
             CM.cams.push(cam);
@@ -141,7 +141,8 @@ export function buildCams() {
         const n0 = road.nearest(sp.x, sp.z, undefined, {});
         if (!n0 || !n0.street) continue;
         const x = sp.x + sp.ux * 7 + sp.nx * 0.6, z = sp.z + sp.uz * 7 + sp.nz * 0.6;
-        const cam = { kind: "school", town: T.id, key, where: where.replace(/^the /, "").replace(/^./, c => c.toUpperCase()), limit: SCHOOL.limit, trigger: SCHOOL.trigger, fine: SCHOOL.fine,
+        const cam = { kind: "school", town: T.id, key, where: where.replace(/^the /, "").replace(/^./, c => c.toUpperCase()), limit: SCHOOL.limit, trigger: SCHOOL.trigger, fine: Math.round(SCHOOL.fine * (ctx.policy ? ctx.policy.of(T.id, "cameraFine") : 1)),      // (careers › the mayor governs: the camera fine)
+           
             x, z, street: n0.street, s0: n0.s, armed: true };
         pole(cam, x, z, Math.atan2(sp.nx, sp.nz));
         CM.cams.push(cam);

@@ -1062,7 +1062,7 @@ function updateRandom(dt, controlsOn) {
     if (config.traps && !shared && tickSpawn(dt) && G.runTime > 15 && !L.chase && L.traps.length < 2) spawnTrap();
     // patrol cars cruising the road (rare)
     const patrols = L.units.filter(u => u.mode === "patrol").length;
-    if (config.patrols && !shared && G.runTime > 20 && !L.chase && patrols < 1 && Math.random() < dt * 0.03) spawnPatrol({ k9: false });
+    if (config.patrols && !shared && G.runTime > 20 && !L.chase && patrols < 1 && Math.random() < dt * 0.03 * (ctx.policy ? ctx.policy.here("patrol") : 1)) spawnPatrol({ k9: false });
     if (config.patrols && shared && !L.chase) sharedPatrols(dt);
     // the APB: somebody phones in a speeder. Only while she IS speeding (driving clean, nobody calls), and it
     // goes through the same warning step: a first complaint is a warning, a second (or a warning already live)

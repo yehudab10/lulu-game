@@ -57,8 +57,10 @@ module.exports = {
       const f = await g(`(() => { const u = ${U("fridge")}; return { ry: u.part.rotation.y, state: u.state }; })()`);
       await t.shot("fridge");
       t.check("🧊 the fridge OPENS (its door swings on a hinge — the shared tween)", f.state === 1 && Math.abs(f.ry - r0) > 1.2, JSON.stringify({ r0, f }));
-      await use("fridge");
-      t.check("…and shuts", await g(`Math.abs(${U("fridge")}.part.rotation.y - ${r0}) < 0.05`));
+      // (🔁 a thing with several uses — roadmap 71 b: open · a juice box · the magnets · close, each its own gesture)
+      const seq = [];
+      for (let i = 0; i < 4 && (await g(`${U("fridge")}.state`)) !== 0; i++) { seq.push(await g(`(() => { const u = ${U("fridge")}; const s = u.uses && u.uses[u.ui]; return s ? s.id : "-"; })()`)); await use("fridge"); }
+      t.check(`…its other uses in turn (${seq.join(" → ")}), then it shuts`, seq.length >= 2 && await g(`Math.abs(${U("fridge")}.part.rotation.y - ${r0}) < 0.05`), seq.join(","));
       const dr = await g(`${C}.rt.data.usables.find(u => u.kind === "drawer")`);
       if (dr) {
         const z0 = await g(`${U(dr.id)}.part.position.z`);
@@ -69,7 +71,7 @@ module.exports = {
 
     await step("tv + lamp", async () => {
       const h0 = await g(`${C}.V.hush`);
-      await use("tv"); await use("tv");
+      for (let i = 0; i < 4 && (await g(`${U("tv")}.state`)) !== 2; i++) await use("tv");      // (on · change the channel · LOUD)
       const s = await g(`(() => { const u = ${U("tv")}; return { state: u.state, hush: ${C}.V.hush }; })()`);
       t.check("📺 the TV: on → LOUD (her footsteps are covered: the cones fill slower)", s.state === 2 && s.hush < h0, JSON.stringify({ h0, s }));
       await t.frames(30 * 10);

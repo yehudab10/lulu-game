@@ -53,11 +53,15 @@ export function protestHours(town = townId()) {
     return (PROTEST_HOURS[town] || []).some(([a, b]) => h >= a && h < b);
 }
 /** Today's topic in this town (the real day; her honking takes over the day she got the surcharge). */
+/** careers' elected mayor: TOPIC_HOOK.mayor(town) → a topic about what she actually did (her tax, her meters…) | null;
+ *  TOPIC_HOOK.byId(id) resolves its "mayor:<gripe>" ids for friends. */
+export const TOPIC_HOOK = { mayor: null, byId: null };
 export function topicToday(town = townId()) {
     if (force.topic) return force.topic === "honk" ? PROTEST_HONK : PROTESTS.find(p => p.id === force.topic) || PROTESTS[0];
     const fees = S.fees || {};
     const d = (ctx.worldDate ? ctx.worldDate() : new Date()), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     if (fees.day === day && fees.kinds && fees.kinds.honk) return PROTEST_HONK;
+    try { const m = TOPIC_HOOK.mayor && TOPIC_HOOK.mayor(town); if (m) return m; } catch (e) { /* */ }      // (her policy, protested)
     if (town === "midwood") { const e = edictTopic(); if (e) return e; }        // (roadmap 31: Midwood protests the mayor's edict of the day)
     const n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + (town === "midwood" ? 2 : 0);
     return PROTESTS[n % PROTESTS.length];
@@ -67,6 +71,7 @@ export function topicToday(town = townId()) {
 export function topicById(id) {
     if (typeof id !== "string") return null;
     if (id === "honk") return PROTEST_HONK;
+    if (/^mayor:/.test(id)) { try { return TOPIC_HOOK.byId ? TOPIC_HOOK.byId(id) : null; } catch (e) { return null; } }
     if (/^edict:/.test(id)) { const e = EDICTS.find(x => "edict:" + x.id === id); return e ? { id, at: "cityhall", signs: e.signs, chant: e.chant, about: e.about } : null; }
     return PROTESTS.find(p => p.id === id) || null;
 }
