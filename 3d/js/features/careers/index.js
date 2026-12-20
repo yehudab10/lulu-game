@@ -45,10 +45,16 @@ import { fleetDebug, onDuty } from "./fleet.js";
 import { greetDebug } from "./greet.js";
 import { colleaguesDebug } from "./colleagues.js";
 import { newsboardDebug } from "./newsboard.js";
+import { buyerDebug } from "./buyer.js";
+import { academyDebug } from "./academy.js";
+import { radarDebug } from "./radar.js";
+import { bedsideDebug } from "./bedside.js";
 import "./work.js";
 import "./apps.js";
 import { electionDebug } from "./election.js";
 import { campaignDebug } from "./campaign.js";
+import { governDebug } from "./govern.js";
+import { crookedDebug } from "./crooked.js";
 import "./mayorwear.js";
 import { debateDebug } from "./debate.js";
 import { officeDebug } from "./mayoroffice.js";
@@ -104,7 +110,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, fleet: fleetDebug, greet: greetDebug, colleagues: colleaguesDebug, newsboard: newsboardDebug, election: electionDebug, campaign: campaignDebug, debate: debateDebug, office: officeDebug, payCareer: EN.payCareer, addSp: EN.addSp,
+        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, fleet: fleetDebug, greet: greetDebug, colleagues: colleaguesDebug, newsboard: newsboardDebug, buyer: buyerDebug, academy: academyDebug, radar: radarDebug, bedside: bedsideDebug, election: electionDebug, govern: governDebug, crooked: crookedDebug, campaign: campaignDebug, debate: debateDebug, office: officeDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         side: { sides: EN.sides, of: EN.sideOf, due: EN.sideDue, pick: EN.pickSide, wait: EN.sideWait, rankName: EN.rankName },
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },

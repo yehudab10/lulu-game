@@ -51,8 +51,13 @@ const near = (p, r) => { const f = onFoot() ? ctx.foot.pos : null; return f && p
 const podiumSpot = {
     r: 2.6, short: "VALET",
     pos() { if (!open() || VA.job || VA.car) return null; const p = podiumAt(); return near(p, 4) ? { x: p.x, z: p.z } : null; },
-    label() { return left() ? `🔑 VALET — ${VALET.pay} 💰 A CAR (${left()} TONIGHT)` : "🔑 VALET — THAT'S ALL FOR TONIGHT"; },
-    act() { if (left() && !busy()) bringCar(); },
+    label() { return left() && !bannedLine() ? `🔑 VALET — ${VALET.pay} 💰 A CAR (${left()} TONIGHT)` : "🔑 VALET — ASK THE CAPTAIN"; },
+    // (ci/freedom: the captain at the podium says why — a ban she earned, or tonight's cars all parked — never a sign alone)
+    act() {
+        const no = bannedLine() || (!left() ? VALET.full : "");
+        if (no) { const p = podiumAt(); if (p && ctx.foot && ctx.foot.say) ctx.foot.say(new THREE.Vector3(p.x, 0.2, p.z), no, 3); return; }
+        if (!busy()) bringCar();
+    },
 };
 const keysSpot = {
     r: 3.2, short: "KEYS",
@@ -99,6 +104,20 @@ function parked() {
     // (out of the guest's car, onto the pavement: the walk back to the podium for the next one)
     if (ctx.foot && ctx.foot.start) ctx.foot.start("parked", { noIntro: true });
 }
+/** ci/freedom (golden rule 14): she drove the guest's car off. Nobody takes it back by magic — she's still driving it; the
+ *  captain phones her, then the police (law's call-in: GRAND THEFT AUTO — a cruiser looks for the car she's in), no pay, and
+ *  the podium won't hand her keys again tonight (he says so at the podium). */
+function stolen() {
+    VA.job = null; VA.banned = Date.now();
+    hideBeacon("earn:va"); chip(VA.c, "valet", "🔑", null);
+    try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: VALET.captain, emoji: "🔑", color: "#8D6E63", msg: pick(VALET.stolen), dur: 4.4 }); } catch (e) { /* no phone */ }
+    try { if (ctx.law && ctx.law.callIn) ctx.law.callIn(VALET.charge, { msg: "📞 The valet captain reported a guest's car stolen" }); } catch (e) { /* no law */ }
+    try { if (ctx.react && ctx.react.did) ctx.react.did("valetcar", { crooked: 2 }, [], "trade"); } catch (e) { /* */ }
+    emit("stat", { id: "earnValetStolen", n: 1 });
+    emit("earn:job", { kind: "valet", phase: "stolen" });
+}
+/** The night she drove off with a guest's car: no keys from this podium till tomorrow's night (a real 12 h). → his line | "" */
+export const bannedLine = () => (VA.banned && Date.now() - VA.banned < 12 * 3600e3 ? VALET.banned : "");
 let podT = 0;
 hook("hud", dt => {
     if ((podT -= dt) <= 0) { podT = 1; podiumTick(); }
@@ -109,7 +128,7 @@ hook("hud", dt => {
     if (!live() || townId() !== j.town || ctx.state === "title" || busy()) { VA.job = null; hideBeacon("earn:va"); chip(VA.c, "valet", "🔑", null); return; }
     if (ctx.state !== "playing" || !c) return;
     const m = Math.hypot(j.to.x - c.pos.x, j.to.z - c.pos.z), sp = hallSpot();
-    if (sp && Math.hypot(sp.x - c.pos.x, sp.z - c.pos.z) > VALET.lose) { VA.job = null; hideBeacon("earn:va"); chip(VA.c, "valet", "🔑", null); H.toast("🔑 The valet captain took the keys back. Joyriding isn't valet.", "", { key: "earn:va" }); return; }
+    if (sp && Math.hypot(sp.x - c.pos.x, sp.z - c.pos.z) > VALET.lose) { stolen(); return; }
     beacon("earn:va", j.to.x, j.to.z, "#E8C766", 1.4, 14);
     chip(VA.c, "valet", "🔑", `🔑 Park the guest's car<small>${dist(m)}</small>`);
     if (m < VALET.reach && Math.abs(c.speed) < 2) parked();
@@ -117,4 +136,4 @@ hook("hud", dt => {
 on("run:start", () => { dropCar(); VA.job = null; hideBeacon("earn:va"); });
 on("town:leave", () => { dropCar(); });
 
-ctx.earnValet = { left, open, bringCar, takeKeys, get car() { return VA.car ? { x: VA.car.x, z: VA.car.z } : null; }, get job() { return VA.job ? Object.assign({}, VA.job) : null; }, podiumAt, debug: { VA, L, podiumSpot, keysSpot } };
+ctx.earnValet = { left, open, bringCar, takeKeys, bannedLine, get car() { return VA.car ? { x: VA.car.x, z: VA.car.z } : null; }, get job() { return VA.job ? Object.assign({}, VA.job) : null; }, podiumAt, debug: { VA, L, podiumSpot, keysSpot, stolen } };

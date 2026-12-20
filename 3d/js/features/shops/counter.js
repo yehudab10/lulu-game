@@ -15,7 +15,8 @@ import { models, ensureModels, cloneWithColors } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { kerbAt } from "../places/out.js";
-import { openCard, cardTick, cardOpen, closeCard } from "./card.js";
+import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "./card.js";
+import * as LF from "./lift.js";
 import { ITEMS as ITEMS_ } from "../garage/data.js";
 import { MAKOLET, BLACK, STOCK } from "./data.js";
 import * as kit from "./kit.js";
@@ -139,7 +140,7 @@ function keeperTick(id, dt) {
     // (the keeper looks up when she comes close and follows her with his head; a wave on hello / goodbye)
     if (close) kit.watch(k.p, fp.x, fp.z, dt, 4);
     k.p.update(dt, { wave: (close && !k.said && id !== "black") || kit.waving(k.p), talk: cardOpen() && S.id === id });
-    if (close && !k.said && ctx.state === "footRun") { k.said = true; keeperSay(id, pick(C.lines.hello), 3.2); }
+    if (close && !k.said && ctx.state === "footRun") { k.said = true; keeperSay(id, LF.owesLine(C.place) || pick(C.lines.hello), 3.2); }
     // (the goods on their table — while she's near on foot, like the keeper)
     if (walking && d2 < 30 * 30) rackShow(id, f); else if (R.id === id && !cardOpen()) dropRack();
     if (R.rack) R.rack.tick(dt);
@@ -152,7 +153,7 @@ function dropKeeper(id) {
     if (k.van) { ctx.scene.remove(k.van); vanSolid(null, false); }
     delete K[id];
 }
-function keeperSay(id, text, sec = 2.8) { const k = K[id]; if (k && ctx.foot && ctx.foot.say) ctx.foot.say(k.p.obj, text, sec); }
+function keeperSay(id, text, sec = 2.8, opts = undefined) { const k = K[id]; if (k && ctx.foot && ctx.foot.say) ctx.foot.say(k.p.obj, text, sec, opts); }
 
 // ── the goods on their table (goods.js) ──────────────────────────────────
 const S = { id: null, cam: null };
@@ -195,7 +196,7 @@ function tiles(id) {
             react(r.free ? "free" : "buy");
             if (R.rack) { R.rack.pop(it.id); R.rack.refresh(); }
         },
-        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); },
+        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "owes") { const t = LF.owesLine(C.place); keeperSay(id, t, 3); cardSay(t); } },
     });
 }
 
@@ -222,7 +223,16 @@ export function openCounter(id) {
             if (!open) { if (R.rack) R.rack.focus(null); S.id = null; }
             return open;
         },
-        camera(dt) {
+        camera: frameCam(f),
+        abort() { if (cardOpen()) closeCard(true); if (R.rack) R.rack.focus(null); S.id = null; },
+    });
+    if (!ok) return false;
+    return openCard_(id, f);
+}
+/** The shot on the table (the card's, and the 🤏 lift's after it). */
+function frameCam(f) {
+    const cam = ctx.camera;
+    return dt => {
             const portrait = cam.aspect < 1, back = portrait ? 6.4 : 4.6;
             const st = f.stand;
             const tgt = new THREE.Vector3(st.x + f.n[0] * back + f.u[0] * 1.6, portrait ? 2.6 : 2.0, st.z + f.n[1] * back + f.u[1] * 1.6);
@@ -234,14 +244,26 @@ export function openCounter(id) {
             cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix();
             if (ctx.cam && ctx.cam.state) ctx.cam.state.pos.copy(cam.position);
             return true;
-        },
-        abort() { if (cardOpen()) closeCard(true); if (R.rack) R.rack.focus(null); S.id = null; },
-    });
-    if (!ok) return false;
+    };
+}
+/** 🤏 She takes the focused good off the table (ci/freedom — lift.js stages it and the world answers). */
+function startLift(id, gd) {
+    const C = COUNTERS[id], f = C.frame(), k = K[id];
+    if (!f) return;
+    closeCard(true);
+    if (R.rack) R.rack.focus(null);
+    S.id = null;
+    LF.lift({ place: C.place, gd, keeper: k && k.p, who: C.keeper().name, rack: R.rack, table: f.stand, camera: frameCam(f),
+        say: (t, sec, o) => keeperSay(id, t, sec || 2.8, o), her: t => { if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, t, 1.6); } });
+}
+function openCard_(id, f) {
+    const C = COUNTERS[id];
     const T = tiles(id), sp = kit.special(C.place, STOCK[C.place].special);
     const focus = sp && T.some(t => t.id === sp.id) ? sp.id : T[0].id;
     kit.bell();
-    openCard({ title: C.title(), tiles: T, focus, head: () => head(id),
+    const buttons = LF.buttons({ place: C.place, names: C.names, start: gd => startLift(id, gd), say: t => { keeperSay(id, t, 3); cardSay(t); },
+        refresh: () => { if (R.rack) R.rack.refresh(); repaint(); } });
+    openCard({ title: C.title(), tiles: T, focus, head: () => head(id), buttons,
         onFocus: itId => { if (R.rack) { R.rack.focus(itId); R.rack.refresh(); } },
         onPoor: () => { const k = K[id]; kit.react(k && k.p, C.place, "poor", t => keeperSay(id, t, 2.6), C.lines); },
         onClose: bought => { const k = K[id]; kit.react(k && k.p, C.place, bought ? "bye" : "nothing", t => keeperSay(id, t, 2.8)); if (R.rack) R.rack.focus(null); } });
