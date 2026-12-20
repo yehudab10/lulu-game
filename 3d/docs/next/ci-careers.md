@@ -458,6 +458,22 @@ maths: removed = the NPC mayor back, no running next term). **Recall:** players 
 > the property tax band, the shop cap, the welcome line, appointments and the key to the city are not built yet; the
 > impeachment HEARING is simplified to "two found-out scandals in a term = removed". `server/civic.mjs` + `server/test-civic.mjs`
 > are written + tested (62 checks); NOT deployed (golden rule 3: the owner's word, before / after).
+>
+> **2026-12-20 (later) — golden rule 14, the owner: "less guards… the world should impose its own thing".** Filing no
+> longer refuses for standing, played days, a warrant, a recent conviction or a judge's robe: anyone files; a nobody finds
+> the doors harder (`vote.js › signs`), and her record is used against her (`marks`: the Shmooze's headline, the
+> incumbent's debate jab, a minus with the NPC voters). Removed from office = she may run again, with that on her poster.
+> The charter's two-term limit stays (one line at the window). NEXT: corruption as played content for her and the NPC
+> candidates (envelopes at doors, the family's block, the clerk who counts, the ballot box after hours, a smear with the
+> Shmooze, a forged sheet — each inside the clamped bands, each with a growing risk), then the server rework (no account-
+> age checks; you vote where you LIVE: a home, a lease or a room in that town).
+>
+> **2026-12-20 (evening) — THE MAYOR GOVERNS + THE CROOKED ROAD, her own town** (`policy.js`, `govern.js`, `graft.js`,
+> `crooked.js`; tests `careersmayor3`, `careersmayor4`, `careersmayorrules`). Levers in bands read by the town's features in
+> one line each (repairs' crews, tax, camera + meter fines, patrol, the Permits line), the budget split, residents who
+> protest what she did; Mendel Brick's election plays + the honest exposé; kickbacks in office that pay inside the careers
+> cap with a heat that grows, the audit, the clawback, the scandal. The relay part is next: the same `policy.js` / `vote.js`
+> on the server, per-town shared policy, residency instead of account age.
 
 **Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
 isn't paid). Nothing waits on her.
@@ -792,6 +808,14 @@ a username. The NPC half of the vote is computed by the SERVER from the same pur
 **Message cost:** a vote, a filing, a decree = one request each (a handful per player a term); titles ride the name
 ticket that's already fetched; lawyers / cops online = one presence field. Well inside the Free plan.
 
+> **2026-12-20 — reworked for golden rule 14 + the mayor governs** (`server/civic.mjs`, `node server/test-civic.mjs` 75 checks;
+> `WORLD.civic: 0`): no account-age checks — you file and vote where you LIVE (`residentOf`: her house in the property
+> registry, `homes.mjs`, else the lease / room her game reports); her campaign numbers, her record (`marks`) and her crooked
+> moves (`graft.js`: each found or not at the count with the same seeded dice as the game) are clamped to the formula's
+> bands; the NPC half uses the same `applyNpc` / `applyMine`; a new table `civic_policy` holds the mayor's budget + levers
+> (`policy.js` cleans them) and `/civic/state` hands every player in that town the same levers; reports pause decrees AND
+> policy. Other players' votes are never changed, deleted or shown.
+
 Stages 1–3 need NOTHING from the server. Without the server (or offline), stage 4's mayor stays the NPC; advisor and
 reporter work against the NPC mayor; player law (stage 5) is simply off.
 
@@ -839,10 +863,11 @@ farmer (§6.10) is next, before stage 2.**
 **Stage 1b, `ci/careers-world` (2026-12-20).** LANDED: the cop's cruiser (from Officer, waiting at the precinct's kerb; the
 rides' cop car on duty, no impostor) + the paramedic's ambulance (from Paramedic, out front of the hospital), the callers
 staged before she drives up, the traffic stop's car at a measured kerb (`fleet.js`, `scene.js`; test `careersworld`).
-Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played, the lying caller in
-the sideways two-shot. Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
+Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played. (The lying caller:
+the two-shot now aims at his head through his own tilt — core/talkcam.js › headOf; upright frames him, sideways still
+sits low.) Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
 Faigy at work by the hour (`colleagues.js`), and the reporter's column on a board out front of the newsroom
-(`newsboard.js` — §6.11's "a column where people read it").
+(`newsboard.js` — §6.11's "a column where people read it"). And Glatt Mahal's produce buyer (`buyer.js`, §6.10).
 
 ## 14. Where things live (for the builder)
 

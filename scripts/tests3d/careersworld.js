@@ -1,12 +1,13 @@
 // 💼 CAREERS OUT IN THE WORLD (ci/careers-world; plan 3d/docs/next/ci-careers.md §13 stage 1b): ON DUTY, ON WHEELS —
-//   • a Probie's shift has no cruiser; an Officer's has one waiting at the precinct's kerb (in the parking lane, not on
-//     the walk) → ✋ TAKE YOUR CRUISER → she drives the rides' cop car, on duty (no impostor checks)
+//   • an Officer's cruiser waits at the precinct's kerb (in the parking lane, not on the walk) → ✋ TAKE YOUR CRUISER →
+//     she drives the rides' cop car, on duty (no impostor checks); a Probie's is out there too — ✋ BORROW: the radio's
+//     line + a strike (golden rule 14: the world says no, not the game)
 //   • driving up to a call, the caller is already out front (the scene builds from the car, not as she steps out)
 //   • out of the car at the call: the cruiser waits where she left it (foot's parked car) and other players are shown it
 //     (showMine "career_cruiser": a puppet on her update)
 //   • the traffic stop's car stands at a MEASURED kerb: the street's parking lane, heading with the traffic, the driver
 //     on the walk beside it
-//   • a Charge Nurse has no ambulance; a Paramedic's waits out front of the hospital
+//   • a Charge Nurse's ambulance is a borrow; a Paramedic's waits out front of the hospital, hers
 //   • clocking out takes the waiting car away; nothing here pays (the career ledger is untouched by the ride)
 // --shots: the cruiser at the kerb, the drive up, the stop (upright + sideways).
 const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,careers,atmos,rides,streets";
@@ -56,13 +57,27 @@ module.exports = {
     // a point's distance from the road's centre line (the parking lane ≈ the street's park offset)
     const laneOf = (x, z) => g(`(() => { const n = ctx.world.road.nearest(${x}, ${z}, ctx.car.s, {}); return { d: Math.abs(n.d), park: (n.street && n.street.parkLane && n.street.park) || 4.7 }; })()`);
 
-    await step("a probie walks", async () => {
+    await step("a probie borrows it (golden rule 14: the world says no, not the game)", async () => {
       await onFoot();
       t.check("👮 on shift as a Probie", await startAs("cop", 1) === "cop");
       await nearHome("precinct");
-      await t.frames(30);
-      t.check("🚶 a Probie's shift has no cruiser", await g(`!${FL}.shiftVehicle() && !${FL}.FL.car`));
-      await g(`(${D}.end("walked"), true)`);
+      const out = await t.until(`!!__lulu3d.ctx.careers.debug.fleet.FL.car`, "the cruiser is out for a Probie too", 30000);
+      t.check("🚓 a Probie's shift: the cruiser is out there all the same", out);
+      if (!out) return;
+      const c = await g(`({ x: ${FL}.FL.car.x, z: ${FL}.FL.car.z, h: ${FL}.FL.car.h })`);
+      await at(c.x + Math.cos(c.h) * 2.2, c.z - Math.sin(c.h) * 2.2);
+      await t.frames(6);
+      t.check("✋ …offered as a BORROW (no keys yet)", await g(`/BORROW/.test(${FL}.spot.label() || "")`));
+      const s0 = await g(`(${D}.S().roles.cop.strikes || []).length`);
+      const ev = await t.L(`import("./js/core/ctx.js").then(m => { window.__bor = 0; m.on("careers:borrowed", () => { window.__bor++; }); return true; })`);
+      await g(`${FL}.take()`);
+      await t.until(`__lulu3d.state === "playing" && (__lulu3d.ctx.foot.vehicle || {}).kind === "cop"`, "she drives off in it", 15000);
+      const s1 = await g(`(${D}.S().roles.cop.strikes || []).length`);
+      t.check("📻 the world answers: the radio's line + a strike on her record", ev && (await t.L(`window.__bor`)) === 1 && s1 === s0 + 1, JSON.stringify({ s0, s1 }));
+      t.check("🚓 …she's still a cop on duty (no impostor chase)", await g(`${C}.onDuty("cop")`));
+      await g(`(ctx.foot.start("droveOff", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "out of it", 10000);
+      await g(`(${D}.end("walked"), ${D}.S().roles.cop.strikes = [], true)`);
     });
 
     await step("the cruiser", async () => {
@@ -147,7 +162,7 @@ module.exports = {
       if (ok3 !== "nurse") { t.check("🩺 on shift as a nurse", false, await g(`${D}.blocked("nurse")`)); return; }
       await nearHome("hospital");
       await t.frames(30);
-      t.check("🩺 a Charge Nurse has no ambulance", await g(`!${FL}.shiftVehicle() && !${FL}.FL.car`));
+      t.check("🩺 a Charge Nurse: the ambulance is out there, a BORROW", (await t.until(`!!__lulu3d.ctx.careers.debug.fleet.FL.car`, "the ambulance", 20000)) && await g(`${FL}.early() && /BORROW/.test(${FL}.FL.car.v.labelEarly)`));
       await g(`(${D}.end("walked"), true)`);
       t.check("🚑 on shift as a Paramedic", await startAs("nurse", 4) === "nurse");
       await nearHome("hospital");

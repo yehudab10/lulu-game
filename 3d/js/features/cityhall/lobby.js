@@ -261,7 +261,8 @@ function tick(rt, dt) {
     }
     // (🌍 a shared room: the ding on the world clock — the same moment on every screen; rt.moment)
     if (force.noDing) return;
-    rt.moment("ding", 28, 48, dt, () => {
+    const pm = ctx.policy ? ctx.policy.of(V.town, "permits") : 1;      // (careers › the mayor governs: the Permits line moves faster / slower)
+    rt.moment("ding", 28 / pm, 48 / pm, dt, () => {
         V.dingT = 1.6;
         V.display.material.map = V.tex38; V.display.material.needsUpdate = true;
         const w = rt.byId.wait0;

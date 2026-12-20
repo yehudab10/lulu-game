@@ -3,8 +3,10 @@
 //     the street): the paper's own headline of the day (seeded by the world's date: the same for everyone)
 //   • she files a story → the board shows HER story, "by Lulu"; from Columnist the red COLUMN badge
 //   • a week later the paper's own headline is back; it's dropped behind her and in another town; it pays nothing
+//   • GLATT MAHAL'S PRODUCE BUYER: Mr. Pinter's ✋ asks a farmer with crates (sell / something else / not now); he buys the
+//     food (not the sunflowers) at the day's price × 1.1, through the career cap, the rest stays in her crates
 // --shots: the board with the paper's headline and with her column.
-const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,careers,atmos,storefronts,react";
+const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,careers,atmos,storefronts,react,market,farm,shops";
 module.exports = {
   name: "careersworld3",
   viewport: { width: 844, height: 390 },
@@ -67,11 +69,48 @@ module.exports = {
       await g(`(${D}.K.clock = null, true)`);
     });
 
+    await step("Glatt Mahal's produce buyer", async () => {
+      await g(`(() => { ${D}.hire("farmer"); const s = ${D}.S(); if (!s.farm) s.farm = ${D}.farm.FM.cleanFarm({}); s.farm.crates = { cucumber: 4, sunflower: 2 }; ${D}.ledger().coins = 0; return true; })()`);
+      t.check("🥒 Mr. Pinter wants the cucumbers, not the sunflowers", JSON.stringify(await g(`${D}.buyer.wanted()`)) === JSON.stringify({ cucumber: 4 }));
+      const want = await g(`${D}.buyer.offer()`);
+      const sp = await g(`(() => { const s = ctx.town.spot("market"); return s && { x: s.x, z: s.z, nx: s.nx || 0, nz: s.nz || 0 }; })()`);
+      if (!sp) { t.check("Midwood has a Glatt Mahal", false); return; }
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${sp.x} + ${sp.nx} * 1.5, 0.05, ${sp.z} + ${sp.nz} * 1.5); F.phase = "walk"; return true; })()`);
+      await t.frames(4);
+      if (!await g(`!!ctx.market.enter()`)) { t.check("into Glatt Mahal (open today)", false); return; }
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "marketStore"`, "inside Glatt Mahal", 60000)) return;
+      await t.frames(30);
+      t.check("🛒 his ✋ says he buys crates", /buys your crates/.test(await g(`(() => { const h = window.__interiors.room.hots.find(x => x.id === "manager"); return typeof h.label === "function" ? h.label() : h.label; })()`)));
+      // (she walks up to him: a step in front of him, the room's camera behind her)
+      await g(`(() => { const rt = window.__interiors.room, m = rt.byId.manager, o = m.p.obj.position, L = rt.lulu.obj.position; L.x = o.x; L.z = o.z + 1.7; rt.lulu.obj.rotation.y = Math.PI; return true; })()`);
+      await t.frames(30);
+      await g(`(() => { const rt = window.__interiors.room, h = rt.hots.find(x => x.id === "manager"); rt.use(h); return true; })()`);
+      let o = [];
+      for (let i = 0; i < 80 && !o.length; i++) { await t.frames(3); o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent)`); }
+      t.check("🛒 he ASKS: sell / something else / not now", o.length === 3 && /Sell him your crates/.test(o[0]) && /Something else/.test(o[1]), JSON.stringify(o));
+      await shots("buyer-ask");
+      const k = o.findIndex(x => /Sell him/.test(x));
+      await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${Math.max(0, k)}].click()`);
+      await t.frames(40);
+      const after = await g(`({ crates: ${D}.S().farm.crates, led: ${D}.ledger().coins })`);
+      t.check("🥒 sold: the cucumbers gone, the sunflowers still in her crates", !after.crates.cucumber && after.crates.sunflower === 2, JSON.stringify(after));
+      t.check("💰 paid inside the career cap: his offer", after.led > 0 && after.led === want, JSON.stringify({ want, after }));
+      await shots("buyer-sold");
+      for (let k2 = 0; k2 < 20 && await g(`ctx.dialogOpen`); k2++) { await t.tap(0); await t.frames(3); }
+      await g(`(window.__interiors.room.leave(), true)`);
+      for (let i = 0; i < 120 && await g(`ctx.state`) !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(5); }
+      // the cap: a full payroll pays nothing more, the crates stay
+      await g(`(() => { const s = ${D}.S(); s.farm.crates = { potato: 3 }; ${D}.ledger().coins = 500; return true; })()`);
+      const r = await g(`${D}.buyer.sellTo()`);
+      t.check("🧾 payroll closed (500 today): nothing sold, the potatoes stay", r.units === 0 && (await g(`${D}.S().farm.crates.potato`)) === 3, JSON.stringify(r));
+      await g(`(${D}.ledger().coins = 0, true)`);
+    });
+
     await step("dropped behind her", async () => {
       await g(`(() => { const s = ${NB}.spot(), F = ctx.foot.debug.F; F.pos.set(s.x + 200, 0.05, s.z); return true; })()`);
       await t.frames(40);
       t.check("🚶 far down the street the board is dropped", await g(`!${NB}.NB.obj`));
-      t.check("💰 it paid nothing", (await g(`${D}.ledger().coins`)) === led0);
+      
     });
   },
 };

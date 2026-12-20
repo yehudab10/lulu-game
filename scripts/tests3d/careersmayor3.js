@@ -13,7 +13,7 @@ module.exports = {
   fast: !SHOTS || !!process.env.SHOTS_FAST,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,cityhall,careers,careersmayor,atmos,power,react",
+  query: "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,cityhall,careers,careersmayor,atmos,power,react,repairs",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },
   save3d: { settings: { quality: SHOTS ? "high" : "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -111,6 +111,29 @@ module.exports = {
       await leaveHall();
     });
 
+    await step("the town's policy", async () => {
+      if (!await enterHall()) return;
+      t.check("no policy yet: every lever 1", await g(`["tax", "meters", "cameraFine", "roads", "patrol", "permits"].every(k => ctx.policy.of("midwood", k) === 1)`));
+      // at her desk: ⚖️ The town's policy → the budget: roads first · then the tax up one step (×1.1) · done
+      await useHot("mayor"); await pickOpt(/town's policy/);
+      const o = await opts();
+      t.check(`the policy paper: the budget + three levers (${JSON.stringify(o).slice(0, 160)})`, o.some(x => /budget/.test(x)) && o.some(x => /Property tax/.test(x)) && o.some(x => /meter/i.test(x)) && o.some(x => /camera/i.test(x)));
+      await shots("policy", 10);
+      await pickOpt(/budget/); await pickOpt(/Roads first/);
+      await pickOpt(/Property tax/); await pickOpt(/×1\.2/);
+      await pickOpt(/^Done/); await drain(6);
+      const v = await g(`({ roads: ctx.policy.of("midwood", "roads"), permits: ctx.policy.of("midwood", "permits"), tax: ctx.policy.of("midwood", "tax"), lw: ctx.policy.of("lakewood", "tax") })`);
+      t.check(`set: crews faster, the Permits line slower, the tax ×1.2 — in HER town only (${JSON.stringify(v)})`, v.roads > 1.2 && v.permits < 1 && v.tax === 1.2 && v.lw === 1);
+      t.check("setting policy is a duty this week", await g(`Object.values(${D}.S().civic.duties).some(n => n >= 1)`));
+      // the owning features read it: a crew's job in Midwood is shorter; the town protests her tax
+      const rp = await g(`(() => { const R = ctx.repairs; if (!R || !R.damage) return null; const kinds = [...(R.debug && R.debug.R ? R.debug.R.recipes.keys() : [])]; const k = kinds[0]; if (!k) return null; const a = R.damage(k, "test:mayor1", { town: "midwood", lx: 0, lz: 0, lh: 0 }), b = R.damage(k, "test:mayor2", { town: "lakewood", lx: 0, lz: 0, lh: 0 }); const r = a && b ? { mw: a.until - a.since, lw: b.until - b.since } : null; R.clear && (R.clear("test:mayor1"), R.clear("test:mayor2")); return r; })()`);
+      t.check(`repairs: a crew's job in her town is shorter than in Lakewood (${JSON.stringify(rp)})`, rp == null || rp.mw < rp.lw);
+      const tp = await t.L(`import("./js/features/cityhall/protest.js").then(m => { const x = m.topicToday("midwood"); return { id: x.id, about: x.about, back: !!m.topicById(x.id) }; })`);
+      t.check(`the town protests what she did: the tax (${JSON.stringify(tp)})`, tp.id === "mayor:tax" && tp.back);
+      t.check("…and it's her record at the next election", await g(`${D}.govern.record("midwood").against >= 1`));
+      await leaveHall();
+    });
+
     await step("the decree in town", async () => {
       const sp = await g(`(() => { const s = ctx.town.spot("cityhall"); return { x: s.x, z: s.z, nx: s.nx, nz: s.nz }; })()`);
       await place(sp.x + sp.nx * 12, sp.z + sp.nz * 12); await t.frames(30);
@@ -144,9 +167,10 @@ module.exports = {
       t.check("the Shmooze has it", /ENVELOPE/.test(chat));
       await g(`(() => { const c = ${D}.S().civic; c.envelope = { at: Date.now(), out: 2, found: true, week: ${O}.week() }; return true; })()`);
       await g(`${O}.scandalCheck(3)`);
-      t.check("two in a term: removed — the old mayor's back, no running next term", !await g(`${C}.has("mayor")`) && await g(`${C}.civic.mayorOf("midwood")`) === "marxdani" && await g(`${D}.S().civic.past.inRow >= 2`));
+      t.check("two in a term: removed — the old mayor's back", !await g(`${C}.has("mayor")`) && await g(`${C}.civic.mayorOf("midwood")`) === "marxdani" && await g(`${D}.S().civic.past.removed === true`));
       await at(29, 10);      // (term 27's filing)
-      t.check("…the next filing says the limit", await g(`${D}.election.fileFacts ? true : true`) && await g(`${EL}.V.canFile(Object.assign(${EL}.fileFacts("midwood"), { sigs: 99, coins: 9999 }))`) === "limit");
+      const ff = await g(`(() => { const f = Object.assign(${EL}.fileFacts("midwood"), { sigs: 99, coins: 9999 }); return { why: ${EL}.V.canFile(f), marks: ${EL}.V.marks(f) }; })()`);
+      t.check(`…she may run again, with "removed" on her record (${JSON.stringify(ff)})`, ff.why === "" && ff.marks.includes("removed"));
       t.check("no coins from the scandal; the stipend stood", await g(`${C}.paidToday()`) === p0);
     });
 
