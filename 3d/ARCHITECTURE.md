@@ -5461,8 +5461,10 @@ cruiser from Officer, the nurse's ambulance from Paramedic. On her shift, in its
 it) the car is built in the parking lane in front of it (`places/out.js › kerbAt`, slid along the kerb to a gap:
 `scene.js › kerbClear` over the town's collider grid `ctx.town.built.near`); ONE ✋ (`foot.addSpot`) → `foot.hopInto({ vtype,
 key, obj, how: "careers" })`: she drives the rides' own vehicle (siren, handling, light bar, trick). Out of it at a call, it
-is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or it's hers:
-`foot.vehicle` / `foot.parkedCar` with its key). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
+is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or she's driving
+it: `foot.vehicle` while `playing` — foot keeps the shell while she walks). Golden rule 14: below `from` the car is out
+there all the same (`early()`): ✋ `labelEarly` (BORROW …) → the role's `borrow` radio line + `strike(role, STRIKES.seen)`,
+once a shift (`careers:borrowed`). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
 impostor checks (the suspicious real cop, the seen pull-over) and both rides' hints say "park by the call and walk up". It
 pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` — the waiting or parked car on her update
 (`fleet.shown(vtype)`); the one she drives is her ride. While she DRIVES in her shift's town the call's scene is built and
@@ -5485,6 +5487,12 @@ page (masthead, the day, the headline, the byline, a drawn pigeon, column rules)
 (`f.careers.news`, < 7 real days: "by Lulu", COLUMN from rank 3) or the paper's own headline of the day (`STOCK`, by the
 world's date: the same board for everyone, golden rule 11 (a)); redrawn only when the page changes; built within 120 m in
 Midwood while `SWITCH.reporter` is on, dropped behind her. Test `careersworld3` (+ `--shots`).
+**Glatt Mahal's produce buyer** (`buyer.js`, plan §6.10): on `interior:enter` of `marketStore` careers wraps the manager's ✋
+(Mr. Pinter; nothing edited in features/market): with food crates (`BUY.wants`: not sunflowers) it ASKS [sell · something else
+(his own talk) · not now]; `sellTo()` sells only what he wants through `farming.sell(…, room, BUY.mult 1.1)` — the day's
+price for everyone, her dip counted — inside the career cap (`payCareer`; what the cap can't take stays), the rest of her
+crates untouched; `offer()` is the same sale dry-run on a copy. The crate (a code-built box of what she sold) on his arm,
+his `take` gesture. Test `careersworld3`.
 **The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
 name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
 beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage

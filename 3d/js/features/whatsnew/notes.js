@@ -21,6 +21,8 @@ export const NOTES = [
         text: "As mayor, split the budget and set the tax and the fines. Faster road crews, a slower line at Permits. The town will tell you." },
     { id: "careers-crooked-road", date: "2026-12-20", kind: "small", emoji: "💼", title: "Mendel has offers",
         text: "Running for mayor? Mendel Brick sells votes, signatures and gossip. In office, kickbacks. It pays. Until the Shmooze finds out." },
+    { id: "careers-glatt-buyer", date: "2026-12-20", kind: "small", emoji: "🥒", title: "Glatt Mahal buys your crops",
+        text: "Farmers, Mr. Pinter at Glatt Mahal buys your cucumbers, potatoes and apples for a little more than Yankel. Not the sunflowers." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
         text: "Houses got tidied up: furniture keeps its distance, a clear path runs through every room, and nothing to grab sits on top of another." },
     { id: "careers-run-for-mayor", date: "2026-12-20", kind: "big", emoji: "🗳️", title: "Run for mayor",

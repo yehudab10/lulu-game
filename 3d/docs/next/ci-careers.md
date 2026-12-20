@@ -859,7 +859,7 @@ Still left for 1b: the radar hour, the academy's parking course, the ER bedside,
 the two-shot now aims at his head through his own tilt — core/talkcam.js › headOf; upright frames him, sideways still
 sits low.) Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
 Faigy at work by the hour (`colleagues.js`), and the reporter's column on a board out front of the newsroom
-(`newsboard.js` — §6.11's "a column where people read it").
+(`newsboard.js` — §6.11's "a column where people read it"). And Glatt Mahal's produce buyer (`buyer.js`, §6.10).
 
 ## 14. Where things live (for the builder)
 
