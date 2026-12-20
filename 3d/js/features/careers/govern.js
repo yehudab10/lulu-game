@@ -85,6 +85,8 @@ function set(part) {
     saveSoon();
     GV.stats.sets++;
     emit("careers:mayor", { a: "policy", policy: c.policy });
+    // (roadmap 72: more money for roads = a road contract goes out, honestly — the paving company's books listen)
+    if (part.budget && c.policy.budget.roads > P.cleanBudget(pol.budget).roads) emit("careers:contract", { town: c.office ? c.office.town : null, by: "mayor", kind: "road", kick: 0, crooked: false });
 }
 export const setPolicy = set;
 

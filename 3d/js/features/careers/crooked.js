@@ -145,6 +145,8 @@ export async function officeOffer(rt, who, o0) {
     CR.stats.takes++;
     saveSoon();
     emit("careers:mayor", { a: "graft", kind: k, paid: p.n, heat: g.heat });
+    // (roadmap 72, features/corporate: a road contract went out — the paving company's books listen; nothing pays from it)
+    if (k === "contract") emit("careers:contract", { town: C().office ? C().office.town : null, by: "mayor", kind: "road", kick: p.n | 0, crooked: true });
     if (!quiet()) { await rt.say(MENDEL.name, k === "contract" ? "Feivel's crew starts Monday. They're… thorough. Slowly thorough." : "Pleasure doing business. This conversation didn't happen. Neither did I.", o); if (p.n) H.toast(`✉️ +${p.n} 💰`, "", { key: "careers:env" }); }
     return true;
 }
