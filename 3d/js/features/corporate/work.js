@@ -52,7 +52,7 @@ const ring = () => { try { tone(880, 0.08, "square", 0.08, 1320); setTimeout(() 
 const STAFF_OF = { "Mordy": "sched", "Rivky": "biller", "Mr. Gelt": "boss", "Mr. Gelt (the board)": "boss" };
 async function stage(rt, def, dice) {
     const kind = def.kind, out = { rec: null, staff: null, visitor: false };
-    const sid = STAFF_OF[def.who];
+    const sid = def.staff || STAFF_OF[def.who];
     if (sid && ST.people[sid]) {
         const st = borrow(sid); out.staff = sid; out.rec = st.rec; st.rec.p.obj.visible = true;
         if (kind === "board") { setAt(st.rec, { x: AT.boardHer.x - 0.2, z: AT.boardHer.z - 1.35, ry: 0.3 }); }
@@ -100,12 +100,17 @@ function unstage(rt, s) {
 function show(rt, opt) {
     const d = rt.data;
     if (opt.cal && d.calScreen) { d.cal = Object.assign({}, d.cal, { [opt.cal]: true }); d.calScreen.redraw(); }
-    if (opt.board && d.boardScreen) { d.board = Object.assign({}, d.board || { rows: [] }, { mark: opt.board }); d.boardScreen.redraw(); }
+    if (opt.board && d.boardScreen) {
+        // the magnets move with her pick: Tuesday's column filled with the right people, filled with whoever, or emptied
+        const b = d.board || { rows: [] }, PICK = { fit: ["CHANI", "ROCHEL", "DOVI K."], ok: ["NEW", "NEW", "NEW"], push: ["", "", ""] }[opt.board] || [];
+        const rows = (b.rows || []).map((r, i) => (i < 3 ? Object.assign({}, r, { slots: r.slots.map((t, k) => (k === 1 && t !== "LULU" ? PICK[i] : t)) }) : r));
+        d.board = Object.assign({}, b, { rows, mark: opt.board }); d.boardScreen.redraw();
+    }
 }
 function deck(rt, def, opt) {
     const d = rt.data, C = ctx.corp;
     if (!d.deckScreen || !C) return;
-    if (def.kind === "boardroom") { d.deck = { title: "THE NUMBERS", series: C.history(CUR.co, 10), arrow: opt ? opt.q !== "well" : false }; d.deckScreen.redraw(); }
+    if (def.kind === "boardroom") { d.deck = { title: "THE NUMBERS", series: C.history(CUR.co, 10), arrow: opt ? opt.q !== "well" : false }; d.deckBooks = d.deck.series.length; d.deckScreen.redraw(); }
     else if (def.kind === "meeting" || def.kind === "audit" || def.kind === "lunch" || def.kind === "hire") { d.deck = { title: { meeting: "STAFF MEETING · BAGELS", audit: "AUDIT · MARCH", lunch: "WELCOME, NEBECH MUTUAL", hire: "WELCOME, CANDIDATE" }[def.kind] }; d.deckScreen.redraw(); }
 }
 
@@ -117,10 +122,20 @@ INDOOR.corp = async function corpShift(rt, r, o) {
     K.indoor = true; rt.lock = true;
     const dice = R.h01;
     try {
-        while (sh.i < sh.calls.length && !rt.disposed) {
+        while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {      // (fired mid-shift — a crooked pick found — ends it)
             const def = CORP.calls.find(x => x.id === sh.calls[sh.i].id);
             if (!def) { pushResult("okay"); continue; }
             WK.beat = def.kind;
+            // a company's OWN played work (ci/kumquat's rooms: ctx.corp.addWork(co, rung, { run })) stages itself
+            if (typeof def.run === "function") {
+                let q = null;
+                try { q = await def.run(rt, { co, row, say: (w, t, x) => rt.say(w, t, Object.assign({}, o, x)), choose: (w, t, l, x) => rt.choose(w, t, l, Object.assign({}, o, x)), effect: (fx, why) => ctx.corp && ctx.corp.effect(co, fx, why || def.id), crooked: play => ctx.corp && ctx.corp.crooked(co, play), force: WK.force.pick }); } catch (e) { console.error("[corporate] work.run", e); q = null; }
+                if (rt.disposed) break;
+                if (q !== "well" && q !== "okay" && q !== "bad") { await rt.say(o.name || r.home.who, r.L.early, o); break; }
+                if (ctx.corp) ctx.corp.workDone(co, def.id, q);
+                pushResult(q); WK.stats.done++;
+                continue;
+            }
             placeHer(rt, AT[def.at] || AT.deskHer);
             if (def.kind === "phone" && !WK.force.fast) { ring(); try { rt.bubbles.say("📞 ring ring", rt.data.herPhone || me, 1.2); } catch (e) { /* */ } await wait(rt, 0.9); }
             const s = await stage(rt, def, dice);
@@ -146,7 +161,13 @@ INDOOR.corp = async function corpShift(rt, r, o) {
             if (!f) await rt.say(def.who, opt.say, D);
             if (ctx.corp) {
                 if (opt.fx) ctx.corp.effect(co, opt.fx, def.id);
-                if (opt.crook) { WK.stats.crooked++; const res = ctx.corp.crooked(co, opt.crook, { rt, o }); if (res && res.caught && !f) await rt.say(row.boss, res.line, o); }
+                if (opt.also && opt.also.co && opt.also.fx) ctx.corp.effect(opt.also.co, opt.also.fx, `${co}:${def.id}`);      // (the link: another company's books move too — the insurer decides the agency's claims)
+                if (opt.crook) {
+                    WK.stats.crooked++;
+                    const res = ctx.corp.crooked(co, opt.crook, { rt, o });
+                    if (res && res.line && !f) await rt.say(res.coup ? (res.won ? "📰 The board" : row.boss) : res.who || row.boss, res.line, o);
+                    if (res && res.coup && !res.won) { pushResult(opt.q); break; }          // (walked out: the shift is over)
+                }
                 ctx.corp.workDone(co, def.id, opt.q);
             }
             pushResult(opt.q); WK.stats.done++;

@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "careers-family-extras", date: "2026-12-20", kind: "small", emoji: "🕴️", title: "The back room",
         text: "Shpilkis Appetizing has a card table: high card with the Don. Capos get two boys at their back. And in court: talk, or don't." },
+    { id: "secrets-neighbours", date: "2026-12-20", kind: "small", emoji: "🔦", title: "Some neighbours hide things",
+        text: "Look closely in other people's houses. A few hold dark secrets. What you do with one is up to you, and the street remembers." },
+    { id: "corp-kugelman-building", date: "2026-12-20", kind: "small", emoji: "🏢", title: "Three companies upstairs", where: "midwood:corp_tower",
+        text: "The Kugelman Building has an insurer, a landlord and a paving firm. Climb any ladder to CEO. Some paperwork pays, if nobody reads it." },
+    { id: "campus-kumquat-park", date: "2026-12-20", kind: "small", emoji: "🍊", title: "Kumquat Park", where: "hw:campus",
+        text: "The phone people built a campus! Take the exit half a mile before Midwood: a huge lawn, a giant kumquat, and Rafi at the gate." },
     { id: "careers-bed-four", date: "2026-12-20", kind: "small", emoji: "🛏️", title: "Bed four",
         text: "Nurses now work inside the hospital too: read the patient's chart, answer his question, wrap the bandage on the green." },
     { id: "freedom-duck-in", date: "2026-12-20", kind: "small", emoji: "🚪", title: "Duck into a shop",

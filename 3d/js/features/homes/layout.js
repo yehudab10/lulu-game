@@ -148,8 +148,14 @@ export const FURNISH = {
         { name: "Stove", w: 0.8, d: 0.7, view: "low", group: "run", need: true, at: (r, F) => { const c = F.at("Counter"); return [{ x: c ? c.rect.x1 + 0.42 : F.cx + 1.4, z: F.bz + 0.37, lockZ: true }]; } },
         { name: "Fridge", w: 0.82, d: 0.74, view: "tall", group: "run", need: true, at: (r, F) => { const s = F.at("Stove"); return [{ x: s ? s.rect.x1 + 0.71 : F.cx + 2.5, z: F.bz + 0.39, lockZ: true }, { x: F.x1 - 0.45, z: F.bz + 0.39, lockZ: true }]; } },
         // (the table stands in FRONT of the lane where the room is deep enough; a shallow kitchen gets the little table)
-        { name: "KitchenTable", w: 1.2, d: 1.2, group: "ktable", at: (r, F) => [{ x: F.cx - 1.3, z: Math.max(LANE.z1 + 0.605, F.fz - 0.62) }, { x: F.cx - 1.6, z: LANE.z1 + 0.605 }] },
-        { name: "KitchenTable", id: "SmallTable", w: 0.84, d: 0.84, s: 0.7, alt: "KitchenTable", group: "ktable", at: (r, F) => [{ x: F.cx - 1.6, z: Math.max(LANE.z1 + 0.44, F.fz - 0.44) }, { x: F.cx + 0.4, z: LANE.z1 + 0.44 }] },
+        // (the table stands in the MIDDLE of the kitchen, between the counters and the lane — what the camera sees as she
+        //  walks in; the front of the room, behind the lane, only where the middle has no room: there the dollhouse camera
+        //  shows it faded in the foreground)
+        // (the little two-seat table first, in the MIDDLE of the kitchen between the counters and the lane — what the camera
+        //  sees as she walks in, with floor left in front of the counters for the ✋ there; the big one only in the front of
+        //  the room, behind the lane, where the dollhouse camera shows it faded in the foreground)
+        { name: "KitchenTable", id: "SmallTable", w: 0.84, d: 0.84, s: 0.7, group: "ktable", at: (r, F) => [{ x: F.cx - 1.0, z: LANE.z0 - 0.47, lockZ: true }, { x: F.cx - 1.6, z: LANE.z0 - 0.47 }] },
+        { name: "KitchenTable", w: 1.2, d: 1.2, group: "ktable", alt: "SmallTable", at: (r, F) => [{ x: F.cx - 1.3, z: Math.max(LANE.z1 + 0.605, F.fz - 0.62) }, { x: F.cx - 1.6, z: LANE.z1 + 0.605 }] },
         { name: "HighChair", w: 0.5, d: 0.5, small: true, baby: true, group: "ktable", at: (r, F) => { const t = F.at("KitchenTable") || F.at("SmallTable"); return t ? [{ x: t.rect.x1 + 0.4, z: t.z, ry: -Math.PI / 2 }, { x: t.x, z: t.rect.z0 - 0.35, ry: 0 }] : []; } },
     ],
     dining: [
