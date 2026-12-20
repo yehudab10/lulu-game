@@ -89,8 +89,9 @@ module.exports = {
       t.check("📞 a shopkeeper's call names her shop", /Babka Bar — yes, YOUR shop/.test(await g(`${CD}.CALLS.shtark.find(c => c.id === "sh_tenant_shop").ask()`)));
       const plain = await g(`${CD}.CALLS.shtark.find(c => c.id === "sh_partner").ask()`);
       await g(`(${D}.K.force.uwJobs = 99, true)`);
-      const fam = await g(`(() => { const has = ctx.careers.has; ctx.careers.has = id => id === "mafia" || has(id); const a = ${CD}.CALLS.shtark.find(c => c.id === "sh_partner").ask(); ctx.careers.has = has; return a; })()`);
+      const fam = await g(`(() => { const F = ctx.careers.family && ctx.careers.family.partner; if (ctx.careers.family) ctx.careers.family.partner = () => ({ member: true, talked: false }); else ctx.careers.family = { partner: () => ({ member: true, talked: false }) }; const a = ${CD}.CALLS.shtark.find(c => c.id === "sh_partner").ask(); ctx.careers.family.partner = () => ({ member: true, talked: true }); window.__talked = ${CD}.CALLS.shtark.find(c => c.id === "sh_partner").ask(); if (F) ctx.careers.family.partner = F; return a; })()`);
       t.check("🐟 the family's offer: another line when she's in the family", /^Cousin!/.test(fam) && !/^Cousin!/.test(plain));
+      t.check("🐟 …and none of that if she talked in court", /Lunch is over/.test(await g(`window.__talked`)));
       t.check("🐟 …a crooked pick on the risk ledger (paper; RACKETEERING when found)", await g(`${CD}.CALLS.shtark.find(c => c.id === "sh_partner").opts.some(o => o.crook === "launder")`));
       await g(`(ctx.playershops && (ctx.playershops.mine = window.__mine0), true)`);
     });

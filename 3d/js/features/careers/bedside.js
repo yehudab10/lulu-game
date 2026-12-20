@@ -23,7 +23,7 @@ import { deskDebug } from "./desks.js";
 
 export const BS = { rec: null, chart: null, pat: null, done: false, ring: null, force: {}, stats: { staged: 0, played: 0, wraps: 0, good: 0, exams: 0 } };
 // (the triage bay: the model's gurney along the right wall, its pillow toward the back; she stands on the open side)
-const BED = { x: 7.3, z: -0.2, y: 0.93, feet: 0.72, stand: { x: 6.45, z: -0.15 }, chart: { x: 7.3, y: 0.78, z: 0.9 } };
+const BED = { x: 7.3, z: -0.2, y: 0.93, feet: 0.72, stand: { x: 6.5, z: 0.95 }, chart: { x: 7.3, y: 0.78, z: 0.9 } };
 const nurse = () => ROLES.nurse;
 const curCall = () => { const sh = live() ? S().shift : null, c = sh && sh.calls[sh.i]; return sh && sh.role === "nurse" && c && c.id === "bedside" && !sh.back ? { sh, c } : null; };
 const patientFor = id => nurse().bedside.patients.find(p => p.id === id) || nurse().bedside.patients[0];
@@ -101,7 +101,8 @@ export async function play(rt, pat, o = {}) {
     const who = BS.rec, L = nurse().bedside.lines;
     BS.stats.played++;
     try { await rt.walkTo(BED.stand.x, BED.stand.z, 4); } catch (e) { /* */ }
-    try { if (rt.lulu) rt.lulu.obj.rotation.y = Math.atan2(BED.x - BED.stand.x, BED.z - BED.stand.z); } catch (e) { /* */ }
+    // (at the foot end, turned to his head on the pillow: the camera behind her sees his face, not her back over him)
+    try { if (rt.lulu) rt.lulu.obj.rotation.y = Math.atan2(BED.x - BED.stand.x, (BED.feet - 1.6) - BED.stand.z); } catch (e) { /* */ }
     const opt = { person: who, emoji: "🛏️", color: nurse().color };
     if (!K.quiet) await rt.say(pat.name, pat.hello, opt);
     // the chart comes up beside the dialogue while he asks
@@ -140,6 +141,8 @@ css("careersRing", `
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { #careersSheet { width: 124px; top: 70px; } }
 `);
 function showSheet(pat) {
+    // (nothing tucked behind the sheet: a "first time here" toast or the pager's line waits it out)
+    try { H.dropToast("earn:first"); H.dropToast("careers:radio"); } catch (e) { /* */ }
     let el = document.getElementById("careersSheet");
     if (!el) { el = document.createElement("div"); el.id = "careersSheet"; el.innerHTML = "<img alt=''>"; document.body.appendChild(el); }
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 346;

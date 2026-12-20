@@ -70,6 +70,8 @@ module.exports = {
       t.check(`${kind}: a record — she sneaked in`, rec.sneaked === true, JSON.stringify({ rec, mode: await g(`${C}.V.mode`) }));
       t.check(`${kind}: a 📱 note (+ where a thread points)`, (await g(`ctx.secrets.notes().length`)) === n0 + (kind === "crates" ? 2 : 1));
       t.check(`${kind}: the cover moved (open)`, await g(`${D}.house.cur && ${D}.house.cur.t >= 1`));
+      const crowd = await g(`(() => { const c = ${D}.house.cur; return ${C}.V.res.filter(q => q.p && q.p.obj && !(q.K && q.K.animal) && Math.hypot(q.p.obj.position.x - c.sp.x, q.p.obj.position.z - c.sp.z) < 1.2).map(q => q.kind); })()`);
+      t.check(`${kind}: no person standing in the shot at the reveal (${crowd.join("+") || "clear"})`, crowd.length === 0);
       // golden rule 14 / 5: a stash she can help herself to (once; seen = a charge; the ring remembers)
       if (["fence", "ledger", "payroll"].includes(kind)) {
         const lb = await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => q.id === "sx_tell"); return h && (!h.enabled || h.enabled(r)) ? (typeof h.label === "function" ? h.label(r) : h.label) : null; })()`);

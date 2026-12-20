@@ -22,6 +22,7 @@ import * as H from "../../hud.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, live, now, has, rank, quit, addSp, adultNow } from "./engine.js";
+import { mafiaDebug } from "./mafia.js";
 
 export const FAM = { crew: [], table: null, force: {}, stats: { silent: 0, talked: 0, hands: 0, won: 0, lost: 0, staked: 0, paid: 0, crewBuilt: 0 } };
 const inFamily = () => { try { return live() && has("mafia"); } catch (e) { return false; } };
@@ -215,4 +216,68 @@ hook("hud", dt => {
 });
 on("title", dropCrew);
 on("town:leave", dropCrew);
-export const familyDebug = { FAM, TALK, GAME, hand, payout, game, dropCrew, crewWanted, hookCourt };
+// ── 🪝 THE FAMILY FOR OTHER FEATURES (ctx.careers.family — ci/robbery, ci/corporate; ARCHITECTURE › Careers › The family
+//    for other features). Small, guarded, read-mostly: nothing here moves her coins (the caller takes / pays its own), never
+//    another player. Off (the switch, Dina's mode, abroad) → every call answers null / false / 0. ──
+export const TURF = { town: "midwood", r: 220, cut: 0.15, fenceBack: 0.7, fenceMember: 0.8, heatFreelance: 3, boss: "Don Zalman", block: "Shpilkis Appetizing's block" };
+const famOn = () => { try { return live("mafia"); } catch (e) { return false; } };
+const talked = () => { try { return (S().n.famTalked | 0) > 0; } catch (e) { return false; } };
+const dayKey = () => R.dayKeyOf(now());
+export const FAMILY = {
+    /** She's in the family (fewer freelancer troubles). */
+    member: () => famOn() && has("mafia"),
+    /** Her rank in it (0 = not in). */
+    rank: () => (famOn() ? rank("mafia") : 0),
+    /** She talked in court: the family doesn't know her (no fence, no offers, tribute as a stranger). */
+    talked,
+    /** Is (x, z) in `town` on the family's block (around the herring shop)? → { boss, block, cut } (cut = the tribute share a
+     *  freelancer owes; 0 for a member) | null. */
+    turf(town, x, z) {
+        if (!famOn() || town !== TURF.town) return null;
+        const f = mafiaDebug.MF && mafiaDebug.MF.front;
+        if (!f || Math.hypot(x - f.x, z - f.z) > TURF.r) return null;
+        return { boss: TURF.boss, block: TURF.block, cut: FAMILY.member() ? 0 : TURF.cut };
+    },
+    /** The tribute on a take of n there (the caller takes it from her own purse) → { owe, line } | null. */
+    tribute(n, town, x, z) {
+        const t = FAMILY.turf(town, x, z);
+        if (!t || !t.cut || !(n > 0)) return null;
+        return { owe: Math.round(n * t.cut), line: "A man in a tracksuit falls into step beside her. \"The Don's block. The Don's share.\" He holds out a herring tin." };
+    },
+    /** The family's fence: cleans n hot coins → { back, line } | null (the caller took n; it pays `back`). Not for a talker. */
+    fence(n) {
+        if (!famOn() || talked() || !(n > 0)) return null;
+        const k = FAMILY.member() ? TURF.fenceMember : TURF.fenceBack;
+        return { back: Math.floor(n * k), line: FAMILY.member() ? "Aunt Frumie counts it twice. \"Family rate.\" She keeps a little for the knitting fund." : "Behind the herring counter, the Don counts slowly. \"Seventy cents on the dollar. Take it or take a herring.\"" };
+    },
+    /** The Capo's offer for a robbery today (one a real day, a member only) → { kind: "tip" | "crew" | "driver", line, cut } | null.
+     *  Taking it is the caller's: FAMILY.took(kind) marks the day. */
+    offer() {
+        if (!FAMILY.member() || talked()) return null;
+        const s = S(); if (s.tries.famOffer === dayKey()) return null;
+        const r = FAMILY.rank();
+        const kinds = ["tip"].concat(r >= 2 ? ["driver"] : [], r >= 3 ? ["crew"] : []);
+        const kind = kinds[Math.floor(R.rng(R.dayKeyOf(now()).length * 31 + r)() * kinds.length)];
+        const L = { tip: "Aunt Frumie, on the phone: \"The jeweller on Avenue J leaves the back door open on Thursdays. You didn't hear it from me. The Don takes a fifth.\"",
+            driver: "\"Nephew Mottel drives. He waits round the corner with the engine on. He also brings sandwiches.\"",
+            crew: "\"Take Big Moishe and Little Moishe. They don't talk. Little Moishe doesn't even whistle.\"" };
+        return { kind, line: L[kind], cut: kind === "tip" ? 0.2 : 0.1 };
+    },
+    took(kind) { if (!FAMILY.member()) return false; S().tries.famOffer = dayKey(); saveSoon(); K.log.push({ ev: "famOffer", kind, at: now() }); return true; },
+    /** A freelancer hit the family's block: the family noticed → { line, heat } | null (the caller shows the line; the heat is
+     *  added to underworld's here). */
+    noticed(town, x, z) {
+        const t = FAMILY.turf(town, x, z);
+        if (!t || !t.cut) return null;
+        const s = S(); s.n.famNoticed = (s.n.famNoticed | 0) + 1; saveSoon();
+        try { if (ctx.underworld && ctx.underworld.addHeat) ctx.underworld.addHeat(TURF.heatFreelance, "family"); } catch (e) { /* */ }
+        return { line: (s.n.famNoticed | 0) >= 3 ? "📱 Aunt Frumie: \"Three times on our block. The Don would like a word. And a share.\"" : "📱 Aunt Frumie: \"Somebody's working our block. The Don noticed.\"", heat: TURF.heatFreelance };
+    },
+    /** For a company's "partner" (ci/corporate): who they are, and whether she's one of them. */
+    partner: () => (famOn() ? { name: "Shpilkis Appetizing", boss: "Don Zalman", consigliere: "Aunt Frumie", nephews: ["Benny", "Mottel"], charge: "RACKETEERING (CARTOON)", member: FAMILY.member(), talked: talked() } : null),
+};
+// (their events, read here: a robbery on the block by a non-member is noticed even if the caller didn't ask; a member's
+//  crooked partner deal for the family earns a little standing)
+on("rob:job", e => { try { if (e && e.town && e.x != null && !FAMILY.member() && !e.noticed) FAMILY.noticed(e.town, e.x, e.z); } catch (er) { /* */ } });
+on("corp:work", e => { try { if (e && e.id === "sh_partner" && e.q === "crooked" && FAMILY.member()) addSp("mafia", 2); } catch (er) { /* */ } });
+export const familyDebug = { FAM, TALK, GAME, hand, payout, game, dropCrew, crewWanted, hookCourt, FAMILY, TURF };
