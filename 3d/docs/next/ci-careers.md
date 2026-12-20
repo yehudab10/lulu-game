@@ -458,6 +458,15 @@ maths: removed = the NPC mayor back, no running next term). **Recall:** players 
 > the property tax band, the shop cap, the welcome line, appointments and the key to the city are not built yet; the
 > impeachment HEARING is simplified to "two found-out scandals in a term = removed". `server/civic.mjs` + `server/test-civic.mjs`
 > are written + tested (62 checks); NOT deployed (golden rule 3: the owner's word, before / after).
+>
+> **2026-12-20 (later) — golden rule 14, the owner: "less guards… the world should impose its own thing".** Filing no
+> longer refuses for standing, played days, a warrant, a recent conviction or a judge's robe: anyone files; a nobody finds
+> the doors harder (`vote.js › signs`), and her record is used against her (`marks`: the Shmooze's headline, the
+> incumbent's debate jab, a minus with the NPC voters). Removed from office = she may run again, with that on her poster.
+> The charter's two-term limit stays (one line at the window). NEXT: corruption as played content for her and the NPC
+> candidates (envelopes at doors, the family's block, the clerk who counts, the ballot box after hours, a smear with the
+> Shmooze, a forged sheet — each inside the clamped bands, each with a growing risk), then the server rework (no account-
+> age checks; you vote where you LIVE: a home, a lease or a room in that town).
 
 **Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
 isn't paid). Nothing waits on her.
