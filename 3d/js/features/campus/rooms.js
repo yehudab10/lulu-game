@@ -142,6 +142,25 @@ function buildStore(rt) {
     // the logo wall + the name over the bar
     sign(rt, 4.6, 2.2, 0, 3.4, D / 2 - 0.07, Math.PI, (g, w, h) => { g.fillStyle = "#F7F8FA"; g.fillRect(0, 0, w, h); drawKumquat(g, w / 2, h * 0.4, h * 0.62); drawLines(g, "KUMQUAT PARK", w / 2, h * 0.86, h * 0.12, "#37474F", { weight: 600 }); });
     sign(rt, 3.2, 1.1, -W / 2 + 0.08, 2.6, 0, Math.PI / 2, (g, w, h) => { g.fillStyle = "#fbf8f2"; g.fillRect(0, 0, w, h); drawLines(g, "VISITOR CENTRE", w / 2, h * 0.36, h * 0.22, INK); drawLines(g, "keynotes daily · the lawn is for looking", w / 2, h * 0.72, h * 0.11, "#e8590c"); });
+    // the APPS WALL (roadmap 63): the apps on Kumquat phones, read-only from features/apps — and HER OWN, featured, when
+    // she has made one in the Workshop (only she sees hers: the Grove that shares apps is apps' stage 3)
+    const apps = (() => { try { return ctx.apps && ctx.apps.list ? ctx.apps.list().slice(0, 5) : []; } catch (e) { return []; } })();
+    const mine = (() => { try { return ctx.apps && ctx.apps.drafts ? ctx.apps.drafts() : []; } catch (e) { return []; } })();
+    rt.data.myApp = mine.length ? (mine[0].name || "your app") : null;
+    sign(rt, 3.4, 2.2, -W / 2 + 0.08, 2.2, -3.2, Math.PI / 2, (g, w, h) => {
+        g.fillStyle = "#2b2f33"; g.fillRect(0, 0, w, h);
+        drawLines(g, "APPS ON KUMQUAT", w / 2, h * 0.1, h * 0.07, "#ffb27a");
+        const tiles = (rt.data.myApp ? [{ name: rt.data.myApp, mine: true }] : []).concat(apps).slice(0, 6);
+        tiles.forEach((a, i) => {
+            const c = i % 3, r = Math.floor(i / 3), tw = w * 0.27, th = h * 0.32, x = w * 0.06 + c * (tw + w * 0.035), y = h * 0.2 + r * (th + h * 0.06);
+            g.fillStyle = a.mine ? "#ff8a3d" : "#3a4046"; g.beginPath(); g.roundRect(x, y, tw, th, 14); g.fill();
+            g.fillStyle = a.mine ? "#ffffff" : "#ff8a3d"; g.beginPath(); g.roundRect(x + tw / 2 - th * 0.2, y + th * 0.1, th * 0.4, th * 0.4, 10); g.fill();
+            drawLines(g, String(a.name || "").slice(0, 16), x + tw / 2, y + th * 0.72, th * 0.13, "#ffffff");
+            if (a.mine) drawLines(g, "★ FEATURED", x + tw / 2, y + th * 0.9, th * 0.09, "#2b2f33");
+        });
+        if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
+    });
+    rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 The apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
     rt.pointLight("store", "#ffffff", 7, 14).position.set(0, H - 1.2, -0.5);
     rt.pointLight("bar", "#fff4e6", 4, 9).position.set(0, H - 1.6, 2.6);
     S.bake();

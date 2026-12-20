@@ -20,7 +20,7 @@ module.exports = {
   viewport: UPRIGHT ? { width: 390, height: 844 } : { width: 844, height: 390 },
   deviceScaleFactor: SHOTS ? 2 : 1,
   hasTouch: true,
-  query: "&enable=world,campus,foot,useit,atmos,interiors,phonestore,perks,together",
+  query: "&enable=world,campus,foot,useit,atmos,interiors,phonestore,perks,together,apps",
   save2d: { totalCoins: 3000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -71,7 +71,7 @@ module.exports = {
       t.check("in through the visitor centre's doorway", await enterRoom("store"));
       t.check("…it's the visitor centre", await g(`__interiors.room.def.id`) === "campusStore");
       const r = await t.L(`({ hots: __interiors.room.hots.map(h => h.id), phones: Object.keys(__interiors.room.data.phones || {}) })`);
-      t.check("inside: the phones table, Noa, the demo, the park in miniature", ["phones", "maven", "demo", "model"].every(h => r.hots.includes(h)), JSON.stringify(r.hots));
+      t.check("inside: the phones table, Noa, the demo, the park in miniature, the apps wall", ["phones", "maven", "demo", "model", "apps"].every(h => r.hots.includes(h)), JSON.stringify(r.hots));
       t.check("one phone on a stand per model of phonestore's table", r.phones.length === 4, JSON.stringify(r.phones));
       await budget("the store");
       await shot("store");
