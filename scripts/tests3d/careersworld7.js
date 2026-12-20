@@ -94,7 +94,7 @@ module.exports = {
       const filed1 = await g(`(ctx.careers.debug.reporter && ctx.careers.debug.reporter.NEWS ? ctx.careers.debug.reporter.NEWS.beat.length : 0)`);
       t.check("💵 the reporter takes Mr. Weiss's money: paid, and the story is NOT on her beat", q2 === "okay" && filed1 === filed0 && await g(`${BT}.record("reporter").count === 1`), JSON.stringify({ q2, filed0, filed1 }));
       t.check("🗂️ the clerk's window has the expediting fee as a pick", await g(`${D}.ROLES.clerk.calls.some(c => c.opts.some(o => o.bent)) && !!${D}.ROLES.clerk.bent.caught`));
-      t.check("🗣️ every crooked role has a person who finds out", await g(`["cop", "nurse", "reporter", "clerk"].every(id => ${D}.ROLES[id].bent && ${D}.ROLES[id].bent.who && ${D}.ROLES[id].bent.caught)`));
+      t.check("🗣️ every crooked role has a person who finds out", await g(`["cop", "nurse", "reporter", "clerk", "judge"].every(id => ${D}.ROLES[id].bent && ${D}.ROLES[id].bent.who && ${D}.ROLES[id].bent.caught)`));
       await g(`(${BT}.BT.force.caught = null, ${D}.K.force.pick = null, ${D}.end("walked"), true)`);
     });
   },

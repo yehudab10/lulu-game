@@ -5660,7 +5660,8 @@ risk of THIS take = `B.risk + B.grow × kept`, capped; one counted take falls of
 call (`c.pick`); kept in `S.n.bent<Role>` / `S.n.bentD<Role>`. Not caught → `payCareer(B.coins)` (inside the cap). Caught →
 the role's `bent.who` says `bent.caught`, `wallet.spend(min(coins, bentCost))` (every counted take + the fine), the count
 wiped, `strike(role, B.strikes)`, law's `B.charge` if any, react `crooked`. Indoor runners call `take(role, r, roll, sayFn)`
-themselves (clerkshift.js: the expediting fee, said in the room). Numbers in `data.js › BENT`; careersworld7 simulates a year
+themselves (clerkshift.js: the expediting fee, said in the room; nightcourt.js: the bought verdict — 1 in 4 claims a side
+says `JUDGE.bent.offer` at the bar and a fourth ruling row is the one `for` that side; `NC.force { bribe, noBribe, takeBribe }`). Numbers in `data.js › BENT`; careersworld7 simulates a year
 of takes per role (every offer = a loss; now and then = a few coins a day).
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
