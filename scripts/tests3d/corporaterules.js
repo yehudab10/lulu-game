@@ -55,7 +55,7 @@ module.exports = {
       }
       return { net, caught, maxOdds, perTake: net / takes, paid };
     };
-    const greedy = run("pad", 0.5, 5000), daily = run("cook", 1, 5000), careful = run("pad", 7, 5000), kick = run("kick", 3, 5000);
+    const greedy = run("pad", 0.5, 5000), daily = run("cook", 1, 5000), careful = run("pad", 7, 5000), kick = run("kick", 3, 5000), launder = run("launder", 2, 5000);
     t.log && t.log(`greedy ${JSON.stringify(greedy)} · daily ${JSON.stringify(daily)} · careful ${JSON.stringify(careful)} · kick ${JSON.stringify(kick)}`);
     t.check("💸 the greedy taker (two padded bills a day) LOSES over a run", greedy.net < 0, JSON.stringify(greedy));
     t.check("💸 a cooked book every day LOSES over a run", daily.net < 0, JSON.stringify(daily));
@@ -65,6 +65,7 @@ module.exports = {
     t.check("💸 the careful taker (one padded bill a week) makes 'some' — under 3 % of an honest week, and is still caught now and then",
       careful.perTake < honestWeek * 0.03 && careful.caught > 100, JSON.stringify(careful));
     t.check("💸 a kickback every 3 days is no faucet either (≤ a few coins a take on average)", kick.perTake < 15, JSON.stringify(kick));
+    t.check("💸 the family's herring tin every other day LOSES over a run", launder.net < 0, JSON.stringify(launder));
     // caught = the slate wiped
     const Sc = R.blank();
     R.take(Sc, "aba", "kick", t0, 0.99); R.take(Sc, "aba", "kick", t0 + DAY, 0.99);

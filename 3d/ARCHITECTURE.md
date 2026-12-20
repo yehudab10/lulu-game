@@ -6043,7 +6043,19 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   name } for the mayor's lines; `corp:promote { co, rung }` on a rung up (ci/kumquat moves her desk); a company row's `at()` → she
   is at its own place off the town grid (Kumquat Park on the highway) — read through careers' ONE hook `K.placeOk` in
   `engine.js › env()` (`town` = in a town OR at her company's place), set by corporate.
-- **Not yet**: two players in one company seeing each other's work on the board (today: the same seeded board + her own
-  picks), a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
+- **Two players, one office** (`share.js`): the room is in together's `SHARED` (`corpOffice` → the company: one copy a company,
+  registered from our folder). Her work on HIS board rides on the room's existing scene-cast field — `def.shareCast` sends board
+  CODES, never people (`cbt:<families mask>:<name>` while she's a technician here, `cbm:<fit|ok|push>` after her Tuesday pick);
+  the friend's `def.castOf(who)` records a code and returns null (nothing drawn), `mergeBoard` lays them on the case board (her
+  name on her families' other days, her Tuesday), redrawn when they change, gone 4 s after she stops sending. 0 new messages.
+- **The glass at a table talk**: `room.js › glassOff(rt, on)` hides the glass rooms' panes + frames + bands while she works at
+  the meeting table / the corner office's chair (work.js `placeHer`) and in supervision — the talk camera looked through a frame.
+- **Clients + partners + trails**: player shops are CLIENTS, read only (`index.js › shopsNow`: `ctx.playershops.mine()` / `others()`
+  in Midwood — the rent roll's last rows, the shopkeeper calls' `ask()`); the Shpilkis family's "investment" (`sh_partner`, a
+  `launder` play → RACKETEERING (CARTOON); her own line when `ctx.careers.has("mafia")`; `companies.js › VIEW`); a call's `ask`
+  may be a function. `ctx.corp.addFind({ id, co, spot, label, when({ co, hour, night }), run(rt, { co, night, seen }) })` puts a
+  ✋ in a company's office for ci/secrets' trails (`seen` = the cleaner at night / staff by day), `officeDoor(co)` → the street
+  door, `hour()`; event `corp:find`.
+- **Not yet**: a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
 
