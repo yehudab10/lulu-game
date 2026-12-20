@@ -401,7 +401,6 @@ function safeLabel(st) {
     if (st.other) return "🔐 The safe (open… and EMPTY — someone beat you to it)";
     if (r && emptyNow(r)) return "🔐 The safe (empty — for now)";
     if (st.open) return "🔐 The safe (open)";
-    if (st.V.mode === "guest") return "🔐 The safe (not with them RIGHT THERE)";
     return KIND[st.kind || "keypad"].label;
 }
 
@@ -490,7 +489,20 @@ async function openDial(rt, st) {
     if (st.other) { rt.bubble("*peers in* …EMPTY. Somebody beat her to it. Today of all days.", rt.lulu.obj, 2.8); return; }
     if (st.open) { rt.bubble(st.cash ? "*the cash is already in her pocket* …let's not push it." : pick(KEEPSAKES).replace(/^/, "Just "), rt.lulu.obj, 2.6); return; }
     if (r && emptyNow(r)) { rt.bubble(DIAL.hit, rt.lulu.obj, 2.8); return; }
-    if (st.V.mode === "guest") { rt.bubble("…not with them RIGHT THERE. Later. Maybe.", rt.lulu.obj, 2.4); return; }
+    // (golden rule 14 — the world says no, not the game: as a GUEST she may try it too; a grown-up who can see her says no —
+    //  loudly — and the visit is a break-in from here on)
+    if (st.V.mode === "guest") {
+        const L = rt.lulu.obj.position, V = st.V;
+        const who = V.res.find(q => q.K && q.K.adult && !(q.stun > 0) && Math.hypot(q.p.obj.position.x - L.x, q.p.obj.position.z - L.z) < 7);
+        if (who) {
+            rt.bubble(pick(["What are you DOING with our SAFE?!", "That's — is she — OUT. Now. OUT!", "We invite you in and you go for the SAFE?!"]), who.p.obj, 2.8);
+            V.mode = "sneak"; if (ctx.homes && ctx.homes.debug && ctx.homes.debug.VISIT.cur) ctx.homes.debug.VISIT.cur.mode = "angry";
+            for (const q of V.res) q.friendly = false;
+            try { ctx.homes.debug.notice(who.kind); } catch (e) { /* */ }
+            log("caughtGuest", { key: home.key, who: who.kind });
+            return;
+        }
+    }
     if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
     // (🌍 one cracker at a time: someone else at this very safe → wait your turn)
     if (!(await claim(home.key))) { rt.bubble("…someone's already at this safe. 👀 Not now.", rt.lulu.obj, 2.6); return; }

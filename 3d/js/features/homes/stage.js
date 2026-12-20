@@ -36,6 +36,19 @@ export function clearSpot(rt, p, r = 0.36) {
         }
         q.x = clamp(q.x, B.x0 + r, B.x1 - r); q.z = clamp(q.z, B.z0 + r, B.z1 - r);
     }
+    // (out of the lane can mean into a piece — the front of a room is where the big things stand: still inside something →
+    //  the nearest point around that's clear of every piece, out of the lane if it can be)
+    const inPiece = (x, z, list) => list.some(c => x > c.x0 - r + 0.01 && x < c.x1 + r - 0.01 && z > c.z0 - r + 0.01 && z < c.z1 + r - 0.01);
+    if (inPiece(q.x, q.z, rt.cols)) {
+        const Rm = rt.data && rt.data.V && rt.data.V.rooms ? rt.data.V.rooms.find(o => q.x >= o.x0 && q.x < o.x1) : null;
+        for (const avoid of [lane.length ? rt.cols.concat(lane) : rt.cols, rt.cols]) {
+            for (let d = 0.2; d <= 2.4; d += 0.2) for (let k = 0; k < 16; k++) {
+                const a = k * Math.PI / 8, x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d;
+                if (x < B.x0 + r || x > B.x1 - r || z < B.z0 + r || z > B.z1 - r || (Rm && (x < Rm.x0 + r || x > Rm.x1 - r)) || inPiece(x, z, avoid)) continue;
+                return Object.assign({}, p, { x, z });
+            }
+        }
+    }
     return Object.assign({}, p, q);
 }
 
