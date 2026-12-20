@@ -42,6 +42,33 @@ export const TRADES = {
     retired: { label: "retired (busier than ever)", look: null },
 };
 export const TRADE_IDS = Object.keys(TRADES);
+/** What the grown-up who does the trade holds on an ordinary weekday at home (stage.js HELD), and says. Never on Shabbos /
+ *  Yom Tov (house.js asks). The lines are theirs half the time: spotted (catching her), talk (a guest's chat). */
+export const TRADE_BUSY = {
+    plumber: { held: "wrench", spotted: ["I fix LEAKS for a living. You look like a LEAK.", "Who are YOU? ...you're not the apprentice, are you."], talk: ["Never pour schmaltz down a sink. NEVER. Write that down.", "Every house on this street, I've been under their sink. EVERY one."] },
+    electrician: { held: "cable", spotted: ["Don't touch ANYTHING. Half this house is live.", "A STRANGER! And I'm holding forty feet of wire!"], talk: ["Lefty loosey. Righty tighty. Breaker OFF first. Always.", "This house? Wired in 1952. By a man named Shmerel. No relation to the code."] },
+    contractor: { held: "tape", spotted: ["Who're you? The INSPECTOR?! It's not FINISHED!", "Hey! That floor's not done! It's NOT DONE!"], talk: ["Two weeks. It'll be done in two weeks. It's always two weeks.", "Measure twice, cut once. Then measure again. Then call me."] },
+    baker: { held: "whisk", spotted: ["OUT of my KITCHEN — the dough is RISING!", "Don't you DARE open that oven!"], talk: ["Here, a rugelach. Tell me it's not the best you ever had. TELL me.", "I've been up since four. The rolls don't knead themselves."] },
+    caterer: { held: "tray", spotted: ["Are you the waitstaff? You're LATE. Take a TRAY.", "Who are YOU?! Is this about the kugel for two hundred?!"], talk: ["Three hundred guests Sunday. Three hundred! Taste this. Too much salt?", "A good caterer never runs out of potato kugel. NEVER."] },
+    musicTeacher: { held: "sheet", spotted: ["You're not my four o'clock! ...ARE you my four o'clock?", "A STRANGER! In ALLEGRO!"], talk: ["You have pianist's fingers. Long. Sneaky. Lessons are Tuesdays.", "Do-re-mi... that's all I ask of the Goldberg boy. Do. Re. MI."] },
+    weddingBand: { held: "sheet", spotted: ["WHO— I have a WEDDING in an HOUR!", "Is this the hall? This is NOT the hall."], talk: ["Every wedding: 'can you play it louder?' I CAN. I WON'T.", "Two thousand weddings. Same song. I still cry. Every time."] },
+    teacher: { held: "clipboard", spotted: ["EXCUSE me — hand raised BEFORE you walk in!", "Who's this? Name? Grade? DETENTION."], talk: ["Thirty-one essays to mark. Thirty-one. On 'my summer'.", "I can tell when someone's up to something. Twenty years of eighth grade."] },
+    taxi: { held: "keys", spotted: ["You call for a car?! ...you're IN the house!", "I'm off DUTY! Whoever you are, take the BUS!"], talk: ["JFK in forty minutes. Don't ask me how. Never ask.", "I know every shortcut in Brooklyn. EVERY one. Even the ones that aren't streets."] },
+    travelAgent: { held: "brochure", spotted: ["Are you here about the Pesach package? I'm SOLD OUT!", "Who are you?! ...want a cruise?"], talk: ["Israel? Florida? The mountains? I can get you a DEAL. A real deal.", "Everybody wants Pesach in Miami. EVERYBODY."] },
+    accountant: { held: "calculator", spotted: ["It's tax season! NOBODY comes in during TAX SEASON!", "Who are YOU?! Are you from the IRS?!"], talk: ["Keep your receipts. ALL of them. Even that one. ESPECIALLY that one.", "Numbers don't lie. People do. Numbers just sit there."] },
+    nurse: { held: "mug", spotted: ["I did a TWELVE-HOUR shift. WHOEVER you are: BE. QUIET.", "Shh! SHHH! ...wait, who ARE you?"], talk: ["Sit down, you look pale. Drink some water. When did you last eat?", "Twelve hours on my feet. And still, you're the most interesting thing tonight."] },
+    dentist: { held: "toothbrush", spotted: ["A STRANGER! ...when did you last FLOSS?!", "Open WIDE — oh, you're a burglar."], talk: ["Take a toothbrush. Take two. I have four hundred.", "You grind your teeth. I can tell from here."] },
+    salesman: { held: "phone", spotted: ["Hey! Hey! You looking for a car? Low mileage, ONE owner!", "WHO— okay, okay, I'll give you a deal. A GREAT deal."], talk: ["Salesman of the month. Six months RUNNING.", "I can get you into a minivan TODAY. Today!"] },
+    programmer: { held: "laptop", spotted: ["Who— I'm on a CALL! I'm on MUTE! ...am I on mute?", "Is this a bug? You look like a bug."], talk: ["Have you tried turning it off and on again?", "I work from home. This IS the office. You're in the office."] },
+    shopkeeper: { held: "priceGun", spotted: ["We're CLOSED! ...this is my HOUSE! We're EXTRA closed!", "A customer?! At my HOUSE?!"], talk: ["Twenty percent off. For you, twenty-five. Don't tell my wife.", "Milk's up again. Everything's up. Except my feet, after twelve hours."] },
+    tailor: { held: "tapeM", spotted: ["Stand STILL — I need your inseam. ...WHO are you?!", "A STRANGER! With TERRIBLE hems!"], talk: ["That coat doesn't fit you. Come Tuesday, I'll take it in.", "A suit is a sculpture. You wear a sculpture. Think about that."] },
+    florist: { held: "flower", spotted: ["AH! Don't step on the CARNATIONS!", "Is this the wedding delivery? The wedding is in MONSEY!"], talk: ["Every bride wants peonies. In DECEMBER. Peonies!", "Take a rose. Go on. It'll wilt by Thursday anyway."] },
+    mechanic: { held: "wrench", spotted: ["Who're you? Your car's not READY yet!", "Hey! Wipe your feet! ...no wait, that's MY oil."], talk: ["That noise your car makes? That's not a good noise.", "Oil change every three thousand. Nobody listens."] },
+    realtor: { held: "phone", spotted: ["Oh! A buyer?! ...in MY house? It's not on the MARKET!", "WHO— is this a showing? I didn't book a SHOWING!"], talk: ["Location, location, location. And a finished basement.", "This street? Going UP. Mark my words. UP."] },
+    retired: { held: "newspaper", spotted: ["EH? Who's there? I'm RETIRED, I don't do surprises!", "In MY day, burglars KNOCKED."], talk: ["Retired? I'm busier than ever. Tuesday, mah-jongg. Wednesday, the doctor.", "In my day, a coffee was a nickel. A NICKEL."] },
+};
+/** A teenager catching her (their room, their rules). */
+export const TEEN_LINES = { spotted: ["UGH. Can you NOT be in my room?!", "MA!! There's a stranger in my ROOM! ...also, knock?!"], talk: ["Whatever. Don't touch my stuff.", "Is that your car outside? ...it's kinda cool. Kinda."] };
 export const HOBBIES = {
     snowglobes: "snow globes from everywhere", clocks: "clocks (every one a different time)", trains: "a model railway",
     teapots: "teapots", puzzles: "jigsaw puzzles", knitting: "knitting", fish: "a fish tank", bird: "a budgie",
