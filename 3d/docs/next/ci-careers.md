@@ -808,6 +808,14 @@ a username. The NPC half of the vote is computed by the SERVER from the same pur
 **Message cost:** a vote, a filing, a decree = one request each (a handful per player a term); titles ride the name
 ticket that's already fetched; lawyers / cops online = one presence field. Well inside the Free plan.
 
+> **2026-12-20 — reworked for golden rule 14 + the mayor governs** (`server/civic.mjs`, `node server/test-civic.mjs` 75 checks;
+> `WORLD.civic: 0`): no account-age checks — you file and vote where you LIVE (`residentOf`: her house in the property
+> registry, `homes.mjs`, else the lease / room her game reports); her campaign numbers, her record (`marks`) and her crooked
+> moves (`graft.js`: each found or not at the count with the same seeded dice as the game) are clamped to the formula's
+> bands; the NPC half uses the same `applyNpc` / `applyMine`; a new table `civic_policy` holds the mayor's budget + levers
+> (`policy.js` cleans them) and `/civic/state` hands every player in that town the same levers; reports pause decrees AND
+> policy. Other players' votes are never changed, deleted or shown.
+
 Stages 1–3 need NOTHING from the server. Without the server (or offline), stage 4's mayor stays the NPC; advisor and
 reporter work against the NPC mayor; player law (stage 5) is simply off.
 
