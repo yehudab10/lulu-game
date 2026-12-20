@@ -31,7 +31,7 @@ import { ID, SPAWN, TUNE, RATE_ORDER, RATE_LABEL, PAGE } from "./data.js";
 import { UW, SAVE, dirty, live, inParty, rand, pick, chance, rate, onFoot, inTown, chasing, calm, mode, stars, flushRemovals, tickTimers, clearTimers, later, log } from "./common.js";
 import { heat, heatLevel, addHeat, heatTick, applyAlert, alertOff } from "./heat.js";
 import { onWarning, offersTick, clearOffer, bustOffer, registerCharge, shoulderCop } from "./crooked.js";
-import { mechTick, clearShack, placeShack, hotTick } from "./mechanic.js";
+import { mechTick, clearShack, placeShack, hotTick, velvelRow } from "./mechanic.js";
 import { fixerTick, registerJobs, offer as fixerOffer, blocked as fixerBlocked } from "./fixer.js";
 import { spawnBadCar, badTick, dropBad, registerCalls, callShomrim, chaverimFlat } from "./badguys.js";
 import { spawnPickpocket, pickTick, dropPick, tackle, tackleSpot, shomerAfter, payOwed } from "./pickpocket.js";
@@ -194,6 +194,8 @@ ctx.underworld = {
     get rivals() { return SAVE.rivals.map(r => Object.assign({}, r)); },
     /** The owner's knobs (see data.js): SPAWN (frequencies) + TUNE (numbers). */
     SPAWN, TUNE,
+    /** 🧺 another feature's row at Velvel's shack (mechanic.js › velvelRow): { id, label() → text | null, act(D) }. */
+    velvelRow,
     /** law/bust.js: a crooked officer's offer at a pull-over (or null). */
     bustOffer,
     /** Is the underworld on (enabled, Settings not Off; in a 🎉 party: false — only the pickpocket runs there)? */

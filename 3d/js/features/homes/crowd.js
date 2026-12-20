@@ -1056,6 +1056,27 @@ export function crowdCamBlock(tgt, dx, dy, dz, D) {
     return best;
 }
 /** The townspeople out within r m of (x, z): [{ x, z, top }] (the talk camera's bystanders — core/talkcam.js). */
+/** 🦹 (ci/robbery) The nearest person out on the street within r of (x, z) that `ok(p)` accepts, as a small HANDLE another
+ *  feature can act through (the crowd stays instanced; nothing else of a person is exposed): { id, type, look, x, z, h,
+ *  say(text, dur, cls), face(x, z, t), flee(fromX, fromZ, speed, t), stop(t) } | null. */
+export function crowdMark(x, z, r, ok) {
+    if (!C.on) return null;
+    let best = null, bd = r;
+    for (const p of C.peds) {
+        if (!p.out || p.dist > TUNE.NEAR || (ok && !ok(p))) continue;
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < bd) { bd = d; best = p; }
+    }
+    if (!best) return null;
+    const p = best;
+    return {
+        id: pkey(p), type: p.type, look: p.look, kind: p.kind, lemonade: !!p.lemonade, get x() { return p.x; }, get z() { return p.z; }, get h() { return p.h; },
+        say: (text, dur = 2.4, cls = "nice") => sayAt(p, text, dur, cls),
+        face: (fx, fz, t = 2.5) => { p.lookAt = { x: fx, z: fz }; p.lookAtT = t; p.chatT = Math.max(p.chatT || 0, t); },
+        flee: (fx, fz, speed = 4.2, t = 1.2) => { const dx = p.x - fx, dz = p.z - fz, l = Math.hypot(dx, dz) || 1; p.flee = { vx: dx / l * speed, vz: dz / l * speed, t }; },
+        stop: (t = 2) => { p.chatT = Math.max(p.chatT || 0, t); },
+    };
+}
 export function crowdNear(x, z, r) {
     const out = [];
     if (!C.on) return out;

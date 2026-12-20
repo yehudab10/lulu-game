@@ -1,0 +1,189 @@
+// features/robbery — 🦹 FREE-WORLD CRIME: ROB PLACES AND PEOPLE (roadmap 73, ci/robbery; plan 3d/docs/next/ci-robbery.md).
+// NOT a new crime system: one thin layer that plugs into the rooms (the interiors engine's `interior:enter`), the street
+// (homes' crowd through ctx.homes.pedNear), law (the foot chase, warrants, court lines), underworld (heat, Velvel's shack),
+// react (deeds with witnesses) and the mayor's patrol lever (ctx.policy) — through THEIR hooks.
+//
+//   till.js    🍕 a till in a room: 👀 case it (what's in it at this hour, how alert he is), then 🤫 sneak · 🗣️ talk · 📝 note
+//   pocket.js  🤏 a passer-by's wallet on the sidewalk (never a kid, a stroller, the mail carrier; never by a shul)
+//   rules.js   the pure maths + THE LONG-RUN SIMULATION (golden rule 5 › Corruption may pay)
+//   data.js    every number + line
+//
+// Every take is 🔥 HOT money (S.hot — never the wallet): seized when she's booked, washed at a loss at Velvel's.
+// ctx.rob { live, status(), statusName(), hot, wash(rate, who), job(...)(internal), debug }; events rob:job { place, town,
+//   way, take, seen, caught }, rob:wash { n, back, who }, rob:seized { n }; stats robJobs, robJobsSeen, robPockets, robWashed.
+// Lines held (row 73): cartoon — a note, a bluff, a ladle; no guns; never a child; never holy; never another player's
+// wallet; no pop-ups; shut on Shabbos / Yom Tov; behind THE 18+ SWITCH (ctx.adult) and US only (ctx.region); Dina: nothing.
+import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { store, saveSoon, wallet } from "../../core/save.js";
+import * as H from "../../hud.js";
+import { ID, SWITCH, HOT, STATUS, HEAT, LINES, COURT, RISK } from "./data.js";
+import * as R from "./rules.js";
+
+// ── the switch (secrets' / tamper's way) ────────────────────────────────
+const Q = typeof location !== "undefined" ? location.search : "";
+const QS = new URLSearchParams(Q).get("robbery");
+if (QS === "1" || QS === "on") SWITCH.on = true;
+if (QS === "0" || QS === "off") SWITCH.on = false;
+if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\brobbery\b/.test(Q);
+
+export const S = store(ID, { hot: 0, places: {}, robbed: {}, seenAt: [], jobs: 0, seen: 0, pockets: 0, washed: 0, seized: 0, knows: {} });
+for (const k of ["places", "robbed", "knows"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
+if (!Array.isArray(S.seenAt)) S.seenAt = [];
+/** Test knobs: force.roll (true = it goes wrong · false = it goes right) · force.react · force.hour · force.holy · log. */
+export const RB = { force: {}, log: [], outside: null };
+export const log = (ev, d = {}) => { RB.log.push(Object.assign({ ev }, d)); if (RB.log.length > 80) RB.log.shift(); };
+export const pick = a => a[Math.floor(Math.random() * a.length)];
+export const fill = (t, o = {}) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+
+const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
+const abroad = () => !!(ctx.region && ctx.region.abroad) || !!(ctx.town && ctx.town.def && ctx.town.def.region && ctx.town.def.region !== "us");
+export function holy() {
+    if (RB.force.holy != null) return RB.force.holy;
+    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
+}
+const inParty = () => { try { return !!(ctx.party && ctx.party.activity && ctx.party.activity()); } catch (e) { return false; } };
+/** On at all for this player right now (THE switch + the 18+ switch + US + not Dina / the tutorial / Shabbos). */
+export const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.adult && !dina() && !abroad() && !(ctx.G && ctx.G.tutorial) && !holy();
+/** Free to start a job now (not mid-chase, not mid-arrest, not in a party game). */
+export const free = () => live() && !inParty() && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !(ctx.foot && ctx.foot.chasing) && !RB.outside;
+export const townId = () => (ctx.town && ctx.town.active && ctx.town.def ? ctx.town.def.id : "");
+
+// ── 🪜 THE CRIME-STATUS LADDER (one number, from what the other features already count) ──
+function seenRecent() {
+    const cut = Date.now() - STATUS.recordDays * 86400000;
+    while (S.seenAt.length && S.seenAt[0] < cut) S.seenAt.shift();
+    return S.seenAt.length;
+}
+export function statusInputs() {
+    let heat = 0, warrants = 0, crooked = 0;
+    try { heat = ctx.underworld ? +ctx.underworld.heat || 0 : 0; } catch (e) { /* none */ }
+    try { warrants = ctx.law && ctx.law.warrants ? ctx.law.warrants.length : 0; } catch (e) { /* none */ }
+    try { crooked = ctx.react && ctx.react.on && ctx.react.level ? Math.max(ctx.react.level("crooked", "precinct") | 0, ctx.react.level("crooked", "street") | 0) : 0; } catch (e) { /* none */ }
+    return { heat, warrants, crooked, seen: seenRecent() };
+}
+export const status = () => R.statusOf(statusInputs());
+export const statusName = (s = status()) => STATUS.names[s];
+/** The mayor's patrol lever where she is (1 = as always). */
+export const patrol = () => { try { return ctx.policy && ctx.policy.here ? +ctx.policy.here("patrol") || 1 : 1; } catch (e) { return 1; } };
+
+// ── 🔥 HOT MONEY ─────────────────────────────────────────────────────────
+/** Put `n` into the hot purse (up to HOT.cap). → what fit. */
+export function addHot(n) {
+    const fit = Math.max(0, Math.min(Math.round(n), HOT.cap - S.hot));
+    S.hot += fit; saveSoon();
+    return fit;
+}
+/** Wash the hot purse at `rate` (Velvel 0.6 …): the clean coins go to her wallet. → { n, back } */
+export function wash(rate = HOT.velvel, who = "velvel") {
+    const n = S.hot | 0;
+    if (n <= 0) return { n: 0, back: 0 };
+    const back = R.washed(n, rate);
+    S.hot = 0; S.washed += n; saveSoon();
+    if (back > 0) wallet.add(back);
+    emit("rob:wash", { n, back, who });
+    emit("stat", { id: "robWashed", n });
+    log("wash", { n, back, who });
+    return { n, back };
+}
+/** Booked (any charge — the hot money is in her pockets): it's evidence now. */
+function seize(why) {
+    const n = S.hot | 0;
+    if (n <= 0) return 0;
+    S.hot = 0; S.seized += n; saveSoon();
+    emit("rob:seized", { n, why });
+    log("seized", { n, why });
+    try { H.toast(LINES.hot.seized, "red", { prio: 3, key: "robSeized" }); } catch (e) { /* no hud */ }
+    return n;
+}
+on("law:booked", () => seize("booked"));
+
+// ── a job's record: the place remembers, her name gets known, the world hears ──
+/**
+ * Record a finished job. o = { place (a key "pizza@lakewood"), way, take (into the hot purse), seen (a witness saw it),
+ * charge, witnesses: [react cast ids], group (react's) }. → the hot coins that fit.
+ */
+export function record(o) {
+    const now = Date.now();
+    const placeKey = o.place;
+    if (o.till) { S.places[placeKey] = R.alertAfter(S.places[placeKey], !!o.seen, now); S.robbed[placeKey] = { at: now, day: R.dayKey(now) }; }
+    S.jobs++;
+    if (o.way === "pocket") S.pockets++;
+    if (o.seen) { S.seen++; S.seenAt.push(now); }
+    const got = o.take > 0 ? addHot(o.take) : 0;
+    saveSoon();
+    try { if (ctx.underworld && ctx.underworld.addHeat) ctx.underworld.addHeat((HEAT[o.way] || 4) + (o.seen ? HEAT.seen : 0), "robbery"); } catch (e) { /* none */ }
+    try { if (ctx.react && ctx.react.did) ctx.react.did(o.way === "stickup" ? "robbery" : o.way === "pocket" ? "pickpocket" : "till", { crooked: 1, feared: o.way === "stickup" ? 1 : 0 }, o.witnesses || [], o.seen ? (o.group || "street") : ""); } catch (e) { /* none */ }
+    if (o.seen && o.charge && ctx.law && ctx.law.addWanted) { try { ctx.law.addWanted([o.charge]); } catch (e) { /* none */ } }
+    emit("stat", { id: "robJobs", n: 1 });
+    if (o.seen) emit("stat", { id: "robJobsSeen", n: 1 });
+    if (o.way === "pocket") emit("stat", { id: "robPockets", n: 1 });
+    emit("rob:job", { place: placeKey, town: townId(), way: o.way, take: got, seen: !!o.seen, caught: false, at: now });
+    log("job", { place: placeKey, way: o.way, take: got, seen: !!o.seen });
+    return got;
+}
+/** The chance a job goes wrong now: base + the place's memory + her name + witnesses + the mayor's patrol. */
+export function riskNow(base, placeKey, witnesses = 0) {
+    return R.riskOf(base, { alert: placeKey ? R.alertNow(S.places[placeKey]) : 0, status: status(), witnesses, patrol: patrol(), lookout: lookout() });
+}
+/** A friend keeping watch beside her (partners' lookout — L4 reads it; off until then). */
+const lookout = () => { try { return !!(ctx.law && ctx.law.partners && ctx.law.partners.watching && ctx.law.partners.watching()); } catch (e) { return false; } };
+/** Roll it: true = it goes wrong. (RB.force.roll for tests.) */
+export const rollWrong = p => (RB.force.roll != null ? !!RB.force.roll : Math.random() < p);
+
+// ── 🚓 she ran out of a room / off the sidewalk: the cop on the beat a beat later (shops' lift does the same) ──
+/** charges: what the cop comes for. A foot chase as soon as she's on the street. */
+export function copOutside(charges) { RB.outside = { charges, t: 0 }; }
+function outsideTick(dt) {
+    const O = RB.outside;
+    if (!O) return;
+    if (ctx.state !== "footRun") { if ((O.t += dt) > 30) RB.outside = null; return; }
+    if ((O.t += dt) < 0.9 || !ctx.foot || !ctx.foot.pos) return;
+    const me = ctx.foot.pos, h = ctx.foot.debug && ctx.foot.debug.F ? ctx.foot.debug.F.h || 0 : 0, d = 9 * (1.4 - Math.min(0.5, patrol() - 0.8));
+    if (ctx.foot.startChase && ctx.foot.startChase({ x: me.x + Math.sin(h) * d, z: me.z + Math.cos(h) * d }, { charges: O.charges })) { RB.outside = null; log("chase", { charges: O.charges }); }
+    else if (O.t > 6) RB.outside = null;
+}
+hook("hud", dt => { try { outsideTick(dt); } catch (e) { console.error("[robbery] outside", e); } });
+on("title", () => { RB.outside = null; });
+
+// ── 🧺 Velvel washes the hot money (a row at his shack — underworld's mechanic.js › velvelRow) ──
+on("boot", () => {
+    const add = () => {
+        if (!ctx.underworld || !ctx.underworld.velvelRow) return false;
+        ctx.underworld.velvelRow({ id: "robWash",
+            label: () => (live() && S.hot > 0 ? fill(LINES.hot.velvelRow, { n: S.hot, back: R.washed(S.hot, HOT.velvel) }) : null),
+            act: async D => { const r = wash(HOT.velvel, "velvel"); await D.say("velvel", pick(LINES.hot.velvel)); if (r.back) H.toast(`🧺 +${r.back} 💰 clean`, "gold", { prio: 3, key: "robWash" }); } });
+        return true;
+    };
+    if (!add()) setTimeout(add, 0);
+    // ── court: the new charges get their lines (law's tables; first match wins — put right under BANK HEIST, like SHOPLIFTING) ──
+    import("../law/data.js").then(L => {
+        const put = (list, rec) => { if (!Array.isArray(list) || list.some(d => d.key === rec.key)) return; const i = list.findIndex(d => d.key === "BANK HEIST"); list.splice(i + 1, 0, rec); };
+        for (const c of COURT) {
+            put(L.CHARGE_DIALOGUE, { key: c.key, cop: c.cop, lulu: c.lulu });
+            put(L.CHARGE_DEFENSE, { key: c.key, arg: c.arg });
+            put(L.CHARGE_COURT, { key: c.key, prosecutor: c.prosecutor, judge: c.judge });
+            if (L.CHARGE_WEIGHT && L.CHARGE_WEIGHT[c.key] == null) L.CHARGE_WEIGHT[c.key] = c.weight;
+        }
+    }).catch(() => { /* no law feature */ });
+});
+
+ctx.rob = {
+    get live() { return live(); },
+    /** 0–5 the crime-status ladder (data.js › STATUS) and its name. */
+    status, statusName, statusInputs,
+    /** 🔥 the hot purse: coins she can't spend until they're washed. */
+    get hot() { return S.hot | 0; },
+    wash,
+    /** What's in `place`'s till now (the pizza shop: "pizza") at the world's hour. */
+    till: (place, key) => tillHere(place, key),
+    debug: { S, RB, R, SWITCH, record, riskNow, seize, addHot, copOutside, patrol, RISK },
+};
+
+// the hour of the world's clock (the shops' sky day — storefronts/hours.js), overridable for tests
+let hourFn = () => null;
+import("../storefronts/hours.js").then(m => { hourFn = () => { const d = m.clock(); return d.getHours() + d.getMinutes() / 60; }; }).catch(() => {});
+export const hourNow = () => (RB.force.hour != null ? RB.force.hour : hourFn());
+export function tillHere(place, key) { return R.tillNow(place, hourNow(), S.robbed[key], Date.now()); }
+
+import "./till.js";
+import "./pocket.js";
