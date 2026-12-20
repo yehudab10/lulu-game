@@ -2219,7 +2219,9 @@ cast, names, traits, who }, rng(tag) (seeded by door + feature + tag), spot({ w,
 against ("wall" | "floor" | "any"), clear (m of walkable floor kept in front), tag }) → { x, z, ry, room, w, d } | null —
 RESERVED through the same pass (the lane, the gaps, the windows), add(obj, at, { solid, view }) (owned + disposed with
 the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) }) (a ✋ — ids `sx_…`, spread with the
-rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
+rest; `side` m puts it beside `at`, `label` may be a function), bubble(text, who), noise(r), seen() }. After the residents are
+placed, anyone standing is pushed clear of every collider (the caller's too). `ctx.homes.doorRow(fn)`: one labelled row in a
+front door's ✋ menu before "✊ Knock" — fn(home, { knock, answer(kind), wait(sec), done, end }) → { label, fn } | null. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
 stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
 
 **👪 What's in a house follows who lives there (homes — `who.js`, `dress.js`, roadmap 71 a):** `whoOf(home, type)` is pure per
@@ -3003,8 +3005,11 @@ there is torn up. SHOPLIFTING joins law's court tables at boot (dialogue · defe
 like homes' BURGLARY). Word: `ctx.react.did("shoplift", { crooked: 1 }, [], seen ? "trade" : "")`. Events `shops:lift`
 {place, id, seen} · `shops:liftEnd` {place, id, kept} · `shops:settle` {place, id, price}; stats `shopsLifted`,
 `shopsLiftedSeen`. Numbers + lines: `shops/data.js › LIFT`. Multiplayer: the reach (pose 12) + the chasing cop
-(crime/show.js) are what others see; the keeper's debt is hers. The pizza shop / bakery (rooms on the interiors engine) are
-next. Test `shoplift`.
+(crime/show.js) are what others see; the keeper's debt is hers. **In a ROOM** (`liftInRoom(rt, { place, gd, keeper, name,
+slot })` — the pizza shop + the bakery, rooms.js; any shop room on the interiors engine, e.g. Kumquat's flagship store): the
+same reach / odds / debt; seen, the server points and stands between her and the door — 💸 pay for it (the price, hers,
+nothing owed) · ↩️ put it back · 🏃 run for it (she owes the shop; `RUN.outside` → a foot chase with SHOPLIFTING just past
+her as she steps out). Test `shoplift`.
 
 **🔑 Keep driving (ci/freedom, golden rule 14 — `shops/dealer.js` › the test drive).** Time's up within `TEST.near` m of the
 lot → Yossi takes the keys, as before. Anywhere else the car does NOT swap back by itself: `overdue()` — Refael texts (📱,
@@ -5570,6 +5575,23 @@ pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` �
 ticked from the car (`scene.js`: the caller is out front before she pulls up; the lost boy rides along hidden). The traffic
 stop's car stands at a MEASURED kerb (`scene.js › kerb`: the street's parking lane at the house, heading with the traffic on
 that side, in a gap; the driver on the walk at `park + 1.45` m; she walks up behind him). Test `careersworld` (+ `--shots`).
+**Played, not picked** (stage 1b, `ci/careers-world`; `engine.js › EXAMS / PLAYS`). `EXAMS[role.examPlay] = { book(rt, r, o),
+pending() }`: an exam played out in the world — desks.js calls `book` after the fee instead of the picked rounds (`K.force.exam`
+keeps the rounds for tests). `academy.js` (`EXAMS.course`, the cop's `examPlay: "course"`): the booking is
+`S.tries.academyCourse` = the day's key; features/parking's ONE hook `ctx.parking.addRoadTest(fn → { label } | null)` (beside
+the DMV's road test) lets the START box start a run without the 1,000 unlock and pay nothing (`testRun`), even for someone who
+unlocked it; careers reads `parking:result` (ok, not `auto` = `S.exams.academy` → desks.js › licence hires her at the desk;
+a crash = today's try used) and ends the run after the bay like the DMV. Sergeant Brisket (a spawned person by
+`parking/course.js › boothPoint`) stands by the booth while the course is booked and says the result in a bubble.
+`PLAYS[call.play] = async ({ sh, c, def, t, r })` → `{ q, fact? }` (done) · `{ restaged: true }` (`c.played = 1`: she walks up to
+the scene where it now stands and the call's `stances` talk follows) · `null` (walked off: asked again). `radar.js`
+(`PLAYS.radar`, the cop's `radar` call from Officer): a code-built speed trailer (one 256² canvas redrawn only when the number
+changes) on the walk, the radar gun on her `Arm_R`, the call's three `cars` (seeded per call: a speeder, one a hair over,
+Bubbe) driven along her side's lane on `ctx.world.road` (one car at a time), a foot spot ✋ CLOCK IT; the stop's car + driver
+are hidden meanwhile (`scene.js › stageShow`, `sc.hide`) and on a clocked speeder moved to the measured kerb just past her
+(`restage(x, z)`), his car eases in on a curve and hands over. Local only (her own business): the passing cars + the trailer;
+the pulled-over driver is the stop's caller puppet as before (0 extra messages). Test `careersworld4`.
+
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
 `linesNow` says a `when` line while it's true, inside react's shared speech turn: one passer-by line every 80–150 s on foot,

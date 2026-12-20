@@ -5,7 +5,7 @@
 // fact? (react: [group, fact]), envelope? }], then?: a second leg (walk someone home) }. Picked lines only (no free text).
 // {fam} = the family at the door ("the Katzes"), {name} = a first name.
 
-export default {
+const COP = {
     id: "cop", name: "Police officer", icon: "👮", color: "#1A237E",
     // where she clocks in: the town spot (ctx.town.spot) + the interior (interiors' id) + whose desk asks
     home: { spot: "precinct", room: "police", hot: "desk", who: "Officer Pomerantz", place: "precinct" },
@@ -60,6 +60,8 @@ export default {
     examFee: 60,
     examPass: 2,
     examName: "The police academy",
+    // (stage 1b: PLAYED — the parking course on the municipal lot, E 8th St: academy.js. The rounds below stay for tests.)
+    examPlay: "course",
     examRounds: [
         { q: "📻 The radio says \"10-4\". It means:", a: [["✅ Okay, got it", 1], ["🍩 Ten donuts, four coffees", 0], ["🕓 Lunch at 10:04", 0]] },
         { q: "📻 \"We've got a 10-50 on Avenue J.\" That's:", a: [["🚗 A car crash", 1], ["🥯 Fifty bagels missing", 0], ["🎂 Someone turned fifty", 0]] },
@@ -74,6 +76,10 @@ export default {
         wrong: ["No.", "Hm. No.", "That's… a choice."],
         pass: "You passed! Badge, notebook, a granola bar. Welcome, Probie.",
         fail: "Not this time. Try again tomorrow. Study the radio codes.",
+        course: "Sergeant Brisket runs the academy. \"The course is on the municipal lot, E 8th Street. Drive into the START box, park ONE bay, hit nothing. I'll be there. With a clipboard.\"",
+        courseBooked: "\"Your course is booked, Probie. Municipal lot, E 8th Street. The clipboard's waiting.\"",
+        coursePass: "Clean! That's a pass. Your badge is at the precinct desk.",
+        courseFail: "Oof. Not this time. Try again tomorrow.",
     },
 
     // ── a shift's calls (stage 1: on foot in town, at the doors of real houses) ──
@@ -133,3 +139,19 @@ export default {
     envelope: { caught: "Internal Affairs. That envelope was OURS. Badge on the desk, please.", charge: "BRIBERY" },
     radio: ["📻 \"All units…\" Oh. That's you.", "📻 Dispatch: \"Next call's on your board.\"", "📻 Knish: \"Can you grab me a coffee?\""],
 };
+// 📡 THE RADAR HOUR (stage 1b, ci/careers-world: radar.js PLAYS it): from Officer, a corner of her beat — the speed trailer
+// at the kerb, three cars come down the street, she CLOCKS one. A speeder pulls over at the kerb ahead and it's the traffic
+// stop's talk (the same four stances, the same envelope); a car under the limit = a wave and a "bad"; let them all go = "okay".
+COP.calls.push({ id: "radar", emoji: "📡", name: "The radar hour", min: 2, at: "corner", who: "The driver", play: "radar",
+    stage: { cast: "man", idle: ["gab", "shrug", "look"], prop: "car", lulu: { well: "write", okay: "write" } },
+    limit: 25,
+    // the three cars' speeds (mph), shuffled per call: one speeder, one a hair over, one well under (Bubbe)
+    cars: [{ mph: [36, 44], speeder: true }, { mph: [27, 29], hair: true }, { mph: [17, 21], bubbe: true }],
+    lines: {
+        hair: ["Twenty-eight in a twenty-five. He waves. You wave. Nobody's happy.", "Twenty-seven. Technically. He drives on, slowly, to make a point."],
+        bubbe: ["Nineteen in a twenty-five. Bubbe waves at you. You clocked BUBBE.", "Eighteen. A minivan full of kugel. You let it go, red-faced."],
+        none: ["Three cars, no ticket. The trailer blinks at nobody. Dispatch sighs.", "The speeder's long gone. Knish on the radio: \"Was that a forty?\""],
+    },
+    stances: COP.calls.find(c => c.id === "stop").stances });
+
+export default COP;

@@ -299,6 +299,14 @@ export const LIFT = {
         black: ["You owe me for a {name}. A van has a memory. Pay up, then we're friends again."],
     },
     settled: ["Okay. Paid. We're good. …I'm still watching you.", "Settled. And the punch card? Torn up. Start again, like a person."],
+    // (inside a room: he stands between her and the door)
+    room: {
+        ask: "The {name}? {price} coins. Pay for it, put it back, or I call the police. Your choice, gonif.",
+        pay: "💸 Pay for it · {price}", back: "↩️ Put it back", run: "🏃 Run for it",
+        paid: ["Paid. Good. …Next time, pay FIRST. Like a person.", "See? Paying. It's not so hard. I'm still watching you."],
+        putBack: ["Back on the counter. Good girl. I'm telling your mother anyway.", "Put it back. Thank you. Now buy something, or go."],
+        ran: ["HEY! OFFICER! THE GIRL WITH THE —!", "GONIF! Somebody stop her!"],
+    },
     gotAway: "Got away with the {name}! 🤏",
     pay: "💸 Pay for the {name} · {price}",
     btn: "🤏 Pocket it",

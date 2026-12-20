@@ -95,3 +95,4 @@ hearts, full tank, not enough coins dims a button).
 - **4 — 🚪 Duck into a shop** (storefronts: the owner at the door hides her for a price or throws her out; the cop may wait outside). Test `storefrontrefuge`. Next on the same idea: the pizza shop / bakery / market doors (rooms.js, market) — their keepers.
 - **🔧 The chop shop** (Corruption may pay): Velvel buys the hot test car — each one pays less (≈ 225 for a lifetime), each one is likelier to reach the law. Test `shops`.
 - **🛎️ A new face pays a stranger's surcharge** instead of being turned away (player shops): the coordinator applied the relay half (`server/shops.mjs` strangerFee, main 67378d729, deployed with the next relay deploy); the client half asks her with the total. Test `playershops` (both relay answers).
+- **5 — 🍕 Pocket it inside a room** (the pizza shop + the bakery; `liftInRoom` for any shop room — told to ci/kumquat): seen → pay / put it back / run for it (the cop's outside). Test `shoplift`.

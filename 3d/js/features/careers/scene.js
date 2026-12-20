@@ -343,6 +343,20 @@ STAGE.done = (def, q) => {
     if (SC.kid) { SC.kid.phase = "home"; SC.kid.t = 0; }
 };
 
+// ── for a PLAYED call (radar.js): the scene of the call she's on, hidden until it's its turn, and moved to the kerb where
+//    the speeder pulls over ──
+/** Show / hide the current call's person + props. → was there a scene? */
+export function stageShow(on) { const sc = curNow(); if (!sc) return false; sc.hide = !on; sc.p.obj.visible = !!on; if (sc.props) sc.props.visible = !!on; return true; }
+/** Move the current call's car + its driver to the measured kerb nearest x / z. → the car's pose { x, z, h } | null */
+export function restage(x, z) {
+    const sc = curNow();
+    if (!sc || !sc.car) return null;
+    atKerb(sc, { x, z });
+    sc.settled = true;
+    return { x: sc.car.position.x, z: sc.car.position.z, h: sc.carH != null ? sc.carH : sc.car.rotation.y };
+}
+/** The pulled-over car's look (radar.js drives the same car in, then hands over). */
+export const stageCar = () => ({ key: ["sedan", "town_minivan", "van"].find(k => models[k]) || null, paint: "#C0392B" });
 /** The ticket book in her hand while she writes (a few seconds). */
 function book(me) {
     const arm = me.obj.getObjectByName("Arm_L");
@@ -470,7 +484,7 @@ hook("hud", dt => {
     const talking = !!ctx.dialogOpen;
     const h = foot.facing || 0;
     if (SC.cur && !SC.cur.settled && !talking) { const f = Math.hypot(SC.cur.P.x - L.x, SC.cur.P.z - L.z); if (f < 34 && f > 3.2) settle(SC.cur, t); }
-    for (const sc of [SC.cur, ...SC.old]) if (sc) { sc.p.obj.visible = true; if (sc.props) sc.props.visible = true; tickScene(sc, dt, L, talking && sc === SC.cur); tickProps(sc, dt); }
+    for (const sc of [SC.cur, ...SC.old]) if (sc) { sc.p.obj.visible = !sc.hide; if (sc.props) sc.props.visible = !sc.hide; tickScene(sc, dt, L, talking && sc === SC.cur); tickProps(sc, dt); }
     if (SC.kid && driving) SC.kid.p.obj.visible = false;                         // (the lost boy rides along: back at her side when she gets out)
     else if (SC.kid) { SC.kid.p.obj.visible = true; tickKid(SC.kid, dt, L, h); if (SC.kid.gone) { dropScene(SC.kid); SC.kid = null; } }
     for (let i = SC.old.length - 1; i >= 0; i--) {

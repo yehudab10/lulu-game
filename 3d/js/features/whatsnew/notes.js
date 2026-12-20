@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "corp-kugelman-building", date: "2026-12-20", kind: "small", emoji: "🏢", title: "Three companies upstairs", where: "midwood:corp_tower",
         text: "The Kugelman Building has an insurer, a landlord and a paving firm. Climb any ladder to CEO. Some paperwork pays, if nobody reads it." },
+    { id: "freedom-duck-in", date: "2026-12-20", kind: "small", emoji: "🚪", title: "Duck into a shop",
+        text: "A cop on your tail? Try a shop door. Some owners hide you in the back, for a price. Some yell OUT. Some cops wait outside." },
+    { id: "freedom-envelope", date: "2026-12-20", kind: "small", emoji: "✉️", title: "Anyone can slip an envelope",
+        text: "The precinct captain and the mayor's aide take an envelope from anybody now. A nobody just gets worse odds of it staying quiet." },
+    { id: "careers-radar-hour", date: "2026-12-20", kind: "small", emoji: "📡", title: "The radar hour",
+        text: "Officers: set up the speed trailer, clock a speeder, pull him over. New cops park one bay on the municipal lot for the academy." },
     { id: "corp-gold-star-aba", date: "2026-12-20", kind: "small", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",
         text: "Gold Star ABA opened on a Midwood 2nd floor. Get hired at the front desk, take the calls, run the boss's day. Technicians report there." },
     { id: "freedom-test-drive", date: "2026-12-20", kind: "small", emoji: "🔑", title: "Keep driving",
