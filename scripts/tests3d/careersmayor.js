@@ -73,7 +73,9 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun"`, "back out (footRun)", 30000);
       await t.frames(6);
     };
-    const place = (x, z) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.phase = "walk"; return true; })()`);
+    const place = (x, z, fx = null, fz = null) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.phase = "walk"; if (${fx} != null) { F.h = F.camYaw = Math.atan2(${fx}, ${fz}); } return true; })()`);
+    // a door's approach point + its outward normal (homes' own)
+    const doorAt = id => g(`(() => { const h = ctx.homes.homes().find(x => x.id === ${JSON.stringify(id)}); return h ? { x: h.ap.x, z: h.ap.z, nx: h.ap.nx, nz: h.ap.nz } : null; })()`);
     if (!await enterHall()) return;
 
     await step("the switch off: no row", async () => {
@@ -120,14 +122,26 @@ module.exports = {
       // walk to the first door (the engine's target; the scene stages a resident there)
       const tg = await g(`(() => { const t = ${D}.target(); return t && { x: t.x, z: t.z, door: t.door }; })()`);
       t.check(`the round points at a real door (${JSON.stringify(tg)})`, !!tg && !!tg.door);
-      if (tg) { await place(tg.x + 3, tg.z + 3); await t.frames(30); }
-      if (SHOTS) { await g(`(${D}.K.force.pick = null, true)`); }
-      await shots("door", 30);
+      const dp = tg && await doorAt(tg.door);
+      if (dp) { await place(dp.x + dp.nx * 6, dp.z + dp.nz * 6, -dp.nx, -dp.nz); await t.frames(40); }
+      await shots("door", 30);            // (walking up: the resident out front, waving her over)
+      if (SHOTS && dp) {                   // (at the door: the pitch, the resident's face in the box)
+        await place(dp.x + dp.nx * 1.2, dp.z + dp.nz * 1.2, -dp.nx, -dp.nz);
+        await t.until(`__lulu3d.ctx.dialogOpen`, "the resident asks", 8000);
+        await opts(); await shots("pitch", 10);
+        await pickOpt(/One signature/); await drain(10);
+      }
       await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", true)`);
       const n0 = await g(`${D}.S().civic.sigs.length`);
-      for (let i = 0; i < 4 && await g(`!!${D}.S().shift && !${D}.S().shift.back`); i++) { await g(`(${D}.runCall(), true)`); await t.frames(8); }
+      for (let i = 0; i < 6 && await g(`!!${D}.S().shift && !${D}.S().shift.back`); i++) {
+        const t2 = await g(`(() => { const t = ${D}.target(); return t && t.door ? t.door : null; })()`);
+        const d2 = t2 && await doorAt(t2);
+        if (d2) await place(d2.x + d2.nx * 1.2, d2.z + d2.nz * 1.2, -d2.nx, -d2.nz);
+        await t.until(`(() => { const sh = __lulu3d.ctx.careers.debug.S().shift; return !sh || sh.back || sh.i > ${i}; })()`, "the call runs", 8000);
+        await t.frames(6);
+      }
       const s = await g(`JSON.parse(JSON.stringify(${D}.S().civic.sigs))`);
-      t.check(`each "well" door signs, once (${n0} → ${s.length}: ${s.join(", ").slice(0, 120)})`, s.length > n0 && new Set(s).size === s.length && s.every(x => /^midwood:/.test(x)));
+      t.check(`each "well" door signs, once (${n0} → ${s.length}: ${s.join(", ").slice(0, 120)})`, s.length >= 3 && new Set(s).size === s.length && s.every(x => /^midwood:/.test(x)));
       t.check("a door that signed is never asked again this term", await g(`${D}.ROLES.candidate.skipDoor(${JSON.stringify(s[0] || "")}) === true`));
       await g(`(${D}.end("done"), true)`);
       await t.frames(10);

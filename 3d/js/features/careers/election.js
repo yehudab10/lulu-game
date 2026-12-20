@@ -26,7 +26,6 @@ import { JOB_EXTRAS } from "../phone/apps.js";
 import { addWindowHook, LOBBY_BUILDERS } from "../cityhall/lobby.js";
 import { signTexture } from "../cityhall/rooms.js";
 import { TOWNS } from "../cityhall/data.js";
-import { hebrewOf, isYomTov } from "../seasons/calendar.js";
 import { tone } from "../interiors/fx.js";
 import * as V from "./vote.js";
 import { SLATE, SLOGANS, ENDORSERS, HER } from "./roles/mayor.js";
@@ -47,9 +46,7 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 // ── the calendar (the world date; Shabbos / Yom Tov never open or close anything) ──
 export function holy(di) {
     if (EL.force.holy) return !!EL.force.holy(di);
-    const d = new Date(di * V.DAY), loc = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
-    if (loc.getDay() === 6) return true;
-    try { const h = hebrewOf(loc); return !!(h && isYomTov(h.m, h.d)); } catch (e) { return false; }
+    return V.holyDay(di);         // (vote.js: the relay asks the very same function)
 }
 /** Where today stands in the term (vote.js › termOf). */
 export function pos() {
@@ -223,7 +220,7 @@ const WHY = {
 /** The filing's facts for vote.js › canFile. */
 function fileFacts(town, p = pos()) {
     const c = C(), s = S();
-    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && c.past.term === p.term ? { term: c.past.term, inRow: c.past.inRow } : null, term: p.term,
+    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && (c.past.term === p.term || (c.past.inRow >= 9 && c.past.term === p.term - 1)) ? { term: p.term, inRow: c.past.inRow } : null, term: p.term,      // (inRow 9 = removed: the next term's filing is closed to her too)
         judge: !!s.roles.judge, rung: rung(), played: played(), convictedDays: convDays(), warrant: warrant(), coins: coins(), sigs: c.sigs.length, sigsNeed: sigsNeed(), count: (SLATE[town] || []).length, local: true };
 }
 export const filedHere = (town, p = pos(), c = C()) => !!(c.filed && c.filed.paid && c.filed.term === p.term && c.filed.town === town);

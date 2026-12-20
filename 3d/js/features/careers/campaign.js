@@ -27,6 +27,12 @@ import { EL, C, pos, on_, filedHere } from "./election.js";
 
 export const CP = { signs: null, posters: null, rally: null, count: null, t: 0, force: {}, stats: { rallies: 0, counts: 0, signs: 0 } };
 const SIGN_R = 150, NPC_EVERY = 6;
+/** Where things stand in front of City Hall, in metres out from its door (`front`'s n) / along its frontage (u). The rally:
+ *  her podium on the forecourt, she behind it facing the street, the crowd in an arc on the sidewalk facing her. The count:
+ *  the two NPC candidates on the steps, the board beside them facing out, she on the sidewalk among the crowd (flanking
+ *  her, never between her and the board) — the camera behind her sees the board, the steps and the hall. */
+export const RS = { podium: 1.8, stand: 1.15, crowd: 2.6 };
+export const CS = { cands: 1.1, board: [2.7, 1.3], her: 4.4, herU: -1.4, crowd: [[-2.7, 4.1], [-0.1, 4.0], [-3.6, 4.8], [0.9, 4.7], [-4.5, 4.2], [1.8, 4.1], [-3.2, 5.5], [0.5, 5.6]] };
 const inTown = () => !!(ctx.town && ctx.town.active);
 const townNow = () => (inTown() ? ctx.town.id : null);
 const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
@@ -167,14 +173,14 @@ function postersTick() {
 
 // ── a small crowd (the rally + the count): people placed, facing a point, gesturing ──
 const LOOKS = [["npcWoman", "#C2185B"], ["npcMan", "#3949AB"], ["npcWoman", "#00838F"], ["npcMan", "#6D4C41"], ["npcKid", "#EF6C00"], ["npcWoman", "#5E35B1"], ["npcMan", "#2E7D32"], ["bubbe", "#AD1457"]];
-function crowd(sp, n, at, faceTo, seed) {
+/** People at `spots` [{ u, n }] (City Hall's frontage axes: along it, out from the door), each facing `faceTo`. */
+function crowd(sp, spots, faceTo, seed) {
     const d = V.rng(seed), out = [];
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < spots.length; i++) {
         const [model, top] = LOOKS[i % LOOKS.length];
         if (!models[model]) continue;
         const p = spawnPerson(model, { colors: { Top: top, Bottom: pick(["#37474F", "#4E342E", "#283593"]), Hair: pick(["#3E2723", "#212121", "#8D6E63"]) } });
-        const a = (i - (n - 1) / 2) * 0.32 + (d() - 0.5) * 0.1, r = at.r + (i % 2) * 1.1 + d() * 0.4;
-        const x = at.x + Math.sin(a + at.ry) * r, z = at.z + Math.cos(a + at.ry) * r;
+        const f = front(sp, spots[i].u + (d() - 0.5) * 0.25, spots[i].n + (d() - 0.5) * 0.25), x = f.x, z = f.z;
         p.obj.position.set(x, 0, z);
         p.obj.rotation.y = Math.atan2(faceTo.x - x, faceTo.z - z);
         p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
@@ -201,24 +207,55 @@ function bakeBox(parts) {
 }
 function disposeGroup(g) { if (!g) return; if (g.parent) g.parent.remove(g); g.traverse(o => { if (o.isMesh) { if (o.geometry !== BOARD_GEO && o.geometry !== POST_GEO) o.geometry.dispose(); if (o.material !== POST_MAT && !(o.material.map && [...TEX.values()].includes(o.material.map))) o.material.dispose(); } }); }
 
+// ── 🎬 a set shot while a scene runs (golden rule 12d): she's held at her mark facing `face`, the camera at `cam` ──
+const _from = new THREE.Vector3(), _look = new THREE.Vector3();
+/** sh: { at: { x, z }, face: { x, z } (a point she looks at), shot(up) → { from: [u, n, y], look: [u, n, y], fov } }, sp. */
+function holdShot(R0, sp, sh) {
+    if (!ctx.foot || !ctx.foot.script || ctx.state !== "footRun") return false;
+    R0.hold = 0;
+    return ctx.foot.script({
+        update(dt, P, F) {
+            if (F && F.pos) { F.pos.x = sh.at.x; F.pos.z = sh.at.z; F.h = Math.atan2(sh.face.x - sh.at.x, sh.face.z - sh.at.z); }
+            if (!R0.running) R0.hold += dt;
+            return R0.running || R0.hold < 1.6;
+        },
+        camera(dt) {
+            if (!ctx.cam || !ctx.cam.cinematic) return false;
+            const up = innerHeight > innerWidth, c = sh.shot(up);
+            const a = front(sp, c.from[0], c.from[1]), b = front(sp, c.look[0], c.look[1]);
+            _from.set(a.x, c.from[2], a.z); _look.set(b.x, c.look[2], b.z);
+            ctx.cam.cinematic(_from, _look, dt, 4, c.fov);
+            return true;
+        },
+        abort() { R0.running = false; },
+    });
+}
+/** The rally's shot: from the crowd's side, a little off-centre — her at the podium, City Hall behind her, heads below. */
+export const RALLY_SHOT = up => (up ? { from: [1.6, RS.podium + 7.6, 3.4], look: [0, RS.podium, 1.5], fov: 58 } : { from: [2.4, RS.podium + 5.6, 2.5], look: [0, RS.podium - 0.4, 1.55], fov: 46 });
+/** The count's shot: over her shoulder from the sidewalk — the board, the candidates on the steps, the hall's door. */
+export const COUNT_SHOT = up => (up ? { from: [CS.herU - 1.0, CS.her + 4.6, 3.6], look: [1.0, CS.cands, 1.5], fov: 60 } : { from: [CS.herU - 1.6, CS.her + 3.4, 2.7], look: [0.9, CS.cands, 1.6], fov: 48 });
+
 // ── 📣 THE RALLY ──
 function rallyWanted(town, p, c) { return !!(c.rally && c.rally.term === p.term && c.rally.booked && !c.rally.q && filedHere(town, p, c) && p.stage === "campaign"); }
 function rallyBuild(sp, town) {
-    const podium = front(sp, 0, 2.6), g = bakeBox([
+    const podium = front(sp, 0, RS.podium), g = bakeBox([
         { w: 0.7, h: 1.05, d: 0.5, x: 0, y: 0.52, z: 0, c: "#5D4037" }, { w: 0.78, h: 0.06, d: 0.56, x: 0, y: 1.08, z: 0, c: "#8D6E63" },
         { w: 0.5, h: 0.3, d: 0.02, x: 0, y: 0.7, z: 0.26, c: "#1565C0" },
-        { w: 3.6, h: 0.12, d: 0.04, x: 0, y: 2.4, z: -0.8, c: "#C62828" }, { w: 3.6, h: 0.12, d: 0.04, x: 0, y: 2.28, z: -0.8, c: "#FFFFFF" }, { w: 3.6, h: 0.12, d: 0.04, x: 0, y: 2.16, z: -0.8, c: "#1565C0" },
-        { w: 0.06, h: 2.5, d: 0.06, x: -1.8, y: 1.25, z: -0.8, c: "#9E9E9E" }, { w: 0.06, h: 2.5, d: 0.06, x: 1.8, y: 1.25, z: -0.8, c: "#9E9E9E" },
+        // two little flags on the podium's front corners (red · blue)
+        { w: 0.015, h: 0.5, d: 0.015, x: -0.36, y: 1.32, z: 0.24, c: "#9E9E9E" }, { w: 0.2, h: 0.13, d: 0.01, x: -0.27, y: 1.5, z: 0.24, c: "#C62828" },
+        { w: 0.015, h: 0.5, d: 0.015, x: 0.36, y: 1.32, z: 0.24, c: "#9E9E9E" }, { w: 0.2, h: 0.13, d: 0.01, x: 0.45, y: 1.5, z: 0.24, c: "#1565C0" },
     ]);
     g.position.set(podium.x, 0, podium.z); g.rotation.y = podium.ry; g.name = "RallyPodium";
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34), new THREE.MeshStandardMaterial({ map: signTex(HER, "Lulu", SLOGANS[C().filed.slogan] || "", "#1565C0") }));
     face.position.set(0, 0.72, 0.262); g.add(face);
     ctx.scene.add(g);
-    const stand = front(sp, 0, 1.9);
+    const stand = front(sp, 0, RS.stand);
     const R0 = { town, g, at: stand, people: [], rm: null, running: false, t: 0 };
     ensureModels(["npcWoman", "npcMan", "npcKid", "bubbe"]).then(() => {
         if (CP.rally !== R0) return;
-        R0.people = crowd(sp, 9, { x: podium.x, z: podium.z, r: 4.2, ry: podium.ry }, podium, V.seedOf(`rally:${town}:${pos().term}`));
+        const spots = [];
+        for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.3; spots.push({ u: Math.sin(a) * (RS.crowd + (i % 2) * 1.0), n: RS.podium + Math.cos(a) * (RS.crowd + (i % 2) * 1.0) }); }
+        R0.people = crowd(sp, spots, podium, V.seedOf(`rally:${town}:${pos().term}`));
     }).catch(() => {});
     if (ctx.foot && ctx.foot.addSpot) R0.rm = ctx.foot.addSpot({
         r: 2.2, short: "RALLY",
@@ -234,6 +271,8 @@ export async function runRally(R0 = CP.rally) {
     if (!R0 || R0.running || ctx.dialogOpen) return null;
     R0.running = true;
     const c = C(), p = pos();
+    const sp = cityhall();
+    if (sp) { holdShot(R0, sp, { at: front(sp, 0, RS.stand), face: front(sp, 0, RS.podium + 4), shot: RALLY_SHOT }); }
     let sum = 0;
     try {
         bubble(ctx.foot && ctx.foot.obj, "Is this on?", 1.6);
@@ -284,7 +323,7 @@ function countBuild(sp, c) {
     const names = { [HER]: "Lulu" }, colors = { [HER]: "#1565C0" };
     for (const n of sl) { names[n.id] = n.short; colors[n.id] = n.color; }
     const R0 = { town, res, names, colors, people: [], cands: [], g: null, running: false, done: false, cv: null, tex: null, rm: null };
-    const b = front(sp, 2.4, 2.2);
+    const b = front(sp, CS.board[0], CS.board[1]);
     const g = new THREE.Group(); g.position.set(b.x, 0, b.z); g.rotation.y = b.ry; g.name = "ResultsBoard";
     const face = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.25), new THREE.MeshBasicMaterial({ map: boardTex(R0, 0), toneMapped: false }));
     face.position.set(0, 1.9, 0.04); g.add(face);
@@ -292,18 +331,19 @@ function countBuild(sp, c) {
     ctx.scene.add(g); R0.g = g;
     ensureModels(["npcWoman", "npcMan", "npcKid", "bubbe"]).then(() => {
         if (CP.count !== R0) return;
-        const mid = front(sp, 0, 2.0);
-        R0.people = crowd(sp, 8, { x: mid.x, z: mid.z, r: 4.6, ry: mid.ry }, mid, V.seedOf(`count:${town}:${res.term}`));
+        const steps = front(sp, 0, CS.cands);
+        R0.people = crowd(sp, CS.crowd.map(([u, n]) => ({ u, n })), steps, V.seedOf(`count:${town}:${res.term}`));
         // the NPC candidates on the steps, either side of where she'll stand
         sl.forEach((n, i) => {
             if (!models.npcMan) return;
             const p = spawnPerson("npcMan", { colors: n.colors });
-            const f = front(sp, (i ? 1.6 : -1.6), 1.2);
+            const f = front(sp, (i ? 1.4 : -1.4), CS.cands);
             p.obj.position.set(f.x, 0, f.z); p.obj.rotation.y = f.ry; ctx.scene.add(p.obj);
             R0.cands.push({ id: n.id, p, t: 0 });
         });
     }).catch(() => {});
-    const stand = front(sp, 0, 1.4);
+    const stand = front(sp, CS.herU, CS.her);
+    R0.at = stand;
     if (ctx.foot && ctx.foot.addSpot) R0.rm = ctx.foot.addSpot({
         r: 3.0, short: "RESULTS",
         pos() { return CP.count === R0 && !R0.running && !R0.done && onFoot() ? { x: stand.x, z: stand.z } : null; },
@@ -328,6 +368,8 @@ export async function runCount(R0 = CP.count) {
     if (!R0 || R0.running || R0.done || ctx.dialogOpen) return false;
     R0.running = true;
     const c = C(), res = R0.res, won = res.winner === HER, w = R0.names[res.winner] || res.winner;
+    const sp = cityhall();
+    if (sp) holdShot(R0, sp, { at: front(sp, CS.herU, CS.her), face: front(sp, 0.4, CS.cands), shot: COUNT_SHOT });
     try {
         bubble(R0.people[0] && R0.people[0].p.obj, "Shh! The results!", 2);
         for (let k = 0; k <= 20; k++) { boardTex(R0, k / 20); if (k === 20 || !quiet()) await wait(0.12); }
@@ -377,4 +419,4 @@ hook("hud", dt => {
 on("town:leave", () => { dropSigns(); dropPosters(); rallyDrop(); countDrop(); });
 on("title", () => { dropSigns(); dropPosters(); rallyDrop(); countDrop(); });
 
-export const campaignDebug = { CP, runRally, runCount, signsTick, cityhall, front };
+export const campaignDebug = { CP, RS, CS, RALLY_SHOT, COUNT_SHOT, runRally, runCount, signsTick, cityhall, front };

@@ -51,14 +51,14 @@ import { officeDebug } from "./mayoroffice.js";
 import { civic } from "./civic.js";
 
 // ── THE SWITCHES ──
-const SWITCH_ON_FOR_PLAYERS = Object.assign({}, SWITCH);
 const Q = (typeof location !== "undefined" && location.search) || "";
 const QP = (Q.match(/[?&]careers=([^&]*)/) || [])[1];
 const force = QP === "1" || QP === "on" ? true : QP === "0" || QP === "off" ? false : null;
 if (force != null) for (const k of Object.keys(SWITCH)) SWITCH[k] = force;
 if (ctx.TEST && force == null) { const t = /[?&]enable=[^&]*\bcareers\b/.test(Q); for (const k of Object.keys(SWITCH)) SWITCH[k] = t; }
-// (🗳️ stage 4 — the election + the mayor — only on its own tests' pages while it's off for players: `&enable=…careersmayor`)
-if (ctx.TEST && force == null && !SWITCH_ON_FOR_PLAYERS.mayor) SWITCH.mayor = /[?&]enable=[^&]*\bcareersmayor\b/.test(Q);
+// (🗳️ stage 4 — the election + the mayor — on a test page only with its own word, `&enable=…careersmayor`: the Permits
+//  window's "Run for mayor" row and the lawn signs stay out of every other careers test's way)
+if (ctx.TEST && force == null) SWITCH.mayor = /[?&]enable=[^&]*\bcareersmayor\b/.test(Q);
 
 // the envelope's charge has its own court lines (law: the first match wins)
 on("boot", () => {

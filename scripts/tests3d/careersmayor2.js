@@ -73,9 +73,12 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun"`, "back out (footRun)", 30000);
       await t.frames(6);
     };
-    const place = (x, z) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.phase = "walk"; return true; })()`);
+    const place = (x, z, fx = null, fz = null) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.phase = "walk"; if (${fx} != null) { F.h = F.camYaw = Math.atan2(${fx}, ${fz}); } return true; })()`);
+    // a door's approach point + its outward normal (homes' own)
+    const doorAt = id => g(`(() => { const h = ctx.homes.homes().find(x => x.id === ${JSON.stringify(id)}); return h ? { x: h.ap.x, z: h.ap.z, nx: h.ap.nx, nz: h.ap.nz } : null; })()`);
     if (!await enterHall()) return;
 
+    await leaveHall();      // (the shared opening walked her into City Hall: out first, the steps below come back in)
     // she's on the ballot already (part 1 plays the filing): term 25, filed on day 3 with 16 signatures
     await g(`(() => { const c = ${D}.S().civic; c.term = 25; c.town = "midwood"; c.sigs = Array.from({ length: 16 }, (_, i) => "midwood:s" + i); c.filed = { term: 25, town: "midwood", slogan: 4, at: Date.now(), paid: true }; ${D}.hire("candidate"); ${D}.S().roles.candidate.rank = 2; return true; })()`);
     await at(6);
@@ -85,8 +88,11 @@ module.exports = {
       await g(`(${D}.start("candidate", 777), true)`); await t.frames(4);
       t.check("a canvass round: no petition doors", await g(`${D}.S().shift.calls.every(c => !/^sign_/.test(c.id))`));
       const tg = await g(`(() => { const t = ${D}.target(); return t && { x: t.x, z: t.z, door: t.door }; })()`);
-      await place(tg.x + 2, tg.z + 2); await t.frames(30);
-      await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", ${D}.runCall(), true)`); await t.frames(10);
+      const dp = await doorAt(tg.door);
+      await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", true)`);
+      await place(dp.x + dp.nx * 1.2, dp.z + dp.nz * 1.2, -dp.nx, -dp.nz);
+      await t.until(`__lulu3d.ctx.careers.debug.S().civic.canvass.length > 0`, "the canvass call runs", 10000);
+      await t.frames(10);
       const cv = await g(`JSON.parse(JSON.stringify(${D}.S().civic.canvass))`);
       t.check(`won over → that door is on her list (${cv.join(",")})`, cv.length === 1 && cv[0] === tg.door);
       await g(`(${D}.end("walked"), ${D}.K.force.pick = null, ${D}.K.quiet = false, true)`);
@@ -94,7 +100,8 @@ module.exports = {
       const sg = await g(`(() => { const G = ${D}.campaign.CP.signs; if (!G) return null; const o = {}; for (const [k, m] of Object.entries(G.boards)) o[k] = m.count; return { o, posts: G.posts.count }; })()`);
       const dbg = await g(`(() => { const h = ctx.homes.homes().find(x => x.id === ${JSON.stringify("__D__")}); const me = ctx.foot.pos; return h ? { st: h.status, d: Math.round(Math.hypot(h.door.x - me.x, h.door.z - me.z)), ap: !!h.ap } : "no home"; })()`.replace("__D__", tg.door));
       t.check(`her sign stands on that lawn + the NPCs' on about one in six (${JSON.stringify(sg)} ${JSON.stringify(dbg)})`, !!sg && sg.o.lulu >= 1 && (sg.o.marxdani + sg.o.pickleman) >= 1 && sg.posts === sg.o.lulu + sg.o.marxdani + sg.o.pickleman);
-      await place(tg.x + 4, tg.z + 5); await t.frames(20);
+      // (the sign on that lawn from the pavement, looking at the house)
+      await place(dp.x + dp.nx * 5 + dp.nz * 2, dp.z + dp.nz * 5 - dp.nx * 2, -dp.nx, -dp.nz); await t.frames(30);
       await shots("lawn", 20);
     });
 
@@ -111,11 +118,20 @@ module.exports = {
       await away();
       await leaveHall();
       const sp = await g(`(() => { const s = ctx.town.spot("cityhall"); return { x: s.x, z: s.z, nx: s.nx, nz: s.nz }; })()`);
-      await place(sp.x + sp.nx * 8, sp.z + sp.nz * 8); await t.frames(30);
+      const rs = await g(`${D}.campaign.RS.stand`);
+      await place(sp.x + sp.nx * rs, sp.z + sp.nz * rs, sp.nx, sp.nz); await t.frames(30);
       t.check("out front: her posters on boards + the rally's podium + a crowd", await g(`!!${D}.campaign.CP.posters && !!${D}.campaign.CP.rally`));
       await t.frames(40);
       await shots("rally", 30);
+      if (SHOTS) {          // (the speech, played by hand: the set shot from the crowd's side)
+        await g(`(${D}.campaign.runRally(), true)`);
+        for (let k = 0; k < 3; k++) { await opts(); if (k === 0) await shots("speech", 24); await pickOpt(/Midwood! I see you|pothole|bench for every|Vote Lulu/); await t.frames(30); }
+        await t.until(`!(__lulu3d.ctx.careers.debug.campaign.CP.rally && __lulu3d.ctx.careers.debug.campaign.CP.rally.running)`, "the rally ends", 20000);
+        await g(`(${D}.S().civic.rally.q = 0, ${D}.S().civic.rally.booked = true, ${D}.campaign.CP.rally && (${D}.campaign.CP.rally.running = false), true)`);
+        await t.frames(120);
+      }
       await g(`(${D}.campaign.CP.force.pick = "best", ${D}.election.EL.force.quiet = true, true)`);
+      if (!await g(`!!${D}.campaign.CP.rally`)) { await t.frames(30); }
       const q = await g(`${D}.campaign.runRally()`);
       t.check(`the rally, played: three good lines → a roaring score (${q})`, q === 1 && await g(`${D}.S().civic.rally.q`) === 1);
       await g(`(${D}.campaign.CP.force.pick = null, ${D}.election.EL.force.quiet = false, true)`);
@@ -163,12 +179,21 @@ module.exports = {
       const card = await t.L(`import("./js/features/phone/apps.js").then(m => (m.JOB_EXTRAS.find(x => x.id === "election") || {}).html())`);
       t.check("📱 › 💼 Jobs: \"The count is in\" until she's seen it", /The count is in/.test(card || ""));
       const sp = await g(`(() => { const s = ctx.town.spot("cityhall"); return { x: s.x, z: s.z, nx: s.nx, nz: s.nz }; })()`);
-      await place(sp.x + sp.nx * 7, sp.z + sp.nz * 7); await t.frames(40);
+      const ch = await g(`(() => { const s = ctx.town.spot("cityhall"), f = ${D}.campaign.front(s, ${D}.campaign.CS.herU, ${D}.campaign.CS.her); return { x: f.x, z: f.z }; })()`);
+      await place(ch.x, ch.z, -sp.nx, -sp.nz); await t.frames(40);
       t.check("on City Hall's steps: the results board + the candidates + a crowd", await g(`!!${D}.campaign.CP.count && !!${D}.campaign.CP.count.g`));
       await t.frames(30);
       await shots("count", 30);
-      await g(`(${D}.campaign.CP.force.pick = 0, ${D}.election.EL.force.quiet = true, true)`);
-      await g(`${D}.campaign.runCount()`);
+      if (SHOTS) {          // (the count, played: the bars grow, the clerk, her speech)
+        await g(`(${D}.campaign.runCount(), true)`);
+        await t.frames(60);
+        await shots("bars", 10);
+        await opts(); await shots("victory", 16);
+        await pickOpt(/Thank you|Kugel|car/); await t.frames(40);
+      } else {
+        await g(`(${D}.campaign.CP.force.pick = 0, ${D}.election.EL.force.quiet = true, true)`);
+        await g(`${D}.campaign.runCount()`);
+      }
       t.check("the count, played: shown once (the 📱 row goes)", await g(`${D}.S().civic.shown === 25`));
       await g(`(${D}.campaign.CP.force.pick = null, ${D}.election.EL.force.quiet = false, true)`);
     });

@@ -56,6 +56,20 @@ export const termStart = t => EPOCH_DAY + t * TERM.days;
 /** A date key for a day index ("2026-12-20"). */
 export function keyOf(di) { const d = new Date(di * DAY); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; }
 
+/** Shabbos or Yom Tov on day index `di` (the Hebrew calendar through Intl, the same table as features/seasons/calendar.js'
+ *  YOMTOV): the game AND the relay pass this as `holy`, so both move the same days. No Intl → Shabbos only. */
+const YOMTOV = { Tishri: [1, 2, 10, 15, 16, 22, 23], Nisan: [15, 16, 21, 22], Sivan: [6, 7] };
+let HF = null;
+export function holyDay(di) {
+    const d = new Date(di * DAY + 12 * 3600000);
+    if (d.getUTCDay() === 6) return true;
+    try {
+        if (!HF) HF = new Intl.DateTimeFormat("en-u-ca-hebrew", { timeZone: "UTC", month: "long", day: "numeric" });
+        let m = "", n = 0;
+        for (const x of HF.formatToParts(d)) { if (x.type === "month") m = x.value; else if (x.type === "day") n = +x.value; }
+        return !!(YOMTOV[m] && YOMTOV[m].includes(n));
+    } catch (e) { return false; }
+}
 /** The days that move (holy = (dayIndex) → bool, the caller's Shabbos / Yom Tov). → { fileEnd, vote } as term days 1–14. */
 export function moved(t, holy = null) {
     const h = d => (holy ? !!holy(termStart(t) + d - 1) : false);
