@@ -27,7 +27,8 @@
 import { Kit } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 
-const CORE = 6.2;          // the classic room width (the core rooms' furniture is laid out for ≥ 6.0)
+const CORE = 6.2;
+const LANE_Z0 = 0.25;      // (layout.js LANE.z0: where the walking lane starts — the solid things stand behind it)          // the classic room width (the core rooms' furniture is laid out for ≥ 6.0)
 /** Floors: { c } wood / carpet / lino colour, or { tile: [a, b], n } a checker. */
 const F = {
     wood: { c: "#B58457", r: 0.7 }, tile: { tile: ["#E8E2D6", "#FFFFFF"] }, carpet: { c: "#7FA7C9", r: 1 },
@@ -61,6 +62,9 @@ export const TYPES = {
         lamp: { c: "#FFF1D8", i: 5.5 },
         win: { kitchen: [{ dx: -1.6 }], living: [{ dx: 0.9 }], bedroom: [{ dx: 0.4 }] },
         sound: "bass", swap: { "living:Bookcase": "flatpack" },
+        // (a young couple's living room: the couch, the TV on the back wall, the half-built shelf — no armchair yet)
+        at: { "living:TV": (r, F) => [{ x: F.cx + 1.75, z: F.wz(0.45), ry: 0 }], "living:Armchair": Object.assign(() => [], { only: true }),
+            "living:Bookcase": (r, F) => [{ x: F.wx1(0.36), z: LANE_Z0 - 0.75, ry: -Math.PI / 2 }, { x: F.cx - 2.3, z: F.wz(0.36), ry: 0 }] },
         dress: dressStarter,
     },
     bigfamily: {
@@ -82,6 +86,8 @@ export const TYPES = {
         lamp: { c: "#E6EEFF", i: 3.3 },
         win: { living: [{ dx: 0.9, high: true }] },        // ONE high little window (it's below the street)
         sound: "steps", swap: { "living:Bookcase": "metal" },
+        // (a shallow room: the TV on the back wall, the wire shelving on the side wall)
+        at: { "living:TV": (r, F) => [{ x: F.cx + 1.75, z: F.wz(0.45), ry: 0 }], "living:Bookcase": (r, F) => [{ x: F.wx1(0.4), z: LANE_Z0 - 0.8, ry: -Math.PI / 2 }, { x: F.wx0(0.4), z: LANE_Z0 - 0.8, ry: Math.PI / 2 }] },
         dress: dressBasement,
     },
     newbuild: {
@@ -208,6 +214,8 @@ export function tinter(rt, T) {
     });
 }
 
+/** A swapped piece's floor footprint [w, d] (the placement pass — layout.js — makes room for what's really there). */
+export const SWAP_SIZE = { china: [1.56, 0.46], sideboard: [1.62, 0.42], flatpack: [1.25, 0.36], metal: [1.5, 0.4] };
 /** A swapped kit piece (built in code, same footprint): → THREE.Group, or null. */
 export function swapPiece(kind) {
     const k = new Kit();
@@ -270,15 +278,16 @@ function boxStack(k, x, z, n, R, base = 0) {
 
 function dressBubbe(api) {
     const { k, room, D, doorX } = api, bz = -D / 2, L = room("living"), K = room("kitchen");
-    // the plastic on the couch (the couch: 2.2 × 0.9 at L.cx − 0.8 against the back wall)
-    k.box(2.3, 0.92, 0.98, "#E1F5FE", L.cx - 0.8, 0.46, bz + 0.75, { m: "glass" });
+    const C = api.at("Couch", "living") || { x: L.cx - 0.8, z: bz + 0.75 }, CT = api.at("CoffeeTable", "living") || { x: L.cx - 0.8, z: 0.45 };
+    // the plastic on the couch (wherever the placement pass put it — layout.js)
+    k.box(2.3, 0.92, 0.98, "#E1F5FE", C.x, 0.46, C.z, { m: "glass" });
     // a wall of photos round the one big picture: grandchildren, weddings, a bar mitzvah, Zeidy in uniform
     const spots = [[-2.35, 1.3], [-2.35, 1.85], [-1.85, 2.3], [-1.75, 1.45], [-1.45, 1.95], [-0.15, 1.95], [-0.05, 1.4], [0.25, 2.3], [0.45, 1.75], [-1.05, 2.4]];
     spots.forEach(([dx, y], i) => frame(k, L.cx + dx, y, bz + 0.02, 0.26 + (i % 3) * 0.06, 0.32 + (i % 2) * 0.08, i % 3 ? "#8D6E63" : "#D4AF37", SEPIA[i % SEPIA.length]));
     // a doily + the candy dish nobody's allowed to touch, on the coffee table
-    k.cyl(0.22, 0.22, 0.006, "#FFFFFF", L.cx - 0.8, 0.43, 0.45, {}, 14);
-    k.cyl(0.13, 0.08, 0.07, "#B3E5FC", L.cx - 0.8, 0.47, 0.45, { m: "glass" });
-    for (let i = 0; i < 6; i++) k.ball(0.03, BRIGHT[i], L.cx - 0.85 + (i % 3) * 0.05, 0.5, 0.42 + (i > 2 ? 0.06 : 0), {}, 6);
+    k.cyl(0.22, 0.22, 0.006, "#FFFFFF", CT.x, 0.43, CT.z, {}, 14);
+    k.cyl(0.13, 0.08, 0.07, "#B3E5FC", CT.x, 0.47, CT.z, { m: "glass" });
+    for (let i = 0; i < 6; i++) k.ball(0.03, BRIGHT[i], CT.x - 0.05 + (i % 3) * 0.05, 0.5, CT.z - 0.03 + (i > 2 ? 0.06 : 0), {}, 6);
     // the plastic runner from the front door
     k.box(0.75, 0.012, 1.9, "#E0F7FA", doorX, 0.012, D / 2 - 1.15, { m: "glass" });
     // the kitchen clock + the calendar from the butcher
@@ -298,8 +307,8 @@ function dressStarter(api) {
     if (K) api.solid("boxes2", K.cx + 2.3, 1.55, 0.75, 0.62, "low", (k2, x, z) => boxStack(k2, x, z, 2, R));
     // a bare bulb on a cord (the light fixture is "on the list")
     k.cyl(0.006, 0.006, 0.7, "#212121", L.cx + 0.2, api.wall - 0.35, 0.4); k.ball(0.07, "#FFF6D5", L.cx + 0.2, api.wall - 0.74, 0.4, { m: "glow" });
-    // a flat-pack box leaning on the wall + its allen key + the instructions
-    k.box(1.3, 0.75, 0.1, "#C8A26B", L.cx + 0.9, 0.38, bz + 0.2, { rx: -0.12 });
+    // a flat-pack box leaning on the end wall + its allen key + the instructions (a solid piece: it takes its own floor)
+    api.solid("flatbox", L.x0 + 0.22, LANE_Z0 - 0.75, 0.24, 1.3, "low", (k2, x, z) => k2.box(1.3, 0.75, 0.1, "#C8A26B", x - 0.03, 0.38, z, { ry: Math.PI / 2 }));
     k.box(0.4, 0.3, 0.005, "#FFFFFF", L.cx + 0.2, 0.004, 1.5, { ry: 0.4 }); k.box(0.07, 0.01, 0.01, "#9E9E9E", L.cx + 0.45, 0.01, 1.62, { ry: 1.1 });
     if (B) {
         // the bedroom: a mattress on a frame, a duvet, a lamp on a box, the laundry
@@ -312,7 +321,8 @@ function dressStarter(api) {
         for (let i = 0; i < 4; i++) k.box(0.32, 0.06, 0.26, BRIGHT[(i * 3) % 8], B.cx + 0.9 + (R() - 0.5) * 0.4, 0.03 + i * 0.05, 1.5 + (R() - 0.5) * 0.3, { ry: R() * 3 });
     }
     // the fridge: a single takeout menu
-    if (K) k.box(0.22, 0.3, 0.01, "#FFEB3B", K.cx + 2.5, 1.3, bz + 0.79);
+    const Fr = api.at("Fridge", "kitchen");
+    if (K && Fr) k.box(0.22, 0.3, 0.01, "#FFEB3B", Fr.x, 1.3, Fr.z + 0.42);
 }
 
 function dressBig(api) {
@@ -326,8 +336,7 @@ function dressBig(api) {
     } };
     if (Kd) {
         scatter(Kd, 10, -2.6, 2.6, -0.6, 2.2);
-        // a second bunk bed (four kids in two rooms is a luxury they don't have)
-        api.put("BunkBed", Kd.cx + 2.45, bz + 0.6, 0, 2.0, 0.95, "tall");
+        // (its second bunk bed is furniture now — layout.js FURNISH.kids, placed with the rest)
     }
     if (L) {
         scatter(L, 6, -2.5, 0.8, 0.9, 2.1);
@@ -346,12 +355,14 @@ function dressBig(api) {
     }
     if (Dn) {
         // the table's extension (a folding table, a different white cloth) + two folding chairs
-        api.solid("extension", Dn.cx + 1.9, -0.2, 1.2, 1.0, "low", (k2, x, z) => {
+        // (it stands at the end of the real table — wherever the placement pass put it — as one group with it)
+        const tb = api.layout && api.layout.placed.find(p => p.name === "ShabbosTable");
+        api.solid("extension", tb ? tb.rect.x1 + 0.6 : Dn.cx + 1.9, tb ? tb.z : -0.2, 1.2, 1.0, "low", (k2, x, z) => {
             k2.box(1.2, 0.04, 1.0, "#FFFDF7", x, 0.74, z); k2.box(1.22, 0.2, 1.02, "#F5F0E6", x, 0.65, z);
             for (const sx of [-0.5, 0.5]) for (const sz of [-0.4, 0.4]) k2.cyl(0.02, 0.02, 0.72, "#9E9E9E", x + sx, 0.36, z + sz);
             for (const sz of [-0.82, 0.82]) { k2.box(0.42, 0.03, 0.42, "#78909C", x, 0.45, z + sz); k2.box(0.42, 0.4, 0.03, "#78909C", x, 0.68, z + sz * 1.22); }
-        });
-        for (let i = 0; i < 8; i++) k.cyl(0.12, 0.12, 0.02, "#FFFFFF", Dn.cx + 2.5, 0.02 + i * 0.025, bz + 0.9);
+        }, { group: "dtable" });
+        if (tb) for (let i = 0; i < 8; i++) k.cyl(0.12, 0.12, 0.02, "#FFFFFF", tb.x - 0.9 + (i % 2) * 0.02, 0.82 + i * 0.025, tb.z + 0.1);      // (the extra plates, waiting on the table)
     }
     if (K) {
         // the chore chart + a gallery of drawings on the kitchen wall
@@ -373,10 +384,14 @@ function dressBasement(api) {
     for (const r of rooms) { k.box(1.2, 0.04, 0.12, "#ECEFF1", r.cx, wall - 0.04, 0.3); k.box(1.1, 0.03, 0.07, "#F1F8FF", r.cx, wall - 0.075, 0.3, { m: "glow" }); }
     // the pull-out (a folded blanket + a pillow on the couch, the bar's outline under the cushions)
     if (L) {
-        k.box(0.55, 0.12, 0.4, "#ECEFF1", L.cx - 1.6, 0.6, bz + 0.85); k.box(0.9, 0.1, 0.5, "#7986CB", L.cx - 0.5, 0.58, bz + 0.85);
-        // the laundry rack (walk-through)
-        for (let i = 0; i < 5; i++) k.cyl(0.008, 0.008, 1.0, "#BDBDBD", L.cx - 2.1, 0.75 + (i % 2) * 0.03, 1.2 + i * 0.12, { rz: Math.PI / 2 });
-        for (let i = 0; i < 3; i++) k.box(0.32, 0.3, 0.01, BRIGHT[(i * 2 + 1) % 8], L.cx - 2.3 + i * 0.35, 0.62, 1.32 + i * 0.12);
+        const C = api.at("Couch", "living") || { x: L.cx - 0.8, z: bz + 0.75 };
+        k.box(0.55, 0.12, 0.4, "#ECEFF1", C.x - 0.8, 0.6, C.z + 0.1); k.box(0.9, 0.1, 0.5, "#7986CB", C.x + 0.3, 0.58, C.z + 0.1);
+        // the laundry rack (a solid piece now: it stood in the way through the room)
+        api.solid("rack", L.cx - 2.1, 1.9, 1.05, 0.62, "low", (k2, x, z) => {
+            for (let i = 0; i < 5; i++) k2.cyl(0.008, 0.008, 1.0, "#BDBDBD", x, 0.75 + (i % 2) * 0.03, z - 0.24 + i * 0.12, { rz: Math.PI / 2 });
+            for (const sx of [-0.48, 0.48]) { k2.box(0.02, 0.8, 0.02, "#9E9E9E", x + sx, 0.4, z - 0.25, { rx: 0.25 }); k2.box(0.02, 0.8, 0.02, "#9E9E9E", x + sx, 0.4, z + 0.25, { rx: -0.25 }); }
+            for (let i = 0; i < 3; i++) k2.box(0.32, 0.3, 0.01, BRIGHT[(i * 2 + 1) % 8], x - 0.2 + i * 0.35, 0.62, z - 0.12 + i * 0.12);
+        });
         api.solid("dehumid", L.cx + 0.3, bz + 0.35, 0.4, 0.32, "", (k2, x, z) => { k2.box(0.4, 0.55, 0.32, "#FAFAFA", x, 0.28, z); k2.box(0.28, 0.05, 0.01, "#42A5F5", x, 0.45, z + 0.165, { m: "glow" }); });
     }
     // the water heater (it gurgles)
@@ -391,20 +406,23 @@ function dressNew(api) {
     const { k, room, D, wall } = api, bz = -D / 2, L = room("living"), K = room("kitchen"), Dn = room("dining");
     if (K) {
         // the marble island + three stools + pendants over it
-        const at = api.solid("island", K.cx + 1.25, 0.55, 1.9, 0.9, "low", (k2, x, z) => {
+        // (in FRONT of the lane — layout.js: between it and the counters there's no room for the stools, or for her)
+        const at = api.solid("island", K.cx + 1.0, 1.75, 1.9, 0.9, "low", (k2, x, z) => {
             k2.box(1.8, 0.86, 0.8, "#546E7A", x, 0.43, z); k2.box(1.9, 0.06, 0.9, "#F5F5F2", x, 0.89, z);
             for (let i = 0; i < 5; i++) k2.box(1.6 - i * 0.2, 0.005, 0.012, "#CFD3D6", x - 0.1 + i * 0.05, 0.925, z - 0.3 + i * 0.13, { ry: 0.3 });
             for (let i = 0; i < 3; i++) { const sx = x - 0.6 + i * 0.6; k2.cyl(0.17, 0.17, 0.05, "#3A3A3A", sx, 0.66, z + 0.68); k2.cyl(0.025, 0.025, 0.64, "#BDBDBD", sx, 0.32, z + 0.68); }
         });
         if (at) for (let i = 0; i < 3; i++) { const px = at.x - 0.6 + i * 0.6; k.cyl(0.006, 0.006, wall - 1.75, "#212121", px, 1.75 + (wall - 1.75) / 2 + 0.1, at.z); k.cone(0.15, 0.22, "#212121", px, 1.85, at.z); k.ball(0.06, "#FFF8E1", px, 1.74, at.z, { m: "glow" }); }
         // a coffee machine that looks like a spaceship
-        k.box(0.3, 0.4, 0.3, "#263238", K.cx - 1.6, 1.12, bz + 0.35, { m: "shiny" });
+        const Ct = api.at("Counter", "kitchen");
+        k.box(0.3, 0.4, 0.3, "#263238", Ct ? Ct.x - 1.0 : K.cx - 1.6, 1.12, Ct ? Ct.z : bz + 0.35, { m: "shiny" });
     }
     if (L) {
         // a low sideboard with ONE vase (the decorator said so)
         k.cyl(0.08, 0.05, 0.38, "#ECEFF1", L.cx - 2.55, 0.19, bz + 0.45); k.cyl(0.004, 0.004, 0.5, "#6D8B5E", L.cx - 2.55, 0.6, bz + 0.45);
         // a smart speaker that listens
-        k.cyl(0.06, 0.07, 0.16, "#37474F", L.cx - 0.6, 0.52, 0.45); k.torus(0.055, 0.008, "#4FC3F7", L.cx - 0.6, 0.6, 0.45, { rx: Math.PI / 2, m: "glow" });
+        const CT = api.at("CoffeeTable", "living") || { x: L.cx - 0.6, z: 0.45 };
+        k.cyl(0.06, 0.07, 0.16, "#37474F", CT.x + 0.2, 0.52, CT.z); k.torus(0.055, 0.008, "#4FC3F7", CT.x + 0.2, 0.6, CT.z, { rx: Math.PI / 2, m: "glow" });
     }
     // recessed ceiling lights (a row of dots)
     for (const r of [L, Dn, K].filter(Boolean)) for (const dx of [-1.8, 0, 1.8]) k.cyl(0.09, 0.09, 0.02, "#FFFFFF", r.cx + dx, wall - 0.01, 0.6, { m: "glow" });
@@ -463,7 +481,15 @@ export function dress(T, base) {
     const k = new Kit();
     const api = Object.assign({}, base, {
         k,
-        solid(id, x, z, w, d, view, draw) {
+        solid(id, x, z, w, d, view, draw, opts = {}) {
+            // (through the house's placement pass — layout.js: the lane, the gaps, the windows; reserved there)
+            if (base.layout) {
+                const p = base.layout.place({ id: "t_" + id, name: id, room: base.roomAt(x), w, d, view: view || "", at: [{ x, z }], slide: 2.0, group: opts.group || null });
+                if (!p) return null;
+                draw(k, p.x, p.z);
+                base.addCol(id, p.rect.x0, p.rect.x1, p.rect.z0, p.rect.z1, view || "", true);
+                return { x: p.x, z: p.z };
+            }
             const r = base.roomAt(x);
             const at = base.fitAt(x, z, w / 2, d / 2, r);
             if (!at) return null;

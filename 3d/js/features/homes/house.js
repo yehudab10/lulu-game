@@ -28,11 +28,13 @@ import { linesFor } from "./scenes.js";
 import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
-import { doorZones, fit, roomLim } from "../interiors/clear.js";
+import { doorZones } from "../interiors/clear.js";
+import { Layout, FURNISH, frameOf, rectOf, spread, LANE } from "./layout.js";
+import { whoOf } from "./who.js";
 import { windowView } from "../interiors/dress.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
-import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf } from "./types.js";
+import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf, SWAP_SIZE } from "./types.js";
 
 /** "Goldberg" → "Goldbergs", "Schwartz" → "Schwartzes". */
 export const plural = n => /(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s";
@@ -205,7 +207,6 @@ function build(rt) {
     V.rooms = rooms;
     const room = t => rooms.find(r => r.type === t);
     const roomAt = x => rooms.find(r => x >= r.x0 && x < r.x1) || (x < x0 ? rooms[0] : rooms[n - 1]);
-    const limOf = (x, m = 0.1) => { const r = roomAt(x); return { x0: r.x0 + m, x1: r.x1 - m, z0: -D / 2 + m, z1: D / 2 - m }; };
     rt.bounds = { x0: x0 + 0.3, x1: -x0 - 0.3, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     V.walls = [];
@@ -263,7 +264,7 @@ function build(rt) {
             const wx = r.cx + wd.dx, wy = low ? 2.15 : wd.y, sy = low ? 0.55 : wd.sy;
             const w = kit("Window"); if (tint) tint(w); w.position.set(wx, wy, -D / 2); if (sy !== 1 || wd.sx !== 1) w.scale.set(wd.sx, sy, 1); rt.add(w);
             panes.push(new THREE.Matrix4().compose(new THREE.Vector3(wx, wy, -D / 2 + 0.012), new THREE.Quaternion(), new THREE.Vector3(wd.sx || 1, sy, 1)));
-            V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j });
+            V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j, high: wy - sy * 0.6 > 1.4 });
         });
     }
     if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
@@ -272,106 +273,118 @@ function build(rt) {
     //  of the entrances")
     const zones = doorZones({ xs: rooms.slice(1).map(r => r.x0), doorX, D });
     V.clearZones = zones;
+    // 🧭 ROOM TO WALK (layout.js): one placement pass for every piece on the floor — the lane door → every room stays clear,
+    //    big pieces keep a gap she can walk through (or sit together as one group), nothing tall in front of a window
+    const LY = V.layout = new Layout({ rooms, D, doorX, windows: V.windows, zones });
+    V.at = {};
     let curRoom = null;
-    const put = (name, x, z, ry = 0, colW = 0, colD = 0, view = "") => {
-        let hw = 0, hd = 0;
-        if (colW) {
-            const sw = Math.abs(Math.cos(ry)) > 0.5;
-            hw = (sw ? colW : colD) / 2; hd = (sw ? colD : colW) / 2;
-            const f = fit(zones, x, z, hw, hd, limOf(x));
-            if (!f) return null;
-            if (f.moved) { V.moved = V.moved || []; V.moved.push(name); }
-            x = f.x; z = f.z;
-        }
+    /** Build kit piece `name` where the layout put it (p: { x, z, ry, rect, solid, view }). */
+    const build1 = (name, p, opts = {}) => {
         // (a type can swap a kit piece for its own, same footprint: Bubbe's china cabinet)
         const sw2 = T.swap && curRoom && T.swap[curRoom.type + ":" + name];
         const o = (sw2 && swapPiece(sw2)) || kit(name);
         if (sw2) o.traverse(m => { if (m.isMesh && m.geometry) rt.own(m.geometry); });
         else if (tint) tint(o);
-        o.position.set(x, 0, z); o.rotation.y = ry; rt.add(o);
+        o.position.set(p.x, 0, p.z); o.rotation.y = p.ry || 0; if (opts.s) o.scale.setScalar(opts.s); rt.add(o);
         o.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
-        if (colW) rt.cols.push({ id: name, x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, on: true, view });
-        (V.pieces || (V.pieces = [])).push({ name: sw2 ? "Swap_" + sw2 : name, o, x, z, ry });       // (✋ usables: features/usables via usables-house.js)
+        if (p.solid !== false && p.rect) rt.cols.push({ id: name, x0: p.rect.x0, x1: p.rect.x1, z0: p.rect.z0, z1: p.rect.z1, on: true, view: p.view || "" });
+        const rec = { name: sw2 ? "Swap_" + sw2 : name, o, x: p.x, z: p.z, ry: p.ry || 0, room: curRoom ? curRoom.type : null, s: opts.s || 1 };
+        (V.pieces || (V.pieces = [])).push(rec);       // (✋ usables: features/usables via usables-house.js)
+        const key = opts.id || name;
+        if (!V.at[key]) V.at[key] = rec;
+        if (curRoom && !V.at[curRoom.type + ":" + key]) V.at[curRoom.type + ":" + key] = rec;
         return o;
     };
+    /** Place + build a piece: spec { name, w, d, ry, view, group, small, at: [spots] } (in curRoom) → its object | null. */
+    const putSpec = (spec) => {
+        const p = LY.place(Object.assign({ room: curRoom || LY.roomOf(spec.at && spec.at[0] ? spec.at[0].x : 0) }, spec));
+        if (!p) { (V.moved = V.moved || []).push("-" + (spec.id || spec.name)); return null; }
+        return build1(spec.name, p, spec);
+    };
+    // (the type's dressing + other features still say put(name, x, z, ry, w, d, view): the same pass)
+    const put = (name, x, z, ry = 0, colW = 0, colD = 0, view = "") => colW
+        ? putSpec({ name, w: colW, d: colD, ry, view, at: [{ x, z, ry }], slide: 1.6 })
+        : build1(name, { x, z, ry, solid: false });
+    /** A chair: decoration she walks through — only where it doesn't stand in the lane, a doorway or a piece. */
+    V.chairs = [];
+    // (a chair is part of its table's group — it stands right at it — but keeps out of the lane, a doorway and everything else)
+    const chair = (x, z, ry, group) => { const rc = rectOf(x, z, 0.44, 0.44, 0); if (LY.why(rc, { small: true, room: curRoom, group })) return null; LY.take({ name: "Chair", small: true, solid: false, room: curRoom, group }, x, z, ry, rc); V.chairs.push({ x, z }); return build1("Chair", { x, z, ry, solid: false }); };
     const onWall = (name, x, y) => { if (T.bare && name === "Picture") return null; const o = kit(name); o.position.set(x, y, -D / 2); rt.add(o); return o; };
+    const fr = (p, d, side = 0) => ({ x: p.x + Math.sin(p.ry || 0) * d + Math.cos(p.ry || 0) * side, z: p.z + Math.cos(p.ry || 0) * d - Math.sin(p.ry || 0) * side });
     const surf = {};
+    const hasBaby = cast.includes("baby");
     for (const r of rooms) {
         const cx = r.cx, bz = -D / 2;
         curRoom = r;
+        const list = FURNISH[r.type];
+        if (list) {
+            const F = frameOf(LY, r, doorX);
+            for (const sp of list.filter(q => q.need).concat(list.filter(q => !q.need))) {
+                if (sp.baby && !hasBaby) continue;
+                if (sp.types && !sp.types.includes(plan.id)) continue;
+                if (sp.name === "Crib" && room("kitchen")) continue;                  // (with a kitchen the baby has the high chair)
+                if (sp.alt && F.at(sp.alt)) continue;                                  // (the little table: only when the big one didn't fit)
+                if (sp.door && !(doorX >= r.x0 && doorX < r.x1)) continue;           // (the coat rack: by the front door)
+                const sw = T.swap && T.swap[r.type + ":" + sp.name], sz = sw && SWAP_SIZE[sw];
+                // (a type can ask for its own spots for a piece — the starter's TV on the back wall: types.js `at`)
+                const own = T.at && T.at[r.type + ":" + (sp.id || sp.name)];
+                putSpec(Object.assign({}, sp, { id: sp.id || sp.name, at: (own ? own(r, F) : []).concat(own && own.only ? [] : sp.at(r, F)) }, sz ? { w: sz[0], d: sz[1] } : {}));
+            }
+        }
+        const A = n => V.at[r.type + ":" + n];
         if (r.type === "living") {
-            put("Rug", cx - 0.8, 0.2);
-            put("Couch", cx - 0.8, bz + 0.75, 0, 2.2, 0.9, "low");
-            put("CoffeeTable", cx - 0.8, 0.45, 0, 1.1, 0.6);
-            put("Armchair", cx + 1.0, bz + 0.85, -0.5, 0.95, 0.85, "low");
-            put("Bookcase", cx + 2.3, bz + 0.25, 0, 1.6, 0.4, "tall");
-            put("FloorLamp", cx - 2.6, bz + 0.45, 0, 0.3, 0.3);
-            put("CoatRack", doorX + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
-            put("TV", cx - 2.7, 0.9, Math.PI / 2, 1.4, 0.45, "low");
-            put("Plant", cx + 2.75, 1.9, 0, 0.4, 0.4);
-            onWall("Picture", cx - 0.8, 1.75);
-            surf.couch = { x: cx - 0.8, z: bz + 1.45, y: 0.62 };
-            surf.coat = { x: doorX + 1.0, z: D / 2 - 1.05, y: 0.05 };
-            surf.souvenir = { x: cx + 2.3, z: bz + 0.9, kind: "shelf" };
+            const C = A("Couch"), CT = A("CoffeeTable"), B = A("Bookcase"), CR = A("CoatRack");
+            if (C) { const rg = kit("Rug"); rg.position.set(C.x, 0, CT ? CT.z - 0.1 : C.z + 1.2); if (tint) tint(rg); rt.add(rg); }
+            onWall("Picture", C ? C.x : cx - 0.8, 1.75);
+            if (C) surf.couch = { x: C.x, z: C.z + 0.7, y: 0.62 };
+            if (CR) surf.coat = { x: CR.x, z: CR.z - 0.5, y: 0.05 };
+            if (B) { const f = fr(B, 0.65); surf.souvenir = { x: f.x, z: f.z, kind: "shelf", ry: B.ry, at: { x: B.x, z: B.z } }; }
         } else if (r.type === "kitchen") {
-            put("Counter", cx - 0.35, bz + 0.35, 0, 2.6, 0.66, "low");
-            put("Stove", cx + 1.4, bz + 0.38, 0, 0.8, 0.7, "low");
-            put("Fridge", cx + 2.5, bz + 0.4, 0, 0.82, 0.74, "tall");
-            put("KitchenTable", cx - 1.3, 0.9, 0, 1.2, 1.2);
-            put("Chair", cx - 1.3, 1.75, Math.PI, 0, 0); put("Chair", cx - 2.15, 0.9, Math.PI / 2, 0, 0);
-            if (cast.includes("baby")) put("HighChair", cx - 0.2, 1.1, Math.PI, 0.5, 0.5);
-            const ph = onWall("WallPhone", cx - 2.55, 1.45);
+            const Ct = A("Counter"), S = A("Stove"), Fr = A("Fridge"), KT = A("KitchenTable") || A("SmallTable");
+            if (KT) {
+                const k = KT.s || 1, off = 0.85 * k + 0.05;
+                chair(KT.x - off, KT.z, Math.PI / 2, "ktable");
+                if (!A("HighChair")) chair(KT.x + off, KT.z, -Math.PI / 2, "ktable");
+                chair(KT.x, KT.z - off, 0, "ktable");
+            }
+            onWall("WallPhone", cx - 2.55, 1.45);
             V.phone = { x: cx - 2.55, z: bz + 0.65 };
-            surf.stove = { x: cx + 1.4, z: bz + 0.4, y: 0.95 };
-            surf.counter = { x: cx - 1.1, z: bz + 0.35, y: 0.92 };
-            surf.sink = { x: cx + 0.45, z: bz + 0.35, y: 0.92 };
-            surf.ktable = { x: cx - 1.3, z: 0.9, y: 0.78 };
-            surf.fridge = { x: cx + 2.5, z: bz + 1.0, kind: "fridge" };
+            if (S) surf.stove = { x: S.x, z: S.z + 0.02, y: 0.95 };
+            if (Ct) { surf.counter = { x: Ct.x - 0.75, z: Ct.z, y: 0.92 }; surf.sink = { x: Ct.x + 0.8, z: Ct.z, y: 0.92 }; }
+            if (KT) surf.ktable = { x: KT.x, z: KT.z, y: 0.78 * (KT.s || 1) };
+            if (Fr) surf.fridge = { x: Fr.x, z: Fr.z + 0.6, kind: "fridge" };
         } else if (r.type === "dining") {
-            put("ShabbosTable", cx, -0.2, 0, 2.5, 1.1, "low");
-            for (const sx of [-0.65, 0.05, 0.75]) { put("Chair", cx + sx, -0.2 - 0.82, 0, 0, 0); put("Chair", cx + sx, -0.2 + 0.82, Math.PI, 0, 0); }
-            put("Chair", cx - 1.55, -0.2, -Math.PI / 2, 0, 0);
-            put("Bookcase", cx + 2.2, bz + 0.25, 0, 1.6, 0.4, "tall");
-            put("Plant", cx - 2.7, bz + 0.5, 0, 0.4, 0.4);
+            const Tb = A("ShabbosTable"), B = A("Bookcase");
+            if (Tb) {
+                for (const sx of [-0.65, 0.05, 0.75]) { chair(Tb.x + sx, Tb.z - 0.82, 0, "dtable"); chair(Tb.x + sx, Tb.z + 0.82, Math.PI, "dtable"); }
+                chair(Tb.x - 1.55, Tb.z, -Math.PI / 2, "dtable");
+                surf.table = { x: Tb.x + 0.6, z: Tb.z, y: 0.8 };
+            }
             onWall("Picture", cx - 1.2, 1.8);
-            surf.table = { x: cx + 0.6, z: -0.2, y: 0.8 };
-            surf.dsouvenir = { x: cx + 2.2, z: bz + 0.9, kind: "shelf" };
+            if (B) { const f = fr(B, 0.65); surf.dsouvenir = { x: f.x, z: f.z, kind: "shelf", ry: B.ry, at: { x: B.x, z: B.z } }; }
         } else if (r.type === "kids") {
-            put("BunkBed", cx - 1.65, bz + 0.6, 0, 2.0, 0.95, "tall");
-            put("ToyBox", cx + 0.7, bz + 0.45, 0, 0.8, 0.5, "low");
-            const desk = put("Desk", cx + 2.3, 0.6, -Math.PI / 2, 1.0, 0.55, "low");
-            put("BeanBag", cx + 0.3, 1.2, 0, 0.7, 0.7);
-            if (cast.includes("baby") && !room("kitchen")) put("Crib", cx - 2.2, 1.4, Math.PI / 2, 0.65, 1.2, "low");
+            const Bk = A("BunkBed"), TB = A("ToyBox"), Dk = A("Desk");
             onWall("Poster", cx + 1.9, 1.6);
-            surf.toybox = { x: cx + 0.7, z: bz + 0.45, y: 0.55 };
-            surf.bunk = { x: cx - 1.65, z: bz + 0.6, y: 0.62 };
-            if (desk) surf.desk = { x: desk.position.x, z: desk.position.z, y: 0.72 };      // (where the desk really went)
+            if (TB) surf.toybox = { x: TB.x, z: TB.z, y: 0.55, ry: TB.ry };
+            if (Bk) surf.bunk = { x: Bk.x, z: Bk.z, y: 0.62 };
+            if (Dk) surf.desk = { x: Dk.x, z: Dk.z, y: 0.72, ry: Dk.ry };      // (where the desk really went)
         }
     }
     curRoom = null;
-    // ── the type's own look: its clutter (ONE merged Kit) + a few solid pieces, fitted clear of the doorways, the windows,
-    //    the door strip and the furniture (types.js) ──
+    // ── the type's own look: its clutter (ONE merged Kit) + a few solid pieces, through the same placement pass (types.js) ──
     {
-        const keep = zones.concat(V.windows.map(w => ({ x0: w.x - 0.75, x1: w.x + 0.75, z0: -D / 2, z1: -D / 2 + 1.35 })));
-        const hits = (x, z, hw, hd) => rt.cols.some(c => c.on && x + hw > c.x0 + 0.05 && x - hw < c.x1 - 0.05 && z + hd > c.z0 + 0.05 && z - hd < c.z1 - 0.05);
-        const fitAt = (x, z, hw, hd) => {
-            const lim = limOf(x, 0.12);
-            for (let d = 0; d <= 2.0; d += 0.1) for (const [ax, az] of [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
-                if (d === 0 && (ax || az)) continue;
-                const px = x + ax * d, pz = z + az * d;
-                if (px - hw < lim.x0 || px + hw > lim.x1 || pz - hd < lim.z0 || pz + hd > lim.z1) continue;
-                const f = fit(keep, px, pz, hw, hd, lim);
-                if (f && !f.moved && !hits(px, pz, hw, hd)) return { x: px, z: pz };
-            }
-            return null;
-        };
-        const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put,
-            addCol: (id, a, b, c, d2, view) => rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }) });
+        const fitAt = (x, z, hw, hd) => { const p = LY.place({ id: "probe", w: hw * 2, d: hd * 2, at: [{ x, z }], slide: 2.0, solid: false }); if (!p) return null; LY.placed.pop(); return { x: p.x, z: p.z }; };
+        const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put, layout: LY, at: (n, rm) => V.at[(rm ? rm + ":" : "") + n] || null,
+            addCol: (id, a, b, c, d2, view, reserved) => { rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }); if (!reserved) LY.take({ id: "t_" + id, name: id, room: roomAt((a + b) / 2) }, (a + b) / 2, (c + d2) / 2, 0, { x0: a, x1: b, z0: c, z1: d2 }); } });
         // (the type's clutter is ONE merged mesh that spans the house — pipes along the ceiling, moulding wall to wall — so the
         //  engine would size it as the room's shell and clip the lens to it; it's furniture: fade it, never stop at it)
         if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) { rt.own(o.geometry); o.userData.fadeOk = true; o.userData.wallLike = false; } }); rt.add(g); }
         const snd = soundOf(T);
         if (snd) rt.every(9, 17, () => { if (!rt.disposed) snd(); }, { gate: false, first: 4 });
+    }
+    // ── 🧩 other features' things in this house (ctx.homes.addInside — features/secrets): the same placement pass ──
+    if (INSIDE.length && !home.family && !home.special && !home.menu) for (const [id, fn] of INSIDE) {
+        try { fn(insideApi(rt, V, id, plan)); } catch (e) { console.error("[homes] inside", id, e); }
     }
     V.surf = surf;
     // ── the items to grab ──
@@ -393,11 +406,18 @@ function build(rt) {
     const SURF = { counter: surf.counter || surf.table, table: surf.table || surf.ktable, couch: surf.couch || surf.bunk, shelf: surf.souvenir || surf.dsouvenir || surf.coat,
         coat: surf.coat, sink: surf.sink || surf.counter };
     const extra = EXTRA.filter(e => SURF[e.surface]);
-    for (let k = 0; k < Math.min(2, extra.length); k++) {
-        const e = extra[(seed + k * 7) % extra.length];
-        if (V.items[e.id]) continue;
-        const at = SURF[e.surface], obj = itemProp(e.prop);
-        obj.position.set(at.x - 0.55 + k * 0.3, (at.y || 0) + 0.04, at.z + 0.1);
+    // (ROOM TO WALK: the two land on two DIFFERENT surfaces, and not one the house's own pickups already crowd — the coat
+    //  rack by the door held the leaf blower, a broom AND a hat, three ✋ in a step)
+    const busy = new Set(Object.values(V.items).map(it => `${Math.round(it.home.x * 2)}:${Math.round(it.home.z * 2)}`)), usedS = new Set();
+    for (let k = 0, tries = 0; k < Math.min(2, extra.length) && tries < extra.length * 2; tries++) {
+        const e = extra[(seed + k * 7 + tries * 3) % extra.length];
+        if (V.items[e.id] || usedS.has(SURF[e.surface])) continue;
+        const at = SURF[e.surface];
+        if (busy.has(`${Math.round(at.x * 2)}:${Math.round(at.z * 2)}`) && tries < extra.length) continue;
+        usedS.add(at);
+        const obj = itemProp(e.prop);
+        obj.position.set(at.x - 0.4 + k * 0.3, (at.y || 0) + 0.04, at.z + 0.1);
+        k++;
         rt.add(obj);
         V.items[e.id] = { id: e.id, obj, home: obj.position.clone(), rot: obj.rotation.clone(), taken: false, used: false };
         const it = ITEMS[e.id];
@@ -424,7 +444,10 @@ function build(rt) {
             : { x: room("kitchen").cx - 0.6, z: 0, ry: Math.PI, path: [[room("kitchen").cx - 0.6, 0], [room("kitchen").cx + 1.0, -1.2]] }],
         boy: [room("kids") ? { x: room("kids").cx + 0.9, z: 0.4, ry: Math.PI, path: [[room("kids").cx + 0.9, 0.3], [room("kids").cx - 0.6, 0.9]] } : { x: L.cx - 0.8, z: 1.3, ry: Math.PI }],
         girl: [room("kids") ? { x: room("kids").cx + 0.3, z: 1.25, ry: Math.PI, sit: true } : { x: L.cx - 1.6, z: 1.5, ry: Math.PI }],
-        baby: [cast.includes("baby") && room("kitchen") ? { x: room("kitchen").cx - 0.2, z: 1.1, ry: Math.PI, y: 0.5, sit: true } : { x: (room("kids") || L).cx - 2.2, z: 1.4, ry: Math.PI / 2, y: 0.42, sit: true }],
+        // (in the high chair / the crib where the placement pass put them — layout.js)
+        baby: [V.at["kitchen:HighChair"] ? { x: V.at["kitchen:HighChair"].x, z: V.at["kitchen:HighChair"].z, ry: V.at["kitchen:HighChair"].ry, y: 0.5, sit: true }
+            : V.at["kids:Crib"] ? { x: V.at["kids:Crib"].x, z: V.at["kids:Crib"].z, ry: V.at["kids:Crib"].ry, y: 0.42, sit: true }
+            : { x: (room("kids") || L).cx - 1.0, z: 1.6, ry: Math.PI / 2, y: 0.42, sit: true }],
         cat: [{ x: L.cx + 0.6, z: 0.9, ry: 0, roam: true }],
         dog: [{ x: L.cx - 0.2, z: 1.2, ry: 2.2, sleep: true }],
     };
@@ -494,9 +517,78 @@ function build(rt) {
         if (hm.mode !== "guest") H.toast(`🤫 ${glyph("item").replace(/<[^>]+>/g, "")} crouch to sneak · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
         else treat(rt);
     } });
+    // 🧭 ✋ spots never stacked, never in a piece (layout.js spread): the grabs give way first, the door + windows last
+    try {
+        const prio = h => h.id === "door" ? 9 : /^win_/.test(h.id) ? 8 : /^safe_/.test(h.id) ? 7 : /^(couch|cholent|souvenir)$/.test(h.id) ? 6 : /^(look_|task_)/.test(h.id) ? 5 : /^use_/.test(h.id) ? 3 : 2;
+        const B = rt.bounds, free = (x, z) => { if (x < B.x0 + 0.05 || x > B.x1 - 0.05 || z < B.z0 + 0.05 || z > B.z1 - 0.05) return false; return !rt.cols.some(c => c.on && Math.hypot(x - clamp(x, c.x0, c.x1), z - clamp(z, c.z0, c.z1)) < 0.32); };
+        V.hotStuck = spread(rt.hots.filter(h => !h.track && h.x != null).sort((a, b) => prio(a) - prio(b)), free, { reach: 2.6 });
+    } catch (e) { V.spreadErr = String(e && e.stack || e); console.error("[homes] spread", e); }
     rt.extraEl.innerHTML = "";
     if (ctx.G) { V.hint = ctx.G.hint; ctx.G.hint = ""; }        // (foot's "find a car" hint doesn't belong in a living room)
     emit("homes:enter", { key: home.key, name: home.name, mode: hm.mode, via: hm.via, scene: sd.id || null });
+}
+// ── 🧩 THE PLACEMENT SERVICE (ci/insides → ci/secrets, roadmap 71): another feature puts its things in houses only through
+//    this — ctx.homes.addInside(id, fn); fn(H) runs in every house build after the furniture + the type's dressing, before
+//    the residents (so they stand clear of it). Everything it asks for is seeded by the door + its own tag. ──
+export const INSIDE = [];
+/** ctx.homes.addInside(id, fn) → unregister. */
+export function addInside(id, fn) {
+    if (!id || typeof fn !== "function") return () => { };
+    const k = INSIDE.findIndex(q => q[0] === id); if (k >= 0) INSIDE.splice(k, 1);
+    INSIDE.push([id, fn]);
+    return () => { const i = INSIDE.findIndex(q => q[0] === id && q[1] === fn); if (i >= 0) INSIDE.splice(i, 1); };
+}
+function insideApi(rt, V, id, plan) {
+    const LY = V.layout, home = V.home, D = V.D;
+    const rooms = V.rooms.map(r => ({ type: r.type, x0: r.x0, x1: r.x1, cx: r.cx, w: r.w }));
+    const H = {
+        key: home.key, type: plan.id, mode: V.mode, rooms, D, wall: V.wall,
+        home: { name: home.name, cast: (home.cast || []).slice(), names: Object.assign({}, home.names || {}), traits: (home.traits || []).slice(), who: whoOf(home, plan.id) },
+        /** A seeded random stream: the same door + tag → the same numbers on every visit and every screen. */
+        rng: tag => rngOf(hash(home.key + ":" + id + ":" + (tag || ""))),
+        /** A free footprint w × d with `clear` m of walkable floor in front of it, RESERVED → { x, z, ry, room } | null. */
+        spot({ w = 0.5, d = 0.5, room = "any", against = "wall", clear = 0.45, tag = "", view = "" } = {}) {
+            const want = room === "any" ? null : [].concat(room);
+            const R = H.rng("spot:" + tag + ":" + w + "x" + d);
+            const rs = V.rooms.filter(r => !want || want.includes(r.type)).sort((a, b) => hash(home.key + tag + a.type) - hash(home.key + tag + b.type));
+            for (const r of rs) {
+                const F = frameOf(LY, r, null), at = [];
+                for (let i = 0; i < 5; i++) {
+                    const u = R();
+                    if (against !== "floor") at.push({ x: r.x0 + 0.4 + u * (r.w - 0.8), z: F.wz(d + clear) , ry: 0 });
+                    if (against !== "wall") at.push({ x: r.x0 + 0.4 + u * (r.w - 0.8), z: LANE.z1 + 0.1 + (d + clear) / 2 + R() * Math.max(0, F.fz - LANE.z1 - d - clear - 0.1), ry: 0 });
+                }
+                // (reserve the piece AND the floor in front of it — `clear` m — so she can stand there; only the piece is solid)
+                const p = LY.place({ id: "sx_" + id + ":" + tag, name: id, room: r, w, d: d + clear, view, at, slide: 0.6, solid: false });
+                if (!p) continue;
+                LY.placed.pop();
+                const z = p.z - clear / 2, grp = "sx_" + id + ":" + tag, q = LY.take({ id: grp, name: id, room: r, view, group: grp }, p.x, z, 0, rectOf(p.x, z, w, d, 0));
+                LY.take({ id: grp + ":front", name: id, room: r, small: true, group: grp }, p.x, z + d / 2 + clear / 2, 0, rectOf(p.x, z + d / 2 + clear / 2, w, clear, 0));
+                return { x: q.x, z: q.z, ry: 0, room: r.type, w, d };
+            }
+            return null;
+        },
+        /** Put an Object3D at a spot (owned + disposed with the room); solid → a collider (view: "" | "low" | "tall"). */
+        add(obj, at, { solid = true, view = "" } = {}) {
+            if (!obj || !at) return null;
+            obj.position.set(at.x, obj.position.y || 0, at.z); obj.rotation.y = at.ry || 0;
+            obj.traverse(m => { if (m.isMesh) { if (m.geometry) rt.own(m.geometry); m.castShadow = false; } });
+            rt.add(obj);
+            if (solid && at.w) rt.cols.push({ id: "sx_" + id, x0: at.x - at.w / 2, x1: at.x + at.w / 2, z0: at.z - at.d / 2, z1: at.z + at.d / 2, on: true, view });
+            return obj;
+        },
+        /** A ✋ / look spot in front of `at` (nudged off every other ✋ at the end of the build) → the hot. */
+        look({ id: hid, at, label, r = 1.0, action, enabled } = {}) {
+            if (!at || !hid || typeof action !== "function") return null;
+            return rt.hot({ id: "sx_" + hid, x: at.x, z: at.z + (at.d || 0.4) / 2 + 0.45, r, label, enabled: enabled ? () => { try { return !!enabled(H); } catch (e) { return false; } } : undefined,
+                action: () => { try { return action(H); } catch (e) { console.error("[homes] inside look", hid, e); } } });
+        },
+        bubble(text, who = "lulu") { const q = who === "lulu" ? null : V.res.find(x => x.kind === who); rt.bubble(text, q ? q.p.obj : rt.lulu.obj, 2.8); },
+        noise(r = 1.5) { makeNoise(rt, r); },
+        seen: () => !!V.spotted,
+        get rt() { return rt; },
+    };
+    return H;
 }
 /** What a dad wears in a scene (homes_dad is modelled in a towel — the break-in classic). */
 // (ci/polish3: the "towel" look — bath time — is a long BATHROBE over pyjamas now, the same blue flip-flops: the model alone

@@ -1278,7 +1278,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
-| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. The lawyer: a hearing is a set scene (places' `placesHearing`), hers alone like every 2B hearing; friends see her blazer in the lobby, and her case (either side) rides in `x.da`: a friend in that courthouse's lobby can watch it from the 2B doors (`dawatch.js`). The family: her tracksuit + shades are her outfit; a round's shopkeeper is the call's puppet (0 messages); the heat and any warrant are hers. |
+| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. The lawyer: a hearing is a set scene (places' `placesHearing`), hers alone like every 2B hearing; friends see her blazer in the lobby, and her case (either side) rides in `x.da`: a friend in that courthouse's lobby can watch it from the 2B doors (`dawatch.js`). The family: her tracksuit + shades are her outfit; a round's shopkeeper is the call's puppet (0 messages); the heat and any warrant are hers. 🗳️ The election (stage 4): without the relay it is HER town's election (her lawn signs, posters, rally, count and office are drawn for her; a friend sees her rosette / chain of office — her outfit — and a door call's resident as the usual puppet, 0 messages); the world's one-mayor-per-town is `server/civic.mjs` (`WORLD.civic`, off until the owner says deploy). Never in a party's lobby activity (the rounds are shifts: `canShift`). |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -2185,6 +2185,41 @@ mail / 🥘 a kugel dish / 🎁 mishloach manos on Purim (a beacon over the othe
 40 coins a real day for all of them — past a cap, thanks only. The cholent's hearts: `CHOLENT_CAP` (3) a run across every house.
 Phones: nothing loads at the door beyond what the house already loaded; a scene adds ≤ 3 rigs + 1–3 prop draw calls inside the house
 and nothing in the street (porch wave-ins reuse the crowd's own figures + bubbles). Test `homelife`.
+
+**🧭 Room to walk (homes — `layout.js`, roadmap 71 c; ci/insides, the owner 2026-12-20: "too many things can be too close
+together in a house"):** ONE placement pass for everything that stands on a house's floor — the furniture, the type's own
+solid pieces (`types.js` dress `api.solid` / `api.put`), what another feature puts in (the placement service below) — and
+the ✋ spots. **The lane:** a band through every doorway at the doorways' height (`LANE` z 0.25–1.15, inside every doorway's
+gap) + the strip from the front door down to it: nothing solid stands in it (the Shabbos table stands back far enough that
+a guest on a front chair clears it, the kitchen table in front of it where the room is deep enough — else the little
+two-seat table), and people who stand still (stage.js `clearSpot`) stand out of it. **The gap (`GAP`):** two big pieces are
+one GROUP (the kitchen run, the table + the big family's extension) or ≥ 0.7 m apart (she fits through); a small piece (a
+lamp, a plant) keeps 0.12 m; pieces in two rooms with a wall between don't count; nothing tall in front of a window;
+nothing in a doorway's clear zone (interiors/clear.js) or through a wall. **The furniture is data** (`FURNISH[room type]`:
+each piece's footprint, view, group and its wanted spots best first — `at(room, F)`, F = the room's frame + the pieces
+already placed); a piece that doesn't fit slides along its wall (z first), then into the room, then tries its next spot,
+then is left out (`layout.dropped`); a must-have piece (the couch, the counter run, the table, the bunk bed) that can't
+fit stands where it was asked and says so (`layout.forced` — the test fails on it). house.js builds each piece where the
+pass put it (`V.at[name]` / `V.at["room:name"]` — stage.js `anchors()`, the safes' peeks + looks, `surf` and the usables
+all read the REAL places, facing included: a toy box on the front wall faces into the room). **✋ spots:** at the end of
+the build `spread()` moves any fixed ✋ that is on no free floor (inside a piece) or under `GAP.hot` (0.7 m) from another to
+the nearest free floor ≥ 0.7 m from all of them (≤ 2.6 m away; its reach grows by the move) — the grabs give way first,
+the door + the windows last; a table's chairs are a ✋ every other chair. The two extra pickups (features/houseitems) go
+on two different surfaces. Pure: the same door → the same pieces + ✋ in the same places (every visit, every screen; only
+the house's own dice). Test `insides` (every type × 4 doors × both towns: the gaps measured on the room's real colliders,
+the lane, nothing outside its room, ✋ ≥ 0.7 m + none in a piece, a 0.9 m-wide body walks from the door into every room,
+every ✋ reachable, nobody standing in a wall / furniture, the same house twice; `INSIDES_PERFONLY=1` prints the living
+room's draw calls + triangles for before / after numbers).
+
+**🧩 The placement service (`ctx.homes.addInside(id, fn)` — for features/secrets, roadmap 71 e–f):** another feature puts its
+things into houses ONLY through this. `fn(H)` runs in every regular house's build (not a family's / a special household's)
+after the furniture + the type's dressing, before the residents. `H`: { key, type, mode, rooms, D, wall, home: { name,
+cast, names, traits, who }, rng(tag) (seeded by door + feature + tag), spot({ w, d, room ("any" | a type | [types]),
+against ("wall" | "floor" | "any"), clear (m of walkable floor kept in front), tag }) → { x, z, ry, room, w, d } | null —
+RESERVED through the same pass (the lane, the gaps, the windows), add(obj, at, { solid, view }) (owned + disposed with
+the room; solid = a collider), look({ id, at, label, r, action(H), enabled(H) }) (a ✋ — ids `sx_…`, spread with the
+rest), bubble(text, who), noise(r), seen() }. `ctx.homes.who(id)` = the household profile without going in (homes/who.js:
+stage, trade, money, hobby, state, ages, teen). Budget for a caller: ≤ 1 draw call (one merged Kit) + ≤ 2 looks a house.
 
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),
@@ -5593,6 +5628,51 @@ list)` → her item (once, its speech + "My advisor's idea"), her own world only
 door calls (staged like the cop's); an option's `story` → engine emits `careers:story` { role, story, q }; reporter.js keeps
 the shift's and on `careers:shift` off (something done) files the best (`file()` → `f.careers.news`, ≤ 5). The one hook in
 react: `index.js › CHAT_EXTRA` (fns(played day) → extra group-chat lines; hers under `kvetchman`, `paper: true`).
+**Stage 4 — the election + the elected mayor** (plan §6.7, §11; `ci/careers-mayor`; `SWITCH.mayor`; tests `careersmayorrules`
+(Node, pure), `careersmayor` (filing), `careersmayor2` (the campaign → the count), `careersmayor3` (in office); the relay's
+`node server/test-civic.mjs`). **`vote.js` is PURE and shared with the relay** (`server/civic.mjs` imports it): the term's
+calendar (`termOf(date | { di, hour }, holy)`: 14 real days from a Sunday, `TERM.epoch`; filing days 1–4, the campaign to the
+vote's 08:00 on day 12, the vote till 20:00, then "results"; `holyDay(di)` = Shabbos or Yom Tov through Intl's Hebrew
+calendar — `moved()` pushes the filing deadline LATER and the vote EARLIER, never onto one), `canFile(facts)` (every refusal
+in order, one key each), `appeal` / `npcShares` (the NPC voters: base · capped effort · power's rung · react facts · endorsements
+· scandals, seeded by `seedOf(town:term)` — the same result everywhere), `tally` (the players' half × n/20 under 20 voters,
+whole percents that add to 100, ties → the earlier filer), `mayRun` / `nextInRow` (two in a row), `recallPasses`, `stipendDue`,
+`checkDecree` / `npcDecree`, and her save's own cleaner `cleanCivic` (`f.careers.civic`, carried by `rules.clean`).
+`roles/mayor.js`: TWO role rows on the one engine — 🗳️ `candidate` (rank 1 "Petitioning" = petition calls `max: 1`, rank 2 "On
+the ballot" = canvass calls `min: 2`; `noRank` + `noPay`: the engine's `endShift` skips the points' rank-up and the pay line)
+and 🏛️ `mayor` (`indoor`, `public`, an OFFICE: conflicts with judge / clerk / advisor, handed in at the oath) — plus the NPC
+`SLATE` per town (incumbent + challenger), 40 `SLOGANS`, 12 `DECREES` (each: banner, board line, street lines, chat line),
+`ENDORSERS` (react's cast, by their facts about her), `RALLY`, `DEBATE`. Engine words added for it: a call's `max` rank
+(`rules.planShift`), a role's `skipDoor(id)` (`engine.target`: a household signs once a term) and the door on `careers:call`
+(`door`, `pick`). `election.js`: `pos()` (the world date or `EL.force.pos`), `sync()` once a second (counts a term she ran in
+at 20:00 or later, drops the rosette, rolls the term, `elect` → `office` at the next term's start, the office back at its end,
+the cardboard cutout for a debate she skipped), the Permits window (`addWindowHook("permits", …, 6, offer)`: "Run for mayor"
+→ the petition → "File the form" with a picked slogan + the fee → "My campaign": rounds · a poster 50 · the rally 200), the
+ballot booth (a `LOBBY_BUILDERS` set on the vote day: curtain, lever, VOTE HERE; `vote(rt, "booth" | "mail")`), her poster +
+the RESULTS sign on the lobby wall, the 📱 › 💼 Jobs card (`JOB_EXTRAS` "election": the stage, her numbers, endorsements, ✉️
+vote by mail, 📍 City Hall). `campaign.js` (outdoors, a half-second tick): LAWN SIGNS (one InstancedMesh per candidate +
+one for the posts, within 150 m: hers on every won-over lawn, the NPCs' on one door in six by `seedOf(door:term)`), POSTERS on
+A-frames along City Hall's frontage, THE RALLY (`RS`: her podium on the forecourt, a crowd in an arc on the sidewalk facing her;
+✋ "Start the rally" → three picks, the crowd answers each with gestures + a word: `answer(list, cheer | nod | laugh | groan)`),
+THE COUNT (`CS`: the NPC candidates on the steps, a canvas board whose bars grow, she among the crowd on the sidewalk; ✋ "Hear
+the results" → the clerk, her speech or concession, the loser's RECOUNT!; `c.shown`). `debate.js`: on an evening (17:00+) of
+term days 8–11 the lobby gets three podiums with name cards, the NPCs behind theirs, Yenta moderating, a banner; ✋ "Take your
+podium" → `runDebate(rt)` (the room locked, the NPCs answer in bubbles, her pick of four, the benches react). `mayoroffice.js`:
+while `isMayor(town)` — the old mayor's figure + ✋ go from the office, her portrait over his, ✋ "Your desk" → office hours
+(`INDOOR.mayor`: the decree first when the week has none — three of `DECREES` seeded by town + week —, a letter, the Shmooze, the
+developer's envelope); `decreeNow(town)` drives the notice board, a banner over City Hall's door, passers-by (homes' crowd
+`HOOKS.sayHi`, chained after purpose's; and a bubble on a near townsperson now and then) and react's `CHAT_EXTRA` (the paper's
+line about HER decree; a scandal's headline); `duty(kind)` → the stipend at two duties a week (`payCareer`, inside the cap);
+cityhall/ribbon.js › `RB.mayorLook(town)` (the one hook added there: her deputy at the ribbon, a `hers` cutting) → a ribbon
+duty; the envelope (40 inside the cap; found out by `envelope.out` played days → `scandalCheck`: the decree undone, react
+crooked; two in a term → `remove("scandal")`: the NPC back, `past.inRow = 9` = no filing next term); resigning = the role's
+quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). `mayorwear.js` draws `career_candidate`
+(the rosette + the clipboard) and `career_mayor` (the chain of office). `civic.js` = `ctx.careers.civic` { mayorOf(town),
+stage(), result(), decree() } — her own town's term now; the relay's `/civic/*` (server/civic.mjs, `WORLD.civic` 0 until the
+owner's word on the deploy) when it's on. Test knobs: `debug.election.EL.force` { pos, holy, rung, played, convDays, warrant,
+facts, endorse, coins, quiet } · `debug.campaign.CP.force.pick` · `debug.debate.DB.force` { hour, pick } ·
+`debug.office.OF.force` { pick, found, played, now, talkEvery }. On a test page stage 4 is on only with `&enable=…careersmayor`.
+
 ### 🎓 The Kollege (`features/careers/kollege/`, roadmap 69)
 
 Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (careers' `data.js`).

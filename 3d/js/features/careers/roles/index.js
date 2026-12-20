@@ -13,6 +13,7 @@ import guru from "./guru.js";
 import advisor from "./advisor.js";
 import reporter from "./reporter.js";
 import attendant from "./attendant.js";
+import { candidate, mayor } from "./mayor.js";
 
 cop.stage = 1;
 nurse.stage = 1;
@@ -27,5 +28,7 @@ guru.stage = "guru";          // (stage 3: the Kvell Method™, 18+ — data.js 
 mafia.stage = "mafia";        // (stage 3: the Shpilkis family at their herring shop — data.js › SWITCH.mafia)
 bcba.stage = "bcba";
 attendant.stage = "attendant"; // (roadmap 70 stage 3: Dovid & Bubbe's prize counter, hired by Bubbe — data.js › SWITCH.attendant; only where features/arcade is)          // (roadmap 69: the master's + fieldwork + the big exam — data.js › SWITCH.bcba)
-export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia, guru, advisor, reporter, attendant };
+candidate.stage = "mayor";    // (stage 4: the election — running for mayor of her town; data.js › SWITCH.mayor — ci/careers-mayor)
+mayor.stage = "mayor";        // (stage 4: the elected mayor — office hours, the decree of the week; data.js › SWITCH.mayor)
+export const ROLES = { cop, nurse, farmer, clerk, lawyer, judge, bt, bcba, mafia, guru, advisor, reporter, attendant, candidate, mayor };
 export const roleOf = id => ROLES[id] || null;

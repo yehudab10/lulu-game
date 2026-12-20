@@ -28,6 +28,7 @@ import { createShops } from "./shops.mjs";             // 🏪 player-owned shop
 import { createFarmPens } from "./farmpens.mjs";     // 🐓 her pen at Kugel Acres while she is offline (the owner 2026-12-13: "Do the server changes")
 import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (the owner 2026-12-13: "Do the server changes")
 import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
+import { createCivic } from "./civic.mjs";             // 🏛️ one mayor per town (roadmap 64 stage 4, ci/careers-mayor — plan approved 2026-12-07; WORLD.civic stays 0 until the owner says deploy)
 import { createWear } from "./wear.mjs";               // 👜 limited luxury pieces: a world-wide stock counter (ci/clothes, owner-approved 2026-11-27)
 
 const MAX_MEMBERS = 24;
@@ -452,7 +453,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); },
+        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); },
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
     }
@@ -477,6 +478,11 @@ export class Board {
     return this.petNames;
   }
 
+  civicReg() {
+    if (!this.civic) this.civic = createCivic(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
+      madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.civic });
+    return this.civic;
+  }
   plaquesReg() {
     if (!this.plaques) this.plaques = createPlaques(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
       on: () => !!W.WORLD.plaques });
@@ -600,6 +606,12 @@ export class Board {
     if (path.startsWith("/pets/")) {
       const body = method === "GET" ? {} : await this.readBody(request, 4 * 1024);
       const r = await this.petNamesReg().handle(path, method, body, this.clientIp(request));
+      return corsJson(r.body, r.status);
+    }
+    // 🏛️ /civic/* — the elections + the town's mayor (civic.mjs): a few more tables in this same global object
+    if (path.startsWith("/civic/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 2 * 1024);
+      const r = await this.civicReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
       return corsJson(r.body, r.status);
     }
     // 🏷️ /plaques/* — names on buildings (plaques.mjs): one more table in this same global object
@@ -751,7 +763,7 @@ export default {
       }
     }
 
-    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "pets" || parts[0] === "farm") {
+    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);
       return stub.fetch(request);

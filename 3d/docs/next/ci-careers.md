@@ -444,6 +444,21 @@ hit + the decree undone; two in a term = an **impeachment hearing** in Courtroom
 maths: removed = the NPC mayor back, no running next term). **Recall:** players who voted that term can sign a recall
 (📱); ≥ 60 % of that term's player voters AND ≥ 10 → a snap 5-day election. Abuse reports: §8.6.
 
+> **2026-12-20 — THE ELECTION + THE ELECTED MAYOR ARE BUILT, her own town first** (`ci/careers-mayor`; `vote.js` pure +
+> shared with the relay, `roles/mayor.js`, `election.js`, `campaign.js`, `debate.js`, `mayoroffice.js`, `mayorwear.js`,
+> `civic.js`; `SWITCH.mayor`; tests `careersmayorrules`, `careersmayor`, `careersmayor2`, `careersmayor3`). Played in the world
+> as above, against each town's NPC slate (Midwood: Marxdani vs Pickleman; Lakewood: Kugelman vs Sheindy Blechman). Changes
+> from the plan, each a builder's tuning inside the caps: her own town's ballot asks **16** signatures (`FILE.sigsLocal`; the
+> world's ballot keeps 50 — one player knocking in four days is not a chore); "21 played days" is react's played-day count
+> (the relay can only see the account's age); a vote that would fall on Yom Tov moves EARLIER (the next weekday is a Friday);
+> the debate is any evening (17:00+) of days 8–11, not one fixed evening; posters hang on City Hall's wall and on A-frames
+> out front (memory's poster spots are highway billboards); lawn signs stand on the lawns she WON on a canvass (+ the NPCs'
+> on one door in six), not only on homes she owns. Decrees today: the board, a banner, the street talking, the group chat
+> (their knobs in other features — meters, pigeons, hats, leaves — are the next step, each through its feature's hook);
+> the property tax band, the shop cap, the welcome line, appointments and the key to the city are not built yet; the
+> impeachment HEARING is simplified to "two found-out scandals in a term = removed". `server/civic.mjs` + `server/test-civic.mjs`
+> are written + tested (62 checks); NOT deployed (golden rule 3: the owner's word, before / after).
+
 **Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
 isn't paid). Nothing waits on her.
 
