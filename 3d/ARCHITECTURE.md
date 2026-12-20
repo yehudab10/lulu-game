@@ -5688,6 +5688,15 @@ code-built card table + two seated pals + a hot; `hand(rnd)` (pure: two cards fr
 stake row only with `adultNow()` (golden rule 5's wager exception, recorded in `store/RESUBMIT_18PLUS.md`); the two cards
 are drawn on a canvas (`#careersCards`). THE CREW: from rank 3 on a mafia round (on foot), two spawned people follow a step
 behind / beside her (`hud` hook), plant and face her while she talks; dropped off the round. Local only. Test `careersworld6`.
+**The family for other features** (`ctx.careers.family` = `family.js › FAMILY`; for ci/robbery + ci/corporate — they never edit
+careers' files). Guarded, read-mostly, nothing moves her coins (the caller takes / pays its own), never another player; off
+(switch / Dina / abroad) → null / false / 0: `member()`, `rank()`, `talked()`; `turf(town, x, z)` → { boss, block, cut } within
+`TURF.r` (220 m) of the herring shop's front in Midwood (cut 0.15 for a stranger, 0 for a member) | null; `tribute(n, town, x, z)`
+→ { owe, line }; `fence(n)` → { back (×0.7, a member ×0.8), line } | null for a talker; `offer()` → the Capo's offer of the day
+for a member { kind: tip | driver (rank 2+) | crew (rank 3+), line, cut } | null, `took(kind)` marks the day; `noticed(town, x, z)`
+→ { line, heat } (adds underworld heat, counts `S.n.famNoticed`); `partner()` → { name, boss, consigliere, nephews, charge,
+member, talked }. Careers also reads `rob:job` (a non-member's robbery on the block is noticed) and `corp:work`
+{ id: "sh_partner", q: "crooked" } (a member gets +2 service points). Numbers in `TURF`. Checked in `careersworld6`.
 **Corruption per role** (`bent.js`; golden rule 5 › Corruption may pay). A call's opt with `bent: true` → engine's
 `BENT_HOOK.take(sh, r, c, o)` (instead of the old flat envelope): `rules.js › bentRisk(B, count, lastDay, day)` (pure: the
 risk of THIS take = `B.risk + B.grow × kept`, capped; one counted take falls off every `B.decay` days) with a roll seeded by the
