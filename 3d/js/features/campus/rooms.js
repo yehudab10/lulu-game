@@ -410,7 +410,7 @@ function buildHall(rt) {
     // the CEO on stage (only during a show) + the crew member (between shows)
     rt.person("ceo", "npcMan", { x: 0, z: 8.2, ry: Math.PI }, { name: CEO, y: 0.9, colors: { Top: "#14171a", Bottom: "#37474f", Hair: "#9e9e9e" }, faceLulu: false });
     rt.person("crew", "npcWoman", { x: -5.5, z: 7.6, ry: Math.PI }, { name: "Dani (keynote crew)", y: 0.9, colors: { Top: "#212121", Bottom: "#212121" } });
-    rt.person("usher", "npcMan", { x: 2.2, z: -9.6, ry: 0 }, { name: "the usher", colors: { Top: ORANGE, Bottom: "#37474f" } });
+    rt.person("usher", "npcMan", { x: -7.6, z: -6.8, ry: Math.PI / 2 }, { name: "the usher", colors: { Top: ORANGE, Bottom: "#37474f" } });
     // the audience: homes' instanced rig (5 draws a body type), seated; how many depends on whether a show is on
     rt.data.rigs = {};
     for (const [k, key] of [["man", "npcMan"], ["woman", "npcWoman"]]) if (models[key]) { const R = new Rig(models[key], ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"], SEATS.length, { name: "hall-" + k }); rt.add(R.group); rt.data.rigs[k] = R; }
@@ -419,7 +419,7 @@ function buildHall(rt) {
     rt.data.crowd = SEATS.map((s, i) => ({ s, i, look: (i * 7) % 3 ? "man" : "woman", fill: ((i * 2654435761) >>> 0) / 4294967296,
         colors: { top: new THREE.Color(["#f4f1ea", "#37474f", ORANGE, "#5c6bc0", "#26a69a", "#8d6e63", "#ef5350"][i % 7]), bot: new THREE.Color("#263238"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63"][i % 3]) } }));
     rt.data.ooh = 0;
-    rt.hot({ id: "usher", x: 2.2, z: -8.2, r: 1.4, who: "usher", label: "🎟️ Talk to the usher", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("the usher", sh.on ? "Find a seat! Any seat! Not THAT seat, that's the CEO's mother." : `Next keynote ${inWords(sh.inSec)}. Sit anywhere. Clap when they clap.`, { emoji: "🎟️", color: ORANGE, person: r2.byId.usher }); } });
+    rt.hot({ id: "usher", x: -6.2, z: -6.8, r: 1.4, who: "usher", label: "🎟️ Talk to the usher", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("the usher", sh.on ? "Find a seat! Any seat! Not THAT seat, that's the CEO's mother." : `Next keynote ${inWords(sh.inSec)}. Sit anywhere. Clap when they clap.`, { emoji: "🎟️", color: ORANGE, person: r2.byId.usher }); } });
     rt.hot({ id: "stage", x: -3.2, z: 4.8, r: 1.2, label: "🎤 The steps to the stage", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("Dani (keynote crew)", sh.on ? "Whoa whoa — stage is for the CEO. You can clap from down there. Loudly." : "Stage is closed between shows. I'm taping the marks. Don't step on the marks.", { emoji: "🎤", color: "#212121", person: r2.byId.crew }); } });
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();
