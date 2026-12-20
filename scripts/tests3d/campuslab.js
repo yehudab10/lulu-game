@@ -5,10 +5,13 @@
 //     (Shiri may see: it goes back); the lab door ASKS (badge in / wait and slip in / never mind) — slipping in can be caught
 //   • THE LAB: lift the cloth (the Kumquat 8), pocket it (an engineer may see: it goes back + a warrant), the plinth empty
 //     after; Moti in the lot after dark buys it; a trace lands later: the clawback (never below 0) + a warrant
+const path = require("path");
+const SHOTS = !!process.env.CLAB_SHOTS, QA = path.join(__dirname, "..", "..", "3d", "docs", "qa");
 const S0 = 16000 + 2745;
 module.exports = {
   name: "campuslab",
-  fast: true,
+  fast: !SHOTS,
+  deviceScaleFactor: SHOTS ? 2 : 1,
   viewport: { width: 844, height: 390 },
   hasTouch: true,
   query: "&enable=world,campus,foot,useit,atmos,interiors,perks,together,law",
@@ -18,6 +21,7 @@ module.exports = {
     const g = t.game;
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
     const L = `ctx.campus.debug`, LB = `ctx.campus.debug.lab`;
+    const shot = async name => { if (!SHOTS) return; await t.frames(30); await t.page.screenshot({ path: path.join(QA, `campus-lab-${name}-side.png`) }); };
     const coins = () => t.L(`import("./js/core/save.js").then(m => Math.round(m.wallet.coins))`);
     const lines = async (max = 12) => { for (let i = 0; i < max; i++) { if (!await g(`ctx.dialogOpen`)) return; if (await t.L(`document.querySelectorAll("#dialog .opt").length > 0`)) return; await t.L(`import("./js/core/dialog.js").then(m => m.dialogFastForward())`); await t.frames(3); } };
     const optsNow = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
@@ -85,6 +89,8 @@ module.exports = {
       t.check("into the lab", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "campusLab"`, "the lab", 60000));
       const B = await g(`(() => { const r = ctx.renderer, rt = __interiors.room; r.info.autoReset = false; r.info.reset(); r.render(rt.set.scene, rt.set.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`);
       console.log("  BUDGET the lab", JSON.stringify(B));
+      await shot("room");
+      await hot("cloth"); await lines(); await pickOpt(/lift/i); await t.frames(20); await shot("cloth"); await closeDlg();
       t.check("budget: the lab ≤ 90 draws, ≤ 150 k triangles", B.calls <= 90 && B.tris <= 150000, JSON.stringify(B));
       // pocket it: first an engineer sees (back on the plinth + a warrant), then nobody does
       const w0 = await warrants();
@@ -107,15 +113,18 @@ module.exports = {
       await g(`(${LB}.LABF.force.moti = true, ${LB}.LABF.force.trace = 0, ${LB}.LABF.force.traceMs = 500, true)`);
       t.check("Moti waits in the lot after dark", await t.until(`!!__lulu3d.ctx.campus.debug.lab.LABF.moti`, "Moti", 15000));
       await g(`(() => { const M = ${LB}.LABF.moti.p.obj, F = ctx.foot.debug.F; F.pos.set(M.position.x + 1.5, 0, M.position.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
+      if (SHOTS) { await g(`(ctx.atmos.debug.time("night"), true)`); await shot("moti"); }
       const c0 = await coins();
-      await t.L(`import("./js/core/ctx.js").then(m => { window.__tr = []; m.on("campus:traced", e => window.__tr.push(e)); return true; })`);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__tr = []; window.__lk = []; m.on("campus:traced", e => window.__tr.push(e)); m.on("campus:leak", e => window.__lk.push(e)); return true; })`);
       await g(`(${LB}.moti(), true)`); await lines();
       await pickOpt(/sell/i); await t.frames(6); await closeDlg();
       const c1 = await coins();
-      t.check("sold: Moti pays his first offer (240)", c1 - c0 === 240, JSON.stringify({ c0, c1 }));
+      const lk = await g(`window.__lk[0] || null`);
+      t.check("sold: Moti pays his first offer (240)", !!lk && lk.pay === 240 && (c1 - c0 === 240 || (await g(`window.__tr.length`)) > 0), JSON.stringify({ c0, c1, lk }));
       t.check("…and it's traced a moment later: the clawback + the fine (never below 0) + a warrant", await t.until(`window.__tr.length >= 1`, "the trace", 15000));
       const c2 = await coins();
-      t.check("…which costs more than it paid", c1 - c2 >= 240 || c2 === 0, JSON.stringify({ c1, c2, tr: await g(`window.__tr`) }));
+      const tr = await g(`window.__tr[0]`);
+      t.check("…which costs more than it paid", tr.cost > 240 && (c0 + 240 - c2 >= 240 || c2 === 0), JSON.stringify({ c0, c2, tr }));
     });
   },
 };
