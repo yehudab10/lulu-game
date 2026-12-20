@@ -81,6 +81,8 @@ ctx.careers = {
     nextShift: EN.nextShift,
     /** On a shift whose vehicle is `vtype` ("cop" | "ambulance") — the rides' impostor checks stand down (fleet.js). */
     onDuty,
+    /** ⚖️ The side she works in role `id` ("da" | "defence" | "") + service points from outside (features/secrets: a case for the DA). */
+    sideOf: id => EN.sideOf(id), addSp: (id, sp) => EN.addSp(id, sp),
     /** 🎓 Brooklyn Kollege: { on, has(programme), enrolled(programme), timetable() } (kollege/index.js). */
     kollege,
     /** Shifts she has left today in `id`, and the career coins paid today (of CAREER_DAY). */

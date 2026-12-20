@@ -5641,3 +5641,26 @@ Brooklyn Kollege of Knowledge is the ONE place careers study. `SWITCH.kollege` (
 - **A fix that came out of it:** `features/lulu/person.js › every()` now asks the camera that DRAWS her
   (`ctx.view.camera` in a room / a set) — it asked the world's camera, so indoors her poses (sit, a raised hand) were
   skipped whenever the world's lens looked elsewhere.
+
+## Secrets (`features/secrets/`, roadmap 71 e–f, `ci/secrets`)
+
+The plan: `3d/docs/next/ci-secrets.md`. Three files: `data.js` (every find, choice, line, trail, number — Node imports it),
+`rules.js` (pure: `findAt(doorId, type, month)`, the record she keeps, the choices that are left, the raid's day, the
+weekly cut cap, trail steps + the big choice; `secretsrules` runs it in Node), `index.js` (the switch, the save
+`lulu3dSave.secrets`, the 📱 pin, the raid scene, the favour spot, the hooks).
+- **Seeded, not sent (golden rule 11):** a door's find is `h01(door id + world month)` → the same house holds the same
+  thing for her and for a friend, zero messages; a trail's places come from its start door + month (`pickFor`). What
+  she SAW, chose and won is her own save. A raid at a door is ONE `ctx.mp.event("secretsraid", { d: doorId })` — a
+  friend in that town stages the same cruiser (nothing of theirs changes).
+- **Hooks it uses (a line each, never a copy):** `ctx.law.addCharge` (ACCESSORY TO A RACKET (CARTOON)) +
+  `addWarrant` (homes' BURGLARY when she'd sneaked in) + `clearHeat` (the favour); `ctx.react.did` (deeds:
+  secretsTold / Reported / Tipped / Family / Cut / Raid) + react's `CHAT_EXTRA` (the Shmooze's line); careers'
+  `has("mafia")`, `sideOf("lawyer")` + `addSp` (a DA-side lawyer's case — two lines added to `ctx.careers`);
+  `ctx.phone.addPin` (🔦 What I've seen, order 61); `ctx.homes.typeOf / household / doors / livedIn`.
+- **In the house** (landing 2): only through `ci/insides`' placement service on `ctx.homes` (a free footprint with
+  clearance in a given room, stable for the door id; a shut doorway; a door-menu row) — secrets never edits
+  `features/homes/`.
+- **Off:** Dina's mode, abroad (`ctx.region`), the tutorial; the raid waits out Shabbos / Yom Tov; the lab needs
+  `adultOk()` (react's 18+ gate, which follows buzz in the app).
+- **Party parity:** finds are seeded (the same in a party); the raid is staged for a friend in that town; the choices
+  and notes are hers.
