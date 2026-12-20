@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "campus-kumquat-park", date: "2026-12-20", kind: "small", emoji: "🍊", title: "Kumquat Park", where: "hw:campus",
         text: "The phone people built a campus! Take the exit half a mile before Midwood: a huge lawn, a giant kumquat, and Rafi at the gate." },
+    { id: "careers-bed-four", date: "2026-12-20", kind: "small", emoji: "🛏️", title: "Bed four",
+        text: "Nurses now work inside the hospital too: read the patient's chart, answer his question, wrap the bandage on the green." },
     { id: "freedom-duck-in", date: "2026-12-20", kind: "small", emoji: "🚪", title: "Duck into a shop",
         text: "A cop on your tail? Try a shop door. Some owners hide you in the back, for a price. Some yell OUT. Some cops wait outside." },
     { id: "freedom-envelope", date: "2026-12-20", kind: "small", emoji: "✉️", title: "Anyone can slip an envelope",
