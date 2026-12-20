@@ -497,7 +497,8 @@ function streetLine() {
 /** What the street can say right now: the ends' lines · a RIVAL who shows up where she goes · a secret she OVERHEARS
  *  (someone telling someone else as she walks past: one at a time, every other line, the first time she hears it). */
 export function linesNow() {
-    const L = LINES.filter(l => endIs(l.end));
+    // (a line another feature added with `when` — careers' "the town knows her job" — is said while when() is true)
+    const L = LINES.filter(l => (typeof l.when === "function" ? (() => { try { return !!l.when(); } catch (e) { return false; } })() : endIs(l.end)));
     for (const [id, d] of Object.entries(S.rival)) if (S.played - d <= 7 && CAST[id]) L.push({ line: `${person(id).name}: "Oh. YOU. Of course you're here. Everywhere I go — you."`, say: "Oh. YOU. Of course you're here. Everywhere I go — you.", who: id, rival: id });
     const next = SECRET_ORDER.find(id => !S.secrets[id]);
     if (next && (K.lineI % 2 === 0 || !L.length)) { const s = SECRETS[next]; L.unshift({ line: `${person(s.from).name}, to someone else: "${s.line}"`, say: `(to someone else) ${s.line}`, who: s.from, secret: next }); }
@@ -694,6 +695,7 @@ ctx.react = {
     refused: what => (live() && what === "barDrink" && S.ends.sol === "seltzer"),
     get waiting() { return K.wait ? { id: K.wait.id, ch: K.wait.ch } : S.wait ? { id: S.wait.id, ch: "text" } : null; },
     add(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); },
+    /** A street line: { line, end: [thread, …ends] } — or { line, when: () => bool } (said while when() is true). */
     addWorld, addLine: l => LINES.push(l), addPerson,
     // 🗣️ landings 4–6: who knows what · the group chat · secrets · favours + debts · the marks the world keeps
     whoKnows, chat: chatNow, lines: linesNow, learn, favours, ask, useFlag, cold, whereAt,

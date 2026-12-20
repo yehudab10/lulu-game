@@ -5434,6 +5434,22 @@ pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` �
 ticked from the car (`scene.js`: the caller is out front before she pulls up; the lost boy rides along hidden). The traffic
 stop's car stands at a MEASURED kerb (`scene.js › kerb`: the street's parking lane at the house, heading with the traffic on
 that side, in a gap; the driver on the walk at `park + 1.45` m; she walks up behind him). Test `careersworld` (+ `--shots`).
+**The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
+rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
+`linesNow` says a `when` line while it's true, inside react's shared speech turn: one passer-by line every 80–150 s on foot,
+never a pop-up). Never in Dina's mode; a role that's off (the guru without THE 18+ SWITCH) has no lines. **The people she
+works with, at work** (`colleagues.js`): `CREW[room]` (police: Officer Knish, `copPerson`; hospital: Nurse Faigy) — spots
+in the room's metres, `day` = [from hour, { what, at | walk: [spot, spot], acts (gestures cycled), prop (a code-built mug /
+clipboard in `rt.hold`), sit, type, nap }], lines `L[what]` + `mine[what]` (she holds the role: `{t}` = her rank's name).
+Added on `interior:enter` with `rt.person` + a `post` that runs the slot (core/daytime › `hourNow`: the same hour on a
+friend's screen in the room — golden rule 11 (a)); his ✋ (`rt.hot`) follows him. Tests pin the hour (`CO.hour`). Pays
+nothing. Test `careersworld2` (+ `--shots`).
+**The Shmooze on the street** (`newsboard.js`): an A-frame sandwich board on the walk beside the newsroom's door (the
+front `reporter.js › FR` claims; `spot()`: 1.6 m out, 1.9 m along, turned half to the street), both faces one canvas front
+page (masthead, the day, the headline, the byline, a drawn pigeon, column rules) — `page()`: her latest filed story
+(`f.careers.news`, < 7 real days: "by Lulu", COLUMN from rank 3) or the paper's own headline of the day (`STOCK`, by the
+world's date: the same board for everyone, golden rule 11 (a)); redrawn only when the page changes; built within 120 m in
+Midwood while `SWITCH.reporter` is on, dropped behind her. Test `careersworld3` (+ `--shots`).
 **The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
 name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
 beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage
