@@ -134,6 +134,17 @@ module.exports = {
     t.check(`more money for roads = faster crews AND a slower Permits line (${JSON.stringify(roadsFirst)})`, roadsFirst.roads > 1.2 && roadsFirst.permits < 1 && roadsFirst.patrol < 1);
     t.check("the town answers: a tax hike = a gripe about tax; free parking + fast crews = a happy town", P.mood({ levers: { tax: 1.2 } }).gripe === "tax" && P.mood({ levers: { tax: 1.2 } }).mood < 0 && P.mood({ levers: { meters: 0 }, budget: { roads: 52, safety: 24, services: 24 } }).mood > 0);
 
+    // ── corruption that pays, with risk (graft.js; golden rule 5 › Corruption may pay) ──
+    const G = await import(url.pathToFileURL(path.join(base, "graft.js")).href);
+    t.check("each election move costs coins up front (a sink) and carries a risk; more moves = more likely caught", Object.values(G.MOVES).every(m => m.cost > 0 && m.risk > 0 && m.risk < 1) && G.caughtChance(["buy", "smear", "clerk"]) > G.caughtChance(["buy"]) && G.caughtChance([]) === 0);
+    let hotter = true, hh = 0;
+    for (let i = 0; i < 6; i++) { const r = G.take(hh, "contract"); if (r.heat - hh < G.TAKES.contract.heat - 1e-9) hotter = false; hh = r.heat; }
+    t.check("each take in office is hotter than the last (the risk grows with use), capped", hotter && hh <= G.HEAT.cap);
+    const runs = [0.2, 0.5, 1].map(greed => { const d = V.rng(1234 + greed * 10); let net = 0, out = 0, taken = 0; for (let i = 0; i < 3000; i++) { const r = G.simulate(28, greed, d); net += r.net; taken += r.taken; out += r.out ? 1 : 0; } return { greed, net: Math.round(net / 3000), taken: Math.round(taken / 3000), out: out / 3000 }; });
+    t.check(`3 × 3,000 simulated terms of takes: a gamble, never a faucet — the greedier, the less she keeps of what she took and the likelier she's out (${JSON.stringify(runs)})`,
+      runs.every(r => r.net < r.taken) && runs[2].net <= runs[0].net + 20 && runs[2].out > runs[0].out && runs[2].out > 0.8 && runs.every(r => r.net < 28 * 60));
+    t.check("what a take pays is 'some' (≤ 90 before the careers cap) — never from another player", Object.values(G.TAKES).every(x => x.pay > 0 && x.pay <= 90));
+
     // ── the save ──
     const fresh = V.cleanCivic(null);
     t.check("a missing / broken civic save = a fresh one", JSON.stringify(V.cleanCivic({ v: 2 })) === JSON.stringify(fresh) && JSON.stringify(V.cleanCivic("x")) === JSON.stringify(fresh) && fresh.term === -1 && fresh.office === null);

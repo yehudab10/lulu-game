@@ -5668,7 +5668,24 @@ line about HER decree; a scandal's headline); `duty(kind)` → the stipend at tw
 cityhall/ribbon.js › `RB.mayorLook(town)` (the one hook added there: her deputy at the ribbon, a `hers` cutting) → a ribbon
 duty; the envelope (40 inside the cap; found out by `envelope.out` played days → `scandalCheck`: the decree undone, react
 crooked; two in a term → `remove("scandal")`: the NPC back, `past.removed` = "removed" on her record if she runs again); resigning = the role's
-quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). `mayorwear.js` draws `career_candidate`
+quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). **The mayor governs** — `policy.js` (PURE, shared with the relay): `LEVERS` (tax · meters · cameraFine direct; roads · patrol ·
+permits derived), `BUDGET` (roads / safety / services, each 15–60 of 100), `cleanBudget` / `cleanLevers` (a lying client gets a
+legal policy), `derived(policy)` (every lever's multiplier, in its band; `NEUTRAL` = all 1), `mood(policy)` → { mood, gripe }.
+`govern.js`: `ctx.policy.of(town, key)` / `.here(key)` (1 unless she's that town's mayor; × crooked.js's `leverCut` while a
+kickback's crew works), the policy paper (`policyDesk`: presets + lever steps through rt.choose; a duty), the residents' answer
+(`TOPIC_HOOK.mayor` / `.byId` in cityhall/protest.js — "mayor:<gripe>" topics; `gripeLine` in the crowd's sayHi chain;
+`record(town)` → endorse / against when she runs again). The one-line readers: repairs/index.js › damage (`dur / roads` for a
+town record) · cityhall/tax.js (× tax) · cameras/index.js (× cameraFine) · crime/corrupt.js (× meters; 0 = Malka stays home) ·
+law/cops.js (the patrol chance × patrol) · cityhall/lobby.js (the ding's interval ÷ permits). Saved as `f.careers.civic.policy`.
+**The crooked road** — `graft.js` (PURE: `MOVES` buy / sheet / smear / clerk with cost + risk, `caughtChance`, `TAKES`
+contract / skim / permit with pay + heat, `take`, `day`, `npcCheat`, `simulate` — the long-run test). `crooked.js`: Mendel on
+the lobby bench while she runs (`WHEN[stage]`), `onBallot` / `onNpc` (election.js' ballot), `atCount` (seeded roll at the
+count: a forged sheet = `filed.paid = false`; ELECTION FRAUD (CARTOON) charge; `marks` + "fraud"), `officeRow` / `officeOffer`
+(at her desk once a real day: `payCareer`, `graft.heat`, `graft.lever`), `auditDay` (a played day: found → `wallet.spend` the
+pot back, never below 0, + mayoroffice.js › `scandal(story, line)` — now the one scandal path: decree undone, react, power's
+`scandal()`, two = removed). Test knobs `debug.govern.GV.force` { policy, pick } · `debug.crooked.CR.force` { pick, coins, roll,
+played }.
+`mayorwear.js` draws `career_candidate`
 (the rosette + the clipboard) and `career_mayor` (the chain of office). `civic.js` = `ctx.careers.civic` { mayorOf(town),
 stage(), result(), decree() } — her own town's term now; the relay's `/civic/*` (server/civic.mjs, `WORLD.civic` 0 until the
 owner's word on the deploy) when it's on. Test knobs: `debug.election.EL.force` { pos, holy, rung, played, convDays, warrant,

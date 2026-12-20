@@ -257,7 +257,7 @@ export function npcDecree(table, town, week) {
 /** A fresh civic record. */
 export function freshCivic() {
     return { v: 1, term: -1, town: "", sigs: [], filed: null, canvass: [], posters: 0, spent: 0, rally: null, debate: null, ballot: null,
-        result: null, shown: -1, office: null, elect: null, past: null, decree: null, duties: {}, paid: {}, envelope: null, scandals: 0, ribbons: 0, news: [], policy: null };
+        result: null, shown: -1, office: null, elect: null, past: null, decree: null, duties: {}, paid: {}, envelope: null, scandals: 0, ribbons: 0, news: [], policy: null, crook: null, graft: null };
 }
 const str = (x, n = 40) => (typeof x === "string" ? x.slice(0, n) : "");
 /** f.careers.civic from disk, made safe (anything broken = a fresh record: nothing to repair). */
@@ -268,7 +268,7 @@ export function cleanCivic(raw) {
     C.town = str(raw.town, 16);
     C.sigs = Array.isArray(raw.sigs) ? raw.sigs.filter(s => typeof s === "string").slice(0, 200).map(s => s.slice(0, 40)) : [];
     C.canvass = Array.isArray(raw.canvass) ? raw.canvass.filter(s => typeof s === "string").slice(0, 60).map(s => s.slice(0, 40)) : [];
-    if (raw.filed && typeof raw.filed === "object") C.filed = { term: num(raw.filed.term) | 0, town: str(raw.filed.town, 16), slogan: num(raw.filed.slogan) | 0, at: num(raw.filed.at), paid: !!raw.filed.paid, marks: Array.isArray(raw.filed.marks) ? raw.filed.marks.filter(x => ["warrant", "convicted", "judge", "removed"].includes(x)) : [] };
+    if (raw.filed && typeof raw.filed === "object") C.filed = { term: num(raw.filed.term) | 0, town: str(raw.filed.town, 16), slogan: num(raw.filed.slogan) | 0, at: num(raw.filed.at), paid: !!raw.filed.paid, marks: Array.isArray(raw.filed.marks) ? raw.filed.marks.filter(x => ["warrant", "convicted", "judge", "removed", "fraud"].includes(x)) : [] };
     C.posters = clamp(num(raw.posters) | 0, 0, 30);
     C.spent = clamp(num(raw.spent) | 0, 0, SPEND.cap);
     if (raw.rally && typeof raw.rally === "object") C.rally = { term: num(raw.rally.term) | 0, q: clamp(num(raw.rally.q), 0, 1) };
@@ -291,6 +291,8 @@ export function cleanCivic(raw) {
     C.scandals = clamp(num(raw.scandals) | 0, 0, 5);
     C.ribbons = clamp(num(raw.ribbons) | 0, 0, 9999);
     if (raw.policy && typeof raw.policy === "object") C.policy = { budget: cleanBudget(raw.policy.budget), levers: cleanLevers(raw.policy.levers), at: num(raw.policy.at) };      // (her town's policy while she's mayor — policy.js)
+    if (raw.crook && typeof raw.crook === "object") C.crook = { term: num(raw.crook.term) | 0, moves: Array.isArray(raw.crook.moves) ? raw.crook.moves.filter(m => ["buy", "sheet", "smear", "clerk"].includes(m)).slice(0, 4) : [], asked: !!raw.crook.asked, exposed: str(raw.crook.exposed, 24), found: str(raw.crook.found, 8) };
+    if (raw.graft && typeof raw.graft === "object") { const g = raw.graft; C.graft = { heat: clamp(num(g.heat), 0, 0.9), pot: clamp(num(g.pot) | 0, 0, 100000), day: str(g.day, 12), pd: num(g.pd) | 0, lever: g.lever && typeof g.lever === "object" ? { roads: g.lever.roads ? clamp(num(g.lever.roads), 0.5, 1) : undefined, permits: g.lever.permits ? clamp(num(g.lever.permits), 0.5, 1) : undefined } : null, week: num(g.week) | 0 }; }
     C.news = Array.isArray(raw.news) ? raw.news.filter(s => typeof s === "string").slice(-6).map(s => s.slice(0, 140)) : [];
     return C;
 }

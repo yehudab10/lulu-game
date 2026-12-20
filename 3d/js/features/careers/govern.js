@@ -16,6 +16,7 @@ import { saveSoon } from "../../core/save.js";
 import * as P from "./policy.js";
 import { TOPIC_HOOK } from "../cityhall/protest.js";
 import { C, pos, on_ } from "./election.js";
+import { leverCut } from "./crooked.js";
 
 export const GV = { force: {}, stats: { sets: 0 } };
 const isMayorHere = town => { if (!on_()) return false; const c = C(), p = pos(); return !!(c.office && c.office.town === town && c.office.term === p.term); };
@@ -32,8 +33,8 @@ export function leverOf(town, key) {
     if (!pol) return 1;
     const k = town + JSON.stringify(pol);
     if (cache.key !== k) { cache.key = k; cache.v = P.derived(pol); }
-    const v = cache.v[key];
-    return typeof v === "number" ? v : 1;
+    const v = cache.v[key], cut = leverCut(town);
+    return (typeof v === "number" ? v : 1) * (cut && cut[key] ? cut[key] : 1);      // (crooked.js: a kickback's crew works slowly this week)
 }
 ctx.policy = {
     /** The multiplier of lever `key` in `town` (tax · meters · cameraFine · roads · patrol · permits). 1 = as always. */

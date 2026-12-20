@@ -467,6 +467,13 @@ maths: removed = the NPC mayor back, no running next term). **Recall:** players 
 > candidates (envelopes at doors, the family's block, the clerk who counts, the ballot box after hours, a smear with the
 > Shmooze, a forged sheet — each inside the clamped bands, each with a growing risk), then the server rework (no account-
 > age checks; you vote where you LIVE: a home, a lease or a room in that town).
+>
+> **2026-12-20 (evening) — THE MAYOR GOVERNS + THE CROOKED ROAD, her own town** (`policy.js`, `govern.js`, `graft.js`,
+> `crooked.js`; tests `careersmayor3`, `careersmayor4`, `careersmayorrules`). Levers in bands read by the town's features in
+> one line each (repairs' crews, tax, camera + meter fines, patrol, the Permits line), the budget split, residents who
+> protest what she did; Mendel Brick's election plays + the honest exposé; kickbacks in office that pay inside the careers
+> cap with a heat that grows, the audit, the clawback, the scandal. The relay part is next: the same `policy.js` / `vote.js`
+> on the server, per-town shared policy, residency instead of account age.
 
 **Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
 isn't paid). Nothing waits on her.

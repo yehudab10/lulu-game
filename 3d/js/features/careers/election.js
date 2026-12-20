@@ -32,6 +32,7 @@ import { SLATE, SLOGANS, ENDORSERS, HER } from "./roles/mayor.js";
 import { ROLES } from "./roles/index.js";
 import { S, K, now, live, hire, quit, startShift, blocked, why } from "./engine.js";
 import { record } from "./govern.js";
+import { onBallot, onNpc, atCount } from "./crooked.js";
 
 export const EL = {
     /** Test knobs: pos { di, hour } pins the world date · holy(di) · rung · played · convDays · warrant · facts · endorse ·
@@ -98,18 +99,21 @@ export function endorsements() {
 export function effort(c = C()) { return V.cleanEffort({ sigs: c.sigs.length, canvass: c.canvass.length, posters: c.posters, rally: c.rally ? c.rally.q : 0, debate: c.debate && !c.debate.cut ? c.debate.q : 0 }); }
 /** The candidates on her town's ballot in term `term` (the NPCs + her, if she's on it). */
 export function ballot(term, town, c = C()) {
-    const list = (SLATE[town] || []).map(n => ({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }));
+    const list = (SLATE[town] || []).map(n => onNpc({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }, town, term));      // (crooked.js: a cheater's block, a smear, an exposé)
     if (c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town) {
         const en = endorsements();
         const rec = c.office && c.office.town === town ? record(town) : { endorse: 0, against: 0 };      // (running again as mayor: her policy is her record)
         list.push({ id: HER, name: "Lulu", short: "Lulu", kind: "player", color: "#1565C0", slogan: SLOGANS[c.filed.slogan] || SLOGANS[0], filedAt: c.filed.at, effort: effort(c), facts: facts(), rung: rung(),
             endorse: en.filter(e => e.yes === true).length + rec.endorse, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length) + rec.against, scandals: 0, marks: (c.filed.marks || []).slice() });
+        onBallot(list[list.length - 1], town, term);      // (crooked.js: what she bought — unless it was found)
     }
     return list;
 }
 /** THE COUNT for term `term` in `town` → the result record (saved). */
 export function count(term, town) {
-    const c = C(), cands = ballot(term, town, c);
+    const c = C();
+    try { atCount(town, term); } catch (e) { console.error("[careers] count", e); }      // (crooked.js: found out? a forged sheet = off the ballot)
+    const cands = ballot(term, town, c);
     const votes = {};
     if (c.ballot && c.ballot.term === term && cands.some(x => x.id === c.ballot.cand)) votes[c.ballot.cand] = 1;
     const seed = V.seedOf(`${town}:${term}`);
@@ -142,10 +146,11 @@ export function sync() {
         const lapsed = !(c.filed && c.filed.paid) && (c.term !== p.term || p.stage !== "filing");
         if (counted || lapsed) {
             if (s.shift && s.shift.role === "candidate") return;           // (a round in progress finishes first)
-            quit("candidate");
+            EL.syncQuit = true;
+            try { quit("candidate"); } finally { EL.syncQuit = false; }
             delete S().past.candidate;                                     // (running again is never "coming back one rank lower")
             log("off", { why: counted ? "counted" : "lapsed" });
-            if (lapsed && !quiet()) H.toast("🗳️ Filing closed without your petition. Next term, maybe.", "", { key: "careers" });
+            if (lapsed && !quiet() && !(c.crook && c.crook.found === "sheet")) H.toast("🗳️ Filing closed without your petition. Next term, maybe.", "", { key: "careers" });
         }
     }
     // 3. a new term: the campaign's counters start again (the filing stays with the term it was for)
@@ -456,7 +461,7 @@ JOB_EXTRAS.unshift({ id: "election", html: cardHtml, bind: cardBind });
 on("careers:role", e => {
     if (!e || !on_() || e.how !== "quit") return;
     const c = C(), p = pos();
-    if (e.role === "candidate" && c.filed && c.filed.term === p.term) { c.filed = null; saveSoon(); log("dropOut", {}); emit("careers:election", { phase: "dropOut" }); }
+    if (e.role === "candidate" && !EL.syncQuit && c.filed && c.filed.term === p.term) { c.filed = null; saveSoon(); log("dropOut", {}); emit("careers:election", { phase: "dropOut" }); }
 });
 
 export const electionDebug = { EL, pos, sync, count, ballot, effort, facts, endorsements, vote, holy, cardState, fileFacts, offer, V, SLOGANS };
