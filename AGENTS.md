@@ -289,6 +289,28 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     to put away + 📱 › Messages › 🫳 On my screen to bring it back (3d/ARCHITECTURE.md › Put it away). Never your own ✕,
     never re-shown or punished after she put it away; only the urgent (a chase, a timer she started) can't go. Test `hudaway`.
 
+14. **The world says no — not the game** (owner, 2026-12-20: "we should have less guards and just have the world
+    naturally impose guards based on what's possible… people should really have freedom to do a lot. Like besides
+    sexual stuff, everything else is fair game pretty much"; on the election: "I don't know how I feel about
+    restricting becoming mayor to 3 weeks of a player's account… You could have corruption also involved even with
+    voting somehow"). Anything she could plausibly TRY, she may try. Never refuse her with a rule she cannot see in the
+    world — an account age, a level, a waiting period, a greyed-out row, "you can't do that here". What stands in her
+    way is something IN the world: a person who says no, a lock, a guard, a price, a law, her reputation — and what
+    follows afterwards (a charge, a scandal, an enemy, a recall). So: replace a gate with a cost, a risk or a
+    consequence; give every official road a crooked one beside it (a bribe, a forgery, a favour, the family, a break-in)
+    that can go wrong; let her do the wrong thing and let the world answer (law, `ctx.react`, the reporter, the Bureau,
+    I.A., court). A prerequisite that really belongs to the world (a licence, a degree, a key) is said by someone in one
+    plain line (rule 13) — and where it is funny there is a way round it that she can be caught at.
+    **What this does NOT lift** (they are not guards on her freedom): sexual content — never (the owner's one line);
+    no child is a victim or part of a crime; nothing holy is a prop, a gag or a reward; no real people, no real-world
+    politics beyond what the owner himself supplies; substances and gadgets stay made-up, never a real how-to; it is
+    drawn as a cartoon (no gore); golden rule 5 (the coin economy: crooked ways cost or risk, they never print coins);
+    what protects OTHER real players (the username filter, report + block, ⚖️ Player law's opt-in and the five fairness
+    rules — one player's freedom is not another player's bad evening; the App Store requires these); technical limits
+    (rate limits, clamps on what a client may claim, save checks); golden rules 3 + 4; Dina's mode.
+    Multi-account abuse is answered in the world too (you vote where you LIVE: a home or a lease in that town), not by
+    an account's age.
+
 ## 4. Setup and tests
 
 > **How to run tests now (2026-12-17 — the owner: "do whatever's more efficient"; replaces "use CI for everything"):**
