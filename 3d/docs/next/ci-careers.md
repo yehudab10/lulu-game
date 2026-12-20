@@ -824,8 +824,9 @@ farmer (§6.10) is next, before stage 2.**
 **Stage 1b, `ci/careers-world` (2026-12-20).** LANDED: the cop's cruiser (from Officer, waiting at the precinct's kerb; the
 rides' cop car on duty, no impostor) + the paramedic's ambulance (from Paramedic, out front of the hospital), the callers
 staged before she drives up, the traffic stop's car at a measured kerb (`fleet.js`, `scene.js`; test `careersworld`).
-Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played, the lying caller in
-the sideways two-shot. Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
+Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played. (The lying caller:
+the two-shot now aims at his head through his own tilt — core/talkcam.js › headOf; upright frames him, sideways still
+sits low.) Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
 Faigy at work by the hour (`colleagues.js`), and the reporter's column on a board out front of the newsroom
 (`newsboard.js` — §6.11's "a column where people read it").
 
