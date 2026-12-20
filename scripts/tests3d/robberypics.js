@@ -3,7 +3,7 @@
 // → 3d/docs/qa/robbery-l1-<what>-<side>.png. Skipped unless ROBBERY_PICS=1.
 const path = require("path");
 const DIR = path.resolve(__dirname, "..", "..", "3d", "docs", "qa");
-const ON = process.env.ROBBERY_PICS === "1";
+const ON = process.env.ROBBERY_PICS === "1", ONLY = process.env.ROBBERY_PICS_ONLY || "";
 module.exports = {
   name: "robberypics",
   viewport: { width: 844, height: 390 },
@@ -37,6 +37,11 @@ module.exports = {
       await t.until(`__lulu3d.state === "interior" && ${roomUp} && !!__interiors.room.data.robTill`, "inside", 60000);
       await t.frames(120);
     };
+    if (ONLY !== "pocket") await this.room(t, sides, size, snap, pickOpt, intoPizza);
+    await this.pocket(t, sides, size, snap);
+  },
+  async room(t, sides, size, snap, pickOpt, intoPizza) {
+    const g = t.game, RB = `ctx.rob.debug`;
     const useTill = async () => {
       await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "robTill"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`);
       await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.offsetParent && /Case the till/.test(b.textContent))`, "the menu", 12000);
@@ -66,11 +71,15 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun"`, "out", 20000);
       // the cop outside
       await t.until(`__lulu3d.ctx.foot.chasing`, "the cop", 10000);
-      await t.frames(70); await snap("cop", side);
+      await t.frames(24); await snap("cop", side);
       await g(`(ctx.foot.dropChase(), true)`); await t.until(`!__lulu3d.ctx.foot.chasing`, "over", 15000);
       await t.frames(30);
+      if (await g(`ctx.state !== "footRun"`)) { await g(`(ctx.law && ctx.law.release ? ctx.law.release() : 0, L3.setState("playing"), true)`); await t.frames(10); await g(`(ctx.town.enter({ town: "lakewood", speed: 0 }), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot again", 30000); }
       if (side === "side") await intoPizza();
     }
+  },
+  async pocket(t, sides, size, snap) {
+    const g = t.game, RB = `ctx.rob.debug`;
     // a pocket, felt: the victim turns and shouts
     await g(`(${RB}.RB.force.roll = true, ${RB}.RB.force.react = "shout", true)`);
     for (const [w, h, side] of sides) {
@@ -79,7 +88,7 @@ module.exports = {
       await g(`(() => { const me = ctx.foot.pos; const m = ctx.homes.pedNear(me.x, me.z, 30, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type)); const F = ctx.foot.debug.F; F.pos.set(m.x - Math.sin(m.h) * 1.1, 0.05, m.z - Math.cos(m.h) * 1.1); F.phase = "walk"; window.__mk = m; return true; })()`);
       await t.frames(2); await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(4);
       await g(`(import("./js/features/robbery/pocket.js").then(M => M.lift(window.__mk)), true)`);
-      await t.frames(60); await snap("pocket", side);
+      await t.frames(100); await snap("pocket", side);
       await t.frames(120);
     }
   },

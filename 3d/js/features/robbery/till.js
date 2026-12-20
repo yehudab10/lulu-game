@@ -114,7 +114,7 @@ async function job(rt, place, way, k, who) {
         say(fill(pick(LINES.sneak.turned), { who }), 1.8);
         await rt.wait(1.3);
         if (rt.disposed) return;
-        her(pick(LINES.sneak.her), 1.6);
+        her(pick(LINES.sneak.her), 1.2);
         if (rt.lulu.act) rt.lulu.act("reach");
         T.want = 1;
         await rt.wait(0.7);
@@ -122,6 +122,7 @@ async function job(rt, place, way, k, who) {
         if (k && was) { k.faceLulu = was.face; k.post = was.post; }
         if (!wrong) {
             T.want = 0;
+            await rt.wait(0.6);
             her(pick(LINES.sneak.ok), 2.2);
             const got = record({ place: key, way, take, till: true, seen: false, charge: W.charge });
             return after(rt, got, take, till);
@@ -215,7 +216,8 @@ function markSeen(key) { const r = S.places[key] || (S.places[key] = { alert: 0,
 async function after(rt, got, take, till) {
     if (rt.disposed) return;
     if (take <= 0) { rt.bubble(pick(LINES.after.empty), rt.lulu.obj, 2.6); return; }
-    rt.bubble(fill(pick(got < take ? LINES.after.full : LINES.after.ok), { n: got }), rt.lulu.obj, 2.8);
+    // (her own line was just said: the take is the toast + the sparks — one bubble at a time, never a stack)
+    if (got < take) rt.bubble(pick(LINES.after.full), rt.lulu.obj, 2.8);
     H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.3, z: rt.lulu.obj.position.z }, ["#FF7043", "#FFD54F", "#FFAB91"], 10, 1.4, 0.05);
 }

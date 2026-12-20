@@ -129,6 +129,8 @@ export const LINES = {
         velvelRow: "🧺 Wash the hot money ({n} → {back})",
         velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Fifty-five on the coin. Don't argue, I have a wrench."],
         seized: "🔥 The hot money's evidence now. Gone.",
+        where: "Marked bills. Velvel's shack on the highway washes them, for a cut.",
+        none: "Nothing hot on you. Keep it that way. Or don't.",
     },
 };
 

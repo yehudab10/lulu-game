@@ -899,14 +899,14 @@ export function crowdHonk() {
 // greeting, a wave) stay her own.
 const pkey = p => p.blk ? String(p.id) : p.home ? `porch:${p.home.key}:${p.look}` : p.tourKey || "p" + p.id;
 export const sayPick = (p, what, list, every = 4) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`homes:${(C.def && C.def.id) || ""}:${pkey(p)}:${what}`, list, { every }) : pick(list));
-function sayAt(p, text, dur = 2.2, cls = "nice") {
+function sayAt(p, text, dur = 2.2, cls = "nice", own = false) {
     if (ctx.skipping) return;
     const a = C.anchors.find(x => x.t <= 0) || C.anchors[0];
     a.ped = p; a.t = dur;
     a.obj.position.set(p.x, (p.look === "kid" ? 1.3 : 1.85) + (p.kind === "bike" ? 0.45 : 0), p.z);
     a.obj.updateMatrixWorld(true);
     try {
-        if (onFoot() && ctx.foot.say) ctx.foot.say(a.obj, text, dur);
+        if (onFoot() && ctx.foot.say) ctx.foot.say(a.obj, text, dur, own ? { own: true } : undefined);
         else if (ctx.banter && ctx.banter.bubble) ctx.banter.bubble(text, a.obj, { dur, cls });
     } catch (e) { /* no bubbles */ }
     p.talkT = Math.max(p.talkT, Math.min(dur, 1.6));
@@ -1071,7 +1071,7 @@ export function crowdMark(x, z, r, ok) {
     const p = best;
     return {
         id: pkey(p), type: p.type, look: p.look, kind: p.kind, lemonade: !!p.lemonade, get x() { return p.x; }, get z() { return p.z; }, get h() { return p.h; },
-        say: (text, dur = 2.4, cls = "nice") => sayAt(p, text, dur, cls),
+        say: (text, dur = 2.4, cls = "nice", own = true) => sayAt(p, text, dur, cls, own),     // (own: it answers what SHE just did — never rationed)
         face: (fx, fz, t = 2.5) => { p.lookAt = { x: fx, z: fz }; p.lookAtT = t; p.chatT = Math.max(p.chatT || 0, t); },
         flee: (fx, fz, speed = 4.2, t = 1.2) => { const dx = p.x - fx, dz = p.z - fz, l = Math.hypot(dx, dz) || 1; p.flee = { vx: dx / l * speed, vz: dz / l * speed, t }; },
         stop: (t = 2) => { p.chatT = Math.max(p.chatT || 0, t); },

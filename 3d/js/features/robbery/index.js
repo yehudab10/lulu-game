@@ -167,6 +167,30 @@ on("boot", () => {
     }).catch(() => { /* no law feature */ });
 });
 
+// ── 📱 💬 Messages › 🔥 Hot money (one pinned row — never a pop-up): the purse, where it washes, her name on the street ──
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function pinHtml() {
+    const st = status(), pips = STATUS.names.map((n, i) => `<i class="rb-pip${i <= st ? " on" : ""}${i === st ? " me" : ""}"></i>`).join("");
+    const last = RB.log.filter(l => l.ev === "job").slice(-3).reverse().map(l => `<div class="rb-job">${l.way === "pocket" ? "🤏 A wallet" : l.way === "stickup" ? "📝 A note" : l.way === "talk" ? "🗣️ The inspector" : "🤫 The drawer"} · ${l.take ? "+" + l.take + " 🔥" : "nothing"}${l.seen ? " · seen" : ""}</div>`).join("");
+    return `<div class="ph-note rb-pin"><b>🔥 ${S.hot | 0} hot</b><div>${S.hot > 0 ? esc(LINES.hot.where) : esc(LINES.hot.none)}</div>`
+        + `<div class="rb-ladder"><span>${esc(statusName(st))}</span><div class="rb-pips">${pips}</div></div>${last}</div>`;
+}
+on("boot", () => {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        ctx.phone.addPin({ id: "robbery", order: 62, visible: () => live() && (S.hot > 0 || S.jobs > 0),
+            row: () => ({ icon: "🔥", color: "#BF360C", title: "Hot money", sub: `${S.hot | 0} to wash · ${statusName()}` }),
+            render(el) { el.innerHTML = pinHtml(); } });
+    } catch (e) { console.warn("[robbery] phone", e); }
+});
+if (typeof document !== "undefined") {
+    const st0 = document.createElement("style");
+    st0.textContent = `.rb-pin b{font-size:16px}.rb-ladder{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font:700 12px system-ui,sans-serif}
+.rb-pips{display:flex;gap:4px}.rb-pip{width:16px;height:8px;border-radius:4px;background:rgba(0,0,0,.12)}.rb-pip.on{background:linear-gradient(90deg,#FFB300,#E53935)}
+.rb-pip.me{box-shadow:0 0 0 2px #fff,0 0 0 3px #E53935}.rb-job{font-size:12px;opacity:.8;margin-top:2px}`;
+    document.head.appendChild(st0);
+}
+
 ctx.rob = {
     get live() { return live(); },
     /** 0–5 the crime-status ladder (data.js › STATUS) and its name. */
