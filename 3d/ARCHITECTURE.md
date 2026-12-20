@@ -5690,6 +5690,10 @@ wiped, `strike(role, B.strikes)`, law's `B.charge` if any, react `crooked`. Indo
 themselves (clerkshift.js: the expediting fee, said in the room; nightcourt.js: the bought verdict — 1 in 4 claims a side
 says `JUDGE.bent.offer` at the bar and a fourth ruling row is the one `for` that side; `NC.force { bribe, noBribe, takeBribe }`). Numbers in `data.js › BENT`; careersworld7 simulates a year
 of takes per role (every offer = a loss; now and then = a few coins a day).
+**The realtor's farmland** (`farmland.js`): realestate's ONE hook `office.js › REALTOR_ROWS` (fn({ town }) → { label, run(rt, R, who) }
+| null, listed among the realtor's own rows) offers the deed; signing = `wallet.spend(FARMLAND.coins)`, `hire("farmer", "bought")`
+if she isn't one, `S.n.farmOwned = 1`, `farm.until` = 2100; `farmwork.js › lease()` reads `farmOwned` first (back to work, no
+charge). Test `careersworld8`.
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›

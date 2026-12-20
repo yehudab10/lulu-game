@@ -44,6 +44,8 @@ export const ENVELOPE = { coins: 40, sting: 4 };
  *  and grows by `grow` for every earlier take still counted (one drops off every `decay` real days), up to `cap`. Found out =
  *  every counted take clawed back + `fine` (a sink, never below 0) + `strikes` in that role (3 = fired) + law's `charge` if
  *  any. Offers come only from a person on a call (the world limits them). careersworld7 simulates long runs: no faucet. */
+/** 🚜 The realtor's farmland (farmland.js): her beds at Kugel Acres for good — no more weekly rent (a sink, ≈ 16 weeks of it). */
+export const FARMLAND = { coins: 2400 };
 export const BENT = {
     cop: { coins: 40, risk: 0.12, grow: 0.12, cap: 0.75, decay: 5, fine: 120, strikes: 3, charge: "BRIBERY" },
     nurse: { coins: 35, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 100, strikes: 2, charge: null },
