@@ -3044,6 +3044,13 @@ its door shut to a chase (another player's property). Events `storefronts:refuge
 stat `refugeHid`. Multiplayer: friends see her at the door + the chasing cop (crime/show.js); the owner is her scene. Test
 `storefrontrefuge`.
 
+**🔔 After hours (ci/freedom — `storefronts/afterhours.js`).** A CLOSED shop (never on Shabbos / Yom Tov: `holyNow()` → the old sign
+only): the first ✋ is the sign + the rattle as before; the label turns "🔔 KNOCK — <shop>"; a second ✋ knocks (three raps, the
+rattle) and the owner upstairs answers from the window (a bubble above the door): `opens(front)` = today's mood (`seed("knock|id|
+date") < KNOCK.soft`) → "Fine, FINE… {fee} for the trouble" and "💸 COME IN — 10" (a third ✋ within `KNOCK.window` s pays
+`KNOCK.fee` → `enter(front, { after: true })`), or "WE'RE CLOSED!". Events `storefronts:knock` {id, ev: open · no · in}; stat
+`afterHours`. Test `storefrontrefuge` (section 5).
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck
@@ -5681,6 +5688,14 @@ code-built card table + two seated pals + a hot; `hand(rnd)` (pure: two cards fr
 stake row only with `adultNow()` (golden rule 5's wager exception, recorded in `store/RESUBMIT_18PLUS.md`); the two cards
 are drawn on a canvas (`#careersCards`). THE CREW: from rank 3 on a mafia round (on foot), two spawned people follow a step
 behind / beside her (`hud` hook), plant and face her while she talks; dropped off the round. Local only. Test `careersworld6`.
+**Corruption per role** (`bent.js`; golden rule 5 › Corruption may pay). A call's opt with `bent: true` → engine's
+`BENT_HOOK.take(sh, r, c, o)` (instead of the old flat envelope): `rules.js › bentRisk(B, count, lastDay, day)` (pure: the
+risk of THIS take = `B.risk + B.grow × kept`, capped; one counted take falls off every `B.decay` days) with a roll seeded by the
+call (`c.pick`); kept in `S.n.bent<Role>` / `S.n.bentD<Role>`. Not caught → `payCareer(B.coins)` (inside the cap). Caught →
+the role's `bent.who` says `bent.caught`, `wallet.spend(min(coins, bentCost))` (every counted take + the fine), the count
+wiped, `strike(role, B.strikes)`, law's `B.charge` if any, react `crooked`. Indoor runners call `take(role, r, roll, sayFn)`
+themselves (clerkshift.js: the expediting fee, said in the room). Numbers in `data.js › BENT`; careersworld7 simulates a year
+of takes per role (every offer = a loss; now and then = a few coins a day).
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›

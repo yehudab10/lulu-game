@@ -21,7 +21,7 @@ module.exports = {
     const g = t.game;
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
     const L = `ctx.campus.debug`, LB = `ctx.campus.debug.lab`;
-    const shot = async name => { if (!SHOTS) return; await t.frames(30); await t.page.screenshot({ path: path.join(QA, `campus-lab-${name}-side.png`) }); };
+    const shot = async name => { if (!SHOTS) return; await g(`(ctx.foot && ctx.foot.debug && ctx.foot.debug.F && (ctx.foot.debug.F.goal = ""), true)`); await t.frames(30); await t.page.screenshot({ path: path.join(QA, `campus-lab-${name}-side.png`) }); };
     const coins = () => t.L(`import("./js/core/save.js").then(m => Math.round(m.wallet.coins))`);
     const lines = async (max = 12) => { for (let i = 0; i < max; i++) { if (!await g(`ctx.dialogOpen`)) return; if (await t.L(`document.querySelectorAll("#dialog .opt").length > 0`)) return; await t.L(`import("./js/core/dialog.js").then(m => m.dialogFastForward())`); await t.frames(3); } };
     const optsNow = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);

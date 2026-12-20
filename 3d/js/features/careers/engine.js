@@ -35,6 +35,8 @@ export const STAGE = { who: null, picked: null, done: null, wait: null, spot: nu
  *  call played out, done) | { restaged: true } (on to the talk: the call's stances, where the scene now stands) | null
  *  (she walked off: it asks again) — radar.js: the radar hour. */
 export const EXAMS = {}, PLAYS = {};
+/** 💼 a crooked pick on a call (`opt.bent`): bent.js sets BENT_HOOK.take(sh, r, c, o) → true if it cost her the job. */
+export const BENT_HOOK = { take: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
 export function aim() {
@@ -394,7 +396,9 @@ export async function runCall() {
         const node = def.stances ? def.stances[c.stance] || Object.values(def.stances)[0] : def;
         const order = shuffled(node.opts.length, c.pick);
         const opts = order.map(k => node.opts[k].t).concat(["Not now"]);
-        const i = K.force.pick != null ? order.findIndex(k => node.opts[k].q === K.force.pick || (K.force.pick === "envelope" && node.opts[k].envelope))
+        // (tests: a forced quality takes the honest pick of that quality first — a crooked one only when it's the only one)
+        const forced = f => { const hit = k => node.opts[k].q === f || (f === "envelope" && node.opts[k].envelope) || (f === "bent" && node.opts[k].bent); const j = order.findIndex(k => hit(k) && (f === "bent" || f === "envelope" || !node.opts[k].bent)); return j >= 0 ? j : order.findIndex(hit); };
+        const i = K.force.pick != null ? forced(K.force.pick)
             : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts, stageOpts());
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
@@ -405,7 +409,8 @@ export async function runCall() {
         street(o, c);
         if (o.story) emit("careers:story", { role: sh.role, story: o.story, q: o.q, call: def.id });
         if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
-        if (o.envelope && envelope(sh, r, c)) return "fired";
+        if (o.bent && BENT_HOOK.take) { if (await BENT_HOOK.take(sh, r, c, o)) return "fired"; }
+        else if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }
         return finishCall(sh, o.q);
     } finally { K.busy = false; }

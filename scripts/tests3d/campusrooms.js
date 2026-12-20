@@ -26,7 +26,7 @@ module.exports = {
   async run(t) {
     const g = t.game;
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
-    const shot = async name => { if (!SHOTS) return; await t.frames(30); await t.page.screenshot({ path: path.join(QA, `campus-room-${name}-${tag}.png`) }); };
+    const shot = async name => { if (!SHOTS) return; await g(`(ctx.foot && ctx.foot.debug && ctx.foot.debug.F && (ctx.foot.debug.F.goal = ""), true)`); await t.frames(30); await t.page.screenshot({ path: path.join(QA, `campus-room-${name}-${tag}.png`) }); };
     const L = `ctx.campus.debug`;
     const coins = () => t.L(`import("./js/core/save.js").then(m => Math.round(m.wallet.coins))`);
     const st = () => g(`ctx.state`);
