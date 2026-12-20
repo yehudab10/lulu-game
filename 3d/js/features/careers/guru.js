@@ -37,7 +37,7 @@ export const ROW = {
         "\"Notes of onion, a hint of chicken, a finish of Bubbe.\" Brendan reads it off the label with feeling.",
         "She sniffs. She's hungry now. \"That's the schmaltz WORKING,\" says Brendan."] },
 };
-const FR = claimFront({ id: "kvell", town: "lakewood", label: "✨ THE KVELL METHOD™", row: ROW, on: on_, role: G });
+const FR = claimFront({ id: "kvell", town: "lakewood", label: "✨ THE KVELL METHOD™", row: ROW, on: on_, role: G, style: { bg: "#4A148C", fg: ["#FFD54F", "#F3E5F5"] } });
 
 // ── the seminar ──
 const TOPS = ["#AD1457", "#3949AB", "#00838F", "#EF6C00", "#2E7D32", "#6A1B9A", "#5D4037", "#C62828"];

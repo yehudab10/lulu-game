@@ -187,7 +187,7 @@ export const OFFICE = {
     ],
     capped: "TEN houses?! Lulu. Sweetheart. Even I don't own ten houses. That's the limit — the town clerk would have a heart attack.",
     broke: "Not quite enough coins for this one, sweetheart. Keep driving, keep saving — or the bank's got a mortgage desk!",
-    party: "Business is a solo thing for now, sweetheart — come back when it's just us.",
+    party: "You're in the middle of a game with your friends, sweetheart. Finish it, then come see me — houses don't run away.",
 };
 /** Buying: the paperwork comedy (stage 1 = cash; stage 2 adds the bank's forty signatures). */
 export const SIGNING = [
@@ -244,7 +244,7 @@ export const BANK_LINES = {
     nothing: "You don't owe us a thing. Enjoy it. It won't last — nothing at a bank does. (Joke! Bank joke.)",
     broke: "For a down payment we need the coins up front, sweetheart. Save up a little and come back — the forms will still be here. They're ALWAYS here.",
     noList: "No homes for sale here today! Ask the realtor — the listings change every day.",
-    party: "Mortgages are a one-on-one thing, dear. Come back when it's just you.",
+    party: "You're mid-game with your friends, dear. Finish it first — a mortgage needs your whole attention.",
 };
 /** The bank's texts (📱 Messages, thread "bank"): payments, the letters, the foreclosure. */
 export const BANK_TEXTS = {

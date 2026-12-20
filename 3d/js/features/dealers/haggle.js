@@ -17,6 +17,9 @@ import { buyCar, buyExtra, owns, canPay } from "../garage/buy.js";
 import { carsLive } from "./deliver.js";
 import { SAL, HAGGLE, OPTIONS, NONSENSE, LUX_CARS } from "./data.js";
 import { DS } from "./perks.js";
+// (his menu has room for two: a drink's "say what you really think" first, then a kind word, then the bold ones — ci/freedom
+//  offers rank + leaning on him to anyone, so they would crowd out the rest)
+const PREFER = ["truth", "kind", "rank", "threaten"];
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -46,7 +49,8 @@ export async function haggle(id) {
             for (const k of HAGGLE.steps) { const c = Math.round(sticker * k); if (c < H.offer) { opts.push(`🤏 How about ${fmt(c)}?`); acts.push(k); } }
             if (floor < H.offer) { opts.push(`💪 ${fmt(floor)}. Final offer.`); acts.push("final"); }
             // (features/react: how she plays it — Sal's nature + what he knows of her decides it, never a dice roll; each once)
-            const RS = ctx.react && ctx.react.on ? ctx.react.stances("sal", { only: ["kind", "rank", "truth", "threaten"] }).filter(s => !(H.st && H.st[s.id])).slice(0, 2) : [];
+            const RS = ctx.react && ctx.react.on ? ctx.react.stances("sal", { only: ["kind", "rank", "truth", "threaten"] }).filter(s => !(H.st && H.st[s.id]))
+                .sort((a, b) => PREFER.indexOf(a.id) - PREFER.indexOf(b.id)).slice(0, 2) : [];
             for (const s of RS) { opts.push(`${s.icon} ${s.label}`); acts.push("react:" + s.id); }
         }
         opts.push(H.manager || H.lost || !H.countered ? "🚪 Leave" : "🚪 Walk toward the door…"); acts.push("walk");

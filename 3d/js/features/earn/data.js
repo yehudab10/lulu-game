@@ -133,4 +133,9 @@ export const FAMILY = { perDay: 2, pay: [75, 125],
  *  podium → a guest's car pulls up → ✋ take the keys → park it at the marked kerb around the block → 20 a car, perNight. */
 export const VALET = { perNight: 5, pay: 25, around: [55, 90], reach: 6, lose: 260,
     hand: ["Keys. Don't scratch it. It's leased.", "Park it gentle, sweetheart, it's older than you.", "The car's new. The marriage is new. Be careful with both."],
-    done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."] };
+    done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."],
+    // (ci/freedom: she drove the guest's car off — it's still hers to drive; the captain calls it in, the hall remembers)
+    stolen: ["Lulu. LULU. The Feldmans' car. I can SEE it on the map. I'm calling the police. Then your mother. Then the Feldmans' lawyer.",
+        "You took a GUEST'S car? From MY podium? That's it. Police. And you're done here tonight."],
+    banned: "You. After the Feldmans' car? Not tonight. Not with my podium.",
+    full: "We're covered tonight, sweetheart. Every car's parked. Come back tomorrow night — weddings never stop.", captain: "The valet captain", charge: "GRAND THEFT AUTO" };

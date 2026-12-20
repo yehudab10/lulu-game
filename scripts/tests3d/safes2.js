@@ -13,6 +13,7 @@ module.exports = {
     const only = process.env.SAFES2_STEP || "";
     const step = async (label, fn) => { if (only && !label.startsWith(only)) return; try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    await g(`(${X}.SF.force.kind = "keypad", true)`);      // (the little keypad safe — the other kinds: safes4)
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(9999), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     await g(`ctx.town.load("midwood")`);

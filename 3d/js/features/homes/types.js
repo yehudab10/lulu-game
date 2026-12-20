@@ -64,7 +64,7 @@ export const TYPES = {
         sound: "bass", swap: { "living:Bookcase": "flatpack" },
         // (a young couple's living room: the couch, the TV on the back wall, the half-built shelf — no armchair yet)
         at: { "living:TV": (r, F) => [{ x: F.cx + 1.75, z: F.wz(0.45), ry: 0 }], "living:Armchair": Object.assign(() => [], { only: true }),
-            "living:Bookcase": (r, F) => [{ x: F.wx1(0.36), z: LANE_Z0 - 0.75, ry: -Math.PI / 2 }, { x: F.cx - 2.3, z: F.wz(0.36), ry: 0 }] },
+            "living:Bookcase": Object.assign(() => [], { only: true }) },      // (the half-built shelf is in the bedroom: dressStarter)
         dress: dressStarter,
     },
     bigfamily: {
@@ -240,14 +240,7 @@ export function swapPiece(kind) {
         k.box(1.3, 0.85, 0.03, "#FFFFFF", 0, 1.6, -0.17); k.box(0.5, 0.5, 0.01, "#90A4AE", -0.2, 1.65, -0.15); k.box(0.3, 0.3, 0.012, "#FFB74D", 0.25, 1.5, -0.145);
         return k.build("HouseSideboard");
     }
-    if (kind === "flatpack") {
-        // the starter's cube shelf, three-quarters built (the last panel leans on it; the screws are in a bag somewhere)
-        k.box(1.2, 1.2, 0.36, "#FAFAFA", -0.15, 0.6, 0); k.box(1.16, 0.02, 0.33, "#EEEEEE", -0.15, 0.6, 0.01); k.box(0.02, 1.16, 0.33, "#EEEEEE", -0.15, 0.6, 0.01);
-        k.box(0.38, 0.01, 0.34, "#E0E0E0", 0.66, 0.7, 0.04, { rz: 1.2 });
-        for (let i = 0; i < 3; i++) k.box(0.16, 0.22, 0.2, BRIGHT[i * 2], -0.55 + i * 0.2, 0.73, 0);
-        k.box(0.3, 0.18, 0.25, "#C8A26B", 0.3, 1.29, 0);
-        return k.build("HouseFlatpack");
-    }
+    if (kind === "flatpack") { flatpackInto(k, 0, 0); return k.build("HouseFlatpack"); }
     if (kind === "metal") {
         // the basement's wire shelving: plastic bins, the Pesach dishes, a box marked "MISC (DO NOT OPEN)"
         for (const sx of [-0.72, 0.72]) for (const sz of [-0.17, 0.17]) k.cyl(0.015, 0.015, 1.8, "#B0BEC5", sx, 0.9, sz, {}, 6);
@@ -259,6 +252,13 @@ export function swapPiece(kind) {
     return null;
 }
 
+/** The starter's cube shelf, three-quarters built (the last panel leans on it; the screws are in a bag somewhere) — at x, z. */
+function flatpackInto(k, x, z) {
+    k.box(1.2, 1.2, 0.36, "#FAFAFA", x - 0.15, 0.6, z); k.box(1.16, 0.02, 0.33, "#EEEEEE", x - 0.15, 0.6, z + 0.01); k.box(0.02, 1.16, 0.33, "#EEEEEE", x - 0.15, 0.6, z + 0.01);
+    k.box(0.38, 0.01, 0.34, "#E0E0E0", x + 0.66, 0.7, z + 0.04, { rz: 1.2 });
+    for (let i = 0; i < 3; i++) k.box(0.16, 0.22, 0.2, BRIGHT[i * 2], x - 0.55 + i * 0.2, 0.73, z);
+    k.box(0.3, 0.18, 0.25, "#C8A26B", x + 0.3, 1.29, z);
+}
 // ── the dressing: what makes each type look like itself ──────────────────
 // api (house.js): { k: Kit (merged at the end), rooms, room(type), D, wall, doorX, solid(id, x, z, w, d, view, draw(k, x, z)),
 //                   put(name, x, z, ry, cw, cd, view) (a kit piece, fitted), R (the house's rng) }
@@ -283,7 +283,8 @@ function dressBubbe(api) {
     k.box(2.3, 0.92, 0.98, "#E1F5FE", C.x, 0.46, C.z, { m: "glass" });
     // a wall of photos round the one big picture: grandchildren, weddings, a bar mitzvah, Zeidy in uniform
     const spots = [[-2.35, 1.3], [-2.35, 1.85], [-1.85, 2.3], [-1.75, 1.45], [-1.45, 1.95], [-0.15, 1.95], [-0.05, 1.4], [0.25, 2.3], [0.45, 1.75], [-1.05, 2.4]];
-    spots.forEach(([dx, y], i) => frame(k, L.cx + dx, y, bz + 0.02, 0.26 + (i % 3) * 0.06, 0.32 + (i % 2) * 0.08, i % 3 ? "#8D6E63" : "#D4AF37", SEPIA[i % SEPIA.length]));
+    const fl = C.x > L.cx ? -1 : 1;        // (the photo wall sits round the couch's big picture, wherever the couch is)
+    spots.forEach(([dx, y], i) => frame(k, C.x + fl * (dx + 0.8), y, bz + 0.02, 0.26 + (i % 3) * 0.06, 0.32 + (i % 2) * 0.08, i % 3 ? "#8D6E63" : "#D4AF37", SEPIA[i % SEPIA.length]));
     // a doily + the candy dish nobody's allowed to touch, on the coffee table
     k.cyl(0.22, 0.22, 0.006, "#FFFFFF", CT.x, 0.43, CT.z, {}, 14);
     k.cyl(0.13, 0.08, 0.07, "#B3E5FC", CT.x, 0.47, CT.z, { m: "glass" });
@@ -317,6 +318,7 @@ function dressStarter(api) {
             k2.box(1.56, 0.08, 1.35, "#90A4AE", x, 0.48, z + 0.3); k2.box(0.55, 0.1, 0.32, "#FFFFFF", x - 0.38, 0.5, z - 0.75); k2.box(0.55, 0.1, 0.32, "#FFFFFF", x + 0.38, 0.5, z - 0.75);
             k2.box(1.6, 0.8, 0.06, "#E8D3A9", x, 0.4, z - 1.0);
         });
+        api.solid("flatpack", B.cx + 1.0, bz + 0.2, 1.4, 0.4, "low", (k2, x, z) => flatpackInto(k2, x, z));
         api.solid("lampbox", B.cx + 1.4, bz + 0.45, 0.5, 0.45, "low", (k2, x, z) => { boxStack(k2, x, z, 1, R); k2.cyl(0.05, 0.06, 0.3, "#FFFFFF", x, 0.6, z); k2.cone(0.14, 0.18, "#FFF3D6", x, 0.82, z, { m: "glow" }); });
         for (let i = 0; i < 4; i++) k.box(0.32, 0.06, 0.26, BRIGHT[(i * 3) % 8], B.cx + 0.9 + (R() - 0.5) * 0.4, 0.03 + i * 0.05, 1.5 + (R() - 0.5) * 0.3, { ry: R() * 3 });
     }
@@ -476,8 +478,8 @@ export function soundOf(T) {
  * Dress the house: the type's clutter (one merged Kit) + its solid pieces. solidApi: { fitAt(x, z, hw, hd, room) → {x, z} | null,
  * addCol(id, x0, x1, z0, z1, view), put } (house.js). Returns the clutter group (added + owned by the caller) or null.
  */
-export function dress(T, base) {
-    if (!T.dress) return null;
+export function dress(T, base, extra = null) {
+    if (!T.dress && !extra) return null;
     const k = new Kit();
     const api = Object.assign({}, base, {
         k,
@@ -498,6 +500,8 @@ export function dress(T, base) {
             return at;
         },
     });
-    try { T.dress(api); } catch (e) { console.error("[homes] dress", e); }
+    try { if (T.dress) T.dress(api); } catch (e) { console.error("[homes] dress", e); }
+    // (…then who lives there — dress.js: into the SAME merged Kit, through the same placement pass)
+    if (extra) try { extra(api); } catch (e) { console.error("[homes] dress who", e); }
     return k;
 }

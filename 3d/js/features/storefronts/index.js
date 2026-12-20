@@ -24,6 +24,7 @@ import { nameFront, soonLines } from "./assign.js";
 import { SHOPS, NAMED, STREETS, LULU_AT, titleCase } from "./data.js";
 import { openAt, nextOpen, todayText } from "./hours.js";
 import { dress, ROOM_ID } from "./room.js";
+import * as RG from "./refuge.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 
@@ -103,6 +104,7 @@ const doorOf = f => !f || !f.door ? null : F.nearGate && f.gate ? Object.assign(
 function label(f) {
     if (!f) return "";
     const s = stateOf(f), R = rowOf(f), name = title(f.name);
+    if (s === "open" && hunted()) return RG.offerLabel(f) || `${R.emoji || "🏪"} ${name.toUpperCase()} — DUCK IN?`;
     if (s === "open") return `${R.emoji || "🏪"} ${name.toUpperCase()} — WALK IN`;
     if (s === "closed") { const n = nextOpen(R.hours); return `🕐 ${name.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; }
     if (s === "claimed") { const c = F.claims.get(f.id); return (c && c.label) || `🏪 ${name.toUpperCase()}`; }
@@ -114,8 +116,10 @@ function say(text) { const o = ctx.foot && ctx.foot.obj; if (o && ctx.foot.say) 
 function act(f) {
     if (!f) return false;
     const s = stateOf(f), R = rowOf(f);
-    // (every other door in town is shut to her while the police are after her — a shop isn't a hiding place either)
-    if ((s === "open" || s === "claimed") && hunted()) { say("Not with the police right behind her!"); return true; }
+    // (ci/freedom: a cop on her tail — she can try an open shop: its owner comes to the door and decides, refuge.js.
+    //  A player's claimed shop is another player's: its door stays shut to a chase, in her own words.)
+    if (s === "open" && hunted()) return RG.refuge(f, R.who || { key: "npcMan", name: "the owner" }, { enter, rattle: x => { if (x.door && ctx.doors) ctx.doors.rattle(x.door.x, x.door.z); } });
+    if (s === "claimed" && hunted()) { say("Not with the police right behind her!"); return true; }
     if (s === "open") return enter(f);
     if (s === "claimed") { const c = F.claims.get(f.id); try { return c && c.enter ? c.enter(f) : false; } catch (e) { console.error("[storefronts] claim", e); return false; } }
     if (s === "closed") { say(`"${R.shut || "CLOSED"}"${nextOpen(R.hours) ? " — " + nextOpen(R.hours) : ""}`); if (f.door && ctx.doors) ctx.doors.rattle(f.door.x, f.door.z); return true; }   // (🚪 its door rattles, stays shut)
@@ -350,6 +354,7 @@ function flipCard(m, f, swap) {
     return true;
 }
 hook("hud", dt => {
+    try { RG.tick(dt); } catch (e) { console.error("[storefronts] refuge", e); }
     if (!F.group) return;
     if ((F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); shutters(); }
     if (F.glowDirty) { F.glowDirty = false; packGlow(); }
@@ -466,5 +471,5 @@ ctx.storefronts = {
     directory, leasable, reservedFor, claim, release,
     /** Re-lay the windows' light on the pavement (features/tamper: a block went dark / came back). */
     relight: () => packGlow(),
-    debug: { F, SHUT, GLOW, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };
