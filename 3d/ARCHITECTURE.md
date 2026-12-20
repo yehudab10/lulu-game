@@ -5535,6 +5535,9 @@ never a real company's mark, building shape or product.
   `ctx.campus.lab` = `{ onPlinth, has, badge, sold, spot }` — `spot()` is the lab door for ci/secrets' trails. Events
   `campus:badge` · `campus:gate` · `campus:lab` · `campus:pocket` · `campus:leak` · `campus:traced`; stat `campusLeaks`.
   Test `campuslab` (the rules incl. 2,000 simulated players × 52 weeks; the way in; the lab; the leak + the trace).
+- **The accessories wall** (`accessories.js`, with ci/freedom): `STOCK.kumquat` + three `GOODS` rows + `KIT.hours.kumquat` +
+  `LIFT.watch.kumquat` (0.8) in `shops/data.js`; the store's ✋ opens the shops' buy card (`kit.goodsTiles`) with
+  `LF.buttons` → `LF.liftInRoom(rt, { place: "kumquat", keeper: "maven" })`. The phones stay phonestore's card. Test `campusshop`.
 - **Jobs** (landing 4; `ci/corporate`'s contract, plan `ci-corporate.md` §2): `corp.js` — the `KUMQUAT` company row
   (`ladder`, `books`, `boss`, `deskWho` "Tova (reception)", `at()` = `ctx.campus.at(260)` → careers' `placeOk`: a shift
   counts as "in town" at the park), registered when `ctx.corp` exists (feature-detected); `openDesk(rt)` (Tova's "Working

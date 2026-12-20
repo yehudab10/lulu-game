@@ -170,7 +170,7 @@ INDOOR.corp = async function corpShift(rt, r, o) {
                     if (res && res.line && !f) await rt.say(res.coup ? (res.won ? "📰 The board" : row.boss) : res.who || row.boss, res.line, o);
                     if (res && res.coup && !res.won) { pushResult(opt.q); break; }          // (walked out: the shift is over)
                 }
-                ctx.corp.workDone(co, def.id, opt.q);
+                ctx.corp.workDone(co, def.id, opt.crook ? "crooked" : opt.q);      // ("crooked": the family counts its tin — ci/careers-world)
             }
             pushResult(opt.q); WK.stats.done++;
             unstage(rt, s); WK.cur = null;
