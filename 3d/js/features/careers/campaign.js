@@ -32,7 +32,7 @@ const SIGN_R = 150, NPC_EVERY = 6;
  *  the two NPC candidates on the steps, the board beside them facing out, she on the sidewalk among the crowd (flanking
  *  her, never between her and the board) — the camera behind her sees the board, the steps and the hall. */
 export const RS = { podium: 1.8, stand: 1.15, crowd: 2.6 };
-export const CS = { cands: 1.1, board: [2.7, 1.3], her: 4.4, herU: -1.4, crowd: [[-2.7, 4.1], [-0.1, 4.0], [-3.6, 4.8], [0.9, 4.7], [-4.5, 4.2], [1.8, 4.1], [-3.2, 5.5], [0.5, 5.6]] };
+export const CS = { cands: 1.1, board: [-2.7, 1.3], her: 4.4, herU: 1.4, crowd: [[2.7, 4.1], [0.3, 3.9], [3.6, 4.8], [-0.6, 4.8], [4.5, 4.2], [2.0, 5.4], [3.3, 5.6], [-1.6, 4.2]] };
 const inTown = () => !!(ctx.town && ctx.town.active);
 const townNow = () => (inTown() ? ctx.town.id : null);
 const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
@@ -215,7 +215,11 @@ function holdShot(R0, sp, sh) {
     R0.hold = 0;
     return ctx.foot.script({
         update(dt, P, F) {
-            if (F && F.pos) { F.pos.x = sh.at.x; F.pos.z = sh.at.z; F.h = Math.atan2(sh.face.x - sh.at.x, sh.face.z - sh.at.z); }
+            if (F && F.pos) {
+                F.pos.x = sh.at.x; F.pos.z = sh.at.z; F.h = Math.atan2(sh.face.x - sh.at.x, sh.face.z - sh.at.z);
+                const o = F.lulu && F.lulu.obj;           // (in a script the figure isn't turned for us: she faces her mark's way)
+                if (o) { o.position.x = sh.at.x; o.position.z = sh.at.z; o.rotation.y = F.h; }
+            }
             if (!R0.running) R0.hold += dt;
             return R0.running || R0.hold < 1.6;
         },
@@ -233,7 +237,7 @@ function holdShot(R0, sp, sh) {
 /** The rally's shot: from the crowd's side, a little off-centre — her at the podium, City Hall behind her, heads below. */
 export const RALLY_SHOT = up => (up ? { from: [1.6, RS.podium + 7.6, 3.4], look: [0, RS.podium, 1.5], fov: 58 } : { from: [2.4, RS.podium + 5.6, 2.5], look: [0, RS.podium - 0.4, 1.55], fov: 46 });
 /** The count's shot: over her shoulder from the sidewalk — the board, the candidates on the steps, the hall's door. */
-export const COUNT_SHOT = up => (up ? { from: [CS.herU - 1.0, CS.her + 4.6, 3.6], look: [1.0, CS.cands, 1.5], fov: 60 } : { from: [CS.herU - 3.4, CS.her + 1.3, 2.1], look: [CS.herU + 2.2, CS.cands + 0.8, 1.35], fov: 50 });      // (sideways: from her left, low — she's in the left third ABOVE the dialog, the board + the steps to her right)
+export const COUNT_SHOT = up => (up ? { from: [CS.herU + 1.0, CS.her + 4.6, 3.6], look: [-1.0, CS.cands, 1.5], fov: 60 } : { from: [CS.herU - 2.2, CS.cands + 0.9, 2.3], look: [CS.herU + 0.3, CS.her, 1.25], fov: 46 });      // (sideways: from the steps, beside the board — her face and the crowd around her, the street behind; the bars had their own moment)
 
 // ── 📣 THE RALLY ──
 function rallyWanted(town, p, c) { return !!(c.rally && c.rally.term === p.term && c.rally.booked && !c.rally.q && filedHere(town, p, c) && p.stage === "campaign"); }
@@ -369,7 +373,7 @@ export async function runCount(R0 = CP.count) {
     R0.running = true;
     const c = C(), res = R0.res, won = res.winner === HER, w = R0.names[res.winner] || res.winner;
     const sp = cityhall();
-    if (sp) holdShot(R0, sp, { at: front(sp, CS.herU, CS.her), face: front(sp, 0.4, CS.cands), shot: COUNT_SHOT });
+    if (sp) holdShot(R0, sp, { at: front(sp, CS.herU, CS.her), face: front(sp, -0.6, CS.cands), shot: COUNT_SHOT });
     try {
         bubble(R0.people[0] && R0.people[0].p.obj, "Shh! The results!", 2);
         for (let k = 0; k <= 20; k++) { boardTex(R0, k / 20); if (k === 20 || !quiet()) await wait(0.12); }
