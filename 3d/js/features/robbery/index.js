@@ -117,7 +117,8 @@ export function record(o) {
     emit("stat", { id: "robJobs", n: 1 });
     if (o.seen) emit("stat", { id: "robJobsSeen", n: 1 });
     if (o.way === "pocket") emit("stat", { id: "robPockets", n: 1 });
-    emit("rob:job", { place: placeKey, town: townId(), way: o.way, take: got, seen: !!o.seen, caught: false, at: now });
+    const pos = o.x != null ? { x: o.x, z: o.z } : ctx.foot && ctx.foot.pos ? { x: ctx.foot.pos.x, z: ctx.foot.pos.z } : { x: null, z: null };
+    emit("rob:job", { place: placeKey, town: townId(), way: o.way, take: got, seen: !!o.seen, caught: false, at: now, x: pos.x, z: pos.z, noticed: !!o.noticed });
     log("job", { place: placeKey, way: o.way, take: got, seen: !!o.seen });
     return got;
 }
