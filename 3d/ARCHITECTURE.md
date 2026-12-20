@@ -5876,8 +5876,16 @@ pot back, never below 0, + mayoroffice.js › `scandal(story, line)` — now the
 played }.
 `mayorwear.js` draws `career_candidate`
 (the rosette + the clipboard) and `career_mayor` (the chain of office). `civic.js` = `ctx.careers.civic` { mayorOf(town),
-stage(), result(), decree() } — her own town's term now; the relay's `/civic/*` (server/civic.mjs, `WORLD.civic` 0 until the
-owner's word on the deploy) when it's on. Test knobs: `debug.election.EL.force` { pos, holy, rung, played, convDays, warrant,
+stage(), result(), decree(town), probe, refresh, live, NET } + THE SHARED BALLOT: behind TWO switches — `data.js › CIVIC_NET.on`
+(the game's; test pages `&civicnet=1` + `mpurl`) and the relay's `WORLD.civic` (`/civic/config` answers `{ off: 1 }`) — with
+both on: filing asks `/civic/file` before the fee (`/civic/unfile` if the fee fails; `residence(town)` = a home she owns
+there, or Midwood: her family's), her numbers go up through `/civic/effort` (≤ 1 a 10 min), the booth lists the other
+players (`others`), her ballot is `/civic/vote` (her row ↔ her public id `p#`), `count()` takes the relay's result
+(`countFrom`: "wait" ≤ 25 s, then her own count), another player's office reaches `ctx.policy.of` / the decree banner
+(`policyOf` / `decreeOf`), and her own policy / decree / resignation go up. Either switch off, the relay unreachable or
+Dina's mode → every call answers null and election.js plays her town alone, as before. Writes are spaced 0.7 s (the
+relay's per-account gap) and retried on a 429. Test: `careersmayornet` (the local relay with `CIVIC=1`; a second one
+answering off). The local relay: `CIVIC=1` on (else `WORLD.civic`), `CIVIC_HOLY=0`, `CIVIC_CFG`, `POST /civic/_clock`. Test knobs: `debug.election.EL.force` { pos, holy, rung, played, convDays, warrant,
 facts, endorse, coins, quiet } · `debug.campaign.CP.force.pick` · `debug.debate.DB.force` { hour, pick } ·
 `debug.office.OF.force` { pick, found, played, now, talkEvery }. On a test page stage 4 is on only with `&enable=…careersmayor`.
 

@@ -17,6 +17,7 @@ import * as P from "./policy.js";
 import { TOPIC_HOOK } from "../cityhall/protest.js";
 import { C, pos, on_ } from "./election.js";
 import { leverCut } from "./crooked.js";
+import * as NETC from "./civic.js";
 
 export const GV = { force: {}, stats: { sets: 0 } };
 const isMayorHere = town => { if (!on_()) return false; const c = C(), p = pos(); return !!(c.office && c.office.town === town && c.office.term === p.term); };
@@ -30,7 +31,7 @@ const cache = { key: "", v: P.NEUTRAL };
 /** A lever's multiplier in `town` (1 when nobody but the NPC governs it). */
 export function leverOf(town, key) {
     const pol = town ? policyOf(town) : null;
-    if (!pol) return 1;
+    if (!pol) { const np = town ? NETC.policyOf(town) : null; return np && typeof np[key] === "number" ? np[key] : 1; }      // (the shared ballot: another player's policy, for everyone there)
     const k = town + JSON.stringify(pol);
     if (cache.key !== k) { cache.key = k; cache.v = P.derived(pol); }
     const v = cache.v[key], cut = leverCut(town);
@@ -85,6 +86,7 @@ function set(part) {
     saveSoon();
     GV.stats.sets++;
     emit("careers:mayor", { a: "policy", policy: c.policy });
+    if (c.office) NETC.sendPolicy(c.office.town, c.policy);          // (the shared ballot: the town's policy is the relay's)
     // (roadmap 72: more money for roads = a road contract goes out, honestly — the paving company's books listen)
     if (part.budget && c.policy.budget.roads > P.cleanBudget(pol.budget).roads) emit("careers:contract", { town: c.office ? c.office.town : null, by: "mayor", kind: "road", kick: 0, crooked: false });
 }

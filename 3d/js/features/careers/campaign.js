@@ -326,6 +326,7 @@ function countBuild(sp, c) {
     const res = c.result, town = res.town, sl = SLATE[town] || [];
     const names = { [HER]: "Lulu" }, colors = { [HER]: "#1565C0" };
     for (const n of sl) { names[n.id] = n.short; colors[n.id] = n.color; }
+    for (const [id, nm] of Object.entries(res.names || {})) if (!names[id]) { names[id] = String(nm).slice(0, 12); colors[id] = "#6A1B9A"; }      // (the shared ballot: other players)
     const R0 = { town, res, names, colors, people: [], cands: [], g: null, running: false, done: false, cv: null, tex: null, rm: null };
     const b = front(sp, CS.board[0], CS.board[1]);
     const g = new THREE.Group(); g.position.set(b.x, 0, b.z); g.rotation.y = b.ry; g.name = "ResultsBoard";
