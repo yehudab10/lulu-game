@@ -48,6 +48,7 @@ export const BENT = {
     cop: { coins: 40, risk: 0.12, grow: 0.12, cap: 0.75, decay: 5, fine: 120, strikes: 3, charge: "BRIBERY" },
     nurse: { coins: 35, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 100, strikes: 2, charge: null },
     reporter: { coins: 45, risk: 0.12, grow: 0.14, cap: 0.75, decay: 5, fine: 90, strikes: 3, charge: null },
+    judge: { coins: 50, risk: 0.12, grow: 0.14, cap: 0.75, decay: 5, fine: 150, strikes: 3, charge: "BRIBERY" },
     clerk: { coins: 30, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 80, strikes: 2, charge: "BRIBERY" },
 };
 
