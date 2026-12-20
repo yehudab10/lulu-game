@@ -105,7 +105,7 @@ on("law:booked", () => seize("booked"));
 export function record(o) {
     const now = Date.now();
     const placeKey = o.place;
-    if (o.till) { S.places[placeKey] = R.alertAfter(S.places[placeKey], !!o.seen, now); S.robbed[placeKey] = { at: now, day: R.dayKey(now) }; }
+    if (o.till) { const was = S.places[placeKey]; S.places[placeKey] = Object.assign(R.alertAfter(was, !!o.seen, now), { seenHere: !!o.seen || !!(was && was.seenHere) }); S.robbed[placeKey] = { at: now, day: R.dayKey(now) }; }
     S.jobs++;
     if (o.way === "pocket") S.pockets++;
     if (o.seen) { S.seen++; S.seenAt.push(now); }

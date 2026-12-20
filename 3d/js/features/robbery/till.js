@@ -20,7 +20,7 @@ import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copO
 const ROOMS = Object.fromEntries(Object.entries(TILL).map(([place, T]) => [T.room, place]));
 const keyOf = place => `${place}@${townId() || "lakewood"}`;
 // (the pizza shop's counter: rooms.js — cx −1.2, cz −2.1, top at 1.08; the register stands at its right end, his left)
-const SPOT = { pizza: { x: 1.15, z: -2.12, y: 1.08, hx: 1.15, hz: -1.28, oven: { x: -4.0, z: -2.6 } } };
+const SPOT = { pizza: { x: 0.5, z: -2.1, y: 1.08, ry: 0.45, hx: 1.25, hz: -1.38, oven: { x: -4.0, z: -2.6 } } };
 
 on("interior:enter", ({ id } = {}) => {
     const place = ROOMS[id];
@@ -45,7 +45,7 @@ function dress(rt, place) {
     const drawer = new THREE.Group(); drawer.position.set(0, 0.035, -0.02); g.add(drawer);
     const tray = box(0.42, 0.06, 0.34, M("#263238")); drawer.add(tray);
     for (let i = 0; i < 4; i++) { const c = box(0.08, 0.025, 0.26, M(i % 2 ? "#FFD54F" : "#A5D6A7", { roughness: 0.4 })); c.position.set(-0.15 + i * 0.1, 0.03, 0); drawer.add(c); }
-    g.position.set(at.x, at.y, at.z);
+    g.position.set(at.x, at.y, at.z); g.rotation.y = at.ry || 0;
     rt.add(g);
     const T = rt.data.robTill = { place, g, drawer, open: 0, want: 0 };
     rt.hot({ id: "robTill", x: at.hx, z: at.hz, r: 0.62, who: TILL[place].keeper,
@@ -68,26 +68,32 @@ const keeperOf = (rt, place) => rt.byId[TILL[place].keeper] || null;
 const witnessesIn = (rt, place) => rt.people.filter(q => q.id !== TILL[place].keeper && !(q.pose && q.pose.lie)).length;
 
 /** The ✋ at the till: what is she after? (rule 13: a menu of what's on offer, "Not now" goes back to the room) */
+/** The shot: over her shoulder onto the register (the room's own framing — interiors engine › useFrame). */
+const frame = (rt, secs = 8) => { const T = rt.data.robTill; if (T) rt.useShot = { t: secs, u: { obj: T.g } }; };
 async function tillMenu(rt, place) {
     const T = TILL[place], k = keeperOf(rt, place), who = (k && k.name) || "The man behind the counter";
+    frame(rt, 3);
+    { const at = SPOT[place], L = rt.lulu.obj.position; rt.lulu.obj.rotation.y = Math.atan2(at.x - L.x, at.z - L.z); }
     const opts = [LINES.caseBtn, WAYS.sneak.label, WAYS.talk.label, WAYS.stickup.label, "↩️ Not now"];
     const i = await rt.choose("🧾 " + T.name[0].toUpperCase() + T.name.slice(1), "", opts, { person: k ? k.p : null });
     if (rt.disposed || i < 0 || i === 4) return;
     if (i === 0) return caseIt(rt, place, who);
     RB.job = { place, way: ["sneak", "talk", "stickup"][i - 1], t: Date.now() };
+    frame(rt, 9);
     try { await job(rt, place, RB.job.way, k, who); } finally { RB.job = null; }
 }
 
 /** 👀 What's in the drawer, how alert he is — her own thought, nothing else. */
 async function caseIt(rt, place, who) {
     const key = keyOf(place), n = tillHere(place, key), alert = R.alertNow(S.places[key]);
+    frame(rt, 6);
     const lines = n >= 45 ? LINES.case.full : n >= 22 ? LINES.case.mid : LINES.case.thin;
+    log("case", { place: key, till: n, alert: Math.round(alert * 100) / 100 });
     rt.bubble(fill(pick(lines), { till: Math.round(n / 5) * 5, who }), rt.lulu.obj, 3.2);
     if (rt.lulu.act) rt.lulu.act("reach", 0.2);
     await rt.wait(3.3);
     if (rt.disposed) return;
     rt.bubble(fill(pick(alert > 0.15 ? LINES.case.alert : LINES.case.calm), { who }), rt.lulu.obj, 3);
-    log("case", { place: key, till: n, alert: Math.round(alert * 100) / 100 });
 }
 
 async function job(rt, place, way, k, who) {
