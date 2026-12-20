@@ -99,3 +99,4 @@ hearts, full tank, not enough coins dims a button).
 - **6 — ☕ The BACK IN 5 window** (City Hall): the next clerk covers it "for the coffee fund" (5, a crooked mark with the hall). Test `cityhall`.
 - **7 — 🔔 Knock after hours** (storefronts; Shabbos / Yom Tov stay shut): the owner upstairs comes down for a fee, or yells. Test `storefrontrefuge`. The break-in through the back (alarm, BREAK-IN) is still to come.
 - **8 — 🙋 Cut the DMV line**: the regulars shout (a mark), Mrs. Glick lets her through or sends her 3 numbers back. Test `dmv`.
+- **9 — 🔓 Try the lock again** (law jail): up to 3 tries a lockup (solo), each failed pick harder + ATTEMPTED ESCAPE; the guard's lines (`data.js › ESCAPE`). With friends the jailbreak keeps its one go. Test `law`.
