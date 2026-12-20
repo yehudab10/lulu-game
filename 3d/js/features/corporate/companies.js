@@ -14,7 +14,7 @@ import { h01 } from "./rules.js";
 const O = (t, q, say, x) => Object.assign({ t, q, say }, x || {});
 /** Read-only views a few calls use (set by index.js; Node sees the defaults): her family membership, a shop on the street. */
 export const VIEW = { family: () => false, shop: () => "the pickle place on Avenue J" };
-const FAMILY = () => { try { return !!VIEW.family(); } catch (e) { return false; } };
+const FAMILY = () => { try { return VIEW.family() || ""; } catch (e) { return ""; } };
 const SHOP = () => { try { return VIEW.shop() || "the pickle place on Avenue J"; } catch (e) { return "the pickle place on Avenue J"; } };
 /** A floor's people: the receptionist, two at the floor's desks, one at the third desk, the boss in the corner office. */
 function crew(c) {
@@ -132,7 +132,7 @@ export const MORE = {
                      O("🏗️ 'Let's buy more buildings'", "bad", "(Mrs. Shtark: 'With what? With the leaks?')", { fx: { rep: -3 } })] },
             // the Shpilkis family as a "partner" (careers' family, roadmap 64 §6.8 — read only: ctx.careers.has("mafia"))
             { id: "sh_partner", kind: "lunch", emoji: "🐟", name: "The family's offer", min: 3, max: 5, at: "meetHer", cast: "man", who: "Mr. Shpilkis's nephew, Benny",
-              ask: () => (FAMILY() ? "Cousin! Uncle Zalman says you understand business. Avenue J six. We 'invest'. Cash. In a herring tin. You lease it to us for nothing. Everybody's happy." : "Avenue J six. My uncle would like to 'invest'. Cash. In a herring tin. You lease it to a nice herring shop. Everybody's happy."),
+              ask: () => (FAMILY() === "talked" ? "We heard what you said in court. Lunch is over. (Benny wraps his herring and leaves. The tin stays closed.)" : FAMILY() === "member" ? "Cousin! Uncle Zalman says you understand business. Avenue J six. We 'invest'. Cash. In a herring tin. You lease it to us for nothing. Everybody's happy." : "Avenue J six. My uncle would like to 'invest'. Cash. In a herring tin. You lease it to a nice herring shop. Everybody's happy."),
               opts: [O("🙅 'Our money comes from the bank. Have a nice lunch.'", "well", "(He wraps his herring. 'Uncle Zalman will be… disappointed.' He's smiling. Mostly.)", { fx: { rep: 2 } }),
                      O("🤔 'Let me think about it'", "okay", "Think. Sure. Thinking's free. The herring isn't.", {}),
                      O("🤝 Take the herring tin", "bad", "(The tin is heavy. It is not heavy with herring.)", { crook: "launder", fx: { income: 250 } })] },

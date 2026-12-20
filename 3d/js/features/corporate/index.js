@@ -437,7 +437,9 @@ function shopsNow() {
     try { if (P.others) out = out.concat(P.others().filter(x => x.town === "midwood").map(x => ({ label: name(x) || "A neighbour's shop", mine: false }))); } catch (e) { /* */ }
     return out.filter(x => x.label);
 }
-VIEW.family = () => !!(ctx.careers && ctx.careers.has && ctx.careers.has("mafia"));
+// (ci/careers-world's family: ctx.careers.family.partner() → { member, talked, … } — read only; "talked" = she talked in court)
+const famInfo = () => { try { const F = ctx.careers && ctx.careers.family && ctx.careers.family.partner && ctx.careers.family.partner(); if (F) return F; } catch (e) { /* */ } return { member: !!(ctx.careers && ctx.careers.has && ctx.careers.has("mafia")), talked: false }; };
+VIEW.family = () => { const F = famInfo(); return F.talked ? "talked" : F.member ? "member" : ""; };
 VIEW.shop = () => { const s = shopsNow()[0]; return s ? (s.mine ? `${s.label} — yes, YOUR shop` : s.label) : ""; };
 
 // ── ci/secrets' trails may END at an office (a find she has to come and look for — at night, past the cleaner) ──
