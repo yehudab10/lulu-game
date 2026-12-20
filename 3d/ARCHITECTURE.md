@@ -1279,6 +1279,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
 | careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. The lawyer: a hearing is a set scene (places' `placesHearing`), hers alone like every 2B hearing; friends see her blazer in the lobby, and her case (either side) rides in `x.da`: a friend in that courthouse's lobby can watch it from the 2B doors (`dawatch.js`). The family: her tracksuit + shades are her outfit; a round's shopkeeper is the call's puppet (0 messages); the heat and any warrant are hers. 🗳️ The election (stage 4): without the relay it is HER town's election (her lawn signs, posters, rally, count and office are drawn for her; a friend sees her rosette / chain of office — her outfit — and a door call's resident as the usual puppet, 0 messages); the world's one-mayor-per-town is `server/civic.mjs` (`WORLD.civic`, off until the owner says deploy). Never in a party's lobby activity (the rounds are shifts: `canShift`). |
+| corporate 🏢 | **personal** (solo + 🌍 Free Roam) | The office's people follow core/daytime's hour (0 messages: the same room on a friend's screen); she is seen at the counter / the board / the table as her own figure in the shared room (together's room sharing), in the office lanyard (a drawn clothes piece). Her job, shift, notes, supervision and the books' effects are hers (`lulu3dSave.corporate`, careers' `f.careers`); a company's base books are seeded by the world's day (the same everywhere). Not sent: the visitors of a shift, the calendar / board pictures. A shared, world-wide company (one CEO, one books) is a later relay step (plan §1). |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -5572,6 +5573,23 @@ pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` �
 ticked from the car (`scene.js`: the caller is out front before she pulls up; the lost boy rides along hidden). The traffic
 stop's car stands at a MEASURED kerb (`scene.js › kerb`: the street's parking lane at the house, heading with the traffic on
 that side, in a gap; the driver on the walk at `park + 1.45` m; she walks up behind him). Test `careersworld` (+ `--shots`).
+**Played, not picked** (stage 1b, `ci/careers-world`; `engine.js › EXAMS / PLAYS`). `EXAMS[role.examPlay] = { book(rt, r, o),
+pending() }`: an exam played out in the world — desks.js calls `book` after the fee instead of the picked rounds (`K.force.exam`
+keeps the rounds for tests). `academy.js` (`EXAMS.course`, the cop's `examPlay: "course"`): the booking is
+`S.tries.academyCourse` = the day's key; features/parking's ONE hook `ctx.parking.addRoadTest(fn → { label } | null)` (beside
+the DMV's road test) lets the START box start a run without the 1,000 unlock and pay nothing (`testRun`), even for someone who
+unlocked it; careers reads `parking:result` (ok, not `auto` = `S.exams.academy` → desks.js › licence hires her at the desk;
+a crash = today's try used) and ends the run after the bay like the DMV. Sergeant Brisket (a spawned person by
+`parking/course.js › boothPoint`) stands by the booth while the course is booked and says the result in a bubble.
+`PLAYS[call.play] = async ({ sh, c, def, t, r })` → `{ q, fact? }` (done) · `{ restaged: true }` (`c.played = 1`: she walks up to
+the scene where it now stands and the call's `stances` talk follows) · `null` (walked off: asked again). `radar.js`
+(`PLAYS.radar`, the cop's `radar` call from Officer): a code-built speed trailer (one 256² canvas redrawn only when the number
+changes) on the walk, the radar gun on her `Arm_R`, the call's three `cars` (seeded per call: a speeder, one a hair over,
+Bubbe) driven along her side's lane on `ctx.world.road` (one car at a time), a foot spot ✋ CLOCK IT; the stop's car + driver
+are hidden meanwhile (`scene.js › stageShow`, `sc.hide`) and on a clocked speeder moved to the measured kerb just past her
+(`restage(x, z)`), his car eases in on a curve and hands over. Local only (her own business): the passing cars + the trailer;
+the pulled-over driver is the stop's caller puppet as before (0 extra messages). Test `careersworld4`.
+
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
 `linesNow` says a `when` line while it's true, inside react's shared speech turn: one passer-by line every 80–150 s on foot,
@@ -5892,3 +5910,52 @@ weekly cut cap, trail steps + the big choice; `secretsrules` runs it in Node), `
   `adultOk()` (react's 18+ gate, which follows buzz in the app).
 - **Party parity:** finds are seeded (the same in a party); the raid is staged for a friend in that town; the choices
   and notes are hers.
+
+## The corporate world (`features/corporate/`, roadmap 72 A, `ci/corporate`)
+
+Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/docs/next/ci-corporate.md`). → `ctx.corp`.
+- **Data + rules are PURE** (`data.js`, `rules.js`; Node test `corporaterules`). A company is a row in `COMPANIES` (name, look,
+  `ladder` of 5 rung names, `books` { income, costs, rep, staff, owes, wobble }, `boss`); `STAFF[co]` = its people by the hour;
+  `CROOK` = corruption's numbers; `ABA` = the agency's paper. `rules.js`: `booksOf(row, day, fx)` (the seeded base by the world's
+  day + her effects × `FADE`^days, never before they happened), `history(row, day, fx, n)` (oldest first — roadmap 68 prices
+  this), `addEffect`, the ONE risk ledger (`heatOn` / `oddsOf` / `take`: heat grows per take and fades a point a played day;
+  found = a clawback ≥ max(`min`, `claw` × all she took there in 30 days) and the slate wiped), notes / supervision / the stub's
+  week, `clean` (a broken save = blank). The save is `lulu3dSave.corporate` (store `corporate`).
+- **The API** (`index.js › ctx.corp`): `on` · `addCompany(row)` · `company(id)` / `companies()` · `books(co, day?)` ·
+  `history(co, n)` · `job()` → { co, rung, title, onShift } · `desk(rt, co)` (a company's front-desk menu from ANY room's ✋) ·
+  `addWork(co, rung, call)` (a played-work row for that company) · `effect(co, fx, why)` · `crooked(co, play)` · `enter(co, front)`.
+  Events `corp:job` / `corp:shift` / `corp:work` / `corp:books` / `corp:caught` / `corp:note(s)` / `corp:supervision` / `corp:file` /
+  `corp:chair`. Test knobs `ctx.corp.debug` { CF.force: { shut, desk, my, iv, again, roll, chair }, ST.force.hour, WK.force:
+  { pick, fast }, AB.force: { pick, sup } }.
+- **The ladder on the careers engine, from this folder** (`roles.js`): ONE role row `corp` put into careers' `ROLES` (+ its
+  uniform into clothes' `PIECES`, `SWITCH.corp` into careers' switches) — nothing edited in `features/careers/`. Its `calls`,
+  `ranks` and `home.name` are getters: the work and the rung names of the company she is in (`CUR.co`) / works for (`SAVE.job`,
+  one company at a time). Its `home.hot` is none: the office's own front desk (`index.js › frontDesk`) runs the job rows
+  through careers' `hire` / `startShift` / `quit` / `blocked` + `INDOOR.corp` (`work.js`), all in ONE menu with the agency's
+  rows (golden rule 13). The interview: 3 of 4 questions seeded by the day, 2 good = hired, one try a real day (the
+  receptionist says so). A call: { id, kind, emoji, name, min, max (the rung), at (a room spot), cast, who, ask, opts: [{ t, q,
+  say, fx (the books), crook?, cal? / board? (what the drawn thing shows) }] }; a crooked opt is only offered with
+  `SWITCH.crook`. `work.js` stages each kind: her seat behind the counter (the phone rings; a visitor walks up from the stairs;
+  Mr. Gelt about his calendar), the board, the biller's desk, the meeting table (the staff borrowed from their routine and
+  seated), the corner office's visitor chair; then `pushResult`, `endShift` pays (CAREER_DAY). `uniform.js` draws the lanyard
+  + badge + portfolio (`career_corp` in clothes' `ACC_SHAPES`).
+- **The door**: storefronts keeps Midwood's FIRST `office` fill front for corporate (`storefronts/data.js › CORP`, the
+  namer in `assign.js` — its own sign with `ctx.corp.on`); `index.js › claimTick` claims it (once a second in Midwood),
+  pins `midwood:corp_aba` (town-local `dlx/dlz`), `enterOffice` sets `CUR.co` and enters `corpOffice` (in heist's
+  `TOWN_INTERIORS`); shut = `storefronts/hours.js › holyNow` (the door rattles + a line).
+- **The room** (`room.js`, box-built like the Kollege's hall, `bakeBoxes` per group; the glass rooms' aluminium frames are
+  separate meshes so the room camera fades them): `AT` = every spot; canvases the feature redraws through `rt.data`:
+  `calScreen` (her monitor's calendar ← an opt's `cal`), `boardScreen` (THE CASE BOARD ← `aba.boardRows` + an opt's `board`
+  mark), `deckScreen` (the meeting room's screen ← the books' history in the board meeting), `logo`, `plateSign` (LULU · CEO at
+  rung 5). `HOOKS.build / tick` for the rest. **People by the hour** (`staff.js`): `slotOf(person, hour)`; a slot is at a spot
+  (sit / type / phone / acts) or walks two spots or is `off`; seated people never play a whole-body gesture (they talk with
+  their hands); `borrow` / `release` lend a person to a scene. `ST.force.hour` for tests.
+- **The ABA agency** (`aba.js`, additive to roadmap 69): `careers:call` of role bt / bcba → a note owed (≤ 6 wait); the desk
+  rows (hand in · the stub from Thursday, once a week, drawn, no coins · who's on the board); THE CASE BOARD's rows are the
+  families of careers' technician (first names + family names), seeded by the world's week, her name in gold on her own;
+  SUPERVISION (Dr. Lowenthal's ✋, once a real week, seated across the meeting table, two picks) → `ctx.careers.addSp(role, 1)`.
+- **Rule 14** in the office: the file on the boss's desk (its numbers are the live books; the boss, if he's in, says so —
+  staff who read it twice take a strike), the big chair (anyone may sit; Shaindy through the glass has a view).
+- **Not yet** (plan §9): the higher rungs' corner office life, more companies (paving, insurance, holding) + City Hall / bank /
+  Shmooze / DA links, corruption ON (with its hearing), a shared world-wide company (a relay step).
+

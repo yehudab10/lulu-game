@@ -30,6 +30,11 @@ export const INDOOR = {};
  *  rec, o) → true = handled (back to the desk's menu), false = carry on as usual. */
 export const ENDINGS = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
+/** PLAYED things (stage 1b, ci/careers-world): EXAMS[role.examPlay] = { book(rt, r, o) } — an exam played out in the world
+ *  instead of picked rounds (academy.js: the parking course); PLAYS[call.play] = async ({ sh, c, def, t, r }) → { q } (the
+ *  call played out, done) | { restaged: true } (on to the talk: the call's stances, where the scene now stands) | null
+ *  (she walked off: it asks again) — radar.js: the radar hour. */
+export const EXAMS = {}, PLAYS = {};
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
 export function aim() {
@@ -371,6 +376,13 @@ export async function runCall() {
             react(def.then.fact, def.id);
             staged("done", def, "well");
             return finishCall(sh, sh.q0 || "okay");
+        }
+        if (def.play && PLAYS[def.play] && !c.played) {
+            const res = await PLAYS[def.play]({ sh, c, def, t, r });
+            if (!res) { K.away = true; return null; }
+            if (res.q) { react(res.fact, def.id); staged("done", def, res.q); return finishCall(sh, res.q); }
+            c.played = 1; K.tgt = null; dirty();       // (restaged: she walks up to the scene where it now stands, and talks)
+            return null;
         }
         const node = def.stances ? def.stances[c.stance] || Object.values(def.stances)[0] : def;
         const order = shuffled(node.opts.length, c.pick);
