@@ -2257,7 +2257,8 @@ rug off a hatch, then its keypad) · **tin** (on top of the fridge / in Bubbe's 
 has wheels) · **book** (TAP the spines and listen — the hollow one goes "tonk"; a wrong pull brings a shelf down, LOUD — then
 its little dial). A wrong try on any lock = tryCode's click-per-right-digit + CLUNK (noise), as the keypad. The cash, the caps
 (120–320, ≤ 4 / ≤ 1,000 a real day, again after 3 days), `exitPay`, SAFE-CRACKING in court and the shared one-cracker / open
-note are safes.js's, untouched — `opened()` is still the one way out. Two keepsakes fit who lives there (`KEEP_BY`: the baker's
+note are safes.js's, untouched — `opened()` is still the one way out. Golden rule 14: as a GUEST she may try a safe too — a
+grown-up within 7 m says so loudly and the visit is a break-in from there (`openDial` › caughtGuest). Two keepsakes fit who lives there (`KEEP_BY`: the baker's
 babka recipe, the plumber's forty spare keys, the tin's SEWING BUTTONS). `SF.force.kind` pins a kind (the five older safes
 tests pin the keypad); test `safes4` (every kind: its step, its lock, a wrong try, the code, paid once out of the door).
 
