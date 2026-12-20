@@ -3002,8 +3002,11 @@ there is torn up. SHOPLIFTING joins law's court tables at boot (dialogue · defe
 like homes' BURGLARY). Word: `ctx.react.did("shoplift", { crooked: 1 }, [], seen ? "trade" : "")`. Events `shops:lift`
 {place, id, seen} · `shops:liftEnd` {place, id, kept} · `shops:settle` {place, id, price}; stats `shopsLifted`,
 `shopsLiftedSeen`. Numbers + lines: `shops/data.js › LIFT`. Multiplayer: the reach (pose 12) + the chasing cop
-(crime/show.js) are what others see; the keeper's debt is hers. The pizza shop / bakery (rooms on the interiors engine) are
-next. Test `shoplift`.
+(crime/show.js) are what others see; the keeper's debt is hers. **In a ROOM** (`liftInRoom(rt, { place, gd, keeper, name,
+slot })` — the pizza shop + the bakery, rooms.js; any shop room on the interiors engine, e.g. Kumquat's flagship store): the
+same reach / odds / debt; seen, the server points and stands between her and the door — 💸 pay for it (the price, hers,
+nothing owed) · ↩️ put it back · 🏃 run for it (she owes the shop; `RUN.outside` → a foot chase with SHOPLIFTING just past
+her as she steps out). Test `shoplift`.
 
 **🔑 Keep driving (ci/freedom, golden rule 14 — `shops/dealer.js` › the test drive).** Time's up within `TEST.near` m of the
 lot → Yossi takes the keys, as before. Anywhere else the car does NOT swap back by itself: `overdue()` — Refael texts (📱,

@@ -79,7 +79,7 @@ export function buttons(host) {
 /** Can this good be taken off the table now? (it's there: not sold out, not a thing she owns already, nothing running) */
 export function takeable(place, id, names) {
     if (!id || RUN.on || RUN.pending) return false;
-    if (ctx.state !== "footRun" || !ctx.foot || !ctx.foot.active) return false;
+    if (!(ctx.state === "interior" || (ctx.state === "footRun" && ctx.foot && ctx.foot.active))) return false;
     if ((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || ctx.foot.chasing) return false;
     const gd = kit.goodOf(id, names);
     if (!gd) return false;
@@ -210,14 +210,88 @@ function give(place, gd) {
     else kit.applyGood(place, gd);
 }
 
+// ── 🏠 inside a ROOM (the interiors engine: the pizza shop, the bakery — and any shop room that asks) ──────────
+// No street to run down: seen, the one behind the counter comes round it and stands between her and the door — "💸 pay for
+// it" (the price: it's hers after all, nothing owed), "↩️ put it back", or "🏃 run for it" (she owes the shop, and the cop on
+// the beat is waiting outside the door: a foot chase with SHOPLIFTING as she comes out — the good is hers only if she gets
+// away). Not seen: hers; he counts the counter a moment later. The same odds, debt and court charge as the street.
+/**
+ * opts = { place, gd, keeper: "server" (the room's person id), name (his name), slot (goods.js slot of the good) }
+ * → Promise<"kept" | "paid" | "back" | "ran" | "">
+ */
+export async function liftInRoom(rt, opts) {
+    const { place, gd } = opts;
+    if (!rt || rt.disposed || !gd || RUN.on || RUN.pending) return "";
+    const force = opts.force != null ? opts.force : RUN.force;
+    const p = chance(place), seen = force != null ? !!force : Math.random() < p;
+    const k = rt.byId && rt.byId[opts.keeper || "server"], kp = k && k.p, slot = opts.slot || null;
+    const who = opts.name || (k && k.name) || "The man behind the counter";
+    // the reach (her hand to the counter), the good gone from its spot, a whistle
+    if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
+    await rt.wait(0.35);
+    if (slot) { slot.pod.visible = false; slot.gone = true; }
+    tone(1200, 0.05, "sine", 0.04); tone(1800, 0.04, "sine", 0.03, 0, 0.04);
+    rt.bubble(pick(LIFT.her), rt.lulu.obj, 1.4);
+    await rt.wait(0.6);
+    if (rt.disposed) return "";
+    S.n++;
+    S.watch[place] = (S.watch[place] || 0) + (seen ? LIFT.seenAfter : LIFT.after);
+    emit("stat", { id: "shopsLifted", n: 1 });
+    emit("shops:lift", { place, id: gd.id, seen, room: true });
+    RUN.log.push({ place, id: gd.id, seen, p: Math.round(p * 100) / 100, room: true });
+    try { if (ctx.react && ctx.react.did) ctx.react.did("shoplift", { crooked: 1 }, [], seen ? "trade" : ""); } catch (e) { /* no react */ }
+    saveSoon();
+    const back = () => { if (slot) { slot.pod.visible = true; slot.gone = false; } };
+    if (!seen) {
+        give(place, gd);
+        rt.wait(2.6).then(() => { if (!rt.disposed && kp) rt.bubble(fill(pick(lines(LIFT.noticed, place)), gd), kp.obj, 3); });
+        rt.wait(8).then(back);
+        return "kept";
+    }
+    // seen: he points, shouts, and stands between her and the door
+    if (kp && kp.act) kp.act("point");
+    rt.bubble(pick(lines(LIFT.seen, place)), kp ? kp.obj : rt.lulu.obj, 2.6, { own: true });
+    sfx.deny && sfx.deny();
+    rumble(0.5, 0.7, 260, true);
+    S.seen++; emit("stat", { id: "shopsLiftedSeen", n: 1 });
+    try { kit.kitDebug.S.punch[place] = 0; } catch (e) { /* */ }
+    const price = Math.max(1, Math.round(gd.price));
+    await rt.wait(0.8);
+    const i = await rt.choose(who, fill(LIFT.room.ask, gd, { price }), [fill(LIFT.room.pay, gd, { price }), LIFT.room.back, LIFT.room.run], { person: kp });
+    if (rt.disposed) return "";
+    if (i === 0 && rt.pay(price)) { give(place, gd); kit.till(); await rt.say(who, pick(LIFT.room.paid), { person: kp }); RUN.log.push({ place, ev: "paid" }); return "paid"; }
+    if (i !== 2) { back(); await rt.say(who, pick(LIFT.room.putBack), { person: kp }); RUN.log.push({ place, ev: "back" }); return "back"; }
+    // run for it: she owes the shop; the cop on the beat waits outside the door
+    S.owe[place] = { id: gd.id, name: gd.name, price };
+    saveSoon();
+    RUN.pending = { place, gd, slot: null, t: 0, chase: false, room: true };
+    RUN.outside = { charges: [LIFT.charge], t: 0 };
+    rt.bubble(pick(LIFT.room.ran), kp ? kp.obj : rt.lulu.obj, 2.4, { own: true });
+    RUN.log.push({ place, ev: "ran" });
+    rt.leave();
+    return "ran";
+}
+// (she ran out of a room: a beat after she's on the step, the cop is there — the same pattern as storefronts/refuge.js)
+function outsideTick(dt) {
+    const O = RUN.outside;
+    if (!O) return;
+    if (ctx.state !== "footRun") { if ((O.t += dt) > 30) RUN.outside = null; return; }
+    if ((O.t += dt) < 0.9 || !ctx.foot || !ctx.foot.pos) return;
+    const me = ctx.foot.pos, h = ctx.foot.debug && ctx.foot.debug.F ? ctx.foot.debug.F.h || 0 : 0;
+    if (ctx.foot.startChase && ctx.foot.startChase({ x: me.x + Math.sin(h) * LIFT.copFrom * 0.6, z: me.z + Math.cos(h) * LIFT.copFrom * 0.6 }, { charges: O.charges })) { RUN.outside = null; if (RUN.pending) RUN.pending.chase = true; }
+    else if (O.t > 6) RUN.outside = null;
+}
+
 // ── every frame: the beat's end, the chase's end, the keeper noticing later ──
 hook("hud", dt => {
+    outsideTick(dt);
     if (RUN.on && ctx.state === "footRun" && ctx.foot && ctx.foot.phase !== "script") RUN.on.end && RUN.on.end();
     const P = RUN.pending;
     if (P) {
         P.t += dt;
         const free = ctx.state === "footRun" && ctx.foot && ctx.foot.phase === "walk" && !ctx.foot.chasing && !(ctx.law && (ctx.law.chasing || ctx.law.arresting));
-        if (ctx.state !== "footRun" && ctx.state !== "playing" && P.t > 0.5) {
+        if (P.room && !P.chase) { /* (still walking out of the room: the cop's not on her yet) */ if (P.t > 30) RUN.pending = null; }
+        else if (ctx.state !== "footRun" && ctx.state !== "playing" && P.t > 0.5) {
             // caught (the arrest scene, the cell, court): the good was evidence — back on the table
             RUN.pending = null;
             if (P.slot) { P.slot.pod.visible = true; P.slot.gone = false; }
@@ -240,7 +314,7 @@ hook("hud", dt => {
         }
     }
 });
-on("title", () => { RUN.on = null; RUN.pending = null; RUN.after = null; });
+on("title", () => { RUN.on = null; RUN.pending = null; RUN.after = null; RUN.outside = null; });
 
 // ── SHOPLIFTING in court: law's charge tables get its lines (added once, like features/homes' BURGLARY) ──
 const COURT = {
@@ -259,4 +333,4 @@ on("boot", () => {
     }).catch(() => { /* no law feature */ });
 });
 
-export const liftDebug = { S, RUN, chance, owes, settle, lift, takeable, calm };
+export const liftDebug = { S, RUN, chance, owes, settle, lift, liftInRoom, takeable, calm };

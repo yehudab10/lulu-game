@@ -149,6 +149,35 @@ module.exports = {
     t.check(`📅 a played day later he's calmer (${pa} → ${await g(`${LF}.chance("makolet")`)})`, await g(`${LF}.chance("makolet")`) < pa);
     t.check("💰 the whole way: her wallet never went above where it started (golden rule 5)", high <= W0);
 
+    // ════ 6. inside a ROOM (the pizza shop): he stands between her and the door — run for it → the cop's outside ════
+    const roomUp = `window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "shopsPizza"`;
+    await W.pause(t, false);
+    await g(`(() => { const sp = ctx.town.spot("pizza"); const F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 0.3, 0.05, sp.z + sp.nz * 0.3); F.phase = "walk"; return true; })()`);
+    await t.frames(4);
+    await g(`ctx.shops.enterShop("pizza")`);
+    t.check("🍕 into the pizza shop", await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "inside", 60000));
+    await t.frames(60);
+    await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.use(h); return true; })()`);
+    await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000);
+    t.check(`🤏 "Pocket it" is on the pizza shop's menu card too (${await btn("lift")})`, /Pocket it/.test((await btn("lift")) || ""));
+    const sl0 = await g(`${LF}.S.seen`), W5 = await coins();
+    await g(`(${LF}.RUN.force = true, true)`);
+    await press("lift");
+    await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /Run for it/.test(b.textContent))`, "he stands between her and the door", 8000);
+    const roomOpts = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
+    t.check(`…seen: he asks — pay, put it back, or run (${roomOpts.join(" · ")})`, roomOpts.some(o => /Pay for it/.test(o)) && roomOpts.some(o => /Put it back/.test(o)) && await g(`${LF}.S.seen`) === sl0 + 1);
+    await t.shot("room-caught");
+    await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").find(b => /Run for it/.test(b.textContent)).click()`);
+    await t.frames(6);
+    // (tap through a LINE only — never a choice: a blind tap on an open choice would be "Pay for it")
+    for (let i = 0; i < 60 && await g(`ctx.state`) !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open") && ![...document.querySelectorAll("#dialog .opt")].some(b => b.offsetParent && b.style.visibility !== "hidden")`)) await t.tap(0); else await t.frames(3); }
+    const outOk = await t.until(`__lulu3d.state === "footRun"`, "out of the door", 30000);
+    if (!outOk) t.check("(debug) why still inside", false, JSON.stringify(await g(`({ st: ctx.state, log: ${LF}.RUN.log.slice(-3), dlg: !!document.querySelector("#dialog.open"), dis: __interiors.room && __interiors.room.disposed, mode: !!(__interiors.room && __interiors.room.mode) })`)));
+    t.check("🏃 she ran: the cop on the beat is outside the door, SHOPLIFTING on the sheet", await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).includes("SHOPLIFTING")`, "the cop outside", 8000));
+    t.check("…she owes the pizza shop now, nothing paid", !!await g(`${LF}.owes("pizza")`) && await coins() === W5);
+    await g(`(ctx.foot.dropChase(), ${LF}.RUN.force = null, true)`);
+    await t.until(`!__lulu3d.ctx.shops.debug.lift.RUN.pending`, "the chase over", 12000);
+
     // desktop
     await t.page.setViewportSize({ width: 1280, height: 800 }); await t.frames(6);
     await warp(0);
