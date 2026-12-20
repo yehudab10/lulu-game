@@ -231,7 +231,9 @@ module.exports = {
       const c1 = await coins();
       t.check(`the second tap hands it over: −300 (${c0} → ${c1}), the permit GRANTED tonight`, c0 - c1 === 300 && await g(`ctx.cityhall.permits.has(null, "door")`));
       await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
-      t.check("a second variance the same week: no", /Not again this week/.test(await g(`${DL}.deal("variance")`)));
+      // (ci/freedom, golden rule 14: a second one the same week isn't a lock any more — it's worse odds, on the row)
+      const v2 = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
+      t.check(`a second variance the same week: no lock — worse odds on the row ("${v2 && v2.sub}")`, !!v2 && /1 in 2 it comes out/.test(v2.sub) && /twice in a week/.test(v2.sub) && !/Not again this week/.test(v2.why || ""));
       // the paper, a played day later
       const w0 = await g(`ctx.law.warrants.length`);
       await g(`(${D}.newDay("t-day-1"), true)`);
@@ -261,6 +263,17 @@ module.exports = {
       await g(`(${DL}.DX.force = { r1: 0.99, r2: 0 }, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("cityhall:corrupt", { who: "pinchas", act: "donation", n: 25 }), true))`);
       t.check("the inspector's donation is on her list of envelopes", await g(`${DL}.list().some(d => d.kind === "inspector")`));
+      // 🗝️ ci/freedom: a NOBODY can call both — the same envelope, worse odds, and they say who she is to them
+      await g(`(${D}.facts({ net: 0, spent: 0, homes: 0, cars: 0, days: 0, shops: 0 }), ${D}.S.deals = [], true)`);
+      await g(`(ctx.cityhall.permits.need("door", "test-home-9"), true)`);
+      const vn = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
+      t.check(`a Nobody (rung ${await g(`ctx.power.rung`)}): the mayor's aide still takes an envelope — "${vn && vn.sub}"`, await g(`ctx.power.rung`) < 3 && !!vn && vn.ok && vn.price === 300 && /1 in 2 it comes out/.test(vn.sub) && /don't know you/.test(vn.sub));
+      await g(`(ctx.phone.openPhone("community", { org: "ct:mayor" }), true)`); await t.frames(12);
+      const card = await t.L(`(document.querySelector(".lp-note") || {}).textContent || ""`);
+      t.check(`📞 the Mayor's office answers a Nobody: the aide, not the mayor's favours ("${card.slice(0, 70)}…")`, /AIDE/.test(card) && await t.L(`!!document.querySelector("[data-deal=variance]") && !document.querySelector("[data-fav]")`));
+      await t.shot("power-nobody-aide");
+      await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
+      t.check("…and the precinct picks up for her too (Captain Ostrow, worse odds)", await g(`ctx.power.risk("ticket")`) === "1 in 2 it comes out");
     });
 
     // ════ LANDING 3b: the driver ════

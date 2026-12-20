@@ -33,7 +33,7 @@ import * as R from "./rules.js";
 import * as PL from "./plaques.js";
 import * as DLS from "./deals.js";
 import * as JT from "./jet.js";
-import { STORY } from "./data.js";
+import { STORY, DEAL_LINES } from "./data.js";
 
 // ── the switch (the bank's way) ──────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -199,10 +199,12 @@ export function mayor(kind) {
     return line;
 }
 function mayorRender(el) {
-    const s = standing(), left = mayorLeft();
-    let h = `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — ${esc(mayorName())}'s office. ${left ? "One favour this week." : "You've had this week's favour."}</div>`;
+    const s = standing(), left = mayorLeft(), friend = rung() >= F.mayorRung;
+    // (ci/freedom: anyone may call — a Nobody gets the aide and his envelope, not the mayor's favours: the office SAYS why)
+    let h = friend ? `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — ${esc(mayorName())}'s office. ${left ? "One favour this week." : "You've had this week's favour."}</div>`
+        : `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — "${esc(DEAL_LINES.aideNobody)}"</div>`;
     if (holy()) h += `<p class="lp-fine">${esc(ML.shabbos)}</p>`;
-    else for (const f of favours()) {
+    else if (friend) for (const f of favours()) {
         const dis = !left || !f.ok;
         h += `<button class="btn lp-row${dis ? " pw-dim" : ""}" data-fav="${f.kind}"><span class="lp-tx"><b>${esc(f.label)}</b><small>${esc(!left ? "next week" : f.ok ? "ask the mayor" : f.why)}</small></span></button>`;
     }
@@ -221,7 +223,7 @@ function mayorRender(el) {
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "mayor", icon: "🎩", name: ML.name, tag: ML.tag, color: "#4E342E", render: mayorRender,
-            when: () => live() && !abroad() && rung() >= F.mayorRung });
+            when: () => live() && !abroad() });          // (ci/freedom: anyone can call; the favours are for the mayor's friends)
     } catch (e) { console.warn("[power] contact", e); }
 });
 

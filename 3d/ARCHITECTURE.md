@@ -4745,6 +4745,12 @@ or shul" — "server wide … just use the current names filter for that". Behin
   Shmooze* (`need: true`, no pop-up), the favour undone (`cameras` › `unlose(id)`, `permits.revoke(kind, home)` → open
   again, the inspector's finding via `fees.charge`), `ctx.power.scandal()`, `ctx.law.addWarrant("ATTEMPTED BRIBERY (…)")`
   (court), and 3 played days of street gossip (any rung). Safe after 5 played days. Never a refund, never a coin minted.
+- **Anyone may try (ci/freedom, golden rule 14):** both contacts are there for every rung (📞 Captain Ostrow answers a Nobody
+  "Who is this? …I don't know you"; the Mayor's office puts a Nobody through to the AIDE — the envelope row, never the mayor's
+  own favours, which stay for his friends). The rung, the "once a real week" and the "too many out" are no longer locks but
+  the ODDS (`rules.js › odds(kind, list, now, rung)`: + `DEALS.risk.nobody` below the deal's rung, + `again` the same kind
+  inside a week, + `crowd` at `DEALS.max` open, capped at `risk.cap`); the row says the odds and why ("1 in 2 it comes out
+  (they don't know you)"), the fate is rolled with them (`fate(…, chance)`). Prices unchanged. Tests `power`, `powerrules`.
 - **Toys** (`jet.js`, rung 4): ✈️ 📞 Your jet — buy (a 150,000 lease + 350 a played day; 2 unpaid → gone) or charter one
   way (6,000); from JFK — at the private gate (within 8 m of it); the documents stand exactly as for a TKA ticket
   (passport ready, `abroad/jfk.js` › `lawFile` clean, a booked ticket flies first). `board(dir)` is THE ONE PLACE to swap
@@ -4832,7 +4838,7 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
 - **End states the world shows**: `WORLD` rows become `ctx.connect` rows (a person's line where she walks in; an offer
   that is a THING — a waived round / slice / small fine); `LINES` are what passers-by say on foot now and then; 📱 › 🤝 Who
   knows you (connect's page asks `ctx.react.seenHtml()`) shows one line per group from its strongest fact.
-- **Stances** (`stances.js`, pure): kind · blunt · lie · bribe · threaten (needs feared) · pull rank (power rung ≥ 3) · say
+- **Stances** (`stances.js`, pure): kind · blunt · lie · bribe · threaten · pull rank (ci/freedom: offered to ANYONE — below feared 2 / rung 3 the sum loses `SHORT`, so a Nobody is laughed off; Sal's two haggle lines prefer truth › kind › rank › threaten) · say
   what you really think (tipsy / drunk only); drunk or high → the careful ones (kind, lie, bribe) are missing. The outcome is
   a SUM (`SCORE`: the stance's base + the person's nature + the facts THEY know + her rung), never a dice roll; each leaves
   marks (`MARKS`). Wired (`talks.js`): Sal's haggle (`dealers/haggle.js` adds ≤ 2 stance lines a round, each once a haggle;
