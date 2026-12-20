@@ -61,7 +61,7 @@ module.exports = {
       t.check(`…all 4 in: paid ${LO}–${HI} (+${c1 - c0})`, c1 - c0 >= LO && c1 - c0 <= HI && !(await g(`${SH}.cur`)));
       t.check("…the chip is gone", await t.L(`!document.querySelector(".earn-chip")`));
       t.check("…1 shift a day at this place", (await g(`${SH}.left("makolet")`)) === 0 && (await g(`${SH}.left()`)) === 2);
-      t.check("…its sign now says so", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /NO SHIFTS LEFT/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));
+      t.check("…its sign now says so", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /COVERED TODAY/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));
     });
 
     await step("late", async () => {

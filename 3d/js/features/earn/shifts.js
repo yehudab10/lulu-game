@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { lensProp } from "../../core/lensfolk.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { choose } from "../../core/dialog.js";
+import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
@@ -36,11 +36,14 @@ export function left(id = null) {
     const all = Math.max(0, SHIFT.perDay - L.n);
     return id ? Math.min(all, Math.max(0, SHIFT.perPlace - (L.by[id] | 0))) : all;
 }
+const DAYCAP = "daycap";
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const SHIFT_FULL = ["We're covered today, sweetheart. Half the town already asked. You too — twice. Go rest.", "Today? Full. Tomorrow I'll need hands again. Tomorrow I ALWAYS need hands."];
 /** Why she can't start a shift now (null = she can). */
 function blocked(id) {
     if (!live()) return "off";
     if (SH.cur) return "You're already on a shift.";
-    if (!left()) return "That's all the shifts for today. Come back tomorrow.";
+    if (!left()) return DAYCAP;
     if (id && !left(id)) return "They don't need anyone else today. Try another place.";
     if (!inTown()) return "Shifts are in town.";
     if (party() && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns())) return "Not while you're in a party game.";
@@ -108,14 +111,15 @@ function nearSign(r = 2.4) {
 const spot = {
     r: 2.4, short: "SHIFT",
     pos() { const id = live() && !SH.cur ? nearSign(4) : null; return id ? { x: SH.signs.get(id).at.x, z: SH.signs.get(id).at.z } : null; },
-    label() { const id = nearSign(4), S = id && SHIFTS[id]; return S ? (left(id) ? `${S.emoji} TAKE A SHIFT — ${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰` : `${S.emoji} NO SHIFTS LEFT TODAY`) : null; },
+    label() { const id = nearSign(4), S = id && SHIFTS[id]; return S ? (left(id) ? `${S.emoji} TAKE A SHIFT — ${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰` : `${S.emoji} WE'RE COVERED TODAY`) : null; },
     act() { const id = nearSign(4); if (id) offer(id); return true; },
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
 
 async function offer(id) {
     const S = SHIFTS[id], why = blocked(id);
-    if (why) { H.toast(`${S.emoji} ${why}`, "", { key: "earn:shift" }); return false; }
+    // (ci/freedom: the manager at the sign says why — a person, not a toast)
+    if (why) { await say(`${S.emoji} ${S.name}`, why === DAYCAP ? pick(SHIFT_FULL) : why); return false; }
     const r = await choose(`${S.emoji} ${S.name}`, `${S.ask} (${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰 — the faster, the more.)`, [`✅ Take the shift`, `Not now`]);
     if (r !== 0 || blocked(id)) return false;
     return start(id);
