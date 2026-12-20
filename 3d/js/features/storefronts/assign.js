@@ -71,10 +71,10 @@ function pickState(f, memo) {
     }
     // (features/corporate, ci/corporate: Midwood's first "offices upstairs" front is Gold Star ABA's door — its own sign with ctx.corp on)
     const CO = state === "office" ? CORP[town] : null;
-    if (CO && !memo.corp) {
-        memo.corp = true;
+    if (CO && (memo.corp | 0) < (CO.tower ? 2 : 1)) {
+        const k = memo.corp = (memo.corp | 0) + 1, X = k === 1 ? CO : CO.tower;
         const on = !!(ctx.corp && ctx.corp.on);
-        return { lines: on ? CO.open : signs.office, state: on ? "use" : "office", reserved: "corporate", style: on ? CO.style : PLAIN.office, small: true };
+        return { lines: on ? X.open : signs.office, state: on ? "use" : "office", reserved: k === 1 ? "corporate" : "corporate2", style: on ? X.style : PLAIN.office, small: true };
     }
     return { lines: state === "soon" ? soonLines() : signs[state] || signs.lease, state, style: PLAIN[state] || PLAIN.lease, small: true };
 }

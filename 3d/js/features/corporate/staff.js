@@ -9,10 +9,12 @@ import { hourNow } from "../../core/daytime.js";
 import { STAFF } from "./data.js";
 import { AT, ROOM_ID, CUR, SEAT_Y } from "./room.js";
 
-export const ST = { force: { hour: null }, people: {}, stats: { built: 0, acts: 0, talks: 0 } };
+export const ST = { force: { hour: null }, people: {}, alt: false, stats: { built: 0, acts: 0, talks: 0 } };
+/** A person's day today (`dayAlt` while ST.alt: she's the CEO — Mr. Gelt is "the board"). */
+const dayOf = p => (ST.alt && p.dayAlt ? p.dayAlt : p.day);
 const hour = () => (ST.force.hour != null ? ST.force.hour : hourNow());
 /** Someone's slot right now. */
-export function slotOf(p, h = hour()) { let s = p.day[0][1]; for (const [from, x] of p.day) if (h >= from) s = x; return s; }
+export function slotOf(p, h = hour()) { const day = dayOf(p); let s = day[0][1]; for (const [from, x] of day) if (h >= from) s = x; return s; }
 /** Is person `id` in the office now (and where)? → the slot | null */
 export function inNow(co, id, h = hour()) { const p = (STAFF[co] || []).find(x => x.id === id); if (!p) return null; const s = slotOf(p, h); return s.off ? null : s; }
 const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);

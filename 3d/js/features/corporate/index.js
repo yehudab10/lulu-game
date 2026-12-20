@@ -15,7 +15,7 @@ import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
-import { SWITCH, ID, COMPANIES, L, INTERVIEW, CROOK, LADDER } from "./data.js";
+import { SWITCH, ID, COMPANIES, L, INTERVIEW, CROOK, LADDER, STAFF } from "./data.js";
 import * as R from "./rules.js";
 import CORP from "./roles.js";
 import "./uniform.js";
@@ -23,6 +23,9 @@ import { DEF, ROOM_ID, AT, CUR, HOOKS } from "./room.js";
 import { buildStaff, ST, slotOf, lineOf, inNow, borrow, release } from "./staff.js";
 import { WK } from "./work.js";
 import * as ABA from "./aba.js";
+import { MORE, TOWER } from "./companies.js";
+import * as LINKS from "./links.js";
+import { choose as dlgChoose } from "../../core/dialog.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR, payCareer, strike } from "../careers/engine.js";
 import { SWITCH as CSWITCH, RANKS } from "../careers/data.js";
 
@@ -34,7 +37,7 @@ if (QS === "0" || QS === "off") SWITCH.on = false;
 if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\bcorporate\b/.test(Q);
 CSWITCH.corp = !!(SWITCH.on && SWITCH.ladder);
 
-export const CF = { force: {}, log: [], clock: null, front: null, claimed: null, pinned: false, town: null };
+export const CF = { force: {}, log: [], clock: null, front: null, claimed: null, pinned: false, town: null, claimed2: null, front2: null, pinned2: false };
 const now = () => (CF.clock != null ? CF.clock : Date.now());
 const log = (ev, d = {}) => { CF.log.push(Object.assign({ ev, at: now() }, d)); if (CF.log.length > 80) CF.log.shift(); };
 const SAVE = store(ID, R.blank());
@@ -58,10 +61,13 @@ Object.defineProperty(CORP.home, "who", { get: () => ((ST.people.recep && ST.peo
 CORP.home.at = () => (CF.front && ctx.town && ctx.town.active && ctx.town.id === "midwood" ? { x: CF.front.x, z: CF.front.z } : null);
 CORP.home.when = () => ctx.state === "interior" && CUR.co === jobCo();
 function jobCo() { return SAVE.job && COMPANIES[SAVE.job] ? SAVE.job : ""; }
+// (the rank-up line is said by the company she works for: the agency's own, else a line with its own rung names)
+const PROMO_ABA = CORP.L.promoted;
+CORP.L.promoted = r => { const co = jobCo(); if (!co || co === "aba") return PROMO_ABA(r); const row = COMPANIES[co], n = (row.ladder || LADDER)[r - 1] || ""; return r >= 5 ? `${n}. ${row.boss} moves to "the board". The big chair is yours. It spins. Don't.` : `${n}! A new title on your badge. The badge is the same. The title is bigger.`; };
 
 export function addCompany(row) {
     if (!row || !row.id || !/^[a-z0-9_]{1,24}$/.test(row.id)) return null;
-    const r = Object.assign({ ladder: LADDER.slice(), colors: { brand: "#F2B705", ink: "#1E3A5F", wall: "#EAF1F7", accent: "#3A86C8" }, books: { income: 5000, costs: 4800, rep: 50, staff: 10, owes: 0, wobble: 0.06 }, boss: "the boss", kind: "company", short: row.name || row.id }, row);
+    const r = Object.assign({ ladder: LADDER.slice(), colors: { brand: "#F2B705", ink: "#1E3A5F", wall: "#EAF1F7", accent: "#3A86C8" }, books: { income: 5000, costs: 4800, rep: 50, staff: 10, owes: 0, wobble: 0.06 }, boss: "the boss", kind: "company", short: row.name || row.id, tagline: "", sign: [String(row.name || row.id).toUpperCase(), ""] }, row);
     COMPANIES[r.id] = r;
     if (!CALLS[r.id]) CALLS[r.id] = [];
     log("company", { id: r.id });
@@ -69,7 +75,8 @@ export function addCompany(row) {
 }
 export function addWork(co, rung, call) {
     if (!COMPANIES[co] || !call || !call.id) return false;
-    (CALLS[co] = CALLS[co] || []).push(Object.assign({ min: rung, max: rung, at: "deskHer", emoji: "💼", who: "someone", ask: "", opts: [] }, call));
+    // (a piece of work is done from its rung up, unless it says `max`: a rung with nothing of its own still has work)
+    (CALLS[co] = CALLS[co] || []).push(Object.assign({ min: rung, max: 9, at: "deskHer", emoji: "💼", who: "someone", ask: "", opts: [] }, call));
     return true;
 }
 export function books(co, day = dayNow()) { const row = COMPANIES[co]; return row ? R.booksOf(row, day, SAVE.fx[co], { caught: (SAVE.caught[co] || []).length }) : null; }
@@ -115,7 +122,12 @@ export function crooked(co, play, o = {}) {
     saveSoon(); log("crook", { co, play, caught: res.caught, paid: res.paid, claw: res.claw });
     return Object.assign(res, { line });
 }
-export function workDone(co, id, q) { SAVE.n.work = (SAVE.n.work | 0) + 1; saveSoon(); emit("corp:work", { co, id, q }); }
+export function workDone(co, id, q) {
+    SAVE.n.work = (SAVE.n.work | 0) + 1;
+    const def = (CALLS[co] || []).find(c => c.id === id);
+    if (def && (def.kind === "meeting" || def.kind === "hire")) moveMorale(q === "well" ? 1 : q === "bad" ? -2 : 0);
+    saveSoon(); emit("corp:work", { co, id, q });
+}
 
 // ── the street door (storefronts keeps one "offices upstairs" front; we claim it while she's in Midwood) ──
 function frontHere() {
@@ -142,8 +154,41 @@ function claimTick() {
     }
     log("claim", { front: f.id });
 }
+// the Kugelman Building: the SECOND "offices upstairs" front — one door, three companies; its ✋ asks which floor (rule 13)
+function towerHere() {
+    const SF = ctx.storefronts;
+    if (!SF || !SF.debug || !SF.debug.F || !ctx.town || !ctx.town.active) return null;
+    return SF.debug.F.list.find(f => f.st && f.st.reserved === "corporate2" && f.door) || null;
+}
+function claimTower() {
+    const SF = ctx.storefronts, id = ctx.town && ctx.town.active ? ctx.town.id : null;
+    if (CF.claimed2 && (!live() || id !== "midwood")) { try { SF && SF.release && SF.release(CF.claimed2); } catch (e) { /* */ } CF.claimed2 = null; CF.front2 = null; }
+    if (!live() || !SWITCH.more || id !== "midwood" || CF.claimed2 || !SF || !SF.claim) return;
+    const f = towerHere();
+    if (!f) return;
+    SF.claim(f.id, {
+        get label() { return shut() ? "🏢 THE KUGELMAN BUILDING (closed)" : "🏢 GO UP TO THE KUGELMAN BUILDING"; },
+        get walkIn() { return null; },                       // (the floor is asked first: no walking straight in)
+        enter: () => { pickFloor(f); return true; },
+    });
+    CF.claimed2 = f.id; CF.front2 = { x: f.door.x, z: f.door.z };
+    if (!CF.pinned2 && f.dlx != null && ctx.pins && ctx.pins.add) {
+        CF.pinned2 = true;
+        try { ctx.pins.add({ id: "midwood:corp_tower", name: "The Kugelman Building", icon: "🏢", cat: "town", town: "midwood", local: [+f.dlx.toFixed(1), +f.dlz.toFixed(1)], sub: "insurance · holdings · paving" }); } catch (e) { /* */ }
+    }
+    log("claim2", { front: f.id });
+}
+/** At the Kugelman Building's door: which floor? (golden rule 13 — it asks) */
+export async function pickFloor(f) {
+    if (shut()) { sayOut(L.shut); return false; }
+    if (CF.force.floor != null) { const co = TOWER.floors[CF.force.floor][0]; CF.force.floor = null; return enterOffice(co, f); }
+    let i = -1;
+    try { i = await dlgChoose("🏢 The Kugelman Building", TOWER.ask, TOWER.floors.map(x => x[1]).concat(["Not now"]), {}); } catch (e) { i = -1; }
+    if (i == null || i < 0 || i >= TOWER.floors.length) return false;
+    return enterOffice(TOWER.floors[i][0], f);
+}
 let tickT = 0;
-hook("hud", dt => { if ((tickT += dt || 0.016) < 1) return; tickT = 0; try { claimTick(); } catch (e) { console.error("[corporate] claim", e); } });
+hook("hud", dt => { if ((tickT += dt || 0.016) < 1) return; tickT = 0; try { claimTick(); claimTower(); } catch (e) { console.error("[corporate] claim", e); } });
 for (const ev of ["town:enter", "town:built", "town:leave", "boot"]) on(ev, () => setTimeout(() => { try { claimTick(); } catch (e) { /* */ } }, 0));
 
 const sayOut = t => { try { const o = ctx.foot && ctx.foot.obj; if (o && ctx.foot.say) ctx.foot.say(o, t, 3.2); } catch (e) { /* */ } };
@@ -169,20 +214,38 @@ const personOpts = rec => (rec ? { person: rec } : {});
 HOOKS.build.push(rt => {
     if (!live()) return;
     const co = CUR.co, row = COMPANIES[co];
+    ST.alt = jobCo() === co && !!CS().roles.corp && CS().roles.corp.rank >= 5;
     buildStaff(rt, co, talk);
-    rt.data.board = ABA.boardRows(R.weekKey(now()));
+    rt.data.cornerSaid = false;
+    rt.data.board = boardOf(co);
     if (rt.data.boardScreen) rt.data.boardScreen.redraw();
     if (jobCo() === co && CS().roles.corp && CS().roles.corp.rank >= 5) { rt.data.plate = "LULU · CEO"; if (rt.data.plateSign) rt.data.plateSign.redraw(); }
     rt.hot({ id: "front", x: AT.front.x, z: AT.front.z, r: 1.3, who: "recep", label: () => `⭐ ${row.short} front desk`, action: r => frontDesk(r) });
-    rt.hot({ id: "caseboard", x: AT.board.x - 0.55, z: AT.board.z, r: 1.2, label: "🧩 Look at the case board", action: r => lookBoard(r) });
+    rt.hot({ id: "caseboard", x: AT.board.x - 0.55, z: AT.board.z, r: 1.2, label: () => `📋 Look at the ${co === "aba" ? "case board" : String(rt.data.board && rt.data.board.title || "board").toLowerCase()}`, action: r => lookBoard(r) });
     rt.hot({ id: "file", x: AT.file.x, z: AT.file.z - 0.25, r: 0.9, label: "📁 Read the file on the desk", action: r => readFile(r) });
     rt.hot({ id: "bigchair", x: AT.corner.x + 0.75, z: AT.corner.z - 0.1, r: 0.8, enabled: () => !inNow(co, "boss") || !!CF.force.chair, label: "🪑 Sit in the big chair", action: r => bigChair(r) });
     log("room", { co, staff: Object.keys(ST.people).length });
 });
 const staffRec = id => (ST.people[id] ? ST.people[id].rec : null);
 const isStaff = () => !!job() && job().co === CUR.co;
+/** The office's mood today (her meetings + hires move it): −3 … +3. */
+function morale() { const k = R.dayKeyOf(now()); if (SAVE.tried.mood !== k) return 0; return Math.max(-3, Math.min(3, (SAVE.n.mood | 0) - 3)); }
+function moveMorale(d) { const k = R.dayKeyOf(now()); if (SAVE.tried.mood !== k) { SAVE.tried.mood = k; SAVE.n.mood = 3; } SAVE.n.mood = Math.max(0, Math.min(6, (SAVE.n.mood | 0) + d)); saveSoon(); }
+// rule 14: she may walk into the corner office — the boss, if he's in, has something to say (once a visit)
+HOOKS.tick.push(rt => {
+    if (!live() || rt.data.cornerSaid || !rt.lulu) return;
+    const p = rt.lulu.obj.position;
+    if (p.x < 1.0 || p.z < 2.5) return;
+    const st = ST.people.boss;
+    if (!st || st.busy || !inNow(CUR.co, "boss") || slotOf(st.def).at !== "corner" || rt.active || ctx.dialogOpen) return;
+    rt.data.cornerSaid = true;
+    const pool = isStaff() ? L.bossInStaff : L.bossIn;
+    try { rt.bubble(pool[Math.floor(Math.random() * pool.length)], st.rec.p.obj, 3.2); st.rec.p.act("look"); } catch (e) { /* */ }
+    emit("corp:corner", { co: CUR.co, staff: isStaff() });
+});
 async function talk(rt, st, slot) {
-    const p = st.def, o = personOpts(st.rec);
+    const p = st.def, o = personOpts(st.rec), m = morale();
+    if (m !== 0 && p.id !== "boss" && p.id !== "clean" && isStaff()) { const pool = m > 0 ? L.moodUp : L.moodDown; await rt.say(p.name, pool[(p.id.length + Math.abs(m)) % pool.length], o); if (rt.disposed) return; }
     if (p.id === "bcba" && ABA.abaRole()) {
         const i = await rt.choose(p.name, lineOf(p, slot), ["🪑 Supervision", "Not now"], o);
         if (i === 0) {
@@ -195,16 +258,18 @@ async function talk(rt, st, slot) {
     return rt.say(p.name, lineOf(p, slot), o);
 }
 async function frontDesk(rt) {
-    const co = CUR.co, row = COMPANIES[co], recIn = inNow(co, "recep"), rec = recIn ? staffRec("recep") : null;
-    const who = recIn ? (ST.people.recep ? ST.people.recep.def.name : "Shaindy") : "🛎️ The bell";
-    const o = Object.assign(personOpts(rec), { emoji: "⭐", color: row.colors.ink });
-    if (!recIn) { await rt.say(who, "A sticky note on the bell: BACK AT 8. (The bell rings anyway. Nobody comes. The printer answers.)", o); return; }
+    // (a company with a receptionist: she's the desk, and when she's out the bell has a note; a company without one — a
+    //  campus lobby's kiosk, ci/kumquat — is its own desk: row.deskWho)
+    const co = CUR.co, row = COMPANIES[co], hasRecep = (STAFF[co] || []).some(p => p.id === "recep"), recIn = hasRecep && inNow(co, "recep"), rec = recIn ? staffRec("recep") : null;
+    const who = recIn ? (ST.people.recep ? ST.people.recep.def.name : "Shaindy") : hasRecep ? "🛎️ The bell" : (row.deskWho || `${row.short} front desk`);
+    const o = Object.assign(personOpts(rec), { emoji: row.icon || "⭐", color: row.colors.ink });
+    if (hasRecep && !recIn) { await rt.say(who, "A sticky note on the bell: BACK AT 8. (The bell rings anyway. Nobody comes. The printer answers.)", o); return; }
     for (let n = 0; n < 8; n++) {
         const rows = [];
         if (careersOn() && CSWITCH.corp) rows.push(jobRow(co));
-        for (const x of ABA.deskRows(now)) rows.push(x);
-        rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, lineOf(ST.people.recep.def, slotOf(ST.people.recep.def)), o); return true; } });
-        const greet = isStaff() ? L.greetStaff(job().title) : L.greet;
+        if (co === "aba") for (const x of ABA.deskRows(now)) rows.push(x);
+        if (recIn) rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, lineOf(ST.people.recep.def, slotOf(ST.people.recep.def)), o); return true; } });
+        const greet = isStaff() ? L.greetStaff(job().title) : co === "aba" ? L.greet : `${row.short}, welcome! Sign in, please. The pen's on a chain. Everything here is on a chain.`;
         const i = CF.force.desk != null ? CF.force.desk : await rt.choose(who, greet, rows.map(r => r.label).concat(["Not now"]), o);
         if (CF.force.desk != null) CF.force.desk = null;
         if (i == null || i < 0 || i >= rows.length) return;
@@ -218,13 +283,13 @@ function jobRow(co) {
     return { label: CORP.L.rowHeld(rankName("corp", rec)), run: (rt, who, o) => myJob(rt, who, o, co) };
 }
 const ASK = [
-    { q: "Why Gold Star?", a: [["⭐ 'I like that you count the small wins.'", 1], ["💰 'The lollipops.'", 0], ["📞 'I'm good on the phone. I'm VERY good on hold.'", 1]] },
+    { q: "Why us?", a: [["🙂 'I like how you treat the people who walk in.'", 1], ["💰 'The free pens.'", 0], ["📞 'I'm good on the phone. I'm VERY good on hold.'", 1]] },
     { q: "Two parents walk in at once and the phone's ringing. You:", a: [["🙂 Smile at both, answer the phone, 'one moment' to the room", 1], ["🏃 Hide under the counter", 0], ["📞 Let it ring, it'll stop", 0]] },
     { q: "Mr. Gelt asks you to book three things at 11. You:", a: [["📅 Book one, move two, tell him", 1], ["🤷 Book all three at 11", 0], ["📅 Ask which one matters most", 1]] },
     { q: "Someone asks for a family's address. Who are you?", a: [["🔒 'I can't give that out. Who's asking?'", 1], ["📇 Read it off the screen", 0], ["😅 Change the subject", 0]] },
 ];
 async function interview(rt, who, o, co) {
-    const dk = R.dayKeyOf(now());
+    const dk = R.dayKeyOf(now()), row = COMPANIES[co];
     if (SAVE.tried.interview === dk && !CF.force.again) { await rt.say(who, L.interviewTomorrow, o); return true; }
     await rt.say(who, L.interviewHi, o);
     if (rt.disposed) return false;
@@ -237,7 +302,7 @@ async function interview(rt, who, o, co) {
         good += Qn.a[i][1];
     }
     SAVE.tried.interview = dk; saveSoon();
-    if (good < INTERVIEW.pass) { log("interview", { good, hired: false }); await rt.say(who, L.interviewNo, o); return true; }
+    if (good < INTERVIEW.pass) { log("interview", { good, hired: false }); await rt.say(who, L.interviewNo, o); return false; }
     const j = rCanJoin();
     if (j) { await rt.say(who, j, o); return true; }
     const rec = hire("corp", "interview");
@@ -245,8 +310,8 @@ async function interview(rt, who, o, co) {
     SAVE.job = co; saveSoon();
     log("interview", { good, hired: true });
     emit("corp:job", { co, rung: rec.rank, how: "hired" });
-    await rt.say(who, L.hired, o);
-    return true;
+    await rt.say(who, co === "aba" ? L.hired : `You're hired! ${(row.ladder || LADDER)[0]}. Welcome to ${row.short}. Your desk is the one with the wobble.`, o);
+    return false;
 }
 /** careers' own refusal, said in one line (three jobs already, a conflict, fired last week). */
 function rCanJoin() {
@@ -263,7 +328,8 @@ async function myJob(rt, who, o, co) {
     const i = CF.force.my != null ? CF.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (CF.force.my != null) CF.force.my = null;
     if (i === 0) {
-        const b = blocked("corp");
+        const b = blocked("corp"), rk = rec.rank;
+        if (!CORP.calls.some(c => (c.min || 1) <= rk && (c.max || 9) >= rk)) { await rt.say(who, "Nothing on your desk today. Enjoy it. It never lasts.", o); return true; }
         if (b) { await rt.say(who, why(b, "corp") || "Not right now.", o); return true; }
         if (!startShift("corp")) return true;
         emit("corp:shift", { co, on: true });
@@ -278,10 +344,10 @@ async function myJob(rt, who, o, co) {
     return true;
 }
 async function lookBoard(rt) {
-    rt.data.board = Object.assign(ABA.boardRows(R.weekKey(now())), { mark: (rt.data.board && rt.data.board.mark) || "" });
+    rt.data.board = Object.assign(boardOf(CUR.co), { mark: (rt.data.board && rt.data.board.mark) || "" });
     if (rt.data.boardScreen) rt.data.boardScreen.redraw();
-    const m = inNow(CUR.co, "sched") ? staffRec("sched") : null;
-    return rt.say(m ? "Mordy" : "🧩 The case board", ABA.boardLine(), personOpts(m));
+    const b = boardSay(CUR.co);
+    return rt.say(b.who, b.line, personOpts(b.rec));
 }
 // rule 14: the file on the boss's desk is hers to read — and the boss, if he's in, has a view on that
 async function readFile(rt) {
@@ -313,14 +379,28 @@ async function bigChair(rt) {
     return true;
 }
 
+// ── the Kugelman Building's three companies (companies.js; landing 3) ──
+for (const [id, M] of Object.entries(MORE)) { addCompany(M.row); STAFF[id] = M.staff; CALLS[id] = M.calls.slice(); }
+/** A company's wall board this week (the agency's case board / the claims queue / the rent roll / the potholes). */
+const boardOf = co => (co === "aba" ? ABA.boardRows(R.weekKey(now())) : MORE[co] ? MORE[co].board(R.weekKey(now())) : { rows: [] });
+/** Who reads the board aloud: the agency's scheduler, a floor's "a" person, else the board itself. */
+function boardSay(co) {
+    const id = co === "aba" ? "sched" : "a", st = ST.people[id];
+    return { who: inNow(co, id) && st ? st.def.name : "📋 The board", rec: inNow(co, id) && st ? st.rec : null, line: co === "aba" ? ABA.boardLine() : MORE[co] ? MORE[co].boardLine : "" };
+}
+
+LINKS.bind({ live, job, effect, books, save: () => SAVE, now });
+
 // ── ctx.corp (the contract ci/kumquat builds on: plan §2) ──
 ctx.corp = {
     get on() { return live(); },
     addCompany, company: id => COMPANIES[id] || null, companies: () => Object.values(COMPANIES),
-    books, history, job, effect, crooked, addWork, workDone,
+    books, history, job, effect, crooked, addWork, workDone, morale,
+    /** 🏛️ the mayor's road contracts → Feldstein Paving (ci/careers-mayor's one call; links.js). */
+    contract: LINKS.contract,
     /** Open a company's front desk (hiring / my job / the agency's rows) from ANY room's ✋ — a campus lobby too. */
     desk: (rt, co) => { CUR.co = COMPANIES[co] ? co : CUR.co; return frontDesk(rt); },
     enter: enterOffice,
-    debug: { CF, SAVE, ST, WK, AB: ABA.AB, R, CALLS, CUR, AT, ROOM_ID, frontHere, claimTick, aba: ABA },
+    debug: { CF, SAVE, ST, WK, AB: ABA.AB, R, CALLS, CUR, AT, ROOM_ID, frontHere, claimTick, towerHere, claimTower, pickFloor, aba: ABA, MORE, LK: LINKS.LK, links: LINKS },
 };
 export { DEF };
