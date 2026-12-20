@@ -5713,6 +5713,35 @@ of takes per role (every offer = a loss; now and then = a few coins a day).
 | null, listed among the realtor's own rows) offers the deed; signing = `wallet.spend(FARMLAND.coins)`, `hire("farmer", "bought")`
 if she isn't one, `S.n.farmOwned = 1`, `farm.until` = 2100; `farmwork.js › lease()` reads `farmOwned` first (back to work, no
 charge). Test `careersworld8`.
+**The bar exam, played** (`ci/careers-world`; `lawshift.js › EXAMS.bar`, the lawyer's `examPlay: "bar"` + `bar` in
+`roles/lawyer.js`). After the fee the clerk sends her into 2B: `caseDef(call, town, dice, onDone, side, ex)` with `ex` (the
+row's `bar` merged with one of `bar.cases`, seeded by the day; `LW.force.bar` names one) builds a SHORT hearing on the same kit
+(`BAR_ID = "careers_bar"`, `available: BAR.live`): Judge Feldman's one line, then each of the witness's three `says` followed by a
+`moment("object", …)` of two rows — `ground` (an objection: `well` on `bad`, the line that doesn't hold up, else `bad` +
+an `overruled` line) or `go` ("Nothing, Your Honor": `okay`, no answer, or `bad` + `missed` on the bad line). The first objection
+or the missed line ends it (`EXS.over`); the ruling = PASSED! / NOT YET! over the judge + his `pass` / `fail`; no client beat, no
+sharing (`shareDa` is skipped for `ex`). Back in the lobby (`interior:enter` courthouse) `barResult()` puts it on her record and
+runs `deskDebug.licence` with the clerk's person, or says `examLines.fail`. No `ctx.civic.courts` / `sitIn` fails = the picked
+rounds (`desks.js › exam`). `K.force.exam` still skips it. Test `careersworld9`.
+**A friend in the guru's audience** (`ci/careers-world`; `guru.js › AUD`, golden rule 11). The Kvell front is a shared room:
+`together/rooms.js › SHARED.storefront` wrapped from guru.js (`"kvell:<town>"` while `FR.inside`; any other front falls to what
+was there — today null). Two of the room's own pose bits (`ROOM_BITS`, riding `d.x.in` — the relay passes `d` unchanged, no
+new field, no server change): `AUD.bit.host` 0x400 = her seminar is on (`GU.cur.rt === rt`) · `AUD.bit.seat` 0x800 = I'm in an
+attendee's chair. The storefront def is wrapped once (`shareBits` / `mate` / `luluPost`, chained). A friend's `mate` with HOST →
+`chairs(rt, seatsOf(rt).seats)` (`seatsOf`: the seminar's floor plan from the room itself — Brendan at the counter, the door —
+the same on every screen) + ✋ `kvellSeat` "Take a seat" → `takeSeat` (back row first, not a chair a friend is in) →
+`rt.luluPose = { sit: true }`, pinned in `luluPost`, the stick stands her up; HOST unseen 2.5 s → `putAway`. On HER screen a
+friend's SEAT → the attendee in the nearest chair (≤ 0.9 m) hidden, back 0.6 s after. Nothing paid or said for anyone. Test
+`careersworld10` (one browser: a stand-in figure handed to `def.mate`).
+**The grey sedan** (`ci/careers-world`; `sedan.js`, plan §6.8). `why()` = "talked" (`S.n.famTalked`) | "quit" (`S.past.mafia`)
+| null (a member, never in, `live("mafia")` off). Each `SEDAN.every` s on foot in a town (not Shabbos / Yom Tov, abroad, a chase,
+a dialog), a `SEDAN.chance`: at most `perDay` a real day (`S.n.famSedanDay` / `famSedanN`: numbers, rules.js keeps `S.n`
+numeric) and `gap` apart (`SD.lastAt`, this visit) → `across(p)`: the parking lane on the OTHER side of the street from her
+(`road.nearest` → `-sign(d)`, the street's `park` distance, `scene.js › kerbClear` along `SEDAN.ahead`) → the `sedan` model
+(`Paint` grey; its `GlassTint` cloned see-through on this one car), two `npcMan` sitting inside (children of the car), a drawn
+Shmooze with eye holes. Foot spot ✋ "Knock on the window" → one of `LINES[why]` (`foot.say(car, …, { own: true })`), then it
+pulls out along its heading (4.5 s) and is dropped; `stay` / `far` drop it otherwise. Her screen only; nothing moves coins,
+heat or record. `SD.force.now` for tests. Test `careersworld11`.
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
