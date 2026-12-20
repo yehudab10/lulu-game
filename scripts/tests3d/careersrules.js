@@ -30,8 +30,8 @@ module.exports = {
     t.check("every role has 5 rank names and a uniform of real slots (one piece per slot, its drawn part in the extra slot)",
       Object.values(ROLES).every(r => r.ranks.length === 5 && r.uniform.length >= 2 && r.uniform.every(u => ["top", "skirt", "shoes", "tights", "outer", "acc"].includes(u.slot)) && new Set(r.uniform.map(u => u.slot)).size === r.uniform.length
         && r.uniform.some(u => u.slot === "acc" && /^career_/.test(u.shape || ""))));
-    t.check("every role worked in shifts has a desk and an exam of ≥ 3 rounds (one right answer each)",
-      SHIFTS.every(r => r.home.spot && r.home.room && r.home.hot
+    t.check("every role worked in shifts has a desk and an exam of ≥ 3 rounds (one right answer each) — but an ELECTED one (the candidate, the mayor: the ballot is the way in)",
+      SHIFTS.filter(r => !(r.ways || []).includes("election")).every(r => r.home.spot && r.home.room && r.home.hot
         && r.examRounds.length >= 3 && r.examRounds.every(q => q.a.filter(a => a[1]).length === 1) && (r.examFee > 0 || (r.examFee === 0 && !!r.L.examRow))));
     t.check("🕴️ the family: in by deeds (the Fixer's jobs, cool heat), an outlaw role (no badge, no office), every heavy-handed pick names law's charge, every pick adds heat ≥ 0",
       ROLES.mafia && ROLES.mafia.outlaw && !ROLES.mafia.public && ROLES.mafia.need.uwJobs === 8 && ROLES.mafia.need.heatMax === 50 && ROLES.mafia.doors === "shops"
