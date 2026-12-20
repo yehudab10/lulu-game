@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-20 ──
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
         text: "Houses got tidied up: furniture keeps its distance, a clear path runs through every room, and nothing to grab sits on top of another." },
+    { id: "careers-town-knows", date: "2026-12-20", kind: "small", emoji: "👋", title: "The town knows your job",
+        text: "Got a job? People in town say so. At work, Officer Knish and Nurse Faigy get on with their day: coffee, rounds, a nap on the report." },
     { id: "careers-cruiser", date: "2026-12-20", kind: "big", emoji: "🚓", title: "Your own cruiser",
         text: "Made Officer? Your cruiser waits outside the precinct. Siren on, drive to your calls. Paramedics get the ambulance." },
     // ── 2026-12-18 ──
