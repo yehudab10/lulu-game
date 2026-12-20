@@ -641,7 +641,6 @@ export async function bash(rt, st) {
     st.hinge = { axis: hx.axis, angle: hx.angle * 0.72 };
     st.bashed = true;
     tone(70, 0.4, "sawtooth", 0.12, 40);
-    rt.bubble(pick(BASH.done), rt.lulu.obj, 1.8);
     opened(rt, st);
     if (st.door) st.door.rotation.z = 0.12;
     log("bash", { key: home.key, ok: true, cash: st.cash });
@@ -670,7 +669,7 @@ function opened(rt, st) {
     // (what else is in it fits who lives there — safes-kinds.js KEEP_BY: the baker's babka recipe, the plumber's spare keys)
     const own = (st.kind === "tin" ? KEEP_BY.tin : []).concat((st.V.who && KEEP_BY[st.V.who.trade]) || []);
     const keep = [own.length ? pick(own, R) : pick(KEEPSAKES, R), pick(KEEPSAKES, R)].filter((x, i, a) => a.indexOf(x) === i);
-    rt.bubble(pick(DIAL.open), rt.lulu.obj, 1.6);
+    rt.bubble(st.bashed ? pick(BASH.done) : pick(DIAL.open), rt.lulu.obj, 1.6);
     rt.timers.push({ once: true, t: 1.7, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`💰 ${st.cash} in an envelope… and ${keep.join(", and ")}. She leaves those. Obviously.`, rt.lulu.obj, 4.2); } });
     rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (st.cashObj) { st.cashObj.removeFromParent(); st.cashObj = null; } } });
     try { shareOpen(home); } catch (e) { console.error("[safes] share", e); }
