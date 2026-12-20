@@ -137,10 +137,10 @@ export function envelope(kind, owed = 0) {
 }
 /** Decided WHEN she hands it over (r1, r2 in [0, 1) — stored, so a reload never re-rolls it): → { out, outDay }
  *  out = it comes out; outDay = the played day the paper has it (day + outIn), or the day it's safe for good. */
-export function fate(kind, day, r1, r2) {
+export function fate(kind, day, r1, r2, chance = null) {
     const D = DEALS[kind];
     if (!D) return { out: false, outDay: whole(day) + DEALS.safeAfter };
-    const out = r1 < D.chance;
+    const out = r1 < (Number.isFinite(chance) ? chance : D.chance);
     const [a, b] = D.outIn;
     return { out, outDay: whole(day) + (out ? a + Math.min(b - a, Math.floor(r2 * (b - a + 1))) : DEALS.safeAfter) };
 }
@@ -159,6 +159,20 @@ export function canDeal(list, kind, now, week = DEALS.week) {
     if (L.length >= DEALS.max) return "tooMany";
     if ((list || []).some(d => d && d.kind === kind && now - whole(d.at) < week)) return "weekly";
     return "";
+}
+/** ci/freedom (golden rule 14): the chance THIS envelope comes out — anyone may try (no rung, no weekly lock); what stood
+ *  in the way is now risk: a Nobody (below the deal's rung) +`nobody`, the same kind again inside a real week +`again`,
+ *  `max` or more envelopes already out +`crowd` — capped at `cap`. Pure: (kind, list, now, rung) → 0..1 */
+export function odds(kind, list, now, rung = 0, week = DEALS.week) {
+    const D = DEALS[kind];
+    if (!D) return 0;
+    const X = DEALS.risk || {};
+    const L = (list || []).filter(d => d && !d.done);
+    let c = D.chance;
+    if (D.rung && (rung | 0) < D.rung) c += X.nobody || 0;
+    if ((list || []).some(d => d && d.kind === kind && now - whole(d.at) < week)) c += X.again || 0;
+    if (L.length >= DEALS.max) c += X.crowd || 0;
+    return Math.min(X.cap || 0.9, c);
 }
 /** The jet's played day: she pays the upkeep if she can; `lapse` unpaid days → it goes back. Pure: → { pay, owing, gone } */
 export function jetDay(jet, coins) {

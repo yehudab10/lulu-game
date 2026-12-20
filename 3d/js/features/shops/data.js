@@ -33,6 +33,12 @@ export const REFAEL = {
         "Sixty seconds. Bring it back how you found it. I'm counting.",
         "One lap. No highway. No friends in the back. Go.",
     ],
+    // (ci/freedom: she didn't bring it back — a text, then the report, then the line when she does bring it)
+    overdue: ["Lulu. Sixty seconds. It's been sixty seconds. Where is my car?", "The car. Bring back the car. Yossi is pacing. Yossi doesn't pace."],
+    stolen: ["That's it. I called the police. They asked what colour. I CRIED, Lulu.", "I reported it. Stolen. By my own customer. Who does that?! YOU do that."],
+    stolenLeft: ["You took my test car OUT OF TOWN?! I'm calling the police. And your mother.", "Out of TOWN? With my car? Police. Now. Don't text back."],
+    chopped: ["Velvel. VELVEL?! My car is PARTS now? I'm calling the police AND my cousin the lawyer AND your mother.", "A man called me. He wanted to sell me a bumper. MY bumper. Lulu. LULU."],
+    stolenBack: ["You brought it BACK? …I already called the police. Fine. I'll call them again. 'Never mind.' Embarrassing.", "Back. With gum on the seat. I'm telling the police never mind. I'm telling your mother EVERYTHING."],
     testBack: [
         "Back. No scratches. …Good. So? Buy it or don't.",
         "You liked it. I saw. Don't haggle, I don't haggle.",
@@ -258,4 +264,50 @@ export const KIT = {
             sold: ["Gone! Erev-Shabbos people took them ALL. Tomorrow, early!"],
         },
     },
+};
+
+// ── ci/freedom (golden rule 14): 🤏 POCKET IT — taking a good off the table (lift.js). The keeper is how alert he is (`watch`
+//    0–1, the chance he sees it); every lift he saw or didn't makes him more alert, the days calm him down. Never coins: the
+//    good itself, or a chase + SHOPLIFTING in court. Seen → she OWES the shop (the good's price) and he won't sell to her
+//    until she settles it (golden rule 13: he SAYS so, and "💸 Pay for it" is on his card). ──
+export const LIFT = {
+    watch: { makolet: 0.4, black: 0.55, pizza: 0.45, bakery: 0.5, any: 0.45 },   // how alert each keeper starts
+    min: 0.35, max: 0.95,                     // never a sure thing either way (a lift is a risk, never a free source)
+    after: 0.25, seenAfter: 0.15,             // + after one she got away with / one he saw
+    calm: 0.08,                               // − a played day
+    lowkey: 0.15,                             // 🕶️ the No-Questions Hoodie / the aviators (perks "lowkey"): he looks right past her
+    copFrom: 20,                              // the cop on the beat comes from this far down the street
+    charge: "SHOPLIFTING",
+    her: ["*whistles*", "*very interested in the sky*", "…Nice weather."],
+    seen: {
+        any: ["HEY! That's not FREE!", "I SAW that! Officer! OFFICER!"],
+        makolet: ["HEY! Put that — I KNOW YOUR MOTHER! OFFICER!", "In MY makolet?! OFFICER! The girl with the pocket!"],
+        black: ["Oh, you're stealing from a VAN? From ME? …OFFICER! — I can't believe I'm saying officer."],
+        pizza: ["HEY! Slices are PAID for! Mendy — call the cop on the corner!"],
+        bakery: ["Gonif! GONIF! A rugelach thief! Somebody call the police!"],
+    },
+    noticed: {     // he notices once she's walked off (he didn't see her take it)
+        any: ["…Wasn't there something right here?"],
+        makolet: ["…Wait. Wasn't there a {name} on the table? …Zissy, did you move the {name}?"],
+        black: ["…I had a {name}. I'm SURE I had a {name}. Somebody stole from the stolen-goods van. Unbelievable."],
+        pizza: ["…Where did the {name} go? Mendy, did you eat it AGAIN?"],
+        bakery: ["…I'm one {name} short. I counted. I ALWAYS count."],
+    },
+    owes: {        // she walks up while she owes him
+        any: ["YOU. Pay for the {name} first. Then we talk."],
+        makolet: ["YOU. The {name}. {price} coins. Then we talk. Your mother will hear about this.", "Pay for the {name} first, gonif. Then you can buy things like a person."],
+        black: ["You owe me for a {name}. A van has a memory. Pay up, then we're friends again."],
+    },
+    settled: ["Okay. Paid. We're good. …I'm still watching you.", "Settled. And the punch card? Torn up. Start again, like a person."],
+    // (inside a room: he stands between her and the door)
+    room: {
+        ask: "The {name}? {price} coins. Pay for it, put it back, or I call the police. Your choice, gonif.",
+        pay: "💸 Pay for it · {price}", back: "↩️ Put it back", run: "🏃 Run for it",
+        paid: ["Paid. Good. …Next time, pay FIRST. Like a person.", "See? Paying. It's not so hard. I'm still watching you."],
+        putBack: ["Back on the counter. Good girl. I'm telling your mother anyway.", "Put it back. Thank you. Now buy something, or go."],
+        ran: ["HEY! OFFICER! THE GIRL WITH THE —!", "GONIF! Somebody stop her!"],
+    },
+    gotAway: "Got away with the {name}! 🤏",
+    pay: "💸 Pay for the {name} · {price}",
+    btn: "🤏 Pocket it",
 };

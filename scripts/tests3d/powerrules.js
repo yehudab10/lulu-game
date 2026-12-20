@@ -131,6 +131,12 @@ module.exports = {
     const due = R.dealsDue(dl, 6);
     t.check("day 6: the paper has the ticket, the variance goes quiet for good, the inspector's still out there", due.due.length === 1 && due.due[0].kind === "ticket" && due.safe.length === 1 && due.open.length === 1);
     t.check(`at most ${E.max} envelopes out, each kind once a real week`, R.canDeal([{ kind: "ticket", at: t0 }], "ticket", t0 + DAY) === "weekly" && R.canDeal([{ kind: "ticket", at: t0 }], "ticket", t0 + WEEK + 1) === "" && R.canDeal([{ kind: "a", at: 0 }, { kind: "b", at: 0 }, { kind: "c", at: 0 }], "ticket", t0) === "tooMany");
+    // 🗝️ ci/freedom (golden rule 14): no lock — the odds carry it (a Nobody, twice in a week, a crowd), capped, never below the usual
+    { const X = E.risk, base = E.variance.chance;
+      const o0 = R.odds("variance", [], t0, 5), o1 = R.odds("variance", [], t0, 0), o2 = R.odds("variance", [{ kind: "variance", at: t0 }], t0 + DAY, 0);
+      const crowd = Array.from({ length: E.max }, (_, i) => ({ kind: "inspector", at: t0 - 30 * DAY - i }));
+      const o3 = R.odds("variance", crowd.concat([{ kind: "variance", at: t0 }]), t0 + DAY, 0);
+      t.check(`envelopes: anyone may try — the odds carry it (${[o0, o1, o2, o3].map(x => x.toFixed(2)).join(" → ")})`, o0 === base && Math.abs(o1 - (base + X.nobody)) < 1e-9 && Math.abs(o2 - (base + X.nobody + X.again)) < 1e-9 && o3 === X.cap && o3 < 1); }
     // ── the jet: a sink ──
     t.check(`the jet costs ${D.JET.buy.toLocaleString("en-US")} and a charter (${D.JET.charter}) costs more than a business fare`, D.JET.buy >= 100000 && D.JET.charter > 4000);
     t.check("the hangar bills a played day she can pay", R.jetDay({ owned: true }, 1000).pay === D.JET.upkeep);

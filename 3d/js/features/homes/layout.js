@@ -134,13 +134,13 @@ export class Layout {
  */
 export const FURNISH = {
     living: [
-        { name: "Couch", w: 2.2, d: 0.9, view: "low", group: "sofa", need: true, at: (r, F) => [{ x: F.cx - 0.8, z: F.bz + 0.48, lockZ: true }, { x: F.cx + 0.6, z: F.bz + 0.48, lockZ: true }] },
+        { name: "Couch", w: 2.2, d: 0.9, view: "low", group: "sofa", need: true, at: (r, F) => [{ x: F.x(-0.8), z: F.bz + 0.48, lockZ: true }, { x: F.x(0.6), z: F.bz + 0.48, lockZ: true }] },
         { name: "CoffeeTable", w: 1.1, d: 0.6, group: "sofa", at: (r, F) => { const c = F.at("Couch"); return c ? [{ x: c.x, z: c.rect.z1 + GAP.big + 0.3 }] : []; } },
-        { name: "FloorLamp", w: 0.3, d: 0.3, small: true, at: (r, F) => { const c = F.at("Couch"); return [c ? { x: c.rect.x0 - 0.3, z: F.bz + 0.2 } : { x: F.cx - 2.6, z: F.bz + 0.45 }]; } },
-        { name: "TV", w: 1.4, d: 0.45, view: "low", at: (r, F) => [{ x: F.wx0(0.45), z: F.bz + 1.25, ry: Math.PI / 2 }, { x: F.wx0(0.45), z: F.fz - 0.75, ry: Math.PI / 2 }, { x: F.wx1(0.45), z: F.bz + 1.25, ry: -Math.PI / 2 }, { x: F.cx + 1.8, z: F.wz(0.45), ry: 0 }, { x: F.cx - 2.0, z: F.wz(0.45), ry: 0 }] },
-        { name: "Bookcase", w: 1.6, d: 0.4, view: "tall", at: (r, F) => [{ x: F.cx + 2.3, z: F.bz + 0.21, lockZ: true }, { x: F.wx1(0.4), z: F.bz + 1.3, ry: -Math.PI / 2, lockX: true }, { x: F.wx0(0.4), z: F.bz + 1.3, ry: Math.PI / 2, lockX: true }] },
-        { name: "Armchair", w: 0.95, d: 0.85, view: "low", at: (r, F) => { const c = F.at("Couch"); return [{ x: F.cx + 1.0, z: F.bz + 0.85, ry: -0.5 }, c ? { x: c.rect.x1 + 0.95, z: c.rect.z1 + 0.6, ry: -1.1 } : null, { x: F.cx + 2.3, z: F.fz - 0.55, ry: Math.PI - 0.6 }].filter(Boolean); } },
-        { name: "Plant", w: 0.4, d: 0.4, small: true, at: (r, F) => [{ x: F.cx + 2.75, z: F.fz - 0.3 }, { x: F.x1 - 0.3, z: F.bz + 0.3 }, { x: F.x0 + 0.3, z: F.fz - 0.3 }] },
+        { name: "FloorLamp", w: 0.3, d: 0.3, small: true, at: (r, F) => { const c = F.at("Couch"); return [c ? { x: F.s > 0 ? c.rect.x0 - 0.3 : c.rect.x1 + 0.3, z: F.bz + 0.2 } : { x: F.x(-2.6), z: F.bz + 0.45 }]; } },
+        { name: "TV", w: 1.4, d: 0.45, view: "low", at: (r, F) => [{ x: F.wxA(0.45), z: F.bz + 1.25, ry: F.ryA }, { x: F.wxA(0.45), z: F.fz - 0.75, ry: F.ryA }, { x: F.wxB(0.45), z: F.bz + 1.25, ry: F.ryB }, { x: F.x(1.8), z: F.wz(0.45), ry: 0 }, { x: F.x(-2.0), z: F.wz(0.45), ry: 0 }] },
+        { name: "Bookcase", w: 1.6, d: 0.4, view: "tall", at: (r, F) => [{ x: F.x(2.3), z: F.bz + 0.21, lockZ: true }, { x: F.wxB(0.4), z: F.bz + 1.3, ry: F.ryB, lockX: true }, { x: F.wxA(0.4), z: F.bz + 1.3, ry: F.ryA, lockX: true }] },
+        { name: "Armchair", w: 0.95, d: 0.85, view: "low", at: (r, F) => { const c = F.at("Couch"); return [{ x: F.x(1.0), z: F.bz + 0.85, ry: F.ry(-0.5) }, c ? { x: F.s > 0 ? c.rect.x1 + 0.95 : c.rect.x0 - 0.95, z: c.rect.z1 + 0.6, ry: F.ry(-1.1) } : null, { x: F.x(2.3), z: F.fz - 0.55, ry: F.ry(Math.PI - 0.6) }].filter(Boolean); } },
+        { name: "Plant", w: 0.4, d: 0.4, small: true, at: (r, F) => [{ x: F.x(2.75), z: F.fz - 0.3 }, { x: F.wxB(0.4), z: F.bz + 0.3 }, { x: F.wxA(0.4), z: F.fz - 0.3 }] },
         { name: "CoatRack", w: 0.4, d: 0.4, small: true, door: true, at: (r, F) => [{ x: F.doorX + 1.05, z: F.fz - 0.22 }, { x: F.doorX - 1.05, z: F.fz - 0.22 }] },
     ],
     kitchen: [
@@ -148,8 +148,14 @@ export const FURNISH = {
         { name: "Stove", w: 0.8, d: 0.7, view: "low", group: "run", need: true, at: (r, F) => { const c = F.at("Counter"); return [{ x: c ? c.rect.x1 + 0.42 : F.cx + 1.4, z: F.bz + 0.37, lockZ: true }]; } },
         { name: "Fridge", w: 0.82, d: 0.74, view: "tall", group: "run", need: true, at: (r, F) => { const s = F.at("Stove"); return [{ x: s ? s.rect.x1 + 0.71 : F.cx + 2.5, z: F.bz + 0.39, lockZ: true }, { x: F.x1 - 0.45, z: F.bz + 0.39, lockZ: true }]; } },
         // (the table stands in FRONT of the lane where the room is deep enough; a shallow kitchen gets the little table)
-        { name: "KitchenTable", w: 1.2, d: 1.2, group: "ktable", at: (r, F) => [{ x: F.cx - 1.3, z: Math.max(LANE.z1 + 0.605, F.fz - 0.62) }, { x: F.cx - 1.6, z: LANE.z1 + 0.605 }] },
-        { name: "KitchenTable", id: "SmallTable", w: 0.84, d: 0.84, s: 0.7, alt: "KitchenTable", group: "ktable", at: (r, F) => [{ x: F.cx - 1.6, z: Math.max(LANE.z1 + 0.44, F.fz - 0.44) }, { x: F.cx + 0.4, z: LANE.z1 + 0.44 }] },
+        // (the table stands in the MIDDLE of the kitchen, between the counters and the lane — what the camera sees as she
+        //  walks in; the front of the room, behind the lane, only where the middle has no room: there the dollhouse camera
+        //  shows it faded in the foreground)
+        // (the little two-seat table first, in the MIDDLE of the kitchen between the counters and the lane — what the camera
+        //  sees as she walks in, with floor left in front of the counters for the ✋ there; the big one only in the front of
+        //  the room, behind the lane, where the dollhouse camera shows it faded in the foreground)
+        { name: "KitchenTable", id: "SmallTable", w: 0.84, d: 0.84, s: 0.7, group: "ktable", at: (r, F) => [{ x: F.cx - 1.0, z: LANE.z0 - 0.47, lockZ: true }, { x: F.cx - 1.6, z: LANE.z0 - 0.47 }] },
+        { name: "KitchenTable", w: 1.2, d: 1.2, group: "ktable", alt: "SmallTable", at: (r, F) => [{ x: F.cx - 1.3, z: Math.max(LANE.z1 + 0.605, F.fz - 0.62) }, { x: F.cx - 1.6, z: LANE.z1 + 0.605 }] },
         { name: "HighChair", w: 0.5, d: 0.5, small: true, baby: true, group: "ktable", at: (r, F) => { const t = F.at("KitchenTable") || F.at("SmallTable"); return t ? [{ x: t.rect.x1 + 0.4, z: t.z, ry: -Math.PI / 2 }, { x: t.x, z: t.rect.z0 - 0.35, ry: 0 }] : []; } },
     ],
     dining: [
@@ -159,21 +165,25 @@ export const FURNISH = {
         { name: "Plant", w: 0.4, d: 0.4, small: true, at: (r, F) => [{ x: F.cx - 2.7, z: F.bz + 0.3 }, { x: F.x0 + 0.3, z: F.fz - 0.3 }] },
     ],
     kids: [
-        { name: "BunkBed", w: 2.0, d: 0.95, view: "tall", need: true, at: (r, F) => [{ x: F.cx - 1.65, z: F.bz + 0.5, lockZ: true }] },
+        { name: "BunkBed", w: 2.0, d: 0.95, view: "tall", need: true, at: (r, F) => [{ x: F.x(-1.65), z: F.bz + 0.5, lockZ: true }] },
         // (the big family: four kids in two rooms is a luxury they don't have — a second bunk bed)
-        { name: "BunkBed", id: "BunkBed2", w: 2.0, d: 0.95, view: "tall", types: ["bigfamily"], at: (r, F) => [{ x: F.cx + 2.45, z: F.bz + 0.5, lockZ: true }] },
-        { name: "ToyBox", w: 0.8, d: 0.5, view: "low", at: (r, F) => [{ x: F.cx + 0.7, z: F.bz + 0.28, lockZ: true }, { x: F.cx + 0.3, z: F.fz - 0.3, ry: Math.PI }] },
-        { name: "Desk", w: 1.0, d: 0.55, view: "low", at: (r, F) => [{ x: F.cx + 2.3, z: F.bz + 0.3, ry: 0, lockZ: true }, { x: F.x1 - 0.3, z: F.fz - 0.55, ry: -Math.PI / 2 }, { x: F.x1 - 0.3, z: F.bz + 1.4, ry: -Math.PI / 2 }] },
-        { name: "BeanBag", w: 0.7, d: 0.7, at: (r, F) => [{ x: F.cx + 0.3, z: F.fz - 0.45 }, { x: F.cx - 1.0, z: F.fz - 0.45 }] },
-        { name: "Crib", w: 0.65, d: 1.2, view: "low", baby: true, at: (r, F) => [{ x: F.x0 + 0.65, z: F.fz - 0.4, ry: Math.PI / 2 }, { x: F.cx + 1.2, z: F.fz - 0.4, ry: Math.PI / 2 }] },
+        { name: "BunkBed", id: "BunkBed2", w: 2.0, d: 0.95, view: "tall", types: ["bigfamily"], at: (r, F) => [{ x: F.x(2.45), z: F.bz + 0.5, lockZ: true }] },
+        { name: "ToyBox", w: 0.8, d: 0.5, view: "low", at: (r, F) => [{ x: F.x(0.7), z: F.bz + 0.28, lockZ: true }, { x: F.x(0.3), z: F.fz - 0.3, ry: Math.PI }] },
+        { name: "Desk", w: 1.0, d: 0.55, view: "low", at: (r, F) => [{ x: F.x(2.3), z: F.bz + 0.3, ry: 0, lockZ: true }, { x: F.wxB(0.55), z: F.fz - 0.55, ry: F.ryB }, { x: F.wxB(0.55), z: F.bz + 1.4, ry: F.ryB }] },
+        { name: "BeanBag", w: 0.7, d: 0.7, at: (r, F) => [{ x: F.x(0.3), z: F.fz - 0.45 }, { x: F.x(-1.0), z: F.fz - 0.45 }] },
+        { name: "Crib", w: 0.65, d: 1.2, view: "low", baby: true, at: (r, F) => [{ x: F.wxA(1.2), z: F.fz - 0.4, ry: Math.PI / 2 }, { x: F.x(1.2), z: F.fz - 0.4, ry: Math.PI / 2 }] },
     ],
 };
 
 /** The frame of room r for FURNISH's at() (F) — `layout`'s placed pieces of that room by name. */
-export function frameOf(layout, r, doorX) {
-    const D = layout.D;
+export function frameOf(layout, r, doorX, flip = false) {
+    const D = layout.D, s = flip ? -1 : 1;
     const lx0 = r.x0 + GAP.wall + 0.06, lx1 = r.x1 - GAP.wall - 0.06;
-    return { cx: r.cx, bz: -D / 2, fz: D / 2 - GAP.frontPad, x0: r.x0, x1: r.x1, D, doorX,
+    const wx0 = d => lx0 + d / 2 + 0.005, wx1 = d => lx1 - d / 2 - 0.005;
+    return { cx: r.cx, bz: -D / 2, fz: D / 2 - GAP.frontPad, x0: r.x0, x1: r.x1, D, doorX, s,
+        /** (a mirrored room — every house its own arrangement: x(dx) = the middle ± dx; wxA / wxB = the near / far side wall
+         *  and ryA / ryB the turn that faces into the room from it) */
+        x: dx => r.cx + s * dx, wxA: d => (flip ? wx1 : wx0)(d), wxB: d => (flip ? wx0 : wx1)(d), ryA: s * Math.PI / 2, ryB: -s * Math.PI / 2, ry: a => s * a,
         /** the centre of a piece `d` deep against the back wall / the left wall / the right wall */
         wz: d => -D / 2 + d / 2 + 0.005, wx0: d => lx0 + d / 2 + 0.005, wx1: d => lx1 - d / 2 - 0.005,
         at: name => layout.placed.find(p => p.room === r.type && (p.id === name || p.name === name) && p.x >= r.x0 && p.x < r.x1) || null };

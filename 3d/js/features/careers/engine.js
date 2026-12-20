@@ -30,6 +30,13 @@ export const INDOOR = {};
  *  rec, o) → true = handled (back to the desk's menu), false = carry on as usual. */
 export const ENDINGS = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
+/** PLAYED things (stage 1b, ci/careers-world): EXAMS[role.examPlay] = { book(rt, r, o) } — an exam played out in the world
+ *  instead of picked rounds (academy.js: the parking course); PLAYS[call.play] = async ({ sh, c, def, t, r }) → { q } (the
+ *  call played out, done) | { restaged: true } (on to the talk: the call's stances, where the scene now stands) | null
+ *  (she walked off: it asks again) — radar.js: the radar hour. */
+export const EXAMS = {}, PLAYS = {};
+/** 💼 a crooked pick on a call (`opt.bent`): bent.js sets BENT_HOOK.take(sh, r, c, o) → true if it cost her the job. */
+export const BENT_HOOK = { take: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
 export function aim() {
@@ -124,7 +131,8 @@ const shabbosNow = () => {
 const abroad = () => (K.force.abroad != null ? !!K.force.abroad : !!(ctx.region && ctx.region.abroad));
 const chasing = () => (K.force.chase != null ? !!K.force.chase : !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)));
 export function env() {
-    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown(),
+    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown() || !!(K.placeOk && K.placeOk()),      // (K.placeOk: a workplace off the town grid counts — features/corporate's companies on the highway, Kumquat Park)
+       
         busy: !!(ctx.hustle && ctx.hustle.job) || !!(ctx.earnShifts && ctx.earnShifts.cur) };
 }
 /** The one plain line for a reason key. */
@@ -262,8 +270,14 @@ export function target() {
         const pickAt = (list, leg) => (list.length ? list[Math.floor(R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (leg * 104729)) >>> 0)() * list.length)] : null);
         // (a second leg — the boy's own house — is never the door she found him at, nor its neighbour)
         if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
-        const d = pickAt(c, sh.leg);
         const call = callDef(sh);
+        // (a call INSIDE her role's own building — the nurse's ER bedside, `at: "home"`: the beacon is the front door, and the
+        //  room's runner plays it once she walks in: bedside.js. Arriving at the door doesn't run it.)
+        if (call && call.at === "home" && home) {
+            K.tgt = Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, { x: home.x, z: home.z, label: call.place || `inside the ${r.home.place}`, inside: r.home.room });
+            return K.tgt;
+        }
+        const d = pickAt(c, sh.leg);
         if (d && d.shop) t = { x: d.ap.x, z: d.ap.z, label: d.shop, fam: d.shop, name: d.who || "the owner", shop: d.id, doorPt: d.at };
         else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
@@ -372,10 +386,19 @@ export async function runCall() {
             staged("done", def, "well");
             return finishCall(sh, sh.q0 || "okay");
         }
+        if (def.play && PLAYS[def.play] && !c.played) {
+            const res = await PLAYS[def.play]({ sh, c, def, t, r });
+            if (!res) { K.away = true; return null; }
+            if (res.q) { react(res.fact, def.id); staged("done", def, res.q); return finishCall(sh, res.q); }
+            c.played = 1; K.tgt = null; dirty();       // (restaged: she walks up to the scene where it now stands, and talks)
+            return null;
+        }
         const node = def.stances ? def.stances[c.stance] || Object.values(def.stances)[0] : def;
         const order = shuffled(node.opts.length, c.pick);
         const opts = order.map(k => node.opts[k].t).concat(["Not now"]);
-        const i = K.force.pick != null ? order.findIndex(k => node.opts[k].q === K.force.pick || (K.force.pick === "envelope" && node.opts[k].envelope))
+        // (tests: a forced quality takes the honest pick of that quality first — a crooked one only when it's the only one)
+        const forced = f => { const hit = k => node.opts[k].q === f || (f === "envelope" && node.opts[k].envelope) || (f === "bent" && node.opts[k].bent); const j = order.findIndex(k => hit(k) && (f === "bent" || f === "envelope" || !node.opts[k].bent)); return j >= 0 ? j : order.findIndex(hit); };
+        const i = K.force.pick != null ? forced(K.force.pick)
             : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts, stageOpts());
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
@@ -386,7 +409,8 @@ export async function runCall() {
         street(o, c);
         if (o.story) emit("careers:story", { role: sh.role, story: o.story, q: o.q, call: def.id });
         if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
-        if (o.envelope && envelope(sh, r, c)) return "fired";
+        if (o.bent && BENT_HOOK.take) { if (await BENT_HOOK.take(sh, r, c, o)) return "fired"; }
+        else if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }
         return finishCall(sh, o.q);
     } finally { K.busy = false; }
@@ -488,6 +512,7 @@ hook("hud", dt => {
     if (K.away) { if (d > reach + 1.5) K.away = false; return; }
     if (d > reach) return;
     if (t.home) return void endShift("done");
+    if (t.inside) return;                                         // (played inside the building: its room runs it)
     let hold = false;
     try { hold = !!(STAGE.wait && STAGE.wait()); } catch (e) { hold = false; }
     if (hold && (K.hold = (K.hold || 0) + dt) < 1.5) return;

@@ -48,7 +48,9 @@ module.exports = {
     // ── stances ──
     const P = (o = {}) => Object.assign({ state: "sober", rung: 0, coins: 500 }, o, { lv: f => (o.lv && o.lv[f]) | 0 });
     const sober = ST.stances(CAST.sal, P(), { bribe: 20 });
-    t.check(`sober, nobody: ${sober.join(" · ")} (no threaten, no rank, no "say what you think")`, sober.includes("kind") && sober.includes("lie") && sober.includes("bribe") && !sober.includes("threaten") && !sober.includes("rank") && !sober.includes("truth"));
+    // (ci/freedom, golden rule 14: a Nobody may pull rank and lean on people — she just does worse; "say what you think" is a drink's)
+    t.check(`sober, nobody: ${sober.join(" · ")} (rank + threaten offered to anyone, no "say what you think")`, sober.includes("kind") && sober.includes("lie") && sober.includes("bribe") && sober.includes("threaten") && sober.includes("rank") && !sober.includes("truth"));
+    t.check("…and a Nobody pulling rank is laughed off, even by the greedy mayor (a Macher's works)", !ST.resolve("rank", CAST.mayor, P({ rung: 0 })).ok && ST.resolve("rank", CAST.mayor, P({ rung: 5 })).ok && ST.MARKS.rank.no.wild > 0);
     const drunk = ST.stances(CAST.sal, P({ state: "drunk", rung: 4, lv: { feared: 2 } }), { bribe: 20 });
     t.check(`drunk, a Macher, feared: ${drunk.join(" · ")} — the careful ones are missing`, !drunk.includes("kind") && !drunk.includes("lie") && !drunk.includes("bribe") && drunk.includes("truth") && drunk.includes("rank") && drunk.includes("threaten"));
     t.check("tipsy: \"say what you really think\" is there, the careful ones too", (s => s.includes("truth") && s.includes("kind"))(ST.stances(CAST.sol, P({ state: "tipsy" }))));

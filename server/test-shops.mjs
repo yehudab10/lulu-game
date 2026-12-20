@@ -123,7 +123,7 @@ try {
     check("GET /shops/view: her shelf + her username", v.j.ok && v.j.shelf.length === 2 && v.j.shop.o === A.name && v.j.shop.k === "kugel", JSON.stringify(v.j));
     // buying
     r = await post("/shops/buy", { ...B, id: S1, slot: 0, p: 15 });
-    check("a new account can't buy yet (≥ 3 days)", r.j.ok === false && r.j.why === "new", JSON.stringify(r.j));
+    check("a new account is told the stranger's price first (15 → + 8), nothing sold", r.j.ok === false && r.j.why === "new" && r.j.fee === 8, JSON.stringify(r.j));
     for (const X of [A, B, C, D]) await post("/shops/_made", { pid: X.pid, ago: 4 * 86400000 });
     r = await post("/shops/buy", { ...A, id: S1, slot: 0, p: 15 });
     check("nobody buys from her own shop", r.j.ok === false && r.j.why === "yours", JSON.stringify(r.j));
@@ -190,6 +190,20 @@ try {
     check("…A's till: 12 + 5", (await post("/shops/hello", A)).j.till === tillAt + 17);
     r = await post("/shops/buy", { ...C, id: S1, slot: 0, p: 15, tip: 7 });
     check("a tip that isn't 5 or 10 is ignored", r.j.ok === true && r.j.tip === 0 && r.j.p === 15, JSON.stringify(r.j));
+    // 🧾 the stranger's price: a brand-new account may buy — at + 50 % that goes to nobody (golden rule 14)
+    {
+      const E = await account("e");
+      const tillE = (await post("/shops/hello", A)).j.till;
+      r = await post("/shops/buy", { ...E, id: S1, slot: 1, p: 15 });
+      check("a new face without saying yes: told the fee, nothing sold", r.j.ok === false && r.j.why === "new" && r.j.fee === 8 && (await post("/shops/hello", A)).j.till === tillE, JSON.stringify(r.j));
+      r = await post("/shops/buy", { ...E, id: S1, slot: 1, p: 15, stranger: true });
+      check("…she pays the stranger's price: 15 + 8 = 23", r.j.ok === true && r.j.p === 23 && r.j.fee === 8, JSON.stringify(r.j));
+      check("…the owner's till grows by her usual 12 only (the fee goes to nobody)", (await post("/shops/hello", A)).j.till === tillE + 12);
+      r = await post("/shops/buy", { ...E, id: S1, slot: 1, p: 15, stranger: true });
+      check("…the fee counts into what she may spend at one owner a day (23 + 23 ≤ 50)", r.j.ok === true, JSON.stringify(r.j));
+      r = await post("/shops/buy", { ...E, id: S1, slot: 1, p: 15, stranger: true });
+      check("…and a third is past it (69 > 50): spent", r.j.ok === false && r.j.why === "spent", JSON.stringify(r.j));
+    }
     // ghost shops: B's not seen for 14 days → under renovation; 7 more → gone (a lot FOR LEASE again)
     await post("/shops/_clock", { offset: 16 * 86400000 });
     await post("/shops/hello", A);           // (any call runs the sweep; A is seen)

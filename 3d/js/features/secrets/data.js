@@ -14,9 +14,10 @@
 // THE COIN RULE (golden rule 5): no choice pays coins except "take a cut" — small, capped per REAL week across every
 // secret, with a risk that grows — and a trail's big find pays its one-time prize once per trail, never again.
 
-/** THE SWITCH. OFF until the in-house part has been looked at on a phone (both ways) and a desktop. `?secrets=1` turns it
- *  on for a page, `?secrets=0` off; on the test page only with `&enable=…secrets…` (index.js). */
-export const SWITCH = { on: false };
+/** THE SWITCH. ON since 2026-12-20 (the finds on ci/insides' placement service, the pictures looked at on a phone both
+ *  ways + a desktop — scripts/tests3d/secretspics.js). `?secrets=0` turns it off for a page; on the test page only with
+ *  `&enable=…secrets…` (index.js). */
+export const SWITCH = { on: true };
 export const ID = "secrets";
 
 export const TUNE = {
@@ -26,9 +27,16 @@ export const TUNE = {
     look: 1.1,           // s: hold ✋ to look closer (a ring fills)
     keeperR: 3.2,        // m: within this of the find, the keeper drifts over + the "?" fills faster
     keeperX: 2.0,        // × how fast the keeper's "?" fills near it
-    cutWeek: 60,         // coins: every cut from every secret together, a REAL week (Sunday to Sunday)
+    // THE CUT — golden rule 5 › Corruption may pay (the owner 2026-12-20: "Even for some coins corruption is fine"): a GAMBLE,
+    // never a faucet. An honest hour of play earns ~150–250; a cut is pocket money. Each week's take from one household is
+    // a seeded roll: the chance her name gets onto an envelope grows with every cut (catch[i] after the i-th); when it does,
+    // the next raid at that door carries HER name and the court takes back clawX × everything she took from it.
+    cutWeek: 60,         // coins: every cut from every secret together, a REAL week — "that's all there is this week" (a person says it)
     cut: [8, 14],        // one cut, a range (seeded by the find + the week)
-    riskMax: 3,          // cuts taken from ONE find before its raid has HER name on it too
+    catch: [0.12, 0.22, 0.34, 0.48, 0.62],    // the chance the i-th cut from one household gets her name written down
+    clawX: 2,            // the court takes back this × what she took from that household
+    riskMax: 99,         // (kept for old saves: exposure is the roll above now)
+    rob: [30, 60],       // coins in a stash she helps herself to — ONCE per find; the ring remembers (a grudge, the household)
     raidDays: 1,         // played days from her report to the raid
     raidSec: 70,         // s: the raid at the door, seen from the street
     stepWait: 1,         // real days at least between one trail step and the next
@@ -59,7 +67,7 @@ export const FINDS = {
         see: "Twelve Kumquats. Still in the plastic. Nobody needs twelve Kumquats.",
         keeper: ["That room's a mess. Don't go in there.", "The back room? Storage. Boring storage."],
         door: { line: "You saw the back room. …People sell me things. I don't ask. Rent went up, nu?", favour: "If the cops are ever on your heels, our back door is open. Once." },
-        kit: "fence", note: "A back room full of boxed phones and car stereos. Price tags in marker.",
+        stash: "the cash box under the shelf", kit: "fence", note: "A back room full of boxed phones and car stereos. Price tags in marker.",
     },
     press: {
         name: "a press printing money", emoji: "💵", types: ["basement", "twofamily"], room: ["living", "kitchen", "dining"],
@@ -75,7 +83,7 @@ export const FINDS = {
         see: "The Feldmans. The Rosens… Half the block owes this house.",
         keeper: ["That drawer's private. Like a diary.", "Leave the desk. Please."],
         door: { line: "You read my book. …Nobody else lends to them. I lend. I collect. Somebody has to.", favour: "Your name's not in the book. And if you need a door to duck behind, mine's open. Once." },
-        kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
+        stash: "his grey cash box", kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
     },
     lab: {
         name: "a basement Zoom lab", emoji: "💊", types: ["basement"], room: ["kitchen", "living"], adult: true,
@@ -99,7 +107,7 @@ export const FINDS = {
         see: "Envelopes. For an inspector, a cop… and a judge.",
         keeper: ["My good shoes. Don't scuff them.", "Shoes. Just shoes."],
         door: { line: "You saw the envelopes. …Permits don't happen by themselves on this block. I make them happen.", favour: "One phone call, if you ever need the heat off you. Once." },
-        kit: "payroll", note: "A shoe box of envelopes: INSP. P · OFC. K · 2B. A calendar of Tuesdays.",
+        stash: "the fattest envelope", kit: "payroll", note: "A shoe box of envelopes: INSP. P · OFC. K · 2B. A calendar of Tuesdays.",
     },
     crates: {
         name: "crates that skipped customs", emoji: "🧺", types: ["twofamily", "classic", "bigfamily"], room: ["hall", "porch", "living", "dining"],
@@ -125,6 +133,7 @@ export const CHOICES = {
     da: { label: "⚖️ Take it to the DA", line: "I have something for the DA's office." },
     family: { label: "🐟 Bring it to the family", line: "Don Zalman would want to know about this." },
     cut: { label: "🤝 Ask for a cut", where: "door", adultIf: ["lab"], line: "Or… I could keep quiet for a little something. Every week." },
+    rob: { label: "💰 Help yourself", where: "inside", line: "Finders keepers." },
 };
 export const CHOICE_IDS = Object.keys(CHOICES);
 
@@ -141,7 +150,17 @@ export const LINES = {
     donIn: "Don Zalman: \"Leave it with me. From now on, they pay rent to the right people.\"",
     donOut: "Don Zalman: \"You came to me with this? …I'll remember your face. In a good way. Mostly.\"",
     cutYes: "Fine. A little something every week. And you never saw a thing.",
-    cutNo: "Not this week. Come back when it's a new week.",
+    cutNo: "That's all there is this week. Come back next week.",
+    cutDry: "Business is slow, I've got nothing left this week. Next week.",
+    raidBusy: "Officer Pomerantz: \"Got it. We've already got one door to kick in today — tomorrow, first thing.\"",
+    claw: (n) => `Judge: "And the envelopes, young lady. ${n} coins, back to the court."`,
+    robSeen: "HEY! That's — that's OUR — POLICE!",
+    robGot: (n) => `${n} coins. They can't exactly call the cops about it. …Can they?`,
+    robLater: "Somebody on this block knows what you took.",
+    familyOut: "Don Zalman: \"You're not family. But you brought me this. I'll remember your face. In a good way. Mostly.\"",
+    twice: "Don Zalman: \"You sold this to the PAPER too? …Bold. Don't do it again.\"",
+    emptyStep: "Nothing yet. Whoever comes here hasn't been by.",
+    dayGuard: "Help you with something?",
     cutRisk: "…Did you see that car outside? That's the third time this week.",
     favourUsed: (fam) => `The ${fam}' door swings open. "In. Quick. Under the coats."`,
     warned: "Someone's been asking about you. They moved things.",
@@ -149,6 +168,16 @@ export const LINES = {
 
 /** Charges this feature adds to law's table (ctx.law.addCharge) — her side of it. */
 export const CHARGES = [
+    {
+        key: "ROBBING A ROBBER (CARTOON)", name: "ROBBING A ROBBER (CARTOON)", weight: 2, nudge: "help",
+        cop: ["You stole from… stolen goods. I need to sit down.", "Two wrongs, miss. Two. I counted."],
+        lulu: ["It wasn't THEIRS either!", "I was returning it to the economy."],
+        defense: "your honour, my client merely relocated property that was already very lost.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "The victim is a man with twelve Kumquats in a wardrobe. The other victim is the law." },
+            { who: "JUDGE", p: "judge", text: "Nobody in this room is innocent. I include the stenographer. Continue." },
+        ],
+    },
     {
         key: "ACCESSORY TO A RACKET (CARTOON)", name: "ACCESSORY TO A RACKET (CARTOON)", weight: 2, nudge: "help",
         cop: ["Your name was on the envelope, miss. In glitter pen.", "A cut every week? That's not a cut. That's a SALARY."],
@@ -188,8 +217,8 @@ export const TRAILS = {
         steps: [
             { at: "start", find: "A phone number on a drying sheet", see: "Somebody wrote a phone number on a sheet of wet money.", next: "A phone number was pencilled on one of the wet bills. A shop's number, maybe." },
             { at: "shop", when: null, find: "✋ The shop's back door", see: "A shipping label: T4½ CARGO, BAY 3.", next: "The shop that answers that number ships to JFK: T4½ CARGO, BAY 3." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Ma'am, the cargo shed is for cargo. Are you cargo?" }, find: "✋ A lunch bag on a pallet", see: "On the lunch bag, in marker: VAULT 0-0-1-8. Under the floor.", next: "Bay 3 had a lunch bag with a vault code written on it. The vault is under the floor." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex, did you hear something? Rex. REX." }, find: "✋ A hatch with a dial", see: "Pallets of it. A whole vault of Dubbel-O-Matic money. Going OUT on planes.", big: true },
+            { at: "jfk", alt: "storage", bay: 3, when: "night", guard: { who: "Officer Segal", line: "Ma'am, the cargo shed is for cargo. Are you cargo?" }, find: "✋ A lunch bag on a pallet", see: "On the lunch bag, in marker: VAULT 0-0-1-8. Under the floor.", next: "Bay 3 had a lunch bag with a vault code written on it. The vault is under the floor." },
+            { at: "jfk", alt: "shop", bay: 3, hatch: true, when: "night", guard: { who: "Officer Segal", line: "Rex, did you hear something? Rex. REX." }, find: "✋ A hatch with a dial", see: "Pallets of it. A whole vault of Dubbel-O-Matic money. Going OUT on planes.", big: true },
         ],
         big: { scene: "vault", prize: { slot: "art", id: "secrets_twenty" }, line: "The money isn't spent here. It flies." },
     },
@@ -199,7 +228,7 @@ export const TRAILS = {
             { at: "start", find: "A delivery slip", see: "A delivery slip to another house. Same street, other end.", next: "A delivery slip sends the boxes on to another house in town." },
             { at: "house", when: null, find: "✋ The same crates, the same blanket", see: "Same crates. Same blanket. And a storage unit key: UNIT 22.", next: "The second house had the same crates and a key: UNIT 22, the storage place." },
             { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …My sandwich. Somebody touched my sandwich." }, find: "✋ Unit 22's roll-up door", see: "A floor plan. Every garage on one quiet block, joined up. And a cargo bay at JFK.", next: "Unit 22 had a floor plan: one quiet block's garages all joined up — and JFK, BAY 5." },
-            { at: "jfk", when: "night", guard: { who: "Officer Segal", line: "Rex smells something. Rex smells EVERYTHING." }, find: "✋ Bay 5's clipboard", see: "THE WHOLE BLOCK. Every garage opens into the next. It's one ring with twelve front doors.", big: true },
+            { at: "jfk", alt: "shop", bay: 5, when: "night", guard: { who: "Officer Segal", line: "Rex smells something. Rex smells EVERYTHING." }, find: "✋ Bay 5's clipboard", see: "THE WHOLE BLOCK. Every garage opens into the next. It's one ring with twelve front doors.", big: true },
         ],
         big: { scene: "ring", prize: { slot: "art", id: "secrets_blanket" }, line: "Twelve front doors. One ring." },
     },
@@ -225,6 +254,9 @@ export const PRIZES = {
 export const PLACES = {
     shop: { name: "a shop's back door" },
     storage: { name: "Kvetch-N-Store self storage", units: 30 },
-    jfk: { name: "T4½ cargo shed" },
+    /** The cargo shed on JFK's landside EAST island (airport frame f 112 … 144, r 113 … 152 — the casino has the west one;
+     *  the coordinator's yes 2026-12-20: built here, reading ctx.airport.at() only). `on: false` (or `?secretsjfk=0`) moves
+     *  those steps to their `alt` places with no code change. */
+    jfk: { name: "T4½ cargo shed", on: true, f: 128, r: 132, w: 12, d: 9, h: 5.2 },
     cityhall: { name: "City Hall, after hours" },
 };

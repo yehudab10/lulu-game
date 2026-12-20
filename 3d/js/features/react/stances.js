@@ -5,6 +5,7 @@
 //   resolve(id, rec, P)    → { id, ok, score, marks }  (marks: the facts this moves, for the deed she leaves behind)
 // P = { lv(fact) → 0–3 (what THIS person knows of her), state: sober | tipsy | drunk | high, rung (power), coins }
 // opts = { only: [ids], bribe: coins (the price of an envelope here; 0/absent = no bribe offered) }
+// (ci/freedom: every stance is offered sober — "say what you really think" stays a drink's; drunk / high drops the careful ones)
 
 export const STANCES = {
     kind: { icon: "🤗", label: "Be nice about it", careful: true },
@@ -37,8 +38,10 @@ export const MARKS = {
     rank: { ok: { feared: 1 }, no: { wild: 1 } },
     truth: { ok: { wild: 1, trusted: 1 }, no: { wild: 2 } },
 };
-/** What each stance needs to be offered at all. */
+/** ci/freedom (golden rule 14): no stance is hidden for a rule she can't see — a Nobody may pull rank and anyone may lean on
+ *  someone; below these she simply does worse (SHORT: what the sum loses), and the marks say how it went (a laugh = wild). */
 export const NEEDS = { rank: 3, feared: 2 };
+export const SHORT = { rank: 2, threaten: 1 };
 
 const drunk = s => s === "drunk" || s === "high";
 const inDrink = s => s === "tipsy" || s === "drunk";
@@ -52,8 +55,6 @@ export function stances(rec, P, opts = {}) {
         const st = STANCES[id];
         if (st.careful && drunk(P.state)) continue;
         if (id === "bribe" && !(opts.bribe > 0 && (P.coins | 0) >= opts.bribe)) continue;
-        if (id === "threaten" && (P.lv("feared") | 0) < NEEDS.feared) continue;
-        if (id === "rank" && (P.rung | 0) < NEEDS.rank) continue;
         if (id === "truth" && !inDrink(P.state)) continue;
         out.push(id);
     }
@@ -70,6 +71,8 @@ export function resolve(id, rec, P) {
     if (sc.rung) s += sc.rung * Math.max(0, (P.rung | 0) - 2);
     if (sc.drunk && drunk(P.state)) s += sc.drunk;
     if (id === "lie" && P.liar) s -= 2;            // (caught lying to this one before)
+    if (id === "rank" && (P.rung | 0) < NEEDS.rank) s -= SHORT.rank;                 // ("…who?")
+    if (id === "threaten" && (P.lv("feared") | 0) < NEEDS.feared) s -= SHORT.threaten;   // (nobody's scared of her yet)
     const ok = s >= 0;
     return { id, ok, score: Math.round(s * 10) / 10, marks: Object.assign({}, MARKS[id][ok ? "ok" : "no"]) };
 }

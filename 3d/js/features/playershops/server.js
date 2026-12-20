@@ -121,10 +121,11 @@ export async function hello(S) {
 /** A shop's shelf on the relay. → { ok, shop, shelf: [{ s, g, n, p, st, so }], soldOut } | null */
 export async function view(id) { try { const r = await req(`/shops/view?id=${encodeURIComponent(wire(id))}`); SV.lastView = { id, st: r.st, j: r.j }; return r.st === 200 ? r.j : null; } catch (e) { return null; } }
 /** Buy one from spot `slot` at the price she saw. → { ok, why, g, st, p } */
-export async function buy(id, slot, p, tip = 0) {
+export async function buy(id, slot, p, tip = 0, stranger = false) {
     if (!SV.on) return { ok: false, why: "off" };
     try {
-        const r = await req("/shops/buy", { id: wire(id), slot, p, tip });
+        // (ci/freedom: stranger = she said yes to a new face's surcharge — the relay answered "new" with a `fee` before)
+        const r = await req("/shops/buy", stranger ? { id: wire(id), slot, p, tip, stranger: true } : { id: wire(id), slot, p, tip });
         SV.lastBuy = { st: r.st, j: r.j };
         return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" };
     } catch (e) { return { ok: false, why: "offline" }; }

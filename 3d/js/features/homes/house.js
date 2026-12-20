@@ -23,14 +23,15 @@ import { defineInterior, fadeObj } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPICIOUS, FIGHT, LULU_HIT, TALK, COUCH, COUCH_LINES, COUCH_EMPTY, COUCH_CAPPED,
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
-import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS } from "./stage.js";
+import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS, clearSpot } from "./stage.js";
 import { linesFor } from "./scenes.js";
 import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones } from "../interiors/clear.js";
 import { Layout, FURNISH, frameOf, rectOf, spread, LANE } from "./layout.js";
-import { whoOf } from "./who.js";
+import { whoOf, TRADES, TRADE_BUSY, TEEN_LINES } from "./who.js";
+import { dressWho } from "./dress.js";
 import { windowView } from "../interiors/dress.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
@@ -318,7 +319,10 @@ function build(rt) {
         curRoom = r;
         const list = FURNISH[r.type];
         if (list) {
-            const F = frameOf(LY, r, doorX);
+            // (the living room + the kids' room, mirrored in about half the houses — seeded: every house its own arrangement)
+            const flip = (r.type === "living" || r.type === "kids") && !home.inside && (hash(home.key + ":flip:" + r.type) & 1) === 1;
+            r.flip = flip;
+            const F = frameOf(LY, r, doorX, flip);
             for (const sp of list.filter(q => q.need).concat(list.filter(q => !q.need))) {
                 if (sp.baby && !hasBaby) continue;
                 if (sp.types && !sp.types.includes(plan.id)) continue;
@@ -364,7 +368,7 @@ function build(rt) {
             if (B) { const f = fr(B, 0.65); surf.dsouvenir = { x: f.x, z: f.z, kind: "shelf", ry: B.ry, at: { x: B.x, z: B.z } }; }
         } else if (r.type === "kids") {
             const Bk = A("BunkBed"), TB = A("ToyBox"), Dk = A("Desk");
-            onWall("Poster", cx + 1.9, 1.6);
+            onWall("Poster", cx + (r.flip ? -1.9 : 1.9), 1.6);
             if (TB) surf.toybox = { x: TB.x, z: TB.z, y: 0.55, ry: TB.ry };
             if (Bk) surf.bunk = { x: Bk.x, z: Bk.z, y: 0.62 };
             if (Dk) surf.desk = { x: Dk.x, z: Dk.z, y: 0.72, ry: Dk.ry };      // (where the desk really went)
@@ -374,8 +378,17 @@ function build(rt) {
     // ── the type's own look: its clutter (ONE merged Kit) + a few solid pieces, through the same placement pass (types.js) ──
     {
         const fitAt = (x, z, hw, hd) => { const p = LY.place({ id: "probe", w: hw * 2, d: hd * 2, at: [{ x, z }], slide: 2.0, solid: false }); if (!p) return null; LY.placed.pop(); return { x: p.x, z: p.z }; };
+        // (the back wall's taken spans — windows, pictures, posters — for the things who-lives-here hangs up)
+        const wallUsed = V.windows.map(w => ({ room: w.room, x0: w.x - 1.1, x1: w.x + 1.1, y0: 0, y1: 9 }));
+        for (const [nm, rm, dy0, dy1, half] of [["Couch", "living", 1.4, 2.1, 0.55], ["ShabbosTable", "dining", 1.45, 2.15, 0.55]]) { const p0 = V.at[rm + ":" + nm]; if (p0) wallUsed.push({ room: rm, x0: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) - half, x1: (rm === "dining" ? room("dining").cx - 1.2 : p0.x) + half, y0: dy0, y1: dy1 }); }
+        if (room("kitchen")) wallUsed.push({ room: "kitchen", x0: room("kitchen").cx - 2.8, x1: room("kitchen").cx - 2.3, y0: 0.8, y1: 2.0 });
+        if (room("kids")) { const kx = room("kids").cx + (room("kids").flip ? -1.9 : 1.9); wallUsed.push({ room: "kids", x0: kx - 0.4, x1: kx + 0.4, y0: 1.1, y1: 2.1 }); }
+        for (const pc of V.pieces || []) if (/Bookcase|Fridge|BunkBed|Swap_/.test(pc.name) && Math.abs(pc.ry || 0) < 0.1 && pc.room) wallUsed.push({ room: pc.room, x0: pc.x - 0.85, x1: pc.x + 0.85, y0: 0, y1: 2.2 });
+        V.whoPieces = [];
+        V.who = whoOf(home, plan.id);
+        const extra = ctx.enabled("homes") ? (api => { V.dressed = dressWho(Object.assign(api, { wallUsed, whoPieces: V.whoPieces }), V.who); }) : null;
         const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put, layout: LY, at: (n, rm) => V.at[(rm ? rm + ":" : "") + n] || null,
-            addCol: (id, a, b, c, d2, view, reserved) => { rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }); if (!reserved) LY.take({ id: "t_" + id, name: id, room: roomAt((a + b) / 2) }, (a + b) / 2, (c + d2) / 2, 0, { x0: a, x1: b, z0: c, z1: d2 }); } });
+            addCol: (id, a, b, c, d2, view, reserved) => { rt.cols.push({ id: /^who_/.test(id) ? id : "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }); if (!reserved) LY.take({ id: "t_" + id, name: id, room: roomAt((a + b) / 2) }, (a + b) / 2, (c + d2) / 2, 0, { x0: a, x1: b, z0: c, z1: d2 }); } }, extra);
         // (the type's clutter is ONE merged mesh that spans the house — pipes along the ceiling, moulding wall to wall — so the
         //  engine would size it as the room's shell and clip the lens to it; it's furniture: fade it, never stop at it)
         if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) { rt.own(o.geometry); o.userData.fadeOk = true; o.userData.wallLike = false; } }); rt.add(g); }
@@ -475,15 +488,31 @@ function build(rt) {
         rt.hot({ id: "res_" + id, who: id, track: true, r: K.animal ? 1.3 : 1.55, label: () => resLabel(V, res), action: r2 => useOn(r2, res) });
         return res;
     };
+    // 👪 who lives here (who.js): the grown-up with the trade dresses for it, and on an ordinary weekday is busy with it —
+    //    their own thing in hand (never on Shabbos / Yom Tov: nothing of work is in a hand then)
+    const W = V.who, wk = W && sd && !(scene && scene.w && (scene.w.shabbos || scene.w.yomtov));
+    const tradeKind = W ? ["dad", "mom", "bubbe", "zeidy"].find(k => cast.includes(k)) : null;
+    const busyT = W && TRADE_BUSY[W.trade];
     for (const kind of cast) {
         const P0 = ST.place[kind];
         const sp = P0 ? { x: P0.x, z: P0.z, ry: P0.ry, y: P0.y, path: P0.path, sit: P0.sit, sleep: P0.sleep, lie: P0.lie, prop: P0.prop, pose: P0.pose, awake: P0.awake, fast: P0.fast }
             : (spotsFor[kind] || [])[0];
         // Purim: everyone's in costume (the same costumes on every screen — the house's seed)
         const costume = sd.costumes && !KINDS[kind].animal && kind !== "baby" ? COSTUMES[(seed + kind.length * 7 + kind.charCodeAt(0)) % COSTUMES.length] : null;
-        addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || null });
+        const tradeLook = kind === tradeKind && W && TRADES[W.trade].look && (kind !== "dad" || dadLook === "dressed") ? Object.assign({}, kind === "dad" ? DAD_LOOK.dressed : {}, TRADES[W.trade].look) : null;
+        if (sp && kind === tradeKind && busyT && wk && /^(ordinary|quiet)$/.test(sd.id || "") && !sp.prop && !sp.sit && !sp.sleep && !sp.lie && R() < 0.75) sp.prop = busyT.held;
+        const res = addRes(kind, kind, sp, { name: home.names && home.names[kind] || kind, colors: (P0 && P0.colors) || costume || (home.colors && home.colors[kind]) || tradeLook || looksOf(home.key, kind, dadLook) || null });
+        if (res && kind === tradeKind && W) res.trade = W.trade;
+        if (res && W && W.teen === kind) res.teen = true;
     }
     ST.extras.forEach((e, i) => addRes(`x${i}_${e.kind}`, e.kind, e, { name: e.name || e.kind, colors: e.colors || null, extra: true }));
+    // (a last word for everyone on their feet: never inside a piece — another feature's things included (addInside), which
+    //  can stand where a scene's spot was written)
+    for (const q of V.res) {
+        if (q.sit || q.sleep || q.lie || q.y0 > 0.05) continue;
+        const o = q.p.obj.position, c = clearSpot(rt, { x: o.x, z: o.z });
+        if (Math.hypot(c.x - o.x, c.z - o.z) > 0.01) { o.x = c.x; o.z = c.z; q.home0 = { x: c.x, z: c.z }; }
+    }
     V.props = buildProps(rt, ST.props);
     if (hm.job) { try { setupJob(rt, V, hm.job, {}); } catch (e) { console.error("[homes] job", e); } }
     V.zones = ST.zones;
@@ -522,6 +551,18 @@ function build(rt) {
         const prio = h => h.id === "door" ? 9 : /^win_/.test(h.id) ? 8 : /^safe_/.test(h.id) ? 7 : /^(couch|cholent|souvenir)$/.test(h.id) ? 6 : /^(look_|task_)/.test(h.id) ? 5 : /^use_/.test(h.id) ? 3 : 2;
         const B = rt.bounds, free = (x, z) => { if (x < B.x0 + 0.05 || x > B.x1 - 0.05 || z < B.z0 + 0.05 || z > B.z1 - 0.05) return false; return !rt.cols.some(c => c.on && Math.hypot(x - clamp(x, c.x0, c.x1), z - clamp(z, c.z0, c.z1)) < 0.32); };
         V.hotStuck = spread(rt.hots.filter(h => !h.track && h.x != null).sort((a, b) => prio(a) - prio(b)), free, { reach: 2.6 });
+        // (a ✋ with nowhere of its own left — a crowded kitchen: a second window, an extra thing to grab — is left out rather
+        //  than stacked on another; she always keeps the door and at least one window)
+        const wins = () => rt.hots.filter(h => /^win_/.test(h.id)).length;
+        for (const id of V.hotStuck.slice()) {
+            const k = rt.hots.findIndex(h => h.id === id);
+            if (k < 0 || id === "door" || /^(safe_|look_|task_|sx_)/.test(id) || (/^win_/.test(id) && wins() <= 1)) continue;
+            rt.hots.splice(k, 1);
+            const it = /^grab_/.test(id) && V.items[id.slice(5)];
+            if (it) { it.obj.visible = false; it.left = true; }
+            (V.hotLeft = V.hotLeft || []).push(id);
+            V.hotStuck.splice(V.hotStuck.indexOf(id), 1);
+        }
     } catch (e) { V.spreadErr = String(e && e.stack || e); console.error("[homes] spread", e); }
     rt.extraEl.innerHTML = "";
     if (ctx.G) { V.hint = ctx.G.hint; ctx.G.hint = ""; }        // (foot's "find a car" hint doesn't belong in a living room)
@@ -578,9 +619,10 @@ function insideApi(rt, V, id, plan) {
             return obj;
         },
         /** A ✋ / look spot in front of `at` (nudged off every other ✋ at the end of the build) → the hot. */
-        look({ id: hid, at, label, r = 1.0, action, enabled } = {}) {
+        look({ id: hid, at, label, r = 1.0, action, enabled, side = 0 } = {}) {
             if (!at || !hid || typeof action !== "function") return null;
-            return rt.hot({ id: "sx_" + hid, x: at.x, z: at.z + (at.d || 0.4) / 2 + 0.45, r, label, enabled: enabled ? () => { try { return !!enabled(H); } catch (e) { return false; } } : undefined,
+            // (side: she stands that far to one side of the thing — the camera sees it past her; label may be a function)
+            return rt.hot({ id: "sx_" + hid, x: at.x + side, z: at.z + (at.d || 0.4) / 2 + 0.45, r, label, enabled: enabled ? () => { try { return !!enabled(H); } catch (e) { return false; } } : undefined,
                 action: () => { try { return action(H); } catch (e) { console.error("[homes] inside look", hid, e); } } });
         },
         bubble(text, who = "lulu") { const q = who === "lulu" ? null : V.res.find(x => x.kind === who); rt.bubble(text, q ? q.p.obj : rt.lulu.obj, 2.8); },
@@ -589,6 +631,21 @@ function insideApi(rt, V, id, plan) {
         get rt() { return rt; },
     };
     return H;
+}
+/** 👪 Every family its own looks (roadmap 71 a): seeded by the door + who — the same people on every visit and screen. */
+const LOOKS = {
+    mom: { Top: ["#7E57C2", "#26A69A", "#5C6BC0", "#8D6E63", "#EC407A", "#455A64", "#AD1457", "#00897B"], Bottom: ["#263238", "#37474F", "#4E342E", "#1A237E", "#3E2723"], Hair: ["#4E342E", "#3E2723", "#6D4C41", "#212121", "#8D6E63"] },
+    bubbe: { Top: ["#B39DDB", "#F8BBD0", "#A1887F", "#90A4AE", "#CE93D8", "#BCAAA4"], Bottom: ["#37474F", "#4E342E", "#5D4037"], Hair: ["#E0E0E0", "#BDBDBD", "#D7CCC8", "#9E9E9E"] },
+    boy: { Top: ["#81C784", "#4FC3F7", "#FFB74D", "#E57373", "#FFFFFF", "#9575CD", "#4DB6AC"], Bottom: ["#37474F", "#283593", "#212121", "#455A64"] },
+    girl: { Top: ["#F06292", "#BA68C8", "#4FC3F7", "#FFD54F", "#81C784", "#FF8A65"], Bottom: ["#283593", "#4A148C", "#37474F", "#880E4F"] },
+    dad: { Top: ["#FFFFFF", "#E3F2FD", "#F5F5F5", "#E8EAF6"] },
+};
+function looksOf(key, kind, dadLook) {
+    const L = LOOKS[kind];
+    if (!L || (kind === "dad" && dadLook !== "dressed")) return null;
+    const R = rngOf(hash(key + ":look:" + kind)), out = kind === "dad" ? Object.assign({}, DAD_LOOK.dressed) : {};
+    for (const k of Object.keys(L)) out[k] = L[k][Math.floor(R() * L[k].length)];
+    return out;
 }
 /** What a dad wears in a scene (homes_dad is modelled in a towel — the break-in classic). */
 // (ci/polish3: the "towel" look — bath time — is a long BATHROBE over pyjamas now, the same blue flip-flops: the model alone
@@ -794,7 +851,8 @@ async function chat(rt, r) {
         if (r.friendly || V.mode === "guest" || r.K.animal || r.kind === "baby") {
             const sd = V.scene && V.scene.def;
             const own = V.home.talk ? V.home.talk(r.kind, V) : null;
-            const g = own ? [own] : V.mode === "guest" && sd && sd.guest && r.K.adult && Math.random() < 0.6 ? sd.guest : (TALK[r.kind] || TALK[r.K.like] || ["..."]);
+            const mine = r.trade && TRADE_BUSY[r.trade] ? TRADE_BUSY[r.trade].talk : r.teen ? TEEN_LINES.talk : null;
+            const g = own ? [own] : V.mode === "guest" && sd && sd.guest && r.K.adult && Math.random() < 0.6 ? sd.guest : mine && Math.random() < 0.6 ? mine : (TALK[r.kind] || TALK[r.K.like] || ["..."]);
             rt.bubble(own || dressLine(r, pick(g)), r.p.obj, 3); emit("stat", { id: "homesTalks", n: 1 }); return;
         }
         // "Shhh!" — a kid makes a pact; an adult… sees her, obviously
@@ -1270,7 +1328,10 @@ function spotNow(rt, r, quiet = false) {
     if (r.lie) { r.lie = false; r.y0 = 0; r.p.obj.rotation.z = 0; }
     if (!(r.kind === "baby" || r.K.animal)) r.sit = false;
     V.spotted = true;
-    const lines = (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.kind] || (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.K.like];
+    let lines = (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.kind] || (V.recognized ? SPOTTED_AGAIN : SPOTTED)[r.K.like];
+    // (who they are colours what they shout — their trade's lines, a teenager's; half the time)
+    const own = r.trade && TRADE_BUSY[r.trade] ? TRADE_BUSY[r.trade].spotted : r.teen ? TEEN_LINES.spotted : null;
+    if (own && !V.recognized && Math.random() < 0.55) lines = own;
     if (!quiet || !r.said.spot) rt.bubble(dressLine(r, pick(lines)), r.p.obj, 2.8);
     r.said.spot = 1;
     tone(r.K.adult ? 880 : 1200, 0.25, "square", 0.08, r.K.adult ? 1300 : 1700);

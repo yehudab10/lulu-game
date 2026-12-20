@@ -58,3 +58,17 @@ footprint (+ `clear` m of floor in front) through `layout.js`; `H.add(obj, at)`;
 
 ## Sync log
 - 2026-12-20 — survey; plan; the placement service shape sent to ci/secrets.
+- 2026-12-20 — LANDING 1 (9e780c6): room to walk + the placement service. Living-room draws vs main, same door (PERF, 14
+  type × town): equal or lower (midwood bigfamily 223 → 201 calls, 51.7k → 46.9k tris).
+- 2026-12-20 — LANDING 2: who lives there, things with several uses, safes that differ. Whole-house totals vs main, same door
+  (lakewood:57:216 starter, mid-renovation electrician with a train set): 149 → 154 meshes, 50.1k → 52.4k triangles (the
+  dressing is in the type's ONE merged Kit; its solid pieces add ≤ 2 meshes). Living-room PERF: +0–5 calls, +1–3k tris.
+
+## Left (ideas, not promises)
+- (done 2026-12-20) The kitchen table: the little two-seat one now stands mid-kitchen between the counters and the lane,
+  in view; the big one only in front of the lane where the middle has no room. A ✋ with nowhere of its own left (a crowded
+  kitchen's second window, an extra grab) is left out rather than stacked (house.js › spread).
+- More solid pieces per trade (a tailor's sewing table, a mechanic's engine on newspaper) and per hobby; a second wall
+  thing for the bare new-build only when its owners are collectors.
+- Ima's house (decor) keeps its one-use things; it could take `uses` too (decor's call).
+- Safes: the cabinet's key / the book's title could also come from the door chat (safes-talk) for a third route.

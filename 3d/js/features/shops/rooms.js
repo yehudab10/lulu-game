@@ -18,7 +18,8 @@ import { ROOMS, STOCK } from "./data.js";
 import { wallet } from "../../core/save.js";
 import * as kit from "./kit.js";
 import { shelf } from "./goods.js";
-import { openCard, cardTick, cardOpen, closeCard } from "./card.js";
+import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "./card.js";
+import * as LF from "./lift.js";
 import { dressShopRoom } from "./rooms-set.js";
 
 // ── the "set": two empties (the room is built in build()) ───────────────
@@ -54,7 +55,7 @@ function openMenu(rt, R, kind, focus) {
             setTimeout(() => { if (!rt.disposed) rt.bubble(pick(R.yum), rt.lulu.obj, 2.4); if (!rt.disposed && rt.lulu.act) rt.lulu.act("eat"); }, 900);
             if (gd.def.heal) { emit("stat", { id: "shopsSnacks", n: 1 }); emit("shops:snack", { place: rt.def.id, healed }); }
         },
-        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "full") rt.bubble(pick(R.full), rt.lulu.obj, 2.4); },
+        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "full") rt.bubble(pick(R.full), rt.lulu.obj, 2.4); else if (r.why === "owes") { const t = LF.owesLine(kind); say(t, 3); cardSay(t); } },
     });
     const head = () => {
         const sp = kit.special(kind, STOCK[kind].special), gd = sp && kit.goodOf(sp.id), off = gd && kit.offer(kind, gd);
@@ -62,7 +63,13 @@ function openMenu(rt, R, kind, focus) {
     };
     return rt.runMode({
         start() {
-            openCard({ title: `${R.title}`, tiles, focus: tiles.some(t => t.id === focus) ? focus : tiles[0].id, head,
+            // (ci/freedom: 🤏 Pocket it + 💸 pay what she owes — lift.js, the room's version: he stands between her and the door)
+            const buttons = LF.buttons({ place: kind, start: gd => {
+                closeCard(true);
+                const slot = rt.data.goods && rt.data.goods.slots ? rt.data.goods.slots.find(x => x.id === gd.id) : null;
+                rt.wait(0.15).then(() => { if (!rt.disposed) LF.liftInRoom(rt, { place: kind, gd, keeper: "server", name: R.server.name, slot }); });
+            }, say: t => { say(t, 3); cardSay(t); }, refresh: () => { if (rt.data.goods) rt.data.goods.refresh(); repaint(); } });
+            openCard({ title: `${R.title}`, tiles, focus: tiles.some(t => t.id === focus) ? focus : tiles[0].id, head, buttons,
                 onFocus: id => { if (rt.data.goods) rt.data.goods.focus(id); },
                 onPoor: () => react("poor") });
         },

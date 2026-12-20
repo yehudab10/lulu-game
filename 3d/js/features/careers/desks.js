@@ -9,7 +9,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
+import { S, K, EXAMS, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
 import { DAY, L, RANKS, SWITCH } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { SAVE as UWS } from "../underworld/common.js";
@@ -197,8 +197,10 @@ async function business(rt, r, o) {
         if (lv > need.notorietyMax) { await rt.say(who, r.L.notoriety, o); return true; }
     }
     if (need.convictedDays && s.conv && t - s.conv < need.convictedDays * DAY) { await rt.say(who, r.L.convicted(Math.floor((t - s.conv) / DAY)), o); return true; }
+    if (r.refuse && r.refuse()) { await rt.say(who, r.L.refused, o); return true; }      // (the world's own no: the family after she talked — family.js)
     const ex = s.exams[r.exam || r.id];
     if (ex) return licence(rt, r, o, ex);
+    if (r.examPlay && EXAMS[r.examPlay] && EXAMS[r.examPlay].pending && EXAMS[r.examPlay].pending()) { await rt.say(who, r.examLines.courseBooked, o); try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* */ } return true; }
     if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
     // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again)
     const feeKey = (r.exam || r.id) + "Fee", paid = !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
@@ -206,6 +208,8 @@ async function business(rt, r, o) {
     if (i !== 0) return true;
     if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
+    // (a PLAYED exam — the academy's parking course: booked here, driven out there; academy.js says how it went)
+    if (r.examPlay && EXAMS[r.examPlay] && !K.force.exam) return EXAMS[r.examPlay].book(rt, r, o);
     const ok = await exam(rt, r, o);
     if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }
     s.exams[r.exam || r.id] = { at: t, ready: t + (r.licenceWait || 0) * DAY };
