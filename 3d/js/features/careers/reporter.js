@@ -29,7 +29,7 @@ export const ROW = {
         "\"KUGEL GOES MISSING; SUSPECT: BROTHER-IN-LAW.\" The follow-up: \"IT WAS THE BROTHER-IN-LAW.\"",
         "A whole page about one pigeon. The pigeon has a name. The pigeon has a column."] },
 };
-const FR = claimFront({ id: "shmooze", town: "midwood", list: "avem", label: "🗞️ THE MIDWOOD SHMOOZE", row: ROW, on: on_, role: RP });
+const FR = claimFront({ id: "shmooze", town: "midwood", list: "avem", label: "🗞️ THE MIDWOOD SHMOOZE", row: ROW, on: on_, role: RP, style: { bg: "#F5F1E6", fg: ["#1B1B1B", "#8B1A1A"] } });
 
 // her beat's stories (the engine says each picked story line) → filed at the end of a shift that did something
 on("careers:story", e => { if (e && e.role === "reporter" && e.story) NEWS.beat.push({ story: e.story, q: e.q }); });

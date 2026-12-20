@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "careers-own-signs", date: "2026-12-20", kind: "small", emoji: "🪧", title: "New signs on the street",
+        text: "The Shmooze's newsroom, the herring shop and the seminar room put up their own signs. No more FOR LEASE over the door." },
     { id: "careers-glatt-buyer", date: "2026-12-20", kind: "small", emoji: "🥒", title: "Glatt Mahal buys your crops",
         text: "Farmers, Mr. Pinter at Glatt Mahal buys your cucumbers, potatoes and apples for a little more than Yankel. Not the sunflowers." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
