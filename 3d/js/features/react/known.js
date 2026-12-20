@@ -56,6 +56,8 @@ export const TEXT = {
     drFeh: { src: "interiors/hospital.js › doctor", file: "interiors/hospital", name: "The doctor" },
     // (she was react's own until careers' reporter gave her a desk: the Midwood Shmooze's newsroom, 2026-12-16)
     kvetchman: { src: "careers/reporter.js › ROW.who (the Shmooze's newsroom)", file: "careers/reporter", name: "Yenta Kvetchman" },
+    // (react's own until careers gave him his day at the precinct — coffee, the desk, the board, rounds: 2026-12-20)
+    knish: { src: "careers/colleagues.js › CREW.police (the precinct, by the hour)", file: "careers/colleagues", name: "Officer Knish" },
 };
 
 /** Lay the existing records over the cast (once, at load) and give the walk-up figure their look. */
