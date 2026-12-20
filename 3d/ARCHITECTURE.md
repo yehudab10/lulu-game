@@ -5420,6 +5420,20 @@ behind her and at the shift's end. The beacon hides within 9 m of a staged calle
 each role's `acc` piece has a `shape` ("career_cop" / "career_nurse") registered in clothes' `ACC_SHAPES`
 (`clothes/wear.js`: name → fn(piece, kit) → { body, armR, armL } parts — the one hook careers added there).
 `careerspics` takes the pictures (`PICS_PART`, `PICS_CALLS=role:call,…`, `PICS_WIDE=1`).
+**On duty, on wheels** (stage 1b, `ci/careers-world`; `fleet.js`): a role's row may carry `vehicle` { key (a model: the rides'
+`cop` / `foot_ambulance`), vtype, from (the rank), ahead (m along the kerb from the place's door), label, line } — the cop's
+cruiser from Officer, the nurse's ambulance from Paramedic. On her shift, in its town, within 110 m of the place (or inside
+it) the car is built in the parking lane in front of it (`places/out.js › kerbAt`, slid along the kerb to a gap:
+`scene.js › kerbClear` over the town's collider grid `ctx.town.built.near`); ONE ✋ (`foot.addSpot`) → `foot.hopInto({ vtype,
+key, obj, how: "careers" })`: she drives the rides' own vehicle (siren, handling, light bar, trick). Out of it at a call, it
+is foot's parked car (back in by foot's own ✋). Never built twice a shift (`FL.taken` = the shift's seed, or it's hers:
+`foot.vehicle` / `foot.parkedCar` with its key). `ctx.careers.onDuty(vtype)` → rides/vehicles.js's cop car stands down its
+impostor checks (the suspicious real cop, the seen pull-over) and both rides' hints say "park by the call and walk up". It
+pays nothing. Golden rule 11 (b): `showMine("career_cruiser" / "career_amb")` — the waiting or parked car on her update
+(`fleet.shown(vtype)`); the one she drives is her ride. While she DRIVES in her shift's town the call's scene is built and
+ticked from the car (`scene.js`: the caller is out front before she pulls up; the lost boy rides along hidden). The traffic
+stop's car stands at a MEASURED kerb (`scene.js › kerb`: the street's parking lane at the house, heading with the traffic on
+that side, in a gap; the driver on the walk at `park + 1.45` m; she walks up behind him). Test `careersworld` (+ `--shots`).
 **The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
 name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
 beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage

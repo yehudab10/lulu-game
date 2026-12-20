@@ -27,6 +27,8 @@ export default {
         { id: "rn_kit", slot: "acc", shape: "career_nurse", color: "#E53935", name: "Stethoscope and the bag", icon: "🩺", line: "The red bag. Bandages, a thermometer and somebody's rugelach." },
     ],
     strikes: { seen: 1, convicted: 2 },
+    // the ambulance (fleet.js, stage 1b; roadmap 54): waiting out front of the hospital when a Paramedic clocks in
+    vehicle: { key: "foot_ambulance", vtype: "ambulance", from: 4, ahead: 7, label: "🚑 TAKE THE AMBULANCE", line: "Siren check. Wee-oo. Okay, it works." },
     players: { look: false, light: ["help"], heavy: [] },
 
     L: {
