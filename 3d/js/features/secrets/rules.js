@@ -91,15 +91,18 @@ export function note(S, row) { S.notes.push(row); if (S.notes.length > TUNE.note
 
 /** Which choices she has for a record now (in this order). `ctx` facts: { door (at their door), mafia, da (a DA-side
  *  lawyer), adult, raidToday }. Never a choice that's already been made where it can only happen once. */
+// (golden rule 14: nothing here is hidden by a rule she can't see — what stops her is a person, a price or what follows.
+//  A choice leaves the list only when it has HAPPENED: she told them, she reported it, the house was raided.)
 export function choicesFor(r, c = {}) {
     if (!r || r.raided) return [];
     const out = [];
     if (c.door && !r.told) out.push("tell");
-    if (!r.reported && !r.da && !c.raidToday) out.push("report");
+    if (!r.reported && !r.da) out.push("report");
     if (!r.tipped) out.push("reporter");
-    if (!r.reported && !r.da && !r.family && c.da) out.push("da");
-    if (!r.family && !r.reported && c.mafia) out.push("family");
+    if (!r.reported && !r.da) out.push("da");
+    if (!r.family) out.push("family");
     if (c.door && r.told && !r.reported && (!FINDS[r.kind].adult || c.adult)) out.push("cut");
+    if (c.inside && FINDS[r.kind].stash && !r.robbed) out.push("rob");
     out.push("nothing");
     return out.filter(k => CHOICES[k]);
 }
@@ -135,14 +138,27 @@ export function cut(S, key, d) {
     if (!r || !r.told || r.raided) return { coins: 0, why: "no" };
     const wk = weekKey(d);
     if (S.cut.week !== wk) S.cut = { week: wk, coins: 0 };
-    if (r.cutWeek === wk) return { coins: 0, why: "week" };
+    if (r.cutWeek === wk) return { coins: 0, why: "week" };          // (the keeper: "that's all there is this week")
     const left = TUNE.cutWeek - S.cut.coins;
-    if (left <= 0) return { coins: 0, why: "cap" };
+    if (left <= 0) return { coins: 0, why: "cap" };                  // (business is slow everywhere she's in on)
     const [a, b] = TUNE.cut;
     const n = Math.min(left, a + Math.floor(h01(`cut:${key}:${wk}`) * (b - a + 1)));
-    S.cut.coins += n; r.cuts++; r.risk++; r.cutWeek = wk; r.choice = "cut";
-    if (r.risk >= TUNE.riskMax) r.exposed = true;
+    S.cut.coins += n; r.cuts++; r.risk++; r.cutWeek = wk; r.choice = "cut"; r.took = (r.took | 0) + n;
+    // the gamble: her name on an envelope — the chance grows with every cut from this household (seeded: no re-roll)
+    const p = TUNE.catch[Math.min(r.cuts - 1, TUNE.catch.length - 1)];
+    if (!r.exposed && h01(`catch:${key}:${wk}`) < p) r.exposed = true;
     return { coins: n, why: "ok", risk: r.risk, exposed: !!r.exposed };
+}
+/** What the court takes back when the raid carries her name (clawX × what she took from that household). */
+export const clawback = r => (r && r.exposed ? Math.round((r.took | 0) * TUNE.clawX) : 0);
+/** She helps herself to the stash (inside, after the reveal): → { coins, seen } — once per find; the ring remembers. */
+export function rob(S, key, o = {}) {
+    const r = S.seen[key];
+    if (!r || r.robbed || r.raided || !FINDS[r.kind].stash) return { coins: 0 };
+    const [a, b] = TUNE.rob;
+    const n = a + Math.floor(h01(`rob:${key}`) * (b - a + 1));
+    r.robbed = true; r.ringKnows = true; r.choice = r.choice || "rob";
+    return { coins: n, seen: !!o.seen };
 }
 
 // ── trails ───────────────────────────────────────────────────────────────

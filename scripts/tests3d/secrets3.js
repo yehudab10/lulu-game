@@ -63,6 +63,18 @@ module.exports = {
       t.check(`${kind}: a record — she sneaked in`, rec.sneaked === true, JSON.stringify({ rec, mode: await g(`${C}.V.mode`) }));
       t.check(`${kind}: a 📱 note (+ where a thread points)`, (await g(`ctx.secrets.notes().length`)) === n0 + (kind === "crates" ? 2 : 1));
       t.check(`${kind}: the cover moved (open)`, await g(`${D}.house.cur && ${D}.house.cur.t >= 1`));
+      // golden rule 14 / 5: a stash she can help herself to (once; seen = a charge; the ring remembers)
+      if (["fence", "ledger", "payroll"].includes(kind)) {
+        const lb = await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => q.id === "sx_tell"); return h && (!h.enabled || h.enabled(r)) ? (typeof h.label === "function" ? h.label(r) : h.label) : null; })()`);
+        t.check(`${kind}: after the reveal the ✋ offers the stash (${lb})`, /Take/.test(lb || ""));
+        const c0 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+        await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => q.id === "sx_tell"); h.action(r); return true; })()`);
+        await t.frames(10);
+        const c1 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+        const rr = await g(`Object.values(ctx.secrets.seen()).find(r => r.kind === ${JSON.stringify(kind)})`);
+        t.check(`${kind}: help yourself → +${c1 - c0} once, the ring knows`, c1 - c0 >= 30 && c1 - c0 <= 60 && rr.robbed && rr.ringKnows);
+        t.check(`${kind}: …and the ✋ is gone`, await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => q.id === "sx_tell"); return !h || (h.enabled && !h.enabled(r)); })()`));
+      }
       // the picture: her + the find (the room's own use-shot)
       await t.frames(10); await t.shot(`find-${kind}`);
       await g(`(() => { const c = ${C}; if (c) { c.V.exit = "door"; c.rt.leave(); } return true; })()`);

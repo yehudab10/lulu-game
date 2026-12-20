@@ -136,7 +136,12 @@ export function dress(P, api) {
         // (she stands in front of it and a little to one side, so the camera sees the thing past her, not her back)
         const ry = sp.ry || 0, out = fp.d / 2 + 0.6, side = fp.w / 2 + 0.25;
         const front = { x: sp.x + Math.sin(ry) * out + Math.cos(ry) * side, z: sp.z + Math.cos(ry) * out - Math.sin(ry) * side };
-        const look = { id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) };
+        // (one ✋: the tell → the reveal; then, where there's a stash, "help yourself" — golden rule 14: the crooked way is there)
+        const robbed = () => { const r = api.rec && api.rec(f.key); return !!(r && r.robbed); };
+        const look = { id: "secret_tell", x: front.x, z: front.z, r: TUNE.near,
+            label: () => (!C.revealed ? `${F.tellLine} · ${F.look}` : `💰 Take ${F.stash}`),
+            enabled: () => !C.revealed || (!!F.stash && C.t >= 1 && !robbed()),
+            action: () => (!C.revealed ? reveal(C, api) : take(C, api)) };
         // (homes' look() puts the ✋ at.d / 2 + 0.45 m along +z from `at`: hand it the point that lands exactly on `front`)
         if (H && H.look) H.look({ id: "tell", at: { x: front.x, z: front.z - 0.65, d: 0.4 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action });
         else rt.hot(look);
@@ -163,6 +168,18 @@ function reveal(C, api) {
         if (C.f.thread && TRAILS[C.f.thread]) setTimeout(() => { if (!rt || !rt.disposed) say(TRAILS[C.f.thread].steps[0].see, rt ? rt.lulu.obj : null, 3.6); }, 3600);
     }, 900);
     HV.log.push({ ev: "reveal", kind: C.f.kind, sneaked });
+}
+/** She helps herself to the stash (once a find): seen by anyone → they yell + it's a charge; either way the ring knows. */
+function take(C, api) {
+    const seen = !!((C.P.H && C.P.H.seen && C.P.H.seen()) || (C.V && C.V.spotted));
+    const res = api.choose(C.f.key, "rob", { inside: true, seen });
+    if (!res || !res.ok) return;
+    A.sfxCloseCall(9);
+    try { if (C.P.H && C.P.H.noise) C.P.H.noise(2.2); } catch (e) { /* homes */ }
+    const say = (text, at) => { try { if (C.rt && C.rt.bubble) C.rt.bubble(text, at, 2.8); } catch (e) { /* room */ } };
+    if (seen) { const q = C.V && C.V.res && C.V.res.find(r => /^(dad|mom|bubbe|zeidy)$/.test(r.kind)); say(res.line, q ? q.p.obj : C.rt.lulu.obj); }
+    else say(res.line, C.rt.lulu.obj);
+    HV.log.push({ ev: "rob", kind: C.f.kind, seen });
 }
 /** Each frame while she's in a house with a find: the reveal's motion + the keeper. */
 export function tick(dt) {

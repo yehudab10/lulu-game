@@ -27,9 +27,16 @@ export const TUNE = {
     look: 1.1,           // s: hold ✋ to look closer (a ring fills)
     keeperR: 3.2,        // m: within this of the find, the keeper drifts over + the "?" fills faster
     keeperX: 2.0,        // × how fast the keeper's "?" fills near it
-    cutWeek: 60,         // coins: every cut from every secret together, a REAL week (Sunday to Sunday)
+    // THE CUT — golden rule 5 › Corruption may pay (the owner 2026-12-20: "Even for some coins corruption is fine"): a GAMBLE,
+    // never a faucet. An honest hour of play earns ~150–250; a cut is pocket money. Each week's take from one household is
+    // a seeded roll: the chance her name gets onto an envelope grows with every cut (catch[i] after the i-th); when it does,
+    // the next raid at that door carries HER name and the court takes back clawX × everything she took from it.
+    cutWeek: 60,         // coins: every cut from every secret together, a REAL week — "that's all there is this week" (a person says it)
     cut: [8, 14],        // one cut, a range (seeded by the find + the week)
-    riskMax: 3,          // cuts taken from ONE find before its raid has HER name on it too
+    catch: [0.12, 0.22, 0.34, 0.48, 0.62],    // the chance the i-th cut from one household gets her name written down
+    clawX: 2,            // the court takes back this × what she took from that household
+    riskMax: 99,         // (kept for old saves: exposure is the roll above now)
+    rob: [30, 60],       // coins in a stash she helps herself to — ONCE per find; the ring remembers (a grudge, the household)
     raidDays: 1,         // played days from her report to the raid
     raidSec: 70,         // s: the raid at the door, seen from the street
     stepWait: 1,         // real days at least between one trail step and the next
@@ -60,7 +67,7 @@ export const FINDS = {
         see: "Twelve Kumquats. Still in the plastic. Nobody needs twelve Kumquats.",
         keeper: ["That room's a mess. Don't go in there.", "The back room? Storage. Boring storage."],
         door: { line: "You saw the back room. …People sell me things. I don't ask. Rent went up, nu?", favour: "If the cops are ever on your heels, our back door is open. Once." },
-        kit: "fence", note: "A back room full of boxed phones and car stereos. Price tags in marker.",
+        stash: "the cash box under the shelf", kit: "fence", note: "A back room full of boxed phones and car stereos. Price tags in marker.",
     },
     press: {
         name: "a press printing money", emoji: "💵", types: ["basement", "twofamily"], room: ["living", "kitchen", "dining"],
@@ -76,7 +83,7 @@ export const FINDS = {
         see: "The Feldmans. The Rosens… Half the block owes this house.",
         keeper: ["That drawer's private. Like a diary.", "Leave the desk. Please."],
         door: { line: "You read my book. …Nobody else lends to them. I lend. I collect. Somebody has to.", favour: "Your name's not in the book. And if you need a door to duck behind, mine's open. Once." },
-        kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
+        stash: "this week's collection tin", kit: "ledger", note: "A ledger in a locked drawer: the neighbours' names, what they owe, a red pen.", names: true,
     },
     lab: {
         name: "a basement Zoom lab", emoji: "💊", types: ["basement"], room: ["kitchen", "living"], adult: true,
@@ -100,7 +107,7 @@ export const FINDS = {
         see: "Envelopes. For an inspector, a cop… and a judge.",
         keeper: ["My good shoes. Don't scuff them.", "Shoes. Just shoes."],
         door: { line: "You saw the envelopes. …Permits don't happen by themselves on this block. I make them happen.", favour: "One phone call, if you ever need the heat off you. Once." },
-        kit: "payroll", note: "A shoe box of envelopes: INSP. P · OFC. K · 2B. A calendar of Tuesdays.",
+        stash: "the fattest envelope", kit: "payroll", note: "A shoe box of envelopes: INSP. P · OFC. K · 2B. A calendar of Tuesdays.",
     },
     crates: {
         name: "crates that skipped customs", emoji: "🧺", types: ["twofamily", "classic", "bigfamily"], room: ["hall", "porch", "living", "dining"],
@@ -126,6 +133,7 @@ export const CHOICES = {
     da: { label: "⚖️ Take it to the DA", line: "I have something for the DA's office." },
     family: { label: "🐟 Bring it to the family", line: "Don Zalman would want to know about this." },
     cut: { label: "🤝 Ask for a cut", where: "door", adultIf: ["lab"], line: "Or… I could keep quiet for a little something. Every week." },
+    rob: { label: "💰 Help yourself", where: "inside", line: "Finders keepers." },
 };
 export const CHOICE_IDS = Object.keys(CHOICES);
 
@@ -142,7 +150,17 @@ export const LINES = {
     donIn: "Don Zalman: \"Leave it with me. From now on, they pay rent to the right people.\"",
     donOut: "Don Zalman: \"You came to me with this? …I'll remember your face. In a good way. Mostly.\"",
     cutYes: "Fine. A little something every week. And you never saw a thing.",
-    cutNo: "Not this week. Come back when it's a new week.",
+    cutNo: "That's all there is this week. Come back next week.",
+    cutDry: "Business is slow, I've got nothing left this week. Next week.",
+    raidBusy: "Officer Pomerantz: \"Got it. We've already got one door to kick in today — tomorrow, first thing.\"",
+    claw: (n) => `Judge: "And the envelopes, young lady. ${n} coins, back to the court."`,
+    robSeen: "HEY! That's — that's OUR — POLICE!",
+    robGot: (n) => `${n} coins. They can't exactly call the cops about it. …Can they?`,
+    robLater: "Somebody on this block knows what you took.",
+    familyOut: "Don Zalman: \"You're not family. But you brought me this. I'll remember your face. In a good way. Mostly.\"",
+    twice: "Don Zalman: \"You sold this to the PAPER too? …Bold. Don't do it again.\"",
+    emptyStep: "Nothing yet. Whoever comes here hasn't been by.",
+    dayGuard: "Help you with something?",
     cutRisk: "…Did you see that car outside? That's the third time this week.",
     favourUsed: (fam) => `The ${fam}' door swings open. "In. Quick. Under the coats."`,
     warned: "Someone's been asking about you. They moved things.",
@@ -150,6 +168,16 @@ export const LINES = {
 
 /** Charges this feature adds to law's table (ctx.law.addCharge) — her side of it. */
 export const CHARGES = [
+    {
+        key: "ROBBING A ROBBER (CARTOON)", name: "ROBBING A ROBBER (CARTOON)", weight: 2, nudge: "help",
+        cop: ["You stole from… stolen goods. I need to sit down.", "Two wrongs, miss. Two. I counted."],
+        lulu: ["It wasn't THEIRS either!", "I was returning it to the economy."],
+        defense: "your honour, my client merely relocated property that was already very lost.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "The victim is a man with twelve Kumquats in a wardrobe. The other victim is the law." },
+            { who: "JUDGE", p: "judge", text: "Nobody in this room is innocent. I include the stenographer. Continue." },
+        ],
+    },
     {
         key: "ACCESSORY TO A RACKET (CARTOON)", name: "ACCESSORY TO A RACKET (CARTOON)", weight: 2, nudge: "help",
         cop: ["Your name was on the envelope, miss. In glitter pen.", "A cut every week? That's not a cut. That's a SALARY."],

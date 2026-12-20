@@ -44,6 +44,9 @@ module.exports = {
       return p;
     };
     const here = () => g(`!!${D}.PL.cur`);
+    /** (golden rule 14) the place stands, but there's nothing there yet: an empty hook, a bare pallet */
+    const bare = () => g(`!!${D}.PL.cur && ${D}.PL.cur.empty === true`);
+    const ready = () => g(`!!${D}.PL.cur && !${D}.PL.cur.empty`);
     /** A picture of the live step's set from the street (the renderer's camera, aimed). */
     const shotAt = async (name, back = 8, side = 2.5, up = 3.2) => {
       await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__scWrap) { const o = r.render.bind(r); window.__scWrap = true; r.render = (s, c) => { const V = window.__scAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } const p = __lulu3d.ctx.secrets.debug.PL.cur.p; window.__scAt = [p.x + p.nx * ${back} + p.ux * ${side}, ${up}, p.z + p.nz * ${back} + p.uz * ${side}, p.x + p.nx * 0.5, 1.2, p.z + p.nz * 0.5]; return true; })()`);
@@ -56,10 +59,15 @@ module.exports = {
     // ── WAIT: the same real day, nothing stands at the place ──
     const p1 = await goTo(1);
     t.check("step 1 has a place (a shop's door in Midwood)", !!p1 && p1.what === "shop", JSON.stringify(p1));
-    t.check("…not the same real day", !(await here()));
+    await t.frames(20);
+    t.check("the same real day: the place is there, but nothing's come yet (rule 14: no invisible wait)", await bare());
     // ── SHOP: the next day, at night ──
     await setDay("2026-12-21"); await t.frames(40);
-    t.check("the next night: the step stands there", await here());
+    t.check("the next night: the bag is on its hook", await ready());
+    // by day the shop is open: someone stands at the door looking out (a wider light) — she'd be seen, not refused
+    await g(`(ctx.atmos.debug.time("noon"), true)`); await t.frames(40);
+    t.check("by day: someone minds the door (rule 14: a person, not a hidden rule)", await g(`!!${D}.PL.cur && ${D}.PL.cur.day === true && !!${D}.PL.cur.guard`));
+    await g(`(ctx.atmos.debug.time("night"), true)`); await t.frames(40);
     await shotAt("secrets-shop-bag", 5, 2.5, 2.2);
     const n0 = await notes();
     await g(`(() => { const sp = ${D}.PL.cur; return sp ? (ctx.secrets.debug.found("shark", 1), true) : false; })()`);
@@ -79,11 +87,12 @@ module.exports = {
     for (let i = 0; i < 40 && !(await g(`!${D}.PL.cur || ${D}.PL.cur.done`)); i++) { await g(`(window.__inLight(), true)`); await t.frames(6); }
     t.check("in his light → seen", await g(`ctx.secrets.trails().shark.warned === true && ctx.secrets.trails().shark.step === 2`));
     await t.frames(30);
-    t.check("…the place is shut for today", !(await here()));
+    t.check("…what she came for is gone for today (moved)", await bare());
     await setDay("2026-12-23"); await t.frames(40);
-    t.check("warned: one more day (not the next day)", !(await here()));
+    t.check("warned: one more day (not the next day)", await bare());
+    await goTo(2, 7.5);                     // (out of his light, across the walk)
     await setDay("2026-12-24"); await t.frames(40);
-    t.check("two days later it stands again", await here());
+    t.check("two days later it's back", await ready());
     await g(`ctx.secrets.debug.found("shark", 2)`);
     t.check("found, out of his light", (await g(`ctx.secrets.trails().shark.step`)) === 3);
 

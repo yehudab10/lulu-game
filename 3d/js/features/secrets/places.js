@@ -10,7 +10,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { ensureModels, models } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as A from "../../audio.js";
-import { TRAILS, PLACES } from "./data.js";
+import { TRAILS, PLACES, LINES } from "./data.js";
 
 // (the JFK sub-switch: ?secretsjfk=0 → the steps there go to their `alt` place)
 { const q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("secretsjfk") : null; if (q === "0") PLACES.jfk.on = false; if (q === "1") PLACES.jfk.on = true; }
@@ -96,15 +96,15 @@ function sign(lines, bg, w = 512, h = 128) {
 }
 /** The set for a step, in the place's own frame (+z out from the wall, +x along it): a few boxes and one painted sign
  *  (≤ 6 materials), built when she comes near, dropped when she leaves. Flush on the facade, never on the walk. */
-function buildSet(p, st) {
+function buildSet(p, st, empty = false) {
     const g = new THREE.Group();
     const mat = c => new THREE.MeshLambertMaterial({ color: c });
     const M = { dark: mat("#4E342E"), metal: mat("#B0BEC5"), slat: mat("#78909C"), bag: mat("#D7B57A"), paper: mat("#ECEFF1"), glow: new THREE.MeshBasicMaterial({ color: "#FFE9A8" }) };
     const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
     const board = (tex, w, h, x, y, z) => { const m = new THREE.MeshBasicMaterial({ map: tex }); M["s" + Object.keys(M).length] = m; const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); g.add(o); return o; };
     if (p.what === "shop") {               // by the shop's door: a hook on the wall, a canvas cash bag on it, an empty crate under it
-        box(0.05, 0.05, 0.16, M.metal, 0, 1.62, 0.08); box(0.34, 0.44, 0.16, M.bag, 0, 1.32, 0.12);
-        box(0.18, 0.1, 0.17, M.paper, 0, 1.12, 0.2);              // (the tag)
+        box(0.05, 0.05, 0.16, M.metal, 0, 1.62, 0.08);
+        if (!empty) { box(0.34, 0.44, 0.16, M.bag, 0, 1.32, 0.12); box(0.18, 0.1, 0.17, M.paper, 0, 1.12, 0.2); }      // (the bag + its tag — not yet, when it's too soon)
         box(0.55, 0.4, 0.4, M.dark, 0.15, 0.2, 0.22);
     } else if (p.what === "storage") {     // the front is a self-storage office now: a roll-up door over the shop door + its sign
         box(2.3, 2.5, 0.08, M.metal, 0, 1.25, 0.04);
@@ -125,7 +125,7 @@ function buildSet(p, st) {
         for (const [x, z] of [[-1.2, -2.5], [1.1, -3.2], [-0.4, -5.6], [2.6, -6.4]]) { box(1.2, 0.14, 1.0, M.bag, x, 0.07, z); box(1.1, 0.9, 0.9, M.dark, x, 0.6, z); }
         board(sign([["T4½ CARGO", 50, "#FFFFFF"], [`BAY ${p.bay} · AUTHORISED ONLY`, 22, "#FFE082"]], "#1A237E"), 4.6, 1.1, 0, Hh - 0.75, 0.14);
         if (p.hatch) { box(1.0, 0.05, 1.0, M.metal, 0, 0.05, -1.4); box(0.3, 0.06, 0.3, M.glow, 0, 0.09, -1.4); }
-        else box(0.3, 0.2, 0.2, M.paper, -1.2, 1.15, -2.2);       // (the lunch bag / the clipboard on the pallet)
+        else if (!empty) box(0.3, 0.2, 0.2, M.paper, -1.2, 1.15, -2.2);       // (the lunch bag / the clipboard on the pallet)
     } else if (p.what === "cityhall") {    // a lit office window at the side, its filing drawer pulled out on the sill
         box(1.3, 1.0, 0.05, M.glow, 0, 1.5, 0.03); box(1.42, 0.08, 0.2, M.paper, 0, 0.98, 0.1);
         box(0.5, 0.2, 0.42, M.metal, 0.2, 1.12, 0.22);
@@ -138,9 +138,9 @@ function buildSet(p, st) {
     return { g, dispose() { g.parent && g.parent.remove(g); g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); Object.values(M).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } };
 }
 /** The flashlight cone on the ground (a flat translucent sector). */
-function makeCone() {
+function makeCone(k = 1) {
     const sh = new THREE.Shape(); sh.moveTo(0, 0);
-    for (let i = 0; i <= 12; i++) { const a = -GUARD.half + (2 * GUARD.half) * i / 12; sh.lineTo(Math.sin(a) * GUARD.len, Math.cos(a) * GUARD.len); }
+    for (let i = 0; i <= 12; i++) { const a = -GUARD.half * k + (2 * GUARD.half * k) * i / 12; sh.lineTo(Math.sin(a) * GUARD.len * k, Math.cos(a) * GUARD.len * k); }
     sh.lineTo(0, 0);
     const geo = new THREE.ShapeGeometry(sh); geo.rotateX(Math.PI / 2);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#FFF59D", transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }));
@@ -156,24 +156,26 @@ export function tick(dt, api) {
         for (const [t, T] of Object.entries(S.trails)) {
             if (T.done) continue;
             const k = T.step, st = TRAILS[t].steps[k];
-            if (!st || R.stepOpen(T, k, api.today()) !== "ok") continue;
-            if (st.when === "night" && !night()) continue;
+            // (golden rule 14: the place is ALWAYS there. Too soon → nothing's come yet (an empty hook, a bare pallet);
+            //  a night step by day → someone's at the door, looking out, and sees everything)
+            const open = st ? R.stepOpen(T, k, api.today()) : "no";
+            if (!st || (open !== "ok" && open !== "wait")) continue;
             const p = placeOf(S, t, k);
-            if (p && Math.hypot(p.x - Vw.x, p.z - Vw.z) < (p.far || 90)) { want = { t, k, st, p }; break; }
+            if (p && Math.hypot(p.x - Vw.x, p.z - Vw.z) < (p.far || 90)) { want = { t, k, st, p, empty: open === "wait", day: st.when === "night" && !night() }; break; }
         }
     }
     const cur = PL.cur;
-    if (cur && (!want || want.t !== cur.t || want.k !== cur.k)) drop();
+    if (cur && (!want || want.t !== cur.t || want.k !== cur.k || want.empty !== cur.empty || want.day !== cur.day)) drop();
     if (!want) return;
     if (!PL.cur) open(want);
     const C = PL.cur;
     if (C.guard && C.guard.p && P) runGuard(C, dt, P, api);
 }
 function open(w) {
-    const C = PL.cur = Object.assign({ set: buildSet(w.p, w.st), guard: null, meter: 0, done: false }, w);
+    const C = PL.cur = Object.assign({ set: buildSet(w.p, w.st, w.empty), guard: null, meter: 0, done: false }, w);
     if (w.p.what === "jfk") try { C.cols = shedCols(w.p); } catch (e) { console.warn("[secrets] shed cols", e); }
-    if (w.st.guard) {
-        const G = C.guard = { p: null, cone: makeCone(), u: 0, dir: 1, said: false, line: w.st.guard.line };
+    if (w.st.guard || w.day) {
+        const G = C.guard = { p: null, cone: makeCone(w.day ? 1.5 : 1), u: 0, dir: 1, said: false, still: !!w.day, line: w.day ? LINES.dayGuard : w.st.guard.line };
         ctx.scene.add(G.cone);
         ensureModels(["npcMan"]).then(() => {
             if (PL.cur !== C) return;
@@ -210,17 +212,18 @@ export function drop() {
 /** The guard paces along the front (± pace/2), turning back at the ends; the cone points where he walks. */
 function runGuard(C, dt, P, api) {
     const G = C.guard, p = C.p;
-    G.u += G.dir * GUARD.speed * dt;
-    if (Math.abs(G.u) > GUARD.pace / 2) { G.u = Math.sign(G.u) * GUARD.pace / 2; G.dir *= -1; }
-    const gx = p.x + p.nx * 2.2 + p.ux * G.u, gz = p.z + p.nz * 2.2 + p.uz * G.u;
-    const yaw = Math.atan2(p.ux * G.dir, p.uz * G.dir);
+    if (!G.still) { G.u += G.dir * GUARD.speed * dt; if (Math.abs(G.u) > GUARD.pace / 2) { G.u = Math.sign(G.u) * GUARD.pace / 2; G.dir *= -1; } }
+    const gx = p.x + p.nx * (G.still ? 0.9 : 2.2) + p.ux * (G.still ? 1.6 : G.u), gz = p.z + p.nz * (G.still ? 0.9 : 2.2) + p.uz * (G.still ? 1.6 : G.u);
+    // (by day: the one minding the place stands at the door and looks out at the street; at night the guard paces)
+    const yaw = G.still ? Math.atan2(p.nx, p.nz) : Math.atan2(p.ux * G.dir, p.uz * G.dir);
+    const K = G.still ? 1.5 : 1;
     const y = p.y || 0;
     G.p.obj.position.set(gx, y, gz); G.p.obj.rotation.y = yaw;
     G.cone.position.set(gx, y + 0.04, gz); G.cone.rotation.y = yaw;
     // in the light? (inside the sector)
     const dx = P.x - gx, dz = P.z - gz, d = Math.hypot(dx, dz);
     let a = Math.atan2(dx, dz) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a));
-    const lit = d < GUARD.len && Math.abs(a) < GUARD.half;
+    const lit = d < GUARD.len * K && Math.abs(a) < GUARD.half * K;
     C.meter = Math.max(0, Math.min(1, C.meter + (lit ? GUARD.fill : -GUARD.drain) * dt));
     G.cone.material.color.set(C.meter > 0.5 ? "#FF8A65" : "#FFF59D");
     if (C.meter >= 1 && !C.done) {
@@ -237,10 +240,11 @@ export function spot(api) {
     return {
         r: 1.8, short: "LOOK",
         pos() { const C = PL.cur; if (!C || C.done) return null; const o = C.p.what === "jfk" ? (C.p.hatch ? -0.5 : -1.3) : 0.9, sx = C.p.what === "jfk" && !C.p.hatch ? -1.2 : 0; return { x: C.p.x + C.p.nx * o + C.p.ux * sx, z: C.p.z + C.p.nz * o + C.p.uz * sx }; },
-        label() { const C = PL.cur; return C && !C.done ? C.st.find : null; },
+        label() { const C = PL.cur; return C && !C.done ? (C.empty ? "✋ Look around" : C.st.find) : null; },
         act() {
             const C = PL.cur;
             if (!C || C.done) return;
+            if (C.empty) { C.done = true; try { ctx.foot.say(ctx.foot.obj, LINES.emptyStep, 2.6); } catch (e) { /* foot */ } return; }
             if (C.meter > 0.35) { C.meter = 1; return; }     // (reaching for it in the light: he sees her)
             C.done = true;
             api.found(C.t, C.k);

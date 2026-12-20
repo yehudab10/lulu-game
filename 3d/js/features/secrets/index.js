@@ -99,16 +99,17 @@ const phoneText = (from, emoji, msg) => { try { if (ctx.phone && ctx.phone.text)
 const raidToday = () => S.lastRaid === today() || Object.values(S.seen).some(r => r.reported && !r.raided && r.raidDay === today());
 
 /** The choices she has for record `key` right now (`door`: she's at their door). */
-export function choicesFor(key, door = false) {
+export function choicesFor(key, door = false, inside = false) {
     const r = S.seen[key];
-    return R.choicesFor(r, { door, mafia: inFamily(), da: true, adult: adult(), raidToday: raidToday() });
+    return R.choicesFor(r, { door, inside, mafia: inFamily(), da: true, adult: adult() });
 }
+const ACCESSORY = "ACCESSORY TO A RACKET (CARTOON)", ROBBER = "ROBBING A ROBBER (CARTOON)";
 
 /** Make choice `ch` for record `key`. → { ok, line } (the line is what the world says back). */
 export function choose(key, ch, o = {}) {
     const r = S.seen[key];
     if (!r || !live()) return { ok: false };
-    if (!choicesFor(key, !!o.door).includes(ch)) return { ok: false, line: "" };
+    if (!choicesFor(key, !!o.door, !!o.inside).includes(ch)) return { ok: false, line: "" };
     const fam = famOf(r.fam), F = FINDS[r.kind];
     let line = CHOICES[ch].line, ok = true;
     if (ch === "nothing") { r.choice = r.choice || "nothing"; }
@@ -119,8 +120,9 @@ export function choose(key, ch, o = {}) {
         warnTrail(r);
     } else if (ch === "report" || ch === "da") {
         // (anyone can bring it to the DA's office; a DA-side lawyer makes it her own case: service points)
+        const busy = raidToday();
         R.report(S, key, today(), ch === "da" ? "da" : "precinct");
-        line = ch === "da" ? LINES.daYes : line;
+        line = ch === "da" ? LINES.daYes : busy ? LINES.raidBusy : line;
         react("secretsReported", { trusted: 1 }, ["pomerantz"], ch === "da" ? "hall" : "law");
         if (ch === "da" && daSide()) try { careers().addSp("lawyer", 6); } catch (e) { /* careers */ }
         warnTrail(r);
@@ -132,13 +134,24 @@ export function choose(key, ch, o = {}) {
         emit("secrets:tip", { key, kind: r.kind, fam: r.fam });
     } else if (ch === "family") {
         r.family = true; r.choice = "family";
-        line = LINES.donIn;
+        // (not family? the Don still listens — what follows is his to decide; sold to the paper too? he notices)
+        line = r.tipped ? LINES.twice : inFamily() ? LINES.donIn : LINES.familyOut;
         react("secretsFamily", { crooked: 1, feared: 1 }, [], "street");
     } else if (ch === "cut") {
         const c = R.cut(S, key, now());
         if (c.coins > 0) { wallet.add(c.coins); emit("stat", { id: "secretsCut", n: c.coins }); line = c.exposed ? LINES.cutRisk : LINES.cutYes; react("secretsCut", { crooked: 1 }, [], "street"); }
-        else { line = LINES.cutNo; ok = false; }
+        else { line = c.why === "cap" ? LINES.cutDry : LINES.cutNo; ok = false; }      // (the keeper says it, never a silent no)
         if (c.exposed && !r.reported) { r.reported = true; r.raidDay = today(); r.her = true; }        // (her name is on an envelope now)
+    } else if (ch === "rob") {
+        // (inside, after the reveal: she helps herself — once a find; seen doing it = a charge; the ring remembers either way)
+        const res = R.rob(S, key, { seen: !!o.seen });
+        if (res.coins > 0) {
+            wallet.add(res.coins); emit("stat", { id: "secretsRobbed", n: res.coins });
+            line = res.seen ? LINES.robSeen : LINES.robGot(res.coins);
+            react("secretsRobbed", { crooked: 1, wild: 1 }, [], "street");
+            try { if (ctx.memory && ctx.memory.remember) ctx.memory.remember("grudge", { kind: "sedan", color: "#4E342E" }); } catch (e) { /* memory */ }
+            if (res.seen) try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([ROBBER]); } catch (e) { /* law */ }
+        } else ok = false;
     }
     saveSoon();
     emit("secrets:choice", { key, choice: ch });
@@ -166,8 +179,11 @@ function finishRaid(key, r, watched) {
     if (r.sneaked || r.her) {
         const charges = [];
         if (r.sneaked) charges.push("BURGLARY (BREAKING & ENTERING)");
-        if (r.her) charges.push(CHARGES[0].key);
+        if (r.her) charges.push(ACCESSORY);
         try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charges); } catch (e) { /* law */ }
+        // (her name was on an envelope: the court takes back clawX × what she took from that house — never below 0)
+        const claw = r.her ? Math.min(wallet.coins, R.clawback(r)) : 0;
+        if (claw > 0) { wallet.add(-claw); phoneText("Courtroom 2B", "⚖️", LINES.claw(claw)); r.clawed = claw; }
         phoneText("Detective Babka", "🕵️", LINES.howSaw.replace(/^Detective Babka: /, "").replace(/^"|"$/g, ""));
     }
     react("secretsRaid", { trusted: 1 }, ["ostrow"], "law");
@@ -374,7 +390,7 @@ export function bigChoose(t, ch) {
 }
 
 // ── in the house: through ci/insides' placement service (ctx.homes.onDress / doorRow) — nothing until it exists ──
-const houseApi = { live, findAt, saw };
+const houseApi = { live, findAt, saw, choose, rec: key => S.seen[key] || null };
 /** The record of what she saw behind door `id` this month (or null). */
 const recAt = id => S.seen[`${id}@${month()}`] || null;
 function houseHooks() {
