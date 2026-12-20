@@ -154,11 +154,11 @@ export function createCivic(q, opts = {}) {
   }
 
   async function handle(path, method, body, ip, query = {}) {
-    schema();
     const now = clock();
     const on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/civic/config" && !on) return ok({ v: cfg.v, off: 1 });
-    if (!on) return { status: 503, body: { ok: false, why: "off" } };
+    if (!on) return { status: 503, body: { ok: false, why: "off" } };       // (off: not even the tables are made)
+    schema();
     if (method === "GET" && path === "/civic/config") return ok({ v: cfg.v, cfg: { towns: TOWNS, sigs: V.FILE.sigs, fee: V.FILE.fee, max: cfg.max, slogans: SLOGANS.length, decrees: DECREES.map((d) => d.id), candDays: cfg.candDays, voterDays: cfg.voterDays } });
     if (method === "GET" && path === "/civic/state") {
       const town = String(query.town || "");
@@ -262,6 +262,7 @@ export function createCivic(q, opts = {}) {
   }
   /** An account was deleted: her filings + votes go; an office she holds goes back to the NPC. */
   function releaseAll(pid) {
+    if (!ready && opts.on && !opts.on()) return;        // (never switched on: nothing of hers is here)
     schema();
     q("DELETE FROM civic_cands WHERE owner = ?", pid);
     q("DELETE FROM civic_votes WHERE voter = ?", pid);
