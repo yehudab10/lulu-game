@@ -45,6 +45,7 @@ import "./work.js";
 import "./apps.js";
 import { electionDebug } from "./election.js";
 import { campaignDebug } from "./campaign.js";
+import "./mayorwear.js";
 import { debateDebug } from "./debate.js";
 import { officeDebug } from "./mayoroffice.js";
 import { civic } from "./civic.js";

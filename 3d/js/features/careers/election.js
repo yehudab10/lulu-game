@@ -171,7 +171,7 @@ export function sync() {
 /** She takes the oath (the term she won has started). Roles that can't sit with the office are handed in. */
 function takeOffice(o) {
     const s = S();
-    for (const k of ["clerk", "judge"]) if (s.roles[k]) { quit(k); log("handIn", { role: k }); if (!quiet()) H.toast(`🏛️ You hand in your ${ROLES[k].name.toLowerCase()} badge. A mayor can't sit on both sides of the desk.`, "", { key: "careers" }); }
+    for (const k of ["clerk", "judge", "advisor"]) if (s.roles[k]) { quit(k); log("handIn", { role: k }); if (!quiet()) H.toast(`🏛️ You hand in your ${ROLES[k].name.toLowerCase()} badge. A mayor can't sit on both sides of the desk.`, "", { key: "careers" }); }
     const rec = hire("mayor", "elected");
     if (rec) { rec.town = o.town; saveSoon(); log("office", { town: o.town, term: o.term }); }
 }
@@ -223,7 +223,7 @@ const WHY = {
 /** The filing's facts for vote.js › canFile. */
 function fileFacts(town, p = pos()) {
     const c = C(), s = S();
-    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : null, term: p.term,
+    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && c.past.term === p.term ? { term: c.past.term, inRow: c.past.inRow } : null, term: p.term,
         judge: !!s.roles.judge, rung: rung(), played: played(), convictedDays: convDays(), warrant: warrant(), coins: coins(), sigs: c.sigs.length, sigsNeed: sigsNeed(), count: (SLATE[town] || []).length, local: true };
 }
 export const filedHere = (town, p = pos(), c = C()) => !!(c.filed && c.filed.paid && c.filed.term === p.term && c.filed.town === town);
@@ -464,4 +464,4 @@ on("careers:role", e => {
     if (e.role === "candidate" && c.filed && c.filed.term === p.term) { c.filed = null; saveSoon(); log("dropOut", {}); emit("careers:election", { phase: "dropOut" }); }
 });
 
-export const electionDebug = { EL, pos, sync, count, ballot, effort, facts, endorsements, vote, holy, cardState, fileFacts, offer, V };
+export const electionDebug = { EL, pos, sync, count, ballot, effort, facts, endorsements, vote, holy, cardState, fileFacts, offer, V, SLOGANS };

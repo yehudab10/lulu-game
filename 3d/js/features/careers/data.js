@@ -34,7 +34,7 @@ export const COMEBACK_DAYS = 30;
 /** Holding more than one (plan §4.6). */
 export const MAX_ROLES = 3;
 export const OFFICES = ["mayor", "judge"];
-export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "clerk"], ["candidate", "judge"]];
+export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "clerk"], ["candidate", "judge"], ["mayor", "advisor"]];
 /** A cop in the mafia: Internal Affairs looks at a shift, 1 in this many. */
 export const IA_ODDS = 12;
 /** An envelope at a traffic stop (cop): what's inside (inside the career cap) and the I.A. sting's odds (1 in n). */

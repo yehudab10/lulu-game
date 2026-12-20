@@ -30,7 +30,7 @@ const SIGN_R = 150, NPC_EVERY = 6;
 const inTown = () => !!(ctx.town && ctx.town.active);
 const townNow = () => (inTown() ? ctx.town.id : null);
 const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
-const herPos = () => (onFoot() ? ctx.foot.pos : ctx.car && ctx.car.pos) || null;
+const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos) || null;
 const quiet = () => !!(EL.force.quiet || K.quiet);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = s => new Promise(res => setTimeout(res, quiet() ? 1 : s * 1000));
