@@ -12,6 +12,10 @@
 import { h01 } from "./rules.js";
 
 const O = (t, q, say, x) => Object.assign({ t, q, say }, x || {});
+/** Read-only views a few calls use (set by index.js; Node sees the defaults): her family membership, a shop on the street. */
+export const VIEW = { family: () => false, shop: () => "the pickle place on Avenue J" };
+const FAMILY = () => { try { return !!VIEW.family(); } catch (e) { return false; } };
+const SHOP = () => { try { return VIEW.shop() || "the pickle place on Avenue J"; } catch (e) { return "the pickle place on Avenue J"; } };
 /** A floor's people: the receptionist, two at the floor's desks, one at the third desk, the boss in the corner office. */
 function crew(c) {
     const office = (from, to) => [[0, { off: true }], [from, null], [to, { off: true }]];
@@ -56,6 +60,11 @@ export const MORE = {
               opts: [O("📅 Book Shmuel for tomorrow at 10", "well", "Tomorrow. A real day. I'll bring the photos. I'll bring the bumper.", { fx: { rep: 2 } }),
                      O("📝 Take his number", "okay", "My number. You have it. You've had it since the first Tuesday.", {}),
                      O("🗂️ 'Fill out form 22-B'", "bad", "22-B. Of course. (He fills it out. Slowly. At the counter. For an hour.)", { fx: { rep: -2 } })] },
+            { id: "nb_shop_policy", kind: "door", emoji: "🚪", name: "A shop's policy", min: 1, max: 3, at: "deskHer", who: "a shopkeeper",
+              ask: () => `Hi! ${SHOP()}. I'd like to insure my shop. Against fire, flood and the Sunday rush.`,
+              opts: [O("📄 'The standard policy — and here's what it doesn't cover, in plain words'", "well", "Plain words! At an insurance company! I'm telling everyone on the street.", { fx: { income: 90, rep: 3 } }),
+                     O("📞 'Mr. Hirsch's phone tree will help you'", "okay", "The tree. Okay. Which branch is 'shops'? …There's no branch for shops.", { fx: { income: 40 } }),
+                     O("💸 'The deluxe plan. You need the deluxe plan.'", "bad", "The deluxe covers meteors. I sell kugel.", { fx: { income: 140, rep: -3 } })] },
             { id: "nb_claim_goldstar", kind: "forms", emoji: "🧾", name: "Gold Star's claims", min: 2, max: 3, at: "desk2", who: "Perel", staff: "b",
               ask: "Gold Star ABA, March: forty-one sessions, paper notes for every one. Approve, ask for more, or deny?",
               opts: [O("✅ Approve: the paper's all there", "well", "Approved. Gold Star's biller is going to faint. Good fainting.", { fx: { costs: 180 }, also: { co: "aba", fx: { income: 220 } } }),
@@ -121,6 +130,18 @@ export const MORE = {
               opts: [O("🔧 'The leaks first. Tenants who stay pay rent.'", "well", "(Mrs. Shtark: 'Finally, someone who owns buildings like a grown-up.')", { fx: { rep: 3, costs: 60 } }),
                      O("📈 'The bank first'", "okay", "(Mr. Fogel reads the letter. Twice. Nobody follows it the first time.)", {}),
                      O("🏗️ 'Let's buy more buildings'", "bad", "(Mrs. Shtark: 'With what? With the leaks?')", { fx: { rep: -3 } })] },
+            // the Shpilkis family as a "partner" (careers' family, roadmap 64 §6.8 — read only: ctx.careers.has("mafia"))
+            { id: "sh_partner", kind: "lunch", emoji: "🐟", name: "The family's offer", min: 3, max: 5, at: "meetHer", cast: "man", who: "Mr. Shpilkis's nephew, Benny",
+              ask: () => (FAMILY() ? "Cousin! Uncle Zalman says you understand business. Avenue J six. We 'invest'. Cash. In a herring tin. You lease it to us for nothing. Everybody's happy." : "Avenue J six. My uncle would like to 'invest'. Cash. In a herring tin. You lease it to a nice herring shop. Everybody's happy."),
+              opts: [O("🙅 'Our money comes from the bank. Have a nice lunch.'", "well", "(He wraps his herring. 'Uncle Zalman will be… disappointed.' He's smiling. Mostly.)", { fx: { rep: 2 } }),
+                     O("🤔 'Let me think about it'", "okay", "Think. Sure. Thinking's free. The herring isn't.", {}),
+                     O("🤝 Take the herring tin", "bad", "(The tin is heavy. It is not heavy with herring.)", { crook: "launder", fx: { income: 250 } })] },
+            // player shops as CLIENTS (read only: ctx.playershops — her own shops and the neighbours'; never a coin from them)
+            { id: "sh_tenant_shop", kind: "phone", emoji: "📞", name: "A shopkeeper on the line", min: 1, max: 3, at: "deskHer", who: "a shopkeeper (on the phone)",
+              ask: () => `It's ${SHOP()}. The awning. The awning is doing a thing. A flapping thing. Is that a landlord thing?`,
+              opts: [O("🔧 'A man with a ladder tomorrow at 10'", "well", "A ladder! A man! Tomorrow! You people are a dream.", { fx: { rep: 2, costs: 40 } }),
+                     O("📝 'I'll tell Brachi'", "okay", "Brachi. Everyone says Brachi. I've never met Brachi.", {}),
+                     O("📜 'Page 12 of your lease'", "bad", "Page 12 says 'awning: see page 13'. There is no page 13.", { fx: { rep: -2 } })] },
             { id: "sh_deal", kind: "boardroom", emoji: "🏬", name: "The deal", min: 4, max: 5, at: "meetHer", who: "Mrs. Shtark", staff: "boss",
               ask: "Kings Highway fourteen. Mendel's buyer offers cash. Or we keep it and finally fix the awning. Your call.",
               opts: [O("🏪 'Keep it, fix the awning, lease it properly'", "well", "Patient money. My father's way. He was right about awnings.", { fx: { income: 200, rep: 3 } }),

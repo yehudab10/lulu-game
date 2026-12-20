@@ -146,7 +146,7 @@ export function choose(key, ch, o = {}) {
         // (inside, after the reveal: she helps herself — once a find; seen doing it = a charge; the ring remembers either way)
         const res = R.rob(S, key, { seen: !!o.seen });
         if (res.coins > 0) {
-            wallet.add(res.coins); emit("stat", { id: "secretsRobbed", n: res.coins });
+            wallet.add(res.coins); emit("stat", { id: "secretsRobbed", n: res.coins }); emit("secrets:robbed", { key, kind: r.kind, coins: res.coins, seen: !!res.seen });
             line = res.seen ? LINES.robSeen : LINES.robGot(res.coins);
             react("secretsRobbed", { crooked: 1, wild: 1 }, [], "street");
             try { if (ctx.memory && ctx.memory.remember) ctx.memory.remember("grudge", { kind: "sedan", color: "#4E342E" }); } catch (e) { /* memory */ }
@@ -468,6 +468,14 @@ ctx.secrets = {
     tips: () => S.tips.map(t => Object.assign({}, t)),
     choicesFor, choose, saw,
     trails: () => JSON.parse(JSON.stringify(S.trails)),
+    // ── for ci/robbery ("secrets' rings can be robbed and rob back"): what a ring holds + that it remembers her ──
+    /** The rings she knows of (the finds with a stash): [{ key, door, town, kind, fam, stash, robbed, knowsHer, raided }] */
+    rings: () => Object.entries(S.seen).filter(([, r]) => FINDS[r.kind] && FINDS[r.kind].stash).map(([key, r]) => ({ key, door: r.id, town: r.town, kind: r.kind, fam: r.fam,
+        stash: FINDS[r.kind].stash, robbed: !!r.robbed, knowsHer: !!r.ringKnows, raided: !!r.raided })),
+    /** What ring `key` holds right now: { stash, coins: [min, max] } — nothing once robbed or raided. */
+    holds(key) { const r = S.seen[key]; if (!r || !FINDS[r.kind] || !FINDS[r.kind].stash) return null; return r.robbed || r.raided ? { stash: FINDS[r.kind].stash, coins: [0, 0] } : { stash: FINDS[r.kind].stash, coins: TUNE.rob.slice() }; },
+    /** Another feature marks that the ring knows her (it robbed her back, she robbed it another way): → bool */
+    remember(key, why = "") { const r = S.seen[key]; if (!r) return false; r.ringKnows = true; r.grudge = String(why).slice(0, 40); saveSoon(); emit("secrets:ring", { key, why }); return true; },
     debug: {
         S, SC, R, TUNE, FINDS, TRAILS, BIG,
         /** Door `id` holds `kind` this month (tests: rarity aside). thread: a trail id or null. */

@@ -319,10 +319,11 @@ function build(rt) {
 
     // ── the glass rooms at the back ──
     const glassM = rt.own(new THREE.MeshStandardMaterial({ color: "#CFE8F5", transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false }));
-    const pane = (x0, x1, z0, z1) => { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(Math.max(0.03, x1 - x0), WALL - 0.1, Math.max(0.03, z1 - z0))), glassM); m.position.set((x0 + x1) / 2, (WALL - 0.1) / 2, (z0 + z1) / 2); rt.add(m); };
+    const glass = rt.data.glass = [];
+    const pane = (x0, x1, z0, z1) => { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(Math.max(0.03, x1 - x0), WALL - 0.1, Math.max(0.03, z1 - z0))), glassM); m.position.set((x0 + x1) / 2, (WALL - 0.1) / 2, (z0 + z1) / 2); rt.add(m); glass.push(m); };
     // (the frames: light aluminium, thin, each its own mesh — the room's camera fades whichever stands between it and her)
     const AL = M("#B8C4CC"), GZ = 2.3;
-    const bar = (x0, x1, y0, y1, z0, z1) => box(AL, x0, x1, y0, y1, z0, z1);
+    const bar = (x0, x1, y0, y1, z0, z1) => glass.push(box(AL, x0, x1, y0, y1, z0, z1));
     // the meeting room: front glass with its door gap, the side glass on the corridor
     pane(-W / 2, -2.25, GZ - 0.02, GZ + 0.02); pane(-1.25, -0.9, GZ - 0.02, GZ + 0.02); pane(-0.92, -0.88, GZ, D / 2);
     pane(0.9, 1.25, GZ - 0.02, GZ + 0.02); pane(2.25, W / 2, GZ - 0.02, GZ + 0.02); pane(0.88, 0.92, GZ, D / 2);
@@ -332,7 +333,7 @@ function build(rt) {
     bar(-W / 2, -0.88, 0, 0.06, GZ - 0.03, GZ + 0.03); bar(0.88, W / 2, 0, 0.06, GZ - 0.03, GZ + 0.03);         // (the sill on the carpet)
     // (a frosted band at eye height, the company's stripe: glass you can see is glass)
     const band = rt.own(new THREE.MeshStandardMaterial({ color: C.brand, transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false }));
-    for (const [x0, x1] of [[-W / 2, -2.25], [-1.25, -0.9], [0.9, 1.25], [2.25, W / 2]]) { const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(x1 - x0, 0.1, 0.05)), band); b.position.set((x0 + x1) / 2, 1.35, GZ); rt.add(b); }
+    for (const [x0, x1] of [[-W / 2, -2.25], [-1.25, -0.9], [0.9, 1.25], [2.25, W / 2]]) { const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(x1 - x0, 0.1, 0.05)), band); b.position.set((x0 + x1) / 2, 1.35, GZ); rt.add(b); glass.push(b); }
     col("gm1", -W, -2.25, GZ - 0.08, GZ + 0.08); col("gm2", -1.25, -0.88, GZ - 0.08, GZ + 0.08); col("gm3", -0.96, -0.84, GZ, D);
     col("gc1", 0.88, 1.25, GZ - 0.08, GZ + 0.08); col("gc2", 2.25, W, GZ - 0.08, GZ + 0.08); col("gc3", 0.84, 0.96, GZ, D);
 
@@ -398,6 +399,9 @@ function build(rt) {
     for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "counter" || name === "logowall" || name === "table" || name === "bossdesk");
 }
 
+/** The glass rooms' panes + frames off during a talk at the table / the corner desk (the talk camera looked through a
+ *  frame) and back after — her room only, nothing else changes. */
+export function glassOff(rt, off) { for (const m of (rt && rt.data && rt.data.glass) || []) m.visible = !off; }
 /** Hooks the rest of the feature hangs on the room: build(rt) after the room is built, tick(rt, dt) every frame. */
 export const HOOKS = { build: [], tick: [] };
 

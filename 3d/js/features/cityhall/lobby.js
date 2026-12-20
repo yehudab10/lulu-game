@@ -191,9 +191,31 @@ async function takeNumber(rt) {
     await rt.say("🎫 Take-a-number", line, { emoji: "🎫", color: "#C62828" });
 }
 
-async function windowTalk(rt, w, shut) {
-    if (shut) return rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
-    const L = CLERK_LOOKS[w.id], who = rt.byId["clerk_" + w.id];
+// ci/freedom (golden rule 14): a window that says BACK IN 5 MINUTES isn't a wall — the clerk at the next window covers it,
+// "for the coffee fund" (a small envelope: COVER.fee, a sink; City Hall's people see a crooked mark — react's "hall").
+export const COVER = { fee: 5,
+    ask: ["{away}'s on break. I can do {win} — for the coffee fund. {fee}. Nobody'll mind. Nobody'll KNOW.", "Psst. {away} won't be back for an hour. 'Five minutes.' {fee} for the coffee fund and I'll do {win} myself."],
+    done: ["*slides over to the next window* What do you need, sweetheart?", "Fine. FINE. *moves the BACK IN 5 sign an inch* What do you need?"],
+    wait: "I'll wait." };
+async function windowTalk(rt, w, shut, as = null) {
+    if (shut) {
+        await rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
+        if (rt.disposed) return;
+        const i0 = WINDOWS.indexOf(w), nb = [i0 - 1, i0 + 1].map(i => WINDOWS[i]).find(x => x && rt.byId["clerk_" + x.id]);
+        if (!nb) return;
+        const NL = CLERK_LOOKS[nb.id], nwho = rt.byId["clerk_" + nb.id], away = CLERK_LOOKS[w.id].name;
+        const ask = pick(COVER.ask).replace("{away}", away).replace("{win}", w.label.toLowerCase()).replace("{fee}", `${COVER.fee} coins`);
+        // (waiting first: a blind press never pays — the envelope is a choice she makes)
+        const k = await rt.choose(NL.name, ask, [COVER.wait, `☕ "For the coffee fund" — ${COVER.fee} 💰`], { emoji: NL.emoji, person: nwho });
+        if (rt.disposed || k !== 1 || !rt.pay(COVER.fee)) return;
+        stat("cityhallCovered");
+        try { if (ctx.react && ctx.react.did) ctx.react.did("coffeefund", { crooked: 1 }, [], "hall"); } catch (e) { /* no react */ }
+        emit("cityhall:corrupt", { who: nb.id, act: "cover", n: COVER.fee });
+        await rt.say(NL.name, pick(COVER.done), { emoji: NL.emoji, person: nwho });
+        if (rt.disposed) return;
+        return windowTalk(rt, w, false, { L: NL, who: nwho });
+    }
+    const L = as ? as.L : CLERK_LOOKS[w.id], who = as ? as.who : rt.byId["clerk_" + w.id];
     let hooks = WIN_HOOKS[w.id] || [];
     // more than one thing she could be here for: she picks — nothing she owes stands in front of what she came for
     // (AGENTS.md golden rule 13). A picked item that answers "not now / something else" (→ false) comes BACK to the menu.

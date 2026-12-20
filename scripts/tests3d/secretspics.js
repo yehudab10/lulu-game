@@ -22,9 +22,11 @@ module.exports = {
     if (await g(`L3.state`) !== "footRun") await g(`(ctx.foot.start("droveOff"), true)`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 20000)) return;
     await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.traffic.config.enabled = false, ctx.law.hold(9999), ${D}.reset(), true)`);
-    // a quiet house: nobody grown-up in the way (the scene pinned to a quiet weekday)
-    const key = await g(`ctx.homes.doors()[2].id`);
-    await g(`(${D}.force(${JSON.stringify(key)}, "crates", "ring"), ctx.homes.debug.htype("classic"), ctx.homes.debug.scene("quiet"), true)`);
+    const sizes = [[390, 844, "upright"], [844, 390, "sideways"], [1280, 720, "desktop"]];
+    // a quiet house: nobody grown-up in the way (the scene pinned to a quiet weekday); the crates, then the blackmail file
+    for (const [kind, ht, di] of [["crates", "classic", 2], ["blackmail", "newbuild", 3]]) {
+    const key = await g(`ctx.homes.doors()[${di}].id`);
+    await g(`(${D}.reset(), ${D}.force(${JSON.stringify(key)}, ${JSON.stringify(kind)}, ${kind === "crates" ? '"ring"' : "null"}), ctx.homes.debug.htype(${JSON.stringify(ht)}), ctx.homes.debug.scene("quiet"), true)`);
     const h = await g(`ctx.homes.household(${JSON.stringify(key)})`);
     await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x}, 0.05, ${h.ap.z}); ctx.foot.obj.position.copy(f); return true; })()`);
     await t.frames(4);
@@ -36,19 +38,20 @@ module.exports = {
     if (!hot) return;
     await g(`(() => { const r = ${C}.rt; r.lulu.obj.position.set(${hot.x}, 0, ${hot.z}); r.vel.set(0, 0, 0); return true; })()`);
     await t.frames(20);
-    const sizes = [[390, 844, "upright"], [844, 390, "sideways"], [1280, 720, "desktop"]];
     // the ✋ (before), on each screen
-    for (const [w, hh, n] of sizes) { await t.page.setViewportSize({ width: w, height: hh }); await t.frames(16); await t.shot(`tell-${n}`); }
+    for (const [w, hh, n] of sizes) { await t.page.setViewportSize({ width: w, height: hh }); await t.frames(16); await t.shot(`${kind}-tell-${n}`); }
     await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => q.id === "sx_tell"); h.action(r); return true; })()`);
     await t.frames(40);
     for (const [w, hh, n] of sizes) {
       await t.page.setViewportSize({ width: w, height: hh }); await t.frames(14);
-      const fit = await t.L(`(() => { const b = [...document.querySelectorAll(".bubble, .sp-bubble, [class*=bubble]")].filter(e => e.offsetParent && /Kumquats|stencils|NOT cheese/.test(e.textContent)); if (!b.length) return "none"; const r = b[0].getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 ? "in" : "cut"; })()`);
+      const fit = await t.L(`(() => { const b = [...document.querySelectorAll(".bubble, .sp-bubble, [class*=bubble]")].filter(e => e.offsetParent && /Kumquats|stencils|NOT cheese|Photos|hydrant/.test(e.textContent)); if (!b.length) return "none"; const r = b[0].getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 ? "in" : "cut"; })()`);
       t.check(`${n}: her line is on screen (${fit})`, fit !== "cut");
-      await t.shot(`reveal-${n}`);
+      await t.shot(`${kind}-reveal-${n}`);
     }
     await g(`(() => { const c = ${C}; c.V.exit = "door"; c.rt.leave(); return true; })()`);
     await t.until(`__lulu3d.state === "footRun"`, "back outside", 30000);
+    await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
+    }
     await g(`ctx.homes.debug.scene(null)`);
     // her 📱 notes
     for (const [w, hh, n] of sizes) {

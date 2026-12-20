@@ -12,7 +12,7 @@ import { tone } from "../interiors/fx.js";
 import CORP, { optsFor } from "./roles.js";
 import * as R from "./rules.js";
 import { S as CS, K, endShift, pushResult, INDOOR } from "../careers/engine.js";
-import { AT, CUR, SEAT_Y } from "./room.js";
+import { AT, CUR, SEAT_Y, glassOff } from "./room.js";
 import { borrow, release, ST } from "./staff.js";
 import { COMPANIES } from "./data.js";
 
@@ -41,6 +41,7 @@ function gone(rt, rec) {
 /** Sit / stand her at a room spot. */
 function placeHer(rt, sp) {
     const me = rt.lulu.obj;
+    glassOff(rt, sp === AT.meetHer || sp === AT.cornerHer);
     me.position.set(sp.x, sp.sit ? 0.07 : 0, sp.z); me.rotation.y = sp.ry || 0;
     rt.luluPose = sp.sit ? { sit: true } : null;
 }
@@ -104,7 +105,7 @@ function show(rt, opt) {
         // the magnets move with her pick: Tuesday's column filled with the right people, filled with whoever, or emptied
         const b = d.board || { rows: [] }, PICK = { fit: ["CHANI", "ROCHEL", "DOVI K."], ok: ["NEW", "NEW", "NEW"], push: ["", "", ""] }[opt.board] || [];
         const rows = (b.rows || []).map((r, i) => (i < 3 ? Object.assign({}, r, { slots: r.slots.map((t, k) => (k === 1 && t !== "LULU" ? PICK[i] : t)) }) : r));
-        d.board = Object.assign({}, b, { rows, mark: opt.board }); d.boardScreen.redraw();
+        d.board = Object.assign({}, b, { rows, mark: opt.board, mineMark: opt.board }); d.boardScreen.redraw();
     }
 }
 function deck(rt, def, opt) {
@@ -147,7 +148,8 @@ INDOOR.corp = async function corpShift(rt, r, o) {
             for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R.h01(`${seed}:${i}`) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
             const D = { person: s.rec || null, emoji: def.emoji, color: r.color };
             const f = WK.force.pick;
-            const pick = f ? order.findIndex(k => opts[k].q === f || (f === "crook" && opts[k].crook)) : await rt.choose(def.who, def.ask, order.map(k => opts[k].t).concat(["Not now"]), D);
+            const ask = typeof def.ask === "function" ? def.ask() : def.ask;      // (a few asks read the world: her shop, her family)
+            const pick = f ? order.findIndex(k => opts[k].q === f || (f === "crook" && opts[k].crook)) : await rt.choose(def.who, ask, order.map(k => opts[k].t).concat(["Not now"]), D);
             if (rt.disposed) break;
             if (pick == null || pick < 0 || pick >= order.length) {
                 unstage(rt, s); WK.cur = null;
@@ -176,7 +178,7 @@ INDOOR.corp = async function corpShift(rt, r, o) {
         }
     } catch (e) { console.error("[corporate] shift", e); }
     finally {
-        WK.cur = null; WK.beat = ""; K.indoor = false;
+        WK.cur = null; WK.beat = ""; K.indoor = false; glassOff(rt, false);
         if (!rt.disposed) { rt.luluPose = null; me.position.set(was.x, 0, was.z); me.rotation.y = was.ry; rt.lock = false; }
         const s2 = CS().shift;
         if (s2 && s2.role === "corp") endShift(s2.back ? "done" : "walked");

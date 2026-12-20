@@ -70,6 +70,9 @@ ctx.phonestore = {
     buy: id => (live() ? buyPhone(id) : { ok: false, why: "off" }),
     /** Buy / put on case `id`. → { ok, why?, paid? } */
     case: id => (live() ? getCase(id) : { ok: false, why: "off" }),
+    /** The phones + cases cards for ANOTHER room on the interiors engine (features/campus: Kumquat's flagship store — one
+     *  catalogue, the same prices): cards.phones(rt) / cards.cases(rt) — rt.byId.maven (+ maven2) bubble, rt.data.phones spin. */
+    cards: { phones: rt => phonesCard(rt), cases: rt => casesCard(rt) },
     priceOf: id => R.priceFor(SV, id),
     tradeIn: id => R.tradeIn(SV, id),
     /** The Max's radar also glows when fn(x, z) (her car's spot) is true — another feature's places (features/purpose: a

@@ -151,6 +151,11 @@ module.exports = {
     t.check("nothing holy in any find, step or line", !holy.test(words));
     const real = /\b(FBI|CIA|NSA|DEA|ATF|IRS|NYPD|Apple|iPhone|Samsung|Sony|meth|cocaine|heroin|fentanyl|gun|pistol|knife|blood|dead|body|kill)\b/i;
     t.check("no real agencies, brands, drugs or weapons", !real.test(words), (words.match(real) || [])[0]);
+    // nothing a find shows or says may read as sexual, not even by suggestion: what a photo shows is said outright
+    const sugg = /\b(grown-ups?|adults?|intimate|bedroom|undress\w*|naked|kiss\w*|affair|lover|compromising|private moments?|dirty|naughty|scandalous photos?)\b/i;
+    const findText = JSON.stringify(Object.values(D.FINDS).map(f => [f.name, f.tellLine, f.look, f.see, f.keeper, f.door, f.note, f.stash]));      // (the words, not the room names)
+    t.check("no find's words leave a sexual reading open", !sugg.test(findText), (findText.match(sugg) || [])[0]);
+    t.check("the blackmail photos are said outright (an envelope, a car on a hydrant)", /envelope/i.test(D.FINDS.blackmail.see) && /hydrant/i.test(D.FINDS.blackmail.see));
     const kid = /\b(child|children|kid|kids|boy|girl|baby|school)\b/i;
     t.check("no child in any find's words", !kid.test(JSON.stringify(D.FINDS)), (JSON.stringify(D.FINDS).match(kid) || [])[0]);
   },

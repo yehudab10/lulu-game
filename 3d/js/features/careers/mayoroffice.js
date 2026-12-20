@@ -36,6 +36,7 @@ import { S, K, now, live, startShift, endShift, pushResult, INDOOR, blocked, why
 import { EL, C, pos, on_ } from "./election.js";
 import { policyDesk, gripeLine } from "./govern.js";
 import { officeRow, officeOffer } from "./crooked.js";
+import * as NETC from "./civic.js";
 
 export const OF = { force: {}, stats: { hours: 0, decrees: 0, ribbons: 0, stipends: 0, scandals: 0, bubbles: 0 }, cur: null, banner: null, t: 0, said: 0 };
 const quiet = () => !!(EL.force.quiet || K.quiet);
@@ -151,6 +152,7 @@ INDOOR.mayor = async function officeHours(rt, r, o0) {
                 if (i == null || i < 0 || i >= 3) break;
                 const d = three[i];
                 c.decree = { id: d.id, week: week(), town, at: now(), undone: false };
+                NETC.sendDecree(town, d.id);              // (the shared ballot: the week's decree is the town's)
                 saveSoon();
                 OF.stats.decrees++;
                 emit("careers:mayor", { a: "decree", id: d.id, town });
@@ -231,6 +233,7 @@ export function remove(why = "resigned") {
     c.past = Object.assign({}, o, { lastTerm: o.term, removed: why === "scandal" });       // (removed: she may run again — with that on her record: election.js › marks)
     c.office = null; c.decree = null; c.elect = null;
     saveSoon();
+    NETC.resign(o.town);                                             // (the shared ballot: the office goes back to the NPC for everyone)
     if (S().roles.mayor) { quit("mayor"); delete S().past.mayor; }
     emit("careers:role", { role: "mayor", rank: 0, how: why === "scandal" ? "removed" : "resigned" });
     EL.log.push({ ev: "outOfOffice", why, at: now() });
@@ -265,7 +268,7 @@ hook("hud", dt => {
     OF.t = 0;
     const town = townNow();
     if (on_() && C().envelope) scandalCheck();
-    const d = town ? decreeNow(town) : null;
+    const d = town ? decreeNow(town) || NETC.decreeOf(town) : null;      // (…or another player's, on the shared ballot)
     if (!d || ctx.state === "interior" || ctx.state === "title") { if (!d) dropBanner(); return; }
     const sp = ctx.town.spot ? ctx.town.spot("cityhall") : null;
     if (sp && sp.nx != null && (!OF.banner || OF.banner.id !== d.id)) {
@@ -302,7 +305,7 @@ on("boot", () => setTimeout(() => {
     CROWD_HOOKS.sayHi = (p, town) => {
         const g = town && isMayor(town) ? gripeLine(town) : null;
         if (g && Math.random() < 0.35) { OF.stats.bubbles++; return g; }      // (her policy, said back to her)
-        const d = town ? decreeNow(town) : null;
+        const d = town ? decreeNow(town) || NETC.decreeOf(town) : null;
         if (d && Math.random() < 0.5) { OF.stats.bubbles++; return pick(d.say); }
         return prev ? prev(p, town) : null;
     };

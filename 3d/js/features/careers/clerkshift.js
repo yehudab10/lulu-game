@@ -16,6 +16,7 @@ import { ui } from "../../core/uisfx.js";
 import { ensureModels } from "../../models.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import CLERK from "./roles/clerk.js";
+import { take as takeBent } from "./bent.js";
 import * as R from "./rules.js";
 import { S, K, live, endShift, pushResult, INDOOR } from "./engine.js";
 import { business } from "./desks.js";
@@ -201,6 +202,8 @@ INDOOR[ID] = async function clerkShift(rt, r, o) {
             if (rec) { try { rec.p.act(opt.q === "well" ? "bow" : opt.q === "bad" ? "facepalm" : kind === "no" ? "no" : "nod"); } catch (e) { /* */ } }
             if (!f) await rt.say(who, opt.say, D);
             if (tool) tool.removeFromParent();
+            // 💼 the expediting fee (bent.js): paid through the cap — or the city auditor, said in this room
+            if (opt.bent) { try { await takeBent("clerk", CLERK, Math.random(), (w, t) => (f ? Promise.resolve() : rt.say(w, t, D))); } catch (e) { console.error("[careers] bent", e); } }
             if (opt.fact && ctx.react && ctx.react.did) { try { ctx.react.did("careers:" + def.id, { [opt.fact[1]]: 1 }, [], opt.fact[0]); } catch (e) { /* */ } }
             pushResult(opt.q); CK.stats.served++;
             leave(rt, rec, form, win);

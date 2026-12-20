@@ -14,7 +14,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { ABA, L } from "./data.js";
 import * as R from "./rules.js";
-import { AT } from "./room.js";
+import { AT, glassOff } from "./room.js";
 
 export const AB = { force: {}, stats: { notes: 0, sups: 0, stubs: 0 } };
 let SAVE = null;
@@ -107,7 +107,7 @@ export async function supervision(rt, who, o, now) {
     if (rt.disposed) return false;
     // (the two of them at the meeting table: she sits across from Dr. Lowenthal)
     const me = rt.lulu.obj, was = { x: me.position.x, z: me.position.z, ry: me.rotation.y };
-    rt.lock = true; if (o.stage) try { o.stage(true); } catch (e) { /* */ }
+    rt.lock = true; glassOff(rt, true); if (o.stage) try { o.stage(true); } catch (e) { /* */ }
     me.position.set(AT.meetVisitor.x, 0.07, AT.meetVisitor.z); me.rotation.y = 0; rt.luluPose = { sit: true };
     let good = 0, cut = false;
     try {
@@ -125,7 +125,7 @@ export async function supervision(rt, who, o, now) {
         if (!rt.disposed) await rt.say(who, L.supDone, o);
     } finally {
         if (o.stage) try { o.stage(false); } catch (e) { /* */ }
-        if (!rt.disposed) { rt.luluPose = null; me.position.set(was.x, 0, was.z); me.rotation.y = was.ry; rt.lock = false; }
+        if (!rt.disposed) { rt.luluPose = null; me.position.set(was.x, 0, was.z); me.rotation.y = was.ry; rt.lock = false; glassOff(rt, false); }
     }
     return true;
 }

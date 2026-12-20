@@ -869,6 +869,17 @@ sits low.) Also landed there: the town greets her by her role (`greet.js`), Offi
 Faigy at work by the hour (`colleagues.js`), and the reporter's column on a board out front of the newsroom
 (`newsboard.js` — §6.11's "a column where people read it"). And Glatt Mahal's produce buyer (`buyer.js`, §6.10).
 
+**Stage 1b, the next session (2026-12-20, `ci/careers-world`).** LANDED: claimed fronts carry their own sign (storefronts ›
+`assign.js › addClaimSign`); THE ACADEMY is the Parking Challenge's course (`academy.js`, parking's `addRoadTest`) and THE RADAR
+HOUR an Officer's call (`radar.js`) — engine `EXAMS` / `PLAYS`; THE ER BEDSIDE (`bedside.js`: bed four inside the hospital — the
+chart, the bandage ring; the nursing licence test is the same bed); THE FAMILY'S EXTRAS (`family.js`: talk / don't talk through
+law's `court.js › DEFENSE_HOOKS`, the back-room card game — a stake only with `ctx.adult` —, the Capo's crew); CORRUPTION PER
+ROLE (`bent.js`, `data.js › BENT`: the envelope on a stop + the family's truck, the padded bill, the killed story, the
+expediting fee, the bought verdict — a growing risk, long-run test `careersworld7`); THE REALTOR'S FARMLAND (`farmland.js`,
+realestate's `office.js › REALTOR_ROWS`). Still left: the bar exam played (it's still picked rounds), players in the guru's
+audience (her seminar's chairs exist only on her screen — needs a design: see AGENTS §6), the grey sedan after quitting the
+family, the advisor's pothole + welcome sign (the town's build code).
+
 ## 14. Where things live (for the builder)
 
 `features/careers/`: `data.js` (SWITCH, CAREER_DAY, thresholds, every number) · `rules.js` (pure: ranks, SP, pay vs
