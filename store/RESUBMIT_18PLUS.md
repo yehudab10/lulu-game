@@ -107,6 +107,7 @@ The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Mi
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - CASINO "Resorts Whirled": Exit 12, by the airport car park; on Phone > Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em against the dealer, Bagel Drop (a peg-board game), Wheel of Kugel (a money wheel).
 - LOTTERY "Tri-State Mazel Lottery": machines outside each town's grocery and Midwood's gas station. Scratch cards and a nightly draw.
+- BACK-ROOM CARDS (added 2026-12-20): in "Shpilkis Appetizing", a cartoon herring shop in Midwood, a card table where the player can bet in-game coins on one hand of high card against the shopkeeper (10, 25 or 50; ties go to the house). Only where the 18+ setting is on; otherwise it's played for nothing ("for herring").
 
 ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
 Three bars serve drinks: Lulu gets tipsy, then hung over. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have short comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
