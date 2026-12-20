@@ -43,7 +43,7 @@ module.exports = {
           const near = c.dropped ? [] : V.res.filter(q => q.p && q.p.obj && inRect(q.p.obj.position.x, q.p.obj.position.z, 0.45)).map(q => q.kind);
           const hot = c.hot, hotIn = !c.dropped && hot ? inRect(hot.x, hot.z, 0) : false;
           return { dropped: !!c.dropped, room: sp.room, near, hotIn, log: ${D}.house.log.map(e => e.ev) }; })()`);
-        if (r.none) bad.push(`${type} ${key} ${kind}: not staged (${r.log.join(",")})`);
+        if (r.none) { if (r.log.includes("nofit")) dropped++; else bad.push(`${type} ${key} ${kind}: not staged (${r.log.join(",")})`); }      // (no room in that house → no find: the world, not a bug)
         else {
           if (r.dropped) dropped++; else placed++;
           if (r.log.includes("moved")) moved++;

@@ -402,11 +402,12 @@ function houseHooks() {
     } catch (e) { console.error("[secrets] addInside", e); }
     // at their door: ONE labelled row (rule 13) — "I know what's in there" → the keeper comes to the door, their line + reason
     try {
-        if (H.doorRow) H.doorRow((home, api) => {
+        SC.doorRow = (home, api) => {
             const r = live() && recAt(home.key || home.id);
             if (!r || r.raided || r.told) return null;
-            return { label: CHOICES.tell.label, fn: async () => doorTalk(home, api, r) };
-        });
+            return { label: CHOICES.tell.label, fn: async () => { await doorTalk(home, api, r); try { if (api && api.end) api.end(); } catch (e) { /* homes */ } return true; } };
+        };
+        if (H.doorRow) H.doorRow(SC.doorRow);
     } catch (e) { console.error("[secrets] doorRow", e); }
 }
 async function doorTalk(home, api, r) {
