@@ -258,6 +258,7 @@ export function target() {
         const from = home || herPos() || { x: 0, z: 0 };
         let c = doors.filter(d => { const m = Math.hypot(d.ap.x - from.x, d.ap.z - from.z); return m >= CALL.far[0] && m <= CALL.far[1]; });
         if (!c.length) c = doors;
+        if (r.skipDoor) { const k = c.filter(d => !r.skipDoor(d.id)); if (k.length) c = k; }      // (a door that's done for this role: the household already signed)
         const pickAt = (list, leg) => (list.length ? list[Math.floor(R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (leg * 104729)) >>> 0)() * list.length)] : null);
         // (a second leg — the boy's own house — is never the door she found him at, nor its neighbour)
         if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
@@ -305,7 +306,7 @@ export function endShift(why = "walked") {
         const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true);
         paid = p.n; extra = p.extra; capped = p.capped;
         rec.sp += R.spFor(q);
-        const nr = R.nextRank(rec, now(), conn(sh.role));
+        const nr = r.noRank ? null : R.nextRank(rec, now(), conn(sh.role));      // (noRank: the election moves the candidate, not points)
         if (nr) { rec.rank = nr; rec.rankAt = now(); up = nr; }
         log("paid", { role: sh.role, q, paid, sp: R.spFor(q), done, total });
         emit("stat", { id: "careersShifts", n: 1 });
@@ -316,7 +317,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(`${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;
@@ -378,6 +379,7 @@ export async function runCall() {
             : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts, stageOpts());
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
+        K.lastDoor = t.door || t.shop || null;      // (careers:call names the door it was at — the election counts a household once)
         staged("picked", def, o, 0);
         if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say), stageOpts());
         react(o.fact, def.id);
@@ -400,11 +402,13 @@ export function pushResult(q) {
     emit("careers:call", { role: sh.role, q, n: sh.res.length });
 }
 function finishCall(sh, q) {
+    const c = sh.calls[sh.i];
     sh.res.push(q); sh.i++; sh.leg = 0; sh.q0 = null; K.tgt = null;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
     log("call", { role: sh.role, q });
-    emit("careers:call", { role: sh.role, q, n: sh.res.length });
+    emit("careers:call", { role: sh.role, q, n: sh.res.length, door: K.lastDoor || null, pick: c ? c.pick : 0 });
+    K.lastDoor = null;
     const r = ROLES[sh.role];
     if (!sh.back && r.radio && !K.quiet) H.toast(r.radio[sh.i % r.radio.length], "", { key: "careers:radio" });
     if (sh.back) H.toast(`${r.icon} That's all the calls. Back to the ${r.home.place} to clock out.`, "", { key: "careers:radio" });

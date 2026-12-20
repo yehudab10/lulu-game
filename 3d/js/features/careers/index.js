@@ -43,13 +43,21 @@ import { advisorDebug } from "./advisor.js";
 import { reporterDebug } from "./reporter.js";
 import "./work.js";
 import "./apps.js";
+import { electionDebug } from "./election.js";
+import { campaignDebug } from "./campaign.js";
+import { debateDebug } from "./debate.js";
+import { officeDebug } from "./mayoroffice.js";
+import { civic } from "./civic.js";
 
 // ── THE SWITCHES ──
+const SWITCH_ON_FOR_PLAYERS = Object.assign({}, SWITCH);
 const Q = (typeof location !== "undefined" && location.search) || "";
 const QP = (Q.match(/[?&]careers=([^&]*)/) || [])[1];
 const force = QP === "1" || QP === "on" ? true : QP === "0" || QP === "off" ? false : null;
 if (force != null) for (const k of Object.keys(SWITCH)) SWITCH[k] = force;
 if (ctx.TEST && force == null) { const t = /[?&]enable=[^&]*\bcareers\b/.test(Q); for (const k of Object.keys(SWITCH)) SWITCH[k] = t; }
+// (🗳️ stage 4 — the election + the mayor — only on its own tests' pages while it's off for players: `&enable=…careersmayor`)
+if (ctx.TEST && force == null && !SWITCH_ON_FOR_PLAYERS.mayor) SWITCH.mayor = /[?&]enable=[^&]*\bcareersmayor\b/.test(Q);
 
 // the envelope's charge has its own court lines (law: the first match wins)
 on("boot", () => {
@@ -78,6 +86,8 @@ ctx.careers = {
     stage: n => EN.live(n),
     roles: EN.roles, line: EN.line, has: EN.has, rank: EN.rank, onShift: EN.onShift, title: EN.title, office: EN.office,
     nextShift: EN.nextShift,
+    /** 🗳️ Stage 4: her town's election + her term (civic.js): { on, mayorOf(town), stage(), result(), decree(town) }. */
+    civic,
     /** 🎓 Brooklyn Kollege: { on, has(programme), enrolled(programme), timetable() } (kollege/index.js). */
     kollege,
     /** Shifts she has left today in `id`, and the career coins paid today (of CAREER_DAY). */
@@ -85,7 +95,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, payCareer: EN.payCareer, addSp: EN.addSp,
+        exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, election: electionDebug, campaign: campaignDebug, debate: debateDebug, office: officeDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         side: { sides: EN.sides, of: EN.sideOf, due: EN.sideDue, pick: EN.pickSide, wait: EN.sideWait, rankName: EN.rankName },
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },
