@@ -5528,9 +5528,16 @@ never a real company's mark, building shape or product.
   `ctx.campus.lab` = `{ onPlinth, has, badge, sold, spot }` — `spot()` is the lab door for ci/secrets' trails. Events
   `campus:badge` · `campus:gate` · `campus:lab` · `campus:pocket` · `campus:leak` · `campus:traced`; stat `campusLeaks`.
   Test `campuslab` (the rules incl. 2,000 simulated players × 52 weeks; the way in; the lab; the leak + the trace).
-- **Next**: jobs through `ci/corporate`'s `ctx.corp` (Maven, guide, keynote crew, engineer … the CEO's office).
+- **Jobs** (landing 4; `ci/corporate`'s contract, plan `ci-corporate.md` §2): `corp.js` — the `KUMQUAT` company row
+  (`ladder`, `books`, `boss`, `deskWho` "Tova (reception)", `at()` = `ctx.campus.at(260)` → careers' `placeOk`: a shift
+  counts as "in town" at the park), registered when `ctx.corp` exists (feature-detected); `openDesk(rt)` (Tova's "Working
+  here" → `ctx.corp.desk(rt, "kumquat")`), `corpEffect(fx, why)` (the leak: income −5 × pay, rep −4). `work.js` — `WORK`:
+  five `addWork` rows (rungs 1–5, from their rung up), each with `run(rt, api)` staged in the room she's in (a person of
+  that room asks; three answers shuffled — well / okay / bad — each a books effect); careers' runner does the plan, pay
+  (CAREER_DAY), ranks, quitting. Test `campusjobs` (the row, the rows, the desk, a CEO's shift: three pieces of work, the
+  books move).
 - Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`) ·
-  `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`).
+  `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`) · `campusjobs`.
 
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
 
