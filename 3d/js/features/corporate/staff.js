@@ -55,6 +55,12 @@ function tick(rt, st, p, dt, t) {
             if (b) b.rotateX(-0.9 - Math.max(0, Math.sin(t * 2.2)) * 0.35);
             if (p.limbs.Head) p.limbs.Head.rotateZ(0.12);
         }
+    } else if (rec.pose.sit) {
+        // (seated: a whole-body gesture tips a sitter back in her chair — they talk with their hands instead, a sip now and then)
+        const a = p.limbs.Arm_R, b = p.limbs.Arm_L, k = Math.max(0, Math.sin(t * 2.1 + st.def.id.length));
+        if (a) a.rotateX(-0.35 - k * 0.4); if (b) b.rotateX(-0.3 - Math.max(0, Math.sin(t * 1.7)) * 0.15);
+        if (p.limbs.Head) p.limbs.Head.rotateY(Math.sin(t * 0.6 + st.def.id.length) * 0.35);
+        if ((st.t -= dt) <= 0) { st.t = 2.6 + (st.i++ % 3) * 0.9; ST.stats.acts++; }
     } else if ((st.t -= dt) <= 0) {
         st.t = 2.6 + (st.i % 3) * 0.9;
         if (s.acts && s.acts.length) { p.act(s.acts[st.i++ % s.acts.length]); ST.stats.acts++; }

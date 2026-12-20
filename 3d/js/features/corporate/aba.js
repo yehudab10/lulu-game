@@ -109,22 +109,23 @@ export async function supervision(rt, who, o, now) {
     const me = rt.lulu.obj, was = { x: me.position.x, z: me.position.z, ry: me.rotation.y };
     rt.lock = true; if (o.stage) try { o.stage(true); } catch (e) { /* */ }
     me.position.set(AT.meetVisitor.x, 0.07, AT.meetVisitor.z); me.rotation.y = 0; rt.luluPose = { sit: true };
-    let good = 0;
+    let good = 0, cut = false;
     try {
         for (const s of SUP) {
             const i = AB.force.pick != null ? AB.force.pick : await rt.choose(who, s.ask, s.opts.map(x => x[0]), o);
-            if (rt.disposed || i == null || i < 0) break;
+            if (rt.disposed || i == null || i < 0) { cut = true; break; }
             good += s.opts[i][1];
             if (AB.force.pick == null) await rt.say(who, s.opts[i][2], o);
         }
+        if (cut) return true;
+        SAVE.sup = now(); saveSoon(); AB.stats.sups++;
+        const role = abaRole();
+        if (role && ctx.careers && ctx.careers.addSp) try { ctx.careers.addSp(role, ABA.supSp); } catch (e) { /* */ }
+        emit("corp:supervision", { role, good });
+        if (!rt.disposed) await rt.say(who, L.supDone, o);
     } finally {
         if (o.stage) try { o.stage(false); } catch (e) { /* */ }
         if (!rt.disposed) { rt.luluPose = null; me.position.set(was.x, 0, was.z); me.rotation.y = was.ry; rt.lock = false; }
     }
-    SAVE.sup = now(); saveSoon(); AB.stats.sups++;
-    const role = abaRole();
-    if (role && ctx.careers && ctx.careers.addSp) try { ctx.careers.addSp(role, ABA.supSp); } catch (e) { /* */ }
-    emit("corp:supervision", { role, good });
-    await rt.say(who, L.supDone, o);
     return true;
 }

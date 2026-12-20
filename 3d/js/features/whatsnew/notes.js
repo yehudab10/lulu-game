@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "corp-gold-star-aba", date: "2026-12-20", kind: "big", emoji: "⭐", title: "An office upstairs", where: "midwood:corp_aba",
+        text: "Gold Star ABA opened on a Midwood 2nd floor. Get hired at the front desk, take the calls, run the boss's day. Technicians report there." },
     { id: "houses-room-to-walk", date: "2026-12-20", kind: "small", emoji: "🛋️", title: "Room to walk",
         text: "Houses got tidied up: furniture keeps its distance, a clear path runs through every room, and nothing to grab sits on top of another." },
     { id: "careers-run-for-mayor", date: "2026-12-20", kind: "big", emoji: "🗳️", title: "Run for mayor",
