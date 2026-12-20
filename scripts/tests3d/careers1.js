@@ -347,6 +347,8 @@ module.exports = {
         const s = await g(`(() => { const s = ${D}.S().shift; return s ? { back: s.back } : null; })()`);
         if (!s || s.back) break;
         const p = await g(`${D}.target()`);
+        // (bed four is played INSIDE the hospital — careersworld5 plays it; here it just counts as done)
+        if (p && p.inside) { await t.L(`import("./js/features/careers/engine.js").then(m => { m.pushResult("okay"); m.K.tgt = null; return true; })`); continue; }
         await at(p.x, p.z); await t.frames(8);
         await readOut();
       }

@@ -74,7 +74,9 @@ module.exports = {
     t.check("an unknown play pays nothing", R.take(R.blank(), "aba", "nope", t0, 0.99).paid === 0);
     t.check("heat fades a point a played day", (() => { const s = R.blank(); s.heat.aba = { h: 5, d: di0 }; return R.heatOn(s, "aba", di0 + 3) === 2 && R.heatOn(s, "aba", di0 + 10) === 0; })());
     t.check("every crooked play is PAPER and pays less than an honest shift's low band", Object.values(D.CROOK.plays).every(p => p.pay < D.PAY[0][0] + 1 && p.rep < 0));
-    t.check("corruption's switch lands OFF (landing 4 turns it on)", D.SWITCH.crook === false);
+    t.check("corruption is ON since landing 4 (a boolean in the source)", D.SWITCH.crook === true);
+    t.check("every crooked play says WHO finds it out (a person) and the charge on file", Object.values(D.CROOK.plays).every(p => D.FOUND[p.found] && D.FOUND[p.found].line && typeof p.charge === "string"));
+    t.check("climbing by getting the boss fired is a gamble (no coins, odds < 1/2)", D.CROOK.coup.odds > 0 && D.CROOK.coup.odds < 0.5 && D.CROOK.coup.rep < 0);
 
     // ── the agency's paper ──
     const P = R.blank();
@@ -84,6 +86,14 @@ module.exports = {
     P.sup = t0;
     t.check("supervision: once a real week", R.supWait(P, t0 + DAY) === 6 && R.supWait(P, t0 + 7 * DAY) === 0 && R.supWait(R.blank(), t0) === 0);
     t.check("the stub's week key is the same all week (Sunday's date)", R.weekKey(new Date(2027, 0, 4, 9).getTime()) === R.weekKey(new Date(2027, 0, 8, 20).getTime()) && R.weekKey(new Date(2027, 0, 4).getTime()) !== R.weekKey(new Date(2027, 0, 11).getTime()));
+
+    // ── the Kugelman Building's companies (companies.js, pure) ──
+    const M = await import(url.pathToFileURL(path.join(base, "companies.js")).href);
+    t.check("three more companies, each with a 5-rung ladder, 5 people (one boss), a board and work from rung 1 to 5",
+      ["nebech", "shtark", "paving"].every(id => { const c = M.MORE[id]; return c && c.row.ladder.length === 5 && c.staff.length === 5 && c.staff.some(p => p.id === "boss") && c.board("w").rows.length === 5 && [1, 2, 3, 4, 5].every(r => c.calls.some(x => (x.min || 1) <= r && (x.max || 9) >= r)); }));
+    t.check("every call's picks are well / okay / bad, and every crooked pick names a real play", Object.values(M.MORE).every(c => c.calls.every(x => x.opts.length === 3 && ["well", "okay", "bad"].every(q => x.opts.some(o => o.q === q)) && x.opts.every(o => !o.crook || D.CROOK.plays[o.crook]))));
+    t.check("the link: Nebech's claims desk moves Gold Star's books (an opt's `also`)", M.MORE.nebech.calls.some(x => x.opts.some(o => o.also && o.also.co === "aba")));
+    t.check("a company's board is seeded by the week (the same for everyone)", JSON.stringify(M.MORE.paving.board("2027-1-3")) === JSON.stringify(M.MORE.paving.board("2027-1-3")));
 
     // ── the ladder's numbers ──
     t.check("the ladder has 5 rungs; every company names its own 5", D.LADDER.length === 5 && Object.values(D.COMPANIES).every(c => c.ladder.length === 5));

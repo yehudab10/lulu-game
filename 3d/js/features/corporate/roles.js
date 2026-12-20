@@ -148,6 +148,12 @@ export const CORP = {
                  O("🏛️ 'We'll go down to the Permits window ourselves'", "okay", "The window. Bring a book. Bring two.", { fx: { owes: 40 } }),
                  O("✉️ Slide an envelope across the desk", "bad", "(He looks at it. He looks at you. He takes it.) — Lovely sign.", { crook: "kick", fx: { owes: -40 } })] },
 
+        { id: "coup_file", kind: "audit", emoji: "📁", name: "The boss's file", min: 4, max: 4, at: "cornerHer", cast: "woman", who: "Rivky (very quietly)",
+          ask: "Mr. Gelt's March. Forty-five billed. Forty-one notes. He signed it. I have the copy. I don't know what to do with it. You do.",
+          opts: [O("🗂️ 'Give it to me. I'll tell him to fix it before the audit.'", "well", "(He fixes it. He never says thank you. He gives you Fridays off. Same thing.)", { fx: { rep: 3, income: -80 } }),
+                 O("🤐 'Put it back. We never saw it.'", "okay", "(Back in the drawer. The drawer knows.)", {}),
+                 O("📰 Take it to the board — and a copy to the Shmooze", "bad", "(You make two copies. One for the board. One for Yenta.)", { crook: "coup" })] },
+
         // ── rung 5: CEO — the board, the deal, the Shmooze ──
         { id: "ceo_board", kind: "boardroom", emoji: "📈", name: "The board meeting", min: 5, max: 5, at: "meetHer", cast: "man", who: "Mr. Gelt (the board)",
           ask: "The board — that's me — would like to see the numbers. On the screen. With the arrow that goes up.",

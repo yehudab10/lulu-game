@@ -69,6 +69,10 @@ export const SLOTS = [
         { id: "diploma", icon: "🎓", name: "Her diploma", price: 0, earned: true, desc: "Brooklyn Kollege of Knowledge. Signed at 4:07. She did the reading. Some of it." },
         // (🕹️ EARNED at Dovid & Bubbe's prize counter — features/arcade grants them for tickets; never sold for coins)
         { id: "arcade_poster", icon: "🕹️", name: "Dovid & Bubbe's poster", price: 0, earned: true, desc: "Neon on black. Signed by Bubbe. In ballpoint. Firmly." },
+        // (🔦 EARNED at the end of a trail — features/secrets grants them, once per trail; never sold)
+        { id: "secrets_redpen", icon: "🖊️", name: "The Red Pen, framed", price: 0, earned: true, desc: "The pen that wrote every loan on the block. Retired." },
+        { id: "secrets_twenty", icon: "💵", name: "A framed wet twenty", price: 0, earned: true, desc: "Still a little damp. Not legal tender. Legal souvenir." },
+        { id: "secrets_blanket", icon: "🧺", name: "The Golden Blanket", price: 0, earned: true, desc: "Too short for the crates. Just right for the wall." },
         { id: "arcade_score", icon: "🏅", name: "Her high score, framed", price: 0, earned: true, desc: "Proof. In case anyone asks. Nobody asks. She tells them anyway." },
         { id: "arcade_pixel", icon: "👾", name: "Pixel Lulu", price: 0, earned: true, desc: "Her, in 64 squares. The nose is one square. It's a good square." },
     ] },

@@ -104,3 +104,18 @@ switching it on.
 1. Data + rules + notes + the choices off-house (the door menu row, 📱) — switch OFF.
 2. In-house finds through `ctx.homes`' placement service (once `ci/insides` lands it) — the staging.
 3. Trails' out-of-house steps + the big finds. Switch ON after the screenshots pass.
+
+## 8. Golden rule 14 + rule 5 › Corruption may pay (the owner, 2026-12-20) — what changed
+- **No invisible gates.** The family and the DA are offered to anyone (the Don listens to a stranger and remembers her;
+  the clerk takes a good story). Reporting is always there; when a raid is already set for today, Officer Pomerantz says
+  "tomorrow, first thing". A trail's place ALWAYS stands: too soon, the hook is empty ("Nothing yet. Whoever comes here
+  hasn't been by"); a night step by day has someone at the door, standing still with a wider view — she can try, and
+  be seen. The cut's weekly limit is said by the keeper ("That's all there is this week" / "Business is slow").
+- **The cut is a gamble, not a faucet:** 8–14 a week from a household (≤ 60 a real week from all of them); each cut is a
+  seeded roll that her name gets onto an envelope (12 % → 62 %, growing with every cut from that house); then the raid
+  carries her name (ACCESSORY TO A RACKET (CARTOON)) and the court takes back 2 × everything she took from it. The long
+  run (`secretsrules`): cutting a household until caught averages about −37 coins, the worst −130.
+- **Rob the stash:** after the reveal, a fence's cash box, the loan shark's own grey cash box (never anything that reads as a charity box), the fattest envelope — 30–60
+  coins ONCE per find; seen doing it → "HEY! That's OUR —" and ROBBING A ROBBER (CARTOON) on file; the ring remembers
+  either way (a grudge driver, the household).
+- Unchanged: the hard lines; the big find's prize and its cut once per trail.
