@@ -54,7 +54,7 @@ module.exports = {
     await g(`${D}.see(${JSON.stringify(b)}, { sneaked: false, fam: "Rosen" })`);
     await g(`${D}.see(${JSON.stringify(c)}, { sneaked: false, fam: "Feldman" })`);
     t.check("a thread starts its trail", await g(`ctx.secrets.trails().shark && ctx.secrets.trails().shark.step === 1`));
-    t.check("three notes rows", await g(`ctx.secrets.notes().length === 3`));
+    t.check("four notes rows (three finds + where the thread points)", await g(`ctx.secrets.notes().length === 4`));
     // the 📱 row
     const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
     t.check("📱 Messages has the 🔦 row", Array.isArray(pins) && pins.includes("secrets"));

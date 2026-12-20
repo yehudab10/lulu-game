@@ -61,7 +61,7 @@ module.exports = {
       if (!await t.until(`Object.values(__lulu3d.ctx.secrets.seen()).some(r => r.kind === ${JSON.stringify(kind)})`, `${kind}: she understands it`, 15000)) return;
       const rec = await g(`Object.values(ctx.secrets.seen()).find(r => r.kind === ${JSON.stringify(kind)})`);
       t.check(`${kind}: a record — she sneaked in`, rec.sneaked === true, JSON.stringify({ rec, mode: await g(`${C}.V.mode`) }));
-      t.check(`${kind}: a 📱 note`, (await g(`ctx.secrets.notes().length`)) === n0 + 1);
+      t.check(`${kind}: a 📱 note (+ where a thread points)`, (await g(`ctx.secrets.notes().length`)) === n0 + (kind === "crates" ? 2 : 1));
       t.check(`${kind}: the cover moved (open)`, await g(`${D}.house.cur && ${D}.house.cur.t >= 1`));
       // the picture: her + the find (the room's own use-shot)
       await t.frames(10); await t.shot(`find-${kind}`);

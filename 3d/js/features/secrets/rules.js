@@ -78,7 +78,12 @@ export function see(S, id, f, o = {}) {
         choice: null, told: false, favour: 0, cuts: 0, risk: 0, reported: false, raidDay: "", raided: false, tipped: false, da: false, family: false };
     if (!fresh && o.sneaked === false) r.sneaked = false;           // (seen again as a guest: now she saw it fair and square)
     if (fresh) note(S, { at: f.key, kind: f.kind, text: FINDS[f.kind].note, fam: o.fam || "", day: o.day || "" });
-    if (fresh && f.thread && !S.trails[f.thread]) S.trails[f.thread] = { start: f.key, door: id, town: o.town || "", step: 1, day: o.day || "", warned: false, done: false, big: null };
+    if (fresh && f.thread && !S.trails[f.thread]) {
+        S.trails[f.thread] = { start: f.key, door: id, town: o.town || "", step: 1, day: o.day || "", warned: false, done: false, big: null };
+        // (her notes say what it points to, in her words — never a pin)
+        const st0 = TRAILS[f.thread].steps[0];
+        if (st0 && st0.next) note(S, { at: `trail:${f.thread}:0`, kind: "trail", trail: f.thread, text: st0.next, day: o.day || "" });
+    }
     return { rec: r, fresh };
 }
 /** A row in her 📱 notes (newest last; capped). */

@@ -19,7 +19,7 @@ module.exports = {
     const TYPES = ["bubbe", "starter", "bigfamily", "basement", "newbuild", "twofamily", "classic"];
 
     // ── the table ──
-    t.check("the switch is OFF in the source until it has been looked at", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (2026-12-20, after the pictures)", D.SWITCH.on === true);
     for (const [k, F] of Object.entries(D.FINDS)) {
       t.check(`${k}: house types are real ids`, F.types.length && F.types.every(x => TYPES.includes(x)));
       t.check(`${k}: never in a kids' room`, !F.room.includes("kids"));

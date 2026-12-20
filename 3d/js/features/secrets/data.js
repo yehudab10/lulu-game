@@ -14,9 +14,10 @@
 // THE COIN RULE (golden rule 5): no choice pays coins except "take a cut" — small, capped per REAL week across every
 // secret, with a risk that grows — and a trail's big find pays its one-time prize once per trail, never again.
 
-/** THE SWITCH. OFF until the in-house part has been looked at on a phone (both ways) and a desktop. `?secrets=1` turns it
- *  on for a page, `?secrets=0` off; on the test page only with `&enable=…secrets…` (index.js). */
-export const SWITCH = { on: false };
+/** THE SWITCH. ON since 2026-12-20 (the finds on ci/insides' placement service, the pictures looked at on a phone both
+ *  ways + a desktop — scripts/tests3d/secretspics.js). `?secrets=0` turns it off for a page; on the test page only with
+ *  `&enable=…secrets…` (index.js). */
+export const SWITCH = { on: true };
 export const ID = "secrets";
 
 export const TUNE = {
