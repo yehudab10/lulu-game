@@ -10,9 +10,12 @@
 //  it, the Rind (four curved wings round the lawn), the atrium (a glass drum), the cafeteria, the lab wing behind a hedge,
 //  and three serviced plots for ci/corporate's companies. People come and go on the world clock (life.js).
 //
-//  Files: data.js (THE SWITCH + every number + line) · build.js (the place) · life.js (Rafi, the crowd, the food truck)
-//  ctx.campus = { on, addr, lap, at(), inside(x, z), plots(), open(), shut(), debug }
-//  Events: campus:near { s } · campus:guard { line }.  Stats: campusVisits.
+//  Files: data.js (THE SWITCH + every number + line) · build.js (the place) · life.js (Rafi, the crowd, the food truck) ·
+//  rooms.js (the insides: the visitor centre + store, the atrium, the Pith, the keynote hall) · doors.js (walked into) ·
+//  keynote.js (the show on the shared clock)
+//  ctx.campus = { on, addr, lap, at(), inside(x, z), plots(), open(), shut(), rooms, keynote(T), debug }
+//  Events: campus:near { s } · campus:guard { line } · campus:enter { room } · campus:shut { room } · campus:eat { id, price } ·
+//          campus:onemore { n } · campus:plot { id, company }.  Stats: campusVisits, campusMeals.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
@@ -23,6 +26,9 @@ import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, PLOTS, BOOTH, L, HOURS }
 import { buildPark } from "./build.js";
 import { tick as lifeTick, LIFE, isShut, worldHour } from "./life.js";
 import { L as COACH_LINES } from "../coach/data.js";
+import { ROOMS } from "./rooms.js";
+import { wireDoors, DOORS, parkOpen, doorsDebug } from "./doors.js";
+import { showAt, keyClock, KEY } from "./keynote.js";
 
 const MODEL = "campus_kumquat";
 const AT = [];
@@ -144,6 +150,9 @@ function plots() {
         world() { const sp = nearSpot(400); return sp ? local(sp, P.x, P.z, {}) : null; } }));
 }
 
+
+wireDoors({ nearSpot, local, campusOn });
+
 ctx.campus = {
     get on() { return campusOn(); },
     addr: ADDR, lap: LAP_M, name: NAME,
@@ -153,8 +162,12 @@ ctx.campus = {
     inside: (x, z) => !!inPark(x, z),
     plots,
     /** Is the park open now (the world's hour; Shabbos / Yom Tov shut)? */
-    open: () => campusOn() && !isShut(),
+    open: () => campusOn() && parkOpen(),
     shut: () => isShut(),
-    debug: { C, AT, SWITCH, nearSpot, inPark, toLocal, local, LIFE, built: () => buildPark() },
+    /** The rooms (interior ids): { store, atrium, cafe, keynote } — ctx.corp's rungs can name one as a workplace. */
+    rooms: Object.assign({}, ROOMS),
+    /** The keynote at shared time T (s; default now): { on, n, phase, slide, deck, inSec } — the same on every screen. */
+    keynote: T => showAt(T == null ? keyClock() : T, isShut()),
+    debug: { C, AT, SWITCH, nearSpot, inPark, toLocal, local, LIFE, DOORS, doors: doorsDebug, KEY, built: () => buildPark() },
 };
 export { C, nearSpot, inPark, toLocal, live };

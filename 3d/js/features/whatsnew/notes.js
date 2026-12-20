@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "campus-keynote", date: "2026-12-20", kind: "small", emoji: "🎤", title: "Catch a keynote", where: "hw:campus",
+        text: "Walk into Kumquat Park: the flagship store, the atrium, lunch at the Pith, and a keynote every two hours. Wait for one more thing." },
     { id: "campus-kumquat-park", date: "2026-12-20", kind: "big", emoji: "🍊", title: "Kumquat Park", where: "hw:campus",
         text: "The phone people built a campus! Take the exit half a mile before Midwood: a huge lawn, a giant kumquat, and Rafi at the gate." },
     { id: "careers-glatt-buyer", date: "2026-12-20", kind: "small", emoji: "🥒", title: "Glatt Mahal buys your crops",

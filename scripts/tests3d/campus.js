@@ -74,13 +74,26 @@ module.exports = {
       await g(`(${L}.LIFE.force.hour = 9, true)`); await t.frames(4);
     });
 
+    // ── the budget on the approach + in the lot (the game scene's own pass: draws + triangles) ──
+    await step("budget", async () => {
+      const pass = () => g(`(() => { const r = ctx.renderer; r.info.autoReset = false; r.info.reset(); r.render(ctx.scene, ctx.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`);
+      const out = {};
+      for (const [k, s, d] of [["approach", S0 - 160, 5.25], ["lot", S0 - 20, 30]]) { await carAt(s, d); await t.frames(30); out[k] = await pass(); }
+      await g(`(${L}.SWITCH.on = true, true)`);
+      console.log("  BUDGET", JSON.stringify(out));
+      t.check("the approach + the lot stay inside the look budget (≤ 420 draws, ≤ 900 k triangles a pass with the park + its people)", Object.values(out).every(o => o.calls <= 420 && o.tris <= 900000), JSON.stringify(out));
+      await carAt(S0 - 30, 18); await t.frames(10);
+    });
+
     // ── on foot: Rafi waves her toward the visitor centre ──
     await step("rafi", async () => {
       await g(`(() => { ctx.car.vx = ctx.car.vz = 0; ctx.foot.start("parked", { noIntro: true }); return true; })()`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
-      await g(`(window.__cg = [], import("./js/core/ctx.js").then(m => m.on("campus:guard", e => window.__cg.push(e.line))), true)`);
-      await g(`(() => { const G = ${L}.LIFE.guard.p.obj, F = ctx.foot.debug.F; F.pos.set(G.position.x + 3, 0, G.position.z + 3); F.lulu.obj.position.copy(F.pos); return true; })()`);
-      t.check("Rafi says one line when she walks up (a bubble)", await t.until(`window.__cg.length >= 1`, "Rafi's line", 8000));
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__cg = []; m.on("campus:guard", e => window.__cg.push(e.line)); return true; })`);
+      await g(`(${L}.LIFE.said = 0, true)`);
+      await g(`(() => { const sp = ${L}.LIFE.spot, w = ${L}.local(sp, 1.2, 24.6, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
+      const said = await t.until(`window.__cg.length >= 1`, "Rafi's line", 20000);
+      t.check("Rafi says one line when she walks up (a bubble)", said, said ? "" : JSON.stringify(await g(`(() => { const G = ${L}.LIFE.guard, F = ctx.foot; return { g: !!G, d: G && F.pos ? Math.hypot(F.pos.x - G.p.obj.position.x, F.pos.z - G.p.obj.position.z) : null, said: ${L}.LIFE.said, st: ctx.state, act: F.active, err: ${L}.C.err }; })()`)));
       t.check("…no pop-up", await g(`!ctx.dialogOpen`));
       await shot("rafi");
       // walk the lawn: she's allowed past the highway's fence line here
