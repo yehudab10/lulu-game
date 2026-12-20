@@ -446,7 +446,7 @@ function build(rt) {
     for (const w of V.windows) rt.hot({ id: "win_" + w.room + (w.j ? w.j : ""), x: w.x, z: w.z, r: 1.15, label: "🪟 Jump out the window", action: r2 => jumpOut(r2, w) });
     rt.hot({ id: "door", x: doorX, z: D / 2 - 0.6, r: 1.3, label: "🚪 Walk out the front door", action: r2 => { V.exit = "door"; r2.leave(); } });
     // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
-    if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W: 6.2, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
+    if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W: 6.2, noise: r => makeNoise(rt, r), bang: at => bang(rt, at) }); } catch (e) { console.error("[homes] safes", e); }
     // ── ✋ everything that looks usable is usable (usables-house.js: sit, open, switch, the TV…) ──
     if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line) }); } catch (e) { console.error("[homes] usables", e); }
     // ── the residents ──
@@ -1009,6 +1009,27 @@ function jumpOut(rt, w) {
             .then(() => { rt.busy = false; rt.leave(); });
     });
 }
+/** 🔊 A bang the whole house hears (safes.js › bash, the pan on the safe): everyone awake who isn't on her side looks up
+ *  ("?", facing the sound), sleepers wake, and the nearest grown-up comes to see what it was (r.check → routine walks
+ *  them there; once she's in their sight it's the usual spotting). Not in a guest visit (safes.js handles that). */
+function bang(rt, at = null) {
+    const V = rt.data.V;
+    if (V.mode === "guest") return null;
+    const L = at || rt.lulu.obj.position;
+    let near = null, nd = 1e9;
+    const heard = [];
+    for (const q of V.res) {
+        if (q.friendly || q.stun > 0 || q.state === "alarm" || q.state === "calling") continue;
+        heard.push(q.kind);
+        if (q.sleep) { q.sleep = false; q.sit = false; }
+        const d = Math.hypot(q.p.obj.position.x - L.x, q.p.obj.position.z - L.z);
+        if (q.K && q.K.adult && d < nd) { nd = d; near = q; }
+        q.meter = Math.max(q.meter, 0.45); q.seen = { x: L.x, z: L.z };
+    }
+    // (the one who comes stays "routine" — walking — under the suspicious line of 0.4 until they see her)
+    if (near) { if (near.state === "suspicious") near.state = "routine"; near.meter = 0.3; near.check = { x: L.x, z: L.z, t: 9 }; }
+    return { heard, came: near ? near.kind : null };
+}
 function makeNoise(rt, r = 2) {
     const V = rt.data.V;
     if (V.mode === "guest") return;
@@ -1287,6 +1308,12 @@ function roamPoint(rt) {
 }
 function routine(rt, r, dt) {
     const o = r.p.obj;
+    if (r.check) {      // (🔊 coming to see what that bang was — house.js › bang)
+        r.check.t -= dt; r.sit = false; r.sleep = false;
+        const c = r.check, via = route(rt, r, c.x, c.z);
+        if (c.t <= 0 || (moveTo(rt, r, via.x, via.z, (r.K.speed || 1.5) * 0.8, dt) && via.x === c.x && via.z === c.z)) { r.check = null; r.wait = 2; }
+        return;
+    }
     if (r.sleep || (r.sit && !r.path)) { r.rec.pose = r.pose0 && !r.sleep ? Object.assign({ sit: true }, r.pose0) : { sit: !r.lie }; if (r.K.animal) animalLegs(r, 0); return; }
     if (r.pose0 && !r.path) { r.rec.pose = Object.assign({}, r.pose0); return; }
     if (r.kind === "bubbe" && r.wait > 0) { r.rec.pose = { talk: true }; }       // stirring the pot

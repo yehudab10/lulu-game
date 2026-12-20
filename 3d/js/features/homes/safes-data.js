@@ -99,6 +99,22 @@ export const DIAL = {
     capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",
     hit: "…empty, and they've changed the code. (Give it a few days.)",
 };
+/** 🍳 THE LOUD WAY (golden rule 14 — the world says no, not the game; the coordinator 2026-12-20: "the pan: very loud, a strike
+ *  with the family, the same caps"). Holding the frying pan at a safe she can BASH it open instead of finding the code:
+ *  `hits` BONGs the whole house hears (house.js › bang: everyone awake looks up, sleepers wake, the nearest grown-up comes
+ *  to see), a STRIKE at their door today (SUS below: they talk less, change the code sooner), and the SAME day caps + the
+ *  same cash as the code (safes.js › opened). A guest can't: anyone grown-up at home hears it, and she's caught. */
+export const BASH = {
+    hits: 3, at: [0.3, 1.1, 1.9], time: 2.7, strike: 1,
+    label: "🍳 Bash it open — LOUD",
+    hint: " · 🍳 or BASH it",
+    start: ["*hefts the frying pan* …subtle is overrated.", "No code? No problem. *rolls up sleeves*"],
+    bong: ["*BONG*", "*BONNNG*", "*BOOONG*"],
+    done: ["*CRUNCH* — the door gives. Crooked, dented… OPEN. 😬", "*the hinge pops* …it's open. The whole STREET heard that."],
+    stopped: "…not now — she's been SEEN.",
+    guest: ["WHAT was THAT?! — is that our SAFE?! With MY PAN?!", "What's that BANGING?! …we invite you in and you take a PAN to the SAFE?! OUT!"],
+};
+
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
 export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
     "a lottery ticket from 2003 (\"just in case\")", "Abba's love letters. Forty of them. She closes the folder FAST.", "a coupon for 20 % off at the makolet. Expired. Treasured.",
@@ -129,7 +145,7 @@ export const TALK = {
         ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighbourhood… how's everyone? How's the family? Tell me all the dates!"],
         miss: ["…we don't HAVE an other side of the family.", "My cousins are all in Monsey. And they call first."] },
 };
-export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code
+export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code (🍳 BASH.strike counts too)
 export const CLAM = ["*the door closes to a crack* \"…we're very busy today.\"", "\"Is everything OK, sheifele? You're asking a LOT of questions.\""];
 export const CHANGED = "📱 The Shomrim group: \"PSA from the {name}s — someone's been asking funny questions on our street. We changed EVERYTHING. Stay safe!\"";
 

@@ -73,6 +73,7 @@ export const SLOTS = [
         { id: "secrets_redpen", icon: "🖊️", name: "The Red Pen, framed", price: 0, earned: true, desc: "The pen that wrote every loan on the block. Retired." },
         { id: "secrets_twenty", icon: "💵", name: "A framed wet twenty", price: 0, earned: true, desc: "Still a little damp. Not legal tender. Legal souvenir." },
         { id: "secrets_blanket", icon: "🧺", name: "The Golden Blanket", price: 0, earned: true, desc: "Too short for the crates. Just right for the wall." },
+        { id: "secrets_badge", icon: "🍊", name: "A Kumquat Park badge, framed", price: 0, earned: true, desc: "Half of it, anyway. The half that says LAB." },
         { id: "arcade_score", icon: "🏅", name: "Her high score, framed", price: 0, earned: true, desc: "Proof. In case anyone asks. Nobody asks. She tells them anyway." },
         { id: "arcade_pixel", icon: "👾", name: "Pixel Lulu", price: 0, earned: true, desc: "Her, in 64 squares. The nose is one square. It's a good square." },
     ] },

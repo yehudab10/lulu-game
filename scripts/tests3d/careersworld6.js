@@ -104,6 +104,28 @@ module.exports = {
       for (let i = 0; i < 60 && await st() !== "footRun"; i++) { const lv = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => /Leave/.test(b.textContent)); if (b) { b.click(); b.click(); } return !!b; })()`); if (!lv) await t.tap(0); await t.frames(4); }
     });
 
+    await step("🪝 the family for other features (ctx.careers.family)", async () => {
+      const F = `ctx.careers.family`;
+      await t.until(`!!__lulu3d.ctx.careers.debug.mafia.MF.front`, "the family's front", 15000);
+      await g(`(() => { const s = ${D}.S(); delete s.n.famTalked; delete s.n.famNoticed; delete s.tries.famOffer; ${D}.quit("mafia"); return true; })()`);
+      const fr = await g(`${M}.MF.front`);
+      const a = await g(`({ m: ${F}.member(), on: ${F}.turf("midwood", ${fr.x} + 20, ${fr.z}), off: ${F}.turf("midwood", ${fr.x} + 900, ${fr.z}), lw: ${F}.turf("lakewood", 0, 0), tr: ${F}.tribute(200, "midwood", ${fr.x}, ${fr.z}), fe: ${F}.fence(100), of: ${F}.offer(), pa: ${F}.partner() })`);
+      t.check("🗺️ turf: the herring shop's block is the family's (a stranger owes 15%), not across town or in Lakewood", !a.m && a.on && a.on.cut === 0.15 && !a.off && !a.lw, JSON.stringify(a));
+      t.check("🐟 tribute on 200 there = 30, with a person's line; the fence pays 70 on 100; no Capo's offer for a stranger", a.tr && a.tr.owe === 30 && /share/.test(a.tr.line) && a.fe && a.fe.back === 70 && a.of === null, JSON.stringify(a));
+      t.check("🏢 partner(): who they are, for a company", a.pa && a.pa.boss === "Don Zalman" && a.pa.charge === "RACKETEERING (CARTOON)" && a.pa.member === false);
+      const h0 = await g(`ctx.underworld && ctx.underworld.heat ? ctx.underworld.heat() : 0`);
+      await g(`(L3.emit("rob:job", { place: "a shop", town: "midwood", x: ${fr.x} + 10, z: ${fr.z}, way: "sneak", take: 50 }), true)`);
+      t.check("👀 a freelancer's robbery on the block (rob:job): the family noticed", await g(`${D}.S().n.famNoticed === 1`));
+      await g(`(() => { ${D}.hire("mafia"); ${D}.S().roles.mafia.rank = 3; return true; })()`);
+      const b = await g(`({ cut: ${F}.turf("midwood", ${fr.x}, ${fr.z}).cut, fe: ${F}.fence(100).back, of: ${F}.offer() })`);
+      t.check("🕴️ a member: no tribute on her own block, the family rate at the fence (80), the Capo's offer today", b.cut === 0 && b.fe === 80 && b.of && ["tip", "driver", "crew"].includes(b.of.kind), JSON.stringify(b));
+      await g(`${F}.took(${JSON.stringify(b.of ? b.of.kind : "tip")})`);
+      t.check("📅 …one offer a real day", await g(`${F}.offer() === null`));
+      await g(`(() => { ${D}.S().n.famTalked = 1; return true; })()`);
+      t.check("🗣️ after she talked: no fence for her", await g(`${F}.fence(100) === null`));
+      await g(`(() => { const s = ${D}.S(); delete s.n.famTalked; delete s.tries.famOffer; return true; })()`);
+    });
+
     await step("👥 the Capo's crew", async () => {
       await onFoot();
       await g(`(() => { if (!${C}.has("mafia")) ${D}.hire("mafia"); const rec = ${D}.S().roles.mafia; rec.rank = 2; ${D}.ledger().by = {}; ${D}.end("walked"); return ${D}.start("mafia", 55); })()`);

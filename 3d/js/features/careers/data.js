@@ -10,7 +10,7 @@ export const SWITCH = { attendant: true, s1: true, farm: true, clerk: true, lawy
 /** 🌍 THE SHARED BALLOT (civic.js ↔ the relay's /civic/*): OFF = every player's town election is her own (as since 2026-12-20).
  *  ON = when the relay answers /civic/config (its own switch, server/world.mjs › WORLD.civic) one ballot, one count and one
  *  mayor per town for everyone; the relay off or unreachable = the local election, exactly as before. Test pages: `&civicnet=1`. */
-export const CIVIC_NET = { on: false };
+export const CIVIC_NET = { on: true };
 export const DAY = 86400000;
 
 /** Golden rule 5: every career's pay together, a real day (rackets, farm sales and the stipend later count here too). */

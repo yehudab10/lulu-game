@@ -1958,7 +1958,19 @@ own + knees + elbows, `poseSkin`) ride as instanced attributes and the vertex sh
 of ~6, knees that bend through a step, shins that hang down when sitting. `posePerson()` returns the right arm's frame incl. the
 forearm's bend, so a held prop follows. Seasons' own rigs (groups, the parade) are untouched. Test `crowdskin` (incl. a MEDIUM lineup
 of 26 posed by the crowd's code: draws ≤ +5 %, render ≤ +15 % vs today's — measured 176 → 156 draws, 306 → 304 ms);
-`scripts/looktest/lineup.js` + `crowdclip.js`. Every figure is otherwise an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
+`scripts/looktest/lineup.js` + `crowdclip.js`. **🔭 The far figure** (ci/insides, the coordinator: "a cheaper far rig … WITHOUT
+removing anyone"): each skinned template also bakes `thinSkin(geo, FAR.cell, FAR.nq)` — its vertices snapped to a 5 cm grid,
+merged only within the same limb + colour slot + bend band + baked colour + facing, so the outline, the colours, the hard
+edges and every pose the shader gives carry over (the man 4,728 → 2,148 triangles, the woman 5,612 → 2,690, the kid 4,512 →
+1,605). A skinned person past `FAR.at` (15 m, ± 2 m each by id so nobody switches on one line) is drawn from that second pool
+(`add(owner, colours, true)` → an index ≥ max; one more draw call per template only while someone's in it); nearer, the full
+one; at 16 m the two are the same picture (`3d/docs/qa/insides/farfig-16m-zoom.jpg`). `?crowdmid=0` / `FAR.force` off;
+`crowdInfo().nearTris` counts both; LOW's Rig is untouched. Test `crowdskin` (each template has its far figure ≤ 60 %).
+The people spawned one by one (`features/lulu/npc.js` — porch sitters, drivers, locals: a night street had ~24 of them
+140–360 m off, each the full ~4.7k) swap their mesh's geometry by distance right before the draw (`npc.js` › `lod`, its
+shadow too): past `NPC.lod.mid` (15 m) the same far figure, past `NPC.lod.far` (60 m) a 10 cm one (~12 %: the man 548
+triangles — a person is ~18 px tall there; `farfig-50m*.jpg`), 1.5 m of hysteresis. `nightlife` (pinned): MEDIUM 116.3k →
+104–105k, LOW 117.5k → 109–110k, same draws; it checks everyone past 63 m is the far one. Every figure is otherwise an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
 `Prop_` sub-root) is baked once into one vertex-coloured geometry per moving part, one `InstancedMesh` each, sharing ONE material
 whose shader swaps per-instance `Top` / `Bottom` / `Hair` colours by a vertex slot; each frame `begin → add → end` fills only what's
 drawn. Full rigs within `TUNE.NEAR` (30 m, ≤ `MAX_NEAR` 26 of them), a ~70-triangle LOD figure (one draw call for the whole town) to
@@ -2264,7 +2276,16 @@ its little dial). A wrong try on any lock = tryCode's click-per-right-digit + CL
 note are safes.js's, untouched — `opened()` is still the one way out. Golden rule 14: as a GUEST she may try a safe too — a
 grown-up within 7 m says so loudly and the visit is a break-in from there (`openDial` › caughtGuest). Two keepsakes fit who lives there (`KEEP_BY`: the baker's
 babka recipe, the plumber's forty spare keys, the tin's SEWING BUTTONS). `SF.force.kind` pins a kind (the five older safes
-tests pin the keypad); test `safes4` (every kind: its step, its lock, a wrong try, the code, paid once out of the door).
+tests pin the keypad); test `safes4` (every kind: its step, its lock, a wrong try, the code, paid once out of the door). **🍳 The loud
+way** (golden rule 14; `safes-data.js` › `BASH`, `safes.js` › `bash`): holding the frying pan (house.js `V.held`), the safe's ✋
+says "or BASH it" and its card offers **🍳 Bash it open — LOUD** — three BONGs the whole house hears (`house.js` › `bang`: everyone
+awake who isn't on her side looks up and faces it, sleepers wake, the nearest grown-up walks over to see — `r.check`, then the
+usual spotting), a STRIKE at their door today (`r.sus.n += BASH.strike` — the door chat's SUS: they clam up / change the code
+sooner), and it gives crooked — through `opened()`, so the SAME cash, the SAME day caps and the code changes after. Seen before
+it gives → it stops, nothing opens (the strike stays). A guest can't: the first BONG and a grown-up at home catches her
+(`guestCaught`). **The hook** for other features (ci/robbery): every bash emits `homes:forced` { key, what: "safe", kind,
+how: "pan", loud (BONGs), heard (resident kinds), came (who walked over), ok, cash, spotted, guest } — listen with `on()`,
+don't write a second loud safe. Test `safes5`.
 
 **Lulu's house + decorating (decor):** 🛋️ roadmap step 9, "somewhere for coins to go". `features/decor/`: `data.js` (the
 catalogue: `SLOTS` — 11 spots × 5–6 choices, cheapest first, the first one = what the house has today, free; `SETS`; the lines),
@@ -5535,6 +5556,9 @@ never a real company's mark, building shape or product.
   `ctx.campus.lab` = `{ onPlinth, has, badge, sold, spot }` — `spot()` is the lab door for ci/secrets' trails. Events
   `campus:badge` · `campus:gate` · `campus:lab` · `campus:pocket` · `campus:leak` · `campus:traced`; stat `campusLeaks`.
   Test `campuslab` (the rules incl. 2,000 simulated players × 52 weeks; the way in; the lab; the leak + the trace).
+- **The accessories wall** (`accessories.js`, with ci/freedom): `STOCK.kumquat` + three `GOODS` rows + `KIT.hours.kumquat` +
+  `LIFT.watch.kumquat` (0.8) in `shops/data.js`; the store's ✋ opens the shops' buy card (`kit.goodsTiles`) with
+  `LF.buttons` → `LF.liftInRoom(rt, { place: "kumquat", keeper: "maven" })`. The phones stay phonestore's card. Test `campusshop`.
 - **Jobs** (landing 4; `ci/corporate`'s contract, plan `ci-corporate.md` §2): `corp.js` — the `KUMQUAT` company row
   (`ladder`, `books`, `boss`, `deskWho` "Tova (reception)", `at()` = `ctx.campus.at(260)` → careers' `placeOk`: a shift
   counts as "in town" at the park), registered when `ctx.corp` exists (feature-detected); `openDesk(rt)` (Tova's "Working
@@ -5688,6 +5712,15 @@ code-built card table + two seated pals + a hot; `hand(rnd)` (pure: two cards fr
 stake row only with `adultNow()` (golden rule 5's wager exception, recorded in `store/RESUBMIT_18PLUS.md`); the two cards
 are drawn on a canvas (`#careersCards`). THE CREW: from rank 3 on a mafia round (on foot), two spawned people follow a step
 behind / beside her (`hud` hook), plant and face her while she talks; dropped off the round. Local only. Test `careersworld6`.
+**The family for other features** (`ctx.careers.family` = `family.js › FAMILY`; for ci/robbery + ci/corporate — they never edit
+careers' files). Guarded, read-mostly, nothing moves her coins (the caller takes / pays its own), never another player; off
+(switch / Dina / abroad) → null / false / 0: `member()`, `rank()`, `talked()`; `turf(town, x, z)` → { boss, block, cut } within
+`TURF.r` (220 m) of the herring shop's front in Midwood (cut 0.15 for a stranger, 0 for a member) | null; `tribute(n, town, x, z)`
+→ { owe, line }; `fence(n)` → { back (×0.7, a member ×0.8), line } | null for a talker; `offer()` → the Capo's offer of the day
+for a member { kind: tip | driver (rank 2+) | crew (rank 3+), line, cut } | null, `took(kind)` marks the day; `noticed(town, x, z)`
+→ { line, heat } (adds underworld heat, counts `S.n.famNoticed`); `partner()` → { name, boss, consigliere, nephews, charge,
+member, talked }. Careers also reads `rob:job` (a non-member's robbery on the block is noticed) and `corp:work`
+{ id: "sh_partner", q: "crooked" } (a member gets +2 service points). Numbers in `TURF`. Checked in `careersworld6`.
 **Corruption per role** (`bent.js`; golden rule 5 › Corruption may pay). A call's opt with `bent: true` → engine's
 `BENT_HOOK.take(sh, r, c, o)` (instead of the old flat envelope): `rules.js › bentRisk(B, count, lastDay, day)` (pure: the
 risk of THIS take = `B.risk + B.grow × kept`, capped; one counted take falls off every `B.decay` days) with a roll seeded by the
