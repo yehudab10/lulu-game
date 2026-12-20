@@ -1279,7 +1279,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
 | careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. The lawyer: a hearing is a set scene (places' `placesHearing`), hers alone like every 2B hearing; friends see her blazer in the lobby, and her case (either side) rides in `x.da`: a friend in that courthouse's lobby can watch it from the 2B doors (`dawatch.js`). The family: her tracksuit + shades are her outfit; a round's shopkeeper is the call's puppet (0 messages); the heat and any warrant are hers. 🗳️ The election (stage 4): without the relay it is HER town's election (her lawn signs, posters, rally, count and office are drawn for her; a friend sees her rosette / chain of office — her outfit — and a door call's resident as the usual puppet, 0 messages); the world's one-mayor-per-town is `server/civic.mjs` (`WORLD.civic`, off until the owner says deploy). Never in a party's lobby activity (the rounds are shifts: `canShift`). |
-| corporate 🏢 | **personal** (solo + 🌍 Free Roam) | The office's people follow core/daytime's hour (0 messages: the same room on a friend's screen); she is seen at the counter / the board / the table as her own figure in the shared room (together's room sharing), in the office lanyard (a drawn clothes piece). Her job, shift, notes, supervision and the books' effects are hers (`lulu3dSave.corporate`, careers' `f.careers`); a company's base books are seeded by the world's day (the same everywhere). Not sent: the visitors of a shift, the calendar / board pictures. A shared, world-wide company (one CEO, one books) is a later relay step (plan §1). |
+| corporate 🏢 | **personal** (solo + 🌍 Free Roam) | The office's people follow core/daytime's hour (0 messages: the same room on a friend's screen); she is seen at the counter / the board / the table as her own figure in the shared room (together's `SHARED.corpOffice`, one copy a company; her board work rides the room's cast field as codes: `share.js`), in the office lanyard (a drawn clothes piece). Her job, shift, notes, supervision and the books' effects are hers (`lulu3dSave.corporate`, careers' `f.careers`); a company's base books are seeded by the world's day (the same everywhere). Not sent: the visitors of a shift, the calendar / board pictures. A shared, world-wide company (one CEO, one books) is a later relay step (plan §1). |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -5535,9 +5535,16 @@ never a real company's mark, building shape or product.
   `ctx.campus.lab` = `{ onPlinth, has, badge, sold, spot }` — `spot()` is the lab door for ci/secrets' trails. Events
   `campus:badge` · `campus:gate` · `campus:lab` · `campus:pocket` · `campus:leak` · `campus:traced`; stat `campusLeaks`.
   Test `campuslab` (the rules incl. 2,000 simulated players × 52 weeks; the way in; the lab; the leak + the trace).
-- **Next**: jobs through `ci/corporate`'s `ctx.corp` (Maven, guide, keynote crew, engineer … the CEO's office).
+- **Jobs** (landing 4; `ci/corporate`'s contract, plan `ci-corporate.md` §2): `corp.js` — the `KUMQUAT` company row
+  (`ladder`, `books`, `boss`, `deskWho` "Tova (reception)", `at()` = `ctx.campus.at(260)` → careers' `placeOk`: a shift
+  counts as "in town" at the park), registered when `ctx.corp` exists (feature-detected); `openDesk(rt)` (Tova's "Working
+  here" → `ctx.corp.desk(rt, "kumquat")`), `corpEffect(fx, why)` (the leak: income −5 × pay, rep −4). `work.js` — `WORK`:
+  five `addWork` rows (rungs 1–5, from their rung up), each with `run(rt, api)` staged in the room she's in (a person of
+  that room asks; three answers shuffled — well / okay / bad — each a books effect); careers' runner does the plan, pay
+  (CAREER_DAY), ranks, quitting. Test `campusjobs` (the row, the rows, the desk, a CEO's shift: three pieces of work, the
+  books move).
 - Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`) ·
-  `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`).
+  `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`) · `campusjobs`.
 
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
 
@@ -6090,7 +6097,19 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   name } for the mayor's lines; `corp:promote { co, rung }` on a rung up (ci/kumquat moves her desk); a company row's `at()` → she
   is at its own place off the town grid (Kumquat Park on the highway) — read through careers' ONE hook `K.placeOk` in
   `engine.js › env()` (`town` = in a town OR at her company's place), set by corporate.
-- **Not yet**: two players in one company seeing each other's work on the board (today: the same seeded board + her own
-  picks), a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
+- **Two players, one office** (`share.js`): the room is in together's `SHARED` (`corpOffice` → the company: one copy a company,
+  registered from our folder). Her work on HIS board rides on the room's existing scene-cast field — `def.shareCast` sends board
+  CODES, never people (`cbt:<families mask>:<name>` while she's a technician here, `cbm:<fit|ok|push>` after her Tuesday pick);
+  the friend's `def.castOf(who)` records a code and returns null (nothing drawn), `mergeBoard` lays them on the case board (her
+  name on her families' other days, her Tuesday), redrawn when they change, gone 4 s after she stops sending. 0 new messages.
+- **The glass at a table talk**: `room.js › glassOff(rt, on)` hides the glass rooms' panes + frames + bands while she works at
+  the meeting table / the corner office's chair (work.js `placeHer`) and in supervision — the talk camera looked through a frame.
+- **Clients + partners + trails**: player shops are CLIENTS, read only (`index.js › shopsNow`: `ctx.playershops.mine()` / `others()`
+  in Midwood — the rent roll's last rows, the shopkeeper calls' `ask()`); the Shpilkis family's "investment" (`sh_partner`, a
+  `launder` play → RACKETEERING (CARTOON); her own line when `ctx.careers.has("mafia")`; `companies.js › VIEW`); a call's `ask`
+  may be a function. `ctx.corp.addFind({ id, co, spot, label, when({ co, hour, night }), run(rt, { co, night, seen }) })` puts a
+  ✋ in a company's office for ci/secrets' trails (`seen` = the cleaner at night / staff by day), `officeDoor(co)` → the street
+  door, `hour()`; event `corp:find`.
+- **Not yet**: a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
 

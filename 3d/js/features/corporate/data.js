@@ -81,6 +81,8 @@ export const CROOK = {
         pad: { pay: 25, heat: 2, base: 0.08, rep: -6, label: "a padded bill", found: "colleague", charge: "BILLING FRAUD (PAPER)" },
         cook: { pay: 40, heat: 3, base: 0.12, rep: -10, label: "the cooked books", found: "audit", charge: "BILLING FRAUD (PAPER)" },
         kick: { pay: 60, heat: 4, base: 0.15, rep: -12, label: "a kickback", found: "bureau", charge: "BRIBERY" },
+        // (the Shpilkis family's "investment" in a holding company: their cash through a FOR LEASE front — paper, a cartoon)
+        launder: { pay: 50, heat: 4, base: 0.14, rep: -10, label: "the family's \"investment\"", found: "bureau", charge: "RACKETEERING (CARTOON)" },
     },
     /** Climbing by getting the boss fired (rung 4, the boss's own padded file): no coins — a seeded chance she's CEO by
      *  tomorrow's paper, else SHE'S the one walked out (fired + the company's name in the Shmooze). */

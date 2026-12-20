@@ -13,6 +13,8 @@ export const KUMQUAT = {
     ladder: ["Maven", "Campus guide", "Keynote crew", "Engineer", "CEO"],
     books: { income: 64000, costs: 52000, rep: 78, staff: 420, owes: 900, wobble: 0.05 },
     boss: "Mr. Zev Pomeranc", deskWho: "Tova (reception)",
+    /** ci/corporate: her shifts count as "in town" while she is at the park (careers env › placeOk) */
+    at: () => !!(ctx.campus && ctx.campus.at(260)),
 };
 let added = false;
 /** Register Kumquat with ctx.corp (once, when it's there). → the row or null */
