@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "robbery-till-and-pockets", date: "2026-12-20", kind: "small", emoji: "🦹", title: "The till is right there", adult: true,
+        text: "Case the pizza shop's till, then sneak, bluff, or slide a note. Wallets walk off the sidewalk too. Hot money needs washing." },
     { id: "careers-family-extras", date: "2026-12-20", kind: "small", emoji: "🕴️", title: "The back room",
         text: "Shpilkis Appetizing has a card table: high card with the Don. Capos get two boys at their back. And in court: talk, or don't." },
     { id: "secrets-neighbours", date: "2026-12-20", kind: "small", emoji: "🔦", title: "Some neighbours hide things",
