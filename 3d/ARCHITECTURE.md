@@ -1344,7 +1344,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]). 🥯 Bagel Drop + 🎡 the Wheel of Kugel: personal (each screen draws its own board / turns its own wheel; 0 messages — her result is her own; others see her at it).
 | farm 🐐 | **the world's** (the place + the herd); her pen personal, shown | Behind its switch (`?farm=1`). The place is a fixed lap metre; the herd is a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `herd.js › herdClock`): every friend sees the same animals in the same places, nothing sent. Petting / feeding / her pen / the eggs / Yankel's talk are her own; friends near her see her gesture (useit's pose), the animal answer and her pen's animals through one small `farm` event (`ctx.mp.event`; the public relay only — in a 🎉 party's own room the herd still matches, the pats aren't relayed). Never in Dina's mode. |
-| campus 🍊 | **the world's** (the place, its people, the food truck) | Behind its switch (`?campus=0`). The place is a fixed lap metre; the staff on its walks are a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `life.js › clockS`): every friend sees the same people in the same places, nothing sent. Rafi's line is said to her alone. Never in Dina's mode. |
+| campus 🍊 | **the world's** (the place, its people, the food truck, the keynote); purchases + lunch personal | Behind its switch (`?campus=0`). The place is a fixed lap metre; the staff on its walks and the keynote are pure functions of the shared clock (the world clock online, the party's clock in a 🎉 party — `life.js › clockS`, `keynote.js › keyClock`): every friend sees the same people in the same places and the same slide at the same second, nothing sent. The four rooms are one shared copy each (`together/rooms.js › SHARED`, "kumquat"): friends inside see each other. Rafi's line, a buy, a lunch are hers alone. Never in Dina's mode. |
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -5507,10 +5507,37 @@ never a real company's mark, building shape or product.
   homes' instanced `Rig` (two body types; LOW one, ≤ 10 people). Rafi at the booth (`spawnPerson`): turns to her within
   14 m and says one line within 7 m (`sayAt` — a bubble, never a pop-up; ≤ one each 40 s); `campus:guard`. Built within
   260 m of a copy, dropped past 320 m.
-- **Next** (the plan's landings 2 + 3): the rooms on the interiors engine (visitor centre + flagship store through
-  `ctx.phonestore`'s own cards, the atrium, the cafeteria, the keynote hall on the world clock, the lab), then jobs through
-  `ci/corporate`'s `ctx.corp`, the badge, the lab and the leak (golden rules 14 + 5 › Corruption may pay).
-- Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`).
+- **The insides** (landing 2): `rooms.js` — four rooms on the interiors engine, built from boxes baked per group (the
+  phonestore / roadrooms way), each one copy for everyone (`together/rooms.js › SHARED[id] = () => "kumquat"`, set from
+  here): `campusStore` (the visitor centre + flagship store: its phones table + Maven Bar stand where the Kings Hwy store's
+  do, so `ctx.phonestore.cards.phones(rt)` / `.cases(rt)` — phonestore's OWN cards, two lines it exports — frame them;
+  one catalogue, a buy is a phonestore buy; Noa asks), `campusAtrium` (Tova asks; the lift's reader says no — a world
+  lock; landing 3 gives the badge + the crooked ways round it), `campusCafe` (`MENU`: coins through `garage/buy.js ›
+  buyExtra` → `ctx.perks.give("fed" | "coffee")`; nothing pays), `campusKeynote` (seats, the stage, a 12 × 6 m canvas
+  screen redrawn only when the slide changes; the audience on homes' `Rig` in the nearest row + `LodCrowd` (70
+  triangles) for the rest). `doors.js`: one foot spot per doorway (`door: true`, `walkIn` a GETTER — null while shut),
+  warmed from 24 m; `parkOpen()` = `HOURS.open` on the world's clock (`storefronts/hours.js › openAt`) and not a holy day;
+  a shut door says so in one bubble (`campus:shut`). `keynote.js` (PURE): `showAt(T)` — a show every `KEY.every` = 2 h of
+  the shared clock (the world clock online, a party's clock, else the device's), `KEY.len` 9 min: the walk-on, a deck of
+  13 slides seeded by the show's number (`deckOf(n)`), the bow; `ctx.campus.keynote(T)`; `campus:onemore`. Budgets (the
+  room's own pass, test `campusrooms`): store 65 draws / 50 k triangles, atrium 34 / 51 k, the Pith 34 / 60 k, the hall full
+  ≈ 46 / 100 k.
+- **The lab + the leak** (landing 3; golden rules 14 + 5 › Corruption may pay): `labrules.js` (PURE, every number in
+  `LEAK`): one prototype a real week (`weekKey`), `pocket(s, week, roll)` (`caughtRisk` → it goes back), `offer(n)` (Moti
+  pays `base × decay^n`, the trace risk `risk0 + riskStep × n`), `sell(s, roll)`, `traceCost(pay)` = `clawback × pay + fine`,
+  `ev(n)` (+84 for the first sale, negative after). `lab.js`: the save `store("campus").lab` (sane ONCE, `v: 1` — a copy
+  per call lost a sale made while a line was up); the badge gate (✋: a badge → through; none → red, the hedge is `rail`
+  — hoppable); Gil's badge in the Pith (`rooms.js › CAFE_HOOKS`; `borrowRisk`); the lab door (✋ ASKS: badge in / wait and
+  slip in — `slipRisk` → "Badge?", a TRESPASSING warrant / never mind); `campusLab` (benches, the drop-test rig, the
+  plinth + the cloth; `caughtRisk` → "HEY!", THEFT OF A TRADE SECRET); Moti by the monument 18–22 world hour (✋ sell →
+  `addCoins(pay)`; traced → `pend` a minute on (real time), then `law/rules.js › levyCoins(cost)` (never below 0) + a
+  warrant + `ctx.react`). Hooks: `ctx.corp.books("kumquat").move("leak", −5 × pay, …)` when ctx.corp has books (roadmap 68);
+  `ctx.campus.lab` = `{ onPlinth, has, badge, sold, spot }` — `spot()` is the lab door for ci/secrets' trails. Events
+  `campus:badge` · `campus:gate` · `campus:lab` · `campus:pocket` · `campus:leak` · `campus:traced`; stat `campusLeaks`.
+  Test `campuslab` (the rules incl. 2,000 simulated players × 52 weeks; the way in; the lab; the leak + the trace).
+- **Next**: jobs through `ci/corporate`'s `ctx.corp` (Maven, guide, keynote crew, engineer … the CEO's office).
+- Tests: `campus` (`CAMPUS_SHOTS=1` [+ `CAMPUS_UPRIGHT=1` / `CAMPUS_DESK=1`, `CAMPUS_TIER=low`] → `3d/docs/qa/campus-*.png`) ·
+  `campusrooms` (`CROOMS_SHOTS=1` [+ `CROOMS_UPRIGHT=1`] → `3d/docs/qa/campus-room-*.png`) · `campuslab` (`CLAB_SHOTS=1`).
 
 ## Pets (`features/pets/`, roadmap 65, `ci/pets`)
 

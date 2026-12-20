@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { Rig } from "../homes/rig.js";
+import { Rig, LodCrowd } from "../homes/rig.js";
 import { worldNow, holyNow } from "../storefronts/hours.js";
 import { local, sayAt } from "../world/places.js";
 import { BOOTH, LOT, PATHS, RING, ATRIUM, CAFE, VISITOR, KEYNOTE, HOURS, CROWD, L } from "./data.js";
@@ -99,6 +99,8 @@ function build(sp) {
     ctx.scene.add(LIFE.group);
     const keys = low() ? ["man"] : ["man", "woman"];
     for (const k of keys) if (models[LOOKS[k]]) { LIFE.rigs[k] = new Rig(models[LOOKS[k]], PERSON, CROWD.max + CROWD.scooters, { name: "campus-" + k }); LIFE.group.add(LIFE.rigs[k].group); }
+    // (past CROWD.near m from her: homes' 70-triangle crowd figure, one draw for all of them)
+    LIFE.lod = new LodCrowd(CROWD.max + CROWD.scooters); LIFE.group.add(LIFE.lod.im);
     // the scooters: one instanced merged deck + stem + bar
     const g = new THREE.BoxGeometry(0.16, 0.06, 0.9); g.translate(0, 0.12, 0);
     const stem = new THREE.BoxGeometry(0.05, 1.0, 0.05); stem.translate(0, 0.6, 0.38);
@@ -140,6 +142,7 @@ export function drop() {
     for (const r of Object.values(LIFE.rigs)) r.dispose();
     LIFE.rigs = {};
     if (LIFE.scoots) { LIFE.scoots.geometry.dispose(); LIFE.scoots.material.dispose(); LIFE.scoots = null; }
+    if (LIFE.lod) { LIFE.lod.dispose(); LIFE.lod = null; }
     if (LIFE.group && LIFE.group.parent) LIFE.group.parent.remove(LIFE.group);
     LIFE.group = null; LIFE.guard = null; LIFE.spot = null; LIFE.walkers = []; LIFE.drawn = 0;
 }
@@ -147,7 +150,9 @@ export function drop() {
 function draw(sp, dt) {
     const T = clockS(), h = worldHour(), k = busyAt(h), lowQ = low();
     for (const r of Object.values(LIFE.rigs)) r.begin();
-    let sc = 0, n = 0;
+    if (LIFE.lod) LIFE.lod.begin();
+    const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos) || null;
+    let sc = 0, n = 0, far = 0;
     const cap = lowQ ? CROWD.low : CROWD.max;
     for (const w of LIFE.walkers) {
         if (w.gate >= k) continue;
@@ -162,6 +167,12 @@ function draw(sp, dt) {
         if (!rig) continue;
         const ph = T * (w.scoot ? 0 : 5.2) + w.i, bob = w.scoot ? 0.16 : Math.abs(Math.cos(ph)) * 0.035;
         _m.compose(_v.set(_w.x, bob, _w.z), q3(0, rot, 0), _s);
+        if (LIFE.lod && me && Math.hypot(_w.x - me.x, _w.z - me.z) > CROWD.near) {
+            LIFE.lod.add(w, w.colors, _m); far++;
+            if (w.scoot && LIFE.scoots) { _m.compose(_v.set(_w.x, 0, _w.z), q3(0, rot, 0), _s); LIFE.scoots.setMatrixAt(sc++, _m); }
+            else n++;
+            continue;
+        }
         const i = rig.add(w, w.colors);
         if (i < 0) continue;
         const s = Math.sin(ph), sw = w.scoot ? 0 : 0.42;
@@ -174,6 +185,8 @@ function draw(sp, dt) {
         if (!w.scoot) n++;
     }
     for (const r of Object.values(LIFE.rigs)) r.end();
+    if (LIFE.lod) LIFE.lod.end();
+    LIFE.far = far;
     if (LIFE.scoots) { LIFE.scoots.count = sc; LIFE.scoots.instanceMatrix.needsUpdate = true; }
     LIFE.drawn = n + sc;
 }

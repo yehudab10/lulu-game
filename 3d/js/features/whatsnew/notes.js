@@ -17,6 +17,11 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "campus-lab-leak", date: "2026-12-20", kind: "secret", emoji: "🔬", title: "Under the cloth",
+        text: "The Kumquat lab wing: a borrowed badge, next year's phone under a cloth, and Moti from Kvetchgadget in the lot after dark.",
+        hint: "Something very orange is under a cloth." },
+    { id: "campus-keynote", date: "2026-12-20", kind: "small", emoji: "🎤", title: "Catch a keynote", where: "hw:campus",
+        text: "Walk into Kumquat Park: the flagship store, the atrium, lunch at the Pith, and a keynote every two hours. Wait for one more thing." },
     { id: "careers-crooked-ways", date: "2026-12-20", kind: "small", emoji: "✉️", title: "The envelope",
         text: "Cops, nurses, clerks and reporters get offered a little something on the job. It pays. Until somebody counts the envelopes." },
     { id: "freedom-knock", date: "2026-12-20", kind: "small", emoji: "🔔", title: "Knock after hours",
