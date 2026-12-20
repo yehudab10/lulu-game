@@ -49,7 +49,7 @@ import { buyerDebug } from "./buyer.js";
 import { academyDebug } from "./academy.js";
 import { radarDebug } from "./radar.js";
 import { bedsideDebug } from "./bedside.js";
-import { familyDebug } from "./family.js";
+import { familyDebug, FAMILY } from "./family.js";
 import { bentDebug } from "./bent.js";
 import { farmlandDebug } from "./farmland.js";
 import "./work.js";
@@ -95,6 +95,8 @@ on("boot", () => {
 });
 
 ctx.careers = {
+    /** 🕴️ the Shpilkis family for other features (ci/robbery, ci/corporate): member/rank/talked/turf/tribute/fence/offer/took/noticed/partner — family.js. */
+    family: FAMILY,
     get on() { return EN.anyLive(); },
     /** Is a stage on? (1 = cop + nurse · "farm" = the farmer) */
     stage: n => EN.live(n),
