@@ -307,7 +307,8 @@ function build(rt) {
         : build1(name, { x, z, ry, solid: false });
     /** A chair: decoration she walks through — only where it doesn't stand in the lane, a doorway or a piece. */
     V.chairs = [];
-    const chair = (x, z, ry) => { const rc = rectOf(x, z, 0.44, 0.44, 0); if (LY.why(rc, { small: true, room: curRoom })) return null; LY.take({ name: "Chair", small: true, solid: false, room: curRoom }, x, z, ry, rc); V.chairs.push({ x, z }); return build1("Chair", { x, z, ry, solid: false }); };
+    // (a chair is part of its table's group — it stands right at it — but keeps out of the lane, a doorway and everything else)
+    const chair = (x, z, ry, group) => { const rc = rectOf(x, z, 0.44, 0.44, 0); if (LY.why(rc, { small: true, room: curRoom, group })) return null; LY.take({ name: "Chair", small: true, solid: false, room: curRoom, group }, x, z, ry, rc); V.chairs.push({ x, z }); return build1("Chair", { x, z, ry, solid: false }); };
     const onWall = (name, x, y) => { if (T.bare && name === "Picture") return null; const o = kit(name); o.position.set(x, y, -D / 2); rt.add(o); return o; };
     const fr = (p, d, side = 0) => ({ x: p.x + Math.sin(p.ry || 0) * d + Math.cos(p.ry || 0) * side, z: p.z + Math.cos(p.ry || 0) * d - Math.sin(p.ry || 0) * side });
     const surf = {};
@@ -342,9 +343,9 @@ function build(rt) {
             const Ct = A("Counter"), S = A("Stove"), Fr = A("Fridge"), KT = A("KitchenTable") || A("SmallTable");
             if (KT) {
                 const k = KT.s || 1, off = 0.85 * k + 0.05;
-                chair(KT.x - off, KT.z, Math.PI / 2);
-                if (!A("HighChair")) chair(KT.x + off, KT.z, -Math.PI / 2);
-                chair(KT.x, KT.z - off, 0);
+                chair(KT.x - off, KT.z, Math.PI / 2, "ktable");
+                if (!A("HighChair")) chair(KT.x + off, KT.z, -Math.PI / 2, "ktable");
+                chair(KT.x, KT.z - off, 0, "ktable");
             }
             onWall("WallPhone", cx - 2.55, 1.45);
             V.phone = { x: cx - 2.55, z: bz + 0.65 };
@@ -355,8 +356,8 @@ function build(rt) {
         } else if (r.type === "dining") {
             const Tb = A("ShabbosTable"), B = A("Bookcase");
             if (Tb) {
-                for (const sx of [-0.65, 0.05, 0.75]) { chair(Tb.x + sx, Tb.z - 0.82, 0); chair(Tb.x + sx, Tb.z + 0.82, Math.PI); }
-                chair(Tb.x - 1.55, Tb.z, -Math.PI / 2);
+                for (const sx of [-0.65, 0.05, 0.75]) { chair(Tb.x + sx, Tb.z - 0.82, 0, "dtable"); chair(Tb.x + sx, Tb.z + 0.82, Math.PI, "dtable"); }
+                chair(Tb.x - 1.55, Tb.z, -Math.PI / 2, "dtable");
                 surf.table = { x: Tb.x + 0.6, z: Tb.z, y: 0.8 };
             }
             onWall("Picture", cx - 1.2, 1.8);
@@ -443,7 +444,10 @@ function build(rt) {
             : { x: room("kitchen").cx - 0.6, z: 0, ry: Math.PI, path: [[room("kitchen").cx - 0.6, 0], [room("kitchen").cx + 1.0, -1.2]] }],
         boy: [room("kids") ? { x: room("kids").cx + 0.9, z: 0.4, ry: Math.PI, path: [[room("kids").cx + 0.9, 0.3], [room("kids").cx - 0.6, 0.9]] } : { x: L.cx - 0.8, z: 1.3, ry: Math.PI }],
         girl: [room("kids") ? { x: room("kids").cx + 0.3, z: 1.25, ry: Math.PI, sit: true } : { x: L.cx - 1.6, z: 1.5, ry: Math.PI }],
-        baby: [cast.includes("baby") && room("kitchen") ? { x: room("kitchen").cx - 0.2, z: 1.1, ry: Math.PI, y: 0.5, sit: true } : { x: (room("kids") || L).cx - 2.2, z: 1.4, ry: Math.PI / 2, y: 0.42, sit: true }],
+        // (in the high chair / the crib where the placement pass put them — layout.js)
+        baby: [V.at["kitchen:HighChair"] ? { x: V.at["kitchen:HighChair"].x, z: V.at["kitchen:HighChair"].z, ry: V.at["kitchen:HighChair"].ry, y: 0.5, sit: true }
+            : V.at["kids:Crib"] ? { x: V.at["kids:Crib"].x, z: V.at["kids:Crib"].z, ry: V.at["kids:Crib"].ry, y: 0.42, sit: true }
+            : { x: (room("kids") || L).cx - 1.0, z: 1.6, ry: Math.PI / 2, y: 0.42, sit: true }],
         cat: [{ x: L.cx + 0.6, z: 0.9, ry: 0, roam: true }],
         dog: [{ x: L.cx - 0.2, z: 1.2, ry: 2.2, sleep: true }],
     };

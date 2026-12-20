@@ -47,7 +47,7 @@ export function houseUsables(rt, V, api) {
             U.attach(rt, { id: "arm" + n("arm"), kind: "sit", what: "armchair", obj: p.o, x: st.x, z: st.z, seat: { x: p.x, z: p.z, ry: p.ry }, col: "Armchair" });
         } else if (nm === "Chair") {
             // (a table's chairs are a row of seats: every OTHER one is a ✋ — ROOM TO WALK: no ✋ stacked on the next)
-            if (n("chairAll") % 2 === 0) continue;
+            if (p.room === "dining" && n("chairAll") % 2 === 0) continue;
             const st = fwd(p, -0.55);
             U.attach(rt, { id: "chair" + n("chair"), kind: "sit", what: "chair", obj: p.o, x: st.x, z: st.z, r: 0.7, seat: { x: p.x, z: p.z, ry: p.ry } });
         } else if (nm === "BeanBag") {

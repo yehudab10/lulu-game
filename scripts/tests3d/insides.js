@@ -82,6 +82,8 @@ module.exports = {
             const hots = r.hots.filter(h => !h.track && h.x != null && (!h.enabled || h.enabled(r) || /^grab_|^look_|^use_|^safe_|^win_|^door$/.test(h.id)));
             for (let i = 0; i < hots.length; i++) for (let k = i + 1; k < hots.length; k++) { const d = Math.hypot(hots[i].x - hots[k].x, hots[i].z - hots[k].z); out.minHot = Math.min(out.minHot, d); if (d < G.hot - 0.01) out.hot.push(hots[i].id + "~" + hots[k].id + ":" + d.toFixed(2)); }
             for (const h of hots) if (solid.some(c => Math.hypot(h.x - Math.max(c.x0, Math.min(c.x1, h.x)), h.z - Math.max(c.z0, Math.min(c.z1, h.z))) < 0.3)) out.hot.push(h.id + " in a piece");
+            // every table has its chairs (≥ 2 — the ones that would stand in the lane are left out)
+            out.chairs = V.layout.placed.filter(p => /ShabbosTable|KitchenTable|SmallTable/.test(p.id)).map(p => p.id + ":" + (V.chairs.filter(c => Math.hypot(c.x - p.x, c.z - p.z) < 1.8).length + V.layout.placed.filter(q => q.name === "HighChair" && Math.hypot(q.x - p.x, q.z - p.z) < 1.8).length)).filter(x => +x.split(":")[1] < 2);
             out.sig = V.layout.placed.map(p => p.id + "@" + p.x.toFixed(2) + "," + p.z.toFixed(2)).join(" ") + " | " + hots.map(h => h.id + "@" + h.x.toFixed(2) + "," + h.z.toFixed(2)).join(" ");
             return out; })()`);
           // reach: a 0.9 m-wide body from the door to every room; her own size to every ✋
@@ -108,6 +110,7 @@ module.exports = {
           minGap = Math.min(minGap, m.minGap); minHot = Math.min(minHot, m.minHot);
           const fails = [];
           if (m.forced.length) { bad.forced = (bad.forced | 0) + 1; fails.push("a must-have piece didn't fit " + m.forced.join(",")); }
+          if (m.chairs.length) { bad.chairs = (bad.chairs | 0) + 1; fails.push("a table without its chairs " + m.chairs.join(",")); }
           if (m.gap.length) { bad.gap++; fails.push("gap " + m.gap.join(" ")); }
           if (m.lane.length) { bad.lane++; fails.push("in the lane " + m.lane.join(",")); }
           if (m.wall.length) { bad.wall++; fails.push("outside its room " + m.wall.join(",")); }
@@ -144,6 +147,7 @@ module.exports = {
     t.check(`walked ≥ ${TYPES.length * PER} houses`, houses >= TYPES.length * PER, String(houses));
     t.check(`THE GAP: big pieces ≥ ${G.big} m apart or one group, small ones ≥ ${G.small} m (every house)`, bad.gap === 0, `${bad.gap} houses`);
     t.check("every must-have piece (the couch, the counter, the stove, the fridge, the bunk bed, the table) fits", !bad.forced, `${bad.forced | 0} houses`);
+    t.check("every table has its chairs (≥ 2)", !bad.chairs, `${bad.chairs | 0} houses`);
     t.check("THE LANE: nothing solid in it (every house)", bad.lane === 0, `${bad.lane} houses`);
     t.check("nothing solid inside a wall / outside its room", bad.wall === 0, `${bad.wall} houses`);
     t.check(`✋ spots ≥ ${G.hot} m apart, none inside a piece`, bad.hot === 0, `${bad.hot} houses`);
