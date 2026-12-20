@@ -39,7 +39,7 @@ module.exports = {
         return wall ? { x: r.x0 + w / 2 + 0.35, z: -V.D / 2 + 0.06, ry: 0, room } : { x: r.cx - 0.2, z: 0.9, ry: 0, room }; },
       solid() { return true; } })`;
 
-    for (const [kind, htype] of [["fence", "classic"], ["press", "basement"], ["crates", "twofamily"]]) {
+    for (const [kind, htype] of [["fence", "classic"], ["press", "basement"], ["ledger", "classic"], ["payroll", "newbuild"], ["blackmail", "bubbe"], ["lab", "basement"], ["crates", "twofamily"]]) {
       await g(`(${D}.reset(), ${D}.force(${JSON.stringify(key)}, ${JSON.stringify(kind)}, ${kind === "crates" ? '"ring"' : "null"}), ctx.homes.debug.htype(${JSON.stringify(htype)}), true)`);
       const h = await g(`ctx.homes.household(${JSON.stringify(key)})`);
       await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x}, 0.05, ${h.ap.z}); ctx.foot.obj.position.copy(f); return true; })()`);

@@ -118,7 +118,9 @@ export function dress(P, api) {
         const keeper = (P.home && P.home.cast || []).find(k => k === "dad" || k === "mom" || k === "bubbe" || k === "zeidy") || null;
         const C = HV.cur = { rt, V, P, f, F, B, sp, t: -1, keeper, said: false, revealed: false, home: P.home };
         // the ✋: only close; it says what's odd
-        const front = { x: sp.x + Math.sin(sp.ry || 0) * (fp.d / 2 + 0.55), z: sp.z + Math.cos(sp.ry || 0) * (fp.d / 2 + 0.55) };
+        // (she stands in front of it and a little to one side, so the camera sees the thing past her, not her back)
+        const ry = sp.ry || 0, out = fp.d / 2 + 0.6, side = fp.w / 2 + 0.25;
+        const front = { x: sp.x + Math.sin(ry) * out + Math.cos(ry) * side, z: sp.z + Math.cos(ry) * out - Math.sin(ry) * side };
         rt.hot({ id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) });
         HV.log.push({ ev: "dress", door: P.doorId, kind: f.kind, room });
         return C;
@@ -129,6 +131,8 @@ function reveal(C, api) {
     C.revealed = true; C.t = 0;
     const rt = C.rt;
     A.sfxCloseCall(4);
+    // she turns to it; the camera holds on the thing (the room's use-shot)
+    try { const L = rt.lulu.obj; L.rotation.y = Math.atan2(C.sp.x - L.position.x, C.sp.z - L.position.z); } catch (e) { /* room */ }
     rt.useShot = { t: 4.2, u: { obj: C.B.g } };
     const sneaked = !!(C.V && C.V.mode === "sneak");
     // (she UNDERSTANDS after it opens: her line, then — a thread — what it points to)
