@@ -164,6 +164,11 @@ module.exports = {
         //  not the night's; the peak is in the log + the report)
         t.check(`night on ${q.toUpperCase()}: the town's budget holds (${out[q].calls} draw calls ≤ ${LIMIT.calls}, ${Math.round(out[q].tris / 1000)}k triangles ≤ ${LIMIT.tris / 1000}k; peak ${out[q].maxCalls} / ${Math.round(out[q].maxTris / 1000)}k)`, out[q].calls <= LIMIT.calls && out[q].tris <= LIMIT.tris, JSON.stringify(out[q]));
         t.check(`…the night's own pieces stay small on ${q.toUpperCase()} (cans + raccoon + porch lamps: ≤ 3 draw calls)`, (await g(`ctx.life.info().night.draws`)) <= 3);
+        // 🔭 (ci/insides) the townspeople spawned one by one far down the street are the far figure (features/lulu/npc.js › lod)
+        if (!process.env.NIGHT_NOMID) {
+          const far = await t.L(`import("./js/features/lulu/npc.js").then(m => { const cam = __lulu3d.ctx.camera.position, out = { n: 0, ok: 0 }; for (const p of m.NPC.live) { if (!p.shown || !p.obj.parent) continue; const d = p.obj.getWorldPosition(cam.clone()).distanceTo(cam); if (d < m.NPC.lod.far + 3) continue; out.n++; if (p.tier === "far") out.ok++; } return out; })`);
+          t.check(`…people far down the street (${far.n} past 63 m) are drawn as the far figure (${far.ok})`, far.ok === far.n, JSON.stringify(far));
+        }
       }
       console.log("nightlife budget", JSON.stringify(out));
       await quality("auto");

@@ -1965,7 +1965,12 @@ edges and every pose the shader gives carry over (the man 4,728 → 2,148 triang
 1,605). A skinned person past `FAR.at` (15 m, ± 2 m each by id so nobody switches on one line) is drawn from that second pool
 (`add(owner, colours, true)` → an index ≥ max; one more draw call per template only while someone's in it); nearer, the full
 one; at 16 m the two are the same picture (`3d/docs/qa/insides/farfig-16m-zoom.jpg`). `?crowdmid=0` / `FAR.force` off;
-`crowdInfo().nearTris` counts both; LOW's Rig is untouched. Test `crowdskin` (each template has its far figure ≤ 60 %). Every figure is otherwise an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
+`crowdInfo().nearTris` counts both; LOW's Rig is untouched. Test `crowdskin` (each template has its far figure ≤ 60 %).
+The people spawned one by one (`features/lulu/npc.js` — porch sitters, drivers, locals: a night street had ~24 of them
+140–360 m off, each the full ~4.7k) swap their mesh's geometry by distance right before the draw (`npc.js` › `lod`, its
+shadow too): past `NPC.lod.mid` (15 m) the same far figure, past `NPC.lod.far` (60 m) a 10 cm one (~12 %: the man 548
+triangles — a person is ~18 px tall there; `farfig-50m*.jpg`), 1.5 m of hysteresis. `nightlife` (pinned): MEDIUM 116.3k →
+104–105k, LOW 117.5k → 109–110k, same draws; it checks everyone past 63 m is the far one. Every figure is otherwise an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
 `Prop_` sub-root) is baked once into one vertex-coloured geometry per moving part, one `InstancedMesh` each, sharing ONE material
 whose shader swaps per-instance `Top` / `Bottom` / `Hair` colours by a vertex slot; each frame `begin → add → end` fills only what's
 drawn. Full rigs within `TUNE.NEAR` (30 m, ≤ `MAX_NEAR` 26 of them), a ~70-triangle LOD figure (one draw call for the whole town) to
