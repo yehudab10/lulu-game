@@ -117,6 +117,23 @@ module.exports = {
     t.check("the stipend is 400 and fits inside the career cap", V.STIPEND.coins === 400 && V.STIPEND.coins <= D.CAREER_DAY);
     t.check("the decree check: one of the table's · the NPC deputy's pick is seeded", V.checkDecree("parking", M.DECREES) === "" && V.checkDecree("casino", M.DECREES) === "decree" && V.npcDecree(M.DECREES, "midwood", 3) === V.npcDecree(M.DECREES, "midwood", 3));
 
+    // ── the mayor governs (policy.js — pure, shared with the relay) ──
+    const P = await import(url.pathToFileURL(path.join(base, "policy.js")).href);
+    t.check("no mayor = every lever 1 (the game exactly as before)", Object.values(P.NEUTRAL).every(v => v === 1));
+    let bandsOk = true, sumOk = true;
+    const dz2 = V.rng(77);
+    for (let i = 0; i < 5000; i++) {
+      const pol = { budget: { roads: dz2() * 200 - 50, safety: dz2() * 200 - 50, services: dz2() < 0.1 ? "x" : dz2() * 200 }, levers: { tax: dz2() * 5 - 2, meters: dz2() * 5 - 2, cameraFine: dz2() < 0.1 ? null : dz2() * 5 } };
+      const B = P.cleanBudget(pol.budget), v = P.derived(pol);
+      if (B.roads + B.safety + B.services !== 100 || Object.values(B).some(x => x < 15 || x > 60)) sumOk = false;
+      for (const [k, L] of Object.entries(P.LEVERS)) if (!(v[k] >= L.band[0] - 1e-9 && v[k] <= L.band[1] + 1e-9)) bandsOk = false;
+    }
+    t.check("5,000 wild policies: the budget always adds to 100, each part 15–60", sumOk);
+    t.check("…and every lever stays inside its band (one mayor can't ruin a town)", bandsOk);
+    const roadsFirst = P.derived({ budget: { roads: 52, safety: 24, services: 24 } });
+    t.check(`more money for roads = faster crews AND a slower Permits line (${JSON.stringify(roadsFirst)})`, roadsFirst.roads > 1.2 && roadsFirst.permits < 1 && roadsFirst.patrol < 1);
+    t.check("the town answers: a tax hike = a gripe about tax; free parking + fast crews = a happy town", P.mood({ levers: { tax: 1.2 } }).gripe === "tax" && P.mood({ levers: { tax: 1.2 } }).mood < 0 && P.mood({ levers: { meters: 0 }, budget: { roads: 52, safety: 24, services: 24 } }).mood > 0);
+
     // ── the save ──
     const fresh = V.cleanCivic(null);
     t.check("a missing / broken civic save = a fresh one", JSON.stringify(V.cleanCivic({ v: 2 })) === JSON.stringify(fresh) && JSON.stringify(V.cleanCivic("x")) === JSON.stringify(fresh) && fresh.term === -1 && fresh.office === null);

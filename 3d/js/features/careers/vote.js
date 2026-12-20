@@ -14,6 +14,7 @@
 //   shrunk while fewer than TALLY.full players voted (1 voter = 1/40 of the result). Ties → the earlier filer.
 //   Nothing here pays or charges: the fee is a number the caller spends (a sink, never refunded).
 import { checkText } from "../accounts/rules.js";
+import { cleanBudget, cleanLevers } from "./policy.js";
 
 export const DAY = 86400000;
 /** The term's calendar. epoch = a Sunday (2026-01-04): term 0 starts there; every term is `days` long. */
@@ -256,7 +257,7 @@ export function npcDecree(table, town, week) {
 /** A fresh civic record. */
 export function freshCivic() {
     return { v: 1, term: -1, town: "", sigs: [], filed: null, canvass: [], posters: 0, spent: 0, rally: null, debate: null, ballot: null,
-        result: null, shown: -1, office: null, elect: null, past: null, decree: null, duties: {}, paid: {}, envelope: null, scandals: 0, ribbons: 0, news: [] };
+        result: null, shown: -1, office: null, elect: null, past: null, decree: null, duties: {}, paid: {}, envelope: null, scandals: 0, ribbons: 0, news: [], policy: null };
 }
 const str = (x, n = 40) => (typeof x === "string" ? x.slice(0, n) : "");
 /** f.careers.civic from disk, made safe (anything broken = a fresh record: nothing to repair). */
@@ -289,6 +290,7 @@ export function cleanCivic(raw) {
     if (raw.envelope && typeof raw.envelope === "object") C.envelope = { at: num(raw.envelope.at), out: num(raw.envelope.out), found: !!raw.envelope.found, week: num(raw.envelope.week) | 0 };
     C.scandals = clamp(num(raw.scandals) | 0, 0, 5);
     C.ribbons = clamp(num(raw.ribbons) | 0, 0, 9999);
+    if (raw.policy && typeof raw.policy === "object") C.policy = { budget: cleanBudget(raw.policy.budget), levers: cleanLevers(raw.policy.levers), at: num(raw.policy.at) };      // (her town's policy while she's mayor — policy.js)
     C.news = Array.isArray(raw.news) ? raw.news.filter(s => typeof s === "string").slice(-6).map(s => s.slice(0, 140)) : [];
     return C;
 }

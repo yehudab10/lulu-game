@@ -31,6 +31,7 @@ import * as V from "./vote.js";
 import { SLATE, SLOGANS, ENDORSERS, HER } from "./roles/mayor.js";
 import { ROLES } from "./roles/index.js";
 import { S, K, now, live, hire, quit, startShift, blocked, why } from "./engine.js";
+import { record } from "./govern.js";
 
 export const EL = {
     /** Test knobs: pos { di, hour } pins the world date · holy(di) · rung · played · convDays · warrant · facts · endorse ·
@@ -100,8 +101,9 @@ export function ballot(term, town, c = C()) {
     const list = (SLATE[town] || []).map(n => ({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }));
     if (c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town) {
         const en = endorsements();
+        const rec = c.office && c.office.town === town ? record(town) : { endorse: 0, against: 0 };      // (running again as mayor: her policy is her record)
         list.push({ id: HER, name: "Lulu", short: "Lulu", kind: "player", color: "#1565C0", slogan: SLOGANS[c.filed.slogan] || SLOGANS[0], filedAt: c.filed.at, effort: effort(c), facts: facts(), rung: rung(),
-            endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length), scandals: 0, marks: (c.filed.marks || []).slice() });
+            endorse: en.filter(e => e.yes === true).length + rec.endorse, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length) + rec.against, scandals: 0, marks: (c.filed.marks || []).slice() });
     }
     return list;
 }

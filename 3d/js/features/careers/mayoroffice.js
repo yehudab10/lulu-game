@@ -34,6 +34,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, now, live, startShift, endShift, pushResult, INDOOR, blocked, why, payCareer, quit } from "./engine.js";
 import { EL, C, pos, on_ } from "./election.js";
+import { policyDesk, gripeLine } from "./govern.js";
 
 export const OF = { force: {}, stats: { hours: 0, decrees: 0, ribbons: 0, stipends: 0, scandals: 0, bubbles: 0 }, cur: null, banner: null, t: 0, said: 0 };
 const quiet = () => !!(EL.force.quiet || K.quiet);
@@ -103,8 +104,9 @@ async function desk(rt) {
     if (S().shift) { await rt.say(T.secretary.name, "Finish what you're doing first, Madam Mayor.", o); return; }
     const b = blocked("mayor");
     const d = decreeNow(rtTown(rt));
-    const opts = [b ? `🕐 Office hours · ${b === "twoShifts" ? "tomorrow" : "not now"}` : "🗂️ Hold office hours", "Not now"];
+    const opts = [b ? `🕐 Office hours · ${b === "twoShifts" ? "tomorrow" : "not now"}` : "🗂️ Hold office hours", "⚖️ The town's policy", "Not now"];
     const i = await rt.choose(T.secretary.name, d ? `This week's decree: ${d.name}. The town's talking. Papers?` : "No decree this week yet, Madam Mayor. The town's waiting. Papers?", opts, o);
+    if (i === 1) { if (await policyDesk(rt, T.secretary.name, o)) duty("policy"); return; }
     if (i !== 0) return;
     if (b) { await rt.say(T.secretary.name, b === "twoShifts" ? "Twice today already. Even mayors go home." : why(b, "mayor") || "Not now, Madam Mayor.", o); return; }
     if (!startShift("mayor")) return;
@@ -289,6 +291,8 @@ function nearPerson() {
 on("boot", () => setTimeout(() => {
     const prev = CROWD_HOOKS.sayHi;
     CROWD_HOOKS.sayHi = (p, town) => {
+        const g = town && isMayor(town) ? gripeLine(town) : null;
+        if (g && Math.random() < 0.35) { OF.stats.bubbles++; return g; }      // (her policy, said back to her)
         const d = town ? decreeNow(town) : null;
         if (d && Math.random() < 0.5) { OF.stats.bubbles++; return pick(d.say); }
         return prev ? prev(p, town) : null;
