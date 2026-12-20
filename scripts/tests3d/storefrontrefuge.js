@@ -82,5 +82,40 @@ module.exports = {
 
     // ════ 4. without a chase, a shop is a shop ════
     t.check(`no chase: the door is the usual walk-in (${await label(fid2)})`, /WALK IN/.test(await label(fid2)));
+
+    // ════ 5. 🔔 AFTER HOURS: the sign, then a knock — the owner upstairs comes down for a fee, or doesn't; Shabbos stays shut ════
+    const KN = `ctx.storefronts.debug.KN`;
+    await t.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.totalCoins = 500; }); })`);
+    await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-24T03:00"), true))`);
+    await g(`(ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), true)`); await t.frames(4);
+    const shut = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)`);
+    t.check(`3 am on a Tuesday: shops are shut (${shut.length})`, shut.length >= 2);
+    if (shut.length >= 2) {
+      const k1 = shut[0], k2 = shut[1];
+      await toDoor(k1);
+      await g(`(${KN}.force = true, true)`);
+      await act(k1); await t.frames(3);
+      t.check(`✋ the first time: the sign, as always — then the ✋ offers a knock (${await label(k1)})`, /KNOCK/.test(await label(k1)) && await st() === "footRun");
+      await act(k1); await t.frames(4);
+      t.check(`🔔 the knock: the owner upstairs comes down — for a fee ("${(await bubbles()).slice(-70)}")`, /COME IN — 10/.test(await label(k1)) && /trouble|slippers/.test(await bubbles()));
+      await t.shot("after-hours-knock");
+      const c4 = await coins();
+      await act(k1);
+      t.check("…the next ✋ pays exactly the fee and she's in", await coins() === c4 - 10 && await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready`, "inside after hours", 60000));
+      await g(`(window.__interiors.room.leave(), true)`);
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
+      await t.until(`__lulu3d.state === "footRun"`, "back out (after hours)", 30000);
+      await toDoor(k2);
+      await g(`(${KN}.force = false, true)`);
+      const c5 = await coins();
+      await act(k2); await t.frames(2); await act(k2); await t.frames(4);
+      t.check(`…another owner won't come down ("${(await bubbles()).slice(-60)}") — nothing paid, still outside`, await coins() === c5 && await st() === "footRun" && !/COME IN/.test(await label(k2)));
+      // Shabbos: shut is shut — no knock
+      await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-28T11:00"), true))`);
+      await g(`(ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), ${KN}.at = null, true)`); await t.frames(4);
+      const sh = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)`);
+      if (sh.length) { await toDoor(sh[0]); await act(sh[0]); await t.frames(2); t.check(`🕯️ on Shabbos a shut shop stays shut — no knock (${await label(sh[0])})`, !/KNOCK/.test(await label(sh[0])) && await g(`${KN}.at === null`)); }
+      await g(`(${KN}.force = null, true)`);
+    }
   },
 };

@@ -43,6 +43,20 @@ export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "cl
 export const IA_ODDS = 12;
 /** An envelope at a traffic stop (cop): what's inside (inside the career cap) and the I.A. sting's odds (1 in n). */
 export const ENVELOPE = { coins: 40, sting: 4 };
+/** 💼 CORRUPTION PER ROLE (golden rule 5 › Corruption may pay; ci/careers-world, bent.js). A take pays `coins` THROUGH the
+ *  career cap (an honest shift pays 90–280: a take is a fifth to a third of one). The chance it's found out starts at `risk`
+ *  and grows by `grow` for every earlier take still counted (one drops off every `decay` real days), up to `cap`. Found out =
+ *  every counted take clawed back + `fine` (a sink, never below 0) + `strikes` in that role (3 = fired) + law's `charge` if
+ *  any. Offers come only from a person on a call (the world limits them). careersworld7 simulates long runs: no faucet. */
+/** 🚜 The realtor's farmland (farmland.js): her beds at Kugel Acres for good — no more weekly rent (a sink, ≈ 16 weeks of it). */
+export const FARMLAND = { coins: 2400 };
+export const BENT = {
+    cop: { coins: 40, risk: 0.12, grow: 0.12, cap: 0.75, decay: 5, fine: 120, strikes: 3, charge: "BRIBERY" },
+    nurse: { coins: 35, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 100, strikes: 2, charge: null },
+    reporter: { coins: 45, risk: 0.12, grow: 0.14, cap: 0.75, decay: 5, fine: 90, strikes: 3, charge: null },
+    judge: { coins: 50, risk: 0.12, grow: 0.14, cap: 0.75, decay: 5, fine: 150, strikes: 3, charge: "BRIBERY" },
+    clerk: { coins: 30, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 80, strikes: 2, charge: "BRIBERY" },
+};
 
 /** Exams: one try a real day; the pass mark is in each exam. */
 export const EXAM_TRIES_DAY = 1;

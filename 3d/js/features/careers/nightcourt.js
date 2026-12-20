@@ -16,6 +16,7 @@ import { say as dlgSay, choose as dlgChoose } from "../../core/dialog.js";
 import { ui } from "../../core/uisfx.js";
 import { walkTo } from "../law/scene.js";
 import JUDGE from "./roles/judge.js";
+import { take as takeBent } from "./bent.js";
 import * as R from "./rules.js";
 import { S, K, endShift, pushResult, INDOOR, ledger, now } from "./engine.js";
 import { word, pause, verdictOf } from "./lawshift.js";
@@ -326,8 +327,14 @@ function caseDef(calls, dice, onDone) {
         NC.beat = "rule"; cut(H, api, "bench");
         await pause(0.15); live();
         const rules = mixed(call.rule, dice);
-        const j = Math.max(0, await dlgChoose("LULU", "Your ruling, Your Honor?", rules.map(o => o.t), LU(H))); live();
-        const rl = rules[j] || rules[0]; qs.push(rl.q);
+        // 💼 a bought verdict (bent.js): now and then one side slips an envelope at the bar — a fourth row, for him
+        const side = !NC.force.noBribe && (NC.force.bribe || Math.random() < JUDGE.bent.odds) ? (Math.random() < 0.5 ? "p" : "d") : null;
+        const bought = side ? rules.find(o => o.for === side) : null;
+        if (bought) { await dlgSay(call[side].who, JUDGE.bent.offer, { auto: 0 }); live(); }
+        const rows = rules.map(o => o.t).concat(bought ? [`✉️ ${bought.t.replace(/^\S+\s/, "")} · the envelope`] : []);
+        const j = NC.force.takeBribe && bought ? rules.length : Math.max(0, await dlgChoose("LULU", "Your ruling, Your Honor?", rows, LU(H))); live();
+        const took = !!bought && j === rules.length;
+        const rl = took ? bought : rules[j] || rules[0]; qs.push(rl.q);
         H.speaker = "lulu"; await dlgSay("LULU", rl.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H))); H.speaker = null; live();
         // the gavel: both hands up, down it comes, the word on the wall above her
         NC.beat = "gavel"; cut(H, api, "gavel");
@@ -336,6 +343,7 @@ function caseDef(calls, dice, onDone) {
         act(C.bailiff, "flinch");
         await pause(0.2); live();
         const v = verdictOf(qs);
+        if (took) { try { await takeBent("judge", JUDGE, Math.random(), (w, t) => dlgSay(w, t, { auto: 0 })); } catch (e) { console.error("[careers] bent", e); } live(); }
         try { word(L.order, v === "well" ? "#2E7D32" : v === "okay" ? "#EF6C00" : "#C62828", 1.35, H.cast.lulu.obj); NC.stats.words++; } catch (e) { /* */ }
         NC.beat = "word";
         await pause(1.5); live();

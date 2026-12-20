@@ -488,8 +488,15 @@ YANKEL_ROWS.push(() => {
     if (FM.crateCount(f) > 0) { const q = FM.quote(f, t, dateKey()); rows.push({ label: `${LN.sell} · ${q.total} 💰`, run: sellCrates }); }
     return rows;
 });
+const FOREVER = Date.UTC(2100, 0, 1);
 async function lease() {
     const f = F(), t = now(), had = !!rec(), first = !had && !f.until;
+    // (her own land — the realtor's deed, farmland.js: back to work, nothing to pay)
+    if ((S().n.farmOwned | 0) > 0) {
+        if (!had && !hire("farmer", "bought")) return "You've got three jobs already. Quit one, then we talk dirt.";
+        f.until = Math.max(f.until, FOREVER); saveSoon(); W.key = ""; W.due = true; emit("careers:farm", { a: "lease", until: f.until });
+        return "Your own land! Grab a trowel.";
+    }
     if (first) { const i = await choose(FARMER.home.who, LN.pitch, [`🌱 Deal · ${FARMER.lease.coins} 💰`, "Not now"], { emoji: "👨‍🌾", color: "#7CB342" }); if (i !== 0) return null; }
     if (wallet.coins < FARMER.lease.coins) return LN.poor(FARMER.lease.coins);
     if (!had && !hire("farmer", "bought")) return "You've got three jobs already. Quit one, then we talk dirt.";
