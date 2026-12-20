@@ -5,7 +5,7 @@
 
 /** THE SWITCHES, one per stage (plan §13). `?careers=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…careers…`. A stage lands OFF and goes ON after the pictures + CI. */
-export const SWITCH = { attendant: true, s1: true, farm: true, clerk: true, lawyer: true, judge: true, kollege: true, bt: true, bcba: true, nightlaw: true, nursing: true, da: true, mafia: true, farmx: true, guru: true, advisor: true, reporter: true };      // (s1: stage 1 — cop + nurse — ON since 2026-12-13 · farm: the farmer at Kugel Acres, plan §6.10, ON since 2026-12-13: it only shows where features/farm does · clerk: City Hall's windows, plan §6.5 — stage 2's first role, ON since 2026-12-13 · lawyer: defence in Courtroom 2B, plan §6.2, ON since 2026-12-13 · judge: Night Court, plan §6.3, ON since 2026-12-15 · da: the lawyer's DA branch, plan §6.2, from rank 2 — ON since 2026-12-15 · mafia: the Shpilkis family, plan §6.8 — ON since 2026-12-16 · farmx: the farmer's tractor, the Sunday market + crows, plan §6.10 — ON since 2026-12-16 · guru: the Kvell Method™, plan §6.9, 18+ — ON since 2026-12-16 · advisor: the mayor's advisor, plan §6.6 — ON since 2026-12-16 · reporter: the Midwood Shmooze, plan §6.11 — ON since 2026-12-16)
+export const SWITCH = { attendant: true, s1: true, farm: true, clerk: true, lawyer: true, judge: true, kollege: true, bt: true, bcba: true, nightlaw: true, nursing: true, da: true, mafia: true, farmx: true, guru: true, advisor: true, reporter: true, mayor: true };      // (s1: stage 1 — cop + nurse — ON since 2026-12-13 · farm: the farmer at Kugel Acres, plan §6.10, ON since 2026-12-13: it only shows where features/farm does · clerk: City Hall's windows, plan §6.5 — stage 2's first role, ON since 2026-12-13 · lawyer: defence in Courtroom 2B, plan §6.2, ON since 2026-12-13 · judge: Night Court, plan §6.3, ON since 2026-12-15 · da: the lawyer's DA branch, plan §6.2, from rank 2 — ON since 2026-12-15 · mafia: the Shpilkis family, plan §6.8 — ON since 2026-12-16 · farmx: the farmer's tractor, the Sunday market + crows, plan §6.10 — ON since 2026-12-16 · guru: the Kvell Method™, plan §6.9, 18+ — ON since 2026-12-16 · advisor: the mayor's advisor, plan §6.6 — ON since 2026-12-16 · reporter: the Midwood Shmooze, plan §6.11 — ON since 2026-12-16 · mayor: stage 4, the election + the elected mayor, plan §6.7 — ci/careers-mayor, ON since 2026-12-20: her own town's election until the relay's /civic/* is deployed)
 
 export const DAY = 86400000;
 
@@ -34,7 +34,7 @@ export const COMEBACK_DAYS = 30;
 /** Holding more than one (plan §4.6). */
 export const MAX_ROLES = 3;
 export const OFFICES = ["mayor", "judge"];
-export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "clerk"]];
+export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "clerk"], ["candidate", "judge"], ["mayor", "advisor"]];
 /** A cop in the mafia: Internal Affairs looks at a shift, 1 in this many. */
 export const IA_ODDS = 12;
 /** An envelope at a traffic stop (cop): what's inside (inside the career cap) and the I.A. sting's odds (1 in n). */

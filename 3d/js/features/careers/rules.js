@@ -4,13 +4,14 @@
 // (scripts/tests3d/careersrules.js) with 20,000 random actions.
 import { cleanFarm } from "./farming.js";
 import { cleanSchool } from "./kollege/rules.js";
+import { cleanCivic } from "./vote.js";
 import { DAY, CAREER_DAY, PER_ROLE_DAY, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
 export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const days = ms => Math.floor(ms / DAY);
 
 /** A fresh save (f.careers). */
-export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, n: {}, farm: cleanFarm(null), school: cleanSchool(null) }; }
+export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, n: {}, farm: cleanFarm(null), school: cleanSchool(null), civic: cleanCivic(null) }; }
 /** A save from disk, made safe: a missing or broken key = no roles (plan §4.7). */
 export function clean(raw) {
     const S = fresh();
@@ -34,6 +35,7 @@ export function clean(raw) {
     for (const [k, v] of Object.entries(raw.n || {})) if (/^[a-zA-Z]{1,16}$/.test(k)) S.n[k] = Math.max(0, Math.min(1e6, num(v) | 0));
     S.farm = cleanFarm(raw.farm);
     S.school = cleanSchool(raw.school);
+    S.civic = cleanCivic(raw.civic);          // (🗳️ stage 4: her town's election + her term as mayor — vote.js)
     grandfather(S);
     return S;
 }
@@ -58,7 +60,7 @@ export function planShift(role, rank, seed) {
     const R = rng(seed), [m0, m1] = role.shift.mins, [c0, c1] = role.shift.calls;
     const secs = Math.round((m0 + R() * (m1 - m0)) * 60);
     const n = c0 + Math.floor(R() * (c1 - c0 + 1));
-    const pool = role.calls.filter(c => (c.min || 1) <= rank);
+    const pool = role.calls.filter(c => (c.min || 1) <= rank && (c.max || 9) >= rank);      // (`max`: a call only up to a rank — the petition before she's on the ballot)
     const calls = [];
     let last = null;
     for (let i = 0; i < n; i++) {
