@@ -33,21 +33,28 @@ module.exports = {
     await W.install(t);
     await g(`(ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.traffic.config.enabled = false, ctx.law.hold(9999), ${D}.reset(), true)`);
     // a door with a grown-up at home (the keeper)
-    const key = await g(`(ctx.homes.doors().find(d => { const h = ctx.homes.household(d.id); return h && h.cast.some(k => /dad|mom|bubbe/.test(k)); }) || ctx.homes.doors()[0]).id`);
     // (the house is dressed through ci/insides' placement service: ctx.homes.addInside — homes calls us in the build)
 
+    const keys = await g(`ctx.homes.doors().filter(d => { const h = ctx.homes.household(d.id); return h && h.cast.some(k => /dad|mom|bubbe/.test(k)); }).slice(0, 4).map(d => d.id)`);
+    const leave = async () => { await g(`(() => { const c = ${C}; if (c) { c.V.exit = "door"; c.rt.leave(); } return true; })()`); return t.until(`__lulu3d.state === "footRun"`, "back outside", 30000); };
     for (const [kind, htype] of [["fence", "classic"], ["press", "basement"], ["ledger", "classic"], ["payroll", "newbuild"], ["blackmail", "bubbe"], ["lab", "basement"], ["crates", "twofamily"]]) {
-      await g(`(${D}.reset(), ${D}.force(${JSON.stringify(key)}, ${JSON.stringify(kind)}, ${kind === "crates" ? '"ring"' : "null"}), ctx.homes.debug.htype(${JSON.stringify(htype)}), true)`);
-      const h = await g(`ctx.homes.household(${JSON.stringify(key)})`);
-      await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x}, 0.05, ${h.ap.z}); ctx.foot.obj.position.copy(f); return true; })()`);
-      await t.frames(4);
-      await g(`ctx.homes.enter(${JSON.stringify(key)}, "sneak", "door")`);
-      if (!await t.until(`__lulu3d.state === "interior" && __lulu3d.ctx.homes.debug.VISIT.cur && __lulu3d.ctx.homes.debug.VISIT.cur.rt.ready`, `${kind}: inside`, 60000)) return;
-      await t.frames(20);
-      // the placement service's shape (a stand-in until ci/insides lands it)
-      const staged = await g(`(() => { const r = ${D}.house.cur; return r && r.rt === ${C}.rt ? { kind: r.f.kind, room: r.sp.room, keeper: r.keeper } : null; })()`);
+      // (a house where someone stands within reach of the spot has no find this visit — secretsfit; try the next door)
+      let staged = null, key = keys[0];
+      for (const k2 of keys) {
+        key = k2;
+        await g(`(${D}.reset(), ${D}.force(${JSON.stringify(key)}, ${JSON.stringify(kind)}, ${kind === "crates" ? '"ring"' : "null"}), ctx.homes.debug.htype(${JSON.stringify(htype)}), true)`);
+        const h = await g(`ctx.homes.household(${JSON.stringify(key)})`);
+        await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x}, 0.05, ${h.ap.z}); ctx.foot.obj.position.copy(f); return true; })()`);
+        await t.frames(4);
+        await g(`ctx.homes.enter(${JSON.stringify(key)}, "sneak", "door")`);
+        if (!await t.until(`__lulu3d.state === "interior" && __lulu3d.ctx.homes.debug.VISIT.cur && __lulu3d.ctx.homes.debug.VISIT.cur.rt.ready`, `${kind}: inside`, 60000)) return;
+        await t.frames(20);
+        staged = await g(`(() => { const r = ${D}.house.cur; return r && r.rt === ${C}.rt && !r.dropped ? { kind: r.f.kind, room: r.sp.room, keeper: r.keeper } : null; })()`);
+        if (staged) break;
+        if (!await leave()) return;
+      }
       t.check(`${kind}: staged in a ${htype} (${staged && staged.room}), a grown-up keeps it (${staged && staged.keeper})`, !!staged && staged.kind === kind, JSON.stringify(staged));
-      if (!staged) { await g(`(() => { const c = ${C}; if (c) { c.V.exit = "door"; c.rt.leave(); } return true; })()`); await t.until(`__lulu3d.state === "footRun"`, `${kind}: back outside`, 30000); continue; }
+      if (!staged) continue;
       const hot = await g(`(() => { const r = ${C}.rt, h = r.hots.find(q => (q.id === "secret_tell" || q.id === "sx_tell")); return h ? { x: h.x, z: h.z, r: h.r, label: typeof h.label === "function" ? h.label() : h.label } : null; })()`);
       t.check(`${kind}: its ✋ says what's odd, only close (r ${hot && hot.r})`, hot && hot.r <= 1.95 && /·/.test(hot.label), JSON.stringify(hot));
       // walk up to it (the keeper notices the spot)
