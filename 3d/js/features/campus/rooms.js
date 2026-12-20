@@ -228,9 +228,9 @@ function buildAtrium(rt) {
     const rail = rt.own(new THREE.MeshStandardMaterial({ color: "#cdeaf5", transparent: true, opacity: 0.35, depthWrite: false, roughness: 0.1 }));
     for (const y of [4.2, 8.4]) for (const x of [-W / 2 + 2.25, W / 2 - 2.25]) S.box(rail, x - 0.03, x + 0.03, y, y + 1.0, -D / 2, D / 2, true);
     // the tree in the middle, benches round it
-    kumquatTree(S, 0, -2.6, 1.4); S.col("tree", -1.6, 1.6, -4.2, -1.0);
+    kumquatTree(S, 0, -1.4, 1.4); S.col("tree", -1.6, 1.6, -3.0, 0.2);
     S.group("benches");
-    for (const [x, z, w, d] of [[-3.0, -2.6, 0.5, 2.4], [3.0, -2.6, 0.5, 2.4]]) { S.box("#8d6e63", x - w / 2, x + w / 2, 0.42, 0.5, z - d / 2, z + d / 2); S.box("#455a64", x - w / 2 + 0.05, x + w / 2 - 0.05, 0, 0.42, z - d / 2 + 0.1, z - d / 2 + 0.2); S.box("#455a64", x - w / 2 + 0.05, x + w / 2 - 0.05, 0, 0.42, z + d / 2 - 0.2, z + d / 2 - 0.1); S.col("b" + x, x - w / 2, x + w / 2, z - d / 2, z + d / 2); }
+    for (const [x, z, w, d] of [[-3.0, -1.4, 0.5, 2.4], [3.0, -1.4, 0.5, 2.4]]) { S.box("#8d6e63", x - w / 2, x + w / 2, 0.42, 0.5, z - d / 2, z + d / 2); S.box("#455a64", x - w / 2 + 0.05, x + w / 2 - 0.05, 0, 0.42, z - d / 2 + 0.1, z - d / 2 + 0.2); S.box("#455a64", x - w / 2 + 0.05, x + w / 2 - 0.05, 0, 0.42, z + d / 2 - 0.2, z + d / 2 - 0.1); S.col("b" + x, x - w / 2, x + w / 2, z - d / 2, z + d / 2); }
     // reception (left) — a long white desk, the logo behind it
     S.group("desk");
     S.box("#fafafa", -7.6, -4.2, 0, 1.05, -3.2, -2.4); S.box(ORANGE, -7.7, -4.1, 1.05, 1.1, -3.3, -2.3); S.col("desk", -7.7, -4.1, -3.3, -2.3);
@@ -252,7 +252,7 @@ function buildAtrium(rt) {
     rt.every(12, 18, r2 => { const s = r2.byId.staff2; if (s && !r2.busy) r2.bubble(pick(["What if the phone… was a tree.", "Needs more kumquat.", "*sketches the tree for the 40th time*"]), s.p.obj, 2.4); });
     rt.hot({ id: "tova", x: -5.9, z: -2.0, r: 1.5, who: "tova", label: "👋 Talk to Tova", action: r2 => askTova(r2) });
     rt.hot({ id: "lift", x: 7.4, z: 4.6, r: 1.4, label: "🛗 The lift", action: r2 => { tone(240, 0.12, "square", 0.05); return r2.say("", "The badge reader blinks red at you. Beep. Staff only — Tova has the visitor badges, and she has opinions.", { emoji: "🛗", color: "#455a64" }); } });
-    rt.hot({ id: "tree", x: 0, z: -4.8, r: 1.3, label: "🍊 The kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four storeys of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
+    rt.hot({ id: "tree", x: 0, z: -3.6, r: 1.3, label: "🍊 The kumquat tree", action: r2 => r2.say("", pick(["A real kumquat tree. Indoors. Four storeys of sunlight just for it.", "A sign: PLEASE DO NOT PICK THE PRODUCT.", "One kumquat is a slightly different orange. Someone's going to get fired."]), { emoji: "🍊", color: ORANGE }) });
 }
 async function askTova(rt) {
     const o = rt.byId.tova, S = { emoji: "👋", color: "#455a64", person: o }, sh = showAt(keyClock(), isShut());
