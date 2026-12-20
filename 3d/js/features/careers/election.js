@@ -101,7 +101,7 @@ export function ballot(term, town, c = C()) {
     if (c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town) {
         const en = endorsements();
         list.push({ id: HER, name: "Lulu", short: "Lulu", kind: "player", color: "#1565C0", slogan: SLOGANS[c.filed.slogan] || SLOGANS[0], filedAt: c.filed.at, effort: effort(c), facts: facts(), rung: rung(),
-            endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length, scandals: 0 });
+            endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length), scandals: 0, marks: (c.filed.marks || []).slice() });
     }
     return list;
 }
@@ -189,7 +189,7 @@ on("careers:call", e => {
     const c = C(), rec = S().roles.candidate, door = e.door || `x:${e.pick | 0}`;
     if (!rec) return;
     if (rec.rank < 2) {
-        const yes = e.q === "well" || (e.q === "okay" && V.rng((e.pick ^ 0x9e3779b9) >>> 0)() < 0.5);
+        const yes = EL.force.signs != null ? (EL.force.signs && e.q !== "bad") : V.signs(e.q, rung(), V.rng((e.pick ^ 0x9e3779b9) >>> 0)());      // (a nobody's door says yes less often: the world, not a gate)
         if (yes && !c.sigs.includes(door)) { c.sigs.push(door); EL.stats.sigs++; }
         log("sign", { door, yes, n: c.sigs.length });
         if (!quiet()) H.toast(yes ? `📝 Signed! ${c.sigs.length}/${sigsNeed()}` : "📝 No signature at that door.", yes ? "gold" : "", { key: "careers:radio" });
@@ -207,20 +207,16 @@ on("careers:call", e => {
 const WHY = {
     closed: p => `Filing's closed this term. It opens again on ${dayName(p, 1)}, the first day of the next one.`,
     already: () => "You're already on the ballot, dear.",
-    limit: () => "Two terms in a row. The rules say sit one out. Run again after that.",
-    judge: () => "A judge can't run for mayor. Hang up the robe first.",
+    limit: () => "Two terms in a row. The town charter says sit one out. Run again after that.",
     full: () => "The ballot's full. Six names. Try next term.",
-    warrant: () => "There's a warrant on your name. Candidates can't have warrants. It's a whole rule.",
-    convicted: () => "A conviction this week? Wait a week. Voters forget fast. The form doesn't.",
-    rung: () => "Nobody knows you yet, dear. Be a bit of a Somebody in town first.",
-    days: () => `You need ${V.FILE.days} days around town first. You've got ${played()}.`,
     sigs: () => `${C().sigs.length} of ${sigsNeed()} signatures. Keep knocking.`,
     poor: () => `That's ${V.FILE.fee.toLocaleString()} 💰. You don't have it yet.`,
 };
 /** The filing's facts for vote.js › canFile. */
 function fileFacts(town, p = pos()) {
     const c = C(), s = S();
-    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && (c.past.term === p.term || (c.past.inRow >= 9 && c.past.term === p.term - 1)) ? { term: p.term, inRow: c.past.inRow } : null, term: p.term,      // (inRow 9 = removed: the next term's filing is closed to her too)
+    return { stage: p.stage, already: !!(c.filed && c.filed.paid && c.filed.term === p.term), office: c.office ? { term: c.office.term, inRow: c.office.inRow } : c.past && c.past.term === p.term ? { term: p.term, inRow: c.past.inRow } : null, term: p.term,
+        removed: !!(c.past && c.past.removed && c.past.term >= p.term - 1),
         judge: !!s.roles.judge, rung: rung(), played: played(), convictedDays: convDays(), warrant: warrant(), coins: coins(), sigs: c.sigs.length, sigsNeed: sigsNeed(), count: (SLATE[town] || []).length, local: true };
 }
 export const filedHere = (town, p = pos(), c = C()) => !!(c.filed && c.filed.paid && c.filed.term === p.term && c.filed.town === town);
@@ -291,7 +287,7 @@ async function petitionDesk(rt, nm, o, town, p) {
     const sl = await pickSlogan(rt, nm, o, p);
     if (sl == null) return true;
     if (EL.force.coins == null && !rt.pay(V.FILE.fee)) { await rt.say(nm, WHY.poor(p), o); return true; }
-    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true };
+    c.filed = { term: p.term, town, slogan: sl, at: now(), paid: true, marks: V.marks(fileFacts(town, p)) };
     const rec = S().roles.candidate; if (rec) { rec.rank = 2; rec.rankAt = now(); }
     EL.stats.filed++;
     saveSoon();
@@ -299,7 +295,7 @@ async function petitionDesk(rt, nm, o, town, p) {
     emit("careers:election", { phase: "filed", town, slogan: sl });
     try { if (who(rt)) who(rt).p.act("swing"); } catch (e) { /* */ }
     stampTimes(rt, 3);
-    await rt.say(nm, `*STAMP.* *STAMP.* *STAMP.* In triplicate. "${SLOGANS[sl]}" — you're on the ballot. The campaign starts ${dayName(p, p.fileEnd + 1)}.`, o);
+    await rt.say(nm, `*STAMP.* *STAMP.* *STAMP.* In triplicate. "${SLOGANS[sl]}" — you're on the ballot. The campaign starts ${dayName(p, p.fileEnd + 1)}.${c.filed.marks.length ? " The Shmooze will have a field day, mind you." : ""}`, o);
     return true;
 }
 const who = rt => (rt && rt.byId && (rt.byId.clerk_permits || rt.byId["clerk_permits"])) || null;

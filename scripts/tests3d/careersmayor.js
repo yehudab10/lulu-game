@@ -92,14 +92,22 @@ module.exports = {
       await shots("window");
       await away();
       const c0 = await coins();
-      for (const [knob, re] of [["rung = 1", /Nobody/], ["played = 4", /You need/], ["warrant = true", /There's a w/], ["convDays = 2", /A convictio/]]) {
+      // golden rule 14: no invisible gate — a nobody, a new player, a warrant, a fresh conviction all get the petition
+      for (const knob of ["rung = 0", "played = 0", "warrant = true", "convDays = 1"]) {
         await g(`(${EL}.EL.force.rung = 3, ${EL}.EL.force.played = 30, ${EL}.EL.force.warrant = false, ${EL}.EL.force.convDays = 99, ${EL}.EL.force.${knob}, true)`);
         await permits(); await pickOpt(/Run for mayor/);
-        const r0 = await advance(); const line = (r0 && r0.txt) || await said(); await drain();
-        t.check(`${knob} → one plain line (${line.slice(0, 70)})`, re.test(line) && !await g(`${C}.has("candidate")`));
+        const o2 = await opts();
+        t.check(`${knob} → no refusal: Form C-1 is offered (${JSON.stringify(o2)})`, o2.some(x => /Take the petition/.test(x)));
         await away();
       }
-      t.check("nothing charged for a refusal", await coins() === c0);
+      // the town charter's two-term limit is the one line the window says
+      await g(`(${D}.S().civic.office = { town: "midwood", term: 25, from: 0, to: 0, inRow: 2, lastTerm: 25 }, true)`);
+      await permits(); await pickOpt(/Run for mayor/);
+      const r0 = await advance(); const line = (r0 && r0.txt) || await said(); await drain();
+      t.check(`two terms in a row → the charter, in one line (${line.slice(0, 60)})`, /Two terms/.test(line) && !await g(`${C}.has("candidate")`));
+      await away();
+      await g(`(${D}.S().civic.office = null, true)`);
+      t.check("nothing charged for asking", await coins() === c0);
       await g(`(${EL}.EL.force.rung = 3, ${EL}.EL.force.played = 30, ${EL}.EL.force.warrant = false, ${EL}.EL.force.convDays = 99, true)`);
     });
 
@@ -131,7 +139,7 @@ module.exports = {
         await opts(); await shots("pitch", 10);
         await pickOpt(/One signature/); await drain(10);
       }
-      await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", true)`);
+      await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", ${EL}.EL.force.signs = true, true)`);
       const n0 = await g(`${D}.S().civic.sigs.length`);
       for (let i = 0; i < 6 && await g(`!!${D}.S().shift && !${D}.S().shift.back`); i++) {
         const t2 = await g(`(() => { const t = ${D}.target(); return t && t.door ? t.door : null; })()`);

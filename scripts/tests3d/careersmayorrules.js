@@ -28,8 +28,8 @@ module.exports = {
     t.check("stage 4's switch is a boolean in the source (data.js › SWITCH.mayor)", typeof D.SWITCH.mayor === "boolean");
     t.check("two role rows: the candidate + the mayor, both elected, both never paid by the shift, both never ranked by points",
       ROLES.candidate && ROLES.mayor && ["candidate", "mayor"].every(id => ROLES[id].ways.includes("election") && ROLES[id].noRank && ROLES[id].noPay && ROLES[id].pay.every(b => b[0] === 0 && b[1] === 0)));
-    t.check("the mayor is a public office (one office at a time), the candidate can't be a judge, the mayor can't be a clerk or a judge",
-      ROLES.mayor.public && D.OFFICES.includes("mayor") && D.CONFLICTS.some(c => c.includes("candidate") && c.includes("judge")) && D.CONFLICTS.some(c => c.includes("mayor") && c.includes("clerk")));
+    t.check("the mayor is a public office (one office at a time) and can't be a clerk or a judge; a judge may RUN (golden rule 14: her robe is used against her, not a refusal)",
+      ROLES.mayor.public && D.OFFICES.includes("mayor") && !D.CONFLICTS.some(c => c.includes("candidate")) && D.CONFLICTS.some(c => c.includes("mayor") && c.includes("clerk")));
     t.check("the petition is rank 1's (max 1), the canvass rank 2's (min 2)", ROLES.candidate.calls.filter(c => c.max === 1).length >= 3 && ROLES.candidate.calls.filter(c => c.min === 2).length >= 3);
     let petOk = true, canOk = true;
     for (let s = 1; s < 2000; s++) { if (R.planShift(ROLES.candidate, 1, s).calls.some(c => !/^sign_/.test(c.id))) petOk = false; if (R.planShift(ROLES.candidate, 2, s).calls.some(c => /^sign_/.test(c.id))) canOk = false; }
@@ -59,10 +59,16 @@ module.exports = {
     const ok = { stage: "filing", already: false, office: null, term: 25, judge: false, rung: 3, played: 30, convictedDays: Infinity, warrant: false, coins: 5000, sigs: 20, sigsNeed: 16, count: 2 };
     const f = o => V.canFile(Object.assign({}, ok, o));
     t.check("every requirement met → she may file", f({}) === "");
-    t.check("each refusal, in order: closed · already · limit · judge · full · warrant · convicted · rung · days · sigs · poor",
+    t.check("only the WORLD refuses, in order: closed (the window's dates) · already · the charter's two-term limit · a full ballot · signatures · the fee",
       f({ stage: "campaign" }) === "closed" && f({ already: true }) === "already" && f({ office: { term: 25, inRow: 2 } }) === "limit" && f({ office: { term: 25, inRow: 1 } }) === ""
-      && f({ judge: true }) === "judge" && f({ count: 6 }) === "full" && f({ warrant: true }) === "warrant" && f({ convictedDays: 3 }) === "convicted" && f({ convictedDays: 8 }) === ""
-      && f({ rung: 1 }) === "rung" && f({ played: 20 }) === "days" && f({ sigs: 15 }) === "sigs" && f({ coins: 999 }) === "poor" && f({ judge: true, warrant: true }) === "judge");
+      && f({ count: 6 }) === "full" && f({ sigs: 15 }) === "sigs" && f({ coins: 999 }) === "poor");
+    t.check("golden rule 14: no invisible gate — a judge, a warrant, a conviction this week, a nobody, a new player, a removed mayor may all file",
+      f({ judge: true }) === "" && f({ warrant: true }) === "" && f({ convictedDays: 1 }) === "" && f({ rung: 0 }) === "" && f({ played: 0 }) === "" && f({ removed: true }) === "");
+    t.check("…and her record is used against her instead (marks: the headline, the debate jab, a minus with the NPC voters)",
+      JSON.stringify(V.marks(Object.assign({}, ok, { warrant: true, convictedDays: 2, judge: true, removed: true }))) === JSON.stringify(["warrant", "convicted", "judge", "removed"]) && V.marks(ok).length === 0);
+    let sNobody = 0, sMacher = 0;
+    for (let i = 0; i < 4000; i++) { const r = V.rng(i + 1)(); if (V.signs("well", 0, r)) sNobody++; if (V.signs("well", 4, r)) sMacher++; }
+    t.check(`a nobody's petition is harder at the doors, not refused (well: ${sNobody} vs ${sMacher} of 4,000 sign)`, sNobody > 2000 && sMacher > sNobody && !V.signs("bad", 5, 0));
     t.check("the fee is 1,000, the world ballot asks 50 signatures, her own town's 16", V.FILE.fee === 1000 && V.FILE.sigs === 50 && V.FILE.sigsLocal === 16);
     t.check("term limits: two in a row, then sit one out", V.mayRun({ lastTerm: 26, inRow: 2 }, 26) === false && V.mayRun({ lastTerm: 26, inRow: 1 }, 26) && V.mayRun({ lastTerm: 24, inRow: 2 }, 26) && V.nextInRow({ lastTerm: 25, inRow: 1 }, 26) === 2 && V.nextInRow({ lastTerm: 23, inRow: 2 }, 26) === 1 && V.nextInRow(null, 26) === 1);
     t.check("a slogan: a picked index, or typed text through the username filter (≤ 32)", V.checkSlogan(3, M.SLOGANS) === "" && V.checkSlogan(99, M.SLOGANS) === "slogan" && V.checkSlogan("Kugel for all") === "" && V.checkSlogan("x".repeat(40)) !== "" && V.checkSlogan("call 5551234567") !== "");
