@@ -19,7 +19,7 @@ module.exports = {
     const TYPES = ["bubbe", "starter", "bigfamily", "basement", "newbuild", "twofamily", "classic"];
 
     // ── the table ──
-    t.check("the switch is OFF in the source until it has been looked at", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (2026-12-20, after the pictures)", D.SWITCH.on === true);
     for (const [k, F] of Object.entries(D.FINDS)) {
       t.check(`${k}: house types are real ids`, F.types.length && F.types.every(x => TYPES.includes(x)));
       t.check(`${k}: never in a kids' room`, !F.room.includes("kids"));
@@ -55,9 +55,10 @@ module.exports = {
     t.check("seen: a record + a note row", s1.fresh && S.notes.length === 1 && S.notes[0].text === D.FINDS.fence.note);
     t.check("seen twice: one record, one note", !R.see(S, "midwood:1:1", f, { day: "2026-12-21" }).fresh && S.notes.length === 1);
     const r = S.seen[f.key];
-    t.check("at the door: tell / report / reporter / nothing (no cut before telling)", R.choicesFor(r, { door: true }).join() === "tell,report,reporter,nothing");
+    t.check("at the door: tell / report / reporter / DA / family / nothing (no cut before telling them)", R.choicesFor(r, { door: true }).join() === "tell,report,reporter,da,family,nothing", R.choicesFor(r, { door: true }).join());
     t.check("from the 📱: no door-only choices", !R.choicesFor(r, {}).includes("tell") && !R.choicesFor(r, {}).includes("cut"));
-    t.check("in the family: the family's row; a DA-side lawyer: the DA's row", R.choicesFor(r, { mafia: true, da: true }).includes("family") && R.choicesFor(r, { da: true }).includes("da"));
+    t.check("rule 14: the family + the DA are offered to anyone (the world answers, not a hidden rule)", R.choicesFor(r, {}).includes("family") && R.choicesFor(r, {}).includes("da"));
+    t.check("inside, after the reveal: help yourself to a stash (a fence has one)", R.choicesFor(r, { inside: true }).includes("rob") && !R.choicesFor(r, {}).includes("rob"));
     t.check("tell: once", R.tell(S, f.key) && !R.tell(S, f.key) && r.favour === 1);
     t.check("told → the cut is offered at the door", R.choicesFor(r, { door: true }).includes("cut"));
     t.check("the favour: once, in that town only", !R.useFavour(S, "lakewood") && R.useFavour(S, "midwood") && !R.useFavour(S, "midwood"));
@@ -74,9 +75,34 @@ module.exports = {
     }
     maxWeek = Math.max(...Object.values(wk));
     t.check(`a year of cutting everything 5× a day: ≤ ${D.TUNE.cutWeek} a real week (max ${maxWeek}, total ${total})`, maxWeek <= D.TUNE.cutWeek && total <= D.TUNE.cutWeek * 54);
-    t.check("risk grows with every cut → exposed", Object.values(S2.seen).some(x => x.exposed));
+    t.check("the gamble: some households wrote her name down over a year", Object.values(S2.seen).some(x => x.exposed));
+    // ── golden rule 5 › Corruption may pay: a long run — cut every household every week until her name comes up, then the
+    //    raid's clawback (clawX × what she took there). The expected value is NOT a free income. ──
+    {
+      let net = 0, n = 0, worst = 0;
+      for (let h = 0; h < 2000; h++) {
+        const S5 = R.blank(); const g = R.findAt(`sim:${h}:1`, "classic", "2026-12", { rate: 1, kind: "fence" });
+        R.see(S5, `sim:${h}:1`, g, {}); R.tell(S5, g.key);
+        let got = 0;
+        for (let w = 0; w < 52; w++) { const c = R.cut(S5, g.key, new Date(2027, 0, 3 + w * 7)); got += c.coins; if (S5.seen[g.key].exposed) break; }
+        const r5 = S5.seen[g.key], v = got - R.clawback(r5);
+        net += v; n++; worst = Math.min(worst, v);
+      }
+      const ev = net / n;
+      console.log(`    the cut, cut-till-caught: ${ev.toFixed(1)} coins a household on average, the worst ${worst}`);
+      t.check(`cutting till caught: the expected value per household is small or negative (${ev.toFixed(1)}), and it can cost more than it paid (worst ${worst})`, ev < 15 && worst < 0);
+      // the careful player: one cut from each household and walk away — pocket money, rare (≈ 1 door in 22, monthly)
+      let one = 0; for (let h = 0; h < 2000; h++) { const S6 = R.blank(); const g = R.findAt(`one:${h}`, "classic", "2026-12", { rate: 1, kind: "fence" }); R.see(S6, `one:${h}`, g, {}); R.tell(S6, g.key); const c = R.cut(S6, g.key, new Date(2027, 0, 3)); one += c.coins - R.clawback(S6.seen[g.key]); }
+      t.check(`one cut and walk away: ${(one / 2000).toFixed(1)} coins on average (under a few minutes of honest play)`, one / 2000 < 12);
+    }
+    // ── robbing a stash: once per find ──
+    { const S7 = R.blank(); const g = R.findAt("rob:1", "classic", "2026-12", { rate: 1, kind: "payroll" }); R.see(S7, "rob:1", g, {});
+      const a = R.rob(S7, g.key, {}), b = R.rob(S7, g.key, {});
+      t.check(`help yourself: ${a.coins} once (${D.TUNE.rob.join("–")}), never twice; the ring knows`, a.coins >= D.TUNE.rob[0] && a.coins <= D.TUNE.rob[1] && b.coins === 0 && S7.seen[g.key].ringKnows);
+      const c = R.findAt("rob:2", "classic", "2026-12", { rate: 1, kind: "crates" }); R.see(S7, "rob:2", c, {});
+      t.check("no stash in every find (the crates: none)", R.rob(S7, c.key, {}).coins === 0); }
     t.check("no cut before telling them", R.cut(R.blank(), "nope", new Date()).coins === 0);
-    t.check("no choice row carries coins in the data (only rules.cut + bigChoice pay)", Object.values(D.CHOICES).every(c => !("coins" in c) && !("pay" in c)));
+    t.check("no choice row carries coins in the data (only rules.cut / rob / bigChoice pay)", Object.values(D.CHOICES).every(c => !("coins" in c) && !("pay" in c)));
 
     // ── report + raid ──
     const S3 = R.blank();

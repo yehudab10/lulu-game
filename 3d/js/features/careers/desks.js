@@ -197,6 +197,7 @@ async function business(rt, r, o) {
         if (lv > need.notorietyMax) { await rt.say(who, r.L.notoriety, o); return true; }
     }
     if (need.convictedDays && s.conv && t - s.conv < need.convictedDays * DAY) { await rt.say(who, r.L.convicted(Math.floor((t - s.conv) / DAY)), o); return true; }
+    if (r.refuse && r.refuse()) { await rt.say(who, r.L.refused, o); return true; }      // (the world's own no: the family after she talked — family.js)
     const ex = s.exams[r.exam || r.id];
     if (ex) return licence(rt, r, o, ex);
     if (r.examPlay && EXAMS[r.examPlay] && EXAMS[r.examPlay].pending && EXAMS[r.examPlay].pending()) { await rt.say(who, r.examLines.courseBooked, o); try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* */ } return true; }

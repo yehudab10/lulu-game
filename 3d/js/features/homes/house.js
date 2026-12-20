@@ -551,6 +551,18 @@ function build(rt) {
         const prio = h => h.id === "door" ? 9 : /^win_/.test(h.id) ? 8 : /^safe_/.test(h.id) ? 7 : /^(couch|cholent|souvenir)$/.test(h.id) ? 6 : /^(look_|task_)/.test(h.id) ? 5 : /^use_/.test(h.id) ? 3 : 2;
         const B = rt.bounds, free = (x, z) => { if (x < B.x0 + 0.05 || x > B.x1 - 0.05 || z < B.z0 + 0.05 || z > B.z1 - 0.05) return false; return !rt.cols.some(c => c.on && Math.hypot(x - clamp(x, c.x0, c.x1), z - clamp(z, c.z0, c.z1)) < 0.32); };
         V.hotStuck = spread(rt.hots.filter(h => !h.track && h.x != null).sort((a, b) => prio(a) - prio(b)), free, { reach: 2.6 });
+        // (a ✋ with nowhere of its own left — a crowded kitchen: a second window, an extra thing to grab — is left out rather
+        //  than stacked on another; she always keeps the door and at least one window)
+        const wins = () => rt.hots.filter(h => /^win_/.test(h.id)).length;
+        for (const id of V.hotStuck.slice()) {
+            const k = rt.hots.findIndex(h => h.id === id);
+            if (k < 0 || id === "door" || /^(safe_|look_|task_|sx_)/.test(id) || (/^win_/.test(id) && wins() <= 1)) continue;
+            rt.hots.splice(k, 1);
+            const it = /^grab_/.test(id) && V.items[id.slice(5)];
+            if (it) { it.obj.visible = false; it.left = true; }
+            (V.hotLeft = V.hotLeft || []).push(id);
+            V.hotStuck.splice(V.hotStuck.indexOf(id), 1);
+        }
     } catch (e) { V.spreadErr = String(e && e.stack || e); console.error("[homes] spread", e); }
     rt.extraEl.innerHTML = "";
     if (ctx.G) { V.hint = ctx.G.hint; ctx.G.hint = ""; }        // (foot's "find a car" hint doesn't belong in a living room)
