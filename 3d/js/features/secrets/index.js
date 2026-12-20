@@ -380,7 +380,10 @@ const recAt = id => S.seen[`${id}@${month()}`] || null;
 function houseHooks() {
     const H = ctx.homes;
     if (!H) return;
-    try { if (H.onDress) H.onDress(P => HSE.dress(P, houseApi)); } catch (e) { console.error("[secrets] onDress", e); }
+    try {
+        if (H.addInside) H.addInside(ID, Hx => HSE.dress(HSE.fromInside(Hx), houseApi));       // (ci/insides' service, as agreed)
+        else if (H.onDress) H.onDress(P => HSE.dress(P, houseApi));
+    } catch (e) { console.error("[secrets] addInside", e); }
     // at their door: ONE labelled row (rule 13) — "I know what's in there" → the keeper comes to the door, their line + reason
     try {
         if (H.doorRow) H.doorRow((home, api) => {

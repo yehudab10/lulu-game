@@ -97,6 +97,16 @@ function buildFind(kind) {
     return { g, open };
 }
 
+/** ci/insides' shape (ctx.homes.addInside(id, fn(H)) — agreed 2026-12-20) → the one this file reads. H: { key, home, type,
+ *  mode, rooms, D, wall, rng, spot({ w, d, room, against, clear, tag }), add(obj, at, { solid, view }), look({ id, at, label,
+ *  r, action, enabled }), bubble(text, who), noise, seen, rt?, V? }. */
+export function fromInside(H) {
+    return {
+        doorId: H.key, type: H.type, rooms: H.rooms, D: H.D, wall: H.wall, home: Object.assign({ key: H.key }, H.home), rt: H.rt || null, V: H.V || { mode: H.mode },
+        spot: o => H.spot({ w: o.w, d: o.d, room: o.room, against: o.wall ? "wall" : "floor", clear: 0.7, tag: o.key }),
+        H,
+    };
+}
 /** onDress: is there a find behind this door this month? → stage it. `api` = index.js' { findAt, saw, live }. */
 export function dress(P, api) {
     try {
@@ -110,18 +120,21 @@ export function dress(P, api) {
         const fp = FOOT[f.kind];
         const sp = P.spot({ room, w: fp.w, d: fp.d, wall: fp.wall, key: "secrets:" + f.kind });
         if (!sp) { HV.log.push({ ev: "nofit", door: P.doorId, kind: f.kind }); return null; }
-        const rt = P.rt, V = P.V;
+        const rt = P.rt, V = P.V, H = P.H || null;
         const B = buildFind(f.kind);
         B.g.position.set(sp.x, 0, sp.z); B.g.rotation.y = sp.ry || 0;
-        rt.add(B.g);
-        if (P.solid) try { P.solid(sp, f.kind === "press" ? "floor" : "low"); } catch (e) { /* homes */ }
+        if (H && H.add) H.add(B.g, sp, { solid: f.kind !== "press", view: f.kind === "fence" || f.kind === "lab" ? "tall" : "low" });
+        else rt.add(B.g);
+        if (!H && P.solid) try { P.solid(sp, f.kind === "press" ? "floor" : "low"); } catch (e) { /* homes */ }
         const keeper = (P.home && P.home.cast || []).find(k => k === "dad" || k === "mom" || k === "bubbe" || k === "zeidy") || null;
         const C = HV.cur = { rt, V, P, f, F, B, sp, t: -1, keeper, said: false, revealed: false, home: P.home };
         // the ✋: only close; it says what's odd
         // (she stands in front of it and a little to one side, so the camera sees the thing past her, not her back)
         const ry = sp.ry || 0, out = fp.d / 2 + 0.6, side = fp.w / 2 + 0.25;
         const front = { x: sp.x + Math.sin(ry) * out + Math.cos(ry) * side, z: sp.z + Math.cos(ry) * out - Math.sin(ry) * side };
-        rt.hot({ id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) });
+        const look = { id: "secret_tell", x: front.x, z: front.z, r: TUNE.near, label: `${F.tellLine} · ${F.look}`, enabled: () => !C.revealed, action: () => reveal(C, api) };
+        if (H && H.look) H.look({ id: "tell", at: { x: front.x, z: front.z, ry: sp.ry || 0 }, label: look.label, r: TUNE.near, enabled: look.enabled, action: look.action });
+        else rt.hot(look);
         HV.log.push({ ev: "dress", door: P.doorId, kind: f.kind, room });
         return C;
     } catch (e) { console.error("[secrets] dress", e); return null; }
@@ -132,16 +145,16 @@ function reveal(C, api) {
     const rt = C.rt;
     A.sfxCloseCall(4);
     // she turns to it; the camera holds on the thing (the room's use-shot)
-    try { const L = rt.lulu.obj; L.rotation.y = Math.atan2(C.sp.x - L.position.x, C.sp.z - L.position.z); } catch (e) { /* room */ }
-    rt.useShot = { t: 4.2, u: { obj: C.B.g } };
+    if (rt) try { const L = rt.lulu.obj; L.rotation.y = Math.atan2(C.sp.x - L.position.x, C.sp.z - L.position.z); } catch (e) { /* room */ }
+    if (rt) rt.useShot = { t: 4.2, u: { obj: C.B.g } };
     const sneaked = !!(C.V && C.V.mode === "sneak");
     // (she UNDERSTANDS after it opens: her line, then — a thread — what it points to)
-    const say = (text, at, secs) => { try { rt.bubble(text, at, secs); } catch (e) { /* room gone */ } };
+    const say = (text, at, secs) => { try { if (rt && rt.bubble) rt.bubble(text, at, secs); else if (C.P.H && C.P.H.bubble) C.P.H.bubble(text, "lulu"); } catch (e) { /* room gone */ } };
     setTimeout(() => {
-        if (rt.disposed) return;
-        say(C.F.see, rt.lulu.obj, 3.4);
+        if (rt && rt.disposed) return;
+        say(C.F.see, rt ? rt.lulu.obj : null, 3.4);
         api.saw(C.P.doorId, C.f, { sneaked, fam: C.home && C.home.name });
-        if (C.f.thread && TRAILS[C.f.thread]) setTimeout(() => { if (!rt.disposed) say(TRAILS[C.f.thread].steps[0].see, rt.lulu.obj, 3.6); }, 3600);
+        if (C.f.thread && TRAILS[C.f.thread]) setTimeout(() => { if (!rt || !rt.disposed) say(TRAILS[C.f.thread].steps[0].see, rt ? rt.lulu.obj : null, 3.6); }, 3600);
     }, 900);
     HV.log.push({ ev: "reveal", kind: C.f.kind, sneaked });
 }
@@ -149,9 +162,9 @@ function reveal(C, api) {
 export function tick(dt) {
     const C = HV.cur;
     if (!C) return;
-    if (C.rt.disposed) { HV.cur = null; return; }
+    if (C.rt ? C.rt.disposed : !(ctx.homes && ctx.homes.inside)) { HV.cur = null; return; }
     if (C.t >= 0 && C.t < 1) { C.t = Math.min(1, C.t + dt / 0.85); const e = C.t < 0.5 ? 2 * C.t * C.t : 1 - (-2 * C.t + 2) ** 2 / 2; C.B.open(e); }
-    if (!C.V || !C.V.res) return;
+    if (!C.rt || !C.V || !C.V.res) return;
     // (the keeper: the household's grown-up who is HOME in this scene — the dad may be at work)
     const res = C.V.res.find(r => r.kind === C.keeper) || C.V.res.find(r => /^(dad|mom|bubbe|zeidy)$/.test(r.kind));
     if (!res || !res.p || !res.p.obj) return;
