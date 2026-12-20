@@ -25,6 +25,7 @@ import { SHOPS, NAMED, STREETS, LULU_AT, titleCase } from "./data.js";
 import { openAt, nextOpen, todayText } from "./hours.js";
 import { dress, ROOM_ID } from "./room.js";
 import * as RG from "./refuge.js";
+import * as AH from "./afterhours.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 
@@ -106,7 +107,7 @@ function label(f) {
     const s = stateOf(f), R = rowOf(f), name = title(f.name);
     if (s === "open" && hunted()) return RG.offerLabel(f) || `${R.emoji || "🏪"} ${name.toUpperCase()} — DUCK IN?`;
     if (s === "open") return `${R.emoji || "🏪"} ${name.toUpperCase()} — WALK IN`;
-    if (s === "closed") { const n = nextOpen(R.hours); return `🕐 ${name.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; }
+    if (s === "closed") { const k = AH.label(f, name.toUpperCase()); if (k) return k; const n = nextOpen(R.hours); return `🕐 ${name.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; }
     if (s === "claimed") { const c = F.claims.get(f.id); return (c && c.label) || `🏪 ${name.toUpperCase()}`; }
     if (f.st && f.st.bowling) return "🎳 COMING SOON: EAST MIDWOOD LANES";
     return { soon: "🚧 COMING SOON", lease: "🏷️ FOR LEASE", use: `🔧 ${name.toUpperCase()}: BACK IN 5`, office: "🏢 OFFICES UPSTAIRS", dentist: "🦷 UPSTAIRS", gone: "🪧 CLOSED FOR GOOD" }[s] || "🏪";
@@ -122,16 +123,18 @@ function act(f) {
     if (s === "claimed" && hunted()) { say("Not with the police right behind her!"); return true; }
     if (s === "open") return enter(f);
     if (s === "claimed") { const c = F.claims.get(f.id); try { return c && c.enter ? c.enter(f) : false; } catch (e) { console.error("[storefronts] claim", e); return false; } }
-    if (s === "closed") { say(`"${R.shut || "CLOSED"}"${nextOpen(R.hours) ? " — " + nextOpen(R.hours) : ""}`); if (f.door && ctx.doors) ctx.doors.rattle(f.door.x, f.door.z); return true; }   // (🚪 its door rattles, stays shut)
+    // (🚪 its door rattles, stays shut — then ci/freedom's knock: the owner upstairs may come down, for a fee; afterhours.js)
+    const sign = () => { say(`"${R.shut || "CLOSED"}"${nextOpen(R.hours) ? " — " + nextOpen(R.hours) : ""}`); if (f.door && ctx.doors) ctx.doors.rattle(f.door.x, f.door.z); };
+    if (s === "closed") { if (!AH.knock(f, { sign, enter })) sign(); return true; }
     if (s === "soon") { say(f.st.bowling ? "East Midwood Lanes! Bowling! In MIDWOOD! …'Strike while the iron is hot.' They're very proud of that one." : `"COMING SOON: ${soonLines()[1]}." ${pick(LULU_AT.soon)}`); return true; }
     if (s === "use" && R && R.shut) { say(`"${R.shut}" — ${pick(LULU_AT.use)}`); return true; }
     say(pick(LULU_AT[s] || LULU_AT.lease));
     return true;
 }
 /** Walk into an open front's shop (the one shared room, dressed as it). */
-export function enter(f) {
+export function enter(f, opts = {}) {
     const R = rowOf(f), reg = ctx.interiors && ctx.interiors[ROOM_ID];
-    if (!R || !reg || stateOf(f) !== "open") return false;
+    if (!R || !reg || !(stateOf(f) === "open" || (opts.after && stateOf(f) === "closed"))) return false;     // (after: the owner came down)
     dress(f.st.shop, R, [f.name, f.sub]);
     const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
     const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
@@ -471,5 +474,5 @@ ctx.storefronts = {
     directory, leasable, reservedFor, claim, release,
     /** Re-lay the windows' light on the pavement (features/tamper: a block went dark / came back). */
     relight: () => packGlow(),
-    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, KN: AH.KN, KNOCK: AH.KNOCK, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };

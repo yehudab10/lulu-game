@@ -70,7 +70,7 @@ export const COL = {
 /** Hours (storefronts/hours.js format, the world's clock): when people are on campus. Shabbos / Yom Tov: nobody. */
 export const HOURS = { open: "0-5 7-20", arrive: [7.5, 10], lunch: [11.5, 14], leave: [16.5, 19] };
 /** The crowd on the walks: how many at most (LOW draws fewer), how fast. */
-export const CROWD = { max: 22, low: 10, walk: 1.25, scoot: 4.2, scooters: 3 };
+export const CROWD = { max: 22, low: 10, walk: 1.25, scoot: 4.2, scooters: 3, near: 40 };
 
 /** Lines (the game's voice — golden rule 10 leaves them alone). */
 export const L = {

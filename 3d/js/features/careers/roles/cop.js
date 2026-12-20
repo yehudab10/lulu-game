@@ -132,7 +132,7 @@ const COP = {
                            { t: "🗣️ A warning this time", q: "okay", say: "He thinks he got away with it. He did." }] },
             donation: { ask: "Officer, I'd like to make a… donation. To the Police Kugel Fund. Here's an envelope.",
                         opts: [{ t: "🎫 Ticket. And no envelope.", q: "well", say: "\"Worth a try.\" He takes the envelope back. And the ticket.", fact: ["law", "trusted"] },
-                               { t: "✉️ Take the \"donation\"", q: "okay", envelope: true, say: "The envelope is thick. Very thick. You let him go.", fact: ["trade", "crooked"] }] },
+                               { t: "✉️ Take the \"donation\"", q: "okay", envelope: true, bent: true, say: "The envelope is thick. Very thick. You let him go.", fact: ["trade", "crooked"] }] },
           } },
     ],
     // the envelope (plan §6.1: corruption, inside the cap; I.A.'s sting = fired + BRIBERY)
@@ -142,6 +142,15 @@ const COP = {
 // 📡 THE RADAR HOUR (stage 1b, ci/careers-world: radar.js PLAYS it): from Officer, a corner of her beat — the speed trailer
 // at the kerb, three cars come down the street, she CLOCKS one. A speeder pulls over at the kerb ahead and it's the traffic
 // stop's talk (the same four stances, the same envelope); a car under the limit = a wave and a "bad"; let them all go = "okay".
+// 🚚 LOOKING AWAY FOR THE FAMILY (ci/careers-world, bent.js): a truck double-parked behind the herring shop's block, the
+// Shpilkis nephew and an envelope. Take it (bent: data.js › BENT.cop — the risk grows with every envelope) or do the job.
+COP.calls.push({ id: "truck", emoji: "🚚", name: "A truck on the corner", min: 2, at: "corner", who: "Nephew Mottel",
+    stage: { cast: "man", idle: ["look", "shrug", "gab"], prop: "box", lulu: { well: "write", okay: "point", bad: "take" } },
+    ask: "Officer! It's just herring. Forty crates. Ten minutes. My uncle says you're a friend of the family. Here, for the parking.",
+    opts: [{ t: "🎫 Write the ticket. Move it.", q: "well", say: "\"Fine. FINE.\" He moves it. The crates rattle. Something inside them clinks.", fact: ["law", "trusted"] },
+           { t: "🗣️ Ten minutes. Not eleven.", q: "okay", say: "He's gone in nine. He waves. You didn't take anything. He looks confused." },
+           { t: "🙈 Take the envelope, look away", q: "okay", envelope: true, bent: true, say: "The envelope is fat. You find something very interesting across the street.", fact: ["trade", "crooked"] }] });
+COP.bent = { who: "🕵️ Internal Affairs", icon: "✉️", caught: "Internal Affairs. Every envelope, every corner. We counted. Badge on the desk." };
 COP.calls.push({ id: "radar", emoji: "📡", name: "The radar hour", min: 2, at: "corner", who: "The driver", play: "radar",
     stage: { cast: "man", idle: ["gab", "shrug", "look"], prop: "car", lulu: { well: "write", okay: "write" } },
     limit: 25,

@@ -168,6 +168,19 @@ module.exports = {
             await tapThrough(8); await t.frames(8);
           }
           t.check(`${id} ${label}: using every hot-spot (${info.hots.length}) pays / costs nothing (coins ${c0} → ${await coins()}, of which first-time bonuses ${await t.L(`window.__earnFirst`)})`, await coins() === c0 + await t.L(`window.__earnFirst`) && await g(`ctx.G.hearts`) === h0);
+          // 🗝️ ci/freedom (golden rule 14): the BACK IN 5 window isn't a wall — the next clerk covers it "for the coffee fund"
+          { const W0 = await coins();
+            await room(`(() => { const h = r.hots.find(h => h.id === "win_" + ["permits", "taxes", "complaints"][${f.closed}]); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`);
+            let got = false;
+            for (let i = 0; i < 20 && !got; i++) {
+              const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
+              const k = o.findIndex(x => /coffee fund/.test(x));
+              if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); got = true; break; }
+              if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3);
+            }
+            await t.frames(6);
+            t.check(`${id} ${label}: the closed window — the next clerk covers it "for the coffee fund" (−5; ${W0} → ${await coins()})`, got && await coins() === W0 - 5);
+            await tapThrough(10); await t.frames(6); }
           await walkOut();
           await g(`(ctx.cityhall.debug.force.closed = null, ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = null, ctx.cityhall.parody.PD.force.hour = null, true)`);
           await seg(`${id} ${label}: the visit`, ["jump", "nan", "overlay", "stuck", "nocontrol"]);
