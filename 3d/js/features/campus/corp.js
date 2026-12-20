@@ -12,7 +12,7 @@ export const KUMQUAT = {
     sign: ["KUMQUAT", "phones · Kumquat Park"], tagline: "Think orange.",
     ladder: ["Maven", "Campus guide", "Keynote crew", "Engineer", "CEO"],
     books: { income: 64000, costs: 52000, rep: 78, staff: 420, owes: 900, wobble: 0.05 },
-    boss: "Mr. Zev Pomeranc",
+    boss: "Mr. Zev Pomeranc", deskWho: "Tova (reception)",
 };
 let added = false;
 /** Register Kumquat with ctx.corp (once, when it's there). → the row or null */
