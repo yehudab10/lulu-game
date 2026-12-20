@@ -88,6 +88,6 @@ hearts, full tank, not enough coins dims a button).
 ## Landings
 
 - **1 — 🤏 Take it off the table** (shops kit, makolet + Shmerel's van): `shops/lift.js`; ARCHITECTURE › Pocket it; test `shoplift`. Next on the same engine: the pizza shop / bakery rooms, Glatt Mahal, the arcade wall.
-- **2 — 🔑 Keep driving** (Refael's test car): `shops/dealer.js` overdue → stolen; ARCHITECTURE › Keep driving; test `shops`. Next: the EV test drive (dealers/config.js) and the valet's guest car (earn/valet.js) on the same pattern.
+- **2 — 🔑 Keep driving** (Refael's test car): `shops/dealer.js` overdue → stolen; ARCHITECTURE › Keep driving; test `shops`. + the valet's guest car (earn/valet.js: the captain calls it in, no keys that night; test `earnvalet`). The EV's "over-the-air update" stays: the car itself says no.
 - **3 — ✉️ Anyone can slip an envelope** (power + react): the captain / the mayor's aide take a Nobody's envelope at worse odds; the same week / a crowd of envelopes = worse odds, not a lock; "pull rank" / "lean on them" offered to anyone. Tests `power`, `powerrules`, `react`, `reactrules`.
 - **Owner's call (put to the coordinator):** the weekly quests' 200,000-score unlock (opening them early changes a new player's coin income — golden rule 5).
