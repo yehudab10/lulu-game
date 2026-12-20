@@ -88,7 +88,8 @@ module.exports = {
       await g(`(() => { const me = ctx.foot.pos; const m = ctx.homes.pedNear(me.x, me.z, 30, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type)); const F = ctx.foot.debug.F; F.pos.set(m.x - Math.sin(m.h) * 1.1, 0.05, m.z - Math.cos(m.h) * 1.1); F.phase = "walk"; window.__mk = m; return true; })()`);
       await t.frames(2); await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(4);
       await g(`(import("./js/features/robbery/pocket.js").then(M => M.lift(window.__mk)), true)`);
-      await t.frames(100); await snap("pocket", side);
+      await t.until(`[...document.querySelectorAll("#footBubbles .fbub")].some(b => !/calm-off/.test(b.className) && /THIEF|wallet|Somebody/i.test(b.textContent))`, "the victim shouts", 20000);
+      await t.frames(12); await snap("pocket", side);
       await t.frames(120);
     }
   },

@@ -162,6 +162,9 @@ module.exports = {
       await g(`(${RB}.RB.force.roll = true, ${RB}.RB.force.react = "cop", true)`);
       const r2 = await g(`(() => { const me = ctx.foot.pos; const m = ctx.homes.pedNear(me.x, me.z, 40, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type)); if (!m) return "none"; const F = ctx.foot.debug.F; F.pos.set(m.x - Math.sin(m.h), 0.05, m.z - Math.cos(m.h)); return import("./js/features/robbery/pocket.js").then(M => M.lift(m)); })()`);
       t.check(`📢 felt → they call a cop (${r2})`, r2 === "cop" || r2 === "none");
+      const bub = await t.L(`[...document.querySelectorAll("#footBubbles .fbub")].map(b => b.className + "|" + b.textContent)`);
+      console.log("   · bubbles", JSON.stringify(bub), await t.L(`document.getElementById("footBubbles").className`));
+      t.check("…and their line shows (never rationed: it answers her)", r2 !== "cop" || bub.some(b => !/calm-off/.test(b) && /OFFICER|pickpocket/i.test(b)));
       if (r2 === "cop") {
         t.check("🚓 PICKPOCKETING: the foot chase", await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).includes("PICKPOCKETING")`, "the cop", 10000));
         await g(`(ctx.foot.dropChase(), true)`);
@@ -174,6 +177,14 @@ module.exports = {
       t.check(`🥺 the plea: she gives it back (${r3}) — nothing taken`, (r3 === "back" && await g(`ctx.rob.hot`) === hotE) || r3 === "none");
       await g(`(${RB}.RB.force.react = null, ${RB}.RB.force.choice = null, true)`);
     }
+    // 🍼 the WHOLE street (every person the crowd has out): a mark is never a kid, a stroller, a scooter, nor anyone with a kid near
+    const scan = await g(`import("./js/features/robbery/pocket.js").then(M => { const C = ctx.homes.debug.CR; let marks = 0, bad = [], kids = 0;
+      for (const p of C.peds) { if (!p.out) continue; if (p.look === "kid") kids++;
+        if (M.fair(p)) { marks++; if (p.look === "kid" || /kid|scooter|stroller|dog|mail|pair|family/.test(p.type) || M.kidNear(p.x, p.z)) bad.push(p.type); } }
+      // …and asked from where every kid stands, the nearest mark is never the kid or anyone beside them
+      for (const k of C.peds.filter(p => p.out && p.look === "kid")) { const m = ctx.homes.pedNear(k.x, k.z, 30, M.fair); if (m && (m.look === "kid" || Math.hypot(m.x - k.x, m.z - k.z) < 3.4)) bad.push("near:" + m.type); }
+      return { n: C.peds.length, marks, kids, bad }; })`);
+    t.check(`🍼 the whole street: ${scan.marks} possible marks of ${scan.n} people (${scan.kids} kids) — never a kid, a stroller, or anyone with a kid near (${scan.bad.join(",") || "none"})`, scan.n > 10 && scan.bad.length === 0);
     t.check("🍼 the crowd's kids are never offered as a mark", await g(`(() => { let bad = 0; const me = ctx.foot.pos; const m = ctx.homes.pedNear(me.x, me.z, 200, p => p.look === "kid" && ctx.rob.debug.R.markable(p)); return !m; })()`));
 
     // 7 ── 🧺 Velvel washes the purse at a loss

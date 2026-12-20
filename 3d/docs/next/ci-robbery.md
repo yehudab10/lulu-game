@@ -46,8 +46,12 @@ clean coins on a good day.
 **The sim test** (`robberyrules`): 2,000 seeded careers × 60 jobs each, a job every played hour, the risk growing as
 above, with the fines, seizures and lost hour in jail (counted at the honest hour). It proves: (a) one careful job a
 day has a small positive expectation — it may pay; (b) a job every hour (farming) has a NEGATIVE expected value per
-hour after the first few, and the total over 60 jobs is below zero; (c) no single job pays more than one honest hour
-(the casino cage at L5 is the one exception, with jail at stake).
+hour after the first few, and the total over 60 jobs is below zero; (c) a SMALL job (a till, a wallet) never pays more than one honest hour.
+
+**Coordinator, 2026-12-20:** the big jobs (the fat envelope, the armoured truck on its round, the casino cage on count
+night) may pay SEVERAL honest hours ONCE, rare by the world's own schedule, with risk to match (hot money, a wanted level
+that lasts days, jail); the sim proves farming loses and the long-run average of careful play is small. And getting caught
+is a scene, not a bill: run, bribe (underworld's crooked cop), talk, or court (L2+).
 
 ## 3. The crime-status ladder (one number for everyone)
 
@@ -86,5 +90,5 @@ a ladle / a dough paddle (a bonk, the game's knock-down rules). No child is a vi
 and the lemonade stand are never marks). Never at a shul, never a charity box, nothing holy a prop / a target / a
 hiding place (the pushke on a counter is never the till). Never sexual. Never another real player's wallet. No real
 technique (the till "pops" with a made-up knack). Dina's mode: nothing. No pop-ups: what happens is people's lines,
-the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Behind `ctx.adult` (it is 18+ content) and
-`ctx.region` (US only for now).
+the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Behind `ctx.adult` (it is 18+ content). Overseas the
+targets simply aren't built yet — no refusal line, no greyed row (coordinator).

@@ -1,6 +1,7 @@
 // features/robbery/data.js — 🦹 every number + line of ROBBERY (roadmap 73, ci/robbery; plan 3d/docs/next/ci-robbery.md).
 // Golden rule 5 › Corruption may pay governs every coin here: a GAMBLE, never a faucet. An honest hour of play earns
-// ~150–250 (earn's shifts 125–175, the first job +100); no single job pays more than one honest hour, the risk grows with
+// ~150–250 (earn's shifts 125–175, the first job +100); a small job (a till, a wallet) pays less than one honest hour —
+// the big ones of later landings (the armoured truck, the cage) may pay several ONCE, rare by the world's schedule; the risk grows with
 // every job (the place remembers, her name gets known), and the take is HOT — cleaned at a loss, seized when she's caught.
 // scripts/tests3d/robberyrules.js simulates long careers: one careful job may pay, farming loses.
 
@@ -127,7 +128,7 @@ export const LINES = {
     },
     hot: {
         velvelRow: "🧺 Wash the hot money ({n} → {back})",
-        velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Fifty-five on the coin. Don't argue, I have a wrench."],
+        velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Sixty on the coin. Don't argue, I have a wrench."],
         seized: "🔥 The hot money's evidence now. Gone.",
         where: "Marked bills. Velvel's shack on the highway washes them, for a cut.",
         none: "Nothing hot on you. Keep it that way. Or don't.",

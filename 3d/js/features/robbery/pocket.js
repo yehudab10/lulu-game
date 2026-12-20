@@ -31,7 +31,11 @@ function behind(p, me) {
     const fx = Math.sin(p.h), fz = Math.cos(p.h), dx = me.x - p.x, dz = me.z - p.z, l = Math.hypot(dx, dz) || 1;
     return (dx * fx + dz * fz) / l < -0.35;
 }
-const ok = me => p => R.markable(p) && behind(p, me);
+/** Never anyone with a child: no kid within KID_R m of them (a parent on the walk, a kid on a scooter beside them). */
+const KID_R = 3.5;
+export const kidNear = (x, z) => { try { return !!(ctx.homes && ctx.homes.near && ctx.homes.near(x, z, KID_R).some(q => q.top < 1.5)); } catch (e) { return true; } };
+export const fair = p => R.markable(p) && !kidNear(p.x, p.z);
+const ok = me => p => fair(p) && behind(p, me);
 
 export const pocketSpot = {
     r: 1.9, short: "LIFT", ambient: true,
