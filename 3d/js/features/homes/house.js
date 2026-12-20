@@ -264,7 +264,7 @@ function build(rt) {
             const wx = r.cx + wd.dx, wy = low ? 2.15 : wd.y, sy = low ? 0.55 : wd.sy;
             const w = kit("Window"); if (tint) tint(w); w.position.set(wx, wy, -D / 2); if (sy !== 1 || wd.sx !== 1) w.scale.set(wd.sx, sy, 1); rt.add(w);
             panes.push(new THREE.Matrix4().compose(new THREE.Vector3(wx, wy, -D / 2 + 0.012), new THREE.Quaternion(), new THREE.Vector3(wd.sx || 1, sy, 1)));
-            V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j });
+            V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j, high: wy - sy * 0.6 > 1.4 });
         });
     }
     if (panes.length) { const im = new THREE.InstancedMesh(viewGeo, view(), panes.length); im.name = "WindowView"; panes.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); rt.add(im); }
@@ -325,7 +325,9 @@ function build(rt) {
                 if (sp.alt && F.at(sp.alt)) continue;                                  // (the little table: only when the big one didn't fit)
                 if (sp.door && !(doorX >= r.x0 && doorX < r.x1)) continue;           // (the coat rack: by the front door)
                 const sw = T.swap && T.swap[r.type + ":" + sp.name], sz = sw && SWAP_SIZE[sw];
-                putSpec(Object.assign({}, sp, { id: sp.id || sp.name, at: sp.at(r, F) }, sz ? { w: sz[0], d: sz[1] } : {}));
+                // (a type can ask for its own spots for a piece — the starter's TV on the back wall: types.js `at`)
+                const own = T.at && T.at[r.type + ":" + (sp.id || sp.name)];
+                putSpec(Object.assign({}, sp, { id: sp.id || sp.name, at: (own ? own(r, F) : []).concat(own && own.only ? [] : sp.at(r, F)) }, sz ? { w: sz[0], d: sz[1] } : {}));
             }
         }
         const A = n => V.at[r.type + ":" + n];

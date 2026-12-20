@@ -40,8 +40,9 @@ export class Layout {
         // the lane: across the whole house at the doorways' height + the strip from the front door down to it
         this.lane = [{ id: "lane", x0: rooms[0].x0, x1: rooms[rooms.length - 1].x1, z0: LANE.z0, z1: LANE.z1 },
             { id: "front", x0: doorX - 0.8, x1: doorX + 0.8, z0: LANE.z0, z1: D / 2 + 1 }];
-        // windows: nothing TALL in front of one (its ✋ to jump out is there, and the glass shows)
-        this.winKeep = windows.map(w => ({ x0: w.x - 0.75, x1: w.x + 0.75, z0: this.bz - 0.2, z1: this.bz + 1.35 }));
+        // windows: nothing TALL in front of one (its ✋ to jump out is there, and the glass shows) — a basement's high little
+        // window is over a shelf's head
+        this.winKeep = windows.filter(w => !w.high).map(w => ({ x0: w.x - 0.75, x1: w.x + 0.75, z0: this.bz - 0.2, z1: this.bz + 1.35 }));
     }
     /** Is there a partition (a wall with a doorway — not an open-plan beam) between x a and x b? */
     walled(a, b) {
@@ -75,7 +76,8 @@ export class Layout {
      * → { x, z, ry, rect } | null (no room for it: it's left out).
      */
     place(spec) {
-        const cands = spec.at && spec.at.length ? spec.at : [{ x: spec.x, z: spec.z, ry: spec.ry || 0 }];
+        if (Array.isArray(spec.at) && !spec.at.length) return null;          // (no spot wanted in this house: a type left it out)
+        const cands = spec.at ? spec.at : [{ x: spec.x, z: spec.z, ry: spec.ry || 0 }];
         const slide = spec.slide != null ? spec.slide : 1.2, step = 0.1;
         let why0 = "";
         for (const c0 of cands) {

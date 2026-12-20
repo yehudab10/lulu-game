@@ -27,7 +27,8 @@
 import { Kit } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 
-const CORE = 6.2;          // the classic room width (the core rooms' furniture is laid out for ≥ 6.0)
+const CORE = 6.2;
+const LANE_Z0 = 0.25;      // (layout.js LANE.z0: where the walking lane starts — the solid things stand behind it)          // the classic room width (the core rooms' furniture is laid out for ≥ 6.0)
 /** Floors: { c } wood / carpet / lino colour, or { tile: [a, b], n } a checker. */
 const F = {
     wood: { c: "#B58457", r: 0.7 }, tile: { tile: ["#E8E2D6", "#FFFFFF"] }, carpet: { c: "#7FA7C9", r: 1 },
@@ -61,6 +62,9 @@ export const TYPES = {
         lamp: { c: "#FFF1D8", i: 5.5 },
         win: { kitchen: [{ dx: -1.6 }], living: [{ dx: 0.9 }], bedroom: [{ dx: 0.4 }] },
         sound: "bass", swap: { "living:Bookcase": "flatpack" },
+        // (a young couple's living room: the couch, the TV on the back wall, the half-built shelf — no armchair yet)
+        at: { "living:TV": (r, F) => [{ x: F.cx + 1.75, z: F.wz(0.45), ry: 0 }], "living:Armchair": Object.assign(() => [], { only: true }),
+            "living:Bookcase": (r, F) => [{ x: F.wx1(0.36), z: LANE_Z0 - 0.75, ry: -Math.PI / 2 }, { x: F.cx - 2.3, z: F.wz(0.36), ry: 0 }] },
         dress: dressStarter,
     },
     bigfamily: {
@@ -82,6 +86,8 @@ export const TYPES = {
         lamp: { c: "#E6EEFF", i: 3.3 },
         win: { living: [{ dx: 0.9, high: true }] },        // ONE high little window (it's below the street)
         sound: "steps", swap: { "living:Bookcase": "metal" },
+        // (a shallow room: the TV on the back wall, the wire shelving on the side wall)
+        at: { "living:TV": (r, F) => [{ x: F.cx + 1.75, z: F.wz(0.45), ry: 0 }], "living:Bookcase": (r, F) => [{ x: F.wx1(0.4), z: LANE_Z0 - 0.8, ry: -Math.PI / 2 }, { x: F.wx0(0.4), z: LANE_Z0 - 0.8, ry: Math.PI / 2 }] },
         dress: dressBasement,
     },
     newbuild: {
@@ -301,8 +307,8 @@ function dressStarter(api) {
     if (K) api.solid("boxes2", K.cx + 2.3, 1.55, 0.75, 0.62, "low", (k2, x, z) => boxStack(k2, x, z, 2, R));
     // a bare bulb on a cord (the light fixture is "on the list")
     k.cyl(0.006, 0.006, 0.7, "#212121", L.cx + 0.2, api.wall - 0.35, 0.4); k.ball(0.07, "#FFF6D5", L.cx + 0.2, api.wall - 0.74, 0.4, { m: "glow" });
-    // a flat-pack box leaning on the wall + its allen key + the instructions (a solid piece: it takes its own floor)
-    api.solid("flatbox", L.cx + 0.9, bz + 0.12, 1.3, 0.22, "low", (k2, x, z) => k2.box(1.3, 0.75, 0.1, "#C8A26B", x, 0.38, z + 0.04, { rx: -0.12 }));
+    // a flat-pack box leaning on the end wall + its allen key + the instructions (a solid piece: it takes its own floor)
+    api.solid("flatbox", L.x0 + 0.22, LANE_Z0 - 0.75, 0.24, 1.3, "low", (k2, x, z) => k2.box(1.3, 0.75, 0.1, "#C8A26B", x - 0.03, 0.38, z, { ry: Math.PI / 2 }));
     k.box(0.4, 0.3, 0.005, "#FFFFFF", L.cx + 0.2, 0.004, 1.5, { ry: 0.4 }); k.box(0.07, 0.01, 0.01, "#9E9E9E", L.cx + 0.45, 0.01, 1.62, { ry: 1.1 });
     if (B) {
         // the bedroom: a mattress on a frame, a duvet, a lamp on a box, the laundry
