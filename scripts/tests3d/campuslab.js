@@ -75,7 +75,7 @@ module.exports = {
       await g(`(${LB}.LABF.force.borrow = 0.99, true)`);
       await hot("badge"); await lines(); await pickOpt(/pocket/i); await t.frames(6); await closeDlg();
       t.check("nobody sees: Gil's badge is hers for today", await g(`ctx.campus.lab.badge()`));
-      await g(`(window.__interiors.room.leave(), true)`); for (let i = 0; i < 20 && await g(`ctx.state`) !== "footRun"; i++) await t.tap(0);
+      await g(`(window.__interiors.room.leave(), true)`); for (let i = 0; i < 40 && await g(`ctx.state`) !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); }
       await t.until(`__lulu3d.state === "footRun"`, "out", 30000);
       await put("gateAt"); await g(`(${LB}.gate(), true)`); await t.frames(4);
       t.check("the badge gate with a badge: beep, green, through", await g(`window.__gt[window.__gt.length - 1] === true`));
@@ -106,7 +106,7 @@ module.exports = {
       await g(`(${LB}.LABF.force.pocket = 0.99, true)`);
       await hot("cloth"); await lines(); await pickOpt(/pocket/i); await t.frames(8); await closeDlg();
       t.check("not seen: next year's phone is in her pocket; the plinth is empty", await g(`ctx.campus.lab.has() && !ctx.campus.lab.onPlinth()`));
-      await g(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); for (let i = 0; i < 20 && await g(`ctx.state`) !== "footRun"; i++) await t.tap(0);
+      await g(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); for (let i = 0; i < 40 && await g(`ctx.state`) !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); }
       await t.until(`__lulu3d.state === "footRun"`, "out", 30000);
     });
     await step("leak", async () => {
