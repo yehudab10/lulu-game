@@ -5652,8 +5652,10 @@ react: `index.js › CHAT_EXTRA` (fns(played day) → extra group-chat lines; he
 `node server/test-civic.mjs`). **`vote.js` is PURE and shared with the relay** (`server/civic.mjs` imports it): the term's
 calendar (`termOf(date | { di, hour }, holy)`: 14 real days from a Sunday, `TERM.epoch`; filing days 1–4, the campaign to the
 vote's 08:00 on day 12, the vote till 20:00, then "results"; `holyDay(di)` = Shabbos or Yom Tov through Intl's Hebrew
-calendar — `moved()` pushes the filing deadline LATER and the vote EARLIER, never onto one), `canFile(facts)` (every refusal
-in order, one key each), `appeal` / `npcShares` (the NPC voters: base · capped effort · power's rung · react facts · endorsements
+calendar — `moved()` pushes the filing deadline LATER and the vote EARLIER, never onto one), `canFile(facts)` (only the world refuses — the window's dates, already filed, the charter's two-term limit, a full
+ballot, the signatures, the fee: golden rule 14), `marks(facts)` (her record used against her: warrant · convicted · judge ·
+removed → the Shmooze's headline, the debate jab, `against` in the appeal), `signs(q, rung, roll)` (a nobody's door says yes
+less often), `appeal` / `npcShares` (the NPC voters: base · capped effort · power's rung · react facts · endorsements
 · scandals, seeded by `seedOf(town:term)` — the same result everywhere), `tally` (the players' half × n/20 under 20 voters,
 whole percents that add to 100, ties → the earlier filer), `mayRun` / `nextInRow` (two in a row), `recallPasses`, `stipendDue`,
 `checkDecree` / `npcDecree`, and her save's own cleaner `cleanCivic` (`f.careers.civic`, carried by `rules.clean`).
@@ -5684,7 +5686,7 @@ developer's envelope); `decreeNow(town)` drives the notice board, a banner over 
 line about HER decree; a scandal's headline); `duty(kind)` → the stipend at two duties a week (`payCareer`, inside the cap);
 cityhall/ribbon.js › `RB.mayorLook(town)` (the one hook added there: her deputy at the ribbon, a `hers` cutting) → a ribbon
 duty; the envelope (40 inside the cap; found out by `envelope.out` played days → `scandalCheck`: the decree undone, react
-crooked; two in a term → `remove("scandal")`: the NPC back, `past.inRow = 9` = no filing next term); resigning = the role's
+crooked; two in a term → `remove("scandal")`: the NPC back, `past.removed` = "removed" on her record if she runs again); resigning = the role's
 quit (`L.quitAsk` / `quitYes` / `quitSaid`, which work.js now reads for every role). `mayorwear.js` draws `career_candidate`
 (the rosette + the clipboard) and `career_mayor` (the chain of office). `civic.js` = `ctx.careers.civic` { mayorOf(town),
 stage(), result(), decree() } — her own town's term now; the relay's `/civic/*` (server/civic.mjs, `WORLD.civic` 0 until the

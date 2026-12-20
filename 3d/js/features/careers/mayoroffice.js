@@ -217,13 +217,13 @@ export function remove(why = "resigned") {
     const c = C();
     if (!c.office) return false;
     const o = c.office;
-    c.past = Object.assign({}, o, { lastTerm: o.term, inRow: why === "scandal" ? 9 : o.inRow });       // (removed: the next term's filing says "limit")
+    c.past = Object.assign({}, o, { lastTerm: o.term, removed: why === "scandal" });       // (removed: she may run again — with that on her record: election.js › marks)
     c.office = null; c.decree = null; c.elect = null;
     saveSoon();
     if (S().roles.mayor) { quit("mayor"); delete S().past.mayor; }
     emit("careers:role", { role: "mayor", rank: 0, how: why === "scandal" ? "removed" : "resigned" });
     EL.log.push({ ev: "outOfOffice", why, at: now() });
-    if (why === "scandal" && !quiet()) H.toast("🏛️ Two scandals in one term. The council voted. The old mayor's back in the chair — he's already cutting a ribbon.", "", { key: "careers", prio: 3 });
+    if (why === "scandal" && !quiet()) H.toast("🏛️ Two scandals in one term. The council voted. The old mayor's back in the chair — he's already cutting a ribbon. (You can run again. Everyone will remember.)", "", { key: "careers", prio: 3 });
     return true;
 }
 // resigning from 📱 (the role's quit) = out of office at once
@@ -305,7 +305,16 @@ CHAT_EXTRA.push(pd => {
     const d = town ? decreeNow(town) : null;
     if (d) out.push({ day: pd, who: "kvetchman", text: `MAYOR LULU'S DECREE: ${d.name.toUpperCase()}. ${d.chat}`, paper: true });
     for (const n of c.news.slice(-2)) out.push({ day: Math.max(0, pd - 1), who: "kvetchman", text: n, paper: true });
+    // (her record, used against her: the Shmooze's headline while she's on the ballot)
+    const p = pos(), m = c.filed && c.filed.term === p.term && c.filed.paid ? c.filed.marks || [] : [];
+    if (m.length && p.stage !== "results") out.push({ day: pd, who: "kvetchman", text: RECORD[m[0]], paper: true });
     return out;
 });
 
+const RECORD = {
+    warrant: "CANDIDATE LULU: WANTED BY POLICE, ALSO WANTED BY VOTERS? We asked. The police said yes. The voters said \"maybe\".",
+    convicted: "FRESH FROM COURTROOM 2B, LULU RUNS FOR MAYOR. \"I've seen the inside of the system,\" she says. Literally.",
+    judge: "A JUDGE FOR MAYOR? Lulu keeps the robe AND the ballot. The robe is not pleased.",
+    removed: "SHE'S BAAACK: the mayor the council removed is running again. Her poster says \"SECOND CHANCES\". Ours says \"REALLY?\"",
+};
 export const officeDebug = { OF, C, isMayor, decreeNow, scandalCheck, remove, desk, duty, week };
