@@ -18,8 +18,8 @@ import { FINDS, TRAILS, TUNE } from "./data.js";
 
 /** Footprints (w × d m) and whether the thing stands against a wall. */
 export const FOOT = {
-    fence: { w: 1.2, d: 0.6, wall: true }, press: { w: 1.6, d: 1.2, wall: false }, ledger: { w: 1.0, d: 0.55, wall: true },
-    lab: { w: 1.1, d: 0.9, wall: true }, blackmail: { w: 0.6, d: 0.6, wall: true }, payroll: { w: 0.7, d: 0.45, wall: true },
+    fence: { w: 1.2, d: 0.6, wall: true }, press: { w: 0.9, d: 0.7, wall: false, s: 0.7 }, ledger: { w: 1.0, d: 0.55, wall: true },
+    lab: { w: 0.8, d: 0.62, wall: true, s: 0.72 }, blackmail: { w: 0.6, d: 0.6, wall: true }, payroll: { w: 0.7, d: 0.45, wall: true },
     crates: { w: 1.6, d: 0.7, wall: false },
 };
 export const HV = { cur: null, log: [] };
@@ -52,7 +52,7 @@ function buildFind(kind) {
     } else if (kind === "press") {
         // a rug with a lump; under it a hatch; the Dubbel-O-Matic's crank and green sheets rise out of it
         k.box(0.9, 0.02, 0.9, "#3E2723", 0, 0.005, 0);
-        c.box(1.6, 0.03, 1.2, "#8E24AA", 0, 0.03, 0); c.box(1.3, 0.035, 0.9, "#BA68C8", 0, 0.035, 0); c.ball(0.22, "#8E24AA", 0.1, 0.02, 0.05, { sy: 0.35 });
+        c.box(1.3, 0.03, 1.0, "#8E24AA", 0, 0.03, 0); c.box(1.05, 0.035, 0.75, "#BA68C8", 0, 0.035, 0); c.ball(0.22, "#8E24AA", 0.1, 0.02, 0.05, { sy: 0.35 });
         const P = new Kit();
         P.box(0.7, 0.5, 0.5, "#546E7A", 0, 0.25, 0, { m: "shiny" }); P.cyl(0.18, 0.18, 0.08, "#B0BEC5", 0.42, 0.4, 0, { rz: Math.PI / 2 }); P.box(0.03, 0.03, 0.25, "#B0BEC5", 0.47, 0.4, 0.12);
         P.box(0.02, 0.02, 1.2, "#9E9E9E", 0, 0.9, 0); for (let i = 0; i < 5; i++) P.box(0.24, 0.12, 0.005, "#81C784", 0, 0.82, -0.48 + i * 0.24);
@@ -104,7 +104,9 @@ export function fromInside(H) {
     return {
         doorId: H.key, type: H.type, rooms: H.rooms, D: H.D, wall: H.wall, home: Object.assign({ key: H.key }, H.home), rt: H.rt || null,
         V: (H.rt && H.rt.data && H.rt.data.V) || { mode: H.mode },
-        spot: o => H.spot({ w: o.w, d: o.d, room: o.room, against: o.wall ? "wall" : "floor", clear: 0.7, tag: o.key }),
+        // (every room the find likes, a roomy front first, then the service's own minimum)
+        spot: o => H.spot({ w: o.w, d: o.d, room: o.rooms || o.room, against: o.wall ? "wall" : "floor", clear: 0.65, tag: o.key })
+            || H.spot({ w: o.w, d: o.d, room: o.rooms || o.room, against: "any", clear: 0.45, tag: o.key + ":2" }),
         H,
     };
 }
@@ -119,11 +121,12 @@ export function dress(P, api) {
         const room = F.room.find(r => rooms.includes(r));
         if (!room) return null;
         const fp = FOOT[f.kind];
-        const sp = P.spot({ room, w: fp.w, d: fp.d, wall: fp.wall, key: "secrets:" + f.kind });
+        const sp = P.spot({ room, rooms: F.room.filter(r => rooms.includes(r)), w: fp.w, d: fp.d, wall: fp.wall, key: "secrets:" + f.kind });
         if (!sp) { HV.log.push({ ev: "nofit", door: P.doorId, kind: f.kind }); return null; }
         const rt = P.rt, V = P.V, H = P.H || null;
         const B = buildFind(f.kind);
         B.g.position.set(sp.x, 0, sp.z); B.g.rotation.y = sp.ry || 0;
+        if (fp.s) B.g.scale.setScalar(fp.s);              // (a basement's small rooms: the same thing, a size down)
         if (H && H.add) H.add(B.g, sp, { solid: f.kind !== "press", view: f.kind === "fence" || f.kind === "lab" ? "tall" : "low" });
         else rt.add(B.g);
         if (!H && P.solid) try { P.solid(sp, f.kind === "press" ? "floor" : "low"); } catch (e) { /* homes */ }
@@ -149,7 +152,8 @@ function reveal(C, api) {
     // she turns to it; the camera holds on the thing (the room's use-shot)
     if (rt) try { const L = rt.lulu.obj; L.rotation.y = Math.atan2(C.sp.x - L.position.x, C.sp.z - L.position.z); } catch (e) { /* room */ }
     if (rt) rt.useShot = { t: 4.2, u: { obj: C.B.g } };
-    const sneaked = !!(C.V && C.V.mode === "sneak");
+    // (how she got IN: a household that catches her may turn her into a guest — she still sneaked in to see it)
+    const sneaked = !!(C.V && ((C.V.hm && C.V.hm.mode) || C.V.mode) === "sneak");
     // (she UNDERSTANDS after it opens: her line, then — a thread — what it points to)
     const say = (text, at, secs) => { try { if (rt && rt.bubble) rt.bubble(text, at, secs); else if (C.P.H && C.P.H.bubble) C.P.H.bubble(text, "lulu"); } catch (e) { /* room gone */ } };
     setTimeout(() => {
