@@ -5444,6 +5444,12 @@ clipboard in `rt.hold`), sit, type, nap }], lines `L[what]` + `mine[what]` (she 
 Added on `interior:enter` with `rt.person` + a `post` that runs the slot (core/daytime › `hourNow`: the same hour on a
 friend's screen in the room — golden rule 11 (a)); his ✋ (`rt.hot`) follows him. Tests pin the hour (`CO.hour`). Pays
 nothing. Test `careersworld2` (+ `--shots`).
+**The Shmooze on the street** (`newsboard.js`): an A-frame sandwich board on the walk beside the newsroom's door (the
+front `reporter.js › FR` claims; `spot()`: 1.6 m out, 1.9 m along, turned half to the street), both faces one canvas front
+page (masthead, the day, the headline, the byline, a drawn pigeon, column rules) — `page()`: her latest filed story
+(`f.careers.news`, < 7 real days: "by Lulu", COLUMN from rank 3) or the paper's own headline of the day (`STOCK`, by the
+world's date: the same board for everyone, golden rule 11 (a)); redrawn only when the page changes; built within 120 m in
+Midwood while `SWITCH.reporter` is on, dropped behind her. Test `careersworld3` (+ `--shots`).
 **The farmer** (`roles/farmer.js` · `farming.js` pure · `farmwork.js`; `SWITCH.farm`; a role's `stage` may be a switch's
 name, `engine.js › live(n)`). Her farm is `f.careers.farm` (`rules.clean` keeps it through `farming.cleanFarm`): { until,
 beds × 12: { c, d: local day planted, w: [days watered] }, crates, sold { d, by }, sp }. `bedAt(bed, day, rest)` → stage

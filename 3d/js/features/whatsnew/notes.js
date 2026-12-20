@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-20 ──
+    { id: "careers-shmooze-board", date: "2026-12-20", kind: "small", emoji: "🗞️", title: "Your story on the street",
+        text: "The Midwood Shmooze put a board out front with today's headline. File a story and it's yours, with your name on it." },
     { id: "careers-town-knows", date: "2026-12-20", kind: "small", emoji: "👋", title: "The town knows your job",
         text: "Got a job? People in town say so. At work, Officer Knish and Nurse Faigy get on with their day: coffee, rounds, a nap on the report." },
     { id: "careers-cruiser", date: "2026-12-20", kind: "big", emoji: "🚓", title: "Your own cruiser",
