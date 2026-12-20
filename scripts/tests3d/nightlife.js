@@ -7,6 +7,7 @@
 // Budgets: the towns' (240 draw calls / 120k triangles in a busy view).
 const Q = "&enable=town,world,foot,atmos,discover,life,homes,seasons";
 const LIMIT = { calls: 240, tris: 120000 };
+const RAIL_AT = 1795575600;        // (the trains' timetable during the budget: a fixed second — 2026-11-24 22:00 New York)
 
 module.exports = {
   name: "nightlife",
@@ -25,10 +26,11 @@ module.exports = {
       await g(`(L3.state !== "playing" ? L3.setState("playing") : 0, ctx.town.enter({ town: ${JSON.stringify(id)}, speed: 0 }), true)`);
       return t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === ${JSON.stringify(id)} && __lulu3d.ctx.storefronts.fronts().length > 0 && __lulu3d.ctx.homes.crowd().on`, `in ${id}`, 60000);
     };
-    const perf = async frames => {
-      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.calls += r.info.render.calls; P.tris += r.info.render.triangles; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
-        window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0, maxTris: 0 }; })()`);
-      await t.frames(frames);
+    // (settle: frames that run before the count starts — under the fast clock the whole window is one exact run of steps)
+    const perf = async (frames, settle = 0) => {
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P || __lulu3d.frames < P.from || __lulu3d.frames >= P.to) return; P.n++; P.calls += r.info.render.calls; P.tris += r.info.render.triangles; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
+        window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0, maxTris: 0, from: __lulu3d.frames + ${settle}, to: __lulu3d.frames + ${settle + frames} }; })()`);
+      await t.frames(settle + frames);
       return t.L(`(() => { const P = window.__pf; window.__pf = null; return { frames: P.n, calls: Math.round(P.calls / P.n), maxCalls: P.maxCalls, tris: Math.round(P.tris / P.n), maxTris: P.maxTris }; })()`);
     };
     const quality = q => t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = ${JSON.stringify(q)}; __lulu3d.ctx.applySettings(); return true; })`);
@@ -142,9 +144,22 @@ module.exports = {
       const out = {};
       for (const q of ["low", "medium"]) {
         await quality(q);
-        await t.frames(20);
-        out[q] = await perf(40);
-        if (process.env.NIGHT_DEBUG) console.log("budget-why", q, JSON.stringify(await t.L(`(() => { const by = {}; __lulu3d.ctx.scene.traverse(o => { if (!o.visible || !(o.isMesh || o.isInstancedMesh) || !o.geometry) return; let p = o, vis = true; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (!vis) return; const g = o.geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); const k = (o.name || (o.parent && o.parent.name) || o.type).slice(0, 30); by[k] = (by[k] || 0) + Math.round(tri); }); return Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 14); })()`)), JSON.stringify(await g(`({ night: ctx.life.info().night, crowd: ctx.homes.crowd().night, stats: ctx.homes.crowd() && ctx.homes.crowd().peds })`)));
+        // THE SAME PICTURE EVERY RUN (the coordinator: the measure must not depend on who wandered past or which train
+        // was due). Two things moved it between runs: the crowd's dice (Math.random offline) + how long the game had
+        // been walking them, and the trains' timetable (offline: the device's own clock — town/rail.js › railNow). So,
+        // with the game HELD (the fast clock's gate: no step runs between these commands), the crowd is built again
+        // for this graphics level — as a player who set it would load the town — from pinned dice
+        // (homes/crowd.js › crowdSeed — kept through the count: crossings + respawns roll them too), the timetable is put on a fixed second, and the count is one exact run of steps.
+        const held = await t.L(`!!(__lulu3d.fast && __lulu3d.setGate && (__lulu3d.setGate({ code: "true" }), true))`);
+        // (NIGHT_NOMID=1: without the far figures — the before / after of homes/skinrig.js › thinSkin)
+        if (process.env.NIGHT_NOMID) await t.L(`import("./js/features/homes/skinrig.js").then(m => (m.FAR.force = false, true))`);
+        await t.L(`Promise.all([import("./js/features/homes/crowd.js"), import("./js/features/town/rail.js")]).then(([m, R]) => {
+          m.crowdSeed(71); __lulu3d.ctx.homes.debug.stopCrowd(); __lulu3d.ctx.homes.debug.startCrowd();
+          R.railSkip(${RAIL_AT} - R.railNow()); return true; })`);
+        out[q] = await perf(40, 20);
+        out[q].held = held;
+        await t.L(`import("./js/features/homes/crowd.js").then(m => (m.crowdSeed(null), true))`);
+        if (process.env.NIGHT_DEBUG) console.log("budget-why", q, JSON.stringify(await t.L(`(() => { const by = {}; __lulu3d.ctx.scene.traverse(o => { if (!o.visible || !(o.isMesh || o.isInstancedMesh) || !o.geometry) return; let p = o, vis = true; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (!vis) return; const g = o.geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); const k = (o.name || (o.parent && o.parent.name) || o.type).slice(0, 30); by[k] = (by[k] || 0) + Math.round(tri); }); return Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 14); })()`)), JSON.stringify(await g(`({ night: ctx.life.info().night, crowd: ctx.homes.crowd().night, stats: ctx.homes.crowd() && ctx.homes.crowd().peds, near: ctx.homes.crowd().near, nearTris: ctx.homes.crowd().nearTris, rigs: ctx.homes.crowd().rigs, crowdDraw: { calls: ctx.homes.crowd().calls, tris: ctx.homes.crowd().tris } })`)));
         // (the average view: a passing B / Q train adds ~5.6k triangles to single frames on Midwood's Avenue M — town content,
         //  not the night's; the peak is in the log + the report)
         t.check(`night on ${q.toUpperCase()}: the town's budget holds (${out[q].calls} draw calls ≤ ${LIMIT.calls}, ${Math.round(out[q].tris / 1000)}k triangles ≤ ${LIMIT.tris / 1000}k; peak ${out[q].maxCalls} / ${Math.round(out[q].maxTris / 1000)}k)`, out[q].calls <= LIMIT.calls && out[q].tris <= LIMIT.tris, JSON.stringify(out[q]));

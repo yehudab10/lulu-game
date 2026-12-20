@@ -18,7 +18,7 @@ import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { tween } from "../../core/tween.js";
 import { SH, SHARED, claim, hold, drop, shareOpen, openByOther, pot } from "./safes-shared.js";
-import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE, LEAD, WARM } from "./safes-data.js";
+import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE, LEAD, WARM, BASH } from "./safes-data.js";
 import { KIND, kindOf, KEEP_BY } from "./safes-kinds.js";
 
 export const SF = { log: [], force: {}, cur: null };
@@ -401,7 +401,7 @@ function safeLabel(st) {
     if (st.other) return "🔐 The safe (open… and EMPTY — someone beat you to it)";
     if (r && emptyNow(r)) return "🔐 The safe (empty — for now)";
     if (st.open) return "🔐 The safe (open)";
-    return KIND[st.kind || "keypad"].label;
+    return KIND[st.kind || "keypad"].label + (panIn(st) ? BASH.hint : "");
 }
 
 /** Before the safe shows: the peek's label (a kind with a step of its own says what's next). */
@@ -483,6 +483,18 @@ function showSafe(st) {
     else if (openByOther(st.home)) { st.open = true; st.other = true; if (st.door) st.door.rotation.y = -1.9; }
 }
 
+/** A guest caught at their safe: a grown-up says no — loudly — and the visit is a break-in from here on. */
+function guestCaught(rt, st, who, line = null) {
+    const V = st.V;
+    rt.bubble(line || pick(["What are you DOING with our SAFE?!", "That's — is she — OUT. Now. OUT!", "We invite you in and you go for the SAFE?!"]), who.p.obj, 2.8);
+    V.mode = "sneak"; if (ctx.homes && ctx.homes.debug && ctx.homes.debug.VISIT.cur) ctx.homes.debug.VISIT.cur.mode = "angry";
+    for (const q of V.res) q.friendly = false;
+    try { ctx.homes.debug.notice(who.kind); } catch (e) { /* */ }
+    log("caughtGuest", { key: st.home.key, who: who.kind });
+}
+/** She's holding the frying pan (house.js V.held) — the loud way is open to her. */
+const panIn = st => !!st && !!st.V && (st.V.held === "pan" || !!SF.force.pan);
+
 /** The dial: a small card (keypad · TRY · leave) — touch, keys, pad. Residents keep living while she turns it. */
 async function openDial(rt, st) {
     const r = S.h[st.home.key], home = st.home;
@@ -494,14 +506,7 @@ async function openDial(rt, st) {
     if (st.V.mode === "guest") {
         const L = rt.lulu.obj.position, V = st.V;
         const who = V.res.find(q => q.K && q.K.adult && !(q.stun > 0) && Math.hypot(q.p.obj.position.x - L.x, q.p.obj.position.z - L.z) < 7);
-        if (who) {
-            rt.bubble(pick(["What are you DOING with our SAFE?!", "That's — is she — OUT. Now. OUT!", "We invite you in and you go for the SAFE?!"]), who.p.obj, 2.8);
-            V.mode = "sneak"; if (ctx.homes && ctx.homes.debug && ctx.homes.debug.VISIT.cur) ctx.homes.debug.VISIT.cur.mode = "angry";
-            for (const q of V.res) q.friendly = false;
-            try { ctx.homes.debug.notice(who.kind); } catch (e) { /* */ }
-            log("caughtGuest", { key: home.key, who: who.kind });
-            return;
-        }
+        if (who) { guestCaught(rt, st, who); return; }
     }
     if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
     // (🌍 one cracker at a time: someone else at this very safe → wait your turn)
@@ -509,7 +514,7 @@ async function openDial(rt, st) {
     const { code, n } = codeOf(home);
     const D = st.dial = { entry: "", n, code, busy: 0, done: false, ok: false, ui: KIND[st.kind || "keypad"].ui, cur: 0, wheels: new Array(n).fill(0), sel: 0 };
     if (D.ui !== "keypad") return openLock(rt, st, D);
-    const card = H.showScreen(dialHtml(st), [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
+    const card = H.showScreen(dialHtml(st), cardButtons(st, D), { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
     const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "TRY"];
     const pad = card.querySelector(".sd-pad");
     for (const kk of keys) {
@@ -534,9 +539,10 @@ async function openDial(rt, st) {
         },
     });
     window.removeEventListener("keydown", onKey, true);
-    drop();
     if (H.screenOpen() && H.screenCard().querySelector(".sd")) H.hideScreen();
     st.dial = null;
+    if (D.bash && !D.ok && !st.V.spotted && !rt.leaving) await bash(rt, st);
+    drop();
     if (D.ok) opened(rt, st);
 }
 const dialHtml = st => {
@@ -587,6 +593,61 @@ export function tryCode(st, s) {
     return false;
 }
 function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0, cash: 0 }; S.day.cash = S.day.cash | 0; return S.day.n; }
+/** The safe card's buttons: leave it · (🍳 holding the pan) bash it open. */
+function cardButtons(st, D) {
+    const b = [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }];
+    if (panIn(st)) b.push({ label: BASH.label, cls: "secondary sd-bash", action: () => { D.bash = true; D.done = true; } });
+    return b;
+}
+/** 🍳 THE LOUD WAY (safes-data.js BASH): the pan on the safe — BONG × 3, the whole house hears (house.js › bang), a strike
+ *  at their door today, and the same caps + cash as the code (opened). Seen before it gives → nothing. → true (open). */
+export async function bash(rt, st) {
+    const home = st.home, V = st.V;
+    if (!st.obj || st.open || !panIn(st)) return false;
+    if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return false; }
+    const at = st.obj.getWorldPosition(new THREE.Vector3());
+    const clang = i => {
+        tone(130 - i * 12, 0.32, "square", 0.16, 70); tone(1900 + i * 80, 0.09, "triangle", 0.06); tone(2600, 0.05, "sine", 0.04, 0, 0.05);
+        try { rt.burst(at.clone().setY(at.y + 0.25), ["#FFE082", "#FFFFFF", "#B0BEC5"], 10, 2.2, 0.04); } catch (e) { /* */ }
+        if (st.obj) { st.obj.rotation.z = (i % 2 ? -1 : 1) * 0.05; tween(st.obj.rotation, { z: 0 }, { dur: 0.25, key: "safeBash" }); }
+        rt.bubble(BASH.bong[Math.min(i, BASH.bong.length - 1)], rt.lulu.obj, 0.7);
+        try { if (ctx.rumble) ctx.rumble(0.6, 0.12); } catch (e) { /* */ }
+    };
+    // (a guest: every grown-up at home hears the first BONG — caught, no safe)
+    if (V.mode === "guest") {
+        const who = V.res.find(q => q.K && q.K.adult && !(q.stun > 0) && !q.sleep);
+        if (who) { clang(0); guestCaught(rt, st, who, pick(BASH.guest)); return false; }
+    }
+    // the strike: they heard it — whatever happens next (safes-talk.js › susOf: they talk less, change the code sooner)
+    const r = rec(home), dk = dayKey();
+    if (!r.sus || r.sus.d !== dk) r.sus = { d: dk, n: 0, snoop: 0, neigh: 0 };
+    r.sus.n += BASH.strike;
+    saveSoon();
+    rt.bubble(pick(BASH.start), rt.lulu.obj, 1.2);
+    log("bash", { key: home.key, start: true });
+    let t = 0, hits = 0, stopped = false;
+    await rt.runMode({
+        update(r2, dt) {
+            hold(dt);
+            t += dt;
+            while (hits < BASH.hits && t >= BASH.at[hits]) { clang(hits); if (st.api.bang) st.api.bang(at); else st.api.noise(9); hits++; }
+            if (V.spotted || r2.leaving) { stopped = true; return true; }
+            return t >= BASH.time;
+        },
+    });
+    if (stopped || rt.disposed) { if (!rt.disposed && V.spotted) rt.bubble(BASH.stopped, rt.lulu.obj, 1.6); log("bash", { key: home.key, ok: false }); return false; }
+    // it gives: crooked on its hinge, the same open as the code's (the same caps, the same cash, the code changes after)
+    const hx = st.hinge || { axis: "y", angle: -1.9 };
+    st.hinge = { axis: hx.axis, angle: hx.angle * 0.72 };
+    st.bashed = true;
+    tone(70, 0.4, "sawtooth", 0.12, 40);
+    rt.bubble(pick(BASH.done), rt.lulu.obj, 1.8);
+    opened(rt, st);
+    if (st.door) st.door.rotation.z = 0.12;
+    log("bash", { key: home.key, ok: true, cash: st.cash });
+    emit("stat", { id: "safesBashed", n: 1 });
+    return true;
+}
 function opened(rt, st) {
     const home = st.home;
     st.open = true; st.cracked = true;
@@ -787,7 +848,7 @@ async function openLock(rt, st, D) {
         : `<div class="sd-wheels">${D.wheels.map((_, i) => `<div class="sd-w" data-i="${i}"><button class="btn sd-up" data-i="${i}">▲</button><div class="sd-d">0</div><button class="btn sd-dn" data-i="${i}">▼</button></div>`).join("")}</div>`}
       <div class="sd-show"></div><div class="sd-notes">${notes.length ? notes.map(n => `<div>• ${esc(n.s)}</div>`).join("") : NOTES.on ? "<div>📒 No notes on this one… yet.</div>" : ""}</div>
       <div class="sd-tries"></div><div class="sd-pad sd-lockpad${rot ? "" : " one"}">${rot ? `<button class="btn sd-l">◀</button><button class="btn primary sd-set">SET</button><button class="btn sd-r">▶</button><button class="btn sd-bk">⌫</button>` : `<button class="btn primary sd-try">TRY</button>`}</div></div>`;
-    const card = H.showScreen(html, [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
+    const card = H.showScreen(html, cardButtons(st, D), { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
     const act = k => lockPress(st, k);
     const on = (sel, k) => card.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => act(typeof k === "function" ? k(b) : k)));
     on(".sd-l", "L"); on(".sd-r", "R"); on(".sd-set", "SET"); on(".sd-bk", "⌫"); on(".sd-try", "TRY");
@@ -815,9 +876,10 @@ async function openLock(rt, st, D) {
         },
     });
     window.removeEventListener("keydown", onKey, true);
-    drop();
     if (H.screenOpen() && H.screenCard().querySelector(".sd")) H.hideScreen();
     st.dial = null;
+    if (D.bash && !D.ok && !st.V.spotted && !rt.leaving) await bash(rt, st);
+    drop();
     if (D.ok) opened(rt, st);
 }
 /** One input on a dial / wheel lock. Rotary: L / R turn, SET takes the number (n of them → a try). Wheels: U<i> / D<i>, #<d> types into the selected wheel, TRY. */
@@ -912,4 +974,4 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 document.head.appendChild(st0);
 
 /** API for tests + other features. */
-export const SAFES = { kindOf: home => (SF.cur && SF.cur.home && SF.cur.home.key === home.key ? SF.cur.kind : null), lockPress, S, SF, SH, shared: SHARED, setDoors, doors, runsOf, leadFor, giveLead, leadText, isWarm, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
+export const SAFES = { bash, kindOf: home => (SF.cur && SF.cur.home && SF.cur.home.key === home.key ? SF.cur.kind : null), lockPress, S, SF, SH, shared: SHARED, setDoors, doors, runsOf, leadFor, giveLead, leadText, isWarm, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
