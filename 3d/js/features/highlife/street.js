@@ -5,6 +5,7 @@
 // the time ci/stocks really moves it (`ctx.stocks.move` — capped, logged, the same for friends), the rest is just talk;
 // the next shine he says which it was. Parody only; no real brand, person or firm.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { canvasPlane } from "../interiors/fx.js";
@@ -42,7 +43,11 @@ export function townCar(K) {
     const g = new THREE.Group(); g.name = "HLTownCar";
     const m = new THREE.MeshStandardMaterial({ color: "#111111", roughness: 0.25, metalness: 0.6 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 5.2), m); body.position.y = 0.55; g.add(body);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 2.6), new THREE.MeshStandardMaterial({ color: "#263238", roughness: 0.1, metalness: 0.3 })); top.position.set(0, 1.15, -0.2); g.add(top);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 2.6), new THREE.MeshStandardMaterial({ color: "#78909c", roughness: 0.1, metalness: 0.5 })); top.position.set(0, 1.15, -0.2); g.add(top);
+    // four wheels in ONE mesh (a draw, not four)
+    const wl = []; for (const [x, z] of [[-0.85, 1.6], [0.85, 1.6], [-0.85, -1.7], [0.85, -1.7]]) { const w = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 12); w.rotateZ(Math.PI / 2); w.translate(x, 0.36, z); wl.push(w); }
+    const wheels = new THREE.Mesh(mergeGeometries(wl), new THREE.MeshStandardMaterial({ color: "#212121", roughness: 0.9 })); g.add(wheels);
+    body.position.y = 0.72;
     const tag = plate(0.6, 0.18, (c, w, h) => { c.fillStyle = "#fffde7"; c.fillRect(0, 0, w, h); c.fillStyle = "#1a237e"; c.font = `700 ${h * 0.7}px Arial`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("GELT 1", w / 2, h / 2); });
     tag.position.set(0, 0.45, -2.61); tag.rotation.y = Math.PI; g.add(tag);
     g.position.set(K.x, 0, K.z); if (K.fx != null) g.rotation.y = Math.atan2(-K.fz, K.fx);
@@ -50,7 +55,8 @@ export function townCar(K) {
     return g;
 }
 on("boot", () => {
-    try { if (ctx.wallst && ctx.wallst.addStand) { ctx.wallst.addStand(K => (live() ? watchWindow(K) : null)); ctx.wallst.addStand(K => (live() ? townCar(K) : null)); } }
+    // (ONE kerb spot: the window on it, the town car idling a few metres along the kerb — the kerbs are few, the carts come first)
+    try { if (ctx.wallst && ctx.wallst.addStand) ctx.wallst.addStand(K => { if (!live()) return null; const g = new THREE.Group(); g.name = "HLKerb"; const w = watchWindow({ x: 0, z: 0 }), c = townCar({ x: -2.3, z: 3.2 }); c.rotation.y = 0; g.add(w, c); g.position.set(K.x, 0, K.z); if (K.fx != null) g.rotation.y = Math.atan2(K.fx, K.fz); return g; }); }
     catch (e) { console.warn("[highlife] stands", e); }
 });
 
@@ -76,4 +82,4 @@ on("wallst:buy", e => {
     const line = rumour();
     try { const o = ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.obj; if (line && o && ctx.foot.say) setTimeout(() => ctx.foot.say(o, `The shine man: ${line}`, 4), 2600); } catch (x) { /* */ }
 });
-export const api = { SX, rumour, watchWindow, townCar };
+export const api = { SX, rumour, watchWindow, townCar, talks: () => GREET.any.includes(MORE[0]) };

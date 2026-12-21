@@ -84,8 +84,24 @@ Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals 
 - `index.js › fine()` now puts what she can't cover on `S.owing` (debt, acted on by the bills) — `owe()`, `tab()`.
 - ci/wallst's files (mine, additive): `wallst/grill.js` (both rooms), `street.js` (two side doors), `outside.js` (two door keys),
   `index.js` (import). Pictures `3d/docs/qa/highlife-grill-*`, `highlife-goat-*`. Test `highlifeevening` (+ `highliferules` sims).
-**Still open:** a Manhattan penthouse (needs ctx.manhattan ON + a door on a lot — realestate's registry); the party's PICTURE in the
-suite is in `highlifesuite` now (`3d/docs/qa/highlife-party-*`); the street stands' picture (Manhattan is off on main).
+**Street (landing 5, Manhattan ON since ci/tunnel part 2):** the two side doors sit 4.5 m in from each lot's left end; ONE kerb
+stand (`HLKerb`: Tick & Tock's window + the town car in the parking lane beside it — the kerbs are few, the carts take the rest; no
+collider on the car yet). Test `highlifestreet` (doors, stands ≤ 10 meshes, street talk, the shine man's TRUE rumour logged in
+ctx.stocks); pictures `3d/docs/qa/highlife-street-*`.
+
+## HAND-OVER (2026-12-21, the second session — context full) → the next ci/highlife session
+Everything above is on main. Tests to keep green together: `highliferules`, `highlife`, `highlifesuite`, `highlifeevening`,
+`highlifestreet`, + `power`, `powerjet`, `wallst`, `wallststreet`, `manhattangelt`, `casinobj`, `core`.
+**Open, in order:**
+1. **The Manhattan penthouse** (owner's list; `ctx.manhattan.on` is true now): a standing lease like the suite (`suite.js` pattern —
+   a nightly line on `S.tab` / `keeps().extra`, dropped by the bills' crew-walks week, a person at the door when dropped), a box-built
+   room in `wallst/` (glass walls + the skyline, a terrace, a sofa — the `grill.js` kit), a marked door on the fund tower's lot
+   (ci/wallst's seam: "a marked penthouse door / helipad lot, nothing built"); the after-party may happen THERE too (`party.js › due`
+   + its own room hook instead of `hotel:room`). Realestate's registry only if it should count as a home (ask the coordinator).
+2. A collider for the kerb's town car (`OUT.S.cols` is street.js's — wallst `addStand` returns only an Object3D; ask ci/wallst for
+   an optional `{ obj, cols }` return), else her car drives through it.
+3. `finance:founder` (never emitted — careers promotes inside its engine) could open a standing invitation.
+4. Polish: Lulu seated at the round table during the dinner; the cheque's leather folder as a prop on the table.
 
 ## Hand-over (2026-12-21, after landing 2)
 **On main:** landing 1 (aboard + the bills + the jet open to anyone) and landing 2 (the suite as a home).
