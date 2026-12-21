@@ -94,11 +94,11 @@ app (→ a station switch in the car). Both stay until he says.
 
 ## 2. The new shape
 
-- **Home:** 👯 Friends · 🗺️ Map · 💬 Messages · 🧾 Mine · 📞 Contacts · 💼 Jobs · 📻 Radio · 📸 Camera (+ 📲 Apps on a 7+).
+- **Home:** 👯 Friends · 🗺️ Map · 💬 Messages · 🔑 My stuff · 📞 Contacts · 💼 Jobs · 📻 Radio · 📸 Camera (+ 📲 Apps on a 7+).
   Mine is NEW but takes the 24-tile shelf OUT of Messages: each app has one job.
 - **Messages = the inbox.** Ima's list on top (what next), then what's unread and new, newest first; read and old
   things fold behind ONE "Older (N)" row. Notices are rows like texts: one line, a tap opens the thing.
-- **Mine = what she owns and runs.** What needs her (a badge) first, then the rest; > 6 fold behind "Everything (N)".
+- **🔑 My stuff = what she owns and runs.** What needs her (a badge) first, then the rest; > 6 fold behind "Everything (N)".
 - **Every list folds.** The phone itself folds any list of more than 6 rows into its first 5 + "Show all (N)" — the
   tidy shape is the only shape, whatever a feature renders.
 - **ONE door:** `ctx.phone.add({ kind: "notice" | "owned" | "person" | "tool", id, … })`. The phone decides where it goes
@@ -106,5 +106,34 @@ app (→ a station switch in the car). Both stay until he says.
   `features/phone/door.js` gives each existing pin its kind), `ctx.community.addContact` stays as the person door, so no
   feature file had to change.
 
-## 3. Hand-over / left
-(filled in as slices land)
+## 3. What landed (2026-12-21) — slices 1–3 together
+
+After pictures: `3d/docs/qa/phone-after-{up,side}-2026-12-21.png`.
+
+| | before | after |
+|---|---|---|
+| rich 💬 Messages | 39 rows · 691 nodes · scrolls 1,179 px | **6 rows** (Ima's list + 4 + "Show all · 19") · 364 nodes · no scroll |
+| her things | 24 tiles under the texts, 3–4 taps + scrolling | 🔑 My stuff, 2 taps, 5 rows + "Show all" |
+| 🗺️ Map list | 29 rows · scrolls 2,713 px | 5 + "Show all" · scrolls 668 px (the map picture + chips) |
+| 📞 Contacts (rich) | ~20 rows | help + Ima + "Show all" |
+| ✨ What's new in 📱 | 68 buttons · 6,035 px | only what's NEW to her (the history stays in ⚙️ More) |
+| ‹ Back / ☰ Menu | 40 px | 44 px |
+| 320 px phone, either way up | home scrolled 10–30 px, icons cut | never scrolls (the clock gives way: `.tiny`) |
+| time to open | 8–10 ms | 7–10 ms |
+
+Files: `features/phone/` (door.js NEW, mine.js NEW, ui.js FOLD + tiny + the old-pin redirect, inbox.js the inbox, index.js
+`ctx.phone.add` / `where`, style.js), `features/whatsnew/index.js` (the 📱 shows only unseen notes — 3 lines). No other
+feature file changed: route / trade / fedprison / underworld / highlife / wallst untouched. Tests updated for the move
+(rows that were in Messages now in My stuff): buzz, decor, hudaway, pets, petspics, qa26, phone, lookpass6phone,
+lookpass7lp6. New: `phonesimple`, `phoneaudit`.
+
+## 4. Left / next
+1. **The owner's two calls** (asked through the coordinator 2026-12-21): 📸 Camera icon (photo mode stays in ❚❚) and
+   📻 Radio as an app (→ a station switch in the car). Both still on the home screen.
+2. `store/RESUBMIT_18PLUS.md`: "Phone > Messages > Stocks" is now "Phone > My stuff > Stocks" (the coordinator edits it).
+3. 💼 Jobs still opens on a dark "why not" card + a strip of six pictures before the shifts (scrolls 450 px upright) —
+   fold the strip into the line, shifts first.
+4. The Map's top half (picture + chips) is fixed size; sideways it's fine, upright the list starts at ~60 % down.
+5. The Mini shows less: unchanged and still makes sense (the extra is in what the Map shows).
+6. Contacts' 4 help tiles + Ima are the first five on purpose; contacts that need her (a "!" scene) should jump up — today
+   only the help orgs carry the "!".
