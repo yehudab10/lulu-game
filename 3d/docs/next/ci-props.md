@@ -129,3 +129,41 @@ Suggested, not built: the car's trunk / a tote bag as more pockets.
    runner serves the working tree: run `runlocal.js --close` from a `git worktree` so you can keep editing. (d) Timing
    windows on the wire use GAME time (`ctx.time`), not `Date.now()` — slow test screens. (e) Probes near the street
    (pigeons) wander into tests: leave `life` out of a test's `enable=` unless it needs it.
+
+## Part 2 (2026-12-21, a fresh session) — every prop she can pick up is FOR something
+
+Done, in the hand-over's order:
+1. **The broom-as-cleaner test** (`propsthin` step 1): sneak in after dark with a broom, a mom spots her → `catchFor` says
+   "cleaning", `V.cleaner`, the stat `homesCleaningLady`. (Another resident may still raise the house later — the test checks
+   the catcher is won over, not the whole house.)
+2. **The thin props** (contexts.js rows, index.js EFFECTS, act.js ROLL / RING / NAP / DRY; WIRE got the 4 new codes at the end):
+
+| prop | new purpose(s) | the world's limit (no counters) |
+|---|---|---|
+| 💡 lampshade | in a chase: freeze as a lamp — the cop runs past (`CAP.hideStun` 7 s) · Purim: best costume (the street turns) | the same cop learns ("lamps don't wear sneakers") |
+| 🍂 leaf blower | clear a family's front walk → a favour · in the rain: blow-dry herself | `WORLD.walk` 4 h a door ("it's CLEAN") |
+| 🏆 trophy | HER OWN to a kid (a gift; never a stolen one — probe `kid`) · a stolen one: read the plate → its family | consumed / kept |
+| 🪵 rolling pin | the bakery (`shopsBakery`): roll the dough → a rugelach in her bag · the boiler room's bell | `WORLD.bake` 6 h (the dough's resting) |
+| 🍾 seltzer | Gelt Street: a cold seltzer for a cart's vendor (one pour of three) | `WORLD.fed` a cart ("I'll float away") |
+| 🧹 broom | Gelt Street: sweep round a cart (react, trade) | `WORLD.stoop` a cart |
+| 🧴 spray | Kugel Acres' tilled beds (Yankel) | `WORLD.plants` |
+| 🎈 water balloon | rinse HER parked car: −0.2 dirt (`ctx.carcare.rinse`) — never a wash | one balloon each (houses' supply) |
+| 🛏️ pillow | the jet (`powerJet`): a nap on her own pillow, a heart if hurt | the food cap (`CAP.eat`) |
+| 🍳 pan | Shtick & Sons (`wallstBoiler`): ring the sales bell — a sale nobody made | — (a line, a react "wild" deed) |
+
+   Rooms: a POCKET holding what the room is for comes out for it (inRoom); a room with a row for the thing never makes her put it
+   away (the bakery's rolling pin, the boiler room's pan).
+3. **The four ideas**: all four built (baker's dough · blower walk + dry · trophy to a kid · spray on the farm beds).
+4. **The whole table against the owner's sentence** — every prop now has at least one purpose beyond a gag:
+   pan (rain / pigeons hat, fry an egg, bash a safe, block the ladle, the bell, bonk) · seltzer (bonk, give, bonfire, a vendor) ·
+   chicken (Chani, pet fetch, the horn, a half-stun in a chase) · pillow (alarm, pet, jet, bonk) · kugel / rugelach / challah
+   (a family's favourite, eat, a cop can't resist, Avigail, Fayge, pigeons) · blower (walk, dry, pigeons, pile, protest) ·
+   balloon (her car, a road-rager, bonk) · rolling pin (bakery, bell, pile, bonk) · lampshade (a lamp in a chase, Purim, the mirror) ·
+   trophy (its owner, Phil, the Lanes, a kid, the plate) · broom (stoop, cart, the cleaner, Pesach) · spray (porch plants, farm beds,
+   pigeons). **🎩 black hat**: on purpose only one use — it goes back to its owner or the gabbai (a black hat is worn with respect
+   or not at all; never a gag) — in the street with nobody near it's put away. That is the honest answer, not a gap.
+   Not hooked (on purpose): the Grill — nothing natural there for a house prop that isn't a gag.
+
+Pictures: `3d/docs/qa/props-p2-1-blower-walk-{side,up}.png`, `props-p2-2-lamp-freeze-{side,up}.png` (looked at; a trophy-to-a-kid
+shot was dropped — the camera framed a car, not the kid).
+Next ideas (not built): the trophy at a building lobby's doorman (needs a doorman); the car's trunk as more pockets.

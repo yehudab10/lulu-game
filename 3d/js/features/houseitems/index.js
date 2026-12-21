@@ -20,12 +20,12 @@ import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
 import { input, addTouchButton, glyph } from "../../input.js";
 import { models, ensureModels } from "../../models.js";
-import { ID, BAG_MAX, CAP, ITEMS, LINES, LABELS, SHORT, MARKS, STARE, WORLD, AGAIN } from "./data.js";
+import { ID, BAG_MAX, CAP, ITEMS, LINES, LABELS, SHORT, MARKS, STARE, WORLD, AGAIN, PLATE } from "./data.js";
 import { makeProp } from "./props.js";
 import { shared } from "../../core/save.js";
 import { tone } from "../interiors/fx.js";
 import { dropBad } from "../underworld/badguys.js";
-import { CONTEXTS, matchContext } from "./contexts.js";
+import { CONTEXTS, matchContext, PROBES } from "./contexts.js";
 import { G as GADGET, fireOnFoot, missilesN, spend, onMissileHit } from "./gadgets.js";
 import { kickNear } from "../life/wind.js";
 import { alarmClear } from "../life/alarm.js";
@@ -36,7 +36,7 @@ import { current as currentRoom } from "../interiors/engine.js";
 const S = store("houseitems", { bag: [], hand: 0, away: false, mem: {} });
 if (!S.mem || typeof S.mem !== "object") S.mem = {};
 if (!Array.isArray(S.bag)) S.bag = [];
-const R = { arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
+const R = { hidSeq: 0, lampHid: 0, arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const log = (ev, d = {}) => { R.log.push(Object.assign({ ev }, d)); if (R.log.length > 60) R.log.shift(); emit("houseitems:" + ev, d); };
@@ -167,9 +167,10 @@ export function plan(it = cur()) {
     const D = ITEMS[it.id], one = (D.uses | 0) > 0 && it.uses <= 1;
     const P = (verb, o = {}) => Object.assign({ verb, label: lbl(o.key || verb, it.id), short: SHORT[verb] || "USE", lose: false, asked: false }, o);
     if (R.worn && R.worn.id === it.id) return P("UNWEAR");
-    let m = matchContext(it.id, "street", R.force.ctx || null);
-    if (m && m.row.near === "pigeons" && D.verbs.includes("GIVE") && !R.force.ctx && giveTarget(it)) m = null;      // (a person in reach beats the birds)
-    if (m) return P("CTX", { ctx: m, label: m.row.label ? fill(m.row.label, { e: D.emoji }) : lbl("SHOW", it.id), short: SHORT.CTX, lose: !!m.row.consume, asked: true });
+    let m = matchContext(it.id, "street", R.force.ctx || null, it);
+    if (m && (m.row.near === "pigeons" || m.row.near === "plate") && D.verbs.includes("GIVE") && !R.force.ctx && giveTarget(it)) m = null;      // (a person in reach beats the birds / reading the plate)
+    if (m && m.row.near !== "chase" && D.verbs.includes("BONK") && !R.force.ctx && bonkTarget()) m = null;      // (a crook / a cop on her tail within reach beats a calm use — rinsing her car, the pigeons)
+    if (m) return P("CTX", { ctx: m, label: m.row.label ? fill(m.row.label, { e: D.emoji, vendor: m.target && m.target.name || "the vendor" }) : lbl("SHOW", it.id), short: SHORT.CTX, lose: !!m.row.consume, asked: true });
     const f = F();
     if ((f && f.chase || R.force.chase) && D.food && D.verbs.includes("DROP")) return P("DROP", { lose: true, asked: true });      // (food + a cop on her tail: set it down — he can't resist)
     for (const v of D.verbs) {
@@ -309,7 +310,7 @@ function noticed(key, id) {
 function remember(key, id) {
     const m = MARKS[key];
     if (!m || !ctx.react || !ctx.react.did) return;
-    try { ctx.react.did("prop:" + key.toLowerCase(), m, [], key === "SWEEP" ? "trade" : "street"); } catch (e) { /* */ }
+    try { ctx.react.did("prop:" + key.toLowerCase(), m, [], key === "SWEEP" || key === "RING" ? "trade" : "street"); } catch (e) { /* */ }
 }
 // ── the context table's effects (contexts.js rows name one) ──
 const EFFECTS = {
@@ -325,23 +326,49 @@ const EFFECTS = {
     // 🧹 a shop's stoop swept: the shops' crowd remembers (once a front a played day)
     sweepStoop: t => { if (!t || !t.id) return true; if (!fresh("stoop", "stoop:" + t.id)) return pick(AGAIN.stoop); remember("SWEEP", t.id); return true; },
     // 🧴 a family's porch plants watered: they owe her a favour (homes' family record; once a door a played day)
+    // ── ci/props part 2 ──
+    // 💡 a lamp in a chase: the cop runs past (he falls for it once a chase — then he's seen the lamp with sneakers)
+    lampHide: t => { const c = t && t.chase; if (!c) return false; c.__hid = c.__hid || ++R.hidSeq; if (R.lampHid === c.__hid) return { line: pick(AGAIN.lamp) }; R.lampHid = c.__hid; c.stunT = Math.max(c.stunT || 0, CAP.hideStun); log("hid", {}); return true; },
+    purimCostume: (t, it) => { noticed("WEAR_lampshade", it ? it.id : "lampshade"); return true; },
+    // 🍂 a family's front walk cleared: they owe her a favour (the walk needs it again after the next wind)
+    clearWalk: t => { if (!t || !t.key) return false; if (!fresh("walk", "walk:" + t.key)) return pick(AGAIN.walk); try { ctx.homes && ctx.homes.favour && ctx.homes.favour(t.key, "walk"); } catch (e) { /* */ } remember("WALK", t.key); return true; },
+    // 🏆 her own trophy to a kid: a gift (the block remembers a kind girl)
+    kidTrophy: t => { remember("GIVE_kid", "trophy"); return true; },
+    // 🏆 a trophy from a shelf: the plate says whose it is
+    readPlate: t => ({ line: fill(pick(PLATE), { FAMILY: String(t && t.name || "SOMEBODY").toUpperCase(), family: t && t.name || "somebody" }) }),
+    // 🛒 Gelt Street: round a cart swept · a seltzer for the vendor (one pour of the bottle's three)
+    cartSweep: t => { if (!t) return false; if (!fresh("stoop", "cart:" + t.kind)) return fill(pick(AGAIN.cart), { vendor: t.name }); remember("SWEEP", t.kind); return true; },
+    cartSeltzer: (t, it) => { if (!t || !it) return false; if (!fresh("fed", "cartfed:" + t.kind)) return { line: fill(pick(AGAIN.cartFed), { vendor: t.name }), consume: false }; remember("GIVE", t.kind); it.uses = Math.max(0, (it.uses | 0) - 1); saveSoon(); return { consume: it.uses <= 0 }; },
+    // 🧴 the farm's beds misted: Yankel's thanks (his patience: the beds were watered a while ago)
+    waterBeds: t => (fresh("plants", "beds") ? true : pick(AGAIN.beds)),
+    // 🎈 a balloon on her own car: a little of the dirt off (carcare; a real wash is still the wash)
+    rinseCar: t => { let ok = false; try { ok = !!(ctx.carcare && ctx.carcare.rinse && ctx.carcare.rinse(t.key, 0.2)); } catch (e) { /* */ } return ok ? true : { line: pick(LINES.RINSE_clean) }; },
+    // 🪵 the bakery: the dough rolled — a rugelach into her bag (the baker's patience: once in a while)
+    bakeHelp: () => { const k = "bake:" + (ctx.town && ctx.town.id || ""); if (!fresh("bake", k)) return pick(AGAIN.bake); if (S.bag.length < BAG_MAX) { add("rugelach", null, false); return true; } return pick(LINES.BAKE_full); },
+    // 🛏️ the jet: a nap on her own pillow (a heart if she's hurt — the same cap as food)
+    jetNap: () => { const hurt = ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat; if (hurt) { try { heal(1); } catch (e) { /* */ } R.eat++; } return { healed: hurt }; },
+    // 🔔 Shtick & Sons' sales bell, rung for a sale nobody made
+    ringBell: () => { try { ctx.wallst && ctx.wallst.boiler && ctx.wallst.boiler.ring(); } catch (e) { /* */ } remember("RING", "bell"); return true; },
     waterPlants: t => { if (!t || !t.key) return false; if (!fresh("plants", "water:" + t.key)) return pick(AGAIN.plants); try { if (ctx.homes && ctx.homes.favour) ctx.homes.favour(t.key, "plants"); } catch (e) { /* */ } remember("WATER", t.key); return true; },
 };
 /** Use a matched context row: its effect, its line, used up if it says so. sayFn(text, anchor) — a bubble here. */
 function useContext(it, m, sayFn, env = null) {
     const { row } = m, id = it ? it.id : "pepper", name = it ? ITEMS[it.id].name : "pepper spray";
     let res = null;
-    try { res = (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
+    try { res = (EFFECTS[row.do] || EFFECTS.line)(m.target, it, m); } catch (e) { console.error("[houseitems] context", row.id, e); }
+    // (an effect answers true · a line of its own (the world's "again?") · or { line, consume, healed } — ci/props part 2)
+    const O = res && typeof res === "object" ? res : {}, line = typeof res === "string" ? res : O.line;
+    const consume = O.consume != null ? !!O.consume : !!row.consume;
     const T0 = m.target && typeof m.target === "object" ? m.target : {};
-    sayFn(fill(typeof res === "string" ? res : pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours", pet: T0.name || "the dog" }), null);
-    if (row.do === "wearIt" && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
+    sayFn(fill(line || pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name ? (/s$/.test(T0.name) ? T0.name : T0.name + "s") : "neighbours", fam1: T0.name || "neighbour", pet: T0.name || "the dog", vendor: T0.name || "the vendor" }), null);
+    if ((row.wear || row.do === "wearIt") && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
     // what it looks like (the row's `fx`): at the thing / person the row is about, when it has a place
     const T = m.target && typeof m.target === "object" ? m.target : null, tx = T ? (T.x != null ? T.x : T.sp && T.sp.x) : null, tz = T ? (T.z != null ? T.z : T.sp && T.sp.z) : null;
-    const target = !env && tx != null && tz != null ? { obj: anchor(tx, tz, 2.0), y: row.fxY != null ? row.fxY : 0.6, kind: row.near } : null;
-    act(row.fx || "SHOW", { env, target, prop: it ? () => propOf(it.id) : null, held: () => R.prop }, !!(row.consume && it));
+    const target = !env && tx != null && tz != null ? { obj: anchor(tx, tz, 2.0), y: row.fxY != null ? row.fxY : 0.6, kind: row.near, ped: T.ped || null } : null;
+    act(row.fx || "SHOW", { env, target, prop: it ? () => propOf(it.id) : null, held: () => R.prop, healed: !!O.healed }, !!(consume && it));
     log("use", { id, verb: "CTX:" + row.id, target: row.near || null });
     emit("stat", { id: "houseItemUses", n: 1 });
-    if (row.consume && it) { if (R.worn && R.worn.id === it.id) unwear(); gone(S.bag.indexOf(it)); }
+    if (consume && it && S.bag.includes(it)) { if (R.worn && R.worn.id === it.id) unwear(); gone(S.bag.indexOf(it)); }
     syncProp(true);
     return { verb: "CTX:" + row.id, target: row.near || null };
 }
@@ -352,10 +379,13 @@ export function inRoom(rt, P) {
     const bubble = t => { try { rt.bubble(t, rt.lulu.obj, 3); } catch (e) { /* */ } };
     if (P.fire) { if (missilesN() <= 0) return false; bubble(pick(["No rockets INDOORS, Lulu. …that was Ima's voice. In her HEAD.", "*reaches for a rocket* …in a ROOM? No. Even she has limits."])); log("indoors", { room: rt.def.id }); return true; }
     if (!P.item) return false;
-    const it = cur(), id = it ? it.id : (pepperN() > 0 ? "pepper" : null);
-    if (!id) return false;
-    const m = matchContext(id, "room:" + rt.def.id, R.force.ctx || null);
+    let it = cur();
+    const id = it ? it.id : (pepperN() > 0 ? "pepper" : null), where = "room:" + rt.def.id;
+    let m = id ? matchContext(id, where, R.force.ctx || null, it) : null;
+    // (ci/props part 2: nothing for the hand here, but a POCKET holds what this place is for — it comes out for it)
+    if (!m) for (const x of S.bag) { if (x === it) continue; const mm = matchContext(x.id, where, R.force.ctx || null, x); if (mm) { S.hand = S.bag.indexOf(x); S.away = false; saveSoon(); it = x; m = mm; break; } }
     if (!m) return false;
+    m.rt = rt;
     useContext(it, m, t => bubble(t), roomEnv(rt));
     return true;
 }
@@ -607,6 +637,7 @@ on("interior:enter", e => {
     if (!ctx.enabled(ID) || !e || !e.id || e.id === "home") return;
     const it = cur();
     if (!it || !ITEMS[it.id].verbs.includes("BONK") || (ctx.homes && ctx.homes.inside)) return;
+    if (CONTEXTS.some(r => r.where === "room:" + e.id && r.items.includes(it.id))) return;      // (the place has a use for it: the baker's rolling pin)
     S.away = true; saveSoon();
     setTimeout(() => { try { const rt = currentRoom(); if (rt && rt.bubble && rt.lulu) rt.bubble(fill(pick(LINES.SHOP), { item: ITEMS[it.id].name }), rt.lulu.obj, 3, { own: true }); } catch (e) { /* */ } }, 600);
     log("shopStow", { id: it.id, room: e.id });
@@ -697,5 +728,5 @@ ctx.houseitems = {
     add, use, swap, addTarget,
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
-    debug: { ready: () => !!models.homesItems, VERB_ACT, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
+    debug: { ready: () => !!models.homesItems, VERB_ACT, probes: PROBES, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
 };
