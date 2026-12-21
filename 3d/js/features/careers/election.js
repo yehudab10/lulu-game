@@ -431,7 +431,7 @@ export async function vote(rt, how = "booth") {
     EL.stats.ballots++;
     saveSoon();
     log("vote", { cand: list[i].id, how });
-    emit("careers:election", { phase: "vote", how, cand: list[i].id });
+    emit("careers:election", { phase: "vote", how, cand: list[i].id, town, term: p.term });
     emit("stat", { id: "careersVoted", n: 1 });
     if (rt && rt.data && rt.data.booth) {
         const b = rt.data.booth;

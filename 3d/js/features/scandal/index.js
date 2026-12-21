@@ -20,8 +20,9 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import { LIFE } from "../town/life.js";
 import { CHAT_EXTRA } from "../react/index.js";
 import * as NB from "../careers/newsboard.js";
-import { SWITCH, OFFICIALS, LINES, STORY, PAY } from "./data.js";
+import { SWITCH, OFFICIALS, LINES, STORY, PAY, RECALL } from "./data.js";
 import * as R from "./rules.js";
+import * as RCL from "./recall.js";
 
 // ── the switch (power's way) ─────────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -252,6 +253,7 @@ hook("hud", dt => {
     tT = 0;
     if ((ctx.state === "playing" || ctx.state === "footRun") && !ctx.paused) newDay();
     try { tick(); } catch (e) { console.warn("[scandal] tick", e); }
+    try { RCL.tick(); } catch (e) { console.warn("[scandal] recall", e); }
 });
 
 // ── where it RUNS ────────────────────────────────────────────────────────
@@ -334,6 +336,7 @@ function render(el) {
         if (s.who !== "lulu") continue;
         const W = LINES.way;
         try { if (ctx.playershops && ctx.playershops.mine && ctx.playershops.mine().length && shoppers() < 0.98) h += `<p class="lp-fine">${esc(LINES.shopRow(shoppers()))}</p>`; } catch (e) { /* */ }
+        for (const l of RCL.herLines()) h += `<p class="lp-fine">${esc(l)}</p>`;
         if (s.back == null) h += `<button class="btn lp-row" data-way="${s.id}" data-how="sorry"><span class="lp-tx"><b>${esc(W.sorry)}</b></span></button>`;
         if (!s.amend) h += `<button class="btn lp-row" data-way="${s.id}" data-how="amends"><span class="lp-tx"><b>${esc(W.amends(STORY.amends * s.size))}</b></span></button>`;
     }
@@ -366,7 +369,35 @@ on("boot", () => {
             },
             render });
     } catch (e) { console.warn("[scandal] phone", e); }
+    // 📜 a recall petition she may sign (recall.js): ONE notice row while there is one
+    try {
+        if (!ctx.phone || !ctx.phone.add) return;
+        ctx.phone.add({ kind: "notice", id: "recall", order: 56,
+            visible: () => RCL.petitions().length > 0,
+            row: () => { const x = RCL.petitions()[0]; return { icon: "📜", color: "#1565C0", title: RECALL.lines.row(x ? x.n : "").replace(/^📜 /, ""), sub: x ? x.h : "" }; },
+            render: renderRecall });
+    } catch (e) { console.warn("[scandal] recall row", e); }
 });
+function renderRecall(el) {
+    const L = RECALL.lines;
+    let h = "";
+    for (const x of RCL.petitions()) {
+        h += `<div class="lp-note"><b>${esc(L.row(x.n))}</b> <small>${esc(x.h)}</small></div>`;
+        const more = [x.s ? L.sorry : "", x.a ? L.amends : "", L.names(x.count)].filter(Boolean).join(" ");
+        if (more) h += `<p class="lp-fine">${esc(more)}</p>`;
+        if (!x.signed) h += `<button class="btn lp-row" data-rc="${esc(x.town)}"><span class="lp-tx"><b>${esc(L.sign)}</b></span></button>`;
+        else h += `<p class="lp-fine">${esc(L.signed(0))}</p>`;
+    }
+    h += `<p class="lp-fine" id="rcSaid"></p>`;
+    el.innerHTML = h;
+    el.querySelectorAll("[data-rc]").forEach(b => b.addEventListener("click", async () => {
+        if (b.disabled) return; b.disabled = true;
+        const line = await RCL.sign(b.dataset.rc);
+        renderRecall(el);
+        const p = el.querySelector("#rcSaid");
+        if (p && line) p.textContent = line;
+    }));
+}
 
 // ── where a LEAK comes from (the existing found-out paths; nothing edited in their features) ──
 // the corner office's file (corporate): she read the boss's file → dirt on that CEO
@@ -405,9 +436,10 @@ ctx.scandal = {
     stories, front: frontNow, under, open, learn, held, use, today, herHeat, shoppers, way,
     OFFICIALS,
     debug: {
-        S, LOG, FORCE, R, SWITCH, tick, newDay, topical, worldDay,
+        S, LOG, FORCE, R, SWITCH, tick, newDay, topical, worldDay, recall: RCL.recallDebug,
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { S.played += n; S.day = null; saveSoon(); return S.played; },
         reset() { S.played = 0; S.day = null; S.mine = []; S.held = []; S.used = {}; S.uses = {}; S.fx = {}; S.n = 0; LOG.length = 0; FORCE.holy = null; FORCE.wday = null; FORCE.roll = null; FORCE.month = null; saveSoon(); },
     },
 };
+RCL.wire({ S, live, herRunning: () => herRunning() });

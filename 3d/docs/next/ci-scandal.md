@@ -122,18 +122,18 @@ reward / target; no guns; no real person, no real-world politics; Dina's mode ge
 | 3 | 1ed8556 | Lulu AS the secretary: the boss's file + the visitor with an envelope on every company's front desk (`ctx.corp.addWork`) | `secretarywork` |
 | 4 | 4bc0b4a | her own scandals: react, her shop's orders thin (`playershops/orders.js` asks `shoppers()`), the co-op board reads the paper (`highlife/penthouse.js`), her company if she's CEO; the way back (say sorry on KVETCH, make it right) | `scandalher` |
 | 5 | 622118c | the courthouse clerk as the judge's secretary: gossip on Judge Pfeffer; "could a page go missing?" (80 + rugelach) → law's `court.js › EVENT_HOOKS` at her next solo hearing: the lightest charge drops, or found → BRIBING A PUBLIC SERVANT (federal) + her name in the paper | `secretaryclerk` |
+| A+ | 0e5a952 | (part 2) a scandal line in the money benchmark; City Hall's scheduling fund 180, the clerk's page 150, making it right 150 × size | `moneybench`, `scandalrules` |
+| B | (this landing) | 📜 the player mayor's RECALL over the live `/civic/recall`: her story → a room note in her town → voters of that election get ONE 📱 row → sign; she hears it (secretary / Yenta), her row counts the names beside the way back; enough → careers' `remove("recalled")`, the deputy texts, the street says it | `scandalrecall` (two pages, local relay) |
 
 **Lines changed in other features' files (all additive):** `power/index.js` (scandal(story) → the engine; `mayor(kind, { meeting })`;
 under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), `careers/newsboard.js` (`FRONT`), `careers/desks.js`
 (`EXTRA`), `playershops/orders.js` (`pay`: shoppers), `highlife/penthouse.js` (`story`: the board's heat). The clerk's court event sits at the FRONT of law's `EVENT_HOOKS` (`unshift`: purpose3court reads Heshy's as the last one).
 
 **Left (slice 5 and after) — in order of value:**
-1. **The player mayor's RECALL** (careers plan §6.7) — NEXT. The coordinator checked: `/civic/recall` is ALREADY LIVE on the
-   relay (`server/civic.mjs`, `WORLD.civic` 1; it answers 403 without an account) — no deploy needed. Build the client against
-   the route AS IT IS (signers = voters of the election she won; enough → removed, why "recalled"), behind a client kill switch,
-   tested against the local relay (`node server/test-civic.mjs` covers the server; extend only for a gap); never change the
-   server's behaviour — a needed server CHANGE goes to the coordinator first. Trigger: a running story about a player mayor.
-   Careers' `vote.js › RECALL` / `recallPasses` are the rules.
+1. ~~The player mayor's RECALL~~ — DONE (part 2, `recall.js`; careers hooks: `civic.js › recall` export, `town` + `term` on
+   careers:election's vote event, `remove("recalled")` counts as removed). Not done: a mayor who never comes to her own town
+   never puts the note up (rooms by place) — a voter only hears of the petition in that town while the note lives (30 min,
+   renewed while the mayor is there); a petition she saw stays on her phone 48 h.
 2. **More secretaries at doors** (the courthouse clerk is DONE, slice 5): the Don's Aunt Frumie (she already
    texts: `careers/family.js`), the CEOs' receptionists when Lulu wants in to the corner office (corporate's `front` hot), the
    Commission's Mr. Gornisht (`ctx.wallst.addDesk`). Each: `AT_DOORS` + the hot's own wrap / EXTRA-style hook.
