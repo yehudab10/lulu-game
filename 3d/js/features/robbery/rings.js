@@ -11,7 +11,7 @@ import { models, ensureModels } from "../../models.js";
 import { RINGS, SWITCH } from "./data.js";
 import { S, RB, live, free, pick, fill, townId, log } from "./index.js";
 import { kidNear, pocketDebug } from "./pocket.js";
-import { herSay, objSay, wait, choose } from "./kit.js";
+import { herSay, objSay, wait, choose, faceTo, beat } from "./kit.js";
 
 export const RG = { man: null, t: 0 };
 const FAMS = n => (n ? `${n}` : "family");
@@ -60,6 +60,8 @@ export async function comeBack() {
         RG.man = { p, walk: true };
         for (let i = 0; i < 40 && RG.man && Math.hypot(p.obj.position.x - ctx.foot.pos.x, p.obj.position.z - ctx.foot.pos.z) > 1.4; i++) await wait(0.1);
         if (RG.man) RG.man.walk = false;
+        // (she turns to him, the camera frames the two of them — core/talkcam's two-shot)
+        faceTo(p.obj.position.x, p.obj.position.z); beat(p.obj.position.x, p.obj.position.z, 1.62, 6);
         const fam = FAMS(G.fam), want = Math.max(10, Math.round(G.coins * RINGS.extra));
         objSay(p.obj, fill(pick(RINGS.hello), { fam }), 3.2);
         await wait(2.4);
