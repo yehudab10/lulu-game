@@ -146,7 +146,9 @@ async function sweep(t, ctx0 = {}) {
   await t.L(`import("./js/features/town/plan.js").then(m => { window.__dsPlan = m; return true; })`).catch(() => {});
   let doors = await findDoors(t, ctx0);
   if (!ctx0.noFrameProbe) { const more = await frameProbe(t, doors, ctx0); doors = doors.concat(more); }
-  doors = doors.filter(d => (!ctx0.skip || !ctx0.skip.test(d.label)) && (!ctx0.only || ctx0.only.test(d.label)));
+  // (DOORSWEEP_ONLY=<regex on the door's label>: just those — e.g. DOORSWEEP_ONLY=kollege)
+  const only = ctx0.only || (process.env.DOORSWEEP_ONLY ? new RegExp(process.env.DOORSWEEP_ONLY, "i") : null);
+  doors = doors.filter(d => (!ctx0.skip || !ctx0.skip.test(d.label)) && (!only || only.test(d.label)));
   console.log(`  · ${ctx0.world || world0}: ${doors.length} doors — ${doors.map(d => d.label.replace(/\s+/g, " ")).join(" · ")}`);
   const R = { done: [], wrong: [], unreached: [] };
   await g(`(window.__unstuckN = window.__unstuckN || 0, window.__unstuckHook || (window.__unstuckHook = import("./js/core/ctx.js").then(m => m.on("unstuck", () => window.__unstuckN++))), true)`);
