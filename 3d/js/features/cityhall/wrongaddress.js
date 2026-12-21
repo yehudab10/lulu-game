@@ -396,6 +396,7 @@ export function startChant(W = WAS.on) {
     document.body.appendChild(el);
     const C = W.chant = { t: -0.6, beat: -1, hits: 0, pressed: {}, el, done: false };
     const ok = ctx.foot.script({
+        tap: true,      // (a tap anywhere is the chant's press — foot's scriptTap)
         update(dt, P) {
             if (WAS.on !== W) return false;
             C.t += dt;
