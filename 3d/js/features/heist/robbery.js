@@ -22,7 +22,7 @@ import { spawnPerson } from "../../core/people.js";
 import { facingRoad } from "../../world.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
-import { TUNE, PAY, PROPS, ROBBER_NAMES, STORE_NAMES, ROBBERY } from "./data.js";
+import { TUNE, PAY, PROPS, ROBBER_NAMES, STORE_NAMES, ROBBERY, thinOf, THIN_LINE } from "./data.js";
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, hold, setChip, setBeacon, fmtM, sfx, confetti, burst, inTown, g, inParty, partyFree } from "./common.js";
 import { PR, bindRobbery, partyTick } from "./party.js";
@@ -423,6 +423,9 @@ function foil(ev, how, by = "") {
     if (clean) pay += PAY.foilClean;
     if (how === "tackle") pay += PAY.tackle;
     pay = Math.round(pay / 5) * 5;
+    // (ci/limits: past today's full walking foils the block's thank-you thins — said by a person below)
+    const thin = ev.footIdx != null ? thinOf(ev.footIdx, T.footDay || 4) : 1;
+    if (thin < 1) pay = Math.round(pay * thin);
     ev.pay = pay;
     if (how === "stranger") {
         // 🌐 another player got him first: her part of the pot (⅓) only if she helped — the catcher's screen pays the rest
@@ -443,7 +446,7 @@ function foil(ev, how, by = "") {
     const how2 = how === "tackle" ? "a flying tackle" : how === "pit" ? "a PIT maneuver" : how === "box" ? "boxed him in" : "three good rams";
     H.banner(`<b>🦸‍♀️ ROBBERY FOILED! +${pay} 💰</b><small>${how2}${clean ? " · not a scratch" : ""} · the cops take it from here</small>`, 3000, { key: "heist:robbery", prio: 3 });
     H.toast("🦸‍♀️ HERO OF THE BLOCK!", "gold", { key: "heist:hero" });
-    if (p) npcSays(p.obj, pick(ROBBERY.foiled).replace("{prop}", ev.prop.name.toLowerCase()), 2.6);
+    if (p) npcSays(p.obj, thin < 1 ? pick(THIN_LINE) : pick(ROBBERY.foiled).replace("{prop}", ev.prop.name.toLowerCase()), 2.6);
     setTimeout(() => { if (R.ev === ev) luluSays(pick(ROBBERY.hero), true); }, 1500);
     stat("heistFoils", 1);
     remember("foil", { where: ev.where, at: ev.spotName || "store", how, pay, town: ctx.town && ctx.town.id || "" });
@@ -549,12 +552,12 @@ function sched(dt, force = false) {
     const pty = inParty();
     if (pty && (!partyFree() || !inTown() || PR.friendRobbery())) return false;     // (with friends: Free Roam towns only, one robbery at a time across the party)
     if ((!pty && G.mode !== "cruise") || G.tutorial || (ctx.law && (ctx.law.chasing || ctx.law.reported)) || (ctx.heist && ctx.heist.busy && ctx.heist.busy("robbery")) || ctx.engaged("heist")) return false;
-    // (walking: at most T.footMax a run — an easy tackle by the door must not be a coin tap)
-    if (foot && (!inTown() || ctx.dialogOpen || ctx.foot.chasing || R.footN >= T.footMax || footToday() >= (T.footDay || 4))) return false;
+    // (walking: no run / day wall any more (ci/limits) — past T.footDay foils today the reward thins: thinOf in the reward)
+    if (foot && (!inTown() || ctx.dialogOpen || ctx.foot.chasing)) return false;
     R.nextT -= dt;
     if (R.nextT > 0) return false;
     R.nextT = foot ? rand(6, 10) : rand(20, 35);     // (try again soon if nothing fits right now)
-    if (inTown()) { const ok = stage({ where: "town" }); if (ok && foot) { R.footN++; footToday(); FD.n++; saveSoon(); } return ok; }
+    if (inTown()) { const ok = stage({ where: "town" }); if (ok && foot) { R.footN++; const k = footToday(); if (R.ev) R.ev.footIdx = k; FD.n++; saveSoon(); } return ok; }
     if (!foot && !(ctx.exits && ctx.exits.inside)) return stage({ where: "highway" });
     return false;
 }

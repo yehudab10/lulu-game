@@ -28,6 +28,10 @@ export const TAKES = {
 };
 /** Heat cools a little each played day (the town forgets slowly); a take adds its own. Capped at 0.9. */
 export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1 };
+/** (ci/limits, golden rule 14 › No hard limits either — was: Mendel once a real day, then gone from the desk.) He's back
+ *  as often as she calls him; the n-th take of the same real day (n from 0) heats × (1 + REPEAT.heat × n) — "twice in one
+ *  day, people TALK". Pure; the sim (simulateDays) proves a grinder's many-a-day keeps LESS than one-a-day's. */
+export const REPEAT = { heat: 1 };
 /** The NPC candidates cheat too, sometimes: one per term at most, seeded by town + term. */
 export const NPC_CHEAT = 0.5;
 
@@ -59,10 +63,10 @@ export function applyNpc(n, moves, cheater, exposed) {
 /** The chance at least one of these election moves is found out at the count. */
 export const caughtChance = moves => 1 - (moves || []).reduce((p, m) => p * (1 - ((MOVES[m] || {}).risk || 0)), 1);
 /** A take in office: → { heat (new), pay } (the pay is BEFORE the careers cap). */
-export function take(heat, kind) {
+export function take(heat, kind, n = 0) {
     const T = TAKES[kind];
     if (!T) return { heat, pay: 0 };
-    return { heat: Math.min(HEAT.cap, (heat || 0) + T.heat * (1 + (heat || 0) * 2)), pay: T.pay };      // (each take hotter than the last)
+    return { heat: Math.min(HEAT.cap, (heat || 0) + T.heat * (1 + (heat || 0) * 2) * (1 + REPEAT.heat * Math.max(0, n | 0))), pay: T.pay };      // (each take hotter than the last; a repeat today hotter still)
 }
 /** A played day passes: found out with chance `heat` (roll in 0–1) → { found, heat }. */
 export function day(heat, roll) {
@@ -82,6 +86,17 @@ export function simulate(days, greed, rng) {
     let heat = 0, taken = 0, clawed = 0, pot = 0, scandals = 0, out = false;
     for (let i = 0; i < days && !out; i++) {
         if (rng() < greed) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k); heat = r.heat; taken += r.pay; pot += r.pay; }
+        const d = day(heat, rng());
+        heat = d.heat;
+        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; }
+    }
+    return { taken, clawed, net: taken - clawed, scandals, out };
+}
+/** The grinder's long run (ci/limits): `perDay` takes EVERY played day (Mendel never leaves now). → the same as simulate. */
+export function simulateDays(days, perDay, rng) {
+    let heat = 0, taken = 0, clawed = 0, pot = 0, scandals = 0, out = false;
+    for (let i = 0; i < days && !out; i++) {
+        for (let n = 0; n < perDay; n++) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k, n); heat = r.heat; taken += r.pay; pot += r.pay; }
         const d = day(heat, rng());
         heat = d.heat;
         if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; }

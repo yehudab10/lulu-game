@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "highlife-penthouse", date: "2026-12-21", kind: "small", emoji: "🏙️", title: "A penthouse on Gelt Street", where: "hw:manhattan",
         text: "Ask Ruben at Chutzpah Tower. The co-op board wants to know where your money came from. An envelope helps, until it doesn't." },
+    { id: "ipo-go-public", date: "2026-12-21", kind: "small", emoji: "🔔", title: "Take your shop public",
+        text: "Four weeks of real sales? Window 3 at the Fairness Commission. Ring the bell, sell shares, pay dividends. Inspector Gittel reads every tape." },
+    { id: "limits-town-notices", date: "2026-12-21", kind: "small", emoji: "📣", title: "The town notices",
+        text: "No more \"come back tomorrow\": crack another safe, call Mendel again, ask the mayor twice. The town just gets careful — and pricier." },
     { id: "props-every-job", date: "2026-12-21", kind: "small", emoji: "🧹", title: "Every prop has a job",
         text: "Be a lamp in a chase, clear a neighbour's walk with the blower, roll dough at the bakery, give your own trophy to a kid." },
     { id: "highlife-evening", date: "2026-12-21", kind: "big", emoji: "🥩", title: "One big evening",

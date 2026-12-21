@@ -11,7 +11,7 @@ line from a person · KEEP = technical / other real players / calm budget / Dina
 earned / already said by the world · OWNER = his call (recommendation first) · NOT MINE = a feature in flight (asked by
 message) or not ours.
 
-**Counts (2026-12-21):** (DONE so far: 1–15, 17, 18; 16 KEPT) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
+**Counts (2026-12-21):** (DONE: 1–15, 17–19 + the NOT MINE → MINE rows in landing 5; 16 KEPT) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
 
 ## CONVERT — sorted by how often a real player meets it
 
@@ -35,7 +35,7 @@ message) or not ours.
 | 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | **KEPT** — a city worker guarding the boxes IS the world (a person), and tamper touches what other players see → KEEP. |
 | 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | **DONE (landing 4)** — past 3 tries the panel isn't zip-tied: Bruno is WIDE awake (the extra-alert guard: a longer light, no sandwich) — "Bruno's onto me now. Wide awake. This is a bad idea… but it's MY car." (test `impoundfix`). |
 | 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | **DONE (landing 4)** — lost groups keep turning up; past 2 a day the tip halves (earn's `thin`). |
-| 19 | careers/graft.js:30 Mendel once a day · family.js:253 the Capo's offer 1 a day · sedan 2 a day | the row disappears | silence | rule 5 | Their heat curve already prices it; say it ("Mendel's busy with the other councilman"). Asked ci/careers-mayor first. | LEFT (ask) |
+| 19 | careers/graft.js:30 Mendel once a day · family.js:253 the Capo's offer 1 a day · sedan 2 a day | the row disappears | silence | rule 5 | Their heat curve already prices it; say it. | **DONE (landing 5)** — Mendel comes back ("Twice in one day, people TALK"), each repeat today × (1 + n) heat (a grinder keeps LESS: sim); the Capo's second job today = Aunt Frumie's warning + underworld heat 6 × n; the sedan's 2 a day KEPT (calm budget: it moves nothing). |
 
 ## SAY IT — already the world; give it a person's line
 
@@ -46,7 +46,7 @@ message) or not ours.
 | crime jaywalk / porch / herring / cut (silent ones) | silence | covered by #11 |
 | earn firsts' day cap (index.js:35) | silence (pays another day) | see OWNER 1 |
 | careers rank waits (data.js:24) | silence | see OWNER 3 |
-| power/data.js:50 the captain's 2 a week | silence, normal law happens | fine as is (law just happens) — KEEP if no line fits |
+| power/data.js:50 the captain's 2 a week | silence, normal law happens | **DONE (landing 5)**: odds ½, ¼… past two (he counts every strike he sees) + his sigh line |
 
 ## KEEP (with the reason)
 
@@ -147,15 +147,27 @@ rows are ci/highlife's). The candidate's rounds + the mayor's office hours keep 
   tours (`purpose/tourjob.js`); real estate's vacancies + upkeep/tax (`realestate/data.js › RENT.vacancy / half, keep,
   netRent`, `rent.js`: a mailbox in the red is the tax office's letter; test `realestaterent`).
 
-## LEFT (for the next session if this one hands over)
+- **5 — 📣 The town notices** (2026-12-21): homes' safes (`safes-data.js › NOTICED / takeOf`: past 4 safes a day ×½ each,
+  past 1,000 each coin × e^(−over/250) — 200 fat safes in a day = 1,227, the old wall 1,000; an honest day untouched;
+  said by the Shomrim's line; the same-safe-after-3-days stays: supply) · careers' graft (`graft.js › REPEAT`,
+  `simulateDays`: a week of N takes every day keeps 105 / 1 / 0 / 0 / 0 for N = 1 / 2 / 3 / 5 / 10 — greed loses) · the
+  Capo's second job today (`family.js › offer / took`: Aunt Frumie's "AGAIN today?" + underworld heat `TURF.repeatHeat` 6 × n)
+  · heist (`data.js › thinOf / THIN_LINE`: walking foils, the snatcher's bonus, a stranger's catches never stop — past
+  the day's full ones ½, ¼…; 200 in a day ≤ (free + 1) full ones: foils 675 (old 540), the bonus 60 (old 45), catches
+  480 (old 360); the one-heist-a-run + the vault timer SAID by Bubbe / Velvel) · power (`rules.js › againPrice /
+  againOdds / mark`: the mayor's favour again this week = a re-election donation 250, 500, 1,000… — a sink always above
+  the ≤ 150 ticket it can lose; the captain's odds 1, 1, ½, ¼… — 100 strikes in a week ≤ 3 warnings; Shmuel for anyone,
+  a stranger ×2) · the re-audit: finance's "sleep on it" (two flops in an hour) now names the way round — a sitting
+  now, after hours, 2× the fee (`finance/data.js › AGAIN`). All proven in `limitsrules` (pure, Node).
+  **Re-audit of today's features (finance, stocks, wallst, manhattan, highlife, ipo, robbery L5, houseitems):** highlife's
+  invitation every 3 played days → fine (a person's patience + the way round is already there: slip Mr. Faivel 300, he
+  may keep it); stocks' "closed — tomorrow" = market hours (the world's clock); the IPO's 4 weeks of books → the RELAY's
+  (`b.ready` from the server; a shared market: other players) — FOR THE OWNER; robbery L5's once-a-days are the world's
+  (payday, the round day) per ci-robbery §8.1; houseitems already world-timed. Nothing else found.
 
-- safes (homes/safes-data.js: 4 a day / 1,000 a day / the same safe after 3 days) → a burgled street locks up, the fence
-  pays less; check in `safes*.js`.
-- careers' graft (Mendel once a day), the Capo's offer, the sedan → a line + a heat-priced repeat (`careers/graft.js`
-  HEAT, `family.js`, `sedan.js`); tests `careersmayor4`, `careersworld6`, `careersworld11`.
-- heist: one heist a run + the 20-min vault timer → SAY IT (the vault's time lock is real: the line already says the
-  timer — make it the bank manager's line) or convert; foot robberies 2 a run / 4 a day, the snatcher's 3, public
-  catches 3 → shrinking takes + heat (`heist/data.js`, `robbery.js`, `snatch.js`, `public.js`; test `heist`). Send
-  ci/robbery (session_01U7J5HeBwTNwbAyKrvGqjzn) one line first.
-- power: the driver's rung, the mayor's weekly favour, the captain's 2-a-week (NOT the jet — ci/highlife's).
-- the What's New note for the whole pass is in (landing 1); FEATURES / ARCHITECTURE lines for landings 3–4 are in.
+## LEFT
+
+- Nothing of the CONVERT / NOT MINE → MINE list. KEPT by decision: 3 jobs at once, the lottery's 10 tickets, casino
+  table maximums, the shared ballot's 2 rounds, the grey sedan's 2 a day (a calm budget), relay caps (`server/*`).
+- FOR THE OWNER (relay-side, not this branch's): the 10-house count (`server/homes.mjs › cap`), the IPO's 28 days of
+  books (`b.ready`), playershops' relay caps (750 / 400 / 8).
