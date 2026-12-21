@@ -67,6 +67,26 @@ Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals 
 ## Status
 - 2026-12-21: plan written. Landing 1 on main (aboard + the bills + the jet open to anyone: charter, or buy through the broker at 1.3×). Landing 2 (the suite as a standing booking through Zeitlin, the comp at the desk, Mr. Plotkin at the door when it's dropped) landing the same day. Next: landing 3, and the leasing company's man at the stand (the repo is a letter so far).
 
+## Landings 3–5 (2026-12-21, the second session) — ONE EVENING
+**On main:** dinner → table → party → morning → the bill, all connected.
+- `evening.js` — invitations (finance:bonus → a bonus week; finance:party → the floor's dinner, car + cheque on the firm; 40,000 held;
+  power rung 3; at most every 3 played days; lapses after 2), 📞 Zeitlin's 🚗 town car (enters the Grill from driving or on foot —
+  Manhattan on or off), Mr. Faivel (ci/wallst `gate("grill")`: invited → seated; else a 300 slip, 25 % kept), the round table's three
+  pitches (cousin / CEO placement / merger ± envelope — `rules.js › cousinFate · placeFate · mergerFate`), THE CHEQUE
+  (`chequeFate`: pay → rep+1 · reach → p by rep + rung · Zeitlin's account +5 % debt · expense → the auditor ×2 later).
+- `table.js` — 🎩 the private table in the casino room (on `casino:enter`: Mr. Gelbfish + the ✋), hands through `casino/purse.js ›
+  wager / collect` (its ledger), Lenny's 10,000 price at the rope, the quiet word between hands (`tipFate`, heat `tip`).
+- `party.js` — 🥂 `hotel:room` with `suite` on a party night → guests, the bill on `S.tab` (Zeitlin's next statement), Shvitz offered
+  (ctx.buzz.take), the napkin (`napkinFate`; odds unreadable when buzzed); the morning (stay slept, or the next played day).
+- `apron.js` — 📋 Shlep Leasing's man (bill's 3rd week → `send()`; `power/jetstand.js › gate()` asks `ctx.highlife.apron()` first —
+  a one-line additive edit; the tug + N-LULU roll off, then `repossess`).
+- `street.js` — Tick & Tock's window + a town car (wallst `addStand`), street talk (wallst GREET.any), the shine man's rumour.
+- `index.js › fine()` now puts what she can't cover on `S.owing` (debt, acted on by the bills) — `owe()`, `tab()`.
+- ci/wallst's files (mine, additive): `wallst/grill.js` (both rooms), `street.js` (two side doors), `outside.js` (two door keys),
+  `index.js` (import). Pictures `3d/docs/qa/highlife-grill-*`, `highlife-goat-*`. Test `highlifeevening` (+ `highliferules` sims).
+**Still open:** a Manhattan penthouse (needs ctx.manhattan ON + a door on a lot — realestate's registry); the party's PICTURE in the
+suite is in `highlifesuite` now (`3d/docs/qa/highlife-party-*`); the street stands' picture (Manhattan is off on main).
+
 ## Hand-over (2026-12-21, after landing 2)
 **On main:** landing 1 (aboard + the bills + the jet open to anyone) and landing 2 (the suite as a home).
 - Code: `3d/js/features/highlife/` — `data.js` (every number + line), `rules.js` (pure maths), `index.js` (state, the bills,
