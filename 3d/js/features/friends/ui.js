@@ -21,6 +21,7 @@ import * as BL from "./bell.js";
 import * as VOTE from "./vote.js";
 import * as MIS from "./missions.js";
 import * as SV from "./server.js";
+import * as CK from "./check.js";
 import { roomPath } from "../multiplayer/net.js";
 import { CODE_ABC } from "../party/net.js";
 import { html as badgeHtml } from "../accounts/badges.js";
@@ -99,6 +100,7 @@ function render(el, api, arg, app) {
     if (a.pcode) return partyCodeView(el, api);
     if (a.friend) return friendView(el, api, a.friend);
     if (a.blocked) return blockedView(el, api);
+    if (a.check) return checkView(el, api);
     home(el, api);
 }
 const go = (api, arg) => api.open(V.app, V.app === "friends" ? arg : { fl: arg || {} });
@@ -109,6 +111,7 @@ function above(a) {
     if (a.pcode) return [{ add: 1 }, "#frPcode"];
     if (a.pick) return [{ add: 1 }, "#frPick"];
     if (a.blocked) return [{ set: 1 }, "#frBlocked"];
+    if (a.check) return [{ set: 1 }, "#frCheck"];
     if (a.add) return [null, "#frAdd"];
     if (a.set) return [null, "#frSet"];
     if (a.friend) return [null, "#frF_" + a.friend];
@@ -163,9 +166,22 @@ function homeUp() {
         return PH.app.id === "owparty" && !!(PH.arg && PH.arg.fl) && !above(PH.arg.fl);
     } catch (e) { return false; }
 }
+/** (ci/presence) A friend who isn't on, in a few true words: not playing · couldn't reach · not connected yet. */
+function offWhy(f) {
+    if (!ST.ready(f)) return "new friend · connects when they next play";
+    const s = BL.seen.get(f.f);
+    if (!s) return BL.checkingNow() ? "checking…" : "not playing";
+    if (s.why === "quiet") return BL.checkingNow() ? "checking again…" : "couldn't reach them · trying again";
+    if (s.why === "net") return "couldn't reach the game server";
+    return "not playing";
+}
+const unsure = f => { const s = BL.seen.get(f.f); return !!(s && (s.why === "quiet" || s.why === "net")); };
 /** The line follows what's true while she looks at it (she turned Play online on → it goes once she's connected). */
 function statusTick() {
     if (!homeUp()) return;
+    // (ci/presence) while she LOOKS at the list it keeps itself true: a knock round every 20 s (it used to need 👯 closed
+    // and opened again)
+    if (X.live() && ST.S.list.length && Date.now() - V.lastCheck > 20000 && !BL.checkingNow()) { V.lastCheck = Date.now(); BL.checkAll(); }
     const o = offline(), id = o ? o.id : "";
     if (id !== V.status) { V.status = id; refresh(); }
 }
@@ -197,7 +213,9 @@ function home(el, api) {
         const main = row("frF_" + f.f, esc(s.i || "🚗"), dot(f.sk) + nm(f), here ? "with you" : esc(s.w || "playing"), "", ` data-fv="${f.f}"`);
         html += here || s.j !== "nobody" ? duo(main, tap("frJ_" + f.f, here ? "▶ Go" : "▶ Join", ` data-join="${f.f}"`, " fr-y")) : main;
     }
-    for (const f of L.filter(f => !isOn(f))) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), !BL.seen.has(f.f) && BL.checkingNow() ? "checking…" : "not playing", "", ` data-fv="${f.f}"`, false, " fr-off");
+    for (const f of L.filter(f => !isOn(f))) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), esc(offWhy(f)), "", ` data-fv="${f.f}"`, false, " fr-off");
+    // (ci/presence) a friend we couldn't reach: one quiet tap knocks again (the list also does it by itself every 20 s)
+    if (live && L.some(f => !isOn(f) && unsure(f))) html += row("frRe", "↻", "Check again", "");
     if (!L.length) html += `<p class="lp-note" id="frNone">No friends yet.</p>`;
     const myName = SV.serverOn() && ctx.player && ctx.player.name ? ctx.player.name() : null;
     html += row("frAdd", "➕", "Add a friend", myName ? `Your name is ${own(myName)}. Tell your friends!` : "");
@@ -205,6 +223,7 @@ function home(el, api) {
     html += `<p class="lp-fine">You both have to say yes. Only friends can see you're playing or join you.</p>`;
     el.innerHTML = html;
     onc(el, "#frFix", () => { const o = offline(); if (o && o.go) o.go(); api.refresh(); });
+    onc(el, "#frRe", () => { V.lastCheck = Date.now(); BL.checkAll().then(() => refresh()); api.refresh(); });
     onc(el, "[data-join]", b => joinTap(api, b.dataset.join));
     onc(el, "[data-fv]", b => go(api, { friend: b.dataset.fv }));
     onc(el, "[data-jy]", b => { BL.answerJoin(b.dataset.jy, true); api.close(); });
@@ -291,8 +310,10 @@ function setView(el, api) {
     if (SV.serverOn()) html += row("frWho", "📨", `Friend requests from: ${WHO_TXT[SV.who()]}`, WHO_SUB[SV.who()]);
     html += row("frHide", "🙈", `Appear offline: ${ST.S.hidden ? "On" : "Off"}`, ST.S.hidden ? "Friends see you as not playing" : "Friends can see you're playing, and roughly where", `<i class="lp-sw${ST.S.hidden ? " on" : ""}"></i>`);
     if (ST.S.blocked.length) html += row("frBlocked", "🚫", `Blocked players (${ST.S.blocked.length})`, "Tap to unblock");
+    html += row("frCheck", "🩺", "Friends check", "A friend shows as not playing? Copy this and send it to us");
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
+    onc(el, "#frCheck", () => go(api, { check: 1 }));
     onc(el, "#frJoinSet", () => { ST.setJoin(ST.JOIN[(ST.JOIN.indexOf(ST.S.join) + 1) % 3]); api.refresh(); });
     onc(el, "#frWho", async () => { await SV.setWho(SV.WHO[(SV.WHO.indexOf(SV.who()) + 1) % 3]); api.refresh(); });
     onc(el, "#frHide", () => { ST.setHidden(!ST.S.hidden); api.refresh(); });
@@ -404,7 +425,7 @@ function friendView(el, api, fid) {
     const f = ST.friend(fid);
     if (!f) { home(el, api); return; }
     const s = BL.seen.get(fid) || {};
-    let html = `<div class="lp-card ow-head"><span class="lp-av">${s.on ? esc(s.i || "🚗") : "💤"}</span><span class="lp-tx"><b>${dot(f.sk)}${nm(f)}</b><small>${s.on ? esc(s.w || "playing") : "not playing right now"} · friends since ${new Date(f.at || Date.now()).toLocaleDateString()}</small></span></div>`;
+    let html = `<div class="lp-card ow-head"><span class="lp-av">${s.on ? esc(s.i || "🚗") : "💤"}</span><span class="lp-tx"><b>${dot(f.sk)}${nm(f)}</b><small>${s.on ? esc(s.w || "playing") : esc(offWhy(f))} · friends since ${new Date(f.at || Date.now()).toLocaleDateString()}</small></span></div>`;
     if (s.on && s.j !== "nobody") html += row("frJ", "▶", together(fid) ? `Warp to ${esc(f.n)}` : `Join ${esc(f.n)}`, "Show up right next to them");
     html += row("frRm", "👋", "Remove friend", "You can add each other again later");
     html += row("frBl", "🚫", "Block", "Removes them, and hides their asks for good");
@@ -413,6 +434,18 @@ function friendView(el, api, fid) {
     onc(el, "#frJ", () => joinTap(api, fid));
     onc(el, "#frRm", () => { ctx.friends.remove(fid); go(api, null); });
     onc(el, "#frBl", () => { ctx.friends.block(fid, f.n); go(api, null); });
+    onc(el, "#frBack", () => back(api));
+}
+/** 🩺 The friends check (check.js): what's working between her and each friend, as text she can copy and send us. */
+function checkView(el, api) {
+    if (X.live() && ST.S.list.length && Date.now() - V.lastCheck > 15000 && !BL.checkingNow()) { V.lastCheck = Date.now(); BL.checkAll().then(() => refresh()); }
+    const txt = CK.text();
+    let html = `<p class="lp-note">Nothing private in here — just what's working between you and your friends.</p>`;
+    html += `<pre id="frCheckTxt" style="white-space:pre-wrap;font:12px/1.35 ui-monospace,monospace;margin:6px 0;user-select:text">${esc(txt)}</pre>`;
+    html += row("frCheckCopy", "📋", V.copied ? "Copied" : "Copy", "Paste it in your bug report or a message");
+    html += row("frBack", "‹", "Back", "");
+    el.innerHTML = html;
+    onc(el, "#frCheckCopy", async () => { try { await navigator.clipboard.writeText(CK.text()); V.copied = 1; } catch (e) { V.copied = 0; } api.refresh(); setTimeout(() => { V.copied = 0; }, 3000); });
     onc(el, "#frBack", () => back(api));
 }
 function blockedView(el, api) {
