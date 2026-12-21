@@ -13,7 +13,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
 import { current } from "../interiors/engine.js";
-import { TILL, WAYS, HOT, LINES } from "./data.js";
+import { TILL, WAYS, HOT, LINES, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, tillHere, log } from "./index.js";
 
@@ -21,10 +21,13 @@ const ROOMS = Object.fromEntries(Object.entries(TILL).map(([place, T]) => [T.roo
 const keyOf = place => `${place}@${townId() || "lakewood"}`;
 // (the pizza shop's counter: rooms.js — cx −1.2, cz −2.1, top at 1.08; the register stands at its right end, his left)
 const SPOT = { pizza: { x: 0.5, z: -2.1, y: 1.08, ry: 0.45, hx: 1.25, hz: -1.38, oven: { x: -4.0, z: -2.6 } } };
+SPOT.bakery = SPOT.pizza;           // (🥖 the bakery is the same room — shops/rooms.js builds both)
+/** A place's own line (data.js › TILL[place].lines) or the shared one. */
+const lineOf = (place, k, def) => (TILL[place] && TILL[place].lines && TILL[place].lines[k]) || def;
 
 on("interior:enter", ({ id } = {}) => {
     const place = ROOMS[id];
-    if (!place || !live()) return;
+    if (!place || !live() || (place !== "pizza" && SWITCH[place] === false)) return;
     const rt = current();
     if (!rt) return;
     const go = () => { if (!rt.disposed && rt.def.id === id) dress(rt, place); };
@@ -35,6 +38,19 @@ on("interior:enter", ({ id } = {}) => {
 function dress(rt, place) {
     if (rt.data.robTill) return;
     const at = SPOT[place];
+    const T = rt.data.robTill = Object.assign(buildRegister(rt, at), { place });
+    rt.hot({ id: "robTill", x: at.hx, z: at.hz, r: 0.62, who: TILL[place].keeper,
+        label: () => (live() ? LINES.tillBtn : null),
+        enabled: () => free() && !RB.job,
+        action: () => { tillMenu(rt, place).catch(e => console.error("[robbery] till", e)); } });
+    // he knows her (seen here before): one line when she comes in
+    familyLeaves(rt);
+    const rec = S.places[keyOf(place)];
+    if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(lineOf(place, "keeperBack", LINES.keeperBack)), k.p.obj, 3); });
+    return T;
+}
+/** The box-built register at { x, y, z, ry } in a room (its drawer opens toward −z local: the keeper's side). → { g, drawer, open, want } */
+export function buildRegister(rt, at) {
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o)));
     const box = (w, h, d, m) => { const me = new THREE.Mesh(rt.own(new THREE.BoxGeometry(w, h, d)), m); me.castShadow = true; return me; };
     const g = new THREE.Group(); g.name = "RobTill";
@@ -47,15 +63,7 @@ function dress(rt, place) {
     for (let i = 0; i < 4; i++) { const c = box(0.08, 0.025, 0.26, M(i % 2 ? "#FFD54F" : "#A5D6A7", { roughness: 0.4 })); c.position.set(-0.15 + i * 0.1, 0.03, 0); drawer.add(c); }
     g.position.set(at.x, at.y, at.z); g.rotation.y = at.ry || 0;
     rt.add(g);
-    const T = rt.data.robTill = { place, g, drawer, open: 0, want: 0 };
-    rt.hot({ id: "robTill", x: at.hx, z: at.hz, r: 0.62, who: TILL[place].keeper,
-        label: () => (live() ? LINES.tillBtn : null),
-        enabled: () => free() && !RB.job,
-        action: () => { tillMenu(rt, place).catch(e => console.error("[robbery] till", e)); } });
-    // he knows her (seen here before): one line when she comes in
-    familyLeaves(rt);
-    const rec = S.places[keyOf(place)];
-    if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(LINES.keeperBack), k.p.obj, 3); });
+    return { g, drawer, open: 0, want: 0 };
 }
 // the drawer eases out / in (every frame while a till is in the room)
 hook("hud", dt => {
@@ -129,7 +137,7 @@ async function caseIt(rt, place, who) {
     if (rt.lulu.act) rt.lulu.act("reach", 0.2);
     await rt.wait(3.3);
     if (rt.disposed) return;
-    rt.bubble(fill(pick(alert > 0.15 ? LINES.case.alert : LINES.case.calm), { who }), rt.lulu.obj, 3);
+    rt.bubble(fill(pick(alert > 0.15 ? lineOf(place, "alert", LINES.case.alert) : lineOf(place, "calm", LINES.case.calm)), { who }), rt.lulu.obj, 3);
 }
 
 async function job(rt, place, way, k, who) {
@@ -147,7 +155,7 @@ async function job(rt, place, way, k, who) {
         // his back turns (the oven) — her hand in the drawer
         const at = SPOT[place].oven, was = k ? { face: k.faceLulu, post: k.post } : null;
         if (k) { k.faceLulu = false; k.post = (pp, dt) => { pp.face(at.x, at.z, dt, 6); if (was.post) was.post(pp, dt); }; }
-        say(fill(pick(LINES.sneak.turned), { who }), 1.8);
+        say(fill(pick(lineOf(place, "turned", LINES.sneak.turned)), { who }), 1.8);
         await rt.wait(1.3);
         if (rt.disposed) return;
         her(pick(LINES.sneak.her), 1.2);
@@ -258,4 +266,4 @@ async function after(rt, got, take, till) {
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.3, z: rt.lulu.obj.position.z }, ["#FF7043", "#FFD54F", "#FFAB91"], 10, 1.4, 0.05);
 }
 
-export const tillDebug = { SPOT, ROOMS, keyOf, tillMenu, caseIt, job };
+export const tillDebug = { SPOT, ROOMS, keyOf, tillMenu, caseIt, job, lineOf };

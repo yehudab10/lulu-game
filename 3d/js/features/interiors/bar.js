@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
-import { glyph } from "../../input.js";
+import { glyph, input } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick, randInt, rand, S, GOLD, CONFETTI, force } from "./engine.js";
@@ -162,11 +162,12 @@ async function jukebox(rt) {
     if (rt.disposed) return;
     const k = klezmer(16, 150);
     A.duckMusic(0.05);
-    H.banner(`💃 <b>BOOGIE TIME!</b><small>Tap ${glyph("interact")} on the beat</small>`, 1500);
+    H.banner(`💃 <b>BOOGIE TIME!</b><small>${input.device === "touch" ? "Tap" : "Tap " + glyph("interact")} on the beat</small>`, 1500);
     tone(330, 0.12, "square", 0.1, 660);
     rt.burst(new THREE.Vector3(f.x, 1.0, f.z), CONFETTI, 18, 2.4, 0.07);
     let ring = null;
     const mode = {
+        tap: true,      // (a tap / a click anywhere is the beat press — the engine's modeTapOn)
         t: -0.5, hits: 0, judged: new Set(), beats: 16, spb: k.spb, lastBeat: -1,
         start(rt) {
             rt.luluPose = { dance: true };

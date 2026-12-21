@@ -17,6 +17,18 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "finance-floor-research", date: "2026-12-21", kind: "small", emoji: "📣", title: "Shout it on the floor",
+        text: "At the bank's investment desk: buy a floor badge and shout orders when the price is right, or read a company's books and call it.", where: "midwood:bank" },
+    { id: "robbery-the-dons-share", date: "2026-12-21", kind: "small", emoji: "🐟", title: "The Don's share", adult: true,
+        text: "Work the Shpilkis family's block and a man in a tracksuit comes for the Don's share. Family gets tips, a driver, a crew." },
+    { id: "robbery-bluff-glovebox-parcel", date: "2026-12-21", kind: "small", emoji: "🥖", title: "A rolling pin and a bluff", adult: true,
+        text: "Hold up a rolling pin and ask nicely for the wallet. Or check an unlocked glovebox. Or that parcel on the porch." },
+    { id: "robbery-envelope-and-caught", date: "2026-12-21", kind: "small", emoji: "💼", title: "Payday at the bank", adult: true,
+        text: "Around two, a man walks out of the bank with a fat envelope. And when a cop grabs her shoulder: run, bribe, talk, or go quietly." },
+    { id: "stocks-mendy", date: "2026-12-21", kind: "big", emoji: "📈", title: "Meet Mendy, your broker",
+        text: "Phone › Messages › Stocks: buy a slice of Kumquat or Kugel Air. Practice shares first. Mendy's tips are not advice. He says so." },
+    { id: "tap-to-throw", date: "2026-12-21", kind: "small", emoji: "🎯", title: "Tap to throw",
+        text: "Darts and the dance floor at the bar, the City Hall chants and beach paddle-ball now work on a phone: tap anywhere." },
     { id: "finance-broker-desk", date: "2026-12-21", kind: "small", emoji: "📈", title: "Be a broker",
         text: "Mr. Feivish at the bank's investment desk needs help. Pass his licence test, then listen to each client and fill in their order ticket.", where: "midwood:bank" },
     { id: "freedom-bailiff-cookie", date: "2026-12-21", kind: "small", emoji: "🍪", title: "A cookie for the bailiff",

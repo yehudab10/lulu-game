@@ -226,7 +226,9 @@ module.exports = {
         // hit each beat right after it lights up
         for (let b = 0; b < 4; b++) {
           await t.until(`(() => { const C = __lulu3d.ctx.cityhall.protest.PR.on.chant; return !C || C.beat >= ${b}; })()`, `beat ${b}`, 6000);
-          await t.tap(0);
+          // (📱 a TAP on the picture is the press — a script hides the walk's ✋, so on a phone the chant had nothing to
+          //  press; the owner, 2026-12-21. The pad's ✕ is covered by every other ✋ in this file.)
+          await g(`(document.getElementById("scene").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })), true)`);
         }
         await t.until(`!__lulu3d.ctx.cityhall.protest.PR.on.chant`, "the chant ends", 8000);
         t.check(`the chant scored (${await g(`${CH}.protest.PR.lastHits`)} / 4) and the crowd cheered`, (await g(`${CH}.protest.PR.lastHits`)) >= 2 && await g(`${CH}.protest.PR.log.some(l => l.ev === "chant" && l.phase === "done")`));

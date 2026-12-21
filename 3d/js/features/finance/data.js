@@ -9,7 +9,7 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: false, analyst: false, fund: false, regulator: false, crook: false, links: false };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: false, regulator: false, crook: false, links: false };
 
 export const DAY = 86400000;
 
@@ -35,6 +35,8 @@ export const STANDIN = {
 /** Pay a shift by rank (inside careers' CAREER_DAY, 500 a real day for ALL careers): the commission. */
 export const PAY = {
     broker: [[50, 70], [70, 95], [90, 120], [115, 150], [150, 200]],
+    trader: [[55, 75], [75, 100], [95, 125], [120, 160], [155, 210]],
+    analyst: [[50, 70], [70, 95], [90, 125], [120, 160], [150, 205]],
 };
 
 /** THE LICENCE: a fee (a sink, never refunded), one sitting a real day; passed = a mock client handled well. */
@@ -137,3 +139,70 @@ export const L = {
 
 /** The broker role's ranks (the careers engine's five). */
 export const RANKS_BROKER = ["Trainee", "Broker", "Senior broker", "Branch manager", "Partner"];
+
+// ── LANDING 2: THE TRADER (the floor) + THE ANALYST (research) ──
+
+/** The floor badge: a price at the desk (rule 14: the world's no is a price) — the trader's way in. A sink. */
+export const BADGE = { fee: 200 };
+/** THE TAPE a trader reads on a shift: the price ticks every `tick` s around the REAL quote (ctx.stocks.quote) — a shift's
+ *  own little wiggle (seeded by the shift; it never runs ahead of the real tape, so nothing here tells her tomorrow);
+ *  `swing` = how far it wanders (a fraction), `ticks` = how long the order waits for her shout. */
+export const TAPE = { tick: 0.34, swing: 0.018, ticks: 40, best: 0.34 };
+/** The desk's orders (who calls them: Hershel on the phone). side buy/sell, n shares, the limit from the quote (±%). */
+export const ORDERS = [
+    { id: "o_buy",  side: "buy",  n: 300, lim: -0.004, who: "Hershel (on the phone)", say: (t, n, p) => `Buy ${n} ${t}. Under ${p}. Not a penny over. GO when it's under!` },
+    { id: "o_sell", side: "sell", n: 200, lim: 0.004,  who: "Hershel (on the phone)", say: (t, n, p) => `Sell ${n} ${t}. Over ${p}. Wait for it… wait for it…` },
+    { id: "o_big",  side: "buy",  n: 900, lim: -0.008, who: "Hershel (on the phone)", min: 2, say: (t, n, p) => `Big one. Buy ${n} ${t} under ${p}. Shout it loud, the whole floor's listening.` },
+    { id: "o_dump", side: "sell", n: 600, lim: 0.008,  who: "Hershel (on the phone)", min: 3, say: (t, n, p) => `Client wants out. Sell ${n} ${t} over ${p}. Don't sell at the bottom. I'll cry.` },
+];
+/** The fallback listing (when ci/stocks isn't there): the same tickers' shape, a flat price. */
+export const FALLBACK = [
+    { t: "ASFALT", co: "paving", short: "Feldstein Paving", mark: "🚧", p: 17 },
+    { t: "STICKR", co: "aba", short: "Gold Star", mark: "⭐", p: 24 },
+    { t: "KUMQAT", co: "kumquat", short: "Kumquat", mark: "🍊", p: 120 },
+];
+export const RANKS_TRADER = ["Runner", "Clerk", "Trader", "Specialist", "Head of the floor"];
+export const RANKS_ANALYST = ["Junior analyst", "Analyst", "Senior analyst", "Head of research", "Partner"];
+
+/** THE ANALYST: a company the game really has (ctx.corp's books) → BUY / HOLD / SELL. `RATE` = the books' honest reading
+ *  (rules.js › fairRating: the margin, the trend, the reputation); the tape judges the call later (after `judgeDays`
+ *  played days: BUY right if it rose ≥ `move`, SELL right if it fell ≥ `move`, HOLD right if it stayed within `hold`). */
+export const RATE = { buy: 0.35, sell: -0.15, judgeDays: 2, move: 0.01, hold: 0.03 };
+/** Who she can ask at the company (one question, like the broker's): the person + the line (a hint by the books). */
+export const VISIT = {
+    aba: { who: "Rivky, the biller", cast: "woman", colors: { Top: "#8E24AA", Bottom: "#37474F" } },
+    nebech: { who: "Mr. Plotkin, Nebech Mutual", cast: "man", colors: { Top: "#26A69A", Bottom: "#263238" } },
+    shtark: { who: "Mrs. Shtark's assistant", cast: "woman", colors: { Top: "#6D4C41", Bottom: "#37474F" } },
+    paving: { who: "Feldstein Jr.", cast: "man", colors: { Top: "#F57C00", Bottom: "#3E2723" } },
+    kumquat: { who: "Tova from Kumquat", cast: "woman", colors: { Top: "#FB8C00", Bottom: "#263238" } },
+};
+export const L2 = {
+    badgeNeed: fee => `The floor needs a badge. The badge costs ${fee}. The badge is plastic. The ${fee} is not.`,
+    badgeRow: fee => `🪪 Buy a floor badge (${fee} 💰)`,
+    badgeBroke: fee => `${fee} coins. The badge office doesn't do layaway. It barely does badges.`,
+    badgeGot: "Badge on. You're a Runner. You run. Mostly with coffee. Sometimes with orders.",
+    traderRow: "📣 Ask about the trading floor",
+    traderHeld: r => `📣 My floor job (${r})`,
+    tapeHint: "✋ SHOUT when the price is right",
+    shoutWell: ["SOLD! Right at the good number. The floor nods. The floor never nods.", "FILLED! Hershel says 'nice'. Hershel never says 'nice'.", "Done! The best price all morning. Somebody claps. It's you. Stop."],
+    shoutOkay: ["Filled. Not the best price, not the worst. Hershel says 'eh'.", "Done. A little late. The price was fine. Fine is fine."],
+    shoutBad: ["Too early! That's the WRONG side of the number. Hershel makes a noise like a kettle.", "Over the limit! The client will call. The client will call Hershel. Hershel will call you."],
+    missed: ["Missed it. The price ran away. Hershel sighs into the phone for a long time.", "Nothing? The bell for lunch went before you did."],
+    closingBell: "🔔 The closing bell. The floor goes quiet. Then everybody shouts about the closing bell.",
+    analystRow: "🔍 Ask about research",
+    analystHeld: r => `🔍 My research job (${r})`,
+    analystNeed: "Research? Show me you can read a company. Here's one. Read it. Tell me: buy, hold or sell.",
+    analystHired: "That's a real report! You're hired. Junior analyst. The junior part is the chair.",
+    analystNot: "Mm. The books say otherwise. Read the books, not the brochure. Tomorrow?",
+    analystTomorrow: "One audition a day. Even analysts need to sleep. Mostly they don't.",
+    booksHead: t => `THE BOOKS · ${t}`,
+    askVisit: who => `One question for ${who}. What do you ask?`,
+    visitQs: ["📦 How's business really?", "💸 Where does the money go?", "😬 Anything I should worry about?"],
+    rateAsk: "Your call. In ink. With your name on it.",
+    rates: { buy: "📈 BUY", hold: "🤝 HOLD", sell: "📉 SELL" },
+    rateWell: "That's what the books say. Filed. In ink. Your name on top.",
+    rateOkay: "Defensible. Mushy, but defensible. Filed.",
+    rateBad: "Did we read the same books? (He reads them again. Out loud. Slowly.)",
+    judgedRight: (co, r) => `Your ${r} on ${co}: RIGHT. The tape agrees. The boss pretends he knew.`,
+    judgedWrong: (co, r) => `Your ${r} on ${co}: wrong. The tape had other plans. The tape always has other plans.`,
+};

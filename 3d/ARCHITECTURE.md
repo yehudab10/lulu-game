@@ -6250,7 +6250,19 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   they need carries `key` → ✔ on the sheet), WHAT, HOW MUCH (dialog choices; the sheet fills as she picks), signed (a stamp),
   the client's gesture + line, walks out. `INDOOR.broker` seats her and serves the shift's calls; careers pays at the end.
   The licence (`index.js › licence`) = `serve` with a mock client seeded by the day; `well` → `hire("broker", "exam")`.
-  Test knobs `ctx.finance.debug` { F.force: { desk, my, exam, shut, hour, again }, BK.force.pick, STG.fast }.
+  Test knobs `ctx.finance.debug` { F.force: { desk, my, exam, badge, audition, shut, hour, again }, BK.force.pick, TR.force.shout,
+  AN.force.rate, STG.fast }. The desk's rows are `index.js › JOBS` (role row + its way in: licence / badge / audition).
+- **Every runner sets careers' `K.indoor`** while it runs (careers' hud ends an indoor shift found outside its runner).
+- **The trader** (`trader.js`, landing 2): `listing()` = `ctx.stocks.tickers()` + `quote()` (guarded; `FALLBACK` without it).
+  An order = `ORDERS[call.id]` on a ticker seeded by the call; its tape = `rules.js › wiggle(base, seed, k)` (a smooth seeded
+  wander inside ±`TAPE.swing` around TODAY's quote — it never reads ahead of ci/stocks' tape, so it tells nothing about
+  tomorrow); the seed is re-rolled until `fillable` (a well price within the order's ticks). `runOrder` = `rt.runMode` + the
+  `#finShout` button (P.interact or a tap); `shoutQ(side, limit, price, base)`. Event `finance:order`.
+- **The analyst** (`analyst.js`, landing 2): `covered()` = ctx.stocks tickers whose `co` has `ctx.corp.books` + a `VISIT` row;
+  `report(rt, co, S, o)`: the visitor walks in, THE BOOKS on the sheet (`books` + `history(co, 7)`), one question
+  (`answer`: a hint from the margin / the income trend / the reputation), BUY / HOLD / SELL → `rateQ(mine, fairRating(books,
+  hist))`; the call → `SAVE.calls` { co, t, r, p (today's quote), d }. `judgeCalls()` at the next shift (≥ `RATE.judgeDays`):
+  `judge(r, p0, p1)` → the boss's line + `addSp("analyst", 1)` when right. Event `finance:report`.
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
 
@@ -6288,9 +6300,39 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **The coin rule** (golden rule 5 › Corruption may pay): `rules.js › simulate` runs thousands of careers; test
   `robberyrules` proves one careful job may pay a little, a farm (every 2 or 10 minutes) and the same tills every day lose,
   and no job's clean take beats an honest hour (150).
-- **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
-  at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
-  crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+- **L2** — 🥖 the bakery is a `TILL` row (same room as pizza; `TILL[place].lines` overrides a keeper line). 🌙 After hours
+  (`breakin.js`): `ctx.storefronts.breakIn.onEnter(rt, info)` puts the register (`till.js › buildRegister(rt, at)`) on the
+  dark counter + ✋ `robDrawer` (quiet: `BREAKIN.quiet` + status may trip `breakIn.alarm("drawer")`; 🔨 the cash box always
+  does); the drawer is `rules.js › drawerOf(shop@town, day)`, once a shop a day; the door, the alarm and the cop stay
+  storefronts'. 🚓 Caught as a scene (`caught.js`): foot's `ctx.foot.onCaught(fn(charges, chase) → promise)` (added for
+  this, in foot/index.js › `caught()`: the cop holds still while it plays; `{ to: "run", secs }` shakes him off (`chase.holdT`)
+  · `{ to: "free", line }` → `lostCop` · `{ to: "arrest", charges }` → law's arrest) — only for her jobs' charges (`mine`);
+  bribe = `ctx.underworld.bustOffer()` (null → an honest cop: BRIBING on the sheet), talk = the hot purse seized, quietly =
+  the arrest; `rob:caught { pick, charges }`. 💼 The fat envelope (`envelope.js`): a `spawnPerson("npcMan")` out of the
+  town's `bank` spot, once a played day (`S.envelopeDay`, the storefronts clock, 13:30–15:30, not Sundays), walking
+  `ENVELOPE.path` m; a `first` foot spot only from behind; the teller roll is a warrant; the bank remembers her like a till's
+  shop (`bank@town` in `S.places`). 👛 The dropped-wallet bit (`pocket.js › con(m)`): the ✋ behind a passer-by now asks
+  (lift · the wallet bit · not now). The sim (`simulate({ way: con | breakin | envelope, caught: quiet | talk | run, door,
+  till })`) covers them all; the envelope's place is the world's clock (once a day at most).
+- **L3** — 🥖 the bluff (`pocket.js › mug(m)`, the street menu's third row; `MUG`): face to face, always seen; handed over →
+  maybe called in (`MUG.report` → `copOutside`), or `rules.js › mugNo` = laugh · run · bonk her. 🧤 A parked car's glovebox
+  (`street.js`): town's `PK.live` (features/town/parked.js — cars lifted out of the merge as she walks up; they live in the
+  TOWN's frame: `plan.js › toWorld / wH`); the ✋ at the car's back end (the HOTWIRE stays foot's at the door), once a car a
+  visit; the alarm is town's `sfx.alarm`. 📦 Parcels (`street.js`): `rules.js › parcelOf(doorId, day)` (`PORCH.share` of the
+  lived-in doors, `ctx.homes.doors()`), never where `ctx.homes.household(id).cast` has a child, drawn as a box within
+  `PORCH.near`; the doorbell camera = a warrant (no chase). 🔓 `homes:forced` → `record({ quiet: true })` (her record +
+  `rob:job` only — no heat / react / warrant of ours; `rob:job.noticed` stays true so careers doesn't count it twice; a job's
+  alarm is `rob:job.alarm`).
+- **L4** — 🐟 the family (`family.js`, only through `ctx.careers.family`): index.js got three small seams — `PRE` (fns(o)
+  before `record` writes a job: the Capo's plan multiplies / cuts the take; a freelancer's job on `turf()` sets
+  `o.noticed = true` — careers won't count it twice — and queues the collector), `ESCAPE` (fns(charges) → true = no cop on
+  the beat: the Capo's driver within 30 s of the plan's job, or partners' `cover("robbery")`) and `PIN` (rows in the 📱 pin,
+  a `<button data-rb>` each: the Capo's `offer()` → `took(kind)` → `S.fam.plan`, Aunt Frumie's `fence()`); `RISK_MOD.crew`
+  lowers `riskNow`. The collector = a `spawnPerson` in a tracksuit, ONE dialog (pay · pay + `fence()` the rest · refuse →
+  `noticed()`); `FAM.refuseMax` refusals → the nephews empty the hot purse. Everything comes out of `S.hot`, never the
+  wallet. 👀 The lookout: `ctx.partners.lookout()` (partners' own accessor) → `RISK.lookout` in `riskOf`.
+- **Not yet** (L5, the plan): the makolet / gas kiosk (street tills), the armoured truck / ATM / casino cage, the bank again,
+  Nebech Mutual's claims, the Shmooze's blotter, the NPC cases. The arcade's office is left out (a children's place).
 
 ## The stock market (`features/stocks/`, roadmap 74 C + 68, `ci/stocks`)
 
@@ -6301,6 +6343,13 @@ construction (22 hashes, nothing stored); `priceAt(row, T, events)` = p0 × exp(
 ±CAP.total); `clampMove`, `buyCost` / `sellGot` (spread + commission, rounded for the house), `hoursAt`. `index.js`: the save
 `lulu3dSave.stocks` (her events by ticker, `know` marks, her tape, holdings real + practice, today's counters), `move()` as
 the ONE channel other features change a price through (never set). Readers answer with real shapes while OFF.
+`buy` / `sell` (`opts.practice`, `opts.dry` = the first press) check in order: off · dina · ticker · account · adult ·
+closed · size; NO caps (golden rule 14): `rules.fill` walks the order through the ticker's DEPTH (buy side = the offers she ate, sell side = the bids she hit — `S.px[t].b / .s`, fading; separate so a climb she made never pays her way out), `price` = the average filled price, `deep` = past the float; then the coins; the real wallet moves
+through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). `broker.js` = Mendy's conversation on ANY
+`rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
+row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
+`stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).
+
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
 What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and who walks there; four sessions build row 74
@@ -6318,10 +6367,10 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   (`ctx.foot.handoff`, the soft step in); the fund's lobby → its floor swaps rooms by wrapping the lobby's `exit`.
 - **The clock.** `bell(T)` is a pure function of the WORLD's hour (`storefronts/hours.js › worldNow`: online every friend
   has the sky's clock, so everyone on the floor hears the same bell, 0 messages): `{ open, ring: "open"|"close"|null,
-  phase: pre|open|lunch|after|night|shut, inH }`. 9:30 open, 4:00 close (`MKT`), shut on Shabbos / Yom Tov
+  phase: pre|open|lunch|after|night|shut, inH }`. 9 open, 5 close (`MKT`, ci/stocks' hours), shut on Shabbos / Yom Tov
   (`holyNow`). If ci/stocks gives `ctx.stocks.open()`, it decides open/closed. `busy()` = how full the floor is by phase.
-- **The board.** `board()` reads ctx.stocks in whatever shape it offers (`board()` · `tickers()` · `list()` · `quotes()`;
-  rows `{ sym|ticker, name, price|px|last, pct|chgPct|change|chg }`) → `{ live: true, rows }`; with no ctx.stocks it is a
+- **The board.** `board()` reads ci/stocks' contract while `ctx.stocks.on` (`board().rows` `{ t, short, price, change }`
+  — `change` a fraction; else `tickers()` + `quote(t)`) → `{ live: true, rows: [{ sym, name, price, chg (%) }] }`; with no ctx.stocks it is a
   seeded PRACTICE board of the game's own companies (the day + the half-hour, the same on every screen), labelled
   PRACTICE on the wall — never invented numbers once C is on. The floor redraws the board + tape only when `key` changes.
 - **The floor's crowd.** ~35 traders round five booths + the gallery's tour group + two phone clerks, all instanced
