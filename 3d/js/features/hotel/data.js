@@ -282,3 +282,47 @@ export const CONCIERGE = {
 };
 /** 📞 Room service from the shops (concierge.js): what the town's shops sell, brought up at a mark-up (a stay's cap). */
 export const RS_SHOP = { markup: 1.5, goods: ["pepper", "shield", "coffee", "bamba", "knots", "babka"], cap: 4 };
+
+/** 🗝️ ci/freedom (golden rule 14) — the hotel's doors are PEOPLE now, not signs (gates.js). Never coins out: a tip is a
+ *  cost; a bluff / a sneak / a lock is a risk; getting caught is real (walked out in front of the guests, a face
+ *  remembered for the day, TRESPASSING). Shabbos / Yom Tov: no tips, no bluffs, no locks — just the person's plain line. */
+export const GATES = {
+    window: 6,                                           // s: the follow-up ✋ stays live after the first word
+    calm: 1,                                             // a played day forgets one try (sneak / bluff counts)
+    lou: {                                               // Lou, at the jet's air stairs after dark
+        tip: 15, soft: 0.75,                             // his tip · the share of nights he takes one
+        caught: 0.45, more: 0.15, min: 0.25, max: 0.9,   // a sneak up the stairs: the odds he turns round
+        ask: ["*Lou leans out of the plane's door* After dark it's hotel guests only, hon. Got a room key?", "*from the top of the stairs* Guests only after sundown. The sign says it, I enforce it. Key?"],
+        tipOk: ["…Fifteen, and I didn't see a key that wasn't there. Up you go.", "A tip? For ME? Okay, okay. Mind the top step."],
+        tipNo: "Not tonight, hon — the night manager's watching from the lobby. Room key or nothing.",
+        broke: "Fifteen. You don't have fifteen? Then you don't have a seat. The desk is inside — they rent rooms.",
+        barred: "Not YOU again. I know that face. Not tonight.",
+        sneakOk: "*Lou's mixing an egg cream with his back turned* …Nobody saw. I'm a guest. I'm basically a guest.",
+        busted: ["*Lou turns round* Ma'am. DOWN. Now. …Folks, nothing to see — she's leaving.", "*Lou, very loud* EXCUSE me, young lady! Guests ONLY. Down the stairs, please. Everybody's watching."],
+        crowd: ["Ooh, a stowaway!", "Honey, look — they're throwing someone OFF the plane!", "That's the most exciting thing that's happened on this plane since 1962."],
+        holy: "Guests only after dark, hon. Room key? …No? Then I'll see you when you've got one.",
+        label: { tip: n => `💵 TIP LOU — ${n} 💰`, sneak: "🤫 SLIP UP THE STAIRS" },
+    },
+    lift: {                                              // Bernie, at the pool lift in the guest wing
+        name: "Bernie (the pool lift)", emoji: "🛗", color: "#00838F",
+        tip: 10, ok: 0.55, more: 0.15, min: 0.15,        // his tip · the bluff's odds (fewer every time she's tried it lately)
+        ask: "Room key, please. The pool's for guests — I'm the one who checks.",
+        holy: "Room key, please. The pool's for guests — I'm the one who checks. No key, no pool. Have a good Shabbos.",
+        opts: { no: "Never mind", bluff: "🤥 \"Room 412. The key's upstairs.\"", tip: n => `💵 Slip him ${n} 💰` },
+        bluffOk: ["412? Mrs. Katz's granddaughter! Go, go — towels are on the left.", "412… sure. You've got the look of a 412. Up you go."],
+        bluffNo: ["412 checked out on TUESDAY. Nice try. Come on — back to the lobby.", "*checks a clipboard* 412 is a dentist from Toledo. You're not a dentist from Toledo. Lobby. Now."],
+        tipOk: "*the tenner disappears* I always forget my clipboard on the tenth floor. Up you go.",
+        broke: "That's not ten. That's a hope. Lobby's that way.",
+        barred: "You again? The lobby's that way, Miss 412.",
+        walked: ["Bernie walks her all the way back down the tube. A family on the way up stares.", "Bernie, to a couple in the tube: \"Nothing to see. Just walking a non-guest out.\""],
+    },
+    lock: {                                              // a guest's door in the wing
+        caught: 0.6, more: 0.1, max: 0.9,                // hotel security walks past
+        try: "🔓 TRY THE LOCK",
+        jiggle: ["*jiggle*… *jiggle*…", "Hairpin. Room-service menu. Optimism."],
+        ok: "*click* …A stranger's suitcase, a mint on the pillow. Not my room. I'm NOT that girl. *closes it quietly*",
+        hide: "*click* …Somebody's room. Dark, quiet, nobody looking for me in here. I'll just… breathe a minute.",
+        busted: ["HOTEL SECURITY! Ma'am, step AWAY from the door.", "*a security guard with a walkie* Room 340, we've got a lock-jiggler. Walking her out."],
+        charge: "TRESPASSING (A HOTEL ROOM)",
+    },
+};
