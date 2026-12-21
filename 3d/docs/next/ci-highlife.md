@@ -89,4 +89,7 @@ Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals 
    BILLS, the Shmooze). Nothing sexual, no child present.
 5. A suite abroad (King Dovid via `ilhotel`) on the same booking; a Manhattan penthouse only if `ctx.manhattan` is on.
 6. ci/finance part 2 will emit `finance:bonus` — a natural moment for Zeitlin to say "now you can afford the jet".
-7. Fines are capped at what she has (the court hears the rest as the charge) — the sims model the full fine.
+7. Fines: what she has is taken now, the rest goes on Zeitlin's statement as a debt (the same falling-behind ladder).
+8. **For the nightly's owner:** `scripts/tests3d/core.js` › "a head-on crash costs a heart" (+ "the crash rumbles the
+   controller") failed 2/2 with highlife registering a per-frame `hook("hud", …)` that returned at once (the feature OFF in
+   that test), and passed 3/3 without it; a 2-second `setInterval` instead passes. The check looks timing-sensitive.

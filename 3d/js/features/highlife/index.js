@@ -54,10 +54,12 @@ export function letter(from, msg, emoji = "✉️", color = "#37474F", thread = 
     try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from, emoji, color, msg, thread, need: true }); } catch (e) { /* no phone */ }
     note("letter", { from, msg });
 }
-/** Take a fine: what she has, never below 0 (the court hears the rest as the charge). → taken */
+/** Take a fine: what she has, never below 0; what she can't pay goes on THE BILLS as a debt. → taken now */
 export function fine(n) {
-    const t = Math.min(wallet.coins, Math.max(0, Math.round(n) || 0));
+    n = Math.max(0, Math.round(n) || 0);
+    const t = Math.min(wallet.coins, n);
     if (t > 0) wallet.spend(t);
+    if (n > t) { S.owing += n - t; saveSoon(); }          // (the rest goes on Zeitlin's statement as a debt — the same ladder)
     return t;
 }
 export function warrant(charge) { try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charge); } catch (e) { console.warn("[highlife] warrant", e); } }
