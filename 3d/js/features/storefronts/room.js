@@ -25,7 +25,10 @@ models.storefront_roomkit = models.storefront_roomkit || roomKit();
 const W = 8, D = 6, WALL = 3.0;
 
 /** The shop she's walking into (index.js sets it just before the door opens): { id, row } */
-export const CUR = { id: null, row: null, said: 0 };
+export const CUR = { id: null, row: null, said: 0, dark: false };
+/** ci/freedom: who adds things to the shop when she's broken in after hours (ci/robbery: the till / back office / safe) —
+ *  fns (rt, info) run once the dark room is built (backdoor.js › ctx.storefronts.breakIn.onEnter). */
+export const DARK_HOOKS = [];
 
 // a tiny deterministic hash → 0..1 (the goods on the shelves differ per shop, the same every visit)
 function rnd(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
@@ -99,9 +102,19 @@ function build(rt) {
         drawLines(g, sign[0], w / 2, sign[1] ? h * 0.36 : h / 2, s0, accent);
         if (sign[1]) drawLines(g, sign[1], w / 2, h * 0.72, s1, shade(accent, 0.1)); }, { px: 512 });
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
-    rt.pointLight("shop", "#fff4e0", 6, 10).position.set(0, 2.7, 0);
+    // (after hours, in through the back: the night light only — a blue-ish glow from the street, nobody here)
+    rt.pointLight("shop", CUR.dark ? "#8fa8d8" : "#fff4e0", CUR.dark ? 1.6 : 6, 10).position.set(0, 2.7, CUR.dark ? 2.2 : 0);
     try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }
     for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
+    if (CUR.dark) {
+        rt.data.did = false;
+        // (night in here: the room's own lights turned down to a street-lamp glow through the window — the set may have been
+        //  warmed in daylight as she walked up, so its lights are set here, every time)
+        const st = rt.set;
+        if (st) { if (st.hemi) { st.hemi.color.set("#5a6aa0"); st.hemi.groundColor.set("#202030"); st.hemi.intensity = 0.55; } if (st.sun) { st.sun.color.set("#9fb0ff"); st.sun.intensity = 0.35; } st.keyLevel = 0.5; }
+        for (const f of DARK_HOOKS) { try { f(rt, { id, row: R }); } catch (e) { console.error("[storefronts] dark hook", e); } }
+        return;
+    }
     // the person + the two things to do
     const who = R.who || { key: "npcMan", name: "the owner" };
     rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });
@@ -150,7 +163,9 @@ const DEF = defineInterior({
     },
 });
 /** Dress the one room as shop `id` (before she walks in): its row + the lines on its sign outside. */
-export function dress(id, row, lines = null) {
+export function dress(id, row, lines = null, opts = {}) {
+    CUR.dark = !!opts.dark;
+    DEF.light = CUR.dark ? "night" : "indoor";          // (in through the back after hours: the room at night)
     CUR.id = id; CUR.row = Object.assign({}, row, { sign: row.sign || lines || [id] });
     const name = CUR.row.sign[0];
     const title = titleCase(name);

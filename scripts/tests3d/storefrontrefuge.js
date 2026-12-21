@@ -110,11 +110,45 @@ module.exports = {
       const c5 = await coins();
       await act(k2); await t.frames(2); await act(k2); await t.frames(4);
       t.check(`…another owner won't come down ("${(await bubbles()).slice(-60)}") — nothing paid, still outside`, await coins() === c5 && await st() === "footRun" && !/COME IN/.test(await label(k2)));
+      // ════ 6. 🚪 IN THROUGH THE BACK (the way in — ci/robbery builds what's inside on the hook) ════
+      const BI = `ctx.storefronts.debug.BI`;
+      await g(`(window.__hooked = 0, ctx.storefronts.breakIn.onEnter((rt, info) => { window.__hooked = info && info.id ? 1 : -1; }), true)`);
+      const toBack = async fid => { const b = await g(`ctx.storefronts.breakIn.backAt(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(fid)}))`); await at(b.x, b.z); await t.frames(6); };
+      const k3 = shut[2] || shut[0];
+      await toBack(k3);
+      const blab = await g(`(ctx.storefronts.debug.backSpot.label() || "")`);
+      t.check(`🚪 beside a shut shop: ✋ TRY THE BACK (${blab})`, /TRY THE BACK/.test(blab));
+      await g(`(${BI}.force = true, true)`);
+      await g(`(ctx.storefronts.debug.backSpot.act(), true)`);
+      t.check("…she jimmies it (a beat), then she's inside — dark, nobody behind the counter", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && !__interiors.room.byId.owner`, "inside through the back", 60000));
+      const ins = await g(`ctx.storefronts.breakIn.inside()`);
+      t.check(`…the hook knows: inside() = ${JSON.stringify(ins && { id: ins.id, alarm: ins.alarm })}, and onEnter ran for whoever builds on it`, !!ins && ins.alarm === true && await t.L(`window.__hooked`) === 1);
+      await t.frames(80);
+      await t.shot("back-door-dark");
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12);
+      await t.shot("back-door-dark-landscape");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+      await g(`(window.__interiors.room.leave(), true)`);
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
+      await t.until(`__lulu3d.state === "footRun"`, "back out (the back door)", 30000);
+      t.check("🚨 the alarm rang: a cop is on the step when she comes out — BURGLARY on the sheet", await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).some(c => /BURGLARY/.test(c))`, "the cop on the step", 10000));
+      await g(`(ctx.foot.dropChase(), true)`);
+      await t.until(`!__lulu3d.ctx.foot.debug.F.chase`, "that cop walks off", 10000);
+      await toBack(k3);
+      await g(`(${BI}.force = false, ctx.storefronts.debug.backSpot.act(), true)`);
+      await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready`, "inside again (quiet)", 60000);
+      await g(`(window.__interiors.room.leave(), true)`);
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
+      await t.until(`__lulu3d.state === "footRun"`, "back out (quiet)", 30000);
+      await t.frames(90);
+      t.check("…no alarm: nobody knew — no cop on the step", !await g(`ctx.foot.chasing`));
+      await g(`(${BI}.force = null, true)`);
       // Shabbos: shut is shut — no knock
       await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-28T11:00"), true))`);
       await g(`(ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), ${KN}.at = null, true)`); await t.frames(4);
       const sh = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)`);
-      if (sh.length) { await toDoor(sh[0]); await act(sh[0]); await t.frames(2); t.check(`🕯️ on Shabbos a shut shop stays shut — no knock (${await label(sh[0])})`, !/KNOCK/.test(await label(sh[0])) && await g(`${KN}.at === null`)); }
+      if (sh.length) { await toDoor(sh[0]); await act(sh[0]); await t.frames(2); t.check(`🕯️ on Shabbos a shut shop stays shut — no knock (${await label(sh[0])})`, !/KNOCK/.test(await label(sh[0])) && await g(`${KN}.at === null`));
+        await toBack(sh[0]); t.check("🕯️ …and no back door either", !(await g(`ctx.storefronts.debug.backSpot.label()`))); }
       await g(`(${KN}.force = null, true)`);
     }
   },

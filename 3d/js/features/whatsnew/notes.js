@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "freedom-back-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Try the back",
+        text: "A shop's shut for the night? There's a back door. Sometimes it's quiet. Sometimes the alarm goes BRRRING, and someone's waiting outside." },
     { id: "careers-advisor-pothole", date: "2026-12-21", kind: "small", emoji: "🕳️", title: "Pick the pothole",
         text: "As the mayor's advisor, choose which pothole gets fixed and what the welcome sign's little board says. Then go see it in town." },
     // ── 2026-12-20 ──

@@ -22,10 +22,11 @@ import { ctx, on, emit, hook, setState, claimHooks } from "../../core/ctx.js";
 import { setFrontNamer } from "../town/fronts.js";
 import { nameFront, soonLines } from "./assign.js";
 import { SHOPS, NAMED, STREETS, LULU_AT, titleCase } from "./data.js";
-import { openAt, nextOpen, todayText } from "./hours.js";
+import { openAt, nextOpen, todayText, holyNow } from "./hours.js";
 import { dress, ROOM_ID } from "./room.js";
 import * as RG from "./refuge.js";
 import * as AH from "./afterhours.js";
+import * as BD from "./backdoor.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 
@@ -135,7 +136,7 @@ function act(f) {
 export function enter(f, opts = {}) {
     const R = rowOf(f), reg = ctx.interiors && ctx.interiors[ROOM_ID];
     if (!R || !reg || !(stateOf(f) === "open" || (opts.after && stateOf(f) === "closed"))) return false;     // (after: the owner came down)
-    dress(f.st.shop, R, [f.name, f.sub]);
+    dress(f.st.shop, R, [f.name, f.sub], { dark: !!opts.dark });
     const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
     const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     emit("stat", { id: "storefrontVisits", n: 1 });
@@ -147,6 +148,26 @@ export function enter(f, opts = {}) {
 // (a claimed front whose claim names its room — `claim(id, { walkIn: { id } })`, e.g. the Kollege's hall — is walked into
 //  like an open shop: no ✋ needed; a claim without one keeps the ✋ only)
 function claimWalkIn(f) { const c = f && F.claims.get(f.id); return c && c.walkIn && c.walkIn.id ? c.walkIn : null; }
+// 🚪 ci/freedom: the back way into a CLOSED shop (backdoor.js) — a ✋ beside the front, never on Shabbos / Yom Tov
+function nearBack() {
+    const p = herPos();
+    if (!p || !F.list.length || BD.BI.inside || holyNow()) return null;
+    let best = null, bd = 2.6;
+    for (const f of F.list) {
+        if (stateOf(f) !== "closed") continue;
+        const b = BD.backAt(f);
+        if (!b) continue;
+        const d = Math.hypot(b.x - p.x, b.z - p.z);
+        if (d < bd) { bd = d; best = { f, b }; }
+    }
+    return best;
+}
+const backSpot = {
+    r: 2.4, short: "BACK",
+    pos() { if (hunted()) return null; const n = nearBack(); return n ? n.b : null; },
+    label() { const n = nearBack(); return n ? BD.BACK.label(title(n.f.name).toUpperCase()) : null; },
+    act() { const n = nearBack(); if (n) BD.tryBack(n.f, { enter }); return true; },
+};
 const doorSpot = {
     r: 2.6, short: "SHOP",
     pos() { const f = nearFront(); return f ? doorOf(f) : null; },
@@ -357,7 +378,7 @@ function flipCard(m, f, swap) {
     return true;
 }
 hook("hud", dt => {
-    try { RG.tick(dt); } catch (e) { console.error("[storefronts] refuge", e); }
+    try { RG.tick(dt); BD.tick(dt); } catch (e) { console.error("[storefronts] refuge", e); }
     if (!F.group) return;
     if ((F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); shutters(); }
     if (F.glowDirty) { F.glowDirty = false; packGlow(); }
@@ -463,10 +484,12 @@ export function release(id) { return F.claims.delete(id); }
 on("boot", () => {
     // (the town stays where it is while she's in a shop: she walks back out onto the same sidewalk)
     if (ctx.town && ctx.town.allowState) ctx.town.allowState("interior");
-    if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(doorSpot); ctx.foot.addSpot(boardSpot); }
+    if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(doorSpot); ctx.foot.addSpot(boardSpot); ctx.foot.addSpot(backSpot); }
 });
 
 ctx.storefronts = {
+    /** 🚪 ci/freedom: the after-hours break-in (backdoor.js) — inside() · onEnter(fn(rt, info)) · alarm(why); ci/robbery builds on it. */
+    breakIn: BD.API,
     /** The town's fronts: [{ id, i, list, name, sub, st, state (live), x, z, door }] (world). */
     fronts: () => F.list.map(f => ({ id: f.id, i: f.i, list: f.list, name: f.name, sub: f.sub, st: f.st, state: stateOf(f), door: f.door ? { x: f.door.x, z: f.door.z } : null, nx: f.nx, nz: f.nz, facade: !!f.facade, landmark: f.landmark || null })),
     stateOf: f => stateOf(typeof f === "string" ? F.list.find(x => x.id === f) : f),
@@ -474,5 +497,5 @@ ctx.storefronts = {
     directory, leasable, reservedFor, claim, release,
     /** Re-lay the windows' light on the pavement (features/tamper: a block went dark / came back). */
     relight: () => packGlow(),
-    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, KN: AH.KN, KNOCK: AH.KNOCK, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { F, SHUT, GLOW, RF: RG.RF, REFUGE: RG.REFUGE, KN: AH.KN, KNOCK: AH.KNOCK, BI: BD.BI, BACK: BD.BACK, backSpot, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };
