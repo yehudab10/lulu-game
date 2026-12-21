@@ -118,6 +118,18 @@ window"); the host faces the door. Pictures retaken (no toast over the sheet): `
 (both shapes), `finance-rooms-*-door-844x390.png`, the upright fund floor `finance-rooms-fundfloor-390x844.png`. finance6 now
 expects ci/stocks' news-over-two-days (part of the +4 % at the bell, the rest later). Item 2 below is DONE.
 
+### 📞 LANDING 7: THE BOILER ROOM (2026-12-21) — LANDED (roadmap 77 B)
+At any finance desk with the broker job: "📞 The phones in the back (Shtick & Sons Securities)" = a broker shift as Mr. Shtick's
+morning (speech, chant, Tuvia's ⚡ Shvitz can via `ctx.buzz.take("shvitz")` — her choice, buzz's own crash), three cold calls to
+NPC marks (`BOILER.marks`, want safe / rich / lonely) pushing GLTZ (a made-up junk ticker, NOT on ctx.stocks): honest fits safe +
+lonely, the push fits rich (lonely too with ⚡ in her), the lie always sells = crooked play `boiler` (pay 40, heat 4, base 0.12,
+found "wire": Tuvia + the Commission's van, SECURITIES FRAUD). The bell (a tone + a brass bell on her desk), the CALL SHEET with
+THE BOARD (4 NPC rivals seeded by the shift; ties go to them) → top = the bonus envelope 40 via `payCareer` (thin past the day)
++ `finance:bonus`; ≥ 2 sales → the Gevaldik Grill dinner (120, a sink) + `finance:party`. Sim (`financerules`): boiler greedy
+−13,367/yr, weekly +336, careful +572 (15/take, found 12 %). Test `finance7`; picture `3d/docs/qa/finance-l7-phones-844x390.png`.
+Still open: a real ROOM for it — asked ci/wallst (addRoomHook in the brokerage's back, or a room of its own); today it stages at
+the finance desk wherever that is. The fund's good-year bonus (item 4) not done yet.
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.

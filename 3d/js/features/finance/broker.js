@@ -11,6 +11,7 @@ import { CLIENTS, WHAT, SIZE, ASK, L, NAMES } from "./data.js";
 import * as R from "./rules.js";
 import { offer } from "./crook.js";
 import { L5 } from "./data.js";
+import { boilerShift } from "./boiler.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, line, stamp, act } from "./stage.js";
 
 export const BK = { force: {}, stats: { clients: 0, well: 0, okay: 0, bad: 0 }, cur: null, log: [] };
@@ -104,6 +105,7 @@ INDOOR.broker = async function brokerShift(rt, r, o) {
     rt.lock = true; CK.indoor = true;
     seatHer(rt, S.her);
     try {
+        if (o.boiler) { await boilerShift(rt, o, sh); return; }     // 📞 the phones in the back (landing 7)
         while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {
             const c = R.clientOf(sh.calls[sh.i].id);
             if (!c) { pushResult("okay"); continue; }
