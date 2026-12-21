@@ -48,6 +48,13 @@ export function rideNote() {
 export const FORCE = {};
 /** Courtroom events other features' charges bring (law.addCharge({ court })): [{ key, ev }]. */
 export const CHARGE_EVENTS = [];
+/** Who takes a JAIL verdict somewhere other than the town jail (features/fedprison: federal charges → the marshals' bus):
+ *  fn(charges) → null | { caption, go(data) } — court.js asks once at the verdict (law.onSentence). */
+export const SENTENCE_CLAIMS = [];
+export function sentenceClaim(charges) {
+    for (const fn of SENTENCE_CLAIMS) { try { const c = fn(charges); if (c) return c; } catch (e) { console.error("[law] sentence claim", e); } }
+    return null;
+}
 let pullOverFn = null;
 export function setPullOver(fn) { pullOverFn = fn; }
 
@@ -222,6 +229,8 @@ export const law = {
         if (def.court) CHARGE_EVENTS.push({ key: def.key, ev: { id: "charge:" + def.key, nudge: def.nudge || "none", lines: def.court } });
         return true;
     },
+    /** Another feature takes a JAIL verdict (see SENTENCE_CLAIMS above). → true */
+    onSentence(fn) { if (typeof fn === "function" && !SENTENCE_CLAIMS.includes(fn)) SENTENCE_CLAIMS.push(fn); return true; },
     /** The courtroom event a charge sheet brings (court.js asks; see addCharge). */
     chargeEvent(charges) {
         for (const c of CHARGE_EVENTS) if ((charges || []).some(x => String(x).includes(c.key))) return c.ev;
