@@ -13,10 +13,15 @@ export const SWITCH = { attendant: true, s1: true, farm: true, clerk: true, lawy
 export const CIVIC_NET = { on: true };
 export const DAY = 86400000;
 
-/** Golden rule 5: every career's pay together, a real day (rackets, farm sales and the stipend later count here too). */
+/** Golden rule 5 by ECONOMICS (golden rule 14 › No hard limits either; ci/limits): a real day's work in all careers pays
+ *  in full up to CAREER_DAY; past it OVERTIME PAYS THIN — each coin of work is worth e^(−over / PAYROLL.tail) (the payroll
+ *  office pays from what's left in the drawer), so a whole day of grinding tends to CAREER_DAY + tail and never reaches it. */
 export const CAREER_DAY = 500;
-/** Shifts a role a real day. */
+/** Shifts a role a real day at full pay; past it the boss has only the slow calls: × PAYROLL.role a shift (½, ¼, …). */
 export const PER_ROLE_DAY = 2;
+/** The overtime curve. `twice`: roles that still stop at PER_ROLE_DAY (the candidate's rounds + the mayor's office hours —
+ *  the shared ballot and the town's office are other players' too). */
+export const PAYROLL = { tail: 100, role: 0.5, twice: ["candidate", "mayor"] };
 
 /** Service points a shift: done well · okay · walked off (plan §4.3). */
 export const SP = { well: 3, okay: 2, off: 1 };
@@ -76,7 +81,9 @@ export const HEB_MONTH = ["Teves", "Shvat", "Adar", "Nissan", "Iyar", "Sivan", "
 
 /** Words (3d/docs/words.md: short, plain, kind). */
 export const L = {
-    capHit: "The payroll office closed for the day. Come back tomorrow for more pay.",
+    capHit: "Overtime pays thin — the payroll office pays what's left in the drawer.",
+    thin: " · overtime pays thin",
+    slow: "Again? Only the slow calls are left today. It pays half.",
     twoShifts: "That's two shifts today. Come back tomorrow.",
     maxRoles: "You've got three jobs already. Quit one first (📱 › 💼 Jobs).",
     office: "One public office at a time.",

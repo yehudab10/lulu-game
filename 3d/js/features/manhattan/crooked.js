@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { models } from "../../models.js";
+import { models, ensureModels } from "../../models.js";
 import { MOUTH, TOLL } from "./data.js";
 import { mouthAt } from "./mouth.js";
 import { sayAt } from "../world/places.js";
@@ -35,19 +35,23 @@ const LN = {
 };
 /** Book a toll-evasion notice by mail on City Hall's ledger (+ the booth remembers the car). */
 export function mailNotice(where) {
+    // (no hard limits — the world answers: each notice costs more than the last, and from the second time on the booth
+    //  phones it in and a cruiser comes looking — golden rule 14 › No hard limits either)
+    const fine = Math.round(TOLL.price * TOLL.mailFine * (1 + 0.5 * CR.notices));
     CR.marks++; CR.notices++;
     const T = ctx.cityhall && ctx.cityhall.tax;
-    if (T && T.addLine) T.addLine("fine", `📬 Toll evasion — ${where} (plaza camera)`, TOLL.price * TOLL.mailFine);
+    if (T && T.addLine) T.addLine("fine", `📬 Toll evasion — ${where} (plaza camera)`, fine);
+    if (CR.notices >= 2) callIn(`📞 The ${where} toll called it in again: that pink car. A cruiser is waiting past the tube.`);
     saveSoon();
-    emit("manhattan:evade", { where, fine: TOLL.price * TOLL.mailFine });
+    emit("manhattan:evade", { where, fine });
 }
 function callIn(msg) { try { if (ctx.law && ctx.law.callIn) ctx.law.callIn("toll evasion", { msg }); } catch (e) { /* the law's own rules */ } }
 
 // ── the plaza car (tailgating needs a car to tail): a puppet that rolls up the middle lane, pays, drives into the tube ──
 function npcCar(c) {
-    const src = models.sedan || models.town_mw_sedan_lod;
-    let obj;
-    if (src) { obj = src.clone(true); } else { obj = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 4.2), new THREE.MeshStandardMaterial({ color: "#F2C230" })); obj.position.y = 0.7; }
+    const src = models.sedan;
+    if (!src) { ensureModels(["sedan"]).catch(() => null); return null; }     // (next time: a real car, never a box)
+    const obj = src.clone(true);
     const g = new THREE.Group(); g.add(obj); g.name = "MhPlazaCar";
     c.group.add(g);
     return { c, g, u: 22, v: 9, lane: 1, stop: 0, paid: false };
@@ -59,7 +63,7 @@ export function tickCrooked(dt, copies, shutNow) {
     const at = mouthAt(car.s);
     const c = at && [...copies.values()].find(k => k.m.id === at.id && Math.abs(k.S + at.u * at.m.dir - car.s) < 1);
     // the plaza car: when she's coming up the slip / approach and the lanes are open
-    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) CROOK.npc = npcCar(c);
+    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) { CROOK.npc = npcCar(c); if (!CROOK.npc) CROOK.nextNpc = performance.now() + 1500; }
     const N = CROOK.npc;
     if (N) {
         const a = N.c.arms[N.lane];
@@ -119,7 +123,8 @@ on("honk", () => {
     CR.talks++;
     try { if (ctx.banter && ctx.banter.say) ctx.banter.say(pick(LN.talk)); } catch (e) { /* none */ }
     setTimeout(() => {
-        if (CR.marks >= 2) { sayAt(pick(LN.talkKnown), head, { who }); return; }
+        // (the booth knows her car: the more marks, the less a story works — never a hard "no")
+        if (roll(Math.min(0.9, 0.3 * CR.marks), CROOK.force.talk == null && CR.marks >= 2 ? true : null)) { sayAt(pick(LN.talkKnown), head, { who }); return; }
         if (roll(0.35, CROOK.force.talk)) { CR.talked++; a.want = 1; a.by = "talk"; a.closeAt = performance.now() + 30000; sayAt(pick(LN.talkYes), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk" }); }
         else { CR.marks++; sayAt(pick(LN.talkNo), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk-no" }); }
         saveSoon();

@@ -95,28 +95,44 @@ Nothing I say is advice. My wife says that too."). At B's desk (`broker.desk`) a
 pinned row in 💬 Messages — "📈 Stocks · 3 holdings · +1.2% today" — tap: the holdings, a drawn line per holding, "Call
 Mendy". No pop-ups, no nagging. No dividends in stage 1 (a dividend is a coin with no wager behind it — rule 5).
 
-## 5. COINS — the heart of it (golden rule 5, the recorded market exception, behind `ctx.adult`)
+## 5. COINS — a NATURAL market (golden rule 5 as amended 2026-12-21; for EVERYONE — no 18+ switch any more)
 
-- Every trade: commission `max(1, 1%)` + a spread (buy at the ask, sell at the bid, ±0.75% of the price): a round trip
-  costs ~3.5%.
-- **NO HARD LIMITS** (the owner, 2026-12-21: "world limited naturally rather than hard limits"; golden rule 14 › No hard
-  limits either). What limits her is how a market works: each ticker's DEPTH (`data.js › DEPTH`, coins of shares near the
-  price — Mazel Trails 600, Kumquat 6,000): buying eats the offers (every share dearer: × e^(0.02·taken/depth)), selling
-  hits the bids (every share cheaper), past the float much steeper (+0.2 per depth: Mendy — "Nobody's selling any more
-  Kugel Air near this price today. I can get you more — at a worse price."); the two sides are separate (what she pushed
-  up never pays her on the way out); her pressure fades (half-life an hour); the spread widens on a wild day. Size draws
-  eyes: `stocks:trade` carries `size` (the order against the depth) for ci/finance's regulator.
-- Public knowledge loses: the shared tape is fair (§3) and the fees take ~3.5% a round trip; her world's events are in
-  the price at the moment they happen. Only INSIDE knowledge (a `know` mark before a `move`) has an edge — and that is
-  ci/finance's crime with its own growing risk. Her own good deeds (a great quarter as CEO) are capped at +1.5%: on 400
-  coins that is 6 coins, under the fees, so trading ahead of your own work is not a faucet even before the regulator.
-- Without `ctx.adult`: the same market, played with practice shares only.
-- The sim (`scripts/tests3d/stocksrules.js`, Node): thousands of players over a year of ticks — random, momentum, dip
-  buyer, buy-and-hold, "trade every public event", "trade ahead of my own deeds" — each ≤ 0 on average after fees, the
-  coins created bounded; an insider (buys right before a `move`) is the only positive line, and its size is printed for
-  ci/finance to price the risk against.
+The owner: "Don't make the stock market too rigged against players — it should have some natural-ness to it." and
+"get rid of this 18+ switch… Everything should be unlocked for all players." So:
+- **Real risk both ways.** Each company (`data.js › LIST`) has `mu` (how fast the business grows a year: sound 7–8 %,
+  Kumquat 12 %, the shaky ones 0 / −2 %), `div` (a dividend a year, paid quarterly — `index.js › settle`; the price drops
+  by it that day: `rules.exDates` / `divsBetween`), and a seeded life a year, the same for everyone (`rules.yearEvents`):
+  `boom` (+30–70 %), `crash` (−20–40 %), `bust` (the listing dies: holders' shares are 💀 wallpaper; after `LIFE.dark` 14
+  days a NEW listing ("era", `rules.eraAt`) comes back at a fresh price). `lifeComp` gives the survivors back what busts
+  and crashes take on average, so a company's expected year is its `mu` + `div`. `books` ("sound" / "risky" / "growth" /
+  "shaky") is shown on the board, in 📱 and by Mendy: a player who reads it picks better.
+- **News lands 40 % at once, the rest over three days** (`NEWS`): acting fast on public news pays, with risk.
+- **Costs:** commission 0.5 % (min 1) + a spread of 0.4 % each side (wider on a wild day) + DEPTH (below). A careless
+  over-trader still loses.
+- **The yearly rate I tuned to: about +7 % a year on a basket of sound companies** (price + dividends), the whole market
+  ≈ +2–7 % depending on the shaky ones, with real losing years. Next to the rest of the game: the bank pays no interest
+  (`bank/data.js`: `interest: 0`) and its cards charge 2.5–7 % a statement, so borrowing to buy shares loses; an honest
+  career day is 500 coins (`CAREER_DAY`) — 1,500 coins in sound shares make ~100 a year. A rate on capital over time,
+  never a per-press step.
+- **NO HARD LIMITS** (golden rule 14): depth, not caps. Each ticker's DEPTH (coins of shares near the price — Mazel Trails
+  600, Kumquat 6,000): buying eats the offers (every share dearer: × e^(0.02·taken/depth)), selling hits the bids, past
+  the float +0.2 per depth (Mendy: "Nobody's selling any more Kugel Air near this price today. I can get you more — at a
+  worse price."); the two sides are SEPARATE (a climb she made never pays her way out); her pressure fades (half-life an
+  hour). `stocks:trade` carries `size` (paid / depth) — size draws eyes (ci/finance).
+- **The sim (`stocksrules`, a year each; last run):** holding one company — STICKR +6 % (38 % of years losing), NEBECH +1 %
+  (51 %), SHTARK +5 % (46 %), ASFALT −6 % (55 %), KUMQAT +20 % (49 %), MAHALL +8 % (38 %), KUGAIR −12 % (59 %), TRAILZ −9 %
+  (59 %), SLICES +6 % (47 %); a basket of sound companies +7.0 % (37 % losing); diversified + patient (all 9) +1.9 %, ahead
+  in 55 % of years; the news reader (sound + growth, sells on bad news, adds on good) +3.1 %; shaky basket −5.3 %; the
+  careless over-trader −13.7 % (87 % losing); momentum −45.7 %; pump-and-dump −85 %; buying for a dividend −9 %; the
+  keynote coin flip loses; the insider (before a 6 % move only she knows) +9.4 % (17 % losing) — ci/finance's crime.
+  Whale on the sound basket: 1,000 → +5.2 %, 50,000 → −56 %, 500,000 → −100 % a year (depth). No riskless profit: every
+  winning strategy loses in ≥ 37 % of years. A ticker a year later: −38 % / +1 % / +52 % (10th / median / 90th); 33 of 595
+  ticker-years went bust, 66 boomed past +50 %.
+- No loops: practice and real have separate pressure (paper never moves her coins' price); dividends are priced out;
+  the keynote is a fair coin in the shared tape; the bank pays no interest.
+- Practice shares stay as the way to LEARN (1,000 paper coins, offered beside the real account to everyone).
 
-## 6. STAGE 2 — players go public (design; server code written + tested OFF)
+## 6. STAGE 2 — players go public (design; server code written + tested OFF) — HANDED TO `ci/ipo`
 
 What it is: a player's shop / farm / company "goes public" — her business gets a ticker on a shared board; other players
 can buy its shares with practice-free coins; the price is the same for everyone.
@@ -178,3 +194,54 @@ can buy its shares with practice-free coins; the price is the same for everyone.
   −13 % / +25 % / +77 % with a busy year of her world (good news lifts for good; no grind to the floor). Found + fixed on
   the way: with ONE pressure for both sides a whale could buy huge, sell after a tip into her own climb and take 6 % of
   any amount — the sides are separate now. Stage 2's server orders use the same depth (a shop is thin: 800).
+- 2026-12-21 — **a natural market + no 18+ switch** (the owner's words): growth, dividends, booms / crashes / busts +
+  relisting, news that lands over three days, cheaper trading (0.5 % + 0.4 %); the real account offered to everyone beside
+  practice; the sim's targets in §5. Mendy's menu: `3d/docs/qa/stocks-broker-844x390.png`.
+
+## 9. HAND-OVER for `ci/ipo` (stage 2, roadmap 77 A) — what exists, what must change, the traps
+
+**What exists (`server/stocks.mjs`, tested by `node server/test-stocks.mjs`, wired into `mp-worker.js` behind
+`WORLD.stocks: 0`, NOT deployed):**
+- Tables in the global Board object: `stock_list (t PK, owner pid, kind, ref, at, reports)` and
+  `stock_hold (pid, t, n, cost)`. Player id + numbers only; the owner's username is read from accounts when shown.
+- Endpoints: `GET /stocks/config` (`{ off: 1 }` while off) · `GET /stocks/board` (cached 60 s: `{ t, kind, o (username),
+  price, week[7] }`) · `GET /stocks/mine?pid=` · `POST /stocks/list` (her OWN shop — `opts.businessOf(kind, ref)` reads
+  `shops (owner, thumbs, seized)`; 6-letter ticker through the username filter, never one of the game's 9; one listing
+  an account) · `POST /stocks/delist` · `POST /stocks/order { t, side, n }` (the client asks HERE first, then pays / is
+  paid on her phone; the owner can't trade her own listing) · `POST /stocks/report` (3 accounts → delisted). Account
+  deleted → `releaseAll(pid)` drops her listing and holdings. Rate limits per account + IP.
+- Price: `priceOf(r, T)` = stage 1's fair shared tape (`rules.priceAt` on a row `P:<ticker>`, p0 20 × the shop's standing:
+  thumbs up to +30 %, seized −40 %). Orders fill through `rules.fill(…, cfg.depth = 800)` with in-memory per-player bid /
+  ask pressure (a `Map`, fading).
+- Coins stay on the device: today the server only records shares; `paid` comes back for the phone to move.
+
+**What must CHANGE for the owner's word (2026-12-21: "Shop owner should be able to earn from shares… comply with
+regulations and deal with the sec… a real tradable thing once on the market with moves that could affect the stock
+price — the owner can also pull off illegal moves ofc with risk"):**
+1. **The owner EARNS:** at listing she sells part of her shop (the float) — the coins buyers pay for THOSE shares go to
+   her (today they go to the house); she keeps the rest and is paid dividends on it like any holder. This is the first
+   path where coins move between players' wallets BECAUSE both acted (she listed, they bought) — rule 5's "never from
+   another real player's wallet without both acting" holds; say it in the deploy note.
+2. **The Fairness Commission (ci/finance)** before listing: a filing, an audit of the REAL books (playershops' sales the
+   relay already sees), a lawyer, a fee; or cooked books at a risk. Add a `listing.state` (filed → audited → listed) and
+   who audited it.
+3. **The price follows the business:** her shop's real sales (relay data), not only thumbs; her legal moves (a sale, a
+   new product) and illegal ones (a pump in the Shmooze, dumping before bad news, hiding a bad quarter) move the SHARED
+   price through a server-side `move` with stage 1's caps (`CAP.move / day / total`) — never set.
+4. **The Commission reads her tape:** store each listing's own trades by its owner + insiders (pid, side, n, at) so
+   finance can check "sold before the bad quarter".
+5. **A caught fraud makes REAL holders whole first** from the clawback (restitution), then fines.
+6. Dividends for listed shops from real profit (relay sales − costs), paid by the server as a record the phone collects.
+
+**The traps (found the hard way in stage 1):**
+- **The 6 % whale exploit:** with ONE pressure number for both sides, a whale could buy huge (pushing her own price up),
+  get a tip, and sell into her own climb — taking 6 % of ANY amount. Keep bid and ask pressure SEPARATE (`rules.fill`:
+  buying eats offers, selling hits bids). `stocksrules` checks a 2,000,000-coin round trip on a tip loses.
+- Practice must never move a real price (separate pressure).
+- Dividends must drop the price on the day (else buy-for-a-day is free coins).
+- A bust ends a listing: holders' shares of the old era are worth 0 (`h.era`); don't let a relisting revive them.
+- News that only ever hurts (robberies, scandals) grinds a ticker to the floor — keep good and bad about even.
+- Rounding: always round for the house (`Math.ceil` paid on a buy, `Math.floor` on a sell).
+- The Free plan: the board is cached (60 s); never compute a price per request per listing without the cache.
+
+**handed over** — ci/stocks, 2026-12-21.

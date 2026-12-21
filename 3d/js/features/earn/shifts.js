@@ -3,7 +3,8 @@
 // boss asks → a timed task with one objective chip (what's next · the time left · how far) and a beacon. Done in time
 // → SHIFT.pay[0]…[1] coins (the faster, the more). Late, a chase, leaving town → no pay, and the day's shift isn't used.
 // Also a card in 📱 💼 Jobs (how many are left today; "Show me" pings the place). No new button, no pop-up.
-// Golden rule 5: SHIFT.perDay a real day across all places, SHIFT.perPlace at each. Solo pay — with friends each player
+// Golden rule 5 by economics (ci/limits): SHIFT.perDay a real day at full pay, SHIFT.perPlace at each; past them a shift
+// still happens for less (mult: the back room, the slow hours — the boss says so). Solo pay — with friends each player
 // works her own shift. Never in Dina's mode; asleep in ?test unless &enable=earn.
 import * as THREE from "three";
 import { lensProp } from "../../core/lensfolk.js";
@@ -15,7 +16,7 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { jobPic } from "../phone/jobart.js";
 import { SHIFT, SHIFTS } from "./data.js";
-import { fams, payJob } from "./common.js";
+import { fams, payJob, thin } from "./common.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -30,21 +31,24 @@ const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 
 const SH = { cur: null, chip: null, chipText: "", signs: new Map(), town: null, boxes: null, held: null };
 
-/** Shifts left today (all places) and at this place. */
+/** Full-pay shifts left today (all places) and at this place — past them a shift still happens, for less (mult). */
 export function left(id = null) {
     const L = ledger();
     const all = Math.max(0, SHIFT.perDay - L.n);
     return id ? Math.min(all, Math.max(0, SHIFT.perPlace - (L.by[id] | 0))) : all;
 }
 const DAYCAP = "daycap";
+/** What a shift at `id` pays now, as a share of the full band: the second at the same place is the back room (½), past
+ *  SHIFT.perDay a day the slow hours (½ a shift more) — ci/limits. */
+export function mult(id) { const L = ledger(); return thin(L.by[id] | 0, SHIFT.perPlace) * thin(L.n, SHIFT.perDay); }
+const band = m => [Math.round(SHIFT.pay[0] * m), Math.round(SHIFT.pay[1] * m)];
+const SLOW = ["I can use you in the back. It's half, though — the front's covered.", "Again? There's always something. It pays what slow hours pay."];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SHIFT_FULL = ["We're covered today, sweetheart. Half the town already asked. You too — twice. Go rest.", "Today? Full. Tomorrow I'll need hands again. Tomorrow I ALWAYS need hands."];
 /** Why she can't start a shift now (null = she can). */
 function blocked(id) {
     if (!live()) return "off";
     if (SH.cur) return "You're already on a shift.";
-    if (!left()) return DAYCAP;
-    if (id && !left(id)) return "They don't need anyone else today. Try another place.";
     if (!inTown()) return "Shifts are in town.";
     if (party() && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns())) return "Not while you're in a party game.";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2 || ctx.law.fugitive)) return "Lose the cops first.";
@@ -111,7 +115,7 @@ function nearSign(r = 2.4) {
 const spot = {
     r: 2.4, short: "SHIFT",
     pos() { const id = live() && !SH.cur ? nearSign(4) : null; return id ? { x: SH.signs.get(id).at.x, z: SH.signs.get(id).at.z } : null; },
-    label() { const id = nearSign(4), S = id && SHIFTS[id]; return S ? (left(id) ? `${S.emoji} TAKE A SHIFT — ${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰` : `${S.emoji} WE'RE COVERED TODAY`) : null; },
+    label() { const id = nearSign(4), S = id && SHIFTS[id]; if (!S) return null; const [a, b] = band(mult(id)); return `${S.emoji} TAKE A SHIFT — ${a}–${b} 💰`; },
     act() { const id = nearSign(4); if (id) offer(id); return true; },
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
@@ -120,7 +124,8 @@ async function offer(id) {
     const S = SHIFTS[id], why = blocked(id);
     // (ci/freedom: the manager at the sign says why — a person, not a toast)
     if (why) { await say(`${S.emoji} ${S.name}`, why === DAYCAP ? pick(SHIFT_FULL) : why); return false; }
-    const r = await choose(`${S.emoji} ${S.name}`, `${S.ask} (${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰 — the faster, the more.)`, [`✅ Take the shift`, `Not now`]);
+    const m = mult(id), [a, b] = band(m);
+    const r = await choose(`${S.emoji} ${S.name}`, `${m < 1 ? pick(SLOW) : S.ask} (${a}–${b} 💰 — the faster, the more.)`, [`✅ Take the shift`, `Not now`]);
     if (r !== 0 || blocked(id)) return false;
     return start(id);
 }
@@ -132,7 +137,7 @@ export function start(id) {
     if (!S || blocked(id)) return false;
     const at = signAt(id);
     if (!at) return false;
-    const cur = { id, t: S.secs, n: 0, town: townId(), at, targets: [], carrying: false };
+    const cur = { id, t: S.secs, n: 0, town: townId(), at, targets: [], carrying: false, m: mult(id) };
     if (S.kind === "doors") {
         const doors = ctx.homes && ctx.homes.doors ? ctx.homes.doors() : [];
         const far = S.far || [20, 200];
@@ -169,7 +174,7 @@ function end(why) {
         const L = ledger();
         L.n++; L.by[cur.id] = (L.by[cur.id] | 0) + 1;
         const frac = Math.max(0, Math.min(1, cur.t / S.secs));
-        pay = Math.round(SHIFT.pay[0] + (SHIFT.pay[1] - SHIFT.pay[0]) * frac);
+        pay = Math.round((SHIFT.pay[0] + (SHIFT.pay[1] - SHIFT.pay[0]) * frac) * (cur.m != null ? cur.m : 1));
         L.coins += pay;
         saveSoon();
         const extra = payJob(pay, "earn:shift");
@@ -275,8 +280,8 @@ JOB_EXTRAS.push({
         if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av" style="--c:#FFA000">${jobPic(cur.id, S.emoji)}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
         const n = left();
         // (ci/phoneui: the shift is its picture + numbers as chips — how many, how long — and a 📍 that marks the shop)
-        let h = `<p class="lp-sec">🕐 Shifts in town · ${n ? `${n} left today` : "none left today"}</p>`;
-        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}" aria-label="${esc(S.name)}: ${esc(S.blurb)} Show me"><span class="lp-av" style="--c:#FFA000">${jobPic(id, S.emoji)}</span>
+        let h = `<p class="lp-sec">🕐 Shifts in town · ${n ? `${n} left today` : "the slow hours (less pay)"}</p>`;
+        h += Object.entries(SHIFTS).filter(([id]) => !n || left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}" aria-label="${esc(S.name)}: ${esc(S.blurb)} Show me"><span class="lp-av" style="--c:#FFA000">${jobPic(id, S.emoji)}</span>
             <span class="lp-tx"><b>${esc(S.name)}</b><span class="lp-chips"><i class="lp-chip">${jobPic(id, S.emoji)} ×${S.n}</i><i class="lp-chip">⏱️ ${fmtT(S.secs)}</i></span></span><span class="lp-meta lp-go lp-goic" title="Show me">📍</span></button>`).join("");
         return h;
     },
@@ -304,5 +309,5 @@ ctx.earnShifts = {
         for (const [id, sg] of SH.signs) { if (!left(id)) continue; const d = Math.hypot(sg.at.x - q.x, sg.at.z - q.z); if (d < bd) { bd = d; best = { id, x: sg.at.x, z: sg.at.z, emoji: SHIFTS[id].emoji, name: SHIFTS[id].name }; } }
         return best;
     },
-    debug: { SH, ledger, signAt, end, nearSign, buildSigns },
+    debug: { SH, ledger, signAt, end, nearSign, buildSigns, mult },
 };

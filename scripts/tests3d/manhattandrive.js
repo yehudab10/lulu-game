@@ -25,7 +25,7 @@ module.exports = {
     const noon = () => g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
-    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.G.tutorial = false, true)`);
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 0, ctx.G.tutorial = false, true)`);   // (no invT: an invincible car blinks out of every other picture)
     await noon();
     // an autopilot in the page: steers the fake pad's stick at a list of world points (calibrated once), RT held
     await g(`(() => { const A = window.__auto = { pts: [], on: false, sign: 0, gas: 0.7, frames: 0, worst: 0, last: performance.now(), prev: null, worse: 0 };
