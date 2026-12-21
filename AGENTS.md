@@ -445,6 +445,12 @@ SMOKE3D_ONLY=core,platform,law npm run smoke:3d   # 3D tests (needs playwright)
     seconds. A file that measures draws / pictures says `fast: false` and keeps the old clock. Details:
     `scripts/smoke3d.js` › THE FAST TEST CLOCK, `3d/js/core/testclock.js`. `SMOKE3D_PROF=1` prints where a
     file's time goes (boot / draws / game step).
+- **💰 The money yardstick: `node scripts/money-benchmark.mjs`** (pure Node, ~6 s) — coins per PLAYED hour for every way she
+  earns (earn, careers by rank, real estate 1…10 houses, the route, trade, the farm, a shop's orders, safes, heist, crime,
+  robbery), lazy / decent / excellent with capital, minutes and risk, and the played hours to each Gelt Street home — every
+  number imported from the features' own data / rules / sims. `--keep 0.7 [--floor 0.02]` prints SLOPE's before → after
+  side by side. Quote it (not a hand sum) when you tune money; its rules test is `moneybench` (lazy ≤ earn's decent hour,
+  more never makes less, every floor ≤ that hour).
 - Minimum before pushing a 3D change: `core,platform,skip,ux` + the test files of
   every feature you touched. Some tests are timing-sensitive on slow runners —
   if one fails, re-run it once before assuming you broke it, and check whether it

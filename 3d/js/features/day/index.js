@@ -32,10 +32,11 @@ import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
+import { PAY } from "./pay.js";
 import "./together.js";            // 👯 Ima's list with friends (a 👯 › Missions invitation)
 
 const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0, no: -1 });      // no: the day she said "not today"
-export const PAY = { item: 25, home: 60, good: 100 };          // (ci/earn: was 15 / 40; `good` is new)
+export { PAY };                                                 // (./pay.js — pure, so Node can read it: scripts/money-benchmark.mjs)
 // 🌟 A GOOD DAY (ci/earn): home for dinner on a day with no wreck, no arrest, no ticket, no ER and no speed-camera
 // flash → Ima adds PAY.good, once a real day (the same `paid` ledger as the rest of the list).
 

@@ -1,7 +1,7 @@
 # ci/limits — limits that come from the world, not a counter (roadmap 76, golden rule 14 › No hard limits either)
 
 
-> **🔜 NEXT (open, for a fresh builder — the coordinator, 2026-12-21): `scripts/money-benchmark.mjs`, ONE measured yardstick.**
+> **✅ DONE (ci/benchmark, 2026-12-21): `scripts/money-benchmark.mjs` + its rules test `moneybench` — see AGENTS.md §4. The spec it was built from:**
 > Pure Node, importable + printable, importing the REAL data / rules modules (no copied numbers). Coins per PLAYED hour, with
 > the minutes each takes, for: earn (a lazy / decent / excellent honest hour — hour 1 has the first-job bonus 100, Ima's list,
 > full-pay shifts; hours 2–4 ride `earn/data.js › SLOPE` — and a grinder's day), careers by rank (`careers/rules.js › payroll /
