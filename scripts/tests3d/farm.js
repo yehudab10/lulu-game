@@ -291,7 +291,7 @@ module.exports = {
       // the cap: a full basket carried in, the same day
       await g(`(${LV}.S.basket = 12, true)`);
       const s2 = await g(`ctx.farm.sell()`), s3 = await g(`ctx.farm.sell()`);
-      t.check("THE DAILY CAP: the same day, a full basket → only up to 20 coins that day, then nothing", s2.coins === 8 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 20 && await coins() === c0 + 20, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
+      t.check("NO WALL (ci/limits): the same day, a full basket → 2 more at full price, the other 10 at half (Feivel), the basket empty", s2.eggs === 12 && s2.coins === 8 + 10 * 2 && s2.half === 10 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 40 && await coins() === c0 + 40, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
       // Shabbos / Yom Tov
       await g(`(${LV}.L.force.day = 40004, ${LV}.L.force.rest = true, true)`);
       await t.frames(6);
@@ -307,6 +307,7 @@ module.exports = {
     await step("yankel", async () => {
       await g(`(ctx.atmos.debug.time("noon"), true)`); await t.frames(20);
       await stand(-16, 15.6); await t.frames(4);
+      await g(`(${LV}.S.basket = Math.max(${LV}.S.basket, 3), true)`);
       const lab = await useSpot("YANKEL");
       t.check("✋ at the stand: FARMER YANKEL — TALK", /FARMER YANKEL/.test(lab || ""), String(lab));
       const o = await opts();

@@ -10,7 +10,7 @@ import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, EXAMS, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
-import { DAY, L, RANKS, SWITCH } from "./data.js";
+import { DAY, L, RANKS, SWITCH, EXAM_RESIT } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { SAVE as UWS } from "../underworld/common.js";
 
@@ -201,12 +201,14 @@ async function business(rt, r, o) {
     const ex = s.exams[r.exam || r.id];
     if (ex) return licence(rt, r, o, ex);
     if (r.examPlay && EXAMS[r.examPlay] && EXAMS[r.examPlay].pending && EXAMS[r.examPlay].pending()) { await rt.say(who, r.examLines.courseBooked, o); try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* */ } return true; }
-    if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
-    // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again)
-    const feeKey = (r.exam || r.id) + "Fee", paid = !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
-    const i = await rt.choose(who, paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [paid ? "✅ Sit it again · paid" : !r.examFee && r.L.examRow ? r.L.examRow : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
+    // (a resit the same real day: no wall — the proctor stays late for his fee, every time: EXAM_RESIT, ci/limits)
+    const resit = R.triedToday(s, r.exam || r.id, t), rfee = resit ? Math.max(r.examFee | 0, EXAM_RESIT) : 0;
+    // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again; a same-day resit still pays the proctor)
+    const feeKey = (r.exam || r.id) + "Fee", paid = !resit && !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
+    const i = await rt.choose(who, resit ? L.resit(rfee) : paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [resit ? `✅ Sit it again today · ${rfee} 💰` : paid ? "✅ Sit it again · paid" : !r.examFee && r.L.examRow ? r.L.examRow : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
     if (i !== 0) return true;
-    if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
+    if (resit) { if (!rt.pay(rfee)) { await rt.say(who, L.poor(rfee), o); return true; } }
+    else if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
     // (a PLAYED exam — the academy's parking course: booked here, driven out there; academy.js says how it went)
     if (r.examPlay && EXAMS[r.examPlay] && !K.force.exam) return EXAMS[r.examPlay].book(rt, r, o);

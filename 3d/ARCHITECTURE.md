@@ -6263,6 +6263,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
 { on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **THE BOILER ROOM** (`boiler.js`, landing 7): the broker's desk row "📞 The phones in the back" passes `o.boiler` to careers'
+  `INDOOR.broker` → `boilerShift(rt, o, sh)` (the calls = the shift's calls, `pushResult` each). Events `finance:call` /
+  `finance:bell` / `finance:bonus` { n, from, sold } (ci/highlife's seam) / `finance:party` { cost }. The lie = `CROOK.plays.boiler`.
 - **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
   listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`

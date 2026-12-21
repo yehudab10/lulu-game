@@ -33,11 +33,11 @@ export const MOUTHS = {
  *  The slip road leaves the right shoulder and swings out to the approach road at d = ROAD.d; the toll plaza stands across
  *  the approach; the portal opens into a berm, the tube runs on alongside the highway (the swap is `swapT` m inside). */
 export const MOUTH = {
-    slip: { u0: -60, u1: 20, d0: 9, half: 4.5 },
+    slip: { u0: -100, u1: 20, d0: 9, half: 5.5 },      // (120 m: at most ~29° off the highway's line — a car follows it without cutting the corner)
     road: { u0: 20, u1: 140, d: 50, half: 4.5 },
     plaza: { u0: 30, u1: 85, wide: 11.5, canopy: [46, 66], booths: 58, arms: 61, lanes: [1.75, 5.25, 8.75], islands: [3.5, 7, 10.5] },
     tube: { u0: 140, len: 205, swapT: 40 },
-    reserve: { u0: -70, u1: 350, dMin: 7.5, dMax: 80 },
+    reserve: { u0: -165, u1: 350, dMin: 7.5, dMax: 80 },
     // the highway's boards (lap metres, each lap): [s, d, kind]
     boards: { a: [[4200, 10.6, "half"], [4560, 10.4, "next"], [5240, -10.6, "other"]], b: [[11400, -10.6, "other"]] },
 };

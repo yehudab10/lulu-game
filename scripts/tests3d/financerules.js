@@ -71,9 +71,16 @@ module.exports = {
     t.check("🏚️ it always ends: after 6 skims the end is certain", R.ponziEnds(6, 0.999));
 
     // ── the lines (AGENTS.md rule 14 › what it does NOT lift): no crooked line has a child, a school, a shul or a charity in it ──
-    const crookText = JSON.stringify([D.L5, D.FOUND, Object.keys(D.CROOK.plays), D.INVESTORS, D.SUSPECTS, D.PATTERNS && Object.values(D.PATTERNS).map(p => p.what + p.tell)]);
+    const crookText = JSON.stringify([D.BOILER, D.L5, D.FOUND, Object.keys(D.CROOK.plays), D.INVESTORS, D.SUSPECTS, D.PATTERNS && Object.values(D.PATTERNS).map(p => p.what + p.tell)]);
     const bad = (crookText.match(/\b(child|children|kid|kids|school|yeshiva|shul|synagogue|tzedakah|charity|orphan)\b/gi) || []);
     t.check("🧒 no crooked line, mark or case names a child, a school, a shul or a charity", bad.length === 0, bad.join(","));
+
+    // ── the boiler room (landing 7): a culture parody — nothing sexual even by suggestion, no real substance, no real firm ──
+    const bt = JSON.stringify(D.BOILER).toLowerCase();
+    const blue = bt.match(/\b(sexy|sex|strip|stripper|babe|hooker|escort|bikini|lingerie|kiss|date night|cocaine|quaalude|ludes|pills? of real|wolf|belfort|stratton|jordan)\b/g) || [];
+    t.check("📞 the boiler room's lines: nothing sexual, no real substance, no real man / firm / film", blue.length === 0, blue.join(","));
+    t.check("📞 …the marks: NPCs with a want, the lie is the crooked play", D.BOILER.marks.length >= 6 && D.BOILER.marks.every(m => ["safe", "rich", "lonely"].includes(m.want)) && !!D.CROOK.plays.boiler);
+    for (const m of D.BOILER.marks) t.check(`📞 ${m.id}: one honest line sells to them`, ["honest", "push"].some(p => R.pitchQ(m, p) === "well") && R.pitchQ(m, R.pitchFor(m)) === "well");
 
     // ── the save ──
     t.check("save: a broken save is blank", JSON.stringify(R.clean(null)) === JSON.stringify(R.blank()) && JSON.stringify(R.clean("x")) === JSON.stringify(R.blank()));
