@@ -3072,6 +3072,18 @@ date") < KNOCK.soft`) → "Fine, FINE… {fee} for the trouble" and "💸 COME I
 `KNOCK.fee` → `enter(front, { after: true })`), or "WE'RE CLOSED!". Events `storefronts:knock` {id, ev: open · no · in}; stat
 `afterHours`. Test `storefrontrefuge` (section 5).
 
+**🚪 In through the back (ci/freedom — `storefronts/backdoor.js`; split with ci/robbery: this is the WAY IN, they own what is
+taken).** A CLOSED shop (never on Shabbos / Yom Tov) has a second ✋ beside its front (`backAt(front)`: past its edge along
+the street) — "🚪 TRY THE BACK". The beat (`ctx.foot.script`, 1.3 s): the reach (pose 12 for friends), the jiggle, the click.
+The ALARM: `BACK.alarm` + `BACK.more` × her recent break-ins (`store("storefrontsBack").n`, − a little a played day) −
+`BACK.quiet` for a shop whose owner is a soft touch today (afterhours' `opens`), clamped `BACK.min … BACK.max`. Inside: the
+storefront room DARK (`enter(front, { after, dark })` → room.js `CUR.dark`: no owner, no bell, the lights down, a night
+vignette right after the canvas, `DARK_HOOKS`). The alarm rang → when she steps out a cop is on the step (`ctx.foot.startChase`
+with BURGLARY (BREAKING & ENTERING) — homes' charge, court has its lines). THE HOOK (`ctx.storefronts.breakIn`): `inside()` →
+{ id, town, shop, alarm, since, rt } | null · `onEnter(fn(rt, info))` (the till / back office / safe — ci/robbery) · `alarm(why)`
+(trip it from inside) · `backAt(front)`; events `storefronts:breakin` {id, phase: in · alarm · out · caught}; stat `breakIns`.
+Test `storefrontrefuge` (section 6).
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck

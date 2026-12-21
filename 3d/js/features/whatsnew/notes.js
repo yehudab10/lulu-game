@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-21 ──
+    { id: "freedom-back-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Try the back",
+        text: "A shop's shut for the night? There's a back door. Sometimes it's quiet. Sometimes the alarm goes BRRRING, and someone's waiting outside." },
     // ── 2026-12-20 ──
     { id: "freedom-board-early", date: "2026-12-20", kind: "small", emoji: "🛫", title: "A tight connection",
         text: "Not your group yet at the gate? Try a story. Sometimes the agent waves you on. Sometimes you board LAST, in front of everyone." },
