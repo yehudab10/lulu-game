@@ -173,6 +173,7 @@ module.exports = {
     await g(`${E}.then(D => { D.despawn(); return true; })`);
 
     // ══ 5. 🌙 AFTER HOURS: THE DRAWER ══
+    await g(`(${RB}.S.hot = 0, true)`);       // (the envelope can fill the purse to its cap — then a take "doesn't fit")
     await t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate("2026-11-24T03:00"), true))`);
     await g(`(ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), ${RB}.RB.force.hour = 3, true)`); await t.frames(4);
     const shut = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)`);
