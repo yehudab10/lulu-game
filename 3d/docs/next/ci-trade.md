@@ -103,6 +103,37 @@ jet ≤ 2,000 before its bills (asserted). `scripts/money-benchmark.mjs` is not 
 sims: earn's best honest hour ≈ 150–250, a decent vending route ≈ 269, an excellent one 674 (penthouse 1,626), a keen
 player-shop hour measured 2,190 — trade sits between the excellent route and the shop, with capital, a ticket and play at risk.
 
+## B — slice 3: the green lane as a REAL gamble (2026-12-21)
+Before: "green lane every time" meant −75,001 a month (a sure loss — rule 14 forbids it as much as a faucet): a catch took the
+whole load + a fine as big as what she paid. Now (data.js › `GREEN`, rules.js › `greenStop` / `caught` / `heatNow` / `dutyOn`):
+- **stop chance** = 17 % (+2 % a bag beyond the first, +15 % with a file at law) + Officer Plotz's INTEREST (heat: +1 a walk,
+  halves every 2 played days, worth up to +15 %). She can SEE it: Plotz's line at the desk changes ("…a second longer than he
+  needs to" → "You again. Nice bags." → "I'm starting a little file on you. With a sticker."), the 📱 Trade card says "👀 Officer
+  Plotz remembers your face".
+- **not stopped** → she saved the duty. **Stopped** → the load is SEIZED into the customs cage (the existing one): to get it out
+  she pays the duty she skipped + a fine of 35 % of what she paid for it (+ the cage's storage a played day) — and a charge on
+  her sheet: `ctx.law.addWarrant(["UNDECLARED GOODS (CUSTOMS FINE)"])` (a town matter, not federal), past 3,000 paid exactly
+  "SMUGGLING (FEDERAL)" (→ fedprison / Shlufy Pines).
+- **the ways past**: 🟩 the green lane row at JFK's desk + at Ben Gurion's (Israel's: stopped → the duty + fine on the spot, or
+  they keep goods to the value) · 🤝 Shimmy "knows a guy" by JFK's arrivals doors (8 % of what she paid; stop chance × ½; her
+  face warms up half as fast) · 📦 a box marked BOOKS from Kilo & Sons (15 coins; up to 10 kg in it isn't declared at the red
+  desk, the rest is; looked at twice: × 1.3) · ✈️ her jet's hold (flying N-LULU the Shleppers ride in the hold — no check-in,
+  no bag fees; at JFK her stand has fewer eyes: × 0.8, but a hold counts its kilos in Shlepper-loads).
+- shut on Shabbos / Yom Tov: Kilo's stall, the buyers' rows, both desks ("Closed — Shabbos / Yom Tov…"; no storage that day).
+
+### The sim (test `traderules`, 30 played days, 1 trip a day, 40 seeds each)
+| she… | mean | % of honest | worst month | best | stopped / crossings | federal |
+|---|---|---|---|---|---|---|
+| never (declares every time) | 31,526 | 100 % | 31,526 | 31,526 | — | — |
+| sometimes (⅓ of crossings) | 31,155 | 99 % | 23,280 | 38,160 | 5 / 20 | 3 |
+| always the green lane | 28,368 | 90 % | 16,124 | 39,975 | 17 / 60 | 10 |
+| always the box marked BOOKS | 30,757 | 98 % | 26,911 | 34,758 | 20 / 60 | 0 |
+| always Shimmy's guy | 29,048 | 92 % | 22,616 | 35,564 | 8 / 60 | 5 |
+| her jet, always green | 28,368 | 90 % | 16,124 | 39,975 | 17 / 60 | 10 |
+The sim's smuggler sees the risk (she packs what's worth the gamble; a jet owner going green flies TKA — a full hold is
+stopped too often). Asserted: always-green below honest but above 70 % of it, the unluckiest month still ahead, every
+crooked way's long run ≤ honest, the jet never worse. (The federal count is the charge; its prison time isn't in coins.)
+
 ## Log
 - 2026-12-21 slice 1 (Israel → home, honest customs) — landed: Kilo & Sons, the Shlepper, Ben Gurion's weigh-in,
   JFK's customs desk, Mr. Pinter / Chef Baruch / Faivel. Pictures `3d/docs/qa/trade-*`.
@@ -110,7 +141,9 @@ player-shop hour measured 2,190 — trade sits between the excellent route and t
   customs (abroad's `TRIP_HOOKS.customs` — one line added in bengurion.js), Shmulik buys at his stall, `ORDERS`.
 - 2026-12-21 A (more never makes less): the jobber's floor, refilling appetite, Kilo's truck every flight, bag fees +10,
   the jet pays fuel only; the sim's trips / bags / jet monotone test. Section A above.
-- NEXT (slice 3): the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
+- 2026-12-21 B (slice 3): the 🟩 rows at JFK + Ben Gurion, Shimmy, the box marked BOOKS, her jet's hold, Plotz's interest,
+  holy-day closures; caught = the cage + duty + fine + the charge. Section B above. Pictures `3d/docs/qa/trade-g-*`.
+- (was NEXT) slice 3: the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
   roll on declare-time, caught → seize + fine (highlife's `fine`/`owe` pattern) + `ctx.law.addWarrant(GREEN.charge |
   GREEN.fedCharge)` — the charge strings wait for the coordinator / ci/fedprison), heat = S.heat/heatAt (cool by
   GREEN.fade); the broker "who knows a guy" + the mislabeled box; the jet's hold (`JETHOLD`, no bag fees — hook power's

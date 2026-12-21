@@ -56,12 +56,26 @@ export const SKIP_ROOMS = new Set(["storefront"]);
  *  pays were raised ×1.25 the same day (same caps); tuned with scripts/tests3d/earnplay.js (casual ≈ 1.8–2× its before,
  *  a mixed hour ≤ 2.3×). */
 export const FIRST_JOB = 100;
-/** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either; ci/limits): a job past the day's `free` full-pay ones still
- *  happens — it pays × THIN for each one past (½, ¼, …): the boss has less work, the town has had its rides, Feldman's left
- *  with the small boxes. A day's pay from one kind of job tends to (free + 1) full ones and never reaches it (golden rule 5
- *  by economics — scripts/tests3d/earnlimits.js). */
-export const THIN = 0.5;
-export const thin = (n, free) => (n < free ? 1 : Math.pow(THIN, n - free + 1));
+/** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either + › More never makes less; ci/limits): a job past the day's
+ *  `free` full-pay ones still happens and still PAYS — the boss has less work, the town has had its rides, Feldman's left
+ *  with the small boxes — each one past keeps SLOPE.keep of the last one's pay (0.8, 0.64, 0.51 …: a gentle slope, never a
+ *  halving cliff) down to SLOPE.floor of a full one, and never below it (never a job that adds nothing). The floor is sized
+ *  so that grinding it pays no better than an ordinary honest hour (golden rule 5 by economics: scripts/tests3d/earnlimits.js).
+ *  This is THE slope of the game — careers' overtime, the town's favours, crime's small kinds, safes, combos, shop orders,
+ *  partners' pots, rent… all use it (thin for a count, slope for an amount). */
+export const SLOPE = { keep: 0.8, floor: 0.03 };
+export const THIN = SLOPE.keep;
+/** The pay multiplier of the n-th (0-based) of a day when the first `free` pay in full. */
+export const thin = (n, free, floor = SLOPE.floor, keep = SLOPE.keep) => (n < free ? 1 : Math.max(floor, Math.pow(keep, n - free + 1)));
+/** The same slope on an AMOUNT: what `x` (coins of work, of cash…) pays in total when the first `full` pay in full and past
+ *  it each `unit` keeps `keep` of the last unit's worth, down to `floor` of full worth — and from there each unit pays the
+ *  floor for ever. Never decreasing (more never makes less), no cliff, no wall. */
+export function slope(x, full, unit, keep = SLOPE.keep, floor = SLOPE.floor) {
+    if (!(x > full)) return Math.max(0, x);
+    if (!(unit > 0) || !(keep < 1)) return x;
+    const o = x - full, l = Math.log(1 / keep) / unit, o2 = Math.log(1 / Math.max(1e-9, floor)) / l;
+    return full + (o <= o2 ? (1 - Math.exp(-l * o)) / l : (1 - floor) / l + floor * (o - o2));
+}
 
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
@@ -125,7 +139,8 @@ export const LOST = { perDay: 3, pay: [50, 100], every: [30, 70], ahead: [12, 40
     things: [{ emoji: "👛", name: "wallet" }, { emoji: "🔑", name: "keys" }, { emoji: "🧤", name: "glove" }, { emoji: "📿", name: "tefillin bag" }, { emoji: "🧸", name: "teddy bear" }, { emoji: "👓", name: "glasses" }],
     thanks: ["My WALLET! I'd lose my head if it wasn't attached.", "You're an angel. A tall angel.", "Where was it?! …Don't tell my wife."] };
 /** 🔧 LEND THE CREW A HAND: a repair crew at work near her (features/repairs) → ✋ → a hand for a tip, once per job. */
-export const CREW = { perDay: 3, pay: [50, 75], r: 4,
+export const CREW = { perDay: 3, pay: [50, 75], r: 4, floor: 0.015,      // (floor: a hand takes ~20 s — its floor ≈ 1 coin, ≤ an honest hour)
+   
     lines: ["Hold this. No, the OTHER end. Thanks, kid.", "Finally, someone who listens. Here, for your trouble.", "You've got good hands. Ever think about plumbing?"] };
 /** 📸 PHOTOS FOR THE PAPER: a card in 📱 💼 Jobs — the local paper wants a photo of a place in town; snap it (📱 📸 within
  *  `r` m of it) → pay. perDay a real day; the place changes each day. */

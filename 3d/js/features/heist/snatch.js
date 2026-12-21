@@ -196,7 +196,7 @@ function caught(ev) {
     // (the bonus: PAY.snatchBonusDay a REAL day, saved — a moped creeps up every few minutes she sits still, so catching
     //  him was a repeatable +15; what he took always comes back)
     //  (ci/limits: no wall — past the day's full ones the bonus thins, and the rider says why)
-    const SD = snatchDay(), th = thinOf(SD.n, PAY.snatchBonusDay || 3), bonus = Math.round(PAY.snatchBonus * th), back = ev.take;
+    const SD = snatchDay(), th = thinOf(SD.n, PAY.snatchBonusDay || 3), bonus = PAY.snatchBonus > 0 ? Math.max(1, Math.round(PAY.snatchBonus * th)) : 0, back = ev.take;
     SD.n++; saveSoon();
     // the wallet gets back exactly what he took (+ a bonus as ordinary coins)
     wallet.add(back);

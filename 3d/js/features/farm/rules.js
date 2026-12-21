@@ -25,7 +25,7 @@ export function mend(S) {
     S.v = 1; S.list = list;
     S.basket = int(S.basket, 0, PEN.basket, 0);
     S.laid = int(S.laid, -1, 1e7, -1);
-    S.sold = { d: int(S.sold && S.sold.d, -1, 1e7, -1), c: int(S.sold && S.sold.c, 0, PEN.dayCap + PEN.basket * PEN.halfPrice, 0) };
+    S.sold = { d: int(S.sold && S.sold.d, -1, 1e7, -1), c: int(S.sold && S.sold.c, 0, PEN.dayCap + PEN.basket * PEN.eggPrice, 0), h: int(S.sold && S.sold.h, 0, 1e6, 0) };
     S.tot = { eggs: int(S.tot && S.tot.eggs, 0, 1e9, 0), coins: int(S.tot && S.tot.coins, 0, 1e9, 0) };
     S.cat = !!S.cat; S.seen = int(S.seen, -1, 1e7, -1); S.visits = int(S.visits, 0, 1e9, 0);
     return S;
@@ -78,21 +78,26 @@ export function collect(S, today, rest = () => false) {
 }
 /** Coins the stand has paid her today. */
 export const soldToday = (S, today) => (S.sold.d === today ? S.sold.c : 0);
+/** What the k-th egg past the day's room (0-based) fetches: × PEN.ease each, never under PEN.halfPrice. */
+export const overPrice = k => PEN.eggPrice * Math.max(PEN.halfPrice / PEN.eggPrice, Math.pow(PEN.ease, k + 1));
+/** Coins for `n` eggs past the room when `h0` were already sold past it today (rounded on the day's running total). */
+export function overCoins(h0, n) { let a = 0, b = 0; for (let k = 0; k < h0 + n; k++) { const p = overPrice(k); if (k < h0) a += p; b += p; } return Math.round(b) - Math.round(a); }
 /** What the stand would give for the basket now: { eggs, coins, half, left: today's full-price room, why? } — up to
- *  PEN.dayCap a day at the full price; past it Feivel takes the rest at PEN.halfPrice (the block's fridges are full —
- *  golden rule 14 › No hard limits, ci/limits). The eggs themselves only come from her hens: that is the real limit. */
+ *  PEN.dayCap a day at the full price; past it Feivel takes the rest a little cheaper each egg, down to PEN.halfPrice (the
+ *  block's fridges are filling — golden rule 14 › No hard limits + › More never makes less, ci/limits). The eggs themselves
+ *  only come from her hens: that is the real limit. */
 export function quote(S, today, rest = () => false) {
     if (rest(today)) return { eggs: 0, coins: 0, half: 0, left: 0, why: "rest" };
-    const left = Math.max(0, PEN.dayCap - soldToday(S, today));
+    const left = Math.max(0, PEN.dayCap - soldToday(S, today)), h0 = S.sold.d === today ? S.sold.h | 0 : 0;
     const full = Math.min(S.basket, Math.floor(left / PEN.eggPrice)), half = PEN.halfPrice > 0 ? S.basket - full : 0, eggs = full + half;
-    return { eggs, coins: full * PEN.eggPrice + half * PEN.halfPrice, half, left, why: !S.basket ? "empty" : !eggs ? "cap" : "" };
+    return { eggs, coins: full * PEN.eggPrice + overCoins(h0, half), half, left, why: !S.basket ? "empty" : !eggs ? "cap" : "" };
 }
-/** Sell the basket at the stand. → { eggs, coins, half } — the caller pays `coins`. A day pays ≤ dayCap + a basket at halfPrice. */
+/** Sell the basket at the stand. → { eggs, coins, half } — the caller pays `coins`. Past the room each egg a little cheaper (overPrice). */
 export function sell(S, today, rest = () => false) {
     const q = quote(S, today, rest);
     if (!q.eggs) return { eggs: 0, coins: 0, half: 0, why: q.why };
-    if (S.sold.d !== today) S.sold = { d: today, c: 0 };
-    S.sold.c += q.coins; S.basket -= q.eggs; S.tot.coins += q.coins;
+    if (S.sold.d !== today) S.sold = { d: today, c: 0, h: 0 };
+    S.sold.c += q.coins; S.sold.h = (S.sold.h | 0) + q.half; S.basket -= q.eggs; S.tot.coins += q.coins;
     return { eggs: q.eggs, coins: q.coins, half: q.half, why: "" };
 }
 /** She came by: → days since the last visit (0 = already today, -1 = the first time ever). */

@@ -425,7 +425,7 @@ function foil(ev, how, by = "") {
     pay = Math.round(pay / 5) * 5;
     // (ci/limits: past today's full walking foils the block's thank-you thins — said by a person below)
     const thin = ev.footIdx != null ? thinOf(ev.footIdx, T.footDay || 4) : 1;
-    if (thin < 1) pay = Math.round(pay * thin);
+    if (thin < 1) pay = Math.max(1, Math.round(pay * thin));
     ev.pay = pay;
     if (how === "stranger") {
         // 🌐 another player got him first: her part of the pot (⅓) only if she helped — the catcher's screen pays the rest

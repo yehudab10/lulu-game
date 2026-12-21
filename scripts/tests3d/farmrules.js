@@ -26,7 +26,7 @@ module.exports = {
     // ── the save mends itself ──
     const bad = R.mend({ list: [{ k: "dragon" }, { k: "chick", n: 99, d: -5 }, { k: "kid" }, { k: "kid" }, { k: "chick" }, { k: "chick" }, { k: "chick" }, { k: "chick" }], basket: 1e9, sold: { d: 3, c: 1e9 }, tot: "x" });
     t.check("mend: unknown kinds go, one goat kid at most, the pen's cap holds", bad.list.length === P.max && bad.list.filter(a => a.k === "kid").length === 1 && !bad.list.some(a => a.k === "dragon"));
-    t.check("mend: numbers back in range", bad.basket === P.basket && bad.sold.c === P.dayCap + P.basket * P.halfPrice && bad.tot.eggs === 0 && bad.list[0].n < P.names.chick.length && bad.list[0].d === 0);
+    t.check("mend: numbers back in range", bad.basket === P.basket && bad.sold.c === P.dayCap + P.basket * P.eggPrice && bad.tot.eggs === 0 && bad.list[0].n < P.names.chick.length && bad.list[0].d === 0);
     t.check("mend: nonsense → a blank pen", R.mend(null).list.length === 0 && R.mend("x").basket === 0);
 
     // ── getting animals ──
@@ -82,9 +82,12 @@ module.exports = {
         }
         weekWorst = Math.max(weekWorst, week); if (week > (P.basket + laid) * P.eggPrice) eggsOver = true;
     }
-    t.check(`NO WALL: 300 random weeks, never more than ${P.dayCap} + a basket at half (${P.dayCap + P.basket * P.halfPrice}) in a day`, worst <= P.dayCap + P.basket * P.halfPrice, `worst day ${worst}`);
+    const dayTop = P.dayCap + R.overCoins(0, P.basket * 8);
+    t.check(`NO WALL: 300 random weeks, never more than ${P.dayCap} + eight baskets past the room (${dayTop}) in a day (worst ${worst})`, worst <= dayTop, `worst day ${worst}`);
+    { const pr = Array.from({ length: 30 }, (_, k) => R.overPrice(k));
+      t.check(`MORE NEVER MAKES LESS: past the room each egg fetches ${pr.slice(0, 6).map(p => p.toFixed(2)).join(", ")} … ${pr[29]} — ≥ 80 % of the one before, never under ${P.halfPrice}`, pr.every((p, i) => p >= P.halfPrice && (!i || p >= 0.8 * pr[i - 1] - 1e-9))); }
     t.check(`…a week never pays more than the eggs that existed (worst ${weekWorst}): the hens are the limit, not a counter`, !eggsOver && weekWorst <= (P.basket + 7 * P.max * P.kinds.chick.eggs) * P.eggPrice);
-    { const Q = R.blank(); Q.basket = P.basket; const s = R.sell(Q, 5); t.check(`a full basket in one go: ${s.eggs} eggs for ${s.coins} (${P.dayCap / P.eggPrice} at full, ${s.half} at half) — nothing left behind`, s.eggs === P.basket && s.coins === P.dayCap + (P.basket - P.dayCap / P.eggPrice) * P.halfPrice && Q.basket === 0); }
+    { const Q = R.blank(); Q.basket = P.basket; const s = R.sell(Q, 5); t.check(`a full basket in one go: ${s.eggs} eggs for ${s.coins} (${P.dayCap / P.eggPrice} at full, ${s.half} past the room, gently cheaper) — nothing left behind`, s.eggs === P.basket && s.coins === P.dayCap + R.overCoins(0, P.basket - P.dayCap / P.eggPrice) && Q.basket === 0); }
     t.check("never a negative sale, the basket never over its size", !neg && !basketOver);
     const E = R.blank(); E.basket = 0;
     t.check("no hens, an empty basket: the stand pays nothing", R.sell(E, 1).coins === 0 && R.quote(E, 1).why === "empty");
