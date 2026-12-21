@@ -14,6 +14,7 @@
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, TOLL, GRID, LOTS, KERBS } from "./data.js";
+import "./models.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 const inApp = () => !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -72,5 +73,18 @@ ctx.manhattan = {
     /** The group at Manhattan's origin while she's there (null when she isn't): add your meshes in town-local metres. */
     root: () => (here() ? R.root : null),
     toWorld, toLocal,
-    debug: { SWITCH, CLAIMS, R },
+    debug: { SWITCH, CLAIMS, R, LOTS,
+        /** Tests / QA: put her in Manhattan now — `where`: "a" (deep in the Dead Battery Tunnel, heading north) | "gelt" |
+         *  { x, z, h } local. Builds it ahead in slices first (as the tunnel will). → true once she's there. */
+        async go(where = "a", speed = 0) {
+            const T = ctx.town;
+            if (!T || !T.prebuildFar) return false;
+            await T.load(TOWN);
+            for (let n = 0; n < 2000 && !T.prebuildFar(TOWN, 8); n++) await new Promise(r => requestAnimationFrame(r));
+            const A = GRID.tunnels.a, at = where === "a" ? { x: A.c + 1.75, z: A.swap, h: 0 } : where === "gelt" ? { x: -150, z: GRID.ew["Gelt St"] - 1.75, h: Math.PI / 2 } : where;
+            if (T.active) T.leave("warp");
+            const w = toWorld(at.x, at.z);
+            return T.enter({ town: TOWN, at: { x: w.x, z: w.z, h: at.h || 0 }, speed });
+        },
+    },
 };

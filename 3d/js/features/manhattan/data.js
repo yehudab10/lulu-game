@@ -47,12 +47,14 @@ export const GRID = {
 
 /** THE LOTS (the contract for ci/wallst / ci/stocks / ci/finance). Town-local metres; facing = the side the door faces. */
 export const LOTS = [
-    { id: "exchange", kind: "corner", name: "the exchange's lot", street: "Broke St", x0: -8, x1: 48, z0: -162, z1: -112, door: { x: 48, z: -137 }, facing: "e" },
-    { id: "brokerage", kind: "mid", name: "the brokerage's lot", street: "Gelt St", x0: -62, x1: -16, z0: -88, z1: -52, door: { x: -39, z: -88 }, facing: "s" },
-    { id: "fund", kind: "mid", name: "the fund's tower lot", street: "Gelt St", x0: 80, x1: 126, z0: -88, z1: -44, door: { x: 103, z: -88 }, facing: "s" },
-    { id: "regulator", kind: "mid", name: "the regulator's lot", street: "Gelt St", x0: 80, x1: 126, z0: -156, z1: -112, door: { x: 103, z: -112 }, facing: "n" },
-    { id: "bank", kind: "mid", name: "the bank tower's lot", street: "Broadway", x0: -138, x1: -92, z0: -86, z1: -40, door: { x: -92, z: -63 }, facing: "e" },
-    { id: "plaza", kind: "plaza", name: "Kugel Green", street: "Broadway", x0: -100, x1: -60, z0: -298, z1: -270, door: { x: -80, z: -284 }, facing: "n" },
+    // (the five building lots are the town engine's own empty lots — towns/manhattan.js › uses lot*; test manhattanground
+    //  checks they agree to the metre)
+    { id: "exchange", kind: "corner", name: "the exchange's lot", street: "Broke St", spot: "mhExchange", x0: -9, x1: 47, z0: -162, z1: -112, door: { x: 47, z: -137 }, facing: "e" },
+    { id: "brokerage", kind: "mid", name: "the brokerage's lot", street: "Gelt St", spot: "mhBrokerage", x0: -33, x1: 13, z0: -86, z1: -50, door: { x: -10, z: -86 }, facing: "s" },
+    { id: "fund", kind: "mid", name: "the fund's tower lot", street: "Gelt St", spot: "mhFund", x0: 108, x1: 154, z0: -86, z1: -42, door: { x: 131, z: -86 }, facing: "s" },
+    { id: "regulator", kind: "mid", name: "the regulator's lot", street: "Gelt St", spot: "mhRegulator", x0: 108, x1: 154, z0: -158, z1: -114, door: { x: 131, z: -114 }, facing: "n" },
+    { id: "bank", kind: "mid", name: "the bank tower's lot", street: "Broadway", spot: "mhBank", x0: -139, x1: -93, z0: -42, z1: 4, door: { x: -93, z: -19 }, facing: "e" },
+    { id: "plaza", kind: "plaza", name: "Kugel Green", street: "Broadway", x0: -100, x1: -60, z0: -298, z1: -272, door: { x: -80, z: -285 }, facing: "n" },
     { id: "timessq", kind: "reserved", name: "Future Home of Times Square-ish", street: "Broadway", x0: -190, x1: 30, z0: 222, z1: 420, door: null, facing: "s", reserved: true },
 ];
 /** Kerb spots for carts: the kerb + the sidewalk behind it; facing = toward the sidewalk. */
