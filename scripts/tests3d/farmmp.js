@@ -60,6 +60,7 @@ async function body(t, pages) {
   const A = hostPage(t);
   A.game = t.game;
   if (!await toFarm(A, "A", 0, 2)) return;
+  const tA0 = await A.game(`ctx.time || 0`);      // (A's visit starts: her pen share's "at most one a minute" counts from here)
   const B = await guestPage(t, "B", SAVE2("Farm Girl B"), Q(URL), undefined, SAVE3);
   pages.push(B);
   await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
@@ -116,7 +117,10 @@ async function body(t, pages) {
 
   // COST
   const cost = [await A.game(`${LV}.L.sent || 0`), await B.game(`${LV}.L.sent || 0`)];
-  t.check("COST: the whole visit took a handful of messages (A ≤ 5, B ≤ 3)", cost[0] <= 5 && cost[1] <= 3, cost.join(" / "));
+  // (A answers a newcomer's pen with hers — at most one a MINUTE of her game time (live.js › sharePen). A loaded machine's
+  //  visit can run past a minute of A's clock while B boots: then one more pen share is the game's own rule, not a leak.)
+  const minA = Math.floor(((await A.game(`ctx.time || 0`)) - tA0) / 60);
+  t.check(`COST: the whole visit took a handful of messages (A ≤ 5 + a pen a minute past the first: ${minA}, B ≤ 3)`, cost[0] <= 5 + minA && cost[1] <= 3, cost.join(" / "));
   // a picture of the two of them among the sheep (FARM_SHOTS=1 → 3d/docs/qa/farm-two-players.png)
   await stand(B, mid.x + 1.7, mid.z + 0.9); await B.frames(40); await A.frames(60);
   await t.shot("farmmp");
