@@ -125,6 +125,9 @@ module.exports = {
       t.check(`…the hook knows: inside() = ${JSON.stringify(ins && { id: ins.id, alarm: ins.alarm })}, and onEnter ran for whoever builds on it`, !!ins && ins.alarm === true && await t.L(`window.__hooked`) === 1);
       await t.frames(80);
       await t.shot("back-door-dark");
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12);
+      await t.shot("back-door-dark-landscape");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
       await g(`(window.__interiors.room.leave(), true)`);
       for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await t.L(`!!document.querySelector("#dialog.open")`)) await t.tap(0); else await t.frames(3); }
       await t.until(`__lulu3d.state === "footRun"`, "back out (the back door)", 30000);
