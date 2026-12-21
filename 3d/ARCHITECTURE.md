@@ -6266,3 +6266,42 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
   at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
   crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+
+## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
+
+What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and who walks there; four sessions build row 74
+(A `manhattan` the way there + the lots · B `wallst` · C `stocks` the market · D `finance` careers + crooks).
+
+- **Files.** `data.js` (THE SWITCH, `MKT` the market's hours, `ROOMS` / `NAMES`, `CARTS`, `L` lines) · `clock.js` (the
+  market's day, THE BELL, THE BOARD) · `kit.js` (the room kit: `kit` / `shell` / `sign` / `redraw` / `crowd` / `standPose`)
+  · `exchange.js` (the trading floor) · `rooms.js` (the brokerage, the fund's lobby + floor, the regulator, the bank tower)
+  · `hooks.js` (what the others plug in) · `who.js` (who she is, to the street) · `index.js` (`ctx.wallst`).
+- **Rooms** are interiors on the engine (`defineInterior`), box-built and baked per group like Kumquat's (`bakeBoxes`), one
+  shared copy for everyone (`together/rooms.js › SHARED → "wallst"`). Each has one thing that MOVES (the `alive` rule): the
+  ticker tape (a long strip sliding behind the side walls) + the swinging bell, the brokerage's fan, the fund's sculpture,
+  the fund floor's clacker, the regulator's fan, the bank's revolving door. Room keys: `exchange · broker · fund ·
+  fundFloor · regulator · bank`; ids `wallstExchange …`. `ctx.wallst.enter(key, door)` walks her in from the street
+  (`ctx.foot.handoff`, the soft step in); the fund's lobby → its floor swaps rooms by wrapping the lobby's `exit`.
+- **The clock.** `bell(T)` is a pure function of the WORLD's hour (`storefronts/hours.js › worldNow`: online every friend
+  has the sky's clock, so everyone on the floor hears the same bell, 0 messages): `{ open, ring: "open"|"close"|null,
+  phase: pre|open|lunch|after|night|shut, inH }`. 9:30 open, 4:00 close (`MKT`), shut on Shabbos / Yom Tov
+  (`holyNow`). If ci/stocks gives `ctx.stocks.open()`, it decides open/closed. `busy()` = how full the floor is by phase.
+- **The board.** `board()` reads ctx.stocks in whatever shape it offers (`board()` · `tickers()` · `list()` · `quotes()`;
+  rows `{ sym|ticker, name, price|px|last, pct|chgPct|change|chg }`) → `{ live: true, rows }`; with no ctx.stocks it is a
+  seeded PRACTICE board of the game's own companies (the day + the half-hour, the same on every screen), labelled
+  PRACTICE on the wall — never invented numbers once C is on. The floor redraws the board + tape only when `key` changes.
+- **The floor's crowd.** ~35 traders round five booths + the gallery's tour group + two phone clerks, all instanced
+  (`kit.crowd`: homes' `SkinRig` with its thin far figure where the device can run it, else `Rig`; past `EX.lod` m homes'
+  70-triangle `LodCrowd`) — how many by `busy()`, arms up when it's loud, a burst at the bell, drifting out after the close.
+  Only the people she talks to are Persons (Klinger, Mrs. Edelstein). Budget: ≈ 102 k triangles, 38 draws.
+- **Hooks** (`hooks.js`; `room` = a key above): `addDesk(room, { id, label, spot?|x,z, r?, who?, enabled?, action(rt) })`
+  — a ✋ at a named spot (`spots(room)`: e.g. `broker.desk`, `fundFloor.desk1…3 / corner`, `regulator.counter`,
+  `bank.desk`); a `broker` desk replaces the empty chair · `addRoomHook(room, fn(rt))` more business after the build ·
+  `gate(room, fn(rt) → { ok, line } | null)` who gets past the fund's receptionist (the first answer wins) ·
+  `addStand(fn(spot))` something more on the kerb (the street landing). Events: `wallst:enter { room, who }`,
+  `wallst:bell { ring }`, `wallst:upstairs { room }`.
+- **Lines.** Parody names + our own looks only (no real exchange, company, bank, paper, logo or person; no real prices);
+  every sign that could read as advice says it isn't; Dina's mode gets nothing; no pop-ups (lines people say).
+- **Not yet** (landing 2, when A's lots are on main): the buildings on the lots + their doors, the plaza statue (our own
+  animal), the kerb carts / shoe-shine / newsstand (coin sinks: `CARTS`), the people on the street by the hour (the morning
+  rush from the tunnel side, the lunch line, the after-work drift, empty at night + on Shabbos).
