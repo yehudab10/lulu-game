@@ -181,6 +181,15 @@ module.exports = {
       t.check(`…the envelopes (${envTotal}) were inside the same cap, and the exam fees (${fees}) were never paid back`, envTotal > 0 && fees > 0 && coins <= days * (D.CAREER_DAY + D.PAYROLL.tail) - fees);
     }
 
+    // ════ 📅 THE REVIEW BOARD (ci/limits): the rank wait is said, and an envelope can hurry it at the bent risk ════
+    {
+      const rec = { rank: 3, sp: 80, rankAt: t0 };
+      t.check("📅 points there, days not: the review board meets in 7 days → 1 day → none", R.reviewWait(rec, t0) === 7 && R.reviewWait(rec, t0 + 6 * DAY) === 1 && R.reviewWait(rec, t0 + 7 * DAY) === 0 && R.reviewWait({ rank: 3, sp: 10, rankAt: t0 }, t0) === 0);
+      const B = D.REVIEW; let r = { count: 0 }, risks = [];
+      for (let k = 0; k < 6; k++) { r = R.bentRisk(B, r.count, 100, 100); risks.push(r.risk); }
+      t.check(`…the envelope to hurry it is a sink and a gamble: pays nothing, risk ${risks.map(x => x.toFixed(2)).join(" → ")} (≤ ${B.cap})`, B.coins === 0 && B.fee > 0 && risks.every((x, i) => i === 0 || x >= risks[i - 1]) && Math.max(...risks) <= B.cap);
+    }
+
     // ════ THE GRINDER (golden rule 5 by economics): a top-rank cop doing 12 perfect shifts in one real day ════
     {
       const top = cop.pay[4][1]; let w = 0, tot = 0; const each = [];

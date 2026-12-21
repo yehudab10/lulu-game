@@ -3,7 +3,7 @@
 // the place to clock out), its pay under the career cap, SP + ranks + the rank-up scene, strikes + suspension, the
 // uniform on and off. The engine never names a role: everything comes from roles/<id>.js.
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { save3d, saveSoon } from "../../core/save.js";
+import { save3d, saveSoon, wallet } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -14,7 +14,7 @@ import { chargeWeight } from "../law/rules.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { PROGRAMMES } from "./kollege/data.js";
-import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
+import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, REVIEW, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
 
 export const ID = "careers";
 /** Test knobs: clock (ms) pins "now"; shabbos / abroad force the gates; sting: true/false decides I.A.'s envelope. */
@@ -358,6 +358,31 @@ export function addSp(id, sp) {
     dirty();
     if (nr) promoted(id, nr);
     return nr;
+}
+/** 📅 An envelope to hurry the review board (REVIEW; the bent risk): → "ok" | "caught" | "poor" | "none". `pay(n)` takes
+ *  the fee from her wallet (the desk's rt.pay). Found out = no promotion, the fine, REVIEW.strikes. */
+export function hurryReview(id, pay, roll = Math.random()) {
+    const rec = S().roles[id];
+    if (!rec || !R.reviewWait(rec, now())) return "none";
+    if (!pay(REVIEW.fee)) return "poor";
+    const s = S(), day = Math.floor(now() / DAY), { count, risk } = R.bentRisk(REVIEW, s.n.bentReview | 0, s.n.bentReviewD | 0, day);
+    s.n.bentReview = count; s.n.bentReviewD = day;
+    const caught = K.force.review != null ? !!K.force.review : roll < risk;
+    log("review", { role: id, risk, caught });
+    if (caught) {
+        const lost = Math.min(wallet.coins, REVIEW.fine);
+        if (lost > 0) wallet.spend(lost);
+        s.n.bentReview = 0;
+        strike(id, REVIEW.strikes, "review");
+        dirty();
+        return "caught";
+    }
+    rec.rankAt = now() - RANKS[rec.rank].days * DAY;
+    const nr = R.nextRank(rec, now(), conn(id));
+    if (nr) { rec.rank = nr; rec.rankAt = now(); }
+    dirty();
+    if (nr) promoted(id, nr);
+    return "ok";
 }
 /** The rank-up scene: the role's person says it (a moment in the place, not a toast) + a sticker stat. */
 function promoted(id, rank) {

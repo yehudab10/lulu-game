@@ -121,6 +121,15 @@ export function nextRank(rec, now, conn = false) {
     return rec.rank + 1;
 }
 
+/** Real days she still waits for the review board (her points are there; only RANKS.days stands between) — 0 = none. */
+export function reviewWait(rec, now) {
+    if (!rec || rec.rank >= RANKS.length) return 0;
+    const T = RANKS[rec.rank];
+    if (rec.sp < T.sp || !T.days) return 0;
+    const left = T.days * DAY - (now - (rec.rankAt || 0));
+    return left > 0 ? Math.ceil(left / DAY) : 0;
+}
+
 // ── strikes, suspension, fired ──
 export const strikesNow = (rec, now) => (rec && rec.strikes || []).filter(([at]) => now - at < STRIKES.fade * DAY).reduce((s, [, n]) => s + n, 0);
 /** A strike of `n` → true when that makes 3 (fired). */

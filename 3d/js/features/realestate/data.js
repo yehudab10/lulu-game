@@ -82,9 +82,21 @@ export const MORTGAGE = {
 // ── rent (stage 3) ───────────────────────────────────────────────────────
 export const RENT = {
     share: 0.01,          // a tenant pays 1 % of the house's value per PLAYED day…
-    dayCap: 150,          // …but ALL her houses together pay at most this per played day
+    dayCap: 150,          // (no longer a wall — ci/limits: the old "all her houses ≤ 150 a day"; kept as the yardstick)
     pileDays: 3,          // uncollected rent piles up in the mailbox for at most this many days' worth
+    // 🏚️ NO WALL, THE WORLD (ci/limits; the coordinator for the owner 2026-12-21): a tenant is away `vacancy` of the days
+    // (seeded per house + day), and each house costs upkeep + City Hall's property tax a played day — her n-th house
+    // (0-based, in the order she bought them) costs keep(n) = 1 − half^n of its own rent: the first is free of it, the
+    // second costs ½, the third ¾… (a landlord's tax bracket, the super, the boiler). Expected net of the n-th house =
+    // value × share × (1 − vacancy − keep(n)): each house adds less, and from the 6th one more LOSES money (test
+    // `realestaterent`: the curve). A typical 1–2 house portfolio earns about what it did under the old cap.
+    vacancy: 0.05,
+    half: 0.5,
 };
+/** What her n-th house (0-based) costs a played day in upkeep + tax, as a share of its rent. */
+export const keep = n => 1 - Math.pow(RENT.half, Math.max(0, n | 0));
+/** A house's rent today: value × share, minus its upkeep + tax (keep(n)); `vacant` = no rent that day, the bills still come. */
+export const netRent = (value, n, vacant = false) => Math.round(value * RENT.share * ((vacant ? 0 : 1) - keep(n)));
 
 // ── the realtors (one per town) ──────────────────────────────────────────
 export const REALTORS = {

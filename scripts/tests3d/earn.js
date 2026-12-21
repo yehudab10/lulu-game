@@ -49,19 +49,15 @@ module.exports = {
     t.check("…a bad id pays nothing", (await g(`ctx.earn.first("<b>x</b>", "x")`)) === 0);
     let smallN = 1;
     for (let k = 0; k < 12; k++) if (await g(`ctx.earn.first("prop${k}", "A prop")`)) smallN++;
-    t.check(`…at most ${SM.day} of them a real day (${smallN} paid)`, smallN * SM.pay <= SM.day && smallN === Math.floor(SM.day / SM.pay));
-    t.check("…and the capped ones aren't marked as had", await g(`!ctx.earn.firsts().some(f => f.key === "use:prop11")`));
+    t.check(`…no day cap any more (ci/limits): all 13 paid, once each (${smallN})`, smallN === 13);
+    t.check("…and each is marked as had (never again)", await g(`ctx.earn.firsts().some(f => f.key === "use:prop11")`) && !(await g(`ctx.earn.first("prop11", "A prop")`)));
     c0 = await coins();
 
-    // the daily cap: past it a first isn't recorded (it pays another day)
+    // no day cap (ci/limits): even past the old 300 of firsts a day, a new place pays — once ever
     await g(`(ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP - 10, true)`);
     await emit("interior:enter", { id: "hospital" }); await t.frames(2);
-    t.check(`past today's cap (${D.CAP}): no coins…`, (await coins()) === c0);
-    t.check("…and not marked as had", await g(`!ctx.earn.firsts().some(f => /hospital/.test(f.key))`));
-    await g(`(ctx.earn.debug.E.d = "1999-1-1", true)`);
-    await emit("interior:enter", { id: "hospital" }); await t.frames(2);
-    t.check("a new day: it pays", (await coins()) - c0 === D.PLACE);
-    t.check("today's ledger", (await g(`ctx.earn.today().paid`)) === D.PLACE);
+    t.check("past the old day cap: a new place still pays (once ever)", (await coins()) - c0 === D.PLACE);
+    t.check("today's ledger counts it", (await g(`ctx.earn.today().paid`)) === (await g(`ctx.earn.debug.DAY_CAP`)) - 10 + D.PLACE);
 
     // 📝 Ima's list + the 🌟 good day; 🏡 the neighbours' favours
     const P = await g(`ctx.day.PAY`);
