@@ -18,7 +18,7 @@
 export const NOTES = [
     // ── 2026-12-21 ──
     { id: "trade-jobber", date: "2026-12-21", kind: "small", emoji: "🚚", title: "Another bag always pays",
-        text: "A buyer with full shelves still takes it at the jobber's price. More trips, more bags, your own jet: each one adds a little." },
+        text: "A buyer with full shelves still takes it at Feldman's price. More trips, more bags, your own jet: each one adds a little." },
     { id: "trade-cousins", date: "2026-12-21", kind: "small", emoji: "📝", title: "The cousins have a list",
         text: "Cousin Yitzi wants Frosted Shmakes. Mr. Pinter sells them by the case. Fill an order with a name on it and it pays better." },
     { id: "route-helper", date: "2026-12-21", kind: "small", emoji: "🧑‍🔧", title: "Hire Mottel's nephew",

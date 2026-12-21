@@ -74,7 +74,7 @@ greedy trip poisoned the next week's trips; (2) the wholesaler's climb carried o
 same day bought dear; (3) each bag's fee doubled (a wall, not a slope); (4) the jet's crew bills were charged to trade.
 The mechanism now (data.js, rules.js — all honest units):
 - **the jobber's floor** (`JOBBER`, `rules.floorOf`): a flooded buyer still takes it at Kilo's dearest + the duty + 1 coin a
-  kilo ("Feivish's van takes it to Lakewood") — one more carton never LOSES, and a kilo at the floor earns ~1 coin, never a
+  kilo ("Feldman's price — his van takes it to Lakewood") — one more carton never LOSES, and a kilo at the floor earns ~1 coin, never a
   bag's fee (3.3 a kilo) or a jet's fuel (3 a kilo): no floor faucet (asserted).
 - **appetite that refills** (`rules.refill`): what's MISSING of a buyer's appetite halves every played day AND every flight
   leg (`CLOCK.leg` = 1: they sell while she's in the air) — a big flood is forgotten as fast as a small one.
@@ -82,6 +82,10 @@ The mechanism now (data.js, rules.js — all honest units):
 - **bag fees** 75, 85, 95… (`BAGS.step` 10).
 - **her jet**: the trade pays the legs' fuel only (the crew + hangar are standing bills); a jet owner flies whichever pays.
 - prices rescaled so the money stays sane: the buyers' first prices halved, depth a quarter.
+
+(An earlier retune the same day on main — a floor at ½ the first price, `BUYERS.feldman`, `JETHOLD.pallet`, 4f4991a — was
+superseded by this one: its 2nd trip a day added nothing, the doubling bag fee stayed, the jet ran 3,319 a played hour.
+Its green-lane numbers + the charge strings are kept: `GREEN`.)
 
 ### The sim (test `traderules`, 30 played days; deterministic — glass breakage at its expected value)
 | she does | 30-day total | each step keeps | per played hour |

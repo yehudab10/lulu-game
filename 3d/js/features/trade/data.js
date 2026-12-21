@@ -33,9 +33,9 @@ export const BAGS = { kg: 23, price: 60, fee: 75, step: 10, name: "the Shlepper"
 export const CUSTOMS = { allowance: 300, rate: 0.15, storage: 25, line: 4.0, officer: "Officer Plotz", desk: { dx: -2.6, dz: 2.2 } };
 // the green lane (slice 3; in the sim from day one so the crooked road's EV is proven before it's played)
 //   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) (the same trick again, cooling)
-//   caught: everything seized + a fine × what she paid; past `federal` (what she paid) it's a federal charge
-export const GREEN = { base: 0.16, perBag: 0.05, file: 0.15, heat: 0.34, heatK: 3, fade: 6, fine: 1.0, federal: 3000,
-    charge: "SMUGGLING (UNDECLARED GOODS)", fedCharge: "SMUGGLING (FEDERAL)" };
+//   caught: THAT load seized + a fine × what she paid (never more); past `federal` (what she paid) it's a federal charge
+export const GREEN = { base: 0.17, perBag: 0.06, file: 0.15, heat: 0.3, heatK: 3, fade: 6, fine: 0.5, federal: 3000,
+    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)" };   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
 
 // ── 🤝 THE BUYERS (home) ──
 //   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less of what's over
@@ -124,7 +124,7 @@ export const L = {
     talk: "💬 Just talk",
     sold: (b, g, n, p) => `${b.name} takes ${n > 1 ? n + " × " : ""}${g.short} for ${p} 💰.`,
     flooded: b => `${b.name}: "Again? I still have the last ones. I'll take it — for less."`,
-    jobber: b => `${b.name}: "My shelves are full. I'll take it at the jobber's price — Feivish's van takes it to Lakewood."`,
+    jobber: b => `${b.name}: "My shelves are full. I'll take it at Feldman's price — his van takes it to Lakewood."`,
     season: "",
     // slice 2
     buyHome: (g, p) => `📦 To take: ${g.short} · ${p} 💰 · ${g.kg} kg`,
@@ -146,7 +146,7 @@ export const JETHOLD = { kg: 400 };
 //   in from the moshav and the buyers sell what they took. A leg ages the market `leg` of a played day, so the next trip
 //   finds the market a little recovered: more trips never make less (golden rule 14), each adds a little less. ──
 export const CLOCK = { leg: 1 };
-// ── 🚚 THE JOBBER: a flooded buyer still takes it — at the jobber's price — and passes it on (Feivish's van does every
-//   grocery in Lakewood). The floor = Kilo's / Pinter's dearest (STALL.cap × the first price) + the duty on that side + `kg` a
+// ── 🚚 THE JOBBER: a flooded buyer still takes it — at Feldman's price — and passes it on (Mr. Feldman's van does every
+//   grocery in Lakewood from Feldman's depot). The floor = Kilo's / Pinter's dearest (STALL.cap × the first price) + the duty on that side + `kg` a
 //   kilo: one more carton never loses, but a hold full of cartons at the floor never pays its fuel or its bag fees. ──
-export const JOBBER = { kg: 1, name: "Feivish the jobber" };
+export const JOBBER = { kg: 1, name: "Mr. Feldman" };

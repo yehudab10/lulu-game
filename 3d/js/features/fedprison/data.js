@@ -9,10 +9,12 @@ export const NAME = { full: "Shlufy Pines Federal Camp", short: "Shlufy Pines", 
 
 /** WHICH CRIMES ARE FEDERAL: substrings of law's charge strings (the same matching as law's own addCharge keys).
  *  Ordinary crimes (speeding, a till, a pickpocket, the kugel fund) keep going to the town jail. `exact` ones match the
- *  whole charge only ("BRIBERY" = finance's official, never "ATTEMPTED BRIBERY (A FIXED TICKET)"). */
+ *  whole charge only ("BRIBERY" = finance's official, never "ATTEMPTED BRIBERY (A FIXED TICKET)").
+ *  SMUGGLING (coordinator + ci/trade, 2026-12-21): only "SMUGGLING (FEDERAL)" (trade's big load) is federal; a small load
+ *  ("UNDECLARED GOODS (CUSTOMS FINE)") and highlife's cheese ("SMUGGLING (UNDECLARED CHEESE)", 2,500) stay a town matter. */
 export const FEDERAL = {
     keys: ["SECURITIES FRAUD", "INSIDER TRADING", "MARKET MANIPULATION", "BRIBING A PUBLIC SERVANT", "ARMORED CAR ROBBERY",
-        "ARMOURED CAR ROBBERY", "BANK ROBBERY", "BANK HEIST", "CASINO CAGE ROBBERY", "INSURANCE FRAUD", "SMUGGLING",
+        "ARMOURED CAR ROBBERY", "BANK ROBBERY", "BANK HEIST", "CASINO CAGE ROBBERY", "INSURANCE FRAUD", "SMUGGLING (FEDERAL)",
         "MONEY LAUNDERING", "RACKETEERING", "CUSTOMS FRAUD", "WIRE FRAUD", "COUNTERFEIT"],
     exact: ["BRIBERY"],
 };

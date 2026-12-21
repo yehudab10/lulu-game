@@ -45,3 +45,30 @@ prison with other players or NPCs. Maybe plot some schemes there also."
 ## Not here
 No betting inside (no cards for coins or goods). No guns, no gore, no prison jokes of THAT kind, no child at anything
 crooked, nothing holy as a prop. Dina's mode: nothing. US only (`ctx.region`). No new pop-ups.
+
+## Hand-over (2026-12-21, after slices 1 + 2 landed — main 6d9313f)
+**Done:** the federal tag (`data.js › FEDERAL`, `ctx.fedprison.tag/federal/isFederal`), law's `onSentence` claim (service.js
+`SENTENCE_CLAIMS` + one line in court.js), the bus (`bus.js`), the camp (`camp.js`, locked via the engine's `def.locked`),
+the played day (`SLOTS`) + good time, the four ways out (appeal / lawyer / Brisket / the agent — all sinks, `simulate`
+proves 0 paid out), mail call (Zeitlin reads highlife's real `owing` / `behind`), reload → back inside, release → home,
+contacts (`BOND`, `ctx.community.addContact` rows `fp_<id>`, letters on release, `ctx.fedprison.contacts()`).
+Test `fedprison` (rules + a real trial + the day + contacts on the touch path, `hasTouch: true`). Pictures `3d/docs/qa/fedprison-*.png`.
+
+**Left — slice 3 (other players in the yard):** adding `fedprison: () => "pines"` to `together/rooms.js › SHARED` is the
+client half (it also makes `publicRoom()` send `d.in`), BUT `multiplayer/net.js › peersIn` matches `p.w.z` (the world
+zone) and the relay's rooms-by-place (MULTIPLAYER.md step 3) put players in different towns in different rooms — two
+players arrested in Lakewood and Midwood would never meet. Needed: while she's in the camp, her place on the wire is a
+fixed zone so every prisoner lands in one room. CHECKED: it is CLIENT-ONLY — the place room is derived on the client
+(`multiplayer/place.js › roomFor(w)`: zone `z` → room `"WT" + Z`; `net.js` ~line 136 joins it; ZONE_RE `[a-z0-9_]{0,16}`).
+The recipe: (1) `multiplayer/index.js` where `me.zone` / `me.w` are set (~line 125): while `ctx.fedprison.serving` and
+`ctx.state === "interior"`, `me.zone = "fedpr"`, `me.w = ["fedpr", 0, 0, 0]` (→ room `WTFEDPR`); (2) `together/rooms.js ›
+SHARED.fedprison = () => "pines"` + where it calls `peersIn(id, inst, zone)`, pass `"fedpr"` for the camp; (3) a two-client
+test like the other shared-room tests (grep `peersIn` / `publicRoom` in scripts/tests3d). No relay change. Then `sharedLife` can stay false (the NPCs stay each
+screen's own); the yard's lap + the count stay personal.
+
+**Left — slice 4 (schemes):** start from `ctx.fedprison.contacts()`. Ideas, each a GAMBLE with a sim (golden rule 5):
+Marty's "early" tip → finance's side pocket / an INSIDER TRADING risk (`ctx.finance`/`ctx.stocks` — read their FEATURES
+entries); Yossel's papers → robbery's big jobs (a cheaper / safer entry with a forgery charge risk); Sal's books →
+laundering hot money at a better rate than Velvel's 60 % (with a growing RACKETEERING risk); Hershy's manifest → ci/trade's
+customs (coordinate). A two-player job planned in the yard → partners (needs slice 3). Plotted inside as a ✋ row on
+the inmate ("🤫 Plan something"), paid off OUTSIDE through the feature that exists; never coins handed over.

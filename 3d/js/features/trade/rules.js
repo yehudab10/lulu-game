@@ -12,7 +12,7 @@ export const unitPrice = (base, g, depth, mul = 1, floor = 0) => { const f = Mat
 export const floorOf = (J, good, rate = 0, cap = 1) => (good ? Math.round((good.buy || 0) * cap * (1 + rate) + (J && J.kg || 0) * (good.kg || 0)) : 0);
 /** What the wholesaler asks for the NEXT carton today: his price climbs as she clears his stock (supply). */
 //   It climbs toward `cap` × his first price (the dearest the next carton gets — his cousin's warehouse always has more), so
-//   the jobber's floor (JOBBER.mul × his first price, above cap + duty) always clears it: the next carton never loses.
+//   the jobber's floor (his dearest + the duty + JOBBER.kg a kilo) always clears it: the next carton never loses.
 export const buyPrice = (good, g, cap = 1.05) => Math.max(1, Math.round(good.buy * (1 + (cap - 1) * (1 - Math.exp(-Math.max(0, g) / Math.max(0.1, good.supply))))));
 /** The check-in fee for her k-th trade bag on a leg (k = 0 for the first): each one a little dearer than the one before
  *  (fee + step·k — a gentle slope, never a wall: more bags never make less). */
