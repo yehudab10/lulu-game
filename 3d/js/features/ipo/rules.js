@@ -59,23 +59,26 @@ export function results(L, Mrep) {
 /** The shared fair tape for a player listing (stage 1's walk, its own seed): a ratio, 1 at the listing's moment. */
 const tapeRow = t => ({ t: "P:" + t, p0: 1000, beta: 0.8, vol: 0.3 });
 export function tapeRatio(t, at, T) { const row = tapeRow(t); return SR.priceAt(row, T, []) / SR.priceAt(row, at, []); }
-/** Everyone's order flow at T (coins net bought, fading with half-life IMPACT.half) → a price multiplier, squashed. */
-export function flowX(L, T) { return SR.pressure({ x: L.fx || 0, at: L.fat || T }, T); }
-export function flowMult(x) { const m = x >= 0 ? SR.impact(x, IPO.depth) : 1 / SR.impact(-x, IPO.depth); return clamp(m, 1 - IPO.flowCap, 1 + IPO.flowCap); }
+/** Everyone's order flow, kept on TWO sides (ci/stocks' trap: with one number a whale sells into his own climb): buys
+ *  push the ASK (the next buyer pays more), sells push the BID down (the next seller gets less); each fades (half-life
+ *  IMPACT.half). → { a, b } coins of pressure at T. */
+export function flowAt(L, T) { return { a: SR.pressure({ x: L.fa || 0, at: L.fat || T }, T), b: SR.pressure({ x: L.fb || 0, at: L.fbt || T }, T) }; }
+/** What the board shows: the middle of the two sides, squashed into ±flowCap. */
+export function flowMult(f, D = IPO.depth) { return clamp(Math.sqrt(SR.impact(f.a || 0, D) / SR.impact(f.b || 0, D)), 1 - IPO.flowCap, 1 + IPO.flowCap); }
+/** A listing's depth: half its float's value at the offering (a bigger company has more offers near the price), ≥ IPO.depth. */
+export const depthOf = L => Math.max(IPO.depth, Math.round(L.depth || 0));
 /** Fading jumps (a pump, a raised dividend): [{ at, pct, days }] → a multiplier at T. */
 export function fadeMult(evs, T) {
     let m = 1;
     for (const e of evs || []) { const age = (T - e.at) / DAY; if (age < 0 || age >= e.days) continue; m *= 1 + e.pct * (1 - age / e.days); }
     return m;
 }
-/** THE PRICE — one for every player: F × π × tape × flow × fading jumps (rules.js › quote). */
-export function quote(L, T) {
-    if (!L || !(L.F > 0)) return 0.05;
-    const p = L.F * L.pi * tapeRatio(L.t, L.at, T) * flowMult(flowX(L, T)) * fadeMult(L.fades, T);
-    return Math.max(0.05, r2(p));
-}
-/** An order against the float: stage 1's fill (fee + spread + depth) from the shared mid. */
-export function fillOrder(L, T, side, n) { return SR.fill("P:" + L.t, quote(L, T), side, n, 0, 0, IPO.depth); }
+/** The core price before the order flow: F × π × tape × fading jumps. */
+export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * fadeMult(L.fades, T)); }
+/** THE PRICE — one for every player: the core × the order flow's middle (rules.js › quote). */
+export function quote(L, T) { return Math.max(0.05, r2(core(L, T) * flowMult(flowAt(L, T), depthOf(L)))); }
+/** An order against the float: stage 1's fill (fee + spread + depth) from the core, continuing THAT side's pressure. */
+export function fillOrder(L, T, side, n) { const f = flowAt(L, T); return SR.fill("P:" + L.t, core(L, T), side, n, side === "buy" ? f.a : f.b, 0, depthOf(L)); }
 
 /** THE COMMISSION — heat fades 10 % a real day; each day it looks once: p = 1 − e^(−heat/k), seeded by ticker + day. */
 export const fadeHeat = (heat, days) => heat * Math.pow(IPO.heat.fade, Math.max(0, days));

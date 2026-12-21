@@ -211,7 +211,7 @@ export function createStocks(q, opts = {}) {
   function pub(r, L, now) {
     const b = biz(r) || {};
     return { t: r.t, kind: r.kind, o: (opts.nameOf && opts.nameOf(r.owner)) || "", name: b.name || "", price: P.quote(L, now), ipo: L.ipo,
-      F: L.F, state: L.state, at: L.at, wk: L.wk, float: IPO.shares - L.own - realHeld(r.t), own: L.own,
+      F: L.F, state: L.state, at: L.at, wk: L.wk, depth: P.depthOf(L), float: IPO.shares - L.own - realHeld(r.t), own: L.own,
       week: [6, 5, 4, 3, 2, 1, 0].map((d) => P.quote(L, now - d * DAY)) };
   }
   function board(now) {
@@ -230,7 +230,7 @@ export function createStocks(q, opts = {}) {
     const now = clock(), on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/stocks/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
-    if (method === "GET" && path === "/stocks/config") return ok({ v: cfg.v, cfg: { kinds: [...KINDS], ipo: { shares: IPO.shares, window: IPO.window, minAge: IPO.minAge, sells: IPO.sells, fees: IPO.fees, uw: IPO.uw, bell: IPO.bell, lockup: IPO.lockup, depth: IPO.depth } } });
+    if (method === "GET" && path === "/stocks/config") return ok({ v: cfg.v, cfg: { kinds: [...KINDS], ipo: { shares: IPO.shares, window: IPO.window, minAge: IPO.minAge, sells: IPO.sells, fees: IPO.fees, uw: IPO.uw, bell: IPO.bell, lockup: IPO.lockup, depth: IPO.depth, depthFloat: IPO.depthFloat } } });
     if (method === "GET" && path === "/stocks/board") return ok({ list: board(now) });
     if (method === "GET" && path === "/stocks/mine") {
       const me = String(query.pid || "");
@@ -291,7 +291,7 @@ export function createStocks(q, opts = {}) {
       const L = { v: 2, f, own: IPO.shares - Math.round(f * IPO.shares), ipo: o.p, mult: o.mult, d: o.d, cook, cook0: cook, rumour: body.rumour === true ? 1 : 0,
         bar: Math.round(o.Mrep * o.d), Mlast: o.Mrep, Mreal: bk.M, F: Math.round(o.mult * o.Mrep / IPO.shares * 100) / 100, pi: o.d, bx: 1,
         gross: o.gross, esc: o.esc, rel: 0, wk: 0, streams: [], bellPaid: 0, at: now, hday: P.dayOf(now), heat, fraudAt: heat > 0 ? now : 0,
-        pumps: 0, fades: [], sells: [], soldCoins: 0, fx: 0, fat: now, state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
+        pumps: 0, fades: [], sells: [], soldCoins: 0, fa: 0, fat: now, fb: 0, fbt: now, depth: Math.max(IPO.depth, Math.round(IPO.depthFloat * Math.round(f * IPO.shares) * o.p)), state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
       kvSet("fund", kv("fund") + o.fund);
       const e = P.escrow(o.esc, o.mult, o.d, IPO.cook[cook], bk.M);           // a quarter at the bell, the rest as the shop pays
       L.streams.push(e.stream); L.bellPaid = e.now; L.rel = e.now; L.W = e.W; due(pid, e.now);
@@ -332,7 +332,7 @@ export function createStocks(q, opts = {}) {
       if (side === "sell" && (mineL ? L.own : h.n) < n) return no("shares");
       if (side === "buy" && IPO.shares - L.own - realHeld(r.t) < n) return no("float", { left: IPO.shares - L.own - realHeld(r.t) });
       const c = P.fillOrder(L, now, side, n);
-      L.fx = P.flowX(L, now) + (side === "buy" ? c.value : -c.value); L.fat = now;
+      { const f = P.flowAt(L, now); if (side === "buy") { L.fa = c.x; L.fat = now; } else { L.fb = c.x; L.fbt = now; } void f; }   // (c.x = that side's pressure after this order)
       if (!mineL && L.fades.some((e) => e.pump && now - e.at < IPO.pump.days * DAY) && q("SELECT 1 FROM stock_cust WHERE ref = ? AND pid = ?", r.ref, pid).length) {
         L.heat += IPO.heat.wash; L.wash = 1;                         // (a customer of hers trading during her rumour — the related-party check)
       }

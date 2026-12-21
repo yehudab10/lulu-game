@@ -79,13 +79,13 @@ const o1b = await post("/stocks/order", { ...O, t: "KUGELZ", side: "buy", n: 20,
 check("a REPLAYED order (the same id) answers the first answer and buys nothing twice", JSON.stringify(o1b) === JSON.stringify(o1) && (await get("/stocks/mine", { pid: O.pid })).rows[0].n === 20);
 check("the float runs dry (300 shares out there): 400 more → no, and how many are left", (await post("/stocks/order", { ...X, t: "KUGELZ", side: "buy", n: 400 })).why === "float");
 const p1 = (await get("/stocks/board")).list[0].price;
-const big = await post("/stocks/order", { ...X, t: "KUGELZ", side: "buy", n: 200 });
+const big = await post("/stocks/order", { ...X, t: "KUGELZ", side: "buy", n: 250 });
 const p2 = (await get("/stocks/board")).list[0].price;
-check(`size walks the price for EVERYONE (a 200-share order: ${p1} → ${p2}; avg ${big.price})`, big.ok && p2 > p1 && big.price > o1.price);
+check(`size walks the price for EVERYONE (a 250-share order: ${p1} → ${p2}; avg ${big.price})`, big.ok && p2 > p1 && big.price > o1.price);
 now += 3 * 3600000;
 const p3 = (await get("/stocks/board")).list[0].price;
 check(`…and the flow fades (three hours later ${p3})`, p3 < p2);
-const back = await post("/stocks/order", { ...X, t: "KUGELZ", side: "sell", n: 200 });
+const back = await post("/stocks/order", { ...X, t: "KUGELZ", side: "sell", n: 250 });
 check(`a whale's round trip loses (${big.paid} → ${back.paid})`, back.ok && back.paid < big.paid);
 check("can't sell more than held", (await post("/stocks/order", { ...O, t: "KUGELZ", side: "sell", n: 21 })).why === "shares");
 // dividends out of REAL sales
@@ -178,6 +178,14 @@ if (cs.owe > 0) { const t0 = TILL.get(C.pid) || 0, ct = sale("midwood:5:5", CUST
 // the shop gone → delisted, holders bought out
 { const dO2 = await dueOf(O); SHOPS.delete("lakewood:1:1"); S.settle("KUGELZ");
   check("her shop gone → delisted; every real holder bought out at the last price", (await dueOf(O)) > dO2 && !(await get("/stocks/board")).list.some((x) => x.t === "KUGELZ")); }
+// ci/stocks' trap: a whale buys the WHOLE float, the owner pumps (the tip), the whale sells into the climb → still a loss
+{ const Wo = await account("Wo"), Wh = await account("Whale"); SHOPS.set("midwood:8:8", { owner: Wo.pid, thumbs: 0, seized: 0, since: now - 60 * DAY, name: "" });
+  for (let d = 0; d < 28; d++) for (const c of CUST) S.onSale("midwood:8:8", Wo.pid, c.pid, 30, 18, now - d * DAY);
+  await post("/stocks/list", { ...Wo, t: "WHALEY", ref: "midwood:8:8", f: 0.45 });
+  const a = await post("/stocks/order", { ...Wh, t: "WHALEY", side: "buy", n: 450 });
+  await post("/stocks/move", { ...Wo, t: "WHALEY", m: "pump" });
+  const z = await post("/stocks/order", { ...Wh, t: "WHALEY", side: "sell", n: 450 });
+  check(`the whale + a tip: the whole float bought (${a.paid}), the owner's rumour, sold into it (${z.paid}) — a loss`, a.ok && z.ok && z.paid < a.paid, JSON.stringify([a, z])); }
 // rate limit (a flood of orders)
 { const S2 = createStocks(q, { clock: () => now, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p), ...links });
   await S2.handle("/stocks/order", "POST", { ...X, t: "WASHER", side: "buy", n: 1 }, "9.9.9.9");

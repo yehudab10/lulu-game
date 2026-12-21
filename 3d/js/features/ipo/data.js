@@ -26,7 +26,7 @@ export const IPO = {
                                   //   pay as the shop pays them — so taking the money and walking away is never ahead
     lockup: 28 * DAY,             // her own shares: not one sold for four weeks
     cook: [1, 1.3, 1.6],          // the friendly auditor's "some of next month is basically this month"
-    depth: 800,                   // a player's shop is a thin company: coins of shares near the price
+    depth: 800, depthFloat: 0.5,  // coins of shares near the price: half the float's value at the offering, ≥ 800 (a thin company)
     flowCap: 0.25,                // everyone's order flow moves the shared price at most ±25 % (then it fades)
     pump: { pct: 0.06, days: 2 }, // a rumour after listing: +6 %, gone in two days
     divMove: { pct: 0.02, days: 7, min: 10 },        // a raised dividend: +2 %, fading over a week
