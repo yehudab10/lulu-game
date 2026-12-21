@@ -2,10 +2,10 @@
 // Plan + the API contract: 3d/docs/next/ci-stocks.md. Play money of made-up companies of THIS game only — no real company,
 // exchange, index, ticker or price (every ticker is 6 letters: no real US listing has one), never real investment advice.
 //
-// THE SWITCH: `?stocks=1` turns it on for a page, `?stocks=0` off; a test page (?test) follows `&enable=…stocks…`.
+// THE SWITCH (ON since 2026-12-21, stage 1: the sim + the played test green): `?stocks=1` turns it on for a page, `?stocks=0` off; a test page (?test) follows `&enable=…stocks…`.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]stocks=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bstocks\b/.test(Q);
@@ -25,7 +25,10 @@ export const LIST = [
       what: "Owns a little of everything. Nobody's sure what. Including them." },
     { t: "ASFALT", co: "paving", name: "Feldstein Paving & Sons", short: "Feldstein Paving", mark: "🚧", color: "#F57C00", sector: "builders", p0: 17, beta: 1.0, vol: 0.26,
       what: "Every pothole in Midwood is a business plan." },
-    { t: "KUMQAT", co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.30,
+    { t: "KUMQAT", co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.22,
+      // 🎤 the keynote (features/campus/keynote.js: a show every 2 h of the shared clock, 9 min long): at each show's bow the
+      // price jumps — up or down, nobody knows which (a seeded walk by show number: a fair coin, part of the SHARED tape)
+      key: { every: 7200000, at: 540000, sig: 0.006 },
       what: "The phone with the fruit on it. The keynote is in the dome." },
     { t: "MAHALL", co: null, name: "Glatt Mahal", short: "Glatt Mahal", mark: "🛒", color: "#2E7D32", sector: "food", p0: 33, beta: 0.5, vol: 0.15,
       what: "The supermarket. Twelve kinds of herring. Eleven are out." },
@@ -46,8 +49,14 @@ export const HOURS = "0-5 9-17";
 
 /** 🪙 the house's take on every trade (golden rule 5: the market's recorded exception). */
 export const FEES = { rate: 0.01, min: 1, spread: 0.0075 };
-/** Limits, sized against an honest day (careers/data.js › CAREER_DAY = 500 a real day). */
-export const LIMITS = { perTicker: 400, total: 1500, buysDay: 800, tradesDay: 12, maxN: 50 };
+/** NO HARD LIMITS (golden rule 14 › No hard limits either, the owner 2026-12-21: "world limited naturally"). What limits her
+ *  is how a market WORKS: each ticker's DEPTH (coins of shares on offer near the price — a small made-up company is thin);
+ *  her own buying walks the price up against her (impact a × pressure / depth), past the float it climbs much faster
+ *  (b more per depth past it: "nobody's selling any more Kugel Air near this price today" — Mendy, with a worse price as the way
+ *  round), selling walks it down the same way; her pressure fades (half-life `half`); the spread widens on a wild day.
+ *  Golden rule 5 holds by ECONOMICS (stocksrules: no public strategy nets > 0 at any size; a whale's take is bounded). */
+export const DEPTH = { STICKR: 1500, NEBECH: 2500, SHTARK: 4000, ASFALT: 1200, KUMQAT: 6000, MAHALL: 2500, KUGAIR: 1200, TRAILZ: 600, SLICES: 1000 };
+export const IMPACT = { a: 0.02, b: 0.2, half: 3600000, wild: 10, wildMax: 3, chunks: 120 };
 /** move(): one jump ≤ move, a ticker's jumps a real day ≤ day, everything she did to a ticker squashed into ±total. */
 export const CAP = { move: 0.08, day: 0.15, total: 0.35, self: 0.015, fadeMax: 30 };
 /** The practice account (paper shares, no coins): what the broker hands her. */
@@ -68,4 +77,17 @@ export const BROKER = {
     ],
     notAdvice: "This is not advice. Nothing I say is advice. My wife says that too.",
     closed: { night: "Bell's at nine. Go home, sleep, the market'll still be confusing in the morning.", shabbos: "It's Shabbos. The market's closed, I'm closed, the phone is in a drawer.", yomtov: "Yom Tov! Closed. Go eat something.", sunday: "Closed today.", off: "The exchange isn't open yet." },
+};
+/** Mendy's opinions (seeded by the day: often wrong, and he says so). {s} = the company's short name. */
+export const OPINION = {
+    up: ["{s}? I like {s}. I have a feeling. I also had a feeling about my cholent and look what happened.", "{s} is going up. Probably. My brother-in-law says so, and he's wrong a lot, so — hm.", "{s}. Strong company. Strong coffee in the lobby too, which is not how you pick a stock, but here we are."],
+    down: ["{s}, I'm nervous. Something about the logo. I'm nervous about everything, honestly.", "{s} looks tired. I look tired too. Doesn't mean anything.", "I wouldn't touch {s} today. I wouldn't touch most things today. It's a Tuesday kind of feeling."],
+};
+/** What a no sounds like (buy / sell's `why`). */
+/** Past the float (a fill's `deep`): Mendy says so, and the worse price is the way round. {s} = the company. */
+export const DEEP = { buy: "Nobody's selling any more {s} near this price today. I can get you more — at a worse price. Every share costs more than the last.", sell: "Nobody's buying that much {s} today. I can sell it — every share for a little less than the last." };
+export const WHY = {
+    off: "The exchange isn't open yet.", closed: "Market's closed. I can take the order when the bell rings — tomorrow.", account: "You need an account first. Two minutes. One form. I have a pen.",
+    adult: "Real coins, real trades — not for everyone. A practice account is the same market with paper shares.", coins: "That's more than you have. I checked. Gently.",
+    shares: "You don't have that many to sell. I wish you did.", size: "Whole shares, please. I don't cut them. I'm a broker, not a deli.", ticker: "Never heard of it.", dina: "",
 };

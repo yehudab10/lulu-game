@@ -365,6 +365,7 @@ export function startMatkot() {
     const stand = toWorld(p.a.x, p.a.z, {}), look = toWorld(p.b.x, p.b.z, {});
     const ok = ctx.foot.script({
         hand: false,
+        tap: true,      // (a tap anywhere is her swing — foot's scriptTap; the ✋ stays up too)
         update(dt, P, FF) {
             if (!MK.on) return false;          // (the rally's over: let go of her where she stands)
             const o = FF.lulu.obj;

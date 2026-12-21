@@ -1,0 +1,159 @@
+// features/finance/rules.js — the PURE rules of 💹 finance (Node: scripts/tests3d/financerules.js). No ctx, no three.
+import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS } from "./data.js";
+
+/** A seeded 0–1 hash of a string (the same on every screen). */
+export function h01(s) {
+    let h = 2166136261 >>> 0;
+    s = String(s);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+    return (h >>> 0) / 4294967296;
+}
+/** A seeded RNG (mulberry32). */
+export function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+export const dayIndex = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000);
+
+const Q = { well: 2, okay: 1, bad: 0 }, QN = ["bad", "okay", "well"];
+/** THE ORDER TICKET: how well WHAT × HOW MUCH suits this client → "well" | "okay" | "bad" (the worse of the two; asking the
+ *  question that tells her what they NEED lifts an "okay" ticket to well only if both halves are at least okay — no: it
+ *  never changes the fit, it just tells her). */
+export function ticketQ(client, what, size) {
+    const c = typeof client === "string" ? CLIENTS.find(x => x.id === client) : client;
+    if (!c || !WHAT[what] || !SIZE[size]) return "bad";
+    const a = Q[c.fit.what[what]] | 0, b = Q[c.fit.size[size]] | 0;
+    return QN[Math.min(a, b)];
+}
+/** The best ticket for a client (tests + the examiner's own line). */
+export function bestTicket(client) {
+    const c = typeof client === "string" ? CLIENTS.find(x => x.id === client) : client;
+    for (const w of Object.keys(WHAT)) for (const s of Object.keys(SIZE)) if (ticketQ(c, w, s) === "well") return { what: w, size: s };
+    return null;
+}
+/** A ticket for a forced pick ("well" | "okay" | "bad") — tests. */
+export function ticketFor(client, q) {
+    const c = typeof client === "string" ? CLIENTS.find(x => x.id === client) : client;
+    for (const w of Object.keys(WHAT)) for (const s of Object.keys(SIZE)) if (ticketQ(c, w, s) === q) return { what: w, size: s };
+    return null;
+}
+/** Which client sits down for a call (the broker's calls are the clients: `call.id` = the client's id). */
+export const clientOf = id => CLIENTS.find(c => c.id === id) || null;
+
+/** The save (lulu3dSave.finance), cleaned: a broken key = blank. */
+export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [], fund: blankFund() }; }
+export function blankFund() { return { aum: FUND.aum, nav0: FUND.nav, hi: FUND.nav, w: {}, base: {}, q: "", inv: 0, out: 0 }; }
+export function clean(s) {
+    const b = blank();
+    if (!s || typeof s !== "object") return b;
+    const out = b;
+    if (s.tries && typeof s.tries === "object") for (const [k, v] of Object.entries(s.tries)) if (typeof v === "string" && v.length < 20) out.tries[k] = v;
+    if (s.n && typeof s.n === "object") for (const [k, v] of Object.entries(s.n)) if (Number.isFinite(v)) out.n[k] = Math.max(0, Math.min(1e9, Math.floor(v)));
+    if (Array.isArray(s.tickets)) out.tickets = s.tickets.filter(t => t && typeof t === "object" && typeof t.c === "string").slice(-20)
+        .map(t => ({ c: t.c.slice(0, 20), w: String(t.w || "").slice(0, 10), s: String(t.s || "").slice(0, 10), q: QN.includes(t.q) ? t.q : "bad", at: Number(t.at) || 0 }));
+    if (Array.isArray(s.calls)) out.calls = s.calls.filter(c => c && typeof c === "object" && typeof c.co === "string" && typeof c.t === "string").slice(-12)
+        .map(c => ({ co: c.co.slice(0, 20), t: c.t.slice(0, 8), r: ["buy", "hold", "sell"].includes(c.r) ? c.r : "hold", p: Number(c.p) || 0, d: Number(c.d) | 0, at: Number(c.at) || 0, done: !!c.done, right: !!c.right }));
+    if (s.fund && typeof s.fund === "object") {
+        const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0 };
+        for (const k of Object.keys(f.w || {}).slice(0, 12)) if (Number.isFinite(f.w[k]) && Number.isFinite((f.base || {})[k]) && f.base[k] > 0) { out.fund.w[k.slice(0, 8)] = Math.max(0, Math.min(1, f.w[k])); out.fund.base[k.slice(0, 8)] = f.base[k]; }
+    }
+    return out;
+}
+
+// ── THE TRADER: a shift's own wiggle around the real quote (seeded: a reload never re-rolls; never the future tape) ──
+/** The price at tick k of an order's little tape: base × (1 + swing × a smooth seeded wander). */
+export function wiggle(base, seed, k) {
+    const R = rng(seed >>> 0);
+    let x = 0, v = 0;
+    for (let i = 0; i <= k; i++) { v = v * 0.78 + (R() - 0.5) * 0.9; x = Math.max(-1, Math.min(1, x + v * 0.28)); }
+    return Math.round(base * (1 + TAPE.swing * x) * 100) / 100;
+}
+/** How a shout at `price` did for an order { side, limit }: inside the limit by ≥ `best` of the swing = well, inside = okay,
+ *  the wrong side of the limit = bad. */
+export function shoutQ(side, limit, price, base) {
+    const room = base * TAPE.swing * TAPE.best;
+    if (side === "buy") return price > limit ? "bad" : limit - price >= room ? "well" : "okay";
+    return price < limit ? "bad" : price - limit >= room ? "well" : "okay";
+}
+/** Does the order's little tape reach a well price at all (tests / the desk never calls an order that can't fill)? */
+export function fillable(side, limit, base, seed, ticks) {
+    for (let k = 0; k < ticks; k++) if (shoutQ(side, limit, wiggle(base, seed, k), base) === "well") return k;
+    return -1;
+}
+
+// ── THE ANALYST: what the books honestly say → BUY / HOLD / SELL; the tape judges the call later ──
+/** The books' score: the margin, the trend over the history, the reputation. */
+export function bookScore(b, hist) {
+    if (!b) return 0;
+    const inc = Math.max(1, b.income || 0), margin = ((b.income || 0) - (b.costs || 0)) / inc;
+    let trend = 0;
+    if (Array.isArray(hist) && hist.length >= 2) { const a = hist[0], z = hist[hist.length - 1]; const ai = Math.max(1, a.income || 0); trend = ((z.income || 0) - (a.income || 0)) / ai; }
+    const rep = ((b.rep == null ? 50 : b.rep) - 50) / 50;
+    return margin * 4 + trend * 3 + rep * 0.5;
+}
+export function fairRating(b, hist) { const sc = bookScore(b, hist); return sc >= RATE.buy ? "buy" : sc <= RATE.sell ? "sell" : "hold"; }
+const ORD = { sell: 0, hold: 1, buy: 2 };
+/** Her rating vs the books' → well (the same) / okay (one step off) / bad (opposite). */
+export function rateQ(mine, fair) { const d = Math.abs((ORD[mine] | 0) - (ORD[fair] | 0)); return d === 0 ? "well" : d === 1 ? "okay" : "bad"; }
+/** The tape's verdict on a call made at price p0, now p1. */
+export function judge(r, p0, p1) {
+    if (!(p0 > 0) || !(p1 > 0)) return false;
+    const ch = p1 / p0 - 1;
+    return r === "buy" ? ch >= RATE.move : r === "sell" ? ch <= -RATE.move : Math.abs(ch) <= RATE.hold;
+}
+
+// ── THE FUND: its NAV follows the real tape of what it holds (weights × price / the price when she set them) ──
+export function navOf(f, quote) {
+    const ks = Object.keys(f.w || {});
+    if (!ks.length) return Math.round(f.nav0 * 100) / 100;
+    let sum = 0, wt = 0;
+    for (const k of ks) { const p = quote(k), b = f.base[k]; if (!(p > 0) || !(b > 0)) continue; sum += f.w[k] * p / b; wt += f.w[k]; }
+    return Math.round(f.nav0 * (wt > 0 ? sum / wt : 1) * 100) / 100;
+}
+/** Set new weights: the NAV so far becomes the new base (nothing is lost or made by re-weighting). */
+export function setWeights(f, w, quote) {
+    f.nav0 = navOf(f, quote); f.w = {}; f.base = {};
+    for (const [k, v] of Object.entries(w)) { const p = quote(k); if (p > 0 && v > 0) { f.w[k] = v; f.base[k] = p; } }
+    f.hi = Math.max(f.hi || f.nav0, f.nav0);
+    return f;
+}
+/** Is an investor asking for their money back (the NAV well under its high mark)? */
+export const wantsOut = (f, nav) => nav < (f.hi || nav) * FUND.redeem;
+/** The quarter's key (one letter a quarter): `quarter` real days from the epoch. */
+export const quarterOf = ms => `q${Math.floor(dayIndex(ms) / FUND.quarter)}`;
+
+// ── THE REGULATOR: a case = an NPC's pattern hidden in a tape of four lines (seeded by the call) ──
+const PAT_KEYS = ["insider", "pump", "churn", "front", "clean"];
+const NAMES_ON_TAPE = ["M. Levy", "R. Adler", "S. Mandel", "D. Klein", "B. Weiss", "T. Gross", "E. Feld"];
+/** → { pattern, t, short, suspect, rows: [{ who, time, side, n, price, note }], k (the funny line's index, -1 for clean) } */
+export function buildCase(seed, list) {
+    const R = rng(seed >>> 0), L = list && list.length ? list : [{ t: "ASFALT", short: "Feldstein Paving", price: 17 }];
+    const x = L[Math.floor(R() * L.length)], pattern = PAT_KEYS[Math.floor(R() * PAT_KEYS.length)];
+    const sus = SUSPECTS[Math.floor(R() * SUSPECTS.length)];
+    const times = ["9:41", "10:05", "11:12", "13:30", "14:48", "15:55"];
+    const rows = [];
+    for (let i = 0; i < 4; i++) {
+        const who = NAMES_ON_TAPE[Math.floor(R() * NAMES_ON_TAPE.length)];
+        rows.push({ who, time: times[Math.floor(R() * times.length)], side: R() < 0.5 ? "BUY" : "SELL", n: 10 * (1 + Math.floor(R() * 20)), price: Math.round(x.price * (0.99 + R() * 0.02) * 100) / 100, note: "" });
+    }
+    let k = -1;
+    if (pattern !== "clean") {
+        k = Math.floor(R() * 4);
+        const r = rows[k];
+        r.who = sus.name.split(",")[0].replace(/'.*?'\s*/, "");
+        if (pattern === "insider") { r.side = "BUY"; r.n = 2000; r.time = "the day before"; r.note = "big"; }
+        if (pattern === "pump") { r.side = "SELL"; r.n = 1500; r.time = "9:40"; r.note = "after the post"; }
+        if (pattern === "churn") { r.side = "BUY/SELL ×9"; r.n = 50; r.time = "all week"; r.note = "one client"; }
+        if (pattern === "front") { r.side = "BUY"; r.n = 800; r.time = "11:12"; r.note = "3 min before"; }
+    }
+    return { pattern, t: x.t, short: x.short || x.t, suspect: sus.id, rows, k };
+}
+/** Her pick on the tape (a line's index, or -1 = "nothing here") → q. */
+export function findQ(c, pick) { if (c.k < 0) return pick < 0 ? "well" : "bad"; return pick === c.k ? "well" : pick < 0 ? "bad" : "bad"; }
+/** The knock (0 subpoena · 1 warning · 2 wrong door): a real case → 0 well / 1 okay / 2 bad; a clean one → 0 well (just checking) / 1 bad / 2 okay. */
+export function knockQ(c, i) { if (c.k < 0) return ["well", "bad", "okay"][i] || "bad"; return ["well", "okay", "bad"][i] || "bad"; }
+/** The worse of two. */
+export function worse(a, b) { const o = { bad: 0, okay: 1, well: 2 }; return (o[a] | 0) <= (o[b] | 0) ? a : b; }

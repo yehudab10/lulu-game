@@ -12,8 +12,17 @@
 //          manhattan:claim { id, owner }.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
-import { ctx, on, emit } from "../../core/ctx.js";
-import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, TOLL, GRID, LOTS, KERBS } from "./data.js";
+import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { LAP } from "../../world.js";
+import { holyNow } from "../storefronts/hours.js";
+import { L as COACH_LINES } from "../coach/data.js";
+import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, MOUTH, TOLL, GRID, LOTS, KERBS, L } from "./data.js";
+import { tickMouths, reserveMouths, mouthAt, MOUTH_STATE, copyNear } from "./mouth.js";
+import { tickToll, TOLLS } from "./toll.js";
+import { tickSwap, SWAP } from "./swap.js";
+import * as TL from "../town/towns/manhattan-lines.js";
+import "./models.js";
+import { buildInside } from "./inside.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 const inApp = () => !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -23,6 +32,45 @@ export const manhattanOn = () => manhattanSwitch() && !dina();
 const toWorld = (x, z) => ({ x: ORIGIN.x + x, z: ORIGIN.z + z });
 const toLocal = (x, z) => ({ x: x - ORIGIN.x, z: z - ORIGIN.z });
 const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && (ctx.town.def.id === TOWN || (ctx.town.def.base && ctx.town.def.base.id === TOWN)));
+
+const shut = () => (TOLLS.force.shut != null ? !!TOLLS.force.shut : holyNow());
+
+// ── boot: the trees kept off both mouths, the highway's boards, the coach driver's line ──
+on("boot", () => {
+    if (!manhattanSwitch()) return;
+    const w = ctx.world;
+    if (w && w.reserve) reserveMouths(w);
+    if (w && w.addSign) for (const id of ["a", "b"]) for (const [s0, d, kind] of MOUTH.boards[id]) for (let n = -2; n < 26; n++) {
+        const lines = kind === "half" ? ["DEAD BATTERY TUNNEL", "MANHATTAN · TOLL " + TOLL.price, "½ MI"] : kind === "next" ? ["DEAD BATTERY TUNNEL ↗", "MANHATTAN", "NEXT RIGHT · TOLL " + TOLL.price]
+            : id === "a" ? ["↖ DEAD BATTERY TUNNEL", "MANHATTAN · NEXT LEFT"] : ["↖ HOLLANDAISE TUNNEL", "MANHATTAN · TOLL " + TOLL.price];
+        w.addSign({ s: n * LAP + s0, d, lines, bg: "#1B5E20", fg: "#FFFFFF", w: 5.6, h: 2.6 });
+    }
+    if (COACH_LINES && Array.isArray(COACH_LINES.ride) && !COACH_LINES.ride.includes(L.coachLine)) COACH_LINES.ride.push(L.coachLine);
+});
+// ── 📍 the Map ──
+let pinned = false;
+hook("hud", () => {
+    if (pinned || !manhattanSwitch() || !ctx.pins || !ctx.pins.add) return;
+    pinned = true;
+    try {
+        ctx.pins.add({ id: ADDR, name: "Dead Battery Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.a.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} in, free out` });
+        ctx.pins.add({ id: MOUTHS.b.addr, name: "Hollandaise Tunnel", icon: "🌆", cat: "shops", lap: MOUTHS.b.lap, d: MOUTH.road.d, group: "highway", sub: `to Manhattan · toll ${TOLL.price} in, free out` });
+    } catch (e) { /* the registry's own rules */ }
+});
+// ── every frame: the mouths near her, the toll, Manhattan built ahead while she comes up to a tube, the swap ──
+const RUN = { err: null, ahead: false };
+hook("hud", dt => {
+    if (!manhattanSwitch()) return;
+    try {
+        const copies = tickMouths(manhattanOn);
+        tickToll(dt || 1 / 60, copies, shut);
+        // (from the plaza on, the far side builds a few ms a frame — done long before the swap point)
+        const car = ctx.car, at = car && !(ctx.town && ctx.town.active) ? mouthAt(car.s) : null;
+        RUN.ahead = !!(at && at.u > MOUTH.plaza.u0 - 30 && manhattanOn());
+        if (RUN.ahead && ctx.town && ctx.town.prebuildFar && ctx.town.prebuildFar(TOWN, 4) && !R.inside) prepInside();
+        tickSwap(manhattanOn, () => !!(ctx.town && ctx.town.far && ctx.town.far() && ctx.town.far().ready));
+    } catch (e) { if (!RUN.err) { RUN.err = String((e && e.stack) || e).slice(0, 400); console.error("[manhattan]", e); } }
+});
 
 // ── the lots: first come, first served; the reserved block (Times Square, later) refuses everyone ──
 const CLAIMS = {};
@@ -44,15 +92,24 @@ const kerbs = () => KERBS.map(k => Object.assign({}, k, { world: () => toWorld(k
 
 // ── root(): a group at Manhattan's origin while she's there (town-local metres); B's buildings go in it ──
 const R = { root: null };
+/** Our own pieces in Manhattan (the tubes, the hoardings…), built OFF the scene ahead of her (with the town, compiled
+ *  against the game scene by core/warm.js) — put up the moment she's in. */
+function prepInside() {
+    if (!R.root) { R.root = new THREE.Group(); R.root.name = "ManhattanLots"; R.root.position.set(ORIGIN.x, 0, ORIGIN.z); }
+    if (!R.inside) { try { R.inside = buildInside(R.root, id => !!CLAIMS[id]); } catch (err) { console.error("[manhattan] inside", err); } }
+    if (ctx.scene && !R.root.parent) R.root.userData.warmIn = ctx.scene;
+}
 on("town:enter", e => {
     if (!e || e.town !== TOWN || !ctx.scene) return;
-    if (!R.root) { R.root = new THREE.Group(); R.root.name = "ManhattanLots"; R.root.position.set(ORIGIN.x, 0, ORIGIN.z); }
+    prepInside();
     ctx.scene.add(R.root);
+    if (R.inside) R.inside.collide();
     emit("manhattan:built", { root: R.root, origin: Object.assign({}, ORIGIN) });
 });
 on("town:leave", e => {
     if (!e || e.town !== TOWN || !R.root) return;
     emit("manhattan:gone", {});
+    if (R.inside) { R.inside.dispose(); R.inside = null; }
     if (R.root.parent) R.root.parent.remove(R.root);
     R.root.clear();
 });
@@ -72,5 +129,18 @@ ctx.manhattan = {
     /** The group at Manhattan's origin while she's there (null when she isn't): add your meshes in town-local metres. */
     root: () => (here() ? R.root : null),
     toWorld, toLocal,
-    debug: { SWITCH, CLAIMS, R },
+    debug: { SWITCH, CLAIMS, R, LOTS, RUN, TOLLS, SWAP, MOUTH_STATE, copyNear, mouthAt,
+        /** Tests / QA: put her in Manhattan now — `where`: "a" (deep in the Dead Battery Tunnel, heading north) | "gelt" |
+         *  { x, z, h } local. Builds it ahead in slices first (as the tunnel will). → true once she's there. */
+        async go(where = "a", speed = 0) {
+            const T = ctx.town;
+            if (!T || !T.prebuildFar) return false;
+            await T.load(TOWN);
+            for (let n = 0; n < 2000 && !T.prebuildFar(TOWN, 8); n++) await new Promise(r => requestAnimationFrame(r));
+            const A = GRID.tunnels.a, at = where === "a" ? { x: A.c - 1.75, z: A.swap, h: 0 } : where === "gelt" ? { x: -150, z: GRID.ew["Gelt St"] - 1.75, h: Math.PI / 2 } : where;
+            if (T.active) T.leave("warp");
+            const w = toWorld(at.x, at.z);
+            return T.enter({ town: TOWN, at: { x: w.x, z: w.z, h: at.h || 0 }, speed });
+        },
+    },
 };
