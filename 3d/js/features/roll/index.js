@@ -33,6 +33,7 @@ const R = {
     dodge: null,               // { car, hit } — a move started with that car on its way
     landV: 0, landSpeed: 0, armed: false, stumbleT: 0, tumbling: false,
     chainT: 0, coolT: 0,
+    aim: null,                 // { dx, dz } — someone else's pick of where an idle-stick roll goes (underworld: away from a pickpocket's reach)
     cover: null,               // the cover a HIDE roll would use now: { x, z, r, px, pz } (px/pz: the spot behind it)
     hiding: null,              // a HIDE roll under way: { c, seenX, seenZ }
     hide: null,                // hidden: { c, x, z, seenX, seenZ, t }
@@ -124,6 +125,7 @@ const chaser = F => (F.chase && !F.chase.giveUp && F.chase.p) ? F.chase : null;
 const DETECT = {
     copLunge: F => !!(F.chase && !F.chase.giveUp && (F.chase.lg === 1 || F.chase.lg === 2)),
     carThreat: F => !!(R.threat = carThreat(F)),
+    thiefReach: () => !!R.aim,
     hardLanding,
     cover: F => {
         const ch = chaser(F);
@@ -232,6 +234,8 @@ function begin(kind, F, idle) {
         const side = (-(F.pos.x - car.x) * _cv.uz + (F.pos.z - car.z) * _cv.ux) >= 0 ? 1 : -1;
         out = Object.assign(out || {}, { dx: -_cv.uz * side, dz: _cv.ux * side });
     }
+    // 🫳 a pickpocket's reach (ci/thieves): the stick left alone rolls her AWAY from his hand
+    if (R.aim && idle && !(out && out.dx != null)) out = Object.assign(out || {}, { dx: R.aim.dx, dz: R.aim.dz });
     return out;
 }
 /** The car she rolled from: has it gone by (its middle past her, close beside her) without knocking her down? */
@@ -320,6 +324,8 @@ ctx.roll = {
     get use() { return R.use; },
     get word() { return R.word; },
     begin, step, finish, hidden,
+    /** ci/thieves: aim an idle-stick roll ({ dx, dz } unit, or null) — the pickpocket's reach lights DODGE and rolls her AWAY. */
+    get aim() { return R.aim; }, set aim(v) { R.aim = v && Number.isFinite(v.dx) && Number.isFinite(v.dz) ? { dx: v.dx, dz: v.dz } : null; },
     /** Where the cop on her tail thinks she was (he searches there while she's hidden). */
     get seen() { return R.hide ? { x: R.hide.seenX, z: R.hide.seenZ } : null; },
     get searchFor() { return TUNE.hide.search; },

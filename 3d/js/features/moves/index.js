@@ -50,6 +50,7 @@ ctx.moves = {
     airBotched,            // play's touchdown asks: landing now would botch a flip / roll?
     footMove,              // start the on-foot move now (roll / slide / vault) → bool
     footPending,           // a roll pressed in the air, waiting to land (features/roll's TUMBLE)
+    footInfo,              // { on, kind, n, … } — the move under way (ci/thieves: the pickpocket's window sees a roll start)
     list: MOVES,
     stars: id => (MOVE[id] ? starsOf(MOVE[id]) : 0),
     save: S,

@@ -27,11 +27,15 @@ export const TAKES = {
     permit: { pay: 40, heat: 0.05, lever: {} },
 };
 /** Heat cools a little each played day (the town forgets slowly); a take adds its own. Capped at 0.9. */
-export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1 };
+export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1,
+    trail: 0.1 };          // (ci/limits, golden rule 14 › More never makes less: each played day the audit DOESN'T find it, this share of
+                           //  the ledger goes cold — spent, mixed in, forgotten. A scandal claws back what's still traceable, never
+                           //  everything she ever took: the gamble is real and growing, never a sure wipe-out of what she made.)
 /** (ci/limits, golden rule 14 › No hard limits either — was: Mendel once a real day, then gone from the desk.) He's back
  *  as often as she calls him; the n-th take of the same real day (n from 0) heats × (1 + REPEAT.heat × n) — "twice in one
- *  day, people TALK". Pure; the sim (simulateDays) proves a grinder's many-a-day keeps LESS than one-a-day's. */
-export const REPEAT = { heat: 1 };
+ *  day, people TALK" (he says so). A worse and worse GAMBLE she can see — never a sure loss: the sim (simulateDays) shows a
+ *  second take a day still keeps something, and the clawback reaches only the traceable part (HEAT.trail). */
+export const REPEAT = { heat: 0.25 };
 /** The NPC candidates cheat too, sometimes: one per term at most, seeded by town + term. */
 export const NPC_CHEAT = 0.5;
 
@@ -68,6 +72,8 @@ export function take(heat, kind, n = 0) {
     if (!T) return { heat, pay: 0 };
     return { heat: Math.min(HEAT.cap, (heat || 0) + T.heat * (1 + (heat || 0) * 2) * (1 + REPEAT.heat * Math.max(0, n | 0))), pay: T.pay };      // (each take hotter than the last; a repeat today hotter still)
 }
+/** The traceable ledger after a played day the audit didn't find it (HEAT.trail of it goes cold). */
+export const cold = pot => Math.floor((pot || 0) * (1 - HEAT.trail));
 /** A played day passes: found out with chance `heat` (roll in 0–1) → { found, heat }. */
 export function day(heat, roll) {
     if ((heat || 0) > 0 && roll < heat) return { found: true, heat: 0 };
@@ -88,7 +94,7 @@ export function simulate(days, greed, rng) {
         if (rng() < greed) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k); heat = r.heat; taken += r.pay; pot += r.pay; }
         const d = day(heat, rng());
         heat = d.heat;
-        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; }
+        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
     }
     return { taken, clawed, net: taken - clawed, scandals, out };
 }
@@ -99,7 +105,7 @@ export function simulateDays(days, perDay, rng) {
         for (let n = 0; n < perDay; n++) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k, n); heat = r.heat; taken += r.pay; pot += r.pay; }
         const d = day(heat, rng());
         heat = d.heat;
-        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; }
+        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
     }
     return { taken, clawed, net: taken - clawed, scandals, out };
 }
