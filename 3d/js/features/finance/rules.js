@@ -61,6 +61,11 @@ export function clean(s) {
     if (Number.isFinite(s.ban)) out.ban = s.ban | 0;
     if (s.fl && typeof s.fl === "object") { out.fl = {}; for (const k of ["licence", "audition", "reg"]) if (Array.isArray(s.fl[k])) out.fl[k] = s.fl[k].filter(Number.isFinite).slice(-4); }
     if (s.pend && typeof s.pend === "object" && typeof s.pend.t === "string" && Number.isFinite(s.pend.pct)) out.pend = { t: s.pend.t.slice(0, 8), pct: Math.max(-0.08, Math.min(0.08, s.pend.pct)), why: String(s.pend.why || "").slice(0, 60), d: s.pend.d | 0 };
+    if (s.cm && typeof s.cm === "object") {   // (the Commission's cases for ci/ipo: page one + listing bans)
+        out.cm = { bans: {}, page: null };
+        if (s.cm.page && Number.isFinite(s.cm.page.at)) out.cm.page = { at: s.cm.page.at | 0, text: String(s.cm.page.text || "").slice(0, 160) };
+        for (const [k, v] of Object.entries(s.cm.bans || {}).slice(0, 12)) if (v && Number.isFinite(v.until)) out.cm.bans[k.slice(0, 8)] = { until: v.until | 0, line: String(v.line || "").slice(0, 120) };
+    }
     if (s.ponzi && typeof s.ponzi === "object" && Number.isFinite(s.ponzi.n)) out.ponzi = { n: Math.max(0, Math.min(99, s.ponzi.n | 0)), took: Math.max(0, Number(s.ponzi.took) || 0), at: Number(s.ponzi.at) || 0 };
     if (s.fund && typeof s.fund === "object") {
         const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);

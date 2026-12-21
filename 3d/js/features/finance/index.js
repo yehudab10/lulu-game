@@ -27,6 +27,7 @@ import { TR } from "./trader.js";
 import { BK, serve } from "./broker.js";
 import { buildDesk, setAt, STG } from "./stage.js";
 import { ensureModels } from "../../models.js";
+import { CM, CHARGES, file as cmFile, openCase, banned as cmBanned, hasFilings, window_ as filingWindow } from "./commission.js";
 
 // ── the switch ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -115,10 +116,13 @@ async function desk(rt) {
     for (let n = 0; n < 8; n++) {
         const rows = [];
         if (careersOn()) for (const j of JOBS) if (SWITCH[j.sw] && CSWITCH[j.sw] && here.includes(j.r.id)) rows.push(jobRow(j));
+        // 📜 THE FILING WINDOW (ctx.finance.commission.file — ci/ipo's listings): at Gittel's desk (or the bank stand-in)
+        const atReg = !wallstLive() || (rt.data.finAt && rt.data.finAt.key === "regulator");
+        if (atReg && hasFilings()) rows.push({ label: "📜 The filing window", run: r2 => filingWindow(r2) });
         rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, L.chat[(SAVE.n.chat = ((SAVE.n.chat | 0) + 1)) % L.chat.length], o); saveSoon(); return true; } });
         const held = JOBS.find(j => CS().roles[j.r.id]);
         const greet = held ? L.greetBroker(rankName(held.r.id, CS().roles[held.r.id])) : L.greet;
-        const i = F.force.desk != null ? F.force.desk : await rt.choose(who, greet, rows.map(r => r.label).concat(["Not now"]), o);
+        const i = F.force.desk != null ? (typeof F.force.desk === "string" ? rows.findIndex(r => r.label.includes(F.force.desk)) : F.force.desk) : await rt.choose(who, greet, rows.map(r => r.label).concat(["Not now"]), o);
         if (F.force.desk != null) F.force.desk = null;
         if (i == null || i < 0 || i >= rows.length) return;
         if (!await rows[i].run(rt, who, o)) return;
@@ -261,6 +265,13 @@ ctx.finance = {
     spots, deskRoom, deskAt,
     /** her finance jobs: { role: rank } */
     jobs() { const out = {}; const s = CS(); for (const id of ["broker", "trader", "analyst", "fund", "regulator"]) if (s.roles[id]) out[id] = s.roles[id].rank; return out; },
-    debug: { F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    /** 📜 the Fairness Commission as a service (ci/ipo): the filing window + a case on her listed shop. */
+    commission: {
+        name: AGENCY.name, boss: AGENCY.boss, charges: CHARGES.slice(),
+        room: () => deskRoom("regulator"),
+        open: () => open(),
+        file: cmFile, case: openCase, banned: cmBanned,
+    },
+    debug: { CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

@@ -103,6 +103,14 @@ why), know(t, why) (marks inside knowledge for the regulator), trades() → [{ t
 6. the connections — `finance6`. The desks stand in ci/wallst's rooms when Gelt Street is on (`financerooms`), else in the
 bank lobby. Names are ci/wallst's (Nickel & Dime Brokerage, Chutzpah Capital, the Fairness Commission).
 
+### 📜 THE COMMISSION AS A SERVICE (2026-12-21, for ci/ipo) — LANDED
+`commission.js` → `ctx.finance.commission = { name, boss, charges, room(), open(), file(def) → off(), case(def) → { charges }, banned(ticker?) }`.
+`file({ id, label, when?, run(rt, g) })` adds a row at THE FILING WINDOW (one "📜 The filing window" row at Gittel's desk — or
+the bank stand-in — while any when() is true; Gittel asks which; g = { who, o, say, choose }; run → true stays). `case({ charge,
+ticker, why?, page?, ban?: { days, line } })`: law's charge on file, the subpoena in 📱, react's deed, page one for a week
+(`SAVE.cm.page`), the listing ban recorded (`SAVE.cm.bans`; ci/ipo decides what it bars), `finance:case`. No money moves here.
+Test `financecommission`. Item 5 below is DONE.
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.
