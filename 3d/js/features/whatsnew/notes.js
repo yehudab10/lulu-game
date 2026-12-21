@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "robbery-bluff-glovebox-parcel", date: "2026-12-21", kind: "small", emoji: "🥖", title: "A rolling pin and a bluff", adult: true,
+        text: "Hold up a rolling pin and ask nicely for the wallet. Or check an unlocked glovebox. Or that parcel on the porch." },
+    { id: "robbery-envelope-and-caught", date: "2026-12-21", kind: "small", emoji: "💼", title: "Payday at the bank", adult: true,
+        text: "Around two, a man walks out of the bank with a fat envelope. And when a cop grabs her shoulder: run, bribe, talk, or go quietly." },
     { id: "freedom-bailiff-cookie", date: "2026-12-21", kind: "small", emoji: "🍪", title: "A cookie for the bailiff",
         text: "Courtroom 2B shut for the day? The bailiff likes cookies. Or put your ear to the door and hear what you shouldn't." },
     { id: "freedom-hotel-lou", date: "2026-12-21", kind: "small", emoji: "🛎️", title: "Lou at the stairs",

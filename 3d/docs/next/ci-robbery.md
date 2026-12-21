@@ -105,6 +105,25 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 - Tests: `robberyrules` (pure, Node, the sim), `robbery` (played), `robberypics` (pictures only, `ROBBERY_PICS=1`,
   `ROBBERY_PICS_ONLY=pocket`). Close set 77/79 at landing: `alive` red on plain main too (campus rooms); `nightlife` green on re-run.
 
+### 6.1b Landing 2 — DONE (part 2, 2026-12-21)
+- 🥖 the bakery's till (a `TILL` row; `lines` overrides) · 🌙 the after-hours drawer (`breakin.js` on `ctx.storefronts.breakIn`)
+  · 🚓 caught as a scene (`caught.js`; foot got `ctx.foot.onCaught` — additive, checked in `foot.js`) · 💼 the fat envelope
+  (`envelope.js`) · 👛 the dropped-wallet bit (`pocket.js › con`). Sim + checks for all of them (`robberyrules`), played
+  `robbery2`, pictures `3d/docs/qa/robbery-l2-*`.
+- Left out on purpose: the arcade's cash office (a children's place — a birthday party most hours). Not yet: the makolet +
+  the gas kiosk (street tills, no room — a foot-spot variant of the till menu; folded into L3's street jobs).
+- `robberyrules`' "no child in a line" was red on main since the coordinator's `notKid` lines: it now exempts exactly her
+  refusal.
+
+### 6.1c Landing 3 — DONE (part 2, 2026-12-21)
+- 🥖 the bluff (`pocket.js › mug`) · 🧤 the glovebox + 📦 the porch parcel (`street.js`) · 🔓 `homes:forced` heard (quiet record).
+  Sim + checks (`robberyrules`), played `robbery3`, pictures `3d/docs/qa/robbery-l3-*`. The bluff is a bad bet even once by
+  design (face to face: called in half the time). `rob:job.noticed` now means only "careers' family already told";
+  a job's alarm is `rob:job.alarm`.
+- Pitfall: town's parked cars are in the TOWN's frame (`plan.js › toWorld`), and the street ✋'s handle is captured in `pos()`
+  — call `pos()` and `act()` together in tests. A kid in the crowd near the nearest mark is common: pick marks with
+  `ctx.rob.debug.fair`.
+
 ### 6.2 What was decided for L2–L5 (sketches — numbers live in `data.js` once built)
 - **L2 — every other till + people II.** Same `TILL` rows for: the makolet (`shops`' counter is on the street — a street
   till needs a `till.js` variant on a foot spot, not `interior:enter`), Midwood's bakery (`shopsBakery`, same room shape as

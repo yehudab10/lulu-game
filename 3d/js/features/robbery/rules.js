@@ -1,7 +1,7 @@
 // features/robbery/rules.js — the pure maths of a job (no ctx, no DOM): what is in a till at an hour, the chance it goes
 // wrong, the take, the crime-status ladder, and THE LONG-RUN SIMULATION golden rule 5 › Corruption may pay asks for
 // (scripts/tests3d/robberyrules.js runs it: one careful job may pay; farming loses; no job beats an honest hour).
-import { TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT } from "./data.js";
+import { TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH } from "./data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dayKey = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -60,6 +60,35 @@ export function pocketTake(type, u = Math.random()) {
     const r = POCKET.take[type];
     return r ? Math.round(r[0] + (r[1] - r[0]) * u) : 0;
 }
+/** 👛 the dropped-wallet bit's finder's fee from a mark of `type`. */
+export function conTake(type, u = Math.random()) { const r = CON.take[type]; return r ? Math.round(r[0] + (r[1] - r[0]) * u) : 0; }
+/** 💼 the fat envelope. */
+export const envelopeTake = (u = Math.random()) => Math.round(ENVELOPE.take[0] + (ENVELOPE.take[1] - ENVELOPE.take[0]) * u);
+/** 🌙 what's in a dark shop's drawer tonight (seeded by the shop + the day: the same all night) + the cash box. */
+export function drawerOf(seed, day) {
+    let h = 2166136261;
+    for (const c of `${seed}|${day}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const u = ((h >>> 0) % 1000) / 1000, v = ((Math.imul(h, 2654435761) >>> 0) % 1000) / 1000;
+    const [d0, d1] = BREAKIN.drawer, [b0, b1] = BREAKIN.box;
+    return { drawer: Math.round(d0 + (d1 - d0) * u), box: Math.round(b0 + (b1 - b0) * v) };
+}
+/** 🥖 the bluff: when it doesn't work, what they do — "laugh" | "run" | "bonk" (weights by type, u ∈ [0,1)). */
+export function mugNo(type, u = Math.random()) {
+    const w = MUG.no[type] || [1, 1, 1], sum = w[0] + w[1] + w[2], keys = ["laugh", "run", "bonk"];
+    let acc = 0;
+    for (let i = 0; i < 3; i++) { acc += w[i] / sum; if (u < acc) return keys[i]; }
+    return "bonk";
+}
+const h01 = str => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10007) / 10007; };
+/** 📦 is there a parcel on door `id`'s porch on `day`? → its worth in coins, or 0 (seeded: the same all day, every screen). */
+export function parcelOf(id, day) {
+    if (h01(`parcel|${id}|${day}`) >= PORCH.share) return 0;
+    return Math.round(PORCH.take[0] + (PORCH.take[1] - PORCH.take[0]) * h01(`worth|${id}|${day}`));
+}
+/** 🚗 a glovebox's coins (seeded by the car + the visit). */
+export const gloveOf = seed => Math.round(CAR.take[0] + (CAR.take[1] - CAR.take[0]) * h01(`glove|${seed}`));
+/** 🚓 the caught scene: the chance a way out works ("run" | "talk") at status s. */
+export const caughtChance = (way, s = 0) => clamp((CAUGHT[way] || 0) - CAUGHT.perStatus * s, 0.05, 0.8);
 /** May this person in the crowd be a mark? Never a kid, the mail carrier, a dog, a stroller, a bike, a porch sitter. */
 export const markable = p => !!p && !!POCKET.take[p.type] && p.look !== "kid" && p.type !== "kid" && p.kind === "walker" && !p.lemonade;
 /** A reaction for someone who felt it: "plea" | "shout" | "chase" | "cop", from weights by type and u ∈ [0,1). */
@@ -107,56 +136,94 @@ export const JAIL_COST = 40;
  * + the court's clawback + the fine + her time; a warrant she ran from is paid at the next arrest (or carried).
  * → { mean: net coins per career, perJob: [mean net of the i-th job], perHour, firstJob, maxClean }
  */
-export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak", hour = 22, seed = 7 } = {}) {
+export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak", hour = 22, seed = 7, till = "pizza", caught = "quiet", door = true } = {}) {
     const r = rng(seed), perJob = new Array(jobs).fill(0);
     let total = 0, maxClean = 0;
-    const places = ["pizza@lakewood", "pizza@midwood"];
+    const places = [`${till}@lakewood`, `${till}@midwood`];
+    // (the envelope comes out once a played day; a dark shop's drawer is there once a day — the world's own clock)
+    const gap = way === "envelope" ? Math.max(gapMin, 1440) : gapMin;
+    const charge = { pocket: POCKET.charge, con: CON.charge, envelope: ENVELOPE.charge, breakin: BREAKIN.charge, mug: MUG.charge, car: CAR.charge, porch: PORCH.charge }[way] || WAYS[way].charge;
     for (let c = 0; c < careers; c++) {
-        let now = 0, warrants = 0, convictions = 0, net = 0;
+        let now = 0, warrants = 0, convictions = 0, net = 0, alarmN = 0, alarmAt = 0;
         const seenAt = [];      // (her record: jobs seen in the last STATUS.recordDays — underworld's heat cools in minutes, so not here)
-        const rec = {}, robbed = {};
+        const rec = {}, robbed = {}, drawers = {};
         for (let j = 0; j < jobs; j++) {
-            now += gapMin * 60000;
+            now += gap * 60000;
             const pl = places[j % places.length];
             while (seenAt.length && now - seenAt[0] > STATUS.recordDays * 86400000) seenAt.shift();
             const status = statusOf({ warrants, seen: seenAt.length });
-            let take, p, charge, alwaysSeen = false, catchP = RISK.caught;
-            if (way === "pocket") {
-                const types = Object.keys(POCKET.take), ty = types[Math.floor(r() * types.length)];
-                take = pocketTake(ty, r()); p = riskOf(POCKET.risk[ty], { status }); charge = POCKET.charge;
+            let take, p, alwaysSeen = false, catchP = RISK.caught, tillJob = false;
+            if (way === "pocket" || way === "con") {
+                const T = way === "con" ? CON : POCKET, types = Object.keys(T.take), ty = types[Math.floor(r() * types.length)];
+                take = way === "con" ? conTake(ty, r()) : pocketTake(ty, r()); p = riskOf(T.risk[ty], { status });
                 // (felt it: a plea or a shout is a witness, not an arrest; they run after her — rarely caught; they call a cop — a chase)
                 const how = reactOf(ty, r());
                 catchP = how === "cop" ? RISK.caught : how === "chase" ? RISK.caught * 0.4 : 0;
+            } else if (way === "mug") {
+                // face to face: it works → the whole wallet (and they may call it in); it doesn't → they laugh / run / bonk her
+                const types = Object.keys(MUG.risk), ty = types[Math.floor(r() * types.length)];
+                p = riskOf(MUG.risk[ty], { status });
+                take = r() < p ? 0 : Math.round(pocketTake(ty, r()) * MUG.mult);
+                p = take ? MUG.report : 0;                  // ("wrong" = called in: the cop on the beat)
+                seenAt.push(now);                           // (face to face: always a face they know)
+            } else if (way === "car") {
+                take = gloveOf(`${c}|${j}`);
+                const alarm = clamp(CAR.alarm + CAR.perStatus * status, 0, 0.9);
+                p = alarm * CAR.report;                     // (the alarm whoops AND a neighbour calls it in)
+                if (r() < alarm * (1 - CAR.report)) seenAt.push(now);
+            } else if (way === "porch") {
+                take = Math.round(PORCH.take[0] + (PORCH.take[1] - PORCH.take[0]) * r());
+                p = PORCH.shout;
+                if (r() < PORCH.cam) { seenAt.push(now); warrants++; }      // (the doorbell camera: a warrant, no chase)
+            } else if (way === "envelope") {
+                // (the bank remembers her like a till's shop does: the teller, the guard — calms over real days)
+                take = envelopeTake(r()); p = riskOf(ENVELOPE.risk, { status, alert: alertNow(rec.bank, now) });
+                alwaysSeen = r() < ENVELOPE.teller;
+            } else if (way === "breakin") {
+                // storefronts' alarm: more with every break-in lately (calms a played day); a night's drawer once a shop a day
+                const day = Math.floor(now / 86400000);
+                alarmN = Math.max(0, alarmN - 0.9 * (day - alarmAt)); alarmAt = day;
+                const k = `${pl}|${day}`;
+                const d = drawers[k] ? { drawer: 0, box: 0 } : drawerOf(pl, day);
+                drawers[k] = true;
+                take = d.drawer;
+                p = door ? clamp(0.35 + 0.15 * alarmN, 0.2, 0.9) : 0;      // (door: false — the back door's alarm slept)
+                p = clamp(p + (1 - p) * clamp(BREAKIN.quiet + BREAKIN.perStatus * status, 0, 0.9), 0, 0.95);
+                alarmN++;
             } else {
-                const T = TILL.pizza, full = T.float + curveAt(T.curve, hour);
+                const T = TILL[till], full = T.float + curveAt(T.curve, hour);
                 const rb = robbed[pl];
-                const till = rb ? Math.round(Math.min(full, T.float * 0.4 + (now - rb) / 60000 * T.refill)) : Math.round(full);
-                take = takeOf(way, till, r());
+                const tl = rb ? Math.round(Math.min(full, T.float * 0.4 + (now - rb) / 60000 * T.refill)) : Math.round(full);
+                take = takeOf(way, tl, r());
                 p = riskOf(WAYS[way].risk, { alert: alertNow(rec[pl], now), status, witnesses: 2 });
-                charge = WAYS[way].charge; alwaysSeen = !!WAYS[way].seen;
+                alwaysSeen = !!WAYS[way].seen; tillJob = true;
                 robbed[pl] = now;
             }
             const wrong = r() < p;
             let d = 0;
+            const fine = fineOf(charge, convictions);
+            const arrest = (extra = 0) => { d -= HOT.restitution * take + fine + extra + warrants * fine * 0.6 + JAIL_COST; convictions++; warrants = 0; };
             if (wrong) {
                 seenAt.push(now);
                 if (r() < catchP) {
-                    // arrested: the take is evidence, the shop is paid back + the clawback, the fine for this + every open warrant
-                    d -= HOT.restitution * take + fineOf(charge, convictions) + warrants * fineOf(charge, convictions) * 0.6 + JAIL_COST;
-                    convictions++; warrants = 0;
+                    // 🚓 the caught scene: her policy — go quietly · talk (the hot money goes "as evidence") · run (then the chase again)
+                    if (caught === "talk" && r() < caughtChance("talk", status)) { /* the take goes, nothing on file */ }
+                    else if (caught === "run" && r() < caughtChance("run", status)) { if (r() < RISK.caught) arrest(fineOf(CAUGHT.runCharge, convictions)); else { d += washed(take); warrants++; } }
+                    else arrest(caught === "run" ? fine * 0.5 : 0);
                 } else { d += washed(take); warrants++; }
             } else {
                 d += washed(take);
                 if (alwaysSeen) { seenAt.push(now); warrants++; }
             }
-            if (way !== "pocket") rec[pl] = alertAfter(rec[pl], wrong || alwaysSeen, now);
+            if (tillJob) rec[pl] = alertAfter(rec[pl], wrong || alwaysSeen, now);
+            if (way === "envelope") rec.bank = alertAfter(rec.bank, wrong || alwaysSeen, now);
             maxClean = Math.max(maxClean, washed(take));
             perJob[j] += d; net += d;
         }
         // the warrants she still carries at the end: paid at some later arrest (half of them, on average)
-        net -= warrants * fineOf(way === "pocket" ? POCKET.charge : WAYS[way].charge, convictions) * 0.5;
+        net -= warrants * fineOf(charge, convictions) * 0.5;
         total += net;
     }
     const mean = total / careers;
-    return { mean, perJob: perJob.map(x => x / careers), perHour: mean / (jobs * gapMin / 60), firstJob: perJob[0] / careers, maxClean };
+    return { mean, perJob: perJob.map(x => x / careers), perHour: mean / (jobs * gap / 60), firstJob: perJob[0] / careers, maxClean };
 }

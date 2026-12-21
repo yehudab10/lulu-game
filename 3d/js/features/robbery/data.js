@@ -7,7 +7,7 @@
 
 export const ID = "robbery";
 /** THE SWITCH — one flag a landing, on once its tests are green. `?robbery=0|1` for a page. */
-export const SWITCH = { on: true, till: true, pocket: true };
+export const SWITCH = { on: true, till: true, pocket: true, bakery: true, breakin: true, caught: true, envelope: true, con: true, mug: true, car: true, porch: true, safe: true };
 
 // ── 🍕 the TILLS (L1: the pizza shop in each town). What is in the till at an hour of the world's clock: a float + what the
 //    shop took since it opened (`curve`: coins at hour h; peaks after the lunch rush and at closing). A till robbed today
@@ -21,14 +21,95 @@ export const TILL = {
         at: { dx: 2.5, dz: 0 },          // (the register on the counter: from the counter's centre)
         name: "the till", charge: "ROBBERY (CARTOON)",
     },
+    // 🥖 L2: Midwood's bakery (the same room as the pizza shop, the same counter) — its money comes in the MORNING
+    bakery: {
+        room: "shopsBakery", keeper: "server", float: 12,
+        curve: [[7, 0], [9, 14], [11, 26], [14, 32], [17, 38], [20, 42]],
+        refill: 0.8,
+        at: { dx: 2.5, dz: 0 },
+        name: "the till", charge: "ROBBERY (CARTOON)",
+        lines: {
+            turned: ["{who} turns to pull a tray of rugelach…", "{who} bends down for the challah boxes…"],
+            keeperBack: ["You. I know you. Pay first, then the rugelach.", "Hands where I can see them. Then you can have a cookie."],
+            alert: ["…and {who} keeps one eye on the till. She remembers something.", "{who} counts it twice. Twice!"],
+            calm: ["{who} is busy with the challah. Very busy.", "{who} hums. She trusts everybody. Poor woman."],
+        },
+    },
 };
+// (the arcade's cash office is left out on purpose: it is a children's place — a birthday party most hours)
+
+// ── 🌙 L2: AFTER HOURS — the drawer inside a dark shop (ci/freedom's door: ctx.storefronts.breakIn; the take is ours).
+//    The owner banked the day: what's left is the float and the late sales; once a shop a day. ──
+export const BREAKIN = {
+    drawer: [10, 34],               // coins left in the drawer tonight (seeded by the shop + the day)
+    box: [8, 20],                   // + the cash box under the counter — forcing it is LOUD (the alarm, always)
+    quiet: 0.22,                    // the chance working the drawer open quietly trips the alarm anyway (+ her status)
+    perStatus: 0.04,
+    charge: "BURGLARY (BREAKING & ENTERING)",       // (storefronts' / homes' charge — court has its lines)
+    btn: "🧾 The drawer",
+    opts: ["🤫 Work the drawer open quietly", "🔨 Force the cash box (loud)", "↩️ Not now"],
+    quietHer: ["*tiny click* …easy. Easy.", "*slides it open with a hairpin and a hum*"],
+    forceHer: ["*CLANG* *CLANG* — come ON, box!", "*KRRRK* — the cash box gives."],
+    empty: ["Empty. He took it home tonight. Smart man.", "A float and a button. Already cleaned out today."],
+    ok: ["{n} hot. Now OUT.", "{n} hot. Back door. Go, go, go."],
+};
+
+// ── 🚓 L2: CAUGHT is a scene she plays, not only a bill — his hand is on her shoulder (foot's chase, ctx.foot.onCaught):
+//    🏃 twist free · 🍩 the kugel fund (underworld's crooked cop — if he's the one; an honest cop adds a charge) ·
+//    🗣️ talk (he may take the hot money "as evidence" and let her go) · 🙌 go quietly (court). ──
+export const CAUGHT = {
+    run: 0.42, talk: 0.3, perStatus: 0.06,        // the chance (− per rung of her status)
+    runSecs: 1.6,                                 // he's shaken off this long — then the chase is back on
+    runCharge: "RESISTING ARREST",
+    opts: ["🏃 Twist free and RUN", "🍩 \"Officer… the kugel fund?\"", "🗣️ Talk your way out", "🙌 Go quietly"],
+    cop: ["Gotcha! Hands where I can see them.", "End of the line, Pinky.", "*hand on her shoulder* Not so fast."],
+    runOk: ["*wriggles out of her jacket sleeve* BYE!", "*ducks under his arm* Too slow!"],
+    runNo: ["*wriggles* — he's got the other sleeve too. Now it's resisting.", "Nice try. That's another line on the sheet."],
+    honest: ["A BRIBE? You're bribing an officer of the law? Wonderful. Another charge.", "I don't eat kugel. Turn around."],
+    talkHer: ["Officer, I can explain. It's a long story. It has a dog in it.", "This is a misunderstanding! I was returning it! Slowly!"],
+    talkOk: ["*sighs* …Hand over whatever's hot. I'll see it gets back. Now scram.", "Today's my daughter's birthday. Give me the loot and disappear."],
+    talkNo: ["Tell it to the judge. She LOVES dog stories.", "Uh-huh. In the car."],
+    quiet: ["*holds out her wrists* …Fine. Is there kugel at the precinct?", "Okay, okay. I'll come quietly. Mostly quietly."],
+};
+
+// ── 💼 L2: THE FAT ENVELOPE — a man leaves the bank with the payroll, ONE a played day by the world's clock (~2 pm, a
+//    weekday). A BIG job: may pay a couple of honest hours ONCE, with the risk to match — and the teller looks out. ──
+export const ENVELOPE = {
+    hours: [13.5, 15.5],            // the world's clock: when he comes out (once a day)
+    take: [300, 420],
+    risk: 0.42,                     // a big job: he holds that pocket like a baby bird
+    teller: 0.5,                    // even when it goes right: the teller at the window saw her (a warrant) this often
+    near: 45,                       // m: he walks out only when she's this close to the bank
+    walk: 1.15, path: 38,           // his walk to his car along the sidewalk
+    reach: 1.8,
+    charge: "GRAND LARCENY (THE ENVELOPE)",
+    btn: "💼 Lift the fat envelope",
+    who: "a man with the payroll",
+    spotted: ["*that envelope is FAT* …payday at the warehouse.", "Bank. Suit. Envelope the size of a brick."],
+    ok: ["*the envelope* {n} 🔥. Oh. Oh my.", "Got it. {n} hot. Walk. Do NOT skip."],
+    felt: ["MY PAYROLL! STOP HER! SHE'S GOT THE PAYROLL!", "HEY! That's forty people's wages, young lady!"],
+    teller2: ["…and the teller at the window saw the whole thing.", "…the teller's already on the phone."],
+};
+
+// ── 👛 L2: THE DROPPED-WALLET BIT — "Sir! You dropped this!" (a fake wallet she 'finds' at a mark's feet: a finder's fee) ──
+export const CON = {
+    take: { man: [5, 15], woman: [4, 12], shopper: [4, 13], bochur: [3, 8], delivery: [3, 9] },
+    risk: { man: 0.24, woman: 0.26, shopper: 0.22, bochur: 0.3, delivery: 0.28 },
+    charge: "FRAUD (THE DROPPED WALLET)",
+    btn: "👛 \"Sir — you dropped this!\"",
+    menu: ["🤏 Lift the wallet", "👛 \"You dropped this!\"", "🥖 \"The wallet — or the rolling pin!\"", "↩️ Not now"],
+    her: ["Excuse me! You dropped this! …There's usually a finder's fee?", "Is this yours? I ran a whole block. A finder's fee is customary."],
+    ok: ["Oh! Thank you! Here — for your trouble.", "My goodness, honest people still exist. Take this."],
+    seen: ["That's not my wallet. That's a pickle with a zipper.", "Nice try. My wallet's IN MY HAND. Hey, everyone — a con artist!"],
+};
+
 
 // ── 🎭 the THREE WAYS. share = the part of the till she gets [lo, hi]; risk = the chance it goes wrong at a fresh place with
 //    nothing known about her; seen: going right still leaves a witness (the stick-up always does). ──
 export const WAYS = {
-    sneak: { label: "🤫 Wait for his back to turn", share: [0.35, 0.6], risk: 0.18, charge: "THEFT FROM A TILL" },
+    sneak: { label: "🤫 Wait for their back to turn", share: [0.35, 0.6], risk: 0.18, charge: "THEFT FROM A TILL" },
     talk: { label: "🗣️ \"Health inspector. The till, please.\"", share: [0.4, 0.7], risk: 0.22, charge: "IMPERSONATING AN INSPECTOR" },
-    stickup: { label: "📝 Slide him a note", share: [1, 1], risk: 0.25, seen: true, charge: "ROBBERY (CARTOON)" },
+    stickup: { label: "📝 Slide a note across", share: [1, 1], risk: 0.25, seen: true, charge: "ROBBERY (CARTOON)" },
 };
 
 // ── what makes it riskier (added to a way's risk; the result clamped to [min, max]) ──
@@ -73,7 +154,7 @@ export const STATUS = {
     recordDays: 14,
 };
 
-export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8 };      // underworld heat a job adds (+ seen)
+export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8, breakin: 8, envelope: 22, con: 2, mug: 10, car: 5, porch: 3, safe: 0 };      // underworld heat a job adds (+ seen)
 
 // ── lines (the game's voice: never a pop-up — the keeper, Lulu, the victim, people) ──
 export const LINES = {
@@ -103,7 +184,7 @@ export const LINES = {
         ok: ["*reads the note* …Fine. FINE. Take it. I'm telling my mother.", "*reads it twice* \"Please\"? Polite. Here. Go."],
         seen: ["A NOTE? In MY shop? *grabs the ladle*", "*reads it* …HA! Get out! *swings the dough paddle*"],
         bonk: ["BONK.", "*BONK* — with a ladle. A big one."],
-        always: ["He'll remember that face. Everyone in line will."],
+        always: ["That face will be remembered. Everyone in line saw it."],
     },
     after: {
         ok: ["🔥 {n} in hot money. It needs washing before it spends.", "🔥 {n} — hot. Velvel can wash it."],
@@ -138,6 +219,56 @@ export const LINES = {
     },
 };
 
+// ── 🥖 L3: THE BLUFF — "Your wallet — or the rolling pin gets it!" A threat with a rolling pin held up like a baguette: never
+//    swung at anyone. Face to face, so they SEE her: they may hand it over, laugh, run, or bonk HER (cartoon stars). ──
+export const MUG = {
+    mult: 1.5,                      // × a pocket's take (they hand over the whole wallet)
+    risk: { man: 0.5, woman: 0.4, shopper: 0.42, bochur: 0.38, delivery: 0.55 },     // the chance it doesn't work
+    // when it doesn't: weights [laugh, run off, bonk her back]
+    no: { man: [3, 1, 2], woman: [2, 3, 1], shopper: [2, 3, 1], bochur: [3, 2, 1], delivery: [2, 1, 3] },
+    report: 0.5,                    // they handed it over — then they call it in this often (the cop on the beat)
+    charge: "MUGGING (A ROLLING-PIN BLUFF)",
+    her: ["*holds up a rolling pin* Your wallet. Or the rolling pin gets it.", "*brandishes a baguette-sized rolling pin* The wallet. Slowly. I bake."],
+    ok: ["Okay! OKAY! Take it! Don't roll me!", "*hands it over* It's a rolling pin. Why am I scared of a rolling pin?"],
+    laugh: ["A ROLLING PIN? Ha! HAHA! Go make rugelach.", "Is that… flour on it? Goodbye."],
+    run: ["NOPE! *runs*", "*backs away very fast*"],
+    bonk: ["*grabs the pin* — BONK. Mine now.", "*bonks her with her own pin* Shame on you!"],
+};
+
+// ── 🚗 L3: A PARKED CAR'S GLOVEBOX (town's parked cars, lifted out as she walks up — features/town/parked.js). Once a car a visit.
+//    She tries the door (half of Lakewood doesn't lock) or taps the window; the alarm may whoop and a neighbour may call it in. ──
+export const CAR = {
+    take: [4, 18],
+    alarm: 0.3,                     // + her status: the car's alarm whoops
+    perStatus: 0.04,
+    report: 0.55,                   // the alarm whooped → a neighbour calls it in this often (the cop on the beat)
+    reach: 2.0,
+    charge: "CAR BREAK-IN (THE GLOVEBOX)",
+    btn: "🧤 Check the glovebox",
+    her: ["*tries the handle* …unlocked. Of course it's unlocked.", "*tap tap* on the window with a shoe — the lock pops. Cartoon physics."],
+    ok: ["{n} hot — quarters, a gift card and half a rugelach.", "{n} hot. And somebody's sunglasses. No, those stay."],
+    empty: ["Napkins. Ketchup packets. A map from 1998.", "Nothing but parking tickets. Somebody else's problem."],
+    alarmL: ["WHOOP-WHOOP-WHOOP — the alarm!", "*BEEP BEEP BEEP BEEEEP*"],
+    neighbour: ["*a window opens* HEY! That's the Feldmans' car! I'm calling!", "*from a porch* I SEE you! Officer!"],
+};
+
+// ── 📦 L3: A PARCEL ON A PORCH (homes' doors) — a few doors have a delivery waiting in the afternoon. Never a house with a child
+//    at home (her own line); the doorbell camera may have her face. ──
+export const PORCH = {
+    share: 0.14,                    // the part of a town's lived-in doors with a parcel today (seeded: the door + the day)
+    hours: [10, 18],
+    take: [4, 16],
+    cam: 0.3,                       // the doorbell camera got her (a warrant — no chase)
+    shout: 0.15,                    // a neighbour sees it (the cop on the beat)
+    reach: 1.6, near: 26,
+    charge: "PORCH PACKAGE THEFT",              // (features/crime's charge — court has its lines)
+    btn: "📦 Take the parcel",
+    her: ["*picks it up like it's hers* …it's mine now. Spiritually.", "*tucks the box under her arm and walks casual*"],
+    ok: ["{n} hot — a phone case, a gift card, socks. Velvel takes all of it.", "{n} hot. It rattles. Good rattle."],
+    cam2: ["*ding-dong* — the doorbell camera's little light blinks red.", "…the doorbell's camera saw that. Smile!"],
+    shoutL: ["HEY! That's MY package! Somebody stop her!", "PORCH PIRATE! THE PINK ONE!"],
+};
+
 /** Court lines for the new charges (added to law's tables at boot, like shops' SHOPLIFTING / homes' BURGLARY). */
 export const COURT = [
     { key: "ROBBERY (CARTOON)", weight: 3,
@@ -164,4 +295,28 @@ export const COURT = [
         arg: "the wallet, your honor, was looking for a new home, and my client merely gave it one.",
         prosecutor: ["The victim's wallet. The defendant's pocket. Do the math, your honor."],
         judge: ["Pickpocketing. On a sidewalk. In daylight. Proceed."] },
+    { key: "GRAND LARCENY (THE ENVELOPE)", weight: 3,
+        cop: ["The payroll, your honor. Forty people's wages. Out of the man's coat, in front of the bank.", "The teller saw it through the glass. The teller sees everything."],
+        lulu: ["It was sticking out! It wanted air!", "I thought it was a menu!"],
+        arg: "my client was merely holding the envelope for safekeeping, in a neighborhood with a lot of envelopes.",
+        prosecutor: ["The envelope was fat, your honor. Then the defendant was fat with envelope.", "She waited outside the bank. On payday. Do the math."],
+        judge: ["The payroll. On payday. The court is not amused. Proceed."] },
+    { key: "FRAUD (THE DROPPED WALLET)", weight: 2,
+        cop: ["She 'found' his wallet, your honor. It was a pickle with a zipper.", "Asked for a finder's fee. For finding her own fake wallet."],
+        lulu: ["Finding things is a talent!", "It LOOKED like his!"],
+        arg: "my client provides a finding service, and service providers deserve to be paid.",
+        prosecutor: ["The defendant lost a wallet on purpose so she could find it for money."],
+        judge: ["A finder's fee. For a pickle. Proceed."] },
+    { key: "MUGGING (A ROLLING-PIN BLUFF)", weight: 3,
+        cop: ["She threatened him with a rolling pin, your honor. She never swung it. She didn't have to.", "The victim says she said 'I bake'. In a menacing way."],
+        lulu: ["I was SELLING the rolling pin! He paid with his wallet!", "It was a baking demonstration!"],
+        arg: "a rolling pin is a kitchen utensil, your honor, and my client was merely discussing kitchens.",
+        prosecutor: ["The defendant held up a rolling pin and said the word 'or'. The wallet did the rest."],
+        judge: ["A rolling pin. The court owns a rolling pin. The court is now nervous. Proceed."] },
+    { key: "CAR BREAK-IN (THE GLOVEBOX)", weight: 2,
+        cop: ["Into the Feldmans' minivan, your honor. Through the unlocked door.", "She took the quarters and left the ketchup. Choosy."],
+        lulu: ["It was unlocked! That's basically an invitation!", "I was looking for the owner's manual! To return it!"],
+        arg: "the vehicle was unlocked, your honor, and my client was performing a free safety inspection.",
+        prosecutor: ["The defendant went through a stranger's glovebox like it was her own purse."],
+        judge: ["A glovebox. In Lakewood. Somebody lock their car for once. Proceed."] },
 ];

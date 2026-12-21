@@ -253,6 +253,16 @@ module.exports = {
     await t.shot("tv-mode");
     await t.L(`document.body.classList.remove("tv")`);
 
+    // ── 🚓 ctx.foot.onCaught (ci/robbery): a hook can hold the cop still while a scene plays, then hand back "run" ──
+    if (await t.until(`__lulu3d.state === "footRun"`, "on foot for the caught hook", 240000)) {
+      await t.game(`(window.__cg = 0, ctx.foot.onCaught((ch, c) => (ch.includes("TEST HOOK") ? (window.__cg++, new Promise(r => setTimeout(() => r("run"), 300))) : null)), true)`);
+      await t.game(`(() => { const me = ctx.foot.pos; return ctx.foot.startChase({ x: me.x + 0.6, z: me.z }, { charges: ["TEST HOOK"] }); })()`);
+      const held = await t.until(`window.__cg === 1 && __lulu3d.ctx.foot.debug.F.chase && __lulu3d.ctx.foot.debug.F.chase.holdT > 0`, "the hook played, he's shaken off", 8000);
+      t.check("🚓 onCaught: the hook's scene holds the cop, \"run\" shakes him off — no arrest", held && (await t.game(`ctx.state`)) === "footRun");
+      await t.game(`(ctx.foot.chasing && ctx.foot.dropChase(), true)`);
+      await t.until(`!__lulu3d.ctx.foot.chasing`, "the chase over", 12000);
+    }
+
     // ── out of hearts on foot → a KNOCK-OUT: she sits up and walks it off (no game over; ER forced off) ──
     await t.until(`__lulu3d.state === "footRun"`, "walking again before the last test", 240000);
     await t.game(`(() => { ctx.foot.force.er = false; ctx.G.hearts = 1; ctx.G.invT = 0; window.__ko0 = ctx.G.knockouts || 0; const F = ctx.foot.debug.F;
