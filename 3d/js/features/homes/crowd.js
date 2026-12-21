@@ -1091,6 +1091,7 @@ export function crowdMark(x, z, r, ok) {
         face: (fx, fz, t = 2.5) => { p.lookAt = { x: fx, z: fz }; p.lookAtT = t; p.chatT = Math.max(p.chatT || 0, t); },
         flee: (fx, fz, speed = 4.2, t = 1.2) => { const dx = p.x - fx, dz = p.z - fz, l = Math.hypot(dx, dz) || 1; p.flee = { vx: dx / l * speed, vz: dz / l * speed, t }; },
         stop: (t = 2) => { p.chatT = Math.max(p.chatT || 0, t); },
+        hush: (t = 6) => { const was = !!p.quiet; p.quiet = true; setTimeout(() => { p.quiet = was; }, t * 1000); },     // (no 💬 SAY HI to them for a while)
     };
 }
 export function crowdNear(x, z, r) {

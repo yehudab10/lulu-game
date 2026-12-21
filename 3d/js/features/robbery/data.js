@@ -111,6 +111,9 @@ export const LINES = {
         empty: ["The till's empty. Somebody banked it. (Somebody: him.)"],
         dry: ["Robbed today already. He banked it — a float and some coupons."],
     },
+    // (a child in the room: SHE won't — never a greyed row, never a system line; casing is still fine)
+    notKid: ["Not in front of the kid.", "Not with a kid right there. Later.", "…Not with a little one watching."],
+    kidLeaves: [18, 40],     // s until the kid's family has their pies and walks out (then the till's hers to try)
     keeperBack: ["You. I know you. One slice, pay first.", "Hands where I can see them, please. Then order."],
     pocket: {
         btn: "🤏 Lift the wallet",

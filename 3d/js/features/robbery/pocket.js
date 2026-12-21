@@ -85,6 +85,7 @@ export async function lift(m) {
         // felt it: they turn round
         const me = ctx.foot.pos;
         m.face(me.x, me.z, 3.5);
+        if (m.hush) m.hush(8);      // (the one she just robbed isn't a 💬 SAY HI while they're shouting at her)
         // 🎥 the two-shot: her and the one who felt it (core/talkcam — the crowd's 💬 SAY HI does the same)
         try { if (ctx.talkcam && ctx.talkcam.beat) ctx.talkcam.beat({ spot: true, get x() { return m.x; }, get z() { return m.z; }, hh: 1.62, face: (x, z) => m.face(x, z, 1) }, 3.2); } catch (e) { /* no talkcam */ }
         const how = RB.force.react || R.reactOf(type);

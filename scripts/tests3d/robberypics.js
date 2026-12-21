@@ -28,13 +28,14 @@ module.exports = {
     await t.frames(30);
     await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "on foot", 10000);
-    await g(`(${RB}.RB.force.hour = 23, true)`);
+    await g(`(${RB}.RB.force.hour = 23, ${RB}.RB.force.kidsLeave = 0, true)`);
     const roomUp = `window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "shopsPizza"`;
     const intoPizza = async () => {
       await g(`(() => { const sp = ctx.town.spot("pizza"); const F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 0.3, 0.05, sp.z + sp.nz * 0.3); F.phase = "walk"; return true; })()`);
       await t.frames(4);
       await g(`ctx.shops.enterShop("pizza")`);
       await t.until(`__lulu3d.state === "interior" && ${roomUp} && !!__interiors.room.data.robTill`, "inside", 60000);
+      await t.until(`!__interiors.room.data.robFamily || !!__interiors.room.data.robFamily.done`, "the kid's family gone", 30000);
       await t.frames(120);
     };
     if (ONLY !== "pocket") await this.room(t, sides, size, snap, pickOpt, intoPizza);
