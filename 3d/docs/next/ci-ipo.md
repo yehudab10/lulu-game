@@ -201,3 +201,30 @@ caught fraud with three real holders made whole.
   −6,071 vs her alone (best −5,867). Retuned on the way: the multiple 3–5 → 8–12 months (holders' yield was ~300 %), a
   dividend payout of a quarter, the escrow stream tied to the dividends + a breach debt (an old shop could list, collect
   and walk), fractions carried on the dividend (per-sale rounding paid the funds nothing).
+- 2026-12-21 — **landing 3: the client road (OFF, `?ipo=1`).** `features/ipo/{net,road,index}.js`: Inspector Gittel's
+  Window 3 + Reb Feivel's bench (ci/wallst's `addDesk("regulator", …)` at its `counter` / `bench` spots), Kessler Brothers on
+  the Exchange floor (`addDesk("exchange", …)`), the auditor at HER counter (`ctx.playershops.addRoomHook` — a small additive
+  hook, checked in `playershops`), THE BELL (`/stocks/list`; the bell money collected at once; `ctx.mp.event("ipobell")` for
+  friends), 📱 › 🔔 Going public (her listing + moves with two presses, crooked ones in grey; Collect; players' shops: Buy 1 /
+  Buy 5 / Sell), letters (the subpoena + `ctx.law.addWarrant` with ci/finance's SECURITIES FRAUD / MARKET MANIPULATION /
+  INSIDER TRADING; the board; the activist; a breach; a holder made whole), player rows appended to ci/stocks' `board()`
+  (so ci/wallst's big board shows up to 3). Tests: `ipo` (the whole road on scripted people against the local relay, the
+  coins −330 +bell, the board, lock-up, a cooked listing caught → holder whole, letter, warrant, ban) and `ipomp` (two
+  pages: one price, he buys 60 from the float, none of his coins reach her, her real sales pay HIS dividend into HIS
+  wallet, a week of her escrow). Pictures `3d/docs/qa/ipo-phone-{844x390,390x844}.png`.
+
+## 12. WHEN IT GOES ON (the coordinator's deploy → then this session)
+
+- **The deploy adds** to the global Board object: `/stocks/*` v2 (audit · list · order · move · collect · delist · report ·
+  board · mine · config) and tables `stock_books`, `stock_cust`, `stock_due`, `stock_case`, `stock_kv` + columns
+  `stock_list.s`, `stock_hold.lost`, `stock_hold.acc`; `shops.mjs` calls `onSale` at each real sale (a no-op while
+  `WORLD.stocks` is 0). Off = `/stocks/config` says `{ off: 1 }` and the client stays quiet.
+- **Then** (this session): `data.js › SWITCH.on = true`, ONE What's New note, and:
+- **`store/RESUBMIT_18PLUS.md`** — the STOCKS line becomes: "STOCKS: Phone > Messages > Stocks: a broker character trades
+  shares of made-up in-game companies for coins, with fees; a practice account too. A player's in-game shop can be listed
+  (a 6-letter ticker picked from a fixed list) and other players can buy its shares for coins; coins only ever move
+  between a player and the game." (≈ +150 characters — trim elsewhere to stay ≤ 4,000.) No new typed text: the ticker
+  is picked from a list, the shop's name is the one it already has.
+- **The privacy table** (row "User Content → Other User Content"): add "a listed shop: its ticker (picked from a list),
+  who holds how many shares, coins the game owes a player" — player id + numbers only.
+
