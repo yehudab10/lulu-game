@@ -260,7 +260,7 @@ Told ci/wallst: its knish cart's lunch line runs ACROSS the pavement (1.6 + k·0
 would leave the walk free.
 
 **Next:** the coordinator's "on" → flip `data.js › SWITCH.on`, the ONE note "Manhattan + Gelt Street" (with ci/wallst's
-sentence; held text below), core + platform + the six manhattan tests + the friends' highway tests, land.
+sentence, received 09:20: "Pay the toll, take the Dead Battery Tunnel and walk Gelt Street: ring-the-bell trading, a knish from a cart, and a goat statue that just eats your portfolio."; held text below), core + platform + the six manhattan tests + the friends' highway tests, land.
 
 ## Hand-over (ci/tunnel, 2026-12-21 ~07:10 UTC — context budget reached)
 
