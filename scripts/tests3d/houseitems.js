@@ -161,7 +161,7 @@ module.exports = {
       await g(`(${I}.debug.S.hand = ${I}.debug.S.bag.findIndex(x => x.id === "lampshade"), true)`);
       await g(`${I}.useCar()`);
       t.check("the lampshade on her head at the wheel", await g(`!!(ctx.car.attached && ctx.car.attached.head) && ${I}.debug.R.carWorn === "lampshade"`));
-      await g(`${I}.useCar()`);
+      await g(`${I}.useCar()`); await t.frames(30);          // (ci/props: off when her hand gets there — the arm at the wheel)
       t.check("…and off", await g(`!(ctx.car.attached && ctx.car.attached.head) && ${I}.debug.R.carWorn === null`));
       // rugelach to Avigail riding shotgun
       await g(`(${I}.add("rugelach", null, false), ctx.G.avigailRide = true, true)`);

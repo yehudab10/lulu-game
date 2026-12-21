@@ -30,7 +30,7 @@ import { G as GADGET, fireOnFoot, missilesN, spend, onMissileHit } from "./gadge
 import { kickNear } from "../life/wind.js";
 import { alarmClear } from "../life/alarm.js";
 import { PORCH, tackle } from "../crime/porch.js";
-import { play, busy, fly, streetEnv, roomEnv, actInfo, clearActs } from "./act.js";
+import { play, busy, fly, streetEnv, roomEnv, actInfo, clearActs, playCar, actFor, hasAct, VERB_ACT } from "./act.js";
 import { current as currentRoom } from "../interiors/engine.js";
 
 const S = store("houseitems", { bag: [], hand: 0, away: false });
@@ -59,6 +59,7 @@ export function add(id, from = null, stolen = true) {
         return false;
     }
     S.bag.push({ id, from, stolen: !!stolen, uses: ITEMS[id].uses || 0 });
+    if (!ITEMS[id].make) ensureModels(["homesItems"]).catch(() => { });      // (the house's own things: drawn from homes_items — at the wheel too)
     S.hand = S.bag.length - 1; S.away = false;
     saveSoon();
     log("add", { id, from, stolen: !!stolen });
@@ -205,7 +206,7 @@ export function use(opts = {}) {
         try { target.hit && target.hit(); } catch (e) { console.error("[houseitems] bonk", e); }
         consumed = !!it.uses && --it.uses <= 0;
         // (the pan's swing, the seltzer's spritz, the pillow's feathers, the blower's gale, the balloon's splash, the broom)
-        act(D.bonk || "BONK", { target, prop: fresh, dazeT: target.kind === "cop" ? CAP.bonkStun : 0 }, D.bonk === "SPLOOSH");
+        act(actFor("BONK", D), { target, prop: fresh, dazeT: target.kind === "cop" ? CAP.bonkStun : 0 }, D.bonk === "SPLOOSH");
     } else if (verb === "EAT") {
         say(fill(pick(LINES.EAT[it.id] || LINES.EAT.any), { item: name }));
         try { heal(1); } catch (e) { /* no run */ }
@@ -224,7 +225,7 @@ export function use(opts = {}) {
         noticed("SQUEAK", it.id);
     } else if (verb === "THROW") {
         say(fill(pick(LINES.THROW), { item: name }));
-        consumed = true; act(D.bonk || "SPLOOSH", { target: null, prop: fresh }, true);
+        consumed = true; act(actFor("THROW", D), { target: null, prop: fresh }, true);
     } else if (verb === "GIVE") {
         const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : LINES.GIVE.neighbour;
         say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN" }), target.obj, 3.2);
@@ -401,7 +402,7 @@ on("homes:exit", e => {
     if (!ctx.enabled(ID) || !e || !e.held || !ITEMS[e.held]) return;
     add(e.held, e.key, !e.own);
 });
-on("run:start", () => { R.eat = 0; unwear(); clearActs(); R.hideT = 0; });
+on("run:start", () => { R.eat = 0; unwear(); clearActs(); R.hideT = 0; if (S.bag.some(x => ITEMS[x.id] && !ITEMS[x.id].make)) ensureModels(["homesItems"]).catch(() => { }); });
 on("foot:start", () => { ensureModels(["homesItems"]).catch(() => { }); });
 // 🌶️ the pepper spray she bought (features/garage), used on foot: her arm comes up to spray (garage draws the cloud)
 on("item:use", e => { if (e && e.id === "pepper" && e.onFoot) { const p = luluPerson(); if (p && p.act) p.act("spray"); } });
@@ -520,23 +521,26 @@ export function useCar() {
     if (kind === "TOSS") {
         target = tossTarget(it.id);
         // (out of the window with nobody to land on = gone for nothing: a second press — ci/props)
-        if (!target && !(R.arm === it.id + ":TOSS" && R.armT > 0)) { R.arm = it.id + ":TOSS"; R.armT = 3; carSay(fill(pick(L.TOSS.arm), f)); log("arm", { id: it.id, verb: "CAR:TOSS", car: true }); return { verb: "ARM:CAR:TOSS", target: null }; }
+        if (!target && !(R.arm === it.id + ":TOSS" && R.armT > 0)) { R.arm = it.id + ":TOSS"; R.armT = 3; carSay(fill(pick(L.TOSS.arm), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); log("arm", { id: it.id, verb: "CAR:TOSS", car: true }); return { verb: "ARM:CAR:TOSS", target: null }; }
         R.arm = "";
         carSay(fill(pick(target ? L.TOSS[target.kind] : L.TOSS.none), f));
         try { target && target.hit && target.hit(); } catch (e) { console.error("[houseitems] toss", e); }
-        tossProp(it.id);
+        const carProp = () => propOf(it.id);
+        playCar("TOSS", { prop: carProp, beat: () => tossProp(it.id) });
         consumed = true;
     } else if (kind === "HORN") {
         R.chickenHorn = true;
         carSay(pick(L.HORN));
+        playCar("HORN", { prop: () => propOf(it.id), beat: () => tone(1500, 0.25, "sawtooth", 0.05, 1800) });
         consumed = true;
     } else if (kind === "GIVE_AVIGAIL") {
-        if (ctx.G && ctx.G.avigailRide) { carSay(fill(pick(L.GIVE_AVIGAIL), f)); try { ctx.avigail && ctx.avigail.bump(4, { quiet: true }); } catch (e) { /* */ } consumed = true; target = { kind: "avigail" }; }
-        else carSay(fill(pick(L.noAvigail), f));
+        if (ctx.G && ctx.G.avigailRide) { carSay(fill(pick(L.GIVE_AVIGAIL), f)); playCar("GIVE", { prop: () => propOf(it.id) }); try { ctx.avigail && ctx.avigail.bump(4, { quiet: true }); } catch (e) { /* */ } consumed = true; target = { kind: "avigail" }; }
+        else { carSay(fill(pick(L.noAvigail), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); }
     } else if (kind === "WEAR") {
-        if (R.carWorn === it.id) { ctx.car.attach("head", null); R.carWorn = null; carSay(fill(pick(L.WEAR.off), f)); }
-        else { const o = propOf(it.id); if (o) { o.position.set(0, 0.08, 0); ctx.car.attach("head", o); } R.carWorn = it.id; carSay(fill(pick(L.WEAR.on), f)); }
-    } else carSay(fill(pick(L.none), f));
+        if (R.carWorn === it.id) { playCar("WEAR", { beat: () => ctx.car.attach("head", null) }); R.carWorn = null; carSay(fill(pick(L.WEAR.off), f)); }
+        // (on her head when her hand gets there — the arm brings it up)
+        else { const o = propOf(it.id); if (o) { o.position.set(0, 0.08, 0); o.visible = false; ctx.car.attach("head", o); } R.carWorn = it.id; carSay(fill(pick(L.WEAR.on), f)); if (!playCar("WEAR", { prop: () => propOf(it.id), beat: () => { if (o) o.visible = true; } }) && o) o.visible = true; }
+    } else { carSay(fill(pick(L.none), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); }
     log("use", { id: it.id, verb: "CAR:" + kind, target: target ? target.kind : null, car: true });
     emit("stat", { id: "houseItemUses", n: 1 });
     if (consumed) gone();
@@ -629,5 +633,5 @@ ctx.houseitems = {
     add, use, swap, addTarget,
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
-    debug: { chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; R.arm = ""; R.armT = 0; R.keepT = 0; R.marked = {}; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
+    debug: { ready: () => !!models.homesItems, VERB_ACT, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; R.arm = ""; R.armT = 0; R.keepT = 0; R.marked = {}; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
 };
