@@ -80,3 +80,17 @@ NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=doorsweep-manhattan node scr
 NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=doorsweep-midwood DOORSWEEP_ONLY=kollege node scripts/smoke3d.js
 ```
 Times on one machine (fast clock): Manhattan ~2 min, Midwood ~5–7, Lakewood ~4, Jerusalem / Tel Aviv < 1, road ~1.
+
+## Next round (the coordinator, 2026-12-21, after the landing) — for a fresh builder
+
+"There and anywhere else": finish the doors above that need set-up, and the other ways OUT of a room.
+1. Doors that need set-up first, each set up through its feature's own test helpers / ctx, then the same in + out check
+   (add a `prep` to the matching `doorsweep-*.js`, or a small `doorsweep-owned.js`):
+   her own house (decor: start on her street), an owned real-estate house (realestate: buy one), a leased player shop
+   (playershops: lease one), the corporate offices (corporate: hire her), the casino (airport landside: widen the
+   probe grid round the casino's door, or probe at `ctx.casino`'s door), the federal prison's release (fedprison).
+2. The other exits, one representative room each in Midwood, Manhattan and Jerusalem: closing time while inside,
+   Shabbos coming in while inside, thrown out by a guard, arrested inside (Manhattan's arrest is done; do Midwood +
+   Jerusalem — abroad deports, check that's the feature's rule and not the highway by accident).
+   Check the same things the sweep checks (on foot, at that room's door or wherever the feature says, same world,
+   unstuck quiet) — never the highway by accident.
