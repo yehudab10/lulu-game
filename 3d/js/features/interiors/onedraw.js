@@ -10,7 +10,6 @@ import { WALLS } from "./frontwall.js";
 const ON = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("onedraw") !== "0";
 const cache = new Map();      // room id → { sig, geo }
 const V = new THREE.Vector3(), N = new THREE.Matrix3();
-let mat = null;
 
 function candidate(rt, o) {
     const m = o.material;
@@ -45,9 +44,10 @@ function merge(list) {
     G.computeBoundingSphere();
     return G;
 }
+/** One per room, never shared: a shell material carried over from the last room made every room after the first ~40 % slower to
+ *  draw here (software GL, measured; same picture, same draws). Its program is still shared. */
 function material() {
-    if (mat) return mat;
-    mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide });
     mat.name = "RoomShell";
     mat.onBeforeCompile = sh => {
         sh.vertexShader = "attribute vec2 aRM; varying vec2 vRM;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n    vRM = aRM;");
@@ -70,7 +70,7 @@ export function oneDraw(rt) {
     let c = cache.get(rt.def.id);
     if (!c || c.sig !== sig) { if (c) c.geo.dispose(); cache.set(rt.def.id, c = { sig, geo: merge(list) }); }
     for (const o of list) o.visible = false;
-    const mesh = new THREE.Mesh(c.geo, material());
+    const mesh = new THREE.Mesh(c.geo, rt.own(material()));
     mesh.name = "RoomShell"; mesh.castShadow = list.some(o => o.castShadow); mesh.receiveShadow = true;
     mesh.raycast = () => {}; mesh.userData.fadeOk = false; mesh.userData.wallLike = true;
     mesh.matrixAutoUpdate = false; mesh.updateMatrix();

@@ -19,6 +19,20 @@ if performance improves".
 arrests, pets, traffic. Jerusalem and Tel Aviv tint the grass the same way Manhattan did (`ground: "#E3D6BC"` / `"#DDD5C3"`):
 photograph them and try `pave` there first.
 
+## What it costs (main → here, MEDIUM, the same view; ms = the whole frame in software GL, only good for comparing)
+
+| room | draws | ms |
+|---|---|---|
+| bank | 55 → 43 | ~122 → ~125 (not re-timed after the last fix) |
+| hospital | 81 → 67 | 139 → 98 |
+| police | 85 → 74 | 133 → 99 |
+| courthouse | 59 → 47 | 120 → 98 |
+| bar | 81 → 54 | 150 → 139 (one run) |
+| office | 249 → 128 | 68 → 64 (one run) |
+| Gelt Street / campus | same | level, within noise (± 5 %) |
+
+The shading alone cost ~15 % of a frame at first; the matte highlight and drawing the shell last (`ground.js`) pay for it.
+
 ## How to look and measure
 
 - Rooms: `GLOW_TAG=before GLOW_ROOMS=bank,police [GLOW_POSE=1] [GLOW_VIEW=up] [GLOW_Q=low] SMOKE3D_ONLY=glowuptour node scripts/smoke3d.js`
