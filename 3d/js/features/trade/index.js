@@ -21,6 +21,8 @@ import * as H from "../../hud.js";
 import { SHUK, shukDebug } from "../jerusalem/shuk.js";
 import { marketDef } from "../market/room.js";
 import * as R from "./rules.js";
+import { install as installFarm, farm } from "./farm.js";
+import { FARM_GOODS, STANDING } from "./farmdata.js";
 import { SWITCH, GOODS, BAGS, CUSTOMS, BUYERS, SEASONS, STALL, HOMESELLER, MEKHES, ORDERS, JOBBER, CLOCK, GREEN, JETHOLD, L } from "./data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -30,6 +32,8 @@ if (QP === "0" || QP === "off") SWITCH.on = false;
 if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\btrade\b/.test(Q);
 
 export const S = R.heal(store("trade", R.fresh()));
+// 🧺 slice 4: the farm's crates are goods too (sold by Yankel, not Kilo — `farm: true`)
+Object.assign(GOODS, FARM_GOODS);
 export const LOG = [];
 const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -50,6 +54,7 @@ export function today() {
 }
 // ── 📝 orders with a name on them: a new ask each played day she owns a Shlepper; an old one lapses (a line) ──
 function dayTick() {
+    try { farm.farmDay(); } catch (e) { console.warn("[trade] farm day", e); }
     if (!live()) return;
     if (!Array.isArray(S.orders)) S.orders = [];
     for (const o of S.orders.slice()) if (S.played > o.due) { S.orders.splice(S.orders.indexOf(o), 1); const d = ORDERS[o.k]; if (d && o.left > 0) text(d.who, L.orderGone(d), "📝"); }
@@ -128,7 +133,7 @@ export async function stall(io = null) {
     for (let k = 0; k < 40; k++) {
         const ids = Object.keys(GOODS);
         // (the goods first once she has a bag — the bag row last, so a stray tap never buys another one)
-        const ilIds = ids.filter(id => !GOODS[id].us);
+        const ilIds = ids.filter(id => !GOODS[id].us && !GOODS[id].farm);
         const sells = Object.keys(BUYERS.shmulik.wants).filter(id => carryOf(id));
         const keys = sells.map(id => "sell:" + id).concat(S.bags ? ilIds.concat(S.box ? [] : ["box"], ["bag"]) : ["bag"]);
         const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : id === "box" ? L.boxBuy : id.startsWith("sell:") ? sellLabel("shmulik", id.slice(5)) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
@@ -358,29 +363,30 @@ on("interior:exit", e => {
 
 // ── 🤝 THE BUYERS (their own people, wrapped: rule 13) ──
 /** The jobber's floor for a good: what a flooded buyer still pays. */
-const floorFor = id => R.floorOf(JOBBER, GOODS[id], GOODS[id] && GOODS[id].us ? MEKHES.rate : CUSTOMS.rate, STALL.cap);
+const floorFor = id => R.floorOf(JOBBER, GOODS[id], GOODS[id] && GOODS[id].farm ? 0 : GOODS[id] && GOODS[id].us ? MEKHES.rate : CUSTOMS.rate, STALL.cap);
 /** What a buyer pays for the next one of a good now (0 = doesn't want it). */
 export function offer(bid, id) {
     const b = BUYERS[bid];
     if (!b || !b.wants[id]) return 0;
     const o = orderFor(bid, id);
-    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, tnow(), b.half, b.depth), b.depth, R.seasonMul(SEASONS, id, seasonIds()) * (o ? ORDERS[o.k].mul : 1), floorFor(id));
+    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, tnow(), b.half, b.depth), b.depth, R.seasonMul(SEASONS, id, seasonIds()) * (o ? ORDERS[o.k].mul : 1) * farm.orderMul(bid, id), floorFor(id));
 }
-export const haveOf = id => S.home.filter(u => u.g === id).length;
+export const haveOf = id => (GOODS[id] && GOODS[id].farm ? farm.F().crates : S.home).filter(u => u.g === id).length;
 export const carryOf = id => (S.where === "il" ? S.carry.filter(u => u.g === id).length : 0);
 const stockOf = bid => (BUYERS[bid] && BUYERS[bid].il ? (S.where === "il" ? S.carry : []) : S.home);
-function sellLabel(bid, id) { const o = orderFor(bid, id); return L.sellRow(GOODS[id], BUYERS[bid].il ? carryOf(id) : haveOf(id), offer(bid, id)) + (o ? L.orderRow(ORDERS[o.k], o.left) : ""); }
+function sellLabel(bid, id) { const o = orderFor(bid, id), so = farm.orderMul(bid, id) > 1 ? farm.order() : null; return L.sellRow(GOODS[id], BUYERS[bid].il ? carryOf(id) : haveOf(id), offer(bid, id)) + (o ? L.orderRow(ORDERS[o.k], o.left) : "") + (so ? ` · 📝 standing order (${so.left} of ${so.n} today)` : ""); }
 /** Sell n of a good to a buyer → coins taken (one by one: each pays less). */
 export function sell(bid, id, n = 1) {
     const b = BUYERS[bid];
     if (!live() || !b || !b.wants[id]) return 0;
     let got = 0;
     for (let k = 0; k < n; k++) {
-        const src = stockOf(bid), i = src.findIndex(u => u.g === id);
+        const src = GOODS[id] && GOODS[id].farm ? farm.F().crates : stockOf(bid), i = src.findIndex(u => u.g === id);
         if (i < 0) break;
         const p = offer(bid, id), o = orderFor(bid, id);
         src.splice(i, 1);
         if (o) { o.left--; if (!o.left) note("orderDone", { k: o.k }); }
+        if (GOODS[id] && GOODS[id].farm) farm.soldCrate(bid, id);
         S.buyers[bid] = S.buyers[bid] || {};
         R.bump(S.buyers[bid], id, 1, tnow(), b.half, b.depth);
         got += p;
@@ -447,13 +453,15 @@ on("interior:enter", e => {
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "trade", order: 58, visible: () => live() && (S.home.length || S.carry.length || S.where === "held" || S.box || plotzHeat() >= 0.5),
+        ctx.phone.addPin({ id: "trade", order: 58, visible: () => live() && (S.home.length || S.carry.length || S.where === "held" || S.box || plotzHeat() >= 0.5 || (S.farm && ((S.farm.crates && S.farm.crates.length) || S.farm.so))),
             row: () => ({ icon: "🧳", color: "#5D4037", title: L.pin, sub: S.where === "held" ? L.pinSub(0, 0, heldOwe()) : L.pinSub(R.kg(GOODS, S.home.concat(S.carry)), R.paid(S.home.concat(S.carry)), 0) }),
             render(el) {
                 const cnt = a => Object.entries(a.reduce((m, u) => (m[u.g] = (m[u.g] | 0) + 1, m), {})).map(([id, n]) => `${GOODS[id] ? GOODS[id].icon : "📦"} ${GOODS[id] ? GOODS[id].short : id} ×${n}`).join("<br>");
                 const where = { "": "packed at home", il: "with her in Israel", desk: "behind TKA's counter at Ben Gurion", hold: "in the plane's hold", arrive: "at JFK — customs", held: `in customs' cage at JFK · ${heldOwe()} 💰 owed` }[S.where] || "";
                 const hp = plotzHeat() >= 0.5 ? `<p class="lp-fine">${L.heatSub} (he forgets in a few played days)${S.box ? " · " + L.boxHave : ""}</p>` : S.box ? `<p class="lp-fine">${L.boxHave}</p>` : "";
-                el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${hp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
+                const fc = farm.F().crates, so = farm.order();
+                const fp = (fc.length ? `<p><b>In the trunk</b> (Kugel Acres):<br>${cnt(fc)}</p>` : "") + (so ? `<p class="lp-fine">${STANDING.pin(so.n, so.left)}</p>` : "");
+                el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${hp}${fp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
             } });
     } catch (e) { console.warn("[trade] pin", e); }
 });
@@ -467,8 +475,9 @@ on("boot", () => {
     sp.act = () => { if (live()) stall(); };
 });
 
+installFarm({ S, live, today: () => today(), holy: () => holy(), STALL, BUYERS, text, note });
 export const api = {
-    get on() { return live(); }, S, GOODS, BUYERS, today, tnow, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
+    get on() { return live(); }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {
     debug: { S, LOG, FORCE, R, on: v => { SWITCH.on = v !== false; return SWITCH.on; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; }, give(id, n = 1, paid = 50) { for (let i = 0; i < n; i++) S.home.push({ g: id, paid, day: today() }); saveSoon(); return S.home.length; } },
