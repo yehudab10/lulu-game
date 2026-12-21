@@ -137,7 +137,7 @@ module.exports = {
       t.check(`failed the academy: −60 💰 (a sink: ${c0} → ${await coins()}), not hired`, await coins() === c0 - 60 && !await g(`${C}.has("cop")`));
       await desk("desk"); await pickOpt(/Join the force/, "join");
       const again = await readOut(); await closeAll();
-      t.check("…again the same day: no wall — the proctor stays late for another 60 (ci/limits); she says not now, nothing paid", /proctor can stay late/i.test(again) && await coins() === c0 - 60, again);
+      t.check("…again the same day: no wall — the proctor stays late for another 60 (ci/limits); she says not now, nothing paid", /Sit it again today · 60/.test(again) && await coins() === c0 - 60, again);
       await setClock(T0 + DAY);
       await g(`(${D}.K.force.exam = "pass", true)`);
       await desk("desk"); await pickOpt(/Join the force/, "join");
