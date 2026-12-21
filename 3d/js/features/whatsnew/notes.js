@@ -16,8 +16,6 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
-    { id: "manhattan-tunnel", date: "2026-12-21", kind: "big", emoji: "🌆", title: "Manhattan, through the tunnel",
-        text: "Past Midwood, take the Dead Battery Tunnel. 8 coins at Marv's booth, and lower Manhattan is yours: Gelt Street, cabs, towers. Leave by the Hollandaise toward Lakewood. It's not faster. It's Manhattan.", where: "hw:manhattan" },
     // ── 2026-12-21 ──
     { id: "finance-fund-office", date: "2026-12-21", kind: "small", emoji: "🏦", title: "Funds and funny business",
         text: "The investment desk now has a hedge fund that wants alpha, and an inspector who needs sharp eyes to spot the funny trade on a tape.", where: "midwood:bank" },
