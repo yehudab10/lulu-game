@@ -9,6 +9,7 @@
 //   • a SOUND
 // index.js decides WHAT a use does (and does it at once, as before); this file only shows it: play(kind, opts).
 // Kinds: BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT DROP SQUEAK GIVE WEAR UNWEAR SHOW · STOW TAKE OFFER · CRUMBS FLIP PUSH STEAM
+// · ROLL RING NAP DRY (ci/props part 2)
 // (contexts.js rows name one with `fx`). Cheap: no new draw calls but the thing in flight; nothing runs when idle.
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
@@ -329,6 +330,28 @@ const KINDS = {
     // a spritz on something hot: a cloud of steam
     STEAM: (env, o) => { snd("hiss", 0.8); return start(env, "spray", [[0.35, () => { const at = hitPoint(env, o.target, _a, 2.2, 0.6); for (let i = 0; i < 26; i++) env.puff(at.x + rnd(-0.5, 0.5), at.y + rnd(0, 0.5), at.z + rnd(-0.5, 0.5), rnd(-0.3, 0.3), rnd(1.2, 2.6), rnd(-0.3, 0.3), rnd(0.7, 1.2), rnd(0.9, 1.6), PAL.steam[i % 2]); }]],
         () => stream(env, PAL.water, 3, 5.5, 0.35, 0.32, 0.45, 0.6), 0.12, 0.8); },
+    // ── ci/props, part 2: the thin props' own ──
+    // 🪵 the rolling pin on the baker's dough: both hands back and forth, flour puffs off the counter
+    ROLL: (env, o) => {
+        turnTo(env, o.target);
+        snd("swish"); snd("swish", 0.4); snd("swish", 0.8);
+        const flour = () => { const at = hitPoint(env, o.target, _a, 0.7, 0.95); burst(env, at, PAL.feather, 8, 0.8, 0.45, 0.8, 0.6); };
+        return start(env, "sweep", [[0.2, flour], [0.45, () => word(env, o.target, "roll… roll… 🥖", "#FFE0B2", !o.target)], [0.6, flour], [0.95, flour]]);
+    },
+    // 🔔 her pan on a brass bell: a swing, a BONG, sparks of brass
+    RING: (env, o) => {
+        turnTo(env, o.target);
+        snd("whoosh");
+        return start(env, "swing", [[beatOf("swing"), () => { const at = hitPoint(env, o.target, _a, 0.9, 1.4); tone(1180, 0.6, "sine", 0.08); tone(590, 0.5, "triangle", 0.05); burst(env, at, PAL.star, 14, 2, 0.45, 0.7); word(env, o.target, "BONGGG! 🔔", "#FFD54F", !o.target); thump(0.4); }]]);
+    },
+    // 🛏️ the pillow set down, she flops on it: feathers, a "Zzz"
+    NAP: (env, o) => start(env, "place", [[beatOf("place"), () => { snd("thwump"); const h = hand(env, _a); burst(env, h, PAL.feather, 12, 0.8, 0.5, 1.2, 0.6); }], [0.75, () => { word(env, null, "Zzz… 💤", "#B3E5FC", true); if (o.healed) { snd("yum"); env.person.obj.getWorldPosition(_a); _a.y += 1.7; burst(env, _a, PAL.heart, 8, 0.9, 0.4, 0.9, 1.2); } }]]),
+    // 🍂 the blower turned on herself (or a walk): the rain flies off in a spray
+    DRY: (env, o) => {
+        snd("blower");
+        return start(env, "blow", [[0.5, () => word(env, o.target, o.target ? "VRRRM! 🍂" : "*fwoosh* dry! 💨", "#E0E0E0", !o.target)]],
+            () => { env.person.obj.getWorldPosition(_a); for (let i = 0; i < 2; i++) env.puff(_a.x + rnd(-0.3, 0.3), _a.y + rnd(0.4, 1.6), _a.z + rnd(-0.3, 0.3), rnd(-2, 2), rnd(0.2, 1.4), rnd(-2, 2), rnd(0.25, 0.4), rnd(0.4, 0.7), (o.target ? PAL.leaf : PAL.water)[i % 3]); }, 0.1, 1.1);
+    },
 };
 const POPS = [];         // things settling from a pop (1.45× → 1×)
 
@@ -401,7 +424,7 @@ export function hasAct(kind) { if (!kind) return false; return kind.startsWith("
 /** 🌍 ON THE WIRE (ci/props; coordinator-approved, rule 11): what she just did goes out as [code, seq] on her existing update
  *  (multiplayer `d.ha` / party `x.ha`) for ~1.2 s — code = the index here. APPEND ONLY (an old client clamps an unknown code
  *  and plays nothing). */
-export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER"];
+export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER", "ROLL", "RING", "NAP", "DRY"];
 /** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
 export function otherEnv(person) {
     if (!person || !person.obj) return null;

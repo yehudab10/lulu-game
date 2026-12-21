@@ -518,6 +518,8 @@ hook("hud", dt => {
 
 ctx.carcare = {
     cond: k => (SKINS[k] ? cond(k) : null), mine, wash, fix, fit, muffler, gossip, wear: k => wear(cond(k)),
+    /** A little of the dirt off her own car k (features/houseitems: a water balloon on the windshield — never a real wash) → true if it was dirty. */
+    rinse(k, n = 0.2) { if (!on_() || !SKINS[k] || !owned(k)) return false; const c = cond(k); if (!(c.dirt > 0.05)) return false; c.dirt = clamp(c.dirt - n); saveSoon(); return true; },
     /** What other players see of car k (multiplayer's d.cc): [dirt 0..10, dents 0..3] — a fresh wash shows clean; null
      *  when it isn't one of hers. */
     look(k) { if (!on_() || !SKINS[k] || !owned(k)) return null; const c = cond(k); return [shining(c) ? 0 : Math.round(Math.min(1, c.dirt) * 10), Math.max(0, Math.min(3, c.dents | 0))]; },

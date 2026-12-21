@@ -14,7 +14,7 @@
 
 export const ID = "houseitems";
 export const BAG_MAX = 3;
-export const CAP = { eat: 2, dropStun: 6, bonkStun: 2.6 };
+export const CAP = { eat: 2, dropStun: 6, bonkStun: 2.6, hideStun: 7 };
 
 export const ITEMS = {
     // (ci/props: WEAR / SHOW are no longer what a press falls back to — a thing with nothing to do here is PUT AWAY; a hat
@@ -52,11 +52,11 @@ export const LABELS = {
 /** The short word on the 🎒 touch button. */
 export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
 /** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
-export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 }, GIVE_fav: { generous: 1 } };
+export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 }, GIVE_fav: { generous: 1 }, GIVE_kid: { generous: 1 }, WALK: { trusted: 1 }, RING: { wild: 1 } };
 /** 🌍 How long the WORLD takes to need it again (golden rule 14 › no hard limits — no "≤ N a day"): seconds of real time.
  *  Inside it the same kindness / joke gets the world's "again?" — a line, no new memory, no favour (rule 5 stays kept by
  *  shrinking returns, not a counter). */
-export const WORLD = { fetch: 600, stare: 1800, stoop: 4 * 3600, plants: 6 * 3600, fed: 12 * 3600, ate: 3 * 3600 };
+export const WORLD = { fetch: 600, stare: 1800, stoop: 4 * 3600, plants: 6 * 3600, fed: 12 * 3600, ate: 3 * 3600, walk: 4 * 3600, bake: 6 * 3600 };
 export const AGAIN = {
     SQUEAK: { grown: ["Again with the chicken?!", "We SAW the chicken, Lulu. We saw it.", "*doesn't even look up* …the chicken. Again."], kid: ["The chicken's back!", "Do the chicken again! …wait, you did."] },
     WEAR_lampshade: { grown: ["Still with the lampshade.", "It hasn't gotten funnier, sweetheart."], kid: ["Lamp lady again!"] },
@@ -64,6 +64,12 @@ export const AGAIN = {
     plants: ["*psst psst* — \"Lulu, they're DROWNING. They've had plenty, thank you!\"", "*mists the ferns again* — a voice through the screen: \"They're plants, not FISH!\""],
     fed: ["Again? Sweetheart, I'm on a DIET. …fine, leave it on the porch.", "Another one?! You're spoiling us. My cardiologist says no. My heart says… also no. Thank you!"],
     fetch: ["*SQUEAK* — {pet} lies down. Panting. …fetch is over for now. {pet} has CHOSEN NAP.", "*squeaks* — {pet} looks at her like: again? Give me a minute."],
+    walk: ["*VRRRM* at a clean walk — \"Lulu, mamele, it's CLEAN. You did it this morning! Save the batteries.\"", "*blows a spotless walk* — a voice from the window: \"The leaves haven't even FALLEN yet!\""],
+    lamp: ["*freezes under the lampshade again* — the cop stops right in front of her. \"…lamps don't wear SNEAKERS, Lulu.\"", "*lamp pose* — \"Same lamp. Same sneakers. Same girl. Nice try.\""],
+    cart: ["*sweeps round {vendor}'s cart again* — \"It's CLEAN, sweetheart! The pigeons haven't even had lunch yet.\""],
+    cartFed: ["*offers {vendor} another seltzer* — \"Another? I'll float away! Keep it, keep it.\""],
+    beds: ["*mists the beds again* — Yankel: \"They're WATERED, Lulu. The worms are asking for umbrellas.\""],
+    bake: ["*picks up the rolling pin* — Mrs. Feldman: \"Again? The dough's RESTING, mamele. Like you should. Come back later.\""],
     ate: ["*fries another egg* — \"We JUST ate, Lulu. …it smells wonderful, though.\"", "*sizzle* — \"Another egg?! Nobody's hungry, mamele. Save it for Shabbos.\""],
 };
 
@@ -72,6 +78,9 @@ export const STARE = {
     SQUEAK: { grown: ["…did that chicken just SQUEAK at me?", "Nu? A chicken? In THIS economy?", "*stares at the rubber chicken* …I have questions."], kid: ["AGAIN! Do it AGAIN!", "*giggles* The chicken TALKED!", "Can I hold the chicken?!"] },
     WEAR_lampshade: { grown: ["…a LAMPSHADE. On a Tuesday.", "Sweetheart, the party ended in 1987.", "Is she… lit? Is that the joke?"], kid: ["She's a LAMP!", "*points* Mommy, the lady is a lamp!"] },
 };
+
+/** 🏆 Reading a trophy's plate (a trophy taken from a family's shelf): whose it is — the way it goes home. */
+export const PLATE = ["*reads the plate* — \"{FAMILY} FAMILY · LEAGUE CHAMPS · 1994 · 212\". …the {family}. Somebody's missing this.", "*turns the trophy over* — engraved: \"To our {FAMILY}, the best bowler on the block.\" …it should go back to the {family}."];
 
 export const LINES = {
     BONK: {
@@ -112,6 +121,8 @@ export const LINES = {
     FRY: { self: ["*CRACK… SSSSS* — a perfect sunny-side up, in her own pan. Bubbe would weep.", "*fries an egg* …the secret is the PAN. It's always the pan."],
         guest: ["*fries an egg for the table* — \"In MY kitchen, with HER own pan? …I like this girl.\" (They owe her one.)", "*an egg for whoever's hungry* — \"Now THAT'S a guest!\""],
         sneak: ["*SSSSSS* — …frying an egg. While sneaking. The whole house can SMELL it.", "*sizzle* …upstairs a floor creaks. Somebody smells breakfast."] },
+    RINSE_clean: ["*SPLOOSH* on the car — it was already clean. Now it's clean AND wet.", "*lobs the balloon at her car* — SPLOOSH. …it was spotless. Now it has a puddle under it."],
+    BAKE_full: ["*rolls the dough* — Mrs. Feldman: \"Even! Beautiful! Take a rugelach— no hands? Next time, then. I'll REMEMBER.\""],
     SHOP: ["\"Leave the {item} by the door, sweetheart. This is a SHOP.\" *she puts it away*", "\"Is that a {item}? Put it AWAY. I've seen things.\" *she puts it away*"],
     FULL: ["Hands full — the {item} stays here.", "*no room* …the {item} stays behind."],
     SHOW: ["*holds up the {item}* Behold.", "*shows everyone the {item}* …nobody asked. She shows them anyway."],
