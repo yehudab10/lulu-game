@@ -70,6 +70,8 @@ export const TUNE = {
         first: [80, 140], every: [150, 260],
         still: 2.4,          // s stopped (a stop sign, a jam, the rest-area lot, parked) before a moped creeps up
         warn: 1.7,           // s to react: HONK / drive off / (on foot) ✋ clutch the purse
+        warnFoot: 2.4,       // …on foot (ci/thieves): the reaction row's window — a thumb's (the pickpocket's is the same)
+        shomrim: 8,          // s after her 📞 until the Shomrim stop the moped at a light (every coin back, no bonus)
         capFrac: 0.12,       // never more than this share of the wallet…
         cap: 45,             // …and never more than this many coins
         minWallet: 15,       // a wallet this thin isn't worth his time
@@ -143,6 +145,11 @@ export const SNATCH = {
     caught: ["OW! My moped! My dignity!", "OK OK, take it back!", "Worst. Snatch. Ever."],
     lulu: ["GIVE THAT BACK!", "That's my GAS money!", "Oh you did NOT."],
     lost: (n) => `<b>🛵 He got away with ${n} 💰</b><small>(a cheap lesson — Ima will say she told you so)</small>`,
+    rowWarn: "🛵 A moped's creeping up!",
+    rowFlee: n => `🛵 He took ${n} 💰!`,
+    call: ["Shomrim! A moped just grabbed my coins!", "SHOMRIM! Teal moped! Going THAT way!"],
+    dispatch: ["📞 \"Shomrim. A moped? We've got a guy at every light. Give us a minute.\"", "📞 \"Moped, got it. Moishe's on a bike. A FAST bike. A minute.\""],
+    shomrimBack: n => `<b>🔦 The Shomrim stopped him at the light: +${n} 💰 back</b><small>every coin — "he was going 9 miles an hour"</small>`,
 };
 export const THEFT = {
     warn: "<b>🚨 SOMEONE'S AT YOUR CAR!</b><small>run back to it — quick!</small>",

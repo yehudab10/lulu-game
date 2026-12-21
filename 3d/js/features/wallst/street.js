@@ -38,6 +38,10 @@ region("goat", 0, 544, 512, 192, (g, w, h) => { g.fillStyle = "#3e2f1c"; g.fillR
 for (const [i, [id, txt, bg]] of [["knish", "KNISHES", "#c62828"], ["coffee", "COFFEE · PRETZELS", "#4e342e"], ["shine", "SHOE SHINE", "#37474f"], ["news", "THE SHMOOZE", "#1a237e"]].entries())
     region("cart_" + id, 512, 544 + i * 64, 512, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.5}px Fredoka, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2); });
 region("residences", 512, 912, 512, 96, (g, w, h) => { g.fillStyle = "#101010"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#e6c766"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${h * 0.42}px Georgia, serif`; g.fillText("THE RESIDENCES · 70", w / 2, h * 0.54); });
+// (ci/highlife, more residences) the side doors' signs: the one-bedroom's, the Ticker Lofts', the Crown's canopy
+region("shaft", 512, 848, 512, 64, (g, w, h) => { g.fillStyle = "#4e342e"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffe0b2"; g.font = `700 ${h * 0.46}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("APARTMENTS · RING THE SUPER", w / 2, h * 0.54); });
+region("lofts", 0, 736, 512, 64, (g, w, h) => { g.fillStyle = "#212121"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffb300"; g.font = `800 ${h * 0.62}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("TICKER LOFTS", w / 2, h * 0.54); });
+region("crown", 0, 912, 512, 96, (g, w, h) => { g.fillStyle = "#004d40"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#ffe082"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${h * 0.42}px Georgia, serif`; g.fillText("♛ THE CROWN", w / 2, h * 0.54); });
 region("boiler", 0, 848, 512, 64, (g, w, h) => { g.fillStyle = "#1a237e"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.42}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SHTICK & SONS · 2ND FL.", w / 2, h / 2); });
 region("ticker", 0, 800, 1024, 48, (g, w, h) => { g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.62}px "Courier New", monospace`; g.textBaseline = "middle"; let x = 8; for (const r of board().rows) { const s = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(s, x, h / 2); x += g.measureText(s).width; if (x > w) break; } });
 function atlas() {
@@ -223,6 +227,39 @@ export function buildStreet(root) {
             const a = F.at(a0 + 0.65, 1.4), m = F.at(a0 + 2.3, 0.7);
             doors.push({ id: "penthouse", room: "penthouse", x: a.x, z: a.z, fx, fz, name: "Chutzpah Tower — the residences", home: true,
                 man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Ruben (the doorman)", colors: { Top: "#1a237e", Bottom: "#1a237e", Hair: "#424242" } } });
+        }
+        // (ci/highlife, "more than one penthouse") three more residences' doors, each with its own man beside it (outside.js
+        // makes him): the one-bedroom's brown side door at Nickel & Dime's left end · the Ticker Lofts' brick entrance at the
+        // Exchange's right end (the mass stands back behind the portico: a little vestibule comes out to the walk) · the
+        // Crown's glass door + green-and-gold canopy at the bank tower's right end (the duplex is up under the gold crown)
+        if (id === "brokerage") {
+            const F = frame(P), a0 = -F.hw + 3.5;
+            fbox(G, F, a0, a0 + 1.2, 0, 2.6, -0.15, 0.1, "#5d4037"); fbox(G, F, a0 + 0.95, a0 + 1.05, 1.2, 1.3, 0.1, 0.14, "#c9a227");
+            fbox(G, F, a0 - 0.2, a0 + 1.4, 2.6, 2.72, -0.15, 0.4, "#3e2723"); fsign(T, F, "shaft", a0 - 1.1, a0 + 2.3, 2.76, 3.24, 0.13);
+            for (const k of [0, 1, 2]) fbox(G, F, a0 + 1.5, a0 + 1.75, 1.1 + k * 0.28, 1.3 + k * 0.28, -0.12, 0.12, "#e0e0e0");      // the buzzers
+            const a = F.at(a0 + 0.6, 1.4), m = F.at(a0 + 2.4, 0.8);
+            doors.push({ id: "resShaft", room: "resShaft", x: a.x, z: a.z, fx, fz, name: "The apartments upstairs (ring the super)", home: true,
+                man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Mr. Feivish (the super)", colors: { Top: "#6d4c41", Bottom: "#37474f", Hair: "#757575" } } });
+        }
+        if (id === "exchange") {
+            const F = frame(P), a0 = F.hw - 5.2;
+            fbox(G, F, a0 - 0.8, a0 + 2.1, 0, 3.8, -6.0, -0.3, "#a5543a"); fbox(G, F, a0 - 0.9, a0 + 2.2, 3.8, 4.0, -6.0, -0.2, "#7b3a26");
+            fbox(G, F, a0, a0 + 1.3, 0, 2.8, -0.42, -0.2, "#212121"); fbox(GL, F, a0 + 0.15, a0 + 1.15, 1.6, 2.6, -0.2, -0.16, "#cfe3ec");
+            fsign(T, F, "lofts", a0 - 0.75, a0 + 2.05, 2.92, 3.76, -0.18);
+            const a = F.at(a0 + 0.65, 1.4), m = F.at(a0 + 2.6, 0.8);
+            doors.push({ id: "resLoft", room: "resLoft", x: a.x, z: a.z, fx, fz, name: "The Ticker Lofts (the freight door)", home: true,
+                man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Benny (the porter)", colors: { Top: "#424242", Bottom: "#212121", Hair: "#3e2723" } } });
+            cols.push([F.at(a0 + 0.65, -3).x, F.at(a0 + 0.65, -3).z, 1.6]);
+        }
+        if (id === "bank") {
+            const F = frame(P), a0 = F.hw - 6.5;
+            fbox(G, F, a0 - 0.15, a0 + 1.55, 0, 3.0, -0.3, 0.12, "#c9a227"); fbox(G, F, a0, a0 + 1.4, 0, 2.85, 0.12, 0.18, "#1c2b30"); fbox(G, F, a0 + 0.68, a0 + 0.72, 0.2, 2.6, 0.18, 0.22, "#c9a227");
+            fbox(G, F, a0 - 1.4, a0 + 2.8, 3.1, 3.26, -0.2, 2.8, "#004d40"); fbox(G, F, a0 - 1.4, a0 + 2.8, 3.26, 3.74, 2.7, 2.82, "#c9a227"); fsign(T, F, "crown", a0 - 1.0, a0 + 2.4, 3.3, 3.7, 2.84);
+            for (const s2 of [a0 - 1.3, a0 + 2.7]) fbox(G, F, s2 - 0.05, s2 + 0.05, 0, 3.1, 2.65, 2.75, "#c9a227");
+            fbox(G, F, a0 - 1.4, a0 + 2.8, 0, 0.02, -0.2, 2.8, "#1b5e20");                  // a green carpet
+            const a = F.at(a0 + 0.7, 1.4), m = F.at(a0 + 2.3, 0.7);
+            doors.push({ id: "resCrown", room: "resCrown", x: a.x, z: a.z, fx, fz, name: "The Crown — the residences", home: true,
+                man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Anton (the concierge)", colors: { Top: "#004d40", Bottom: "#263238", Hair: "#212121" } } });
         }
         if (id === "bank" || id === "regulator") {
             const F = frame(P), a0 = -F.hw + 4.5, room = id === "bank" ? "grill" : "goat", c = id === "bank" ? "#7f1d1d" : "#1b5e20";

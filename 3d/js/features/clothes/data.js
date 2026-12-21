@@ -18,7 +18,8 @@ export const BASE = { top: "#4FC3F7", skirt: "#283593", tights: "#2B2B3A", shoes
 
 /**
  * The pieces. slot · shop (midwood | lakewood | jfk) · price · color · shape (outer: coat | puffer | cardigan | robe ·
- * acc: shades | headband | scarf | pearls | bag | bigbag | coffee) · brand · line (the card's one line).
+ * acc: shades | headband | scarf | pearls | bag | bigbag | coffee) · brand · line (the card's one line) · guard: true = a
+ * zipped bag / money belt — a pickpocket who reaches for it fumbles and gives up (features/underworld, ci/thieves).
  */
 export const PIECES = [
     // ── HER OWN (the owner: "Lulu should also have the default clothes in her closet"): owned from the start, free, in her
@@ -52,6 +53,8 @@ export const PIECES = [
       line: "Her father wore these ironically never." },
     { id: "mw_itbag", slot: "acc", shape: "bag", shop: "midwood", price: 480, color: "#E3CBA8", brand: "Goldie Gelt", name: "The It Bag", icon: "👛",
       line: "Holds one lipstick. Diagonally." },
+    { id: "mw_zipbag", slot: "acc", shape: "bag", shop: "midwood", price: 140, color: "#37474F", brand: "Tight Grip", name: "The Zip-Tight Crossbody", icon: "👝", guard: true,
+      line: "Three zippers and a clasp. Pickpockets give up at zipper two." },
     { id: "mw_puffer", slot: "outer", shape: "puffer", shop: "midwood", price: 650, color: "#F4F4F4", brand: "Kanada Kugel", name: "The Puffer", icon: "🧥",
       line: "Rated for minus forty. Worn at plus sixty." },
     { id: "mw_camel", slot: "outer", shape: "coat", shop: "midwood", price: 900, color: "#C19A6B", brand: "Maison Motek", name: "Camel Long Coat", icon: "🧥",
@@ -78,6 +81,8 @@ export const PIECES = [
       line: "Every vort. Every sheva brachos. Every Tuesday." },
     { id: "lk_pocketbook", slot: "acc", shape: "bigbag", shop: "lakewood", price: 160, color: "#4A2E22", brand: "Simcha's", name: "The Big Pocketbook", icon: "👜",
       line: "Fits four siddurim, a kugel and somebody's baby." },
+    { id: "lk_moneybelt", slot: "acc", shape: "bag", shop: "lakewood", price: 110, color: "#6D4C41", brand: "Simcha's", name: "The Money Belt", icon: "👝", guard: true,
+      line: "Worn under the coat. A pickpocket finds lint and a sense of failure." },
     { id: "lk_robe", slot: "outer", shape: "robe", shop: "lakewood", price: 300, color: "#7B1E3A", brand: "Velour Royale", name: "The Shabbos Robe", icon: "👘",
       line: "Velour. A zipper. Royalty, basically." },
     { id: "lk_coat", slot: "outer", shape: "coat", shop: "lakewood", price: 450, color: "#1D2A5C", brand: "Simcha's", name: "Navy Wool Coat", icon: "🧥",

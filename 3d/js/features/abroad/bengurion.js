@@ -204,6 +204,8 @@ async function passport(rt, i) {
             if (rt.disposed) return;
             await CO.customs(rt, o);
             if (rt.disposed) return;
+            await runTripHooks("customs", rt, { at: "tlv", sp: o });     // (🧳 features/trade: what's in her Shleppers)
+            if (rt.disposed) return;
             d.stamped = true; setLanes(d, true);
             emit("stat", { id: "abroadStampsTLV", n: 1 });
             note("stamp", {});

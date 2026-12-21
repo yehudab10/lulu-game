@@ -39,8 +39,8 @@ module.exports = {
     const base = path.join(__dirname, "..", "..", "3d", "js", "features", "fedprison");
     const R = await import(url.pathToFileURL(path.join(base, "rules.js")).href);
     const DA = await import(url.pathToFileURL(path.join(base, "data.js")).href);
-    const fed = ["SECURITIES FRAUD", "INSIDER TRADING", "BRIBING A PUBLIC SERVANT (A CITY CONTRACT)", "ARMORED CAR ROBBERY (A SACK)", "BANK HEIST (WITH A BANANA)", "CASINO CAGE ROBBERY (COUNT NIGHT)", "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", "SMUGGLING (UNDECLARED CHEESE)", "BRIBERY", "MONEY LAUNDERING (CASINO CHIPS)"];
-    const town = ["SPEEDING", "ROBBERY (CARTOON)", "PICKPOCKETING", "BRIBING AN OFFICER (KUGEL FUND)", "ATTEMPTED BRIBERY (A FIXED TICKET)", "GRAND THEFT AUTO", "BILLING FRAUD (PAPER)"];
+    const fed = ["SECURITIES FRAUD", "INSIDER TRADING", "BRIBING A PUBLIC SERVANT (A CITY CONTRACT)", "ARMORED CAR ROBBERY (A SACK)", "BANK HEIST (WITH A BANANA)", "CASINO CAGE ROBBERY (COUNT NIGHT)", "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", "SMUGGLING (FEDERAL)", "BRIBERY", "MONEY LAUNDERING (CASINO CHIPS)"];
+    const town = ["SPEEDING", "ROBBERY (CARTOON)", "PICKPOCKETING", "BRIBING AN OFFICER (KUGEL FUND)", "ATTEMPTED BRIBERY (A FIXED TICKET)", "GRAND THEFT AUTO", "BILLING FRAUD (PAPER)", "UNDECLARED GOODS (CUSTOMS FINE)", "SMUGGLING (UNDECLARED CHEESE)"];
     t.check(`🏛️ federal: ${fed.length} of law's charges are tagged`, fed.every(c => R.isFederal(c)), fed.filter(c => !R.isFederal(c)).join(", "));
     t.check(`🚓 ordinary crimes stay with the town jail (${town.join(" · ")})`, town.every(c => !R.isFederal(c)), town.filter(c => R.isFederal(c)).join(", "));
     R.tag("CUSTOMS FRAUD (THE PORT)");
@@ -89,7 +89,9 @@ module.exports = {
     let touchOk = true; const touchMiss = [];
     const doHot = async (id, d) => { await at(id, d); const ok = await touchUse(); await fingerOut(); if (!ok) touchMiss.push(id + ":" + await t.L(`(() => { const b = document.getElementById("tx_intTalk"); const r = __lulu3d.ctx.interiors && window.__interiors.room; return b ? [b.style.display, (document.querySelector("#dialog")||{}).textContent.slice(0,60), r && r.busy, r && r.near && r.near.id, r && !!r.auto, document.body.className, document.getElementById("touch").className, __lulu3d.input.device].join("/") : "none"; })()`)); touchOk = touchOk && ok; await tapOut(); };
     // the cell picture first: her in her own cell
-    await at("desk", 1.1); await t.frames(40);
+    const khaki = await g(`(() => { let top = null; __interiors.room.lulu.obj.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top; })()`);
+    t.check(`👕 camp khakis for the sentence (her top ${khaki})`, khaki === "#c9b98c");
+    await g(`(() => { const r = __interiors.room, o = r.lulu.obj; o.position.set(-10.5, 0, -6.2); o.rotation.y = Math.PI; if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI; ctx.cam.free.pitch = 0.36; } return true; })()`); await t.frames(50);
     await keep("cell-sideways");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("cell-upright");
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
@@ -166,6 +168,7 @@ module.exports = {
     await tapOut();
     await doHot("count", 0.6);
     await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
+    t.check("👗 …in her own clothes again (the save's outfit was never touched)", await g(`(() => { let top = null; const o = ctx.car && ctx.foot && ctx.foot.lulu ? ctx.foot.lulu.obj : null; if (!o) return true; o.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top !== "#c9b98c"; })()`));
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
     t.check("✉️ Marty writes once she's out (📱 Messages)", await g(`!!(ctx.phone && ctx.phone.inbox && ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein"))`));
 

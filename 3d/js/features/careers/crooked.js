@@ -139,7 +139,7 @@ export async function officeOffer(rt, who, o0) {
     const c = C(), g = graft(c), o = Object.assign({}, o0, { emoji: MENDEL.emoji, person: null, color: MENDEL.color });
     const keys = Object.keys(G.TAKES);
     const nT = takesToday(g);
-    const hi = nT ? `Again, Madam Mayor? Twice in one day, people TALK. I'll do it — but every crumb today is ${nT + 1}× as hot. Your funeral. Figuratively.` : "Madam Mayor! Just passing. With some… opportunities. Everyone does it. Nobody gets caught. Mostly.";
+    const hi = nT ? `Again, Madam Mayor? Twice in one day, people TALK. I'll do it — but every crumb today is hotter than the last — ${Math.round((1 + G.REPEAT.heat * nT) * 100)}% the heat. Your funeral. Figuratively.` : "Madam Mayor! Just passing. With some… opportunities. Everyone does it. Nobody gets caught. Mostly.";
     const i = CR.force.pick != null ? keys.indexOf(CR.force.pick.shift()) : await rt.choose(MENDEL.name, hi, keys.map(k => OFFER[k]).concat(["🙅 \"Out, Mendel.\""]), o);
     g.day = dayKey(); saveSoon();
     if (i == null || i < 0 || i >= keys.length) { if (ctx.react && ctx.react.did) try { ctx.react.did("careers:mayor:clean", { trusted: 1 }, [], "hall"); } catch (e) { /* */ } if (!quiet()) await rt.say(MENDEL.name, "Out! Fine. Out. You'll call me. They always call me.", o); return false; }
@@ -166,6 +166,7 @@ export function auditDay(pd = CR.force.played != null ? CR.force.played : played
     g.pd = pd;
     const d = G.day(g.heat, roll != null ? roll : CR.force.roll != null ? CR.force.roll : V.rng(V.seedOf(`audit:${pd}:${Math.round(g.heat * 1000)}`))());
     g.heat = d.heat;
+    if (!d.found) g.pot = G.cold(g.pot);          // (the trail goes cold a little each day — HEAT.trail)
     saveSoon();
     if (!d.found) return false;
     const back = Math.min(g.pot, Math.max(0, wallet.coins | 0));
