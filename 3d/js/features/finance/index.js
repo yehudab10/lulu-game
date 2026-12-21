@@ -136,16 +136,20 @@ function rCanJoin(id) {
     if (held.length >= 3) return "Three jobs already? When do you sleep? Drop one and come back.";
     return "";
 }
+// (no hard limits — golden rule 14: each try costs its fee; only after two flops inside the same hour does the person say
+//  "sleep on it" — his patience, not a counter of days)
+const flopped = key => ((SAVE.fl || (SAVE.fl = {}))[key] || []).filter(t => now() - t < 3600000).length >= 2 && !F.force.again;
+const flop = key => { const f = (SAVE.fl || (SAVE.fl = {})); f[key] = (f[key] || []).filter(t => now() - t < 3600000).concat([now()]); saveSoon(); };
 /** 📜 THE LICENCE — played: Mr. Feivish plays a mock client across the desk; a well-suited ticket = licensed. */
 async function licence(rt, who, o) {
     const fee = LICENCE.fee, dk = R.dayKeyOf(now());
     const i = F.force.exam != null ? 0 : await rt.choose(who, L.needLicence, [L.examRow(fee), "Not now"], o);
     if (i !== 0) return true;
-    if (SAVE.tries.licence === dk && !F.force.again) { await rt.say(who, L.examTomorrow, o); return true; }
+    if (flopped("licence")) { await rt.say(who, L.examTomorrow, o); return true; }
     const j = rCanJoin("broker");
     if (j) { await rt.say(who, j, o); return true; }
     if (!rt.pay(fee)) { await rt.say(who, L.examBroke(fee), o); return true; }
-    SAVE.tries.licence = dk; saveSoon();
+    SAVE.n.licenceTries = (SAVE.n.licenceTries | 0) + 1; saveSoon();
     if (!F.force.exam) await rt.say(who, L.examHi, o);
     if (rt.disposed) return false;
     // (the mock client: one of the first-rank clients, seeded by the day — Mr. Feivish's "pretend I'm…")
@@ -156,7 +160,7 @@ async function licence(rt, who, o) {
     try { q = await serve(rt, Object.assign({}, c, { name: `${c.name} (Mr. Feivish's cousin)` }), S, o); } finally { if (F.force.exam) BK.force.pick = null; }
     SAVE.n.exams = (SAVE.n.exams | 0) + 1; saveSoon();
     log("licence", { q });
-    if (q !== "well") { if (q) await rt.say(who, L.examFail, o); return false; }
+    if (q !== "well") { flop("licence"); if (q) await rt.say(who, L.examFail, o); return false; }
     return hired(rt, who, o, "broker", "exam", L.examPass);
 }
 /** 🪪 THE FLOOR BADGE — a price (rule 14: the world's no is a price). */
@@ -174,17 +178,17 @@ async function badge(rt, who, o) {
 async function audition(rt, who, o) {
     const dk = R.dayKeyOf(now());
     if (!covered().length) { await rt.say(who, "No binders today. The companies are shy. Come back when there's a company to read.", o); return true; }
-    if (SAVE.tries.audition === dk && !F.force.again) { await rt.say(who, L2.analystTomorrow, o); return true; }
+    if (flopped("audition")) { await rt.say(who, L2.analystTomorrow, o); return true; }
     const j = rCanJoin("analyst");
     if (j) { await rt.say(who, j, o); return true; }
     if (!F.force.audition) { const k = await rt.choose(who, L2.analystNeed, ["🔍 Read the binder", "Not now"], o); if (k !== 0) return true; }
-    SAVE.tries.audition = dk; saveSoon();
+    SAVE.n.auditionTries = (SAVE.n.auditionTries | 0) + 1; saveSoon();
     const cov = covered(), co = cov[Math.floor(R.h01(`aud:${dk}`) * cov.length)].co;
     AN.force.rate = F.force.audition || AN.force.rate;
     let q = null;
     try { q = await report(rt, co, rt.data.finS || spots(rt.def.id), o); } finally { if (F.force.audition) AN.force.rate = null; }
     log("audition", { q });
-    if (q !== "well") { if (q) await rt.say(who, L2.analystNot, o); return false; }
+    if (q !== "well") { flop("audition"); if (q) await rt.say(who, L2.analystNot, o); return false; }
     return hired(rt, who, o, "analyst", "exam", L2.analystHired);
 }
 /** 🏦 THE FUND: Mr. Kessler takes someone who has done the work (rank ≥ FUND_IN.rank at the broker's desk, the floor or
@@ -204,16 +208,16 @@ async function regExam(rt, who, o) {
     const fee = REG_EXAM.fee, dk = R.dayKeyOf(now()), G = AGENCY.boss, og = Object.assign({}, o, { emoji: "🕵️", color: "#B71C1C", person: null });
     const i = F.force.reg != null ? 0 : await rt.choose(G, L4.regNeed(fee), [L4.regExamRow(fee), "Not now"], og);
     if (i !== 0) return true;
-    if (SAVE.tries.reg === dk && !F.force.again) { await rt.say(G, L4.regTomorrow, og); return true; }
+    if (flopped("reg")) { await rt.say(G, L4.regTomorrow, og); return true; }
     const j = rCanJoin("regulator");
     if (j) { await rt.say(G, j, og); return true; }
     if (!rt.pay(fee)) { await rt.say(G, L4.regBroke(fee), og); return true; }
-    SAVE.tries.reg = dk; saveSoon();
+    SAVE.n.regTries = (SAVE.n.regTries | 0) + 1; saveSoon();
     RG.force.pick = F.force.reg || RG.force.pick;
     let q = null;
     try { q = await runCase(rt, (R.h01(`reg:${dk}`) * 1e9) >>> 0, rt.data.finS || spots(rt.def.id), og); } finally { if (F.force.reg) RG.force.pick = null; }
     log("regExam", { q });
-    if (q !== "well") { if (q) await rt.say(G, L4.regFail, og); return false; }
+    if (q !== "well") { flop("reg"); if (q) await rt.say(G, L4.regFail, og); return false; }
     return hired(rt, G, og, "regulator", "exam", L4.regPass);
 }
 async function hired(rt, who, o, id, how, line) {
