@@ -50,6 +50,7 @@ function ring(rt, n = 3) {
     try { const b = rt.data.finBell; if (b) b.rotation.z = 0.5; } catch (e) { /* */ }
     try { emit("finance:bell", { from: "boiler" }); } catch (e) { /* */ }
 }
+export const passOn = () => { try { const M = ctx.manhattan; return !!(M && M.on !== false && M.pass && typeof M.pass.give === "function"); } catch (e) { return false; } };
 const buzzLive = () => { try { return !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()); } catch (e) { return false; } };
 
 /** THE MORNING + THE CALLS, inside careers' broker shift `sh`. → true when the shift ran to the end. */
@@ -134,6 +135,11 @@ export async function boilerShift(rt, o, sh) {
                 if (wallet.spend(B.party)) { BL.stats.parties++; if (!f.quiet) await rt.say("🥩 Gevaldik Grill", B.partySaid, D0); emit("finance:party", { cost: B.party, from: "boiler" }); }
                 else if (!f.quiet) await rt.say(boss, B.partyBroke, D);
             }
+        }
+        // 🛣️ Tuvia's cousin's Easy-Peasy pass (ci/tunnel's toll: the borrowed one works until the owner reports it)
+        if (!rt.disposed && passOn() && !ctx.manhattan.pass.has) {
+            const k = f.pass != null ? (f.pass ? 0 : 1) : f.quiet ? 1 : await rt.choose("Tuvia", B.passAsk, B.passOpts, D0);
+            if (k === 0 && ctx.manhattan.pass.give("borrowed")) { BL.stats.passes = (BL.stats.passes | 0) + 1; if (!f.quiet) await rt.say("Tuvia", B.passTook, D0); emit("finance:pass", { kind: "borrowed", from: "boiler" }); }
         }
         saveSoon();
         return true;
