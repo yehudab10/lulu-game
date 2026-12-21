@@ -6266,3 +6266,13 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
   at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
   crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+
+## The stock market (`features/stocks/`, roadmap 74 C + 68, `ci/stocks`)
+
+The market itself → `ctx.stocks` (plan + THE API CONTRACT: `3d/docs/next/ci-stocks.md` §1 — ci/wallst's exchange and
+ci/finance's careers + crooked side build on it). `data.js` (listings, tape, fees, limits, caps, the broker's lines; SWITCH),
+`rules.js` PURE (Node test `stocksrules`): `walk(seed, n)` = a unit random walk at step n by the Brownian midpoint
+construction (22 hashes, nothing stored); `priceAt(row, T, events)` = p0 × exp(tape − ½σ²n + her events squashed into
+±CAP.total); `clampMove`, `buyCost` / `sellGot` (spread + commission, rounded for the house), `hoursAt`. `index.js`: the save
+`lulu3dSave.stocks` (her events by ticker, `know` marks, her tape, holdings real + practice, today's counters), `move()` as
+the ONE channel other features change a price through (never set). Readers answer with real shapes while OFF.
