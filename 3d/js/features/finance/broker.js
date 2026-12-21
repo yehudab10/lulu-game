@@ -9,6 +9,8 @@ import { ctx, emit } from "../../core/ctx.js";
 import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engine.js";
 import { CLIENTS, WHAT, SIZE, ASK, L, NAMES } from "./data.js";
 import * as R from "./rules.js";
+import { offer } from "./crook.js";
+import { L5 } from "./data.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, line, stamp, act } from "./stage.js";
 
 export const BK = { force: {}, stats: { clients: 0, well: 0, okay: 0, bad: 0 }, cur: null, log: [] };
@@ -76,6 +78,12 @@ export async function serve(rt, c, S, o = {}) {
         act(rt.lulu, q === "bad" ? "shrug" : "nod");
         act(rec, q === "well" ? "clap" : q === "okay" ? "nod" : "facepalm");
         if (!f) await rt.say(c.name, c.say[q], D);
+        // 🎩 the crooked road, offered inside the work (a shift, once a shift): a big order to run ahead of / a quiet account to churn
+        if (o.shift && !o.shift.crooked && !rt.disposed) {
+            const quiet = ["pinter", "raizy", "yanky"].includes(c.id), big = t.size !== "little";
+            if (quiet && await offer(rt, "churn", "🤫 A little voice", L5.churnAsk(c), L5.churnOpts, D)) o.shift.crooked = "churn";
+            else if (!quiet && big && await offer(rt, "front", "🤫 A little voice", L5.frontAsk(c), L5.frontOpts, D)) o.shift.crooked = "front";
+        }
         BK.stats.clients++; BK.stats[q]++;
         BK.log.push({ c: c.id, what: t.what, size: t.size, q });
         if (BK.log.length > 30) BK.log.shift();
@@ -99,7 +107,7 @@ INDOOR.broker = async function brokerShift(rt, r, o) {
         while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {
             const c = R.clientOf(sh.calls[sh.i].id);
             if (!c) { pushResult("okay"); continue; }
-            const q = await serve(rt, c, S, o);
+            const q = await serve(rt, c, S, Object.assign({}, o, { shift: sh }));
             if (rt.disposed) break;
             if (q !== "well" && q !== "okay" && q !== "bad") { await rt.say(o.name || r.home.who, r.L.early, o); break; }
             if (o.done) o.done(c, q);

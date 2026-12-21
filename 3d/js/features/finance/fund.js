@@ -13,6 +13,8 @@ import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engin
 import { INVESTORS, FUND, FUND_NAME, L3, FALLBACK } from "./data.js";
 import * as R from "./rules.js";
 import { covered } from "./analyst.js";
+import { offered, ponziWeek, ponziStart, washOffered, washRun } from "./crook.js";
+import { L5 } from "./data.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, line, stamp, act } from "./stage.js";
 
 export const FD = { force: {}, stats: { meetings: 0, investors: 0, letters: 0, out: 0, in: 0 }, cur: null, log: [], SAVE: null };
@@ -59,11 +61,13 @@ async function meeting(rt, o, f) {
     if (best) { opts.push(L3.meetOpts.pick(best.short, best.t)); keys.push("pick"); }
     opts.push(L3.meetOpts.spread); keys.push("spread");
     opts.push(L3.meetOpts.hot); keys.push("hot");
+    if (washOffered()) { opts.push(L5.washOpt); keys.push("wash"); }
     sheet(drawFund());
     const n0 = nav();
     const qmap = { pick: "well", spread: "okay", hot: "bad" };
     const i = f ? keys.indexOf(Object.keys(qmap).find(k => qmap[k] === f && keys.includes(k)) || "spread") : await rt.choose(boss(), L3.meetAsk(boss(), n0.toFixed(2)), opts.concat(["Not now"]), D0(o));
     if (rt.disposed || i == null || i < 0 || i >= keys.length) return null;
+    if (keys[i] === "wash") { await washRun(rt, D0(o)); return "bad"; }
     const k = keys[i], w = {};
     if (k === "pick") { w[best.t] = 0.6; const rest = tks.filter(x => x !== best.t); for (const t of rest) w[t] = 0.4 / rest.length; }
     else if (k === "spread") for (const t of tks) w[t] = 1 / tks.length;
@@ -88,9 +92,11 @@ async function investor(rt, o, f, S, seed) {
         sheet(drawFund());
         if (!f) await rt.say(who.name, out ? L3.redeemHi(who.name, n.toFixed(2)) : L3.pitchHi(who.name), D);
         if (rt.disposed) return null;
-        const opts = out ? L3.redeemOpts : L3.pitchOpts, qs = ["well", "okay", "bad"];
-        const i = f ? qs.indexOf(f) : await rt.choose(who.name, out ? "What do you tell him?" : "What do you pitch?", opts.concat(["Not now"]), D);
-        if (rt.disposed || i == null || i < 0 || i >= 3) return null;
+        const pz = out && offered("ponzi") && !FD.SAVE.ponzi;
+        const opts = (out ? L3.redeemOpts : L3.pitchOpts).concat(pz ? [L5.ponziOpt] : []), qs = ["well", "okay", "bad"];
+        const i = FD.force.ponzi && pz ? 3 : f ? qs.indexOf(f) : await rt.choose(who.name, out ? "What do you tell him?" : "What do you pitch?", opts.concat(["Not now"]), D);
+        if (rt.disposed || i == null || i < 0 || i >= opts.length) return null;
+        if (i === 3) { act(rec, "nod"); await ponziStart(rt, D); return "bad"; }
         const q = qs[i], fd = F();
         // the fund's paper moves (NPC money only)
         if (out) { if (i === 0) { fd.aum = Math.max(0, fd.aum - FUND.outflow); fd.out++; FD.stats.out++; } }
@@ -129,11 +135,13 @@ INDOOR.fund = async function fundShift(rt, r, o) {
     seatHer(rt, S.her);
     try {
         if ((CS().roles.fund || {}).rank >= 5 && !f) await rt.say(boss(), L3.runIt, D0(o));
+        if (FD.SAVE.ponzi) { const r0 = await ponziWeek(rt, D0(o)); FD.log.push({ id: "ponzi", q: r0 }); if (r0 === "ended" && CS().shift !== sh) return; }
         while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {
             const c = sh.calls[sh.i];
             let q = null;
             try {
-                q = c.id === "f_meet" ? await meeting(rt, o, f) : c.id === "f_letter" ? await letter(rt, o, f) : await investor(rt, o, f, S, c.pick);
+                const cid = FD.force.only || c.id;       // (tests: every call this kind)
+                q = cid === "f_meet" ? await meeting(rt, o, f) : cid === "f_letter" ? await letter(rt, o, f) : await investor(rt, o, f, S, c.pick);
             } finally { hideSheet(); }
             if (rt.disposed) break;
             if (q !== "well" && q !== "okay" && q !== "bad") { await rt.say(o.name || r.home.who, r.L.early, o); break; }
