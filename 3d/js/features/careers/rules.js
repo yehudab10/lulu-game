@@ -5,7 +5,7 @@
 import { cleanFarm } from "./farming.js";
 import { cleanSchool } from "./kollege/rules.js";
 import { cleanCivic } from "./vote.js";
-import { DAY, CAREER_DAY, PER_ROLE_DAY, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
+import { DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
 export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const days = ms => Math.floor(ms / DAY);
@@ -96,8 +96,17 @@ export function payFor(role, rank, q, done = 0, total = 1) {
     if (q === "okay") return Math.round((lo + hi) / 2);
     return total > 0 ? Math.round(lo * Math.max(0, Math.min(1, done / total))) : 0;
 }
-/** What may be paid now under the real day's career cap (golden rule 5). */
-export const capPay = (want, paidToday, cap = CAREER_DAY) => Math.max(0, Math.min(Math.max(0, want | 0), cap - Math.max(0, paidToday | 0)));
+/** What `want` coins of work pay now, after `workToday` coins of work today (golden rule 5 by economics): in full up to
+ *  `full`, then each coin past it worth e^(−over / tail) — overtime pays thin; a day's total tends to full + tail. */
+export function capPay(want, workToday, full = CAREER_DAY, tail = PAYROLL.tail) {
+    const done = Math.max(0, workToday | 0), to = done + Math.max(0, want | 0);
+    // (F(x): what x coins of work pay in a day; rounded at both ends so a day's coins add up to round(F(all its work)) ≤ full + tail)
+    const F = x => (x <= full || tail <= 0 ? Math.min(x, full) : full + tail * (1 - Math.exp(-(x - full) / tail)));
+    return Math.max(0, Math.round(F(to)) - Math.round(F(done)));
+}
+/** The pay multiplier of a role's next shift when `n` of them are already done today: 1 up to PER_ROLE_DAY, then the slow
+ *  calls (× PAYROLL.role a shift past it). */
+export const roleMult = n => (n < PER_ROLE_DAY ? 1 : Math.pow(PAYROLL.role, n - PER_ROLE_DAY + 1));
 /** SP for a shift's quality. */
 export const spFor = q => SP[q === "well" ? "well" : q === "okay" ? "okay" : "off"];
 
@@ -166,7 +175,7 @@ export function canShift(S, id, now, env, L) {
     if (env.chase) return "chase";
     if (env.busy) return "busy";
     if (!env.town) return "town";
-    if (((L && L.by && L.by[id]) | 0) >= PER_ROLE_DAY) return "twoShifts";
+    if (PAYROLL.twice.includes(id) && ((L && L.by && L.by[id]) | 0) >= PER_ROLE_DAY) return "twoShifts";      // (other roles: a third shift pays less — roleMult)
     return null;
 }
 

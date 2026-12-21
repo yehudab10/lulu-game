@@ -1,6 +1,6 @@
 // 💼 CAREERS' RULES, pure (features/careers/rules.js — ci/careers, roadmap 64), run in Node: no browser work, fast.
 //   • THE LOOP PROOF (golden rule 5): 20,000 random career actions over many real days (shifts of every quality, the
-//     envelope, exams, quits, rejoins, strikes) — career coins never pass CAREER_DAY in a real day, never come from an
+//     envelope, exams, quits, rejoins, strikes) — career coins never reach CAREER_DAY + PAYROLL.tail in a real day (overtime pays thin: no wall, ci/limits), never come from an
 //     action on a player, exam fees are never refunded
 //   • a shift's plan is the same from the same seed (a reload never re-rolls), 2–4 calls, the rank's calls only
 //   • quality + pay by rank; SP; rank thresholds (days in rank, the connection); ranks never drop from not playing
@@ -24,7 +24,7 @@ module.exports = {
 
     t.check("stage 1 (cop + nurse) is ON in the source since 2026-12-13", D.SWITCH.s1 === true);
     t.check("the farmer has a switch of its own (a boolean in the source)", typeof D.SWITCH.farm === "boolean");
-    t.check("the career cap is 500 a real day, 2 shifts a role", D.CAREER_DAY === 500 && D.PER_ROLE_DAY === 2);
+    t.check("full pay up to 500 of work a real day, 2 shifts a role; overtime's tail 100, a shift past two pays ×0.5", D.CAREER_DAY === 500 && D.PER_ROLE_DAY === 2 && D.PAYROLL.tail === 100 && D.PAYROLL.role === 0.5);
     const SHIFTS = Object.values(ROLES).filter(r => r.shift);        // (roles worked in shifts; the farmer works her beds instead)
     t.check("every role's top pay is ≤ 280 a shift and the bands rise", SHIFTS.every(r => r.pay.length === 5 && r.pay.every((b, i) => b[0] <= b[1] && b[1] <= 280 && (i === 0 || b[0] >= r.pay[i - 1][0]))));
     t.check("every role has 5 rank names and a uniform of real slots (one piece per slot, its drawn part in the extra slot)",
@@ -70,7 +70,12 @@ module.exports = {
     t.check("pay by rank: well = the top, okay = the middle, walked off = the bottom × the share done, nothing done = 0",
       R.payFor(cop, 1, "well") === 120 && R.payFor(cop, 1, "okay") === 105 && R.payFor(cop, 1, "off", 1, 2) === 45 && R.payFor(cop, 5, "well") === 280 && R.payFor(nurse, 5, "well") === 270 && R.payFor(cop, 3, "off", 0, 3) === 0);
     t.check("SP: well 3 · okay 2 · walked off 1", R.spFor("well") === 3 && R.spFor("okay") === 2 && R.spFor("off") === 1);
-    t.check("the cap: paid ≤ what's left today, never negative", R.capPay(120, 0) === 120 && R.capPay(120, 450) === 50 && R.capPay(120, 500) === 0 && R.capPay(120, 900) === 0 && R.capPay(-5, 0) === 0);
+    t.check("overtime pays thin: full up to 500, then less and less, never negative, never past 600 in a day",
+      R.capPay(120, 0) === 120 && R.capPay(120, 450) === 100 && R.capPay(120, 500) === 70 && R.capPay(120, 900) === 1 && R.capPay(-5, 0) === 0 && R.capPay(1e6, 0) === 600 && R.capPay(120, 620) < R.capPay(120, 500));
+    t.check("a role's 3rd shift pays half, the 4th a quarter (the slow calls) — the candidate + the mayor still stop at two",
+      R.roleMult(0) === 1 && R.roleMult(1) === 1 && R.roleMult(2) === 0.5 && R.roleMult(3) === 0.25
+      && R.canShift({ roles: { cop: { rank: 1, strikes: [] } } }, "cop", t0, { town: true }, { by: { cop: 5 } }) === null
+      && R.canShift({ roles: { mayor: { rank: 1, strikes: [] } } }, "mayor", t0, { town: true }, { by: { mayor: 2 } }) === "twoShifts");
 
     // ── ranks ──
     const rec = { rank: 1, sp: 0, rankAt: t0, strikes: [] };
@@ -111,7 +116,7 @@ module.exports = {
       const rows = [["dina", "off"], ["abroad", "abroad"], ["shabbos", "shabbos"], ["party", "party"], ["chase", "chase"], ["busy", "busy"]];
       t.check("a shift doesn't start: Dina · abroad · Shabbos/Yom Tov · a party activity · a chase · another job · out of town",
         rows.every(([k, w]) => R.canShift(S, "nurse", t0, Object.assign({}, ok, { [k]: true }), { by: {} }) === w) && R.canShift(S, "nurse", t0, {}, { by: {} }) === "town" && R.canShift(S, "nurse", t0, ok, { by: {} }) === null);
-      t.check("two shifts a role a real day", R.canShift(S, "nurse", t0, ok, { by: { nurse: 2 } }) === "twoShifts" && R.canShift(S, "nurse", t0, ok, { by: { nurse: 1, cop: 2 } }) === null);
+      t.check("a third shift in a role is allowed (it pays less: roleMult)", R.canShift(S, "nurse", t0, ok, { by: { nurse: 2 } }) === null && R.canShift(S, "nurse", t0, ok, { by: { nurse: 1, cop: 2 } }) === null);
       t.check("no shift in a role she doesn't hold", R.canShift(S, "cop", t0, ok, { by: {} }) === "none");
     }
     // ── more than one ──
@@ -140,7 +145,8 @@ module.exports = {
       const S = R.fresh();
       let clock = t0, coins = 0, fees = 0, worst = 0, fromPlayer = 0, envTotal = 0;
       const ledgers = {};
-      const L = () => { const k = R.dayKeyOf(clock); return ledgers[k] || (ledgers[k] = { coins: 0, by: {} }); };
+      const L = () => { const k = R.dayKeyOf(clock); return ledgers[k] || (ledgers[k] = { coins: 0, w: 0, by: {} }); };
+      const pay = want => { const p = R.capPay(want, L().w); L().w += Math.max(0, want | 0); L().coins += p; return p; };
       const dice = R.rng(99);
       const roles = ["cop", "nurse"];
       for (let n = 0; n < 20000; n++) {
@@ -150,7 +156,7 @@ module.exports = {
         else if (x < 0.07) R.quit(S, id, clock, dice() < 0.3);
         else if (x < 0.09) { if (S.roles[id] && R.addStrike(S.roles[id], 1 + Math.floor(dice() * 3), clock)) R.quit(S, id, clock, true); }
         else if (x < 0.12) {        // the envelope (inside the cap)
-          if (S.roles.cop) { const p = R.capPay(D.ENVELOPE.coins, L().coins); L().coins += p; coins += p; envTotal += p; }
+          if (S.roles.cop) { const p = pay(D.ENVELOPE.coins); coins += p; envTotal += p; }
         } else if (x < 0.13) {      // an action on another player: never coins (rule 5)
           if (R.paysCoins({ player: true })) fromPlayer++;
         } else {                    // a shift
@@ -160,8 +166,8 @@ module.exports = {
           const res = Array.from({ length: done }, () => ["well", "okay", "bad"][Math.floor(dice() * 3)]);
           const q = R.quality(res, plan.calls.length);
           if (!done) continue;
-          const p = R.capPay(R.payFor(role, S.roles[id].rank, q, done, plan.calls.length), L().coins);
-          L().coins += p; L().by[id] = (L().by[id] | 0) + 1; coins += p;
+          const p = pay(Math.round(R.payFor(role, S.roles[id].rank, q, done, plan.calls.length) * R.roleMult(L().by[id] | 0)));
+          L().by[id] = (L().by[id] | 0) + 1; coins += p;
           S.roles[id].sp += R.spFor(q);
           const nr = R.nextRank(S.roles[id], clock, dice() < 0.5);
           if (nr) { S.roles[id].rank = nr; S.roles[id].rankAt = clock; }
@@ -169,10 +175,18 @@ module.exports = {
         for (const k of Object.keys(ledgers)) worst = Math.max(worst, ledgers[k].coins);
       }
       const days = Object.keys(ledgers).length, maxShifts = Math.max(...Object.values(ledgers).map(l => Math.max(0, ...Object.values(l.by))));
-      t.check(`20,000 random career actions over ${days} real days: the most paid in one day is ${worst} (≤ ${D.CAREER_DAY})`, worst <= D.CAREER_DAY && days > 30);
-      t.check(`…never more than 2 shifts a role a day (${maxShifts})`, maxShifts <= 2);
+      t.check(`20,000 random career actions over ${days} real days: the most paid in one day is ${worst} (≤ ${D.CAREER_DAY + D.PAYROLL.tail}: overtime pays thin, no wall)`, worst <= D.CAREER_DAY + D.PAYROLL.tail && days > 30);
+      t.check(`…and nothing stopped her: up to ${maxShifts} shifts in one role in a day`, maxShifts > 2);
       t.check(`…not one coin from an action on a player`, fromPlayer === 0);
-      t.check(`…the envelopes (${envTotal}) were inside the same cap, and the exam fees (${fees}) were never paid back`, envTotal > 0 && fees > 0 && coins <= days * D.CAREER_DAY - fees);
+      t.check(`…the envelopes (${envTotal}) were inside the same cap, and the exam fees (${fees}) were never paid back`, envTotal > 0 && fees > 0 && coins <= days * (D.CAREER_DAY + D.PAYROLL.tail) - fees);
+    }
+
+    // ════ THE GRINDER (golden rule 5 by economics): a top-rank cop doing 12 perfect shifts in one real day ════
+    {
+      const top = cop.pay[4][1]; let w = 0, tot = 0; const each = [];
+      for (let n = 0; n < 12; n++) { const want = Math.round(top * R.roleMult(n)), p = R.capPay(want, w); w += want; tot += p; each.push(p); }
+      t.check(`a 12-shift day at the top rank pays ${tot} (≤ ${D.CAREER_DAY + D.PAYROLL.tail}); shift by shift: ${each.join(", ")}`, tot <= D.CAREER_DAY + D.PAYROLL.tail && each.every((p, i) => i === 0 || p <= each[i - 1] + 1) && each[3] < top / 3 && each[11] <= 1);
+      t.check("an honest day's first 500 of work is untouched by overtime", R.capPay(250, 0) + R.capPay(250, 250) === 500 && R.capPay(top, 0) === top);
     }
 
     // ════ 🚜 THE FARMER (farming.js, pure) ════
@@ -227,12 +241,12 @@ module.exports = {
         else if (x < 0.4) { if (!FM.canPlant(S.farm, i, crop, clock, 5)) { sunk += FM.CROPS[crop].seed; FM.plant(S.farm, i, crop, clock); } }
         else if (x < 0.6) FM.water(S.farm, i, clock);
         else if (x < 0.85) { const before = FM.crateCount(S.farm), h = FM.harvest(S.farm, i, clock, 5); if (h.units) { units += h.units; if (FM.crateCount(S.farm) !== before + h.units) lost++; } }
-        else if (x < 0.9) { const p = R.capPay(120, Lg().coins); Lg().coins += p; }                       // (a shift in another role the same day)
-        else { const d = new Date(clock), r = FM.sell(S.farm, clock, `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, D.CAREER_DAY - Lg().coins); Lg().coins += r.coins; earned += r.coins; }
+        else if (x < 0.9) { const p = R.capPay(120, Lg().w | 0); Lg().w = (Lg().w | 0) + 120; Lg().coins += p; }                       // (a shift in another role the same day)
+        else { const d = new Date(clock), r = FM.sell(S.farm, clock, `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, Math.max(0, D.CAREER_DAY - (Lg().w | 0))); Lg().w = (Lg().w | 0) + r.coins; Lg().coins += r.coins; earned += r.coins; }
         worst = Math.max(worst, Lg().coins);
       }
       const days = Object.keys(ledgers).length;
-      t.check(`🚜 20,000 random farm actions over ${days} real days (12 beds, every crop, shifts the same day): the most paid in one day is ${worst} (≤ ${D.CAREER_DAY})`, worst <= D.CAREER_DAY && days > 30 && earned > 0);
+      t.check(`🚜 20,000 random farm actions over ${days} real days (12 beds, every crop, shifts the same day): the most paid in one day is ${worst} (≤ ${D.CAREER_DAY + D.PAYROLL.tail}; Yankel only buys with the day's full-pay room)`, worst <= D.CAREER_DAY + D.PAYROLL.tail && days > 30 && earned > 0);
       t.check(`…${units} units picked, none lost or doubled; seeds + rent (${sunk}) are sinks: she earned ${earned} at the stand`, lost === 0 && units > 0 && sunk > 0 && FM.crateCount(S.farm) <= FR.crateMax);
       // the richest possible day at the top rank: 12 beds of the best crop, sold at the best market
       const best = Math.max(...FM.CROP_IDS.map(c => Math.ceil(FM.CROPS[c].price * 1.25) * FM.CROPS[c].units / FM.CROPS[c].days));

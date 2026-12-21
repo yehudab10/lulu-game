@@ -46,7 +46,7 @@ export function offer() {
 /** Sell him what he wants, inside the cap → { units, coins, left }. The rest (sunflowers, what the cap couldn't take) stays. */
 export function sellTo() {
     const f = farm(), t = now(), all = Object.assign({}, f.crates), want = wanted();
-    const room = Math.max(0, CAREER_DAY - (ledger().coins | 0));
+    const room = Math.max(0, CAREER_DAY - (ledger().w != null ? ledger().w | 0 : ledger().coins | 0));      // (his cash for the day: the full-pay room — ci/limits)
     f.crates = Object.assign({}, want);
     const r = FM.sell(f, t, dateKey(), room, BUY.mult);
     const leftWanted = f.crates;

@@ -14,7 +14,7 @@ import { chargeWeight } from "../law/rules.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { PROGRAMMES } from "./kollege/data.js";
-import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
+import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
 
 export const ID = "careers";
 /** Test knobs: clock (ms) pins "now"; shabbos / abroad force the gates; sting: true/false decides I.A.'s envelope. */
@@ -73,10 +73,11 @@ export function ledger() {
     if (!EARN.career.by) EARN.career.by = {};
     return EARN.career;
 }
-/** Career coins (envelopes too) under the cap → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus may add). */
+/** Career coins (envelopes too) on the overtime curve → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus
+ *  may add). The ledger counts the WORK (`w`, what full pay would have been) and the coins paid. */
 export function payCareer(want, why, job = false) {
-    const Lg = ledger(), n = R.capPay(want, Lg.coins, CAREER_DAY);
-    Lg.coins += n;
+    const Lg = ledger(), w = Lg.w != null ? Lg.w | 0 : Lg.coins | 0, n = R.capPay(want, w, CAREER_DAY);
+    Lg.w = w + Math.max(0, want | 0); Lg.coins += n;
     dirty();
     let extra = "";
     if (n > 0) { if (job) extra = payJob(n, why); else addCoins(n, why); }
@@ -235,7 +236,7 @@ export function startShift(id, seed = null) {
     K.tgt = null; K.away = false;
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
-    if (!r.quietIn) H.toast(`${r.icon} ${sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
+    if (!r.quietIn) H.toast(`${r.icon} ${(ledger().by[id] | 0) >= PER_ROLE_DAY ? L.slow : sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (a third shift: the boss says it pays half — ci/limits)      // (quietIn: the day opens on a drawn sheet — its person says it)
     internalAffairs(id, sd);
     return true;
 }
@@ -315,9 +316,9 @@ export function endShift(why = "walked") {
     let paid = 0, extra = "", up = null, capped = false;
     if (rec && done > 0 && why !== "fired" && why !== "quit") {
         const q = why === "done" ? R.quality(sh.res, total) : done >= total ? R.quality(sh.res, total) : "off";
-        const Lg = ledger();
-        Lg.n++; Lg.by[sh.role] = (Lg.by[sh.role] | 0) + 1;
-        const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true);
+        const Lg = ledger(), before = Lg.by[sh.role] | 0;
+        Lg.n++; Lg.by[sh.role] = before + 1;
+        const p = payCareer(Math.round(R.payFor(r, rec.rank, q, done, total) * R.roleMult(before)), "careers:shift", true);
         paid = p.n; extra = p.extra; capped = p.capped;
         rec.sp += R.spFor(q);
         const nr = r.noRank ? null : R.nextRank(rec, now(), conn(sh.role));      // (noRank: the election moves the candidate, not points)
@@ -331,7 +332,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? L.thin : ""}`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;
@@ -580,6 +581,7 @@ export function nextShift() {
     }
     return null;
 }
+/** Full-pay shifts left today in `id` (past them a shift pays less — never a stop, except PAYROLL.twice roles). */
 export const left = id => Math.max(0, PER_ROLE_DAY - ((ledger().by[id]) | 0));
 export const paidToday = () => ledger().coins | 0;
 export { DAY, RANKS, isCur };
@@ -607,8 +609,8 @@ export function appCalls() {
 }
 export function appLedger() {
     if (!anyLive()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
-    const L = ledger(), paid = L.coins | 0;
-    return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - paid) };
+    const L = ledger(), paid = L.coins | 0, w = L.w != null ? L.w | 0 : paid;
+    return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - w) };      // (capLeft: full pay left today; overtime pays thin past it)
 }
 export function appRoles() {
     const s = S(), t = now();

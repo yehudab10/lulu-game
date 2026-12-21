@@ -512,7 +512,7 @@ async function sellCrates() {
     if (restToday()) return LN.rest;
     if (!FM.crateCount(f)) return LN.empty;
     try { if (ctx.G && ctx.G.hint) ctx.G.hint = null; } catch (e) { /* */ }
-    const room = Math.max(0, CAREER_DAY - (ledger().coins | 0));
+    const room = Math.max(0, CAREER_DAY - (ledger().w != null ? ledger().w | 0 : ledger().coins | 0));      // (his cash for the day: the full-pay room — ci/limits)
     const r = FM.sell(f, t, dateKey(), room);
     if (!r.units) return LN.capped;
     const p = payCareer(r.coins, "careers:farm");

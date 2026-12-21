@@ -1,0 +1,115 @@
+# ci/limits — limits that come from the world, not a counter (roadmap 76, golden rule 14 › No hard limits either)
+
+The owner, 2026-12-21: "I'm personally not a huge fan of limits for the stock market or anywhere in the game really.
+Remember it's supposed to be world limited naturally rather than hard limits." This file is THE AUDIT (every hard cap a
+player can run into) and the build log. Paths are under `3d/js/features/`. Sister audit: `ci-freedom.md` (invisible
+GATES, done) — its KEPT / OWNER rows are not redone here.
+
+**Verdicts:** CONVERT = replace with a world mechanic (supply, price, shrinking returns, her state, people's patience,
+risk) with the feature's rule-5 sim still green · SAY IT = already the world, but silent or reads as a rule → one plain
+line from a person · KEEP = technical / other real players / calm budget / Dina / 18+ / App Store / a consequence she
+earned / already said by the world · OWNER = his call (recommendation first) · NOT MINE = a feature in flight (asked by
+message) or not ours.
+
+**Counts (2026-12-21):** CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
+
+## CONVERT — sorted by how often a real player meets it
+
+| # | Where | The cap today | What she sees | Protects | The world instead | Status |
+|---|---|---|---|---|---|---|
+| 1 | careers/data.js:17 `CAREER_DAY` 500 (rules.js `capPay`, engine.js `payCareer`; farm sales, envelopes, graft inside it) | all career pay ≤ 500 a real day, then 0 | "The payroll office closed for the day. Come back tomorrow for more pay." | rule 5 | OVERTIME PAYS THIN: the first 500 of a day's work pays in full; past it each coin of work is worth less (×e^(−over/100)) — the payroll office pays out of what's left in the drawer. A whole day of grinding tops out near 600 (each extra shift ≈ a third of the last). Said by the payroll line on the clock-out. | **DONE (landing 1)** |
+| 2 | careers/data.js:19 `PER_ROLE_DAY` 2 (rules.js:169) | 2 shifts a role a real day | "That's two shifts today. Come back tomorrow." | rule 5 | THE SLOW CALLS: a third shift is allowed; the boss says only the slow calls are left — it pays half, a fourth a quarter (on top of #1). The candidate's petition rounds + the mayor's office hours keep 2 (the shared ballot: other players). | **DONE (landing 1)** |
+| 3 | earn/data.js:60 `SHIFT` 3 a day, 1 a place | the HELP WANTED board says covered | "We're covered today, sweetheart…" / "Try another place." | rule 5 | Each place needs fewer hands after the first: a second shift at the same place pays half (the boss: "I can use you for the back, but it's half"); past 3 a day the pay shrinks. | LEFT |
+| 4 | earn/data.js:113 `TOWN_RIDE` 6 | wavers stop appearing | silence | rule 5 | Wavers thin out (supply) and tips shrink as the town's had its rides; a line from a waver ("everybody's home already"). | LEFT |
+| 5 | earn/data.js:110 `DELIVERY` 4 | Feldman's job stops | silence | rule 5 | Feldman's boxes run out (he says "last box, the truck comes tomorrow"); the late ones are small and pay less. | LEFT |
+| 6 | earn/data.js:118–130 `LOST` 3 · `CREW` 3 · `PHOTO` 2 · `FAMILY` 2 | stop appearing | silence | rule 5 | Supply + shrinking tips: the crew boss "already tipped you twice"; the paper "has its pictures"; lost things rarer. | LEFT |
+| 7 | homes/visits.js:26–35 per-job caps + 120 a day | toast "No coins for that one today — just the warm fuzzies." | a rule | rule 5 | Neighbours' patience: the same job again pays less ("you again? here's a little something"). | LEFT |
+| 8 | playershops/data.js:174–200 orders ≤ 450 profit a day · 3 standing · 2 special · catering 1 a venue | offers stop; pay trimmed silently | silence | rule 5 | Demand: each order of the day pays a thinner margin; the caterer "has a guy" after one. (The relay's 750 / 400 / 8 stay: other players.) | LEFT |
+| 9 | parking/refael.js:24 4 jobs a day | "(n LEFT TODAY)" label | a counter | rule 5 | Refael's lot runs out of cars; he says so. | LEFT |
+| 10 | farm/data.js:91 egg stand ≤ 20 a day | "That's all the eggs I can move today…" | a cap | rule 5 | The price per egg drops as the block fills its fridges. | LEFT |
+| 11 | crime/data.js:6–19 jaywalk 12 · park 16 · porch 12/4 · herring 8 · air 10 · tags 12 · cut/hush 8 · IA 20 | some say a line, others silence | mixed | rule 5 | Shrinking returns + growing heat (a cop notices a regular); the silent ones get their line. | LEFT |
+| 12 | cameos/crash.js:461 Hillel once a day | "Two claims in a day and the fraud desk calls ME." | a rule said by a person | rule 5 | A second claim is allowed and the fraud desk's odds grow (a clawback + INSURANCE FRAUD). | LEFT |
+| 13 | careers/data.js:62 `EXAM_TRIES_DAY` 1 | "You already tried today. Come back tomorrow." | a rule | pacing | A resit today pays the exam fee again (a price, not a lock). | LEFT |
+| 14 | moves/common.js:147 combo coins ≤ 200 a day | silence | silence | rule 5 | Shrinking returns per combo of the day. | LEFT |
+| 15 | partners/index.js:31–33 dare 3 a day · flag / ring 2 a run | the toast loses its coins | silence | rule 5 | The pot shrinks with each one. | LEFT |
+| 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | LEFT |
+| 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | LEFT |
+| 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | LEFT |
+| 19 | careers/graft.js:30 Mendel once a day · family.js:253 the Capo's offer 1 a day · sedan 2 a day | the row disappears | silence | rule 5 | Their heat curve already prices it; say it ("Mendel's busy with the other councilman"). Asked ci/careers-mayor first. | LEFT (ask) |
+
+## SAY IT — already the world; give it a person's line
+
+| Where | Today | Line |
+|---|---|---|
+| goodfor/data.js:12–18 | greyed "(done today)" rows | the nurse / the barista says it |
+| family/avigail.js:191 bouquet once a day | silence | Avigail: "One bouquet a day, Bruck. I'm not a florist." |
+| crime jaywalk / porch / herring / cut (silent ones) | silence | covered by #11 |
+| earn firsts' day cap (index.js:35) | silence (pays another day) | see OWNER 1 |
+| careers rank waits (data.js:24) | silence | see OWNER 3 |
+| power/data.js:50 the captain's 2 a week | silence, normal law happens | fine as is (law just happens) — KEEP if no line fits |
+
+## KEEP (with the reason)
+
+- **Other real players / the relay:** playershops relay caps (750 a day owner, 400 a buyer, 8 a shop, 3 played days → the
+  stranger's surcharge, 8 shops, per-town counts), careers FAIR heavyPerDay + one per target, vote TERM / FILE / SPEND,
+  clothes' numbered pieces, accounts rename a month, pets rename a day, lanes 4 bowlers, heist "someone's already robbing
+  this one", arcade jackpot show, realestate 14-day idle seizure (server), friends 30 / blocks 50, party 8.
+- **Technical:** apps' phone-tier slots + Pip limits, phone inbox 50, memory caps, notes rows, lottery history 30, arcade
+  card 999, playershops shelf / back-room sizes, closet looks.
+- **Protects her (a cap on what the world can take):** cityhall tax ≤ 50 / fees ≤ 10, bank interest ≤ 25 %, cameras ≤ 3
+  tickets, law bounty ≤ 400.
+- **Calm budget / pacing that never stops her:** react ≤ 5 situations, memory texts, soldiers' gaps, ribbon cuttings,
+  corrupt moments a run, porch pirate a run, community heals, coach nap, connect perk timing, the streak's ×7.
+- **A consequence she earned:** fired 7 days, suspended 3, the comeback rank, the valet ban, the resale ban, DMV points +
+  suspension, buzz (her own state), underworld's heat 85, the hot Fixer, the depot ban.
+- **The world already says it (supply / a person / the calendar):** valet "every car's parked", Yankel "bought all I can
+  today" (his cash; after #1 it follows the same payroll), the shed full, shops' daily special (3), the rare good,
+  souvenirs' deal of the day, realestate listings, the watch guy's "one per customer", monte's "too good for me", the
+  cart kids gone home, "Nobody honks anymore", air "THIS MORNING", cityhall's cones, secrets' "business is slow", the
+  family's circle time + Fayge's bags, the seasons' stall ("no gelt this time"), Ima's list (a new list tomorrow), the
+  Shabbos rush (Fridays), sem's chessed + classes, the shul lollipop (holy place), the kollege's two classes ("the
+  lecture room needs to air out"), hotel's valet / day room / concierge / room service, ilhotel's tip, corporate's
+  interview, campus' prototype (already shrinking 0.55^n), Sol's tips + darts + the lay-low (ci/freedom), the bed + the
+  fridge, cholent hearts, couch coins ("pockets closed"), bank card limits, the passport's 3 days (expedite exists),
+  TKA's flight times, Chaverim's free splash (then a price), the farm pen + basket.
+- **18+ / Dina / Shabbos:** the casino + lottery switch, every Shabbos / Yom Tov closing.
+
+## OWNER — his call (recommendation first)
+
+1. **earn's firsts: ≤ 300 a day (+ small firsts ≤ 60)** — each first pays ONCE EVER, the day cap only spreads them out
+   (silently). *Recommend: lift it* — once-ever rewards can't be a faucet; a new player gets her firsts the day she earns
+   them. (It changes how fast a brand-new player gets rich in her first days — that is why it is his.)
+2. **realestate: all rent ≤ 150 a played day + 10 buildings** — *Recommend:* rent that depends on tenants (a vacancy
+   now and then) and upkeep + property tax that grow with each house past the third (the clerk's line becomes the tax
+   bill), instead of the 150 trim and the 10 wall. Needs new numbers → his.
+3. **careers' rank waits (rank 4 after 7 real days in rank 3, rank 5 after 14 + a connection)** — a time gate, silent.
+   *Recommend: keep the wait but make it the world's* — "Reviews are on Sunday; you're on the list" from the boss.
+4. **Three jobs at once (careers MAX_ROLES, corporate "when do you sleep?")** — *Recommend: keep*, it is a person's line
+   and the day has hours; alternative: a 4th job allowed with missed-shift strikes.
+5. **Lottery: 10 Kvetch 5 tickets a night ("the paper roll")** — *Recommend: keep* — it is said by the machine and it is
+   a wager under rule 5's exception; lifting it only lets her lose faster.
+6. **Casino table maximums (100 / 250, 8 chips a spin)** — *Recommend: keep* — a table limit is the world's own (a real
+   casino has one) and the dealer says it.
+7. **The payroll's tail in #1** — overtime can add up to ≈ +100 on a day of many hours (the old wall was 500, the curve
+   tends to 600; a 4th shift pays ≈ a third of a normal one). Shape only, inside "a little" — flagged so he knows.
+
+Standing from ci-freedom (not redone): the pet cap (4), the second knish / day room / concierge / valet / Israel tip /
+DMV photo at a price, the loan shark's rate, the DMV express class.
+
+## NOT MINE (in flight, or not ours) — asked by message
+
+- heist/data.js:31,51–52,22 + heist/public.js:27 (20-min vault timer, one heist a run, foot robberies 2 a run / 4 a day,
+  the snatcher's 3, public catches 3) → ci/robbery's ground (ci-freedom #16).
+- homes/safes-data.js:23–25 (4 safes / 1,000 a day, same safe after 3 days) → ci/insides.
+- airport/stage3-data.js:8–10 (JFK taxi 3, the suitcase, Dovid Dov's gas money) → features/airport is the owner's other
+  account's (ci-freedom).
+- stocks, finance, wallst, manhattan, houseitems, robbery → already on the rule in their own work.
+
+## Landings
+
+- **1 — 💼 Overtime pays thin** (careers): `CAREER_DAY` becomes where overtime starts (`PAYROLL.tail` 100: each coin of
+  work past 500 is worth e^(−over/100)); the ledger counts the WORK (`w`) as well as the coins; the third shift in a role
+  is allowed at half pay (`PAYROLL.role` 0.5 a shift past two; `PAYROLL.twice`: the candidate + the mayor keep two). The
+  clock-out says "· overtime pays thin" instead of "the payroll office closed"; the boss's third-shift line. Farm sales
+  (Yankel, her stall) still take only what the full-pay room holds (his cash). Test `careersrules` (the loop proof now
+  asserts the worst day ≤ 500 + tail, a grinder's 12-shift day, the 3rd shift < the 2nd).

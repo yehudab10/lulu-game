@@ -5,7 +5,7 @@
 //     licence waits 2 days; a reference skips it); the uniform in her closet
 //   • a shift: clock in at the desk → the uniform ON → calls at real doors (a beacon + the chip) → back to clock out →
 //     pay by rank + SP, her own clothes back; a "reload" mid-shift keeps the same calls
-//   • the career cap (the payroll office closes) · 2 shifts a role a day · the envelope + I.A. → fired + BRIBERY on file ·
+//   • overtime pays thin past 500 · a third shift in a role pays half · the envelope + I.A. → fired + BRIBERY on file ·
 //     reapply after 7 days · quit + back within 30 days one rank lower · 3 strikes → fired · arrested → suspended (a public
 //     role only) · Shabbos → no shift + a running one ends · abroad → paused, nothing lost · Dina → none
 //   • 📱 › 💼 Jobs › Your work · ctx.careers (roles / line / title / office / nextShift)
@@ -179,7 +179,7 @@ module.exports = {
       t.check(`…job.shift(): ${JSON.stringify(ap.shift)}`, !!ap.shift && ap.shift.role === "cop" && /:precinct$/.test(ap.shift.place) && ap.shift.calls === sh.n && ap.shift.done === 0 && ap.shift.endsIn > 0);
       t.check(`…job.calls(): one a call, the first is "now" with metres to it, no player, no house as a Map place`, ap.calls.length === sh.n && ap.calls.filter(c => c.now).length === 1 && ap.calls[0].now && typeof ap.calls[0].far === "number" && ap.calls.every(c => c.place === null && !c.done && c.name && c.kind), JSON.stringify(ap.calls).slice(0, 200));
       t.check(`…job.roles(): ${JSON.stringify(ap.roles)}`, ap.roles.length === 1 && ap.roles[0].role === "cop" && ap.roles[0].rankName === "Probie" && ap.roles[0].onShift === true && /:precinct$/.test(ap.roles[0].place) && ap.roles[0].days >= 0);
-      t.check(`…job.ledger(): ${JSON.stringify(ap.ledger)}`, ap.ledger.cap === 500 && ap.ledger.capLeft === 500 - ap.ledger.paid);
+      t.check(`…job.ledger(): ${JSON.stringify(ap.ledger)}`, ap.ledger.cap === 500 && ap.ledger.capLeft === Math.max(0, 500 - ap.ledger.paid));
       // a "reload": the save read again from disk → the same calls, the same door
       const before = JSON.stringify(await g(`${D}.S().shift.calls`)), door = tg && tg.door;
       await g(`(() => { const L3s = ${D}.S(); const copy = JSON.parse(JSON.stringify(L3s)); ${D}.K.S = null; ${D}.K.tgt = null; return true; })()`);
@@ -231,15 +231,15 @@ module.exports = {
       t.check("…careers:shift on + off, one careers:call a call", await t.L(`__cev.filter(e => /careers:shift/.test(e)).length >= 2 && __cev.filter(e => /careers:call/.test(e)).length >= ${firstCalls ? firstCalls.length : 2}`));
     });
 
-    // ════ the cap, 2 a day ════
+    // ════ overtime pays thin + the slow calls (ci/limits: no wall, golden rule 5 by economics) ════
     await step("cap", async () => {
-      await g(`(${D}.ledger().coins = 480, true)`);
+      await g(`(${D}.ledger().coins = 480, ${D}.ledger().w = 480, true)`);
       const c0 = await coins();
       t.check("a second shift today may start", await g(`${D}.start("cop", 777)`));
       await g(`(() => { const s = ${D}.S().shift; s.res = s.calls.map(() => "well"); s.i = s.calls.length; s.back = true; return true; })()`);
       await g(`${D}.end("done")`);
-      t.check(`at 480 of 500: paid ${(await coins()) - c0} (≤ 20) — the payroll office closed`, (await coins()) - c0 <= 20 && await g(`${D}.ledger().coins`) <= 500);
-      t.check("…a third shift today: \"That's two shifts today\"", await g(`${D}.blocked("cop") === "twoShifts"`));
+      t.check(`at 480 of 500: paid ${(await coins()) - c0} (≤ 20 in full + overtime that pays thin) — never past 600 a day`, (await coins()) - c0 <= 120 && await g(`${D}.ledger().coins`) <= 600);
+      t.check("…a third shift today may start (the slow calls: it pays half)", await g(`${D}.blocked("cop") === ""`));
       await setClock(T0 + 2 * DAY);
       t.check("next day: shifts again, the ledger new", await g(`${D}.blocked("cop") === "" && ${D}.ledger().coins === 0`));
     });
