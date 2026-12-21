@@ -1,0 +1,186 @@
+# ci/ipo — 🔔 going public (roadmap 77 A = roadmap 74 C stage 2)
+
+The owner, 2026-12-08: "a working stock market which would also be by some players who choose to go public and stuff".
+2026-12-21: "Shop owner should be able to earn from shares or at least have the regulatory needs and then be able to earn
+from shares. For example to go public they'd [have] to comply with regulations and deal with the sec but it should be a
+real tradable thing once on the market with moves that could affect the stock price — the owner can also pull off illegal
+moves ofc with risk. Don't make the stock market too rigged against players — it should have some natural-ness to it… it
+should all connect — money — bigger deals… wealth — corruption". Also: no hard limits; no 18+ switch.
+
+Feature `ipo` → `ctx.ipo` (`3d/js/features/ipo/`), switch `data.js › SWITCH.on` (OFF until the coordinator deploys the
+relay part and turns `WORLD.stocks` on). Server: `server/stocks.mjs` + `server/test-stocks.mjs` (handed over by ci/stocks).
+Pure rules shared by the relay and the game: `features/ipo/rules.js` (Node sim `iporules`).
+
+Lines: parody names only (the Fairness Commission, Inspector Gittel, the Gelt Street Exchange; no real agency, exchange,
+company or person); in-game coins only, never real money or real advice; no child's / charity's / shul's money; never
+sexual; cartoon; no politics; Dina's mode gets nothing; no new pop-ups (letters, a line someone says, a row in 📱).
+
+---------------------------------------------------------------------------------------------------------------------
+
+## 1. WHAT CAN BE LISTED
+
+- **Now: a player's shop** (playershops stage 2 — the relay already keeps its real books: every real sale, its till share,
+  the cost of the good, the 👍, seized, since). One listing per SHOP (no "one an account" cap any more — rule 14: each
+  listing needs its own shop with four weeks of audited books, which is the world's own limit).
+- **Later: her farm** — when the farm has sales the relay records (today `server/farmpens.mjs` keeps only what is in the
+  pen; the egg stand is on her phone). **Later: her company** — when a business she OWNS exists on the relay (ci/finance's
+  "Lulu Kapital" is NPC paper on her phone; corporate's companies are NPC companies she works for, never hers to list).
+  Both plug into the same `businessOf(kind, ref)` + books feed; nothing else changes.
+
+## 2. THE VALUE — from the relay's own records, never from what a client says
+
+**The books** (`stock_books`, one row a shop a real day + `stock_cust`, one row a shop a buyer a real day): fed by
+`server/shops.mjs` at the moment of each REAL sale through one small additive callback (`opts.onSale(id, owner, buyer,
+share, margin, now)` — wired in `mp-worker.js` + `local-relay.js`). The client never reports a sale.
+- `margin` = the till share − what the good cost (shops.mjs already computes it).
+- **Clean margin M** over the last 28 real days = Σ margin − sales to **related parties** (a buyer who holds or held its
+  shares) − the part of any ONE buyer above 20 % of the window ("one customer isn't a business" — the auditor).
+- **Age**: the shop's `since` ≥ 28 days — the auditor's line: "Come back when you've got four weeks of books."
+- **Value** `V = MULT × M`, `MULT = 3 + min(2, age days / 180)` (three months of profit for a young shop, up to five for an
+  old one). 1,000 shares. Offering price `p = V / 1000 × d` (d = the roadshow's demand, §3).
+
+## 3. THE ROAD (rule 14: people and paper, never a menu gate) — all played, said by people
+
+1. **The filing window** at the Fairness Commission (ci/wallst's room; ci/finance's AGENCY name + Inspector Gittel — a hook
+   asked of ci/finance, not copied): Form G-1, a fee (**80**, a sink). Gittel says what's needed: an audit, a lawyer, an
+   underwriter.
+2. **The audit** — Mr. Shpitzer, CPA, VISITS her shop (✋ at her counter at an hour he names): reads the relay's books
+   (`POST /stocks/audit`) on a drawn sheet — sales, margin, who the customers are, the clean figure. Fee **100**.
+   Crooked: **the friendly auditor** (his nephew Yossi, **300**): "Some of next month is basically this month" — cooked
+   books ×1.3 or ×1.6 (corporate's `cook` play, same words) at a heat (§6).
+3. **The lawyer** — Reb Feivel Lichtig, Esq. (the prospectus, **150**): one question — "What do we say about the risks?"
+   (the whole truth / the short version). The underwriter — **Kessler Brothers** takes **7 %** of the money raised.
+4. **The roadshow** — three NPC funds (Chutzpah Capital, the Cholent Fund, Bubbe Raizy's Family Office): one pitch each,
+   three lines (modest / honest / hype). Demand `d` = the average of 0.92 / 1.00 / 1.20 — the relay computes it from the
+   three picks (a closed list; a lying client can only pick "hype", which the relay remembers). Hype opens higher and is
+   REMEMBERED: each results week that misses, the premium is cut hard (§4). Crooked: **a rumour before the roadshow** (the
+   Shmooze, a KVETCH caller) → d + 0.05, heat.
+5. **How much she sells** — Kessler: "Twenty, thirty, forty-five percent. You keep the rest. You keep control." She keeps
+   ≥ 55 %. **The lock-up** — Kessler says it: "You don't sell a share of yours for four weeks. That's the deal."
+6. **The bell** — listing day at the Gelt Street Exchange (ci/wallst's `bell`, friends in the room hear it); the ticker
+   (her 6 letters through the username filter) on the big board + Mendy's list for everyone.
+
+## 4. THE PRICE — one price for every player, from the relay
+
+`price(T) = F × π × tape(T) × flow(T)` (rules.js › `quote`, pure):
+- **F (fundamentals)** = `MULT × M / 1000` re-read once a real week on her **results day** (the listing's weekday): a good
+  week lifts it, a bad one drops it — the Shmooze runs the line. Between results F holds still.
+- **π (the pitch premium)** starts at d. A results week AT or above the pitched figure: π drifts toward 1 slowly; BELOW it:
+  `π ← 1 + (π − 1) × 0.3 − 0.03` (hype is punished, honesty barely).
+- **tape** = stage 1's fair shared walk (`stocks/rules.js › priceAt`, seeded by the ticker, 30 % a year) — fair, the same
+  for all.
+- **flow** = everyone's orders: net coins bought − sold, fading (half-life an hour), through stage 1's `impact` on a thin
+  depth (800 coins) — a big order walks the price for everyone, then it fades. Squashed to ±25 %.
+- **What she does (honest)** — checked by the relay, never claimed: **a second branch** (she owns another shop on the relay:
+  its books join, +3 %), **a price cut** (her shelf's average sits in the bottom third of the band: −1 % now, more sales
+  later), **a dividend raised** (she pays an extra dividend from her till, the relay checks the till: +2 % fading over a
+  week). A **good quarter** is never claimed: it's the books.
+- **What she does (illegal)** — §6: pump, hide a bad week, dump before a bad week she knows about, wash trades with an alt.
+
+## 5. EVERY COIN — the ledger
+
+Coins live on the phone, as everywhere; the relay keeps what must be shared + honest: the books, the escrow, what each
+player is DUE (`stock_due`), the Commission's Restitution Fund. A due is collected with `POST /stocks/collect` (zeroed on the
+relay, added on the phone — the shop till's pattern).
+
+| flow | from → to | notes |
+|---|---|---|
+| filing fee 80, audit 100 (friendly 300), lawyer 150 | her phone → nobody (sinks) | paid before the relay lists |
+| **listing proceeds** `f × 1000 × p` | the NPC funds (the house) → ESCROW on the relay | the funds BUY the float |
+| underwriter 7 % + Restitution Fund 1 % of proceeds | escrow → nobody / → the Fund | |
+| escrow release | escrow → her due, **1/12 a real week over 12 weeks** | each only while the shop is open + no case |
+| **dividends** | every REAL sale at her shop: `f_float × margin` is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
+| a trade (buy / sell her shares) | buyer's phone → the house (the float) / the house → seller's phone | stage 1's fee (1 %, min 1) + spread (0.75 %) + depth; counterparty = the float, never another player's wallet |
+| her own stake after the lock-up | the house buys at the bid, depth applies | the Commission reads her tape (§6) |
+| extra dividend (an honest move) | her till → holders' dues / the house | checked against the till on the relay |
+| **a caught fraud** | CLAWBACK: unreleased escrow + everything released + her stake (sold at the post-truth price) + her till → the case pool; **RESTITUTION first** → each real holder's due (back to what they paid for shares bought since the first crooked act, incl. losses already taken); then the FINE (→ nobody); what's still owed stays as a debt, cut from every later sale's till share | the Restitution Fund tops up if the pool is short — a real holder is NEVER short |
+| delisting (shop gone / seized / she buys out) | the house buys every real holder out at the last price | |
+
+**Why none of it is a faucet (golden rule 5 › the market lines, as amended):**
+1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` and takes back `f × M` every 28
+   days for as long as the shop sells. Released over 12 weeks: by any week w she has received `w × 0.2325 × f × M × d`
+   (after the 7 %) and paid `w × 0.25 × f × M` — for d ≤ 1.07 a walk-away is NEGATIVE at every week; hype (d 1.2) is a few
+   coins positive only until the first missed week cuts the price, and the 330 fixed fees sit on top. The sim proves the
+   mean of a walk-away cycle (build a shop, four weeks of real sales, list, walk) is below just running the shop.
+2. **Dividends come out of the shop's real profit**, which is already the relay's capped, net-sink economy (buyers lose
+   ≥ 2.4 coins for each coin of margin). No dividend without a real sale by a real player.
+3. **Trades have a counterparty and a spread**: the float. The shared tape is fair (stage 1's proof); the fee + spread +
+   depth make churn lose; a round trip by a whale walks the price both ways against him.
+4. **No self-dealing loop**: (a) the owner can't trade her own listing except selling her stake after the lock-up, read by
+   the Commission; (b) **related-party check** — sales to a holder never count in M, and no one buyer counts above 20 %, so
+   an alt buying goods to lift the price lifts nothing (and loses the 15 % tax + the cost margin on every coin); (c) an
+   alt's wash round trip pays fee + spread both ways and moves only the fading flow; (d) dividends to an alt are HER OWN
+   profit moved, not new coins; (e) depth: the float is thin (800 coins) — buying a lot of it is expensive.
+5. **A caught fraud makes REAL holders whole first** — restitution from the clawback, then the Fund; the NPC funds' part
+   is never restored (the house is not a player). One player's scheme is never another player's lost coins.
+
+The sim `iporules` (Node, a year, thousands of owners + holders): honest owners of a good shop end ahead of not listing
+(the advance + the stake's growth), walk-away cycles ≤ running the shop, frauds lose on average once the Commission's odds
+are counted, every real holder ≥ what they paid after a caught fraud, and an alt loop (owner + alt buying goods + washing
+shares) mints nothing. The numbers go in §9 and in the report.
+
+## 6. THE CROOKED ROAD — each with a growing risk and the Commission's knock
+
+ONE heat per listing on the relay (rules.js › `heat`): cooked books ×1.3 → +3, ×1.6 → +6; the friendly auditor +1; a
+rumour before the roadshow +1.5; **a pump** (a rumour through the Shmooze / KVETCH after listing: +6 % fading over 2 days)
++2 × the count so far; **hiding a bad week** (F keeps last week's figure; the truth lands DOUBLE when found) +3; **dumping
+before a bad week she knows about** (she sells her stake within 2 real days before a results week that falls ≥ 10 %: the
+relay sees it) +4; **wash trades** (an account that bought goods at her shop trades her ticker during a pump) +2. Heat
+fades 10 % a real day. Each real day the Commission looks: `p = 1 − e^(−heat/12)`, seeded by (ticker, day) — the same
+answer every time it's asked. Caught → a CASE: trading halted a day ("Halted. Pending news." — Mendy), the clawback +
+restitution + fine (§5) on the relay, the truth in the price (cooked books → the real M; hidden weeks → both), and on her
+phone: a SUBPOENA letter, the charge in court (ci/finance's registered SECURITIES FRAUD / MARKET MANIPULATION / INSIDER
+TRADING), page one of the Shmooze, a ban from listing said by Inspector Gittel ("Not in this building. Not for a year.")
+— with its crooked way back (a "compliance consultant", a big fee, heat on the next listing).
+
+## 7. THE OWNER EARNS — and can lose
+
+Proceeds (released weekly), the dividends she keeps on her own stake (they stay in her till — nothing changes for her
+part), her stake's value (sell after the lock-up at the market's price — up if the shop grew). The board: NPC shareholders
+write (a letter) when the price is 30 % under the offering; two missed weeks running → **an activist fund** (Mr. Kessler's
+cousin) demands a dividend or a sale; a long fall (under 25 % of the offering a real week) or the shop seized / gone →
+**delisted**: the house buys real holders out at the last price. A takeover offer (an NPC buyer, at F, for the whole shop)
+— later landing.
+
+## 8. THE SERVER (golden rule 3 › STANDING APPROVAL — additive, OFF, tested; the coordinator deploys)
+
+Extends `server/stocks.mjs` (v2), behind `WORLD.stocks` (stays 0). New tables: `stock_books (ref, day, m, rp, n)`,
+`stock_cust (ref, pid, day, m)`, `stock_due (pid, coins)`, `stock_case (t, at, kind, claw, rest, fine)`, `stock_fund (k, v)`;
+new columns on `stock_list` (f, ipo, mult, d, cook, heat, F, pi, week, hidden, esc, rel, state) + `stock_hold` (lost).
+Endpoints (POST unless said): `audit` (her books as the auditor reads them), `list` (now with f / pitches / cook / rumour —
+the IPO itself; a v1 body still works), `move` (honest + crooked moves, a closed list, each checked), `order` (now: the
+shared flow; the owner may SELL her stake after the lock-up), `collect`, GET `board` (+ F, state, a week line), GET
+`mine` (+ due, cases, her listing's books). Stored: player id + username (read, not stored) + numbers; the ticker is the
+only text (6 letters, the username filter, report → gone); the company name shown = the shop's existing checked name
+or the ticker — NO new free text.
+**Budget (Free plan: 100 k requests a day):** the board cached a minute server-side; the client asks the board only while
+a board / 📱 is on screen (≤ 1 a minute) and `mine` on boot + after an action; writes rate-limited (1.5 s an account, 0.3 s
+an address); results, releases, dividends and the Commission's look are computed LAZILY when a listing is read (no timer,
+no cron); `onSale` adds ≤ 2 row writes a real sale. ~200 daily players ≈ 4–6 k requests a day.
+Tests `server/test-stocks.mjs`: every endpoint incl. abuse — a client lying about sales (it can't send any), an alt wash
+trade, a related-party buyer, a flood of orders (rate), replay of an order (rate + idempotent `n` per request id), a
+caught fraud with three real holders made whole.
+
+## 9. LANDINGS
+
+1. **This plan** (+ a message to the coordinator).
+2. **The relay + the rules**: `rules.js` (pure) + `stocks.mjs` v2 + `shops.mjs`' `onSale` (+ a check in `test-shops.mjs`) +
+   `test-stocks.mjs` + the `iporules` sim. OFF.
+3. **The road on the client** (`features/ipo/`, SWITCH OFF, works against a local relay): the window, the audit at her shop,
+   the lawyer + underwriter, the roadshow, the bell; her ticker on the board (ci/stocks' `board()` + Mendy) — test `ipo`
+   (played) + `ipomp` (two clients: she lists, a friend buys, a sale pays a dividend).
+4. **Moves + the crooked road + the case** (letters, court through ci/finance, the ban) — test `ipocrook`.
+5. READY TO DEPLOY → the coordinator; then the switch ON, one What's New note, the store note, pictures.
+
+## 10. Decisions (my recommendation first)
+
+1. **Shop first; farm + company when they have books on the relay** (recommended) — vs. listing a farm on the pen's size
+   (no real numbers: every price would be a guess).
+2. **Proceeds released over 12 weeks from an escrow** (recommended: a walk-away is never a faucet, and a caught fraud has
+   something to claw back) — vs. paid at the bell (more fun once, an open faucet for walk-aways).
+3. **The house (NPC funds) is the counterparty to every trade** (recommended: never coins player → player through a trade,
+   like stage 1) — vs. a real order book between players (thin, and a real player's loss would be another's gain).
+
+## 11. Log
+
+- 2026-12-21 — plan written.
