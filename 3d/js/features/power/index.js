@@ -147,6 +147,8 @@ hook("hud", dt => {
  *  petty strike (amount < 1), never for a reckless one, a hit, a warrant or court. */
 export function pass(charge) {
     if (!live() || abroad() || rung() < F.captainRung) return "";
+    // (roadmap 67: Internal Affairs is in his drawers — no extra warnings while he's in the paper)
+    try { if (ctx.scandal && ctx.scandal.under && ctx.scandal.under("ostrow")) return ""; } catch (e) { /* */ }
     // (ci/limits: past the week's two he MAY still — odds halving each time; when he won't, the law is the law)
     const odds = R.againOdds(S.captain, now(), F.captainPerWeek);
     //  (he counts the ones he DIDN'T let go too — every strike he sees this week makes the next less likely)
@@ -176,6 +178,8 @@ export function mayor(kind) {
     if (!live() || abroad()) return "";
     if (holy()) return ML.shabbos;
     if (rung() < F.mayorRung) return ML.notYet;
+    // (roadmap 67: the mayor is in the paper this week → his office says no, in a person's words)
+    try { const u = ctx.scandal && ctx.scandal.under ? ctx.scandal.under("mayor:" + townId()) : ""; if (u) return u; } catch (e) { /* */ }
     // (ci/limits: past the week's one, another favour costs a donation to the re-election fund — doubling; a pure sink)
     const price = R.againPrice(S.mayor, now(), F.mayorPerWeek);
     const f = favours().find(x => x.kind === kind);
@@ -316,8 +320,14 @@ ctx.power = {
     get rung() { return rung(); },
     standing: () => (live() ? standing() : null), facts,
     favours, mayor, mayorLeft, pass, welcome,
-    /** (landing 3) found out: the standing drops, fading over played days. */
-    scandal() { if (!live()) return; S.scandal = S.played; saveSoon(); note("scandal", {}); },
+    /** (landing 3) found out: the standing drops, fading over played days. THE DOOR of roadmap 67's one scandal engine
+     *  (features/scandal): the story about her runs in the paper / on KVETCH / on the street from here. story (optional):
+     *  { head, size 1–3, src } — with none, the engine writes a headline of its own. → the story | undefined */
+    scandal(story) {
+        if (!live()) return;
+        S.scandal = S.played; saveSoon(); note("scandal", {});
+        try { return ctx.scandal && ctx.scandal.open ? ctx.scandal.open(Object.assign({}, story || {}, { who: "lulu" })) : undefined; } catch (e) { console.warn("[power] scandal story", e); }
+    },
     plaques: PL.api,
     /** (landing 3) an envelope's odds in words, for any label that offers one — cityhall's inspector asks ("" = off). */
     risk: k => DLS.risk(k),
