@@ -57,7 +57,7 @@ module.exports = {
     const lab = await g(`${A}.atmSpot.pos() ? ${A}.atmSpot.label() : ""`);
     t.check(`✋ at the machine's side: "${lab}"`, /service hatch/.test(lab));
     const n0 = await g(`${A}.atmHere("midwood")`);
-    t.check(`💵 the truck filled it this morning: ${n0} in the cassette`, n0 >= 180 && n0 <= 330);
+    t.check(`💵 the truck filled it this morning: ${n0} in the cassette`, n0 >= 1300 && n0 <= 2300);      // (ci/crimepay: ATM.fill 1,600–2,300, drained a little by the hour)
     await g(`(${RB}.RB.force.menu = 0, ${A}.hatch(${A}.atmSpot.pos() && (() => { const sp = ctx.town.spot("bank"); return { p: ${A}.modelPt(sp, ${A}.HATCH.x, ${A}.HATCH.z), box: ${A}.modelPt(sp, ${A}.BOX.x, ${A}.BOX.z) }; })()))`);
     const cased = await g(`${RB}.RB.log.filter(l => l.ev === "atmCase").pop()`);
     t.check(`👀 casing it: what's in it (${cased && cased.n}), who's watching`, !!cased && cased.n === n0);
@@ -101,7 +101,7 @@ module.exports = {
     await t.frames(2); await pic("truck");
     t.check("🤫 a sack while he's inside — unseen", await r2 === "ok");
     const bag = (await g(`${RB}.S.hot`)) - hot2;
-    t.check(`🔥 a sack: +${bag} hot (the biggest street job)`, bag >= 260 && bag <= 380);
+    t.check(`🔥 a sack: +${bag} hot (the biggest street job)`, bag >= 5500 && bag <= 7500);     // (ci/crimepay: TRUCK.bag)
     t.check("🏧 …and the ATM wasn't filled today (the truck never got there)", await g(`${A}.atmHere("midwood")`) === 0);
     await g(`(${TK}.despawn(), true)`);
     // the next round: two guards (the bank remembers)
@@ -137,8 +137,8 @@ module.exports = {
     // ══ 4. 🔥 NO CAP — A FAT PURSE IS HEAVY ══
     await g(`(${RB}.S.hot = 0, true)`);
     const pLight = await g(`${RB}.riskNow(0.2, "", 0)`);
-    await g(`(${RB}.addHot(900), true)`);
-    t.check(`🔥 no cap on the hot purse (${await g(`${RB}.S.hot`)})`, await g(`${RB}.S.hot`) === 900);
+    await g(`(${RB}.addHot(4000), true)`);
+    t.check(`🔥 no cap on the hot purse (${await g(`${RB}.S.hot`)})`, await g(`${RB}.S.hot`) === 4000);
     t.check(`🎒 …a fat purse is noticed: the risk ${pLight.toFixed(2)} → ${(await g(`${RB}.riskNow(0.2, "", 0)`)).toFixed(2)}`, await g(`${RB}.riskNow(0.2, "", 0)`) > pLight + 0.1);
     t.check(`🧺 …and a big load washes worse (900 → ${await g(`${RB}.R.washed(900)`)} < 9 × ${await g(`${RB}.R.washed(100)`)})`, await g(`${RB}.R.washed(900) < 9 * ${RB}.R.washed(100)`));
     await g(`(${RB}.S.hot = 0, true)`);

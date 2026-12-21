@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "careers-blocks", date: "2026-12-21", kind: "small", emoji: "🕴️", title: "Whose block is it?",
         text: "Made in the family? Mind a block for the Don, or sit down with the Farfels over one. The shopkeepers pay. The Bureau watches." },
+    { id: "crimepay-big-jobs", date: "2026-12-21", kind: "small", emoji: "💰", title: "The big jobs got bigger",
+        text: "The money truck's sack, count night at the casino and a trail's big find pay a lot more now. Get caught and the court wants it all back." },
     { id: "kotel-note", date: "2026-12-21", kind: "small", emoji: "🕊️", title: "A note in the Wall",
         text: "At the Kotel there is a small stand with paper and pencils. Write a few words, fold it, and place it in the Wall." },
     { id: "secretary-clerk-page", date: "2026-12-21", kind: "small", emoji: "📂", title: "The clerk hears things",

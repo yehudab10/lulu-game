@@ -95,7 +95,17 @@ export function seize(why) {
     try { H.toast(LINES.hot.seized, "red", { prio: 3, key: "robSeized" }); } catch (e) { /* no hud */ }
     return n;
 }
-on("law:booked", () => seize("booked"));
+/** The court's clawback when she's booked (ci/crimepay — what robberyrules' long run prices): HOT.restitution × what was
+ *  seized + the court's fine for a big job on the sheet (COURT[].fine), from her wallet as far as it goes — never into debt. */
+export function clawback(seized, charges) {
+    const want = Math.round(HOT.restitution * Math.max(0, seized | 0)) + R.bigFine(charges || []);
+    const n = Math.min(want, wallet.coins | 0);
+    if (n <= 0 || !wallet.spend(n)) return 0;
+    log("clawback", { n, want });
+    try { H.toast(fill(LINES.hot.claw, { n }), "red", { prio: 3, key: "robSeized" }); } catch (e) { /* no hud */ }
+    return n;
+}
+on("law:booked", e => { const n = seize("booked"); clawback(n, e && e.charges); });
 
 // ── a job's record: the place remembers, her name gets known, the world hears ──
 /**

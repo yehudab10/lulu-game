@@ -137,6 +137,7 @@ module.exports = {
     const p1 = R.bigChoice(S4, "shark", "cut");
     t.check(`the big choice: the prize + the one-time cut (${D.TUNE.bigCut})`, p1 && p1.prize && p1.coins === D.TUNE.bigCut);
     t.check("…once per trail, never again", R.bigChoice(S4, "shark", "cut") === null);
+    t.check(`ci/crimepay: the big find's cut is a real score ONCE — ${D.TUNE.bigCut} = ${(D.TUNE.bigCut / D.BAR.hour).toFixed(1)} honest hours (2–4); a household's cut stays pocket money (≤ ${D.TUNE.cut[1]}), a stash too (≤ ${D.TUNE.rob[1]})`, D.TUNE.bigCut >= 2 * D.BAR.hour && D.TUNE.bigCut <= 4 * D.BAR.hour && D.TUNE.cut[1] < D.BAR.hour / 6 && D.TUNE.rob[1] < D.BAR.hour / 6);
     S4.trails.shark = { start: "x", step: 4, bigFound: true, done: false };
     t.check("a second run of the same trail: no second prize", R.bigChoice(S4, "shark", "raid").prize === null);
     t.check("trail places are seeded (the same pick on every machine)", JSON.stringify(R.pickFor("ring", "k", 1, [{ id: "b" }, { id: "a" }, { id: "c" }])) === JSON.stringify(R.pickFor("ring", "k", 1, [{ id: "c" }, { id: "a" }, { id: "b" }])));

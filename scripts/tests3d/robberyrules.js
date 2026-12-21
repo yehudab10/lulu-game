@@ -2,7 +2,8 @@
 //   • the till follows the world's clock (thin in the morning, fat at closing), a till robbed today holds only what sold since
 //   • risk grows with everything the world sees (the place's memory, her name, witnesses, the mayor's patrol) and calms
 //   • the ladder: 0–5 from heat + warrants + her record + react's crooked
-//   • THE LONG RUN (golden rule 5 › Corruption may pay): one careful job may pay; farming LOSES; no job beats an honest hour
+//   • THE LONG RUN (golden rule 5 › Corruption may pay): one careful job may pay — a small one pocket money, a big one a real
+//     score ONCE (2–4 honest hours clean) whose EV stays under the honest hour it costs her; farming LOSES (ci/crimepay)
 //   • the hard lines in the data: never a kid as a mark, no guns, nothing holy in the words
 module.exports = {
   name: "robberyrules",
@@ -13,7 +14,8 @@ module.exports = {
     const base = path.join(__dirname, "..", "..", "3d", "js", "features", "robbery");
     const R = await import(url.pathToFileURL(path.join(base, "rules.js")).href);
     const D = await import(url.pathToFileURL(path.join(base, "data.js")).href);
-    const HONEST = 150;      // the low end of an honest hour (earn's shifts 125–175 + the first job; secrets' figure)
+    const BAR = D.BAR.hour;  // earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps BAR.hour within 10 %)
+    const HONEST = BAR / 6;  // POCKET MONEY: the ceiling for a small job's take — well under an honest hour
 
     // ── the till and the clock ──
     const t9 = R.tillNow("pizza", 9, null), t13 = R.tillNow("pizza", 13, null), t23 = R.tillNow("pizza", 23, null);
@@ -45,11 +47,11 @@ module.exports = {
       const farm = R.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 12 });
       const fast = R.simulate({ way, jobs: 60, gapMin: 2, careers: 2000, seed: 13 });
       const daily = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 14 });
-      t.check(`🎲 ${way}: the first careful job may pay a little (EV ${once.firstJob.toFixed(1)} ≥ −1, well under an honest hour)`, once.firstJob >= -1 && once.firstJob < HONEST / 4);
+      t.check(`🎲 ${way}: the first careful job may pay a little (EV ${once.firstJob.toFixed(1)} ≥ −1, pocket money)`, once.firstJob >= -1 && once.firstJob < HONEST / 4);
       t.check(`📉 ${way}: farming (a job every 10 min, 60 jobs) LOSES — ${farm.mean.toFixed(0)} coins (${farm.perHour.toFixed(0)}/h)`, farm.mean < 0 && farm.perHour < 0);
       t.check(`📉 ${way}: faster farming (every 2 min) loses too — ${fast.mean.toFixed(0)}`, fast.mean < 0);
       t.check(`📉 ${way}: the same tills every day for 60 days lose in the long run — ${daily.mean.toFixed(0)}`, daily.mean < 0);
-      t.check(`🧮 ${way}: no single job's clean take beats an honest hour (max ${farm.maxClean} < ${HONEST})`, farm.maxClean < HONEST);
+      t.check(`🧮 ${way}: a small job — no single clean take beats pocket money (max ${farm.maxClean} < ${HONEST.toFixed(0)}, the bar ${BAR})`, farm.maxClean < HONEST);
       const late = farm.perJob.slice(-20).reduce((a, b) => a + b, 0) / 20;
       t.check(`📉 ${way}: the later jobs of a farm are worse than the first (${late.toFixed(1)} < ${farm.perJob[0].toFixed(1)})`, late < farm.perJob[0]);
     }
@@ -71,8 +73,8 @@ module.exports = {
     t.check(`🌙 a shop's drawer tonight is the same all night (${d1.drawer} + box ${d1.box}), inside its range`, d1.drawer === d2.drawer && d1.drawer >= D.BREAKIN.drawer[0] && d1.drawer <= D.BREAKIN.drawer[1] && d1.box >= D.BREAKIN.box[0]);
     const env1 = R.simulate({ way: "envelope", jobs: 1, gapMin: 1440, careers: 4000, seed: 26 });
     const envW = R.simulate({ way: "envelope", jobs: 30, gapMin: 7 * 1440, careers: 2000, seed: 27, caught: "talk" });
-    t.check(`💼 the fat envelope ONCE: a BIG job — EV ${env1.firstJob.toFixed(0)}, at best ${env1.maxClean} clean (more than an honest hour, under three)`, env1.firstJob > 0 && env1.maxClean > HONEST && env1.maxClean < 3 * HONEST);
-    t.check(`💼 …once a WEEK for 30 weeks nets only a little a week (${(envW.mean / 30).toFixed(0)} a week, under an honest hour)`, envW.mean / 30 < HONEST);
+    t.check(`💼 the fat envelope ONCE: a BIG job — at best ${env1.maxClean} clean (2–4 honest hours of ${BAR}), EV ${env1.firstJob.toFixed(0)} > 0 but under the honest hour it costs her`, env1.firstJob > 0 && env1.firstJob < BAR && env1.maxClean >= 2 * BAR && env1.maxClean <= 4 * BAR);
+    t.check(`💼 …once a WEEK for 30 weeks nets less than an honest hour a week (${(envW.mean / 30).toFixed(0)} a week)`, envW.mean / 30 < BAR);
     t.check("💼 …the world's clock: once a played day at most (the sim can't farm it faster)", R.simulate({ way: "envelope", jobs: 5, gapMin: 2, careers: 10 }).perHour === R.simulate({ way: "envelope", jobs: 5, gapMin: 1440, careers: 10 }).perHour);
     t.check(`🚓 the caught scene: talking and running get harder with her name (talk ${R.caughtChance("talk", 0)} → ${R.caughtChance("talk", 4).toFixed(2)}, run ${R.caughtChance("run", 0)} → ${R.caughtChance("run", 4).toFixed(2)})`, R.caughtChance("talk", 4) < R.caughtChance("talk", 0) && R.caughtChance("run", 4) < R.caughtChance("run", 0) && R.caughtChance("talk", 0) < 0.5);
     t.check("⚖️ the new charges have court lines", [D.ENVELOPE.charge, D.CON.charge, D.MUG.charge, D.CAR.charge].every(k => D.COURT.some(c => c.key === k)));
@@ -97,7 +99,7 @@ module.exports = {
       t.check(`🐟 ${way}, everything on her side (a member's fence, the Capo's crew, a friend on lookout, talking her way out): farming loses (${farm.mean.toFixed(0)}), every day loses (${daily.mean.toFixed(0)}), the daily tip too (${tip.mean.toFixed(0)})`, farm.mean < 0 && daily.mean < 0 && tip.mean < 0);
     }
     const envBest = R.simulate({ way: "envelope", jobs: 1, gapMin: 1440, careers: 4000, seed: 54, ...BEST });
-    t.check(`💼 the envelope once with everything on her side: a big job, still under three honest hours (EV ${envBest.firstJob.toFixed(0)}, at best ${envBest.maxClean})`, envBest.maxClean < 3 * HONEST);
+    t.check(`💼 the envelope once with everything on her side (a member's fence, the crew, a friend's lookout — their hours too): EV ${envBest.firstJob.toFixed(0)} under two honest hours, at best ${envBest.maxClean} ≤ 4.5`, envBest.firstJob < 2 * BAR && envBest.maxClean <= 4.5 * BAR);
     const freel = R.simulate({ way: "sneak", jobs: 60, gapMin: 1440, careers: 2000, seed: 55, tribute: 0.15, rate: 0.7 });
     t.check(`🐟 a freelancer on the family's block pays the Don's share and still loses in the long run (${freel.mean.toFixed(0)})`, freel.mean < 0);
     const lk0 = R.riskOf(0.3, {}), lk1 = R.riskOf(0.3, { lookout: true });
@@ -112,9 +114,10 @@ module.exports = {
       const farm = R.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 63 });
       const best = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 64, ...BEST });
       const weekly = R.simulate({ way, jobs: 30, gapMin: 7 * 1440, careers: 2000, seed: 65, caught: "talk" });
-      t.check(`${way === "atm" ? "🏧" : "🚚"} ${way} ONCE: a big job may pay (EV ${once.firstJob.toFixed(0)}), at best ${once.maxClean} clean — under three honest hours`, once.firstJob > 0 && once.maxClean < 3 * HONEST);
+      if (way === "atm") t.check(`🏧 the ATM ONCE: a middle job may pay (EV ${once.firstJob.toFixed(0)} > 0), at best ${once.maxClean} clean — about an honest hour (${BAR}), no more`, once.firstJob > 0 && once.firstJob < BAR / 2 && once.maxClean <= BAR);
+      else t.check(`🚚 the truck ONCE: a big job — at best ${once.maxClean} clean (2–4 honest hours), EV ${once.firstJob.toFixed(0)} > 0 but under the honest hour it costs her`, once.firstJob > 0 && once.firstJob < BAR && once.maxClean >= 2 * BAR && once.maxClean <= 4 * BAR);
       t.check(`📉 ${way}: every round day for 60 rounds LOSES (${daily.mean.toFixed(0)}); trying to farm it loses (${farm.mean.toFixed(0)}); with everything on her side too (${best.mean.toFixed(0)})`, daily.mean < 0 && farm.mean < 0 && best.mean < 0);
-      t.check(`📉 ${way}: once a week for 30 weeks nets little a week (${(weekly.mean / 30).toFixed(0)}, under an honest hour)`, weekly.mean / 30 < HONEST);
+      t.check(`📉 ${way}: once a week for 30 weeks nets less than an honest hour a week (${(weekly.mean / 30).toFixed(0)})`, weekly.mean / 30 < BAR);
     }
     const mk = R.simulate({ way: "sneak", till: "makolet", hour: 19, jobs: 60, gapMin: 10, careers: 2000, seed: 66 });
     t.check(`🛒 the makolet's till: farming loses (${mk.mean.toFixed(0)}), no take near an honest hour (${mk.maxClean})`, mk.mean < 0 && mk.maxClean < HONEST / 2);
@@ -129,7 +132,7 @@ module.exports = {
     // ── L5b: the casino cage (count night), the insurance fraud ──
     {
       const once = R.simulate({ way: "cage", jobs: 1, gapMin: 1440, careers: 4000, seed: 71 }), every = R.simulate({ way: "cage", jobs: 30, gapMin: 1440, careers: 2000, seed: 72 }), best = R.simulate({ way: "cage", jobs: 30, gapMin: 1440, careers: 2000, seed: 73, ...BEST });
-      t.check(`🎰 the cage ONCE (count night): the top job may pay (EV ${once.firstJob.toFixed(0)}), at best ${once.maxClean} clean — under three honest hours`, once.firstJob > 0 && once.maxClean < 3 * HONEST);
+      t.check(`🎰 the cage ONCE (count night): the top job — at best ${once.maxClean} clean (2–4 honest hours), EV ${once.firstJob.toFixed(0)} > 0 but under the honest hour it costs her`, once.firstJob > 0 && once.firstJob < BAR && once.maxClean >= 2 * BAR && once.maxClean <= 4 * BAR);
       t.check(`📉 🎰 every count night for 30 weeks LOSES (${every.mean.toFixed(0)}), with everything on her side too (${best.mean.toFixed(0)}) — the casino keeps her photo`, every.mean < 0 && best.mean < 0);
       const fr1 = R.simulate({ way: "fraud", jobs: 1, gapMin: 1440, careers: 4000, seed: 74 }), frD = R.simulate({ way: "fraud", jobs: 60, gapMin: 1440, careers: 2000, seed: 75, ...BEST }), frW = R.simulate({ way: "fraud", jobs: 30, gapMin: 7 * 1440, careers: 2000, seed: 76 });
       t.check(`☂️ the insurance fraud once: a little (EV ${fr1.firstJob.toFixed(0)}, at most ${fr1.maxClean}); every day LOSES (${frD.mean.toFixed(0)}); every week loses (${frW.mean.toFixed(0)}) — the adjuster remembers`, fr1.firstJob > 0 && fr1.maxClean < HONEST && frD.mean < 0 && frW.mean < 0);
@@ -144,6 +147,18 @@ module.exports = {
     t.check("👮 the cop's cases: a till (from Probie), the money truck (Detective, rank 4); every option says something", D.CASES.till.min === 1 && D.CASES.truck.min === 4 && Object.values(D.CASES).every(c => c.opts.length === 3 && c.opts.every(o => o.t && o.say && ["well", "okay", "bad"].includes(o.q))));
     t.check(`🔦 a ring robs back with a little on top (× ${D.RINGS.extra}), later (${D.RINGS.after} s on foot in its town) — never a counter`, D.RINGS.extra > 1 && D.RINGS.after >= 60);
     t.check("🧮 no hard limits: no per-day caps in robbery's numbers", !/perDay|maxPerDay|dailyCap|\bcap:/.test(JSON.stringify(D)));
+
+    // ── ci/crimepay: a bust hurts in proportion to the job (the clawback + the court's fine for a big one + her time) ──
+    {
+      const cost = way => { const c = { envelope: D.ENVELOPE, truck: D.TRUCK, cage: D.CAGE }[way], take = way === "truck" ? (D.TRUCK.bag[0] + D.TRUCK.bag[1]) / 2 : way === "cage" ? (D.CAGE.fat[0] + D.CAGE.fat[1]) / 2 : (D.ENVELOPE.take[0] + D.ENVELOPE.take[1]) / 2;
+        return { take, bust: D.HOT.restitution * take + R.fineOf(c.charge, 0) + (R.isFederal(c.charge) ? D.BAR.hour * D.BAR.camp : R.JAIL_COST) }; };
+      for (const way of ["envelope", "truck", "cage"]) { const k = cost(way); t.check(`⚖️ ${way}: a bust caught with the take costs ${Math.round(k.bust)} on top of losing it (${Math.round(k.take)} hot) — at least the take again`, k.bust >= k.take); }
+      t.check(`⚖️ the court's fine for a big job: the truck ${R.bigFine([D.TRUCK.charge])}, the cage ${R.bigFine([D.CAGE.charge])}; a till nothing extra (${R.bigFine(["THEFT FROM A TILL"])})`, R.bigFine([D.TRUCK.charge]) > 0 && R.bigFine([D.CAGE.charge]) > 0 && R.bigFine(["THEFT FROM A TILL"]) === 0);
+      t.check(`⏱️ her time is priced at the bar: an arrest ${R.JAIL_COST}, the camp ${Math.round(D.BAR.hour * D.BAR.camp)} (the truck and the cage are federal: ${R.isFederal(D.TRUCK.charge)}, ${R.isFederal(D.CAGE.charge)})`, R.JAIL_COST >= 40 && R.isFederal(D.TRUCK.charge) && R.isFederal(D.CAGE.charge) && !R.isFederal(D.ENVELOPE.charge));
+      const F = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "fedprison", "data.js")).href);
+      t.check(`🏛️ robbery's federal charges are on fedprison's list (${D.BAR.federal.join(", ")})`, D.BAR.federal.every(k => F.FEDERAL.keys.some(f => f.includes(k) || k.includes(f))));
+      t.check("🧮 a small job's bust has no court's fine on top (pocket money stays pocket money)", [D.POCKET.charge, D.CON.charge, D.PORCH.charge, D.CAR.charge].every(c => R.bigFine([c]) === 0));
+    }
 
     // ── the lines ──
     const marks = Object.keys(D.POCKET.take);

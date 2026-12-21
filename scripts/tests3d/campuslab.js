@@ -37,10 +37,11 @@ module.exports = {
         for (let p = 0; p < N; p++) { const s = R.sane(null); let net = 0; for (let w = 0; w < 52; w++) { s.has = true; const r = R.sell(s, Math.random()); net += r.pay - r.cost; } tot += net; best = Math.max(best, net); }
         const s = R.sane(null), wk = "2026-12-20"; const a = R.pocket(s, wk, 0.99), b = R.pocket(s, wk, 0.99);
         const s2 = R.sane(null); const c = R.pocket(s2, wk, 0.0);
-        return { o, ev, mean: Math.round(tot / N), best, a, b, c, s2 }; })`);
+        return { o, ev, mean: Math.round(tot / N), best, a, b, c, s2, base: R.LEAK.base, bar: R.BAR.hour }; })`);
       t.check("Moti pays less every time; the chance of a trace grows", R.o.every((x, i) => i === 0 || (x.pay < R.o[i - 1].pay && x.risk > R.o[i - 1].risk)), JSON.stringify(R.o));
       t.check("a trace costs more than the sale paid (a gamble that can lose)", R.ev[1] < 0 && R.ev[2] < R.ev[1], JSON.stringify(R.ev));
-      t.check("2,000 players leaking every week for a year: the mean is a loss, and nobody's best year is an income", R.mean < 0 && R.best < 1000, JSON.stringify({ mean: R.mean, best: R.best }));
+      t.check("2,000 players leaking every week for a year: the mean is a loss, and nobody's best year is an income", R.mean < 0 && R.best < 4 * R.bar, JSON.stringify({ mean: R.mean, best: R.best }));
+      t.check(`ci/crimepay: Moti's first offer is a real score once (${R.base} = ${(R.base / R.bar).toFixed(1)} honest hours, 2–4) and its EV (${R.ev[0]}) is positive but under an honest hour`, R.base >= 2 * R.bar && R.base <= 4 * R.bar && R.ev[0] > 0 && R.ev[0] < R.bar, JSON.stringify(R.ev));
       t.check("one prototype a week: pocketed once, the plinth is empty after", R.a.ok && !R.a.seen && !R.b.ok, JSON.stringify([R.a, R.b]));
       t.check("seen pocketing it: it goes straight back (nothing in her pocket)", R.c.seen && !R.s2.has, JSON.stringify(R.c));
     });
@@ -120,11 +121,11 @@ module.exports = {
       await pickOpt(/sell/i); await t.frames(6); await closeDlg();
       const c1 = await coins();
       const lk = await g(`window.__lk[0] || null`);
-      t.check("sold: Moti pays his first offer (240)", !!lk && lk.pay === 240 && (c1 - c0 === 240 || (await g(`window.__tr.length`)) > 0), JSON.stringify({ c0, c1, lk }));
+      t.check("sold: Moti pays his first offer (2,400)", !!lk && lk.pay === 2400 && (c1 - c0 === 2400 || (await g(`window.__tr.length`)) > 0), JSON.stringify({ c0, c1, lk }));
       t.check("…and it's traced a moment later: the clawback + the fine (never below 0) + a warrant", await t.until(`window.__tr.length >= 1`, "the trace", 15000));
       const c2 = await coins();
       const tr = await g(`window.__tr[0]`);
-      t.check("…which costs more than it paid", tr.cost > 240 && (c0 + 240 - c2 >= 240 || c2 === 0), JSON.stringify({ c0, c2, tr }));
+      t.check("…which costs more than it paid", tr.cost > 2400 && (c0 + 2400 - c2 >= 2400 || c2 === 0), JSON.stringify({ c0, c2, tr }));
     });
   },
 };

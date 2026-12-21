@@ -1,9 +1,22 @@
 // features/robbery/data.js — 🦹 every number + line of ROBBERY (roadmap 73, ci/robbery; plan 3d/docs/next/ci-robbery.md).
-// Golden rule 5 › Corruption may pay governs every coin here: a GAMBLE, never a faucet. An honest hour of play earns
-// ~150–250 (earn's shifts 125–175, the first job +100); a small job (a till, a wallet) pays less than one honest hour —
-// the big ones of later landings (the armoured truck, the cage) may pay several ONCE, rare by the world's schedule; the risk grows with
-// every job (the place remembers, her name gets known), and the take is HOT — cleaned at a loss, seized when she's caught.
-// scripts/tests3d/robberyrules.js simulates long careers: one careful job may pay, farming loses.
+// Golden rule 5 › Corruption may pay governs every coin here: a GAMBLE, never a faucet. THE BAR is measured, not guessed:
+// scripts/money-benchmark.mjs puts earn's DECENT honest hour at ~950 (hour 1 ≈ 1,440 with the first job + Ima's list) —
+// BAR below, asserted by scripts/tests3d/moneybench.js. A SMALL job (a till, a wallet, a porch, a drawer) is pocket money:
+// well under an honest hour. A BIG job (the fat envelope, the armoured truck, the casino cage) is a real SCORE ONCE —
+// a clean getaway ≈ 2–4 honest hours after Velvel's wash — rare by the world's own schedule (one envelope a played day,
+// the truck's round days, count night once a week). The risk grows with every job (the place remembers, her name gets
+// known), the take is HOT — cleaned at a loss, seized when she's booked, with the court's clawback on top (HOT.restitution).
+// scripts/tests3d/robberyrules.js simulates long careers: one careful job pays less than the honest hours it costs her;
+// farming loses.
+
+/** THE BAR (ci/crimepay): what an honest hour earns, and what a bust's lost time costs her in those coins. */
+export const BAR = {
+    hour: 950,                      // earn's DECENT honest hour (scripts/money-benchmark.mjs; moneybench keeps it within 10 %)
+    arrest: 0.05,                   // the arrest, the cell, the town court's scene: ~3 minutes of her play
+    camp: 0.7,                      // a federal charge: the marshals' bus + a played sentence at the camp (features/fedprison)
+    big: ["envelope", "atm", "truck", "cage"],      // the BIG jobs: a seen one is on every cop's dash (HOT.ride) — 2–4 honest hours clean (the ATM ~1)
+    federal: ["ARMORED CAR", "CASINO CAGE", "INSURANCE FRAUD", "MONEY LAUNDERING"],      // robbery's charges on fedprison's FEDERAL list
+};
 
 export const ID = "robbery";
 /** THE SWITCH — one flag a landing, on once its tests are green. `?robbery=0|1` for a page. */
@@ -88,12 +101,12 @@ export const CAUGHT = {
 };
 
 // ── 💼 L2: THE FAT ENVELOPE — a man leaves the bank with the payroll, ONE a played day by the world's clock (~2 pm, a
-//    weekday). A BIG job: may pay a couple of honest hours ONCE, with the risk to match — and the teller looks out. ──
+//    weekday). A BIG job: a clean getaway pays ~2 honest hours ONCE (Velvel's wash), with the risk to match — and the teller looks out. ──
 export const ENVELOPE = {
     hours: [13.5, 15.5],            // the world's clock: when he comes out (once a day)
-    take: [300, 420],
+    take: [5000, 7000],             // the payroll (HOT): Velvel washes it to ~2,140–2,980 (ci/crimepay)
     risk: 0.42,                     // a big job: he holds that pocket like a baby bird
-    teller: 0.5,                    // even when it goes right: the teller at the window saw her (a warrant) this often
+    teller: 0.4,                    // even when it goes right: the teller at the window saw her (a warrant) this often
     near: 45,                       // m: he walks out only when she's this close to the bank
     walk: 1.15, path: 38,           // his walk to his car along the sidewalk
     reach: 1.8,
@@ -133,12 +146,12 @@ export const WAYS = {
 //    go) — or prying it (loud; the DYE PACK pops: half the bills turn pink, worthless). The camera above the screen gets her
 //    face either way: a warrant, always. ──
 export const ATM = {
-    fill: [220, 330],               // what the truck's round puts in the cassette (seeded: the town + the day)
+    fill: [1600, 2300],             // what the truck's round puts in the cassette (seeded: the town + the day) — a MIDDLE job: at best ~an honest hour
     left: 0.4,                      // what's left the day(s) after a round (people took cash out) — × the fill
     drain: 0.05,                    // − this × the fill per world hour after the round (10 am), down to `left`
     key: 0.24, pry: 0.5,            // the chance it goes wrong (the alarm → the cop on the beat) — the key / prying
     dye: 0.5,                       // prying: this share of the bills come out PINK (worthless)
-    keyPrice: 45,                   // Velvel's "service key" (clean coins; snaps in the lock after one go)
+    keyPrice: 240,                   // Velvel's "service key" (clean coins; snaps in the lock after one go)
     charge: "ATM BURGLARY (THE SERVICE HATCH)",
     btn: "🏧 The service hatch",
     opts: ["👀 Case it", "🔑 The service key", "🪛 Pry the hatch (loud)", "↩️ Not now"],
@@ -167,7 +180,7 @@ export const TRUCK = {
     hours: [9.5, 11.5],             // it pulls up then (the world's clock), when she's within `near` of the bank
     near: 60,
     load: 3.5, walk: 2.6, inside: 6.5, trips: 3,     // the guard's round (s): at the truck, walking, inside the bank
-    bag: [260, 380],                // a sack of coins
+    bag: [5500, 7500],              // a sack of coins (HOT): Velvel washes it to ~2,350–3,190 — the biggest street job
     sneak: 0.3,                     // the chance he's back / turns round (sneak) — + `out` when he's not inside
     out: 0.45,
     note: 0.42,                     // the note: he blows his whistle instead
@@ -198,7 +211,7 @@ export const TRUCK = {
 //    cage is fat then; any other night it holds the change for the slots. The eye in the sky sees most of it. The top job. ──
 export const CAGE = {
     count: [0.5, 4.5],              // count night's hours (the world's clock, after midnight)
-    fat: [380, 540],                // on count night
+    fat: [7000, 9500],              // on count night (HOT): Velvel ~2,980–4,030 — the top job
     thin: [50, 90],                 // any other time (change for the slots)
     sneak: 0.4,                     // the count cart through the side door (when he looks away)
     talk: 0.46,                     // "the Gaming Commission. Surprise audit." (a bluff)
@@ -315,13 +328,14 @@ export const RISK = {
     patrol: 0.35,           // × (the mayor's patrol lever − 1): 1.3 → +0.105, 0.7 → −0.105
     lookout: 0.1,           // − a friend keeping watch (L4)
     caught: 0.5,            // (the sim only) the chance a chase ends in an arrest
-    heavy: 0.02,            // + per 100 coins in her HOT purse (a fat purse is noticed: it bulges, it rustles)
+    heavy: 0.004,           // + per 100 coins in her HOT purse (a fat purse is noticed: it bulges, it rustles) — +0.2 at 5,000
 };
 
 // ── 🔥 HOT MONEY: every take lands in a purse of its own, never the wallet. Seized when she's arrested. Cleaned at a loss. ──
 export const HOT = {
     velvel: 0.6,            // Velvel's no-questions shack on the highway: 60 back on the hundred
-    restitution: 1,         // caught: the take goes back + this × the take on top (the court's clawback)
+    restitution: 1,         // booked: the hot purse is seized + this × it on top from her wallet, as far as it goes (the court's clawback; index.js › seize)
+    ride: 0.15,             // (the sim) a BIG job's fresh warrant (BAR.big): she's stopped + booked on the way to the wash this often (a pull-over, a cop who knows her face)
     // (no cap — golden rule 14 › No hard limits: a fat purse is HEAVY instead — RISK.heavy — and a big load washes worse)
     load: 200,              // a load up to this washes at the full rate…
     taper: 0.7,             // …the rest at this × the rate ("that's a LOT of singles, kid. Where'd you get a lot of singles?")
@@ -409,6 +423,7 @@ export const LINES = {
         velvelRow: "🧺 Wash the hot money ({n} → {back})",
         velvel: ["No questions. My cousin has a laundromat. It's a real laundromat. Mostly.", "Hot? I'll cool it. Sixty on the coin. Don't argue, I have a wrench."],
         seized: "🔥 The hot money's evidence now. Gone.",
+        claw: "⚖️ The hot money's evidence now — and the court wants {n} more back. Restitution.",
         where: "Marked bills. Velvel's shack on the highway washes them, for a cut.",
         none: "Nothing hot on you. Keep it that way. Or don't.",
     },
@@ -545,13 +560,13 @@ export const COURT = [
         arg: "my client is an unlicensed but enthusiastic ATM technician, your honor.",
         prosecutor: ["Exhibit A: her face, on the ATM's camera, very close, very pink.", "The defendant made a withdrawal. Without an account. With a crowbar."],
         judge: ["The machine said HAVE A NICE DAY. The court will not. Proceed."] },
-    { key: "ARMORED CAR ROBBERY (A SACK)", weight: 5,
+    { key: "ARMORED CAR ROBBERY (A SACK)", weight: 5, fine: 2500,      // (fine: the court's fine sized to the job — the bank's costs; ci/crimepay)
         cop: ["A sack off the money truck, your honor. While the guard was inside.", "The driver saw her in the mirror. Walking. Like it was laundry."],
         lulu: ["It WAS laundry!", "The door was open! It said SCHLEPPER! I schlepped!"],
         arg: "my client found an unattended sack on a public sidewalk, your honor, and was looking for its owner. Westward.",
         prosecutor: ["An ARMOURED truck, your honor. The armour is there for a reason. The reason is her.", "The defendant counted the guard's trips. She told the arresting officer so. Proudly."],
         judge: ["The money truck. In broad daylight. The court has to sit down. The court is sitting down. Proceed."] },
-    { key: "CASINO CAGE ROBBERY (COUNT NIGHT)", weight: 5,
+    { key: "CASINO CAGE ROBBERY (COUNT NIGHT)", weight: 5, fine: 2500,
         cop: ["Count night, your honor. The cage. The eye in the sky has her in four colours.", "She told the cashier she was the Gaming Commission. The Commission is a very tall woman named Brenda."],
         lulu: ["The house always wins! I was evening it out!", "I was AUDITING! Audits involve taking things!"],
         arg: "my client believes the house had won enough for one night, your honor, and acted out of a sense of balance.",

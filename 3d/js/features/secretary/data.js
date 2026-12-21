@@ -14,7 +14,7 @@ export const AT_DOORS = {
 /** The mayor's calendar (a person in the way — golden rule 14: a price, a wait, a crooked road; never a rung). */
 export const MEET = {
     wait: [1, 2],                // played days to the honest slot (seeded by the week: some weeks he's busier)
-    fund: 60,                    // ☕ "for the scheduling fund" — today, a sink
+    fund: 180,                   // ☕ "for the scheduling fund" — today, a sink (≈ 11 min of the bar, 951/h: the price of not waiting a day or two)
     risk: 0.22, grow: 0.12, cap: 0.85,    // …the chance it comes out (a story about HER through power's door); grows with use
 };
 

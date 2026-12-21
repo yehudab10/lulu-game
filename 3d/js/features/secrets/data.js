@@ -19,6 +19,8 @@
  *  `&enable=…secrets…` (index.js). */
 export const SWITCH = { on: true };
 export const ID = "secrets";
+/** THE BAR (ci/crimepay): earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps it within 10 %). */
+export const BAR = { hour: 950 };
 
 export const TUNE = {
     rate: 0.045,         // the share of fitting doors that hold a find this month (≈ 1 in 22)
@@ -28,7 +30,8 @@ export const TUNE = {
     keeperR: 3.2,        // m: within this of the find, the keeper drifts over + the "?" fills faster
     keeperX: 2.0,        // × how fast the keeper's "?" fills near it
     // THE CUT — golden rule 5 › Corruption may pay (the owner 2026-12-20: "Even for some coins corruption is fine"): a GAMBLE,
-    // never a faucet. An honest hour of play earns ~150–250; a cut is pocket money. Each week's take from one household is
+    // never a faucet. An honest hour of play earns ~950 (earn's DECENT hour, scripts/money-benchmark.mjs — BAR below); a cut
+    // is pocket money, the BIG find at a trail's end a real score ONCE (≈ 2 honest hours; ci/crimepay). Each week's take from one household is
     // a seeded roll: the chance her name gets onto an envelope grows with every cut (catch[i] after the i-th); when it does,
     // the next raid at that door carries HER name and the court takes back clawX × everything she took from it.
     cutWeek: 60,         // coins: every cut from every secret together, a REAL week — "that's all there is this week" (a person says it)
@@ -41,7 +44,7 @@ export const TUNE = {
     raidSec: 70,         // s: the raid at the door, seen from the street
     stepWait: 1,         // real days at least between one trail step and the next
     warnWait: 1,         // one more real day when the next link was warned
-    bigCut: 250,         // coins: "her own cut" at a big find — ONCE per trail (golden rule 5)
+    bigCut: 2000,        // coins: "her own cut" at a big find — ONCE per trail (golden rule 5): days of trail for ~2 honest hours (ci/crimepay)
     notesMax: 24,        // rows kept in her notes
 };
 

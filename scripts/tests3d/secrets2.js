@@ -4,7 +4,7 @@
 //   GUARD    the storage yard: Murray paces with a flashlight cone; standing in it fills the "?" → he says his line, the
 //            place is SHUT for today and the next link is warned (one more day)
 //   STORAGE  two days later, out of his light: found → the next note
-//   BIG      City Hall after hours → the big find: the choice (a cut here: +250 once) + the prize on her wall (decor), ONCE
+//   BIG      City Hall after hours → the big find: the choice (a cut here: +2,000 once — ci/crimepay) + the prize on her wall (decor), ONCE
 //   AGAIN    the trail is finished: nothing stands, no second prize or cut
 //   PICS     the storage yard at night with the guard's cone (–shots)
 const W = require("../lib/qawatch.js");
@@ -104,7 +104,7 @@ module.exports = {
     await g(`(${D}.SC.force.big = "cut", ctx.secrets.debug.found("shark", 3), true)`);
     await t.until(`__lulu3d.ctx.secrets.trails().shark.done === true`, "the big find, the big choice", 20000);
     const c1 = await coins();
-    t.check(`her own cut, once: +250 (${c1 - c0})`, c1 - c0 === 250);
+    t.check(`her own cut, once: +2000 (${c1 - c0})`, c1 - c0 === 2000);
     t.check("the prize: on her wall's list (decor, earned)", await g(`!!(ctx.decor && ctx.decor.debug ? JSON.stringify(ctx.decor.debug.S || {}).includes("secrets_redpen") : JSON.stringify(localStorage.getItem("lulu3dSave") || "").includes("secrets_redpen"))`));
     t.check("a new enemy: a grudge driver", await g(`ctx.memory.recall("grudges").length >= 1`));
     // ── AGAIN ──

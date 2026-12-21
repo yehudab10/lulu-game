@@ -2,7 +2,7 @@
 //   • at the courthouse window she ASKS (rule 13): "How's the judge?", "Could a page go missing?" with the careers rows
 //     (one menu — careers/desks.js › EXTRA) and "Something else"
 //   • 🗞️ a leaky clerk: dirt on Judge Pfeffer (features/scandal's 🗞️ notice); then she's said enough today
-//   • 📂 the missing page: rugelach + 80 (a sink, the odds said) → law's own court hook at her NEXT hearing (alone, two charges
+//   • 📂 the missing page: rugelach + 150 (a sink, the odds said) → law's own court hook at her NEXT hearing (alone, two charges
 //     or more): page four is gone → the lightest charge drops (law's drop: 1) — or FOUND under a rugelach: BRIBING A PUBLIC
 //     SERVANT on her file (federal: features/fedprison) and her name in the paper (power's door). Once per page.
 const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,careers,atmos,react,power,scandal,secretary,community,connect,fedprison";
@@ -70,7 +70,7 @@ module.exports = {
       t.check(`📂 the price + the odds, in her words (${JSON.stringify(o)})`, o.some(x => /Slide it/.test(x)));
       await pickOpt(/Slide it/); await drain();
       await g(`(${SD}.FORCE.roll = null, true)`);
-      t.check(`📂 80 under the glass (a sink: ${c0 - (await coins())})`, c0 - (await coins()) === 80 && await g(`!!${SD}.S.page && !${SD}.S.page.found`));
+      t.check(`📂 150 under the glass (a sink: ${c0 - (await coins())})`, c0 - (await coins()) === 150 && await g(`!!${SD}.S.page && !${SD}.S.page.found`));
       const hooks = `${SD}.CK.CLERK_DBG.EVENT_HOOKS`;
       t.check("⚖️ not at a hearing she shares (solo only)", !(await g(`${hooks}.map(h => h({}, { solo: false })).some(e => e && /^clerk/.test(e.id))`)));
       const ev = await g(`(() => { const e = ${hooks}.map(h => h({}, { solo: true })).find(e => e && /^clerk/.test(e.id)); return e ? { id: e.id, drop: e.drop, nudge: e.nudge, n: e.lines.length } : null; })()`);
