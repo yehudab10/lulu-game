@@ -295,7 +295,7 @@ on("boot", () => { try { if (ctx.fedprison && typeof ctx.fedprison.addVisit === 
 on("boot", () => {
     if (!ctx.phone || !ctx.phone.add) return;
     ctx.phone.add({ kind: "owned", id: "careers-blocks", visible: () => on_() && (T.minded(TS()).length > 0 || !!(TS().fam && TS().fam.don) || rank("mafia") >= 5),
-        row: () => { const n = T.minded(TS()).length, hot = T.minded(TS()).some(id => TS().b[id].heat >= 4); return { icon: "🕴️", title: TS().name || "My blocks", sub: `${n} block${n === 1 ? "" : "s"}${hot ? " · the Bureau's van was seen" : ""}` }; },
+        row: () => { const n = T.minded(TS()).length, hot = T.minded(TS()).some(id => TS().b[id].heat >= 4); const fam = TS().fam && TS().fam.don && TS().fam.name >= 0 ? FNET.famName() : ""; return { icon: "🕴️", title: TS().name || (fam ? `🤝 ${fam}` : "My blocks"), sub: `${n} block${n === 1 ? "" : "s"}${hot ? " · the Bureau's van was seen" : ""}` }; },
         render: el => {
             const ts = TS();
             el.innerHTML = T.BLOCKS[TOWN].map(b => { const own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];

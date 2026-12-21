@@ -109,5 +109,5 @@ async function body(t, guests) {
   t.check("the loser: no standing lost, the block in the winner's colour on HER map", (await B.game(`${D}.S().roles.mafia.sp | 0`)) === spB0 && (await B.game(`${FN}.F().rival.kh`)) === hostFid);
   t.check("no coins moved — both wallets as they were", (await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`)) === coinsH && (await B.L(`import("./js/core/save.js").then(m => m.wallet.coins)`)) === coinsB);
   t.check("the same Dons again the same real day: \"We JUST ate.\"", (await g(`!${FN}.rivalTarget()`)) === true);
-  await shotBoth(B, B.page, "phone", `(ctx.phone.openPhone && ctx.phone.openPhone("mine"), Object.assign(ctx.phone._dbg.view, { pin: "careers-blocks" }), ctx.phone._dbg.refresh && ctx.phone._dbg.refresh(), true)`);
+  await shotBoth(B, B.page, "phone", `(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("messages", { pin: "careers-blocks" }), true)`);
 }

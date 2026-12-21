@@ -223,15 +223,18 @@ const SDYES_SPOT = { r: 99, short: "SIT", pos() { const s = FN.sd, m = myPos(); 
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) for (const sp of [INVITE_SPOT, JOIN_SPOT, SD_SPOT, SDYES_SPOT]) ctx.foot.addSpot(sp); });
 
 // ── 📱 (inside her blocks' "owned" row — blocks.js calls this): the family's name, turf, leaving ──
+export const famName = () => FF.nameOf(F());
 export function phoneHtml() {
     if (!on_()) return "";
     const f = F(), don = FF.isDon(f), r = rank("mafia");
     if (!f.don && r < 5) return "";
     const turfTxt = f.turfNext != null ? L.turfPending(f.turfNext, Math.max(1, Math.ceil((f.turfAt - now()) / 60000))) : turfOn() ? L.turfOnTxt : L.turfOffTxt;
-    return `<div class="fam-box" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)">`
-        + (don || !f.don ? `<div style="display:flex;gap:8px;align-items:center;padding:4px"><div style="flex:1">🤝 ${f.name >= 0 ? `<b>${FF.nameOf(f)}</b> · ${FF.size(f)} at the table` : L.unnamed}</div><button class="btn" data-fam="name">${f.name >= 0 ? L.rename : L.nameIt}</button></div>`
-            + (f.name >= 0 ? `<div style="display:flex;gap:8px;align-items:center;padding:4px"><div style="flex:1">🟪 ${turfTxt}</div><button class="btn" data-fam="turf">${(f.turfNext != null ? f.turfNext : turfOn()) ? L.turfOff : L.turfOn}</button></div>` : "")
-            : `<div style="display:flex;gap:8px;align-items:center;padding:4px"><div style="flex:1">🤝 ${L.memberOf(FF.nameOf(f) || "a friend's family")}</div><button class="btn" data-fam="leave">${L.leave}</button></div>`)
+    const BTN = 'class="btn" style="flex:none;width:auto;min-width:0;padding:6px 14px;font-size:.9em;margin:4px 0 0"';
+    const item = (txt, k, lbl) => `<div style="padding:6px 4px"><div>${txt}</div><div style="text-align:right"><button ${BTN} data-fam="${k}">${lbl}</button></div></div>`;
+    return `<div class="fam-box" style="margin-top:12px;padding-top:8px;border-top:1px solid rgba(0,0,0,.12)">`
+        + (don || !f.don ? item(`🤝 ${f.name >= 0 ? `<b>${FF.nameOf(f)}</b> · ${FF.size(f)} at the table` : L.unnamed}`, "name", f.name >= 0 ? L.rename : L.nameIt)
+            + (f.name >= 0 ? item(`🎨 ${turfTxt}`, "turf", (f.turfNext != null ? f.turfNext : turfOn()) ? L.turfOff : L.turfOn) : "")
+            : item(`🤝 ${L.memberOf(FF.nameOf(f) || "a friend's family")}`, "leave", L.leave))
         + `</div>`;
 }
 export function phoneWire(el) {

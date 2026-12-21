@@ -17,8 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "careers-family-friends", date: "2026-12-21", kind: "small", emoji: "🤝", title: "Family is for friends",
+        text: "A Don can ask a friend to the family table. Two Dons who both turn on turf settle a block over kugel. No coins change hands." },
     { id: "careers-court-players", date: "2026-12-21", kind: "small", emoji: "👩‍⚖️", title: "A player on the bench",
-        text: "With Player law on, a player DA can argue your case, and a player judge's ruling is yours to take or leave. Judge Pfeffer hears one appeal, free." },
+        text: "With Player law on, a player DA can argue your case. A player judge's ruling is yours to take or leave, with one free appeal." },
     { id: "careers-player-law", date: "2026-12-21", kind: "small", emoji: "⚖️", title: "Player law, if you like",
         text: "In Settings you can let player police arrest you, but only for what the game saw you do. It stays off unless you turn it on." },
     { id: "fedprison-yard", date: "2026-12-21", kind: "small", emoji: "🧑‍🤝‍🧑", title: "Company in the yard",

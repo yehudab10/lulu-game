@@ -97,7 +97,7 @@ async function body(t, guests) {
   t.check(`the DA sees HER sheet only — the game's own counts (${await g(`JSON.stringify(${PV}.PV.oc.charges)`)})`, (await g(`JSON.stringify(${PV}.PV.oc.charges.slice().sort())`)) === JSON.stringify(["JAYWALKING", "SPEEDING"]));
   const SHOTS = process.argv.includes("--shots"), path = require("path");
   const shotBoth = async (P, page, name, before) => { if (!SHOTS) return; for (const [w, h] of [[844, 390], [390, 844]]) { await page.setViewportSize({ width: w, height: h }); if (before) await P.game(before); await P.frames(12); await page.screenshot({ path: path.join(__dirname, "..", "..", "smoke-shots", `3d-careersplawcourt-${name}-${w}x${h}.png`) }); } await page.setViewportSize({ width: 844, height: 390 }); await P.frames(4); };
-  await shotBoth(Hp, t.page, "docket", `(ctx.phone && ctx.phone.open && ctx.phone.open("careers-docket"), true)`);
+  await shotBoth(Hp, t.page, "docket", `(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("messages", { pin: "careers-docket" }), true)`);
   t.check("the DA picks inside the band: go easy", (await g(`${PV}.pickBand("lenient")`)) === true);
   if (!await B.until(`!!(${PV}.PV.bench.prosecute && ${PV}.PV.bench.prosecute.band === "lenient")`, "HER game keeps the DA's pick for her hearing", 30000)) return;
   const ev = await B.game(`(() => { const e = ${PV}.daEvent({ charges: ["SPEEDING", "JAYWALKING"] }); return e && { drop: e.drop, nudge: e.nudge || "", n: e.lines.length, who: e.lines[0].who }; })()`);
@@ -159,7 +159,6 @@ async function body(t, guests) {
   t.check("her 📱: a 🚩 row for each official action", (await B.game(`(${D}.S().plRep || []).filter(r => !r.done).map(r => r.kind).sort().join(",")`)) === "judge,prosecute");
   const rep = await B.game(`${PV}.report(${D}.S().plRep.find(r => r.kind === "judge"))`);
   t.check(`the report reaches the relay (${JSON.stringify(rep)})`, rep && rep.ok === true);
-  await shotBoth(B, B.page, "report", `(ctx.phone && ctx.phone.open && ctx.phone.open("careers-plaw"), true)`);
   // the verdict closes her docket and clears the bench
   await B.game(`import("./js/core/ctx.js").then(m => (m.emit("law:verdict", { verdict: "fine", fine: 10, paid: 10, charges: ["SPEEDING"] }), true))`);
   t.check("the verdict closes her docket + clears the bench", (await B.game(`!!${PV}.PV.docket.closed && !${PV}.PV.bench.judge`)) === true);

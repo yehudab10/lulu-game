@@ -128,7 +128,10 @@ module.exports = {
     t.check(`📱 Messages › Hot money: the Capo's offer of the day + 📞 Take the job`, /Take the job/.test(row));
     await g(`(ctx.rob.debug.PIN.find(r => r.id === "famOffer").act(), true)`);
     const plan = await g(`${FAM}.S().plan && ${FAM}.S().plan.kind`);
-    t.check(`📞 taken: today's job is "${plan}" (careers marks the day — one offer a day)`, !!plan && !(await g(`!!ctx.careers.family.offer()`)));
+    // (ci/limits, golden rule 14 › No hard limits: the Capo always has something — careers marks the day, and a second job the same
+    //  day is HOTTER: Aunt Frumie says so and the underworld's heat goes up. Was: "one offer a day", then nothing.)
+    const again = await g(`(() => { const o = ctx.careers.family.offer(); return o ? { again: o.again, heat: o.heat, line: /AGAIN today/.test(o.line) } : null; })()`);
+    t.check(`📞 taken: today's job is "${plan}" — careers marks the day; the Capo's next offer today is hotter, and SAID (${JSON.stringify(again)})`, !!plan && !!again && again.again >= 1 && again.heat > 0 && again.line);
     // the plan rides on the next job: force it to a tip and a driver to see both
     await g(`(${FAM}.S().plan = { kind: "tip", day: (d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate())(new Date()) }, true)`);
     const hb = await g(`ctx.rob.hot`);
