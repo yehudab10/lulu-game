@@ -9,7 +9,7 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: false, regulator: false, crook: false, links: false };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: false, links: false };
 
 export const DAY = 86400000;
 
@@ -205,4 +205,94 @@ export const L2 = {
     rateBad: "Did we read the same books? (He reads them again. Out loud. Slowly.)",
     judgedRight: (co, r) => `Your ${r} on ${co}: RIGHT. The tape agrees. The boss pretends he knew.`,
     judgedWrong: (co, r) => `Your ${r} on ${co}: wrong. The tape had other plans. The tape always has other plans.`,
+};
+
+// ── LANDING 3: THE FUND (from junior to running one) — NPC investors' money only, never a coin of hers or a player's ──
+
+export const RANKS_FUND = ["Junior", "Associate", "Portfolio manager", "Partner", "Founder"];
+/** How she gets in (rule 14: a person or a price): the boss takes anyone with rank ≥ `rank` at the broker / trader / analyst
+ *  desk — or she buys a seat at the table for `seat` coins (a sink). */
+export const FUND_IN = { rank: 3, seat: 900 };
+/** The fund's paper (NPC money): it starts at `aum`; its NAV follows the REAL tape (ctx.stocks.quote) of what she holds.
+ *  `redeem` = the NAV below this × its high mark and an investor wants out; a "quarter" is `quarter` real days. */
+export const FUND = { aum: 50000, nav: 100, redeem: 0.96, quarter: 7, inflow: 4000, outflow: 6000 };
+/** The fund's NPC investors (grown-ups with their own money; never a charity, a shul, a school or a child's account). */
+export const INVESTORS = [
+    { id: "kessler", name: "Mr. Kessler's brother-in-law", cast: "man", colors: { Top: "#5D4037", Bottom: "#263238" } },
+    { id: "dentist", name: "Dr. Fink, a dentist", cast: "man", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
+    { id: "widow", name: "Mrs. Applebaum", cast: "bubbe", colors: { Top: "#7B1FA2", Bottom: "#4E342E", Hair: "#CFD8DC" } },
+    { id: "landlord", name: "Mr. Grunwald, a landlord", cast: "man", colors: { Top: "#455A64", Bottom: "#212121" } },
+    { id: "caterer", name: "Mrs. Lefkowitz, a caterer", cast: "woman", colors: { Top: "#C2185B", Bottom: "#37474F" } },
+];
+export const FUND_NAME = { boss: "Mr. Kessler", fund: "Kessler Kapital", mine: "Lulu Kapital" };
+export const L3 = {
+    fundRow: "🏦 Ask about the fund",
+    fundHeld: r => `🏦 My fund job (${r})`,
+    fundNeed: (rk, seat) => `Mr. Kessler takes people who've done the work: rank ${rk} at the broker's desk, the floor or research. Or — you buy a seat at the table. ${seat} coins. The seat is very nice. It reclines.`,
+    fundSeat: seat => `💺 Buy a seat at the table (${seat} 💰)`,
+    fundBroke: seat => `${seat} coins. The seat doesn't recline for less.`,
+    fundHired: "Welcome to Kessler Kapital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
+    fundNot: "Not yet. Do the work, or buy the seat. Mr. Kessler doesn't do 'maybe'. He does 'alpha'.",
+    meetAsk: (boss, nav) => `${boss}: "We're at ${nav}. I want ALPHA. Where do we put the money this week?"`,
+    meetOpts: { pick: (s, t) => `📈 More ${s} (${t}) — the books are good`, spread: "🧺 Spread it around", hot: "🎢 All in on the hot one" },
+    meetSay: { well: "The books back it. Fine. That's not alpha, that's homework. I'll take homework.", okay: "Spread around. Safe. Boring. Alpha is never boring. But okay.", bad: "ALL IN? (He likes it. That's the worrying part.)" },
+    redeemHi: (who, nav) => `${who} sits down. "We're at ${nav}. I'd like my money back, please. All of it. By Monday."`,
+    redeemOpts: ["💸 Pay him out — and say sorry", "🗣️ 'Stay. It's a dip. Here's why.'", "🙈 'The money's… tied up.'"],
+    redeemSay: ["A sorry AND a cheque? Nobody does both. I might come back.", "A dip. Okay. I'll give it till Pesach. Then I'm a different man.", "Tied UP? Money doesn't have arms. (He leaves. He tells everyone at kiddush. No — at the bakery.)"],
+    pitchHi: who => `${who} sits down. "I hear you're the fund to be in. Convince me."`,
+    pitchOpts: ["📊 The real numbers — the ups AND the downs", "📈 Just the good months", "💎 'We never lose. Ever.'"],
+    pitchSay: ["Downs too? Honest! I'm in. A little. Honesty gets a little.", "Nice months. Where's March? …Fine. I'm in. Less.", "Never? (He's in. All of it. That's a lot of money to never lose.)"],
+    letterHead: "DEAR INVESTORS",
+    letterAsk: nav => `The quarterly letter. We're at ${nav}. The first line sets the tone. Which one?`,
+    letterUp: ["📊 'We were up. Here's why, and here's what could go wrong.'", "🎉 'Another great quarter, as always.'", "🚀 'We're up 40 %.' (we're not)"],
+    letterDown: ["📊 'We were down. Here's why, and what we're doing.'", "🌧️ 'A tough quarter for everyone.'", "🚀 'We're up 40 %.' (we're not)"],
+    letterSay: ["Honest. Mr. Kessler reads it twice. 'Clear,' he says. That's his highest word.", "Mush. Nobody will complain. Nobody will read it either.", "(He reads it. He goes pale. Then he goes quiet. That's worse.)"],
+    runIt: "Your name is on the door now. The boss is you. The coffee is still you.",
+    notAdvice: "PLAY MONEY · NPC INVESTORS · NOT ADVICE",
+};
+
+// ── LANDING 4: THE REGULATOR — the parody agency's investigator (her cases are NPC cases, never another player) ──
+
+export const AGENCY = { name: "the Office of No Funny Business", short: "No Funny Business", abbr: "ONFB", boss: "Inspector Gittel" };
+export const RANKS_REG = ["Clerk", "Investigator", "Senior investigator", "Chief of enforcement", "Commissioner"];
+/** The exam: one played case (a pattern on a tape); one sitting a real day, a fee (a sink). */
+export const REG_EXAM = { fee: 80 };
+/** THE PATTERNS a case can hide (each an NPC's trades on a real ticker). `rows` = the tape's lines (one of them is it). */
+export const PATTERNS = {
+    insider: { what: "bought the day BEFORE the news", news: (s) => `NEWS: ${s} wins a big contract`, tell: "bought big the afternoon before the news" },
+    pump:    { what: "talked it up on KVETCH, then sold", news: (s) => `KVETCH: "${s} to the MOON 🚀" (posted 9:02)`, tell: "posted at 9:02, sold everything at 9:40" },
+    churn:   { what: "traded a quiet client's account nine times", news: () => "A retired client's account: 9 trades in 2 days", tell: "nine trades, nine commissions, one client" },
+    front:   { what: "bought minutes before his client's big order", news: (s) => `A client's big order: 5,000 ${s} at 11:15`, tell: "bought at 11:12, three minutes before the client" },
+    clean:   { what: "nothing — it's just a busy tape", news: (s) => `A quiet day for ${s}`, tell: "" },
+};
+/** NPC suspects (made-up grown-ups; a case never names a player). */
+export const SUSPECTS = [
+    { id: "pinny", name: "Pinny Gold, a trader", cast: "man", colors: { Top: "#1565C0", Bottom: "#212121" } },
+    { id: "bracha", name: "Bracha Stern, a broker", cast: "woman", colors: { Top: "#00897B", Bottom: "#37474F" } },
+    { id: "zalman", name: "Zalman Fried, a 'consultant'", cast: "man", colors: { Top: "#6D4C41", Bottom: "#212121" } },
+    { id: "chaya", name: "Chaya Roth, an office manager", cast: "woman", colors: { Top: "#AD1457", Bottom: "#263238" } },
+    { id: "yossel", name: "Yossel 'the Rocket' Katz", cast: "man", colors: { Top: "#F9A825", Bottom: "#212121" } },
+];
+export const L4 = {
+    regRow: "🕵️ Ask about the Office of No Funny Business",
+    regHeld: r => `🕵️ My ONFB job (${r})`,
+    regNeed: fee => `Inspector Gittel borrows this desk on weekdays. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins for the exam. One try a day."`,
+    regExamRow: fee => `🔎 Take the exam (${fee} 💰)`,
+    regBroke: fee => `${fee} coins. Even the Office has a fee. Especially the Office.`,
+    regTomorrow: "One exam a day. Rest your eyes. The funny business will still be there. It always is.",
+    regPass: "You found it! Welcome to the Office of No Funny Business. You're a Clerk. Here is your magnifying glass. It's decorative.",
+    regFail: "Mm. The funny business got away. It does that. Come back tomorrow with sharper eyes.",
+    tapeHead: "CASE FILE",
+    findAsk: "Which line is the funny business?",
+    nothing: "🤷 Nothing here — it's a clean tape",
+    foundWell: "THAT's the one. Gittel circles it in red. Gittel loves a red circle.",
+    foundClean: "Clean tape, clean call. Gittel closes the file. Gently.",
+    foundWrong: "That one? That's a man buying lunch money's worth of pizza stock. Gittel sighs.",
+    missed: "Clean? Look again: line {k}. Gittel circles it. In a red you can hear.",
+    knockHi: who => `The knock. ${who} opens the door. "Can I help you? I'm very busy. With legal things."`,
+    knockAsk: "What do you do?",
+    knockOpts: ["📜 Serve the subpoena", "🗣️ A warning, this time", "🚪 Say sorry, wrong door"],
+    knockSay: ["(He reads it. He reads it again. He sits down on his own doorstep.) …I'd like to call my lawyer. And my mother.", "A warning. Okay. (He closes the door. You hear him delete an app.)", "Wrong door. (He closes it fast. Too fast. You hear a shredder start.)"],
+    knockClean: ["🙂 'Just checking in. Have a nice day.'", "📜 Serve a subpoena anyway", "🚪 Leave quietly"],
+    knockCleanSay: ["Checking in? …Okay. Have a nice day too. (He looks relieved and confused. Mostly confused.)", "For WHAT? (His lawyer calls Gittel. Gittel calls you. It's a long call.)", "(You leave. He watches you go. Then he goes back to his pizza.)"],
 };
