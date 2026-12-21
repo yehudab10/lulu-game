@@ -7,6 +7,8 @@
 export const USES = [
     // 🙅‍♀️ the cop on her tail is winding up / diving to grab her (features/foot/lunge.js does the rest)
     { id: "dodgeCop", test: "copLunge", word: "DODGE", icon: "🙅‍♀️", what: "the cop's grab misses" },
+    // 🫳 a pickpocket reaching for her bag (features/underworld › the reaction window): rolled away, he grabs air (ci/thieves)
+    { id: "dodgeThief", test: "thiefReach", word: "DODGE", icon: "🫳", what: "the pickpocket grabs air" },
     // 🚗 a car about to clip her: a roll in the last moment = a near miss, no heart lost
     { id: "carDodge", test: "carThreat", word: "DODGE", icon: "🚗", call: "🚗 NEAR MISS!", pts: 300, what: "the car misses — no heart lost" },
     // 🛬 coming down hard (off a car roof, a porch, a wall…): roll out of the landing, no stumble, keep her speed

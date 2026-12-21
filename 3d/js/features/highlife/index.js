@@ -26,6 +26,7 @@ import * as PT from "./party.js";
 import * as AP from "./apron.js";
 import * as ST from "./street.js";
 import * as PH from "./penthouse.js";
+import * as VI from "./visit.js";
 import { JET } from "../power/data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -174,8 +175,7 @@ function zeitRender(el) {
     el.innerHTML = h;
     const sb = el.querySelector("[data-hl=suite]");
     if (sb) sb.addEventListener("click", () => { const line = SU.kept() ? SU.letGo() : SU.keep(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
-    const pb = el.querySelector("[data-hl=pent]");
-    if (pb) pb.addEventListener("click", () => { const line = PH.letGo(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
+    for (const pb of el.querySelectorAll("[data-hl=pent]")) pb.addEventListener("click", () => { const line = PH.letGo(pb.dataset.res || "penthouse"); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
     const cb = el.querySelector("[data-hl=car]");
     if (cb) cb.addEventListener("click", () => { const line = EV.car(); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
     const b = el.querySelector("[data-hl=pay]");
@@ -202,6 +202,7 @@ ctx.highlife = {
     aboard: AB.api,
     suite: SU.api,
     penthouse: PH.api,
+    visit: VI.api,
     evening: EV.api, table: TB.api, party: PT.api, lease: AP.api, street: ST.api,
     /** power's private gate asks first (the leasing company's man) → true when he took over */
     apron: () => AP.gate(),
@@ -213,6 +214,6 @@ ctx.highlife = {
         /** (tests) set her coins to n */
         coins(n) { const c = wallet.coins; if (n < c) wallet.spend(c - n); else if (n > c) wallet.add(n - c); return n; },
         days(n = 1) { for (let i = 0; i < n; i++) { S.day = null; S.played++; dayTick(); } saveSoon(); return S.played; },
-        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0, eve: {}, party: { at: -99, napkin: null, morning: false }, tips: [], rumour: null, suite: { on: false, nights: 0, dropped: false, told: true }, pent: null }); saveSoon(); },
+        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0, eve: {}, party: { at: -99, napkin: null, morning: false }, tips: [], rumour: null, suite: { on: false, nights: 0, dropped: false, told: true }, pent: null, res: {} }); saveSoon(); },
     },
 };

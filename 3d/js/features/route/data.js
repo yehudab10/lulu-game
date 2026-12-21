@@ -24,7 +24,16 @@ export const MACHINES = {
     fresh:  { name: "a new machine", price: 1500, hold: 80, jam: 0.003, pay: 0.8, look: "fresh" },       // pay: a card reader + a cold door — people pay this much more for the same snack
 };
 /** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
-export const STOCK = { case: 20, caseCost: 34, trunk: 8, van: 20, stale: 0.025 };   // van: cases a van / a truck she drives holds (fewer dock trips)      // stale: the share of what's in a machine that goes off a game day
+export const STOCK = { case: 20, caseCost: 34, trunk: 8, stale: 0.025 };   // trunk: cases a car holds when TRUNK doesn't know it · stale: the share of what's in a machine that goes off a game day
+/** Cases the car she is DRIVING holds (its key: ctx.car.skinKey; Ima's minivan "town_minivan"). The sim reads the same table —
+ *  the excellent operator's 20 cases are Tushla's Kugeltruck (24,000), a real car she can buy, not a sim-only van. */
+export const TRUNK = { by: { pink: 8, purple: 8, orange: 6, blue: 12, green: 8, red: 6, gold: 10, ninja: 8,
+    shabbatino: 4, geltspyder: 4, kvetchtoria: 8, machatunim: 6, tushla_nu: 8, tushla_oy: 9, tushla_shh: 10, tushla_kugel: 20,
+    town_minivan: 16 }, truck: "tushla_kugel", wagon: "blue",
+    small: name => `It's ${name}, not a truck. A wagon takes twelve; the Kugeltruck takes twenty.` };
+/** 🏪 More choice in one lobby: a second machine beside hers ADDS sales (people like choosing) and splits the rest — the lobby's
+ *  people × (1 + choice + choice·keep + …), so the lobby's total rises a little with each machine, never falls. */
+export const LOBBY = { choice: 0.35, keep: 0.8 };
 /** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
 export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
 
@@ -72,7 +81,9 @@ export const MAP = {
     manhattan: { far: 7, spots: ["mhExchange"] },
 };
 /** The sim's clock for her time: minutes per thing (a round = the dock + each machine; a new town = its drive). */
-export const TIME = { dock: 3, perMachine: 2.5, perTown: 3, perDockTrip: 3 };
+export const TIME = { dock: 3, perMachine: 2.5, perTown: 3, perDockTrip: 3,
+    cluster: 0.88, floor: 1.1, sameLobby: 0.8,        // the next stop in a town she's already parked in takes less (she's loaded, it's a block away); a 2nd machine in the same lobby: 0.8 min
+    need: 0.3 };                                      // a round skips a machine that has sold less than this share of what it holds (📱 My route shows each machine's stock)
 
 /** The landlord looks at the rent once a game week (a lease's review — not a cooldown on her: a person reading a ledger). */
 export const REVIEW = { days: 7 };
@@ -114,9 +125,12 @@ export const MOTTEL = {
     sold: "Sold. It's on my truck. Find a spot, get a yes, and I drop it there. I know everyone. Everyone knows me. Some of them owe me.",
     poor: "That's not enough, sweetheart. I'm getting out, not giving away.",
     caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,
-    full: "Your trunk's full. It's a car, not a warehouse.",
+    full: "Your trunk's full. It's a car, not a truck. You want a truck? Tushla has a Kugeltruck. Square. Heavy. Holds twenty.",
     loaded: n => `${n} case${n === 1 ? "" : "s"} in your trunk. Don't drive like a meshugene.`,
-    tip: "A tip: hospitals never close. Lawyers never stop being thirsty. And never put two machines in one lobby — they fight.",
+    buyCart: n => `A food cart · ${n}`,
+    cartCases: n => `Cart cases (30 portions) · ${n} each`,
+    cartSold: "My brother-in-law's cart. He's also getting out. Get a permit at City Hall — or don't, and meet Malka.",
+    tip: "A tip: hospitals never close. Lawyers never stop being thirsty. And two machines in one lobby? People like choosing — a few more buy, the rest split.",
     bye: ["Go. Make money. Not like me.", "If it jams — whack it. Left side. Lovingly."],
 };
 /** Her machine's lines (shown on its ✋ talk). */
@@ -136,5 +150,71 @@ export const LINES = {
     ask: "🥤 ASK ABOUT A SPOT",
     mine: "🥤 MY MACHINE",
 };
-/** The sim's verdict bars (tests read these): the tenth machine is worth less than the third; neglect decays to nothing. */
-export const SIM = { days: 30, policies: [0.5, 1, 2, 3], busy: 0.6 };      // busy: the most of an hour a player spends on rounds
+/** The sim's verdict bars (tests read these): more machines always make more in total (rule 14 › More never makes less), each
+ *  one a little less than the last; neglect decays to nothing. */
+export const SIM = { days: 30, policies: [0.5, 1, 2, 3], rhythms: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4], busy: 0.6,
+    seeds: 4, tableDays: 60, farW: [2, 12], helperEvery: 2 };   // helperEvery: game days between her visits to a helper-run route (once a played hour)      // the 1…12 table: 60 game days (30 played hours) × 4 seeded runs; placements weigh a drive at 2 or 12 coins a minute      // busy: the most of an hour a player spends on rounds
+
+// ── 🌭 THE FOOD CART (slice 3) ───────────────────────────────────────────────────────────────────────────────────────
+/** The cart (Mottel has one — "my brother-in-law's, he's also getting out"), its stock (portions, from the dock, spoil a
+ *  share a game day), the three dishes (cost = one portion; price at a pitch = price × the pitch's `mult`). */
+export const CART = { price: 900, caseN: 30, caseCost: 60, spoil: 0.12, emoji: "🌭",
+    dishes: [
+        { id: "dog", name: "Hot dog", short: "DOG", color: "#E53935", price: 6 },
+        { id: "knish", name: "Knish", short: "KNISH", color: "#F9A825", price: 5 },
+        { id: "falafel", name: "Falafel", short: "FALAFEL", color: "#43A047", price: 8 },
+    ] };
+/** Pitches: a corner by a town spot (side = metres along the face from its doors). gap = seconds between customers at the
+ *  rush; patience = how long one waits; rent = what the corner's owner takes a lunch (a person: `who`). Gelt Street's lunch
+ *  rush pays most and costs most (and its people are in a hurry). */
+export const PITCH = {
+    midwood: { spot: "market", side: 10, who: "Mr. Pinter", rent: 20, gap: 4.5, patience: 7, mult: 1, name: "Avenue L, by Glatt Mahal" },
+    lakewood: { spot: "cityhall", side: -9, who: "Mayor Kugelman's nephew", rent: 25, gap: 4.5, patience: 7, mult: 1, name: "Minivan Way, by City Hall" },
+    manhattan: { spot: "mhExchange", side: -9, who: "Sal", rent: 120, gap: 3.2, patience: 5, mult: 1.45, name: "Gelt Street, by the Exchange" },
+};
+/** Lunch: the line runs from `from` to `to` on the world's hour (no trade on Shabbos / Yom Tov). */
+export const LUNCH = { from: 11.5, to: 14.5 };
+/** The permit — the official road (City Hall's Permits window): a fee, ready in `days` game days, or pay `rush` more for today.
+ *  The crooked road: trade without one — each lunch a chance Malka the meter maid walks by, growing with every lunch she got
+ *  away with (`risk + step × n`); caught → a `fine` (from her wallet, never below 0) and the cart packs up for the day. */
+export const PERMIT = { fee: 250, days: 3, rush: 150, risk: 0.12, step: 0.08, fine: 180, malka: "Malka (meter maid)",
+    caught: ["No permit? On MY block? That's a hundred and eighty, sweetheart, and you're closed for the day.", "I can smell an unlicensed knish from Avenue J. Pack it up. Here's your ticket."],
+    office: "A food-cart permit: two-fifty, ready in three days. Or — for a hundred and fifty more — I find a stamp today. Don't tell anyone. Everyone knows.",
+    granted: "Stamped, signed, laminated. Frame it. Don't let Malka see you without it." };
+export const CARTLINES = {
+    set: "🌭 SET UP THE CART", run: "🌭 RUN THE LUNCH LINE",
+    notLunch: "Lunch is at noon. Nobody wants a knish at this hour. Okay, somebody. Not enough somebodies.",
+    holy: "Not today — the cart's closed for Shabbos / Yom Tov.",
+    noStock: "No portions in the car. Mottel sells cart cases at Glatt Mahal's dock.",
+    wrong: ["I said KNISH.", "That's not falafel. That's a hot dog wearing a disguise.", "What is this?"],
+    gone: ["Forget it. I'll eat at my desk.", "Too slow! I have a meeting!", "My lunch hour is an hour, not a career."],
+    happy: ["Perfect!", "Mmm!", "Keep the change. There's no change. Fine."],
+    done: n => `Lunch is over. ${n} served.`,
+};
+
+// ── 🧑‍🔧 THE HELPER (slice 4) ────────────────────────────────────────────────────────────────────────────────────────
+/** Mottel's nephews: hire one to do the rounds (every game day at `hour`: collect, whack, refill — he buys the cases at the dock
+ *  out of the till) and / or run the cart's lunch line where she holds a permit ("without a permit? My mother would kill me.").
+ *  The wage scales with what he handles (`base` + `perMachine` × machines + `cart`, a game day, out of the till). He keeps
+ *  the till for her until she TURNS UP (any machine of hers, the cart, Mottel's dock) — that is also when she can catch him.
+ *  Left alone he slackens: each game day nobody checked, he skips more machines (`slack`, down to `floor`) and skims more of
+ *  the take (`skim`: (base + grow × days) × (1 − honesty), at most `max`); a till that can't pay his wage for `quitDays` days →
+ *  he quits ("no boss, no job"); a till nobody has looked at for a game week may leave town with him (`vanish`). So a route
+ *  left ENTIRELY to him decays within ~2 game weeks — never a faucet (golden rule 5). */
+export const HELPER = { emoji: "🧑‍🔧", names: ["Yossel", "Shimmy", "Berel", "Heshy", "Zalman", "Mendy"],
+    base: 25, perMachine: 9, cart: 40, cut: 0.15, hour: 19, cartSkill: 0.65,     // cut: his commission on what he collects + sells
+    vanish: { after: 7, perDay: 0.08 },     // a till nobody has looked at for a game week: each day after, a growing chance he leaves town with it
+    slack: 0.06, floor: 0.15, skim: { base: 0.04, grow: 0.03, max: 0.7 }, honest: [0.35, 0.95], quitDays: 3,
+    catch: { base: 0.35, per: 4 },          // turning up: the chance the books give him away = base + per × the share he skimmed since
+    hireAsk: (name, w, cut) => `My nephew ${name}. Good boy. Mostly. He'll do your rounds every evening — ${w} a day and ${cut} of what he collects, out of the till. Hire him?`,
+    hired: name => `${name}: "I start tonight. I know every lobby. My cousin has a van."`,
+    cartAsk: "Should he run the cart at lunch too? (Only where you've got a permit.)",
+    noPermit: name => `${name}: "Without a permit? My mother would kill me. Malka would kill me. In that order."`,
+    till: (name, n) => `${name} hands you the till: ${n}.`,
+    short: (name, n) => `The books don't add up — ${n} missing. ${name}: "The machine ate it. The machines are very hungry this week."`,
+    warned: name => `${name}: "It won't happen again. It definitely happened, but it won't again."`,
+    fired: name => `${name} hands back the keys. "Tell my uncle I quit before you fired me."`,
+    reported: (name, n) => `Sergeant Brodsky writes it up. ${name}'s mother pays back ${n} by the evening. Nobody has ever been so embarrassed.`,
+    quit: name => `${name} quit: "No boss, no wages, no job. I left the keys with Mottel."`,
+    vanished: (name, n) => `${name} is gone — and so is the till (about ${n}). Mottel: "Florida. He always talked about Florida."`,
+    label: "🧑‍🔧 HIRE A HELPER" };
