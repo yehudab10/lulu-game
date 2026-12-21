@@ -82,7 +82,7 @@ its ARCHITECTURE section). It is NOT loaded into your context: before you touch 
 (`grep -n '^- \*\*<id>\*\*' 3d/FEATURES.md`); when you land a feature or change what one does, add / update its ONE
 entry THERE (not in this file).
 
-Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade, secrets, corporate, campus, robbery, manhattan, stocks.
+Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade, secrets, corporate, campus, robbery, manhattan, stocks, finance.
 
 Rules from those entries that apply to everyone:
 - **One game, not a menu of modes** (onegame): the title is one ▶ PLAY — don't add play modes to the title; everything
@@ -97,6 +97,8 @@ Rules from those entries that apply to everyone:
 - **The world says no, not the game** (AGENTS.md golden rule 14, owner 2026-12-20): no invisible gates (levels, account age,
   greyed rows) — a person, a lock, a price, a law or a consequence stands in her way; every official road has a crooked
   one that can go wrong, and corruption may pay some coins as a gamble (rule 5 › Corruption may pay). Read what it does NOT lift.
+  **No hard limits either** (owner 2026-12-21): no daily caps / position caps / hidden cooldowns — supply, a price that
+  moves against her, shrinking returns, people's patience and growing risk limit her; rule 5 stays, proven by a sim.
 - **The relay:** builders may write + test `server/` code where it makes sense (golden rule 3 › STANDING APPROVAL) but never
   deploy — the coordinator session deploys and tells the owner.
 - **Don't touch without the owner's word:** the iOS bundle id / signing / AdMob ids /

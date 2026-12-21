@@ -18,7 +18,9 @@
 export const NOTES = [
     // ── 2026-12-21 ──
     { id: "stocks-mendy", date: "2026-12-21", kind: "big", emoji: "📈", title: "Meet Mendy, your broker",
-        text: "📱 Messages › Stocks: buy a slice of Kumquat, Glatt Mahal or Kugel Air. Start with practice shares. Mendy's tips are not advice. He says so.", },
+        text: "Phone › Messages › Stocks: buy a slice of Kumquat or Kugel Air. Practice shares first. Mendy's tips are not advice. He says so." },
+    { id: "finance-broker-desk", date: "2026-12-21", kind: "small", emoji: "📈", title: "Be a broker",
+        text: "Mr. Feivish at the bank's investment desk needs help. Pass his licence test, then listen to each client and fill in their order ticket.", where: "midwood:bank" },
     { id: "freedom-bailiff-cookie", date: "2026-12-21", kind: "small", emoji: "🍪", title: "A cookie for the bailiff",
         text: "Courtroom 2B shut for the day? The bailiff likes cookies. Or put your ear to the door and hear what you shouldn't." },
     { id: "freedom-hotel-lou", date: "2026-12-21", kind: "small", emoji: "🛎️", title: "Lou at the stairs",
