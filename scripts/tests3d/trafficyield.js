@@ -36,6 +36,7 @@ module.exports = {
     for (const [id, label] of [["shared", "online: a minivan on the shared clock"], ["solo", "offline: the avenues' through traffic"]]) {
       const r = await t.L(`(${town})(${JSON.stringify(id)}, [16, 33, 100, 200, 300])`);
       t.check(`${label} waits behind her stopped car, at 60 to 3 frames a second`, r.every(x => x.n >= 3 && x.hits === 0 && x.near < 15), r.map(x => `${x.ms} ms: ${x.hits}/${x.n} hit, stopped ${x.near} m off`).join(" · "));
+      if (id === "shared") t.check("…if she just stays there it goes round her in the end — without touching her — and doesn't block the street for everyone", r.every(x => x.round === x.n && x.grazed === 0), r.map(x => `${x.ms} ms: ${x.round}/${x.n} past, ${x.grazed} touched`).join(" · "));
       if (id === "shared") t.check("…and is back on the clock, where everyone else sees it, once she's gone", r.every(x => x.back === x.n), r.map(x => `${x.back}/${x.n}`).join(" "));
     }
   },
@@ -114,7 +115,7 @@ const town = async function (id, steps) {
   const step = ms => { clk += ms; ctx.frames++; const dt = Math.min(0.05, ms / 1000); sync(); for (const c of [...TT.cars.values(), ...TT.fcars.values()]) { c.ai(dt, c, T); T.place(c, dt); } };
   try {
     for (const ms of steps) {
-      let n = 0, hits = 0, near = 0, back = 0;
+      let n = 0, hits = 0, near = 0, back = 0, round = 0, grazed = 0;
       for (let k = 0; k < 4; k++) {
         M.clearTownTraffic(); clk = 1.7e12 + k * 41000; car.pos.x = 1e6; car.vx = car.vz = 0;
         step(ms); step(ms);
@@ -132,11 +133,16 @@ const town = async function (id, steps) {
         for (let q = 0; q < 14000; q += ms) { step(ms); const o = live(); if (o) { const x = car.pos.x, z = car.pos.z; if (T.collide(o, car)) hit = true; car.pos.x = x; car.pos.z = z; car.vx = car.vz = 0; } }
         if (hit) hits++;
         const o = live(); near = Math.max(near, o ? +Math.hypot(o.x - at.x, o.z - at.z).toFixed(1) : 99);
+        if (!solo) {      // (she never moves: 45 s more)
+          const b0 = o && (o.data.own || 0); let gz = false;
+          for (let q = 0; q < 45000; q += ms) { step(ms); const e = live(); if (e) { const x = car.pos.x, z = car.pos.z; if (T.collide(e, car)) gz = true; car.pos.x = x; car.pos.z = z; car.vx = car.vz = 0; } }
+          const e = live(); if (e && (e.data.own - b0) / 1000 * v > 25) round++; if (gz) grazed++;
+        }
         car.pos.x = 1e6;
         for (let q = 0; q < 60000; q += ms) step(ms);
         const e = live(); if (!e || !(e.data.lag > 0)) back++;
       }
-      out.push({ ms, n, hits, near, back });
+      out.push({ ms, n, hits, near, back, round, grazed });
     }
   } finally {
     M.clearTownTraffic(); Date.now = keep.now; ctx.hold = keep.hold; car.pos.x = keep.x; car.pos.z = keep.z; car.h = keep.h; car.vx = keep.vx; car.vz = keep.vz;

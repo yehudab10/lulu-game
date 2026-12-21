@@ -222,11 +222,21 @@ function ai(dt, c) {
     const now = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
     const T = TT.solo ? now : lagClock(c, now, D.v, L, (ms, o) => worldPose(poseAt(L, D.phase, D.v, D.key, ms, o)));
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
+    swing(D, _p);
     c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo || D.rate == null ? 1 : D.rate);
     D.at = T;
 }
 // ── holding back behind a player (online / in a party) ──
-const HOLD = { see: 24, lat: 2.3, latFoot: 1.6, brake: 9, pick: 4, catchUp: 1.4, room: 1.6, snap: 220 };
+const HOLD = { see: 24, lat: 2.3, latFoot: 1.6, brake: 9, pick: 4, catchUp: 1.4, room: 1.6, snap: 220,
+    // (somebody just STANDING there — a phone put down in the middle of the avenue: after `patience` s behind them the driver
+    //  goes round, `side` m over to the left, when that way is clear; or one idle player would stop a street for everyone)
+    patience: 15, side: 2.8, over: 1.2, creep: 1.1 };
+/** A pose moved over by a car's swing round somebody (D.side m to its left). */
+function swing(D, o, side = D.side || 0) {
+    if (!side) return o;
+    o.x += Math.cos(o.h) * side; o.z -= Math.sin(o.h) * side;
+    return o;
+}
 const BL = { f: -1, list: [], mv: [] };
 /** Every player drawn on this screen, once a frame: { x, z, vx, vz, foot }. */
 function playersHere() {
@@ -254,18 +264,20 @@ function lagClock(c, now, v, track, pose) {
     D.seen = now;
     const P = playersHere(), near = [];
     for (const p of P) if (Math.abs(p.x - c.x) < 60 && Math.abs(p.z - c.z) < 60) near.push(p);
-    if (!near.length && !(D.lag > 0)) { D.own = now; D.cur = v; D.rate = 1; return now; }
+    if (!near.length && !(D.lag > 0) && !D.side) { D.own = now; D.cur = v; D.rate = 1; return now; }
     // what's in its way, along its own path: the nearest of the players + a held car of the same track ahead of it
     const nose = Math.max(...c.spec.circles) + c.spec.r;
     let room = 1e9, lead = 0;
     const cars = [];
     for (const o of ctx.traffic.cars) if (o !== c && o.data && o.data.lag > 0 && (o.data.loop || o.data.corr) === track && Math.abs(o.x - c.x) < 40 && Math.abs(o.z - c.z) < 40) cars.push(o);
+    const at = m => swing(D, pose(last + m / v * 1000, _h), D.past ? HOLD.side : D.side || 0);      // (on its way round: the way round is what must be clear)
+    let still = false, mAt = 0;
     if (near.length || cars.length) for (let m = 1; m <= HOLD.see + nose && room === 1e9; m++) {
-        const q = pose(last + m / v * 1000, _h), fx = Math.sin(q.h), fz = Math.cos(q.h);
+        const q = at(m), fx = Math.sin(q.h), fz = Math.cos(q.h);
         for (const p of near) {
             const dx = p.x - q.x, dz = p.z - q.z;
             if (Math.abs(dx * fx + dz * fz) > 0.8 || Math.abs(dz * fx - dx * fz) > (p.foot ? HOLD.latFoot : HOLD.lat)) continue;
-            room = m - nose - (p.foot ? 0.6 : 2.3) - HOLD.room; lead = Math.max(0, p.vx * fx + p.vz * fz); break;
+            room = m - nose - (p.foot ? 0.6 : 2.3) - HOLD.room; lead = Math.max(0, p.vx * fx + p.vz * fz); still = Math.hypot(p.vx, p.vz) < 0.5; mAt = m; break;
         }
         if (room === 1e9) for (const o of cars) if (Math.hypot(o.x - q.x, o.z - q.z) < 1.2) { room = m - nose - 2.6 - HOLD.room; lead = o.speed || 0; break; }
     }
@@ -274,6 +286,25 @@ function lagClock(c, now, v, track, pose) {
     const top = D.lag > 0 ? v * HOLD.catchUp : v;
     let cur = Math.min(top, cap, (D.cur != null ? D.cur : v) + HOLD.pick * sec);
     if (room <= 0 && lead < 0.3) cur = 0;
+    // going round: waited long enough, and nobody and nothing on the way past
+    D.stood = cur < 0.2 && still ? (D.stood || 0) + sec : 0;
+    if (!D.past && D.stood > HOLD.patience) {
+        let clear = true;
+        const end = mAt + nose + 5;
+        for (let m = 0; m <= end + 6 && clear; m++) {
+            const q = swing(D, pose(last + m / v * 1000, _h), HOLD.side);
+            for (const p of near) if (Math.hypot(p.x - q.x, p.z - q.z) < (p.foot ? 1.7 : 2.4)) { clear = false; break; }
+            if (clear) for (const o of ctx.traffic.cars) if (o !== c && Math.abs(o.x - q.x) < 3 && Math.abs(o.z - q.z) < 3) { clear = false; break; }
+        }
+        if (clear) D.past = last + end / v * 1000; else D.stood = HOLD.patience - 2;      // (not now: look again in 2 s)
+    }
+    if (D.past && last > D.past) D.past = 0;
+    const want = D.past ? HOLD.side : 0, off = want - (D.side || 0);
+    if (off) {
+        D.side = (D.side || 0) + Math.sign(off) * Math.min(Math.abs(off), HOLD.over * sec);
+        if (D.past && Math.abs(off) > 0.5) cur = Math.min(Math.max(cur, 0.4), HOLD.creep);      // (over first, slowly; then past)
+        if (Math.abs(D.side) < 0.01) D.side = 0;
+    }
     let own = last + Math.min(cur / v * sec, room < 1e9 ? Math.max(0, room + lead * sec) / v : 1e9) * 1000;
     if (own >= now - 1) { own = now; cur = Math.min(cur, v); if (room === 1e9) cur = v; }
     // (left far behind with nobody near: back on the clock, out of everyone's sight)
@@ -464,6 +495,7 @@ function flowAi(dt, c) {
     const now = flowClock(k);
     const ms = TT.flowSolo ? now : lagClock(c, now, FV.line, F, (at, o) => flowPose(F, at / 1000 + k.phase, o));
     flowPose(F, ms / 1000 + k.phase, _fp);
+    swing(D, _fp);
     const moved = Math.hypot(_fp.x - c.x, _fp.z - c.z);
     c.speed = dt > 0 ? Math.min(FV.line, moved / dt) : FV.line;
     c.x = _fp.x; c.z = _fp.z; c.h = _fp.h;

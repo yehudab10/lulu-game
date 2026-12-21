@@ -520,7 +520,8 @@ her dead; `traffic.brakeFor(car, gap, v)` how hard it brakes (14–24 m/s²). **
 three** (the ambulance does — `roadevents/drivers.js`), or it will sit on her bumper. The towns' cars that run on a CLOCK
 (party / online loops + the avenues' through traffic, `openworld/towntraffic.js`) hold back behind a player on each screen:
 `lagClock()` gives such a car its own clock, `data.lag` ms behind the shared one (`data.at` = that clock, so
-`townCarsAt(at)` is still its exact pose), and it catches up once the way is free. **Anything that waits on a clock counts
+`townCarsAt(at)` is still its exact pose), and it catches up once the way is free. After `HOLD.patience` (15 s) behind somebody who
+just stands there it goes round them when that way is clear (`data.side` m to its left): one idle player never stops a street. **Anything that waits on a clock counts
 the REAL time since its last look, never the frame's `dt`** (capped at 1/20 s: on a phone under 20 fps the clock runs on
 faster than the hold, and the car creeps into her). Test `trafficyield` steps all of it at 60 / 30 / 20 steps a second and
 16–300 ms a frame.
