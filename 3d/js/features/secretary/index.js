@@ -22,6 +22,7 @@ import { LOBBY_BUILDERS } from "../cityhall/lobby.js";
 import { EXTRA as DESK_EXTRA } from "../careers/desks.js";
 import { TOWNS } from "../cityhall/data.js";
 import { SWITCH, AT_DOORS, MEET, TALK, CANDIDATES, HIRE, LINES } from "./data.js";
+import * as WK from "./work.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = new URLSearchParams(Q).get("secretary");
@@ -283,11 +284,14 @@ on("boot", () => {
     } catch (e) { console.warn("[secretary] phone", e); }
 });
 
+// ════ WORKING AS ONE: two pieces of played work on every company's front desk (corporate's addWork — work.js) ════
+on("boot", () => { if (SWITCH.on) { try { WK.plug(); } catch (e) { console.warn("[secretary] work", e); } } });
+
 ctx.secretary = {
     get on() { return live(); },
     mine, hire, raise, fire, calendar, candidates, atDoor, meetDay, boss,
     debug: {
-        S, LOG, FORCE, SWITCH, newDay, dayMine, door,
+        S, LOG, FORCE, SWITCH, newDay, dayMine, door, WK,
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { for (let i = 0; i < n; i++) { S.played++; S.spilled = {}; S.cold = {}; dayMine(); } saveSoon(); return S.played; },
         reset() { S.played = 0; S.day = null; S.meet = null; S.fund = 0; S.spilled = {}; S.cold = {}; S.mine = null; S.fundOut = null; LOG.length = 0; FORCE.holy = null; FORCE.roll = null; FORCE.boss = null; saveSoon(); },
