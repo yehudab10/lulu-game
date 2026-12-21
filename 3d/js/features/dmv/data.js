@@ -18,6 +18,7 @@ export const TUNE = {
     line: { ahead: [4, 6], tick: 6, sitTick: 3 },          // the line: 4–6 numbers ahead of hers, one called every 6 s (3 s sitting down)
     cutOk: 0.5, cutBack: 3,                                // ci/freedom: cutting the line — Mrs. Glick lets her half the time; no → 3 numbers back
     quiz: { ask: 3, pass: 2 },                             // the written test: 3 questions, 2 right passes (retry at once, free)
+    cert: { fee: 25, caught: 0.5, more: 0.15, max: 0.9 },   // ci/freedom: the "certificate" from the man in the waiting row — its price · a hearing's odds of spotting it (+ each one she's bought)
     roadDays: 1,        // a booked road test (the permit to drive to it) is good for the rest of this real day
 };
 
@@ -112,6 +113,17 @@ export const L = {
     notSuspended: "Your licence is fine, sweetheart. Don't give me ideas.",
     points: (n, fade) => (n ? `${n} point${n === 1 ? "" : "s"}. The oldest fades in ${fade} day${fade === 1 ? "" : "s"}. At ${TUNE.limit} you're walking.` : "Zero points. A clean licence. I'm almost moved."),
     klassNone: "No points to take off. Come back when you've been naughty.",
+    // ci/freedom (golden rule 14): the class is once a week — the man in the waiting row has another way (licence.js › forge)
+    cert: { ok: "‹ Okay, next week", buy: n => `🧾 The man in the waiting row sells "certificates" · ${n} 💰`,
+        man: "Mendy (a regular)", manEmoji: "🧾",
+        sell: "*leans over* Points class, completed, signed, stamped. Laminated, even. Nobody checks. …Mostly nobody.",
+        broke: "Twenty-five. Cash. I'm not a CHARITY, I'm a regular.",
+        done: n => `*Mrs. Glick looks at the certificate. Looks at you. Looks at the certificate.* …${n} point${n === 1 ? "" : "s"} off. I didn't see a thing. I never see a thing.`,
+        none: "No points to take off. Mendy's certificates won't help you there.",
+        court: [
+            { who: "BAILIFF", p: "bailiff", text: "Your honor, the defendant's licence file has a… laminated points-class certificate." },
+            { who: "JUDGE", p: "judge", text: "Laminated. 'Signed: The Teacher.' …The points go back on. And FORGERY goes on the sheet for another day." }] },
+    charge: "FORGERY (A DMV CERTIFICATE)",
     klassSoon: d => `You took the class already. Come back in ${d} day${d === 1 ? "" : "s"}. It's the same video.`,
     klass: [
         ["THE VIDEO", "🎬 \"SAFE DRIVING, 1987.\" A man in a very large moustache brakes for a duck."],

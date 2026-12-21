@@ -26,6 +26,7 @@ import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY } from "./data.js";
 import { region, S } from "./region.js";
 import * as TK from "./tickets.js";
 import "./passport.js";
+import { SW, boardingLine } from "./stowaway.js";
 import { JFK, J, statusLine, tripOn } from "./jfk.js";
 import { CB } from "./cabin.js";
 import { BR, boardVia, walk as bridgeWalk } from "./bridge.js";
@@ -260,6 +261,7 @@ ctx.abroad = {
     upgrade(why = "") { if (!ctx.abroad.canUpgrade()) return false; S.ticket.cls = "business"; saveSoon(); note("upgrade", { why }); emit("abroad:ticket", { phase: "upgrade", cls: "business", why }); return true; },
     cardShow, cardHide, arrive,
     debug: {
+        SW, boardingLine,
         IC,
         S, TK, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },

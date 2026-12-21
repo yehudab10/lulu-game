@@ -19,7 +19,7 @@ import * as LC from "./licence.js";
 
 const { S } = LC;
 /** Tests: force.tick (s per number), force.quiz (true = every answer right · false = wrong) */
-export const OF = { force: {}, cut: (rt, o) => cutLine(rt, o) };      // (cut: tests reach the cut directly)
+export const OF = { force: {}, cut: (rt, o) => cutLine(rt, o), klass: (rt, o) => klass(rt, o) };      // (cut / klass: tests reach them directly)
 const pad = n => String(n).padStart(3, "0");
 
 export const OFFICE_DEF = defineInterior({
@@ -255,10 +255,25 @@ async function pointsTalk(rt, o) { await rt.say(L.clerk.name, L.points(LC.points
 async function klass(rt, o) {
     if (LC.points() <= 0) return rt.say(L.clerk.name, L.klassNone, o);
     const d = LC.classIn();
-    if (d > 0) return rt.say(L.clerk.name, L.klassSoon(d), o);
+    if (d > 0) return certificate(rt, o, d);
     for (const [who, line] of L.klass) { await rt.say(who, line, { emoji: who === "Lulu" ? "🎀" : "🎬", color: "#37474F" }); if (rt.disposed) return; }
     const n = LC.takeClass();
     await rt.say(L.clerk.name, L.klassDone(n), o);
+}
+/** ci/freedom (golden rule 14): "come back in N days" is Mrs. Glick's line — and Mendy in the waiting row has a laminated way
+ *  round it (a price; a hearing may spot it: index.js › the court hook). The first option waits (nothing spent). */
+async function certificate(rt, o, d) {
+    const C = L.cert, holy = (() => { const x = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(x && (x.shabbos || x.yomtov)); })();
+    if (holy) return rt.say(L.clerk.name, L.klassSoon(d), o);
+    const k = await rt.choose(L.clerk.name, L.klassSoon(d), [C.ok, C.buy(TUNE.cert.fee)], o);
+    if (rt.disposed || k !== 1) return;
+    const man = rt.byId.wait0 || rt.byId.wait1, mo = { emoji: C.manEmoji, color: "#5D4037", person: man };
+    if (!(wallet.coins >= TUNE.cert.fee) || !rt.pay(TUNE.cert.fee)) return rt.say(C.man, C.broke, mo);
+    await rt.say(C.man, C.sell, mo);
+    if (rt.disposed) return;
+    const n = LC.forge();
+    try { if (ctx.react && ctx.react.did) ctx.react.did("dmvCert", { crooked: 1 }, [], ""); } catch (e) { /* no react */ }
+    await rt.say(L.clerk.name, n ? C.done(n) : C.none, o);
 }
 async function photo(rt, o) {
     if (LC.photoToday()) return rt.say(L.clerk.name, L.photoSoon, o);
