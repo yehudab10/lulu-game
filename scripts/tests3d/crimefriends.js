@@ -144,7 +144,7 @@ async function body(t, guests) {
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
   // ── 💰 THE LOOKOUT'S CUT: out of her pay, never on top; my own daily cap ──
   await A.until(`(() => { const t0 = ${LK}.W.since.get(${HU}); return t0 != null && ctx.time - t0 > ${LK}.LOOK.postSec + 0.5; })()`, "guest: her lookout has been at his post a while", 60000);
-  const day = d => `(() => { const S = ctx.crime.debug.SAVE; ctx.crime.paidToday("jaywalk"); S.paid.jaywalk = ${d}; return true; })()`;
+  const day = d => `(() => { const S = ctx.crime.debug.SAVE; ctx.crime.paidToday("jaywalk"); S.paid.jaywalk = ${d}; if (S.work) S.work.jaywalk = ${d}; return true; })()`;
   await A.game(day(0)); await g(day(0));
   const pa0 = await coins(A), ph0 = await coins(Hp);
   const paid = await A.game(`ctx.crime.debug.pay("jaywalk", 10, 12)`);

@@ -19,7 +19,7 @@ export const TUNE = {
     booth: { f: 3.6, u: 4.55 },             // Bruno's booth: inside, by the front-right corner
     meterY: 2.25,                           // m: the "?" meter over her head
     // ── more ways out (ci/impoundfix batch 2 — the owner: "what are all the ways to get the car once inside?") ──
-    tries: 3,                               // break-ins a REAL day (was one) — then the panel's zip-tied till tomorrow
+    tries: 3,                               // break-ins a REAL day with Bruno at his usual — past them he's WIDE awake (no wall: ci/limits)
     sandwich: { reach: 1.3, search: 12 },   // 🥪 move Bruno's sandwich off the sill → his next break he goes LOOKING (s), light on the right side
     fuse: { f: 5.25, u: -2.6, reach: 1.15, off: 20, cool: 20 },   // ⚡ the camera's fuse box (inside the front fence, left of the gate): off for `off` s, then it reboots
     keys: { reach: 1.25, far: 0.5 },        // 🔑 the keys on the booth's hook: only when Bruno's on the far (left) half (his u < far)
@@ -88,7 +88,7 @@ export const L = {
     caught: "HEY! THAT'S A POLICE IMPOUND! …and that's YOUR car, isn't it. STOP!",
     clean: "🚗 Got her car back — no fee, no witnesses",
     // batch 2: the new ways (a secret — the What's new note only hints)
-    zipTied: "(the panel's zip-tied now… Bruno's onto me. Tomorrow.)",
+    zipTied: "(Bruno's onto me now. Wide awake. This is a bad idea… but it's MY car.)",
     sandwichTake: "🥪 Hide Bruno's sandwich", sandwichHid: ["(sorry, Bruno. It's for a good cause.)", "(rye. Corned beef. Respect.)"],
     sandwichWhere: ["Where's my SANDWICH?!", "Who took my corned beef?! Show yourself!", "My sandwich… it had PICKLES…"],
     sandwichFound: ["THERE you are. Come to papa.", "Found it. Nobody saw that."],

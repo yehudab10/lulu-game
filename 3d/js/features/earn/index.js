@@ -1,8 +1,8 @@
 // features/earn — 💰 MORE WAYS TO EARN (ci/earn; the owner: "2× as easy to make money on average, through more
 // opportunities that don't mess up the UI"). Stage 1: FIRSTS — the first time she walks into a place (PLACE coins) or
 // does a thing (FIRSTS) she gets a small one-time reward, a gold toast like any other coin line. No button, no pop-up.
-// Every number in data.js. Golden rule 5: each first pays ONCE for good; DAY_CAP coins a real day of them (past the cap
-// the first isn't recorded, so it pays on a later day). Never in Dina's mode; asleep in ?test unless &enable=earn.
+// Every number in data.js. Golden rule 5: each first pays ONCE for good — no day cap any more (ci/limits, the coordinator
+// for the owner 2026-12-21: a once-ever reward can't be a faucet; she gets it the day she earns it). Never in Dina's mode; asleep in ?test unless &enable=earn.
 //
 // Stage 2 (shifts.js): 🕐 short paid shifts at real places — ctx.earnShifts. Stage 3: 📦 deliveries from Feldman's depot
 // (deliveries.js — ctx.earnDeliveries), 🙋 rides in town (rides.js — ctx.earnRides).
@@ -32,7 +32,6 @@ const townId = () => (ctx.town && ctx.town.active && ctx.town.id) || "road";
 function first(key, pay, line) {
     if (!live() || !key || E.seen[key]) return 0;
     const L = ledger();
-    if (L.paid + pay > DAY_CAP) return 0;           // (not recorded: it pays on another day)
     E.seen[key] = Date.now(); L.paid += pay;
     saveSoon();
     addCoins(pay, "earn:first");
@@ -59,7 +58,6 @@ on("stat", e => { const F = e && FIRSTS[e.id]; if (F && (e.n || 1) > 0) first(`d
 function small(id, text) {
     if (typeof id !== "string" || !/^[a-z0-9_.:-]{1,40}$/i.test(id) || !live()) return 0;
     const L = ledger();
-    if ((L.small | 0) + SMALL_FIRST > SMALL_DAY) return 0;            // (not recorded: it pays another day)
     const pay = first(`use:${id}`, SMALL_FIRST, `⭐ ${String(text || "A first").slice(0, 60)}`);
     if (pay) { L.small = (L.small | 0) + pay; saveSoon(); }
     return pay;

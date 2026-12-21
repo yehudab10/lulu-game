@@ -11,7 +11,7 @@ line from a person · KEEP = technical / other real players / calm budget / Dina
 earned / already said by the world · OWNER = his call (recommendation first) · NOT MINE = a feature in flight (asked by
 message) or not ours.
 
-**Counts (2026-12-21):** (DONE so far: 1–7, 9, 10, 12, 13) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
+**Counts (2026-12-21):** (DONE so far: 1–15, 17, 18; 16 KEPT) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
 
 ## CONVERT — sorted by how often a real player meets it
 
@@ -24,17 +24,17 @@ message) or not ours.
 | 5 | earn/data.js:110 `DELIVERY` 4 | Feldman's job stops | silence | rule 5 | Past 4 Feldman has only the small boxes: ½ each ("· one of Feldman's small boxes"). | **DONE (landing 1)** |
 | 6 | earn/data.js:118–130 `LOST` 3 · `CREW` 3 · `PHOTO` 2 · `FAMILY` 2 | stop appearing | silence | rule 5 | Lost + crew never stop: past 3 each pays ½ (the foreman: "You again? I already tipped you. Here's lunch money." · "A small thank-you — the whole town's been losing things today."). Photo (the paper's list of places) + family asks (each ask once) are supply already → KEEP. | **DONE (landing 1)** |
 | 7 | homes/visits.js:26–35 per-job caps + 120 a day | toast "No coins for that one today — just the warm fuzzies." | a rule | rule 5 | Neighbours' patience: the same job again pays less ("you again? here's a little something"). | **DONE (landing 2)** — full to 120, then small change (tail 40); a type past its cap ½ each; "They're out of small change today — a rugelach and a big thank-you instead." |
-| 8 | playershops/data.js:174–200 orders ≤ 450 profit a day · 3 standing · 2 special · catering 1 a venue | offers stop; pay trimmed silently | silence | rule 5 | Demand: each order of the day pays a thinner margin; the caterer "has a guy" after one. (The relay's 750 / 400 / 8 stay: other players.) | LEFT |
+| 8 | playershops/data.js:174–200 orders ≤ 450 profit a day · 3 standing · 2 special · catering 1 a venue | offers stop; pay trimmed silently | silence | rule 5 | Demand: each order of the day pays a thinner margin; the caterer "has a guy" after one. (The relay's 750 / 400 / 8 stay: other players.) | **DONE (landing 3)** — standing / special keep coming; past capOf ½ the margin each ("It's late in the day — they haggle"); all profit past 450 × e^(−over/150) (tends to 600); she always gets her goods' cost back. `purpose`'s imported shelf keeps its "shopped out" (a world line). |
 | 9 | parking/refael.js:24 4 jobs a day | "(n LEFT TODAY)" label | a counter | rule 5 | Refael's lot runs out of cars; he says so. | **DONE (landing 2)** — the trade-ins keep coming, the tip halves ("I've paid for the good ones today"). |
 | 10 | farm/data.js:91 egg stand ≤ 20 a day | "That's all the eggs I can move today…" | a cap | rule 5 | The price per egg drops as the block fills its fridges. | **DONE (landing 2)** — full price to 20, then 2 an egg ("Feivel takes those"); a week ≤ the eggs that existed. |
-| 11 | crime/data.js:6–19 jaywalk 12 · park 16 · porch 12/4 · herring 8 · air 10 · tags 12 · cut/hush 8 · IA 20 | some say a line, others silence | mixed | rule 5 | Shrinking returns + growing heat (a cop notices a regular); the silent ones get their line. | LEFT |
+| 11 | crime/data.js:6–19 jaywalk 12 · park 16 · porch 12/4 · herring 8 · air 10 · tags 12 · cut/hush 8 · IA 20 | some say a line, others silence | mixed | rule 5 | Shrinking returns + growing heat (a cop notices a regular); the silent ones get their line. | **DONE (landing 3)** — `crime/data.js › dayCurve`: every kind full to its cap, then each coin × e^(−over / (cap/3)) — a day of one kind < cap × 4/3; jaywalk's silent line → "(the crowd stopped cheering a while ago)". The gates that are already a person's line stay (the cart kids, monte, the watch guy, air "THIS MORNING"). |
 | 12 | cameos/crash.js:461 Hillel once a day | "Two claims in a day and the fraud desk calls ME." | a rule said by a person | rule 5 | A second claim is allowed and the fraud desk's odds grow (a clawback + INSURANCE FRAUD). | **DONE (landing 2)** — a 2nd claim: the fraud desk flags it 50 % (+25 % each more, ≤ 90 %): flagged = today's payouts back + 60. EV of a 2nd claim < 0. |
 | 13 | careers/data.js:62 `EXAM_TRIES_DAY` 1 | "You already tried today. Come back tomorrow." | a rule | pacing | A resit today pays the exam fee again (a price, not a lock). | **DONE (landing 2)** — the proctor stays late: a same-day resit for the exam's fee (≥ 20). |
-| 14 | moves/common.js:147 combo coins ≤ 200 a day | silence | silence | rule 5 | Shrinking returns per combo of the day. | LEFT |
-| 15 | partners/index.js:31–33 dare 3 a day · flag / ring 2 a run | the toast loses its coins | silence | rule 5 | The pot shrinks with each one. | LEFT |
-| 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | LEFT |
-| 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | LEFT |
-| 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | LEFT |
+| 14 | moves/common.js:147 combo coins ≤ 200 a day | silence | silence | rule 5 | Shrinking returns per combo of the day. | **DONE (landing 3)** — past 200 a day each combo coin × e^(−over/60); 40 more big combos add < 60 (test `sweeplogic`). |
+| 15 | partners/index.js:31–33 dare 3 a day · flag / ring 2 a run | the toast loses its coins | silence | rule 5 | The pot shrinks with each one. | **DONE (landing 3)** — the pot halves past perDay / perRun (earn's `thin`), test `partners3`. |
+| 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | **KEPT** — a city worker guarding the boxes IS the world (a person), and tamper touches what other players see → KEEP. |
+| 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | **DONE (landing 4)** — past 3 tries the panel isn't zip-tied: Bruno is WIDE awake (the extra-alert guard: a longer light, no sandwich) — "Bruno's onto me now. Wide awake. This is a bad idea… but it's MY car." (test `impoundfix`). |
+| 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | **DONE (landing 4)** — lost groups keep turning up; past 2 a day the tip halves (earn's `thin`). |
 | 19 | careers/graft.js:30 Mendel once a day · family.js:253 the Capo's offer 1 a day · sedan 2 a day | the row disappears | silence | rule 5 | Their heat curve already prices it; say it ("Mendel's busy with the other councilman"). Asked ci/careers-mayor first. | LEFT (ask) |
 
 ## SAY IT — already the world; give it a person's line
@@ -72,9 +72,19 @@ message) or not ours.
   interview, campus' prototype (already shrinking 0.55^n), Sol's tips + darts + the lay-low (ci/freedom), the bed + the
   fridge, cholent hearts, couch coins ("pockets closed"), bank card limits, the passport's 3 days (expedite exists),
   TKA's flight times, Chaverim's free splash (then a price), the farm pen + basket.
-- **18+ / Dina / Shabbos:** the casino + lottery switch, every Shabbos / Yom Tov closing.
+- **Dina / Shabbos:** (the 18+ switch is GONE — the owner 2026-12-21: "Everything should be unlocked for all players"; `ctx.adult` is always true → DONE by the owner's word, not this branch) every Shabbos / Yom Tov closing.
 
-## OWNER — his call (recommendation first)
+## OWNER — his call (recommendation first) · ANSWERED by the coordinator for the owner, 2026-12-21
+
+**Answers:** (1) firsts' day cap → LIFTED (landing 4). (2) real estate → vacancies + upkeep / tax per house BUILT (landing
+4; the curve below) — the 10-house count is ALSO the relay's (`server/homes.mjs › cap` 10, a shared world of doors): lifting
+it is a relay change for the coordinator + the owner; the client no longer needs it. (3) rank waits → KEPT, said by the desk
+("You're on the list. The review board meets in N days.") + the crooked way: ✉️ hurry the review (REVIEW: fee 60, the bent
+risk 25 % + 15 % each, ≤ 75 %; found out = no promotion, −80, 2 strikes) — landing 4. (4)–(6) KEEP. (7) fine.
+**The rent curve (houses of 10,000, coins a played day for 1 … 20 houses):** 95, 140, 159, 167, 168, 165, 161, 156, 151,
+146, 140, 134, 129, 123, 118, 113, 107, 101, 95, 90 (the old cap: 100, 150, 150, 150 …). Each house adds 95, 45, 19, 8, 1,
+then −3 … −6: from the 6th, one more LOSES money (test `realestaterent`).
+
 
 1. **earn's firsts: ≤ 300 a day (+ small firsts ≤ 60)** — each first pays ONCE EVER, the day cap only spreads them out
    (silently). *Recommend: lift it* — once-ever rewards can't be a faucet; a new player gets her firsts the day she earns
@@ -96,7 +106,11 @@ message) or not ours.
 Standing from ci-freedom (not redone): the pet cap (4), the second knish / day room / concierge / valet / Israel tip /
 DMV photo at a price, the loan shark's rate, the DMV express class.
 
-## NOT MINE (in flight, or not ours) — asked by message
+## NOT MINE → MINE (the coordinator, 2026-12-21): heist, crime, underworld, insides' safes, careers-mayor are finished
+sessions — their rows are this branch's (send ci/robbery ONE line before touching heist; never `features/robbery/`; the jet
+rows are ci/highlife's). The candidate's rounds + the mayor's office hours keep two (a shared ballot) — decided.
+
+## NOT MINE (in flight, or not ours) — the original list
 
 - heist/data.js:31,51–52,22 + heist/public.js:27 (20-min vault timer, one heist a run, foot robberies 2 a run / 4 a day,
   the snatcher's 3, public catches 3) → ci/robbery's ground (ci-freedom #16).
@@ -123,3 +137,25 @@ DMV photo at a price, the loan shark's rate, the DMV express class.
   the egg stand's half price (`farm/data.js › halfPrice`, tests `farmrules`, `farm`), Refael's halved tips (`parking/refael.js`,
   test `parkinglot2`), Hillel's fraud desk (`cameos/crash.js › FRAUD`, test `cameos`), the exam resit (`careers/data.js ›
   EXAM_RESIT`, `desks.js`, test `careers1`).
+- **3 — 📉 Thinner margins** (2026-12-21): player-shop orders (`playershops/data.js › ORDERS.tail / haggle`, `orders.js ›
+  pay`, test `shops2orders`), crime's small kinds (`crime/data.js › dayCurve / TAIL`, `common.js › payCapped`, tests
+  `earnlimits`, `crimefriends`), combo coins (`moves/common.js › COMBO_COINS.tail`, test `sweeplogic`), partners' pots
+  (`partners/index.js › payShare`, test `partners3`).
+- **4 — 📅 The review board + the landlord's life** (2026-12-21): earn's firsts lifted (`earn/index.js`, test `earn`); the
+  rank wait said + ✉️ hurry the review (`careers/data.js › REVIEW`, `rules.js › reviewWait`, `engine.js › hurryReview`,
+  `desks.js`, test `careersrules`); the impound's wide-awake Bruno (`impound/breakin.js › awake`, test `impoundfix`); lost
+  tours (`purpose/tourjob.js`); real estate's vacancies + upkeep/tax (`realestate/data.js › RENT.vacancy / half, keep,
+  netRent`, `rent.js`: a mailbox in the red is the tax office's letter; test `realestaterent`).
+
+## LEFT (for the next session if this one hands over)
+
+- safes (homes/safes-data.js: 4 a day / 1,000 a day / the same safe after 3 days) → a burgled street locks up, the fence
+  pays less; check in `safes*.js`.
+- careers' graft (Mendel once a day), the Capo's offer, the sedan → a line + a heat-priced repeat (`careers/graft.js`
+  HEAT, `family.js`, `sedan.js`); tests `careersmayor4`, `careersworld6`, `careersworld11`.
+- heist: one heist a run + the 20-min vault timer → SAY IT (the vault's time lock is real: the line already says the
+  timer — make it the bank manager's line) or convert; foot robberies 2 a run / 4 a day, the snatcher's 3, public
+  catches 3 → shrinking takes + heat (`heist/data.js`, `robbery.js`, `snatch.js`, `public.js`; test `heist`). Send
+  ci/robbery (session_01U7J5HeBwTNwbAyKrvGqjzn) one line first.
+- power: the driver's rung, the mayor's weekly favour, the captain's 2-a-week (NOT the jet — ci/highlife's).
+- the What's New note for the whole pass is in (landing 1); FEATURES / ARCHITECTURE lines for landings 3–4 are in.

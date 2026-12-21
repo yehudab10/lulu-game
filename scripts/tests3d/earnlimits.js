@@ -22,6 +22,12 @@ module.exports = {
       const per = Math.floor(3600 / secs); let hr = 0; for (let k = free; k < free + per; k++) hr += Math.round(top * D.thin(k, free));
       t.check(`${nm}: an hour of it past the free ones pays ${hr} (≤ one full job: ${top}) — no faucet`, hr <= top);
     }
+    // crime's small kinds (features/crime/data.js › dayCurve): full to the cap, then shrinking — 100 sprees in a day stay < cap × 4/3
+    const CR = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "crime", "data.js")).href);
+    for (const [nm, cap, each] of [["jaywalk", CR.PAY.jaywalk.perDay, 4], ["park", CR.PAY.park.perDay, 8], ["porch", CR.PAY.porch.perDay, 6], ["air", CR.PAY.air.perDay, 6], ["ia", CR.PAY.iaPerDay, 10]]) {
+      let w = 0, tot = 0; for (let i = 0; i < 100; i++) { tot += Math.round(CR.dayCurve(w + each, cap)) - Math.round(CR.dayCurve(w, cap)); w += each; }
+      t.check(`crime › ${nm}: 100 in one day pay ${tot} (full ${cap}, then shrinking: never past ≈ ${Math.round(cap * (1 + CR.TAIL))})`, tot < cap * (1 + CR.TAIL) + 1 && tot >= cap);
+    }
     t.check("a shift's second at the same place pays half (the back room): thin(1, perPlace)", D.thin(1, D.SHIFT.perPlace) === 0.5);
   },
 };
