@@ -1,0 +1,68 @@
+# ci/highlife — THE HIGH LIFE (roadmap 77 C)
+
+> The owner, 2026-12-21: "it should all connect — money — bigger deals — maybe a private jet… — luxury hotels — wealth —
+> corruption — drugs — etc". What big money is FOR, and what it COSTS. Built from what exists, not a new island.
+
+## What already exists (read before building)
+- `features/power/jet.js` + `jetstand.js` + `jetcabin.js`: the jet is ALREADY buyable (150,000 lease, 350 a played day
+  hangar, two unpaid days → taken back) and charterable (6,000 one way), it stands on JFK's apron, Gluckstern checks
+  documents, N-LULU's cabin flies her to Ben Gurion / JFK. What's missing: anyone ABOARD, anything to DO up there, running
+  costs past the hangar, and falling behind acted out by people.
+- Suites: TKA (`hotel`, suite 600 a night), King Dovid / Sababa Sands (`ilhotel`, suite 1,000–1,200) — one stays engine.
+- Corruption with odds already: `power/deals.js` (envelopes, fate rolled + stored, the Shmooze, a warrant). Finance's
+  crooked plays (`finance/crook.js`, INSIDER TRADING / SECURITIES FRAUD charges). Law: `addWarrant`, `addCharge`.
+
+## What a player can do (by landing)
+
+### Landing 1 — ✈️ ABOARD (the jet she uses)
+- On most jet flights (her own or a charter; seeded per flight, never on Shabbos / Yom Tov) someone ASKED FOR A LIFT and sits
+  across the aisle — a person in the far club seat, facing her. ✋ his/her seat = what they have for her (rule 13: a short
+  menu + "Not now"):
+  - 💼 **Mrs. Rosenzweig, Kugel Capital Partners** (a fund manager): **a stake in the fund** — she picks how much; the
+    quarter settles 7 played days later as a 📱 letter (up or down, drawn when she hands it over, stored). Honest:
+    a small positive rate on capital, real downside (a bad quarter, rarely the fund folds). The fund has ROOM: money past
+    it earns less (depth, not a cap). **The side pocket** (crooked): "he hears things first" — a better mean, and the
+    Fairness Commission reads the fund's tape: risk grows with every use, caught = INSIDER TRADING warrant + the gains
+    clawed back + a fine.
+  - 🏛️ **Councilman Feffer** (Midwood's council, a parody): **a quiet word** — an envelope now for a city contract that pays
+    a few played days later. Risk grows with her recent quiet words (fades with time); found out = the contract voided,
+    a fine, BRIBING A PUBLIC SERVANT on law's file, the Shmooze has it.
+  - 🧳 **Benny from the family** (careers' family): **carry a case** ("It's cheese. Very good cheese. Don't open it.") —
+    pays on landing; the private terminal's customs may search it — the chance grows with every case she carries,
+    fades over played days; caught = SMUGGLING warrant + the pay gone + a fine.
+- **Running costs** on her own jet, on top of power's hangar: ⛽ fuel a leg + 👨‍✈️ the crew's wage a played week → THE BILLS.
+- **The accountant** (📞 "Mr. Zeitlin, your accountant"): what she keeps + what it costs a week, pay what's owed, the
+  week's statement as a 📱 letter. Falling behind, acted out by people: a week behind → his letter; **two → the crew walks**
+  (Captain Bracha at the gate: "The crew walked. Pay them and they're back." — her own jet can't fly, a charter can);
+  three → the leasing company takes N-LULU (power's own lapse) and its man says so at the gate.
+
+### Landing 2 — 🏨 LIVING LARGE (the suite as a home)
+- Keep the TKA's top-floor suite (or the King Dovid's) on a STANDING booking — billed nightly to THE BILLS; the next run
+  starts there; a valet + the doorman know her name. Behind → the suite's manager at the door (a person), the booking
+  dropped, her things in the lobby. A penthouse through `ctx.realestate` only when `ctx.manhattan` is on (ci/tunnel).
+
+### Landing 3 — 🍽️ BIGGER ROOMS
+- **The investors' dinner** (the TKA's mezzanine, evenings): three seated people pitch (a cousin with an idea, a CEO from
+  `ctx.corp`, a fund) — buy into a company through `ctx.corp` / `ctx.stocks`; a merger the mayor can help (an envelope)
+  or block. **The private table** at Resorts Whirled (high stakes, casino's exception, real edge). **The after-party** in
+  the suite: `ctx.buzz`'s invented items only, and the morning after (hangover, a bill for the damage, the Shmooze).
+
+## Where the numbers live
+`features/highlife/data.js` — every price, rate, risk, line. Pure maths in `features/highlife/rules.js` (Node-testable).
+
+## Hooks used (all read through `ctx.*`, guarded)
+`ctx.power.jet` (owned / fly / the cabin room via `power:jet` cabin phase), `ctx.abroad`, `ctx.law.addWarrant` /
+`addCharge`, `ctx.phone.inbox.post`, `ctx.community.addContact`, `ctx.seasons` (holy), `ctx.region`, later `ctx.hotel`,
+`ctx.ilhotel`, `ctx.corp`, `ctx.stocks`, `ctx.casino`, `ctx.buzz`, `ctx.cityhall`.
+Small ADDITIVE edits in `power/` (told to the coordinator): `jetcabin.js` loads `npcMan` too; `jet.js › flyWhy` asks
+`ctx.highlife.jetWhy(dir)` (the crew walked); `jet.js` exports `repossess()` for the bills' third week.
+
+## Rules kept
+Coins only; every money path proven by `scripts/tests3d/highliferules.js` (honest a little ahead, greedy behind on average,
+nothing riskless — the fund is a RATE on capital over played time, never per press); no caps — depth, risk that grows,
+people's patience; Dina's mode none; shut on Shabbos / Yom Tov; no pop-ups (letters + lines); nothing on the title; no
+romance, nothing sexual; no child anywhere near a crooked deal; parody names only.
+Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals are her own results (rule 11's exception).
+
+## Status
+- 2026-12-21: plan written; building landing 1.
