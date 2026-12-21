@@ -1280,6 +1280,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
 | careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). The farmer: her work poses ride on her foot code (0 messages), her beds go out as one `farmer` event (12 beds ≤ 24 characters; ≤ 1 per 30 s, ~2–6 a visit) and a guest's crops are drawn on the beds she isn't using; her crates, the tools and the water aren't sent. The clerk: other players in City Hall see her behind the glass in her lanyard (her own update); the line at her window is hers alone, not sent. The lawyer: a hearing is a set scene (places' `placesHearing`), hers alone like every 2B hearing; friends see her blazer in the lobby, and her case (either side) rides in `x.da`: a friend in that courthouse's lobby can watch it from the 2B doors (`dawatch.js`). The family: her tracksuit + shades are her outfit; a round's shopkeeper is the call's puppet (0 messages); the heat and any warrant are hers. 🗳️ The election (stage 4): without the relay it is HER town's election (her lawn signs, posters, rally, count and office are drawn for her; a friend sees her rosette / chain of office — her outfit — and a door call's resident as the usual puppet, 0 messages); the world's one-mayor-per-town is `server/civic.mjs` (`WORLD.civic`, off until the owner says deploy). Never in a party's lobby activity (the rounds are shifts: `canShift`). |
 | corporate 🏢 | **personal** (solo + 🌍 Free Roam) | The office's people follow core/daytime's hour (0 messages: the same room on a friend's screen); she is seen at the counter / the board / the table as her own figure in the shared room (together's `SHARED.corpOffice`, one copy a company; her board work rides the room's cast field as codes: `share.js`), in the office lanyard (a drawn clothes piece). Her job, shift, notes, supervision and the books' effects are hers (`lulu3dSave.corporate`, careers' `f.careers`); a company's base books are seeded by the world's day (the same everywhere). Not sent: the visitors of a shift, the calendar / board pictures. A shared, world-wide company (one CEO, one books) is a later relay step (plan §1). |
+| finance 💹 | **personal** (solo + 🌍 Free Roam) | Her desk work is hers (not sent); a friend in the same bank lobby sees her figure where she stands. Not offered in a party game. |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -6227,6 +6228,30 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
 
 
+## Gelt Street careers + the crooked side (`features/finance/`, roadmap 74 D, `ci/finance`)
+
+The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
+{ on, names, spots(roomId), deskRoom(), jobs(), debug }. Events `finance:job` / `finance:shift` / `finance:ticket`.
+- **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
+  = every parody name in ONE place (agreed with ci/wallst + ci/stocks); `STANDIN` = the desk's spot map in the bank lobby; `CLIENTS`
+  (NPCs, a grown-up's own money: `fit.what` × `fit.size` → q); `WHAT` / `SIZE` / `ASK`. `rules.js › ticketQ(client, what, size)` =
+  the worse of the two halves. The save is `lulu3dSave.finance` (`clean`: a broken key = blank).
+- **Roles from this folder** (`roles.js`, the corporate pattern): `BROKER` put into careers' `ROLES` (+ `CSWITCH.broker`, its
+  uniform into clothes' `PIECES` — the drawn `career_fin` lanyard + ticker tape in `ACC_SHAPES`); `home.hot` is none: the desk
+  (`index.js › desk`) runs careers' `hire` / `startShift` / `quit` / `blocked` + `INDOOR.broker`. A broker's `calls` ARE the
+  clients (`id` = the client, `min` = the rank they start coming at).
+- **Where the desk stands** (`index.js › spots / deskRoom`): ci/wallst's brokerage when `ctx.wallst.room("brokerage")` returns
+  { id, spots: { desk, her, client, host, door } }; else `STANDIN` (heist's room `bank`). On `interior:enter` of that room:
+  `stage.js › buildDesk` (code-built, `rt.add`), Mr. Feivish (`finHost`) while open, ONE hot `finDesk`. Not in a party game.
+- **Staging** (`stage.js`, room-agnostic): `walkIn` (a person from the door to the client's chair, seated), `walkOut`, `seatHer`
+  / `standHer`, `act`, THE SHEET (`#finSheet`, a 256 × 340 canvas drawn by the caller: `paper` / `line` / `stamp`; `hideSheet`
+  beats a pending show). `STG.fast` for tests.
+- **The broker** (`broker.js`): `serve(rt, client, S, o)` → q: the hello, ONE question (`ASK`; the answer that tells her what
+  they need carries `key` → ✔ on the sheet), WHAT, HOW MUCH (dialog choices; the sheet fills as she picks), signed (a stamp),
+  the client's gesture + line, walks out. `INDOOR.broker` seats her and serves the shift's calls; careers pays at the end.
+  The licence (`index.js › licence`) = `serve` with a mock client seeded by the day; `well` → `hire("broker", "exam")`.
+  Test knobs `ctx.finance.debug` { F.force: { desk, my, exam, shut, hour, again }, BK.force.pick, STG.fast }.
+
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
 
 Free-world crime — rob places and people — as ONE thin layer over the crime the game already has (heist, crime, partners,
@@ -6267,6 +6292,15 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
   crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
 
+## The stock market (`features/stocks/`, roadmap 74 C + 68, `ci/stocks`)
+
+The market itself → `ctx.stocks` (plan + THE API CONTRACT: `3d/docs/next/ci-stocks.md` §1 — ci/wallst's exchange and
+ci/finance's careers + crooked side build on it). `data.js` (listings, tape, fees, limits, caps, the broker's lines; SWITCH),
+`rules.js` PURE (Node test `stocksrules`): `walk(seed, n)` = a unit random walk at step n by the Brownian midpoint
+construction (22 hashes, nothing stored); `priceAt(row, T, events)` = p0 × exp(tape − ½σ²n + her events squashed into
+±CAP.total); `clampMove`, `buyCost` / `sellGot` (spread + commission, rounded for the house), `hoursAt`. `index.js`: the save
+`lulu3dSave.stocks` (her events by ticker, `know` marks, her tape, holdings real + practice, today's counters), `move()` as
+the ONE channel other features change a price through (never set). Readers answer with real shapes while OFF.
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
 What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and who walks there; four sessions build row 74
