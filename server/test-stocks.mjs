@@ -27,7 +27,7 @@ const links = {
   tillTake: (p, max) => { const h = TILL.get(p) || 0, t = Math.min(h, max); TILL.set(p, h - t); return t; },
 };
 console.log("▶ stocks v2 — players go public (in memory)");
-check("the kill switch ships OFF (world.mjs › WORLD.stocks = 0)", WORLD.stocks === 0, JSON.stringify(WORLD));
+check("the kill switch exists (world.mjs › WORLD.stocks — ON since 2026-12-21; 0 switches every /stocks/* route off)", "stocks" in WORLD, JSON.stringify(WORLD));
 const q = await nodeSql(":memory:");
 const S = createStocks(q, { clock: () => now, on: () => on, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p), ...links, config: { writeGapMs: 0, ipGapMs: 0, boardCacheMs: 0 } });
 let ip = 0;
