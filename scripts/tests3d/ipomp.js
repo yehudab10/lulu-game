@@ -25,7 +25,7 @@ module.exports = {
       await t.until(`__lulu3d.state === "title"`, "her title", 90000);
       await t.until(`(__lulu3d.ctx.accounts.hello(true), !!__lulu3d.ctx.accounts.on)`, "her account", 30000);
       t.check("she takes a username", (await g(`ctx.accounts.setName("${IPO.nm("zz_Her")}")`) || {}).ok === true);
-      B = await guestPage(t, "friend", { totalCoins: 2000, cruiseUnlocked: true, cruisePlayed: true }, `&enable=phone,stocks,playershops,ipo&stocks=1&ipo=1&mpurl=${encodeURIComponent(URL)}`, { width: 640, height: 360 }, { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } });
+      B = await guestPage(t, "friend", { totalCoins: 6000, cruiseUnlocked: true, cruisePlayed: true }, `&enable=phone,stocks,playershops,ipo&stocks=1&ipo=1&mpurl=${encodeURIComponent(URL)}`, { width: 640, height: 360 }, { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } });
       await B.until(`__lulu3d.state === "title"`, "his title", 90000);
       await B.until(`(__lulu3d.ctx.accounts.hello(true), !!__lulu3d.ctx.accounts.on)`, "his account", 30000);
       t.check("he takes a username", (await B.game(`ctx.accounts.setName("${IPO.nm("zz_Him")}")`) || {}).ok === true);
@@ -51,9 +51,9 @@ module.exports = {
       const pa = await g(`(ctx.stocks.board().rows.find(x => x.t === "KUGELZ") || {}).price`), pb = await B.game(`(ctx.stocks.board().rows.find(x => x.t === "KUGELZ") || {}).price`);
       t.check(`ONE price for both players (hers ${pa}, his ${pb})`, pa > 0 && pa === pb);
       const hc0 = await B.game(`L3.wallet.coins`), sc0 = await g(`L3.wallet.coins`);
-      const bb = await B.game(`ctx.ipo.buy("KUGELZ", 60)`);
+      const bb = await B.game(`ctx.ipo.buy("KUGELZ", 200)`);
       const hc1 = await B.game(`L3.wallet.coins`), sc1 = await g(`L3.wallet.coins`);
-      t.check(`he buys 60 from the float at the ask + a fee (${bb && bb.paid}; his coins ${hc0} → ${hc1})`, bb && bb.ok && hc0 - hc1 === bb.paid);
+      t.check(`he buys 200 from the float at the ask + a fee (${bb && bb.paid}; his coins ${hc0} → ${hc1})`, bb && bb.ok && hc0 - hc1 === bb.paid);
       t.check(`…not one of his coins reaches her wallet (${sc0} → ${sc1})`, sc0 === sc1);
       t.check("she can't sell HIS shares, nor buy her own", (await g(`ctx.ipo.buy("KUGELZ", 1).then(r => r.why)`)) === "own");
       // real customers at her counter → his dividend
@@ -67,7 +67,7 @@ module.exports = {
       for (const X of buyers) await api("/shops/buy", Object.assign({ id: REF, slot: 0, p: 25 }, X));
       const myDue = await g(`ctx.ipo.debug.N.mine(true).then(m => m.due)`);
       t.check(`a week on, the funds pay her this week's part (${myDue})`, myDue > 0);
-      t.check("he sells his 60 back to the float", (await B.game(`ctx.ipo.sell("KUGELZ", 60).then(r => r.ok)`)) === true);
+      t.check("he sells his 200 back to the float", (await B.game(`ctx.ipo.sell("KUGELZ", 200).then(r => r.ok)`)) === true);
       t.check("friend: no page errors", B.errors.length === 0, B.errors.slice(0, 2).join(" | "));
     } catch (e) { t.check("ipomp threw", false, String(e && e.stack || e).slice(0, 600)); }
     finally { if (B) await B.page.close().catch(() => {}); relay.kill(); }

@@ -11,8 +11,8 @@ export const IPO = {
     minAge: 28,                   // "Come back when you've got four weeks of books."
     oneBuyer: 0.2,                // no single customer counts above 20 % of the window ("one customer isn't a business")
     multBase: 8, multAge: 90, multMax: 4,    // value = (8 + min(4, age days / 90)) × 28-day clean margin (8–12 months of profit)
-    payout: 0.1,                  // a tenth of the float's share of each sale's margin is paid out as dividends; the rest stays
-                                  //   in the shop (hers to run) — a holder's yield is ~10–15 % a year before the price moves
+    payout: 0.06,                 // 6 % of the float's share of each sale's margin is paid out as dividends; the rest stays
+                                  //   in the shop (hers to run) — a holder's yield is ~9 % a year before the fees + the price move
     sells: [0.2, 0.3, 0.45],      // what she may sell at the bell (she keeps ≥ 55 % — "you keep control")
     pitch: { modest: 0.92, honest: 1, hype: 1.2 },   // the roadshow: what she says to each of the three funds
     rumourD: 0.05,                // a rumour before the roadshow lifts demand…
@@ -27,6 +27,12 @@ export const IPO = {
     lockup: 28 * DAY,             // her own shares: not one sold for four weeks
     cook: [1, 1.3, 1.6],          // the friendly auditor's "some of next month is basically this month"
     depth: 800, depthFloat: 0.5,  // coins of shares near the price: half the float's value at the offering, ≥ 800 (a thin company)
+    fadeBand: [0.85, 1.2],        // everything she DOES moves the price only inside −15 % … +20 % of what the books say (the funds
+                                  //   step in) — and each repeat of a move counts half the last one (people stop believing)
+    believe: 0.5, believeDays: 14,
+    swing: { days: 3, gain: 0.05, heat: 2, perGain: 10 },   // a sale that profits from HER move within 3 days → the Commission reads it
+    report: { heat: 1.5 },        // a player's report = the Commission's attention (heat + a look now), never a delisting
+    payoutGuard: 10,              // last-resort arithmetic guard: no single sale pays more than 10 × the offering price a share
     flowCap: 0.25,                // everyone's order flow moves the shared price at most ±25 % (then it fades)
     pump: { pct: 0.06, days: 2 }, // a rumour after listing: +6 %, gone in two days
     divMove: { pct: 0.02, days: 7, min: 10 },        // a raised dividend: +2 %, fading over a week
@@ -36,7 +42,7 @@ export const IPO = {
     letterAt: 0.7,                // the shareholders write when the price is 30 % under the offering
     delistAt: 0.25,               // a results week under 25 % of the offering → delisted, holders bought out
     ban: 365 * DAY,               // "Not in this building. Not for a year."
-    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, backdate: 3, pump: 2, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
+    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, backdate: 3, pump: 2, cutRepeat: 1, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
     dumpDays: 2, dumpDrop: 0.1,   // selling her stake ≤ 2 days before a results week that falls ≥ 10 % = she knew
 };
 

@@ -90,7 +90,7 @@ relay, added on the phone — the shop till's pattern).
 | **listing proceeds** `f × 1000 × p` | the NPC funds (the house) → ESCROW on the relay | the funds BUY the float |
 | underwriter 7 % + Restitution Fund 1 % of proceeds | escrow → nobody / → the Fund | |
 | escrow release | escrow → her due: **a quarter at the bell**, the rest over `26 × d × cook` real weeks (half a year), each week scaled by the shop's real margin now ÷ at listing (≤ 1) | only while the shop is open + no case; closing the doors with weeks left = a BREACH: the bell money becomes a debt + a ban |
-| **dividends** | every REAL sale at her shop: `0.1 × f_float × margin` (fractions carried) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
+| **dividends** | every REAL sale at her shop: `0.06 × f_float × margin` (one running index a listing, settled per holder when touched) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
 | a trade (buy / sell her shares) | buyer's phone → the house (the float) / the house → seller's phone | stage 1's fee (1 %, min 1) + spread (0.75 %) + depth; counterparty = the float, never another player's wallet |
 | her own stake after the lock-up | the house buys at the bid, depth applies | the Commission reads her tape (§6) |
 | extra dividend (an honest move) | her till → holders' dues / the house | checked against the till on the relay |
@@ -99,7 +99,7 @@ relay, added on the phone — the shop till's pattern).
 
 **Why none of it is a faucet (golden rule 5 › the market lines, as amended):**
 1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` (less 8 %) and takes back
-   `0.1 × f × M` every 28 days in dividends for as long as the shop sells (and her stake, if she sells it, the same way).
+   `0.06 × f × M` every 28 days in dividends for as long as the shop sells (and her stake, if she sells it, the same way).
    A quarter is paid at the bell; the rest streams over half a year, scaled down when the shop earns less than it did.
    Closing the doors while money is still coming is a BREACH: everything the funds paid her, less what her dividends paid
    them back, becomes a debt (cut from any later sale at any shop) + a year's ban. So a walk-away is the fees, never a
@@ -239,4 +239,69 @@ caught fraud with three real holders made whole.
   shop's year), 50 every 4 weeks +11,183 (33 %, + 2,336 left); average +6,421 (32 %) / +6,806 (34 %). The repeat loop
   −4,528 (best −4,494). Walk-away −338 / −355 / −380 (honest or hyped). Heavy fraud −10,575 vs honest (24/24 caught); one
   rumour + selling into it −5,577 (14/24 caught, best +131). No real holder short (0 of 114). Alt ring −5,835.
+- 2026-12-21 — **the independent review's blockers fixed (the coordinator held the deploy).** B1 stacked moves: each repeat
+  of a move believed half as much (`rules.js › believed`), everything she does inside −15…+20 % of the books
+  (`IPO.fadeBand`), crooked moves (and repeated cuts) raise heat AT ONCE and the Commission looks at once (`lookNow`), a sale
+  that profits from her move within 3 days is read off the tape (heat; on a case that gain is clawed back from the
+  relay's dues first), a last-resort payout guard (10 × the offering a share). B2 reports never delist (heat + a look);
+  a shop / owner that listed before gets no second bell; a delisted tape is still read for 90 days and holders' losses
+  are kept for it. B3 going private is settled only from money the relay holds for her; buy-outs use the sell side's
+  price (`exitPrice` — a buyer's own push never pays him on the way out). Should-fixes: the board filters delisted rows
+  before its limit; tickers only from the fixed word list (a delisted one is archived and freed); `mine` needs the
+  secret (POST); no tables while the flag is 0; `releaseAll` guarded + the worker's call wrapped; dividends one index a
+  listing (a sale with 40 holders writes 3 rows); a new share earns only from the moment it is bought. Dividend payout
+  6 % (holders' yield ~9 % before fees + price). New tests in `server/test-stocks.mjs`: off = no tables · word list ·
+  mine needs the secret · collect replay · bad n · reports never delist · B1 stacked cuts ×400 · B1 stacked rumours ×1,200 ·
+  the tape (swing) · B2 alts' reports + breach + no second bell · B2 a case after a delisting · B3 going private · the
+  board after 65 delisted · O(1) writes a sale · no dividend capture. Sim (60 a line): honest listing vs never — good
+  +3,512 cash (+ 17,265 stake), average +2,363 (+ 8,320), bad +1,591 (+ 3,046); patient holders: average **+10.8 %**
+  (median +9.6 %), good +58 %, bad −45 %; take-out: whole stake at the lock-up's end 31 % / 36 % of the shop's year,
+  slowly 36 % / 37 %; repeat loop −4,625 (best −4,484); stacked moves + a friend −10,940 (best −6,941, caught 60/60);
+  walk-away −334 / −345 / −360; heavy fraud −11,215 (60/60); one rumour + selling −6,240 (36/60 caught, best +132); no
+  real holder short; alt ring −5,843.
 
+
+## 13. HAND-OVER (ci/ipo, 2026-12-21) — the round-2 review, VERBATIM, and where everything is
+
+**State:** main 17bd679 holds everything (relay v2 + client road, all OFF: `WORLD.stocks` 0, `features/ipo/data.js › SWITCH.on`
+false). The round-1 fixes HOLD per the reviewer. The relay is NOT deployable to ON until the round-2 list below is done.
+Tests: `node server/test-stocks.mjs` (in memory, every endpoint + the round-1 attacks), `node server/test-shops.mjs`,
+`SMOKE3D_ONLY=ipo,ipomp,iporules` (played on a local relay with `STOCKS=1`; the sim also runs directly:
+`node <runner> scripts/tests3d/iporules.js` with `IPO_SIM_N`). Coordinator: session_01U7J5Hg32EbkGg1GBdKEbcu;
+ci/finance (Commission hook `ctx.finance.commission`): session_01U7J5HfK8adCBawJk8ztzTa; ci/wallst:
+session_01U7J5HfqDaioKm2Z3UEgnJ2. Line refs below (S:…) are to `server/stocks.mjs` at 17bd679.
+
+**The coordinator's round-2 message, verbatim:**
+
+> Round-2 review of 17bd679: your round-1 fixes HOLD (cut ×400 → case at cut 3; pump ×1200 → case at pump 5, friend made whole; three reports do nothing; pay:true closed; collect replay; dividend index exact; flag 0 runs zero SQL). Still NOT deployable to ON — five new blockers, each reproduced in memory by the reviewer (S = server/stocks.mjs):
+> N1. THE SWING CHECK FRAMES HONEST OWNERS (S:411-417; L.mv at S:451 counts honest moves). G buys 100; the books grow 40 % over four weeks; the owner posts move {m:"dividend",coins:20}; G sells 10 ×3 → the owner gets a case ["swing"]: 365-day ban, pool 19,004 taken, fine 1,311 — 12 of 12 tickers. Two `cut` presses give heat 2 (S:435) and then 1–8 /stocks/report calls open a case, 12 of 12 (S:354). Three cuts alone open one with kinds: []. An honest owner must NEVER get a case: a case needs a crooked act on her tape (pump / hide / backdate / wash); honest moves (a dividend, an honest cut) and other people's reports can at most bring a look that finds nothing.
+> N2. THE SALE THAT TRIGGERS A CASE PAYS TWICE: S:417 returns before S:419 updates the holding, and delist buys out the same shares (S:173-174). Friend buys 100 for 1,181; owner pumps ×2; friend sells 100 → paid 1,250 + case, plus due 1,140 = 2,390 (the client credits `paid`, features/ipo/index.js:125).
+> N3. THE HALVING RESETS: L.mv keeps only 40 moves (S:451) and `hide` adds no heat. [cut + 40×hide] ×18 in 18 min → 11.65 → 9.89 at heat 0; friend buys 200 for 2,013, sells after 3 days + 1 min for 2,382 (+18 %). Dividend variant: 12 × 10 coins → +20 %, friend +236 on 2,373.
+> N4. DELETING THE ACCOUNT GIVES A SECOND BELL and wipes ban, debt and cases (S:465-466) while the lot's books survive: [list → collect → /acct/delete → /acct/hello + name → /shops/claim same lot → list {friendly, backdate}] ×3 = 1,205 + 3 × 1,155.
+> N5. BOUGHT BOOKS ARE WORTH MORE THAN THEY COST: friend buys the float for 11,112; eight buyer accounts lift the margin to 744 a day for 29 days; friend sells for 100,687 (+90,180) against a ring spend of roughly 46,800.
+> Should-fix: "branch" — seven empty shops claimed then released → +23.9 % and bx stays 1.231 (S:430); the swing clawback reaches dues only (S:198) while the proceeds are already on the phone; POST /stocks/mine is unthrottled and writes once per holding per call (S:271, S:102); an eleventh reporter is never stored (S:353) so can repeat heat + look.
+> MY DIRECTION — stop patching attack by attack; add ONE invariant the relay enforces at every point where it tells a client to credit coins: a per-LOT ledger (keyed to the lot / shop place, surviving delist and account deletion, holding no player data) of coins IN for that listing (share purchases, fees, fines, clawbacks actually collected from relay-held money) and coins OUT (bell proceeds, sale proceeds, dividends, buy-outs, restitution), with OUT ≤ IN + α × (the clean margin of real sales recorded for that lot, lifetime), α well below the point where buying goods to pump the books can pay (your own sim's take-out is ~⅓ of the shop's year — start there and prove a ring buying its own goods always loses). When the ledger has no room, the world says so naturally: "no buyers at this price today" (the funds' bid is thin) — a sell fills partly or not at all; the bell pays what there is and the rest later. Then no stack of moves, resets, deletions, branches or bought books can mint, whatever the price formula does. On top of that: fix N1 (cases only from crooked acts), N2 (update the holding before the case path returns; one share is paid once), N4 (bell / ban / debt remembered per lot; a deleted account's debt and ban carried by the lot), and the should-fixes. Add each N1–N5 + branch as a test that fails on 17bd679, and a property test: random action sequences by 3 colluding accounts for a simulated year → ledger OUT never exceeds IN + α·margin and no honest owner is ever banned. Then "READY TO DEPLOY: <head>" again — I will have it attacked a third time.
+
+**My notes for whoever picks this up (where to cut):**
+- The ledger: a `stock_lot (ref PK, inC, outC, mLife, bellPaid, ban, owe, cases)` table keyed by the shop's lot id
+  (`ref`, e.g. `lakewood:57:133`) — no player id. `onSale` adds the clean margin to `mLife` (related-party + one-buyer rules as
+  in `books()`). Every place that returns coins to a phone or adds to `stock_due` goes through ONE `pay(ref, pid, want)` →
+  `min(want, inC + α·mLife − outC)` (the rest: "no buyers at this price today" / paid later). Places: the bell + escrow weeks
+  (S `list`, settle's stream loop), owner stake sales, every sell order (`c.paid`), dividends (accrue), delist buy-outs,
+  restitution in `caught` (the Restitution Fund can stay a backstop ONLY for holders' own paid-in coins — check it against
+  the ledger's IN), going private. IN: every buy order's `paid`, fees the relay sees (uw, fund cut), till coins taken
+  (`tillTake`), clawbacks actually collected.
+- N1: heat only from crooked acts (pump, hide, backdate, cook, wash, rumour, consultant); `lookNow` may run on reports /
+  swings but `caught` must require `L.crooked` (a crooked act recorded) — else "a look that finds nothing". Drop `cutRepeat`
+  heat; the halving alone + the band handle cuts.
+- N2: in `/stocks/order` sell, update `stock_hold` BEFORE `lookNow("swing")`, then return.
+- N3: `believed()` must count ALL moves of a kind in the window without the `.slice(-40)` cap (keep a per-kind count +
+  last time instead of a list), `hide` adds heat; extra dividends below a sensible size don't move the price at all.
+- N4: bell / ban / debt / cases keyed by the LOT (and also by pid); `releaseAll` must NOT clear the lot's memory.
+- N5: falls out of the ledger cap (α·mLife) — and `mLife` only counts clean margin (related parties out).
+- Should-fix: branch counts only shops held ≥ 28 days with sales, `bx` recomputed (not ratcheted) from the current count;
+  `/stocks/mine` rate-limited + accrue only on collect; reporters stored as a count + a seeded set (no cap at 10).
+- Then: the property test (3 colluding accounts, random actions, a simulated year) in `scripts/tests3d/iporules.js` or a
+  new `server/test-stocks-prop.mjs`; report "READY TO DEPLOY: <head>" with the test names.
+
+**handed over** — ci/ipo, 2026-12-21.

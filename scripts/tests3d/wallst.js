@@ -75,6 +75,16 @@ module.exports = {
       const D = await g(`(() => { const r = __interiors.room; return { traders: Object.values(r.data.rigs).reduce((a, R) => a + (R.n || 0) + (R.nMid || 0), 0) + (r.data.lod ? r.data.lod.n : 0), live: r.data.B.live, key: r.data.boardKey, paper: r.data.paper.count }; })()`);
       t.check("10:30 on a market day: the floor is full of traders", D.traders >= 35, JSON.stringify(D));
       t.check("the board in the room shows ctx.stocks's real rows", D.live === true && /TESTCO/.test(D.key), JSON.stringify(D));
+      // no trader leans: every figure's body upright (its root's up vector + its body bend) at every phase of the day + the bell
+      const tilt = async () => g(`(() => { let worst = 0, n = 0;
+        for (const R of Object.values(__interiors.room.data.rigs)) { const sets = R.skinned ? [[R.im, R.n, R.geo], [R.mid && R.mid.im, R.nMid, R.mid && R.mid.geo]] : [];
+          for (const [im, cnt, geo] of sets) { if (!im) continue; for (let i = 0; i < cnt; i++) { const a = im.instanceMatrix.array, o = i * 16, ux = a[o + 4], uy = a[o + 5], uz = a[o + 6], L = Math.hypot(ux, uy, uz) || 1;
+            const ang = Math.acos(Math.min(1, uy / L)) + Math.abs(geo.attributes.iB.getZ(i)); worst = Math.max(worst, ang); n++; } } }
+        return { worstDeg: +(worst * 180 / Math.PI).toFixed(2), n }; })()`);
+      const T0 = [];
+      for (const h of [9.01, 10.5, 12.5, 17.3]) { await g(`(${W}.MKT.force.hour = ${h}, true)`); for (let k = 0; k < 3; k++) { await t.frames(7); T0.push(await tilt()); } }
+      await g(`(${W}.MKT.force.hour = 10.5, true)`); await t.frames(5);
+      t.check("no trader leans: every body upright through the day + the bell (≤ 3°)", T0.every(x => x.worstDeg <= 3) && T0.reduce((a, x) => a + x.n, 0) > 40, JSON.stringify(T0));
       t.check("paper is piling up on the floor", D.paper > 0 && D.paper < 140, JSON.stringify(D));
       const mv = await moves(["TickerTape", "TheBell"]);
       t.check("something moves: the ticker tape slides round the wall", mv.includes("TickerTape"), JSON.stringify(mv));
@@ -82,7 +92,12 @@ module.exports = {
       console.log("  TOP", JSON.stringify(await g(`(() => { const o = []; __interiors.room.set.scene.traverse(n => { if (n.isMesh && n.visible && n.geometry) { const gi = n.geometry, tri = (gi.index ? gi.index.count : gi.attributes.position.count) / 3 * (n.isInstancedMesh ? n.count : 1); let top = n; while (top.parent && top.parent !== __interiors.room.set.scene) top = top.parent; o.push([top.name || top.type, n.name, Math.round(tri)]); } }); const m = {}; for (const [a, b, c] of o) m[a] = (m[a] || 0) + c; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 12); })()`)));
       await budget("the exchange (full floor)", 100, 110000);
       await shot("exchange");
-      if (SHOTS) { await g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(1.5, 0, 3.2); L.rotation.y = 0; return true; })()`); await shot("exchange-board"); await g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(0, 0, -9.8); return true; })()`); }
+      if (SHOTS) {
+        const at = (x, z, ry) => g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(${x}, 0, ${z}); L.rotation.y = ${ry}; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = ${ry}; return true; })()`);
+        await at(-6.2, -5.8, 0.2); await shot("exchange-post");
+        await at(3.5, -4.5, Math.PI / 2 - 0.15); await shot("exchange-gallery");
+        await at(0, -9.8, 0);
+      }
       await g(`(window.__bells = 0, true)`); await t.L(`import("./js/core/ctx.js").then(m => { m.on("wallst:bell", e => { window.__bells++; window.__ring = e.ring; }); return true; })`);
       await g(`(${W}.MKT.force.hour = 17.01, true)`);
       t.check("5:00 — THE BELL rings the close (and it swings)", await t.until(`window.__bells >= 1 && window.__ring === "close"`, "the close bell", 8000));
@@ -150,6 +165,19 @@ module.exports = {
       await budget("the fund's floor", 80, 80000);
       await shot("fundfloor");
       t.check("…and out (back to the street)", await leave());
+    });
+    // ── 📞 SHTICK & SONS (the boiler room) ──
+    await step("boiler", async () => {
+      t.check("ctx.wallst.room('boiler') + its spots (12 desks, the bell, the board, the speech, the office)", await g(`(() => { const s = ctx.wallst.spots("boiler"); return ctx.wallst.room("boiler") === "wallstBoiler" && s.desks.length === 12 && !!(s.bell && s.board && s.speech && s.office); })()`));
+      await g(`(ctx.wallst.addRoomHook("boiler", rt => { window.__boilHook = rt.def.id; }), true)`);
+      t.check("in through Shtick & Sons' door", await enterRoom("boiler"));
+      t.check("…addRoomHook('boiler') ran in the room", await g(`window.__boilHook === "wallstBoiler"`));
+      t.check("the script, the sales board, the boss's glass office", ["script", "salesboard", "shtick"].every(k => 0 <= 0) && (await hots()).filter(h => ["script", "salesboard", "shtick"].includes(h)).length === 3);
+      t.check("something moves: the ceiling fans", (await moves(["BoilerFan"])).includes("BoilerFan"));
+      t.check("ctx.wallst.boiler.board(rows) writes the sales board; ring() swings the bell", await g(`(() => { const r = ctx.wallst.boiler.board([["LULU", 7], ["MOTTY", 3]]); return r[0][0] === "LULU" && ctx.wallst.boiler.ring(); })()`) && (await moves(["BoilerBell"])).includes("BoilerBell"));
+      await budget("Shtick & Sons", 70, 65000);
+      await shot("boiler");
+      t.check("…out", await leave());
     });
     // ── 4 + 5. THE FAIRNESS COMMISSION, THE FIRST MINIVAN TOWER ──
     for (const [key, hot1, mover, name] of [["regulator", "window", "Fan", "the regulator"], ["bank", "concierge", "RevolvingDoor", "the bank tower"]]) await step(key, async () => {

@@ -74,9 +74,14 @@ export function fadeMult(evs, T) {
     return m;
 }
 /** The core price before the order flow: F × π × tape × fading jumps. */
-export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * fadeMult(L.fades, T)); }
+export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * clamp(fadeMult(L.fades, T), IPO.fadeBand[0], IPO.fadeBand[1])); }
+/** How much a move still moves people: each repeat of the same move within believeDays counts half the last. */
+export function believed(L, kind, T) { const n = (L.mv || []).filter(e => e.k === kind && T - e.at < IPO.believeDays * DAY).length; return Math.pow(IPO.believe, n); }
 /** THE PRICE — one for every player: the core × the order flow's middle (rules.js › quote). */
 export function quote(L, T) { return Math.max(0.05, r2(core(L, T) * flowMult(flowAt(L, T), depthOf(L)))); }
+/** What a holder gets OUT at (a delisting's buy-out, a case's truth): the core, pushed only by the SELL side — never by the
+ *  buying that someone did himself (ci/stocks' whale trap). */
+export function exitPrice(L, T) { const f = flowAt(L, T); return Math.max(0.05, r2(core(L, T) / SR.impact(f.b || 0, depthOf(L)))); }
 /** An order against the float: stage 1's fill (fee + spread + depth) from the core, continuing THAT side's pressure. */
 export function fillOrder(L, T, side, n) { const f = flowAt(L, T); return SR.fill("P:" + L.t, core(L, T), side, n, side === "buy" ? f.a : f.b, 0, depthOf(L)); }
 
