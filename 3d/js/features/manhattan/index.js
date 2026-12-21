@@ -116,9 +116,11 @@ on("town:enter", e => {
     if (!e || e.town !== TOWN || !ctx.scene) return;
     prepInside();
     ctx.scene.add(R.root);
-    if (R.inside) R.inside.collide();
+    // (built first: ci/wallst claims its lots on it — then our walls go in, none round a claimed lot)
     emit("manhattan:built", { root: R.root, origin: Object.assign({}, ORIGIN) });
+    if (R.inside) R.inside.collide();
 });
+on("manhattan:claim", () => { if (R.inside) R.inside.sync(); });
 on("town:leave", e => {
     if (!e || e.town !== TOWN || !R.root) return;
     emit("manhattan:gone", {});
