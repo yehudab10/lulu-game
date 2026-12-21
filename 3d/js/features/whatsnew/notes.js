@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "trade-farm-to-table", date: "2026-12-21", kind: "small", emoji: "🧺", title: "Farm eggs for the Grill", where: "hw:farm",
         text: "Farmer Yankel sells crates for town. Fill your trunk, and Chef Baruch wants eggs every day. Keep his order and it grows." },
+    { id: "secretary-desk", date: "2026-12-21", kind: "small", emoji: "🗂️", title: "The mayor's secretary",
+        text: "Mrs. Fein at City Hall keeps the mayor's calendar. Book a slot, or pay the scheduling fund. She also talks. A lot." },
+    { id: "scandal-page-one", date: "2026-12-21", kind: "small", emoji: "🗞️", title: "Page one of the Shmooze",
+        text: "Read a boss's file and you know something. Give it to Yenta, sell it, or keep it. The town will talk, and the mayor's office goes quiet." },
     { id: "trade-green-lane", date: "2026-12-21", kind: "small", emoji: "🟩", title: "Nothing to declare?",
         text: "At customs you can walk the green lane. Officer Plotz might stop you, and he remembers faces. Or ask Shimmy: he knows a guy." },
     { id: "limits-more-never-less", date: "2026-12-21", kind: "small", emoji: "🏘️", title: "More is always more",

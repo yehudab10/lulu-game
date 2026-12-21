@@ -61,7 +61,10 @@ const r2 = r => (Number.isFinite(r.r2) ? r.r2 : Math.random());
 export function offers(who) {
     const out = [];
     if (!live() || abroad()) return out;
-    const blocked = holy() ? DL.shabbos : "";
+    // (roadmap 67: an official in the paper takes no envelopes — his people say so: ctx.scandal.under)
+    const uf = id => { try { return (ctx.scandal && ctx.scandal.under && ctx.scandal.under(id)) || ""; } catch (e) { return ""; } };
+    const twn = (ctx.town && ctx.town.active && ctx.town.id) || "midwood";
+    const blocked = holy() ? DL.shabbos : who === "captain" ? uf("ostrow") : who === "mayor" ? uf("mayor:" + twn) : "";
     const riskSub = kind => { const w = riskWhy(kind); return `${risk(kind)}${w ? ` (${w})` : ""}`; };
     if (who === "captain") {
         const tk = (() => { try { return R.loseable(ctx.cameras ? ctx.cameras.tickets() : [], DEALS.ticket.maxOwed); } catch (e) { return null; } })();

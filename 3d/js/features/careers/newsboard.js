@@ -23,10 +23,14 @@ export const STOCK = [
 const NEAR = 120, WEEK = 7 * 864e5;
 export const NB = { obj: null, key: "", tex: null, at: null, stats: { built: 0, drawn: 0 } };
 const dayKey = () => { const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(); };
+/** Other features' front pages (ci/scandal, roadmap 67: a story that's running takes page one): fn() → { head, by, column } | null.
+ *  Asked after her own byline, before the paper's own headline of the day. */
+export const FRONT = [];
 /** What the board says now: { head, by, column }. */
 export function page() {
     const n = live("reporter") ? S().news : null, last = Array.isArray(n) && n.length ? n[n.length - 1] : null;
     if (last && now() - (last.at || 0) < WEEK) return { head: String(last.text).toUpperCase(), by: "by Lulu", column: rank("reporter") >= 3 };
+    for (const fn of FRONT) { let p = null; try { p = fn(); } catch (e) { p = null; } if (p && p.head) return { head: String(p.head).toUpperCase(), by: p.by || "by Yenta Kvetchman", column: !!p.column }; }
     return { head: STOCK[dayKey() % STOCK.length], by: "by Yenta Kvetchman", column: false };
 }
 const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SHABBOS"];
