@@ -5,6 +5,7 @@
 // round the wall, paper piling up on the floor through the day (swept at night), the visitors' gallery with Mrs. Edelstein.
 // Shabbos / Yom Tov: the floor is dark and empty, the board says so. More business on the floor: ctx.wallst.addDesk("exchange", …).
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { drawLines, tone } from "../interiors/fx.js";
@@ -18,13 +19,16 @@ import { runHooks } from "./hooks.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const GREEN = "#2e7d32", INK = "#1f2a26", BRASS = "#c9a227";
+/** The big board: standing on brass legs in the middle of the floor, facing the door (the whole board reads from the
+ *  doorway on a phone — the room camera looks down, so a board up high was a dark strip at the top of the picture). */
+export const BOARD = { w: 9, h: 2.3, y: 1.7, z: -1.6 };
 export const EX = { W: 26, D: 22, H: 10, galleryY: 3.6, paper: 140, far: 9, lod: 12.5 };
 kit("wallst_exchangekit", EX.D);
 SHARED[ROOMS.exchange] = () => "wallst";
 
 /** The booths (room-local): each a colour, a ring of traders round it. */
 export const BOOTHS = [
-    { x: -7, z: -2.5, c: 0 }, { x: 7, z: -2.5, c: 1 }, { x: -5, z: 4.5, c: 2 }, { x: 5, z: 4.5, c: 3 }, { x: 0, z: 1, c: 4 },
+    { x: -7, z: -2.5, c: 0 }, { x: 7, z: -2.5, c: 1 }, { x: -5.5, z: 5, c: 2 }, { x: 5.5, z: 5, c: 3 }, { x: 0, z: 6.5, c: 4 },
 ];
 const TRADERS = [];
 BOOTHS.forEach((b, bi) => { for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + bi; TRADERS.push({ b: bi, x: b.x + Math.sin(a) * 2.35, z: b.z + Math.cos(a) * 2.35, ry: k % 2 ? a : a + Math.PI, look: (k + bi) % 3 ? "man" : "woman", i: TRADERS.length, seed: ((TRADERS.length * 2654435761) >>> 0) / 4294967296 }); } });
@@ -47,7 +51,7 @@ export function boardArt(g, w, h, B, b) {
     const rows = B.rows.slice(0, 12), cols = rows.length > 6 ? 2 : 1, per = Math.ceil(rows.length / cols);
     g.textBaseline = "middle";
     rows.forEach((r, i) => {
-        const c = Math.floor(i / per), k = i % per, x0 = w * (0.04 + c * 0.5), y = h * (0.26 + k * 0.115), up = r.chg >= 0, fs = h * 0.075;
+        const c = Math.floor(i / per), k = i % per, x0 = w * (0.04 + c * 0.5), y = h * (0.56 - (per - 1) * 0.0575 + k * 0.115), up = r.chg >= 0, fs = h * 0.085;
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "left"; g.fillStyle = "#ffcc66"; g.fillText(r.sym, x0, y);
         g.font = `500 ${fs * 0.62}px Fredoka, Arial`; g.fillStyle = "#b0bec5"; g.fillText(r.name.slice(0, 14), x0 + w * 0.11, y);
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "right"; g.fillStyle = "#ffffff"; g.fillText(r.price.toFixed(2), x0 + w * 0.36, y);
@@ -68,22 +72,57 @@ function tapeArt(g, w, h, B) {
     }
 }
 
+/** The posts' crowns: one canvas (a band a post: its number + its rows), one merged cylinder mesh (emissive). */
+function crownArt(g, w, h, B) {
+    const band = h / BOOTHS.length;
+    BOOTHS.forEach((bo, k) => {
+        const y0 = k * band; g.fillStyle = "#0d1110"; g.fillRect(0, y0, w, band);
+        g.fillStyle = JACKETS[bo.c]; g.fillRect(0, y0, w, band * 0.16); g.fillRect(0, y0 + band * 0.84, w, band * 0.16);
+        g.font = `700 ${band * 0.42}px "Courier New", monospace`; g.textBaseline = "middle"; g.textAlign = "left";
+        let x = 6; const rows = B.rows.length ? B.rows : [];
+        for (let rep = 0; x < w && rep < 4; rep++) {
+            g.fillStyle = "#ffcc66"; const tag = `POST ${k + 1}   `; g.fillText(tag, x, y0 + band / 2); x += g.measureText(tag).width;
+            for (let i = 0; i < 3 && rows.length; i++) { const r = rows[(k * 3 + i + rep) % rows.length], t = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(t, x, y0 + band / 2); x += g.measureText(t).width; }
+        }
+    });
+}
+function crowns(rt) {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 64 * BOOTHS.length;
+    const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+    const geos = BOOTHS.map((bo, k) => {
+        const g = new THREE.CylinderGeometry(1.29, 1.29, 0.76, 24, 1, true); g.translate(bo.x, 3.5, bo.z);
+        const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (k + 1 - uv.getY(i)) / BOOTHS.length);
+        return g;
+    });
+    const geo = rt.own(mergeGeometries(geos, false)); for (const g of geos) g.dispose();
+    const m = new THREE.Mesh(geo, rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
+    m.name = "PostScreens"; rt.add(m);
+    const api = { canvas: c, mesh: m, draw: B => { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); crownArt(g, c.width, c.height, B); tex.needsUpdate = true; } };
+    api.draw(board());
+    return api;
+}
 function buildExchange(rt) {
-    const { W, D, H } = EX, S = shell(rt, { W, D, H, floor: ["#4a4237", "#3f382f"], wall: "#efe7d6", side: "#e8dfcc", front: "#d8cdb6", frontGlass: false, strips: false, shine: false, tileM: 1.2 });
+    const { W, D, H } = EX, S = shell(rt, { W, D, H, floor: ["#f1ece2", "#cdbfa6"], checker: "#ddd3c1", wall: "#f4ecdc", side: "#efe6d2", front: "#e3d8c0", frontGlass: false, strips: false, shine: true, tileM: 2.4 });
     // the pillars along both walls + the coffered ceiling beams (the old hall's bones)
     S.group("pillars");
     for (let z = -D / 2 + 2; z < D / 2 - 1; z += 4) for (const x of [-W / 2 + 0.4, W / 2 - 0.4]) { S.box("#e3d8c0", x - 0.4, x + 0.4, 0, H, z - 0.4, z + 0.4); S.box(BRASS, x - 0.45, x + 0.45, H - 0.9, H - 0.7, z - 0.45, z + 0.45); }
     for (let x = -W / 2 + 3; x < W / 2; x += 4.3) S.box("#ddd2ba", x - 0.25, x + 0.25, H - 0.5, H, -D / 2, D / 2);
-    // the booths: a round desk, a pole, a crown of screens in the booth's colour
+    // the trading posts: a cream counter with a brass rail, phones + paper stacks on top, a pole, a crown of glowing screens
+    // (the crowns are ONE merged mesh with the posts' ticker canvas: each post its number + its colour band — post.js below)
     S.group("booths");
     for (const b of BOOTHS) {
         const c = JACKETS[b.c];
-        S.cyl("#5d4037", b.x, b.z, 1.6, 1.7, 0, 1.05, 20); S.cyl("#3e2723", b.x, b.z, 1.75, 1.75, 1.05, 1.12, 20);
-        S.cyl("#9e9e9e", b.x, b.z, 0.12, 0.12, 1.12, 3.1, 8);
-        S.cyl("#263238", b.x, b.z, 1.25, 1.25, 3.1, 3.85, 8); S.cyl(c, b.x, b.z, 1.28, 1.28, 3.85, 4.0, 8);
-        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, sx = b.x + Math.sin(a) * 1.27, sz = b.z + Math.cos(a) * 1.27; S.box(k % 2 ? "#7cff8a" : "#ffcc66", sx - 0.25, sx + 0.25, 3.25, 3.7, sz - 0.25, sz + 0.25); }
-        S.col("booth" + b.x + b.z, b.x - 1.7, b.x + 1.7, b.z - 1.7, b.z + 1.7);
+        S.cyl("#efe6d2", b.x, b.z, 1.6, 1.7, 0, 1.0, 20); S.cyl(c, b.x, b.z, 1.72, 1.72, 0.12, 0.3, 20); S.cyl("#c9a227", b.x, b.z, 1.78, 1.78, 1.0, 1.08, 20);
+        S.cyl("#c9a227", b.x, b.z, 1.95, 1.95, 0.0, 0.06, 20);
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3, px = b.x + Math.sin(a) * 1.35, pz = b.z + Math.cos(a) * 1.35; if (k % 2) S.box("#212121", px - 0.12, px + 0.12, 1.08, 1.16, pz - 0.09, pz + 0.09); else S.box("#fafafa", px - 0.15, px + 0.15, 1.08, 1.08 + 0.05 + (k % 3) * 0.04, pz - 0.11, pz + 0.11); }
+        S.cyl("#c9a227", b.x, b.z, 0.1, 0.1, 1.08, 3.1, 8);
+        S.cyl("#263238", b.x, b.z, 1.3, 1.3, 3.05, 3.12, 16); S.cyl(c, b.x, b.z, 1.32, 1.32, 3.88, 3.98, 16);
+        S.col("booth" + b.x + b.z, b.x - 1.8, b.x + 1.8, b.z - 1.8, b.z + 1.8);
     }
+    // the light: a long skylight down the middle + tall windows on both walls (daylight, warm)
+    { const day = S.M("#fff7e0", { emissive: "#fff3d0", emissiveIntensity: 0.9, roughness: 1 });
+      S.box(day, -3.2, 3.2, H - 0.06, H - 0.02, -D / 2 + 2, D / 2 - 2, true);
+      for (let z = -D / 2 + 4; z < D / 2 - 2; z += 4) { S.box(day, -W / 2 + 0.02, -W / 2 + 0.06, 4.6, H - 1.4, z - 0.9, z + 0.9, true); if (z > -6 && z < 6) continue; S.box(day, W / 2 - 0.06, W / 2 - 0.02, 4.6, H - 1.4, z - 0.9, z + 0.9, true); } }
     // the bell balcony (back left): a ledge, a brass rail, the lectern; the bell hangs over it (its own group: it swings)
     S.group("balcony");
     S.box("#d8cdb6", -W / 2, -6, 3.2, 3.5, D / 2 - 2.4, D / 2); S.box(BRASS, -W / 2, -6, 3.5, 3.58, D / 2 - 2.45, D / 2 - 2.35);
@@ -110,14 +149,21 @@ function buildExchange(rt) {
     S.box("#5d4037", -W / 2 + 0.6, -6, 0, 1.0, -D / 2 + 1.4, -D / 2 + 2.1); S.box("#3e2723", -W / 2 + 0.5, -5.9, 1.0, 1.06, -D / 2 + 1.3, -D / 2 + 2.2);
     for (let x = -11.5; x < -6.5; x += 1.2) S.box("#212121", x - 0.15, x + 0.15, 1.06, 1.2, -D / 2 + 1.6, -D / 2 + 1.9);
     S.col("clerks", -W / 2, -5.9, -D / 2 + 1.2, -D / 2 + 2.3);
-    rt.pointLight("floor", "#fff3da", 8, 22).position.set(0, H - 2, 0);
-    rt.pointLight("board", "#ffe0a0", 3, 12).position.set(0, 5, D / 2 - 3);
+    rt.pointLight("floor", "#fff6e6", 11, 26).position.set(0, H - 2, -2);
+    rt.pointLight("floor2", "#fff1d6", 8, 22).position.set(0, H - 2, 6);
+    rt.pointLight("board", "#ffe9c4", 4, 14).position.set(0, 7.2, -3);
     S.bake();
+    rt.data.crowns = crowns(rt);
     // the big board + the ticker tape (one long strip that slides round: something on the floor always moves)
     rt.data.B = board(); rt.data.b = bell();
-    rt.data.board = sign(rt, 15, 4.2, 1.5, 3.7, D / 2 - 0.08, Math.PI, (g, w, h) => boardArt(g, w, h, rt.data.B, rt.data.b), false, 1024);
+    { const fr = S.M("#2b2118"), br = S.M("#c9a227", { metalness: 0.6, roughness: 0.35 }), z = BOARD.z, y0 = BOARD.y - BOARD.h / 2;
+      for (const x of [-BOARD.w / 2 + 0.5, BOARD.w / 2 - 0.5]) { S.box(br, x - 0.09, x + 0.09, 0, y0, z + 0.05, z + 0.23, true); S.box(br, x - 0.4, x + 0.4, 0, 0.08, z - 0.3, z + 0.55, true); }
+      S.box(fr, -BOARD.w / 2 - 0.2, BOARD.w / 2 + 0.2, y0 - 0.2, BOARD.y + BOARD.h / 2 + 0.2, z + 0.02, z + 0.24, true);
+      S.box(br, -BOARD.w / 2 - 0.25, BOARD.w / 2 + 0.25, BOARD.y + BOARD.h / 2 + 0.2, BOARD.y + BOARD.h / 2 + 0.32, z - 0.02, z + 0.28, true);
+      S.col("bigboard", -BOARD.w / 2 + 0.1, BOARD.w / 2 - 0.1, z - 0.35, z + 0.6); }
+    rt.data.board = sign(rt, BOARD.w, BOARD.h, 0, BOARD.y, BOARD.z, Math.PI, (g, w, h) => boardArt(g, w, h, rt.data.B, rt.data.b), false, 1024);
     rt.data.boardKey = rt.data.B.key + rt.data.b.phase;
-    rt.data.tape = sign(rt, 52, 0.55, 0, 6.2, D / 2 - 0.1, Math.PI, (g, w, h) => tapeArt(g, w, h, rt.data.B), false, 2048);
+    rt.data.tape = sign(rt, 52, 0.6, 0, 4.6, D / 2 - 0.1, Math.PI, (g, w, h) => tapeArt(g, w, h, rt.data.B), false, 2048);
     rt.data.tape.mesh.name = "TickerTape";
     sign(rt, 3.4, 1.0, -8.5, 5.0, D / 2 - 0.1, Math.PI, (g, w, h) => { g.fillStyle = "#3e2723"; g.fillRect(0, 0, w, h); drawLines(g, "THE BELL", w / 2, h * 0.36, h * 0.3, "#ffcc66"); drawLines(g, "OPEN 9 · CLOSE 5", w / 2, h * 0.75, h * 0.18, "#ffffff"); });
     sign(rt, 3.2, 1.2, W / 2 - 0.1, 5.6, 0, -Math.PI / 2, (g, w, h) => { g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, w, h); drawLines(g, "VISITORS' GALLERY", w / 2, h * 0.34, h * 0.2, INK); drawLines(g, "please do not shout numbers", w / 2, h * 0.7, h * 0.13, "#8d6e63"); });
@@ -130,7 +176,7 @@ function buildExchange(rt) {
       im.count = 0; im.name = "FloorPaper"; im.receiveShadow = true; rt.add(im); rt.data.paper = im; }
     // the people: Mr. Klinger at the bell, the gallery guide + visitors up top, a runner by the clerks' window
     rt.person("klinger", "npcMan", { x: -8.5, z: D / 2 - 1.2, ry: Math.PI }, { name: L.bellMan, y: 3.5, colors: { Top: "#3e2723", Bottom: "#212121", Hair: "#bdbdbd" } });
-    rt.person("guard", "npcMan", { x: 2.3, z: -D / 2 + 2.2, ry: -Math.PI / 2 }, { name: "Zalman (the floor guard)", colors: { Top: "#263238", Bottom: "#212121", Hair: "#5d4037" } });
+    rt.person("guard", "npcMan", { x: 4.6, z: -D / 2 + 4.6, ry: -Math.PI / 2 }, { name: "Zalman (the floor guard)", colors: { Top: "#263238", Bottom: "#212121", Hair: "#5d4037" } });
     rt.person("guide", "npcWoman", { x: W / 2 - 1.4, z: -5.6, ry: -Math.PI / 2 }, { name: L.guide, y: EX.galleryY, colors: { Top: "#6a1b9a", Bottom: "#37474f" } });
     // (the tour group up in the gallery + the clerks at the phones are crowd figures: they lean on the rail and point)
     rt.data.galleryAt = new THREE.Object3D(); rt.data.galleryAt.position.set(W / 2 - 1.6, EX.galleryY + 1.9, 1.5); rt.set.add(rt.data.galleryAt);
@@ -142,10 +188,10 @@ function buildExchange(rt) {
     rt.data.cols = TRADERS.map(t => ({ top: new THREE.Color(JACKETS[BOOTHS[t.b].c]), bot: new THREE.Color(t.i % 2 ? "#263238" : "#37474f"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63", "#bdbdbd"][t.i % 4]) }));
     rt.data.shout = 0; rt.data.swing = 0; rt.data.lastRing = null; rt.data.tapeX = 0;
     // ✋ what's here
-    rt.hot({ id: "board", x: 1.5, z: 9.4, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
+    rt.hot({ id: "board", x: 0, z: BOARD.z - 2.2, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
     rt.hot({ id: "bell", x: -8.5, z: 6.4, r: 1.5, who: "klinger", label: "🔔 Ask about the bell", action: r2 => askBell(r2) });
     rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Up to the visitors' gallery", action: r2 => askGuide(r2) });
-    rt.hot({ id: "guard", x: 1.2, z: -D / 2 + 2.2, r: 1.2, who: "guard", label: "🛂 Talk to the floor guard", action: r2 => r2.say("Zalman (the floor guard)", lineFor({ mayor: ["Madam Mayor! Walk anywhere you like. Just don't buy anything — the Shmooze is watching."], ceo: ["Morning, boss. Mind the paper, it's slippery when it's bad news."], crook: ["I've got my eye on you. I've got BOTH eyes on you."], any: ["Visitors up to the gallery, traders on the floor. You? Stand by the wall and look impressed.", "No running on the floor. Except when the bell rings. Then EVERYBODY runs."] }), { emoji: "🛂", color: "#263238", person: r2.byId.guard }) });
+    rt.hot({ id: "guard", x: 3.5, z: -D / 2 + 4.6, r: 1.2, who: "guard", label: "🛂 Talk to the floor guard", action: r2 => r2.say("Zalman (the floor guard)", lineFor({ mayor: ["Madam Mayor! Walk anywhere you like. Just don't buy anything — the Shmooze is watching."], ceo: ["Morning, boss. Mind the paper, it's slippery when it's bad news."], crook: ["I've got my eye on you. I've got BOTH eyes on you."], any: ["Visitors up to the gallery, traders on the floor. You? Stand by the wall and look impressed.", "No running on the floor. Except when the bell rings. Then EVERYBODY runs."] }), { emoji: "🛂", color: "#263238", person: r2.byId.guard }) });
     rt.hot({ id: "booth", x: -7, z: -0.4, r: 1.2, label: "🗣️ Listen at a booth", action: r2 => r2.say("a trader in a blue jacket", bell().open ? pick(L.shouts) : pick(L.after), { emoji: "🗣️", color: JACKETS[0] }) });
     const nextPaper = pool(L.paper);
     rt.hot({ id: "paper", x: 3.5, z: -5.5, r: 1.2, label: "🧾 Pick up a trade slip", enabled: () => (rt.data.paper && rt.data.paper.count > 10), action: r2 => r2.say("", nextPaper(), { emoji: "🧾", color: "#8d6e63" }) });
@@ -193,7 +239,7 @@ function tickExchange(rt, dt) {
     if (((rt.data.bT = (rt.data.bT || 0) - dt)) <= 0) {
         rt.data.bT = 2;
         const B = board(), key = B.key + b.phase + (b.phase === "pre" ? Math.round(b.inH * 12) : "");
-        if (key !== rt.data.boardKey) { rt.data.boardKey = key; rt.data.B = B; redraw(rt.data.board, (g, w, h) => boardArt(g, w, h, B, b)); redraw(rt.data.tape, (g, w, h) => tapeArt(g, w, h, B)); }
+        if (key !== rt.data.boardKey) { rt.data.boardKey = key; rt.data.B = B; redraw(rt.data.board, (g, w, h) => boardArt(g, w, h, B, b)); redraw(rt.data.tape, (g, w, h) => tapeArt(g, w, h, B)); if (rt.data.crowns) rt.data.crowns.draw(B); }
     }
     // the tape slides (round and round; off the wall's ends it's behind the side walls)
     if (rt.data.tape) { rt.data.tapeX = (rt.data.tapeX + dt * (b.phase === "shut" ? 0 : 1.2)) % 26; rt.data.tape.mesh.position.x = 13 - rt.data.tapeX; }
@@ -234,4 +280,4 @@ defineInterior({
     tick(rt, dt) { tickExchange(rt, dt); },
     dispose(rt) { for (const R of Object.values(rt.data.rigs || {})) R.dispose(); rt.data.rigs = {}; if (rt.data.lod) { rt.data.lod.dispose(); rt.data.lod = null; } },
 });
-export const exchangeDebug = { BOOTHS, TRADERS, boardArt };
+export const exchangeDebug = { BOOTHS, TRADERS, boardArt, BOARD };

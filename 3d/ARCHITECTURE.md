@@ -6582,6 +6582,13 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   `gate(room, fn(rt) → { ok, line } | null)` who gets past the fund's receptionist (the first answer wins) ·
   `addStand(fn(spot))` something more on the kerb (the street landing). Events: `wallst:enter { room, who }`,
   `wallst:bell { ring }`, `wallst:upstairs { room }`.
+- **The boiler room** (`boiler.js`, key `boiler` → `wallstBoiler`, door: the side door on the brokerage lot's front).
+  `SPOTS.boiler` = { desks: 12 chairs (sit facing +z), desk, bell, board, speech, office, door }; `ctx.wallst.boiler.board(rows)`
+  redraws the sales board ([[name, n], …]), `ring()` swings its bell. ci/finance plays its job there via addDesk / addRoomHook.
+- **The exchange's look** (landing 3): `BOARD` stands on brass legs at z −1.6 (the room camera looks down — a board up high
+  was a dark strip at the top of the picture); the posts' screen crowns are ONE merged open cylinder mesh on one canvas
+  (a band per post: its number + three of the board's rows), redrawn with the board. Test `wallst` checks every trader's
+  root up-vector + body bend ≤ 3° at the open, the bell, lunch and the drift out.
 - **Lines.** Parody names + our own looks only (no real exchange, company, bank, paper, logo or person; no real prices);
   every sign that could read as advice says it isn't; Dina's mode gets nothing; no pop-ups (lines people say).
 - **The street** (landing 2: `street.js` builds, `outside.js` wires). On `manhattan:built` → `buildStreet(root)`: each of

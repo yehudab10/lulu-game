@@ -10,7 +10,7 @@ export const NAME = "Gelt Street";
 export const ROOMS = { exchange: "wallstExchange", broker: "wallstBroker", fund: "wallstFund", fundFloor: "wallstFundFloor", regulator: "wallstRegulator", bank: "wallstBank" };
 export const NAMES = {
     exchange: "the Gelt Street Exchange", broker: "Nickel & Dime Brokerage", fund: "Chutzpah Capital",
-    fundFloor: "Chutzpah Capital — the floor", regulator: "the Fairness Commission", bank: "the First Minivan Tower",
+    fundFloor: "Chutzpah Capital — the floor", regulator: "the Fairness Commission", bank: "the First Minivan Tower", boiler: "Shtick & Sons Securities",
 };
 
 /** The market's day on the WORLD's hour (ci/stocks' hours: 9 – 5; its open() decides when it's on) (the sky's clock; online every friend has the same one → the same bell). */
