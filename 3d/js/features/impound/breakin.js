@@ -41,7 +41,9 @@ export function panelSpot() { const Fr = frame(); return Fr ? at(Fr, K.lot.half 
 const inside = Fr => at(Fr, K.lot.half - 0.6, K.panel.u), outside = Fr => at(Fr, K.lot.half + 1.3, K.panel.u);
 const SV = () => (ctx.impound && ctx.impound.debug ? ctx.impound.debug.SAVE : null);
 /** Bruno is EXTRA AWAKE for the rest of a day in which he actually CHASED her (not just after any try — ci/impoundfix). */
-const awake = () => { const S = SV(); return !!(S && S.chaseDay === today()); };
+// (no wall — ci/limits: past K.tries a day the panel isn't zip-tied any more; Bruno is just WIDE awake — the extra-alert
+//  guard of a day he chased her: a longer light, no sandwich, longer looks. Each try past them is harder, never locked.)
+const awake = () => { const S = SV(); return !!(S && (S.chaseDay === today() || (S.tries && S.tries.day === today() && S.tries.n >= K.tries))); };
 
 // ── the props: Bruno, two light fans on the ground ───────────────────────
 function fan(r, deg, color) {
@@ -303,8 +305,8 @@ function triesToday() { const S = SV(); return S && S.tries && S.tries.day === t
 const panel = {
     r: K.panel.reach, short: L.panelShort, ahead: true,       // (ahead: foot's "a door she's walking at" hint names it from a few metres)
     pos() { return BR.built && !BR.run && ctx.impound && ctx.impound.held && !ctx.impound.released ? panelSpot() : null; },
-    label() { return triesToday() >= K.tries ? `${L.panel} · 🔒` : awake() ? `${L.panel} · ${L.panelAwake}` : L.panel; },
-    act() { if (triesToday() >= K.tries) { sayLulu(L.zipTied); return; } startBreakIn(); },
+    label() { return awake() ? `${L.panel} · ${L.panelAwake}` : L.panel; },
+    act() { if (triesToday() === K.tries) sayLulu(L.zipTied); startBreakIn(); },
 };
 
 // ── the guard + the camera (always, while the lot is built) ──────────────

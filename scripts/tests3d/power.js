@@ -89,8 +89,11 @@ module.exports = {
       const open0 = await g(`ctx.cityhall.permits.open().length`);
       const l1 = await g(`ctx.power.mayor("permit")`);
       t.check(`the mayor waves the permit through: "${String(l1).slice(0, 60)}…"`, /GRANTED/.test(l1) && await g(`ctx.cityhall.permits.open().length`) === open0 - 1 && await g(`ctx.cityhall.permits.has(null, "tenant")`));
+      await t.L(`import("./js/core/save.js").then(m => { if (m.wallet.coins < 2000) m.wallet.add(2000); return true; })`);
+      const cm = await coins();
       const l2 = await g(`ctx.power.mayor("ribbon")`);
-      t.check(`the second favour this week: "${String(l2).slice(0, 50)}…"`, /Next week/i.test(l2) && await g(`ctx.power.mayorLeft()`) === 0);
+      // (ci/limits: no "next week" wall — a second favour this week costs a donation to the re-election fund, a pure sink)
+      t.check(`the second favour this week: the re-election fund (250): "${String(l2).slice(0, 50)}…"`, /re-election fund/i.test(l2) && cm - await coins() === 250 && await g(`ctx.power.mayorLeft()`) === 0);
       await g(`(window.__pc += 7 * 86400000 + 1000, true)`);
       t.check("a real week later: one again", await g(`ctx.power.mayorLeft()`) === 1);
       await g(`(${D}.FORCE.holy = true, true)`);
@@ -100,8 +103,12 @@ module.exports = {
 
     // ════ the captain ════
     await step("captain", async () => {
+      await g(`(${D}.FORCE.roll = 0.9, true)`);       // (ci/limits: past the two, his odds halve — a roll of 0.9 is a no)
       const a = await g(`ctx.power.pass("SPEEDING")`), b = await g(`ctx.power.pass("SPEEDING")`), c = await g(`ctx.power.pass("SPEEDING")`);
-      t.check("the captain: two warnings a week, then the normal rule", !!a && !!b && c === "");
+      await g(`(${D}.FORCE.roll = 0.1, true)`);
+      const c2 = await g(`ctx.power.pass("SPEEDING")`);
+      await g(`(${D}.FORCE.roll = null, true)`);
+      t.check("the captain: two warnings a week, then maybe (½, ¼…) — a no is the normal rule, a yes is his sigh", !!a && !!b && c === "" && /AGAIN|full-time/.test(c2 || ""), JSON.stringify({ c, c2 }));
       await g(`(${D}.S.captain = [], true)`);
       await g(`(${D}.facts({ net: 0, spent: 0, homes: 0, cars: 0, days: 0 }), true)`);
       t.check("a Nobody gets no captain", await g(`ctx.power.pass("SPEEDING")`) === "");
@@ -231,7 +238,9 @@ module.exports = {
       const c1 = await coins();
       t.check(`the second tap hands it over: −300 (${c0} → ${c1}), the permit GRANTED tonight`, c0 - c1 === 300 && await g(`ctx.cityhall.permits.has(null, "door")`));
       await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
-      t.check("a second variance the same week: no", /Not again this week/.test(await g(`${DL}.deal("variance")`)));
+      // (ci/freedom, golden rule 14: a second one the same week isn't a lock any more — it's worse odds, on the row)
+      const v2 = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
+      t.check(`a second variance the same week: no lock — worse odds on the row ("${v2 && v2.sub}")`, !!v2 && /1 in 2 it comes out/.test(v2.sub) && /twice in a week/.test(v2.sub) && !/Not again this week/.test(v2.why || ""));
       // the paper, a played day later
       const w0 = await g(`ctx.law.warrants.length`);
       await g(`(${D}.newDay("t-day-1"), true)`);
@@ -261,6 +270,17 @@ module.exports = {
       await g(`(${DL}.DX.force = { r1: 0.99, r2: 0 }, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("cityhall:corrupt", { who: "pinchas", act: "donation", n: 25 }), true))`);
       t.check("the inspector's donation is on her list of envelopes", await g(`${DL}.list().some(d => d.kind === "inspector")`));
+      // 🗝️ ci/freedom: a NOBODY can call both — the same envelope, worse odds, and they say who she is to them
+      await g(`(${D}.facts({ net: 0, spent: 0, homes: 0, cars: 0, days: 0, shops: 0 }), ${D}.S.deals = [], true)`);
+      await g(`(ctx.cityhall.permits.need("door", "test-home-9"), true)`);
+      const vn = (await g(`${DL}.offers("mayor")`)).find(o => o.kind === "variance");
+      t.check(`a Nobody (rung ${await g(`ctx.power.rung`)}): the mayor's aide still takes an envelope — "${vn && vn.sub}"`, await g(`ctx.power.rung`) < 3 && !!vn && vn.ok && vn.price === 300 && /1 in 2 it comes out/.test(vn.sub) && /don't know you/.test(vn.sub));
+      await g(`(ctx.phone.openPhone("community", { org: "ct:mayor" }), true)`); await t.frames(12);
+      const card = await t.L(`(document.querySelector(".lp-note") || {}).textContent || ""`);
+      t.check(`📞 the Mayor's office answers a Nobody: the aide, not the mayor's favours ("${card.slice(0, 70)}…")`, /AIDE/.test(card) && await t.L(`!!document.querySelector("[data-deal=variance]") && !document.querySelector("[data-fav]")`));
+      await t.shot("power-nobody-aide");
+      await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
+      t.check("…and the precinct picks up for her too (Captain Ostrow, worse odds)", await g(`ctx.power.risk("ticket")`) === "1 in 2 it comes out");
     });
 
     // ════ LANDING 3b: the driver ════

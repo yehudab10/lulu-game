@@ -272,6 +272,13 @@ FIT.fits = (s, towns) => {
 /** The built entry for (exit, branch), if any. */
 const entryOf = (exitS, k) => S.built.find(b => Math.abs(b.exitS - exitS) < 1 && b.k === k) || null;
 /** Run fn with this entry's plan as the current one (then the active town's back). */
+/** Let a stand-alone town built ahead go (prebuildFar). */
+function dropFar() {
+    const F = S.far;
+    S.far = null;
+    if (F && F.T) F.T.dispose();
+    if (F) F.gen = null;
+}
 function withPlan(en, fn) {
     const back = S.active ? [S.def, S.at] : null;
     setPlan(en.def, en.at);
@@ -432,7 +439,10 @@ function enterTown(e = null, opts = {}) {
     S.def = S.lastDef = def;
     S.att = en; S.at = en ? en.at : null;
     S.exitS = en ? en.exitS : e ? e.s : (opts.exitS != null ? opts.exitS : car.s);
-    const T = S.T = en ? en.T : buildTown(def);
+    // (a stand-alone town built ahead in slices — prebuildFar: Manhattan, built while she drives up to its tunnel)
+    const far = !en && S.far && S.far.def === def && S.far.ready ? S.far : null;
+    if (far) S.far = null;
+    const T = S.T = en ? en.T : far ? far.T : buildTown(def);
     if (en) { T.root.visible = true; T.coinMesh.visible = true; for (const m of T.ground || []) m.visible = true; }
     setupParked(T);
     setupNearCars(T);
@@ -1166,6 +1176,39 @@ ctx.town = {
      * builds the nearest town while she sits in a cell / the ER (a set), so walking out into it is no long frame.
      * Starts the models' load if needed. → true once it's built (ctx.town.enter({ town: id, exitS }) then finds it ready).
      */
+    /**
+     * Build the STAND-ALONE town `id` (its own far origin, not on the ROUTE — Manhattan) ahead, in slices of ~ms, so
+     * entering it (ctx.town.enter({ town: id, at, speed })) is no long frame. Starts the models' load if needed. Call it
+     * every frame while she nears the way in. → true once it's built. dropFar() lets it go (she turned back).
+     */
+    prebuildFar(id, ms = BUILD_MS) {
+        const def = TOWNS[id];
+        if (!def || def.attach) return false;
+        if (!S.ok[id]) { load(def); return false; }
+        if (S.active && S.def && (S.def === def || S.def.base === def)) return true;
+        let F = S.far && S.far.def === def ? S.far : null;
+        if (!F) { if (S.far) dropFar(); F = S.far = { def, at: null, exitS: null, T: null, gen: null, ready: false, ms: 0, steps: 0, worst: 0 }; }
+        if (F.ready) return true;
+        const t0 = performance.now();
+        withPlan(F, () => {
+            if (!F.gen) F.gen = buildTownSteps(def);
+            for (;;) {
+                const a = performance.now(), r = F.gen.next(), dtm = performance.now() - a;
+                F.steps++; F.ms += dtm; F.worst = Math.max(F.worst, dtm);
+                if (r.done) {
+                    F.T = r.value; F.ready = true; F.gen = null;
+                    // (its shaders compile now, against the game scene, frames before she sees it — core/warm.js)
+                    if (ctx.scene) { F.T.root.userData.warmIn = ctx.scene; if (F.T.coinMesh) F.T.coinMesh.userData.warmIn = ctx.scene; }
+                    break;
+                }
+                if (performance.now() - t0 > ms) break;
+            }
+        });
+        return F.ready;
+    },
+    dropFar() { dropFar(); },
+    /** The stand-alone build in progress / done: { id, ready, steps, ms, worst } or null. */
+    far: () => (S.far ? { id: S.far.def.id, ready: S.far.ready, steps: S.far.steps, ms: +S.far.ms.toFixed(1), worst: +S.far.worst.toFixed(2) } : null),
     prebuild(id, exitS, ms = BUILD_MS) {
         const def = TOWNS[id];
         if (!def || !def.attach) return false;

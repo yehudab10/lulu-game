@@ -1,6 +1,6 @@
 // features/earn/odd.js — ci/earn stage 4: the little things she runs into (every number in data.js):
 //   👛 LOST & FOUND   on foot in town, now and then something lost on the pavement by a house (a small glinting thing) —
-//                     ✋ pick it up → the owner's door (a chip + a beacon) → LOST.pay. LOST.perDay a real day.
+//                     ✋ pick it up → the owner's door (a chip + a beacon) → LOST.pay. LOST.perDay a real day at full pay, then less (ci/limits).
 //   🔧 THE CREW       a repair crew at work near her (features/repairs) → ✋ LEND A HAND → CREW.pay, once per job.
 //   📸 THE PAPER      📱 💼 Jobs › the local paper wants a photo of a place in town today → snap it near there → PHOTO.pay.
 //   👨‍👩‍👧 FAMILY      the family's own errands (Yossi's lunch, Fayge's circle) pay FAMILY.pay, once each a real day.
@@ -12,14 +12,16 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { LOST, CREW, PHOTO, FAMILY } from "./data.js";
-import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams, payJob } from "./common.js";
+import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams, payJob, thin } from "./common.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const say = (obj, text, sec = 2.6) => { if (ctx.foot && ctx.foot.say && obj) ctx.foot.say(obj, text, sec); };
 const luluObj = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu ? ctx.foot.debug.F.lulu.obj : null;
-function paid(kind, pay, why, text) {
-    const L = dayLedger(kind);
+/** `free`: how many of this kind a real day pay in full; past them it pays less (thin) and `less` is said — ci/limits. */
+function paid(kind, pay, why, text, free = Infinity, less = "") {
+    const L = dayLedger(kind), m = thin(L.n, free, kind === "cr" ? CREW.floor : undefined);
+    pay = Math.max(1, Math.round(pay * m)); if (m < 1 && less) text += ` ${less}`;
     L.n++; L.coins += pay; saveSoon();
     const extra = payJob(pay, "earn:" + why);
     emit("earn:job", { kind: why, phase: "done", pay });
@@ -74,13 +76,13 @@ function lfTick(dt) {
         if (onFoot() && m < LOST.reach) {
             const c = LF.carry; LF.carry = null; hideBeacon("earn:lf"); chip(LF.c, "lost", "👛", null);
             say(luluObj(), `"${pick(LOST.thanks)}"`, 3);
-            paid("lf", rint(LOST.pay[0], LOST.pay[1]), "lost", `${c.emoji} The ${fams(o.fam)} got their ${c.name} back.`);
+            paid("lf", rint(LOST.pay[0], LOST.pay[1]), "lost", `${c.emoji} The ${fams(o.fam)} got their ${c.name} back.`, LOST.perDay, "A small thank-you — the whole town's been losing things today.");
         }
         return;
     }
     chip(LF.c, "lost", "👛", null);
     if (LF.item) { const p = herPosOrNull(); if (!ok || !p || Math.hypot(LF.item.x - p.x, LF.item.z - p.z) > LOST.lose) { lfDrop(); } else if (LF.mesh) LF.mesh.children[1].rotation.y += dt * 3; return; }
-    if (!ok || !onFoot() || busy() || !lfLeft()) return;
+    if (!ok || !onFoot() || busy()) return;
     LF.next -= dt;
     if (LF.next > 0) return;
     LF.next = LOST.every[0] + Math.random() * (LOST.every[1] - LOST.every[0]);
@@ -102,13 +104,13 @@ function crewHere() {
 }
 const crSpot = {
     r: CREW.r, short: "HELP",
-    pos() { if (!live() || !crLeft() || busy()) return null; const c = crewHere(); return c ? { x: c.x, z: c.z } : null; },
+    pos() { if (!live() || busy()) return null; const c = crewHere(); return c ? { x: c.x, z: c.z } : null; },
     label() { return `🔧 LEND A HAND — ${CREW.pay[0]}–${CREW.pay[1]} 💰`; },
     act() {
-        const c = crewHere(); if (!c || !crLeft()) return;
+        const c = crewHere(); if (!c) return;
         CR.helped.add(c.key);
         say(luluObj(), `"${pick(CREW.lines)}"`, 3);
-        paid("cr", rint(CREW.pay[0], CREW.pay[1]), "crew", "🔧 A hand for the crew.");
+        paid("cr", rint(CREW.pay[0], CREW.pay[1]), "crew", "🔧 A hand for the crew.", CREW.perDay, "The foreman: \"You again? I already tipped you. Here's lunch money.\"");
     },
 };
 

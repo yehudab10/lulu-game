@@ -1,0 +1,595 @@
+[
+ {
+  "id": "pan",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the frying pan to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "seltzer",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the seltzer bottle to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "chicken",
+  "where": "car",
+  "verb": "CAR:HORN",
+  "target": null,
+  "said": "*ties the rubber chicken to the horn* …HONK? No. *SQUEEEAK*. Perfect.",
+  "act": "-"
+ },
+ {
+  "id": "pillow",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the pillow to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "kugel",
+  "where": "car",
+  "verb": "CAR:TOSS",
+  "target": null,
+  "said": "*the kugel sails out of the window* Free kugel, Brooklyn!",
+  "act": "-"
+ },
+ {
+  "id": "blower",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the leaf blower to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "balloon",
+  "where": "car",
+  "verb": "CAR:TOSS",
+  "target": null,
+  "said": "*the water balloon sails out of the window* Free water balloon, Brooklyn!",
+  "act": "-"
+ },
+ {
+  "id": "rollingpin",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the rolling pin to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "rugelach",
+  "where": "car",
+  "verb": "CAR:GIVE_AVIGAIL",
+  "target": null,
+  "said": "*waves the rugelach at the empty passenger seat* …Avigail would've LOVED this.",
+  "act": "-"
+ },
+ {
+  "id": "challah",
+  "where": "car",
+  "verb": "CAR:TOSS",
+  "target": null,
+  "said": "*the challah sails out of the window* Free challah, Brooklyn!",
+  "act": "-"
+ },
+ {
+  "id": "lampshade",
+  "where": "car",
+  "verb": "CAR:WEAR",
+  "target": null,
+  "said": "*drives with a lampshade on her head* Midwood has SEEN things. Not this.",
+  "act": "-"
+ },
+ {
+  "id": "trophy",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the bowling trophy to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "hat",
+  "where": "car",
+  "verb": "CAR:WEAR",
+  "target": null,
+  "said": "*drives with a black hat on her head* Midwood has SEEN things. Not this.",
+  "act": "-"
+ },
+ {
+  "id": "broom",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the broom to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "spray",
+  "where": "car",
+  "verb": "CAR:undefined",
+  "target": null,
+  "said": "*shows the spray bottle to the dashboard* …not now. Two hands on the wheel.",
+  "act": "-"
+ },
+ {
+  "id": "pan",
+  "where": "after the house",
+  "verb": "bag=[\"spray\",\"pan\"]",
+  "target": "hud: ",
+  "said": "Hello, sheifele! / I swore I'd never come back here. And yet.",
+  "act": "-"
+ },
+ {
+  "id": "pan",
+  "where": "street, nobody (D-pad ↓)",
+  "verb": "WEAR",
+  "target": "worn=pan",
+  "said": "*puts the frying pan on her head* …stylish? Stylish. / Yanky? Is that YOU?!",
+  "act": "WEAR",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "pan",
+  "where": "nobody",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*puts the frying pan on her head* …stylish? Stylish.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "pan",
+  "where": "neighbour",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*wears the frying pan* Midwood fashion week starts NOW.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "homes:wave",
+  "deeds": 0
+ },
+ {
+  "id": "pan",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*BONK* — his hat spins off. \"…was that a FRYING PAN, ma'am?\"",
+  "act": "BONK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "seltzer",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the seltzer bottle* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "seltzer",
+  "where": "neighbour",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the seltzer bottle* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "seltzer",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*PSSSHT* — \"That's ASSAULT WITH A BEVERAGE!\"",
+  "act": "SPRITZ (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "chicken",
+  "where": "nobody",
+  "verb": "DROP",
+  "target": "null",
+  "said": "*SQUEEEAK* — everyone turns to look at the rubber chicken.",
+  "act": "SQUEAK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "chicken",
+  "where": "neighbour",
+  "verb": "DROP",
+  "target": "null",
+  "said": "*drops the chicken* *SQUEAK* …the whole street stares.",
+  "act": "SQUEAK (gesture: footRun)",
+  "ev": "homes:wave",
+  "deeds": 0
+ },
+ {
+  "id": "chicken",
+  "where": "cop",
+  "verb": "DROP",
+  "target": "null stunned=true",
+  "said": "*SQUEEEAK* — everyone turns to look at the rubber chicken.",
+  "act": "SQUEAK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "pillow",
+  "where": "nobody",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*wears the pillow* Midwood fashion week starts NOW.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "pillow",
+  "where": "neighbour",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*puts the pillow on her head* …stylish? Stylish.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "pillow",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*THWUMP* — \"…a PILLOW?!\" (he's more hurt than hurt)",
+  "act": "THWUMP (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "kugel",
+  "where": "nobody",
+  "verb": "EAT",
+  "target": "null",
+  "said": "*a whole kugel, one fork* …it's a little dry. Still: ❤️ +1",
+  "act": "EAT (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "kugel",
+  "where": "neighbour",
+  "verb": "CTX:foodPigeons",
+  "target": "pigeons",
+  "said": "*crumbles the kugel* — forty pigeons arrive from NOWHERE. She is their queen now.",
+  "act": "CRUMBS (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "kugel",
+  "where": "cop",
+  "verb": "EAT",
+  "target": "null stunned=false",
+  "said": "*a whole kugel, one fork* …it's a little dry. Still: ❤️ +1",
+  "act": "EAT (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "blower",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*holds up the leaf blower* Behold.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "blower",
+  "where": "neighbour",
+  "verb": "CTX:blowerPigeons",
+  "target": "pigeons",
+  "said": "*VRRRM* — every pigeon on the block takes off at once. They'll be back. They're ALWAYS back.",
+  "act": "BLOW (gesture: footRun)",
+  "ev": "life:pigeons",
+  "deeds": 0
+ },
+ {
+  "id": "blower",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*VRRRRM* — his hat's halfway down the block.",
+  "act": "BLOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "balloon",
+  "where": "nobody",
+  "verb": "DROP",
+  "target": "null",
+  "said": "*drops the chicken* *SQUEAK* …the whole street stares.",
+  "act": "SQUEAK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "balloon",
+  "where": "neighbour",
+  "verb": "DROP",
+  "target": "null",
+  "said": "*SQUEEEAK* — everyone turns to look at the rubber chicken. / THERE'S NO LIGHT, WHY ARE WE STOPPED?!",
+  "act": "SQUEAK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "balloon",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*SPLOOSH* — \"…I'm putting that in the REPORT.\"",
+  "act": "SPLOOSH (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rollingpin",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the rolling pin* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rollingpin",
+  "where": "neighbour",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*holds up the rolling pin* Behold.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rollingpin",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*BONK* — his hat spins off. \"…was that a FRYING PAN, ma'am?\"",
+  "act": "BONK (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rugelach",
+  "where": "nobody",
+  "verb": "EAT",
+  "target": "null",
+  "said": "*eats the rugelach straight from the dish* …someone's Bubbe made this with LOVE. ❤️ +1 / It's been 40 minutes!",
+  "act": "EAT (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rugelach",
+  "where": "neighbour",
+  "verb": "GIVE",
+  "target": "neighbour",
+  "said": "For ME? A RUGELACH? …is this from someone's house? Don't tell me. Thank you!",
+  "act": "GIVE (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "rugelach",
+  "where": "cop",
+  "verb": null,
+  "target": "null stunned=false",
+  "said": "",
+  "act": "GIVE (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "challah",
+  "where": "nobody",
+  "verb": "EAT",
+  "target": "null",
+  "said": "*eats the challah straight from the dish* …someone's Bubbe made this with LOVE. ❤️ +1",
+  "act": "EAT (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "challah",
+  "where": "neighbour",
+  "verb": "GIVE",
+  "target": "neighbour",
+  "said": "For ME? A CHALLAH? …is this from someone's house? Don't tell me. Thank you!",
+  "act": "GIVE (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "challah",
+  "where": "cop",
+  "verb": "EAT",
+  "target": "null stunned=false",
+  "said": "*a whole challah, one fork* …it's a little dry. Still: ❤️ +1",
+  "act": "EAT (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "lampshade",
+  "where": "nobody",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*puts the lampshade on her head* …stylish? Stylish.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "lampshade",
+  "where": "neighbour",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*wears the lampshade* Midwood fashion week starts NOW. / Nice day! / HEY! That's not yours!",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "homes:wave",
+  "deeds": 0
+ },
+ {
+  "id": "lampshade",
+  "where": "cop",
+  "verb": "WEAR",
+  "target": "null stunned=false",
+  "said": "*wears the lampshade* Midwood fashion week starts NOW.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "trophy",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the bowling trophy* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "trophy",
+  "where": "neighbour",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*holds up the bowling trophy* Behold.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "homes:wave",
+  "deeds": 0
+ },
+ {
+  "id": "trophy",
+  "where": "cop",
+  "verb": "SHOW",
+  "target": "null stunned=false",
+  "said": "*holds up the bowling trophy* Behold.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "hat",
+  "where": "nobody",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*wears the black hat* Midwood fashion week starts NOW.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "hat",
+  "where": "neighbour",
+  "verb": "WEAR",
+  "target": "null",
+  "said": "*puts the black hat on her head* …stylish? Stylish.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "hat",
+  "where": "cop",
+  "verb": "WEAR",
+  "target": "null stunned=false",
+  "said": "*wears the black hat* Midwood fashion week starts NOW.",
+  "act": "WEAR (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "broom",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the broom* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "broom",
+  "where": "neighbour",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*holds up the broom* Behold.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "broom",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*sweeps his shoes* \"…ma'am. MA'AM.\"",
+  "act": "SWEEP (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "spray",
+  "where": "nobody",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the spray bottle* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "spray",
+  "where": "neighbour",
+  "verb": "SHOW",
+  "target": "null",
+  "said": "*shows everyone the spray bottle* …nobody asked. She shows them anyway.",
+  "act": "SHOW (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "spray",
+  "where": "cop",
+  "verb": "BONK",
+  "target": "cop stunned=true",
+  "said": "*PSSSHT* — \"That's ASSAULT WITH A BEVERAGE!\"",
+  "act": "SPRITZ (gesture: footRun)",
+  "ev": "",
+  "deeds": 0
+ },
+ {
+  "id": "*",
+  "where": "rooms with a use",
+  "verb": "room:shul:hat · room:cityhall:trophy · room:shul:pepper · room:clothesShop:pepper · room:clothesShop:lampshade"
+ }
+]

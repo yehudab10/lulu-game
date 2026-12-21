@@ -15,7 +15,7 @@ import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { toWorld } from "../town/plan.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
-import { dayLedger, payJob, chip } from "../earn/common.js";
+import { dayLedger, payJob, chip, thin } from "../earn/common.js";
 import { TOUR } from "../jerusalem/dolines.js";
 import { C as CROWD } from "../homes/crowd.js";
 import { TOURJOB as J } from "./data.js";
@@ -29,7 +29,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const left = () => Math.max(0, J.perDay - dayLedger("purposeTour").n);
 const didMoti = () => { try { return !!(ctx.jlmdo && ctx.jlmdo.S.done.tour); } catch (e) { return false; } };
 const shabbos = () => { try { return !!(ctx.il && ctx.il.shabbosIL()); } catch (e) { return false; } };
-const can = () => T.live() && inJlm() && didMoti() && !shabbos() && left() > 0 && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive));
+const can = () => T.live() && inJlm() && didMoti() && !shabbos() && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive));
 const bubble = (p, text, sec = 2.8) => { try { if (ctx.foot && ctx.foot.say) ctx.foot.say(p.obj, text, sec); } catch (e) { /* */ } };
 
 function spawn() {
@@ -137,7 +137,9 @@ async function tell() {
 }
 function finish() {
     const max = STOPS.length * 2, L = dayLedger("purposeTour");
-    const p = Math.round(J.pay[0] + (J.pay[1] - J.pay[0]) * Math.min(1, T.score / max));
+    // (no wall — ci/limits: lost groups keep turning up; past J.perDay a day the tip shrinks a little each time — the late
+    //  groups already half-know the way: earn's gentle thin, never below a coin)
+    const p = Math.max(1, Math.round((J.pay[0] + (J.pay[1] - J.pay[0]) * Math.min(1, T.score / max)) * thin(L.n, J.perDay)));
     L.n++; L.coins += p;
     const extra = payJob(p, "purpose:tour");
     H.toast(J.tip(p, extra), "gold", { prio: 3, key: "purposeTour" });

@@ -16,7 +16,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, registerState, setState, css } from "../../core/ctx.js";
 import { addCoins, updateDriving } from "../../core/driving.js";
-import { store, saveSoon, shared } from "../../core/save.js";
+import { store, saveSoon, shared, wallet } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
 import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
@@ -25,7 +25,7 @@ import { models, need, live, rand, pick, inTown, onFoot, distTo, stat, best, rem
     setChip, setBeacon, fmtM, sfx, confetti, burst } from "./common.js";
 import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace, endPlace } from "./public.js";
 
-export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0 });
+export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0, onFile: 0 });
 export const J = { plan: null, job: null, done: false, tipT: 0, tipping: false, bypass: false };
 
 export const planById = id => PLANS.find(p => p.id === id) || PLANS[1];
@@ -256,7 +256,7 @@ function paid(job, how) {
     const n = take(job);
     addCoins(n, "heist:job");
     if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([HEIST.warrant]);
-    S.clean++; S.best = Math.max(S.best || 0, n); saveSoon();
+    S.clean++; S.best = Math.max(S.best || 0, n); S.onFile = (S.onFile | 0) + n; saveSoon();      // (on file with the warrant — ci/crimepay)
     stat("heistJobsClean", 1); best("heistBestPay", n);
     sfx.yay();
     H.banner(JOB.paid(n, Math.max(1, job.maxStars)), 3400, { key: "heist:job", prio: 3 });
@@ -285,6 +285,19 @@ on("cop:chase", e => {
     paid(job, r || "escaped");
 });
 on("law:arrest", () => { if (J.job) failed(J.job, "busted"); });
+/** ⚖️ booked with the heist on the sheet (ci/crimepay — heist/rules.js prices it): every clean take still on file goes back
+ *  × restitution + the court's fine, from her wallet as far as it goes (never into debt). → what was taken */
+export function clawback(charges) {
+    if (!(charges || []).some(c => c && c.startsWith("BANK HEIST"))) return 0;
+    const want = Math.round(HEIST.restitution * Math.max(0, S.onFile | 0)) + HEIST.fine;
+    S.onFile = 0; saveSoon();
+    const n = Math.min(want, wallet.coins | 0);
+    if (n <= 0 || !wallet.spend(n)) return 0;
+    try { H.toast(JOB.claw(n), "red", { prio: 3, key: "heistClaw" }); } catch (e) { /* no hud */ }
+    emit("heist:claw", { n, want });
+    return n;
+}
+on("law:booked", e => clawback(e && e.charges));
 on("wreck", () => { if (J.job && J.job.phase !== "inside") setTimeout(() => { if (J.job && !(ctx.law && ctx.law.chasing)) failed(J.job, "wreck"); }, 50); });
 on("crash", e => {
     const job = J.job;

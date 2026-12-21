@@ -29,8 +29,11 @@ import { coachOn, coachOff } from "../../core/coach.js";
 import "./style.js";
 import "./look.js";                // (after style.js: the game-UI layer on top of it — ci/phoneui)
 import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp, refresh, buildCorner, refreshCorner, visibleApps, partyOn } from "./ui.js";
-import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown } from "./inbox.js";
+import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown, pinsOf } from "./inbox.js";
+import { mineIds } from "./mine.js";
 import "./apps.js";
+import "./mine.js";
+import "./radio.js";             // 📻 the car's station switch (ci/phone: the Radio app is off the home screen)              // 🔑 My stuff (ci/phone): what she owns / runs
 import "./onscreen.js";          // 🫳 "On my screen": put a HUD line away / bring it back (ci/hudaway)
 import { ONEGAME } from "../onegame/switches.js";
 
@@ -95,8 +98,20 @@ function textCard(opts, m, waited) {
 }
 Object.assign(phone, {
     addApp, openPhone, closePhone,
-    /** A pinned row in 💬 Messages instead of an app (the phone stays one 3 × 3 screen) — see inbox.js › addPin. */
+    /** 🚪 THE ONE DOOR (ci/phone, door.js): add({ kind: "notice" | "owned" | "tool" | "person", id, row(), render?, … }) —
+     *  the phone decides where it goes (notice → 💬 Messages · owned / tool → 🔑 My stuff · person → 📞 Contacts). A row with
+     *  no render() gets a plain page of its sub line. */
+    add(def) {
+        if (!def || !def.id || !def.kind) throw new Error("[phone] add needs { kind, id, row() }");
+        const d = Object.assign({}, def);
+        if (typeof d.row !== "function") { const r = { icon: d.icon, color: d.color, title: d.title, sub: d.sub }; d.row = () => r; }
+        if (typeof d.render !== "function") d.render = el => { const r = d.row() || {}; el.innerHTML = `<p class="lp-note">${esc(r.sub || r.title || "")}</p>`; };
+        return addPin(d);
+    },
+    /** The old door — an alias: the pin's kind comes from door.js › KIND (unknown ids are "owned"). */
     addPin,
+    /** Where things show now (tests): { notices, mine } ids. */
+    where: () => ({ notices: pinsOf("notice").map(([p]) => p.id), mine: mineIds() }),
     /** Visible apps, in order (ids). */
     apps: () => visibleApps().map(a => a.id),
     /** Pinned rows showing in 💬 Messages now (ids). */

@@ -9,8 +9,8 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
-import { DAY, L, RANKS, SWITCH } from "./data.js";
+import { S, K, EXAMS, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide, hurryReview } from "./engine.js";
+import { DAY, L, RANKS, SWITCH, EXAM_RESIT, REVIEW } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { SAVE as UWS } from "../underworld/common.js";
 
@@ -62,6 +62,10 @@ hook("hud", dt => {
     turn(me, C, 0.7); turn(po, L, 0.65);
 });
 
+/** Other features' business at a desk careers wraps (ci/scandal, roadmap 66: the mayor's secretary's own rows) — shown with
+ *  the desk's role rows, before "Something else", so the person asks ONE menu (rule 13). { hot, room?, rows(rt) → [{ label,
+ *  run(rt, o) }] } */
+export const EXTRA = [];
 function wrap(h, r) {
     const orig = h.action;
     h._careers = r.id; h._roles = [r];
@@ -79,9 +83,11 @@ function wrap(h, r) {
             const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
             const label = x => { const rec = S().roles[x.id], sh = S().shift; return !rec ? x.L.row : sh && sh.role === x.id ? `${x.icon} End my shift` : sideDue(x.id, rec) ? sides(x.id).L.row : x.L.rowHeld(sideTag(x.id, rec)); };
             const held = rows.find(x => S().roles[x.id]) || r;
-            const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), "💬 Something else", "Not now"], o);
+            const ex = EXTRA.filter(x => x.hot === h.id && (!x.room || x.room === (rt.def && rt.def.id))).flatMap(x => { try { return x.rows(rt) || []; } catch (e) { return []; } });
+            const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), ...ex.map(x => x.label), "💬 Something else", "Not now"], o);
             if (i >= 0 && i < rows.length) { if (await business(rt, rows[i], Object.assign({}, o, { emoji: rows[i].icon, color: rows[i].color }))) continue; return; }
-            if (i === rows.length) return orig(rt, hh);
+            if (i >= rows.length && i < rows.length + ex.length) return ex[i - rows.length].run(rt, o);
+            if (i === rows.length + ex.length) return orig(rt, hh);
             return;
         }
     };
@@ -154,8 +160,10 @@ async function business(rt, r, o) {
         if (sideDue(r.id, rec)) return chooseSide(rt, r, o, who);
         const side = sideOf(r.id, rec);
         const rk = rankName(r.id, rec) + (side === "def" ? ", for the defence" : ""), nx = RANKS[rec.rank];
-        const status = `${rk}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const wait = R.reviewWait(rec, now());
+        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
         const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];
+        if (wait) opts.splice(2, 0, L.reviewRow(REVIEW.fee));      // (the crooked way to an early review — ci/limits)
         if (side) opts.splice(1, 0, sides(r.id).L.switchRow);
         let i = await rt.choose(who, status, opts, o);
         if (side) { if (i === 1) return switchSide(rt, r, o, who); if (i > 1) i--; }
@@ -165,6 +173,11 @@ async function business(rt, r, o) {
             if (!startShift(r.id)) return true;
             if (r.indoor && INDOOR[r.id]) await INDOOR[r.id](rt, r, o);
             return false;
+        }
+        if (wait && i === 2) {
+            const res = hurryReview(r.id, n => rt.pay(n));
+            await rt.say(who, res === "ok" ? L.reviewOk : res === "caught" ? `${L.reviewCaught} −${REVIEW.fine} 💰` : res === "poor" ? L.poor(REVIEW.fee) : "Not now.", o);
+            return res !== "ok";
         }
         if (i === 1) {
             const j = await rt.choose(who, r.L.quitAsk || "Quit? Come back within 30 days and you start one rank lower.", [r.L.quitYes || "🎒 Yes, I quit", "Not now"], o);
@@ -197,15 +210,21 @@ async function business(rt, r, o) {
         if (lv > need.notorietyMax) { await rt.say(who, r.L.notoriety, o); return true; }
     }
     if (need.convictedDays && s.conv && t - s.conv < need.convictedDays * DAY) { await rt.say(who, r.L.convicted(Math.floor((t - s.conv) / DAY)), o); return true; }
+    if (r.refuse && r.refuse()) { await rt.say(who, r.L.refused, o); return true; }      // (the world's own no: the family after she talked — family.js)
     const ex = s.exams[r.exam || r.id];
     if (ex) return licence(rt, r, o, ex);
-    if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
-    // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again)
-    const feeKey = (r.exam || r.id) + "Fee", paid = !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
-    const i = await rt.choose(who, paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [paid ? "✅ Sit it again · paid" : !r.examFee && r.L.examRow ? r.L.examRow : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
+    if (r.examPlay && EXAMS[r.examPlay] && EXAMS[r.examPlay].pending && EXAMS[r.examPlay].pending()) { await rt.say(who, r.examLines.courseBooked, o); try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* */ } return true; }
+    // (a resit the same real day: no wall — the proctor stays late for his fee, every time: EXAM_RESIT, ci/limits)
+    const resit = R.triedToday(s, r.exam || r.id, t), rfee = resit ? Math.max(r.examFee | 0, EXAM_RESIT) : 0;
+    // (feeOnce: the fee is paid at the first sitting — s.n.<exam>Fee — and never again; a same-day resit still pays the proctor)
+    const feeKey = (r.exam || r.id) + "Fee", paid = !resit && !!r.feeOnce && ((s.n && s.n[feeKey]) | 0) > 0;
+    const i = await rt.choose(who, resit ? L.resit(rfee) : paid ? r.L.pitchAgain || r.L.pitch : r.L.pitch, [resit ? `✅ Sit it again today · ${rfee} 💰` : paid ? "✅ Sit it again · paid" : !r.examFee && r.L.examRow ? r.L.examRow : `✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
     if (i !== 0) return true;
-    if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
+    if (resit) { if (!rt.pay(rfee)) { await rt.say(who, L.poor(rfee), o); return true; } }
+    else if (!paid && r.examFee) { if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; } if (r.feeOnce) { s.n = s.n || {}; s.n[feeKey] = 1; } }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
+    // (a PLAYED exam — the academy's parking course: booked here, driven out there; academy.js says how it went)
+    if (r.examPlay && EXAMS[r.examPlay] && !K.force.exam) return EXAMS[r.examPlay].book(rt, r, o);
     const ok = await exam(rt, r, o);
     if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }
     s.exams[r.exam || r.id] = { at: t, ready: t + (r.licenceWait || 0) * DAY };

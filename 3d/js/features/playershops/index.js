@@ -22,7 +22,7 @@ import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMI
     BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING } from "./data.js";
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
-import { bindRoom, enterShop, ROOM } from "./room.js";
+import { bindRoom, enterShop, ROOM, ROOM_HOOKS } from "./room.js";
 import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
 import * as LOOK from "./look.js";
 import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
@@ -586,7 +586,7 @@ bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, 
 bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });
-bindDepot({ mine, carBoxes, carCap, loadCar });
+bindDepot({ mine, carBoxes, carCap, loadCar, S, today });      // (S + today: ci/freedom's resale certificate — depot.js)
 ctx.playershops = {
     mine, owns, others, fronts, leasable, licencesLeft, capBlock, capOf, ceilingOn, band, carCap, carBoxes, taxed, permitted,
     /** ci/storefronts: is this storefront ours? → null | { state: "lease" | "player", name, kind, owner } */
@@ -597,6 +597,8 @@ ctx.playershops = {
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
     kinds: KINDS,
+    /** (additive, ci/ipo) more business in her shop's room: fn(rt, { owner, id, at }) at the end of each build. */
+    addRoomHook: fn => { if (typeof fn === "function") ROOM_HOOKS.push(fn); },
     /** 📦 a stock run at another counter (features/market's back room): the depot's boxes + prices (depot.js › stockRun) */
     stockRun: opts => stockRun(opts),
     /** 📋 shops2 stage 3: orders from the world (orders.js) */

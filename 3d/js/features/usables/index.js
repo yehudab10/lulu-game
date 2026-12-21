@@ -6,7 +6,8 @@
 //       what (the noun: "fridge", "couch" — the label + ci/earn's first-use id), obj (the thing), part (the bit that moves —
 //       a door / a drawer front; default obj), x, z (where she stands to use it), r (reach, 0.85), seat ({ x, y, z, ry }:
 //       sit / lie), hinge ({ axis "y" | "x", angle }), slide (m along the part's local z), onUse(rt, u, state) (the
-//       room's own effect: the lights, the TV's noise, the family going to the door), enabled(rt) }
+//       room's own effect: the lights, the TV's noise, the family going to the door), enabled(rt),
+//       uses ([…] 2–4 things to do with it, in turn — see "A THING WITH SEVERAL USES" below) }
 //   ctx.usables.tick(rt, dt, P)           the room's frame (the interiors engine calls it): stand up when she moves away;
 //                                         friends' states (a 🎉 party in the same room)
 //   ctx.usables.use(rt, u)                what ✋ does (tests call it too)
@@ -67,7 +68,7 @@ export function attach(rt, spec) {
     if (!at) { log("unplaced", { id: spec.id }); return null; }
     spec = Object.assign({}, spec, at);
     const part = spec.part || spec.obj || null;
-    const u = Object.assign({ r: 0.85 }, spec, { K, part, state: 0, i: L.length, used: 0, rest: part ? { px: part.position.x, py: part.position.y, pz: part.position.z, rx: part.rotation.x, ry: part.rotation.y, rz: part.rotation.z, sy: part.scale.y } : null, remote: 0 });
+    const u = Object.assign({ r: 0.85 }, spec, { K, part, state: 0, i: L.length, used: 0, ui: 0, uses: spec.uses ? spec.uses.map(x => Object.assign({}, x)) : null, rest: part ? { px: part.position.x, py: part.position.y, pz: part.position.z, rx: part.rotation.x, ry: part.rotation.y, rz: part.rotation.z, sy: part.scale.y } : null, remote: 0 });
     L.push(u);
     // (a seat: its ✋ reaches the seat too — sitting there, the prompt is "🧍 Stand up")
     if (K.hold && spec.seat) u.r = Math.max(u.r, Math.hypot(spec.seat.x - spec.x, spec.seat.z - spec.z) + 0.25);
@@ -103,12 +104,49 @@ function placeSpot(rt, spec) {
 }
 /** The ✋ label: the thing's own (`spec.label`: a string or (state) → string — "🎳 Pick up a ball") before its kind's. */
 function labelOf(u) {
+    // (ci/props: a lit burner / an oven (once a visit) + her own frying pan in her bag → "🍳 Fry an egg" — features/houseitems does it)
+    if ((u.kind === "stove" && u.state === 1 || u.what === "oven") && ctx.houseitems && ctx.houseitems.canFry && ctx.houseitems.canFry(u)) return "🍳 Fry an egg";
+    if (u.uses && u.uses.length) { const s = curUse(u); if (s) return typeof s.label === "function" ? s.label(u) : s.label; }
     if (u.label != null) return typeof u.label === "function" ? u.label(u.state, u.what || u.kind) : u.label;
     const Lb = u.K.label; return typeof Lb === "function" ? Lb(u.state, u.what || u.kind) : Lb;
 }
 
+// ── 🔁 A THING WITH SEVERAL USES (roadmap 71 b — ci/insides): spec.uses = [{ id, label, gesture (core/people.js GESTURES:
+//    reach · place · sniff · look · squeeze · dig · lean · wave · show…), pose (12 / 13 / 14 for friends), sound, line(s),
+//    state (the thing's motion state after it — a hinge open = 1), noise, when(u) (offered now?), act(rt, u) }]. The ✋ says the
+//    use it's on; a press does it and moves on to the next one that's offered — the fridge: open · a juice box · the magnets ·
+//    close. Each its own gesture + sound + small effect; nothing pays (ci/earn's one first go per thing stays earn's). ──
+function curUse(u) {
+    const L = u.uses, n = L.length;
+    for (let k = 0; k < n; k++) { const s = L[(u.ui + k) % n]; if (!s.when || s.when(u)) { u.ui = (u.ui + k) % n; return s; } }
+    return null;
+}
+function useStep(rt, u) {
+    const s = curUse(u);
+    if (!s) return u.state;
+    u.used++; s.n = (s.n | 0) + 1;
+    sound(s.sound || u.K.sound);
+    if (s.state != null && s.state !== u.state) { motion(u, s.state); u.state = s.state; }
+    rt.useShot = { u, t: 2.8 };
+    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(s.pose || 12); } catch (e) { /* */ }
+    try { if (rt.lulu && typeof rt.lulu.act === "function") rt.lulu.act(s.gesture || "reach"); } catch (e) { /* */ }
+    const lines = s.lines || (s.line ? [s.line] : null);
+    if (lines && lines.length && (s.n === 1 || s.again)) { try { rt.bubble(pick(lines), rt.lulu.obj, 2.6); } catch (e) { /* */ } }
+    if (s.act) { try { s.act(rt, u); } catch (e) { console.error("[usables] use", u.id, s.id, e); } }
+    if (u.onUse && s.state != null) { try { u.onUse(rt, u, s.state); } catch (e) { console.error("[usables] onUse", u.id, e); } }
+    const nz = s.noise != null ? s.noise : u.K.noise;
+    if (rt.data.noise && nz) { try { rt.data.noise(nz, u); } catch (e) { /* */ } }
+    try { if (ctx.earn && ctx.earn.first) ctx.earn.first(String(u.what || u.kind).replace(/[^a-z0-9_.:-]/gi, "_").slice(0, 40), `Your first go: the ${u.what || u.kind}`); } catch (e) { /* */ }
+    u.ui = (u.ui + 1) % u.uses.length;
+    curUse(u);
+    log("use", { id: u.id, kind: u.kind, what: u.what || null, state: u.state, use: s.id || null });
+    emit("stat", { id: "thingsUsed", n: 1 });
+    return u.state;
+}
 /** ✋ on a thing. */
 export function use(rt, u) {
+    if ((u.kind === "stove" && u.state === 1 || u.what === "oven") && ctx.houseitems && ctx.houseitems.canFry && ctx.houseitems.canFry(u)) { try { if (ctx.houseitems.fry(rt, u)) { log("use", { id: u.id, kind: u.kind, what: "fry", state: u.state }); return u.state; } } catch (e) { console.error("[usables] fry", e); } }
+    if (u.uses && u.uses.length && !u.K.hold) return useStep(rt, u);
     const K = u.K, next = K.states > 1 ? (u.state + 1) % K.states : 0;
     u.used++;
     sound(K.sound);

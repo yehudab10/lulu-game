@@ -17,6 +17,7 @@ import { saveSoon, saveNow, wallet, flushShared, shared } from "../../core/save.
 import { LOAN, LOAN_LINES as LL, LOAN_COURT as LC } from "./data.js";
 import * as R from "./rules.js";
 import { S, live, score, note, GARN, held } from "./index.js";
+import * as FI_ from "./file.js";
 import { showLoan } from "./ui.js";
 import { SKINS } from "../../car.js";
 
@@ -44,7 +45,7 @@ export function blocked(kind = "car") {
 export const blockLine = (why, q) => (why === "score" ? LL.no.score(score().score | 0, q && q.need) : why === "down" ? LL.no.down(fmt((q && q.down) || 0)) : typeof LL.no[why] === "string" && LL.no[why] ? LL.no[why] : LL.no.frozen);
 /** Every term's quote for a price: o = { lender, kind, price, first } → [q] (q.ok false → q.why) */
 export function quotes(o) {
-    const n = (LOAN.terms[o.kind] || LOAN.terms.car).length, sc = score().score | 0;
+    const n = (LOAN.terms[o.kind] || LOAN.terms.car).length, sc = FI_.floor(score().score | 0);   // (ci/freedom: Bubbe cosigned → the worst tier, file.js)
     const out = [];
     for (let i = 0; i < n; i++) out.push(R.loanQuote({ score: sc, price: o.price, kind: o.kind, lender: o.lender, first: !!o.first, term: i }));
     return out;

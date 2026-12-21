@@ -14,7 +14,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { ID, TUNE, CAM_POINTS, POINTS, L } from "./data.js";
 
-export const S = store(ID, { recs: [], spent: {}, seq: 0, susp: null, warned: 0, classAt: 0, photo: 0, photoDay: "", num: 0, stats: {} });
+export const S = store(ID, { recs: [], spent: {}, forged: {}, certs: 0, seq: 0, susp: null, warned: 0, classAt: 0, photo: 0, photoDay: "", num: 0, stats: {} });
 if (!Array.isArray(S.recs)) S.recs = [];
 if (!S.spent || typeof S.spent !== "object") S.spent = {};
 /** Tests: force.now (ms) moves the clock; force.day (a number) too. */
@@ -114,6 +114,23 @@ export function takeClass() {
     saveSoon(); stat("classes"); note("class", { n });
     return n;
 }
+/** 🧾 ci/freedom: a bought "certificate" — the class's points off without the class (no timer); the records it spent are
+ *  marked forged until a hearing spots it (index.js › the court hook: the points come back + FORGERY). → points taken off */
+export function forge() {
+    S.forged = S.forged || {};
+    const before = Object.assign({}, S.spent), at = S.classAt;
+    const n = takeClass();
+    S.classAt = at;                                    // (the real class's week is untouched — she never sat it)
+    for (const k of Object.keys(S.spent)) if (!before[k]) S.forged[k] = 1;
+    S.certs = (S.certs | 0) + 1;
+    saveSoon(); stat("certs"); note("forge", { n });
+    return n;
+}
+/** A hearing's odds of spotting the certificate now. */
+export const certOdds = () => Math.min(TUNE.cert.max, TUNE.cert.caught + TUNE.cert.more * Math.max(0, (S.certs | 0) - 1));
+export const forgedNow = () => Object.keys(S.forged || {}).length > 0;
+/** Spotted: the points go back on (the forged records count again). */
+export function unforge() { for (const k of Object.keys(S.forged || {})) delete S.spent[k]; S.forged = {}; saveSoon(); note("unforge", {}); }
 export const classIn = () => Math.max(0, (S.classAt || -99) + TUNE.classDays - today());
 
 function text(msg, need) {

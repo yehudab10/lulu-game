@@ -53,6 +53,14 @@ export const SHARED = {
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)
 setShareInst(id => { const f = SHARED[id]; if (!f) return null; try { const v = f(); return v == null ? null : String(v); } catch (e) { return null; } });
+/** (ci/highlife) another feature's shared room — e.g. Gelt Street's residences: the instance is whose home it is. */
+export const addShared = (id, fn, opts = null) => { if (id && typeof fn === "function") { SHARED[id] = fn; if (opts && typeof opts.zone === "string" && /^[a-z0-9_]{1,16}$/.test(opts.zone)) ZONED[id] = opts.zone; } };
+/** (ci/fedprison) ONE PLACE FOR EVERYONE, wherever they came from: a room whose players are on a fixed zone on the wire
+ *  (`addShared(id, fn, { zone })` — the federal camp: every prisoner, arrested in any town or on the highway, is in place
+ *  room "WT" + ZONE). Friends + strangers match by the instance alone (no town, no door). → zone string, or undefined. */
+export const ZONED = {};
+/** A home (a house, or a room that says `def.privateHome` — the residences): friends only, never the public room. */
+const priv = R => R.id === "home" || !!(R.rt && R.rt.def && R.rt.def.privateHome);
 /** …and the ones that stay personal for now (with why) — ARCHITECTURE › the party parity table. */
 export const NOT_SHARED = {
     luluHome: "Ima's house is family only (roadmap 23, ci/moveout): everyone has her own copy, friends get a refusal at the door",
@@ -84,9 +92,9 @@ export const setMyDoor = d => { M.myDoor = d; };
  *  friends; multiplayer sends it as d.in) — or null. Houses stay friends-only; Ima's isn't shared at all. */
 export function publicRoom() {
     const R = roomNow();
-    if (!R || R.id === "home") return null;
+    if (!R || priv(R)) return null;
     const o = R.rt.lulu.obj;
-    return { id: R.id, inst: R.inst, x: Math.round(o.position.x * 100), z: Math.round(o.position.z * 100), h: Math.round(wrap(o.rotation.y) * 100), bits: myBits(R.rt), rc: castNow(R.rt) };
+    return { id: R.id, inst: R.inst, zone: ZONED[R.id] || null, x: Math.round(o.position.x * 100), z: Math.round(o.position.z * 100), h: Math.round(wrap(o.rotation.y) * 100), bits: myBits(R.rt), rc: castNow(R.rt) };
 }
 /** The people of the scene I'm in right now (`def.shareCast`), checked — or null. Friends get it as d.x.rc, everyone else
  *  in the same public room as d.ic (multiplayer/net.js): strangers see her scene too (golden rule 11). */
@@ -115,6 +123,7 @@ function poseOf(bits, walk) {
 function inMine(p, R) {
     const a = p && p.x && Array.isArray(p.x.in) ? p.x.in : null;
     if (!a || a[0] !== R.id || p.m !== 7) return false;
+    if (ZONED[R.id]) return String(a[1] || "") === R.inst;        // (one place for everyone: the instance alone)
     if (zoneOf(p) !== (ctx.town && ctx.town.active ? ctx.town.id || "" : "")) return false;
     const d = p.x.dr, m = M.myDoor;
     // (a town can stand at more than one interchange: the same house / bank key in another copy is another room.
@@ -143,7 +152,8 @@ class Mate {
         rt.set.add(this.person.obj);
         const NT = ctx.party && ctx.party.visuals && ctx.party.visuals.NameTag;
         this.tag = NT ? new NT() : null;
-        if (this.tag) { this.tag.set(look ? look.name : ctx.party.displayName(uid), look ? look.hex : friendHex(uid), {}); rt.set.add(this.tag.sp); }
+        this.name = look ? look.name : (ctx.party && ctx.party.displayName ? ctx.party.displayName(uid) : "");
+        if (this.tag) { this.tag.set(this.name, look ? look.hex : friendHex(uid), {}); rt.set.add(this.tag.sp); }
         this.vx = 0; this.vz = 0;
     }
     push(a) {
@@ -290,7 +300,7 @@ export function tick(dt) {
     const here = new Set();
     // other players in this PUBLIC room (multiplayer's d.in: everyone online, not only friends — stage 3)
     if (R.id !== "home" && ctx.mp && ctx.mp.peersIn) {
-        const Z = ctx.town && ctx.town.active ? ctx.town.id || "" : "";
+        const Z = ZONED[R.id] || (ctx.town && ctx.town.active ? ctx.town.id || "" : "");
         for (const p of ctx.mp.peersIn(R.id, R.inst, Z)) {
             const key = "mp:" + p.id, view = mpView(p);
             here.add(key);
@@ -352,7 +362,7 @@ const RX = { sentAt: 0, sent: 0, got: 0 };
 export const TALK_MARK = "• • •";
 on("interiors:served", ({ rt, who } = {}) => {
     const R = roomNow();
-    if (!R || R.rt !== rt || R.id === "home" || !who || !ctx.mp || !ctx.mp.event || !ctx.mp.connected) return;
+    if (!R || R.rt !== rt || priv(R) || !who || !ctx.mp || !ctx.mp.event || !ctx.mp.connected) return;
     const t = performance.now();
     if (t - RX.sentAt < 2000) return;
     RX.sentAt = t; RX.sent++;
@@ -361,7 +371,7 @@ on("interiors:served", ({ rt, who } = {}) => {
 on("mp:event", e => {
     if (!e || e.k !== "rx" || e.late || !e.d) return;
     const R = roomNow();
-    if (!R || R.id === "home" || e.d.r !== R.id || String(e.d.i || "") !== R.inst || typeof e.d.w !== "string") return;
+    if (!R || priv(R) || e.d.r !== R.id || String(e.d.i || "") !== R.inst || typeof e.d.w !== "string") return;
     const q = R.rt.byId && R.rt.byId[e.d.w];
     if (!q || q.rxT > 1) return;
     // (who did it: the player drawn nearest that person — she walked up to them)
@@ -380,6 +390,17 @@ export function roomPose(E, t) {
     const l = R.rt.lulu, sp = Math.hypot(R.rt.vel.x, R.rt.vel.z);
     l.update(0, Object.assign({ walk: sp }, E.pose));
     if (E.hop) l.obj.position.y = R.rt.groundAt(l.obj.position.x, l.obj.position.z) + Math.abs(Math.sin(t * 7)) * E.hop;
+}
+/** (ci/fedprison) The other players drawn in my room right now, read-only: [{ uid, name, x, z, sit }] — a room's own
+ *  lines can notice them ("walking the lap with …"); nothing here reaches them or their game. */
+export function mates() {
+    const out = [];
+    for (const [uid, m] of M.mates) {
+        if (m.leaving > 0 || !m.person || !m.person.obj.visible) continue;
+        const o = m.person.obj, b = m.buf[m.buf.length - 1];
+        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1) });
+    }
+    return out;
 }
 /** Tests: who this screen draws in my room, and where (room coordinates). */
 export function debug() {

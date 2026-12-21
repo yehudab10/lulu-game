@@ -53,7 +53,7 @@ function valueOf(h) {
 /** Today's tax per home: [{ id, address, amount }] (already scaled to the day cap). */
 export function taxToday() {
     const homes = taxedHomes();
-    let rows = homes.map(h => ({ id: h.id, address: h.address || "your home", amount: Math.max(1, Math.round(valueOf(h) * TAX.rate)) }));
+    let rows = homes.map(h => ({ id: h.id, address: h.address || "your home", amount: Math.max(1, Math.round(valueOf(h) * TAX.rate * (ctx.policy ? ctx.policy.of(h.town || (ctx.town && ctx.town.id), "tax") : 1))) }));      // (careers › the mayor governs: the tax band)
     const total = rows.reduce((a, r) => a + r.amount, 0);
     if (total > TAX.dayCap) {
         const k = TAX.dayCap / total;

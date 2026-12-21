@@ -14,8 +14,10 @@
 //                   scaled: cops see further, warnings linger) + 🧠 rivals (bad guys remember her)
 //    badguys.js     😡 the road-rager, 😎 the gang car (highway traffic with our AI), 🚓 led past a cop →
 //                   HE gets pulled over, 🔦 Shomrim from the 📞 Call app, 🔧 Chaverim for his flat
-//    pickpocket.js  🫳 on foot: bump, lift ≤ 30 coins, run — ✋ TACKLE him (or a Shomer does); escaped
-//                   coins come back anyway (his mother)
+//    pickpocket.js  🫳 on foot: he tails her (a tell), a reaction WINDOW at arm's length (roll away · hold the bag ·
+//                   the prop in her hand · 📞 Shomrim), missed → he lifts ≤ 30 coins and runs — the chase, ✋ TACKLE,
+//                   📞 Shomrim (Moishe walks every coin back), 📣 stop thief; escaped coins come back anyway (his mother)
+//    react.js       the REACTION ROW: big buttons under her thumbs, measured above the bottom controls (ci/thieves)
 //    deal.js        the roadside deal state "underworldDeal" (Krupnik, Velvel) · common.js · data.js (all
 //                   text + every knob: SPAWN — the owner's frequency table)
 //
@@ -31,10 +33,10 @@ import { ID, SPAWN, TUNE, RATE_ORDER, RATE_LABEL, PAGE } from "./data.js";
 import { UW, SAVE, dirty, live, inParty, rand, pick, chance, rate, onFoot, inTown, chasing, calm, mode, stars, flushRemovals, tickTimers, clearTimers, later, log } from "./common.js";
 import { heat, heatLevel, addHeat, heatTick, applyAlert, alertOff } from "./heat.js";
 import { onWarning, offersTick, clearOffer, bustOffer, registerCharge, shoulderCop } from "./crooked.js";
-import { mechTick, clearShack, placeShack, hotTick } from "./mechanic.js";
+import { mechTick, clearShack, placeShack, hotTick, velvelRow } from "./mechanic.js";
 import { fixerTick, registerJobs, offer as fixerOffer, blocked as fixerBlocked } from "./fixer.js";
 import { spawnBadCar, badTick, dropBad, registerCalls, callShomrim, chaverimFlat } from "./badguys.js";
-import { spawnPickpocket, pickTick, dropPick, tackle, tackleSpot, shomerAfter, payOwed } from "./pickpocket.js";
+import { spawnPickpocket, pickTick, dropPick, tackle, tackleSpot, shomerAfter, payOwed, foil, callNow, shout, pickTarget, pickRowTick, waryMult, passWord, streetName } from "./pickpocket.js";
 import "./deal.js";
 
 UW.shomerAfter = shomerAfter;
@@ -74,8 +76,13 @@ function schedTick(dt) {
     const w = why();
     if (w) { UW.nextT = 2; return; }
     if (!(UW.force.always || chance(SPAWN.roll))) { UW.nextT = rand(SPAWN.retry[0], SPAWN.retry[1]); return; }
-    UW.nextT = rand(SPAWN.gap[0], SPAWN.gap[1]);
-    spawn(ctx.state === "footRun" || inParty() ? weighted(SPAWN.foot) : weighted(SPAWN.drive));
+    const foot = ctx.state === "footRun" || inParty();
+    if (!foot) { UW.nextT = rand(SPAWN.gap[0], SPAWN.gap[1]); spawn(weighted(SPAWN.drive)); return; }
+    // on foot (ci/thieves): a longer gap, and the street remembers her (stopped a few → they mostly leave her alone, and a
+    // passer says so once; a fat pocket tempts them)
+    UW.nextT = rand(SPAWN.footGap[0], SPAWN.footGap[1]);
+    if (!UW.force.always && (UW.force.wary || Math.random() > waryMult())) { passWord(); log("wary", { name: +streetName().toFixed(2) }); return; }
+    spawn(weighted(SPAWN.foot));
 }
 /** A bad guy now: "rager" | "gang" (driving, highway) · "pickpocket" (on foot). → Promise<encounter | null> */
 export function spawn(kind, opts = {}) {
@@ -99,6 +106,7 @@ function tick(dt) {
     heatTick(dt);
     const E = UW.enc;
     if (E && !E.loading) { if (E.kind === "pickpocket") pickTick(dt, E); else badTick(dt, E); }
+    pickRowTick(dt);
     if (st === "playing" || st === "underworldDeal") { offersTick(dt); mechTick(dt); }
     if (st === "playing") { fixerTick(dt); hotTick(dt); }
     schedTick(dt);
@@ -141,6 +149,7 @@ on("boot", () => {
     registerJobs();
     registerCalls();
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(tackleSpot);
+    if (ctx.houseitems && ctx.houseitems.addTarget) ctx.houseitems.addTarget(pickTarget);      // (ci/thieves: the thing in her hand answers him)
     if (ctx.meta && ctx.meta.addScrapbookTab) ctx.meta.addScrapbookTab({ id: "underworld", icon: "🕶️", name: "Underworld", render: pageHtml });
     applyAlert(true);
 });
@@ -194,17 +203,22 @@ ctx.underworld = {
     get rivals() { return SAVE.rivals.map(r => Object.assign({}, r)); },
     /** The owner's knobs (see data.js): SPAWN (frequencies) + TUNE (numbers). */
     SPAWN, TUNE,
+    /** 🧺 another feature's row at Velvel's shack (mechanic.js › velvelRow): { id, label() → text | null, act(D) }. */
+    velvelRow,
     /** law/bust.js: a crooked officer's offer at a pull-over (or null). */
     bustOffer,
     /** Is the underworld on (enabled, Settings not Off; in a 🎉 party: false — only the pickpocket runs there)? */
     get live() { return live(); },
     /** The gate for one kind ("pickpocket" | "" = the rest): in a 🎉 party only the pickpocket. */
     liveFor: what => live(what),
+    /** Her name on the street now (the thieves pass the word; halves over real minutes) — careers' blocks read it. */
+    streetName: () => streetName(),
     /** Why no bad guy can show up right now ("" = it could). */
     why,
     spawn,
     debug: {
         UW, SAVE, rate, reset, spawn, shoulderCop, placeShack, fixerOffer, fixerBlocked, callShomrim, chaverimFlat, shomerAfter, tackle, payOwed,
+        foil, callNow, shout, waryMult, streetName, passWord,
         get force() { return UW.force; }, get log() { return UW.log; },
         get E() { return UW.enc; }, get O() { return UW.offer; },
     },

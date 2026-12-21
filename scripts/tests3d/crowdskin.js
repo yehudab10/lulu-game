@@ -27,10 +27,12 @@ module.exports = {
     };
     if (!await inTown()) return;
     await t.frames(30);
-    const rigs = async () => t.L(`${crowdMod}.then(m => Object.fromEntries(Object.entries(m.C.rigs).map(([k, r]) => [k, { skinned: !!r.skinned, meshes: r.group.children.length }])))`);
+    const rigs = async () => t.L(`${crowdMod}.then(m => Object.fromEntries(Object.entries(m.C.rigs).map(([k, r]) => [k, { skinned: !!r.skinned, meshes: r.group.children.filter(o => !/:skinFar$/.test(o.name)).length, far: r.group.children.some(o => /:skinFar$/.test(o.name)), tris: r.tris, farTris: r.midTris }])))`);
     let R = await rigs();
     t.check("HIGH: the crowd is skinned (the shader probe passed)", (await g(`ctx.homes.crowd().skin`)) === true, JSON.stringify(R));
     t.check("…every person template is ONE instanced mesh (the old rig: one per part)", ["man", "woman", "kid", "bochur"].every(k => R[k] && R[k].skinned && R[k].meshes === 1), JSON.stringify(R));
+    // 🔭 (ci/insides) the far figure: past ~15 m the same person, poses + colours, on under 60 % of the triangles
+    t.check("…and each has its far figure (≤ 60 % of the triangles) for past ~15 m", ["man", "woman", "kid", "bochur"].every(k => R[k] && R[k].far && R[k].farTris <= R[k].tris * 0.6), JSON.stringify(R));
     // the crowd's own pose code on a skinned rig: a walker's knee + a wave really move vertices
     const pose = await t.L(`(async () => {
       const CR = await import("./js/features/homes/crowd.js"), SK = await import("./js/features/homes/skinrig.js"), M = await import("./js/models.js"), THREE = await import("three");

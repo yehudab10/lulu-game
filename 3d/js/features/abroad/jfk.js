@@ -273,7 +273,14 @@ async function gateDesk(rt) {
     if (st.phase !== "passport") return false;
     const now = TK.groupNow(st.f);
     if (st.standby) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
-    if (now < st.group) { await rt.say(L.gate.who, fill(L.gateNotYet, { group: st.group, now: Math.max(0, now) || "nobody yet" }), g); return true; }
+    if (now < st.group) {
+        // (ci/freedom: she may try to board early — the agent decides, once a leg; no → the last group)
+        const k = await rt.choose(L.gate.who, fill(L.gateNotYet, { group: st.group, now: Math.max(0, now) || "nobody yet" }), [L.early.wait, L.early.try], g);
+        if (rt.disposed || k !== 1) return true;
+        const r = TK.tryEarly(now);
+        await rt.say(L.gate.who, fill(pick(r.ok ? L.early.ok : L.early.no), { group: r.group }), g);
+        if (!r.ok || rt.disposed) return true;
+    }
     // the scan: one beep, the podium's light goes green, and she's through
     const G = rt.data.gateway, agent = rt.data.A && rt.data.A.gate;
     if (agent) { agent.talkT = 99; agent.faceTo = rt.lulu.obj.position; }

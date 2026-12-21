@@ -317,6 +317,11 @@ export const CHARGE_WEIGHT = {
     "BANK HEIST": 4,                 // features/heist (matched by prefix: "BANK HEIST (WITH A BANANA)")
 };
 export const BOUNTY_CAP = 400;
+/** ci/freedom (golden rule 14): the lock in the cell isn't one shot — `tries` a lockup (solo); every failed pick makes the next
+ *  harder (jail.js › startPick: more pins, faster, a smaller zone) and adds ATTEMPTED ESCAPE. The guard's lines: */
+export const ESCAPE = { tries: 3,
+    caught: ["CAUGHT! The guard's watching now. He's pulled his chair closer. 👮", "CAUGHT! \"Again? I'm moving my sandwich over HERE.\" 👮"],
+    done: ["The guard's sitting right in front of the lock now. Eating. He's not going anywhere. 👮", "He's taped the keyhole. With his lunch. No more tries. 👮"] };
 
 export const DEFENSE_POOL = [
     { label: "🥺 Plead & cry", says: "Your honor, it's been SUCH a hard week... 😭", outcomes: [["dismissed", 0.45], ["fine", 0.40], ["jail", 0.15]] },

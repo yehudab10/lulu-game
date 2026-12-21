@@ -1,8 +1,11 @@
 // features/realestate/rent.js — 🧑 TENANTS + RENT, and 🪧 SELLING (stage 3).
 //
-// RENT (golden rule 5: no repeatable free coins — it's CAPPED): a home with a tenant earns RENT.share (1 %) of its value
-// per real day she PLAYS, into that home's mailbox (✋ 📬 to collect; it piles up to RENT.pileDays days' worth); ALL her
-// homes together earn at most RENT.dayCap (150) a played day — ten homes are a hobby, never a money printer. Days she
+// RENT (golden rule 5 by ECONOMICS — ci/limits, no wall): a home with a tenant earns RENT.share (1 %) of its value per
+// real day she PLAYS, into that home's mailbox (✋ 📬 to collect; it piles up to RENT.pileDays days' worth), less its
+// upkeep + property tax — her n-th house costs keep(n) of its rent (data.js), and a tenant is away now and then
+// (RENT.vacancy): each house adds a little less than the one before and ALWAYS adds (golden rule 14 › More never makes
+// less: netShare(n) = 0.95 × 0.8^n ≥ 0.1) — never a money printer: each house costs its price, and a vacant day its bills. A mailbox in the red
+// is the tax office's letter: collecting it pays the bill (never below 0). Days she
 // doesn't play earn nothing. The tenant moves in the day after the realtor finds them; a home with a tenant can't be
 // redecorated (it's their home now); she can ask them to leave any time.
 //
@@ -12,7 +15,7 @@
 // doesn't cover it, the bank calls it even).
 import { ctx, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
-import { RENT, SALE, TENANTS } from "./data.js";
+import { RENT, SALE, TENANTS, netRent } from "./data.js";
 import { registry, S } from "./registry.js";
 import { valueOf, today } from "./market.js";
 import { payoff } from "./mortgage.js";
@@ -43,16 +46,17 @@ export function tenantOut(id) {
     emit("realestate:tenant", { id, phase: "out" });
     return true;
 }
-/** Today's rent for each tenanted home (a tenant only pays from the day after they moved in), scaled so the total is ≤ the cap. */
+/** Today's rent for each tenanted home (a tenant only pays from the day after they moved in), net of its upkeep + tax
+ *  (keep(n): n = its place among the homes she holds, in the order she bought them) — can be below 0 (the bills). */
+const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 export function rentToday(d = today()) {
-    const rows = [];
-    for (const h of registry.listFor(null)) {
+    const rows = [], mine = registry.listFor(null).filter(h => !h.seized && !h.lost);
+    mine.forEach((h, n) => {
         const r = S.rent[h.id];
-        if (!r || r.tenant == null || d < r.since || h.seized || h.lost) continue;
-        rows.push({ id: h.id, n: Math.round(valueOfOwned(h.id, h) * RENT.share) });
-    }
-    const sum = rows.reduce((a, r) => a + r.n, 0), f = sum > RENT.dayCap ? RENT.dayCap / sum : 1;
-    for (const r of rows) r.n = Math.floor(r.n * f);
+        if (!r || r.tenant == null || d < r.since) return;
+        const vacant = hashOf(`${h.id}|${d}`) < RENT.vacancy;
+        rows.push({ id: h.id, n: netRent(valueOfOwned(h.id, h), n, vacant), vacant });
+    });
     return rows;
 }
 /** A new PLAYED day: each tenant pays into their mailbox (capped across every home + a pile limit per home). */
@@ -64,7 +68,8 @@ export function tick() {
     let total = 0;
     for (const row of rentToday(d)) {
         const r = S.rent[row.id];
-        r.pile = Math.min((r.pile || 0) + row.n, row.n * RENT.pileDays);
+        const top = Math.abs(row.n) * RENT.pileDays;
+        r.pile = Math.max(-top, Math.min((r.pile || 0) + row.n, Math.max(r.pile || 0, top)));
         total += row.n;
     }
     if (total) emit("realestate:rent", { day: d, total });
@@ -73,6 +78,13 @@ export function tick() {
 /** ✋ the mailbox: collect what's piled up there. → coins (0 = nothing yet) */
 export function collect(id) {
     const r = S.rent[id];
+    if (r && (r.pile || 0) < 0) {        // (the tax office's letter: the bill is paid from her wallet, never below 0)
+        const bill = Math.min(wallet.coins, Math.round(-r.pile));
+        if (bill > 0) wallet.spend(bill);
+        r.pile = 0; S.earned -= bill; saveSoon();
+        log({ ev: "rentBill", id, n: bill });
+        return -bill;
+    }
     const n = r ? Math.max(0, Math.round(r.pile || 0)) : 0;
     if (!n) return 0;
     r.pile = 0;

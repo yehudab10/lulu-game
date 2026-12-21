@@ -12,7 +12,7 @@ import { input } from "../../input.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
-import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING } from "./data.js";
+import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING, APPEAL } from "./data.js";
 import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf, recallRoom } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
@@ -20,6 +20,8 @@ export function bindRoom(api) { API = api; }
 const fmt = n => Math.round(n).toLocaleString("en-US");
 /** What's inside right now: { f (the front), id, mode: "owner" | "visit", friend } */
 export const ROOM = { cur: null, bakeAuto: null, last: null };
+/** More business in her shop, from another feature (ci/ipo's auditor): fn(rt, { owner, id, at }) runs at the end of a build. */
+export const ROOM_HOOKS = [];
 
 export const SHOP_DEF = defineInterior({
     id: "playershop", name: "her shop", short: "the shop", emoji: "🏪",
@@ -129,6 +131,8 @@ function build(rt) {
         V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
     }
     if (owner) rt.hot({ id: "keys", x: BR + 0.6, z: 0.4, r: 1.1, label: "🔑 The keys", action: keysMenu });
+    // (additive, ci/ipo: another feature's business in her shop — the auditor at her counter — `ctx.playershops.addRoomHook`)
+    for (const f of ROOM_HOOKS) { try { f(rt, { owner, id: c && c.id, at: { x: SF + 1.6, z: 1.1 } }); } catch (e) { console.error("[playershops] room hook", e); } }
     refreshShelves(rt, true);
     refreshStock(rt, true);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
@@ -203,7 +207,8 @@ async function pricePick(rt, slot, g, stars) {
     if (appeal && i === steps.length) {
         if (HR.filed()) { await say(rt, "It's on the docket. Courtroom 2B, the Midwood courthouse. I should go argue."); return 0; }
         const wait = HR.fileBlock();
-        if (wait) { await say(rt, wait); return 0; }
+        // (ci/freedom: the clerk's "try again in N days" — hurry it with a fee or an envelope: hearing.js › hurry)
+        if (wait) { const A = APPEAL, co = { emoji: A.emoji, color: A.color }; await HR.hurry({ say: l => say(rt, l), choose: (q, o) => rt.choose(A.who, q, o, co), clerk: l => rt.say(A.who, l, co) }); return 0; }
         if (HR.file()) await rt.say("Lulu", HEARING.filed, { emoji: "💁‍♀️" });
         return 0;
     }
@@ -311,6 +316,17 @@ async function keysMenu(rt) {
 // ── buying in another player's shop (stage 2: the relay says yes first, then her coins move) ──
 const GIFT_LINES = { cake: "Honey cake. Still warm-ish. A heart's worth of happy.", rugelach: "Rugelach! Flaky. Dangerous.", sushi: "Sushi from Lakewood. Brave. Delicious. Brave.",
     giftbox: "A gift box! For a friend. Or for her. She's a friend.", washToken: "A car-wash token. The car will be SO clean (once the car wash opens).", airFresh: "Pine-scented. The car smells like a forest now. A forest that drives." };
+// (the shopkeeper's one line for a new face — golden rule 14: a cost said by a person, not a wall)
+const STRANGER = "New face? Strangers pay a little extra here — {fee} on top, the town's rule. That's {all} in all.";
+const fill = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+/** The relay's answer to a buy → the stranger's offer to put to her, or null (ok / any other refusal / an OLDER relay's
+ *  "new" without a fee: then the old "come back in a few days" line, exactly as before). Pure. */
+export function strangerOffer(r, price, tip, coins) {
+    if (!r || r.ok || r.why !== "new" || !(r.fee > 0)) return null;
+    const all = price + (tip | 0) + r.fee;
+    if (coins < all) return { fee: r.fee, all, short: `${fmt(price)} + ${fmt(r.fee)} for a new face is ${fmt(all)}. I have ${fmt(coins)}. Next time.` };
+    return { fee: r.fee, all, line: fill(STRANGER, { fee: fmt(r.fee), all: fmt(all) }), yes: `✅ Pay ${fmt(all)} 💰` };
+}
 async function buyMenu(rt, k) {
     const c = ROOM.cur, shelf = shelfOf(), idx = [0, 1, 2, 3, 4, 5].map(j => k * 6 + j).filter(s => shelf[s]);
     if (!idx.length) { await rt.say("Shelf " + (k + 1), "Empty. She'll restock. Probably.", { emoji: "🧺" }); return; }
@@ -328,13 +344,22 @@ async function buyMenu(rt, k) {
         const k = await rt.choose(`🛎️ ${c.friend.name}`, `${c.friend.name} wraps it herself. A tip?`, opts.map(n => (n ? `💝 Tip ${n} 💰` : "No tip, thanks")));
         tip = k > 0 ? opts[k] : 0;
     }
-    const r = await API.SVR.buy(c.id, slot, x.price, tip);
+    let r = await API.SVR.buy(c.id, slot, x.price, tip);
+    // (ci/freedom, golden rule 14: a new face isn't turned away — the relay names a stranger's surcharge (to nobody, a sink); the
+    //  shopkeeper says it in one line with the price and she says yes or no. An older relay answers "new" with no fee → the old line.)
+    const so = strangerOffer(r, x.price, tip, wallet.coins);
+    if (so) {
+        if (so.short) { await say(rt, so.short); return; }
+        const k = await rt.choose(`🛎️ ${c.friend.name}`, so.line, [so.yes, "‹ Not now"]);
+        if (k !== 0) return;
+        r = await API.SVR.buy(c.id, slot, x.price, tip, true);
+    }
     if (!r || !r.ok) {
         const why = r && r.why;
         if (why === "price" && r.p) { x.price = r.p; await say(rt, `The price changed to ${fmt(r.p)}. Shops!`); return; }
         await say(rt, why === "new" ? "Shops only sell to players who've been around a few days. Come back soon!"
-            : why === "spent" ? "That's all I can spend at her shops today. Tomorrow!"
-            : why === "buys" ? `${SALES.buysPerShop} from one shop a day. That's the town's rule. (Fairness. Apparently.)`
+            : why === "spent" ? "The cashier, kindly: “That's your limit at the players' shops for today, hon — the town's rule. Tomorrow!”"
+            : why === "buys" ? `A sign by the till: “${SALES.buysPerShop} per customer per day — the town's rule.” (Fairness. Apparently.)`
             : why === "soldout" ? "Sold out for today!"
             : why === "gone" ? "Somebody just bought the last one. Shopping is a contact sport."
             : why === "unminded" ? "Nobody's minding the shop right now. Come back when she's around."

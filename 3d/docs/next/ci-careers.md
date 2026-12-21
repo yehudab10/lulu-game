@@ -444,6 +444,37 @@ hit + the decree undone; two in a term = an **impeachment hearing** in Courtroom
 maths: removed = the NPC mayor back, no running next term). **Recall:** players who voted that term can sign a recall
 (📱); ≥ 60 % of that term's player voters AND ≥ 10 → a snap 5-day election. Abuse reports: §8.6.
 
+> **2026-12-20 — THE ELECTION + THE ELECTED MAYOR ARE BUILT, her own town first** (`ci/careers-mayor`; `vote.js` pure +
+> shared with the relay, `roles/mayor.js`, `election.js`, `campaign.js`, `debate.js`, `mayoroffice.js`, `mayorwear.js`,
+> `civic.js`; `SWITCH.mayor`; tests `careersmayorrules`, `careersmayor`, `careersmayor2`, `careersmayor3`). Played in the world
+> as above, against each town's NPC slate (Midwood: Marxdani vs Pickleman; Lakewood: Kugelman vs Sheindy Blechman). Changes
+> from the plan, each a builder's tuning inside the caps: her own town's ballot asks **16** signatures (`FILE.sigsLocal`; the
+> world's ballot keeps 50 — one player knocking in four days is not a chore); "21 played days" is react's played-day count
+> (the relay can only see the account's age); a vote that would fall on Yom Tov moves EARLIER (the next weekday is a Friday);
+> the debate is any evening (17:00+) of days 8–11, not one fixed evening; posters hang on City Hall's wall and on A-frames
+> out front (memory's poster spots are highway billboards); lawn signs stand on the lawns she WON on a canvass (+ the NPCs'
+> on one door in six), not only on homes she owns. Decrees today: the board, a banner, the street talking, the group chat
+> (their knobs in other features — meters, pigeons, hats, leaves — are the next step, each through its feature's hook);
+> the property tax band, the shop cap, the welcome line, appointments and the key to the city are not built yet; the
+> impeachment HEARING is simplified to "two found-out scandals in a term = removed". `server/civic.mjs` + `server/test-civic.mjs`
+> are written + tested (62 checks); NOT deployed (golden rule 3: the owner's word, before / after).
+>
+> **2026-12-20 (later) — golden rule 14, the owner: "less guards… the world should impose its own thing".** Filing no
+> longer refuses for standing, played days, a warrant, a recent conviction or a judge's robe: anyone files; a nobody finds
+> the doors harder (`vote.js › signs`), and her record is used against her (`marks`: the Shmooze's headline, the
+> incumbent's debate jab, a minus with the NPC voters). Removed from office = she may run again, with that on her poster.
+> The charter's two-term limit stays (one line at the window). NEXT: corruption as played content for her and the NPC
+> candidates (envelopes at doors, the family's block, the clerk who counts, the ballot box after hours, a smear with the
+> Shmooze, a forged sheet — each inside the clamped bands, each with a growing risk), then the server rework (no account-
+> age checks; you vote where you LIVE: a home, a lease or a room in that town).
+>
+> **2026-12-20 (evening) — THE MAYOR GOVERNS + THE CROOKED ROAD, her own town** (`policy.js`, `govern.js`, `graft.js`,
+> `crooked.js`; tests `careersmayor3`, `careersmayor4`, `careersmayorrules`). Levers in bands read by the town's features in
+> one line each (repairs' crews, tax, camera + meter fines, patrol, the Permits line), the budget split, residents who
+> protest what she did; Mendel Brick's election plays + the honest exposé; kickbacks in office that pay inside the careers
+> cap with a heat that grows, the audit, the clawback, the scandal. The relay part is next: the same `policy.js` / `vote.js`
+> on the server, per-town shared policy, residency instead of account age.
+
 **Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
 isn't paid). Nothing waits on her.
 
@@ -777,6 +808,14 @@ a username. The NPC half of the vote is computed by the SERVER from the same pur
 **Message cost:** a vote, a filing, a decree = one request each (a handful per player a term); titles ride the name
 ticket that's already fetched; lawyers / cops online = one presence field. Well inside the Free plan.
 
+> **2026-12-20 — reworked for golden rule 14 + the mayor governs** (`server/civic.mjs`, `node server/test-civic.mjs` 75 checks;
+> `WORLD.civic: 0`): no account-age checks — you file and vote where you LIVE (`residentOf`: her house in the property
+> registry, `homes.mjs`, else the lease / room her game reports); her campaign numbers, her record (`marks`) and her crooked
+> moves (`graft.js`: each found or not at the count with the same seeded dice as the game) are clamped to the formula's
+> bands; the NPC half uses the same `applyNpc` / `applyMine`; a new table `civic_policy` holds the mayor's budget + levers
+> (`policy.js` cleans them) and `/civic/state` hands every player in that town the same levers; reports pause decrees AND
+> policy. Other players' votes are never changed, deleted or shown.
+
 Stages 1–3 need NOTHING from the server. Without the server (or offline), stage 4's mayor stays the NPC; advisor and
 reporter work against the NPC mayor; player law (stage 5) is simply off.
 
@@ -820,6 +859,26 @@ is asked by the desk's own person. ON since 2026-12-13 with the "Get a job" note
 still picked questions; a caller who lies or sits is low in a sideways two-shot (the box covers him); the traffic stop's
 car stands where the walk meets the road, not at a measured curb. **Order changed by the owner (2026-12-11 / 13): the
 farmer (§6.10) is next, before stage 2.**
+
+**Stage 1b, `ci/careers-world` (2026-12-20).** LANDED: the cop's cruiser (from Officer, waiting at the precinct's kerb; the
+rides' cop car on duty, no impostor) + the paramedic's ambulance (from Paramedic, out front of the hospital), the callers
+staged before she drives up, the traffic stop's car at a measured kerb (`fleet.js`, `scene.js`; test `careersworld`).
+Still left for 1b: the radar hour, the academy's parking course, the ER bedside, exams that are played. (The lying caller:
+the two-shot now aims at his head through his own tilt — core/talkcam.js › headOf; upright frames him, sideways still
+sits low.) Also landed there: the town greets her by her role (`greet.js`), Officer Knish + Nurse
+Faigy at work by the hour (`colleagues.js`), and the reporter's column on a board out front of the newsroom
+(`newsboard.js` — §6.11's "a column where people read it"). And Glatt Mahal's produce buyer (`buyer.js`, §6.10).
+
+**Stage 1b, the next session (2026-12-20, `ci/careers-world`).** LANDED: claimed fronts carry their own sign (storefronts ›
+`assign.js › addClaimSign`); THE ACADEMY is the Parking Challenge's course (`academy.js`, parking's `addRoadTest`) and THE RADAR
+HOUR an Officer's call (`radar.js`) — engine `EXAMS` / `PLAYS`; THE ER BEDSIDE (`bedside.js`: bed four inside the hospital — the
+chart, the bandage ring; the nursing licence test is the same bed); THE FAMILY'S EXTRAS (`family.js`: talk / don't talk through
+law's `court.js › DEFENSE_HOOKS`, the back-room card game — a stake only with `ctx.adult` —, the Capo's crew); CORRUPTION PER
+ROLE (`bent.js`, `data.js › BENT`: the envelope on a stop + the family's truck, the padded bill, the killed story, the
+expediting fee, the bought verdict — a growing risk, long-run test `careersworld7`); THE REALTOR'S FARMLAND (`farmland.js`,
+realestate's `office.js › REALTOR_ROWS`). Still left: the bar exam played (it's still picked rounds), players in the guru's
+audience (her seminar's chairs exist only on her screen — needs a design: see AGENTS §6), the grey sedan after quitting the
+family, the advisor's pothole + welcome sign (the town's build code).
 
 ## 14. Where things live (for the builder)
 
@@ -930,6 +989,151 @@ party parity row, ONE `FEATURES.md` entry, tests below.
 - **power** (no live session): the "office" part in `power/rules.js › standing(f)` is decision 11; careers would add it
   with powerrules' loop proof kept green.
 - **phone store**: no ask — the mafia's record reaches the Bureau of Beeps through `ctx.memory.notoriety()`, as its plan reads it.
+
+## 19. Addendum 2026-12-21 — stages 5 + 6 as they FIT the game now (part 4 of `ci/careers`)
+
+The owner, 2026-12-21: "64 should also be added and fit in as well". The plan above was written on 12-07; since then the
+game grew the things these two stages lean on. This section is the builder's map: what changed, the hooks (named), and
+where the plan was unclear and the SAFER reading was taken (marked ⚑).
+
+### 19.1 What changed since 12-07 (and what it means here)
+- **No 18+ switch** (owner 12-21): `ctx.adult` is always true. Nothing here is gated on it.
+- **Golden rule 14** (12-20 / 12-21): the world says no — no levels, greyed rows, caps or hidden cooldowns. **What it does NOT
+  lift: the protections of OTHER players — Player law's opt-in + the five rules stay exactly** (rule 14's own list). So §8.1
+  rule 4 ("never the same player twice a real day", "≤ 3 heavy actions a real day per official") STAYS: it protects the other
+  player, it is not a gate on her. Everything that is only about HER (the family, the blocks, NPC turf) uses people, prices,
+  heat and consequences instead of counters.
+- **Golden rule 5 › Corruption may pay** + **More never makes less**: the family's envelopes, a block's tribute and a cut of a
+  route are GAMBLES — heat that grows with use, the Bureau, RACKETEERING (federal → Shlufy Pines) — proven by a sim
+  (`scripts/family-sim.mjs`) + a rules test: expected value at or below an honest shift an hour, and minding more blocks never
+  lowers her total (each adds a little less; the RISK is what grows, never a sure loss).
+- **The phone has ONE door** (rule 13b): every new row goes through `ctx.phone.add({ kind })` — "notice" (a report waits, a
+  sit-down is called), "owned" (her blocks). No new icon, no new top-level row.
+- **What exists now that these stages plug into** (none of it existed on 12-07): the family itself (`mafia.js`, `family.js`:
+  ranks, rounds, the Capo's crew, talk / don't talk, `ctx.careers.family` turf / tribute / fence / offer — used by robbery,
+  finance and corporate), corruption per role (`bent.js`), the player mayor + `server/civic.mjs` (reports already pause a
+  mayor's decrees: `civic_reports`, 3 accounts / 7 days → 3 days), federal prison (`features/fedprison`), the thieves' "name on
+  the street" (underworld), Big Shloimy's machines + her route + the lunch cart (`features/route`), player shops, the suitcase
+  trade, the boiler room (`finance/crook.js` already asks the family), the co-op boards (highlife), and the shared scandal
+  engine being built on `ctx.power.scandal()` (`ci/scandal`).
+
+### 19.2 Stage 5 — ⚖️ Player law, exactly §8
+- **The setting** `f.careers.pl` (in the save since stage 1: off / friends / all) gets its row in ⚙️ Settings beside 🌐 Play
+  online: "⚖️ Player law · Off" (Off → Friends → Everyone). A change waits **10 real minutes** before it counts, in BOTH
+  directions ⚑ (on is as delayed as off — nobody can bait a cop and switch), and never mid-chase / mid-arrest (it waits for the
+  chase to end). Old saves: Off.
+- **Where it is OFF whatever the setting** (`pvp.js › safeHere()`): Dina's mode · a party LOBBY activity (Free Roam is not
+  one) · Israel (`ctx.region !== "us"`) · inside ANY room ⚑ (the plan names a home, a shop counter, the casino floor — every
+  interior is the simpler, safer line) · Shabbos / Yom Tov · jail, court, the federal camp · offline.
+- **The ⚖️ mark**: a player whose Player law allows THIS viewer and who carries a ★ the game gave shows ⚖️ by her name — only on
+  the screen of a player who holds a role that could act (a cop on shift; later the DA / a judge). Nobody else sees it.
+- **The five rules as code**: `rules.js › canAct` (exists, tested) + `pvp.js` feeding it the truth of the device that decides.
+  **Every heavy action is decided on the TARGET's device** ⚑: the cop's device only ASKS (a small reliable event with a nonce);
+  the target's game checks her own setting, her own ★ (`ctx.law.wanted` / the warrant file), block, friend, place, Shabbos, her
+  own "already today by this player" ledger and the official's pause from the server, and only then shows the chip. The cop's
+  device keeps the official's side (on shift, ≤ 3 heavy a real day, the server's pause). A modified client can't make another
+  player lose anything: the loser's own game decides, with the same `ctx.law.arrest(…)` as an NPC arrest.
+- **The arrest** (§8.4): a cop ON SHIFT, within 8 m with line of sight, ✋ ARREST → the target sees "🚔 Officer <name>: stop!"
+  for 5 s → ✋ STOP = cuffed (the NPC arrest scene, booking, court, the charges THE GAME recorded) · RUN = she has 8 s to put
+  12 m between them ⚑ (measured on HER screen; getting away adds NOTHING — no charge ever comes from a player ⚑) · no answer =
+  the same as running ⚑. The cop gets service points (≤ 1 a real day from players), never coins.
+- **Transport — client first** (the brief's preference): inside a 🎉 group, the party's own events (`ctx.party.sendEvent`,
+  `setX("pl", …)` for the mark); in the shared world (strangers, "Everyone"), the place room's reliable event
+  (`ctx.mp.event("pl", { to, … })`) — a few an hour per player at most (golden rule 11 (c)). The relay is a pipe; it decides
+  nothing.
+- **The server** (`server/civic.mjs`, additive, its OWN kill switch `WORLD.plaw` 0 → deployed OFF first): only what a client
+  can't be trusted with — **reports + pauses for every player-facing role** (the `civic_reports` table and its 3 / 7 / 3 rule,
+  widened from "the mayor" to "any official, by player id") and a read `/civic/plaw?ids=` → which of these players are paused.
+  Stores player id + numbers only. ⚑ **Without the server (off, or unreachable) heavy actions are OFF**: nobody can be sure an
+  official isn't paused, so nothing heavy happens (§11: "player law is simply off" without it). Help actions and everything NPC
+  go on. So stage 5 can land ON in the game and stays dark until the coordinator switches the relay on.
+- **Reports**: after any heavy action the target gets ONE quiet 💬 row in 📱 ("Officer <name> arrested you · 🚩 Report") for
+  24 h (`ctx.phone.add({ kind: "notice" })`); a report → the server; 3 different accounts in 7 days → that official's powers
+  over PLAYERS pause 3 real days (NPC shifts go on). A report never pauses anyone's own play.
+- **The DA / a judge versus a player** (slice 3): only when her setting allows that official, only for the charges already on
+  her sheet, only through law's own court (`law/court.js › DEFENSE_HOOKS`, the hook careers already uses): before the hearing
+  her cell offers "a player at the DA's table / on the bench tonight" (default: the NPC); the official's device shows the case
+  and picks INSIDE the band the game computed (lenient · standard · strict) within 60 s; her own game applies it through the
+  same `deliberate()` maths. Appeal once, free, to Judge Pfeffer (the NPC rerolls the standard).
+- **Scandals** (`ci/scandal`): an official paused by reports, a bench envelope found — careers calls `ctx.power.scandal()` and
+  emits `careers:scandal { kind, role, town }` for the shared engine to pick up. No second copy.
+
+### 19.3 Stage 6 — the family + turf, as it fits now
+- **Rising in the family (NPC play, works alone, offline)** — on top of the ranks that exist: **THE BLOCKS.** Midwood's streets
+  are cut into a handful of named blocks (data, placed from the town's own spots); each "belongs" to the Shpilkis family, to
+  the rival **Farfel crew** (Lakewood's cartoon outfit, mustard tracksuits) or to nobody. A Soldier is handed a block to MIND:
+  its shops are offered "insurance" by a PERSON at the door — the shopkeeper's react facts decide (pays · argues · calls the
+  cops). A Capo calls SIT-DOWNS (picked lines at the back table of Shpilkis Appetizing; Aunt Frumie knits) to take a block from
+  the Farfels without a fight — a cartoon: who brought the better kugel, who blinks first. The Don names her family
+  (`accounts/rules.js › checkText`) and holds the books. **Every coin is a gamble** (rule 5 › Corruption may pay): a block's
+  heat grows with every take (the Bureau of Beeps' van on the block; one day the shopkeeper wears a wire), and the Bureau's
+  case adds up across blocks: enough and it's **RACKETEERING — already a federal charge** (`fedprison/data.js › FEDERAL`
+  matches "RACKETEERING (CARTOON)") → law's court → Shlufy Pines.
+- **Real things she owns** (offers + consequences, never another player's loss): her vending machines on a block (`ctx.route`):
+  whoever owns the block offers to "look after" them for a cut of each collection; say no and now and then the crew jams one
+  (`ctx.route.thieves.rob(id, share)` — the route's own thief path). Her lunch cart's corner (`route/cart.js › pitchPos`) and her
+  player shop (`ctx.playershops.mine()`) get the same visit. A member of the family that owns the block is left alone.
+- **Turf between players (slice 5, opt-in)**: a Don player may make a FRIEND a member (both say yes, in a 🎉 group); membership
+  is a mutual record in both saves ⚑ (no server table — the brief's "prefer client-only"; the family's name is filtered by
+  `checkText` and shown only to friends). Two families' Dons may both switch on **Turf**: cartoon rivalry only — a block's
+  colour on the wall, a sit-down (picked lines), "borrowing" the other family's herring van in a road event. A block that flips
+  gives STANDING (service points in the family) — never coins, never anything from the other player's wallet or things, never
+  at homes, never to a player outside a turf-on family, never in Dina's mode / Israel / Shabbos.
+- **Cartoon lines (hard)**: no guns in her hands, nobody shot, no gore; threats are comedy ("It'd be a shame if something
+  happened to this… rugelach"); no child at any crime; nothing holy anywhere (no shul or seforim store on a block's list).
+
+### 19.4 The hooks, by feature (⚠ = an ask of another branch)
+| feature | the hook |
+|---|---|
+| law | `ctx.law.wanted` (★ the game gave) + its warrant file; `ctx.law.arrest(charges, { onFoot })` on HER device; `ctx.law.addCharge` (RACKETEERING exists); court's `DEFENSE_HOOKS` (the player bench / DA, the appeal) |
+| fedprison | read only: `ctx.fedprison.isFederal(c)` (RACKETEERING is), `.serving`, `.term`, `.contacts()`, its `fedprison:sentence` / `fedprison:release` events. ⚠ **ask of `ci/fedprison`**: (1) the `fedprison:sentence` event to carry the charges (so the family knows a soldier is inside and holds her rank); (2) a visiting-room row hook, e.g. `ctx.fedprison.addVisit(def)`, so Aunt Frumie can visit (herring, the family's word). No edit of fedprison's files. |
+| underworld | her "name on the street" (`pickpocket.js › streetName`): careers adds ONE public getter `ctx.underworld.streetName()` (a line) — a big name makes a block's shopkeepers pay sooner and the Farfels keep away |
+| robbery / heist / partners / crime | `ctx.careers.family.turf / tribute / noticed` (exist) answer per BLOCK and per crew; robbery's family file keeps calling the same API |
+| route | `ctx.route.thieves.targets() / rob(id, share)` (a crew jams a machine she didn't protect), `route:collect` (the cut on a protected machine) |
+| playershops | `ctx.playershops.mine()` / `fronts()` — which block her shop stands on |
+| trade | the broker who "knows a guy": a member hears of a quieter green lane — named for later (`ctx.trade` read only) |
+| finance / wallst | `finance/crook.js` already asks `ctx.careers.family.member()` — unchanged |
+| highlife | the co-op board minds dirty money: a Don's envelopes as "where's this from" money — through `ctx.highlife` if it exposes it, else later |
+| power / react / purpose | `ctx.power.scandal()` + `careers:scandal`; react facts decide the shopkeepers; status stays power's rung + react |
+| scandal (`ci/scandal`) | emits only: `careers:scandal { kind: "family" \| "badArrest" \| "bench", role, town }` + `ctx.power.scandal()` |
+| phone | `ctx.phone.add({ kind: "notice" })` (a report row, a sit-down called) · `{ kind: "owned" }` (her blocks) |
+| settings | one `addMenuItem("settings", { id: "playerlaw" })` row beside multiplayer's "online" |
+| server | `server/civic.mjs`: `/civic/plaw` (paused read) + `/civic/report` widened to any official; `WORLD.plaw` kill switch |
+
+### 19.5 Slices (each lands on main when green)
+1. this addendum · 2. stage 5 client: the setting, the ⚖️ mark, the rules as code + a rules test, a player cop's arrest of a
+consenting wanted player (two clients) · 3. the DA / judge versus a player + reports pausing powers + the server (READY TO
+DEPLOY) · 4. the blocks + rising in the family alone, with `family-sim.mjs` · 5. friends in the family + opt-in turf (two
+clients) · 6. what is left.
+
+### 19.6 Log + hand-over (2026-12-21, part 4)
+**Landed:** slice 2 (⚖️ Player law's client + the relay's `/civic/plaw/*`) and slice 4 (🕴️ the blocks, alone) — see the
+careers entry in `3d/FEATURES.md` and ARCHITECTURE › Careers › "⚖️ Player law (stage 5) + 🕴️ the blocks (stage 6)".
+Pictures `3d/docs/qa/careersplaw-{mark,chip}-*`, `3d/docs/qa/careersturf-{map,door}-*`. Sim: `node scripts/family-sim.mjs`
+(a year: greedy −9.6 / min, patient +3…+6.5 / min, one block +5.8…+9.5 / min, an honest round 20–31 / min; gross a cycle
+by blocks minded 44 · 84 · 121 · 155 · 187 · 216). **The relay part is written + tested, NOT deployed**: `WORLD.plaw: 0`;
+until the coordinator deploys and switches it on, nobody sees the ⚙️ row and nothing heavy can happen.
+
+**Left — slice 3 (the DA / a judge versus a player):** the relay already takes `kind: "prosecute" | "judge"` (`PLAW_KINDS`)
+and `plaw.targetWhy` / `canAct` already decide them. To build: (1) in `pvp.js`, a DA / a judge ON SHIFT in the same
+courthouse as a booked player whose setting allows them gets a ✋ / 💬 "the docket" row (her ask rides the same `x.pl.a` /
+`pla` wire with the aid); (2) on HER device, before her hearing, the cell asks once: "a player at the DA's table / on the
+bench tonight?" (default the NPC; the judge ONLY if she picks a player judge — plan §8.4); (3) the official's device shows
+the case (her charges only) and picks lenient · standard · strict within 60 s → the reply; (4) her game turns that pick into
+the court through law's `court.js › DEFENSE_HOOKS` (an option whose `outcomes` are the band's — never better or worse than
+the band law computes for that sheet); (5) "Appeal to Judge Pfeffer" once, free, after a player judge's verdict (law's NPC
+re-roll — a second hook, or ask `features/law` for a `court.appeal()`); (6) a bench envelope found = `careers:scandal
+{ kind: "bench" }`. Test: a third two-page test like `careersplaw` (the cop books her, the DA argues, her court applies it).
+**Left — slice 5 (friends in the family + opt-in turf):** client-only on the party wire: a Don player's "🤝 Make her family"
+on a friend in her group → both say yes → each save keeps `turf.fam = { don: fid, name }` / `turf.members: [fid…]` (≤ 6);
+a family's name (picked, never typed) shows only to friends. TURF (both Dons switch it on, in a group): a block's colour on
+the easel map + a small painted tag on a wall at the block (local, seeded by the group), a sit-down between the two players
+(picked lines, each on their own device; the result is STANDING — family SP — never coins), "borrowing" the other family's
+herring van in a road event. Never at homes, never to a player outside a turf-on family, never in Dina's mode / Israel /
+Shabbos, no coins or items between players. Test: two pages (two Dons) like `careersplaw`.
+**Also left:** the store note's lines for Player law + turf (sent to the coordinator — `store/RESUBMIT_18PLUS.md` is the
+coordinator's), the What's New note for Player law (when the relay's switch goes on: "⚖️ Player law — let player cops arrest
+you, only for what the game saw. Off unless you turn it on."), fedprison's two hooks (asked of `ci/fedprison`, §19.4).
 
 ## What's New notes (ready, one per stage)
 - Stage 1: `{ id: "careers1", kind: "big", title: "Get a job", where: "The precinct · the hospital", text: "Join the force or the night shift at the ER. Ranks, a uniform and real calls." }`

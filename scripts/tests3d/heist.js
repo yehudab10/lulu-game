@@ -156,7 +156,8 @@ module.exports = {
       const after = await coins();
       const paid = await evs(`/heist:job.*"escaped"/`);
       t.check("a clean escape PAYS (heist:job escaped)", paid.length === 1 && after > before, `${before} → ${after} · ${paid[0] || ""}`);
-      t.check("…a sane take (≈ 1.2–2× Uncle Moishe's getaway job)", after - before >= 300 && after - before <= 800, String(after - before));
+      t.check("…a real score (ci/crimepay: ~2–4 honest hours of ~950, once)", after - before >= 1700 && after - before <= 3800, String(after - before));
+      t.check("…and the take is ON FILE with the warrant (the court takes it back if she's booked for it)", await t.L(`import("./js/features/heist/job.js").then(m => m.S.onFile)`) === after - before);
       t.check("…and the warrant goes on file", await g(`ctx.law.warrants.some(w => /BANK HEIST/.test(w))`));
       t.check("one heist a run: the vault won't take another plan", await g(`!ctx.heist.planHeist("lakewood", "classic")`));
       t.check("…and a cooldown is stored", await g(`ctx.heist.cooldownLeft() > 0`));
@@ -228,11 +229,8 @@ module.exports = {
       // walking round town: the scheduler starts one at a door NEAR her (a car needs it 35 m+ away), at most footMax a run
       await g(`(() => { const sp = ctx.town.spot("bank"), F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 4 + sp.ux * 16, 0.05, sp.z + sp.nz * 4 + sp.uz * 16); F.phase = "walk"; return true; })()`);
       await t.frames(3);
-      t.check("walking: a third robbery in a run is never started (capped)", await g(`(() => { const R = ${HD}.R; R.footN = ctx.heist.tune.robbery.footMax; const r = ${HD}.schedRobbery(); R.footN = 0; return r === false && !ctx.heist.robbery; })()`));
-      // …and a REAL day: a new run (↺ Restart) zeroes footN, so the day's count (saved) caps it too (ci/sweep-logic)
-      t.check("walking: past today's cap (a new run) no robbery is started either", await t.L(`import("./js/core/save.js").then(m => { const ctx = __lulu3d.ctx, f = m.save3d.f.heistFoot, R = ${HD}.R, d = new Date(), o = { d: f.d, n: f.n };
-        f.d = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); f.n = ctx.heist.tune.robbery.footDay; R.footN = 0;
-        const r = ${HD}.schedRobbery(); f.d = o.d; f.n = o.n; return r === false && !ctx.heist.robbery; })`));
+      // (ci/limits: no run / day wall — the robbers keep robbing; past footDay a day the reward thins: heist/data.js › thinOf)
+      t.check("walking: no cap on robberies — past today's full foils the thank-you thins gently (0.8, 0.64 … a floor, never nothing)", await t.L(`import("./js/features/heist/data.js").then(D => D.thinOf(3, 4) === 1 && D.thinOf(4, 4) === 0.8 && Math.abs(D.thinOf(5, 4) - 0.64) < 1e-9 && D.thinOf(99, 4) > 0)`));
       t.check("walking near the bank, the scheduler stages a robbery there", await g(`${HD}.schedRobbery() === true && ctx.heist.robbery.where === "town" && ${HD}.R.footN === 1`));
       if (!await t.until(`__lulu3d.ctx.heist.robbery && __lulu3d.ctx.heist.robbery.phase === "run"`, "a robber runs out (on foot)", 20000)) return;
       t.check("…staged for her on foot at the bank", await g(`ctx.heist.robbery.foot === true && ctx.heist.robbery.spotName === "bank"`));
@@ -271,6 +269,7 @@ module.exports = {
       t.check("the arrest carries the heist charge", (await evs(`/law:arrest.*BANK HEIST/`)).length >= 1);
       const CELL = `__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`;
       await talk(CELL, "booking → the cell", null, 500);
+      t.check("⚖️ booked with the heist on the sheet: the take on file goes back + the court's fine (ci/crimepay)", await t.L(`import("./js/features/heist/job.js").then(m => m.S.onFile)`) === 0);
       // (a FINE, whatever she pleads: a jail verdict serves time in the cell and walks her out on foot — this step then
       //  waited its whole timeout for a drive that never came)
       await g(`(${LD}.FORCE.quietCourt = true, ${LD}.FORCE.guest = "abba", ${LD}.FORCE.verdict = "fine", document.querySelector("#lawCourtBtn").click())`);

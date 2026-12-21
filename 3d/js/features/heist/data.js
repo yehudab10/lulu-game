@@ -4,13 +4,14 @@
 // blaster or a baguette; nobody is ever shot or hurt beyond the game's usual knock-down / heart
 // rules; the cops bring a stun net and a spike strip. Family comedy, 12+.
 
+import { thin } from "../earn/data.js";
 export const ID = "heist";
 
 // ── the coin economy (for scale) ──────────────────────────────────────────
 // Cars in the shop: 150 · 300 · 450 · 600 · 900 · 1500 (Golden Lux) · 2500 (Black Ninja).
 // Side jobs: a cab fare 26–40 (+ tips), Uncle Moishe's getaway 230–300 + 25/★, a chop-shop car 90–180.
 // Bail / fines: the bounty is 13 × the charges' weight (cap 400); the precinct fines window 50 + 40 a charge.
-// So: foiling a robbery ≈ a good cab fare (the easy on-foot tackle: at most TUNE.robbery.footMax a run); a clean cartoon heist ≈ 1.2–2× the getaway job (the risk is a
+// So: foiling a robbery ≈ a good cab fare (the easy on-foot tackle: past TUNE.robbery.footDay a day it thins — ci/limits); a clean cartoon heist ≈ 1.2–2× the getaway job (the risk is a
 // real 3–4★ chase, an arrest + a conviction, and a warrant that follows her), at most ONE a run and one
 // every HEIST.cooldownMin minutes — 3–6 clean heists for the Ninja, not one. A snatcher never takes more
 // than SNATCH.capFrac of the wallet, capped at SNATCH.cap coins, and catching him refunds it all + a bonus.
@@ -19,11 +20,23 @@ export const PAY = {
     foilClean: 20,           // …without losing a heart doing it
     tackle: 35,              // …on foot: a flying tackle before he reaches the car (on top of foil)
     snatchBonus: 15,         // caught the moped snatcher: the coins back + this
-    snatchBonusDay: 3,       // …that bonus at most this many times a REAL day
+    snatchBonusDay: 3,       // …that bonus in full this many times a REAL day; past it × thinOf (ci/limits — "you again? the cops know you by name")
     carBonus: 20,            // yanked the car thief out of her car: + this
 };
+/** (ci/limits, golden rule 14 › No hard limits either — was: walking robberies 2 a run / 4 a day, then none; the snatcher's
+ *  bonus 3 a day, then 0; a stranger's public catches 3 a day, then 0.) The world keeps going: the robbers still rob, and
+ *  past the day's full ones the thank-you thins (the block has passed the hat all day) — each keeps 0.8 of the last (earn's
+ *  gentle slope, down to a floor, never nothing — golden rule 14 › More never makes less). `n` = how many were paid today
+ *  before this one (0-based), `free` = the full ones (limitsrules). */
+export const thinOf = (n, free) => thin(n, free);
+export const THIN_LINE = ["The shopkeeper: \"YOU again? We passed the hat — it's a small hat today.\"", "\"Hero of the block AGAIN? The block's run out of thank-you money. Here's what's left.\"", "The cop, writing it up: \"Lulu. Of course. The reward fund's thin today, kid.\""];
+/** THE BAR (ci/crimepay): earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps it within 10 %),
+ *  and what a bust's time costs her in those coins (the arrest + court's scene; a federal charge's camp — features/fedprison). */
+export const BAR = { hour: 950, arrest: 0.05, camp: 0.7 };
 export const HEIST = {
-    base: { lakewood: 360, midwood: 420 },   // the take before the plan's multiplier and lost bags
+    // the take before the plan's multiplier and lost bags — CLEAN coins, a real score ONCE: ~2–4 honest hours (ci/crimepay;
+    // was 360 / 420 when "an honest hour" was guessed at ~200). Rare by the world: one bank a run, the cooldown, the bank remembers.
+    base: { lakewood: 2400, midwood: 2700 },
     bags: 3,                 // money bags in the back seat; a hard crash bounces one out
     bagLost: 0.2,            // each lost bag costs this much of the take
     bagImpact: 9,            // m/s: a crash at least this hard loses a bag (max 2 lost)
@@ -32,7 +45,17 @@ export const HEIST = {
     arriveR: 15,             // m from the bank's door: pull up out front…
     arriveV: 5,              // …slower than this (m/s)
     warrant: "BANK HEIST (WITH A BANANA)",
+    // ⚖️ THE COURT (ci/crimepay — a bust hurts in proportion to the take): booked with BANK HEIST on the sheet → every clean
+    // take still ON FILE (since she was last booked for it) goes back × restitution + the court's fine, from her wallet as
+    // far as it goes (never into debt; job.js › clawback). A clean getaway is hers only until that warrant comes up.
+    restitution: 1,
+    fine: 1000,
 };
+/** 🚓 THE CHASE, priced (ci/crimepay — the smallest honest sim of the getaway, heist/rules.js › simulate): the chance a getaway
+ *  ends in a bust by the plan's ★ (law's own escalation: faster cruisers, longer searches, reinforcements every 6 s — more
+ *  stars, worse odds), the chance a hard crash bounces a bag out, and the chance she is booked again some later day while
+ *  the warrant's on file (a pull-over, another job: the court then takes the take back). Estimates for a decent driver. */
+export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.25 };
 /** The getaway plans (picked after casing the bank). stars = the chase's heat at the door. */
 export const PLANS = [
     { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
@@ -48,8 +71,8 @@ export const TUNE = {
         townR: [35, 170],    // m: a town's bank / shop has to be this far from her to stage one
         footR: [8, 30],      // …walking: the door has to be this close (she runs 7.6 m/s)
         footFumble: 4,       // s the robber fights his money bag in the doorway when she's on foot (her window)
-        footMax: 2,          // robberies started while she's WALKING, a run (the tackle is the easy foil: capped)
-        footDay: 4,          // …and a REAL day (saved: ↺ Restart / a reload start a new run)
+        footMax: 2,          // (unused since ci/limits — the run cap is gone; footDay below thins the reward instead)
+        footDay: 4,          // walking foils a REAL day at full reward (saved); past it each pays × thinOf — the block's hat is passed out
         footRunV: 3.8,       // m/s he lugs it to the car then (4.6 when she's driving: no tackle to be had)
         storeAhead: 720,     // m: the highway's mini-mart goes up this far ahead (before its chunk is built)
         trigger: 95,         // m from the store / bank when the robber bursts out
@@ -64,6 +87,8 @@ export const TUNE = {
         first: [80, 140], every: [150, 260],
         still: 2.4,          // s stopped (a stop sign, a jam, the rest-area lot, parked) before a moped creeps up
         warn: 1.7,           // s to react: HONK / drive off / (on foot) ✋ clutch the purse
+        warnFoot: 2.4,       // …on foot (ci/thieves): the reaction row's window — a thumb's (the pickpocket's is the same)
+        shomrim: 8,          // s after her 📞 until the Shomrim stop the moped at a light (every coin back, no bonus)
         capFrac: 0.12,       // never more than this share of the wallet…
         cap: 45,             // …and never more than this many coins
         minWallet: 15,       // a wallet this thin isn't worth his time
@@ -137,6 +162,11 @@ export const SNATCH = {
     caught: ["OW! My moped! My dignity!", "OK OK, take it back!", "Worst. Snatch. Ever."],
     lulu: ["GIVE THAT BACK!", "That's my GAS money!", "Oh you did NOT."],
     lost: (n) => `<b>🛵 He got away with ${n} 💰</b><small>(a cheap lesson — Ima will say she told you so)</small>`,
+    rowWarn: "🛵 A moped's creeping up!",
+    rowFlee: n => `🛵 He took ${n} 💰!`,
+    call: ["Shomrim! A moped just grabbed my coins!", "SHOMRIM! Teal moped! Going THAT way!"],
+    dispatch: ["📞 \"Shomrim. A moped? We've got a guy at every light. Give us a minute.\"", "📞 \"Moped, got it. Moishe's on a bike. A FAST bike. A minute.\""],
+    shomrimBack: n => `<b>🔦 The Shomrim stopped him at the light: +${n} 💰 back</b><small>every coin — "he was going 9 miles an hour"</small>`,
 };
 export const THEFT = {
     warn: "<b>🚨 SOMEONE'S AT YOUR CAR!</b><small>run back to it — quick!</small>",
@@ -162,8 +192,9 @@ export const JOB = {
     nah: "😇 Nah — I'm a good girl",
     nahLine: ["Good. Ima would DIE.", "Just here for the lollipop. Honest."],
     onBanner: "<b>💰 THE JOB IS ON</b><small>get in a car and pull up out front of the bank</small>",
-    cooldown: m => `The vault's timer says: come back in ${m} min. (one heist at a time, Lulu)`,
-    oneRun: "One heist a run, Lulu. Bubbe's heart can't take two.",
+    // (ci/limits — SAY IT: a person says why, not a rule) the vault's real time lock, said by the bank's manager; the run's one job, said by Bubbe
+    cooldown: m => `📱 Velvel: "The manager just set the vault's TIME LOCK after the last one — it won't open for anybody for ${m} min. Not even him."`,
+    oneRun: "📱 Bubbe: \"ONE bank a run, Lulu! Every cop in the county is at a bank door right now. My heart can't take two. Lie low.\"",
     cut: [
         ["LULU", "This is a stick-up… of RUGELACH! Everybody stay calm and nobody touch the babka!"],
         ["TELLER", "Sweetie, the rugelach is for the CUSTOMERS. …fine, take the bags. Take a lollipop too."],
@@ -173,6 +204,7 @@ export const JOB = {
     go: "<b>🚨 GO GO GO!</b><small>lose the cops: break their line of sight, hide, take an exit, change your look</small>",
     paid: (n, stars) => `<b>😎 CLEAN GETAWAY! +${n} 💰</b><small>${stars}★ shaken · the warrant's on file now — lie low</small>`,
     busted: "<b>🚔 BUSTED WITH THE BAGS</b><small>the rugelach is evidence now</small>",
+    claw: n => `⚖️ The bank wants its money back: −${n} 💰 (the heist on file + the court's fine)`,
     failed: "<b>💸 The job's off</b><small>the bags went back to the bank</small>",
     lulu: ["Is this what Bubbe meant by 'make a withdrawal'?", "Act natural. ACT NATURAL.", "I am SO grounded."],
 };

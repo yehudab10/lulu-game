@@ -38,8 +38,11 @@ const _v = new THREE.Vector3();
 
 /** Pin a speech bubble above `anchor` (a person's obj or a Vector3) for `secs`. One per anchor.
  *  opts.own: it answers a ✋ choice she just made (always shown — use it for that only, never for flavour). */
+/** Quiet moments (ci/kotel: at the Wall): fn(anchor) → true = no bubble over that anchor now (foot's hushSay). */
+export const HUSH = [];
 export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = false } = {}) {
     if (!anchor || !text) return null;
+    if (HUSH.length && HUSH.some(f => { try { return f(anchor); } catch (e) { return false; } })) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
     // (own: the answer to a choice SHE just made at a ✋ — never rationed, whatever was said a moment ago; it still takes the turn)
@@ -82,6 +85,8 @@ let clock = 0;
 function now() { return clock; }
 function kill(i) { live[i].el.remove(); live.splice(i, 1); }
 
+/** Take down what is over one anchor now (a quiet moment starting). */
+export function clearFor(anchor) { for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor) kill(i); }
 export function clearBubbles() { while (live.length) kill(live.length - 1); }
 export function showBubbles(on) { root.classList.toggle("hidden", !on); }
 

@@ -4,7 +4,7 @@ import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { addCoins } from "../../core/driving.js";
-import { FIRST_JOB } from "./data.js";
+import { FIRST_JOB, thin } from "./data.js";
 
 export const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 export const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -19,6 +19,11 @@ export const busy = () => !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) |
 /** pay[0] … pay[1]: the top within `quick` seconds, the bottom from `slow` on. */
 export const payBy = (pay, secs, quick, slow) => Math.round(pay[1] - (pay[1] - pay[0]) * Math.max(0, Math.min(1, (secs - quick) / Math.max(1, slow - quick))));
 export const dist = m => (m > 300 ? `${(m / 1609).toFixed(1)} mi` : m > 25 ? `${Math.round(m)} m` : "here!");
+
+/** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either; ci/limits): a job past the day's `free` full-pay ones still
+ *  happens and still pays — each one past keeps THIN of the last (a gentle slope) down to a floor, never nothing (golden rule
+ *  14 › More never makes less; golden rule 5 by economics: the floor pays no better than an honest hour). */
+export { THIN, thin, slope, SLOPE } from "./data.js";
 
 /** One objective chip: c = { el, text } kept by the caller. html null → removed. */
 export function chip(c, id, emoji, html) {

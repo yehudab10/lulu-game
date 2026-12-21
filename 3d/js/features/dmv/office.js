@@ -19,7 +19,7 @@ import * as LC from "./licence.js";
 
 const { S } = LC;
 /** Tests: force.tick (s per number), force.quiz (true = every answer right · false = wrong) */
-export const OF = { force: {} };
+export const OF = { force: {}, cut: (rt, o) => cutLine(rt, o), klass: (rt, o) => klass(rt, o) };      // (cut / klass: tests reach them directly)
 const pad = n => String(n).padStart(3, "0");
 
 export const OFFICE_DEF = defineInterior({
@@ -176,8 +176,12 @@ function offers(rt) {
 }
 async function windowOne(rt) {
     const V = rt.data.V, who = rt.byId.clerk, o = { emoji: L.clerk.emoji, person: who, color: L.clerk.color };
-    // (the one real block, said in one plain line: no number called yet)
-    if (!V.called) return rt.say(L.clerk.name, V.mine ? L.notYet(V.mine, V.now) : L.noNumber, o);
+    // (no number called yet: she says so in one plain line — and ci/freedom (golden rule 14): she may try to CUT the line)
+    if (!V.called) {
+        const k = await rt.choose(L.clerk.name, V.mine ? L.notYet(V.mine, V.now) : L.noNumber, [L.cut.wait, L.cut.try], o);
+        if (rt.disposed || k !== 1) return;
+        if (!(await cutLine(rt, o))) return;
+    }
     for (let round = 0; round < 6; round++) {
         const list = offers(rt);
         const i = await rt.choose(L.clerk.name, round ? L.clerkAgain : L.clerkAsk, list.map(x => x.label).concat([round ? L.opt.bye : L.opt.chat]), o);
@@ -188,6 +192,24 @@ async function windowOne(rt) {
     }
     // (served: the next one in the line gets the window — take a new number for more)
     V.called = false; V.mine = 0; drawScreen(V);
+}
+/** ci/freedom: she cuts to the window. The regulars shout either way (a mark: wild); Mrs. Glick decides — the same answer for
+ *  the same number (a hash, no re-rolling): "ONE question. ONE." (served now) or "Back of the line." (a later number). → served? */
+async function cutLine(rt, o) {
+    const V = rt.data.V;
+    const reg = rt.byId.wait0 || rt.byId.wait1;
+    if (reg) { rt.bubble(pick(L.cut.shout), reg.p.obj, 2.6, { own: true }); if (reg.p.act) reg.p.act("point"); }
+    try { if (ctx.react && ctx.react.did) ctx.react.did("cutline", { wild: 1 }, [], "street"); } catch (e) { /* no react */ }
+    LC.stat("cuts");
+    await rt.wait(0.9);
+    if (rt.disposed) return false;
+    const key = (V.mine || V.now) + ":" + (V.cuts = (V.cuts | 0) + 1);
+    const yes = OF.force.cut != null ? !!OF.force.cut : (((key.length * 7919 + (V.mine | 0) * 31 + (V.cuts | 0) * 17) % 100) / 100) < TUNE.cutOk;
+    LC.note("cut", { ok: yes });
+    if (yes) { await rt.say(L.clerk.name, pick(L.cut.ok), o); V.called = true; V.mine = V.now; drawScreen(V); return true; }
+    V.mine = Math.max(V.mine | 0, V.now) + TUNE.cutBack; V.called = false; drawScreen(V);
+    await rt.say(L.clerk.name, L.cut.no(V.mine), o);
+    return false;
 }
 async function payFee(rt, o) {
     const s = S.susp; if (!s) return rt.say(L.clerk.name, L.notSuspended, o);
@@ -233,10 +255,25 @@ async function pointsTalk(rt, o) { await rt.say(L.clerk.name, L.points(LC.points
 async function klass(rt, o) {
     if (LC.points() <= 0) return rt.say(L.clerk.name, L.klassNone, o);
     const d = LC.classIn();
-    if (d > 0) return rt.say(L.clerk.name, L.klassSoon(d), o);
+    if (d > 0) return certificate(rt, o, d);
     for (const [who, line] of L.klass) { await rt.say(who, line, { emoji: who === "Lulu" ? "🎀" : "🎬", color: "#37474F" }); if (rt.disposed) return; }
     const n = LC.takeClass();
     await rt.say(L.clerk.name, L.klassDone(n), o);
+}
+/** ci/freedom (golden rule 14): "come back in N days" is Mrs. Glick's line — and Mendy in the waiting row has a laminated way
+ *  round it (a price; a hearing may spot it: index.js › the court hook). The first option waits (nothing spent). */
+async function certificate(rt, o, d) {
+    const C = L.cert, holy = (() => { const x = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(x && (x.shabbos || x.yomtov)); })();
+    if (holy) return rt.say(L.clerk.name, L.klassSoon(d), o);
+    const k = await rt.choose(L.clerk.name, L.klassSoon(d), [C.ok, C.buy(TUNE.cert.fee)], o);
+    if (rt.disposed || k !== 1) return;
+    const man = rt.byId.wait0 || rt.byId.wait1, mo = { emoji: C.manEmoji, color: "#5D4037", person: man };
+    if (!(wallet.coins >= TUNE.cert.fee) || !rt.pay(TUNE.cert.fee)) return rt.say(C.man, C.broke, mo);
+    await rt.say(C.man, C.sell, mo);
+    if (rt.disposed) return;
+    const n = LC.forge();
+    try { if (ctx.react && ctx.react.did) ctx.react.did("dmvCert", { crooked: 1 }, [], ""); } catch (e) { /* no react */ }
+    await rt.say(L.clerk.name, n ? C.done(n) : C.none, o);
 }
 async function photo(rt, o) {
     if (LC.photoToday()) return rt.say(L.clerk.name, L.photoSoon, o);

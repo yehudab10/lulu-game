@@ -307,7 +307,7 @@ addPlace({
             addScore(150, "lookout");
             H.toast("🌄 What a view! +150", "gold");
             emit("stat", { id: "lookouts", n: 1 });
-            if (!saved.photoTip && ctx.play) { saved.photoTip = true; saveSoon(); H.toast(`📸 Tip: pause → Photo mode for a postcard`, ""); }
+            if (!saved.photoTip && ctx.play) { saved.photoTip = true; saveSoon(); H.toast(`📸 Tip: 📱 → Camera for a postcard`, ""); }
         } },
     ],
 });

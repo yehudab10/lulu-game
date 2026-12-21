@@ -569,6 +569,10 @@ function badNow() {
 function edge(x, z, foot, hint) {
     if (townOn()) {
         toLocal(x, z, _l);
+        // (a town's named places are ground too — ci/kotel: Jerusalem's Kotel plaza is > 120 m from the last street, and the
+        //  rescue sent a walker standing at the Wall back to Jaffa Gate)
+        const sq = ctx.town.def && ctx.town.def.squares;
+        if (sq) for (const b of sq) if (b.r ? Math.hypot(_l.x - b.x, _l.z - b.z) < b.r : _l.x > b.x0 && _l.x < b.x1 && _l.z > b.z0 && _l.z < b.z1) return false;
         let best = 1e18;
         for (const st of PL.APPROACH ? [...PL.STREETS, PL.APPROACH] : PL.STREETS) {
             const dx = _l.x - st.px, dz = _l.z - st.pz;

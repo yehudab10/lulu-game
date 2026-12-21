@@ -31,6 +31,8 @@ import { showAccount, pinHtml, pinRow, pinWire, showStatement } from "./ui.js";
 import * as CA from "./cards.js";
 import { CARD_LINES as CL, LOAN_LINES as LL } from "./data.js";
 import * as LO from "./loans.js";
+import * as FI_ from "./file.js";
+import { FILE } from "./data.js";
 
 // ── the switch (the abroad/region.js way) ────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -178,6 +180,7 @@ async function teller(rt, chat) {
     else if (owe > 0) ops.push([CL.payBill(CA.fmt(owe)), "bill"]);
     ops.push([CL.apply, "apply"]);
     if (sec && sec.bal === 0) ops.push([CL.securedClose, "close"]);
+    if (FI_.loanRow()) ops.push([FILE.lines.row, "cosign"]);       // (ci/freedom: a loan's score — a cosigner, file.js)
     ops.push([LINES.scoreAsk, "score"], [LINES.chat, "chat"], [LINES.nah, "nah"]);
     const k = await chooseT(line, ops.map(o => o[0]));
     const a = k >= 0 && ops[k] ? ops[k][1] : "nah";
@@ -185,6 +188,7 @@ async function teller(rt, chat) {
     if (a === "chat") return chat(rt);
     if (a === "bill") { showStatement({}); return; }
     if (a === "apply") { await CA.offerAt("bank", { say: sayT, choose: chooseT }); return; }
+    if (a === "cosign") { await FI_.loanCosign({ say: sayT, choose: chooseT }); return; }
     if (a === "close") { if (R.closeCard(S.book, S.acct, "secured")) { if (S.book.payWith === "secured") S.book.payWith = "debit"; saveSoon(); await sayT("Closed. Your deposit's back in the account, every coin. Look at you, graduating."); } return; }
     if (a === "score") {
         const s = score();

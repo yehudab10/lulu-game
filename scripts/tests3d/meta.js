@@ -85,6 +85,8 @@ module.exports = {
     t.check("the car menorah is slim: ≤ 4 draw calls (+ ≤ 2 in the shadow pass)", parts.n <= 4 && parts.sh <= 2, JSON.stringify(parts));
     const ids3d = await t.L(`import("./js/features/meta/progress.js").then(m => m.questActiveIds())`);
     t.check("quests are the same three as the 2D game this week", JSON.stringify(ids3d) === JSON.stringify(active), ids3d.join(",") + " vs 2D " + active.join(","));
+    // 🗝️ ci/freedom (golden rule 14): no score lock in 2.0 — the quests are there from day one, rewards unchanged
+    t.check("weekly quests are open from day one (no lifetime-score lock)", await t.L(`import("./js/features/meta/progress.js").then(m => m.QUEST_UNLOCK === 0 && m.questsUnlocked())`));
     await t.shot("title");
 
     // ── scrapbook: tabs with L1/R1, badges, portraits ──

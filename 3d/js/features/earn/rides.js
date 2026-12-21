@@ -9,7 +9,7 @@ import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { TOWN_RIDE as R } from "./data.js";
-import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams, payJob } from "./common.js";
+import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams, payJob, thin } from "./common.js";
 
 const NAMES = ["Mrs. Gold", "Reb Berel", "Chaya Sara", "Mr. Kaufman", "Bubby Rose", "Yitzy", "Mrs. Blum", "Shaindy"];
 const LOOKS = [
@@ -24,7 +24,7 @@ const OUT = ["Here! Here! You're a doll.", "Perfect. Tell your mother I said hi.
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const RD = { next: 20, who: null, ride: null, c: { el: null, text: "" } };
 const L = () => dayLedger("rd");
-/** Rides left today. */
+/** Full-pay rides left today (past them people still wave — short hops, smaller tips: ci/limits). */
 export const left = () => Math.max(0, R.perDay - L().n);
 const driving = () => ctx.state === "playing" && !!ctx.car;
 
@@ -65,7 +65,7 @@ function arrive() {
     const r = RD.ride;
     RD.ride = null;
     hideBeacon("earn:rd");
-    const pay = payBy(R.pay, r.t, R.quick, R.slow), led = L();
+    const led = L(), m = thin(led.n, R.perDay), pay = Math.round(payBy(R.pay, r.t, R.quick, R.slow) * m);
     led.n++; led.coins += pay; saveSoon();
     const extra = payJob(pay, "earn:ride");
     emit("stat", { id: "earnRides", n: 1 });
@@ -97,7 +97,7 @@ hook("hud", dt => {
         if (m < R.pickup && Math.abs(c.speed) < 3) board();
         return;
     }
-    if (!ok || !driving() || busy() || !left() || (ctx.party && ctx.party.active && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns()))) return;
+    if (!ok || !driving() || busy() || (ctx.party && ctx.party.active && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns()))) return;
     if (ctx.earnShifts && ctx.earnShifts.cur) return;
     RD.next -= dt;
     if (RD.next > 0) return;

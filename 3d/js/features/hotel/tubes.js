@@ -18,6 +18,7 @@ import { dissolve } from "../../core/transition.js";
 import { pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
 import { TUBE, TUBE_LINES, MEZZ, ic } from "./data.js";
+import { liftGate, lockGate, lockLabel } from "./gates.js";
 
 const T = TUBE.tubes;
 /** The floor's height in a tube / the guest wing (null: not a tube zone). */
@@ -316,11 +317,13 @@ export function wingHots(rt, { goRoom, goPool }) {
     const D = rt.data, W = TUBE.wing, y = () => (D.inTube === "rooms");
     const stay = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
     rt.hot({ id: "wingDoor", x: W.doors[1], z: W.z0 + 0.9, r: 1.0, enabled: y,
-        label: () => { const s = stay(); return ic(s ? "key" : "door", s ? `Room ${s.room} — go in` : "A locked door"); },
-        action: r => { if (!stay()) return r.bubble(TUBE_LINES.locked, r.lulu.obj, 2.6); if (goRoom(r)) tubeOff(r); } });
+        label: () => { const s = stay(); return ic(s ? "key" : "door", s ? `Room ${s.room} — go in` : (lockLabel() || "A locked door")); },
+        // (ci/freedom: no key → Doris's line, then the ✋ tries the lock — gates.js)
+        action: r => { if (!stay()) return lockGate(r, { line: TUBE_LINES.locked, back: leaveTube }); if (goRoom(r)) tubeOff(r); } });
     rt.hot({ id: "wingLift", x: W.lift.x - 0.9, z: W.lift.z, r: 1.1, enabled: y,
-        label: () => ic("up", stay() ? "Ride up to the rooftop pool" : "The pool lift (guests)"),
-        action: r => { if (!stay()) return r.bubble(TUBE_LINES.poolGuests, r.lulu.obj, 2.6); if (goPool(r)) tubeOff(r); } });
+        label: () => ic("up", stay() ? "Ride up to the rooftop pool" : "The pool lift — Bernie checks keys"),
+        // (ci/freedom: no key → Bernie at the lift: never mind · a bluff · a tip — gates.js)
+        action: r => { if (!stay()) return liftGate(r, { goPool: rr => { const ok = goPool(rr); if (ok) tubeOff(rr); return ok; }, back: leaveTube }); if (goPool(r)) tubeOff(r); } });
     for (const [i, x] of [[0, W.doors[0]], [2, W.doors[2]]]) rt.hot({ id: "wingOther" + i, x, z: W.z0 + 0.9, r: 0.9, enabled: y, label: ic("door", "Listen at the door"),
         action: r => r.bubble(i ? "…is that a TUBA? At this hour?" : "Somebody's snoring in there. In 1962 style.", r.lulu.obj, 2.6) });
 }

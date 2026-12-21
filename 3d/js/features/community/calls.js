@@ -164,7 +164,8 @@ function police(kind) {
 }
 
 // ── the app ──────────────────────────────────────────────────────────────
-/** Contacts other features add below Ima (ctx.community.addContact): { id, icon, name, tag, color, render(el), when?() }
+/** Contacts other features add below Ima (ctx.community.addContact): { id, icon, name, tag, color, render(el), when?(), need?() }
+ *  (need: this contact waits for HER right now — a bill, an answer, a call back — and jumps to the top of the list; ci/phone)
  *  (when: shown only while it answers true — roadmap 58's Mayor's office, from a rung up). */
 export const CONTACTS = [];
 export function addContact(def) {
@@ -205,10 +206,17 @@ export function registerApp() {
             if (arg && arg.org && CM.viewArg !== arg) { CM.view = arg.org; CM.viewArg = arg; }
             const org = CM.view;
             if (!org) {
+                // (ci/phone: whoever NEEDS her comes first — a help line with a scene waiting, a contact with need() — then the
+                //  help lines, Ima, everyone else; the phone folds the long tail behind "Show all")
+                const needs = c => { try { return !!(c.need && c.need()); } catch (e) { return false; } };
+                const cts = CONTACTS.filter(c => { try { return !c.when || !!c.when(); } catch (e) { return false; } });
+                const ctRow = c => row(`data-ct="${esc(c.id)}"`, { emoji: c.icon, color: c.color || "#78909C" }, c.name, c.tag || "", needs(c) ? '<span class="lp-meta">!</span>' : "");
+                const help = HELP.slice().sort((a, b) => (sceneFor(b) ? 1 : 0) - (sceneFor(a) ? 1 : 0));
                 el.innerHTML = `<div class="lp-where">📍 <b>${esc(where())}</b></div><div class="lp-tiles">`
-                    + HELP.map(o => row(`data-org="${o}"`, ORGS[o], ORGS[o].name, ORGS[o].tag, sceneFor(o) ? '<span class="lp-meta">!</span>' : "")).join("")
+                    + cts.filter(needs).map(ctRow).join("")
+                    + help.map(o => row(`data-org="${o}"`, ORGS[o], ORGS[o].name, ORGS[o].tag, sceneFor(o) ? '<span class="lp-meta">!</span>' : "")).join("")
                     + row(`data-ima="1"`, ORGS.ima, ORGS.ima.name, ORGS.ima.tag, '<span class="lp-meta">📞</span>')
-                    + CONTACTS.filter(c => { try { return !c.when || !!c.when(); } catch (e) { return false; } }).map(c => row(`data-ct="${esc(c.id)}"`, { emoji: c.icon, color: c.color || "#78909C" }, c.name, c.tag || "")).join("")
+                    + cts.filter(c => !needs(c)).map(ctRow).join("")
                     + `</div><p class="lp-fine">Not affiliated with anyone real.</p>`;
                 el.querySelectorAll("[data-org]").forEach(b => b.addEventListener("click", () => { CM.view = b.dataset.org; api.refresh({ top: true }); }));
                 el.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { CM.view = "ct:" + b.dataset.ct; api.refresh({ top: true }); }));

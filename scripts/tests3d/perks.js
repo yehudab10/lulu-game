@@ -245,6 +245,20 @@ module.exports = {
       for (let k = 0; k < 60 && (await g(`window.__dart === null`)); k++) { await t.frames(12); if (await g(`!!${room}.mode`)) { await t.tap(0); if (!shot) { shot = true; await t.frames(4); await t.shot("bar-darts"); } } else if (await g(`ctx.dialogOpen`)) await t.tap(0); }
       const D = await g(`ctx.perks.debug.BARX.LAST.darts`);
       t.check("…three throws, a score, no coins either way", D && D.hits.length === 3 && D.pts === D.hits.reduce((a, b) => a + b, 0) && await coins() === c0, JSON.stringify(D));
+      // 📱 the same game by TAPS on the picture alone (a phone has no pad, and the ✋ button was hidden while the game ran:
+      // darts could not be played at all — the owner, 2026-12-21)
+      await closeAll();
+      await g(`(window.__dart = null, ctx.perks.debug.BARX.LAST.darts = null, ctx.perks.debug.BARX.darts(${room}).then(p => window.__dart = p), true)`);
+      let hand = null;
+      for (let k = 0; k < 60 && (await g(`window.__dart === null`)); k++) {
+        await t.frames(12);
+        if (await g(`!!${room}.mode`)) {
+          if (hand === null) hand = await g(`(() => { const b = document.getElementById("tx_intTalk"); return !!b && b.style.display !== "none"; })()`);
+          await g(`(document.getElementById("scene").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })), true)`);
+        } else if (await g(`ctx.dialogOpen`)) await t.tap(0);
+      }
+      const D2 = await g(`ctx.perks.debug.BARX.LAST.darts`);
+      t.check("📱 darts by taps on the picture alone: three throws land (and the ✋ button is up while it runs)", D2 && D2.hits.length === 3 && hand === true, JSON.stringify({ D2, hand }));
       await closeAll();
       await g(`(${room}.leave(), true)`);
       await t.until(`__lulu3d.state === "playing"`, "out of the bar", 20000);
@@ -285,7 +299,7 @@ module.exports = {
       c0 = await coins();
       await g(`(window.__ll = null, ctx.perks.debug.JFKX.layLow(${room}, ctx.airport.terminal).then(r => window.__ll = r), true)`);
       await talk(`window.__ll !== null`, "lay low again");
-      t.check("…once a real day (no second charge)", (await g(`window.__ll`)) === false && await coins() === c0);
+      t.check("…a second trip the same day is ASKED (the agent's warning) — ‹ Not today: no second charge", (await g(`window.__ll`)) === false && await coins() === c0);
       await closeAll();
       await g(`(${room}.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out of the terminal", 30000);

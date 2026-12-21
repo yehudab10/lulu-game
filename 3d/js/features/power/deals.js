@@ -24,17 +24,28 @@ export const DX = { force: null, log: [] };         // tests: force the next fat
 const list = () => (Array.isArray(S.deals) ? S.deals : (S.deals = []));
 const rungNow = () => (ctx.power && ctx.power.rung) || 0;
 
-/** The words of a deal's risk, for any label that offers one ("" when power is off). */
+/** The words of a deal's risk, for any label that offers one ("" when power is off) — what THIS envelope's odds are now. */
 export function risk(kind) {
     const D = DEALS[kind];
-    return live() && !abroad() && D ? DL.odds(D.chance) : "";
+    return live() && !abroad() && D ? DL.odds(chanceNow(kind)) : "";
+}
+/** The chance an envelope of `kind` handed over NOW comes out (rules.js › odds: a Nobody, twice in a week, a crowd of them). */
+export const chanceNow = kind => R.odds(kind, list(), now(), rungNow());
+/** Why it's riskier than usual, in a few words ("" = the usual odds). */
+function riskWhy(kind) {
+    const D = DEALS[kind], X = DEALS.risk || {}, w = [];
+    if (!D) return "";
+    if (D.rung && rungNow() < D.rung && X.nobody) w.push(DL.whyRisk.nobody);
+    if (list().some(d => d && d.kind === kind && now() - (Number(d.at) || 0) < DEALS.week) && X.again) w.push(DL.whyRisk.again);
+    if (list().filter(d => d && !d.done).length >= DEALS.max && X.crowd) w.push(DL.whyRisk.crowd);
+    return w.join(", ");
 }
 
 /** Record an envelope she handed over (its fate rolled now, stored). */
 function record(kind, d = {}) {
     const r = DX.force || { r1: Math.random(), r2: Math.random() };
     DX.force = null;
-    const f = R.fate(kind, S.played, r1(r), r2(r));
+    const f = R.fate(kind, S.played, r1(r), r2(r), chanceNow(kind));
     const rec = Object.assign({ kind, at: now(), day: S.played, out: f.out, outDay: f.outDay, done: false }, d);
     list().push(rec);
     if (list().length > 12) S.deals = list().filter(x => !x.done).concat(list().filter(x => x.done).slice(-4));
@@ -50,25 +61,27 @@ const r2 = r => (Number.isFinite(r.r2) ? r.r2 : Math.random());
 export function offers(who) {
     const out = [];
     if (!live() || abroad()) return out;
-    const blocked = holy() ? DL.shabbos : "";
-    if (who === "captain" && rungNow() >= DEALS.ticket.rung) {
+    // (roadmap 67: an official in the paper takes no envelopes — his people say so: ctx.scandal.under)
+    const uf = id => { try { return (ctx.scandal && ctx.scandal.under && ctx.scandal.under(id)) || ""; } catch (e) { return ""; } };
+    const twn = (ctx.town && ctx.town.active && ctx.town.id) || "midwood";
+    const blocked = holy() ? DL.shabbos : who === "captain" ? uf("ostrow") : who === "mayor" ? uf("mayor:" + twn) : "";
+    const riskSub = kind => { const w = riskWhy(kind); return `${risk(kind)}${w ? ` (${w})` : ""}`; };
+    if (who === "captain") {
         const tk = (() => { try { return R.loseable(ctx.cameras ? ctx.cameras.tickets() : [], DEALS.ticket.maxOwed); } catch (e) { return null; } })();
         const env = tk ? R.envelope("ticket", tk.owed) : 0;
         const why = blocked || whyNot("ticket", env, !tk && DL.ticketNone);
-        out.push({ kind: "ticket", label: DEALS.ticket.row, sub: tk ? `an envelope of ${env} for a ${tk.owed}-coin ticket · ${risk("ticket")}` : "", ok: !why, why, price: env, ask: tk ? DL.ticketAsk(tk.owed, env) : "" });
+        out.push({ kind: "ticket", label: DEALS.ticket.row, sub: tk ? `an envelope of ${env} for a ${tk.owed}-coin ticket · ${riskSub("ticket")}` : "", ok: !why, why, price: env, ask: tk ? DL.ticketAsk(tk.owed, env) : "" });
     }
-    if (who === "mayor" && rungNow() >= DEALS.variance.rung) {
+    if (who === "mayor") {
         const perm = (() => { try { return (ctx.cityhall && ctx.cityhall.permits && ctx.cityhall.permits.open()) || []; } catch (e) { return []; } })();
         const env = R.envelope("variance");
         const why = blocked || whyNot("variance", env, !perm.length && DL.varianceNone);
-        out.push({ kind: "variance", label: DEALS.variance.row, sub: `${env} to the re-election fund · ${risk("variance")}`, ok: !why, why, price: env, ask: DL.varianceAsk(env) });
+        out.push({ kind: "variance", label: DEALS.variance.row, sub: `${env} to the re-election fund · ${riskSub("variance")}`, ok: !why, why, price: env, ask: DL.varianceAsk(env) });
     }
     return out;
 }
 function whyNot(kind, env, none) {
-    const c = R.canDeal(list(), kind, now());
-    if (c === "tooMany") return DL.tooMany;
-    if (c === "weekly") return DL.weekly;
+    // (ci/freedom: "not again this week" / "too many envelopes" are no longer a lock — they're the odds on the row)
     if (none) return none;
     if (wallet.coins < env) return DL.broke(env);
     return "";
@@ -160,13 +173,14 @@ export function bind(el, rerender, said) {
 /** 📞 Captain Ostrow (a contact from rung 2): what do you need? */
 export function captainRender(el) {
     const rows = rowsHtml("captain");
-    el.innerHTML = `<div class="lp-note">🚓 <b>Captain Ostrow</b> — "Lulu. What do you need?"</div>${rows || `<p class="lp-fine">${esc(DL.ticketNone)}</p>`}<p class="lp-fine" id="pwDealSaid"></p><p class="lp-fine">Envelopes can come out in the paper. The odds are on the row.</p>`;
+    const hi = rungNow() >= DEALS.ticket.rung ? `"Lulu. What do you need?"` : `"${DL.captainNobody}"`;
+    el.innerHTML = `<div class="lp-note">🚓 <b>Captain Ostrow</b> — ${esc(hi)}</div>${rows || `<p class="lp-fine">${esc(DL.ticketNone)}</p>`}<p class="lp-fine" id="pwDealSaid"></p><p class="lp-fine">Envelopes can come out in the paper. The odds are on the row.</p>`;
     bind(el, () => captainRender(el), line => { const p = el.querySelector("#pwDealSaid"); if (p && line) p.textContent = line; });
 }
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "captain", icon: "🚓", name: "Captain Ostrow", tag: "the precinct captain", color: "#1A3A6B", render: captainRender,
-            when: () => live() && !abroad() && rungNow() >= DEALS.ticket.rung });
+            when: () => live() && !abroad() });          // (ci/freedom: anyone can call the precinct — a Nobody gets worse odds)
     } catch (e) { console.warn("[power] captain contact", e); }
 });
 

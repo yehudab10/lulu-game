@@ -20,7 +20,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
-import { chip } from "../earn/common.js";
+import { chip, thin, slope } from "../earn/common.js";
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { ORDERS, GOODS, KINDS, STOCKROOM } from "./data.js";
 import { LOOKS } from "./look.js";
@@ -146,14 +146,15 @@ export function offers() {
         const bg = bestGood(null);
         if (doors.length && bg) {
             for (const type of ["standing", "special"]) {
+                // (no wall — ci/limits: past capOf a day the orders keep coming, the margin thinner each time: pay › thin)
                 const left = capOf(type) - (L.n[type] | 0);
-                for (let k = 0; k < Math.min(2, left); k++) {
+                for (let k = 0; k < 2; k++) {
                     const dr = doors[(hash(type + k + L.d + (L.n[type] | 0)) % doors.length)];
                     if (!dr || out.some(o => o.door === dr.id)) continue;
                     const fam = FAMS[hash(dr.id) % FAMS.length], C = ORDERS[type];
                     const n = type === "standing" ? C.n : C.n[0] + (hash(dr.id + L.d) % (C.n[1] - C.n[0] + 1));
                     const mins = type === "standing" ? C.mins : C.mins[0] + (hash(dr.id + "m" + L.d) % (C.mins[1] - C.mins[0] + 1));
-                    const line = pickBy(C.lines, dr.id + L.d).replace("{fam}", "the " + plural(fam)).replace("{good}", GOODS[bg.g].name).replace("{n}", n).replace("{m}", mins);
+                    const line = pickBy(C.lines, dr.id + L.d).replace("{fam}", "the " + plural(fam)).replace("{good}", GOODS[bg.g].name).replace("{n}", n).replace("{m}", mins) + (left - k <= 0 ? " " + ORDERS.haggle : "");
                     out.push({ id: `${type}:${dr.id}`, type, emoji: type === "standing" ? "🚪" : "⏱️", title: type === "standing" ? `The ${plural(fam)}' usual` : `${n} ${GOODS[bg.g].name} for the ${plural(fam)}`, line, g: bg.g, n, town: tw, to: { x: dr.ap.x, z: dr.ap.z }, door: dr.id, mins });
                 }
             }
@@ -219,10 +220,18 @@ function pay(c, late) {
     const V = c.type === "catering" ? ORDERS.catering[c.venue] : ORDERS[c.type];
     let p = cost * V.mult * R.mult + V.fee;
     if (late) p = c.type === "special" ? p * ORDERS.special.late : cost + (p - cost) * ORDERS.late;
+    // (ci/scandal, roadmap 67: she's in the paper → people keep away a while; the margin thins, the goods' cost always comes back)
+    try { const k = ctx.scandal && ctx.scandal.shoppers ? ctx.scandal.shoppers() : 1; if (k < 1 && p > cost) p = cost + (p - cost) * Math.max(0, k); } catch (e) { /* */ }
     p = Math.round(p);
-    const room = Math.max(0, ORDERS.dayProfit - L.profit);
-    if (p - cost > room) p = cost + room;
-    L.profit += p - cost;
+    // (no wall — ci/limits + golden rule 14 › More never makes less: a standing / special order past the day's capOf has a
+    //  thinner margin, and all orders' profit past ORDERS.dayProfit keeps 0.8 a `unit` — earn's gentle slope, the thinner of
+    //  the two, never under a coin; the town's had its kugel. She always gets back what the goods cost her.)
+    const m = Math.max(0, p - cost);
+    const byCount = c.type === "standing" || c.type === "special" ? thin((L.n[c.type] | 0) - 1, capOf(c.type)) : 1;
+    const w = Math.max(L.pw | 0, L.profit | 0), F = x => slope(x, ORDERS.dayProfit, ORDERS.unit);
+    const got = m > 0 ? Math.max(1, Math.round(m * Math.min(byCount, (F(w + m) - F(w)) / m))) : 0;      // (the thinner of the two, never both)
+    L.pw = w + Math.round(m); p = cost + got;
+    L.profit += got;
     if (!late) L.repN = (L.repN | 0) + 1;
     API.S.car = API.S.car.filter(b => b.order !== c.id);
     L.cur = null;

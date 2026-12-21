@@ -19,6 +19,10 @@ const C = { next: K.firstAfter, n: 0, log: [] };
 export const RB = C;
 /** Another feature may choose what HER next ribbon cutting opens (careers' advisor): RB.pick = (town, list) → an item of list | null. Her own world only. */
 C.pick = null;
+/** careers' ELECTED mayor (stage 4): RB.mayorLook = town → { short, colors } | null — while she holds the town's office the
+ *  figure at the ribbon is her deputy (that look) and the scissors are hers (a `hers` cutting). Her own world only. */
+C.mayorLook = null;
+const mayorLook = town => { try { return C.mayorLook ? C.mayorLook(town) : null; } catch (e) { return null; } };
 function log(ev, d = {}) { C.log.push(Object.assign({ ev, t: +ctx.time.toFixed(2) }, d)); if (C.log.length > 60) C.log.shift(); }
 
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun");
@@ -83,7 +87,7 @@ export function startRibbon(at = null, opts = {}) {
     const Sx = road.point(s, sd * st.curb, {});
     const nx = Sx.x - P.x, nz = Sx.z - P.z, nl = Math.hypot(nx, nz) || 1;      // toward the street
     const R = RUN.ribbon = { world: at ? at.t0 : null, wkey: at ? at.key : null, town, what: it.what, speech: it.speech, x: P.x, z: P.z, ux, uz, nx: nx / nl, nz: nz / nl, t: 0, phase: "wait", seen: false,
-        snipped: false, held: false, group: null, halves: [], people: [], mayor: null, rm: null, cheerT: 0, hers: !!opts.hers };
+        snipped: false, held: false, group: null, halves: [], people: [], mayor: null, rm: null, cheerT: 0, hers: !!opts.hers || !!mayorLook(town) };
     const g = R.group = new THREE.Group();
     g.position.set(P.x, 0, P.z);
     g.rotation.y = Math.atan2(R.ux, R.uz) - Math.PI / 2;     // local +x along the sidewalk, +z toward the street
@@ -118,7 +122,7 @@ export function startRibbon(at = null, opts = {}) {
             R.people.push(p);
             return p;
         };
-        R.mayor = add("npcMan", T.mayor.colors, 0.4, -0.9, 1.04);
+        R.mayor = add("npcMan", (mayorLook(town) || T.mayor).colors, 0.4, -0.9, 1.04);
         // the giant scissors in his hand (two gold blades)
         const sc = new THREE.Group();
         for (const a of [0.3, -0.3]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.02), new THREE.MeshStandardMaterial({ color: "#D4AF37", metalness: 0.6, roughness: 0.3 })); b.rotation.z = a; b.position.y = 0.3; sc.add(b); }
@@ -145,7 +149,7 @@ async function help() {
     R.asking = true;
     const T = TOWNS[R.town] || TOWNS.lakewood;
     if (R.hers) {                  // (🎩 roadmap 58: the mayor's favour — he hands HER the big scissors)
-        const k = await choose(T.mayor.short, RIBBON_HELP.hersAsk, RIBBON_HELP.hersOpts, { emoji: "✂️" });
+        const k = await choose((mayorLook(R.town) || T.mayor).short, RIBBON_HELP.hersAsk, RIBBON_HELP.hersOpts, { emoji: "✂️" });
         R.asking = false;
         if (RUN.ribbon !== R) return;
         if (k === 0) { R.held = true; R.byHer = true; stat("cityhallRibbonsCut"); log("help", { how: "cut" }); snip(R); say(ctx.foot.obj, RIBBON_HELP.hersCut, 2.6); }

@@ -29,6 +29,7 @@ import * as LC from "./licence.js";
 import { OFFICE_DEF, OF } from "./office.js";
 import { cardHtml, rowOf } from "./card.js";
 import "./model.js";
+import { EVENT_HOOKS } from "../law/court.js";
 
 // ── THE SWITCH ──
 const Q = (typeof location !== "undefined" && location.search) || "";
@@ -185,5 +186,19 @@ ctx.dmv = {
     /** A road test is booked for today (features/parking: the START box starts a run for it without the unlock). */
     roadTest: () => live() && LC.testBooked(),
     stopBlocked,
-    debug: { S: LC.S, LC, DV, OF, SWITCH, TUNE, stopNow, def: OFFICE_DEF, cardHtml, rowOf },
+    debug: { S: LC.S, LC, DV, OF, SWITCH, TUNE, stopNow, def: OFFICE_DEF, cardHtml, rowOf, get CERT() { return CERT; } },
 };
+
+// ⚖️ ci/freedom: a hearing reads her licence file — a bought "certificate" may be spotted (licence.js › forge): the points go
+// back on and FORGERY waits on her file for another day (a warrant). One event a hearing (law's rule); odds: licence.js › certOdds.
+export const CERT = { force: null };
+EVENT_HOOKS.push(() => {
+    if (!SWITCH.on || !LC.forgedNow()) return null;
+    const hit = CERT.force != null ? !!CERT.force : Math.random() < LC.certOdds();
+    if (!hit) return null;
+    return { id: "dmvCert", nudge: "hurt", lines: L.cert.court, played() {
+        LC.unforge();
+        try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([L.charge]); } catch (e) { /* no law */ }
+        emit("dmv:certCaught", {});
+    } };
+});

@@ -84,12 +84,12 @@ async function body(t, guests) {
     const dh = (await coins(Hp)) - h0, dg = (await coins(A)) - g0;
     t.check(`DOUBLE DARE pays the pot split: 15 + 15 (host +${dh}, guest +${dg})`, dh === 15 && dg === 15);
   }
-  // the daily cap: 3 a day on each device
+  // no wall (ci/limits): 3 a day at the full pot, then the pot shrinks gently (earn's thin, 0.8) — the 4th pays 0.8 of the usual
   await calm(); await all(p => p.game(`(${PZ}.debug.S.dare = 3, true)`)); await all(p => p.frames(10));
   h0 = await coins(Hp);
   await warn(Hp, "HONKING AT A SHUL"); await warn(A, "HONKING AT A SHUL");
-  await all(p => p.frames(60));
-  t.check("…capped at 3 a real day (the 4th pays nothing)", (await coins(Hp)) === h0);
+  const fourth = await Hp.until(`${PZ}.debug.S.dare >= 4`, "host: the 4th DOUBLE DARE", 30000); await all(p => p.frames(20));
+  t.check(`…past 3 a real day the pot shrinks a little (the 4th: 12 of the usual 15 — never nothing; +${(await coins(Hp)) - h0})`, fourth && (await coins(Hp)) - h0 === 12);
   // a hacked friend shouting "dare!" while I did nothing: nothing for me
   h0 = await coins(Hp);
   await A.game(`(ctx.party.broadcast("pzd", "LOITERING", 0, 0), ctx.party.broadcast("pzs", "x", ${HU}), ctx.party.broadcast("pzg", "k", ${HU}), true)`);

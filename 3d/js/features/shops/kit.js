@@ -130,6 +130,8 @@ export function stockToday(place) {
     for (const f of EXTRA) { try { for (const id of f(place) || []) if (GOODS[id] && !out.includes(id)) out.push(id); } catch (e) { /* not theirs */ } }
     return out;
 }
+/** Reasons a keeper won't sell right now, from another file (lift.js: she owes him): fns (place, gd) → "" | a why. */
+export const BLOCK = [];
 /** Goods another feature puts on a place's shelf while it says so (features/buzz: Shvitz at the makolet): fns (place) → [GOODS ids]. */
 export const EXTRA = [];
 const isRare = (place, id) => !!(STOCK[place] && STOCK[place].rare === id);
@@ -160,6 +162,18 @@ export function offer(place, gd) {
     return { price, was, chip, sold: false, free, special };
 }
 const special_ = (place, ids) => special(place, ids);
+/** What a good DOES once it's hers (a boost, fireworks, a heart) — after the till (buyGood) or without it (lift.js: an
+ *  item from the garage catalogue goes through garage/buy.js › giveItem there). */
+export function applyGood(place, gd) {
+    const g = gd.def;
+    if (!g) return;
+    if (g.perk && ctx.perks && ctx.perks.give) ctx.perks.give(g.perk, { mins: g.mins, from: place });
+    if (g.missiles) giveMissiles(g.missiles);
+    if (g.heal && ctx.G) {
+        ctx.G.shopsSnack = true;
+        if (ctx.G.hearts != null && ctx.G.hearts < (ctx.G.maxHearts || 3)) heal(1);
+    }
+}
 /**
  * Buy good `gd` at `place` at today's price (two presses happened in the card). Pays through garage/buy.js (never below
  * 0; 😎 Charm still takes its bit), gives what it does, marks the special / the rare one taken, stamps the punch card.
@@ -171,19 +185,13 @@ export function buyGood(place, gd) {
     if (gd.def && gd.def.heal && full()) return { ok: false, why: "full", gd };
     // (a good with its own "not now": def.cant() → "" | a short tag — features/purpose: her suitcase is full. Nothing is charged.)
     if (gd.def && gd.def.cant) { const w = gd.def.cant(); if (w) return { ok: false, why: "cant", tag: w, gd }; }
+    // (ci/freedom: the keeper won't sell to someone who owes him for a good she pocketed — lift.js says so in his words)
+    for (const f of BLOCK) { try { const w = f(place, gd); if (w) return { ok: false, why: w, gd }; } catch (e) { /* not theirs */ } }
     let r;
     if (gd.kind === "item") r = buyItem(gd.id, { price: o.price });
     else r = buyExtra("good", gd.id, o.price);
     if (!r || !r.ok) return Object.assign({ ok: false, why: (r && r.why) || "poor" }, { gd });
-    const g = gd.def;
-    if (g) {
-        if (g.perk && ctx.perks && ctx.perks.give) ctx.perks.give(g.perk, { mins: g.mins, from: place });
-        if (g.missiles) giveMissiles(g.missiles);
-        if (g.heal && ctx.G) {
-            ctx.G.shopsSnack = true;
-            if (ctx.G.hearts != null && ctx.G.hearts < (ctx.G.maxHearts || 3)) heal(1);
-        }
-    }
+    applyGood(place, gd);
     if (o.special) took(place, "special:" + gd.id);
     if (isRare(place, gd.id)) took(place, gd.id);
     stamp(place, o.free);

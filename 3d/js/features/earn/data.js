@@ -40,14 +40,14 @@ export const FIRSTS = {
  *  DAY_CAP like every first, and at most SMALL_DAY of them a real day (so a room full of props can't eat the day's cap). */
 export const SMALL_FIRST = 12;
 export const SMALL_DAY = 60;
-/** At most this many coins of firsts (places + things together) a real day — the rest wait for another day. */
+/** (No longer a wall — ci/limits: firsts pay once EVER, the day they happen. Kept as a reference number for the ledger.) */
 export const DAY_CAP = 300;
 /** Rooms that pay through a more exact event (one shared storefront room is many shops — storefronts:enter). */
 export const SKIP_ROOMS = new Set(["storefront"]);
 
 // ── 🕐 SHIFTS (stage 2): a short paid shift at a real place in town — ✋ the HELP WANTED sign by its door (or 📱 💼 Jobs ›
 //    Shifts › Show me). A timed task; done in time → pay[0] … pay[1] (the faster, the more); late → no pay, and it
-//    doesn't use up the day's shift. At most SHIFT.perDay a real day across all places, SHIFT.perPlace at each.
+//    doesn't use up the day's shift. SHIFT.perDay a real day at full pay across all places, SHIFT.perPlace at each; then less (ci/limits).
 //    kind "doors": take something to `n` lived-in front doors in this town (a beacon at each, on foot or in the car);
 //    kind "boxes": carry `n` boxes one at a time from the truck at the kerb to the door. ──
 /** 🌅 THE FIRST JOB OF THE DAY (the owner via the coordinator, 2026-11-29: close the casual gap with levers that add
@@ -56,6 +56,26 @@ export const SKIP_ROOMS = new Set(["storefront"]);
  *  pays were raised ×1.25 the same day (same caps); tuned with scripts/tests3d/earnplay.js (casual ≈ 1.8–2× its before,
  *  a mixed hour ≤ 2.3×). */
 export const FIRST_JOB = 100;
+/** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either + › More never makes less; ci/limits): a job past the day's
+ *  `free` full-pay ones still happens and still PAYS — the boss has less work, the town has had its rides, Feldman's left
+ *  with the small boxes — each one past keeps SLOPE.keep of the last one's pay (0.8, 0.64, 0.51 …: a gentle slope, never a
+ *  halving cliff) down to SLOPE.floor of a full one, and never below it (never a job that adds nothing). The floor is sized
+ *  so that grinding it pays no better than an ordinary honest hour (golden rule 5 by economics: scripts/tests3d/earnlimits.js).
+ *  This is THE slope of the game — careers' overtime, the town's favours, crime's small kinds, safes, combos, shop orders,
+ *  partners' pots, rent… all use it (thin for a count, slope for an amount). */
+export const SLOPE = { keep: 0.8, floor: 0.03 };
+export const THIN = SLOPE.keep;
+/** The pay multiplier of the n-th (0-based) of a day when the first `free` pay in full. */
+export const thin = (n, free, floor = SLOPE.floor, keep = SLOPE.keep) => (n < free ? 1 : Math.max(floor, Math.pow(keep, n - free + 1)));
+/** The same slope on an AMOUNT: what `x` (coins of work, of cash…) pays in total when the first `full` pay in full and past
+ *  it each `unit` keeps `keep` of the last unit's worth, down to `floor` of full worth — and from there each unit pays the
+ *  floor for ever. Never decreasing (more never makes less), no cliff, no wall. */
+export function slope(x, full, unit, keep = SLOPE.keep, floor = SLOPE.floor) {
+    if (!(x > full)) return Math.max(0, x);
+    if (!(unit > 0) || !(keep < 1)) return x;
+    const o = x - full, l = Math.log(1 / keep) / unit, o2 = Math.log(1 / Math.max(1e-9, floor)) / l;
+    return full + (o <= o2 ? (1 - Math.exp(-l * o)) / l : (1 - floor) / l + floor * (o - o2));
+}
 
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
@@ -106,10 +126,10 @@ export const SHIFTS = {
 
 // ── 📦 DELIVERIES (stage 3): Mr. Feldman at a rest area's depot needs a box taken to a shop in town (any player — his
 //    shop owners' wholesale is the other half of his stand). Paid when she reaches the shop's door: pay[0] … pay[1] by
-//    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day. ──
+//    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day at full pay, then × earn THIN each (ci/limits). ──
 export const DELIVERY = { perDay: 4, pay: [100, 150], quick: 240, slow: 600, reach: 4, carReach: 8 };
 // ── 🙋 RIDES IN TOWN (stage 3): now and then someone on the pavement waves for a ride while she drives in town; pull up
-//    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day. ──
+//    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day at full pay, then × earn THIN each (ci/limits). ──
 export const TOWN_RIDE = { perDay: 6, pay: [50, 75], every: [20, 45], ahead: [45, 110], quick: 60, slow: 180, pickup: 6, drop: 8, far: [110, 400], lose: 140 };
 
 // ── stage 4: little things she runs into ──
@@ -119,7 +139,8 @@ export const LOST = { perDay: 3, pay: [50, 100], every: [30, 70], ahead: [12, 40
     things: [{ emoji: "👛", name: "wallet" }, { emoji: "🔑", name: "keys" }, { emoji: "🧤", name: "glove" }, { emoji: "📿", name: "tefillin bag" }, { emoji: "🧸", name: "teddy bear" }, { emoji: "👓", name: "glasses" }],
     thanks: ["My WALLET! I'd lose my head if it wasn't attached.", "You're an angel. A tall angel.", "Where was it?! …Don't tell my wife."] };
 /** 🔧 LEND THE CREW A HAND: a repair crew at work near her (features/repairs) → ✋ → a hand for a tip, once per job. */
-export const CREW = { perDay: 3, pay: [50, 75], r: 4,
+export const CREW = { perDay: 3, pay: [50, 75], r: 4, floor: 0.015,      // (floor: a hand takes ~20 s — its floor ≈ 1 coin, ≤ an honest hour)
+   
     lines: ["Hold this. No, the OTHER end. Thanks, kid.", "Finally, someone who listens. Here, for your trouble.", "You've got good hands. Ever think about plumbing?"] };
 /** 📸 PHOTOS FOR THE PAPER: a card in 📱 💼 Jobs — the local paper wants a photo of a place in town; snap it (📱 📸 within
  *  `r` m of it) → pay. perDay a real day; the place changes each day. */
@@ -133,4 +154,9 @@ export const FAMILY = { perDay: 2, pay: [75, 125],
  *  podium → a guest's car pulls up → ✋ take the keys → park it at the marked kerb around the block → 20 a car, perNight. */
 export const VALET = { perNight: 5, pay: 25, around: [55, 90], reach: 6, lose: 260,
     hand: ["Keys. Don't scratch it. It's leased.", "Park it gentle, sweetheart, it's older than you.", "The car's new. The marriage is new. Be careful with both."],
-    done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."] };
+    done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."],
+    // (ci/freedom: she drove the guest's car off — it's still hers to drive; the captain calls it in, the hall remembers)
+    stolen: ["Lulu. LULU. The Feldmans' car. I can SEE it on the map. I'm calling the police. Then your mother. Then the Feldmans' lawyer.",
+        "You took a GUEST'S car? From MY podium? That's it. Police. And you're done here tonight."],
+    banned: "You. After the Feldmans' car? Not tonight. Not with my podium.",
+    full: "We're covered tonight, sweetheart. Every car's parked. Come back tomorrow night — weddings never stop.", captain: "The valet captain", charge: "GRAND THEFT AUTO" };

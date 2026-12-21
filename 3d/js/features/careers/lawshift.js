@@ -15,9 +15,11 @@ import { say as dlgSay, choose as dlgChoose } from "../../core/dialog.js";
 import { ui } from "../../core/uisfx.js";
 import LAWYER from "./roles/lawyer.js";
 import * as R from "./rules.js";
-import { S, K, live, endShift, pushResult, INDOOR, sideOf } from "./engine.js";
+import { S, K, live, endShift, pushResult, INDOOR, sideOf, EXAMS, now } from "./engine.js";
+import { current } from "../interiors/engine.js";
+import { exam as pickedExam, deskDebug } from "./desks.js";
 
-const ID = "lawyer", CASE_ID = "careers_law";
+const ID = "lawyer", CASE_ID = "careers_law", BAR_ID = "careers_bar";
 export const LW = { active: false, last: null, pending: false, force: {}, side: "", stats: { hearings: 0, words: 0, objections: 0 } };
 const MODEL = { woman: "npcWoman", man: "npcMan", kid: "npcKid" };
 const PTS = { well: 2, okay: 1, bad: 0 };
@@ -75,7 +77,7 @@ const WORD = { well: "DISMISSED!", okay: "FINED!", bad: "GUILTY!" };
 const DA_WORD = { well: "GUILTY!", okay: "WARNED!", bad: "DISMISSED!" };
 
 /** One of her cases as a Courtroom-2B case (courts.js › addCase). */
-function caseDef(call, town, dice, onDone, side = "") {
+function caseDef(call, town, dice, onDone, side = "", ex = null) {
     const da = side === "da", DL = LAWYER.sides.da.L;
     const L = LAWYER.L, st = call.stage || {}, W = call.witness, qs = [];
     let view = null;                                   // (the shot the case holds whoever speaks: the verdict's)
@@ -108,7 +110,7 @@ function caseDef(call, town, dice, onDone, side = "") {
             H.speaker = "lulu";
             await dlgSay("LULU", o.t.replace(/^\S+\s/, ""), Object.assign({ auto: 0 }, LU(H)));
         }
-        if (gone()) return;
+        if (gone() || !o.say) return;          // (the bar exam's "Nothing, Your Honor": the witness just goes on)
         // (who answers: the judge, the witness, the client / defendant — or nobody: the room, a line of what happens)
         const who = o.by || (kind === "close" ? "client" : "judge");
         if (who === "room") { await dlgSay("COURTROOM 2B", o.say, { emoji: "⚖️", color: "#4E342E", auto: 0 }); return; }
@@ -130,7 +132,27 @@ function caseDef(call, town, dice, onDone, side = "") {
         lulu: { name: "LULU", emoji: "💁‍♀️", color: "#283593", seat: "gallery" },
     };
     if (town === "midwood") cast.abba = { name: "ABBA", emoji: "👨", color: "#5D4037", seat: [-2.2, 0.07, 2.95, Math.PI], model: "lawAbba" };
-    const steps = da ? [
+    // THE BAR EXAM (ex: roles/lawyer.js › bar): the judge's one line, then the witness's three — after each she objects or
+    // lets it go; the first objection (or the bad line let go) ends it. Passed = she objected on the one that doesn't hold up.
+    const EXS = { over: false };
+    const exSteps = () => {
+        const out = [["judge", ex.ask]];
+        W.says.forEach((line, k) => {
+            const bad = k === ex.bad;
+            out.push({ do: async (H, api) => {
+                if (EXS.over || gone()) return;
+                const sp = H.c.cast.witness; H.speaker = "witness"; api.shotOn("witness");
+                await dlgSay(sp.name, line, { emoji: sp.emoji, color: sp.color, auto: 0, person: H.cast.witness });
+                H.speaker = null;
+            } });
+            const m = moment("object", `"${line}" ${ex.prompt}`, [
+                { t: ex.ground, q: bad ? "well" : "bad", say: bad ? ex.sustained : pickOf(ex.overruled, dice) },
+                { t: ex.go, q: bad ? "bad" : "okay", say: bad ? ex.missed : "", by: "room" }]);
+            out.push({ do: async (H, api) => { if (EXS.over || gone()) return; await m.do(H, api); if (qs[qs.length - 1] !== "okay") EXS.over = true; } });
+        });
+        return out;
+    };
+    const steps = ex ? exSteps() : da ? [
         ["judge", call.ask],
         ["defence", call.def[0]],
         moment("open", "The People's opening, counsel?", call.open),
@@ -151,8 +173,24 @@ function caseDef(call, town, dice, onDone, side = "") {
         ["pros", call.pros[1]],
         moment("close", "Your closing, counsel.", call.opts),
     ];
-    if (cast.abba) steps.push(["abba", pickOf(da ? DL.abba : L.abba, dice)]);
-    steps.push({ do: async (H, api) => {
+    if (cast.abba && !ex) steps.push(["abba", pickOf(da ? DL.abba : L.abba, dice)]);
+    if (ex) steps.push({ do: async (H, api) => {
+        if (gone()) return;
+        // the exam's ruling: PASSED! / NOT YET over the judge, his line; no client beat (a mock client)
+        const v = qs.includes("well") ? "well" : "bad";
+        LW.ruling = v; view = "judge"; api.shotOn("judge"); try { H.C.shot.cut(); } catch (e) { /* */ }
+        H.speaker = "judge";
+        await pause(0.5);
+        try { H.gavelT = 0.45; api.sfx.gavel(); LW.shake = 1; } catch (e) { /* */ }
+        await pause(0.25);
+        try { word(v === "well" ? "PASSED!" : "NOT YET!", v === "well" ? "#2E7D32" : "#C62828", 1.5, H.cast.judge.obj); } catch (e) { /* */ }
+        await pause(1.4);
+        if (gone()) return;
+        await dlgSay("JUDGE FELDMAN", v === "well" ? ex.pass : ex.fail, { emoji: "👨‍⚖️", color: "#7E57C2", auto: 0, person: H.cast.judge });
+        H.speaker = null; LW.ruling = null;
+        H.verdict = v;
+    } });
+    else steps.push({ do: async (H, api) => {
         if (gone()) return;
         // THE RULING: close on the judge, the gavel comes down, the word; then the two of them at the table
         const v = verdictOf(qs);
@@ -191,10 +229,10 @@ function caseDef(call, town, dice, onDone, side = "") {
         H.verdict = v;
     } });
     return {
-        id: CASE_ID, town: null, title: call.name.toUpperCase(), priority: 9, oneADay: false, solo: false, cast,
-        label: `⚖️ Your case: ${call.name}`,
-        available: () => LW.active,
-        hearings: [{ title: da ? "for the People" : "legal aid, for the defence", steps }],
+        id: ex ? BAR_ID : CASE_ID, town: null, title: call.name.toUpperCase(), priority: 9, oneADay: false, solo: false, cast,
+        label: ex ? `⚖️ The bar exam: ${call.name}` : `⚖️ Your case: ${call.name}`,
+        available: () => (ex ? BAR.live : LW.active),
+        hearings: [{ title: ex ? "the bar's mock hearing" : da ? "for the People" : "legal aid, for the defence", steps }],
         // she's on her feet at the defence table (the scene seats "lulu" in the gallery by itself: moved here)
         setup(H, api) {
             // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving asks the world's camera,
@@ -221,7 +259,7 @@ function caseDef(call, town, dice, onDone, side = "") {
             if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
             // (for the test: is her hand really up? — her forearm's height against her head's, on the skinned rig)
             try { const B = me && me.bones; if (B && B.ForeArmR && B.Head) { const y = b => b.getWorldPosition(_hv).y; LW.hand = +(y(B.ForeArmR) - y(B.Head)).toFixed(2); if (LW.pointing) LW.handUp = Math.max(LW.handUp == null ? -9 : LW.handUp, LW.hand); } else LW.hand = null; } catch (e) { /* */ }
-            {
+            if (!ex) {
                 // 🌍 her hearing, shared (either side): ids + poses, never lines (dawatch.js shows it to a friend)
                 const rows = [], v = LW.ruling, glad = da ? v === "bad" : v === "well", glum = da ? v === "well" : v === "bad";
                 try {
@@ -315,4 +353,46 @@ on("interior:enter", e => { if (e && e.id === "courthouse" && LW.pending) setTim
 // (out of the courtroom by any door — a skip, a quit: the prosecutor goes home, the share stops)
 on("state", e => { if (e && e.from === "placesHearing") { prosHome(lastC); shareDa(null); } });
 
-export const lawDebug = { LW, verdictOf, caseDef, settle };
+// ── ⚖️ THE BAR EXAM, PLAYED (ci/careers-world; desks.js asks EXAMS.bar after the fee — roles/lawyer.js › bar) ──
+// One mock hearing in 2B on the same courtroom kit: Judge Feldman, a witness with three lines, a mock client beside her.
+// She objects on the one that doesn't hold up = passed (the exam on her record, then the clerk's licence step in the
+// lobby, as the picked rounds did). Objected on a fine line / let the bad one go = not this time (tomorrow: one try a day).
+// The case is seeded by the day (LW.force.bar names one). No courthouse kit = the picked rounds, as before.
+export const BAR = { live: false, result: null, stats: { booked: 0, passed: 0, failed: 0 } };
+EXAMS.bar = {
+    async book(rt, r, o) {
+        const C = ctx.civic && ctx.civic.courts, B = r.bar;
+        const day = R.dayKeyOf(now()), dice = R.rng([...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11));
+        const mc = B.cases.find(x => x.id === LW.force.bar) || B.cases[Math.floor(dice() * B.cases.length)];
+        const fallback = async () => { const ok = await pickedExam(rt, r, o); if (!ok) { await rt.say(`📝 ${r.examName}`, r.examLines.fail, o); return false; } S().exams[r.exam || r.id] = { at: now(), ready: now() + (r.licenceWait || 0) * 864e5 }; return deskDebug.licence(rt, r, o, S().exams[r.exam || r.id]); };
+        if (!C || !C.addCase) return fallback();
+        BAR.stats.booked++;
+        await rt.say(`📝 ${r.examName}`, r.examLines.bar, o && o.person ? { person: o.person, emoji: r.icon, color: r.color } : { emoji: "📝", color: r.color });
+        const call = { id: mc.id, name: mc.name, who: B.client.who, stage: { cast: B.client.cast, colors: B.client.colors, lulu: { well: "point", okay: "gab", bad: "shrug" } },
+            witness: { who: mc.witness.who, cast: mc.witness.cast, colors: mc.witness.colors, says: mc.says } };
+        const ex = Object.assign({}, B, mc);
+        BAR.live = true; BAR.result = null;
+        const def = C.addCase(caseDef(call, null, dice, (v, qs) => { BAR.live = false; BAR.result = { pass: v === "well", qs, case: mc.id, role: r.id }; }, "", ex));
+        try { const p = C.progress(def); p.n = 0; p.day = ""; } catch (e) { /* */ }
+        let ok = false;
+        try { const M = await import("../places/courts.js"); ok = await M.sitIn(def, () => !!(ctx.civic && ctx.civic.enter && ctx.civic.enter("court"))); } catch (e) { console.error("[careers] bar exam", e); }
+        if (!ok) { BAR.live = false; return fallback(); }
+        return false;
+    },
+};
+/** Back in the lobby after the mock hearing: on her record + the licence step (passed), or the clerk's "tomorrow". */
+async function barResult() {
+    const res = BAR.result, rt = current();
+    if (!res || !rt || ctx.state !== "interior") return;
+    BAR.result = null;
+    const r = LAWYER, s = S(), h = rt.hots && rt.hots.find(x => x.id === r.home.hot), EXO = { person: h && h.who ? rt.byId[h.who] || null : null, emoji: r.icon, color: r.color };
+    K.log.push({ ev: "exam", role: r.id, right: res.pass ? 3 : 0, pass: res.pass, at: now(), bar: res.case });
+    if (!res.pass) { BAR.stats.failed++; await rt.say(`📝 ${r.examName}`, r.examLines.fail, EXO); return; }
+    BAR.stats.passed++;
+    s.exams[r.exam || r.id] = { at: now(), ready: now() + (r.licenceWait || 0) * 864e5 };
+    await deskDebug.licence(rt, r, EXO, s.exams[r.exam || r.id]);
+}
+on("interior:enter", e => { if (e && e.id === "courthouse" && BAR.result) setTimeout(() => barResult().catch(er => console.error("[careers] bar", er)), 700); });
+on("state", e => { if (e && e.from === "placesHearing" && BAR.live) BAR.live = false; });
+
+export const lawDebug = { LW, BAR, verdictOf, caseDef, settle };

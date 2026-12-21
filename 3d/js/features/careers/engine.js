@@ -3,7 +3,7 @@
 // the place to clock out), its pay under the career cap, SP + ranks + the rank-up scene, strikes + suspension, the
 // uniform on and off. The engine never names a role: everything comes from roles/<id>.js.
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { save3d, saveSoon } from "../../core/save.js";
+import { save3d, saveSoon, wallet } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -14,7 +14,7 @@ import { chargeWeight } from "../law/rules.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { PROGRAMMES } from "./kollege/data.js";
-import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
+import { SWITCH, DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, REVIEW, STRIKES, ENVELOPE, CALL, RANKS, HEB_MONTH, OFFICE, PUBLIC, IA_ODDS, L } from "./data.js";
 
 export const ID = "careers";
 /** Test knobs: clock (ms) pins "now"; shabbos / abroad force the gates; sting: true/false decides I.A.'s envelope. */
@@ -30,6 +30,13 @@ export const INDOOR = {};
  *  rec, o) → true = handled (back to the desk's menu), false = carry on as usual. */
 export const ENDINGS = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
+/** PLAYED things (stage 1b, ci/careers-world): EXAMS[role.examPlay] = { book(rt, r, o) } — an exam played out in the world
+ *  instead of picked rounds (academy.js: the parking course); PLAYS[call.play] = async ({ sh, c, def, t, r }) → { q } (the
+ *  call played out, done) | { restaged: true } (on to the talk: the call's stances, where the scene now stands) | null
+ *  (she walked off: it asks again) — radar.js: the radar hour. */
+export const EXAMS = {}, PLAYS = {};
+/** 💼 a crooked pick on a call (`opt.bent`): bent.js sets BENT_HOOK.take(sh, r, c, o) → true if it cost her the job. */
+export const BENT_HOOK = { take: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
 export function aim() {
@@ -66,10 +73,11 @@ export function ledger() {
     if (!EARN.career.by) EARN.career.by = {};
     return EARN.career;
 }
-/** Career coins (envelopes too) under the cap → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus may add). */
-export function payCareer(want, why, job = false) {
-    const Lg = ledger(), n = R.capPay(want, Lg.coins, CAREER_DAY);
-    Lg.coins += n;
+/** Career coins (envelopes too) on the overtime curve → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus
+ *  may add). The ledger counts the WORK (`w`, what full pay would have been) and the coins paid. */
+export function payCareer(want, why, job = false, mult = 1) {
+    const Lg = ledger(), w = Math.max(Lg.w | 0, Lg.coins | 0), n = R.capPay(want, w, CAREER_DAY, mult);
+    Lg.w = w + Math.max(0, want | 0); Lg.coins += n;
     dirty();
     let extra = "";
     if (n > 0) { if (job) extra = payJob(n, why); else addCoins(n, why); }
@@ -124,7 +132,8 @@ const shabbosNow = () => {
 const abroad = () => (K.force.abroad != null ? !!K.force.abroad : !!(ctx.region && ctx.region.abroad));
 const chasing = () => (K.force.chase != null ? !!K.force.chase : !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)));
 export function env() {
-    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown(),
+    return { dina: dina(), abroad: abroad(), shabbos: shabbosNow(), party: partyActivity(), chase: chasing(), town: inTown() || !!(K.placeOk && K.placeOk()),      // (K.placeOk: a workplace off the town grid counts — features/corporate's companies on the highway, Kumquat Park)
+       
         busy: !!(ctx.hustle && ctx.hustle.job) || !!(ctx.earnShifts && ctx.earnShifts.cur) };
 }
 /** The one plain line for a reason key. */
@@ -227,7 +236,7 @@ export function startShift(id, seed = null) {
     K.tgt = null; K.away = false;
     log("shift", { role: id, on: true, n: sh.calls.length });
     emit("careers:shift", { role: id, on: true });
-    if (!r.quietIn) H.toast(`${r.icon} ${sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (quietIn: the day opens on a drawn sheet — its person says it)
+    if (!r.quietIn) H.toast(`${r.icon} ${(ledger().by[id] | 0) >= PER_ROLE_DAY ? L.slow : sideLine(id, "clockIn", rec)}`, "gold", { key: "careers", prio: 3 });      // (a third shift: the boss says it pays half — ci/limits)      // (quietIn: the day opens on a drawn sheet — its person says it)
     internalAffairs(id, sd);
     return true;
 }
@@ -258,11 +267,18 @@ export function target() {
         const from = home || herPos() || { x: 0, z: 0 };
         let c = doors.filter(d => { const m = Math.hypot(d.ap.x - from.x, d.ap.z - from.z); return m >= CALL.far[0] && m <= CALL.far[1]; });
         if (!c.length) c = doors;
+        if (r.skipDoor) { const k = c.filter(d => !r.skipDoor(d.id)); if (k.length) c = k; }      // (a door that's done for this role: the household already signed)
         const pickAt = (list, leg) => (list.length ? list[Math.floor(R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (leg * 104729)) >>> 0)() * list.length)] : null);
         // (a second leg — the boy's own house — is never the door she found him at, nor its neighbour)
         if (sh.leg > 0) { const d0 = pickAt(c, 0); if (d0) { const far = c.filter(x => Math.hypot(x.ap.x - d0.ap.x, x.ap.z - d0.ap.z) > 28); if (far.length) c = far; } }
-        const d = pickAt(c, sh.leg);
         const call = callDef(sh);
+        // (a call INSIDE her role's own building — the nurse's ER bedside, `at: "home"`: the beacon is the front door, and the
+        //  room's runner plays it once she walks in: bedside.js. Arriving at the door doesn't run it.)
+        if (call && call.at === "home" && home) {
+            K.tgt = Object.assign({ i: sh.i, leg: sh.leg, back: sh.back }, { x: home.x, z: home.z, label: call.place || `inside the ${r.home.place}`, inside: r.home.room });
+            return K.tgt;
+        }
+        const d = pickAt(c, sh.leg);
         if (d && d.shop) t = { x: d.ap.x, z: d.ap.z, label: d.shop, fam: d.shop, name: d.who || "the owner", shop: d.id, doorPt: d.at };
         else if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
@@ -300,12 +316,12 @@ export function endShift(why = "walked") {
     let paid = 0, extra = "", up = null, capped = false;
     if (rec && done > 0 && why !== "fired" && why !== "quit") {
         const q = why === "done" ? R.quality(sh.res, total) : done >= total ? R.quality(sh.res, total) : "off";
-        const Lg = ledger();
-        Lg.n++; Lg.by[sh.role] = (Lg.by[sh.role] | 0) + 1;
-        const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true);
+        const Lg = ledger(), before = Lg.by[sh.role] | 0;
+        Lg.n++; Lg.by[sh.role] = before + 1;
+        const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true, R.roleMult(before));      // (the slow calls OR overtime — the thinner)
         paid = p.n; extra = p.extra; capped = p.capped;
         rec.sp += R.spFor(q);
-        const nr = R.nextRank(rec, now(), conn(sh.role));
+        const nr = r.noRank ? null : R.nextRank(rec, now(), conn(sh.role));      // (noRank: the election moves the candidate, not points)
         if (nr) { rec.rank = nr; rec.rankAt = now(); up = nr; }
         log("paid", { role: sh.role, q, paid, sp: R.spFor(q), done, total });
         emit("stat", { id: "careersShifts", n: 1 });
@@ -316,7 +332,7 @@ export function endShift(why = "walked") {
     emit("careers:shift", { role: sh.role, on: false, why });
     if (why === "done" || (done > 0 && why !== "fired" && why !== "quit")) {
         const head = why === "done" ? `${r.icon} ${r.L.clockOut}` : `${r.icon} ${why === "late" ? "Time's up." : L.walked}`;
-        H.toast(`${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? " · the payroll office closed for the day" : ""}`, "gold", { key: "careers", prio: 3 });
+        H.toast(r.noPay ? `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"}` : ""}` : `${head}${total > 1 ? ` ${done}/${total} ${r.L.unit || "calls"} ·` : ""} +${paid} 💰${extra}${capped ? L.thin : ""}`, "gold", { key: "careers", prio: 3 });
     } else if (why && why !== "quit" && why !== "fired") H.toast(`${r.icon} Shift's off.`, "", { key: "careers", prio: 3 });
     if (up) promoted(sh.role, up);
     return paid;
@@ -342,6 +358,31 @@ export function addSp(id, sp) {
     dirty();
     if (nr) promoted(id, nr);
     return nr;
+}
+/** 📅 An envelope to hurry the review board (REVIEW; the bent risk): → "ok" | "caught" | "poor" | "none". `pay(n)` takes
+ *  the fee from her wallet (the desk's rt.pay). Found out = no promotion, the fine, REVIEW.strikes. */
+export function hurryReview(id, pay, roll = Math.random()) {
+    const rec = S().roles[id];
+    if (!rec || !R.reviewWait(rec, now())) return "none";
+    if (!pay(REVIEW.fee)) return "poor";
+    const s = S(), day = Math.floor(now() / DAY), { count, risk } = R.bentRisk(REVIEW, s.n.bentReview | 0, s.n.bentReviewD | 0, day);
+    s.n.bentReview = count; s.n.bentReviewD = day;
+    const caught = K.force.review != null ? !!K.force.review : roll < risk;
+    log("review", { role: id, risk, caught });
+    if (caught) {
+        const lost = Math.min(wallet.coins, REVIEW.fine);
+        if (lost > 0) wallet.spend(lost);
+        s.n.bentReview = 0;
+        strike(id, REVIEW.strikes, "review");
+        dirty();
+        return "caught";
+    }
+    rec.rankAt = now() - RANKS[rec.rank].days * DAY;
+    const nr = R.nextRank(rec, now(), conn(id));
+    if (nr) { rec.rank = nr; rec.rankAt = now(); }
+    dirty();
+    if (nr) promoted(id, nr);
+    return "ok";
 }
 /** The rank-up scene: the role's person says it (a moment in the place, not a toast) + a sticker stat. */
 function promoted(id, rank) {
@@ -371,20 +412,31 @@ export async function runCall() {
             staged("done", def, "well");
             return finishCall(sh, sh.q0 || "okay");
         }
+        if (def.play && PLAYS[def.play] && !c.played) {
+            const res = await PLAYS[def.play]({ sh, c, def, t, r });
+            if (!res) { K.away = true; return null; }
+            if (res.q) { react(res.fact, def.id); staged("done", def, res.q); return finishCall(sh, res.q); }
+            c.played = 1; K.tgt = null; dirty();       // (restaged: she walks up to the scene where it now stands, and talks)
+            return null;
+        }
         const node = def.stances ? def.stances[c.stance] || Object.values(def.stances)[0] : def;
         const order = shuffled(node.opts.length, c.pick);
         const opts = order.map(k => node.opts[k].t).concat(["Not now"]);
-        const i = K.force.pick != null ? order.findIndex(k => node.opts[k].q === K.force.pick || (K.force.pick === "envelope" && node.opts[k].envelope))
+        // (tests: a forced quality takes the honest pick of that quality first — a crooked one only when it's the only one)
+        const forced = f => { const hit = k => node.opts[k].q === f || (f === "envelope" && node.opts[k].envelope) || (f === "bent" && node.opts[k].bent); const j = order.findIndex(k => hit(k) && (f === "bent" || f === "envelope" || !node.opts[k].bent)); return j >= 0 ? j : order.findIndex(hit); };
+        const i = K.force.pick != null ? forced(K.force.pick)
             : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts, stageOpts());
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
+        K.lastDoor = t.door || t.shop || null;      // (careers:call names the door it was at — the election counts a household once)
         staged("picked", def, o, 0);
         if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say), stageOpts());
         react(o.fact, def.id);
         street(o, c);
         if (o.story) emit("careers:story", { role: sh.role, story: o.story, q: o.q, call: def.id });
         if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
-        if (o.envelope && envelope(sh, r, c)) return "fired";
+        if (o.bent && BENT_HOOK.take) { if (await BENT_HOOK.take(sh, r, c, o)) return "fired"; }
+        else if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }
         return finishCall(sh, o.q);
     } finally { K.busy = false; }
@@ -400,11 +452,13 @@ export function pushResult(q) {
     emit("careers:call", { role: sh.role, q, n: sh.res.length });
 }
 function finishCall(sh, q) {
+    const c = sh.calls[sh.i];
     sh.res.push(q); sh.i++; sh.leg = 0; sh.q0 = null; K.tgt = null;
     if (sh.i >= sh.calls.length) sh.back = true;
     dirty();
     log("call", { role: sh.role, q });
-    emit("careers:call", { role: sh.role, q, n: sh.res.length });
+    emit("careers:call", { role: sh.role, q, n: sh.res.length, door: K.lastDoor || null, pick: c ? c.pick : 0 });
+    K.lastDoor = null;
     const r = ROLES[sh.role];
     if (!sh.back && r.radio && !K.quiet) H.toast(r.radio[sh.i % r.radio.length], "", { key: "careers:radio" });
     if (sh.back) H.toast(`${r.icon} That's all the calls. Back to the ${r.home.place} to clock out.`, "", { key: "careers:radio" });
@@ -484,6 +538,7 @@ hook("hud", dt => {
     if (K.away) { if (d > reach + 1.5) K.away = false; return; }
     if (d > reach) return;
     if (t.home) return void endShift("done");
+    if (t.inside) return;                                         // (played inside the building: its room runs it)
     let hold = false;
     try { hold = !!(STAGE.wait && STAGE.wait()); } catch (e) { hold = false; }
     if (hold && (K.hold = (K.hold || 0) + dt) < 1.5) return;
@@ -551,6 +606,7 @@ export function nextShift() {
     }
     return null;
 }
+/** Full-pay shifts left today in `id` (past them a shift pays less — never a stop, except PAYROLL.twice roles). */
 export const left = id => Math.max(0, PER_ROLE_DAY - ((ledger().by[id]) | 0));
 export const paidToday = () => ledger().coins | 0;
 export { DAY, RANKS, isCur };
@@ -578,8 +634,8 @@ export function appCalls() {
 }
 export function appLedger() {
     if (!anyLive()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
-    const L = ledger(), paid = L.coins | 0;
-    return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - paid) };
+    const L = ledger(), paid = L.coins | 0, w = Math.max(L.w | 0, paid);
+    return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - w) };      // (capLeft: full pay left today; overtime pays thin past it)
 }
 export function appRoles() {
     const s = S(), t = now();

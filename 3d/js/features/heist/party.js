@@ -270,7 +270,7 @@ function payShare(a) {
     S.paid.add(key);
     if (!mine) return;
     const n = Math.max(0, Math.min(MAX_PAY, mine[1] | 0));
-    if (!n) { H.toast("🦸‍♀️ Hero work — no more reward money today (the party's limit)", "", { key: "heist:cap" }); return; }
+    if (!n) { H.toast("🦸‍♀️ The sergeant: “Thanks, hero — but the reward fund's dry for today.”", "", { key: "heist:cap" }); return; }
     addCoins(n, "heist:foil");
     sfx.yay();
     const crew = shares.length;

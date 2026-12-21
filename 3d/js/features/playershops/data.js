@@ -87,6 +87,28 @@ export const SALES_TAX = 0.15;
 
 // ── the 📦 Wholesale Depot (at every rest area) + what her car carries ──
 export const DEPOT = { name: "Feldman's Wholesale Depot", emoji: "📦", who: "Mr. Feldman", sellsBaked: "ingredients", perVisit: 12 };
+/** 🧾 ci/freedom (golden rule 14): "wholesale is for shop owners" — Shmerel's forged resale certificate (a cost; Feldman may
+ *  spot it: banned from the depot for `ban` real days + a react mark). Good for that visit only; the boxes are the depot's
+ *  own (same prices, car limit, per-visit limit) — without a shop they wait in her car. Never on Shabbos / Yom Tov. */
+export const RESALE = {
+    fee: 30, spot: 0.4, more: 0.2, max: 0.9, ban: 7,
+    opts: { ok: "‹ Okay, okay", cert: n => `🧾 Show him a resale certificate (Shmerel's) · ${n} 💰` },
+    show: "*you slide Shmerel's certificate across the counter. It is still warm from the laminator.*",
+    ok: "…'Lulu's Fine Goods, Est. Tuesday.' Hm. Fine. A licence is a licence. What'll it be?",
+    spotted: ["This certificate is for a shop called 'A SHOP'. The stamp is a BOTTLE CAP. Out. And don't come back for a week.", "Shmerel. SHMEREL made this. I can smell the pickles on it. Banned, young lady. A week."],
+    banned: "Not you. Not after that certificate. Come back in a week — with a REAL shop.",
+    broke: "Shmerel wants thirty for the paper. You don't have thirty.",
+};
+/** ⚖️ ci/freedom: the appeal's "try again in N days" is the clerk's — and she can be hurried (a filing fee) or tipped. */
+export const APPEAL = {
+    fee: 60, env: 20, report: 0.35, more: 0.15, max: 0.85,
+    who: "The court clerk", emoji: "🗂️", color: "#4E342E",
+    opts: { wait: "‹ I'll wait", fee: n => `📨 Pay to expedite · ${n} 💰`, env: n => `✉️ Slip the clerk an envelope · ${n} 💰` },
+    feeOk: "Expedited. Stamped, filed, back on the docket. The court thanks you for your… urgency.",
+    envOk: "*the envelope vanishes into a drawer* …Would you look at that. A slot opened up. Courtroom 2B.",
+    envNo: "An ENVELOPE? To a court officer? I'm writing this down. In PEN.",
+    charge: "BRIBING A COURT OFFICIAL",
+};
 /** Boxes her car holds, by the car's marque / skin / name (first match wins). Swap in ctx.cars when ci/cars lands. */
 export const CARRY = [
     { match: /minivan|ima/i, n: 12 },
@@ -149,7 +171,9 @@ export const HEARING = {
 // door. Pay = units × cost × mult × her reputation + a fee; what it cost her came from Feldman's (the sink). Deadlines in
 // REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
 export const ORDERS = {
-    dayProfit: 450,              // all orders together: at most this much PROFIT (pay − what the units cost) a real day
+    dayProfit: 450,              // all orders together: full PROFIT (pay − what the units cost) up to this a real day; past it
+    unit: 150,                   //   past it each `unit` of profit keeps 0.8 of the last (earn's gentle slope, a floor, never nothing — ci/limits)
+    haggle: "It's late in the day — they haggle. Your regulars already have theirs.",      // said on an order past the day's full-margin ones
     late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
     expire: 2,                   // × its minutes and it's called off (the goods stay in her car)
     loadReach: 30,               // her car within this (m) of the door she loads / delivers at
@@ -172,7 +196,7 @@ export const ORDERS = {
             done: "The cook's assistant takes the trays and says 'finally'. Somewhere, a hundred and fifty bochurim stop being hungry." },
     },
     // 🚪 standing orders: households in her shop's town (homes' lived-in doors) — the same 2 things, every day
-    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,
+    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,      // (perDay: full-margin ones a day; past it ½ the margin each — ci/limits)
         lines: ["The {fam}' usual: two of your {good}. They pay on the porch.", "The {fam} want their {good} again. 'Same as always,' they say. They say that a lot."] },
     // ⏱️ special orders: a set number by a set time (real minutes); early = full pay, late = SPECIAL.late of it
     special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 15, mins: [20, 40],

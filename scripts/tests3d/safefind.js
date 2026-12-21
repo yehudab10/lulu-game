@@ -13,6 +13,7 @@ module.exports = {
   async run(t) {
     const g = t.game, C = `ctx.homes.debug.VISIT.cur`, X = `ctx.homes.debug.safes`, N = +(process.env.SAFEFIND_N || 15);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    await g(`(${X}.SF.force.kind = "keypad", true)`);      // (the little keypad safe — the other kinds: safes4)
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(9999), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.homes.debug.force.noCatch = true, true)`);
     const calm = () => g(`(() => { const c = ${C}; if (!c) return false; for (const r of c.V.res) { r.meter = 0; r.state = "routine"; if (r.fight) r.fight.t = 0; } c.V.spotted = false; return true; })()`);

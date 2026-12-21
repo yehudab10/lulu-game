@@ -14,6 +14,7 @@ import * as R from "./rules.js";
 import { S, live, score, note, held } from "./index.js";
 import { showStatement } from "./ui.js";
 import * as LO from "./loans.js";
+import * as FI_ from "./file.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const abroad = () => !!(ctx.region && ctx.region.abroad);
@@ -33,11 +34,11 @@ export function applyFacts() {
         age: Math.max(0, S.played - S.acct.opened), homeowner: !!(ctx.realestate && ctx.realestate.count && ctx.realestate.count() > 0) };
 }
 /** Apply for card `id` (a secured card: `deposit` from the account). → { ok, why, limit } */
-export function applyFor(id, deposit = 0) {
+export function applyFor(id, deposit = 0, extra = null) {
     if (!live()) return { ok: false, why: "off" };
     const def = defOf(id);
     if (held()) return { ok: false, why: "hold" };          // (the Bureau's hold: no new card till it lifts)
-    const r = R.apply(B(), S.acct, def, applyFacts(), S.played, deposit);
+    const r = R.apply(B(), S.acct, def, Object.assign(applyFacts(), extra || {}), S.played, deposit);
     note("apply", { id, ok: r.ok, why: r.why });
     emit("bank:apply", { id, ok: r.ok, why: r.why || "", limit: r.limit || 0 });
     if (r.ok) { if (!B().payWith || B().payWith === "debit" || B().payWith === "cash") B().payWith = id; saveSoon(); emit("stat", { id: "bankCards", n: 1 }); }
@@ -81,7 +82,12 @@ export async function offerAt(where, io, { force = false } = {}) {
         if (j < 0 || j >= steps.length) return true;
         deposit = steps[j];
     }
-    const r = applyFor(def.id, deposit);
+    let r = applyFor(def.id, deposit);
+    // (ci/freedom, golden rule 14: the Onyx's "sixty played days" — the banker reads her file; Bubbe; a doctored one — file.js)
+    if (!r.ok && r.why === "age" && where === "bank") {
+        r = await FI_.onyxAge(def, io, extra => applyFor(def.id, deposit, extra));
+        if (!r.ok && ["fine", "bubbe", "broke"].includes(r.why)) return true;
+    }
     // (golden rule 13: a real block in one plain line — and the way out in the same choose)
     if (!r.ok && r.why === "frozen" && LO.dueNow() > 0) {
         const j = await io.choose(CL.no.frozen, [`💸 Pay what's due · ${fmt(LO.dueNow())}`, "‹ Not now"]);

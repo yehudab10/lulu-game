@@ -48,6 +48,12 @@ export const FAVOURS = {
     ticketMax: 150,                        // the camera ticket "lost": owed ≤ this, never a summons / warrant
     captainRung: 2,                        // Captain Ostrow
     captainPerWeek: 2,                     // warnings a real week (a 2nd petty strike → one more warning, never a chase)
+    // (ci/limits, golden rule 14 › No hard limits either — was: then nothing till next week.) Past the week's own ones the
+    //  world still listens, at a price / a risk that climbs: another favour from the mayor = a donation to the re-election
+    //  fund (mayorAgain, doubling each more this week — a pure sink, always more than the ≤ 150 ticket it can lose); the
+    //  captain may still wave one more through, his odds halving each time (captainAgain) — when he won't, the law is the law.
+    mayorAgain: 250,
+    captainAgain: 0.5,
     streetRung: 4,                         // greeted by name on the street
     streetGap: [70, 140],                  // s between greetings (on foot, in a US town)
     streetNear: 9,                         // m — the person who says it
@@ -59,6 +65,9 @@ export const MAYOR_LINES = {
     tag: "they take your calls now",
     pick: "Who's this? …Oh! Of COURSE, put her through. What can the mayor do for you?",
     used: "The mayor's door is always open. Next week. He's double-booked with himself until then.",
+    again: n => `AGAIN this week? …The mayor's door is open. The re-election fund's door is right next to it: ${n.toLocaleString("en-US")} coins.`,
+    againRow: n => `again this week — a ${n.toLocaleString("en-US")}-coin donation to the re-election fund`,
+    againBroke: n => `The re-election fund takes ${n.toLocaleString("en-US")}. Cash. The mayor doesn't do IOUs.`,
     shabbos: "The office is closed for Shabbos. Even the mayor rests. Mostly from you.",
     notYet: "The mayor's office has never heard of you. Yet.",
     rows: {
@@ -82,6 +91,10 @@ export const CAPTAIN = {
         "Captain Ostrow, from his window: \"Slow down, Macher. I'm not doing this all week.\"",
     ],
     knows: "the precinct captain — lets a small thing go",
+    again: [
+        "Captain Ostrow, sighing: \"AGAIN, Macher? …Fine. But I'm running out of things I didn't see.\"",
+        "The captain rubs his eyes. \"This week you're a full-time job. Go. Before I change my mind.\"",
+    ],
 };
 
 // ── LANDING 2: HER NAME ON THINGS (places she can sponsor) ──────────────────────────────────────────────────
@@ -147,7 +160,9 @@ export const SPONSOR_LINES = {
 export const DEALS = {
     max: 3,                                // open envelopes at once (not yet safe / not yet found out)
     safeAfter: 5,                          // played days: after this, nobody ever mentions it again
-    week: 7 * 86400000,                    // each kind once a rolling real week
+    week: 7 * 86400000,                    // the same kind again inside a rolling real week: riskier (risk.again)
+    // (ci/freedom: no rung lock, no weekly lock — what stood in the way is the chance it comes out; rules.js › odds)
+    risk: { nobody: 0.25, again: 0.25, crowd: 0.15, cap: 0.9 },
     ticket: { rung: 2, who: "Captain Ostrow", chance: 0.25, cut: 0.4, min: 40, maxOwed: 2000, outIn: [1, 4],
         charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Fix a camera ticket" },
     variance: { rung: 3, who: "the mayor's aide", chance: 1 / 3, price: 300, outIn: [1, 4],
@@ -156,7 +171,11 @@ export const DEALS = {
         charge: "ATTEMPTED BRIBERY (THE INSPECTOR'S DONUT FUND)" },
 };
 export const DEAL_LINES = {
-    odds: c => (c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    odds: c => (c >= 0.75 ? "3 in 4 it comes out" : c >= 0.5 ? "1 in 2 it comes out" : c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    // (ci/freedom: a Nobody may call — they say who they are to her, and the row says the worse odds)
+    captainNobody: "Who is this? …Bruck. Ostrow. I don't know you. That's usually good for you. What do you want?",
+    aideNobody: "The mayor's office. The mayor doesn't know you. The mayor's AIDE, though — the aide knows everybody's price.",
+    whyRisk: { nobody: "they don't know you", again: "twice in a week", crowd: "too many envelopes out" },
     ticketAsk: (owed, env) => `Captain Ostrow, low: "That ${owed}-coin ticket? An envelope — ${env} — for the Policemen's Kugel Fund, and it falls behind a filing cabinet. I'm not promising the cabinet keeps quiet."`,
     ticketDone: env => `The envelope's gone. So's the ticket. (${env} coins — the Kugel Fund thanks you.)`,
     ticketNone: "No camera ticket on file to lose. Drive worse, then call me. Don't drive worse.",
@@ -191,7 +210,8 @@ export const STORY = {
 // Real coin SINKS; nothing pays back. The jet skips the terminal crowd, NOT the documents: the passport, law's file at
 // the private gate and ctx.region's rules stand exactly as for a TKA ticket.
 export const JET = {
-    rung: 4,                               // A Big Macher
+    rung: 4,                               // A Big Macher — the contact's price; below it the broker's (no gate: golden rule 14)
+    broker: 1.3,                           // ci/highlife: without a friend in the hangar she buys through Shmear Jet Brokers at this markup
     buy: 150000,                           // hers (a sink; it's a lease — nothing comes back)
     upkeep: 350,                           // a played day (the hangar, Captain Bracha, the little towels)
     lapse: 2,                              // played days she can't pay → the leasing company takes it back
@@ -244,12 +264,14 @@ export const DRIVER = {
     wage: 900,                             // a real week, paid up front (renewed by hand — never a surprise charge)
     week: 7 * 86400000,
     name: "Shmuel",
+    stranger: 2,                           // (ci/limits — was: rung 4 or no driver at all) below `rung` he still drives her: double, up front
 };
 export const DRIVER_LINES = {
     name: "Your driver",
     tag: "Shmuel · the black Town Car",
     ask: "Shmuel: \"Where to, boss?\"",
     pitch: "Shmuel: \"A driver? For you? I'm free all week. Nine hundred, I bring my own mints.\"",
+    pitchStranger: "Shmuel: \"I don't know you. People I don't know pay double, up front — a Macher, I'd do it for nine hundred. I still bring the mints.\"",
     hire: n => `🚘 Hire Shmuel for a week · ${n.toLocaleString("en-US")} coins`,
     hired: "Shmuel: \"I'm yours for the week. I know every shortcut. Some of them are even legal.\"",
     renew: n => `🚘 Another week · ${n.toLocaleString("en-US")} coins`,

@@ -10,7 +10,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, now, anyLive as live, endShift, quit, left, paidToday, rankName } from "./engine.js";
 import * as FM from "./farming.js";
-import { CAREER_DAY, RANKS, SWITCH } from "./data.js";
+import { CAREER_DAY, RANKS, SWITCH, PAYROLL } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { PROGRAMMES, CLASSES, PER_DAY } from "./kollege/data.js";
 
@@ -38,7 +38,7 @@ export function html() {
     if (!live()) return "";
     const s = S(), ids = Object.keys(s.roles).filter(id => ROLES[id] && SWITCH[typeof ROLES[id].stage === "number" ? "s" + ROLES[id].stage : ROLES[id].stage]);
     if (!ids.length) return schoolHtml();
-    let h = `<p class="lp-sec">💼 Your work · ${paidToday()}/${CAREER_DAY} 💰 today</p>`;
+    let h = `<p class="lp-sec">💼 Your work · ${paidToday()} 💰 today</p>`;
     const sh = s.shift;
     if (sh && ROLES[sh.role]) {
         const r = ROLES[sh.role];
@@ -48,13 +48,13 @@ export function html() {
     for (const id of ids) {
         const r = ROLES[id], rec = s.roles[id], nx = RANKS[rec.rank], st = R.strikesNow(rec, now()), sus = R.suspendedDays(rec, now());
         // (a role with shifts: how many are left today · the farmer: her beds, what's ripe, the rent)
-        let second = `<i class="lp-chip">🕐 ${left(id)} left today</i>`;
+        let second = `<i class="lp-chip">${left(id) || PAYROLL.twice.includes(id) ? `🕐 ${left(id)} left today` : "🐢 slow calls now"}</i>`;
         if (!r.shift && r.plots) {
             const F = s.farm, t = now(), n = FM.leased(F, t) ? FM.bedsFor(rec.rank) : 0, d = FM.dayNo(t);
             const ripe = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).ripe).length, dry = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).thirsty).length;
             second = !n ? `<i class="lp-chip">🌱 rent's due</i>` : `<i class="lp-chip">🌱 ${n} beds</i>` + (ripe ? `<i class="lp-chip">🧺 ${ripe} ripe</i>` : "") + (dry ? `<i class="lp-chip">💧 ${dry} thirsty</i>` : "");
         }
-        const chips = [`<i class="lp-chip">${nx ? `⭐ ${Math.max(0, nx.sp - rec.sp)} to ${esc(rankName(id, rec, rec.rank + 1))}` : "⭐ top rank"}</i>`, second]
+        const chips = (r.noRank ? [] : [`<i class="lp-chip">${nx ? `⭐ ${Math.max(0, nx.sp - rec.sp)} to ${esc(rankName(id, rec, rec.rank + 1))}` : "⭐ top rank"}</i>`]).concat([second])
             .concat(id === "bt" && SWITCH.bcba && !s.roles.bcba && (s.school.enrolled.abaMs || s.school.certs.abaMs) ? [`<i class="lp-chip">📋 fieldwork ${Math.min(12, (s.n && s.n.btSessions) | 0)}/12</i>`] : [])
             .concat(st ? [`<i class="lp-chip">⚠️ ${st}/3</i>`] : []).concat(sus ? [`<i class="lp-chip">⏸️ ${sus} d</i>`] : []).join("");
         h += `<button class="btn lp-row lp-career" data-role="${id}" aria-label="${esc(rankName(id, rec))}, ${esc(r.name)}"><span class="lp-av" style="--c:${r.color}">${r.icon}</span>
@@ -75,8 +75,8 @@ export function bind(el, api) {
             const nm = r.home.name || `The ${r.home.place}`;
             H.toast(`${r.icon} ${ok ? `${nm} is on your map.` : r.home.name ? `${nm} is off the highway, just past Midwood.` : `${nm} is in town.`}`, "", { key: "careers" });
         } else if (i === 1) {
-            const j = await choose(`${r.icon} ${r.name}`, "Quit? Come back within 30 days and you start one rank lower.", ["🎒 Yes, I quit", "Not now"]);
-            if (j === 0) { quit(id); H.toast(`${r.icon} You quit. The door's open.`, "", { key: "careers" }); }
+            const j = await choose(`${r.icon} ${r.name}`, r.L.quitAsk || "Quit? Come back within 30 days and you start one rank lower.", [r.L.quitYes || "🎒 Yes, I quit", "Not now"]);
+            if (j === 0) { quit(id); H.toast(r.L.quitSaid || `${r.icon} You quit. The door's open.`, "", { key: "careers" }); }
         }
     }));
 }

@@ -32,7 +32,7 @@ export const ROW = {
 };
 
 // ── the door: one FOR LEASE front in Midwood, claimed while the family's switch is on (fronts.js) ──
-const FR = claimFront({ id: "shpilkis", town: HOME_TOWN, list: "avej", label: "🐟 SHPILKIS APPETIZING", row: ROW, on: on_, role: R });
+const FR = claimFront({ id: "shpilkis", town: HOME_TOWN, list: "avej", label: "🐟 SHPILKIS APPETIZING", row: ROW, on: on_, role: R, style: { bg: "#0D3B66", fg: ["#FFFFFF", "#FFD166"] } });
 Object.defineProperties(MF, { claimed: { get: () => FR.claimed }, front: { get: () => FR.front }, inside: { get: () => FR.inside } });
 const claim = () => FR.claim(), enter = f => FR.enter(f);
 

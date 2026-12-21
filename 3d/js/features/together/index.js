@@ -127,6 +127,10 @@ const SVC = {
     roomSay: text => ROOMS.roomSay(text), roomPose: (E, t) => ROOMS.roomPose(E, t),
     /** The rooms friends share / the ones still personal (with why). */
     shared: () => Object.keys(ROOMS.SHARED), notShared: () => Object.assign({}, ROOMS.NOT_SHARED),
+    /** (ci/highlife) another feature's room friends share: fn() → its instance ("" = by the door, null = not now). */
+    addShared: (id, fn, opts) => ROOMS.addShared(id, fn, opts),
+    /** (ci/fedprison) the other players drawn in my room: [{ uid, name, x, z, sit }] (read-only) */
+    mates: () => ROOMS.mates(),
     debug: { T, S, hop: () => hopDebug(), room: () => ROOMS.debug(), stepping: () => OUT.stepping(), mapDots: () => MAP.dots(), pointers: () => PTR.debug(), avoid: () => PTR.avoidRects(), tick: dt => tick(dt || 1 / 30) },
 };
 SVC.tapCar = e => tapCar(e);             // (multiplayer's tap handler: a tap on a friend's car beside her → ride with her)

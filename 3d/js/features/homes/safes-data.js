@@ -9,6 +9,7 @@
 // which + val:<that fact>, or half:a + half:b → the 📱 note shows the whole code. The dial's clicks do the rest.
 // Nothing holy is a prop or a clue; the families stay likeable — Lulu is a cartoon cat-burglar.
 
+import { slope, thin } from "../earn/data.js";
 export const SAFE = {
     // a door's odds of a safe: 20 % a couple · +4 % a person · ≤ 40 % — with one a block, about one house in three (ci/safefind,
     //  the owner 2026-11-30: "Where are safes? I
@@ -20,8 +21,9 @@ export const SAFE = {
     block: { run: 6, gap: 30 },
     // (the owner 2026-11-29, "more generous": 4 a day, each again after 3 days, 120–320 — still a score, not a salary)
     cash: { min: 120, max: 320, base: 120, perPerson: 45, jitter: 25 },   // per safe, by how many live there (2 → ~120, 4 → ~210, 6 → ~300)
-    dayCap: 4,                                          // safes opened a REAL day
-    dayCash: 1000,                                      // …and at most this much from safes a real day (the 4th fat one gets trimmed)
+    // (ci/limits, the owner 2026-12-21: "world limited naturally rather than hard limits" — no day wall any more: see NOTICED)
+    dayCap: 4,                                          // safes a REAL day before the town notices (past it each a little thinner)
+    dayCash: 1000,                                      // safe cash a real day at full weight (past it the gentle slope: NOTICED)
     again: 3,                                           // the same safe again after this many REAL days (they restock + change the code)
     tryNoise: 2.8, tryTime: 0.7,                        // a wrong try: a CLUNK this loud (m), and the dial's turn
     lookNoise: 1.2, lookTime: 1.1,                      // a look at the fridge / under the phone
@@ -58,6 +60,10 @@ export const PLACES = {
     bookcase: { note: "a safe behind the big books in the bookcase", room: "living", peek: "📚 Pull out the big books", line: "*pulls out three encyclopedias* …a little safe hiding behind volume K!", empty: ["*pulls out the big books* …a 1998 TV Guide. Riveting.", "*behind the books* …the TV remote everyone's been looking for since Pesach."] },
     sink: { note: "a safe under the kitchen sink", room: "kitchen", peek: "🚰 Look under the sink", line: "*opens the cupboard under the sink* …behind the dish soap: a SAFE. Clever. Gross, but clever.", empty: ["*under the sink* …forty plastic bags inside one plastic bag.", "*under the sink* …a sponge from the Clinton administration."] },
     toybox: { note: "a safe at the bottom of the toy box", room: "kids", peek: "🧸 Dig in the toy box", line: "*digs past the Lego* …a SAFE. Under the toys. Nobody would EVER step on Lego to get to it. Smart.", empty: ["*digs in the toy box* …ow. OW. Lego.", "*in the toy box* …a single sock and a lot of opinions."] },
+    // (roadmap 71 d — safes-kinds.js: the places only a safe of that kind uses — no other house is peeked here)
+    rug: { note: "a safe in the FLOOR, under the living-room rug", room: "living", peek: "🧶 Roll back the rug", line: "*rolls back the rug* …a little steel hatch in the floor. With a keypad. Fancy.", empty: ["*rolls back the rug* …floor. And a coin from 1987. Leaves it."] },
+    fridgetop: { note: "a cookie tin with a padlock, on top of the fridge", room: "kitchen", peek: "🍪 Look on top of the fridge", line: "*on tiptoe* …a cookie tin. With a PADLOCK. Nobody padlocks cookies.", empty: ["*on tiptoe* …dust, and a birthday candle."] },
+    cabinet: { note: "a cash box in the locked filing cabinet", room: "living", peek: "🗄️ Open a drawer", line: "*slides it open* …folders, folders… a CASH BOX. With little brass wheels.", empty: ["*slides it open* …folders. Just folders."] },
     freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labelled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
 };
 
@@ -92,9 +98,45 @@ export const CLUE_TEXT = {
 export const DIAL = {
     open: ["*CLICK* …the door swings open. 🤩", "*clunk… CLICK* — OPEN SESAME. In Yiddish, probably."],
     wrong: ["*CLUNK*", "*CLUNK* …no.", "*CLUNK* …hmm."],
-    capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",
+    capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",   // (unused since ci/limits — kept for old saves' logs)
     hit: "…empty, and they've changed the code. (Give it a few days.)",
 };
+/** 🍳 THE LOUD WAY (golden rule 14 — the world says no, not the game; the coordinator 2026-12-20: "the pan: very loud, a strike
+ *  with the family, the same caps"). Holding the frying pan at a safe she can BASH it open instead of finding the code:
+ *  `hits` BONGs the whole house hears (house.js › bang: everyone awake looks up, sleepers wake, the nearest grown-up comes
+ *  to see), a STRIKE at their door today (SUS below: they talk less, change the code sooner), and the SAME day caps + the
+ *  same cash as the code (safes.js › opened). A guest can't: anyone grown-up at home hears it, and she's caught. */
+export const BASH = {
+    hits: 3, at: [0.3, 1.1, 1.9], time: 2.7, strike: 1,
+    label: "🍳 Bash it open — LOUD",
+    hint: " · 🍳 or BASH it",
+    start: ["*hefts the frying pan* …subtle is overrated.", "No code? No problem. *rolls up sleeves*"],
+    bong: ["*BONG*", "*BONNNG*", "*BOOONG*"],
+    done: ["*CRUNCH* — the door gives. Crooked, dented… OPEN. 😬", "*the hinge pops* …it's open. The whole STREET heard that."],
+    stopped: "…not now — she's been SEEN.",
+    guest: ["WHAT was THAT?! — is that our SAFE?! With MY PAN?!", "What's that BANGING?! …we invite you in and you take a PAN to the SAFE?! OUT!"],
+};
+
+/** 📣 THE TOWN NOTICES (ci/limits, golden rule 14 › No hard limits either — was: 4 safes / 1,000 coins a real day, then
+ *  "(Tomorrow.)"). Nothing stops her: the safes stay crackable, but a street that's been hit all day gets careful — the
+ *  Shomrim group buzzes, families move the cash to the bank. Past `SAFE.dayCap` safes a day each one holds a little less
+ *  (earn's gentle slope: 0.8, 0.64 …), and past `SAFE.dayCash` coins a day each `unit` of cash keeps 0.8 of the last — a
+ *  safe pays the THINNER of the two (never both multiplied: a cliff), never under `floor` of its cash and never nothing
+ *  (golden rule 14 › More never makes less). The floor's coins a played hour stay under an honest hour of work; an honest
+ *  day (≤ 4 safes, ≤ 1,000) is untouched. Said by her bubble with the Shomrim's reason (`line`). Pure: takeOf(base, n, raw). */
+export const NOTICED = { keep: 0.8, unit: 320, floor: 0.02,
+    line: ["…lighter than it should be. The Shomrim group's been buzzing ALL day — people took their cash to the bank.",
+        "…some of it's gone. A note: \"moved the rest to the bank — there's a safe-cracker on the streets.\" Rude. Accurate.",
+        "…thin. The whole block's been hiding money since lunch. Word gets around."] };
+export const curve = x => slope(x, SAFE.dayCash, NOTICED.unit, NOTICED.keep, NOTICED.floor);
+/** What the n+1-th safe of a real day pays (n opened before it today, `raw` = the day's cash at full weight so far). */
+export function takeOf(base, n, raw) {
+    if (!(base > 0)) return { take: 0, raw, thin: false };
+    const byCount = thin(n, SAFE.dayCap, NOTICED.floor, NOTICED.keep), byCash = (curve(raw + base) - curve(raw)) / base;
+    const take = Math.max(1, Math.round(base * Math.min(byCount, byCash)));
+    return { take, raw: raw + base, thin: take < base };
+}
+
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
 export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
     "a lottery ticket from 2003 (\"just in case\")", "Abba's love letters. Forty of them. She closes the folder FAST.", "a coupon for 20 % off at the makolet. Expired. Treasured.",
@@ -125,7 +167,7 @@ export const TALK = {
         ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighbourhood… how's everyone? How's the family? Tell me all the dates!"],
         miss: ["…we don't HAVE an other side of the family.", "My cousins are all in Monsey. And they call first."] },
 };
-export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code
+export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code (🍳 BASH.strike counts too)
 export const CLAM = ["*the door closes to a crack* \"…we're very busy today.\"", "\"Is everything OK, sheifele? You're asking a LOT of questions.\""];
 export const CHANGED = "📱 The Shomrim group: \"PSA from the {name}s — someone's been asking funny questions on our street. We changed EVERYTHING. Stay safe!\"";
 

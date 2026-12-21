@@ -39,7 +39,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 |---|---|---|
 | Simulated Gambling | **Frequent** | a casino with seven games and a lottery, played for in-game coins |
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
-| Mature or Suggestive Themes | **Frequent** | crime (a cartoon mafia family job too), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
+| Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing, a bank payroll envelope, the dropped-wallet con, after-hours break-ins, a rolling-pin bluff, car gloveboxes, porch parcels, an ATM's service hatch, a sack off an armoured truck, a corner grocery's till, the casino cage on count night, laundering through casino chips, an insurance claim for a robbery that never happened, a ring of crooks robbing her back, the mafia family's share of a job; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
 | User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), player-run shops |
 | Messaging and Chat | No | unchanged — preset gestures only |
@@ -84,13 +84,13 @@ Keep every row in `STORE_LISTING.md` §4 and add one:
 
 | Data type | Collected by | Purposes | Linked to the user? | Used for tracking? |
 |---|---|---|---|---|
-| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices; a player's farm pen: which animals, their names picked from a list, the day each was bought) | The game | App Functionality | **Yes** | No |
+| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices; a listed shop: its ticker (picked from a list), who holds how many shares, coins the game owes a player; a player's farm pen: which animals, their names picked from a list, the day each was bought; the words of a note a player places in the Western Wall in the game (never shown to other players; read by the developer without a name)) | The game | App Functionality, Analytics | **Yes** | No |
 
 The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the same (pet names added; the farm pen added the same day).
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,850 of Apple's 4,000 characters; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers).
+Replace the whole old note with this (3,995 of Apple's 4,000 characters; the block is now 34 lines; 2026-12-21: + players elect / recall a town's mayor (features/careers elections, features/scandal's recall petition; no typed text) in ONLINE PLAY; + PLAYER LAW (features/careers stage 5, `WORLD.plaw` ON: opt-in arrests by player police, reportable) in ONLINE PLAY, + blackmail (features/scandal's hush money) in the crime list, EVERYTHING ELSE folded into CONTENT; + WALL NOTES (a note in the Western Wall, features/jerusalem/kotel.js — never shown to other players; the App Privacy row below gained it + Analytics); + smuggling at customs (features/trade's green lane) in the crime list; the phone's new paths;  + players' shops going public under STOCKS (features/ipo — a ticker from a fixed list, trades only against the game; the intro's list, "2D game" and two phrasings trimmed to fit); + the casino's private high-card table (features/highlife, through the casino's own ledger); + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -99,40 +99,40 @@ full, and everything else in one line. Never cut one of THOSE to save space: lea
 2.1.0 rejected.*
 
 ```
-Lulu's Road Trip 2.1 is a 3D open-world comedy for adults (18+). This note describes what our last notes left out (2.5.19): the casino, the lottery, alcohol, user content and online play. Nothing is hidden; test tools are off and players cannot enable them. No login. No in-app purchases: coins are only earned in play and cannot be bought, sold or cashed out.
+Lulu's Road Trip 2.1: a 3D open-world comedy for adults (18+). These notes cover what 2.5.19's left out. Nothing is hidden; test tools are locked off. No login. No in-app purchases: coins are earned in play only, never bought, sold or cashed out.
 
 GETTING AROUND
-The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Midwood. Stick = walk; hand button = interact. Walk to the pink car, tap GET IN, drive to the highway: exits lead to towns and the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck", the older 2D game.
+The tracking prompt shows at launch. Tap PLAY: you start on foot at home, Midwood. Stick = walk; hand button = interact. GET IN the pink car: highway exits lead to towns, the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck".
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
-- CASINO "Resorts Whirled": Exit 12, by the airport car park; on Phone > Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em against the dealer, Bagel Drop (a peg-board game), Wheel of Kugel (a money wheel).
-- LOTTERY "Tri-State Mazel Lottery": machines outside each town's grocery and Midwood's gas station. Scratch cards and a nightly draw.
+- CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel), a private high-card table.
+- LOTTERY "Tri-State Mazel Lottery": machines by each town's grocery and a Midwood gas station. Scratch cards, a nightly draw.
+- BACK-ROOM CARDS: a table in "Shpilkis Appetizing" (Midwood): one hand of high card against the shopkeeper for 10, 25 or 50 coins.
+- STOCKS: Phone > My stuff > Stocks: a broker trades shares of made-up companies (no real company, ticker or price) for coins, with fees. A player may list her in-game shop (ticker from a list); others buy its shares. Coins never pass between players.
 
-ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
-Three bars serve drinks: Lulu gets tipsy, then hung over. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have short comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
+ALCOHOL, MADE-UP SUBSTANCES (cartoon)
+Bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects, a cost: overuse ends in hospital, driving tipsy in a traffic stop and court.
 
 CONTENT
-Slapstick crime (car theft, a bank heist, chases, jail, court, a cartoon mafia family job), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, no sexual content, no realistic weapons.
+Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, a bank heist, an ATM, an armored truck, a casino cage, insurance fraud, smuggling, chases, jail, court, mafia jobs, blackmail, stock-market fraud, neighbors' secrets to report or join), parody talk radio and political satire. "The Kvell Method": a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons. Also: jobs, shops, homes, a bank (coins only), pets, a farm, a hotel, flights.
 
-USER-GENERATED CONTENT
-- USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation and contact details are refused.
-- NAME PLAQUES: a wealthy player can sponsor one of 7 places (a bench, a league...) and type up to 32 characters, shown on a sign to all players. Same filter; anyone can report a plaque; 3 reports replace its text.
-- PET NAMES: a player can type a pet's name, up to 14 characters. Same filter on our server; other players see it only after the server accepts it. Reporting a player covers it; 3 reports remove it.
-- PLAYER SHOPS: a player can rent a shop and set prices within fixed limits; other players buy there with coins. No typed text. FARM PENS: a player's farm animals (names picked from a list) stay visible at the farm while they are away. No typed text.
-- APPS WORKSHOP: on the in-game phone a player can write mini-apps in a toy language. They run only in the game (no network or device access) and are never shared.
-- No chat, voice, photos or links; 8 preset gestures only.
+USER CONTENT
+- USERNAME (optional), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.
+- NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign all see; same filter; 3 reports replace its text.
+- PET NAMES: up to 14 characters, same filter; shown once our server accepts it. 3 reports remove it.
+- PLAYER SHOPS: a player rents a shop and sets prices within limits; others buy there with coins; no typed text. FARM PENS: a player's animals (names from a list) stay while she's away.
+- APPS WORKSHOP: mini-apps a player writes in a toy language on the in-game phone; no network/device access, never shared.
+- WALL NOTES: a short note a player places in the Western Wall; never shown to others.
+- No chat, voice, photos, links; 8 preset gestures.
 
 ONLINE PLAY
-Players online share one world, labelled with usernames; they cannot touch, rob or arrest each other. Friends (both must agree) can do jobs together, share a wanted level and a cell, and pay each other's bail. Players in the casino share its roulette wheel. Tap a player (or Phone > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it from our server at once (5.1.1(v)). Settings > Play online turns it all off. Dina's mode: a side mode with no online play, ads, gambling or substances.
+Players online share one world, labelled by username; they can't touch or rob each other. PLAYER LAW (Settings, off by default): a player may let player police arrest her for what the game caught her doing; she can report it. Friends (both agree) do jobs together, share a wanted level and a cell, pay each other's bail. Casino players share one roulette wheel. Players elect or recall a town's mayor. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it and her notes from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
 
 ADS
-Google AdMob. A full-screen ad only at a stop in play (every second knock-out; once per jail stay at most), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
-
-EVERYTHING ELSE
-Ordinary open-world play: jobs, shops, homes, a bank (in-game coins only), pets, a farm, bowling, a hotel, flights.
+Google AdMob. A full-screen ad only at a stop in play (every second knock-out; once a jail stay at most), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
 
 UPDATES
-The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and more content of the kinds described here. The rating, store page and these notes are kept true to the game.
+The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
 ```
 
 > The last paragraph ("UPDATES") says what the owner decided on 2026-12-13: the app keeps updating itself,

@@ -7,12 +7,12 @@ import { saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { DELIVERY } from "./data.js";
-import { E, dayLedger, live, inTown, townId, onFoot, herPos, payBy, dist, chip, dayKey, payJob } from "./common.js";
+import { E, dayLedger, live, inTown, townId, onFoot, herPos, payBy, dist, chip, dayKey, payJob, thin } from "./common.js";
 
 const TOWN_NAME = { midwood: "Midwood", lakewood: "Lakewood" };
 const DV = { c: { el: null, text: "" } };
 const L = () => dayLedger("dv");
-/** Deliveries left today. */
+/** Full-pay deliveries left today (past them Feldman still has boxes — the small ones, for less: ci/limits). */
 export const left = () => Math.max(0, DELIVERY.perDay - L().n);
 /** The town whose exit comes next up the road (the one she'd reach first). */
 function nextTown() {
@@ -23,7 +23,7 @@ function nextTown() {
 }
 /** Take a delivery (Mr. Feldman's ✋). → the town name, or null. */
 export function take() {
-    if (!live() || cur() || !left()) return null;
+    if (!live() || cur()) return null;
     const town = inTown() ? townId() : nextTown();
     E.dv = Object.assign(L(), { job: { town, shop: null, t: 0, day: dayKey() } });
     saveSoon();
@@ -41,15 +41,15 @@ function shopFor(j) {
     return f;
 }
 function finish(j) {
-    const pay = payBy(DELIVERY.pay, j.t, DELIVERY.quick, DELIVERY.slow);
-    const led = L();
+    const led = L(), m = thin(led.n, DELIVERY.perDay);
+    const pay = Math.round(payBy(DELIVERY.pay, j.t, DELIVERY.quick, DELIVERY.slow) * m);
     led.n++; led.coins += pay; led.job = null;
     saveSoon();
     hideBeacon("earn:dv");
     const extra = payJob(pay, "earn:delivery");
     emit("stat", { id: "earnDeliveries", n: 1 });
     emit("earn:job", { kind: "delivery", phase: "done", pay });
-    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} 💰${extra}`, "gold", { key: "earn:dv", prio: 3 });
+    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} 💰${extra}${m < 1 ? " · one of Feldman's small boxes" : ""}`, "gold", { key: "earn:dv", prio: 3 });
 }
 hook("hud", dt => {
     const j = live() ? cur() : null;

@@ -82,7 +82,7 @@ its ARCHITECTURE section). It is NOT loaded into your context: before you touch 
 (`grep -n '^- \*\*<id>\*\*' 3d/FEATURES.md`); when you land a feature or change what one does, add / update its ONE
 entry THERE (not in this file).
 
-Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade.
+Feature ids: journey, law, garage, parking, roadevents, cameos, foot, interiors, dina, meta, dualsense, play, banter, atmos, party, hustle, streets, memory, world, feel, shabbos, town, community, homes, rides, exits, multiplayer, day, airport, abroad, hotel, casino, moves, openworld, native, lulu, cardoors, looktest, highwaylook, nozoom, whatsnew, fresh, install, heist, underworld, seasons, decor, friends, together, onegame, places, unstuck, accounts, yeshiva, life, impound, cameras, cars, carcare, crime, partners, shops, dealers, fuel, shul, clothes, lanes, realestate, earn, playershops, cityhall, pins, storefronts, family, houseitems, useit, usables, connect, coach, jerusalem, bugreport, sem, buzz, react, soldiers, market, phonestore, purpose, apps, pets, farm, careers, arcade, secrets, corporate, campus, robbery, fedprison, wallst, manhattan, stocks, finance, ipo, highlife, route, trade, scandal, secretary.
 
 Rules from those entries that apply to everyone:
 - **One game, not a menu of modes** (onegame): the title is one ▶ PLAY — don't add play modes to the title; everything
@@ -90,11 +90,22 @@ Rules from those entries that apply to everyone:
 - **Land something a player would notice → ONE note** in `features/whatsnew/notes.js` in its house style (≤ 2 a landing,
   ≤ 3 "big" a day).
 - **No repeatable free coins** (AGENTS.md golden rule 5); the casino + lottery wagers are the one recorded exception,
-  behind THE 18+ SWITCH `ctx.adult` (`core/ctx.js`; on for the web and the iPhone app from 2.1.0). Bars / bets go behind it.
+  recorded in rule 5. **There is no 18+ switch any more** (owner 2026-12-21: "Everything should be unlocked for all
+  players"): `ctx.adult` is always true for players (`core/ctx.js`; `?adult=0` is a test knob only) — gate nothing new on
+  it and build no "18+ off" variant.
 - **Overseas has ONE gate, `ctx.region`** (us / il — `features/abroad`); US-only things ask it, never their own flag.
 - **Dina's mode gets nothing new.** Cartoon only. Nothing holy is a prop, a gag or a reward. No real-world politics.
 - **No new pop-ups** (the calm budget): news is a line someone says, a letter, a row in 📱.
-- **Don't touch without the owner's word:** `server/` + the relay deploy, the iOS bundle id / signing / AdMob ids /
+- **The world says no, not the game** (AGENTS.md golden rule 14, owner 2026-12-20): no invisible gates (levels, account age,
+  greyed rows) — a person, a lock, a price, a law or a consequence stands in her way; every official road has a crooked
+  one that can go wrong, and corruption may pay some coins as a gamble (rule 5 › Corruption may pay). Read what it does NOT lift.
+  **No hard limits either** (owner 2026-12-21): no daily caps / position caps / hidden cooldowns — supply, a price that
+  moves against her, shrinking returns, people's patience and growing risk limit her; rule 5 stays, proven by a sim.
+  **More never makes less** (owner 2026-12-21): owning / doing more of something honest never lowers her total — the next
+  unit adds a little less (a gentle slope, no cliffs), never nothing and never a loss; what more COSTS her keeps rule 5.
+- **The relay:** builders may write + test `server/` code where it makes sense (golden rule 3 › STANDING APPROVAL) but never
+  deploy — the coordinator session deploys and tells the owner.
+- **Don't touch without the owner's word:** the iOS bundle id / signing / AdMob ids /
   `submit_to_app_store`, the app version (`package.json` "version" + "ota"."minNative" move together: golden rule 4c).
 
 Towns you can turn into (`features/town`: Lakewood, Midwood — every Cruise

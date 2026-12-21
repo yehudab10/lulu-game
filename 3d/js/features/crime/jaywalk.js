@@ -66,7 +66,7 @@ function settle(busted = false) {
     if (busted || n < PAY.jaywalk.from) return 0;
     const paid = payCapped("jaywalk", want, PAY.jaywalk.perDay);
     stat("crimeJaywalkSprees");
-    mustSee(`${PAY.jaywalk.name} ×${n}${paid > 0 ? ` · +${paid} 💰` : " · (no more coins for it today)"}`, paid > 0 ? "gold" : "", "crime:jay");
+    mustSee(`${PAY.jaywalk.name} ×${n}${paid > 0 ? ` · +${paid} 💰` : " · (the crowd stopped cheering a while ago)"}`, paid > 0 ? "gold" : "", "crime:jay");
     log("jaywalk", { settle: n, paid });
     return paid;
 }

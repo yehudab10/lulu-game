@@ -1,8 +1,8 @@
 // 🐐 KUGEL ACRES — the pure rules of her pen (features/farm/rules.js + data.js, ci/farm), in Node.
 //   • the save mends itself (unknown kinds, the caps, silly numbers)
 //   • her animals grow over REAL days; only grown hens lay; one day's eggs wait, they never pile up or spoil
-//   • THE HARD DAILY CAP (golden rule 5): whatever she does in a day, the stand pays ≤ PEN.dayCap coins — a brute-force
-//     run of random days proves it; a week pays ≤ 7 × the cap; with no hens it pays nothing
+//   • NO WALL, ONLY HENS (golden rule 5 by economics, ci/limits): full price up to PEN.dayCap a day, then half price; a day
+//     pays ≤ dayCap + a basket at half — and a week never more than the eggs that existed (the basket + what hens laid)
 //   • Shabbos / Yom Tov: nothing to collect, the stand is shut, nothing is lost
 //   • the petting zoo is a sink: feed costs ≥ 1, nothing else in the data pays
 //   • the wire form of her pen: a few characters, round-trips, never trusts the sender
@@ -26,7 +26,7 @@ module.exports = {
     // ── the save mends itself ──
     const bad = R.mend({ list: [{ k: "dragon" }, { k: "chick", n: 99, d: -5 }, { k: "kid" }, { k: "kid" }, { k: "chick" }, { k: "chick" }, { k: "chick" }, { k: "chick" }], basket: 1e9, sold: { d: 3, c: 1e9 }, tot: "x" });
     t.check("mend: unknown kinds go, one goat kid at most, the pen's cap holds", bad.list.length === P.max && bad.list.filter(a => a.k === "kid").length === 1 && !bad.list.some(a => a.k === "dragon"));
-    t.check("mend: numbers back in range", bad.basket === P.basket && bad.sold.c === P.dayCap && bad.tot.eggs === 0 && bad.list[0].n < P.names.chick.length && bad.list[0].d === 0);
+    t.check("mend: numbers back in range", bad.basket === P.basket && bad.sold.c === P.dayCap + P.basket * P.eggPrice && bad.tot.eggs === 0 && bad.list[0].n < P.names.chick.length && bad.list[0].d === 0);
     t.check("mend: nonsense → a blank pen", R.mend(null).list.length === 0 && R.mend("x").basket === 0);
 
     // ── getting animals ──
@@ -61,10 +61,10 @@ module.exports = {
     t.check("…and nothing is lost: the day after, the eggs are there", R.waiting(S, D1 + 2, rest) === 3);
 
     // ── THE HARD DAILY CAP: brute force ──
-    let worst = 0, weekWorst = 0, neg = false, basketOver = false;
+    let worst = 0, weekWorst = 0, neg = false, basketOver = false, eggsOver = false;
     let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     for (let run = 0; run < 300; run++) {
-        const T = R.blank(); let day = 30000, week = 0;
+        const T = R.blank(); let day = 30000, week = 0, laid = 0;
         // (the most generous start: a full pen of grown hens, a full basket carried in)
         for (let i = 0; i < P.max; i++) R.add(T, "chick", day - 50);
         T.basket = P.basket;
@@ -72,7 +72,7 @@ module.exports = {
             let today = 0;
             for (let step = 0; step < 40; step++) {
                 const r = rnd();
-                if (r < 0.4) R.collect(T, day);
+                if (r < 0.4) laid += R.collect(T, day);
                 else if (r < 0.8) { const s = R.sell(T, day); today += s.coins; if (s.coins < 0) neg = true; }
                 else if (r < 0.9) R.add(T, rnd() < 0.5 ? "chick" : "kid", day);
                 else R.mend(T);
@@ -80,10 +80,14 @@ module.exports = {
             }
             worst = Math.max(worst, today); week += today;
         }
-        weekWorst = Math.max(weekWorst, week);
+        weekWorst = Math.max(weekWorst, week); if (week > (P.basket + laid) * P.eggPrice) eggsOver = true;
     }
-    t.check(`THE CAP: 300 random weeks, never more than ${P.dayCap} coins in a day`, worst <= P.dayCap, `worst day ${worst}`);
-    t.check("…a week never pays more than 7 × the cap, and a steady week only what the hens lay", weekWorst <= 7 * P.dayCap, `worst week ${weekWorst}`);
+    const dayTop = P.dayCap + R.overCoins(0, P.basket * 8);
+    t.check(`NO WALL: 300 random weeks, never more than ${P.dayCap} + eight baskets past the room (${dayTop}) in a day (worst ${worst})`, worst <= dayTop, `worst day ${worst}`);
+    { const pr = Array.from({ length: 30 }, (_, k) => R.overPrice(k));
+      t.check(`MORE NEVER MAKES LESS: past the room each egg fetches ${pr.slice(0, 6).map(p => p.toFixed(2)).join(", ")} … ${pr[29]} — ≥ 80 % of the one before, never under ${P.halfPrice}`, pr.every((p, i) => p >= P.halfPrice && (!i || p >= 0.8 * pr[i - 1] - 1e-9))); }
+    t.check(`…a week never pays more than the eggs that existed (worst ${weekWorst}): the hens are the limit, not a counter`, !eggsOver && weekWorst <= (P.basket + 7 * P.max * P.kinds.chick.eggs) * P.eggPrice);
+    { const Q = R.blank(); Q.basket = P.basket; const s = R.sell(Q, 5); t.check(`a full basket in one go: ${s.eggs} eggs for ${s.coins} (${P.dayCap / P.eggPrice} at full, ${s.half} past the room, gently cheaper) — nothing left behind`, s.eggs === P.basket && s.coins === P.dayCap + R.overCoins(0, P.basket - P.dayCap / P.eggPrice) && Q.basket === 0); }
     t.check("never a negative sale, the basket never over its size", !neg && !basketOver);
     const E = R.blank(); E.basket = 0;
     t.check("no hens, an empty basket: the stand pays nothing", R.sell(E, 1).coins === 0 && R.quote(E, 1).why === "empty");

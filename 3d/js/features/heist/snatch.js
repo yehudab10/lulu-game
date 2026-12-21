@@ -12,15 +12,19 @@
 //                     Parked off the road (a lot — the TKA's is ~200 m off the highway's line) he can't find the way out:
 //                     he lurches back and forth in the space and leaves it there. After a ditch the chip + beacon point at
 //                     her car until she reaches it. 🔒 Better cars are harder to take (guardOf: locks / an alarm).
+//   ci/thieves (roadmap 80): on foot the warning is the REACTION ROW (underworld/react.js — 🤸 ROLL AWAY · 👜 HOLD BAG,
+//                     TS.warnFoot s, a thumb's window) and after a grab the row offers 📞 SHOMRIM: they stop the moped at the
+//                     next light and EVERY coin comes back (no bonus — that's for her own catch) — no chase needed.
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { wallet, store, saveSoon } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
-import { TUNE, PAY, SNATCH, THEFT } from "./data.js";
+import { TUNE, PAY, SNATCH, THEFT, thinOf, THIN_LINE } from "./data.js";
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, setChip, setBeacon, fmtM, sfx, burst, inTown, g, freeMode } from "./common.js";
 import { SKIN_SHOP } from "../garage/data.js";
+import { showRow, hideRow } from "../underworld/react.js";
 
 const TS = TUNE.snatch, TT = TUNE.theft;
 const MODELS = ["heistMoped", "heistRobber", "heistProps"];
@@ -89,7 +93,8 @@ function snatchTick(dt) {
         ev.s += ev.v * dt;
         if (ev.s > lulS - 1.2 || ev.t > 8) {
             ev.phase = "warn"; ev.t = 0;
-            H.banner(warnHtml(ev), Math.round(TS.warn * 1000) + 300, { key: "heist:snatch", prio: 3 });
+            ev.moveN = ctx.moves && ctx.moves.footInfo ? ctx.moves.footInfo().n : 0;
+            if (ev.mode !== "foot") H.banner(warnHtml(ev), Math.round(TS.warn * 1000) + 300, { key: "heist:snatch", prio: 3 });     // (on foot: the reaction row says it)
             npcSays(ev.rider.obj, pick(SNATCH.creep), TS.warn);
             if (ctx.foot && ctx.foot.addSpot) ev.spotRm = ctx.foot.addSpot({ pos: () => (SN.ev === ev && ev.phase === "warn" ? { x: ev.x, z: ev.z } : null), r: 6, first: true,
                 label: "✋ CLUTCH YOUR PURSE!", short: "PURSE", act: () => dodge(ev, "purse") });
@@ -98,7 +103,17 @@ function snatchTick(dt) {
         ev.v = 0;
         ev.s += (lulS - 0.6 - ev.s) * Math.min(1, dt * 3);
         if (ev.mode === "car" && car.speed > 7) return dodge(ev, "drove");
-        if (ev.t >= TS.warn) grab(ev);
+        const win = ev.mode === "foot" ? TS.warnFoot || TS.warn : TS.warn;
+        if (ev.mode === "foot") {
+            const mv = ctx.moves && ctx.moves.footInfo ? ctx.moves.footInfo() : null;
+            if (mv && mv.on && mv.n !== ev.moveN) return dodge(ev, "roll");
+            showRow({ title: SNATCH.rowWarn, frac: () => (SN.ev === ev && ev.phase === "warn" ? 1 - ev.t / win : 0), buttons: [
+                { id: "roll", icon: "🤸", word: "ROLL AWAY", glyph: "footMove", act: () => { if (ctx.moves && ctx.moves.footMove && ctx.moves.footMove()) dodge(ev, "roll"); } },
+                { id: "bag", icon: "👜", word: "HOLD BAG", glyph: "interact", act: () => dodge(ev, "purse") },
+            ] });
+            ev.row = true;
+        }
+        if (ev.t >= win) grab(ev);
     } else if (ev.phase === "flee") {
         const top = ev.mode === "foot" ? TS.speedFoot : inTown() ? TS.speedTown : TS.speedCar;
         // on foot it sputters (he never did fix that carburettor)
@@ -110,8 +125,11 @@ function snatchTick(dt) {
         const end = clampS(ev);
         const gap = distTo(ev.x, ev.z);
         const r = ev.mode === "foot" ? TS.catchFoot : TS.catchCar;
-        if (gap < r && (ev.mode === "foot" || car.speed > 2)) return caught(ev);
+        if (gap < r && (ev.mode === "foot" ? ev.t > 0.9 : car.speed > 2)) return caught(ev);     // (on foot: a beat after the grab — he starts right beside her)
         if (ev.t > TS.maxT || gap > TS.lostR || (end && gap > 60)) return lost(ev);
+        if (!ev.called) { showRow({ title: SNATCH.rowFlee(ev.take), buttons: [{ id: "call", icon: "📞", word: "SHOMRIM", cls: "call", act: () => callShomrim(ev) }] }); ev.row = true; }
+        else if (ev.row) { hideRow(); ev.row = false; }
+        if (ev.called && ev.t - ev.called > TS.shomrim) return shomrimBack(ev);
         setChip("🛵 GET YOUR COINS BACK", `${ev.mode === "foot" ? "run him down" : "clip the moped"} · −${ev.take} 💰 · ${fmtM(gap)}`, 1 - ev.t / TS.maxT, "#26C6DA");
         setBeacon({ x: ev.x, y: 0, z: ev.z, lift: 2.4 }, "#26C6DA");
         if (Math.random() < 0.08) sfx.buzz();
@@ -123,8 +141,30 @@ function snatchTick(dt) {
     place(ev);
     if (ev.rider) ev.rider.update(dt, { sit: true, cheer: ev.phase === "flee" && Math.sin(ctx.time * 3) > 0.6 });
 }
+/** 📞 one tap while he flees: the Shomrim stop the moped at the next light (they say it takes a moment). */
+function callShomrim(ev) {
+    if (SN.ev !== ev || ev.phase !== "flee" || ev.called) return;
+    ev.called = Math.max(0.01, ev.t);
+    luluSays(pick(SNATCH.call), true);
+    setTimeout(() => { if (SN.ev === ev) luluSays(pick(SNATCH.dispatch), true); }, 1100);
+    emit("heist:snatch", { phase: "called", mode: ev.mode });
+}
+/** …and they do: every coin he took, no bonus. */
+function shomrimBack(ev) {
+    ev.phase = "out"; ev.t = 0;
+    wallet.add(ev.take);
+    ctx.G.coins = (ctx.G.coins || 0) + ev.take;
+    sfx.coin();
+    H.banner(SNATCH.shomrimBack(ev.take), 2600, { key: "heist:snatch", prio: 3 });
+    setChip(null); setBeacon(null);
+    if (ev.row) { hideRow(); ev.row = false; }
+    remember("snatch", { got: true, n: ev.take, shomrim: true });
+    emit("heist:snatch", { phase: "shomrim", n: ev.take, mode: ev.mode });
+    endSnatch();
+}
 function dodge(ev, how) {
     if (ev.phase !== "warn") return;
+    if (ev.row) { hideRow(); ev.row = false; }
     ev.phase = "out"; ev.t = 0; ev.v = 6;
     if (ev.spotRm) { ev.spotRm(); ev.spotRm = null; }
     H.toast("😤 Not today! He wobbles off empty-handed", "gold", { key: "heist:snatch" });
@@ -135,6 +175,7 @@ function dodge(ev, how) {
 }
 function grab(ev) {
     if (ev.spotRm) { ev.spotRm(); ev.spotRm = null; }
+    if (ev.row) { hideRow(); ev.row = false; }
     const have = wallet.coins;
     const take = Math.max(1, Math.min(TS.cap, Math.ceil(have * TS.capFrac), have));
     if (!wallet.spend(take)) { ev.phase = "out"; ev.t = 0; return; }
@@ -154,8 +195,9 @@ function caught(ev) {
     if (ev.rider) { ev.rider.obj.rotation.z = 0.8; }
     // (the bonus: PAY.snatchBonusDay a REAL day, saved — a moped creeps up every few minutes she sits still, so catching
     //  him was a repeatable +15; what he took always comes back)
-    const SD = snatchDay(), bonus = SD.n < (PAY.snatchBonusDay || 3) ? PAY.snatchBonus : 0, back = ev.take;
-    if (bonus) { SD.n++; saveSoon(); }
+    //  (ci/limits: no wall — past the day's full ones the bonus thins, and the rider says why)
+    const SD = snatchDay(), th = thinOf(SD.n, PAY.snatchBonusDay || 3), bonus = PAY.snatchBonus > 0 ? Math.max(1, Math.round(PAY.snatchBonus * th)) : 0, back = ev.take;
+    SD.n++; saveSoon();
     // the wallet gets back exactly what he took (+ a bonus as ordinary coins)
     wallet.add(back);
     ctx.G.coins = (ctx.G.coins || 0) + back;
@@ -163,13 +205,14 @@ function caught(ev) {
     sfx.coin(); sfx.yay();
     burst(ev.x, 1.0, ev.z, 20, 3.5, [1, 0.84, 0.25], 0.35, 0.9);
     H.banner(`<b>🛵 GOT IT BACK! +${back} 💰${bonus ? ` (+${bonus} bonus)` : ""}</b><small>${pick(SNATCH.caught)}</small>`, 2600, { key: "heist:snatch", prio: 3 });
-    npcSays(ev.rider.obj, pick(SNATCH.caught), 2.2);
+    npcSays(ev.rider.obj, th < 1 ? pick(THIN_LINE) : pick(SNATCH.caught), 2.2);
     setChip(null); setBeacon(null);
     stat("heistSnatchCaught", 1);
     remember("snatch", { got: true, n: back });
     emit("heist:snatch", { phase: "caught", n: back, bonus, mode: ev.mode });
 }
 function lost(ev) {
+    if (ev.called) return shomrimBack(ev);          // (she called: they were already waiting at the light)
     ev.phase = "out"; ev.t = 0;
     H.banner(SNATCH.lost(ev.take), 2600, { key: "heist:snatch", prio: 2 });
     setChip(null); setBeacon(null);
@@ -182,6 +225,7 @@ export function endSnatch() {
     SN.ev = null;
     SN.nextT = rand(TS.every[0], TS.every[1]);
     if (!ev) return;
+    if (ev.row) { hideRow(); ev.row = false; }
     if (ev.spotRm) ev.spotRm();
     if (ev.obj.parent) ev.obj.parent.remove(ev.obj);
     if (ev.phase === "flee") { setChip(null); setBeacon(null); }

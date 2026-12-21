@@ -33,7 +33,7 @@ import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
-import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble } from "./bubbles.js";
+import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, HUSH as SAY_HUSH, clearFor } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
@@ -870,9 +870,21 @@ function footUpdate(dt, P) {
 
 // another feature's scripted moment on foot (streets' carjack / bail-out roll): its update owns Lulu
 // until it returns false; the world, traffic and townsfolk keep living around her
+// 📱🖱️ A script with `tap: true` is played with ONE press (a chant on the beat, a clap, a paddle swing): the ✋ button stays
+// up while it runs AND a tap / a click anywhere on the picture is that press. (A script hides the walk's ✋, so on a phone
+// these games had nothing to press — the owner, 2026-12-21. Not a tap on a real button: those press what they say.)
+let scriptTap = false;
+document.addEventListener("pointerdown", e => {
+    if (!F || F.phase !== "script" || !F.script || !F.script.tap || ctx.state !== "footRun" || ctx.dialogOpen) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+    scriptTap = true;
+}, true);
 function updateScript(dt, P) {
     const sc = F.script;
     let more = false;
+    if (scriptTap && sc && sc.tap && P) P.interact = true;
+    scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
@@ -1843,6 +1855,8 @@ function updateChase(dt) {
     }
     const ch = F.chase, o = ch.p.obj;
     ch.t += dt;
+    // (ci/robbery: his hand is on her shoulder — a CAUGHT hook is playing its scene; or he's shaken off for a moment)
+    if ((ch.held || ch.holdT > 0) && !ch.giveUp) { if (!ch.held) ch.holdT -= dt; if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.p.face(F.pos.x, F.pos.z, dt, 8); ch.p.update(dt, { walk: 0 }); ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }
     if (ch.giveUp) {
         if (ch.lg) { ch.lg = 0; lungeClear(ch); }       // (given up mid-lunge / mid-sprawl: he's on his feet to walk off)
         ch.giveUp -= dt;
@@ -1905,6 +1919,7 @@ function lostCop(ch, line = "Lost the cop! 😎") {
     emit("stat", { id: "escapes", n: 1 });
 }
 
+const CAUGHT = [];       // (ctx.foot.onCaught — ci/robbery's caught scene)
 function startFootChase(from) {
     if (!models.copPerson) return null;
     const p = spawnPerson("copPerson");
@@ -1927,6 +1942,28 @@ function caught(extra = null) {
     if (!extra && F && F.chase && F.chase.charges) extra = F.chase.charges;     // (a chase started with its own charges: features/homes' burglary)
     let charges = (ctx.law && Array.isArray(ctx.law.charges) && ctx.law.charges.length) ? ctx.law.charges.slice() : ["EVADING ARREST", "RESISTING ARREST"];
     if (extra) charges = extra.concat(charges.filter(c => !extra.includes(c)));
+    // 🚓 ci/robbery: "caught" can be a scene she plays (run · bribe · talk · go quietly) — a CAUGHT hook that wants it returns a
+    // promise of "arrest" (+ more charges) | "run" (he's shaken off a moment) | "free" (he lets her go); he holds still meanwhile
+    const ch0 = F && F.chase;
+    if (ch0 && !ch0.held && !ch0.passed) {
+        for (const fn of CAUGHT) {
+            let pr = null;
+            try { pr = fn(charges.slice(), ch0); } catch (e) { console.error("[foot] caught hook", e); }
+            if (!pr || typeof pr.then !== "function") continue;
+            ch0.held = true;
+            const done = v => {
+                ch0.held = false;
+                if (!F || F.chase !== ch0) return;
+                const r = v && typeof v === "object" ? v : { to: v };
+                if (r.to === "run") { ch0.holdT = r.secs || 1.5; return; }
+                if (r.to === "free") { lostCop(ch0, r.line || "He lets her go. 😮‍💨"); return; }
+                ch0.passed = true;
+                caught(r.charges && r.charges.length ? r.charges : extra);
+            };
+            pr.then(done, () => done("arrest"));
+            return;
+        }
+    }
     if (ctx.law && ctx.law.arrest) {
         // law places its own Lulu at this spot for the arrest scene (onFoot + x/z/h)
         const at = F && F.pos ? { x: F.pos.x, z: F.pos.z, h: F.h || 0 } : {};
@@ -2035,11 +2072,26 @@ function doorReach(at, o, p = F && F.pos) {
 }
 /** Places with NO ✋ at all (ci/jerusalem: the Kotel plaza — a quiet place): fn(pos) → true while she's in one. */
 const QUIET = [];
+/** In a quiet place: the nearest spot marked `quiet: true` in reach (ci/kotel: the note stand + the stones), else none. */
+function quietSpot() {
+    let best = null;
+    for (const sp of spotList) {
+        if (!sp.quiet) continue;
+        let at = null;
+        try { at = sp.pos ? sp.pos() : sp; } catch (e) { at = null; }
+        if (!at) continue;
+        const lbl = typeof sp.label === "function" ? sp.label() : sp.label;
+        if (!lbl) continue;
+        const d = Math.hypot(at.x - F.pos.x, at.z - F.pos.z), r = sp.r || 2.0;
+        if (d < r && (!best || d / r < best.score)) best = { kind: "spot", ent: sp, label: lbl, score: d / r, d };
+    }
+    return best;
+}
 /** Places that frame their own shot (see footCamera › FRAMES). */
 const FRAMES = [];
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
-    if (F.hush) return null;
+    if (F.hush) return quietSpot();        // (ci/kotel: only a quiet place's OWN spots — `quiet: true` — come through)
     const out = [];
     const p = F.pos;
     const consider = (kind, ent, label, x, z, range) => {
@@ -2050,7 +2102,7 @@ function interactables() {
         const reg = ctx.interiors && ctx.interiors[dr.id];
         // (walking up to a door: its inside starts loading now, so the step through is short)
         if (reg && reg.warm && Math.hypot(dr.x - p.x, dr.z - p.z) < 22) reg.warm();
-        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔒 CLOSED — back soon", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
+        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
     }
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
@@ -2308,11 +2360,26 @@ function doDisguise() {
     for (let i = 0; i < 18; i++) ctx.car.fx.emit(F.pos.x + rand(-0.6, 0.6), 1.0, F.pos.z + rand(-0.6, 0.6), rand(-2, 2), rand(2, 4.5), rand(-2, 2), 0.3, 0.8, cols[i % 4]);
 }
 
+/** 🔔 ci/freedom (golden rule 14): a door with no inside used to say only CLOSED — back soon. Now each door has its own
+ *  reason, from the world — a sign with hours, a private house, someone answering from inside (a stable pick per door). */
+export const DOOR_NO = [
+    "*from inside* We're CLOSED! The sign says so! …There's no sign? Then I'm saying so!",
+    "*a sign on the glass* BACK AT 3. (It is not 3. It is never 3.)",
+    "*a voice through the door* This is a HOUSE, sweetie. Private. The store is next door.",
+    "*knock knock* …*a dog barks, then nothing.* Nobody home but Shnitzel.",
+    "*a sign* CLOSED FOR A SIMCHA. MAZAL TOV TO US.",
+    "*from upstairs* Deliveries round the back! …You're not a delivery? Then goodbye!",
+    "*a sign* INVENTORY. DO NOT DISTURB. WE ARE COUNTING.",
+];
+function doorNo(door) {
+    let h = 7; for (const c of String(door.id || "") + "|" + Math.round(door.x || 0) + "|" + Math.round(door.z || 0)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return DOOR_NO[h % DOOR_NO.length];
+}
 // ── doors → the interiors feature ───────────────────────────────────────
 function enterDoor(door) {
     const reg = ctx.interiors && ctx.interiors[door.id];
     if (!reg) {
-        floater(F.lulu.obj, "🔒 CLOSED — back soon", "#FF8A80", 1.6, 2.4);
+        bubble(new THREE.Vector3(door.x, 0.2, door.z), doorNo(door), 3, { own: true });   // (ci/freedom: a reason in the world, per door)
         bubble(F.lulu.obj, pick(["Closed?! On a TUESDAY?", "Ugh. Fine. NEXT.", "Who closes at noon?!"]), 1.8);
         A.sfxBump();
         return;
@@ -2646,7 +2713,7 @@ on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
-        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
+        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && (F.script?.hand || F.script?.tap))) });
     // (ci/exit-car: the 🚶‍♀️ WALK button that showed only stopped at a kerb + streets' ✋ BAIL are ONE button now — ./exit.js)
     exitBtn = addExitButton();
 });
@@ -2805,12 +2872,17 @@ ctx.foot = {
     },
     /** A speech bubble over any 3D object while she's on foot (opts.cls: "" | "pink" | "cop" | "drunk"). */
     say(obj, text, sec = 2.2, opts = {}) { return bubble(obj, text, sec, opts); },
+    /** A quiet moment (ci/kotel): fn(anchor) → true while no bubble may show over that anchor; clearSay(anchor) takes one down. */
+    hushSay(fn) { SAY_HUSH.push(fn); return () => { const i = SAY_HUSH.indexOf(fn); if (i >= 0) SAY_HUSH.splice(i, 1); }; },
+    clearSay(anchor) { if (anchor) clearFor(anchor); },
 
     /** Add an on-foot interactable: { x, z } or pos() → {x, z}; r; label (string | fn); act(); first (urgent: it
      *  wins the ✋ button over other things in reach — a tackle). Returns a remover. */
     addQuiet(fn) { QUIET.push(fn); },
     /** 🎬 A place's own camera while she stands in it: fn(F) → { from: Vector3, look: Vector3, fov?, rate? } | null (ci/jerusalem2). */
     addFrame(fn) { FRAMES.push(fn); },
+    /** 🚓 ci/robbery: when the cop's hand is on her — fn(charges, chase) → a promise (see caught()) to play a scene first, or null. */
+    onCaught(fn) { if (typeof fn === "function" && !CAUGHT.includes(fn)) CAUGHT.push(fn); },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

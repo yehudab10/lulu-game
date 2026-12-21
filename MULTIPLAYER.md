@@ -485,3 +485,27 @@ the worker and the local relay); tests `node server/test-claims.mjs`.
 | limits | claims: ≤ 8 held per player per room, ≤ 4 claim messages a second; notes: ≤ 10 live per player per room, ≤ 6 writes a minute, ≤ 64 per room (the one closest to running out makes room); listeners can't send either |
 | kept | claims in memory only (a room that restarts frees everything); notes saved as ONE storage value per room, ≤ 120 saves an hour per room (past that: memory only until the next allowed save) |
 | budget | each `c` / `m` = 1 incoming message (1/20 request); normal play ≈ 30 a player-hour ≈ +0.2 %; note saves count on `/world/usage` (`roomSaves`, their own free allowance of 100,000 rows written a day) |
+
+## 3D — PLAYERS GO PUBLIC: /stocks/* v2 (ci/stocks + ci/ipo; `server/stocks.mjs`, kill switch `WORLD.stocks`, shipped 0)
+
+Plan + ledger: `3d/docs/next/ci-ipo.md`. Additive: an old client never calls it; a client against an old relay gets a 404
+on `/stocks/config` and shows no player listings. Writes need the account's pid + secret and a username.
+
+| endpoint | what |
+|---|---|
+| GET `/stocks/config` | `{ v: 2, cfg: { kinds, ipo: { shares, window, minAge, sells, fees, uw, bell, lockup, depth } } }` (or `{ off: 1 }`) |
+| GET `/stocks/board` | every live listing: `{ t, kind, o (username), name (the shop's checked name), price, ipo, F, state, float, own, week[7] }` — cached a minute |
+| POST `/stocks/mine` (pid + secret) | her holdings, `due` (dividends settled lazily here), her listing (state, price, own, escrow left, lock-up end), her cases, `ban` ms left, `owe` — never readable by pid alone |
+| POST `/stocks/audit` `{ ref }` | the auditor: the relay's 28-day books of HER shop (`raw`, `rp`, `conc`, `M`, `age`, `ready`, `mult`, `V`) |
+| POST `/stocks/list` `{ t, ref, f, pitches[3], cook?, friendly?, backdate?, rumour?, consultant? }` | the offering (the relay computes the price; `t` only from the fixed word list `ipo/data.js › TICKERS`; a shop / owner that listed before gets no second bell) → `{ p, d, V, gross, uw, fund, esc, bell, weeks, own }` |
+| POST `/stocks/order` `{ t, side, n, rid? }` | against the float; the owner only sells, after the lock-up (paid a quarter now, `later` as the shop pays); `rid` = a replay answers the first answer |
+| POST `/stocks/move` `{ t, m: branch / cut / dividend (coins) / pump / hide }` | her moves, each checked on the relay; each repeat believed half as much, all of them inside −15 … +20 % of the books; a crooked one → heat + the Commission looks at once |
+| POST `/stocks/collect` | what the relay owes her → her phone (zeroed) |
+| POST `/stocks/delist` `{ t, pay }` | she takes it private: settled ONLY from money the relay holds for her (escrow, dues, her till); holders get the house's bid + the premium her money covers; the rest is her debt + a ban |
+| POST `/stocks/report` `{ t }` | "something's fishy": the Commission's attention (heat + a look now) — never a delisting |
+
+Stored: player ids + numbers; the 6-letter ticker is the only text (the username filter, report). Budget (Free plan):
+the board ≤ 1 computation a minute; clients ask the board only while a board / 📱 is on screen and `mine` on boot + after
+an action; writes ≥ 1.5 s apart an account; results / escrow / the Commission run lazily when a listing is read — no timer;
+`onSale` adds ≤ 3 row writes to a real shop sale (dividends are one running index a listing, settled per holder when touched); with the flag at 0 no table is made. ~200 daily players ≈ 4–6 k requests a day (of 100 k).
+

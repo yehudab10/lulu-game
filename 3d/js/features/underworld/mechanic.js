@@ -26,6 +26,8 @@ const damaged = () => {
 };
 /** The "borrowed" ride she's in (a jacked / hotwired car): { key, label } | null. */
 export function rideNow() {
+    // (ci/freedom: Refael's test car once he has reported it stolen — features/shops; its own price + report odds)
+    try { const h = ctx.shops && ctx.shops.hotCar && ctx.shops.hotCar(); if (h) return h; } catch (e) { /* no shops */ }
     const v = ctx.foot && ctx.foot.vehicle;
     if (!v || !ctx.foot.borrowed) return null;
     // (Ima's family minivan — features/cars' never-stuck ride, no paint of its own — isn't hers to sell; and while her OWN car
@@ -166,6 +168,11 @@ export function clearShack(O = UW.offer) {
     O.cleanup();
 }
 
+/** 🧺 (ci/robbery) other features' rows at Velvel's: { id, label() → text | null (not offered), act(D) → Promise } —
+ *  ctx.underworld.velvelRow(row). D is the deal (D.say(who, text), D.choose(text, options)). */
+export const ROWS = [];
+export function velvelRow(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); return () => { const i = ROWS.indexOf(row); if (i >= 0) ROWS.splice(i, 1); }; }
+
 function hotRoll() { return UW.force.hot != null ? !!UW.force.hot : Math.random() < SPAWN.mechanic.hot; }
 function makeHot(why) { UW.hot = { why, seeT: 0, coolT: 0 }; addHeat(TUNE.heat.add.hotParts, "hot"); }
 
@@ -179,8 +186,10 @@ function deal(O) {
         if (damaged()) { opts.push(fill(MECH.fix, { price: fixP })); acts.push("fix"); }
         if (ctx.streets && ctx.streets.paint && ctx.streets.paint.repaint) { opts.push(fill(MECH.paint, { price: paintP })); acts.push("paint"); }
         if (ride) { opts.push(fill(MECH.sell, { ride: ride.label, pay: ride.pay })); acts.push("sell"); }
+        for (const r of ROWS) { let l = null; try { l = r.label(); } catch (e) { l = null; } if (l) { opts.push(l); acts.push(r); } }
         opts.push(MECH.look); acts.push("look");
         const act = acts[await D.choose(MECH.ask, opts)];
+        if (act && typeof act === "object") { O.done = "dealt"; try { await act.act(D); } catch (e) { console.error("[underworld] velvel row", e); } return; }
         O.done = "dealt";
         if (act === "fix") {
             if (!pay(fixP, "velvel")) { await D.say("velvel", fill(MECH.broke, { price: fixP })); return; }
@@ -205,6 +214,7 @@ function deal(O) {
             log("velvel", { result: "paint", hot, color: c.name });
         } else if (act === "sell") {
             earn(ride.pay, "velvel");
+            if (ride.hot && ctx.shops && ctx.shops.chopped) ctx.shops.chopped();      // (Refael's car: it's parts now — his own way back)
             await D.say("velvel", pick(MECH.sold));
             // his cousin brings her own car round (a puff of smoke covers the swap — the chop shop's trick)
             const car = ctx.car;
@@ -212,9 +222,9 @@ function deal(O) {
             if (ctx.foot && ctx.foot.drive) ctx.foot.drive({ own: true, x: car.pos.x, z: car.pos.z, h: car.h });
             addHeat(TUNE.heat.add.sell, "sell");
             stat("uwVelvelSales");
-            const report = UW.force.report != null ? !!UW.force.report : Math.random() < SPAWN.mechanic.report;
-            log("velvel", { result: "sell", pay: ride.pay, kind: ride.key, report });
-            if (report) D.after(() => { if (ctx.law && ctx.law.callIn) ctx.law.callIn(MECH.sellCharge, { msg: MECH.sellCall }); });
+            const report = UW.force.report != null ? !!UW.force.report : Math.random() < (ride.report != null ? ride.report : SPAWN.mechanic.report);
+            log("velvel", { result: "sell", pay: ride.pay, kind: ride.key, report, hot: !!ride.hot });
+            if (report) D.after(() => { if (ctx.law && ctx.law.callIn) ctx.law.callIn(ride.charge || MECH.sellCharge, { msg: MECH.sellCall }); });
         } else {
             await D.say("velvel", pick(MECH.bye));
             log("velvel", { result: "look" });

@@ -81,6 +81,8 @@ export const L = {
     dutyFree: "🛍️ Duty-free",
     layLowAsk: "🎫 A ticket out of town till this blows over? {n} coins. (Once a day.)",
     layLowDone: "I already left town today. Twice would look suspicious.",
+    layLowAgain: "AGAIN? Twice in one day isn't a vacation, sweetie, it's a PATTERN. Same price. People remember a second trip.",
+    layLowSpotted: "*at arrivals* Back from Boca AGAIN, Ms. Bruck? Twice in a day? …I know that face. The heat's still on you.",
     layLowCops: "Not with a cop RIGHT there!",
     layLowCard: "✈️ <b>LULU WAS AWAY</b><small>three days at Bubbe's in Boca · early-bird dinners · back on the red-eye · the cops forgot her face</small>",
     parking: "🅿️ Long-term parking — a car left here is never towed.",

@@ -17,6 +17,7 @@ export const SKED = {
     show: 3,               // flights on sale at once
     lastMinute: 1500,      // departs within 25:00 → a last-minute fare
     groupEvery: 35,        // boarding groups are called this many seconds apart (group 1 = business, at boardOpen)
+    earlyOk: 0.4, lastGroup: 4,   // ci/freedom: boarding before her group — the agent lets her 40 % of the time (once a leg); no → the LAST group
     groups: 4,
 };
 /** The flights: k % 3 picks the row (out = JFK → TLV, back = TLV → JFK). */
@@ -149,6 +150,9 @@ export const L = {
     gate: { who: "Gate agent", emoji: "🎫", color: "#283593" },
     gateCall: "Now boarding {no} — group {g}!",
     gateNotYet: "Group {group}. We're boarding group {now}. You'll know. Everyone will know.",
+    early: { wait: "🪑 I'll wait", try: "🙋 \"I have a tight connection…\"",
+        ok: ["…Fine. Go. Quickly. Don't look at group two.", "A tight connection. Sure. *scans it* Go before I change my mind."],
+        no: ["Everyone has a tight connection, motek. You're group {group} now. LAST. Enjoy the view.", "*doesn't look up* Group {group}. That's last. Next time, a better story."] },
     gateBoard: "Group {group}, welcome aboard! Seat {seat}. Mind the man with the cholent pot.",
     gateClosed: "The doors are closed for {no}. I'm sorry — TKA at the counter can rebook you.",
     // 🛫 the jet bridge (bridge.js): one line from the attendant at the plane's door; the B button in the tube
@@ -260,7 +264,7 @@ export const COURIER = {
 
 /** 🧳 Slots for other features at the trip's own moments (features/purpose: the suitcase goes on the belt). Each entry is
  *  awaited in turn after the desk's own words: checkin(rt, { dir: "out" | "back", agent, cls, sp }) — sp = the agent's voice. */
-export const TRIP_HOOKS = { checkin: [] };
+export const TRIP_HOOKS = { checkin: [], customs: [] };   // customs: Ben Gurion's passport control, after the stamp questions (🧳 features/trade)
 export async function runTripHooks(name, rt, info) {
     for (const h of TRIP_HOOKS[name] || []) { if (!rt || rt.disposed) return; try { await h(rt, info); } catch (e) { console.error("[abroad] hook " + name, e); } }
 }

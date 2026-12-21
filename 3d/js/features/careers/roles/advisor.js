@@ -62,6 +62,11 @@ export default {
         ribbonAsk: (m) => `What does ${m} open next? It'll be out on the street soon.`,
         ribbonBad: "🚗 \"Open my driveway\"",
         ribbonBadSay: "\"Her driveway?\" The secretary writes it down. Then crosses it out. Then writes \"NO\".",
+        holeAsk: "One road crew this week. Three potholes. Which one gets filled?",
+        holeSay: (n) => `"${n}" it is. The cones go out today. The crew comes when the crew comes.`,
+        holesDone: "Every pothole in town is filled. It's suspicious. Winter will bring new ones. It always does.",
+        signAsk: "The welcome sign has room for one small line, on a board in the flower bed. What does it say?",
+        signSay: (l) => `"${l}." He reads it out loud twice. The sign shop has it by tomorrow.`,
         ribbonSay: (w) => `\"${w}\" it is. The scissors are being polished. Look for it on your street.`,
     },
 
@@ -82,6 +87,35 @@ export default {
     },
 
     // ── the briefing: each a decision; `q` may be one per town (the mayor's taste) ──
+    // ── the town's own: three potholes each (where: a town spot / a civic door + metres along her side's lane) and the welcome
+    //    sign's small line (a board in its flower bed) — q by each mayor's taste (Kugelman: busy roads + plain words;
+    //    Marxdani: the People) ──
+    town: {
+        lakewood: {
+            holes: [
+                { id: "r9", name: "the Route 9 crater", at: "welcome", ahead: 26, q: "well" },
+                { id: "court", name: "the one outside the courthouse", civic: "court", ahead: 9, q: "okay" },
+                { id: "precinct", name: "the one by the precinct", civic: "precinct", ahead: -9, q: "okay" },
+            ],
+            signs: [
+                { line: "Home of the 40-minute carpool line", q: "well" },
+                { line: "Now with 3% fewer geese", q: "okay" },
+                { line: "Lulu was here", q: "bad", say: "\"LULU WAS HERE?\" He crosses it out. \"It's a SIGN, not a desk at school.\"" },
+            ],
+        },
+        midwood: {
+            holes: [
+                { id: "ocean", name: "the Ocean Parkway one", at: "welcome", ahead: 30, q: "okay" },
+                { id: "court", name: "the People's pothole by the courthouse", civic: "court", ahead: 9, q: "well" },
+                { id: "precinct", name: "the one by the precinct", civic: "precinct", ahead: -9, q: "okay" },
+            ],
+            signs: [
+                { line: "A town of the People (and their bagels)", q: "well" },
+                { line: "Parking: still LOL", q: "okay" },
+                { line: "Lulu was here", q: "bad", say: "\"LULU WAS HERE?\" He crosses it out. \"The People were here. ALL of them.\"" },
+            ],
+        },
+    },
     calls: [
         { id: "ribbon", emoji: "✂️", name: "The next ribbon", min: 1, who: "{mayor}", kind: "ribbon",
           stage: { cast: "man", idle: ["look", "nod"], lulu: { well: "point", okay: "nod", bad: "shrug" } },
@@ -102,6 +136,13 @@ export default {
             { t: "✊ \"…owned by the People. All of it. Even the kugel.\"", q: { lakewood: "bad", midwood: "well" }, say: "He reads it twice and stands taller. Kugelman would have fainted. Marxdani is glowing." },
             { t: "🙃 \"…a town. With roads.\"", q: "okay", say: "\"…a town. With roads.\" He nods slowly. \"True. Undeniable. Short.\"" },
           ] },
+        // (ci/careers-world: these two pick something that then EXISTS in the town — advtown.js; opts from `town` below)
+        { id: "pothole", emoji: "🕳️", name: "Which pothole", min: 1, who: "{mayor}", kind: "pothole",
+          stage: { cast: "man", idle: ["look", "point"], lulu: { well: "point", okay: "nod", bad: "shrug" } },
+          ask: "", opts: [{ t: "(the town's potholes)", q: "okay", say: "" }] },
+        { id: "sign", emoji: "🪧", name: "The welcome sign", min: 1, who: "{mayor}", kind: "sign",
+          stage: { cast: "man", idle: ["gab", "look"], lulu: { well: "write", okay: "write", bad: "shrug" } },
+          ask: "", opts: [{ t: "(the sign's small line)", q: "okay", say: "" }] },
         { id: "spin", emoji: "📰", name: "The newspaper's question", min: 2, who: "{mayor}",
           stage: { cast: "man", idle: ["panic", "facepalm"], lulu: { well: "gab", okay: "nod", bad: "point" } },
           ask: "Yenta Kvetchman's asking why I cut a ribbon for a pothole. Again. What do I tell the Shmooze?",

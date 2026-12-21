@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 //  features/play — the playground: "more interactive, more beauty, more fun".
 //
-//   📸 photo.js     Photo mode (pause menu + title): free orbit camera, filters,
+//   📸 photo.js     Photo mode (📱 Camera + the title): free orbit camera, filters,
 //                   frames (postcard / hearts / polaroid / WANTED), Lulu poses,
 //                   save a PNG, a little album of the last 6 shots
 //   🪙 gelt.js      her old golden dreidels → coins, once (the road's dreidels are gone —

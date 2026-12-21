@@ -27,7 +27,10 @@ import * as W from "./world.mjs";                      // 🌍 one shared world:
 import { createShops } from "./shops.mjs";             // 🏪 player-owned shops (ci/playershops, owner-approved 2026-11-27 — golden rule 3, fifth exception)
 import { createFarmPens } from "./farmpens.mjs";     // 🐓 her pen at Kugel Acres while she is offline (the owner 2026-12-13: "Do the server changes")
 import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (the owner 2026-12-13: "Do the server changes")
+import { createStocks, stockShopLinks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
+import { createNotes, HTML_HEAD as NOTES_HTML } from "./notes.mjs";           // 🕊️ a note in the Wall (roadmap 83, ci/kotel — the owner's own word 2026-12-21; WORLD.notes)
 import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
+import { createCivic } from "./civic.mjs";             // 🏛️ one mayor per town (roadmap 64 stage 4, ci/careers-mayor — plan approved 2026-12-07; WORLD.civic stays 0 until the owner says deploy)
 import { createWear } from "./wear.mjs";               // 👜 limited luxury pieces: a world-wide stock counter (ci/clothes, owner-approved 2026-11-27)
 
 const MAX_MEMBERS = 24;
@@ -452,7 +455,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); },
+        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); this.notesReg().releaseAll(pid); },
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
     }
@@ -461,7 +464,8 @@ export class Board {
 
   shopsReg() {
     if (!this.shops) this.shops = createShops(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops });
+      madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops,
+      onSale: (...a) => (W.WORLD.stocks ? this.stocksReg().onSale(...a) : 0) });     // 🔔 ci/ipo: a real sale → the market's books (only while WORLD.stocks is on)
     return this.shops;
   }
 
@@ -477,6 +481,23 @@ export class Board {
     return this.petNames;
   }
 
+  civicReg() {
+    if (!this.civic) this.civic = createCivic(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
+      residentOf: (pid, town) => { try { if (!this.homeRows) this.homeRows = sqlStore(this.sql); return this.homeRows.byOwner(pid).some((r) => r.town === town && !r.seized); } catch (e) { return false; } },      // (you vote where you live: her house in the property registry)
+      on: () => !!W.WORLD.civic, plawOn: () => !!W.WORLD.plaw });       // (⚖️ Player law: its own switch — ci/careers part 4)
+    return this.civic;
+  }
+  stocksReg() {
+    if (!this.stocks) { const q = doSql(this.sql); this.stocks = createStocks(q, { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
+      on: () => !!W.WORLD.stocks, businessOf: (kind, ref) => { if (kind !== "shop") return null; try { this.shopsReg(); return q("SELECT owner, thumbs, seized, since, name FROM shops WHERE id = ?", ref)[0] || null; } catch (e) { return null; } },
+      ...stockShopLinks(q) }); }
+    return this.stocks;
+  }
+
+  notesReg() {
+    if (!this.notes) this.notes = createNotes(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), on: () => !!W.WORLD.notes, key: () => (this.env && this.env.NOTES_KEY) || "" });
+    return this.notes;
+  }
   plaquesReg() {
     if (!this.plaques) this.plaques = createPlaques(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
       on: () => !!W.WORLD.plaques });
@@ -601,6 +622,31 @@ export class Board {
       const body = method === "GET" ? {} : await this.readBody(request, 4 * 1024);
       const r = await this.petNamesReg().handle(path, method, body, this.clientIp(request));
       return corsJson(r.body, r.status);
+    }
+    // 🏛️ /civic/* — the elections + the town's mayor (civic.mjs): a few more tables in this same global object
+    if (path.startsWith("/civic/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 2 * 1024);
+      const r = await this.civicReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
+      return corsJson(r.body, r.status);
+    }
+    // 📈 /stocks/* — players go public (stocks.mjs; WORLD.stocks): two more tables in this same global object
+    if (path.startsWith("/stocks/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 2 * 1024);
+      const r = await this.stocksReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
+      return corsJson(r.body, r.status);
+    }
+    // 🕊️ /notes/* — a note in the Wall (notes.mjs): one more table; the owner's reading page is HTML behind NOTES_KEY
+    if (path.startsWith("/notes/")) {
+      let body = {}, form = null;
+      if (method === "POST") {
+        const raw = await request.text().catch(() => "");
+        if (raw.length > 4 * 1024) return corsJson({ error: "big" }, 413);
+        if (/application\/x-www-form-urlencoded/.test(request.headers.get("content-type") || "")) form = Object.fromEntries(new URLSearchParams(raw));
+        else { try { body = JSON.parse(raw) || {}; } catch (e) { body = {}; } }
+      }
+      const r = await this.notesReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams), { "x-notes-key": request.headers.get("x-notes-key") || "" }, form);
+      if (r.html) return new Response(r.html, { status: r.status, headers: NOTES_HTML });
+      return path === "/notes/read" ? new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } }) : corsJson(r.body, r.status);
     }
     // 🏷️ /plaques/* — names on buildings (plaques.mjs): one more table in this same global object
     if (path.startsWith("/plaques/")) {
@@ -751,7 +797,7 @@ export default {
       }
     }
 
-    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "pets" || parts[0] === "farm") {
+    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques" || parts[0] === "notes" || parts[0] === "stocks" || parts[0] === "civic" || parts[0] === "pets" || parts[0] === "farm") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);
       return stub.fetch(request);

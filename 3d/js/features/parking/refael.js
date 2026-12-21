@@ -17,7 +17,7 @@ import { models, cloneWithColors } from "../../models.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
-import { dayLedger, live, townId, onFoot, busy, dist, chip, payJob } from "../earn/common.js";
+import { dayLedger, live, townId, onFoot, busy, dist, chip, payJob, thin } from "../earn/common.js";
 import * as CO from "./course.js";
 
 /** Every number of the job. pay[k-1] for k stars; reach / neat: metres + degrees from the bay. */
@@ -30,13 +30,14 @@ const LINES = {
     done: { 3: ["Like a glove! Uncle Refael is kvelling.", "Perfect. You park better than my salesmen. Don't tell them."],
         2: ["Good! A little crooked, but the buyers won't notice. Probably.", "Nice. Next one, straighter."],
         1: ["It's… in the spot. Mostly. Thank you, motek.", "Parked! Ish. I'll send someone to straighten it."] },
+    slow: "Another one came back. The tip's smaller now, motek — I've paid for the good ones today.",
     back: "Uncle Refael called — he wants his car back on the lot, not on a joyride. 🔑",
 };
 const PAINT = ["#8D6E63", "#546E7A", "#C0A060", "#2E7D32", "#6A1B9A", "#B71C1C", "#ECEFF1"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const R = { car: null, job: null, mark: null, c: { el: null, text: "" } };
 const L = () => dayLedger("rf");
-/** Trade-ins left today. */
+/** Full-tip trade-ins left today (past them the cars still come back — the tip halves each time: ci/limits). */
 export const left = () => Math.max(0, RV.cap - L().n);
 const lotHere = () => { const l = CO.townLot(); return l && townId() === l.town ? CO.townCourseNow() : null; };
 const dealer = () => (ctx.town && ctx.town.active && ctx.town.spot ? ctx.town.spot("dealer") : null);
@@ -49,7 +50,7 @@ export function bay() {
     const p = CO.toWorld(c, RV.bay.x, RV.bay.z, {});
     return { x: p.x, z: p.z, h: CO.hWorld(c, CO.START_H) };
 }
-const open = () => live() && !!kerb() && left() > 0 && !(ctx.parking && ctx.parking.active);
+const open = () => live() && !!kerb() && !(ctx.parking && ctx.parking.active);
 
 // ── the trade-in at his kerb ──
 function bringCar() {
@@ -68,16 +69,24 @@ const nearFoot = (p, r) => { const f = onFoot() ? ctx.foot.pos : null; return !!
 const keysSpot = {
     r: 3.2, short: "PARK IT",
     pos() { return R.car && !R.job && nearFoot(R.car, 5) ? { x: R.car.x, z: R.car.z } : null; },
-    label() { return `🔑 PARK IT FOR UNCLE REFAEL — ${RV.pay[0]}–${RV.pay[2]} 💰 (${left()} LEFT TODAY)`; },
+    label() { const m = thin(L().n, RV.cap); return `🔑 PARK IT FOR UNCLE REFAEL — ${Math.round(RV.pay[0] * m)}–${Math.round(RV.pay[2] * m)} 💰`; },
     act() { if (!busy()) takeKeys(); },
 };
-on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(keysSpot); });
+// (ci/freedom: the day's trade-ins done → the kerb isn't silent: Uncle Refael says why)
+export const DONE_LINE = "*Uncle Refael, from the showroom door* No more trade-ins today, motek — the lot's FULL. Tomorrow, first thing!";
+const doneSpot = {
+    r: 3.2, short: "REFAEL",
+    pos() { if (!(live() && left() <= 0 && !R.car && !R.job)) return null; const k = kerb(); return k && nearFoot(k, 4) ? { x: k.x, z: k.z } : null; },
+    label: () => "🔑 UNCLE REFAEL'S KERB",
+    act() { try { const k = kerb(); if (k && ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, DONE_LINE, 3.4); } catch (e) { /* */ } },
+};
+on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(keysSpot); ctx.foot.addSpot(doneSpot); } });
 /** She takes the keys: into his trade-in (her own car stays put), a light over the VALET bay. */
 export function takeKeys() {
     const c = R.car, b = bay();
     if (!c || !b || !ctx.foot || !ctx.foot.hopInto) return false;
     R.job = { to: b, town: townId(), t: 0 };
-    if (ctx.foot.say) ctx.foot.say(c.obj, pick(LINES.hand), 3.4);
+    if (ctx.foot.say) ctx.foot.say(c.obj, left() > 0 ? pick(LINES.hand) : LINES.slow, 3.4);
     ctx.foot.hopInto({ vtype: "car", key: "sedan", colors: c.colors, x: c.x, z: c.z, h: c.h, how: "valet" }, { before() { dropCar(); } });
     markBay(true);
     emit("earn:job", { kind: "refael", phase: "start" });
@@ -104,7 +113,7 @@ function stop(why) {
     if (why === "lost") H.toast(LINES.back, "", { key: "parking:rf" });
 }
 function parked(stars) {
-    const pay = RV.pay[stars - 1], led = L();
+    const led = L(), pay = Math.max(1, Math.round(RV.pay[stars - 1] * thin(led.n, RV.cap)));
     led.n++; led.coins += pay; saveSoon();
     stop("done");
     const extra = payJob(pay, "parking:refael");
@@ -149,4 +158,4 @@ on("town:leave", () => { dropCar(); if (R.job) stop("gone"); });
 on("boot", () => { try { if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("refael_tradein", { model: "sedan", colors: { Paint: "#8D6E63" }, source: () => (R.car ? [{ x: R.car.x, z: R.car.z, h: R.car.h }] : null) }); } catch (e) { /* offline */ } });
 
 export const refael = { left, kerb, bay, takeKeys, get car() { return R.car ? { x: R.car.x, z: R.car.z } : null; }, get job() { return R.job ? { to: Object.assign({}, R.job.to) } : null; },
-    debug: { R, RV, L, PAY: RV.pay, CAP: RV.cap, keysSpot, neatness, reset() { const l = L(); l.n = 0; l.coins = 0; dropCar(); if (R.job) stop("gone"); } } };
+    debug: { R, RV, L, PAY: RV.pay, CAP: RV.cap, open, mult: () => thin(L().n, RV.cap), keysSpot, neatness, reset() { const l = L(); l.n = 0; l.coins = 0; dropCar(); if (R.job) stop("gone"); } } };

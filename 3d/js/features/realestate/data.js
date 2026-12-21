@@ -82,9 +82,26 @@ export const MORTGAGE = {
 // ── rent (stage 3) ───────────────────────────────────────────────────────
 export const RENT = {
     share: 0.01,          // a tenant pays 1 % of the house's value per PLAYED day…
-    dayCap: 150,          // …but ALL her houses together pay at most this per played day
+    dayCap: 150,          // (no longer a wall — ci/limits: the old "all her houses ≤ 150 a day"; kept as the yardstick)
     pileDays: 3,          // uncollected rent piles up in the mailbox for at most this many days' worth
+    // 🏚️ NO WALL, THE WORLD (ci/limits; the coordinator for the owner 2026-12-21): a tenant is away `vacancy` of the days
+    // (seeded per house + day), and each house costs upkeep + City Hall's property tax a played day — her n-th house
+    // (0-based, in the order she bought them) costs keep(n) of its own rent: the first is free of it, then a landlord's tax
+    // bracket, the super, the boiler. MORE NEVER MAKES LESS (golden rule 14, the owner 2026-12-21: "a sixth house loses" —
+    // "it doesn't make sense logically that they'll make less"): the n-th house's expected net is (1 − vacancy) × the gentle
+    // slope `step`^n, never under `floor` of its rent — each house adds a little less than the one before (≥ 80 %), and
+    // always adds. Golden rule 5 is held by what more COSTS (the price of each house, its bills on a vacant day, the bank,
+    // a bigger target) — test `realestaterent`.
+    vacancy: 0.05,
+    step: 0.8,
+    floor: 0.1,
 };
+/** The expected share of its rent her n-th house (0-based) nets, after vacancies + bills: (1 − vacancy) × step^n ≥ floor. */
+export const netShare = n => (1 - RENT.vacancy) * Math.max(RENT.floor, Math.pow(RENT.step, Math.max(0, n | 0)));
+/** What her n-th house (0-based) costs a played day in upkeep + tax, as a share of its rent (always < 1 − vacancy). */
+export const keep = n => Math.max(0, (1 - RENT.vacancy) - netShare(n));
+/** A house's rent today: value × share, minus its upkeep + tax (keep(n)); `vacant` = no rent that day, the bills still come. */
+export const netRent = (value, n, vacant = false) => Math.round(value * RENT.share * ((vacant ? 0 : 1) - keep(n)));
 
 // ── the realtors (one per town) ──────────────────────────────────────────
 export const REALTORS = {
@@ -187,7 +204,7 @@ export const OFFICE = {
     ],
     capped: "TEN houses?! Lulu. Sweetheart. Even I don't own ten houses. That's the limit — the town clerk would have a heart attack.",
     broke: "Not quite enough coins for this one, sweetheart. Keep driving, keep saving — or the bank's got a mortgage desk!",
-    party: "Business is a solo thing for now, sweetheart — come back when it's just us.",
+    party: "You're in the middle of a game with your friends, sweetheart. Finish it, then come see me — houses don't run away.",
 };
 /** Buying: the paperwork comedy (stage 1 = cash; stage 2 adds the bank's forty signatures). */
 export const SIGNING = [
@@ -244,7 +261,7 @@ export const BANK_LINES = {
     nothing: "You don't owe us a thing. Enjoy it. It won't last — nothing at a bank does. (Joke! Bank joke.)",
     broke: "For a down payment we need the coins up front, sweetheart. Save up a little and come back — the forms will still be here. They're ALWAYS here.",
     noList: "No homes for sale here today! Ask the realtor — the listings change every day.",
-    party: "Mortgages are a one-on-one thing, dear. Come back when it's just you.",
+    party: "You're mid-game with your friends, dear. Finish it first — a mortgage needs your whole attention.",
 };
 /** The bank's texts (📱 Messages, thread "bank"): payments, the letters, the foreclosure. */
 export const BANK_TEXTS = {

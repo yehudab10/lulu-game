@@ -87,6 +87,12 @@ async function body(t, guests) {
   t.check("…not FOR LEASE for B", !(await B.game(`ctx.playershops.leasable().some(f => f.id === ${FJ})`)));
   const tk = await B.L(`__lulu3d.ctx.playershops.debug.SVR.claim(${FJ}, "kugel")`);
   t.check("…B can't take it (the relay: taken)", tk.ok === false && tk.why === "taken", JSON.stringify(tk));
+  // 🗝️ ci/freedom (golden rule 14) × the relay's stranger's price: a NEW face is told the surcharge, through the real client call
+  { const made = ago => A.L(`fetch(${JSON.stringify(RELAY)} + "/shops/_made", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pid: ${JSON.stringify(idB)}, ago: ${ago} }) }).then(r => r.ok)`);
+    await made(60000);
+    const nb = await B.L(`__lulu3d.ctx.playershops.debug.SVR.buy(${FJ}, 0, 15, 0)`);
+    t.check(`a new face: the relay answers "new" + the stranger's fee (${JSON.stringify(nb)}) — the client offers it (room.js › strangerOffer)`, nb && nb.ok === false && nb.why === "new" && nb.fee > 0, JSON.stringify(nb));
+    await made(4 * 86400000); }
   await B.game(`(() => { const Fp = ctx.foot.debug.F, n = ctx.world.road.nearest(${F.ap.x}, ${F.ap.z}, Fp.s, {}); Fp.pos.set(${F.ap.x} - ${F.nx} * 0.4, 0.05, ${F.ap.z} - ${F.nz} * 0.4); Fp.s = n.s; Fp.d = n.d; ctx.foot.obj.position.copy(Fp.pos); return true; })()`);
   await B.until(`(() => { const P = ctx.playershops.debug, f = P.frontById(${FJ}); return !!(f && f.sid && /^other:/.test(P.CL.get(f.sid) || "")); })()`, "B's storefront ✋ follows A's shop", 20000);
   const lab = await B.game(`(() => { const P = ctx.playershops.debug, f = P.frontById(${FJ}); return f && f.sid && ctx.storefronts ? String(ctx.storefronts.debug.label(f.sid) || "") : ((ctx.foot.debug.interactables() || {}).label || ""); })()`);

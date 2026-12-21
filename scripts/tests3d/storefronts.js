@@ -58,6 +58,8 @@ module.exports = {
         //  Midwood 0.549 — sweep-health. The floors stay where they were: room comes from the packing, not a lower bar)
         t.check(`${id}: the town's signs stay sharp (atlas scale ${sc && sc.toFixed(3)} — before: midwood 0.531, lakewood 0.590)`, sc >= (id === "midwood" ? 0.52 : 0.58));
         // FOR LEASE fronts for ci/playershops: enough, spread out (not all on one street / bunched)
+        // (parallel lanes: the fronts' list can be mid-refresh for a moment — wait for it instead of reading an empty one)
+        await t.until(`__lulu3d.ctx.storefronts.leasable().length > 0`, `${id}: the FOR LEASE fronts listed`, 10000);
         const lease = await g(`ctx.storefronts.leasable()`);
         const streets = new Set(lease.map(l => l.list)), near = lease.filter((a, i) => lease.some((b, j) => j !== i && Math.hypot(a.x - b.x, a.z - b.z) < 9)).length;
         t.check(`${id}: FOR LEASE fronts for player shops (${lease.length} on ${streets.size} street(s), ${near} right next to another)`,

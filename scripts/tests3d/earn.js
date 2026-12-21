@@ -49,19 +49,15 @@ module.exports = {
     t.check("…a bad id pays nothing", (await g(`ctx.earn.first("<b>x</b>", "x")`)) === 0);
     let smallN = 1;
     for (let k = 0; k < 12; k++) if (await g(`ctx.earn.first("prop${k}", "A prop")`)) smallN++;
-    t.check(`…at most ${SM.day} of them a real day (${smallN} paid)`, smallN * SM.pay <= SM.day && smallN === Math.floor(SM.day / SM.pay));
-    t.check("…and the capped ones aren't marked as had", await g(`!ctx.earn.firsts().some(f => f.key === "use:prop11")`));
+    t.check(`…no day cap any more (ci/limits): all 13 paid, once each (${smallN})`, smallN === 13);
+    t.check("…and each is marked as had (never again)", await g(`ctx.earn.firsts().some(f => f.key === "use:prop11")`) && !(await g(`ctx.earn.first("prop11", "A prop")`)));
     c0 = await coins();
 
-    // the daily cap: past it a first isn't recorded (it pays another day)
+    // no day cap (ci/limits): even past the old 300 of firsts a day, a new place pays — once ever
     await g(`(ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP - 10, true)`);
     await emit("interior:enter", { id: "hospital" }); await t.frames(2);
-    t.check(`past today's cap (${D.CAP}): no coins…`, (await coins()) === c0);
-    t.check("…and not marked as had", await g(`!ctx.earn.firsts().some(f => /hospital/.test(f.key))`));
-    await g(`(ctx.earn.debug.E.d = "1999-1-1", true)`);
-    await emit("interior:enter", { id: "hospital" }); await t.frames(2);
-    t.check("a new day: it pays", (await coins()) - c0 === D.PLACE);
-    t.check("today's ledger", (await g(`ctx.earn.today().paid`)) === D.PLACE);
+    t.check("past the old day cap: a new place still pays (once ever)", (await coins()) - c0 === D.PLACE);
+    t.check("today's ledger counts it", (await g(`ctx.earn.today().paid`)) === (await g(`ctx.earn.debug.DAY_CAP`)) - 10 + D.PLACE);
 
     // 📝 Ima's list + the 🌟 good day; 🏡 the neighbours' favours
     const P = await g(`ctx.day.PAY`);
@@ -71,7 +67,11 @@ module.exports = {
     t.check("let off with a warning: still a good day", !(await g(`ctx.day.debug.DAY.bad`)));
     await emit("law:bust", { outcome: "ticket" }); await t.frames(1);
     t.check("a ticket spoils it (no good-day bonus tonight)", (await g(`ctx.day.debug.DAY.bad`)) === "ticket");
-    t.check("🏡 the neighbours' favours: up to 120 a real day", (await g(`ctx.homes.jobs().cap`)) === 120);
+    t.check("🏡 the neighbours' favours: full pay up to 120 a real day, then small change (earn's gentle slope, unit 30)", (await g(`ctx.homes.jobs().cap`)) === 120 && (await g(`ctx.homes.jobs().unit`)) === 30);
+    {   // ci/limits + golden rule 14 › More never makes less: 60 favours in one day — every one still pays (≥ 1), less and less, gently
+      const r = await g(`(() => { const out = []; for (let i = 0; i < 60; i++) out.push(ctx.homes.pay("groceries")); return { out, coins: ctx.homes.jobs().coins }; })()`);
+      t.check(`…60 favours in a day: ${r.out.slice(0, 12).join(", ")}, … = ${r.coins} (≤ 160): each pays ≥ 1, the late ones small change`, r.coins <= 160 && r.out.every(x => x >= 1) && r.out[2] < r.out[0] && r.out.slice(40).every(x => x <= 2) && r.out.every((x, i) => !i || x <= r.out[i - 1]), JSON.stringify(r));
+    }
 
     // Dina's mode: nothing
     await g(`(ctx.earn.debug.E.d = "1999-1-1", ctx.G.mode = "dina", true)`);

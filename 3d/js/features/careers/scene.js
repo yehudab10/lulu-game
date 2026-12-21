@@ -198,11 +198,40 @@ function settle(sc, t) {
         return;
     }
 }
-/** Where a pulled-over car stands for the house at t: in line with the cars parked on that street (the town's own
- *  colliders: a parked car is at the kerb), in a gap between them; no parked car near = 7 m out from her spot. */
-function kerb(t, P) {
+/** Where a pulled-over car stands for the house at t (stage 1b: a MEASURED kerb): the parking lane of the street in front
+ *  of the house (the town road's own geometry, like the precinct's arrival — places/out.js › kerbAt), heading with the
+ *  traffic on that side, in a gap between the street's parked cars. No road = the old guess, 7 m out from her spot. */
+/** The town's parked cars near x/z (its collider grid: everything within ~10 m, wherever SHE is — the chunk's own list
+ *  only holds what's near her, and a stop is staged from 85 m away). */
+export function carsNear(x, z) {
+    const T = ctx.town && ctx.town.active ? ctx.town.built : null;
     let cs = [];
-    try { cs = (ctx.world && ctx.world.activeChunks ? ctx.world.activeChunks() : []).flatMap(c => c.colliders ? [...c.colliders] : []).filter(c => c && c.kind === "car"); } catch (e) { cs = []; }
+    try { cs = T && T.near ? T.near(x, z) : (ctx.world && ctx.world.activeChunks ? ctx.world.activeChunks() : []).flatMap(c => c.colliders ? [...c.colliders] : []); } catch (e) { cs = []; }
+    return cs.filter(c => c && c.kind === "car" && !c.off);
+}
+/** Room for a car at p heading h (a parked car's collider circles: none within its length along the kerb and its width
+ *  across — a car in a driveway beyond the walk doesn't count). */
+export function kerbClear(p, h) {
+    const fx = Math.sin(h), fz = Math.cos(h);
+    return !carsNear(p.x, p.z).some(c => { const dx = c.x - p.x, dz = c.z - p.z, a = dx * fx + dz * fz, l = dx * fz - dz * fx; return Math.abs(a) < 2.3 + c.r + 0.3 && Math.abs(l) < 0.95 + c.r; });
+}
+function kerb(t, P) {
+    let cs = carsNear(t.x, t.z);
+    const rd = ctx.world && ctx.world.road;
+    if (rd && rd.nearest && rd.point) {
+        try {
+            const n = rd.nearest(t.x, t.z, ctx.car ? ctx.car.s : 0, {}), side = Math.sign(n.d) || 1;
+            const pd = (n.street && n.street.parkLane && n.street.park) || 4.7;
+            if (Math.abs(Math.abs(n.d) - pd) < 14) {
+                for (const along of [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18, -18]) {
+                    const p = rd.point(n.s + along, side * pd, {});
+                    if (!kerbClear(p, p.h)) continue;
+                    const w = rd.point(n.s + along, side * (pd + 1.45), {});
+                    return { x: p.x, z: p.z, h: p.h + (side > 0 ? 0 : Math.PI), walk: { x: w.x, z: w.z } };
+                }
+            }
+        } catch (e) { /* the old guess below */ }
+    }
     let d = 7, best = 1e9;
     for (const c of cs) { const out = (c.x - t.x) * P.ox + (c.z - t.z) * P.oz, m = Math.hypot(c.x - t.x, c.z - t.z); if (out > 3 && out < 16 && m < best) { best = m; d = out; } }
     for (const along of [0, 5.5, -5.5, 11, -11, 16.5, -16.5]) {
@@ -211,11 +240,14 @@ function kerb(t, P) {
     }
     return { x: t.x + P.ox * d, z: t.z + P.oz * d };
 }
-/** The pulled-over car goes to the kerb and its driver stands at his door, on the house's side. */
+/** The pulled-over car goes to the kerb and its driver stands at his door, on the house's side (on the walk). */
 function atKerb(sc, t) {
     const P = sc.P, k = kerb(t, P);
     sc.car.position.set(k.x, 0, k.z);
-    P.x = k.x - P.ox * 1.3; P.z = k.z - P.oz * 1.3;
+    if (k.h != null) sc.car.rotation.y = k.h;
+    sc.carH = k.h != null ? k.h : null;
+    if (k.walk) { P.x = k.walk.x; P.z = k.walk.z; }
+    else { P.x = k.x - P.ox * 1.3; P.z = k.z - P.oz * 1.3; }
     sc.p.obj.position.set(P.x, 0, P.z);
 }
 function build(sh, t, def, st, key) {
@@ -279,6 +311,7 @@ STAGE.spot = () => {
     if (!sc) return null;
     // (she comes to HIM: a step in front of where he stands, toward the path she walks up — at the car, on its kerb side)
     // (at the car she stands beside him ALONG the kerb: the two-shot then looks at the pair from the house's side, his car right behind them)
+    if (sc.car && sc.carH != null) return { x: sc.P.x - Math.sin(sc.carH) * 1.25, z: sc.P.z - Math.cos(sc.carH) * 1.25, reach: 1.6 };      // (behind him, by the car's back door: where a cop walks up)
     if (sc.car) return { x: sc.P.x + sc.P.sx * 1.2 - sc.P.ox * 0.15, z: sc.P.z + sc.P.sz * 1.2 - sc.P.oz * 0.15, reach: 1.6 };
     // (a step from him on the line back to the door's own spot — wherever a tree or a bench made him stand)
     const dx = sc.ap.x - sc.P.x, dz = sc.ap.z - sc.P.z, m = Math.hypot(dx, dz) || 1, k = Math.min(1.25, m);
@@ -310,6 +343,20 @@ STAGE.done = (def, q) => {
     if (SC.kid) { SC.kid.phase = "home"; SC.kid.t = 0; }
 };
 
+// ── for a PLAYED call (radar.js): the scene of the call she's on, hidden until it's its turn, and moved to the kerb where
+//    the speeder pulls over ──
+/** Show / hide the current call's person + props. → was there a scene? */
+export function stageShow(on) { const sc = curNow(); if (!sc) return false; sc.hide = !on; sc.p.obj.visible = !!on; if (sc.props) sc.props.visible = !!on; return true; }
+/** Move the current call's car + its driver to the measured kerb nearest x / z. → the car's pose { x, z, h } | null */
+export function restage(x, z) {
+    const sc = curNow();
+    if (!sc || !sc.car) return null;
+    atKerb(sc, { x, z });
+    sc.settled = true;
+    return { x: sc.car.position.x, z: sc.car.position.z, h: sc.carH != null ? sc.carH : sc.car.rotation.y };
+}
+/** The pulled-over car's look (radar.js drives the same car in, then hands over). */
+export const stageCar = () => ({ key: ["sedan", "town_minivan", "van"].find(k => models[k]) || null, paint: "#C0392B" });
 /** The ticket book in her hand while she writes (a few seconds). */
 function book(me) {
     const arm = me.obj.getObjectByName("Arm_L");
@@ -412,12 +459,15 @@ function wantModels() {
 hook("hud", dt => {
     SC.t += dt;
     const sh = live() ? S().shift : null;
-    const foot = ctx.foot, L = foot && foot.active && foot.pos;
-    const here = !!sh && !!L && (ctx.state === "footRun") && !!(ctx.town && ctx.town.active);
+    const foot = ctx.foot, inTown = !!(ctx.town && ctx.town.active);
+    // (stage 1b: she may DRIVE to a call — the cruiser, the ambulance —: the caller is out front before she pulls up, not
+    //  built as she steps out of the car)
+    const driving = !!sh && ctx.state === "playing" && inTown && !!ctx.car && (!sh.town || ctx.town.id === sh.town);
+    const L = driving ? ctx.car.pos : foot && foot.active && foot.pos;
+    const here = !!sh && !!L && (ctx.state === "footRun" || driving) && inTown;
     if (!sh) { if (SC.cur || SC.old.length || SC.kid || ALL.size) clearAll(); return; }
-    if (!here) {                                                                  // (inside a building, in the car: the street waits)
-        const vis = ctx.state === "playing" && !!(ctx.town && ctx.town.active);
-        for (const sc of [SC.cur, SC.kid, ...SC.old]) if (sc) { sc.p.obj.visible = vis; if (sc.props) sc.props.visible = vis; }
+    if (!here) {                                                                  // (inside a building: the street waits)
+        for (const sc of [SC.cur, SC.kid, ...SC.old]) if (sc) { sc.p.obj.visible = false; if (sc.props) sc.props.visible = false; }
         return;
     }
     if (!SC.ready) { wantModels(); return; }
@@ -434,8 +484,9 @@ hook("hud", dt => {
     const talking = !!ctx.dialogOpen;
     const h = foot.facing || 0;
     if (SC.cur && !SC.cur.settled && !talking) { const f = Math.hypot(SC.cur.P.x - L.x, SC.cur.P.z - L.z); if (f < 34 && f > 3.2) settle(SC.cur, t); }
-    for (const sc of [SC.cur, ...SC.old]) if (sc) { sc.p.obj.visible = true; if (sc.props) sc.props.visible = true; tickScene(sc, dt, L, talking && sc === SC.cur); tickProps(sc, dt); }
-    if (SC.kid) { SC.kid.p.obj.visible = true; tickKid(SC.kid, dt, L, h); if (SC.kid.gone) { dropScene(SC.kid); SC.kid = null; } }
+    for (const sc of [SC.cur, ...SC.old]) if (sc) { sc.p.obj.visible = !sc.hide; if (sc.props) sc.props.visible = !sc.hide; tickScene(sc, dt, L, talking && sc === SC.cur); tickProps(sc, dt); }
+    if (SC.kid && driving) SC.kid.p.obj.visible = false;                         // (the lost boy rides along: back at her side when she gets out)
+    else if (SC.kid) { SC.kid.p.obj.visible = true; tickKid(SC.kid, dt, L, h); if (SC.kid.gone) { dropScene(SC.kid); SC.kid = null; } }
     for (let i = SC.old.length - 1; i >= 0; i--) {
         const o = SC.old[i];
         if (o.gone || Math.hypot(o.p.obj.position.x - L.x, o.p.obj.position.z - L.z) > GONE) { dropScene(o); SC.old.splice(i, 1); }
@@ -473,4 +524,4 @@ on("boot", () => {
     });
 });
 
-export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf, roomAt, kerb };
+export const sceneDebug = { SC, PROPS, CAST, clearAll, placeOf, roomAt, kerb, carsNear, kerbClear };

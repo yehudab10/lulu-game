@@ -86,9 +86,9 @@ module.exports = {
     const spots = await g(`ctx.foot.debug.spots ? ctx.foot.debug.spots().map(s => s.short) : null`);
     t.check("…and no porch / mailbox / yard ✋ spots", !spots || !spots.includes("DECOR"), JSON.stringify(spots));
     // ── 🏠 My house, inside 💬 Messages (no tenth app): what she's bought + how close each set is ──
-    await g(`(ctx.phone.openPhone("messages"), true)`);
+    await g(`(ctx.phone.openPhone("mine"), true)`);      // (ci/phone: 🔑 My stuff)
     await t.frames(6);
-    t.check("📱 Messages: a 🏠 My house row (with how many things)", await t.L(`(() => { const b = document.querySelector("#lpHouse"); return !!b && /My house/.test(b.textContent) && /things/.test(b.textContent); })()`));
+    t.check("📱 My stuff: a 🏠 My house row (with how many things)", await t.L(`(() => { const b = document.querySelector("#lpHouse"); return !!b && /My house/.test(b.textContent) && /things/.test(b.textContent); })()`));
     await t.L(`document.querySelector("#lpHouse").click()`);
     await t.frames(4);
     const MH = await t.L(`document.querySelector(".lp-chat").textContent`);

@@ -18,6 +18,7 @@
 import { ctx, emit, on } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
+import { thin, slope } from "../earn/data.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { hash, rngOf, when, opinion, byName, has } from "./life.js";
@@ -31,8 +32,13 @@ export const JOBS = {          // (ci/earn: pays doubled + DAY_CAP 40 → 120 �
     manos: { emoji: "🎁", name: "deliver mishloach manos", pay: 10, cap: 3, deliver: true },
     chametz: { emoji: "🪥", name: "scrub a corner for Pesach", pay: 10, cap: 1 },
 };
-/** All homes jobs together pay at most this many coins a real day. */
+/** All homes jobs together pay in full up to this many coins of favours a real day; past it the neighbours have only
+ *  small change — earn's gentle slope (each DAY_UNIT of favours keeps 0.8 of the last, down to a floor: at least a coin a
+ *  favour, never nothing) — and a job type past its `cap` thins the same way ("you again? you're a regular!"); a favour
+ *  pays the thinner of the two, never both multiplied (golden rule 14 › More never makes less; ci/limits). */
 export const DAY_CAP = 120;
+export const DAY_UNIT = 30;
+export const dayF = x => slope(x, DAY_CAP, DAY_UNIT);
 /** About this share of lived doors have a job offer on a given day. */
 export const OFFER_RATE = 0.17;
 
@@ -50,11 +56,16 @@ export function ledger() {
     return S.jobs;
 }
 /** Pay for a finished job, inside both caps → the coins actually paid (0 = a thank-you only). */
+/** Was the last favour paid in small change (past its type's cap or the day's)? — the thank-you line says so. */
+export const thinned = () => !!V.thin;
 export function payJob(type, factor = 1) {
     const J = JOBS[type], L = ledger();
     const n = L.n[type] | 0;
     L.n[type] = n + 1;
-    const pay = n < J.cap ? Math.min(Math.round(J.pay * factor), Math.max(0, DAY_CAP - L.coins)) : 0;
+    const want = Math.round(J.pay * factor), w = Math.max(L.w | 0, L.coins | 0);
+    const dayM = want > 0 ? (dayF(w + want) - dayF(w)) / want : 1, m = Math.min(thin(n, J.cap), dayM);
+    const pay = want > 0 ? Math.max(1, Math.round(want * m)) : 0;
+    L.w = w + want; V.thin = m < 0.999;
     if (pay > 0) { L.coins += pay; addCoins(pay, "homes:" + type); }
     saveSoon();
     emit("homes:job", { type, paid: pay, capped: pay === 0 });

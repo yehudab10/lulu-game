@@ -10,6 +10,15 @@ module.exports = {
   save2d: { totalCoins: 50000 },
   async run(t) {
     const g = t.game;
+    // 🗝️ ci/freedom (golden rule 14): a new face isn't turned away — both relay answers, the client's half (room.js › strangerOffer)
+    { const so = a => t.L(`import("./js/features/playershops/room.js").then(m => m.strangerOffer(${JSON.stringify(a[0])}, ${a[1]}, ${a[2]}, ${a[3]}))`);
+      const old = await so([{ ok: false, why: "new" }, 20, 0, 500]);
+      t.check("today's relay (\"new\", no fee): no offer — the old 'come back in a few days' line, exactly as before", old === null);
+      const nu = await so([{ ok: false, why: "new", fee: 10 }, 20, 5, 500]);
+      t.check(`the new relay ("new" + a fee): the shopkeeper names the stranger's surcharge and the total ("${nu && nu.line}")`, !!nu && nu.all === 35 && /10/.test(nu.line) && /35/.test(nu.line) && /Pay 35/.test(nu.yes));
+      const poor = await so([{ ok: false, why: "new", fee: 10 }, 20, 0, 25]);
+      t.check("…she can't afford price + surcharge: she says so, nothing asked", !!poor && !!poor.short && !poor.line);
+      t.check("…any other answer (ok, spent, sold out) is untouched", await so([{ ok: true, p: 20 }, 20, 0, 500]) === null && await so([{ ok: false, why: "spent", fee: 3 }, 20, 0, 500]) === null); }
     const opts = () => t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
     /** Answer a dialogue: for each regex in order, tap through lines until options show, then click the first match. */
     async function flow(res, max = 80) {
@@ -108,9 +117,12 @@ module.exports = {
     // carried in (≤ 3 a trip) → baked → shelved by hand
     t.check("carried in from the car", await g(`${P}.debug.carryIn(${JSON.stringify(F.id)})`) === 2);
     await g(`(${P}.debug.ROOM.bakeAuto = 3, true)`);
+    // (ci/ipo's additive room hook: another feature's business in her shop runs at the end of the build — owner + id + a spot)
+    await g(`(${P}.addRoomHook((rt, c) => { if (c.owner) rt.hot({ id: "zzHook", x: c.at.x, z: c.at.z, r: 0.5, label: "hook", action: () => {} }); }), true)`);
     await g(`(${P}.debug.enterShop(${P}.debug.frontById(${JSON.stringify(F.id)}), "owner"), true)`);
     if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "inside her shop", 30000)) {
       const hots = await t.L(`window.__interiors.room.hots.map(h => h.id)`);
+      t.check("addRoomHook (ci/ipo): another feature's spot is in her shop", hots.includes("zzHook"), hots.join());
       t.check("inside: 4 shelf units, the counter, the back room, the oven, the keys", ["shelf:0", "shelf:1", "shelf:2", "shelf:3", "counter", "stock", "oven", "keys"].every(h => hots.includes(h)), JSON.stringify(hots));
       await t.L(`(r => { r.hots.find(h => h.id === "oven").action(r); return true; })(window.__interiors.room)`);
       t.check("🔥 the oven: bake the kugel ingredients", await flow([/potato kugel/]));
