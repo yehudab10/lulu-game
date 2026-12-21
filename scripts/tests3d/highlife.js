@@ -105,11 +105,12 @@ module.exports = {
     });
 
     await step("the crooked ones", async () => {
-      await g(`(${HD}.coins(50000), ${HD}.FORCE.rolls = [0.0], ${H}.aboard.boarding({ dir: "back" }), true)`);
+      await g(`(${HD}.coins(2000), ${HD}.FORCE.rolls = [0.0], ${H}.aboard.boarding({ dir: "back" }), true)`);
       const w = await g(`${H}.aboard.word()`);
       t.check(`Feffer takes the envelope ("${w.slice(0, 40)}")`, /Feffer pockets/.test(w) && await g(`${HD}.S.words.length === 1 && ${HD}.S.words[0].found`));
       await g(`${HD}.days(3)`);
       t.check("found out: the Shmooze has it", (await letters(`/BENCHES FOR BUCKS/`)) === 1);
+      t.check("the fine she couldn't pay went on Zeitlin's statement as a debt", await g(`${H}.owing >= 4000`));
       t.check("…and the charge is on law's file", await g(`JSON.stringify(ctx.law.warrants).includes("BRIBING A PUBLIC SERVANT (A CITY CONTRACT)")`));
       await g(`(${HD}.FORCE.rolls = [0.99], true)`);
       const c = await g(`${H}.aboard.carry()`);
