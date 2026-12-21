@@ -1152,7 +1152,7 @@ opt-in turf), graft sized the crimepay way, robbery4's stale check. See the care
 - **Slice 5 as built**: `turf.fam` in the save (`famfriends.cleanFam`); the wire is `ctx.party.setX("fam", { n, d, of, t, i, y, s,
   sy, r })`; ✋ spots MAKE … FAMILY / JOIN / SIT-DOWN WITH / SIT DOWN; 📱 her blocks' owned row carries the name (cycled from a
   list), turf on/off (10 minutes) and Leave. ⚑ A friend needs no role to be family (a Don is mafia rank 5). ⚑ A sit-down needs
-  her to stand on a block (blocks.js › blockAt). The rival's colour is on the LOSER's map only (teal); the winner just has her
+  her to stand on a block (blocks.js › blockAt). A block is named by its first OPEN shop, unique in the town (turf.js › blockName — never a "Coming Soon" / "For Lease" sign; none open → its avenue), the same in 📱, on the easel map and in Shmerel's lines; her family sits above the blocks in 📱. The rival's colour is on the LOSER's map only (teal); the winner just has her
   own colour. NOT built: the painted wall tag, "borrowing" the herring van in a road event.
 - **Sims**: `node scripts/family-sim.mjs` — per played HOUR at the Don's rank: greedy −575 · daily −523 · patient +387 · one block
   +570 (the bar 951); with turf (standing only): ≤ +150/h. Graft (4,000 × 28-day terms): a take 1 day in 5 ≈ +55, every day ≈

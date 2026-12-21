@@ -45,14 +45,20 @@ export function place() {
     const fronts = SF.fronts().filter(f => f.door).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     if (fronts.length < list.length) return (BK.placed = null);
     const per = Math.floor(fronts.length / list.length);
+    const taken = new Set(list.map(b => b.name.toLowerCase()));      // (the data's names stay free for their own blocks)
     BK.placed = list.map((b, i) => {
         const g = fronts.slice(i * per, i * per + per);
         const cx = g.reduce((a, f) => a + f.door.x, 0) / g.length, cz = g.reduce((a, f) => a + f.door.z, 0) / g.length;
         const r = Math.max(30, ...g.map(f => Math.hypot(f.door.x - cx, f.door.z - cz) + 12));
         // (the shopkeepers stand in the town's OWN shops: "Mr. Teitel of Avenue M Market"; the block is named by its first shop, so
         //  the map, the ✋ and the street sign never disagree)
-        const doors = [g[0], g[g.length - 1]].map((f, k) => ({ x: f.door.x + (f.nx || 0) * 1.1, z: f.door.z + (f.nz || 0) * 1.1, nx: f.nx || 0, nz: f.nz || 0, who: b.shops[k][0], what: f.name ? titled(f.name) : b.shops[k][1] }));
-        return { id: b.id, name: g[0].name ? `the ${titled(g[0].name)} block` : b.name, x: cx, z: cz, r, doors };
+        const open = f => !!(f.name && !T.VACANT.test(f.name));
+        const doors = [g[0], g[g.length - 1]].map((f, k) => ({ x: f.door.x + (f.nx || 0) * 1.1, z: f.door.z + (f.nz || 0) * 1.1, nx: f.nx || 0, nz: f.nz || 0, who: b.shops[k][0], what: open(f) ? titled(f.name) : b.shops[k][1] }));
+        // (named by its first OPEN shop, unique in the town — never an empty storefront's "Coming Soon" / "For Lease" sign; none
+        //  open → the data's own avenue / corner name. The map, the ✋, Shmerel's lines and 📱 all read nm(b).)
+        const name = T.blockName(g.filter(open).map(f => titled(f.name)), b.name, taken);
+        taken.add(name.toLowerCase());
+        return { id: b.id, name, x: cx, z: cz, r, doors };
     });
     return BK.placed;
 }
@@ -224,7 +230,7 @@ export async function sitDown(rt, b) {
     await rt.say("Aunt Frumie", "The back table. Shmerel Farfel sits down in a mustard tracksuit. His nephew stands. Aunt Frumie knits.", { emoji: "🧶" });
     const picks = [];
     for (let k = 0; k < rounds.length; k++) {
-        const rd = rounds[k], i = BK.force.win != null ? rd.a.findIndex(x => !!x[1] === !!BK.force.win) : BK.force.picks ? BK.force.picks[k] : await rt.choose("Shmerel Farfel", rd.q, rd.a.map(x => x[0]), opt);
+        const rd = rounds[k], i = BK.force.win != null ? rd.a.findIndex(x => !!x[1] === !!BK.force.win) : BK.force.picks ? BK.force.picks[k] : await rt.choose("Shmerel Farfel", rd.q.replace("{block}", nm(b).replace(/^the /, "The ")), rd.a.map(x => x[0]), opt);
         picks.push(!!(rd.a[i] && rd.a[i][1]));
     }
     const won = T.sitDownWon(picks), res = T.sitDown(ts, TOWN, b.id, won, now());
@@ -298,9 +304,9 @@ on("boot", () => {
         row: () => { const n = T.minded(TS()).length, hot = T.minded(TS()).some(id => TS().b[id].heat >= 4); const fam = TS().fam && TS().fam.don && TS().fam.name >= 0 ? FNET.famName() : ""; return { icon: "🕴️", title: TS().name || (fam ? `🤝 ${fam}` : "My blocks"), sub: `${n} block${n === 1 ? "" : "s"}${hot ? " · the Bureau's van was seen" : ""}` }; },
         render: el => {
             const ts = TS();
-            el.innerHTML = T.BLOCKS[TOWN].map(b => { const own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];
+            el.innerHTML = FNET.phoneHtml(true) + T.BLOCKS[TOWN].map(b => { const own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];
                 const rv = ts.fam && ts.fam.rival && ts.fam.rival[b.id];      // (slice 5: a friend's family won it at a sit-down — on HER map only)
-                return `<div style="display:flex;gap:10px;align-items:center;padding:8px 4px"><span style="width:14px;height:14px;border-radius:4px;background:${rv ? "#00897b" : own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e"}"></span><div style="flex:1">${nm(b)}${r && r.mind ? " · yours" : ""}${rv ? " · a friend's family painted it" : ""}</div><small>${r && r.heat ? "heat " + r.heat : ""}</small></div>`; }).join("") + FNET.phoneHtml();
+                return `<div style="display:flex;gap:10px;align-items:center;padding:8px 4px"><span style="width:14px;height:14px;border-radius:4px;background:${rv ? "#00897b" : own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e"}"></span><div style="flex:1">${nm(b)}${r && r.mind ? " · yours" : ""}${rv ? " · a friend's family painted it" : ""}</div><small>${r && r.heat ? "heat " + r.heat : ""}</small></div>`; }).join("");
             FNET.phoneWire(el);
         } });
 });
