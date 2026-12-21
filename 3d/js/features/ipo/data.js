@@ -11,7 +11,7 @@ export const IPO = {
     minAge: 28,                   // "Come back when you've got four weeks of books."
     oneBuyer: 0.2,                // no single customer counts above 20 % of the window ("one customer isn't a business")
     multBase: 8, multAge: 90, multMax: 4,    // value = (8 + min(4, age days / 90)) × 28-day clean margin (8–12 months of profit)
-    payout: 0.06,                 // 6 % of the float's share of each sale's margin is paid out as dividends; the rest stays
+    payout: 0.075,                // 7.5 % of the float's share of each sale's margin is paid out as dividends; the rest stays
                                   //   in the shop (hers to run) — a holder's yield is ~9 % a year before the fees + the price move
     sells: [0.2, 0.3, 0.45],      // what she may sell at the bell (she keeps ≥ 55 % — "you keep control")
     pitch: { modest: 0.92, honest: 1, hype: 1.2 },   // the roadshow: what she says to each of the three funds
@@ -42,8 +42,20 @@ export const IPO = {
     letterAt: 0.7,                // the shareholders write when the price is 30 % under the offering
     delistAt: 0.25,               // a results week under 25 % of the offering → delisted, holders bought out
     ban: 365 * DAY,               // "Not in this building. Not for a year."
-    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, backdate: 3, pump: 2, cutRepeat: 1, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
+    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, backdate: 3, pump: 2, cutRepeat: 0, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
     dumpDays: 2, dumpDrop: 0.1,   // selling her stake ≤ 2 days before a results week that falls ≥ 10 % = she knew
+    // THE FUNDS' THIN BID — one invariant on the relay (server/stocks.mjs › pay): for each shop's LOT, every coin the market
+    // ever credits (the bell, the escrow, her stake's sale, a holder's sale or buy-out, dividends, restitution) is ≤ the coins
+    // that came IN for that lot (share buys, the float's dividend cut, till coins, clawbacks, debts paid) + alpha × the lot's
+    // lifetime CLEAN margin of real sales (related parties + any one buyer over a fifth left out, per 28-day stretch).
+    // alpha = 1/3 ≈ what an honest owner takes out in coins by selling her whole stake (the sim: 31–36 % of the shop's year).
+    // A ring buying its own goods: per sale the ring loses price − 0.85·price + the goods' cost and adds at most
+    // 0.85·price + a 10-coin tip − cost of margin; worst case (a balloon at 10 + a 10 tip) 12 margin for 8 lost → ≤ 1.5 margin
+    // per coin lost → the room it buys is ≤ alpha × 1.5 = 0.5 of what it spent: it always loses. When there is no room the
+    // world says so: "no buyers at this price today" (a sale fills partly or waits; the bell pays what there is, the rest later).
+    ledger: { alpha: 1 / 3 },
+    divSensible: 0.002,           // an extra dividend under 0.2 % of the company's value doesn't move the price at all
+    branchAge: 28,                // a branch counts once it is four weeks old AND sold something in its last four weeks
 };
 
 /** The people (parody names, made-up firms). */
@@ -114,8 +126,8 @@ export const LINES = {
     kLock: "One more thing. The lock-up: four weeks, you don't sell a share of yours. That's the deal. Kessler doesn't repeat himself. Kessler repeats himself.",
     kTicker: "Your ticker. Six letters. Pick one.",
     kBell: "🔔 Ring the bell",
-    kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now, the rest as the shop keeps paying them, over ${r.weeks} weeks. Mazel tov. Don't do anything stupid.`,
-    kNo: { young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
+    kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now${r.later > 0 ? ` (${r.later} more as the funds' bid allows — the shop's books are young)` : ""}, the rest as the shop keeps paying them, over ${r.weeks} weeks. Mazel tov. Don't do anything stupid.`,
+    kNo: { thin: "No buyers at this price today — the funds' bid is thin. Some of it, maybe; the rest another day.", short: "Going private costs more than the relay holds for you. Come back with the coins.", young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
     // her moves (📱)
     mBranch: "🏬 Announce a second branch", mCut: "🏷️ Announce a price cut", mDiv: (c) => `💸 Pay an extra dividend (${c} from the till)`,
     mPump: "📣 A word to KVETCH about your shop (a rumour)", mHide: "🙈 Report next week like last week (hide it)",

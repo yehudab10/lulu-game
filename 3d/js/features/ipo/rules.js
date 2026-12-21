@@ -76,7 +76,20 @@ export function fadeMult(evs, T) {
 /** The core price before the order flow: F × π × tape × fading jumps. */
 export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * clamp(fadeMult(L.fades, T), IPO.fadeBand[0], IPO.fadeBand[1])); }
 /** How much a move still moves people: each repeat of the same move within believeDays counts half the last. */
-export function believed(L, kind, T) { const n = (L.mv || []).filter(e => e.k === kind && T - e.at < IPO.believeDays * DAY).length; return Math.pow(IPO.believe, n); }
+export function believed(L, kind, T) {
+    const c = L.mk && L.mk[kind];        // (a per-kind count + its last time: every repeat inside believeDays of the last one counts — no list to push out)
+    if (c) return Math.pow(IPO.believe, T - c.at < IPO.believeDays * DAY ? c.n : 0);
+    const n = (L.mv || []).filter(e => e.k === kind && T - e.at < IPO.believeDays * DAY).length; return Math.pow(IPO.believe, n);
+}
+/** Record one more move of a kind (the count resets only after believeDays with none of that kind). */
+export function noteMove(L, kind, T) {
+    L.mk = L.mk || {};
+    const c = L.mk[kind];
+    L.mk[kind] = c && T - c.at < IPO.believeDays * DAY ? { n: c.n + 1, at: T } : { n: 1, at: T };
+    L.lastMv = T;
+}
+/** The crooked acts on HER tape — the only things a case can be made of (an honest owner never gets one). */
+export const crooked = L => !!(L && (L.cook0 || L.rumour || L.bd || L.pumps || L.hideSeen || L.wash || L.consult));
 /** THE PRICE — one for every player: the core × the order flow's middle (rules.js › quote). */
 export function quote(L, T) { return Math.max(0.05, r2(core(L, T) * flowMult(flowAt(L, T), depthOf(L)))); }
 /** What a holder gets OUT at (a delisting's buy-out, a case's truth): the core, pushed only by the SELL side — never by the
