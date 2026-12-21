@@ -108,7 +108,7 @@ SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel), a private high-card table.
 - LOTTERY "Tri-State Mazel Lottery": machines by each town's grocery and Midwood's gas station. Scratch cards, a nightly draw.
 - BACK-ROOM CARDS: a table in "Shpilkis Appetizing", a Midwood herring shop: one hand of high card against the shopkeeper for 10, 25 or 50 coins (ties go to the house).
-- STOCKS: Phone > Messages > Stocks: a broker trades shares of made-up companies (no real company, ticker or price) for coins, with fees; a practice account too. A player may list her in-game shop (ticker from a fixed list); others buy its shares. Coins never pass between players.
+- STOCKS: Phone > My stuff > Stocks: a broker trades shares of made-up companies (no real company, ticker or price) for coins, with fees; a practice account too. A player may list her in-game shop (ticker from a fixed list); others buy its shares. Coins never pass between players.
 
 ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
 Three bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
@@ -125,7 +125,7 @@ USER-GENERATED CONTENT
 - No chat, voice, photos or links; 8 preset gestures only.
 
 ONLINE PLAY
-Players online share one world, labelled with usernames; they cannot touch, rob or arrest each other. Friends (both must agree) can do jobs together, share a wanted level and a cell, and pay each other's bail. Casino players share one roulette wheel. Tap a player (or Phone > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it from our server at once (5.1.1(v)). Settings > Play online turns it all off. Dina's mode has no online play, ads, gambling or substances.
+Players online share one world, labelled with usernames; they can't touch, rob or arrest each other. Friends (both agree) can do jobs together, share a wanted level and a cell, and pay each other's bail. Casino players share one roulette wheel. Tap a player (or Phone > Friends > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it from our server at once (5.1.1(v)). Settings > Play online turns it off. Dina's mode has no online play, ads, gambling or substances.
 
 ADS
 Google AdMob. A full-screen ad only at a stop in play (every second knock-out; once per jail stay at most), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
