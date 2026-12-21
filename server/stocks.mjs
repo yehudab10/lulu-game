@@ -17,14 +17,16 @@
 // own standing (thumbs up on her shop, a seizure) — so every player sees one price.
 import * as A from "../3d/js/features/accounts/rules.js";
 import * as R from "../3d/js/features/stocks/rules.js";
-import { LIST, LIMITS, TAPE } from "../3d/js/features/stocks/data.js";
+import { LIST } from "../3d/js/features/stocks/data.js";
 
 export const CONFIG = {
   v: 1,
   p0: 20,                       // a new listing's price at the tape's start (coins)
   vol: 0.3,                     // its own yearly swing
   perAccount: 1,                // listings one account may have
-  holdMax: LIMITS.perTicker,    // coins at cost one account may hold in one player listing
+  depth: 800,                   // a player's shop is a thin company: coins of shares near the price (no hard limits —
+                                //   golden rule 14: a big order fills worse and worse, rules.js › fill)
+  maxShares: 1e6,               // (a technical bound on one request, not a game limit)
   reportsToReplace: 3,
   writeGapMs: 1500, ipGapMs: 300,
   boardCacheMs: 60 * 1000,      // the board is computed at most once a minute (the Free plan's budget)
@@ -43,6 +45,9 @@ export function createStocks(q, opts = {}) {
   const clock = opts.clock || (() => Date.now());
   const hits = new Map();
   let ready = false, cache = null;
+  const press = new Map();      // her pressure on a listing's side (in memory, fading — rules.js › pressure)
+  /** stage 1's fill on a thin player listing (its own depth). */
+  const fillAt = (t, p, side, n, x0) => R.fill("P:" + t, p, side, n, x0, 0, cfg.depth);
   function schema() {
     if (ready) return;
     q("CREATE TABLE IF NOT EXISTS stock_list (t TEXT PRIMARY KEY, owner TEXT, kind TEXT, ref TEXT, at INTEGER, reports TEXT DEFAULT '')");
@@ -88,7 +93,7 @@ export function createStocks(q, opts = {}) {
     const now = clock(), on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/stocks/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
-    if (method === "GET" && path === "/stocks/config") return ok({ v: cfg.v, cfg: { perAccount: cfg.perAccount, holdMax: cfg.holdMax, kinds: [...KINDS] } });
+    if (method === "GET" && path === "/stocks/config") return ok({ v: cfg.v, cfg: { perAccount: cfg.perAccount, depth: cfg.depth, kinds: [...KINDS] } });
     if (method === "GET" && path === "/stocks/board") return ok({ list: board(now) });
     if (method === "GET" && path === "/stocks/mine") {
       const me = String(query.pid || "");
@@ -123,21 +128,22 @@ export function createStocks(q, opts = {}) {
     }
     if (path === "/stocks/order") {               // the client asks first, then pays / is paid on her phone (stage 1's fees)
       const n = Math.floor(Number(body.n)), side = body.side === "sell" ? "sell" : "buy";
-      if (!(n >= 1 && n <= LIMITS.maxN)) return no("limit");
+      if (!(n >= 1 && n <= cfg.maxShares)) return no("size");
       if (r.owner === pid) return no("own");       // (no trading your own listing: the owner knows her shop before the tape)
       const h = q("SELECT n, cost FROM stock_hold WHERE pid = ? AND t = ?", pid, r.t)[0] || { n: 0, cost: 0 };
-      const p = priceOf(r, now);
+      const p = priceOf(r, now), key = pid + ":" + r.t + ":" + side, pr = press.get(key);
+      if (side === "sell" && h.n < n) return no("shares");
+      const c = fillAt(r.t, p, side, n, R.pressure(pr, now));
+      press.set(key, { x: c.x, at: now });
+      if (press.size > 5000) for (const [k, v] of press) if (now - v.at > 86400000) press.delete(k);
       if (side === "buy") {
-        const c = R.buyCost(p, n);
-        if (h.cost + c.paid > cfg.holdMax) return no("limit", { paid: c.paid });
         q("INSERT INTO stock_hold (pid, t, n, cost) VALUES (?, ?, ?, ?) ON CONFLICT (pid, t) DO UPDATE SET n = excluded.n, cost = excluded.cost", pid, r.t, h.n + n, h.cost + c.paid);
-        return ok({ ok: true, side, n, price: R.askOf(p), paid: c.paid, fee: c.fee });
+        return ok({ ok: true, side, n, price: c.avg, paid: c.paid, fee: c.fee, deep: c.deep });
       }
-      if (h.n < n) return no("shares");
-      const g = R.sellGot(p, n), cost = Math.round(h.cost * n / h.n);
+      const g = c, cost = Math.round(h.cost * n / h.n);
       if (h.n === n) q("DELETE FROM stock_hold WHERE pid = ? AND t = ?", pid, r.t);
       else q("UPDATE stock_hold SET n = ?, cost = ? WHERE pid = ? AND t = ?", h.n - n, h.cost - cost, pid, r.t);
-      return ok({ ok: true, side, n, price: R.bidOf(p), paid: g.paid, fee: g.fee });
+      return ok({ ok: true, side, n, price: g.avg, paid: g.paid, fee: g.fee, deep: g.deep });
     }
     if (path === "/stocks/report") {               // a rude ticker: 3 different accounts → delisted
       if (r.owner === pid) return no("none");

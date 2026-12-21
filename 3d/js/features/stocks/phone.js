@@ -2,7 +2,7 @@
 // nagging). Tap: the account she's in (practice / real), her holdings, every ticker with a drawn line (the last day),
 // Buy 1 / Sell 1 — a FIRST press shows the price + the fee, the second does it — and "📞 Call Mendy" (the broker).
 import { ctx, on, css } from "../../core/ctx.js";
-import { LIST, BROKER, WHY } from "./data.js";
+import { LIST, BROKER, WHY, DEEP } from "./data.js";
 import { ST, opinion } from "./broker.js";
 
 css("stocks-phone", `
@@ -60,7 +60,7 @@ function render(el) {
             h += `<span class="sk-fine">${esc(r.what)}</span>`;
             if (a.real || a.practice) {
                 const lbl = (side, n) => { const p = PV.pend; if (p && p.t === r.t && p.side === side && p.n === n) return `✅ ${side === "buy" ? "Pay" : "Get"} ${p.paid}${p.practice ? " (practice)" : ""}?`; return `${side === "buy" ? "📈 Buy" : "📉 Sell"} ${n}`; };
-                h += `<div class="sk-btns"><button class="btn sk-o" data-s="buy" data-n="1">${lbl("buy", 1)}</button><button class="btn sk-o" data-s="buy" data-n="5">${lbl("buy", 5)}</button><button class="btn sk-o" data-s="sell" data-n="1">${lbl("sell", 1)}</button></div>`;
+                h += `<div class="sk-btns"><button class="btn sk-o" data-s="buy" data-n="1">${lbl("buy", 1)}</button><button class="btn sk-o" data-s="buy" data-n="10">${lbl("buy", 10)}</button><button class="btn sk-o" data-s="sell" data-n="1">${lbl("sell", 1)}</button></div>`;
             }
         }
     }
@@ -84,7 +84,8 @@ export function press(t, side, n, practice) {
     const d = fn(t, n, { practice, dry: true });
     if (!d.ok) { PV.pend = null; PV.say = WHY[d.why] || WHY.closed; return d; }
     PV.pend = { t, side, n, paid: d.paid, practice };
-    PV.say = `${side === "buy" ? "That's" : "You'd get"} ${d.paid}, my fee of ${d.fee} ${side === "buy" ? "included" : "taken"}. Press again if you're sure.`;
+    const row = LIST.find(r => r.t === t);
+    PV.say = (d.deep ? DEEP[side].replace(/\{s\}/g, row ? row.short : t) + " " : "") + `${side === "buy" ? "That's" : "You'd get"} ${d.paid}, my fee of ${d.fee} ${side === "buy" ? "included" : "taken"}. Press again if you're sure.`;
     return d;
 }
 const visible = () => !!(X() && X().on) && !dina();

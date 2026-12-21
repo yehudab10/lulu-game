@@ -17,7 +17,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveNow, wallet, flushShared } from "../../core/save.js";
 import { worldNow } from "../storefronts/hours.js";
-import { SWITCH, LIST, INDEX, KEEP, FRESH, BROKER, TAPE, LIMITS, PRACTICE } from "./data.js";
+import { SWITCH, LIST, INDEX, KEEP, FRESH, BROKER, TAPE, PRACTICE } from "./data.js";
 import * as R from "./rules.js";
 import * as D from "./data.js";
 import * as B from "./broker.js";      // (these three read ctx.stocks only when called — after it exists)
@@ -25,8 +25,8 @@ import "./phone.js";
 import "./hooks.js";
 
 /** The save (lulu3dSave.stocks): ev { t: [{ at, pct, fade, why, src }] } (her world's jumps), marks [{ t, key, at, src }],
- *  tr (her tape), acct { real, practice }, pr { cash, h }, h (real holdings { t: { n, cost } }), day { key, buys, n }. */
-export const S = store("stocks", { ev: {}, marks: [], tr: [], acct: { real: false, practice: false }, pr: { cash: 0, h: {} }, h: {}, day: { key: "", buys: 0, n: 0, mv: {} } });
+ *  tr (her tape), acct { real, practice }, pr { cash, h }, h (real holdings { t: { n, cost } }), px / pxp (her pressure a ticker, real / practice: { b: { x, at } (the offers she ate), s: { x, at } (the bids she hit) }), day { key, mv }. */
+export const S = store("stocks", { ev: {}, marks: [], tr: [], acct: { real: false, practice: false }, pr: { cash: 0, h: {} }, h: {}, day: { key: "", mv: {} }, px: {}, pxp: {} });
 const DBG = { T: null, FORCE: { open: null } };
 const now = () => (DBG.T != null ? DBG.T : Date.now());
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -42,7 +42,8 @@ function quote(t, T = now()) {
     const row = R.rowOf(t);
     if (!row) return null;
     const price = R.priceAt(row, T, evs(t)), open = R.priceAt(row, Math.min(T, sessionStart(T)), evs(t));
-    return { t, price, open, change: open ? r2((price / open - 1) * 1e4) / 1e4 : 0, mood: mood(T), bid: R.bidOf(price), ask: R.askOf(price), at: T };
+    const change = open ? r2((price / open - 1) * 1e4) / 1e4 : 0, sp = R.spreadOf(change), D = R.depthOf(t);
+    return { t, price, open, change, mood: mood(T), bid: r2(price * (1 - sp) / R.impact(xOf(t, false, "sell", T), D)), ask: r2(price * (1 + sp) * R.impact(xOf(t, false, "buy", T), D)), at: T };
 }
 function history(t, n = 48, step = TAPE.TICK) {
     const row = R.rowOf(t), T = now();
@@ -59,7 +60,8 @@ function open(T) {
     return Object.assign(r, { who: BROKER.name, line: r.open ? "" : BROKER.closed[r.why] || BROKER.closed.night });
 }
 function dayKey(T = now()) { const d = new Date(T); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
-function today() { const k = dayKey(); if (S.day.key !== k) S.day = { key: k, buys: 0, n: 0, mv: {} }; if (!S.day.mv) S.day.mv = {}; return S.day; }
+/** Today's record of how much the WORLD's nudges moved each ticker (move()'s cap on other features — not on her). */
+function today() { const k = dayKey(); if (S.day.key !== k) S.day = { key: k, mv: {} }; if (!S.day.mv) S.day.mv = {}; return S.day; }
 
 /** THE ONE CHANNEL for another feature to change a price: a capped, logged jump. */
 function move(t, pct, why = "", opts = {}) {
@@ -104,34 +106,37 @@ function check(t, n, practice) {
     if (practice ? !S.acct.practice : !S.acct.real) return "account";
     if (!practice && !ctx.adult) return "adult";
     if (!open().open) return "closed";
-    if (!(n >= 1 && n <= LIMITS.maxN && n === Math.floor(n))) return "limit";
-    if (today().n >= LIMITS.tradesDay) return "day";
+    if (!(n >= 1 && n === Math.floor(n) && Number.isFinite(n))) return "size";
     return "";
 }
-function record(t, side, n, price, fee, paid, practice) {
+/** Her pressure on a ticker (practice and real apart: paper never moves the price her coins get). */
+const PX = practice => (practice ? (S.pxp || (S.pxp = {})) : (S.px || (S.px = {})));
+const sideOf = (t, practice, side) => { const P = PX(practice)[t]; return P && P[side === "buy" ? "b" : "s"]; };
+const xOf = (t, practice, side, T = now()) => R.pressure(sideOf(t, practice, side), T);
+function record(t, side, n, price, fee, paid, practice, x) {
+    const P = PX(practice)[t] || (PX(practice)[t] = {});
     const at = now(), knew = knows(t, at - FRESH).map(m => m.key);
-    const x = { id: (S.seq = (S.seq || 0) + 1), at, t, side, n, price, fee, paid, practice: !!practice, knew };
-    S.tr.push(x);
+    const tr = { id: (S.seq = (S.seq || 0) + 1), at, t, side, n, price, fee, paid, practice: !!practice, knew };
+    S.tr.push(tr);
     if (S.tr.length > KEEP.trades) S.tr.splice(0, S.tr.length - KEEP.trades);
-    today().n++;
+    P[side === "buy" ? "b" : "s"] = { x, at };
     saveNow();
-    emit("stocks:trade", { t, side, n, price, fee, paid, practice: !!practice });
-    return x;
+    emit("stocks:trade", { t, side, n, price, fee, paid, practice: !!practice, size: r2(paid / R.depthOf(t)) });     // (size: the order against the ticker's depth — size draws eyes: ci/finance)
+    return tr;
 }
+/** Fill n shares now: the price walks against her (depth), worse past the float. */
+function filled(t, side, n, practice) { const q = quote(t); return R.fill(t, q.price, side, n, xOf(t, practice, side), q.change); }
 function buy(t, n = 1, opts = {}) {
     const practice = !!opts.practice, why = check(t, n, practice);
     if (why) return NO(why);
-    const q = quote(t), c = R.buyCost(q.price, n), H = practice ? S.pr.h : S.h, h = H[t] || { n: 0, cost: 0 };
-    const all = Object.values(H).reduce((a, x) => a + (x && x.cost || 0), 0);
-    const out = { n, price: q.ask, paid: c.paid, fee: c.fee };
-    if (h.cost + c.paid > LIMITS.perTicker || all + c.paid > LIMITS.total) return NO("limit", out);
-    if (!practice && today().buys + c.paid > LIMITS.buysDay) return NO("day", out);
-    if (practice ? S.pr.cash < c.paid : wallet.coins < c.paid) return NO("coins", out);
+    const f = filled(t, "buy", n, practice), H = practice ? S.pr.h : S.h, h = H[t] || { n: 0, cost: 0 };
+    const out = { n, price: f.avg, paid: f.paid, fee: f.fee, deep: f.deep };
+    if (practice ? S.pr.cash < f.paid : wallet.coins < f.paid) return NO("coins", out);
     if (opts.dry) return Object.assign({ ok: true, why: "dry" }, out);
-    if (practice) S.pr.cash = r2(S.pr.cash - c.paid);
-    else { if (!wallet.spend(c.paid)) return NO("coins", out); today().buys += c.paid; }
-    H[t] = { n: h.n + n, cost: h.cost + c.paid };
-    record(t, "buy", n, q.ask, c.fee, c.paid, practice);
+    if (practice) S.pr.cash = r2(S.pr.cash - f.paid);
+    else if (!wallet.spend(f.paid)) return NO("coins", out);
+    H[t] = { n: h.n + n, cost: h.cost + f.paid };
+    record(t, "buy", n, f.avg, f.fee, f.paid, practice, f.x);
     return Object.assign({ ok: true, why: "" }, out);
 }
 function sell(t, n = 1, opts = {}) {
@@ -139,12 +144,12 @@ function sell(t, n = 1, opts = {}) {
     if (why) return NO(why);
     const H = practice ? S.pr.h : S.h, h = H[t];
     if (!h || h.n < n) return NO("shares");
-    const q = quote(t), c = R.sellGot(q.price, n), out = { n, price: q.bid, paid: c.paid, fee: c.fee };
+    const f = filled(t, "sell", n, practice), out = { n, price: f.avg, paid: f.paid, fee: f.fee, deep: f.deep };
     if (opts.dry) return Object.assign({ ok: true, why: "dry" }, out);
     const cost = Math.round(h.cost * n / h.n);
     if (h.n === n) delete H[t]; else H[t] = { n: h.n - n, cost: h.cost - cost };
-    if (practice) S.pr.cash = r2(S.pr.cash + c.paid); else if (c.paid) { wallet.add(c.paid); flushShared(); }
-    record(t, "sell", n, q.bid, c.fee, c.paid, practice);
+    if (practice) S.pr.cash = r2(S.pr.cash + f.paid); else if (f.paid) { wallet.add(f.paid); flushShared(); }
+    record(t, "sell", n, f.avg, f.fee, f.paid, practice, f.x);
     return Object.assign({ ok: true, why: "" }, out);
 }
 function holdings(practice = false) {
@@ -154,7 +159,7 @@ function holdings(practice = false) {
         if (!h || !h.n) continue;
         const q = quote(t);
         if (!q) continue;
-        const v = r2(h.n * q.bid);
+        const v = r2(h.n * q.price * (1 - R.spreadOf(q.change)) / R.impact(xOf(t, practice, "sell"), R.depthOf(t)));
         rows.push({ t, n: h.n, cost: h.cost, value: v, change: q.change });
         value += v; cost += h.cost;
     }
