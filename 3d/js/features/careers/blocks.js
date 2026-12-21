@@ -137,7 +137,7 @@ async function collectTalk(b, d, r, ts, who, opt) {
 }
 
 // ── 🗺️ the map on the herring shop's wall ──
-const MAP = { x: 0.85, z: 0.9, y: 1.32, w: 1.3, h: 0.82 };      // (on an easel in the middle of the shop, facing the door: the family's war room is a corkboard)
+const MAP = { x: 2.7, z: 1.9, y: 1.32, w: 1.3, h: 0.82 };      // (on an easel in the back corner by the card table, facing the door — out of the way to the door: the family's war room is a corkboard)
 function drawMap(g, w, h) {
     const ts = TS(), list = T.BLOCKS[TOWN];
     g.fillStyle = "#f3e9cf"; g.fillRect(0, 0, w, h);
@@ -176,7 +176,7 @@ on("interior:enter", e => {
     const rt = current();
     if (!rt || !rt.hot) return;
     try { buildMap(rt); } catch (er) { console.error("[careers] blocks map", er); return; }
-    rt.hot({ id: "blocks", x: MAP.x, z: MAP.z - 1.0, r: 1.4, who: "owner", label: () => (on_() ? "🗺️ The blocks" : "🗺️ A map of Midwood"), action: rt2 => mapMenu(rt2) });
+    if (on_()) rt.hot({ id: "blocks", x: MAP.x, z: MAP.z - 0.9, r: 1.1, who: "owner", label: () => "🗺️ The blocks", action: rt2 => mapMenu(rt2) });      // (only for the family: anyone else sees a map on an easel)
 });
 on("interior:exit", () => { BK.map = null; });
 

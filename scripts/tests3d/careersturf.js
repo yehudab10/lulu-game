@@ -66,7 +66,7 @@ module.exports = {
       await closeAll();
       await g(`(${B}.BK.force.row = null, ${B}.BK.force.pick = null, true)`);
       // the shot: frame the map (the room's camera at the wall)
-      await g(`(() => { const rt = ${R}; const h = rt.hots.find(h => h.id === "blocks"); const F = rt.lulu && rt.lulu.obj; if (F) { F.position.x = h.x + 1.05; F.position.z = h.z + 0.35; F.rotation && (F.rotation.y = -2.4); } return true; })()`);
+      await g(`(() => { const rt = ${R}; const h = rt.hots.find(h => h.id === "blocks"); const F = rt.lulu && rt.lulu.obj; if (F) { F.position.x = h.x - 1.1; F.position.z = h.z + 0.2; } return true; })()`);
       await t.frames(20); await shots("map");
       await g(`(${R}.leave(), true)`);
       for (let i = 0; i < 60 && await st() !== "footRun"; i++) { await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => /Leave/.test(b.textContent)); if (b) b.click(); return true; })()`); await t.frames(5); }
