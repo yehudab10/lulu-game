@@ -18,6 +18,7 @@ const ew = (name, z, a0, a1, o = {}) => Object.assign({ name, axis: "ew", c: z, 
 const TA = GRID.tunnels.a, TB = GRID.tunnels.b;
 const STONE = ["#C9B99A", "#BFAE8E", "#D2C4A8", "#B5A389", "#CBBFA6"], BRICK = ["#9C5B45", "#8E4E3B", "#A8674F", "#7F4A3A"];
 const GLASS = ["#7FA6C2", "#6F97B5", "#8DB3CC", "#5E87A6"];
+const AWN = ["#2E7D32", "#C62828", "#1565C0", "#F9A825", "#6A1B9A", "#00838F", "#4E342E"], FASCIA = ["#263238", "#1B5E20", "#4A148C", "#B71C1C", "#0D47A1", "#3E2723"];
 const pick = (a, R) => a[Math.floor(R() * a.length)];
 const TOWERS = ["mh_tower_a", "mh_tower_b", "mh_tower_c", "mh_low", "mh_low", "mh_tower_a"];
 
@@ -70,9 +71,10 @@ export default {
         lotBank: { lot: true, among: "towers", dims: { w: 46, d: 46, prot: 0 }, u: 0, spot: "mhBank" },
     },
     tintsFor(k, R) {
-        if (k === "mh_tower_c") return { Walls: pick(GLASS, R) };
-        if (k === "mh_low") return { Walls: pick(BRICK, R) };
-        if (k.startsWith("mh_")) return { Walls: pick(STONE, R) };
+        const shop = { Awning: pick(AWN, R), Fascia: pick(FASCIA, R) };
+        if (k === "mh_tower_c") return Object.assign({ Walls: pick(GLASS, R) }, shop);
+        if (k === "mh_low") return Object.assign({ Walls: pick(BRICK, R) }, shop);
+        if (k.startsWith("mh_")) return Object.assign({ Walls: pick(STONE, R) }, shop);
         return null;
     },
     // rows of towers outside the blocks: east of Water St, north of Canal St (either side of the Times Square block)

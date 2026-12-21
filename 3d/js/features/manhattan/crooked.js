@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { models } from "../../models.js";
+import { models, ensureModels } from "../../models.js";
 import { MOUTH, TOLL } from "./data.js";
 import { mouthAt } from "./mouth.js";
 import { sayAt } from "../world/places.js";
@@ -45,9 +45,9 @@ function callIn(msg) { try { if (ctx.law && ctx.law.callIn) ctx.law.callIn("toll
 
 // ── the plaza car (tailgating needs a car to tail): a puppet that rolls up the middle lane, pays, drives into the tube ──
 function npcCar(c) {
-    const src = models.sedan || models.town_mw_sedan_lod;
-    let obj;
-    if (src) { obj = src.clone(true); } else { obj = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 4.2), new THREE.MeshStandardMaterial({ color: "#F2C230" })); obj.position.y = 0.7; }
+    const src = models.sedan;
+    if (!src) { ensureModels(["sedan"]).catch(() => null); return null; }     // (next time: a real car, never a box)
+    const obj = src.clone(true);
     const g = new THREE.Group(); g.add(obj); g.name = "MhPlazaCar";
     c.group.add(g);
     return { c, g, u: 22, v: 9, lane: 1, stop: 0, paid: false };
@@ -59,7 +59,7 @@ export function tickCrooked(dt, copies, shutNow) {
     const at = mouthAt(car.s);
     const c = at && [...copies.values()].find(k => k.m.id === at.id && Math.abs(k.S + at.u * at.m.dir - car.s) < 1);
     // the plaza car: when she's coming up the slip / approach and the lanes are open
-    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) CROOK.npc = npcCar(c);
+    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) { CROOK.npc = npcCar(c); if (!CROOK.npc) CROOK.nextNpc = performance.now() + 1500; }
     const N = CROOK.npc;
     if (N) {
         const a = N.c.arms[N.lane];
