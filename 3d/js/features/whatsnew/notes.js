@@ -17,6 +17,12 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "robbery-count-night", date: "2026-12-21", kind: "small", emoji: "🎰", title: "Count night at the casino", adult: true,
+        text: "One night a week the casino counts its cash. The cage's side door, a fake audit, or a clerk who owes the Don." },
+    { id: "robbery-ring-cousin", date: "2026-12-21", kind: "small", emoji: "🔦", title: "The paper and the cousin", adult: true,
+        text: "Your big jobs make the Shmooze's blotter. And a ring you robbed may send its cousin to ask for it back." },
+    { id: "robbery-money-truck-atm", date: "2026-12-21", kind: "small", emoji: "🚚", title: "The money truck's round", adult: true,
+        text: "Two mornings a week an armoured truck stops at the bank. A sack while the guard's inside? The ATM it fills has a back hatch too." },
     { id: "finance-fund-office", date: "2026-12-21", kind: "small", emoji: "🏦", title: "Funds and funny business",
         text: "The investment desk now has a hedge fund that wants alpha, and an inspector who needs sharp eyes to spot the funny trade on a tape.", where: "midwood:bank" },
     { id: "finance-floor-research", date: "2026-12-21", kind: "small", emoji: "📣", title: "Shout it on the floor",
