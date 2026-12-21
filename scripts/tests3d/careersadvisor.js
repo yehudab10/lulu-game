@@ -98,6 +98,7 @@ module.exports = {
         const k = o.findIndex(x => /^✂️/.test(x));
         if (k >= 0) { ribbon = o[k]; await pickOpt(/^✂️/); }
         else if (o.some(x => /People/.test(x))) await pickOpt(/People/);
+        else if (o.some(x => /^🕳️/.test(x))) await pickOpt(/^🕳️/);      // (76dd6cd3e: the pothole question names WHICH pothole — the crew goes there)
         else await pickOpt(/special pothole|kugel|roads/);
         await drain(10);
       }

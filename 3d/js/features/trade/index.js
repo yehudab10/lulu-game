@@ -145,7 +145,12 @@ export async function stall(io = null) {
         if (why === "poor") await sy(pick(STALL.poor));
         else if (why === "full") await sy(L.full);
         else if (why === "packed") await sy("Your Shleppers are packed in Brooklyn, motek. Bring them next time — or buy another one here.");
-        else if (!why && id !== "bag") { try { H.toast(L.bought(GOODS[id], S.carry[S.carry.length - 1].paid), "gold", { prio: 3, key: "tradeBuy" }); } catch (e) { /* */ } }
+        else if (!why && id !== "bag") {
+            try { H.toast(L.bought(GOODS[id], S.carry[S.carry.length - 1].paid), "gold", { prio: 3, key: "tradeBuy" }); } catch (e) { /* */ }
+            // the world says it before the airport does: this carton starts another checked bag — and what that bag costs
+            const nb = R.bagsFor(BAGS, kgCarry()), was = R.bagsFor(BAGS, kgCarry() - GOODS[id].kg);
+            if (nb > was && nb > 1) await sy(L.newBag(nb, R.bagFee(BAGS, nb - 1)));
+        }
     }
 }
 

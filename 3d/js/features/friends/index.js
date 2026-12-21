@@ -24,7 +24,8 @@ import * as BL from "./bell.js";
 import * as UI from "./ui.js";
 import "./group.js";
 import * as VOTE from "./vote.js";
-import * as SV from "./server.js";      // (ci/accounts) the list, requests + blocks kept on the server too     // stage 2 step 4: the lobby games as invitations from 🌍 Free Roam (everyone says yes)              // ctx.group — "with friends" as a group you're in (stage 2, step 1: today = the party)
+import * as SV from "./server.js";
+import * as CK from "./check.js";      // (ci/presence) 🩺 the friends check      // (ci/accounts) the list, requests + blocks kept on the server too     // stage 2 step 4: the lobby games as invitations from 🌍 Free Roam (everyone says yes)              // ctx.group — "with friends" as a group you're in (stage 2, step 1: today = the party)
 
 const QS = new URLSearchParams(location.search);
 export const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -138,10 +139,10 @@ export async function join(fid, onWait) {
     if (!f) return "";
     if (!live()) return "You're offline";
     const P = ctx.party;
-    if (!ST.ready(f)) return `${ST.labelOf(f)} isn't playing right now`;
+    if (!ST.ready(f)) return `${ST.labelOf(f)} isn't connected yet — it happens the next time you're both playing`;
     { const s0 = BL.seen.get(fid), o = s0 && s0.on ? overseas(f, s0.rg) : ""; if (o) return o; }
     const v = await BL.knock(f, "join", onWait);
-    if (!v.on) return `${ST.labelOf(f)} isn't playing right now`;
+    if (!v.on) return v.why === "quiet" || v.why === "net" ? `Couldn't reach ${ST.labelOf(f)} right now — try again in a moment` : `${ST.labelOf(f)} isn't playing right now`;
     { const o = overseas(f, BL.rgOf(v)); if (o) return o; }
     if (v.no) return `${ST.labelOf(f)} ${NO[v.no] || NO.busy}`;
     if (!v.code) return `${ST.labelOf(f)} ${NO.busy}`;
@@ -195,6 +196,13 @@ on("friends:made", e => {
     }
     UI.refresh();
 });
+// (ci/presence) back on the page (the phone woke, the app came back): who's on now — and it tells them I'm back
+let lastWake = 0;
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !cryptoOk() || !ST.S.list.length || ST.S.hidden || Date.now() - lastWake < 30000) return;
+    lastWake = Date.now();
+    setTimeout(() => BL.checkAll(), ctx.TEST ? 500 : 2500);
+});
 on("boot", () => {
     if (!cryptoOk()) return;
     // a ?friend=CODE link: ask that player (they say yes on their screen)
@@ -243,6 +251,8 @@ ctx.friends = {
     get who() { return SV.who(); }, setWho: w => SV.setWho(w),
     server: SV,
     check: () => BL.checkAll(),
+    /** 🩺 the friends check as text (no ids / doorbells / secrets — what she already sees): 👯 ⚙️ + the 🐞 bug report */
+    checkText: opts => CK.text(opts),
     /** A ghost in EVERYONE → her friend label if she's my friend (she told me, sealed), else null. */
     byMp: (id, sid) => BL.byMp(id, sid),
     joinFriend: (fid, onWait) => join(fid, onWait),

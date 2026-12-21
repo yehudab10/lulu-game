@@ -16,6 +16,25 @@ export const FORCE = {};
 export const LOG = [];
 export function note(ev, d = {}) { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); emit("fedprison:" + ev, d); }
 export const T = () => S.term;
+/** 🪑 VISITORS (ci/careers' families: Aunt Frumie…): other features add a person from outside who visits her while she
+ *  serves — `ctx.fedprison.addVisit({ id, name, emoji?, color?, model? ("npcWoman" | "npcMan"), colors?, when(term) → bool,
+ *  lines(term) → [text…] })`. She sits at the visiting room's first table when `when` says so (checked as the camp is built),
+ *  says her lines at the table (no pop-up), never on Shabbos / Yom Tov; a visit is words only — nothing in it pays coins. */
+export const VISITS = [];
+export function addVisit(def) {
+    if (!def || typeof def.id !== "string" || !/^[a-z0-9_]{1,24}$/.test(def.id) || typeof def.name !== "string") return false;
+    const i = VISITS.findIndex(v => v.id === def.id);
+    if (i >= 0) VISITS.splice(i, 1);
+    VISITS.push(def);
+    return true;
+}
+export const holyNow = () => { try { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
+/** The visitor at the table today (the first one whose `when` says yes), or null. */
+export function visitorNow() {
+    const t = T(); if (!t || holyNow()) return null;
+    for (const v of VISITS) { let ok = false; try { ok = !!(v.when ? v.when(JSON.parse(JSON.stringify(t))) : true); } catch (e) { ok = false; } if (ok) return v; }
+    return null;
+}
 /** 🤫 slice 4 (schemes.js fills it): the rows a contact adds to his ✋ menu, the plan, and what happens at release. */
 export const PLAN = { rows: () => [], run: null, release: null };
 const roll = k => { const v = FORCE[k]; if (v != null) { delete FORCE[k]; return v; } return Math.random(); };

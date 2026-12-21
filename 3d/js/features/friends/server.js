@@ -83,13 +83,32 @@ async function reconcile(view) {
             }
             if (!f.sv) { f.sv = 1; changed = true; }
             if (F.n !== (f.u || null)) { if (F.n) f.u = F.n; else delete f.u; changed = true; }
-            if (!f.s && typeof F.pk === "string" && B64_RE.test(F.pk)) {
-                const s = await sharedSecret((await myKeys()).priv, F.pk);
-                if (s) { f.s = s; changed = true; }
+            const pk = typeof F.pk === "string" && B64_RE.test(F.pk) ? F.pk : "";
+            if (pk && pk !== f.pk) { f.pk = pk; changed = true; }
+            if (!f.s && pk) {
+                const s = await sharedSecret((await myKeys()).priv, pk);
+                if (s) { f.s = s; f.ks = pk; changed = true; }
+            }
+            // (ci/presence) their key changed since I made our secret from it (a new phone without the save code, a lost
+            // key): make it again from the new one — and my card for them is sealed again below
+            if (f.s && f.ks && pk && f.ks !== pk) {
+                const s = await sharedSecret((await myKeys()).priv, pk);
+                if (s && s !== f.s) { f.s = s; f.ks = pk; delete f.cin; f.pb = ""; changed = true; } else if (s) { f.ks = pk; changed = true; }
             }
             if (f.s && typeof F.c === "string" && F.c !== f.cin) {
-                const card = await open(f.s, F.c), c = ST.cleanCard(card);
+                let card = await open(f.s, F.c);
+                // (ci/presence) their card doesn't open with our secret: the two sides hold DIFFERENT secrets (one made in
+                // person, the other from the keys after a remove + add by name; or one made from an old key) — each side
+                // could only ever read nothing from the other: "not playing" for good. The secret from our keys opens it
+                // → both sides use that one from now on (mine for them is sealed again with it below).
+                if (!card && pk) {
+                    const s2 = await sharedSecret((await myKeys()).priv, pk);
+                    const c2 = s2 && s2 !== f.s ? await open(s2, F.c) : null;
+                    if (c2) { card = c2; f.s = s2; f.ks = pk; f.pb = ""; changed = true; }
+                }
+                const c = ST.cleanCard(card);
                 if (c && c.f === f.f) { const first = !ST.ready(f); f.b = c.b; f.n = c.n; f.sk = c.sk; f.cin = F.c; changed = true; if (first) arrived.push(f.f); }
+                else if (f.cbad !== F.c) { f.cbad = F.c; changed = true; }          // (the friends check: "their card doesn't open")
             }
             // my card for them: not on the server yet, or my doorbell changed since I posted it
             if (f.s && (!F.mine || f.pb !== mine.bell)) {
@@ -199,5 +218,10 @@ export async function setWho(w) {
     if (r.st === 200 && acc().view) acc().view.me.who = i;
     emit("friends:server", {});
     return r.st === 200;
+}
+/** (ci/presence) The secret our long-term keys make with this friend (null when the server never told me their key). */
+export async function keySecret(f) {
+    if (!subtle || !f || typeof f.pk !== "string" || !B64_RE.test(f.pk)) return null;
+    try { return await sharedSecret((await myKeys()).priv, f.pk); } catch (e) { return null; }
 }
 export { reconcile, myKeys };

@@ -15,13 +15,14 @@
 // agent — each its price or its risk. Out = ctx.onegame.home(). A reload mid-sentence = back inside on the same day.
 //
 // Service: ctx.fedprison { on, federal(charges) → [federal charges], isFederal(charge), tag(key), sentence(charges) →
-//   bool (straight there — another feature's federal case without a trial), term (read-only copy), debug }
+//   bool (straight there — another feature's federal case without a trial), term (read-only copy), addVisit(def), contacts(),
+//   debug }. Events: fedprison:sentence { charges, total } (a new term — ci/careers' families read it), fedprison:release, …
 // Nothing in Dina's mode; US only (ctx.region: abroad, the court's federal sheet goes to the town jail as before).
 import { ctx, on, setState } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { SWITCH, SENTENCE, SLOTS, SHORTEN, INMATES, CONTACT_LINES, NAME } from "./data.js";
 import * as R from "./rules.js";
-import { S, FORCE, LOG, T, note, live, chipShow, isReleasing } from "./state.js";
+import { S, FORCE, LOG, T, note, live, chipShow, isReleasing, addVisit } from "./state.js";
 import { CAMP, LAP, company } from "./camp.js";
 import { busDebug } from "./bus.js";
 import { KHAKIS, wearing as khakis } from "./wear.js";
@@ -93,6 +94,9 @@ ctx.fedprison = {
     tag: key => R.tag(key),
     /** Straight to federal time without a trial (a plea another feature made). → bool */
     sentence(charges) { if (!canSend() || S.term) return false; return begin(charges || ["FEDERAL CHARGES"]); },
+    /** 🪑 A visitor from outside while she serves (ci/careers' families): { id, name, emoji?, color?, model?, colors?,
+     *  when(term) → bool, lines(term) → [text] } — words at the visiting table, never Shabbos / Yom Tov, no coins. → bool */
+    addVisit: def => addVisit(def),
     /** A copy of the term she's serving (null when free). */
     get term() { return S.term ? JSON.parse(JSON.stringify(S.term)) : null; },
     get serving() { return !!S.term; },

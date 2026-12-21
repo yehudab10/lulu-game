@@ -215,10 +215,16 @@ function buildRegulator(rt) {
     rt.hot({ id: "files", x: -3.6, z: 3.4, r: 1.2, label: "🗄️ The filing wall", action: r2 => r2.say(CLERK, "Those are the files. Don't touch the files. I don't touch the files. NOBODY touches the files.", { emoji: "🗄️", color: "#6f6f60", person: r2.byId.clerk }) });
     runHooks("regulator", rt);
 }
+/** More business at Mr. Gornisht's window (features/secretary/doors.js — the Commission's secretary): fns(rt) → [{ label,
+ *  run(rt, S) → true = stay }] — joins his one menu (golden rule 13). */
+export const CLERK_ROWS = [];
 async function askClerk(rt) {
     const o = rt.byId.clerk, S = { emoji: "🪟", color: "#6f6f60", person: o };
+    const extra = [];
+    for (const f of CLERK_ROWS) { try { for (const r of f(rt) || []) extra.push(r); } catch (e) { console.error("[wallst] clerk row", e); } }
     const hi = lineFor({ mayor: ["The mayor. At my window. I'll need you to fill out form 1. It's a long form. It's for mayors."], ceo: ["A CEO. We have a whole drawer about CEOs. Don't look at the drawer."], crook: ["You. I have a file. I have a file for EVERYBODY, but yours is thicker."], any: ["Next. … Oh, it's you. You're next. There's nobody else. Next."] });
-    const i = await rt.choose(CLERK, hi, ["📝 What do you do here?", "🐟 I saw something fishy", "Not now"], S);
+    const i = await rt.choose(CLERK, hi, ["📝 What do you do here?", "🐟 I saw something fishy"].concat(extra.map(r => r.label), ["Not now"]), S);
+    if (i >= 2 && i < 2 + extra.length) { const stay = await extra[i - 2].run(rt, S); return stay && !rt.disposed ? askClerk(rt) : null; }
     if (i === 0) return rt.say(CLERK, "We make sure the market is fair. Fairly fair. We have a form for unfair. It's form 12. We're out of form 12.", S);
     if (i === 1) return rt.say(CLERK, "Fishy. Write it down. Not here — at home. Then bring it back. Then wait. We'll call you. We will. Probably.", S);
     return null;

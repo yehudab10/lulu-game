@@ -100,3 +100,10 @@ place she does something only because she wants to.
   tuck + moment + stepping back, the relay round-trip (keyed page, no player id), blank slip not sent, flag off not
   sent, coins unchanged, no ✋ elsewhere / on the men's side, paper out for a moment, Shabbos cover, a later visit.
   Pictures: `3d/docs/qa/kotel-*.png`.
+
+## Status (2026-12-21)
+- LIVE: the coordinator deployed the relay, then turned `WORLD.notes` on together with privacy.html + the store rows
+  (main 6005a9785). The reading page stays 404 until the owner adds the `NOTES_KEY` secret.
+- Follow-up landed: no banter from her at the stand, while writing, tucking or in the moment — `ctx.foot.hushSay(fn)` /
+  `clearSay(anchor)` (foot/bubbles.js `HUSH`); checked in `kotelnote`.
+- Red on main before this branch (not ours): `freedomlines` ("the caps are people"), `jerusalem` ("4 buys at the shuk").

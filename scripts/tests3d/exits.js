@@ -8,7 +8,9 @@
 //   • perf (busy Cruise vs. the rest area), screenshots (desktop / TV / phone portrait + landscape), party turns it on (seeded; partyplus tests it)
 module.exports = {
   name: "exits",
-  fast: false,     // (it measures draw calls + triangles per frame: the old clock)
+  // (the FAST clock since ci/reds: its perf checks are draw calls + triangles PER DRAWN FRAME, averaged over the frames
+  //  renderer.render really drew — the same counts on the fast clock's every-6th small draw; nothing checks a time. On the
+  //  old clock it took 5,400–6,400 s on CI and ran its machine past the 150-minute limit two nights running.)
   viewport: { width: 1280, height: 720 },
   query: "&enable=exits,town,world,foot,atmos",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [], missiles: 0, shields: 0, pepperSpray: 0 },

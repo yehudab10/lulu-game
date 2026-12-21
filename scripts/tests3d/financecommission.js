@@ -53,7 +53,8 @@ module.exports = {
       await drive(`${FD}.desk()`, "the desk on Shabbos", 120);
       t.check("🕯️ shut on Shabbos / Yom Tov: open() false, the window doesn't run", (await g(`window.__filed`)) === 0 && (await g(`${C}.open()`)) === false);
       await g(`(${FD}.F.force.shut = false, window.__off(), ${FD}.CM.force.pick = null, ${FD}.F.force.desk = null, true)`);
-      t.check("…off() unregisters", (await g(`${FD}.CM.filings.length`)) === 0);
+      // (ours only: ci/ipo files its own Form G-1 at the same window — ipo/index.js — so the list isn't empty)
+      t.check("…off() unregisters", (await g(`!${FD}.CM.filings.some(f => f.id === "testG1")`)), JSON.stringify(await g(`${FD}.CM.filings.map(f => f.id)`)));
     });
     await step("a case on her listed shop", async () => {
       const n0 = await g(`${FD}.CM.stats.cases`);

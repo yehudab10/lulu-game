@@ -1340,7 +1340,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | bank 🏦 | **personal** (nothing shared) | Behind its switch (`?bank=1`). The bank lobby is heist's room (shared in 🌍 Free Roam as before); her account, score, cards and loans are her own save — no lending between players, nothing shared with friends. With friends the teller works as solo; the 📱 💳 row shows only once her account is open |
 | tamper 🔌 | **shared flags** (room notes) | Behind its switch. A flag (dark block / flood / jam / blind lens) rides the relay's room memory notes (`ctx.mp.note("tp:<site>")`, the streets hydrant pattern, no `server/` change): a friend in the same town sees the same dark block, water, red beacon and smear until its end on the world clock. The charge, the chase and the bill stay hers. |
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
-| scandal 📰 | **the world's stories shared** (world clock + seed, 0 messages); hers personal | The NPC officials' own stories are seeded by `ctx.worldDate()` (rules.js › worldStories): every player and friend sees the same front page, radio callers and street talk. A story she caused / one about her is her own result (golden rule 11's exception) — friends see it only when a later slice sends it (a room note). |
+| scandal 📰 | **the world's stories shared** (world clock + seed, 0 messages); hers personal | The NPC officials' own stories are seeded by `ctx.worldDate()` (rules.js › worldStories): every player and friend sees the same front page, radio callers and street talk. A story ABOUT her is shared (part 2, `shared.js`): one room note `sh:<id>` where she is while it runs (≤ 3 an hour + one per new room) → passers-by in that room say her headline; the coins she made or lost stay her own result. The player mayor's recall IS shared: a room note `rc:<town>` while her story runs (≤ 3 an hour, only in her town), the signers' open count note `rcn:<town>` (1 a signature), the signature itself one POST to `/civic/recall`; her office check one GET + POST every 5 min only while a story about her runs. |
 | secretary 🗂️ | personal (her own results) | City Hall's secretary is cityhall's person (already in everyone's lobby); what she tells Lulu, Lulu's meeting and her own hired secretary are her own results. |
 | highlife 💸 | personal (her own results) | The guest aboard sits in her jet's cabin, which is her own room (power's `sharedLife: false`); the deals, the bills and the letters are her own results (golden rule 11's exception). N-LULU on the apron is power's (and goes when the leasing company takes it). 0 messages. |
 | fedprison 🏛️ | **shared place, personal term** | Shlufy Pines is ONE place for every player serving, wherever she was arrested: together's ZONED room (`ctx.together.addShared(id, fn, { zone })` — friends + strangers match by the instance alone) + multiplayer sends the fixed zone (`me.w = ["fedpr", 0, 0, 0]` → place room WTFEDPR) — client-only, no relay change. Seen: her figure in the camp khakis (real clothes pieces), walking, sitting (usables), the lap; `ctx.together.mates()` (read-only) gives a room its lines ("walking the lap with …"). Personal (golden rule 11's exception): the term, the day, the NPCs (`sharedLife: false`), every coin, every scheme. Not in a party activity: a party member's federal verdict sends only her. |
@@ -3983,6 +3983,24 @@ changes at every room boundary and dropped the 👯 name until the next knock. �
 `ctx.mpNet.newSid()` (one last hidden state under the old tag, then a new one) before re-joining. `ghosts.js`: the lot
 rule skips a recognised friend. Tests: `accountsfriends` (LIVE: both playing, one clock 3 h fast, nothing done by hand),
 `moveout` (a friend on the porch), `friendsride` (🙈).
+
+**A friend who is playing shows as playing (ci/presence; owner 2026-12-21: "says he's not playing even tho he is").**
+Cause: `room.js` pinged every 25 s but never listened for the answer — a phone that sleeps / switches app / hands over
+Wi-Fi↔cellular leaves the socket SILENT while it still says OPEN (no close comes), so her game sat in its doorbell for
+the rest of the session while no knock reached it: friends saw "not playing" for good, she still saw them (her knocks are
+fresh sockets). Now every room that stays keeps `heard` (any message), pokes (`pi`) after `DOG.quiet` (30 s, above the
+25 s ping: no extra traffic) and drops + reopens a socket that doesn't answer in `DOG.wait`, or that hangs opening;
+`wake()` asks at once on visible / online / pageshow / focus. `opts.onBack(r)` → the doorbell knocks at every friend's
+door (≤ 1 per 15 s: they had her as not playing). `index.js` knocks when the page comes back (≤ 1 per 30 s); 👯 re-knocks
+every 20 s while its home view is up (`ui.js` › statusTick). `bell.js` › `seen` carries `why` (away · quiet · net · card)
+and `ok` (her last answer): the row says not playing · couldn't reach them · new friend (`offWhy`), one lost knock doesn't
+flip a friend who answered in the last 90 s, `checkAll` knocks a quiet one once more; ↻ Check again on a friend's page.
+Secrets: `server.js` keeps `f.pk` (their key) / `f.ks` (the key `s` came from) — a changed key remakes `s` and re-seals my
+card; a card (or, in `onKnock`, a knock) that won't open with `s` but opens with the secret from our long-term keys moves
+this side to that one (two sides holding different secrets — an in-person one vs the keys' — heard nothing from each
+other, for good). 🩺 `check.js` — the friends check (👯 ⚙️, copyable; the 🐞 report's details with names left out): account,
+online play, my doorbell (heard / reopened), clock, and per friend card · key · last answer · what the last knock found —
+no ids, doorbells, secrets. Test: `friendsplaying` (SILENT fails on the old room.js).
 
 **Accounts + unique usernames (accounts, ci/accounts — `features/accounts` + `server/accounts.mjs`):** the owner (2026-11-26):
 "add real usernames … unique … make the friends thing work even if a player is offline. Like a real multiplayer game."
