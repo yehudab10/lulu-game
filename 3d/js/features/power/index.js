@@ -24,7 +24,7 @@
 //  Events: power:rung {rung, was} · power:favour {kind} · power:pass {charge}
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { store, saveSoon, shared } from "../../core/save.js";
+import { store, saveSoon, shared, wallet } from "../../core/save.js";
 import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { LIFE } from "../town/life.js";
@@ -50,7 +50,7 @@ if (typeof S.spent !== "number" || !(S.spent >= 0)) S.spent = 0;
 
 export const LOG = [];
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 60) LOG.shift(); };
-export const FORCE = { holy: null, clock: null };
+export const FORCE = { holy: null, clock: null, roll: null };
 export const now = () => (FORCE.clock ? FORCE.clock() : Date.now());
 export const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && !dina();
@@ -147,12 +147,14 @@ hook("hud", dt => {
  *  petty strike (amount < 1), never for a reckless one, a hit, a warrant or court. */
 export function pass(charge) {
     if (!live() || abroad() || rung() < F.captainRung) return "";
-    const L = R.use(S.captain, now(), F.captainPerWeek);
-    if (!L) return "";
-    S.captain = L; saveSoon();
-    note("pass", { charge });
+    // (ci/limits: past the week's two he MAY still — odds halving each time; when he won't, the law is the law)
+    const odds = R.againOdds(S.captain, now(), F.captainPerWeek);
+    //  (he counts the ones he DIDN'T let go too — every strike he sees this week makes the next less likely)
+    if (odds < 1 && !((FORCE.roll != null ? FORCE.roll : Math.random()) < odds)) { S.captain = R.mark(S.captain, now()); saveSoon(); return ""; }
+    S.captain = R.mark(S.captain, now()); saveSoon();
+    note("pass", { charge, again: odds < 1 });
     emit("power:pass", { charge });
-    return pick(CAPTAIN.warn);
+    return pick(odds < 1 ? CAPTAIN.again : CAPTAIN.warn);
 }
 
 // ── 📞 the Mayor's office (a contact from rung 3; ONE favour a real week from a short menu — golden rule 13) ──
@@ -174,10 +176,12 @@ export function mayor(kind) {
     if (!live() || abroad()) return "";
     if (holy()) return ML.shabbos;
     if (rung() < F.mayorRung) return ML.notYet;
-    if (!mayorLeft()) return ML.used;
+    // (ci/limits: past the week's one, another favour costs a donation to the re-election fund — doubling; a pure sink)
+    const price = R.againPrice(S.mayor, now(), F.mayorPerWeek);
     const f = favours().find(x => x.kind === kind);
     if (!f) return "";
     if (!f.ok) return f.why;
+    if (price) { if (wallet.coins < price || !wallet.spend(price)) return ML.againBroke(price); }
     let line = "";
     if (kind === "permit") {
         const g = ctx.cityhall.permits.wave && ctx.cityhall.permits.wave();
@@ -192,7 +196,8 @@ export function mayor(kind) {
         S.ribbon = { pending: true, town: townId(), at: 0, name: "" };
         line = ML.ribbonDone;
     }
-    S.mayor = R.use(S.mayor, now(), F.mayorPerWeek) || S.mayor;
+    S.mayor = R.mark(S.mayor, now());
+    if (price) line = ML.again(price) + " " + line;
     saveSoon();
     note("favour", { kind });
     emit("power:favour", { kind });
@@ -205,8 +210,8 @@ function mayorRender(el) {
         : `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — "${esc(DEAL_LINES.aideNobody)}"</div>`;
     if (holy()) h += `<p class="lp-fine">${esc(ML.shabbos)}</p>`;
     else if (friend) for (const f of favours()) {
-        const dis = !left || !f.ok;
-        h += `<button class="btn lp-row${dis ? " pw-dim" : ""}" data-fav="${f.kind}"><span class="lp-tx"><b>${esc(f.label)}</b><small>${esc(!left ? "next week" : f.ok ? "ask the mayor" : f.why)}</small></span></button>`;
+        const price = left ? 0 : R.againPrice(S.mayor, now(), F.mayorPerWeek), dis = !f.ok || (price && wallet.coins < price);
+        h += `<button class="btn lp-row${dis ? " pw-dim" : ""}" data-fav="${f.kind}"><span class="lp-tx"><b>${esc(f.label)}</b><small>${esc(!f.ok ? f.why : price ? ML.againRow(price) : "ask the mayor")}</small></span></button>`;
     }
     // (landing 3: the aide's envelope — its price and its odds on the row)
     if (!holy()) h += DLS.rowsHtml("mayor");

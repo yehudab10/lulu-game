@@ -18,7 +18,7 @@ import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { tween } from "../../core/tween.js";
 import { SH, SHARED, claim, hold, drop, shareOpen, openByOther, pot } from "./safes-shared.js";
-import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE, LEAD, WARM, BASH } from "./safes-data.js";
+import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE, LEAD, WARM, BASH, NOTICED, takeOf } from "./safes-data.js";
 import { KIND, kindOf, KEEP_BY } from "./safes-kinds.js";
 
 export const SF = { log: [], force: {}, cur: null };
@@ -509,7 +509,6 @@ async function openDial(rt, st) {
         const who = V.res.find(q => q.K && q.K.adult && !(q.stun > 0) && Math.hypot(q.p.obj.position.x - L.x, q.p.obj.position.z - L.z) < 7);
         if (who) { guestCaught(rt, st, who); return; }
     }
-    if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
     // (🌍 one cracker at a time: someone else at this very safe → wait your turn)
     if (!(await claim(home.key))) { rt.bubble("…someone's already at this safe. 👀 Not now.", rt.lulu.obj, 2.6); return; }
     const { code, n } = codeOf(home);
@@ -593,7 +592,7 @@ export function tryCode(st, s) {
     emit("stat", { id: "safeTries", n: 1 });
     return false;
 }
-function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0, cash: 0 }; S.day.cash = S.day.cash | 0; return S.day.n; }
+function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0, cash: 0, raw: 0 }; S.day.cash = S.day.cash | 0; S.day.raw = Math.max(S.day.raw | 0, S.day.cash); return S.day.n; }
 /** The safe card's buttons: leave it · (🍳 holding the pan) bash it open. */
 function cardButtons(st, D) {
     const b = [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }];
@@ -605,7 +604,6 @@ function cardButtons(st, D) {
 export async function bash(rt, st) {
     const home = st.home, V = st.V;
     if (!st.obj || st.open || !panIn(st)) return false;
-    if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return false; }
     const at = st.obj.getWorldPosition(new THREE.Vector3());
     const clang = i => {
         tone(130 - i * 12, 0.32, "square", 0.16, 70); tone(1900 + i * 80, 0.09, "triangle", 0.06); tone(2600, 0.05, "sine", 0.04, 0, 0.05);
@@ -656,8 +654,10 @@ function opened(rt, st) {
     const home = st.home;
     st.open = true; st.cracked = true;
     dayCount();
-    st.cash = Math.max(SF.force.noCap ? cashOf(home) : 0, Math.min(cashOf(home), SAFE.dayCash - S.day.cash));      // (≤ SAFE.dayCash a real day)
-    S.day.n++; S.day.cash += st.cash;
+    // (ci/limits: no day wall — the town notices: past SAFE.dayCap a day each safe is thinner, past dayCash each coin is worth less)
+    const tk = SF.force.noCap ? { take: cashOf(home), raw: S.day.raw + cashOf(home), thin: false } : takeOf(cashOf(home), S.day.n, S.day.raw);
+    st.cash = tk.take; st.thin = tk.thin;
+    S.day.n++; S.day.cash += st.cash; S.day.raw = tk.raw;
     const r = rec(home); r.hit = dayIdx(); r.seen = 1; r.where = st.where;
     S.off[home.key] = verOf(home.key) + 1;           // (they'll change it — for her, like the locks)
     saveSoon();
@@ -675,7 +675,8 @@ function opened(rt, st) {
     const own = (st.kind === "tin" ? KEEP_BY.tin : []).concat((st.V.who && KEEP_BY[st.V.who.trade]) || []);
     const keep = [own.length ? pick(own, R) : pick(KEEPSAKES, R), pick(KEEPSAKES, R)].filter((x, i, a) => a.indexOf(x) === i);
     rt.bubble(st.bashed ? pick(BASH.done) : pick(DIAL.open), rt.lulu.obj, 1.6);
-    rt.timers.push({ once: true, t: 1.7, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`💰 ${st.cash} in an envelope… and ${keep.join(", and ")}. She leaves those. Obviously.`, rt.lulu.obj, 4.2); } });
+    rt.timers.push({ once: true, t: 1.7, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`💰 ${st.cash ? st.cash + " in an envelope" : "an EMPTY envelope"}… and ${keep.join(", and ")}. She leaves those. Obviously.`, rt.lulu.obj, 4.2); } });
+    if (st.thin) rt.timers.push({ once: true, t: 6.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(NOTICED.line), rt.lulu.obj, 4); } });
     rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (st.cashObj) { st.cashObj.removeFromParent(); st.cashObj = null; } } });
     try { shareOpen(home); } catch (e) { console.error("[safes] share", e); }
     log("open", { key: home.key, cash: st.cash, tries: st.tries.length });

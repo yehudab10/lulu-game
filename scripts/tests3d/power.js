@@ -89,8 +89,11 @@ module.exports = {
       const open0 = await g(`ctx.cityhall.permits.open().length`);
       const l1 = await g(`ctx.power.mayor("permit")`);
       t.check(`the mayor waves the permit through: "${String(l1).slice(0, 60)}…"`, /GRANTED/.test(l1) && await g(`ctx.cityhall.permits.open().length`) === open0 - 1 && await g(`ctx.cityhall.permits.has(null, "tenant")`));
+      await t.L(`import("./js/core/save.js").then(m => { if (m.wallet.coins < 2000) m.wallet.add(2000); return true; })`);
+      const cm = await coins();
       const l2 = await g(`ctx.power.mayor("ribbon")`);
-      t.check(`the second favour this week: "${String(l2).slice(0, 50)}…"`, /Next week/i.test(l2) && await g(`ctx.power.mayorLeft()`) === 0);
+      // (ci/limits: no "next week" wall — a second favour this week costs a donation to the re-election fund, a pure sink)
+      t.check(`the second favour this week: the re-election fund (250): "${String(l2).slice(0, 50)}…"`, /re-election fund/i.test(l2) && cm - await coins() === 250 && await g(`ctx.power.mayorLeft()`) === 0);
       await g(`(window.__pc += 7 * 86400000 + 1000, true)`);
       t.check("a real week later: one again", await g(`ctx.power.mayorLeft()`) === 1);
       await g(`(${D}.FORCE.holy = true, true)`);
@@ -100,8 +103,12 @@ module.exports = {
 
     // ════ the captain ════
     await step("captain", async () => {
+      await g(`(${D}.FORCE.roll = 0.9, true)`);       // (ci/limits: past the two, his odds halve — a roll of 0.9 is a no)
       const a = await g(`ctx.power.pass("SPEEDING")`), b = await g(`ctx.power.pass("SPEEDING")`), c = await g(`ctx.power.pass("SPEEDING")`);
-      t.check("the captain: two warnings a week, then the normal rule", !!a && !!b && c === "");
+      await g(`(${D}.FORCE.roll = 0.1, true)`);
+      const c2 = await g(`ctx.power.pass("SPEEDING")`);
+      await g(`(${D}.FORCE.roll = null, true)`);
+      t.check("the captain: two warnings a week, then maybe (½, ¼…) — a no is the normal rule, a yes is his sigh", !!a && !!b && c === "" && /AGAIN|full-time/.test(c2 || ""), JSON.stringify({ c, c2 }));
       await g(`(${D}.S.captain = [], true)`);
       await g(`(${D}.facts({ net: 0, spent: 0, homes: 0, cars: 0, days: 0 }), true)`);
       t.check("a Nobody gets no captain", await g(`ctx.power.pass("SPEEDING")`) === "");

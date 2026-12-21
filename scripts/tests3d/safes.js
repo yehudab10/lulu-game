@@ -1,7 +1,7 @@
 // 🔐 Safes (features/homes/safes.js, owner 2026-11-29): about one house in five has a seeded safe; its code is a family
 // fact; she finds pieces of it (inside the house, by talking, outside) or works it out on the dial (a wrong try clicks once
 // per digit in the right place — and CLUNKs, which the family hears); the cash is hers only once she's out of the door;
-// ≤ 2 safes a real day, each once a real week (then they change the code — hers, like the locks); SAFE-CRACKING in court;
+// no day wall (ci/limits: past 4 safes / 1,000 a day the take thins — limitsrules), each once a real week (then they change the code — hers, like the locks); SAFE-CRACKING in court;
 // 📱 💬 Messages › 🔐 Notes. SAFES_STEP=<name> runs one step.
 module.exports = {
   name: "safes",
@@ -134,7 +134,8 @@ module.exports = {
       await calm();
       await act("safe_peek");
       await act("safe_peek");
-      t.check("a fifth safe in one real day: \"…even a cartoon cat-burglar needs a nap\" (no dial)", await g(`${X}.SF.log.slice(-1)[0].ev === "capped"`) && !(await g(dialUp)));
+      // (ci/limits: no day wall — the fifth safe of a real day opens like any; the town has noticed, so it holds less)
+      t.check("a fifth safe in one real day: no wall — the dial comes up (the town notices instead: a thinner take)", !(await g(`${X}.SF.log.slice(-1)[0].ev === "capped"`)) && await g(dialUp));
       // crack it anyway (the cap lifted for the test) and get reported → SAFE-CRACKING goes to court with BURGLARY
       await g(`(${X}.SF.force.noCap = true, true)`);
       const code = await g(`${X}.codeOf(ctx.homes.debug.byId(${JSON.stringify(other.key)})).code`);

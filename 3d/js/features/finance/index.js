@@ -14,7 +14,7 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { CROOK, SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER } from "./data.js";
+import { CROOK, SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER, AGAIN } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
@@ -148,16 +148,26 @@ function rCanJoin(id) {
 // (no hard limits — golden rule 14: each try costs its fee; only after two flops inside the same hour does the person say
 //  "sleep on it" — his patience, not a counter of days)
 const flopped = key => ((SAVE.fl || (SAVE.fl = {}))[key] || []).filter(t => now() - t < 3600000).length >= 2 && !F.force.again;
+/** Two flops this hour → the person says so AND names the way round (a sitting now, after hours, for a price). → { go, paid } */
+async function patience(rt, who, o, key, line, price) {
+    if (!flopped(key)) return { go: true, paid: false };
+    const i = F.force.late != null ? F.force.late : await rt.choose(who, `${line} ${AGAIN.ask(price)}`, [AGAIN.row(price), AGAIN.sleep], o);
+    if (i !== 0) return { go: false };
+    if (!rt.pay(price)) { await rt.say(who, AGAIN.broke(price), o); return { go: false }; }
+    log("late", { key, price });
+    return { go: true, paid: true };
+}
 const flop = key => { const f = (SAVE.fl || (SAVE.fl = {})); f[key] = (f[key] || []).filter(t => now() - t < 3600000).concat([now()]); saveSoon(); };
 /** 📜 THE LICENCE — played: Mr. Feivish plays a mock client across the desk; a well-suited ticket = licensed. */
 async function licence(rt, who, o) {
     const fee = LICENCE.fee, dk = R.dayKeyOf(now());
     const i = F.force.exam != null ? 0 : await rt.choose(who, L.needLicence, [L.examRow(fee), "Not now"], o);
     if (i !== 0) return true;
-    if (flopped("licence")) { await rt.say(who, L.examTomorrow, o); return true; }
     const j = rCanJoin("broker");
     if (j) { await rt.say(who, j, o); return true; }
-    if (!rt.pay(fee)) { await rt.say(who, L.examBroke(fee), o); return true; }
+    const pg = await patience(rt, who, o, "licence", L.examTomorrow, fee * AGAIN.mul);
+    if (!pg.go) return true;
+    if (!pg.paid && !rt.pay(fee)) { await rt.say(who, L.examBroke(fee), o); return true; }
     SAVE.n.licenceTries = (SAVE.n.licenceTries | 0) + 1; saveSoon();
     if (!F.force.exam) await rt.say(who, L.examHi, o);
     if (rt.disposed) return false;
@@ -187,9 +197,9 @@ async function badge(rt, who, o) {
 async function audition(rt, who, o) {
     const dk = R.dayKeyOf(now());
     if (!covered().length) { await rt.say(who, "No binders today. The companies are shy. Come back when there's a company to read.", o); return true; }
-    if (flopped("audition")) { await rt.say(who, L2.analystTomorrow, o); return true; }
     const j = rCanJoin("analyst");
     if (j) { await rt.say(who, j, o); return true; }
+    if (!(await patience(rt, who, o, "audition", L2.analystTomorrow, AGAIN.audition)).go) return true;
     if (!F.force.audition) { const k = await rt.choose(who, L2.analystNeed, ["🔍 Read the binder", "Not now"], o); if (k !== 0) return true; }
     SAVE.n.auditionTries = (SAVE.n.auditionTries | 0) + 1; saveSoon();
     const cov = covered(), co = cov[Math.floor(R.h01(`aud:${dk}`) * cov.length)].co;
@@ -217,10 +227,11 @@ async function regExam(rt, who, o) {
     const fee = REG_EXAM.fee, dk = R.dayKeyOf(now()), G = AGENCY.boss, og = Object.assign({}, o, { emoji: "🕵️", color: "#B71C1C", person: null });
     const i = F.force.reg != null ? 0 : await rt.choose(G, L4.regNeed(fee), [L4.regExamRow(fee), "Not now"], og);
     if (i !== 0) return true;
-    if (flopped("reg")) { await rt.say(G, L4.regTomorrow, og); return true; }
     const j = rCanJoin("regulator");
     if (j) { await rt.say(G, j, og); return true; }
-    if (!rt.pay(fee)) { await rt.say(G, L4.regBroke(fee), og); return true; }
+    const pg = await patience(rt, G, og, "reg", L4.regTomorrow, fee * AGAIN.mul);
+    if (!pg.go) return true;
+    if (!pg.paid && !rt.pay(fee)) { await rt.say(G, L4.regBroke(fee), og); return true; }
     SAVE.n.regTries = (SAVE.n.regTries | 0) + 1; saveSoon();
     RG.force.pick = F.force.reg || RG.force.pick;
     let q = null;

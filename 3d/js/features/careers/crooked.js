@@ -123,11 +123,13 @@ export function atCount(town, term, net = null) {
     return cr.found;
 }
 
-// ── in office: Mendel at her desk, once a real day ──
+// ── in office: Mendel at her desk (ci/limits: as often as she calls him — each repeat of the day hotter) ──
 const dayKey = () => { const d = new Date(now()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export function graft(c = C()) { if (!c.graft) c.graft = { heat: 0, pot: 0, day: "", pd: -1, lever: null, week: -1 }; return c.graft; }
-/** The desk row (mayoroffice.js): "💼 Mendel Brick is waiting" — or null when he's been today. */
-export function officeRow(town) { if (!isMayor(town)) return null; return graft().day === dayKey() ? null : "💼 Mendel Brick is waiting"; }
+/** Takes already made today (ci/limits: no once-a-day — each repeat today runs hotter, graft.js › REPEAT). */
+const takesToday = g => (g.tk && g.tk.d === dayKey() ? g.tk.n | 0 : 0);
+/** The desk row (mayoroffice.js): "💼 Mendel Brick is waiting" — back again after a take today, and he says what it costs. */
+export function officeRow(town) { if (!isMayor(town)) return null; return takesToday(graft()) ? "💼 Mendel Brick is back (people talk…)" : "💼 Mendel Brick is waiting"; }
 const OFFER = {
     contract: "🚧 \"The road contract — to my cousin Feivel. A little thank-you comes back to you.\"",
     skim: "📊 \"The budget has a crumb in it. Crumbs fall. Into pockets.\"",
@@ -136,11 +138,13 @@ const OFFER = {
 export async function officeOffer(rt, who, o0) {
     const c = C(), g = graft(c), o = Object.assign({}, o0, { emoji: MENDEL.emoji, person: null, color: MENDEL.color });
     const keys = Object.keys(G.TAKES);
-    const i = CR.force.pick != null ? keys.indexOf(CR.force.pick.shift()) : await rt.choose(MENDEL.name, "Madam Mayor! Just passing. With some… opportunities. Everyone does it. Nobody gets caught. Mostly.", keys.map(k => OFFER[k]).concat(["🙅 \"Out, Mendel.\""]), o);
+    const nT = takesToday(g);
+    const hi = nT ? `Again, Madam Mayor? Twice in one day, people TALK. I'll do it — but every crumb today is ${nT + 1}× as hot. Your funeral. Figuratively.` : "Madam Mayor! Just passing. With some… opportunities. Everyone does it. Nobody gets caught. Mostly.";
+    const i = CR.force.pick != null ? keys.indexOf(CR.force.pick.shift()) : await rt.choose(MENDEL.name, hi, keys.map(k => OFFER[k]).concat(["🙅 \"Out, Mendel.\""]), o);
     g.day = dayKey(); saveSoon();
     if (i == null || i < 0 || i >= keys.length) { if (ctx.react && ctx.react.did) try { ctx.react.did("careers:mayor:clean", { trusted: 1 }, [], "hall"); } catch (e) { /* */ } if (!quiet()) await rt.say(MENDEL.name, "Out! Fine. Out. You'll call me. They always call me.", o); return false; }
-    const k = keys[i], r = G.take(g.heat, k);
-    g.heat = r.heat;
+    const k = keys[i], r = G.take(g.heat, k, nT);
+    g.heat = r.heat; g.tk = { d: dayKey(), n: nT + 1 };
     const p = payCareer(r.pay, "careers:graft");
     g.pot += p.n;
     if (G.TAKES[k].lever && Object.keys(G.TAKES[k].lever).length) { g.lever = Object.assign({}, g.lever && g.week === V.weekOf(now()) ? g.lever : {}, G.TAKES[k].lever); g.week = V.weekOf(now()); }

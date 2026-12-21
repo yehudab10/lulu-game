@@ -180,9 +180,12 @@ function jetRender(el) {
 // ══ 🚘 THE DRIVER ═══════════════════════════════════════════════════════════════════════════════════════════════════
 const drv = () => (S.driver && typeof S.driver === "object" ? S.driver : (S.driver = { until: 0, rides: 0 }));
 export const hired = () => drv().until > now();
+/** His week's wage for her: a Macher's rate from the rung, double for somebody he doesn't know (ci/limits — no rung gate). */
+export const wage = () => DRIVER.wage * (rungNow() >= DRIVER.rung ? 1 : DRIVER.stranger);
 export function hire() {
-    if (!live() || abroad() || rungNow() < DRIVER.rung) return "";
-    if (wallet.coins < DRIVER.wage || !wallet.spend(DRIVER.wage)) return VL.broke(DRIVER.wage);
+    if (!live() || abroad()) return "";
+    const W = wage();
+    if (wallet.coins < W || !wallet.spend(W)) return VL.broke(W);
     const D = drv();
     D.until = Math.max(D.until, now()) + DRIVER.week; saveSoon();
     jlog("hire"); emit("power:driver", { phase: "hired" });
@@ -235,14 +238,14 @@ export function ride() {
     return "";
 }
 function driverRender(el) {
-    const D = drv(), on = hired();
+    const D = drv(), on = hired(), W = wage();
     const rows = [];
     if (on) {
         const r = rideTo();
         rows.push({ id: "ride", label: r.p ? VL.to(r.p.name) : "🚘 Take me to a place", sub: r.p ? "the black Town Car, at the door" : "", ok: !r.why, why: r.why || "" });
-        rows.push({ id: "hire", label: VL.renew(DRIVER.wage), sub: `yours until ${new Date(D.until).toLocaleDateString()}`, ok: wallet.coins >= DRIVER.wage, why: wallet.coins >= DRIVER.wage ? "" : VL.broke(DRIVER.wage) });
-    } else rows.push({ id: "hire", label: VL.hire(DRIVER.wage), sub: "a real week, paid up front", ok: wallet.coins >= DRIVER.wage, why: wallet.coins >= DRIVER.wage ? "" : VL.broke(DRIVER.wage) });
-    el.innerHTML = `<div class="lp-note">🚘 <b>${esc(VL.name)}</b> — ${esc(on ? VL.ask : VL.pitch)}</div>${rowsHtml(rows, "data-drv")}<p class="lp-fine" id="pwDrvSaid"></p>`;
+        rows.push({ id: "hire", label: VL.renew(W), sub: `yours until ${new Date(D.until).toLocaleDateString()}`, ok: wallet.coins >= W, why: wallet.coins >= W ? "" : VL.broke(W) });
+    } else rows.push({ id: "hire", label: VL.hire(W), sub: "a real week, paid up front", ok: wallet.coins >= W, why: wallet.coins >= W ? "" : VL.broke(W) });
+    el.innerHTML = `<div class="lp-note">🚘 <b>${esc(VL.name)}</b> — ${esc(on ? VL.ask : W > DRIVER.wage ? VL.pitchStranger : VL.pitch)}</div>${rowsHtml(rows, "data-drv")}<p class="lp-fine" id="pwDrvSaid"></p>`;
     const said = l => { const p = el.querySelector("#pwDrvSaid"); if (p && l) p.textContent = l; };
     el.querySelectorAll("[data-drv]").forEach(b => b.addEventListener("click", () => {
         const o = rows.find(x => x.id === b.dataset.drv);
@@ -259,7 +262,7 @@ on("boot", () => {
         ctx.community.addContact({ id: "jet", icon: "✈️", name: JL.name, tag: JL.tag, color: "#1A237E", render: jetRender,
             when: () => live() && !holy() });          // (ci/highlife, golden rule 14: anyone who can pay — the rung only makes it cheaper)
         ctx.community.addContact({ id: "driver", icon: "🚘", name: VL.name, tag: VL.tag, color: "#263238", render: driverRender,
-            when: () => live() && !abroad() && (rungNow() >= DRIVER.rung || hired()) });
+            when: () => live() && !abroad() });           // (ci/limits, golden rule 14: anyone who can pay — the rung only makes it cheaper)
     } catch (e) { console.warn("[power] jet contacts", e); }
 });
 

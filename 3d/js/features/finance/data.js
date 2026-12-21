@@ -59,6 +59,13 @@ export const PAY = {
 
 /** THE LICENCE: a fee (a sink, never refunded), one sitting a real day; passed = a mock client handled well. */
 export const LICENCE = { fee: 120 };
+/** (ci/limits — the re-audit) After two flops inside an hour the person says "sleep on it" — and names the way round: a
+ *  sitting right now, after hours, for `mul` × the fee (the audition, which has no fee: `audition` — his nephew's notes
+ *  and a coffee). A price, a sink; never a wall. */
+export const AGAIN = { mul: 2, audition: 50,
+    ask: n => `…Or — if you can't wait — I stay late. A private sitting, now. ${n} coins. The overtime's mine.`,
+    row: n => `🕯️ Sit it now, after hours · ${n} coins`, sleep: "I'll sleep on it",
+    broke: n => `${n} coins, after hours. You don't have it. Sleep is free — try that.` };
 
 /** The products on the order ticket (WHAT). `risk` 0 (slow + safe) … 3 (a coin toss). */
 export const WHAT = {

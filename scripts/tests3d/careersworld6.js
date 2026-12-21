@@ -120,7 +120,11 @@ module.exports = {
       const b = await g(`({ cut: ${F}.turf("midwood", ${fr.x}, ${fr.z}).cut, fe: ${F}.fence(100).back, of: ${F}.offer() })`);
       t.check("🕴️ a member: no tribute on her own block, the family rate at the fence (80), the Capo's offer today", b.cut === 0 && b.fe === 80 && b.of && ["tip", "driver", "crew"].includes(b.of.kind), JSON.stringify(b));
       await g(`${F}.took(${JSON.stringify(b.of ? b.of.kind : "tip")})`);
-      t.check("📅 …one offer a real day", await g(`${F}.offer() === null`));
+      // (ci/limits: no one-a-day — a second job today is offered, with Aunt Frumie's warning, and taking it heats the street)
+      const o2 = await g(`${F}.offer()`), hh0 = await g(`(() => { const u = ctx.underworld; return !u ? 0 : typeof u.heat === "function" ? u.heat() : +u.heat || 0; })()`);
+      await g(`${F}.took(${JSON.stringify(o2 ? o2.kind : "tip")})`);
+      const hh1 = await g(`(() => { const u = ctx.underworld; return !u ? 0 : typeof u.heat === "function" ? u.heat() : +u.heat || 0; })()`);
+      t.check("📅 …a second offer today: Aunt Frumie says it's hot, and taking it adds heat", o2 && o2.again === 1 && /AGAIN/.test(o2.line) && hh1 > hh0, JSON.stringify({ o2, hh0, hh1 }));
       await g(`(() => { ${D}.S().n.famTalked = 1; return true; })()`);
       t.check("🗣️ after she talked: no fence for her", await g(`${F}.fence(100) === null`));
       await g(`(() => { const s = ${D}.S(); delete s.n.famTalked; delete s.tries.famOffer; return true; })()`);
