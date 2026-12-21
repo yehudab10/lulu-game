@@ -90,7 +90,7 @@ a ladle / a dough paddle (a bonk, the game's knock-down rules). No child is a vi
 and the lemonade stand are never marks). Never at a shul, never a charity box, nothing holy a prop / a target / a
 hiding place (the pushke on a counter is never the till). Never sexual. Never another real player's wallet. No real
 technique (the till "pops" with a made-up knack). Dina's mode: nothing. No pop-ups: what happens is people's lines,
-the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Behind `ctx.adult` (it is 18+ content). Overseas the
+the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Overseas the
 targets simply aren't built yet — no refusal line, no greyed row (coordinator).
 
 ## 6. HAND-OVER — part 1 → part 2 (2026-12-21)
@@ -176,7 +176,7 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
   `LINES` (incl. `notKid`, `kidLeaves`), `COURT` (4 charges' lines + weights).
 - `rules.js` — pure: `tillNow`, `curveAt`, `alertNow` / `alertAfter` (the place remembers, calms per real day), `riskOf`,
   `takeOf`, `pocketTake`, `markable`, `reactOf`, `washed`, `statusOf`, `fineOf`, `simulate` (the long-run sim).
-- `index.js` — `ctx.rob`; the switch (`?robbery=`, test pages `&enable=…robbery`), `live()` (SWITCH + `ctx.adult` + US +
+- `index.js` — `ctx.rob`; the switch (`?robbery=`, test pages `&enable=…robbery`), `live()` (SWITCH + US +
   not Dina / tutorial / Shabbos — abroad simply off, no line), `free()`; the ladder (`status()` from underworld heat, law
   warrants, seen jobs 14 days, react crooked); HOT purse (`addHot`, `wash`, seized on `law:booked`); `record(o)` (the one
   place a job writes: place memory, heat, react deed, law warrant when seen, `rob:job`); `copOutside(charges)` (the cop on
@@ -235,7 +235,7 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 3. **The bank AGAIN** (audit row 16, `3d/docs/next/ci-freedom.md`): after her first heist the vault is half-empty, a
    hair-trigger alarm, faster cops, the teller knows her face; heist's pay cap stays — this is heist's file: add a small
    guarded read (`ctx.heist.cooldownLeft`, `job` history) rather than editing its flow; ask nobody (heist's session is done).
-4. **The casino cage** on count night (`features/casino`, the top job): behind `ctx.adult` already; the cage = a till row with
+4. **The casino cage** on count night (`features/casino`, the top job): the cage = a till row with
    its own room? (check casino's room ids) — risk highest, take capped under 3 honest hours, once a played week.
 5. **Nebech Mutual** pays the robbed shop (ci/corporate — `ctx.corp`: find its claim hook in ARCHITECTURE › Corporate before
    asking; asking wakes a finished session) — and the insurance fraud (her own shop "robbed").

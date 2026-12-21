@@ -12,7 +12,7 @@
 // ctx.rob { live, status(), statusName(), hot, wash(rate, who), job(...)(internal), debug }; events rob:job { place, town,
 //   way, take, seen, caught }, rob:wash { n, back, who }, rob:seized { n }; stats robJobs, robJobsSeen, robPockets, robWashed.
 // Lines held (row 73): cartoon — a note, a bluff, a ladle; no guns; never a child; never holy; never another player's
-// wallet; no pop-ups; shut on Shabbos / Yom Tov; behind THE 18+ SWITCH (ctx.adult) and US only (ctx.region); Dina: nothing.
+// wallet; no pop-ups; shut on Shabbos / Yom Tov; US only (ctx.region); Dina: nothing. (No 18+ switch any more — the owner, 2026-12-21.)
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
@@ -42,8 +42,8 @@ export function holy() {
     try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
 }
 const inParty = () => { try { return !!(ctx.party && ctx.party.activity && ctx.party.activity()); } catch (e) { return false; } };
-/** On at all for this player right now (THE switch + the 18+ switch + US + not Dina / the tutorial / Shabbos). */
-export const live = () => SWITCH.on && ctx.enabled(ID) && !!ctx.adult && !dina() && !abroad() && !(ctx.G && ctx.G.tutorial) && !holy();
+/** On at all for this player right now (THE switch + US + not Dina / the tutorial / Shabbos). */
+export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !abroad() && !(ctx.G && ctx.G.tutorial) && !holy();
 /** Free to start a job now (not mid-chase, not mid-arrest, not in a party game). */
 export const free = () => live() && !inParty() && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !(ctx.foot && ctx.foot.chasing) && !RB.outside;
 export const townId = () => (ctx.town && ctx.town.active && ctx.town.def ? ctx.town.def.id : "");
