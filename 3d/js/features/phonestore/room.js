@@ -56,10 +56,10 @@ function build(rt) {
     const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = "#E9E6E1"; g.fillRect(0, 0, w, w); g.strokeStyle = "#D6D1CA"; g.lineWidth = 3; g.strokeRect(0, 0, w, w); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); }, { px: 128 });
     const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 1.5, D / 1.5);
     box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.35, metalness: 0.05 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2, true);
+    wallTrim(box, { W, D, H: WALL, wall: "#F7F8FA", dado: false, tone: "#5E6A72" });
     box("#F7F8FA", -W / 2, W / 2, 0, WALL, D / 2, D / 2 + 0.14);
     box("#F4F5F7", -W / 2 - 0.14, -W / 2, 0, WALL, -D / 2, D / 2);
     box("#F4F5F7", W / 2, W / 2 + 0.14, 0, WALL, -D / 2, D / 2);
-    wallTrim(box, { W, D, H: WALL, wall: "#F7F8FA", dado: false, tone: "#5E6A72" });
     box("#DDE3E8", -W / 2, DOOR.x - 0.8, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box("#DDE3E8", DOOR.x + 0.8, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     col("back", -W, W, D / 2 - 0.1, D / 2 + 0.5); col("f1", -W, DOOR.x - 0.8, -D / 2 - 1, -D / 2 + 0.12); col("f2", DOOR.x + 0.8, W, -D / 2 - 1, -D / 2 + 0.12);
     // the light strips (an emissive white: not baked, they glow)

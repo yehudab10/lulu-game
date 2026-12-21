@@ -46,6 +46,9 @@ module.exports = {
       return { open: look(best.x, best.z), wall: look(best.x, B.z1 + 0.25) }; })()`);
     console.log("   roomground picture " + JSON.stringify(px));
     t.check("on screen: the floor by the wall is darker than the open floor, and the open floor isn't burnt out", px.wall < px.open - 0.04 && px.open < 0.97, JSON.stringify(px));
+    // what stands in the room is drawn before the shell behind it — in every room, not only the first (a shared material is older)
+    const order = () => g(`(() => { const r = ${R}, sh = r.set.scene.getObjectByName("RoomShell"); let max = 0; r.set.scene.traverse(o => { if (o.isMesh && o !== sh && o.visible && !o.material.transparent) max = Math.max(max, o.renderOrder); }); return { shell: sh ? sh.renderOrder : -1, max, her: (() => { let m = 0; r.lulu.obj.traverse(o => { if (o.isMesh) m = Math.max(m, o.renderOrder); }); return m; })() }; })()`);
+    const O1 = await order(); t.check("the shell is drawn last, she before it", O1.shell === 3 && O1.max <= 3 && O1.her === 0, JSON.stringify(O1));
     // the fourth wall
     const FW = await g(`(() => { const r = ${R}, m = r.set.scene.getObjectByName("FrontWall"); if (!m) return null; const N = m.geometry.attributes.normal; let inward = true; for (let i = 0; i < N.count; i++) if (N.getZ(i) > -0.99) inward = false;
       const hits = []; m.raycast(new ctx.THREE.Raycaster(new ctx.THREE.Vector3(0, 1.5, 0), new ctx.THREE.Vector3(0, 0, 1)), hits); const zs = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox);

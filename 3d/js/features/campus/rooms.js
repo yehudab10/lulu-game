@@ -56,11 +56,11 @@ function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", 
     const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = floor[0]; g.fillRect(0, 0, w, w); g.strokeStyle = floor[1]; g.lineWidth = 3; g.strokeRect(0, 0, w, w); if (shine) { g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); } }, { px: 128 });
     const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 1.6, D / 1.6);
     box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.4, metalness: 0.04 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2, true);
+    wallTrim(box, { W, D, H, wall, dado: false, tone: "#5E6A72" });
     box(wall, -W / 2, W / 2, 0, H, D / 2, D / 2 + 0.14);
     box(side, -W / 2 - 0.14, -W / 2, 0, H, -D / 2, D / 2);
     box(side, W / 2, W / 2 + 0.14, 0, H, -D / 2, D / 2);
     // the front: a low sill + glass panes either side of the doorway, a lintel over it
-    wallTrim(box, { W, D, H, wall, dado: false, tone: "#5E6A72" });
     box("#DDE3E8", -W / 2, -1.1, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box("#DDE3E8", 1.1, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     if (frontGlass) {
         const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#bfe3f2", roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }));

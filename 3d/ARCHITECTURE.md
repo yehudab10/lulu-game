@@ -435,7 +435,7 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
 * **Rooms (`ci/glowup`, 2026-12-21).** At the end of `Room.build`, in this order: `frontWall(rt)` → `oneDraw(rt)` →
   `groundRoom(rt)`. *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
   crowds) is patched once, before its first compile, to read one small R8 picture of what covers the floor: it darkens the
-  albedo by `dark · cover(x, z) · e^(−y / rise)`, takes light surfaces down by `white` and deepens the others by `colour`. No
+  albedo by `dark · cover(x, z) · a falloff with height`, takes light surfaces down by `white` and deepens the others by `colour`. No
   draw, no transparent layer. The picture is rasterised from the room's own triangles by a generator drained ≤ 2 ms a frame
   from `Room.update`, then eased in over 0.4 s: nothing is added to the door's frame. A room whose floor isn't y = 0 is read
   against `def.ground`; `ground0: false` on a def = none. **A see-through copy of a room's material must be made with

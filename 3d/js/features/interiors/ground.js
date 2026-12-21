@@ -15,7 +15,7 @@ export const GROUND = {
     on: ON,
     px: 160,             // the picture's longer side, at most (≥ 7 cm a pixel)
     dark: 1.0,           // how dark the deepest corner gets (share of its light taken)
-    rise: 0.7,           // m: how far up a wall / a leg the darkness climbs (it falls off as e^-y/rise)
+    rise: 0.7,           // m: how far up a wall / a leg the darkness climbs (gone by 2.4 × that)
     white: 0.42,         // how much a pure white surface is taken down (0 for anything darker than mid)
     colour: 1.25,        // the surfaces' own colour, a little fuller (what the even light bleached: wood, tiles, rugs; white stays white)
     low: 1.05,           // m: only what's lower than this covers the floor
@@ -33,9 +33,19 @@ const FRAG = `
         float gl = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
         float gw = smoothstep(0.35, 0.9, gl), gk = 1.0 - uGrK.z * gw;
         vec2 gu = (vGrW.xz - uGrB.xy) * uGrB.zw;
-        if (vGrW.y < 1.6) gk *= 1.0 - uGrK.x * texture2D(uGrT, gu).r * exp(-max(0.0, vGrW.y - uGrK.w) * uGrK.y);
+        float gf = max(0.0, 1.0 - max(0.0, vGrW.y) * uGrK.y);
+        if (gf > 0.0) gk *= 1.0 - uGrK.x * texture2D(uGrT, gu).r * gf * gf;
         diffuseColor.rgb = max(vec3(0.0), mix(vec3(gl), diffuseColor.rgb, mix(uGrC, 1.0, gw))) * gk;
     }`;
+
+// 💡 What pays for it: every lamp of a room (5–8) worked out a full glossy highlight for every pixel. On a rough surface
+// (≥ 0.78: walls, carpets, baked furniture) that highlight is a faint even haze — its average is added instead; a surface facing
+// away from a lamp, or past its reach, skips it (it was × 0). Shinier things (a stone floor, brass) keep the real one.
+const SPEC = /reflectedLight\.directSpecular \+= irradiance \* (BRDF_GGX\([^;]*\));/;
+const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace(SPEC, `if (dotNL > 0.0 && max(directLight.color.r, directLight.color.b) > 0.0) {
+        if (material.roughness > 0.78) reflectedLight.directSpecular += irradiance * material.specularColor * 0.1;
+        else reflectedLight.directSpecular += irradiance * $1;
+    }`);
 
 /** Patch one of a room's own materials (once: a room's model keeps its materials from visit to visit). */
 function patch(m) {
@@ -54,9 +64,10 @@ function patch(m) {
         #endif
         vGrW = (modelMatrix * gw).xyz;
     }`);
-        sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + FRAG);
+        sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + FRAG)
+            .replace("#include <lights_physical_pars_fragment>", LIGHTS);
     };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|ground1"; };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|ground2"; };
     m.needsUpdate = true;
 }
 /** A copy of m (the see-through one the room camera swaps in) that keeps the room's shading — a clone drops shader patches. */
@@ -141,6 +152,14 @@ function blur(src, w, h, r) {
     return a;
 }
 
+/** How far back a big piece stands: 1 a long counter · 2 the walls · 3 the floor / the whole shell in one mesh. (Said outright:
+ *  three.js draws opaque things by their material's AGE, not by distance — a shell sharing an older material went first.) */
+function backness(o) {
+    if (o.name === "RoomShell") return 3;
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox, e = o.matrixWorld.elements, hy = Math.abs(e[1]) * (b.max.x - b.min.x) + Math.abs(e[5]) * (b.max.y - b.min.y) + Math.abs(e[9]) * (b.max.z - b.min.z);
+    return hy < 0.2 ? 3 : o.userData.wallLike === true || hy >= 2.2 ? 2 : 1;
+}
 /** The room rt has just been built: shade it. */
 export function groundRoom(rt) {
     if (!GROUND.on || !rt.set || !rt.root || rt.def.outdoor || rt.def.ground0 === false) return null;
@@ -154,7 +173,12 @@ export function groundRoom(rt) {
         if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material && o.geometry && o.geometry.attributes.position) {
             const ms = Array.isArray(o.material) ? o.material : [o.material];
             for (const m of ms) patch(m);
-            if (ms.some(m => !m.transparent && m.depthWrite !== false)) meshes.push(o);
+            if (ms.some(m => !m.transparent && m.depthWrite !== false)) {
+                meshes.push(o);
+                // the room's shell (walls, floor: what the camera never fades) is drawn AFTER what stands in front of it, so the
+                // hidden part of it isn't shaded at all — it was painted first and then painted over
+                if (o.renderOrder === 0 && !rt.fadeable(o)) o.renderOrder = backness(o);
+            }
         }
         for (const c of o.children) walk(c);
     };
@@ -164,7 +188,7 @@ export function groundRoom(rt) {
     owner = rt; k = 0;
     U.uGrT.value = null;
     U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d);
-    U.uGrK.value.set(0, 1 / GROUND.rise, GROUND.white, 0); U.uGrC.value = GROUND.colour;
+    U.uGrK.value.set(0, 0.42 / GROUND.rise, GROUND.white, 0); U.uGrC.value = GROUND.colour;
     rt.groundInfo = null;
     job = bake(rt, meshes, box, w, h, cell);
     return true;

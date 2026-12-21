@@ -63,6 +63,9 @@ export function oneDraw(rt) {
     const list = [];
     rt.set.scene.traverse(o => { if (candidate(rt, o)) list.push(o); });
     if (list.length < 3) return null;
+    // (the walls + the floor last: within one mesh the later triangles behind earlier ones aren't shaded)
+    const back = o => /Floor|Tile|Seam|Cap$|Lip$/.test(o.material.name) ? 2 : /Wall$/.test(o.material.name) ? 1 : 0;
+    list.sort((a, b) => back(a) - back(b));
     const sig = list.map(o => o.geometry.attributes.position.count + ":" + o.material.color.getHexString() + ":" + o.material.roughness).join("|");
     let c = cache.get(rt.def.id);
     if (!c || c.sig !== sig) { if (c) c.geo.dispose(); cache.set(rt.def.id, c = { sig, geo: merge(list) }); }

@@ -58,6 +58,7 @@ export function frontWall(rt) {
                 q(0.42, 0.4, px, py, 0.07, kids ? "#FFFFFF" : "#F7F4EC"); q(kids ? 0.24 : 0.32, kids ? 0.22 : 0.07, px, py + (kids ? 0 : 0.1), 0.08, kids ? c : ["#4B6A88", "#B5483C", "#4B6A88"][k % 3]); }
         }
     });
+    geos.reverse();      // (the nearest pieces first: what they cover of the wall isn't shaded)
     const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
     const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
     mesh.name = "FrontWall"; mesh.receiveShadow = true; mesh.raycast = noRay; mesh.userData.fadeOk = false; mesh.userData.wallLike = true;

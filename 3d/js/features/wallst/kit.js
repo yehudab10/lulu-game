@@ -42,10 +42,10 @@ export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6
     const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = floor[0]; g.fillRect(0, 0, w, w); if (checker) { g.fillStyle = checker; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2); } g.strokeStyle = floor[1]; g.lineWidth = 3; g.strokeRect(0, 0, w, w); if (shine) { g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); } }, { px: 128 });
     const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / tileM, D / tileM);
     box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.45, metalness: 0.04 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2, true);
+    if (skirt) wallTrim(box, { W, D, H, wall, dado, tone });
     box(wall, -W / 2, W / 2, 0, H, D / 2, D / 2 + 0.14);
     box(side, -W / 2 - 0.14, -W / 2, 0, H, -D / 2, D / 2);
     box(side, W / 2, W / 2 + 0.14, 0, H, -D / 2, D / 2);
-    if (skirt) wallTrim(box, { W, D, H, wall, dado, tone });
     box(front, -W / 2, -1.1, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box(front, 1.1, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     if (frontGlass) {
         const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#bfe3f2", roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }));
