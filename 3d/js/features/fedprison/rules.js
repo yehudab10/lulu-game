@@ -1,6 +1,6 @@
 // features/fedprison/rules.js — the pure maths (no DOM, no ctx): which charges are federal, how long, the day's
 // schedule, good time, the ways to shorten it, and a long-run sim that proves nothing here pays coins out.
-import { FEDERAL, SENTENCE, SLOTS, GOOD, SHORTEN } from "./data.js";
+import { SCHEMES, FEDERAL, SENTENCE, SLOTS, GOOD, SHORTEN } from "./data.js";
 
 const EXTRA = new Set();        // other features' tags (ctx.fedprison.tag)
 export function tag(key) { if (key && typeof key === "string") EXTRA.add(key.toUpperCase()); return true; }
@@ -106,4 +106,34 @@ export function simulate({ terms = 2000, seed = 7 } = {}) {
         }
     }
     return { terms, coinsIn, coinsOut, perTerm: coinsOut / terms, actions };
+}
+
+// ── 🤫 slice 4: the schemes (pure) ──
+/** Sal's audit risk at her `uses`-th wash. */
+export const salRisk = uses => Math.min(SCHEMES.sal.riskMax, SCHEMES.sal.risk + SCHEMES.sal.riskGrow * Math.max(0, uses | 0));
+/** One wash through Sal's books: r (0–1) → { ok, back, frozen }. */
+export function salWash(n, uses, r) {
+    const risk = salRisk(uses);
+    if (r < risk) return { ok: false, back: 0, frozen: n, risk };
+    return { ok: true, back: Math.floor(n * SCHEMES.sal.rate), frozen: 0, risk };
+}
+/** Marty's news: r (0–1) → the move (± the same size: the tip is worth 0 before costs). */
+export const martyMove = r => (r < 0.5 ? 1 : -1) * SCHEMES.marty.move;
+/** THE LONG RUN (golden rule 5): every scheme against the road she'd take without it.
+ *  sal: `careers` careers of `washes` washes of `hot` coins each — back per hot coin vs Velvel's 60 (rate × (1 − risk) ≤ 0.6 at
+ *  every wash). marty: a buy before the news, sold after — the mean return vs holding without the tip (0 − the same fees),
+ *  BEFORE the Commission's own risk (which only lowers it). */
+export function simSchemes({ careers = 4000, washes = 8, hot = 500, tips = 40000, seed = 11 } = {}) {
+    let x = seed >>> 0; const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
+    let salBack = 0, velBack = 0, salIn = 0, frozen = 0, caught = 0;
+    const perWash = Array(washes).fill(0);
+    for (let c = 0; c < careers; c++) for (let u = 0; u < washes; u++) {
+        const r = salWash(hot, u, rnd());
+        salBack += r.back; salIn += hot; frozen += r.frozen; if (!r.ok) caught++;
+        velBack += Math.floor(hot * 0.6); perWash[u] += r.back / hot / careers;
+    }
+    let ret = 0, up = 0;
+    for (let i = 0; i < tips; i++) { const m = martyMove(rnd()); if (m > 0) up++; ret += m - SCHEMES.marty.fees; }
+    return { sal: { perCoin: salBack / salIn, velvel: velBack / salIn, caughtShare: caught / (careers * washes), perWash, frozen },
+        marty: { mean: ret / tips, honest: -SCHEMES.marty.fees, upShare: up / tips } };
 }

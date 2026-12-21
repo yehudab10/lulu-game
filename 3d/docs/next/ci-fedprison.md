@@ -39,8 +39,23 @@ prison with other players or NPCs. Maybe plot some schemes there also."
 2. LANDED with slice 1 — contacts: four inmates (Marty Fishbein the fund man, Yossel the Pen the forger, Sal Moskowitz the family's
    accountant, Hershy Tarif the customs broker) — eat at his table / work beside him / a commissary favour → a contact
    (📱 Contacts row, a letter outside).
-3. other players doing time share the yard (together's shared room: `SHARED.fedprison`, the world clock — 0 messages).
-4. schemes paid off outside through finance / robbery / partners, each a gamble with a sim (golden rule 5).
+3. LANDED 2026-12-21 (second builder) — other players doing time share the yard, CLIENT-ONLY: `ctx.together.addShared("fedprison",
+   () => "pines", { zone: "fedpr" })` — together's new ZONED rooms (one place for everyone wherever they came from: friends +
+   strangers match by the instance alone) + multiplayer puts `me.w = ["fedpr", 0, 0, 0]` while she's in one (→ place room
+   WTFEDPR). Seats (usables: the yard bench from its ends, the far mess table, the visiting chairs) — a friend sees her sit;
+   a new face gets a CO's line; "walking the lap with …" when another player keeps pace (`ctx.together.mates()`, read-only).
+   NPCs stay each screen's own (`sharedLife: false`). Test `fedprisonyard` (two strangers, the highway + Lakewood).
+4. LANDED 2026-12-21 (second builder) — schemes (`schemes.js`): 🤫 "Plan something" on a contact's ✋ (Marty, Sal; once a term;
+   not on Shabbos / Yom Tov; a CO may overhear → +10 days + a write-up). 📈 Marty → at release a letter names a ticker
+   (stocks' `know` mark → finance's Commission reads a buy on it: INSIDER TRADING), ~15 min later its news on her world's tape
+   (±6 %, 50/50 — worth 0 before costs). 🧮 Sal → a row at Velvel's shack: hot money through robbery's own `wash` at 80 (Velvel
+   60), audit risk 25 % + 10 % a wash (≤ 85 %): caught → frozen + a MONEY LAUNDERING warrant (federal). `rules.simSchemes`:
+   Sal 0.33 a hot coin over 8 washes vs Velvel 0.60 (each wash's EV ≤ 0.60); Marty −1.8 % = the no-tip trade's fees.
+
+Fixes from the coordinator (2026-12-21): A.1 the cell's front is a low wall (no posts), the camera sees her face; A.2 the
+camp khakis are REAL clothes pieces (`wear.js`: on at the gate, her own outfit back at release — saved, a souvenir after) so
+other players see them too; A.3 only "SMUGGLING (FEDERAL)" is federal — highlife's cheese case (a 2,500 fine-sized case) and
+trade's "UNDECLARED GOODS (CUSTOMS FINE)" stay with the town: federal time is for deep crimes, a wheel of cheese is a fine.
 
 ## Not here
 No betting inside (no cards for coins or goods). No guns, no gore, no prison jokes of THAT kind, no child at anything
@@ -72,3 +87,11 @@ entries); Yossel's papers → robbery's big jobs (a cheaper / safer entry with a
 laundering hot money at a better rate than Velvel's 60 % (with a growing RACKETEERING risk); Hershy's manifest → ci/trade's
 customs (coordinate). A two-player job planned in the yard → partners (needs slice 3). Plotted inside as a ✋ row on
 the inmate ("🤫 Plan something"), paid off OUTSIDE through the feature that exists; never coins handed over.
+
+## Hand-over (2026-12-21, after slices 3 + 4 — second builder)
+**Left:** 🖋️ Yossel's papers (a forged pass for robbery's big jobs: a cheaper / safer entry with a FORGERY charge risk —
+`ctx.rob` has no entry hook yet; ask ci/robbery) · 📦 Hershy's manifest (ci/trade's green lane — `trade/rules.js › greenStop`
+takes `{ manifest }` once trade plays its slice 3; coordinate: the manifest lowers the stop chance but a stop is then
+SMUGGLING (FEDERAL), EV ≤ declaring) · a two-player scheme planned in the yard (both inside → a crew job outside through
+`ctx.law.crew` / partners; needs both online after release — design first). The schemes' EV numbers live in
+`data.js › SCHEMES`; `rules.simSchemes` + the `fedprison` test assert them.

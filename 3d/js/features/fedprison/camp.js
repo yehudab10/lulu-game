@@ -256,7 +256,7 @@ function build(rt) {
     //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
     if (ctx.usables && ctx.usables.attach) {
         const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
-        seat("yardBench0", 6.95, 7.3, 6.95, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 8.3, 7.3, 8.3, 8.05, Math.PI, "bench", "bench");
+        seat("yardBench0", 6.1, 8.0, 6.85, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 9.1, 8.0, 8.35, 8.05, Math.PI, "bench", "bench");   // (from the bench's ends: Sal's ✋ is the middle)
         seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
         seat("visit0", -3.6, -0.3, -3.6, 0.4, 0, "chair"); seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
     }
