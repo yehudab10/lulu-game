@@ -7,7 +7,8 @@
 //
 //  Files: data.js (THE SWITCH, the hours, names, lines) · clock.js (the market's day, THE BELL, THE BOARD) · kit.js (the room
 //  kit) · exchange.js (the trading floor) · rooms.js (the brokerage, the fund's lobby + floor, the regulator, the bank tower) ·
-//  hooks.js (what the others plug in) · who.js (who she is, to the street)
+//  hooks.js (what the others plug in) · who.js (who she is, to the street) · street.js (the buildings on the lots, the
+//  statue, the carts, the walkers' routes) · outside.js (built on manhattan:built: colliders, doors, carts, the crowd by the hour)
 //  ctx.wallst = { on, name, rooms, room(key), spots(key), board(), bell(T), open(), shut(), enter(key, door?),
 //                 addDesk(key, def), addRoomHook(key, fn), gate(key, fn), addStand(fn), debug }
 //  Events: wallst:enter { room, who } · wallst:bell { ring } · wallst:upstairs { room } · wallst:buy { id, price }
@@ -20,6 +21,8 @@ import { addDesk, addRoomHook, gate, addStand, SPOTS, DESKS, ROOM_HOOKS, GATES, 
 import { exchangeDebug } from "./exchange.js";
 import { roomsDebug } from "./rooms.js";
 import { whoIs } from "./who.js";
+import { outsideDebug, doorsOpen, paperLine } from "./outside.js";
+import { STREET, walkerAt, LOT_ROOM, CART_AT } from "./street.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 const inApp = () => !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -55,6 +58,8 @@ ctx.wallst = {
     /** How busy the street is now (0 … 1). */
     busy: () => busy(),
     enter,
+    /** Are the rooms' street doors open now (7 am – 9 pm on the world's hour; shut on Shabbos / Yom Tov)? */
+    doorsOpen,
     addDesk, addRoomHook, gate, addStand,
-    debug: { SWITCH, MKT, SPOTS, DESKS, ROOM_HOOKS, GATES, STANDS, hourNow, ex: exchangeDebug, rooms: roomsDebug, whoIs },
+    debug: { SWITCH, MKT, SPOTS, DESKS, ROOM_HOOKS, GATES, STANDS, hourNow, ex: exchangeDebug, rooms: roomsDebug, whoIs, out: outsideDebug, STREET, walkerAt, LOT_ROOM, CART_AT, paperLine },
 };
