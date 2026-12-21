@@ -154,6 +154,9 @@ const TOWN_INTERIORS = new Set(["bank", "home", "police", "hospital", "courthous
 on("state", ({ from, to, data }) => {
     if (to !== "interior" || !inTown() || (data && TOWN_INTERIORS.has(data.id)) || !ctx.town.leave) return;
     if ((from === "footRun" || from === "interior") && ctx.foot && ctx.foot.active) return;
+    // (…and a room somebody DROVE her to that puts her back where she was — `from: "car"`, features/highlife's town car: at
+    //  her wheel in Midwood / Manhattan the town packed itself away under her car and she came out on the highway)
+    if (data && data.from === "car") return;
     ctx.town.leave("quiet");
 });
 export { def as bankDef };
