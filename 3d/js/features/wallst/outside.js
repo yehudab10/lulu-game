@@ -139,8 +139,8 @@ function tick(dt) {
             const far = cam ? Math.hypot(cam.x - (O.x + p.x), cam.z - (O.z + p.z)) > 22 : true;
             standPose(X, w, w.cols, p.x, p.z, p.ry, 0, t * w.speed + w.i, p.walk, far);
         }
-        // the lunch line: a few waiting at the knish cart
-        if (b.phase === "lunch" && carts) { const c = OUT.S.carts.find(k => k.kind === "knish"); if (c) for (let k = 0; k < 4; k++) { const w = OUT.ws[k]; const X = R.sets[w.look] || R.sets.man; if (X) standPose(X, { lunch: k }, w.cols, c.x + c.fx * (1.6 + k * 0.8), c.z + c.fz * (1.6 + k * 0.8), c.ry + Math.PI, 0, t + k, 0, false); } }
+        // the lunch line: a few waiting at the knish cart — along the kerb, so the walk stays free
+        if (b.phase === "lunch" && carts) { const c = OUT.S.carts.find(k => k.kind === "knish"); if (c) for (let k = 0; k < 4; k++) { const w = OUT.ws[k]; const X = R.sets[w.look] || R.sets.man; if (X) { const ux = -c.fz, uz = c.fx, qx = c.x + c.fx * 0.9 + ux * (1.5 + k * 0.75), qz = c.z + c.fz * 0.9 + uz * (1.5 + k * 0.75); standPose(X, { lunch: k }, w.cols, qx, qz, Math.atan2(c.x - qx, c.z - qz), 0, t + k, 0, false); } } }
         for (const X of Object.values(R.sets)) X.end();
     }
     // a passer-by greets who she is (now and then, near her)
