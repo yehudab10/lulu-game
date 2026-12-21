@@ -14,7 +14,7 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER } from "./data.js";
+import { CROOK, SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
@@ -229,6 +229,21 @@ async function regExam(rt, who, o) {
     if (q !== "well") { flop("reg"); if (q) await rt.say(G, L4.regFail, og); return false; }
     return hired(rt, G, og, "regulator", "exam", L4.regPass);
 }
+/** 💼 THE CROOKED WAY BACK past the floor ban: Reb Feivel Lichtig, Esq. — a sink with a gamble (never a pay). */
+async function lawyer(rt, o) {
+    const C = CROOK.lawyer, tries = SAVE.n.lawyer | 0, price = C.price + C.climb * tries, W = "Reb Feivel Lichtig, Esq.";
+    const lo = Object.assign({}, o, { person: null, emoji: "💼", color: "#455A64", name: W });
+    const i = F.force.lawyer != null ? (F.force.lawyer ? 0 : 1) : await rt.choose(W, L5.lawyerAsk(price), L5.lawyerOpts(price), lo);
+    if (i !== 0 || rt.disposed) return;
+    if (!wallet.spend(price)) { await rt.say(W, "No money, no word. Words are expensive. Mine especially.", lo); return; }
+    SAVE.n.lawyer = tries + 1;
+    const ok = (F.force.lawyerRoll != null ? F.force.lawyerRoll : R.h01(`lawyer:${R.dayIndex(now())}:${tries}`)) < Math.max(0.05, C.odds - C.perTry * tries);
+    if (ok) SAVE.ban = 0;
+    else { SAVE.ban = Math.max(SAVE.ban | 0, R.dayIndex(now())) + C.more; try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(["BRIBERY"]); } catch (e) { /* */ } }
+    saveSoon();
+    emit("finance:lawyer", { ok, price });
+    if (!F.force.quiet) await rt.say(W, ok ? L5.lawyerOk : L5.lawyerBad, lo);
+}
 async function hired(rt, who, o, id, how, line) {
     const rec = hire(id, how);
     if (!rec) { await rt.say(who, "The firm's computer says no. It says that a lot. Tomorrow?", o); return true; }
@@ -249,7 +264,7 @@ async function myJob(rt, who, o, r) {
     if (F.force.my != null) F.force.my = null;
     const boiler = phones && i === 2;
     if (i === 0 || boiler) {
-        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); return true; }
+        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); await lawyer(rt, o); return false; }
         const b = blocked(id);
         if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
         if (!startShift(id)) return true;

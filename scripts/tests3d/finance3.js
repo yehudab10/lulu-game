@@ -67,6 +67,15 @@ module.exports = {
       t.check("⚖️ the fund holds positions now (weights on real tickers)", await g(`Object.keys(${FD}.SAVE.fund.w).length >= 2`));
       t.check("📈 the NAV follows the real tape: a jump in a held ticker moves it", await g(`(() => { const f = ${FD}.SAVE.fund, k = Object.keys(f.w).sort((a, b) => f.w[b] - f.w[a])[0], n0 = ${FD}.nav(); f.base[k] = f.base[k] * 0.8; const n1 = ${FD}.nav(); f.base[k] = f.base[k] / 0.8; return n1 > n0; })()`));
     });
+    await step("a good quarter, told straight: Mr. Kessler's bonus", async () => {
+      const b0 = await g(`${FD}.FUND.stats.bonus | 0`), l0 = await g(`${FD}.FUND.stats.letters`);
+      await fundShift("well", "a shift with the letter after a good quarter", `${D}.S().roles.fund.rank = 2, ${FD}.FUND.force.letter = true, ${FD}.SAVE.fund.qn = ${FD}.nav() / 1.1,`);
+      const wrote = (await g(`${FD}.FUND.stats.letters`)) > l0;
+      t.check("🎁 up since the last letter + an honest letter = the bonus envelope (through careers' day)", !wrote || (await g(`${FD}.FUND.stats.bonus | 0`)) > b0, `letter: ${wrote}`);
+      const b1 = await g(`${FD}.FUND.stats.bonus | 0`);
+      await fundShift("well", "the next letter, flat since", `${D}.S().roles.fund.rank = 2, ${FD}.FUND.force.letter = true,`);
+      t.check("…flat since the last letter: no bonus (it's the rise since the LAST letter, not forever)", (await g(`${FD}.FUND.stats.bonus | 0`)) === b1);
+    });
     await step("an investor who wants out", async () => {
       const aum0 = await g(`${FD}.SAVE.fund.aum`);
       await g(`(${D}.S().roles.fund.rank = 1, true)`);
