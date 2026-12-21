@@ -17,7 +17,7 @@ import { canvasPlane, drawLines, tone, sfx } from "../interiors/fx.js";
 import { bakeBoxes } from "../interiors/dress.js";
 import { NAME, INMATES, KHAKI, CO, LINES } from "./data.js";
 import * as R from "./rules.js";
-import { T, S, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note } from "./state.js";
+import { T, S, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note, bond } from "./state.js";
 
 const W = 26, D = 18, WALL = 3.0;
 const X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
@@ -260,14 +260,14 @@ async function count(rt) {
     await doSlot(rt, "count", { who: "CO Pinsky", text: pick(LINES.count), opts: { emoji: "👮", color: "#455a64", person: P } });
 }
 async function meal(rt, i) {
-    const t = T(); if (t) { t.rel = t.rel || {}; if (i === 0) t.rel.marty = (t.rel.marty | 0) + 1; }
     sfx.click && sfx.click();
-    await doSlot(rt, R.slotOf(T()).id, { text: pick(LINES.meal), opts: { emoji: "🍽️" } });
+    const r = await doSlot(rt, R.slotOf(T()).id, { text: pick(LINES.meal), opts: { emoji: "🍽️" } });
+    if (r.ok && i === 0) await bond(rt, "marty", 1, "meal");          // (Marty's table)
 }
 async function work(rt) {
-    const t = T(); if (t) { t.rel = t.rel || {}; t.rel.hershy = (t.rel.hershy | 0) + 1; }
     for (let k = 0; k < 3; k++) { tone(140, 0.12, "sawtooth", 0.08, 90); await new Promise(r => setTimeout(r, 160)); }
-    await doSlot(rt, "work", { text: pick(LINES.work), opts: { emoji: "🧺" } });
+    const r = await doSlot(rt, "work", { text: pick(LINES.work), opts: { emoji: "🧺" } });
+    if (r.ok) await bond(rt, "hershy", 1, "work");                     // (Hershy works the next machine)
 }
 async function sleep(rt) {
     await doSlot(rt, "lights", { text: pick(LINES.lights), opts: { emoji: "🌙" } });
@@ -282,9 +282,10 @@ async function yardStart(rt) {
 }
 async function yardDone(rt) {
     const t = T(); if (!t) return;
-    t.lap = null; t.rel = t.rel || {}; t.rel.sal = (t.rel.sal | 0) + 1;
+    t.lap = null;
     note("lap", { phase: "done" });
-    await doSlot(rt, "yard", { text: pick(LINES.yard), opts: { emoji: "🏃" } });
+    const r = await doSlot(rt, "yard", { text: pick(LINES.yard), opts: { emoji: "🏃" } });
+    if (r.ok) await bond(rt, "sal", 1, "lap");                         // (Sal counts the laps from his bench)
 }
 /** The first arrival: through the arch, the wand, the welcome. Then the day starts. */
 async function search(rt) {

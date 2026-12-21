@@ -134,6 +134,27 @@ module.exports = {
     const w1 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
     t.check(`💸 both came out of her wallet (${w0} → ${w1})`, w1 === w0 - 250 - 150);
 
+    // 🤝 CONTACTS (slice 2): breakfast at Marty's table was one; a talk + a favour from the commissary make him a contact
+    t.check(`🤝 time beside them adds up: Marty (his table) ${await g(`${F}.term.rel.marty`)}, Hershy (the laundry) ${await g(`${F}.term.rel.hershy`)}, Sal (the lap) ${await g(`${F}.term.rel.sal`)}`,
+      await g(`${F}.term.rel.marty === 1 && ${F}.term.rel.hershy === 1 && ${F}.term.rel.sal === 1`));
+    await at("commissary", 0.2); await touchUse();
+    await talk(`(${F}.term.bag.ramen | 0) === 1`, "buy ramen at the commissary", /Ramen/, 30); await tapOut();
+    await at("marty", 0.2); await touchUse();
+    await talk(`(${F}.term.rel.marty | 0) >= 2`, "talk to Marty", /Talk/, 30); await tapOut();
+    await at("marty", 0.2); await touchUse();
+    await talk(`${F}.contacts().some(c => c.id === "marty")`, "a favour → Marty's a contact", /Give him the ramen/, 30); await tapOut();
+    t.check(`🤝 Marty Fishbein is a contact now (${JSON.stringify(await g(`${F}.contacts()`))}) — he said so once`, (await g(`${F}.contacts()`)).length === 1 && (await g(`${FD}.LOG.filter(e => e.ev === "contact").length`)) === 1);
+    await g(`(${FD}.FORCE.inform = 1, true)`);
+    // the agent: name Hershy — he goes cold, never a contact
+    await at("agent", 0.2); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "inform")`, "the agent: give him a name", /Give him a name|Hershy/, 30); await tapOut();
+    t.check("🕴️ informed on Hershy: time off, and he'll never be a contact", (await g(`${FD}.S.informed`)).includes("hershy") && !(await g(`${F}.contacts()`)).some(c => c.id === "hershy"));
+    await at("hershy", 0.2); await touchUse();
+    let cold = "";
+    for (let k = 0; k < 40 && !cold; k++) { await t.frames(5); cold = await g(`${FD}.LOG.some(e => e.ev === "cold" && e.id === "hershy") ? "cold" : ""`); }
+    t.check("…he turns his back", !!cold);
+    await fingerOut();
+
     // a reload mid-sentence: back inside, the same day
     const dayR = await g(`${F}.term.day`);
     await t.page.reload();
@@ -146,6 +167,7 @@ module.exports = {
     await doHot("count", 0.6);
     await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
+    t.check("✉️ Marty writes once she's out (📱 Messages)", await g(`!!(ctx.phone && ctx.phone.inbox && ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein"))`));
 
     // an ORDINARY jail verdict still goes to the town jail
     if (await st() !== "playing") { await g(`L3.startRun({ mode: "cruise" })`); await t.until(`__lulu3d.state === "playing"`, "driving again", 60000); }

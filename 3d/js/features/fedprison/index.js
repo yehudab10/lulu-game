@@ -19,7 +19,7 @@
 // Nothing in Dina's mode; US only (ctx.region: abroad, the court's federal sheet goes to the town jail as before).
 import { ctx, on, setState } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { SWITCH, SENTENCE, SLOTS, SHORTEN } from "./data.js";
+import { SWITCH, SENTENCE, SLOTS, SHORTEN, INMATES, CONTACT_LINES, NAME } from "./data.js";
 import * as R from "./rules.js";
 import { S, FORCE, LOG, T, note, live, chipShow, isReleasing } from "./state.js";
 import { CAMP, LAP } from "./camp.js";
@@ -52,7 +52,17 @@ function claim(charges) {
     const total = R.sentenceFor(charges, S.priors | 0);
     return { caption: `${total} days · federal time`, go: () => begin(charges) };
 }
-on("boot", () => { if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim); });
+on("boot", () => {
+    if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim);
+    // 📱 the people she got to know inside are contacts outside (slice 2) — a row each, once she's made the bond; the one she
+    //  named to the agent never shows (he's an enemy now)
+    if (ctx.community && ctx.community.addContact) for (const id of Object.keys(INMATES)) {
+        const I = INMATES[id];
+        ctx.community.addContact({ id: "fp_" + id, icon: I.emoji, name: I.name, tag: I.trade, color: I.color,
+            when: () => live() && !!S.contacts[id] && !S.informed.includes(id),
+            render(el) { el.innerHTML = `<div class="lp-note">${I.emoji} <b>${I.name}</b>, ${I.trade}. ${CONTACT_LINES[id].card}</div><p class="lp-fine">${S.term ? `He's inside ${NAME.short} with you.` : "He picks up on the second ring. He always picks up on the second ring."}</p>`; } });
+    }
+});
 
 // ── a reload mid-sentence: back inside on the same day (the first title of the session), and no road out by a new run ──
 let booted = false;
@@ -80,6 +90,8 @@ ctx.fedprison = {
     /** A copy of the term she's serving (null when free). */
     get term() { return S.term ? JSON.parse(JSON.stringify(S.term)) : null; },
     get serving() { return !!S.term; },
+    /** The inmates who are her contacts now (slice 2; slice 4's schemes start from them): [{ id, name, trade }] */
+    contacts: () => Object.keys(S.contacts || {}).filter(id => INMATES[id] && !S.informed.includes(id)).map(id => ({ id, name: INMATES[id].name, trade: INMATES[id].trade })),
     debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow,
-        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; LOG.length = 0; saveSoon(); } },
+        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; LOG.length = 0; saveSoon(); } },
 };

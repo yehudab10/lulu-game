@@ -77,6 +77,16 @@ export const INMATES = {
             "I'll be out in a year. The crates will still be there. They're very patient crates."] },
 };
 
+/** CONTACTS (slice 2): time beside an inmate — his table at a meal, the laundry beside him, a lap with him, a talk (once a
+ *  prison day), a favour from the commissary (worth `gift`) — adds up; at `need` he's a contact for good (📱 Contacts). */
+export const BOND = { need: 3, gift: 2 };
+export const CONTACT_LINES = {
+    marty: { made: "You're alright, Bruck. When we're both out, call me. I hear things. Early things.", card: "The fund man. Met him at Shlufy Pines. He hears things early.", letter: "Out yet? Me neither. When you are — I've got a feeling about something. Call me. — M.F." },
+    yossel: { made: "You have nice handwriting. I mean that as a compliment. Professionally. Look me up when you're out.", card: "The forger. Runs the library at Shlufy Pines. Beautiful handwriting.", letter: "Your appeal brief was a joy to read. If you ever need a document… read, I mean. Read. — Y." },
+    sal: { made: "You walk like somebody who counts the laps. I like that. Outside, if you need a number looked at — Sal.", card: "The family's accountant. Counted the laps with him at Shlufy Pines.", letter: "Kid. The books balance out here too. Mostly. Call if you need something added up. — Sal" },
+    hershy: { made: "You fold a towel like a professional, Bruck. Outside, if a crate ever needs paperwork — Hershy.", card: "The customs broker. Folded towels beside him at Shlufy Pines.", letter: "The port says hello. The crates say nothing. They never do. That's what I like about them. — H.T." },
+};
+
 /** Lines, in the game's voice. */
 export const LINES = {
     judge: ["This is a FEDERAL matter. The marshals take it from here. 🏛️", "Federal charges, federal time. Next!"],

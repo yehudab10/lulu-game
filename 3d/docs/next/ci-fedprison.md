@@ -35,8 +35,8 @@ prison with other players or NPCs. Maybe plot some schemes there also."
 - **Reload** — the term lives in `save3d.f.fedprison.term`; a reload drops her back in the camp, on the same day.
 
 ## Slices
-1. the tag + the bus + the place + a playable sentence + the four ways to shorten it (THIS LANDING).
-2. contacts: four inmates (Marty Fishbein the fund man, Yossel the Pen the forger, Sal Moskowitz the family's
+1. the tag + the bus + the place + a playable sentence + the four ways to shorten it — LANDED 2026-12-21.
+2. LANDED with slice 1 — contacts: four inmates (Marty Fishbein the fund man, Yossel the Pen the forger, Sal Moskowitz the family's
    accountant, Hershy Tarif the customs broker) — eat at his table / work beside him / a commissary favour → a contact
    (📱 Contacts row, a letter outside).
 3. other players doing time share the yard (together's shared room: `SHARED.fedprison`, the world clock — 0 messages).

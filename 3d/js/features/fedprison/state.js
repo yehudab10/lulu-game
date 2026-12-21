@@ -3,11 +3,12 @@
 import { ctx, emit, css } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SWITCH, NAME, SLOTS, SHORTEN, COMMISSARY, INMATES, LINES, MAIL } from "./data.js";
+import { SWITCH, NAME, SLOTS, SHORTEN, COMMISSARY, INMATES, LINES, MAIL, BOND, CONTACT_LINES } from "./data.js";
 import * as R from "./rules.js";
 
 /** Her save: the term (null = free), how many federal sentences so far, who she named to the agent (for good). */
-export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [] });
+export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {} });
+if (!S.contacts || typeof S.contacts !== "object") S.contacts = {};
 /** Test knobs: rolls (0–1) for the next appeal / lawyer / guard. Empty in the game. */
 export const FORCE = {};
 /** A short log (tests read it). */
@@ -79,7 +80,7 @@ export function mailCall() {
             msg = "Everything you own is still costing what it costs. I'm paying it from your account while you're away. Don't worry. Worry a little. — Zeitlin";
         }
     } catch (e) { /* the high life isn't loaded */ }
-    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: from.from, emoji: from.emoji, color: from.color, msg, thread: from.from }); } catch (e) { /* no phone */ }
+    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: from.from, emoji: from.emoji, color: from.color, msg, thread: from.from, need: true }); } catch (e) { /* no phone */ }
     note("mail", { from: from.from, msg });
 }
 
@@ -91,6 +92,11 @@ export async function release(rt) {
     if (!t) return;
     await rt.say("CO Pinsky", pick(LINES.out), { emoji: "👮", color: "#455a64", person: rt.byId.pinsky });
     S.served = (S.served | 0) + t.served; S.priors = (S.priors | 0) + 1; S.term = null; saveSoon();
+    // (the people she got to know inside write once she's out — a letter each, in 📱 Messages)
+    for (const id of Object.keys(S.contacts)) if (S.contacts[id].term === S.priors - 1 && !S.informed.includes(id)) {
+        const I = INMATES[id];
+        try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: I.name, emoji: I.emoji, color: I.color, msg: CONTACT_LINES[id].letter, thread: I.name, need: true }); } catch (e) { /* no phone */ }
+    }
     note("release", { day: t.day, served: t.served, cut: t.cut, good: t.good });
     emit("stat", { id: "fedServed", n: 1 });
     chipShow(false);
@@ -106,10 +112,11 @@ export async function appealDesk(rt, who) {
     const S_ = { person: who, emoji: "🖋️", color: "#6a1b9a" }, need = SHORTEN.appeal.sessions;
     const opts = t.appealWork >= need ? [`📮 File the appeal · 💰${SHORTEN.appeal.stamps} in stamps`, "💬 Talk to Yossel", "Not now"] : [`📚 Work on my appeal (${t.appealWork}/${need})`, "💬 Talk to Yossel", "Not now"];
     const i = await rt.choose(who.name, t.appealWork >= need ? "The brief's ready. File it?" : "The law library. Cases, codes, one typewriter. It sticks on the E.", opts, S_);
-    if (i === 1) return rt.say(who.name, pick(INMATES.yossel.lines), S_);
+    if (i === 1) { await rt.say(who.name, pick(INMATES.yossel.lines), S_); t.talked = t.talked || {}; if (t.talked.yossel !== t.day) { t.talked.yossel = t.day; await bond(rt, "yossel", 1, "talk"); } return; }
     if (i !== 0) return;
     if (t.appealWork < need) {
         t.appealWork++; t.served += 1; saveSoon(); chipShow(true);
+        if (t.appealWork === 1) bond(null, "yossel", 1, "brief");
         note("appealWork", { n: t.appealWork });
         return rt.say("Lulu", t.appealWork >= need ? "Done. Twelve pages. Yossel says the margins are beautiful." : pick(["I read about a man who got out because of a comma. I'm looking for my comma.", "Case law. So much case law. I found three typos in the code. None of them help me."]), { emoji: "📚" });
     }
@@ -178,11 +185,37 @@ export async function commissary(rt, who) {
     note("buy", { id: c.id });
     return rt.say(who.name, `One ${c.name.toLowerCase()}. Don't trade it for anything I'd have to write down.`, S_);
 }
-/** An inmate: talk (and, once he trusts her, a favour — slice 2). The one she named won't talk to her again. */
+/** Time beside an inmate adds up (BOND); at `need` he's her contact for good — he says so, once. */
+export async function bond(rt, id, n = 1, why = "") {
+    const t = T(); if (!t || !INMATES[id] || t.informed.includes(id) || S.informed.includes(id)) return false;
+    t.rel = t.rel || {}; t.rel[id] = (t.rel[id] | 0) + n; saveSoon();
+    note("bond", { id, n, why, rel: t.rel[id] });
+    if (S.contacts[id] || t.rel[id] < BOND.need) return false;
+    S.contacts[id] = { term: S.priors | 0, day: t.day }; saveSoon();
+    note("contact", { id });
+    emit("stat", { id: "fedContacts", n: 1 });
+    const I = INMATES[id];
+    if (rt) await rt.say(I.name, CONTACT_LINES[id].made, { person: rt.byId[id], emoji: I.emoji, color: I.color });
+    return true;
+}
+/** An inmate: a short menu (golden rule 13) — talk (counts once a prison day), a favour from her commissary bag. The one
+ *  she named to the agent won't talk to her again. */
 export async function inmateTalk(rt, id) {
     const t = T(); if (!t) return;
     const I = INMATES[id], who = rt.byId[id], S_ = { person: who, emoji: I.emoji, color: I.color };
-    if (t.informed.includes(id) || S.informed.includes(id)) return rt.say(I.name, pick(["*turns his back*", "We got nothing to talk about. You know why.", "*stares at the wall like it's more interesting. It is.*"]), S_);
-    t.rel = t.rel || {}; t.rel[id] = (t.rel[id] | 0) + 1; saveSoon();
-    return rt.say(I.name, pick(I.lines), S_);
+    if (t.informed.includes(id) || S.informed.includes(id)) return note("cold", { id }), rt.say(I.name, pick(["*turns his back*", "We got nothing to talk about. You know why.", "*stares at the wall like it's more interesting. It is.*"]), S_);
+    const bag = COMMISSARY.filter(c => (t.bag[c.id] | 0) > 0);
+    const opts = ["💬 Talk", ...bag.map(c => `🎁 Give him the ${c.name.toLowerCase()}`), "Not now"];
+    const i = bag.length ? await rt.choose(I.name, `${I.trade[0].toUpperCase()}${I.trade.slice(1)}. ${S.contacts[id] ? "An old friend now." : "He looks you over."}`, opts, S_) : 0;
+    if (i === 0) {
+        await rt.say(I.name, pick(I.lines), S_);
+        t.talked = t.talked || {};
+        if (t.talked[id] !== t.day) { t.talked[id] = t.day; await bond(rt, id, 1, "talk"); }
+        return;
+    }
+    if (i < 1 || i > bag.length) return;
+    const c = bag[i - 1];
+    t.bag[c.id] -= 1; saveSoon();
+    await rt.say(I.name, `*the ${c.name.toLowerCase()} disappears into a pocket* I won't forget this. I'm a guy who remembers.`, S_);
+    await bond(rt, id, BOND.gift, "gift");
 }
