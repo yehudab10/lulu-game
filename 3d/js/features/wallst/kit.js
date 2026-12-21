@@ -19,7 +19,7 @@ export function kit(name, D) {
 }
 
 /** The shell: a tiled floor, three walls, a front (glass or stone) with the doorway, light strips. → { M, box, cyl, group, col, bake } */
-export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", front = "#DDE3E8", strips = true, frontGlass = true, shine = true, tileM = 1.6 }) {
+export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", front = "#DDE3E8", strips = true, frontGlass = true, shine = true, tileM = 1.6, checker = null }) {
     const mats = new Map(), groups = new Map();
     let grp = "shell";
     const M = (c, o) => { const k = c + (o ? JSON.stringify(o) : ""); if (!mats.has(k)) mats.set(k, rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {})))); return mats.get(k); };
@@ -39,7 +39,7 @@ export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6
     rt.bounds = { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
-    const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = floor[0]; g.fillRect(0, 0, w, w); g.strokeStyle = floor[1]; g.lineWidth = 3; g.strokeRect(0, 0, w, w); if (shine) { g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); } }, { px: 128 });
+    const tile = canvasPlane(rt.set, 2, 2, (g, w) => { g.fillStyle = floor[0]; g.fillRect(0, 0, w, w); if (checker) { g.fillStyle = checker; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2); } g.strokeStyle = floor[1]; g.lineWidth = 3; g.strokeRect(0, 0, w, w); if (shine) { g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(w * 0.08, w * 0.08, w * 0.4, w * 0.4); } }, { px: 128 });
     const ft = tile.mesh.material.map; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / tileM, D / tileM);
     box(rt.own(new THREE.MeshStandardMaterial({ color: "#ffffff", map: ft, roughness: 0.45, metalness: 0.04 })), -W / 2, W / 2, -0.06, 0, -D / 2, D / 2, true);
     box(wall, -W / 2, W / 2, 0, H, D / 2, D / 2 + 0.14);
@@ -98,13 +98,13 @@ export function standPose(R, owner, colors, x, z, ry, wave, t, walk = 0, far = f
         const i = R.add(owner, colors, far);
         if (i < 0) return -1;
         _m.compose(_v.set(x, y, z), q3(0, ry, 0), _s.set(1, 1, 1));
-        R.posePerson(i, _m, { armL: wl, armLz: wave ? 0.3 : 0, armR: wr, armRz: wave ? -0.3 : 0, legL: walk ? -sw : 0, legR: walk ? sw : 0, bodyX: wave ? -0.05 : 0 });
+        R.posePerson(i, _m, { armL: wl, armLz: wave ? 0.2 : 0, armR: wr, armRz: wave ? -0.2 : 0, legL: walk ? -sw : 0, legR: walk ? sw : 0, bodyX: 0 });
         return i;
     }
     const i = R.add(owner, colors);
     if (i < 0) return -1;
     _m.compose(_v.set(x, y, z), q3(0, ry, 0), _s.set(1, 1, 1));
-    R.pose(i, "Body", _m, q3(wave ? -0.05 : 0, 0, 0), _dp.set(0, 0, 0));
+    R.pose(i, "Body", _m, q3(0, 0, 0), _dp.set(0, 0, 0));
     R.pose(i, "Arm_L", _m, q3(wl, 0, wave ? 0.3 : 0)); R.pose(i, "Arm_R", _m, q3(wr, 0, wave ? -0.3 : 0));
     R.pose(i, "Leg_L", _m, q3(walk ? -sw : 0, 0, 0)); R.pose(i, "Leg_R", _m, q3(walk ? sw : 0, 0, 0));
     if (R.parts._rest) R.pose(i, "_rest", _m);

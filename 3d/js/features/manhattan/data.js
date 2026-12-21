@@ -75,15 +75,16 @@ export const LOTS = [
     { id: "plaza", kind: "plaza", name: "Kugel Green", street: "Broadway", x0: -100, x1: -60, z0: -298, z1: -272, door: { x: -80, z: -285 }, facing: "n" },
     { id: "timessq", kind: "reserved", name: "Future Home of Times Square-ish", street: "Broadway", x0: -190, x1: 30, z0: 222, z1: 420, door: null, facing: "s", reserved: true },
 ];
-/** Kerb spots for carts: the kerb + the sidewalk behind it; facing = toward the sidewalk. */
+/** Kerb spots for carts: ON the kerb (0.3 m inside it: every street here has its kerb 5.6 m from its centre line), so a
+ *  cart (its body stands 0.8 m sidewalk-side of the spot) leaves the walk free; facing = toward the sidewalk. */
 export const KERBS = [
-    { id: "gelt1", x: -40, z: -108, facing: "s", street: "Gelt St" },
-    { id: "gelt2", x: 30, z: -92, facing: "n", street: "Gelt St" },
-    { id: "gelt3", x: 100, z: -108, facing: "s", street: "Gelt St" },
-    { id: "broke1", x: 52, z: -60, facing: "w", street: "Broke St" },
-    { id: "broke2", x: 68, z: -180, facing: "e", street: "Broke St" },
-    { id: "bway1", x: -72, z: -20, facing: "e", street: "Broadway" },
-    { id: "plaza1", x: -60, z: -262, facing: "s", street: "Dead Battery Pl" },
+    { id: "gelt1", x: -40, z: -105.9, facing: "s", street: "Gelt St" },
+    { id: "gelt2", x: 30, z: -94.1, facing: "n", street: "Gelt St" },
+    { id: "gelt3", x: 100, z: -105.9, facing: "s", street: "Gelt St" },
+    { id: "broke1", x: 54.1, z: -60, facing: "w", street: "Broke St" },
+    { id: "broke2", x: 65.9, z: -180, facing: "e", street: "Broke St" },
+    { id: "bway1", x: -74.1, z: -20, facing: "e", street: "Broadway" },
+    { id: "plaza1", x: -60, z: -265.9, facing: "s", street: "Dead Battery Pl" },
 ];
 
 /** Lines (the game's voice). */

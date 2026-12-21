@@ -87,6 +87,8 @@ export default {
     people: [],
     // (Gelt St + its kerbs, the five lots and Kugel Green are ci/wallst's crowd — ours walks the rest of Manhattan)
     crowd: { walkers: 140, weights: { "Gelt St": 0, Broadway: 4, "Broke St": 1, "West St": 1, "Water St": 1, "Pine St": 1, "Canal St": 1, "Dead Battery Pl": 2 },
+        // (on the streets with ci/wallst's carts at the kerb, ours walk the building side of the pavement: past the cart + its vendor)
+        walkAt: { Broadway: { d: 9.6, p: 1 }, "Broke St": { d: 9.6, p: 1 }, "Dead Battery Pl": { d: 9.0, p: 1 } },
         tops: ["#263238", "#37474F", "#1A237E", "#FFFFFF", "#455A64", "#212121", "#5D4037", "#B0BEC5", "#0D47A1", "#FAFAFA"],
         bottoms: ["#212121", "#263238", "#37474F", "#424242", "#1A237E", "#3E2723"],
         porches: 0, bikes: 0, mix: { man: 6, woman: 5, pair: 3, stroller: 1, scooter: 1, dog: 1 }, porchMix: { reader: 1 } },

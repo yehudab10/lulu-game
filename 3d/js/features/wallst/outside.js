@@ -84,7 +84,7 @@ export function paperLine() {
 }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank"]) {
+    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank", "boiler"]) {
         const spot = {
             r: 2.8, door: true, short: "ENTER",
             pos: () => { const D = OUT.S && there() && OUT.S.doors.find(d => d.id === key); if (!D) return null; const p = W(D.x, D.z); return { x: p.x, z: p.z, nx: D.fx, nz: D.fz }; },

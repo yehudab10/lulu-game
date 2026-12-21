@@ -8,7 +8,7 @@
 //     town) — nothing costs anything while she's elsewhere.
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
-import { LAP, lapS, paved, worldMaterials } from "../../world.js";
+import { LAP, lapS, paved, canvasTex } from "../../world.js";
 import { MOUTHS, MOUTH, TOLL } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
@@ -19,6 +19,18 @@ export const SLIP = M.slip;
 const ACC = 60;      // (m: the lane along the shoulder before the slip — short + narrow: Lakewood's ½-mile board stands at d 10.6 just past mouth B)
 /** The slip's centre line d at u (smooth from the shoulder out to the approach). */
 export const slipD = u => M.slip.d0 + (RD - M.slip.d0) * ss(Math.max(0, Math.min(1, (u - M.slip.u0) / (M.slip.u1 - M.slip.u0))));
+/** The slip's half-width at u: 5.5 m, easing to the approach's 4.5 over its last 24 m (no jog where they meet). */
+export const slipHalf = u => M.slip.half - (M.slip.half - M.road.half) * ss(Math.max(0, Math.min(1, (u - (M.slip.u1 - 24)) / 24)));
+/** The approach's edges at u: [lo, hi] (d) — the plaza widens smoothly to the inbound side over 22 m each way. */
+export function roadEdges(u, dirm) {
+    const R = M.road, P = M.plaza;
+    let lo = RD - R.half, hi = RD + R.half;
+    if (u > P.u0 && u < P.u1) {
+        const w = (P.wide - R.half) * ss(Math.max(0, Math.min(1, Math.min(u - P.u0, P.u1 - u) / 22)));
+        if (dirm > 0) hi += w; else lo -= w;
+    }
+    return [lo, hi];
+}
 /** Her mouth frame at lap s: { id, m, u } for the mouth whose footprint holds s (± pad), or null. */
 export function mouthAt(s, pad = 0) {
     const ls = lapS(s);
@@ -32,14 +44,10 @@ export function mouthAt(s, pad = 0) {
 /** Is (u, d) on a mouth's asphalt? 2 = road, 0 = not. `dirm`: the mouth's dir (the plaza widens to the inbound right). */
 export function mouthPaved(u, d, dirm) {
     const S = M.slip, R = M.road, P = M.plaza, T = M.tube;
-    if (u >= S.u0 && u <= S.u1 && Math.abs(d - slipD(u)) <= S.half) return 2;
+    if (u >= S.u0 && u <= S.u1 && Math.abs(d - slipD(u)) <= slipHalf(u)) return 2;
     // the acceleration / deceleration lane along the shoulder before the slip, tapering into the highway
     if (u >= S.u0 - ACC && u < S.u0 && d >= 7 && d <= 9 + 2.5 * (u - (S.u0 - ACC)) / ACC) return 2;
-    if (u >= R.u0 && u <= R.u1) {
-        let lo = RD - R.half, hi = RD + R.half;
-        if (u >= P.u0 && u <= P.u1) { const w = P.wide * Math.min(1, Math.min(u - P.u0, P.u1 - u) / 12); if (dirm > 0) hi = Math.max(hi, RD + w); else lo = Math.min(lo, RD - w); }
-        if (d >= lo && d <= hi) return 2;
-    }
+    if (u >= R.u0 && u <= R.u1) { const [lo, hi] = roadEdges(u, dirm); if (d >= lo && d <= hi) return 2; }
     if (u >= T.u0 && u <= T.u0 + T.len && Math.abs(d - RD) <= 7.3) return 2;
     return 0;
 }
@@ -86,12 +94,27 @@ function frame(m, S) {
 }
 
 // ── the meshes (one group per copy, built near her) ─────────────────────────
+// the mouths' asphalt: the highway's colour + grain but NO painted lines (the highway's texture paints its lanes, and
+// stretched across a ribbon that widens it drew a phantom yellow + dashes that zigzag on every quad); uv = world x/z,
+// so the slip, the approach and the tube floor meet without a seam. The paint is drawn as ribbons below.
+let ASPHALT = null;
+function asphaltMat() {
+    if (ASPHALT) return ASPHALT;
+    const tex = canvasTex(256, 256, (g, w, h) => {
+        g.fillStyle = "#5d6169"; g.fillRect(0, 0, w, h);
+        const cols = ["#676b73", "#53575e", "#70747c", "#4c5057"];
+        let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 2600; i++) { g.fillStyle = cols[i & 3]; const q = 0.6 + rnd() * 1.6; g.fillRect(rnd() * w, rnd() * h, q, q); }
+    });
+    ASPHALT = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    return ASPHALT;
+}
 function band(F, u0, u1, dFn, y, mat, step = 4) {
     const n = Math.max(2, Math.ceil(Math.abs(u1 - u0) / step) + 1), pos = [], uv = [], idx = [], p = {};
     for (let k = 0; k < n; k++) {
         const u = u0 + (u1 - u0) * k / (n - 1), [a, b] = dFn(u);
-        F.pt(u, a, p); pos.push(p.x, y, p.z); uv.push(0, u / 8);
-        F.pt(u, b, p); pos.push(p.x, y, p.z); uv.push(1, u / 8);
+        F.pt(u, a, p); pos.push(p.x, y, p.z); uv.push(p.x / 8, p.z / 8);
+        F.pt(u, b, p); pos.push(p.x, y, p.z); uv.push(p.x / 8, p.z / 8);
         if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
     }
     const g = new THREE.BufferGeometry();
@@ -126,24 +149,23 @@ function buildCopy(m, S) {
     const t0 = performance.now();
     const F = frame(m, S), dir = m.dir, P = M.plaza, own = [];
     const group = new THREE.Group(); group.name = "MhMouth" + m.id.toUpperCase();
-    const road = worldMaterials().road;
-    const roadMat = road.clone ? road.clone() : road; roadMat.side = THREE.DoubleSide; own.push(roadMat);
+    const roadMat = asphaltMat();      // (shared by every copy: never disposed)
     // the asphalt: the slip, the approach (+ the plaza's widening), the tube's floor
     const add = (mesh) => { group.add(mesh); if (mesh.geometry) own.push(mesh.geometry); return mesh; };
-    add(band(F, M.slip.u0, M.slip.u1, u => [slipD(u) - M.slip.half, slipD(u) + M.slip.half], 0.035, roadMat));
+    add(band(F, M.slip.u0, M.slip.u1, u => [slipD(u) - slipHalf(u), slipD(u) + slipHalf(u)], 0.035, roadMat, 2));
     add(band(F, M.slip.u0 - ACC, M.slip.u0 + 0.5, u => [6.9, 9 + 2.5 * (u - (M.slip.u0 - ACC)) / ACC], 0.034, roadMat, 3));
-    add(band(F, M.road.u0, M.road.u1, u => {
-        let lo = RD - M.road.half, hi = RD + M.road.half;
-        if (u >= P.u0 && u <= P.u1) { const w = P.wide * Math.min(1, Math.min(u - P.u0, P.u1 - u) / 12); if (dir > 0) hi = Math.max(hi, RD + w); else lo = Math.min(lo, RD - w); }
-        return [lo, hi];
-    }, 0.035, roadMat, 3));
+    add(band(F, M.road.u0, M.road.u1, u => roadEdges(u, dir), 0.035, roadMat, 1.5));
     add(band(F, M.tube.u0 - 1, M.tube.u0 + M.tube.len, () => [RD - 7.3, RD + 7.3], 0.035, roadMat));
     // the paint + the plaza (one vertex-coloured mesh)
     const B = [], p = {};
     // the double yellow: two continuous ribbons down the slip's + the approach's middle (none across the plaza)
-    const yellow = new THREE.MeshBasicMaterial({ color: "#F2C230", fog: true, side: THREE.DoubleSide }); own.push(yellow);
+    const yellow = new THREE.MeshBasicMaterial({ color: "#F2C230", fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });   // (drawn over the asphalt, whose own offset is −2) own.push(yellow);
     const mid = u => (u < M.slip.u1 ? slipD(u) : RD);
     for (const o of [-0.14, 0.14]) for (const [u0, u1] of [[M.slip.u0 + 6, P.u0 - 4], [P.u1 + 4, M.tube.u0 + M.tube.len]]) add(band(F, u0, u1, u => [mid(u) + o - 0.06, mid(u) + o + 0.06], 0.045, yellow, 2));
+    // the white edge lines: ribbons 0.3 m in from each edge, the slip (once it's off the shoulder) → the approach → the portal
+    const white = new THREE.MeshBasicMaterial({ color: "#ECECE6", fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); own.push(white);
+    const edges = u => (u < M.slip.u1 ? [slipD(u) - slipHalf(u), slipD(u) + slipHalf(u)] : roadEdges(u, dir));
+    for (const k of [0, 1]) add(band(F, M.slip.u0 + 24, M.tube.u0, u => { const e = edges(u)[k] + (k ? -0.3 : 0.3); return [e - 0.07, e + 0.07]; }, 0.044, white, 1.5));
     // the canopy over the plaza, its columns, the islands, the booths (with Marv / Dolores in them)
     const cu = (P.canopy[0] + P.canopy[1]) / 2, cl = P.canopy[1] - P.canopy[0], dMid = RD + dir * 4.5;
     F.pt(cu, dMid, p); const hC = p.h;
