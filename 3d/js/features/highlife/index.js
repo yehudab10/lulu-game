@@ -16,10 +16,15 @@
 // (power's `sharedLife: false`) and the deals are her own results (golden rule 11's exception).
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
-import { SWITCH, UPKEEP, ACCOUNTANT as AC, LINES as L, CHARGES, FUND, WORD, CASE, WEEK, SUITE } from "./data.js";
+import { SWITCH, UPKEEP, ACCOUNTANT as AC, LINES as L, CHARGES, FUND, WORD, CASE, WEEK, SUITE, EVE, TABLE, EVE_LINES } from "./data.js";
 import * as R from "./rules.js";
 import * as AB from "./aboard.js";
 import * as SU from "./suite.js";
+import * as EV from "./evening.js";
+import * as TB from "./table.js";
+import * as PT from "./party.js";
+import * as AP from "./apron.js";
+import * as ST from "./street.js";
 import { JET } from "../power/data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -29,8 +34,8 @@ if (QP === "0" || QP === "off") SWITCH.on = false;
 if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\bhighlife\b/.test(Q);
 
 export const S = store("highlife", { v: 1, day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0,
-    heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false });
-for (const k of ["stakes", "words", "cases"]) if (!Array.isArray(S[k])) S[k] = [];
+    heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0 });
+for (const k of ["stakes", "words", "cases", "tab"]) if (!Array.isArray(S[k])) S[k] = [];
 for (const k of ["heat", "heatAt"]) if (!S[k] || typeof S[k] !== "object") S[k] = { side: 0, word: 0, case: 0 };
 
 export const LOG = [];
@@ -43,9 +48,9 @@ export function holy() {
     if (FORCE.holy != null) return !!FORCE.holy;
     try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
 }
-const FADE = { side: FUND.side.fade, word: WORD.fade, case: CASE.fade };
+const FADE = { side: FUND.side.fade, word: WORD.fade, case: CASE.fade, exp: EVE.cheque.expense.fade, tip: TABLE.tip.fade };
 /** Heat now (cooled over the played days since it was last raised). */
-export const heat = k => R.cool(S.heat[k], S.played - (S.heatAt[k] | 0), FADE[k]);
+export const heat = k => R.cool(S.heat[k] || 0, S.played - (S.heatAt[k] | 0), FADE[k] || 7);
 export function warm(k) { S.heat[k] = heat(k) + 1; S.heatAt[k] = S.played; saveSoon(); }
 
 export const jetOwned = () => { try { return !!(ctx.power && ctx.power.jet && ctx.power.jet.jet.owned); } catch (e) { return false; } };
@@ -54,12 +59,25 @@ export function letter(from, msg, emoji = "✉️", color = "#37474F", thread = 
     try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from, emoji, color, msg, thread, need: true }); } catch (e) { /* no phone */ }
     note("letter", { from, msg });
 }
-/** Take a fine: what she has, never below 0 (the court hears the rest as the charge). → taken */
+/** Take a fine: what she has now; the REST goes on Mr. Zeitlin's statement as debt (no silent cap — the bills' people act on
+ *  it like any unpaid week). → taken now */
 export function fine(n) {
-    const t = Math.min(wallet.coins, Math.max(0, Math.round(n) || 0));
+    n = Math.max(0, Math.round(n) || 0);
+    const t = Math.min(wallet.coins, n);
     if (t > 0) wallet.spend(t);
+    if (n > t) owe(n - t, "a fine");
     return t;
 }
+/** Money she owes NOW (a fine she couldn't cover, a cheque on the account): straight onto what's owed. */
+export function owe(n, from = "") {
+    n = Math.max(0, Math.round(n) || 0);
+    if (!n) return 0;
+    S.owing = (S.owing | 0) + n; saveSoon();
+    note("owe", { n, from });
+    return n;
+}
+/** A line on the NEXT statement (the party, the napkin deal): billed with the week. */
+export function tab(label, n) { n = Math.max(0, Math.round(n) || 0); if (n) { S.tab.push([String(label).slice(0, 60), n]); saveSoon(); } return n; }
 export function warrant(charge) { try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charge); } catch (e) { console.warn("[highlife] warrant", e); } }
 
 // ── the played day (the same clock as power / realestate: a real day she played) ──
@@ -74,16 +92,17 @@ export function dayTick() {
     if (!live()) return;
     AB.settle();
     SU.night();
+    try { EV.day(); TB.day(); AP.day(); if (PT.api.state.morning && PT.api.state.at < S.played) PT.morning(); } catch (e) { console.warn("[highlife] evening day", e); }
     if (S.played - (S.stmt | 0) >= WEEK) bill();
 }
 
 // ══ 🧾 THE BILLS ════════════════════════════════════════════════════════════════════════════════════════════════════
-export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : [] }; }
+export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: (n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : []).concat(S.tab.map(x => [x[0], x[1]])) }; }
 /** The week's statement: Zeitlin pays it from her coins if he can; if not, she falls behind and people act. */
 export function bill() {
     S.stmt = S.played;
     const st = R.statement(keeps());
-    S.legs = 0; SU.billLine();
+    S.legs = 0; SU.billLine(); S.tab = [];
     if (st.sum <= 0 && !S.owing) { saveSoon(); return st; }
     S.owing += st.sum;
     const covered = wallet.coins >= S.owing && wallet.spend(S.owing);
@@ -93,11 +112,8 @@ export function bill() {
     letter(AC.name, L.statement(st.sum, covered), AC.emoji, AC.color, AC.thread);
     if (!covered) {
         if (b.walk && SU.kept()) SU.drop();                       // (the hotel drops the standing booking; the manager tells her)
-        if (b.repo && jetOwned()) {
-            try { ctx.power.jet.repossess(L.repo); } catch (e) { console.warn("[highlife] repo", e); }
-            S.walked = false; S.owing = 0; S.behind = 0;          // (the lease is gone: the leasing company keeps what was owed)
-            emit("highlife:repo", {});
-        } else if (b.walk && jetOwned() && !S.walked) { S.walked = true; letter(AC.name, L.crewWalked, AC.emoji, AC.color, AC.thread); emit("highlife:crew", { walked: true }); }
+        if (b.repo && jetOwned()) AP.send();                     // (landing 4: the leasing company's man waits at the gate — apron.js)
+        else if (b.walk && jetOwned() && !S.walked) { S.walked = true; letter(AC.name, L.crewWalked, AC.emoji, AC.color, AC.thread); emit("highlife:crew", { walked: true }); }
         else if (S.behind === 1) letter(AC.name, L.behind1, AC.emoji, AC.color, AC.thread);
     }
     saveSoon();
@@ -112,6 +128,7 @@ export function payUp() {
     note("pay", { n: S.owing });
     S.owing = 0; S.behind = 0;
     const was = S.walked; S.walked = false; saveSoon();
+    AP.call();
     if (was) emit("highlife:crew", { walked: false });
     return was ? L.crewBack : L.paid;
 }
@@ -139,16 +156,22 @@ function zeitRender(el) {
     }
     for (const s of S.stakes) if (!s.done) rows.push([`In the fund${s.side ? " (side pocket)" : ""}`, `${fmt(s.n)}`]);
     for (const w of S.words) if (!w.done) rows.push(["A city contract", "pending"]);
+    for (const d of EV.st().deals) if (!d.done) rows.push([d.kind === "cousin" ? "Cousin Shloimy's ice" : d.kind === "place" ? `A placement in ${d.co}` : "The pickle merger", `${fmt(d.n)}`]);
+    for (const x of S.tab) rows.push([x[0], `${fmt(x[1])} on the next statement`]);
+    if (AP.pending()) rows.push(["Shlep Leasing", "a man at the gate with a tug"]);
     if (rows.length) h += rows.map(r => `<div class="btn lp-row nonav" style="pointer-events:none"><span class="lp-tx"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span></div>`).join("");
     else h += `<p class="lp-empty">${esc(L.nothing)}</p>`;
     if (!holy() && ctx.hotel && ctx.hotel.open) h += SU.kept()
         ? `<button class="btn lp-row" data-hl="suite"><span class="lp-tx"><b>${esc(SUITE.rowDrop)}</b><small>the TKA's top suite · ${fmt(SUITE.night)} a night</small></span></button>`
         : `<button class="btn lp-row" data-hl="suite"><span class="lp-tx"><b>${esc(SUITE.rowKeep(SUITE.night))}</b><small>${esc(SUITE.sub)}</small></span></button>`;
+    if (!holy() && EV.invited()) h += `<button class="btn lp-row" data-hl="car"><span class="lp-tx"><b>${esc(EV.carLabel())}</b><small>the round table · tonight</small></span></button>`;
     if (S.owing > 0) h += `<button class="btn lp-row" data-hl="pay"><span class="lp-tx"><b>${esc(L.owe(S.owing))}</b><small>${S.behind ? `${S.behind} week${S.behind === 1 ? "" : "s"} behind` : "this week"}</small></span></button>`;
     h += `<p class="lp-fine" id="hlSaid"></p><p class="lp-fine">This week so far: ${fmt(st.sum)} coins.</p>`;
     el.innerHTML = h;
     const sb = el.querySelector("[data-hl=suite]");
     if (sb) sb.addEventListener("click", () => { const line = SU.kept() ? SU.letGo() : SU.keep(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
+    const cb = el.querySelector("[data-hl=car]");
+    if (cb) cb.addEventListener("click", () => { const line = EV.car(); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
     const b = el.querySelector("[data-hl=pay]");
     if (b) b.addEventListener("click", () => { const line = payUp(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
 }
@@ -161,7 +184,7 @@ if (typeof setInterval === "function") setInterval(() => {
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "zeitlin", icon: AC.emoji, name: AC.name, tag: AC.tag, color: AC.color, render: zeitRender,
-            when: () => live() && (jetOwned() || SU.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done)) });
+            when: () => live() && (jetOwned() || SU.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0) });
     } catch (e) { console.warn("[highlife] contact", e); }
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { console.warn("[highlife] charges", e); }
 });
@@ -172,11 +195,15 @@ ctx.highlife = {
     get owing() { return S.owing; }, get behind() { return S.behind; }, get walked() { return !!S.walked; },
     aboard: AB.api,
     suite: SU.api,
-    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick,
+    evening: EV.api, table: TB.api, party: PT.api, lease: AP.api, street: ST.api,
+    /** power's private gate asks first (the leasing company's man) → true when he took over */
+    apron: () => AP.gate(),
+    owe, tab,
+    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
         on(v = true) { SWITCH.on = !!v; },
         /** (tests) set her coins to n */
         coins(n) { const c = wallet.coins; if (n < c) wallet.spend(c - n); else if (n > c) wallet.add(n - c); return n; },
         days(n = 1) { for (let i = 0; i < n; i++) { S.day = null; S.played++; dayTick(); } saveSoon(); return S.played; },
-        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, suite: { on: false, nights: 0, dropped: false, told: true } }); saveSoon(); },
+        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0, eve: {}, party: { at: -99, napkin: null, morning: false }, tips: [], rumour: null, suite: { on: false, nights: 0, dropped: false, told: true } }); saveSoon(); },
     },
 };

@@ -97,7 +97,9 @@ module.exports = {
       t.check("…and the jet may fly again", (await g(`${J}.flyWhy("back", { gate: true })`)) === "");
       await g(`${HD}.coins(0)`);
       await g(`(${HD}.bill(), ${HD}.bill(), ${HD}.bill(), true)`);
-      t.check("three weeks behind: the leasing company takes N-LULU", await g(`!${J}.jet.owned`) && (await letters(`/leasing company came to the apron/`)) >= 0);
+      t.check("three weeks behind: the leasing company's man is SENT (a letter: he'll be at the gate)", await g(`${J}.jet.owned && ${H}.lease.pending()`) && (await letters(`/I'll be at the private gate/`)) === 1);
+      await g(`${HD}.days(${await g(`3`)})`);
+      t.check("…she stays away: after a few played days the tug takes N-LULU anyway (the letter)", await g(`!${J}.jet.owned && !${H}.lease.pending()`) && (await letters(`/leasing company came to the apron/`)) >= 0);
       t.check("…power logged the repossession", await g(`${J}.JX.log.some(e => e.ev === "repo")`));
       t.check("…and with no jet, nothing more is billed", await g(`(${HD}.bill(), ${H}.owing === 0)`));
     });

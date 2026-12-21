@@ -149,3 +149,102 @@ export const SUITE = { night: 600, from: "standing", manager: "Mr. Plotkin", emo
     door: ["Ms. Lulu. A word. The suite is… no longer yours. Your bags are at the bell stand. We folded the robe.",
            "Mr. Plotkin, the manager. Two weeks, no payment. The suite went to a dentist from Ohio. He loves it."],
     sub: "billed every night, slept in or not" };
+
+// ══ 🌃 LANDING 3 — ONE EVENING: dinner → the table → the party → the morning → the bill ════════════════════════════════
+//   Who gets invited (a person sends the letter — never a hidden gate): a bonus week (finance:bonus), the boiler room's
+//   dinner (finance:party), holding `invite.coins`, or power's rung ≥ `invite.rung`. Anyone else can still slip Mr. Faivel
+//   something (the crooked road: he may keep it and stay full). Every money path is a gamble drawn when the coins leave.
+export const EVE = {
+    invite: { coins: 40000, rung: 3, bonusDays: 7, every: 3 },     // an invitation at most every `every` played days (a person's patience, not a cap: he invites when there's a dinner)
+    car: 120,                                                      // 🚗 the town car to Gelt Street (a sink; the firm pays after the boiler room's dinner)
+    slip: { n: 300, keep: 0.25 },                                  // 🤵 a slip for Mr. Faivel: p(he pockets it and stays "full")
+    // 🍽️ the investors' dinner — three people pitch (each "Not now" too)
+    cousin: { sizes: [2000, 10000], days: 5, odds: [[0.60, 0], [0.25, 1.8], [0.12, 3.0], [0.03, 8.0]] },   // EV ≈ 1.05 — a coin flip with a tail
+    place: { sizes: [5000, 25000], days: 7, mid: 0.02, spread: 0.10, bad: { p: 0.05, r: -0.40 } },         // the CEO's private placement: about flat
+    merger: { n: 25000, days: 4, approve: 0.5, up: 1.25, down: 0.85,                                       // City Hall signs (or not)
+        envelope: 3000, approveBought: 0.85, p0: 0.20, dp: 0.12, fade: 7, fine: 6000, charge: "BRIBING A PUBLIC SERVANT (A MERGER)" },
+    // 🧾 the cheque — who pays it is the game
+    cheque: { n: 3600, look: 0.15, account: 0.05, reach: { p0: 0.2, rep: 0.1, rung: 0.08, max: 0.8 },
+        expense: { p0: 0.15, dp: 0.10, fade: 7, x: 2, days: 2, charge: "EXPENSE FRAUD (A STEAK DINNER)" } },
+};
+// 🎩 THE PRIVATE TABLE at Resorts Whirled (the casino's recorded wager exception: through ITS purse + ledger, a real edge).
+//   High card against the house: higher wins even money, a tie gives half back, lower loses → return 162.5 / 169 ≈ 96.2 %.
+//   Lenny keeps it for people who can show `min` at the cage (a price she can see). Between hands, THE QUIET WORD: a man
+//   at the table "hears things first" — money on his word settles the next played day; the Commission reads the tape.
+export const TABLE = { bets: [1000, 5000, 25000], min: 10000, host: "Lenny (the host)",
+    tip: { sizes: [5000, 20000], days: 1, right: 0.6, up: 1.3, down: 0.8, p0: 0.12, dp: 0.08, fade: 7, fine: 0.3, charge: "INSIDER TRADING" },
+    tipper: "Mr. Gelbfish (at the private table)" };
+// 🥂 THE AFTER-PARTY in her suite + THE MORNING AFTER. The party's bill goes on Zeitlin's statement (room service + the
+//   damage, drawn now); ctx.buzz's made-up items only (a guest offers; "No thanks" always); a NAPKIN DEAL she can sign —
+//   while she's had something she can't read the odds. In the morning: a hangover, the bill, the deal as a letter, the Shmooze.
+export const PARTY = { bill: 2500, damage: { p: 0.3, lo: 1000, hi: 4000 },
+    napkin: { cost: 5000, good: 0.35, goodBack: 9000, badBack: 1500 },
+    deals: ["a share in a racehorse called Cholent", "a quarter of a kosher food truck in Boca", "a timeshare in the Catskills (the third week of March)", "a stake in a pickle-of-the-month club"],
+    hangover: 40 };
+/** The leasing company's man at the apron (landing 4): the repo waits for her there `wait` played days, then it's a letter. */
+export const LEASE = { name: "Mr. Klotz (Shlep Leasing)", wait: 3, emoji: "📋", color: "#455A64" };
+
+export const EVE_LINES = {
+    invite: { bonus: "Mazel tov on the bonus. Tonight: the round table at the Gevaldik Grill. Three people who'd like to meet you. Wear the good shoes.",
+        party: "The floor's dinner is at the Gevaldik Grill tonight — the round table's yours, the car's on Shtick & Sons.",
+        rich: "Somebody told somebody you're somebody. The round table at the Gevaldik Grill, tonight. There's always a cheque.",
+        rung: "A table at the Gevaldik Grill has your name on the little card. People are very curious about you." },
+    carRow: n => `🚗 Send a town car to the Gevaldik Grill · ${n}`, carFree: "🚗 Send a town car to the Gevaldik Grill · the firm's",
+    carSays: "A long black car at the kerb. The driver says nothing. The seats say \"money\".",
+    faivelIn: "Mr. Faivel: \"Your party is waiting. The round table. With the candle.\"",
+    faivelSlipAsk: n => `"We are full." He looks at your hand. He looks at the ceiling. (Slip him ${n}?)`,
+    faivelSlipRows: n => [`Slip him ${n}`, "Not now"],
+    faivelSlipOk: "The slip disappears like a magic trick. \"Ah — a table just opened up. The round one. With the candle.\"",
+    faivelSlipNo: "The slip disappears like a magic trick. \"Still full. But thank you for your… interest.\" He keeps it.",
+    table: "🍽️ Sit down at the round table",
+    pitch: {
+        cousin: ["Cousin Shloimy", "Ice cubes. KOSHER ice cubes. By subscription. Every home in Lakewood, every week. Don't laugh — the freezers are already there."],
+        place: (co) => ["the CEO of " + co, `A private placement in ${co}. Before the board meeting. Not after. After is for other people.`],
+        merger: (mayor) => ["Mr. Bupkis (Bupkis Holdings)", `We merge with the city's pickle-barrel supplier. City Hall has to sign. ${mayor}'s office decides. Or… an envelope decides faster.`],
+    },
+    rows: { stake: n => `Put in ${n.toLocaleString("en-US")}`, merger: n => `Back the merger · ${n.toLocaleString("en-US")}`, envelope: (n, e) => `Back it + an envelope for the aide · ${(n + e).toLocaleString("en-US")}`, nah: "Not now" },
+    took: { cousin: "Shloimy hugs you over the bread basket. \"You'll see. Ice. Is. Forever.\"", place: "The CEO slides a paper across. \"Sign here. And here. And never mention here.\"", merger: "Mr. Bupkis toasts with seltzer. \"To pickles. And to friends at City Hall.\"" },
+    chequeArrives: n => `The cheque arrives in a leather folder. ${n.toLocaleString("en-US")} coins. Nobody looks at it. Everybody looks at it.`,
+    chequeRows: (n, acct) => [`💳 Pick it up · ${n.toLocaleString("en-US")}`, "🤲 Reach for it… slowly", `🧮 Put it on Mr. Zeitlin's account · ${acct.toLocaleString("en-US")}`, "🧾 Expense it to the firm", "Not now"],
+    reachP: p => `About ${Math.round(p * 100)} in 100 somebody beats you to it`,
+    expenseP: p => `About ${Math.round(p * 100)} in 100 the firm's auditor notices`,
+    paid: "You pick it up without looking. Everybody looked. Shloimy will tell this story at three weddings.",
+    beaten: "Mr. Bupkis snatches it. \"Please. Next time, you.\" (There's always a next time.)",
+    stuck: n => `Nobody reaches. Not even a little. You pay — ${n.toLocaleString("en-US")} with the tip the waiter's face asked for.`,
+    onAccount: "\"Put it on Zeitlin.\" Mr. Faivel writes it in a little book. Mr. Zeitlin will write it in a bigger one.",
+    expensed: "\"Client dinner.\" You write it on the receipt. The receipt doesn't believe you, but it's paper.",
+    noFirm: "Which firm? You'd need a job with an expense account first. The cheque waits.",
+    after: "Mr. Bupkis, on the way out: \"Lenny at Resorts Whirled keeps a private table tonight. And somebody's having a party in the TKA's top suite after.\"",
+    expenseCaught: n => `Your firm's auditor: one steak dinner, "client: unclear". Pay it back twice — ${n.toLocaleString("en-US")} — and a word with the court.`,
+    cousinLetter: (n, back) => back > n ? `Cousin Shloimy: "ICE IS FOREVER! I told you!" In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}.` : `Cousin Shloimy: "The ice… melted. It's a seasonal business, it turns out." In ${n.toLocaleString("en-US")}, back 0.`,
+    placeLetter: (co, n, back) => `${co}: your private placement. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}. ${back >= n ? "The board meeting went well." : "The board meeting went… long."}`,
+    mergerLetter: (ok, n, back) => ok ? `Bupkis Holdings: City Hall signed! The pickles are merged. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}.` : `Bupkis Holdings: City Hall said no. Something about the barrels. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")} after the lawyers.`,
+    mergerCaught: f => `The Midwood Shmooze: PICKLE-GATE — an envelope, a merger, a mayor's aide who "doesn't recall". The deal's void, a ${f.toLocaleString("en-US")} fine, and a charge for the court.`,
+    // the private table
+    tableRow: "🎩 The private table (Lenny)",
+    tableShort: n => `Lenny: "The private table plays big. Show me ${n.toLocaleString("en-US")} at the cage, and the velvet rope opens. Until then — the slots love you."`,
+    tableHi: "Lenny lifts the velvet rope. \"High card against the house. Higher wins, a tie gives you half back. No pressure. Some pressure.\"",
+    tableRows: bets => bets.map(b => `Play a hand · ${b.toLocaleString("en-US")}`).concat(["Stand up"]),
+    hand: (me, them, res) => `You: ${me}. The house: ${them}. ${res}`,
+    tipAsk: "Between hands, Mr. Gelbfish leans over. \"Kugel Air. Tomorrow. Up. I hear things before the things happen.\"",
+    tipRows: sizes => sizes.map(n => `Put ${n.toLocaleString("en-US")} on his word`).concat(["Not now"]),
+    tipRisk: p => `About ${Math.round(p * 100)} in 100 the Commission reads it`,
+    tipTook: "Gelbfish taps his nose. \"You didn't hear it from me. You didn't hear it at all. What were we talking about?\"",
+    tipLetter: (n, back) => back >= n ? `Mr. Gelbfish was right. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}. He sends a fruit basket. It's mostly pears.` : `Mr. Gelbfish was wrong. In ${n.toLocaleString("en-US")}, back ${back.toLocaleString("en-US")}. He's "in Florida".`,
+    tipCaught: f => `The Fairness Commission read the tape: money on a table tip, the day before the news. The gains are gone, a ${f.toLocaleString("en-US")} fine, and INSIDER TRADING for the court.`,
+    // the party + the morning
+    partyHello: ["*the music's loud enough to feel* Somebody brought a chocolate fountain. Somebody else brought a second one, out of spite.", "The suite is FULL. Half the floor from Shtick & Sons, a man in a cape, and Mr. Bupkis doing a speech to a lamp."],
+    partyGuests: ["Whose suite is this? Yours? Mazel tov! Where's the seltzer?", "I'm not dancing, I'm REBALANCING.", "Shhh — the lamp is listening.", "Tomorrow I'm rich. Tonight I'm EXTRA rich."],
+    offer: "a guest in sunglasses (indoors)",
+    offerAsk: "\"You look tired. Shvitz? Makes the night longer. Makes the morning… also longer.\"",
+    offerRows: ["Take a Shvitz", "Just a seltzer", "No thanks"],
+    napkinAsk: (deal, p) => `Mr. Bupkis, a napkin, a pen: "${deal} — sign here, I'll fill in the rest." ${p}`,
+    napkinRisk: (p, fuzzy) => fuzzy ? "(The napkin is… swimming. The numbers won't hold still.)" : `About ${Math.round(p * 100)} in 100 it's any good.`,
+    napkinRows: ["Sign the napkin", "Not now"],
+    signed: "You sign. With a flourish. Possibly with a breadstick.",
+    morning: "The morning after. Bright. Very bright. Somebody left a shoe in the ice bucket.",
+    napkinGood: (deal, back) => `About last night: you own ${deal}. It's… actually good? A cheque for ${back.toLocaleString("en-US")} (Mr. Zeitlin is speechless).`,
+    napkinBad: (deal, back) => `About last night: you own ${deal}. It's worth about ${back.toLocaleString("en-US")}. Mr. Zeitlin has questions. Mostly "why".`,
+    shmooze: ["THE MIDWOOD SHMOOZE: SEEN — a party in the TKA's top suite till 4. A lamp gave an interview.", "THE MIDWOOD SHMOOZE: ROOM 1 AT THE TKA — neighbours report 'a chocolate fountain and a man in a cape'. Management 'is aware'."],
+    billLine: "The party (room service + the damage)",
+};

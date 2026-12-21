@@ -167,6 +167,7 @@ on("run:start", () => drop());
 const G = { emoji: "👮", color: "#37474F" };
 export async function gate() {
     if (ctx.dialogOpen || JS.walking || !api) return;
+    try { if (ctx.highlife && ctx.highlife.apron && await ctx.highlife.apron()) return; } catch (e) { console.warn("[power] apron", e); }   // (ci/highlife: the leasing company's man at the gate)
     const why = api.flyWhy("out", { gate: true });
     if (why === JL.noPassport) { await say("Officer Gluckstern", JL.gateNoPassport, G); return; }
     if (why) { const b = /^Captain Bracha: /.test(why); await say(b ? JET.pilot : "Officer Gluckstern", why, b ? { emoji: "✈️", color: "#1A237E" } : G); return; }
