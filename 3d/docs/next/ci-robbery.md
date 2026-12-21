@@ -302,3 +302,18 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 - 🔦 `rings.js`: `secrets:robbed` → a grudge → the cousin (give back × 1.2 from the hot purse first, run 50 %, the bluff 35 %).
   Rings as PARTNERS (a ring as a fence / a crew) left for later: secrets has no hook for it.
 - Not done on purpose: the gas kiosk (no clerk), a friend as the getaway driver (partners has no driver field), the arcade.
+
+### 8.4 HAND-OVER — part 3 → whoever is next (2026-12-21)
+- L5 is ON MAIN (5a–5c, plan §8.1–8.3); tests green locally: core, platform, whatsnew, robberyrules, robbery, robbery2–4,
+  robbery5a, robbery5b, robbery5c; `runlocal --close` 10 / 11 (the 1 red was a kerb change of mine, reverted and re-run green).
+- After landing (second commit): a street job hides the prompt line (`body.rb-job #slot-bottom .prompt` — her car's GET BACK
+  IN / a parked car's HOTWIRE are written outside foot's spots, so foot's `addQuiet` alone didn't cover them); the ring's
+  cousin is framed (faceTo + talkcam beat); `RB.force.linger` holds a finished street job open for pictures.
+- Pictures still worth a re-shoot (`ROBBERY_PICS=1 SMOKE3D_ONLY=robbery5a,robbery5c`): `robbery-l5a-truck-side` was taken a
+  beat after the job (linger is 10 s now — re-shoot); `robbery-l5c-ring-*` — the cousin stands behind a street tree on Ocean
+  Pkwy: walk her to a clear sidewalk first (the test puts her where the town spawns her). Everything else looked right: no
+  child in any frame.
+- Open for the coordinator: stocks' `rob:job` listener compares `e.place === "pizza"` but places are `<place>@<town>` —
+  ci/stocks' one-line fix (`/^pizza@/`). Not done here (their folder).
+- Not built (no hook / on purpose): the gas kiosk (no clerk), a friend as getaway driver (partners has no driver field), rings
+  as partners (secrets has no hook), Gelt Street's truck route (a seam: a `TRUCK`-like row + its own `roundDay`), the arcade.

@@ -164,7 +164,10 @@ on("title", () => { RB.outside = null; });
 // (a job on the street: no other ✋ over it — a parked car's HOTWIRE, a passer-by's SAY HI; foot's quiet places)
 on("boot", () => { try { if (ctx.foot && ctx.foot.addQuiet) ctx.foot.addQuiet(() => !!RB.job && ctx.state === "footRun"); } catch (e) { /* */ } });
 // (…and the prompt line stays empty while it runs: a pose holds foot's own refresh, a shop's door ahead would name itself)
-hook("hud", () => { if (RB.job && ctx.state === "footRun") { try { H.prompt(""); } catch (e) { /* */ } } });
+//  (other systems write the prompt line too — her car's GET BACK IN, a parked car's HOTWIRE: the line is hidden while a
+//   street job runs, by a class on <body> — nothing of theirs is touched)
+let jobCls = false;
+hook("hud", () => { const on = !!RB.job && ctx.state === "footRun"; if (on !== jobCls && typeof document !== "undefined") { jobCls = on; document.body.classList.toggle("rb-job", on); } });
 
 // ── 🧺 Velvel washes the hot money (a row at his shack — underworld's mechanic.js › velvelRow) ──
 on("boot", () => {
@@ -217,7 +220,7 @@ if (typeof document !== "undefined") {
     st0.textContent = `.rb-pin b{font-size:16px}.rb-ladder{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font:700 12px system-ui,sans-serif}
 .rb-pips{display:flex;gap:4px}.rb-pip{width:16px;height:8px;border-radius:4px;background:rgba(0,0,0,.12)}.rb-pip.on{background:linear-gradient(90deg,#FFB300,#E53935)}
 .rb-pip.me{box-shadow:0 0 0 2px #fff,0 0 0 3px #E53935}.rb-job{font-size:12px;opacity:.8;margin-top:2px}
-.rb-row{margin-top:8px;font-size:13px}.rb-row button{margin-top:4px;padding:6px 10px;border:0;border-radius:10px;background:#BF360C;color:#fff;font:700 13px system-ui,sans-serif}`;
+body.rb-job #slot-bottom .prompt{visibility:hidden}.rb-row{margin-top:8px;font-size:13px}.rb-row button{margin-top:4px;padding:6px 10px;border:0;border-radius:10px;background:#BF360C;color:#fff;font:700 13px system-ui,sans-serif}`;
     document.head.appendChild(st0);
 }
 
