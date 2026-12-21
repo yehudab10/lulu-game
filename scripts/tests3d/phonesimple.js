@@ -75,6 +75,26 @@ module.exports = {
     t.check("looking deletes nothing from the inbox", (await g(`ctx.phone.inbox.msgs.length`)) === kept);
     await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
 
+    // ── the left-overs (coordinator 2026-12-21): Jobs opens ON the shifts · the Map's places start on screen upright ·
+    //    a contact that needs her is first ──
+    const firstRow = sel => L(`(() => { const a = document.getElementById("lpApp"), r = [...a.querySelectorAll(${JSON.stringify(sel)})].find(e => e.offsetParent !== null); if (!r) return null;
+      const ab = a.getBoundingClientRect(), rb = r.getBoundingClientRect(); return { top: Math.round(rb.top - ab.top), bottom: Math.round(rb.bottom - ab.top), view: a.clientHeight, scroll: a.scrollHeight - a.clientHeight }; })()`);
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+      await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+      await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("jobs"), true)`); await t.frames(8);
+      const j = await firstRow(".lp-row:not(.lp-mini)");
+      t.check(`${w}×${h}: 💼 Jobs on foot opens ON a job she can take (no card pushing it down)`, !!j && j.bottom <= j.view + 1 && j.top < 140, JSON.stringify(j));
+      await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("lapmap"), true)`); await t.frames(10);
+      const p = await firstRow(".pin-row");
+      t.check(`${w}×${h}: 🗺️ Map — the first place row is on screen without scrolling`, !!p && p.bottom <= p.view + 1, JSON.stringify(p));
+    }
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+    await L(`import("/3d/js/features/cityhall/tax.js").then(m => { m.addLine("tax", "Property tax (test)", 40); return true; })`);
+    await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("community"), true)`); await t.frames(6);
+    const firstCt = await L(`(() => { const b = document.querySelector("#lpApp .lp-tiles > .lp-row"); return b ? (b.dataset.ct || b.dataset.org || "") : ""; })()`);
+    t.check("📞 a bill owed → City Hall is the FIRST contact", firstCt === "cityhall", firstCt);
+    await g(`(ctx.phone.closePhone(), true)`); await t.frames(4);
+
     // ── TOUCH: real taps ──
     const tap = async sel => { const r = await L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || e.offsetParent === null) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
       if (!r) return false; await t.page.touchscreen.tap(r.x, r.y); await t.frames(6); return true; };

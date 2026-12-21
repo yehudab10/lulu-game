@@ -14,7 +14,7 @@
 // The pot is one robbery's foil pay (PAY.foil), set when it's staged: her OWN catch pays her as it always did; a
 // stranger's catch pays the catcher ⅔ of the pot (all of it if the player whose robbery it was never touched it) and her
 // the other ⅓ only if she helped — never more than the pot, never multiplied by whoever stands around. A stranger's
-// catches pay in full PUB.catchDay a real day (past that each × ½ — ci/limits, data.js › thinOf). Late arrivals read the live claims
+// catches pay in full PUB.catchDay a real day (past that each a little less — ci/limits, data.js › thinOf). Late arrivals read the live claims
 // (ctx.mp.claims()) — the chip + the beacon show where it is. Claims off (the relay's flag, offline, a party) → every
 // call answers null and the robbery is exactly today's.
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -126,7 +126,7 @@ function caughtBy(cur, how) {
         // (the claim as it stands NOW — she may have rammed it a moment ago: her ⅓ is part of the same pot)
         const now = mp().claims().get(cur.k), d = now && now.d && now.d.id === cur.d.id ? now.d : cur.d;
         // (ci/limits: no wall — past PUB.catchDay today a stranger's catch pays × thinOf: the reward fund's thin)
-        const share = split(d.pot || 0, !!d.h).catcher, paid = Math.round(share * thinOf(today(), PUB.catchDay));
+        const share = split(d.pot || 0, !!d.h).catcher, paid = share > 0 ? Math.max(1, Math.round(share * thinOf(today(), PUB.catchDay))) : 0;
         if (share > 0) { FD.n++; saveSoon(); } if (paid > 0) addCoins(paid, "heist:foilPub");
         stat("heistFoils", 1);
         sfx.yay();

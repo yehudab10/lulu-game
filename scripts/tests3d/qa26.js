@@ -105,7 +105,9 @@ module.exports = {
     // ── 💼 Jobs on foot ──
     await openP(t, "jobs");
     const jobs = await L(`(() => { const a = document.getElementById("lpApp"); const first = a.firstElementChild; return { first: first && first.className, txt: first && first.textContent, dead: a.querySelectorAll(".lp-job[disabled]").length, wait: !!a.querySelector(".lp-jobswait") }; })()`);
-    t.check("💼 Jobs on foot: the reason FIRST, one line of what's waiting, no greyed-out rows", /lp-note/.test(jobs.first) && /car/.test(jobs.txt) && !jobs.dead && jobs.wait, JSON.stringify(jobs));
+    // (ci/phone: what she CAN take (the shifts on foot) comes first; the reason the driving jobs are shut is under them)
+    const why = await L(`(document.querySelector("#lpApp .lp-why") || {}).textContent || ""`);
+    t.check("💼 Jobs on foot: the shifts first, the reason + one line of what's waiting under them, no greyed-out rows", !/lp-note/.test(jobs.first || "") && /car/.test(why) && !jobs.dead && jobs.wait, JSON.stringify(jobs) + " " + why);
 
     // ── 🔑 My stuff (ci/phone; it was 💬 Messages): the 🏠 row ──
     await openP(t, "mine");

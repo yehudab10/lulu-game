@@ -14,6 +14,7 @@ import { resume, showPauseMenu } from "../../core/screens.js";
 import { current as roomNow } from "../interiors/engine.js";
 import { hourOf } from "../../core/daytime.js";
 import { HOME_OFF } from "./door.js";
+import { icon } from "../../core/icons.js";
 
 /** The registered apps, by order. */
 export const APPS = [];
@@ -279,7 +280,7 @@ function fold(el, app) {
         const more = document.createElement("button");
         more.className = "btn lp-row lp-more";
         more.dataset.fold = key;
-        more.innerHTML = `<span class="lp-av">⋯</span><span class="lp-tx"><b>Show all · ${rows.length}</b></span>`;
+        more.innerHTML = `<span class="lp-av">${icon("list", { size: 26 })}</span><span class="lp-tx"><b>Show all · ${rows.length}</b></span>`;
         rows[rows.length - 1].after(more);
         more.addEventListener("click", () => {
             PH.unfold.add(key);

@@ -9,6 +9,7 @@
 // which + val:<that fact>, or half:a + half:b → the 📱 note shows the whole code. The dial's clicks do the rest.
 // Nothing holy is a prop or a clue; the families stay likeable — Lulu is a cartoon cat-burglar.
 
+import { slope, thin } from "../earn/data.js";
 export const SAFE = {
     // a door's odds of a safe: 20 % a couple · +4 % a person · ≤ 40 % — with one a block, about one house in three (ci/safefind,
     //  the owner 2026-11-30: "Where are safes? I
@@ -21,8 +22,8 @@ export const SAFE = {
     // (the owner 2026-11-29, "more generous": 4 a day, each again after 3 days, 120–320 — still a score, not a salary)
     cash: { min: 120, max: 320, base: 120, perPerson: 45, jitter: 25 },   // per safe, by how many live there (2 → ~120, 4 → ~210, 6 → ~300)
     // (ci/limits, the owner 2026-12-21: "world limited naturally rather than hard limits" — no day wall any more: see NOTICED)
-    dayCap: 4,                                          // safes a REAL day before the town notices (past it each is half as fat)
-    dayCash: 1000,                                      // safe cash a real day at full weight (past it each coin × e^(−over/NOTICED.tail))
+    dayCap: 4,                                          // safes a REAL day before the town notices (past it each a little thinner)
+    dayCash: 1000,                                      // safe cash a real day at full weight (past it the gentle slope: NOTICED)
     again: 3,                                           // the same safe again after this many REAL days (they restock + change the code)
     tryNoise: 2.8, tryTime: 0.7,                        // a wrong try: a CLUNK this loud (m), and the dial's turn
     lookNoise: 1.2, lookTime: 1.1,                      // a look at the fridge / under the phone
@@ -118,20 +119,22 @@ export const BASH = {
 
 /** 📣 THE TOWN NOTICES (ci/limits, golden rule 14 › No hard limits either — was: 4 safes / 1,000 coins a real day, then
  *  "(Tomorrow.)"). Nothing stops her: the safes stay crackable, but a street that's been hit all day gets careful — the
- *  Shomrim group buzzes, families move the cash to the bank. Past `SAFE.dayCap` safes a day each one holds × `half` (the
- *  5th ½, the 6th ¼…); past `SAFE.dayCash` coins a day each coin is worth e^(−over/tail). A grinder's endless day tends to
- *  dayCash + tail (1,250) — the old wall's order of size; an honest day (≤ 4 safes, ≤ 1,000) is untouched. Said by her
- *  bubble with the Shomrim's reason (`line`). Pure: takeOf(base, n, raw) → { take, raw, thin }. */
-export const NOTICED = { half: 0.5, tail: 250,
+ *  Shomrim group buzzes, families move the cash to the bank. Past `SAFE.dayCap` safes a day each one holds a little less
+ *  (earn's gentle slope: 0.8, 0.64 …), and past `SAFE.dayCash` coins a day each `unit` of cash keeps 0.8 of the last — a
+ *  safe pays the THINNER of the two (never both multiplied: a cliff), never under `floor` of its cash and never nothing
+ *  (golden rule 14 › More never makes less). The floor's coins a played hour stay under an honest hour of work; an honest
+ *  day (≤ 4 safes, ≤ 1,000) is untouched. Said by her bubble with the Shomrim's reason (`line`). Pure: takeOf(base, n, raw). */
+export const NOTICED = { keep: 0.8, unit: 320, floor: 0.02,
     line: ["…lighter than it should be. The Shomrim group's been buzzing ALL day — people took their cash to the bank.",
-        "…half of it's gone. A note: \"moved the rest to the bank — there's a safe-cracker on the streets.\" Rude. Accurate.",
+        "…some of it's gone. A note: \"moved the rest to the bank — there's a safe-cracker on the streets.\" Rude. Accurate.",
         "…thin. The whole block's been hiding money since lunch. Word gets around."] };
-const curve = x => (x <= SAFE.dayCash ? x : SAFE.dayCash + NOTICED.tail * (1 - Math.exp(-(x - SAFE.dayCash) / NOTICED.tail)));
+export const curve = x => slope(x, SAFE.dayCash, NOTICED.unit, NOTICED.keep, NOTICED.floor);
 /** What the n+1-th safe of a real day pays (n opened before it today, `raw` = the day's cash at full weight so far). */
 export function takeOf(base, n, raw) {
-    const fat = Math.round(base * Math.pow(NOTICED.half, Math.max(0, n + 1 - SAFE.dayCap)));
-    const take = Math.max(0, Math.round(curve(raw + fat)) - Math.round(curve(raw)));
-    return { take, raw: raw + fat, thin: take < base };
+    if (!(base > 0)) return { take: 0, raw, thin: false };
+    const byCount = thin(n, SAFE.dayCap, NOTICED.floor, NOTICED.keep), byCash = (curve(raw + base) - curve(raw)) / base;
+    const take = Math.max(1, Math.round(base * Math.min(byCount, byCash)));
+    return { take, raw: raw + base, thin: take < base };
 }
 
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */

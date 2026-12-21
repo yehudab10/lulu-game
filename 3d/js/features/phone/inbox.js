@@ -149,7 +149,7 @@ function personNow(def) {
     const C = ctx.community;
     if (!C || !C.addContact) return;          // (not loaded yet: the boot pass below; no community at all: it shows in My stuff)
     const row = () => { try { return (def.visible && !def.visible()) ? null : def.row(); } catch (e) { return null; } };
-    const ct = { id: "pin_" + def.id, color: "#78909C", when: () => !!row(),
+    const ct = { id: "pin_" + def.id, color: "#78909C", when: () => !!row(), need: () => !!(row() || {}).badge,
         render: el => { try { def.render(el, phoneApi); } catch (e) { console.error(`[phone] person ${def.id}`, e); } } };
     Object.defineProperties(ct, {
         icon: { get: () => (row() || {}).icon || "📞", enumerable: true },
