@@ -40,6 +40,8 @@ module.exports = {
       const O = sim.ops;
       t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–4× earn's best honest hour (250), its rounds ≤ 60 % of the hour`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1000 && O.excellent.workMin <= 15 * 36);
       t.check(`sim: the 10th machine still worth less than the 5th (excellent: per machine-hour ${O.excellent.perMachineHour} → ${O.excellent10.perMachineHour})`, O.excellent10.perMachineHour < O.excellent.perMachineHour && O.excellent10.perCapital < O.excellent.perCapital);
+      const CT = sim.carts;
+      t.check(`sim: the Gelt Street cart is the best played minute in the feature (${CT.excellent.perPlayedMin} a minute of the line vs the machines' ${O.excellent.perWorkMin} a minute of rounds; Midwood ${CT.decent.perPlayedMin})`, CT.excellent.perPlayedMin > O.excellent.perWorkMin && CT.excellent.perPlayedMin > CT.decent.perPlayedMin && CT.lazy.perHour < CT.decent.perHour);
       t.check("sim: rounds too often for the money lose to the stock + the time (no strategy pays without work)", sim.rows.every(r => r.perWorkMin < 25));
     }
 

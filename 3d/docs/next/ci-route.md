@@ -49,7 +49,9 @@ doubled; a van holds 20 cases (`STOCK.van`). Operators (15 played hours; `ROUTE_
 - decent (5 dented, price 4, daily rounds, 45 min/h): 269 / played hour ≈ earn's best honest hour
 - excellent (5 new, a van, Shloimy bought out, price 6–7, a round every 1.5 game days, 30 min/h): 674 (833 over 60 h) ≈ 2.7–3.3× earn's best
 - excellent with 10: 652 (1,090 over 60 h) — 111 a machine-hour against 167 with 5
-- the 900,000 penthouse: ≈ 1,100 played hours of the excellent 5-machine route (≈ 810 with 10), on top of whatever else she does in the other half of each hour.
+- 🌭 the cart (slice 3): lazy (Midwood, serves 55 %, every other lunch) 83/h · decent (Midwood, 78 %) 281/h for 9.5 min · excellent (Gelt Street, 93 %) 651/h for 9.5 min = 70 a played minute (the machines: ~22)
+- the excellent operator with both: ≈ 1,325 a played hour for ~40 min of each (1,496 over 60 h) → the penthouse ≈ 600–680 played hours
+- the 900,000 penthouse (machines alone): ≈ 1,100 played hours of the excellent 5-machine route (≈ 810 with 10), on top of whatever else she does in the other half of each hour.
 
 ## Hand-over (2026-12-21) — what the next builder picks up
 Code map: `data.js` (every number, the SWITCH) · `rules.js` (pure: `settle` / `collect` / `refill` / `whack` / `maybeRaise` /
@@ -86,5 +88,5 @@ sold) → fire him / a warning / call it in (law). Sim: with and without the hel
 ## Status
 - [x] slice 1 — one machine: buy → a spot → stock → collect (+ price, jams, rent rises, stale stock)
 - [x] slice 2 — Big Shloimy (undercut, gum, buy-out), theft (`ctx.route.thieves`) — NOT done: machines INSIDE other features' rooms (they stand by the doors)
-- [ ] slice 3 — cart + permit + lunch line (designed above)
+- [x] slice 3 — cart + permit + lunch line (`cart.js`, test `routecart`). NOT done: Inspector Pinchas's visit after the permit; Velvel's forged permit; the line's people are 4 reused npcMan figures (no per-dish bubble over their heads — the order is in the bottom panel); the helper (slice 4).
 - [ ] slice 4 — the helper (designed above)

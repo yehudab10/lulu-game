@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 function bake(parts) {
     const geos = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), c = new THREE.Color();
     for (const b of parts) {
-        const g = b.cyl ? new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 10) : new THREE.BoxGeometry(b.w, b.h, b.d);
+        const g = b.cyl ? new THREE.CylinderGeometry(b.top != null ? b.top : b.w / 2, b.w / 2, b.h, b.seg || 10) : new THREE.BoxGeometry(b.w, b.h, b.d);
         q.setFromEuler(new THREE.Euler(b.rx || 0, 0, b.rz || 0)); p.set(b.x, b.y, b.z);
         g.applyMatrix4(m.compose(p, q, sc));
         c.set(b.color);
@@ -81,4 +81,34 @@ export function makeMachines(max = 24) {
         for (const m of [body, trim, snacks, head]) { m.geometry.dispose(); m.material.dispose(); m.dispose && m.dispose(); }
     }
     return { group, set, dispose, meshes: { body, trim, snacks, head } };
+}
+
+/** 🌭 Her food cart (one baked mesh, ~1.8 × 2.6 m with its umbrella): a steel box on two wheels, the griddle, the striped
+ *  umbrella, the menu board. Local +z = the side she serves from faces the customers (the street). */
+export function makeCart() {
+    const P = [
+        { w: 1.6, h: 0.85, d: 0.8, x: 0, y: 0.62, z: 0, color: "#CFD8DC" },              // the steel box
+        { w: 1.64, h: 0.06, d: 0.84, x: 0, y: 1.07, z: 0, color: "#90A4AE" },            // the counter top
+        { w: 0.7, h: 0.05, d: 0.5, x: -0.35, y: 1.12, z: 0, color: "#37474F" },          // the griddle
+        { w: 0.18, h: 0.06, d: 0.1, x: -0.5, y: 1.16, z: 0.05, color: "#C62828" },       // dogs on it
+        { w: 0.18, h: 0.06, d: 0.1, x: -0.25, y: 1.16, z: -0.08, color: "#C62828" },
+        { cyl: true, w: 0.16, h: 0.08, x: 0.25, y: 1.15, z: 0, color: "#D4A052" },       // a knish
+        { cyl: true, w: 0.16, h: 0.08, x: 0.48, y: 1.15, z: 0.05, color: "#D4A052" },
+        { w: 1.5, h: 0.3, d: 0.02, x: 0, y: 0.75, z: 0.41, color: "#FFB300" },          // the front panel
+        { w: 1.0, h: 0.12, d: 0.02, x: 0, y: 0.75, z: 0.425, color: "#C62828" },
+        { cyl: true, w: 0.5, h: 0.08, x: 0.55, y: 0.25, z: 0.44, color: "#263238", seg: 14, rx: Math.PI / 2 },   // wheels
+        { cyl: true, w: 0.5, h: 0.08, x: 0.55, y: 0.25, z: -0.44, color: "#263238", seg: 14, rx: Math.PI / 2 },
+        { w: 0.06, h: 0.3, d: 0.06, x: -0.72, y: 0.15, z: 0, color: "#607D8B" },         // the stand leg
+        { w: 0.5, h: 0.04, d: 0.04, x: -1.0, y: 0.95, z: 0, color: "#607D8B" },          // the handle
+        { cyl: true, w: 0.05, h: 1.5, x: 0, y: 1.85, z: -0.2, color: "#ECEFF1" },        // the umbrella pole
+        { cyl: true, w: 2.4, top: 0.05, h: 0.45, x: 0, y: 2.7, z: -0.2, color: "#FFFFFF", seg: 8 },  // the umbrella
+        { cyl: true, w: 2.42, top: 1.0, h: 0.1, x: 0, y: 2.5, z: -0.2, color: "#E53935", seg: 8 },
+        { w: 0.62, h: 0.42, d: 0.03, x: 0.5, y: 1.45, z: -0.38, color: "#3E2723" },     // the menu board
+        { w: 0.5, h: 0.06, d: 0.035, x: 0.5, y: 1.56, z: -0.38, color: "#FFE082" },
+        { w: 0.5, h: 0.06, d: 0.035, x: 0.5, y: 1.45, z: -0.38, color: "#A5D6A7" },
+        { w: 0.5, h: 0.06, d: 0.035, x: 0.5, y: 1.34, z: -0.38, color: "#FFAB91" },
+    ];
+    const mesh = new THREE.Mesh(bake(P), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }));
+    mesh.castShadow = true; mesh.name = "RouteCart";
+    return mesh;
 }

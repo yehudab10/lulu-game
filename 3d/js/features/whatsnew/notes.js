@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "route-cart", date: "2026-12-21", kind: "small", emoji: "🌭", title: "A food cart at lunch",
+        text: "Mottel's brother-in-law is selling his cart. Get a permit at City Hall or meet Malka. Hot dog, knish, falafel: keep the line moving." },
     { id: "route-shloimy", date: "2026-12-21", kind: "small", emoji: "😤", title: "Big Shloimy wants his lobby back",
         text: "Your machine by the hospital has a neighbour: his. He undercuts you. His gum finds your coin slot. Or call his number and buy him out." },
     { id: "route-machines", date: "2026-12-21", kind: "small", emoji: "🥤", title: "A vending machine of your own",

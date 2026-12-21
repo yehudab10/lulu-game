@@ -116,6 +116,9 @@ export const MOTTEL = {
     caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,
     full: "Your trunk's full. It's a car, not a warehouse.",
     loaded: n => `${n} case${n === 1 ? "" : "s"} in your trunk. Don't drive like a meshugene.`,
+    buyCart: n => `A food cart · ${n}`,
+    cartCases: n => `Cart cases (30 portions) · ${n} each`,
+    cartSold: "My brother-in-law's cart. He's also getting out. Get a permit at City Hall — or don't, and meet Malka.",
     tip: "A tip: hospitals never close. Lawyers never stop being thirsty. And never put two machines in one lobby — they fight.",
     bye: ["Go. Make money. Not like me.", "If it jams — whack it. Left side. Lovingly."],
 };
@@ -138,3 +141,40 @@ export const LINES = {
 };
 /** The sim's verdict bars (tests read these): the tenth machine is worth less than the third; neglect decays to nothing. */
 export const SIM = { days: 30, policies: [0.5, 1, 2, 3], busy: 0.6 };      // busy: the most of an hour a player spends on rounds
+
+// ── 🌭 THE FOOD CART (slice 3) ───────────────────────────────────────────────────────────────────────────────────────
+/** The cart (Mottel has one — "my brother-in-law's, he's also getting out"), its stock (portions, from the dock, spoil a
+ *  share a game day), the three dishes (cost = one portion; price at a pitch = price × the pitch's `mult`). */
+export const CART = { price: 900, caseN: 30, caseCost: 60, spoil: 0.12, emoji: "🌭",
+    dishes: [
+        { id: "dog", name: "Hot dog", short: "DOG", color: "#E53935", price: 6 },
+        { id: "knish", name: "Knish", short: "KNISH", color: "#F9A825", price: 5 },
+        { id: "falafel", name: "Falafel", short: "FALAFEL", color: "#43A047", price: 8 },
+    ] };
+/** Pitches: a corner by a town spot (side = metres along the face from its doors). gap = seconds between customers at the
+ *  rush; patience = how long one waits; rent = what the corner's owner takes a lunch (a person: `who`). Gelt Street's lunch
+ *  rush pays most and costs most (and its people are in a hurry). */
+export const PITCH = {
+    midwood: { spot: "market", side: 10, who: "Mr. Pinter", rent: 20, gap: 4.5, patience: 7, mult: 1, name: "Avenue L, by Glatt Mahal" },
+    lakewood: { spot: "cityhall", side: -9, who: "Mayor Kugelman's nephew", rent: 25, gap: 4.5, patience: 7, mult: 1, name: "Minivan Way, by City Hall" },
+    manhattan: { spot: "mhExchange", side: -9, who: "Sal", rent: 120, gap: 3.2, patience: 5, mult: 1.45, name: "Gelt Street, by the Exchange" },
+};
+/** Lunch: the line runs from `from` to `to` on the world's hour (no trade on Shabbos / Yom Tov). */
+export const LUNCH = { from: 11.5, to: 14.5 };
+/** The permit — the official road (City Hall's Permits window): a fee, ready in `days` game days, or pay `rush` more for today.
+ *  The crooked road: trade without one — each lunch a chance Malka the meter maid walks by, growing with every lunch she got
+ *  away with (`risk + step × n`); caught → a `fine` (from her wallet, never below 0) and the cart packs up for the day. */
+export const PERMIT = { fee: 250, days: 3, rush: 150, risk: 0.12, step: 0.08, fine: 180, malka: "Malka (meter maid)",
+    caught: ["No permit? On MY block? That's a hundred and eighty, sweetheart, and you're closed for the day.", "I can smell an unlicensed knish from Avenue J. Pack it up. Here's your ticket."],
+    office: "A food-cart permit: two-fifty, ready in three days. Or — for a hundred and fifty more — I find a stamp today. Don't tell anyone. Everyone knows.",
+    granted: "Stamped, signed, laminated. Frame it. Don't let Malka see you without it." };
+export const CARTLINES = {
+    set: "🌭 SET UP THE CART", run: "🌭 RUN THE LUNCH LINE",
+    notLunch: "Lunch is at noon. Nobody wants a knish at this hour. Okay, somebody. Not enough somebodies.",
+    holy: "Not today — the cart's closed for Shabbos / Yom Tov.",
+    noStock: "No portions in the car. Mottel sells cart cases at Glatt Mahal's dock.",
+    wrong: ["I said KNISH.", "That's not falafel. That's a hot dog wearing a disguise.", "What is this?"],
+    gone: ["Forget it. I'll eat at my desk.", "Too slow! I have a meeting!", "My lunch hour is an hour, not a career."],
+    happy: ["Perfect!", "Mmm!", "Keep the change. There's no change. Fine."],
+    done: n => `Lunch is over. ${n} served.`,
+};

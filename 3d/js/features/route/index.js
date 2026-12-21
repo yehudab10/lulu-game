@@ -13,7 +13,7 @@
 //  whack a jam, the price, take it away. 📱 💬 Messages › 🥤 My route: the ledger (read-only: the work is in the world).
 //  Golden rule 5: coins come only from NPC customers buying her stock (addCoins "route"); no caps (rule 14) — see rules.js.
 //  Solo save only (friends don't see her machines in this pass). Nothing in Dina's mode.
-//  ctx.route = { on, S, settleAll(), thieves: { targets(), rob(id) }, debug }. Events route:buy / place / collect / refill /
+//  ctx.route = { on, S, settleAll(), thieves: { targets(), rob(id) }, cart, debug }. cart.js = 🌭 the food cart (slice 3). Events route:buy / place / collect / refill /
 //  jam / raise / rob. Stats routeMachines, routeCollects, routeCoins.
 // ────────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, emit, css } from "../../core/ctx.js";
@@ -25,6 +25,8 @@ import { spawnPerson } from "../../core/people.js";
 import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY } from "./data.js";
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
+import { cartInit, mottelOps, mottelDo, cartDebug } from "./cart.js";
+import { CART } from "./data.js";
 
 export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledger: [] });
 if (!Array.isArray(S.machines)) S.machines = [];
@@ -197,9 +199,15 @@ export async function talkMottel() {
         S.metMottel = true;
         for (let k = 0; k < 8; k++) {
             const room = STOCK.trunk * STOCK.case - S.car;
-            const ops = [MOTTEL.buyDented(MACHINES.dented.price), MOTTEL.buyFresh(MACHINES.fresh.price), MOTTEL.cases(0, STOCK.caseCost), "A tip?", "Not now"];
+            const cops = mottelOps();
+            const ops = [MOTTEL.buyDented(MACHINES.dented.price), MOTTEL.buyFresh(MACHINES.fresh.price), MOTTEL.cases(0, STOCK.caseCost), "A tip?", "Not now", ...cops.map(o => o.label)];
             const i = await choose(MOTTEL.name, k ? "Anything else?" : first ? MOTTEL.hello[0] : MOTTEL.hello[1], ops, MO);
             if (i < 0 || i === 4) break;
+            if (i >= 5) {
+                const r = mottelDo(cops[i - 5].act);
+                await say(MOTTEL.name, r === "poor" ? MOTTEL.poor : r === "cart" ? MOTTEL.cartSold : MOTTEL.loaded(1), MO);
+                continue;
+            }
             if (i === 0 || i === 1) {
                 const kind = i === 0 ? "dented" : "fresh", price = MACHINES[kind].price;
                 if (!wallet.spend(price)) { await say(MOTTEL.name, MOTTEL.poor, MO); continue; }
@@ -377,6 +385,7 @@ export function renderPin(el) {
         const P = SPOTS[spotOf(m.spot)], st = stateOf(m), pct = Math.round(100 * Math.max(0, m.stock) / m.hold);
         h += `<div class="rt-row"><span>${P.emoji}</span><span class="nm">${esc(P.name)}<small>${esc(TOWN_NAME[townOf(m.spot)] || "")} · ${m.off ? "unplugged" : m.jam ? "jammed" : m.stock <= 0 ? "empty" : `${m.stock} left`} · ${m.price} each</small></span><span class="rt-bar ${st}"><i style="width:${pct}%"></i></span><span class="rt-coin">${fmt(m.box)}</span></div>`;
     }
+    if (S.cart && S.cart.owned) h += `<div class="rt-row"><span>${CART.emoji}</span><span class="nm">My food cart<small>${S.cart.portions} portions · ${Object.keys(S.cart.permit || {}).length ? "permit: " + Object.keys(S.cart.permit).map(t => TOWN_NAME[t] || t).join(", ") : "no permit"} · lunch is at noon</small></span></div>`;
     h += `<span class="rt-fine">📦 ${S.car} in your car${S.loose.length ? ` · 🚚 ${S.loose.length} on Mottel's truck` : ""} · coins wait in each box till you collect</span></div>`;
     if (S.ledger.length) { h += `<div class="rt-box"><h4>📒 Ledger</h4>`; for (const l of S.ledger.slice(0, 8)) h += `<div class="rt-fine">${esc(l.text)}</div>`; h += `</div>`; }
     el.innerHTML = h + `</div>`;
@@ -388,8 +397,11 @@ function addPin() {
         render: renderPin });
 }
 
+cartInit({ S, live, herPos, herSay, log, now, ENV });
+
 ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
+    cart: cartDebug,
     debug: { W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };

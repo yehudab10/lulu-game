@@ -4,7 +4,7 @@
 // refill) → the next town. The machines sell on the clock by the hour (features/route/rules.js › settle, the game's own code).
 // Prints coins per played hour, per minute of her rounds, and per coin of capital; and a NEGLECTED route (filled once, never
 // visited) — it may only ever pay what its first stock sells for (golden rule 5: nothing pays without her stock + her rounds).
-import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY } from "../3d/js/features/route/data.js";
+import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY, CART, PITCH, LUNCH, PERMIT } from "../3d/js/features/route/data.js";
 import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay } from "../3d/js/features/route/rules.js";
 
 /** What the rest of the game pays, read from its data files (2026-12-21) — the route is read against these. */
@@ -87,6 +87,15 @@ function run(N, R, { neglect = false, kind = "dented", buyout = false, price = P
         rent: ms.map(o => o.m.rent), spots: place.map(p => `${p.town}:${p.id}`) };
 }
 
+/** 🌭 The cart: one lunch line a game day (2 a played hour) at a pitch; `skill` = the share of the line she serves right in time. */
+function cart(town, skill, lunchesPerHour = 2) {
+    const P = PITCH[town], secs = (LUNCH.to - LUNCH.from) * HOUR_MS / 1000, came = secs / P.gap, served = came * skill;
+    const avg = CART.dishes.reduce((a, d) => a + d.price, 0) / CART.dishes.length * P.mult, cost = CART.caseCost / CART.caseN;
+    const perLunch = served * (avg - cost) - P.rent - (town === "manhattan" ? 16 : 0);
+    const minutes = secs / 60 + 1;                                       // the line + setting up
+    const permit = (PERMIT.fee + 0) / (DAYS * 0.5);                      // the permit, over these played hours
+    return { town, skill, perLunch: Math.round(perLunch), perPlayedMin: +(perLunch / minutes).toFixed(1), perHour: Math.round(perLunch * lunchesPerHour - permit), minPerHour: +(minutes * lunchesPerHour).toFixed(1) };
+}
 export function simAll() {
     const rows = [];
     for (const N of [1, 3, 10]) for (const R of SIM.policies) rows.push(run(N, R));
@@ -102,7 +111,9 @@ export function simAll() {
         excellent: Object.assign(bestPrice(5, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent: 5 new machines, a van, Shloimy bought out, the best price + rhythm" }),
         excellent10: Object.assign(bestPrice(10, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent with 10: the same, twice the machines" }),
     };
-    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout, ops, bench: BENCH };
+    const carts = { lazy: cart("midwood", 0.55, 1), decent: cart("midwood", 0.78), excellent: cart("manhattan", 0.93) };
+    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout, ops, bench: BENCH, carts,
+        all: { perHour: ops.excellent.perHour + carts.excellent.perHour, minPerHour: Math.round(ops.excellent.workMin / PLAYED_H + carts.excellent.minPerHour) } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -115,6 +126,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const r of R.buyout) console.log(`bought Shloimy out (${r.N} machines, every ${r.R} d): net ${r.net} · ${r.perHour}/h · per coin of capital ${r.perCapital}`);
     console.log("— against the rest of the game —"); for (const k of Object.keys(R.bench)) console.log("  " + R.bench[k]);
     for (const k of Object.keys(R.ops)) { const r = R.ops[k]; console.log(`  ${r.who}: ${r.perHour}/played h · ${Math.round(r.workMin / PLAYED_H)} min/h of rounds · price ${r.price} · a round every ${r.R} d · per coin of capital ${r.perCapital}${k.startsWith("excellent") ? ` · the 900,000 penthouse ≈ ${Math.round(900000 / Math.max(1, r.perHour))} played hours` : ""}`); }
+    for (const k of Object.keys(R.carts)) { const c = R.carts[k]; console.log(`  🌭 ${k} cart (${c.town}, serves ${Math.round(c.skill * 100)} %): ${c.perLunch} a lunch · ${c.perPlayedMin} a played minute of the line · ${c.perHour}/played h for ${c.minPerHour} min of it`); }
+    console.log(`  the excellent operator, machines + the Gelt Street cart: ${R.all.perHour}/played h for ~${R.all.minPerHour} min of each hour · the 900,000 penthouse ≈ ${Math.round(900000 / R.all.perHour)} played hours`);
     console.log("neglected (filled once, never visited, collected on day 30):");
     for (const r of R.neglect) console.log(`${String(r.N).padStart(4)}  net ${r.net}  (sold ${r.sold})`);
     console.log("spots (best 10):", R.best[10].spots.join(", "));
