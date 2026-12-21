@@ -17,7 +17,7 @@ export const GROUND = {
     dark: 1.0,           // how dark the deepest corner gets (share of its light taken)
     rise: 0.7,           // m: how far up a wall / a leg the darkness climbs (it falls off as e^-y/rise)
     white: 0.42,         // how much a pure white surface is taken down (0 for anything darker than mid)
-    colour: 1.45,        // the surfaces' own colour, a little fuller (what the even light bleached: wood, tiles, rugs; white stays white)
+    colour: 1.25,        // the surfaces' own colour, a little fuller (what the even light bleached: wood, tiles, rugs; white stays white)
     low: 1.05,           // m: only what's lower than this covers the floor
     max: 90000,          // triangles read at most (a room has 13–60k)
 };
