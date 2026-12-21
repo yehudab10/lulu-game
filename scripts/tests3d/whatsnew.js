@@ -149,7 +149,8 @@ module.exports = {
     await t.tap(0); await t.frames(4);
     t.check("…✋ Got it: the chip is gone", !(await chip()));
     // a note added LATER the same day (below today's others in the file): seen is by id, so it's never skipped
-    const late = vis.filter(n => n.kind !== "secret" && n.date === vis[0].date).slice(-1)[0];
+    // (…one the card can hold: a busy day can have more notes than the card's HIST.max = 60 — 2026-12-21 had 61)
+    const late = vis.slice(0, 60).filter(n => n.kind !== "secret" && n.date === vis[0].date).slice(-1)[0];
     await setSave(`m.save3d.f.whatsnew = { played: true, ids: ${JSON.stringify(vis.filter(n => n !== late).map(n => n.id))} }`);
     await reboot(); await t.frames(10);
     t.check("a note added later the same day: the chip", !!(await chip()), late.id);
