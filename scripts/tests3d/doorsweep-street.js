@@ -26,10 +26,16 @@ module.exports = {
     };
     const s0 = await g(`ctx.car.s`);
     for (const kind of ["bar", "school", "hospital", "police", "beach"]) {
-      const n = await g(`ctx.foot.debug.nextDoorAt(${s0}, "${kind}")`);
-      if (!n) { miss.push(`${kind}: no such door on this road`); continue; }
-      if (!await place(n.s - 12, n.side * 4)) return;
-      if (!await S.waitFor(t, `ctx.foot.debug.allDoors().some(d => d.id === "${kind}" && Math.abs(d.s - ${n.s}) < 40)`, 1500)) { miss.push(`${kind}: its block wasn't built`); continue; }
+      // (a block the road has no room for is only dropped when its chunk is built — b.ok in foot/street.js —: then the next one)
+      let n = null, up = false;
+      for (let k = 0, from = s0; k < 4 && !up; k++) {
+        n = await g(`ctx.foot.debug.nextDoorAt(${from}, "${kind}")`);
+        if (!n) break;
+        if (!await place(n.s - 12, n.side * 4)) return;
+        up = await S.waitFor(t, `ctx.foot.debug.allDoors().some(d => d.id === "${kind}" && Math.abs(d.s - ${n.s}) < 40)`, 300);
+        if (!up) { console.log(`  · ${kind} at ${Math.round(n.s)}: no building stands there`); from = n.s + 1; }
+      }
+      if (!up) { miss.push(`${kind}: ${n ? "no block of it was built" : "no such door on this road"}`); continue; }
       const d = await g(`(() => { const d = ctx.foot.debug.allDoors().find(d => d.id === "${kind}" && Math.abs(d.s - ${n.s}) < 40), p = ctx.world.road.point(d.s, d.side * (Math.abs(d.d) - 0.6), {}); return { x: d.x, z: d.z, px: p.x, pz: p.z }; })()`);
       await S.standAt(t, d.px, d.pz, d.x - d.px, d.z - d.pz, 12);
       const lab = await g(`((ctx.foot.debug.interactables() || {}).label || "")`);
