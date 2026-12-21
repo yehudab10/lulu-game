@@ -144,7 +144,10 @@ function land(id, town, opts = {}) {
 export function startAtFor(rec) {
     const T = ctx.town, base = { town: rec.town, key: rec.id, label: rec.address, door: { x: rec.ap.x, z: rec.ap.z }, face: Math.atan2(-rec.nx, -rec.nz) };   // (facing her door — see land())
     try {
-        const e = (T.exits || []).find(x => x.id === rec.town), P = e && T.placeOf ? T.placeOf(rec.town, e.s) : null;
+        // (the FIRST lap's exit, as world/depart.js warps to — never "the first row of T.exits": that list also holds the
+        //  laps planned behind her (a lap-0 copy at s < 0) once something looked back, and the door then landed a lap off)
+        const s1 = T.exitOf ? T.exitOf(rec.town, 0) : ((T.exits || []).find(x => x.id === rec.town) || {}).s;
+        const P = s1 != null && T.placeOf ? T.placeOf(rec.town, s1) : null;
         if (!P || !T.plan) return base;
         const a = T.plan.local(rec.ap.x, rec.ap.z, {}), b = T.plan.local(rec.ap.x + rec.nx, rec.ap.z + rec.nz, {});
         const co = Math.cos(P.rot), si = Math.sin(P.rot), w = (lx, lz) => ({ x: P.x + lx * co + lz * si, z: P.z - lx * si + lz * co });
