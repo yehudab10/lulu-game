@@ -87,7 +87,9 @@ on("interior:enter", e => {
     if (!at || !at.jobs.some(k => SWITCH[k])) return;
     if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
     const S = at.S;
-    try { buildDesk(rt, S); } catch (err) { console.error("[finance] desk", err); }
+    const SIGN = { regulator: { title: "INVESTIGATIONS", sub: "Inspector Gittel · the filing window", color: "#8E1B1B" }, fundFloor: { title: "THE FUND'S DESK", sub: "Chutzpah Capital · Mr. Kessler", color: "#3E2723" } }[at.key]
+        || { title: "INVESTMENT DESK", sub: `${at.host.name} · jobs on Gelt Street`, color: "#1B5E20" };
+    try { buildDesk(rt, S, { sign: SIGN }); } catch (err) { console.error("[finance] desk", err); }
     rt.data.finS = S; rt.data.finAt = at;
     if (open()) placeHost(rt, S, at.host);
     rt.hot({ id: "finDesk", x: S.her.x - 0.3, z: S.her.z - 0.5, r: 1.3, label: at.key === "regulator" ? "🕵️ The investigator's desk" : at.key === "fundFloor" ? "🏦 The fund's desk" : L.desk, action: r => desk(r) });
@@ -96,7 +98,9 @@ on("interior:enter", e => {
 async function placeHost(rt, S, H0) {
     try { await ensureModels([H0.model || "npcMan"]); } catch (e) { /* */ }
     if (rt.disposed || rt.byId.finHost) return;
-    const rec = rt.person("finHost", H0.model || "npcMan", { x: S.host.x, z: S.host.z, ry: S.host.ry }, { name: H0.name, colors: H0.colors, collide: false, faceLulu: true });
+    // (he faces the room — the door she comes in by — not the wall)
+    const fry = S.door ? Math.atan2(S.door.x - S.host.x, S.door.z - S.host.z) : S.host.ry;
+    const rec = rt.person("finHost", H0.model || "npcMan", { x: S.host.x, z: S.host.z, ry: fry }, { name: H0.name, colors: H0.colors, collide: false, faceLulu: true });
     rec.pose = {};
 }
 const hostO = rt => { const H0 = (rt.data.finAt && rt.data.finAt.host) || HOSTS.feivish; return { person: rt.byId.finHost || null, emoji: "📈", color: "#1B5E20", name: H0.name }; };
