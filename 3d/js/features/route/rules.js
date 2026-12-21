@@ -1,7 +1,7 @@
 // features/route/rules.js — 🥤 the route's arithmetic, PURE (no page, no ctx): the game (index.js) and the Node sim
 // (scripts/route-sim.mjs) both run THIS. A machine sells on the shared world clock, by the hour and the weekday, only what is
 // in it; `settle` walks the game hours from the last time it was looked at to now — nothing ticks in the background.
-import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW, THEFT, SHLOIMY } from "./data.js";
+import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW, THEFT, SHLOIMY, TRUNK, LOBBY, TIME, HELPER, CART, LUNCH } from "./data.js";
 
 /** A small seeded hash → 0..1 (the same machine, the same sale → the same jam: friends' screens and reloads agree). */
 export function h01(s) {
@@ -138,4 +138,102 @@ export const unplugged = m => !!(m.rent && m.rent.flat && m.owed > m.rent.flat *
 export function holyGuess(ms) {
     const d = new Date(ms), wd = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
     return (wd === 5 && h >= 17) || (wd === 6 && h < 20);
+}
+
+/** 🏪 A lobby with n machines draws its people × lobbyMult(n) (more choice → a few more sales; data.js › LOBBY) — rises, never falls. */
+export function lobbyMult(n) { let m = n > 0 ? 1 : 0, step = LOBBY.choice; for (let i = 1; i < n; i++) { m += step; step *= LOBBY.keep; } return m; }
+/** One machine's share of its lobby's people when n machines stand there. */
+export const lobbyShare = n => n > 1 ? lobbyMult(n) / n : 1;
+/** Cases the car with this key holds (data.js › TRUNK; an unknown car → STOCK.trunk). */
+export const trunkOf = key => (key && TRUNK.by[key] != null) ? TRUNK.by[key] : STOCK.trunk;
+/** Her minutes for one round: the dock (+ another trip for every extra trunkful), each town's drive, and each stop — the first in
+ *  a town full time, the next ones less (she's parked, she's loaded: data.js › TIME.cluster, never under TIME.floor), a second
+ *  machine in the same lobby TIME.sameLobby. stops: [{ town, spot }] in the order she drives them; far: { town: minutes }. */
+export function roundMin(stops, trips, far = {}) {
+    let t = TIME.dock + TIME.perDockTrip * Math.max(0, trips - 1);
+    const inTown = new Map(), lobby = new Set();
+    for (const s of stops) {
+        const k = inTown.get(s.town) || 0, key = `${s.town}:${s.spot}`;
+        if (!k && far[s.town]) t += TIME.perTown + far[s.town];
+        t += lobby.has(key) ? TIME.sameLobby : Math.max(TIME.floor, TIME.perMachine * Math.pow(TIME.cluster, k));
+        inTown.set(s.town, k + 1); lobby.add(key);
+    }
+    return t;
+}
+
+// ── 🧑‍🔧 the helper (slice 4) ──
+/** A new helper (hers, in the save): a seeded name + honesty; jobs: rounds always, the cart at `cart` (a town) or null. */
+export function helper(seed, at, cart = null) {
+    const name = HELPER.names[Math.floor(h01(`${seed}:name`) * HELPER.names.length)];
+    const [lo, hi] = HELPER.honest, honesty = lo + (hi - lo) * h01(`${seed}:honest`);
+    return { id: `h${seed}`, name, honesty, at, checked: at, till: 0, gross: 0, skimSince: 0, skimmed: 0, unpaid: 0, stock: 0, cart, quit: false, days: 0 };
+}
+/** His wage a game day: what he handles. */
+export const wageOf = (H, n) => HELPER.base + HELPER.perMachine * n + (H.cart ? HELPER.cart : 0);
+/** What the cart takes at a lunch run by someone who serves `skill` of the line (the pitch's people, its prices, its rent). */
+export function lunchTake(P, skill) {
+    const came = (LUNCH.to - LUNCH.from) * HOUR_MS / 1000 / P.gap, served = came * skill;
+    const avg = CART.dishes.reduce((a, d) => a + d.price, 0) / CART.dishes.length * P.mult;
+    return { gross: served * avg, cost: served * CART.caseCost / CART.caseN, rent: P.rent, served };
+}
+/** How slack he is after `d` game days nobody checked: the share of machines he still visits, the share of the take he skims. */
+export const diligence = d => Math.max(HELPER.floor, 1 - HELPER.slack * d);
+export const skimShare = (H, d) => Math.min(HELPER.skim.max, (HELPER.skim.base + HELPER.skim.grow * d) * (1 - H.honesty));
+/**
+ * Walk the helper from H.at to `to`: each game day at HELPER.hour (not on Shabbos / Yom Tov) he settles the machines, does his
+ * round (collect → the till, whack, refill from cases he buys at the dock out of the till) on the machines he bothers with,
+ * runs the lunch line if he has the cart, skims, and takes his wage. ms: [{ m, spotId, share }]; P: the cart's pitch (or null).
+ * Mutates H + the machines; → { gross, skim, wage, cases, rounds, lunches, robbed, jams, quit }. Pure (seeded), bounded.
+ */
+export function helperWalk(H, ms, to, env, P = null) {
+    const out = { gross: 0, skim: 0, wage: 0, cases: 0, rounds: 0, lunches: 0, robbed: 0, jams: 0, quit: false };
+    if (!H || H.quit) return out;
+    const DAY = HOUR_MS * 24, off = HELPER.hour * HOUR_MS;
+    for (let k = Math.floor((H.at - off) / DAY) + 1, n = 0; n < 120; k++, n++) {
+        const t = k * DAY + off;
+        if (t > to) break;
+        if (t <= H.at) continue;
+        for (const o of ms) { const r = settle(o.m, o.spotId, t, env, o.share); out.robbed += r.robbed; }
+        H.at = t; H.days++;
+        if (env.holyAt(t)) continue;
+        const d = (t - H.checked) / DAY, dil = diligence(d), sk = skimShare(H, d);
+        let take = 0;
+        ms.forEach((o, i) => {
+            const m = o.m;
+            if (!m.spot || m.off || h01(`${H.id}:go:${k}:${i}`) >= dil) return;
+            const c = collect(m); take += c.take;
+            for (let j = 0; m.jam && j < 3; j++) whack(m, j);
+            const need = m.hold - m.stock;
+            if (need > 0) {
+                if (H.stock < need) { const cs = Math.ceil((need - H.stock) / STOCK.case); H.stock += cs * STOCK.case; H.till -= cs * STOCK.caseCost; out.cases += cs; }
+                H.stock -= refill(m, H.stock).used;
+            }
+            maybeRaise(m, o.spotId, t);
+        });
+        out.rounds++;
+        if (P && H.cart) {
+            const L = lunchTake(P, HELPER.cartSkill * dil);
+            take += L.gross - L.rent; H.till -= L.cost; out.lunches++;
+        }
+        const skim = Math.max(0, take * sk), cut = Math.max(0, take * HELPER.cut);
+        take -= skim + cut; out.wage += cut; H.skimSince += skim; H.skimmed += skim; out.skim += skim;
+        H.gross += take + skim; out.gross += take + skim;
+        H.till += take;
+        const w = wageOf(H, ms.length); out.wage += w;
+        if (H.till >= w) { H.till -= w; H.unpaid = 0; } else { H.unpaid += w - Math.max(0, H.till); H.till = Math.min(H.till, 0); }
+        if (H.unpaid > wageOf(H, ms.length) * HELPER.quitDays) { H.quit = true; out.quit = true; break; }
+        if (d > HELPER.vanish.after && H.till > 0 && h01(`${H.id}:vanish:${k}`) < HELPER.vanish.perDay * (d - HELPER.vanish.after)) {
+            out.vanished = Math.round(H.till); H.skimmed += H.till; H.vanished = Math.max(1, Math.round(H.till)); H.till = 0; H.quit = true; out.quit = true; break;
+        }
+    }
+    return out;
+}
+/** She turns up: the till is hers (never below 0 — what he's short is his problem), and the books may give him away. → { till, caught } */
+export function turnUp(H, now) {
+    const till = Math.max(0, Math.round(H.till)), ratio = H.gross > 0 ? H.skimSince / Math.max(1, H.gross) : 0;
+    const caught = H.skimSince >= 1 && h01(`${H.id}:catch:${Math.floor(now / HOUR_MS)}`) < HELPER.catch.base + HELPER.catch.per * ratio;
+    const short = Math.round(H.skimSince);
+    H.till = 0; H.gross = 0; H.checked = now;
+    if (!caught) H.skimSince = 0;
+    return { till, caught, short };
 }

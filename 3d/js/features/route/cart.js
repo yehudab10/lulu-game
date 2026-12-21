@@ -120,6 +120,7 @@ const holyNow = () => { try { if (A.ENV.force.holy != null) return !!A.ENV.force
 /** ✋ at the cart: the line (at lunch, with portions), else she says why not. */
 export async function startLine() {
     if (L.on || ctx.dialogOpen) return false;
+    if (A.turnUp && A.S.helper) { await A.turnUp(); if (L.on || ctx.dialogOpen) return false; }      // 🧑‍🔧 turning up at lunch: his till + his books
     const c = C(), t = townId(), pp = pitchPos();
     if (!pp || !c.owned) return false;
     if (holyNow()) { A.herSay(CARTLINES.holy, 3); return false; }

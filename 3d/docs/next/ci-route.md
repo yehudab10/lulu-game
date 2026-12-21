@@ -20,8 +20,8 @@ Never a faucet (golden rule 5): coins come only from NPC customers buying HER st
 
 ## The world limits it (no counters)
 Every spot has only so many thirsty people by the hour; a second machine in the same building splits them; restocking takes her
-time and her car's space; rent rises with sales; stale stock, jams and theft. No cap on how many she owns — the sim shows the
-tenth machine is a worse deal than the third.
+time and her car's space; rent rises with sales; stale stock, jams and theft. No cap on how many she owns — and (rule 14 ›
+More never makes less) every machine more makes her more in total, a little less than the one before.
 
 ## Lines
 Cartoon; snacks and drinks only (no alcohol, no cigarettes, nothing 18+); nothing holy is a product or a gag; the yeshiva's
@@ -52,6 +52,27 @@ doubled; a van holds 20 cases (`STOCK.van`). Operators (15 played hours; `ROUTE_
 - 🌭 the cart (slice 3): lazy (Midwood, serves 55 %, every other lunch) 83/h · decent (Midwood, 78 %) 281/h for 9.5 min · excellent (Gelt Street, 93 %) 651/h for 9.5 min = 70 a played minute (the machines: ~22)
 - the excellent operator with both: ≈ 1,325 a played hour for ~40 min of each (1,496 over 60 h) → the penthouse ≈ 600–680 played hours
 - the 900,000 penthouse (machines alone): ≈ 1,100 played hours of the excellent 5-machine route (≈ 810 with 10), on top of whatever else she does in the other half of each hour.
+
+### More never makes less (2026-12-21, second session — golden rule 14, the owner: "punishing a player for owning more machines")
+The old falling total (10 machines 652 vs 5 674) came from (a) the sim re-picking a slower rhythm for EVERY machine once her
+hour filled up, (b) the buy-out of Big Shloimy taken out of the 15-hour net (while the machines were capital), (c) worse spots
+added blindly, (d) "a second machine splits the lobby" — a lobby total that never rose. The MECHANISMS now: a second machine in
+a lobby ADDS sales (`LOBBY`: × 1 + 0.35 + 0.28…); a round's next stop in the same town takes less (`TIME.cluster` 0.88, floor
+1.1 min, same lobby 0.8); a round skips a machine that still holds most of its stock (`TIME.need`; 📱 shows each); the trunk is
+the car she drives (`TRUNK` — the old 20-case "van" was sim-only: it is now Tushla's Kugeltruck, 24,000, a car she can buy;
+the Ocean Blue wagon takes 12; at 5 machines the truck and the wagon pay the same — visit-on-need makes dock trips cheap);
+buy-outs are capital like the machines. The 1…12 table runs the SAME operator (her price, her rhythm, her car), each next
+machine where the sim says it adds the most, 60 game days × 4 seeded runs (`SIM.tableDays`, `SIM.seeds`):
+- decent (dented, price 4, daily, pink car): 84 172 262 348 432 515 598 676 748 814 885 937 a played hour (rounds 11 → 56 min/h)
+- excellent (new, Shloimy out, price 7, every 1.5 d, Kugeltruck): 222 446 634 799 975 1099 1222 1336 1458 1571 1671 1765 (7 → 57 min/h)
+- with the helper (she turns up every 2 game days, ~6–7 min/h): decent 7 34 69 107 146 186 232 270 298 327 355 374 · excellent
+  108 259 429 556 680 772 865 951 1034 1130 1194 1253
+- every total higher (per played hour AND per game day); steps keep 92–96 % of the last on average, lowest 70 % (the 6th
+  excellent machine: the hospitals are used up). Test `route` asserts total(n+1) > total(n), each step ≥ 65 % of the last and
+  ≥ 85 % on average (helper: ≥ 60 %), and a per-machine average that only falls slowly.
+- left ENTIRELY to the helper: the till is empty by week 2 (he leaves town with it or quits unpaid).
+- penthouse (900,000 + the capital paid back): the excellent 5 + the cart herself ≈ 577 played hours (1,626/h for ~38 min);
+  the excellent 12 + the cart run by the helper ≈ 656 h (1,456/h for ~7 of her minutes).
 
 ## Hand-over (2026-12-21) — what the next builder picks up
 Code map: `data.js` (every number, the SWITCH) · `rules.js` (pure: `settle` / `collect` / `refill` / `whack` / `maybeRaise` /
@@ -89,4 +110,9 @@ sold) → fire him / a warning / call it in (law). Sim: with and without the hel
 - [x] slice 1 — one machine: buy → a spot → stock → collect (+ price, jams, rent rises, stale stock)
 - [x] slice 2 — Big Shloimy (undercut, gum, buy-out), theft (`ctx.route.thieves`) — NOT done: machines INSIDE other features' rooms (they stand by the doors)
 - [x] slice 3 — cart + permit + lunch line (`cart.js`, test `routecart`). NOT done: Inspector Pinchas's visit after the permit; Velvel's forged permit; the line's people are 4 reused npcMan figures (no per-dish bubble over their heads — the order is in the bottom panel); the helper (slice 4).
-- [ ] slice 4 — the helper (designed above)
+- [x] slice 4 — the helper (`rules.js › helper / helperWalk / turnUp / wageOf / lunchTake`, `index.js › helperWork / turnUp /
+  hireHelper`; Mottel's HIRE A HELPER / Let him go; turning up at a machine, the cart or the dock; test `route`)
+- [x] rule 14 › More never makes less + the trunk from her car (above)
+- [ ] next: Inspector Pinchas's visit after the permit + Velvel's forged permit; machines INSIDE the rooms; per-dish bubbles
+  over the lunch line; the sideways lunch camera (the dish panel hides Lulu); the helper as a person standing at a machine at
+  his round's hour (today he is a ledger line + the 📱 row + a dialog speaker)
