@@ -29,7 +29,14 @@ const rows = () => {
 export const mineIds = () => rows().map(([p]) => p.id).concat(houseNote() ? ["house"] : []);
 
 // (openPhone("messages", { pin: <a thing she owns> }) — the old way in — opens it here)
-PH.route = (app, pin) => { const p = pinById(pin); return app === "messages" && p && (p.kind === "owned" || p.kind === "tool") ? "mine" : app; };
+// (a person — 🤝 Who knows you — opens as their contact in 📞 Contacts)
+PH.route = (app, pin) => {
+    const p = pinById(pin);
+    if (app !== "messages" || !p) return null;
+    if (p.kind === "owned" || p.kind === "tool") return { app: "mine" };
+    if (p.kind === "person" && ctx.community && ctx.community.addContact) return { app: "community", arg: { org: "ct:pin_" + p.id } };
+    return null;
+};
 
 addApp({
     id: "mine", icon: "🔑", name: "My stuff", order: 21, color: "#5C6BC0", color2: "#283593",

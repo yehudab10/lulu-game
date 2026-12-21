@@ -245,7 +245,7 @@ function fitHome(el) {
 /** Open an app on the phone (a hand-off app closes the phone first). */
 export function openApp(id, arg = null) {
     // (ci/phone: a row that moved out of 💬 Messages — openPhone("messages", { pin }) — opens where it lives now)
-    if (arg && arg.pin && PH.route) { const to = PH.route(id, arg.pin); if (to && to !== id) id = to; }
+    if (arg && arg.pin && PH.route) { const to = PH.route(id, arg.pin); if (to && to.app && to.app !== id) { id = to.app; arg = to.arg || arg; } }
     const app = APPS.find(a => a.id === id && shown(a));
     if (!app || !PH.open) return false;
     if (app.open && !app.render) { handOff(app, arg); return true; }
