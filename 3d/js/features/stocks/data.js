@@ -25,7 +25,10 @@ export const LIST = [
       what: "Owns a little of everything. Nobody's sure what. Including them." },
     { t: "ASFALT", co: "paving", name: "Feldstein Paving & Sons", short: "Feldstein Paving", mark: "🚧", color: "#F57C00", sector: "builders", p0: 17, beta: 1.0, vol: 0.26,
       what: "Every pothole in Midwood is a business plan." },
-    { t: "KUMQAT", co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.30,
+    { t: "KUMQAT", co: "kumquat", name: "Kumquat", short: "Kumquat", mark: "🍊", color: "#FB8C00", sector: "phones", p0: 120, beta: 1.3, vol: 0.22,
+      // 🎤 the keynote (features/campus/keynote.js: a show every 2 h of the shared clock, 9 min long): at each show's bow the
+      // price jumps — up or down, nobody knows which (a seeded walk by show number: a fair coin, part of the SHARED tape)
+      key: { every: 7200000, at: 540000, sig: 0.006 },
       what: "The phone with the fruit on it. The keynote is in the dome." },
     { t: "MAHALL", co: null, name: "Glatt Mahal", short: "Glatt Mahal", mark: "🛒", color: "#2E7D32", sector: "food", p0: 33, beta: 0.5, vol: 0.15,
       what: "The supermarket. Twelve kinds of herring. Eleven are out." },

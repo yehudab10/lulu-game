@@ -147,7 +147,7 @@ can buy its shares with practice-free coins; the price is the same for everyone.
   the bell (`stocks:open` / `stocks:close`). API additions: `account(practice)`, `accounts()`. Sim (`stocksrules`, a year
   each): random −614, momentum −1,262, dip −477, hold −19, every public event −448, ahead of her own deeds −526 coins a
   year on average; the insider (before a 6 % move only she knows) +153 — ci/finance's risk prices against that.
-  Not yet: Kumquat's keynote / a Shmooze scoop / secrets / the season as events (needs a small emit on their side),
+  Not yet: a Shmooze scoop / secrets / the season as events (needs a small emit on their side; Kumquat's keynote LANDED in the shared tape: a fair ±0.6 % jump at every show's bow, rules.js › keyLog),
   the broker at ci/wallst's desk (their ✋ calls `broker.desk`), stage 2.
 - 2026-12-21 — **stage 2 server code written + tested, OFF** (golden rule 3 › STANDING APPROVAL; not deployed):
   `server/stocks.mjs` (`/stocks/config` · `board` (cached a minute) · `mine` · POST `list` (her OWN shop only, opt-in, one an

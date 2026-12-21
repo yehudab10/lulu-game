@@ -31,6 +31,11 @@ module.exports = {
     const t1 = Date.now(); for (let i = 0; i < 5000; i++) R.priceAt(row, T0 - i * D.TAPE.TICK, []); const ms = Date.now() - t1;
     t.check(`5,000 prices in ${ms} ms (nothing stored, any instant)`, ms < 1500);
 
+    const K = row.key, bow = D.TAPE.EPOCH + 5000 * K.every + K.at;
+    t.check(`🎤 Kumquat jumps at a keynote's bow (${R.priceAt(row, bow - 1000, [])} → ${R.priceAt(row, bow + 1000, [])}), not between`, R.keyLog(row, bow - 1000) !== R.keyLog(row, bow + 1000) && R.keyLog(row, bow + 1000) === R.keyLog(row, bow + K.every - 2000));
+    // a keynote trader: buys Kumquat just before every bow, sells just after — a fair coin, minus the fees
+    { let net = 0; for (let i = 0; i < 4000; i++) { const T = D.TAPE.EPOCH + (100 + i * 7) * K.every + K.at; const b = R.buyCost(R.priceAt(row, T - 60000, []), 4), s2 = R.sellGot(R.priceAt(row, T + 60000, []), 4); net += s2.paid - b.paid; }
+      t.check(`🎤 betting on keynotes loses: ${(net / 4000).toFixed(2)} coins a try`, net < 0); }
     // ── her events ──
     const drop = [{ at: T0, pct: -0.06 }], pump = [{ at: T0, pct: 0.06, fade: 5 }];
     const base0 = R.priceAt(row, T0 + 20 * DAY, []);
