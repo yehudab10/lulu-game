@@ -14,13 +14,13 @@ import { kit, transit } from "../abroad/kit.js";
 import { JET, JET_CABIN as JC } from "./data.js";
 
 const X0 = -3.9, X1 = 3.9, ZW = -1.25, ZF = 1.25, CEIL = 2.05;
-export const JCB = { room: null, landed: null, log: [], hold: false };     // (hold: tests only — keeps her aloft for a picture)
+export const JCB = { room: null, landed: null, log: [], hold: false, rows: [] };   // rows: ci/highlife — { label(rt) → "" | text, act(rt) } added to the in-flight menu     // (hold: tests only — keeps her aloft for a picture)
 const CV = new THREE.Vector3(), CT = new THREE.Vector3(), CL = new THREE.Vector3();
 
 const def = defineInterior({
     id: "powerJet", name: "the jet", short: "the jet", emoji: "✈️",
     title: "✈️ N-LULU · PRIVATE", tagline: "No lines. A little towel.",
-    model: "homesKit", models: ["npcWoman"],
+    model: "homesKit", models: ["npcWoman", "npcMan"],         // (npcMan: ci/highlife's guest aboard)
     music: "../story-relax.mp3", light: "indoor", sky: "#BFD8F2",
     cam: { dist: 3.2, height: 1.9, lookY: 0.9, fixed: true }, walkSpeed: 2.0, noWalkOut: true, sharedLife: false,
     build, tick, luluPost, dispose,
@@ -122,6 +122,7 @@ async function menu(rt) {
     const d = rt.data;
     const opts = [], acts = [];
     if (!d.ate) { opts.push(JC.rows.snack); acts.push(async r => { d.ate = true; d.snack.visible = false; await r.say(JET.pilot, JC.snack, { emoji: "✈️", color: "#1A237E" }); }); }
+    for (const x of JCB.rows) { let l = ""; try { l = x.label(rt) || ""; } catch (e) { /* */ } if (l) { opts.push(l); acts.push(r => x.act(r)); } }
     opts.push(JC.rows.look); acts.push(r => r.say("Lulu", pick(JC.window), { emoji: "🪟" }));
     if (d.t > 3) { opts.push(JC.rows.sleep); acts.push(r => land(r, true)); }
     const i = await rt.choose("✈️ N-LULU", d.dir === "out" ? "JFK → TLV" : "TLV → JFK", opts.concat([JC.rows.sit]), { emoji: "✈️", color: "#1A237E" });
@@ -166,7 +167,8 @@ function cam(rt, dt, snap) {
     const lx = input.lookX || 0, ly = input.lookY || 0;
     // (both from the aft end, down the open aisle: her facing us in her club seat with her table, the windows + clouds on both
     //  walls, the couch + the snack along the far wall, the far pair, the captain at the cockpit door — nothing tall between)
-    if (up) { CV.set(3.45, 1.72, -0.25); CT.set(-2.0 + lx * 1.2, 0.85 + ly * 0.5, -0.35); }
+    const sh = d.camZ || 0;                                        // (ci/highlife: a guest on the couch → the upright lens slides toward the far wall)
+    if (up) { CV.set(3.45, 1.72, -0.25 + sh); CT.set(-2.0 + lx * 1.2, 0.85 + ly * 0.5, -0.35 + sh); }
     else { CV.set(3.45, 1.72, -0.2); CT.set(-1.6 + lx * 1.4, 0.9 + ly * 0.5, -0.05); }
     const fov = up ? 64 : 56;
     const k = snap ? 1 : 1 - Math.exp(-dt * 6);

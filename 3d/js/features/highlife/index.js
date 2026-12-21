@@ -1,0 +1,173 @@
+// features/highlife/index.js — 💸 THE HIGH LIFE (roadmap 77 C, ci/highlife; plan 3d/docs/next/ci-highlife.md).
+//
+// LANDING 1 — ✈️ ABOARD + 🧾 THE BILLS. Money from Gelt Street and crime gets somewhere to GO, and wealth pulls her into
+// bigger deals and bigger trouble, built on power's jet (features/power › jet.js / jetstand.js / jetcabin.js):
+//   • on most jet flights (her own N-LULU or a charter) somebody ASKED FOR A LIFT and sits across the aisle (aboard.js):
+//     💼 Mrs. Rosenzweig's fund (a stake that settles a played week later — and the side pocket, INSIDER TRADING),
+//     🏛️ Councilman Feffer's quiet word (an envelope → a city contract — BRIBING A PUBLIC SERVANT),
+//     🧳 Benny Shpilkis's case of cheese (pays on landing — SMUGGLING). Each a gamble drawn when she hands it over;
+//     the crooked ones get riskier with use and cool down over played days (no caps: golden rule 14).
+//   • her own jet COSTS past the hangar: fuel a leg + the crew a played week → THE BILLS: 📞 Mr. Zeitlin, her accountant,
+//     pays the week's statement from her coins when he can (a 📱 letter); when he can't, people act it out: one week behind
+//     → his letter; two → the crew walks (her own jet can't fly: power's flyWhy asks `jetWhy`); three → the leasing company
+//     takes N-LULU (power's `repossess`). Paying what's owed brings the crew back.
+// Rules: coins only, every path proven in scripts/tests3d/highliferules.js; Dina's mode none; shut on Shabbos / Yom Tov
+// (Zeitlin's card says so, nobody's aboard); no pop-ups — lines, letters, rows. Multiplayer: the cabin is her own room
+// (power's `sharedLife: false`) and the deals are her own results (golden rule 11's exception).
+import { ctx, on, emit } from "../../core/ctx.js";
+import { store, saveSoon, wallet } from "../../core/save.js";
+import { SWITCH, UPKEEP, ACCOUNTANT as AC, LINES as L, CHARGES, FUND, WORD, CASE, WEEK } from "./data.js";
+import * as R from "./rules.js";
+import * as AB from "./aboard.js";
+import { JET } from "../power/data.js";
+
+const Q = typeof location !== "undefined" ? location.search : "";
+const QP = new URLSearchParams(Q).get("highlife");
+if (QP === "1" || QP === "on") SWITCH.on = true;
+if (QP === "0" || QP === "off") SWITCH.on = false;
+if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\bhighlife\b/.test(Q);
+
+export const S = store("highlife", { v: 1, day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0,
+    heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false });
+for (const k of ["stakes", "words", "cases"]) if (!Array.isArray(S[k])) S[k] = [];
+for (const k of ["heat", "heatAt"]) if (!S[k] || typeof S[k] !== "object") S[k] = { side: 0, word: 0, case: 0 };
+
+export const LOG = [];
+export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); };
+export const FORCE = { holy: null, rolls: null };                  // tests: rolls = [u, u, …] used before Math.random
+export const roll = () => (FORCE.rolls && FORCE.rolls.length ? FORCE.rolls.shift() : Math.random());
+export const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
+export const live = () => SWITCH.on && !dina();
+export function holy() {
+    if (FORCE.holy != null) return !!FORCE.holy;
+    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
+}
+const FADE = { side: FUND.side.fade, word: WORD.fade, case: CASE.fade };
+/** Heat now (cooled over the played days since it was last raised). */
+export const heat = k => R.cool(S.heat[k], S.played - (S.heatAt[k] | 0), FADE[k]);
+export function warm(k) { S.heat[k] = heat(k) + 1; S.heatAt[k] = S.played; saveSoon(); }
+
+export const jetOwned = () => { try { return !!(ctx.power && ctx.power.jet && ctx.power.jet.jet.owned); } catch (e) { return false; } };
+/** Post a letter (a 📱 row — never a pop-up). */
+export function letter(from, msg, emoji = "✉️", color = "#37474F", thread = from) {
+    try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from, emoji, color, msg, thread, need: true }); } catch (e) { /* no phone */ }
+    note("letter", { from, msg });
+}
+/** Take a fine: what she has, never below 0 (the court hears the rest as the charge). → taken */
+export function fine(n) {
+    const t = Math.min(wallet.coins, Math.max(0, Math.round(n) || 0));
+    if (t > 0) wallet.spend(t);
+    return t;
+}
+export function warrant(charge) { try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charge); } catch (e) { console.warn("[highlife] warrant", e); } }
+
+// ── the played day (the same clock as power / realestate: a real day she played) ──
+const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
+export function newDay(d = today()) {
+    if (S.day === d) return false;
+    S.day = d; S.played++; saveSoon();
+    try { dayTick(); } catch (e) { console.warn("[highlife] day", e); }
+    return true;
+}
+export function dayTick() {
+    if (!live()) return;
+    AB.settle();
+    if (S.played - (S.stmt | 0) >= WEEK) bill();
+}
+
+// ══ 🧾 THE BILLS ════════════════════════════════════════════════════════════════════════════════════════════════════
+export function keeps() { return { jet: jetOwned(), legs: S.legs | 0 }; }
+/** The week's statement: Zeitlin pays it from her coins if he can; if not, she falls behind and people act. */
+export function bill() {
+    S.stmt = S.played;
+    const st = R.statement(keeps());
+    S.legs = 0;
+    if (st.sum <= 0 && !S.owing) { saveSoon(); return st; }
+    S.owing += st.sum;
+    const covered = wallet.coins >= S.owing && wallet.spend(S.owing);
+    if (covered) S.owing = 0;
+    const b = R.behindAfter(S.behind, covered);
+    S.behind = b.behind;
+    letter(AC.name, L.statement(st.sum, covered), AC.emoji, AC.color, AC.thread);
+    if (!covered) {
+        if (b.repo && jetOwned()) {
+            try { ctx.power.jet.repossess(L.repo); } catch (e) { console.warn("[highlife] repo", e); }
+            S.walked = false; S.owing = 0; S.behind = 0;          // (the lease is gone: the leasing company keeps what was owed)
+            emit("highlife:repo", {});
+        } else if (b.walk && jetOwned() && !S.walked) { S.walked = true; letter(AC.name, L.crewWalked, AC.emoji, AC.color, AC.thread); emit("highlife:crew", { walked: true }); }
+        else if (S.behind === 1) letter(AC.name, L.behind1, AC.emoji, AC.color, AC.thread);
+    }
+    saveSoon();
+    note("bill", { sum: st.sum, covered, behind: S.behind });
+    emit("highlife:bill", { sum: st.sum, covered, behind: S.behind });
+    return st;
+}
+/** Pay everything owed (📞 Zeitlin). → the line */
+export function payUp() {
+    if (!S.owing) return L.paid;
+    if (!wallet.spend(S.owing)) return L.broke(S.owing);
+    note("pay", { n: S.owing });
+    S.owing = 0; S.behind = 0;
+    const was = S.walked; S.walked = false; saveSoon();
+    if (was) emit("highlife:crew", { walked: false });
+    return was ? L.crewBack : L.paid;
+}
+/** power's flyWhy asks: may her OWN jet fly? → "" | the line why not */
+export function jetWhy() { return live() && S.walked && jetOwned() ? L.crewWhy : ""; }
+
+on("power:jet", e => {
+    if (!e || !live()) return;
+    if (e.phase === "fly" && e.how === "fly") { S.legs = (S.legs | 0) + 1; saveSoon(); }
+    if (e.phase === "fly") AB.boarding(e);
+    if (e.phase === "cabin") AB.seat();
+});
+on("abroad:landed", () => { if (live()) AB.landed(); });
+
+// ── 📞 Mr. Zeitlin, her accountant ──
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => Math.round(n).toLocaleString("en-US");
+function zeitRender(el) {
+    if (holy()) { el.innerHTML = `<div class="lp-note">${AC.emoji} <b>${esc(AC.name)}</b> — ${esc(L.shabbos)}</div>`; return; }
+    const st = R.statement(keeps()), k = keeps();
+    let h = `<div class="lp-note">${AC.emoji} <b>${esc(AC.name)}</b> — ${esc(L.card)}</div>`;
+    const rows = [];
+    if (k.jet) {
+        rows.push(["N-LULU · the hangar", `${fmt(JET.upkeep)} a day`], ["The crew", `${fmt(UPKEEP.crew)} a week`], ["Fuel", `${fmt(UPKEEP.fuel)} a leg`]);
+    }
+    for (const s of S.stakes) if (!s.done) rows.push([`In the fund${s.side ? " (side pocket)" : ""}`, `${fmt(s.n)}`]);
+    for (const w of S.words) if (!w.done) rows.push(["A city contract", "pending"]);
+    if (rows.length) h += rows.map(r => `<div class="btn lp-row nonav" style="pointer-events:none"><span class="lp-tx"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span></div>`).join("");
+    else h += `<p class="lp-empty">${esc(L.nothing)}</p>`;
+    if (S.owing > 0) h += `<button class="btn lp-row" data-hl="pay"><span class="lp-tx"><b>${esc(L.owe(S.owing))}</b><small>${S.behind ? `${S.behind} week${S.behind === 1 ? "" : "s"} behind` : "this week"}</small></span></button>`;
+    h += `<p class="lp-fine" id="hlSaid"></p><p class="lp-fine">This week so far: ${fmt(st.sum)} coins.</p>`;
+    el.innerHTML = h;
+    const b = el.querySelector("[data-hl=pay]");
+    if (b) b.addEventListener("click", () => { const line = payUp(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
+}
+
+// (a 2-second timer, not a per-frame hook: nothing here needs a frame)
+if (typeof setInterval === "function") setInterval(() => {
+    try { if (live() && (ctx.state === "playing" || ctx.state === "footRun") && !ctx.paused) newDay(); } catch (e) { /* */ }
+}, 2000);
+
+on("boot", () => {
+    try {
+        if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "zeitlin", icon: AC.emoji, name: AC.name, tag: AC.tag, color: AC.color, render: zeitRender,
+            when: () => live() && (jetOwned() || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done)) });
+    } catch (e) { console.warn("[highlife] contact", e); }
+    try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { console.warn("[highlife] charges", e); }
+});
+
+ctx.highlife = {
+    get on() { return live(); },
+    jetWhy, payUp, keeps, heat,
+    get owing() { return S.owing; }, get behind() { return S.behind; }, get walked() { return !!S.walked; },
+    aboard: AB.api,
+    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick,
+        on(v = true) { SWITCH.on = !!v; },
+        /** (tests) set her coins to n */
+        coins(n) { const c = wallet.coins; if (n < c) wallet.spend(c - n); else if (n > c) wallet.add(n - c); return n; },
+        days(n = 1) { for (let i = 0; i < n; i++) { S.day = null; S.played++; dayTick(); } saveSoon(); return S.played; },
+        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false }); saveSoon(); },
+    },
+};

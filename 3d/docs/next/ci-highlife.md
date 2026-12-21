@@ -65,4 +65,4 @@ romance, nothing sexual; no child anywhere near a crooked deal; parody names onl
 Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals are her own results (rule 11's exception).
 
 ## Status
-- 2026-12-21: plan written; building landing 1.
+- 2026-12-21: plan written. Landing 1 on main (aboard + the bills + the jet open to anyone: charter, or buy through the broker at 1.3×). Next: landing 2.

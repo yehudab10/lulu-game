@@ -57,6 +57,7 @@ export function flyWhy(dir, o = {}) {
     const A = ctx.abroad;
     if (!A || !A.on) return JL.notOn;
     if (dir === "out" && abroad()) return "";
+    if (jet().owned && ctx.highlife && ctx.highlife.jetWhy) { const w = ctx.highlife.jetWhy(dir); if (w) return w; }   // (ci/highlife: the crew walked)
     if (dir === "out" && !o.gate && !atJfk()) return JL.notJfk;
     const pp = A.passport ? A.passport() : { state: "none" };
     if (pp.state !== "ready") return JL.noPassport;
@@ -72,24 +73,28 @@ export function jetRows(o = {}) {
     else {
         const cw = why || (wallet.coins < JET.charter ? JL.broke(JET.charter) : "");
         out.push({ id: "charter", label: dir === "out" ? JL.rows.charter(JET.charter) : JL.rows.charterHome(JET.charter), sub: "one way · no lines", ok: !cw, why: cw });
-        if (!abroad()) out.push({ id: "buy", label: JL.rows.buy(JET.buy), sub: `then ${JET.upkeep} coins a played day (the hangar, the crew)`, ok: wallet.coins >= JET.buy, why: wallet.coins >= JET.buy ? "" : JL.broke(JET.buy) });
+        const bp = buyPrice(), viaBroker = bp > JET.buy;
+        if (!abroad()) out.push({ id: "buy", label: JL.rows.buy(bp), sub: viaBroker ? `through Shmear Jet Brokers (no friend in the hangar) · then ${JET.upkeep} a played day` : `then ${JET.upkeep} coins a played day (the hangar, the crew)`, ok: wallet.coins >= bp, why: wallet.coins >= bp ? "" : JL.broke(bp) });
     }
     return out;
 }
+/** What the jet costs HER: the contact's price at rung 4+, else the broker's markup (a price, not a gate — golden rule 14). */
+export const buyPrice = () => (rungNow() >= JET.rung ? JET.buy : Math.round(JET.buy * (JET.broker || 1)));
 /** Buy the jet (a lease: the coins leave, nothing ever comes back). → the line */
 export function buyJet() {
     const J = jet();
     if (J.owned) return JL.bought;
-    if (!live() || rungNow() < JET.rung || abroad()) return "";
-    if (wallet.coins < JET.buy || !wallet.spend(JET.buy)) return JL.broke(JET.buy);
+    if (!live() || abroad()) return "";
+    const bp = buyPrice();
+    if (wallet.coins < bp || !wallet.spend(bp)) return JL.broke(bp);
     J.owned = true; J.owing = 0; J.at = now(); saveSoon();
-    note("jet", { buy: JET.buy }); jlog("buy");
+    note("jet", { buy: bp }); jlog("buy", { n: bp });
     emit("power:jet", { phase: "bought" });
     return JL.bought;
 }
 /** Fly now ("fly" in her own jet, or "charter"). → "" when she's on her way, else the line why not. */
 export function fly(how = "fly", o = {}) {
-    if (!live() || rungNow() < JET.rung) return "";
+    if (!live()) return "";
     const dir = abroad() ? "back" : "out";
     const why = flyWhy(dir, { gate: !!o.walk });
     if (why) return why;
@@ -142,6 +147,15 @@ export function dayTick() {
     if (d.pay && wallet.spend(d.pay)) { J.owing = 0; jlog("upkeep", { n: d.pay }); }
     else { J.owing = d.owing; if (d.gone) { J.owned = false; J.owing = 0; jlog("lapsed"); post(JL.lapsed); emit("power:jet", { phase: "lapsed" }); } }
     saveSoon();
+}
+/** ci/highlife: the leasing company takes her jet (the bills' third week behind) → true if there was one to take. */
+export function repossess(line) {
+    const J = jet();
+    if (!J.owned) return false;
+    J.owned = false; J.owing = 0; saveSoon();
+    jlog("repo"); if (line) post(line);
+    emit("power:jet", { phase: "lapsed", by: "highlife" });
+    return true;
 }
 const post = msg => { try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: JET.pilot, emoji: "✈️", color: "#1A237E", msg, thread: JL.name, need: true }); } catch (e) { /* */ } };
 
@@ -243,11 +257,11 @@ on("boot", () => {
     try {
         if (!ctx.community || !ctx.community.addContact) return;
         ctx.community.addContact({ id: "jet", icon: "✈️", name: JL.name, tag: JL.tag, color: "#1A237E", render: jetRender,
-            when: () => live() && !holy() && (rungNow() >= JET.rung || jet().owned) });
+            when: () => live() && !holy() });          // (ci/highlife, golden rule 14: anyone who can pay — the rung only makes it cheaper)
         ctx.community.addContact({ id: "driver", icon: "🚘", name: VL.name, tag: VL.tag, color: "#263238", render: driverRender,
             when: () => live() && !abroad() && (rungNow() >= DRIVER.rung || hired()) });
     } catch (e) { console.warn("[power] jet contacts", e); }
 });
 
-export const api = { stand: ST.JS, cabin: JCB, where: ST.where, gate: ST.gate, atJfk, flyWhy, jetRows, buyJet, fly, board, dayTick, hire, hired, rideTo, ride, get jet() { return Object.assign({}, jet()); }, get driver() { return Object.assign({}, drv()); }, JX };
+export const api = { stand: ST.JS, cabin: JCB, where: ST.where, gate: ST.gate, atJfk, flyWhy, jetRows, buyJet, buyPrice, fly, board, dayTick, repossess, hire, hired, rideTo, ride, get jet() { return Object.assign({}, jet()); }, get driver() { return Object.assign({}, drv()); }, JX };
 ST.bindJet(api);
