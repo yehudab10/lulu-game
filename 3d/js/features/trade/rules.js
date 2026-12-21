@@ -4,7 +4,10 @@
 /** A flood fades by half every `half` played days. */
 export const cool = (g, days, half) => (g > 0 ? g * Math.pow(0.5, Math.max(0, days) / Math.max(0.1, half)) : 0);
 /** What a buyer pays for the NEXT unit: the first one's worth × the calendar × e^(−what they already took / depth). */
-export const unitPrice = (base, g, depth, mul = 1) => Math.max(1, Math.round(base * mul * Math.exp(-Math.max(0, g) / Math.max(0.1, depth))));
+//   MORE NEVER MAKES LESS (golden rule 14): each next unit keeps e^(−1/depth) of the last (depth ≥ 7 → ~87–93 %), down to a
+//   FLOOR (`floor` × the first one's worth, set in data.js above what the good costs at the source + duty) — selling one
+//   more never lowers her total.
+export const unitPrice = (base, g, depth, mul = 1, floor = 0.5) => Math.max(1, Math.round(base * mul * Math.max(floor, Math.exp(-Math.max(0, g) / Math.max(0.1, depth)))));
 /** What the wholesaler asks for the NEXT carton today: his price climbs as she clears his stock (supply). */
 export const buyPrice = (good, g) => Math.max(1, Math.round(good.buy * Math.exp(Math.max(0, g) / Math.max(0.1, good.supply))));
 /** The check-in fee for her k-th trade bag on a leg (k = 0 for the first): it doubles each time — the price says no. */
@@ -21,16 +24,16 @@ export function seasonMul(SEASONS, id, ids = []) {
     return m;
 }
 /** The green lane (slice 3): the chance an officer stops her. heat = the trick again, cooled. */
-export const greenStop = (G, { bags = 1, file = false, heat = 0 } = {}) => Math.min(0.95, G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3))));
+export const greenStop = (G, { bags = 1, file = false, heat = 0 } = {}) => Math.min(0.9, G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3))));
 /** Caught in the green lane: everything seized + a fine; federal past a size. */
 export const caught = (G, paid) => ({ fine: Math.round(Math.max(0, paid) * G.fine), federal: paid > G.federal });
 /** Has a unit gone off? (dates) */
 export const spoiled = (good, boughtDay, today) => !!(good.spoil && today - boughtDay >= good.spoil);
 
 /** A buyer's flood record → the price list for selling n of a good now. */
-export function sellRun(base, g, depth, mul, n) {
+export function sellRun(base, g, depth, mul, n, floor = 0.5) {
     const out = [];
-    for (let i = 0; i < n; i++) out.push(unitPrice(base, g + i, depth, mul));
+    for (let i = 0; i < n; i++) out.push(unitPrice(base, g + i, depth, mul, floor));
     return out;
 }
 
