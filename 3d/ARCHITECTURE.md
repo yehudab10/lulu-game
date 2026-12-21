@@ -3086,6 +3086,19 @@ with BURGLARY (BREAKING & ENTERING) — homes' charge, court has its lines). THE
 (trip it from inside) · `backAt(front)`; events `storefronts:breakin` {id, phase: in · alarm · out · caught}; stat `breakIns`.
 Test `storefrontrefuge` (section 6).
 
+**🗝️ The world says no, part 2 (ci/freedom — one pattern: a PERSON asks first (never a cost), then a price / a bluff / a
+sneak / a paper that can go wrong; Shabbos + Yom Tov: only the person's plain line).** HOTEL (`hotel/gates.js`, `GATES`):
+Lou at the jet's stairs after dark (`board()` → `louStairs`: the ask, then a tip for `GATES.window` s; `louSoft` = a stable
+nightly mood) + the 🤫 sneak spot (`sneakPos`, `louSneak`: odds grow per try, caught → walked down + `louBar` for the day);
+Bernie at the pool lift (`liftGate`: rt.choose never mind · bluff · tip; a failed bluff → `leaveTube` + `liftBar`); a guest's
+door (`lockGate`: Doris's line, then TRY THE LOCK → security = TRESPASSING + walked out, or a stranger's room = perks'
+hideout when wanted). BANK (`bank/file.js`, `FILE`): `cards.js › offerAt` hands the Onyx's "age" to `onyxAge` (the file read,
+Bubbe, Shmerel's doctored file → `audit()` on `bank:day`); `loans.js › quotes` reads `floor()` (Bubbe on the paper = the
+worst tier); `bubbeCheck()` on `bank:day` / a missed payment pays what's due from HER account and burns the cosign. DMV
+(`licence.js › forge / unforge / certOdds`, `office.js › certificate`, a law `EVENT_HOOKS` row in `dmv/index.js`). GATE 18
+(`abroad/stowaway.js` through the terminal's addBuilder — features/airport untouched). Tests `hotelfreedom`, `bankfile`,
+`dmvcert`, `abroadstow`.
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck
