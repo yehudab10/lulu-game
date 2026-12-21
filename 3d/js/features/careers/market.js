@@ -125,7 +125,7 @@ const spot = {
 export function sellHere() {
     const f = S().farm, t = now();
     if (!FM.crateCount(f)) return "empty";
-    const room = Math.max(0, CAREER_DAY - (ledger().coins | 0));
+    const room = Math.max(0, CAREER_DAY - Math.max(ledger().w | 0, ledger().coins | 0));      // (his cash for the day: the full-pay room — ci/limits)
     const r = FM.sell(f, t, dateKey(), room, MK.mult);
     if (!r.units) return "capped";
     const p = payCareer(r.coins, "careers:market");

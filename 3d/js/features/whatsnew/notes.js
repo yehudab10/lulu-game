@@ -17,11 +17,17 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "limits-no-wall", date: "2026-12-21", kind: "small", emoji: "🕐", title: "No more come-back-tomorrow",
+        text: "Jobs don't shut at a number any more. Work a third shift or a tenth ride — the boss just has the slow ones left, and they pay less." },
+    { id: "stocks-dividends", date: "2026-12-21", kind: "small", emoji: "💵", title: "Shares that pay",
+        text: "Sound companies pay a little every quarter. Shaky ones can go bust. Ask Mendy what the books say — then decide." },
+    { id: "finance-advisor-knows", date: "2026-12-21", kind: "small", emoji: "🗂️", title: "The advisor hears first",
+        text: "Brief the mayor and you hear about the paving contract before the town does. Feldstein's shares jump at the bell. Buying early is a crime." },
     { id: "props-for-something", date: "2026-12-21", kind: "small", emoji: "🧹", title: "Things that help",
         text: "Sweep a shop's stoop and the owner remembers. Water a porch's plants. Caught in the rain? The frying pan makes a great helmet." },
     { id: "props-hand-chip", date: "2026-12-21", kind: "small", emoji: "🎒", title: "What's in your hand",
         text: "Things from houses now show by your hearts, with what one press will do right here. Nothing to do? It goes back in your bag." },
-    { id: "finance-crooked-side", date: "2026-12-21", kind: "small", emoji: "🎩", title: "Gelt Street's crooked side", adult: true,
+    { id: "finance-crooked-side", date: "2026-12-21", kind: "small", emoji: "🎩", title: "Gelt Street's crooked side",
         text: "A little voice at the desk, a rumour on KVETCH, a tip from a visitor. It might pay a bit. The Fairness Commission reads every tape.", where: "midwood:bank" },
     { id: "finance-fund-office", date: "2026-12-21", kind: "small", emoji: "🏦", title: "Funds and funny business",
         text: "The investment desk now has a hedge fund that wants alpha, and an inspector who needs sharp eyes to spot the funny trade on a tape.", where: "midwood:bank" },

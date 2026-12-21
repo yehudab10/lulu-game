@@ -9,6 +9,7 @@ import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engin
 import { PATTERNS, SUSPECTS, AGENCY, L4 } from "./data.js";
 import * as R from "./rules.js";
 import { listing } from "./trader.js";
+import { movers } from "./links.js";
 import { offered, crooked } from "./crook.js";
 import { L5 } from "./data.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, stamp, act } from "./stage.js";
@@ -37,7 +38,7 @@ function drawCase(c) {
 /** One case → q | null. `seed` = the call's pick. */
 export async function runCase(rt, seed, S, o = {}) {
     const f = RG.force.pick, D = Object.assign({}, o, { emoji: "🕵️", color: "#B71C1C" });
-    const c = R.buildCase(seed, listing());
+    const c = R.buildCase(seed, movers(listing()));      // (landing 6: her cases are on today's real movers)
     RG.cur = c;
     let rec = null;
     try {

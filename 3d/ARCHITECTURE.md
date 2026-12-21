@@ -5691,8 +5691,10 @@ a data row in `roles/<id>.js` (collected in `roles/index.js`, each with its `sta
 name), room (an interiors id), hot (the desk ✋ careers wraps), who } · `need` · `examFee / examPass / examRounds /
 examLines` · `ranks` (5 names + titles) · `shift` { mins, calls } · `pay` (5 bands) · `uniform` (clothes pieces) ·
 `calls` [{ id, emoji, name, min rank, at, who, ask, opts: [{ t, q, say, fact, envelope }], stances?, then? }] · `L`.
-`data.js` (SWITCH per stage, CAREER_DAY 500, PER_ROLE_DAY 2, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node:
-`careersrules`): `planShift(role, rank, seed)` (a reload never re-rolls), `quality`, `payFor`, `capPay`, `nextRank`,
+`data.js` (SWITCH per stage, CAREER_DAY 500 = where overtime starts, PER_ROLE_DAY 2 full-pay shifts a role, PAYROLL { tail 100,
+role ½, twice }, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node: `careersrules`): `planShift(role, rank, seed)` (a
+reload never re-rolls), `quality`, `payFor`, `capPay(want, workToday)` (the overtime curve: full to 500, then each coin of
+work × e^(−over/100) — a day's coins = round(F(work)) ≤ 600; ci/limits), `roleMult(n)` (a role's 3rd shift ½, 4th ¼), `nextRank`,
 strikes / suspend / join / quit / `canJoin` / `canShift`, `office`, and the five fairness rules as `canAct(actor,
 target, action)` (stage 5 uses it). `engine.js`: `f.careers` (cleaned once per object: broken = no roles), the day's
 ledger in earn's save (`f.earn.career` { d, n, coins, by }), `startShift` (uniform on: `ctx.clothes.give/wear`, her
@@ -6319,6 +6321,10 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   → chained, else keep / wind down; the meeting → `washRun` when `washOffered()`). `stocks:trade` with `knew` → an insider
   take (`noPay`: the market paid). Charges registered on boot (`law.addCharge` + `court` lines). Events `finance:crook` /
   `finance:caught`. Node test `financerules` (the long run), played `finance5`.
+- **The connections** (`links.js`, landing 6; `SWITCH.links`): `careers:call` { role: "advisor" } → once a real day
+  `ctx.stocks.know(LINKS.brief.t, "finance:brief")` + `S.pend` { t, pct, why, d }; `settle()` on `stocks:open` (or boot on a
+  later played day) → `ctx.stocks.move(t, pct, why, { src: "finance" })`. The guru: `careers/guru.js › ROW.hi.push(LINKS.guru)`
+  (additive, from our folder). `movers(list)` → today's top 3 by |`quote().change`| (regulator.js builds its cases on them).
 - **`quietIn: true`** on every row: the shift opens on a drawn sheet with a person (no clock-in toast on top of it).
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
@@ -6453,6 +6459,11 @@ through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). 
 `rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
 row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
 `stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).
+A NATURAL MARKET (2026-12-21): `rules.stateAt(row, T, evs)` → { price, era, dead } = the listing's start price
+(`eraAt`: busts from `yearEvents` end an era; dark `LIFE.dark`, then a new listing) × the tape since it listed × growth
+(`mu` + `lifeComp`) × the year's booms / crashes × the dividends paid out (`exDates`) × her news (`eventLog`: `NEWS.now` at
+once, the rest over `NEWS.lagDays`). Holdings carry `era` (an old era = 💀, worth 0, thrown out for 0) and `divAt` (`settle`
+pays `divsBetween` × n before every trade, on 📱 render and once a minute; `stocks:dividend`). No `ctx.adult` gate.
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 

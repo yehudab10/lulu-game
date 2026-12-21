@@ -95,3 +95,18 @@ politics; made-up paperwork; Shabbos / Yom Tov shut; Dina's mode nothing; no new
 why), know(t, why) (marks inside knowledge for the regulator), trades() → [{ t, n, price, at, knew? }], events
 `stocks:trade` / `stocks:move` }. Fallback (`tape.js`): a seeded tape per ticker per played day from `ctx.corp.history`
 (no wallet, no buying — the careers work only needs prices).
+
+## Status (2026-12-21) — all six landings on `main`, every switch ON
+
+1. the broker's desk + the played licence — `finance1` · 2. the trader + the analyst — `finance2` · 3. the fund — `finance3` ·
+4. the regulator — `finance4` · 5. the crooked side + the three court charges + the sim — `finance5`, `financerules` ·
+6. the connections — `finance6`. The desks stand in ci/wallst's rooms when Gelt Street is on (`financerooms`), else in the
+bank lobby. Names are ci/wallst's (Nickel & Dime Brokerage, Chutzpah Capital, the Fairness Commission).
+
+### Hand-over / what's left (if anyone picks this up)
+- The reporter's scoop she can sit on (`careers:news` → a delayed `ctx.stocks.move` + a `know` mark, like `links.js` › brief).
+- The cop / the thief knows first: ci/stocks moves at the event itself (no edge to sit on) — would need a delayed move there.
+- COOKED BOOKS before an earnings day: corporate's `cook` take emits nothing when not found; a `corp:crook` event there
+  (one line, ci/corporate's file) would let `links.js` mark `know` and offer the trade.
+- `store/RESUBMIT_18PLUS.md`: "stock-market fraud" in the CONTENT crime list — asked the coordinator who edits it.
+- Pictures: `3d/docs/qa/finance-*.png` (the tape, the books, the ticket, the fund's sheet, the case file, the rooms).
