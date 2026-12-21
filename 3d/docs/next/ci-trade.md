@@ -56,6 +56,24 @@ The FIRST trip pays the most (≈ +4,400 in ~55 min of play); after it the buyer
 named orders, more buyers) is what widens the market. For comparison: earn's best honest hour is roughly 1,000 (3 shifts
 at 125–175 + the first job of the day + Ima's list), falling to half pay after.
 
+## Slice 2 (both ways + named orders) — the sim again
+| strategy | trips | net | per played hour | capital | per coin |
+|---|---|---|---|---|---|
+| slice 1 only (one way, no orders), 1 a day | 16 | +12,669 | 864 | 5,982 | ×2.1 |
+| honest both ways + orders, 1 a day | 16 | +20,561 | 1,186 | 5,982 | ×3.4 |
+| honest both ways + orders, 2 a day | 17 | +19,956 | 1,084 | 5,982 | ×3.3 |
+| green lane every time | 30 | −98,321 (8 seeds: −75,001) | −3,073 | 11,405 | — |
+| her jet, 3 a day | 11 | +10,636 | 1,289 | 9,500 | ×1.1 |
+| honest at Purim | 21 | +21,931 | 964 | 5,743 | ×3.8 |
+First round trip ≈ +5,900; after that ≈ 500–1,600 a trip while the buyers remember.
+
 ## Log
 - 2026-12-21 slice 1 (Israel → home, honest customs) — landed: Kilo & Sons, the Shlepper, Ben Gurion's weigh-in,
   JFK's customs desk, Mr. Pinter / Chef Baruch / Faivel. Pictures `3d/docs/qa/trade-*`.
+- 2026-12-21 slice 2 (home → Israel + named orders): Pinter's "📦 To take" rows, the outbound weigh-in, Ben Gurion's
+  customs (abroad's `TRIP_HOOKS.customs` — one line added in bengurion.js), Shmulik buys at his stall, `ORDERS`.
+- NEXT (slice 3): the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
+  roll on declare-time, caught → seize + fine (highlife's `fine`/`owe` pattern) + `ctx.law.addWarrant(GREEN.charge |
+  GREEN.fedCharge)` — the charge strings wait for the coordinator / ci/fedprison), heat = S.heat/heatAt (cool by
+  GREEN.fade); the broker "who knows a guy" + the mislabeled box; the jet's hold (`JETHOLD`, no bag fees — hook power's
+  jet legs). Slice 4: farm-to-table (Kugel Acres → the Grill / Glatt Mahal on a standing order).

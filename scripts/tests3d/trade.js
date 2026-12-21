@@ -128,11 +128,30 @@ module.exports = {
       await t.frames(30);
       await g(`(__interiors.room.hots.find(x => x.id === "manager").action(__interiors.room), true)`);
       const d = await toChoice();
-      t.check(`his menu: the halva, just talk, not now (${d.opts.join(" | ")})`, d.opts.length === 3 && /halva/.test(d.opts[0]) && /Just talk/.test(d.opts[1]));
+      t.check(`his menu: the halva to sell, the cases to take to Israel, just talk, not now (${d.opts.join(" | ")})`, d.opts.length === 6 && /halva/.test(d.opts[0]) && /To take: Frosted Shmakes/.test(d.opts[1]) && /Just talk/.test(d.opts[4]));
       await shots("trade-e-pinter");
       const c0 = await g(`ctx.wallet ? ctx.wallet.coins : 0`);
-      await pickOpt(/halva/); await tapOut();
+      await pickOpt(/halva/);
+      await pickOpt(/To take: Frosted/); await pickOpt(/Not now/); await tapOut();
       t.check("sold: the halva's gone from her stock", await g(`${T}.haveOf("halva") === 0`));
+      const pk = await g(`({ n: ${TD}.S.carry.filter(u => u.g === "cereal").length, where: ${TD}.S.where })`);
+      t.check(`slice 2: a case of Frosted Shmakes packed in her Shlepper at home (${JSON.stringify(pk)})`, pk.n === 1 && pk.where === "");
+    });
+
+    await step("slice 2: home → Israel + orders with names", async () => {
+      const io = r => `({ disposed: false, choose: async () => ${r}, say: async () => {} })`;
+      const w = await g(`(async () => { await ${T}.checkin(${io(0)}, { dir: "out", sp: { who: "Shira" } }); return ${TD}.S.where + ":" + ${TD}.S.dir; })()`);
+      t.check(`JFK's check-in weighs it on the way out (${w})`, w === "hold:out");
+      const m = await g(`(async () => { await ${T}.mekhes(${io(0)}, { at: "tlv", sp: {} }); return { where: ${TD}.S.where, n: ${T}.carryOf("cereal") }; })()`);
+      t.check(`Ben Gurion's customs, after the stamp → with her in Israel (${JSON.stringify(m)})`, m.where === "il" && m.n === 1);
+      await g(`(${TD}.FORCE.day = 104, ${T}.today(), ${TD}.FORCE.day = 105, ${T}.today(), true)`);
+      const os = await g(`${T}.orders`);
+      t.check(`people ask: an order with a name on it each played day (${os.map(o => o.who + ":" + o.good).join(", ")})`, os.length >= 2);
+      await g(`(${TD}.S.orders = [{ k: 1, left: 3, due: ${TD}.S.played + 4 }], true)`);
+      const cold = await g(`${TD}.R.unitPrice(${T}.BUYERS.shmulik.wants.cereal, 0, ${T}.BUYERS.shmulik.depth, 1)`), warm = await g(`${T}.offer("shmulik", "cereal")`);
+      t.check(`Cousin Yitzi's order pays over the cold price (${cold} → ${warm})`, warm > cold);
+      const got = await g(`${T}.sell("shmulik", "cereal", 1)`);
+      t.check(`Shmulik takes it out of her Shlepper in Israel (${got}; order left ${await g(`${TD}.S.orders[0].left`)})`, got === warm && await g(`${T}.carryOf("cereal") === 0 && ${TD}.S.orders[0].left === 2`));
     });
 
     await step("off: the switch", async () => {

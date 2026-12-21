@@ -21,7 +21,7 @@ import * as H from "../../hud.js";
 import { SHUK, shukDebug } from "../jerusalem/shuk.js";
 import { marketDef } from "../market/room.js";
 import * as R from "./rules.js";
-import { SWITCH, GOODS, BAGS, CUSTOMS, BUYERS, SEASONS, STALL, L } from "./data.js";
+import { SWITCH, GOODS, BAGS, CUSTOMS, BUYERS, SEASONS, STALL, HOMESELLER, MEKHES, ORDERS, L } from "./data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = new URLSearchParams(Q).get("trade");
@@ -45,9 +45,22 @@ export const FORCE = { day: null, rolls: null, ids: null };
 const roll = () => (FORCE.rolls && FORCE.rolls.length ? FORCE.rolls.shift() : Math.random());
 export function today() {
     const d = FORCE.day != null ? FORCE.day : realDay();
-    if (S.day !== d) { S.day = d; S.played++; saveSoon(); }
+    if (S.day !== d) { S.day = d; S.played++; saveSoon(); try { dayTick(); } catch (e) { console.warn("[trade] day", e); } }
     return S.played;
 }
+// ── 📝 orders with a name on them: a new ask each played day she owns a Shlepper; an old one lapses (a line) ──
+function dayTick() {
+    if (!live()) return;
+    if (!Array.isArray(S.orders)) S.orders = [];
+    for (const o of S.orders.slice()) if (S.played > o.due) { S.orders.splice(S.orders.indexOf(o), 1); const d = ORDERS[o.k]; if (d && o.left > 0) text(d.who, L.orderGone(d), "📝"); }
+    if (S.bags > 0) {
+        const k = (S.nextOrder | 0) % ORDERS.length, d = ORDERS[k];
+        S.nextOrder = (S.nextOrder | 0) + 1;
+        if (!S.orders.some(o => o.k === k)) { S.orders.push({ k, left: d.n, due: S.played + d.days }); text(d.who, L.order(d), "📝"); note("order", { k }); }
+    }
+    saveSoon();
+}
+const orderFor = (bid, id) => (S.orders || []).find(o => o.left > 0 && ORDERS[o.k] && ORDERS[o.k].buyer === bid && ORDERS[o.k].good === id) || null;
 const seasonIds = () => { if (FORCE.ids) return FORCE.ids; try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return (d && d.ids) || []; } catch (e) { return []; } };
 
 // ── what she holds ──
@@ -72,7 +85,7 @@ if (!SHUK.vendors.some(v => v.id === vendor.id)) {
 }
 const shukOpen = () => { const s = shukDebug.SH.state; return s === "open" || s === "crush"; };
 /** Kilo & Sons' price for the next one of a good today. */
-export const stallPrice = id => R.buyPrice(GOODS[id], R.glut(S.stall, id, today(), STALL.half));
+export const stallPrice = id => R.buyPrice(GOODS[id], R.glut(S.stall, id, today(), GOODS[id] && GOODS[id].us ? HOMESELLER.half : STALL.half));
 /** Buy one carton (or a Shlepper: id "bag") → "" | why ("poor" | "full" | "bag" — no bag yet | "closed"). */
 export function buy(id) {
     if (!live()) return "off";
@@ -85,12 +98,14 @@ export function buy(id) {
     if (!g) return "what";
     if (!S.bags) return "bag";
     if (S.where !== "il" && S.where !== "") return "away";
+    if (!g.us && S.where === "" && S.carry.some(u => GOODS[u.g] && GOODS[u.g].us)) return "packed";     // (her Shleppers are packed at home)
     if (room() < g.kg) return "full";
     const p = stallPrice(id);
     if (!wallet.spend(p)) return "poor";
-    R.bump(S.stall, id, 1, today(), STALL.half);
+    R.bump(S.stall, id, 1, today(), g.us ? HOMESELLER.half : STALL.half);
     S.carry.push({ g: id, paid: p, day: today() });
-    S.where = "il"; S.spent += p;
+    if (!g.us) S.where = "il";
+    S.spent += p;
     saveSoon(); note("buy", { id, p });
     emit("trade:buy", { id, p });
     return "";
@@ -106,27 +121,35 @@ export async function stall(io = null) {
     for (let k = 0; k < 40; k++) {
         const ids = Object.keys(GOODS);
         // (the goods first once she has a bag — the bag row last, so a stray tap never buys another one)
-        const keys = S.bags ? ids.concat(["bag"]) : ["bag"];
-        const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
+        const ilIds = ids.filter(id => !GOODS[id].us);
+        const sells = Object.keys(BUYERS.shmulik.wants).filter(id => carryOf(id));
+        const keys = sells.map(id => "sell:" + id).concat(S.bags ? ilIds.concat(["bag"]) : ["bag"]);
+        const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : id.startsWith("sell:") ? sellLabel("shmulik", id.slice(5)) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
         const i = await ch(L.stallQ(kgCarry(), S.bags * BAGS.kg), opts);
         if (i < 0 || i >= keys.length) { if (S.carry.length) await sy(pick(STALL.buy)); return; }
+        if (keys[i].startsWith("sell:")) { const gid = keys[i].slice(5), o = orderFor("shmulik", gid), got = sell("shmulik", gid, 1); if (got) await sy(L.sold(BUYERS.shmulik, GOODS[gid], 1, got) + (o && !o.left ? " " + L.orderDone(ORDERS[o.k]) : "")); continue; }
         const id = keys[i], why = buy(id);
         if (why === "poor") await sy(pick(STALL.poor));
         else if (why === "full") await sy(L.full);
+        else if (why === "packed") await sy("Your Shleppers are packed in Brooklyn, motek. Bring them next time — or buy another one here.");
         else if (!why && id !== "bag") { try { H.toast(L.bought(GOODS[id], S.carry[S.carry.length - 1].paid), "gold", { prio: 3, key: "tradeBuy" }); } catch (e) { /* */ } }
     }
 }
 
 // ── ✈️ BEN GURION: the check-in weighs the trade bags ──
 export async function checkin(rt, info) {
-    if (!live() || !info || info.dir !== "back" || S.where !== "il" || !S.carry.length) return;
+    if (!live() || !info || !S.carry.length) return;
+    if (!(info.dir === "back" && S.where === "il") && !(info.dir === "out" && S.where === "")) return;
     const sp = info.sp || {}, who = sp.who || "TKA";
     const n = R.bagsFor(BAGS, kgCarry()), fee = R.fees(BAGS, n);
     const k = await rt.choose(who, L.weigh(n, kgCarry(), fee), [L.pay(fee), L.leave], sp);
     if (rt.disposed) return;
     if (k === 0 && wallet.spend(fee)) {
-        S.where = "hold"; S.spent += fee; saveSoon(); note("checked", { n, fee });
+        S.where = "hold"; S.dir = info.dir; S.spent += fee; saveSoon(); note("checked", { n, fee, dir: info.dir });
         await rt.say(who, L.paid, sp);
+    } else if (info.dir === "out") {
+        note("home", { why: k === 0 ? "broke" : "left" });           // (at JFK they just stay packed at home)
+        await rt.say(who, k === 0 ? "Your card says no. Take them home — they'll keep." : "Leave them home? Okay. Less to carry. Less to sell.", sp);
     } else {
         S.where = "desk"; saveSoon(); note("desk", { why: k === 0 ? "broke" : "left" });
         await rt.say(who, k === 0 ? L.broke : L.left, sp);
@@ -139,12 +162,13 @@ on("abroad:benGurion", e => { if (live() && e && e.in !== false && S.where === "
 
 // ── 🛃 JFK: customs by the arrivals doors ──
 /** Landed: the hold breaks some glass (once). → the broken good ids. */
-export function land() {
+export function land(at = "jfk") {
     if (S.where !== "hold") return [];
     const out = [];
     for (let i = S.carry.length - 1; i >= 0; i--) { const g = GOODS[S.carry[i].g]; if (g && g.brk && roll() < g.brk) { out.push(S.carry[i].g); S.carry.splice(i, 1); } }
-    S.where = S.carry.length ? "arrive" : "";
-    saveSoon(); note("landed", { broke: out.length });
+    S.where = at === "tlv" ? "il" : S.carry.length ? "arrive" : "";
+    S.dir = "";
+    saveSoon(); note("landed", { at, broke: out.length });
     return out;
 }
 /** 🟥 Declare: pay the duty (+ storage when held) → the goods are home. → "" | "poor" | "none". */
@@ -174,8 +198,8 @@ async function customsDesk(rt, officer) {
 }
 function terminalBuilder(rt) {
     if (!live()) return;
-    if (S.where !== "hold" && S.where !== "arrive" && S.where !== "held") return;
-    const broke = land();
+    if ((S.where !== "hold" || S.dir === "out") && S.where !== "arrive" && S.where !== "held") return;
+    const broke = land("jfk");
     const a = rt.spot("arrivalsTalk") || { x: -2, z: -3.6 }, x = a.x + CUSTOMS.desk.dx, z = a.z + CUSTOMS.desk.dz;
     const B = rt.data && rt.data.crowd;
     // the desk: a steel counter, a red front, the sign on a pole
@@ -193,6 +217,28 @@ function terminalBuilder(rt) {
     if (broke.length) rt.wait(1.2).then(() => { if (!rt.disposed) rt.say("Lulu", L.broken(GOODS[broke[0]]), { emoji: "🏺" }); });
     note("desk", { x, z });
 }
+// ── 🛃 BEN GURION: Israel's customs, after the stamp (abroad's TRIP_HOOKS.customs) ──
+export async function mekhes(rt, info) {
+    if (!live() || S.where !== "hold" || S.dir !== "out") return;
+    const sp = (info && info.sp) || {}, broke = land("tlv");
+    if (broke.length) await rt.say("Lulu", L.broken(GOODS[broke[0]]), { emoji: "🏺" });
+    if (!S.carry.length || rt.disposed) return;
+    const v = R.paid(S.carry), d = R.duty(MEKHES, v);
+    await rt.choose(MEKHES.officer, L.mekhesQ(v, d), [L.mekhesRed(d)], sp);
+    if (rt.disposed) return;
+    if (d > 0 && !wallet.spend(d)) {
+        // they keep goods to the value of the duty (the dearest first) — the world's answer, not a wall
+        const by = S.carry.slice().sort((a, b) => b.paid - a.paid);
+        let got = 0, n = 0;
+        for (const u of by) { if (got >= d) break; S.carry.splice(S.carry.indexOf(u), 1); got += u.paid; n++; }
+        saveSoon(); note("mekhesKept", { n });
+        await rt.say(MEKHES.officer, L.mekhesKept(n), sp);
+        return;
+    }
+    S.spent += d; saveSoon(); note("mekhes", { d });
+    await rt.say(MEKHES.officer, L.mekhesPaid, sp);
+}
+TRIP_HOOKS.customs.push(mekhes);
 on("boot", () => {
     try { const T = ctx.airport && ctx.airport.terminal; if (T && T.addBuilder) T.addBuilder(terminalBuilder); } catch (e) { console.warn("[trade] terminal", e); }
 });
@@ -207,19 +253,24 @@ on("interior:exit", e => {
 export function offer(bid, id) {
     const b = BUYERS[bid];
     if (!b || !b.wants[id]) return 0;
-    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, today(), b.half), b.depth, R.seasonMul(SEASONS, id, seasonIds()));
+    const o = orderFor(bid, id);
+    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, today(), b.half), b.depth, R.seasonMul(SEASONS, id, seasonIds()) * (o ? ORDERS[o.k].mul : 1));
 }
 export const haveOf = id => S.home.filter(u => u.g === id).length;
+export const carryOf = id => (S.where === "il" ? S.carry.filter(u => u.g === id).length : 0);
+const stockOf = bid => (BUYERS[bid] && BUYERS[bid].il ? (S.where === "il" ? S.carry : []) : S.home);
+function sellLabel(bid, id) { const o = orderFor(bid, id); return L.sellRow(GOODS[id], BUYERS[bid].il ? carryOf(id) : haveOf(id), offer(bid, id)) + (o ? L.orderRow(ORDERS[o.k], o.left) : ""); }
 /** Sell n of a good to a buyer → coins taken (one by one: each pays less). */
 export function sell(bid, id, n = 1) {
     const b = BUYERS[bid];
     if (!live() || !b || !b.wants[id]) return 0;
     let got = 0;
     for (let k = 0; k < n; k++) {
-        const i = S.home.findIndex(u => u.g === id);
+        const src = stockOf(bid), i = src.findIndex(u => u.g === id);
         if (i < 0) break;
-        const p = offer(bid, id);
-        S.home.splice(i, 1);
+        const p = offer(bid, id), o = orderFor(bid, id);
+        src.splice(i, 1);
+        if (o) { o.left--; if (!o.left) note("orderDone", { k: o.k }); }
         S.buyers[bid] = S.buyers[bid] || {};
         R.bump(S.buyers[bid], id, 1, today(), b.half);
         got += p;
@@ -234,24 +285,36 @@ function rowsAt(bids) {
     for (const bid of bids) for (const id of Object.keys(BUYERS[bid].wants)) { const n = haveOf(id); if (n) rows.push({ bid, id, n }); }
     return rows;
 }
+/** Mr. Pinter also SELLS the home → Israel goods (to a trader with a Shlepper, packed at home). */
+const sellsHere = bids => (S.bags > 0 && (S.where === "" || S.where === "il") && !(ctx.region && ctx.region.abroad) && bids.includes(HOMESELLER.who)) ? HOMESELLER.goods : [];
+const busy = bids => rowsAt(bids).length || sellsHere(bids).length;
 export async function buyerMenu(rt, bids, orig) {
     const b0 = BUYERS[bids[0]];
     const o = { emoji: b0.emoji, color: b0.color };
     for (let k = 0; k < 30; k++) {
-        const rows = rowsAt(bids);
-        if (!rows.length) { if (k === 0 && orig) return orig(rt); return; }
+        const rows = rowsAt(bids), hs = sellsHere(bids);
+        if (!rows.length && !hs.length) { if (k === 0 && orig) return orig(rt); return; }
         const opts = [];
-        for (const r of rows) { const p = offer(r.bid, r.id); opts.push(L.sellRow(GOODS[r.id], r.n, p) + (bids.length > 1 ? ` · ${BUYERS[r.bid].name}` : "")); }
-        if (rows.length === 1 && rows[0].n > 1) opts.push(L.sellAll(GOODS[rows[0].id], rows[0].n, R.sellRun(BUYERS[rows[0].bid].wants[rows[0].id], R.glut(S.buyers[rows[0].bid] || {}, rows[0].id, today(), BUYERS[rows[0].bid].half), BUYERS[rows[0].bid].depth, R.seasonMul(SEASONS, rows[0].id, seasonIds()), rows[0].n).reduce((a, c) => a + c, 0)));
+        for (const r of rows) opts.push(sellLabel(r.bid, r.id) + (bids.length > 1 ? ` · ${BUYERS[r.bid].name}` : ""));
+        const allRow = rows.length === 1 && rows[0].n > 1;
+        if (allRow) opts.push(L.sellAll(GOODS[rows[0].id], rows[0].n, R.sellRun(BUYERS[rows[0].bid].wants[rows[0].id], R.glut(S.buyers[rows[0].bid] || {}, rows[0].id, today(), BUYERS[rows[0].bid].half), BUYERS[rows[0].bid].depth, R.seasonMul(SEASONS, rows[0].id, seasonIds()), rows[0].n).reduce((a, c) => a + c, 0)));
+        for (const id of hs) opts.push(L.buyHome(GOODS[id], stallPrice(id)));
         opts.push(L.talk, "‹ Not now");
         const s = SEASONS.find(x => x.when.some(w => seasonIds().includes(w)));
         const i = await rt.choose(b0.name, (k === 0 && s ? s.line + " " : "") + L.sellQ(b0, true).replace(/^[^:]*: /, ""), opts, o);
         if (rt.disposed || i < 0 || i === opts.length - 1) return;
         if (i === opts.length - 2) { if (orig) return orig(rt); return; }
-        const all = i === rows.length, r = all ? rows[0] : rows[i];
+        const hi = i - rows.length - (allRow ? 1 : 0);
+        if (hi >= 0 && hi < hs.length) {
+            const why = buy(hs[hi]);
+            await rt.say(b0.name, why === "poor" ? "Coins first, mamele. Then the cereal." : why === "full" ? L.full.replace("motek", "mamele") : why ? "Not now." : L.packed(GOODS[hs[hi]]), o);
+            continue;
+        }
+        const all = allRow && i === rows.length, r = all ? rows[0] : rows[i];
         const before = R.glut(S.buyers[r.bid] || {}, r.id, today(), BUYERS[r.bid].half);
+        const od = orderFor(r.bid, r.id), had = od ? od.left : 0;
         const got = sell(r.bid, r.id, all ? r.n : 1);
-        if (got) await rt.say(BUYERS[r.bid].name, (before > 2 ? L.flooded(BUYERS[r.bid]) + " " : "") + L.sold(BUYERS[r.bid], GOODS[r.id], all ? r.n : 1, got), { emoji: BUYERS[r.bid].emoji, color: BUYERS[r.bid].color });
+        if (got) await rt.say(BUYERS[r.bid].name, (before > 2 ? L.flooded(BUYERS[r.bid]) + " " : "") + L.sold(BUYERS[r.bid], GOODS[r.id], all ? r.n : 1, got) + (od && !od.left && had ? " " + L.orderDone(ORDERS[od.k]) : ""), { emoji: BUYERS[r.bid].emoji, color: BUYERS[r.bid].color });
     }
 }
 on("interior:enter", e => {
@@ -265,8 +328,8 @@ on("interior:enter", e => {
         if (!h || h.tradeWrapped) continue;
         const act = h.action, lab = h.label;
         h.tradeWrapped = true;
-        h.action = r => (live() && rowsAt(bids).length ? buyerMenu(r, bids, act) : act(r));
-        h.label = () => { const base = typeof lab === "function" ? lab() : lab; return live() && rowsAt(bids).length ? `${base} · 🧳 sell` : base; };
+        h.action = r => (live() && busy(bids) ? buyerMenu(r, bids, act) : act(r));
+        h.label = () => { const base = typeof lab === "function" ? lab() : lab; return live() && rowsAt(bids).length ? `${base} · 🧳 sell` : live() && busy(bids) ? `${base} · 🧳` : base; };
     }
 });
 
@@ -278,7 +341,7 @@ on("boot", () => {
             row: () => ({ icon: "🧳", color: "#5D4037", title: L.pin, sub: S.where === "held" ? L.pinSub(0, 0, heldOwe()) : L.pinSub(R.kg(GOODS, S.home.concat(S.carry)), R.paid(S.home.concat(S.carry)), 0) }),
             render(el) {
                 const cnt = a => Object.entries(a.reduce((m, u) => (m[u.g] = (m[u.g] | 0) + 1, m), {})).map(([id, n]) => `${GOODS[id] ? GOODS[id].icon : "📦"} ${GOODS[id] ? GOODS[id].short : id} ×${n}`).join("<br>");
-                const where = { "": "", il: "with her in Israel", desk: "behind TKA's counter at Ben Gurion", hold: "in the plane's hold", arrive: "at JFK — customs", held: `in customs' cage at JFK · ${heldOwe()} 💰 owed` }[S.where] || "";
+                const where = { "": "packed at home", il: "with her in Israel", desk: "behind TKA's counter at Ben Gurion", hold: "in the plane's hold", arrive: "at JFK — customs", held: `in customs' cage at JFK · ${heldOwe()} 💰 owed` }[S.where] || "";
                 el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
             } });
     } catch (e) { console.warn("[trade] pin", e); }
@@ -294,7 +357,7 @@ on("boot", () => {
 });
 
 export const api = {
-    get on() { return live(); }, S, GOODS, BUYERS, today, buy, stall, checkin, land, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
+    get on() { return live(); }, S, GOODS, BUYERS, today, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {
     debug: { S, LOG, FORCE, R, on: v => { SWITCH.on = v !== false; return SWITCH.on; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; }, give(id, n = 1, paid = 50) { for (let i = 0; i < n; i++) S.home.push({ g: id, paid, day: today() }); saveSoon(); return S.home.length; } },

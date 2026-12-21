@@ -264,7 +264,7 @@ export const COURIER = {
 
 /** 🧳 Slots for other features at the trip's own moments (features/purpose: the suitcase goes on the belt). Each entry is
  *  awaited in turn after the desk's own words: checkin(rt, { dir: "out" | "back", agent, cls, sp }) — sp = the agent's voice. */
-export const TRIP_HOOKS = { checkin: [] };
+export const TRIP_HOOKS = { checkin: [], customs: [] };   // customs: Ben Gurion's passport control, after the stamp questions (🧳 features/trade)
 export async function runTripHooks(name, rt, info) {
     for (const h of TRIP_HOOKS[name] || []) { if (!rt || rt.disposed) return; try { await h(rt, info); } catch (e) { console.error("[abroad] hook " + name, e); } }
 }

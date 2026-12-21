@@ -43,12 +43,17 @@ export function heal(S) {
     if (!Array.isArray(S.home)) S.home = [];
     if (!["", "il", "desk", "hold", "arrive", "held"].includes(S.where)) S.where = "";
     if (!S.carry.length && S.where !== "held") S.where = S.where === "il" ? "il" : "";
+    if (S.where === "held" && !S.carry.length) S.where = "";
     if (!S.buyers || typeof S.buyers !== "object") S.buyers = {};
     if (!S.stall || typeof S.stall !== "object") S.stall = {};
     S.played = Math.max(0, S.played | 0);
     S.heat = Math.max(0, +S.heat || 0); S.heatAt = S.heatAt | 0;
     S.held = Math.max(0, S.held | 0); S.heldAt = S.heldAt | 0;
     S.made = +S.made || 0; S.spent = +S.spent || 0;
+    if (!["", "out", "back"].includes(S.dir)) S.dir = "";
+    if (!Array.isArray(S.orders)) S.orders = [];
+    S.orders = S.orders.filter(o => o && Number.isFinite(o.k) && o.left > 0).map(o => ({ k: o.k | 0, left: o.left | 0, due: o.due | 0 }));
+    S.nextOrder = Math.max(0, S.nextOrder | 0);
     for (const a of [S.carry, S.home]) for (let i = a.length - 1; i >= 0; i--) { const u = a[i]; if (!u || typeof u.g !== "string") a.splice(i, 1); else { u.paid = Math.max(0, u.paid | 0); u.day = u.day | 0; } }
     return S;
 }

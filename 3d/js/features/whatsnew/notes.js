@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "trade-cousins", date: "2026-12-21", kind: "small", emoji: "📝", title: "The cousins have a list",
+        text: "Cousin Yitzi wants Frosted Shmakes. Mr. Pinter sells them by the case. Fill an order with a name on it and it pays better." },
     { id: "trade-suitcase", date: "2026-12-21", kind: "small", emoji: "🧳", title: "Bring it back, sell it here",
         text: "Kilo & Sons at the end of the shuk sells by the carton. Declare it at JFK, then Mr. Pinter and the Grill will buy — the first one pays best." },
     { id: "thieves-zip-bag", date: "2026-12-21", kind: "small", emoji: "👝", title: "Three zippers",
