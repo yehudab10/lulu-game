@@ -19,16 +19,21 @@ if (!SAVE.stats || typeof SAVE.stats !== "object") SAVE.stats = {};
 if (!SAVE.mem || typeof SAVE.mem !== "object") SAVE.mem = {};
 export const dirty = () => saveSoon();
 export function today() { const d = ctx.crime && ctx.crime.debug && ctx.crime.debug.day ? ctx.crime.debug.day : new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
-function rollDay() { const t = today(); if (SAVE.day !== t) { SAVE.day = t; SAVE.paid = {}; SAVE.rides = 0; dirty(); } }
+export { TAIL, dayCurve } from "./data.js";
+import { dayCurve } from "./data.js";
+function rollDay() { const t = today(); if (SAVE.day !== t) { SAVE.day = t; SAVE.paid = {}; SAVE.work = {}; SAVE.rides = 0; dirty(); } }
 /** Coins already paid today for `kind`. */
 export function paidToday(kind) { rollDay(); return SAVE.paid[kind] || 0; }
 /**
- * Pay up to `want` coins for `kind`, never past its per-day cap (`cap`). → coins actually paid.
+ * Pay `want` coins for `kind` on its day curve: in full up to `cap` a real day, then less and less (dayCurve). → coins paid.
  * (addCoins: earnings → the shared wallet + the run's coin counter.)
  */
 export function payCapped(kind, want, cap) {
     rollDay();
-    const k = Math.max(0, Math.min(Math.round(want), cap - (SAVE.paid[kind] || 0)));
+    if (!SAVE.work) SAVE.work = {};
+    const w = Math.max(SAVE.work[kind] || 0, SAVE.paid[kind] || 0), add = Math.max(0, Math.round(want));
+    const k = Math.max(0, Math.round(dayCurve(w + add, cap)) - Math.round(dayCurve(w, cap)));
+    SAVE.work[kind] = w + add;
     let held = 0;
     if (k > 0) {
         SAVE.paid[kind] = (SAVE.paid[kind] || 0) + k;

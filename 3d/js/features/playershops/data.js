@@ -171,7 +171,9 @@ export const HEARING = {
 // door. Pay = units × cost × mult × her reputation + a fee; what it cost her came from Feldman's (the sink). Deadlines in
 // REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
 export const ORDERS = {
-    dayProfit: 450,              // all orders together: at most this much PROFIT (pay − what the units cost) a real day
+    dayProfit: 450,              // all orders together: full PROFIT (pay − what the units cost) up to this a real day; past it
+    tail: 150,                   //   each coin of profit × e^(−over / tail) — a day tends to 600, never a wall (ci/limits)
+    haggle: "It's late in the day — they haggle. Your regulars already have theirs.",      // said on an order past the day's full-margin ones
     late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
     expire: 2,                   // × its minutes and it's called off (the goods stay in her car)
     loadReach: 30,               // her car within this (m) of the door she loads / delivers at
@@ -194,7 +196,7 @@ export const ORDERS = {
             done: "The cook's assistant takes the trays and says 'finally'. Somewhere, a hundred and fifty bochurim stop being hungry." },
     },
     // 🚪 standing orders: households in her shop's town (homes' lived-in doors) — the same 2 things, every day
-    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,
+    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,      // (perDay: full-margin ones a day; past it ½ the margin each — ci/limits)
         lines: ["The {fam}' usual: two of your {good}. They pay on the porch.", "The {fam} want their {good} again. 'Same as always,' they say. They say that a lot."] },
     // ⏱️ special orders: a set number by a set time (real minutes); early = full pay, late = SPECIAL.late of it
     special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 15, mins: [20, 40],

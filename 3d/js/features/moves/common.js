@@ -143,17 +143,20 @@ export function quality(key, n = 1) { S.q[key] = (S.q[key] || 0) + n; saveSoon()
 
 /** COMBO COINS (tune here). The score keeps the full multiplier; the COINS count each kind of move at most
  *  `perKind` times (mashing one button — 20 dodge rolls in a row, or tapping the road on a phone — used to reach ×11 and
- *  pay ~27 coins every 13 s), and stop at `dayCap` a real day (device-local date, saved). */
-export const COMBO_COINS = { perKind: 3, max: 40, dayCap: 200 };
+ *  pay ~27 coins every 13 s); past `dayCap` a real day (device-local date, saved) each coin is worth e^(−over / tail) — the
+ *  crowd's seen it today; a day tends to dayCap + tail, never a wall (ci/limits, golden rule 14 › No hard limits). */
+export const COMBO_COINS = { perKind: 3, max: 40, dayCap: 200, tail: 60 };
+const comboDay = x => (x <= COMBO_COINS.dayCap ? x : COMBO_COINS.dayCap + COMBO_COINS.tail * (1 - Math.exp(-(x - COMBO_COINS.dayCap) / COMBO_COINS.tail)));
 function comboCoins() {
     let n = 0;
     for (const k of Object.keys(C.kinds)) n += Math.min(COMBO_COINS.perKind, C.kinds[k]);
     const m = Math.min(12, 1 + 0.5 * (n - 1) + 0.5 * (C.distinct - 1));
     if (m < 3) return 0;
     const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    if (!S.coinDay || S.coinDay.d !== day || !(S.coinDay.n >= 0)) S.coinDay = { d: day, n: 0 };
-    const k = Math.max(0, Math.min(COMBO_COINS.max, Math.round((m - 2) * 3), COMBO_COINS.dayCap - S.coinDay.n));
-    S.coinDay.n += k;
+    if (!S.coinDay || S.coinDay.d !== day || !(S.coinDay.n >= 0)) S.coinDay = { d: day, n: 0, w: 0 };
+    const w = Math.max(S.coinDay.w | 0, S.coinDay.n | 0), want = Math.min(COMBO_COINS.max, Math.round((m - 2) * 3));
+    const k = Math.max(0, Math.round(comboDay(w + want)) - Math.round(comboDay(w)));
+    S.coinDay.w = w + want; S.coinDay.n += k;
     saveSoon();
     return k;
 }
