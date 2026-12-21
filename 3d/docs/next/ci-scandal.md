@@ -134,9 +134,13 @@ under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), 
    careers:election's vote event, `remove("recalled")` counts as removed). Not done: a mayor who never comes to her own town
    never puts the note up (rooms by place) — a voter only hears of the petition in that town while the note lives (30 min,
    renewed while the mayor is there); a petition she saw stays on her phone 48 h.
-2. **More secretaries at doors** (the courthouse clerk is DONE, slice 5): the Don's Aunt Frumie (she already
-   texts: `careers/family.js`), the CEOs' receptionists when Lulu wants in to the corner office (corporate's `front` hot), the
-   Commission's Mr. Gornisht (`ctx.wallst.addDesk`). Each: `AT_DOORS` + the hot's own wrap / EXTRA-style hook.
+2. **More secretaries at doors** — PART DONE (part 2, `secretary/doors.js`): Mr. Gornisht at the Commission's window (wallst
+   `CLERK_ROWS`) and the four companies' receptionists (corporate `DESK_EXTRA`), test `secretarydoors`. LEFT: the Don's
+   **Aunt Frumie** at Shpilkis Appetizing (careers' storefront dress — `careers/mafia.js › ROW`, the room's `interior:enter` like
+   `family.js`'s card table). Not built because ci/careers part 4 is editing the family's files right now. Shape: a seated
+   person by the counter, loyal (leak 0.1) + sharp (0.9); 🎩 "I need to see Zalman" — after the Sunday delivery (a wait) or the
+   knitting fund (an envelope, a cop across the street: a story about HER); the audience = the Don's favour through careers'
+   own family API (ask its builder for a door); 🗞️ she never talks about Zalman (dirt only on the Kishke brothers' side).
 3. **The reporter writes it herself:** with careers' reporter role, the 🗞️ notice could offer "write it up" (her byline on the
    A-frame through careers' own `file()` — needs a ctx door on careers' reporter; ask its builder).
 4. **A listed shop (ipo) in the paper:** her ticker is the relay's — the client may only ask the Commission to look
