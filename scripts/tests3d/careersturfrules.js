@@ -139,5 +139,16 @@ module.exports = {
       t.check("famnet never touches a wallet or an item (no addCoins / wallet / payCareer / inventory)", !/addCoins|wallet|payCareer|spend\(|inventory|items\./.test(fs.readFileSync(path.join(base, "famnet.js"), "utf8")));
       t.check("slice 5: cartoon only, picked text only", !/\b(gun|pistol|shoot|knife|blood|kill)\b/i.test(fsrc) && !/<input|prompt\(/.test(fsrc));
     }
+
+    // ════ block names (the coordinator, 2026-12-21: never an empty storefront's sign; unique; findable) ════
+    {
+      const taken = new Set(T.BLOCKS.midwood.map(b => b.name.toLowerCase()));
+      const a = T.blockName(["Coming Soon", "For Lease", "Avenue M Market"], "the Avenue M", taken); taken.add(a.toLowerCase());
+      const b = T.blockName(["Coming Soon", "Avenue M Market", "Teitel's Kugel"], "East 15th", taken); taken.add(b.toLowerCase());
+      const c = T.blockName(["Closed", "For Lease"], "Coney Island Avenue", taken);
+      t.check(`a block is named by its first OPEN shop, unique in the town; none open → its avenue (${[a, b, c].join(" · ")})`, a === "the Avenue M Market block" && b === "the Teitel's Kugel block" && c === "Coney Island Avenue");
+      t.check("no block's name is ever a vacancy sign", ["Coming Soon", "For Lease", "Closed", "For Rent", "Vacant"].every(n => T.VACANT.test(n)) && !T.VACANT.test("Avenue M Market"));
+      t.check("Shmerel's lines name the block she's sitting down over (no fixed street)", T.SITDOWN.every(r => !/Kings Highway/.test(r.q)) && T.SITDOWN.some(r => r.q.includes("{block}")));
+    }
   },
 };

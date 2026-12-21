@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "glowup-rooms", date: "2026-12-21", kind: "small", emoji: "🛋️", title: "Rooms with real walls",
+      text: "The bank, the precinct and friends finally got their fourth wall. And furniture everywhere stands on the floor now." },
+    { id: "doors-back-at-the-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Out the door you came in",
+        text: "Leave the Exchange, the Grill or any room on Gelt Street and you're back on the sidewalk at its door. Same in Jerusalem and Tel Aviv." },
     { id: "careers-family-friends", date: "2026-12-21", kind: "small", emoji: "🤝", title: "Family is for friends",
         text: "A Don can ask a friend to the family table. Two Dons who both turn on turf settle a block over kugel. No coins change hands." },
     { id: "careers-court-players", date: "2026-12-21", kind: "small", emoji: "👩‍⚖️", title: "A player on the bench",

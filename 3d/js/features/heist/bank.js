@@ -144,9 +144,19 @@ on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: door, r: 2.6, door: true, walkIn: { id: "bank" }, label: () => `🏦 ENTER ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()}`, short: "BANK", act: enterBank });
 });
 // only the town's own buildings play inside a town — the bank and a house (features/homes' "home": its families
-// live on these streets) — any other interior there still sends her back to the highway (the old way)
+// live on these streets) — and, since ci/doors, ANY room she walks into from the street (below); a room that opens while
+// she is not on foot here and is not on this list still sends her back to the highway (the old way)
 const TOWN_INTERIORS = new Set(["bank", "home", "police", "hospital", "courthouse", "shopsPizza", "shopsBakery", "shul", "yeshiva", "realty", "realestateHouse", "cityhall", "luluHome", "clothesShop", "storefront", "playershop", "lanes", "arcade", "ilLobby", "ilRoom", "ilHostel", "ilCouch", "semMain", "semDorm", "marketStore", "phonestore", "petstore", "dmv", "purposeSimcha", "kollege", "corpOffice"]);   // (+ features/clothes' clothing shops; features/places' precinct, hospital, courthouse lobby; features/shops' walk-in shops; features/shul; features/realestate's office + houses; features/cityhall; Lulu's own house on her Midwood street — features/decor, roadmap 14; features/storefronts' one-joke shops; features/ilhotel's hotel, hostel + couch abroad; features/sem's main building + dorm; features/dmv's office on Avenue K)
-on("state", ({ to, data }) => {
-    if (to === "interior" && inTown() && !(data && TOWN_INTERIORS.has(data.id)) && ctx.town.leave) ctx.town.leave("quiet");
+// ci/doors (the owner, 2026-12-21: "Exiting the wall street building teleported to the highway"): a room she WALKED into
+// from this town's street (or reached from another room) is IN the town — whatever its id. The list above only still
+// matters for a room that opens while she isn't on foot here (driving, a cutscene); a new walk-in room needs no entry
+// on it. (Leaving "quietly" from a stand-alone town — Manhattan — put her past its exit on the highway.)
+on("state", ({ from, to, data }) => {
+    if (to !== "interior" || !inTown() || (data && TOWN_INTERIORS.has(data.id)) || !ctx.town.leave) return;
+    if ((from === "footRun" || from === "interior") && ctx.foot && ctx.foot.active) return;
+    // (…and a room somebody DROVE her to that puts her back where she was — `from: "car"`, features/highlife's town car: at
+    //  her wheel in Midwood / Manhattan the town packed itself away under her car and she came out on the highway)
+    if (data && data.from === "car") return;
+    ctx.town.leave("quiet");
 });
 export { def as bankDef };

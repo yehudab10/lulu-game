@@ -97,6 +97,9 @@ module.exports = {
     // she leaves: no one's guest any more; nothing paid either way
     await A.game(`(window.__interiors.room.leave(), true)`);
     await A.until(`ctx.state !== "interior"`, "guest: out", 20000);
+    await A.frames(30);      // (🚪 ci/doors: a visitor comes out at that building's door too — still on Gelt Street)
+    const vo = await A.game(`(() => { const D = ctx.wallst.debug.out.OUT.S && ctx.wallst.debug.out.OUT.S.doors.find(d => d.id === "resLoft"), p = D && ctx.manhattan.toWorld(D.x, D.z), F = ctx.foot.pos; return { st: ctx.state, town: ctx.town.active && ctx.town.id, d: p && F ? +Math.hypot(p.x - F.x, p.z - F.z).toFixed(1) : -1 }; })()`);
+    t.check(`the visitor is back on Gelt Street at the lofts' door (${vo.d} m)`, vo.st === "footRun" && vo.town === "manhattan" && vo.d >= 0 && vo.d < 3.5, JSON.stringify(vo));
     t.check("out again: she's no one's guest; not a coin moved", await A.until(`!${PH}.PX.guest && ctx.highlife.visit.V.inst == null`, "guest: cleared", 8000) && await A.game(`${HD}.purse() === ${c0}`));
     // the invitation: her name left at the door → "Go up" without ringing
     await A.game(`(${VS}.V.ok.set(${JSON.stringify(hostUid)}, { res: "resLoft", until: performance.now() + 60000 }), ${PH}.PX.force.rows = [], true)`);

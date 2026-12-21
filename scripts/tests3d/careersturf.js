@@ -48,6 +48,8 @@ module.exports = {
     await step("🗺️ the blocks are placed on Midwood's storefronts", async () => {
       await t.until(`(__lulu3d.ctx.careers.debug.blocks.place() || []).length === 6`, "six blocks", 20000);
       const P = await g(`${B}.BK.placed.map(b => ({ id: b.id, n: b.doors.length }))`);
+      const names = await g(`${B}.BK.placed.map(b => b.name)`);
+      t.check(`the blocks' names: unique, none a vacancy sign (${names.join(" · ")})`, new Set(names.map(n => n.toLowerCase())).size === names.length && names.every(n => !/coming soon|for lease|closed|for rent|vacant/i.test(n)));
       t.check(`six named blocks, two shopkeepers' doors each (${JSON.stringify(P)})`, P.length === 6 && P.every(b => b.n === 2));
       const again = await g(`JSON.stringify(${B}.place().map(b => [b.id, Math.round(b.x), Math.round(b.z)])) === JSON.stringify(${B}.BK.placed.map(b => [b.id, Math.round(b.x), Math.round(b.z)]))`);
       t.check("the same storefronts → the same blocks (every player)", again);

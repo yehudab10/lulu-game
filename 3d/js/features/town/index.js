@@ -450,7 +450,7 @@ function enterTown(e = null, opts = {}) {
     S.road = new TownRoad(world.highway);
     S.chunk = makeChunk(T);
     S.occ = PL.OCCLUDERS;
-    world.setDistrict({ road: S.road, chunks: [S.chunk], ground: def.ground, keepHighway: !!en, see: en ? seeChunk : null, highwayS: en ? en.exitS + en.cu : null });
+    world.setDistrict({ road: S.road, chunks: [S.chunk], ground: def.ground, pave: def.pave, keepHighway: !!en, see: en ? seeChunk : null, highwayS: en ? en.exitS + en.cu : null });
     S.active = true;
     S.savedTraffic = tr.config.enabled;
     tr.config.enabled = false;

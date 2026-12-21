@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { models } from "../../models.js";
 import { defineInterior } from "../interiors/engine.js";
 import { canvasPlane } from "../interiors/fx.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, bakeGroup } from "../interiors/dress.js";
 import { COMPANIES } from "./data.js";
 
 export const ROOM_ID = "corpOffice";
@@ -251,7 +251,7 @@ function build(rt) {
     scr.mesh.position.set(AT.recep.x, 1.06, K.z + 0.5); rt.add(scr.mesh);
     grp = "monitors";
     for (const x of [AT.deskHer.x, AT.recep.x]) { box(DARK, x - 0.33, x + 0.33, 0.87, 1.3, K.z + 0.53, K.z + 0.56); box(DARK, x - 0.03, x + 0.03, 0.76, 0.9, K.z + 0.55, K.z + 0.6); box(DARK, x - 0.14, x + 0.14, 0.76, 0.78, K.z + 0.5, K.z + 0.66); }
-    const phone = (x, z, ry = 0) => { const g = new THREE.Group(); const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.2, 0.06, 0.16)), M(DARK)); b.position.y = 0.03; g.add(b); const hs = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.05, 0.04, 0.2)), M("#37474F")); hs.position.set(-0.06, 0.08, 0); g.add(hs); const btn = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.07, 0.01, 0.08)), M("#90A4AE")); btn.position.set(0.05, 0.065, 0); g.add(btn); g.position.set(x, 0.76, z); g.rotation.y = ry; rt.add(g); return g; };
+    const phone = (x, z, ry = 0) => { const g = new THREE.Group(); const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.2, 0.06, 0.16)), M(DARK)); b.position.y = 0.03; g.add(b); const hs = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.05, 0.04, 0.2)), M("#37474F")); hs.position.set(-0.06, 0.08, 0); g.add(hs); const btn = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.07, 0.01, 0.08)), M("#90A4AE")); btn.position.set(0.05, 0.065, 0); g.add(btn); bakeGroup(rt, g); g.position.set(x, 0.76, z); g.rotation.y = ry; rt.add(g); return g; };
     rt.data.herPhone = phone(AT.deskHer.x + 0.45, K.z + 0.35);
     phone(AT.recep.x - 0.45, K.z + 0.35);
     { const jar = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 14)), rt.own(new THREE.MeshStandardMaterial({ color: "#E3F2FD", transparent: true, opacity: 0.45, roughness: 0.1 }))); jar.position.set(K.x0 + 0.45, 1.17, K.z); rt.add(jar);
@@ -275,7 +275,7 @@ function build(rt) {
     box("#E57373", -5.4, -5.1, 0.42, 0.44, -4.8, -4.5); box("#64B5F6", -5.3, -5.0, 0.44, 0.46, -4.4, -4.1);
     col("wait", -7, -4.85, -5.75, -3.4);
     grp = "plants";
-    const plant = (x, z, s = 1) => { box("#D7CCC8", x - 0.2 * s, x + 0.2 * s, 0, 0.42 * s, z - 0.2 * s, z + 0.2 * s); for (let i = 0; i < 7; i++) { const a = i * 0.9, l = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2 * s, 8, 6)), M(i % 2 ? "#43A047" : "#2E7D32")); l.scale.set(1, 1.6, 0.6); l.position.set(x + Math.cos(a) * 0.15 * s, (0.62 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.15 * s); l.rotation.set(0.3 * Math.cos(a), a, 0.3 * Math.sin(a)); rt.add(l); } col("plant" + x, x - 0.3 * s, x + 0.3 * s, z - 0.3 * s, z + 0.3 * s); };
+    const plant = (x, z, s = 1) => { box("#D7CCC8", x - 0.2 * s, x + 0.2 * s, 0, 0.42 * s, z - 0.2 * s, z + 0.2 * s); const pg = new THREE.Group(); for (let i = 0; i < 7; i++) { const a = i * 0.9, l = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2 * s, 8, 6)), M(i % 2 ? "#43A047" : "#2E7D32")); l.scale.set(1, 1.6, 0.6); l.position.set(x + Math.cos(a) * 0.15 * s, (0.62 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.15 * s); l.rotation.set(0.3 * Math.cos(a), a, 0.3 * Math.sin(a)); pg.add(l); } bakeGroup(rt, pg); rt.add(pg); col("plant" + x, x - 0.3 * s, x + 0.3 * s, z - 0.3 * s, z + 0.3 * s); };
     plant(-6.4, -2.65); plant(6.45, -5.8); plant(6.45, 2.85, 0.9);
     grp = "cooler";
     box("#ECEFF1", 6.15, 6.6, 0, 1.0, -4.0, -3.55); cyl("#90CAF9", 0.17, 0.17, 0.42, 6.38, 1.22, -3.78);
@@ -302,6 +302,7 @@ function build(rt) {
         const back = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.46, 0.55, 0.06)), M(c)); back.position.set(0, 0.8, 0.22); g.add(back);
         const post = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 6)), M("#607D8B")); post.position.y = 0.23; g.add(post);
         for (let i = 0; i < 5; i++) { const leg = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.04, 0.03, 0.28)), M("#607D8B")); const a = i * Math.PI * 2 / 5; leg.position.set(Math.sin(a) * 0.13, 0.04, Math.cos(a) * 0.13); leg.rotation.y = a; g.add(leg); }
+        bakeGroup(rt, g);
         g.position.set(x, 0, z); g.rotation.y = ry + Math.PI; rt.add(g); return g;
     };
     for (const k of ["recep", "deskHer", "desk1", "desk2", "desk3"]) chair(AT[k].x, AT[k].z + 0.05, AT[k].ry);

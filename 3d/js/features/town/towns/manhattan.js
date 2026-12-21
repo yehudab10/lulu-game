@@ -29,7 +29,7 @@ export default {
     region: "us",
     origin: Object.assign({}, ORIGIN),    // (south of the highway, clear of Lakewood, Midwood, Jerusalem + Tel Aviv)
     s0: S0,
-    ground: "#BDB8AE",
+    ground: "#BDB8AE", pave: 1,          // (paved from tower to tower: world.js › uPave)
     seed: 74,
     cell: 90,
     paveToFronts: true,                   // concrete right up to the towers (no lawn band)
