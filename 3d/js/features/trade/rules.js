@@ -70,6 +70,10 @@ export function heal(S) {
     S.heat = Math.max(0, +S.heat || 0); S.heatAt = S.heatAt | 0;
     S.held = Math.max(0, S.held | 0); S.heldAt = S.heldAt | 0; S.legs = Math.max(0, S.legs | 0);
     S.heatIl = Math.max(0, +S.heatIl || 0); S.heatIlAt = S.heatIlAt | 0; S.owe = Math.max(0, S.owe | 0); S.box = !!S.box; S.jet = !!S.jet;
+    if (!S.farm || typeof S.farm !== "object") S.farm = {};
+    if (!Array.isArray(S.farm.crates)) S.farm.crates = [];
+    S.farm.crates = S.farm.crates.filter(u => u && typeof u.g === "string").map(u => ({ g: u.g, paid: Math.max(0, u.paid | 0), day: u.day | 0 }));
+    if (S.farm.so && typeof S.farm.so === "object") { const o = S.farm.so; o.n = Math.max(1, o.n | 0); o.left = Math.max(0, o.left | 0); o.streak = Math.max(0, o.streak | 0); o.need = Math.max(1, o.need | 0); o.skip = !!o.skip; } else delete S.farm.so;
     S.made = +S.made || 0; S.spent = +S.spent || 0;
     if (!["", "out", "back"].includes(S.dir)) S.dir = "";
     if (!Array.isArray(S.orders)) S.orders = [];

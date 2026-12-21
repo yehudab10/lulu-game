@@ -276,6 +276,16 @@ module.exports = {
     t.check(`…never ruinous: even the unluckiest month comes out ahead (worst seed ${gAll.min}), never a sure loss`, gAll.min > 0 && gAll.max > hon);
     t.check(`…every crooked way's long run is below honest (sometimes ${gSome.net} · box ${gBox.net} · Shimmy ${gBro.net} · ≤ ${hon})`, gSome.net <= hon && gBox.net < hon && gBro.net < hon);
     t.check(`…owning a jet never makes the crooked road worse either (${gJet.net} ≥ ${gAll.net})`, gJet.net >= gAll.net);
+    // ── 🧺 FARM-TO-TABLE (slice 4): Kugel Acres → her trunk → the kitchens + Chef Baruch's standing order ──
+    const FT = [4, 6, 8, 10, 12, 16, 20].map(trunk => farmSim(M, { trunk })), FR = [1, 2, 3, 4].map(rounds => farmSim(M, { rounds })), F0 = farmSim(M, { order: false });
+    console.log(`    [farm sim] TRUNK 4·6·8·10·12·16·20 crates (1 round a day): ${FT.map(r => r.net).join(" · ")} — per played hour ${FT.map(r => r.perHour).join(" → ")}`);
+    console.log(`    [farm sim] ROUNDS 1…4 a day (8 crates): ${FR.map(r => r.net).join(" · ")} — each step keeps ${pct(FR.map(r => r.net))} · per played hour ${FR.map(r => r.perHour).join(" → ")}`);
+    console.log(`    [farm sim] without the standing order: ${F0.net} (${F0.perHour}/h) · with it ${FT[2].net} (${FR[0].fromOrder} crates on the order, it grew to ${FR[0].maxN} a day)`);
+    t.check(`FARM: a bigger trunk never makes less (${FT.map(r => r.net).join(" < ")})`, up(FT.map(r => r.net)));
+    t.check(`FARM: more rounds a day never make less — each step keeps ≥ 50 % (${pct(FR.map(r => r.net))})`, up(FR.map(r => r.net)) && keep(FR.map(r => r.net)).every(k => k >= 0.5));
+    t.check(`FARM: Chef Baruch's standing order pays more than selling cold (${FT[2].net} > ${F0.net}) and grows when she keeps it (${FR[0].maxN} > ${M.F.STANDING.n0})`, FT[2].net > F0.net && FR[0].maxN > M.F.STANDING.n0);
+    t.check(`FARM: no faucet — the best hour (the Kugeltruck) ${Math.max(...FT.map(r => r.perHour))} ≤ 1,000/h; an ordinary trunk ${FT[2].perHour}/h`, Math.max(...FT.map(r => r.perHour)) <= 1000 && FT[2].perHour <= 700);
+    t.check("FARM: the floor clears Yankel's dearest crate (one more crate never loses)", Object.values(M.F.FARM_GOODS).every(g => R.floorOf(D.JOBBER, g, 0, D.STALL.cap) >= R.buyPrice(g, 1e6, D.STALL.cap)));
     t.check(`Purim pays more than an ordinary month (${P.net} vs ${H.net})`, P.net > H.net);
   },
 };
