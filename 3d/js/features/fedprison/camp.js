@@ -91,8 +91,8 @@ function build(rt) {
         col("cf" + i + "a", a, dx - 0.6, CZ - 0.12, CZ + 0.12); col("cf" + i + "b", dx + 0.6, b, CZ - 0.12, CZ + 0.12);
         if (i > 0) { box("#78909c", dx - 0.58, dx + 0.58, 0, 2.12, CZ + 0.06, CZ + 0.12); col("door" + i, dx - 0.6, dx + 0.6, CZ, CZ + 0.2);   // shut doors (the neighbours')
             sign(`B-${i + 1}`, 0.5, 0.26, dx, 1.75, CZ + 0.14, 0, "#eceff1", "#37474f"); box("#263238", dx - 0.12, dx + 0.12, 1.25, 1.5, CZ + 0.12, CZ + 0.14); }
-        else { box("#78909c", dx - 0.66, dx - 0.58, 0, 2.2, CZ - 0.1, CZ + 0.1); box("#78909c", dx + 0.58, dx + 0.66, 0, 2.2, CZ - 0.1, CZ + 0.1);   // hers: an open doorway, two posts
-            sign("B-1 · BRUCK", 0.9, 0.26, dx - 1.35, 0.8, CZ + 0.1, 0, "#eceff1", "#37474f"); }
+        else { box("#6d4c41", a, dx - 0.6, fh, fh + 0.06, CZ - 0.12, CZ + 0.12); box("#6d4c41", dx + 0.6, b, fh, fh + 0.06, CZ - 0.12, CZ + 0.12);   // hers: an open doorway, a wooden cap on the low wall (no posts: they stood in the camera's way)
+            sign("B-1 · BRUCK", 0.9, 0.26, dx - 1.35, 0.8, CZ + 0.13, 0, "#eceff1", "#37474f"); }
     }
     // HER CELL — "a nicer cell": a real bed, a desk with a lamp, a window on the pines, a rug, a shelf
     into = furn;
