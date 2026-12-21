@@ -1106,6 +1106,35 @@ consenting wanted player (two clients) · 3. the DA / judge versus a player + re
 DEPLOY) · 4. the blocks + rising in the family alone, with `family-sim.mjs` · 5. friends in the family + opt-in turf (two
 clients) · 6. what is left.
 
+### 19.6 Log + hand-over (2026-12-21, part 4)
+**Landed:** slice 2 (⚖️ Player law's client + the relay's `/civic/plaw/*`) and slice 4 (🕴️ the blocks, alone) — see the
+careers entry in `3d/FEATURES.md` and ARCHITECTURE › Careers › "⚖️ Player law (stage 5) + 🕴️ the blocks (stage 6)".
+Pictures `3d/docs/qa/careersplaw-{mark,chip}-*`, `3d/docs/qa/careersturf-{map,door}-*`. Sim: `node scripts/family-sim.mjs`
+(a year: greedy −9.6 / min, patient +3…+6.5 / min, one block +5.8…+9.5 / min, an honest round 20–31 / min; gross a cycle
+by blocks minded 44 · 84 · 121 · 155 · 187 · 216). **The relay part is written + tested, NOT deployed**: `WORLD.plaw: 0`;
+until the coordinator deploys and switches it on, nobody sees the ⚙️ row and nothing heavy can happen.
+
+**Left — slice 3 (the DA / a judge versus a player):** the relay already takes `kind: "prosecute" | "judge"` (`PLAW_KINDS`)
+and `plaw.targetWhy` / `canAct` already decide them. To build: (1) in `pvp.js`, a DA / a judge ON SHIFT in the same
+courthouse as a booked player whose setting allows them gets a ✋ / 💬 "the docket" row (her ask rides the same `x.pl.a` /
+`pla` wire with the aid); (2) on HER device, before her hearing, the cell asks once: "a player at the DA's table / on the
+bench tonight?" (default the NPC; the judge ONLY if she picks a player judge — plan §8.4); (3) the official's device shows
+the case (her charges only) and picks lenient · standard · strict within 60 s → the reply; (4) her game turns that pick into
+the court through law's `court.js › DEFENSE_HOOKS` (an option whose `outcomes` are the band's — never better or worse than
+the band law computes for that sheet); (5) "Appeal to Judge Pfeffer" once, free, after a player judge's verdict (law's NPC
+re-roll — a second hook, or ask `features/law` for a `court.appeal()`); (6) a bench envelope found = `careers:scandal
+{ kind: "bench" }`. Test: a third two-page test like `careersplaw` (the cop books her, the DA argues, her court applies it).
+**Left — slice 5 (friends in the family + opt-in turf):** client-only on the party wire: a Don player's "🤝 Make her family"
+on a friend in her group → both say yes → each save keeps `turf.fam = { don: fid, name }` / `turf.members: [fid…]` (≤ 6);
+a family's name (picked, never typed) shows only to friends. TURF (both Dons switch it on, in a group): a block's colour on
+the easel map + a small painted tag on a wall at the block (local, seeded by the group), a sit-down between the two players
+(picked lines, each on their own device; the result is STANDING — family SP — never coins), "borrowing" the other family's
+herring van in a road event. Never at homes, never to a player outside a turf-on family, never in Dina's mode / Israel /
+Shabbos, no coins or items between players. Test: two pages (two Dons) like `careersplaw`.
+**Also left:** the store note's lines for Player law + turf (sent to the coordinator — `store/RESUBMIT_18PLUS.md` is the
+coordinator's), the What's New note for Player law (when the relay's switch goes on: "⚖️ Player law — let player cops arrest
+you, only for what the game saw. Off unless you turn it on."), fedprison's two hooks (asked of `ci/fedprison`, §19.4).
+
 ## What's New notes (ready, one per stage)
 - Stage 1: `{ id: "careers1", kind: "big", title: "Get a job", where: "The precinct · the hospital", text: "Join the force or the night shift at the ER. Ranks, a uniform and real calls." }`
 - Later stages: one each, written when they land.
