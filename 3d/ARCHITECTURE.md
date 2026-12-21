@@ -6650,5 +6650,9 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
 * **The meeting** goes through power: `ctx.power.mayor(kind, { meeting: true })` skips only the rung check (the price was
   the wait or the fund); the weekly count, Shabbos and `ctx.scandal.under` still stand.
 * **The fund's story** is decided when she pays (`S.fundOut`) and runs the next played day through `ctx.power.scandal`.
+* **The courthouse clerk (`clerk.js`):** `desks.js › EXTRA` for `courthouse`/`clerk` (careers' lawyer + judge wrap that
+  window) and, when no careers role does, its own wrap on `interior:enter`. The missing page is one row on law's
+  `court.js › EVENT_HOOKS` (solo only; `drop: 1` or, when found, a "hurt" nudge + the charge + `ctx.power.scandal`), decided
+  when she pays (`S.page { found, used }`), used once.
 * **Her own:** `store("secretary").mine` { id, leak, sharp, wage, owed }; a played day = the wage, then a leak roll
   (leak × 0.09 × her highest react `crooked` level in hall / trade / street) → `ctx.power.scandal({ src: "secretary" })`.
