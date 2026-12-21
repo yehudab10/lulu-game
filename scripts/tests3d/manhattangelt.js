@@ -64,6 +64,11 @@ module.exports = {
     const shot = async name => { if (!SHOTS) return; await t.frames(40); await t.page.screenshot({ path: path.join(QA, `manhattan-gelt-${name}-${tag}.png`) }); };
     await time("noon");
     await grounded();
+    // a lot ci/wallst has claimed shows its building, not our COMING SOON hoarding (it claims on manhattan:built, after ours is built)
+    const HO = await g(`(() => { const root = ctx.manhattan.root(), out = [];
+      for (const P of ctx.manhattan.plots()) { const h = root && root.getObjectByName("MhHoarding:" + P.id); if (!h) continue; let vis = true; for (let a = h; a; a = a.parent) if (!a.visible) vis = false; if (P.owner ? vis : !vis) out.push(P.id + (P.owner ? " claimed but its hoarding shows" : " unclaimed but no hoarding")); }
+      return out; })()`);
+    t.check("claimed lots show no hoarding (the free ones do)", HO.length === 0, JSON.stringify(HO));
     const spots = [["west", -150, -101.75, Math.PI / 2], ["east", 20, -98.25, -Math.PI / 2], ["bway", -81.75, -60, 0], ["broke", 61.75, -110, Math.PI], ["green", -78.25, -240, Math.PI]];
     const ms = [];
     for (const when of ["noon", "dusk"]) {

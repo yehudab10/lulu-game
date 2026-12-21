@@ -4869,6 +4869,10 @@ landings: `3d/docs/next/ci-highlife.md`.
   of power's daily hangar) — Mr. Zeitlin (📞, `community.addContact`) pays it from her coins when he can; behind 1 → a letter,
   `UPKEEP.crewWalks` → the crew walks (`jetWhy` blocks her own jet in power's `flyWhy`), `UPKEEP.repo` → power's `repossess()`.
   `payUp()` clears it all and brings the crew back.
+* **The suite as a home** (`suite.js`, landing 2): a standing booking (`SUITE`) — `night()` each played day adds a suite night
+  to the statement (`keeps().extra`) and keeps ONE comp `from: "standing"` waiting through `ctx.hotel.comp`; the bills'
+  crew-walks week → `drop()` (hotel's additive `uncomp(from)`, the manager's letter) and on `hotel:enter` Mr. Plotkin is
+  spawned in front of her in the lobby to say it (once). Test `highlifesuite`.
 * **Money** (golden rule 5): `scripts/tests3d/highliferules.js` — the honest fund ≈ +0.9 % a played week with ~15 % of weeks
   down, money past the room loses on average, every crooked path positive only cold and a loss with use, a greedy year loses,
   the jet's upkeep dwarfs what honest deals make. Played: `scripts/tests3d/highlife.js`.

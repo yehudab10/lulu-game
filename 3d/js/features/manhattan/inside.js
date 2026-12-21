@@ -59,18 +59,26 @@ export function buildInside(root, claimed) {
         for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
     }
     const B = [];
-    // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side)
+    // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side) — one
+    // group + wall list a lot: a lot claimed later (ci/wallst claims on manhattan:built, after this is built) hides its
+    // hoarding and never gets its walls (sync() / collide())
+    const HO = {};
     for (const P of LOTS) {
-        if (P.kind === "plaza" || claimed(P.id)) continue;
+        if (P.kind === "plaza") continue;
         const { x0, x1, z0, z1 } = P, h = P.reserved ? 2.6 : 2.4, c = P.reserved ? "#2E7D32" : "#C8A97E";
-        B.push([(x0 + x1) / 2, h / 2, z0, x1 - x0, h, 0.2, c], [(x0 + x1) / 2, h / 2, z1, x1 - x0, h, 0.2, c],
+        const HB = [], hcols = [], hg = new THREE.Group(); hg.name = "MhHoarding:" + P.id; add(hg);
+        HO[P.id] = { g: hg, cols: hcols };
+        HB.push([(x0 + x1) / 2, h / 2, z0, x1 - x0, h, 0.2, c], [(x0 + x1) / 2, h / 2, z1, x1 - x0, h, 0.2, c],
             [x0, h / 2, (z0 + z1) / 2, 0.2, h, z1 - z0, c], [x1, h / 2, (z0 + z1) / 2, 0.2, h, z1 - z0, c]);
-        for (let x = x0; x <= x1; x += 6) for (const z of [z0, z1]) cols.push([x, z, 0.5]);
-        for (let z = z0; z <= z1; z += 6) for (const x of [x0, x1]) cols.push([x, z, 0.5]);
+        for (let x = x0; x <= x1; x += 6) for (const z of [z0, z1]) hcols.push([x, z, 0.5]);
+        for (let z = z0; z <= z1; z += 6) for (const x of [x0, x1]) hcols.push([x, z, 0.5]);
         const face = P.facing, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
         const bx = face === "e" ? x1 + 0.15 : face === "w" ? x0 - 0.15 : cx, bz = face === "n" ? z1 + 0.15 : face === "s" ? z0 - 0.15 : cz;
         const ry = face === "e" ? Math.PI / 2 : face === "w" ? -Math.PI / 2 : face === "s" ? Math.PI : 0;
-        add(board(P.reserved ? L.SIGNS.timesSq : L.SIGNS.hoarding, bx, P.reserved ? 4.2 : 3.4, bz, P.reserved ? 14 : 7, P.reserved ? 3.5 : 1.75, ry, P.reserved ? "#212121" : "#5D4037", P.reserved ? "#FFEB3B" : "#FFFFFF"));
+        const bd = board(P.reserved ? L.SIGNS.timesSq : L.SIGNS.hoarding, bx, P.reserved ? 4.2 : 3.4, bz, P.reserved ? 14 : 7, P.reserved ? 3.5 : 1.75, ry, P.reserved ? "#212121" : "#5D4037", P.reserved ? "#FFEB3B" : "#FFFFFF");
+        hg.add(bd); own.push(bd);
+        const hm = new THREE.Mesh(boxes(HB), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); hm.name = "MhHoardingWalls"; hg.add(hm); own.push(hm);
+        hg.visible = !claimed(P.id);
     }
     // the street furniture: lamps (pole, arm, lit head) every 28 m both sides, a bin / a hydrant / a news box / a
     // bollard pair between them — on every grid street (not in the tunnels), kept clear of the corners
@@ -117,7 +125,9 @@ export function buildInside(root, claimed) {
     add(mesh);
     return {
         /** The walls into the live town (call once she's in: ctx.town.addCollider). */
-        collide() { for (const [x, z, r] of cols) { const w = ctx.manhattan.toWorld(x, z); if (ctx.town && ctx.town.addCollider) ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); } },
+        /** Hide the hoardings of lots claimed since (call after manhattan:built / on manhattan:claim). */
+        sync() { for (const [id, H] of Object.entries(HO)) H.g.visible = !claimed(id); },
+        collide() { this.sync(); const all = cols.slice(); for (const [id, H] of Object.entries(HO)) if (!claimed(id)) all.push(...H.cols); for (const [x, z, r] of all) { const w = ctx.manhattan.toWorld(x, z); if (ctx.town && ctx.town.addCollider) ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); } },
         dispose() {
             for (const o of own) {
                 if (o.dispose && !o.isObject3D) { o.dispose(); continue; }
