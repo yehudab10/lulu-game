@@ -35,7 +35,7 @@ async function account(R, name) {
 
 const base = 42000 + (process.pid % 15000);
 const ON = await relay(base, { NOTES: "1", NOTES_KEY: KEY, NOTES_CFG: JSON.stringify({ gapMs: 400, ipGapMs: 0, perDay: 4 }) });
-const OFF = await relay(base + 1, { NOTES_KEY: KEY });                // WORLD.notes as it ships: 0
+const OFF = await relay(base + 1, { NOTES: "0", NOTES_KEY: KEY });    // the kill switch thrown (WORLD.notes ships 1 since 2026-12-21)
 const NOKEY = await relay(base + 2, { NOTES: "1" });                  // no secret on the "Worker"
 try {
   console.log("▶ tidy (the text as it is kept)");
@@ -109,7 +109,7 @@ try {
   r = await NOKEY.form("/notes/read", { key: KEY });
   check("…and for a form post", r.st === 404);
   const cfg0 = await OFF.get("/world/config");
-  check("WORLD.notes ships 0", cfg0.j && cfg0.j.world && cfg0.j.world.notes === 0);
+  check("kill switch thrown: /world/config says notes 0", cfg0.j && cfg0.j.world && cfg0.j.world.notes === 0);
   const Z = await account(OFF, "");
   r = await OFF.post("/notes/put", { ...Z, text: "hello" });
   check("off: put answers off", r.st === 503 && r.j.why === "off");
