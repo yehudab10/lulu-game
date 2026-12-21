@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "thieves-fight-back", date: "2026-12-21", kind: "big", emoji: "🤸", title: "Pickpockets? Fight back",
+        text: "Watch for the 👀. When he reaches, roll away, hold your bag, bonk him with a pan or call the Shomrim. Moishe brings every coin back." },
     { id: "highlife-penthouse", date: "2026-12-21", kind: "small", emoji: "🏙️", title: "A penthouse on Gelt Street", where: "hw:manhattan",
         text: "Ask Ruben at Chutzpah Tower. The co-op board wants to know where your money came from. An envelope helps, until it doesn't." },
     { id: "ipo-go-public", date: "2026-12-21", kind: "small", emoji: "🔔", title: "Take your shop public",

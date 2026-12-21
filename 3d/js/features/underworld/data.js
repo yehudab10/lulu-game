@@ -56,7 +56,13 @@ export const TUNE = {
         levels: [[0, "😇 CLEAN"], [20, "🌡️ WARM"], [50, "🔥 HOT"], [80, "🚨 SCORCHING"]],
     },
     coinCap: 30,                 // the most a bad guy can ever take at once (always recoverable)
-    pickpocket: { min: 6, frac: 0.12, walk: 1.3, run: 5.4, tired: 3.9, tiredAfter: 5, getaway: 46, life: 45, tackleR: 2.2, auto: 1.05, spawn: [13, 17] },
+    pickpocket: { min: 6, frac: 0.12, walk: 1.3, run: 5.4, tired: 3.9, tiredAfter: 5, getaway: 46, life: 45, tackleR: 2.2, auto: 1.05, spawn: [13, 17],
+        // ci/thieves (roadmap 80): he TAILS her first (a tell she can see: 👀 over him, a neighbour's warning, his footsteps),
+        // then at arm's length a WINDOW with the reaction row — `window` s of game time (2.4 s: a thumb finds a 72-px
+        // button in well under a second; measured in test thieves). Walking off more than `reachR` × `leave` also wins.
+        tail: 2.2, tellR: 12, reachR: 2.4, window: 2.4, creep: 0.55, leave: 2,
+        shomerDelay: 5,          // s the Shomrim take after her call (they SAY so); then Moishe comes, catches him, walks it back
+        shoutR: 16 },            // 📣 STOP THIEF: a grown-up this close to HIM sticks a foot out
     rager: { life: 48, outrun: 140, outrunFor: 2.5, top: 0.95, bumpEvery: [5, 8], flat: 0.4, startBehind: 55 },
     gang: { tail: [32, 46], lose: 160, loseFor: 2, gap: 24, top: 0.97, startBehind: 70 },
     copBust: { sees: 52, seeFor: 0.5 },   // a cop with eyes on a bad guy this long pulls him over
@@ -247,6 +253,34 @@ export const PICK = {
     back: "🤼 Got 'em back! +{n} 💰",
     gone: "💨 He got away with {n} 💰…",
     mom: "My Yossi took your coins?! I'm SO sorry. Sending them back with interest. — his mother 👵",
+    // ── ci/thieves: the tell, the window, the answers ──
+    eyes: "👀",
+    warn: ["Watch your bag, sweetie! That one's got fingers!", "Miss! Behind you! The beanie!", "Hold your purse, honey — I know that face."],
+    notice: ["Is that guy… following me?", "Why is the beanie man walking EXACTLY my speed?", "Hm. Footsteps."],
+    reachTitle: "🫳 He's reaching for your bag!",
+    ranTitle: "🫳 He took {n} 💰!",
+    comingTitle: "🔦 Shomrim are coming",
+    roll: "ROLL AWAY", bag: "HOLD BAG", call: "SHOMRIM", shoutBtn: "STOP THIEF!",
+    // what HE says when it doesn't work
+    foil: {
+        roll: ["Huh?! Where'd she— *grabs air* WHOA—", "She ROLLED?! Who ROLLS?!"],
+        bag: ["*BOING* — OW. That's a very firm purse.", "*BOING* …okay. Okay. Message received."],
+        away: ["She's onto me. Never mind. I was just… walking.", "Eh. Too fast for me."],
+        call: ["SHOMRIM?! Nope. Nope nope nope.", "Did she say SHOMRIM? I'm a tourist! Bye!"],
+        bonk: ["Ow! Okay! OKAY! I'll go pick a different pocket!", "*sees stars* …mama?"],
+    },
+    luluFoil: {
+        roll: ["Not today, beanie!", "Rolled right out of that!"],
+        bag: ["MY bag. MY coins. Bye!", "Hands off, mister!"],
+        away: ["Yeah. Keep walking.", "Nice try!"],
+        call: ["Shomrim! …and he's gone. Love that."],
+        bonk: ["That's what you get!", "Hands where I can see them — on your head. Where it hurts."],
+    },
+    shout: { lulu: ["STOP! THIEF!", "SOMEBODY STOP HIM!"], help: ["Not on MY block!", "*sticks a foot out* Oops! My foot!", "Going somewhere, sonny?"],
+        none: ["…nobody here but the pigeons.", "…the pigeons are not helping."], down: ["WHOA— *SPLAT* …okay, okay, take 'em!"] },
+    dispatch: ["📞 Shomrim. A pickpocket? Stay put — Moishe's on his way. Give him a minute, he's fast. For Moishe.", "📞 Shomrim! We're coming. A minute. Moishe's putting his sneakers on."],
+    shomerBack: ["Here — every coin. Counted twice.", "Got 'em. All of 'em. He's sitting on the curb thinking about his choices."],
+    backAll: "🔦 Moishe brought back all {n} 💰",
 };
 
 // ── 🔦 Shomrim / 🔧 Chaverim tie-ins (the 📞 Call app) ───────────────────
