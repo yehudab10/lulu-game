@@ -286,6 +286,15 @@ module.exports = {
     t.check(`FARM: Chef Baruch's standing order pays more than selling cold (${FT[2].net} > ${F0.net}) and grows when she keeps it (${FR[0].maxN} > ${M.F.STANDING.n0})`, FT[2].net > F0.net && FR[0].maxN > M.F.STANDING.n0);
     t.check(`FARM: no faucet — the best hour (the Kugeltruck) ${Math.max(...FT.map(r => r.perHour))} ≤ 1,000/h; an ordinary trunk ${FT[2].perHour}/h`, Math.max(...FT.map(r => r.perHour)) <= 1000 && FT[2].perHour <= 700);
     t.check("FARM: the floor clears Yankel's dearest crate (one more crate never loses)", Object.values(M.F.FARM_GOODS).every(g => R.floorOf(D.JOBBER, g, 0, D.STALL.cap) >= R.buyPrice(g, 1e6, D.STALL.cap)));
+    // the green lane at TWO trips a day: stopped more often (Plotz's interest climbs, she sees it), the cost still in proportion
+    const g2 = simMean(M, { mode: "honest", trips: 2, green: 1 }, 40), h2 = TR[1].net;
+    console.log(`    [trade green] always green, 2 trips a day: mean ${g2.net} (${Math.round(100 * g2.net / h2)} % of honest ${h2}) · worst ${g2.min} · stopped ${g2.caught} of ${g2.crossings} (federal ${g2.fed}) · ${g2.perHour}/h`);
+    t.check(`…two green walks a day is no cliff: below honest, still ahead in the worst month (${g2.net} of ${h2}, worst ${g2.min})`, g2.net < h2 && g2.net > 0.6 * h2 && g2.min > 0);
+    // the lazy trader: one bag — well under a decent route / earn's decent hour
+    //   (one way + no orders + one bag never covers a 900 ticket: that trader stays home — 0, never a loss)
+    const LZ = BG[0], LZ1 = sim(M, { mode: "honest", trips: 1, both: false, orders: false, bags: 1 });
+    console.log(`    [trade sim] LAZY (one bag, 1 trip/day): ${LZ.net} over 30 days · ${LZ.perHour}/h · one way + no orders + one bag: ${LZ1.net} (went ${LZ1.went}×)`);
+    t.check(`the lazy trader earns well under a decent route (${LZ.perHour}/h < 432/h)`, LZ.perHour > 0 && LZ.perHour < 432);
     t.check(`Purim pays more than an ordinary month (${P.net} vs ${H.net})`, P.net > H.net);
   },
 };

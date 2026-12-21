@@ -102,6 +102,7 @@ export const L = {
     stallQ: (kg, cap) => cap ? `By the carton. Your bags: ${kg} of ${cap} kg. What do you want?` : "By the carton. …And you'll carry it in what, your pockets? A Shlepper — 23 kilos, unbreakable, almost.",
     bag: n => n ? `👝 Another Shlepper · ${BAGS.price} 💰 (the airline charges a little more for each one)` : `👝 A Shlepper bag · ${BAGS.price} 💰`,
     row: (g, p) => `${g.icon} ${g.short} · ${p} 💰 · ${g.kg} kg`,
+    newBag: (n, fee) => `That one starts bag number ${n}, motek. At the airport that bag is ${fee} 💰 — the buyers in New York had better be hungry.`,
     full: "No room, motek. Your bags are full — another Shlepper, or less halva. Less halva is never the answer.",
     closed: "Kilo & Sons is shuttered. (Shabbos, or night — even Shmulik sleeps.)",
     done: "‹ That's all",
