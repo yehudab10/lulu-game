@@ -33,23 +33,28 @@ export const BAGS = { kg: 23, price: 60, fee: 75, grow: 2, name: "the Shlepper",
 export const CUSTOMS = { allowance: 300, rate: 0.15, storage: 25, line: 4.0, officer: "Officer Plotz", desk: { dx: -2.6, dz: 2.2 } };
 // the green lane (slice 3; in the sim from day one so the crooked road's EV is proven before it's played)
 //   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) (the same trick again, cooling)
-//   caught: everything seized + a fine × what she paid; past `federal` (what she paid) it's a federal charge
-export const GREEN = { base: 0.16, perBag: 0.05, file: 0.15, heat: 0.34, heatK: 3, fade: 6, fine: 1.0, federal: 3000,
-    charge: "SMUGGLING (UNDECLARED GOODS)", fedCharge: "SMUGGLING (FEDERAL)" };
+//   caught: THAT load seized + a fine × what she paid (never more); past `federal` (what she paid) it's a federal charge
+export const GREEN = { base: 0.17, perBag: 0.06, file: 0.15, heat: 0.3, heatK: 3, fade: 6, fine: 0.5, federal: 3000,
+    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)" };   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
 
 // ── 🤝 THE BUYERS (home) ──
-//   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less · half: a
+//   wants: good → what the FIRST one is worth to them today · depth: every next unit keeps e^(−1/depth) of the last, down to
+//   `floor` × the first (above the source cost + duty: more never makes less) · half: a
 //   flood they took fades by half every `half` played days · where: the room + the hotspot whose person she talks to
 export const BUYERS = {
     pinter: { name: "Mr. Pinter", at: "Glatt Mahal", emoji: "🛒", color: "#2E7D32", room: "market", hot: "manager",
-        wants: { halva: 330, puff: 250, zaatar: 230, dates: 380 }, depth: 12, half: 3 },
+        wants: { halva: 330, puff: 250, zaatar: 230, dates: 380 }, depth: 12, half: 1.5, floor: 0.5 },
     chef:   { name: "Chef Baruch", at: "the Gevaldik Grill", emoji: "🥩", color: "#6D4C41", room: "wallstGrill", hot: "maitreTalk",
-        wants: { zaatar: 290, dates: 400, halva: 300 }, depth: 8, half: 4 },
+        wants: { zaatar: 290, dates: 400, halva: 300 }, depth: 9, half: 1.5, floor: 0.5 },
     faivel: { name: "Faivel", at: "the Gevaldik Grill", emoji: "🤵", color: "#37474F", room: "wallstGrill", hot: "maitreTalk",
-        wants: { silver: 820, glass: 480 }, depth: 6, half: 5 },
+        wants: { silver: 820, glass: 480 }, depth: 8, half: 1.5, floor: 0.55 },
+    // the bulk buyer at home: Feldman's depot takes ANY load (a hold-full too) for less — he sends a van (a row in her 📱 card).
+    //   More never makes less: whatever the shops won't take at a good price, he will, above what it cost her.
+    feldman: { name: "Mr. Feldman", at: "Feldman's depot (he sends a van)", emoji: "🚚", color: "#455A64", phone: true,
+        wants: { halva: 150, puff: 112, zaatar: 130, dates: 175, silver: 370, glass: 215 }, depth: 40, half: 1.5, floor: 0.8 },
     // in Israel (slice 2): Shmulik buys what Americans bring — at his own stall, out of her Shleppers
     shmulik: { name: "Shmulik", at: "Kilo & Sons, the shuk", emoji: "📦", color: "#5D4037", il: true,
-        wants: { cereal: 140, vits: 95, sneaks: 420 }, depth: 7, half: 3 },
+        wants: { cereal: 140, vits: 95, sneaks: 420 }, depth: 9, half: 1.5, floor: 0.55 },
 };
 
 /** Where she buys the home → Israel goods: Mr. Pinter's back room (his ✋ menu gets the rows once she owns a Shlepper). */
@@ -136,4 +141,4 @@ export const L = {
     pin: "🧳 Trade", pinSub: (kg, v, held) => held ? `held at JFK customs · ${held} 💰 owed` : v ? `${kg} kg · paid ${v} 💰` : "nothing in stock",
 };
 // ── ✈️ HER JET'S HOLD (slice 3: power's jet / highlife's bills — fuel a leg, the crew a played week): no baggage fees ──
-export const JETHOLD = { kg: 400 };
+export const JETHOLD = { kg: 400, pallet: 3 };   // pallet: Shmulik's brother's warehouse in Talpiot (and Pinter's loading dock) sell BY THE PALLET to someone who lands with a hold — supply × pallet (slice 3 wires it)

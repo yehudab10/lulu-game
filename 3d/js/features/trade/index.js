@@ -254,7 +254,7 @@ export function offer(bid, id) {
     const b = BUYERS[bid];
     if (!b || !b.wants[id]) return 0;
     const o = orderFor(bid, id);
-    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, today(), b.half), b.depth, R.seasonMul(SEASONS, id, seasonIds()) * (o ? ORDERS[o.k].mul : 1));
+    return R.unitPrice(b.wants[id], R.glut(S.buyers[bid] || {}, id, today(), b.half), b.depth, R.seasonMul(SEASONS, id, seasonIds()) * (o ? ORDERS[o.k].mul : 1), b.floor);
 }
 export const haveOf = id => S.home.filter(u => u.g === id).length;
 export const carryOf = id => (S.where === "il" ? S.carry.filter(u => u.g === id).length : 0);
@@ -297,7 +297,7 @@ export async function buyerMenu(rt, bids, orig) {
         const opts = [];
         for (const r of rows) opts.push(sellLabel(r.bid, r.id) + (bids.length > 1 ? ` · ${BUYERS[r.bid].name}` : ""));
         const allRow = rows.length === 1 && rows[0].n > 1;
-        if (allRow) opts.push(L.sellAll(GOODS[rows[0].id], rows[0].n, R.sellRun(BUYERS[rows[0].bid].wants[rows[0].id], R.glut(S.buyers[rows[0].bid] || {}, rows[0].id, today(), BUYERS[rows[0].bid].half), BUYERS[rows[0].bid].depth, R.seasonMul(SEASONS, rows[0].id, seasonIds()), rows[0].n).reduce((a, c) => a + c, 0)));
+        if (allRow) opts.push(L.sellAll(GOODS[rows[0].id], rows[0].n, R.sellRun(BUYERS[rows[0].bid].wants[rows[0].id], R.glut(S.buyers[rows[0].bid] || {}, rows[0].id, today(), BUYERS[rows[0].bid].half), BUYERS[rows[0].bid].depth, R.seasonMul(SEASONS, rows[0].id, seasonIds()), rows[0].n, BUYERS[rows[0].bid].floor).reduce((a, c) => a + c, 0)));
         for (const id of hs) opts.push(L.buyHome(GOODS[id], stallPrice(id)));
         opts.push(L.talk, "‹ Not now");
         const s = SEASONS.find(x => x.when.some(w => seasonIds().includes(w)));
