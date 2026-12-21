@@ -398,6 +398,20 @@ export function actFor(verb, D = {}) { const v = VERB_ACT[verb]; return v == nul
 /** Does that animation exist? */
 export function hasAct(kind) { if (!kind) return false; return kind.startsWith("car:") ? !!CAR_KINDS[kind.slice(4)] : !!KINDS[kind]; }
 
+/** 🌍 ON THE WIRE (ci/props; coordinator-approved, rule 11): what she just did goes out as [code, seq] on her existing update
+ *  (multiplayer `d.ha` / party `x.ha`) for ~1.2 s — code = the index here. APPEND ONLY (an old client clamps an unknown code
+ *  and plays nothing). */
+export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER"];
+/** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
+export function otherEnv(person) {
+    if (!person || !person.obj) return null;
+    return {
+        person, room: null,
+        puff(x, y, z, vx, vy, vz, size, life, rgb) { N.puffs++; const fx = ctx.car && ctx.car.fx; if (fx && fx.emit) fx.emit(x, y, z, vx, vy, vz, size, life, rgb); },
+        pop(anchor, text, color = "#FFE082", y = 2.2) { try { floater(anchor, text, color, 1.1, y); } catch (e) { /* */ } },
+        add(o) { ctx.scene.add(o); },
+    };
+}
 /** Play an action: kind (KINDS) · opts { env (streetEnv() by default), target: { obj, person?, y? }, prop: () => a fresh
  *  copy of the thing (to throw / eat), held: the thing in her hand, healed, owner, attach(), detach(), worn(), keep }.
  *  → true if something played. Never throws. */

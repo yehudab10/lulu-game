@@ -20,7 +20,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
 import { input, addTouchButton, glyph } from "../../input.js";
 import { models, ensureModels } from "../../models.js";
-import { ID, BAG_MAX, CAP, ITEMS, LINES, LABELS, SHORT, MARKS, STARE } from "./data.js";
+import { ID, BAG_MAX, CAP, ITEMS, LINES, LABELS, SHORT, MARKS, STARE, WORLD, AGAIN } from "./data.js";
 import { makeProp } from "./props.js";
 import { shared } from "../../core/save.js";
 import { tone } from "../interiors/fx.js";
@@ -30,12 +30,13 @@ import { G as GADGET, fireOnFoot, missilesN, spend, onMissileHit } from "./gadge
 import { kickNear } from "../life/wind.js";
 import { alarmClear } from "../life/alarm.js";
 import { PORCH, tackle } from "../crime/porch.js";
-import { play, busy, fly, streetEnv, roomEnv, actInfo, clearActs, playCar, actFor, hasAct, VERB_ACT } from "./act.js";
+import { play, busy, fly, streetEnv, roomEnv, otherEnv, actInfo, clearActs, playCar, actFor, hasAct, VERB_ACT, WIRE } from "./act.js";
 import { current as currentRoom } from "../interiors/engine.js";
 
-const S = store("houseitems", { bag: [], hand: 0, away: false });
+const S = store("houseitems", { bag: [], hand: 0, away: false, mem: {} });
+if (!S.mem || typeof S.mem !== "object") S.mem = {};
 if (!Array.isArray(S.bag)) S.bag = [];
-const R = { arm: "", armT: 0, keepT: 0, marked: {}, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
+const R = { arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const log = (ev, d = {}) => { R.log.push(Object.assign({ ev }, d)); if (R.log.length > 60) R.log.shift(); emit("houseitems:" + ev, d); };
@@ -234,9 +235,10 @@ export function use(opts = {}) {
         consumed = true; act(actFor("THROW", D), { target: null, prop: fresh }, true);
     } else if (verb === "GIVE") {
         const fk = famOf(target), fav = fk ? favouriteOf(fk) : null;
-        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : pl.fav ? LINES.GIVE.fav : fav && D.food ? LINES.GIVE.notFav : LINES.GIVE.neighbour;
+        const favFresh = pl.fav && fk ? fresh("fed", "fed:" + fk) : false;
+        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : pl.fav ? (favFresh ? LINES.GIVE.fav : AGAIN.fed) : fav && D.food ? LINES.GIVE.notFav : LINES.GIVE.neighbour;
         say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN", fav: fav ? ITEMS[fav].name : "" }), target.obj, 3.2);
-        if (pl.fav && fk) { const day = playedDay(), k = "fav:" + fk; if (R.marked[k] !== day) { R.marked[k] = day; try { ctx.homes && ctx.homes.favour && ctx.homes.favour(fk, "favourite"); } catch (e) { /* */ } } }
+        if (favFresh) { try { ctx.homes && ctx.homes.favour && ctx.homes.favour(fk, "favourite"); } catch (e) { /* */ } }
         if (target.owner && ctx.homes && ctx.homes.returned) ctx.homes.returned(it.from, it.id);
         consumed = true;
         act("GIVE", { target, prop: fresh, owner: !!target.owner }, true);
@@ -282,21 +284,31 @@ function takeOut() {
     log("use", { id: it.id, verb: "TAKE", target: null });
     return { verb: "TAKE", target: null };
 }
-/** The street turns to look (homes' crowd) + says what it thinks; the block remembers (react), once a played day. */
+/** 🌍 THE WORLD LIMITS IT, NOT A COUNTER (golden rule 14 › no hard limits): was this done here lately? Lately = how long
+ *  the world takes to forget / need it again (data.js WORLD: a stoop gets dirty again, a family digests, the street's
+ *  patience). Records now either way. → true = fresh (it counts), false = "again?" (the world says so, nothing more). */
+function fresh(kind, k) {
+    const now = Date.now(), last = S.mem[k] || 0, ok = !last || now - last > (WORLD[kind] || 3600) * 1000;
+    S.mem[k] = now;
+    const keys = Object.keys(S.mem); if (keys.length > 200) for (const x of keys.sort((a, b) => S.mem[a] - S.mem[b]).slice(0, 50)) delete S.mem[x];
+    saveSoon();
+    return ok;
+}
+/** The street turns to look (homes' crowd) + says what it thinks; the block remembers (react) — the same thing again soon
+ *  after and they've seen it ("again with the chicken?"): no new deed. */
 function noticed(key, id) {
     const L = STARE[key];
+    const again = !fresh("stare", "stare:" + key + ":" + (ctx.town && ctx.town.id || ""));
+    const pool = again && AGAIN[key] ? AGAIN[key] : L;
     let who = [];
-    try { if (ctx.homes && ctx.homes.stare) who = ctx.homes.stare(14, 4, L && L.grown, L && L.kid) || []; } catch (e) { /* */ }
-    R.lastStare = { key, n: who.length };
-    if (who.length) remember(key, id);
+    try { if (ctx.homes && ctx.homes.stare) who = ctx.homes.stare(14, 4, pool && pool.grown, pool && pool.kid) || []; } catch (e) { /* */ }
+    R.lastStare = { key, n: who.length, again };
+    if (who.length && !again) remember(key, id);
     return who;
 }
 function remember(key, id) {
     const m = MARKS[key];
     if (!m || !ctx.react || !ctx.react.did) return;
-    const day = playedDay(), k = key + ":" + id;
-    if (R.marked[k] === day) return;
-    R.marked[k] = day;
     try { ctx.react.did("prop:" + key.toLowerCase(), m, [], key === "SWEEP" ? "trade" : "street"); } catch (e) { /* */ }
 }
 // ── the context table's effects (contexts.js rows name one) ──
@@ -309,17 +321,17 @@ const EFFECTS = {
     spendPepper: () => { spend("pepper"); return true; },
     wearIt: () => true,          // (useContext puts it on: the row's fx is WEAR)
     // 🧹 a shop's stoop swept: the shops' crowd remembers (once a front a played day)
-    sweepStoop: t => { if (t && t.id) remember("SWEEP", t.id); return true; },
+    sweepStoop: t => { if (!t || !t.id) return true; if (!fresh("stoop", "stoop:" + t.id)) return pick(AGAIN.stoop); remember("SWEEP", t.id); return true; },
     // 🧴 a family's porch plants watered: they owe her a favour (homes' family record; once a door a played day)
-    waterPlants: t => { if (!t || !t.key) return false; const day = playedDay(), k = "water:" + t.key; if (R.marked[k] === day) return true; R.marked[k] = day; try { if (ctx.homes && ctx.homes.favour) ctx.homes.favour(t.key, "plants"); } catch (e) { /* */ } remember("WATER", t.key); return true; },
+    waterPlants: t => { if (!t || !t.key) return false; if (!fresh("plants", "water:" + t.key)) return pick(AGAIN.plants); try { if (ctx.homes && ctx.homes.favour) ctx.homes.favour(t.key, "plants"); } catch (e) { /* */ } remember("WATER", t.key); return true; },
 };
-const playedDay = () => (ctx.react && ctx.react.debug && ctx.react.debug.S ? ctx.react.debug.S.played : 0);
 /** Use a matched context row: its effect, its line, used up if it says so. sayFn(text, anchor) — a bubble here. */
 function useContext(it, m, sayFn, env = null) {
     const { row } = m, id = it ? it.id : "pepper", name = it ? ITEMS[it.id].name : "pepper spray";
-    try { (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
+    let res = null;
+    try { res = (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
     const T0 = m.target && typeof m.target === "object" ? m.target : {};
-    sayFn(fill(pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours" }), null);
+    sayFn(fill(typeof res === "string" ? res : pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours" }), null);
     if (row.do === "wearIt" && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
     // what it looks like (the row's `fx`): at the thing / person the row is about, when it has a place
     const T = m.target && typeof m.target === "object" ? m.target : null, tx = T ? (T.x != null ? T.x : T.sp && T.sp.x) : null, tz = T ? (T.z != null ? T.z : T.sp && T.sp.z) : null;
@@ -350,6 +362,9 @@ export function inRoom(rt, P) {
 function act(kind, opts = {}, hideHand = false) {
     const ok = play(kind, opts);
     R.acts++; R.lastAct = kind;
+    // (friends see it: [code, seq] on her update for a moment — not from a room: rooms send their own pose bits)
+    const code = WIRE.indexOf(kind);
+    if (ok && code >= 0 && !opts.env) R.wire = { code, seq: ((R.wire && R.wire.seq) | 0) % 999 + 1, t: Date.now() };
     if (ok && hideHand) R.hideT = 1.2;
     return ok;
 }
@@ -612,6 +627,23 @@ ctx.houseitems = {
     /** What other players should see on her (on foot): the thing drawn in her hand · the thing worn on her head (ids or null). */
     get shown() { return R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.worn ? R.worn.id : null; },
+    /** What she just did, for her update (multiplayer d.ha / party x.ha): [code, seq] for ~1.2 s after, else null. */
+    get wireAct() { const w = R.wire; return w && Date.now() - w.t < 1200 && onFoot() ? [w.code, w.seq] : null; },
+    /** Another player's walker did a prop action (their d.ha / x.ha): play it on them once per seq — clamped to the known
+     *  codes (an unknown one plays nothing), only near enough to see. person = their Person, ha = [code, seq], hand = their hand item. */
+    playOther(person, ha, hand) {
+        if (!person || !person.obj || !Array.isArray(ha) || ha.length !== 2) return false;
+        const U = person.obj.userData, code = ha[0] | 0, seq = ha[1] | 0;
+        if (U.hiSeq === seq) return false;
+        U.hiSeq = seq;
+        const kind = code >= 0 && code < WIRE.length ? WIRE[code] : null;
+        if (!kind) return false;
+        const me = ctx.foot && ctx.foot.pos, o = person.obj.position;
+        if (me && Math.hypot(o.x - me.x, o.z - me.z) > 40) return false;
+        const D = hand && ITEMS[hand] ? hand : null;
+        R.otherPlayed = (R.otherPlayed | 0) + 1; R.otherLast = kind;
+        return play(kind, { env: otherEnv(person), prop: D ? () => propOf(D) : null, held: () => U.hiHand || null });
+    },
     /** Dress ANOTHER player's walker (a Person) with her hand item / worn item — the same props, the same spots (multiplayer's
      *  everyone, party's friends). Cheap when nothing changed; unknown ids are ignored. */
     dressOther(person, hand, worn) {
@@ -647,7 +679,7 @@ ctx.houseitems = {
         act("FRY", { env: roomEnv(rt), prop: () => propOf("pan"), healed: hurt });
         const V = rt.data && rt.data.V, key = V && V.home && V.home.key;
         let line = pick(LINES.FRY.self);
-        if (V && V.mode === "guest" && key) { const day = playedDay(), k = "fry:" + key; if (R.marked[k] !== day) { R.marked[k] = day; try { ctx.homes && ctx.homes.favour && ctx.homes.favour(key, "egg"); } catch (e) { /* */ } line = pick(LINES.FRY.guest); } }
+        if (V && V.mode === "guest" && key) { if (fresh("ate", "ate:" + key)) { try { ctx.homes && ctx.homes.favour && ctx.homes.favour(key, "egg"); } catch (e) { /* */ } line = pick(LINES.FRY.guest); } else line = pick(AGAIN.ate); }
         else if (V && V.mode === "sneak") { try { rt.data.noise && rt.data.noise(0.9, u); } catch (e) { /* */ } line = pick(LINES.FRY.sneak); }
         try { rt.bubble(line, rt.lulu.obj, 3); } catch (e) { /* */ }
         log("use", { id: "pan", verb: "FRY", target: V ? V.mode : null });
@@ -663,5 +695,5 @@ ctx.houseitems = {
     add, use, swap, addTarget,
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
-    debug: { ready: () => !!models.homesItems, VERB_ACT, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; R.arm = ""; R.armT = 0; R.keepT = 0; R.marked = {}; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
+    debug: { ready: () => !!models.homesItems, VERB_ACT, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
 };

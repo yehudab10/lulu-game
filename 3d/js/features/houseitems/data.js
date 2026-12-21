@@ -53,6 +53,19 @@ export const LABELS = {
 export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
 /** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
 export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 }, GIVE_fav: { generous: 1 } };
+/** 🌍 How long the WORLD takes to need it again (golden rule 14 › no hard limits — no "≤ N a day"): seconds of real time.
+ *  Inside it the same kindness / joke gets the world's "again?" — a line, no new memory, no favour (rule 5 stays kept by
+ *  shrinking returns, not a counter). */
+export const WORLD = { stare: 1800, stoop: 4 * 3600, plants: 6 * 3600, fed: 12 * 3600, ate: 3 * 3600 };
+export const AGAIN = {
+    SQUEAK: { grown: ["Again with the chicken?!", "We SAW the chicken, Lulu. We saw it.", "*doesn't even look up* …the chicken. Again."], kid: ["The chicken's back!", "Do the chicken again! …wait, you did."] },
+    WEAR_lampshade: { grown: ["Still with the lampshade.", "It hasn't gotten funnier, sweetheart."], kid: ["Lamp lady again!"] },
+    stoop: ["*sweeps* — the owner leans out: \"It's still clean from before, mamele! Come back when the pigeons have had their say.\"", "*sweeps a clean stoop* — \"You already did it! It's SPARKLING. Go, go, enjoy your day.\""],
+    plants: ["*psst psst* — \"Lulu, they're DROWNING. They've had plenty, thank you!\"", "*mists the ferns again* — a voice through the screen: \"They're plants, not FISH!\""],
+    fed: ["Again? Sweetheart, I'm on a DIET. …fine, leave it on the porch.", "Another one?! You're spoiling us. My cardiologist says no. My heart says… also no. Thank you!"],
+    ate: ["*fries another egg* — \"We JUST ate, Lulu. …it smells wonderful, though.\"", "*sizzle* — \"Another egg?! Nobody's hungry, mamele. Save it for Shabbos.\""],
+};
+
 /** The street's answer when she does something silly with a prop where it doesn't help (crowdStare's lines). */
 export const STARE = {
     SQUEAK: { grown: ["…did that chicken just SQUEAK at me?", "Nu? A chicken? In THIS economy?", "*stares at the rubber chicken* …I have questions."], kid: ["AGAIN! Do it AGAIN!", "*giggles* The chicken TALKED!", "Can I hold the chicken?!"] },
