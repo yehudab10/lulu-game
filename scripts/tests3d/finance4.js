@@ -1,5 +1,5 @@
 // 💹 GELT STREET, landing 4 (features/finance — ci/finance, roadmap 74 D): THE BROKER'S DESK + THE LICENCE.
-//   • THE REGULATOR (the Office of No Funny Business — a parody office of our own): the exam is one played case (a fee, one a
+//   • THE REGULATOR (the Fairness Commission — a parody office of our own): the exam is one played case (a fee, one a
 //     real day): find the funny line on the tape, then the knock → a Clerk
 //   • a shift = two or three NPC cases on real tickers (insider / pump / churn / front-running / clean), the case file on the
 //     sheet, the knock (subpoena / a warning / wrong door); paid by the worse of the two through careers

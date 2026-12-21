@@ -1,4 +1,4 @@
-// features/finance/regulator.js — 🕵️ THE REGULATOR (landing 4): the Office of No Funny Business — a parody agency of our own.
+// features/finance/regulator.js — 🕵️ THE REGULATOR (landing 4): the Fairness Commission — a parody agency of our own.
 // A shift is two or three NPC CASES. Each: THE CASE FILE on the sheet (the day's news line + a tape of four lines on a real
 // ticker, ctx.stocks' price; rules.js › buildCase, seeded by the call), she picks the funny line (or "clean"); then THE
 // KNOCK: the suspect comes to the door (here: walks up to the desk) — the subpoena, a warning, or "wrong door". Paid by careers

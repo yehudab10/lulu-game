@@ -52,7 +52,7 @@ export const BROKER = {
             2: "Broker! A real one. Your name goes on a little brass plate. It's the size of a stamp.",
             3: "Senior broker. You get the clients who ask a lot of questions. Congratulations?",
             4: "Branch manager. You're in charge of the desk, the mug and Mr. Feivish. Good luck with the mug.",
-            5: "Partner! Your name on the door: Nachas, Gelt & Lulu. The sign guy is coming Tuesday.",
+            5: "Partner! Your name on the door: Nickel, Dime & Lulu. The sign guy is coming Tuesday.",
         })[r] || "",
         fired: "Licence on the desk, please. And the mug. No — that's MY mug.",
         welcome: (t, rk) => L.greetBroker(rk),

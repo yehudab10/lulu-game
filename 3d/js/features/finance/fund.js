@@ -1,4 +1,4 @@
-// features/finance/fund.js — 🏦 THE FUND (landing 3): Kessler Kapital, from Junior to running one (Founder: "Lulu Kapital").
+// features/finance/fund.js — 🏦 THE FUND (landing 3): Chutzpah Capital, from Junior to running one (Founder: "Lulu Kapital").
 // The money is NPC investors' (SAVE.fund.aum — paper, never a coin of hers or a player's); its NAV follows the REAL tape of
 // what she holds (rules.js › navOf over ctx.stocks.quote — guarded: without the market the NAV stands still). A shift is
 // three of: THE MORNING MEETING (the boss wants "alpha": where does the money go this week — the books-backed pick, spread

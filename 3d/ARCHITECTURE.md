@@ -6240,8 +6240,12 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   uniform into clothes' `PIECES` — the drawn `career_fin` lanyard + ticker tape in `ACC_SHAPES`); `home.hot` is none: the desk
   (`index.js › desk`) runs careers' `hire` / `startShift` / `quit` / `blocked` + `INDOOR.broker`. A broker's `calls` ARE the
   clients (`id` = the client, `min` = the rank they start coming at).
-- **Where the desk stands** (`index.js › spots / deskRoom`): ci/wallst's brokerage when `ctx.wallst.room("brokerage")` returns
-  { id, spots: { desk, her, client, host, door } }; else `STANDIN` (heist's room `bank`). On `interior:enter` of that room:
+- **Where the desks stand** (`index.js › deskAt / spots / deskRoom`): with ci/wallst's street on (`ctx.wallst.on` + enabled),
+  `data.js › WROOMS` — Nickel & Dime Brokerage (`ctx.wallst.room("broker")`: broker + trader + analyst, a free corner beside
+  Mendy's desk), Chutzpah Capital's floor (`fundFloor`: the fund), the Fairness Commission (`regulator`) — each with its own
+  spot map + host (`HOSTS`: Mr. Feivish / Mr. Kessler / Inspector Gittel) and only its own jobs on the desk; with the street
+  off, every job at `STANDIN` (heist's room `bank`). The names are ci/wallst's (`NAMES`, `FUND_NAME`, `AGENCY`). careers'
+  `K.placeOk` is CHAINED (corporate's first): at a finance desk = at work. On `interior:enter` of that room:
   `stage.js › buildDesk` (code-built, `rt.add`), Mr. Feivish (`finHost`) while open, ONE hot `finDesk`. Not in a party game.
 - **Staging** (`stage.js`, room-agnostic): `walkIn` (a person from the door to the client's chair, seated), `walkOut`, `seatHer`
   / `standHer`, `act`, THE SHEET (`#finSheet`, a 256 × 340 canvas drawn by the caller: `paper` / `line` / `stamp`; `hideSheet`
