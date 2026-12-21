@@ -150,7 +150,7 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.dialogOpen`, "closed", 15000);
       const c2 = await coins();
       t.check("…dropped off: +6 (and no more delivery)", c2 - c1 === 6 && !(await g(`ctx.homes.delivery`)), `${c1} → ${c2}`);
-      t.check("never past homes' day cap", await g(`ctx.homes.jobs().coins <= ctx.homes.jobs().cap`));
+      t.check("never past homes' day curve (cap + its small-change tail)", await g(`ctx.homes.jobs().coins <= ctx.homes.jobs().cap + ctx.homes.jobs().tail`));
       await g(`(${D}.force.where = null, true)`);
     });
 

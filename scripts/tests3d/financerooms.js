@@ -29,6 +29,13 @@ module.exports = {
       await g(`(() => { const id = ctx.wallst.room(${JSON.stringify(key)}); ctx.interiors[id].enter({ exit: () => {}, from: "foot" }); return true; })()`);
       return t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === __lulu3d.ctx.wallst.room(${JSON.stringify(key)})`, `inside ${key}`, 60000);
     };
+    // 🚪 a picture from each room's door (the desk's sign reads from there) — and an upright phone's too
+    const fromDoor = async (label, up) => {
+      if (up) { await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10); }
+      await g(`(() => { const S = ${room}.data.finS, L = ${room}.lulu.obj, x = S.door.x, z = S.door.z + 0.8; L.position.set(x, 0, z); L.rotation.y = Math.atan2(S.desk.x - x, S.desk.z - z); return true; })()`);
+      await t.frames(50); await t.shot(label);
+      if (up) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10); }
+    };
     await step("the brokerage", async () => {
       if (!await into("broker")) return;
       await t.frames(30);
@@ -36,6 +43,8 @@ module.exports = {
       t.check("…its jobs: broker, trader, analyst", await g(`JSON.stringify(${room}.data.finAt.jobs) === JSON.stringify(["broker","trader","analyst"])`));
       t.check("📈 the bank lobby has no finance desk while the street is on", await g(`ctx.finance.deskAt("bank") === null && ctx.finance.deskRoom("broker") === ctx.wallst.room("broker")`));
       await t.shot("broker");
+      t.check("🪧 the desk has a sign that faces the door", await g(`!!${room}.data.finSign`));
+      await fromDoor("broker-door");
       await g(`(() => { ${D}.hire("broker"); ${D}.ledger().by = {}; ${D}.ledger().coins = 0; return true; })()`);
       await g(`(${FD}.F.force.desk = 0, ${FD}.F.force.my = 0, ${FD}.BK.force.pick = "well", true)`);
       await drive(`${FD}.desk()`, "a broker's shift in the brokerage");
@@ -47,12 +56,14 @@ module.exports = {
       await t.frames(30);
       t.check("🏦 Chutzpah Capital's floor: the fund's desk (fund only)", await g(`${room}.data.finAt && ${room}.data.finAt.key === "fundFloor" && ${room}.hots.some(h => h.id === "finDesk")`));
       await t.shot("fund");
+      await fromDoor("fund-door"); await fromDoor("fund-door-up", true);
     });
     await step("the Fairness Commission", async () => {
       if (!await into("regulator")) return;
       await t.frames(30);
       t.check("🕵️ the Commission: the investigator's desk, Inspector Gittel", await g(`${room}.data.finAt && ${room}.data.finAt.key === "regulator" && ${room}.hots.some(h => h.id === "finDesk") && (!${room}.byId.finHost || /Gittel/.test(${room}.byId.finHost.name))`));
       await t.shot("regulator");
+      await fromDoor("regulator-door");
     });
   },
 };

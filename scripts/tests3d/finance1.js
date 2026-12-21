@@ -55,7 +55,7 @@ module.exports = {
       const w0 = await g(`ctx.wallet ? ctx.wallet.coins : (window.__lulu3d.save && 0)`);
       await drive(`${FD}.desk()`, "a bad mock ticket");
       t.check("📜 a bad ticket: not licensed", !(await g(`${D}.S().roles.broker`)));
-      t.check("…today's sitting is used (one a real day)", (await g(`${FD}.SAVE.tries.licence`)) === (await g(`${FD}.R.dayKeyOf(Date.now())`)));
+      t.check("…the try cost its fee and counts as a flop (no once-a-day lock: his patience runs out after two in an hour)", (await g(`(${FD}.SAVE.fl && ${FD}.SAVE.fl.licence || []).length`)) === 1);
       t.check("🧾 the mock client walked in, sat, and left", (await g(`${FD}.BK.log.length`)) >= 1 && !(await g(`!!${room}.byId.finClient`)));
     });
 

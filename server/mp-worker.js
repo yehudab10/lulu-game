@@ -27,7 +27,7 @@ import * as W from "./world.mjs";                      // 🌍 one shared world:
 import { createShops } from "./shops.mjs";             // 🏪 player-owned shops (ci/playershops, owner-approved 2026-11-27 — golden rule 3, fifth exception)
 import { createFarmPens } from "./farmpens.mjs";     // 🐓 her pen at Kugel Acres while she is offline (the owner 2026-12-13: "Do the server changes")
 import { createPetNames } from "./petnames.mjs";     // 🐾 typed pet names (the owner 2026-12-13: "Do the server changes")
-import { createStocks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
+import { createStocks, stockShopLinks } from "./stocks.mjs";           // 📈 players go public (roadmap 74 C stage 2, ci/stocks; WORLD.stocks ships 0)
 import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
 import { createCivic } from "./civic.mjs";             // 🏛️ one mayor per town (roadmap 64 stage 4, ci/careers-mayor — plan approved 2026-12-07; WORLD.civic stays 0 until the owner says deploy)
 import { createWear } from "./wear.mjs";               // 👜 limited luxury pieces: a world-wide stock counter (ci/clothes, owner-approved 2026-11-27)
@@ -463,7 +463,8 @@ export class Board {
 
   shopsReg() {
     if (!this.shops) this.shops = createShops(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops });
+      madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops,
+      onSale: (...a) => (W.WORLD.stocks ? this.stocksReg().onSale(...a) : 0) });     // 🔔 ci/ipo: a real sale → the market's books (only while WORLD.stocks is on)
     return this.shops;
   }
 
@@ -487,7 +488,8 @@ export class Board {
   }
   stocksReg() {
     if (!this.stocks) { const q = doSql(this.sql); this.stocks = createStocks(q, { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
-      on: () => !!W.WORLD.stocks, businessOf: (kind, ref) => { if (kind !== "shop") return null; try { this.shopsReg(); return q("SELECT owner, thumbs, seized FROM shops WHERE id = ?", ref)[0] || null; } catch (e) { return null; } } }); }
+      on: () => !!W.WORLD.stocks, businessOf: (kind, ref) => { if (kind !== "shop") return null; try { this.shopsReg(); return q("SELECT owner, thumbs, seized, since, name FROM shops WHERE id = ?", ref)[0] || null; } catch (e) { return null; } },
+      ...stockShopLinks(q) }); }
     return this.stocks;
   }
 

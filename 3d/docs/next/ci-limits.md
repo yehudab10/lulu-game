@@ -11,7 +11,7 @@ line from a person · KEEP = technical / other real players / calm budget / Dina
 earned / already said by the world · OWNER = his call (recommendation first) · NOT MINE = a feature in flight (asked by
 message) or not ours.
 
-**Counts (2026-12-21):** CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
+**Counts (2026-12-21):** (DONE so far: 1–7, 9, 10, 12, 13) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
 
 ## CONVERT — sorted by how often a real player meets it
 
@@ -23,13 +23,13 @@ message) or not ours.
 | 4 | earn/data.js:113 `TOWN_RIDE` 6 | wavers stop appearing | silence | rule 5 | People still wave; past 6 each ride pays ½ (short hops). | **DONE (landing 1)** |
 | 5 | earn/data.js:110 `DELIVERY` 4 | Feldman's job stops | silence | rule 5 | Past 4 Feldman has only the small boxes: ½ each ("· one of Feldman's small boxes"). | **DONE (landing 1)** |
 | 6 | earn/data.js:118–130 `LOST` 3 · `CREW` 3 · `PHOTO` 2 · `FAMILY` 2 | stop appearing | silence | rule 5 | Lost + crew never stop: past 3 each pays ½ (the foreman: "You again? I already tipped you. Here's lunch money." · "A small thank-you — the whole town's been losing things today."). Photo (the paper's list of places) + family asks (each ask once) are supply already → KEEP. | **DONE (landing 1)** |
-| 7 | homes/visits.js:26–35 per-job caps + 120 a day | toast "No coins for that one today — just the warm fuzzies." | a rule | rule 5 | Neighbours' patience: the same job again pays less ("you again? here's a little something"). | LEFT |
+| 7 | homes/visits.js:26–35 per-job caps + 120 a day | toast "No coins for that one today — just the warm fuzzies." | a rule | rule 5 | Neighbours' patience: the same job again pays less ("you again? here's a little something"). | **DONE (landing 2)** — full to 120, then small change (tail 40); a type past its cap ½ each; "They're out of small change today — a rugelach and a big thank-you instead." |
 | 8 | playershops/data.js:174–200 orders ≤ 450 profit a day · 3 standing · 2 special · catering 1 a venue | offers stop; pay trimmed silently | silence | rule 5 | Demand: each order of the day pays a thinner margin; the caterer "has a guy" after one. (The relay's 750 / 400 / 8 stay: other players.) | LEFT |
-| 9 | parking/refael.js:24 4 jobs a day | "(n LEFT TODAY)" label | a counter | rule 5 | Refael's lot runs out of cars; he says so. | LEFT |
-| 10 | farm/data.js:91 egg stand ≤ 20 a day | "That's all the eggs I can move today…" | a cap | rule 5 | The price per egg drops as the block fills its fridges. | LEFT |
+| 9 | parking/refael.js:24 4 jobs a day | "(n LEFT TODAY)" label | a counter | rule 5 | Refael's lot runs out of cars; he says so. | **DONE (landing 2)** — the trade-ins keep coming, the tip halves ("I've paid for the good ones today"). |
+| 10 | farm/data.js:91 egg stand ≤ 20 a day | "That's all the eggs I can move today…" | a cap | rule 5 | The price per egg drops as the block fills its fridges. | **DONE (landing 2)** — full price to 20, then 2 an egg ("Feivel takes those"); a week ≤ the eggs that existed. |
 | 11 | crime/data.js:6–19 jaywalk 12 · park 16 · porch 12/4 · herring 8 · air 10 · tags 12 · cut/hush 8 · IA 20 | some say a line, others silence | mixed | rule 5 | Shrinking returns + growing heat (a cop notices a regular); the silent ones get their line. | LEFT |
-| 12 | cameos/crash.js:461 Hillel once a day | "Two claims in a day and the fraud desk calls ME." | a rule said by a person | rule 5 | A second claim is allowed and the fraud desk's odds grow (a clawback + INSURANCE FRAUD). | LEFT |
-| 13 | careers/data.js:62 `EXAM_TRIES_DAY` 1 | "You already tried today. Come back tomorrow." | a rule | pacing | A resit today pays the exam fee again (a price, not a lock). | LEFT |
+| 12 | cameos/crash.js:461 Hillel once a day | "Two claims in a day and the fraud desk calls ME." | a rule said by a person | rule 5 | A second claim is allowed and the fraud desk's odds grow (a clawback + INSURANCE FRAUD). | **DONE (landing 2)** — a 2nd claim: the fraud desk flags it 50 % (+25 % each more, ≤ 90 %): flagged = today's payouts back + 60. EV of a 2nd claim < 0. |
+| 13 | careers/data.js:62 `EXAM_TRIES_DAY` 1 | "You already tried today. Come back tomorrow." | a rule | pacing | A resit today pays the exam fee again (a price, not a lock). | **DONE (landing 2)** — the proctor stays late: a same-day resit for the exam's fee (≥ 20). |
 | 14 | moves/common.js:147 combo coins ≤ 200 a day | silence | silence | rule 5 | Shrinking returns per combo of the day. | LEFT |
 | 15 | partners/index.js:31–33 dare 3 a day · flag / ring 2 a run | the toast loses its coins | silence | rule 5 | The pot shrinks with each one. | LEFT |
 | 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | LEFT |
@@ -119,3 +119,7 @@ DMV photo at a price, the loan shark's rate, the DMV express class.
   line. Test `earnlimits` (pure: 200 of a kind in a day ≤ (free + 1) full ones; an hour of grinding past the free ones
   ≤ ONE full job), `earnshifts`, `earnjobs`. OWNER FYI: a day of endless grinding can reach one more full job of each kind
   (shifts +175, deliveries +150, rides +75, lost +100, crew +75) — shape, not a richer game for an honest hour.
+- **2 — 🤝 Small change** (2026-12-21): homes' favours (`visits.js › DAY_TAIL`, test `earn`: 60 favours = 15, 15, 8, 4, 2, 1, 0… ),
+  the egg stand's half price (`farm/data.js › halfPrice`, tests `farmrules`, `farm`), Refael's halved tips (`parking/refael.js`,
+  test `parkinglot2`), Hillel's fraud desk (`cameos/crash.js › FRAUD`, test `cameos`), the exam resit (`careers/data.js ›
+  EXAM_RESIT`, `desks.js`, test `careers1`).

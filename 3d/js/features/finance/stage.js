@@ -39,10 +39,37 @@ export function buildDesk(rt, S, opts = {}) {
         return c;
     };
     rt.data.finChairs = [chair(her, "#2E5E3A"), chair(client, "#6D4C41")];
+    if (opts.sign && S.door) rt.data.finSign = deskSign(rt, S, opts.sign);
     rt.data.finDesk = g;
     return g;
 }
 
+/** THE SIGN that reads from the door: a placard on a brass pole at the desk's door-side corner, turned to face the door.
+ *  sign = { title, sub, color }. */
+export function deskSign(rt, S, sign) {
+    const { desk, door } = S;
+    const dx = door.x - desk.x, dz = door.z - desk.z, m = Math.hypot(dx, dz) || 1;
+    // (beside the desk, a step toward the door and to the side of her chair, so it never hides the client)
+    const sx = -dz / m, sz = dx / m, side = (S.her.x - desk.x) * sx + (S.her.z - desk.z) * sz > 0 ? -1 : 1;
+    const x = desk.x + dx / m * 0.75 + sx * side * 0.55, z = desk.z + dz / m * 0.75 + sz * side * 0.55;
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;
+    const c = cv.getContext("2d"), col = sign.color || "#1B5E20";
+    c.fillStyle = col; c.fillRect(0, 0, 512, 256);
+    c.strokeStyle = "#C9A646"; c.lineWidth = 14; c.strokeRect(7, 7, 498, 242);
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#FFD54F";
+    let fs = 68; c.font = `900 ${fs}px Fredoka, Arial, sans-serif`;
+    while (c.measureText(sign.title).width > 470 && fs > 30) { fs -= 4; c.font = `900 ${fs}px Fredoka, Arial, sans-serif`; }
+    c.fillText(sign.title, 256, sign.sub ? 100 : 128);
+    if (sign.sub) { c.fillStyle = "#FFFFFF"; let f2 = 34; c.font = `700 ${f2}px Fredoka, Arial, sans-serif`; while (c.measureText(sign.sub).width > 470 && f2 > 18) { f2 -= 2; c.font = `700 ${f2}px Fredoka, Arial, sans-serif`; } c.fillText(sign.sub, 256, 178); }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = Math.atan2(dx, dz);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.55, 8), new THREE.MeshLambertMaterial({ color: "#C9A646" })); pole.position.y = 0.775; grp.add(pole);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.04, 16), new THREE.MeshLambertMaterial({ color: "#3E2723" })); foot.position.y = 0.02; grp.add(foot);
+    // (two faces back to back: it reads right from the door AND from her chair — never mirrored)
+    for (const r of [0, Math.PI]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ map: tex })); b.position.y = 1.8; b.rotation.y = r; grp.add(b); }
+    rt.add(grp);
+    return grp;
+}
 /** Walk a room person to a point (their own `post`). */
 export function walk(rt, rec, x, z, speed = 1.4) {
     if (STG.fast) { rec.p.obj.position.x = x; rec.p.obj.position.z = z; return Promise.resolve(); }
