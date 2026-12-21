@@ -237,3 +237,45 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
 - **Open / next (for whoever picks this up):** a cab rank on Broadway back out (the on-foot "good way"); the "NO
   PEDESTRIANS" sign + a line at each portal for her on foot; the tube's own sound (a filtered road loop + horn echo);
   traffic inside the lap stubs; the booth people as real people models; LOW-tier tower floors; Times Square itself later.
+
+## Hand-over (ci/tunnel, 2026-12-21 ~07:10 UTC — context budget reached)
+
+**State on main:** everything through landing 5 + the coordinator's switch-on fixes, **SWITCH OFF** (`data.js › SWITCH.on
+= false`; `?manhattan=1` forces it). The "big" What's New note is held back. The coordinator wants ONE note "Manhattan
++ Gelt Street" at switch-on, with one sentence from ci/wallst; the held text was: "Past Midwood, take the Dead Battery
+Tunnel. 8 coins at Marv's booth, and lower Manhattan is yours: Gelt Street, cabs, towers. Leave by the Hollandaise toward
+Lakewood. It's not faster. It's Manhattan." (`where: "hw:manhattan"`).
+
+**Green:** `manhattan`, `manhattanground`, `manhattandrive` (incl. wheels on asphalt every second on the way out, the
+friends' zone), `manhattantoll` (incl. not a shortcut: legal 211 s ≥ highway 200 s), `manhattanpics` (car drawn + on
+screen + not hidden behind anything, tube floors 0 % green, wheels on asphalt in the lap shots); core + platform at
+the landing-5 head. Pictures: `3d/docs/qa/manhattan-look-*-{side,upright}.png`.
+
+**The coordinator's last list (2026-12-21 06:45) — status:**
+1. upright booth shot (camera inside the canopy) — FIXED: the canopy is 2.4 m higher; the picture test raycasts from the
+   lens to her car.
+2. merge on the grass — FIXED: the slip is 120 m long (≤ ~29°), 5.5 m half-width, a 60 m taper lane along the shoulder
+   before it (kept narrow: Lakewood's ½-mile board stands at d 10.6 just past mouth B); the drive test samples the
+   ground under her every second.
+3. **the double yellow "zigzags" before the booths in `manhattan-look-plaza-upright.png` — STILL OPEN.** What's known:
+   the yellow ribbons are continuous `band()`s at u −94 … 24 (the slip, following `slipD`) and u 89 … 335 (approach →
+   tube) — measured, nothing between 24 and 89. The mouths now use their own SMOOTH frame (`mouth.js › smoothAt /
+   smoothPoint`: heading over a ±8 m chord, because the highway's heading samples wobble) — drawing, `paved`, walls
+   and the swap all use it. Yet the upright plaza picture (car at u 28, lane 0) still shows a jagged yellow pair and a
+   stepped right road edge between the car and the booths. Next step: a top-down render of the plaza at a usable
+   size (a tiny canvas came back from `renderer.domElement.toDataURL` — set the renderer size first, or screenshot
+   with the game camera parked: `ctx.cam` has no free-cam hook) to see which mesh draws it; suspect the approach
+   band's one-sided plaza widening (`w` ramps over 12 m, sampled every 3 m) and the slip band's last metres (u 20 … 24
+   at d 50 vs slipD) overlapping at different heights (0.035 vs 0.045).
+4. Marv visible from her seat — FIXED: a code-built collector (bigger, leaning out of the window with an arm, lit a
+   little) in each booth; the people rig didn't draw in the booths (spawnPerson's model didn't render there).
+
+**Then:** the look pass with ci/wallst (session_01U7J5HfqDaioKm2Z3UEgnJ2), the coordinator's "on", flip SWITCH + the one
+note + core/platform → main.
+
+**Open after switch-on (unchanged):** a cab rank (the on-foot way out), NO PEDESTRIANS boards + a line at each portal on
+foot, the tube's own sound, traffic in the lap stubs, LOW-tier tower floors, Times Square later.
+
+**Pitfalls learned:** never set `ctx.G.invT` in a picture test (the car blinks out of frames); `t.until` evaluates in
+the page's global scope (use `__lulu3d.ctx`); a town `water` region stops the car at its edge (the tubes' water must
+cover their whole length); runlocal reads the working tree live (don't edit while it runs).

@@ -6262,7 +6262,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 ## Gelt Street careers + the crooked side (`features/finance/`, roadmap 74 D, `ci/finance`)
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
-{ on, names, spots(roomId), deskRoom(), jobs(), debug }. Events `finance:job` / `finance:shift` / `finance:ticket`.
+{ on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
+  listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
   = every parody name in ONE place (agreed with ci/wallst + ci/stocks); `STANDIN` = the desk's spot map in the bank lobby; `CLIENTS`
   (NPCs, a grown-up's own money: `fit.what` × `fit.size` → q); `WHAT` / `SIZE` / `ASK`. `rules.js › ticketQ(client, what, size)` =
@@ -6349,7 +6351,7 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
   instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /
   yeshiva / kollel / mikvah (`ctx.town.spot`). A person she robbed knows her for the rest of the visit.
-- **Money**: every take → `S.hot` (≤ `HOT.cap`), never the wallet. `law:booked` seizes it. Velvel's shack offers "🧾 Wash
+- **Money**: every take → `S.hot` (NO cap — golden rule 14: a fat purse is heavy, `RISK.heavy` per 100 hot, and a load over `HOT.load` washes at `HOT.taper` of the rate, `rules.js › washed`), never the wallet. `law:booked` seizes it. Velvel's shack offers "🧾 Wash
   the hot money" through `ctx.underworld.velvelRow({ id, label(), act(D) })` (underworld/mechanic.js › ROWS — any feature
   can add a row there).
 - **Risk** (`rules.js › riskOf`): the way's base + the place's memory (`alertAfter` / `alertNow`, calms per real day) +
@@ -6363,9 +6365,32 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **The coin rule** (golden rule 5 › Corruption may pay): `rules.js › simulate` runs thousands of careers; test
   `robberyrules` proves one careful job may pay a little, a farm (every 2 or 10 minutes) and the same tills every day lose,
   and no job's clean take beats an honest hour (150).
-- **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
-  at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
-  crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+- **L5a — the big street jobs** (`atm.js`, `truck.js`, `streettill.js`, helpers `kit.js`): 🚚 the ARMOURED TRUCK's round
+  (`rules.js › roundDay(town, dayNum)`: `TRUCK.days` weekdays a week, seeded by the town + the week — the world's schedule;
+  it pulls up in the world clock's morning when she's near the bank, at the nearest free stretch of parking lane
+  (`kerbBy`, town/plan.js' streets — a no-parking zone too), a guard walking sacks in; `S.truckDay` = this round came);
+  🏧 the ATM's service hatch (a second ✋ at useit's machine's side; `atmNow(town, day, hour, { robbed, truckHit })` = the
+  last round's fill drained by the hour — robbed or the truck hit → empty until the next round; Velvel's row sells the
+  made-up "service key"; the camera = a warrant always); 🛒 the makolet's till on the street (shops' counter keeper,
+  found by name `ShopKeeper_makolet` — `TILL.makolet`, the room-till ways on the street dialog). The bank's memory
+  `bank@<town>` is shared by the envelope, the ATM and the truck (the next round brings a second guard). `copOutside(charges,
+  { fast })` — the cop sooner and closer. `rob:job.way` gains `atm` · `truck`; `place` is `<place>@<town>` (bank@midwood,
+  makolet@lakewood…).
+- **L5b** (`cage.js`, `links.js`): 🎰 the casino cage — on `interior:enter` "casino" two hots beside casino's own "💵 The cage"
+  (`robCage` the side door, `robChips` the window); `rules.js › countNight(dn)` (one Mon–Thu night a week) + `cageNow`; the
+  place `cage@jfk` forgets at `CAGE.forget` (slower than a shop: `alertNow(rec, now, calm)` takes the rate); chips wash at
+  `CAGE.chips.rate` unless the eye calls it in (`seize` + a warrant). ☂️ `rob:job` with a take at a shop → `ctx.corp.effect("nebech",
+  { costs })`; in HER player shop (playershops/room.js › `ROOM.cur.mode === "owner"`) a hot `robClaim` → `rules.js › claimRisk(claims)`
+  (her claims fade over `CLAIM.memory` days) — a clean cheque or INSURANCE FRAUD. 🏦 `heist:job` escaped / busted → `bank@<town>`
+  alert (heist's pay + cooldown untouched).
+- **L5c** (`news.js`, `rings.js`): 📰 two react world rows (`ctx.react.addWorld` → connect): `robBlotter` (the pizza man, while
+  `S.news` — her latest big or seen job, `BLOTTER.days`) and `robBlotterDesk` (status ≥ 3). 👮 two rows pushed into careers' cop
+  call table at boot (`roles/index.js › ROLES.cop.calls`, guarded, by id): `robTill` (min 1), `robTruck` (min 4 — the detective);
+  their `ask` is a getter (the victim describes HER while `S.news`). 🔦 `secrets:robbed` → `S.grudge` → after `RINGS.after` s on
+  foot in that town the cousin walks up (family.js' collector pattern): give back × `RINGS.extra` (hot purse first, then her
+  wallet), run, or the Shmooze bluff; `ctx.secrets.remember(key)`; event `rob:ring { key, took }`.
+- **Seams left**: Gelt Street (manhattan / wallst, switched off) — a truck route / a bank tower there = a `TRUCK`-like row + a
+  `roundDay` of its own when they open; `ctx.stocks` listens to `rob:job` (its `place` is `<place>@<town>`).
 
 ## Manhattan (`features/manhattan/`, roadmap 74 A, `ci/tunnel`)
 

@@ -95,12 +95,18 @@ module.exports = {
       await shot("tube-out");
       // drive out: the portal, the approach (no toll this way), the slip, the highway's right lane
       const pts = [];
-      for (const [u, d] of [[120, 51.75], [80, 51.75], [40, 51.75], [20, 50], [0, 38], [-20, 22], [-40, 12], [-60, 7], [-120, 5.25], [-200, 5.25]]) { const p = await lapPt("b", u, d); pts.push([p.x, p.z]); }
+      const slipD = u => 9 + 41 * (x => x * x * (3 - 2 * x))(Math.max(0, Math.min(1, (u + 100) / 120)));
+      for (let u = 130; u >= -160; u -= 10) { const p = await lapPt("b", u, u >= 20 ? 51.75 : u > -100 ? slipD(u) + 1.2 : Math.max(5.25, 9 + (u + 100) * 0.065)); pts.push([p.x, p.z]); }
+      for (const u of [-200, -260]) { const p = await lapPt("b", u, 5.25); pts.push([p.x, p.z]); }
       await t.hold(7, 0);
       await g(`(window.__auto.pts = ${JSON.stringify(pts)}, window.__auto.on = true, window.__auto.watch = false, true)`);
-      const on = await t.until(`__lulu3d.ctx.car.s > 11180 && __lulu3d.ctx.car.d < 8`, "down the slip onto the highway toward Lakewood", 60000);
+      // (every second on the way out: the ground under her — the slip, the approach or the highway, never the grass)
+      await g(`(window.__off = [], window.__offT = setInterval(() => { const c = ctx.car; if (ctx.town.active) return; import("./js/world.js").then(m => { const pv = Math.abs(c.d) <= 8.8 ? 3 : m.pavedAt(c.s, c.d); if (pv < 2) window.__off.push([Math.round(c.s), +c.d.toFixed(1)]); }); }, 1000), true)`);
+      const on = await t.until(`__lulu3d.ctx.car.s > 11230 && __lulu3d.ctx.car.d < 8`, "down the slip onto the highway toward Lakewood", 60000);
       const E = await g(`({ s: Math.round(ctx.car.s), d: +ctx.car.d.toFixed(1), paid: ctx.manhattan.debug.TOLLS.paid })`);
       t.check("out on the highway past the B mouth, toward Lakewood — and no toll on the way out", on && E.paid === 1, JSON.stringify(E));
+      const off = await g(`(clearInterval(window.__offT), window.__off)`);
+      t.check("her wheels on asphalt the whole way out (sampled every second)", off.length === 0, JSON.stringify(off));
       await g(`(window.__auto.on = false, __pad.buttons[7].value = 0, __pad.buttons[7].pressed = false, true)`);
     });
   },
