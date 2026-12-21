@@ -35,6 +35,14 @@ export function clean(raw) {
     for (const [k, v] of Object.entries(raw.n || {})) if (/^[a-zA-Z]{1,16}$/.test(k)) S.n[k] = Math.max(0, Math.min(1e6, num(v) | 0));
     S.farm = cleanFarm(raw.farm);
     S.school = cleanSchool(raw.school);
+    // (the advisor's picks: the ribbon — advisor.js — and what exists in her towns since — advtown.js)
+    if (raw.adv && typeof raw.adv === "object" && typeof raw.adv.town === "string" && typeof raw.adv.what === "string") S.adv = { town: raw.adv.town.slice(0, 16), what: raw.adv.what.slice(0, 80), at: num(raw.adv.at), used: !!raw.adv.used };
+    if (raw.advx && typeof raw.advx === "object") {
+        const x = { holes: {}, signs: {} };
+        for (const [t, h] of Object.entries(raw.advx.holes || {})) if (/^[a-z]{1,16}$/.test(t) && h && typeof h === "object") x.holes[t] = { id: typeof h.id === "string" ? h.id.slice(0, 16) : "", at: num(h.at), fix: num(h.fix), done: typeof h.done === "string" ? h.done.slice(0, 80) : "" };
+        for (const [t, l] of Object.entries(raw.advx.signs || {})) if (/^[a-z]{1,16}$/.test(t) && typeof l === "string") x.signs[t] = l.slice(0, 48);
+        S.advx = x;
+    }
     S.civic = cleanCivic(raw.civic);          // (🗳️ stage 4: her town's election + her term as mayor — vote.js)
     grandfather(S);
     return S;

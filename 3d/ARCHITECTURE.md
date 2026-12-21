@@ -5763,6 +5763,18 @@ numeric) and `gap` apart (`SD.lastAt`, this visit) → `across(p)`: the parking 
 Shmooze with eye holes. Foot spot ✋ "Knock on the window" → one of `LINES[why]` (`foot.say(car, …, { own: true })`), then it
 pulls out along its heading (4.5 s) and is dropped; `stay` / `far` drop it otherwise. Her screen only; nothing moves coins,
 heat or record. `SD.force.now` for tests. Test `careersworld11`.
+**The advisor's marks on the town** (`ci/careers-world`; `advtown.js`, plan §6.6). Two briefing calls with `kind` "pothole" /
+"sign" (`roles/advisor.js › calls`; their rows come from the row's `town[id]`: `holes` { id, name, `at` (a town spot) or `civic`
+(a civic door), `ahead` m, q } and `signs` { line, q, say? }, q by each mayor's taste). advisor.js asks `holeOpts` / `signOpts`
+(no open holes left → `holesDone` + `resetHoles`: winter brings them back) and hands a pick to `pickTown`: `S.advx.holes[town] =
+{ id, at, fix: at + FIX_H h ÷ ctx.policy.of(town, "roads"), done }` (the previous one, fixed, joins `done`) · `S.advx.signs[town] =
+line` (the "Lulu was here" row is `bad`: crossed out, nothing on the sign). rules.js keeps `adv` (the ribbon — it was dropped on a
+reload before) and `advx`. The props (a `hud` tick each second, rebuilt when the town's signature changes; `live("advisor")`
+only, in a town with data): each hole in the near lane (`road.nearest(landmark)` → `point(s + ahead, side × LANE)`) — a ragged
+dark hole + a pale crumbled rim + rubble (above the town's asphalt strip: y 0.045–0.05 with a stronger polygon offset) · in
+works: four cones + a ROAD WORK sawhorse · patched: black asphalt with its pale sealant edge; the sign's line on a staked board
+in the welcome sign's flower bed (`ctx.town.spot("welcome")` + 1.5 m out its front). Nothing in features/town is edited. Local
+only (her own world's town). Test `careersworld12`.
 
 **The town knows her job** (`greet.js`): `GREET[role]` { on (on its shift), off (holding it, no shift), rank { n: lines from
 rank n } } — each line added to react's street lines with `when` (`ctx.react.addLine({ line, when })`; react/index.js ›
