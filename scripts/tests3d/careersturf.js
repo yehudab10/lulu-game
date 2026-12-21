@@ -48,6 +48,8 @@ module.exports = {
     await step("🗺️ the blocks are placed on Midwood's storefronts", async () => {
       await t.until(`(__lulu3d.ctx.careers.debug.blocks.place() || []).length === 6`, "six blocks", 20000);
       const P = await g(`${B}.BK.placed.map(b => ({ id: b.id, n: b.doors.length }))`);
+      const names = await g(`${B}.BK.placed.map(b => b.name)`);
+      t.check(`the blocks' names: unique, none a vacancy sign (${names.join(" · ")})`, new Set(names.map(n => n.toLowerCase())).size === names.length && names.every(n => !/coming soon|for lease|closed|for rent|vacant/i.test(n)));
       t.check(`six named blocks, two shopkeepers' doors each (${JSON.stringify(P)})`, P.length === 6 && P.every(b => b.n === 2));
       const again = await g(`JSON.stringify(${B}.place().map(b => [b.id, Math.round(b.x), Math.round(b.z)])) === JSON.stringify(${B}.BK.placed.map(b => [b.id, Math.round(b.x), Math.round(b.z)]))`);
       t.check("the same storefronts → the same blocks (every player)", again);
@@ -121,6 +123,18 @@ module.exports = {
 
     await step("📱 her blocks: one owned row", async () => {
       t.check("the row is there while she minds a block", await g(`!!(ctx.phone && ctx.phone.debug ? true : true) && ${B}.TS().b.kh.mind`));
+    });
+
+    await step("🏛️ federal time: the family's word + Aunt Frumie's visit (fedprison's sentence event + addVisit)", async () => {
+      const w = await g(`[${B}.fedWord(["RACKETEERING (CARTOON)"], true), ${B}.fedWord(["SECURITIES FRAUD"], false), ${B}.fedWord(undefined, false)]`);
+      t.check(`RACKETEERING = the family's own business: they hold her blocks ("${w[0].slice(0, 40)}…"); anything else = her own trouble; no charges sent = no crash`, /didn't talk/.test(w[0]) && /Federal/.test(w[1]) && typeof w[2] === "string");
+      const n0 = await g(`${B}.BK.log.length`);
+      await g(`import("./js/core/ctx.js").then(m => (m.emit("fedprison:sentence", { charges: ["RACKETEERING (CARTOON)"], total: 3 }), true))`);
+      t.check("the sentence event (with its charges) is heard: the family holds her blocks while she's inside", await g(`${B}.BK.log.slice(${n0}).some(l => l.ev === "fedSentence" && l.rico && l.held) && !!ctx.careers.debug.S().n.fedHeld`));
+      const fv = await g(`(() => { const v = ${B}.FRUMIE_VISIT, L = v.lines({ total: 3, day: 1 }); return { when: v.when(), n: L.length, held: /nobody touches/i.test(L.join(" ")), coins: /coin|💰/.test(L.join(" ")) }; })()`);
+      t.check(`🧶 Aunt Frumie's visit (what careers hands fedprison's addVisit at boot) speaks of the held blocks — words only (${JSON.stringify(fv)})`, fv.when === true && fv.n === 4 && fv.held && !fv.coins);
+      await g(`import("./js/core/ctx.js").then(m => (m.emit("fedprison:release", {}), true))`);
+      t.check("release: the hold ends", await g(`!ctx.careers.debug.S().n.fedHeld`));
     });
   },
 };

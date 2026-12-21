@@ -1135,6 +1135,32 @@ Shabbos, no coins or items between players. Test: two pages (two Dons) like `car
 coordinator's), the What's New note for Player law (when the relay's switch goes on: "⚖️ Player law — let player cops arrest
 you, only for what the game saw. Off unless you turn it on."), fedprison's two hooks (asked of `ci/fedprison`, §19.4).
 
+### 19.7 Log + hand-over (2026-12-21, part 5)
+**Landed:** slice 3 (the DA / a judge versus a player), fedprison's two hooks on careers' side, slice 5 (friends in the family +
+opt-in turf), graft sized the crimepay way, robbery4's stale check. See the careers entry in `3d/FEATURES.md`.
+- **Slice 3 as built** (⚑ = the safer reading): her DOCKET opens on law:arrest and closes on law:verdict (a small timer keeps the
+  wire while she's in the booking / cell / courtroom scenes, where "hud" may not run). The docket's mark rides `x.pl.k` / "plm".
+  The official's way in is a 📱 notice row "⚖️ The docket" (no pop-up, no ✋ — the courthouse is a room). ⚑ The judge kind
+  always recuses a FRIEND (canAct) — "unless she picked her by name" isn't built: her pick at the plea comes after the ask.
+  ⚑ No per-case "a player on the bench tonight?" question (no new pop-ups): her SETTING is the consent for the DA (like the
+  arrest); the judge's ruling is only an OPTION at her plea (take it or plead as always) + one free appeal BEFORE anything is
+  levied (law/court.js: `opt.appeal`, additive). Bands = law's own plain pleas (`plaw.bandsFrom(DEFENSE_POOL)`): the DA's picks
+  are law's own court-event mechanics (drop / nothing / the annoyed nudge). Late picks (after her plea / events) simply don't
+  apply — the NPC keeps the case. Service points: ≤ 1 a real day from players across ALL court work (`plSpC`), never coins.
+- **Fedprison**: `fedprison:sentence { charges }` → `blocks.js › fedWord`; Aunt Frumie = `FRUMIE_VISIT` via `ctx.fedprison.addVisit`
+  at boot (words only). `s.n.fedHeld` only picks words (nothing takes a block while she's away anyway).
+- **Slice 5 as built**: `turf.fam` in the save (`famfriends.cleanFam`); the wire is `ctx.party.setX("fam", { n, d, of, t, i, y, s,
+  sy, r })`; ✋ spots MAKE … FAMILY / JOIN / SIT-DOWN WITH / SIT DOWN; 📱 her blocks' owned row carries the name (cycled from a
+  list), turf on/off (10 minutes) and Leave. ⚑ A friend needs no role to be family (a Don is mafia rank 5). ⚑ A sit-down needs
+  her to stand on a block (blocks.js › blockAt). A block is named by its first OPEN shop, unique in the town (turf.js › blockName — never a "Coming Soon" / "For Lease" sign; none open → its avenue), the same in 📱, on the easel map and in Shmerel's lines; her family sits above the blocks in 📱. The rival's colour is on the LOSER's map only (teal); the winner just has her
+  own colour. NOT built: the painted wall tag, "borrowing" the herring van in a road event.
+- **Sims**: `node scripts/family-sim.mjs` — per played HOUR at the Don's rank: greedy −575 · daily −523 · patient +387 · one block
+  +570 (the bar 951); with turf (standing only): ≤ +150/h. Graft (4,000 × 28-day terms): a take 1 day in 5 ≈ +55, every day ≈
+  −135 (money-benchmark: +203/h · −318/h).
+**Left (part 6):** a bench envelope found = `careers:scandal { kind: "bench" }` (no player bench envelope exists yet); the
+herring-van road event + a wall tag for player turf; finance's crooked plays (30–70 through payCareer) are sized in finance's
+own files (`finance/rules.js › take` — its claw) — measure them in the benchmark when finance's builder is next on.
+
 ## What's New notes (ready, one per stage)
 - Stage 1: `{ id: "careers1", kind: "big", title: "Get a job", where: "The precinct · the hospital", text: "Join the force or the night shift at the ER. Ranks, a uniform and real calls." }`
 - Later stages: one each, written when they land.

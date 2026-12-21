@@ -260,7 +260,12 @@ async function partyRun(t, guests) {
       ctx.foot.debug.spawnParked({ vtype: "car", s: F.s + 4, side: 1, lemon: null }); const pc = F.parked.at(-1); const p = ctx.world.road.point(pc.s, pc.d + 2.0, {}); F.pos.set(p.x, 0, p.z); return true; })()`);
     await t.frames(5);
     await hostUntil(t, `/HOTWIRE/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`, "the prompt offers HOTWIRE", 20000);
-    await t.tap(0);
+    // (a press can land a step after the prompt it was aimed at on a loaded machine — CI 2026-12-21: still on foot, and the
+    //  rest-area checks after it fell with it. Press again while the prompt still offers HOTWIRE; the check is unchanged.)
+    for (let k = 0; k < 4 && !await g(`ctx.foot.phase === "hotwire"`); k++) {
+      if (await g(`/HOTWIRE/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`)) await t.tap(0);
+      await t.frames(10);
+    }
     if (await hostUntil(t, `ctx.foot.phase === "hotwire"`, "the hotwire challenge opens", 30000)) {
       await g(`ctx.foot.force.hotwire = true`);
       await t.tap(0); await t.tap(0);

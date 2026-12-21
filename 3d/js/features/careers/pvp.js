@@ -19,6 +19,7 @@ import { saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { MP_URL } from "../multiplayer/net.js";
 import { S as LAWS } from "../law/rules.js";
+import { DEFENSE_POOL } from "../law/data.js";
 import * as EN from "./engine.js";
 import * as PL from "./plaw.js";
 import { SWITCH } from "./data.js";
@@ -91,7 +92,7 @@ const friendFid = fid => { try { return !!(fid && ctx.friends && ctx.friends.lis
 const blockedFid = fid => { try { return !!(fid && ctx.friends && ctx.friends.blocked.some(b => b.f === fid)); } catch (e) { return false; } };
 
 // ── the other players near her: [{ ch, id, name (the relay's ticket — or null), friend, blocked, mark, x, z, foot }] ──
-function peers(all = false) {
+function peers(all = false, docket = false) {
     const out = [];
     if (inParty()) {
         const P = ctx.party, N = P._debug && P._debug.N;
@@ -100,20 +101,21 @@ function peers(all = false) {
             const q = P.peer(u.uid), rc = P.remoteCar(u.uid), x = (q && q.x) || {};
             if (!all && (!rc || !rc.shown)) continue;
             const name = x.un && q.rid && ctx.accounts && ctx.accounts.ghostName && N ? ctx.accounts.ghostName(N.room, q.rid, x.un, { always: true }) : null;
-            out.push({ ch: "party", id: u.uid, name, label: u.name, friend: friendFid(x.fid), blocked: blockedFid(x.fid), mark: (x.pl && x.pl.m) || "", pl: x.pl || null, x: rc ? rc.x : 0, z: rc ? rc.z : 0, foot: !!(rc && rc.foot) });
+            out.push({ ch: "party", id: u.uid, name, label: u.name, friend: friendFid(x.fid), blocked: blockedFid(x.fid), mark: (x.pl && x.pl.m) || "", dk: (x.pl && x.pl.k) || "", pl: x.pl || null, x: rc ? rc.x : 0, z: rc ? rc.z : 0, foot: !!(rc && rc.foot) });
         }
     }
-    if (mpOn() && !all) {
+    if (mpOn() && (!all || docket)) {
         const N = MPN(), M = N.MP, room = N.roomPath ? N.roomPath() : "";
         const inGroup = new Set(out.map(p => (p.name || "").toLowerCase()).filter(Boolean));     // (a friend in my group is drawn once: the group's copy wins)
         for (const k in M.peers) {
             const p = M.peers[k];
-            if (!p.onScreen || !Number.isFinite(p.drawnX)) continue;
+            if (!docket && (!p.onScreen || !Number.isFinite(p.drawnX))) continue;
             const name = p.un && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(p.room || room, p.id, p.un, { always: true }) : null;
             if (name && inGroup.has(name.toLowerCase())) continue;
             const fr = !!(ctx.friends && ctx.friends.byMp && ctx.friends.byMp(p.id, p.sid));
             const m = PV.marks.get(p.id);
-            out.push({ ch: "mp", id: p.id, name, label: p.name, friend: fr, blocked: false, mark: m && now() - m.at < PL.PL.markEveryMs * 1.6 ? m.m : "", x: p.drawnX, z: p.drawnZ, foot: true });
+            const fresh = m && now() - m.at < PL.PL.markEveryMs * 1.6;
+            out.push({ ch: "mp", id: p.id, name, label: p.name, friend: fr, blocked: false, mark: fresh ? m.m : "", dk: fresh ? m.k || "" : "", x: p.drawnX, z: p.drawnZ, foot: true });
         }
     }
     return out;
@@ -121,29 +123,33 @@ function peers(all = false) {
 const same = (a, b) => !!(a && b && String(a).toLowerCase() === String(b).toLowerCase());
 
 // ── what I send: the mark (+ an ask / a reply) ──
-const X = { m: "", a: null, r: null };
+const X = { m: "", k: "", a: null, r: null, p: null };
 function publish(force = false) {
     const pr = placeReason(), m = PV.cfgOn ? PL.markOf(setting(), stars(), pr) : "";      // (no relay's word: no mark either)
     X.m = m;
+    X.k = PV.cfgOn ? PL.docketMark(setting(), PV.docket, courtPlace(), now()) : "";
     if (inParty()) {
-        const v = X.m || X.a || X.r ? { m: X.m || undefined, a: X.a || undefined, r: X.r || undefined } : null;
+        const v = X.m || X.k || X.a || X.r || X.p ? { m: X.m || undefined, k: X.k || undefined, a: X.a || undefined, r: X.r || undefined, p: X.p || undefined } : null;
         const key = JSON.stringify(v);
         if (key !== PV.sent || force) { PV.sent = key; try { ctx.party.setX("pl", v); } catch (e) { /* */ } }
     }
     if (mpOn() && ctx.mp && ctx.mp.event) {
         const t = now();
-        if (m !== PV.mpMark || (m && t - PV.markAt > PL.PL.markEveryMs)) { PV.mpMark = m; PV.markAt = t; try { ctx.mp.event("plm", { m }); } catch (e) { /* */ } }
+        const mk = m + "|" + X.k;
+        if (mk !== PV.mpMark || ((m || X.k) && t - PV.markAt > PL.PL.markEveryMs)) { PV.mpMark = mk; PV.markAt = t; try { ctx.mp.event("plm", { m, k: X.k || undefined }); } catch (e) { /* */ } }
     }
 }
+const SLOT = { ask: "a", reply: "r", pick: "p" };
 function send(peer, kind, payload) {
     if (peer.ch === "party") {
-        if (kind === "ask") X.a = payload; else X.r = payload;
+        const k = SLOT[kind];
+        X[k] = payload;
         publish(true);
         // (the snapshot carries it a few seconds, then it's dropped)
-        const was = kind === "ask" ? X.a : X.r;
-        setTimeout(() => { if (kind === "ask" && X.a === was) X.a = null; if (kind === "reply" && X.r === was) X.r = null; publish(true); }, 6000);
+        setTimeout(() => { if (X[k] === payload) X[k] = null; publish(true); }, 6000);
     } else if (ctx.mp && ctx.mp.event) {
-        try { ctx.mp.event(kind === "ask" ? "pla" : "plr", Object.assign({ to: peer.id }, kind === "ask" ? { aid: payload[0], k: payload[2] } : { aid: payload[0], r: payload[1] })); } catch (e) { /* */ }
+        const d = kind === "ask" ? { aid: payload[0], k: payload[2] } : kind === "pick" ? { aid: payload[0], b: payload[2] } : { aid: payload[0], r: payload[1], c: payload[2] || undefined };
+        try { ctx.mp.event(kind === "ask" ? "pla" : kind === "pick" ? "plp" : "plr", Object.assign({ to: peer.id }, d)); } catch (e) { /* */ }
     }
 }
 
@@ -204,6 +210,7 @@ function copReply(aid, res, fromId) {
 async function onAsk(peer, aid, kind) {
     if (PV.seen.has(aid)) return;
     PV.seen.add(aid);
+    if (PL.COURT.kinds.includes(kind)) return onCourtAsk(peer, aid, kind);
     if (PV.inc) return send(peer, "reply", [aid, "no"]);
     const pr = placeReason(), set = setting();
     // (nothing to ask the relay about if she isn't in it at all: her setting / place / ★ answer first, on her own device)
@@ -247,6 +254,189 @@ function finish(i, res, why = "") {
     } else H.toast(L.ran(i.name), "", { key: "plaw" });
 }
 
+// ── 🏛️ SLICE 3 — THE DA / A JUDGE VERSUS A PLAYER (plan §8.4 + §19.2; the rules: plaw.js › COURT) ──
+// HER DOCKET opens when the GAME books her (law:arrest) and closes at its verdict. While it's open and her setting allows an
+// official, the docket's mark rides her snapshot / the room's "plm" (x.pl.k). A DA or a judge ON SHIFT sees "⚖️ The docket"
+// in 📱 (a notice row — no pop-up) → Take the case → the relay's aid → HER game decides (plaw.targetWhy with kind
+// prosecute | judge, her sheet standing in for the ★, the court's places) → "open" + HER sheet (the game's own charge names)
+// → the official picks inside the band within 60 s → HER game checks the pick (plaw.pickWhy) and keeps it for her hearing:
+//   the DA's pick = ONE court event row (law/court.js › EVENT_HOOKS: go easy = the lightest count leaves · standard · press =
+//   the annoyed nudge); the judge's = ONE plea option (DEFENSE_HOOKS) she may take or not, with one free appeal to Judge
+//   Pfeffer. Service points for the official (≤ 1 a real day from players), never coins; her 🚩 row the same as an arrest.
+const officialRole = () => (copOnShift() ? "cop" : EN.onShift() === "judge" ? "judge" : EN.onShift() === "lawyer" && EN.sideOf("lawyer") === "da" ? "da" : "");
+const KIND_OF = { da: "prosecute", judge: "judge" };
+function courtPlace() {
+    if (PV.force.place != null) return PV.force.place;
+    const e = EN.env();
+    return PL.courtPlaceWhy({ dina: e.dina, careersOn: on_(), online: inParty() || mpOn(), region: e.abroad ? "il" : "us", lobby: e.party, casino: /casino/i.test(ctx.state || ""),
+        shabbos: e.shabbos, serving: !!(ctx.fedprison && ctx.fedprison.serving) || (ctx.state === "lawJail" && !PL.docketOpen(PV.docket, now())) });
+}
+on("law:arrest", e => { if (!on_() || !e || !Array.isArray(e.charges)) return; PV.docket = { charges: e.charges.slice(0, 8).map(c => String(c).slice(0, 40)), at: now() }; PV.bench = {}; log("docket", { n: PV.docket.charges.length }); courtTimer(); });
+// (the booking, the cell and the courtroom are scenes of their own: the "hud" hook may not run there — so while her docket is
+//  open the wire is kept by a small timer of its own, 4 a second, which stops by itself once the docket closes)
+let ctT = 0;
+function courtTimer() {
+    if (ctT) return;
+    ctT = setInterval(() => {
+        if (!on_() || !(PL.docketOpen(PV.docket, now()) || PV.case)) { clearInterval(ctT); ctT = 0; publish(true); return; }
+        try { publish(); readParty(); courtTick(); } catch (e) { PV.err = String(e && e.message || e); }
+    }, 250);
+}
+on("law:booked", e => { if (PV.docket && !PV.docket.closed && e && Array.isArray(e.charges) && e.charges.length) PV.docket.charges = e.charges.slice(0, 8).map(c => String(c).slice(0, 40)); });
+on("law:verdict", e => {
+    if (PV.docket) PV.docket.closed = true;
+    PV.case = null;
+    const b = PV.bench || {};
+    if (b.judge && b.judge.used) emit("careers:plaw", { kind: "judge", by: "them", res: e && e.verdict });
+    PV.bench = {};
+});
+PV.bench = {}; PV.docket = null; PV.case = null; PV.oc = null;
+
+// HER side: an official asks for her case
+async function onCourtAsk(peer, aid, kind) {
+    const no = why => { log("refuse", { why, kind }); send(peer, "reply", [aid, "no"]); };
+    if (PV.case || !PL.docketOpen(PV.docket, now())) return no("docket");
+    const t = () => ({ setting: setting(), friend: peer.friend, blocked: peer.blocked, stars: Math.max(stars(), PV.docket ? PV.docket.charges.length : 0), placeReason: courtPlace() });
+    const pre = PL.targetWhy(t(), { kind, fromName: peer.name }, { ok: true, kind, name: peer.name, paused: 0 }, S().plLed, now());
+    if (pre) return no(pre);
+    const srv = await relay("/civic/plaw/check", { aid });
+    const why = PL.targetWhy(t(), { kind, fromName: peer.name }, srv, S().plLed, now());
+    if (why) return no(why);
+    if (PV.case || !PL.docketOpen(PV.docket, now())) return no("docket");
+    PV.case = { aid, peer, kind, name: srv.name, at: now() };
+    hookCourt();
+    send(peer, "reply", [aid, "open", PV.docket.charges.slice(0, 6)]);
+    log("open", { aid, kind, name: srv.name });
+    H.toast(kind === "judge" ? L.benchOpen(srv.name) : L.daOpen(srv.name), "", { key: "plaw", prio: 1 });
+}
+// HER side: the official's pick comes back
+function onPick(peer, aid, band) {
+    const c = PV.case;
+    if (!c || c.aid !== aid) return;
+    const why = PL.pickWhy(c, aid, peer.name, band, now());
+    if (why) { log("pickNo", { why }); if (why !== "who") PV.case = null; return; }
+    PV.case = null;
+    PV.bench[c.kind] = { name: c.name, band, aid };
+    const s = S();
+    s.plLed = PL.note(s.plLed, c.name, now());
+    s.plRep = (s.plRep || []).filter(r => now() - r.at < PL.PL.reportH * 3600000).concat([{ aid, name: c.name, kind: c.kind, at: now(), done: false }]).slice(-6);
+    saveSoon();
+    log("picked", { kind: c.kind, band });
+    emit("careers:plaw", { kind: c.kind, by: "them", res: band });
+    H.toast(c.kind === "judge" ? L.benchSet(c.name, band) : L.daSet(c.name, band), "", { key: "plaw", prio: 1 });
+}
+// her hearing: the court hooks (law's courtroom module isn't loaded at boot — hooked in once she has a case)
+let courtHooked = null;
+function hookCourt() {
+    if (!courtHooked) courtHooked = import("../law/court.js").then(m => { m.DEFENSE_HOOKS.push(benchOption); m.EVENT_HOOKS.push(daEvent); return true; })
+        .catch(e => { courtHooked = null; console.error("[careers] court hook", e); return false; });
+    return courtHooked;
+}
+const BANDS = () => PL.bandsFrom(DEFENSE_POOL);
+/** 🪝 DEFENSE_HOOKS: a player judge's ruling — ONE plea option she may take (or plead to the NPC as always). */
+function benchOption(cl) {
+    const b = PV.bench && PV.bench.judge, B = BANDS();
+    if (!b || b.used || !B || !B[b.band]) return null;
+    return { label: `${L.benchRow(b.name)} <small>(${L.bandName.judge[b.band]})</small>`, says: L.benchSays(b.name), outcomes: B[b.band].map(x => x.slice()), player: true,
+        picked: () => { b.used = true; log("benchPicked", { band: b.band }); },
+        appeal: v => ({ q: L.appealQ(b.name, v), yes: L.appealYes, no: L.appealNo, says: L.appealSays, outcomes: B.standard.map(x => x.slice()),
+            done: (took, v2) => { b.appealed = !!took; log("appeal", { took: !!took, v: v2 }); } }) };
+}
+/** 🪝 EVENT_HOOKS: a player DA's case — ONE court event row (law's own mechanics: drop · nothing · the annoyed nudge). */
+function daEvent(court) {
+    const b = PV.bench && PV.bench.prosecute;
+    if (!b || b.used) return null;
+    b.used = true;
+    const fx = PL.daEffect(b.band, (court.charges || []).length);
+    log("daEvent", { band: b.band, fx });
+    return Object.assign({ id: "plda", player: true, lines: [
+        { who: `DA ${b.name.toUpperCase()}`, p: "prosecutor", text: fx.drop ? (d => L.daDrop(d)) : L.daLine[b.band] },
+        { who: "JUDGE", p: "judge", text: fx.drop ? "So noted. One count off the sheet." : fx.nudge ? "Hmph. The court has HEARD you, counselor." : "Thank you, counselor. Sit down." }] }, fx);
+}
+
+// THE OFFICIAL's side (a DA / a judge on shift)
+function courtLedger() { const s = S(); if (!s.plCourt || s.plCourt.day !== PL.DAYKEY(now())) s.plCourt = { day: PL.DAYKEY(now()), by: [] }; return s.plCourt; }
+/** The booked players whose docket she may take now. */
+export function docket() {
+    const r = officialRole();
+    if (!PV.cfgOn || !KIND_OF[r] || courtPlace()) return [];
+    return peers(true, true).filter(p => !p.blocked && PL.markShows(p.dk, p.friend, true));
+}
+export async function takeCase(p) {
+    const role = officialRole(), kind = KIND_OF[role];
+    if (!p || PV.oc || !kind) return false;
+    const me = await meRefresh(true);
+    const name = p.name || p.label;
+    const why = me.off ? "noRelay" : PL.officialWhy({ onShift: true, role, paused: !!me.paused, today: me.today, per: me.per, didToday: courtLedger().by }, name, kind);
+    if (why) { H.toast(L.copNo[why] || L.copNo.other, "", { key: "plaw" }); log("courtNo", { why }); return false; }
+    const r = await relay("/civic/plaw/act", { kind, role });
+    if (!r || !r.ok) { const w = r && r.off ? "noRelay" : (r && r.why) || "other"; H.toast(L.copNo[w] || L.copNo.other, "", { key: "plaw" }); log("courtNo", { why: w }); return false; }
+    PV.oc = { aid: r.aid, peer: p, kind, name, t0: performance.now(), charges: null };
+    send(p, "ask", [r.aid, p.id, kind]);
+    log("take", { aid: r.aid, kind });
+    docketRefresh();
+    return true;
+}
+function courtReply(aid, res, charges, fromId) {
+    const o = PV.oc;
+    if (!o || o.aid !== aid || (fromId && o.peer.id !== fromId) || o.charges) return;
+    if (res !== "open") { PV.oc = null; log("courtRefused"); H.toast(L.caseNo, "", { key: "plaw" }); docketRefresh(); return; }
+    o.charges = (Array.isArray(charges) ? charges : []).slice(0, 6).map(c => String(c).slice(0, 40));
+    o.openT = performance.now();
+    log("caseOpen", { n: o.charges.length });
+    H.toast(L.caseOpen(o.name), "", { key: "plaw", prio: 1 });
+    docketRefresh();
+}
+/** She picks inside the band → the pick goes to the defendant's game; service points, never coins. */
+export function pickBand(band) {
+    const o = PV.oc;
+    if (!o || !o.charges || !PL.COURT.bands.includes(band)) return false;
+    PV.oc = null;
+    send(o.peer, "pick", [o.aid, o.peer.id, band]);
+    const led = courtLedger(); if (!led.by.includes(o.name)) led.by.push(o.name);
+    const s = S(), role = o.kind === "judge" ? "judge" : "lawyer";
+    const sp = s.plSpC === PL.DAYKEY(now()) ? 0 : PL.COURT.sp;
+    if (sp) { s.plSpC = PL.DAYKEY(now()); EN.addSp(role, sp); }
+    saveSoon();
+    PV.stats.picks = (PV.stats.picks || 0) + 1;
+    log("pick", { band, kind: o.kind });
+    emit("careers:plaw", { kind: o.kind, by: "me", res: band });
+    H.toast(L.picked(o.name, o.kind, band, sp), "", { key: "plaw", prio: 1 });
+    docketRefresh();
+    return true;
+}
+function courtTick() {
+    const o = PV.oc;
+    if (o && !o.charges && performance.now() - o.t0 > PL.PL.askS * 1000) { PV.oc = null; log("courtTimeout"); H.toast(L.caseNo, "", { key: "plaw" }); docketRefresh(); }
+    else if (o && o.charges && performance.now() - o.openT > PL.COURT.pickS * 1000) { PV.oc = null; log("pickTimeout"); H.toast(L.pickLate(o.name), "", { key: "plaw" }); docketRefresh(); }
+    if (PV.case && now() - PV.case.at > PL.COURT.caseS * 1000) { log("caseLapsed"); PV.case = null; }
+}
+// 📱 "⚖️ The docket" — a notice row for a DA / a judge on shift (no new icon, no pop-up)
+let docketEl = null;
+function docketRefresh() { if (docketEl && docketEl.isConnected) docketRender(docketEl); }
+function docketRender(el) {
+    docketEl = el;
+    const o = PV.oc, role = officialRole();
+    if (o && o.charges) {
+        const left = Math.max(0, Math.ceil(PL.COURT.pickS - (performance.now() - o.openT) / 1000));
+        el.innerHTML = `<div style="padding:8px 4px"><b>${L.caseHead(o.name)}</b><div style="opacity:.8;margin:4px 0 10px">${o.charges.map(c => `· ${c}`).join("<br>")}</div><div style="opacity:.7;font-size:.9em;margin-bottom:8px">${L.pickHint(o.kind, left)}</div>`
+            + PL.COURT.bands.map(b => `<button class="btn" data-b="${b}" style="display:block;width:100%;margin:6px 0">${L.bandName[o.kind === "judge" ? "judge" : "da"][b]}</button>`).join("") + `</div>`;
+        el.querySelectorAll("button[data-b]").forEach(btn => btn.addEventListener("click", () => pickBand(btn.dataset.b)));
+        return;
+    }
+    if (o) { el.innerHTML = `<div style="padding:10px 4px;opacity:.8">${L.waiting(o.name)}</div>`; return; }
+    const list = docket();
+    el.innerHTML = list.length ? list.map((p, k) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 4px"><div style="flex:1">${L.docketRow(p.name || p.label)}</div><button class="btn" data-k="${k}">${role === "judge" ? L.takeBench : L.takeDa}</button></div>`).join("")
+        : `<div style="padding:10px 4px;opacity:.7">${L.docketEmpty}</div>`;
+    el.querySelectorAll("button[data-k]").forEach(btn => btn.addEventListener("click", () => takeCase(list[+btn.dataset.k])));
+}
+on("boot", () => {
+    if (!ctx.phone || !ctx.phone.add) return;
+    ctx.phone.add({ kind: "notice", id: "careers-docket", visible: () => on_() && PV.cfgOn && !!KIND_OF[officialRole()] && (!!PV.oc || docket().length > 0),
+        row: () => ({ icon: "gavel", title: PV.oc ? L.caseHead(PV.oc.name) : L.docketTitle(docket().length), sub: PV.oc && PV.oc.charges ? L.pickSub : L.docketSub }),
+        render: docketRender });
+});
+
 // ── the wires ──
 function readParty() {
     if (!inParty()) return;
@@ -254,15 +444,20 @@ function readParty() {
         const pl = p.pl; if (!pl) continue;
         if (pl.a && pl.a[1] === ctx.party.uid && typeof pl.a[0] === "string") onAsk(p, pl.a[0], pl.a[2] === "arrest" ? "arrest" : String(pl.a[2] || ""));
         if (pl.r && PV.out && pl.r[0] === PV.out.aid) copReply(pl.r[0], pl.r[1], p.id);
+        if (pl.r && PV.oc && pl.r[0] === PV.oc.aid) courtReply(pl.r[0], pl.r[1], pl.r[2], p.id);
+        if (pl.p && pl.p[1] === ctx.party.uid && typeof pl.p[0] === "string") onPick(p, pl.p[0], String(pl.p[2] || ""));
     }
 }
 on("mp:event", e => {
     if (!e || !e.d || e.late) return;
     const N = MPN(), myId = N && N.MP && N.MP.myId, from = e.peer && e.peer.id;
-    if (e.k === "plm") { if (from) PV.marks.set(from, { m: ["f", "a"].includes(e.d.m) ? e.d.m : "", at: now() }); return; }
-    if ((e.k !== "pla" && e.k !== "plr") || !from || e.d.to !== myId || !on_()) return;
-    const p = peers().find(q => q.ch === "mp" && q.id === from);
+    if (e.k === "plm") { if (from) PV.marks.set(from, { m: ["f", "a"].includes(e.d.m) ? e.d.m : "", k: ["f", "a"].includes(e.d.k) ? e.d.k : "", at: now() }); return; }
+    if (!["pla", "plr", "plp"].includes(e.k) || !from || e.d.to !== myId || !on_()) return;
+    const court = (e.k === "pla" && PL.COURT.kinds.includes(e.d.k)) || e.k === "plp" || (e.k === "plr" && PV.oc && PV.oc.aid === e.d.aid);
+    const p = peers(false, court).find(q => q.ch === "mp" && q.id === from);
     if (!p) return;
+    if (e.k === "plp") return onPick(p, e.d.aid, String(e.d.b || ""));
+    if (e.k === "plr" && PV.oc && PV.oc.aid === e.d.aid) return courtReply(e.d.aid, String(e.d.r || ""), e.d.c, from);
     if (e.k === "pla" && /^[A-Z2-7]{12}$/.test(e.d.aid || "")) onAsk(p, e.d.aid, e.d.k === "arrest" ? "arrest" : String(e.d.k || ""));
     if (e.k === "plr") copReply(e.d.aid, String(e.d.r || ""), from);
 });
@@ -311,6 +506,7 @@ hook("hud", dt => {
     if (!on_()) { if (PV.sprites.size) marksTick(); return; }
     if (PV.inc) incTick();
     if (PV.out && performance.now() - PV.out.t0 > PL.PL.askS * 1000) { log("timeout", { aid: PV.out.aid }); PV.out = null; H.toast(L.copNo.target, "", { key: "plaw" }); }
+    courtTick();
     if ((acc += dt || 0.016) < 0.25) { if (PV.sprites.size) marksTick(); return; }
     acc = 0;
     if (performance.now() - PV.probeAt > 600000) probe();
@@ -377,5 +573,34 @@ const L = {
     repTitle: (n, k) => k === "arrest" ? `Officer ${n} arrested you` : k === "prosecute" ? `${n} prosecuted you` : `Judge ${n} ruled on you`,
     repSub: "Wrong? Report it.",
     reported: "🚩 Sent. Thanks.",
+    // slice 3 — the DA / a judge
+    daOpen: n => `🏛️ ${n} is looking at your case for the People.`,
+    benchOpen: n => `👩‍⚖️ Judge ${n} is looking at your case.`,
+    daSet: (n, b) => `🏛️ DA ${n} has your case${b === "lenient" ? " — and might go easy." : b === "strict" ? " — and means business." : "."}`,
+    benchSet: (n, b) => `👩‍⚖️ Judge ${n} has ruled your case ${b === "lenient" ? "lenient" : b === "strict" ? "strict" : "standard"}. Take it at your plea, or don't.`,
+    benchRow: n => `👩‍⚖️ Judge ${n}'s ruling`,
+    benchSays: n => `I'll take Judge ${n}'s ruling, your honor.`,
+    appealQ: (n, v) => `Judge Pfeffer pokes his head in: "${v === "jail" ? "The clink" : "A fine"}, from Judge ${n}? Appeal to me — free, once."`,
+    appealYes: "⚖️ Appeal to Judge Pfeffer",
+    appealNo: "Accept the ruling",
+    appealSays: "*Judge Pfeffer flips through the file, chewing a pickle* Let's see it again, fresh.",
+    daLine: { lenient: "The People will keep this short, your honor.", standard: "The People will prove every word of this sheet, your honor.",
+        strict: "Your honor, the People have PHOTOS. Many photos. Some of them are blurry, but we have them." },
+    daDrop: d => `The People drop the ${d ? d.toLowerCase() : "smallest count"}, your honor. Let's not waste the court's kugel.`,
+    bandName: { judge: { lenient: "Lenient", standard: "Standard", strict: "Strict" }, da: { lenient: "Go easy (drop the smallest count)", standard: "The standard case", strict: "Press it hard" } },
+    docketTitle: n => `⚖️ The docket · ${n} waiting`,
+    docketSub: "Players who said yes to Player law",
+    docketRow: n => `${n} · booked tonight`,
+    docketEmpty: "Nobody on the docket right now.",
+    takeDa: "Take the case", takeBench: "Hear it",
+    caseHead: n => `⚖️ The case of ${n}`,
+    pickSub: "Pick within the band",
+    pickHint: (k, s) => `${k === "judge" ? "Your ruling — she may take it or plead to the night judge." : "Your argument — the court decides."} ${s}s`,
+    waiting: n => `Sent for ${n}'s file…`,
+    caseOpen: n => `⚖️ ${n}'s file is open — 📱 the docket.`,
+    caseNo: "The file didn't come. The night judge keeps that one.",
+    pickLate: n => `Too slow — ${n}'s case went to the night judge.`,
+    picked: (n, k, b, sp) => `${k === "judge" ? "👩‍⚖️ Ruled" : "🏛️ Argued"}: ${n} (${b}).${sp ? " +1 service point." : ""}`,
 };
-export const pvpDebug = { probe, PV, X, L, peers, target, arrest, setting, placeReason, publish, report, onAsk, finish, STOP_SPOT, ARREST_SPOT, meRefresh };
+export const pvpDebug = { probe, PV, X, L, peers, target, arrest, setting, placeReason, publish, report, onAsk, finish, STOP_SPOT, ARREST_SPOT, meRefresh,
+    docket, takeCase, pickBand, benchOption, daEvent, courtPlace, officialRole, hookCourt, onPick, sideOf: () => EN.sideOf("lawyer") };

@@ -16,6 +16,7 @@
 // minds yields SLOPE^k of the first (each adds a little less, never nothing) — the RISK is what grows.
 // Cartoon only: no weapons, nobody hurt, the threats are about pastry; no child, nothing holy on any block.
 
+import { cleanFam } from "./famfriends.js";
 export const DAY = 86400000;
 export const TURF = {
     base: 44,                       // a full envelope from a patient shopkeeper, at Soldier
@@ -41,12 +42,25 @@ export const BLOCKS = {
         { id: "ci", name: "Coney Island Avenue", own: "far", shops: [["Big Beryl", "the tire place"], ["Suri", "the stationery store"]] },
     ],
 };
+/** An empty storefront's sign is never a block's name (two read the same, and none can be found): the live half skips these. */
+export const VACANT = /coming soon|for lease|for rent|to let|closed|vacant|available|for sale|space/i;
+/** A block's name from its storefronts' names (in order), unique within `taken` (a Set of names already used): the first OPEN
+ *  shop whose block-name isn't taken → "the <Shop> block"; else the data's own name (its avenue / corner). */
+export function blockName(shopNames, fallback, taken) {
+    for (const n of shopNames || []) {
+        if (!n || VACANT.test(n)) continue;
+        const nm = `the ${n} block`;
+        if (!taken || !taken.has(nm.toLowerCase())) return nm;
+    }
+    return fallback;
+}
 export const blockById = (town, id) => (BLOCKS[town] || []).find(b => b.id === id) || null;
 
 /** Her turf state, made safe (f.careers.turf). */
 export function cleanTurf(raw) {
-    const T = { v: 1, b: {}, caseN: 0, caseAt: 0, name: "", sd: 0 };
+    const T = { v: 1, b: {}, caseN: 0, caseAt: 0, name: "", sd: 0, fam: cleanFam(null) };
     if (!raw || typeof raw !== "object" || raw.v !== 1) return T;
+    T.fam = cleanFam(raw.fam);          // (slice 5: friends in the family + opt-in turf — famfriends.js)
     const num = (x, d = 0) => (typeof x === "number" && isFinite(x) ? x : d);
     for (const [id, r] of Object.entries(raw.b || {})) {
         if (!/^[a-z0-9]{1,6}$/.test(id) || !r || typeof r !== "object") continue;
@@ -132,7 +146,7 @@ export const ownerOf = (T, town, id) => (T.b[id] ? T.b[id].own : (blockById(town
 // ── the sit-down's lines (picked; the right one is seeded per round) ──
 export const SITDOWN = [
     { q: "Shmerel Farfel pushes a plate across. \"Our kugel. Try it.\" You:", a: [["🥄 \"Delicious. Ours is better.\"", 1], ["🙅 \"I'm not hungry\"", 0], ["🗑️ Feed it to the pigeons", 0]] },
-    { q: "\"Kings Highway's been Farfel since my grandfather sold buttons there.\" You:", a: [["🧾 \"Your grandfather sold buttons on Avenue M. We have the receipts.\"", 1], ["😭 \"That's so sad\"", 0], ["📣 \"Says who?!\"", 0]] },
+    { q: "\"{block}'s been Farfel since my grandfather sold buttons there.\" You:", a: [["🧾 \"Your grandfather sold buttons on Avenue M. We have the receipts.\"", 1], ["😭 \"That's so sad\"", 0], ["📣 \"Says who?!\"", 0]] },
     { q: "Shmerel taps the table. \"What do I get?\"", a: [["🐟 \"A herring a week. Aunt Frumie's recipe.\"", 1], ["💰 \"Nothing\"", 0], ["🤷 \"A hug?\"", 0]] },
     { q: "His nephew cracks his knuckles. Loudly. You:", a: [["🧶 Hand him Aunt Frumie's spare scarf. He's touched.", 1], ["😨 Flinch", 0], ["👊 Crack yours back. One of them pops wrong.", 0]] },
     { q: "\"You know who you're talking to?\"", a: [["🙂 \"Shmerel. Your mother says hi.\"", 1], ["😶 \"No…?\"", 0], ["🏃 Leave", 0]] },

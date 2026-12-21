@@ -25,6 +25,7 @@ import { addWanted } from "../law/rules.js";
 import { spawnPerson } from "../../core/people.js";
 import { ensureModels, models } from "../../models.js";
 import * as T from "./turf.js";
+import * as FNET from "./famnet.js";
 import { S, K, live, now, has, rank, payCareer, addSp, env } from "./engine.js";
 
 export const BK = { force: {}, log: [], spots: [], placed: null, map: null, stats: { takes: 0, busts: 0, sitdowns: 0, won: 0, jams: 0 } };
@@ -44,14 +45,20 @@ export function place() {
     const fronts = SF.fronts().filter(f => f.door).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     if (fronts.length < list.length) return (BK.placed = null);
     const per = Math.floor(fronts.length / list.length);
+    const taken = new Set(list.map(b => b.name.toLowerCase()));      // (the data's names stay free for their own blocks)
     BK.placed = list.map((b, i) => {
         const g = fronts.slice(i * per, i * per + per);
         const cx = g.reduce((a, f) => a + f.door.x, 0) / g.length, cz = g.reduce((a, f) => a + f.door.z, 0) / g.length;
         const r = Math.max(30, ...g.map(f => Math.hypot(f.door.x - cx, f.door.z - cz) + 12));
         // (the shopkeepers stand in the town's OWN shops: "Mr. Teitel of Avenue M Market"; the block is named by its first shop, so
         //  the map, the ✋ and the street sign never disagree)
-        const doors = [g[0], g[g.length - 1]].map((f, k) => ({ x: f.door.x + (f.nx || 0) * 1.1, z: f.door.z + (f.nz || 0) * 1.1, nx: f.nx || 0, nz: f.nz || 0, who: b.shops[k][0], what: f.name ? titled(f.name) : b.shops[k][1] }));
-        return { id: b.id, name: g[0].name ? `the ${titled(g[0].name)} block` : b.name, x: cx, z: cz, r, doors };
+        const open = f => !!(f.name && !T.VACANT.test(f.name));
+        const doors = [g[0], g[g.length - 1]].map((f, k) => ({ x: f.door.x + (f.nx || 0) * 1.1, z: f.door.z + (f.nz || 0) * 1.1, nx: f.nx || 0, nz: f.nz || 0, who: b.shops[k][0], what: open(f) ? titled(f.name) : b.shops[k][1] }));
+        // (named by its first OPEN shop, unique in the town — never an empty storefront's "Coming Soon" / "For Lease" sign; none
+        //  open → the data's own avenue / corner name. The map, the ✋, Shmerel's lines and 📱 all read nm(b).)
+        const name = T.blockName(g.filter(open).map(f => titled(f.name)), b.name, taken);
+        taken.add(name.toLowerCase());
+        return { id: b.id, name, x: cx, z: cz, r, doors };
     });
     return BK.placed;
 }
@@ -146,7 +153,7 @@ function drawMap(g, w, h) {
     const cols = 3, cw = (w - 40) / cols, ch = (h * 0.8) / 2;
     list.forEach((b, i) => {
         const x = 20 + (i % cols) * cw, y = h * 0.17 + Math.floor(i / cols) * ch, own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];
-        g.fillStyle = own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e";
+        g.fillStyle = ts.fam && ts.fam.rival && ts.fam.rival[b.id] ? "#00897b" : own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e";      // (teal: a friend's family won it at a sit-down — slice 5)
         g.beginPath(); g.roundRect ? g.roundRect(x + 8, y + 8, cw - 16, ch - 16, 18) : g.rect(x + 8, y + 8, cw - 16, ch - 16); g.fill();
         if (r && r.mind) { g.strokeStyle = "#fff"; g.lineWidth = 7; g.stroke(); }
         g.fillStyle = "#fff"; g.font = `700 ${h * 0.05}px Fredoka, Arial, sans-serif`;
@@ -223,7 +230,7 @@ export async function sitDown(rt, b) {
     await rt.say("Aunt Frumie", "The back table. Shmerel Farfel sits down in a mustard tracksuit. His nephew stands. Aunt Frumie knits.", { emoji: "🧶" });
     const picks = [];
     for (let k = 0; k < rounds.length; k++) {
-        const rd = rounds[k], i = BK.force.win != null ? rd.a.findIndex(x => !!x[1] === !!BK.force.win) : BK.force.picks ? BK.force.picks[k] : await rt.choose("Shmerel Farfel", rd.q, rd.a.map(x => x[0]), opt);
+        const rd = rounds[k], i = BK.force.win != null ? rd.a.findIndex(x => !!x[1] === !!BK.force.win) : BK.force.picks ? BK.force.picks[k] : await rt.choose("Shmerel Farfel", rd.q.replace("{block}", nm(b).replace(/^the /, "The ")), rd.a.map(x => x[0]), opt);
         picks.push(!!(rd.a[i] && rd.a[i][1]));
     }
     const won = T.sitDownWon(picks), res = T.sitDown(ts, TOWN, b.id, won, now());
@@ -259,18 +266,48 @@ function farfelVisits() {
 hook("hud", dt => { if ((jamTick += dt || 0.016) < 5) return; jamTick = 0; if (!BK.placed && ctx.town && ctx.town.id === TOWN) place(); farfelVisits(); });
 
 // ── 🏛️ federal time: the family keeps her place (fedprison's events — read only) ──
-on("fedprison:sentence", () => { if (on_()) setTimeout(() => H.toast("📱 Aunt Frumie: \"We'll keep your block warm. Eat the soup.\"", "", { key: "blocks" }), 4000); });
-on("fedprison:release", () => { if (on_()) setTimeout(() => H.toast("📱 Aunt Frumie: \"Welcome home. Herring's on us.\"", "", { key: "blocks" }), 4000); });
+// fedprison:sentence now carries { charges, total } (ci/fedprison 151dfb1): the family's word depends on WHAT she's in for —
+// RACKETEERING is the family's own business (they hold her blocks and her rank: "she didn't talk"); anything else federal is
+// her own trouble (a kind word, nothing held). Read defensively: an older fedprison sends no charges.
+const RICO = c => /RACKETEER/i.test(String(c || ""));
+export const fedWord = (charges, held) => (charges || []).some(RICO)
+    ? (held ? "We'll keep your blocks warm. Nobody touches them. You didn't talk — the family remembers." : "We'll keep your block warm. Eat the soup.")
+    : "Federal?! For THAT? Eat the soup, sweetheart. Aunt Frumie is knitting you socks.";
+on("fedprison:sentence", e => {
+    if (!on_()) return;
+    const ch = e && Array.isArray(e.charges) ? e.charges : [];
+    const s = S(), ts = TS(), held = ch.some(RICO) && T.minded(ts).length > 0;
+    s.n.fedHeld = held ? Math.floor(now() / T.DAY) % 100000 : 0;     // (what the family says: nothing takes a block while she is away anyway — this only picks the words)
+    saveSoon();
+    log("fedSentence", { rico: ch.some(RICO), held, n: ch.length });
+    setTimeout(() => H.toast(`📱 Aunt Frumie: "${fedWord(ch, held)}"`, "", { key: "blocks" }), 4000);
+});
+on("fedprison:release", () => { if (!on_()) return; const s = S(), held = !!s.n.fedHeld; s.n.fedHeld = 0; saveSoon(); setTimeout(() => H.toast(`📱 Aunt Frumie: "Welcome home.${held ? " Your blocks are where you left them." : ""} Herring's on us."`, "", { key: "blocks" }), 4000); });
+// 🧶 Aunt Frumie VISITS (ctx.fedprison.addVisit — ci/fedprison 151dfb1): a member of the family, inside, gets a visit at the
+// first visiting table — words only (fedprison's rule: nothing in a visit pays coins), never on Shabbos / Yom Tov (fedprison
+// checks). Defensive: no fedprison, or an older one without addVisit → nothing.
+export const FRUMIE_VISIT = { id: "frumie", name: "Aunt Frumie", emoji: "🧶", color: "#6a1b9a", model: "npcWoman", colors: { Top: "#6a1b9a", Bottom: "#311b92", Hair: "#9e9e9e" },
+    when: () => on_(),
+    lines: term => {
+        const days = term && term.total ? Math.max(0, (term.total | 0) - (term.day | 0)) : 0, held = !!S().n.fedHeld;
+        return ["*knitting, not looking up* You look thin. The herring I brought, the guard ate. A big man. He enjoyed it.",
+            held ? "Your blocks, nobody touches. The Farfels walked past once. ONCE. I gave them a look." : "The family asks about you. I say: she's resting. In the pines. Like a spa, with bars.",
+            days ? `${days} more day${days === 1 ? "" : "s"}. I'm making a scarf. It will be very long. Don't ask why.` : "Soon you're home. I'm making a scarf. It's a long scarf.",
+            "And you don't talk to nobody in here. Not the man with the pickles. ESPECIALLY not the man with the pickles."];
+    } };
+on("boot", () => { try { if (ctx.fedprison && typeof ctx.fedprison.addVisit === "function") ctx.fedprison.addVisit(FRUMIE_VISIT); } catch (e) { console.error("[careers] frumie visit", e); } });
 
 // ── 📱 her blocks: one "owned" row (rule 13b) ──
 on("boot", () => {
     if (!ctx.phone || !ctx.phone.add) return;
-    ctx.phone.add({ kind: "owned", id: "careers-blocks", visible: () => on_() && T.minded(TS()).length > 0,
-        row: () => { const n = T.minded(TS()).length, hot = T.minded(TS()).some(id => TS().b[id].heat >= 4); return { icon: "🕴️", title: TS().name || "My blocks", sub: `${n} block${n === 1 ? "" : "s"}${hot ? " · the Bureau's van was seen" : ""}` }; },
+    ctx.phone.add({ kind: "owned", id: "careers-blocks", visible: () => on_() && (T.minded(TS()).length > 0 || !!(TS().fam && TS().fam.don) || rank("mafia") >= 5),
+        row: () => { const n = T.minded(TS()).length, hot = T.minded(TS()).some(id => TS().b[id].heat >= 4); const fam = TS().fam && TS().fam.don && TS().fam.name >= 0 ? FNET.famName() : ""; return { icon: "🕴️", title: TS().name || (fam ? `🤝 ${fam}` : "My blocks"), sub: `${n} block${n === 1 ? "" : "s"}${hot ? " · the Bureau's van was seen" : ""}` }; },
         render: el => {
             const ts = TS();
-            el.innerHTML = T.BLOCKS[TOWN].map(b => { const own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];
-                return `<div style="display:flex;gap:10px;align-items:center;padding:8px 4px"><span style="width:14px;height:14px;border-radius:4px;background:${own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e"}"></span><div style="flex:1">${nm(b)}${r && r.mind ? " · yours" : ""}</div><small>${r && r.heat ? "heat " + r.heat : ""}</small></div>`; }).join("");
+            el.innerHTML = FNET.phoneHtml(true) + T.BLOCKS[TOWN].map(b => { const own = T.ownerOf(ts, TOWN, b.id), r = ts.b[b.id];
+                const rv = ts.fam && ts.fam.rival && ts.fam.rival[b.id];      // (slice 5: a friend's family won it at a sit-down — on HER map only)
+                return `<div style="display:flex;gap:10px;align-items:center;padding:8px 4px"><span style="width:14px;height:14px;border-radius:4px;background:${rv ? "#00897b" : own === "shp" ? "#6a1b9a" : own === "far" ? "#c9a227" : "#9e9e9e"}"></span><div style="flex:1">${nm(b)}${r && r.mind ? " · yours" : ""}${rv ? " · a friend's family painted it" : ""}</div><small>${r && r.heat ? "heat " + r.heat : ""}</small></div>`; }).join("");
+            FNET.phoneWire(el);
         } });
 });
-export const blocksDebug = { BK, TS, place, blockAt, collect, mapMenu, sitDown, farfelVisits, DOOR_SPOT, redrawMap };
+export const blocksDebug = { BK, TS, place, blockAt, collect, mapMenu, sitDown, farfelVisits, DOOR_SPOT, redrawMap, fedWord, FRUMIE_VISIT, drawMap };

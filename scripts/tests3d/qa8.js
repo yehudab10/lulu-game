@@ -58,9 +58,20 @@ module.exports = {
         t.check("🆘 mid test drive: still a test drive, in the red car", await g(`${D}.TD.on && ctx.car.skinKey === "red"`));
       }
       // 3 · time runs out far down the street: back on her feet at the lot, her own car at the kerb, no jump
-      await t.hold(7, 0.6); await t.frames(120); await t.hold(7, 0);
+      // (since ci/freedom, 2026-12-20 — "keep driving": time's up within TEST.near (45 m) of the lot → Yossi takes the keys,
+      //  she's on her feet at the lot; FARTHER → overdue: still her test drive in the red car, Uncle Refael phones, and she
+      //  has TEST.grace to bring it back. How far 4 s of gas takes her depends on the machine's pace (CI: past 45 m), so the
+      //  distance is read and the rule for THAT distance is checked — both end with the drive over at the lot.)
+      await t.hold(7, 0.6); await t.frames(120); await t.hold(7, 0); await t.hold(6, 1); await t.frames(30); await t.hold(6, 0);
+      const dLot = await g(`(() => { const sp = ctx.town.spot("lot_red"), c = ctx.car; return +Math.hypot(c.pos.x - sp.x, c.pos.z - sp.z).toFixed(1); })()`), NEAR = await g(`${D}.TEST.near`);
       await g(`(${D}.TD.t = ${D}.TEST.secs + 1, true)`);
-      t.check("time's up far from the lot: back on her feet at the lot", await t.until(`__lulu3d.state === "footRun" && !__lulu3d.ctx.shops.debug.dealer.TD.on`, "test over", 10000));
+      await t.until(`!__lulu3d.ctx.shops.debug.dealer.TD.on || __lulu3d.ctx.shops.debug.dealer.TD.over`, "time's up", 10000);
+      if (await g(`${D}.TD.over`)) {
+        t.check(`time's up ${dLot} m from the lot (past ~${NEAR}): overdue — still her test drive in the red car, no swap, no jump`, dLot > NEAR - 6 && await g(`${D}.TD.on && !${D}.TD.hot && ctx.car.skinKey === "red" && L3.state === "playing"`));
+        await W.moved(t);      // (the test drives it back in one step: tell the watchdog, as startTest does)
+        await g(`(() => { const sp = ctx.town.spot("lot_red"), c = ctx.car; c.place(sp.x + sp.nx * 4, sp.z + sp.nz * 4, c.h); c.vx = c.vz = c.vF = 0; return true; })()`);
+        t.check("…brought back inside the grace: the drive ends at the lot, on her feet", await t.until(`__lulu3d.state === "footRun" && !__lulu3d.ctx.shops.debug.dealer.TD.on`, "brought back", 10000));
+      } else t.check(`time's up ${dLot} m from the lot (inside ~${NEAR}): Yossi takes the keys — back on her feet at the lot`, dLot < NEAR + 6 && await t.until(`__lulu3d.state === "footRun" && !__lulu3d.ctx.shops.debug.dealer.TD.on`, "test over", 10000));
       t.check("…in her own car's colours again", await own() === "pink" || await own() !== "red", await own());
       await t.frames(30);
       await seg("a test drive: paused / 🆘 / time's up down the street", ["nan", "overlay", "flat", "underground", "inwall", "hidden", "stuck", "inside", "jump"]);

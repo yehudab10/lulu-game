@@ -43,6 +43,19 @@ export function grossCycle(n, rank = 2) {
     for (const id of T.BLOCKS.midwood.map(b => b.id).slice(0, n)) { const r = T.rec(S, "midwood", id); r.own = "shp"; r.mind = true; }
     return T.minded(S).reduce((a, id) => a + T.envelope(S, id, rank), 0);
 }
+/** The measured honest bar (scripts/money-benchmark.mjs › earn's DECENT hour; test moneybench) — coins per played HOUR. */
+export const BAR = 951;
+/** Slice 5 (friends in the family + opt-in turf between players): a sit-down against a friend's family pays STANDING only (family
+ *  service points → ranks → the envelope's rank multiplier, at most TURF.rankMul's top). So the most turf can ever do for her
+ *  coins is lift her to the Don's multiplier sooner: the coins-per-hour of a strategy AT THE DON'S RANK is the ceiling. Nothing
+ *  moves between the two players (famfriends.js › coinsBetweenPlayers). → { perHour (her blocks at the Don's rank, a sit-down's
+ *  minutes counted in), sitdownCoins: 0 } */
+export function withTurf(strategy, sitdownsPerDay = 1, seed = 1) {
+    const r = simulate(Object.assign({}, strategy, { rank: 5, seed }));
+    const mins = r.minutes + sitdownsPerDay * 365 * 4;          // (a sit-down: ~4 played minutes at the table)
+    return { perHour: mins ? +(r.coins / mins * 60).toFixed(1) : 0, sitdownCoins: 0 };
+}
+export const perHour = r => (r.minutes ? +(r.coins / r.minutes * 60).toFixed(1) : 0);
 export const STRATEGIES = {
     greedy: { blocks: 6, every: 1, perDay: 3 },
     daily: { blocks: 3, every: 1, perDay: 1 },
@@ -57,4 +70,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         console.log(`  rank ${rank} ${k.padEnd(8)} coins ${String(r.coins).padStart(7)} · ${String(r.minutes).padStart(5)} min · ${String(r.perMin).padStart(6)} / min · busts ${r.busts} · worst ${r.worst}`);
     }
     console.log("  gross a cycle by blocks minded:", [1, 2, 3, 4, 5, 6].map(n => grossCycle(n)).join(" · "));
+    console.log(`  per played HOUR against the honest bar (${BAR}):`, Object.entries(STRATEGIES).map(([k, s]) => `${k} ${perHour(simulate(Object.assign({ rank: 5, seed: 7 }, s)))}`).join(" · "));
+    console.log("  slice 5 — turf with a friend's family (standing only; the Don's multiplier is the ceiling):", Object.entries(STRATEGIES).map(([k, s]) => `${k} ${withTurf(s, 1, 7).perHour}/h`).join(" · "));
 }

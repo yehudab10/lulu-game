@@ -603,6 +603,10 @@ function insideCar(x, z) {
 }
 function insideFoot(F) {
     const x = F.pos.x, z = F.pos.z, y = F.y || 0;
+    // (ci/doors: the ✋ she's offered right now is a DOOR → she's on its step, and a step is ground. Brooklyn Kollege's gate
+    //  stands inside its block's footprint: a player who stopped at its door was "inside" and the rescue took her to a lane)
+    const pr = F.prompt, e = pr && pr.ent;
+    if (pr && (pr.kind === "enter" || (pr.kind === "spot" && e && (e.door || e.walkIn)))) return false;
     if (townOn()) {
         toLocal(x, z, _l);
         if (!onLot(x, z)) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.3 && _l.x < r.x1 - 0.3 && _l.z > r.z0 + 0.3 && _l.z < r.z1 - 0.3) return true;

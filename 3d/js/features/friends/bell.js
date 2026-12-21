@@ -16,6 +16,8 @@ import { seal, open, randStr } from "./crypto.js";
 import { openRoom } from "./room.js";
 import { S, me, bellRoom, friend, isBlocked, BELL_RE, validName, labelOf, ready } from "./store.js";
 import { myName } from "../multiplayer/net.js";
+import { keySecret } from "./server.js";
+import { saveSoon } from "../../core/save.js";
 
 const SKEW = 10 * 60000, REPLY_LIFE = 30000, KNOCK_MS = 6000, JOIN_MS = 30000, PARALLEL = 3;
 // A knock carries the time (a stale one gets no answer). The DEVICE's clock was used for it: a phone / a car screen whose
@@ -24,10 +26,13 @@ const SKEW = 10 * 60000, REPLY_LIFE = 30000, KNOCK_MS = 6000, JOIN_MS = 30000, P
 // fresh by EITHER clock, so a copy of the game from before this still gets its answer.
 const relayNow = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now());
 const fresh = ts => Math.abs(Date.now() - ts) <= SKEW || Math.abs(relayNow() - ts) <= SKEW;
-/** What I know about each friend right now: fid → { on, w, i, j, at, from: "knock" | "knocked" } */
+/** What I know about each friend right now: fid → { on, w, i, j, at, from: "knock" | "knocked", why?, ok? }
+ *  (ci/presence) a friend who isn't on says WHY, so the 👯 row can tell the truth: why "away" (nobody at their doorbell:
+ *  not playing) · "quiet" (someone is at their doorbell but no answer came: couldn't reach them) · "net" (I couldn't reach
+ *  the relay) · "card" (a friendship made by name whose sealed card hasn't come yet). ok = when they last answered me. */
 export const seen = new Map();
 const nonces = new Map();                // fid → recent nonces (replays get nothing)
-const B = { room: null, bell: "", replies: [], asks: [] };      // my doorbell; asks = friends waiting for "ask me"
+const B = { room: null, bell: "", replies: [], asks: [], backAt: 0 };      // my doorbell; asks = friends waiting for "ask me"
 
 // ── where am I (a few words, for my friends only) ─────────────────────────
 export function where() {
@@ -85,10 +90,15 @@ export function tickBell() {
     if (B.room && (!want || B.bell !== bell)) { B.room.close(); B.room = null; B.replies = []; }
     if (!want || B.room) return;
     B.bell = bell;
-    B.room = openRoom(bellRoom(bell), { stay: true, name: "Friend", onPeer: onKnock, onLeave: (r, pid) => dropAsk(pid) });
+    // (onBack — ci/presence: my doorbell was dropped (a silent socket after sleep / a network handoff) and is open again:
+    //  knock at my friends' doors, which also tells THEM I'm on — they had me as "not playing" meanwhile)
+    B.room = openRoom(bellRoom(bell), { stay: true, name: "Friend", onPeer: onKnock, onLeave: (r, pid) => dropAsk(pid),
+        onBack: () => { if (Date.now() - B.backAt < 15000) return; B.backAt = Date.now(); setTimeout(() => checkAll(), 300); } });
     B.room.state({ o: 1 });
 }
 export const bellOpen = () => !!(B.room && B.room.connected);
+/** My doorbell, for the friends check: { want, open, heard (ms ago), drops } */
+export const bellInfo = () => ({ want: bellWanted(), open: bellOpen(), heard: B.room && B.room.heard ? Date.now() - B.room.heard : -1, drops: B.room ? B.room.drops : 0 });
 function reply(pid, c) {
     const t = Date.now();
     B.replies = B.replies.filter(x => x.to !== pid && t - x.at < REPLY_LIFE).slice(-3);
@@ -100,7 +110,10 @@ async function onKnock(r, pid, d) {
     if (!k || typeof k.f !== "string" || typeof k.c !== "string") return;
     const f = friend(k.f);
     if (!f || !f.s || isBlocked(k.f)) return;
-    const q = await open(f.s, k.c);
+    let q = await open(f.s, k.c);
+    // (ci/presence) sealed with the secret from our long-term keys, not the one I hold: they moved to it (server.js) —
+    // so do I, or we'd never hear each other again
+    if (!q) { const s2 = await keySecret(f); const q2 = s2 && s2 !== f.s ? await open(s2, k.c) : null; if (q2) { q = q2; f.s = s2; f.ks = f.pk; f.pb = ""; saveSoon(); } }
     if (!q || typeof q.ts !== "number" || !fresh(q.ts) || typeof q.nn !== "string") return;
     const seenN = nonces.get(f.f) || [];
     if (seenN.includes(q.nn)) return;
@@ -110,7 +123,7 @@ async function onKnock(r, pid, d) {
     if (typeof q.sk === "string" && /^[a-z0-9_]{1,24}$/.test(q.sk)) f.sk = q.sk;
     if (typeof q.nb === "string" && BELL_RE.test(q.nb)) f.b = q.nb;
     f.nb = 0;
-    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", ms: validS(q.ms) ? q.ms : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
+    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", ms: validS(q.ms) ? q.ms : "", rg: rgOf(q), at: Date.now(), from: "knocked", ok: Date.now() });
     emit("friends:presence", { f: f.f });
     const base = Object.assign({ on: 1, j: S.join, re: q.nn }, where());
     if (q.q !== "join") { reply(pid, await seal(f.s, base)); return; }
@@ -161,21 +174,27 @@ async function letIn(f, pid, base) {
 // ── knocking at a friend's doorbell ───────────────────────────────────────
 /** → { on: false } | { on: true, w, i, j, code?, u?, no? }   (q "where" | "join") */
 export function knock(f, q = "where", onWait = null) {
-    if (!ready(f)) return Promise.resolve({ on: false });              // (a server friendship whose card hasn't come yet)
+    if (!ready(f)) {                                                    // (a server friendship whose card hasn't come yet)
+        const o = seen.get(f.f);
+        if (!(o && o.on)) seen.set(f.f, { on: false, at: Date.now(), from: "knock", why: "card", ok: o && o.ok });
+        return Promise.resolve({ on: false, why: "card" });
+    }
     return new Promise(resolve => {
-        let done = false, owner = null, sent = false, nn = randStr(8), waiting = false;
+        let done = false, owner = null, sent = false, nn = randStr(8), waiting = false, why = "net";
         const finish = v => {
             if (done) return; done = true; clearTimeout(timer); r.close();
-            const t = Date.now();
-            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", ms: validS(v.ms) ? v.ms : "", rg: rgOf(v), at: t, from: "knock" });
-            else if (v) seen.set(f.f, { on: false, at: t, from: "knock" });
+            const t = Date.now(), o = seen.get(f.f);
+            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", ms: validS(v.ms) ? v.ms : "", rg: rgOf(v), at: t, from: "knock", ok: t });
+            else if (v) seen.set(f.f, { on: false, at: t, from: "knock", why: "away", ok: o && o.ok });
+            // (no answer: one lost knock doesn't flip a friend who answered — or knocked at MY door — in the last 90 s)
+            else if (!(o && o.on && t - (o.ok || 0) < 90000)) seen.set(f.f, { on: false, at: t, from: "knock", why, ok: o && o.ok });
             emit("friends:presence", { f: f.f });
-            resolve(v || { on: false });
+            resolve(v || { on: false, why });
         };
         let timer = setTimeout(() => finish(owner ? null : { on: false }), KNOCK_MS);
         const r = openRoom(bellRoom(f.b), {
             name: "Friend",
-            onHello: rm => { owner = [...rm.peers].find(([, d]) => d && d.o === 1); if (!owner) setTimeout(() => { if (!sent && !done) finish({ on: false }); }, 1500); else go(rm); },
+            onHello: rm => { why = "quiet"; owner = [...rm.peers].find(([, d]) => d && d.o === 1); if (!owner) setTimeout(() => { if (!sent && !done) finish({ on: false }); }, 1500); else go(rm); },
             onPeer: async (rm, pid, d) => {
                 if (!d || d.o !== 1) return;
                 if (!owner) { owner = [pid, d]; go(rm); }
@@ -204,8 +223,12 @@ export function checkAll() {
     if (!(ctx.mp && ctx.mp.allowed) || S.hidden || dinaMode()) return Promise.resolve();
     const list = S.list.filter(ready);
     checking = (async () => {
-        const run = async () => { while (list.length) { const f = list.shift(); if (friend(f.f)) await knock(f, "where"); } };
+        const again = [];
+        const run = async () => { while (list.length) { const f = list.shift(); if (friend(f.f)) { const v = await knock(f, "where"); if (v.why === "quiet" || v.why === "net") again.push(f); } } };
         await Promise.all(Array.from({ length: PARALLEL }, run));
+        // (ci/presence: someone was at their doorbell but no answer came / the relay didn't answer — knock once more, a
+        //  moment later: a slow phone, a socket that was just being replaced)
+        if (again.length) { await new Promise(r => setTimeout(r, 1500)); list.push(...again); await Promise.all(Array.from({ length: PARALLEL }, run)); }
     })().finally(() => { checking = null; emit("friends:checked", {}); });
     return checking;
 }
