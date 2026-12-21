@@ -138,7 +138,9 @@ module.exports = {
     await g(`(${RB}.RB.force.roll = false, true)`);
     const P = `ctx.rob.debug`;
     await t.until(`(__lulu3d.ctx.homes.crowd().walkers | 0) > 4`, "people on the sidewalks", 20000);
-    await t.until(`!!__lulu3d.ctx.homes.pedNear(__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z, 30, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type))`, "a grown-up walking by", 40000);
+    // (walk up to the nearest grown-up out on the street — the crowd is seeded, so wherever she stands one is somewhere)
+    const goTo = async () => { await g(`(() => { const me = ctx.foot.pos, C = ctx.homes.debug.CR; let b = null, bd = 1e9; for (const p of C.peds) { if (!p.out || p.kind !== "walker" || !["man", "woman", "shopper", "bochur"].includes(p.type)) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < bd) { bd = d; b = p; } } if (!b) return false; const F = ctx.foot.debug.F; F.pos.set(b.x - Math.sin(b.h) * 6, 0.05, b.z - Math.cos(b.h) * 6); F.phase = "walk"; return true; })()`); await t.frames(20); };
+    for (let i = 0; i < 6 && !(await g(`!!ctx.homes.pedNear(ctx.foot.pos.x, ctx.foot.pos.z, 30, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type))`)); i++) await goTo();
     const behindMark = await g(`(() => {
       const me = ctx.foot.pos; const C = ctx.homes; let best = null;
       for (let r = 10; r <= 200 && !best; r += 10) best = C.pedNear(me.x, me.z, r, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type));
