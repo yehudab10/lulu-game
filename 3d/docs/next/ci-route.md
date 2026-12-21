@@ -28,11 +28,54 @@ Cartoon; snacks and drinks only (no alcohol, no cigarettes, nothing 18+); nothin
 machine doesn't sell on Shabbos / Yom Tov, City Hall and the court are shut then; Dina's mode gets nothing; solo save only.
 
 ## Sim
-`node scripts/route-sim.mjs` (pure Node, also run by the smoke test `route`): 30 game days with 1 / 3 / 10 machines and a
-neglected route. Numbers: see the report in AGENTS.md's row / the landing note.
+`node scripts/route-sim.mjs` (pure Node, also run by the smoke test `route`; it imports the game's own `rules.js`): 30 game
+days (15 played hours), dented machines at price 4, her rounds timed by `data.js › TIME` (dock 3 min, 2.5 a machine, the drive
+to another town). With Big Shloimy + theft (2026-12-21, slice 2):
+
+| machines | best playable round | coins / played hour | rounds (min / hour) | per coin of capital |
+|---|---|---|---|---|
+| 1 | every ½ game day | 92 | 22 | 2.13 |
+| 3 | every game day | 172 | 35 | 1.32 |
+| 10 | every 2 game days | 147 | 36 | 0.34 |
+
+Neglected (filled once, never visited): nets +67 / +101 / −186 — it sells its first stock, then stale stock + theft eat it.
+Buying Shloimy out (3 machines): 151/h over these 30 days at 0.7 per coin of capital — a longer-horizon buy. An honest hour
+of earn's work ≈ 150–250.
+
+## Hand-over (2026-12-21) — what the next builder picks up
+Code map: `data.js` (every number, the SWITCH) · `rules.js` (pure: `settle` / `collect` / `refill` / `whack` / `maybeRaise` /
+`worthDay` / `holyGuess`) · `model.js` (4 InstancedMeshes: shell (instance colour) + trim + snacks + the state light) ·
+`index.js` (Mottel's ✋ by the `market` spot, ✋ ASK / MY MACHINE / SHLOIMY by each spot's doors, the dialogs, the 📱 pin,
+`ctx.route`). Save `store("route")`: `machines[]`, `loose[]` (on Mottel's truck), `car` (loose items), `bought{}`, `ledger[]`.
+
+**Machines in other features' rooms (left from slice 2).** They stand beside the doors now (`slotPos`: spot + u·(2.9 + 1.15 i)
+− n·1.5). Inside: add an optional `ctx.route.rooms[roomId] = (scene) => [{x, z, rot}]` contract and ask the room owners
+(yeshiva coffee room, hospital waiting room, precinct hall) for an additive hook that calls it on room build — then draw the
+same `makeMachines` set into the room scene and add a room ✋. Keep the door machines as the fallback.
+
+**Slice 3 — the food cart.** `features/route/cart.js` + a code-built cart (one baked mesh: a steel box, an umbrella, a griddle).
+- PERMIT, the official road: City Hall's Permits window via `addWindowHook("permits", fn, prio, offer)` (`features/cityhall/
+  lobby.js`; test `windowmenu` fails without an offer): a fee (~250), "ready in 3 game days" — or pay to hurry (+150, rule 14:
+  a price, not a gate) — then Inspector Pinchas (crime's) comes to the pitch once: clean griddle → passes. The CROOKED road:
+  no permit / a forged one (Velvel) / an envelope to Pinchas — trading without one is a risk each lunch (Malka the meter maid
+  or Pinchas: a fine + the cart towed to the impound, Tuvia's towing) that grows with how often she does it.
+- PITCH: a corner per town as data (Midwood, Lakewood; Gelt Street's lunch rush pays most, rent most). The pitch's rent is a
+  person too (the shop owner whose corner it is).
+- MENU: 3 dishes (a parody hot dog, a knish, a falafel) cooked from stock bought at Glatt Mahal's dock (Mottel's cases have a
+  cart kind); each dish's cost + price in data.js; stock spoils by the day.
+- THE LUNCH LINE (the played moment): 12:00–14:00 on the world's hour; NPCs queue (homes' crowd figures), each shows a dish
+  over the head; tap the matching dish button (three big thumb buttons along the bottom, keys 1/2/3, pad □△○) before their
+  patience ring runs out; a wrong one = a frown, the next in line; coins per served customer (`addCoins(n, "route")`) — the
+  line itself is the only thing that pays (no offline income for the cart without the helper). Shabbos / Yom Tov: no trade.
+- SIM: add the cart to `route-sim.mjs` (an hour of lunch line ≈ N served × margin − permit amortised − rent − spoilage).
+
+**Slice 4 — the helper.** Hire someone (a seeded name) to run the cart while she's away: a wage a game day, the cart then
+sells on the clock like a machine (`settle` with the pitch's lunch traffic), and each day a seeded chance he skims a share of
+the till (grows the longer nobody checks). She catches him by turning up at lunch unannounced (the till vs what the line
+sold) → fire him / a warning / call it in (law). Sim: with and without the helper.
 
 ## Status
 - [x] slice 1 — one machine: buy → a spot → stock → collect (+ price, jams, rent rises, stale stock)
 - [x] slice 2 — Big Shloimy (undercut, gum, buy-out), theft (`ctx.route.thieves`) — NOT done: machines INSIDE other features' rooms (they stand by the doors)
-- [ ] slice 3 — cart + permit + lunch line
-- [ ] slice 4 — the helper
+- [ ] slice 3 — cart + permit + lunch line (designed above)
+- [ ] slice 4 — the helper (designed above)
