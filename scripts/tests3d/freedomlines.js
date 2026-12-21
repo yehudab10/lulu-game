@@ -104,8 +104,10 @@ module.exports = {
     t.check("🎫 a second trip nobody spots: the heat's off (no second rest)", r3 === true && await ch() === 2);
 
     // ── the caps speak ──
-    t.check("💬 the caps are people: Hillel, the sergeant, the crew boss, the cashier, Refael's kerb",
-      /Hillel: /.test(await src("cameos/crash.js")) && /The sergeant: /.test(await src("heist/party.js")) && /The boss shorts you/.test(await src("heist/crew.js")) && /The cashier/.test(await src("playershops/room.js")) && /No more trade-ins today/.test(await src("parking/refael.js")));
+    // (Hillel's "one claim a day" wall is gone since ci/limits #12 — a second claim is filed and the fraud desk may flag it;
+    //  Hillel still says it, in his own voice)
+    t.check("💬 the caps are people: Hillel (the fraud desk), the sergeant, the crew boss, the cashier, Refael's kerb",
+      /the fraud desk flagged it/.test(await src("cameos/crash.js")) && /The sergeant: /.test(await src("heist/party.js")) && /The boss shorts you/.test(await src("heist/crew.js")) && /The cashier/.test(await src("playershops/room.js")) && /No more trade-ins today/.test(await src("parking/refael.js")));
     t.check(`never a coin out (${await coins()} ≤ ${c0})`, await coins() <= c0);
   },
 };

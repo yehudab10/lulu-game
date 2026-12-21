@@ -222,6 +222,9 @@ ctx.accounts = {
     get view() { return A.view; },
     get hideNames() { return !!S.hide; }, set hideNames(v) { setHide(v); },
     get off() { return !!S.off; },
+    /** (the 👯 friends check) ms since the last hello that came back (-1: none yet) · hellos that failed in a row */
+    get helloAge() { return A.view && A.helloAt > 0 ? Math.max(0, now() - A.helloAt) : -1; },
+    get fails() { return A.fails; },
     rules: R,
     // 🏅 name badges (badges.js): a username → "Name 🧪 QA"; a label → { name, badge }; a label → HTML with a pill
     badgeOf: B.badgeOf, tagged: B.tagged, splitBadge: B.split, badgeHtml: B.html,

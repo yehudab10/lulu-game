@@ -171,8 +171,9 @@ export function openStand() {
     if (!free() || KN.holding || holy() || paperOut()) return Promise.resolve(null);
     return new Promise(res => {
         let open = true;
-        const done = v => { if (!open) return; open = false; window.removeEventListener("resize", fit); if (vv) vv.removeEventListener("resize", fit), vv.removeEventListener("scroll", fit); H.hideScreen(); res(v == null ? null : take(v)); };
+        const done = v => { if (!open) return; open = false; KN.writing = false; window.removeEventListener("resize", fit); if (vv) vv.removeEventListener("resize", fit), vv.removeEventListener("scroll", fit); H.hideScreen(); res(v == null ? null : take(v)); };
         const C = K.card;
+        KN.writing = true; hushNow();
         const card = H.showScreen(`<h2>${C.title}</h2><p class="kn-sub">${C.sub}</p>
             <textarea class="kn-ta nav" id="knTa" maxlength="${K.max}" rows="3" dir="auto" placeholder="${C.hint}" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"></textarea>
             <p class="kn-left" id="knLeft"></p>`,
@@ -203,7 +204,7 @@ export function openStand() {
         ta.addEventListener("focus", () => setTimeout(fit, 60)); ta.addEventListener("blur", () => setTimeout(fit, 60));
         ta.addEventListener("click", () => ta.focus());
         KN.input = ta;
-        if (!ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#knTa")) { open = false; res(null); return false; } if (document.activeElement !== ta) H.menuInput(Pd); return open; } })) { open = false; H.hideScreen(); res(null); }
+        if (!ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#knTa")) { open = false; KN.writing = false; res(null); return false; } if (document.activeElement !== ta) H.menuInput(Pd); return open; } })) { open = false; KN.writing = false; H.hideScreen(); res(null); }
     });
 }
 /** She takes the slip (text "" = blank): folds it, holds it. */
@@ -248,7 +249,7 @@ function atWall(tuck) {
     const slip = tuck ? KN.holding : null;
     const j = slip ? (S.slips.length % 3 === 2 ? 1 : 0) : 0;
     const crack = { x: lx + ((S.slips.length * 0.37) % 0.6) - 0.3, j };
-    KN.busy = true;
+    KN.busy = true; hushNow();
     A.duckMusic(0);
     if (ctx.foot.pose) ctx.foot.pose(14, { secs: 2 });
     let t = 0, placed = false, phase = "step", pt = 0, camAt = null, camLook = null;
@@ -331,13 +332,24 @@ function send(text) {
 
 // ── wiring ──
 let wired = false;
+// 🤫 no banter from her at the stand, while she writes, tucks it in or stands there (the coordinator, 2026-12-21: the arrival
+//    line popped up during the moment) — foot's hushSay; whatever was already over her head is taken down
+function quietNow() {
+    if (KN.busy || KN.writing) return true;
+    if (!on() || !ctx.foot || !ctx.foot.pos) return false;
+    const l = toLocal(ctx.foot.pos.x, ctx.foot.pos.z);
+    return Math.hypot(l.x - K.stand.x, l.z - K.stand.z) < 2.6;
+}
+function hushNow() { if (ctx.foot && ctx.foot.clearSay) ctx.foot.clearSay(ctx.foot.obj); }
 export function wireKotel() {
     if (wired || !ctx.foot || !ctx.foot.addSpot) return;
     wired = true;
+    if (ctx.foot.hushSay) ctx.foot.hushSay(anchor => !!ctx.foot.obj && anchor === ctx.foot.obj && quietNow());
     ctx.foot.addSpot(standSpot);
     ctx.foot.addSpot(wallSpot);
 }
 export const kotelApi = {
+    quiet: () => quietNow(),
     state: () => ({ on: on(), holding: !!KN.holding, blank: !!(KN.holding && !KN.holding.text), busy: KN.busy, holy: holy(), paperOut: paperOut(), slips: S.slips.length, drawn: KN.inst ? KN.inst.count : 0, built: !!KN.stand }),
     openStand, write, place, moment, holy, sendOn, FORCE, SENT, K, KN,
     slips: () => S.slips.slice(),

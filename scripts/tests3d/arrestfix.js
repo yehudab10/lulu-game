@@ -177,7 +177,9 @@ async function body(t) {
       await t.until(`!!(window.__lulu3d && __lulu3d.ctx && __lulu3d.state)`, "reload bail: boots again", 120000);
       await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; window.__states = []; m.on("state", e => __states.push(e.to)); })`);
       await t.until(`__lulu3d.state === "lawJail"`, "reload bail: back in the cell", 60000);
-      if (!await talk(CELL, "reload bail: the cell menu")) return;
+      // (WAIT for the cell menu, as in "reload" above: a blind ✕ mash can land the frame it appears, focused on 🏃 Escape —
+      //  on CI's slow model load it did, two nights running: lawJail → footRun, out to the street)
+      if (!await t.until(CELL, "reload bail: the cell menu", 60000)) return;
       await t.L(`document.querySelector("#lawBail").click()`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "reload bail: out", 90000);
       await t.frames(20);

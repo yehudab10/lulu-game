@@ -177,9 +177,12 @@ module.exports = {
     for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { if (await has(/^Not now/)) await t.click(/^Not now/); else await t.key("Enter"); await t.frames(6); }
     const hn = await g(`ctx.route.S.helper && ctx.route.S.helper.name`);
     t.check(`hired a helper at Mottel's: ${hn} (a wage a day + a cut, in the ledger)`, !!hn && await g(`ctx.route.S.ledger.some(l => /Hired/.test(l.text))`));
-    await g(`(() => { const H = ctx.route.S.helper, m = ctx.route.S.machines[0]; ${D}.ENV.force = { holy: false }; m.stock = 0; m.box = 300; H.honesty = 0.95; H.at -= 75000 * 24 * 2; H.checked = H.at; m.at = H.at; window.__rtSold = m.sold; ctx.route.settleAll(); return true; })()`);
-    const hm = await g(`(() => { const m = ctx.route.S.machines[0], H = ctx.route.S.helper; return { stock: m.stock, till: H.till, box: m.box, days: H.days, sold: m.sold - window.__rtSold, log: ctx.route.S.ledger.some(l => /did \\d+ round/.test(l.text)) }; })()`);
-    t.check(`two game days later he did the rounds (${hm.days} evenings): the box went into his till (${Math.round(hm.till)}), he refilled from the dock and it sold again (${hm.sold})`, hm.days >= 2 && hm.log && hm.till > 0 && hm.sold > 0 && hm.box < 300);
+    await g(`(() => { const H = ctx.route.S.helper, m = ctx.route.S.machines[0]; ${D}.ENV.force = { holy: false }; m.stock = 0; m.box = 300; H.honesty = 0.95; H.at -= 75000 * 24 * 2; H.checked = H.at; m.at = H.at; window.__rtSold = m.sold; window.__rtG0 = H.gross; ctx.route.settleAll(); return true; })()`);
+    const hm = await g(`(() => { const m = ctx.route.S.machines[0], H = ctx.route.S.helper; return { stock: m.stock, till: H.till, gross: H.gross - window.__rtG0, box: m.box, days: H.days, sold: m.sold - window.__rtSold, log: ctx.route.S.ledger.some(l => /did \\d+ round/.test(l.text)) }; })()`);
+    // (the box went through HIS hands: his gross ≥ the 300 less the lobby's 20 % and a 0.95-honest skim. What's left in the
+    //  till after his wage + the cases he bought is a business result — on a slow seeded day it can be below 0, and the game
+    //  says so: rules.js › helperWalk "unpaid", turnUp hands her max(0, till). It was asserted > 0 — red for some helpers.)
+    t.check(`two game days later he did the rounds (${hm.days} evenings): the box went through his till (+${Math.round(hm.gross)} gross; till ${Math.round(hm.till)} after his wage + cases), he refilled from the dock and it sold again (${hm.sold})`, hm.days >= 2 && hm.log && hm.gross >= 200 && hm.sold > 0 && hm.box < 300);
     const c3 = await coins();
     await g(`(ctx.route.S.helper.skimSince = 0, ${D}.turnUp(), true)`); await t.frames(10);
     for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { await t.key("Enter"); await t.frames(6); }

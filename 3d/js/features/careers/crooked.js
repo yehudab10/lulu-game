@@ -147,6 +147,7 @@ export async function officeOffer(rt, who, o0) {
     g.heat = r.heat; g.tk = { d: dayKey(), n: nT + 1 };
     const p = payCareer(r.pay, "careers:graft");
     g.pot += p.n;
+    if (!(g.pd >= 0)) g.pd = played();      // (the take's own played day isn't an audit day — auditDay starts counting from here)
     if (G.TAKES[k].lever && Object.keys(G.TAKES[k].lever).length) { g.lever = Object.assign({}, g.lever && g.week === V.weekOf(now()) ? g.lever : {}, G.TAKES[k].lever); g.week = V.weekOf(now()); }
     CR.stats.takes++;
     saveSoon();
@@ -162,7 +163,9 @@ export function leverCut(town) { const c = C(), g = c.graft; return g && g.lever
 function played() { try { return (ctx.react && ctx.react.debug && ctx.react.debug.S && ctx.react.debug.S.played) | 0; } catch (e) { return 0; } }
 export function auditDay(pd = CR.force.played != null ? CR.force.played : played(), roll = null) {
     const c = C(), g = c.graft;
-    if (!g || !(g.heat > 0) || g.pd === pd) { if (g) g.pd = pd; return false; }
+    // (a fresh ledger — pd −1 — takes the day it's first seen as ITS day: the day of the take isn't an audit day, and the
+    //  trail mustn't go cold seconds after Mendel's envelope)
+    if (!g || !(g.heat > 0) || g.pd === pd || g.pd < 0) { if (g) g.pd = pd; return false; }
     g.pd = pd;
     const d = G.day(g.heat, roll != null ? roll : CR.force.roll != null ? CR.force.roll : V.rng(V.seedOf(`audit:${pd}:${Math.round(g.heat * 1000)}`))());
     g.heat = d.heat;

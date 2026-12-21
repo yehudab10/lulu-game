@@ -155,10 +155,12 @@ module.exports = {
       t.check("…again today: he's back at the desk, and says people talk", /back/.test(await g(`${CRK}.officeRow("midwood")`) || ""));
       await leaveHall();
       const coins0 = await coins();
-      await g(`(${CRK}.CR.force.played = 5, true)`);
-      const found = await g(`${CRK}.auditDay(5, 0)`);
-      const fine = 120;      // (ci/careers part 5: + the auditor's fine — graft.js › HEAT.fine, the crimepay sizing)
-      t.check(`the audit finds it: the kickback clawed back + the auditor's fine (${coins0} → ${await coins()}), a scandal, the crews back to normal`, found && coins0 - await coins() === 90 + fine && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
+      // (one evaluate: the HUD's own audit tick must not take "day 5" with its own roll between setting it and auditing)
+      const found = await g(`(() => { const pd = Math.max(0, ${CRK}.graft().pd | 0) + 1; ${CRK}.CR.force.played = pd; return ${CRK}.auditDay(pd, 0); })()`);      // (the NEXT played day after the take's)
+      // (the take's own day isn't an audit day, so the whole 90 is still traceable — HEAT.trail cools it only on later days;
+      //  + the auditor's fine where graft.js has one — ci/careers part 5)
+      const fine = await t.L(`import("./js/features/careers/graft.js").then(m => (m.HEAT && m.HEAT.fine) | 0)`);
+      t.check(`the audit finds it: the kickback clawed back (${coins0} → ${await coins()}${fine ? ", + the " + fine + " fine" : ""}), a scandal, the crews back to normal`, found && coins0 - await coins() === 90 + fine && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
       t.check("never below 0 and never anyone else's wallet: the clawback is hers only", await coins() >= 0);
     });
   },

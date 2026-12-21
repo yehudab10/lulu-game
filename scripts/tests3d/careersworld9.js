@@ -108,8 +108,14 @@ module.exports = {
       t.check(`…the judge's line + the clerk's "tomorrow" in the lobby; not hired, nothing on her record (${r.lobby})`, /tomorrow/i.test(r.judge) && /patient/i.test(r.lobby) && !await g(`${C}.has("lawyer")`) && !await g(`!!${D}.S().exams.bar`) && await g(`${BAR}.stats.failed`) === 1);
       await useHot("clerk"); await pickOpt(/Take the bar exam/);
       const said = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
-      t.check(`one try a day: the clerk says so the same day (${said.slice(0, 80)})`, !await hasOpts() || !(await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`)).some(x => /150/.test(x)));
+      // (no wall since ci/limits #13 — "a price, not a lock": a same-day resit pays the proctor again, ≥ the exam's fee;
+      //  the clerk SAYS it — "Again? Today?" — and nothing is taken until she picks it)
+      const cB = await coins();
+      const opts = await hasOpts() ? await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`) : [];
+      const fee = Math.max(...opts.map(x => (/Sit it again today[^0-9]*([0-9,]+)/.exec(x) || [])[1]).filter(Boolean).map(x => +x.replace(/,/g, "")));
+      t.check(`a resit the same day: the clerk says so, and it costs the proctor's fee again (≥ 150), not free (${said.slice(0, 80)})`, /Again\?/.test(said) && fee >= 150 && !opts.some(x => /Take the bar exam|Take the test/.test(x)), JSON.stringify(opts));
       await drain();
+      t.check("…Not now: nothing taken", (await coins()) === cB);
     });
 
     await step("pass", async () => {
