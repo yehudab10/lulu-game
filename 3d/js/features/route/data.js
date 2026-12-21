@@ -24,7 +24,10 @@ export const MACHINES = {
     fresh:  { name: "a new machine", price: 1500, hold: 80, jam: 0.003, pay: 0.8, look: "fresh" },       // pay: a card reader + a cold door — people pay this much more for the same snack
 };
 /** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
-export const STOCK = { case: 20, caseCost: 34, trunk: 8, van: 20, stale: 0.025 };   // van: cases a van / a truck she drives holds (fewer dock trips)      // stale: the share of what's in a machine that goes off a game day
+export const STOCK = { case: 20, caseCost: 34, trunk: 8, stale: 0.025 };            // trunk: cases her car holds (a car is a car…)
+/** …unless her car is a truck: cases by the car she drives (shared save `selectedSkin`; her cars are features/dealers' +
+ *  the garage's). The Kugeltruck (dealers' EV_CARS.tushla_kugel, 24,000) is the one real truck she can own. */
+export const TRUNK = { tushla_kugel: { cases: 20, name: "the Kugeltruck" } };      // stale: the share of what's in a machine that goes off a game day
 /** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
 export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
 
@@ -114,7 +117,7 @@ export const MOTTEL = {
     sold: "Sold. It's on my truck. Find a spot, get a yes, and I drop it there. I know everyone. Everyone knows me. Some of them owe me.",
     poor: "That's not enough, sweetheart. I'm getting out, not giving away.",
     caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,
-    full: "Your trunk's full. It's a car, not a warehouse.",
+    full: "Your trunk's full. It's a car, not a truck. You want a truck? Refael has a Kugeltruck. Square. Heavy. Holds twenty.",
     loaded: n => `${n} case${n === 1 ? "" : "s"} in your trunk. Don't drive like a meshugene.`,
     buyCart: n => `A food cart · ${n}`,
     cartCases: n => `Cart cases (30 portions) · ${n} each`,

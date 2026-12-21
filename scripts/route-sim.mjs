@@ -4,7 +4,8 @@
 // refill) → the next town. The machines sell on the clock by the hour (features/route/rules.js › settle, the game's own code).
 // Prints coins per played hour, per minute of her rounds, and per coin of capital; and a NEGLECTED route (filled once, never
 // visited) — it may only ever pay what its first stock sells for (golden rule 5: nothing pays without her stock + her rounds).
-import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY, CART, PITCH, LUNCH, PERMIT } from "../3d/js/features/route/data.js";
+import { EV_CARS } from "../3d/js/features/dealers/data.js";
+import { TRUNK, MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY, CART, PITCH, LUNCH, PERMIT } from "../3d/js/features/route/data.js";
 import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay } from "../3d/js/features/route/rules.js";
 
 /** What the rest of the game pays, read from its data files (2026-12-21) — the route is read against these. */
@@ -31,13 +32,14 @@ const SLOTS = [];
 for (const [town, T] of Object.entries(MAP)) for (const id of T.spots) SLOTS.push({ town, id, far: T.far, v: worth(id) - T.far * 3 });
 SLOTS.sort((a, b) => b.v - a.v);
 
-function run(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, trunk = STOCK.trunk } = {}) {
+function run(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, truck = false } = {}) {
+    const trunk = truck ? TRUNK.tushla_kugel.cases : STOCK.trunk;
     // the best N spots (past every spot: a second machine in the best ones — it splits them)
     const place = [];
     for (let i = 0; i < N; i++) place.push(SLOTS[i % SLOTS.length]);
     const ms = place.map((p, i) => { const m = machine(`m${i}`, kind, `${p.town}:${p.id}`, T0); m.rent = rentOf(p.id); if (SHLOIMY.spots.includes(p.id)) m.rival = "undercut"; m.price = price; return { m, p }; });
     const share = m => 1 / ms.filter(o => o.m.spot === m.spot).length;
-    let wallet = 0, minutes = 0, tolls = 0, capital = N * MACHINES[kind].price;
+    let wallet = 0, minutes = 0, tolls = 0, capital = N * MACHINES[kind].price + (truck ? EV_CARS.tushla_kugel.price : 0);     // (the truck is a real car from the dealer: its price is capital)
     // 😤 buying Big Shloimy out of his spots (once each): more capital, the lobby to herself
     if (buyout) for (const key of new Set(ms.filter(o => o.m.rival).map(o => o.m.spot))) {
         const n = Math.round(worthDay(key.split(":")[1], SHLOIMY.price) * 7 * SHLOIMY.buyWeeks / 10) * 10;
@@ -108,8 +110,9 @@ export function simAll() {
     const ops = {
         lazy: Object.assign(run(3, 3, {}), { who: "lazy: 3 dented, price left at 4, a round every 3 game days" }),
         decent: Object.assign(run(5, 1, {}), { who: "decent: 5 dented, price 4, a round every game day" }),
-        excellent: Object.assign(bestPrice(5, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent: 5 new machines, a van, Shloimy bought out, the best price + rhythm" }),
-        excellent10: Object.assign(bestPrice(10, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent with 10: the same, twice the machines" }),
+        excellent: Object.assign(bestPrice(5, 0, { kind: "fresh", buyout: true, truck: true }), { who: "excellent: 5 new machines, the Kugeltruck (20 cases), Shloimy bought out, the best price + rhythm" }),
+        excellentCar: Object.assign(bestPrice(5, 0, { kind: "fresh", buyout: true }), { who: "excellent in an ordinary car (8 cases): the same 5 machines, more dock trips" }),
+        excellent10: Object.assign(bestPrice(10, 0, { kind: "fresh", buyout: true, truck: true }), { who: "excellent with 10: the same, twice the machines" }),
     };
     const carts = { lazy: cart("midwood", 0.55, 1), decent: cart("midwood", 0.78), excellent: cart("manhattan", 0.93) };
     return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout, ops, bench: BENCH, carts,
