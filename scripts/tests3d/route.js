@@ -1,6 +1,7 @@
 // 🥤 features/route — A ROUTE OF HER OWN (roadmap 79 B, ci/route), slice 1: one machine, bought → a spot → stocked → collected.
-//   • THE SIM (pure Node, scripts/route-sim.mjs — the game's own rules.js): shrinking returns (the tenth machine is worth less
-//     than the third, per played hour and per coin of capital) and a neglected route pays only what its first stock sells for
+//   • THE SIM (pure Node, scripts/route-sim.mjs — the game's own rules.js): golden rule 14 › More never makes less (1…12
+//     machines for the decent + excellent operator: every total higher, a gentle slope; the same with the helper), the helper
+//     left alone decays, and a neglected route pays only what its first stock sells for
 //   • the rules, pure: an empty machine sells nothing; a shut hour sells nothing; the yeshiva's machine is off on Shabbos;
 //     a jammed machine sells nothing; rent (cut / flat / favour) comes off the box; the landlord raises it on a busy week
 //   • golden rule 5: nothing in features/route adds coins except the box she collects (addCoins "route")
@@ -34,16 +35,38 @@ module.exports = {
     if (sim) {
       const b = sim.best;
       t.check(`sim: 1 / 3 / 10 machines pay ${b[1].perHour} / ${b[3].perHour} / ${b[10].perHour} a played hour (best playable round)`, b[1].perHour > 0 && b[3].perHour > b[1].perHour);
-      t.check(`sim: the tenth machine is a worse deal than the third — per machine-hour ${b[3].perMachineHour} → ${b[10].perMachineHour}, per coin of capital ${b[3].perCapital} → ${b[10].perCapital}`, b[10].perMachineHour < b[3].perMachineHour && b[10].perCapital < b[3].perCapital && b[3].perCapital <= b[1].perCapital);
+      // golden rule 14 › More never makes less: the SAME operator, 1…12 machines — every total higher, each step a little smaller
+      for (const k of ["decent", "excellent"]) {
+        const T = sim.tables[k], tot = T.map(r => r.perHour), day = T.map(r => r.perDay), st = tot.map((v, i) => v - (i ? tot[i - 1] : 0));
+        const keeps = st.slice(1).map((v, i) => v / st[i]), gm = Math.exp(keeps.reduce((a, x) => a + Math.log(x), 0) / keeps.length);
+        t.check(`sim (${k}): more machines always make more — 1…12 a played hour ${tot.join(" ")}; a game day ${day.join(" ")}`, T.length === 12 && tot.every((v, i) => !i || v > tot[i - 1]) && day.every((v, i) => !i || v > day[i - 1]));
+        t.check(`sim (${k}): a gentle slope — every step adds (${st.join(" ")}), keeps ≥ 65 % of the last (lowest ${Math.round(100 * Math.min(...keeps))} %), ~85 %+ on average (${Math.round(100 * gm)} %)`, st.every(v => v > 0) && keeps.every(x => x >= 0.65) && gm >= 0.85);
+        t.check(`sim (${k}): the per-machine average may fall slowly (${T[0].perMachineHour} → ${T[11].perMachineHour} a machine-hour), never to nothing`, T[11].perMachineHour > 0 && T[11].perMachineHour <= T[0].perMachineHour * 1.05);
+      }
+      // 🧑‍🔧 the helper: the same rule with him doing the rounds; a route left ENTIRELY to him decays; he costs what he handles
+      for (const k of ["decent", "excellent"]) {
+        const T = sim.helped[k], tot = T.map(r => r.perHour), st = tot.map((v, i) => v - (i ? tot[i - 1] : 0)), own = sim.tables[k].map(r => r.perHour);
+        const keeps = st.slice(2).map((v, i) => v / st[i + 1]);
+        t.check(`sim (${k} + helper): more machines always make more — ${tot.join(" ")} a played hour for ~${T[11].herMinPerHour} of HER minutes (doing it herself: ${own[11]} for ${sim.tables[k][11].minPerHour}); every step adds, keeps ≥ 60 % (lowest ${Math.round(100 * Math.min(...keeps))} %)`, tot.every((v, i) => !i || v > tot[i - 1]) && st.every(v => v > 0) && keeps.every(x => x >= 0.6) && tot.every((v, i) => v < own[i]) && T[11].herMinPerHour < 15);
+      }
+      const AL = sim.alone;
+      t.check(`sim: a route left ENTIRELY to the helper decays — nothing in the till after week 2 (${AL.excellent.weeklies.map(w => w.join("/")).join(" · ")}); he quits or leaves town with it`, ["decent", "excellent"].every(k => AL[k].weeklies.every(w => w.slice(2).every(x => x <= 0))) && AL.excellent.perHour < sim.helped.excellent[11].perHour / 2);
       const worst = sim.neglect.map(r => r.net);
       t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 36 && r.net < r.N * 36 * 4));
       const O = sim.ops;
-      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–4× earn's best honest hour (250), its rounds ≤ 60 % of the hour`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1000 && O.excellent.workMin <= 15 * 36);
-      t.check(`sim: the excellent numbers don't lean on a truck — in an ordinary 8-case car ${O.excellentCar.perHour}/h for ${Math.round(O.excellentCar.workMin / 15)} min/h of rounds (the Kugeltruck: ${O.excellent.perHour}/h, ${Math.round(O.excellent.workMin / 15)} min/h)`, O.excellentCar.perHour >= O.excellent.perHour * 0.9 && O.excellentCar.workMin <= 15 * 36);
-      t.check(`sim: the 10th machine still worth less than the 5th (excellent: per machine-hour ${O.excellent.perMachineHour} → ${O.excellent10.perMachineHour})`, O.excellent10.perMachineHour < O.excellent.perMachineHour && O.excellent10.perCapital < O.excellent.perCapital);
+      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–5× earn's best honest hour (250)`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1250);
+      t.check(`sim: the excellent operator's 20 cases are a car she can buy (${O.excellent.car}: the Kugeltruck), not a sim-only van; in the wagon ${O.excellentWagon.perHour}`, O.excellent.car === "tushla_kugel" && O.excellentWagon.perHour > O.decent.perHour);
       const CT = sim.carts;
       t.check(`sim: the Gelt Street cart is the best played minute in the feature (${CT.excellent.perPlayedMin} a minute of the line vs the machines' ${O.excellent.perWorkMin} a minute of rounds; Midwood ${CT.decent.perPlayedMin})`, CT.excellent.perPlayedMin > O.excellent.perWorkMin && CT.excellent.perPlayedMin > CT.decent.perPlayedMin && CT.lazy.perHour < CT.decent.perHour);
       t.check("sim: rounds too often for the money lose to the stock + the time (no strategy pays without work)", sim.rows.every(r => r.perWorkMin < 25));
+    }
+    {
+      const RU0 = `import("./js/features/route/rules.js")`;
+      t.check("rules: a second machine in a lobby ADDS sales and splits the rest (the lobby's total rises, never falls); trunks come from the car (pink 8, the wagon 12, the Kugeltruck 20); a round's next stop in the same town takes less", await t.L(`${RU0}.then(R => {
+        const L = [1, 2, 3, 4, 6].map(R.lobbyMult), up = L.every((v, i) => !i || v > L[i - 1]), each = R.lobbyShare(2) < 1 && R.lobbyShare(2) > 0.5;
+        const a = R.roundMin([{ town: "midwood", spot: "hospital" }], 1, {}), b = R.roundMin([{ town: "midwood", spot: "hospital" }, { town: "midwood", spot: "court" }], 1, {}), c = R.roundMin([{ town: "midwood", spot: "hospital" }, { town: "midwood", spot: "court" }, { town: "midwood", spot: "market" }], 1, {});
+        return up && each && R.trunkOf("pink") === 8 && R.trunkOf("blue") === 12 && R.trunkOf("tushla_kugel") === 20 && R.trunkOf("nope") === 8 && (c - b) < (b - a) && (c - b) > 0;
+      })`));
     }
 
     // ════ the rules, pure ════
@@ -145,11 +168,36 @@ module.exports = {
     t.check(`collected +${got}: the box less Mr. Dreyfus's 20 %`, got === m.box - Math.round(m.box * 0.2) && await g(`ctx.route.S.machines[0].box === 0`));
     await click(/^Done/); await t.frames(10);
 
+    // ── 🧑‍🔧 the helper: hired at Mottel's (tapped), works on the clock, she turns up → the till; the books may give him away ──
+    await g(`(ctx.route.S.helper = null, ${D}.talkMottel(), true)`);
+    await click(/HIRE A HELPER/);
+    for (let i = 0; i < 240 && !await t.L(`/Hire him\\?/.test(document.querySelector("#dialog").textContent)`); i++) await t.frames(5);
+    await t.frames(30); await t.shot("helper-hire");
+    await click(/^Hire /); await advance();
+    for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { if (await has(/^Not now/)) await t.click(/^Not now/); else await t.key("Enter"); await t.frames(6); }
+    const hn = await g(`ctx.route.S.helper && ctx.route.S.helper.name`);
+    t.check(`hired a helper at Mottel's: ${hn} (a wage a day + a cut, in the ledger)`, !!hn && await g(`ctx.route.S.ledger.some(l => /Hired/.test(l.text))`));
+    await g(`(() => { const H = ctx.route.S.helper, m = ctx.route.S.machines[0]; ${D}.ENV.force = { holy: false }; m.stock = 0; m.box = 300; H.honesty = 0.95; H.at -= 75000 * 24 * 2; H.checked = H.at; m.at = H.at; window.__rtSold = m.sold; ctx.route.settleAll(); return true; })()`);
+    const hm = await g(`(() => { const m = ctx.route.S.machines[0], H = ctx.route.S.helper; return { stock: m.stock, till: H.till, box: m.box, days: H.days, sold: m.sold - window.__rtSold, log: ctx.route.S.ledger.some(l => /did \\d+ round/.test(l.text)) }; })()`);
+    t.check(`two game days later he did the rounds (${hm.days} evenings): the box went into his till (${Math.round(hm.till)}), he refilled from the dock and it sold again (${hm.sold})`, hm.days >= 2 && hm.log && hm.till > 0 && hm.sold > 0 && hm.box < 300);
+    const c3 = await coins();
+    await g(`(ctx.route.S.helper.skimSince = 0, ${D}.turnUp(), true)`); await t.frames(10);
+    for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { await t.key("Enter"); await t.frames(6); }
+    t.check(`she turned up: +${(await coins()) - c3} from ${hn}'s till`, (await coins()) - c3 === Math.max(0, Math.round(hm.till)) && await g(`ctx.route.S.helper.till === 0`));
+    // caught: a fat skim since her last visit → the books give him away → Fire him (tapped)
+    await g(`(() => { const H = ctx.route.S.helper; H.skimSince = 500; H.gross = 600; H.till = 100; return true; })()`);
+    g(`(${D}.turnUp(), true)`);
+    for (let i = 0; i < 240 && !await t.L(`/hungry this week/.test(document.querySelector("#dialog").textContent)`); i++) await t.frames(5);
+    await t.frames(30); await t.shot("helper-caught");
+    await click(/^Fire him/); await advance();
+    for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { await t.key("Enter"); await t.frames(6); }
+    t.check("the books gave him away (500 short) → fired: no helper, a ledger line", await g(`!ctx.route.S.helper && ctx.route.S.ledger.some(l => /Fired/.test(l.text))`));
+
     // ── 📱 the route's row ──
     await g(`(ctx.phone.openPhone("messages"), true)`); await t.frames(30);
     const pinned = await g(`!!ctx.phone.isOpen`);
     const host = await g(`(() => { const el = document.createElement("div"); el.id = "rt-test"; ctx.route.debug.renderPin(el); return el.textContent; })()`);
-    t.check(`📱 My route lists the machine + the ledger`, /hospital/.test(host) && /Ledger/.test(host) && /Mottel/.test(host), host.slice(0, 160));
+    t.check(`📱 My route lists the machine + the ledger`, /hospital/.test(host) && /Ledger/.test(host) && /Fired|Mottel/.test(host), host.slice(0, 160));
     await t.shot("phone");
     await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`); await t.frames(20);
     // sideways

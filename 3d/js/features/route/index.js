@@ -22,13 +22,12 @@ import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY } from "./data.js";
+import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY, TRUNK, HELPER, PITCH } from "./data.js";
+import { SKINS } from "../../car.js";
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
 import { cartInit, mottelOps, mottelDo, cartDebug } from "./cart.js";
-import { CART, TRUNK } from "./data.js";
-/** Cases her car holds: the car she drives (a truck holds more — data.js › TRUNK). */
-export function trunkCases() { try { const k = shared.get().selectedSkin; return (TRUNK[k] && TRUNK[k].cases) || STOCK.trunk; } catch (e) { return STOCK.trunk; } }
+import { CART } from "./data.js";
 
 export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledger: [] });
 if (!Array.isArray(S.machines)) S.machines = [];
@@ -55,11 +54,12 @@ export const ENV = {
     holyAt(ms) { if (ENV.force.holy != null) return ENV.force.holy; const h = Math.abs(ms - now()) < HOUR_MS * 2 ? holyNow() : null; return h != null ? h : R.holyGuess(ms); },
 };
 function log(text) { S.ledger.unshift({ t: Date.now(), text }); if (S.ledger.length > 30) S.ledger.length = 30; saveSoon(); }
-const share = m => 1 / Math.max(1, S.machines.filter(o => o.spot === m.spot).length);
+const share = m => R.lobbyShare(S.machines.filter(o => o.spot === m.spot).length);
 
 /** Work out every machine up to now (pure arithmetic; called when she comes near, opens the 📱 row, or talks to one). */
 export function settleAll() {
     const t = now();
+    helperWork(t);
     for (const m of S.machines) {
         if (!m.spot) continue;
         if (m.off) { m.at = t; continue; }
@@ -73,6 +73,63 @@ export function settleAll() {
     saveSoon();
 }
 const TOWN_NAME = { lakewood: "Lakewood", midwood: "Midwood", manhattan: "Gelt Street" };
+
+// ── 🧑‍🔧 the helper (slice 4): does the rounds every evening on the shared clock (rules.js › helperWalk, worked out when she
+// comes back like the machines), runs the cart at lunch where she holds a permit; keeps the till until she turns up ──
+const HE = { emoji: HELPER.emoji, color: "#00695C" };
+function helperWork(t) {
+    const H = S.helper;
+    if (!H || H.quit) return;
+    const list = S.machines.filter(m => m.spot && !m.off).map(m => ({ m, spotId: spotOf(m.spot), share: share(m) }));
+    const P = H.cart && PITCH[H.cart] && S.cart && S.cart.permit && S.cart.permit[H.cart] ? PITCH[H.cart] : null;
+    const r = R.helperWalk(H, list, t, Object.assign({ noTheft: !!thieves.own }, ENV), P);
+    if (r.rounds) log(`${HELPER.emoji} ${H.name} did ${r.rounds} round${r.rounds === 1 ? "" : "s"}${r.lunches ? ` + ${r.lunches} lunch${r.lunches === 1 ? "" : "es"}` : ""}${r.cases ? ` · ${r.cases} case${r.cases === 1 ? "" : "s"} from the dock` : ""}`);
+    if (r.robbed) log(`🦹 Someone jimmied a box on ${H.name}'s round · −${fmt(r.robbed)}`);
+    if (r.vanished != null) log(`${HELPER.emoji} ${HELPER.vanished(H.name, fmt(r.vanished))}`);
+    else if (r.quit) log(`${HELPER.emoji} ${HELPER.quit(H.name)}`);
+    if (r.rounds || r.quit) emit("route:helper", { rounds: r.rounds, quit: !!r.quit });
+}
+/** She turns up (her machine, the cart, Mottel's dock): the till is hers; the books may give him away. */
+export async function turnUp() {
+    const H = S.helper;
+    if (!H) return;
+    helperWork(now());
+    if (H.quit) { await say(H.vanished ? MOTTEL.name : H.name, H.vanished ? HELPER.vanished(H.name, fmt(H.vanished)) : HELPER.quit(H.name), H.vanished ? MO : HE); S.helper = null; saveSoon(); return; }
+    const u = R.turnUp(H, now());
+    if (u.till > 0) { addCoins(u.till, "route"); log(`${HELPER.emoji} ${HELPER.till(H.name, fmt(u.till))}`); herSay(`+${fmt(u.till)} · ${H.name}'s till`, 2); }
+    emit("route:turnup", { till: u.till, caught: u.caught });
+    if (u.caught) {
+        const i = await choose(`${HELPER.emoji} ${H.name}`, HELPER.short(H.name, fmt(u.short)), ["Warn him", "Fire him", "Call it in"], HE);
+        if (i === 1) { await say(H.name, HELPER.fired(H.name), HE); log(`${HELPER.emoji} Fired ${H.name} (${fmt(u.short)} short)`); S.helper = null; }
+        else if (i === 2) {
+            const back = Math.round(u.short / 2);
+            if (back > 0) addCoins(back, "route");
+            await say("Sergeant Brodsky", HELPER.reported(H.name, fmt(back)), { emoji: "🚓", color: "#1565C0" });
+            log(`🚓 Reported ${H.name} · +${fmt(back)} paid back`); S.helper = null;
+        } else { await say(H.name, HELPER.warned(H.name), HE); H.honesty = Math.min(0.97, H.honesty + 0.2); H.skimSince = 0; }
+        emit("route:caught", { pick: i });
+    }
+    saveSoon();
+}
+async function hireHelper() {
+    const seed = `${S.next || 1}:${Math.floor(now() / HOUR_MS)}`, n = S.machines.filter(m => m.spot).length;
+    const H = R.helper(seed, now());
+    const i = await choose(MOTTEL.name, HELPER.hireAsk(H.name, fmt(R.wageOf(H, n)), `${Math.round(HELPER.cut * 100)} %`), [`Hire ${H.name}`, "Not now"], MO);
+    if (i !== 0) return;
+    if (S.cart && S.cart.owned) {
+        const towns = Object.keys(PITCH).filter(tw => S.cart.permit && S.cart.permit[tw]);
+        if (!towns.length) await say(H.name, HELPER.noPermit(H.name), HE);
+        else {
+            const j = await choose(MOTTEL.name, HELPER.cartAsk, towns.map(tw => `🌭 ${PITCH[tw].name}`).concat(["Just the rounds"]), MO);
+            if (j >= 0 && j < towns.length) H.cart = towns[j];
+        }
+    }
+    S.next = (S.next || 1) + 1;
+    S.helper = H; saveSoon();
+    log(`${HELPER.emoji} Hired ${H.name}${H.cart ? ` (rounds + the cart on ${PITCH[H.cart].name})` : " (rounds)"} · ${fmt(R.wageOf(H, n))} a day + ${Math.round(HELPER.cut * 100)} %`);
+    emit("route:hire", { name: H.name, cart: H.cart });
+    await say(H.name, HELPER.hired(H.name), HE);
+}
 const placeName = m => `${SPOTS[spotOf(m.spot)] ? SPOTS[spotOf(m.spot)].name : "?"} (${TOWN_NAME[townOf(m.spot)] || townOf(m.spot)})`;
 
 // ── where things stand in a town ──
@@ -191,6 +248,13 @@ on("boot", () => {
 // ── 🧰 Mottel ──
 const MO = { emoji: MOTTEL.emoji, color: "#5D4037" };
 let busy = false;
+/** The car she is driving (its key — Ima's minivan too) and how many items its trunk holds (data.js › TRUNK). */
+export function carNow() {
+    try { const F = ctx.foot; if (F && F.car && F.car.key === "town_minivan") return "town_minivan"; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
+}
+const carName = k => k === "town_minivan" ? "Ima's minivan" : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
+export const trunkCases = () => R.trunkOf(carNow());
+export const trunkItems = () => trunkCases() * STOCK.case;
 const herSay = (text, sec = 2.6) => { try { const F = ctx.foot; if (F && F.say && F.obj) F.say(F.obj, text, sec); } catch (e) { /* */ } };
 export async function talkMottel() {
     if (busy || ctx.dialogOpen) return;
@@ -199,12 +263,19 @@ export async function talkMottel() {
         if (W.mottel) { try { W.mottel.act("wave"); } catch (e) { /* */ } }
         let first = !S.metMottel;
         S.metMottel = true;
+        await turnUp();
         for (let k = 0; k < 8; k++) {
-            const room = trunkCases() * STOCK.case - S.car;
+            const room = trunkItems() - S.car;
             const cops = mottelOps();
-            const ops = [MOTTEL.buyDented(MACHINES.dented.price), MOTTEL.buyFresh(MACHINES.fresh.price), MOTTEL.cases(0, STOCK.caseCost), "A tip?", "Not now", ...cops.map(o => o.label)];
+            const hops = S.helper ? [{ label: `${HELPER.emoji} Let ${S.helper.name} go`, act: "let" }] : S.machines.some(m => m.spot) ? [{ label: HELPER.label, act: "hire" }] : [];
+            const ops = [MOTTEL.buyDented(MACHINES.dented.price), MOTTEL.buyFresh(MACHINES.fresh.price), MOTTEL.cases(0, STOCK.caseCost), "A tip?", "Not now", ...cops.map(o => o.label), ...hops.map(o => o.label)];
             const i = await choose(MOTTEL.name, k ? "Anything else?" : first ? MOTTEL.hello[0] : MOTTEL.hello[1], ops, MO);
             if (i < 0 || i === 4) break;
+            if (i >= 5 + cops.length) {
+                if (hops[i - 5 - cops.length].act === "hire") await hireHelper();
+                else { log(`${HELPER.emoji} Let ${S.helper.name} go`); await say(S.helper.name, HELPER.fired(S.helper.name), HE); S.helper = null; saveSoon(); }
+                continue;
+            }
             if (i >= 5) {
                 const r = mottelDo(cops[i - 5].act);
                 await say(MOTTEL.name, r === "poor" ? MOTTEL.poor : r === "cart" ? MOTTEL.cartSold : MOTTEL.loaded(1), MO);
@@ -227,6 +298,8 @@ export async function talkMottel() {
                 S.car += n * STOCK.case; saveSoon();
                 log(`📦 ${n} case${n === 1 ? "" : "s"} from Glatt Mahal's dock · −${fmt(n * STOCK.caseCost)}`);
                 await say(MOTTEL.name, MOTTEL.loaded(n), MO);
+                const k = carNow();
+                if (R.trunkOf(k) < TRUNK.by[TRUNK.wagon] && S.car >= trunkItems() - STOCK.case && !S.toldTrunk) { S.toldTrunk = true; herSay(TRUNK.small(carName(k)), 3.2); }
             } else if (i === 3) await say(MOTTEL.name, MOTTEL.tip, MO);
         }
         herSay(pick(MOTTEL.bye));
@@ -273,6 +346,7 @@ export async function talkMachine(m) {
     busy = true;
     try {
         settleAll(); redraw();
+        await turnUp();
         const P = SPOTS[spotOf(m.spot)], op = { emoji: "🥤", color: "#C62828" };
         let whacks = 0;
         if (m.jam) herSay(LINES.jammed, 3); else if (m.stock <= 0 && !m.off) herSay(pick(LINES.empty), 3);
@@ -314,7 +388,7 @@ export async function talkMachine(m) {
                 m.price = PRICE.steps[pi + (a === "up" ? 1 : -1)];
             } else if (a === "away") {
                 if (m.box > 0) { const c = R.collect(m); if (c.take > 0) addCoins(c.take, "route"); }
-                S.car += Math.max(0, Math.min(m.stock, trunkCases() * STOCK.case - S.car));
+                S.car += Math.max(0, Math.min(m.stock, trunkItems() - S.car));
                 S.machines.splice(S.machines.indexOf(m), 1);
                 S.loose.push(m.kind);
                 log(`${P.emoji} Took the machine away from ${placeName(m)} — back on Mottel's truck`);
@@ -388,6 +462,7 @@ export function renderPin(el) {
         h += `<div class="rt-row"><span>${P.emoji}</span><span class="nm">${esc(P.name)}<small>${esc(TOWN_NAME[townOf(m.spot)] || "")} · ${m.off ? "unplugged" : m.jam ? "jammed" : m.stock <= 0 ? "empty" : `${m.stock} left`} · ${m.price} each</small></span><span class="rt-bar ${st}"><i style="width:${pct}%"></i></span><span class="rt-coin">${fmt(m.box)}</span></div>`;
     }
     if (S.cart && S.cart.owned) h += `<div class="rt-row"><span>${CART.emoji}</span><span class="nm">My food cart<small>${S.cart.portions} portions · ${Object.keys(S.cart.permit || {}).length ? "permit: " + Object.keys(S.cart.permit).map(t => TOWN_NAME[t] || t).join(", ") : "no permit"} · lunch is at noon</small></span></div>`;
+    if (S.helper) { const H = S.helper, d = Math.max(0, Math.round((now() - H.checked) / (HOUR_MS * 24))); h += `<div class="rt-row"><span>${HELPER.emoji}</span><span class="nm">${esc(H.name)}<small>${H.quit ? "gone — see the ledger" : `does your rounds every evening${H.cart ? ` + the cart on ${esc(PITCH[H.cart].name)}` : ""} · you last turned up ${d ? d + " game day" + (d === 1 ? "" : "s") + " ago" : "today"} · ${fmt(R.wageOf(H, S.machines.length))} a day + ${Math.round(HELPER.cut * 100)} %`}</small></span></div>`; }
     h += `<span class="rt-fine">📦 ${S.car} in your car${S.loose.length ? ` · 🚚 ${S.loose.length} on Mottel's truck` : ""} · coins wait in each box till you collect</span></div>`;
     if (S.ledger.length) { h += `<div class="rt-box"><h4>📒 Ledger</h4>`; for (const l of S.ledger.slice(0, 8)) h += `<div class="rt-fine">${esc(l.text)}</div>`; h += `</div>`; }
     el.innerHTML = h + `</div>`;
@@ -399,11 +474,11 @@ function addPin() {
         render: renderPin });
 }
 
-cartInit({ S, live, herPos, herSay, log, now, ENV });
+cartInit({ S, live, herPos, herSay, log, now, ENV, turnUp });
 
 ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
     cart: cartDebug,
-    debug: { trunkCases, W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
+    debug: { trunkCases, W, ENV, R, build, redraw, talkMottel, turnUp, hireHelper, helperWork, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };
