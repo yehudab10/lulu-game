@@ -42,6 +42,15 @@ Neglected (filled once, never visited): nets +67 / +101 / −186 — it sells it
 Buying Shloimy out (3 machines): 151/h over these 30 days at 0.7 per coin of capital — a longer-horizon buy. An honest hour
 of earn's work ≈ 150–250.
 
+### Retuned for the coordinator (2026-12-21): skill + capital buy a step up
+New machines take a card reader (`MACHINES.fresh.pay` — people pay 0.8 more for the same snack) and hold 80; spots' people
+doubled; a van holds 20 cases (`STOCK.van`). Operators (15 played hours; `ROUTE_DAYS=120` → 60):
+- lazy (3 dented, price 4, a round every 3 game days): 71 / played hour
+- decent (5 dented, price 4, daily rounds, 45 min/h): 269 / played hour ≈ earn's best honest hour
+- excellent (5 new, a van, Shloimy bought out, price 6–7, a round every 1.5 game days, 30 min/h): 674 (833 over 60 h) ≈ 2.7–3.3× earn's best
+- excellent with 10: 652 (1,090 over 60 h) — 111 a machine-hour against 167 with 5
+- the 900,000 penthouse: ≈ 1,100 played hours of the excellent 5-machine route (≈ 810 with 10), on top of whatever else she does in the other half of each hour.
+
 ## Hand-over (2026-12-21) — what the next builder picks up
 Code map: `data.js` (every number, the SWITCH) · `rules.js` (pure: `settle` / `collect` / `refill` / `whack` / `maybeRaise` /
 `worthDay` / `holyGuess`) · `model.js` (4 InstancedMeshes: shell (instance colour) + trim + snacks + the state light) ·

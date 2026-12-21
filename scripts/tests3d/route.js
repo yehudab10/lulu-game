@@ -13,7 +13,7 @@ module.exports = {
   name: "route",
   viewport: { width: 390, height: 844 },
   query: "&enable=town,law,atmos,world,day,seasons,market,route,phone",
-  save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     try { await this.body(t); }
     catch (e) { t.check("route threw", false, String(e && e.stack || e).slice(0, 600)); }
@@ -37,6 +37,9 @@ module.exports = {
       t.check(`sim: the tenth machine is a worse deal than the third — per machine-hour ${b[3].perMachineHour} → ${b[10].perMachineHour}, per coin of capital ${b[3].perCapital} → ${b[10].perCapital}`, b[10].perMachineHour < b[3].perMachineHour && b[10].perCapital < b[3].perCapital && b[3].perCapital <= b[1].perCapital);
       const worst = sim.neglect.map(r => r.net);
       t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 36 && r.net < r.N * 36 * 4));
+      const O = sim.ops;
+      t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–4× earn's best honest hour (250), its rounds ≤ 60 % of the hour`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1000 && O.excellent.workMin <= 15 * 36);
+      t.check(`sim: the 10th machine still worth less than the 5th (excellent: per machine-hour ${O.excellent.perMachineHour} → ${O.excellent10.perMachineHour})`, O.excellent10.perMachineHour < O.excellent.perMachineHour && O.excellent10.perCapital < O.excellent.perCapital);
       t.check("sim: rounds too often for the money lose to the stock + the time (no strategy pays without work)", sim.rows.every(r => r.perWorkMin < 25));
     }
 

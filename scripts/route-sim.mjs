@@ -7,9 +7,16 @@
 import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY } from "../3d/js/features/route/data.js";
 import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay } from "../3d/js/features/route/rules.js";
 
+/** What the rest of the game pays, read from its data files (2026-12-21) — the route is read against these. */
+const BENCH = {
+    earn: "earn's best honest hour ≈ 150–250 (shifts 125–175 each, 3 a real day at full pay — earn/data.js SHIFT)",
+    career: "a top career rank: 150–210 a shift, ~500 a real day before overtime thins (careers/data.js CAREER_DAY, finance/data.js PAY)",
+    shop: "a well-run player shop's orders: 450 profit a real day, tending to ~600 (playershops/data.js ORDERS.dayProfit + tail)",
+};
 const T0 = Date.UTC(2026, 11, 20, 6, 0, 0);            // a Sunday morning
 const env = { hourAt: ms => ((((ms - T0) / HOUR_MS) + 7.3) % 24 + 24) % 24, holyAt: ms => holyGuess(ms) };
-const PLAYED_H = SIM.days * 0.5;                        // 30 game days × 30 real minutes
+const DAYS = +process.env.ROUTE_DAYS || SIM.days;
+const PLAYED_H = DAYS * 0.5;                        // 30 game days × 30 real minutes
 const COST = STOCK.caseCost / STOCK.case;
 
 /** A spot's honest worth a game day for a full machine at the start price (the order she'd pick spots in). */
@@ -24,11 +31,11 @@ const SLOTS = [];
 for (const [town, T] of Object.entries(MAP)) for (const id of T.spots) SLOTS.push({ town, id, far: T.far, v: worth(id) - T.far * 3 });
 SLOTS.sort((a, b) => b.v - a.v);
 
-function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
+function run(N, R, { neglect = false, kind = "dented", buyout = false, price = PRICE.start, trunk = STOCK.trunk } = {}) {
     // the best N spots (past every spot: a second machine in the best ones — it splits them)
     const place = [];
     for (let i = 0; i < N; i++) place.push(SLOTS[i % SLOTS.length]);
-    const ms = place.map((p, i) => { const m = machine(`m${i}`, kind, `${p.town}:${p.id}`, T0); m.rent = rentOf(p.id); if (SHLOIMY.spots.includes(p.id)) m.rival = "undercut"; return { m, p }; });
+    const ms = place.map((p, i) => { const m = machine(`m${i}`, kind, `${p.town}:${p.id}`, T0); m.rent = rentOf(p.id); if (SHLOIMY.spots.includes(p.id)) m.rival = "undercut"; m.price = price; return { m, p }; });
     const share = m => 1 / ms.filter(o => o.m.spot === m.spot).length;
     let wallet = 0, minutes = 0, tolls = 0, capital = N * MACHINES[kind].price;
     // 😤 buying Big Shloimy out of his spots (once each): more capital, the lobby to herself
@@ -40,7 +47,7 @@ function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
     let car = 0;
     const fill = () => {
         let need = -car; for (const { m } of ms) need += m.hold - m.stock;
-        const cases = Math.max(0, Math.ceil(need / STOCK.case)), trips = Math.max(1, Math.ceil(cases / STOCK.trunk));
+        const cases = Math.max(0, Math.ceil(need / STOCK.case)), trips = Math.max(1, Math.ceil(cases / trunk));
         wallet -= cases * STOCK.caseCost; car += cases * STOCK.case;
         for (const { m } of ms) car -= refill(m, car).used;
         return trips;
@@ -54,7 +61,7 @@ function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
     let trips = fill();
     minutes += roundMin(trips);
     let lastCollect = T0, sold = 0, unplugs = 0;
-    const END = T0 + SIM.days * 24 * HOUR_MS;
+    const END = T0 + DAYS * 24 * HOUR_MS;
     const step = R * 24 * HOUR_MS;
     for (let t = T0 + step; t <= END + 1; t += step) {
         if (neglect && t < END) continue;
@@ -75,7 +82,7 @@ function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
     // what's still in the machines is hers but not coins: count it at cost (no free lunch either way)
     const left = (ms.reduce((s, o) => s + o.m.stock, 0) + car) * COST;
     const net = wallet + left;
-    return { N, R, neglect, buyout, net: Math.round(net), perHour: Math.round(net / PLAYED_H), workMin: Math.round(minutes), perWorkMin: +(net / Math.max(1, minutes)).toFixed(1),
+    return { N, R, neglect, buyout, price, net: Math.round(net), perHour: Math.round(net / PLAYED_H), workMin: Math.round(minutes), perWorkMin: +(net / Math.max(1, minutes)).toFixed(1),
         perCapital: +(net / capital).toFixed(2), perMachineHour: Math.round(net / PLAYED_H / N), sold, tolls, unplugs,
         rent: ms.map(o => o.m.rent), spots: place.map(p => `${p.town}:${p.id}`) };
 }
@@ -83,10 +90,19 @@ function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
 export function simAll() {
     const rows = [];
     for (const N of [1, 3, 10]) for (const R of SIM.policies) rows.push(run(N, R));
-    const best = N => rows.filter(r => r.N === N && r.workMin <= PLAYED_H * 60 * 0.6).sort((a, b) => b.net - a.net)[0];
-    const neglect = [1, 3, 10].map(N => run(N, SIM.days, { neglect: true }));
+    const best = N => rows.filter(r => r.N === N && r.workMin <= PLAYED_H * 60 * SIM.busy).sort((a, b) => b.net - a.net)[0];
+    const neglect = [1, 3, 10].map(N => run(N, DAYS, { neglect: true }));
     const buyout = [3, 10].map(N => run(N, N === 3 ? 1 : 2, { buyout: true }));
-    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout };
+    // 🧑‍💼 three operators (the coordinator's ask): lazy / decent / excellent — and the excellent one with twice the machines
+    // (the best price AND the best rhythm she can keep up: rounds ≤ SIM.busy of each hour)
+    const bestPrice = (N, R, o) => { const all = []; for (const r of [0.5, 0.75, 1, 1.5, 2, 3, 4]) for (const price of PRICE.steps) all.push(run(N, r, Object.assign({ price }, o))); return all.filter(x => x.workMin <= PLAYED_H * 60 * SIM.busy).sort((a, b) => b.net - a.net)[0]; };
+    const ops = {
+        lazy: Object.assign(run(3, 3, {}), { who: "lazy: 3 dented, price left at 4, a round every 3 game days" }),
+        decent: Object.assign(run(5, 1, {}), { who: "decent: 5 dented, price 4, a round every game day" }),
+        excellent: Object.assign(bestPrice(5, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent: 5 new machines, a van, Shloimy bought out, the best price + rhythm" }),
+        excellent10: Object.assign(bestPrice(10, 0, { kind: "fresh", buyout: true, trunk: STOCK.van }), { who: "excellent with 10: the same, twice the machines" }),
+    };
+    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout, ops, bench: BENCH };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -97,6 +113,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const r of R.rows) console.log(`${String(r.N).padStart(4)}      ${String(r.R).padStart(4)} days  ${String(r.net).padStart(6)}  ${String(r.perHour).padStart(8)}  ${String(r.perMachineHour).padStart(9)}  ${String(r.workMin).padStart(9)}  ${String(r.perWorkMin).padStart(8)}  ${String(r.perCapital).padStart(8)}  ${r.sold}`);
     console.log("best playable (her rounds ≤ 60 % of the hour):", [1, 3, 10].map(N => `${N}: ${R.best[N] ? R.best[N].perHour + "/h every " + R.best[N].R + " d (" + Math.round(R.best[N].workMin / PLAYED_H) + " min/h of rounds)" : "none"}`).join(" · "));
     for (const r of R.buyout) console.log(`bought Shloimy out (${r.N} machines, every ${r.R} d): net ${r.net} · ${r.perHour}/h · per coin of capital ${r.perCapital}`);
+    console.log("— against the rest of the game —"); for (const k of Object.keys(R.bench)) console.log("  " + R.bench[k]);
+    for (const k of Object.keys(R.ops)) { const r = R.ops[k]; console.log(`  ${r.who}: ${r.perHour}/played h · ${Math.round(r.workMin / PLAYED_H)} min/h of rounds · price ${r.price} · a round every ${r.R} d · per coin of capital ${r.perCapital}${k.startsWith("excellent") ? ` · the 900,000 penthouse ≈ ${Math.round(900000 / Math.max(1, r.perHour))} played hours` : ""}`); }
     console.log("neglected (filled once, never visited, collected on day 30):");
     for (const r of R.neglect) console.log(`${String(r.N).padStart(4)}  net ${r.net}  (sold ${r.sold})`);
     console.log("spots (best 10):", R.best[10].spots.join(", "));

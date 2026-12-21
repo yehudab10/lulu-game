@@ -21,10 +21,10 @@ export const HOUR_MS = DAY_S * 1000 / 24;          // one game hour in real ms (
 /** The machines Mottel sells. hold = items it takes; jam = the chance a sale jams it (dented ones are… dented). */
 export const MACHINES = {
     dented: { name: "a dented machine", price: 650, hold: 36, jam: 0.012, look: "dented" },
-    fresh:  { name: "a new machine", price: 1500, hold: 48, jam: 0.003, look: "fresh" },
+    fresh:  { name: "a new machine", price: 1500, hold: 80, jam: 0.003, pay: 0.8, look: "fresh" },       // pay: a card reader + a cold door — people pay this much more for the same snack
 };
 /** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
-export const STOCK = { case: 20, caseCost: 34, trunk: 8, stale: 0.025 };      // stale: the share of what's in a machine that goes off a game day
+export const STOCK = { case: 20, caseCost: 34, trunk: 8, van: 20, stale: 0.025 };   // van: cases a van / a truck she drives holds (fewer dock trips)      // stale: the share of what's in a machine that goes off a game day
 /** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
 export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
 
@@ -34,32 +34,32 @@ export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
  *  `peak`; `holy` = the share left on Shabbos / Yom Tov (0 = shut). Spots are town spots (ctx.town.spot(id)) — in every town
  *  that has one. Gelt Street pays most and costs most. */
 export const SPOTS = {
-    hospital: { name: "the hospital's waiting room", who: "Mr. Dreyfus", role: "facilities", emoji: "🏥", peak: 2.5, holy: 0.35,
+    hospital: { name: "the hospital's waiting room", who: "Mr. Dreyfus", role: "facilities", emoji: "🏥", peak: 5.0, holy: 0.35,
         hours: [[0, 6, 0.35], [6, 9, 0.7], [9, 20, 1], [20, 24, 0.6]], rent: { cut: 0.2 }, notice: 30, raise: { cut: 0.03 },
         yes: "Twenty percent of the till, and it stands by the doors where the fire marshal can't see it. Deal?",
         no: "We had a machine. It ate a surgeon's dollar. He still talks about it." },
-    precinct: { name: "the precinct's front hall", who: "Sergeant Brodsky", role: "the desk", emoji: "🚓", peak: 1.6, holy: 0.6,
+    precinct: { name: "the precinct's front hall", who: "Sergeant Brodsky", role: "the desk", emoji: "🚓", peak: 3.2, holy: 0.6,
         hours: [[0, 6, 0.8], [6, 22, 1], [22, 24, 0.9]], rent: { favour: 0.12 }, notice: 22, raise: { favour: 0.03 },
         yes: "Rent? The desk drinks free. That's the rent. You'd be surprised how much the desk drinks.",
         no: "With your record? The machine would be evidence." },
-    cityhall: { name: "City Hall's lobby", who: "Mr. Pomerantz", role: "the building", emoji: "🏛️", peak: 2.8, holy: 0,
-        hours: [[0, 8, 0.05], [8, 9, 0.6], [9, 17, 1], [17, 19, 0.3], [19, 24, 0.05]], rent: { flat: 18 }, notice: 24, raise: { flat: 0.2 },
+    cityhall: { name: "City Hall's lobby", who: "Mr. Pomerantz", role: "the building", emoji: "🏛️", peak: 5.6, holy: 0,
+        hours: [[0, 8, 0], [8, 9, 0.6], [9, 17, 1], [17, 19, 0.3], [19, 24, 0]], rent: { flat: 18 }, notice: 24, raise: { flat: 0.2 },
         yes: "Eighteen a day, paid to the building. Not to me. To the building. Through me.",
         no: "There's a form for that. The form is out of forms." },
-    court: { name: "the courthouse lobby", who: "Bailiff Grossman", role: "the lobby", emoji: "⚖️", peak: 2.2, holy: 0,
-        hours: [[0, 8, 0.03], [8, 9, 0.7], [9, 16, 1], [16, 18, 0.4], [18, 24, 0.03]], rent: { cut: 0.15 }, notice: 20, raise: { cut: 0.03 },
+    court: { name: "the courthouse lobby", who: "Bailiff Grossman", role: "the lobby", emoji: "⚖️", peak: 4.4, holy: 0,
+        hours: [[0, 8, 0], [8, 9, 0.7], [9, 16, 1], [16, 18, 0.4], [18, 24, 0]], rent: { cut: 0.15 }, notice: 20, raise: { cut: 0.03 },
         yes: "Fifteen percent to the court's coffee fund. People wait here for hours. They get thirsty. They get honest.",
         no: "Not while you've got a case on the docket. Optics." },
-    campus: { name: "the yeshiva's coffee room", who: "Mrs. Fruchter", role: "the office", emoji: "🎓", peak: 3.1, holy: 0,
+    campus: { name: "the yeshiva's coffee room", who: "Mrs. Fruchter", role: "the office", emoji: "🎓", peak: 6.2, holy: 0,
         hours: [[0, 2, 0.8], [2, 7, 0.1], [7, 9, 0.6], [9, 13, 0.3], [13, 15, 1], [15, 19, 0.4], [19, 21, 0.7], [21, 24, 1]],
         rent: { flat: 14 }, notice: 30, raise: { flat: 0.2 },
         yes: "Fourteen a day to the office, nothing loud, and it's switched off for Shabbos and Yom Tov. The boys will empty it by Tuesday.",
         no: "The last one played music. The mashgiach unplugged it with his own hands. We don't talk about it." },
-    market: { name: "Glatt Mahal's front", who: "Mr. Pinter", role: "the store", emoji: "🛒", peak: 1.9, holy: 0,
+    market: { name: "Glatt Mahal's front", who: "Mr. Pinter", role: "the store", emoji: "🛒", peak: 3.8, holy: 0,
         hours: [[0, 7, 0.1], [7, 10, 0.6], [10, 20, 1], [20, 24, 0.5]], rent: { cut: 0.22 }, notice: 26, raise: { cut: 0.03 },
         yes: "Twenty-two percent, and you don't sell anything I sell inside. You sell what I sell inside? Twenty-two percent.",
         no: "Next to MY cans? Over my pyramid." },
-    mhExchange: { name: "the Gelt Street Exchange's lobby", who: "Sal", role: "the door", emoji: "💹", peak: 5.1, holy: 0,
+    mhExchange: { name: "the Gelt Street Exchange's lobby", who: "Sal", role: "the door", emoji: "💹", peak: 10.2, holy: 0,
         hours: [[0, 7, 0.05], [7, 9.5, 0.6], [9.5, 16, 1], [16, 19, 0.5], [19, 24, 0.05]], rent: { cut: 0.3, flat: 30 }, notice: 40, raise: { cut: 0.04 },
         yes: "Thirty percent and thirty a day. It's Gelt Street, sweetheart. The air costs money.",
         no: "The lobby's leased. Everything's leased. I'm leased." },
@@ -137,4 +137,4 @@ export const LINES = {
     mine: "🥤 MY MACHINE",
 };
 /** The sim's verdict bars (tests read these): the tenth machine is worth less than the third; neglect decays to nothing. */
-export const SIM = { days: 30, policies: [0.5, 1, 2, 3] };
+export const SIM = { days: 30, policies: [0.5, 1, 2, 3], busy: 0.6 };      // busy: the most of an hour a player spends on rounds

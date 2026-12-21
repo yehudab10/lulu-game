@@ -12,7 +12,7 @@ export function h01(s) {
     return (h >>> 0) / 4294967296;
 }
 /** How many of a spot's thirsty people buy at this price (1 at PRICE.ref, fewer above, a few more below). */
-export const demand = price => Math.exp(-(price - PRICE.ref) / PRICE.k);
+export const demand = (price, pay = 0) => Math.exp(-(price - PRICE.ref - pay) / PRICE.k);   // (pay: a new machine's card reader + cold door)
 /** People a game hour at a spot who'd buy at PRICE.ref: its peak × the hour's span × (Shabbos / Yom Tov: `holy`). */
 export function traffic(spot, hour, holy) {
     const S = typeof spot === "string" ? SPOTS[spot] : spot;
@@ -64,7 +64,7 @@ export function settle(m, spotId, to, env, share = 1) {
     };
     if (S && m.stock > 0) {
         // (beside Big Shloimy's machine the lobby's people pick by price: her part = her demand / both machines')
-        const dm = demand(m.price), d = m.rival ? dm * dm / (dm + demand(m.rival === "calm" ? SHLOIMY.price : SHLOIMY.undercut)) : dm;
+        const dm = demand(m.price, M.pay || 0), d = m.rival ? dm * dm / (dm + demand(m.rival === "calm" ? SHLOIMY.price : SHLOIMY.undercut)) : dm;
         let steps = 0;
         while (t < to && m.stock > 0 && steps < 24 * 400) {
             const step = Math.min(HOUR_MS, to - t), mid = t + step / 2;
