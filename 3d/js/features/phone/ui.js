@@ -333,7 +333,13 @@ export const api = {
      *  control instead (QA 2026-11-27: a contact opened from far down the list put a controller on its ‹ Back). */
     refresh: (o) => renderApp(!(o && o.top)),
     /** Put the focus on `sel` inside the app (back to the row she came from). → bool */
-    focus: sel => { const b = sel && document.querySelector("#lpApp " + sel); if (b && b.offsetParent !== null && !b.disabled) { H.setFocus(b); return true; } return false; },
+    focus: sel => {
+        const b = sel && document.querySelector("#lpApp " + sel);
+        // (ci/phone: back to a row that was folded away — open the fold, then land on it)
+        if (b && b.classList.contains("lp-folded")) { const m = document.querySelector("#lpApp .lp-more"); if (m) m.click(); }
+        if (b && b.offsetParent !== null && !b.disabled) { H.setFocus(b); return true; }
+        return false;
+    },
     toast: text => phoneToast(text),
     /** (extra) open another app: api.open("messages", { thread }) */
     open: (id, arg) => openApp(id, arg),

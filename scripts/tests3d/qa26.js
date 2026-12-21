@@ -175,6 +175,7 @@ module.exports = {
     const c0 = await g(`L3.wallet.coins`);
     await t.tap(17); await t.frames(6);
     await L(`__lulu3d.H.setFocus(document.getElementById("lpa_community"))`); await t.tap(0); await t.frames(4);
+    await L(`(() => { const c = document.querySelector('#lpApp [data-ct="cityhall"]'); if (c && c.classList.contains("lp-folded")) document.querySelector("#lpApp .lp-more").click(); return true; })()`);      // (ci/phone: a long list folds)
     await L(`__lulu3d.H.setFocus(document.querySelector('#lpApp [data-ct="cityhall"]'))`); await t.tap(0); await t.frames(4);
     const fPay = await L(`(document.querySelector("#lpApp .focus") || {}).id`);
     t.check("🏛️ City Hall with a bill: the focus starts ON ✍️ Pay", fPay === "chPay", fPay);

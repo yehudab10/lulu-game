@@ -18,8 +18,8 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.day.active`, "Cruise starts at home with the list", 3000)) return;
     await t.frames(40);
     // (📱 Messages on its main list: back out of whatever view it kept)
-    const messages = async () => { await g(`(ctx.phone.openPhone("messages"), true)`); await t.frames(6);
-      for (let i = 0; i < 3; i++) await t.L(`(() => { const b = document.querySelector("#lpListBack, #lpPinBack, #lpHouseBack, #lpThrBack"); if (b) b.click(); return !!b; })()`); await t.frames(4); };
+    // (ci/phone: no in-page back buttons any more — start Messages on its list directly)
+    const messages = async () => { await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), Object.assign(ctx.phone._dbg.view, { thread: null, list: false, pin: null }), ctx.phone.openPhone("messages"), true)`); await t.frames(6); };
     const chipOn = () => g(`(() => { const e = document.querySelector('[data-obj="day"]'); if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 4 && getComputedStyle(e).display !== "none" && !e.classList.contains("obj-away"); })()`);
     t.check("📝 Ima's list is on the objective line", await chipOn(), JSON.stringify(await g(`L3.H.objectives()`)));
     t.check("…wearing the put-away mark (it can go)", await g(`document.querySelector('[data-obj="day"]').classList.contains("obj-canaway") && getComputedStyle(document.querySelector('[data-obj="day"]'), "::after").content !== "none"`));
