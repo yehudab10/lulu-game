@@ -1,9 +1,9 @@
 // 🌍 LIMITS FROM THE WORLD, pure (ci/limits, roadmap 76 — golden rule 14 › No hard limits either; the owner 2026-12-21:
 // "world limited naturally rather than hard limits"), run in Node: no browser work, fast. Landing 5's conversions — each
 // day / week wall became a world mechanic, and golden rule 5 is proven by ECONOMICS here:
-//   • homes' safes (4 / 1,000 a day → the town notices: thinner safes, each coin past 1,000 worth less)
+//   • homes' safes (4 / 1,000 a day → the town notices: each safe a little thinner — the gentle slope, golden rule 14 › More never makes less)
 //   • careers' graft (Mendel once a day → each repeat today hotter) — a worse and worse gamble, never a sure wipe-out
-//   • heist's walking foils / the snatcher's bonus / a stranger's catches (a day's count, then 0 → the hat thins: ½, ¼…)
+//   • heist's walking foils / the snatcher's bonus / a stranger's catches (a day's count, then 0 → the hat thins gently: 0.8, 0.64 … a floor)
 //   • power: the mayor's weekly favour (→ a doubling donation, a pure sink) + the captain's two (→ odds halving)
 // A grinder's endless day stays near the old cap's order of size; an honest day (inside the old cap) is unchanged.
 module.exports = {
@@ -18,13 +18,15 @@ module.exports = {
     // ── 🔐 safes ──
     const SD = await imp("homes/safes-data.js");
     {
-      let raw = 0, tot = 0, honest = 0; const takes = [];
-      for (let n = 0; n < 200; n++) { const r = SD.takeOf(SD.SAFE.cash.max, n, raw); raw = r.raw; tot += r.take; takes.push(r.take); if (n < SD.SAFE.dayCap) honest += r.take; }
-      const cap = SD.SAFE.dayCash + SD.NOTICED.tail;
-      t.check(`safes: 200 fat safes in one real day pay ${tot} (old wall ${SD.SAFE.dayCash}; never past ${cap}) — ${takes.slice(0, 8).join(", ")}…`, tot <= cap && tot >= SD.SAFE.dayCash);
+      let raw = 0, tot = 0, honest = 0; const takes = [], tots = [];
+      for (let n = 0; n < 200; n++) { const r = SD.takeOf(SD.SAFE.cash.max, n, raw); raw = r.raw; tot += r.take; takes.push(r.take); tots.push(tot); if (n < SD.SAFE.dayCap) honest += r.take; }
+      t.check(`safes: n fat safes (${SD.SAFE.cash.max}) in one real day — 5: ${tots[4]} · 10: ${tots[9]} · 50: ${tots[49]} · 200: ${tots[199]} (the old curve: 1,227 for 200, a wall at 1,250) — ${takes.slice(0, 12).join(", ")}…`, tots.length === 200);
+      t.check("safes: MORE NEVER MAKES LESS — every safe pays (≥ 1), total(n+1) > total(n), each ≥ ~80 % of the one before until the floor", takes.every(x => x >= 1) && takes.every((x, i) => !i || x >= 0.8 * takes[i - 1] - 1 || x <= Math.ceil(SD.SAFE.cash.max * SD.NOTICED.floor) + 1));
+      const floorHr = takes[199] * 30;
+      t.check(`safes: no faucet — the floor is ${takes[199]} a safe ≈ ${floorHr} a played hour at a safe every 2 minutes (≤ 250: no better than an honest hour)`, floorHr <= 250);
       let r2 = 0, smallDay = 0; for (let n = 0; n < 3; n++) { const r = SD.takeOf(200, n, r2); r2 = r.raw; smallDay += r.take; }
       t.check(`safes: an honest day (3 safes of 200) is untouched: ${smallDay}`, smallDay === 600);
-      t.check(`safes: the 5th safe of a day holds half (the town noticed): ${SD.takeOf(160, 4, 0).take} of 160`, SD.takeOf(160, 4, 0).take === 80 && SD.takeOf(160, 4, 0).thin);
+      t.check(`safes: the 5th safe of a day holds a little less (the town noticed): ${SD.takeOf(160, 4, 0).take} of 160`, SD.takeOf(160, 4, 0).take === 128 && SD.takeOf(160, 4, 0).thin);
       t.check("safes: the thin take is SAID (the Shomrim's line)", SD.NOTICED.line.length >= 2 && SD.NOTICED.line.every(l => /bank|hiding|block|Shomrim/i.test(l)));
     }
 
@@ -42,8 +44,10 @@ module.exports = {
     // ── 🦸 heist's thank-yous ──
     const HD = await imp("heist/data.js");
     for (const [nm, free, top] of [["walking foil", HD.TUNE.robbery.footDay, HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle], ["snatcher's bonus", HD.PAY.snatchBonusDay, HD.PAY.snatchBonus], ["a stranger's catch (pot 180 × ⅔)", 3, 120]]) {
-      let tot = 0, late = 0; for (let n = 0; n < 200; n++) { const p = Math.round(top * HD.thinOf(n, free)); tot += p; if (n >= 2 * free) late += p; }
-      t.check(`heist › ${nm}: 200 in one real day → ${tot} (≤ ${(free + 1) * top} = ${free + 1} full ones; the old wall ${free * top}); every one past ${2 * free} together ${late}`, tot <= (free + 1) * top && late <= top * 0.25);
+      let tot = 0, old = 0; const each = [], tots = [];
+      for (let n = 0; n < 200; n++) { const p = Math.max(1, Math.round(top * HD.thinOf(n, free))); each.push(p); tot += p; tots.push(tot); old += Math.round(top * (n < free ? 1 : Math.pow(0.5, n - free + 1))); }
+      t.check(`heist › ${nm}: 200 in one real day → ${tot} (was ${old}): ${each.slice(0, free + 5).join(", ")} … ${each[199]} — every one adds, each ≥ ~80 % of the one before until the floor`,
+        each.every(x => x >= 1) && tots.every((x, i) => !i || x > tots[i - 1]) && each.every((x, i) => !i || x >= 0.8 * each[i - 1] - 1 || x <= Math.ceil(top * 0.03) + 1));
     }
     t.check("heist: a person says why the thank-you is thin", HD.THIN_LINE.length >= 2 && /AGAIN|again|thin|hat/i.test(HD.THIN_LINE.join(" ")));
 

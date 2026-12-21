@@ -303,7 +303,7 @@ function marksTick_() {
     for (const [k, p] of want) {
         let sp = PV.sprites.get(k);
         if (!sp) { sp = markSprite(); ctx.scene.add(sp); PV.sprites.set(k, sp); }
-        sp.position.set(p.x, 2.25 + Math.sin(performance.now() / 400) * 0.04, p.z);
+        sp.position.set(p.x, 2.0 + Math.sin(performance.now() / 400) * 0.04, p.z);
     }
 }
 let acc = 0;

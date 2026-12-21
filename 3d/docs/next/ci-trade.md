@@ -103,6 +103,57 @@ jet ≤ 2,000 before its bills (asserted). `scripts/money-benchmark.mjs` is not 
 sims: earn's best honest hour ≈ 150–250, a decent vending route ≈ 269, an excellent one 674 (penthouse 1,626), a keen
 player-shop hour measured 2,190 — trade sits between the excellent route and the shop, with capital, a ticket and play at risk.
 
+## B — slice 3: the green lane as a REAL gamble (2026-12-21)
+Before: "green lane every time" meant −75,001 a month (a sure loss — rule 14 forbids it as much as a faucet): a catch took the
+whole load + a fine as big as what she paid. Now (data.js › `GREEN`, rules.js › `greenStop` / `caught` / `heatNow` / `dutyOn`):
+- **stop chance** = 17 % (+2 % a bag beyond the first, +15 % with a file at law) + Officer Plotz's INTEREST (heat: +1 a walk,
+  halves every 2 played days, worth up to +15 %). She can SEE it: Plotz's line at the desk changes ("…a second longer than he
+  needs to" → "You again. Nice bags." → "I'm starting a little file on you. With a sticker."), the 📱 Trade card says "👀 Officer
+  Plotz remembers your face".
+- **not stopped** → she saved the duty. **Stopped** → the load is SEIZED into the customs cage (the existing one): to get it out
+  she pays the duty she skipped + a fine of 35 % of what she paid for it (+ the cage's storage a played day) — and a charge on
+  her sheet: `ctx.law.addWarrant(["UNDECLARED GOODS (CUSTOMS FINE)"])` (a town matter, not federal), past 3,000 paid exactly
+  "SMUGGLING (FEDERAL)" (→ fedprison / Shlufy Pines).
+- **the ways past**: 🟩 the green lane row at JFK's desk + at Ben Gurion's (Israel's: stopped → the duty + fine on the spot, or
+  they keep goods to the value) · 🤝 Shimmy "knows a guy" by JFK's arrivals doors (8 % of what she paid; stop chance × ½; her
+  face warms up half as fast) · 📦 a box marked BOOKS from Kilo & Sons (15 coins; up to 10 kg in it isn't declared at the red
+  desk, the rest is; looked at twice: × 1.3) · ✈️ her jet's hold (flying N-LULU the Shleppers ride in the hold — no check-in,
+  no bag fees; at JFK her stand has fewer eyes: × 0.8, but a hold counts its kilos in Shlepper-loads).
+- shut on Shabbos / Yom Tov: Kilo's stall, the buyers' rows, both desks ("Closed — Shabbos / Yom Tov…"; no storage that day).
+
+### The sim (test `traderules`, 30 played days, 1 trip a day, 40 seeds each)
+| she… | mean | % of honest | worst month | best | stopped / crossings | federal |
+|---|---|---|---|---|---|---|
+| never (declares every time) | 31,526 | 100 % | 31,526 | 31,526 | — | — |
+| sometimes (⅓ of crossings) | 31,155 | 99 % | 23,280 | 38,160 | 5 / 20 | 3 |
+| always the green lane | 28,368 | 90 % | 16,124 | 39,975 | 17 / 60 | 10 |
+| always the box marked BOOKS | 30,757 | 98 % | 26,911 | 34,758 | 20 / 60 | 0 |
+| always Shimmy's guy | 29,048 | 92 % | 22,616 | 35,564 | 8 / 60 | 5 |
+| her jet, always green | 28,368 | 90 % | 16,124 | 39,975 | 17 / 60 | 10 |
+The sim's smuggler sees the risk (she packs what's worth the gamble; a jet owner going green flies TKA — a full hold is
+stopped too often). Asserted: always-green below honest but above 70 % of it, the unluckiest month still ahead, every
+crooked way's long run ≤ honest, the jet never worse. (The federal count is the charge; its prison time isn't in coins.)
+
+## C — slice 4: farm-to-table (2026-12-21)
+`features/trade/farm.js` (+ `farmdata.js`): Farmer Yankel's own ✋ menu at Kugel Acres gets "🧺 Crates for town
+(farm-to-table)" (farm's `YANKEL_ROWS`, rule 13) — egg crates, goat cheese wheels, apple crates, by the crate into her TRUNK
+(route's `TRUNK` by the car she drives: 8 in most, a wagon 12, the Kugeltruck 20); his price climbs a little as she clears him
+(toward `STALL.cap`), restocked each played day. In town Chef Baruch (the Gevaldik Grill) and Mr. Pinter (Glatt Mahal) buy them
+through trade's own buyer menu — the same refilling appetite and Feldman's floor (no duty on farm goods). THE STANDING ORDER:
+the first egg crate she sells Chef Baruch, he texts (📱, no pop-up): 3 crates a played day at × 1.2; kept 3 days → 4 (the next
+growth a day longer), missed → a crate less (never below 2, never cancelled); Shabbos / Yom Tov count neither way. Eggs go
+off in 3 played days, apples in 6. Nothing on Shabbos / Yom Tov (the row isn't there; the buyers are shut).
+
+### The sim (test `traderules` › farmSim, 30 played days; a round = drive to the farm, Yankel, drive to town, the kitchen ≈ 24 min)
+| she… | 30-day total | per played hour |
+|---|---|---|
+| trunk 4 · 6 · 8 · 10 · 12 · 16 · 20 crates (1 round a day) | 3,723 · 4,772 · 5,891 · 6,961 · 7,864 · 9,500 · 10,984 | 310 → 915 |
+| 1 · 2 · 3 · 4 rounds a day (8 crates) | 5,891 · 9,577 · 12,328 · 14,649 (steps keep 63 %, 75 %, 84 %) | 491 → 305 |
+| without the standing order | 5,235 | 436 |
+Asserted: a bigger trunk and more rounds never make less; the order pays more than cold and grows when kept; Feldman's floor
+clears Yankel's dearest crate; no faucet — the best hour (the Kugeltruck) ≤ 1,000, an ordinary trunk ≤ 700. Between earn's
+best honest hour (150–250) and an excellent vending route (674) — a steady, low-capital earner next to the suitcase trade.
+
 ## Log
 - 2026-12-21 slice 1 (Israel → home, honest customs) — landed: Kilo & Sons, the Shlepper, Ben Gurion's weigh-in,
   JFK's customs desk, Mr. Pinter / Chef Baruch / Faivel. Pictures `3d/docs/qa/trade-*`.
@@ -110,8 +161,27 @@ player-shop hour measured 2,190 — trade sits between the excellent route and t
   customs (abroad's `TRIP_HOOKS.customs` — one line added in bengurion.js), Shmulik buys at his stall, `ORDERS`.
 - 2026-12-21 A (more never makes less): the jobber's floor, refilling appetite, Kilo's truck every flight, bag fees +10,
   the jet pays fuel only; the sim's trips / bags / jet monotone test. Section A above.
-- NEXT (slice 3): the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
+- 2026-12-21 B (slice 3): the 🟩 rows at JFK + Ben Gurion, Shimmy, the box marked BOOKS, her jet's hold, Plotz's interest,
+  holy-day closures; caught = the cage + duty + fine + the charge. Section B above. Pictures `3d/docs/qa/trade-g-*`.
+- 2026-12-21 C (slice 4): farm-to-table — Yankel's row, her trunk, Chef Baruch's standing order. Section C. Test `tradefarm`,
+  pictures `3d/docs/qa/trade-h-*`.
+- (was NEXT) slice 3: the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
   roll on declare-time, caught → seize + fine (highlife's `fine`/`owe` pattern) + `ctx.law.addWarrant(GREEN.charge |
   GREEN.fedCharge)` — the charge strings wait for the coordinator / ci/fedprison), heat = S.heat/heatAt (cool by
   GREEN.fade); the broker "who knows a guy" + the mislabeled box; the jet's hold (`JETHOLD`, no bag fees — hook power's
   jet legs). Slice 4: farm-to-table (Kugel Acres → the Grill / Glatt Mahal on a standing order).
+
+## Left (for whoever picks ci/trade up next)
+- Re-tune against ONE measured honest-hour benchmark when ci/limits publishes `scripts/money-benchmark.mjs` (its hand-over says
+  it's next). Today's ceilings: suitcase ≤ 1,600 / played hour (a month-long Purim; ordinary 700–970), jet ≤ 2,000 before its
+  standing bills, farm ≤ 1,000 (the Kugeltruck; ordinary trunk ≈ 490).
+- Bags: each extra bag keeps 56 % / 55 % / 36 % of the last one's gain (the coordinator aimed ~65 %): the buyers' appetite is what
+  fills, not a fee — more buyers (another town's kitchen / gift shop) would widen it.
+- `GREEN.file` (+15 % with a file at law) is in the maths and the sim's assertions but the game passes no file yet (law has no
+  simple "has a record" query) — wire it when law grows one.
+- Her jet + the green lane: the hold rides in on `power:jet` and lands at JFK's terminal like TKA; only the unit-level path is
+  tested (traderules + the trade test's green step), not a played jet flight with Shleppers aboard.
+- Ben Gurion's green lane fines on the spot (no warrant abroad — law is the home town's).
+- Farm crates and route's vending cases share one trunk in the fiction but not in the code (each counts its own).
+- Slice-1 log note: the first retune on main the same day (4f4991a, floor ×½, `BUYERS.feldman`, `JETHOLD.pallet`) is superseded.
+

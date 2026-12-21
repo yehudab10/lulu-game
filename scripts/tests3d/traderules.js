@@ -14,76 +14,106 @@ async function load() {
   const D = await import(url.pathToFileURL(path.join(base, "trade", "data.js")).href);
   const A = await import(url.pathToFileURL(path.join(base, "abroad", "data.js")).href);
   const HL = await import(url.pathToFileURL(path.join(base, "highlife", "data.js")).href);
-  return { R, D, A, HL };
+  const F = await import(url.pathToFileURL(path.join(base, "trade", "farmdata.js")).href);
+  return { R, D, A, HL, F };
 }
-function sim({ R, D, A, HL }, { days = 30, trips = 2, mode = "honest", seed = 7, ids = [], both = true, orders = true, bags = 8, green = 0 } = {}) {
+function sim({ R, D, A, HL }, { days = 30, trips = 2, mode = "honest", seed = 7, ids = [], both = true, orders = true, bags = 8, green = 0, way = "lane" } = {}) {
   let s = seed >>> 0;
   const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
-  const G = D.GOODS, BUY = D.BUYERS, hasJet = mode === "jet";
+  const G = D.GOODS, BUY = D.BUYERS, GR = D.GREEN, hasJet = mode === "jet";
   let jet = false;
   if (mode === "green") green = 1;
   const buyers = {}, stall = {};
   for (const b of Object.keys(BUY)) buyers[b] = {};
-  let legs = 0, paidB = 0, innB = 0, dutyB = 0, nB = 0, skipped = 0, net = 0, mins = 0, capital = 0, heat = 0, heatAt = 0, caughtN = 0, fed = 0, crossings = 0, nextOrder = 0, fromOrders = 0, greens = 0;
+  let legs = 0, paidB = 0, innB = 0, dutyB = 0, nB = 0, skipped = 0, net = 0, mins = 0, capital = 0, caughtN = 0, fed = 0, crossings = 0, nextOrder = 0, fromOrders = 0, greens = 0, saved = 0, lostV = 0, maxP = 0;
+  const heat = { us: 0, usAt: 0, il: 0, ilAt: 0 }, firstP = [];
   const perTrip = [], perDay = [], open = [];
   // her jet: the trade pays the FUEL of the legs it flies; the crew + the hangar are her jet's standing bills, flown or not
   const fare = Math.round(A.FARE.economy * A.FARE.redeye / A.FARE.round) * A.FARE.round, fuel = 2 * HL.UPKEEP.fuel;
   let ticket = fare;
   const cap = D.JETHOLD.kg;
   const half = us => (us ? D.HOMESELLER.half : D.STALL.half);
+  const side = us => (us ? D.MEKHES : D.CUSTOMS);          // (us = the home → Israel leg: Ben Gurion's customs)
   const order = (bid, id) => (orders ? open.find(o => o.left > 0 && D.ORDERS[o.k].buyer === bid && D.ORDERS[o.k].good === id) : null);
-  const price = (bid, id, day, extra = 0) => { const b = BUY[bid], o = order(bid, id); return R.unitPrice(b.wants[id], R.glut(buyers[bid], id, day, b.half, b.depth) + extra, b.depth, R.seasonMul(D.SEASONS, id, ids) * (o && extra < o.left ? D.ORDERS[o.k].mul : 1), R.floorOf(D.JOBBER, G[id], G[id].us ? D.MEKHES.rate : D.CUSTOMS.rate, D.STALL.cap)); };
-  // does she go green this crossing? (green: 0 never · 1 always · 0 < p < 1 that share of crossings, seeded)
-  const goGreen = () => green >= 1 || (green > 0 && rnd() < green);
+  const price = (bid, id, day, extra = 0) => { const b = BUY[bid], o = order(bid, id); return R.unitPrice(b.wants[id], R.glut(buyers[bid], id, day, b.half, b.depth) + extra, b.depth, R.seasonMul(D.SEASONS, id, ids) * (o && extra < o.left ? D.ORDERS[o.k].mul : 1), R.floorOf(D.JOBBER, G[id], R.rateOf(side(!!G[id].us), G[id]), D.STALL.cap)); };
+  // does she go green this crossing? (green: 0 never · 1 always · 0 < p < 1 that share of crossings, seeded) → the way or ""
+  const goGreen = () => (green >= 1 || (green > 0 && rnd() < green) ? way : "");
+  const wayOf = gr => (gr && jet && gr === "lane" ? "jet" : gr);
+  const pStopFor = (us, gr, nb, day) => { const k = us ? "il" : "us", h = R.heatNow(GR, heat[k], heat[k + "At"], day); return R.greenStop(GR, { bags: Math.max(1, nb), heat: h, way: wayOf(gr) }); };
   // one leg's plan: every carton is the one with the best margin a kilo (sold to the best buyer on THAT side, given what she
-  // already planned) while the margin pays; the bags it takes are chosen by the best total after their fees
-  const leg = (day, us, gr) => {
-    const C = us ? D.MEKHES : D.CUSTOMS;
-    const best = nb => {
+  // already planned) while the margin pays; the bags it takes are chosen by the best total after their fees — going green,
+  // the margin skips the duty (in the box: only its 10 kg) and the bags are chosen by the EXPECTED total (a bigger load is
+  // likelier to be stopped: she sees the risk)
+  const leg = (tc, us, gr, day) => {
+    const C = side(us), BX = GR.ways.box, BR = GR.ways.broker;
+    const best = (nb, eq = 1) => {
       const room = jet ? cap : nb * D.BAGS.kg, pl = [], plan = {}, sb = {};
-      let kgU = 0, gain = 0;
+      // the stop chance she can expect for this load (a jet's hold: its kilos in Shlepper-loads — `eq`, settled below)
+      const pE = gr ? pStopFor(us, gr, gr === "box" ? 1 : jet ? eq : nb, day) : 0;
+      let kgU = 0, gain = 0, paidP = 0, boxKg = 0;
       for (let k = 0; k < 600; k++) {
         let pick = null;
         for (const [id, g] of Object.entries(G)) {
           if (!!g.us !== us || kgU + g.kg > room) continue;
-          const cost = R.buyPrice(g, R.glut(stall, id, day, half(us)) + (plan[id] | 0), D.STALL.cap);
+          const cost = R.buyPrice(g, R.glut(stall, id, tc, half(us)) + (plan[id] | 0), D.STALL.cap);
           let sale = 0, who = null;
-          for (const [bid, b] of Object.entries(BUY)) { if (!b.wants[id] || !!b.il !== us) continue; const p = price(bid, id, day, sb[bid + id] | 0); if (p > sale) { sale = p; who = bid; } }
-          const m = sale * (1 - g.brk) - cost - (gr ? 0 : cost * C.rate);
-          if (m > 0 && (!pick || m / g.kg > pick.m / pick.g.kg)) pick = { id, g, m, cost, who };
+          for (const [bid, b] of Object.entries(BUY)) { if (!b.wants[id] || !!b.il !== us) continue; const p = price(bid, id, tc, sb[bid + id] | 0); if (p > sale) { sale = p; who = bid; } }
+          const free = gr === "lane" || gr === "broker" || (gr === "box" && boxKg + g.kg <= BX.kg);
+          // an undeclared carton: no duty unless she's stopped; stopped, the duty + the fine come due —
+          //   (caught: the duty + a fine to get it out of the cage — its EXPECTED cost)
+          const m = sale * (1 - g.brk) - cost - (free ? pE * (R.rateOf(C, g) + GR.fine) * cost + (gr === "broker" ? cost * BR.cut : 0) : cost * R.rateOf(C, g));
+          if (m > 0 && (!pick || m / g.kg > pick.m / pick.g.kg)) pick = { id, g, m, cost, who, free };
         }
         if (!pick) break;
         pl.push(pick); plan[pick.id] = (plan[pick.id] | 0) + 1; sb[pick.who + pick.id] = (sb[pick.who + pick.id] | 0) + 1;
-        kgU += pick.g.kg; gain += pick.m;
+        kgU += pick.g.kg; gain += pick.m; paidP += pick.cost; if (gr === "box" && pick.free) boxKg += pick.g.kg;
       }
-      return { pl, nb, gain: gain - (jet ? 0 : R.fees(D.BAGS, nb)) };
+      const g0 = gain - (jet ? 0 : R.fees(D.BAGS, nb));
+      return { pl, nb, gain: g0, ev: g0, kg: kgU };
     };
     let P = best(1);
+    // her jet going green: the load decides the stop chance and the stop chance the load — settle it (a few rounds)
+    if (jet && gr && gr !== "box") for (let i = 0; i < 4; i++) { const eq = Math.max(1, Math.ceil(P.kg / D.BAGS.kg)); const q = best(1, eq); const eq2 = Math.max(1, Math.ceil(q.kg / D.BAGS.kg)); P = eq2 <= eq ? q : best(1, eq2); }
     // (another Shlepper only when it pays its fee and a bit — the same 15 % a trader wants over her ticket: it's a schlep)
-    if (!jet) for (let nb = 2; nb <= bags; nb++) { const q = best(nb); if (q.gain > P.gain + 0.15 * R.bagFee(D.BAGS, nb - 1)) P = q; else break; }
+    if (!jet) for (let nb = 2; nb <= bags; nb++) { const q = best(nb); if (q.ev > P.ev + 0.15 * R.bagFee(D.BAGS, nb - 1)) P = q; else break; }
     return P;
   };
   // carry it out: buy, the fees, customs, the hold, sell one by one to the best buyer on that side
-  const run = (day, us, P, gr) => {
-    let out = jet ? 0 : R.fees(D.BAGS, P.nb), paidV = 0, inn = 0, lost = false;
+  const run = (tc, us, P, gr, day) => {
+    const C = side(us);
+    let out = jet ? 0 : R.fees(D.BAGS, P.nb), paidV = 0, inn = 0;
     const units = [];
-    for (const p of P.pl) { const g = G[p.id], c = R.buyPrice(g, R.glut(stall, p.id, day, half(us)), D.STALL.cap); R.bump(stall, p.id, 1, day, half(us)); out += c; paidV += c; units.push(p.id); }
-    if (gr) {
+    for (const p of P.pl) { const g = G[p.id], c = R.buyPrice(g, R.glut(stall, p.id, tc, half(us)), D.STALL.cap); R.bump(stall, p.id, 1, tc, half(us)); out += c; paidV += c; units.push({ g: p.id, paid: c, free: p.free }); }
+    const declared = gr ? units.filter(u => !u.free) : units, hidden = gr ? units.filter(u => u.free) : [];
+    const dutyAll = R.dutyOn(C, G, units), dutyDecl = R.dutyOn(C, G, declared);
+    out += dutyDecl;
+    const lost = new Set();
+    if (gr && hidden.length) {
       crossings++; greens++;
-      const G2 = D.GREEN, h = R.cool(heat, day - heatAt, G2.fade), pStop = R.greenStop(G2, { bags: jet ? 1 : (P.nb || 1), heat: h, jet });
-      heat = h + 1; heatAt = day;
-      if (rnd() < pStop) { const c = R.caught(G2, paidV); out += c.fine + (c.charge || 0); lost = true; caughtN++; if (c.federal) fed++; }
-    } else out += R.duty(us ? D.MEKHES : D.CUSTOMS, paidV);
-    if (!lost) for (const id of units) {
+      const k = us ? "il" : "us", h = R.heatNow(GR, heat[k], heat[k + "At"], day);
+      const eqBags = gr === "box" ? 1 : jet ? Math.ceil(R.kg(G, units) / D.BAGS.kg) : (P.nb || 1);
+      const pStop = R.greenStop(GR, { bags: eqBags, heat: h, way: wayOf(gr) });
+      if (greens <= 2) firstP.push(+pStop.toFixed(3));
+      maxP = Math.max(maxP, pStop);
+      heat[k] = h + (gr === "broker" ? GR.ways.broker.heat : 1); heat[k + "At"] = day;
+      const hv = R.paid(hidden);
+      if (gr === "broker") out += Math.round(hv * GR.ways.broker.cut);
+      // stopped: seized into the cage — she pays the duty she skipped + the fine to get it out (and the charge goes on her sheet)
+      if (rnd() < pStop) { const c = R.caught(GR, hv); out += c.fine + (dutyAll - dutyDecl); caughtN++; if (c.federal) fed++; lostV += c.fine; }
+      else saved += dutyAll - dutyDecl;
+    }
+    for (const u of units) {
+      if (lost.has(u)) continue;
+      const id = u.g;
       let sale = 0, who = null;
-      for (const [bid, b] of Object.entries(BUY)) { if (!b.wants[id] || !!b.il !== us) continue; const p = price(bid, id, day); if (p > sale) { sale = p; who = bid; } }
+      for (const [bid, b] of Object.entries(BUY)) { if (!b.wants[id] || !!b.il !== us) continue; const p = price(bid, id, tc); if (p > sale) { sale = p; who = bid; } }
       if (!who) continue;
       const o = order(who, id);
       if (o) { o.left--; fromOrders++; }
       // (glass breaks in the hold: counted at its expected value, so two runs differ only by what she chose)
-      inn += sale * (1 - (G[id].brk || 0)); R.bump(buyers[who], id, 1, day, BUY[who].half, BUY[who].depth);
+      inn += sale * (1 - (G[id].brk || 0)); R.bump(buyers[who], id, 1, tc, BUY[who].half, BUY[who].depth);
     }
-    if (!us) { paidB += paidV; innB += inn; dutyB += R.duty(D.CUSTOMS, paidV); nB++; }
+    if (!us) { paidB += paidV; innB += inn; dutyB += dutyAll; nB++; }
     return { inn, out };
   };
   for (let day = 0; day < days; day++) {
@@ -93,20 +123,19 @@ function sim({ R, D, A, HL }, { days = 30, trips = 2, mode = "honest", seed = 7,
     let dayNet = 0;
     for (let t = 0; t < trips; t++) {
       const tc = day + legs * D.CLOCK.leg;
-      const gb = goGreen(), go = goGreen() && !!D.GREEN.il;
+      const gb = goGreen(), go = goGreen();
       // TKA with her Shleppers — or (a jet owner) her jet's hold, whichever pays more this trip: owning a jet never makes less
       jet = false; ticket = fare;
-      let Po = both ? leg(tc, true, go) : { pl: [], gain: 0, nb: 0 }, Pb = leg(tc, false, gb);
+      let Po = both ? leg(tc, true, go, day) : { pl: [], gain: 0, ev: 0, nb: 0 }, Pb = leg(tc, false, gb, day);
       if (hasJet) {
         jet = true;
-        const Jo = both ? leg(tc, true, go) : { pl: [], gain: 0, nb: 0 }, Jb = leg(tc, false, gb);
-        if (Jo.gain + Jb.gain - fuel > Po.gain + Pb.gain - fare) { Po = Jo; Pb = Jb; ticket = fuel; } else jet = false;
+        const Jo = both ? leg(tc, true, go, day) : { pl: [], gain: 0, ev: 0, nb: 0 }, Jb = leg(tc, false, gb, day);
+        if (Jo.ev + Jb.ev - fuel > Po.ev + Pb.ev - fare) { Po = Jo; Pb = Jb; ticket = fuel; } else jet = false;
       }
       // a trader who knows her buyers stays home when the trip won't pay for its ticket (their memory of the last flood)
-      if (Po.gain + Pb.gain < ticket * 1.15) { skipped++; continue; }
+      if (Po.ev + Pb.ev < ticket * 1.15) { skipped++; continue; }
       let tn = -ticket;
-      for (const [us, P, gr] of [[true, Po, go], [false, Pb, gb]]) { if (!P.pl.length) continue; const r = run(tc, us, P, gr); tn += r.inn - r.out; capital = Math.max(capital, ticket + r.out); }
-      // his truck comes from the moshav while she flies: the wholesalers' climb eases
+      for (const [us, P, gr] of [[true, Po, go], [false, Pb, gb]]) { if (!P.pl.length) continue; const r = run(tc, us, P, gr, day); tn += r.inn - r.out; capital = Math.max(capital, ticket + r.out); }
       legs += 2;
       // his truck comes in from the moshav while she flies: Kilo's (and Pinter's back room's) prices are back to the first one's
       for (const k of Object.keys(stall)) delete stall[k];
@@ -116,14 +145,62 @@ function sim({ R, D, A, HL }, { days = 30, trips = 2, mode = "honest", seed = 7,
     perDay.push(Math.round(dayNet));
   }
   return { net: Math.round(net), hours: mins / 60, perHour: Math.round(net / Math.max(1e-9, mins / 60)), capital: Math.round(capital),
-    perCapital: +(net / Math.max(1, capital)).toFixed(2), perTrip: perTrip.map(Math.round), perDay, caught: caughtN, fed, crossings, skipped, went: perTrip.length, fromOrders, back: { paid: Math.round(paidB / Math.max(1, nB)), inn: Math.round(innB / Math.max(1, nB)), duty: Math.round(dutyB / Math.max(1, nB)) } };
+    perCapital: +(net / Math.max(1, capital)).toFixed(2), perTrip: perTrip.map(Math.round), perDay, caught: caughtN, fed, crossings, skipped, went: perTrip.length, fromOrders,
+    saved: Math.round(saved), lost: Math.round(lostV), firstP, maxP: +maxP.toFixed(2),
+    back: { paid: Math.round(paidB / Math.max(1, nB)), inn: Math.round(innB / Math.max(1, nB)), duty: Math.round(dutyB / Math.max(1, nB)) } };
+}
+/** 🧺 FARM-TO-TABLE (slice 4): 30 played days of rounds — Kugel Acres → her trunk → the Grill / Glatt Mahal (+ the standing order). */
+function farmSim({ R, D, F }, { days = 30, rounds = 1, trunk = 8, order = true } = {}) {
+  const G = F.FARM_GOODS, W = F.FARM_WANTS, ST = F.STANDING, BUY = D.BUYERS;
+  const rec = {}; for (const b of Object.keys(W)) rec[b] = {};
+  let net = 0, mins = 0, n = ST.n0, streak = 0, need = ST.grow, went = 0, fromOrder = 0, maxN = n;
+  const perDay = [];
+  const floor = id => R.floorOf(D.JOBBER, G[id], 0, D.STALL.cap);
+  const price = (bid, id, tc, extra = 0, left = 0) => { const b = BUY[bid]; return R.unitPrice(W[bid][id], R.glut(rec[bid], id, tc, b.half, b.depth) + extra, b.depth, (order && bid === ST.who && id === ST.good && extra < left ? ST.mul : 1), floor(id)); };
+  for (let day = 0; day < days; day++) {
+    let left = order ? n : 0, dayNet = 0;
+    const stall = {};
+    for (let r = 0; r < rounds; r++) {
+      const tc = day + r * F.ROUND.age, plan = {}, sb = {}, pl = [];
+      let gain = 0;
+      for (let k = 0; k < trunk; k++) {
+        let pick = null;
+        for (const [id, g] of Object.entries(G)) {
+          const cost = R.buyPrice(g, R.glut(stall, id, day, 1) + (plan[id] | 0), D.STALL.cap);
+          for (const bid of Object.keys(W)) { const p = price(bid, id, tc, sb[bid + id] | 0, left); const m = p * (1 - g.brk) - cost; if (m > 0 && (!pick || m > pick.m)) pick = { id, bid, m, cost }; }
+        }
+        if (!pick) break;
+        pl.push(pick); plan[pick.id] = (plan[pick.id] | 0) + 1; sb[pick.bid + pick.id] = (sb[pick.bid + pick.id] | 0) + 1; gain += pick.m;
+      }
+      if (gain < 1) break;                              // (nothing worth the drive)
+      went++; mins += F.ROUND.min;
+      for (const p of pl) {
+        const g = G[p.id], c = R.buyPrice(g, R.glut(stall, p.id, day, 1), D.STALL.cap); R.bump(stall, p.id, 1, day, 1);
+        const sale = price(p.bid, p.id, tc, 0, left);
+        if (order && p.bid === ST.who && p.id === ST.good && left > 0) { left--; fromOrder++; }
+        R.bump(rec[p.bid], p.id, 1, tc, BUY[p.bid].half, BUY[p.bid].depth);
+        const v = sale * (1 - g.brk) - c; net += v; dayNet += v;
+      }
+    }
+    // the standing order: kept → a streak (grows by one, the next growth a day longer); missed → one crate less (never < min)
+    if (order) { if (left <= 0) { if (++streak >= need) { n++; need++; streak = 0; maxN = Math.max(maxN, n); } } else { n = Math.max(ST.min, n - 1); streak = 0; } }
+    perDay.push(Math.round(dayNet));
+  }
+  return { net: Math.round(net), hours: mins / 60, perHour: Math.round(net / Math.max(1e-9, mins / 60)), went, fromOrder, maxN, perDay };
+}
+/** The mean of a strategy over seeds (the green lane is a dice roll; the honest road isn't). */
+function simMean(M, o, seeds = 8) {
+  const rs = []; for (let k = 1; k <= seeds; k++) rs.push(sim(M, Object.assign({}, o, { seed: k })));
+  const avg = f => Math.round(rs.reduce((a, r) => a + r[f], 0) / rs.length);
+  return { net: avg("net"), caught: avg("caught"), crossings: avg("crossings"), fed: avg("fed"), saved: avg("saved"), lost: avg("lost"), hours: rs[0].hours,
+    min: Math.min(...rs.map(r => r.net)), max: Math.max(...rs.map(r => r.net)), firstP: rs[0].firstP, maxP: Math.max(...rs.map(r => r.maxP)), perHour: Math.round(avg("net") / rs[0].hours) };
 }
 
 module.exports = {
   name: "traderules",
   viewport: { width: 640, height: 400 },
   query: "",
-  sim, load,
+  sim, simMean, farmSim, load,
   async run(t) {
     const M = await load(), { R, D } = M;
     t.check("the switch is ON in the source", D.SWITCH.on === true);
@@ -147,6 +224,13 @@ module.exports = {
     t.check("duty only past the allowance", R.duty(D.CUSTOMS, D.CUSTOMS.allowance) === 0 && R.duty(D.CUSTOMS, 2300) === Math.round(2000 * D.CUSTOMS.rate));
     t.check("dates go off; halva doesn't", R.spoiled(D.GOODS.dates, 0, D.GOODS.dates.spoil) && !R.spoiled(D.GOODS.halva, 0, 999));
     t.check("the calendar moves prices (Purim's Pufflach, Pesach's)", R.seasonMul(D.SEASONS, "puff", ["purim"]) > 1.2 && R.seasonMul(D.SEASONS, "puff", ["pesachPrep"]) < 0.8);
+    // ── 🟩 the green lane (slice 3): a gamble, never a sure loss ──
+    t.check(`the first walk down the green lane: about 1 in 5–6 stopped (${R.greenStop(D.GREEN, { bags: 1 }).toFixed(2)})`, Math.abs(R.greenStop(D.GREEN, { bags: 1 }) - 1 / 5.5) < 0.02);
+    t.check("…likelier with more bags, a file, the same trick again (Officer Plotz's interest)", R.greenStop(D.GREEN, { bags: 3 }) > R.greenStop(D.GREEN, { bags: 1 }) && R.greenStop(D.GREEN, { file: true }) > R.greenStop(D.GREEN, {}) && R.greenStop(D.GREEN, { heat: 2 }) > R.greenStop(D.GREEN, {}));
+    t.check(`…and his interest cools with played days (2 → ${R.heatNow(D.GREEN, 2, 0, D.GREEN.fade).toFixed(1)} after ${D.GREEN.fade})`, Math.abs(R.heatNow(D.GREEN, 2, 0, D.GREEN.fade) - 1) < 1e-9);
+    t.check("Shimmy's guy stops fewer; the box marked BOOKS is looked at twice; her jet's stand has fewer eyes", R.greenStop(D.GREEN, { way: "broker" }) < R.greenStop(D.GREEN, {}) && R.greenStop(D.GREEN, { way: "box" }) > R.greenStop(D.GREEN, {}) && R.greenStop(D.GREEN, { way: "jet" }) < R.greenStop(D.GREEN, {}));
+    const cs = R.caught(D.GREEN, 500), cb = R.caught(D.GREEN, D.GREEN.federal + 1);
+    t.check(`caught: a fine in proportion (${cs.fine} on 500) + the charge — small "${cs.charge}", over ${D.GREEN.federal} "${cb.charge}"`, cs.fine === Math.round(500 * D.GREEN.fine) && cs.charge === "UNDECLARED GOODS (CUSTOMS FINE)" && !cs.federal && cb.federal && cb.charge === "SMUGGLING (FEDERAL)");
     t.check("a healed save is safe", (() => { const S = R.heal({ where: "weird", carry: [{ g: 1 }, { g: "halva", paid: "40" }], bags: -3 }); return S.where === "" && S.carry.length === 1 && S.bags === 0; })());
 
     // ── the sim: 30 played days ──
@@ -181,6 +265,27 @@ module.exports = {
     // golden rule 5: no faucet — the ceiling a played hour is stated and held
     const CEIL = { suitcase: 1600, jet: 2000 };   // (the suitcase's worst case is a Purim that lasted a month)
     t.check(`NO FAUCET: the suitcase's best hour (Purim too) ${Math.max(P.perHour, ...TR.map(r => r.perHour))} ≤ ${CEIL.suitcase}/h, the jet's ${Math.max(...JT.map(r => r.perHour))} ≤ ${CEIL.jet}/h (before its standing bills)`, Math.max(P.perHour, ...TR.map(r => r.perHour)) <= CEIL.suitcase && Math.max(...JT.map(r => r.perHour)) <= CEIL.jet);
+    // ── 🟩 the green lane over 30 played days: never / sometimes / always, the box, Shimmy, her jet (40 seeds each) ──
+    const GS = [["never (honest)", { mode: "honest", trips: 1 }], ["sometimes (⅓ of crossings)", { mode: "honest", trips: 1, green: 1 / 3 }], ["always the green lane", { mode: "honest", trips: 1, green: 1 }],
+      ["always the box marked BOOKS", { mode: "honest", trips: 1, green: 1, way: "box" }], ["always Shimmy's guy", { mode: "honest", trips: 1, green: 1, way: "broker" }],
+      ["her jet, always green", { mode: "jet", trips: 1, green: 1 }]].map(([n, o]) => [n, simMean(M, o, 40)]);
+    const hon = GS[0][1].net;
+    for (const [n, r] of GS) console.log(`    [trade green] ${n}: mean ${r.net} (${Math.round(100 * r.net / hon)} % of honest) · worst seed ${r.min} · best ${r.max} · stopped ${r.caught} of ${r.crossings} crossings (federal ${r.fed}) · duty saved ${r.saved} · fines ${r.lost} · first stop chance ${r.firstP[0] || "—"} · highest ${r.maxP}`);
+    const [, gSome] = GS[1], [, gAll] = GS[2], [, gBox] = GS[3], [, gBro] = GS[4], [, gJet] = GS[5];
+    t.check(`ALWAYS GREEN is a gamble, slightly BELOW honest over the long run (${gAll.net} = ${Math.round(100 * gAll.net / hon)} % of ${hon})`, gAll.net < hon && gAll.net > 0.7 * hon);
+    t.check(`…never ruinous: even the unluckiest month comes out ahead (worst seed ${gAll.min}), never a sure loss`, gAll.min > 0 && gAll.max > hon);
+    t.check(`…every crooked way's long run is below honest (sometimes ${gSome.net} · box ${gBox.net} · Shimmy ${gBro.net} · ≤ ${hon})`, gSome.net <= hon && gBox.net < hon && gBro.net < hon);
+    t.check(`…owning a jet never makes the crooked road worse either (${gJet.net} ≥ ${gAll.net})`, gJet.net >= gAll.net);
+    // ── 🧺 FARM-TO-TABLE (slice 4): Kugel Acres → her trunk → the kitchens + Chef Baruch's standing order ──
+    const FT = [4, 6, 8, 10, 12, 16, 20].map(trunk => farmSim(M, { trunk })), FR = [1, 2, 3, 4].map(rounds => farmSim(M, { rounds })), F0 = farmSim(M, { order: false });
+    console.log(`    [farm sim] TRUNK 4·6·8·10·12·16·20 crates (1 round a day): ${FT.map(r => r.net).join(" · ")} — per played hour ${FT.map(r => r.perHour).join(" → ")}`);
+    console.log(`    [farm sim] ROUNDS 1…4 a day (8 crates): ${FR.map(r => r.net).join(" · ")} — each step keeps ${pct(FR.map(r => r.net))} · per played hour ${FR.map(r => r.perHour).join(" → ")}`);
+    console.log(`    [farm sim] without the standing order: ${F0.net} (${F0.perHour}/h) · with it ${FT[2].net} (${FR[0].fromOrder} crates on the order, it grew to ${FR[0].maxN} a day)`);
+    t.check(`FARM: a bigger trunk never makes less (${FT.map(r => r.net).join(" < ")})`, up(FT.map(r => r.net)));
+    t.check(`FARM: more rounds a day never make less — each step keeps ≥ 50 % (${pct(FR.map(r => r.net))})`, up(FR.map(r => r.net)) && keep(FR.map(r => r.net)).every(k => k >= 0.5));
+    t.check(`FARM: Chef Baruch's standing order pays more than selling cold (${FT[2].net} > ${F0.net}) and grows when she keeps it (${FR[0].maxN} > ${M.F.STANDING.n0})`, FT[2].net > F0.net && FR[0].maxN > M.F.STANDING.n0);
+    t.check(`FARM: no faucet — the best hour (the Kugeltruck) ${Math.max(...FT.map(r => r.perHour))} ≤ 1,000/h; an ordinary trunk ${FT[2].perHour}/h`, Math.max(...FT.map(r => r.perHour)) <= 1000 && FT[2].perHour <= 700);
+    t.check("FARM: the floor clears Yankel's dearest crate (one more crate never loses)", Object.values(M.F.FARM_GOODS).every(g => R.floorOf(D.JOBBER, g, 0, D.STALL.cap) >= R.buyPrice(g, 1e6, D.STALL.cap)));
     t.check(`Purim pays more than an ordinary month (${P.net} vs ${H.net})`, P.net > H.net);
   },
 };

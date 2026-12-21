@@ -6,6 +6,7 @@ import { cleanFarm } from "./farming.js";
 import { cleanSchool } from "./kollege/rules.js";
 import { cleanCivic } from "./vote.js";
 import { cleanTurf } from "./turf.js";
+import { slope, thin } from "../earn/data.js";
 import { DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
 export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -104,17 +105,19 @@ export function payFor(role, rank, q, done = 0, total = 1) {
     if (q === "okay") return Math.round((lo + hi) / 2);
     return total > 0 ? Math.round(lo * Math.max(0, Math.min(1, done / total))) : 0;
 }
-/** What `want` coins of work pay now, after `workToday` coins of work today (golden rule 5 by economics): in full up to
- *  `full`, then each coin past it worth e^(−over / tail) — overtime pays thin; a day's total tends to full + tail. */
-export function capPay(want, workToday, full = CAREER_DAY, tail = PAYROLL.tail) {
-    const done = Math.max(0, workToday | 0), to = done + Math.max(0, want | 0);
-    // (F(x): what x coins of work pay in a day; rounded at both ends so a day's coins add up to round(F(all its work)) ≤ full + tail)
-    const F = x => (x <= full || tail <= 0 ? Math.min(x, full) : full + tail * (1 - Math.exp(-(x - full) / tail)));
-    return Math.max(0, Math.round(F(to)) - Math.round(F(done)));
+/** What x coins of a day's work pay in total: in full up to `full`, then earn's gentle slope (PAYROLL) — never decreasing. */
+export const payroll = (x, full = CAREER_DAY) => slope(x, full, PAYROLL.unit, PAYROLL.keep, PAYROLL.floor);
+/** What `want` coins of work pay now, after `workToday` coins of work today, at most × `mult` (the slow calls): the thinner of
+ *  the two, never both (golden rule 5 by economics; golden rule 14 › More never makes less — work past `full` always adds). */
+export function capPay(want, workToday, full = CAREER_DAY, mult = 1) {
+    const done = Math.max(0, workToday | 0), w = Math.max(0, want | 0);
+    if (!w) return 0;
+    const r = (payroll(done + w, full) - payroll(done, full)) / w;
+    return Math.max(1, Math.round(w * Math.min(r, mult)));
 }
 /** The pay multiplier of a role's next shift when `n` of them are already done today: 1 up to PER_ROLE_DAY, then the slow
- *  calls (× PAYROLL.role a shift past it). */
-export const roleMult = n => (n < PER_ROLE_DAY ? 1 : Math.pow(PAYROLL.role, n - PER_ROLE_DAY + 1));
+ *  calls (earn's thin: × PAYROLL.role a shift past it, down to PAYROLL.roleFloor). */
+export const roleMult = n => thin(n, PER_ROLE_DAY, PAYROLL.roleFloor, PAYROLL.role);
 /** SP for a shift's quality. */
 export const spFor = q => SP[q === "well" ? "well" : q === "okay" ? "okay" : "off"];
 

@@ -110,7 +110,7 @@ module.exports = {
       t.check("…back on her feet", (await g(`ctx.state`)) === "footRun");
       t.check(`…${await g(`${R}.debug.CAP`) - 1} left today`, (await g(`${R}.left()`)) === (await g(`${R}.debug.CAP`)) - 1);
       await g(`(${R}.debug.L().n = ${R}.debug.CAP, true)`);
-      t.check("past the full-tip ones: no wall — trade-ins still come back, the tip halved (ci/limits)", (await g(`${R}.debug.mult()`)) === 0.5 && (await g(`${R}.left()`)) === 0);
+      t.check("past the full-tip ones: no wall — trade-ins still come back, the tip a little smaller (ci/limits: 0.8)", (await g(`${R}.debug.mult()`)) === 0.8 && (await g(`${R}.left()`)) === 0);
     });
 
   },

@@ -229,7 +229,7 @@ module.exports = {
       await g(`(() => { const sp = ctx.town.spot("bank"), F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 4 + sp.ux * 16, 0.05, sp.z + sp.nz * 4 + sp.uz * 16); F.phase = "walk"; return true; })()`);
       await t.frames(3);
       // (ci/limits: no run / day wall — the robbers keep robbing; past footDay a day the reward thins: heist/data.js › thinOf)
-      t.check("walking: no cap on robberies — past today's full foils the thank-you thins (½, ¼…)", await t.L(`import("./js/features/heist/data.js").then(D => D.thinOf(3, 4) === 1 && D.thinOf(4, 4) === 0.5 && D.thinOf(5, 4) === 0.25)`));
+      t.check("walking: no cap on robberies — past today's full foils the thank-you thins gently (0.8, 0.64 … a floor, never nothing)", await t.L(`import("./js/features/heist/data.js").then(D => D.thinOf(3, 4) === 1 && D.thinOf(4, 4) === 0.8 && Math.abs(D.thinOf(5, 4) - 0.64) < 1e-9 && D.thinOf(99, 4) > 0)`));
       t.check("walking near the bank, the scheduler stages a robbery there", await g(`${HD}.schedRobbery() === true && ctx.heist.robbery.where === "town" && ${HD}.R.footN === 1`));
       if (!await t.until(`__lulu3d.ctx.heist.robbery && __lulu3d.ctx.heist.robbery.phase === "run"`, "a robber runs out (on foot)", 20000)) return;
       t.check("…staged for her on foot at the bank", await g(`ctx.heist.robbery.foot === true && ctx.heist.robbery.spotName === "bank"`));
