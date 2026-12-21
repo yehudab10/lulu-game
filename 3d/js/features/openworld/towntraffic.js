@@ -263,7 +263,14 @@ function lagClock(c, now, v, track, pose) {
     const sec = Math.max(0, now - (D.seen != null ? D.seen : now)) / 1000;
     D.seen = now;
     const P = playersHere(), near = [];
-    for (const p of P) if (Math.abs(p.x - c.x) < 60 && Math.abs(p.z - c.z) < 60) near.push(p);
+    // (not whoever is ON it — she, or a friend, riding the city bus: inside its own body nobody is in its way)
+    const hx = Math.sin(c.h), hz = Math.cos(c.h), half = c.spec.len / 2;
+    for (const p of P) {
+        const dx = p.x - c.x, dz = p.z - c.z;
+        if (Math.abs(dx) > 60 || Math.abs(dz) > 60) continue;
+        if (Math.abs(dx * hx + dz * hz) < half && Math.abs(dz * hx - dx * hz) < c.spec.halfW + 0.1) continue;
+        near.push(p);
+    }
     if (!near.length && !(D.lag > 0) && !D.side) { D.own = now; D.cur = v; D.rate = 1; return now; }
     // what's in its way, along its own path: the nearest of the players + a held car of the same track ahead of it
     const nose = Math.max(...c.spec.circles) + c.spec.r;
