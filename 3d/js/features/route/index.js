@@ -22,7 +22,7 @@ import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES } from "./data.js";
+import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY } from "./data.js";
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
 
@@ -30,6 +30,9 @@ export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledg
 if (!Array.isArray(S.machines)) S.machines = [];
 if (!Array.isArray(S.loose)) S.loose = [];
 if (!Array.isArray(S.ledger)) S.ledger = [];
+if (!S.bought || typeof S.bought !== "object") S.bought = {};
+/** 😤 Is Big Shloimy's machine at this spot (town:spot)? His route — until she buys him out of it. */
+export function rivalAt(key) { return SHLOIMY.spots.includes(String(key).split(":")[1]) && !S.bought[key]; }
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || !!G.dina || /^dina/.test(ctx.state || ""); };
 export const live = () => SWITCH.on && !dina();
 const inTown = () => !!(ctx.town && ctx.town.active);
@@ -56,7 +59,9 @@ export function settleAll() {
     for (const m of S.machines) {
         if (!m.spot) continue;
         if (m.off) { m.at = t; continue; }
-        const o = R.settle(m, spotOf(m.spot), t, ENV, share(m));
+        const o = R.settle(m, spotOf(m.spot), t, Object.assign({ noTheft: !!thieves.own }, ENV), share(m));
+        if (o.robbed) { log(`🦹 Someone jimmied the box at ${placeName(m)} · −${fmt(o.robbed)}`); emit("route:rob", { id: m.id, n: o.robbed }); }
+        if (o.gum) log(`${SHLOIMY.emoji} ${SHLOIMY.gummed} (${placeName(m)})`);
         if (o.jammed) { log(`${SPOTS[spotOf(m.spot)].emoji} Jammed at ${placeName(m)}.`); emit("route:jam", { id: m.id }); }
         if (o.stale) log(`${SPOTS[spotOf(m.spot)].emoji} ${LINES.stale(o.stale)} (${placeName(m)})`);
         if (R.unplugged(m)) { m.off = true; log(LINES.unplug(SPOTS[spotOf(m.spot)].who, fmt(m.owed))); }
@@ -88,15 +93,17 @@ function machineAt(m) {
     const sp = W.spots[spotOf(m.spot)];
     if (!sp || townOf(m.spot) !== W.town) return null;
     const mates = S.machines.filter(o => o.spot === m.spot);
-    return slotPos(sp, mates.indexOf(m));
+    return slotPos(sp, mates.indexOf(m) + (rivalAt(m.spot) ? 1 : 0));
 }
 function stateOf(m) { return m.off || m.jam || m.stock <= 0 ? "out" : m.stock < m.hold * 0.25 ? "low" : "ok"; }
+const TINT = { fresh: "#D32F2F", dented: "#A6574B", mottel: "#8D6E63", shloimy: "#1E5FC2" };
 export function redraw() {
     if (!W.set) return;
     const list = [];
-    for (const m of S.machines) { const p = m.spot && machineAt(m); if (p) list.push(Object.assign(p, { tint: m.kind === "dented" ? "#C9B8A8" : "#FFFFFF", state: stateOf(m), snacks: m.stock > 0 })); }
+    for (const m of S.machines) { const p = m.spot && machineAt(m); if (p) list.push(Object.assign(p, { tint: TINT[m.kind] || TINT.fresh, state: stateOf(m), snacks: m.stock > 0 })); }
+    for (const id of Object.keys(W.spots)) if (rivalAt(`${W.town}:${id}`)) list.push(Object.assign(slotPos(W.spots[id], 0), { tint: TINT.shloimy, state: "ok", snacks: true }));
     const mp = mottelPos();
-    if (mp) { const p = slotPos(mp.sp, -6.9 / 1.15 - 2.9 / 1.15 + 0.2); list.push(Object.assign(p, { tint: "#BCAAA4", state: "low", snacks: true })); }
+    if (mp) { const p = slotPos(mp.sp, -6.9 / 1.15 - 2.9 / 1.15 + 0.2); list.push(Object.assign(p, { tint: TINT.mottel, state: "low", snacks: true })); }
     W.set.set(list);
 }
 function build() {
@@ -146,7 +153,7 @@ function nearestAsk() {
     const p = herPos();
     if (!p || !W.set || !S.loose.length) return null;
     for (const id of Object.keys(W.spots)) {
-        const key = `${W.town}:${id}`, n = S.machines.filter(o => o.spot === key).length, q = slotPos(W.spots[id], n);
+        const key = `${W.town}:${id}`, n = S.machines.filter(o => o.spot === key).length + (rivalAt(key) ? 1 : 0), q = slotPos(W.spots[id], n);
         if (near(p, q, 2.6) || near(p, W.spots[id], 2.2)) return { id, q };
     }
     return null;
@@ -162,9 +169,18 @@ const SPOT_ASK = { r: 2.6, short: "SPOT",
     pos() { const a = live() && !nearestMine() && nearestAsk(); return a ? { x: a.q.fx, z: a.q.fz } : null; },
     label() { const a = nearestAsk(); return a ? `${LINES.ask} · ${SPOTS[a.id].who.toUpperCase()}` : LINES.ask; },
     act() { const a = nearestAsk(); if (a) askSpot(a.id); } };
+function nearestRival() {
+    const p = herPos();
+    if (!p || !W.set) return null;
+    for (const id of Object.keys(W.spots)) { const key = `${W.town}:${id}`; if (!rivalAt(key)) continue; const q = slotPos(W.spots[id], 0); if (near(p, q, 2.2)) return { id, key, q }; }
+    return null;
+}
+const SPOT_RIVAL = { r: 2.0, short: SHLOIMY.short,
+    pos() { const a = live() && nearestRival(); return a ? { x: a.q.fx, z: a.q.fz } : null; },
+    label: () => "😤 CALL THE NUMBER ON SHLOIMY'S MACHINE", act() { const a = nearestRival(); if (a) talkShloimy(a.key); } };
 on("boot", () => {
     if (!SWITCH.on || !ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot(SPOT_MOTTEL); ctx.foot.addSpot(SPOT_MINE); ctx.foot.addSpot(SPOT_ASK);
+    ctx.foot.addSpot(SPOT_MOTTEL); ctx.foot.addSpot(SPOT_MINE); ctx.foot.addSpot(SPOT_ASK); ctx.foot.addSpot(SPOT_RIVAL);
     try { addPin(); } catch (e) { console.warn("[route] pin", e); }
 });
 
@@ -226,11 +242,13 @@ export async function askSpot(id) {
         const key = `${townId()}:${id}`, kind = S.loose.shift();
         const m = R.machine(`r${S.next++}`, kind, key, now());
         m.rent = R.rentOf(id);
+        if (rivalAt(key)) m.rival = "undercut";
         S.machines.push(m); saveSoon();
         emit("route:place", { id: m.id, spot: key });
         log(`${P.emoji} A machine at ${placeName(m)}`);
         redraw();
         await say(who, LINES.placed(P.who, P.name), op);
+        if (m.rival) { log(`${SHLOIMY.emoji} ${SHLOIMY.undercut}`); herSay(SHLOIMY.undercut, 3.2); }
         return true;
     } finally { busy = false; }
 }
@@ -298,8 +316,31 @@ export async function talkMachine(m) {
     } finally { busy = false; }
 }
 
+// ── 😤 Big Shloimy (the number on his machine) ──
+export const buyout = key => Math.round(R.worthDay(spotOf(key), SHLOIMY.price) * 7 * SHLOIMY.buyWeeks / 10) * 10;
+export async function talkShloimy(key) {
+    if (busy || ctx.dialogOpen || !rivalAt(key)) return false;
+    busy = true;
+    try {
+        const op = { emoji: SHLOIMY.emoji, color: "#1E5FC2" }, n = buyout(key), mine = S.machines.some(m => m.spot === key);
+        const i = await choose(SHLOIMY.name, mine ? SHLOIMY.hello[1] : SHLOIMY.hello[0], [`Buy him out · ${fmt(n)}`, "Not now"], op);
+        if (i !== 0) return false;
+        const j = await choose(SHLOIMY.name, SHLOIMY.offer(fmt(n)), ["Pay him", "Not now"], op);
+        if (j !== 0) return false;
+        if (!wallet.spend(n)) { await say(SHLOIMY.name, SHLOIMY.poor, op); return false; }
+        S.bought[key] = true;
+        for (const m of S.machines) if (m.spot === key) m.rival = null;
+        log(`${SHLOIMY.emoji} Bought Big Shloimy out of ${SPOTS[spotOf(key)].name} · −${fmt(n)}`);
+        emit("route:buyout", { key, n }); saveSoon(); redraw();
+        await say(SHLOIMY.name, SHLOIMY.deal, op);
+        return true;
+    } finally { busy = false; }
+}
+
 // ── 🧲 the tiny hook for the town's thieves (ci/thieves): what's worth taking, and taking it ──
 const thieves = {
+    /** ci/thieves sets this true once its own thieves rob machines in the world — then the quiet nightly roll stops. */
+    own: false,
     /** Her machines standing in this town with coins in the box: [{ id, x, z, box }]. */
     targets() { if (!live() || !W.set) return []; settleAll(); return S.machines.filter(m => m.spot && m.box > 0 && machineAt(m)).map(m => Object.assign({ id: m.id, box: m.box }, machineAt(m))); },
     /** A thief broke into one: the box (or `share` of it) is gone. → coins taken */
@@ -350,5 +391,5 @@ function addPin() {
 ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
-    debug: { W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
+    debug: { W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };

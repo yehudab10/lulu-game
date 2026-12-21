@@ -1,5 +1,5 @@
 // features/route/model.js — 🥤 her vending machines in the world: ONE baked cabinet (vertex colours) + its snack rows + its lit
-// header, each an InstancedMesh — three draws for every machine in town, however many she owns. The header shows the state
+// header, each an InstancedMesh — four draws for every machine in town, however many she owns. The header shows the state
 // (green: selling · amber: low · red: empty / jammed / unplugged); the snacks in the window go when it's empty.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -23,9 +23,7 @@ function bake(parts) {
 /** Local frame: +z faces the street, the back against the wall, feet at y 0. ~0.95 × 1.85 × 0.75 m. */
 function cabinetGeo() {
     const F = 0.376, P = [
-        { w: 0.95, h: 1.62, d: 0.75, x: 0, y: 0.89, z: 0, color: "#D32F2F" },             // the cabinet
         { w: 0.99, h: 0.08, d: 0.79, x: 0, y: 0.04, z: 0, color: "#37474F" },             // the plinth
-        { w: 0.97, h: 0.06, d: 0.77, x: 0, y: 1.73, z: 0, color: "#B71C1C" },             // the lid
         { w: 0.62, h: 1.12, d: 0.02, x: -0.1, y: 1.05, z: F, color: "#152330" },          // the window (dark glass)
         { w: 0.66, h: 0.04, d: 0.03, x: -0.1, y: 1.62, z: F + 0.005, color: "#ECEFF1" },  // its frame
         { w: 0.66, h: 0.04, d: 0.03, x: -0.1, y: 0.48, z: F + 0.005, color: "#ECEFF1" },
@@ -40,6 +38,11 @@ function cabinetGeo() {
     ];
     return bake(P);
 }
+/** The painted shell (white: each machine's own colour is its instance colour — hers red, Shloimy's blue). */
+const shellGeo = () => bake([
+    { w: 0.95, h: 1.62, d: 0.75, x: 0, y: 0.89, z: 0, color: "#FFFFFF" },
+    { w: 0.97, h: 0.06, d: 0.77, x: 0, y: 1.73, z: 0, color: "#D9D9D9" },
+]);
 const SNACK = ["#FFB300", "#43A047", "#1E88E5", "#F4511E", "#8E24AA", "#FDD835", "#00ACC1", "#E53935"];
 function snacksGeo() {
     const P = [];
@@ -53,10 +56,11 @@ const headGeo = () => new THREE.BoxGeometry(0.93, 0.2, 0.03).translate(0, 1.6, 0
 /** A town's set of machines: { group, set(list), dispose() } — list = [{ x, z, rot, tint, state: ok|low|out, snacks: bool }]. */
 export function makeMachines(max = 24) {
     const group = new THREE.Group(); group.name = "RouteMachines";
-    const body = new THREE.InstancedMesh(cabinetGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), max);
+    const body = new THREE.InstancedMesh(shellGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), max);
+    const trim = new THREE.InstancedMesh(cabinetGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), max);
     const snacks = new THREE.InstancedMesh(snacksGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), max);
     const head = new THREE.InstancedMesh(headGeo(), new THREE.MeshBasicMaterial({ color: "#ffffff" }), max);
-    for (const m of [body, snacks, head]) { m.count = 0; m.frustumCulled = false; m.castShadow = m === body; group.add(m); }
+    for (const m of [body, trim, snacks, head]) { m.count = 0; m.frustumCulled = false; m.castShadow = m === body; group.add(m); }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(0.0001, 0.0001, 0.0001), C = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
     const STATE = { ok: "#76FF03", low: "#FFC400", out: "#FF1744" };
     function set(list) {
@@ -65,16 +69,16 @@ export function makeMachines(max = 24) {
             const it = list[i];
             Q.setFromAxisAngle(Y, it.rot || 0); V.set(it.x, 0, it.z);
             M.compose(V, Q, S1);
-            body.setMatrixAt(i, M); head.setMatrixAt(i, M);
+            body.setMatrixAt(i, M); trim.setMatrixAt(i, M); head.setMatrixAt(i, M);
             snacks.setMatrixAt(i, it.snacks === false ? M.clone().compose(V, Q, S0) : M);
             body.setColorAt(i, C.set(it.tint || "#ffffff"));
             head.setColorAt(i, C.set(STATE[it.state] || STATE.ok));
         }
-        for (const m of [body, snacks, head]) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+        for (const m of [body, trim, snacks, head]) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     }
     function dispose() {
         if (group.parent) group.parent.remove(group);
-        for (const m of [body, snacks, head]) { m.geometry.dispose(); m.material.dispose(); m.dispose && m.dispose(); }
+        for (const m of [body, trim, snacks, head]) { m.geometry.dispose(); m.material.dispose(); m.dispose && m.dispose(); }
     }
-    return { group, set, dispose, meshes: { body, snacks, head } };
+    return { group, set, dispose, meshes: { body, trim, snacks, head } };
 }

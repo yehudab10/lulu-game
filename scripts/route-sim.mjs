@@ -4,8 +4,8 @@
 // refill) → the next town. The machines sell on the clock by the hour (features/route/rules.js › settle, the game's own code).
 // Prints coins per played hour, per minute of her rounds, and per coin of capital; and a NEGLECTED route (filled once, never
 // visited) — it may only ever pay what its first stock sells for (golden rule 5: nothing pays without her stock + her rounds).
-import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM } from "../3d/js/features/route/data.js";
-import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged } from "../3d/js/features/route/rules.js";
+import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY } from "../3d/js/features/route/data.js";
+import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay } from "../3d/js/features/route/rules.js";
 
 const T0 = Date.UTC(2026, 11, 20, 6, 0, 0);            // a Sunday morning
 const env = { hourAt: ms => ((((ms - T0) / HOUR_MS) + 7.3) % 24 + 24) % 24, holyAt: ms => holyGuess(ms) };
@@ -24,14 +24,18 @@ const SLOTS = [];
 for (const [town, T] of Object.entries(MAP)) for (const id of T.spots) SLOTS.push({ town, id, far: T.far, v: worth(id) - T.far * 3 });
 SLOTS.sort((a, b) => b.v - a.v);
 
-function run(N, R, { neglect = false, kind = "dented" } = {}) {
+function run(N, R, { neglect = false, kind = "dented", buyout = false } = {}) {
     // the best N spots (past every spot: a second machine in the best ones — it splits them)
     const place = [];
     for (let i = 0; i < N; i++) place.push(SLOTS[i % SLOTS.length]);
-    const ms = place.map((p, i) => { const m = machine(`m${i}`, kind, `${p.town}:${p.id}`, T0); m.rent = rentOf(p.id); return { m, p }; });
+    const ms = place.map((p, i) => { const m = machine(`m${i}`, kind, `${p.town}:${p.id}`, T0); m.rent = rentOf(p.id); if (SHLOIMY.spots.includes(p.id)) m.rival = "undercut"; return { m, p }; });
     const share = m => 1 / ms.filter(o => o.m.spot === m.spot).length;
-    let wallet = 0, minutes = 0, tolls = 0;
-    const capital = N * MACHINES[kind].price;
+    let wallet = 0, minutes = 0, tolls = 0, capital = N * MACHINES[kind].price;
+    // 😤 buying Big Shloimy out of his spots (once each): more capital, the lobby to herself
+    if (buyout) for (const key of new Set(ms.filter(o => o.m.rival).map(o => o.m.spot))) {
+        const n = Math.round(worthDay(key.split(":")[1], SHLOIMY.price) * 7 * SHLOIMY.buyWeeks / 10) * 10;
+        wallet -= n; capital += n; for (const o of ms) if (o.m.spot === key) o.m.rival = null;
+    }
     // the first fill
     let car = 0;
     const fill = () => {
@@ -71,7 +75,7 @@ function run(N, R, { neglect = false, kind = "dented" } = {}) {
     // what's still in the machines is hers but not coins: count it at cost (no free lunch either way)
     const left = (ms.reduce((s, o) => s + o.m.stock, 0) + car) * COST;
     const net = wallet + left;
-    return { N, R, neglect, net: Math.round(net), perHour: Math.round(net / PLAYED_H), workMin: Math.round(minutes), perWorkMin: +(net / Math.max(1, minutes)).toFixed(1),
+    return { N, R, neglect, buyout, net: Math.round(net), perHour: Math.round(net / PLAYED_H), workMin: Math.round(minutes), perWorkMin: +(net / Math.max(1, minutes)).toFixed(1),
         perCapital: +(net / capital).toFixed(2), perMachineHour: Math.round(net / PLAYED_H / N), sold, tolls, unplugs,
         rent: ms.map(o => o.m.rent), spots: place.map(p => `${p.town}:${p.id}`) };
 }
@@ -81,7 +85,8 @@ export function simAll() {
     for (const N of [1, 3, 10]) for (const R of SIM.policies) rows.push(run(N, R));
     const best = N => rows.filter(r => r.N === N && r.workMin <= PLAYED_H * 60 * 0.6).sort((a, b) => b.net - a.net)[0];
     const neglect = [1, 3, 10].map(N => run(N, SIM.days, { neglect: true }));
-    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect };
+    const buyout = [3, 10].map(N => run(N, N === 3 ? 1 : 2, { buyout: true }));
+    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, buyout };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -91,6 +96,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log("machines  round every  net     /played h  /machine·h  round-min  /work-min  /capital  sold");
     for (const r of R.rows) console.log(`${String(r.N).padStart(4)}      ${String(r.R).padStart(4)} days  ${String(r.net).padStart(6)}  ${String(r.perHour).padStart(8)}  ${String(r.perMachineHour).padStart(9)}  ${String(r.workMin).padStart(9)}  ${String(r.perWorkMin).padStart(8)}  ${String(r.perCapital).padStart(8)}  ${r.sold}`);
     console.log("best playable (her rounds ≤ 60 % of the hour):", [1, 3, 10].map(N => `${N}: ${R.best[N] ? R.best[N].perHour + "/h every " + R.best[N].R + " d (" + Math.round(R.best[N].workMin / PLAYED_H) + " min/h of rounds)" : "none"}`).join(" · "));
+    for (const r of R.buyout) console.log(`bought Shloimy out (${r.N} machines, every ${r.R} d): net ${r.net} · ${r.perHour}/h · per coin of capital ${r.perCapital}`);
     console.log("neglected (filled once, never visited, collected on day 30):");
     for (const r of R.neglect) console.log(`${String(r.N).padStart(4)}  net ${r.net}  (sold ${r.sold})`);
     console.log("spots (best 10):", R.best[10].spots.join(", "));

@@ -52,6 +52,12 @@ module.exports = {
       const H = 75000, a = R.machine("y", "fresh", "x:campus", 0); R.refill(a, 40); const o = R.settle(a, "campus", H * 10, { hourAt: () => 22, holyAt: () => true });
       const j = R.machine("j", "fresh", "x:hospital", 0); R.refill(j, 40); j.jam = true; const oj = R.settle(j, "hospital", H * 10, { hourAt: () => 12, holyAt: () => false });
       return o.sold === 0 && oj.sold === 0; })`));
+    t.check("rules: an untouched full box gets jimmied sooner or later (less at the precinct); Shloimy's gum jams a machine beside him", await t.L(`${RU}.then(R => {
+      const env = { hourAt: () => 3, holyAt: () => false }, D = 75000 * 24; let a = 0, b = 0, gum = 0;
+      for (let i = 0; i < 40; i++) { const m = R.machine("t" + i, "fresh", "x:hospital", 0); m.box = 200; R.settle(m, "hospital", D * 20, env); if (m.box < 200) a++;
+        const p = R.machine("t" + i, "fresh", "x:precinct", 0); p.box = 200; R.settle(p, "precinct", D * 20, env); if (p.box < 200) b++;
+        const r = R.machine("g" + i, "fresh", "x:hospital", 0); r.rival = "undercut"; R.settle(r, "hospital", D * 20, env); if (r.jam) gum++; }
+      return a > 30 && b < a && gum > 10; })`));
     t.check("rules: the cut comes off the top, flat rent from the box; the landlord raises it after a busy week (not before)", await t.L(`${RU}.then(R => {
       const m = R.machine("r", "fresh", "x:hospital", 0); m.rent = R.rentOf("hospital"); m.box = 100; const c = R.collect(m);
       const f = R.machine("f", "fresh", "x:cityhall", 0); f.rent = R.rentOf("cityhall"); f.box = 50; f.owed = 30; const cf = R.collect(f);
@@ -89,7 +95,8 @@ module.exports = {
     await click(/Not now/); await t.frames(20);
 
     // ── the hospital's doors: Mr. Dreyfus ──
-    const hs = await g(`(() => { const s = ctx.town.spot("hospital"); return s && { x: s.x, z: s.z, nx: s.nx, nz: s.nz, q: ${D}.slotPos(s, 0) }; })()`);
+    const hs = await g(`(() => { const s = ctx.town.spot("hospital"); return s && { x: s.x, z: s.z, nx: s.nx, nz: s.nz, q: ${D}.slotPos(s, 1), q0: ${D}.slotPos(s, 0) }; })()`);
+    t.check("😤 Big Shloimy's machine already stands at Midwood's hospital (his route)", await g(`${D}.rivalAt("midwood:hospital")`));
     t.check("🏥 Midwood's hospital has its doors", !!hs);
     if (!hs) return;
     await put(hs.q.x + hs.nx * 1.0, hs.q.z + hs.nz * 1.0, Math.atan2(-hs.nx, -hs.nz));
@@ -98,7 +105,9 @@ module.exports = {
     g(`(${D}.askSpot("hospital"), true)`);
     await click(/Shake on it/); await advance();
     t.check("Mr. Dreyfus said yes: her machine stands by the hospital (rent: 20 % of the till)", await g(`ctx.route.S.machines.length === 1 && ctx.route.S.machines[0].spot === "midwood:hospital" && ctx.route.S.machines[0].rent.cut === 0.2 && ctx.route.S.loose.length === 0`));
-    t.check("drawn: instanced (the machine + Mottel's dented one), 3 draws", await g(`${D}.W.set.meshes.body.count === 2 && ${D}.W.set.group.children.length === 3`));
+    const rivals = await g(`Object.keys(${D}.W.spots).filter(id => ${D}.rivalAt("midwood:" + id)).length`);
+    t.check(`drawn: instanced (hers + Mottel's + Shloimy's ${rivals}), 4 draws`, await g(`${D}.W.set.meshes.body.count === 2 + ${rivals} && ${D}.W.set.group.children.length === 4`));
+    t.check("beside Shloimy she's undercut (her machine knows its rival)", await g(`ctx.route.S.machines[0].rival === "undercut"`));
     await t.frames(6);
     t.check(`✋ at her machine: "${await label()}"`, /MY MACHINE/.test(await label()));
     g(`(ctx.route.debug.talkMachine(ctx.route.S.machines[0]), true)`);
@@ -110,8 +119,16 @@ module.exports = {
     await t.shot("machine");
     await put(hs.q.x + hs.nx * 1.0, hs.q.z + hs.nz * 1.0, Math.atan2(-hs.nx, -hs.nz)); await t.frames(6);
 
+    // ── 😤 buy Big Shloimy out of the hospital ──
+    await put(hs.q0.x + hs.nx * 1.0, hs.q0.z + hs.nz * 1.0, Math.atan2(-hs.nx, -hs.nz)); await t.frames(6);
+    t.check(`✋ at Shloimy's machine: "${await label()}"`, /SHLOIMY/.test(await label()));
+    const bo = await g(`${D}.buyout("midwood:hospital")`), c2 = await coins();
+    g(`(${D}.talkShloimy("midwood:hospital"), true)`);
+    await click(/Buy him out/); await click(/Pay him/); await advance();
+    t.check(`bought him out: −${bo} (${c2} → ${await coins()}); his machine is gone, hers has the lobby`, await coins() === c2 - bo && bo > 0 && await g(`!${D}.rivalAt("midwood:hospital") && !ctx.route.S.machines[0].rival && ${D}.W.set.meshes.body.count === 1 + ${rivals}`));
+
     // ── hours pass on the shared clock (she's anywhere): it sells, worked out when she comes back ──
-    await g(`(${D}.ENV.force = { hour: 13, holy: false }, ctx.route.S.machines[0].at -= 75000 * 5, ctx.route.settleAll(), true)`);
+    await g(`(${D}.ENV.force = { hour: 13, holy: false }, ctx.route.S.machines[0].jam = false, ctx.route.S.machines[0].at -= 75000 * 5, ctx.route.settleAll(), true)`);
     const m = await g(`(() => { const m = ctx.route.S.machines[0]; return { sold: m.sold, box: m.box, stock: m.stock }; })()`);
     t.check(`five game hours at lunchtime: it sold ${m.sold} (box ${m.box}, ${m.stock} left)`, m.sold > 3 && m.box === m.sold * 4 && m.stock <= 36 - m.sold);
     const c1 = await coins();

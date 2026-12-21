@@ -1,7 +1,7 @@
 // features/route/rules.js — 🥤 the route's arithmetic, PURE (no page, no ctx): the game (index.js) and the Node sim
 // (scripts/route-sim.mjs) both run THIS. A machine sells on the shared world clock, by the hour and the weekday, only what is
 // in it; `settle` walks the game hours from the last time it was looked at to now — nothing ticks in the background.
-import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW } from "./data.js";
+import { HOUR_MS, MACHINES, STOCK, PRICE, SPOTS, JAM, OWE, REVIEW, THEFT, SHLOIMY } from "./data.js";
 
 /** A small seeded hash → 0..1 (the same machine, the same sale → the same jam: friends' screens and reloads agree). */
 export function h01(s) {
@@ -21,6 +21,12 @@ export function traffic(spot, hour, holy) {
     for (const [a, b, k] of S.hours) if (hour >= a && hour < b) { m = k; break; }
     return S.peak * m * (holy ? S.holy : 1);
 }
+/** What a spot is worth a game day to a full machine at `price` (its people × the margin) — Shloimy's price to leave a spot. */
+export function worthDay(spotId, price = PRICE.start) {
+    let n = 0;
+    for (let h = 0; h < 24; h++) n += traffic(spotId, h + 0.5, false) * demand(price);
+    return n * (price - STOCK.caseCost / STOCK.case);
+}
 /** A fresh machine record (hers, in the save). */
 export function machine(id, kind, spotKey, at) {
     const M = MACHINES[kind] || MACHINES.dented;
@@ -36,15 +42,29 @@ export const rentOf = spotId => Object.assign({}, (SPOTS[spotId] || {}).rent || 
  * Bounded: it stops early once the machine is empty / jammed (only flat rent keeps adding, a day at a time).
  */
 export function settle(m, spotId, to, env, share = 1) {
-    const out = { sold: 0, gross: 0, stale: 0, jammed: false };
+    const out = { sold: 0, gross: 0, stale: 0, jammed: false, robbed: 0, gum: false };
     if (!m || !m.spot || !(to > m.at)) { if (m && !(m.at > 0)) m.at = to; return out; }
     const S = SPOTS[spotId], M = MACHINES[m.kind] || MACHINES.dented, rent = m.rent || {};
     let t = m.at;
     const flatDay = rent.flat || 0;
     // flat rent is owed for every game day it stands, selling or not
     if (flatDay) m.owed += flatDay * (to - m.at) / (HOUR_MS * 24);
+    const DAY = HOUR_MS * 24;
+    // 🦹 / 😤 each game day she was away rolls once (a pure hash of the machine + the day: the same on every reload) — with
+    // the box as it stood when that day began
+    const rolls = (t0, t1) => {
+        for (let k = Math.floor(t0 / DAY) + 1, kEnd = Math.floor(t1 / DAY), n = 0; k <= kEnd && n < 400; k++, n++) {
+            if (m.box > 0 && !env.noTheft) {
+                const p = (THEFT.perDay + THEFT.per100 * m.box / 100) * (THEFT.spot[spotId] != null ? THEFT.spot[spotId] : 1);
+                if (h01(`${m.id}:theft:${k}`) < p) { const c = Math.round(m.box * THEFT.share); m.box -= c; out.robbed += c; }
+            }
+            if (m.rival && !m.jam && h01(`${m.id}:gum:${k}`) < Math.min(SHLOIMY.gum.max, SHLOIMY.gum.perDay * (1 + (m.rivalDays || 0) / 7))) { m.jam = true; out.gum = true; }
+            if (m.rival) m.rivalDays = (m.rivalDays || 0) + 1;
+        }
+    };
     if (S && m.stock > 0) {
-        const d = demand(m.price);
+        // (beside Big Shloimy's machine the lobby's people pick by price: her part = her demand / both machines')
+        const dm = demand(m.price), d = m.rival ? dm * dm / (dm + demand(m.rival === "calm" ? SHLOIMY.price : SHLOIMY.undercut)) : dm;
         let steps = 0;
         while (t < to && m.stock > 0 && steps < 24 * 400) {
             const step = Math.min(HOUR_MS, to - t), mid = t + step / 2;
@@ -58,10 +78,12 @@ export function settle(m, spotId, to, env, share = 1) {
                 m.box += m.price; out.gross += m.price;
                 if (h01(`${m.id}:jam:${m.n}`) < M.jam) { m.jam = true; out.jammed = true; }
             }
+            rolls(t, t + step);
             t += step; steps++;
         }
         if (m.stock <= 0) m.carry = 0;
     }
+    if (t < to) rolls(t, to);
     m.at = to;
     return out;
 }

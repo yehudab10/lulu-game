@@ -81,6 +81,24 @@ export const JAM = { whacks: [0.55, 0.85, 1] };       // the chance each whack f
 /** A landlord unplugs a machine that owes more than this many game days of flat rent ("pay me and it's yours"). */
 export const OWE = { days: 4 };
 
+/** 🦹 Theft (rule 14's running cost): a game day with coins in the box is a chance someone jimmies it — the fuller the box,
+ *  the likelier (a box nobody empties is a sign on the door); the precinct's own hall is rarely tried. The town's thieves
+ *  (ci/thieves) may take this over through ctx.route.thieves (`own: true` → this roll stops). share = what they get away with. */
+export const THEFT = { perDay: 0.015, per100: 0.05, share: 0.8, spot: { precinct: 0.15, mhExchange: 0.6 } };
+/** 😤 Big Shloimy — whose route it was. His machines already stand at these spots (in every town that has them): a lobby she
+ *  shares with him splits its people by price (the cheaper machine gets more). Once she's beside him he undercuts her, and
+ *  as the weeks go he may get "creative" (gum in her coin slot → a jam). She can buy him out of a spot: his price for it is
+ *  what it earns him over `buyWeeks` game weeks. */
+export const SHLOIMY = {
+    name: "Big Shloimy", emoji: "😤", spots: ["hospital", "court", "market", "mhExchange"], price: 4, undercut: 3,
+    gum: { perDay: 0.03, max: 0.12 }, buyWeeks: 2.5, short: "SHLOIMY",
+    hello: ["This is MY lobby. My father's lobby. My father's machine's lobby.", "You again. Every snack you sell is a snack I didn't sell. Think about that."],
+    offer: n => `You want me out? ${n}. Cash. And I keep my dignity. Mostly the dignity.`,
+    deal: "Fine. FINE. The spot's yours. Don't come crying when the surgeons want Bamblers at four in the morning.",
+    poor: "That's not cash. That's an insult with coins in it.",
+    gummed: "Gum. In the coin slot. Pink. Somebody chews Shloimy's brand.",
+    undercut: "He's put a sign on his machine: EVERYTHING 3. In red. Underlined twice.",
+};
 /** The machine man. */
 export const MOTTEL = {
     name: "Mottel Pushkin", emoji: "🧰", short: "MOTTEL",

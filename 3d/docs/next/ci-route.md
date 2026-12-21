@@ -33,6 +33,6 @@ neglected route. Numbers: see the report in AGENTS.md's row / the landing note.
 
 ## Status
 - [x] slice 1 — one machine: buy → a spot → stock → collect (+ price, jams, rent rises, stale stock)
-- [ ] slice 2 — Big Shloimy, theft, rooms' hook
+- [x] slice 2 — Big Shloimy (undercut, gum, buy-out), theft (`ctx.route.thieves`) — NOT done: machines INSIDE other features' rooms (they stand by the doors)
 - [ ] slice 3 — cart + permit + lunch line
 - [ ] slice 4 — the helper
