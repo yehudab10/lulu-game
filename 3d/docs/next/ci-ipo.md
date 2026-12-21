@@ -36,8 +36,9 @@ share, margin, now)` — wired in `mp-worker.js` + `local-relay.js`). The client
 - **Clean margin M** over the last 28 real days = Σ margin − sales to **related parties** (a buyer who holds or held its
   shares) − the part of any ONE buyer above 20 % of the window ("one customer isn't a business" — the auditor).
 - **Age**: the shop's `since` ≥ 28 days — the auditor's line: "Come back when you've got four weeks of books."
-- **Value** `V = MULT × M`, `MULT = 3 + min(2, age days / 180)` (three months of profit for a young shop, up to five for an
-  old one). 1,000 shares. Offering price `p = V / 1000 × d` (d = the roadshow's demand, §3).
+- **Value** `V = MULT × M`, `MULT = 8 + min(4, age days / 90)` (eight months of profit for a young shop, up to a year for
+  an old one). 1,000 shares. Offering price `p = V / 1000 × d` (d = the roadshow's demand, §3). (Retuned by the sim from
+  3–5: at three months a holder's dividend yield was ~300 % a year.)
 
 ## 3. THE ROAD (rule 14: people and paper, never a menu gate) — all played, said by people
 
@@ -88,8 +89,8 @@ relay, added on the phone — the shop till's pattern).
 | filing fee 80, audit 100 (friendly 300), lawyer 150 | her phone → nobody (sinks) | paid before the relay lists |
 | **listing proceeds** `f × 1000 × p` | the NPC funds (the house) → ESCROW on the relay | the funds BUY the float |
 | underwriter 7 % + Restitution Fund 1 % of proceeds | escrow → nobody / → the Fund | |
-| escrow release | escrow → her due, **1/12 a real week over 12 weeks** | each only while the shop is open + no case |
-| **dividends** | every REAL sale at her shop: `f_float × margin` is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
+| escrow release | escrow → her due: **a quarter at the bell**, the rest over `11 × MULT × d × cook` real weeks, each week scaled by the shop's real margin now ÷ at listing (≤ 1) | only while the shop is open + no case; closing the doors with weeks left = a BREACH: the bell money becomes a debt + a ban |
+| **dividends** | every REAL sale at her shop: `0.25 × f_float × margin` (fractions carried) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
 | a trade (buy / sell her shares) | buyer's phone → the house (the float) / the house → seller's phone | stage 1's fee (1 %, min 1) + spread (0.75 %) + depth; counterparty = the float, never another player's wallet |
 | her own stake after the lock-up | the house buys at the bid, depth applies | the Commission reads her tape (§6) |
 | extra dividend (an honest move) | her till → holders' dues / the house | checked against the till on the relay |
@@ -97,11 +98,11 @@ relay, added on the phone — the shop till's pattern).
 | delisting (shop gone / seized / she buys out) | the house buys every real holder out at the last price | |
 
 **Why none of it is a faucet (golden rule 5 › the market lines, as amended):**
-1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` and takes back `f × M` every 28
-   days for as long as the shop sells. Released over 12 weeks: by any week w she has received `w × 0.2325 × f × M × d`
-   (after the 7 %) and paid `w × 0.25 × f × M` — for d ≤ 1.07 a walk-away is NEGATIVE at every week; hype (d 1.2) is a few
-   coins positive only until the first missed week cuts the price, and the 330 fixed fees sit on top. The sim proves the
-   mean of a walk-away cycle (build a shop, four weeks of real sales, list, walk) is below just running the shop.
+1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` (less 8 %) and takes back
+   `0.25 × f × M` every 28 days in dividends for as long as the shop sells. A quarter is paid at the bell; the rest streams
+   over `11 × MULT × d × cook` weeks — `0.75 × 0.92 × MULT ÷ (0.25 ÷ 4) ≈ 11 × MULT`, i.e. never faster than the dividends
+   repay the funds, and scaled down when the shop earns less than it did. Walking away with weeks left is a breach: the bell
+   money becomes a debt (cut from any later sale) + a year's ban. So a walk-away is the fees, never a profit (sim below).
 2. **Dividends come out of the shop's real profit**, which is already the relay's capped, net-sink economy (buyers lose
    ≥ 2.4 coins for each coin of margin). No dividend without a real sale by a real player.
 3. **Trades have a counterparty and a spread**: the float. The shared tape is fair (stage 1's proof); the fee + spread +
@@ -184,3 +185,19 @@ caught fraud with three real holders made whole.
 ## 11. Log
 
 - 2026-12-21 — plan written.
+- 2026-12-21 — **landing 2: the relay v2 + the rules + the sim (all OFF).** `features/ipo/{data,rules}.js` (pure);
+  `server/stocks.mjs` v2 (audit, list, order with the shared flow + replay ids, move, collect, delist, report, lazy settle,
+  the Commission, restitution, breach); `shops.mjs` gains ONE additive `opts.onSale` (checked in `test-shops.mjs`);
+  `stockShopLinks` shared by `mp-worker.js` + `local-relay.js` (`STOCKS=1`, `POST /stocks/_since`). `node server/test-stocks.mjs`
+  green (every endpoint + a client claiming sales (no such door), a related-party buyer, the one-buyer rule, a replay, a
+  flood, an alt's wash trades, a caught fraud with three real holders made whole, a breach, an account deleted).
+  **The sim (`iporules`, 24 owners a line, a year each, on the relay's own code):** not listing vs listed honestly — good
+  shop 47,696 vs cash 47,031 + stake 29,182 (**+28,517**), average 19,955 vs 20,273 + 7,865 (+8,183), bad 8,003 vs 8,239 +
+  609 (+844); holders a year: good +1,030 (best +2,545), average +141, bad −200 (a market, not a slot machine). **Walking
+  away** at week 2 / 6 / 12 (honest or hyped): −358 / −367 / −380 — always the fees, never ahead (best −344). **Fraud**
+  (cooked ×1.6 + nephew + rumour + pumps + hiding + dumping): −8,724 vs honesty, caught 24/24; **one rumour then selling
+  200 of hers into it**: −3,796 vs selling honestly, caught 14/24, best +65, worst −10,826 — a gamble. **No real holder
+  short** after any caught case (0 of 72 + 0 of 42). **Alt loop** (goods every day + weekly wash trades): the ring ends
+  −6,071 vs her alone (best −5,867). Retuned on the way: the multiple 3–5 → 8–12 months (holders' yield was ~300 %), a
+  dividend payout of a quarter, the escrow stream tied to the dividends + a breach debt (an old shop could list, collect
+  and walk), fractions carried on the dividend (per-sale rounding paid the funds nothing).
