@@ -133,9 +133,13 @@ module.exports = {
       if (!await enter(other.key)) return;
       await calm();
       await act("safe_peek");
-      await act("safe_peek");
+      await act("safe_peek", false);         // (the dial card opens and waits for her — no wall since ci/limits)
+      await t.until(dialUp, "the dial", 5000);
       // (ci/limits: no day wall — the fifth safe of a real day opens like any; the town has noticed, so it holds less)
       t.check("a fifth safe in one real day: no wall — the dial comes up (the town notices instead: a thinner take)", !(await g(`${X}.SF.log.slice(-1)[0].ev === "capped"`)) && await g(dialUp));
+      // (close the dial card again — the step goes on with the code set by hand)
+      await t.L(`(() => { const b = [...document.querySelectorAll("#screenCard .menu button")].find(b => /Leave it/.test(b.textContent)); if (b) b.click(); return true; })()`);
+      await t.until(`!(${dialUp})`, "the dial closes", 5000);
       // crack it anyway (the cap lifted for the test) and get reported → SAFE-CRACKING goes to court with BURGLARY
       await g(`(${X}.SF.force.noCap = true, true)`);
       const code = await g(`${X}.codeOf(ctx.homes.debug.byId(${JSON.stringify(other.key)})).code`);

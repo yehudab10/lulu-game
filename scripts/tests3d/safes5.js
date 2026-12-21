@@ -114,10 +114,11 @@ module.exports = {
       await calm(); await t.frames(10);
       if (await find()) {
         await pan();
-        await g(`(${X}.dayCount(), ${X}.S.day.n = 99, true)`);
+        await g(`(${X}.dayCount(), ${X}.S.day.n = 99, ${C}.V.spotted = false, ${C}.V.res.forEach(r => { r.stun = 60; }), window.__nc3 = ctx.homes.debug.force.noCatch, ctx.homes.debug.force.noCatch = true, true)`);   // (nobody to come and see: this step is about the take)
         const ok = await t.L(`(async () => { const c = __lulu3d.ctx.homes.debug.VISIT.cur; return __lulu3d.ctx.homes.debug.safes.bash(c.rt, c.V.safe); })()`);
         // (ci/limits: no wall — past the town's patience it still opens, but the families moved their cash: a thin take)
-        const st3 = await g(`({ open: ${C}.V.safe.open, cash: ${C}.V.safe.cash, thin: ${C}.V.safe.thin, full: ${X}.cashOf(${C}.V.safe.home) })`);
+        const st3 = await g(`({ ok: ${JSON.stringify(ok)}, open: ${C}.V.safe.open, cash: ${C}.V.safe.cash, thin: ${C}.V.safe.thin, full: ${X}.cashOf(${C}.V.safe.home), spotted: !!${C}.V.spotted, log: ${X}.SF.log.slice(-3) })`);
+        await g(`(ctx.homes.debug.force.noCatch = window.__nc3, true)`);
         t.check("the 100th safe of a day → it still opens (no \"tomorrow\"), but the take is thin (the town noticed)", ok === true && st3.open && st3.thin && st3.cash < st3.full, JSON.stringify(st3));
       }
       await leave(); await t.frames(10);
