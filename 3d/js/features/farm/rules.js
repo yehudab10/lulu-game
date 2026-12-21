@@ -25,7 +25,7 @@ export function mend(S) {
     S.v = 1; S.list = list;
     S.basket = int(S.basket, 0, PEN.basket, 0);
     S.laid = int(S.laid, -1, 1e7, -1);
-    S.sold = { d: int(S.sold && S.sold.d, -1, 1e7, -1), c: int(S.sold && S.sold.c, 0, PEN.dayCap, 0) };
+    S.sold = { d: int(S.sold && S.sold.d, -1, 1e7, -1), c: int(S.sold && S.sold.c, 0, PEN.dayCap + PEN.basket * PEN.halfPrice, 0) };
     S.tot = { eggs: int(S.tot && S.tot.eggs, 0, 1e9, 0), coins: int(S.tot && S.tot.coins, 0, 1e9, 0) };
     S.cat = !!S.cat; S.seen = int(S.seen, -1, 1e7, -1); S.visits = int(S.visits, 0, 1e9, 0);
     return S;
@@ -78,20 +78,22 @@ export function collect(S, today, rest = () => false) {
 }
 /** Coins the stand has paid her today. */
 export const soldToday = (S, today) => (S.sold.d === today ? S.sold.c : 0);
-/** What the stand would give for the basket now: { eggs, coins, left: today's cap still open, why? } */
+/** What the stand would give for the basket now: { eggs, coins, half, left: today's full-price room, why? } — up to
+ *  PEN.dayCap a day at the full price; past it Feivel takes the rest at PEN.halfPrice (the block's fridges are full —
+ *  golden rule 14 › No hard limits, ci/limits). The eggs themselves only come from her hens: that is the real limit. */
 export function quote(S, today, rest = () => false) {
-    if (rest(today)) return { eggs: 0, coins: 0, left: 0, why: "rest" };
+    if (rest(today)) return { eggs: 0, coins: 0, half: 0, left: 0, why: "rest" };
     const left = Math.max(0, PEN.dayCap - soldToday(S, today));
-    const eggs = Math.min(S.basket, Math.floor(left / PEN.eggPrice));
-    return { eggs, coins: eggs * PEN.eggPrice, left, why: !S.basket ? "empty" : !eggs ? "cap" : "" };
+    const full = Math.min(S.basket, Math.floor(left / PEN.eggPrice)), half = PEN.halfPrice > 0 ? S.basket - full : 0, eggs = full + half;
+    return { eggs, coins: full * PEN.eggPrice + half * PEN.halfPrice, half, left, why: !S.basket ? "empty" : !eggs ? "cap" : "" };
 }
-/** Sell the basket at the stand. → { eggs, coins } — the caller pays `coins`. Never more than PEN.dayCap in one day. */
+/** Sell the basket at the stand. → { eggs, coins, half } — the caller pays `coins`. A day pays ≤ dayCap + a basket at halfPrice. */
 export function sell(S, today, rest = () => false) {
     const q = quote(S, today, rest);
-    if (!q.eggs) return { eggs: 0, coins: 0, why: q.why };
+    if (!q.eggs) return { eggs: 0, coins: 0, half: 0, why: q.why };
     if (S.sold.d !== today) S.sold = { d: today, c: 0 };
     S.sold.c += q.coins; S.basket -= q.eggs; S.tot.coins += q.coins;
-    return { eggs: q.eggs, coins: q.coins, why: "" };
+    return { eggs: q.eggs, coins: q.coins, half: q.half, why: "" };
 }
 /** She came by: → days since the last visit (0 = already today, -1 = the first time ever). */
 export function visit(S, today) {

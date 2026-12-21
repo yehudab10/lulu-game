@@ -54,6 +54,7 @@ export const SHOP = {
     sold: ["{n} eggs, {c} coins. Fair's fair.", "{n} eggs. {c} coins. Tell the hens I said thank you. Don't tell Dotty, she'll want a raise."],
     cap: "That's all the eggs I can move today. Keep the rest in the basket, they'll keep till tomorrow.",
     capPart: "I'll take {n} today — {c} coins. The rest tomorrow, I've only got so many customers and half of them are Feivel.",
+    half: "{n} eggs, {c} coins. The last ones at two — Feivel takes those, his fridge is already full. Don't ask.",
     empty: "Your basket's empty. The nests are in your pen, behind the barn. I'm a farmer, not a magician.",
     rest: "Not today. Today nobody buys, nobody sells, the hens sit. Come after.",
     poor: "That's {c} coins and you've got lint. Come back, the animals aren't going anywhere. Well. The goats might.",
