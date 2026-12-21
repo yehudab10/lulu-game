@@ -22,7 +22,7 @@ import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMI
     BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING } from "./data.js";
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
-import { bindRoom, enterShop, ROOM } from "./room.js";
+import { bindRoom, enterShop, ROOM, ROOM_HOOKS } from "./room.js";
 import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
 import * as LOOK from "./look.js";
 import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
@@ -597,6 +597,8 @@ ctx.playershops = {
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
     kinds: KINDS,
+    /** (additive, ci/ipo) more business in her shop's room: fn(rt, { owner, id, at }) at the end of each build. */
+    addRoomHook: fn => { if (typeof fn === "function") ROOM_HOOKS.push(fn); },
     /** 📦 a stock run at another counter (features/market's back room): the depot's boxes + prices (depot.js › stockRun) */
     stockRun: opts => stockRun(opts),
     /** 📋 shops2 stage 3: orders from the world (orders.js) */

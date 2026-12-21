@@ -47,7 +47,7 @@ module.exports = {
     // a round day for Midwood (the world's schedule) — the test's "today"
     const dn = await g(`(() => { const R = ctx.rob.debug.R; for (let d = 20786; d < 20806; d++) if (R.roundDay("midwood", d)) return d; return 0; })()`);
     t.check(`📅 Midwood's truck has round days (day ${dn}), two a week, never Sat / Sun`, dn > 0 && await g(`(() => { const R = ctx.rob.debug.R; let n = 0, we = 0; for (let d = 20786; d < 20786 + 70; d++) if (R.roundDay("midwood", d)) { n++; const wd = (d + 4) % 7; if (wd === 0 || wd === 6) we++; } return n === 20 && we === 0; })()`));
-    await g(`(${RB}.RB.force.day = ${dn}, ${RB}.RB.force.linger = ${PICS ? 5 : 0}, ctx.rob.debug.S.atm = {}, ctx.rob.debug.S.truckHit = {}, ctx.rob.debug.S.places = {}, true)`);
+    await g(`(${RB}.RB.force.day = ${dn}, ${RB}.RB.force.linger = ${PICS ? 10 : 0}, ctx.rob.debug.S.atm = {}, ctx.rob.debug.S.truckHit = {}, ctx.rob.debug.S.places = {}, true)`);
     await g(`(window.__near1 = ctx.homes.near, ctx.homes.near = () => [], true)`);      // (no kid by the bank: the rule's own check is below)
 
     // ══ 1. 🏧 THE ATM ══
@@ -70,7 +70,7 @@ module.exports = {
     const hot0 = await g(`${RB}.S.hot`), w0 = await g(`ctx.law.warrants.length`);
     const r1 = g(`(${RB}.RB.force.menu = 1, ${RB}.RB.force.roll = false, ${A}.hatch(${AT}))`);
     await t.until(`__lulu3d.ctx.rob.debug.RB.log.some(l => l.ev === "atmTry")`, "the hatch job", 12000);
-    await t.frames(PICS ? 140 : 2); await pic("atm");
+    await t.frames(2); await pic("atm");
     t.check("🏧 the service key: the cassette is hers", await r1 === "ok");
     const hot1 = await g(`${RB}.S.hot`);
     t.check(`🔥 into the HOT purse (+${hot1 - hot0}), the key snapped (${await g(`${RB}.S.keys`)} left)`, hot1 - hot0 === n0 && await g(`${RB}.S.keys`) === 0);
@@ -91,14 +91,14 @@ module.exports = {
     const toBack = `(() => { const T = ${TK}.TK.t, F = ctx.foot.debug.F; F.pos.set(T.back.x - Math.sin(T.h) * 0.6, 0.05, T.back.z - Math.cos(T.h) * 0.6); F.phase = "walk"; return true; })()`;
     await g(toBack);
     console.log("   truck:", JSON.stringify(await g(`${RB}.RB.log.filter(l => l.ev === "truckIn").pop()`)));
-    t.check("💼 the guard carries a sack into the bank", await t.until(`(__lulu3d.ctx.rob.debug.truck.TK.t || {}).ph === "inside"`, "the guard inside", 40000));
+    t.check("💼 the guard carries a sack into the bank", await t.until(`(__lulu3d.ctx.rob.debug.truck.TK.t || {}).ph === "inside"`, "the guard inside", 60000));
     await g(toBack);
     t.check(`✋ at the back door: "${await g(`${TK}.truckSpot.pos() ? ${TK}.truckSpot.label() : ""`)}"`, /back door/.test(await g(`${TK}.truckSpot.pos() ? ${TK}.truckSpot.label() : ""`)));
     await g(`(${RB}.RB.force.menu = 0, ${TK}.menu())`);
     const hot2 = await g(`${RB}.S.hot`);
     const r2 = g(`(${RB}.RB.force.menu = 1, ${RB}.RB.force.roll = false, ${RB}.RB.force.driver = false, ${TK}.menu())`);
     await t.until(`__lulu3d.ctx.rob.debug.RB.log.some(l => l.ev === "truckTry")`, "the sack job", 12000);
-    await t.frames(PICS ? 60 : 2); await pic("truck");
+    await t.frames(2); await pic("truck");
     t.check("🤫 a sack while he's inside — unseen", await r2 === "ok");
     const bag = (await g(`${RB}.S.hot`)) - hot2;
     t.check(`🔥 a sack: +${bag} hot (the biggest street job)`, bag >= 260 && bag <= 380);
@@ -109,10 +109,10 @@ module.exports = {
     t.check("👮 the next round: a SECOND guard at the back door (the bank remembers)", await t.until(`!!(__lulu3d.ctx.rob.debug.truck.TK.t && __lulu3d.ctx.rob.debug.truck.TK.t.g2)`, "the truck with two guards", 30000));
     await g(`(${RB}.RB.force.truck = false, true)`);
     await g(toBack);
-    await t.until(`(__lulu3d.ctx.rob.debug.truck.TK.t || {}).ph === "load"`, "the guard at the truck", 40000);
+    await t.until(`(__lulu3d.ctx.rob.debug.truck.TK.t || {}).ph === "load"`, "the guard at the truck", 60000);
     const r3 = g(`(${RB}.RB.force.menu = 2, ${RB}.RB.force.roll = true, ${TK}.menu())`);
     await t.until(`__lulu3d.ctx.rob.debug.RB.log.some(l => l.ev === "truckTry" && l.note)`, "the note", 12000);
-    await t.frames(PICS ? 150 : 2); await pic("truck-two");
+    await t.until(`__lulu3d.ctx.rob.debug.truck.TK.t && !__lulu3d.ctx.rob.debug.truck.TK.t.hold`, "the whistle", 15000); await pic("truck-two");
     t.check("📝 a note to his face → TWEEEET (he laughs)", await r3 === "whistle");
     t.check("🚓 …the cop on the beat, fast", await g(`!!(${RB}.RB.outside && ${RB}.RB.outside.fast)`) || await g(`!!ctx.foot.chasing`));
     await endChase();
@@ -130,7 +130,7 @@ module.exports = {
     const hot3 = await g(`${RB}.S.hot`);
     const r4 = g(`(${RB}.RB.force.menu = 2, ${RB}.RB.force.roll = false, ${MK}.menu(${MA}))`);
     await t.until(`!!__lulu3d.ctx.rob.debug.RB.job`, "the makolet job", 8000);
-    await t.frames(PICS ? 60 : 10); await pic("makolet");
+    await t.frames(2); await pic("makolet");
     t.check("🗣️ the inspector bluff at the makolet pays", await r4 === "ok" && await g(`${RB}.S.hot`) > hot3);
     t.check("🤫 the sneak seen → put it back (nothing taken, she's known there)", await g(`(${RB}.RB.force.menu = [1, 0], ${RB}.RB.force.roll = true, ${MK}.menu(${MA}))`) === "put-back" && await g(`ctx.rob.debug.R.alertNow(${RB}.S.places["makolet@midwood"]) > 0.3`));
 

@@ -120,7 +120,7 @@ export function createStocks(q, opts = {}) {
       if (rep < L.Mlast * (1 - IPO.dumpDrop) && (L.sells || []).some((x) => x.at > Tk - IPO.dumpDays * DAY && x.at <= Tk)) { L.heat += IPO.heat.dump; L.dump = 1; L.fraudAt = L.fraudAt || Tk; }
       Object.assign(L, P.results(L, rep));
       L.Mlast = rep; L.Mreal = real; L.wk = k;
-      if (!L.cases) for (const sm of L.streams || []) { const w = P.streamWeek(sm, real); if (w.pay > 0) { due(r.owner, w.pay); L.rel = (L.rel || 0) + w.pay; } sm.left = w.left; }
+      if (!L.cases) for (const sm of L.streams || []) { const w = P.streamWeek(sm, real); if (w.pay > 0) { due(r.owner, w.pay); L.rel = (L.rel || 0) + w.pay; L.got = (L.got || 0) + w.pay; } sm.left = w.left; }
       L.streams = (L.streams || []).filter((sm) => sm.left > 0);
       if (P.quote(L, Tk) < IPO.delistAt * L.ipo) { delist(r, L, Tk, "fell"); return L; }
       dirty = true;
@@ -146,7 +146,8 @@ export function createStocks(q, opts = {}) {
     q("DELETE FROM stock_hold WHERE t = ?", r.t);
     const left = (L.streams || []).reduce((a, sm) => a + sm.left, 0);
     if (left > 0 && (why === "gone" || why === "seized")) {      // she closed the doors while the funds were still paying: a breach
-      kvSet("owe:" + r.owner, kv("owe:" + r.owner) + (L.bellPaid || 0)); kvSet("ban:" + r.owner, T + IPO.ban); L.breach = 1;
+      const debt = Math.max(0, Math.floor((L.got || 0) - (L.back || 0)));   // (all the funds paid her − what her dividends paid them back)
+      kvSet("owe:" + r.owner, kv("owe:" + r.owner) + debt); kvSet("ban:" + r.owner, T + IPO.ban); L.breach = 1;
     }
     L.streams = [];
     L.state = "delisted"; L.why = why; L.out = T; L.last = p;
@@ -173,7 +174,7 @@ export function createStocks(q, opts = {}) {
     const owe = res.owe + tookHome;
     if (owe > 0) kvSet("owe:" + r.owner, kv("owe:" + r.owner) + owe);
     kvSet("ban:" + r.owner, T + IPO.ban);
-    const kinds = [L.cook0 ? "cook" : "", L.pumps ? "pump" : "", L.hidden0 || L.hideSeen ? "hide" : "", L.dump ? "dump" : "", L.wash ? "wash" : "", L.rumour ? "rumour" : ""].filter(Boolean);
+    const kinds = [L.cook0 ? "cook" : "", L.back ? "backdate" : "", L.pumps ? "pump" : "", L.hidden0 || L.hideSeen ? "hide" : "", L.dump ? "dump" : "", L.wash ? "wash" : "", L.rumour ? "rumour" : ""].filter(Boolean);
     q("INSERT INTO stock_case (t, owner, at, s) VALUES (?, ?, ?, ?)", r.t, r.owner, T, JSON.stringify({ kinds, before, after, pool, rest: res.need, fromFund: res.fromFund, fine: res.fine, owe, holders: res.pay.length }));
     L.own = 0; L.cases = (L.cases || 0) + 1; L.heat = 0; L.caseAt = T;
     // holders are whole to what they paid; the house buys them out at the truth's bid → every real holder ends at cost
@@ -201,7 +202,8 @@ export function createStocks(q, opts = {}) {
         }
         // the float's dividend: real holders' parts (above) + the funds' part (the house is repaid) — fractions carried, never lost
         const acc = (L.cacc || 0) + m * IPO.payout * (IPO.shares - L.own) / IPO.shares, c = Math.floor(acc);
-        L.cacc = acc - c; cut += c; save(r.t, L);
+        const fl = IPO.shares - L.own, house = fl > 0 ? Math.max(0, fl - realHeld(r.t)) / fl : 0;
+        L.cacc = acc - c; cut += c; L.back = (L.back || 0) + c * house; save(r.t, L);     // (the funds' part repays what they paid her)
       }
     }
     const owe = kv("owe:" + owner);
@@ -239,7 +241,7 @@ export function createStocks(q, opts = {}) {
       const L = lr ? settle(lr, now) : null;
       const cases = q("SELECT t, owner, at, s FROM stock_case WHERE owner = ? ORDER BY at DESC LIMIT 5", me).map((c) => Object.assign({ t: c.t, at: c.at }, st(c)));
       return ok({ rows: q("SELECT t, n, cost, lost FROM stock_hold WHERE pid = ? AND n > 0", me), due: dueOf(me),
-        listing: lr ? Object.assign({ t: lr.t, kind: lr.kind, ref: lr.ref }, L ? { state: L.state, price: P.quote(L, now), ipo: L.ipo, own: L.own, rel: L.rel, esc: L.esc, left: Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)), wk: L.wk, F: L.F, lock: L.at + IPO.lockup, why: L.why || "" } : {}) : null,
+        listing: lr ? Object.assign({ t: lr.t, kind: lr.kind, ref: lr.ref }, L ? { state: L.state, price: P.quote(L, now), ipo: L.ipo, own: L.own, rel: L.rel, esc: L.esc, left: Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)), wk: L.wk, F: L.F, lock: L.at + IPO.lockup, lockOver: now >= L.at + IPO.lockup, why: L.why || "" } : {}) : null,
         cases, ban: Math.max(0, kv("ban:" + me) - now), owe: kv("owe:" + me) });
     }
     if (method !== "POST" || !WRITES.has(path)) return { status: 404, body: { error: "not found" } };
@@ -278,8 +280,9 @@ export function createStocks(q, opts = {}) {
       if (q("SELECT s FROM stock_list WHERE ref = ?", ref).some((x) => { const L = st(x); return L && L.state !== "delisted"; })) return no("listed");
       const old = row(t);
       if (old) { const L = st(old); if (!L || L.state !== "delisted" || old.owner !== pid) return no("taken"); q("DELETE FROM stock_list WHERE t = ?", t); }
-      const age = Math.floor((now - (b.since || now)) / DAY);
-      if (age < IPO.minAge) return no("young", { age, need: IPO.minAge });
+      const age0 = Math.floor((now - (b.since || now)) / DAY), back = age0 < IPO.minAge && body.friendly === true && body.backdate === true;
+      if (age0 < IPO.minAge && !back) return no("young", { age: age0, need: IPO.minAge });   // (the auditor SAYS it; the nephew can "backdate")
+      const age = back ? IPO.minAge : age0;
       const f = Number(body.f); if (!IPO.sells.includes(f)) return no("f");
       const cook = [0, 1, 2].includes(body.cook) ? body.cook : 0;
       if (cook && body.friendly !== true) return no("cook");          // (only the friendly auditor signs cooked books)
@@ -287,14 +290,14 @@ export function createStocks(q, opts = {}) {
       const bk = books(ref, now);
       if (bk.M <= 0) return no("books", bk);
       const o = P.offering({ M: bk.M, age, f, pitches, cook, rumour: body.rumour === true });
-      const heat = IPO.heat.cook[cook] + (body.friendly === true ? IPO.heat.friendly : 0) + (body.rumour === true ? IPO.heat.rumour : 0) + (ban > now ? IPO.heat.consultant : 0);
+      const heat = IPO.heat.cook[cook] + (body.friendly === true ? IPO.heat.friendly : 0) + (body.rumour === true ? IPO.heat.rumour : 0) + (ban > now ? IPO.heat.consultant : 0) + (back ? IPO.heat.backdate : 0);
       const L = { v: 2, f, own: IPO.shares - Math.round(f * IPO.shares), ipo: o.p, mult: o.mult, d: o.d, cook, cook0: cook, rumour: body.rumour === true ? 1 : 0,
         bar: Math.round(o.Mrep * o.d), Mlast: o.Mrep, Mreal: bk.M, F: Math.round(o.mult * o.Mrep / IPO.shares * 100) / 100, pi: o.d, bx: 1,
         gross: o.gross, esc: o.esc, rel: 0, wk: 0, streams: [], bellPaid: 0, at: now, hday: P.dayOf(now), heat, fraudAt: heat > 0 ? now : 0,
-        pumps: 0, fades: [], sells: [], soldCoins: 0, fa: 0, fat: now, fb: 0, fbt: now, depth: Math.max(IPO.depth, Math.round(IPO.depthFloat * Math.round(f * IPO.shares) * o.p)), state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
+        pumps: 0, fades: [], sells: [], soldCoins: 0, back: back ? 1 : 0, fa: 0, fat: now, fb: 0, fbt: now, depth: Math.max(IPO.depth, Math.round(IPO.depthFloat * Math.round(f * IPO.shares) * o.p)), state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
       kvSet("fund", kv("fund") + o.fund);
       const e = P.escrow(o.esc, o.mult, o.d, IPO.cook[cook], bk.M);           // a quarter at the bell, the rest as the shop pays
-      L.streams.push(e.stream); L.bellPaid = e.now; L.rel = e.now; L.W = e.W; due(pid, e.now);
+      L.streams.push(e.stream); L.bellPaid = e.now; L.rel = e.now; L.got = e.now; L.W = e.W; due(pid, e.now);
       q("INSERT INTO stock_list (t, owner, kind, ref, at, reports, s) VALUES (?, ?, 'shop', ?, ?, '', ?)", t, pid, ref, now, JSON.stringify(L));
       cache = null;
       return ok({ ok: true, t, p: o.p, d: o.d, V: o.V, gross: o.gross, uw: o.uw, fund: o.fund, esc: o.esc, bell: e.now, weeks: e.W, own: L.own, mult: o.mult, M: bk.M, Mrep: o.Mrep });
@@ -339,7 +342,7 @@ export function createStocks(q, opts = {}) {
       let now$ = c.paid;
       if (mineL) {                                                   // her stake → the funds: paid like the offering (Kessler: "they pay you as the shop pays them")
         L.own -= n; L.sells.push({ at: now, n }); L.sells = L.sells.slice(-20);
-        const e = P.escrow(c.paid, L.mult, 1, 1, L.Mreal || 1); L.streams.push(e.stream); now$ = e.now; L.rel = (L.rel || 0) + e.now;
+        const e = P.escrow(c.paid, L.mult, 1, 1, L.Mreal || 1); L.streams.push(e.stream); now$ = e.now; L.rel = (L.rel || 0) + e.now; L.got = (L.got || 0) + e.now;
       }
       else if (side === "buy") q("INSERT INTO stock_hold (pid, t, n, cost, lost) VALUES (?, ?, ?, ?, 0) ON CONFLICT (pid, t) DO UPDATE SET n = excluded.n, cost = excluded.cost", pid, r.t, h.n + n, h.cost + c.paid);
       else {

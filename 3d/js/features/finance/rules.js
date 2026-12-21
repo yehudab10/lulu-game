@@ -1,5 +1,5 @@
 // features/finance/rules.js — the PURE rules of 💹 finance (Node: scripts/tests3d/financerules.js). No ctx, no three.
-import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS, CROOK } from "./data.js";
+import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS, CROOK, BOILER } from "./data.js";
 
 /** A seeded 0–1 hash of a string (the same on every screen). */
 export function h01(s) {
@@ -69,7 +69,7 @@ export function clean(s) {
     if (s.ponzi && typeof s.ponzi === "object" && Number.isFinite(s.ponzi.n)) out.ponzi = { n: Math.max(0, Math.min(99, s.ponzi.n | 0)), took: Math.max(0, Number(s.ponzi.took) || 0), at: Number(s.ponzi.at) || 0 };
     if (s.fund && typeof s.fund === "object") {
         const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
-        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0 };
+        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0, qn: num(f.qn, 0, 1e6, 0) };
         for (const k of Object.keys(f.w || {}).slice(0, 12)) if (Number.isFinite(f.w[k]) && Number.isFinite((f.base || {})[k]) && f.base[k] > 0) { out.fund.w[k.slice(0, 8)] = Math.max(0, Math.min(1, f.w[k])); out.fund.base[k.slice(0, 8)] = f.base[k]; }
     }
     return out;
@@ -200,3 +200,30 @@ export const ponziEnds = (n, roll) => roll < Math.min(1, CROOK.ponzi.end0 + CROO
 export const shmeerOdds = h => Math.max(0.05, CROOK.shmeer.odds - CROOK.shmeer.perHeat * h);
 /** Banned from the floor today? */
 export const banned = (S, di) => (S.ban | 0) > di;
+
+// ── LANDING 7: THE BOILER ROOM — pure ──
+/** How a mark takes her line → "well" | "okay" | "bad" | "lie" (the lie always "sells": it's the crooked play's take). */
+export function pitchQ(mark, pitch, fast = false) {
+    if (pitch === "lie") return "lie";
+    const w = mark && mark.want;
+    if (pitch === "honest") return w === "safe" ? "well" : w === "lonely" ? "well" : "okay";
+    // the push: a rich-want hears it; a lonely one half does (with ⚡ in her, she talks fast enough); a safe one hangs up
+    if (pitch === "push") return w === "rich" ? "well" : w === "lonely" ? (fast ? "okay" : "bad") : "bad";
+    return "bad";
+}
+/** The right honest line for a mark (tests, the test driver). */
+export const pitchFor = mark => (mark && mark.want === "rich" ? "push" : "honest");
+/** The day's marks for a shift seed: n distinct NPCs. */
+export function marksFor(seed, n = 3) {
+    const pool = BOILER.marks.slice(), out = [];
+    for (let i = 0; i < n && pool.length; i++) out.push(pool.splice(Math.floor(h01(`boiler:${seed}:${i}`) * pool.length), 1)[0]);
+    return out;
+}
+/** The board: the rivals' seeded sales (0–3 each) + hers → { rows: [{ who, n }], top, hers } (ties go to the rival). */
+export function board(seed, hers) {
+    const rows = BOILER.rivals.map((who, i) => ({ who, n: Math.floor(h01(`board:${seed}:${i}`) * 4) }));
+    rows.push({ who: "You", n: hers | 0 });
+    const best = Math.max(...rows.map(r => r.n));
+    const top = rows.find(r => r.n === best && r.who !== "You") || rows[rows.length - 1];
+    return { rows: rows.sort((a, b) => b.n - a.n), top: top.who, hers: top.who === "You" };
+}

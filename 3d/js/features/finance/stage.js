@@ -125,7 +125,7 @@ css("finSheet", `
 `);
 /** Show / redraw the sheet: draw(g, w, h) paints a 256 × 340 paper. */
 export function sheet(draw) {
-    try { H.dropToast("earn:first"); H.dropToast("careers:radio"); } catch (e) { /* */ }
+    try { H.dropToast("earn:first"); H.dropToast("careers:radio"); H.dropToast("careers"); } catch (e) { /* */ }      // (the clock-in / clock-out line never floats over the sheet)
     let el = document.getElementById("finSheet");
     if (!el) { el = document.createElement("div"); el.id = "finSheet"; el.innerHTML = "<img alt=''>"; document.body.appendChild(el); }
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 340;
