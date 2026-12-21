@@ -432,6 +432,20 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
     frame (shader parameters rebuilt: ~0.1–0.2 ms + ~40 KB a frame where glass is in view) — inside the vendored library.
     The scene dissolve (`core/transition.js`) re-renders the frame and reads the canvas back (80–290 ms here, software GL —
     a real GPU copies it, unmeasurable here). A room / town's textures upload in its first frame (16 MB atlases).
+* **Rooms (`ci/glowup`, 2026-12-21).** At the end of `Room.build`, in this order: `frontWall(rt)` → `oneDraw(rt)` →
+  `groundRoom(rt)`. *Shading* (`interiors/ground.js`): every opaque material of the room (not its people, not instanced
+  crowds) is patched once, before its first compile, to read one small R8 picture of what covers the floor: it darkens the
+  albedo by `dark · cover(x, z) · e^(−y / rise)`, takes light surfaces down by `white` and deepens the others by `colour`. No
+  draw, no transparent layer. The picture is rasterised from the room's own triangles by a generator drained ≤ 2 ms a frame
+  from `Room.update`, then eased in over 0.4 s: nothing is added to the door's frame. A room whose floor isn't y = 0 is read
+  against `def.ground`; `ground0: false` on a def = none. **A see-through copy of a room's material must be made with
+  `groundClone(m)`** (a plain clone drops the patch: the piece would flash bright as it fades). *Shell* (`onedraw.js`): the
+  model's `_static` meshes that are opaque, plain, unlit and never fadeable are one mesh with colour + roughness / metalness on
+  its vertices; the originals stay in place, hidden, because the camera's rays read them. A room that recolours its shell while
+  she's in it must not be in `WALLS`. *Paved ground* (`world.js` › `uPave`; a town's `pave: 0…1`): `ground:` only TINTS the
+  grass picture, so a stone town came out as a lawn; `pave` draws slabs in the tint's own colour. Tests `roomground`, `roomperf`.
+* **Her weight** (`lulu/person.js` › `carry()`, numbers `CARRY`): two springs on top of the walk cycle — the spine leans into a
+  start / a run and tips back on a stop (the head stays level, the feet aren't touched), the `Hem` bone trails and swings. Test `lulucarry`.
 * **Measure** with `node scripts/perf3d.js` (`scripts/tests3d/perf.js`; `--compare a.json b.json`; `PERF3D_TIER`,
   `PERF3D_DRIVE`, `PERF3D_TOP=1` lists what's on screen by draws): busy Cruise, a storm at night, a rest area,
   Lakewood, on foot, the bar, a 🌍 Free Roam convoy — draw calls, triangles, JS ms (update vs render), DOM
