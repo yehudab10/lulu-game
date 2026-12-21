@@ -208,10 +208,12 @@ export const TRAILS = {
         steps: [
             { at: "start", find: "The ledger's last page", see: "Tuesdays: \"pay M.B.\" — at the back of a shop.", next: "The ledger says the money goes to \"M.B.\", Tuesdays, at the back of a shop on this street." },
             { at: "shop", when: "night", find: "✋ A cash bag on a hook", see: "A tag on the bag: UNIT 14. A storage unit.", guard: null, next: "The cash bag at the back of the shop had a tag: UNIT 14. A storage place." },
-            { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …Raccoons. Always raccoons." }, find: "✋ Unit 14's padlock is open", see: "A key on City Hall letterhead. Room 3-B.", next: "Unit 14 held a key on City Hall letterhead: Room 3-B." },
-            { at: "cityhall", when: "night", guard: { who: "the cleaner, Esther", line: "We're CLOSED, hon. Who let you up here?" }, find: "✋ Room 3-B's filing drawer", see: "THE WHOLE BOOK. It's the Deputy Commissioner of Parking Meters. He writes the tickets AND the loans.", big: true },
+            { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …Raccoons. Always raccoons." }, find: "✋ Unit 14's padlock is open", see: "A key on Shtark Holdings letterhead. Third floor.", next: "Unit 14 held a key on Shtark Holdings letterhead: the third floor of the Kugelman Building." },
+            // (the end: the landlord's own office — ci/corporate's ctx.corp.addFind; whoever is in (the night cleaner, the staff by
+            //  day) decides it, not a clock. No ctx.corp → City Hall after hours, as before)
+            { at: "office", co: "shtark", spot: "file", alt: "cityhall", guard: { who: "the cleaner", line: "We're CLOSED, hon. Who let you up here?" }, find: "✋ The boss's filing drawer", see: "THE WHOLE BOOK. Shtark Holdings. The landlord of half of Midwood holds the loans too.", big: true },
         ],
-        big: { scene: "shark", prize: { slot: "art", id: "secrets_redpen" }, line: "The man who writes the tickets owns the loans too." },
+        big: { scene: "shark", prize: { slot: "art", id: "secrets_redpen" }, line: "The landlord collects the rent AND the loans." },
     },
     vault: {
         name: "Where the money goes", from: ["press"], emoji: "💵",
@@ -234,6 +236,17 @@ export const TRAILS = {
         big: { scene: "ring", prize: { slot: "art", id: "secrets_blanket" }, line: "Twelve front doors. One ring." },
     },
 };
+// (the 4th trail — the coordinator's yes 2026-12-20: Kumquat Park's lab through ctx.campus.lab only)
+TRAILS.leak = {
+    name: "Who's selling next year's phone", from: ["fence"], emoji: "🍊",
+    steps: [
+        { at: "start", find: "A padded envelope behind the Kumquats", see: "A Kumquat box with no model number. Just \"8\". And a label: LAB — DO NOT SHIP.", next: "One of the fenced Kumquats had no model number, just \"8\", and a label: LAB, DO NOT SHIP. Someone in town is moving them." },
+        { at: "shop", when: null, find: "✋ The shop's back step", see: "Bubble wrap, a torn Kumquat badge, and a gate code on a sticky note.", next: "Behind a shop: bubble wrap, half a Kumquat Park badge, a gate code. The rest came from a storage unit." },
+        { at: "storage", when: "night", guard: { who: "Murray, the night man", line: "Who's there? …The cat. It's always the cat." }, find: "✋ Unit 9's roll-up door", see: "Crates of orange phones that don't exist yet. A clipboard: PICK-UP, LAB BACK DOOR, THURSDAYS.", next: "Unit 9 had crates of phones that don't exist yet and a clipboard: pick-up at the lab's back door, Kumquat Park." },
+        { at: "lab", alt: "storage", when: "night", guard: { who: "Rafi from the gate", line: "Lab's closed, friend. Even the robots went home." }, find: "✋ A box by the lab's back door", see: "Someone INSIDE Kumquat's lab is selling next year's phone out the back. Every Thursday.", big: true },
+    ],
+    big: { scene: "leak", prize: { slot: "art", id: "secrets_badge" }, line: "The leak is inside the lab." },
+};
 export const TRAIL_IDS = Object.keys(TRAILS);
 
 /** The big choice at a big find (once per trail). */
@@ -249,6 +262,7 @@ export const PRIZES = {
     secrets_redpen: { name: "The Red Pen, framed", desc: "The pen that wrote every loan on the block. Retired." },
     secrets_twenty: { name: "A framed wet twenty", desc: "Still a little damp. Not legal tender. Legal souvenir." },
     secrets_blanket: { name: "The Golden Blanket", desc: "Too short for the crates. Just right for the wall." },
+    secrets_badge: { name: "A Kumquat Park badge, framed", desc: "Half of it, anyway. The half that says LAB." },
 };
 
 /** The out-of-house places a trail can lead to (index.js puts them in the world). */
@@ -260,4 +274,6 @@ export const PLACES = {
      *  those steps to their `alt` places with no code change. */
     jfk: { name: "T4½ cargo shed", on: true, f: 128, r: 132, w: 12, d: 9, h: 5.2 },
     cityhall: { name: "City Hall, after hours" },
+    office: { name: "an office upstairs (ci/corporate's ctx.corp.addFind)" },
+    lab: { name: "Kumquat Park's lab door (ctx.campus.lab.spot)" },
 };

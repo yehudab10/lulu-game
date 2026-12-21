@@ -20,6 +20,7 @@ import { SHARED } from "../together/rooms.js";
 import { showAt, inWords, keyClock, KEY } from "./keynote.js";
 import { isShut } from "./life.js";
 import { openDesk } from "./corp.js";
+import { accessoriesCard } from "./accessories.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const ORANGE = "#FF8A3D", INK = "#3a2f2a";
@@ -127,6 +128,11 @@ function buildStore(rt) {
         rt.data.phones[p.id] = { obj: holder, y0: 1.03, lift: 0, spin: 0 };
     });
     for (let i = 0; i < 8; i++) { const p = PH[(i % 3) + 1]; if (!p) break; const ph = phoneObj(p.finish[0], i + 2), h = new THREE.Group(); h.position.set(2.85 + ((i & 1) ? 0.25 : -0.25), 0.935, tz0 + 0.35 + (i >> 1) * 0.95 + (i & 1) * 0.35); h.rotation.set(-Math.PI / 2, 0, (i & 1) ? 0.25 : -0.2); h.add(ph); rt.add(h); }
+    // the hero phone on a turntable at the end of the demo table (it turns all day)
+    { const tt = new THREE.Group(); tt.position.set(2.85, 0.92, 1.25);
+      tt.add(new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 20)), S.M("#ECEFF1", { metalness: 0.3, roughness: 0.3 })));
+      const hero = phoneObj((PH[PH.length - 1] || { finish: ["#c9a86a"] }).finish[0], 7); hero.position.y = 0.13; tt.add(hero);
+      rt.add(tt); rt.data.turntable = tt; }
     // the Maven Bar at the back (where the Kings Hwy store's is), stools
     S.group("bar");
     S.box("#FAFAFA", -2.3, 2.3, 0, 1.0, 3.0, 3.5); S.box(wood, -2.4, 2.4, 1.0, 1.06, 2.9, 3.6);
@@ -162,6 +168,16 @@ function buildStore(rt) {
         if (!tiles.length) drawLines(g, "make one in the Workshop", w / 2, h * 0.55, h * 0.07, "#b0bec5");
     });
     rt.hot({ id: "apps", x: -W / 2 + 1.4, z: -3.2, r: 1.3, label: "📲 The apps wall", action: r2 => r2.say("", rt.data.myApp ? `There it is — "${rt.data.myApp}", up on the wall with a gold star. (Only you can see it here. For now.)` : "Apps on Kumquat phones. A space at the end says YOURS HERE — the Workshop is in your 📲 Apps.", { emoji: "📲", color: ORANGE }) });
+    // the accessories wall (right): buds, lanyards, the Keynote Mug — drawn, lit
+    sign(rt, 3.0, 1.8, W / 2 - 0.08, 1.7, 1.2, -Math.PI / 2, (g, w, h) => {
+        g.fillStyle = "#F4F5F7"; g.fillRect(0, 0, w, h);
+        drawLines(g, "ACCESSORIES", w / 2, h * 0.1, h * 0.08, "#37474F");
+        for (let i = 0; i < 6; i++) { const x = w * (0.12 + (i % 3) * 0.3), y = h * (0.3 + Math.floor(i / 3) * 0.36);
+            g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(x, y, w * 0.22, h * 0.28, 10); g.fill();
+            if (i % 3 === 0) { g.fillStyle = "#FF8A3D"; g.beginPath(); g.arc(x + w * 0.07, y + h * 0.14, h * 0.05, 0, 7); g.arc(x + w * 0.15, y + h * 0.14, h * 0.05, 0, 7); g.fill(); }
+            else if (i % 3 === 1) { g.strokeStyle = "#FF8A3D"; g.lineWidth = 6; g.beginPath(); g.arc(x + w * 0.11, y + h * 0.1, h * 0.07, 0, Math.PI); g.stroke(); g.fillStyle = "#37474F"; g.fillRect(x + w * 0.08, y + h * 0.15, w * 0.06, h * 0.09); }
+            else { g.fillStyle = "#2B2F33"; g.fillRect(x + w * 0.06, y + h * 0.06, w * 0.1, h * 0.16); g.fillStyle = "#FF8A3D"; g.fillRect(x + w * 0.06, y + h * 0.11, w * 0.1, h * 0.03); } }
+    });
     rt.pointLight("store", "#ffffff", 7, 14).position.set(0, H - 1.2, -0.5);
     rt.pointLight("bar", "#fff4e6", 4, 9).position.set(0, H - 1.6, 2.6);
     S.bake();
@@ -174,6 +190,8 @@ function buildStore(rt) {
     rt.hot({ id: "phones", x: -1.75, z: -0.4, r: 1.5, label: "📱 Look at the phones", enabled: () => !!cards, action: r2 => cards.phones(r2) });
     rt.hot({ id: "maven", x: 0, z: 2.25, r: 1.3, who: "maven", label: "🍊 Talk to Noa", action: r2 => askMaven(r2) });
     rt.hot({ id: "demo", x: 1.75, z: -1.2, r: 1.2, label: "📱 Try a demo phone", action: r2 => { tone(880, 0.05, "sine", 0.06); return r2.say("", pick(DEMO), { emoji: "📱", color: ORANGE }); } });
+    // the accessories wall (shop-kit goods: the shops' buy card + ci/freedom's 🤏 Pocket it through its own engine)
+    rt.hot({ id: "accessories", x: W / 2 - 1.4, z: 1.2, r: 1.3, label: "🎧 The accessories wall", action: r2 => accessoriesCard(r2) });
     const nextModel = pool(MODEL_LINES);
     rt.hot({ id: "model", x: -5.8, z: 2.0, r: 1.4, label: "🔍 The park in miniature", action: r2 => r2.say("", nextModel(), { emoji: "🔍", color: ORANGE }) });
 }
@@ -194,6 +212,7 @@ defineInterior({
     cam: { dist: 6.6, height: 3.9, yaw: Math.PI, lookY: 0.35 },
     build(rt) { buildStore(rt); },
     tick(rt, dt) {
+        if (rt.data.turntable) rt.data.turntable.rotation.y += dt * 0.6;
         const ph = rt.data.phones || {};
         for (const id of Object.keys(ph)) {
             const q = ph[id], want = rt.data.focus === id ? 1 : 0;
@@ -289,6 +308,11 @@ function buildCafe(rt) {
     S.box("#cfd8dc", -4.4, -2.6, 1.12, 1.6, 3.3, 3.8); S.box("#ffe0b2", -4.3, -2.7, 1.12, 1.5, 3.32, 3.34);              // the salad bar's glass + its bowls
     for (let i = 0; i < 5; i++) S.box(["#66bb6a", ORANGE, "#ffca28", "#ef5350", "#8d6e63"][i], 2.5 + i * 0.35, 2.75 + i * 0.35, 1.12, 1.24, 3.4, 3.7);
     S.box("#37474f", 3.6, 4.4, 1.12, 1.7, 3.4, 3.8);                                                             // the coffee machine
+    { const jw = new THREE.Group(); jw.position.set(1.7, 1.5, 3.45);
+      jw.add(new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 16)), S.M(ORANGE)));
+      for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.06, 8, 6)), S.M("#FFB27A")); f.position.set(Math.cos(k * 1.047) * 0.15, 0.05, Math.sin(k * 1.047) * 0.15); jw.add(f); }
+      jw.rotation.x = Math.PI / 2; rt.add(jw); rt.data.juicer = jw;
+      S.box("#cfd8dc", 1.35, 2.05, 1.12, 1.25, 3.3, 3.7); }                                                   // the juicer (its wheel turns)
     sign(rt, 5.2, 1.6, 0, 2.9, D / 2 - 0.07, Math.PI, (g, w, h) => {
         g.fillStyle = "#2b2f33"; g.fillRect(0, 0, w, h);
         drawLines(g, "THE PITH", w / 2, h * 0.16, h * 0.15, "#ffb27a");
@@ -331,6 +355,7 @@ defineInterior({
     bounds: { x0: -CAF.W / 2 + 0.35, x1: CAF.W / 2 - 0.35, z0: -CAF.D / 2 + 0.4, z1: CAF.D / 2 - 0.35 },
     cam: { dist: 6.4, height: 3.8, lookY: 0.4 },
     build(rt) { buildCafe(rt); },
+    tick(rt, dt) { if (rt.data.juicer) rt.data.juicer.rotation.y += dt * 2.2; },
 });
 
 // ── 4. THE KEYNOTE HALL ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -397,7 +422,7 @@ function buildHall(rt) {
     // the CEO on stage (only during a show) + the crew member (between shows)
     rt.person("ceo", "npcMan", { x: 0, z: 8.2, ry: Math.PI }, { name: CEO, y: 0.9, colors: { Top: "#14171a", Bottom: "#37474f", Hair: "#9e9e9e" }, faceLulu: false });
     rt.person("crew", "npcWoman", { x: -5.5, z: 7.6, ry: Math.PI }, { name: "Dani (keynote crew)", y: 0.9, colors: { Top: "#212121", Bottom: "#212121" } });
-    rt.person("usher", "npcMan", { x: 2.2, z: -9.6, ry: 0 }, { name: "the usher", colors: { Top: ORANGE, Bottom: "#37474f" } });
+    rt.person("usher", "npcMan", { x: -7.6, z: -6.8, ry: Math.PI / 2 }, { name: "the usher", colors: { Top: ORANGE, Bottom: "#37474f" } });
     // the audience: homes' instanced rig (5 draws a body type), seated; how many depends on whether a show is on
     rt.data.rigs = {};
     for (const [k, key] of [["man", "npcMan"], ["woman", "npcWoman"]]) if (models[key]) { const R = new Rig(models[key], ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"], SEATS.length, { name: "hall-" + k }); rt.add(R.group); rt.data.rigs[k] = R; }
@@ -406,7 +431,7 @@ function buildHall(rt) {
     rt.data.crowd = SEATS.map((s, i) => ({ s, i, look: (i * 7) % 3 ? "man" : "woman", fill: ((i * 2654435761) >>> 0) / 4294967296,
         colors: { top: new THREE.Color(["#f4f1ea", "#37474f", ORANGE, "#5c6bc0", "#26a69a", "#8d6e63", "#ef5350"][i % 7]), bot: new THREE.Color("#263238"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63"][i % 3]) } }));
     rt.data.ooh = 0;
-    rt.hot({ id: "usher", x: 2.2, z: -8.2, r: 1.4, who: "usher", label: "🎟️ Talk to the usher", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("the usher", sh.on ? "Find a seat! Any seat! Not THAT seat, that's the CEO's mother." : `Next keynote ${inWords(sh.inSec)}. Sit anywhere. Clap when they clap.`, { emoji: "🎟️", color: ORANGE, person: r2.byId.usher }); } });
+    rt.hot({ id: "usher", x: -6.2, z: -6.8, r: 1.4, who: "usher", label: "🎟️ Talk to the usher", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("the usher", sh.on ? "Find a seat! Any seat! Not THAT seat, that's the CEO's mother." : `Next keynote ${inWords(sh.inSec)}. Sit anywhere. Clap when they clap.`, { emoji: "🎟️", color: ORANGE, person: r2.byId.usher }); } });
     rt.hot({ id: "stage", x: -3.2, z: 4.8, r: 1.2, label: "🎤 The steps to the stage", action: r2 => { const sh = showAt(keyClock(), isShut()); return r2.say("Dani (keynote crew)", sh.on ? "Whoa whoa — stage is for the CEO. You can clap from down there. Loudly." : "Stage is closed between shows. I'm taping the marks. Don't step on the marks.", { emoji: "🎤", color: "#212121", person: r2.byId.crew }); } });
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();

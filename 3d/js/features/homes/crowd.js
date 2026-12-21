@@ -21,7 +21,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN } from "./skinrig.js";
+import { SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN, FAR as SKIN_FAR } from "./skinrig.js";
 import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
@@ -85,6 +85,17 @@ const season = () => { const m = new Date().getMonth(); return m === 11 || m <= 
 // Wanted or not: skinrig.js › townSkinWanted (TOWNSKIN.DEFAULT: false until the owner has seen the before / after clip
 // 3d/docs/qa/crowd-skin.mp4 — ?crowdskin=1 meanwhile; flipping DEFAULT to true is the whole roll-out).
 export const SKIN = { force: null, on: false, get DEFAULT() { return TOWNSKIN.DEFAULT; } };
+// 🎲 the crowd's dice (offline: who walks where, which way, the waves). Math.random for a player; a test pins them with
+// crowdSeed(n) so the same crowd stands on the same street every run (scripts/tests3d/nightlife.js's budget). Online,
+// the shared town's walkers already come from town/shared.js's seeded rng.
+// (Math.random is read at each roll, not kept: a party seeds it for the whole room — homes test "seeded from the party")
+let SEEDED = null;
+const RND = () => (SEEDED ? SEEDED() : Math.random());
+export function crowdSeed(n) {
+    if (n == null) { SEEDED = null; return; }
+    let a = n | 0;
+    SEEDED = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
     const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
@@ -103,7 +114,7 @@ export function startCrowd(T, def, homes, opts = {}) {
     const skin = skinOn(q);
     for (const [k, key] of Object.entries(LOOKS)) if (models[key]) {
         let r = null;
-        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
+        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k, far: true }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
         C.rigs[k] = r || new Rig(models[key], PERSON, Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k });
         C.group.add(C.rigs[k].group);
     }
@@ -133,10 +144,10 @@ export function startCrowd(T, def, homes, opts = {}) {
     C.lights.frustumCulled = false; C.lights.visible = false; C.group.add(C.lights);
     // bubble anchors
     C.anchors = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Object3D(); C.group.add(o); return { obj: o, ped: null, t: 0 }; });
-    Object.assign(C, { on: true, def, T, homes, frame: 0, said: 0, honkT: 0, jingleT: 25 + Math.random() * 20, talk: null });
+    Object.assign(C, { on: true, def, T, homes, frame: 0, said: 0, honkT: 0, jingleT: 25 + RND() * 20, talk: null });
 
     const spawn = () => {
-        const R = Math.random;
+        const R = RND;
         // walkers on every street, weighted by length
         const streets = PL.STREETS.filter(st => st.walk - st.outer > 1.5);
         // (cfg.weights { street name: × } — a busier street gets more of them: ci/jerusalem2's Ben Yehuda + the shuk)
@@ -223,7 +234,7 @@ function colorsFor(type, R) {
     return { top: col(top), bot: col(bot), hair: col(hair) };
 }
 function basePed(o) {
-    return Object.assign({ id: C.peds.length, x: 0, z: 0, h: 0, speed: 0, phase: Math.random() * 6, t: Math.random() * 9, acc: 0, waveT: 0, talkT: 0, pointT: 0, jumpT: 0,
+    return Object.assign({ id: C.peds.length, x: 0, z: 0, h: 0, speed: 0, phase: RND() * 6, t: RND() * 9, acc: 0, waveT: 0, talkT: 0, pointT: 0, jumpT: 0,
         flee: null, sayT: 0, waved: -99, gossiped: false, dist: 1e9, occ: false, lod: 2 }, o);
 }
 
@@ -343,7 +354,7 @@ function place(p) {
 }
 /** Where on a street a walker walks (lateral, from its centre line): the sidewalk's middle — or, with the town's
  *  `crowd.walkAt[street] = { d, p }` (ci/telaviv: Rothschild's tree walk, the Tayelet), at d for a share p of them. */
-function latFor(st) { const w = C.def && C.def.crowd && C.def.crowd.walkAt && C.def.crowd.walkAt[st.name]; return w && Math.random() < w.p ? w.d : (st.outer + st.walk) / 2; }
+function latFor(st) { const w = C.def && C.def.crowd && C.def.crowd.walkAt && C.def.crowd.walkAt[st.name]; return w && RND() < w.p ? w.d : (st.outer + st.walk) / 2; }
 /** A street the town's crowd keeps off (cfg.weights 0: ci/jerusalem2's shuk lane, lined with stalls). */
 const noWalk = st => { const w = C.def && C.def.crowd && C.def.crowd.weights; return !!w && w[st.name] === 0; };
 /** A street's share of the walkers put back near her, 0…1 (its weight over the town's busiest; 1 without weights). */
@@ -365,7 +376,7 @@ function stepWalker(p, dt) {
         const cs = otherAt(c.node, st.id), edge = c.a - p.dir * (cs.outer + 1.2);
         if ((p.along - edge) * (along - edge) <= 0 && c.node !== p.lastNode) {
             p.lastNode = c.node;
-            const r = Math.random();
+            const r = RND();
             if (r < 0.42 && cs.walk - cs.outer > 1.5 && !noWalk(cs)) {
                 // round the corner: the same point on the cross street's sidewalk, walking away from the node
                 const pt = streetPoint(st, edge, p.side * p.lat, _p);
@@ -398,21 +409,21 @@ function respawnNear(p, lp, _d) {
     toLocalXZ(lp.x, lp.z);
     const cam = ctx.camera.position, fx = ctx.car ? Math.sin(ctx.car.h) : 0, fz = ctx.car ? Math.cos(ctx.car.h) : 1;
     for (let k = 0; k < 8; k++) {
-        const st = PL.STREETS[Math.floor(Math.random() * PL.STREETS.length)];
+        const st = PL.STREETS[Math.floor(RND() * PL.STREETS.length)];
         if (p.kind === "walker" && (st.walk - st.outer < 1.5 || noWalk(st))) continue;
-        if (p.kind === "walker" && Math.random() > weightOf(st)) continue;          // (cfg.weights: a quieter street gets fewer back)
+        if (p.kind === "walker" && RND() > weightOf(st)) continue;          // (cfg.weights: a quieter street gets fewer back)
         const sc = streetCoords(st, _l.x, _l.z, {});
         if (Math.abs(sc.d) > TUNE.BACK[1]) continue;
-        const off = (Math.random() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + Math.random() * (TUNE.BACK[1] - TUNE.BACK[0]));
+        const off = (RND() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + RND() * (TUNE.BACK[1] - TUNE.BACK[0]));
         const along = Math.max(st.a0 + 8, Math.min(st.a1 - 8, sc.along + off));
-        const side = Math.random() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? latFor(st) : 0;
+        const side = RND() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? latFor(st) : 0;
         const pt = streetPoint(st, along, side * lat, _p), pw = toWorld(pt.x, pt.z, {}), wx = pw.x, wz = pw.z;
         const dl = Math.hypot(wx - lp.x, wz - lp.z);
         if (dl < TUNE.BACK[0] - 4 || dl > TUNE.BACK[1] + 12) continue;
         // not popping in right in front of the camera
         const cx = wx - cam.x, cz = wz - cam.z, cd = Math.hypot(cx, cz);
         if (cd < 50 && (cx * fx + cz * fz) / (cd || 1) > 0.5 && !sightBlocked(toLocal(cam.x, cam.z, _cl).x, _cl.z, pt.x, pt.z)) continue;
-        p.st = st; p.along = along; p.dir = Math.random() < 0.5 ? 1 : -1; p.lastNode = null;
+        p.st = st; p.along = along; p.dir = RND() < 0.5 ? 1 : -1; p.lastNode = null;
         if (p.kind === "walker") { p.side = side; p.lat = lat; p.want = lat; place(p); p.h = headingOf(st, p.dir); }
         else { p.h = headingOf(st, p.dir); bikePlace(p); }
         p.gossiped = false;
@@ -560,9 +571,9 @@ function stepBike(p, dt, lp) {
     for (const c of st.cross) {
         if ((p.along - c.a) * (along - c.a) <= 0 && c.node !== p.lastNode) {
             p.lastNode = c.node;
-            if (Math.random() < 0.35) {
+            if (RND() < 0.35) {
                 const cs = otherAt(c.node, st.id), na = nodeAlong(cs, c.node);
-                p.st = cs; p.dir = Math.random() < 0.5 ? 1 : -1; along = na + p.dir * 0.5;
+                p.st = cs; p.dir = RND() < 0.5 ? 1 : -1; along = na + p.dir * 0.5;
             }
             break;
         }
@@ -695,6 +706,7 @@ function drawNear(p, dt) {
         const brig = C.rigs[p.buddy.look];
         if (brig) {
             _m.compose(_v.set(0.75, 0, 0), _q.identity(), _s.set(1, 1, 1)); _body.multiplyMatrices(_root, _m);
+            p.buddy.dist = p.dist;
             poseRig(brig, p.buddy, _body, { walk, talk: true }, p.phase + 1.3, p.t + 2);
         }
     }
@@ -759,7 +771,11 @@ function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
 /** Pose a person rig like core/people.js's Person.update (same angles), from root matrix `root`. Leaves the right arm's matrix in _arm. */
 function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
-    const i = rig.add(p, p.colors);
+    // (🔭 a skinned person past SKIN_FAR.at m — each at their own distance — is drawn as the far figure: skinrig.js › thinSkin)
+    // (hysteresis: 1.5 m each way, so nobody flips figure and back at the line — lookpass5crowd's flicker check)
+    const far = !!rig.mid && p.dist > SKIN_FAR.at + (((((p.id | 0) * 2246822519) >>> 0) % 1000) / 1000 * 2 - 1) * SKIN_FAR.stag + (p.wasFar ? -1.5 : 1.5);
+    p.wasFar = far;
+    const i = rig.add(p, p.colors, far);
     if (i < 0) return;
     if (rig.skinned) return poseSkin(rig, i, p, root, o, phase, t);
     const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase);
@@ -855,7 +871,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     const slow = foot || ctx.car.speed < 6;
     if (!slow || C.said > 0 || p.kind === "bike") return;
     // the gossip: is that THE Lulu?
-    if (!p.gossiped && d < 10 && notoriety() >= 1 && Math.random() < 0.02) {
+    if (!p.gossiped && d < 10 && notoriety() >= 1 && RND() < 0.02) {
         p.gossiped = true; C.said = 5;
         const line = sayPick(p, "gossip", PED.gossip, 6).replace("{fam}", C.burgled ? (/(s|z|x|sh|ch)$/i.test(C.burgled) ? C.burgled + "es" : C.burgled + "s") : "Goldbergs");
         p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 3; p.pointT = 1.6;
@@ -869,10 +885,10 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
         if (line) { p.waved = ctx.time; p.waveT = 2.2; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2.5; C.said = 2.6; sayAt(p, line, 2.6, "nice"); emit("homes:wave", { id: p.id, porch: p.home.key }); return; }
     }
     // a wave as she passes
-    if (d < 5.5 && ctx.time - p.waved > 30 && Math.random() < 0.05) {
+    if (d < 5.5 && ctx.time - p.waved > 30 && RND() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
         // ("Good Shabbos!" only when it nearly is or is: Friday / Shabbos by the clock of where she is — it was said on a Tuesday)
-        if (Math.random() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
+        if (RND() < 0.45) { const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : new Date().getDay(), sh = dw === 5 || dw === 6; sayAt(p, pick(PED.wave.filter(w => sh || !/Shabbos/.test(w))), 1.8, "nice"); }
         emit("homes:wave", { id: p.id });
     }
 }
@@ -1014,9 +1030,9 @@ function tickSound(dt, lp, night, wet) {
     } else {
     C.jingleT -= dt;
     if (C.jingleT <= 0) {
-        C.jingleT = 45 + Math.random() * 40;
+        C.jingleT = 45 + RND() * 40;
         if (night < 0.5 && !wet && A.spatial.has && A.spatial.has("jingle")) {
-            const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 40;
+            const a = RND() * Math.PI * 2, r = 70 + RND() * 40;
             A.spatial.play("jingle", { x: lp.x + Math.cos(a) * r, y: 1.5, z: lp.z + Math.sin(a) * r }, { gain: 0.55 });
             emit("homes:jingle", {});
         }
@@ -1086,7 +1102,7 @@ export function crowdNear(x, z, r) {
 export function crowdInfo() {
     const rigs = {};
     let tris = 0;
-    for (const [k, r] of Object.entries(C.rigs)) { rigs[k] = r.n; tris += r.tris * r.n; }
+    for (const [k, r] of Object.entries(C.rigs)) { rigs[k] = r.n + (r.nMid || 0); tris += r.tris * r.n + (r.nMid ? r.midTris * r.nMid : 0); }
     return { on: C.on, skin: SKIN.on, peds: C.peds.length, walkers: C.peds.filter(p => p.kind === "walker").length, porch: C.peds.filter(p => p.kind === "porch").length,
         bikes: C.peds.filter(p => p.kind === "bike").length, dogs: C.peds.filter(p => p.type === "dog").length, strollers: C.peds.filter(p => p.type === "stroller").length,
         night: { shift: C.peds.filter(p => p.shift).length, late: C.peds.filter(p => p.late).length, out: C.stats.nightOut || 0, home: C.stats.home || 0 },

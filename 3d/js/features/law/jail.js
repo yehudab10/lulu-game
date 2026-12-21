@@ -22,7 +22,7 @@ import { icon } from "../../core/icons.js";
 import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
-import { CELLMATE_LINES, CELLMATE_FAMOUS, LULU_CELL_LINES, JAIL_LIFE, JAIL_ESCAPES, EXTRA_CHARGES, SERVE_ACTS, ABBA_RETAIN_LINES } from "./data.js";
+import { CELLMATE_LINES, CELLMATE_FAMOUS, LULU_CELL_LINES, JAIL_LIFE, JAIL_ESCAPES, EXTRA_CHARGES, SERVE_ACTS, ABBA_RETAIN_LINES, ESCAPE } from "./data.js";
 import { S, bump, rand, randInt, pick, clamp, bailFor, lawyerFee, lawyerTiers, sentenceDays, releaseFee, chargeCoins, canAfford,
     saveLockup, patchLockup, clearLockup, addWanted, stat } from "./rules.js";
 import { Shot, V, runFlow, check, person, lulu, walkTo, faceYaw, frameFor, cuffs, disposeCuffs, JUMPSUIT } from "./scene.js";
@@ -253,7 +253,7 @@ async function main(f, data) {
     if (data.resume) {
         const lk = data.resume;
         st.j = { charges: lk.charges && lk.charges.length ? lk.charges : ["DISTURBING THE PEACE"], bail: lk.bail || 60, inmate: lk.inmate || "#" + randInt(1000, 9999),
-            escFails: lk.escFails || 0, escUsed: !!lk.escUsed, abba: !!lk.abba };
+            escFails: lk.escFails || 0, escUsed: !!lk.escUsed, escTries: lk.escTries != null ? lk.escTries | 0 : (lk.escUsed ? 1 : 0), abba: !!lk.abba };
         await cellPhase(f);
         return;
     }
@@ -353,7 +353,11 @@ async function cellPhase(f) {
 }
 function cellMenuHtml() {
     const j = st.j, coins = wallet.coins;
-    const locked = j.escUsed || j.escFails >= 1;
+    // (ci/freedom, golden rule 14: not one shot — up to ESCAPE.tries; every failed pick makes the next one harder (startPick)
+    //  and adds ATTEMPTED ESCAPE; a jailbreak WITH friends keeps its one go)
+    const together0 = !!(st.crew && st.crew.here.length);
+    const locked = together0 ? (j.escUsed || j.escFails >= 1) : escLeft(j) <= 0;
+    const again = !locked && !together0 && (j.escFails | 0) > 0;
     const canBail = coins >= j.bail;
     const here = st.crew ? st.crew.here : [], together = here.length > 0, ask = st.crew ? breakAsk() : "", offer = st.offer;
     return `<h2>🚔 BOOKED!</h2>
@@ -362,7 +366,7 @@ function cellMenuHtml() {
         <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString()}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
         <div class="sheet"><b>— CHARGE SHEET —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
         <div class="law-grid">
-            <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : "🏃 Escape"}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : "pick the lock — one shot"}</small></span></button>
+            <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : again ? "he's watching — it's harder now" : "pick the lock"}</small></span></button>
             <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "can't make bail 😬"}</small></span></button>
             <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
             <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>face the judge</small></span></button>
@@ -382,9 +386,12 @@ function showCellMenu(focusId) {
     // (🔗 partners in the cell: a gesture they see on their screen)
     card.querySelectorAll(".law-em").forEach(b => b.addEventListener("click", () => cellEmote(+b.dataset.em, J)));
 }
+/** How many more tries at the lock she has (ci/freedom: ESCAPE.tries a lockup, solo). */
+const escLeft = j => Math.max(0, ESCAPE.tries - (j.escTries != null ? j.escTries | 0 : (j.escUsed ? 1 : 0)));
 function tryEscape() {
     const j = st.j;
-    if (j.escUsed || j.escFails >= 1) { X.deny(); UI.toast("The guard's WATCHING now — no more escapes! 👮", "red"); return; }
+    const together = !!(st.crew && st.crew.here.length);
+    if (together ? (j.escUsed || j.escFails >= 1) : escLeft(j) <= 0) { X.deny(); UI.toast(pick(ESCAPE.done), "red"); return; }
     // 🔗 cellmates (crew.js): a vote — the break starts once everyone in the cell said yes (else court, as the clock says)
     if (st.crew && st.crew.here.length && !st.breakGo) {
         const v = voteBreak();
@@ -392,9 +399,10 @@ function tryEscape() {
         if (v !== "go") { X.blip("lulu"); UI.toast(`🏃 Waiting for ${crewNames(st.crew.here)} to say yes…`, "pink"); showCellMenu("lawEsc"); return; }
         st.breakGo = true;
     }
-    // burn the one attempt the moment she commits (a refresh mid-pick can't rewind it)
+    // burn the attempt the moment she commits (a refresh mid-pick can't rewind it)
     j.escUsed = true;
-    saveLockup("cell", j.charges, j.bail, 0, 30, 0, j.escFails, true, { abba: j.abba, mode3d: run.mode, inmate: j.inmate });
+    j.escTries = (j.escTries | 0) + 1;
+    saveLockup("cell", j.charges, j.bail, 0, 30, 0, j.escFails, true, { abba: j.abba, mode3d: run.mode, inmate: j.inmate, escTries: j.escTries });
     H.hideScreen();
     startPick();
 }
@@ -544,8 +552,8 @@ function updatePick(dt, P) {
             const j = st.j;
             j.escFails++;
             if (!j.charges.includes("ATTEMPTED ESCAPE")) j.charges.push("ATTEMPTED ESCAPE");
-            saveLockup("cell", j.charges, j.bail, 0, 30, 0, j.escFails, true, { abba: j.abba, mode3d: run.mode, inmate: j.inmate });
-            UI.toast("CAUGHT! The guard's watching now. 👮", "red");
+            saveLockup("cell", j.charges, j.bail, 0, 30, 0, j.escFails, true, { abba: j.abba, mode3d: run.mode, inmate: j.inmate, escTries: j.escTries | 0 });
+            UI.toast(escLeft(j) > 0 ? pick(ESCAPE.caught) : pick(ESCAPE.done), "red");
             setBreaking(false);
             st.pose = { who: "bunk" };
             cellShot();

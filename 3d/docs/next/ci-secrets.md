@@ -119,3 +119,11 @@ switching it on.
   coins ONCE per find; seen doing it → "HEY! That's OUR —" and ROBBING A ROBBER (CARTOON) on file; the ring remembers
   either way (a grudge driver, the household).
 - Unchanged: the hard lines; the big find's prize and its cut once per trail.
+
+## 9. Two more ends (2026-12-20, the coordinator's yes)
+- **D · Who's selling next year's phone** (`fence`): the boxed Kumquats → a shop's back step (half a badge, a gate code) →
+  storage unit 9 (crates of phones that don't exist yet) → Kumquat Park's lab back door at night (`ctx.campus.lab.spot()`
+  only; Rafi from the gate) → BIG: the leak is inside the lab. Prize: a framed half of a LAB badge.
+- **A · the loan shark** now ends in Shtark Holdings' office, third floor of the Kugelman Building
+  (`ctx.corp.addFind`): the boss's filing drawer is there while the trail is at that step; the night cleaner decides it.
+  No corporate feature → City Hall's room 3-B as before.

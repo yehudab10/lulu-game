@@ -250,6 +250,12 @@ async function body(t) {
     await use("gateDesk", "trip: gate 18");
     await talk(idle, "trip: not your group yet", null, 20);
     t.check("trip: still at the gate (not her group)", await phase() === "passport");
+    // 🗝️ ci/freedom (golden rule 14): she may try to board early — the agent says no this time: she's LAST now, in front of everyone
+    await g(`(${D}.TK.EARLY.force = false, true)`);
+    await use("gateDesk", "trip: gate 18 (again — early?)");
+    await talk(`ctx.abroad.status().group === 4 && !ctx.dialogOpen`, "trip: tries to board early", /tight connection/, 60);
+    t.check(`gate: boarding early — the agent said no: the LAST group now (${await g(`ctx.abroad.status().group`)}), still at the gate`, await g(`ctx.abroad.status().group`) === 4 && await phase() === "passport");
+    await g(`(${D}.TK.EARLY.force = null, true)`);
     await skipTo(420 - 35 * 4 - 2);
     await t.frames(20);
     t.check("gate: her group's called → the door's frame pulses", await g(`${GW}.pulse === 1`));

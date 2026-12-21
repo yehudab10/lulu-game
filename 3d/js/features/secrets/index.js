@@ -427,6 +427,27 @@ async function doorTalk(home, api, r) {
     return true;
 }
 
+// ── a trail that ends in an office (ci/corporate's ctx.corp.addFind): the ✋ is there while the trail is at that step;
+//    whoever is in the office (the night cleaner, the staff by day) decides it — not a clock (golden rule 14) ──
+function officeHook() {
+    const Cp = ctx.corp;
+    if (!Cp || !Cp.addFind) return;
+    for (const [t, def] of Object.entries(TRAILS)) def.steps.forEach((st, k) => {
+        if (st.at !== "office") return;
+        Cp.addFind({ id: `secrets_${t}_${k}`, co: st.co, spot: st.spot || "file", label: st.find,
+            when: () => { const T = S.trails[t]; return live() && !!T && !T.done && T.step === k && R.stepOpen(T, k, today()) === "ok"; },
+            run: (rt, o) => {
+                if (o && o.seen) {          // (caught at the boss's drawer: the cleaner / the staff say so; the next link hears of it)
+                    placeApi.spotted(t, k);
+                    try { if (rt && rt.say) rt.say("", st.guard ? st.guard.line : "Can I HELP you?"); } catch (e) { /* room */ }
+                    return;
+                }
+                foundStep(t, k);
+                try { if (rt && rt.bubble && rt.lulu) rt.bubble(st.see, rt.lulu.obj, 3.4); } catch (e) { /* room */ }
+            } });
+    });
+}
+
 // ── wiring ───────────────────────────────────────────────────────────────
 let t5 = 0;
 hook("prerender", dt => {
@@ -455,6 +476,7 @@ on("boot", () => {
     favourSpot();
     try { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(PLC.spot(placeApi)); } catch (e) { console.error("[secrets] trail spot", e); }
     houseHooks();
+    officeHook();
 });
 
 ctx.secrets = {

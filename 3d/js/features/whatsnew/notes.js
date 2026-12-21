@@ -16,9 +16,22 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-21 ──
+    { id: "careers-advisor-pothole", date: "2026-12-21", kind: "small", emoji: "🕳️", title: "Pick the pothole",
+        text: "As the mayor's advisor, choose which pothole gets fixed and what the welcome sign's little board says. Then go see it in town." },
     // ── 2026-12-20 ──
     { id: "robbery-till-and-pockets", date: "2026-12-20", kind: "small", emoji: "🦹", title: "The till is right there", adult: true,
         text: "Case the pizza shop's till, then sneak, bluff, or slide a note. Wallets walk off the sidewalk too. Hot money needs washing." },
+    { id: "careers-bar-hearing", date: "2026-12-20", kind: "small", emoji: "⚖️", title: "The bar exam, in court",
+        text: "The bar exam is a mock hearing now: listen to the witness and shout \"Objection!\" at the one line that doesn't hold up." },
+    { id: "freedom-board-early", date: "2026-12-20", kind: "small", emoji: "🛫", title: "A tight connection",
+        text: "Not your group yet at the gate? Try a story. Sometimes the agent waves you on. Sometimes you board LAST, in front of everyone." },
+    { id: "freedom-try-again", date: "2026-12-20", kind: "small", emoji: "🔓", title: "Pick the lock again",
+        text: "Caught picking the cell lock? You can try again. The guard pulls his chair closer, and every try is harder than the last." },
+    { id: "secrets-longer-threads", date: "2026-12-20", kind: "small", emoji: "🧵", title: "Longer threads",
+        text: "Some secrets now lead further than the block. Keep pulling, and one might end somewhere you'd never think to look." },
+    { id: "careers-mayor-everyone", date: "2026-12-20", kind: "small", emoji: "🗳️", title: "One mayor for everyone",
+        text: "Elections are shared now: run against other players where you live. Whoever wins is everybody's mayor in that town." },
     { id: "campus-jobs", date: "2026-12-20", kind: "small", emoji: "💼", title: "Work at Kumquat", where: "hw:campus",
         text: "Ask Tova in the atrium about a job: start as a Maven, run the tour, cue the keynote, fix the prototype, and one day face the board." },
     { id: "campus-lab-leak", date: "2026-12-20", kind: "secret", emoji: "🔬", title: "Under the cloth",
@@ -58,6 +71,8 @@ export const NOTES = [
         text: "The goods outside the makolet and Shmerel's van can go in your pocket. The keeper might be looking. And keepers remember." },
     { id: "careers-own-signs", date: "2026-12-20", kind: "small", emoji: "🪧", title: "New signs on the street",
         text: "The Shmooze's newsroom, the herring shop and the seminar room put up their own signs. No more FOR LEASE over the door." },
+    { id: "safes-pan", date: "2026-12-20", kind: "small", emoji: "🍳", title: "No code? There's a pan",
+        text: "Holding a frying pan at a safe, you can bash it open. The whole house will hear it." },
     { id: "safes-that-differ", date: "2026-12-20", kind: "big", emoji: "🔐", title: "Not every safe is a safe",
         text: "Some hide under the rug, in a cookie tin, a filing cabinet or a hollow book. Turn the old dial, roll the wheels, listen to the books." },
     { id: "houses-who-lives-here", date: "2026-12-20", kind: "big", emoji: "🏠", title: "Every house is someone's",

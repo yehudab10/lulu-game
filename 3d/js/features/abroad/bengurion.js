@@ -286,7 +286,14 @@ async function gate(rt) {
     if (st.phase === "booked" || st.phase === "checkin") return rt.say(L.gate.who, st.phase === "booked" ? "Check in at TKA's desk first." : "Security first — the man with the questions.", o);
     if (st.phase !== "passport") return;
     const g = TK.groupNow(st.f);
-    if (g < st.group) return rt.say(L.gate.who, fill(L.gateNotYet, { group: st.group, now: g || "nobody yet" }), o);
+    if (g < st.group) {
+        // (ci/freedom: board early — the agent decides, once a leg; no → the last group)
+        const k = await rt.choose(L.gate.who, fill(L.gateNotYet, { group: st.group, now: g || "nobody yet" }), [L.early.wait, L.early.try], o);
+        if (rt.disposed || k !== 1) return;
+        const r = TK.tryEarly(g);
+        await rt.say(L.gate.who, fill(pick(r.ok ? L.early.ok : L.early.no), { group: r.group }), o);
+        if (!r.ok || rt.disposed) return;
+    }
     await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o);
     if (rt.disposed) return;
     TK.advance("boarded");
