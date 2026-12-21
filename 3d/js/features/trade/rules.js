@@ -22,16 +22,28 @@ export const fees = (B, n) => { let s = 0; for (let k = 0; k < n; k++) s += bagF
 export const bagsFor = (B, kg) => Math.max(0, Math.ceil(kg / B.kg - 1e-9));
 /** Duty at the red lane: on what she PAID, over the allowance. */
 export const duty = (C, paid) => Math.max(0, Math.round((Math.max(0, paid) - C.allowance) * C.rate));
+/** A good's duty rate on a side: a luxury (a dish, a vase, a sneaker) pays `lux`, the rest `rate`. */
+export const rateOf = (C, good) => (good && good.lux && C.lux != null ? C.lux : C.rate);
+/** Duty on a load (units { g, paid }): each at its own rate, the allowance off at the plain rate. */
+export const dutyOn = (C, GOODS, units) => Math.max(0, Math.round(units.reduce((s, u) => s + (u.paid | 0) * rateOf(C, GOODS[u.g]), 0) - C.allowance * C.rate));
 /** The calendar's multiplier for a good (features/seasons' day ids). */
 export function seasonMul(SEASONS, id, ids = []) {
     let m = 1;
     for (const s of SEASONS) if (s.when.some(w => ids.includes(w)) && s.mul[id]) m *= s.mul[id];
     return m;
 }
-/** The green lane (slice 3): the chance an officer stops her. heat = the trick again, cooled. */
-export const greenStop = (G, { bags = 1, file = false, heat = 0 } = {}) => Math.min(0.95, G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3))));
-/** Caught in the green lane: everything seized + a fine; federal past a size. */
-export const caught = (G, paid) => ({ fine: Math.round(Math.max(0, paid) * G.fine), federal: paid > G.federal });
+/** The green lane (slice 3): the chance an officer stops her. bags = the load in Shlepper-loads (a jet's hold counts its kilos
+ *  the same way); heat = Officer Plotz's interest (+1 a walk, cooling by half every GREEN.fade played days); way: "lane"
+ *  (walk the green lane) · "box" (the mislabeled box at the red desk) · "broker" (Shimmy's guy) · "jet" (her own stand). */
+export const greenStop = (G, { bags = 1, file = false, heat = 0, way = "lane" } = {}) => {
+    const p = G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3)));
+    const m = way === "lane" ? 1 : ((G.ways && G.ways[way] && G.ways[way].mul) || 1);
+    return Math.min(0.9, Math.max(0, p * m));
+};
+/** Caught: THAT load seized (into the cage) + a fine in proportion to what she paid for it; past `federal` the federal charge. */
+export const caught = (G, paid) => ({ fine: Math.round(Math.max(0, paid) * G.fine), federal: paid > G.federal, charge: paid > G.federal ? G.fedCharge : G.charge });
+/** Officer Plotz's interest now (cooled by played days). */
+export const heatNow = (G, h, at, today) => cool(h, today - (at | 0), G.fade);
 /** Has a unit gone off? (dates) */
 export const spoiled = (good, boughtDay, today) => !!(good.spoil && today - boughtDay >= good.spoil);
 
@@ -57,6 +69,7 @@ export function heal(S) {
     S.played = Math.max(0, S.played | 0);
     S.heat = Math.max(0, +S.heat || 0); S.heatAt = S.heatAt | 0;
     S.held = Math.max(0, S.held | 0); S.heldAt = S.heldAt | 0; S.legs = Math.max(0, S.legs | 0);
+    S.heatIl = Math.max(0, +S.heatIl || 0); S.heatIlAt = S.heatIlAt | 0; S.owe = Math.max(0, S.owe | 0); S.box = !!S.box; S.jet = !!S.jet;
     S.made = +S.made || 0; S.spent = +S.spent || 0;
     if (!["", "out", "back"].includes(S.dir)) S.dir = "";
     if (!Array.isArray(S.orders)) S.orders = [];

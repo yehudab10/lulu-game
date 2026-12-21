@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "trade-green-lane", date: "2026-12-21", kind: "small", emoji: "🟩", title: "Nothing to declare?",
+        text: "At customs you can walk the green lane. Officer Plotz might stop you, and he remembers faces. Or ask Shimmy: he knows a guy." },
     { id: "limits-more-never-less", date: "2026-12-21", kind: "small", emoji: "🏘️", title: "More is always more",
         text: "Another house, another shift, another safe — it always adds now. A little less each time, never nothing. A sixth house pays too." },
     { id: "trade-jobber", date: "2026-12-21", kind: "small", emoji: "🚚", title: "Another bag always pays",
