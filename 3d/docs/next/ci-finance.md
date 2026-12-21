@@ -146,6 +146,20 @@ Event `finance:pass` { kind, from }. Test in `finance7`. Item 6 below is DONE.
 - **The sim after ci/limits + the fairer tape**: `financerules` re-run on main after both landed — every play greedy loses,
   careful "some" (boiler −13,367 / +572; churn −9,592 / +524; insider −21,053 / +545 …). Items 1 + 4 below are DONE.
 
+### HANDED OVER AGAIN (2026-12-21, part 2 — the open list is DONE)
+Everything in the earlier hand-over list below is landed (each has its own section above). What's still for the next session:
+- **ci/ipo** uses `ctx.finance.commission` (file / case / banned / open / room). Its listing ban's crooked way back
+  (a "compliance consultant") is ci/ipo's to add as a filing row — finance only records + says the ban. Add fields additively.
+- **ci/highlife** hooks the events `finance:bonus` { n, from: "boiler" | "fund", … }, `finance:party` { cost }, `finance:pass`.
+  Build nothing there from here. `finance:founder` (reaching Founder at the fund) was never emitted: careers promotes
+  inside its engine — emit it from a `careers:rank`-style event if ci/highlife wants it.
+- **The boiler room on Gelt Street** goes live the moment ci/wallst's `boiler` room is on main (`financerooms` then runs its step
+  instead of skipping — check it once then).
+- **Later ideas (not started):** the reporter's scoop she can sit on (`careers:news` → a delayed `ctx.stocks.move` + a `know` mark,
+  like `links.js` › brief); COOKED BOOKS before an earnings day (needs a one-line `corp:crook` event in ci/corporate's file);
+  the cop / thief knowing first (needs a delayed move in ci/stocks).
+- Pictures: `3d/docs/qa/finance-*.png` (l1–l4, l7 phones, rooms + their door views, the upright fund floor, the boiler room).
+
 ### 📞 The boiler shift in ci/wallst's OWN room (2026-12-21) — LANDED (live once ci/wallst's `boiler` room is on main)
 `index.js › boilerDesk` + `ctx.wallst.addDesk("boiler", { id: "finBoilerPhone", spot: "desk" })`: "📞 Grab a phone (Shtick & Sons)" —
 Mr. Shtick (the room's `rt.byId.shtick`) turns away someone without a broker licence (→ the investment desk), else the SAME boiler
