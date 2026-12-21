@@ -207,11 +207,18 @@ export function buildStreet(root) {
         // (roadmap 77 C, ci/highlife) THE RESIDENCES: a stone portal at the fund tower's left end, a gold-edged canopy over the
         // walk, a black door — the penthouse's own way in (wallst/penthouse.js); Ruben the doorman stands beside it (outside.js)
         if (id === "fund") {
-            const F = frame(P), a0 = -F.hw + 3.2;
-            fbox(G, F, a0 - 0.5, a0 + 1.8, 0, 3.4, -3.0, -0.05, "#37474f");                 // the portal (out to the lot's front)
+            const F = frame(P), a0 = -F.hw + 6.5;
+            // the residences' stone face: a pale limestone bay rising out of frame with window rows (the tower reads as a tower
+            // from the walk), brass bands, then the portal + the canopy out over the walk (all in the street's merged geometry)
+            fbox(G, F, a0 - 2.4, a0 + 3.7, 0, 30, -3.0, -0.35, "#d6cfc2");
+            for (let y = 4.5; y < 30; y += 3.2) fbox(G, F, a0 - 2.4, a0 + 3.7, y, y + 0.18, -0.36, -0.2, "#bfb6a6");
+            fwindows(GL, F, a0 - 2.0, a0 + 3.3, 4.8, 29.5, -0.33, 8, 4, "#a9c4d6");
+            for (const s of [a0 - 2.5, a0 + 3.8]) fbox(G, F, s - 0.12, s + 0.12, 0, 30, -3.0, -0.2, "#c9a227");
+            fbox(G, F, a0 - 0.5, a0 + 1.8, 0, 3.4, -0.4, -0.05, "#37474f");                 // the portal (out to the lot's front)
             fbox(G, F, a0, a0 + 1.3, 0, 2.8, -0.08, 0.06, "#101010"); fbox(G, F, a0 + 0.6, a0 + 0.7, 0, 2.8, 0.06, 0.09, "#c9a227");
-            fbox(G, F, a0 - 0.7, a0 + 2.0, 3.0, 3.18, -0.05, 2.4, "#1c1c1c"); fbox(G, F, a0 - 0.7, a0 + 2.0, 3.18, 3.62, 2.3, 2.42, "#c9a227"); fsign(T, F, "residences", a0 - 0.62, a0 + 1.92, 3.21, 3.59, 2.44);
-            for (const s of [a0 - 0.6, a0 + 1.9]) fbox(G, F, s - 0.04, s + 0.04, 0, 3.0, 2.3, 2.38, "#c9a227");   // the canopy's brass poles
+            fbox(G, F, a0 - 1.6, a0 + 2.9, 3.0, 3.18, -0.05, 3.0, "#1c1c1c"); fbox(G, F, a0 - 1.6, a0 + 2.9, 3.18, 3.66, 2.9, 3.02, "#c9a227"); fsign(T, F, "residences", a0 - 1.1, a0 + 2.4, 3.22, 3.62, 3.04);
+            for (const s of [a0 - 1.5, a0 + 2.8]) fbox(G, F, s - 0.05, s + 0.05, 0, 3.0, 2.85, 2.95, "#c9a227");   // the canopy's brass poles
+            fbox(G, F, a0 - 1.6, a0 + 2.9, 0, 0.02, -0.05, 3.0, "#7b1f1f");                 // the red carpet under it
             fbox(G, F, a0 + 0.25, a0 + 1.05, 2.86, 2.98, 0.05, 0.1, "#c9a227");             // the brass plate ("70")
             const a = F.at(a0 + 0.65, 1.4), m = F.at(a0 + 2.3, 0.7);
             doors.push({ id: "penthouse", room: "penthouse", x: a.x, z: a.z, fx, fz, name: "Chutzpah Tower — the residences", home: true,

@@ -206,11 +206,22 @@ export async function dinner(rt) {
 }
 /** Lulu in the free chair between the cousin and the CEO for the dinner (stands again after); the cheque's leather folder
  *  on the cloth in front of her while it's on the table. */
+const SEAT_TOP = 0.5;
 const sitSpot = () => { try { const s = ctx.wallst.spots("grill").seats; return s && s[1]; } catch (e) { return null; } };
 export function sitDown(rt, on) {
     const me = rt && rt.lulu && rt.lulu.obj, sp = sitSpot();
     if (!me) return;
-    if (on && sp) { EV.stood = { x: me.position.x, z: me.position.z }; me.position.set(sp.x, 0.07, sp.z); me.rotation.y = sp.ry || 0; rt.luluPose = { sit: true }; EV.seated = true; }
+    if (on && sp) {
+        EV.stood = { x: me.position.x, z: me.position.z };
+        // ON the chair: her rig drops 0.35 to sit, so lift her by what her own hips lack to reach the seat (the chairs' top is
+        // at 0.5; Lulu is shorter than the diners, whose people.js rig lands there from 0.06)
+        let hip = 0.62;
+        try { const H = rt.lulu.bones && (rt.lulu.bones.Hips || rt.lulu.bones.Lap); if (H && !rt.luluPose) { me.updateMatrixWorld(true); const v = H.getWorldPosition(new THREE.Vector3()); if (v.y - me.position.y > 0.2) hip = v.y - me.position.y; } } catch (e) { /* the default */ }
+        EV.seatY = Math.max(0.07, SEAT_TOP - (hip - 0.35));
+        me.position.set(sp.x, EV.seatY, sp.z); me.rotation.y = sp.ry || 0; rt.luluPose = { sit: true }; EV.seated = true;
+        // the camera over her shoulder, three-quarters on: her and the table, not the chair's back
+        try { if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = (sp.ry || 0) + 0.85; } catch (e) { /* */ }
+    }
     else { rt.luluPose = null; me.position.y = 0; EV.seated = false; folder(rt, false); }
 }
 export function folder(rt, on) {
@@ -288,4 +299,4 @@ const TOP = { fund: 4, broker: 5, trader: 5, analyst: 5 };
 on("careers:role", ev => { if (ev && ev.how === "promoted" && TOP[ev.role] && ev.rank >= TOP[ev.role]) standing(ev.role === "fund" ? "founder" : "partner"); });
 on("finance:founder", () => standing("founder"));
 
-export const api = { EV, st, invite, invited, standing, sitDown, folder, whyInvite, day, car, carLabel, back, cheque, dinner, firm, get state() { return JSON.parse(JSON.stringify(st())); } };
+export const api = { EV, st, invite, invited, standing, sitDown, folder, diners: rt => guests(rt), whyInvite, day, car, carLabel, back, cheque, dinner, firm, get state() { return JSON.parse(JSON.stringify(st())); } };

@@ -82,8 +82,8 @@ module.exports = {
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
       t.check("Ruben stands by the door (a person, made with the street's vendors)", await t.until(`!!(__lulu3d.ctx.wallst.debug.out.OUT.doormen && __lulu3d.ctx.wallst.debug.out.OUT.doormen.length)`, "the doorman", 15000));
-      await g(`(() => { const D = ${O}.S.doors.find(d => d.id === "penthouse"), x = D.x + D.fx * 3.4 + D.fz * 1.2, z = D.z + D.fz * 3.4 - D.fx * 1.2, h = Math.atan2(-D.fx, -D.fz); const p = ctx.manhattan.toWorld(x, z), F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = h; F.h = h; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = h; return true; })()`);
-      await t.frames(40);
+      await g(`(() => { const D = ${O}.S.doors.find(d => d.id === "penthouse"), x = D.x + D.fx * 2.6 + D.fz * 0.4, z = D.z + D.fz * 2.6 - D.fx * 0.4, h = Math.atan2(-D.fx, -D.fz); const p = ctx.manhattan.toWorld(x, z), F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = h; F.h = h; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = h; return true; })()`);
+      await t.frames(200);
       await t.shot("door-sideways");
       // she's a resident: the door → the elevator → the room
       await g(`(() => { const D = ${O}.S.doors.find(d => d.id === "penthouse"); ctx.wallst.debug.out.enterDoor(D); return true; })()`);
@@ -117,8 +117,10 @@ module.exports = {
       await g(`ctx.interiors[ctx.wallst.room("grill")].enter({ exit: () => L3.setState("footRun", { resume: "interior" }) })`);
       if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "wallstGrill"`, "in the Grill", 60000)) {
         await t.frames(20);
-        await g(`(() => { const r = __interiors.room; ctx.highlife.evening.sitDown(r, true); ctx.highlife.evening.folder(r, true); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = r.lulu.obj.rotation.y + 2.4; return true; })()`);
-        t.check("Lulu sits at the round table, the cheque's folder in front of her", await g(`!!(__interiors.room.luluPose && __interiors.room.luluPose.sit && __interiors.room.data.hlFolder && __interiors.room.data.hlFolder.visible)`));
+        await g(`(() => { const r = __interiors.room; ctx.highlife.evening.diners(r); ctx.highlife.evening.sitDown(r, true); ctx.highlife.evening.folder(r, true); return true; })()`);
+        const hy = await g(`(() => { const r = __interiors.room, H = r.lulu.bones && (r.lulu.bones.Hips || r.lulu.bones.Lap); if (!H) return null; const v = H.getWorldPosition(r.lulu.obj.position.clone()); return v.y; })()`);
+      t.check(`…ON the chair, among the diners (her lift ${await g(`ctx.highlife.evening.EV.seatY`)}; hips at ${hy == null ? "?" : hy.toFixed(2)} once seated)`, hy != null && hy >= 0.5 && await g(`!!__interiors.room.byId.hlCousin`));
+      t.check("Lulu sits at the round table, the cheque's folder in front of her", await g(`!!(__interiors.room.luluPose && __interiors.room.luluPose.sit && __interiors.room.data.hlFolder && __interiors.room.data.hlFolder.visible)`));
         await t.L(`import("./js/core/dialog.js").then(m => { for (let k = 0; k < 6 && m.isOpen(); k++) { m.dialogFastForward(); m.closeDialog(); } return true; })`);
         await t.frames(160); await t.shot("dinner-sideways");
         await g(`(ctx.highlife.evening.sitDown(__interiors.room, false), true)`);
