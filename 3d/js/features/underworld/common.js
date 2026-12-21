@@ -128,11 +128,13 @@ export function lulu(text, force = false) {
     return false;
 }
 /** A speech bubble over anyone / any car. cls: angry | nice | cop | kid. */
-export function bubble(text, obj, { dur = 2.8, y = 2.3, cls = "angry" } = {}) {
+export function bubble(text, obj, { dur = 2.8, y = 2.3, cls = "angry", own = false } = {}) {
     if (!text || !obj || ctx.skipping) return false;
     try {
-        if (ctx.banter && ctx.banter.bubble && ctx.banter.bubble(text, obj, { dur, y, cls })) return true;
-        if (onFoot() && ctx.foot.say) return !!ctx.foot.say(obj, text, dur);
+        // (on foot: foot's bubbles — banter's layer is the DRIVING one and isn't drawn on foot; ci/thieves found the
+        //  pickpocket's lines never showed)
+        if (onFoot() && ctx.foot.say) return !!ctx.foot.say(obj, text, dur, { own, cls: cls === "angry" ? "" : cls, y: y - 0.25 });
+        if (ctx.banter && ctx.banter.bubble && ctx.banter.bubble(text, obj, { dur, y, cls, own })) return true;
     } catch (e) { /* no banter */ }
     return false;
 }

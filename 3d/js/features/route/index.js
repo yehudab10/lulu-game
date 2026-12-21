@@ -17,7 +17,7 @@
 //  jam / raise / rob. Stats routeMachines, routeCollects, routeCoins.
 // ────────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, emit, css } from "../../core/ctx.js";
-import { store, saveSoon, wallet } from "../../core/save.js";
+import { store, saveSoon, wallet, shared } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
@@ -26,7 +26,9 @@ import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, HOUR_MS, MOTTEL, LINES, SHLOIMY 
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
 import { cartInit, mottelOps, mottelDo, cartDebug } from "./cart.js";
-import { CART } from "./data.js";
+import { CART, TRUNK } from "./data.js";
+/** Cases her car holds: the car she drives (a truck holds more — data.js › TRUNK). */
+export function trunkCases() { try { const k = shared.get().selectedSkin; return (TRUNK[k] && TRUNK[k].cases) || STOCK.trunk; } catch (e) { return STOCK.trunk; } }
 
 export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledger: [] });
 if (!Array.isArray(S.machines)) S.machines = [];
@@ -198,7 +200,7 @@ export async function talkMottel() {
         let first = !S.metMottel;
         S.metMottel = true;
         for (let k = 0; k < 8; k++) {
-            const room = STOCK.trunk * STOCK.case - S.car;
+            const room = trunkCases() * STOCK.case - S.car;
             const cops = mottelOps();
             const ops = [MOTTEL.buyDented(MACHINES.dented.price), MOTTEL.buyFresh(MACHINES.fresh.price), MOTTEL.cases(0, STOCK.caseCost), "A tip?", "Not now", ...cops.map(o => o.label)];
             const i = await choose(MOTTEL.name, k ? "Anything else?" : first ? MOTTEL.hello[0] : MOTTEL.hello[1], ops, MO);
@@ -312,7 +314,7 @@ export async function talkMachine(m) {
                 m.price = PRICE.steps[pi + (a === "up" ? 1 : -1)];
             } else if (a === "away") {
                 if (m.box > 0) { const c = R.collect(m); if (c.take > 0) addCoins(c.take, "route"); }
-                S.car += Math.min(m.stock, STOCK.trunk * STOCK.case - S.car);
+                S.car += Math.max(0, Math.min(m.stock, trunkCases() * STOCK.case - S.car));
                 S.machines.splice(S.machines.indexOf(m), 1);
                 S.loose.push(m.kind);
                 log(`${P.emoji} Took the machine away from ${placeName(m)} — back on Mottel's truck`);
@@ -403,5 +405,5 @@ ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
     cart: cartDebug,
-    debug: { W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
+    debug: { trunkCases, W, ENV, R, build, redraw, talkMottel, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };

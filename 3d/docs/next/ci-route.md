@@ -44,10 +44,10 @@ of earn's work ≈ 150–250.
 
 ### Retuned for the coordinator (2026-12-21): skill + capital buy a step up
 New machines take a card reader (`MACHINES.fresh.pay` — people pay 0.8 more for the same snack) and hold 80; spots' people
-doubled; a van holds 20 cases (`STOCK.van`). Operators (15 played hours; `ROUTE_DAYS=120` → 60):
+doubled; her car's trunk holds 8 cases, the Kugeltruck (dealers' EV_CARS.tushla_kugel, 24,000 — the one truck she can own) 20 (`data.js › TRUNK`, by `selectedSkin`; the sim reads the same table). The truck only saves dock trips: in an ordinary car the excellent route earns the same 674/h with 34 min/h of rounds instead of 30. Operators (15 played hours; `ROUTE_DAYS=120` → 60):
 - lazy (3 dented, price 4, a round every 3 game days): 71 / played hour
 - decent (5 dented, price 4, daily rounds, 45 min/h): 269 / played hour ≈ earn's best honest hour
-- excellent (5 new, a van, Shloimy bought out, price 6–7, a round every 1.5 game days, 30 min/h): 674 (833 over 60 h) ≈ 2.7–3.3× earn's best
+- excellent (5 new, Shloimy bought out, any car, price 6–7, a round every 1.5 game days, 30 min/h): 674 (833 over 60 h) ≈ 2.7–3.3× earn's best
 - excellent with 10: 652 (1,090 over 60 h) — 111 a machine-hour against 167 with 5
 - 🌭 the cart (slice 3): lazy (Midwood, serves 55 %, every other lunch) 83/h · decent (Midwood, 78 %) 281/h for 9.5 min · excellent (Gelt Street, 93 %) 651/h for 9.5 min = 70 a played minute (the machines: ~22)
 - the excellent operator with both: ≈ 1,325 a played hour for ~40 min of each (1,496 over 60 h) → the penthouse ≈ 600–680 played hours

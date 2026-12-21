@@ -39,6 +39,7 @@ module.exports = {
       t.check(`sim: a neglected route sells only its first stock — then nothing (nets ${worst}; sold ${sim.neglect.map(r => r.sold)})`, sim.neglect.every(r => r.sold <= r.N * 36 && r.net < r.N * 36 * 4));
       const O = sim.ops;
       t.check(`sim: skill + capital pay — lazy ${O.lazy.perHour} < decent ${O.decent.perHour} < excellent ${O.excellent.perHour} a played hour; excellent ≈ 2–4× earn's best honest hour (250), its rounds ≤ 60 % of the hour`, O.lazy.perHour < O.decent.perHour && O.decent.perHour < O.excellent.perHour && O.excellent.perHour >= 500 && O.excellent.perHour <= 1000 && O.excellent.workMin <= 15 * 36);
+      t.check(`sim: the excellent numbers don't lean on a truck — in an ordinary 8-case car ${O.excellentCar.perHour}/h for ${Math.round(O.excellentCar.workMin / 15)} min/h of rounds (the Kugeltruck: ${O.excellent.perHour}/h, ${Math.round(O.excellent.workMin / 15)} min/h)`, O.excellentCar.perHour >= O.excellent.perHour * 0.9 && O.excellentCar.workMin <= 15 * 36);
       t.check(`sim: the 10th machine still worth less than the 5th (excellent: per machine-hour ${O.excellent.perMachineHour} → ${O.excellent10.perMachineHour})`, O.excellent10.perMachineHour < O.excellent.perMachineHour && O.excellent10.perCapital < O.excellent.perCapital);
       const CT = sim.carts;
       t.check(`sim: the Gelt Street cart is the best played minute in the feature (${CT.excellent.perPlayedMin} a minute of the line vs the machines' ${O.excellent.perWorkMin} a minute of rounds; Midwood ${CT.decent.perPlayedMin})`, CT.excellent.perPlayedMin > O.excellent.perWorkMin && CT.excellent.perPlayedMin > CT.decent.perPlayedMin && CT.lazy.perHour < CT.decent.perHour);
@@ -96,6 +97,7 @@ module.exports = {
     await click(/A dented one/); await advance();
     t.check(`a dented machine: −650 (${c0} → ${await coins()}), on Mottel's truck`, await coins() === c0 - 650 && await g(`ctx.route.S.loose.length === 1`));
     await click(/Cases of stock/); await click(/^2 · /); await advance();
+    t.check("her car's trunk: 8 cases (a Kugeltruck would hold 20)", await g(`ctx.route.debug.trunkCases() === 8`));
     t.check("two cases in her car (40 items, −68)", await g(`ctx.route.S.car === 40`) && await coins() === c0 - 650 - 68);
     await click(/Not now/); await t.frames(20);
 
