@@ -108,7 +108,7 @@ app (→ a station switch in the car). Both stay until he says.
 
 ## 3. What landed (2026-12-21) — slices 1–3 together
 
-After pictures: `3d/docs/qa/phone-after-{up,side}-2026-12-21.png`.
+After pictures (re-shot on main's head with the SAME rich save as the before sheets, before ↔ after side by side): `3d/docs/qa/phone-after-{rich-up,rich-side,mine-contacts-whatsnew,driving-pause}-2026-12-21.png`.
 
 | | before | after |
 |---|---|---|
@@ -132,9 +132,10 @@ lookpass7lp6. New: `phonesimple`, `phoneaudit`.
    out of ❚❚ → the 📱 Camera. Tests: `phone` (no Radio icon, the switch tunes + reaches 📴 off, Camera opens photo mode),
    `play` (no Photo mode row in ❚❚, the 📱 Camera opens it over the paused run and ○ comes back).
 2. `store/RESUBMIT_18PLUS.md`: "Phone > Messages > Stocks" is now "Phone > My stuff > Stocks" (the coordinator edits it).
-3. 💼 Jobs still opens on a dark "why not" card + a strip of six pictures before the shifts (scrolls 450 px upright) —
-   fold the strip into the line, shifts first.
-4. The Map's top half (picture + chips) is fixed size; sideways it's fine, upright the list starts at ~60 % down.
+3. **DONE** 💼 Jobs opens ON the shifts she can take; the "why not" line + the strip of driving jobs are under them. First job
+   row: 285 → 54 px from the top upright (207 → 52 sideways); the page's scroll 446 → 408 (it is the six shifts now).
+4. **DONE** 🗺️ Map upright: the picture takes ≤ 40 % of the page; the list folds to 5 + "Show all". Scroll 2,713 → 611 px;
+   the first place row on screen (tested in phonesimple, upright + sideways).
 5. The Mini shows less: unchanged and still makes sense (the extra is in what the Map shows).
-6. Contacts' 4 help tiles + Ima are the first five on purpose; contacts that need her (a "!" scene) should jump up — today
-   only the help orgs carry the "!".
+6. **DONE** 📞 Contacts that need her come first: `addContact({ need() })` (City Hall while a bill is owed; a person pin with a
+   badge; a help line with a scene waiting) — tested: a bill → City Hall is the first contact.

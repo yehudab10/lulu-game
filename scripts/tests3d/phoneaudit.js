@@ -18,6 +18,7 @@ const MEASURE = `(() => {
   return { nodes: card ? card.querySelectorAll("*").length : 0, buttons: btns.length, small,
     rows: body ? body.querySelectorAll(".lp-row, .lp-tile, .pin-row, .lp-thr").length : 0,
     scroll: sc ? Math.max(0, sc.scrollHeight - sc.clientHeight) : 0, view: sc ? sc.clientHeight : 0,
+    firstRow: (() => { const r = body && [...body.querySelectorAll(".lp-row:not(.lp-mini), .pin-row")].find(e => e.offsetParent !== null); return r && sc ? Math.round(r.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null; })(),
     labels: btns.map(b => (b.innerText || "").replace(/\\s+/g, " ").trim().slice(0, 40)).filter(Boolean).slice(0, 60) };
 })()`;
 
@@ -91,6 +92,19 @@ module.exports = {
     })()`);
     R.forced = forced;
     await pass("rich", ["up", "side"]);
+    // ── driving: the 📻 station switch beside the 📱 · the pause menu (no Photo mode) ──
+    await g(`(ctx.phone.closePhone(), ctx.foot && ctx.foot.debug && ctx.foot.debug.getIn && ctx.foot.debug.getIn(), true)`);
+    if (await t.until(`__lulu3d.state === "playing"`, "driving", 30000)) {
+      for (const shape of ["up", "side"]) {
+        const [w, h] = SIZES[shape];
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(30);
+        await shot(`drive-${shape}-radio-switch`);
+        await t.tap(9); await t.frames(10);
+        R["pause-" + shape] = await t.L(`[...document.querySelectorAll("#screenCard .btn")].map(b => b.textContent.replace(/\s+/g, " ").trim()).filter(Boolean)`);
+        await shot(`drive-${shape}-pause-menu`);
+        await t.tap(9); await t.frames(10);
+      }
+    }
     if (OUT) fs.writeFileSync(OUT, JSON.stringify(R, null, 1));
     t.check("audit written", true, OUT || "(no PHONEAUDIT_OUT)");
   },

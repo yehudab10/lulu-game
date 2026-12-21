@@ -48,7 +48,9 @@ addApp({
         // (ci/lookpass: a phone held SIDEWAYS — the map is the left column, as tall as the panel shows; both drawings fit any
         //  shape. Upright keeps its 0.82 shape.)
         const side = window.matchMedia && matchMedia("(max-height: 520px) and (orientation: landscape)").matches;
-        const tall = side ? Math.max(140, (el.clientHeight || 0) - 18) : w * 0.82;
+        // (ci/phone: upright, the map takes at most ~40 % of the page so the places she came for start on screen — it was 0.82 of
+        //  the width, and the list began below the fold)
+        const tall = side ? Math.max(140, (el.clientHeight || 0) - 18) : Math.min(w * 0.82, Math.max(150, (el.clientHeight || 520) * 0.4));
         cv.width = Math.round(w * dpr); cv.height = Math.round(tall * dpr); cv.__u = dpr; cv.__side = side;
         const paint = () => {
             // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS; ci/lookpass: on a town's map too)
@@ -132,16 +134,21 @@ addApp({
         } else {
             // (QA 2026-11-27: why she can't take one goes FIRST — under six greyed-out rows it was off the bottom of a phone)
             // (the lock pill: the drawn lock + the words — a trailing emoji drew as a white blob on the dark pill: lookpass6)
-            if (why) html += `<p class="lp-note lp-why lp-lock">🔒 ${esc(why.replace(/\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*$/u, ""))}</p>`;
+            // (ci/phone, the owner 2026-12-21: "so much buttons… a cluttered ui of scrolling" — when she can't take a driving job
+            //  right now, the jobs she CAN take (the shifts on foot) come first and the reason is ONE small line under them;
+            //  it was a dark card + a strip of six pictures + a tip that pushed the shifts 450 px down)
             const ids = ["cab", "delivery"].concat(ctx.law && !(partyOn() && !ctx.enabled("law")) ? ["getaway"] : [], h.listed ? h.listed() : []);
-            // (QA 2026-11-27: none takeable right now → one line of what's waiting, not six greyed-out rows that pushed
-            //  the reason — and on a phone on its side everything else — off the screen)
-            if (why) html += `<div class="lp-card lp-jobswait"><span class="lp-strip">${ids.filter(id => JOBS[id]).map(id => `<i style="--a:${JOBS[id].color || "#FFA000"}">${jobPic(id, JOBS[id].emoji)}</i>`).join("")}</span><small class="lp-chip">${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></div>`;
-            else html += ids.filter(id => JOBS[id]).map(id => { const d = JOBS[id]; return `<button class="btn lp-row lp-job" data-job="${id}"><span class="lp-av" style="--c:${d.color}">${jobPic(id, d.emoji)}</span>
+            if (why) {
+                for (const x of JOB_EXTRAS) { try { html += x.html() || ""; } catch (e) { console.error("[phone] jobs extra", x.id, e); } }
+                html += `<p class="lp-note lp-why lp-lock">🔒 ${esc(why.replace(/\s*\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*$/u, ""))}</p>`
+                    + `<div class="lp-card lp-jobswait"><span class="lp-strip">${ids.filter(id => JOBS[id]).map(id => `<i style="--a:${JOBS[id].color || "#FFA000"}">${jobPic(id, JOBS[id].emoji)}</i>`).join("")}</span><small class="lp-chip">${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></div>`;
+            } else {
+                html += ids.filter(id => JOBS[id]).map(id => { const d = JOBS[id]; return `<button class="btn lp-row lp-job" data-job="${id}"><span class="lp-av" style="--c:${d.color}">${jobPic(id, d.emoji)}</span>
                 <span class="lp-tx"><b>${esc(d.name)}</b><small>${esc(d.blurb)}</small></span><span class="lp-meta lp-go">Take it</span></button>`; }).join("");
-            html += `<p class="lp-fine lp-tip">…or drive into a ringing ☎️ payphone.</p>`;
+                html += `<p class="lp-fine lp-tip">…or drive into a ringing ☎️ payphone.</p>`;
+            }
         }
-        for (const x of JOB_EXTRAS) { try { html += x.html() || ""; } catch (e) { console.error("[phone] jobs extra", x.id, e); } }
+        if (job || !why) for (const x of JOB_EXTRAS) { try { html += x.html() || ""; } catch (e) { console.error("[phone] jobs extra", x.id, e); } }
         // (🎨 Paint & Pray: one row here while she's wanted — it isn't an app of its own any more; at the TOP, it's what a
         //  wanted player opened Jobs for — at the bottom it was under the jobs she can't take while wanted)
         const paint = ctx.law && ctx.law.wanted > 0 && ctx.streets && ctx.streets.paint && ctx.streets.paint.nearest && !partyOn();

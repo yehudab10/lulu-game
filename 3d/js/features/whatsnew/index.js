@@ -244,7 +244,7 @@ on("boot", () => {
             render(el, api) {
                 // (ci/phone: the 📱 shows what's NEW to her first; the whole history is ONE row under it — the owner asked for the
                 //  history, 2026-12-06 — and in ⚙️ More › What's new)
-                const P = pick(), un = new Set(unseenShown().map(n => n.id)), all = PHONE_ALL.on;
+                const P = pick(), un = new Set(unseenShown().map(n => n.id)), all = PHONE_ALL.on || !un.size;      // (nothing unread: the whole list)
                 const n = P.groups.reduce((k, g) => k + g.items.length, 0);
                 if (!all) P.groups = P.groups.map(g => Object.assign({}, g, { items: g.items.filter(x => un.has(x.id)) })).filter(g => g.items.length);
                 el.innerHTML = `<div class="wn-phone"><div class="wn-list">${listHtml(P)}</div>${all ? "" : `<button class="btn lp-row lp-mini" id="wnPhoneAll">📜 Everything new this month · ${n}</button>`}<button class="btn wn-pgot" id="wnPhoneGot">Got it</button></div>`;
