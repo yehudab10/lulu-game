@@ -18,7 +18,7 @@
 export const NOTES = [
     // ── 2026-12-21 ──
     { id: "limits-more-never-less", date: "2026-12-21", kind: "small", emoji: "🏘️", title: "More is always more",
-        text: "Another house, another shift, another safe — it always adds now. Each one a little less than the last, never nothing. Your sixth house pays its way too." },
+        text: "Another house, another shift, another safe — it always adds now. A little less each time, never nothing. A sixth house pays too." },
     { id: "trade-cousins", date: "2026-12-21", kind: "small", emoji: "📝", title: "The cousins have a list",
         text: "Cousin Yitzi wants Frosted Shmakes. Mr. Pinter sells them by the case. Fill an order with a name on it and it pays better." },
     { id: "route-helper", date: "2026-12-21", kind: "small", emoji: "🧑‍🔧", title: "Hire Mottel's nephew",
