@@ -27,7 +27,7 @@ export const BOOTHS = [
     { x: -7, z: -2.5, c: 0 }, { x: 7, z: -2.5, c: 1 }, { x: -5, z: 4.5, c: 2 }, { x: 5, z: 4.5, c: 3 }, { x: 0, z: 1, c: 4 },
 ];
 const TRADERS = [];
-BOOTHS.forEach((b, bi) => { for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + bi; TRADERS.push({ b: bi, x: b.x + Math.sin(a) * 2.35, z: b.z + Math.cos(a) * 2.35, ry: a + Math.PI, look: (k + bi) % 3 ? "man" : "woman", i: TRADERS.length, seed: ((TRADERS.length * 2654435761) >>> 0) / 4294967296 }); } });
+BOOTHS.forEach((b, bi) => { for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + bi; TRADERS.push({ b: bi, x: b.x + Math.sin(a) * 2.35, z: b.z + Math.cos(a) * 2.35, ry: k % 2 ? a : a + Math.PI, look: (k + bi) % 3 ? "man" : "woman", i: TRADERS.length, seed: ((TRADERS.length * 2654435761) >>> 0) / 4294967296 }); } });
 /** The gallery's tour group + the phone clerks (crowd figures too; they're there whenever the floor is open to visitors). */
 const EXTRAS = [
     { x: 11.4, z: 0.4, ry: -Math.PI / 2, y: 3.62, look: "man", top: "#26a69a", gal: true }, { x: 11.5, z: 2.6, ry: -Math.PI / 2, y: 3.62, look: "woman", top: "#ef9a9a", gal: true },
@@ -115,9 +115,9 @@ function buildExchange(rt) {
     S.bake();
     // the big board + the ticker tape (one long strip that slides round: something on the floor always moves)
     rt.data.B = board(); rt.data.b = bell();
-    rt.data.board = sign(rt, 15, 5, 1.5, 6.6, D / 2 - 0.08, Math.PI, (g, w, h) => boardArt(g, w, h, rt.data.B, rt.data.b), false, 1024);
+    rt.data.board = sign(rt, 15, 4.2, 1.5, 3.7, D / 2 - 0.08, Math.PI, (g, w, h) => boardArt(g, w, h, rt.data.B, rt.data.b), false, 1024);
     rt.data.boardKey = rt.data.B.key + rt.data.b.phase;
-    rt.data.tape = sign(rt, 52, 0.55, 0, 3.75, D / 2 - 0.1, Math.PI, (g, w, h) => tapeArt(g, w, h, rt.data.B), false, 2048);
+    rt.data.tape = sign(rt, 52, 0.55, 0, 6.2, D / 2 - 0.1, Math.PI, (g, w, h) => tapeArt(g, w, h, rt.data.B), false, 2048);
     rt.data.tape.mesh.name = "TickerTape";
     sign(rt, 3.4, 1.0, -8.5, 5.0, D / 2 - 0.1, Math.PI, (g, w, h) => { g.fillStyle = "#3e2723"; g.fillRect(0, 0, w, h); drawLines(g, "THE BELL", w / 2, h * 0.36, h * 0.3, "#ffcc66"); drawLines(g, "OPEN 9 · CLOSE 5", w / 2, h * 0.75, h * 0.18, "#ffffff"); });
     sign(rt, 3.2, 1.2, W / 2 - 0.1, 5.6, 0, -Math.PI / 2, (g, w, h) => { g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, w, h); drawLines(g, "VISITORS' GALLERY", w / 2, h * 0.34, h * 0.2, INK); drawLines(g, "please do not shout numbers", w / 2, h * 0.7, h * 0.13, "#8d6e63"); });
@@ -141,7 +141,7 @@ function buildExchange(rt) {
     rt.data.cols = TRADERS.map(t => ({ top: new THREE.Color(JACKETS[BOOTHS[t.b].c]), bot: new THREE.Color(t.i % 2 ? "#263238" : "#37474f"), hair: new THREE.Color(["#3e2723", "#212121", "#8d6e63", "#bdbdbd"][t.i % 4]) }));
     rt.data.shout = 0; rt.data.swing = 0; rt.data.lastRing = null; rt.data.tapeX = 0;
     // ✋ what's here
-    rt.hot({ id: "board", x: 1.5, z: 6.6, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
+    rt.hot({ id: "board", x: 1.5, z: 9.4, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
     rt.hot({ id: "bell", x: -8.5, z: 6.4, r: 1.5, who: "klinger", label: "🔔 Ask about the bell", action: r2 => askBell(r2) });
     rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Up to the visitors' gallery", action: r2 => askGuide(r2) });
     rt.hot({ id: "booth", x: -7, z: -0.4, r: 1.2, label: "🗣️ Listen at a booth", action: r2 => r2.say("a trader in a blue jacket", bell().open ? pick(L.shouts) : pick(L.after), { emoji: "🗣️", color: JACKETS[0] }) });

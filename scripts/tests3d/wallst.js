@@ -82,6 +82,7 @@ module.exports = {
       console.log("  TOP", JSON.stringify(await g(`(() => { const o = []; __interiors.room.set.scene.traverse(n => { if (n.isMesh && n.visible && n.geometry) { const gi = n.geometry, tri = (gi.index ? gi.index.count : gi.attributes.position.count) / 3 * (n.isInstancedMesh ? n.count : 1); let top = n; while (top.parent && top.parent !== __interiors.room.set.scene) top = top.parent; o.push([top.name || top.type, n.name, Math.round(tri)]); } }); const m = {}; for (const [a, b, c] of o) m[a] = (m[a] || 0) + c; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 12); })()`)));
       await budget("the exchange (full floor)", 100, 110000);
       await shot("exchange");
+      if (SHOTS) { await g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(1.5, 0, 3.2); L.rotation.y = 0; return true; })()`); await shot("exchange-board"); await g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(0, 0, -9.8); return true; })()`); }
       await g(`(window.__bells = 0, true)`); await t.L(`import("./js/core/ctx.js").then(m => { m.on("wallst:bell", e => { window.__bells++; window.__ring = e.ring; }); return true; })`);
       await g(`(${W}.MKT.force.hour = 17.01, true)`);
       t.check("5:00 — THE BELL rings the close (and it swings)", await t.until(`window.__bells >= 1 && window.__ring === "close"`, "the close bell", 8000));

@@ -24,7 +24,8 @@ function fan(rt, S, x, z, y) {
     for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(1.1, 0.03, 0.18)), S.M("#8d6e63")); b.position.set(Math.cos(k * Math.PI / 2) * 0.6, -0.05, Math.sin(k * Math.PI / 2) * 0.6); b.rotation.y = -k * Math.PI / 2; g.add(b); }
     g.name = "Fan"; rt.add(g); return g;
 }
-const chairs = (S, x0, z, n, c, dx = 0.7) => { for (let i = 0; i < n; i++) { const x = x0 + i * dx; S.box(c, x - 0.25, x + 0.25, 0.42, 0.48, z - 0.25, z + 0.25); S.box(c, x - 0.25, x + 0.25, 0.48, 0.95, z + 0.2, z + 0.26); S.box("#616161", x - 0.03, x + 0.03, 0, 0.42, z - 0.03, z + 0.03); } };
+/** n chairs in a row along x; `back` = the side the backrest is on (+1: +z, the sitter faces −z · −1: −z, faces +z). */
+const chairs = (S, x0, z, n, c, back = 1, dx = 0.7) => { for (let i = 0; i < n; i++) { const x = x0 + i * dx, b0 = z + back * 0.2, b1 = z + back * 0.26; S.box(c, x - 0.25, x + 0.25, 0.42, 0.48, z - 0.25, z + 0.25); S.box(c, x - 0.25, x + 0.25, 0.48, 0.95, Math.min(b0, b1), Math.max(b0, b1)); S.box("#616161", x - 0.03, x + 0.03, 0, 0.42, z - 0.03, z + 0.03); } };
 
 // ── 1. NICKEL & DIME BROKERAGE ─────────────────────────────────────────────────────────────────────────────────────────
 const BRK = { W: 11, D: 9, H: 4 };
@@ -41,7 +42,7 @@ function buildBroker(rt) {
     S.group("desk");
     S.box("#8d6e63", -1.3, 1.3, 0, 0.78, 2.7, 3.5); S.box("#6d4c41", -1.4, 1.4, 0.78, 0.84, 2.6, 3.6); S.col("desk", -1.4, 1.4, 2.6, 3.6);
     S.box("#263238", -0.35, 0.35, 0.84, 1.3, 3.25, 3.32); S.box("#212121", -0.1, 0.1, 0.84, 0.9, 3.2, 3.4);
-    chairs(S, 0, 1.75, 1, "#455a64"); chairs(S, 0, 4.0, 1, "#37474f");
+    chairs(S, 0, 1.75, 1, "#455a64", -1); chairs(S, 0, 4.0, 1, "#37474f", 1);
     S.group("waiting");
     for (const z of [-2.2, -0.2, 1.4]) chairs(S, -4.9, z, 1, "#2e7d32");
     S.col("wait", -W / 2, -4.3, -3, 2);
@@ -59,8 +60,8 @@ function buildBroker(rt) {
     rt.data.win = sign(rt, 6, 0.32, 0, 2.95, -D / 2 + 0.12, 0, (g, w, h) => { g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.7}px "Courier New", monospace`; g.textBaseline = "middle"; let x = 6; for (const r of B.rows) { const s = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(s, x, h / 2); x += g.measureText(s).width; } }, false, 1024);
     rt.data.win.mesh.material.map.wrapS = THREE.RepeatWrapping;
     rt.data.number = 41 + Math.floor(Math.random() * 20);
-    rt.person("wait1", "npcMan", { x: -4.9, z: -2.2, ry: Math.PI / 2 }, { name: "a man holding a pamphlet upside down", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#8d6e63" } });
-    rt.person("wait2", "npcWoman", { x: -4.9, z: -0.2, ry: Math.PI / 2 }, { name: "a lady who wants to buy 'the internet'", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#5c6bc0" } });
+    rt.person("wait1", "npcMan", { x: -4.9, z: -2.2, ry: Math.PI }, { name: "a man holding a pamphlet upside down", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#8d6e63" } });
+    rt.person("wait2", "npcWoman", { x: -4.9, z: -0.2, ry: Math.PI }, { name: "a lady who wants to buy 'the internet'", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#5c6bc0" } });
     rt.every(10, 16, r2 => { const s = r2.byId[pick(["wait1", "wait2"])]; if (s && !r2.busy) r2.bubble(pick(["Number 52? I'm 61. I'll be here till Pesach.", "My grandson says buy the kumquat.", "What's a dividend? Is it a kind of herring?", "I'm just here for the free mint."]), s.p.obj, 2.4); });
     // the broker's desk: ci/stocks' broker (Mendy Gelbart — his conversation is ctx.stocks.broker.desk(rt, who); we draw him),
     // or a desk another feature put here (addDesk("broker", …)); with neither, the chair is empty and the sign says so
@@ -105,7 +106,7 @@ function buildFund(rt) {
       const t = new THREE.Mesh(rt.own(new THREE.TorusKnotGeometry(0.42, 0.09, 64, 8, 2, 3)), m); g.add(t); g.name = "Sculpture"; rt.add(g); rt.data.art = g; }
     sign(rt, 4.4, 1.3, 0, 3.3, D / 2 - 0.07, Math.PI, (g, w, h) => { g.fillStyle = "#111"; g.fillRect(0, 0, w, h); drawLines(g, "CHUTZPAH CAPITAL", w / 2, h * 0.42, h * 0.28, "#e0e0e0", { weight: 600 }); drawLines(g, "we'd tell you what we do, but then you'd do it", w / 2, h * 0.78, h * 0.1, "#9e9e9e"); });
     rt.person("shayna", "npcWoman", { x: 0, z: 3.1, ry: Math.PI }, { name: SHAYNA, colors: { Top: "#212121", Bottom: "#212121" } });
-    rt.person("waiting", "npcMan", { x: -4.2, z: -1.0, ry: 0 }, { name: "a man in a very expensive vest", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#546e7a", Bottom: "#263238" } });
+    rt.person("waiting", "npcMan", { x: -4.2, z: -1.0, ry: Math.PI }, { name: "a man in a very expensive vest", pose: { sit: true }, y: 0.02, faceLulu: false, collide: false, colors: { Top: "#546e7a", Bottom: "#263238" } });
     rt.every(11, 17, r2 => { const s = r2.byId.waiting; if (s && !r2.busy) r2.bubble(pick(["I've been waiting forty minutes. That's how you know it's a good fund.", "My vest costs more than your car. It's a vest.", "They said 'disruptive'. I said 'sure'."]), s.p.obj, 2.5); });
     rt.hot({ id: "reception", x: 0, z: 1.0, r: 1.4, who: "shayna", label: "🛎️ Talk to Shayna", action: r2 => askShayna(r2) });
     rt.hot({ id: "art", x: 3.8, z: -0.6, r: 1.1, label: "🌀 Look at the sculpture", action: r2 => r2.say("", pick(["A plaque: 'UNTITLED (ALPHA)'. It turns. Nobody knows why. That's what makes it expensive.", "It's either a pretzel or a strategy."]), { emoji: "🌀", color: "#546e7a" }) });
@@ -155,7 +156,7 @@ function buildFundFloor(rt) {
         S.box("#eceff1", x - 1.5, x + 1.5, 0.74, 0.78, -0.5, 0.5); S.box("#9e9e9e", x - 1.4, x - 1.35, 0, 0.74, -0.4, 0.4); S.box("#9e9e9e", x + 1.35, x + 1.4, 0, 0.74, -0.4, 0.4);
         S.col("d" + x, x - 1.55, x + 1.55, -0.55, 0.55);
         for (let k = 0; k < 6; k++) { const sx = x - 1.25 + (k % 3) * 1.25, sy = 1.05 + Math.floor(k / 3) * 0.5; S.box("#111", sx - 0.32, sx + 0.32, sy - 0.2, sy + 0.2, 0.3, 0.36); S.box(["#7cff8a", "#ff6e6e", "#ffcc66", "#4fc3f7"][(k + x) & 3], sx - 0.29, sx + 0.29, sy - 0.17, sy + 0.17, 0.29, 0.3); }
-        chairs(S, x, -0.95, 1, "#212121");
+        chairs(S, x, -0.95, 1, "#212121", -1);
     }
     S.group("corner");
     S.box("#4e342e", 4.6, 6.8, 0, 0.78, 3.6, 4.6); S.col("corner", 4.5, 6.9, 3.5, 4.7);
