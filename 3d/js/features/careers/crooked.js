@@ -171,10 +171,12 @@ export function auditDay(pd = CR.force.played != null ? CR.force.played : played
     if (!d.found) return false;
     const back = Math.min(g.pot, Math.max(0, wallet.coins | 0));
     if (back > 0) wallet.spend(back);
+    const fine = Math.min(G.HEAT.fine, Math.max(0, wallet.coins | 0));      // (+ the auditor's fine — graft.js › HEAT.fine; never below 0)
+    if (fine > 0) wallet.spend(fine);
     CR.stats.found++;
     g.pot = 0; g.lever = null;
-    emit("careers:mayor", { a: "clawback", back });
-    if (isMayor(C().office && C().office.town)) scandal("THE BRICK FILES: kickbacks at City Hall. The money goes back. The mayor's face goes red.", `🗞️ The Shmooze has Mendel's ledger. ${back} 💰 goes back to the town. People are talking.`);
+    emit("careers:mayor", { a: "clawback", back, fine });
+    if (isMayor(C().office && C().office.town)) scandal("THE BRICK FILES: kickbacks at City Hall. The money goes back. The mayor's face goes red.", `🗞️ The Shmooze has Mendel's ledger. ${back} 💰 goes back to the town, and the auditor fines the mayor ${fine} 💰. People are talking.`);
     return true;
 }
 const TT = { t: 0 };

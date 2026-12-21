@@ -31,6 +31,7 @@ import * as HD from "../3d/js/features/heist/data.js";
 import * as CM from "../3d/js/features/crime/data.js";
 import * as ROB from "../3d/js/features/robbery/rules.js";
 import * as SCR from "../3d/js/features/scandal/rules.js";
+import * as GRF from "../3d/js/features/careers/graft.js";
 import * as FPR from "../3d/js/features/fedprison/rules.js";
 import { SCHEMES as FPS } from "../3d/js/features/fedprison/data.js";
 import { PAY as B0 } from "../3d/js/features/scandal/data.js";
@@ -313,6 +314,15 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("scandal", "dirt: tip Yenta what has a paper, keep the rumours — honest", "decent", honest.perFind * per, 0, 60, "none (a rumour sent in = libel)", "sim:scandal/rules.simulate");
             row("scandal", `hush money, the first this month — its EV (a small one's story ${SCR.feeOf("hush", mid)}; the mayor's biggest ${SCR.feeOf("hush", big)}: ${Math.round(SCR.ev("hush", big) * per)}/h)`, "crooked", SCR.ev("hush", mid) * per, 0, 60, "about 1 in 3: the take × bust + EXTORTION in court + her name in the paper", "sim:scandal/rules.ev");
             row("scandal", `hush money on every find — ${Math.round(always.perFind)} a find`, "crooked", always.perFind * per, 0, 60, "the odds grow with use; loses", "sim:scandal/rules.simulate");
+        }
+        // careers › graft (the mayor's desk, Mendel Brick): paid through careers' payroll; found = the traceable part back + the
+        // auditor's fine (graft.js › HEAT.fine — ci/careers part 5, the crimepay sizing). A take is a ~3 min chat at her desk.
+        {
+            let sd = 0x6a7f; const rng = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+            const term = (greed) => { let net = 0, taken = 0; const N = 6000; for (let i = 0; i < N; i++) { const r = GRF.simulate(28, greed, rng); net += r.net; taken += r.taken; } return { net: net / N, takes: taken / N / 63 }; };
+            const careful = term(0.2), greedy = term(1);
+            row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term`, "crooked", careful.net / Math.max(1, careful.takes * 3) * 60, 0, 60, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
+            row("careers", `graft: a take every played day — ${Math.round(greedy.net)} a term`, "crooked", greedy.net / Math.max(1, greedy.takes * 3) * 60, 0, 60, "the heat grows with use; loses", "sim:careers/graft.simulate");
         }
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];

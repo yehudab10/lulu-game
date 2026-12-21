@@ -28,7 +28,12 @@ export const TAKES = {
 };
 /** Heat cools a little each played day (the town forgets slowly); a take adds its own. Capped at 0.9. */
 export const HEAT = { cool: 0.02, cap: 0.9, clawback: 1.0, perDay: 1,
-    trail: 0.1 };          // (ci/limits, golden rule 14 › More never makes less: each played day the audit DOESN'T find it, this share of
+    trail: 0.1,            // (see below)
+    fine: 120 };           // (ci/careers part 5 — the crimepay sizing, the coordinator's open question: FOUND = what's still traceable
+                           //  back + this fine (the town's auditor: "official misconduct"), never below 0. Measured on 4,000 terms
+                           //  of 28 played days: a take now and then (1 day in 5) keeps ≈ +60 a term — pocket money far under the
+                           //  951 honest hour; a take EVERY day loses ≈ −150; three a day ≈ −215: a gamble with a real bust,
+                           //  farming loses — rule 5 › Corruption may pay.)          // (ci/limits, golden rule 14 › More never makes less: each played day the audit DOESN'T find it, this share of
                            //  the ledger goes cold — spent, mixed in, forgotten. A scandal claws back what's still traceable, never
                            //  everything she ever took: the gamble is real and growing, never a sure wipe-out of what she made.)
 /** (ci/limits, golden rule 14 › No hard limits either — was: Mendel once a real day, then gone from the desk.) He's back
@@ -94,7 +99,7 @@ export function simulate(days, greed, rng) {
         if (rng() < greed) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k); heat = r.heat; taken += r.pay; pot += r.pay; }
         const d = day(heat, rng());
         heat = d.heat;
-        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
+        if (d.found) { clawed += pot * HEAT.clawback + HEAT.fine; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
     }
     return { taken, clawed, net: taken - clawed, scandals, out };
 }
@@ -105,7 +110,7 @@ export function simulateDays(days, perDay, rng) {
         for (let n = 0; n < perDay; n++) { const k = ["contract", "skim", "permit"][Math.floor(rng() * 3)]; const r = take(heat, k, n); heat = r.heat; taken += r.pay; pot += r.pay; }
         const d = day(heat, rng());
         heat = d.heat;
-        if (d.found) { clawed += pot * HEAT.clawback; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
+        if (d.found) { clawed += pot * HEAT.clawback + HEAT.fine; pot = 0; scandals++; if (scandals >= 2) out = true; } else pot = cold(pot);
     }
     return { taken, clawed, net: taken - clawed, scandals, out };
 }
