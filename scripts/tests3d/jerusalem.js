@@ -126,7 +126,9 @@ module.exports = {
       const buys = await t.L(`import("./js/core/save.js").then(m => { const C = __lulu3d.ctx, S = C.jerusalem.debug.shuk, out = [];
         for (const v of S.SHUK.vendors) { const g = S.SHUK.goods[v.good], c0 = m.wallet.coins, r = S.buy(v.id), c1 = m.wallet.coins;
           out.push({ id: v.id, ok: r.ok, paid: c0 - c1, price: r.price, perk: g.perk, has: C.perks.list().some(b => b.id === g.perk) }); } return out; })`);
-      t.check("4 buys at the shuk: each works, costs its price (never pays coins), and its boost is on", buys.length === 4 && buys.every(b => b.ok && b.paid > 0 && b.paid <= b.price && b.has), JSON.stringify(buys));
+      // (one buy per vendor — the shuk grew a fifth, the kilo stall: every one of them, not a count of 4)
+      const nV = await g(`ctx.jerusalem.debug.shuk.SHUK.vendors.length`);
+      t.check(`every buy at the shuk (${buys.length} vendors): each works, costs its price (never pays coins), and its boost is on`, buys.length === nV && nV >= 4 && buys.every(b => b.ok && b.paid > 0 && b.paid <= b.price && b.has), JSON.stringify(buys));
       t.check("…the boosts say where they came from (the shuk)", await t.L(`import("./js/features/perks/data.js").then(m => m.FROM.shuk_rug === "the shuk")`));
       // Friday 10 am in Jerusalem: the crush
       await g(`(ctx.il.IL.force = { day: 5, hour: 10 }, true)`); await t.frames(6);
