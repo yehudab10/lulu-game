@@ -63,8 +63,8 @@ function fbox(G, F, a0, a1, y0, y1, b0, b1, color) { const c = F.at((a0 + a1) / 
 /** A sign quad on the front (facing out), a0…a1 × y0…y1 at b. */
 function fsign(T, F, id, a0, a1, y0, y1, b) {
     const A = F.at(a0, b), B = F.at(a1, b), uv = uvOf(id);
-    // (the quad's front faces +f: a0 is on the viewer's LEFT)
-    T.face([B.x, y0, B.z], [A.x, y0, A.z], [A.x, y1, A.z], [B.x, y1, B.z], [uv[2], uv[1], uv[0], uv[3]]);
+    // (seen from the street, a1 is on the viewer's LEFT: the text's left edge goes there)
+    T.face([B.x, y0, B.z], [A.x, y0, A.z], [A.x, y1, A.z], [B.x, y1, B.z], [uv[0], uv[1], uv[2], uv[3]]);
 }
 /** A band of windows on a face (glass, vertex-coloured; lit from inside at night). */
 function fwindows(GL, F, a0, a1, y0, y1, b, rows, cols, color = "#9fc3df") {
@@ -181,7 +181,7 @@ function cart(G, T, K, kind) {
     }
     // its sign (facing the sidewalk)
     const A = { x: x + fx * (kind === "news" ? 0.83 : 0.6) - ux * 0.9, z: z + fz * (kind === "news" ? 0.83 : 0.6) - uz * 0.9 }, B = { x: A.x + ux * 1.8, z: A.z + uz * 1.8 }, uv = uvOf("cart_" + kind), y0 = kind === "news" ? 1.6 : kind === "shine" ? 1.45 : 0.85, y1 = y0 + 0.36;
-    T.face([B.x, y0, B.z], [A.x, y0, A.z], [A.x, y1, A.z], [B.x, y1, B.z], [uv[2], uv[1], uv[0], uv[3]]);
+    T.face([B.x, y0, B.z], [A.x, y0, A.z], [A.x, y1, A.z], [B.x, y1, B.z], [uv[0], uv[1], uv[2], uv[3]]);
     return { id: K.id, kind, x, z, fx, fz, vx: x - fx * 1.2, vz: z - fz * 1.2, ry: rot };
 }
 

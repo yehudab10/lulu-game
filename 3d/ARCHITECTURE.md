@@ -6385,6 +6385,16 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   `wallst:bell { ring }`, `wallst:upstairs { room }`.
 - **Lines.** Parody names + our own looks only (no real exchange, company, bank, paper, logo or person; no real prices);
   every sign that could read as advice says it isn't; Dina's mode gets nothing; no pop-ups (lines people say).
-- **Not yet** (landing 2, when A's lots are on main): the buildings on the lots + their doors, the plaza statue (our own
-  animal), the kerb carts / shoe-shine / newsstand (coin sinks: `CARTS`), the people on the street by the hour (the morning
-  rush from the tunnel side, the lunch line, the after-work drift, empty at night + on Shabbos).
+- **The street** (landing 2: `street.js` builds, `outside.js` wires). On `manhattan:built` → `buildStreet(root)`: each of
+  our lots (`LOT_ROOM`: exchange · brokerage · fund · regulator · bank) is `claim("wallst")`-ed and gets a code-built
+  building in the lot's FRAME (`frame(P)`: `f` = out to the street, `u` along the front; `fbox` / `fsign` / `fwindows`) on
+  three `Geo`s — static (vertex colours), glass (lit at night), signs (one canvas atlas) — ≈ 3 k triangles for the lot;
+  the plaza gets the Stubborn Goat; each kerb in `CART_AT` a cart; `addStand` fns fill the free kerbs. Colliders: circles
+  round each footprint through `ctx.town.addCollider`. The ✋ spots are registered at boot and answer `pos()` only while
+  she's in Manhattan: five doors (`walkIn` while `doorsOpen()` — 7 am – 9 pm, never Shabbos / Yom Tov; else the door's
+  line), six carts (`buyAt`: core/dialog's choose → `garage/buy.js › buyExtra("food", "wallst:<id>")` + a perk; the
+  Shmooze's `paperLine()` reads the board), the goat. People: `STREET.walkers()` (48, seeded lanes on Gelt St's two
+  sidewalks, Broke St's, Broadway's) → `walkerAt(w, t, bell)` a PURE function of the shared clock (how many by `busy()`,
+  morning east into the money, after the close west back out) drawn on `kit.crowd` (skinned + thin far figure past 22 m);
+  the lunch line at the knish cart; vendors are Persons (packed away at night / Shabbos); a passer-by within 5 m greets
+  who she is (`who.js › GREET`, one bubble every 25 s at most). `manhattan:gone` drops it all.
