@@ -238,6 +238,30 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
   PEDESTRIANS" sign + a line at each portal for her on foot; the tube's own sound (a filtered road loop + horn echo);
   traffic inside the lap stubs; the booth people as real people models; LOW-tier tower floors; Times Square itself later.
 
+## Hand-over (ci/tunnel part 2, 2026-12-21 ~10:30 UTC) — ON for players
+
+**State:** SWITCH ON on main since d1073c7 (Smoke ✅ on that commit; the coordinator confirmed the live site serves it).
+The one big note `manhattan-gelt-street` is in `whatsnew/notes.js`. Green on the final head: core, platform, manhattan,
+manhattanground, manhattandrive, manhattantoll, manhattanpics, manhattangelt, wallststreet, finance7, financerooms,
+whatsnew (+ stocks, sharedhwy, together in the run before the last small fix). The nightly full run is the next
+reference; the coordinator messages if Manhattan shows red there.
+
+**What's left (in order of what a player would notice):**
+1. **Times Square** — the `timessq` block is RESERVED (data.js › LOTS, `reserved: true`: green fence + "Future Home of
+   Times Square-ish" board, claim() refuses it); Broadway runs north to it and stops at the "Midtown under
+   construction" barricade (inside.js). Building it = un-reserve the lot, extend Broadway past 424, its own crowd.
+2. **The free lots** — every lot is claimed by ci/wallst today; a lot released later shows our COMING SOON hoarding again
+   only on the next build (sync() hides on claim; there's no release event — add one if a lot ever changes hands live).
+3. **The on-foot way out** — a cab rank (she can walk in Manhattan but only drive out); NO PEDESTRIANS boards + a line at
+   each portal on foot.
+4. **The tube's own sound**, traffic in the lap stubs, LOW-tier tower floors (Gelt St's towers on a weak phone).
+5. **Rough edges I saw:** our crowd on Broadway / Broke St / Dead Battery Pl walks one file on the building side
+   (`crowd.walkAt` p 1 — to clear the carts; ci/wallst is fine with it), a little regimented — a per-segment walk line
+   (only near a cart) would look looser. Frame time could only be measured in software GL here (105–185 ms, not a phone
+   number); the draws (≤ 180) + triangles (≤ 460 k) at Gelt St are the proxy — a real-phone check is still worth doing.
+
+handed over.
+
 ## Status (ci/tunnel part 2, 2026-12-21 ~09:30 UTC)
 
 **The plaza zigzag — FIXED.** Cause: the mouths' roads (slip, approach, tube floor) were drawn with the HIGHWAY's road
