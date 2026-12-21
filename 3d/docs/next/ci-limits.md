@@ -19,10 +19,10 @@ message) or not ours.
 |---|---|---|---|---|---|---|
 | 1 | careers/data.js:17 `CAREER_DAY` 500 (rules.js `capPay`, engine.js `payCareer`; farm sales, envelopes, graft inside it) | all career pay ≤ 500 a real day, then 0 | "The payroll office closed for the day. Come back tomorrow for more pay." | rule 5 | OVERTIME PAYS THIN: the first 500 of a day's work pays in full; past it each coin of work is worth less (×e^(−over/100)) — the payroll office pays out of what's left in the drawer. A whole day of grinding tops out near 600 (each extra shift ≈ a third of the last). Said by the payroll line on the clock-out. | **DONE (landing 1)** |
 | 2 | careers/data.js:19 `PER_ROLE_DAY` 2 (rules.js:169) | 2 shifts a role a real day | "That's two shifts today. Come back tomorrow." | rule 5 | THE SLOW CALLS: a third shift is allowed; the boss says only the slow calls are left — it pays half, a fourth a quarter (on top of #1). The candidate's petition rounds + the mayor's office hours keep 2 (the shared ballot: other players). | **DONE (landing 1)** |
-| 3 | earn/data.js:60 `SHIFT` 3 a day, 1 a place | the HELP WANTED board says covered | "We're covered today, sweetheart…" / "Try another place." | rule 5 | Each place needs fewer hands after the first: a second shift at the same place pays half (the boss: "I can use you for the back, but it's half"); past 3 a day the pay shrinks. | LEFT |
-| 4 | earn/data.js:113 `TOWN_RIDE` 6 | wavers stop appearing | silence | rule 5 | Wavers thin out (supply) and tips shrink as the town's had its rides; a line from a waver ("everybody's home already"). | LEFT |
-| 5 | earn/data.js:110 `DELIVERY` 4 | Feldman's job stops | silence | rule 5 | Feldman's boxes run out (he says "last box, the truck comes tomorrow"); the late ones are small and pay less. | LEFT |
-| 6 | earn/data.js:118–130 `LOST` 3 · `CREW` 3 · `PHOTO` 2 · `FAMILY` 2 | stop appearing | silence | rule 5 | Supply + shrinking tips: the crew boss "already tipped you twice"; the paper "has its pictures"; lost things rarer. | LEFT |
+| 3 | earn/data.js:60 `SHIFT` 3 a day, 1 a place | the HELP WANTED board says covered | "We're covered today, sweetheart…" / "Try another place." | rule 5 | Each place needs fewer hands after the first: a second shift at the same place pays half (the boss: "I can use you in the back. It's half, though"); past 3 a day the slow hours (½ each). | **DONE (landing 1)** |
+| 4 | earn/data.js:113 `TOWN_RIDE` 6 | wavers stop appearing | silence | rule 5 | People still wave; past 6 each ride pays ½ (short hops). | **DONE (landing 1)** |
+| 5 | earn/data.js:110 `DELIVERY` 4 | Feldman's job stops | silence | rule 5 | Past 4 Feldman has only the small boxes: ½ each ("· one of Feldman's small boxes"). | **DONE (landing 1)** |
+| 6 | earn/data.js:118–130 `LOST` 3 · `CREW` 3 · `PHOTO` 2 · `FAMILY` 2 | stop appearing | silence | rule 5 | Lost + crew never stop: past 3 each pays ½ (the foreman: "You again? I already tipped you. Here's lunch money." · "A small thank-you — the whole town's been losing things today."). Photo (the paper's list of places) + family asks (each ask once) are supply already → KEEP. | **DONE (landing 1)** |
 | 7 | homes/visits.js:26–35 per-job caps + 120 a day | toast "No coins for that one today — just the warm fuzzies." | a rule | rule 5 | Neighbours' patience: the same job again pays less ("you again? here's a little something"). | LEFT |
 | 8 | playershops/data.js:174–200 orders ≤ 450 profit a day · 3 standing · 2 special · catering 1 a venue | offers stop; pay trimmed silently | silence | rule 5 | Demand: each order of the day pays a thinner margin; the caterer "has a guy" after one. (The relay's 750 / 400 / 8 stay: other players.) | LEFT |
 | 9 | parking/refael.js:24 4 jobs a day | "(n LEFT TODAY)" label | a counter | rule 5 | Refael's lot runs out of cars; he says so. | LEFT |
@@ -112,4 +112,10 @@ DMV photo at a price, the loan shark's rate, the DMV express class.
   is allowed at half pay (`PAYROLL.role` 0.5 a shift past two; `PAYROLL.twice`: the candidate + the mayor keep two). The
   clock-out says "· overtime pays thin" instead of "the payroll office closed"; the boss's third-shift line. Farm sales
   (Yankel, her stall) still take only what the full-pay room holds (his cash). Test `careersrules` (the loop proof now
-  asserts the worst day ≤ 500 + tail, a grinder's 12-shift day, the 3rd shift < the 2nd).
+  asserts the worst day ≤ 500 + tail, a grinder's 12-shift day: 280, 265, 41, 7, 2, … = 597; an honest day's first 500
+  untouched), `careers1`, `careersworld3`.
+- **1b — 🐢 The slow hours** (earn): `data.js › THIN` ½ + `thin(n, free)`; shifts (`mult`: the back room × the slow
+  hours), deliveries, rides, lost & found, the crew never stop — past the full-pay ones each pays ½, said in the job's own
+  line. Test `earnlimits` (pure: 200 of a kind in a day ≤ (free + 1) full ones; an hour of grinding past the free ones
+  ≤ ONE full job), `earnshifts`, `earnjobs`. OWNER FYI: a day of endless grinding can reach one more full job of each kind
+  (shifts +175, deliveries +150, rides +75, lost +100, crew +75) — shape, not a richer game for an honest hour.

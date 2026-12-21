@@ -397,7 +397,7 @@ module.exports = {
       await g(`(ctx.phone.openPhone("jobs"), true)`);
       await t.frames(8);
       const txt = await t.L(`(document.querySelector("#screenCard") || document.body).textContent || ""`);
-      t.check("📱 › 💼 Jobs › Your work: both roles, today's pay vs the cap", /Your work · \d+\/500/.test(txt) && /Police officer/.test(txt) && /Nurse/.test(txt), txt.slice(0, 300));
+      t.check("📱 › 💼 Jobs › Your work: both roles, today's pay (no wall: overtime pays thin)", /Your work · \d+ 💰 today/.test(txt) && /Police officer/.test(txt) && /Nurse/.test(txt), txt.slice(0, 300));
       await t.shot("careers1-phone");
       await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
       const ns = await g(`${C}.nextShift()`);

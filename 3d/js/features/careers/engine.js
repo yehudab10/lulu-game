@@ -76,7 +76,7 @@ export function ledger() {
 /** Career coins (envelopes too) on the overtime curve → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus
  *  may add). The ledger counts the WORK (`w`, what full pay would have been) and the coins paid. */
 export function payCareer(want, why, job = false) {
-    const Lg = ledger(), w = Lg.w != null ? Lg.w | 0 : Lg.coins | 0, n = R.capPay(want, w, CAREER_DAY);
+    const Lg = ledger(), w = Math.max(Lg.w | 0, Lg.coins | 0), n = R.capPay(want, w, CAREER_DAY);
     Lg.w = w + Math.max(0, want | 0); Lg.coins += n;
     dirty();
     let extra = "";
@@ -609,7 +609,7 @@ export function appCalls() {
 }
 export function appLedger() {
     if (!anyLive()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
-    const L = ledger(), paid = L.coins | 0, w = L.w != null ? L.w | 0 : paid;
+    const L = ledger(), paid = L.coins | 0, w = Math.max(L.w | 0, paid);
     return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - w) };      // (capLeft: full pay left today; overtime pays thin past it)
 }
 export function appRoles() {
