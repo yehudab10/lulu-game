@@ -58,8 +58,8 @@ module.exports = {
     await door("City Hall", await g(`(() => { const p = ctx.town.spot("cityhall"); return p ? { x: p.x, z: p.z, nx: p.nx, nz: p.nz } : null; })()`), /HALL|MAYOR/i, { room: "cityhall" });
 
     // ── the simcha hall (features/purpose: only on the week's simcha, dressed for it) ──
-    await g(`(() => { const D = ctx.purpose.debug.SIMCHA; D.S.force = D.thisWeek(new Date(2026, 11, 6, 12)); ctx.clothes.wear({ top: "lk_blouse", skirt: "lk_navy", tights: "lk_tights", shoes: "lk_shoes", acc: "lk_pearls" }, "closet"); return true; })()`);
-    await door("the simcha hall", await g(`(() => { const p = ctx.town.spot("simchaHall"); return p ? { x: p.x, z: p.z, nx: p.nx, nz: p.nz } : null; })()`), /SIMCHA|HALL|BALLROOM|VORT|MITZVAH/i, { room: await g(`ctx.interiors.simchaHall ? "simchaHall" : "purposeSimcha"`) });
+    await g(`(() => { const D = ctx.purpose.debug.SIMCHA; D.S.force = D.thisWeek(new Date(2026, 11, 6, 12)); for (const id of ["lk_blouse", "lk_navy", "lk_tights", "lk_shoes", "lk_pearls"]) ctx.clothes.give(id); ctx.clothes.wear({ top: "lk_blouse", skirt: "lk_navy", tights: "lk_tights", shoes: "lk_shoes", acc: "lk_pearls" }, "closet"); return true; })()`);
+    await door("the simcha hall", await g(`(() => { const p = ctx.town.spot("simchaHall"); return p ? { x: p.x, z: p.z, nx: p.nx, nz: p.nz } : null; })()`), /SIMCHA|HALL|BALLROOM|VORT|MITZVAH/i, { room: "purposeSimcha" });
 
     console.log(`  · not reached: ${T.miss.join("\n      ") || "nothing"}`);
     t.check(`every door she had to earn was gone through (${T.done} right, ${T.wrong} wrong)`, T.miss.length === 0, T.miss.join(" | ").slice(0, 900));
