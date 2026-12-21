@@ -90,6 +90,9 @@ export const STORY = {
     worldEvery: 9,                         // a world story (NPC officials on their own) every N days of the world's date
     worldOdds: 0.75,                       // …most of those windows have one
     keep: 24,                              // stories kept in the save
+    amend: 0.6,                            // her way back: making it right takes this off the heat (× once)
+    amends: 60,                            // …a sink, × the story's size (the Kugel Fund, the pothole fund — a good cause)
+    shoppers: 0.35,                        // her shop's orders: the margin × (1 − this × her heat) while she's in the paper
     // her own (power's door, no story given): a generic headline per size
 };
 
@@ -155,6 +158,17 @@ export const LINES = {
         co: o => `${o.name}'s office: "Mr. — the boss is not taking calls today. Or tomorrow. Read the paper."`,
         family: () => "Aunt Frumie: \"Zalman's resting. The herring is resting. Everybody's RESTING.\"",
         bench: () => "The clerk: \"The judge is… deliberating. All week.\"",
+    },
+    // her way back (the 📰 row while she's in the paper)
+    way: {
+        sorry: "🎙️ Call KVETCH and say sorry",
+        amends: n => `🎁 Make it right · ${n} to the Kugel Fund`,
+        low: "🤐 Lie low",
+        sorrySaid: "DR. FEH: \"Caller, you're on the air.\" — YOU: \"I'm sorry. Really.\" — DR. FEH: \"…She's sorry, folks. Next caller.\" The town heard.",
+        amendsSaid: n => `The Kugel Fund thanks you (${n}). There's a picture. You're holding a very large cheque. It's a start.`,
+        lowSaid: "You stay in. The story stays out there. It'll fade. Things fade.",
+        done: "You've said sorry. Now it's up to the town.",
+        broke: n => `It's ${n}. You don't have ${n}.`,
     },
     // 🗞️ the dirt row + its choices
     held: (o, w) => `You know something about ${o.name}: ${w}.`,

@@ -160,6 +160,42 @@ function scandalHer(story) {
     return open(Object.assign({ who: "lulu" }, story));
 }
 
+// ── her own: how hot she is, what it costs her, the way back ──
+/** Her hottest running story's heat (0–1): the co-op board reads it (highlife), her shop's customers feel it (playershops). */
+export function herHeat() {
+    if (!live()) return 0;
+    let h = 0;
+    for (const s of S.mine) if (s.who === "lulu") h = Math.max(h, R.heat(s, S.played));
+    return h >= STORY.gone ? h : 0;
+}
+/** Her shop's orders: the margin's share while she's in the paper (1 = nobody minds). */
+export const shoppers = () => 1 - STORY.shoppers * herHeat();
+const herRunning = () => S.mine.filter(s => s.who === "lulu" && R.heat(s, S.played) >= STORY.gone);
+/** The way back for one of her stories: "sorry" (KVETCH: the way back starts today) · "amends" (a sink × size: it cools
+ *  more, react generous) · "low" (nothing — time). → the line */
+export function way(id, how) {
+    const s = S.mine.find(x => x.id === id && x.who === "lulu");
+    if (!live() || !s) return "";
+    const W = LINES.way;
+    if (how === "sorry") {
+        if (s.back != null) return W.done;
+        s.back = S.played; saveSoon();
+        try { ctx.react && ctx.react.did && ctx.react.did("scandal:sorry", { trusted: 1 }, ["kvetchman"], "street"); } catch (e) { /* */ }
+        emit("scandal:way", { id, how });
+        return W.sorrySaid;
+    }
+    if (how === "amends") {
+        if (s.amend) return W.done;
+        const n = STORY.amends * s.size;
+        if ((wallet.coins | 0) < n || !wallet.spend(n)) return W.broke(n);
+        s.amend = 1; if (s.back == null) s.back = S.played; saveSoon();
+        try { ctx.react && ctx.react.did && ctx.react.did("scandal:amends", { generous: 1 }, ["kvetchman"], "street"); } catch (e) { /* */ }
+        emit("scandal:way", { id, how });
+        return W.amendsSaid(n);
+    }
+    return W.lowSaid;
+}
+
 // ── consequences, once each, through the owners' hooks (checked every 2 s; a story first seen late gets only what's left) ──
 function applyStage(s) {
     const d = dayOf(s), st = R.stage(s, d);
@@ -172,6 +208,18 @@ function applyStage(s) {
             try { ctx.corp && ctx.corp.effect && ctx.corp.effect(o.co, { rep: -5 * s.size }, "scandal"); } catch (e) { /* */ }
             const t = tickerOf(s.who);
             if (t) { try { ctx.stocks.move(t, -0.02 * s.size, "scandal:" + (s.dirt || s.id), { src: "scandal" }); } catch (e) { /* */ } }
+        }
+        if (s.who === "lulu" && d - s.d0 <= 2) {
+            // the town reads it (a deed about HER: the street trusts her less) · her company, if she runs one, feels it
+            try { ctx.react && ctx.react.did && ctx.react.did("scandal:her", { trusted: -1 }, ["kvetchman"], "street"); } catch (e) { /* */ }
+            try {
+                const j = ctx.corp && ctx.corp.job && ctx.corp.job();
+                if (j && j.rung >= 4 && j.co) {
+                    ctx.corp.effect(j.co, { rep: -4 * s.size }, "scandal:ceo");
+                    const T = ctx.stocks && ctx.stocks.on && ctx.stocks.tickers ? ctx.stocks.tickers().find(x => x.co === j.co) : null;
+                    if (T) ctx.stocks.move(T.t, -0.015 * s.size, "scandal:ceo", { src: "scandal" });
+                }
+            } catch (e) { /* */ }
         }
         if (s.by === "lulu" || s.who === "lulu") inbox(s, "breaks");
         emit("scandal:stage", { id: s.id, stage: "breaks" });
@@ -278,9 +326,21 @@ function render(el) {
         h += `<div class="lp-note">🗞️ ${esc(LINES.held(o, x.what))} <small>${esc(x.solid ? LINES.solid : LINES.shaky)}</small></div>`;
         h += choices(x).map(c => `<button class="btn lp-row" data-sc="${esc(x.key)}" data-how="${c.how}"${c.arm ? ' data-arm="1"' : ""}><span class="lp-tx"><b>${esc(c.label)}</b></span></button>`).join("");
     }
-    for (const s of run) h += `<div class="lp-note">📰 <b>${esc(s.head)}</b> <small>${esc(R.stage(s, S.played) === "back" ? "Fading. Give it time." : "On page one.")}</small></div>`;
+    for (const s of run) {
+        h += `<div class="lp-note">📰 <b>${esc(s.head)}</b> <small>${esc(R.stage(s, S.played) === "back" || s.back != null ? "Fading. Give it time." : "On page one.")}</small></div>`;
+        if (s.who !== "lulu") continue;
+        const W = LINES.way;
+        if (s.back == null) h += `<button class="btn lp-row" data-way="${s.id}" data-how="sorry"><span class="lp-tx"><b>${esc(W.sorry)}</b></span></button>`;
+        if (!s.amend) h += `<button class="btn lp-row" data-way="${s.id}" data-how="amends"><span class="lp-tx"><b>${esc(W.amends(STORY.amends * s.size))}</b></span></button>`;
+    }
     h += `<p class="lp-fine" id="scSaid"></p>`;
     el.innerHTML = h || `<p class="lp-fine">Nothing in the paper about anyone you know.</p>`;
+    el.querySelectorAll("[data-way]").forEach(b => b.addEventListener("click", () => {
+        const line = way(b.dataset.way, b.dataset.how);
+        render(el);
+        const p = el.querySelector("#scSaid");
+        if (p && line) p.textContent = line;
+    }));
     el.querySelectorAll("[data-sc]").forEach(b => b.addEventListener("click", () => {
         if (b.dataset.arm === "1" && b.dataset.armed !== "1") { b.dataset.armed = "1"; const t = b.querySelector("b"); if (t) t.textContent += " · tap again"; return; }
         const r = use(b.dataset.sc, b.dataset.how);
@@ -326,7 +386,7 @@ on("cityhall:story", e => {
 // ── the service ──────────────────────────────────────────────────────────
 ctx.scandal = {
     get on() { return live(); },
-    stories, front: frontNow, under, open, learn, held, use, today,
+    stories, front: frontNow, under, open, learn, held, use, today, herHeat, shoppers, way,
     OFFICIALS,
     debug: {
         S, LOG, FORCE, R, SWITCH, tick, newDay, topical, worldDay,
