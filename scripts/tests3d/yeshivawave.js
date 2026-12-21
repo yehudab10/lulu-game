@@ -76,7 +76,8 @@ async function body(t, pages) {
   if (!got) return;
   const t0 = await room(`r.data.V.lastGuest.t0`);
   t.check(`A: timed from B's world-clock stamp, not from arrival (${t0} vs ${sent && sent.t0})`, !!sent && t0 === sent.t0);
-  const big = await A.until(`${R}.data.V.stats.staring + ${R}.data.V.stats.buried >= 80`, "A: heads up / buried for B", 40000);
+  // (both at once: heads are up the moment she steps in, the hush follows a breath later — a quick relay was looked at between the two)
+  const big = await A.until(`${R}.data.V.stats.staring + ${R}.data.V.stats.buried >= 80 && ctx.yeshiva.debug.hum() < 0.6`, "A: heads up / buried for B", 40000);
   const v = await room(`({ st: r.data.V.stats.staring, bu: r.data.V.stats.buried, hum: ctx.yeshiva.debug.hum(), beat: r.data.V.lastGuest.beat })`);
   t.check(`A: the whole room reacts (${v.st} staring + ${v.bu} buried ≥ 80) and the hum drops (${v.hum.toFixed(2)})`, big && v.hum < 0.6);
   t.check("A: the mashgiach walks over to B", await A.until(`${R}.data.V.lastGuest.beat >= 4`, "A: the mashgiach reaches the newcomer", 60000));
