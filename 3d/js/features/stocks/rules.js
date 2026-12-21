@@ -3,7 +3,7 @@
 //   midpoint construction (Lévy) so any instant costs ~LEVELS hashes: no Math.random, nothing stored, the same tape for
 //   everyone. A random walk is a fair game; the −½σ² term makes the PRICE fair too (no drift to ride).
 //   HER WORLD: event jumps (move()) on top — permanent for a drop, a declared fade only for a rise — squashed into ±CAP.total.
-import { LIST, TAPE, FEES, CAP, HOURS } from "./data.js";
+import { LIST, TAPE, FEES, CAP, HOURS, DEPTH, IMPACT } from "./data.js";
 
 export function h01(s) {
     let h = 2166136261 >>> 0;
@@ -82,4 +82,33 @@ export function hoursAt(date, holy = null) {
     if (wd < d0 || wd > d1) return { open: false, why: wd === 6 ? "shabbos" : "sunday" };
     if (h < a || h >= b) return { open: false, why: "night" };
     return { open: true, why: "open" };
+}
+
+// ── depth: her own orders walk the price (no hard limits — golden rule 14) ──
+export const depthOf = t => DEPTH[t] || 1000;
+/** Her pressure on one side of a ticker now: { x (coins at the mid she took on that side), at }, fading with IMPACT.half. */
+export function pressure(p, T) { if (!p || !p.x) return 0; return p.x * Math.pow(0.5, Math.max(0, T - (p.at != null ? p.at : T)) / IMPACT.half); }
+/** The price multiplier at pressure x (coins at the mid price) on a ticker of depth D: a·x/D, and past the float b more
+ *  per depth (much steeper — "nobody's selling any more near this price"). Finite at any size. */
+export function impact(x, D) { const u = x / D, over = Math.max(0, Math.abs(u) - 1); return Math.exp(Math.max(-40, Math.min(40, IMPACT.a * u + Math.sign(u) * IMPACT.b * over))); }
+/** The spread on a day that moved `dayChange` (a fraction): wider on a wild day. */
+export const spreadOf = dayChange => FEES.spread * (1 + Math.min(IMPACT.wildMax, IMPACT.wild * Math.abs(dayChange || 0)));
+/**
+ * Fill an order of n shares at mid price `mid`. Buying eats the offers above the price, selling hits the bids below it —
+ * two sides with their own pressure (x0 ≥ 0: coins at the mid already taken on THAT side, fading): every share a little
+ * worse than the last, and what she pushed up on one side never pays her on the other (a whale who buys big and sells
+ * after a tip sells into the bids, not into her own climb). → { avg, value, fee, paid, x (that side's pressure after), deep }.
+ */
+export function fill(t, mid, side, n, x0 = 0, dayChange = 0, D = depthOf(t)) {
+    const sp = spreadOf(dayChange), buy = side === "buy", steps = Math.min(n, IMPACT.chunks);
+    let x = Math.max(0, x0), value = 0, left = n, deep = false;
+    for (let i = 0; i < steps; i++) {
+        const k = i === steps - 1 ? left : Math.floor(n / steps), dx = k * mid, m = impact(x + dx / 2, D);
+        left -= k;
+        value += buy ? k * mid * (1 + sp) * m : k * mid * (1 - sp) / m;
+        x += dx;
+        if (x > D) deep = true;
+    }
+    const fee = feeOf(value), paid = buy ? Math.ceil(value) + fee : Math.max(0, Math.floor(value) - fee);
+    return { avg: r2(value / n), value, fee, paid, x, deep };
 }

@@ -2,10 +2,10 @@
 //   • the listings (9, six letters, the game's own companies) + every reader's shape; the same price for the same instant
 //   • the broker (ctx.stocks.broker.desk(rt) — ci/wallst's desk API, driven by a scripted room): three sentences, a PRACTICE
 //     account first, an order he prices and asks again for → paper shares, the wallet untouched
-//   • the real account (ctx.adult): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; the
-//     per-ticker limit; a real event (corp:caught at Kumquat) drops the price at once (stocks:move); sell → coins back,
+//   • the real account (ctx.adult): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; NO caps —
+//     a big order fills worse by the share (depth), past a thin company's float much worse; a real event (corp:caught at Kumquat) drops the price at once (stocks:move); sell → coins back,
 //     less than paid (the fees); her own good day at the office leaves a `know` mark the regulator can read in trades()
-//   • the day's trade limit; shut at night / Saturday / Yom Tov / when forced closed (a person's line)
+//   • no daily cap (20 trades in a row fill); shut at night / Saturday / Yom Tov / when forced closed (a person's line)
 //   • 📱 › 📈: the row, the pin's two-press order (the first press only shows the price + the fee)
 //   • ?adult=0: practice shares only, a real account says "adult"
 // STOCKS_PICS=1 → 3d/docs/qa/stocks-phone-<w>x<h>.png + stocks-broker-<w>x<h>.png
@@ -48,14 +48,14 @@ module.exports = {
     await step("real coins: buy, an event, sell", async () => {
       const r = await g(`(async () => { const S = ctx.stocks; S.account(false); const c0 = (await import("./js/core/save.js")).wallet.coins;
         const dry = S.buy("KUMQAT", 3, { dry: true }); const c1 = (await import("./js/core/save.js")).wallet.coins;
-        const big = S.buy("KUMQAT", 6); const b = S.buy("KUMQAT", 3); const c2 = (await import("./js/core/save.js")).wallet.coins;
+        const big = S.buy("KUMQAT", 90, { dry: true }), one = S.buy("KUMQAT", 1, { dry: true }); const b = S.buy("KUMQAT", 3); const c2 = (await import("./js/core/save.js")).wallet.coins;
         let moved = null; const off = ctx.on ? null : null; const p0 = S.quote("KUMQAT").price;
         window.__skm = []; (await import("./js/core/ctx.js")).on("stocks:move", e => window.__skm.push(e));
         (await import("./js/core/ctx.js")).emit("corp:caught", { co: "kumquat", play: "pad", claw: 10 });
         const p1 = S.quote("KUMQAT").price; const s = S.sell("KUMQAT", 3); const c3 = (await import("./js/core/save.js")).wallet.coins;
-        return { c0, dry, c1, big: big.why, b, c2, p0, p1, mv: window.__skm, s, c3, h: S.holdings().rows.length }; })()`);
+        return { c0, dry, c1, big, one, b, c2, p0, p1, mv: window.__skm, s, c3, h: S.holdings().rows.length }; })()`);
       t.check(`a dry order (${r.dry.paid} coins, fee ${r.dry.fee}) never spends`, r.dry.ok && r.dry.why === "dry" && r.c1 === r.c0);
-      t.check(`past the per-ticker limit says "limit" (${r.big})`, r.big === "limit");
+      t.check(`no cap: a big order is priced, worse per share (1 → ${r.one.price}, 90 → ${r.big.price} avg), and it says "coins" only because she hasn't got them`, r.big.why === "coins" && r.big.price > r.one.price);
       t.check(`buy 3 Kumquat: exactly ${r.b.paid} coins left the wallet (${r.c0} → ${r.c2})`, r.b.ok && r.c0 - r.c2 === r.b.paid);
       t.check(`Kumquat caught padding a bill → the price drops at once ${r.p0} → ${r.p1} (stocks:move ${JSON.stringify(r.mv[0] || {})})`, r.p1 < r.p0 * 0.95 && r.mv.length === 1 && r.mv[0].t === "KUMQAT");
       t.check(`sell 3: ${r.s.paid} coins back (fee ${r.s.fee}) — less than paid`, r.s.ok && r.c3 - r.c2 === r.s.paid && r.s.paid < r.b.paid && r.h === 0);
@@ -73,7 +73,9 @@ module.exports = {
       const r = await g(`(() => { const S = ctx.stocks; let why = "", n = 0; for (let i = 0; i < 20 && !why; i++) { const x = i % 2 ? S.sell("TRAILZ", 1) : S.buy("TRAILZ", 1); if (!x.ok) why = x.why; else n++; }
         ${D}.FORCE.open = null; const sat = S.open(new Date(2026, 11, 26, 11).getTime()), night = S.open(new Date(2026, 11, 21, 22).getTime()), day = S.open(new Date(2026, 11, 21, 11).getTime());
         ${D}.FORCE.open = false; const shut = S.buy("TRAILZ", 1).why; ${D}.FORCE.open = true; return { why, n, sat, night, day, shut }; })()`);
-      t.check(`the day's trades run out: "${r.why}" after ${r.n} more`, r.why === "day");
+      t.check(`no daily cap: 20 more trades in a row all fill (${r.n}${r.why ? ", stopped: " + r.why : ""})`, r.n === 20 && !r.why);
+      const d = await g(`(() => { const S = ctx.stocks; const q0 = S.quote("TRAILZ").ask; const x = S.buy("TRAILZ", 400, { practice: true, dry: true }); return { q0, x }; })()`);
+      t.check(`past the float Mazel Trails gets dearer by the share: ${d.q0} → avg ${d.x.price} for 400 (deep ${d.x.deep})`, d.x.deep && d.x.price > d.q0 * 1.05);
       t.check(`shut on Saturday ("${r.sat.line}"), at night ("${r.night.line}"), open on a weekday morning; a closed market refuses (${r.shut})`, !r.sat.open && r.sat.why === "shabbos" && !r.night.open && r.night.line.length > 5 && r.day.open && r.shut === "closed");
     });
 

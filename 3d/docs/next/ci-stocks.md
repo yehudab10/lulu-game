@@ -27,7 +27,7 @@ test page `?test&enable=stocks`).
 | `quote(t, T?)` | `{ t, price, open, change, mood, bid, ask, at }` | `price` coins (2 decimals); `open` = the price at the start of today's session; `change` = price/open − 1 (a fraction: 0.012 = +1.2%); `mood` = "up" \| "down" \| "flat" (the whole market today); bid/ask = what a sell / buy actually gets; `T` = ms (default now) |
 | `history(t, n?, step?)` | `[{ at, price }]` oldest first | n points (default 48) `step` ms apart (default one tick = 10 min) ending now — what a drawn line reads |
 | `open(T?)` | `{ open, why, who, line }` | `why`: "open" \| "night" \| "shabbos" \| "yomtov" \| "sunday"… \| "off"; `line` = what a person says ("Bell's at nine. Go home.") |
-| `buy(t, n, opts?)` / `sell(t, n, opts?)` | `{ ok, n, price, paid, fee, why }` | `paid` = coins that left (buy) / came in (sell), fee included; `opts.practice` (paper shares), `opts.dry` (a quote of the order, nothing moves — "a first press never spends"); `why` on a no: "off" "closed" "account" "adult" "coins" "shares" "limit" "day" "ticker" "dina" |
+| `buy(t, n, opts?)` / `sell(t, n, opts?)` | `{ ok, n, price, paid, fee, deep, why }` | `price` = the average FILLED price (depth: a big order fills worse; `deep` = past the float); `paid` = coins that left (buy) / came in (sell), fee included; `opts.practice` (paper shares), `opts.dry` (a quote of the order, nothing moves — "a first press never spends"); `why` on a no: "off" "closed" "account" "adult" "coins" "shares" "size" (not a whole number) "ticker" "dina" — NO caps |
 | `holdings(practice?)` | `{ cash?, rows: [{ t, n, cost, value, change }], value, cost }` | `cash` only for practice (the paper balance) |
 | `move(t, pct, why, opts?)` | `{ ok, pct, why }` | THE ONLY WAY another feature changes a price: a jump of `pct` (fraction, capped ±`CAP.move`, ±`CAP.day` per ticker per day, the total squashed into ±`CAP.total`), logged, emits `stocks:move`. `opts.src` (your feature id), `opts.self` (she caused it → a `know` mark, see below), `opts.fade` (days — ONLY a rise may fade: a pump; a drop is permanent, so "buy the dip and wait" is never a sure thing) |
 | `know(t, key, at?)` | the mark `{ t, key, at, src }` | SHE learned something about `t` before the tape did (`at` = when she learned). `knows(t, since?)` → her marks. D's insider check: a `buy` of `t` between a mark and the matching `move` is inside trading. `move(…, { self: true })` records one for her own deeds at the moment of the deed |
@@ -99,8 +99,13 @@ Mendy". No pop-ups, no nagging. No dividends in stage 1 (a dividend is a coin wi
 
 - Every trade: commission `max(1, 1%)` + a spread (buy at the ask, sell at the bid, ±0.75% of the price): a round trip
   costs ~3.5%.
-- Limits sized against an honest day (`careers/data.js › CAREER_DAY` = 500 coins of career pay a real day): ≤ 400 coins
-  at cost in one ticker, ≤ 1,500 in all, ≤ 800 coins of buys a real day, ≤ 12 trades a real day.
+- **NO HARD LIMITS** (the owner, 2026-12-21: "world limited naturally rather than hard limits"; golden rule 14 › No hard
+  limits either). What limits her is how a market works: each ticker's DEPTH (`data.js › DEPTH`, coins of shares near the
+  price — Mazel Trails 600, Kumquat 6,000): buying eats the offers (every share dearer: × e^(0.02·taken/depth)), selling
+  hits the bids (every share cheaper), past the float much steeper (+0.2 per depth: Mendy — "Nobody's selling any more
+  Kugel Air near this price today. I can get you more — at a worse price."); the two sides are separate (what she pushed
+  up never pays her on the way out); her pressure fades (half-life an hour); the spread widens on a wild day. Size draws
+  eyes: `stocks:trade` carries `size` (the order against the depth) for ci/finance's regulator.
 - Public knowledge loses: the shared tape is fair (§3) and the fees take ~3.5% a round trip; her world's events are in
   the price at the moment they happen. Only INSIDE knowledge (a `know` mark before a `move`) has an edge — and that is
   ci/finance's crime with its own growing risk. Her own good deeds (a great quarter as CEO) are capped at +1.5%: on 400
@@ -161,3 +166,15 @@ can buy its shares with practice-free coins; the price is the same for everyone.
   needed** before turning it on (players' businesses on a shared board) and for anything that would pay an owner. Farms
   are not listable yet (no farm id the relay can check owner of). The client side (a "go public" row at her shop, the
   board's player rows) is not built — it waits for the owner's yes.
+- 2026-12-21 — **no hard limits** (the owner's word): the four caps (400 a company, 1,500 in all, 800 of buys a day, 12
+  trades a day) are GONE; depth + slippage + a float that runs dry (Mendy says so) + separate bid / ask pressure that
+  fades + a wild-day spread instead. Sim (a year each, at 50 / 400 / 3,000 / 30,000 coins an order): random −1,081 /
+  −3,013 / −90,007 / ruinous; momentum −1,050 / −6,396 / −289,375 / ruinous; dip −3,435 / −7,270 / …; hold −9 / −22 /
+  −816 / −604,592; splitting a whale order over hours −1,554 / −1,649 / −4,924 / −813,249; pump-and-dump −1,982 / −6,843 /
+  …; every public event −172 / −577 / …; good news honestly −362 / −1,129 / …; ahead of her own deeds −261 / −794 / ….
+  Insider: −16 / +91 / −19,031 / ruinous a year — one tip's best take, by ticker: Kumquat 39, Shtark 26, Nebech /
+  Glatt Mahal 15, Gold Star 7, Feldstein / Kugel Air 6, Slice of Sinai 5, Mazel Trails 2 coins (bounded by depth; the
+  biggest order loses). A year later a ticker is −33 % / −3 % / +38 % (10th / median / 90th, the shared tape) and
+  −13 % / +25 % / +77 % with a busy year of her world (good news lifts for good; no grind to the floor). Found + fixed on
+  the way: with ONE pressure for both sides a whale could buy huge, sell after a tip into her own climb and take 6 % of
+  any amount — the sides are separate now. Stage 2's server orders use the same depth (a shop is thin: 800).

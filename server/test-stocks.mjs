@@ -43,7 +43,10 @@ check("the owner can't trade her own listing", (await post("/stocks/order", { ..
 const o1 = await post("/stocks/order", { ...O, t: "PICKLE", side: "buy", n: 3 });
 check(`another player buys 3 at the ask + a fee (${JSON.stringify(o1)})`, o1.ok && o1.paid > 3 * o1.price - 1 && o1.fee >= 1);
 check("…the board knows nothing of the coins; the owner's records get nothing", JSON.stringify(Object.keys((await get("/stocks/mine", { pid: H.pid })))) === '["rows","listing"]' && (await get("/stocks/mine", { pid: H.pid })).rows.length === 0);
-check("the per-listing hold limit", (await post("/stocks/order", { ...O, t: "PICKLE", side: "buy", n: 50 })).why === "limit");
+{ const big = await post("/stocks/order", { ...X, t: "PICKLE", side: "buy", n: 200 });
+  check(`no hold limit: a big order fills, every share dearer (avg ${big.price} vs ${o1.price}; deep ${big.deep})`, big.ok && big.price > o1.price * 1.05 && big.deep);
+  const back = await post("/stocks/order", { ...X, t: "PICKLE", side: "sell", n: 200 });
+  check(`…and selling it back walks the bids down — a whale's round trip loses (${big.paid} → ${back.paid})`, back.ok && back.paid < big.paid * 0.9); }
 check("can't sell more than held", (await post("/stocks/order", { ...O, t: "PICKLE", side: "sell", n: 4 })).why === "shares");
 const o2 = await post("/stocks/order", { ...O, t: "PICKLE", side: "sell", n: 3 });
 check(`sell 3 at the bid − a fee: a round trip loses (${o1.paid} → ${o2.paid})`, o2.ok && o2.paid < o1.paid && (await get("/stocks/mine", { pid: O.pid })).rows.length === 0);

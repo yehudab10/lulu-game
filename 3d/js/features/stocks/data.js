@@ -49,8 +49,14 @@ export const HOURS = "0-5 9-17";
 
 /** 🪙 the house's take on every trade (golden rule 5: the market's recorded exception). */
 export const FEES = { rate: 0.01, min: 1, spread: 0.0075 };
-/** Limits, sized against an honest day (careers/data.js › CAREER_DAY = 500 a real day). */
-export const LIMITS = { perTicker: 400, total: 1500, buysDay: 800, tradesDay: 12, maxN: 50 };
+/** NO HARD LIMITS (golden rule 14 › No hard limits either, the owner 2026-12-21: "world limited naturally"). What limits her
+ *  is how a market WORKS: each ticker's DEPTH (coins of shares on offer near the price — a small made-up company is thin);
+ *  her own buying walks the price up against her (impact a × pressure / depth), past the float it climbs much faster
+ *  (b more per depth past it: "nobody's selling any more Kugel Air near this price today" — Mendy, with a worse price as the way
+ *  round), selling walks it down the same way; her pressure fades (half-life `half`); the spread widens on a wild day.
+ *  Golden rule 5 holds by ECONOMICS (stocksrules: no public strategy nets > 0 at any size; a whale's take is bounded). */
+export const DEPTH = { STICKR: 1500, NEBECH: 2500, SHTARK: 4000, ASFALT: 1200, KUMQAT: 6000, MAHALL: 2500, KUGAIR: 1200, TRAILZ: 600, SLICES: 1000 };
+export const IMPACT = { a: 0.02, b: 0.2, half: 3600000, wild: 10, wildMax: 3, chunks: 120 };
 /** move(): one jump ≤ move, a ticker's jumps a real day ≤ day, everything she did to a ticker squashed into ±total. */
 export const CAP = { move: 0.08, day: 0.15, total: 0.35, self: 0.015, fadeMax: 30 };
 /** The practice account (paper shares, no coins): what the broker hands her. */
@@ -78,9 +84,10 @@ export const OPINION = {
     down: ["{s}, I'm nervous. Something about the logo. I'm nervous about everything, honestly.", "{s} looks tired. I look tired too. Doesn't mean anything.", "I wouldn't touch {s} today. I wouldn't touch most things today. It's a Tuesday kind of feeling."],
 };
 /** What a no sounds like (buy / sell's `why`). */
+/** Past the float (a fill's `deep`): Mendy says so, and the worse price is the way round. {s} = the company. */
+export const DEEP = { buy: "Nobody's selling any more {s} near this price today. I can get you more — at a worse price. Every share costs more than the last.", sell: "Nobody's buying that much {s} today. I can sell it — every share for a little less than the last." };
 export const WHY = {
     off: "The exchange isn't open yet.", closed: "Market's closed. I can take the order when the bell rings — tomorrow.", account: "You need an account first. Two minutes. One form. I have a pen.",
     adult: "Real coins, real trades — not for everyone. A practice account is the same market with paper shares.", coins: "That's more than you have. I checked. Gently.",
-    shares: "You don't have that many to sell. I wish you did.", limit: "That's past what I'll put in one place for you. Spread it out — it's the one real thing I know.",
-    day: "That's enough for one day. Even I stop. Sometimes.", ticker: "Never heard of it.", dina: "",
+    shares: "You don't have that many to sell. I wish you did.", size: "Whole shares, please. I don't cut them. I'm a broker, not a deli.", ticker: "Never heard of it.", dina: "",
 };

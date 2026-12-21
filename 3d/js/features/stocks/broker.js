@@ -4,7 +4,7 @@
 // first; a first press never spends — he says the price + his fee and asks again), opinions that are often wrong (seeded).
 import { ctx } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
-import { BROKER, OPINION, WHY, LIST } from "./data.js";
+import { BROKER, OPINION, WHY, LIST, DEEP } from "./data.js";
 import { h01 } from "./rules.js";
 
 const ST = { practice: true, FORCE: [] };       // which account the orders go to; FORCE = scripted picks for tests
@@ -27,13 +27,14 @@ async function order(rt, who, o, side) {
     const i = await pick(rt, who, side === "buy" ? "Which one? Prices are per share, today's move in brackets." : "Which one are we selling?", labels.concat(["Never mind"]), o);
     if (i == null || i < 0 || i >= list.length) return;
     const t = list[i].t, held = (H.find(h => h.t === t) || { n: 0 }).n;
-    const sizes = side === "buy" ? [1, 5, 10] : [...new Set([1, Math.min(5, held), held])].filter(n => n >= 1 && n <= held);
+    const sizes = side === "buy" ? [1, 10, 100] : [...new Set([1, Math.min(5, held), held])].filter(n => n >= 1 && n <= held);
     const j = await pick(rt, who, side === "buy" ? "How many? Start small. Small is how you learn without crying." : `You have ${held}. How many?`, sizes.map(n => `${n} share${n === 1 ? "" : "s"}${side === "sell" && n === held ? " (all)" : ""}`).concat(["Never mind"]), o);
     if (j == null || j < 0 || j >= sizes.length) return;
     const n = sizes[j], fn = side === "buy" ? S().buy : S().sell, dry = fn(t, n, { practice: acct, dry: true });
     if (!dry.ok) { await rt.say(who, WHY[dry.why] || WHY.closed, o); return; }
     const money = acct ? "practice coins" : "coins";
-    const ask = side === "buy" ? `${n} ${list[i].short} at ${fmt(dry.price)}, plus my ${dry.fee} — that's ${dry.paid} ${money}. Sure?` : `${n} ${list[i].short} at ${fmt(dry.price)}, minus my ${dry.fee} — you get ${dry.paid} ${money}. Sure?`;
+    const ask = side === "buy" ? `${n} ${list[i].short} at ${fmt(dry.price)} a share on average, plus my ${dry.fee} — that's ${dry.paid} ${money}. Sure?` : `${n} ${list[i].short} at ${fmt(dry.price)} a share on average, minus my ${dry.fee} — you get ${dry.paid} ${money}. Sure?`;
+    if (dry.deep) await rt.say(who, DEEP[side].replace(/\{s\}/g, list[i].short), o);
     const k = await pick(rt, who, ask, [side === "buy" ? "✅ Yes, buy" : "✅ Yes, sell", "No, wait"], o);
     if (k !== 0) { await rt.say(who, "Smart. Waiting is free. Everything else, I charge for.", o); return; }
     const r = fn(t, n, { practice: acct });
