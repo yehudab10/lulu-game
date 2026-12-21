@@ -58,9 +58,12 @@ Test `fedprison` (rules + a real trial + the day + contacts on the touch path, `
 client half (it also makes `publicRoom()` send `d.in`), BUT `multiplayer/net.js › peersIn` matches `p.w.z` (the world
 zone) and the relay's rooms-by-place (MULTIPLAYER.md step 3) put players in different towns in different rooms — two
 players arrested in Lakewood and Midwood would never meet. Needed: while she's in the camp, her place on the wire is a
-fixed zone (e.g. `"fedprison"`) so the relay puts every prisoner in one room — check `multiplayer`'s place key first
-(it may be client-only: the room key is what the client asks for); only if the relay must change, write it OFF under
-golden rule 3 › STANDING APPROVAL and let the coordinator deploy. Then `sharedLife` can stay false (the NPCs stay each
+fixed zone so every prisoner lands in one room. CHECKED: it is CLIENT-ONLY — the place room is derived on the client
+(`multiplayer/place.js › roomFor(w)`: zone `z` → room `"WT" + Z`; `net.js` ~line 136 joins it; ZONE_RE `[a-z0-9_]{0,16}`).
+The recipe: (1) `multiplayer/index.js` where `me.zone` / `me.w` are set (~line 125): while `ctx.fedprison.serving` and
+`ctx.state === "interior"`, `me.zone = "fedpr"`, `me.w = ["fedpr", 0, 0, 0]` (→ room `WTFEDPR`); (2) `together/rooms.js ›
+SHARED.fedprison = () => "pines"` + where it calls `peersIn(id, inst, zone)`, pass `"fedpr"` for the camp; (3) a two-client
+test like the other shared-room tests (grep `peersIn` / `publicRoom` in scripts/tests3d). No relay change. Then `sharedLife` can stay false (the NPCs stay each
 screen's own); the yard's lap + the count stay personal.
 
 **Left — slice 4 (schemes):** start from `ctx.fedprison.contacts()`. Ideas, each a GAMBLE with a sim (golden rule 5):
