@@ -661,6 +661,8 @@ ctx.homes = {
     /** features/houseitems: a family saw her USING their stolen thing (they remember: cooler) / she gave it back (a favour). */
     noticed(key, item) { const h = HS.byId.get(key); const r = h ? rec0(h) : S.fam[key]; if (!r) return false; r.kept = (r.kept | 0) + 1; r.seen = (r.seen | 0) + 1; saveSoon(); emit("homes:noticed", { key, item }); return true; },
     returned(key, item) { const h = HS.byId.get(key); const r = h ? rec0(h) : S.fam[key]; if (!r) return false; r.favours = (r.favours | 0) + 1; saveSoon(); emit("homes:returned", { key, item }); return true; },
+    /** features/houseitems (ci/props): she did the family a kindness with a prop (watered their porch plants) → they owe her one. */
+    favour(key, why) { const h = HS.byId.get(key); const r = h ? rec0(h) : S.fam[key]; if (!r) return false; r.favours = (r.favours | 0) + 1; saveSoon(); emit("homes:favour", { key, why }); return true; },
     /** features/houseitems (ci/props): the street turns to look at what she just did with a prop → the people who looked. */
     stare(r, n, lines, kidLines) { try { return crowdStare(r, n, lines, kidLines); } catch (e) { return []; } },
     /** Another feature's small jobs on homes' ledger (features/family): add({ type: { emoji, name, pay, cap, deliver? } }),

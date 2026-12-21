@@ -31,6 +31,7 @@ import { kickNear } from "../life/wind.js";
 import { alarmClear } from "../life/alarm.js";
 import { PORCH, tackle } from "../crime/porch.js";
 import { play, busy, fly, streetEnv, roomEnv, actInfo, clearActs } from "./act.js";
+import { current as currentRoom } from "../interiors/engine.js";
 
 const S = store("houseitems", { bag: [], hand: 0, away: false });
 if (!Array.isArray(S.bag)) S.bag = [];
@@ -284,10 +285,10 @@ function noticed(key, id) {
 function remember(key, id) {
     const m = MARKS[key];
     if (!m || !ctx.react || !ctx.react.did) return;
-    const day = ctx.react.debug && ctx.react.debug.S ? ctx.react.debug.S.played : 0, k = key + ":" + id;
+    const day = playedDay(), k = key + ":" + id;
     if (R.marked[k] === day) return;
     R.marked[k] = day;
-    try { ctx.react.did("prop:" + key.toLowerCase(), m, [], "street"); } catch (e) { /* */ }
+    try { ctx.react.did("prop:" + key.toLowerCase(), m, [], key === "SWEEP" ? "trade" : "street"); } catch (e) { /* */ }
 }
 // ── the context table's effects (contexts.js rows name one) ──
 const EFFECTS = {
@@ -297,12 +298,20 @@ const EFFECTS = {
     kickPile: () => { const me = herPos(); return me ? kickNear(me.x, me.z, 3.4) : false; },
     muffleAlarm: () => { alarmClear(); return true; },
     spendPepper: () => { spend("pepper"); return true; },
+    wearIt: () => true,          // (useContext puts it on: the row's fx is WEAR)
+    // 🧹 a shop's stoop swept: the shops' crowd remembers (once a front a played day)
+    sweepStoop: t => { if (t && t.id) remember("SWEEP", t.id); return true; },
+    // 🧴 a family's porch plants watered: they owe her a favour (homes' family record; once a door a played day)
+    waterPlants: t => { if (!t || !t.key) return false; const day = playedDay(), k = "water:" + t.key; if (R.marked[k] === day) return true; R.marked[k] = day; try { if (ctx.homes && ctx.homes.favour) ctx.homes.favour(t.key, "plants"); } catch (e) { /* */ } remember("WATER", t.key); return true; },
 };
+const playedDay = () => (ctx.react && ctx.react.debug && ctx.react.debug.S ? ctx.react.debug.S.played : 0);
 /** Use a matched context row: its effect, its line, used up if it says so. sayFn(text, anchor) — a bubble here. */
 function useContext(it, m, sayFn, env = null) {
     const { row } = m, id = it ? it.id : "pepper", name = it ? ITEMS[it.id].name : "pepper spray";
     try { (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
-    sayFn(fill(pick(row.lines), { item: name }), null);
+    const T0 = m.target && typeof m.target === "object" ? m.target : {};
+    sayFn(fill(pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours" }), null);
+    if (row.do === "wearIt" && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
     // what it looks like (the row's `fx`): at the thing / person the row is about, when it has a place
     const T = m.target && typeof m.target === "object" ? m.target : null, tx = T ? (T.x != null ? T.x : T.sp && T.sp.x) : null, tz = T ? (T.z != null ? T.z : T.sp && T.sp.z) : null;
     const target = !env && tx != null && tz != null ? { obj: anchor(tx, tz, 2.0), y: row.fxY != null ? row.fxY : 0.6, kind: row.near } : null;
@@ -373,15 +382,15 @@ function placeWorn(o, id) {
     o.position.set(0, w ? w.y : 1.62, 0);
     o.rotation.set(w ? 0 : Math.PI, 0, 0);
 }
-function wear(id) {
-    if (R.worn && R.worn.id === id) { unwear(); say(fill(pick(LINES.WEAR.off), { item: ITEMS[id].name })); act("UNWEAR", {}); return; }
+function wear(id, opts = {}) {
+    if (R.worn && R.worn.id === id) { unwear(); if (!opts.quiet) say(fill(pick(LINES.WEAR.off), { item: ITEMS[id].name })); act("UNWEAR", {}); return; }
     unwear();
     const p = luluPerson();
     const o = propOf(id);
     const body = p && (p.limbs && p.limbs.Body);
     // (it's hers to wear at once — the rules and other players see it — but it's DRAWN on her head when her hand gets there)
     if (o && body) { placeWorn(o, id); o.visible = false; body.add(o); R.worn = { id, o }; }
-    say(fill(pick(LINES.WEAR.on), { item: ITEMS[id].name }));
+    if (!opts.quiet) say(fill(pick(LINES.WEAR.on), { item: ITEMS[id].name }));
     if (!act("WEAR", { prop: () => propOf(id), attach: () => { if (o) o.visible = true; }, worn: () => o }) && o) o.visible = true;
 }
 function unwear() { if (R.worn && R.worn.o.parent) R.worn.o.parent.remove(R.worn.o); R.worn = null; }
@@ -563,6 +572,16 @@ function tossProp(id) {
             tone(wet ? 170 : 210, wet ? 0.25 : 0.07, wet ? "sine" : "triangle", 0.1, wet ? 70 : 120);
         } });
 }
+// 🏪 into a shop / a room with something she could swing in hand (a pan, a rolling pin, a broom, a blower…): the keeper
+//    minds — it's put away for the visit (it's still hers). Never in her own home / a house she sneaks into (homes).
+on("interior:enter", e => {
+    if (!ctx.enabled(ID) || !e || !e.id || e.id === "home") return;
+    const it = cur();
+    if (!it || !ITEMS[it.id].verbs.includes("BONK") || (ctx.homes && ctx.homes.inside)) return;
+    S.away = true; saveSoon();
+    setTimeout(() => { try { const rt = currentRoom(); if (rt && rt.bubble && rt.lulu) rt.bubble(fill(pick(LINES.SHOP), { item: ITEMS[it.id].name }), rt.lulu.obj, 3, { own: true }); } catch (e) { /* */ } }, 600);
+    log("shopStow", { id: it.id, room: e.id });
+});
 // 🚓 arrested: the stolen things go into evidence (her own — Fayge's, a shop's, her stash's — stay with her)
 on("law:arrest", () => {
     if (!S.bag.some(x => x.stolen)) return;
@@ -603,6 +622,10 @@ ctx.houseitems = {
     /** At the wheel with a car-usable thing in hand: the item button is ours (garage's pepper waits). */
     get carHand() { return driving() && carHand(); },
     useCar, slots: () => slots(), inRoom, fireOnFoot,
+    /** Does she carry `id` (in hand or a pocket)? — homes' safes: her own pan bashes a safe. */
+    has: id => S.bag.some(x => x.id === id),
+    /** Is `id` IN HER HAND on foot right now? (ci/robbery: the pan in hand blocks the pizza man's ladle) */
+    holding: id => { const it = cur(); return !!(it && it.id === id && onFoot()); },
     add, use, swap, addTarget,
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },

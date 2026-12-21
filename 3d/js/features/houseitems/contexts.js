@@ -14,6 +14,18 @@ import { WAS } from "../cityhall/wrongaddress.js";
 import { AL } from "../life/alarm.js";
 
 export const CONTEXTS = [
+    // ── ci/props, landing 2: every prop is FOR something (first: a porch / a stoop / the rain beat the pigeons) ──
+    // the pan is a hat ONLY where a hat helps: the rain / the snow, a flock overhead
+    { id: "panRain", label: "🍳 Pan on your head — it's pouring", fx: "WEAR", items: ["pan"], where: "street", when: "wet", do: "wearIt",
+        lines: ["*the pan goes on like a helmet* — *plink plink plink* …bone dry. A lady under a newspaper stares. \"…SMART girl.\"", "*pan on, rain off* …every Bubbe on the block wants one now."] },
+    { id: "panPigeons", label: "🍳 Pan on your head — pigeons above", fx: "WEAR", items: ["pan"], where: "street", near: "pigeons", do: "wearIt",
+        lines: ["*pan on* — *plop… PLINK* …the pan took that one for her. Hero pan.", "*wears the pan under the pigeons* …they CAN'T get her. They're furious."] },
+    // the broom sweeps a shopkeeper's stoop — he remembers (the shops' crowd: react, once a front a played day)
+    { id: "broomStoop", label: "🧹 Sweep the shop's stoop", fx: "SWEEP", items: ["broom"], where: "street", near: "stoop", do: "sweepStoop",
+        lines: ["*sweeps the front of {shop}* — the owner leans out: \"Nu, who sent you? …nobody? A MENSCH. I won't forget it.\"", "*sweeps {shop}'s stoop till it shines* — \"Look at that! You want a job? …I'm kidding. But I'll remember.\""] },
+    // the spray bottle waters a family's porch plants — they owe her a favour (homes remembers, once a door a played day)
+    { id: "sprayPlants", label: "🧴 Water their porch plants", fx: "SPRITZ", items: ["spray"], where: "street", near: "porch", do: "waterPlants",
+        lines: ["*psst psst* on the {family}' geraniums — a voice through the screen door: \"Who's watering my— oh! Lulu! What a doll.\"", "*mists the {family}' porch ferns* — they perk right up. So does the curtain twitching in the window."] },
     // ── the street ──
     { id: "blowerPigeons", label: "🍂 Blow the pigeons away", fx: "BLOW", items: ["blower"], where: "street", near: "pigeons", do: "scatterPigeons",
         lines: ["*VRRRM* — every pigeon on the block takes off at once. They'll be back. They're ALWAYS back."] },
@@ -60,9 +72,14 @@ export const PROBES = {
     carAlarm: p => (AL.list.length ? AL.list[0] : null),
     bonfire: p => { const it = ctx.seasons && ctx.seasons.debug && ctx.seasons.debug.items ? ctx.seasons.debug.items("bonfire").find(b => near(p, b.x, b.z, 6)) : null; return it || null; },
     stall: p => { const st = ctx.seasons && ctx.seasons.debug && ctx.seasons.debug.stands ? ctx.seasons.debug.stands().find(s => near(p, s.x, s.z, 4)) : null; return st || null; },
+    /** An open shop's front door within 4 m (storefronts) → { x, z, id, name } */
+    stoop: p => { if (!p || !ctx.storefronts || !ctx.storefronts.fronts) return null; for (const f of ctx.storefronts.fronts()) if (f.door && f.state === "open" && near(p, f.door.x, f.door.z, 4)) return { x: f.door.x, z: f.door.z, id: f.id, name: f.name }; return null; },
+    /** A family's porch she stands at (homes: a household's door, someone lives there) → { x, z, key, name } */
+    porch: p => { if (!p || !ctx.homes || !ctx.homes.householdAt) return null; const h = ctx.homes.householdAt(p.x, p.z, 3.5); return h && !h.status ? { x: h.ap.x, z: h.ap.z, key: h.id, name: h.name || h.family || "neighbours" } : null; },
     fayge: p => { const f = ctx.family && ctx.family.fayge; return f && near(p, f.x, f.z, 3) ? f : null; },
 };
 export const WHEN = {
+    wet: () => !!(ctx.atmos && (ctx.atmos.weather === "rain" || ctx.atmos.weather === "snow")),
     lagbaomer: () => !!(ctx.seasons && ctx.seasons.is("lagBaomer")),
     chanukah: () => !!(ctx.seasons && ctx.seasons.is("chanukah")),
     pesachPrep: () => !!(ctx.seasons && (ctx.seasons.is("pesachPrep") || ctx.seasons.is("erevPesach"))),

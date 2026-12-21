@@ -52,7 +52,7 @@ export const LABELS = {
 /** The short word on the 🎒 touch button. */
 export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
 /** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
-export const MARKS = { SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 } };
+export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 } };
 /** The street's answer when she does something silly with a prop where it doesn't help (crowdStare's lines). */
 export const STARE = {
     SQUEAK: { grown: ["…did that chicken just SQUEAK at me?", "Nu? A chicken? In THIS economy?", "*stares at the rubber chicken* …I have questions."], kid: ["AGAIN! Do it AGAIN!", "*giggles* The chicken TALKED!", "Can I hold the chicken?!"] },
@@ -93,6 +93,7 @@ export const LINES = {
     THROW: ["*lobs the {item}* — SPLOOSH. The sidewalk is clean now.", "*SPLOOSH* — a perfect hit on… the pavement. It had it coming."],
     STOW: ["*puts the {item} away*", "*tucks the {item} into her bag*"],
     TAKE: ["*takes out the {item}* {e}", "*pulls the {item} out of her bag* {e}"],
+    SHOP: ["\"Leave the {item} by the door, sweetheart. This is a SHOP.\" *she puts it away*", "\"Is that a {item}? Put it AWAY. I've seen things.\" *she puts it away*"],
     FULL: ["Hands full — the {item} stays here.", "*no room* …the {item} stays behind."],
     SHOW: ["*holds up the {item}* Behold.", "*shows everyone the {item}* …nobody asked. She shows them anyway."],
     owner: ["THAT'S MY {item}!!", "HEY! That's OUR {item}! From our KITCHEN!", "Is that— she's got our {item}! MOISHE!"],
