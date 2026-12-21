@@ -282,7 +282,9 @@ export const CATCH = {
         r.friendly = true; r.meter = 0; r.state = "routine";
         rt.bubble(pick(["Ah, the cleaning lady! You're EARLY. The kitchen first, and don't touch my papers.", "You're the new girl? Good. The last one moved my GLASSES.", "Finally! The floor by the fridge. It's STICKY. Since Pesach."]), r.p.obj, 3.2);
         await rt.wait(1.2);
-        if (!rt.disposed) rt.bubble(pick(["...yes! Cleaning! That's me. Love to clean.", "*grabs nothing, pretends to dust* Mm-hm. Very dusty."]), rt.lulu.obj, 2.4);
+        const broom = !!(ctx.houseitems && ctx.houseitems.has && ctx.houseitems.has("broom"));
+        if (!rt.disposed) rt.bubble(pick(broom ? ["*holds up her broom* ...yes! The cleaner! I came with my OWN broom.", "*SWEEP SWEEP* ...I'll start in here, then."] : ["...yes! Cleaning! That's me. Love to clean.", "*grabs nothing, pretends to dust* Mm-hm. Very dusty."]), rt.lulu.obj, 2.4);
+        if (broom && rt.lulu && rt.lulu.act) { try { rt.lulu.act("sweep"); } catch (e) { /* */ } }
         rt.data.V.cleaner = true;
         emit("stat", { id: "homesCleaningLady", n: 1 });
         return true;
@@ -347,6 +349,8 @@ export function catchFor(V, r) {
     const c = sc && linesFor(sc.caught, r.kind);
     if (c && CATCH[c]) return c;
     if (r.kind === "zeidy") return "cleaning";
+    // (ci/props: a girl with a BROOM, after dark — a grown-up takes her for the cleaner; by day now and then: features/houseitems)
+    if (r.K.adult && !r.K.crowd && ctx.houseitems && ctx.houseitems.has && ctx.houseitems.has("broom") && (ctx.atmos && ctx.atmos.night > 0.5 || V.catchRoll < 0.5)) return "cleaning";
     if ((r.kind === "boy" || r.kind === "girl") && V.catchRoll < 0.45) return "play";
     return null;
 }

@@ -319,7 +319,9 @@ const EFFECTS = {
     kickPile: () => { const me = herPos(); return me ? kickNear(me.x, me.z, 3.4) : false; },
     muffleAlarm: () => { alarmClear(); return true; },
     spendPepper: () => { spend("pepper"); return true; },
-    wearIt: () => true,          // (useContext puts it on: the row's fx is WEAR)
+    wearIt: () => true,
+    petPillow: t => { if (!t) return false; if (!fresh("fetch", "pillow:" + (t.id || ""))) return pick(AGAIN.fetch); try { ctx.pets.petted(t.id); } catch (e) { /* */ } return true; },
+    petFetch: t => { if (!t) return false; if (!fresh("fetch", "fetch:" + (t.id || ""))) return pick(AGAIN.fetch); try { ctx.pets.played(t.id); } catch (e) { /* */ } return true; },          // (useContext puts it on: the row's fx is WEAR)
     // 🧹 a shop's stoop swept: the shops' crowd remembers (once a front a played day)
     sweepStoop: t => { if (!t || !t.id) return true; if (!fresh("stoop", "stoop:" + t.id)) return pick(AGAIN.stoop); remember("SWEEP", t.id); return true; },
     // 🧴 a family's porch plants watered: they owe her a favour (homes' family record; once a door a played day)
@@ -331,7 +333,7 @@ function useContext(it, m, sayFn, env = null) {
     let res = null;
     try { res = (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
     const T0 = m.target && typeof m.target === "object" ? m.target : {};
-    sayFn(fill(typeof res === "string" ? res : pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours" }), null);
+    sayFn(fill(typeof res === "string" ? res : pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours", pet: T0.name || "the dog" }), null);
     if (row.do === "wearIt" && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
     // what it looks like (the row's `fx`): at the thing / person the row is about, when it has a place
     const T = m.target && typeof m.target === "object" ? m.target : null, tx = T ? (T.x != null ? T.x : T.sp && T.sp.x) : null, tz = T ? (T.z != null ? T.z : T.sp && T.sp.z) : null;

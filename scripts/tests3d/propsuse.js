@@ -112,6 +112,16 @@ module.exports = {
       await g(`(${D}.R.force.give = null, true)`);
     });
 
+    await step("pets: fetch + a pillow", async () => {
+      const pet = `{ name: "Kugel", id: "test" }`;
+      await g(`(${D}.clear(), ${I}.add("chicken", null, false), window.__pp = 0, ctx.pets = ctx.pets || {}, ctx.pets.__p = ctx.pets.played, ctx.pets.played = () => (window.__pp++, 1), true)`);
+      const r = await g(`(${D}.R.force.ctx = { context: "chickenFetch", near: ${pet} }, ${I}.use())`);
+      t.check("the chicken with her pet: fetch (the pet's mood)", r && r.verb === "CTX:chickenFetch" && (await g(`window.__pp`)) === 1, JSON.stringify(r));
+      await g(`${I}.use()`);
+      t.check("…again right away: the pet's tired (the world says so, no mood farmed)", (await g(`window.__pp`)) === 1);
+      await g(`(${D}.R.force.ctx = null, ctx.pets.played = ctx.pets.__p, true)`);
+    });
+
     await step("hooks", async () => {
       await g(`(${D}.clear(), ${I}.add("pan", null, false), true)`);
       t.check("has('pan') — her own pan counts for a safe (homes/safes.js panIn)", await g(`${I}.has("pan")`));
