@@ -110,3 +110,22 @@ rows each, mostly chase / pile / pigeons), 💡 lampshade (a costume + people's 
 counter (help the baker: dough), the blower drying her after rain / clearing a stoop's leaves, the trophy to a kid who lost a
 game (not a target — a gift), the seltzer at a hot-day stall; a farm use (the spray on her beds — features/farm).
 Suggested, not built: the car's trunk / a tote bag as more pockets.
+
+### For part 2 (a fresh session) — start here
+1. **First job:** a test for the broom-as-cleaner catch (homes/stage.js `catchFor`: a grown-up who catches her while
+   `ctx.houseitems.has("broom")` → the "cleaning" catch — always after dark, else when `V.catchRoll < 0.5`). Sneak into a
+   house with a broom at night, let a grown-up see her, check `V.cleaner` + the stat `homesCleaningLady`.
+2. **Thin props + four ideas:** 🏆 trophy, 🍂 leaf blower, 🪵 rolling pin, 🍾 seltzer, 💡 lampshade. Ideas: the rolling pin
+   helps the baker (dough), the blower dries her off after rain / clears a stoop's leaves, the trophy goes to a kid who
+   lost a game (a gift, never a target), the spray bottle waters her farm beds (features/farm).
+3. **Audit rows still thin:** trophy — street nobody / neighbour / cop: NOTHING (it only goes back to its owner, to Phil at
+   City Hall, or to the Lanes); blower / rolling pin / spray — street with nobody: put away (STOW), so no POINTLESS fallback
+   any more, but no use there either; lampshade — WEAR only (a costume: people stare, "again" after a while). Every other
+   row of the step-1 table now has a use or an honest "put away".
+4. **Pitfalls hit:** (a) the branch started on a STALE BASE (a day-old main) — `git fetch origin main && git merge
+   origin/main` before writing any code, and after every landing; whatsnew/notes.js + AGENTS.md §6 conflict every time
+   (keep both notes; take main's rows, keep your own row). (b) This session's permission check REFUSES a push to main —
+   don't retry or route around it: push your branch and tell the coordinator "ready: <head>"; it lands it. (c) The test
+   runner serves the working tree: run `runlocal.js --close` from a `git worktree` so you can keep editing. (d) Timing
+   windows on the wire use GAME time (`ctx.time`), not `Date.now()` — slow test screens. (e) Probes near the street
+   (pigeons) wander into tests: leave `life` out of a test's `enable=` unless it needs it.
