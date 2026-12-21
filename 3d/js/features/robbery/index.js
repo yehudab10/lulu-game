@@ -26,7 +26,7 @@ if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\brobbery\b/.test(Q);
 
-export const S = store(ID, { hot: 0, places: {}, robbed: {}, seenAt: [], jobs: 0, seen: 0, pockets: 0, washed: 0, seized: 0, knows: {} });
+export const S = store(ID, { hot: 0, places: {}, robbed: {}, seenAt: [], jobs: 0, seen: 0, pockets: 0, washed: 0, seized: 0, knows: {}, parcels: {} });
 for (const k of ["places", "robbed", "knows"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
 if (!Array.isArray(S.seenAt)) S.seenAt = [];
 /** Test knobs: force.roll (true = it goes wrong · false = it goes right) · force.react · force.hour · force.holy · log. */
@@ -86,7 +86,7 @@ export function wash(rate = HOT.velvel, who = "velvel") {
     return { n, back };
 }
 /** Booked (any charge — the hot money is in her pockets): it's evidence now. */
-function seize(why) {
+export function seize(why) {
     const n = S.hot | 0;
     if (n <= 0) return 0;
     S.hot = 0; S.seized += n; saveSoon();
@@ -102,7 +102,10 @@ on("law:booked", () => seize("booked"));
  * Record a finished job. o = { place (a key "pizza@lakewood"), way, take (into the hot purse), seen (a witness saw it),
  * charge, witnesses: [react cast ids], group (react's) }. → the hot coins that fit.
  */
+/** L4: fns(o) that may change a job before it's written (the family's plan, the turf) — family.js. */
+export const PRE = [];
 export function record(o) {
+    for (const f of PRE) { try { f(o); } catch (e) { console.error("[robbery] pre", e); } }
     const now = Date.now();
     const placeKey = o.place;
     if (o.till) { const was = S.places[placeKey]; S.places[placeKey] = Object.assign(R.alertAfter(was, !!o.seen, now), { seenHere: !!o.seen || !!(was && was.seenHere) }); S.robbed[placeKey] = { at: now, day: R.dayKey(now) }; }
@@ -111,29 +114,41 @@ export function record(o) {
     if (o.seen) { S.seen++; S.seenAt.push(now); }
     const got = o.take > 0 ? addHot(o.take) : 0;
     saveSoon();
-    try { if (ctx.underworld && ctx.underworld.addHeat) ctx.underworld.addHeat((HEAT[o.way] || 4) + (o.seen ? HEAT.seen : 0), "robbery"); } catch (e) { /* none */ }
-    try { if (ctx.react && ctx.react.did) ctx.react.did(o.way === "stickup" ? "robbery" : o.way === "pocket" ? "pickpocket" : "till", { crooked: 1, feared: o.way === "stickup" ? 1 : 0 }, o.witnesses || [], o.seen ? (o.group || "street") : ""); } catch (e) { /* none */ }
-    if (o.seen && o.charge && ctx.law && ctx.law.addWanted) { try { ctx.law.addWanted([o.charge]); } catch (e) { /* none */ } }
+    if (!o.quiet) try { if (ctx.underworld && ctx.underworld.addHeat) ctx.underworld.addHeat((HEAT[o.way] || 4) + (o.seen ? HEAT.seen : 0), "robbery"); } catch (e) { /* none */ }
+    // (quiet: another feature already did the world's part — homes' safe: only her record + rob:job here)
+    if (!o.quiet) try { if (ctx.react && ctx.react.did) ctx.react.did(DEED[o.way] || "till", { crooked: 1, feared: o.way === "stickup" ? 1 : 0 }, o.witnesses || [], o.seen ? (o.group || "street") : ""); } catch (e) { /* none */ }
+    if (!o.quiet && o.seen && o.charge && ctx.law && ctx.law.addWanted) { try { ctx.law.addWanted([o.charge]); } catch (e) { /* none */ } }
     emit("stat", { id: "robJobs", n: 1 });
     if (o.seen) emit("stat", { id: "robJobsSeen", n: 1 });
     if (o.way === "pocket") emit("stat", { id: "robPockets", n: 1 });
     const pos = o.x != null ? { x: o.x, z: o.z } : ctx.foot && ctx.foot.pos ? { x: ctx.foot.pos.x, z: ctx.foot.pos.z } : { x: null, z: null };
-    emit("rob:job", { place: placeKey, town: townId(), way: o.way, take: got, seen: !!o.seen, caught: false, at: now, x: pos.x, z: pos.z, noticed: !!o.noticed });
+    emit("rob:job", { place: placeKey, town: townId(), way: o.way, take: got, seen: !!o.seen, caught: false, at: now, x: pos.x, z: pos.z, noticed: !!o.noticed || !!o.quiet, alarm: !!o.alarm });
     log("job", { place: placeKey, way: o.way, take: got, seen: !!o.seen });
     return got;
 }
+// (react's deed kind for each way)
+const DEED = { stickup: "robbery", pocket: "pickpocket", sneak: "till", talk: "till", breakin: "breakin", envelope: "robbery", con: "con", mug: "robbery", car: "carbreakin", porch: "porch" };
 /** The chance a job goes wrong now: base + the place's memory + her name + witnesses + the mayor's patrol. */
 export function riskNow(base, placeKey, witnesses = 0) {
-    return R.riskOf(base, { alert: placeKey ? R.alertNow(S.places[placeKey]) : 0, status: status(), witnesses, patrol: patrol(), lookout: lookout() });
+    return R.riskOf(base - (RISK_MOD.crew ? RISK_MOD.crew() : 0), { alert: placeKey ? R.alertNow(S.places[placeKey]) : 0, status: status(), witnesses, patrol: patrol(), lookout: lookout() });
 }
-/** A friend keeping watch beside her (partners' lookout — L4 reads it; off until then). */
-const lookout = () => { try { return !!(ctx.law && ctx.law.partners && ctx.law.partners.watching && ctx.law.partners.watching()); } catch (e) { return false; } };
+/** L4: what lowers a job's risk from outside (family.js: the Capo's crew). */
+export const RISK_MOD = { crew: null };
+/** A friend keeping watch beside her (partners' lookout: ctx.partners.lookout() → { uid } | null). */
+export const lookout = () => { try { return SWITCH.lookout !== false && !!(ctx.partners && ctx.partners.lookout && ctx.partners.lookout()); } catch (e) { return false; } };
 /** Roll it: true = it goes wrong. (RB.force.roll for tests.) */
 export const rollWrong = p => (RB.force.roll != null ? !!RB.force.roll : Math.random() < p);
 
 // ── 🚓 she ran out of a room / off the sidewalk: the cop on the beat a beat later (shops' lift does the same) ──
 /** charges: what the cop comes for. A foot chase as soon as she's on the street. */
-export function copOutside(charges) { RB.outside = { charges, t: 0 }; }
+export function copOutside(charges) {
+    // L4: the getaway (the Capo's driver round the corner) or a friend's whistle (partners' lookout spots the cop first)
+    for (const f of ESCAPE) { try { if (f(charges)) { log("escaped", { charges }); return false; } } catch (e) { console.error("[robbery] escape", e); } }
+    RB.outside = { charges, t: 0 };
+    return true;
+}
+/** L4: fns(charges) → true when she's away before the cop on the beat comes (family.js). */
+export const ESCAPE = [];
 function outsideTick(dt) {
     const O = RB.outside;
     if (!O) return;
@@ -170,25 +185,34 @@ on("boot", () => {
 
 // ── 📱 💬 Messages › 🔥 Hot money (one pinned row — never a pop-up): the purse, where it washes, her name on the street ──
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const JOBNAME = { pocket: "🤏 A wallet", stickup: "📝 A note", talk: "🗣️ The inspector", sneak: "🤫 The drawer", breakin: "🌙 After hours", envelope: "💼 The envelope", con: "👛 The wallet bit", mug: "🥖 The bluff", car: "🧤 A glovebox", porch: "📦 A parcel", safe: "🔓 A safe" };
+/** L4: extra rows in the 📱 pin: { id, html() → string (a <button data-rb="id"> inside) | "", act() } — family.js. */
+export const PIN = [];
 function pinHtml() {
     const st = status(), pips = STATUS.names.map((n, i) => `<i class="rb-pip${i <= st ? " on" : ""}${i === st ? " me" : ""}"></i>`).join("");
-    const last = RB.log.filter(l => l.ev === "job").slice(-3).reverse().map(l => `<div class="rb-job">${l.way === "pocket" ? "🤏 A wallet" : l.way === "stickup" ? "📝 A note" : l.way === "talk" ? "🗣️ The inspector" : "🤫 The drawer"} · ${l.take ? "+" + l.take + " 🔥" : "nothing"}${l.seen ? " · seen" : ""}</div>`).join("");
+    const last = RB.log.filter(l => l.ev === "job").slice(-3).reverse().map(l => `<div class="rb-job">${JOBNAME[l.way] || "🤫 The drawer"} · ${l.take ? "+" + l.take + " 🔥" : "nothing"}${l.seen ? " · seen" : ""}</div>`).join("");
+    const rows = PIN.map(r => { try { return r.html() || ""; } catch (e) { return ""; } }).join("");
     return `<div class="ph-note rb-pin"><b>🔥 ${S.hot | 0} hot</b><div>${S.hot > 0 ? esc(LINES.hot.where) : esc(LINES.hot.none)}</div>`
-        + `<div class="rb-ladder"><span>${esc(statusName(st))}</span><div class="rb-pips">${pips}</div></div>${last}</div>`;
+        + `<div class="rb-ladder"><span>${esc(statusName(st))}</span><div class="rb-pips">${pips}</div></div>${last}${rows}</div>`;
 }
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "robbery", order: 62, visible: () => live() && (S.hot > 0 || S.jobs > 0),
             row: () => ({ icon: "🔥", color: "#BF360C", title: "Hot money", sub: `${S.hot | 0} to wash · ${statusName()}` }),
-            render(el) { el.innerHTML = pinHtml(); } });
+            render(el) {
+                el.innerHTML = pinHtml();
+                // (a row's button: <button data-rb="id">) — the row acts, then the pin redraws
+                el.onclick = ev => { const b = ev.target && ev.target.closest && ev.target.closest("[data-rb]"); if (!b) return; const r = PIN.find(x => x.id === b.dataset.rb); if (r) { try { r.act(); } catch (e) { console.error("[robbery] pin", e); } el.innerHTML = pinHtml(); } };
+            } });
     } catch (e) { console.warn("[robbery] phone", e); }
 });
 if (typeof document !== "undefined") {
     const st0 = document.createElement("style");
     st0.textContent = `.rb-pin b{font-size:16px}.rb-ladder{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font:700 12px system-ui,sans-serif}
 .rb-pips{display:flex;gap:4px}.rb-pip{width:16px;height:8px;border-radius:4px;background:rgba(0,0,0,.12)}.rb-pip.on{background:linear-gradient(90deg,#FFB300,#E53935)}
-.rb-pip.me{box-shadow:0 0 0 2px #fff,0 0 0 3px #E53935}.rb-job{font-size:12px;opacity:.8;margin-top:2px}`;
+.rb-pip.me{box-shadow:0 0 0 2px #fff,0 0 0 3px #E53935}.rb-job{font-size:12px;opacity:.8;margin-top:2px}
+.rb-row{margin-top:8px;font-size:13px}.rb-row button{margin-top:4px;padding:6px 10px;border:0;border-radius:10px;background:#BF360C;color:#fff;font:700 13px system-ui,sans-serif}`;
     document.head.appendChild(st0);
 }
 
@@ -201,7 +225,7 @@ ctx.rob = {
     wash,
     /** What's in `place`'s till now (the pizza shop: "pizza") at the world's hour. */
     till: (place, key) => tillHere(place, key),
-    debug: { S, RB, R, SWITCH, record, riskNow, seize, addHot, copOutside, patrol, RISK },
+    debug: { S, RB, R, SWITCH, record, riskNow, seize, addHot, copOutside, patrol, RISK, PIN, lookout },
 };
 
 // the hour of the world's clock (the shops' sky day — storefronts/hours.js), overridable for tests
@@ -212,3 +236,8 @@ export function tillHere(place, key) { return R.tillNow(place, hourNow(), S.robb
 
 import "./till.js";
 import "./pocket.js";
+import "./breakin.js";
+import "./caught.js";
+import "./envelope.js";
+import "./street.js";
+import "./family.js";

@@ -101,6 +101,17 @@ module.exports = {
       const over = await t.until(`!__lulu3d.ctx.telaviv.debug.beach.MK.on`, "the rally ends on a miss", 15000);
       t.check("a miss ends the rally; her best is kept; matkot pays nothing", over && (await g(`${BD}.MK.last && ${BD}.MK.last.n`)) === 1 && (await g(`${BD}.MS.best`)) >= 1 && (await coins()) === c0,
         JSON.stringify(await g(`({ last: ${BD}.MK.last, best: ${BD}.MS.best })`)) + ` ${c0} → ${await coins()}`);
+      // 📱 the swing by a TAP on the picture (a script hides the walk's ✋: on a phone there was nothing to press — the
+      // owner, 2026-12-21)
+      await at(a.x, a.z - 1, 0); await t.frames(10);
+      if (await g(`${BD}.startMatkot()`)) {
+        await t.until(`__lulu3d.ctx.telaviv.debug.beach.MK.phase === "in"`, "the ball coming again", 5000);
+        const up = await g(`(() => { const b = document.getElementById("tx_foot_hand"); return !!b && b.style.display !== "none"; })()`);
+        await g(`(${BD}.MK.t = ${BD}.MK.dur, document.getElementById("scene").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })), true)`);
+        await t.frames(4);
+        t.check("📱 a tap on the picture swings: TOK (and the ✋ button is up during the rally)", (await g(`${BD}.MK.n`)) >= 1 && up, `n ${await g(`${BD}.MK.n`)} · ✋ ${up}`);
+        await t.until(`!__lulu3d.ctx.telaviv.debug.beach.MK.on`, "the second rally ends", 15000);
+      } else t.check("a second rally starts (for the tap check)", false);
     });
 
     // 🛴 a scooter: rent at a rack, ride faster than she walks, hop off

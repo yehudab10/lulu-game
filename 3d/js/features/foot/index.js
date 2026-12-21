@@ -870,9 +870,21 @@ function footUpdate(dt, P) {
 
 // another feature's scripted moment on foot (streets' carjack / bail-out roll): its update owns Lulu
 // until it returns false; the world, traffic and townsfolk keep living around her
+// 📱🖱️ A script with `tap: true` is played with ONE press (a chant on the beat, a clap, a paddle swing): the ✋ button stays
+// up while it runs AND a tap / a click anywhere on the picture is that press. (A script hides the walk's ✋, so on a phone
+// these games had nothing to press — the owner, 2026-12-21. Not a tap on a real button: those press what they say.)
+let scriptTap = false;
+document.addEventListener("pointerdown", e => {
+    if (!F || F.phase !== "script" || !F.script || !F.script.tap || ctx.state !== "footRun" || ctx.dialogOpen) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+    scriptTap = true;
+}, true);
 function updateScript(dt, P) {
     const sc = F.script;
     let more = false;
+    if (scriptTap && sc && sc.tap && P) P.interact = true;
+    scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
@@ -1843,6 +1855,8 @@ function updateChase(dt) {
     }
     const ch = F.chase, o = ch.p.obj;
     ch.t += dt;
+    // (ci/robbery: his hand is on her shoulder — a CAUGHT hook is playing its scene; or he's shaken off for a moment)
+    if ((ch.held || ch.holdT > 0) && !ch.giveUp) { if (!ch.held) ch.holdT -= dt; if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.p.face(F.pos.x, F.pos.z, dt, 8); ch.p.update(dt, { walk: 0 }); ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }
     if (ch.giveUp) {
         if (ch.lg) { ch.lg = 0; lungeClear(ch); }       // (given up mid-lunge / mid-sprawl: he's on his feet to walk off)
         ch.giveUp -= dt;
@@ -1905,6 +1919,7 @@ function lostCop(ch, line = "Lost the cop! 😎") {
     emit("stat", { id: "escapes", n: 1 });
 }
 
+const CAUGHT = [];       // (ctx.foot.onCaught — ci/robbery's caught scene)
 function startFootChase(from) {
     if (!models.copPerson) return null;
     const p = spawnPerson("copPerson");
@@ -1927,6 +1942,28 @@ function caught(extra = null) {
     if (!extra && F && F.chase && F.chase.charges) extra = F.chase.charges;     // (a chase started with its own charges: features/homes' burglary)
     let charges = (ctx.law && Array.isArray(ctx.law.charges) && ctx.law.charges.length) ? ctx.law.charges.slice() : ["EVADING ARREST", "RESISTING ARREST"];
     if (extra) charges = extra.concat(charges.filter(c => !extra.includes(c)));
+    // 🚓 ci/robbery: "caught" can be a scene she plays (run · bribe · talk · go quietly) — a CAUGHT hook that wants it returns a
+    // promise of "arrest" (+ more charges) | "run" (he's shaken off a moment) | "free" (he lets her go); he holds still meanwhile
+    const ch0 = F && F.chase;
+    if (ch0 && !ch0.held && !ch0.passed) {
+        for (const fn of CAUGHT) {
+            let pr = null;
+            try { pr = fn(charges.slice(), ch0); } catch (e) { console.error("[foot] caught hook", e); }
+            if (!pr || typeof pr.then !== "function") continue;
+            ch0.held = true;
+            const done = v => {
+                ch0.held = false;
+                if (!F || F.chase !== ch0) return;
+                const r = v && typeof v === "object" ? v : { to: v };
+                if (r.to === "run") { ch0.holdT = r.secs || 1.5; return; }
+                if (r.to === "free") { lostCop(ch0, r.line || "He lets her go. 😮‍💨"); return; }
+                ch0.passed = true;
+                caught(r.charges && r.charges.length ? r.charges : extra);
+            };
+            pr.then(done, () => done("arrest"));
+            return;
+        }
+    }
     if (ctx.law && ctx.law.arrest) {
         // law places its own Lulu at this spot for the arrest scene (onFoot + x/z/h)
         const at = F && F.pos ? { x: F.pos.x, z: F.pos.z, h: F.h || 0 } : {};
@@ -2661,7 +2698,7 @@ on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
-        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
+        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && (F.script?.hand || F.script?.tap))) });
     // (ci/exit-car: the 🚶‍♀️ WALK button that showed only stopped at a kerb + streets' ✋ BAIL are ONE button now — ./exit.js)
     exitBtn = addExitButton();
 });
@@ -2826,6 +2863,8 @@ ctx.foot = {
     addQuiet(fn) { QUIET.push(fn); },
     /** 🎬 A place's own camera while she stands in it: fn(F) → { from: Vector3, look: Vector3, fov?, rate? } | null (ci/jerusalem2). */
     addFrame(fn) { FRAMES.push(fn); },
+    /** 🚓 ci/robbery: when the cop's hand is on her — fn(charges, chase) → a promise (see caught()) to play a scene first, or null. */
+    onCaught(fn) { if (typeof fn === "function" && !CAUGHT.includes(fn)) CAUGHT.push(fn); },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

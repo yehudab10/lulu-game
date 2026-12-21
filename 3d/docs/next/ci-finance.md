@@ -1,0 +1,97 @@
+# ci-finance — the careers and the crooked side of Gelt Street (roadmap 74 D)
+
+The owner (2026-12-21): "the stock market should start being built and should have the usual stuff of careers, retail
+investing for newbs somehow either with a broker or something, hedge funds, corruption, etc and fitting everything into what
+we have." (2026-12-20): "people should really have freedom to do a lot… We need more connections around the game… Even for
+some coins corruption is fine" — with risk.
+
+New feature `finance` (`features/finance/` → `ctx.finance`). Nothing rewritten in careers: the roles are registered from this
+folder the way `features/corporate/roles.js` registers `corp` (rows put into careers' `ROLES`, `SWITCH.<role>` mirrored into
+careers' switches, the uniforms into clothes' `PIECES`). Pay through careers' `payCareer` (CAREER_DAY 500 for ALL careers).
+Played on careers' `INDOOR[<role>]` runners, staged in a room by `stage.js` (room-agnostic: a person walks up, sits, talks; a
+DRAWN sheet beside the talk: the order ticket, the tape, the company's books, the pattern chart).
+
+Siblings: `ci/tunnel` (A, `ctx.manhattan`), `ci/wallst` (B, `ctx.wallst.room(id)` + spots — the exchange, the brokerage, the
+fund's floor, the regulator), `ci/stocks` (C, `ctx.stocks`). Everything of theirs is read GUARDED (`ctx.stocks?.…`,
+`ctx.wallst?.…`) with a fallback, so each landing works before / without them.
+
+## 1. The roles (five ladders, all PLAYED, never picked from a list)
+
+| role | where (stand-in → B's room) | ranks | a shift is… |
+|---|---|---|---|
+| 📞 `broker` — the retail desk | the bank lobby's corner desk → B's brokerage | Trainee · Broker · Senior broker · Branch manager · Partner | 3 clients walk up and sit (the nervous first-timer, the know-it-all, Bubbe with a tin, the young couple, the retiree): she LISTENS (what they say they want vs what they need — one line each), fills the ORDER TICKET (a drawn sheet: which, how much, a stop) — suiting the order to the person. Paid a small commission (the careers pay band). Crooked: CHURN (trade them in and out for commissions) / FRONT-RUN a big order. |
+| 📣 `trader` — the floor | the bank lobby → B's exchange floor | Runner · Clerk · Trader · Specialist · Head of the floor | THE TAPE: a drawn ticker with the price moving (C's real quote, else the fallback tape); the desk calls an order ("buy 300 Feldstein under 41"), she SHOUTS it (a timing ring like the nurse's) when the price is in the band — early / late / wrong side = okay / bad. The closing bell ends the shift. |
+| 🔍 `analyst` — research | a desk + a site visit | Junior analyst · Analyst · Senior analyst · Head of research · Partner | Pick a company the game really has (`ctx.corp` — Gold Star, Nebech, Shtark, Feldstein, Kumquat…): read its REAL books (`ctx.corp.books / history`) on a drawn sheet, ask its person one question, write BUY / HOLD / SELL. Kept in `S.calls`; checked against the real tape a few played days later (`judge`): right = service points + the boss's line, wrong = the boss's other line. |
+| 🏦 `fund` — the hedge fund | B's fund floor (stand-in: the bank) | Junior · Associate · Portfolio manager · Partner · Founder | NPC clients' money only (`S.fund`: a book of NPC investors with names, the fund's NAV from her picks on the tape). The boss who wants "alpha", the morning meeting, the QUARTERLY LETTER (three lines she picks: honest / spin / a lie), REDEMPTIONS when she loses (an NPC asks for his money back — on the next Monday), from Partner on she RUNS IT (her name on the door). Pay is still the careers band (the fund's NAV is NPC paper, never her wallet). |
+| 🕵️ `regulator` — the parody agency | B's regulator office (stand-in: City Hall's / the bank) | Clerk · Investigator · Senior investigator · Chief of enforcement · Commissioner | THE PATTERN: a drawn tape of trades (NPC cases: a trader who bought the day before the news, a rumour then a sell, a broker's churned client), she TAPS the suspicious rows; then the knock on the door (the suspect talks; she picks what to say: subpoena / let it go / the envelope he offers — the crooked regulator). Her cases are NPC cases (never another player). |
+
+Ways in (rule 14: the world says no — a person, a price, a licence): the broker's LICENCE is played (a mock client at the
+desk, the examiner watching: suit the order to her — `EXAMS.finLicence`; a fee, once a real day); the trader needs a floor
+badge (a price at the exchange's desk, or — the crooked road — a borrowed badge that can be caught); the analyst is hired
+from an interview of three questions about a real company's books; the fund takes a broker / trader / analyst of rank ≥ 3
+(said by the fund's boss) or someone who buys in (a big price); the regulator is hired by an exam (a played pattern).
+
+## 2. The crooked side (rule 5 › Corruption may pay — every coin)
+
+ONE risk ledger in `rules.js` (pure, Node test `financerules`): `heat(play)` grows per take, fades a point a played day;
+`odds(heat)`; found = a clawback ≥ max(min, claw × all she took through that play in 30 days) + the play's consequence.
+Every take is sized against an honest hour (≤ the careers band of one shift), limited by the world (a tip comes ONCE; a
+client stops answering; the fund's marks run out) and said by a person. The sim runs 20,000 takes per play: greedy = a loss,
+careful = "some", never a faucet.
+
+| play | where it is OFFERED (inside real play) | who notices | when found |
+|---|---|---|---|
+| INSIDER TRADING | she saw it first: Gold Star's file (corp rung ≥ 2 / CEO), the mayor's advisor's paving brief (`careers:contract`), a drawer in a neighbour's house (`secrets`), Kumquat's lab prototype (`ctx.campus`), a raid / a robbery she was at — C's `know(t, why)` marks it; a broker / fund / trader shift then offers "📈 Buy before it's out" | the regulator's pattern check on `trades()` | subpoena letter → INSIDER TRADING in court, clawback, banned from the floor |
+| THE PUMP | from trader rank 2: a rumour through the Shmooze / KVETCH radio / the group chat, then she sells into it | the Shmooze finds who started it | MARKET MANIPULATION, page one, react `crooked` |
+| FRONT-RUNNING | the broker's desk: a client's big order — buy hers first | the branch's compliance lady (Mrs. Tsivia) | strike 3 (fired), SECURITIES FRAUD |
+| CHURNING | the broker's desk: a quiet client — trade his account for commissions | his daughter calls | clawback to the client, strike 2 |
+| COOKED BOOKS | a CEO's earnings day (corporate's `cook` play): she can also trade on it | the audit (corporate's own) + the regulator | SECURITIES FRAUD on top of corporate's charge |
+| THE PONZI | from fund rank 4: "pay the old marks with the new marks' money" (NPC marks only — never a tzedakah, a shul / yeshiva fund or a child's account) | it ALWAYS ends: the redemptions outrun the new money (seeded) | the doors chained with the marks outside, SECURITIES FRAUD, everything clawed back + a fine; how bad = when she stops |
+| THE FAMILY'S WASH | a member (`ctx.careers.family.member()`) with HOT money (`ctx.rob.hot`) at the fund: run it through as "an investor" for a cut | the Bureau | RACKETEERING (CARTOON) + the hot money seized |
+| THE ENVELOPE | the regulator role: the suspect slides one across (take it = coins; the next case's boss reads it) — and, the other way, a crooked investigator she can pay off when she's the one being read (can itself go wrong) | Internal review | BRIBERY (careers'), fired |
+
+Consequences beyond coins: a SUBPOENA letter (mailbox, no pop-up), her tape read out in court (law's `addCharge`-style
+registration on boot: INSIDER TRADING, MARKET MANIPULATION, SECURITIES FRAUD with cartoon lines), clawbacks, a ban from the
+floor (`S.ban` — the guard at the exchange says it), the licence gone, page one of the Shmooze (react's `CHAT_EXTRA`), react
+`crooked`.
+
+## 3. Connections (small guarded emits / reads on others' documented hooks)
+
+- the mayor's paving contract → `careers:contract` (already emitted) → Feldstein: the advisor knows first (`know`).
+- a raid / a found ring / a robbery → `rob:job`, `secrets` finds → the cop / the thief knows first.
+- the reporter's scoop → she can sit on it (one row in the reporter's shift through careers' `calls` of `reporter`? — no:
+  an `addWork`-style hook if the reporter has one; else only the Shmooze read).
+- a CEO's real quarter = her own earnings day (`corp:books`, `corp:caught` → a move).
+- the guru's "Kvell Your Portfolio" seminar (a line in guru's seminar through a hook if one exists; else a flyer prop).
+- the regulator's cases come from REAL tapes: her own trades (`ctx.stocks.trades()`) + NPC cases.
+
+## 4. Landings (each behind `data.js › SWITCH.<piece>`)
+
+1. the broker's desk + the licence (the stand-in room, the clients, the ticket, commissions) — `finance1`
+2. the analyst + the trader (the tape, the shout, the call kept and judged) — `finance2`
+3. the fund's ladder (NPC investors, the letter, redemptions, running it) — `finance3`
+4. the regulator (the pattern, the knock, NPC cases) — `finance4`
+5. the crooked side + court + the sim — `financerules`, `finance5`
+6. the connections — `finance6`
+
+Lines: parody names only (the agency's name is ONE string in `data.js › NAMES`, agreed with B/C); in-game coins only, the
+characters say it's not advice; NPC clients / marks / cases only; no child, nothing holy, no charity fund; cartoon; no
+politics; made-up paperwork; Shabbos / Yom Tov shut; Dina's mode nothing; no new pop-ups; real-coin wagers behind
+`ctx.adult` as C does.
+
+## 5. Decisions (my recommendation first)
+
+1. **Five roles, not one ladder** (recommended): each job is its own careers row (MAX_ROLES 3 still holds) — a broker can
+   stay a broker. Alternative: one `fin` ladder broker → trader → analyst → fund → founder (fewer rows, less freedom).
+2. **The regulator is a careers role too** (recommended), with the same cap; its envelope is the crooked side's ONE way to
+   be paid off.
+3. **Stand-in room until B's rooms land: the bank lobby's free left corner** (a code-built desk + chair) for broker / fund /
+   analyst; the trader + regulator use the same stand-in with their own sheet. When `ctx.wallst.room(id)` exists, the desk
+   moves there (one line in `rooms.js`).
+
+## Contract I build against (C's file wins when it lands)
+
+`ctx.stocks` { tickers() → [{ t, co, name }], quote(t) → price, buy(t, n) / sell(t, n) → { ok, price, fee }, move(t, pct,
+why), know(t, why) (marks inside knowledge for the regulator), trades() → [{ t, n, price, at, knew? }], events
+`stocks:trade` / `stocks:move` }. Fallback (`tape.js`): a seeded tape per ticker per played day from `ctx.corp.history`
+(no wallet, no buying — the careers work only needs prices).

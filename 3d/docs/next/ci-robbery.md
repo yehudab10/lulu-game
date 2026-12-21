@@ -105,6 +105,35 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 - Tests: `robberyrules` (pure, Node, the sim), `robbery` (played), `robberypics` (pictures only, `ROBBERY_PICS=1`,
   `ROBBERY_PICS_ONLY=pocket`). Close set 77/79 at landing: `alive` red on plain main too (campus rooms); `nightlife` green on re-run.
 
+### 6.1b Landing 2 — DONE (part 2, 2026-12-21)
+- 🥖 the bakery's till (a `TILL` row; `lines` overrides) · 🌙 the after-hours drawer (`breakin.js` on `ctx.storefronts.breakIn`)
+  · 🚓 caught as a scene (`caught.js`; foot got `ctx.foot.onCaught` — additive, checked in `foot.js`) · 💼 the fat envelope
+  (`envelope.js`) · 👛 the dropped-wallet bit (`pocket.js › con`). Sim + checks for all of them (`robberyrules`), played
+  `robbery2`, pictures `3d/docs/qa/robbery-l2-*`.
+- Left out on purpose: the arcade's cash office (a children's place — a birthday party most hours). Not yet: the makolet +
+  the gas kiosk (street tills, no room — a foot-spot variant of the till menu; folded into L3's street jobs).
+- `robberyrules`' "no child in a line" was red on main since the coordinator's `notKid` lines: it now exempts exactly her
+  refusal.
+
+### 6.1c Landing 3 — DONE (part 2, 2026-12-21)
+- 🥖 the bluff (`pocket.js › mug`) · 🧤 the glovebox + 📦 the porch parcel (`street.js`) · 🔓 `homes:forced` heard (quiet record).
+  Sim + checks (`robberyrules`), played `robbery3`, pictures `3d/docs/qa/robbery-l3-*`. The bluff is a bad bet even once by
+  design (face to face: called in half the time). `rob:job.noticed` now means only "careers' family already told";
+  a job's alarm is `rob:job.alarm`.
+- Pitfall: town's parked cars are in the TOWN's frame (`plan.js › toWorld`), and the street ✋'s handle is captured in `pos()`
+  — call `pos()` and `act()` together in tests. A kid in the crowd near the nearest mark is common: pick marks with
+  `ctx.rob.debug.fair`.
+
+### 6.1d Landing 4 — DONE (part 2, 2026-12-21)
+- 🐟 the family (`family.js`): the collector on the turf (pay · pay + fence · refuse → noticed; the nephews after
+  `FAM.refuseMax`), a member's 📱 rows (the Capo's offer → plan: tip / driver / crew; Aunt Frumie's fence). 👀 the lookout
+  through `ctx.partners.lookout()` / `cover()` (part 1's `ctx.law.partners.watching` never existed). index.js seams: `PRE`,
+  `ESCAPE`, `PIN`, `RISK_MOD`. Sim: `simulate({ rate, tribute, plan, lookout })`; with everything on her side every repeat
+  still loses (`robberyrules`). Played `robbery4`, pictures `3d/docs/qa/robbery-l4-*`.
+- Not done (no hook): a friend as the getaway DRIVER — partners has no driver field; the family's driver covers it.
+- Pitfall: modules imported at the bottom of index.js run BEFORE its body (hoisted): register on index's arrays at boot.
+  The crowd only draws within 30 m of her (`crowdMark` › `TUNE.NEAR`): walk up to a person before `pedNear`.
+
 ### 6.2 What was decided for L2–L5 (sketches — numbers live in `data.js` once built)
 - **L2 — every other till + people II.** Same `TILL` rows for: the makolet (`shops`' counter is on the street — a street
   till needs a `till.js` variant on a foot spot, not `interior:enter`), Midwood's bakery (`shopsBakery`, same room shape as
@@ -181,3 +210,44 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
   `node scripts/guard.js` alone, then `scripts/land.sh`. Hot files: `whatsnew/notes.js`, AGENTS §6, ARCHITECTURE's parity
   table — keep both sides.
 - Standing still after a job outside = the cop catches her in ~1 s (fine, it's the gamble; pictures snap at ~24 frames).
+
+## 7. HAND-OVER — part 2 → part 3 (2026-12-21): L2–L4 landed, L5 is next
+
+### 7.1 Where things are
+- L2 (§6.1b), L3 (§6.1c), L4 (§6.1d) are on main. Files: `till.js` (pizza + bakery), `pocket.js` (lift · the wallet bit ·
+  the bluff — ONE street menu), `breakin.js`, `caught.js`, `envelope.js`, `street.js` (glovebox, parcels, homes' safe heard),
+  `family.js`. Tests: `robberyrules` (pure sim, every way × caught policy × the family's stack), `robbery` (L1), `robbery2`
+  (L2), `robbery3` (L3), `robbery4` (L4); pictures with `ROBBERY_PICS=1` → `3d/docs/qa/robbery-l2..l4-*`.
+- Seams in index.js for anyone: `PRE` (change a job before it's written), `ESCAPE` (no cop on the beat), `PIN` (a 📱 row with a
+  button), `RISK_MOD`; `record({ quiet })` (another feature did the world's part); `rob:job { …, noticed (careers' family
+  told), alarm }`, `rob:caught { pick, charges }`, `rob:family { what }`, `rob:escape { how }`.
+- Added in other features (additive, checked in their tests): foot `ctx.foot.onCaught(fn)` + the cop's `chase.held / holdT`
+  (`foot.js`).
+
+### 7.2 L5 — the big jobs (the sketches of §6.2 still hold; the order I'd take)
+1. **The ATM** out front of the bank (heist's `bank` spot): a street ✋ like the envelope's; "the ATM's service hatch" (made-up
+   tool: a "maintenance key" bought from the Fixer — underworld's shop row, never a real technique); a big take ONCE a
+   played day, the camera above it = a warrant always (cameras' `ctx.cameras` if it has a hook — check ARCHITECTURE ›
+   Cameras), the alarm → the cop. Sim: like `envelope` (world clock once a day).
+2. **The armoured truck on its round** (heist's snatchers / `features/heist` — read its ARCHITECTURE section; the truck could be
+   a `streets` / town car stopped at the bank at a fixed hour): the guard's back turned (sneak) or a note (stick-up) — the
+   biggest street job, rarer (once a played week?), faster cops.
+3. **The bank AGAIN** (audit row 16, `3d/docs/next/ci-freedom.md`): after her first heist the vault is half-empty, a
+   hair-trigger alarm, faster cops, the teller knows her face; heist's pay cap stays — this is heist's file: add a small
+   guarded read (`ctx.heist.cooldownLeft`, `job` history) rather than editing its flow; ask nobody (heist's session is done).
+4. **The casino cage** on count night (`features/casino`, the top job): behind `ctx.adult` already; the cage = a till row with
+   its own room? (check casino's room ids) — risk highest, take capped under 3 honest hours, once a played week.
+5. **Nebech Mutual** pays the robbed shop (ci/corporate — `ctx.corp`: find its claim hook in ARCHITECTURE › Corporate before
+   asking; asking wakes a finished session) — and the insurance fraud (her own shop "robbed").
+6. **The Shmooze's blotter** — careers' newsboard (`careers/newsboard.js`) or `ctx.react.addLine`: a line about last night's
+   jobs ("a till on Avenue J, a note that said PLEASE") — read `rob:job`.
+7. **NPC cases** for the player cop / DA / judge / reporter roles: careers reads `rob:job` already; find careers' record hook
+   ("the record the election reads") in ARCHITECTURE › Careers — don't add a new one.
+8. **Secrets' rings** robbed and robbing back (`ctx.secrets.rings() / holds(key) / remember(key, why)`, `secrets:robbed`).
+- Still open from L2: the makolet + the gas kiosk (street tills — a foot-spot variant of `tillMenu`), a friend as the getaway
+  driver (partners has no driver field).
+
+### 7.3 Decisions to bring to the coordinator
+- The arcade's cash office is left out (a children's place) — recommend keeping it out.
+- The bluff is a bad bet even once (called in half the time) — recommend keeping it that way (it's a scene, not income).
+- The family's fence beats Velvel (70 / 80 vs 60) but costs the Don's share on his block and the nephews when refused.
