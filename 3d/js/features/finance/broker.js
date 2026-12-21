@@ -6,7 +6,7 @@
 // role's pay band, inside CAREER_DAY). THE LICENCE is the same play with Mr. Feivish as a mock client (desk.js).
 // Every client is an NPC with their own grown-up money; nothing she picks here moves a real coin of theirs or hers.
 import { ctx, emit } from "../../core/ctx.js";
-import { S as CS, endShift, pushResult, INDOOR } from "../careers/engine.js";
+import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engine.js";
 import { CLIENTS, WHAT, SIZE, ASK, L, NAMES } from "./data.js";
 import * as R from "./rules.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, line, stamp, act } from "./stage.js";
@@ -93,7 +93,7 @@ INDOOR.broker = async function brokerShift(rt, r, o) {
     const sh = CS().shift;
     if (!sh || sh.role !== "broker") return;
     const S = o.S;
-    rt.lock = true;
+    rt.lock = true; CK.indoor = true;
     seatHer(rt, S.her);
     try {
         while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {
@@ -107,7 +107,7 @@ INDOOR.broker = async function brokerShift(rt, r, o) {
         }
     } catch (e) { console.error("[finance] broker shift", e); }
     finally {
-        rt.lock = false;
+        rt.lock = false; CK.indoor = false;
         standHer(rt);
         const s2 = CS().shift;
         if (s2 && s2.role === "broker") endShift(s2.back ? "done" : "walked");

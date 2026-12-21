@@ -39,7 +39,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 |---|---|---|
 | Simulated Gambling | **Frequent** | a casino with seven games and a lottery, played for in-game coins |
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
-| Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
+| Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing, a bank payroll envelope, the dropped-wallet con, after-hours break-ins, a rolling-pin bluff, car gloveboxes, porch parcels, the mafia family's share of a job; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
 | User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), player-run shops |
 | Messaging and Chat | No | unchanged — preset gestures only |
@@ -90,7 +90,7 @@ The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the 
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,994 of Apple's 4,000 characters; 2026-12-21: + robbing a till, pickpocketing — features/robbery, trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
+Replace the whole old note with this (3,999 of Apple's 4,000 characters; 2026-12-21: + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -102,7 +102,7 @@ full, and everything else in one line. Never cut one of THOSE to save space: lea
 Lulu's Road Trip 2.1 is a 3D open-world comedy for adults (18+). These notes cover what 2.5.19's left out: the casino, the lottery, alcohol, user content, online play. Nothing is hidden; test tools are off and locked for players. No login. No in-app purchases: coins are earned in play only, never bought, sold or cashed out.
 
 GETTING AROUND
-The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Midwood. Stick = walk; hand button = interact. GET IN the pink car and drive: highway exits lead to towns and the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck", the older 2D game.
+The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Midwood. Stick = walk; hand button = interact. GET IN the pink car and drive: highway exits lead to towns and the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck", the 2D game.
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - CASINO "Resorts Whirled": Exit 12, by the airport; on the Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel).
@@ -111,10 +111,10 @@ SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - STOCKS: Phone > Messages > Stocks: a broker character trades shares of made-up in-game companies (no real company, ticker or price) for coins, with fees; practice shares without the 18+ setting.
 
 ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
-Three bars serve drinks: Lulu gets tipsy, then hung over. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
+Three bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
 
 CONTENT
-Slapstick crime (car theft, robbing a shop's till, pickpocketing, a bank heist, chases, jail, court, a cartoon mafia family job, neighbours' secrets to report or join), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons.
+Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, a bank heist, chases, jail, court, a cartoon mafia job, neighbours' secrets to report or join), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons.
 
 USER-GENERATED CONTENT
 - USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation, contact details refused.
