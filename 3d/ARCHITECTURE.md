@@ -6482,8 +6482,20 @@ Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Th
   the float's dividend + any debt, which shops.mjs takes out of the till share. `stockShopLinks(q)` = the shop links
   (`shopsOf`, `shelfOf`, `tillTake`) both relays share. Coins never move player → player through a trade: the float is
   the counterparty; what the relay owes a player sits in `stock_due` until `POST /stocks/collect`.
-- **The client (`features/ipo/`, landing 3)** — the road through people (the Commission's window, the auditor at her
-  shop, the lawyer, Kessler, the roadshow, the bell), her ticker on ci/stocks' board, letters. Not landed yet.
+- **The client (`features/ipo/`, `SWITCH.on` OFF, `?ipo=1`)** — `net.js` (the relay: probe, board ≤ 1/min, mine, audit,
+  list, order with a request id, move, collect; quiet when off / unreachable / Dina / a ?test page without `&mpurl=`);
+  `road.js` = the conversations on ANY rt (`RD.force` scripted answers, `RD.quiet`): `commission` (Inspector Gittel,
+  Window 3 — Form G-1 80, the auditor or the nephew; banned → Mr. Pinsky the consultant), `audit` (at HER counter: the
+  relay's books on the sheet, the nephew's ×1.3 / ×1.6), `lawyer` (Reb Feivel, 150, the risks), `kessler` (how much to
+  sell, the cousin's rumour, three pitches, the lock-up, a ticker from `data.js › TICKERS` — no free text — THE BELL →
+  `/stocks/list`, the bell money collected, `ctx.mp.event("ipobell")`); `index.js` = the people as ci/wallst desks
+  (`addDesk("regulator", ipoWindow @ counter / ipoLawyer @ bench)`, `addDesk("exchange", ipoKessler)`), the auditor in her
+  shop through `ctx.playershops.addRoomHook` (additive), the 📱 pin "🔔 Going public" (her listing + moves, two presses;
+  what's due → Collect; players' shops with Buy 1 / Buy 5 / Sell), letters from `poll()` (the subpoena + `ctx.law.addWarrant`
+  with ci/finance's registered charges, the board's letter, the activist, a breach, a holder made whole), and
+  `ctx.ipo.rows()` which ci/stocks' `board()` appends (`player: true`) so ci/wallst's big board shows them. Tests `ipo`
+  (the road on scripted people against the local relay + a caught cooked listing; `IPO_PICS=1` → `3d/docs/qa/ipo-phone-*`)
+  and `ipomp` (two pages: one price, he buys from the float, her real sales pay HIS dividend, a week of escrow).
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 

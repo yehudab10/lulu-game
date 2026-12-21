@@ -239,7 +239,7 @@ export function createStocks(q, opts = {}) {
       const L = lr ? settle(lr, now) : null;
       const cases = q("SELECT t, owner, at, s FROM stock_case WHERE owner = ? ORDER BY at DESC LIMIT 5", me).map((c) => Object.assign({ t: c.t, at: c.at }, st(c)));
       return ok({ rows: q("SELECT t, n, cost, lost FROM stock_hold WHERE pid = ? AND n > 0", me), due: dueOf(me),
-        listing: lr ? Object.assign({ t: lr.t, kind: lr.kind, ref: lr.ref }, L ? { state: L.state, price: P.quote(L, now), ipo: L.ipo, own: L.own, rel: L.rel, esc: L.esc, left: Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)), wk: L.wk, F: L.F, lock: L.at + IPO.lockup, why: L.why || "" } : {}) : null,
+        listing: lr ? Object.assign({ t: lr.t, kind: lr.kind, ref: lr.ref }, L ? { state: L.state, price: P.quote(L, now), ipo: L.ipo, own: L.own, rel: L.rel, esc: L.esc, left: Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)), wk: L.wk, F: L.F, lock: L.at + IPO.lockup, lockOver: now >= L.at + IPO.lockup, why: L.why || "" } : {}) : null,
         cases, ban: Math.max(0, kv("ban:" + me) - now), owe: kv("owe:" + me) });
     }
     if (method !== "POST" || !WRITES.has(path)) return { status: 404, body: { error: "not found" } };

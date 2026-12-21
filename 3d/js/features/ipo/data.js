@@ -50,3 +50,74 @@ export const WHO = {
     funds: ["Chutzpah Capital", "the Cholent Fund", "Bubbe Raizy's Family Office"],
     activist: "Mr. Kessler's cousin Ruvy",
 };
+
+// THE SWITCH: `?ipo=1` turns it on for a page (it still needs the relay's /stocks/* on — WORLD.stocks); a test page follows
+// `&enable=…ipo…`. Nothing in Dina's mode; Gelt Street is in America (ctx.region).
+{ const Q = typeof location !== "undefined" ? location.search : "", m = (Q.match(/[?&]ipo=([^&]*)/) || [])[1];
+  if (m === "1" || m === "on") SWITCH.on = true; if (m === "0" || m === "off") SWITCH.on = false; }
+
+/** Tickers come from a FIXED word list by shop kind (no new free text — the owner's rule): 6 letters, never a real listing. */
+export const TICKERS = {
+    kugel: ["KUGELZ", "LOKSHN", "POTATA", "KUGLER"], cake: ["RUGELA", "BABKAS", "CAKERY", "FROSTY"], sushi: ["MAKIRL", "SUSHIZ", "WASABE", "NORIZZ"],
+    handy: ["HANDYZ", "FIXITZ", "TOOLZZ", "PLUNJR"], party: ["SIMCHA", "BALONZ", "PARTYZ", "LCHAIM"], carcare: ["SHINEZ", "WASHUP", "SUDSYZ", "BUFFIT"],
+};
+
+/** What people say (parody names; play money; never advice). */
+export const LINES = {
+    pin: "🔔 Going public",
+    fine: "Play money of made-up shops · the Fairness Commission is a parody · nothing here is advice.",
+    // Inspector Gittel at Window 3
+    gHello: "Window 3. Going public. You have a business? A real one — a till, a shelf, customers who aren't your cousin?",
+    gNoShop: "No shop, no stock. Come back with a business. Mr. Gelbfish rents storefronts. He'll tell you it's a bargain.",
+    gForm: (fee) => `Form G-1. ${fee} coins to file. After that: an audit of your REAL books — we read them, not you. A lawyer. An underwriter. Then the bell.`,
+    gFiled: "Filed. An auditor will visit your shop — Mr. Shpitzer. Be behind your counter. He doesn't wait. He bills for waiting.",
+    gAuditor: "Mr. Shpitzer is thorough. There is also… his nephew Yossi. Yossi is very flexible. Flexible is not a compliment in this building.",
+    gWait: "The audit first. Mr. Shpitzer visits your shop. Stand behind your counter.",
+    gLawyer: "Books read. Now the prospectus. Reb Feivel Lichtig is on the bench — he writes them. Then Kessler Brothers at the Exchange.",
+    gReady: "Your papers are in order. Kessler Brothers, at the Exchange, rings the bell. Don't make me read about you.",
+    gListed: (t) => `${t} is on the board. I read every trade. I'm not threatening you. I'm informing you. It feels the same.`,
+    gBanned: "Not in this building. Not for a year. The Commission has a long memory and a short line.",
+    consultant: "Mr. Pinsky, compliance consultant (on the bench)",
+    consultAsk: (fee) => `Banned? Nobody's banned. People are… paused. ${fee} coins and I file you as a new person. A new, careful person.`,
+    // the audit
+    aHello: "Shpitzer, CPA. I read your books. Not the ones you'd show me — the relay's. Every sale, every customer.",
+    aNephew: "Yossi Shpitzer. Uncle's busy. I'm the flexible one.",
+    aSheet: (b) => `Twenty-eight days: ${b.raw} coins of margin. Sales to your own shareholders: ${b.rp} (doesn't count). One customer over a fifth of it: ${b.conc} (doesn't count). Clean: ${b.M}. The shop is ${b.age} days old.`,
+    aYoung: (need) => `Come back when you've got ${need} days of books. Four weeks. A business isn't a weekend.`,
+    aEmpty: "There's nothing here. No sales, no books. I can audit nothing. It's very fast. It's still a fee.",
+    aDone: (v, mult) => `Clean books. A shop like this is worth about ${v} — ${mult} months of what it really makes. Take this to the Commission.`,
+    aCook: "Some of next month is basically this month, no? I could write it… rounder.",
+    aCookOpts: ["Leave it as it is", "Round it up — ×1.3", "A big month's coming — ×1.6"],
+    aCooked: "Beautiful. Very round. Don't mention me. I won't mention you. That's the whole system.",
+    // the lawyer
+    lHello: "Reb Feivel Lichtig, Esq. A prospectus. One question: what do we say about the risks?",
+    lOpts: ["The whole truth — it's a shop, shops have bad weeks", "The short version"],
+    lTruth: "The whole truth. Unusual. Refreshing. Expensive to print, cheap in court.",
+    lShort: "The short version. Short is good. Short is also what judges call 'misleading'. Noted.",
+    // Kessler Brothers
+    kHello: "Kessler Brothers. We take you public. We take seven percent. We take the elevator — the stairs are for the Commission.",
+    kNotYet: "Papers first. The Commission, the audit, the lawyer. Then me. I don't do the paperwork, I do the bell.",
+    kSell: "How much of it do you sell? You keep the rest. You keep control.",
+    kSellOpts: (fs) => fs.map(f => `${Math.round(f * 100)} %`),
+    kRumour: "A little noise before the roadshow? My cousin at KVETCH could mention you. Nicely. Before Tuesday.",
+    kRumourOpts: ["No noise. The books speak.", "A little noise (the cousin)"],
+    kRoad: "The roadshow. Three funds. Each gets one pitch. What you say, they remember.",
+    pitchQ: ["Chutzpah Capital: \"Growth. Tell me about growth.\"", "The Cholent Fund: \"Will it be there next year? Slow and steady?\"", "Bubbe Raizy's Family Office: \"Is it a nice shop? Do people like it?\""],
+    pitchOpts: ["Modest — \"a good little shop, honest numbers\"", "Honest — \"here's what it makes, here's what could go wrong\"", "Hype — \"this is the next Kumquat\""],
+    pitchSaid: ["They nod. Nobody writes anything down. Nobody is disappointed later.", "They write it down. Honest numbers make boring headlines and good years.", "They LOVE it. They also write it down. Every word. With the date."],
+    kLock: "One more thing. The lock-up: four weeks, you don't sell a share of yours. That's the deal. Kessler doesn't repeat himself. Kessler repeats himself.",
+    kTicker: "Your ticker. Six letters. Pick one.",
+    kBell: "🔔 Ring the bell",
+    kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now, the rest as the shop keeps paying them, over ${r.weeks} weeks. Mazel tov. Don't do anything stupid.`,
+    kNo: { young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
+    // her moves (📱)
+    mBranch: "🏬 Announce a second branch", mCut: "🏷️ Announce a price cut", mDiv: (c) => `💸 Pay an extra dividend (${c} from the till)`,
+    mPump: "📣 A word to KVETCH about your shop (a rumour)", mHide: "🙈 Report next week like last week (hide it)",
+    // letters
+    caseText: (c) => `SUBPOENA. The Fairness Commission v. you, re: ${c.t}. ${c.kinds.join(", ")}. Restitution to ${c.holders} shareholders first (${c.rest}), then a fine of ${c.fine}. Delisted. You are barred from listing for a year. — Insp. Gittel`,
+    holderText: (t, n) => `The Fairness Commission: ${t} was a fraud. You have been made whole — ${n} coins are waiting for you in 📱 › 🔔 Going public.`,
+    boardText: (t) => `Dear owner of ${t}: the shareholders are unhappy. The price is well under what we paid. We'd like a dividend. Or an explanation. Or a dividend. — your board`,
+    activist: (t) => `Mr. Kessler's cousin Ruvy here. I own a little ${t}. Two bad weeks. Pay a dividend or sell the shop — or I start writing letters to people who write letters.`,
+    breachText: (t) => `The Fairness Commission: you closed ${t}'s doors while the funds were still paying you. The bell money is a debt now (taken from your sales), and you are barred from listing for a year.`,
+    delisted: { fell: "fell too far — delisted; holders bought out", gone: "the shop closed — delisted; holders bought out", seized: "the shop was seized — delisted; holders bought out", reported: "removed after reports", case: "delisted by the Commission", private: "taken private" },
+};
