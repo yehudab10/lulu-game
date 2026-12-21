@@ -6429,7 +6429,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 - **The floor's crowd.** ~35 traders round five booths + the gallery's tour group + two phone clerks, all instanced
   (`kit.crowd`: homes' `SkinRig` with its thin far figure where the device can run it, else `Rig`; past `EX.lod` m homes'
   70-triangle `LodCrowd`) — how many by `busy()`, arms up when it's loud, a burst at the bell, drifting out after the close.
-  Only the people she talks to are Persons (Klinger, Mrs. Edelstein). Budget: ≈ 102 k triangles, 38 draws.
+  Only the people she talks to are Persons (Klinger, Mrs. Edelstein, Hershel the floor guard). Budget: ≈ 99 k triangles, 40 draws.
 - **Hooks** (`hooks.js`; `room` = a key above): `addDesk(room, { id, label, spot?|x,z, r?, who?, enabled?, action(rt) })`
   — a ✋ at a named spot (`spots(room)`: e.g. `broker.desk`, `fundFloor.desk1…3 / corner`, `regulator.counter`,
   `bank.desk`); a `broker` desk replaces the empty chair · `addRoomHook(room, fn(rt))` more business after the build ·
