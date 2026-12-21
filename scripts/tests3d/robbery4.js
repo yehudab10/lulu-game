@@ -128,7 +128,10 @@ module.exports = {
     t.check(`📱 Messages › Hot money: the Capo's offer of the day + 📞 Take the job`, /Take the job/.test(row));
     await g(`(ctx.rob.debug.PIN.find(r => r.id === "famOffer").act(), true)`);
     const plan = await g(`${FAM}.S().plan && ${FAM}.S().plan.kind`);
-    t.check(`📞 taken: today's job is "${plan}" (careers marks the day — one offer a day)`, !!plan && !(await g(`!!ctx.careers.family.offer()`)));
+    // (ci/limits #19 — no once-a-day: careers marks the day, and the Capo's NEXT offer today is hotter — Aunt Frumie says so,
+    //  and taking it adds underworld heat — family.js › offer / took)
+    const again = await g(`(() => { const o = ctx.careers.family.offer(); return o && { again: o.again, heat: o.heat, warn: /AGAIN today/.test(o.line) }; })()`);
+    t.check(`📞 taken: today's job is "${plan}" (careers marks the day — a second offer today is hotter: Aunt Frumie warns)`, !!plan && !!again && again.again >= 1 && again.heat > 0 && again.warn, JSON.stringify(again));
     // the plan rides on the next job: force it to a tip and a driver to see both
     await g(`(${FAM}.S().plan = { kind: "tip", day: (d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate())(new Date()) }, true)`);
     const hb = await g(`ctx.rob.hot`);

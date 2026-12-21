@@ -254,8 +254,12 @@ module.exports = {
       if (!said) return;
       const end = await g(`({ last: ${NC}.last, by: ${D}.ledger().by.judge })`);
       t.check(`a second sitting the same day, three fair rulings: ${JSON.stringify(end.last)}, +${(await coins()) - c0}`, end.last && end.last.res.join() === "well,well,well" && end.by === 2 && (await coins()) - c0 === 140);
-      await useHot("clerk"); await pickOpt(/Night Court \(Magistrate\)/); await pick1(/Start my shift/); const l3 = await lineAfter(/two shifts today/i);
-      t.check(`a third the same day: one plain line, no sitting (${l3.slice(0, 60)})`, /two shifts today/i.test(l3) && await g(`ctx.state`) === "interior");
+      // (no wall since ci/limits #2 — golden rule 14: a third sitting the same day is allowed; only the slow calls are left,
+      //  so it pays the thinner of × PAYROLL.role (0.8) and the overtime curve — here well inside the career day: × 0.8)
+      const p2 = (await coins()) - c0, c3 = await coins();
+      const said3 = await sitting("wide", ["pie", "hedge", "lane9"], [["well", "well", "well"], ["well", "well", "well"], ["well", "well", "well"]], 3);
+      const end3 = await g(`({ last: ${NC}.last, by: ${D}.ledger().by.judge, coins: ${D}.ledger().coins })`), p3 = (await coins()) - c3;
+      t.check(`a third sitting the same day: no wall — it sits, and the slow calls pay less (×0.8: ${p2} → +${p3})`, !!said3 && end3.by === 3 && end3.last && end3.last.res.join() === "well,well,well" && Math.abs(p3 - Math.round(p2 * 0.8)) <= 1, JSON.stringify(end3));
       await closeAll();
     });
   },
