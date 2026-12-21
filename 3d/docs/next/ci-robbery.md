@@ -251,3 +251,8 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 - The arcade's cash office is left out (a children's place) — recommend keeping it out.
 - The bluff is a bad bet even once (called in half the time) — recommend keeping it that way (it's a scene, not income).
 - The family's fence beats Velvel (70 / 80 vs 60) but costs the Don's share on his block and the nephews when refused.
+- **Golden rule 14 › No hard limits either (the owner, 2026-12-21)** — part 3, audit these when you touch them: the envelope
+  "once a played day" and the drawer "once a shop a day" are the world's (payday; the owner banked the day) — keep, but say it in
+  the world's words; the glovebox "once a car a visit" (searched) and a parcel per door per day (delivered) likewise.
+  `HOT.cap` 400 (L1, "too much to carry") IS a counter: turn it into weight/risk (a fat purse is noticed — the risk grows with
+  `S.hot`, Velvel pays less for a big load) and prove it in `robberyrules`. `FAM.refuseMax` is the family's patience (keep).

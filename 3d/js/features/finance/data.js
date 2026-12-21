@@ -16,7 +16,7 @@ export const DAY = 86400000;
 /** The names (ONE place: agreed with ci/wallst + ci/stocks — change them here and every line follows). */
 export const NAMES = {
     street: "Gelt Street",
-    firm: "Nachas & Gelt Securities", firmShort: "Nachas & Gelt",
+    firm: "Nickel & Dime Brokerage", firmShort: "Nickel & Dime",
     basket: "the Cholent Fund", bonds: "Kugel Savings Bonds",
 };
 
@@ -30,6 +30,24 @@ export const STANDIN = {
     client: { x: 6.7, z: 1.7, ry: -Math.PI / 2 },
     host: { x: 7.1, z: 0.6, ry: -Math.PI / 2 },
     door: { x: -6.9, z: 2.8 },
+};
+
+/** ci/wallst's rooms on Gelt Street (ctx.wallst.room(key) → the interior id; room-local metres, the door at z = −D/2): which
+ *  jobs have their desk in which room + the desk's spot map there (a free corner: never on wallst's own desks / hots).
+ *  Used when ctx.wallst is on (and enabled); otherwise every job is at the STANDIN desk in the bank lobby. */
+export const WROOMS = {
+    broker: { jobs: ["broker", "trader", "analyst"], host: "feivish",
+        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.6, z: -2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+    fundFloor: { jobs: ["fund"], host: "kessler",
+        S: { desk: { x: -3.0, z: 3.3, ry: Math.PI / 2 }, her: { x: -3.8, z: 3.3, ry: Math.PI / 2 }, client: { x: -2.2, z: 3.3, ry: -Math.PI / 2 }, host: { x: -1.5, z: 2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -5.3 } } },
+    regulator: { jobs: ["regulator"], host: "gittel",
+        S: { desk: { x: -2.6, z: -1.0, ry: Math.PI / 2 }, her: { x: -3.4, z: -1.0, ry: Math.PI / 2 }, client: { x: -1.8, z: -1.0, ry: -Math.PI / 2 }, host: { x: -1.2, z: -2.1, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+};
+/** Who sits behind each desk (by the hour, HOST.open). */
+export const HOSTS = {
+    feivish: { name: "Mr. Feivish", colors: { Top: "#1E3A5F", Bottom: "#263238", Hair: "#9E9E9E" }, model: "npcMan" },
+    kessler: { name: "Mr. Kessler", colors: { Top: "#3E2723", Bottom: "#212121", Hair: "#BDBDBD" }, model: "npcMan" },
+    gittel: { name: "Inspector Gittel", colors: { Top: "#B71C1C", Bottom: "#37474F", Hair: "#5D4037" }, model: "npcWoman" },
 };
 
 /** Pay a shift by rank (inside careers' CAREER_DAY, 500 a real day for ALL careers): the commission. */
@@ -107,7 +125,7 @@ export const L = {
     desk: "📈 The investment desk",
     deskShut: "A card on the desk: BACK MONDAY AT 9. THE MARKET IS ALSO BACK MONDAY AT 9.",
     deskNight: "A card on the desk: CLOSED. THE MARKET IS CLOSED. GO HOME. (signed) FEIVISH.",
-    greet: "Nachas & Gelt, at your service. Coins only, play money only, and nothing I say is advice. I say that a lot. It's on my mug.",
+    greet: "Nickel & Dime, at your service. Coins only, play money only, and nothing I say is advice. I say that a lot. It's on my mug.",
     greetBroker: rk => `Ah, ${rk}! Your chair's warm. I warmed it. The clients are on their way.`,
     chat: [
         "The market goes up, the market goes down. Mostly it goes to lunch.",
@@ -122,7 +140,7 @@ export const L = {
     examTomorrow: "You sat the exam today. The exam needs a rest. So do I. Tomorrow.",
     examBroke: fee => `The exam is ${fee} coins. The exam does not take IOUs. I asked.`,
     examHi: "Okay. I'm the client. Pretend I'm a nervous man with an envelope. (He holds up an envelope. It's his lunch.)",
-    examPass: "Licensed! Welcome to Nachas & Gelt. You get the chair. The mug is mine.",
+    examPass: "Licensed! Welcome to Nickel & Dime. You get the chair. The mug is mine.",
     examFail: "Mm. A real client would have walked. Come back tomorrow. Bring a better ear.",
     ownChair: "You're the broker. Sit. The clients come to you.",
     nothingToday: "No clients today. The market is resting. Rest with it.",
@@ -224,14 +242,14 @@ export const INVESTORS = [
     { id: "landlord", name: "Mr. Grunwald, a landlord", cast: "man", colors: { Top: "#455A64", Bottom: "#212121" } },
     { id: "caterer", name: "Mrs. Lefkowitz, a caterer", cast: "woman", colors: { Top: "#C2185B", Bottom: "#37474F" } },
 ];
-export const FUND_NAME = { boss: "Mr. Kessler", fund: "Kessler Kapital", mine: "Lulu Kapital" };
+export const FUND_NAME = { boss: "Mr. Kessler", fund: "Chutzpah Capital", mine: "Lulu Kapital" };
 export const L3 = {
     fundRow: "🏦 Ask about the fund",
     fundHeld: r => `🏦 My fund job (${r})`,
     fundNeed: (rk, seat) => `Mr. Kessler takes people who've done the work: rank ${rk} at the broker's desk, the floor or research. Or — you buy a seat at the table. ${seat} coins. The seat is very nice. It reclines.`,
     fundSeat: seat => `💺 Buy a seat at the table (${seat} 💰)`,
     fundBroke: seat => `${seat} coins. The seat doesn't recline for less.`,
-    fundHired: "Welcome to Kessler Kapital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
+    fundHired: "Welcome to Chutzpah Capital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
     fundNot: "Not yet. Do the work, or buy the seat. Mr. Kessler doesn't do 'maybe'. He does 'alpha'.",
     meetAsk: (boss, nav) => `${boss}: "We're at ${nav}. I want ALPHA. Where do we put the money this week?"`,
     meetOpts: { pick: (s, t) => `📈 More ${s} (${t}) — the books are good`, spread: "🧺 Spread it around", hot: "🎢 All in on the hot one" },
@@ -253,7 +271,7 @@ export const L3 = {
 
 // ── LANDING 4: THE REGULATOR — the parody agency's investigator (her cases are NPC cases, never another player) ──
 
-export const AGENCY = { name: "the Office of No Funny Business", short: "No Funny Business", abbr: "ONFB", boss: "Inspector Gittel" };
+export const AGENCY = { name: "the Fairness Commission", short: "Fairness Commission", abbr: "FC", boss: "Inspector Gittel" };
 export const RANKS_REG = ["Clerk", "Investigator", "Senior investigator", "Chief of enforcement", "Commissioner"];
 /** The exam: one played case (a pattern on a tape); one sitting a real day, a fee (a sink). */
 export const REG_EXAM = { fee: 80 };
@@ -274,13 +292,13 @@ export const SUSPECTS = [
     { id: "yossel", name: "Yossel 'the Rocket' Katz", cast: "man", colors: { Top: "#F9A825", Bottom: "#212121" } },
 ];
 export const L4 = {
-    regRow: "🕵️ Ask about the Office of No Funny Business",
-    regHeld: r => `🕵️ My ONFB job (${r})`,
-    regNeed: fee => `Inspector Gittel borrows this desk on weekdays. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins for the exam. One try a day."`,
+    regRow: "🕵️ Ask about the Fairness Commission",
+    regHeld: r => `🕵️ My FC job (${r})`,
+    regNeed: fee => `Inspector Gittel looks up from a stack of files. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins for the exam. One try a day."`,
     regExamRow: fee => `🔎 Take the exam (${fee} 💰)`,
     regBroke: fee => `${fee} coins. Even the Office has a fee. Especially the Office.`,
     regTomorrow: "One exam a day. Rest your eyes. The funny business will still be there. It always is.",
-    regPass: "You found it! Welcome to the Office of No Funny Business. You're a Clerk. Here is your magnifying glass. It's decorative.",
+    regPass: "You found it! Welcome to the Fairness Commission. You're a Clerk. Here is your magnifying glass. It's decorative.",
     regFail: "Mm. The funny business got away. It does that. Come back tomorrow with sharper eyes.",
     tapeHead: "CASE FILE",
     findAsk: "Which line is the funny business?",
