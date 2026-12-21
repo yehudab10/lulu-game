@@ -20,6 +20,8 @@ export function bindRoom(api) { API = api; }
 const fmt = n => Math.round(n).toLocaleString("en-US");
 /** What's inside right now: { f (the front), id, mode: "owner" | "visit", friend } */
 export const ROOM = { cur: null, bakeAuto: null, last: null };
+/** More business in her shop, from another feature (ci/ipo's auditor): fn(rt, { owner, id, at }) runs at the end of a build. */
+export const ROOM_HOOKS = [];
 
 export const SHOP_DEF = defineInterior({
     id: "playershop", name: "her shop", short: "the shop", emoji: "🏪",
@@ -129,6 +131,8 @@ function build(rt) {
         V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
     }
     if (owner) rt.hot({ id: "keys", x: BR + 0.6, z: 0.4, r: 1.1, label: "🔑 The keys", action: keysMenu });
+    // (additive, ci/ipo: another feature's business in her shop — the auditor at her counter — `ctx.playershops.addRoomHook`)
+    for (const f of ROOM_HOOKS) { try { f(rt, { owner, id: c && c.id, at: { x: SF + 1.6, z: 1.1 } }); } catch (e) { console.error("[playershops] room hook", e); } }
     refreshShelves(rt, true);
     refreshStock(rt, true);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);

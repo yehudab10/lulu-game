@@ -89,8 +89,8 @@ relay, added on the phone — the shop till's pattern).
 | filing fee 80, audit 100 (friendly 300), lawyer 150 | her phone → nobody (sinks) | paid before the relay lists |
 | **listing proceeds** `f × 1000 × p` | the NPC funds (the house) → ESCROW on the relay | the funds BUY the float |
 | underwriter 7 % + Restitution Fund 1 % of proceeds | escrow → nobody / → the Fund | |
-| escrow release | escrow → her due: **a quarter at the bell**, the rest over `11 × MULT × d × cook` real weeks, each week scaled by the shop's real margin now ÷ at listing (≤ 1) | only while the shop is open + no case; closing the doors with weeks left = a BREACH: the bell money becomes a debt + a ban |
-| **dividends** | every REAL sale at her shop: `0.25 × f_float × margin` (fractions carried) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
+| escrow release | escrow → her due: **a quarter at the bell**, the rest over `26 × d × cook` real weeks (half a year), each week scaled by the shop's real margin now ÷ at listing (≤ 1) | only while the shop is open + no case; closing the doors with weeks left = a BREACH: the bell money becomes a debt + a ban |
+| **dividends** | every REAL sale at her shop: `0.1 × f_float × margin` (fractions carried) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
 | a trade (buy / sell her shares) | buyer's phone → the house (the float) / the house → seller's phone | stage 1's fee (1 %, min 1) + spread (0.75 %) + depth; counterparty = the float, never another player's wallet |
 | her own stake after the lock-up | the house buys at the bid, depth applies | the Commission reads her tape (§6) |
 | extra dividend (an honest move) | her till → holders' dues / the house | checked against the till on the relay |
@@ -99,10 +99,11 @@ relay, added on the phone — the shop till's pattern).
 
 **Why none of it is a faucet (golden rule 5 › the market lines, as amended):**
 1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` (less 8 %) and takes back
-   `0.25 × f × M` every 28 days in dividends for as long as the shop sells. A quarter is paid at the bell; the rest streams
-   over `11 × MULT × d × cook` weeks — `0.75 × 0.92 × MULT ÷ (0.25 ÷ 4) ≈ 11 × MULT`, i.e. never faster than the dividends
-   repay the funds, and scaled down when the shop earns less than it did. Walking away with weeks left is a breach: the bell
-   money becomes a debt (cut from any later sale) + a year's ban. So a walk-away is the fees, never a profit (sim below).
+   `0.1 × f × M` every 28 days in dividends for as long as the shop sells (and her stake, if she sells it, the same way).
+   A quarter is paid at the bell; the rest streams over half a year, scaled down when the shop earns less than it did.
+   Closing the doors while money is still coming is a BREACH: everything the funds paid her, less what her dividends paid
+   them back, becomes a debt (cut from any later sale at any shop) + a year's ban. So a walk-away is the fees, never a
+   profit, and the repeat loop (list → cash out → close → a new shop) loses (sim below).
 2. **Dividends come out of the shop's real profit**, which is already the relay's capped, net-sink economy (buyers lose
    ≥ 2.4 coins for each coin of margin). No dividend without a real sale by a real player.
 3. **Trades have a counterparty and a spread**: the float. The shared tape is fair (stage 1's proof); the fee + spread +
@@ -201,3 +202,41 @@ caught fraud with three real holders made whole.
   −6,071 vs her alone (best −5,867). Retuned on the way: the multiple 3–5 → 8–12 months (holders' yield was ~300 %), a
   dividend payout of a quarter, the escrow stream tied to the dividends + a breach debt (an old shop could list, collect
   and walk), fractions carried on the dividend (per-sale rounding paid the funds nothing).
+- 2026-12-21 — **landing 3: the client road (OFF, `?ipo=1`).** `features/ipo/{net,road,index}.js`: Inspector Gittel's
+  Window 3 + Reb Feivel's bench (ci/wallst's `addDesk("regulator", …)` at its `counter` / `bench` spots), Kessler Brothers on
+  the Exchange floor (`addDesk("exchange", …)`), the auditor at HER counter (`ctx.playershops.addRoomHook` — a small additive
+  hook, checked in `playershops`), THE BELL (`/stocks/list`; the bell money collected at once; `ctx.mp.event("ipobell")` for
+  friends), 📱 › 🔔 Going public (her listing + moves with two presses, crooked ones in grey; Collect; players' shops: Buy 1 /
+  Buy 5 / Sell), letters (the subpoena + `ctx.law.addWarrant` with ci/finance's SECURITIES FRAUD / MARKET MANIPULATION /
+  INSIDER TRADING; the board; the activist; a breach; a holder made whole), player rows appended to ci/stocks' `board()`
+  (so ci/wallst's big board shows up to 3). Tests: `ipo` (the whole road on scripted people against the local relay, the
+  coins −330 +bell, the board, lock-up, a cooked listing caught → holder whole, letter, warrant, ban) and `ipomp` (two
+  pages: one price, he buys 60 from the float, none of his coins reach her, her real sales pay HIS dividend into HIS
+  wallet, a week of her escrow). Pictures `3d/docs/qa/ipo-phone-{844x390,390x844}.png`.
+
+## 12. WHEN IT GOES ON (the coordinator's deploy → then this session)
+
+- **The deploy adds** to the global Board object: `/stocks/*` v2 (audit · list · order · move · collect · delist · report ·
+  board · mine · config) and tables `stock_books`, `stock_cust`, `stock_due`, `stock_case`, `stock_kv` + columns
+  `stock_list.s`, `stock_hold.lost`, `stock_hold.acc`; `shops.mjs` calls `onSale` at each real sale (a no-op while
+  `WORLD.stocks` is 0). Off = `/stocks/config` says `{ off: 1 }` and the client stays quiet.
+- **Then** (this session): `data.js › SWITCH.on = true`, ONE What's New note, and:
+- **`store/RESUBMIT_18PLUS.md`** — the STOCKS line becomes: "STOCKS: Phone > Messages > Stocks: a broker character trades
+  shares of made-up in-game companies for coins, with fees; a practice account too. A player's in-game shop can be listed
+  (a 6-letter ticker picked from a fixed list) and other players can buy its shares for coins; coins only ever move
+  between a player and the game." (≈ +150 characters — trim elsewhere to stay ≤ 4,000.) No new typed text: the ticker
+  is picked from a list, the shop's name is the one it already has.
+- **The privacy table** (row "User Content → Other User Content"): add "a listed shop: its ticker (picked from a list),
+  who holds how many shares, coins the game owes a player" — player id + numbers only.
+- 2026-12-21 — **retuned for the coordinator's "+7 % feel" + the cash-out lines.** Dividends a tenth of the float's margin
+  (holders' yield ~10–15 % a year before the price moves), the escrow over half a year, a breach = (all the funds paid her −
+  what they got back) as a debt; the nephew can "backdate" a young shop's books (+3 heat) — the auditor SAYS four weeks,
+  the crooked way round can go wrong. ci/finance's hook used: Window 3 is `ctx.finance.commission.file`, a caught case goes
+  through `ctx.finance.commission.case` (warrant, subpoena, page one, Gittel's ban); the wallst desk + my own letter are the
+  fallback. **Sim (24 a line, a year):** honest listing vs never listing — good shop cash +3,145 (+ stake 16,413), average
+  +2,149 (+ 7,892), bad +1,476 (+ 2,930); patient holders: good +58 %, **average +11.7 % (median +8.2 %)**, bad −43 %.
+  What she can take out in coins vs never listing: good shop, whole stake sold at the lock-up's end +9,215 (27 % of the
+  shop's year), 50 every 4 weeks +11,183 (33 %, + 2,336 left); average +6,421 (32 %) / +6,806 (34 %). The repeat loop
+  −4,528 (best −4,494). Walk-away −338 / −355 / −380 (honest or hyped). Heavy fraud −10,575 vs honest (24/24 caught); one
+  rumour + selling into it −5,577 (14/24 caught, best +131). No real holder short (0 of 114). Alt ring −5,835.
+

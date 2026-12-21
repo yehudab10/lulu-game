@@ -63,8 +63,10 @@ export const BENT = {
     clerk: { coins: 30, risk: 0.10, grow: 0.12, cap: 0.75, decay: 5, fine: 80, strikes: 2, charge: "BRIBERY" },
 };
 
-/** Exams: one try a real day; the pass mark is in each exam. */
+/** Exams: one try a real day at the usual fee; a resit the same day pays the proctor again (≥ EXAM_RESIT — never free, never
+ *  a wall: ci/limits). The pass mark is in each exam. */
 export const EXAM_TRIES_DAY = 1;
+export const EXAM_RESIT = 20;
 
 /** A shift on the street: how close she has to be to a call (on foot) and the most time a call may take. */
 export const CALL = { reach: 2.4, far: [25, 230] };
@@ -98,6 +100,7 @@ export const L = {
     busy: "Finish what you're doing first.",
     already: "You're already on a shift.",
     examDone: "You already tried today. Come back tomorrow.",
+    resit: n => `Again? Today? The proctor can stay late. He wants ${n} 💰 for his time.`,
     poor: n => `That's ${n} 💰. You don't have it yet.`,
     endOk: "Shift's over.",
     walked: "You walked off the shift.",

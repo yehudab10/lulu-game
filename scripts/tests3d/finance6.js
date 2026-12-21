@@ -22,11 +22,13 @@ module.exports = {
       await g(`(L3.emit ? 0 : 0, true)`);
       await g(`(import("./js/core/ctx.js").then(m => { window.__emit = m.emit; }), true)`);
       await t.frames(10);
-      await g(`(window.__emit("careers:call", { role: "advisor", q: "well", n: 1 }), true)`);
+      await g(`(${FD}.links.LK.force.contract = false, window.__emit("careers:call", { role: "advisor", q: "well", n: 1 }), true)`);
+      t.check("🗂️ no contract coming today → the briefing has nothing to tell (the world's limit, not a counter)", !(await g(`${FD}.SAVE.pend`)));
+      await g(`(${FD}.links.LK.force.contract = true, window.__emit("careers:call", { role: "advisor", q: "well", n: 1 }), true)`);
       t.check("🗂️ a briefing marks the tip: ctx.stocks knows she knows (ASFALT)", await g(`ctx.stocks.knows("ASFALT").some(m => m.key === "finance:brief")`) && await g(`!!${FD}.SAVE.pend && ${FD}.SAVE.pend.t === "ASFALT"`));
       t.check("…the price hasn't moved yet (the town hasn't heard)", Math.abs((await g(`ctx.stocks.quote("ASFALT").price`)) - p0) / p0 < 0.03);
       await g(`(window.__emit("stocks:open", { at: Date.now() }), true)`);
-      t.check("🔔 at the bell the contract hits Feldstein's tape (+4 %)", !(await g(`${FD}.SAVE.pend`)) && (await g(`ctx.stocks.quote("ASFALT").price`)) > p0 * 1.02, `${p0} → ${await g(`ctx.stocks.quote("ASFALT").price`)}`);
+      t.check("🔔 at the bell the contract hits Feldstein's tape (+4 %: ci/stocks lands news part now, the rest over two days)", !(await g(`${FD}.SAVE.pend`)) && (await g(`ctx.stocks.quote("ASFALT").price`)) > p0 * 1.008 && (await g(`(ctx.stocks.debug && ctx.stocks.debug.S && (ctx.stocks.debug.S.ev.ASFALT || []).some(e => e.src === "finance" && Math.abs(e.pct - 0.04) < 0.001)) !== false`)), `${p0} → ${await g(`ctx.stocks.quote("ASFALT").price`)}`);
       // a buy between the mark and the move = inside knowledge: the Commission's tape check rolls on the ledger
       await g(`(${FD}.CR.force = { quiet: true, roll: 0.99 }, window.__emit("stocks:trade", { t: "ASFALT", side: "buy", n: 10, price: 17, paid: 300, practice: false, knew: ["finance:brief"] }), true)`);
       await t.frames(5);

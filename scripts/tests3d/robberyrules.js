@@ -105,11 +105,51 @@ module.exports = {
     t.check(`🐟 the family's numbers stay theirs (careers' TURF): the Capo's tip × ${D.FAM.tip}, the crew −${D.FAM.crew}; refusals before the nephews: ${D.FAM.refuseMax}`, D.FAM.tip < 1.5 && D.FAM.crew <= 0.15 && D.FAM.refuseMax >= 2);
     t.check(`🔥 hot money washes at a loss (100 → ${R.washed(100)})`, R.washed(100) < 100 && R.washed(100) > 0);
 
+    // ── L5a: the ATM, the armoured truck, the makolet's street till — and no cap on the hot purse ──
+    for (const way of ["atm", "truck"]) {
+      const once = R.simulate({ way, jobs: 1, gapMin: 1440, careers: 4000, seed: 61 });
+      const daily = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 62 });
+      const farm = R.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 63 });
+      const best = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 64, ...BEST });
+      const weekly = R.simulate({ way, jobs: 30, gapMin: 7 * 1440, careers: 2000, seed: 65, caught: "talk" });
+      t.check(`${way === "atm" ? "🏧" : "🚚"} ${way} ONCE: a big job may pay (EV ${once.firstJob.toFixed(0)}), at best ${once.maxClean} clean — under three honest hours`, once.firstJob > 0 && once.maxClean < 3 * HONEST);
+      t.check(`📉 ${way}: every round day for 60 rounds LOSES (${daily.mean.toFixed(0)}); trying to farm it loses (${farm.mean.toFixed(0)}); with everything on her side too (${best.mean.toFixed(0)})`, daily.mean < 0 && farm.mean < 0 && best.mean < 0);
+      t.check(`📉 ${way}: once a week for 30 weeks nets little a week (${(weekly.mean / 30).toFixed(0)}, under an honest hour)`, weekly.mean / 30 < HONEST);
+    }
+    const mk = R.simulate({ way: "sneak", till: "makolet", hour: 19, jobs: 60, gapMin: 10, careers: 2000, seed: 66 });
+    t.check(`🛒 the makolet's till: farming loses (${mk.mean.toFixed(0)}), no take near an honest hour (${mk.maxClean})`, mk.mean < 0 && mk.maxClean < HONEST / 2);
+    const wk = Array.from({ length: 70 }, (_, i) => 20786 + i), rd = wk.filter(d => R.roundDay("lakewood", d));
+    t.check(`📅 the truck's round: ${D.TRUCK.days} days a week a town (${rd.length} in 10 weeks), never Saturday / Sunday`, rd.length === 10 * D.TRUCK.days && rd.every(d => ![0, 6].includes((d + 4) % 7)));
+    const d0 = rd[0];
+    t.check(`🏧 the ATM: full after the round (${R.atmNow("lakewood", d0, 10)}), drained by evening (${R.atmNow("lakewood", d0, 20)}), robbed → empty until the next round (${R.atmNow("lakewood", d0 + 1, 12, { robbed: d0 })} → ${R.atmNow("lakewood", rd[1], 12, { robbed: d0 })})`, R.atmNow("lakewood", d0, 10) > R.atmNow("lakewood", d0, 20) && R.atmNow("lakewood", d0 + 1, 12, { robbed: d0 }) === 0 && R.atmNow("lakewood", rd[1], 12, { robbed: d0 }) > 0);
+    t.check("🚚 a robbed truck never filled the ATM that day", R.atmNow("lakewood", d0, 12, { truckHit: { [d0]: true } }) === 0);
+    t.check("🔥 no cap on the hot purse (golden rule 14): a big load washes worse instead", D.HOT.cap == null && R.washed(400) < 4 * R.washed(100) && D.RISK.heavy > 0);
+    t.check("⚖️ the ATM and the truck have court lines", [D.ATM.charge, D.TRUCK.charge].every(k => D.COURT.some(c => c.key === k)));
+
+    // ── L5b: the casino cage (count night), the insurance fraud ──
+    {
+      const once = R.simulate({ way: "cage", jobs: 1, gapMin: 1440, careers: 4000, seed: 71 }), every = R.simulate({ way: "cage", jobs: 30, gapMin: 1440, careers: 2000, seed: 72 }), best = R.simulate({ way: "cage", jobs: 30, gapMin: 1440, careers: 2000, seed: 73, ...BEST });
+      t.check(`🎰 the cage ONCE (count night): the top job may pay (EV ${once.firstJob.toFixed(0)}), at best ${once.maxClean} clean — under three honest hours`, once.firstJob > 0 && once.maxClean < 3 * HONEST);
+      t.check(`📉 🎰 every count night for 30 weeks LOSES (${every.mean.toFixed(0)}), with everything on her side too (${best.mean.toFixed(0)}) — the casino keeps her photo`, every.mean < 0 && best.mean < 0);
+      const fr1 = R.simulate({ way: "fraud", jobs: 1, gapMin: 1440, careers: 4000, seed: 74 }), frD = R.simulate({ way: "fraud", jobs: 60, gapMin: 1440, careers: 2000, seed: 75, ...BEST }), frW = R.simulate({ way: "fraud", jobs: 30, gapMin: 7 * 1440, careers: 2000, seed: 76 });
+      t.check(`☂️ the insurance fraud once: a little (EV ${fr1.firstJob.toFixed(0)}, at most ${fr1.maxClean}); every day LOSES (${frD.mean.toFixed(0)}); every week loses (${frW.mean.toFixed(0)}) — the adjuster remembers`, fr1.firstJob > 0 && fr1.maxClean < HONEST && frD.mean < 0 && frW.mean < 0);
+      const nights = Array.from({ length: 70 }, (_, i) => 20786 + i).filter(d => R.countNight(d));
+      t.check(`📅 count night: one a week (${nights.length} in 10), Mon–Thu nights only`, nights.length === 10 && nights.every(d => [1, 2, 3, 4].includes((d + 4) % 7)));
+      t.check("⚖️ the cage, the chips and the fraud have court lines", [D.CAGE.charge, D.CAGE.chips.charge, D.CLAIM.charge].every(k => D.COURT.some(c => c.key === k)));
+      t.check(`🎰 chips wash near Velvel's on average (${D.CAGE.chips.rate} × ${1 - D.CAGE.chips.eye} = ${(D.CAGE.chips.rate * (1 - D.CAGE.chips.eye)).toFixed(2)} vs ${D.HOT.velvel})`, D.CAGE.chips.rate * (1 - D.CAGE.chips.eye) <= D.HOT.velvel + 0.01);
+    }
+
+    // ── L5c: the blotter, the cop's cases, the rings ──
+    t.check("📰 the blotter has a headline for every big job + a fallback", ["truck", "atm", "cage", "envelope", "stickup", "any"].every(k => (D.BLOTTER.heads[k] || []).length >= 2));
+    t.check("👮 the cop's cases: a till (from Probie), the money truck (Detective, rank 4); every option says something", D.CASES.till.min === 1 && D.CASES.truck.min === 4 && Object.values(D.CASES).every(c => c.opts.length === 3 && c.opts.every(o => o.t && o.say && ["well", "okay", "bad"].includes(o.q))));
+    t.check(`🔦 a ring robs back with a little on top (× ${D.RINGS.extra}), later (${D.RINGS.after} s on foot in its town) — never a counter`, D.RINGS.extra > 1 && D.RINGS.after >= 60);
+    t.check("🧮 no hard limits: no per-day caps in robbery's numbers", !/perDay|maxPerDay|dailyCap|\bcap:/.test(JSON.stringify(D)));
+
     // ── the lines ──
     const marks = Object.keys(D.POCKET.take);
     t.check(`🚸 never a kid, a stroller, a dog walker, the mail carrier as a mark (${marks.join(", ")})`, !marks.some(m => /kid|scooter|stroller|dog|mail|pair/.test(m)));
     t.check("🚸 the crowd's kids are never markable", !R.markable({ kind: "walker", type: "kid", look: "kid" }) && !R.markable({ kind: "walker", type: "scooter", look: "kid" }) && !R.markable({ kind: "walker", type: "stroller", look: "woman" }) && !R.markable({ kind: "porch", type: "man", look: "man" }) && R.markable({ kind: "walker", type: "man", look: "man" }));
-    const words = [D.LINES, D.COURT, D.WAYS, D.BREAKIN, D.CAUGHT, D.ENVELOPE, D.CON, D.MUG, D.CAR, D.PORCH, D.FAM, D.LOOKOUT, Object.values(D.TILL).map(T => T.lines || {})].map(x => JSON.stringify(x)).join(" ");
+    const words = [D.LINES, D.COURT, D.WAYS, D.BREAKIN, D.CAUGHT, D.ENVELOPE, D.CON, D.MUG, D.CAR, D.PORCH, D.FAM, D.LOOKOUT, D.ATM, D.TRUCK, D.CAGE, D.CLAIM, D.BANKAGAIN, D.BLOTTER, D.CASES, D.RINGS, Object.values(D.TILL).map(T => T.lines || {})].map(x => JSON.stringify(x)).join(" ");
     t.check("🔫 no guns, knives, blood in any line", !/\b(gun|pistol|rifle|knife|knives|stab|shoot|shot|blood|bleed)\b/i.test(words));
     t.check("🕍 nothing holy in a line (no shul, tzedakah, pushke, sefer, tefillin)", !/\b(shul|tzedakah|pushke|sefer|tefillin|mezuzah|siddur)\b/i.test(words));
     // (her own refusal — "Not in front of the kid." — is the one place a child is named: it's the rule itself)

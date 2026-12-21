@@ -15,7 +15,7 @@ on("corp:work", e => { if (!e || !TICK[e.co]) return; if (e.q === "well") mv(TIC
 /** The mayor's road contract → Feldstein Paving (a crooked one is still a contract; if she is the mayor, it is her deed). */
 on("careers:contract", e => { if (!e) return; mv("ASFALT", 0.03, e.crooked ? "a city contract (a friendly one)" : "a city contract", { src: "careers", self: e.by === "mayor" }); });
 /** A till robbed at Midwood's pizza place → Slice of Sinai. */
-on("rob:job", e => { if (e && e.place === "pizza" && e.town === "midwood") mv("SLICES", -0.02, "robbed", { src: "robbery" }); });
+on("rob:job", e => { if (e && /^pizza(@|$)/.test(String(e.place || "")) && e.town === "midwood") mv("SLICES", -0.02, "robbed", { src: "robbery" }); });
 
 // ── the bell ──
 let was = null;

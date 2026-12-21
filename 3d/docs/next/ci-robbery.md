@@ -90,7 +90,7 @@ a ladle / a dough paddle (a bonk, the game's knock-down rules). No child is a vi
 and the lemonade stand are never marks). Never at a shul, never a charity box, nothing holy a prop / a target / a
 hiding place (the pushke on a counter is never the till). Never sexual. Never another real player's wallet. No real
 technique (the till "pops" with a made-up knack). Dina's mode: nothing. No pop-ups: what happens is people's lines,
-the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Behind `ctx.adult` (it is 18+ content). Overseas the
+the chase, a row in 📱. Shabbos / Yom Tov: shops are shut, so is the till. Overseas the
 targets simply aren't built yet — no refusal line, no greyed row (coordinator).
 
 ## 6. HAND-OVER — part 1 → part 2 (2026-12-21)
@@ -176,7 +176,7 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
   `LINES` (incl. `notKid`, `kidLeaves`), `COURT` (4 charges' lines + weights).
 - `rules.js` — pure: `tillNow`, `curveAt`, `alertNow` / `alertAfter` (the place remembers, calms per real day), `riskOf`,
   `takeOf`, `pocketTake`, `markable`, `reactOf`, `washed`, `statusOf`, `fineOf`, `simulate` (the long-run sim).
-- `index.js` — `ctx.rob`; the switch (`?robbery=`, test pages `&enable=…robbery`), `live()` (SWITCH + `ctx.adult` + US +
+- `index.js` — `ctx.rob`; the switch (`?robbery=`, test pages `&enable=…robbery`), `live()` (SWITCH + US +
   not Dina / tutorial / Shabbos — abroad simply off, no line), `free()`; the ladder (`status()` from underworld heat, law
   warrants, seen jobs 14 days, react crooked); HOT purse (`addHot`, `wash`, seized on `law:booked`); `record(o)` (the one
   place a job writes: place memory, heat, react deed, law warrant when seen, `rob:job`); `copOutside(charges)` (the cop on
@@ -235,7 +235,7 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
 3. **The bank AGAIN** (audit row 16, `3d/docs/next/ci-freedom.md`): after her first heist the vault is half-empty, a
    hair-trigger alarm, faster cops, the teller knows her face; heist's pay cap stays — this is heist's file: add a small
    guarded read (`ctx.heist.cooldownLeft`, `job` history) rather than editing its flow; ask nobody (heist's session is done).
-4. **The casino cage** on count night (`features/casino`, the top job): behind `ctx.adult` already; the cage = a till row with
+4. **The casino cage** on count night (`features/casino`, the top job): the cage = a till row with
    its own room? (check casino's room ids) — risk highest, take capped under 3 honest hours, once a played week.
 5. **Nebech Mutual** pays the robbed shop (ci/corporate — `ctx.corp`: find its claim hook in ARCHITECTURE › Corporate before
    asking; asking wakes a finished session) — and the insurance fraud (her own shop "robbed").
@@ -256,3 +256,64 @@ targets simply aren't built yet — no refusal line, no greyed row (coordinator)
   the world's words; the glovebox "once a car a visit" (searched) and a parcel per door per day (delivered) likewise.
   `HOT.cap` 400 (L1, "too much to carry") IS a counter: turn it into weight/risk (a fat purse is noticed — the risk grows with
   `S.hot`, Velvel pays less for a big load) and prove it in `robberyrules`. `FAM.refuseMax` is the family's patience (keep).
+
+## 8. Part 3 (2026-12-21): L5 — the big jobs
+
+### 8.1 L5a — DONE: the money truck, the ATM, the makolet's till, no cap
+- 🚚 `truck.js`: SCHLEPPER ARMORED on its round (`rules.js › roundDay` — 2 weekdays a week a town, seeded by the town + the
+  week), in the world clock's morning, at the nearest free stretch of PARKING LANE by the bank (`kerbBy`: town's
+  `curbSpot` skips no-parking zones, and Midwood's bank kerb is one — 57 m away; the cleared lane is empty, so the truck
+  stops there). The guard walks sacks in (`TRUCK.load / walk / inside / trips`). Sneak while he's inside / a note to his
+  face. Hit → `S.truckHit[town][day]` (that day's ATM is never filled) + `bank@town` remembers → the next round: a SECOND
+  guard (a person in the way, not a counter).
+- 🏧 `atm.js`: a second ✋ at the side of useit's ATM (its model point mirrored, not imported). `atmNow` = the last round's
+  fill, drained by the hours; robbed → empty until the next round. The tool is made up (Velvel's "service key", clean coins,
+  snaps after one go) or pry it (the dye pack: half pink). The camera = a warrant always; the alarm → `copOutside(…, { fast })`.
+- 🛒 `streettill.js`: the makolet's till beside shops' keeper (found by name `ShopKeeper_makolet`, so shops' file is
+  untouched); `TILL.makolet` + the room till's ways on the street dialog (`kit.js › choose`, `RB.force.menu` answers it —
+  an array answers several in a row).
+- 🔥 golden rule 14 › No hard limits: `HOT.cap` (400) is GONE — `RISK.heavy` (+0.02 per 100 hot) and `HOT.load / taper`
+  (a load over 200 washes at 0.7 × the rate). The other "once a day"s are the world's (payday, the owner banked it, the
+  round day) and say so.
+- Sim (`robberyrules`): the ATM once EV ≈ +80 (best 160 clean), the truck once ≈ +50 (best ~195); every round day for 60
+  rounds: ATM ≈ −6,000, truck ≈ −12,000; with everything on her side still below zero. The gas kiosk is NOT done (no clerk
+  at the pumps — nobody to rob without inventing a person; left out).
+- Pitfall: modules imported at the bottom of index.js run before its body — new `S` fields are made at boot (`atm.js ›
+  ensure`).
+
+### 8.2 L5b — DONE: the casino cage, Nebech Mutual, the bank again
+- 🎰 `cage.js`: count night (`countNight` — one Mon–Thu night a week, seeded by the week), the cage fat 380–540 then, the
+  change (50–90) otherwise; sneak · the audit bluff · Feivel (a family MEMBER only, 30 % cut). A miss: SECURITY walks her out
+  with nothing (the sim matches: wrong = no take for the truck + the cage). The casino forgets slowly (`CAGE.forget`).
+  🎰 chips at the window: 0.85 × the house's eye (30 % + 5 % a rung → seized + MONEY LAUNDERING): about Velvel's on average.
+- ☂️ `links.js`: Nebech's books pay every robbed shop's claim (`ctx.corp.effect` — corporate's own call, its books + the NEBECH
+  price follow). The fraud in her own player shop: a cheque 40–90 CLEAN, or INSURANCE FRAUD (a warrant, no chase); the
+  adjuster remembers (`claimRisk`: +0.25 a claim, fading over 45 days) — every day / every week loses in the sim.
+- 🏦 the bank again: `heist:job` escaped (+0.5) / busted (+0.3) → `bank@<town>` (the ATM, the envelope, the truck's guards).
+- Sim change: an arrest's jail time scales with the charge's weight (`jailOf`: weight / 2 × 40) — a casino cage sits longer
+  than a wallet. Every earlier check still passes.
+
+### 8.3 L5c — DONE: the blotter, the cases, the rings
+- 📰 `news.js`: react world rows `robBlotter` (the pizza man) + `robBlotterDesk` (the desk, status ≥ 3), `S.news` = her latest
+  big or seen job for 2 real days. Careers' newsboard has no hook for other headlines — not touched (its own stories).
+- 👮 careers' cop: `robTill` (from Probie) + `robTruck` (Detective) pushed into `ROLES.cop.calls` at boot; `ask` is a getter.
+  Careers' "record the election reads": not found as a hook — the ladder already feeds `react` / law's warrants, which the
+  election reads through them (no new hook added).
+- 🔦 `rings.js`: `secrets:robbed` → a grudge → the cousin (give back × 1.2 from the hot purse first, run 50 %, the bluff 35 %).
+  Rings as PARTNERS (a ring as a fence / a crew) left for later: secrets has no hook for it.
+- Not done on purpose: the gas kiosk (no clerk), a friend as the getaway driver (partners has no driver field), the arcade.
+
+### 8.4 HAND-OVER — part 3 → whoever is next (2026-12-21)
+- L5 is ON MAIN (5a–5c, plan §8.1–8.3); tests green locally: core, platform, whatsnew, robberyrules, robbery, robbery2–4,
+  robbery5a, robbery5b, robbery5c; `runlocal --close` 10 / 11 (the 1 red was a kerb change of mine, reverted and re-run green).
+- After landing (second commit): a street job hides the prompt line (`body.rb-job #slot-bottom .prompt` — her car's GET BACK
+  IN / a parked car's HOTWIRE are written outside foot's spots, so foot's `addQuiet` alone didn't cover them); the ring's
+  cousin is framed (faceTo + talkcam beat); `RB.force.linger` holds a finished street job open for pictures.
+- Pictures still worth a re-shoot (`ROBBERY_PICS=1 SMOKE3D_ONLY=robbery5a,robbery5c`): `robbery-l5a-truck-side` was taken a
+  beat after the job (linger is 10 s now — re-shoot); `robbery-l5c-ring-*` — the cousin stands behind a street tree on Ocean
+  Pkwy: walk her to a clear sidewalk first (the test puts her where the town spawns her). Everything else looked right: no
+  child in any frame.
+- Open for the coordinator: stocks' `rob:job` listener compares `e.place === "pizza"` but places are `<place>@<town>` —
+  ci/stocks' one-line fix (`/^pizza@/`). Not done here (their folder).
+- Not built (no hook / on purpose): the gas kiosk (no clerk), a friend as getaway driver (partners has no driver field), rings
+  as partners (secrets has no hook), Gelt Street's truck route (a seam: a `TRUCK`-like row + its own `roundDay`), the arcade.
