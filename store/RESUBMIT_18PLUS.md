@@ -90,7 +90,7 @@ The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the 
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,948 of Apple's 4,000 characters; 2026-12-21: + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
+Replace the whole old note with this (3,958 of Apple's 4,000 characters; 2026-12-21: + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -114,7 +114,7 @@ ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
 Three bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
 
 CONTENT
-Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, a bank heist, an ATM, an armoured truck, a casino cage, insurance fraud, chases, jail, court, a cartoon mafia job, neighbours' secrets to report or join), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons.
+Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, a bank heist, an ATM, an armoured truck, a casino cage, insurance fraud, chases, jail, court, a cartoon mafia job, stock-market fraud, neighbours' secrets to report or join), parody talk radio and political satire. "The Kvell Method": a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons.
 
 USER-GENERATED CONTENT
 - USERNAME (optional; "Later" skips it), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.

@@ -250,7 +250,11 @@ export function createShops(q, opts = {}) {
       if (getC(day, kOP) + margin > cfg.ownerDayProfit) return no("soldout");
       q("UPDATE shop_stock SET n = n - 1 WHERE id = ? AND slot = ?", id, slot);
       addC(day, kBO, paid + fee); addC(day, kBS, 1); addC(day, kOP, margin);
-      q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share);
+      // 🔔 (ci/ipo, additive) the relay's own books for going public: stocks.mjs › onSale records this REAL sale and, for a
+      // listed shop, returns the float's dividend (+ a caught fraud's debt) — taken out of her till share, never more.
+      let cut = 0;
+      if (opts.onSale) { try { cut = Math.max(0, Math.min(share, Math.floor(Number(opts.onSale(id, row.owner, pid, share, margin, now)) || 0))); } catch (e) { cut = 0; } }
+      q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share - cut);
       return ok({ ok: true, g: it.good, st: it.stars, p: paid + fee, tip, clerk, left: it.n - 1, ...(fee ? { fee } : {}) });
     }
     if (path === "/shops/clerk") {

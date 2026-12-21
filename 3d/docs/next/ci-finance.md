@@ -103,7 +103,36 @@ why), know(t, why) (marks inside knowledge for the regulator), trades() → [{ t
 6. the connections — `finance6`. The desks stand in ci/wallst's rooms when Gelt Street is on (`financerooms`), else in the
 bank lobby. Names are ci/wallst's (Nickel & Dime Brokerage, Chutzpah Capital, the Fairness Commission).
 
-### Hand-over / what's left (if anyone picks this up)
+### 📜 THE COMMISSION AS A SERVICE (2026-12-21, for ci/ipo) — LANDED
+`commission.js` → `ctx.finance.commission = { name, boss, charges, room(), open(), file(def) → off(), case(def) → { charges }, banned(ticker?) }`.
+`file({ id, label, when?, run(rt, g) })` adds a row at THE FILING WINDOW (one "📜 The filing window" row at Gittel's desk — or
+the bank stand-in — while any when() is true; Gittel asks which; g = { who, o, say, choose }; run → true stays). `case({ charge,
+ticker, why?, page?, ban?: { days, line } })`: law's charge on file, the subpoena in 📱, react's deed, page one for a week
+(`SAVE.cm.page`), the listing ban recorded (`SAVE.cm.bans`; ci/ipo decides what it bars), `finance:case`. No money moves here.
+Test `financecommission`. Item 5 below is DONE.
+
+### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
+Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
+the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.
+Still owed, in the coordinator's order (messages of 2026-12-21 06:17–06:26):
+1. **No hard limits** (golden rule 14 › No hard limits either): ci/limits is turning careers' 500-a-day wall into thinning
+   overtime — after its landing re-run `financerules` (takes are paid through `payCareer`). The 7-day floor ban needs its
+   crooked way back in (a lawyer / a favour at the desk, said by a person, that can go wrong). The advisor brief's "once a
+   real day" (`links.js`) should become world-limited (the mayor only briefs when there IS a contract).
+2. **The desk reads from the door** (a sign on it, the host facing the room) + retake l3/l4 + an UPRIGHT fund-floor picture.
+3. **Landing 7 — THE BOILER ROOM** (roadmap 77 B): cold calls to NPC marks pushing a junk ticker (pick the line that fits the
+   mark, the bell, the board), the chant, the boss's speech, the bonus envelope, `ctx.buzz`'s made-up pills on the floor
+   (existing effects), the after-work party, the way down (the Commission's van, a colleague with a wire). Culture parody
+   only — no real man / film / lines, nothing sexual even by suggestion, NPC marks only. Room: ask ci/wallst
+   (session_01U7J5HfqDaioKm2Z3UEgnJ2) for a key / `addRoomHook`.
+4. **A fairer tape**: ci/stocks rebalanced so honest investing can win on average — re-run `financerules`; let the fund pay
+   a real bonus on a good year; emit `finance:bonus` / `finance:founder` (seams for ci/highlife, build nothing there).
+5. **ci/ipo hook** (session_01U7J5HgXGN5dj5p2H5WdriN): agree a small additive `ctx.finance.commission.{ file(def), case(def) }`
+   (the listing's filing desk / audit at the Fairness Commission, Inspector Gittel; the owner's illegal moves → our charges).
+6. **ci/tunnel's hook**: `ctx.manhattan.pass.give("own" | "borrowed")` — e.g. a broker's perk / a crooked borrowed pass.
+7. Gate nothing on `ctx.adult` (done in the notes).
+
+### What's left from the original plan
 - The reporter's scoop she can sit on (`careers:news` → a delayed `ctx.stocks.move` + a `know` mark, like `links.js` › brief).
 - The cop / the thief knows first: ci/stocks moves at the event itself (no edge to sit on) — would need a delayed move there.
 - COOKED BOOKS before an earnings day: corporate's `cook` take emits nothing when not found; a `corp:crook` event there

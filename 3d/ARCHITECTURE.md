@@ -6262,7 +6262,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 ## Gelt Street careers + the crooked side (`features/finance/`, roadmap 74 D, `ci/finance`)
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
-{ on, names, spots(roomId), deskRoom(), jobs(), debug }. Events `finance:job` / `finance:shift` / `finance:ticket`.
+{ on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
+  listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
   = every parody name in ONE place (agreed with ci/wallst + ci/stocks); `STANDIN` = the desk's spot map in the bank lobby; `CLIENTS`
   (NPCs, a grown-up's own money: `fit.what` × `fit.size` → q); `WHAT` / `SIZE` / `ASK`. `rules.js › ticketQ(client, what, size)` =
@@ -6487,6 +6489,26 @@ A NATURAL MARKET (2026-12-21): `rules.stateAt(row, T, evs)` → { price, era, de
 (`mu` + `lifeComp`) × the year's booms / crashes × the dividends paid out (`exDates`) × her news (`eventLog`: `NEWS.now` at
 once, the rest over `NEWS.lagDays`). Holdings carry `era` (an old era = 💀, worth 0, thrown out for 0) and `divAt` (`settle`
 pays `divsBetween` × n before every trade, on 📱 render and once a minute; `stocks:dividend`). No `ctx.adult` gate.
+
+## Going public (`features/ipo/` + `server/stocks.mjs` v2, roadmap 77 A, `ci/ipo`)
+
+Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Three layers that share ONE pure module:
+- **`features/ipo/rules.js` (pure)** — `cleanMargin` (the auditor: related parties + the 20 % one-buyer rule), `multOf`,
+  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 11 × mult × d × cook
+  weeks, each week scaled by real margin ÷ the listing's, ≤ 1), `results` (weekly F + the pitch premium π), `quote` (F × π ×
+  stage 1's fair tape seeded "P:<ticker>" × `flowMult` (shared fading pressure through stage 1's `impact`, ±25 %) ×
+  `fadeMult` (pumps, raised dividends)), `fillOrder` (stage 1's `fill` on depth 800), `fadeHeat` / `lookOdds` / `looks`
+  (seeded by ticker + day), `restitution`, `divCut`. Every number in `data.js › IPO`.
+- **The relay (`server/stocks.mjs`, kill switch `WORLD.stocks`)** — tables `stock_list` (+ `s` = the listing's JSON),
+  `stock_hold` (+ `lost`, `acc`), `stock_books`, `stock_cust`, `stock_due`, `stock_case`, `stock_kv` (the Fund, bans,
+  debts). Everything time-based is LAZY: `settle(row, now)` runs results weeks, escrow weeks, the Commission's daily look,
+  "the shop is gone → delisted" whenever a listing is read (board, mine, an order, a sale). `onSale` is called by
+  `shops.mjs` at each real sale (`opts.onSale` — wired in `mp-worker.js` + `local-relay.js`): it books the sale and returns
+  the float's dividend + any debt, which shops.mjs takes out of the till share. `stockShopLinks(q)` = the shop links
+  (`shopsOf`, `shelfOf`, `tillTake`) both relays share. Coins never move player → player through a trade: the float is
+  the counterparty; what the relay owes a player sits in `stock_due` until `POST /stocks/collect`.
+- **The client (`features/ipo/`, landing 3)** — the road through people (the Commission's window, the auditor at her
+  shop, the lawyer, Kessler, the roadshow, the bell), her ticker on ci/stocks' board, letters. Not landed yet.
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
