@@ -441,5 +441,11 @@ export const BOILER = {
     partySaid: "The steak is enormous. The magician finds your card inside a baked potato. The bill arrives on a silver tray and it's longer than the tray. Worth it? …The potato was good.",
     partyBroke: "You check your pockets. Mr. Shtick: \"Next time, superstar.\"",
     party: 120,
+    /** ci/tunnel's Easy-Peasy pass (ctx.manhattan.pass.give): Tuvia's cousin's — a crooked one; the toll decides when it goes wrong */
+    passAsk: "Tuvia leans over. \"Going into the city? Take my cousin's Easy-Peasy. He's in Florida till Pesach. He'll never notice. Probably.\"",
+    passOpts: ["🛣️ Take the pass", "🙅 Pay my own tolls"],
+    passTook: "He slides it across like a secret. It has a sticker of a fish on it.",
+    /** the firm's own pass: Mr. Feivish, to a broker of rank 3 (it still pays — by mail, like a real tag) */
+    firmPass: "Mr. Feivish hands you a little white box. \"The firm's Easy-Peasy. For client visits in the city. It still bills — to YOU. By mail. That's a perk.\"",
     sheetHead: "CALL SHEET",
 };

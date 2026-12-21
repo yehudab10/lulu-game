@@ -117,9 +117,12 @@ module.exports = {
     // carried in (≤ 3 a trip) → baked → shelved by hand
     t.check("carried in from the car", await g(`${P}.debug.carryIn(${JSON.stringify(F.id)})`) === 2);
     await g(`(${P}.debug.ROOM.bakeAuto = 3, true)`);
+    // (ci/ipo's additive room hook: another feature's business in her shop runs at the end of the build — owner + id + a spot)
+    await g(`(${P}.addRoomHook((rt, c) => { if (c.owner) rt.hot({ id: "zzHook", x: c.at.x, z: c.at.z, r: 0.5, label: "hook", action: () => {} }); }), true)`);
     await g(`(${P}.debug.enterShop(${P}.debug.frontById(${JSON.stringify(F.id)}), "owner"), true)`);
     if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "inside her shop", 30000)) {
       const hots = await t.L(`window.__interiors.room.hots.map(h => h.id)`);
+      t.check("addRoomHook (ci/ipo): another feature's spot is in her shop", hots.includes("zzHook"), hots.join());
       t.check("inside: 4 shelf units, the counter, the back room, the oven, the keys", ["shelf:0", "shelf:1", "shelf:2", "shelf:3", "counter", "stock", "oven", "keys"].every(h => hots.includes(h)), JSON.stringify(hots));
       await t.L(`(r => { r.hots.find(h => h.id === "oven").action(r); return true; })(window.__interiors.room)`);
       t.check("🔥 the oven: bake the kugel ingredients", await flow([/potato kugel/]));

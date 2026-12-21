@@ -130,6 +130,11 @@ THE BOARD (4 NPC rivals seeded by the shift; ties go to them) → top = the bonu
 Still open: a real ROOM for it — asked ci/wallst (addRoomHook in the brokerage's back, or a room of its own); today it stages at
 the finance desk wherever that is. The fund's good-year bonus (item 4) not done yet.
 
+### 🛣️ ci/tunnel's toll pass (2026-12-21) — LANDED
+After a boiler shift Tuvia offers his cousin's Easy-Peasy (`ctx.manhattan.pass.give("borrowed")` — ci/tunnel decides when it's
+reported); a broker of rank 3 gets the firm's OWN pass from Mr. Feivish once (`give("own")`, still bills by mail; `SAVE.n.firmPass`).
+Event `finance:pass` { kind, from }. Test in `finance7`. Item 6 below is DONE.
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.

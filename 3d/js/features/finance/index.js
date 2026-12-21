@@ -27,7 +27,7 @@ import { TR } from "./trader.js";
 import { BK, serve } from "./broker.js";
 import { buildDesk, setAt, STG } from "./stage.js";
 import { ensureModels } from "../../models.js";
-import { BL } from "./boiler.js";
+import { BL, passOn } from "./boiler.js";
 import { CM, CHARGES, file as cmFile, openCase, banned as cmBanned, hasFilings, window_ as filingWindow } from "./commission.js";
 
 // ── the switch ──
@@ -240,6 +240,10 @@ async function myJob(rt, who, o, r) {
     const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === id) return true;
     const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
+    // 🛣️ the firm's own Easy-Peasy pass (ci/tunnel): Mr. Feivish gives it to a broker of rank 3 — once; it still bills her by mail
+    if (id === "broker" && rec.rank >= 3 && !SAVE.n.firmPass && passOn() && !ctx.manhattan.pass.has) {
+        if (ctx.manhattan.pass.give("own")) { SAVE.n.firmPass = 1; saveSoon(); emit("finance:pass", { kind: "own", from: "broker" }); if (!F.force.quiet) await rt.say(who, BOILER.firmPass, o); }
+    }
     const phones = id === "broker" && SWITCH.boiler;           // 📞 landing 7: Mr. Shtick's phones in the back (a broker's shift)
     const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job"].concat(phones ? [`📞 The phones in the back (${BOILER.firm})`] : []).concat(["Not now"]), o);
     if (F.force.my != null) F.force.my = null;

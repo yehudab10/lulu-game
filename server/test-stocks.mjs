@@ -54,6 +54,11 @@ for (let d = 0; d < 30; d++) {
 const au = await post("/stocks/audit", { ...H, ref: "lakewood:1:1" });
 check(`the audit: the relay's own books — 28 days, raw ${au.raw}, the one big buyer's excess out (${au.conc}), clean M ${au.M}`, au.ok && au.raw === au.sales * 14 * 6 && au.sales >= 27 && au.conc > 0 && au.M < au.raw && au.ready, JSON.stringify(au));
 check("…a shop under four weeks old: the auditor says come back", (SHOPS.get("lakewood:1:1").since = now - 10 * DAY, (await post("/stocks/list", { ...H, t: "KUGELZ", ref: "lakewood:1:1", f: 0.3 })).why === "young"));
+check("…or the nephew \"backdates\" it — it lists, with heat", await (async () => { const Z = await account("Zz"); SHOPS.set("lakewood:9:9", { owner: Z.pid, thumbs: 0, seized: 0, since: now - 12 * DAY, name: "" });
+  for (let d = 0; d < 12; d++) for (const c of CUST) S.onSale("lakewood:9:9", Z.pid, c.pid, 18, 6, now - d * DAY);
+  const a = await post("/stocks/list", { ...Z, t: "YOUNGR", ref: "lakewood:9:9", f: 0.2, backdate: true });
+  const z = await post("/stocks/list", { ...Z, t: "YOUNGR", ref: "lakewood:9:9", f: 0.2, friendly: true, backdate: true });
+  return a.why === "young" && z.ok && JSON.parse(q("SELECT s FROM stock_list WHERE t = 'YOUNGR'")[0].s).heat >= 4; })());
 SHOPS.get("lakewood:1:1").since = now - 40 * DAY;
 check("a ticker is six letters", (await post("/stocks/list", { ...H, t: "PICK", ref: "lakewood:1:1", f: 0.3 })).why === "ticker");
 check("…and never one of the game's own", (await post("/stocks/list", { ...H, t: "KUMQAT", ref: "lakewood:1:1", f: 0.3 })).why === "ticker");
@@ -66,10 +71,10 @@ check(`HER SHOP GOES PUBLIC as KUGELZ at ${L1.p} (value ${L1.V} = ${L1.mult} × 
   L1.ok && L1.t === "KUGELZ" && L1.p === want.p && L1.esc === L1.gross - L1.uw - L1.fund && L1.own === 700, JSON.stringify(L1));
 check("the Restitution Fund got its 1 %", S._kv("fund") === fund0 + L1.fund);
 check("one live listing a shop (a second ticker for the same shop: no)", (await post("/stocks/list", { ...H, t: "BRINEY", ref: "lakewood:1:1", f: 0.3 })).why === "listed");
-check(`a quarter at the bell (${L1.bell}), the rest over ${L1.weeks} weeks as the shop pays`, (await dueOf(H)) === L1.bell && L1.bell === Math.floor(L1.esc / 4) && L1.weeks === Math.round(11 * L1.mult * L1.d));
+check(`a quarter at the bell (${L1.bell}), the rest over ${L1.weeks} weeks as the shop pays`, (await dueOf(H)) === L1.bell && L1.bell === Math.floor(L1.esc / 4) && L1.weeks === Math.round(26 * L1.d));
 await post("/stocks/collect", { ...H });
 let b = await get("/stocks/board");
-check(`the board: KUGELZ, her username, the shop's own name, a price near the offering (${b.list[0] && b.list[0].price} vs ${L1.p})`, b.list.length === 1 && b.list[0].o === "Her" && b.list[0].name === "Lulu's Kugel" && Math.abs(b.list[0].price / L1.p - 1) < 0.05, JSON.stringify(b.list[0]));
+check(`the board: KUGELZ, her username, the shop's own name, a price near the offering (${b.list.find((x) => x.t === "KUGELZ") && b.list.find((x) => x.t === "KUGELZ").price} vs ${L1.p})`, b.list.find((x) => x.t === "KUGELZ").o === "Her" && b.list.find((x) => x.t === "KUGELZ").name === "Lulu's Kugel" && Math.abs(b.list.find((x) => x.t === "KUGELZ").price / L1.p - 1) < 0.05, JSON.stringify(b.list.find((x) => x.t === "KUGELZ")));
 // trading against the float
 check("the owner can't buy her own", (await post("/stocks/order", { ...H, t: "KUGELZ", side: "buy", n: 1 })).why === "own");
 check("…nor sell hers inside the lock-up (Kessler: four weeks)", (await post("/stocks/order", { ...H, t: "KUGELZ", side: "sell", n: 10 })).why === "lockup");
@@ -78,22 +83,22 @@ check(`another player buys 20 at the ask + a fee (${o1.paid} for ${o1.price} eac
 const o1b = await post("/stocks/order", { ...O, t: "KUGELZ", side: "buy", n: 20, rid: "ord1" });
 check("a REPLAYED order (the same id) answers the first answer and buys nothing twice", JSON.stringify(o1b) === JSON.stringify(o1) && (await get("/stocks/mine", { pid: O.pid })).rows[0].n === 20);
 check("the float runs dry (300 shares out there): 400 more → no, and how many are left", (await post("/stocks/order", { ...X, t: "KUGELZ", side: "buy", n: 400 })).why === "float");
-const p1 = (await get("/stocks/board")).list[0].price;
+const p1 = (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").price;
 const big = await post("/stocks/order", { ...X, t: "KUGELZ", side: "buy", n: 250 });
-const p2 = (await get("/stocks/board")).list[0].price;
+const p2 = (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").price;
 check(`size walks the price for EVERYONE (a 250-share order: ${p1} → ${p2}; avg ${big.price})`, big.ok && p2 > p1 && big.price > o1.price);
 now += 3 * 3600000;
-const p3 = (await get("/stocks/board")).list[0].price;
+const p3 = (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").price;
 check(`…and the flow fades (three hours later ${p3})`, p3 < p2);
 const back = await post("/stocks/order", { ...X, t: "KUGELZ", side: "sell", n: 250 });
 check(`a whale's round trip loses (${big.paid} → ${back.paid})`, back.ok && back.paid < big.paid);
 check("can't sell more than held", (await post("/stocks/order", { ...O, t: "KUGELZ", side: "sell", n: 21 })).why === "shares");
 // dividends out of REAL sales
 const d0 = await dueOf(O), till0 = TILL.get(H.pid) || 0;
-const cut = sale("lakewood:1:1", CUST[0], 48, 40);
-check(`a REAL sale: a quarter of the float's 30 % of its margin is the dividend (cut ${cut} of a margin of 40), O's 20 shares accrue`, cut === 3 && (await dueOf(O)) - d0 === 0 && (TILL.get(H.pid) - till0) === 45);
+const cut = sale("lakewood:1:1", CUST[0], 108, 100);
+check(`a REAL sale: a tenth of the float's 30 % of its margin is the dividend (cut ${cut} of a margin of 100), O's 20 shares accrue`, cut === 3 && (await dueOf(O)) - d0 === 0 && (TILL.get(H.pid) - till0) === 105);
 for (let k = 0; k < 60; k++) sale("lakewood:1:1", CUST[k % 8], 18, 6);
-check(`…sixty more sales: O's dividends add up (${await dueOf(O)} coins due)`, (await dueOf(O)) >= Math.floor(6 * 0.25 * 20 / 1000 * 60));
+check(`…sixty more sales: O's dividends add up (${await dueOf(O)} coins due)`, (await dueOf(O)) >= Math.floor(6 * IPO.payout * 20 / 1000 * 60));
 // a related party: O (a holder) buying her goods doesn't count in the books
 const m0 = S.books("lakewood:1:1");
 sale("lakewood:1:1", O, 18, 6); sale("lakewood:1:1", O, 18, 6);
@@ -110,8 +115,8 @@ check("collect: the coins come to her phone, zeroed on the relay", col.coins ===
 // honest moves (checked, never claimed)
 check("a second branch needs a second shop on the relay", (await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" })).why === "branch");
 SHOPS.set("lakewood:3:3", { owner: H.pid, thumbs: 0, seized: 0, since: now, name: "" });
-const pb = (await get("/stocks/board")).list[0].F, mv = await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" });
-check(`…with one: +3 % on the fundamentals (${pb} → ${(await get("/stocks/board")).list[0].F})`, mv.ok && (await get("/stocks/board")).list[0].F > pb);
+const pb = (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F, mv = await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" });
+check(`…with one: +3 % on the fundamentals (${pb} → ${(await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F})`, mv.ok && (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F > pb);
 check("a price cut needs a shelf low in the band", (SHELF.set("lakewood:1:1", 1.7), (await post("/stocks/move", { ...H, t: "KUGELZ", m: "cut" })).why === "shelf"));
 TILL.set(H.pid, 5);
 check("an extra dividend needs the coins in her till", (await post("/stocks/move", { ...H, t: "KUGELZ", m: "dividend", coins: 50 })).why === "till");
