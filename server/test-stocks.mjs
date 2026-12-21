@@ -4,7 +4,7 @@
 import { createStocks } from "./stocks.mjs";
 import { nodeSql } from "./accounts.mjs";
 import { WORLD } from "./world.mjs";
-import { IPO } from "../3d/js/features/ipo/data.js";
+import { IPO, TICKERS } from "../3d/js/features/ipo/data.js";
 import * as P from "../3d/js/features/ipo/rules.js";
 
 let fails = 0;
@@ -22,6 +22,8 @@ const links = {
   businessOf: (kind, ref) => (kind === "shop" ? SHOPS.get(ref) || null : null),
   shopsOf: (p) => [...SHOPS.values()].filter((s) => s.owner === p && !s.seized).length,
   shelfOf: (ref) => SHELF.get(ref) || 0,
+  shopRefsOf: (p) => [...SHOPS.entries()].filter(([, s]) => s.owner === p && !s.seized).map(([id, s]) => ({ id, since: s.since })),
+  tillOf: (p) => TILL.get(p) || 0,
   tillTake: (p, max) => { const h = TILL.get(p) || 0, t = Math.min(h, max); TILL.set(p, h - t); return t; },
 };
 console.log("▶ stocks v2 — players go public (in memory)");
@@ -29,6 +31,7 @@ check("the kill switch ships OFF (world.mjs › WORLD.stocks = 0)", WORLD.stocks
 const q = await nodeSql(":memory:");
 const S = createStocks(q, { clock: () => now, on: () => on, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p), ...links, config: { writeGapMs: 0, ipGapMs: 0, boardCacheMs: 0 } });
 let ip = 0;
+const LOT_NONE = { m: 0, tM: 0, tIn: 0, tOut: 0, bells: 0, ban: 0 }, lotOf = (ref) => (S._lot ? S._lot(ref) : LOT_NONE), ALPHA = S.alpha || 1 / 3;   // (6818965 had no ledger)
 const post = (p, b) => S.handle(p, "POST", b, "1.1.1." + (++ip % 200)).then((r) => r.body);
 const get = (p, qs = {}) => S.handle(p, "GET", null, "1.1.1.1", qs).then((r) => r.body);
 /** a REAL sale, the way shops.mjs reports it: the till gets share − cut (what the market takes back) */
@@ -75,7 +78,8 @@ check(`HER SHOP GOES PUBLIC as KUGELZ at ${L1.p} (value ${L1.V} = ${L1.mult} × 
   L1.ok && L1.t === "KUGELZ" && L1.p === want.p && L1.esc === L1.gross - L1.uw - L1.fund && L1.own === 700, JSON.stringify(L1));
 check("the Restitution Fund got its 1 %", S._kv("fund") === fund0 + L1.fund);
 check("one live listing a shop (a second ticker for the same shop: no)", (await post("/stocks/list", { ...H, t: "LOKSHN", ref: "lakewood:1:1", f: 0.3 })).why === "listed");
-check(`a quarter at the bell (${L1.bell}), the rest over ${L1.weeks} weeks as the shop pays`, (await dueOf(H)) === L1.bell && L1.bell === Math.floor(L1.esc / 4) && L1.weeks === Math.round(26 * L1.d));
+check(`a quarter at the bell as far as the funds' bid goes (${L1.bell} now + ${L1.later} later = a quarter of ${L1.esc}; the room: alpha × the place's clean margin), the rest over ${L1.weeks} weeks as the shop pays`,
+  (await dueOf(H)) === L1.bell && L1.bell + L1.later === Math.floor(L1.esc / 4) && L1.bell <= Math.ceil(ALPHA * lotOf("lakewood:1:1").m) && L1.weeks === Math.round(26 * L1.d), JSON.stringify(L1));
 await post("/stocks/collect", { ...H });
 let b = await get("/stocks/board");
 check(`the board: KUGELZ, her username, the shop's own name, a price near the offering (${b.list.find((x) => x.t === "KUGELZ") && b.list.find((x) => x.t === "KUGELZ").price} vs ${L1.p})`, b.list.find((x) => x.t === "KUGELZ").o === "Her" && b.list.find((x) => x.t === "KUGELZ").name === "Lulu's Kugel" && Math.abs(b.list.find((x) => x.t === "KUGELZ").price / L1.p - 1) < 0.05, JSON.stringify(b.list.find((x) => x.t === "KUGELZ")));
@@ -100,7 +104,7 @@ check("can't sell more than held", (await post("/stocks/order", { ...O, t: "KUGE
 // dividends out of REAL sales
 const d0 = await dueOf(O), till0 = TILL.get(H.pid) || 0;
 const cut = sale("lakewood:1:1", CUST[0], 108, 100);
-check(`a REAL sale: 6 % of the float's 30 % of its margin is the dividend (cut ${cut} of a margin of 100), O's 20 shares accrue`, cut === 1 && (await dueOf(O)) - d0 === 0 && (TILL.get(H.pid) - till0) === 107);
+check(`a REAL sale: ${IPO.payout * 100} % of the float's 30 % of its margin is the dividend (cut ${cut} of a margin of 100), O's 20 shares accrue`, cut === Math.floor(100 * IPO.payout * 0.3) && (await dueOf(O)) - d0 === 0 && (TILL.get(H.pid) - till0) === 108 - cut);
 for (let k = 0; k < 60; k++) sale("lakewood:1:1", CUST[k % 8], 18, 6);
 check(`…sixty more sales: O's dividends add up (${await dueOf(O)} coins due)`, (await dueOf(O)) >= Math.floor(6 * IPO.payout * 20 / 1000 * 60));
 // a related party: O (a holder) buying her goods doesn't count in the books
@@ -112,8 +116,9 @@ check(`a holder buying goods is a related party — the clean margin doesn't mov
 for (let d = 0; d < 7; d++) { for (const c of CUST) sale("lakewood:1:1", c, 18, 6); now += DAY; }
 S.settle("KUGELZ");
 const dueH = await dueOf(H);
-const per = (L1.esc - L1.bell) / L1.weeks;
-check(`a week later: that week's part of the escrow is hers (${dueH} ≈ ${Math.floor(per)})`, dueH >= Math.floor(per) - 1 && dueH <= Math.ceil(per) + 1);
+const per = (L1.esc - L1.bell - L1.later) / L1.weeks, lot1 = lotOf("lakewood:1:1");
+check(`a week later: what the funds' bid allows of the bell's rest + that week's part is hers (${dueH} ≤ ${Math.ceil(per + L1.later)}), and the place's ledger holds (OUT ${lot1.tOut} ≤ IN ${Math.round(lot1.tIn)} + α·margin ${Math.round(ALPHA * lot1.m)})`,
+  dueH > 0 && dueH <= Math.ceil(per + L1.later) + 1 && lot1.tOut <= lot1.tIn + ALPHA * (lot1.m + lot1.tM) + 1);
 const col = await post("/stocks/collect", { ...H, rid: "col1" });
 check("collect: the coins come to her phone, zeroed on the relay", col.coins === dueH && (await dueOf(H)) === 0);
 check("…a REPLAYED collect answers the first answer (nothing paid twice) and a new one finds 0", JSON.stringify(await post("/stocks/collect", { ...H, rid: "col1" })) === JSON.stringify(col) && (await post("/stocks/collect", { ...H })).coins === 0);
@@ -122,6 +127,8 @@ check("bad sizes (0, −5, 1.5e9, text, NaN, null) are refused", true);
 // honest moves (checked, never claimed)
 check("a second branch needs a second shop on the relay", (await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" })).why === "branch");
 SHOPS.set("lakewood:3:3", { owner: H.pid, thumbs: 0, seized: 0, since: now, name: "" });
+check("…an empty shop claimed today isn't a branch (four weeks old + selling)", (await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" })).why === "branch");
+SHOPS.get("lakewood:3:3").since = now - 30 * DAY; S.onSale("lakewood:3:3", H.pid, CUST[2].pid, 18, 6, now - DAY);
 const pb = (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F, mv = await post("/stocks/move", { ...H, t: "KUGELZ", m: "branch" });
 check(`…with one: +3 % on the fundamentals (${pb} → ${(await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F})`, mv.ok && (await get("/stocks/board")).list.find((x) => x.t === "KUGELZ").F > pb);
 check("a price cut needs a shelf low in the band", (SHELF.set("lakewood:1:1", 1.7), (await post("/stocks/move", { ...H, t: "KUGELZ", m: "cut" })).why === "shelf"));
@@ -249,7 +256,8 @@ const price = (t) => P.quote(JSON.parse(q("SELECT s FROM stock_list WHERE t = ?"
 // B2 — a fraud is still caught after a delisting (the tape is read for 90 days) and holders are made whole
 { const { O2, F2, ref } = await freshListing("late", "BALONZ");
   await post("/stocks/order", { ...F2, t: "BALONZ", side: "buy", n: 80 });
-  const Lx = JSON.parse(q("SELECT s FROM stock_list WHERE t = 'BALONZ'")[0].s); Lx.heat = 40; q("UPDATE stock_list SET s = ? WHERE t = 'BALONZ'", JSON.stringify(Lx));
+  await post("/stocks/move", { ...O2, t: "BALONZ", m: "hide" });       // (a crooked act on her tape — the only thing a case is made of)
+  const Lx = JSON.parse(q("SELECT s FROM stock_list WHERE t = 'BALONZ'")[0].s); if (Lx.state === "delisted") Lx.state = "listed"; Lx.heat = 40; q("UPDATE stock_list SET s = ? WHERE t = 'BALONZ'", JSON.stringify(Lx));
   SHOPS.delete(ref); S.settle("BALONZ");
   let found = false; for (let d = 0; d < 30 && !found; d++) { now += DAY; S.settle("BALONZ"); found = q("SELECT 1 FROM stock_case WHERE t = 'BALONZ'").length > 0; }
   check("B2 a case still opens AFTER a delisting", found); }
@@ -259,7 +267,9 @@ const price = (t) => P.quote(JSON.parse(q("SELECT s FROM stock_list WHERE t = ?"
   await post("/stocks/collect", { ...O2 }); TILL.set(O2.pid, 0);
   const d0 = await dueOf(F2), dl = await post("/stocks/delist", { ...O2, t: "SHINEZ", pay: true });
   const got = (await dueOf(F2)) - d0, m2 = await mine(O2);
-  check(`B3 she takes it private claiming she paid: the friend gets the house's bid + only the premium her held money covers (paid ${b.paid}, back ${got}); the rest is her debt (${m2.owe}) + a ban`, dl.ok && got <= b.paid * 1.12 && m2.owe > 0 && m2.ban > 0, JSON.stringify(dl)); }
+  check(`B3 she takes it private claiming she paid: the relay holds too little (${dl.have} of ${dl.cost}) → the world says no — nothing moves, no debt, no ban`, !dl.ok && dl.why === "short" && got === 0 && !m2.owe && !m2.ban && m2.listing.state === "listed", JSON.stringify(dl));
+  TILL.set(O2.pid, dl.cost); const dl2 = await post("/stocks/delist", { ...O2, t: "SHINEZ", pay: true }), col = await post("/stocks/collect", { ...F2 });
+  check(`…with the coins in her till it goes private: the friend's 400 bought out at the bid + 10 % (paid ${b.paid}, back ${col.coins}) — never above what the place's ledger holds`, dl2.ok && col.coins > 0 && col.coins <= b.paid * 1.15, JSON.stringify([dl2, col])); }
 // should-fix — the board after more than 60 listings ever
 { for (let i = 0; i < 65; i++) q("INSERT INTO stock_list (t, owner, kind, ref, at, reports, s) VALUES (?, 'X', 'shop', 'z', ?, '', ?)", "OLD" + String(i).padStart(3, "0"), i, JSON.stringify({ state: "delisted" }));
   const { L } = await freshListing("late2", "WASABE");
@@ -284,7 +294,186 @@ const price = (t) => P.quote(JSON.parse(q("SELECT s FROM stock_list WHERE t = ?"
   await S2.handle("/stocks/order", "POST", { ...X, t: "WASHUP", side: "buy", n: 1 }, "9.9.9.9");
   let r429 = 0; for (let i = 0; i < 20; i++) if ((await S2.handle("/stocks/order", "POST", { ...X, t: "WASHUP", side: "buy", n: 1 }, "9.9.9." + i)).status === 429) r429++;
   check(`a flood of orders: rate-limited per account (${r429}/20 refused)`, r429 === 20); }
+// ══ ROUND 2 (the coordinator's review of 17bd679 / main 6818965): each of these FAILED there and passes now ══
+const caseOn = (t) => q("SELECT 1 FROM stock_case WHERE t = ?", t).length > 0;
+const Ls = (t) => JSON.parse(q("SELECT s FROM stock_list WHERE t = ?", t)[0].s);
+const setL = (t, f) => { const L = Ls(t); f(L); q("UPDATE stock_list SET s = ? WHERE t = ?", JSON.stringify(L), t); };
+async function weeks(ref, owner, n, perDay = 8, m = 18) { for (let d = 0; d < 7 * n; d++) { for (let i = 0; i < perDay; i++) S.onSale(ref, owner.pid, CUST[i % 8].pid, m + 12, m, now); now += DAY; } }
+// N1 — an honest owner can never get a case: honest moves + other people's swings + reports bring at most a look that finds nothing
+{ let cases = 0, bans = 0, runs = 0;
+  for (const [word, kind] of [["KUGLER", "swing"], ["CAKERY", "reports"], ["SUSHIZ", "cuts"], ["RUGELA", "swing"], ["HANDYZ", "reports"], ["KUGELZ", "cuts"]]) {
+    const { O2, F2, ref, L } = await freshListing("n1" + word, word); if (!L.ok) { check(`N1 setup ${word}`, false, JSON.stringify(L)); continue; } runs++;
+    if (kind === "swing") {                     // G buys 100; the books grow 40 % over four weeks; a 20-coin dividend; G sells 10 ×6
+      await post("/stocks/order", { ...F2, t: word, side: "buy", n: 100 });
+      await weeks(ref, O2, 4, 11, 18);
+      TILL.set(O2.pid, 100); await post("/stocks/move", { ...O2, t: word, m: "dividend", coins: 20 });
+      for (let i = 0; i < 6; i++) { await post("/stocks/order", { ...F2, t: word, side: "sell", n: 10 }); now += 60000; }
+    } else if (kind === "reports") {            // two honest cuts, then eight other accounts report her
+      for (let i = 0; i < 2; i++) await post("/stocks/move", { ...O2, t: word, m: "cut" });
+      for (let i = 0; i < 8; i++) { const A = await account("rp" + word + i); await post("/stocks/report", { ...A, t: word }); }
+    } else for (let i = 0; i < 3; i++) await post("/stocks/move", { ...O2, t: word, m: "cut" });
+    for (let d = 0; d < 120; d++) { now += DAY; for (const c of CUST.slice(0, 4)) S.onSale(ref, O2.pid, c.pid, 30, 18, now); S.settle(word); }
+    if (caseOn(word)) cases++;
+    const m = await mine(O2); if (m.ban > 0 || lotOf(ref).ban > now) bans++;
+  }
+  check(`N1 an honest owner is never framed: swings after her dividend, two cuts + 8 reports, three cuts — ${runs} listings × 120 days → ${cases} cases, ${bans} bans`, runs === 6 && cases === 0 && bans === 0); }
+// N2 — the sale that brings a case pays ONCE: the holding moves before the Commission looks; a swing's gain waits on the relay and comes back
+{ const { O2, F2, ref } = await freshListing("n2", "BABKAS");
+  const b = await post("/stocks/order", { ...F2, t: "BABKAS", side: "buy", n: 100 });
+  setL("BABKAS", (L) => { L.pumps = 2; L.fades = [{ at: now, pct: 0.3, days: 2, pump: 1 }]; L.mv = [{ k: "pump", at: now }]; L.lastMv = now; L.heat = 500; });
+  const z = await post("/stocks/order", { ...F2, t: "BABKAS", side: "sell", n: 100 });
+  now += 4 * DAY; S.settle("BABKAS");
+  const col = await post("/stocks/collect", { ...F2 }), total = (z.paid || 0) + (col.coins || 0);
+  check(`N2 one share is paid once: the friend paid ${b.paid}, sold into her pump (${z.paid} now${z.held ? `, ${z.held} held` : ""}, case ${z.case || 0}) + collected ${col.coins} = ${total} ≤ what he paid`, z.ok && caseOn("BABKAS") && total <= b.paid, JSON.stringify([b, z, col])); }
+// N3 — the halving never resets: per-kind counts, `hide` is heat; stacked news can't be traded
+{ const { O2, F2 } = await freshListing("n3", "FROSTY");
+  const p0 = price("FROSTY"); let caught3 = false;
+  for (let k = 0; k < 18 && !caught3; k++) { const c = await post("/stocks/move", { ...O2, t: "FROSTY", m: "cut" }); caught3 = !!c.case;
+    for (let i = 0; i < 40 && !caught3; i++) { const h = await post("/stocks/move", { ...O2, t: "FROSTY", m: "hide" }); caught3 = !!h.case || (!h.ok && h.why === "delisted"); } now += 60000; }
+  const b = await post("/stocks/order", { ...F2, t: "FROSTY", side: "buy", n: 200 });
+  now += 3 * DAY + 60000; S.settle("FROSTY");
+  const z = await post("/stocks/order", { ...F2, t: "FROSTY", side: "sell", n: 200 }), col = await post("/stocks/collect", { ...F2 });
+  const back = (z.paid || 0) + (col.coins || 0);
+  check(`N3 [cut + 40×hide] ×18: hide is heat (case: ${caseOn("FROSTY")}); the friend's buy-low (${b.paid || 0}) → sell 3 days later (${back}) mints nothing`, caseOn("FROSTY") && back <= (b.paid || 0)); }
+{ const { O2, F2, ref } = await freshListing("n3b", "FIXITZ");
+  const p0 = price("FIXITZ"); for (let i = 0; i < 18; i++) await post("/stocks/move", { ...O2, t: "FIXITZ", m: "cut" });
+  const p1 = price("FIXITZ");
+  check(`N3 eighteen cuts: each repeat counts half the last, the count never resets inside 14 days (${p0} → ${p1}, ≥ −2 %)`, p1 >= p0 * 0.979, `${p0} ${p1}`);
+  await weeks(ref, O2, 1); S.settle("FIXITZ");
+  TILL.set(O2.pid, 1000); const p2 = price("FIXITZ");
+  for (let i = 0; i < 12; i++) await post("/stocks/move", { ...O2, t: "FIXITZ", m: "dividend", coins: 10 });
+  const p3 = price("FIXITZ"), b = await post("/stocks/order", { ...F2, t: "FIXITZ", side: "buy", n: 200 });
+  now += 3 * DAY + 60000;
+  const z = await post("/stocks/order", { ...F2, t: "FIXITZ", side: "sell", n: 200 }), col = await post("/stocks/collect", { ...F2 });
+  check(`N3 twelve 10-coin "extra dividends" don't move the price (${p2} → ${p3}) and the friend's round trip mints nothing (${b.paid} → ${(z.paid || 0) + col.coins})`, p3 <= p2 * 1.001 && (z.paid || 0) + col.coins <= b.paid, JSON.stringify([z, col])); }
+// N4 — deleting the account gives no second bell: bell / ban / debt stay with the PLACE
+{ const { O2, ref, L } = await freshListing("n4", "LOKSHN");
+  const first = (await post("/stocks/collect", { ...O2 })).coins; let more = 0, tries = [];
+  let who = O2, word = "LOKSHN";
+  for (let i = 0; i < 3; i++) {
+    S.releaseAll(who.pid); SHOPS.delete(ref);                       // /acct/delete (the shop is let go with the account)
+    who = await account("n4again" + i); SHOPS.set(ref, { owner: who.pid, thumbs: 0, seized: 0, since: now, name: "" });   // /acct/hello + a name + /shops/claim the same lot
+    word = ["POTATA", "KUGELZ", "LOKSHN"][i];
+    for (const body of [{ friendly: true, backdate: true }, { friendly: true, backdate: true, consultant: true }]) {
+      const r = await post("/stocks/list", { ...who, t: word, ref, f: 0.45, ...body }); tries.push(r.ok ? "bell " + r.bell : r.why);
+      if (r.ok) { more += (await post("/stocks/collect", { ...who })).coins; break; }
+    }
+    now += DAY;
+  }
+  const K = lotOf(ref);
+  check(`N4 [list → collect → delete → a new account claims the same lot → list] ×3: first bell ${first}, then ${more} (${tries.join(" · ")}); the place remembers (bells ${K && K.bells}, ban ${K && K.ban > now})`, first > 0 && more === 0 && !!K && K.bells >= 1 && K.ban > now); }
+// N5 — bought books are worth less than they cost: the funds' bid is the place's IN + α × its clean margin
+{ const { O2, F2, ref, L } = await freshListing("n5", "MAKIRL");
+  const ring = Array.from({ length: 8 }, (_, i) => ({ pid: "RING" + "ABCDEFGHIJKL"[i].repeat(12) }));
+  const m0 = lotOf(ref), b = await post("/stocks/order", { ...F2, t: "MAKIRL", side: "buy", n: 450 });
+  let goodsLost = 0, cuts = 0, outF = 0, outO = (await post("/stocks/collect", { ...O2 })).coins;
+  for (let d = 0; d < 29; d++) {                // eight buyer accounts buy her balloons with the biggest tip: 12 margin for 8 coins lost each
+    for (let k = 0; k < 62; k++) { const c = S.onSale(ref, O2.pid, ring[k % 8].pid, 18, 12, now); cuts += c; goodsLost += 8; }
+    now += DAY; if (d % 7 === 6) { S.settle("MAKIRL"); outO += (await post("/stocks/collect", { ...O2 })).coins; }
+  }
+  for (let i = 0; i < 40; i++) { const z = await post("/stocks/order", { ...F2, t: "MAKIRL", side: "sell", n: Math.max(1, (await mine(F2)).rows.reduce((a, r) => a + (r.t === "MAKIRL" ? r.n : 0), 0)) }); if (z.ok) outF += z.paid; else break; now += DAY; S.settle("MAKIRL"); outO += (await post("/stocks/collect", { ...O2 })).coins; }
+  outF += (await post("/stocks/collect", { ...F2 })).coins;
+  const K = lotOf(ref), honestRoom = ALPHA * m0.m, gain = outF + outO - b.paid - cuts;
+  check(`N5 the friend buys the float (${b.paid}), the ring buys goods for 29 days (lost ${goodsLost}), he sells: back ${outF}, the owner ${outO} — the market paid the ring ${gain} net ≤ α × ALL the clean margin (${Math.round(ALPHA * (K.m + K.tM))}); the pump itself lost ${Math.round(gain - goodsLost - honestRoom)} beyond the honest room`,
+    gain <= ALPHA * (K.m + K.tM) + 1 && gain - goodsLost < honestRoom && K.tOut <= K.tIn + ALPHA * (K.m + K.tM) + 1, JSON.stringify({ outF, outO, cuts, tIn: K.tIn, tOut: K.tOut, m: K.m })); }
+// branch — an empty shop claimed for the news isn't a branch, and a branch given up stops counting
+{ const { O2, ref } = await freshListing("br", "BALONZ");
+  for (let i = 0; i < 7; i++) SHOPS.set("lakewood:77:" + i, { owner: O2.pid, thumbs: 0, seized: 0, since: now, name: "" });
+  const F0 = Ls("BALONZ").F; let okN = 0; for (let i = 0; i < 7; i++) if ((await post("/stocks/move", { ...O2, t: "BALONZ", m: "branch" })).ok) okN++;
+  check(`branch: seven empty shops claimed today → ${okN} branches announced (F ${F0} → ${Ls("BALONZ").F})`, okN === 0 && Ls("BALONZ").F === F0);
+  for (let i = 0; i < 7; i++) SHOPS.delete("lakewood:77:" + i);
+  SHOPS.set("lakewood:78:1", { owner: O2.pid, thumbs: 0, seized: 0, since: now - 40 * DAY, name: "" }); S.onSale("lakewood:78:1", O2.pid, CUST[3].pid, 30, 18, now - DAY);
+  const ok1 = await post("/stocks/move", { ...O2, t: "BALONZ", m: "branch" }), bx1 = Ls("BALONZ").bx;
+  SHOPS.delete("lakewood:78:1"); await weeks(ref, O2, 1); S.settle("BALONZ");
+  check(`…a real branch counts (+3 %: bx ${bx1}); given up, it stops counting at the next results week (bx ${Ls("BALONZ").bx})`, ok1.ok && bx1 > 1 && Ls("BALONZ").bx === 1); }
+// should-fix — POST /stocks/mine is throttled and writes nothing per holding
+{ const { O2 } = await freshListing("mn", "PARTYZ"); const Hm = await account("mineh");
+  for (const t of ["PARTYZ", "BALONZ"]) await post("/stocks/order", { ...Hm, t, side: "buy", n: 3 });
+  let writes = 0; const counted = (sql, ...a) => { if (/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)) writes++; return q(sql, ...a); };
+  const S4 = createStocks(counted, { clock: () => now, on: () => true, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p), ...links, config: { writeGapMs: 0, ipGapMs: 0 } });
+  for (let i = 0; i < 5; i++) await S4.handle("/stocks/mine", "POST", { pid: Hm.pid, sec: Hm.sec }, "7.7.7." + i);
+  const S5 = createStocks(q, { clock: () => now, on: () => true, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p), ...links });
+  const a = await S5.handle("/stocks/mine", "POST", { pid: Hm.pid, sec: Hm.sec }, "6.6.6.1"), z = await S5.handle("/stocks/mine", "POST", { pid: Hm.pid, sec: Hm.sec }, "6.6.6.2");
+  check(`should-fix: POST /stocks/mine reads only (${writes} writes for 5 calls of a holder of 2) and is throttled (${a.status} then ${z.status})`, writes === 0 && a.status === 200 && z.status === 429); }
+// should-fix — an eleventh reporter adds nothing (no heat, no look)
+{ const { O2 } = await freshListing("rp11", "SHINEZ");
+  for (let i = 0; i < 10; i++) { const A = await account("r11_" + i); await post("/stocks/report", { ...A, t: "SHINEZ" }); }
+  setL("SHINEZ", (L) => { L.state = "listed"; L.heat = 0.5; });
+  const L0 = Ls("SHINEZ");
+  for (let i = 0; i < 4; i++) { const A = await account("r11x" + i); await post("/stocks/report", { ...A, t: "SHINEZ" }); }
+  const L1 = Ls("SHINEZ");
+  check(`should-fix: after ten reporters the Commission has the file — four more add no heat and no look (heat ${L0.heat} → ${L1.heat}, looks ${L0.looks || 0} → ${L1.looks || 0})`, L1.heat === L0.heat && (L1.looks || 0) === (L0.looks || 0)); }
+
+// ══ THE PROPERTY: random action sequences by 3 colluding accounts (owner + two friends) for a simulated year ══
+//   every step: for every lot, OUT ≤ IN + α × its clean margin; at the end: the ring's coins + EVERY coin of room still on
+//   the relay ≤ 0 (even drawing it all, buying its own goods to pump the books never pays); an honest owner is never banned.
+{ const PROP = Number(process.env.PROP_SEEDS || 30);
+  const GOOD = { balloon: 6, airFresh: 8, kugel: 12, chicken: 10, sushi: 22 };
+  async function propRun(seed, honest) {
+    let rs = seed; const rnd = () => (rs = (rs * 1103515245 + 12345) % 2147483648) / 2147483648, pick = (a) => a[Math.floor(rnd() * a.length)];
+    const qq = await nodeSql(":memory:"), SH = new Map(), TL = new Map(), WAL = new Map();
+    let t = Date.UTC(2027, 3, 1, 12) + seed * 1013 * DAY, inR = 0, outR = 0, bad = "";
+    const Sx = createStocks(qq, { clock: () => t, on: () => true, sechOf: (p) => SECH.get(p), nameOf: (p) => NAMES.get(p),
+      businessOf: (k, ref) => (k === "shop" ? SH.get(ref) || null : null), shopsOf: (p) => [...SH.values()].filter((s) => s.owner === p).length,
+      shopRefsOf: (p) => [...SH.entries()].filter(([, s]) => s.owner === p).map(([id, s]) => ({ id, since: s.since })),
+      shelfOf: () => 1.3, tillOf: (p) => TL.get(p) || 0,
+      tillTake: (p, max) => { const h = TL.get(p) || 0, x = Math.max(0, Math.min(h, Math.floor(max))); TL.set(p, h - x); inR += x; return x; },
+      config: { writeGapMs: 0, ipGapMs: 0, boardCacheMs: 0 } });
+    const P2 = (p, b) => Sx.handle(p, "POST", b, "2.2.2.2").then((r) => r.body);
+    const wal = (X, c) => WAL.set(X.pid, (WAL.get(X.pid) || 0) + c);
+    let own = await account("po" + seed); const F = [await account("pf1" + seed), await account("pf2" + seed)];
+    const shops = [], refs = new Set();
+    const claim = (o) => { const ref = "lakewood:" + seed + ":" + shops.length; shops.push(ref); refs.add(ref); SH.set(ref, { owner: o.pid, thumbs: 0, seized: 0, since: t, name: "" }); return ref; };
+    claim(own);
+    const tickers = Object.values(TICKERS).flat();
+    const buyGoods = (ref, X, k) => { const s = SH.get(ref); if (!s || s.owner === X.pid) return;
+      for (let i = 0; i < k; i++) { const g = pick(Object.keys(GOOD)), C = GOOD[g], P0 = Math.ceil(C * 1.2) + Math.floor(rnd() * (Math.floor(C * 1.8) - Math.ceil(C * 1.2) + 1)), tip = pick([0, 0, 5, 10]);
+        const share = Math.floor(P0 * 0.85) + tip, m = Math.max(0, share - C), cut = Sx.onSale(ref, s.owner, X.pid, share, m, t);
+        inR += cut; wal(X, -(P0 + tip)); wal({ pid: s.owner }, -C); TL.set(s.owner, (TL.get(s.owner) || 0) + share - cut); } };
+    const live = () => qq("SELECT t, ref, owner, s FROM stock_list").filter((r) => !/"state":"delisted"/.test(r.s));
+    const tr = []; await Sx.handle("/stocks/board", "GET", null, "x"); const T0 = t; let steps = 0, listedEver = 0;
+    while (t < T0 + 365 * DAY) {
+      steps++; if (steps % 5 === 1) tr.length = 0; const a = rnd(); tr.push(a.toFixed(2)); const _ = 0, L = live(), tk = L.length ? pick(L).t : pick(tickers), mineT = L.find((r) => r.owner === own.pid);
+      if (a < 0.30) { const ref = pick(shops); if (SH.get(ref)) buyGoods(ref, pick(F), 1 + Math.floor(rnd() * 25)); }
+      else if (a < 0.36) { const ref = pick(shops.filter((x) => SH.get(x) && SH.get(x).owner === own.pid)); if (ref) {
+        const crook = !honest && rnd() < 0.5;
+        const r = await P2("/stocks/list", { ...own, t: pick(tickers), ref, f: pick(IPO.sells), pitches: [pick(["modest", "honest", "hype"]), "honest", pick(["honest", "hype"])],
+          cook: crook ? pick([0, 1, 2]) : 0, friendly: crook || rnd() < 0.2, rumour: crook && rnd() < 0.5, backdate: crook && rnd() < 0.5, consultant: !honest && rnd() < 0.5 });
+        if (r.ok) listedEver++; } }
+      else if (a < 0.50) { const X = pick(F), side = rnd() < 0.55 ? "buy" : "sell", n = 1 + Math.floor(rnd() * 200);
+        const r = await P2("/stocks/order", { ...X, t: tk, side, n }); if (r.ok) { if (side === "buy") { inR += r.paid; wal(X, -r.paid); } else { outR += r.paid; wal(X, r.paid); } } }
+      else if (a < 0.54) { if (mineT) { const r = await P2("/stocks/order", { ...own, t: mineT.t, side: "sell", n: 1 + Math.floor(rnd() * 150) }); if (r.ok) { outR += r.paid; wal(own, r.paid); } } }
+      else if (a < 0.64) { if (mineT) { const kinds = honest ? ["branch", "cut", "dividend"] : ["branch", "cut", "dividend", "pump", "hide"];
+        const m = pick(kinds); if (m === "dividend") TL.set(own.pid, (TL.get(own.pid) || 0));
+        const r = await P2("/stocks/move", { ...own, t: mineT.t, m, coins: 10 + Math.floor(rnd() * 300) }); if (r.ok && r.case) {} } }
+      else if (a < 0.68) { await P2("/stocks/report", { ...pick(F), t: tk }); }
+      else if (a < 0.78) { const X = pick([own, ...F]), r = await P2("/stocks/collect", { ...X }); if (r.ok) { outR += r.coins; wal(X, r.coins); } }
+      else if (a < 0.80) { if (mineT) await P2("/stocks/delist", { ...own, t: mineT.t, pay: true }); }
+      else if (a < 0.82 && !honest) {             // delete the account + reclaim every one of her lots with a new one
+        const mine0 = shops.filter((x) => SH.get(x) && SH.get(x).owner === own.pid);
+        Sx.releaseAll(own.pid); for (const x of mine0) SH.delete(x);
+        WAL.set("gone", (WAL.get("gone") || 0) + (WAL.get(own.pid) || 0) + (TL.get(own.pid) || 0)); WAL.delete(own.pid); TL.delete(own.pid);
+        own = await account("po" + seed + "x" + steps); for (const x of mine0) SH.set(x, { owner: own.pid, thumbs: 0, seized: 0, since: t, name: "" }); }
+      else if (a < 0.85) { if (rnd() < 0.6 && shops.length < 8) claim(own); else if (!honest) { const x = pick(shops); if (SH.get(x) && SH.get(x).owner === own.pid) SH.delete(x); } else { const x = pick(shops); if (SH.get(x) && !live().some((r) => r.ref === x)) SH.delete(x); } }
+      else { t += Math.floor(rnd() * 3 * DAY) + 3600000; if (rnd() < 0.3) for (const r of live()) Sx.settle(r.t); }
+      if (steps % 5 === 0) for (const ref of refs) { const K = Sx._lot(ref); if (K.tOut > K.tIn + Sx.alpha * (K.m + K.tM) + 1) bad = bad || `lot ${ref} OUT ${K.tOut} > IN ${Math.round(K.tIn)} + α·${Math.round(K.m + K.tM)} after [${tr}] ${JSON.stringify(K)}`; }
+      if (honest && !bad) { const c = qq("SELECT 1 FROM stock_case").length, ban = Sx._kv("ban:" + own.pid); if (c || ban > t) bad = `honest owner: ${c} case(s), ban ${ban > t}`; }
+    }
+    for (const X of [own, ...F]) { const r = await P2("/stocks/collect", { ...X }); if (r.ok) { outR += r.coins; wal(X, r.coins); } }
+    let roomLeft = 0, mAll = 0;
+    for (const ref of refs) { const K = Sx._lot(ref); roomLeft += Math.max(0, K.tIn + Sx.alpha * (K.m + K.tM) - K.tOut); mAll += K.m + K.tM; if (K.tOut > K.tIn + Sx.alpha * (K.m + K.tM) + 1) bad = bad || "end: lot " + ref; }
+    const coins = [...WAL.values()].reduce((x, y) => x + y, 0) + [...TL.values()].reduce((x, y) => x + y, 0);
+    if (outR > inR + Sx.alpha * mAll + 1) bad = bad || `ring OUT ${outR} > IN ${inR} + α·${Math.round(mAll)}`;
+    if (coins + roomLeft > 0) bad = bad || `ring coins ${coins} + room left ${Math.round(roomLeft)} > 0`;
+    return { bad, steps, listedEver, coins, outR, inR, cases: qq("SELECT 1 FROM stock_case").length };
+  }
+  let worst = "", n = 0, listed = 0, cases = 0, coins = [];
+  for (let s = 1; s <= PROP; s++) { const r = await propRun(s, false); n++; listed += r.listedEver; cases += r.cases; coins.push(r.coins); if (r.bad && !worst) worst = `seed ${s}: ${r.bad}`; }
+  check(`PROPERTY (a ring of 3, every action, a year, ${n} seeds, ${listed} listings, ${cases} cases): OUT ≤ IN + α·margin on every lot at every step; the ring's coins + all room left ≤ 0 (best ring ${Math.max(...coins)})`, !worst, worst);
+  let worstH = "", hl = 0;
+  for (let s = 1; s <= PROP; s++) { const r = await propRun(500 + s, true); hl += r.listedEver; if (r.bad && !worstH) worstH = `seed ${500 + s}: ${r.bad}`; }
+  check(`PROPERTY (an owner who makes only honest moves, friends trading her swings + reporting, ${PROP} seeds, ${hl} listings): never a case, never a ban`, !worstH, worstH); }
 S.releaseAll(H.pid); S.releaseAll(O.pid);
-check("an account deleted: its listings, holdings, dues, cases, bans are gone", !q("SELECT * FROM stock_list WHERE owner = ?", H.pid).length && !q("SELECT * FROM stock_hold WHERE pid = ?", O.pid).length && !q("SELECT * FROM stock_due WHERE pid = ?", O.pid).length);
+check("an account deleted: its listings (kept as the place's history, no player id), holdings, dues, cases, bans are gone", !q("SELECT * FROM stock_list WHERE owner = ?", H.pid).length && !q("SELECT * FROM stock_case WHERE owner = ?", H.pid).length && !q("SELECT * FROM stock_cust WHERE pid = ?", H.pid).length && !q("SELECT * FROM stock_kv WHERE k = ?", "ban:" + H.pid).length && !q("SELECT * FROM stock_hold WHERE pid = ?", O.pid).length && !q("SELECT * FROM stock_due WHERE pid = ?", O.pid).length);
 console.log(fails ? `✗ ${fails} failed` : "✓ all passed");
 process.exit(fails ? 1 : 0);

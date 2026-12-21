@@ -304,4 +304,55 @@ session_01U7J5HfqDaioKm2Z3UEgnJ2. Line refs below (S:…) are to `server/stocks.
 - Then: the property test (3 colluding accounts, random actions, a simulated year) in `scripts/tests3d/iporules.js` or a
   new `server/test-stocks-prop.mjs`; report "READY TO DEPLOY: <head>" with the test names.
 
-**handed over** — ci/ipo, 2026-12-21.
+**handed over** — ci/ipo, 2026-12-21. (→ §14: done, round 3.)
+
+
+## 14. ROUND 3 (ci/ipo, 2026-12-21) — unmintable by construction: THE FUNDS' THIN BID
+
+**The invariant** (`server/stocks.mjs` › THE LEDGER; `data.js › IPO.ledger.alpha` = ⅓). One `stock_lot` row a shop's PLACE (its
+lot id; JSON of numbers only — no player id), surviving delisting and account deletion. Coins IN for that lot, in three buckets:
+`h` share buys (+ a case's clawbacks of her dues / till) — pays holders' PRINCIPAL only (cost + losses taken); `d` the real
+holders' part of each dividend cut / extra dividend — pays dividends only; `a` the funds' part of the cut, the rest of her
+extra dividends, her money for going private. THE ROOM = `a` IN + α × the lot's clean margin this ERA (per 28-day stretch, the
+auditor's rules: related parties + any one buyer over a fifth out; a stretch already counted while open never shrinks). ONE
+gate `pay(K, want, kind)` for every coin the market credits: principal ← h then the room; dividends ← d then the room;
+everything else (the bell, the escrow weeks, her stake's sale, a holder's GAIN, going private's premium) ← the room only. So
+OUT ≤ IN + α·margin whatever the price formula does. No room → the world says so: a sell fills partly or not at all
+(`why: "thin"` — "No buyers at this price today — the funds' bid is thin"); the bell pays what there is, `L.later` waits
+for the next results weeks. A new ERA (the shop's `since` moves: it changed hands / was given up and claimed again) keeps the
+place's debt, never its unused room. Debts cut from sales are a SINK (never room).
+
+**α = ⅓ and why.** (1) It is what an honest owner takes out anyway: the sim's "sells her whole stake at the lock-up's end"
+= 31–32 % of the shop's year, so α never pinches an honest listing that has a few months of books (a young one's bell waits).
+(2) A ring buying its own goods: per sale it loses `price − ⌊0.85·price⌋ + cost` and adds at most `⌊0.85·price⌋ + tip − cost` of
+margin; the worst case in the band (a balloon, cost 6, at 10 with the 10-coin tip) is 12 margin for 8 lost → ≤ 1.5 margin a
+coin lost → the room it buys ≤ α × 1.5 = 0.5 of what it spent. It always loses; the property test checks the strong form
+(the ring's coins + EVERY coin of room left on the relay ≤ 0).
+
+**The round-2 list, each a test in `server/test-stocks.mjs` that FAILED on 6818965 and passes now:**
+- `N1 an honest owner is never framed` — `rules.js › crooked(L)`: a case needs cook / rumour / backdate / consultant / pump /
+  hide / wash on HER tape; otherwise `caught()` is "a look that finds nothing" (heat → 0). `cutRepeat` heat is 0; a cut never looks.
+- `N2 one share is paid once` — the holding is updated BEFORE the Commission looks; a swing's gain is HELD on the relay three
+  days (`stock_hold.cg/gat`), so a case takes it back (the should-fix "clawback reaches dues only" is gone with it).
+- `N3 …` (three checks) — per-kind move counts (`L.mk`, `rules.js › noteMove`), no 40-move list to push out; `hide` is heat +3
+  and looks; an extra dividend under 0.2 % of the company's value moves nothing (`IPO.divSensible`), bigger ones scale.
+- `N4 [list → collect → delete → …] ×3` — the lot remembers bells / ban / debt (`releaseAll` carries them to the place,
+  then deletes hers; listings + cases keep no owner id; her customer rows get a random tag so the one-buyer rule still holds).
+- `N5 bought books …` — falls out of the ledger (the friend's gain ≤ α·margin; the pump loses ~24k beyond the honest room).
+- `branch: …` — a branch = another of her shops ≥ 28 days old that sold in its last 28 days (`shopRefsOf` link), `bx`
+  recomputed each results week (never a ratchet).
+- `should-fix: POST /stocks/mine reads only … throttled` (0 writes; `pending()` shows what collect would bring) ·
+  `should-fix: after ten reporters …` (an eleventh adds no heat, no look).
+- Delisting / restitution are LAZY: no per-holder loop anywhere; each holder's claim (`cp` principal, `cg` gain) is made and
+  paid through the gate when she collects. Going private short of money → `why: "short"` (no debt, no ban).
+- `PROPERTY (a ring of 3 …)` + `PROPERTY (an owner who makes only honest moves …)`: random sequences (list with every option,
+  buy / sell, every move, reports, collect, private, delete-and-reclaim, extra shops claimed / released, buying the shop's goods
+  with tips) for a simulated year; `PROP_SEEDS` (default 30; 200 run clean: 1,511 listings, 1,364 cases, best ring −589;
+  honest: 1,042 listings, 0 cases, 0 bans).
+
+**Tuning:** dividends 6 → 7.5 % of the float's share of margin (`IPO.payout`) — at N = 200 the average shop's patient holders
+were +5.5 %/yr (the N = 24 "19 %" was noise); now see the sim lines in the READY message. Client: `kNo.thin`, `kNo.short`,
+the bell's "later" in `kRang`, a partial sale / held gain said in 📱 (`index.js`). Local relay: `releaseAll` now wired.
+
+**Not done / for the third attack:** the deploy (the coordinator). Free plan: per sale ≤ 1 extra read (the lot) + a write only
+when a 28-day stretch closes; per request ≤ a handful of lots; no scans beyond one listing's holders for a case's letter numbers.
