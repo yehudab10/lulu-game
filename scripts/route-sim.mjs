@@ -123,6 +123,7 @@ function bestOf(N, o, prices) {
 const OPS = {
     decent: { o: { kind: "dented", car: "pink", price: 4 }, R: 1, who: "decent: dented machines, price 4, a round a game day, her pink car (8 cases)" },
     excellent: { o: { kind: "fresh", buyout: true, car: TRUNK.truck, price: 7 }, R: 1.5, who: "excellent: new machines, Shloimy bought out, price 7, a round every 1.5 game days, the Kugeltruck (20 cases)" },
+    excellentCar: { o: { kind: "fresh", buyout: true, car: "pink", price: 7 }, R: 1.5, who: "excellent in her ordinary car (8 cases)" },
     excellentWagon: { o: { kind: "fresh", buyout: true, car: TRUNK.wagon, price: 7 }, R: 1.5, who: "excellent in the Ocean Blue wagon (12 cases)" },
 };
 const PLACED = {};
@@ -205,6 +206,7 @@ export function simAll() {
     const best = N => rows.filter(r => r.N === N && fits(r)).sort((a, b) => b.net - a.net)[0];
     const neglect = [1, 3, 10].map(N => run(N, DAYS, { neglect: true }));
     const tables = { decent: table("decent"), excellent: table("excellent") };
+    const carVsTruck = table("excellentCar");
     const helped = { decent: [], excellent: [] };
     for (const k of Object.keys(helped)) for (let n = 1; n <= 12; n++) helped[k].push(helperAvg(n, k));
     const alone = { decent: helperAvg(5, "decent", { every: Infinity, days: 30, weekly: true }), excellent: helperAvg(12, "excellent", { every: Infinity, days: 30, weekly: true }) };
@@ -217,7 +219,7 @@ export function simAll() {
         excellentWagon: Object.assign(opRun(5, "excellentWagon"), { who: OPS.excellentWagon.who + " — 5 machines" }),
     };
     const carts = { lazy: cart("midwood", 0.55, 1), decent: cart("midwood", 0.78), excellent: cart("manhattan", 0.93) };
-    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, ops, tables, helped, alone, cartHelped, bench: BENCH, carts,
+    return { rows, best: { 1: best(1), 3: best(3), 10: best(10) }, neglect, ops, tables, carVsTruck, helped, alone, cartHelped, bench: BENCH, carts,
         all: { perHour: ops.excellent.perHour + carts.excellent.perHour, minPerHour: Math.round(ops.excellent.workMin / (ops.excellent.days * 0.5) + carts.excellent.minPerHour) } };
 }
 
@@ -236,6 +238,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         let prev = 0, pstep = 0;
         R.tables[k].forEach((r, i) => { const st = r.perHour - prev; console.log(`${String(r.N).padStart(3)}  ${String(r.perHour).padStart(8)}  ${String(r.perDay).padStart(9)}  ${String(st).padStart(4)}  ${i > 1 ? String(Math.round(100 * st / pstep)).padStart(4) + "%" : "     "}  ${String(r.minPerHour).padStart(5)}  ${String(r.price).padStart(5)}  ${String(r.R).padStart(5)}  ${String(r.capital).padStart(7)}  ${r.spots[r.spots.length - 1]}`); prev = r.perHour; pstep = st; });
     }
+    console.log("— the excellent route in her ordinary car (8 cases) vs the Kugeltruck (20): /played h, her min/h —");
+    console.log("  " + R.carVsTruck.map((r, i) => `${r.N}: ${r.perHour} (${r.minPerHour}) | ${R.tables.excellent[i].perHour} (${R.tables.excellent[i].minPerHour})`).join(" · "));
     for (const k of Object.keys(R.helped)) {
         console.log(`— ${k} WITH A HELPER (he does a round every game day; she turns up every ${SIM.helperEvery} game days) —`);
         console.log("  n  /played h  /game day  step  her min/h  wage/day  skimmed  caught  (without him: /played h, min/h)");

@@ -70,6 +70,10 @@ machine where the sim says it adds the most, 60 game days × 4 seeded runs (`SIM
 - every total higher (per played hour AND per game day); steps keep 92–96 % of the last on average, lowest 70 % (the 6th
   excellent machine: the hospitals are used up). Test `route` asserts total(n+1) > total(n), each step ≥ 65 % of the last and
   ≥ 85 % on average (helper: ≥ 60 %), and a per-machine average that only falls slowly.
+- her ordinary car (8 cases) vs the Kugeltruck (20), the excellent route: the SAME coins at every size (the stock is the
+  same); the truck saves her time — 26 vs 29 min/h at 4 machines, 57 vs 63 at 12 — so within ~36 min of rounds an hour
+  the truck fits one more machine (8 vs 7). What it buys is minutes, which the helper buys more cheaply; a truck that should
+  earn more would need a mechanic (bulk cases at the dock, a cooler) — not built.
 - left ENTIRELY to the helper: the till is empty by week 2 (he leaves town with it or quits unpaid).
 - penthouse (900,000 + the capital paid back): the excellent 5 + the cart herself ≈ 577 played hours (1,626/h for ~38 min);
   the excellent 12 + the cart run by the helper ≈ 656 h (1,456/h for ~7 of her minutes).
