@@ -654,6 +654,8 @@ export function createStocks(q, opts = {}) {
         K._d = true;
       });
       q("UPDATE stock_list SET owner = '' WHERE owner = ?", pid); q("UPDATE stock_case SET owner = '' WHERE owner = ?", pid);
+      // (her queued gains leave the line with her: the owner of that shop stops waiting behind a holder who is gone)
+      for (const h of q("SELECT t, cg FROM stock_hold WHERE pid = ? AND cg > 0", pid)) { const r = row(h.t); if (r) { const K = lot(r.ref, now); K.gq = Math.max(0, (K.gq || 0) - h.cg); K._d = true; } }
       q("DELETE FROM stock_hold WHERE pid = ?", pid); q("DELETE FROM stock_due WHERE pid = ?", pid);
       // every other copy of her id → one random tag (reporters + swing traders inside listings, her customer rows): the counts
       // still work (ten reporters, the one-buyer rule), nobody can tell it was her

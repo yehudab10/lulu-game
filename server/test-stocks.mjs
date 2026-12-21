@@ -437,6 +437,13 @@ async function weeks(ref, owner, n, perDay = 8, m = 18) { for (let d = 0; d < 7 
     .concat(["stock_hold", "stock_due", "stock_cust"].map((tb) => q(`SELECT COUNT(*) AS n FROM ${tb} WHERE pid = ?`, V.pid)[0].n), q("SELECT COUNT(*) AS n FROM stock_kv WHERE k LIKE ?", "%" + V.pid + "%")[0].n);
   const Lv = Ls("SUSHIZ");
   check(`R4-3 a deleted account's id is nowhere on the relay (rows still naming her: ${left.join(" / ")}), the reporters' count is kept (${(q("SELECT reports FROM stock_list WHERE t = 'SUSHIZ'")[0].reports || "").split(",").filter(Boolean).length})`, left.every((n) => n === 0) && (Lv.swing || []).length >= 1 && (q("SELECT reports FROM stock_list WHERE t = 'SUSHIZ'")[0].reports || "").length > 0); }
+// 3b — …and a holder who deletes her account while her gain waits in line takes her place in the line with her
+{ const { F2, ref, t: TQ } = await freshListing("r4q", "SUDSYZ");
+  await post("/stocks/order", { ...F2, t: TQ, side: "buy", n: 400 });
+  setL(TQ, (L) => { L.F = Math.round(L.F * 1.6 * 100) / 100; });
+  const z = await post("/stocks/order", { ...F2, t: TQ, side: "sell", n: 400 }), gq0 = lotOf(ref).gq || 0;
+  S.releaseAll(F2.pid);
+  check(`a deleted holder's queued gain leaves the line with her (owed ${z.owed || 0}; the queue ${Math.round(gq0)} → ${Math.round(lotOf(ref).gq || 0)}): the owner is not left waiting behind a ghost`, gq0 > 0 && (lotOf(ref).gq || 0) === 0); }
 // 4 — rings of 2, 5 and 8 buyers through the REAL shops.mjs sale path (stock at the depot's cost, the top of the band, the 10 tip
 //     at her counter): bought goods counted as WORTHLESS, the ring never comes out ahead — even with every coin of room drawn.
 //     BREAK-EVEN: a ring gains only if a bought good is worth more to it than (paid + tip − her share + her cost − α × the margin)
