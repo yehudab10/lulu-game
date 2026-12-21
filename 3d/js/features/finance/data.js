@@ -455,5 +455,7 @@ export const BOILER = {
     passTook: "He slides it across like a secret. It has a sticker of a fish on it.",
     /** the firm's own pass: Mr. Feivish, to a broker of rank 3 (it still pays — by mail, like a real tag) */
     firmPass: "Mr. Feivish hands you a little white box. \"The firm's Easy-Peasy. For client visits in the city. It still bills — to YOU. By mail. That's a perk.\"",
+    noLicence: "A licence? No? Then you're a person with a phone, and a person with a phone is a crank call. Get licensed at the investment desk — Nickel & Dime, next door. Then come back and DIAL.",
+    roomAsk: "Mr. Shtick looks up from his glass office. \"A licensed broker! Grab a phone. The script's on the wall. The bell's by the door. The coffee is a lie.\"",
     sheetHead: "CALL SHEET",
 };

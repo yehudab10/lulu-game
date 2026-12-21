@@ -112,11 +112,11 @@ async function body(t) {
   let caught = false;
   for (let d = 1; d <= 60 && !caught; d++) {
     CLOCK.off += DAY; await api("/shops/_clock", { offset: CLOCK.off });
-    const m = await api(`/stocks/mine?pid=${me.pid}`);
+    const m = await api("/stocks/mine", me);
     caught = !!(m.j && m.j.cases && m.j.cases.length);
   }
   t.check("THE KNOCK: the Commission catches the cooked listing", caught);
-  const hm = await api(`/stocks/mine?pid=${Hd.pid}`);
+  const hm = await api("/stocks/mine", Hd);
   t.check(`the real holder is made whole FIRST (paid ${hb.j && hb.j.paid}, due ${hm.j && hm.j.due})`, hb.j && hm.j && hm.j.due >= hb.j.paid);
   await g(`(ctx.ipo.debug.N.NV.mineAt = -1e9, ctx.ipo.poll(true))`);
   const L = await g(`ctx.ipo.debug.DBG.letters.map(x => x.key + ": " + x.msg.slice(0, 60))`);

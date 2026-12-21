@@ -24,7 +24,7 @@
 import * as A from "../3d/js/features/accounts/rules.js";
 import * as R from "../3d/js/features/stocks/rules.js";
 import * as P from "../3d/js/features/ipo/rules.js";
-import { IPO } from "../3d/js/features/ipo/data.js";
+import { IPO, TICKERS } from "../3d/js/features/ipo/data.js";
 import { LIST } from "../3d/js/features/stocks/data.js";
 import { GOODS as SHOP_GOODS } from "./shops.mjs";
 
@@ -39,7 +39,8 @@ export const CONFIG = {
 };
 const PID_RE = /^[A-Z2-7]{16}$/, SEC_RE = /^[A-Za-z0-9_-]{32}$/, TICK_RE = /^[A-Z]{6}$/, RID_RE = /^[A-Za-z0-9]{4,24}$/;
 const KINDS = new Set(["shop"]);
-const WRITES = new Set(["/stocks/audit", "/stocks/collect", "/stocks/list", "/stocks/report", "/stocks/delist", "/stocks/order", "/stocks/move"]);          // (a farm / her company when they have books on the relay — the plan §1)
+const WRITES = new Set(["/stocks/audit", "/stocks/collect", "/stocks/list", "/stocks/report", "/stocks/delist", "/stocks/order", "/stocks/move", "/stocks/mine"]);
+const WORDS = new Set(Object.values(TICKERS).flat());     // tickers ONLY from the fixed word list — no free text from players          // (a farm / her company when they have books on the relay — the plan §1)
 const DAY = P.DAY;
 async function sha(s) {
   const b = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
@@ -59,7 +60,7 @@ export function createStocks(q, opts = {}) {
     q("CREATE TABLE IF NOT EXISTS stock_list (t TEXT PRIMARY KEY, owner TEXT, kind TEXT, ref TEXT, at INTEGER, reports TEXT DEFAULT '')");
     q("CREATE INDEX IF NOT EXISTS stock_list_owner ON stock_list (owner)");
     q("CREATE TABLE IF NOT EXISTS stock_hold (pid TEXT, t TEXT, n INTEGER, cost INTEGER, PRIMARY KEY (pid, t))");
-    for (const sql of ["ALTER TABLE stock_list ADD COLUMN s TEXT DEFAULT ''", "ALTER TABLE stock_hold ADD COLUMN lost INTEGER DEFAULT 0", "ALTER TABLE stock_hold ADD COLUMN acc REAL DEFAULT 0"]) { try { q(sql); } catch (e) { /* (already there) */ } }
+    for (const sql of ["ALTER TABLE stock_list ADD COLUMN s TEXT DEFAULT ''", "ALTER TABLE stock_hold ADD COLUMN lost INTEGER DEFAULT 0", "ALTER TABLE stock_hold ADD COLUMN acc REAL DEFAULT 0", "ALTER TABLE stock_hold ADD COLUMN dps REAL DEFAULT 0"]) { try { q(sql); } catch (e) { /* (already there) */ } }
     q("CREATE TABLE IF NOT EXISTS stock_books (ref TEXT, day INTEGER, m INTEGER, rp INTEGER, n INTEGER, PRIMARY KEY (ref, day))");
     q("CREATE TABLE IF NOT EXISTS stock_cust (ref TEXT, pid TEXT, day INTEGER, m INTEGER, PRIMARY KEY (ref, pid, day))");
     q("CREATE TABLE IF NOT EXISTS stock_due (pid TEXT PRIMARY KEY, coins INTEGER)");
@@ -93,6 +94,24 @@ export function createStocks(q, opts = {}) {
   const save = (t, L) => q("UPDATE stock_list SET s = ? WHERE t = ?", JSON.stringify(L), t);
   const holders = (t) => q("SELECT pid, n, cost, lost FROM stock_hold WHERE t = ?", t);
   const realHeld = (t) => ((q("SELECT SUM(n) AS n FROM stock_hold WHERE t = ?", t)[0]) || {}).n || 0;
+  /** Lazy dividends: the listing keeps ONE running "coins per share" (L.dps); a holder is settled when she is touched (an
+   *  order, mine, collect, a delisting, a case) — no write per holder per sale (the Free plan). */
+  function accrue(t, L, h) {
+    if (!h || !L) return;
+    const owed = (Number(h.acc) || 0) + Math.max(0, (L.dps || 0) - (Number(h.dps) || 0)) * (h.n || 0), c = Math.floor(owed);
+    q("UPDATE stock_hold SET acc = ?, dps = ? WHERE pid = ? AND t = ?", owed - c, L.dps || 0, h.pid, t);
+    if (c > 0) due(h.pid, c);
+  }
+  function accrueAll(t, L) { for (const h of q("SELECT pid, n, acc, dps FROM stock_hold WHERE t = ?", t)) accrue(t, L, h); }
+  function accruePid(pid) {
+    for (const h of q("SELECT pid, t, n, acc, dps FROM stock_hold WHERE pid = ? AND n > 0", pid)) { const r = row(h.t), L = r && st(r); if (L) accrue(h.t, L, h); }
+  }
+  /** The Commission LOOKS NOW (a crooked move, a report, a swing): seeded by ticker + what + how many — the same answer each time. */
+  function lookNow(r, L, now, what) {
+    L.looks = (L.looks || 0) + 1;
+    if (L.heat > 0.05 && R.h01("fcnow:" + r.t + ":" + what + ":" + L.looks) < P.lookOdds(L.heat)) { caught(r, L, now); return true; }
+    return false;
+  }
   /** The auditor's figures for a shop's 28 days ending at T (the relay's own books). */
   function books(ref, T) {
     const d1 = P.dayOf(T), d0 = d1 - IPO.window;
@@ -104,8 +123,16 @@ export function createStocks(q, opts = {}) {
    *  the shop gone → delisted. Returns L (saved) or null. */
   function settle(r, now) {
     const L = st(r);
-    if (!L || L.state === "delisted") return L;
+    if (!L) return L;
     L.t = r.t;
+    if (L.state === "delisted") {                 // (the Commission keeps reading a delisted tape for 90 days: a case can still open)
+      const today = P.dayOf(now);
+      if (!L.cases && L.heat > 0.05 && now - (L.out || now) < 90 * DAY && (L.hday || 0) < today) {
+        for (let d = (L.hday || today - 1) + 1; d <= today; d++) { L.heat = P.fadeHeat(L.heat, 1); if (L.heat > 0.05 && P.looks(r.t, d, L.heat)) { caught(r, L, now); return L; } }
+        L.hday = today; save(r.t, L);
+      }
+      return L;
+    }
     let dirty = false;
     // the shop gone / seized / changed hands → delisted, every real holder bought out at the last price
     const b = biz(r);
@@ -141,9 +168,12 @@ export function createStocks(q, opts = {}) {
   }
   /** Delisted: the house buys every real holder out at the bid of the last price (stage 1's fee) — into their dues. */
   function delist(r, L, T, why) {
-    const p = P.quote(L, T);
-    for (const h of holders(r.t)) if (h.n > 0) { const g = R.sellGot(p, h.n); due(h.pid, g.paid); }
-    q("DELETE FROM stock_hold WHERE t = ?", r.t);
+    const p = P.exitPrice(L, T);
+    accrueAll(r.t, L);
+    for (const h of holders(r.t)) if (h.n > 0) {
+      const g = R.sellGot(p, h.n); due(h.pid, g.paid);
+      q("UPDATE stock_hold SET n = 0, cost = 0, lost = ? WHERE pid = ? AND t = ?", (h.lost || 0) + Math.max(0, (h.cost || 0) - g.paid), h.pid, r.t);
+    }
     const left = (L.streams || []).reduce((a, sm) => a + sm.left, 0);
     if (left > 0 && (why === "gone" || why === "seized")) {      // she closed the doors while the funds were still paying: a breach
       const debt = Math.max(0, Math.floor((L.got || 0) - (L.back || 0)));   // (all the funds paid her − what her dividends paid them back)
@@ -158,15 +188,18 @@ export function createStocks(q, opts = {}) {
     const before = P.quote(L, T);
     L.F = Math.round(L.mult * (L.Mreal != null ? L.Mreal : L.Mlast / (IPO.cook[L.cook] || 1)) / IPO.shares * (L.bx || 1) * 100) / 100;
     L.pi = Math.min(L.pi, 1); L.fades = []; L.cook = 0; L.hidden = 0;
-    const after = P.quote(L, T);
+    const after = P.exitPrice(L, T);
     // the clawback pool: the escrow not yet released + what the relay still owes her + her shop's till + her stake (sold to the house at the truth)
     const escLeft = Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)); L.streams = [];
     const dueTaken = dueOf(r.owner); if (dueTaken) q("UPDATE stock_due SET coins = 0 WHERE pid = ?", r.owner);
     const tillTaken = opts.tillTake ? Math.max(0, Math.floor(Number(opts.tillTake(r.owner, 1e9)) || 0)) : 0;
-    const stake = Math.floor(L.own * R.bidOf(after));
-    const pool = Math.max(0, escLeft) + dueTaken + tillTaken + stake;
+    const stake = L.state === "delisted" ? 0 : Math.floor(L.own * R.bidOf(after));
+    let swung = 0;                                 // (what accounts took from her swings comes back first — from what the relay owes them)
+    for (const w of L.swing || []) { if (w.pid === r.owner) continue; const d = Math.min(dueOf(w.pid), Math.floor(w.gain)); if (d > 0) { q("UPDATE stock_due SET coins = coins - ? WHERE pid = ?", d, w.pid); swung += d; } }
+    if (L.state !== "delisted") accrueAll(r.t, L);
+    const pool = Math.max(0, escLeft) + dueTaken + tillTaken + stake + swung;
     const tookHome = Math.max(0, (L.rel || 0) - dueTaken - tillTaken);       // (everything the funds paid her that the relay can't take back here)
-    const H = holders(r.t).filter((h) => h.pid !== r.owner);
+    const H = holders(r.t).filter((h) => h.pid !== r.owner && !(L.swing || []).some((w) => w.pid === h.pid));
     const fundBal = kv("fund");
     const res = P.restitution(H, after, pool, fundBal, L.gross);
     for (const p of res.pay) due(p.pid, p.coins);
@@ -174,11 +207,12 @@ export function createStocks(q, opts = {}) {
     const owe = res.owe + tookHome;
     if (owe > 0) kvSet("owe:" + r.owner, kv("owe:" + r.owner) + owe);
     kvSet("ban:" + r.owner, T + IPO.ban);
-    const kinds = [L.cook0 ? "cook" : "", L.back ? "backdate" : "", L.pumps ? "pump" : "", L.hidden0 || L.hideSeen ? "hide" : "", L.dump ? "dump" : "", L.wash ? "wash" : "", L.rumour ? "rumour" : ""].filter(Boolean);
+    const kinds = [L.cook0 ? "cook" : "", L.bd ? "backdate" : "", (L.swing || []).length ? "swing" : "", L.pumps ? "pump" : "", L.hidden0 || L.hideSeen ? "hide" : "", L.dump ? "dump" : "", L.wash ? "wash" : "", L.rumour ? "rumour" : ""].filter(Boolean);
     q("INSERT INTO stock_case (t, owner, at, s) VALUES (?, ?, ?, ?)", r.t, r.owner, T, JSON.stringify({ kinds, before, after, pool, rest: res.need, fromFund: res.fromFund, fine: res.fine, owe, holders: res.pay.length }));
-    L.own = 0; L.cases = (L.cases || 0) + 1; L.heat = 0; L.caseAt = T;
+    L.own = 0; L.cases = (L.cases || 0) + 1; L.heat = 0; L.caseAt = T; L.swing = [];
+    for (const p of res.pay) q("UPDATE stock_hold SET lost = 0, cost = ? WHERE pid = ? AND t = ?", 0, p.pid, r.t);   // (made whole: nothing left to claim)
     // holders are whole to what they paid; the house buys them out at the truth's bid → every real holder ends at cost
-    delist(r, L, T, "case");
+    if (L.state !== "delisted") delist(r, L, T, "case"); else { L.why = "case"; save(r.t, L); cache = null; }
   }
   /** shops.mjs › onSale: one REAL sale at a shop → the books; a listed shop's float takes its dividend; a debt is cut. → cut */
   function onSale(ref, owner, buyer, share, margin, now) {
@@ -194,12 +228,7 @@ export function createStocks(q, opts = {}) {
     if (r) {
       const L = settle(r, now);
       if (L && L.state !== "delisted") {
-        // (each real holder's part accrues in fractions — 20 shares of a 6-coin margin is 0.12 — whole coins go to her due)
-        for (const h of q("SELECT pid, n, acc FROM stock_hold WHERE t = ? AND n > 0", r.t)) if (h.pid !== owner) {
-          const a = (Number(h.acc) || 0) + m * IPO.payout * h.n / IPO.shares, c = Math.floor(a);
-          q("UPDATE stock_hold SET acc = ? WHERE pid = ? AND t = ?", a - c, h.pid, r.t);
-          if (c > 0) due(h.pid, c);
-        }
+        L.dps = (L.dps || 0) + m * IPO.payout / IPO.shares;       // (each share's dividend — holders are settled lazily, see accrue)
         // the float's dividend: real holders' parts (above) + the funds' part (the house is repaid) — fractions carried, never lost
         const acc = (L.cacc || 0) + m * IPO.payout * (IPO.shares - L.own) / IPO.shares, c = Math.floor(acc);
         const fl = IPO.shares - L.own, house = fl > 0 ? Math.max(0, fl - realHeld(r.t)) / fl : 0;
@@ -219,7 +248,8 @@ export function createStocks(q, opts = {}) {
   function board(now) {
     if (cache && now - cache.at < cfg.boardCacheMs) return cache.list;
     const list = [];
-    for (const r of q("SELECT * FROM stock_list ORDER BY at LIMIT ?", cfg.maxListings)) {
+    for (const r of q("SELECT * FROM stock_list WHERE s NOT LIKE '%\"state\":\"delisted\"%' ORDER BY at DESC")) {
+      if (list.length >= cfg.maxListings) break;
       const L = settle(r, now);
       if (L && L.state !== "delisted") list.push(pub(r, L, now));
     }
@@ -228,15 +258,17 @@ export function createStocks(q, opts = {}) {
   }
 
   async function handle(path, method, body, ip, query = {}) {
-    schema();
     const now = clock(), on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/stocks/config" && !on) return ok({ v: cfg.v, off: 1 });
-    if (!on) return { status: 503, body: { ok: false, why: "off" } };
+    if (!on) return { status: 503, body: { ok: false, why: "off" } };       // (off: not even the tables are made)
+    schema();
     if (method === "GET" && path === "/stocks/config") return ok({ v: cfg.v, cfg: { kinds: [...KINDS], ipo: { shares: IPO.shares, window: IPO.window, minAge: IPO.minAge, sells: IPO.sells, fees: IPO.fees, uw: IPO.uw, bell: IPO.bell, lockup: IPO.lockup, depth: IPO.depth, depthFloat: IPO.depthFloat } } });
     if (method === "GET" && path === "/stocks/board") return ok({ list: board(now) });
-    if (method === "GET" && path === "/stocks/mine") {
-      const me = String(query.pid || "");
-      if (!PID_RE.test(me)) return { status: 400, body: { error: "bad pid" } };
+    if (method === "GET" && path === "/stocks/mine") return { status: 403, body: { error: "POST /stocks/mine with your pid + secret" } };
+    if (method === "POST" && path === "/stocks/mine") {          // her own: holdings, dues, cases, ban, debt — needs her secret
+      const me = await auth(body);
+      if (!me) return { status: 403, body: { error: "who are you" } };
+      accruePid(me);
       const lr = q("SELECT * FROM stock_list WHERE owner = ? ORDER BY at DESC", me)[0] || null;
       const L = lr ? settle(lr, now) : null;
       const cases = q("SELECT t, owner, at, s FROM stock_case WHERE owner = ? ORDER BY at DESC LIMIT 5", me).map((c) => Object.assign({ t: c.t, at: c.at }, st(c)));
@@ -250,6 +282,7 @@ export function createStocks(q, opts = {}) {
     // (a replayed request — the same id — answers the first answer and moves nothing twice)
     const rid = RID_RE.test(String(body.rid || "")) ? pid + ":" + body.rid : "";
     if (rid && rids.has(rid)) return rids.get(rid).res;
+    if (path === "/stocks/mine") return { status: 404, body: {} };
     if (!rate("p:" + pid, cfg.writeGapMs, now) || !rate("i:" + ip, cfg.ipGapMs, now)) return { status: 429, body: { ok: false, why: "rate" } };
     const res = await write(path, body, pid, now);
     if (rid) { rids.set(rid, { at: now, res }); if (rids.size > 3000) for (const [k, v] of rids) if (now - v.at > cfg.ridKeepMs) rids.delete(k); }
@@ -263,15 +296,15 @@ export function createStocks(q, opts = {}) {
       const bk = books(ref, now), age = Math.floor((now - (b.since || now)) / DAY);
       return ok(Object.assign({ ok: true, age, ready: age >= IPO.minAge, mult: P.multOf(age), V: Math.round(P.multOf(age) * bk.M) }, bk));
     }
-    if (path === "/stocks/collect") {             // what the relay owes her → her phone (zeroed here)
+    if (path === "/stocks/collect") {             // what the relay owes her → her phone (zeroed here; a replay finds 0)
+      accruePid(pid);
       const c = dueOf(pid);
       if (c > 0) q("UPDATE stock_due SET coins = 0 WHERE pid = ?", pid);
       return ok({ ok: true, coins: c });
     }
     if (path === "/stocks/list") {                // THE OFFERING (her shop goes public — opt-in, after the road on her phone)
       const t = String(body.t || "").toUpperCase();
-      if (!TICK_RE.test(t) || LIST.some((x) => x.t === t)) return no("ticker");
-      if (A.checkText(t, 6)) return no("text", { w: A.checkText(t, 6) });
+      if (!TICK_RE.test(t) || !WORDS.has(t) || LIST.some((x) => x.t === t)) return no("ticker");
       if (!KINDS.has(String(body.kind || "shop"))) return no("kind");
       const ref = String(body.ref || "").slice(0, 40), b = opts.businessOf ? opts.businessOf("shop", ref) : null;
       if (!b || b.owner !== pid || b.seized) return no("mine");
@@ -279,7 +312,12 @@ export function createStocks(q, opts = {}) {
       if (ban > now && body.consultant !== true) return no("banned", { until: ban });
       if (q("SELECT s FROM stock_list WHERE ref = ?", ref).some((x) => { const L = st(x); return L && L.state !== "delisted"; })) return no("listed");
       const old = row(t);
-      if (old) { const L = st(old); if (!L || L.state !== "delisted" || old.owner !== pid) return no("taken"); q("DELETE FROM stock_list WHERE t = ?", t); }
+      if (old) {                                  // a delisted ticker is free again: its records move to an archive key (cases keep working)
+        const Lo = st(old); if (!Lo || Lo.state !== "delisted") return no("taken");
+        const ak = t + "@" + old.at;
+        q("UPDATE stock_list SET t = ? WHERE t = ?", ak, t); q("UPDATE stock_hold SET t = ? WHERE t = ?", ak, t); q("UPDATE stock_case SET t = ? WHERE t = ?", ak, t);
+      }
+      const relist = q("SELECT 1 FROM stock_list WHERE ref = ? OR owner = ?", ref, pid).length > 0;   // (a shop / an owner listed before: no second bell)
       const age0 = Math.floor((now - (b.since || now)) / DAY), back = age0 < IPO.minAge && body.friendly === true && body.backdate === true;
       if (age0 < IPO.minAge && !back) return no("young", { age: age0, need: IPO.minAge });   // (the auditor SAYS it; the nephew can "backdate")
       const age = back ? IPO.minAge : age0;
@@ -294,10 +332,11 @@ export function createStocks(q, opts = {}) {
       const L = { v: 2, f, own: IPO.shares - Math.round(f * IPO.shares), ipo: o.p, mult: o.mult, d: o.d, cook, cook0: cook, rumour: body.rumour === true ? 1 : 0,
         bar: Math.round(o.Mrep * o.d), Mlast: o.Mrep, Mreal: bk.M, F: Math.round(o.mult * o.Mrep / IPO.shares * 100) / 100, pi: o.d, bx: 1,
         gross: o.gross, esc: o.esc, rel: 0, wk: 0, streams: [], bellPaid: 0, at: now, hday: P.dayOf(now), heat, fraudAt: heat > 0 ? now : 0,
-        pumps: 0, fades: [], sells: [], soldCoins: 0, back: back ? 1 : 0, fa: 0, fat: now, fb: 0, fbt: now, depth: Math.max(IPO.depth, Math.round(IPO.depthFloat * Math.round(f * IPO.shares) * o.p)), state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
+        pumps: 0, fades: [], mv: [], swing: [], sells: [], soldCoins: 0, bd: back ? 1 : 0, back: 0, dps: 0, fa: 0, fat: now, fb: 0, fbt: now, depth: Math.max(IPO.depth, Math.round(IPO.depthFloat * Math.round(f * IPO.shares) * o.p)), state: "listed", branches: opts.shopsOf ? opts.shopsOf(pid) : 1 };
       kvSet("fund", kv("fund") + o.fund);
       const e = P.escrow(o.esc, o.mult, o.d, IPO.cook[cook], bk.M);           // a quarter at the bell, the rest as the shop pays
-      L.streams.push(e.stream); L.bellPaid = e.now; L.rel = e.now; L.got = e.now; L.W = e.W; due(pid, e.now);
+      if (relist) { e.stream.left += e.now; e.stream.per = e.stream.left / e.W; e.now = 0; }      // (a second listing: everything streams)
+      L.streams.push(e.stream); L.bellPaid = e.now; L.rel = e.now; L.got = e.now; L.W = e.W; if (e.now) due(pid, e.now);
       q("INSERT INTO stock_list (t, owner, kind, ref, at, reports, s) VALUES (?, ?, 'shop', ?, ?, '', ?)", t, pid, ref, now, JSON.stringify(L));
       cache = null;
       return ok({ ok: true, t, p: o.p, d: o.d, V: o.V, gross: o.gross, uw: o.uw, fund: o.fund, esc: o.esc, bell: e.now, weeks: e.W, own: L.own, mult: o.mult, M: bk.M, Mrep: o.Mrep });
@@ -306,23 +345,39 @@ export function createStocks(q, opts = {}) {
     if (!r) return no("ticker");
     const L = settle(r, now);
     if (!L) return no("ticker");
-    if (path === "/stocks/report") {               // a rude ticker: 3 different accounts → delisted (holders bought out)
+    if (path === "/stocks/report") {               // "something's fishy" → the Commission's attention (heat + a look now) — never a delisting
       if (r.owner === pid) return no("none");
-      const by = new Set((r.reports || "").split(",").filter(Boolean)); by.add(pid);
+      const by = new Set((r.reports || "").split(",").filter(Boolean));
+      if (by.has(pid)) return ok({ ok: true, again: true });
+      by.add(pid);
       q("UPDATE stock_list SET reports = ? WHERE t = ?", [...by].slice(0, 10).join(","), r.t);
-      if (by.size >= cfg.reportsToReplace && L.state !== "delisted") { delist(r, L, now, "reported"); return ok({ ok: true, removed: true }); }
+      if (L.state !== "delisted" && L.heat > 0.05) { L.heat += IPO.report.heat; lookNow(r, L, now, "report"); if (L.state !== "delisted") save(r.t, L); }
       return ok({ ok: true });
     }
     if (L.state === "delisted") return no("delisted", { why2: L.why });
     if (path === "/stocks/delist") {               // she takes it private: she pays the float's real holders out at the price + 10 %
       if (r.owner !== pid) return no("mine");
-      const p = P.quote(L, now), held = holders(r.t).filter((h) => h.n > 0), cost = Math.ceil((IPO.shares - L.own) * p * 1.1);
-      if (body.pay !== true) return no("confirm", { cost });         // (she pays the whole float — real holders AND the funds)
-      for (const h of held) due(h.pid, Math.ceil(h.n * p * 1.1));
-      L.streams = [];                                                // (the funds are bought out: what they still owed her lapses)
-      q("DELETE FROM stock_hold WHERE t = ?", r.t);
+      // the buy-back is settled ONLY from money the relay holds for her (the escrow still owed, her dues, her shop's till) —
+      // never from what her phone claims. Real holders get the house's buy-out at the bid (like any delisting) + the 10 %
+      // premium from her money, then the funds' part; what she can't cover is her debt + a year's ban.
+      const p = P.exitPrice(L, now), held = holders(r.t).filter((h) => h.n > 0), cost = Math.ceil((IPO.shares - L.own) * p * 1.1);
+      const escLeft = Math.floor((L.streams || []).reduce((a, sm) => a + sm.left, 0)), dueH = dueOf(pid);
+      if (body.pay !== true) return no("confirm", { cost, have: escLeft + dueH });
+      let pool = escLeft + dueH; if (dueH) q("UPDATE stock_due SET coins = 0 WHERE pid = ?", pid);
+      if (pool < cost && opts.tillTake) pool += Math.max(0, Math.floor(Number(opts.tillTake(pid, cost - pool)) || 0));
+      L.streams = [];
+      accrueAll(r.t, L);
+      let paid = 0;
+      for (const h of held) {
+        const g = R.sellGot(p, h.n), prem = Math.min(Math.max(0, pool - paid), Math.ceil(h.n * p * 0.1));
+        due(h.pid, g.paid + prem); paid += prem;
+        q("UPDATE stock_hold SET n = 0, cost = 0, lost = ? WHERE pid = ? AND t = ?", (h.lost || 0) + Math.max(0, (h.cost || 0) - g.paid - prem), h.pid, r.t);
+      }
+      const short = Math.max(0, cost - pool);
+      if (short > 0) { kvSet("owe:" + pid, kv("owe:" + pid) + short); kvSet("ban:" + pid, now + IPO.ban); }
+      if (pool > cost) due(pid, pool - cost);
       L.state = "delisted"; L.why = "private"; L.out = now; L.last = p; save(r.t, L); cache = null;
-      return ok({ ok: true, cost, price: p });
+      return ok({ ok: true, cost, price: p, from: Math.min(pool, cost), owe: short });
     }
     if (path === "/stocks/order") {               // against the float (the house) — stage 1's fee + spread + depth, the SHARED flow
       if (L.state === "halted") return no("halted");
@@ -334,7 +389,12 @@ export function createStocks(q, opts = {}) {
       const h = q("SELECT n, cost, lost FROM stock_hold WHERE pid = ? AND t = ?", pid, r.t)[0] || { n: 0, cost: 0, lost: 0 };
       if (side === "sell" && (mineL ? L.own : h.n) < n) return no("shares");
       if (side === "buy" && IPO.shares - L.own - realHeld(r.t) < n) return no("float", { left: IPO.shares - L.own - realHeld(r.t) });
+      if (!mineL) accrue(r.t, L, Object.assign({ pid }, h, q("SELECT acc, dps FROM stock_hold WHERE pid = ? AND t = ?", pid, r.t)[0] || {}));
       const c = P.fillOrder(L, now, side, n);
+      if (side === "sell") {                     // (a last-resort arithmetic guard — never a design limit)
+        const cap = Math.floor(n * L.ipo * IPO.payoutGuard);
+        if (c.paid > cap) { c.paid = cap; c.guard = 1; }
+      }
       { const f = P.flowAt(L, now); if (side === "buy") { L.fa = c.x; L.fat = now; } else { L.fb = c.x; L.fbt = now; } void f; }   // (c.x = that side's pressure after this order)
       if (!mineL && L.fades.some((e) => e.pump && now - e.at < IPO.pump.days * DAY) && q("SELECT 1 FROM stock_cust WHERE ref = ? AND pid = ?", r.ref, pid).length) {
         L.heat += IPO.heat.wash; L.wash = 1;                         // (a customer of hers trading during her rumour — the related-party check)
@@ -344,9 +404,18 @@ export function createStocks(q, opts = {}) {
         L.own -= n; L.sells.push({ at: now, n }); L.sells = L.sells.slice(-20);
         const e = P.escrow(c.paid, L.mult, 1, 1, L.Mreal || 1); L.streams.push(e.stream); now$ = e.now; L.rel = (L.rel || 0) + e.now; L.got = (L.got || 0) + e.now;
       }
-      else if (side === "buy") q("INSERT INTO stock_hold (pid, t, n, cost, lost) VALUES (?, ?, ?, ?, 0) ON CONFLICT (pid, t) DO UPDATE SET n = excluded.n, cost = excluded.cost", pid, r.t, h.n + n, h.cost + c.paid);
+      else if (side === "buy") q("INSERT INTO stock_hold (pid, t, n, cost, lost, acc, dps) VALUES (?, ?, ?, ?, 0, 0, ?) ON CONFLICT (pid, t) DO UPDATE SET n = excluded.n, cost = excluded.cost, dps = excluded.dps", pid, r.t, h.n + n, h.cost + c.paid, L.dps || 0);   // (a new share earns from NOW, never the dividends before it)
       else {
         const part = Math.round(h.cost * n / h.n), lost = Math.max(0, part - c.paid);
+        // THE TAPE: a sale that profits from HER move (within 3 days) — the Commission reads it now
+        if (c.paid > part * (1 + IPO.swing.gain) && (L.mv || []).some((e) => now - e.at < IPO.swing.days * DAY)) {
+          const gain = c.paid - part;
+          L.swing = (L.swing || []).concat([{ pid, gain, at: now }]).slice(-20);
+          L.heat += IPO.swing.heat + IPO.swing.perGain * gain / Math.max(1, part);
+          L.fraudAt = L.fraudAt || now;
+          save(r.t, L);
+          if (lookNow(r, L, now, "swing")) return ok({ ok: true, side, n, price: c.avg, paid: c.paid, fee: c.fee, deep: c.deep, case: 1 });
+        }
         q("UPDATE stock_hold SET n = ?, cost = ?, lost = ? WHERE pid = ? AND t = ?", h.n - n, h.cost - part, (h.lost || 0) + lost, pid, r.t);
       }
       save(r.t, L); cache = null;
@@ -362,7 +431,9 @@ export function createStocks(q, opts = {}) {
       } else if (m === "cut") {                   // a price cut: her shelf sits low in the band
         const ratio = opts.shelfOf ? Number(opts.shelfOf(r.ref)) || 0 : 0;
         if (!(ratio > 0 && ratio <= 1.4)) return no("shelf", { ratio });
-        L.fades.push({ at: now, pct: IPO.cut, days: 3 });
+        const b = P.believed(L, "cut", now);
+        if (b < 1) { L.heat += IPO.heat.cutRepeat / b; L.fraudAt = L.fraudAt || now; }   // (the same "news" again and again is manipulation)
+        L.fades.push({ at: now, pct: IPO.cut * b, days: 3 });
       } else if (m === "dividend") {              // an extra dividend from her till (checked on the relay)
         const want = Math.floor(Number(body.coins) || 0);
         if (want < IPO.divMove.min) return no("coins");
@@ -370,13 +441,15 @@ export function createStocks(q, opts = {}) {
         if (got < want) { if (got > 0) due(pid, got); return no("till", { till: got }); }
         for (const h of holders(r.t)) if (h.n > 0) due(h.pid, Math.floor(got * h.n / IPO.shares));   // (real holders; the funds' part + her own → nobody / herself)
         due(pid, Math.floor(got * L.own / IPO.shares));
-        L.fades.push({ at: now, pct: IPO.divMove.pct, days: IPO.divMove.days });
+        L.fades.push({ at: now, pct: IPO.divMove.pct * P.believed(L, "dividend", now), days: IPO.divMove.days });
       } else if (m === "pump") {                  // ILLEGAL: a rumour through the Shmooze / KVETCH
         L.pumps = (L.pumps || 0) + 1; L.heat += IPO.heat.pump * L.pumps; L.fraudAt = L.fraudAt || now;
-        L.fades.push({ at: now, pct: IPO.pump.pct, days: IPO.pump.days, pump: 1 });
+        L.fades.push({ at: now, pct: IPO.pump.pct * P.believed(L, "pump", now), days: IPO.pump.days, pump: 1 });
       } else if (m === "hide") {                  // ILLEGAL: the next bad week is reported as last week's
         L.hideNext = 1; L.hideSeen = 1;
       } else return no("move");
+      L.mv = (L.mv || []).filter((e) => now - e.at < IPO.believeDays * DAY).concat([{ k: m, at: now }]).slice(-40);
+      if (m === "pump" || m === "hide" || (m === "cut" && L.heat > 0.05)) { if (lookNow(r, L, now, m)) return ok({ ok: true, m, case: 1 }); }
       save(r.t, L); cache = null;
       return ok({ ok: true, m, price: P.quote(L, now) });
     }
@@ -384,12 +457,15 @@ export function createStocks(q, opts = {}) {
   }
   /** An account was deleted: its listings delisted (holders bought out), its holdings + dues + her books' customer rows gone. */
   function releaseAll(pid) {
+    try {
+    if (!ready) { const has = q("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_list'"); if (!has.length) return; }   // (never made: nothing to clean)
     schema();
     const now = clock();
     for (const r of q("SELECT * FROM stock_list WHERE owner = ?", pid)) { const L = st(r); if (L && L.state !== "delisted") delist(r, L, now, "gone"); }
     q("DELETE FROM stock_list WHERE owner = ?", pid); q("DELETE FROM stock_hold WHERE pid = ?", pid); q("DELETE FROM stock_due WHERE pid = ?", pid);
     q("DELETE FROM stock_cust WHERE pid = ?", pid); q("DELETE FROM stock_kv WHERE k = ? OR k = ?", "ban:" + pid, "owe:" + pid); q("DELETE FROM stock_case WHERE owner = ?", pid);
     cache = null;
+    } catch (e) { /* (an account's deletion never fails because of the market) */ }
   }
   return { handle, releaseAll, onSale, settle: (t) => { schema(); const r = row(t); return r ? settle(r, clock()) : null; }, cfg, books: (ref) => { schema(); return books(ref, clock()); }, _kv: kv };
 }

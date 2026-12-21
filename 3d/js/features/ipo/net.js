@@ -57,7 +57,7 @@ export async function mine(force = false) {
     if (!NV.on || !m) return NV.mine;
     if (!force && now() - NV.mineAt < 30) return NV.mine;
     NV.mineAt = now();
-    try { const r = await req(`/stocks/mine?pid=${encodeURIComponent(m.pid)}`); if (r.st === 200 && r.j) NV.mine = r.j; } catch (e) { /* keep */ }
+    try { const r = await req("/stocks/mine", {}); if (r.st === 200 && r.j) NV.mine = r.j; } catch (e) { /* keep */ }   // (her own: needs her secret)
     return NV.mine;
 }
 /** Her shops on the relay (playershops' /shops/hello — the relay's ids, not the save's). */

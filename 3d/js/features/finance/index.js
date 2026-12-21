@@ -78,7 +78,7 @@ export function deskRoom(job = "broker") {
 
 // (careers' ONE hook for a workplace off the town grid — corporate set it first; chained, never replaced: she is at a finance
 //  desk = at work, wherever that room's street is)
-{ const prev = CK.placeOk; CK.placeOk = () => { try { if (prev && prev()) return true; } catch (e) { /* */ } try { const rt = current(); return !!(rt && !rt.disposed && ctx.state === "interior" && deskAt(rt.def.id)); } catch (e) { return false; } }; }
+{ const prev = CK.placeOk; CK.placeOk = () => { try { if (prev && prev()) return true; } catch (e) { /* */ } try { const rt = current(); return !!(rt && !rt.disposed && ctx.state === "interior" && (deskAt(rt.def.id) || rt.def.id === boilerRoom())); } catch (e) { return false; } }; }
 
 on("interior:enter", e => {
     if (!e || !live() || !ALL.some(k => SWITCH[k])) return;
@@ -244,6 +244,33 @@ async function lawyer(rt, o) {
     emit("finance:lawyer", { ok, price });
     if (!F.force.quiet) await rt.say(W, ok ? L5.lawyerOk : L5.lawyerBad, lo);
 }
+// ── 📞 ci/wallst's OWN boiler room on Gelt Street (Shtick & Sons Securities, key "boiler"): a ✋ at a free desk runs the same
+//    shift as the desk row (the bank-desk version stays). Mr. Shtick (the room's) says no to someone without a broker licence.
+const boilerRoom = () => { try { const W = ctx.wallst; return wallstLive() && W.room("boiler") ? W.room("boiler") : null; } catch (e) { return null; } };
+export async function boilerDesk(rt) {
+    const B = BOILER, o = { person: rt.byId.shtick || null, emoji: "📞", color: "#4A148C", name: B.boss.name };
+    if (!live() || !SWITCH.boiler || !careersOn()) return;
+    if (!open()) { await rt.say(B.boss.name, shut() ? L.deskShut : L.deskNight, o); return; }
+    const rec = CS().roles.broker;
+    if (!rec) { await rt.say(B.boss.name, B.noLicence, o); return; }
+    if (R.banned(SAVE, R.dayIndex(now()))) { await rt.say(B.boss.name, L5.bannedDesk, o); return; }
+    const b = blocked("broker");
+    if (b) { await rt.say(B.boss.name, why(b, "broker") || "Not right now.", o); return; }
+    if (F.force.boilerAsk == null) { const k = await rt.choose(B.boss.name, B.roomAsk, ["📞 Grab a phone", "Not now"], o); if (k !== 0) return; }
+    if (!startShift("broker")) return;
+    const sp = (ctx.wallst.spots("boiler") || {}), d = sp.desk || { x: 0, z: 0, ry: 0 };
+    rt.data.finInBoiler = true;
+    emit("finance:shift", { role: "broker", on: true, boiler: true, room: "boiler" });
+    try { await INDOOR.broker(rt, BROKER, Object.assign({ name: B.boss.name, S: { her: { x: d.x, z: d.z, ry: d.ry || 0 } }, boiler: true, inBoiler: true }, o)); }
+    finally { rt.data.finInBoiler = false; emit("finance:shift", { role: "broker", on: false, boiler: true, room: "boiler" }); }
+}
+on("boot", () => {
+    try {
+        const W = ctx.wallst;
+        if (!W || !W.addDesk || !SWITCH.boiler) return;
+        W.addDesk("boiler", { id: "finBoilerPhone", label: "📞 Grab a phone (Shtick & Sons)", spot: "desk", enabled: () => live() && careersOn(), action: rt => boilerDesk(rt) });
+    } catch (e) { console.error("[finance] boiler room", e); }
+});
 async function hired(rt, who, o, id, how, line) {
     const rec = hire(id, how);
     if (!rec) { await rt.say(who, "The firm's computer says no. It says that a lot. Tomorrow?", o); return true; }
@@ -298,6 +325,6 @@ ctx.finance = {
         open: () => open(),
         file: cmFile, case: openCase, banned: cmBanned,
     },
-    debug: { BL, CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { boilerRoom, boilerDesk: () => { const rt = current(); return rt ? boilerDesk(rt) : null; }, BL, CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;
