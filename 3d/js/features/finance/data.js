@@ -9,7 +9,7 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: false, links: false };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: true };
 
 export const DAY = 86400000;
 
@@ -313,4 +313,70 @@ export const L4 = {
     knockSay: ["(He reads it. He reads it again. He sits down on his own doorstep.) …I'd like to call my lawyer. And my mother.", "A warning. Okay. (He closes the door. You hear him delete an app.)", "Wrong door. (He closes it fast. Too fast. You hear a shredder start.)"],
     knockClean: ["🙂 'Just checking in. Have a nice day.'", "📜 Serve a subpoena anyway", "🚪 Leave quietly"],
     knockCleanSay: ["Checking in? …Okay. Have a nice day too. (He looks relieved and confused. Mostly confused.)", "For WHAT? (His lawyer calls Gittel. Gittel calls you. It's a long call.)", "(You leave. He watches you go. Then he goes back to his pizza.)"],
+};
+
+// ── LANDING 5: THE CROOKED SIDE (golden rule 5 › Corruption may pay: a gamble, never a faucet) ──
+// ONE risk ledger (rules.js › heatOn / oddsOf / take): every take adds heat to ITS play; the chance this take is found =
+// base + heat × step (capped at max); heat fades a point a played day. Found = a clawback ≥ max(min, claw × everything
+// taken through that play in `window` days) + the play's consequence (a strike, law's charge, a floor ban, page one).
+// Every pay is "some" — sized against an honest shift (careers' band, ~100) — and paid THROUGH careers' cap (payCareer).
+// financerules runs 20,000 takes a play: greedy loses, careful makes "some", never a faucet.
+export const CROOK = {
+    fade: 1, step: 0.05, max: 0.85, claw: 1.6, min: 60, window: 30,
+    plays: {
+        churn:   { pay: 30, heat: 3, base: 0.10, role: "broker", strike: 2, found: "daughter", charge: "SECURITIES FRAUD" },
+        front:   { pay: 45, heat: 4, base: 0.12, role: "broker", strike: 3, found: "compliance", charge: "SECURITIES FRAUD" },
+        pump:    { pay: 55, heat: 5, base: 0.14, role: "trader", strike: 2, found: "shmooze", charge: "MARKET MANIPULATION", ban: 7 },
+        insider: { pay: 60, heat: 5, base: 0.15, role: "analyst", strike: 2, found: "commission", charge: "INSIDER TRADING", ban: 7 },
+        envelope:{ pay: 50, heat: 4, base: 0.12, role: "regulator", strike: 3, found: "review", charge: "BRIBERY" },
+        wash:    { pay: 0, heat: 6, base: 0.16, role: "fund", strike: 3, found: "bureau", charge: "RACKETEERING (CARTOON)", rate: 0.7 },
+        ponzi:   { pay: 70, heat: 6, base: 0.10, role: "fund", strike: 3, found: "chained", charge: "SECURITIES FRAUD" },
+    },
+    /** THE PONZI always ends: after n skims, the chance THIS shift is the one the new money runs out = end0 + endStep × n. */
+    ponzi: { end0: 0.15, endStep: 0.15, fine: 100, windDown: 0.5 },
+    /** A real trade on a ticker she has a fresh `know` mark on (ctx.stocks): the Commission's pattern check on her tape. */
+    tape: { edge: 0.06, minClaw: 60 },
+    /** Mr. Shmeer, a crooked investigator who can lose a file — for a price, and it can go wrong (BRIBERY on top). */
+    shmeer: { price: 80, odds: 0.5, perHeat: 0.03 },
+    /** Ranks a play is offered from (the world offers it to someone who's in a position to). */
+    from: { churn: 2, front: 2, pump: 2, insider: 1, envelope: 1, wash: 1, ponzi: 4 },
+};
+/** Who finds it out, and what they say (golden rule 14: a person says it). */
+export const FOUND = {
+    daughter:   { who: "Mr. Pinter's daughter (on the phone)", line: "NINE trades? My father buys ONE fish a week. I'm calling the Fairness Commission. I'm calling my cousin. My cousin is a lawyer." },
+    compliance: { who: "Mrs. Tsivia, compliance", line: "Your order went in three minutes before his. Three minutes. I have a clock. I have a very good clock." },
+    shmooze:    { who: "Yenta, the Shmooze", line: "'TO THE MOON' at 9:02, sold at 9:40? Page one, sweetheart. I even spelled your name right." },
+    commission: { who: "Inspector Gittel, the Fairness Commission", line: "You bought the day before the news. Your tape is on my desk. My desk is very tidy. Your tape is not." },
+    review:     { who: "Internal review", line: "An envelope. In a case file. With your fingerprints. And a coffee ring. We know the coffee ring." },
+    bureau:     { who: "an agent from the Bureau", line: "'Investors.' In tracksuits. Paying in small bills that smell like herring. Come with us." },
+    chained:    { who: "the landlord, with a chain", line: "(The doors are chained. The investors are outside. One of them brought a folding chair. He's staying.)" },
+};
+export const L5 = {
+    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when his order hits.`,
+    frontOpts: ["✍️ Just send his order", "📈 Buy mine first (front-run it)"],
+    churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: trade it a few more times this week. Commissions, commissions.`,
+    churnOpts: ["🙂 Leave the account alone", "🔁 Trade it a few more times"],
+    pumpAsk: (t) => `Hershel's cousin, on line two: "A little post on KVETCH — '${t} to the moon' — and it flies. You sell into it. Everyone does it."`,
+    pumpOpts: ["🤐 No. Just trade.", "📱 Post it, then sell into it"],
+    insiderAsk: (who) => `${who}, lower: "Between us? Next week's number is huge. Nobody knows. Yet."`,
+    insiderOpts: ["🤐 Forget I heard it", "📈 Buy before it's out"],
+    envelope: "✉️ Take the envelope he slides across",
+    envelopeSay: "(He smiles. The file gets thinner. Your pocket gets thicker.)",
+    ponziOpt: "🔁 Pay him with the new investors' money",
+    ponziKeep: "The new money paid the old money. Again. It works! Until it doesn't. It always doesn't.",
+    ponziAsk: "The new money is paying the old money. Keep it going this week?",
+    ponziOpts: ["🔁 Keep it going (skim a little)", "📉 Wind it down quietly (pay them back)"],
+    ponziWound: n => `Wound down. You paid ${n} back to the marks. Nobody chained anything. Mr. Kessler looks at you differently now.`,
+    washOpt: "🧺 Run the family's 'investment' through the fund",
+    washSay: n => `The family's money goes in as "an investor" and comes out clean. ${n} 💰 for you. Nobody asks. Yet.`,
+    paid: n => `(Nobody noticed. ${n} coins, quietly. Nobody ever notices. Until somebody does.)`,
+    caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
+    banned: d => `Banned from the floor for ${d} days. The guard at the door has your picture. It's not a flattering picture.`,
+    bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
+    shmeerAsk: price => `Mr. Shmeer, an investigator who "loses files", leans in: "${price} coins and this whole thing goes in the wrong drawer."`,
+    shmeerOpts: price => [`✉️ Pay Mr. Shmeer (${price} 💰)`, "🙅 No. Take me to court."],
+    shmeerOk: "(The file goes in the wrong drawer. The wrong drawer is very full.)",
+    shmeerBad: "(Mr. Shmeer was wearing a wire. Of course he was. Now it's BRIBERY too.)",
+    subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come explain your ${play}. Bring your tape. Bring a sandwich. It's a long hearing."`,
+    pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favourite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
 };

@@ -624,6 +624,8 @@ function setForm(rc, p) {
         // (what's in her hand / on her head — features/houseitems; not in a disguise / the jumpsuit)
         const hi = look0(f) && p.x && Array.isArray(p.x.hi) ? p.x.hi : null, idOk = v => typeof v === "string" && /^[a-z0-9_]{1,24}$/.test(v) ? v : null;
         if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(rc.walker, hi ? idOk(hi[0]) : null, hi ? idOk(hi[1]) : null);
+        { const ha = look0(f) && p.x && Array.isArray(p.x.ha) && p.x.ha.length === 2 && Number.isInteger(p.x.ha[0]) && Number.isInteger(p.x.ha[1]) ? p.x.ha : null;    // (her prop action — ci/props)
+          if (ha && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(rc.walker, ha, hi ? idOk(hi[0]) : null); }
         rc.anim = Math.max(0, Math.min(14, f[0] | 0));
         rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
         rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));

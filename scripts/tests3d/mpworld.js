@@ -138,6 +138,14 @@ async function body(t, pages, riders) {
     await B.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "B walks", 60000);
     const held = await A.until(`ctx.mp.ghostStats().hands >= 1`, "A sees B holding something", 30000);
     t.check("B's hand item shows on A's screen (the rolling pin in her hand)", held, JSON.stringify({ A: await g(`ctx.mp.ghostStats()`), B: await B.game(`({ shown: ctx.houseitems.shown, hi: ctx.mp._debug.me.hi })`) }));
+    // …and what she DOES with it (d.ha, ci/props): B squeaks her rubber chicken → A's B squeezes it too (the squeak action)
+    await B.game(`(ctx.houseitems.add("chicken", null, false), true)`);
+    await B.until(`ctx.houseitems.debug.prop()`, "B holds the chicken", 20000);
+    const r = await B.game(`ctx.houseitems.use()`);
+    const ha = await B.game(`ctx.houseitems.wireAct`);
+    const saw = await A.until(`(ctx.houseitems.debug.R.otherPlayed | 0) >= 1 && ctx.houseitems.debug.R.otherLast === "SQUEAK"`, "A sees B squeak the chicken", 30000);
+    t.check("B's prop action plays on A's screen (the squeak) — [code, seq] on her update for a moment", r && r.verb === "SQUEAK" && saw, JSON.stringify({ r, ha, bytes: JSON.stringify({ ha }).length - 2, A: await g(`({ n: ctx.houseitems.debug.R.otherPlayed, k: ctx.houseitems.debug.R.otherLast })`) }));
+    await B.until(`!ctx.houseitems.wireAct`, "…and gone from her update after ~1 s", 10000);
     // …and her foot code (d.f, the friends' one): B in the old-lady disguise, busking → A's B dances in the disguise
     await B.game(`(() => { const F = ctx.foot.debug.F; F.disguise = "oldLady"; F.buskT = 60; return true; })()`);
     const moved = await A.until(`ctx.mp.ghostStats().feet.some(f => f[0] === 5 && f[1] === 2)`, "A sees B dancing in a disguise", 30000);

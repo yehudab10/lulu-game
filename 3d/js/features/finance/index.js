@@ -14,10 +14,12 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, CLIENTS, NAMES } from "./data.js";
+import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
+import { CR, bindCrook, chatFin } from "./crook.js";
+import { bindLinks, linksDebug } from "./links.js";
 import { FD as FUNDD, bindFund, nav as fundNav } from "./fund.js";
 import "./trader.js";
 import { report, bindSave, covered, AN } from "./analyst.js";
@@ -43,7 +45,7 @@ const now = () => (F.clock != null ? F.clock : Date.now());
 const log = (ev, d = {}) => { F.log.push(Object.assign({ ev, at: now() }, d)); if (F.log.length > 80) F.log.shift(); };
 const SAVE = store(ID, R.blank());
 Object.assign(SAVE, R.clean(SAVE));
-bindSave(SAVE); bindFund(SAVE);
+bindSave(SAVE); bindFund(SAVE); bindCrook(SAVE); bindLinks(SAVE);
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 /** On for her right now. */
@@ -228,6 +230,7 @@ async function myJob(rt, who, o, r) {
     const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (F.force.my != null) F.force.my = null;
     if (i === 0) {
+        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); return true; }
         const b = blocked(id);
         if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
         if (!startShift(id)) return true;
@@ -254,6 +257,6 @@ ctx.finance = {
     spots, deskRoom, deskAt,
     /** her finance jobs: { role: rank } */
     jobs() { const out = {}; const s = CS(); for (const id of ["broker", "trader", "analyst", "fund", "regulator"]) if (s.roles[id]) out[id] = s.roles[id].rank; return out; },
-    debug: { F, SAVE, BK, TR, AN, RG, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

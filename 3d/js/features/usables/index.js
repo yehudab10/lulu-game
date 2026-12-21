@@ -104,6 +104,8 @@ function placeSpot(rt, spec) {
 }
 /** The ✋ label: the thing's own (`spec.label`: a string or (state) → string — "🎳 Pick up a ball") before its kind's. */
 function labelOf(u) {
+    // (ci/props: a lit burner / an oven (once a visit) + her own frying pan in her bag → "🍳 Fry an egg" — features/houseitems does it)
+    if ((u.kind === "stove" && u.state === 1 || u.what === "oven") && ctx.houseitems && ctx.houseitems.canFry && ctx.houseitems.canFry(u)) return "🍳 Fry an egg";
     if (u.uses && u.uses.length) { const s = curUse(u); if (s) return typeof s.label === "function" ? s.label(u) : s.label; }
     if (u.label != null) return typeof u.label === "function" ? u.label(u.state, u.what || u.kind) : u.label;
     const Lb = u.K.label; return typeof Lb === "function" ? Lb(u.state, u.what || u.kind) : Lb;
@@ -143,6 +145,7 @@ function useStep(rt, u) {
 }
 /** ✋ on a thing. */
 export function use(rt, u) {
+    if ((u.kind === "stove" && u.state === 1 || u.what === "oven") && ctx.houseitems && ctx.houseitems.canFry && ctx.houseitems.canFry(u)) { try { if (ctx.houseitems.fry(rt, u)) { log("use", { id: u.id, kind: u.kind, what: "fry", state: u.state }); return u.state; } } catch (e) { console.error("[usables] fry", e); } }
     if (u.uses && u.uses.length && !u.K.hold) return useStep(rt, u);
     const K = u.K, next = K.states > 1 ? (u.state + 1) % K.states : 0;
     u.used++;

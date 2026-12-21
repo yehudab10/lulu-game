@@ -2034,6 +2034,35 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**Props that are for something (features/houseitems, ci/props — roadmap 75; audit `docs/next/ci-props.md`):** landing 1 —
+the inventory is HAND + 2 POCKETS (`BAG_MAX` 3; `S.away` = the hand is empty, everything pocketed). `plan(it)` says what a
+press would do HERE (a context row first, food + a chasing cop → DROP, then the item's `verbs` with a target, else STOW) →
+`{ verb, label, short, lose, asked, target }`; `use()` does it. STOW puts it away (act STOW: the `pocket` gesture, it shrinks
+into her bag; the hand prop is kept drawn `R.keepT` until it gets there), a press with an empty hand = TAKE (it grows into her
+hand), double press / 🔄 = the next thing. A loss nobody asked for (`lose && !asked`: eat, give to a stranger, throw, a toss
+from the car with nobody to land on) is ARMED by the first press (act OFFER: the `reach` gesture) and done by a second within
+3 s; giving back to its owner / Fayge, a chasing cop, a context row count as asked. The hand chip (`#hiChip`, a `.pill` in
+`#hud .hud-tl`, on foot while she carries anything; rebuilt only when its text changes, polled 5×/s) and the 🎒 touch button
+show `plan()`'s label. Every line `say()`s with `own: true` (it answers her press — the pop-up ration never drops it). SQUEAK /
+WEAR lampshade call `ctx.homes.stare(r, n, lines, kidLines)` (homes/crowd.js `crowdStare`: the nearest ≤ 4 look at her, kids
+hop + wave, grown-ups point, one says a `STARE` line) and record a react deed (`MARKS`, group street, once per prop + verb a
+played day). `add()` refuses a 4th thing (a line). `law:arrest` drops the stolen things (evidence). WEAR / SHOW are no longer
+fallbacks; the black hat only goes back (its owner, the shul's gabbai); challah is food and a gift (no DROP / TOSS / crumbs).
+Landing 2 — purposes as `contexts.js` rows at the top (a porch / a stoop / the rain beat the pigeons): `panRain` (WHEN `wet`:
+`ctx.atmos.weather` rain / snow) + `panPigeons` (`do: "wearIt"` — useContext puts it on, quietly, its own line), `broomStoop`
+(PROBES `stoop`: an open storefront's door ≤ 4 m → `remember("SWEEP")`, group trade), `sprayPlants` (PROBES `porch`:
+`ctx.homes.householdAt` ≤ 3.5 m, someone lives there → `ctx.homes.favour(key, "plants")` + a react deed; once a door a played
+day in `R.marked`). `interior:enter` (not "home", not inside homes' houses) with a BONK-able thing in hand → `S.away` + the
+room's bubble (`LINES.SHOP`). homes/safes.js `panIn` also takes `ctx.houseitems.has("pan")`. `ctx.houseitems.holding(id)`:
+that thing in her hand on foot (ci/robbery's ladle). Landing 3 — `act.js › VERB_ACT` maps every verb (+ STOW / TAKE / ARM and
+the car uses `CAR:<kind>`) to an animation; `actFor(verb, D)` / `hasAct(kind)`; index.js plays BONK / THROW through it, and
+`scripts/tests3d/propsanim.js` checks every item's verbs, its car use and every context row's `fx` — a new verb without an
+animation fails. At the wheel `playCar(kind, { prop, beat, keepProp })` raises a code-built arm (capsule + hand, made once, on
+the car's head anchor's parent, hidden when idle) through `CAR_KINDS` keyframes (rotZ out / across, rotX to the wheel); the
+thing rides in its hand and leaves at the beat (the toss flies from there; the lampshade shows on her head then). A GIVE to a
+homes crowd neighbour (`target.ped`) sets their lookAt + point (reach) and a wave / hop on arrival; SQUEAK wobbles the chicken.
+Friends see her hand + worn prop (`x.hi`); her prop GESTURES are not on the wire (that would be a new field — rule 11).
+
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
 house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
 BLOCK WITHOUT ONE: `setDoors()` gets the town's doors in street order from homes/index.js, `runsOf()` cuts them into runs of
@@ -5662,8 +5691,10 @@ a data row in `roles/<id>.js` (collected in `roles/index.js`, each with its `sta
 name), room (an interiors id), hot (the desk ✋ careers wraps), who } · `need` · `examFee / examPass / examRounds /
 examLines` · `ranks` (5 names + titles) · `shift` { mins, calls } · `pay` (5 bands) · `uniform` (clothes pieces) ·
 `calls` [{ id, emoji, name, min rank, at, who, ask, opts: [{ t, q, say, fact, envelope }], stances?, then? }] · `L`.
-`data.js` (SWITCH per stage, CAREER_DAY 500, PER_ROLE_DAY 2, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node:
-`careersrules`): `planShift(role, rank, seed)` (a reload never re-rolls), `quality`, `payFor`, `capPay`, `nextRank`,
+`data.js` (SWITCH per stage, CAREER_DAY 500 = where overtime starts, PER_ROLE_DAY 2 full-pay shifts a role, PAYROLL { tail 100,
+role ½, twice }, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node: `careersrules`): `planShift(role, rank, seed)` (a
+reload never re-rolls), `quality`, `payFor`, `capPay(want, workToday)` (the overtime curve: full to 500, then each coin of
+work × e^(−over/100) — a day's coins = round(F(work)) ≤ 600; ci/limits), `roleMult(n)` (a role's 3rd shift ½, 4th ¼), `nextRank`,
 strikes / suspend / join / quit / `canJoin` / `canShift`, `office`, and the five fairness rules as `canAct(actor,
 target, action)` (stage 5 uses it). `engine.js`: `f.careers` (cleaned once per object: broken = no roles), the day's
 ledger in earn's save (`f.earn.career` { d, n, coins, by }), `startShift` (uniform on: `ctx.clothes.give/wear`, her
@@ -6277,6 +6308,23 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   four tape lines on a real ticker, the funny line `k` (−1 clean); `findQ` / `knockQ` / `worse`. `runCase` draws the case file,
   asks for the line, then the suspect walks up (THE KNOCK). `RG.hooks.knockOpts(c, sus)` → extra rows [{ label, run(rt, c, sus,
   D) → q }] (landing 5's envelope). Event `finance:case`. Knob `RG.force.pick`. The exam: `index.js › regExam`.
+- **The crooked side** (`crook.js`, landing 5; `SWITCH.crook`): `offered(play)` (the switch + her rank in the play's role ≥
+  `CROOK.from`), `offer(rt, play, who, ask, [honest, crooked], D)` (a person asks inside the work; `CR.force.take`), `crooked(rt,
+  play, D, { pay, noPay })` → `rules.js › take(S, play, now, roll, pay)` (ONE ledger: `heatOn` / `oddsOf` / `takenSince`; roll
+  seeded by the take count + the day, `CR.force.roll`): not found → `payCareer` (inside CAREER_DAY); found → `found()`: `FOUND`'s
+  person, Mr. Shmeer (`CR.force.shmeer / shmeerRoll`), the clawback (≤ the wallet), careers' `strike(P.role, P.strike)`,
+  `S.ban` (the desk refuses a broker / trader shift), `ctx.law.addWarrant`, `ctx.react.did("financeCrooked")`, a 📱 text
+  (the subpoena), `S.n.caughtAt` → `chatFin` (react's `CHAT_EXTRA`: page one for 7 days). Where each is offered: broker.js
+  (after a signed ticket, once a shift: churn for the quiet clients, front for a big order), trader.js (before order 1:
+  pump), analyst.js (after the visit: insider + `ctx.stocks.know(t, "finance:tip")`), regulator.js (`RG.hooks.knockOpts`:
+  the envelope), fund.js (a redemption → `ponziStart`; every fund shift opens with `ponziWeek` while one runs: `ponziEnds`
+  → chained, else keep / wind down; the meeting → `washRun` when `washOffered()`). `stocks:trade` with `knew` → an insider
+  take (`noPay`: the market paid). Charges registered on boot (`law.addCharge` + `court` lines). Events `finance:crook` /
+  `finance:caught`. Node test `financerules` (the long run), played `finance5`.
+- **The connections** (`links.js`, landing 6; `SWITCH.links`): `careers:call` { role: "advisor" } → once a real day
+  `ctx.stocks.know(LINKS.brief.t, "finance:brief")` + `S.pend` { t, pct, why, d }; `settle()` on `stocks:open` (or boot on a
+  later played day) → `ctx.stocks.move(t, pct, why, { src: "finance" })`. The guru: `careers/guru.js › ROW.hi.push(LINKS.guru)`
+  (additive, from our folder). `movers(list)` → today's top 3 by |`quote().change`| (regulator.js builds its cases on them).
 - **`quietIn: true`** on every row: the shift opens on a drawn sheet with a person (no clock-in toast on top of it).
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
@@ -6411,6 +6459,11 @@ through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). 
 `rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
 row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
 `stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).
+A NATURAL MARKET (2026-12-21): `rules.stateAt(row, T, evs)` → { price, era, dead } = the listing's start price
+(`eraAt`: busts from `yearEvents` end an era; dark `LIFE.dark`, then a new listing) × the tape since it listed × growth
+(`mu` + `lifeComp`) × the year's booms / crashes × the dividends paid out (`exDates`) × her news (`eventLog`: `NEWS.now` at
+once, the rest over `NEWS.lagDays`). Holdings carry `era` (an old era = 💀, worth 0, thrown out for 0) and `divAt` (`settle`
+pays `divsBetween` × n before every trade, on 📱 render and once a minute; `stocks:dividend`). No `ctx.adult` gate.
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
@@ -6438,7 +6491,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 - **The floor's crowd.** ~35 traders round five booths + the gallery's tour group + two phone clerks, all instanced
   (`kit.crowd`: homes' `SkinRig` with its thin far figure where the device can run it, else `Rig`; past `EX.lod` m homes'
   70-triangle `LodCrowd`) — how many by `busy()`, arms up when it's loud, a burst at the bell, drifting out after the close.
-  Only the people she talks to are Persons (Klinger, Mrs. Edelstein). Budget: ≈ 102 k triangles, 38 draws.
+  Only the people she talks to are Persons (Klinger, Mrs. Edelstein, Hershel the floor guard). Budget: ≈ 99 k triangles, 40 draws.
 - **Hooks** (`hooks.js`; `room` = a key above): `addDesk(room, { id, label, spot?|x,z, r?, who?, enabled?, action(rt) })`
   — a ✋ at a named spot (`spots(room)`: e.g. `broker.desk`, `fundFloor.desk1…3 / corner`, `regulator.counter`,
   `bank.desk`); a `broker` desk replaces the empty chair · `addRoomHook(room, fn(rt))` more business after the build ·

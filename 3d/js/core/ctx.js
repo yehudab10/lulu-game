@@ -56,6 +56,11 @@ ctx.enabled = id => !ctx.TEST || ENABLED.has(id) || ENABLED.has("all");
 // a 2.0.0 app keeps its last copy, without the casino, until it is updated to the 2.1.0 build (submitted by the owner with
 // Simulated Gambling: Infrequent — 13+; Frequent / 18+ is the fallback if App Review asks; STORE_LISTING.md › 5b). To go back to 13+: ADULT_APP = false + a new
 // build + minNative raised again. `?adult=0` turns it off anywhere (tests, a quick check).
+// THE OWNER, 2026-12-21: "get rid of this 18+ switch… Everything should be unlocked for all players." It IS: `ctx.adult` is
+// true for every player on the web and in the app, there is no setting a player has to find, and NOTHING NEW is to be
+// gated on it or built in an "18+ off" variant. The getter stays only so the old checks keep reading true, and
+// `?adult=0` stays as a TEST knob (many test files use it). What is NOT a switch and stays: Dina's mode shows none of
+// it, and an iPhone still on the 2.0.0 build keeps its old copy until it installs 2.1.0 (golden rule 4c — Apple's rule).
 // Dina's mode never shows anything behind it (each feature checks ctx.G.mode too).
 const ADULT_APP = true;
 const ADULT_Q = new URLSearchParams(location.search).get("adult");

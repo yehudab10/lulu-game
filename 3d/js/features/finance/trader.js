@@ -10,6 +10,8 @@ import { tone } from "../interiors/fx.js";
 import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engine.js";
 import { ORDERS, TAPE, FALLBACK, L2 } from "./data.js";
 import * as R from "./rules.js";
+import { offer } from "./crook.js";
+import { L5 } from "./data.js";
 import { seatHer, standHer, sheet, hideSheet, paper, stamp, act } from "./stage.js";
 
 export const TR = { force: {}, stats: { orders: 0, well: 0, okay: 0, bad: 0, miss: 0 }, cur: null, log: [] };
@@ -117,6 +119,7 @@ INDOOR.trader = async function traderShift(rt, r, o) {
             let seed = (c.pick * 2654435761) >>> 0, limit = Math.round(base * (1 + def.lim) * 100) / 100;
             for (let k = 0; k < 12 && R.fillable(def.side, limit, base, seed, TAPE.ticks) < 2; k++) seed = (seed * 1664525 + 1013904223) >>> 0;
             const ord = { t: tk.t, mark: tk.mark, side: def.side, n: def.n, base, limit, seed };
+            if (!sh.pumped && sh.i === 0) { sh.pumped = 1; await offer(rt, "pump", "Hershel's cousin (line two)", L5.pumpAsk(tk.t), L5.pumpOpts, D); if (rt.disposed || CS().shift !== sh) break; }
             if (!TR.force.shout) await rt.say(def.who, def.say(tk.t, def.n, limit.toFixed(2)), D);
             if (rt.disposed) break;
             const q0 = await runOrder(rt, ord);

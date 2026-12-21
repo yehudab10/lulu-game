@@ -2,7 +2,7 @@
 // nagging). Tap: the account she's in (practice / real), her holdings, every ticker with a drawn line (the last day),
 // Buy 1 / Sell 1 — a FIRST press shows the price + the fee, the second does it — and "📞 Call Mendy" (the broker).
 import { ctx, on, css } from "../../core/ctx.js";
-import { LIST, BROKER, WHY, DEEP } from "./data.js";
+import { LIST, BROKER, WHY, DEEP, BOOKS } from "./data.js";
 import { ST, opinion } from "./broker.js";
 
 css("stocks-phone", `
@@ -39,6 +39,7 @@ function summary() {
     return { n: H.rows.length, ch, practice: !a.real, H };
 }
 function render(el) {
+    try { X().settle(); } catch (e) { /* */ }
     const S = X(), a = S.accounts(), op = S.open(), practice = a.real ? ST.practice && a.practice : true;
     let h = `<div class="sk-ph">`;
     h += `<div class="sk-box"><h4>${BROKER.emoji} ${esc(BROKER.name)}</h4><div class="sk-say">“${esc(PV.say || (op.open ? (a.real || a.practice ? opinion(LIST[new Date().getDate() % LIST.length].t) : BROKER.hello) : op.line))}”</div>
@@ -49,7 +50,7 @@ function render(el) {
         h += `<div class="sk-box"><h4>${practice ? "📝 Practice account" : "🪙 My account"}${practice ? ` · ${fmt(H.cash)} practice coins` : ""}</h4>`;
         if (a.real && a.practice) h += `<div class="sk-btns"><button class="btn sk-sw">${practice ? "🪙 Show my real account" : "📝 Show my practice account"}</button></div>`;
         if (!H.rows.length) h += `<span class="sk-fine">Nothing yet. Tap a company below.</span>`;
-        for (const r of H.rows) { const row = LIST.find(x => x.t === r.t), g = r.value - r.cost; h += `<div class="sk-row"><span>${row.mark}</span><span class="nm">${r.n} ${esc(row.short)}</span><span class="px ${g >= 0 ? "sk-up" : "sk-dn"}">${fmt(r.value)} (${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))})</span></div>`; }
+        for (const r of H.rows) { const row = LIST.find(x => x.t === r.t), g = r.value - r.cost; h += `<div class="sk-row"><span>${row.mark}</span><span class="nm">${r.n} ${esc(row.short)}</span><span class="px ${g >= 0 ? "sk-up" : "sk-dn"}">${r.dead ? "💀 bust" : `${fmt(r.value)} (${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))})`}</span></div>`; }
         h += `</div>`;
     }
     h += `<div class="sk-box"><h4>📊 Gelt Street · ${S.board().index.toFixed(0)}</h4>`;
@@ -57,7 +58,7 @@ function render(el) {
         const q = S.quote(r.t);
         h += `<div class="sk-row sk-t" data-t="${r.t}"><span>${r.mark}</span><span class="nm"><b>${r.t}</b> ${esc(r.short)}</span>${spark(r.t)}<span class="px">${fmt(q.price)}</span><span class="px ${q.change >= 0 ? "sk-up" : "sk-dn"}">${pct(q.change)}</span></div>`;
         if (PV.open === r.t) {
-            h += `<span class="sk-fine">${esc(r.what)}</span>`;
+            h += `<span class="sk-fine">${esc(r.what)} · Books: ${esc(BOOKS[r.books] || "")}${r.div ? ` · dividend ${(r.div * 100).toFixed(1)} % a year` : ""}${q.dead ? " · 💀 BANKRUPT — a new listing comes back later" : ""}</span>`;
             if (a.real || a.practice) {
                 const lbl = (side, n) => { const p = PV.pend; if (p && p.t === r.t && p.side === side && p.n === n) return `✅ ${side === "buy" ? "Pay" : "Get"} ${p.paid}${p.practice ? " (practice)" : ""}?`; return `${side === "buy" ? "📈 Buy" : "📉 Sell"} ${n}`; };
                 h += `<div class="sk-btns"><button class="btn sk-o" data-s="buy" data-n="1">${lbl("buy", 1)}</button><button class="btn sk-o" data-s="buy" data-n="10">${lbl("buy", 10)}</button><button class="btn sk-o" data-s="sell" data-n="1">${lbl("sell", 1)}</button></div>`;
