@@ -76,7 +76,7 @@ export const COL = {
     straw: "#d9b24a", shirt: "#c0392b", denim: "#3f5f8a", lamp: "#ffd98a",
 };
 
-// ── HER PEN + THE EGGS (golden rule 5: every number here; the hard daily cap is `PEN.dayCap`; test `farmrules`) ────
+// ── HER PEN + THE EGGS (golden rule 5: every number here; the full-price day is `PEN.dayCap`, then half price — ci/limits; test `farmrules`) ────
 /** She may board a few animals of her own in the pen behind the barn. They grow over REAL days; hens lay once a real
  *  day; the eggs sell at Yankel's stand. Nothing here ever pays more than `dayCap` coins in one real day, whatever she
  *  does, and nothing is lost for skipping days (they wait; on Shabbos / Yom Tov nothing needs doing and the stand is shut). */
@@ -88,7 +88,8 @@ export const PEN = {
     },
     eggPrice: 4,            // coins an egg at the stand
     basket: 12,             // eggs her basket holds (collected, not yet sold)
-    dayCap: 20,             // HARD CAP: coins from the stand in one real day
+    dayCap: 20,             // full price up to this many coins a real day; past it Feivel takes the rest at halfPrice (no wall: ci/limits)
+    halfPrice: 2,           // coins an egg once the day's full-price room is gone (the hens are the real limit)
     /** Picked names (no free text: visitors read them on her gate) — the first one not in use. */
     names: { chick: ["Pepper", "Dotty", "Bamba", "Noodle", "Sprinkles", "Mazel", "Peanut", "Cookie"], kid: ["Shmendrik", "Bissel", "Nudnik", "Kvetch"] },
 };

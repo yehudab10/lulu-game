@@ -1447,7 +1447,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
 | `ctx.farm` | farm | 🐐 Kugel Acres (`features/farm/`, behind `data.js › SWITCH`, `?farm=1`): `on` · `at(max)` → the copy she's near `{ s, x, z, rot, toWorld, toLocal }` · `inside(x, z)` · `plots()` (12 empty beds: the farmer career's) · `stand` · `sold()` (coins the stand paid today) · `sell()` · `pen()` · `canAddChick()` / `addChick({ from })` (the pet store's hook) · `drawn` (the animal kit is there). Events `farm:live` · `farm:pet` · `farm:feed` · `farm:brush` · `farm:eggs` · `farm:sold` · `farm:animal` · `farm:cat` · `farm:nibble` · `farm:scatter` · `farm:herded` · `farm:goose`; stats `farmVisits` / `farmPets` / `farmFeeds`; 3D save `farm` (her pen: `rules.js`). See § Kugel Acres. |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
-| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; 18+ · US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
+| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
 0.3 s) landed — emit `crash` with `x, z` (or a `collider` / `car`) before calling `damage()` and the dent goes
@@ -6263,6 +6263,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
 { on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **THE BOILER ROOM** (`boiler.js`, landing 7): the broker's desk row "📞 The phones in the back" passes `o.boiler` to careers'
+  `INDOOR.broker` → `boilerShift(rt, o, sh)` (the calls = the shift's calls, `pushResult` each). Events `finance:call` /
+  `finance:bell` / `finance:bonus` { n, from, sold } (ci/highlife's seam) / `finance:party` { cost }. The lie = `CROOK.plays.boiler`.
 - **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
   listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
@@ -6338,8 +6341,7 @@ who), till(place, key), debug }`; events `rob:job { place, town, way, take, seen
 reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized`; stats `robJobs`, `robJobsSeen`,
 `robPockets`, `robWashed`.
 
-- **Gates**: `SWITCH.on` (`?robbery=0|1`; a test page only with `&enable=…robbery`) + `ctx.enabled("robbery")` + THE 18+
-  SWITCH `ctx.adult` + US (`ctx.region`, a town's `region`) + not Dina's mode / the tutorial + never on Shabbos / Yom Tov
+- **Gates**: `SWITCH.on` (`?robbery=0|1`; a test page only with `&enable=…robbery`) + `ctx.enabled("robbery")` + US (`ctx.region`, a town's `region`) + not Dina's mode / the tutorial + never on Shabbos / Yom Tov
   (seasons' day). A job never starts mid-chase, as a fugitive or in a party game (`free()`).
 - **A till in a room** (`till.js`): data rows `TILL[place] = { room (interior id), keeper (the room's person id), float,
   curve [[hour, coins]], refill }`. On `interior:enter` for that room it adds a register (box-built, a drawer that slides)
@@ -6391,6 +6393,8 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   wallet), run, or the Shmooze bluff; `ctx.secrets.remember(key)`; event `rob:ring { key, took }`.
 - **Seams left**: Gelt Street (manhattan / wallst, switched off) — a truck route / a bank tower there = a `TRUCK`-like row + a
   `roundDay` of its own when they open; `ctx.stocks` listens to `rob:job` (its `place` is `<place>@<town>`).
+  Roadmap 77 (big money gets a use — the jet, suites, deals): `rob:job.take` says how big a job was; a place there can wash a big
+  hot take with `ctx.rob.wash(rate, who)` (the purse → clean coins at its rate, `rob:wash` emitted) — the seam, nothing built.
 
 ## Manhattan (`features/manhattan/`, roadmap 74 A, `ci/tunnel`)
 
@@ -6494,7 +6498,7 @@ pays `divsBetween` × n before every trade, on 📱 render and once a minute; `s
 
 Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Three layers that share ONE pure module:
 - **`features/ipo/rules.js` (pure)** — `cleanMargin` (the auditor: related parties + the 20 % one-buyer rule), `multOf`,
-  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 11 × mult × d × cook
+  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 26 × d × cook
   weeks, each week scaled by real margin ÷ the listing's, ≤ 1), `results` (weekly F + the pitch premium π), `quote` (F × π ×
   stage 1's fair tape seeded "P:<ticker>" × `flowMult` (shared fading pressure through stage 1's `impact`, ±25 %) ×
   `fadeMult` (pumps, raised dividends)), `fillOrder` (stage 1's `fill` on depth 800), `fadeHeat` / `lookOdds` / `looks`
@@ -6507,8 +6511,20 @@ Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Th
   the float's dividend + any debt, which shops.mjs takes out of the till share. `stockShopLinks(q)` = the shop links
   (`shopsOf`, `shelfOf`, `tillTake`) both relays share. Coins never move player → player through a trade: the float is
   the counterparty; what the relay owes a player sits in `stock_due` until `POST /stocks/collect`.
-- **The client (`features/ipo/`, landing 3)** — the road through people (the Commission's window, the auditor at her
-  shop, the lawyer, Kessler, the roadshow, the bell), her ticker on ci/stocks' board, letters. Not landed yet.
+- **The client (`features/ipo/`, `SWITCH.on` OFF, `?ipo=1`)** — `net.js` (the relay: probe, board ≤ 1/min, mine, audit,
+  list, order with a request id, move, collect; quiet when off / unreachable / Dina / a ?test page without `&mpurl=`);
+  `road.js` = the conversations on ANY rt (`RD.force` scripted answers, `RD.quiet`): `commission` (Inspector Gittel,
+  Window 3 — Form G-1 80, the auditor or the nephew; banned → Mr. Pinsky the consultant), `audit` (at HER counter: the
+  relay's books on the sheet, the nephew's ×1.3 / ×1.6), `lawyer` (Reb Feivel, 150, the risks), `kessler` (how much to
+  sell, the cousin's rumour, three pitches, the lock-up, a ticker from `data.js › TICKERS` — no free text — THE BELL →
+  `/stocks/list`, the bell money collected, `ctx.mp.event("ipobell")`); `index.js` = the people as ci/wallst desks
+  (`addDesk("regulator", ipoWindow @ counter / ipoLawyer @ bench)`, `addDesk("exchange", ipoKessler)`), the auditor in her
+  shop through `ctx.playershops.addRoomHook` (additive), the 📱 pin "🔔 Going public" (her listing + moves, two presses;
+  what's due → Collect; players' shops with Buy 1 / Buy 5 / Sell), letters from `poll()` (the subpoena + `ctx.law.addWarrant`
+  with ci/finance's registered charges, the board's letter, the activist, a breach, a holder made whole), and
+  `ctx.ipo.rows()` which ci/stocks' `board()` appends (`player: true`) so ci/wallst's big board shows them. Tests `ipo`
+  (the road on scripted people against the local relay + a caught cooked listing; `IPO_PICS=1` → `3d/docs/qa/ipo-phone-*`)
+  and `ipomp` (two pages: one price, he buys from the float, her real sales pay HIS dividend, a week of escrow).
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 

@@ -9,7 +9,7 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: true };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: true, boiler: true };
 
 export const DAY = 86400000;
 
@@ -233,7 +233,7 @@ export const RANKS_FUND = ["Junior", "Associate", "Portfolio manager", "Partner"
 export const FUND_IN = { rank: 3, seat: 900 };
 /** The fund's paper (NPC money): it starts at `aum`; its NAV follows the REAL tape (ctx.stocks.quote) of what she holds.
  *  `redeem` = the NAV below this × its high mark and an investor wants out; a "quarter" is `quarter` real days. */
-export const FUND = { aum: 50000, nav: 100, redeem: 0.96, quarter: 7, inflow: 4000, outflow: 6000 };
+export const FUND = { aum: 50000, nav: 100, redeem: 0.96, quarter: 7, inflow: 4000, outflow: 6000, bonusFrom: 0.03, bonusPer: 600, bonusMax: 60 };
 /** The fund's NPC investors (grown-ups with their own money; never a charity, a shul, a school or a child's account). */
 export const INVESTORS = [
     { id: "kessler", name: "Mr. Kessler's brother-in-law", cast: "man", colors: { Top: "#5D4037", Bottom: "#263238" } },
@@ -264,6 +264,7 @@ export const L3 = {
     letterAsk: nav => `The quarterly letter. We're at ${nav}. The first line sets the tone. Which one?`,
     letterUp: ["📊 'We were up. Here's why, and here's what could go wrong.'", "🎉 'Another great quarter, as always.'", "🚀 'We're up 40 %.' (we're not)"],
     letterDown: ["📊 'We were down. Here's why, and what we're doing.'", "🌧️ 'A tough quarter for everyone.'", "🚀 'We're up 40 %.' (we're not)"],
+    bonusSay: (n, pct) => `Mr. Kessler slides an envelope across. "Up ${pct} % since the last letter, and you said so plainly. ${n} coins. Don't frame it." (Paid like any pay — after a long day, thin.)`,
     letterSay: ["Honest. Mr. Kessler reads it twice. 'Clear,' he says. That's his highest word.", "Mush. Nobody will complain. Nobody will read it either.", "(He reads it. He goes pale. Then he goes quiet. That's worse.)"],
     runIt: "Your name is on the door now. The boss is you. The coffee is still you.",
     notAdvice: "PLAY MONEY · NPC INVESTORS · NOT ADVICE",
@@ -331,6 +332,7 @@ export const CROOK = {
         envelope:{ pay: 50, heat: 4, base: 0.12, role: "regulator", strike: 3, found: "review", charge: "BRIBERY" },
         wash:    { pay: 0, heat: 6, base: 0.16, role: "fund", strike: 3, found: "bureau", charge: "RACKETEERING (CARTOON)", rate: 0.7 },
         ponzi:   { pay: 70, heat: 6, base: 0.10, role: "fund", strike: 3, found: "chained", charge: "SECURITIES FRAUD" },
+        boiler:  { pay: 40, heat: 4, base: 0.12, role: "broker", strike: 2, found: "wire", charge: "SECURITIES FRAUD" },
     },
     /** THE PONZI always ends: after n skims, the chance THIS shift is the one the new money runs out = end0 + endStep × n. */
     ponzi: { end0: 0.15, endStep: 0.15, fine: 100, windDown: 0.5 },
@@ -338,11 +340,14 @@ export const CROOK = {
     tape: { edge: 0.06, minClaw: 60 },
     /** Mr. Shmeer, a crooked investigator who can lose a file — for a price, and it can go wrong (BRIBERY on top). */
     shmeer: { price: 80, odds: 0.5, perHeat: 0.03 },
+    /** Mr. Lichtig's word past the floor ban: a price that climbs with every try, odds that fall — fails = BRIBERY + a longer ban. */
+    lawyer: { price: 150, climb: 60, odds: 0.55, perTry: 0.1, more: 7 },
     /** Ranks a play is offered from (the world offers it to someone who's in a position to). */
-    from: { churn: 2, front: 2, pump: 2, insider: 1, envelope: 1, wash: 1, ponzi: 4 },
+    from: { churn: 2, front: 2, pump: 2, insider: 1, envelope: 1, wash: 1, ponzi: 4, boiler: 1 },
 };
 /** Who finds it out, and what they say (golden rule 14: a person says it). */
 export const FOUND = {
+    wire:       { who: "Tuvia from the next desk (he's wearing a wire)", line: "Sorry, sorry. The Commission's van has been outside since Tuesday. 'Guaranteed to double' — they played it back to me. Twice. With the bell. *a white van outside. A lot of antennas. Inspector Gittel waves.*" },
     daughter:   { who: "Mr. Pinter's daughter (on the phone)", line: "NINE trades? My father buys ONE fish a week. I'm calling the Fairness Commission. I'm calling my cousin. My cousin is a lawyer." },
     compliance: { who: "Mrs. Tsivia, compliance", line: "Your order went in three minutes before his. Three minutes. I have a clock. I have a very good clock." },
     shmooze:    { who: "Yenta, the Shmooze", line: "'TO THE MOON' at 9:02, sold at 9:40? Page one, sweetheart. I even spelled your name right." },
@@ -373,10 +378,82 @@ export const L5 = {
     caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
     banned: d => `Banned from the floor for ${d} days. The guard at the door has your picture. It's not a flattering picture.`,
     bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
+    // the crooked way back past the ban (golden rule 14: a person, a price, a risk): Reb Feivel Lichtig, Esq. "has a word"
+    lawyerAsk: (p) => `A man in a very shiny suit appears beside the desk. "Reb Feivel Lichtig, Esquire. A ban? I know the Commissioner's brother-in-law. ${p} coins and I have a word." He winks. It's a long wink.`,
+    lawyerOpts: (p) => [`💼 Pay Mr. Lichtig (${p} 💰)`, "🙅 Wait out the week"],
+    lawyerOk: "Mr. Lichtig makes one phone call, mostly whispering. \"Done. You were never banned. You were… on a sabbatical.\" Your picture leaves the guard's desk.",
+    lawyerBad: "Mr. Lichtig's phone call goes to the Commissioner HIMSELF. Long silence. \"…Wrong brother-in-law.\" The ban gets longer. And there's a new word on your file: BRIBERY.",
     shmeerAsk: price => `Mr. Shmeer, an investigator who "loses files", leans in: "${price} coins and this whole thing goes in the wrong drawer."`,
     shmeerOpts: price => [`✉️ Pay Mr. Shmeer (${price} 💰)`, "🙅 No. Take me to court."],
     shmeerOk: "(The file goes in the wrong drawer. The wrong drawer is very full.)",
     shmeerBad: "(Mr. Shmeer was wearing a wire. Of course he was. Now it's BRIBERY too.)",
     subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come explain your ${play}. Bring your tape. Bring a sandwich. It's a long hearing."`,
     pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favourite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
+};
+
+// ── LANDING 7: THE BOILER ROOM (roadmap 77 B, the owner 2026-12-21: "some wolf of wall street culture… without the sexual
+// stuff"). A parody of the CULTURE only — no real person, no film's people / lines / scenes, nothing sexual even by
+// suggestion; marks are NPCs (never another player); the pills are the game's own made-up ones (ctx.buzz) with their own
+// morning after. A broker's shift "on the phones in the back" at Shtick & Sons Securities: the boss's morning speech, the
+// chant, three cold calls pushing ONE junk ticker (pick the line that fits the mark — or the script's lie), the brass bell for
+// every sale, the board, the sales contest (top of the board = the bonus envelope, paid THROUGH careers' day like any pay),
+// the after-work dinner (a sink). The lie is the crooked play `boiler` (ONE risk ledger; found = Tuvia's wire + the van).
+export const BOILER = {
+    firm: "Shtick & Sons Securities",
+    boss: { name: "Mr. Shtick", colors: { Top: "#4A148C", Bottom: "#212121", Hair: "#212121" }, model: "npcMan" },
+    junk: { t: "GLTZ", name: "Glitz Gold Mining", what: "a hole in Ohio with a very nice brochure" },
+    /** the morning speech (one is said; the room cheers anyway) */
+    speech: [
+        "Listen up! Out there is a man with a phone and a dream. You are the dream. The phone is ours. The DREAM IS OURS. Dial!",
+        "Nobody here was born rich. Except Shloimy. Shloimy, sit down. Everybody else: the phone is your mother. CALL YOUR MOTHER.",
+        "I want to hear that bell so much the neighbours complain. The neighbours already complain. I want MORE complaints!",
+    ],
+    chantAsk: "The whole floor stands up and drums on the desks. Mr. Shtick points at you. Your line:",
+    chant: ["🥁 \"DIAL! SMILE! CLOSE!\"", "🥁 \"GLITZ! GLITZ! GLITZ!\"", "🙈 Mouth the words. Very quietly."],
+    chantSaid: ["The floor roars it back. A pencil cup falls over. Nobody picks it up.", "Thirty people chant a ticker symbol. Somewhere in Ohio a hole feels important.", "Mr. Shtick: \"I can't hear you! …I still can't hear you. Fine. DIAL.\""],
+    /** the marks: NPCs who picked up a phone (never a child, never a shul or a charity's money). want: safe | rich | lonely */
+    marks: [
+        { id: "grossbard", name: "Mr. Grossbard (a retired dentist)", want: "safe", hello: "Hello? Who is this? If this is about my gums, they're fine." },
+        { id: "velvel", name: "Velvel the plumber", want: "rich", hello: "I'm under a sink. You've got ONE minute. Talk money." },
+        { id: "pomerantz", name: "Mrs. Pomerantz", want: "lonely", hello: "Oh, a phone call! Nobody calls. Do you want to hear about my tomatoes first?" },
+        { id: "ungar", name: "Dr. Ungar (hates being told no)", want: "rich", hello: "Ungar. Make it fast. I'm on the other line with a man selling me a boat." },
+        { id: "nephew", name: "a man who thinks you're his nephew", want: "lonely", hello: "Moishy?! Moishy, is that you? You sound different. You sound like a girl." },
+        { id: "lefkowitz", name: "Mrs. Lefkowitz", want: "safe", hello: "Is this the bank? I want my money somewhere it can't get hurt. Like a nice drawer." },
+    ],
+    /** her line on the call: honest (the truth: it's a long shot), push (loud, no lies), lie (the script: "guaranteed") */
+    pitchAsk: (m, J) => `${m.name} is on the line. The script on your desk says: "${J.t} — ${J.name}". What do you say?`,
+    pitches: {
+        honest: "📋 \"It's a long shot. Put in a little, or nothing.\"",
+        push: "🔥 \"This is the one EVERYBODY's buying. Today. Now. Hurry.\"",
+        lie: "🤥 The script: \"Guaranteed to double. The Commission approved it.\"",
+    },
+    /** how the mark takes it, by want × pitch → q (well = a sale the mark can live with) */
+    say: {
+        well: ["…You know what? Put me down. A little. *DING DING DING* — the brass bell! The floor cheers.", "Sold! *the bell rings. Mr. Shtick rings it again, for no reason.*"],
+        okay: ["Let me think about it. Call me Thursday. (Nobody has ever called anyone Thursday.)", "Maybe a tiny bit. *a very small ding.*"],
+        bad: ["*click.* The dial tone sounds disappointed in you.", "Young lady, I'm hanging up and calling my daughter. *click.*"],
+        lie: "DOUBLE? Guaranteed?! Put me down for everything! *the bell rings so hard the clapper flies off.*",
+    },
+    /** the colleague with the pills (the game's own made-up ⚡ Shvitz — ctx.buzz's effect and its crash after; she can say no) */
+    pillAsk: "Tuvia from the next desk shakes a little can at you. \"⚡ Shvitz. For the phones. You'll talk twice as fast. You'll also cry at four o'clock. Worth it.\"",
+    pillOpts: ["⚡ Take one", "🙅 No thanks"],
+    pillNo: "\"Suit yourself. More for me.\" *he drinks two. His left eye starts doing its own thing.*",
+    /** the sales board: NPC colleagues (their day's sales are seeded) */
+    rivals: ["Tuvia", "Shloimy", "Big Gedalia", "Rivky from Accounts"],
+    contestWin: (n) => `Mr. Shtick slaps a fat envelope on your desk. \"TOP OF THE BOARD! ${n} coins! Spend it on something STUPID.\" (It's paid like any pay — after a long day, thin.)`,
+    contestLose: (who) => `Top of the board: ${who}. Mr. Shtick gives ${who} the envelope and gives you a look. "Tomorrow, the envelope could be YOURS. Or Gedalia's. Probably Gedalia's."`,
+    bonus: 40,
+    /** after work: the dinner that costs a week's pay (a sink, never a pay) */
+    partyAsk: (n) => `The floor's going to Gevaldik Grill. Steaks, a magician who does card tricks, a bill the size of a phone number. Your share: ${n}.`,
+    partyOpts: (n) => [`🥩 Go (${n} 💰)`, "🏠 Go home"],
+    partySaid: "The steak is enormous. The magician finds your card inside a baked potato. The bill arrives on a silver tray and it's longer than the tray. Worth it? …The potato was good.",
+    partyBroke: "You check your pockets. Mr. Shtick: \"Next time, superstar.\"",
+    party: 120,
+    /** ci/tunnel's Easy-Peasy pass (ctx.manhattan.pass.give): Tuvia's cousin's — a crooked one; the toll decides when it goes wrong */
+    passAsk: "Tuvia leans over. \"Going into the city? Take my cousin's Easy-Peasy. He's in Florida till Pesach. He'll never notice. Probably.\"",
+    passOpts: ["🛣️ Take the pass", "🙅 Pay my own tolls"],
+    passTook: "He slides it across like a secret. It has a sticker of a fish on it.",
+    /** the firm's own pass: Mr. Feivish, to a broker of rank 3 (it still pays — by mail, like a real tag) */
+    firmPass: "Mr. Feivish hands you a little white box. \"The firm's Easy-Peasy. For client visits in the city. It still bills — to YOU. By mail. That's a perk.\"",
+    sheetHead: "CALL SHEET",
 };

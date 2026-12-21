@@ -27,7 +27,7 @@ module.exports = {
     const mkId = () => { uid++; let s = ""; for (let i = 0, x = uid; i < 16; i++, x = Math.floor(x / 32)) s += B32[x % 32]; return s; };
     let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
     const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
-    const TYPES = { good: { base: 70, g: 0.0025 }, avg: { base: 50, g: 0 }, bad: { base: 40, g: -0.004 } };
+    const TYPES = { good: { base: 70, g: 0.001 }, avg: { base: 50, g: 0 }, bad: { base: 40, g: -0.002 } };   // (a good shop grows ~45 % a year, a bad one shrinks ~50 %)
 
     /** One owner's world: a fresh relay DB, her shop, five customers a day, optional holders / an alt. */
     async function world(k) {
@@ -86,6 +86,8 @@ module.exports = {
             if (d % 7 === 3) { const a = await W.post("/stocks/order", { ...alt, t: tick, side: "buy", n: 20 }), z = await W.post("/stocks/order", { ...alt, t: tick, side: "sell", n: 20 }); if (a.ok) altCash -= a.paid; if (z.ok) altCash += z.paid; }
           }
         }
+        if (listed && strat === "sellall" && d === 29) { for (let left = 700; left > 0; left -= 100) { const s = await W.post("/stocks/order", { ...H, t: tick, side: "sell", n: Math.min(100, left) }); if (s.ok) phone += s.paid; } }
+        if (listed && strat === "sellslow" && d >= 29 && (d - 29) % 28 === 0) { const s = await W.post("/stocks/order", { ...H, t: tick, side: "sell", n: 50 }); if (s.ok) phone += s.paid; }
         if (listed && strat === "honestsell" && d === 35) { const s = await W.post("/stocks/order", { ...H, t: tick, side: "sell", n: 200 }); if (s.ok) phone += s.paid; }
         if (listed && strat === "pumpdump" && !caught && d === 35) {   // the lighter crime: one rumour, then sell into it
           await W.post("/stocks/move", { ...H, t: tick, m: "pump" });
@@ -129,7 +131,8 @@ module.exports = {
       const dCash = hon.map((r, i) => r.cash - none[i].cash), dWealth = hon.map((r, i) => r.wealth - none[i].cash);
       lines.push(`${type}: not listing ${f0(mean(none.map(r => r.cash)))} · listed honestly: cash ${f0(mean(hon.map(r => r.cash)))} (${f0(mean(dCash))} vs not listing) + stake ${f0(mean(hon.map(r => r.stake)))} = ${f0(mean(dWealth))} ahead`);
       if (type === "good") t.check(`an honest owner of a GOOD shop does well: cash + her stake ahead of not listing by ${f0(mean(dWealth))} a year (± ${f0(se(dWealth))})`, mean(dWealth) > 0);
-      const hold = hon.flatMap(r => r.holders.map(h => h.got - h.paid));
+      const hold = hon.flatMap(r => r.holders.map(h => h.got - h.paid)), holdPct = hon.flatMap(r => r.holders.map(h => (h.got - h.paid) / Math.max(1, h.paid)));
+      lines.push(`   …its patient holders, a year: ${(100 * mean(holdPct)).toFixed(1)} % on what they paid (median ${(100 * holdPct.slice().sort((a, b) => a - b)[holdPct.length >> 1]).toFixed(1)} %)`);
       lines.push(`   …its real holders, a year: ${f0(mean(hold))} each on average (best ${Math.max(...hold)}, worst ${Math.min(...hold)})`);
       if (type === "good") t.check(`…and a holder of a good shop can come out ahead (a market, not a slot machine: mean ${f0(mean(hold))}, best ${Math.max(...hold)})`, Math.max(...hold) > 0);
     }
@@ -173,6 +176,45 @@ module.exports = {
       t.check(`a pump-and-dump is a gamble that loses on average (${f0(mean(d))}; caught ${c}/${ps.length})`, mean(d) < 0 && c < ps.length);
       const short = ps.filter(r => r.caught).flatMap(r => r.holders.filter(h => h.got < h.paid));
       t.check(`…and its caught cases leave no real holder short (${short.length})`, short.length === 0);
+    }
+    // ── what she can TAKE OUT in coins (the coordinator's lines): the same shop never listed vs listed + cashed out ──
+    {
+      for (const type of ["good", "avg"]) {
+        const none = [], all = [], slow = [];
+        for (let k = 0; k < N; k++) { seed = 7000 + k * 11; none.push(await owner(k, type, "none")); seed = 7000 + k * 11; all.push(await owner(k, type, "sellall")); seed = 7000 + k * 11; slow.push(await owner(k, type, "sellslow")); }
+        const sales = none.map(r => r.cash), pc = (a) => a.map((r, i) => (r.cash - none[i].cash) / Math.max(1, sales[i]));
+        lines.push(`${type} shop, coins she can spend after a year vs never listing (${f0(mean(sales))}): sells her whole stake at the lock-up's end ${f0(mean(all.map((r, i) => r.cash - none[i].cash)))} (${(100 * mean(pc(all))).toFixed(1)} % of the shop's year) + stake left ${f0(mean(all.map(r => r.stake)))} · sells 50 every 4 weeks ${f0(mean(slow.map((r, i) => r.cash - none[i].cash)))} (${(100 * mean(pc(slow))).toFixed(1)} %) + stake left ${f0(mean(slow.map(r => r.stake)))}`);
+        t.check(`${type}: the coins a listing adds stay in proportion to the shop's real year (≤ 40 %: ${(100 * mean(pc(all))).toFixed(1)} % / ${(100 * mean(pc(slow))).toFixed(1)} %)`, mean(pc(all)) <= 0.4 && mean(pc(slow)) <= 0.4);
+      }
+      // the repeat loop: list → lock-up → sell her whole stake → close the shop → a new shop, four weeks of books → list again…
+      const g = [];
+      for (let k = 0; k < N; k++) { seed = 8000 + k * 5; const a = await loop(k); seed = 8000 + k * 5; const b = await ownerClosed(k, "avg", 52); g.push(a - b); }
+      lines.push(`the repeat loop (list, cash out, close, open a new shop, list again — through Mr. Pinsky after the ban), a year: ${f0(mean(g))} vs running one shop unlisted (best ${Math.max(...g)})`);
+      t.check(`the repeat loop loses (mean ${f0(mean(g))}, best ${Math.max(...g)})`, Math.max(...g) < 0);
+    }
+    async function loop(k) {
+      const W = await world(k), H = W.acct("her");
+      const cust = Array.from({ length: 5 }, (_, i) => W.acct("c" + i));
+      const ty = TYPES.avg; let lvl = ty.base, ar = 0, cash = 0, phone = 0, fees = 0, day = 0, cyc = 0;
+      const margin = () => { lvl *= Math.exp(ty.g); ar = 0.9 * ar + 0.05 * gauss(); return Math.max(0, lvl * Math.exp(ar) * (0.8 + 0.4 * rnd())); };
+      const run = async (ref, n) => { for (let d = 0; d < n; d++) { cash += dayOfSales(W, ref, H, cust, margin()); W.now += DAY; day++; if (day % 7 === 0) { const c = await W.post("/stocks/collect", { ...H }); phone += c.coins || 0; } } };
+      while (day < 30 + 7 * 52 - 60) {
+        const ref = "midwood:" + k + ":" + (++cyc), tick = "L" + String.fromCharCode(65 + k % 26) + String.fromCharCode(65 + cyc % 26) + "QZX";
+        W.SHOPS.set(ref, { owner: H.pid, thumbs: 0, seized: 0, since: W.now, name: "" });
+        await run(ref, 30);
+        const banned = ((await W.due(H)).ban || 0) > 0;
+        fees += FEES + (banned ? IPO.fees.consultant : 0);
+        const L = await W.post("/stocks/list", { ...H, t: tick, ref, f: 0.45, pitches: ["hype", "hype", "hype"], consultant: banned });
+        if (!L.ok) break;
+        phone += (await W.post("/stocks/collect", { ...H })).coins || 0;
+        await run(ref, 29);
+        for (let left = L.own; left > 0; left -= 100) { const s = await W.post("/stocks/order", { ...H, t: tick, side: "sell", n: Math.min(100, left) }); if (s.ok) phone += s.paid; }
+        W.SHOPS.delete(ref); W.S.settle(tick);
+      }
+      const end = 30 + 7 * 52 - day; if (end > 0) { const ref = "midwood:" + k + ":end"; W.SHOPS.set(ref, { owner: H.pid, thumbs: 0, seized: 0, since: W.now, name: "" }); await run(ref, end); }
+      phone += (await W.post("/stocks/collect", { ...H })).coins || 0;
+      const owe = (await W.due(H)).owe || 0;
+      return Math.round(cash + phone - fees - owe);
     }
     // ── the alt loop ──
     {

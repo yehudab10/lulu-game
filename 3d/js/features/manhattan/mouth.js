@@ -15,6 +15,8 @@ import * as L from "../town/towns/manhattan-lines.js";
 
 const M = MOUTH, RD = M.road.d;
 const ss = x => x * x * (3 - 2 * x);
+export const SLIP = M.slip;
+const ACC = 60;      // (m: the lane along the shoulder before the slip — short + narrow: Lakewood's ½-mile board stands at d 10.6 just past mouth B)
 /** The slip's centre line d at u (smooth from the shoulder out to the approach). */
 export const slipD = u => M.slip.d0 + (RD - M.slip.d0) * ss(Math.max(0, Math.min(1, (u - M.slip.u0) / (M.slip.u1 - M.slip.u0))));
 /** Her mouth frame at lap s: { id, m, u } for the mouth whose footprint holds s (± pad), or null. */
@@ -31,6 +33,8 @@ export function mouthAt(s, pad = 0) {
 export function mouthPaved(u, d, dirm) {
     const S = M.slip, R = M.road, P = M.plaza, T = M.tube;
     if (u >= S.u0 && u <= S.u1 && Math.abs(d - slipD(u)) <= S.half) return 2;
+    // the acceleration / deceleration lane along the shoulder before the slip, tapering into the highway
+    if (u >= S.u0 - ACC && u < S.u0 && d >= 7 && d <= 9 + 2.5 * (u - (S.u0 - ACC)) / ACC) return 2;
     if (u >= R.u0 && u <= R.u1) {
         let lo = RD - R.half, hi = RD + R.half;
         if (u >= P.u0 && u <= P.u1) { const w = P.wide * Math.min(1, Math.min(u - P.u0, P.u1 - u) / 12); if (dirm > 0) hi = Math.max(hi, RD + w); else lo = Math.min(lo, RD - w); }
@@ -39,26 +43,45 @@ export function mouthPaved(u, d, dirm) {
     if (u >= T.u0 && u <= T.u0 + T.len && Math.abs(d - RD) <= 7.3) return 2;
     return 0;
 }
+// ── a SMOOTH frame along the lap: the highway's heading samples wobble a little, which at d 50 is a metre-sized jog;
+//    the mouths use the centre line + a heading taken over a ±8 m chord (drawing, ground, walls and the swap alike) ──
+const _a = {}, _b = {}, _c = {};
+export function smoothAt(s, out = {}) {
+    const hw = ctx.world.highway;
+    hw.at(s - 8, _a); hw.at(s + 8, _b); hw.at(s, out);
+    const fx = _b.x - _a.x, fz = _b.z - _a.z, L = Math.hypot(fx, fz) || 1;
+    out.fx = fx / L; out.fz = fz / L; out.h = Math.atan2(out.fx, out.fz);
+    return out;
+}
+/** World point at lap (s, d) in the smooth frame. */
+export function smoothPoint(s, d, out = {}) {
+    smoothAt(s, out);
+    out.x += -out.fz * d; out.z += out.fx * d;          // (right = (−cos h, sin h) = (−fz, fx))
+    return out;
+}
 // the ground: she drives on it (the highway's own asphalt stops at the shoulder)
 let ON = () => false;
 paved.push((s, d) => {
-    if (d < 8 || d > RD + 14 || !ON()) return 0;
+    if (d < 8 || d > RD + 16 || !ON()) return 0;
     const at = mouthAt(s);
-    return at ? mouthPaved(at.u, d, at.m.dir) : 0;
+    if (!at) return 0;
+    // (the lap's (s, d) → the world → the smooth frame's d)
+    ctx.world.highway.point(s, d, _c); smoothAt(s, _a);
+    const ds = (_c.x - _a.x) * -_a.fz + (_c.z - _a.z) * _a.fx;
+    return mouthPaved(at.u, ds, at.m.dir);
 });
 
 /** A copy of mouth `m` at lap metre S (the lap's n-th copy): the tube's path, the lap frame helpers. */
 function frame(m, S) {
-    const hw = ctx.world.highway;
     const sOf = u => S + m.dir * u;
     return {
         m, S, sOf,
-        /** world point at mouth-frame (u, d) */
-        pt: (u, d, o = {}) => hw.point(sOf(u), d, o),
+        /** world point at mouth-frame (u, d) — the smooth frame */
+        pt: (u, d, o = {}) => smoothPoint(sOf(u), d, o),
         /** the tube: t from the portal in, r to the right of the way in */
-        P: (t, r, o = {}) => hw.point(sOf(M.tube.u0 + t), RD + m.dir * r, o),
+        P: (t, r, o = {}) => smoothPoint(sOf(M.tube.u0 + t), RD + m.dir * r, o),
         /** the way-in heading at tube depth t */
-        hIn: t => { const p = hw.point(sOf(M.tube.u0 + t), RD, {}); return p.h + (m.dir > 0 ? 0 : Math.PI); },
+        hIn: t => { const p = smoothAt(sOf(M.tube.u0 + t), {}); return p.h + (m.dir > 0 ? 0 : Math.PI); },
     };
 }
 
@@ -108,6 +131,7 @@ function buildCopy(m, S) {
     // the asphalt: the slip, the approach (+ the plaza's widening), the tube's floor
     const add = (mesh) => { group.add(mesh); if (mesh.geometry) own.push(mesh.geometry); return mesh; };
     add(band(F, M.slip.u0, M.slip.u1, u => [slipD(u) - M.slip.half, slipD(u) + M.slip.half], 0.035, roadMat));
+    add(band(F, M.slip.u0 - ACC, M.slip.u0 + 0.5, u => [6.9, 9 + 2.5 * (u - (M.slip.u0 - ACC)) / ACC], 0.034, roadMat, 3));
     add(band(F, M.road.u0, M.road.u1, u => {
         let lo = RD - M.road.half, hi = RD + M.road.half;
         if (u >= P.u0 && u <= P.u1) { const w = P.wide * Math.min(1, Math.min(u - P.u0, P.u1 - u) / 12); if (dir > 0) hi = Math.max(hi, RD + w); else lo = Math.min(lo, RD - w); }
@@ -116,28 +140,27 @@ function buildCopy(m, S) {
     add(band(F, M.tube.u0 - 1, M.tube.u0 + M.tube.len, () => [RD - 7.3, RD + 7.3], 0.035, roadMat));
     // the paint + the plaza (one vertex-coloured mesh)
     const B = [], p = {};
-    for (let u = M.road.u0; u < M.tube.u0 + M.tube.len; u += 2) {       // the double yellow down the middle
-        if (u > P.u0 - 4 && u < P.u1 + 4) continue;
-        for (const o of [-0.14, 0.14]) { F.pt(u + 1, RD + o, p); B.push([{ x: p.x, z: p.z }, 0.1, 0.02, 2.05, "#F2C230", p.h, 0.04]); }
-    }
-    for (let u = M.slip.u0 + 6; u < M.slip.u1; u += 2) { F.pt(u + 1, slipD(u + 1), p); B.push([{ x: p.x, z: p.z }, 0.12, 0.02, 2.1, "#F2C230", p.h + Math.atan2(slipD(u + 2) - slipD(u), 2) * -1 * dir, 0.04]); }
+    // the double yellow: two continuous ribbons down the slip's + the approach's middle (none across the plaza)
+    const yellow = new THREE.MeshBasicMaterial({ color: "#F2C230", fog: true, side: THREE.DoubleSide }); own.push(yellow);
+    const mid = u => (u < M.slip.u1 ? slipD(u) : RD);
+    for (const o of [-0.14, 0.14]) for (const [u0, u1] of [[M.slip.u0 + 6, P.u0 - 4], [P.u1 + 4, M.tube.u0 + M.tube.len]]) add(band(F, u0, u1, u => [mid(u) + o - 0.06, mid(u) + o + 0.06], 0.045, yellow, 2));
     // the canopy over the plaza, its columns, the islands, the booths (with Marv / Dolores in them)
     const cu = (P.canopy[0] + P.canopy[1]) / 2, cl = P.canopy[1] - P.canopy[0], dMid = RD + dir * 4.5;
     F.pt(cu, dMid, p); const hC = p.h;
-    B.push([{ x: p.x, z: p.z }, 19, 0.7, cl, "#E6E1D6", hC, 5.6], [{ x: p.x, z: p.z }, 19.4, 0.5, cl + 0.4, m.id === "a" ? "#1E63B5" : "#F2C230", hC, 6.3]);
+    B.push([{ x: p.x, z: p.z }, 19, 0.7, cl, "#E6E1D6", hC, 8.0], [{ x: p.x, z: p.z }, 19.4, 0.5, cl + 0.4, m.id === "a" ? "#1E63B5" : "#F2C230", hC, 8.7]);
     const booths = [];
     for (const k of P.islands) {
         const di = RD + dir * k;
         F.pt(P.booths, di, p);
-        B.push([{ x: p.x, z: p.z }, 1.3, 0.25, 14, "#D7D2C6", p.h, 0], [{ x: p.x, z: p.z }, 0.5, 5.4, 0.5, "#9E978A", p.h, 0.25]);
+        B.push([{ x: p.x, z: p.z }, 1.3, 0.25, 14, "#D7D2C6", p.h, 0], [{ x: p.x, z: p.z }, 0.5, 7.8, 0.5, "#9E978A", p.h, 0.25]);
         // (yellow-and-black bumpers at the island's nose)
         const q = {}; F.pt(P.booths - 7.2, di, q); B.push([{ x: q.x, z: q.z }, 0.7, 0.7, 0.5, "#FBC02D", q.h, 0.25], [{ x: q.x, z: q.z }, 0.72, 0.16, 0.52, "#212121", q.h, 0.52]);
         if (k !== P.islands[P.islands.length - 1]) {
             // a booth with its windows OPEN (four corner posts, a waist-high wall, a roof): the collector shows
             const bc = m.id === "a" ? "#1E63B5" : "#C99A12";
-            B.push([{ x: p.x, z: p.z }, 1.7, 1.1, 2.6, "#F4F1EA", p.h, 0.25]);
-            for (const [a2, b2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const o = {}; F.pt(P.booths + b2 * 1.22, di + a2 * 0.78 * dir, o); B.push([{ x: o.x, z: o.z }, 0.16, 1.6, 0.16, "#F4F1EA", p.h, 1.35]); }
-            B.push([{ x: p.x, z: p.z }, 1.9, 0.35, 2.9, bc, p.h, 2.95], [{ x: p.x, z: p.z }, 1.7, 0.08, 2.6, "#CFD8DC", p.h, 1.36]);
+            B.push([{ x: p.x, z: p.z }, 1.7, 0.75, 2.6, "#F4F1EA", p.h, 0.25]);
+            for (const [a2, b2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const o = {}; F.pt(P.booths + b2 * 1.22, di + a2 * 0.78 * dir, o); B.push([{ x: o.x, z: o.z }, 0.16, 2.0, 0.16, "#F4F1EA", p.h, 1.0]); }
+            B.push([{ x: p.x, z: p.z }, 1.9, 0.35, 2.9, bc, p.h, 3.0], [{ x: p.x, z: p.z }, 1.7, 0.08, 2.6, "#CFD8DC", p.h, 1.0]);
             booths.push({ x: p.x, z: p.z, h: p.h, k });
         }
     }
@@ -146,11 +169,11 @@ function buildCopy(m, S) {
     // the canopy's ceiling, lit (a toll plaza is bright under its roof), and its lamp panels
     {
         const n = 6, pos = [], idx = [];
-        for (let k = 0; k <= n; k++) { const u = P.canopy[0] + (cl * k) / n; for (const dd of [-9.4, 9.4]) { F.pt(u, dMid + dd, p); pos.push(p.x, 5.58, p.z); } if (k) { const i = (k - 1) * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
+        for (let k = 0; k <= n; k++) { const u = P.canopy[0] + (cl * k) / n; for (const dd of [-9.4, 9.4]) { F.pt(u, dMid + dd, p); pos.push(p.x, 7.98, p.z); } if (k) { const i = (k - 1) * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
         const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
         const ceil = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#D8D3C6", side: THREE.DoubleSide, fog: true })); ceil.name = "MhCanopyCeiling"; add(ceil); own.push(ceil.material);
         const LP = [];
-        for (const ld of P.lanes) for (let u = P.canopy[0] + 3; u < P.canopy[1] - 2; u += 6) { F.pt(u, RD + dir * ld, p); LP.push([{ x: p.x, z: p.z }, 1.6, 0.06, 2.2, "#FFF8E1", p.h, 5.5]); }
+        for (const ld of P.lanes) for (let u = P.canopy[0] + 3; u < P.canopy[1] - 2; u += 6) { F.pt(u, RD + dir * ld, p); LP.push([{ x: p.x, z: p.z }, 1.6, 0.06, 2.2, "#FFF8E1", p.h, 7.9]); }
         const lamps = new THREE.Mesh(colorBoxes(LP), new THREE.MeshBasicMaterial({ vertexColors: true, fog: true })); lamps.name = "MhCanopyLamps"; add(lamps); own.push(lamps.material);
     }
     // over each inbound lane, on the canopy's front: what the lane is (lit boards)
@@ -158,7 +181,7 @@ function buildCopy(m, S) {
         F.pt(P.canopy[0] - 0.4, RD + dir * ld, p);
         const tex = laneTex(i === P.lanes.length - 1 ? "pass" : "toll");
         const b = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.1), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: true }));
-        b.position.set(p.x, 4.85, p.z); b.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(b); own.push(b.geometry, b.material);
+        b.position.set(p.x, 7.25, p.z); b.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(b); own.push(b.geometry, b.material);
     });
     // the arms (one per inbound lane: pivot on the island to its right) + the lane lights
     const armMat = new THREE.MeshStandardMaterial({ color: "#F4F4F4", roughness: 0.6 }), armRed = new THREE.MeshStandardMaterial({ color: "#D32F2F", roughness: 0.6 });
@@ -186,7 +209,7 @@ function buildCopy(m, S) {
     // the toll board on the canopy's face (toward the way in)
     F.pt(P.canopy[0] - 0.6, dMid, p);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), new THREE.MeshBasicMaterial({ map: signTex(m), side: THREE.DoubleSide }));
-    sign.position.set(p.x, 7.75, p.z); sign.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(sign); own.push(sign.geometry, sign.material);
+    sign.position.set(p.x, 10.15, p.z); sign.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(sign); own.push(sign.geometry, sign.material);
     ctx.scene.add(group);
     const ms = performance.now() - t0;
     MOUTH_STATE.built++; MOUTH_STATE.ms += ms; MOUTH_STATE.worst = Math.max(MOUTH_STATE.worst, ms);
@@ -201,13 +224,13 @@ function buildCopy(m, S) {
         for (const b of booths) {
             const fx = Math.cos(b.h) * dir, fz = -Math.sin(b.h) * dir;      // (toward the lane at the booth's left: −d)
             const at = (dx, y) => ({ x: b.x + fx * dx, z: b.z + fz * dx });
-            F2.push([at(0.15), 0.62, 0.75, 0.42, look.top, b.h, 1.05], [at(0.15), 0.78, 0.18, 0.5, look.top, b.h, 1.62]);       // torso, shoulders
-            F2.push([at(0.32), 0.17, 0.5, 0.17, look.top, b.h, 1.2]);                                                            // an arm on the sill
-            F2.push([at(0.15), 0.4, 0.42, 0.4, "#F1C27D", b.h, 1.8], [at(0.1), 0.44, 0.14, 0.44, look.hair, b.h, 2.2]);         // head, hair
-            if (look.cap) F2.push([at(0.15), 0.46, 0.14, 0.46, look.cap, b.h, 2.26], [at(0.42), 0.3, 0.05, 0.34, look.cap, b.h, 2.27]);   // cap + brim
-            F2.push([at(0.36), 0.05, 0.08, 0.3, "#3E2723", b.h, 2.02]);                                                          // a mouth that talks a lot
+            F2.push([at(0.45), 0.72, 0.85, 0.5, look.top, b.h, 1.15], [at(0.5), 0.9, 0.2, 0.58, look.top, b.h, 1.85]);       // torso, shoulders (leaning out)
+            F2.push([at(0.95), 0.6, 0.18, 0.18, look.top, b.h, 1.55], [at(1.25), 0.2, 0.2, 0.2, "#F1C27D", b.h, 1.55]);      // an arm out of the window, a hand                                                            // an arm on the sill
+            F2.push([at(0.6), 0.5, 0.52, 0.5, "#F1C27D", b.h, 2.05], [at(0.55), 0.54, 0.16, 0.54, look.hair, b.h, 2.55]);         // head, hair
+            if (look.cap) F2.push([at(0.6), 0.56, 0.18, 0.56, look.cap, b.h, 2.6], [at(0.95), 0.36, 0.06, 0.4, look.cap, b.h, 2.62]);   // cap + brim
+            F2.push([at(0.87), 0.06, 0.1, 0.3, "#3E2723", b.h, 2.2], [at(0.87), 0.06, 0.08, 0.08, "#212121", b.h, 2.38]);                                                          // a mouth that talks a lot
         }
-        if (F2.length) { const fm = new THREE.Mesh(colorBoxes(F2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); fm.name = "MhCollectors"; add(fm); own.push(fm.material); people.push(fm, fm); }
+        if (F2.length) { const fm = new THREE.Mesh(colorBoxes(F2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, emissive: "#3a3330" })); fm.name = "MhCollectors"; add(fm); own.push(fm.material); people.push(fm, fm); }
     }
     return { F, m, S, group, tube: T, arms, lights, heads, people, dispose() { if (group.parent) group.parent.remove(group); T.dispose(); for (const x of own) x.dispose && x.dispose(); } };
 }
