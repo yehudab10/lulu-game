@@ -183,7 +183,7 @@ async function sweep(t, ctx0 = {}) {
       await t.stick(0, 0);
       if (!went) {
         how = "✋ (walking in didn't take)";
-        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${P.x}, 0.05, ${P.z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); if (${JSON.stringify(n)}) F.lulu.obj.rotation.y = Math.atan2(-${n ? n.x : 0}, -${n ? n.z : 0}); return true; })()`);
+        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${P.x}, 0.05, ${P.z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); if (${JSON.stringify(n)}) F.lulu.obj.rotation.y = Math.atan2(-(${n ? n.x : 0}), -(${n ? n.z : 0})); return true; })()`);
         await t.frames(12);
       }
     }
