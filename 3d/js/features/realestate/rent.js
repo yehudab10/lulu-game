@@ -3,7 +3,8 @@
 // RENT (golden rule 5 by ECONOMICS — ci/limits, no wall): a home with a tenant earns RENT.share (1 %) of its value per
 // real day she PLAYS, into that home's mailbox (✋ 📬 to collect; it piles up to RENT.pileDays days' worth), less its
 // upkeep + property tax — her n-th house costs keep(n) of its rent (data.js), and a tenant is away now and then
-// (RENT.vacancy): each house adds less, and past the 5th one more loses money — never a money printer. A mailbox in the red
+// (RENT.vacancy): each house adds a little less than the one before and ALWAYS adds (golden rule 14 › More never makes
+// less: netShare(n) = 0.95 × 0.8^n ≥ 0.1) — never a money printer: each house costs its price, and a vacant day its bills. A mailbox in the red
 // is the tax office's letter: collecting it pays the bill (never below 0). Days she
 // doesn't play earn nothing. The tenant moves in the day after the realtor finds them; a home with a tenant can't be
 // redecorated (it's their home now); she can ask them to leave any time.
