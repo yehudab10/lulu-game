@@ -3979,6 +3979,24 @@ changes at every room boundary and dropped the 👯 name until the next knock. �
 rule skips a recognised friend. Tests: `accountsfriends` (LIVE: both playing, one clock 3 h fast, nothing done by hand),
 `moveout` (a friend on the porch), `friendsride` (🙈).
 
+**A friend who is playing shows as playing (ci/presence; owner 2026-12-21: "says he's not playing even tho he is").**
+Cause: `room.js` pinged every 25 s but never listened for the answer — a phone that sleeps / switches app / hands over
+Wi-Fi↔cellular leaves the socket SILENT while it still says OPEN (no close comes), so her game sat in its doorbell for
+the rest of the session while no knock reached it: friends saw "not playing" for good, she still saw them (her knocks are
+fresh sockets). Now every room that stays keeps `heard` (any message), pokes (`pi`) after `DOG.quiet` (30 s, above the
+25 s ping: no extra traffic) and drops + reopens a socket that doesn't answer in `DOG.wait`, or that hangs opening;
+`wake()` asks at once on visible / online / pageshow / focus. `opts.onBack(r)` → the doorbell knocks at every friend's
+door (≤ 1 per 15 s: they had her as not playing). `index.js` knocks when the page comes back (≤ 1 per 30 s); 👯 re-knocks
+every 20 s while its home view is up (`ui.js` › statusTick). `bell.js` › `seen` carries `why` (away · quiet · net · card)
+and `ok` (her last answer): the row says not playing · couldn't reach them · new friend (`offWhy`), one lost knock doesn't
+flip a friend who answered in the last 90 s, `checkAll` knocks a quiet one once more; ↻ Check again on a friend's page.
+Secrets: `server.js` keeps `f.pk` (their key) / `f.ks` (the key `s` came from) — a changed key remakes `s` and re-seals my
+card; a card (or, in `onKnock`, a knock) that won't open with `s` but opens with the secret from our long-term keys moves
+this side to that one (two sides holding different secrets — an in-person one vs the keys' — heard nothing from each
+other, for good). 🩺 `check.js` — the friends check (👯 ⚙️, copyable; the 🐞 report's details with names left out): account,
+online play, my doorbell (heard / reopened), clock, and per friend card · key · last answer · what the last knock found —
+no ids, doorbells, secrets. Test: `friendsplaying` (SILENT fails on the old room.js).
+
 **Accounts + unique usernames (accounts, ci/accounts — `features/accounts` + `server/accounts.mjs`):** the owner (2026-11-26):
 "add real usernames … unique … make the friends thing work even if a player is offline. Like a real multiplayer game."
 **One account** = `ctx.player`'s random id + device secret (the pair the property registry already used; the server keeps

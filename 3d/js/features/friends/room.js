@@ -20,7 +20,7 @@ const OPEN = new Set();
 /** Rooms open right now (tests: { id, stay, connected, peers, heard: ms since the relay was last heard, drops }). */
 export const openRooms = () => [...OPEN].map(r => ({ id: r.id, stay: r.stay, connected: r.connected, peers: r.peers.size, heard: r.heard ? Date.now() - r.heard : -1, drops: r.drops }));
 // (the watchdog's times; a test page runs them shorter)
-const DOG = { quiet: 20000, wait: 10000, connect: 20000, every: 2000 };
+const DOG = { quiet: 30000, wait: 10000, connect: 20000, every: 2000 };      // (quiet > the 25 s ping: no extra traffic while all is well)
 if (ctx.TEST) Object.assign(DOG, { quiet: 4000, wait: 4000, connect: 8000, every: 500 });
 const hidden = () => typeof document !== "undefined" && document.hidden;
 /** Ask every room that stays whether the relay still hears it (back on the page / back online). */
