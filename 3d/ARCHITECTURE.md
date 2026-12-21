@@ -2034,6 +2034,35 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**Props that are for something (features/houseitems, ci/props — roadmap 75; audit `docs/next/ci-props.md`):** landing 1 —
+the inventory is HAND + 2 POCKETS (`BAG_MAX` 3; `S.away` = the hand is empty, everything pocketed). `plan(it)` says what a
+press would do HERE (a context row first, food + a chasing cop → DROP, then the item's `verbs` with a target, else STOW) →
+`{ verb, label, short, lose, asked, target }`; `use()` does it. STOW puts it away (act STOW: the `pocket` gesture, it shrinks
+into her bag; the hand prop is kept drawn `R.keepT` until it gets there), a press with an empty hand = TAKE (it grows into her
+hand), double press / 🔄 = the next thing. A loss nobody asked for (`lose && !asked`: eat, give to a stranger, throw, a toss
+from the car with nobody to land on) is ARMED by the first press (act OFFER: the `reach` gesture) and done by a second within
+3 s; giving back to its owner / Fayge, a chasing cop, a context row count as asked. The hand chip (`#hiChip`, a `.pill` in
+`#hud .hud-tl`, on foot while she carries anything; rebuilt only when its text changes, polled 5×/s) and the 🎒 touch button
+show `plan()`'s label. Every line `say()`s with `own: true` (it answers her press — the pop-up ration never drops it). SQUEAK /
+WEAR lampshade call `ctx.homes.stare(r, n, lines, kidLines)` (homes/crowd.js `crowdStare`: the nearest ≤ 4 look at her, kids
+hop + wave, grown-ups point, one says a `STARE` line) and record a react deed (`MARKS`, group street, once per prop + verb a
+played day). `add()` refuses a 4th thing (a line). `law:arrest` drops the stolen things (evidence). WEAR / SHOW are no longer
+fallbacks; the black hat only goes back (its owner, the shul's gabbai); challah is food and a gift (no DROP / TOSS / crumbs).
+Landing 2 — purposes as `contexts.js` rows at the top (a porch / a stoop / the rain beat the pigeons): `panRain` (WHEN `wet`:
+`ctx.atmos.weather` rain / snow) + `panPigeons` (`do: "wearIt"` — useContext puts it on, quietly, its own line), `broomStoop`
+(PROBES `stoop`: an open storefront's door ≤ 4 m → `remember("SWEEP")`, group trade), `sprayPlants` (PROBES `porch`:
+`ctx.homes.householdAt` ≤ 3.5 m, someone lives there → `ctx.homes.favour(key, "plants")` + a react deed; once a door a played
+day in `R.marked`). `interior:enter` (not "home", not inside homes' houses) with a BONK-able thing in hand → `S.away` + the
+room's bubble (`LINES.SHOP`). homes/safes.js `panIn` also takes `ctx.houseitems.has("pan")`. `ctx.houseitems.holding(id)`:
+that thing in her hand on foot (ci/robbery's ladle). Landing 3 — `act.js › VERB_ACT` maps every verb (+ STOW / TAKE / ARM and
+the car uses `CAR:<kind>`) to an animation; `actFor(verb, D)` / `hasAct(kind)`; index.js plays BONK / THROW through it, and
+`scripts/tests3d/propsanim.js` checks every item's verbs, its car use and every context row's `fx` — a new verb without an
+animation fails. At the wheel `playCar(kind, { prop, beat, keepProp })` raises a code-built arm (capsule + hand, made once, on
+the car's head anchor's parent, hidden when idle) through `CAR_KINDS` keyframes (rotZ out / across, rotX to the wheel); the
+thing rides in its hand and leaves at the beat (the toss flies from there; the lampshade shows on her head then). A GIVE to a
+homes crowd neighbour (`target.ped`) sets their lookAt + point (reach) and a wave / hop on arrival; SQUEAK wobbles the chicken.
+Friends see her hand + worn prop (`x.hi`); her prop GESTURES are not on the wire (that would be a new field — rule 11).
+
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
 house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
 BLOCK WITHOUT ONE: `setDoors()` gets the town's doors in street order from homes/index.js, `runsOf()` cuts them into runs of

@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "finance-advisor-knows", date: "2026-12-21", kind: "small", emoji: "🗂️", title: "The advisor hears first",
         text: "Brief the mayor and you hear about the paving contract before the town does. Feldstein's shares jump at the bell. Buying early is a crime." },
+    { id: "props-for-something", date: "2026-12-21", kind: "small", emoji: "🧹", title: "Things that help",
+        text: "Sweep a shop's stoop and the owner remembers. Water a porch's plants. Caught in the rain? The frying pan makes a great helmet." },
+    { id: "props-hand-chip", date: "2026-12-21", kind: "small", emoji: "🎒", title: "What's in your hand",
+        text: "Things from houses now show by your hearts, with what one press will do right here. Nothing to do? It goes back in your bag." },
     { id: "finance-crooked-side", date: "2026-12-21", kind: "small", emoji: "🎩", title: "Gelt Street's crooked side",
         text: "A little voice at the desk, a rumour on KVETCH, a tip from a visitor. It might pay a bit. The Fairness Commission reads every tape.", where: "midwood:bank" },
     { id: "finance-fund-office", date: "2026-12-21", kind: "small", emoji: "🏦", title: "Funds and funny business",

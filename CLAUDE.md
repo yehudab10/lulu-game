@@ -90,7 +90,9 @@ Rules from those entries that apply to everyone:
 - **Land something a player would notice → ONE note** in `features/whatsnew/notes.js` in its house style (≤ 2 a landing,
   ≤ 3 "big" a day).
 - **No repeatable free coins** (AGENTS.md golden rule 5); the casino + lottery wagers are the one recorded exception,
-  behind THE 18+ SWITCH `ctx.adult` (`core/ctx.js`; on for the web and the iPhone app from 2.1.0). Bars / bets go behind it.
+  recorded in rule 5. **There is no 18+ switch any more** (owner 2026-12-21: "Everything should be unlocked for all
+  players"): `ctx.adult` is always true for players (`core/ctx.js`; `?adult=0` is a test knob only) — gate nothing new on
+  it and build no "18+ off" variant.
 - **Overseas has ONE gate, `ctx.region`** (us / il — `features/abroad`); US-only things ask it, never their own flag.
 - **Dina's mode gets nothing new.** Cartoon only. Nothing holy is a prop, a gag or a reward. No real-world politics.
 - **No new pop-ups** (the calm budget): news is a line someone says, a letter, a row in 📱.
