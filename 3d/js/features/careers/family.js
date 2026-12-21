@@ -219,7 +219,7 @@ on("town:leave", dropCrew);
 // ── 🪝 THE FAMILY FOR OTHER FEATURES (ctx.careers.family — ci/robbery, ci/corporate; ARCHITECTURE › Careers › The family
 //    for other features). Small, guarded, read-mostly: nothing here moves her coins (the caller takes / pays its own), never
 //    another player. Off (the switch, Dina's mode, abroad) → every call answers null / false / 0. ──
-export const TURF = { town: "midwood", r: 220, cut: 0.15, fenceBack: 0.7, fenceMember: 0.8, heatFreelance: 3, boss: "Don Zalman", block: "Shpilkis Appetizing's block" };
+export const TURF = { town: "midwood", r: 220, cut: 0.15, fenceBack: 0.7, fenceMember: 0.8, heatFreelance: 3, repeatHeat: 6, boss: "Don Zalman", block: "Shpilkis Appetizing's block" };
 const famOn = () => { try { return live("mafia"); } catch (e) { return false; } };
 const talked = () => { try { return (S().n.famTalked | 0) > 0; } catch (e) { return false; } };
 const dayKey = () => R.dayKeyOf(now());
@@ -254,16 +254,25 @@ export const FAMILY = {
      *  Taking it is the caller's: FAMILY.took(kind) marks the day. */
     offer() {
         if (!FAMILY.member() || talked()) return null;
-        const s = S(); if (s.tries.famOffer === dayKey()) return null;
+        // (ci/limits — was: one a real day, then nothing. The Capo always has something; a second job the same day is hotter:
+        //  the took() adds underworld heat TURF.repeatHeat × the jobs already taken today, and Aunt Frumie SAYS so)
+        const s = S(), again = s.tries.famOffer === dayKey() ? Math.max(1, s.n.famOfferN | 0) : 0;
         const r = FAMILY.rank();
         const kinds = ["tip"].concat(r >= 2 ? ["driver"] : [], r >= 3 ? ["crew"] : []);
         const kind = kinds[Math.floor(R.rng(R.dayKeyOf(now()).length * 31 + r)() * kinds.length)];
         const L = { tip: "Aunt Frumie, on the phone: \"The jeweller on Avenue J leaves the back door open on Thursdays. You didn't hear it from me. The Don takes a fifth.\"",
             driver: "\"Nephew Mottel drives. He waits round the corner with the engine on. He also brings sandwiches.\"",
             crew: "\"Take Big Moishe and Little Moishe. They don't talk. Little Moishe doesn't even whistle.\"" };
-        return { kind, line: L[kind], cut: kind === "tip" ? 0.2 : 0.1 };
+        const line = again ? `Aunt Frumie: "AGAIN today? The precinct's already asking about this morning. Fine — but it's hot out there, bubbele. Very hot." ` + L[kind] : L[kind];
+        return { kind, line, cut: kind === "tip" ? 0.2 : 0.1, again, heat: again * TURF.repeatHeat };
     },
-    took(kind) { if (!FAMILY.member()) return false; S().tries.famOffer = dayKey(); saveSoon(); K.log.push({ ev: "famOffer", kind, at: now() }); return true; },
+    took(kind) {
+        if (!FAMILY.member()) return false;
+        const s = S(), again = s.tries.famOffer === dayKey() ? Math.max(1, s.n.famOfferN | 0) : 0;
+        s.tries.famOffer = dayKey(); s.n.famOfferN = again + 1; saveSoon();
+        if (again) try { if (ctx.underworld && ctx.underworld.addHeat) ctx.underworld.addHeat(again * TURF.repeatHeat, "family"); } catch (e) { /* */ }
+        K.log.push({ ev: "famOffer", kind, at: now(), again }); return true;
+    },
     /** A freelancer hit the family's block: the family noticed → { line, heat } | null (the caller shows the line; the heat is
      *  added to underworld's here). */
     noticed(town, x, z) {

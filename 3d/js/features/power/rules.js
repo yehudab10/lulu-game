@@ -68,6 +68,14 @@ export function use(list, now, per, week = FAVOURS.week) {
     L.push(now);
     return L;
 }
+/** (ci/limits) How many past the week's own ones THIS one would be (0 = one of the free ones). */
+export const extra = (list, now, per, week = FAVOURS.week) => Math.max(0, inWeek(list, now, week).length - per + 1);
+/** The mayor's price for one more this week: 0 while one's left, then base, 2×base, 4×base… (a sink, never a refund). */
+export const againPrice = (list, now, per, base = FAVOURS.mayorAgain, week = FAVOURS.week) => { const k = extra(list, now, per, week); return k ? base * Math.pow(2, k - 1) : 0; };
+/** The captain's odds of one more this week: 1 while one's left, then half, a quarter… */
+export const againOdds = (list, now, per, half = FAVOURS.captainAgain, week = FAVOURS.week) => Math.pow(half, extra(list, now, per, week));
+/** Mark one more used (past the free ones too) → the pruned list. */
+export const mark = (list, now, week = FAVOURS.week) => inWeek(list, now, week).concat([now]);
 /** When the next one frees up (ms) — 0 = now. */
 export function nextFree(list, now, per, week = FAVOURS.week) {
     const L = inWeek(list, now, week).sort((a, b) => a - b);

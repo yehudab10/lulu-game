@@ -14,14 +14,14 @@
 // The pot is one robbery's foil pay (PAY.foil), set when it's staged: her OWN catch pays her as it always did; a
 // stranger's catch pays the catcher ⅔ of the pot (all of it if the player whose robbery it was never touched it) and her
 // the other ⅓ only if she helped — never more than the pot, never multiplied by whoever stands around. A stranger's
-// catches pay at most PUB.catchDay a real day (past that: the thank-you, no coins). Late arrivals read the live claims
+// catches pay in full PUB.catchDay a real day (past that each × ½ — ci/limits, data.js › thinOf). Late arrivals read the live claims
 // (ctx.mp.claims()) — the chip + the beacon show where it is. Claims off (the relay's flag, offline, a party) → every
 // call answers null and the robbery is exactly today's.
 import { ctx, on, hook } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { PAY } from "./data.js";
+import { PAY, thinOf } from "./data.js";
 import { inParty, inTown, onFoot, luluPos, setChip, setBeacon, fmtM, g, sfx, stat, luluSays, pick, burst, confetti } from "./common.js";
 
 export const PUB = { hold: ctx.TEST ? 8 : 40, max: 180, ttl: 60000, catchDay: 3, bumpR: 3.2, bumpV: 4, rams: 3, near: 220 };
@@ -125,8 +125,9 @@ function caughtBy(cur, how) {
         if (!res.ok) { H.toast("🙅 Someone already caught him.", "", { key: "heist:pub", prio: 2 }); S.log.push({ how, ok: false, d: cur.d }); return; }
         // (the claim as it stands NOW — she may have rammed it a moment ago: her ⅓ is part of the same pot)
         const now = mp().claims().get(cur.k), d = now && now.d && now.d.id === cur.d.id ? now.d : cur.d;
-        const share = split(d.pot || 0, !!d.h).catcher, paid = today() < PUB.catchDay ? share : 0;
-        if (paid > 0) { FD.n++; saveSoon(); addCoins(paid, "heist:foilPub"); }
+        // (ci/limits: no wall — past PUB.catchDay today a stranger's catch pays × thinOf: the reward fund's thin)
+        const share = split(d.pot || 0, !!d.h).catcher, paid = Math.round(share * thinOf(today(), PUB.catchDay));
+        if (share > 0) { FD.n++; saveSoon(); } if (paid > 0) addCoins(paid, "heist:foilPub");
         stat("heistFoils", 1);
         sfx.yay();
         const at = cur.robber || cur.car;

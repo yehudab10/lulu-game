@@ -20,8 +20,9 @@ export const SAFE = {
     block: { run: 6, gap: 30 },
     // (the owner 2026-11-29, "more generous": 4 a day, each again after 3 days, 120–320 — still a score, not a salary)
     cash: { min: 120, max: 320, base: 120, perPerson: 45, jitter: 25 },   // per safe, by how many live there (2 → ~120, 4 → ~210, 6 → ~300)
-    dayCap: 4,                                          // safes opened a REAL day
-    dayCash: 1000,                                      // …and at most this much from safes a real day (the 4th fat one gets trimmed)
+    // (ci/limits, the owner 2026-12-21: "world limited naturally rather than hard limits" — no day wall any more: see NOTICED)
+    dayCap: 4,                                          // safes a REAL day before the town notices (past it each is half as fat)
+    dayCash: 1000,                                      // safe cash a real day at full weight (past it each coin × e^(−over/NOTICED.tail))
     again: 3,                                           // the same safe again after this many REAL days (they restock + change the code)
     tryNoise: 2.8, tryTime: 0.7,                        // a wrong try: a CLUNK this loud (m), and the dial's turn
     lookNoise: 1.2, lookTime: 1.1,                      // a look at the fridge / under the phone
@@ -96,7 +97,7 @@ export const CLUE_TEXT = {
 export const DIAL = {
     open: ["*CLICK* …the door swings open. 🤩", "*clunk… CLICK* — OPEN SESAME. In Yiddish, probably."],
     wrong: ["*CLUNK*", "*CLUNK* …no.", "*CLUNK* …hmm."],
-    capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",
+    capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",   // (unused since ci/limits — kept for old saves' logs)
     hit: "…empty, and they've changed the code. (Give it a few days.)",
 };
 /** 🍳 THE LOUD WAY (golden rule 14 — the world says no, not the game; the coordinator 2026-12-20: "the pan: very loud, a strike
@@ -114,6 +115,24 @@ export const BASH = {
     stopped: "…not now — she's been SEEN.",
     guest: ["WHAT was THAT?! — is that our SAFE?! With MY PAN?!", "What's that BANGING?! …we invite you in and you take a PAN to the SAFE?! OUT!"],
 };
+
+/** 📣 THE TOWN NOTICES (ci/limits, golden rule 14 › No hard limits either — was: 4 safes / 1,000 coins a real day, then
+ *  "(Tomorrow.)"). Nothing stops her: the safes stay crackable, but a street that's been hit all day gets careful — the
+ *  Shomrim group buzzes, families move the cash to the bank. Past `SAFE.dayCap` safes a day each one holds × `half` (the
+ *  5th ½, the 6th ¼…); past `SAFE.dayCash` coins a day each coin is worth e^(−over/tail). A grinder's endless day tends to
+ *  dayCash + tail (1,250) — the old wall's order of size; an honest day (≤ 4 safes, ≤ 1,000) is untouched. Said by her
+ *  bubble with the Shomrim's reason (`line`). Pure: takeOf(base, n, raw) → { take, raw, thin }. */
+export const NOTICED = { half: 0.5, tail: 250,
+    line: ["…lighter than it should be. The Shomrim group's been buzzing ALL day — people took their cash to the bank.",
+        "…half of it's gone. A note: \"moved the rest to the bank — there's a safe-cracker on the streets.\" Rude. Accurate.",
+        "…thin. The whole block's been hiding money since lunch. Word gets around."] };
+const curve = x => (x <= SAFE.dayCash ? x : SAFE.dayCash + NOTICED.tail * (1 - Math.exp(-(x - SAFE.dayCash) / NOTICED.tail)));
+/** What the n+1-th safe of a real day pays (n opened before it today, `raw` = the day's cash at full weight so far). */
+export function takeOf(base, n, raw) {
+    const fat = Math.round(base * Math.pow(NOTICED.half, Math.max(0, n + 1 - SAFE.dayCap)));
+    const take = Math.max(0, Math.round(curve(raw + fat)) - Math.round(curve(raw)));
+    return { take, raw: raw + fat, thin: take < base };
+}
 
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
 export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",

@@ -10,7 +10,7 @@ export const ID = "heist";
 // Cars in the shop: 150 · 300 · 450 · 600 · 900 · 1500 (Golden Lux) · 2500 (Black Ninja).
 // Side jobs: a cab fare 26–40 (+ tips), Uncle Moishe's getaway 230–300 + 25/★, a chop-shop car 90–180.
 // Bail / fines: the bounty is 13 × the charges' weight (cap 400); the precinct fines window 50 + 40 a charge.
-// So: foiling a robbery ≈ a good cab fare (the easy on-foot tackle: at most TUNE.robbery.footMax a run); a clean cartoon heist ≈ 1.2–2× the getaway job (the risk is a
+// So: foiling a robbery ≈ a good cab fare (the easy on-foot tackle: past TUNE.robbery.footDay a day it thins — ci/limits); a clean cartoon heist ≈ 1.2–2× the getaway job (the risk is a
 // real 3–4★ chase, an arrest + a conviction, and a warrant that follows her), at most ONE a run and one
 // every HEIST.cooldownMin minutes — 3–6 clean heists for the Ninja, not one. A snatcher never takes more
 // than SNATCH.capFrac of the wallet, capped at SNATCH.cap coins, and catching him refunds it all + a bonus.
@@ -19,9 +19,15 @@ export const PAY = {
     foilClean: 20,           // …without losing a heart doing it
     tackle: 35,              // …on foot: a flying tackle before he reaches the car (on top of foil)
     snatchBonus: 15,         // caught the moped snatcher: the coins back + this
-    snatchBonusDay: 3,       // …that bonus at most this many times a REAL day
+    snatchBonusDay: 3,       // …that bonus in full this many times a REAL day; past it × thinOf (ci/limits — "you again? the cops know you by name")
     carBonus: 20,            // yanked the car thief out of her car: + this
 };
+/** (ci/limits, golden rule 14 › No hard limits either — was: walking robberies 2 a run / 4 a day, then none; the snatcher's
+ *  bonus 3 a day, then 0; a stranger's public catches 3 a day, then 0.) The world keeps going: the robbers still rob, and
+ *  past the day's full ones the thank-you thins — × ½ each (the block has passed the hat all day). `n` = how many were paid
+ *  today before this one (0-based), `free` = the full ones. 200 in a day pay < (free + 1) full ones (limitsrules). */
+export const thinOf = (n, free) => (n < free ? 1 : Math.pow(0.5, n - free + 1));
+export const THIN_LINE = ["The shopkeeper: \"YOU again? We passed the hat — it's a small hat today.\"", "\"Hero of the block AGAIN? The block's run out of thank-you money. Here's what's left.\"", "The cop, writing it up: \"Lulu. Of course. The reward fund's thin today, kid.\""];
 export const HEIST = {
     base: { lakewood: 360, midwood: 420 },   // the take before the plan's multiplier and lost bags
     bags: 3,                 // money bags in the back seat; a hard crash bounces one out
@@ -48,8 +54,8 @@ export const TUNE = {
         townR: [35, 170],    // m: a town's bank / shop has to be this far from her to stage one
         footR: [8, 30],      // …walking: the door has to be this close (she runs 7.6 m/s)
         footFumble: 4,       // s the robber fights his money bag in the doorway when she's on foot (her window)
-        footMax: 2,          // robberies started while she's WALKING, a run (the tackle is the easy foil: capped)
-        footDay: 4,          // …and a REAL day (saved: ↺ Restart / a reload start a new run)
+        footMax: 2,          // (unused since ci/limits — the run cap is gone; footDay below thins the reward instead)
+        footDay: 4,          // walking foils a REAL day at full reward (saved); past it each pays × thinOf — the block's hat is passed out
         footRunV: 3.8,       // m/s he lugs it to the car then (4.6 when she's driving: no tackle to be had)
         storeAhead: 720,     // m: the highway's mini-mart goes up this far ahead (before its chunk is built)
         trigger: 95,         // m from the store / bank when the robber bursts out
@@ -162,8 +168,9 @@ export const JOB = {
     nah: "😇 Nah — I'm a good girl",
     nahLine: ["Good. Ima would DIE.", "Just here for the lollipop. Honest."],
     onBanner: "<b>💰 THE JOB IS ON</b><small>get in a car and pull up out front of the bank</small>",
-    cooldown: m => `The vault's timer says: come back in ${m} min. (one heist at a time, Lulu)`,
-    oneRun: "One heist a run, Lulu. Bubbe's heart can't take two.",
+    // (ci/limits — SAY IT: a person says why, not a rule) the vault's real time lock, said by the bank's manager; the run's one job, said by Bubbe
+    cooldown: m => `📱 Velvel: "The manager just set the vault's TIME LOCK after the last one — it won't open for anybody for ${m} min. Not even him."`,
+    oneRun: "📱 Bubbe: \"ONE bank a run, Lulu! Every cop in the county is at a bank door right now. My heart can't take two. Lie low.\"",
     cut: [
         ["LULU", "This is a stick-up… of RUGELACH! Everybody stay calm and nobody touch the babka!"],
         ["TELLER", "Sweetie, the rugelach is for the CUSTOMERS. …fine, take the bags. Take a lollipop too."],

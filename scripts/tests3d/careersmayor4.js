@@ -151,7 +151,8 @@ module.exports = {
       await g(`${CRK}.officeOffer(${R}, "Mrs. Fein", {})`);
       const paid = (await g(`${C}.paidToday()`)) - p0, r1 = await g(`ctx.policy.of("midwood", "roads")`);
       t.check(`the road contract: a kickback inside the careers cap (+${paid}), the crews slower this week (${r0} → ${r1})`, paid === 90 && r1 < r0);
-      t.check("…once a real day: he's gone from the desk", !await g(`${CRK}.officeRow("midwood")`));
+      // (ci/limits: no once-a-day — he's back, and a repeat today runs hotter: graft.js › REPEAT, proven in limitsrules)
+      t.check("…again today: he's back at the desk, and says people talk", /back/.test(await g(`${CRK}.officeRow("midwood")`) || ""));
       await leaveHall();
       const coins0 = await coins();
       await g(`(${CRK}.CR.force.played = 5, true)`);

@@ -17,7 +17,7 @@ import { addCoins } from "../../core/driving.js";
 import { wallet, store, saveSoon } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
-import { TUNE, PAY, SNATCH, THEFT } from "./data.js";
+import { TUNE, PAY, SNATCH, THEFT, thinOf, THIN_LINE } from "./data.js";
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, setChip, setBeacon, fmtM, sfx, burst, inTown, g, freeMode } from "./common.js";
 import { SKIN_SHOP } from "../garage/data.js";
@@ -154,8 +154,9 @@ function caught(ev) {
     if (ev.rider) { ev.rider.obj.rotation.z = 0.8; }
     // (the bonus: PAY.snatchBonusDay a REAL day, saved — a moped creeps up every few minutes she sits still, so catching
     //  him was a repeatable +15; what he took always comes back)
-    const SD = snatchDay(), bonus = SD.n < (PAY.snatchBonusDay || 3) ? PAY.snatchBonus : 0, back = ev.take;
-    if (bonus) { SD.n++; saveSoon(); }
+    //  (ci/limits: no wall — past the day's full ones the bonus thins, and the rider says why)
+    const SD = snatchDay(), th = thinOf(SD.n, PAY.snatchBonusDay || 3), bonus = Math.round(PAY.snatchBonus * th), back = ev.take;
+    SD.n++; saveSoon();
     // the wallet gets back exactly what he took (+ a bonus as ordinary coins)
     wallet.add(back);
     ctx.G.coins = (ctx.G.coins || 0) + back;
@@ -163,7 +164,7 @@ function caught(ev) {
     sfx.coin(); sfx.yay();
     burst(ev.x, 1.0, ev.z, 20, 3.5, [1, 0.84, 0.25], 0.35, 0.9);
     H.banner(`<b>🛵 GOT IT BACK! +${back} 💰${bonus ? ` (+${bonus} bonus)` : ""}</b><small>${pick(SNATCH.caught)}</small>`, 2600, { key: "heist:snatch", prio: 3 });
-    npcSays(ev.rider.obj, pick(SNATCH.caught), 2.2);
+    npcSays(ev.rider.obj, th < 1 ? pick(THIN_LINE) : pick(SNATCH.caught), 2.2);
     setChip(null); setBeacon(null);
     stat("heistSnatchCaught", 1);
     remember("snatch", { got: true, n: back });
