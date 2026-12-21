@@ -98,9 +98,9 @@ module.exports = {
     const ch = () => g(`window.__ch`);
     let [r1] = await lay(0, null);
     t.check("🎫 the first lay-low: the heat's off", r1 === true && await ch() === 1);
-    let [r2, s2] = await lay(1, true);
+    let [r2, s2] = await lay(0, true);
     t.check(`🎫 again the same day: the agent warns (${(s2[0] && s2[0][1] || "").slice(0, 40)}) — and a cop at arrivals knows her face: the heat stays`, r2 === true && /PATTERN/.test(s2[0][1]) && await ch() === 1 && s2.some(s => s[0] === "say" && /AGAIN/.test(s[2])));
-    let [r3] = await lay(1, false);
+    let [r3] = await lay(0, false);
     t.check("🎫 a second trip nobody spots: the heat's off (no second rest)", r3 === true && await ch() === 2);
 
     // ── the caps speak ──

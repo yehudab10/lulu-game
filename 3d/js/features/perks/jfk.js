@@ -42,8 +42,8 @@ export async function layLow(rt, api) {
     //  and a cop at arrivals may know the face: LAYLOW2.spot)
     const again = !once("layLow", true);
     if (again) {
-        const k2 = await rt.choose("Tickets", L.layLowAgain, ["‹ Not today", `🎫 Fly out again · ${JFK.layLow} 💰`], AGENT);
-        if (k2 !== 1 || rt.disposed) return false;
+        const k2 = await rt.choose("Tickets", L.layLowAgain, [`🎫 Fly out again · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
+        if (k2 !== 0 || rt.disposed) return false;
     } else {
         const k = await rt.choose("Tickets", fill(L.layLowAsk, { n: JFK.layLow }), [`🎫 Fly out · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
         if (k !== 0 || rt.disposed) return false;
