@@ -169,6 +169,7 @@ export function plan(it = cur()) {
     if (R.worn && R.worn.id === it.id) return P("UNWEAR");
     let m = matchContext(it.id, "street", R.force.ctx || null, it);
     if (m && (m.row.near === "pigeons" || m.row.near === "plate") && D.verbs.includes("GIVE") && !R.force.ctx && giveTarget(it)) m = null;      // (a person in reach beats the birds / reading the plate)
+    if (m && m.row.near !== "chase" && D.verbs.includes("BONK") && !R.force.ctx && bonkTarget()) m = null;      // (a crook / a cop on her tail within reach beats a calm use — rinsing her car, the pigeons)
     if (m) return P("CTX", { ctx: m, label: m.row.label ? fill(m.row.label, { e: D.emoji, vendor: m.target && m.target.name || "the vendor" }) : lbl("SHOW", it.id), short: SHORT.CTX, lose: !!m.row.consume, asked: true });
     const f = F();
     if ((f && f.chase || R.force.chase) && D.food && D.verbs.includes("DROP")) return P("DROP", { lose: true, asked: true });      // (food + a cop on her tail: set it down — he can't resist)
