@@ -15,7 +15,7 @@ import { models } from "../../../models.js";
 import { ctx } from "../../../core/ctx.js";
 import { defineInterior } from "../../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../../interiors/fx.js";
-import { bakeBoxes } from "../../interiors/dress.js";
+import { bakeBoxes, bakeGroup } from "../../interiors/dress.js";
 import * as kit from "../../shops/kit.js";
 import { PENS, L, SIGN, LOOK } from "./data.js";
 import { make, speciesById, looksOf, clockNow, wander, swim, h01, sizeOf } from "./animals.js";
@@ -157,6 +157,7 @@ function build(rt) {
       const ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.17, 0.014, 6, 20)), M("#4FC3F7")); w.add(ring);
       const ring2 = ring.clone(); ring2.position.z = 0.09; w.add(ring2);
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, s = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.012, 0.012, 0.09)), M("#4FC3F7")); s.position.set(Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.045); w.add(s); }
+      bakeGroup(rt, w);
       rt.add(w); D0.wheel = w;
       box(M("#4FC3F7"), LAY.hamsters.wheel.x - 0.01, LAY.hamsters.wheel.x + 0.01, 0.94, LAY.hamsters.wheel.y, LAY.hamsters.wheel.z - 0.03, LAY.hamsters.wheel.z - 0.01, true); }
     // the turtle's tank: glass edges, sand, a rock, the heat lamp (it glows)

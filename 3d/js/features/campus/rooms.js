@@ -12,7 +12,7 @@ import { models } from "../../models.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, wallTrim } from "../interiors/dress.js";
 import { buyExtra } from "../garage/buy.js";
 import { Rig, LodCrowd } from "../homes/rig.js";
 import { drawKumquat, drawScreen } from "../phonestore/art.js";
@@ -60,6 +60,7 @@ function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", 
     box(side, -W / 2 - 0.14, -W / 2, 0, H, -D / 2, D / 2);
     box(side, W / 2, W / 2 + 0.14, 0, H, -D / 2, D / 2);
     // the front: a low sill + glass panes either side of the doorway, a lintel over it
+    wallTrim(box, { W, D, H, wall, dado: false, tone: "#5E6A72" });
     box("#DDE3E8", -W / 2, -1.1, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box("#DDE3E8", 1.1, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     if (frontGlass) {
         const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#bfe3f2", roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }));

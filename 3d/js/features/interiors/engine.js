@@ -30,6 +30,9 @@ import { roomMusic } from "../../score.js";
 import * as H from "../../hud.js";
 import { icon, emojiIcon } from "../../core/icons.js";
 import { Particles, Bubbles, sfx, tone } from "./fx.js";
+import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
+import { frontWall } from "./frontwall.js";
+import { oneDraw } from "./onedraw.js";
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
 registerModels({
@@ -367,7 +370,7 @@ export function fadeObj(o, a, drop = false) {
         if (f && m.material !== f.mat) { dropFade(m, f); f = null; }
         if (solid) { if (f) { m.material = f.m0; dropFade(m, f); } continue; }
         if (!f) {
-            const m0 = m.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(x => { const c = x.clone(); c.transparent = true; c.depthWrite = false; return c; });
+            const m0 = m.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(x => { const c = groundClone(x); c.transparent = true; c.depthWrite = false; return c; });
             f = m.userData.selfFade = { m0, ms, mat: Array.isArray(m0) ? ms : ms[0], tw: null };
             m.material = f.mat;
             // (a depth-only twin drawn after the room's solids: only her NEAREST surface shows through — without it the
@@ -594,6 +597,7 @@ export class Room {
         const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
         this.cardPending = true;      // (lines said while the room builds wait for its title card too — bubble())
         if (seedKey) withSeed(seedKey, () => def.build(this)); else def.build(this);
+        try { frontWall(this); oneDraw(this); groundRoom(this); } catch (e) { console.warn("[interiors] ground", def.id, e); }      // 🪑 what stands in it, darkens the floor (ground.js)
         // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
         //  out with sharedLife: false)
         { const inst = shareInst ? shareInst(def.id) : null, mine = def.id === "home" || def.id === "luluHome" || def.id === "realestateHouse" || def.sharedLife === false;
@@ -1010,11 +1014,13 @@ export class Room {
             this.set.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
             this.set.dispose();
         }
+        ungroundRoom(this);
         A.duckMusic(0.32);
     }
 
     // ── per frame ──
     update(dt, P) {
+        groundTick(this, dt);
         if (this.disposed) return;
         this.t += dt;
         if (!this.ready) return;
@@ -1365,7 +1371,7 @@ export class Room {
         }
         if (NEARFADE.on && ROOMY.on) for (const o of this.nearLens(cam, L)) { hit.add(o); gone.add(o); }
         for (const o of hit) if (!faded.has(o)) {
-            const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(m => { const c = m.clone(); c.transparent = true; c.depthWrite = false; return c; });
+            const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(m => { const c = groundClone(m); c.transparent = true; c.depthWrite = false; return c; });
             faded.set(o, { m0, ms, a: 1 });
             o.material = Array.isArray(m0) ? ms : ms[0];
         }

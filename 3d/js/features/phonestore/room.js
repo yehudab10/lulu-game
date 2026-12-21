@@ -9,7 +9,7 @@ import { models } from "../../models.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, wallTrim } from "../interiors/dress.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay } from "../shops/card.js";
 import * as H from "../../hud.js";
@@ -59,6 +59,7 @@ function build(rt) {
     box("#F7F8FA", -W / 2, W / 2, 0, WALL, D / 2, D / 2 + 0.14);
     box("#F4F5F7", -W / 2 - 0.14, -W / 2, 0, WALL, -D / 2, D / 2);
     box("#F4F5F7", W / 2, W / 2 + 0.14, 0, WALL, -D / 2, D / 2);
+    wallTrim(box, { W, D, H: WALL, wall: "#F7F8FA", dado: false, tone: "#5E6A72" });
     box("#DDE3E8", -W / 2, DOOR.x - 0.8, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box("#DDE3E8", DOOR.x + 0.8, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     col("back", -W, W, D / 2 - 0.1, D / 2 + 0.5); col("f1", -W, DOOR.x - 0.8, -D / 2 - 1, -D / 2 + 0.12); col("f2", DOOR.x + 0.8, W, -D / 2 - 1, -D / 2 + 0.12);
     // the light strips (an emissive white: not baked, they glow)

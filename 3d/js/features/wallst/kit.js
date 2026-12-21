@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { models } from "../../models.js";
 import { canvasPlane } from "../interiors/fx.js";
-import { bakeBoxes } from "../interiors/dress.js";
+import { bakeBoxes, wallTrim } from "../interiors/dress.js";
 import { Rig } from "../homes/rig.js";
 import { SkinRig, skinnable, skinWorks } from "../homes/skinrig.js";
 import { ctx } from "../../core/ctx.js";
@@ -19,7 +19,7 @@ export function kit(name, D) {
 }
 
 /** The shell: a tiled floor, three walls, a front (glass or stone) with the doorway, light strips. → { M, box, cyl, group, col, bake } */
-export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", front = "#DDE3E8", strips = true, frontGlass = true, shine = true, tileM = 1.6, checker = null }) {
+export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6F4F0", side = "#F1EEE9", front = "#DDE3E8", strips = true, frontGlass = true, shine = true, tileM = 1.6, checker = null, dado = true, skirt = true, tone = "#6A4E36" }) {
     const mats = new Map(), groups = new Map();
     let grp = "shell";
     const M = (c, o) => { const k = c + (o ? JSON.stringify(o) : ""); if (!mats.has(k)) mats.set(k, rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {})))); return mats.get(k); };
@@ -45,6 +45,7 @@ export function shell(rt, { W, D, H, floor = ["#ECE8E1", "#DCD6CC"], wall = "#F6
     box(wall, -W / 2, W / 2, 0, H, D / 2, D / 2 + 0.14);
     box(side, -W / 2 - 0.14, -W / 2, 0, H, -D / 2, D / 2);
     box(side, W / 2, W / 2 + 0.14, 0, H, -D / 2, D / 2);
+    if (skirt) wallTrim(box, { W, D, H, wall, dado, tone });
     box(front, -W / 2, -1.1, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06); box(front, 1.1, W / 2, 0, 0.45, -D / 2 - 0.06, -D / 2 + 0.06);
     if (frontGlass) {
         const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#bfe3f2", roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.22, depthWrite: false }));

@@ -1,0 +1,194 @@
+// features/interiors/ground.js — 🪑 THINGS STAND ON THE FLOOR (ci/glowup).
+// A room was lit evenly from everywhere: white floor, white walls and white furniture all came out at the top of the scale,
+// so corners disappeared and every counter, chair and bed floated. Now, once a room is built, what stands in it is rasterised
+// from above into one small picture (where the floor is covered, blurred: how much light can't get in there), and every
+// surface of the room reads it: the floor goes darker under and beside things and along the walls, and the foot of each wall /
+// counter / chair darkens into the floor. Very light surfaces are taken down a little so white keeps its shape (people are
+// left as they were: they stand out). No draw call, no transparent layer, one small texture for the room she's in — every tier.
+//   groundRoom(rt)   at the end of Room.build · ungroundRoom()   when it's gone · groundClone(m)   a faded copy keeps the look
+// ?roomground=0 = off. Test: scripts/tests3d/roomground.js.
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+
+const ON = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomground") !== "0";
+export const GROUND = {
+    on: ON,
+    px: 160,             // the picture's longer side, at most (≥ 7 cm a pixel)
+    dark: 1.0,           // how dark the deepest corner gets (share of its light taken)
+    rise: 0.7,           // m: how far up a wall / a leg the darkness climbs (it falls off as e^-y/rise)
+    white: 0.42,         // how much a pure white surface is taken down (0 for anything darker than mid)
+    colour: 1.45,        // the surfaces' own colour, a little fuller (what the even light bleached: wood, tiles, rugs; white stays white)
+    low: 1.05,           // m: only what's lower than this covers the floor
+    max: 90000,          // triangles read at most (a room has 13–60k)
+};
+const U = { uGrT: { value: null }, uGrB: { value: new THREE.Vector4(0, 0, 1, 1) }, uGrK: { value: new THREE.Vector4(0, 1, 0, 0) }, uGrC: { value: 1 } };
+if (typeof window !== "undefined" && ctx.TEST) { window.__groundU = U; const q = new URLSearchParams(location.search).get("groundtune"); if (q) { const v = q.split(",").map(Number); GROUND.dark = v[0]; GROUND.rise = v[1]; GROUND.white = v[2]; GROUND.colour = v[3] || 1; } }
+const PAD = 1.2;
+let tex = null, owner = null;
+
+const VERT_PARS = "varying vec3 vGrW;\n";
+const FRAG_PARS = "varying vec3 vGrW; uniform sampler2D uGrT; uniform vec4 uGrB; uniform vec4 uGrK; uniform float uGrC;\n";
+const FRAG = `
+    {
+        float gl = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        float gw = smoothstep(0.35, 0.9, gl), gk = 1.0 - uGrK.z * gw;
+        vec2 gu = (vGrW.xz - uGrB.xy) * uGrB.zw;
+        if (vGrW.y < 1.6) gk *= 1.0 - uGrK.x * texture2D(uGrT, gu).r * exp(-max(0.0, vGrW.y - uGrK.w) * uGrK.y);
+        diffuseColor.rgb = max(vec3(0.0), mix(vec3(gl), diffuseColor.rgb, mix(uGrC, 1.0, gw))) * gk;
+    }`;
+
+/** Patch one of a room's own materials (once: a room's model keeps its materials from visit to visit). */
+function patch(m) {
+    if (!m || !m.isMeshStandardMaterial || m.userData.ground || m.transparent) return;
+    m.userData.ground = true;
+    const prev = Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") ? m.onBeforeCompile : null;
+    const prevKey = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null;
+    m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        Object.assign(sh.uniforms, U);
+        sh.vertexShader = VERT_PARS + sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    {
+        vec4 gw = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+            gw = instanceMatrix * gw;
+        #endif
+        vGrW = (modelMatrix * gw).xyz;
+    }`);
+        sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>" + FRAG);
+    };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|ground1"; };
+    m.needsUpdate = true;
+}
+/** A copy of m (the see-through one the room camera swaps in) that keeps the room's shading — a clone drops shader patches. */
+export function groundClone(m) {
+    const c = m.clone();
+    if (m.userData.ground) { c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; }
+    return c;
+}
+
+let vx = new Float32Array(3 * 8192);
+/** Read the room from above → the covered cells (0 … 1, w × h). (Every vertex is placed once, a triangle above knee-to-table
+ *  height is dropped on its heights alone, a mesh wholly above it isn't read. A generator: it's
+ *  drained a few ms a frame after she's in, never in the door's own frame.) */
+function* raster(meshes, box, w, h, floorAt) {
+    const occ = new Float32Array(w * h), sx = w / box.w, sz = h / box.d, low = GROUND.low;
+    let n = 0;
+    const put = (x, z, v) => { const i = (x | 0) + (z | 0) * w; if (x >= 0 && z >= 0 && x < w && z < h && occ[i] < v) occ[i] = v; };
+    for (const o of meshes) {
+        yield;
+        const g = o.geometry, P = g.attributes.position, I = g.index ? g.index.array : null, e = o.matrixWorld.elements;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        const S = g.boundingSphere, sy = e[1] * S.center.x + e[5] * S.center.y + e[9] * S.center.z + e[13];
+        if (sy - S.radius * o.matrixWorld.getMaxScaleOnAxis() > low) continue;
+        const cnt = I ? I.length : P.count, pc = P.count;
+        if (vx.length < pc * 3) vx = new Float32Array(pc * 3);
+        const raw = !P.isInterleavedBufferAttribute && !P.normalized && P.itemSize === 3 ? P.array : null;
+        for (let i = 0, k = 0; i < pc; i++, k += 3) {
+            const x = raw ? raw[k] : P.getX(i), y = raw ? raw[k + 1] : P.getY(i), z = raw ? raw[k + 2] : P.getZ(i);
+            vx[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; vx[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; vx[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+        for (let i = 0; i + 2 < cnt; i += 3) {
+            if (++n > GROUND.max) return occ;
+            if ((n & 1023) === 0) yield;
+            const ia = (I ? I[i] : i) * 3, ib = (I ? I[i + 1] : i + 1) * 3, ic = (I ? I[i + 2] : i + 2) * 3;
+            const ya = vx[ia + 1], yb = vx[ib + 1], yc = vx[ic + 1];
+            const lo = ya < yb ? (ya < yc ? ya : yc) : (yb < yc ? yb : yc), hi = ya > yb ? (ya > yc ? ya : yc) : (yb > yc ? yb : yc);
+            if (lo > low || hi < 0.1) continue;
+            const Ax = vx[ia], Az = vx[ia + 2], Bx = vx[ib], Bz = vx[ib + 2], Cx = vx[ic], Cz = vx[ic + 2];
+            const f = floorAt ? floorAt((Ax + Bx + Cx) / 3, (Az + Bz + Cz) / 3) : 0;
+            if (hi - f < 0.06) continue;                    // (a stage's / a step's own top: a floor, not a thing on it)
+            const v = Math.min(1, Math.max(0.2, 1.15 - (lo - f)));
+            const ax = (Ax - box.x) * sx, az = (Az - box.z) * sz, bx = (Bx - box.x) * sx, bz = (Bz - box.z) * sz, cx = (Cx - box.x) * sx, cz = (Cz - box.z) * sz;
+            const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
+            const z0 = Math.max(0, Math.floor(Math.min(az, bz, cz))), z1 = Math.min(h - 1, Math.ceil(Math.max(az, bz, cz)));
+            if (x1 < x0 || z1 < z0) continue;
+            const area = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+            if (Math.abs(area) < 0.6 || (x1 - x0 < 2 && z1 - z0 < 2)) {          // (standing on edge — a wall, a leg: its outline)
+                for (let q = 0; q < 3; q++) {
+                    const px = q === 0 ? ax : q === 1 ? bx : cx, pz = q === 0 ? az : q === 1 ? bz : cz, qx = q === 0 ? bx : q === 1 ? cx : ax, qz = q === 0 ? bz : q === 1 ? cz : az;
+                    const k = Math.max(1, Math.ceil(Math.max(Math.abs(qx - px), Math.abs(qz - pz))));
+                    for (let s = 0; s <= k; s++) put(px + (qx - px) * s / k, pz + (qz - pz) * s / k, v);
+                }
+                continue;
+            }
+            const s = area > 0 ? 1 : -1;
+            for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+                const px = x + 0.5, pz = z + 0.5;
+                if (((bx - ax) * (pz - az) - (bz - az) * (px - ax)) * s >= 0 && ((cx - bx) * (pz - bz) - (cz - bz) * (px - bx)) * s >= 0 && ((ax - cx) * (pz - cz) - (az - cz) * (px - cx)) * s >= 0) put(x, z, v);
+            }
+        }
+    }
+    return occ;
+}
+/** What's behind a wall is dark too: from each edge of the picture inward to the first thing standing (≤ reach px). */
+function backfill(occ, w, h, reach) {
+    const run = (n, at) => { for (let i = 0; i < n; i++) if (occ[at(i)] > 0.5) { for (let k = 0; k < i; k++) occ[at(k)] = 1; return; } };
+    const rx = Math.min(w, reach), rz = Math.min(h, reach);
+    for (let z = 0; z < h; z++) { run(rx, i => z * w + i); run(rx, i => z * w + w - 1 - i); }
+    for (let x = 0; x < w; x++) { run(rz, i => i * w + x); run(rz, i => (h - 1 - i) * w + x); }
+}
+/** A box blur of radius r (px), twice round ≈ a soft round one. */
+function blur(src, w, h, r) {
+    r = Math.max(1, Math.round(r));
+    let a = src, b = new Float32Array(w * h);
+    const k = 1 / (2 * r + 1), cl = (v, m) => v < 0 ? 0 : v >= m ? m - 1 : v;
+    for (let pass = 0; pass < 2; pass++) {
+        for (let z = 0; z < h; z++) { let s = 0, q = z * w; for (let i = -r; i <= r; i++) s += a[q + cl(i, w)]; for (let x = 0; x < w; x++) { b[q + x] = s * k; s += a[q + cl(x + r + 1, w)] - a[q + cl(x - r, w)]; } }
+        const c = pass || a !== src ? a : new Float32Array(w * h);
+        for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += b[cl(i, h) * w + x]; for (let z = 0; z < h; z++) { c[z * w + x] = s * k; s += b[cl(z + r + 1, h) * w + x] - b[cl(z - r, h) * w + x]; } }
+        a = c;
+    }
+    return a;
+}
+
+/** The room rt has just been built: shade it. */
+export function groundRoom(rt) {
+    if (!GROUND.on || !rt.set || !rt.root || rt.def.outdoor || rt.def.ground0 === false) return null;
+    const bd = rt.bounds, pad = PAD;
+    const box = { x: bd.x0 - pad, z: bd.z0 - pad, w: bd.x1 - bd.x0 + pad * 2, d: bd.z1 - bd.z0 + pad * 2 };
+    const cell = Math.max(0.07, Math.max(box.w, box.d) / GROUND.px), w = Math.ceil(box.w / cell), h = Math.ceil(box.d / cell);
+    const skip = new Set([rt.lulu && rt.lulu.obj, ...(rt.people || []).map(q => q.p && q.p.obj)].filter(Boolean));
+    const meshes = [];
+    const walk = o => {
+        if (!o.visible || skip.has(o) || o.isSprite || o.isSkinnedMesh || o.userData.person || o.userData.personKey) return;
+        if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material && o.geometry && o.geometry.attributes.position) {
+            const ms = Array.isArray(o.material) ? o.material : [o.material];
+            for (const m of ms) patch(m);
+            if (ms.some(m => !m.transparent && m.depthWrite !== false)) meshes.push(o);
+        }
+        for (const c of o.children) walk(c);
+    };
+    rt.set.scene.updateMatrixWorld();
+    walk(rt.set.scene);
+    if (tex) { tex.dispose(); tex = null; }
+    owner = rt; k = 0;
+    U.uGrT.value = null;
+    U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d);
+    U.uGrK.value.set(0, 1 / GROUND.rise, GROUND.white, 0); U.uGrC.value = GROUND.colour;
+    rt.groundInfo = null;
+    job = bake(rt, meshes, box, w, h, cell);
+    return true;
+}
+let job = null, k = 0;
+const now = () => (window.__luluRealNow ? window.__luluRealNow() : performance.now());
+function* bake(rt, meshes, box, w, h, cell) {
+    const occ = yield* raster(meshes, box, w, h, rt.def.ground ? (x, z) => rt.def.ground(x, z) : null);
+    backfill(occ, w, h, Math.round((PAD + 0.7) / cell)); yield;
+    const tight = blur(occ, w, h, 0.1 / cell); yield;
+    const wide = blur(occ, w, h, 0.42 / cell); yield;
+    const px = new Uint8Array(w * h);
+    for (let i = 0; i < px.length; i++) px[i] = Math.min(255, 255 * (0.5 * tight[i] + 0.62 * wide[i]));
+    tex = new THREE.DataTexture(px, w, h, THREE.RedFormat);
+    tex.unpackAlignment = 1; tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    U.uGrT.value = tex;
+    rt.groundInfo = { w, h, cell: +cell.toFixed(3), meshes: meshes.length, px };
+}
+/** Each frame she's in the room: ≤ 2 ms of the picture until it's done, then it eases in (~0.4 s; most of it under the
+ *  street's melt). Nothing after that. */
+export function groundTick(rt, dt) {
+    if (rt !== owner || k >= 1) return;
+    if (job) { const t0 = now(); do { if (job.next().done) { job = null; break; } } while (now() - t0 < 2); return; }
+    k = Math.min(1, k + dt / 0.4);
+    U.uGrK.value.x = GROUND.dark * k * k * (3 - 2 * k);
+}
+export function ungroundRoom(rt) { if (rt !== owner) return; owner = null; job = null; if (tex) { tex.dispose(); tex = null; } U.uGrT.value = null; U.uGrK.value.set(0, 1, 0, 0); U.uGrC.value = 1; }

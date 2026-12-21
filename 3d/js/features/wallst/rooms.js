@@ -38,7 +38,7 @@ const PAMPHLETS = [
     "A pamphlet: 'NOT ADVICE.' It's blank. That's the joke. That's also the advice.",
 ];
 function buildBroker(rt) {
-    const { W, D, H } = BRK, S = shell(rt, { W, D, H, floor: ["#e9e3d7", "#d9d1c1"], wall: "#f3efe6", side: "#efe9dd" });
+    const { W, D, H } = BRK, S = shell(rt, { W, D, H, tone: "#2F6B4A", floor: ["#e9e3d7", "#d9d1c1"], wall: "#f3efe6", side: "#efe9dd" });
     S.group("desk");
     S.box("#8d6e63", -1.3, 1.3, 0, 0.78, 2.7, 3.5); S.box("#6d4c41", -1.4, 1.4, 0.78, 0.84, 2.6, 3.6); S.col("desk", -1.4, 1.4, 2.6, 3.6);
     S.box("#263238", -0.35, 0.35, 0.84, 1.3, 3.25, 3.32); S.box("#212121", -0.1, 0.1, 0.84, 0.9, 3.2, 3.4);
@@ -91,7 +91,7 @@ kit("wallst_fundkit", FND.D);
 const SHAYNA = "Shayna (reception)";
 SPOTS.fund = { desk: { x: 0, z: 2.4, ry: Math.PI, hz: -1.4 }, lift: { x: 4.6, z: 4.2 }, sofa: { x: -4.2, z: -1.0 } };
 function buildFund(rt) {
-    const { W, D, H } = FND, S = shell(rt, { W, D, H, floor: ["#f4f4f2", "#e4e4e0"], wall: "#fafafa", side: "#f0f0ee", front: "#cfd8dc" });
+    const { W, D, H } = FND, S = shell(rt, { W, D, H, tone: "#33475C", floor: ["#f4f4f2", "#e4e4e0"], wall: "#fafafa", side: "#f0f0ee", front: "#cfd8dc" });
     S.group("desk");
     S.box("#ffffff", -1.8, 1.8, 0, 1.05, 1.8, 2.5); S.box("#212121", -1.9, 1.9, 1.05, 1.1, 1.7, 2.6); S.col("desk", -1.9, 1.9, 1.7, 2.6);
     S.box("#90a4ae", 3.6, 5.6, 0, 3.0, D / 2 - 0.3, D / 2 - 0.05); S.box("#78909c", 4.58, 4.62, 0, 2.7, D / 2 - 0.35, D / 2 - 0.3); S.col("lift", 3.5, 5.7, D / 2 - 0.6, D / 2);
@@ -147,7 +147,7 @@ const FLR = { W: 16, D: 12, H: 4.2 };
 kit("wallst_fundfloorkit", FLR.D);
 SPOTS.fundFloor = { desk1: { x: -4, z: 0, ry: Math.PI }, desk2: { x: 0, z: 0, ry: Math.PI }, desk3: { x: 4, z: 0, ry: Math.PI }, corner: { x: 5.6, z: 4.2, ry: Math.PI, hz: -1.4 }, window: { x: -6.5, z: 4.4 } };
 function buildFundFloor(rt) {
-    const { W, D, H } = FLR, S = shell(rt, { W, D, H, floor: ["#2b2f33", "#25292d"], wall: "#cfe3ec", side: "#e8eef1", front: "#cfd8dc", shine: false, strips: false });
+    const { W, D, H } = FLR, S = shell(rt, { W, D, H, dado: false, tone: "#33475C", floor: ["#2b2f33", "#25292d"], wall: "#cfe3ec", side: "#e8eef1", front: "#cfd8dc", shine: false, strips: false });
     // a wall of glass at the back: the harbour, the bridges, a lot of sky
     sign(rt, W - 0.4, H - 0.4, 0, H / 2, D / 2 - 0.05, Math.PI, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#90caf9"); gr.addColorStop(0.65, "#e3f2fd"); gr.addColorStop(0.66, "#607d8b"); gr.addColorStop(1, "#455a64"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#78909c"; for (let i = 0; i < 14; i++) { const x = i * w / 14, bh = h * (0.12 + ((i * 37) % 10) / 30); g.fillRect(x + 4, h * 0.66 - bh, w / 16, bh); } g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 6; for (let x = 0; x <= w; x += w / 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, false);
     S.group("desks");
@@ -192,7 +192,7 @@ kit("wallst_regkit", REG.D);
 const CLERK = "Mr. Gornisht (the window)";
 SPOTS.regulator = { counter: { x: 0, z: 2.6, ry: Math.PI, hz: -1.2 }, files: { x: -4.6, z: 2.0 }, bench: { x: 3.8, z: -1.6 } };
 function buildRegulator(rt) {
-    const { W, D, H } = REG, S = shell(rt, { W, D, H, floor: ["#cfc8b8", "#bdb5a3"], wall: "#e6e2d6", side: "#dcd7c9", front: "#bdb5a3", shine: false });
+    const { W, D, H } = REG, S = shell(rt, { W, D, H, tone: "#5F6B52", floor: ["#cfc8b8", "#bdb5a3"], wall: "#e6e2d6", side: "#dcd7c9", front: "#bdb5a3", shine: false });
     S.group("counter");
     S.box("#9e9e8e", -3, 3, 0, 1.1, 2.0, 2.4); S.box("#7a7a6c", -3.1, 3.1, 1.1, 1.16, 1.95, 2.45); S.col("counter", -3.1, 3.1, 1.9, D / 2);
     const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#d7eef7", transparent: true, opacity: 0.25, depthWrite: false, roughness: 0.1 }));
@@ -244,7 +244,7 @@ kit("wallst_bankkit", BNK.D);
 const CONCIERGE = "Mr. Pinchas (the concierge)";
 SPOTS.bank = { desk: { x: 0, z: 3.2, ry: Math.PI, hz: -1.4 }, lift: { x: 6, z: 4.8 }, door: { x: 0, z: -BNK.D / 2 + 0.6 } };
 function buildBank(rt) {
-    const { W, D, H } = BNK, S = shell(rt, { W, D, H, floor: ["#efe9df", "#d9cfbf"], wall: "#f2ede4", side: "#ebe4d8", front: "#c8bca6", frontGlass: true });
+    const { W, D, H } = BNK, S = shell(rt, { W, D, H, tone: "#6B4630", floor: ["#efe9df", "#d9cfbf"], wall: "#f2ede4", side: "#ebe4d8", front: "#c8bca6", frontGlass: true });
     S.group("marble");
     for (const x of [-5, -2, 2, 5]) { S.cyl("#e8e2d6", x, 1.5, 0.45, 0.5, 0, H - 0.6, 16); S.col("c" + x, x - 0.5, x + 0.5, 1.0, 2.0); }
     S.box("#3e2723", -2.4, 2.4, 0, 1.1, 3.0, 3.7); S.box("#c9a227", -2.5, 2.5, 1.1, 1.16, 2.9, 3.8); S.col("desk", -2.5, 2.5, 2.9, 3.8);

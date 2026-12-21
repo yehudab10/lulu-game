@@ -41,7 +41,7 @@ export const LOOKS = {
         light: 4.2, music: "../story-relax.mp3" },
     resCrown: { id: "wallstResCrown", name: "the Crown, the glass duplex", short: "the Crown", emoji: "👑", title: "👑 THE CROWN", tagline: "Under the bank tower's gold crown · two floors of glass",
         W: 18, D: 13, H: 5.6, terrace: 2.2, rightGlass: true, view: "sky", sky: { scale: 0.55, bridge: true, clouds: true },
-        pal: { floor: ["#e6dccb", "#c9bba5"], wall: "#ffffff", side: "#f3f6f7", front: "#e0f2f1", sofa: "#e0f2f1", cushion: "#26a69a", rug: "#b2dfdb", wood: "#eceff1", chair: "#ffffff", deck: "#bcaaa4", trim: "#c9a227" },
+        pal: { floor: ["#a88d72", "#9a7f64"], wall: "#f3ece0", side: "#ece3d4", front: "#cfe3e0", sofa: "#f4efe6", cushion: "#1f9c90", rug: "#1d6f69", wood: "#5b3b2a", chair: "#e6dac6", deck: "#a88a72", trim: "#c9a227" },
         sofa: "L", seats: 10, piano: "white", fire: true, bar: true, island: true, scope: true, loungers: true, stairs: true, armchairs: true, leftGlass: true, art: "\"UNTITLED (MORE EXPENSIVE)\"",
         at: { sofa: { x: -1.2, z: -0.2 }, view: { x: 8.0, z: -1.4 }, terrace: { x: 2.4, z: 4.4 }, scope: { x: 6.2, z: 5.0 }, phone: { x: -7.6, z: -5.0 }, bar: { x: -3.4, z: -4.6 }, piano: { x: 5.8, z: 0.8 }, table: { x: 4.2, z: -3.4 }, housekeeper: { x: 1.4, z: -4.8, ry: Math.PI * 0.9 }, party: { x: 0.4, z: 0.4 } },
         light: 3.6, music: "../story-relax.mp3" },
@@ -101,7 +101,7 @@ const phaseNow = () => { if (PHF.phase) return PHF.phase; const n = (ctx.atmos &
 /** Build a residence from its look (one kit). */
 function buildResidence(rt, key) {
     const L = LOOKS[key], { W, D, H } = L, C = L.pal, A = L.at, glassZ = L.terrace == null ? D / 2 : L.terrace;
-    const S = shell(rt, { W, D, H, floor: C.floor, wall: C.wall, side: C.side, front: C.front, frontGlass: false, shine: key !== "resShaft", strips: false, tileM: key === "resShaft" ? 1.2 : 2 });
+    const S = shell(rt, { W, D, H, floor: C.floor, wall: C.wall, side: C.side, front: C.front, frontGlass: false, shine: key !== "resShaft", strips: false, tileM: key === "resShaft" ? 1.2 : 2, dado: false, skirt: key === "resShaft" });
     const P = phaseNow(); rt.data.phase = P; rt.data.look = key;
     // ── the views (drawn by the hour)
     rt.data.views = [];
