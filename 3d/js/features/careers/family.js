@@ -23,6 +23,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, K, live, now, has, rank, quit, addSp, adultNow } from "./engine.js";
 import { mafiaDebug } from "./mafia.js";
+import { blockAt } from "./blocks.js";
 
 export const FAM = { crew: [], table: null, force: {}, stats: { silent: 0, talked: 0, hands: 0, won: 0, lost: 0, staked: 0, paid: 0, crewBuilt: 0 } };
 const inFamily = () => { try { return live() && has("mafia"); } catch (e) { return false; } };
@@ -234,6 +235,10 @@ export const FAMILY = {
      *  freelancer owes; 0 for a member) | null. */
     turf(town, x, z) {
         if (!famOn() || town !== TURF.town) return null;
+        // (🕴️ stage 6 — blocks.js: a FARFEL block is the rival crew's, whoever she is; a block the family won is the family's)
+        const bl = blockAt(town, x, z);
+        if (bl && bl.own === "far") return { boss: "Shmerel Farfel", block: bl.name, cut: TURF.cut, crew: "far" };
+        if (bl && bl.own === "shp") return { boss: TURF.boss, block: bl.name, cut: FAMILY.member() ? 0 : TURF.cut, crew: "shp" };
         const f = mafiaDebug.MF && mafiaDebug.MF.front;
         if (!f || Math.hypot(x - f.x, z - f.z) > TURF.r) return null;
         return { boss: TURF.boss, block: TURF.block, cut: FAMILY.member() ? 0 : TURF.cut };

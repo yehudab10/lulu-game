@@ -22,6 +22,10 @@
 //   civic_decrees (town, week, id, by, at)                      the decree of the week (one per town per real week)
 //   civic_recall  (town, term, voter)                           recall signatures (voters of the term she won)
 //   civic_reports (target, town, term, action, by, at)          🚩 on an official action (3 different accounts in 7 days = paused)
+//   civic_plaw    (aid, actor, kind, role, at, target)                ⚖️ PLAYER LAW (stage 5, ci/careers part 4): a heavy action an
+//                                                               official ASKED for (an arrest, a prosecution, a verdict) — the
+//                                                               target's game checks it here (who asked, paused?) and reports it
+//                                                               by its aid; behind its OWN switch `opts.plawOn` (WORLD.plaw)
 //   civic_policy  (town, term, policy, by, at)                  THE MAYOR GOVERNS: her budget + levers (policy.js cleans them
 //                                                               into their bands) — the town's shared policy for everyone there
 // Limits (technical, golden rule 14 keeps them): one write per writeGapMs per account + ipGapMs per IP; a username; NO
@@ -47,10 +51,16 @@ export const CONFIG = {
   releaseMs: 60 * 1000,         // a filing the client couldn't pay for: withdrawn within this
   effortGapMs: 10 * 60 * 1000,  // her campaign numbers: one write per this
   reportsToPause: 3, reportDays: 7, pauseDays: 3,
+  // ⚖️ Player law (plan §8.1 rule 4 + §19.2): ≤ plawPerDay heavy actions a rolling day per official; an aid answers a check for
+  // plawCheckMs (the target's game asks right away), and can be reported for reportDays
+  plawPerDay: 3, plawCheckMs: 3 * 60 * 1000,
   stateMaxAge: 120,
   writeGapMs: 600, ipGapMs: 200,
 };
 const PID_RE = /^[A-Z2-7]{16}$/;
+const AID_RE = /^[A-Z2-7]{12}$/;
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+export const PLAW_KINDS = ["arrest", "prosecute", "judge"];
 const SEC_RE = /^[A-Za-z0-9_-]{32}$/;
 const TOWNS = Object.keys(SLATE);
 const DAY = V.DAY;
@@ -89,6 +99,8 @@ export function createCivic(q, opts = {}) {
     q("CREATE TABLE IF NOT EXISTS civic_policy (town TEXT, term INTEGER, policy TEXT, by TEXT, at INTEGER, PRIMARY KEY (town, term))");
     q("CREATE INDEX IF NOT EXISTS civic_votes_tt ON civic_votes (town, term)");
     q("CREATE INDEX IF NOT EXISTS civic_reports_t ON civic_reports (target, at)");
+    q("CREATE TABLE IF NOT EXISTS civic_plaw (aid TEXT PRIMARY KEY, actor TEXT, kind TEXT, role TEXT, at INTEGER, target TEXT DEFAULT '')");
+    q("CREATE INDEX IF NOT EXISTS civic_plaw_a ON civic_plaw (actor, at)");
     ready = true;
   }
   function rate(key, gap, now) {
@@ -186,7 +198,7 @@ export function createCivic(q, opts = {}) {
     if (method === "GET" && path === "/civic/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };       // (off: not even the tables are made)
     schema();
-    if (method === "GET" && path === "/civic/config") return ok({ v: cfg.v, cfg: { towns: TOWNS, sigs: V.FILE.sigs, fee: V.FILE.fee, max: cfg.max, slogans: SLOGANS.length, decrees: DECREES.map((d) => d.id), levers: P.LEVERS, budget: P.BUDGET, moves: Object.keys(G.MOVES) } });
+    if (method === "GET" && path === "/civic/config") return ok({ v: cfg.v, plaw: opts.plawOn && opts.plawOn() ? 1 : 0, cfg: { towns: TOWNS, sigs: V.FILE.sigs, fee: V.FILE.fee, max: cfg.max, slogans: SLOGANS.length, decrees: DECREES.map((d) => d.id), levers: P.LEVERS, budget: P.BUDGET, moves: Object.keys(G.MOVES) } });
     if (method === "GET" && path === "/civic/state") {
       const town = String(query.town || "");
       if (!TOWNS.includes(town)) return { status: 400, body: { error: "bad town" } };
@@ -202,10 +214,47 @@ export function createCivic(q, opts = {}) {
         decree: dec && off ? { id: dec.id } : null, result, maxAge: cfg.stateMaxAge,
         policy: off && policyRow(town, p.term) ? P.derived(policyRow(town, p.term)) : P.NEUTRAL });       // (the levers everyone in that town plays under — golden rule 11)
     }
+    // ⚖️ PLAYER LAW — its own switch (both civic AND plaw on; off = { off: 1 }: every game keeps heavy actions off)
+    const plawOn = opts.plawOn ? !!opts.plawOn() : false;
+    if (path.startsWith("/civic/plaw/") && !plawOn) return ok({ ok: false, off: 1 });
     if (method !== "POST") return { status: 404, body: { error: "not found" } };
     const pid = await auth(body);
     if (!pid) return { status: 403, body: { error: "who are you" } };
     if (!rate("p:" + pid, cfg.writeGapMs, now) || !rate("i:" + ip, cfg.ipGapMs, now)) return { status: 429, body: { ok: false, why: "rate" } };
+    if (path === "/civic/plaw/check") {     // the TARGET's game: who asked, are they paused right now? The first account to check an aid
+      const aid = String(body.aid || "");     //  is its target for good: one aid is one action on one player (a replay elsewhere = "used")
+      if (!AID_RE.test(aid)) return no("aid");
+      const a = q("SELECT * FROM civic_plaw WHERE aid = ?", aid)[0];
+      if (!a || now - a.at > cfg.plawCheckMs || a.at > now + 60000) return no("gone");
+      if (a.actor === pid) return no("self");
+      if (a.target && a.target !== pid) return no("used");
+      if (!a.target) q("UPDATE civic_plaw SET target = ? WHERE aid = ?", pid, aid);
+      return ok({ ok: true, kind: a.kind, role: a.role, name: nameOf(a.actor), paused: paused(a.actor, now) ? 1 : 0 });
+    }
+    if (path === "/civic/plaw/me") {        // the OFFICIAL's own game, before she asks: am I paused, how many today (her own only)
+      return ok({ ok: true, paused: paused(pid, now) ? 1 : 0, today: q("SELECT COUNT(*) AS n FROM civic_plaw WHERE actor = ? AND at > ?", pid, now - DAY)[0].n, per: cfg.plawPerDay });
+    }
+    if (path === "/civic/plaw/act") {       // an official ASKS for a heavy action: → an aid the target's game checks (never decides anything)
+      const kind = String(body.kind || ""), role = String(body.role || "");
+      if (!PLAW_KINDS.includes(kind) || !/^[a-z]{1,12}$/.test(role)) return no("kind");
+      if (paused(pid, now)) return no("paused");
+      if (q("SELECT COUNT(*) AS n FROM civic_plaw WHERE actor = ? AND at > ?", pid, now - DAY)[0].n >= cfg.plawPerDay) return no("limit");
+      const aid = Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)), (b) => B32[b & 31]).join("");
+      q("INSERT INTO civic_plaw (aid, actor, kind, role, at) VALUES (?, ?, ?, ?, ?)", aid, pid, kind, role, now);
+      q("DELETE FROM civic_plaw WHERE at < ?", now - (cfg.reportDays + 1) * DAY);       // (nothing kept past the report window)
+      return ok({ ok: true, aid });
+    }
+    if (path === "/civic/plaw/report") {    // 🚩 the target reports what was done to her, by its aid (one per reporter per official per window)
+      const aid = String(body.aid || "");
+      if (!AID_RE.test(aid)) return no("aid");
+      const a = q("SELECT * FROM civic_plaw WHERE aid = ?", aid)[0];
+      if (!a || now - a.at > cfg.reportDays * DAY) return no("gone");
+      if (a.actor === pid) return no("self");
+      if (a.target !== pid) return no("notYou");          // (only the player it was done to can report it)
+      if (q("SELECT 1 AS x FROM civic_reports WHERE target = ? AND by = ? AND at > ?", a.actor, pid, now - cfg.reportDays * DAY)[0]) return ok({ ok: true, again: true });
+      q("INSERT INTO civic_reports (target, town, term, action, by, at) VALUES (?, ?, ?, ?, ?, ?)", a.actor, "plaw", 0, a.kind.slice(0, 16), pid, now);
+      return ok({ ok: true, paused: paused(a.actor, now) ? 1 : 0 });
+    }
     const town = String(body.town || "");
     if (!TOWNS.includes(town)) return no("town");
     const p = settle(town, now);
@@ -305,6 +354,9 @@ export function createCivic(q, opts = {}) {
     q("DELETE FROM civic_votes WHERE voter = ?", pid);
     q("DELETE FROM civic_recall WHERE voter = ?", pid);
     q("UPDATE civic_office SET removed = 1, why = 'deleted' WHERE owner = ?", pid);
+    q("DELETE FROM civic_plaw WHERE actor = ?", pid);
+    q("UPDATE civic_plaw SET target = '-' WHERE target = ?", pid);
+    q("DELETE FROM civic_reports WHERE by = ?", pid);
   }
   return { handle, releaseAll, count, cfg, posAt };
 }

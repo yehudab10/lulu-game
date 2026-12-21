@@ -442,6 +442,7 @@ function civicReg() {
       residentOf: (pid, town) => !!(homesStore && homesStore.byOwner(pid).some((r) => r.town === town && !r.seized)),
       holy: process.env.CIVIC_HOLY === "0" ? () => false : undefined,
       on: () => (process.env.CIVIC != null ? process.env.CIVIC === "1" : !!w.WORLD.civic),
+      plawOn: () => (process.env.PLAW != null ? process.env.PLAW === "1" : !!w.WORLD.plaw),      // (⚖️ Player law: PLAW=1 in a test)
       config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, effortGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.CIVIC_CFG || "{}"); } catch (e) { return {}; } })()) });
     return civicNow;
   }));
