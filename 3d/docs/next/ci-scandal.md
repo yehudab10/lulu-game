@@ -145,7 +145,7 @@ under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), 
    A-frame through careers' own `file()` — needs a ctx door on careers' reporter; ask its builder).
 4. **A listed shop (ipo) in the paper:** her ticker is the relay's — the client may only ask the Commission to look
    (`ipo/net.js › report` is not on ctx); needs the ipo builder.
-5. **Friends see HER story** (golden rule 11 today: her own result): a room note (`ctx.mp.note("sc:<id>")`) with her headline.
+5. ~~Friends see HER story~~ — DONE (part 2, `scandal/shared.js`: a room note `sh:<id>` → passers-by say it; tested in `scandalrecall`).
 6. Her own secretary screening react's "… wants a word" texts (react's waiting text could ask `ctx.secretary.mine()`).
 
 **Money (retuned 2026-12-21, 04dbf28):** against the measured decent honest hour (951 — `scripts/money-benchmark.mjs`):

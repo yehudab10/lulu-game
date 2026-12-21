@@ -23,6 +23,7 @@ import * as NB from "../careers/newsboard.js";
 import { SWITCH, OFFICIALS, LINES, STORY, PAY, RECALL } from "./data.js";
 import * as R from "./rules.js";
 import * as RCL from "./recall.js";
+import * as SHR from "./shared.js";
 
 // ── the switch (power's way) ─────────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -254,6 +255,7 @@ hook("hud", dt => {
     if ((ctx.state === "playing" || ctx.state === "footRun") && !ctx.paused) newDay();
     try { tick(); } catch (e) { console.warn("[scandal] tick", e); }
     try { RCL.tick(); } catch (e) { console.warn("[scandal] recall", e); }
+    try { SHR.tick(); } catch (e) { console.warn("[scandal] shared", e); }
 });
 
 // ── where it RUNS ────────────────────────────────────────────────────────
@@ -436,10 +438,11 @@ ctx.scandal = {
     stories, front: frontNow, under, open, learn, held, use, today, herHeat, shoppers, way,
     OFFICIALS,
     debug: {
-        S, LOG, FORCE, R, SWITCH, tick, newDay, topical, worldDay, recall: RCL.recallDebug,
+        S, LOG, FORCE, R, SWITCH, tick, newDay, topical, worldDay, recall: RCL.recallDebug, shared: SHR.sharedDebug,
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { S.played += n; S.day = null; saveSoon(); return S.played; },
         reset() { S.played = 0; S.day = null; S.mine = []; S.held = []; S.used = {}; S.uses = {}; S.fx = {}; S.n = 0; LOG.length = 0; FORCE.holy = null; FORCE.wday = null; FORCE.roll = null; FORCE.month = null; saveSoon(); },
     },
 };
 RCL.wire({ S, live, herRunning: () => herRunning() });
+SHR.wire({ live, herRunning: () => herRunning() });

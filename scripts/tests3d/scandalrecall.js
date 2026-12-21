@@ -8,6 +8,7 @@
 //   • A says sorry on KVETCH → B's row says so; B's count rides an open note → A's row says how many names
 //   • enough names (≥ 10 and ≥ 60 % of that election's 15 voters: careers/vote.js › RECALL) → the relay removes her; A's game
 //     sees it (careers' remove("recalled")), the deputy texts her, the office is the NPC's for everyone
+//   • friends see HER story (shared.js): her room note `sh:<id>` → a passer-by in B's game says the headline + her name
 //   • the kill switch (RECALL.on = false): no row, no note
 const { startRelay, guestPage, sleep } = require("../lib/party3d.js");
 const PORT = 33500 + (process.pid % 20000);
@@ -134,6 +135,12 @@ async function body(t) {
   t.check("B: inside, one button: ✍️ Sign the petition", btn);
   if (SHOTS) for (const [w, h] of [[390, 844], [844, 390]]) { await B.page.setViewportSize({ width: w, height: h }); await B.frames(20); await B.page.screenshot({ path: `3d/docs/qa/scandal-recall-petition-${w}x${h}-2026-12-21.png` }); }
 
+  // ── friends see HER story (shared.js): the room note with her headline → passers-by say it in B's game ──
+  await A.game(`(ctx.scandal.debug.shared.tick(), true)`);
+  const heard = await B.until(`[...__lulu3d.ctx.scandal.debug.shared.SH.heard.values()].some(x => x.h === ${JSON.stringify(head.slice(0, 120))})`, "B: her story heard", 10000);
+  const hx = heard ? await B.game(`[...ctx.scandal.debug.shared.SH.heard.values()][0]`) : null;
+  t.check(`B: friends see HER story — the room note with her username + headline (${JSON.stringify(hx)})`, !!hx && hx.n === nameA);
+  t.check("B: …and a passer-by says it (react's street line)", await B.L(`import("./js/features/react/index.js").then(m => m.linesNow().some(l => /holds up the Shmooze/.test(l.line) && l.line.includes(${JSON.stringify(nameA)})))`));
   // ── A says sorry on KVETCH → the note says so ──
   const sid = await A.game(`ctx.scandal.stories().filter(s => s.who === "lulu").slice(-1)[0].id`);
   await A.game(`ctx.scandal.way(${JSON.stringify(sid)}, "sorry")`);
