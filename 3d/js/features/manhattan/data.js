@@ -2,13 +2,13 @@
 // (ci/tunnel, roadmap 74 A; the plan: 3d/docs/next/ci-manhattan.md). Parody names only — no real company, exchange, index,
 // logo, sign or person.
 //
-// THE SWITCH: OFF until the drive in, the ground and the drive out are green. `?manhattan=1` turns it on for a page,
+// THE SWITCH: ON since 2026-12-21 (the drive in, the ground, the drive out and the toll are green). `?manhattan=1` turns it on for a page,
 // `?manhattan=0` off; a test page (?test) follows `&enable=…manhattan…`. The contract (ctx.manhattan.plots() / kerbs() …)
 // answers while it's OFF, so ci/wallst, ci/stocks and ci/finance can build against it.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]manhattan=([^&]*)/) || [])[1];
 /** `on`: the web. `app`: the iPhone-app brake (false = Manhattan doesn't exist inside the iPhone app). */
-export const SWITCH = { on: false, app: true };
+export const SWITCH = { on: true, app: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bmanhattan\b/.test(Q);
@@ -53,10 +53,14 @@ export const GRID = {
     tunnels: {
         // (the tube runs on far past the swap point, so nobody sees its end: `from` … `to` = the street, `portal` = the mouth
         //  in town; she arrives at `swap` heading INTO town and leaves when she crosses it heading out)
-        a: { street: "Dead Battery Tunnel", axis: "ns", c: -160, from: -1100, portal: -340, swap: -770 },
-        b: { street: "Hollandaise Tunnel", axis: "ew", c: 130, from: -1060, portal: -290, swap: -720 },
+        // (1,030 m from each town portal to its swap point: with the lap's stubs, the legal way through Manhattan takes
+        //  at least as long as the highway between the mouths — "almost like not a shortcut", test manhattantoll)
+        a: { street: "Dead Battery Tunnel", axis: "ns", c: -160, from: -1700, portal: -340, swap: -1370 },
+        b: { street: "Hollandaise Tunnel", axis: "ew", c: 130, from: -1660, portal: -290, swap: -1320 },
     },
-    footprint: { x0: -1080, x1: 260, z0: -1120, z1: 440 },
+    footprint: { x0: -1680, x1: 260, z0: -1720, z1: 440 },
+    /** her legal speeds (mph) for the not-a-shortcut sum: the approach, the tubes, the town (the highway is 70) */
+    legal: { approach: 35, tube: 40, town: 25, highway: 70, tollStop: 6 },
 };
 
 /** THE LOTS (the contract for ci/wallst / ci/stocks / ci/finance). Town-local metres; facing = the side the door faces. */

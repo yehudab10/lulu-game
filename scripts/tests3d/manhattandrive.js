@@ -30,7 +30,7 @@ module.exports = {
     // an autopilot in the page: steers the fake pad's stick at a list of world points (calibrated once), RT held
     await g(`(() => { const A = window.__auto = { pts: [], on: false, sign: 0, gas: 0.7, frames: 0, worst: 0, last: performance.now(), prev: null, worse: 0 };
       const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-      const loop = () => { requestAnimationFrame(loop); const now = performance.now(), dtm = now - A.last; A.last = now; if (A.on) A.worst = Math.max(A.worst, dtm);
+      const loop = () => { requestAnimationFrame(loop); const now = performance.now(), dtm = now - A.last; A.last = now; if (A.on || A.watch) A.worst = Math.max(A.worst, dtm);
         if (!A.on) return; const car = ctx.car;
         if (A.stopOut && !ctx.town.active) { A.stopOut = false; A.pts = []; __pad.axes[0] = 0; }
         if (A.stopIn && ctx.manhattan.in()) { A.on = false; A.stopIn = false; __pad.axes[0] = 0; A.atIn = { h: car.h, v: car.vF }; return; } while (A.pts.length > 1 && Math.hypot(A.pts[0][0] - car.pos.x, A.pts[0][1] - car.pos.z) < 9) A.pts.shift();
@@ -68,7 +68,7 @@ module.exports = {
       await g(`(window.__auto.pts = ${JSON.stringify(pts)}, window.__auto.on = true, window.__auto.stopIn = true, window.__auto.worst = 0, true)`);
       const ok = await t.until(`__lulu3d.ctx.manhattan.in()`, "the swap: she's in Manhattan's tube", 60000);
       const S = await g(`(() => { const car = ctx.car, cam = ctx.camera, O = ctx.manhattan.origin; const A = window.__auto.atIn || {}; return { v: Math.round(A.v || 0), x: Math.round(car.pos.x - O.x), z: Math.round(car.pos.z - O.z), h: +(A.h || 0).toFixed(2), camD: +Math.hypot(cam.position.x - car.pos.x, cam.position.z - car.pos.z).toFixed(1), map: (() => { const W = ctx.manhattan.debug.SWAP, w = a => Math.atan2(Math.sin(a), Math.cos(a)); return W.hIn ? +Math.abs(w(W.hIn.to - (W.hLap - W.hIn.axis))).toFixed(3) : null; })(), enterMs: +(ctx.manhattan.debug.SWAP.enterMs || 0).toFixed(1), far: ctx.town.far(), worst: Math.round(window.__auto.worst), swap: ctx.manhattan.debug.SWAP.last }; })()`);
-      t.check("in Manhattan's Dead Battery tube, heading north, her speed carried, the camera still right behind her", ok && S.v >= 6 && Math.abs(S.x + 160) < 9 && S.z < -700 && S.map != null && S.map < 0.02 && Math.abs(S.h) < 1 && S.camD < 14, JSON.stringify(S));
+      t.check("in Manhattan's Dead Battery tube, heading north, her speed carried, the camera still right behind her", ok && S.v >= 6 && Math.abs(S.x + 160) < 9 && S.z < -1300 && S.map != null && S.map < 0.02 && Math.abs(S.h) < 1 && S.camD < 14, JSON.stringify(S));
       t.check("no long frame on the way in (the town was built ahead in slices; entering takes a few ms)", S.enterMs < 40 && (SHOTS || S.worst < 400), S.worst + " ms worst · enter " + S.enterMs + " ms");
       await shot("tube-in");
     });
@@ -77,11 +77,13 @@ module.exports = {
     await step("swap out", async () => {
       await g(`(window.__auto.on = false, __pad.axes[0] = 0, __pad.buttons[7].value = 0, __pad.buttons[7].pressed = false, true)`);
       const O = await g(`ctx.manhattan.origin`);
-      // (into the Hollandaise from West St: heading west at depth 380)
+      // (into the Hollandaise from West St: heading west at depth 690, 340 m before the swap: the highway there streams in on her way)
       if (!await g(`ctx.manhattan.in()`)) { await g(`(window.__mhIn = null, ctx.manhattan.debug.go("a", 0).then(r => (window.__mhIn = r)), true)`); await t.until(`window.__mhIn === true`, "in Manhattan", 60000); }
-      await carAt(O.x - 290 - 380, O.z + 130 + 1.75, -Math.PI / 2, 12);
+      await carAt(O.x - 290 - 690, O.z + 130 + 1.75, -Math.PI / 2, 12);
       await noon();
-      await g(`(window.__auto.pts = [[${O.x} - 900, ${O.z} + 131.75]], window.__auto.on = true, window.__auto.stopOut = true, window.__auto.worst = 0, true)`);
+      // (straight down the tube: the gas held, the wheel straight — the autopilot only for the curves after)
+      await g(`(window.__auto.on = false, window.__auto.worst = 0, window.__auto.watch = true, __pad.axes[0] = 0, true)`);
+      await t.hold(7, 1);
       const ok = await t.until(`!__lulu3d.ctx.manhattan.in() && !__lulu3d.ctx.town.active`, "the swap out: back on the lap", 30000);
       const S = await g(`({ s: Math.round(ctx.car.s), d: +ctx.car.d.toFixed(1), v: Math.round(ctx.car.vF), road: ctx.world.road === ctx.world.highway, worst: Math.round(window.__auto.worst) })`);
       t.check("back on the lap in the Hollandaise's tube stub (lap ≈ 10,800–10,920, d ≈ 50), moving", ok && S.road && S.s > 10700 && S.s < 10960 && Math.abs(S.d - 50) < 8 && S.v > 4, JSON.stringify(S));
@@ -90,7 +92,8 @@ module.exports = {
       // drive out: the portal, the approach (no toll this way), the slip, the highway's right lane
       const pts = [];
       for (const [u, d] of [[120, 51.75], [80, 51.75], [40, 51.75], [20, 50], [0, 38], [-20, 22], [-40, 12], [-60, 7], [-120, 5.25], [-200, 5.25]]) { const p = await lapPt("b", u, d); pts.push([p.x, p.z]); }
-      await g(`(window.__auto.pts = ${JSON.stringify(pts)}, true)`);
+      await t.hold(7, 0);
+      await g(`(window.__auto.pts = ${JSON.stringify(pts)}, window.__auto.on = true, window.__auto.watch = false, true)`);
       const on = await t.until(`__lulu3d.ctx.car.s > 11180 && __lulu3d.ctx.car.d < 8`, "down the slip onto the highway toward Lakewood", 60000);
       const E = await g(`({ s: Math.round(ctx.car.s), d: +ctx.car.d.toFixed(1), paid: ctx.manhattan.debug.TOLLS.paid })`);
       t.check("out on the highway past the B mouth, toward Lakewood — and no toll on the way out", on && E.paid === 1, JSON.stringify(E));

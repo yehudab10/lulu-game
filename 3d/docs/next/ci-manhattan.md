@@ -230,3 +230,10 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
   d 50), approach + toll plaza (u 30 … 85, three inbound lanes, booths, arms), portal at u 140, a 205 m tube stub along
   the road in a berm; the swap 40 m in. Town tubes: Dead Battery at x −160 (portal z −340, from Dead Battery Park), the
   Hollandaise at z 130 (portal x −290, off West St). Manhattan is ~1.3 × 1.5 km with the harbour + the river.
+- 2026-12-21 — landing 5: the crooked toll (tailgate behind the plaza car, the Easy-Peasy pass API, talk = a honk at a
+  closed booth when broke, run the arm; consequences: City Hall's ledger by mail, marks, the law's call-in), Shabbos,
+  the town tubes lengthened to 1,030 m (not a shortcut: legal 207 s vs the highway 200 s), the boards per chunk (none in
+  Dina's mode), What's New → **SWITCH ON**.
+- **Open / next (for whoever picks this up):** a cab rank on Broadway back out (the on-foot "good way"); the "NO
+  PEDESTRIANS" sign + a line at each portal for her on foot; the tube's own sound (a filtered road loop + horn echo);
+  traffic inside the lap stubs; the booth people as real people models; LOW-tier tower floors; Times Square itself later.
