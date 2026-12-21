@@ -54,6 +54,8 @@ export function buildInside(root, claimed) {
         const T = buildTube({ len: P.len, P: P.P, style: id, berm: true, sign: id === "a" ? L.SIGNS.tunnelA : L.SIGNS.tunnelB, name: "MhTube" + id.toUpperCase() });
         add(T.group); own.push(T);
         cols.push(...T.colliders);
+        // the boards inside: the limit, every 300 m, over the way out
+        for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
     }
     const B = [];
     // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side)

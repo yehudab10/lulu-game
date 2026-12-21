@@ -7,6 +7,7 @@ import { MOUTH, TOLL } from "./data.js";
 import { mouthAt } from "./mouth.js";
 import { buyExtra } from "../garage/buy.js";
 import { sayAt } from "../world/places.js";
+import { ranArm } from "./crooked.js";
 
 const P = MOUTH.plaza, RD = MOUTH.road.d;
 export const TOLLS = { paid: 0, ran: 0, broke: 0, last: null, force: { shut: null } };
@@ -26,7 +27,7 @@ export function tickToll(dt, copies, shutNow) {
     for (const c of copies.values()) for (const a of c.arms) {
         a.open += Math.sign(a.want - a.open) * Math.min(Math.abs(a.want - a.open), dt * 1.6);
         a.lift.rotation.x = -a.open * 1.45;
-        if (a.want > 0 && a.closeAt && performance.now() > a.closeAt && !a.broken) { a.want = 0; a.closeAt = 0; }
+        if (a.want > 0 && a.closeAt && performance.now() > a.closeAt && !a.broken) { a.want = 0; a.closeAt = 0; a.by = null; }
     }
     if (!car || (ctx.town && ctx.town.active)) return;
     const at = mouthAt(car.s);
@@ -47,17 +48,18 @@ export function tickToll(dt, copies, shutNow) {
         const head = c.heads[Math.min(i, c.heads.length - 1)];
         if (!r.ok) { sayAt(pick(L.broke), head, { who: L.who }); TOLLS.broke++; setTimeout(() => { a.asked = false; }, 4000); return; }
         TOLLS.paid++; TOLLS.last = { id: at.id, how: "paid", lane: i };
-        a.want = 1; a.closeAt = performance.now() + 30000; light.material.color.set("#43A047");
+        a.want = 1; a.by = "her"; a.closeAt = performance.now() + 30000; light.material.color.set("#43A047");
         sayAt(pick(L.paid), head, { who: L.who });
         emit("manhattan:toll", { id: at.id, how: "paid", price: TOLL.price });
         emit("stat", { id: "manhattanTolls", n: 1 });
     }
     // through: the arm drops behind her
-    if (a.want === 1 && at.u > P.arms + 5 && !a.broken) { a.closeAt = performance.now() + 1200; a.asked = false; light.material.color.set("#D32F2F"); }
+    if (a.want === 1 && a.by !== "npc" && at.u > P.arms + 5 && !a.broken) { a.closeAt = performance.now() + 1200; a.asked = false; light.material.color.set("#D32F2F"); }
     // through a CLOSED arm, at speed: it snaps up and stays up
     if (a.open < 0.3 && !a.broken && at.u > P.arms - 0.2 && at.u < P.arms + 2.5 && v > 3) {
         a.broken = true; a.want = 1; TOLLS.ran++; TOLLS.last = { id: at.id, how: "ran", lane: i };
         sayAt(pick(L.ran), c.heads[Math.min(i, c.heads.length - 1)], { who: L.who, cls: "angry" });
         emit("manhattan:toll", { id: at.id, how: "ran" });
+        ranArm(c);
     }
 }

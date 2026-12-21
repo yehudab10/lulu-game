@@ -9,6 +9,8 @@ import { saveSoon } from "../../core/save.js";
 import { S as CS, K as CK, endShift, pushResult, INDOOR, addSp } from "../careers/engine.js";
 import { VISIT, L2, RATE, FALLBACK } from "./data.js";
 import * as R from "./rules.js";
+import { offer } from "./crook.js";
+import { L5 } from "./data.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, line, stamp, act } from "./stage.js";
 
 export const AN = { force: {}, stats: { reports: 0, well: 0, okay: 0, bad: 0, judged: 0, right: 0 }, cur: null, log: [], SAVE: null };
@@ -80,6 +82,8 @@ export async function report(rt, co, S, o = {}) {
         const qi = f ? 0 : await rt.choose(V.who, L2.askVisit(V.who.split(",")[0]), L2.visitQs.concat(["📝 Skip it — straight to the report"]), D);
         if (rt.disposed || qi == null || qi < 0) return null;
         if (qi < 3) { const a = answer(c, qi); act(rec, "gab"); if (!f) await rt.say(V.who, a, D); c.heard = `"${a.split(/[.!?]/)[0].slice(0, 34)}…"`; sheet(drawBooks(c)); }
+        // 🎩 the visitor's tip (a shift only): "buy before it's out" — C's know() marks it for the Commission's tape check
+        if (o.shift && !o.shift.tipped) { o.shift.tipped = 1; if (await offer(rt, "insider", V.who, L5.insiderAsk(V.who.split(",")[0]), L5.insiderOpts, D)) { try { if (ctx.stocks && ctx.stocks.know) ctx.stocks.know(x.t, "finance:tip"); } catch (e) { /* */ } } if (rt.disposed) return null; }
         const fair = R.fairRating(books, hist);
         const keys = ["buy", "hold", "sell"];
         let ri;
@@ -127,7 +131,7 @@ INDOOR.analyst = async function analystShift(rt, r, o) {
     try {
         for (const ln of judgeCalls()) { if (rt.disposed || AN.force.rate) break; await rt.say(o.name || "The boss", ln, o); }
         while (sh.i < sh.calls.length && !rt.disposed && CS().shift === sh) {
-            const q = await report(rt, sh.calls[sh.i].id, S, o);
+            const q = await report(rt, sh.calls[sh.i].id, S, Object.assign({}, o, { shift: sh }));
             if (rt.disposed) break;
             if (q !== "well" && q !== "okay" && q !== "bad") { await rt.say(o.name || r.home.who, r.L.early, o); break; }
             pushResult(q);

@@ -8,7 +8,7 @@
 //     own in a room) + a comic word over whoever got it (BONK! · PSSHT! · THWUMP!) + their reaction (a dazed cop sways)
 //   • a SOUND
 // index.js decides WHAT a use does (and does it at once, as before); this file only shows it: play(kind, opts).
-// Kinds: BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT DROP SQUEAK GIVE WEAR UNWEAR SHOW · CRUMBS FLIP PUSH STEAM
+// Kinds: BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT DROP SQUEAK GIVE WEAR UNWEAR SHOW · STOW TAKE OFFER · CRUMBS FLIP PUSH STEAM
 // (contexts.js rows name one with `fx`). Cheap: no new draw calls but the thing in flight; nothing runs when idle.
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
@@ -231,18 +231,23 @@ const KINDS = {
     SQUEAK: (env, o) => {
         snd("squeak"); snd("squeak", 0.36);
         const sq = s => () => { const h = typeof o.held === "function" ? o.held() : o.held; if (h) h.scale.set(1 + (1 - s) * 0.5, s, 1 + (1 - s) * 0.5); };
-        const r = start(env, "squeeze", [[0.05, sq(0.55)], [0.16, () => { word(env, null, "SQUEEEAK! 🐔", "#FFF176", true); }], [0.26, sq(1)], [0.4, sq(0.6)], [0.6, sq(1)]]);
-        r.end = sq(1);
+        // (the chicken flaps: a floppy wobble while it's squeezed — ci/props "the prop itself moving")
+        const flap = (dt, t) => { const h = typeof o.held === "function" ? o.held() : o.held; if (h) h.rotation.z = Math.sin(t * 38) * 0.45 * Math.max(0, 1 - t / 0.7); };
+        const r = start(env, "squeeze", [[0.05, sq(0.55)], [0.16, () => { word(env, null, "SQUEEEAK! 🐔", "#FFF176", true); }], [0.26, sq(1)], [0.4, sq(0.6)], [0.6, sq(1)]], flap, 0, 0.7);
+        r.end = () => { sq(1)(); const h = typeof o.held === "function" ? o.held() : o.held; if (h) h.rotation.z = 0; };
         return r;
     },
     // handed over: it travels from her hand to theirs
     GIVE: (env, o) => {
         turnTo(env, o.target);
+        // (the other person: a neighbour from homes' crowd turns to her and reaches for it — their point pose — then waves thanks)
+        const ped = o.target && o.target.ped;
+        if (ped) { env.person.obj.getWorldPosition(_b); ped.lookAt = { x: _b.x, z: _b.z }; ped.lookAtT = 2.4; ped.pointT = 0.7; }
         return start(env, "give", [[beatOf("give"), () => {
             const prop = o.prop && o.prop();
             const from = hand(env, _a).clone(), to = hitPoint(env, o.target, _b, 1.2, 1.0).clone();
             if (o.target) to.y -= 0.35;
-            const done = () => { snd("chime"); _a.copy(to); burst(env, _a, o.owner ? PAL.star : PAL.heart, 10, 1.2, 0.5, 0.9, 1.3); word(env, o.target, o.owner ? "❗" : "❤️", o.owner ? "#FFD54F" : "#FF80AB"); react(o.target, o.owner ? "flinch" : "thanks"); };
+            const done = () => { if (ped) { ped.pointT = 0; if (o.owner) { ped.jumpT = 0.4; ped.pointT = 1.2; } else { ped.waveT = 1.4; ped.hopT = 0.4; } } snd("chime"); _a.copy(to); burst(env, _a, o.owner ? PAL.star : PAL.heart, 10, 1.2, 0.5, 0.9, 1.3); word(env, o.target, o.owner ? "❗" : "❤️", o.owner ? "#FFD54F" : "#FF80AB"); react(o.target, o.owner ? "flinch" : "thanks"); };
             if (!prop) { done(); return; }
             const secs = 0.3, v = lob(from, to, secs, 3);
             fly(env, prop, from.x, from.y, from.z, v.x, v.y, v.z, { g: 3, spin: 1.5, floor: Math.max(0.05, to.y - 0.1), keep: 0, land: done });
@@ -273,6 +278,40 @@ const KINDS = {
         r.end = () => { if (h) h.rotation.x -= Math.PI; };
         return r;
     },
+    // ── the bag (ci/props): putting a thing away, taking it out, holding it out before a second press ──
+    // into her bag: the arm goes down to her side, the thing shrinks away into it
+    STOW: (env, o) => {
+        const held = () => (typeof o.held === "function" ? o.held() : o.held);
+        let h0 = null;
+        const r = start(env, "pocket", [[0.05, () => { h0 = held(); }], [beatOf("pocket"), () => snd("tok")]], (dt, t) => { const h = h0 || held(); if (h) h.scale.setScalar(Math.max(0.05, 1 - Math.max(0, t - 0.15) / 0.3)); }, 0, 0.5);
+        r.end = () => { if (h0) h0.scale.setScalar(1); };
+        return r;
+    },
+    // out of her bag: the hand comes up from her side, the thing grows into it
+    TAKE: (env, o) => {
+        const held = () => (typeof o.held === "function" ? o.held() : o.held);
+        snd("pop");
+        const r = start(env, "pocket", [[0.6, () => { const h = held(); if (h) h.scale.setScalar(1); }]], (dt, t) => { const h = held(); if (h) h.scale.setScalar(Math.min(1, 0.1 + Math.max(0, t - 0.25) / 0.35 * 0.9)); }, 0, 0.6);
+        r.end = () => { const h = held(); if (h) h.scale.setScalar(1); };
+        return r;
+    },
+    // held out (a loss she didn't confirm yet): she offers it forward, a little wobble — "press again"
+    OFFER: (env, o) => { turnTo(env, o.target); snd("air"); return start(env, "reach", [[beatOf("reach"), () => { const h = hand(env, _a); burst(env, h, PAL.spark, 5, 0.6, 0.3, 0.5, 0.8); }]]); },
+    // 🍳 an egg fried on a real burner: the pan in her hand over the flame, a little stir, the sizzle, steam, the egg in the pan
+    FRY: (env, o) => {
+        const arm = env.person.limbs && env.person.limbs.Arm_R, pan = arm && o.prop && o.prop();
+        if (pan) { pan.position.set(0, -0.47, 0.06); pan.userData.hiFx = true; arm.add(pan); }
+        let egg = null;
+        snd("sizzle");
+        const r = start(env, "stir", [[0.3, () => {
+            if (pan) { egg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 10), new THREE.MeshLambertMaterial({ color: 0xFFFDF5 }));
+                const y = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshLambertMaterial({ color: 0xFFB300 })); y.position.y = 0.012; egg.add(y); egg.position.set(0, 0.04, 0); pan.add(egg); }
+            snd("sizzle");
+        }], [1.0, () => snd("sizzle")], [1.9, () => { snd("yum"); if (o.healed) word(env, null, "❤️ +1", "#FF80AB", true); }]],
+            () => { if (Math.random() < 0.5) { const at = pan ? pan.getWorldPosition(_a) : hand(env, _a); env.puff(at.x + rnd(-0.1, 0.1), at.y + 0.1, at.z + rnd(-0.1, 0.1), 0, rnd(0.5, 1.1), 0, rnd(0.3, 0.5), rnd(0.6, 1), PAL.steam[(Math.random() * 2) | 0]); } }, 0.3, 2.0);
+        r.end = () => { if (egg) { egg.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); } if (pan && pan.parent) pan.parent.remove(pan); };
+        return r;
+    },
     // ── the contexts' own (contexts.js `fx`) ──
     // crumbled and scattered for the birds
     CRUMBS: (env, o) => { snd("whoosh"); return start(env, "toss", [[beatOf("toss"), () => { const h = hand(env, _a), f = facing(env); for (let i = 0; i < 22; i++) env.puff(h.x, h.y, h.z, f.x * rnd(1.5, 4) + rnd(-1, 1), rnd(0.5, 2.2), f.z * rnd(1.5, 4) + rnd(-1, 1), rnd(0.22, 0.4), rnd(0.7, 1.2), PAL.crumb[i % 3]); snd("tok"); }]]); },
@@ -293,6 +332,86 @@ const KINDS = {
 };
 const POPS = [];         // things settling from a pop (1.45× → 1×)
 
+// ── 🚗 at the wheel (ci/props): her arm comes up out of the driver's seat holding the thing — a code-built arm (a capsule +
+//    a hand, like friends' waving arm in party/remote.js), made once, on her car's head anchor's parent, hidden when idle ──
+const CAR = { arm: null, run: null };
+function carArm() {
+    const car = ctx.car, head = car && car.anchors && car.anchors.head;
+    if (!head || !head.parent) return null;
+    if (!CAR.arm) {
+        const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: "#F2C4A0", roughness: 0.7 });
+        const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.36, 4, 8).translate(0, 0.24, 0), mat), h = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8).translate(0, 0.5, 0), mat);
+        g.add(a, h); g.name = "hiCarArm"; g.visible = false;
+        CAR.arm = g;
+    }
+    if (CAR.arm.parent !== head.parent) head.parent.add(CAR.arm);
+    CAR.arm.position.set(head.position.x + 0.24, head.position.y - 0.42, head.position.z + 0.04);
+    return CAR.arm;
+}
+/** The arm's path: [t, rotZ (out to her side −, across to the passenger +), rotX (forward to the wheel +)] keyframes. */
+const CAR_KINDS = {
+    TOSS: { dur: 0.7, keys: [[0, 0, 0], [0.25, -1.3, -0.3], [0.38, -2.1, 0.2], [0.7, 0, 0]], beat: 0.36 },
+    GIVE: { dur: 0.9, keys: [[0, 0, 0], [0.35, 1.35, 0.5], [0.6, 1.35, 0.5], [0.9, 0, 0]], beat: 0.4 },
+    HORN: { dur: 0.9, keys: [[0, 0, 0], [0.3, 0.2, 1.25], [0.45, 0.25, 1.35], [0.6, 0.2, 1.25], [0.9, 0, 0]], beat: 0.4 },
+    WEAR: { dur: 0.8, keys: [[0, 0, 0], [0.35, -0.5, -2.5], [0.5, -0.5, -2.5], [0.8, 0, 0]], beat: 0.4 },
+    SHOW: { dur: 0.9, keys: [[0, 0, 0], [0.3, -0.25, -0.9], [0.6, -0.25, -0.9], [0.9, 0, 0]], beat: 0.3 },
+};
+/** Play the arm at the wheel: kind (CAR_KINDS) · opts { prop: () => a copy of the thing in her hand, beat() at the beat,
+ *  keepProp: the thing stays with the arm till the end }. → true if it played. */
+export function playCar(kind, opts = {}) {
+    try {
+        const K = CAR_KINDS[kind], arm = K && carArm();
+        if (!arm) return false;
+        if (CAR.run) endCar();
+        const prop = opts.prop ? opts.prop() : null;
+        if (prop) { prop.position.set(0, 0.56, 0.02); prop.userData.hiFx = true; arm.add(prop); }
+        arm.visible = true;
+        CAR.run = { K, t: 0, beat: opts.beat || null, prop, hit: false, keep: !!opts.keepProp };
+        snd(kind === "TOSS" ? "whoosh" : kind === "GIVE" ? "chime" : "pop");
+        N.played++;
+        return true;
+    } catch (e) { console.error("[houseitems] car act", kind, e); return false; }
+}
+function endCar() { const r = CAR.run; if (!r) return; if (r.prop && r.prop.parent) r.prop.parent.remove(r.prop); if (CAR.arm) { CAR.arm.visible = false; CAR.arm.rotation.set(0, 0, 0); } CAR.run = null; }
+function tickCar(dt) {
+    const r = CAR.run;
+    if (!r) return;
+    r.t += dt;
+    const k = r.K.keys;
+    let i = 0; while (i < k.length - 2 && r.t > k[i + 1][0]) i++;
+    const a = k[i], b = k[i + 1], u = Math.max(0, Math.min(1, (r.t - a[0]) / Math.max(1e-3, b[0] - a[0]))), e = u * u * (3 - 2 * u);
+    if (CAR.arm) { CAR.arm.rotation.z = a[1] + (b[1] - a[1]) * e; CAR.arm.rotation.x = a[2] + (b[2] - a[2]) * e; }
+    if (!r.hit && r.t >= r.K.beat) { r.hit = true; if (r.prop && !r.keep && r.prop.parent) r.prop.parent.remove(r.prop); try { r.beat && r.beat(); } catch (e) { console.error("[houseitems] car beat", e); } }
+    if (r.t >= r.K.dur) endCar();
+}
+
+/** 🎬 EVERY VERB HAS AN ANIMATION (ci/props: the owner's "must") — what each verb a prop can do plays (KINDS / CAR_KINDS as
+ *  "car:<kind>"). A function takes the item's data (data.js ITEMS[id]). scripts/tests3d/propsanim.js FAILS when a verb, a
+ *  car use or a context row has no entry here — so none slips in later. */
+export const VERB_ACT = {
+    BONK: D => D.bonk || "BONK", EAT: "EAT", DROP: "DROP", SQUEAK: "SQUEAK", THROW: D => D.bonk || "SPLOOSH", GIVE: "GIVE",
+    WEAR: "WEAR", UNWEAR: "UNWEAR", SHOW: "SHOW", STOW: "STOW", TAKE: "TAKE", ARM: "OFFER", FRY: "FRY",
+    "CAR:TOSS": "car:TOSS", "CAR:HORN": "car:HORN", "CAR:GIVE_AVIGAIL": "car:GIVE", "CAR:WEAR": "car:WEAR", "CAR:none": "car:SHOW", "CAR:ARM": "car:SHOW",
+};
+/** The animation kind for a verb (+ the item's data) → "BONK" | "car:TOSS" | … | null (no entry: a bug the test catches). */
+export function actFor(verb, D = {}) { const v = VERB_ACT[verb]; return v == null ? null : typeof v === "function" ? v(D) : v; }
+/** Does that animation exist? */
+export function hasAct(kind) { if (!kind) return false; return kind.startsWith("car:") ? !!CAR_KINDS[kind.slice(4)] : !!KINDS[kind]; }
+
+/** 🌍 ON THE WIRE (ci/props; coordinator-approved, rule 11): what she just did goes out as [code, seq] on her existing update
+ *  (multiplayer `d.ha` / party `x.ha`) for ~1.2 s — code = the index here. APPEND ONLY (an old client clamps an unknown code
+ *  and plays nothing). */
+export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER"];
+/** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
+export function otherEnv(person) {
+    if (!person || !person.obj) return null;
+    return {
+        person, room: null,
+        puff(x, y, z, vx, vy, vz, size, life, rgb) { N.puffs++; const fx = ctx.car && ctx.car.fx; if (fx && fx.emit) fx.emit(x, y, z, vx, vy, vz, size, life, rgb); },
+        pop(anchor, text, color = "#FFE082", y = 2.2) { try { floater(anchor, text, color, 1.1, y); } catch (e) { /* */ } },
+        add(o) { ctx.scene.add(o); },
+    };
+}
 /** Play an action: kind (KINDS) · opts { env (streetEnv() by default), target: { obj, person?, y? }, prop: () => a fresh
  *  copy of the thing (to throw / eat), held: the thing in her hand, healed, owner, attach(), detach(), worn(), keep }.
  *  → true if something played. Never throws. */
@@ -308,6 +427,7 @@ export function play(kind, opts = {}) {
 }
 /** Tests / a new run: drop everything in progress (things in the air and on the pavement are removed). */
 export function clearActs() {
+    endCar();
     for (const r of RUN) { if (r.end) { try { r.end(); } catch (e) { /* */ } } }
     RUN.length = 0; POPS.length = 0;
     for (const f of FLY) if (f.o.parent) f.o.parent.remove(f.o);
@@ -315,11 +435,12 @@ export function clearActs() {
 }
 /** Is an action still playing (her hands are busy)? */
 export const busy = () => RUN.length > 0;
-export const actInfo = () => ({ running: RUN.length, flying: FLY.length, puffs: N.puffs, played: N.played, kinds: Object.keys(KINDS) });
+export const actInfo = () => ({ running: RUN.length, flying: FLY.length, puffs: N.puffs, played: N.played, kinds: Object.keys(KINDS), car: CAR.run ? { t: +CAR.run.t.toFixed(2), rz: CAR.arm ? +CAR.arm.rotation.z.toFixed(2) : 0, prop: !!CAR.run.prop } : null, carKinds: Object.keys(CAR_KINDS) });
 
 hook("tick", dt => {
-    if (!RUN.length && !FLY.length && !POPS.length) return;
+    if (!RUN.length && !FLY.length && !POPS.length && !CAR.run) return;
     if (ctx.paused) return;
+    tickCar(dt);
     for (let i = RUN.length - 1; i >= 0; i--) {
         const r = RUN[i];
         r.t += dt;

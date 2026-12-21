@@ -9,14 +9,14 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: false, links: false };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: true };
 
 export const DAY = 86400000;
 
 /** The names (ONE place: agreed with ci/wallst + ci/stocks — change them here and every line follows). */
 export const NAMES = {
     street: "Gelt Street",
-    firm: "Nachas & Gelt Securities", firmShort: "Nachas & Gelt",
+    firm: "Nickel & Dime Brokerage", firmShort: "Nickel & Dime",
     basket: "the Cholent Fund", bonds: "Kugel Savings Bonds",
 };
 
@@ -30,6 +30,24 @@ export const STANDIN = {
     client: { x: 6.7, z: 1.7, ry: -Math.PI / 2 },
     host: { x: 7.1, z: 0.6, ry: -Math.PI / 2 },
     door: { x: -6.9, z: 2.8 },
+};
+
+/** ci/wallst's rooms on Gelt Street (ctx.wallst.room(key) → the interior id; room-local metres, the door at z = −D/2): which
+ *  jobs have their desk in which room + the desk's spot map there (a free corner: never on wallst's own desks / hots).
+ *  Used when ctx.wallst is on (and enabled); otherwise every job is at the STANDIN desk in the bank lobby. */
+export const WROOMS = {
+    broker: { jobs: ["broker", "trader", "analyst"], host: "feivish",
+        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.6, z: -2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+    fundFloor: { jobs: ["fund"], host: "kessler",
+        S: { desk: { x: -3.0, z: 3.3, ry: Math.PI / 2 }, her: { x: -3.8, z: 3.3, ry: Math.PI / 2 }, client: { x: -2.2, z: 3.3, ry: -Math.PI / 2 }, host: { x: -1.5, z: 2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -5.3 } } },
+    regulator: { jobs: ["regulator"], host: "gittel",
+        S: { desk: { x: -2.6, z: -1.0, ry: Math.PI / 2 }, her: { x: -3.4, z: -1.0, ry: Math.PI / 2 }, client: { x: -1.8, z: -1.0, ry: -Math.PI / 2 }, host: { x: -1.2, z: -2.1, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+};
+/** Who sits behind each desk (by the hour, HOST.open). */
+export const HOSTS = {
+    feivish: { name: "Mr. Feivish", colors: { Top: "#1E3A5F", Bottom: "#263238", Hair: "#9E9E9E" }, model: "npcMan" },
+    kessler: { name: "Mr. Kessler", colors: { Top: "#3E2723", Bottom: "#212121", Hair: "#BDBDBD" }, model: "npcMan" },
+    gittel: { name: "Inspector Gittel", colors: { Top: "#B71C1C", Bottom: "#37474F", Hair: "#5D4037" }, model: "npcWoman" },
 };
 
 /** Pay a shift by rank (inside careers' CAREER_DAY, 500 a real day for ALL careers): the commission. */
@@ -107,7 +125,7 @@ export const L = {
     desk: "📈 The investment desk",
     deskShut: "A card on the desk: BACK MONDAY AT 9. THE MARKET IS ALSO BACK MONDAY AT 9.",
     deskNight: "A card on the desk: CLOSED. THE MARKET IS CLOSED. GO HOME. (signed) FEIVISH.",
-    greet: "Nachas & Gelt, at your service. Coins only, play money only, and nothing I say is advice. I say that a lot. It's on my mug.",
+    greet: "Nickel & Dime, at your service. Coins only, play money only, and nothing I say is advice. I say that a lot. It's on my mug.",
     greetBroker: rk => `Ah, ${rk}! Your chair's warm. I warmed it. The clients are on their way.`,
     chat: [
         "The market goes up, the market goes down. Mostly it goes to lunch.",
@@ -122,7 +140,7 @@ export const L = {
     examTomorrow: "You sat the exam today. The exam needs a rest. So do I. Tomorrow.",
     examBroke: fee => `The exam is ${fee} coins. The exam does not take IOUs. I asked.`,
     examHi: "Okay. I'm the client. Pretend I'm a nervous man with an envelope. (He holds up an envelope. It's his lunch.)",
-    examPass: "Licensed! Welcome to Nachas & Gelt. You get the chair. The mug is mine.",
+    examPass: "Licensed! Welcome to Nickel & Dime. You get the chair. The mug is mine.",
     examFail: "Mm. A real client would have walked. Come back tomorrow. Bring a better ear.",
     ownChair: "You're the broker. Sit. The clients come to you.",
     nothingToday: "No clients today. The market is resting. Rest with it.",
@@ -224,14 +242,14 @@ export const INVESTORS = [
     { id: "landlord", name: "Mr. Grunwald, a landlord", cast: "man", colors: { Top: "#455A64", Bottom: "#212121" } },
     { id: "caterer", name: "Mrs. Lefkowitz, a caterer", cast: "woman", colors: { Top: "#C2185B", Bottom: "#37474F" } },
 ];
-export const FUND_NAME = { boss: "Mr. Kessler", fund: "Kessler Kapital", mine: "Lulu Kapital" };
+export const FUND_NAME = { boss: "Mr. Kessler", fund: "Chutzpah Capital", mine: "Lulu Kapital" };
 export const L3 = {
     fundRow: "🏦 Ask about the fund",
     fundHeld: r => `🏦 My fund job (${r})`,
     fundNeed: (rk, seat) => `Mr. Kessler takes people who've done the work: rank ${rk} at the broker's desk, the floor or research. Or — you buy a seat at the table. ${seat} coins. The seat is very nice. It reclines.`,
     fundSeat: seat => `💺 Buy a seat at the table (${seat} 💰)`,
     fundBroke: seat => `${seat} coins. The seat doesn't recline for less.`,
-    fundHired: "Welcome to Kessler Kapital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
+    fundHired: "Welcome to Chutzpah Capital. You're a Junior. Juniors fetch the coffee and the alpha. Mostly the coffee.",
     fundNot: "Not yet. Do the work, or buy the seat. Mr. Kessler doesn't do 'maybe'. He does 'alpha'.",
     meetAsk: (boss, nav) => `${boss}: "We're at ${nav}. I want ALPHA. Where do we put the money this week?"`,
     meetOpts: { pick: (s, t) => `📈 More ${s} (${t}) — the books are good`, spread: "🧺 Spread it around", hot: "🎢 All in on the hot one" },
@@ -253,7 +271,7 @@ export const L3 = {
 
 // ── LANDING 4: THE REGULATOR — the parody agency's investigator (her cases are NPC cases, never another player) ──
 
-export const AGENCY = { name: "the Office of No Funny Business", short: "No Funny Business", abbr: "ONFB", boss: "Inspector Gittel" };
+export const AGENCY = { name: "the Fairness Commission", short: "Fairness Commission", abbr: "FC", boss: "Inspector Gittel" };
 export const RANKS_REG = ["Clerk", "Investigator", "Senior investigator", "Chief of enforcement", "Commissioner"];
 /** The exam: one played case (a pattern on a tape); one sitting a real day, a fee (a sink). */
 export const REG_EXAM = { fee: 80 };
@@ -274,13 +292,13 @@ export const SUSPECTS = [
     { id: "yossel", name: "Yossel 'the Rocket' Katz", cast: "man", colors: { Top: "#F9A825", Bottom: "#212121" } },
 ];
 export const L4 = {
-    regRow: "🕵️ Ask about the Office of No Funny Business",
-    regHeld: r => `🕵️ My ONFB job (${r})`,
-    regNeed: fee => `Inspector Gittel borrows this desk on weekdays. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins for the exam. One try a day."`,
+    regRow: "🕵️ Ask about the Fairness Commission",
+    regHeld: r => `🕵️ My FC job (${r})`,
+    regNeed: fee => `Inspector Gittel looks up from a stack of files. "You want to be an investigator? Read a tape. Find the funny business. ${fee} coins for the exam. One try a day."`,
     regExamRow: fee => `🔎 Take the exam (${fee} 💰)`,
     regBroke: fee => `${fee} coins. Even the Office has a fee. Especially the Office.`,
     regTomorrow: "One exam a day. Rest your eyes. The funny business will still be there. It always is.",
-    regPass: "You found it! Welcome to the Office of No Funny Business. You're a Clerk. Here is your magnifying glass. It's decorative.",
+    regPass: "You found it! Welcome to the Fairness Commission. You're a Clerk. Here is your magnifying glass. It's decorative.",
     regFail: "Mm. The funny business got away. It does that. Come back tomorrow with sharper eyes.",
     tapeHead: "CASE FILE",
     findAsk: "Which line is the funny business?",
@@ -295,4 +313,70 @@ export const L4 = {
     knockSay: ["(He reads it. He reads it again. He sits down on his own doorstep.) …I'd like to call my lawyer. And my mother.", "A warning. Okay. (He closes the door. You hear him delete an app.)", "Wrong door. (He closes it fast. Too fast. You hear a shredder start.)"],
     knockClean: ["🙂 'Just checking in. Have a nice day.'", "📜 Serve a subpoena anyway", "🚪 Leave quietly"],
     knockCleanSay: ["Checking in? …Okay. Have a nice day too. (He looks relieved and confused. Mostly confused.)", "For WHAT? (His lawyer calls Gittel. Gittel calls you. It's a long call.)", "(You leave. He watches you go. Then he goes back to his pizza.)"],
+};
+
+// ── LANDING 5: THE CROOKED SIDE (golden rule 5 › Corruption may pay: a gamble, never a faucet) ──
+// ONE risk ledger (rules.js › heatOn / oddsOf / take): every take adds heat to ITS play; the chance this take is found =
+// base + heat × step (capped at max); heat fades a point a played day. Found = a clawback ≥ max(min, claw × everything
+// taken through that play in `window` days) + the play's consequence (a strike, law's charge, a floor ban, page one).
+// Every pay is "some" — sized against an honest shift (careers' band, ~100) — and paid THROUGH careers' cap (payCareer).
+// financerules runs 20,000 takes a play: greedy loses, careful makes "some", never a faucet.
+export const CROOK = {
+    fade: 1, step: 0.05, max: 0.85, claw: 1.6, min: 60, window: 30,
+    plays: {
+        churn:   { pay: 30, heat: 3, base: 0.10, role: "broker", strike: 2, found: "daughter", charge: "SECURITIES FRAUD" },
+        front:   { pay: 45, heat: 4, base: 0.12, role: "broker", strike: 3, found: "compliance", charge: "SECURITIES FRAUD" },
+        pump:    { pay: 55, heat: 5, base: 0.14, role: "trader", strike: 2, found: "shmooze", charge: "MARKET MANIPULATION", ban: 7 },
+        insider: { pay: 60, heat: 5, base: 0.15, role: "analyst", strike: 2, found: "commission", charge: "INSIDER TRADING", ban: 7 },
+        envelope:{ pay: 50, heat: 4, base: 0.12, role: "regulator", strike: 3, found: "review", charge: "BRIBERY" },
+        wash:    { pay: 0, heat: 6, base: 0.16, role: "fund", strike: 3, found: "bureau", charge: "RACKETEERING (CARTOON)", rate: 0.7 },
+        ponzi:   { pay: 70, heat: 6, base: 0.10, role: "fund", strike: 3, found: "chained", charge: "SECURITIES FRAUD" },
+    },
+    /** THE PONZI always ends: after n skims, the chance THIS shift is the one the new money runs out = end0 + endStep × n. */
+    ponzi: { end0: 0.15, endStep: 0.15, fine: 100, windDown: 0.5 },
+    /** A real trade on a ticker she has a fresh `know` mark on (ctx.stocks): the Commission's pattern check on her tape. */
+    tape: { edge: 0.06, minClaw: 60 },
+    /** Mr. Shmeer, a crooked investigator who can lose a file — for a price, and it can go wrong (BRIBERY on top). */
+    shmeer: { price: 80, odds: 0.5, perHeat: 0.03 },
+    /** Ranks a play is offered from (the world offers it to someone who's in a position to). */
+    from: { churn: 2, front: 2, pump: 2, insider: 1, envelope: 1, wash: 1, ponzi: 4 },
+};
+/** Who finds it out, and what they say (golden rule 14: a person says it). */
+export const FOUND = {
+    daughter:   { who: "Mr. Pinter's daughter (on the phone)", line: "NINE trades? My father buys ONE fish a week. I'm calling the Fairness Commission. I'm calling my cousin. My cousin is a lawyer." },
+    compliance: { who: "Mrs. Tsivia, compliance", line: "Your order went in three minutes before his. Three minutes. I have a clock. I have a very good clock." },
+    shmooze:    { who: "Yenta, the Shmooze", line: "'TO THE MOON' at 9:02, sold at 9:40? Page one, sweetheart. I even spelled your name right." },
+    commission: { who: "Inspector Gittel, the Fairness Commission", line: "You bought the day before the news. Your tape is on my desk. My desk is very tidy. Your tape is not." },
+    review:     { who: "Internal review", line: "An envelope. In a case file. With your fingerprints. And a coffee ring. We know the coffee ring." },
+    bureau:     { who: "an agent from the Bureau", line: "'Investors.' In tracksuits. Paying in small bills that smell like herring. Come with us." },
+    chained:    { who: "the landlord, with a chain", line: "(The doors are chained. The investors are outside. One of them brought a folding chair. He's staying.)" },
+};
+export const L5 = {
+    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when his order hits.`,
+    frontOpts: ["✍️ Just send his order", "📈 Buy mine first (front-run it)"],
+    churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: trade it a few more times this week. Commissions, commissions.`,
+    churnOpts: ["🙂 Leave the account alone", "🔁 Trade it a few more times"],
+    pumpAsk: (t) => `Hershel's cousin, on line two: "A little post on KVETCH — '${t} to the moon' — and it flies. You sell into it. Everyone does it."`,
+    pumpOpts: ["🤐 No. Just trade.", "📱 Post it, then sell into it"],
+    insiderAsk: (who) => `${who}, lower: "Between us? Next week's number is huge. Nobody knows. Yet."`,
+    insiderOpts: ["🤐 Forget I heard it", "📈 Buy before it's out"],
+    envelope: "✉️ Take the envelope he slides across",
+    envelopeSay: "(He smiles. The file gets thinner. Your pocket gets thicker.)",
+    ponziOpt: "🔁 Pay him with the new investors' money",
+    ponziKeep: "The new money paid the old money. Again. It works! Until it doesn't. It always doesn't.",
+    ponziAsk: "The new money is paying the old money. Keep it going this week?",
+    ponziOpts: ["🔁 Keep it going (skim a little)", "📉 Wind it down quietly (pay them back)"],
+    ponziWound: n => `Wound down. You paid ${n} back to the marks. Nobody chained anything. Mr. Kessler looks at you differently now.`,
+    washOpt: "🧺 Run the family's 'investment' through the fund",
+    washSay: n => `The family's money goes in as "an investor" and comes out clean. ${n} 💰 for you. Nobody asks. Yet.`,
+    paid: n => `(Nobody noticed. ${n} coins, quietly. Nobody ever notices. Until somebody does.)`,
+    caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
+    banned: d => `Banned from the floor for ${d} days. The guard at the door has your picture. It's not a flattering picture.`,
+    bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
+    shmeerAsk: price => `Mr. Shmeer, an investigator who "loses files", leans in: "${price} coins and this whole thing goes in the wrong drawer."`,
+    shmeerOpts: price => [`✉️ Pay Mr. Shmeer (${price} 💰)`, "🙅 No. Take me to court."],
+    shmeerOk: "(The file goes in the wrong drawer. The wrong drawer is very full.)",
+    shmeerBad: "(Mr. Shmeer was wearing a wire. Of course he was. Now it's BRIBERY too.)",
+    subpoena: (play) => `📜 A subpoena from the Fairness Commission: "Please come explain your ${play}. Bring your tape. Bring a sandwich. It's a long hearing."`,
+    pageOne: play => ({ insider: "GELT STREET'S INSIDER — SHE BOUGHT THE DAY BEFORE. Page one. My favourite page.", pump: "'TO THE MOON' — AND THEN SHE SOLD. Page one, with a rocket drawing.", front: "THREE MINUTES AHEAD OF HER OWN CLIENT. Page one.", churn: "NINE TRADES, ONE FISH. A broker's bad week — page one.", ponzi: "THE FUND THAT PAID ITSELF — doors chained on Gelt Street. Page one, a big photo.", wash: "HERRING MONEY IN A HEDGE FUND? Page one.", envelope: "AN INVESTIGATOR'S ENVELOPE — the Commission investigates itself. Page one." })[play] || "Gelt Street, page one.",
 };

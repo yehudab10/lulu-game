@@ -2034,6 +2034,35 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**Props that are for something (features/houseitems, ci/props — roadmap 75; audit `docs/next/ci-props.md`):** landing 1 —
+the inventory is HAND + 2 POCKETS (`BAG_MAX` 3; `S.away` = the hand is empty, everything pocketed). `plan(it)` says what a
+press would do HERE (a context row first, food + a chasing cop → DROP, then the item's `verbs` with a target, else STOW) →
+`{ verb, label, short, lose, asked, target }`; `use()` does it. STOW puts it away (act STOW: the `pocket` gesture, it shrinks
+into her bag; the hand prop is kept drawn `R.keepT` until it gets there), a press with an empty hand = TAKE (it grows into her
+hand), double press / 🔄 = the next thing. A loss nobody asked for (`lose && !asked`: eat, give to a stranger, throw, a toss
+from the car with nobody to land on) is ARMED by the first press (act OFFER: the `reach` gesture) and done by a second within
+3 s; giving back to its owner / Fayge, a chasing cop, a context row count as asked. The hand chip (`#hiChip`, a `.pill` in
+`#hud .hud-tl`, on foot while she carries anything; rebuilt only when its text changes, polled 5×/s) and the 🎒 touch button
+show `plan()`'s label. Every line `say()`s with `own: true` (it answers her press — the pop-up ration never drops it). SQUEAK /
+WEAR lampshade call `ctx.homes.stare(r, n, lines, kidLines)` (homes/crowd.js `crowdStare`: the nearest ≤ 4 look at her, kids
+hop + wave, grown-ups point, one says a `STARE` line) and record a react deed (`MARKS`, group street, once per prop + verb a
+played day). `add()` refuses a 4th thing (a line). `law:arrest` drops the stolen things (evidence). WEAR / SHOW are no longer
+fallbacks; the black hat only goes back (its owner, the shul's gabbai); challah is food and a gift (no DROP / TOSS / crumbs).
+Landing 2 — purposes as `contexts.js` rows at the top (a porch / a stoop / the rain beat the pigeons): `panRain` (WHEN `wet`:
+`ctx.atmos.weather` rain / snow) + `panPigeons` (`do: "wearIt"` — useContext puts it on, quietly, its own line), `broomStoop`
+(PROBES `stoop`: an open storefront's door ≤ 4 m → `remember("SWEEP")`, group trade), `sprayPlants` (PROBES `porch`:
+`ctx.homes.householdAt` ≤ 3.5 m, someone lives there → `ctx.homes.favour(key, "plants")` + a react deed; once a door a played
+day in `R.marked`). `interior:enter` (not "home", not inside homes' houses) with a BONK-able thing in hand → `S.away` + the
+room's bubble (`LINES.SHOP`). homes/safes.js `panIn` also takes `ctx.houseitems.has("pan")`. `ctx.houseitems.holding(id)`:
+that thing in her hand on foot (ci/robbery's ladle). Landing 3 — `act.js › VERB_ACT` maps every verb (+ STOW / TAKE / ARM and
+the car uses `CAR:<kind>`) to an animation; `actFor(verb, D)` / `hasAct(kind)`; index.js plays BONK / THROW through it, and
+`scripts/tests3d/propsanim.js` checks every item's verbs, its car use and every context row's `fx` — a new verb without an
+animation fails. At the wheel `playCar(kind, { prop, beat, keepProp })` raises a code-built arm (capsule + hand, made once, on
+the car's head anchor's parent, hidden when idle) through `CAR_KINDS` keyframes (rotZ out / across, rotX to the wheel); the
+thing rides in its hand and leaves at the beat (the toss flies from there; the lampshade shows on her head then). A GIVE to a
+homes crowd neighbour (`target.ped`) sets their lookAt + point (reach) and a wave / hop on arrival; SQUEAK wobbles the chicken.
+Friends see her hand + worn prop (`x.hi`); her prop GESTURES are not on the wire (that would be a new field — rule 11).
+
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
 house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
 BLOCK WITHOUT ONE: `setDoors()` gets the town's doors in street order from homes/index.js, `runsOf()` cuts them into runs of
@@ -6242,8 +6271,12 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   uniform into clothes' `PIECES` — the drawn `career_fin` lanyard + ticker tape in `ACC_SHAPES`); `home.hot` is none: the desk
   (`index.js › desk`) runs careers' `hire` / `startShift` / `quit` / `blocked` + `INDOOR.broker`. A broker's `calls` ARE the
   clients (`id` = the client, `min` = the rank they start coming at).
-- **Where the desk stands** (`index.js › spots / deskRoom`): ci/wallst's brokerage when `ctx.wallst.room("brokerage")` returns
-  { id, spots: { desk, her, client, host, door } }; else `STANDIN` (heist's room `bank`). On `interior:enter` of that room:
+- **Where the desks stand** (`index.js › deskAt / spots / deskRoom`): with ci/wallst's street on (`ctx.wallst.on` + enabled),
+  `data.js › WROOMS` — Nickel & Dime Brokerage (`ctx.wallst.room("broker")`: broker + trader + analyst, a free corner beside
+  Mendy's desk), Chutzpah Capital's floor (`fundFloor`: the fund), the Fairness Commission (`regulator`) — each with its own
+  spot map + host (`HOSTS`: Mr. Feivish / Mr. Kessler / Inspector Gittel) and only its own jobs on the desk; with the street
+  off, every job at `STANDIN` (heist's room `bank`). The names are ci/wallst's (`NAMES`, `FUND_NAME`, `AGENCY`). careers'
+  `K.placeOk` is CHAINED (corporate's first): at a finance desk = at work. On `interior:enter` of that room:
   `stage.js › buildDesk` (code-built, `rt.add`), Mr. Feivish (`finHost`) while open, ONE hot `finDesk`. Not in a party game.
 - **Staging** (`stage.js`, room-agnostic): `walkIn` (a person from the door to the client's chair, seated), `walkOut`, `seatHer`
   / `standHer`, `act`, THE SHEET (`#finSheet`, a 256 × 340 canvas drawn by the caller: `paper` / `line` / `stamp`; `hideSheet`
@@ -6275,6 +6308,23 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   four tape lines on a real ticker, the funny line `k` (−1 clean); `findQ` / `knockQ` / `worse`. `runCase` draws the case file,
   asks for the line, then the suspect walks up (THE KNOCK). `RG.hooks.knockOpts(c, sus)` → extra rows [{ label, run(rt, c, sus,
   D) → q }] (landing 5's envelope). Event `finance:case`. Knob `RG.force.pick`. The exam: `index.js › regExam`.
+- **The crooked side** (`crook.js`, landing 5; `SWITCH.crook`): `offered(play)` (the switch + her rank in the play's role ≥
+  `CROOK.from`), `offer(rt, play, who, ask, [honest, crooked], D)` (a person asks inside the work; `CR.force.take`), `crooked(rt,
+  play, D, { pay, noPay })` → `rules.js › take(S, play, now, roll, pay)` (ONE ledger: `heatOn` / `oddsOf` / `takenSince`; roll
+  seeded by the take count + the day, `CR.force.roll`): not found → `payCareer` (inside CAREER_DAY); found → `found()`: `FOUND`'s
+  person, Mr. Shmeer (`CR.force.shmeer / shmeerRoll`), the clawback (≤ the wallet), careers' `strike(P.role, P.strike)`,
+  `S.ban` (the desk refuses a broker / trader shift), `ctx.law.addWarrant`, `ctx.react.did("financeCrooked")`, a 📱 text
+  (the subpoena), `S.n.caughtAt` → `chatFin` (react's `CHAT_EXTRA`: page one for 7 days). Where each is offered: broker.js
+  (after a signed ticket, once a shift: churn for the quiet clients, front for a big order), trader.js (before order 1:
+  pump), analyst.js (after the visit: insider + `ctx.stocks.know(t, "finance:tip")`), regulator.js (`RG.hooks.knockOpts`:
+  the envelope), fund.js (a redemption → `ponziStart`; every fund shift opens with `ponziWeek` while one runs: `ponziEnds`
+  → chained, else keep / wind down; the meeting → `washRun` when `washOffered()`). `stocks:trade` with `knew` → an insider
+  take (`noPay`: the market paid). Charges registered on boot (`law.addCharge` + `court` lines). Events `finance:crook` /
+  `finance:caught`. Node test `financerules` (the long run), played `finance5`.
+- **The connections** (`links.js`, landing 6; `SWITCH.links`): `careers:call` { role: "advisor" } → once a real day
+  `ctx.stocks.know(LINKS.brief.t, "finance:brief")` + `S.pend` { t, pct, why, d }; `settle()` on `stocks:open` (or boot on a
+  later played day) → `ctx.stocks.move(t, pct, why, { src: "finance" })`. The guru: `careers/guru.js › ROW.hi.push(LINKS.guru)`
+  (additive, from our folder). `movers(list)` → today's top 3 by |`quote().change`| (regulator.js builds its cases on them).
 - **`quietIn: true`** on every row: the shift opens on a drawn sheet with a person (no clock-in toast on top of it).
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
@@ -6339,8 +6389,16 @@ the drive out are green; `?manhattan=1`). **Manhattan is a stand-alone town on t
   no glide. Out: deeper than 430 m into a town tube, heading out → `ctx.town.leave("warp")`, `world.prebuild` round the
   lap copy (the same lap she came in on: `SWAP.last`), placed in its stub the same way.
 - **The toll** (`toll.js`): inbound only, 8 coins (`buyExtra("toll", "manhattan")`, a sink); stop at a booth → the arm
-  lifts, it drops behind her; no money → it stays down; driving through a closed arm snaps it up (the consequences:
-  landing 5). Shabbos / Yom Tov (`holyNow`): dark booths, arms up.
+  lifts, it drops behind her; no money → it stays down; driving through a closed arm snaps it up. Shabbos / Yom Tov
+  (`holyNow`): dark booths, arms up. **The crooked roads** (`crooked.js`, save `store("manhattan")`: `marks` = how well the
+  booths know her car): a puppet plaza car pays in the middle lane now and then — tailgate it (70 %: the camera, a
+  `📬 Toll evasion` line on City Hall's ledger, `ctx.cityhall.tax.addLine("fine", …)`, 5 × the toll, + a mark); the
+  Easy-Peasy lane (the outer one) reads `ctx.manhattan.pass` rolling (`own`: billed by mail; `borrowed`: 20 % a use it's
+  reported → a mark + `ctx.law.callIn`); a honk while stopped at a closed booth = a talk (35 %; no → a mark; ≥ 2 marks
+  nobody listens); running the arm → the notice + the call-in. `CROOK.force` / `TOLLS.force` for tests.
+- **Not a shortcut** (the owner: "almost like not a shortcut — same idea as irl"): the town tubes run 1,030 m from their
+  portals to the swap points; at the legal speeds (`GRID.legal`: approach 35, tubes 40, town 25, the highway 70 mph) the
+  way through Manhattan takes ≥ the highway between the mouths (`manhattantoll` sums it from the real geometry).
 - **Inside** (`inside.js`, into `ctx.manhattan.root()` on `town:enter`): the two tubes, site hoardings round unclaimed lots,
   Kugel Green's paving, Broadway's Midtown barricade, the Times Square block's fence + board, Dead Battery Park's board.
 - **The lots** (`data.js › LOTS` = the engine's own empty lots, `uses lot*` in the town def; test `manhattanground` keeps
@@ -6350,7 +6408,8 @@ the drive out are green; `?manhattan=1`). **Manhattan is a stand-alone town on t
 - **Town engine additions** (all additive): `ctx.town.prebuildFar(id, ms)` / `dropFar()` / `far()`; `def.skylineH`
   (a tall city's skyline heights, landmarks.js); exitbuild skips a town with no `highway` (no interchange).
 - Tests: `manhattan` (the contract), `manhattanground` (the ground, the lots vs the engine, the budget, pictures),
-  `manhattandrive` (toll → tube → swap in → swap out at B → the slip → the highway).
+  `manhattandrive` (toll → tube → swap in → swap out at B → the slip → the highway), `manhattantoll` (the Map, the boards,
+  Dina, not a shortcut, tailgate / broke + talk / run the arm / a reported pass / Shabbos).
 - **L2** — 🥖 the bakery is a `TILL` row (same room as pizza; `TILL[place].lines` overrides a keeper line). 🌙 After hours
   (`breakin.js`): `ctx.storefronts.breakIn.onEnter(rt, info)` puts the register (`till.js › buildRegister(rt, at)`) on the
   dark counter + ✋ `robDrawer` (quiet: `BREAKIN.quiet` + status may trip `breakIn.alarm("drawer")`; 🔨 the cash box always
@@ -6436,6 +6495,16 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   `wallst:bell { ring }`, `wallst:upstairs { room }`.
 - **Lines.** Parody names + our own looks only (no real exchange, company, bank, paper, logo or person; no real prices);
   every sign that could read as advice says it isn't; Dina's mode gets nothing; no pop-ups (lines people say).
-- **Not yet** (landing 2, when A's lots are on main): the buildings on the lots + their doors, the plaza statue (our own
-  animal), the kerb carts / shoe-shine / newsstand (coin sinks: `CARTS`), the people on the street by the hour (the morning
-  rush from the tunnel side, the lunch line, the after-work drift, empty at night + on Shabbos).
+- **The street** (landing 2: `street.js` builds, `outside.js` wires). On `manhattan:built` → `buildStreet(root)`: each of
+  our lots (`LOT_ROOM`: exchange · brokerage · fund · regulator · bank) is `claim("wallst")`-ed and gets a code-built
+  building in the lot's FRAME (`frame(P)`: `f` = out to the street, `u` along the front; `fbox` / `fsign` / `fwindows`) on
+  three `Geo`s — static (vertex colours), glass (lit at night), signs (one canvas atlas) — ≈ 3 k triangles for the lot;
+  the plaza gets the Stubborn Goat; each kerb in `CART_AT` a cart; `addStand` fns fill the free kerbs. Colliders: circles
+  round each footprint through `ctx.town.addCollider`. The ✋ spots are registered at boot and answer `pos()` only while
+  she's in Manhattan: five doors (`walkIn` while `doorsOpen()` — 7 am – 9 pm, never Shabbos / Yom Tov; else the door's
+  line), six carts (`buyAt`: core/dialog's choose → `garage/buy.js › buyExtra("food", "wallst:<id>")` + a perk; the
+  Shmooze's `paperLine()` reads the board), the goat. People: `STREET.walkers()` (48, seeded lanes on Gelt St's two
+  sidewalks, Broke St's, Broadway's) → `walkerAt(w, t, bell)` a PURE function of the shared clock (how many by `busy()`,
+  morning east into the money, after the close west back out) drawn on `kit.crowd` (skinned + thin far figure past 22 m);
+  the lunch line at the knish cart; vendors are Persons (packed away at night / Shabbos); a passer-by within 5 m greets
+  who she is (`who.js › GREET`, one bubble every 25 s at most). `manhattan:gone` drops it all.

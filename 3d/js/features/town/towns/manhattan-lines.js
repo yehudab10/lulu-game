@@ -9,6 +9,7 @@ export const SIGNS = {
     // the code-built places' boards (features/manhattan)
     tunnelA: ["DEAD BATTERY TUNNEL", "→ BROOKLYN · THE HIGHWAY", "NO LANE CHANGES · NO HONKING (we know)"],
     tunnelB: ["HOLLANDAISE TUNNEL", "→ THE HIGHWAY · LAKEWOOD", "it's yellow inside. don't ask."],
+    tubeLimit: ["TUNNEL · SPEED LIMIT 40 · NO LANE CHANGES"],
     noPeds: ["NO PEDESTRIANS", "NO BICYCLES", "NO EXCUSES"],
     timesSq: ["FUTURE HOME OF", "TIMES SQUARE-ISH", "opening: soon™ · lights: many"],
     midtown: ["BROADWAY", "MIDTOWN — UNDER CONSTRUCTION", "(the theatre district is rehearsing)"],
