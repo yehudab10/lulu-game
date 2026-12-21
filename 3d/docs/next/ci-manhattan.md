@@ -40,7 +40,7 @@ facing back toward the road, dug into an embankment (the hill hides the tube). R
 d 7.5 … 260 (+ the plaza's own colliders). Boards: ½ MI at 4,200 (d 10.6, free: between the lap board and the rest
 area's 1-mile board), NEXT RIGHT at 4,560 (before the farm's reservation), and one for the other way on the left at 5,040.
 
-**Mouth B — the Hollandaise Tunnel: lap metre 11,050, right side (address `hw:manhattan:b`).** Free on the right from
+**Mouth B — the Hollandaise Tunnel: lap metre 11,100 (moved from 11,050: the tube stub runs back alongside the road and must clear Hatzalah at 10,734), right side (address `hw:manhattan:b`).** Free on the right from
 10,905 (the shop block ends) to 11,210 (Lakewood's ½-mile board); the coast starts at 11,263; JFK's thin planning strip
 (7,310 … 11,200, d 9 … 22) only keeps the towns' / rest areas' planners away and is not a place. Heading 0.05 → 0.15 rad
 over 10,900 … 11,200. ≈ 700 m before Lakewood's interchange (11,740) — "another road into the highway closer to
@@ -225,3 +225,8 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
 ## Sync log
 
 - 2026-12-21 — plan + contract (landing 1).
+- 2026-12-21 — landings 2–4 (OFF): the ground, both mouths, the toll (paying), the tubes, the swap both ways. As built:
+  each mouth in its own lap frame u = (s − lap) × dir (A: in heading +s; B: in heading −s): slip u −60 … 20 (out to
+  d 50), approach + toll plaza (u 30 … 85, three inbound lanes, booths, arms), portal at u 140, a 205 m tube stub along
+  the road in a berm; the swap 40 m in. Town tubes: Dead Battery at x −160 (portal z −340, from Dead Battery Park), the
+  Hollandaise at z 130 (portal x −290, off West St). Manhattan is ~1.3 × 1.5 km with the harbour + the river.
