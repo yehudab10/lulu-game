@@ -1,5 +1,5 @@
 // features/finance/rules.js — the PURE rules of 💹 finance (Node: scripts/tests3d/financerules.js). No ctx, no three.
-import { CLIENTS, WHAT, SIZE } from "./data.js";
+import { CLIENTS, WHAT, SIZE, RATE, TAPE } from "./data.js";
 
 /** A seeded 0–1 hash of a string (the same on every screen). */
 export function h01(s) {
@@ -43,7 +43,7 @@ export function ticketFor(client, q) {
 export const clientOf = id => CLIENTS.find(c => c.id === id) || null;
 
 /** The save (lulu3dSave.finance), cleaned: a broken key = blank. */
-export function blank() { return { v: 1, tries: {}, n: {}, tickets: [] }; }
+export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [] }; }
 export function clean(s) {
     const b = blank();
     if (!s || typeof s !== "object") return b;
@@ -52,5 +52,49 @@ export function clean(s) {
     if (s.n && typeof s.n === "object") for (const [k, v] of Object.entries(s.n)) if (Number.isFinite(v)) out.n[k] = Math.max(0, Math.min(1e9, Math.floor(v)));
     if (Array.isArray(s.tickets)) out.tickets = s.tickets.filter(t => t && typeof t === "object" && typeof t.c === "string").slice(-20)
         .map(t => ({ c: t.c.slice(0, 20), w: String(t.w || "").slice(0, 10), s: String(t.s || "").slice(0, 10), q: QN.includes(t.q) ? t.q : "bad", at: Number(t.at) || 0 }));
+    if (Array.isArray(s.calls)) out.calls = s.calls.filter(c => c && typeof c === "object" && typeof c.co === "string" && typeof c.t === "string").slice(-12)
+        .map(c => ({ co: c.co.slice(0, 20), t: c.t.slice(0, 8), r: ["buy", "hold", "sell"].includes(c.r) ? c.r : "hold", p: Number(c.p) || 0, d: Number(c.d) | 0, at: Number(c.at) || 0, done: !!c.done, right: !!c.right }));
     return out;
+}
+
+// ── THE TRADER: a shift's own wiggle around the real quote (seeded: a reload never re-rolls; never the future tape) ──
+/** The price at tick k of an order's little tape: base × (1 + swing × a smooth seeded wander). */
+export function wiggle(base, seed, k) {
+    const R = rng(seed >>> 0);
+    let x = 0, v = 0;
+    for (let i = 0; i <= k; i++) { v = v * 0.78 + (R() - 0.5) * 0.9; x = Math.max(-1, Math.min(1, x + v * 0.28)); }
+    return Math.round(base * (1 + TAPE.swing * x) * 100) / 100;
+}
+/** How a shout at `price` did for an order { side, limit }: inside the limit by ≥ `best` of the swing = well, inside = okay,
+ *  the wrong side of the limit = bad. */
+export function shoutQ(side, limit, price, base) {
+    const room = base * TAPE.swing * TAPE.best;
+    if (side === "buy") return price > limit ? "bad" : limit - price >= room ? "well" : "okay";
+    return price < limit ? "bad" : price - limit >= room ? "well" : "okay";
+}
+/** Does the order's little tape reach a well price at all (tests / the desk never calls an order that can't fill)? */
+export function fillable(side, limit, base, seed, ticks) {
+    for (let k = 0; k < ticks; k++) if (shoutQ(side, limit, wiggle(base, seed, k), base) === "well") return k;
+    return -1;
+}
+
+// ── THE ANALYST: what the books honestly say → BUY / HOLD / SELL; the tape judges the call later ──
+/** The books' score: the margin, the trend over the history, the reputation. */
+export function bookScore(b, hist) {
+    if (!b) return 0;
+    const inc = Math.max(1, b.income || 0), margin = ((b.income || 0) - (b.costs || 0)) / inc;
+    let trend = 0;
+    if (Array.isArray(hist) && hist.length >= 2) { const a = hist[0], z = hist[hist.length - 1]; const ai = Math.max(1, a.income || 0); trend = ((z.income || 0) - (a.income || 0)) / ai; }
+    const rep = ((b.rep == null ? 50 : b.rep) - 50) / 50;
+    return margin * 4 + trend * 3 + rep * 0.5;
+}
+export function fairRating(b, hist) { const sc = bookScore(b, hist); return sc >= RATE.buy ? "buy" : sc <= RATE.sell ? "sell" : "hold"; }
+const ORD = { sell: 0, hold: 1, buy: 2 };
+/** Her rating vs the books' → well (the same) / okay (one step off) / bad (opposite). */
+export function rateQ(mine, fair) { const d = Math.abs((ORD[mine] | 0) - (ORD[fair] | 0)); return d === 0 ? "well" : d === 1 ? "okay" : "bad"; }
+/** The tape's verdict on a call made at price p0, now p1. */
+export function judge(r, p0, p1) {
+    if (!(p0 > 0) || !(p1 > 0)) return false;
+    const ch = p1 / p0 - 1;
+    return r === "buy" ? ch >= RATE.move : r === "sell" ? ch <= -RATE.move : Math.abs(ch) <= RATE.hold;
 }

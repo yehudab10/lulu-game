@@ -14,9 +14,12 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, HOST, L, LICENCE, CLIENTS, NAMES } from "./data.js";
+import { SWITCH, ID, STANDIN, HOST, L, L2, LICENCE, BADGE, CLIENTS, NAMES } from "./data.js";
 import * as R from "./rules.js";
-import BROKER from "./roles.js";
+import BROKER, { TRADER, ANALYST } from "./roles.js";
+import "./trader.js";
+import { report, bindSave, covered, AN } from "./analyst.js";
+import { TR } from "./trader.js";
 import { BK, serve } from "./broker.js";
 import { buildDesk, setAt, STG } from "./stage.js";
 import { ensureModels } from "../../models.js";
@@ -28,12 +31,15 @@ if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\bfinance\b/.test(Q);
 CSWITCH.broker = !!(SWITCH.on && SWITCH.broker);
+CSWITCH.trader = !!(SWITCH.on && SWITCH.trader);
+CSWITCH.analyst = !!(SWITCH.on && SWITCH.analyst);
 
 export const F = { force: {}, log: [], clock: null };
 const now = () => (F.clock != null ? F.clock : Date.now());
 const log = (ev, d = {}) => { F.log.push(Object.assign({ ev, at: now() }, d)); if (F.log.length > 80) F.log.shift(); };
 const SAVE = store(ID, R.blank());
 Object.assign(SAVE, R.clean(SAVE));
+bindSave(SAVE);
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 /** On for her right now. */
@@ -59,7 +65,7 @@ export function deskRoom() {
 }
 
 on("interior:enter", e => {
-    if (!e || !live() || !SWITCH.broker) return;
+    if (!e || !live() || !(SWITCH.broker || SWITCH.trader || SWITCH.analyst)) return;
     const rt = current();
     if (!rt || !rt.hot || e.id !== deskRoom()) return;
     if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
@@ -79,31 +85,37 @@ async function placeHost(rt, S) {
 }
 const hostO = rt => ({ person: rt.byId.finHost || null, emoji: "📈", color: "#1B5E20", name: HOST.name });
 
+/** The jobs at this desk, in order: role row + how she gets in + the switch. */
+const JOBS = [
+    { r: BROKER, sw: "broker", join: (rt, who, o) => licence(rt, who, o) },
+    { r: TRADER, sw: "trader", join: (rt, who, o) => badge(rt, who, o) },
+    { r: ANALYST, sw: "analyst", join: (rt, who, o) => audition(rt, who, o) },
+];
 /** THE DESK (golden rule 13): it asks. */
 async function desk(rt) {
     const o = hostO(rt), who = HOST.name;
     if (!open()) { await rt.say("📈 The desk", shut() ? L.deskShut : L.deskNight, { emoji: "📈", color: "#1B5E20" }); return; }
     for (let n = 0; n < 8; n++) {
         const rows = [];
-        if (careersOn() && CSWITCH.broker) rows.push(jobRow());
+        if (careersOn()) for (const j of JOBS) if (SWITCH[j.sw] && CSWITCH[j.sw]) rows.push(jobRow(j));
         rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, L.chat[(SAVE.n.chat = ((SAVE.n.chat | 0) + 1)) % L.chat.length], o); saveSoon(); return true; } });
-        const rec = CS().roles.broker;
-        const greet = rec ? L.greetBroker(rankName("broker", rec)) : L.greet;
+        const held = JOBS.find(j => CS().roles[j.r.id]);
+        const greet = held ? L.greetBroker(rankName(held.r.id, CS().roles[held.r.id])) : L.greet;
         const i = F.force.desk != null ? F.force.desk : await rt.choose(who, greet, rows.map(r => r.label).concat(["Not now"]), o);
         if (F.force.desk != null) F.force.desk = null;
         if (i == null || i < 0 || i >= rows.length) return;
         if (!await rows[i].run(rt, who, o)) return;
     }
 }
-function jobRow() {
-    const rec = CS().roles.broker;
-    if (!rec) return { label: BROKER.L.row, run: (rt, who, o) => licence(rt, who, o) };
-    return { label: BROKER.L.rowHeld(rankName("broker", rec)), run: (rt, who, o) => myJob(rt, who, o) };
+function jobRow(j) {
+    const rec = CS().roles[j.r.id];
+    if (!rec) return { label: j.r.L.row, run: j.join };
+    return { label: j.r.L.rowHeld(rankName(j.r.id, rec)), run: (rt, who, o) => myJob(rt, who, o, j.r) };
 }
 /** careers' own refusal, said in one line. */
-function rCanJoin() {
-    const s = CS(), held = Object.keys(s.roles), p = s.past.broker;
-    if (p && p.firedAt && now() - p.firedAt < 7 * 86400000) return "You were let go. The licence board remembers. For a week. Then it forgets. Try then.";
+function rCanJoin(id) {
+    const s = CS(), held = Object.keys(s.roles), p = s.past[id];
+    if (p && p.firedAt && now() - p.firedAt < 7 * 86400000) return "You were let go. Gelt Street remembers. For a week. Then it forgets. Try then.";
     if (held.length >= 3) return "Three jobs already? When do you sleep? Drop one and come back.";
     return "";
 }
@@ -113,7 +125,7 @@ async function licence(rt, who, o) {
     const i = F.force.exam != null ? 0 : await rt.choose(who, L.needLicence, [L.examRow(fee), "Not now"], o);
     if (i !== 0) return true;
     if (SAVE.tries.licence === dk && !F.force.again) { await rt.say(who, L.examTomorrow, o); return true; }
-    const j = rCanJoin();
+    const j = rCanJoin("broker");
     if (j) { await rt.say(who, j, o); return true; }
     if (!rt.pay(fee)) { await rt.say(who, L.examBroke(fee), o); return true; }
     SAVE.tries.licence = dk; saveSoon();
@@ -128,34 +140,65 @@ async function licence(rt, who, o) {
     SAVE.n.exams = (SAVE.n.exams | 0) + 1; saveSoon();
     log("licence", { q });
     if (q !== "well") { if (q) await rt.say(who, L.examFail, o); return false; }
-    const rec = hire("broker", "exam");
-    if (!rec) { await rt.say(who, "The licence board's computer says no. It says that a lot. Tomorrow?", o); return true; }
-    emit("finance:job", { role: "broker", rank: rec.rank, how: "licence" });
-    await rt.say(who, L.examPass, o);
+    return hired(rt, who, o, "broker", "exam", L.examPass);
+}
+/** 🪪 THE FLOOR BADGE — a price (rule 14: the world's no is a price). */
+async function badge(rt, who, o) {
+    const fee = BADGE.fee;
+    const i = F.force.badge != null ? 0 : await rt.choose(who, L2.badgeNeed(fee), [L2.badgeRow(fee), "Not now"], o);
+    if (i !== 0) return true;
+    const j = rCanJoin("trader");
+    if (j) { await rt.say(who, j, o); return true; }
+    if (!rt.pay(fee)) { await rt.say(who, L2.badgeBroke(fee), o); return true; }
+    SAVE.n.badges = (SAVE.n.badges | 0) + 1; saveSoon();
+    return hired(rt, who, o, "trader", "buy", L2.badgeGot);
+}
+/** 🔍 THE AUDITION — one played report on a real company: a well-read report = hired. One a real day. */
+async function audition(rt, who, o) {
+    const dk = R.dayKeyOf(now());
+    if (!covered().length) { await rt.say(who, "No binders today. The companies are shy. Come back when there's a company to read.", o); return true; }
+    if (SAVE.tries.audition === dk && !F.force.again) { await rt.say(who, L2.analystTomorrow, o); return true; }
+    const j = rCanJoin("analyst");
+    if (j) { await rt.say(who, j, o); return true; }
+    if (!F.force.audition) { const k = await rt.choose(who, L2.analystNeed, ["🔍 Read the binder", "Not now"], o); if (k !== 0) return true; }
+    SAVE.tries.audition = dk; saveSoon();
+    const cov = covered(), co = cov[Math.floor(R.h01(`aud:${dk}`) * cov.length)].co;
+    AN.force.rate = F.force.audition || AN.force.rate;
+    let q = null;
+    try { q = await report(rt, co, rt.data.finS || spots(rt.def.id), o); } finally { if (F.force.audition) AN.force.rate = null; }
+    log("audition", { q });
+    if (q !== "well") { if (q) await rt.say(who, L2.analystNot, o); return false; }
+    return hired(rt, who, o, "analyst", "exam", L2.analystHired);
+}
+async function hired(rt, who, o, id, how, line) {
+    const rec = hire(id, how);
+    if (!rec) { await rt.say(who, "The firm's computer says no. It says that a lot. Tomorrow?", o); return true; }
+    emit("finance:job", { role: id, rank: rec.rank, how });
+    await rt.say(who, line, o);
     return true;
 }
-async function myJob(rt, who, o) {
-    const rec = CS().roles.broker, sh = CS().shift, nx = RANKS[rec.rank];
-    if (sh && sh.role === "broker") return true;
-    const status = `${rankName("broker", rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName("broker", rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left("broker")}.`;
+async function myJob(rt, who, o, r) {
+    const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
+    if (sh && sh.role === id) return true;
+    const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
     const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (F.force.my != null) F.force.my = null;
     if (i === 0) {
-        const b = blocked("broker");
-        if (b) { await rt.say(who, why(b, "broker") || "Not right now.", o); return true; }
-        if (!startShift("broker")) return true;
-        emit("finance:shift", { role: "broker", on: true });
+        const b = blocked(id);
+        if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
+        if (!startShift(id)) return true;
+        emit("finance:shift", { role: id, on: true });
         // (Mr. Feivish steps aside: she has the chair)
         const host = rt.byId.finHost;
         if (host) setAt(host, { x: rt.data.finS.host.x, z: rt.data.finS.host.z - 0.9, ry: -Math.PI / 2 }, false);
-        await INDOOR.broker(rt, BROKER, Object.assign({ name: who, S: rt.data.finS }, o));
+        await INDOOR[id](rt, r, Object.assign({ name: who, S: rt.data.finS }, o));
         if (host && !rt.disposed) setAt(host, rt.data.finS.host, false);
-        emit("finance:shift", { role: "broker", on: false });
+        emit("finance:shift", { role: id, on: false });
         return false;
     }
     if (i === 1) {
-        const j = await rt.choose(who, BROKER.L.quitAsk, [BROKER.L.quitYes, "Not now"], o);
-        if (j === 0) { quit("broker"); emit("finance:job", { role: "broker", rank: 0, how: "quit" }); await rt.say(who, BROKER.L.quitSaid, o); return false; }
+        const j = await rt.choose(who, r.L.quitAsk, [r.L.quitYes, "Not now"], o);
+        if (j === 0) { quit(id); emit("finance:job", { role: id, rank: 0, how: "quit" }); await rt.say(who, r.L.quitSaid, o); return false; }
     }
     return true;
 }
@@ -167,6 +210,6 @@ ctx.finance = {
     spots, deskRoom,
     /** her finance jobs: { role: rank } */
     jobs() { const out = {}; const s = CS(); for (const id of ["broker", "trader", "analyst", "fund", "regulator"]) if (s.roles[id]) out[id] = s.roles[id].rank; return out; },
-    debug: { F, SAVE, BK, R, STG, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { F, SAVE, BK, TR, AN, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

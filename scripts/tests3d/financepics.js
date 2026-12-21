@@ -1,7 +1,7 @@
 // 💹 GELT STREET's pictures (features/finance — ci/finance): the broker's desk in the bank lobby with a client across it and
 // the order ticket on the sheet, on a sideways and an upright phone (→ smoke-shots/3d-financepics-*.png with --shots; the
 // looked-at ones are copied to 3d/docs/qa/finance-*.png). Skipped unless FIN_PICS=1 (pictures, not checks).
-const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,careers,heist,bank,finance";
+const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,careers,heist,bank,finance,stocks,corporate,storefronts";
 module.exports = {
   name: "financepics",
   viewport: { width: 844, height: 390 },
@@ -41,6 +41,22 @@ module.exports = {
       await g(`(${FD}.BK.force.pick = "well", true)`);
       for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
       await g(`(${FD}.BK.force.pick = null, true)`);
+      // 📣 the trader's tape
+      if (!(await g(`${D}.S().roles.trader`))) await g(`${D}.hire("trader")`);
+      await g(`(${D}.ledger().by = {}, ${FD}.F.force.desk = 1, ${FD}.F.force.my = 0, ${FD}.desk(), true)`);
+      for (let i = 0; i < 300 && !(await g(`!!(${FD}.TR.cur && ${FD}.TR.cur.trace && ${FD}.TR.cur.trace.length > 9)`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await t.shot(`tape-${side}`);
+      await g(`(${FD}.TR.force.shout = "well", true)`);
+      for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await g(`(${FD}.TR.force.shout = null, true)`);
+      // 🔍 the analyst's books
+      if (!(await g(`${D}.S().roles.analyst`))) await g(`${D}.hire("analyst")`);
+      await g(`(${D}.ledger().by = {}, ${FD}.F.force.desk = 2, ${FD}.F.force.my = 0, ${FD}.desk(), true)`);
+      for (let i = 0; i < 300 && !(await g(`!!(${FD}.AN.cur && ${FD}.AN.cur.heard)`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await t.frames(20); await t.shot(`books-${side}`);
+      await g(`(${FD}.AN.force.rate = "well", true)`);
+      for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await g(`(${FD}.AN.force.rate = null, true)`);
       await g(`(${room}.leave && ${room}.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, "out", 20000);
       await t.frames(20);

@@ -8,7 +8,7 @@ import { ROLES } from "../careers/roles/index.js";
 import { SWITCH as CSWITCH } from "../careers/data.js";
 import { PIECES } from "../clothes/data.js";
 import { ACC_SHAPES } from "../clothes/wear.js";
-import { SWITCH, PAY, CLIENTS, RANKS_BROKER, NAMES, L } from "./data.js";
+import { SWITCH, PAY, CLIENTS, RANKS_BROKER, RANKS_TRADER, RANKS_ANALYST, ORDERS, VISIT, NAMES, L, L2 } from "./data.js";
 
 // the drawn piece (golden rule 12): a green lanyard, the firm's badge, a rolled-up ticker tape in her left hand
 ACC_SHAPES.set("career_fin", (p, K) => {
@@ -64,6 +64,65 @@ export const BROKER = {
     calls: CLIENTS.map(c => ({ id: c.id, emoji: "🧾", name: c.name, min: c.min, kind: "client", who: c.name, ask: c.hi })),
 };
 
+export const TRADER = {
+    id: "trader", name: "Floor trader", icon: "📣", color: "#0D47A1",
+    home: { spot: "bank", room: "bank", hot: "_none", place: "floor", who: "Hershel", name: NAMES.firm },
+    region: ["us"], adult: false, public: false, indoor: true,
+    ways: ["buy"], need: {},
+    ranks: RANKS_TRADER.map(name => ({ name, title: "" })),
+    shift: { mins: [6, 9], calls: [3, 3] },
+    pay: PAY.trader, unit: "orders",
+    uniform: uniform("fin_trader", "#0D47A1"),
+    strikes: { convicted: 2 },
+    players: { look: false, light: [], heavy: [] },
+    L: {
+        row: L2.traderRow, rowHeld: L2.traderHeld, hired: L2.badgeGot,
+        clockIn: "Badge on. Phone to the ear. Hershel is already shouting. That's hello.",
+        clockOut: "The bell. The floor's quiet. Your ears aren't.",
+        promoted: r => ({
+            2: "Clerk! You write the orders down now. Hershel's handwriting is a crime. Yours isn't. Yet.",
+            3: "Trader! Your own spot on the floor. It's a square of carpet. It's YOUR square of carpet.",
+            4: "Specialist. People shout at YOU now. Shout back. Kindly.",
+            5: "Head of the floor. You ring the bell. Ring it like you mean it.",
+        })[r] || "",
+        fired: "Badge, please. The floor will miss your voice. The floor misses everyone's voice. It's very loud.",
+        welcome: (t, rk) => `${rk}! Hershel's on line one. Hershel's always on line one.`,
+        quitAsk: "Leaving the floor? Your square of carpet will wait.", quitYes: "🎒 Yes, I quit", quitSaid: "Badge in the box. The floor goes on. It always goes on.",
+        early: "Off the floor? Okay. Hershel will shout at the wall instead.",
+        next: ["Next order!", "Line one!", "Hershel again!"],
+    },
+    calls: ORDERS.map(x => ({ id: x.id, emoji: "📣", name: x.side === "buy" ? "A buy" : "A sell", min: x.min || 1, kind: "order", who: x.who, ask: "" })),
+};
+export const ANALYST = {
+    id: "analyst", name: "Analyst", icon: "🔍", color: "#4527A0",
+    home: { spot: "bank", room: "bank", hot: "_none", place: "desk", who: "Dr. Margolis", name: NAMES.firm },
+    region: ["us"], adult: false, public: false, indoor: true,
+    ways: ["exam"], need: {},
+    ranks: RANKS_ANALYST.map(name => ({ name, title: "" })),
+    shift: { mins: [6, 9], calls: [2, 3] },
+    pay: PAY.analyst, unit: "reports",
+    uniform: uniform("fin_analyst", "#4527A0"),
+    strikes: { convicted: 2 },
+    players: { look: false, light: [], heavy: [] },
+    L: {
+        row: L2.analystRow, rowHeld: L2.analystHeld, hired: L2.analystHired,
+        clockIn: "Glasses on. Coffee on. The binders are already on the desk. They're always already on the desk.",
+        clockOut: "Reports filed. In ink. With your name. No take-backs.",
+        promoted: r => ({
+            2: "Analyst! You drop the 'junior'. The chair stays the same. The chair is always the same.",
+            3: "Senior analyst. People quote you now. Usually wrong. But they quote you.",
+            4: "Head of research. You read the reports before anyone else. You also wrote them. Efficient.",
+            5: "Partner. Your BUY moves the room. Be careful where you point it.",
+        })[r] || "",
+        fired: "The ink, please. And the glasses. Those are the firm's glasses.",
+        welcome: (t, rk) => `${rk}. Someone from a company is on the way with a binder. They always bring a binder.`,
+        quitAsk: "Leaving research? Who'll read the binders? (Nobody. Nobody reads the binders.)", quitYes: "🎒 Yes, I quit", quitSaid: "Ink in the drawer. The binders will miss you. Binders can't miss. But still.",
+        early: "Done for today? The binder can wait. Binders are patient.",
+        next: ["Next binder!", "And another company.", "Next!"],
+    },
+    calls: Object.keys(VISIT).map(co => ({ id: co, emoji: "🔍", name: co, min: 1, kind: "report", who: VISIT[co].who, ask: "" })),
+};
+
 // ── register with the careers engine (its stage = this feature's own switch, mirrored into careers' SWITCH) ──
 BROKER.stage = "broker";
 CSWITCH.broker = !!(SWITCH.on && SWITCH.broker);
@@ -74,5 +133,11 @@ export function addPieces(r) {
         name: u.name, icon: u.icon, line: u.line, style: "uniform", role: r.id, shape: u.shape });
 }
 addPieces(BROKER);
+TRADER.stage = "trader"; ANALYST.stage = "analyst";
+CSWITCH.trader = !!(SWITCH.on && SWITCH.trader);
+CSWITCH.analyst = !!(SWITCH.on && SWITCH.analyst);
+if (!ROLES.trader) ROLES.trader = TRADER;
+if (!ROLES.analyst) ROLES.analyst = ANALYST;
+addPieces(TRADER); addPieces(ANALYST);
 export { uniform };
 export default BROKER;

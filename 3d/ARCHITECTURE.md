@@ -6250,7 +6250,19 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   they need carries `key` → ✔ on the sheet), WHAT, HOW MUCH (dialog choices; the sheet fills as she picks), signed (a stamp),
   the client's gesture + line, walks out. `INDOOR.broker` seats her and serves the shift's calls; careers pays at the end.
   The licence (`index.js › licence`) = `serve` with a mock client seeded by the day; `well` → `hire("broker", "exam")`.
-  Test knobs `ctx.finance.debug` { F.force: { desk, my, exam, shut, hour, again }, BK.force.pick, STG.fast }.
+  Test knobs `ctx.finance.debug` { F.force: { desk, my, exam, badge, audition, shut, hour, again }, BK.force.pick, TR.force.shout,
+  AN.force.rate, STG.fast }. The desk's rows are `index.js › JOBS` (role row + its way in: licence / badge / audition).
+- **Every runner sets careers' `K.indoor`** while it runs (careers' hud ends an indoor shift found outside its runner).
+- **The trader** (`trader.js`, landing 2): `listing()` = `ctx.stocks.tickers()` + `quote()` (guarded; `FALLBACK` without it).
+  An order = `ORDERS[call.id]` on a ticker seeded by the call; its tape = `rules.js › wiggle(base, seed, k)` (a smooth seeded
+  wander inside ±`TAPE.swing` around TODAY's quote — it never reads ahead of ci/stocks' tape, so it tells nothing about
+  tomorrow); the seed is re-rolled until `fillable` (a well price within the order's ticks). `runOrder` = `rt.runMode` + the
+  `#finShout` button (P.interact or a tap); `shoutQ(side, limit, price, base)`. Event `finance:order`.
+- **The analyst** (`analyst.js`, landing 2): `covered()` = ctx.stocks tickers whose `co` has `ctx.corp.books` + a `VISIT` row;
+  `report(rt, co, S, o)`: the visitor walks in, THE BOOKS on the sheet (`books` + `history(co, 7)`), one question
+  (`answer`: a hint from the margin / the income trend / the reputation), BUY / HOLD / SELL → `rateQ(mine, fairRating(books,
+  hist))`; the call → `SAVE.calls` { co, t, r, p (today's quote), d }. `judgeCalls()` at the next shift (≥ `RATE.judgeDays`):
+  `judge(r, p0, p1)` → the boss's line + `addSp("analyst", 1)` when right. Event `finance:report`.
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
 

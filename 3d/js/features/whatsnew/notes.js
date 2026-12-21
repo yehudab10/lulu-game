@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "finance-floor-research", date: "2026-12-21", kind: "small", emoji: "📣", title: "Shout it on the floor",
+        text: "At the bank's investment desk: buy a floor badge and shout orders when the price is right, or read a company's books and call it.", where: "midwood:bank" },
     { id: "finance-broker-desk", date: "2026-12-21", kind: "small", emoji: "📈", title: "Be a broker",
         text: "Mr. Feivish at the bank's investment desk needs help. Pass his licence test, then listen to each client and fill in their order ticket.", where: "midwood:bank" },
     { id: "freedom-bailiff-cookie", date: "2026-12-21", kind: "small", emoji: "🍪", title: "A cookie for the bailiff",
