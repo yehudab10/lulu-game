@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "highlife-evening", date: "2026-12-21", kind: "big", emoji: "🥩", title: "One big evening",
         text: "A bonus brings the invitations: dinner at the Gevaldik Grill, a private table, a party in your suite. The bill comes in the morning." },
+    { id: "manhattan-gelt-street", date: "2026-12-21", kind: "big", emoji: "🌆", title: "Manhattan + Gelt Street", where: "hw:manhattan",
+        text: "Past Midwood, pay Marv 8 coins for the Dead Battery Tunnel. Ring Gelt Street's bell, grab a knish, meet the goat that eats portfolios." },
     { id: "highlife-suite", date: "2026-12-21", kind: "small", emoji: "🛎️", title: "A suite to call home",
         text: "Ask your accountant to keep the TKA's top suite every night. It's always waiting. Miss the bills and the manager meets you at the door." },
     { id: "highlife-aboard", date: "2026-12-21", kind: "small", emoji: "🛩️", title: "Company on the jet",
