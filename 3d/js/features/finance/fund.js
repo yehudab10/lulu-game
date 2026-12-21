@@ -9,7 +9,7 @@
 // wash) are landing 5.
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engine.js";
+import { S as CS, K as CK, endShift, pushResult, INDOOR, payCareer } from "../careers/engine.js";
 import { INVESTORS, FUND, FUND_NAME, L3, FALLBACK } from "./data.js";
 import * as R from "./rules.js";
 import { covered } from "./analyst.js";
@@ -124,6 +124,17 @@ async function letter(rt, o, f) {
     if (!f) await rt.say(boss(), L3.letterSay[i], D0(o));
     FD.stats.letters++;
     emit("finance:fund", { a: "letter", q: qs[i], lie: i === 2 });
+    // 🎁 A GOOD QUARTER, told straight: Mr. Kessler's bonus — the NAV's rise since the LAST letter (the real tape: it can as well
+    //  fall), paid through careers' day (thin after a long one; ci/highlife hooks finance:bonus). A lying letter earns nothing.
+    const base = fd.qn > 0 ? fd.qn : FUND.nav, gain = (n - base) / base;
+    fd.qn = Math.round(n * 100) / 100; saveSoon();
+    if (i === 0 && gain >= FUND.bonusFrom) {
+        const pay = Math.min(FUND.bonusMax, Math.round(gain * FUND.bonusPer));
+        const got = payCareer(pay, "finance:bonus").n;
+        FD.stats.bonus = (FD.stats.bonus | 0) + got;
+        if (!f) await rt.say(boss(), L3.bonusSay(got, Math.round(gain * 1000) / 10), D0(o));
+        emit("finance:bonus", { n: got, from: "fund", gain });
+    }
     return qs[i];
 }
 

@@ -130,6 +130,43 @@ THE BOARD (4 NPC rivals seeded by the shift; ties go to them) → top = the bonu
 Still open: a real ROOM for it — asked ci/wallst (addRoomHook in the brokerage's back, or a room of its own); today it stages at
 the finance desk wherever that is. The fund's good-year bonus (item 4) not done yet.
 
+### 🛣️ ci/tunnel's toll pass (2026-12-21) — LANDED
+After a boiler shift Tuvia offers his cousin's Easy-Peasy (`ctx.manhattan.pass.give("borrowed")` — ci/tunnel decides when it's
+reported); a broker of rank 3 gets the firm's OWN pass from Mr. Feivish once (`give("own")`, still bills by mail; `SAVE.n.firmPass`).
+Event `finance:pass` { kind, from }. Test in `finance7`. Item 6 below is DONE.
+
+### 🎁 + 💼 + 🗂️ (2026-12-21) — LANDED: the fund's good quarter, the way back past the ban, the contract-limited brief
+- **The fund's bonus**: an HONEST quarterly letter when the NAV rose ≥ 3 % since the LAST letter (`SAVE.fund.qn`) → Mr. Kessler's
+  envelope, min(60, gain × 600) through `payCareer` (thin past the day), `finance:bonus` { n, from: "fund", gain }. A lying letter,
+  a flat or falling quarter: nothing. (The NAV is ci/stocks' real tape — it falls as well as rises.) Test in `finance3`.
+- **The floor ban's crooked way back**: banned at the desk → Reb Feivel Lichtig, Esq. "has a word" (`CROOK.lawyer`: 150, +60 each
+  try; odds 0.55 − 0.1 a try): works = the ban lifted; fails = the ban +7 days + BRIBERY on file. A sink with a gamble. `finance5`.
+- **The advisor's brief is world-limited**: the city has a contract coming on about one real day in three (seeded, `LINKS.brief.odds`);
+  no contract = nothing to brief. (No counter: a contract can only be heard first once.) `finance6`.
+- **The sim after ci/limits + the fairer tape**: `financerules` re-run on main after both landed — every play greedy loses,
+  careful "some" (boiler −13,367 / +572; churn −9,592 / +524; insider −21,053 / +545 …). Items 1 + 4 below are DONE.
+
+### HANDED OVER AGAIN (2026-12-21, part 2 — the open list is DONE)
+Everything in the earlier hand-over list below is landed (each has its own section above). What's still for the next session:
+- **ci/ipo** uses `ctx.finance.commission` (file / case / banned / open / room). Its listing ban's crooked way back
+  (a "compliance consultant") is ci/ipo's to add as a filing row — finance only records + says the ban. Add fields additively.
+- **ci/highlife** hooks the events `finance:bonus` { n, from: "boiler" | "fund", … }, `finance:party` { cost }, `finance:pass`.
+  Build nothing there from here. `finance:founder` (reaching Founder at the fund) was never emitted: careers promotes
+  inside its engine — emit it from a `careers:rank`-style event if ci/highlife wants it.
+- **The boiler room on Gelt Street** goes live the moment ci/wallst's `boiler` room is on main (`financerooms` then runs its step
+  instead of skipping — check it once then).
+- **Later ideas (not started):** the reporter's scoop she can sit on (`careers:news` → a delayed `ctx.stocks.move` + a `know` mark,
+  like `links.js` › brief); COOKED BOOKS before an earnings day (needs a one-line `corp:crook` event in ci/corporate's file);
+  the cop / thief knowing first (needs a delayed move in ci/stocks).
+- Pictures: `3d/docs/qa/finance-*.png` (l1–l4, l7 phones, rooms + their door views, the upright fund floor, the boiler room).
+
+### 📞 The boiler shift in ci/wallst's OWN room (2026-12-21) — LANDED (live once ci/wallst's `boiler` room is on main)
+`index.js › boilerDesk` + `ctx.wallst.addDesk("boiler", { id: "finBoilerPhone", spot: "desk" })`: "📞 Grab a phone (Shtick & Sons)" —
+Mr. Shtick (the room's `rt.byId.shtick`) turns away someone without a broker licence (→ the investment desk), else the SAME boiler
+shift, seated at wallst's `spots("boiler").desk`, ringing the room's bell (`ctx.wallst.boiler.ring`) and writing its sales board
+(`ctx.wallst.boiler.board`). careers' placeOk counts the room as work. The bank-desk version stays. Test step in `financerooms`
+(skips until the room exists); picture `3d/docs/qa/finance-rooms-boiler-844x390.png` (taken on a merge with ci/wallst).
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.

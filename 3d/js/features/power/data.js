@@ -197,7 +197,8 @@ export const STORY = {
 // Real coin SINKS; nothing pays back. The jet skips the terminal crowd, NOT the documents: the passport, law's file at
 // the private gate and ctx.region's rules stand exactly as for a TKA ticket.
 export const JET = {
-    rung: 4,                               // A Big Macher
+    rung: 4,                               // A Big Macher — the contact's price; below it the broker's (no gate: golden rule 14)
+    broker: 1.3,                           // ci/highlife: without a friend in the hangar she buys through Shmear Jet Brokers at this markup
     buy: 150000,                           // hers (a sink; it's a lease — nothing comes back)
     upkeep: 350,                           // a played day (the hangar, Captain Bracha, the little towels)
     lapse: 2,                              // played days she can't pay → the leasing company takes it back

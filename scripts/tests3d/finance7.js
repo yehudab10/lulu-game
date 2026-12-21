@@ -2,7 +2,7 @@
 //   phones: the speech, the chant, ⚡ Tuvia's can (ctx.buzz's made-up Shvitz — her choice), three cold calls to NPC marks
 //   (the honest line that fits, the push, the script's lie), the brass bell, the board, the bonus envelope (through careers'
 //   day), the dinner (a sink); the lie = the crooked play `boiler` (found: Tuvia's wire, SECURITIES FRAUD on file).
-const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,careers,heist,bank,buzz,finance,stocks,corporate,storefronts";
+const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,careers,heist,bank,buzz,finance,stocks,manhattan,corporate,storefronts";
 module.exports = {
   name: "finance7",
   viewport: { width: 844, height: 390 },
@@ -93,6 +93,19 @@ module.exports = {
       const buzzOn = await g(`!!(ctx.buzz && ctx.buzz.live && ctx.buzz.live())`);
       t.check("⚡ the can was ctx.buzz's made-up Shvitz (her choice; buzz's own effect + crash)", !buzzOn || ((await g(`${FD}.BL.stats.pills`)) === p0 + 1 && await g(`ctx.buzz.has ? !!ctx.buzz.has("shvitz") : true`)), String(buzzOn));
       t.check("🥩 the dinner that costs a week's pay (a sink) after a good day", (await g(`${FD}.BL.stats.parties`)) === n0 + 1);
+    });
+    await step("ci/tunnel's Easy-Peasy pass", async () => {
+      const has = await g(`!!(ctx.manhattan && ctx.manhattan.pass && typeof ctx.manhattan.pass.give === "function")`);
+      if (!t.check("🛣️ ctx.manhattan.pass is in this page", has)) return;
+      await reset();
+      await g(`(ctx.manhattan.pass.take(), true)`);
+      await phones("the phones, Tuvia's cousin's pass", `${FD}.BL.force.pitch = "well"; ${FD}.BL.force.pass = true;`);
+      t.check("…Tuvia's cousin's pass: a BORROWED one (the toll decides when it goes wrong)", (await g(`ctx.manhattan.pass.has`)) === "borrowed");
+      await g(`(ctx.manhattan.pass.take(), ${FD}.SAVE.n.firmPass = 0, ${FD}.F.force.quiet = true, true)`);
+      await g(`(() => { if (!${D}.S().roles.broker) ${D}.hire("broker"); ${D}.S().roles.broker.rank = 3; ${FD}.F.force.desk = 0; ${FD}.F.force.my = 3; return true; })()`);
+      await drive(`${FD}.desk()`, "the desk at rank 3");
+      t.check("…Mr. Feivish gives a rank-3 broker the firm's OWN pass (it still bills by mail), once", (await g(`ctx.manhattan.pass.has`)) === "own" && (await g(`${FD}.SAVE.n.firmPass`)) === 1);
+      await g(`(ctx.manhattan.pass.take(), ${FD}.F.force.quiet = false, true)`);
     });
     await step("the bonus envelope", async () => {
       // (the board for a seed where she tops it: the rivals' sales are seeded — find one)

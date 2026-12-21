@@ -58,6 +58,18 @@ module.exports = {
       await t.shot("fund");
       await fromDoor("fund-door"); await fromDoor("fund-door-up", true);
     });
+    await step("📞 Shtick & Sons — ci/wallst's own boiler room", async () => {
+      if (!(await g(`!!ctx.wallst.room("boiler")`))) { t.check("(the boiler room isn't on ci/wallst yet — skipped)", true); return; }
+      if (!await into("boiler")) return;
+      await t.frames(30);
+      t.check("📞 a ✋ 'Grab a phone' at a free desk (ours, through addDesk)", await g(`${room}.hots.some(h => h.id === "finBoilerPhone")`), JSON.stringify(await g(`${room}.hots.map(h => h.id)`)));
+      await t.shot("boiler");
+      await g(`(() => { ${D}.S().shift = null; if (!${D}.S().roles.broker) ${D}.hire("broker"); ${D}.ledger().by = {}; ${D}.ledger().coins = 0; ${D}.ledger().w = 0; ${FD}.F.force.boilerAsk = 0; ${FD}.BL.force = { quiet: true, chant: 0, pill: false, party: false, pass: false, pitch: "well" }; return true; })()`);
+      const s0 = await g(`${FD}.BL.stats.shifts`);
+      await drive(`${FD}.boilerDesk()`, "a shift on Shtick & Sons' phones");
+      t.check("…the same boiler shift ran in the room, paid by careers", (await g(`${FD}.BL.stats.shifts`)) === s0 + 1 && (await g(`${D}.ledger().coins`)) > 0 && !(await g(`${D}.S().shift`)));
+      await g(`(${FD}.F.force.boilerAsk = null, ${FD}.BL.force = {}, true)`);
+    });
     await step("the Fairness Commission", async () => {
       if (!await into("regulator")) return;
       await t.frames(30);

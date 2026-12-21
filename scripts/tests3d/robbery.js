@@ -6,7 +6,7 @@
 //   • the place remembers (its risk goes up), her crime status climbs, underworld heat + react's deed are written
 //   • 🤏 a passer-by on the sidewalk: the ✋ only from BEHIND; a lift unfelt → hot; felt → the plea / a cop (PICKPOCKETING)
 //   • 🧺 Velvel's shack washes the hot purse at a loss; booked → the hot purse is seized
-//   • court has the new charges' lines; Shabbos → no till, no lifting; ?adult=0 / the switch off → nothing
+//   • court has the new charges' lines; Shabbos → no till, no lifting; the switch off → nothing
 const W = require("../lib/qawatch.js");
 module.exports = {
   name: "robbery",
