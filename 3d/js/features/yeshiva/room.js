@@ -435,7 +435,10 @@ function guestTick(rt, V, dt) {
     }
     if (G.mg && mg && G.beat < 4) {
         const o = mg.p.obj, dx = F.x - o.position.x, dz = F.z - o.position.z, dd = Math.hypot(dx, dz);
-        if (dd > 2.2) { const st = Math.min(2.6 * dt, dd - 2.0); o.position.x += dx / dd * st; o.position.z += dz / dd * st; o.rotation.y = Math.atan2(dx, dz); mg.pose = { walk: 2.4 }; }
+        // (by the CLOCK that times the whole scene, not the frame's capped step: on a slow phone he was still on his way when
+        //  the room had already hummed back)
+        const wdt = Math.max(dt, Math.min(1, el - (G.mgEl != null ? G.mgEl : el))); G.mgEl = el;
+        if (dd > 2.2) { const st = Math.min(2.6 * wdt, dd - 2.0); o.position.x += dx / dd * st; o.position.z += dz / dd * st; o.rotation.y = Math.atan2(dx, dz); mg.pose = { walk: 2.4 }; }
         else { mg.pose = {}; o.rotation.y = Math.atan2(dx, dz); G.beat = 4; rt.bubble(D.MASHGIACH.hello, o, 3.4); }
     }
     // …and the room hums back (or she left: the same)

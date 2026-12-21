@@ -462,6 +462,15 @@ export class Bubbles {
                     const c = cost(ax, ay) + Math.min(1, Math.abs(fx)) * 0.25 + (Math.abs(fx) > 1 ? 2 : 0) + Math.abs(fy) * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };
                 }
+                // (…and the exact places just clear of what's in the way — resting on top of a toast that clips its corner, or
+                //  just past its side: between the steps above, so the casino greeter's words hopped down beside him, 2 m from
+                //  his head, for a toast a few pixels into the bubble; the same reach: ≤ 0.5 m sideways, ≤ a height up)
+                if (best.cost > 0.5) for (const [boxes, w] of groups) if (w >= 6) for (const r of boxes) for (const [ax, ay] of [[cx + baseX, r.y1 + halfH + 0.01], [r.x1 + halfW + 0.01, cy + base], [r.x0 - halfW - 0.01, cy + base]]) {
+                    const dx = ax - cx, dy = ay - cy, fx = Math.abs(dx - baseX) / Math.max(1e-6, mx), fy = (dy - base) / (2 * halfH);
+                    if (fx > 1 || fy < 0 || fy > 1) continue;
+                    const c = cost(ax, ay) + fx * 0.25 + fy * 0.3;
+                    if (c < best.cost) best = { dx, dy, cost: c };
+                }
             }
             b.tx = best.dx; b.ty = best.dy;
         }

@@ -626,7 +626,11 @@ export function tickCrowd(dt) {
         //  (± TUNE.STAG, from their id) and stays the full figure TUNE.HYST further out than where they became one, so
         //  nobody flickers between the two at the edge)
         const nr = Math.max(6, nearR + ((((p.id * 2654435761) >>> 0) % 1000) / 1000 * 2 - 1) * TUNE.STAG) + (p.wasNear ? TUNE.HYST : 0);
-        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max);
+        // (…and whoever just became the far figure stays it for a second: in a crowd the radius draws in and out as she runs —
+        //  and a look's pool fills and empties — faster than the slack above, and somebody popped there and back. Up close
+        //  she's always the full figure at once)
+        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max) && (p.wasNear || d < 16 || !(ctx.time - p.farAt < 1.1));
+        if (p.wasNear && !near) p.farAt = ctx.time;
         p.wasNear = near;
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {

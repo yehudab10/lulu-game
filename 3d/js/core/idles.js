@@ -102,13 +102,15 @@ export const ROLE_LOOPS = {
     // in a queue / a waiting room: the weight goes from foot to foot more, now and then up on the toes to see the front
     wait(t, ph, g) {
         const c = cyc(t, 9.1, ph), peek = c < 0.14 ? Math.sin(c / 0.14 * Math.PI) : 0;
-        g.sway = Math.sin(t * 0.7 + ph) * 0.03; g.lean = -0.05 * peek; g.turn = 0.18 * peek * (ph > 3.1 ? 1 : -1);
+        g.sway = Math.sin(t * 0.7 + ph) * 0.03; g.lean = -0.05 * peek + Math.sin(t * 3.1 + ph) * 0.045;     // (a little rock on the heels: never a second like a post)
+        g.turn = 0.18 * peek * (ph > 3.1 ? 1 : -1);
     },
     // sitting: settles back and forward, the hands on the lap shift
     seat(t, ph, g, sit) {
         if (!sit) return;
         g.lean = 0.05 + Math.sin(t * 0.63 + ph) * 0.06; g.armR = -0.58 + Math.sin(t * 0.81 + ph) * 0.11; g.armL = -0.56 + Math.sin(t * 0.69 + ph * 2) * 0.1;
         g.armRz = 0.12; g.armLz = -0.12;
+        const f = Math.sin(t * 3.1 + ph); g.armR += f * 0.06; g.lean += f * 0.03;       // (…and a hand taps the knee: some moments the slow waves nearly stood still)
     },
     // asleep (sitting or slumped): head down, slow deep breaths, arms limp
     sleep(t, ph, g) {
