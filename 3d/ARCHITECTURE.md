@@ -1335,6 +1335,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | bank 🏦 | **personal** (nothing shared) | Behind its switch (`?bank=1`). The bank lobby is heist's room (shared in 🌍 Free Roam as before); her account, score, cards and loans are her own save — no lending between players, nothing shared with friends. With friends the teller works as solo; the 📱 💳 row shows only once her account is open |
 | tamper 🔌 | **shared flags** (room notes) | Behind its switch. A flag (dark block / flood / jam / blind lens) rides the relay's room memory notes (`ctx.mp.note("tp:<site>")`, the streets hydrant pattern, no `server/` change): a friend in the same town sees the same dark block, water, red beacon and smear until its end on the world clock. The charge, the chase and the bill stay hers. |
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
+| highlife 💸 | personal (her own results) | The guest aboard sits in her jet's cabin, which is her own room (power's `sharedLife: false`); the deals, the bills and the letters are her own results (golden rule 11's exception). N-LULU on the apron is power's (and goes when the leasing company takes it). 0 messages. |
 | react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
 | phonestore 📱 | **shared room** (the store); her phone personal | ON since 2026-12-07 (`?phonestore=0` off). Kumquat is the world's: its front, windows + logo are Midwood's for everyone, and its room is in `together/rooms.js` SHARED (`"midwood"`: friends inside see each other, the room's life on the world clock). What she buys — the model, the case, the Map layers — is hers alone (her pocket: nothing sent). |
 | soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (ON; `?soldiers=0`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
@@ -1416,6 +1417,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.dmv` | dmv | 🪪 **the licence** (roadmap 53, `ci/dmv`; ON since 2026-12-07 — `features/dmv/data.js` › `SWITCH`, `?dmv=0`). `live()` · `points()` / `records()` (camera tickets READ from `ctx.cameras`, court records; faded / spent flags) · `suspended()` / `daysLeft()` · `suspend(why)` (features/buzz's 2nd DUI) · `reinstate(how)` · `roadTest()` (features/parking: the START box starts a run without the unlock) · `stopBlocked()` · `enter()` / `spot()`. Events `dmv:<suspend · reinstate · points · warn · stop · number · called · paid · quiz · booked · roadPass · class · enter · fee>`. |
 | `ctx.apps` | apps | 📲 **apps on the Kumquat phones** (roadmap 63, `ci/appstore-ugc`; `features/apps/data.js` › `SWITCH`: ON since 2026-12-08, `?apps=0` off). `on` · `live()` (the switch, not Dina, a Kumquat 7 +, the iPhone brake) · `tier()` (0–3, from `ctx.phonestore`) · `slots()` · `list()` → `[{ id, name, by, blurb, about, perms, kept, usable }]` · `kept()` · `keep(id)` → `{ ok, why? }` · `drop(id)` · `open(id)` (the phone opens on that app) · `allow(id, perm, yes)` · **`sdk.add(row)`** — a feature gives apps something to READ: `{ name: "ns.fn", min, max, perm?, gives, doc, eg, fn: (…args) => plainCopy }` (never replaces a row; never a row that moves coins, items or the save) · `sdk.rows()` · `sdk.version`. Events `apps:open / close / keep / drop { id }`. |
 | `ctx.power` | power | 🎩 **wealth becomes power** (roadmap 58, `ci/power`; behind `features/power/data.js` › `SWITCH`, `?power=1`). `on` · `rung` (0–5) · `standing()` → `{ w, rung, name, line, parts, top, next }` (rules.js, pure; from `ctx.bank.worth()`, homes, cars, `ctx.playershops.mine()`, her own lifetime-spend + played-day counters, a warrant, a scandal) · `facts()` · `favours()` / `mayor(kind)` (`permit` · `ticket` · `ribbon`; ONE a real week from rung 3) · `mayorLeft()` · `pass(charge)` (law/cops.js › notice asks on a 2nd PETTY strike: the captain's line → one more warning, 2 a real week from rung 2; never reckless, never once a call-in is on) · `welcome(town)` (town/index.js's welcome sign asks: "ribbon cut today by …") · `scandal()` · `risk(kind)` (an envelope's odds in words — cityhall's inspector row asks) · `deals` { `offers(who)`, `deal(kind)`, `list()`, `gossiping()` } · `jet` { `jetRows()`, `fly(how, { walk })`, `buyJet()`, `board(dir)`, `flyWhy(dir, { gate })`, `where()`, `gate()`, `stand`, `cabin`, `hire()`, `hired()`, `ride()` } · `plaques` { `PLACES`, `recordOf(id)`, `textOf(id)`, `mine()`, `sponsor(id, text, price)`, `report(id)`, `refresh()`, `atPlaque(id)`, `built` } · `debug`. Events: `power:rung` · `power:favour` · `power:pass` · `power:sponsor` · `power:dinner` · `power:report` · `power:deal` {kind, phase made|exposed} · `power:jet` · `power:driver`. ARCHITECTURE › Wealth becomes power. |
+| `ctx.highlife` | highlife | 💸 **the high life** (roadmap 77 C, `ci/highlife`; `features/highlife/data.js` › `SWITCH`, `?highlife=0`). `on` · `jetWhy(dir)` (power's `flyWhy` asks: "" or Captain Bracha's line when the crew walked) · `payUp()` · `keeps()` · `heat(k)` · `owing` · `behind` · `walked` · `aboard` (`boarding`, `seat`, `rowLabel`, `talk`, `invest(n, side)`, `word()`, `carry()`, `landed()`, `settle()`, `flight`, `AX.force`) · `debug`. ARCHITECTURE › The high life. |
 | `ctx.bank` | bank | 🏦 **bank accounts** (roadmap 56, `ci/bank`; behind `features/bank/data.js` › `SWITCH`, `?bank=1`). `on` · `open` · `balance` · `played` (its own played-day clock) · `score()` → { score 300–850 \| null, tier, parts, top (the two that move it most, in words) } · `facts()` · `cover(short, why)` (THE DEBIT CARD — `garage/buy.js` › `pay()` asks it when her pocket is short: the account tops it up, all or nothing, abroad + 3 %) · `levy(n, why)` (`law/rules.js` › `levyCoins`: a court fine reaches the account) · `deposit(n)` / `withdraw(n, fee)` · `atm(id)` (useit's ATM opens the account card) · `addAtm({ id, name, foreign })` (abroad's cities, later) · `openAccount()` · `account()` · `hold(ms, why)` / `held()` / `heldUntil` (a timed HOLD on her credit cards — phonestore's Bureau: no card payment, no new card, no new loan, her score + missed payments untouched, debit + cash work; lifts by itself on the real clock; the account card says "❄️ Frozen until …"). **Cards (landing 2):** `payWith()` / `setPayWith("cash" \| "debit" \| card id)` · `charge(n, kind)` (`pay()` asks it first; null = not a card / refused → pocket + debit) · `canPay(price, kind)` (also `garage/buy.js` › `canPay` — a screen that greys a BUY asks this) · `offerAt(where, io)` (where = "bank" \| "clothes" \| "sal" \| "tka" \| "hotel"; io = { say, choose } in that place's person's voice) · `applyFor(id, deposit)` · `addCard(row)` (a CARDS row: `{ id, name, issuer, at, min, needs(f), limit(score, f), annual, rate, late, pts(kind), noFx, lounge, discount }`) · `payBill(n)` · `redeem(id)` · `lounge()` · `readMail()` · `owed` · `cards()` · `statement` · `worth()` → { coins, banked, debt, score, tier, homes, cars, net } (homes + cars at what she paid; no market; nothing reads it yet — `rules.js` › `worth`). Events `bank:apply` · `bank:charge` · `bank:statement` · `bank:late` · `bank:pay` · `bank:redeem`. **Loans (landing 3):** `loansOn()` · `loans()` (+ owed, payoff) · `debt` · `due` (loans + the cards' minimum) · `blocked(kind)` ("" \| "account" \| "frozen" \| "lien" \| "one") · `blockLine(why, q)` · `quotes({ lender, kind, price, first })` · `canFinance(kind, price)` · `canDown(n)` / `payDown(n)` (pocket, then the account — never a card) · `loanScreen({ lender: "bank" \| "sal" \| "tushla" \| "refael", kind: "car" \| "home" \| "shop", what, label, price, first, who })` → the signed-for quote \| { ok: false, why } \| null · `sign(q, { kind, what, label, id })` (after the seller delivered) · `payLoans(n, id)` · `payDue()` · `payOff(id)` · `loanOn(what)` · `payoffFor(what)` · `settleSale(what, n)` (realestate's sale pays the bank first) · `lien()` · `carry(id, m)` (realestate's old mortgage → the bank at what's left). Event `bank:loan` {id, phase: signed \| missed \| repo \| repoBack \| lien \| plan \| caughtUp \| paidOff \| sold \| carried \| collector}. The money rules are PURE in `rules.js` (Node runs them: test `bankrules`). Events `bank:open` · `bank:move` {k, n} · `bank:day`. Never pays her (no interest). Off in Dina's mode. See § The bank. |
 | `ctx.region` | abroad | ✈️ **THE ONE GATE OVERSEAS** (roadmap 49; `3d/docs/next/ci-israel-1.md` has the audit). `id` ("us" \| "il", saved) · `abroad` (bool) · `allows(kind)` (false for the US-only ids in `features/abroad/data.js` › `US_ONLY`: towing, Chaverim, City Hall, the realtor, Hatzalah, Shomrim, police, I.A., impound, valet, bring-my-car, jobs…) · `label(id)` · `set(id, why)` → event `region` {id, from, why} · `ilTime(t?)` → { h, dow, shabbos, label, date } (New York + 7 h; Shabbos by Israel's clock — stage 2 reads it). Abroad is an ACTIVITY in core's one-activity rule (`addActivity("abroad")`): every scheduler that asks `ctx.engaged()` stays quiet there, no per-feature edits. Asked by: friends (the knock's sealed `rg` — JOIN never crosses an ocean, presence "✈️ in Israel"), party (`room` + "IL"), multiplayer (EVERYONE = `ILlobby` abroad, no place rooms — client-chosen names, no relay change), community/calls (a US contact answers, does nothing), cars + world/depart (runStart skips), realestate's `goBlock`. A new US-only thing: add its id to `US_ONLY` and ask `ctx.region.allows(id)`. |
 | `ctx.abroad` | abroad | ✈️ **the trip to Israel** (stage 1, behind `?abroad=1` — data.js › `SWITCH` — until a city is in). `status()` → { phase (none · open · booked · checkin · security · passport · boarded · missed), f (the flight), left, dir, standby, cls, group, seat } · `statusLine()` ("TKA 36 boards in 6:40 · Gate 18 · you still have to clear security" — the ✋ and the 📱 say the same) · `ticket` · `passport()` · `onSale(dir)` · `fare(f, cls)` · `buy(k, cls)` · `at` ("benGurion" \| a destination id \| "") · `startAbroad()` · `deport(why)` · **`addDestination({ id, name, emoji, line, go(), start() })`** — stage 2's way in: Ben Gurion's kerb lists it, `go()` takes her there from the kerb (behind the travel card), `start()` begins a run that starts abroad there (a reload, ▶ PLAY) · `destinations()`. Events `abroad:ticket` · `abroad:step` · `abroad:board` · `abroad:cabin` · `abroad:landed` {dir} · `abroad:benGurion` · `abroad:home` · `abroad:turnedBack` · `abroad:deported` · `abroad:courier`. `ctx.onegame.home()` abroad = `startAbroad()` (never Midwood). Nothing pays coins. Tests `abroad`, `abroadmp`. |
@@ -1447,7 +1449,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
 | `ctx.farm` | farm | 🐐 Kugel Acres (`features/farm/`, behind `data.js › SWITCH`, `?farm=1`): `on` · `at(max)` → the copy she's near `{ s, x, z, rot, toWorld, toLocal }` · `inside(x, z)` · `plots()` (12 empty beds: the farmer career's) · `stand` · `sold()` (coins the stand paid today) · `sell()` · `pen()` · `canAddChick()` / `addChick({ from })` (the pet store's hook) · `drawn` (the animal kit is there). Events `farm:live` · `farm:pet` · `farm:feed` · `farm:brush` · `farm:eggs` · `farm:sold` · `farm:animal` · `farm:cat` · `farm:nibble` · `farm:scatter` · `farm:herded` · `farm:goose`; stats `farmVisits` / `farmPets` / `farmFeeds`; 3D save `farm` (her pen: `rules.js`). See § Kugel Acres. |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
-| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; 18+ · US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
+| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
 0.3 s) landed — emit `crash` with `x, z` (or a `collider` / `car`) before calling `damage()` and the dent goes
@@ -4850,6 +4852,31 @@ live / need; `raise`, `expire`, `flagAt`, `toNote` / `fromNote`, `sane`, `season
   `homes/house.js` › `runHooks("homesVisit", V)`, `town/life.js` › `patrolSees` asks `patrolBlind`,
   `storefronts/index.js` › `packGlow` asks `shopDark` + `ctx.storefronts.relight`. Tests `tamper` + `tamperrules`.
 
+## The high life (`features/highlife/`, roadmap 77 C, `ci/highlife`)
+
+What big money is FOR and what it costs; built on power's jet (`power/jet.js`, `jetstand.js`, `jetcabin.js`). Plan + later
+landings: `3d/docs/next/ci-highlife.md`.
+
+* **Aboard** (`aboard.js`): `power:jet` `fly` → `boarding()` seeds who asked for a lift (`rules.js › aboard`, the played day +
+  her flight count; nobody on Shabbos / Yom Tov); `power:jet` `cabin` → `seat()` puts them on the couch (`data.js › ABOARD.seat`,
+  the upright lens slides `camZ` toward them through power's `jetcabin › cam`). The in-flight menu gets ONE row through
+  power's `JCB.rows` hook. Three people, three deals, each drawn when the coins leave and stored: the fund (`FUND`, a played
+  week; depth past `room`; the side pocket's INSIDER TRADING), Councilman Feffer's quiet word (`WORD`, a contract a few played
+  days later; BRIBING A PUBLIC SERVANT + `ctx.power.scandal()`), Benny's case (`CASE`, on `abroad:landed`; SMUGGLING). Heat per
+  deal (+1 a use, −1 every `fade` played days) raises the risk — no caps (golden rule 14). Charges: `data.js › CHARGES` through
+  `law.addCharge`; found out = `law.addWarrant`.
+* **The bills** (`index.js`): a played week's statement (`rules.js › statement`: the crew + fuel per leg on her own jet, on top
+  of power's daily hangar) — Mr. Zeitlin (📞, `community.addContact`) pays it from her coins when he can; behind 1 → a letter,
+  `UPKEEP.crewWalks` → the crew walks (`jetWhy` blocks her own jet in power's `flyWhy`), `UPKEEP.repo` → power's `repossess()`.
+  `payUp()` clears it all and brings the crew back.
+* **The suite as a home** (`suite.js`, landing 2): a standing booking (`SUITE`) — `night()` each played day adds a suite night
+  to the statement (`keeps().extra`) and keeps ONE comp `from: "standing"` waiting through `ctx.hotel.comp`; the bills'
+  crew-walks week → `drop()` (hotel's additive `uncomp(from)`, the manager's letter) and on `hotel:enter` Mr. Plotkin is
+  spawned in front of her in the lobby to say it (once). Test `highlifesuite`.
+* **Money** (golden rule 5): `scripts/tests3d/highliferules.js` — the honest fund ≈ +0.9 % a played week with ~15 % of weeks
+  down, money past the room loses on average, every crooked path positive only cold and a loss with use, a greedy year loses,
+  the jet's upkeep dwarfs what honest deals make. Played: `scripts/tests3d/highlife.js`.
+
 ## Wealth becomes power (`features/power/`, roadmap 58, `ci/power`)
 
 The owner (2026-12-06): players who spend a lot and own a lot "should be able to acquire more power, connections … a
@@ -6263,6 +6290,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
 { on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **THE BOILER ROOM** (`boiler.js`, landing 7): the broker's desk row "📞 The phones in the back" passes `o.boiler` to careers'
+  `INDOOR.broker` → `boilerShift(rt, o, sh)` (the calls = the shift's calls, `pushResult` each). Events `finance:call` /
+  `finance:bell` / `finance:bonus` { n, from, sold } (ci/highlife's seam) / `finance:party` { cost }. The lie = `CROOK.plays.boiler`.
 - **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
   listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
@@ -6338,8 +6368,7 @@ who), till(place, key), debug }`; events `rob:job { place, town, way, take, seen
 reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized`; stats `robJobs`, `robJobsSeen`,
 `robPockets`, `robWashed`.
 
-- **Gates**: `SWITCH.on` (`?robbery=0|1`; a test page only with `&enable=…robbery`) + `ctx.enabled("robbery")` + THE 18+
-  SWITCH `ctx.adult` + US (`ctx.region`, a town's `region`) + not Dina's mode / the tutorial + never on Shabbos / Yom Tov
+- **Gates**: `SWITCH.on` (`?robbery=0|1`; a test page only with `&enable=…robbery`) + `ctx.enabled("robbery")` + US (`ctx.region`, a town's `region`) + not Dina's mode / the tutorial + never on Shabbos / Yom Tov
   (seasons' day). A job never starts mid-chase, as a fugitive or in a party game (`free()`).
 - **A till in a room** (`till.js`): data rows `TILL[place] = { room (interior id), keeper (the room's person id), float,
   curve [[hour, coins]], refill }`. On `interior:enter` for that room it adds a register (box-built, a drawer that slides)
@@ -6391,6 +6420,8 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   wallet), run, or the Shmooze bluff; `ctx.secrets.remember(key)`; event `rob:ring { key, took }`.
 - **Seams left**: Gelt Street (manhattan / wallst, switched off) — a truck route / a bank tower there = a `TRUCK`-like row + a
   `roundDay` of its own when they open; `ctx.stocks` listens to `rob:job` (its `place` is `<place>@<town>`).
+  Roadmap 77 (big money gets a use — the jet, suites, deals): `rob:job.take` says how big a job was; a place there can wash a big
+  hot take with `ctx.rob.wash(rate, who)` (the purse → clean coins at its rate, `rob:wash` emitted) — the seam, nothing built.
 
 ## Manhattan (`features/manhattan/`, roadmap 74 A, `ci/tunnel`)
 
@@ -6494,7 +6525,7 @@ pays `divsBetween` × n before every trade, on 📱 render and once a minute; `s
 
 Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Three layers that share ONE pure module:
 - **`features/ipo/rules.js` (pure)** — `cleanMargin` (the auditor: related parties + the 20 % one-buyer rule), `multOf`,
-  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 11 × mult × d × cook
+  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 26 × d × cook
   weeks, each week scaled by real margin ÷ the listing's, ≤ 1), `results` (weekly F + the pitch premium π), `quote` (F × π ×
   stage 1's fair tape seeded "P:<ticker>" × `flowMult` (shared fading pressure through stage 1's `impact`, ±25 %) ×
   `fadeMult` (pumps, raised dividends)), `fillOrder` (stage 1's `fill` on depth 800), `fadeHeat` / `lookOdds` / `looks`
@@ -6507,8 +6538,20 @@ Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Th
   the float's dividend + any debt, which shops.mjs takes out of the till share. `stockShopLinks(q)` = the shop links
   (`shopsOf`, `shelfOf`, `tillTake`) both relays share. Coins never move player → player through a trade: the float is
   the counterparty; what the relay owes a player sits in `stock_due` until `POST /stocks/collect`.
-- **The client (`features/ipo/`, landing 3)** — the road through people (the Commission's window, the auditor at her
-  shop, the lawyer, Kessler, the roadshow, the bell), her ticker on ci/stocks' board, letters. Not landed yet.
+- **The client (`features/ipo/`, `SWITCH.on` OFF, `?ipo=1`)** — `net.js` (the relay: probe, board ≤ 1/min, mine, audit,
+  list, order with a request id, move, collect; quiet when off / unreachable / Dina / a ?test page without `&mpurl=`);
+  `road.js` = the conversations on ANY rt (`RD.force` scripted answers, `RD.quiet`): `commission` (Inspector Gittel,
+  Window 3 — Form G-1 80, the auditor or the nephew; banned → Mr. Pinsky the consultant), `audit` (at HER counter: the
+  relay's books on the sheet, the nephew's ×1.3 / ×1.6), `lawyer` (Reb Feivel, 150, the risks), `kessler` (how much to
+  sell, the cousin's rumour, three pitches, the lock-up, a ticker from `data.js › TICKERS` — no free text — THE BELL →
+  `/stocks/list`, the bell money collected, `ctx.mp.event("ipobell")`); `index.js` = the people as ci/wallst desks
+  (`addDesk("regulator", ipoWindow @ counter / ipoLawyer @ bench)`, `addDesk("exchange", ipoKessler)`), the auditor in her
+  shop through `ctx.playershops.addRoomHook` (additive), the 📱 pin "🔔 Going public" (her listing + moves, two presses;
+  what's due → Collect; players' shops with Buy 1 / Buy 5 / Sell), letters from `poll()` (the subpoena + `ctx.law.addWarrant`
+  with ci/finance's registered charges, the board's letter, the activist, a breach, a holder made whole), and
+  `ctx.ipo.rows()` which ci/stocks' `board()` appends (`player: true`) so ci/wallst's big board shows them. Tests `ipo`
+  (the road on scripted people against the local relay + a caught cooked listing; `IPO_PICS=1` → `3d/docs/qa/ipo-phone-*`)
+  and `ipomp` (two pages: one price, he buys from the float, her real sales pay HIS dividend, a week of escrow).
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
@@ -6543,6 +6586,13 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   `gate(room, fn(rt) → { ok, line } | null)` who gets past the fund's receptionist (the first answer wins) ·
   `addStand(fn(spot))` something more on the kerb (the street landing). Events: `wallst:enter { room, who }`,
   `wallst:bell { ring }`, `wallst:upstairs { room }`.
+- **The boiler room** (`boiler.js`, key `boiler` → `wallstBoiler`, door: the side door on the brokerage lot's front).
+  `SPOTS.boiler` = { desks: 12 chairs (sit facing +z), desk, bell, board, speech, office, door }; `ctx.wallst.boiler.board(rows)`
+  redraws the sales board ([[name, n], …]), `ring()` swings its bell. ci/finance plays its job there via addDesk / addRoomHook.
+- **The exchange's look** (landing 3): `BOARD` stands on brass legs at z −1.6 (the room camera looks down — a board up high
+  was a dark strip at the top of the picture); the posts' screen crowns are ONE merged open cylinder mesh on one canvas
+  (a band per post: its number + three of the board's rows), redrawn with the board. Test `wallst` checks every trader's
+  root up-vector + body bend ≤ 3° at the open, the bell, lunch and the drift out.
 - **Lines.** Parody names + our own looks only (no real exchange, company, bank, paper, logo or person; no real prices);
   every sign that could read as advice says it isn't; Dina's mode gets nothing; no pop-ups (lines people say).
 - **The street** (landing 2: `street.js` builds, `outside.js` wires). On `manhattan:built` → `buildStreet(root)`: each of

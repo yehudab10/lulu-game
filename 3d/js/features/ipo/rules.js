@@ -34,9 +34,9 @@ export function offering({ M, age, f, pitches, cook = 0, rumour = false }) {
     return { V: Math.round(V), p, d, mult, Mrep, gross, uw, fund, esc: Math.max(0, gross - uw - fund) };
 }
 /** Money the funds owe her (the offering's escrow, or her stake sold after the lock-up): a quarter at once, the rest a STREAM
- *  over W = 4 × mult × d × cook weeks. → { now, stream: { left, per, M0 } } */
+ *  over W = 26 × d × cook weeks. → { now, stream: { left, per, M0 } } */
 export function escrow(amount, mult, d, cookF, M0) {
-    const now = Math.floor(amount * IPO.bell), rest = amount - now, W = Math.max(1, Math.round(IPO.weeksPer * mult * d * (cookF || 1)));
+    const now = Math.floor(amount * IPO.bell), rest = amount - now, W = Math.max(1, Math.round(IPO.streamWeeks * d * (cookF || 1)));
     return { now, W, stream: { left: rest, per: rest / W, M0: Math.max(1, M0) } };
 }
 /** One week of a stream: what is paid (scaled by the shop's real margin now ÷ at listing, never above 1) and what is left
@@ -74,9 +74,27 @@ export function fadeMult(evs, T) {
     return m;
 }
 /** The core price before the order flow: F × π × tape × fading jumps. */
-export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * fadeMult(L.fades, T)); }
+export function core(L, T) { return !L || !(L.F > 0) ? 0.05 : Math.max(0.05, L.F * L.pi * tapeRatio(L.t, L.at, T) * clamp(fadeMult(L.fades, T), IPO.fadeBand[0], IPO.fadeBand[1])); }
+/** How much a move still moves people: each repeat of the same move within believeDays counts half the last. */
+export function believed(L, kind, T) {
+    const c = L.mk && L.mk[kind];        // (a per-kind count + its last time: every repeat inside believeDays of the last one counts — no list to push out)
+    if (c) return Math.pow(IPO.believe, T - c.at < IPO.believeDays * DAY ? c.n : 0);
+    const n = (L.mv || []).filter(e => e.k === kind && T - e.at < IPO.believeDays * DAY).length; return Math.pow(IPO.believe, n);
+}
+/** Record one more move of a kind (the count resets only after believeDays with none of that kind). */
+export function noteMove(L, kind, T) {
+    L.mk = L.mk || {};
+    const c = L.mk[kind];
+    L.mk[kind] = c && T - c.at < IPO.believeDays * DAY ? { n: c.n + 1, at: T } : { n: 1, at: T };
+    L.lastMv = T;
+}
+/** The crooked acts on HER tape — the only things a case can be made of (an honest owner never gets one). */
+export const crooked = L => !!(L && (L.cook0 || L.rumour || L.bd || L.pumps || L.hideSeen || L.wash || L.consult));
 /** THE PRICE — one for every player: the core × the order flow's middle (rules.js › quote). */
 export function quote(L, T) { return Math.max(0.05, r2(core(L, T) * flowMult(flowAt(L, T), depthOf(L)))); }
+/** What a holder gets OUT at (a delisting's buy-out, a case's truth): the core, pushed only by the SELL side — never by the
+ *  buying that someone did himself (ci/stocks' whale trap). */
+export function exitPrice(L, T) { const f = flowAt(L, T); return Math.max(0.05, r2(core(L, T) / SR.impact(f.b || 0, depthOf(L)))); }
 /** An order against the float: stage 1's fill (fee + spread + depth) from the core, continuing THAT side's pressure. */
 export function fillOrder(L, T, side, n) { const f = flowAt(L, T); return SR.fill("P:" + L.t, core(L, T), side, n, side === "buy" ? f.a : f.b, 0, depthOf(L)); }
 

@@ -4,7 +4,7 @@
 // charter jet (N-SHMR, Shmear Jet Charter), no hangar sign. ✋ at the private gate in the fence: Officer Gluckstern's desk —
 // the documents (passport, law's file: jet.js › flyWhy), then a short menu (fly / charter / buy / not now — golden rule 13);
 // flying = she walks through the gate, across the apron, to the stairs (a foot script), and boards (jet.js › board).
-// Built only near the airport, while power is on and she's rung 4+ (or owns the jet); ~6 draws (merged by material + two
+// Built only near the airport, while power is on (anyone: golden rule 14); ~6 draws (merged by material + two
 // canvas signs). Placed through the airport's public frame (`ctx.airport.at(f, r)`) — features/airport is not touched.
 // Friends: each player's stand is their own (one stand, one jet a screen) — no room note for it (see ci-power.md).
 import * as THREE from "three";
@@ -20,7 +20,7 @@ let api = null;                                   // jet.js hands its API in (no
 export const bindJet = a => { api = a; };
 
 const at = (f, r) => { try { return ctx.airport && ctx.airport.at ? ctx.airport.at(f, r) : null; } catch (e) { return null; } };
-const wanted = () => live() && !!api && !!(ctx.airport && ctx.airport.ready) && !(ctx.region && ctx.region.abroad) && ((ctx.power.rung >= JET.rung) || api.jet.owned);
+const wanted = () => live() && !!api && !!(ctx.airport && ctx.airport.ready) && !(ctx.region && ctx.region.abroad);   // (ci/highlife: for anyone — the charter takes whoever pays)
 
 function canvasSign(lines, w, h, { bg, fg, font = 96, sub = 0 }) {
     const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * h / w);
@@ -167,6 +167,7 @@ on("run:start", () => drop());
 const G = { emoji: "👮", color: "#37474F" };
 export async function gate() {
     if (ctx.dialogOpen || JS.walking || !api) return;
+    try { if (ctx.highlife && ctx.highlife.apron && await ctx.highlife.apron()) return; } catch (e) { console.warn("[power] apron", e); }   // (ci/highlife: the leasing company's man at the gate)
     const why = api.flyWhy("out", { gate: true });
     if (why === JL.noPassport) { await say("Officer Gluckstern", JL.gateNoPassport, G); return; }
     if (why) { const b = /^Captain Bracha: /.test(why); await say(b ? JET.pilot : "Officer Gluckstern", why, b ? { emoji: "✈️", color: "#1A237E" } : G); return; }

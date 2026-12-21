@@ -454,7 +454,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); this.stocksReg().releaseAll(pid); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); },
+        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); (() => { try { this.stocksReg().releaseAll(pid); } catch (e) { /* the market never blocks a deletion */ } })(); this.civicReg().releaseAll(pid); this.petNamesReg().releaseAll(pid); this.farmPensReg().releaseAll(pid); },
         onReport: (dst, src, now) => { this.petNamesReg().reported(dst, src, now); },
       });
     }

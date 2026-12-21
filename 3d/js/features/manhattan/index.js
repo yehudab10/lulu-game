@@ -17,7 +17,7 @@ import { LAP } from "../../world.js";
 import { holyNow } from "../storefronts/hours.js";
 import { L as COACH_LINES } from "../coach/data.js";
 import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, MOUTH, TOLL, GRID, LOTS, KERBS, L } from "./data.js";
-import { tickMouths, reserveMouths, mouthAt, MOUTH_STATE, copyNear } from "./mouth.js";
+import { tickMouths, reserveMouths, mouthAt, MOUTH_STATE, copyNear, slipD, slipHalf, roadEdges } from "./mouth.js";
 import { tickToll, TOLLS } from "./toll.js";
 import { tickCrooked, CROOK, CR, passApi } from "./crooked.js";
 import { tickSwap, SWAP } from "./swap.js";
@@ -116,9 +116,11 @@ on("town:enter", e => {
     if (!e || e.town !== TOWN || !ctx.scene) return;
     prepInside();
     ctx.scene.add(R.root);
-    if (R.inside) R.inside.collide();
+    // (built first: ci/wallst claims its lots on it — then our walls go in, none round a claimed lot)
     emit("manhattan:built", { root: R.root, origin: Object.assign({}, ORIGIN) });
+    if (R.inside) R.inside.collide();
 });
+on("manhattan:claim", () => { if (R.inside) R.inside.sync(); });
 on("town:leave", e => {
     if (!e || e.town !== TOWN || !R.root) return;
     emit("manhattan:gone", {});
@@ -144,7 +146,7 @@ ctx.manhattan = {
     /** 🛣️ the Easy-Peasy pass: give("own" | "borrowed") · take() · has · marks (how well the booths know her car) */
     pass: passApi,
     toWorld, toLocal,
-    debug: { SWITCH, CLAIMS, R, LOTS, RUN, BOARDS, TOLLS, CROOK, CR, SWAP, MOUTH_STATE, copyNear, mouthAt,
+    debug: { SWITCH, CLAIMS, R, LOTS, RUN, BOARDS, TOLLS, CROOK, CR, SWAP, MOUTH_STATE, copyNear, mouthAt, slipD, slipHalf, roadEdges,
         /** Tests / QA: put her in Manhattan now — `where`: "a" (deep in the Dead Battery Tunnel, heading north) | "gelt" |
          *  { x, z, h } local. Builds it ahead in slices first (as the tunnel will). → true once she's there. */
         async go(where = "a", speed = 0) {

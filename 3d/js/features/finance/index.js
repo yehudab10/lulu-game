@@ -14,7 +14,7 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES } from "./data.js";
+import { CROOK, SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
@@ -27,6 +27,7 @@ import { TR } from "./trader.js";
 import { BK, serve } from "./broker.js";
 import { buildDesk, setAt, STG } from "./stage.js";
 import { ensureModels } from "../../models.js";
+import { BL, passOn } from "./boiler.js";
 import { CM, CHARGES, file as cmFile, openCase, banned as cmBanned, hasFilings, window_ as filingWindow } from "./commission.js";
 
 // ── the switch ──
@@ -77,7 +78,7 @@ export function deskRoom(job = "broker") {
 
 // (careers' ONE hook for a workplace off the town grid — corporate set it first; chained, never replaced: she is at a finance
 //  desk = at work, wherever that room's street is)
-{ const prev = CK.placeOk; CK.placeOk = () => { try { if (prev && prev()) return true; } catch (e) { /* */ } try { const rt = current(); return !!(rt && !rt.disposed && ctx.state === "interior" && deskAt(rt.def.id)); } catch (e) { return false; } }; }
+{ const prev = CK.placeOk; CK.placeOk = () => { try { if (prev && prev()) return true; } catch (e) { /* */ } try { const rt = current(); return !!(rt && !rt.disposed && ctx.state === "interior" && (deskAt(rt.def.id) || rt.def.id === boilerRoom())); } catch (e) { return false; } }; }
 
 on("interior:enter", e => {
     if (!e || !live() || !ALL.some(k => SWITCH[k])) return;
@@ -228,6 +229,48 @@ async function regExam(rt, who, o) {
     if (q !== "well") { flop("reg"); if (q) await rt.say(G, L4.regFail, og); return false; }
     return hired(rt, G, og, "regulator", "exam", L4.regPass);
 }
+/** 💼 THE CROOKED WAY BACK past the floor ban: Reb Feivel Lichtig, Esq. — a sink with a gamble (never a pay). */
+async function lawyer(rt, o) {
+    const C = CROOK.lawyer, tries = SAVE.n.lawyer | 0, price = C.price + C.climb * tries, W = "Reb Feivel Lichtig, Esq.";
+    const lo = Object.assign({}, o, { person: null, emoji: "💼", color: "#455A64", name: W });
+    const i = F.force.lawyer != null ? (F.force.lawyer ? 0 : 1) : await rt.choose(W, L5.lawyerAsk(price), L5.lawyerOpts(price), lo);
+    if (i !== 0 || rt.disposed) return;
+    if (!wallet.spend(price)) { await rt.say(W, "No money, no word. Words are expensive. Mine especially.", lo); return; }
+    SAVE.n.lawyer = tries + 1;
+    const ok = (F.force.lawyerRoll != null ? F.force.lawyerRoll : R.h01(`lawyer:${R.dayIndex(now())}:${tries}`)) < Math.max(0.05, C.odds - C.perTry * tries);
+    if (ok) SAVE.ban = 0;
+    else { SAVE.ban = Math.max(SAVE.ban | 0, R.dayIndex(now())) + C.more; try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(["BRIBERY"]); } catch (e) { /* */ } }
+    saveSoon();
+    emit("finance:lawyer", { ok, price });
+    if (!F.force.quiet) await rt.say(W, ok ? L5.lawyerOk : L5.lawyerBad, lo);
+}
+// ── 📞 ci/wallst's OWN boiler room on Gelt Street (Shtick & Sons Securities, key "boiler"): a ✋ at a free desk runs the same
+//    shift as the desk row (the bank-desk version stays). Mr. Shtick (the room's) says no to someone without a broker licence.
+const boilerRoom = () => { try { const W = ctx.wallst; return wallstLive() && W.room("boiler") ? W.room("boiler") : null; } catch (e) { return null; } };
+export async function boilerDesk(rt) {
+    const B = BOILER, o = { person: rt.byId.shtick || null, emoji: "📞", color: "#4A148C", name: B.boss.name };
+    if (!live() || !SWITCH.boiler || !careersOn()) return;
+    if (!open()) { await rt.say(B.boss.name, shut() ? L.deskShut : L.deskNight, o); return; }
+    const rec = CS().roles.broker;
+    if (!rec) { await rt.say(B.boss.name, B.noLicence, o); return; }
+    if (R.banned(SAVE, R.dayIndex(now()))) { await rt.say(B.boss.name, L5.bannedDesk, o); return; }
+    const b = blocked("broker");
+    if (b) { await rt.say(B.boss.name, why(b, "broker") || "Not right now.", o); return; }
+    if (F.force.boilerAsk == null) { const k = await rt.choose(B.boss.name, B.roomAsk, ["📞 Grab a phone", "Not now"], o); if (k !== 0) return; }
+    if (!startShift("broker")) return;
+    const sp = (ctx.wallst.spots("boiler") || {}), d = sp.desk || { x: 0, z: 0, ry: 0 };
+    rt.data.finInBoiler = true;
+    emit("finance:shift", { role: "broker", on: true, boiler: true, room: "boiler" });
+    try { await INDOOR.broker(rt, BROKER, Object.assign({ name: B.boss.name, S: { her: { x: d.x, z: d.z, ry: d.ry || 0 } }, boiler: true, inBoiler: true }, o)); }
+    finally { rt.data.finInBoiler = false; emit("finance:shift", { role: "broker", on: false, boiler: true, room: "boiler" }); }
+}
+on("boot", () => {
+    try {
+        const W = ctx.wallst;
+        if (!W || !W.addDesk || !SWITCH.boiler) return;
+        W.addDesk("boiler", { id: "finBoilerPhone", label: "📞 Grab a phone (Shtick & Sons)", spot: "desk", enabled: () => live() && careersOn(), action: rt => boilerDesk(rt) });
+    } catch (e) { console.error("[finance] boiler room", e); }
+});
 async function hired(rt, who, o, id, how, line) {
     const rec = hire(id, how);
     if (!rec) { await rt.say(who, "The firm's computer says no. It says that a lot. Tomorrow?", o); return true; }
@@ -239,18 +282,24 @@ async function myJob(rt, who, o, r) {
     const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === id) return true;
     const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
-    const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
+    // 🛣️ the firm's own Easy-Peasy pass (ci/tunnel): Mr. Feivish gives it to a broker of rank 3 — once; it still bills her by mail
+    if (id === "broker" && rec.rank >= 3 && !SAVE.n.firmPass && passOn() && !ctx.manhattan.pass.has) {
+        if (ctx.manhattan.pass.give("own")) { SAVE.n.firmPass = 1; saveSoon(); emit("finance:pass", { kind: "own", from: "broker" }); if (!F.force.quiet) await rt.say(who, BOILER.firmPass, o); }
+    }
+    const phones = id === "broker" && SWITCH.boiler;           // 📞 landing 7: Mr. Shtick's phones in the back (a broker's shift)
+    const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job"].concat(phones ? [`📞 The phones in the back (${BOILER.firm})`] : []).concat(["Not now"]), o);
     if (F.force.my != null) F.force.my = null;
-    if (i === 0) {
-        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); return true; }
+    const boiler = phones && i === 2;
+    if (i === 0 || boiler) {
+        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); await lawyer(rt, o); return false; }
         const b = blocked(id);
         if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
         if (!startShift(id)) return true;
-        emit("finance:shift", { role: id, on: true });
+        emit("finance:shift", { role: id, on: true, boiler });
         // (Mr. Feivish steps aside: she has the chair)
         const host = rt.byId.finHost;
         if (host) setAt(host, { x: rt.data.finS.host.x, z: rt.data.finS.host.z - 0.9, ry: -Math.PI / 2 }, false);
-        await INDOOR[id](rt, r, Object.assign({ name: who, S: rt.data.finS }, o));
+        await INDOOR[id](rt, r, Object.assign({ name: who, S: rt.data.finS, boiler }, o));
         if (host && !rt.disposed) setAt(host, rt.data.finS.host, false);
         emit("finance:shift", { role: id, on: false });
         return false;
@@ -276,6 +325,6 @@ ctx.finance = {
         open: () => open(),
         file: cmFile, case: openCase, banned: cmBanned,
     },
-    debug: { CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { boilerRoom, boilerDesk: () => { const rt = current(); return rt ? boilerDesk(rt) : null; }, BL, CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

@@ -73,6 +73,18 @@ module.exports = {
       await drive(`${FD}.desk()`, "the desk while banned", 80);
       t.check("…no floor shift while banned", (await g(`${FD}.TR.stats.orders`)) === n0 && !(await g(`${D}.S().shift`)));
     });
+    await step("the crooked way back past the floor ban (Mr. Lichtig)", async () => {
+      await reset();
+      await g(`(() => { const S = ${FD}.SAVE; S.ban = ${FD}.R.dayIndex(Date.now()) + 7; S.n.lawyer = 0; ${FD}.F.force.quiet = true; ${FD}.F.force.lawyer = true; ${FD}.F.force.lawyerRoll = 0; return true; })()`);
+      await shift("trader", 2, 1, "the desk while banned → Mr. Lichtig has a word");
+      t.check("💼 the word worked: the ban is lifted (a sink, a gamble)", !(await g(`${FD}.R.banned(${FD}.SAVE, ${FD}.R.dayIndex(Date.now()))`)) && (await g(`${FD}.SAVE.n.lawyer`)) === 1);
+      await g(`(() => { const S = ${FD}.SAVE; S.ban = ${FD}.R.dayIndex(Date.now()) + 7; ${FD}.F.force.lawyerRoll = 0.99; return true; })()`);
+      const b0 = await g(`${FD}.SAVE.ban`);
+      await g(`(${FD}.F.force.desk = 1, ${FD}.F.force.my = 0, true)`);
+      await drive(`${FD}.desk()`, "the second word goes wrong");
+      t.check("…the wrong brother-in-law: a longer ban + BRIBERY on file", (await g(`${FD}.SAVE.ban`)) > b0 && await onFile("BRIBERY"));
+      await g(`(${FD}.F.force.lawyer = null, ${FD}.F.force.lawyerRoll = null, ${FD}.F.force.quiet = false, ${FD}.SAVE.ban = 0, true)`);
+    });
     await step("the analyst's tip — found + Mr. Shmeer", async () => {
       await reset();
       await g(`(${FD}.CR.force.roll = 0, ${FD}.CR.force.shmeer = 0, ${FD}.CR.force.shmeerRoll = 0, ${FD}.AN.force.rate = "well", true)`);

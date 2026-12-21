@@ -495,17 +495,17 @@ on `/stocks/config` and shows no player listings. Writes need the account's pid 
 |---|---|
 | GET `/stocks/config` | `{ v: 2, cfg: { kinds, ipo: { shares, window, minAge, sells, fees, uw, bell, lockup, depth } } }` (or `{ off: 1 }`) |
 | GET `/stocks/board` | every live listing: `{ t, kind, o (username), name (the shop's checked name), price, ipo, F, state, float, own, week[7] }` — cached a minute |
-| GET `/stocks/mine?pid=` | her holdings, `due`, her listing (state, price, own, escrow left, lock-up end), her cases, `ban` ms left, `owe` |
+| POST `/stocks/mine` (pid + secret) | her holdings, `due` (dividends settled lazily here), her listing (state, price, own, escrow left, lock-up end), her cases, `ban` ms left, `owe` — never readable by pid alone |
 | POST `/stocks/audit` `{ ref }` | the auditor: the relay's 28-day books of HER shop (`raw`, `rp`, `conc`, `M`, `age`, `ready`, `mult`, `V`) |
-| POST `/stocks/list` `{ t, ref, f, pitches[3], cook?, friendly?, rumour?, consultant? }` | the offering (the relay computes the price) → `{ p, d, V, gross, uw, fund, esc, bell, weeks, own }` |
+| POST `/stocks/list` `{ t, ref, f, pitches[3], cook?, friendly?, backdate?, rumour?, consultant? }` | the offering (the relay computes the price; `t` only from the fixed word list `ipo/data.js › TICKERS`; a shop / owner that listed before gets no second bell) → `{ p, d, V, gross, uw, fund, esc, bell, weeks, own }` |
 | POST `/stocks/order` `{ t, side, n, rid? }` | against the float; the owner only sells, after the lock-up (paid a quarter now, `later` as the shop pays); `rid` = a replay answers the first answer |
-| POST `/stocks/move` `{ t, m: branch / cut / dividend (coins) / pump / hide }` | her moves, each checked on the relay |
+| POST `/stocks/move` `{ t, m: branch / cut / dividend (coins) / pump / hide }` | her moves, each checked on the relay; each repeat believed half as much, all of them inside −15 … +20 % of the books; a crooked one → heat + the Commission looks at once |
 | POST `/stocks/collect` | what the relay owes her → her phone (zeroed) |
-| POST `/stocks/delist` `{ t, pay }` | she takes it private: the whole float at price + 10 % (asks first) |
-| POST `/stocks/report` `{ t }` | a rude ticker: 3 accounts → delisted, holders bought out |
+| POST `/stocks/delist` `{ t, pay }` | she takes it private: settled ONLY from money the relay holds for her (escrow, dues, her till); holders get the house's bid + the premium her money covers; the rest is her debt + a ban |
+| POST `/stocks/report` `{ t }` | "something's fishy": the Commission's attention (heat + a look now) — never a delisting |
 
 Stored: player ids + numbers; the 6-letter ticker is the only text (the username filter, report). Budget (Free plan):
 the board ≤ 1 computation a minute; clients ask the board only while a board / 📱 is on screen and `mine` on boot + after
 an action; writes ≥ 1.5 s apart an account; results / escrow / the Commission run lazily when a listing is read — no timer;
-`onSale` adds ≤ 3 row writes to a real shop sale. ~200 daily players ≈ 4–6 k requests a day (of 100 k).
+`onSale` adds ≤ 3 row writes to a real shop sale (dividends are one running index a listing, settled per holder when touched); with the flag at 0 no table is made. ~200 daily players ≈ 4–6 k requests a day (of 100 k).
 

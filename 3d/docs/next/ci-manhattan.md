@@ -237,3 +237,93 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
 - **Open / next (for whoever picks this up):** a cab rank on Broadway back out (the on-foot "good way"); the "NO
   PEDESTRIANS" sign + a line at each portal for her on foot; the tube's own sound (a filtered road loop + horn echo);
   traffic inside the lap stubs; the booth people as real people models; LOW-tier tower floors; Times Square itself later.
+
+## Hand-over (ci/tunnel part 2, 2026-12-21 ~10:30 UTC) — ON for players
+
+**State:** SWITCH ON on main since d1073c7 (Smoke ✅ on that commit; the coordinator confirmed the live site serves it).
+The one big note `manhattan-gelt-street` is in `whatsnew/notes.js`. Green on the final head: core, platform, manhattan,
+manhattanground, manhattandrive, manhattantoll, manhattanpics, manhattangelt, wallststreet, finance7, financerooms,
+whatsnew (+ stocks, sharedhwy, together in the run before the last small fix). The nightly full run is the next
+reference; the coordinator messages if Manhattan shows red there.
+
+**What's left (in order of what a player would notice):**
+1. **Times Square** — the `timessq` block is RESERVED (data.js › LOTS, `reserved: true`: green fence + "Future Home of
+   Times Square-ish" board, claim() refuses it); Broadway runs north to it and stops at the "Midtown under
+   construction" barricade (inside.js). Building it = un-reserve the lot, extend Broadway past 424, its own crowd.
+2. **The free lots** — every lot is claimed by ci/wallst today; a lot released later shows our COMING SOON hoarding again
+   only on the next build (sync() hides on claim; there's no release event — add one if a lot ever changes hands live).
+3. **The on-foot way out** — a cab rank (she can walk in Manhattan but only drive out); NO PEDESTRIANS boards + a line at
+   each portal on foot.
+4. **The tube's own sound**, traffic in the lap stubs, LOW-tier tower floors (Gelt St's towers on a weak phone).
+5. **Rough edges I saw:** our crowd on Broadway / Broke St / Dead Battery Pl walks one file on the building side
+   (`crowd.walkAt` p 1 — to clear the carts; ci/wallst is fine with it), a little regimented — a per-segment walk line
+   (only near a cart) would look looser. Frame time could only be measured in software GL here (105–185 ms, not a phone
+   number); the draws (≤ 180) + triangles (≤ 460 k) at Gelt St are the proxy — a real-phone check is still worth doing.
+
+handed over.
+
+## Status (ci/tunnel part 2, 2026-12-21 ~09:30 UTC)
+
+**The plaza zigzag — FIXED.** Cause: the mouths' roads (slip, approach, tube floor) were drawn with the HIGHWAY's road
+material, whose texture paints a double yellow, lane dashes and white edge lines at fixed uv.x. Stretched 0…1 across a
+ribbon that widens (the slip's end, the plaza's widening), each trapezoid quad interpolated that paint per triangle → the
+stepped "yellow" + stepped edges in the picture (the real yellow ribbons were hidden under the asphalt's polygon offset).
+Now: `mouth.js › asphaltMat()` (the highway's colour + grain, NO lines, uv = world x/z), the paint as ribbons (the
+double yellow + white edge lines, polygon offset −4 over the asphalt's −2), the slip's half-width eases 5.5 → 4.5 over
+its last 24 m (`slipHalf`, ground + drawing), the plaza widens on a smoothstep over 22 m (`roadEdges`, ground + drawing).
+Test `manhattanpics` › "the slip + approach are smooth curves" (centre + both edges every 0.5 m, both mouths: no jump,
+no kink > 3 cm, plain asphalt). Pictures `3d/docs/qa/manhattan-look-*-{side,upright}.png` retaken and looked at.
+
+**The Gelt Street look pass with ci/wallst — test `manhattangelt`** (pictures `MH_SHOTS=1 [MH_UPRIGHT=1]` →
+`3d/docs/qa/manhattan-gelt-<west|east|bway|broke|green>-<day|dusk>-<side|upright>.png`): its buildings + carts + crowd
+present, the look budget (128–178 draws, ≤ 460 k triangles), nothing floats, our town crowd off its lots / plaza /
+carts. Found + fixed (ours): the kerb spots stood on the pavement's walk line (Broadway's cart in our walkers' path) and
+`plaza1` was 2 m from Dead Battery Pl's centre — in the road. `data.js › KERBS` now sit 0.3 m inside each kerb (5.9 m
+from the centre line); on Broadway / Broke St / Dead Battery Pl our walkers keep to the building side (`crowd.walkAt`).
+Told ci/wallst: its knish cart's lunch line runs ACROSS the pavement (1.6 + k·0.8 m from the cart) — along the kerb
+would leave the walk free.
+
+**SWITCHED ON** (~10:00 UTC, the coordinator's conditional "on": ci/wallst's landing 3 3416e59 on main + its sentence) — the note `manhattan-gelt-street`. Was: the coordinator's "on" → flip `data.js › SWITCH.on`, the ONE note "Manhattan + Gelt Street" (with ci/wallst's
+sentence, received 09:20: "Pay the toll, take the Dead Battery Tunnel and walk Gelt Street: ring-the-bell trading, a knish from a cart, and a goat statue that just eats your portfolio."; held text below), core + platform + the six manhattan tests + the friends' highway tests, land.
+
+## Hand-over (ci/tunnel, 2026-12-21 ~07:10 UTC — context budget reached)
+
+**State on main:** everything through landing 5 + the coordinator's switch-on fixes, **SWITCH OFF** (`data.js › SWITCH.on
+= false`; `?manhattan=1` forces it). The "big" What's New note is held back. The coordinator wants ONE note "Manhattan
++ Gelt Street" at switch-on, with one sentence from ci/wallst; the held text was: "Past Midwood, take the Dead Battery
+Tunnel. 8 coins at Marv's booth, and lower Manhattan is yours: Gelt Street, cabs, towers. Leave by the Hollandaise toward
+Lakewood. It's not faster. It's Manhattan." (`where: "hw:manhattan"`).
+
+**Green:** `manhattan`, `manhattanground`, `manhattandrive` (incl. wheels on asphalt every second on the way out, the
+friends' zone), `manhattantoll` (incl. not a shortcut: legal 211 s ≥ highway 200 s), `manhattanpics` (car drawn + on
+screen + not hidden behind anything, tube floors 0 % green, wheels on asphalt in the lap shots); core + platform at
+the landing-5 head. Pictures: `3d/docs/qa/manhattan-look-*-{side,upright}.png`.
+
+**The coordinator's last list (2026-12-21 06:45) — status:**
+1. upright booth shot (camera inside the canopy) — FIXED: the canopy is 2.4 m higher; the picture test raycasts from the
+   lens to her car.
+2. merge on the grass — FIXED: the slip is 120 m long (≤ ~29°), 5.5 m half-width, a 60 m taper lane along the shoulder
+   before it (kept narrow: Lakewood's ½-mile board stands at d 10.6 just past mouth B); the drive test samples the
+   ground under her every second.
+3. **the double yellow "zigzags" before the booths in `manhattan-look-plaza-upright.png` — STILL OPEN.** What's known:
+   the yellow ribbons are continuous `band()`s at u −94 … 24 (the slip, following `slipD`) and u 89 … 335 (approach →
+   tube) — measured, nothing between 24 and 89. The mouths now use their own SMOOTH frame (`mouth.js › smoothAt /
+   smoothPoint`: heading over a ±8 m chord, because the highway's heading samples wobble) — drawing, `paved`, walls
+   and the swap all use it. Yet the upright plaza picture (car at u 28, lane 0) still shows a jagged yellow pair and a
+   stepped right road edge between the car and the booths. Next step: a top-down render of the plaza at a usable
+   size (a tiny canvas came back from `renderer.domElement.toDataURL` — set the renderer size first, or screenshot
+   with the game camera parked: `ctx.cam` has no free-cam hook) to see which mesh draws it; suspect the approach
+   band's one-sided plaza widening (`w` ramps over 12 m, sampled every 3 m) and the slip band's last metres (u 20 … 24
+   at d 50 vs slipD) overlapping at different heights (0.035 vs 0.045).
+4. Marv visible from her seat — FIXED: a code-built collector (bigger, leaning out of the window with an arm, lit a
+   little) in each booth; the people rig didn't draw in the booths (spawnPerson's model didn't render there).
+
+**Then:** the look pass with ci/wallst (session_01U7J5HfqDaioKm2Z3UEgnJ2), the coordinator's "on", flip SWITCH + the one
+note + core/platform → main.
+
+**Open after switch-on (unchanged):** a cab rank (the on-foot way out), NO PEDESTRIANS boards + a line at each portal on
+foot, the tube's own sound, traffic in the lap stubs, LOW-tier tower floors, Times Square later.
+
+**Pitfalls learned:** never set `ctx.G.invT` in a picture test (the car blinks out of frames); `t.until` evaluates in
+the page's global scope (use `__lulu3d.ctx`); a town `water` region stops the car at its edge (the tubes' water must
+cover their whole length); runlocal reads the working tree live (don't edit while it runs).

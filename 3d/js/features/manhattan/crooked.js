@@ -20,7 +20,7 @@ import { sayAt } from "../world/places.js";
 
 const P = MOUTH.plaza, RD = MOUTH.road.d;
 export const CR = store("manhattan", { v: 1, marks: 0, pass: "", passUses: 0, notices: 0, talks: 0, talked: 0 });
-export const CROOK = { npc: null, nextNpc: 0, rnd: Math.random, force: { caught: null, talk: null, report: null } };
+export const CROOK = { npc: null, nextNpc: 0, rnd: Math.random, force: { caught: null, talk: null, report: null, known: null } };
 const roll = (p, f) => (f != null ? !!f : CROOK.rnd() < p);
 const pick = a => a[Math.floor(CROOK.rnd() * a.length)];
 const LN = {
@@ -124,7 +124,7 @@ on("honk", () => {
     try { if (ctx.banter && ctx.banter.say) ctx.banter.say(pick(LN.talk)); } catch (e) { /* none */ }
     setTimeout(() => {
         // (the booth knows her car: the more marks, the less a story works — never a hard "no")
-        if (roll(Math.min(0.9, 0.3 * CR.marks), CROOK.force.talk == null && CR.marks >= 2 ? true : null)) { sayAt(pick(LN.talkKnown), head, { who }); return; }
+        if (roll(Math.min(0.9, 0.3 * CR.marks), CROOK.force.known)) { sayAt(pick(LN.talkKnown), head, { who }); return; }
         if (roll(0.35, CROOK.force.talk)) { CR.talked++; a.want = 1; a.by = "talk"; a.closeAt = performance.now() + 30000; sayAt(pick(LN.talkYes), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk" }); }
         else { CR.marks++; sayAt(pick(LN.talkNo), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk-no" }); }
         saveSoon();

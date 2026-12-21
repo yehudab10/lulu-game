@@ -37,6 +37,7 @@ region("bank", 0, 448, 1024, 96, (g, w, h) => { g.fillStyle = "#2e3b2f"; g.fillR
 region("goat", 0, 544, 512, 192, (g, w, h) => { g.fillStyle = "#3e2f1c"; g.fillRect(0, 0, w, h); g.fillStyle = "#e6c766"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${h * 0.2}px Georgia, serif`; g.fillText("THE STUBBORN GOAT", w / 2, h * 0.24); g.font = `500 ${h * 0.11}px Georgia, serif`; g.fillText("It doesn't go up. It doesn't go down.", w / 2, h * 0.55); g.fillText("It just stands there and eats your portfolio.", w / 2, h * 0.75); });
 for (const [i, [id, txt, bg]] of [["knish", "KNISHES", "#c62828"], ["coffee", "COFFEE · PRETZELS", "#4e342e"], ["shine", "SHOE SHINE", "#37474f"], ["news", "THE SHMOOZE", "#1a237e"]].entries())
     region("cart_" + id, 512, 544 + i * 64, 512, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.5}px Fredoka, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2); });
+region("boiler", 0, 848, 512, 64, (g, w, h) => { g.fillStyle = "#1a237e"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.42}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SHTICK & SONS · 2ND FL.", w / 2, h / 2); });
 region("ticker", 0, 800, 1024, 48, (g, w, h) => { g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.62}px "Courier New", monospace`; g.textBaseline = "middle"; let x = 8; for (const r of board().rows) { const s = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(s, x, h / 2); x += g.measureText(s).width; if (x > w) break; } });
 function atlas() {
     if (ATL.tex) return ATL.tex;
@@ -86,7 +87,7 @@ function exchange(G, GL, T, P, cols) {
     fbox(G, F, -hw, hw, 0, H, -D, -6, B);                                     // the mass, set back behind the portico
     fbox(G, F, -hw, hw, H, H + 1.2, -D, -6, "#d9cfb8");                        // the cornice
     fbox(G, F, -hw * 0.8, hw * 0.8, 0, 1.6, -6, 0, "#d9cfb8");                // the podium
-    for (let k = 0; k < 3; k++) fbox(G, F, -hw * 0.6, hw * 0.6, 0, 0.5 * (k + 1), 0 + k * 0.6 - 1.8 + 1.8, 0.6 + k * 0.6 - 1.8 + 1.8 + 0.01, "#cfc4ab"); // the steps (out to the kerb side)
+    for (let k = 0; k < 3; k++) fbox(G, F, -hw * 0.6, hw * 0.6, 0, 1.2 - 0.4 * k, k * 0.5, (k + 1) * 0.5, "#cfc4ab");          // the steps, down to the sidewalk
     const nc = 6, span = hw * 1.3;
     for (let i = 0; i < nc; i++) { const a = -span / 2 + i * span / (nc - 1), c = F.at(a, -3); G.prim("cyl12", c.x, 1.6, c.z, 0, 0.9, 15, 0.9, "#f1ebdd"); G.prim("cyl12", c.x, 1.6, c.z, 0, 1.15, 0.6, 1.15, "#d9cfb8"); G.prim("cyl12", c.x, 16.0, c.z, 0, 1.15, 0.6, 1.15, "#d9cfb8"); }
     fbox(G, F, -hw * 0.8, hw * 0.8, 16.6, 19.6, -6, 0.2, B);                   // the entablature
@@ -114,6 +115,8 @@ function brokerage(G, GL, T, P, cols) {
     fsign(T, F, "broker", -hw + 2, hw - 2, 4.8, 6.6, 0.12);
     fsign(T, F, "ticker", -hw + 2, hw - 2, 3.0, 3.4, 0.1);                     // the ticker in the window
     fwindows(GL, F, -hw + 1, hw - 1, 7, H - 0.5, 0.05, 2, 6);
+    // the side door up to the second floor (Shtick & Sons Securities — the boiler room) + its little sign
+    fbox(G, F, hw - 3.6, hw - 2.4, 0, 2.8, -0.15, 0.08, "#1a237e"); fsign(T, F, "boiler", hw - 4.2, hw - 1.8, 2.95, 3.5, 0.12);
     ringCols(cols, P, 1.5);
 }
 function fundTower(G, GL, T, P, cols) {
@@ -196,7 +199,16 @@ export function buildStreet(root) {
         if (!P || (P.owner && P.owner !== "wallst") || !P.claim("wallst")) continue;
         B[id](G, GL, T, P, cols);
         const [fx, fz] = FACE[P.facing] || [0, -1];
-        if (P.door) doors.push({ id, room: LOT_ROOM[id], x: P.door.x + fx * 1.4, z: P.door.z + fz * 1.4, fx, fz, name: NAMES[LOT_ROOM[id]] });
+        if (P.door) { const out = id === "exchange" ? 2.4 : 1.4; doors.push({ id, room: LOT_ROOM[id], x: P.door.x + fx * out, z: P.door.z + fz * out, fx, fz, name: NAMES[LOT_ROOM[id]] }); }
+        if (id === "brokerage") { const F = frame(P), a = F.at(F.hw - 1 - 3.0, 1.4); doors.push({ id: "boiler", room: "boiler", x: a.x, z: a.z, fx, fz, name: "Shtick & Sons (2nd floor)" }); }
+        // (roadmap 77 B) the Gevaldik Grill on the bank tower's ground floor (a red door + an awning), the Stubborn Goat bar
+        // beside the Fairness Commission (a green door) — side doors near each lot's left end, the rooms in grill.js
+        if (id === "bank" || id === "regulator") {
+            const F = frame(P), a0 = -F.hw + 4.5, room = id === "bank" ? "grill" : "goat", c = id === "bank" ? "#7f1d1d" : "#1b5e20";
+            fbox(G, F, a0, a0 + 1.3, 0, 2.7, -0.15, 0.08, c); fbox(G, F, a0 - 0.5, a0 + 1.8, 2.8, 2.95, 0, 1.3, id === "bank" ? "#5d1f1a" : "#2e3b2f");
+            fbox(G, F, a0 + 0.2, a0 + 1.1, 2.95, 3.35, 0.05, 0.12, "#c9a227");
+            const a = F.at(a0 + 0.65, 1.4); doors.push({ id: room, room, x: a.x, z: a.z, fx, fz, name: room === "grill" ? "The Gevaldik Grill" : "The Stubborn Goat (bar)" });
+        }
     }
     let goatAt = null;
     if (byId.plaza && (!byId.plaza.owner || byId.plaza.owner === "wallst") && byId.plaza.claim("wallst")) goatAt = goat(G, T, byId.plaza, cols);
@@ -236,7 +248,7 @@ export function walkerAt(w, t, b) {
     // the morning: everyone heads INTO the money (west → east); after the close: back out to the tunnel; else both ways
     const dir = b.phase === "pre" ? 1 : b.phase === "after" ? -1 : (w.i % 2 ? 1 : -1);
     let u = ((w.off * len + t * w.speed) % len) / len; if (dir < 0) u = 1 - u;
-    const side = ((w.i % 3) - 1) * 0.9;
+    const side = (h01("sd", w.i) - 0.5) * 3.0;      // (spread across the sidewalk's width: never one long single file)
     return { x: L.a[0] + dx * u - (dz / len) * side, z: L.a[1] + dz * u + (dx / len) * side, ry: Math.atan2(dx * dir, dz * dir), walk: 1 };
 }
 export const STREET = { WALK, walkers, ATL };

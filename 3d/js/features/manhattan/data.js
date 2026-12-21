@@ -2,13 +2,13 @@
 // (ci/tunnel, roadmap 74 A; the plan: 3d/docs/next/ci-manhattan.md). Parody names only — no real company, exchange, index,
 // logo, sign or person.
 //
-// THE SWITCH: OFF again (2026-12-21, the coordinator: the tube / plaza / Gelt St pictures must pass first). `?manhattan=1` forces it. `?manhattan=1` turns it on for a page,
+// THE SWITCH: ON (2026-12-21, the coordinator's "on" after the plaza + Gelt St look pass). `?manhattan=0` turns it off for a page. `?manhattan=1` turns it on for a page,
 // `?manhattan=0` off; a test page (?test) follows `&enable=…manhattan…`. The contract (ctx.manhattan.plots() / kerbs() …)
 // answers while it's OFF, so ci/wallst, ci/stocks and ci/finance can build against it.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]manhattan=([^&]*)/) || [])[1];
 /** `on`: the web. `app`: the iPhone-app brake (false = Manhattan doesn't exist inside the iPhone app). */
-export const SWITCH = { on: false, app: true };
+export const SWITCH = { on: true, app: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bmanhattan\b/.test(Q);
@@ -33,11 +33,11 @@ export const MOUTHS = {
  *  The slip road leaves the right shoulder and swings out to the approach road at d = ROAD.d; the toll plaza stands across
  *  the approach; the portal opens into a berm, the tube runs on alongside the highway (the swap is `swapT` m inside). */
 export const MOUTH = {
-    slip: { u0: -60, u1: 20, d0: 9, half: 4.5 },
+    slip: { u0: -100, u1: 20, d0: 9, half: 5.5 },      // (120 m: at most ~29° off the highway's line — a car follows it without cutting the corner)
     road: { u0: 20, u1: 140, d: 50, half: 4.5 },
     plaza: { u0: 30, u1: 85, wide: 11.5, canopy: [46, 66], booths: 58, arms: 61, lanes: [1.75, 5.25, 8.75], islands: [3.5, 7, 10.5] },
     tube: { u0: 140, len: 205, swapT: 40 },
-    reserve: { u0: -70, u1: 350, dMin: 7.5, dMax: 80 },
+    reserve: { u0: -165, u1: 350, dMin: 7.5, dMax: 80 },
     // the highway's boards (lap metres, each lap): [s, d, kind]
     boards: { a: [[4200, 10.6, "half"], [4560, 10.4, "next"], [5240, -10.6, "other"]], b: [[11400, -10.6, "other"]] },
 };
@@ -75,15 +75,16 @@ export const LOTS = [
     { id: "plaza", kind: "plaza", name: "Kugel Green", street: "Broadway", x0: -100, x1: -60, z0: -298, z1: -272, door: { x: -80, z: -285 }, facing: "n" },
     { id: "timessq", kind: "reserved", name: "Future Home of Times Square-ish", street: "Broadway", x0: -190, x1: 30, z0: 222, z1: 420, door: null, facing: "s", reserved: true },
 ];
-/** Kerb spots for carts: the kerb + the sidewalk behind it; facing = toward the sidewalk. */
+/** Kerb spots for carts: ON the kerb (0.3 m inside it: every street here has its kerb 5.6 m from its centre line), so a
+ *  cart (its body stands 0.8 m sidewalk-side of the spot) leaves the walk free; facing = toward the sidewalk. */
 export const KERBS = [
-    { id: "gelt1", x: -40, z: -108, facing: "s", street: "Gelt St" },
-    { id: "gelt2", x: 30, z: -92, facing: "n", street: "Gelt St" },
-    { id: "gelt3", x: 100, z: -108, facing: "s", street: "Gelt St" },
-    { id: "broke1", x: 52, z: -60, facing: "w", street: "Broke St" },
-    { id: "broke2", x: 68, z: -180, facing: "e", street: "Broke St" },
-    { id: "bway1", x: -72, z: -20, facing: "e", street: "Broadway" },
-    { id: "plaza1", x: -60, z: -262, facing: "s", street: "Dead Battery Pl" },
+    { id: "gelt1", x: -40, z: -105.9, facing: "s", street: "Gelt St" },
+    { id: "gelt2", x: 30, z: -94.1, facing: "n", street: "Gelt St" },
+    { id: "gelt3", x: 100, z: -105.9, facing: "s", street: "Gelt St" },
+    { id: "broke1", x: 54.1, z: -60, facing: "w", street: "Broke St" },
+    { id: "broke2", x: 65.9, z: -180, facing: "e", street: "Broke St" },
+    { id: "bway1", x: -74.1, z: -20, facing: "e", street: "Broadway" },
+    { id: "plaza1", x: -60, z: -265.9, facing: "s", street: "Dead Battery Pl" },
 ];
 
 /** Lines (the game's voice). */

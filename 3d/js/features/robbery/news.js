@@ -37,10 +37,10 @@ on("boot", () => {
     // 📰 the blotter (react's world rows; guarded — react / connect may be off)
     try {
         if (SWITCH.blotter !== false && ctx.react && ctx.react.addWorld) {
-            ctx.react.addWorld({ id: "robBlotter", who: "pizza", where: "shopsPizza", person: ["server"], cap: { days: 1 }, adult: true,
+            ctx.react.addWorld({ id: "robBlotter", who: "pizza", where: "shopsPizza", person: ["server"], cap: { days: 1 },
                 when: () => live() && !!news(), line: () => { const j = news(); return j ? fill(BLOTTER.say, { head: head(j) }) : ""; },
                 knows: "the Shmooze's blotter — her job in the paper" });
-            ctx.react.addWorld({ id: "robBlotterDesk", who: "desk", where: "police", person: ["deskcop"], cap: { days: 1 }, adult: true,
+            ctx.react.addWorld({ id: "robBlotterDesk", who: "desk", where: "police", person: ["deskcop"], cap: { days: 1 },
                 when: () => live() && status() >= 3 && !!news(), line: () => pick(BLOTTER.desk), knows: "the blotter's full of 'a girl in pink'" });
         }
     } catch (e) { console.warn("[robbery] blotter", e); }
