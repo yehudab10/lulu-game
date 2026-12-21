@@ -10,7 +10,7 @@
 import { ctx, on, emit } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
-import { POCKET, LINES } from "./data.js";
+import { POCKET, LINES, CON, MUG, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, log } from "./index.js";
 
@@ -51,11 +51,22 @@ export const pocketSpot = {
         return { x: m.x + dx / l * 0.35, z: m.z + dz / l * 0.35 };
     },
     label() { return mark ? LINES.pocket.btn : null; },
-    act() { const m = mark; if (m) lift(m).catch(e => console.error("[robbery] pocket", e)); },
+    act() {
+        const m = mark;
+        if (!m) return;
+        // (rule 13: the ✋ asks — lift the wallet, or 👛 the dropped-wallet bit; the lift is the first, as before)
+        if (SWITCH.con === false) { lift(m).catch(e => console.error("[robbery] pocket", e)); return; }
+        chooseOnStreet(m, CON.menu, "🤏 " + (m.type === "woman" || m.type === "shopper" ? "Her" : "Him")).then(i => {
+            if (i === 0) return lift(m);
+            if (i === 1) return con(m);
+            if (i === 2) return mug(m);
+            return "";
+        }).catch(e => console.error("[robbery] pocket", e));
+    },
 };
 const SPOT_ON = () => live() && free() && !RB.job && !!ctx.town && !!ctx.town.active;
 
-on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(pocketSpot); });
+on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(pocketSpot); if (ctx.rob && ctx.rob.debug) ctx.rob.debug.fair = fair; });
 
 const herSay = (t, dur = 2) => { try { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, t, dur); } catch (e) { /* */ } };
 const wait = s => new Promise(res => setTimeout(res, s * 1000 / Math.max(0.05, (ctx.timeScale || 1))));
@@ -130,13 +141,93 @@ export async function lift(m) {
     } finally { RB.job = null; }
 }
 
+/** 👛 THE DROPPED-WALLET BIT: she "finds" a wallet at their feet and asks a finder's fee — or they see through it. */
+export async function con(m) {
+    if (!SPOT_ON() || RB.job) return "";
+    if (kidNear(m.x, m.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: "con" }); return "kid"; }
+    RB.job = { place: "street", way: "con", t: Date.now() };
+    try {
+        VISIT.knows.add(m.id);
+        const type = m.type, key = `con@${townId() || "town"}`;
+        const p = riskNow(CON.risk[type] || 0.26, null, 0);
+        const wrong = rollWrong(p);
+        const me = ctx.foot.pos;
+        m.face(me.x, me.z, 3.5);
+        if (m.hush) m.hush(8);
+        if (m.stop) m.stop(4);
+        try { if (ctx.talkcam && ctx.talkcam.beat) ctx.talkcam.beat({ spot: true, get x() { return m.x; }, get z() { return m.z; }, hh: 1.62, face: (x, z) => m.face(x, z, 1) }, 3.4); } catch (e) { /* no talkcam */ }
+        if (ctx.foot.pose) ctx.foot.pose(12, { secs: 0.8 });
+        herSay(pick(CON.her), 2.6);
+        const take = R.conTake(type);
+        log("conTry", { type, p: Math.round(p * 100) / 100, wrong, take });
+        await wait(2.2);
+        if (!wrong) {
+            m.say(pick(CON.ok), 2.6, "nice", true);
+            const got = record({ place: key, way: "con", take, seen: false, charge: CON.charge });
+            H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+            return "paid";
+        }
+        m.say(pick(CON.seen), 2.8, "angry", true);
+        const how = RB.force.react || R.reactOf(type);
+        log("conSeen", { type, how });
+        // (a shout: a witness, her name gets known; they call a cop: the beat cop comes — FRAUD on the sheet)
+        record({ place: key, way: "con", take: 0, seen: true, charge: how === "cop" ? CON.charge : null, group: "street" });
+        if (how === "cop") { await wait(1.2); m.say(pick(LINES.pocket.cop), 2.6, "angry", true); copOutside([CON.charge]); return "cop"; }
+        return "seen";
+    } finally { RB.job = null; }
+}
+
+/** 🥖 THE BLUFF: "the wallet — or the rolling pin gets it!" (held up, never swung). Face to face: they always see her. */
+export async function mug(m) {
+    if (!SPOT_ON() || RB.job || SWITCH.mug === false) return "";
+    if (kidNear(m.x, m.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: "mug" }); return "kid"; }
+    RB.job = { place: "street", way: "mug", t: Date.now() };
+    try {
+        VISIT.knows.add(m.id);
+        const type = m.type, key = `mug@${townId() || "town"}`;
+        const p = riskNow(MUG.risk[type] || 0.45, null, 0);
+        const wrong = rollWrong(p);
+        const me = ctx.foot.pos;
+        m.face(me.x, me.z, 4);
+        if (m.hush) m.hush(8);
+        if (m.stop) m.stop(3);
+        try { if (ctx.talkcam && ctx.talkcam.beat) ctx.talkcam.beat({ spot: true, get x() { return m.x; }, get z() { return m.z; }, hh: 1.62, face: (x, z) => m.face(x, z, 1) }, 3.6); } catch (e) { /* no talkcam */ }
+        if (ctx.foot.pose) ctx.foot.pose(12, { secs: 1.2 });
+        herSay(pick(MUG.her), 2.8);
+        rumble(0.3, 0.4, 140, true);
+        log("mugTry", { type, p: Math.round(p * 100) / 100, wrong });
+        await wait(2.4);
+        if (!wrong) {
+            const take = Math.round(R.pocketTake(type) * MUG.mult);
+            m.say(pick(MUG.ok), 2.6, "angry", true);
+            // (handed over — then they call it in, often: the cop on the beat a beat later)
+            const report = RB.force.report != null ? !!RB.force.report : Math.random() < MUG.report;
+            const got = record({ place: key, way: "mug", take, seen: true, charge: report ? MUG.charge : null, group: "street" });
+            H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });
+            if (report) { await wait(1.4); m.say(pick(LINES.pocket.cop), 2.6, "angry", true); m.flee(me.x, me.z, 4, 2); copOutside([MUG.charge]); return "handed-cop"; }
+            m.flee(me.x, me.z, 3.6, 2);
+            return "handed";
+        }
+        const how = RB.force.mugNo || R.mugNo(type);
+        log("mugNo", { type, how });
+        record({ place: key, way: "mug", take: 0, seen: true, group: "street" });
+        if (how === "laugh") { m.say(pick(MUG.laugh), 2.8, "nice", true); return "laugh"; }
+        if (how === "run") { m.say(pick(MUG.run), 2, "angry", true); m.flee(me.x, me.z, 4.6, 2.4); return "run"; }
+        m.say(pick(MUG.bonk), 2.4, "angry", true);
+        rumble(0.8, 0.8, 280, true);
+        try { if (ctx.foot.stars && ctx.foot.obj) ctx.foot.stars(ctx.foot.obj); } catch (e) { /* */ }
+        return "bonk";
+    } finally { RB.job = null; }
+}
+
 /** Two choices on the street (the dialog the street already uses: core/dialog's choose — the person framed). */
-async function chooseOnStreet(m, options) {
-    if (RB.force.choice != null) return RB.force.choice;
+async function chooseOnStreet(m, options, title = null) {
+    if (title && RB.force.menu != null) return RB.force.menu;
+    if (!title && RB.force.choice != null) return RB.force.choice;
     try {
         const D = await import("../../core/dialog.js");
-        return await D.choose("😟 " + (m.type === "woman" || m.type === "shopper" ? "Her wallet" : "His wallet"), "", options);
+        return await D.choose(title || ("😟 " + (m.type === "woman" || m.type === "shopper" ? "Her wallet" : "His wallet")), "", options);
     } catch (e) { return 1; }
 }
 
-export const pocketDebug = { VISIT, lift, behind, nearHoly, mark: () => mark };
+export const pocketDebug = { VISIT, lift, con, mug, behind, nearHoly, mark: () => mark };

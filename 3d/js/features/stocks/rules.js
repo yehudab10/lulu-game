@@ -37,6 +37,10 @@ export function tapeLog(row, n) {
     const sm = sig(TAPE.mvol) * row.beta, si = sig(row.vol);
     return sm * walk("mkt", n) + si * walk("own:" + row.t, n) - 0.5 * (sm * sm + si * si) * n;
 }
+/** Shows (a keynote's bow) that have happened by T since the tape's start. */
+export const showsBy = (key, T) => Math.max(0, Math.floor((T - TAPE.EPOCH - key.at) / key.every) + 1);
+/** A listing's keynote jumps by T: a walk by show number (fair: −½σ² a show). */
+export function keyLog(row, T) { if (!row.key) return 0; const m = showsBy(row.key, T), s = row.key.sig; return s * walk("key:" + row.t, m) - 0.5 * s * s * m; }
 /** Her world's part at T from her event list [{ at, pct, fade }] (pct = a fraction; a fade in days, rises only). */
 export function eventLog(evs, T) {
     let x = 0;
@@ -50,7 +54,7 @@ export function eventLog(evs, T) {
 }
 const r2 = x => Math.round(x * 100) / 100;
 /** THE PRICE (coins, 2 decimals) of a row at T with her events. */
-export function priceAt(row, T, evs) { return Math.max(0.05, r2(row.p0 * Math.exp(tapeLog(row, stepOf(T)) + eventLog(evs, T)))); }
+export function priceAt(row, T, evs) { return Math.max(0.05, r2(row.p0 * Math.exp(tapeLog(row, stepOf(T)) + keyLog(row, T) + eventLog(evs, T)))); }
 /** The shared market's own index at T (no events: the same number for everyone). */
 export function indexAt(T, base = 1000) { const sm = sig(TAPE.mvol), n = stepOf(T); return r2(base * Math.exp(sm * walk("mkt", n) - 0.5 * sm * sm * n)); }
 

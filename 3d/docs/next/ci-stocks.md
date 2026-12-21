@@ -141,3 +141,23 @@ can buy its shares with practice-free coins; the price is the same for everyone.
 ## 8. Log
 
 - 2026-12-21 — plan + API contract published; stub `ctx.stocks` behind `SWITCH.on = false`.
+- 2026-12-21 — **stage 1 ON** (web + app): trading (practice + real behind `ctx.adult`), Mendy (`broker.js`: `desk(rt, who)` /
+  `phone()`), the 📱 pin (`phone.js`: two-press orders, a drawn line a ticker), the world's events (`hooks.js`: corp:caught
+  −6 %, corp:work ±1.5 % (her deed → a `know` mark), careers:contract +3 % ASFALT, rob:job at Midwood's pizza −2 % SLICES),
+  the bell (`stocks:open` / `stocks:close`). API additions: `account(practice)`, `accounts()`. Sim (`stocksrules`, a year
+  each): random −614, momentum −1,262, dip −477, hold −19, every public event −448, ahead of her own deeds −526 coins a
+  year on average; the insider (before a 6 % move only she knows) +153 — ci/finance's risk prices against that.
+  Not yet: a Shmooze scoop / secrets / the season as events (needs a small emit on their side; Kumquat's keynote LANDED in the shared tape: a fair ±0.6 % jump at every show's bow, rules.js › keyLog),
+  the broker at ci/wallst's desk (their ✋ calls `broker.desk`), stage 2.
+- 2026-12-21 — **stage 2 server code written + tested, OFF** (golden rule 3 › STANDING APPROVAL; not deployed):
+  `server/stocks.mjs` (`/stocks/config` · `board` (cached a minute) · `mine` · POST `list` (her OWN shop only, opt-in, one an
+  account, a 6-letter ticker through the username filter, never one of the game's 9) · `delist` · `order` (asks first, the
+  phone pays / is paid by stage 1's fees; the owner can't trade her own listing; ≤ 400 at cost a listing) · `report` (3
+  accounts → delisted)); two tables (listings: ticker + owner's player id + kind + ref; holdings: player id + numbers);
+  the price = the same fair tape × the shop's standing (thumbs, seized) — the owner earns NOTHING from it, no coin moves
+  between players; account deleted → both gone. Wired into `mp-worker.js` (route + `onDelete`) behind `WORLD.stocks: 0`.
+  `node server/test-stocks.mjs`: 21 checks green. **For the coordinator's deploy:** it adds `/stocks/*` + tables
+  `stock_list` / `stock_hold` to the global Board object, all refused while `WORLD.stocks` is 0. **The owner's word is
+  needed** before turning it on (players' businesses on a shared board) and for anything that would pay an owner. Farms
+  are not listable yet (no farm id the relay can check owner of). The client side (a "go public" row at her shop, the
+  board's player rows) is not built — it waits for the owner's yes.

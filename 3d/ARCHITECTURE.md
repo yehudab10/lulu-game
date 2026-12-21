@@ -6300,9 +6300,39 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **The coin rule** (golden rule 5 › Corruption may pay): `rules.js › simulate` runs thousands of careers; test
   `robberyrules` proves one careful job may pay a little, a farm (every 2 or 10 minutes) and the same tills every day lose,
   and no job's clean take beats an honest hour (150).
-- **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
-  at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
-  crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+- **L2** — 🥖 the bakery is a `TILL` row (same room as pizza; `TILL[place].lines` overrides a keeper line). 🌙 After hours
+  (`breakin.js`): `ctx.storefronts.breakIn.onEnter(rt, info)` puts the register (`till.js › buildRegister(rt, at)`) on the
+  dark counter + ✋ `robDrawer` (quiet: `BREAKIN.quiet` + status may trip `breakIn.alarm("drawer")`; 🔨 the cash box always
+  does); the drawer is `rules.js › drawerOf(shop@town, day)`, once a shop a day; the door, the alarm and the cop stay
+  storefronts'. 🚓 Caught as a scene (`caught.js`): foot's `ctx.foot.onCaught(fn(charges, chase) → promise)` (added for
+  this, in foot/index.js › `caught()`: the cop holds still while it plays; `{ to: "run", secs }` shakes him off (`chase.holdT`)
+  · `{ to: "free", line }` → `lostCop` · `{ to: "arrest", charges }` → law's arrest) — only for her jobs' charges (`mine`);
+  bribe = `ctx.underworld.bustOffer()` (null → an honest cop: BRIBING on the sheet), talk = the hot purse seized, quietly =
+  the arrest; `rob:caught { pick, charges }`. 💼 The fat envelope (`envelope.js`): a `spawnPerson("npcMan")` out of the
+  town's `bank` spot, once a played day (`S.envelopeDay`, the storefronts clock, 13:30–15:30, not Sundays), walking
+  `ENVELOPE.path` m; a `first` foot spot only from behind; the teller roll is a warrant; the bank remembers her like a till's
+  shop (`bank@town` in `S.places`). 👛 The dropped-wallet bit (`pocket.js › con(m)`): the ✋ behind a passer-by now asks
+  (lift · the wallet bit · not now). The sim (`simulate({ way: con | breakin | envelope, caught: quiet | talk | run, door,
+  till })`) covers them all; the envelope's place is the world's clock (once a day at most).
+- **L3** — 🥖 the bluff (`pocket.js › mug(m)`, the street menu's third row; `MUG`): face to face, always seen; handed over →
+  maybe called in (`MUG.report` → `copOutside`), or `rules.js › mugNo` = laugh · run · bonk her. 🧤 A parked car's glovebox
+  (`street.js`): town's `PK.live` (features/town/parked.js — cars lifted out of the merge as she walks up; they live in the
+  TOWN's frame: `plan.js › toWorld / wH`); the ✋ at the car's back end (the HOTWIRE stays foot's at the door), once a car a
+  visit; the alarm is town's `sfx.alarm`. 📦 Parcels (`street.js`): `rules.js › parcelOf(doorId, day)` (`PORCH.share` of the
+  lived-in doors, `ctx.homes.doors()`), never where `ctx.homes.household(id).cast` has a child, drawn as a box within
+  `PORCH.near`; the doorbell camera = a warrant (no chase). 🔓 `homes:forced` → `record({ quiet: true })` (her record +
+  `rob:job` only — no heat / react / warrant of ours; `rob:job.noticed` stays true so careers doesn't count it twice; a job's
+  alarm is `rob:job.alarm`).
+- **L4** — 🐟 the family (`family.js`, only through `ctx.careers.family`): index.js got three small seams — `PRE` (fns(o)
+  before `record` writes a job: the Capo's plan multiplies / cuts the take; a freelancer's job on `turf()` sets
+  `o.noticed = true` — careers won't count it twice — and queues the collector), `ESCAPE` (fns(charges) → true = no cop on
+  the beat: the Capo's driver within 30 s of the plan's job, or partners' `cover("robbery")`) and `PIN` (rows in the 📱 pin,
+  a `<button data-rb>` each: the Capo's `offer()` → `took(kind)` → `S.fam.plan`, Aunt Frumie's `fence()`); `RISK_MOD.crew`
+  lowers `riskNow`. The collector = a `spawnPerson` in a tracksuit, ONE dialog (pay · pay + `fence()` the rest · refuse →
+  `noticed()`); `FAM.refuseMax` refusals → the nephews empty the hot purse. Everything comes out of `S.hot`, never the
+  wallet. 👀 The lookout: `ctx.partners.lookout()` (partners' own accessor) → `RISK.lookout` in `riskOf`.
+- **Not yet** (L5, the plan): the makolet / gas kiosk (street tills), the armoured truck / ATM / casino cage, the bank again,
+  Nebech Mutual's claims, the Shmooze's blotter, the NPC cases. The arcade's office is left out (a children's place).
 
 ## The stock market (`features/stocks/`, roadmap 74 C + 68, `ci/stocks`)
 
@@ -6313,3 +6343,9 @@ construction (22 hashes, nothing stored); `priceAt(row, T, events)` = p0 × exp(
 ±CAP.total); `clampMove`, `buyCost` / `sellGot` (spread + commission, rounded for the house), `hoursAt`. `index.js`: the save
 `lulu3dSave.stocks` (her events by ticker, `know` marks, her tape, holdings real + practice, today's counters), `move()` as
 the ONE channel other features change a price through (never set). Readers answer with real shapes while OFF.
+`buy` / `sell` (`opts.practice`, `opts.dry` = the first press) check in order: off · dina · ticker · account · adult ·
+closed · size · the day's trades; then the limits (per ticker, total, the day's buys) and the coins; the real wallet moves
+through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). `broker.js` = Mendy's conversation on ANY
+`rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
+row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
+`stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).
