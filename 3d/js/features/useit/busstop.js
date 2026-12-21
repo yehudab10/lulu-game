@@ -108,7 +108,7 @@ function busNow() {
     if (!bl) return null;
     const c = TT.cars.get(bl.car.key);
     if (!c) return null;
-    loopAt(bl.L, bl.car.phase, bl.car.v, clockS(), _la);
+    loopAt(bl.L, bl.car.phase, bl.car.v, clockS() - (c.data.lag || 0) / 1000, _la);      // (held back behind somebody: its own clock)
     return { bl, c, stop: _la.stop, wait: _la.wait };
 }
 /** Its front door, kerb side (the driver's right), world. */

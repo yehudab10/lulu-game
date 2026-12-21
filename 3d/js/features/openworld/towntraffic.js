@@ -7,6 +7,11 @@
 // function of (party seed, block, party clock), like the highway's party traffic. It's
 // Lakewood: nobody stops at the 4-way stops anyway. Cars are immune (a bump bounces
 // Lulu, never the car — one screen must never knock a minivan off its loop).
+// HOLDING BACK (ci/traffichit, the same rule as the shared highway's): a player in its way — her car, her figure, another
+// player drawn on this screen — and the car brakes and waits behind her on THIS screen, then catches the clock up a little
+// faster than it lost it. Its place is still a pure function of the clock, just of its OWN clock: `data.lag` ms behind
+// (`data.at` = that clock, so live pose = townCarsAt(at)). Everything goes by the real time between two looks, never by the
+// frame's capped step, so a slow phone's cars stop for her too. See lagClock().
 // CLAIMS (features/party's carjack plumbing): a minivan Lulu steps out in front of / flags down / rams
 // leaves its loop for everyone — it brakes along the loop to a stop L m on and eases toward the kerb, a pure
 // function of (the claim, the clock) like everything else here — and is hers to jack; once she drives off
@@ -175,7 +180,7 @@ const smooth = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t);
 /** A loop car's pose at party time T (ms): on its loop, or — claimed — braking to a stop and easing to the kerb. */
 function poseAt(L, phase, v, key, Tms, out) {
     const cl = TT.claims.get(key);
-    if (!cl) { loopAt(L, phase, v, Tms / 1000, _la); loopPoint(L, _la.u, out); out.speed = _la.wait > 0 ? 0 : v; out.wait = _la.wait; return out; }
+    if (!cl || Tms < cl.T0) { loopAt(L, phase, v, Tms / 1000, _la); loopPoint(L, _la.u, out); out.speed = _la.wait > 0 ? 0 : v; out.wait = _la.wait; return out; }
     const Ls = Math.max(3, cl.L), Ts = 2 * Ls / v, tau = Math.max(0, (Tms - cl.T0) / 1000), tt = Math.min(tau, Ts);
     loopPoint(L, loopAt(L, phase, v, cl.T0 / 1000, _la).u + v * tt - v * v * tt * tt / (4 * Ls), out);
     const off = cl.dS * smooth(tau / Ts);                 // toward the kerb (the block is on the driver's right)
@@ -214,10 +219,70 @@ function ai(dt, c) {
         }
         TT.lastRaw = raw;
     }
-    const T = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
+    const now = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
+    const T = TT.solo ? now : lagClock(c, now, D.v, L, (ms, o) => worldPose(poseAt(L, D.phase, D.v, D.key, ms, o)));
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
-    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed;
+    c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed * (TT.solo || D.rate == null ? 1 : D.rate);
     D.at = T;
+}
+// ── holding back behind a player (online / in a party) ──
+const HOLD = { see: 24, lat: 2.3, latFoot: 1.6, brake: 9, pick: 4, catchUp: 1.4, room: 1.6, snap: 220 };
+const BL = { f: -1, list: [], mv: [] };
+/** Every player drawn on this screen, once a frame: { x, z, vx, vz, foot }. */
+function playersHere() {
+    if (BL.f === ctx.frames) return BL.list;
+    BL.f = ctx.frames; BL.list.length = 0; BL.mv.length = 0;
+    const onFoot = ctx.foot && ctx.foot.active && ctx.foot.pos, car = ctx.car;
+    if (onFoot) BL.list.push({ x: onFoot.x, z: onFoot.z, vx: 0, vz: 0, foot: true });
+    else if (car) BL.list.push({ x: car.pos.x, z: car.pos.z, vx: car.vx || 0, vz: car.vz || 0, foot: false });
+    try {
+        if (ctx.party && ctx.party.active && ctx.party.friendMovers) ctx.party.friendMovers(BL.mv);
+        else if (ctx.mp && ctx.mp.drawnPeers) ctx.mp.drawnPeers(BL.mv);
+    } catch (e) { /* (no multiplayer) */ }
+    for (const p of BL.mv) BL.list.push({ x: p.x, z: p.z, vx: 0, vz: 0, foot: !!p.foot });
+    return BL.list;
+}
+const _h = {};
+/**
+ * Car c's own clock (ms) this frame: the shared clock `now` less its lag. pose(ms, out) = where it is at a time; v = its
+ * speed (m/s); track = its loop / corridor (the cars on it queue behind a held one).
+ */
+function lagClock(c, now, v, track, pose) {
+    const D = c.data, last = D.own;
+    if (last == null || !(now >= last)) { D.own = now; D.lag = 0; D.cur = v; D.rate = 1; return now; }     // (new, or the clock was set back)
+    const sec = Math.max(0, now - (D.seen != null ? D.seen : now)) / 1000;
+    D.seen = now;
+    const P = playersHere(), near = [];
+    for (const p of P) if (Math.abs(p.x - c.x) < 60 && Math.abs(p.z - c.z) < 60) near.push(p);
+    if (!near.length && !(D.lag > 0)) { D.own = now; D.cur = v; D.rate = 1; return now; }
+    // what's in its way, along its own path: the nearest of the players + a held car of the same track ahead of it
+    const nose = Math.max(...c.spec.circles) + c.spec.r;
+    let room = 1e9, lead = 0;
+    const cars = [];
+    for (const o of ctx.traffic.cars) if (o !== c && o.data && o.data.lag > 0 && (o.data.loop || o.data.corr) === track && Math.abs(o.x - c.x) < 40 && Math.abs(o.z - c.z) < 40) cars.push(o);
+    if (near.length || cars.length) for (let m = 1; m <= HOLD.see + nose && room === 1e9; m++) {
+        const q = pose(last + m / v * 1000, _h), fx = Math.sin(q.h), fz = Math.cos(q.h);
+        for (const p of near) {
+            const dx = p.x - q.x, dz = p.z - q.z;
+            if (Math.abs(dx * fx + dz * fz) > 0.8 || Math.abs(dz * fx - dx * fz) > (p.foot ? HOLD.latFoot : HOLD.lat)) continue;
+            room = m - nose - (p.foot ? 0.6 : 2.3) - HOLD.room; lead = Math.max(0, p.vx * fx + p.vz * fz); break;
+        }
+        if (room === 1e9) for (const o of cars) if (Math.hypot(o.x - q.x, o.z - q.z) < 1.2) { room = m - nose - 2.6 - HOLD.room; lead = o.speed || 0; break; }
+    }
+    // (as fast as it can still stop short of her; from a stop it picks up gently; behind the clock it hurries a little)
+    const cap = room < 1e9 ? Math.sqrt(lead * lead + 2 * HOLD.brake * Math.max(0, room)) : 1e9;
+    const top = D.lag > 0 ? v * HOLD.catchUp : v;
+    let cur = Math.min(top, cap, (D.cur != null ? D.cur : v) + HOLD.pick * sec);
+    if (room <= 0 && lead < 0.3) cur = 0;
+    let own = last + Math.min(cur / v * sec, room < 1e9 ? Math.max(0, room + lead * sec) / v : 1e9) * 1000;
+    if (own >= now - 1) { own = now; cur = Math.min(cur, v); if (room === 1e9) cur = v; }
+    // (left far behind with nobody near: back on the clock, out of everyone's sight)
+    else if (!near.length) {
+        const q = pose(now, _h);
+        if (P.every(p => Math.hypot(p.x - c.x, p.z - c.z) > HOLD.snap && Math.hypot(p.x - q.x, p.z - q.z) > HOLD.snap)) { own = now; cur = v; }
+    }
+    D.own = own; D.lag = now - own; D.cur = cur; D.rate = Math.min(1, cur / v);
+    return own;
 }
 /** Make this screen's car match claim `key` (mine: hers to jack — streets' carjack reads streetsHold). */
 function fitClaim(c, key, cl) {
@@ -388,9 +453,16 @@ function flowAi(dt, c) {
     const D = c.data, F = D.corr, k = D.fk;
     if (TT.flowSolo && dt > 0) {
         // (everywhere, not just near her car: she may be on foot a street away, watching a van wait at a crossing)
-        if (flowBlocked(F, k, flowClock(k))) k.hold += dt * 1000;
+        // (ALL the real time since its last look — not the frame's step, which is capped at 1/20 s: on a slow phone the
+        //  clock ran on faster than the hold and the van crept into her while it "waited". And a long frame never lets it
+        //  leap past what it looked at: ≤ 0.4 s of road at once)
+        const raw = TT.flowRaw ? TT.flowRaw() : Date.now(), was = k.raw != null && raw >= k.raw ? k.raw : raw, gone = raw - was;
+        k.raw = raw;
+        if (flowBlocked(F, k, was - k.hold)) k.hold += gone;
+        else if (gone > 400) k.hold += gone - 400;
     }
-    const ms = flowClock(k);
+    const now = flowClock(k);
+    const ms = TT.flowSolo ? now : lagClock(c, now, FV.line, F, (at, o) => flowPose(F, at / 1000 + k.phase, o));
     flowPose(F, ms / 1000 + k.phase, _fp);
     const moved = Math.hypot(_fp.x - c.x, _fp.z - c.z);
     c.speed = dt > 0 ? Math.min(FV.line, moved / dt) : FV.line;
@@ -409,8 +481,9 @@ function syncFlow(town, plan, seed, clockFn) {
     const spec = kindSpec("town_van"), mk = spec && (spec.model || "town_van");
     if (!spec || !models[mk]) { if (mk && !ASKED.has(mk)) { ASKED.add(mk); ensureModels([mk]).catch(() => ASKED.delete(mk)); } return; }
     for (const F of TT.flow) for (const k of F.cars) {
-        const on = flowOn(F, k, flowClock(k), TT.flowSolo);
         let c = TT.fcars.get(k.key);
+        // (one held back behind somebody ends its lap by its OWN clock: never out from under her eyes halfway up the street)
+        const on = flowOn(F, k, flowClock(k) - (c && c.data.lag || 0), TT.flowSolo);
         if (c && !tr.cars.includes(c)) { TT.fcars.delete(k.key); c = null; }
         if (!on) { if (c) { TT.fcars.delete(k.key); tr.remove(c); } continue; }
         if (c) continue;
@@ -419,7 +492,7 @@ function syncFlow(town, plan, seed, clockFn) {
             data: { key: k.key, flowCar: true, corr: F, fk: k, at: 0 },
             onRemove: car => { if (TT.fcars.get(car.data.key) === car) TT.fcars.delete(car.data.key); },
         });
-        k.data = c.data;
+        k.data = c.data; k.raw = null;
         c.free = true;
         if (!c.obj.userData.owLean) { c.obj.userData.owLean = true; c.obj.traverse(o => { if (o.isMesh) o.castShadow = /^(Paint)$/.test(o.material.name); }); }
         flowAi(0, c); tr.place(c, 0);
