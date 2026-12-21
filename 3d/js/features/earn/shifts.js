@@ -38,11 +38,12 @@ export function left(id = null) {
     return id ? Math.min(all, Math.max(0, SHIFT.perPlace - (L.by[id] | 0))) : all;
 }
 const DAYCAP = "daycap";
-/** What a shift at `id` pays now, as a share of the full band: the second at the same place is the back room (½), past
- *  SHIFT.perDay a day the slow hours (½ a shift more) — ci/limits. */
-export function mult(id) { const L = ledger(); return thin(L.by[id] | 0, SHIFT.perPlace) * thin(L.n, SHIFT.perDay); }
+/** What a shift at `id` pays now, as a share of the full band: the second at the same place is the back room, past
+ *  SHIFT.perDay a day the slow hours — whichever is thinner, each a gentle slope (earn's thin: 0.8, 0.64 … a floor), never
+ *  both at once (two slopes multiplied would be a cliff) — ci/limits, golden rule 14 › More never makes less. */
+export function mult(id) { const L = ledger(); return Math.min(thin(L.by[id] | 0, SHIFT.perPlace), thin(L.n, SHIFT.perDay)); }
 const band = m => [Math.round(SHIFT.pay[0] * m), Math.round(SHIFT.pay[1] * m)];
-const SLOW = ["I can use you in the back. It's half, though — the front's covered.", "Again? There's always something. It pays what slow hours pay."];
+const SLOW = ["I can use you in the back. It pays less, though — the front's covered.", "Again? There's always something. It pays what slow hours pay."];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SHIFT_FULL = ["We're covered today, sweetheart. Half the town already asked. You too — twice. Go rest.", "Today? Full. Tomorrow I'll need hands again. Tomorrow I ALWAYS need hands."];
 /** Why she can't start a shift now (null = she can). */

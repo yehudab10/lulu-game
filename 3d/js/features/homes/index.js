@@ -44,7 +44,7 @@ import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
 import { SURNAMES, FIRST, KINDS, PEOPLE_MODELS, KNOCK, LOCKED, UNLOCKED, TOWN_CFG, CHARGE, CHARGE_EXTRA, CALL_MSG, COURT_DIALOGUE, COURT_DEFENSE } from "./data.js";
 import { identity, sceneFor, presentCast, when, opinion, OPINION_LINE, byName, LIFE, clockFor, rngOf as lifeRng, hash as lifeHash, TRAITS } from "./life.js";
 import { SCENES } from "./scenes.js";
-import { JOBS, DAY_CAP, DAY_TAIL, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
+import { JOBS, DAY_CAP, DAY_UNIT, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
     cancelDelivery, porchHook, invited, useInvite, VISITS } from "./visits.js";
 import { HOOKS as CROWD_HOOKS } from "./crowd.js";
 
@@ -687,7 +687,7 @@ ctx.homes = {
     /** 🔔 The doorbell rang (a friend covering for her — features/partners): everyone inside comes to the door for `sec`. → n */
     distract(sec = 12, line) { return VISIT.cur ? distract(currentRoom(), sec, line) : 0; },
     /** Today's homes jobs ledger: { d, n: {type: count}, coins (of DAY_CAP), done } · the job tables · the delivery she's carrying. */
-    jobs: () => Object.assign({ cap: DAY_CAP, tail: DAY_TAIL, table: JOBS }, JSON.parse(JSON.stringify(ledger()))),
+    jobs: () => Object.assign({ cap: DAY_CAP, unit: DAY_UNIT, table: JOBS }, JSON.parse(JSON.stringify(ledger()))),
     get delivery() { const d = delivery(); return d ? Object.assign({}, d) : null; },
     /** What someone with another errand says while she's carrying one: "Finish the mail delivery first." */
     busyLine: () => busyLine(),

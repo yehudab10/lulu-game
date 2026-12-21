@@ -20,8 +20,8 @@ const say = (obj, text, sec = 2.6) => { if (ctx.foot && ctx.foot.say && obj) ctx
 const luluObj = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu ? ctx.foot.debug.F.lulu.obj : null;
 /** `free`: how many of this kind a real day pay in full; past them it pays less (thin) and `less` is said — ci/limits. */
 function paid(kind, pay, why, text, free = Infinity, less = "") {
-    const L = dayLedger(kind), m = thin(L.n, free);
-    pay = Math.round(pay * m); if (m < 1 && less) text += ` ${less}`;
+    const L = dayLedger(kind), m = thin(L.n, free, kind === "cr" ? CREW.floor : undefined);
+    pay = Math.max(1, Math.round(pay * m)); if (m < 1 && less) text += ` ${less}`;
     L.n++; L.coins += pay; saveSoon();
     const extra = payJob(pay, "earn:" + why);
     emit("earn:job", { kind: why, phase: "done", pay });

@@ -71,6 +71,7 @@ function contactRender(el) {
 }
 on("phone:close", () => { PH.armed = 0; });
 on("boot", () => {
-    if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "cityhall", icon: "🏛️", name: CONTACT.name, tag: CONTACT.tag, color: "#455A64", render: contactRender });
+    if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "cityhall", icon: "🏛️", name: CONTACT.name, tag: CONTACT.tag, color: "#455A64", render: contactRender,
+        need: () => owed() > 0 });      // (ci/phone: a bill waiting → City Hall at the top of 📞 Contacts)
 });
 export { contactRender };

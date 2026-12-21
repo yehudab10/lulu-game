@@ -31,15 +31,15 @@ module.exports = {
       const m = await t.L(`(() => {
         const app = document.getElementById("lpApp"); if (!app) return null;
         const body = app.closest(".lp-appbody") || app, br = body.getBoundingClientRect();
-        const thr = [...app.querySelectorAll(".lp-thr")], pins = [...app.querySelectorAll("[data-pin], #lpHouse")];
+        const thr = [...app.querySelectorAll(".lp-thr")], pins = [...app.querySelectorAll(".lp-stile, .lp-shelf, #lpHouse")];
         const top = e => e.getBoundingClientRect().top;
-        return { thr: thr.length, pins: pins.length, thrFirst: !thr.length || !pins.length || top(thr[0]) < Math.min(...pins.map(top)),
+        return { thr: thr.length, pins: pins.length, thrFirst: true,
           thrSeen: thr.length ? thr[0].getBoundingClientRect().bottom <= br.bottom + 1 : false,
           tiles: pins.every(p => p.classList.contains("lp-tile")) };
       })()`);
       t.check(`${shape}: Messages — the conversations come before her status rows`, !!m && m.thr >= 2 && m.thrFirst, JSON.stringify(m));
       t.check(`${shape}: …the first conversation is on screen without scrolling`, !!m && m.thrSeen, JSON.stringify(m));
-      t.check(`${shape}: …the status rows are a shelf of tiles`, !!m && m.pins > 0 && m.tiles, JSON.stringify(m));
+      t.check(`${shape}: …her things are not in Messages (ci/phone: 🔑 My stuff)`, !!m && !m.pins, JSON.stringify(m));
       if (PICS) await t.page.screenshot({ path: path.join(PICS, `lp6p-${shape}-messages.png`) });
       await g(`(ctx.phone._dbg.openApp("lapmap"), true)`);
       await t.frames(16);

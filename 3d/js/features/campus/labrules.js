@@ -9,7 +9,8 @@
 // `campuslab` runs 2,000 players leaking every week for a year and checks the mean total is not an income.
 export const LEAK = {
     base: 240,          // Moti's first offer (an honest evening of capped jobs ≈ 150–250)
-    decay: 0.55,        // each sale after pays × decay
+    decay: 0.85,        // each sale after pays × decay (a gentle slope — golden rule 14 › More never makes less: no halving cliff)…
+    floor: 40,          // …never under this (the blogs always pay SOMETHING for a leak; the risk is what grows)
     risk0: 0.2,         // the chance the first sale is traced back to her
     riskStep: 0.2,      // + this for every sale before
     riskMax: 0.9,
@@ -30,7 +31,7 @@ export function sane(s) {
 export const onPlinth = (s, week) => s.took !== week && !s.has;
 /** What Moti offers for sale n (0-based) and the chance it's traced. */
 export function offer(n) {
-    return { pay: Math.max(0, Math.round(LEAK.base * Math.pow(LEAK.decay, n))), risk: Math.min(LEAK.riskMax, LEAK.risk0 + LEAK.riskStep * n) };
+    return { pay: Math.max(LEAK.floor, Math.round(LEAK.base * Math.pow(LEAK.decay, n))), risk: Math.min(LEAK.riskMax, LEAK.risk0 + LEAK.riskStep * n) };
 }
 /** The cost of a trace on a sale that paid `pay`. */
 export const traceCost = pay => Math.round(pay * LEAK.clawback + LEAK.fine);

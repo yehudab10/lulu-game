@@ -62,6 +62,10 @@ hook("hud", dt => {
     turn(me, C, 0.7); turn(po, L, 0.65);
 });
 
+/** Other features' business at a desk careers wraps (ci/scandal, roadmap 66: the mayor's secretary's own rows) — shown with
+ *  the desk's role rows, before "Something else", so the person asks ONE menu (rule 13). { hot, room?, rows(rt) → [{ label,
+ *  run(rt, o) }] } */
+export const EXTRA = [];
 function wrap(h, r) {
     const orig = h.action;
     h._careers = r.id; h._roles = [r];
@@ -79,9 +83,11 @@ function wrap(h, r) {
             const rows = h._roles.filter((x, k) => live(x.stage || 1) && (k === 0 || S().roles[x.id] || inReach(x)));
             const label = x => { const rec = S().roles[x.id], sh = S().shift; return !rec ? x.L.row : sh && sh.role === x.id ? `${x.icon} End my shift` : sideDue(x.id, rec) ? sides(x.id).L.row : x.L.rowHeld(sideTag(x.id, rec)); };
             const held = rows.find(x => S().roles[x.id]) || r;
-            const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), "💬 Something else", "Not now"], o);
+            const ex = EXTRA.filter(x => x.hot === h.id && (!x.room || x.room === (rt.def && rt.def.id))).flatMap(x => { try { return x.rows(rt) || []; } catch (e) { return []; } });
+            const i = await rt.choose(r.home.who, greet(held), [...rows.map(label), ...ex.map(x => x.label), "💬 Something else", "Not now"], o);
             if (i >= 0 && i < rows.length) { if (await business(rt, rows[i], Object.assign({}, o, { emoji: rows[i].icon, color: rows[i].color }))) continue; return; }
-            if (i === rows.length) return orig(rt, hh);
+            if (i >= rows.length && i < rows.length + ex.length) return ex[i - rows.length].run(rt, o);
+            if (i === rows.length + ex.length) return orig(rt, hh);
             return;
         }
     };

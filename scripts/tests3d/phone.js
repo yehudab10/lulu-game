@@ -36,7 +36,7 @@ module.exports = {
     const apps = await g(`ctx.phone.apps()`);
     // (other features add theirs: 👯 Friends, 📍 Nearby, 📞 Phone… — the full game keeps it to 9 (calls / onegame / day check that;
     //  🗞️ Kvetch is a pinned row in 💬 Messages, ctx.phone.addPin); the grid still goes 4 across past 9 so a 10th never falls off)
-    t.check("built-in apps: Map, Messages, Radio, Jobs, Camera (≤ 12, one screen)", (apps.includes("map") || apps.includes("lapmap")) && ["messages", "radio", "jobs", "camera"].every(a => apps.includes(a)) && apps.length <= 12, apps.join(","));
+    t.check("built-in apps: Map, Messages, Jobs, Camera — no 📻 Radio (the owner 2026-12-21: the car's switch) (≤ 12, one screen)", (apps.includes("map") || apps.includes("lapmap")) && ["messages", "jobs", "camera"].every(a => apps.includes(a)) && !apps.includes("radio") && apps.length <= 12, apps.join(","));
     t.check("the grid shows them as big icons", await t.L(`document.querySelectorAll("#screenCard .lp-app").length`) === apps.length);
     const sA = await g(`ctx.car.s`);
     await t.frames(10);
@@ -67,19 +67,19 @@ module.exports = {
     await t.tap(13);
     const down = await focusApp();
     t.check("D-pad ↓ moves to the next row", !!down && !apps.slice(0, 3).includes(down), down);
-    // D-pad over to 📻 Radio wherever it sits on the grid (row first, then column)
-    const ri = apps.indexOf("radio"), cols = await t.L(`getComputedStyle(document.querySelector("#screenCard .lp-grid")).gridTemplateColumns.split(" ").length`);
+    // D-pad over to 📞 Contacts wherever it sits on the grid (row first, then column) — ci/phone: it was 📻 Radio
+    const ri = apps.indexOf("community"), cols = await t.L(`getComputedStyle(document.querySelector("#screenCard .lp-grid")).gridTemplateColumns.split(" ").length`);
     for (let i = 0; i < 6; i++) {
       const c = apps.indexOf(await focusApp());
       if (c === ri || c < 0) break;
       const dr = Math.floor(ri / cols) - Math.floor(c / cols);
       await t.tap(dr < 0 ? 12 : dr > 0 ? 13 : ri % cols < c % cols ? 14 : 15);
     }
-    t.check("D-pad gets to 📻 Radio", await focusApp() === "radio", await focusApp());
+    t.check("D-pad gets to 📞 Contacts", await focusApp() === "community", await focusApp());
     await t.tap(0);
-    t.check("✕ opens the focused app (📻 Radio)", await t.L(`!!document.querySelector("#screenCard .lp-appv .lp-st")`));
+    t.check("✕ opens the focused app (📞 Contacts)", await t.L(`!!document.querySelector('#screenCard .lp-appv[data-app="community"]')`));
     await t.tap(1);
-    t.check("○ goes back to the home grid, focus on Radio", await t.L(`!!document.querySelector("#screenCard .lp-grid")`) && await focusApp() === "radio");
+    t.check("○ goes back to the home grid, focus on Contacts", await t.L(`!!document.querySelector("#screenCard .lp-grid")`) && await focusApp() === "community");
     await t.tap(1);
     t.check("○ on the home grid closes the phone", !(await isOpen()) && !(await g(`ctx.paused`)));
     await t.tap(10);
@@ -122,7 +122,7 @@ module.exports = {
     await t.frames(2);
     await t.key("Tab");
     t.check("the 💬 app icon shows 3 unread", await t.L(`(document.querySelector("#lpa_messages .lp-badge") || {}).textContent`) === "3");
-    t.check("…and the home screen shows them as notification cards", await t.L(`document.querySelectorAll(".lp-notif").length`) === 2);
+    t.check("…and the home screen shows the newest as ONE notification card (ci/phone)", await t.L(`document.querySelectorAll(".lp-notif").length`) === 1);
     t.check("…while focus stays on the app grid (the last app used)", !!(await focusApp()), await focusApp());
     await t.shot("badge");
     await clickSel("#lpa_messages");
@@ -186,17 +186,18 @@ module.exports = {
     t.check("…capped at 50", await g(`ctx.phone.inbox.msgs.length`) === 50);
     await g(`ctx.phone.inbox.clear()`);
 
-    // ── 📻 Radio ──────────────────────────────────────────────────────────
+    // ── 📻 the car's station switch (ci/phone — the owner 2026-12-21: no Radio app; the car has a switch) ──
     await g(`ctx.hustle.radio.tune("auto")`);
-    await t.key("Tab");
-    await clickSel("#lpa_radio");
-    t.check("Radio lists the stations, LULU FM on", await t.L(`document.querySelectorAll(".lp-st").length`) >= 5 && await t.L(`document.querySelector(".lp-st.on").dataset.st`) === "auto");
-    await clickSel('.lp-st[data-st="simcha"]');
-    t.check("tapping SIMCHA 101.3 tunes it", await g(`ctx.hustle.radio.station`) === "simcha");
-    t.check("…now playing updates in place", await t.L(`/SIMCHA/.test(document.querySelector(".lp-now").textContent) && document.querySelector(".lp-st.on").dataset.st === "simcha"`));
+    await t.frames(4);
+    const rb = await t.L(`(() => { const b = document.getElementById("radioBtn"); return b ? { on: b.offsetParent !== null, txt: b.textContent } : null; })()`);
+    t.check("driving: a 📻 switch beside the 📱, showing LULU FM", !!rb && rb.on && /LULU/i.test(rb.txt), JSON.stringify(rb) + " " + await g(`ctx.state`));
+    await t.L(`document.getElementById("radioBtn").click()`); await t.frames(4);
+    const st2 = await g(`ctx.hustle.radio.station`);
+    t.check("…a tap goes to the next station, and the switch says which", st2 !== "auto" && await t.L(`!!document.getElementById("radioBtn").textContent.trim()`), st2);
     await t.shot("radio");
-    await t.key("Tab");
-    t.check("keyboard T still changes station (no phone needed)", (await t.key("KeyT"), await g(`ctx.hustle.radio.station`)) === "lounge");
+    t.check("keyboard T still changes station", (await t.key("KeyT"), await g(`ctx.hustle.radio.station`)) !== st2);
+    for (let i = 0; i < 8 && (await g(`ctx.hustle.radio.station`)) !== "off"; i++) await t.L(`document.getElementById("radioBtn").click()`);
+    t.check("…and the switch reaches 📴 off", (await g(`ctx.hustle.radio.station`)) === "off");
     await g(`ctx.hustle.radio.tune("auto")`);
 
     // ── 🗺️ Map: on the one world's lap (a Cruise — ci/onemap) the ONE map: the 16 km loop with every place, real miles ──
@@ -313,15 +314,15 @@ module.exports = {
     await t.key("Tab");
     await t.L(`window.__noTestApp = true`);
 
-    // ── addPin contract: a row in 💬 Messages instead of a 10th app ───────
+    // ── addPin contract (ci/phone: the old door, an alias — an unknown id is a thing she owns → 🔑 My stuff) ───────
     await g(`(ctx.phone.addPin({ id: "testpin", order: 99, visible: () => !window.__noTestPin, row: () => ({ icon: "🧪", title: "Test pin", sub: "a pinned row", badge: 2 }),
       render(el) { el.innerHTML = '<div class="lp-note" id="tpView">pinned view</div>'; } }), true)`);
     t.check("addPin: no new app on the grid", !(await g(`ctx.phone.apps()`)).includes("testpin") && (await g(`ctx.phone.pins()`)).includes("testpin"));
-    await g(`ctx.phone.openPhone("messages")`);
+    await g(`ctx.phone.openPhone("mine")`);
     await t.frames(2);
-    t.check("…its row shows in 💬 Messages (with its badge)", await t.L(`(() => { const b = document.querySelector('[data-pin="testpin"]'); return !!b && /Test pin/.test(b.textContent) && /2/.test((b.querySelector(".lp-badge") || {}).textContent || ""); })()`));
+    t.check("…its row shows in 🔑 My stuff (with its badge)", await t.L(`(() => { const b = document.querySelector('[data-pin="testpin"]'); return !!b && /Test pin/.test(b.textContent) && /2/.test((b.querySelector(".lp-badge") || {}).textContent || ""); })()`));
     await clickSel('[data-pin="testpin"]');
-    t.check("…tap it: its view, with ‹ All messages", await t.L(`!!document.querySelector("#tpView") && !!document.querySelector("#lpPinBack")`));
+    t.check("…tap it: its view (no extra back button — ‹ Back does it)", await t.L(`!!document.querySelector("#tpView") && !document.querySelector("#lpPinBack")`));
     await t.tap(1);
     t.check("…○ goes back to the list", await t.L(`!document.querySelector("#tpView") && !!document.querySelector('[data-pin="testpin"]')`));
     await t.key("Tab");
@@ -374,7 +375,7 @@ module.exports = {
       if (touch) {
         const btns = await visBtns();
         // (+ the car's one way out, 🚪 GET OUT / 🤸 BAIL, always on screen at the wheel — the owner, 2026-12-18: ci/exit-car)
-        t.check(`${name}: touch driving buttons: ${btns.length} (was 7: ❚❚ NITRO HONK CAM BRAKE GAS 📻; + the one way out)`, btns.length - (btns.includes("tx_foot_exit") ? 1 : 0) <= 6 && btns.includes("tx_foot_exit") && !btns.includes("tx_radio") && !btns.includes("pauseBtn") && btns.includes("phoneBtn"), btns.join(","));
+        t.check(`${name}: touch driving buttons: ${btns.length} (≤ 7: 📱 NITRO HONK CAM BRAKE GAS 📻 — the 📻 station switch is back, the owner 2026-12-21; + the one way out)`, btns.length - (btns.includes("tx_foot_exit") ? 1 : 0) <= 7 && btns.includes("tx_foot_exit") && !btns.includes("tx_radio") && !btns.includes("pauseBtn") && btns.includes("phoneBtn"), btns.join(","));
         await t.shot(`${name}-driving`);
         await clickSel("#phoneBtn");
         t.check(`${name}: tapping 📱 opens the phone`, await isOpen());

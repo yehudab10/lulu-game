@@ -2,6 +2,7 @@
 // mastery goals), the STYLE COMBO engine, the pooled HUD callout, spark
 // particles written straight into the car's particle pool (no allocation),
 // and the little rumble / DualSense helpers.
+import { slope } from "../earn/data.js";
 import { ctx, emit, css } from "../../core/ctx.js";
 import { store, saveSoon, save3d } from "../../core/save.js";
 import { addScore, addCoins } from "../../core/driving.js";
@@ -143,10 +144,11 @@ export function quality(key, n = 1) { S.q[key] = (S.q[key] || 0) + n; saveSoon()
 
 /** COMBO COINS (tune here). The score keeps the full multiplier; the COINS count each kind of move at most
  *  `perKind` times (mashing one button — 20 dodge rolls in a row, or tapping the road on a phone — used to reach ×11 and
- *  pay ~27 coins every 13 s); past `dayCap` a real day (device-local date, saved) each coin is worth e^(−over / tail) — the
- *  crowd's seen it today; a day tends to dayCap + tail, never a wall (ci/limits, golden rule 14 › No hard limits). */
-export const COMBO_COINS = { perKind: 3, max: 40, dayCap: 200, tail: 60 };
-const comboDay = x => (x <= COMBO_COINS.dayCap ? x : COMBO_COINS.dayCap + COMBO_COINS.tail * (1 - Math.exp(-(x - COMBO_COINS.dayCap) / COMBO_COINS.tail)));
+ *  pay ~27 coins every 13 s); past `dayCap` a real day (device-local date, saved) each top combo's worth keeps 0.8 of the last
+ *  (earn's gentle slope, down to a floor, never nothing) — the crowd's seen it today; never a wall, and a day's total never
+ *  falls (ci/limits, golden rule 14 › No hard limits + › More never makes less). */
+export const COMBO_COINS = { perKind: 3, max: 40, dayCap: 200 };
+export const comboDay = x => slope(x, COMBO_COINS.dayCap, COMBO_COINS.max);      // (golden rule 14 › More never makes less: earn's gentle slope, a unit = one top combo)
 function comboCoins() {
     let n = 0;
     for (const k of Object.keys(C.kinds)) n += Math.min(COMBO_COINS.perKind, C.kinds[k]);

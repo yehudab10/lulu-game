@@ -4,7 +4,8 @@
 // "Mishpacha 💕🙄": Ima, Bubbe and Heshy react to Lulu's run when it ends.
 import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { addApp, esc, PH, refresh, setHomeWidget } from "./ui.js";
+import { addApp, esc, PH, refresh, setHomeWidget, api as phoneApi } from "./ui.js";
+import { kindOf, emptyRow } from "./door.js";
 import { face, faces } from "./faces.js";
 import { icon, emojiIcon } from "../../core/icons.js";
 import * as H from "../../hud.js";
@@ -107,7 +108,9 @@ function avOf(t) {
     const ic = t.icon || (emojiIcon(t.emoji) ? null : "mail");
     return `<span class="lp-av" style="--c:${t.color}">${ic ? icon(ic) + `<span class="ic-vh">${t.emoji}</span>` : t.emoji}</span>`;
 }
-function ago(t) {
+/** A row's round picture: a drawn icon for a known emoji, else the emoji (Messages' notices, 🔑 My stuff). */
+export function tileAv(ic, c) { const n = ic && emojiIcon(ic); return `<span class="lp-av" style="--c:${c}">${n ? icon(n, { size: 30 }) + `<span class="ic-vh">${ic}</span>` : ic || icon("pin", { size: 30 })}</span>`; }
+export function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000);
     if (s < 60) return "now";
     if (s < 3600) return Math.floor(s / 60) + "m";
@@ -120,34 +123,50 @@ function ago(t) {
 // def: { id, order?, visible?() → bool, row() → { icon, color?, title, sub?, badge? }, render(el, api), open?() }
 // A pin shows under 📝 Ima's list + 🏠 My house; tapping it calls open() (if any), then render(el, api) draws its
 // view above a "‹ All messages" button. A badge shows on the row only (the 💬 icon's count stays unread texts).
+// ci/phone: every pin now has a KIND (door.js) — "notice" rows live here in Messages, "owned" / "tool" in 🔑 My stuff
+// (mine.js), "person" in 📞 Contacts. addPin is the old door and stays an alias.
 const PINS = [];
 export function addPin(def) {
     if (!def || !def.id || typeof def.row !== "function" || typeof def.render !== "function") throw new Error("[phone] addPin needs { id, row(), render() }");
+    def.kind = kindOf(def);
+    if (def.kind === "gone") return;
     const i = PINS.findIndex(p => p.id === def.id);
     if (i >= 0) PINS.splice(i, 1);
     PINS.push(def);
     PINS.sort((a, b) => (a.order || 50) - (b.order || 50));
+    if (def.kind === "person") personNow(def);
     if (PH.open) refresh();
 }
-const pinOn = p => { try { return !p.visible || !!p.visible(); } catch (e) { return false; } };
-const pinRow = p => { try { return p.row() || null; } catch (e) { console.error(`[phone] pin ${p.id}.row`, e); return null; } };
+export const pinOn = p => { try { return (!p.visible || !!p.visible()) && !(p.kind === "person" && PERSONS.has(p.id)); } catch (e) { return false; } };
+export const pinRow = p => { try { const r = p.row() || null; return r && emptyRow(p, r) ? null : r; } catch (e) { console.error(`[phone] pin ${p.id}.row`, e); return null; } };
+/** The pins of these kinds showing now, each with its row: [[def, row]] */
+export const pinsOf = (...kinds) => PINS.filter(p => kinds.includes(p.kind) && pinOn(p)).map(p => [p, pinRow(p)]).filter(([, r]) => r);
+/** A pin by id. */
+export const pinById = id => PINS.find(p => p.id === id) || null;
+// ── "person" → a contact in 📞 Contacts (features/community's list), when that feature is here ──
+const PERSONS = new Set();
+function personNow(def) {
+    const C = ctx.community;
+    if (!C || !C.addContact) return;          // (not loaded yet: the boot pass below; no community at all: it shows in My stuff)
+    const row = () => { try { return (def.visible && !def.visible()) ? null : def.row(); } catch (e) { return null; } };
+    const ct = { id: "pin_" + def.id, color: "#78909C", when: () => !!row(), need: () => !!(row() || {}).badge,
+        render: el => { try { def.render(el, phoneApi); } catch (e) { console.error(`[phone] person ${def.id}`, e); } } };
+    Object.defineProperties(ct, {
+        icon: { get: () => (row() || {}).icon || "📞", enumerable: true },
+        name: { get: () => String((row() || {}).title || def.id), enumerable: true },
+        tag: { get: () => String((row() || {}).sub || ""), enumerable: true },
+    });
+    try { C.addContact(ct); PERSONS.add(def.id); } catch (e) { console.warn("[phone] person", def.id, e); }
+}
+on("boot", () => { for (const p of PINS) if (p.kind === "person" && !PERSONS.has(p.id)) personNow(p); });
 /** The pinned rows showing now (ids) — tests. */
 export const pins = () => PINS.filter(pinOn).map(p => p.id);
+/** Every registered pin (shown or not) — the audit test. */
+export const _allPins = () => PINS;
 
 // ── the app ───────────────────────────────────────────────────────────────
-const V = { thread: null, list: false, house: false, pin: null };
+const V = { thread: null, list: false, pin: null };
 on("phone:close", () => { V.pin = null; });          // (a pinned view is a quick look: next time Messages opens on the list)
-/** 🏠 My house (features/decor): what she has bought + how close each set is — null with no decor. */
-function houseNote() {
-    const D = ctx.decor;
-    if (!D || !D.summary) return null;
-    const s = D.summary();
-    // (QA 2026-11-27: nothing bought → no row — "My house · 0 things" sent her to decorate Ima's house, which she can't
-    //  (roadmap 23); her things live in boxes until her first own home)
-    if (!s.bought.length) return null;
-    const own = !!(ctx.realestate && ctx.realestate.count && ctx.realestate.count() > 0);
-    return { s, own, near: s.sets.filter(x => !x.done && x.have > 0 && x.need - x.have <= 1) };
-}
 /** 📝 Ima's list for today (features/day) as a pinned note at the top of Messages — null when there's no list (a party, Dina). */
 function imaNote() {
     const D = ctx.day;
@@ -182,31 +201,16 @@ addApp({
         if (arg && arg.pin) { V.pin = arg.pin; V.thread = null; V.list = V.house = false; PH.arg = null; }
         const pv = !V.thread && V.pin && PINS.find(p => p.id === V.pin && pinOn(p));
         if (V.pin && !pv) V.pin = null;
+        // (ci/phone: no "‹ All messages" button at the foot of a page — ‹ Back / ○ / the back gesture already do it)
         // (a pin that names its own page — { head, headIcon } — gets the phone's title bar: "Wallet", not "Messages")
         const hd = el.closest && el.closest(".lp-appv") && el.closest(".lp-appv").querySelector(".lp-head");
         if (hd) hd.innerHTML = pv && pv.head ? `<span class="lp-hic">${pv.headIcon || "💬"}</span><b>${esc(pv.head)}</b>` : `<span class="lp-hic">💬</span><b>Messages</b>`;
         if (pv) {
             try { pv.render(el, api); } catch (e) { console.error(`[phone] pin ${pv.id}.render`, e); el.innerHTML = `<p class="lp-empty">😵 This crashed.</p>`; }
-            el.insertAdjacentHTML("beforeend", `<button class="btn lp-row lp-mini" id="lpPinBack">‹ All messages</button>`);
-            el.querySelector("#lpPinBack").addEventListener("click", () => { V.pin = null; api.refresh(); });
             return;
         }
         if (V.thread && !shown().some(m => m.k === V.thread)) V.thread = null;
-        const note = !V.thread && imaNote(), hn = !V.thread && houseNote();
-        if (V.house && V.list) V.list = false;
-        if (V.house && !hn) V.house = false;
-        if (V.house) {
-            // 🏠 what's hers + the sets (never coins: this is only a look)
-            const { s, near } = hn;
-            const done = s.sets.filter(x => x.done).length;
-            el.innerHTML = `<div class="lp-chat-h"><span class="lp-av" style="--c:#8E24AA">🏠</span><b>My house · ${s.bought.length} things</b></div>
-                <div class="lp-chat">${s.sets.map(x => `<div class="lp-bub" style="--c:${x.done ? "#43A047" : "#8E24AA"}">${x.icon} <b>${esc(x.name)}</b> ${x.done ? "✅ complete" : x.have + "/" + x.need}${!x.done && x.missing.length && x.need - x.have <= 1 ? `<small>nearly! just ${esc(x.missing.join(", "))}</small>` : ""}</div>`).join("")}
-                <div class="lp-bub" style="--c:#8E24AA">${s.bought.map(b => `${b.icon} ${esc(b.name)}`).join(" · ")}</div>
-                ${hn.own ? "" : `<div class="lp-bub" style="--c:#8E24AA">📦 Packed in boxes in your room at Ima's — they go up in your first home of your own.</div>`}</div>
-                <button class="btn lp-row lp-mini" id="lpHouseBack">‹ All messages</button>`;
-            el.querySelector("#lpHouseBack").addEventListener("click", () => { V.house = false; api.refresh(); });
-            return;
-        }
+        const note = !V.thread && imaNote();
         if (V.list && !note) V.list = false;
         if (V.list) {
             // 📝 the list: what's done, what's next, how far — a checklist with drawn boxes + ticks (ci/phoneui; the old marks stay
@@ -217,9 +221,7 @@ addApp({
                 <div class="lp-prog"><i style="width:${pct}%"></i></div>
                 <div class="lp-chat lp-check">${note.list.map(x => `<div class="lp-bub lp-ci${x.done ? " done" : ""}${x === note.next ? " next" : ""}"><span class="ic-vh">${x.done ? "✅" : x === note.next ? "👉" : "⬜"}</span><i class="lp-box">${x.done ? icon("check", { size: 18, cls: "flat" }) : ""}</i><span class="lp-ci-ic">${ic(x.icon)}</span><span class="lp-ci-tx">${esc(x.text || x.id)}</span>${x.n > 1 ? `<i class="lp-chip">${Math.min(x.prog, x.n)}/${x.n}</i>` : ""}</div>`).join("")}
                 <div class="lp-bub lp-sign" style="--c:#E91E63">${note.no ? "Not today — that's OK, mamele. 💕" : note.done >= note.list.length ? "Everything's done? Come HOME for dinner! 🍲" : note.home ? "Dinner's in the fridge 💕" : "Home for dinner! 💕"}</div></div>
-                ${listButtons(note)}
-                <button class="btn lp-row lp-mini" id="lpListBack">‹ All messages</button>`;
-            el.querySelector("#lpListBack").addEventListener("click", () => { V.list = false; api.refresh(); });
+                ${listButtons(note)}`;
             bindListButtons(el, api);
             return;
         }
@@ -227,49 +229,42 @@ addApp({
             const list = threads();
             const pin = note ? `<button class="btn lp-row lp-ima" id="lpImaList"><span class="lp-av" style="--c:#E91E63">📝</span>
                 <span class="lp-tx"><b>Ima's list · ${note.no ? "not today" : note.done + "/" + note.list.length}</b><small>${note.no ? "Changed your mind? Tap to see it" : note.done >= note.list.length ? "All done — home for dinner! 🍲" : (note.away ? "Put away · " : "Next: ") + esc((note.next.icon || "") + " " + (note.next.text || note.next.id))}</small></span></button>` : "";
-            // (lookpass6 F: the texts come first — "Messages" opened on seven status rows and the family's texts were below
-            //  the fold. My house + the pinned rows are a SHELF of small tiles under the chats: a picture + a short name,
-            //  the line under it kept as hidden text, a badge in the corner)
-            const tileAv = (ic, c) => { const n = ic && emojiIcon(ic); return `<span class="lp-av" style="--c:${c}">${n ? icon(n, { size: 30 }) + `<span class="ic-vh">${ic}</span>` : ic || icon("pin", { size: 30 })}</span>`; };
-            const hpin = hn ? `<button class="btn lp-row lp-tile lp-stile lp-hse" id="lpHouse">${tileAv("🏠", "#8E24AA")}
-                <span class="lp-tx"><b>My house</b><small>${hn.s.bought.length} things · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
-            const ppins = PINS.filter(pinOn).map(p => [p, pinRow(p)]).filter(([, r]) => r).map(([p, r]) => `<button class="btn lp-row lp-tile lp-stile lp-pin" data-pin="${esc(p.id)}">
-                ${tileAv(r.icon, r.color || "#78909C")}
-                <span class="lp-tx"><b>${esc(String(r.title || p.id).replace(/ · .*$/, ""))}</b><small>${esc(r.title || "")}${r.sub ? " — " + esc(r.sub) : ""}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`).join("");
-            const shelf = hpin + ppins ? `<div class="lp-sec">Your stuff</div><div class="lp-tiles lp-shelf">${hpin}${ppins}</div>` : "";
+            // (ci/phone: ONE inbox. Ima's list (what next) on top, then what's unread, then the notices (one line each — a tap opens
+            //  the thing), then the rest; the phone folds anything past the first few behind "Show all". Her things are no longer a
+            //  shelf here: they live in 🔑 My stuff.)
+            const ntc = pinsOf("notice").map(([p, r]) => `<button class="btn lp-row lp-thr lp-ntc${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
+                ${tileAv(r.icon, r.color || "#78909C")}<span class="lp-tx"><b>${esc(String(r.title || p.id))}</b><small class="lp-one">${esc(r.sub || "")}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`);
+            const thr = t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
+                ${avOf(t)}
+                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
+                <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`;
             const bind = () => {
                 const b = el.querySelector("#lpImaList"); if (b) b.addEventListener("click", () => { V.list = true; api.refresh(); });
-                const h = el.querySelector("#lpHouse"); if (h) h.addEventListener("click", () => { V.house = true; api.refresh(); });
                 el.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => {
                     const p = PINS.find(x => x.id === b.dataset.pin);
                     if (p && p.open) { try { p.open(); } catch (e) { console.error(`[phone] pin ${p.id}.open`, e); } }
-                    V.pin = b.dataset.pin; api.refresh();
+                    V.pin = b.dataset.pin; api.refresh({ top: true });
                 }));
+                el.querySelectorAll(".lp-thr[data-k]").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             };
-            if (!list.length) { el.innerHTML = pin + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>` + shelf; bind(); return; }
-            el.innerHTML = pin + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
-                ${avOf(t)}
-                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
-                <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("") + shelf;
-            el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
+            if (!list.length && !ntc.length) { el.innerHTML = pin + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
+            el.innerHTML = `<div class="lp-inbox">${pin}${list.filter(t => t.unread).map(thr).join("")}${ntc.join("")}${list.filter(t => !t.unread).map(thr).join("")}</div>`;
             bind();
             return;
         }
         const msgs = shown().filter(m => m.k === V.thread);
         const t = threads().find(x => x.k === V.thread);
         el.innerHTML = `<div class="lp-chat-h">${avOf(t)}<b>${esc(t.title)}</b></div>
-            <div class="lp-chat">${msgs.map(m => { const f = face(m.from, { initial: true }); return `<div class="lp-msg"><span class="lp-mface" style="--c:${m.color}">${f}</span><div class="lp-bub" style="--c:${m.color}">${m.g ? `<b>${esc(m.from)}</b>` : ""}${esc(m.msg).replace(/\n/g, "<br>")}<small>${ago(m.t)}</small></div></div>`; }).join("")}</div>
-            <button class="btn lp-row lp-mini" id="lpThrBack">‹ All messages</button>`;
-        el.querySelector("#lpThrBack").addEventListener("click", () => { V.thread = null; api.refresh(); });
+            <div class="lp-chat">${msgs.map(m => { const f = face(m.from, { initial: true }); return `<div class="lp-msg"><span class="lp-mface" style="--c:${m.color}">${f}</span><div class="lp-bub" style="--c:${m.color}">${m.g ? `<b>${esc(m.from)}</b>` : ""}${esc(m.msg).replace(/\n/g, "<br>")}<small>${ago(m.t)}</small></div></div>`; }).join("")}</div>`;
         // read on sight (no refresh loop: changed() re-renders only once nothing's new)
         if (msgs.some(m => !m.r)) { for (const m of msgs) m.r = true; saveSoon(); for (const f of listeners) { try { f(); } catch (e) { /* ignore */ } } }
         const chat = el.querySelector(".lp-chat");
         chat.scrollTop = chat.scrollHeight;
     },
-    back() { if (V.pin) { V.pin = null; return refresh(), true; } if (V.house) { V.house = false; return refresh(), true; } if (V.list) { V.list = false; return refresh(), true; } if (V.thread) { V.thread = null; return refresh(), true; } return false; },
+    back() { if (V.pin) { V.pin = null; return refresh(), true; } if (V.list) { V.list = false; return refresh(), true; } if (V.thread) { V.thread = null; return refresh(), true; } return false; },
 });
 // the home screen's notification cards: the latest unread threads (hidden on short screens)
-setHomeWidget(() => threads().filter(t => t.unread).slice(0, 2).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
+setHomeWidget(() => threads().filter(t => t.unread).slice(0, 1).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
     ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
 /** Tests / other features: which thread the Messages app shows (null = the list). */
 export const view = V;

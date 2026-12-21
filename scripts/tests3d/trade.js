@@ -4,6 +4,9 @@
 //   • Ben Gurion's check-in weighs the Shleppers (the fee; "leave them" → behind TKA's counter)
 //   • JFK: the customs desk by the arrivals doors; 🟥 declare → duty on what she paid past the allowance → home stock;
 //     walking past → held in the cage (duty + storage)
+//   • slice 3: 🟩 the green lane at the desk (waved through → home, Plotz's interest up; stopped → the cage, duty + a fine,
+//     the charge — small: UNDECLARED GOODS (CUSTOMS FINE), over 3,000: SMUGGLING (FEDERAL)), 🤝 Shimmy, 📦 the box marked BOOKS,
+//     shut on Shabbos / Yom Tov
 //   • home: Mr. Pinter's own ✋ at Glatt Mahal gets "· 🧳 sell" and a menu; every next one pays less; just talk still works
 //   • off: ?trade=0 → no stall menu, no desk; Dina's mode nothing
 //   pictures → smoke-shots/3d-trade-*.png (--shots); the looked-at ones copied to 3d/docs/qa/trade-*.png
@@ -59,7 +62,7 @@ module.exports = {
       const c0 = await g(`ctx.wallet ? ctx.wallet.coins : 0`);
       await pickOpt(/Shlepper/);
       const d1 = await toChoice();
-      t.check(`a bag → the goods by the carton (${d1.opts.length} rows)`, d1.opts.length === 8 && d1.opts.some(o => /Kesef candy dish/.test(o)));
+      t.check(`a bag → the goods by the carton + the box marked BOOKS (${d1.opts.length} rows)`, d1.opts.length === 9 && d1.opts.some(o => /Kesef candy dish/.test(o)) && d1.opts.some(o => /box marked BOOKS/.test(o)));
       await shots("trade-b-menu");
       const p1 = await g(`${T}.stallPrice("silver")`);
       await pickOpt(/Kesef/);
@@ -93,12 +96,59 @@ module.exports = {
       const c0 = await g(`ctx.wallet ? ctx.wallet.coins : -1`);
       await g(`(__interiors.room.hots.find(x => x.id === "tradeCustoms").action(__interiors.room), true)`);
       const d = await toChoice();
-      t.check(`"anything to declare?" — 🟥 declare + not now (${d.opts.join(" | ")})`, d.opts.length === 2 && /Declare/.test(d.opts[0]));
+      t.check(`"anything to declare?" — 🟥 declare · 🟩 the green lane · not now (${d.opts.join(" | ")})`, d.opts.length === 3 && /Declare/.test(d.opts[0]) && /green lane/.test(d.opts[1]));
       await shots("trade-d-declare");
-      const duty = await g(`${TD}.R.duty({ allowance: 300, rate: 0.15 }, ${TD}.R.paid(${TD}.S.carry))`);
+      const duty = await g(`${TD}.R.dutyOn({ allowance: 300, rate: 0.15 }, ${T}.GOODS, ${TD}.S.carry)`);
       await pickOpt(/Declare/); await tapOut();
       const s = await g(`({ home: ${TD}.S.home.length, where: ${TD}.S.where })`);
       t.check(`declared: ${duty} in duty, the goods are home (${JSON.stringify(s)})`, s.home === 3 && s.where === "");
+    });
+
+    await step("JFK: the green lane, Shimmy, the box (slice 3)", async () => {
+      await g(`(window.__tradeHome = JSON.stringify(${TD}.S.home), true)`);
+      const load = (n, id = "silver", paid = 220) => g(`(${TD}.S.carry = Array.from({ length: ${n} }, () => ({ g: "${id}", paid: ${paid}, day: ${TD}.S.played })), ${TD}.S.where = "arrive", ${TD}.S.owe = 0, true)`);
+      const hots = await g(`__interiors.room ? __interiors.room.hots.map(h => h.id) : []`);
+      t.check(`🤝 Shimmy stands by the doors (${hots.filter(h => /trade/.test(h)).join(", ")})`, hots.includes("tradeShimmy") && hots.includes("tradeCustoms"));
+      await load(3);
+      await g(`(__interiors.room.hots.find(x => x.id === "tradeShimmy").action(__interiors.room), true)`);
+      const d = await toChoice();
+      t.check(`Shimmy: "my guy works the staff door" — a deal or no (${d.opts.join(" | ")})`, d.opts.length === 2 && /Deal/.test(d.opts[0]) && /knows a guy|staff door/.test(d.text || "") || (d.opts.length === 2 && /Deal/.test(d.opts[0])));
+      await shots("trade-g-shimmy");
+      await pickOpt(/No thanks/); await tapOut();
+      const p0 = await g(`${T}.stopChance("lane")`);
+      t.check(`the first walk: about 1 in 5–6 stopped (${p0.toFixed(2)})`, p0 >= 1 / 6 - 0.01 && p0 <= 0.22);
+      // waved through: the goods are home, the duty saved, Plotz's interest up
+      const w = await g(`(${TD}.FORCE.rolls = [0.99], ${T}.green("lane"))`);
+      const h1 = await g(`${T}.plotzHeat()`), home1 = await g(`${TD}.S.home.filter(u => u.g === "silver").length`);
+      t.check(`🟩 waved through: home, ${w.saved} of duty saved, Officer Plotz remembers (heat ${h1.toFixed(2)})`, w.caught === false && w.saved > 0 && home1 >= 3 && h1 >= 1);
+      const p1 = await g(`${T}.stopChance("lane")`);
+      t.check(`…the same trick again is likelier to be stopped (${p0.toFixed(2)} → ${p1.toFixed(2)})`, p1 > p0);
+      // stopped: seized into the cage, the duty + a fine in proportion, a town charge
+      await load(4);
+      const c = await g(`(${TD}.FORCE.rolls = [0.0], ${T}.green("lane"))`);
+      const st = await g(`({ where: ${TD}.S.where, owe: ${T}.heldOwe(), w: JSON.stringify((ctx.law && ctx.law.debug && ctx.law.debug.L && ctx.law.debug.L.wanted) || (ctx.law && ctx.law.wanted) || "") })`);
+      t.check(`🟩 stopped (small load): seized into the cage — ${c.duty} duty + ${c.fine} fine; the charge "${c.charge}" (not federal)`, c.caught && st.where === "held" && st.owe === c.duty + c.fine && c.fine === Math.round(880 * 0.35) && c.charge === "UNDECLARED GOODS (CUSTOMS FINE)" && !c.federal);
+      await g(`(${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.owe = 0, true)`);
+      await load(16);
+      const f = await g(`(${TD}.FORCE.rolls = [0.0], ${T}.green("lane"))`);
+      t.check(`…a load over 3,000 → exactly "SMUGGLING (FEDERAL)" (${f.charge})`, f.caught && f.federal && f.charge === "SMUGGLING (FEDERAL)");
+      // the box marked BOOKS: what's in it isn't declared; the rest is
+      await g(`(${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.owe = 0, true)`);
+      await load(2); await g(`(${TD}.S.carry.push({ g: "halva", paid: 60, day: ${TD}.S.played }, { g: "halva", paid: 60, day: ${TD}.S.played }), ${TD}.S.box = true, true)`);
+      const bd = await g(`${T}.boxDuty()`), all = await g(`${TD}.R.dutyOn(ctx.trade.debug.CUSTOMS || { allowance: 300, rate: 0.15 }, ${T}.GOODS, ${TD}.S.carry)`);
+      t.check(`📦 the box: the silver in it isn't declared (duty ${all} → ${bd} on the rest)`, bd < all);
+      const b = await g(`(${TD}.FORCE.rolls = [0.99], ${T}.green("box"))`);
+      t.check(`📦 waved through with the box (saved ${b.saved})`, b.caught === false && b.saved > 0);
+      await g(`(${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.owe = 0, ${TD}.S.heat = 0, ${TD}.S.box = false, ${TD}.FORCE.rolls = null, (ctx.law && ctx.law.clearHeat && ctx.law.clearHeat()), true)`);
+      // Shabbos / Yom Tov: the desks are shut
+      await load(1);
+      const hs = await g(`(${TD}.FORCE.holy = true, ${T}.holy())`);
+      await g(`(__interiors.room.hots.find(x => x.id === "tradeCustoms").action(__interiors.room), true)`);
+      await t.frames(12);
+      const dh = await dlg();
+      t.check(`on Shabbos / Yom Tov the customs desk does no trade (${(dh.text || "").slice(0, 60)})`, hs && !dh.opts.length);
+      await tapOut();
+      await g(`(${TD}.FORCE.holy = null, ${TD}.S.carry = [], ${TD}.S.where = "", ${TD}.S.home = JSON.parse(window.__tradeHome), true)`);
     });
 
     await step("home: Mr. Pinter + the Grill", async () => {
@@ -128,11 +178,30 @@ module.exports = {
       await t.frames(30);
       await g(`(__interiors.room.hots.find(x => x.id === "manager").action(__interiors.room), true)`);
       const d = await toChoice();
-      t.check(`his menu: the halva, just talk, not now (${d.opts.join(" | ")})`, d.opts.length === 3 && /halva/.test(d.opts[0]) && /Just talk/.test(d.opts[1]));
+      t.check(`his menu: the halva to sell, the cases to take to Israel, just talk, not now (${d.opts.join(" | ")})`, d.opts.length === 6 && /halva/.test(d.opts[0]) && /To take: Frosted Shmakes/.test(d.opts[1]) && /Just talk/.test(d.opts[4]));
       await shots("trade-e-pinter");
       const c0 = await g(`ctx.wallet ? ctx.wallet.coins : 0`);
-      await pickOpt(/halva/); await tapOut();
+      await pickOpt(/halva/);
+      await pickOpt(/To take: Frosted/); await pickOpt(/Not now/); await tapOut();
       t.check("sold: the halva's gone from her stock", await g(`${T}.haveOf("halva") === 0`));
+      const pk = await g(`({ n: ${TD}.S.carry.filter(u => u.g === "cereal").length, where: ${TD}.S.where })`);
+      t.check(`slice 2: a case of Frosted Shmakes packed in her Shlepper at home (${JSON.stringify(pk)})`, pk.n === 1 && pk.where === "");
+    });
+
+    await step("slice 2: home → Israel + orders with names", async () => {
+      const io = r => `({ disposed: false, choose: async () => ${r}, say: async () => {} })`;
+      const w = await g(`(async () => { await ${T}.checkin(${io(0)}, { dir: "out", sp: { who: "Shira" } }); return ${TD}.S.where + ":" + ${TD}.S.dir; })()`);
+      t.check(`JFK's check-in weighs it on the way out (${w})`, w === "hold:out");
+      const m = await g(`(async () => { await ${T}.mekhes(${io(0)}, { at: "tlv", sp: {} }); return { where: ${TD}.S.where, n: ${T}.carryOf("cereal") }; })()`);
+      t.check(`Ben Gurion's customs, after the stamp → with her in Israel (${JSON.stringify(m)})`, m.where === "il" && m.n === 1);
+      await g(`(${TD}.FORCE.day = 104, ${T}.today(), ${TD}.FORCE.day = 105, ${T}.today(), true)`);
+      const os = await g(`${T}.orders`);
+      t.check(`people ask: an order with a name on it each played day (${os.map(o => o.who + ":" + o.good).join(", ")})`, os.length >= 2);
+      await g(`(${TD}.S.orders = [{ k: 1, left: 3, due: ${TD}.S.played + 4 }], true)`);
+      const cold = await g(`${TD}.R.unitPrice(${T}.BUYERS.shmulik.wants.cereal, 0, ${T}.BUYERS.shmulik.depth, 1)`), warm = await g(`${T}.offer("shmulik", "cereal")`);
+      t.check(`Cousin Yitzi's order pays over the cold price (${cold} → ${warm})`, warm > cold);
+      const got = await g(`${T}.sell("shmulik", "cereal", 1)`);
+      t.check(`Shmulik takes it out of her Shlepper in Israel (${got}; order left ${await g(`${TD}.S.orders[0].left`)})`, got === warm && await g(`${T}.carryOf("cereal") === 0 && ${TD}.S.orders[0].left === 2`));
     });
 
     await step("off: the switch", async () => {

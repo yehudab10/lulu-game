@@ -137,9 +137,9 @@ async function tell() {
 }
 function finish() {
     const max = STOPS.length * 2, L = dayLedger("purposeTour");
-    // (no wall — ci/limits: lost groups keep turning up; past J.perDay a day the tip halves each time — the late groups
-    //  already half-know the way: earn's thin)
-    const p = Math.round((J.pay[0] + (J.pay[1] - J.pay[0]) * Math.min(1, T.score / max)) * thin(L.n, J.perDay));
+    // (no wall — ci/limits: lost groups keep turning up; past J.perDay a day the tip shrinks a little each time — the late
+    //  groups already half-know the way: earn's gentle thin, never below a coin)
+    const p = Math.max(1, Math.round((J.pay[0] + (J.pay[1] - J.pay[0]) * Math.min(1, T.score / max)) * thin(L.n, J.perDay)));
     L.n++; L.coins += p;
     const extra = payJob(p, "purpose:tour");
     H.toast(J.tip(p, extra), "gold", { prio: 3, key: "purposeTour" });

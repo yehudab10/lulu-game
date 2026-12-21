@@ -20,7 +20,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
-import { chip, thin } from "../earn/common.js";
+import { chip, thin, slope } from "../earn/common.js";
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { ORDERS, GOODS, KINDS, STOCKROOM } from "./data.js";
 import { LOOKS } from "./look.js";
@@ -220,14 +220,16 @@ function pay(c, late) {
     const V = c.type === "catering" ? ORDERS.catering[c.venue] : ORDERS[c.type];
     let p = cost * V.mult * R.mult + V.fee;
     if (late) p = c.type === "special" ? p * ORDERS.special.late : cost + (p - cost) * ORDERS.late;
+    // (ci/scandal, roadmap 67: she's in the paper → people keep away a while; the margin thins, the goods' cost always comes back)
+    try { const k = ctx.scandal && ctx.scandal.shoppers ? ctx.scandal.shoppers() : 1; if (k < 1 && p > cost) p = cost + (p - cost) * Math.max(0, k); } catch (e) { /* */ }
     p = Math.round(p);
-    // (no wall — ci/limits: a standing / special order past the day's capOf has a thinner margin (½ each); all orders'
-    //  profit past ORDERS.dayProfit pays e^(−over / ORDERS.tail) of itself — the town's had its kugel. She always gets
-    //  back what the goods cost her; the day's profit tends to dayProfit + tail and never reaches it: golden rule 5.)
-    let m = Math.max(0, p - cost);
-    if (c.type === "standing" || c.type === "special") m *= thin((L.n[c.type] | 0) - 1, capOf(c.type));
-    const w = Math.max(L.pw | 0, L.profit | 0), F = x => (x <= ORDERS.dayProfit ? x : ORDERS.dayProfit + ORDERS.tail * (1 - Math.exp(-(x - ORDERS.dayProfit) / ORDERS.tail)));
-    const got = Math.max(0, Math.round(F(w + m)) - Math.round(F(w)));
+    // (no wall — ci/limits + golden rule 14 › More never makes less: a standing / special order past the day's capOf has a
+    //  thinner margin, and all orders' profit past ORDERS.dayProfit keeps 0.8 a `unit` — earn's gentle slope, the thinner of
+    //  the two, never under a coin; the town's had its kugel. She always gets back what the goods cost her.)
+    const m = Math.max(0, p - cost);
+    const byCount = c.type === "standing" || c.type === "special" ? thin((L.n[c.type] | 0) - 1, capOf(c.type)) : 1;
+    const w = Math.max(L.pw | 0, L.profit | 0), F = x => slope(x, ORDERS.dayProfit, ORDERS.unit);
+    const got = m > 0 ? Math.max(1, Math.round(m * Math.min(byCount, (F(w + m) - F(w)) / m))) : 0;      // (the thinner of the two, never both)
     L.pw = w + Math.round(m); p = cost + got;
     L.profit += got;
     if (!late) L.repN = (L.repN | 0) + 1;

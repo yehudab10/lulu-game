@@ -1,0 +1,331 @@
+// scripts/money-benchmark.mjs — 📏 THE MONEY BENCHMARK: one yardstick of coins per PLAYED hour for every way she earns, so the
+// owner and the builders compare the same numbers (golden rules 5 and 14; the spec: 3d/docs/next/ci-limits.md, first section).
+//
+//   node scripts/money-benchmark.mjs                      the table at the game's own SLOPE (earn/data.js)
+//   node scripts/money-benchmark.mjs --keep 0.7           …and the same table with another SLOPE.keep beside it (before → after)
+//   node scripts/money-benchmark.mjs --keep 0.85 --floor 0.02 --day-hours 2 --json
+//
+// EVERY GAME NUMBER IS IMPORTED (no copies): pays, caps, curves and prices come from the features' own data / rules modules;
+// where a feature has its own money sim, that sim is CALLED (the route: scripts/route-sim.mjs; trade: traderules' `sim`;
+// robbery: robbery/rules.js › simulate). What this file adds is only HOW SHE PLAYS — the PACE table below: the minutes a
+// job takes her and the share of the hour she spends looking (benchmark assumptions, said in one place, not game data).
+// Players: LAZY (takes what she runs into, low pay, slow), DECENT (a steady hour, the middle of each band), EXCELLENT (the
+// best kind of job each time, top pay, the fastest). Hour 1 of a real day carries the day's one-offs (the first-job bonus,
+// Ima's list); hours 2+ ride the slopes. Real estate, the farm and the route's helper pay by the PLAYED / real day, not by
+// her minutes: they are counted per played day and turned into an hour at --day-hours played hours a day (default 1).
+//
+// The knob (--keep / --floor): SLOPE (earn/data.js) is THE slope of the game; this run also moves careers' PAYROLL, which
+// carries the same two numbers. Safes (NOTICED), rent (RENT.step) and the farm keep their own curves and do not move.
+import { createRequire } from "module";
+import * as E from "../3d/js/features/earn/data.js";
+import { PAY as LIST } from "../3d/js/features/day/pay.js";
+import * as CD from "../3d/js/features/careers/data.js";
+import * as CR from "../3d/js/features/careers/rules.js";
+import { ROLES } from "../3d/js/features/careers/roles/index.js";
+import { PAY as FIN } from "../3d/js/features/finance/data.js";
+import * as RE from "../3d/js/features/realestate/data.js";
+import * as PS from "../3d/js/features/playershops/data.js";
+import { PEN } from "../3d/js/features/farm/data.js";
+import * as SD from "../3d/js/features/homes/safes-data.js";
+import * as HD from "../3d/js/features/heist/data.js";
+import * as CM from "../3d/js/features/crime/data.js";
+import * as ROB from "../3d/js/features/robbery/rules.js";
+import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
+import { JET } from "../3d/js/features/power/data.js";
+import { simAll as routeSim } from "./route-sim.mjs";
+
+const require = createRequire(import.meta.url);
+
+// ── HOW SHE PLAYS (the benchmark's assumptions — every other number is the game's) ───────────────────────────────────────
+/** Minutes a job takes at the EXCELLENT pace, getting there included (lazy × slow, decent × slow). */
+const avgSecs = Object.values(E.SHIFTS).reduce((a, s) => a + s.secs, 0) / Object.keys(E.SHIFTS).length;
+export const PACE = {
+    earn: { shift: avgSecs / 60 + 1.5, delivery: E.DELIVERY.quick / 60 + 3, ride: E.TOWN_RIDE.quick / 60 + 0.6, lost: (E.LOST.every[0] + E.LOST.every[1]) / 120 + 1.5, crew: 1 },
+    /** The floor test's fastest pace, task only (the same seconds as scripts/tests3d/earnlimits.js). */
+    fastest: { shift: 90, delivery: 120, ride: 60, lost: 60, crew: 20 },
+    list: { lazy: 25, decent: 18, excellent: 12 },         // minutes Ima's list takes her (its job item is one of the jobs)
+    career: { lazy: 6, decent: 4, excellent: 2 },          // minutes between shifts (the walk, the locker) on top of the shift
+    shop: { standing: 6, special: 8, catering: 12, load: 5 },
+    safe: { lazy: 15, decent: 10, excellent: 6, fastest: 2 },
+    crime: 4,                                               // minutes a small kind's spree takes (to its day's cap and a bit)
+    mailbox: 2, farm: 4,                                    // minutes a played day: the rent mailbox, the farm's eggs
+};
+const PLAYER = {
+    lazy: { pay: 0, slow: 2, idle: 0.35, kinds: ["ride", "lost", "crew", "shift"], good: false, roles: 1, q: "okay", catch: 0.25 },
+    decent: { pay: 0.5, slow: 1.4, idle: 0.15, kinds: ["shift", "delivery", "ride", "lost", "crew"], good: true, roles: 2, q: "okay", catch: 0.5 },
+    excellent: { pay: 1, slow: 1, idle: 0, kinds: ["shift", "delivery", "ride", "lost", "crew"], good: true, roles: CD.MAX_ROLES, q: "well", catch: 0.9 },
+};
+const WHO = ["lazy", "decent", "excellent"];
+const GRIND_H = 8;                                          // a grinder's day: this many played hours in one real day
+
+/** Run `fn` with SLOPE (and careers' PAYROLL, the same two numbers) set to keep / floor, then put them back. */
+export function withSlope(keep, floor, fn) {
+    const s = { ...E.SLOPE }, p = { keep: CD.PAYROLL.keep, floor: CD.PAYROLL.floor };
+    E.SLOPE.keep = keep; E.SLOPE.floor = floor; CD.PAYROLL.keep = keep; CD.PAYROLL.floor = floor;
+    try { return fn(); } finally { Object.assign(E.SLOPE, s); CD.PAYROLL.keep = p.keep; CD.PAYROLL.floor = p.floor; }
+}
+const band = (b, f) => b[0] + f * (b[1] - b[0]);
+
+// ── 💰 earn: a real day, hour by hour ──
+const JOBS = { shift: E.SHIFT, delivery: E.DELIVERY, ride: E.TOWN_RIDE, lost: E.LOST, crew: E.CREW };
+const PLACES = Object.keys(E.SHIFTS).length;
+function multOf(kind, st) {
+    const J = JOBS[kind], n = st.n[kind] || 0;
+    if (kind !== "shift") return E.thin(n, J.perDay, J.floor ?? E.SLOPE.floor);
+    // the back room (a 2nd shift at a place) or the slow hours (past perDay) — the thinner of the two, never both
+    const atPlace = Math.floor(n / PLACES);
+    return Math.min(E.thin(n, J.perDay), E.thin(atPlace, J.perPlace));
+}
+/** Coins in each of `hours` played hours of one real day (job by job: the best-paying job a minute she takes next). */
+export function earnDay(who, hours = 4) {
+    const P = PLAYER[who], st = { n: {} }, out = [];
+    let carry = 0, first = true;
+    for (let h = 0; h < hours; h++) {
+        let mins = 60 * (1 - P.idle) - carry, coins = 0;
+        if (h === 0) { mins -= PACE.list[who]; coins += 3 * LIST.item + LIST.home + (P.good ? LIST.good : 0); }
+        while (mins > 0) {
+            let best = null;
+            for (const k of P.kinds) {
+                const m = PACE.earn[k] * P.slow, pay = Math.max(1, Math.round(band(JOBS[k].pay, P.pay) * multOf(k, st)));
+                if (!best || pay / m > best.pay / best.m) best = { k, m, pay };
+            }
+            coins += best.pay + (first ? E.FIRST_JOB : 0); first = false;
+            st.n[best.k] = (st.n[best.k] || 0) + 1; mins -= best.m;
+        }
+        carry = -mins; out.push(coins);
+    }
+    return out;
+}
+/** Each earn kind at the floor, at the fastest pace (coins a played hour) — golden rule 5's floor test. */
+export function earnFloors() {
+    return Object.keys(JOBS).map(k => { const J = JOBS[k], p = Math.max(1, Math.round(J.pay[1] * E.thin(999, J.perDay, J.floor ?? E.SLOPE.floor))); return { line: `earn › ${k}`, each: p, perHour: Math.round(p * 3600 / PACE.fastest[k]) }; });
+}
+
+// ── 💼 careers: a real day of shifts at one rank ──
+const ROLE_LIST = [
+    ...Object.entries(ROLES).filter(([, r]) => r.pay && r.shift && r.pay.some(b => b[1] > 0)).map(([id, r]) => ({ id, pay: r.pay, mins: r.shift.mins })),
+    // Wall Street's desks (finance/data.js › PAY): their shifts are the careers engine's — the cop's length is assumed
+    ...Object.entries(FIN).map(([id, pay]) => ({ id, pay, mins: ROLES.cop.shift.mins })),
+];
+export function careerDay(who, rank, hours = 1) {
+    const P = PLAYER[who], q = P.q;
+    const roles = ROLE_LIST.map(r => ({ ...r, b: r.pay[rank - 1] })).sort((a, b) => b.b[1] - a.b[1]).slice(0, P.roles);
+    const per = {}, out = [];
+    let work = 0, carry = 0, i = 0;
+    for (let h = 0; h < hours; h++) {
+        let mins = 60 * (1 - P.idle) - carry, coins = 0;
+        while (mins > 0) {
+            const r = roles[i++ % roles.length], len = (q === "well" ? r.mins[0] : (r.mins[0] + r.mins[1]) / 2) * (who === "lazy" ? 1.3 : 1) + PACE.career[who];
+            const want = CR.payFor({ pay: r.pay }, rank, q), n = per[r.id] || 0;
+            const paid = CR.capPay(want, work, CD.CAREER_DAY, CR.roleMult(n));
+            coins += paid;                       // (earn's first-job 100 is counted once, in earn's hour 1)
+            work += want; per[r.id] = n + 1; mins -= len;
+        }
+        carry = -mins; out.push(coins);
+    }
+    return { out, roles: roles.map(r => r.id) };
+}
+
+// ── 🏚️ real estate: houses 1…10, the cheapest first ──
+export function rentCurve(upto = 10) {
+    const prices = Object.values(RE.BASE).map(b => b.price).sort((a, b) => a - b), rows = [];
+    let day = 0, cap = 0;
+    for (let n = 0; n < upto; n++) { const v = prices[n % prices.length]; day += v * RE.RENT.share * RE.netShare(n); cap += v; rows.push({ n: n + 1, perDay: Math.round(day), capital: cap }); }
+    return rows;
+}
+
+// ── 🏪 a player shop's orders: an hour of them (the day's first hour — the whole day's full-margin orders fit in it) ──
+export function shopHour(who) {
+    const O = PS.ORDERS, G = PS.GOODS, rep = { lazy: O.rep.mult[0], decent: O.rep.mult[2], excellent: O.rep.mult[O.rep.mult.length - 1] }[who];
+    const profit = (units, good, mult, fee, half = 1) => (units * G[good].cost * (mult * rep - 1)) * half + fee;
+    const best = kinds => kinds.reduce((a, k) => (G[k].cost > G[a].cost ? k : a));
+    const jobs = [];
+    const st = O.standing, sp = O.special, extra = who === "excellent" ? 1 : 0;       // (the excellent owner bought the second counter)
+    for (let i = 0; i < st.perDay + extra; i++) jobs.push({ p: profit(st.n, "kugel", st.mult, st.fee), m: PACE.shop.standing });
+    if (who !== "lazy") for (let i = 0; i < sp.perDay + extra; i++) jobs.push({ p: profit((sp.n[0] + sp.n[1]) / 2, "sushi", sp.mult, sp.fee), m: PACE.shop.special });
+    if (who === "excellent") {
+        const c = Object.values(O.catering).map(c => ({ c, p: profit((c.n[0] + c.n[1]) / 2, best(c.kinds), c.mult, c.fee) })).sort((a, b) => b.p - a.p)[0];
+        jobs.push({ p: c.p, m: PACE.shop.catering });
+        for (let i = 0; i < 2; i++) jobs.push({ p: profit(st.n, "kugel", st.mult, st.fee, 0.5), m: PACE.shop.standing });   // past the count: ½ the margin
+    }
+    let mins = PACE.shop.load, raw = 0;
+    for (const j of jobs) { if (mins + j.m > 60) break; mins += j.m; raw += j.p; }
+    const paid = E.slope(raw, O.dayProfit, O.unit);
+    return { perHour: Math.round(paid), raw: Math.round(raw), mins: Math.round(mins), capital: PS.LEASE.deposit + PS.LEASE.perDay + (who === "excellent" ? O.upgrades.counter.cost : 0) };
+}
+
+// ── 🔐 safes · 🦹 heist · 🚔 crime ──
+export function safesHour(who, hours = 1) {
+    const cash = who === "excellent" ? SD.SAFE.cash.max : who === "decent" ? (SD.SAFE.cash.min + SD.SAFE.cash.max) / 2 : SD.SAFE.cash.min;
+    let raw = 0, n = 0; const out = [];
+    for (let h = 0; h < hours; h++) { let c = 0; for (let k = 0; k < Math.floor(60 / PACE.safe[who]); k++) { const r = SD.takeOf(cash, n++, raw); raw = r.raw; c += r.take; } out.push(c); }
+    return out;
+}
+export function foilsHour(who, hours = 1) {
+    const every = (HD.TUNE.robbery.every[0] + HD.TUNE.robbery.every[1]) / 2, per = Math.floor(3600 / every * PLAYER[who].catch);
+    const top = { lazy: HD.PAY.foil[0], decent: HD.PAY.foil[1], excellent: HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle }[who];
+    let n = 0; const out = [];
+    for (let h = 0; h < hours; h++) { let c = 0; for (let k = 0; k < per; k++) c += Math.max(1, Math.round(top * HD.thinOf(n++, HD.TUNE.robbery.footDay))); out.push(c); }
+    return { out, per };
+}
+export function heistHour() {
+    const plan = HD.PLANS[HD.PLANS.length - 1], take = Math.round(HD.HEIST.base.midwood * plan.mul + HD.HEIST.heatBonus * plan.stars);
+    return { take, per: Math.floor(60 / HD.HEIST.cooldownMin), plan: plan.id };
+}
+const CRIME_KINDS = ["jaywalk", "park", "porch", "tags", "herring", "air"];
+export function crimeHour(who) {
+    const share = { lazy: 0.5, decent: 1, excellent: 1.5 }[who], kinds = who === "lazy" ? CRIME_KINDS.slice(0, 3) : CRIME_KINDS;
+    let c = 0, mins = 0;
+    for (const k of kinds) { const cap = CM.PAY[k].perDay; c += CM.dayCurve(cap * share, cap); mins += PACE.crime; }
+    return { perHour: Math.round(c), mins };
+}
+export function crimeFloors() {
+    // (a unit of a kind ≈ 30 s at the fastest; past a day's cap … the floor, as earnlimits measures it)
+    return CRIME_KINDS.map(k => { const cap = CM.PAY[k].perDay, u = Math.max(1, cap / 6), step = CM.dayCurve(cap * 40 + u, cap) - CM.dayCurve(cap * 40, cap); return { line: `crime › ${k}`, each: +step.toFixed(2), perHour: Math.round(step * 120) }; });
+}
+
+// ── the whole table ──
+let ROUTE = null, TRADE = null;
+function sims() {
+    if (!ROUTE) ROUTE = routeSim();
+    if (!TRADE) {
+        const T = require("./tests3d/traderules.js");
+        TRADE = T.load().then(M => ({
+            trips: [1, 2, 3, 4].map(trips => T.sim(M, { mode: "honest", trips })),
+            bags: [1, 2, 3, 4, 5, 6].map(bags => T.sim(M, { mode: "honest", trips: 1, bags })),
+            jet: [1, 2, 3, 4].map(trips => T.sim(M, { mode: "jet", trips })),
+            green: T.sim(M, { mode: "green", trips: 2 }),
+            fare: M.A.FARE,
+        }));
+    }
+    return TRADE.then(trade => ({ route: ROUTE, trade }));
+}
+
+/** One run at a SLOPE: { rows, curves, floors, bar } — rows are { group, line, who, perHour, capital, mins, risk, src }. */
+export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHours = 1 } = {}) {
+    const { route: R, trade: T } = await sims();
+    return withSlope(keep, floor, () => {
+        const rows = [], curves = [], floors = [];
+        const row = (group, line, who, perHour, capital, mins, risk, src) => rows.push({ group, line, who, perHour: Math.round(perHour), capital: Math.round(capital || 0), mins: Math.round(mins), risk, src });
+        // earn
+        const ED = {};
+        for (const w of WHO) {
+            ED[w] = earnDay(w, 4);
+            row("earn", "an hour of jobs · hour 1 (the first job 100 + Ima's list)", w, ED[w][0], 0, 60 * (1 - PLAYER[w].idle), "none (late = no pay)", "import");
+            row("earn", "an hour of jobs · hour 2", w, ED[w][1], 0, 60 * (1 - PLAYER[w].idle), "none", "import");
+            row("earn", "an hour of jobs · hour 4", w, ED[w][3], 0, 60 * (1 - PLAYER[w].idle), "none", "import");
+        }
+        const grind = earnDay("excellent", GRIND_H);
+        row("earn", `a grinder's day: ${GRIND_H} h, an hour on average (last hour ${grind[GRIND_H - 1]})`, "excellent", grind.reduce((a, b) => a + b, 0) / GRIND_H, 0, 60, "none", "import");
+        curves.push({ name: "earn › a grinder's day, cumulative by hour", tot: cum(grind) });
+        floors.push(...earnFloors());
+        // careers
+        for (let rank = 1; rank <= 5; rank++) for (const w of WHO) {
+            const d = careerDay(w, rank, 1);
+            row("careers", `rank ${rank} (${d.roles.join(" + ")}) · hour 1`, w, d.out[0], 0, 60 * (1 - PLAYER[w].idle), "strikes / a fine if she's bent; honest: none", "import");
+        }
+        const cg = careerDay("excellent", 5, GRIND_H);
+        row("careers", `rank 5, a grinder's day: ${GRIND_H} h, an hour on average (last hour ${cg.out[GRIND_H - 1]})`, "excellent", cg.out.reduce((a, b) => a + b, 0) / GRIND_H, 0, 60, "none", "import");
+        curves.push({ name: "careers › rank 5 grinder's day, cumulative by hour", tot: cum(cg.out) });
+        const topBand = Math.max(...ROLE_LIST.map(r => r.pay[4][1])), fast = Math.min(...ROLE_LIST.map(r => r.mins[0]));
+        floors.push({ line: "careers › a top shift at the floor", each: Math.round(topBand * CD.PAYROLL.floor), perHour: Math.round(topBand * CD.PAYROLL.floor * 60 / fast) });
+        // real estate
+        const rc = rentCurve(10);
+        for (const r of rc) row("realestate", `${r.n} house${r.n > 1 ? "s" : ""} (cheapest first) — ${r.perDay} a played day`, "any", r.perDay / dayHours, r.capital, PACE.mailbox / dayHours, `vacancy ${RE.RENT.vacancy * 100} %, the mortgage's foreclosure, a bigger target`, "import");
+        curves.push({ name: "realestate › houses 1…10, a played day", tot: rc.map(r => r.perDay) });
+        // the route (its own sim)
+        row("route", R.ops.lazy.who, "lazy", R.ops.lazy.perHour, R.ops.lazy.capital, R.ops.lazy.workMin / (R.ops.lazy.days * 0.5), "jams, theft from a machine, Shloimy undercuts", "sim:route-sim");
+        for (const k of ["decent", "excellent"]) R.tables[k].forEach(r => row("route", `${k}: ${r.N} machine${r.N > 1 ? "s" : ""}`, k, r.perHour, r.capital, r.minPerHour, "jams, theft, rivals", "sim:route-sim"));
+        R.helped.excellent.forEach(r => row("route", `excellent + the helper: ${r.N} machines (he skims ${r.skimmed})`, "excellent", r.perHour, r.capital, r.herMinPerHour, "the helper skims / quits", "sim:route-sim"));
+        for (const k of WHO) { const c = R.carts[k]; row("route", `🌭 the cart (${c.town}, serves ${Math.round(c.skill * 100)} %)`, k, c.perHour, 0, c.minPerHour, "a slow line", "sim:route-sim"); }
+        row("route", "excellent 5 machines + the Gelt Street cart", "excellent", R.all.perHour, R.ops.excellent.capital, R.all.minPerHour, "jams, theft, rivals", "sim:route-sim");
+        for (const k of ["decent", "excellent"]) curves.push({ name: `route › ${k} 1…12 machines, a played hour`, tot: R.tables[k].map(r => r.perHour) });
+        curves.push({ name: "route › excellent + helper 1…12 machines", tot: R.helped.excellent.map(r => r.perHour) });
+        // trade (its own sim)
+        const jetCap = Math.round(JET.buy * JET.broker);
+        T.bags.forEach((r, i) => row("trade", `suitcase, 1 trip a played day, ${i + 1} bag${i ? "s" : ""}`, i === 0 ? "lazy" : "excellent", r.perHour, r.capital, 60, "customs (red lane: duty only)", "sim:traderules"));
+        T.trips.forEach((r, i) => row("trade", `suitcase, ${i + 1} trip${i ? "s" : ""} a played day`, i === 0 ? "decent" : "excellent", r.perHour, r.capital, 60, "customs (red lane: duty only)", "sim:traderules"));
+        T.jet.forEach((r, i) => row("trade", `her jet (or TKA, whichever pays), ${i + 1} trip${i ? "s" : ""} a day — before the hangar's bills`, "excellent", r.perHour, r.capital + jetCap, 60, `the jet ${jetCap.toLocaleString("en-US")} + ${JET.upkeep} a played day`, "sim:traderules"));
+        row("trade", "the green lane every crossing, 2 trips a day", "crooked", T.green.perHour, T.green.capital, 60, `stopped ${T.green.caught}× of ${T.green.went * 2} crossings (${T.green.fed} federal)`, "sim:traderules");
+        curves.push({ name: "trade › trips 1…4 (net over 30 days)", tot: T.trips.map(r => r.net) }, { name: "trade › bags 1…6 (net)", tot: T.bags.map(r => r.net) }, { name: "trade › jet trips 1…4 (net)", tot: T.jet.map(r => r.net) });
+        // the farm
+        const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
+        row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // a player shop
+        for (const w of WHO) { const s = shopHour(w); row("playershops", `orders, the keen hour (${s.raw} of margin → ${s.perHour} after the day's slope)`, w, s.perHour, s.capital, s.mins, "late = less; the lease's locks", "import"); }
+        // safes, heist, crime, robbery
+        for (const w of WHO) row("safes", `a safe every ${PACE.safe[w]} min, hour 1`, w, safesHour(w)[0], 0, 60, `${SD.SAFE_CHARGE} in court if caught`, "import");
+        const sg = safesHour("excellent", GRIND_H);
+        row("safes", `a grinder's day: ${GRIND_H} h, an hour on average (last hour ${sg[GRIND_H - 1]})`, "excellent", sg.reduce((a, b) => a + b, 0) / GRIND_H, 0, 60, `${SD.SAFE_CHARGE}`, "import");
+        curves.push({ name: "safes › a grinder's day, cumulative by hour", tot: cum(sg) });
+        floors.push({ line: "safes › a fat safe at the floor", each: Math.max(1, Math.round(SD.SAFE.cash.max * SD.NOTICED.floor)), perHour: Math.max(1, Math.round(SD.SAFE.cash.max * SD.NOTICED.floor)) * Math.floor(60 / PACE.safe.fastest) });
+        for (const w of WHO) { const f = foilsHour(w); row("heist", `foiling robberies (she catches ${f.per} an hour) — honest`, w, f.out[0], 0, 60, "a crash, a heart", "import"); }
+        const fg = foilsHour("excellent", GRIND_H);
+        curves.push({ name: "heist › foils, a grinder's day, cumulative", tot: cum(fg.out) });
+        floors.push({ line: "heist › a foil at the floor", each: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))), perHour: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))) * Math.floor(3600 / HD.TUNE.robbery.every[0]) });
+        const hh = heistHour();
+        row("heist", `the bank job (${hh.plan}), ${hh.per} an hour if she gets clean away — no sim of the chase`, "crooked", hh.take * hh.per, 0, 60, `★★★★ chase; busted = ${HD.HEIST.warrant}`, "import");
+        for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
+        floors.push(...crimeFloors());
+        for (const way of ["sneak", "atm", "truck", "cage", "envelope"]) {
+            const once = ROB.simulate({ way, jobs: 1, gapMin: 1440, careers: 4000, seed: 61 }), farm = ROB.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 63 });
+            row("robbery", `${way}: its best hour = ONE careful job (its EV; the rest of the hour free) — farming it every 10 min: ${Math.round(farm.perHour)}/h`, "crooked", once.firstJob, 0, 10, `best clean ${once.maxClean}; farming loses`, "sim:robbery/rules.simulate");
+        }
+        // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
+        const bar = ED.decent[1];
+        return { rows, curves, floors, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
+    });
+}
+const cum = a => a.reduce((o, x) => (o.push((o.length ? o[o.length - 1] : 0) + x), o), []);
+
+/** Played hours to each Gelt Street home for the best honest lines (their capital paid first). */
+export function homes(B) {
+    const pick = (g, re) => B.rows.filter(r => r.group === g && re.test(r.line)).sort((a, b) => b.perHour - a.perHour)[0];
+    const lines = [pick("earn", /grinder/), pick("careers", /grinder/), pick("route", /\+ the Gelt Street cart/), pick("route", /excellent: 12/), pick("trade", /suitcase, 1 trip/), pick("trade", /jet.*1 trip/), pick("realestate", /^10 houses/), pick("playershops", /keen/)].filter(Boolean);
+    return lines.map(r => ({ line: `${r.group} › ${r.line}`, perHour: r.perHour, capital: r.capital, hours: ORDER.map(id => ({ id, price: RES[id].price, h: Math.round((RES[id].price + r.capital) / Math.max(1, r.perHour)) })) }));
+}
+
+// ── the rules (scripts/tests3d/moneybench.js runs these) ──
+export function violations(B) {
+    const v = [];
+    for (const r of B.rows) if (r.who === "lazy" && r.group !== "earn" && r.perHour > B.bar) v.push({ rule: "lazy > earn decent", line: `${r.group} › ${r.line}`, n: r.perHour, bar: B.bar });
+    for (const c of B.curves) c.tot.forEach((x, i) => { if (i && x < c.tot[i - 1]) v.push({ rule: "total(n+1) < total(n)", line: c.name, n: x, bar: c.tot[i - 1], at: i + 1 }); });
+    for (const f of B.floors) if (f.perHour > B.bar) v.push({ rule: "floor at the fastest pace > earn decent", line: f.line, n: f.perHour, bar: B.bar });
+    return v;
+}
+
+// ── print ──
+const pad = (s, n) => String(s).padStart(n), padE = (s, n) => String(s).padEnd(n);
+function print(A, Bk) {
+    const tag = (B) => `keep ${B.slope.keep} · floor ${B.slope.floor}`;
+    console.log(`📏 THE MONEY BENCHMARK — coins per PLAYED hour (${tag(A)}${Bk ? ` → ${tag(Bk)}` : ""}; per-day earners at ${A.dayHours} played h a day)`);
+    console.log(`   the bar: earn's DECENT honest hour = ${A.bar} (hours 1…4 of a decent day: ${A.earnDecent.join(", ")})${Bk ? ` → ${Bk.bar}` : ""}\n`);
+    console.log(`${padE("group", 12)}${padE("who", 10)}${pad("/played h", 10)}${Bk ? pad("→ /h", 8) : ""}${pad("capital", 10)}${pad("min/h", 7)}  ${padE("line", 92)} risk · source`);
+    let g = "";
+    A.rows.forEach((r, i) => {
+        if (r.group !== g) { g = r.group; console.log("─".repeat(160)); }
+        console.log(`${padE(r.group, 12)}${padE(r.who, 10)}${pad(r.perHour, 10)}${Bk ? pad(Bk.rows[i].perHour, 8) : ""}${pad(r.capital ? r.capital.toLocaleString("en-US") : "—", 10)}${pad(r.mins, 7)}  ${padE(r.line, 92)} ${r.risk} · ${r.src}`);
+    });
+    console.log("\nfloors at the fastest pace (golden rule 5: ≤ the bar):");
+    A.floors.forEach((f, i) => console.log(`   ${padE(f.line, 36)} ${pad(f.each, 6)} a unit → ${pad(f.perHour, 5)} an hour${Bk ? ` → ${Bk.floors[i].perHour}` : ""}`));
+    console.log("\ncurves (golden rule 14 › More never makes less):");
+    A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
+    for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {
+        console.log(`\nplayed hours to each Gelt Street home${nm} (the line's capital paid first):`);
+        for (const h of homes(B)) console.log(`   ${padE(h.line, 80)} ${pad(h.perHour, 5)}/h  ${h.hours.map(x => `${x.price.toLocaleString("en-US")}: ${x.h.toLocaleString("en-US")} h`).join(" · ")}`);
+    }
+    for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {
+        const v = violations(B);
+        console.log(`\nviolations${nm}: ${v.length ? "" : "none"}`);
+        for (const x of v) console.log(`   ✗ ${x.rule}: ${x.line} — ${x.n} vs ${x.bar}${x.at ? ` (at ${x.at})` : ""}`);
+    }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+    const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
+    const keep = arg("--keep", E.SLOPE.keep), floor = arg("--floor", E.SLOPE.floor), dayHours = arg("--day-hours", 1);
+    const A = await bench({ dayHours });
+    const Bk = keep !== E.SLOPE.keep || floor !== E.SLOPE.floor ? await bench({ keep, floor, dayHours }) : null;
+    if (process.argv.includes("--json")) { console.log(JSON.stringify({ now: A, knob: Bk, homes: homes(A), violations: violations(A) })); process.exit(0); }
+    print(A, Bk);
+}

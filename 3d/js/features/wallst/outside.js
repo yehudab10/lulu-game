@@ -54,7 +54,7 @@ on("manhattan:built", e => { try { build(e && e.root); } catch (err) { OUT.err =
 on("manhattan:gone", () => drop());
 
 // ── the doors + the carts: ✋ spots (positions only while she's in Manhattan) ──
-/** A home's door (the residences) is open at any hour, Shabbos too — the doorman decides (gate("penthouseDoor")). */
+/** A home's door (the residences) is open at any hour, Shabbos too — the doorman decides (gate("<room>Door")). */
 const openFor = D => !!(D && D.home) || doorsOpen();
 function enterDoor(D) {
     if (D.home) {
@@ -93,7 +93,7 @@ export function paperLine() {
 }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank", "boiler", "grill", "goat", "penthouse"]) {
+    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank", "boiler", "grill", "goat", "penthouse", "resShaft", "resLoft", "resCrown"]) {
         const spot = {
             r: 2.8, door: true, short: "ENTER",
             pos: () => { const D = OUT.S && there() && OUT.S.doors.find(d => d.id === key); if (!D) return null; const p = W(D.x, D.z); return { x: p.x, z: p.z, nx: D.fx, nz: D.fz }; },
