@@ -33,6 +33,7 @@ import * as ROB from "../3d/js/features/robbery/rules.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
+import * as HR from "../3d/js/features/heist/rules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import { simAll as routeSim } from "./route-sim.mjs";
@@ -171,10 +172,6 @@ export function foilsHour(who, hours = 1) {
     for (let h = 0; h < hours; h++) { let c = 0; for (let k = 0; k < per; k++) c += Math.max(1, Math.round(top * HD.thinOf(n++, HD.TUNE.robbery.footDay))); out.push(c); }
     return { out, per };
 }
-export function heistHour() {
-    const plan = HD.PLANS[HD.PLANS.length - 1], take = Math.round(HD.HEIST.base.midwood * plan.mul + HD.HEIST.heatBonus * plan.stars);
-    return { take, per: Math.floor(60 / HD.HEIST.cooldownMin), plan: plan.id };
-}
 const CRIME_KINDS = ["jaywalk", "park", "porch", "tags", "herring", "air"];
 export function crimeHour(who) {
     const share = { lazy: 0.5, decent: 1, excellent: 1.5 }[who], kinds = who === "lazy" ? CRIME_KINDS.slice(0, 3) : CRIME_KINDS;
@@ -266,8 +263,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         const fg = foilsHour("excellent", GRIND_H);
         curves.push({ name: "heist › foils, a grinder's day, cumulative", tot: cum(fg.out) });
         floors.push({ line: "heist › a foil at the floor", each: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))), perHour: Math.max(1, Math.round((HD.PAY.foil[1] + HD.PAY.foilClean + HD.PAY.tackle) * HD.thinOf(999, HD.TUNE.robbery.footDay))) * Math.floor(3600 / HD.TUNE.robbery.every[0]) });
-        const hh = heistHour();
-        row("heist", `the bank job (${hh.plan}), ${hh.per} an hour if she gets clean away — no sim of the chase`, "crooked", hh.take * hh.per, 0, 60, `★★★★ chase; busted = ${HD.HEIST.warrant}`, "import");
+        // 🏦 the bank job, priced by heist's own chase sim (heist/rules.js › simulate): ONE careful heist, and a farm of 30
+        for (const plan of HD.PLANS) {
+            const once = HR.simulate({ plan: plan.id, careers: 4000, seed: 21 }), farm = HR.simulate({ plan: plan.id, jobs: 30, careers: 2000, seed: 22 });
+            row("heist", `the bank job (${plan.id}): its best hour = ONE careful heist (its EV) — 30 of them: ${Math.round(farm.mean)}`, "crooked", Math.round(once.firstJob), 0, 30, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★; on file till booked; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
+            crooked.push({ group: "heist", job: `the bank job (${plan.id})`, size: "big", clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the take on file back + ${HD.HEIST.fine} + the camp`, src: "sim:heist/rules.simulate" });
+        }
         for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
         floors.push(...crimeFloors());
         // 🦹 THE CROOKED LINES (ci/crimepay): each job's best clean take, the EV of ONE careful job, the EV of farming it, and

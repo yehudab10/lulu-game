@@ -31,7 +31,7 @@ module.exports = {
     t.check(`the crooked lines: ${C.length} jobs (${C.map(c => `${c.group} › ${c.job} ${c.size}: clean ${c.clean} · EV once ${c.once} · farm ${c.farm}`).join(" | ")})`, C.length >= 8 && C.every(c => [c.clean, c.once].every(Number.isFinite) && (c.farm === null || Number.isFinite(c.farm))));
     t.check(`CROOKED BANDS: small < bar/6 clean, middle ≤ bar, big 2–4 bars ONCE, one careful EV > 0 and under the honest coins of its time, farming < 0${by("crooked band").length ? " ✗ " + by("crooked band").join(" · ") : ""}`, !by("crooked band").length && C.some(c => c.size === "big"));
     const bars = [];
-    for (const f of ["robbery/data.js", "secrets/data.js", "campus/labrules.js"]) { const D = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", ...f.split("/"))).href); bars.push([f.split("/")[0], D.BAR.hour]); }
+    for (const f of ["robbery/data.js", "secrets/data.js", "campus/labrules.js", "heist/data.js"]) { const D = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", ...f.split("/"))).href); bars.push([f.split("/")[0], D.BAR.hour]); }
     t.check(`every crooked feature's BAR is the measured bar ±10 % (${B.bar}: ${bars.map(([f, n]) => `${f} ${n}`).join(", ")})`, bars.every(([, n]) => Math.abs(n - B.bar) <= 0.1 * B.bar));
     const H = M.homes(B);
     t.check(`hours to the Gelt Street homes are printed for ${H.length} honest lines (e.g. ${H[0].line}: ${H[0].hours.map(x => x.h).join(" / ")} h)`, H.length >= 6 && H.every(h => h.hours.length === 4 && h.hours.every((x, i) => i === 0 || x.h > h.hours[i - 1].h)));

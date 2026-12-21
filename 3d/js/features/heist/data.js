@@ -30,8 +30,13 @@ export const PAY = {
  *  before this one (0-based), `free` = the full ones (limitsrules). */
 export const thinOf = (n, free) => thin(n, free);
 export const THIN_LINE = ["The shopkeeper: \"YOU again? We passed the hat — it's a small hat today.\"", "\"Hero of the block AGAIN? The block's run out of thank-you money. Here's what's left.\"", "The cop, writing it up: \"Lulu. Of course. The reward fund's thin today, kid.\""];
+/** THE BAR (ci/crimepay): earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps it within 10 %),
+ *  and what a bust's time costs her in those coins (the arrest + court's scene; a federal charge's camp — features/fedprison). */
+export const BAR = { hour: 950, arrest: 0.05, camp: 0.7 };
 export const HEIST = {
-    base: { lakewood: 360, midwood: 420 },   // the take before the plan's multiplier and lost bags
+    // the take before the plan's multiplier and lost bags — CLEAN coins, a real score ONCE: ~2–4 honest hours (ci/crimepay;
+    // was 360 / 420 when "an honest hour" was guessed at ~200). Rare by the world: one bank a run, the cooldown, the bank remembers.
+    base: { lakewood: 2400, midwood: 2700 },
     bags: 3,                 // money bags in the back seat; a hard crash bounces one out
     bagLost: 0.2,            // each lost bag costs this much of the take
     bagImpact: 9,            // m/s: a crash at least this hard loses a bag (max 2 lost)
@@ -40,7 +45,17 @@ export const HEIST = {
     arriveR: 15,             // m from the bank's door: pull up out front…
     arriveV: 5,              // …slower than this (m/s)
     warrant: "BANK HEIST (WITH A BANANA)",
+    // ⚖️ THE COURT (ci/crimepay — a bust hurts in proportion to the take): booked with BANK HEIST on the sheet → every clean
+    // take still ON FILE (since she was last booked for it) goes back × restitution + the court's fine, from her wallet as
+    // far as it goes (never into debt; job.js › clawback). A clean getaway is hers only until that warrant comes up.
+    restitution: 1,
+    fine: 1000,
 };
+/** 🚓 THE CHASE, priced (ci/crimepay — the smallest honest sim of the getaway, heist/rules.js › simulate): the chance a getaway
+ *  ends in a bust by the plan's ★ (law's own escalation: faster cruisers, longer searches, reinforcements every 6 s — more
+ *  stars, worse odds), the chance a hard crash bounces a bag out, and the chance she is booked again some later day while
+ *  the warrant's on file (a pull-over, another job: the court then takes the take back). Estimates for a decent driver. */
+export const CHASE = { bust: [0, 0.2, 0.3, 0.4, 0.5, 0.55], bag: 0.25, later: 0.25 };
 /** The getaway plans (picked after casing the bank). stars = the chase's heat at the door. */
 export const PLANS = [
     { id: "quiet", emoji: "🤫", name: "THE QUIET ONE", stars: 2, mul: 0.75, blurb: "a silent alarm (it's Bubbe's hearing aid) · ★★ · 0.75× take" },
@@ -189,6 +204,7 @@ export const JOB = {
     go: "<b>🚨 GO GO GO!</b><small>lose the cops: break their line of sight, hide, take an exit, change your look</small>",
     paid: (n, stars) => `<b>😎 CLEAN GETAWAY! +${n} 💰</b><small>${stars}★ shaken · the warrant's on file now — lie low</small>`,
     busted: "<b>🚔 BUSTED WITH THE BAGS</b><small>the rugelach is evidence now</small>",
+    claw: n => `⚖️ The bank wants its money back: −${n} 💰 (the heist on file + the court's fine)`,
     failed: "<b>💸 The job's off</b><small>the bags went back to the bank</small>",
     lulu: ["Is this what Bubbe meant by 'make a withdrawal'?", "Act natural. ACT NATURAL.", "I am SO grounded."],
 };
