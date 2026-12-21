@@ -277,7 +277,8 @@ export function* buildSkyline(B) {
         if ((cx - mid.x) * nx + (cz - mid.z) * nz < 0) { nx = -nx; nz = -nz; }
         let u = 0;
         while (u < len) {
-            const w = 16 + R() * 12, d = 14 + R() * 8, h = 13 + Math.floor(R() * 5) * 3.2 + (R() < 0.15 ? 12 : 0);
+            const SH = def.skylineH;      // (a tall city's own heights — Manhattan: { min, max } m)
+            const w = 16 + R() * 12, d = 14 + R() * 8, h = SH ? 3.2 * Math.round((SH.min + R() * R() * (SH.max - SH.min)) / 3.2) : 13 + Math.floor(R() * 5) * 3.2 + (R() < 0.15 ? 12 : 0);
             const off = 6 + d / 2 + R() * 6;
             const x = x0 + ux * (u + w / 2) + nx * off, z = z0 + uz * (u + w / 2) + nz * off;
             const body = new THREE.BoxGeometry(d, h, w); body.rotateY(rot); body.translate(x, h / 2, z);
