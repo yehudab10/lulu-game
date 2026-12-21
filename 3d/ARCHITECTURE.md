@@ -2017,6 +2017,21 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**Props that are for something (features/houseitems, ci/props — roadmap 75; audit `docs/next/ci-props.md`):** landing 1 —
+the inventory is HAND + 2 POCKETS (`BAG_MAX` 3; `S.away` = the hand is empty, everything pocketed). `plan(it)` says what a
+press would do HERE (a context row first, food + a chasing cop → DROP, then the item's `verbs` with a target, else STOW) →
+`{ verb, label, short, lose, asked, target }`; `use()` does it. STOW puts it away (act STOW: the `pocket` gesture, it shrinks
+into her bag; the hand prop is kept drawn `R.keepT` until it gets there), a press with an empty hand = TAKE (it grows into her
+hand), double press / 🔄 = the next thing. A loss nobody asked for (`lose && !asked`: eat, give to a stranger, throw, a toss
+from the car with nobody to land on) is ARMED by the first press (act OFFER: the `reach` gesture) and done by a second within
+3 s; giving back to its owner / Fayge, a chasing cop, a context row count as asked. The hand chip (`#hiChip`, a `.pill` in
+`#hud .hud-tl`, on foot while she carries anything; rebuilt only when its text changes, polled 5×/s) and the 🎒 touch button
+show `plan()`'s label. Every line `say()`s with `own: true` (it answers her press — the pop-up ration never drops it). SQUEAK /
+WEAR lampshade call `ctx.homes.stare(r, n, lines, kidLines)` (homes/crowd.js `crowdStare`: the nearest ≤ 4 look at her, kids
+hop + wave, grown-ups point, one says a `STARE` line) and record a react deed (`MARKS`, group street, once per prop + verb a
+played day). `add()` refuses a 4th thing (a line). `law:arrest` drops the stolen things (evidence). WEAR / SHOW are no longer
+fallbacks; the black hat only goes back (its owner, the shul's gabbai); challah is food and a gift (no DROP / TOSS / crumbs).
+
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
 house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
 BLOCK WITHOUT ONE: `setDoors()` gets the town's doors in street order from homes/index.js, `runsOf()` cuts them into runs of

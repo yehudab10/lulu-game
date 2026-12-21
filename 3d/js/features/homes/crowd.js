@@ -892,6 +892,22 @@ export function crowdHonk() {
     return near.length;
 }
 
+/** features/houseitems (ci/props): something she just did with a prop made the street look — the nearest folks within `r`
+ *  turn to her (a kid hops + waves / laughs, a grown-up points), and the nearest grown-up says `lines` (one of them) if
+ *  given. → the people who looked ([{x, z, kid}]) — for whoever remembers it. Cheap: no models, just their look targets. */
+export function crowdStare(r = 14, n = 4, lines = null, kidLines = null) {
+    if (!C.on) return [];
+    const lp = luluPos();
+    const near = C.peds.filter(p => p.kind !== "bike" && p.type !== "dog" && p.x != null && Math.hypot(p.x - lp.x, p.z - lp.z) < r)
+        .sort((a, b) => Math.hypot(a.x - lp.x, a.z - lp.z) - Math.hypot(b.x - lp.x, b.z - lp.z)).slice(0, n);
+    for (const p of near) { p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2.6; if (p.look === "kid") { p.waveT = 1.6; p.hopT = 0.8; p.jumpT = 0.3; } else p.pointT = 1.6; }
+    const kid = near.find(p => p.look === "kid"), grown = near.find(p => p.look !== "kid");
+    const who = (kidLines && kid) ? kid : grown;
+    const pool = who === kid ? kidLines : lines;
+    if (who && pool && pool.length) sayAt(who, pool[Math.floor(Math.random() * pool.length)], 2.4, who === kid ? "nice" : "angry");
+    return near.map(p => ({ x: p.x, z: p.z, kid: p.look === "kid", id: p.id }));
+}
+
 // ── speech bubbles: pooled anchors that follow the speaker ───────────────
 // 🌍 ONE LINE FOR EVERYONE (golden rule 11): a street person's reaction line (the bell, a scatter, the gossip, a honk) is
 // picked from a hash of THAT person's stable id + a world-clock slot (ctx.mp.pick) — two players by the same person hear the

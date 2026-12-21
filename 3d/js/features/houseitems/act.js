@@ -8,7 +8,7 @@
 //     own in a room) + a comic word over whoever got it (BONK! · PSSHT! · THWUMP!) + their reaction (a dazed cop sways)
 //   • a SOUND
 // index.js decides WHAT a use does (and does it at once, as before); this file only shows it: play(kind, opts).
-// Kinds: BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT DROP SQUEAK GIVE WEAR UNWEAR SHOW · CRUMBS FLIP PUSH STEAM
+// Kinds: BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT DROP SQUEAK GIVE WEAR UNWEAR SHOW · STOW TAKE OFFER · CRUMBS FLIP PUSH STEAM
 // (contexts.js rows name one with `fx`). Cheap: no new draw calls but the thing in flight; nothing runs when idle.
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
@@ -273,6 +273,25 @@ const KINDS = {
         r.end = () => { if (h) h.rotation.x -= Math.PI; };
         return r;
     },
+    // ── the bag (ci/props): putting a thing away, taking it out, holding it out before a second press ──
+    // into her bag: the arm goes down to her side, the thing shrinks away into it
+    STOW: (env, o) => {
+        const held = () => (typeof o.held === "function" ? o.held() : o.held);
+        let h0 = null;
+        const r = start(env, "pocket", [[0.05, () => { h0 = held(); }], [beatOf("pocket"), () => snd("tok")]], (dt, t) => { const h = h0 || held(); if (h) h.scale.setScalar(Math.max(0.05, 1 - Math.max(0, t - 0.15) / 0.3)); }, 0, 0.5);
+        r.end = () => { if (h0) h0.scale.setScalar(1); };
+        return r;
+    },
+    // out of her bag: the hand comes up from her side, the thing grows into it
+    TAKE: (env, o) => {
+        const held = () => (typeof o.held === "function" ? o.held() : o.held);
+        snd("pop");
+        const r = start(env, "pocket", [[0.6, () => { const h = held(); if (h) h.scale.setScalar(1); }]], (dt, t) => { const h = held(); if (h) h.scale.setScalar(Math.min(1, 0.1 + Math.max(0, t - 0.25) / 0.35 * 0.9)); }, 0, 0.6);
+        r.end = () => { const h = held(); if (h) h.scale.setScalar(1); };
+        return r;
+    },
+    // held out (a loss she didn't confirm yet): she offers it forward, a little wobble — "press again"
+    OFFER: (env, o) => { turnTo(env, o.target); snd("air"); return start(env, "reach", [[beatOf("reach"), () => { const h = hand(env, _a); burst(env, h, PAL.spark, 5, 0.6, 0.3, 0.5, 0.8); }]]); },
     // ── the contexts' own (contexts.js `fx`) ──
     // crumbled and scattered for the birds
     CRUMBS: (env, o) => { snd("whoosh"); return start(env, "toss", [[beatOf("toss"), () => { const h = hand(env, _a), f = facing(env); for (let i = 0; i < 22; i++) env.puff(h.x, h.y, h.z, f.x * rnd(1.5, 4) + rnd(-1, 1), rnd(0.5, 2.2), f.z * rnd(1.5, 4) + rnd(-1, 1), rnd(0.22, 0.4), rnd(0.7, 1.2), PAL.crumb[i % 3]); snd("tok"); }]]); },

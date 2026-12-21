@@ -58,11 +58,14 @@ module.exports = {
       for (let k = 0; k < 3; k++) {
         await g(`(${I}.add("kugel", null, false), ctx.G.hearts = Math.max(1, ctx.G.maxHearts - 1), true)`);
         const h0 = await g(`ctx.G.hearts`);
+        const r0 = await g(`${I}.use()`);          // (ci/props: eating is a loss nobody asked for — the first press only holds it out)
+        const h1 = await g(`ctx.G.hearts`);
         const r = await g(`${I}.use()`);
-        heals.push([r && r.verb, (await g(`ctx.G.hearts`)) - h0]);
+        heals.push([r0 && r0.verb, h1 - h0, r && r.verb, (await g(`ctx.G.hearts`)) - h0]);
       }
-      t.check("EAT: a kugel = a heart back, then the per-run cap (2)", heals[0][0] === "EAT" && heals[0][1] === 1 && heals[1][1] === 1 && heals[2][1] === 0, JSON.stringify(heals));
-      t.check("…eaten = gone", !(await g(`${I}.bag`)).some(x => x.id === "kugel"));
+      t.check("EAT: the first press holds it out (nothing eaten yet), the second eats it = a heart back", heals[0][0] === "ARM:EAT" && heals[0][1] === 0 && heals[0][2] === "EAT" && heals[0][3] === 1 && heals[1][3] === 1, JSON.stringify(heals));
+      t.check("…then the per-run cap (2): a third isn't offered to eat — it's put away, not lost", heals[2][0] === "STOW" && heals[2][2] === "TAKE" && heals[2][3] === 0 && (await g(`${I}.bag`)).filter(x => x.id === "kugel").length === 1, JSON.stringify(heals));
+      await g(`(${I}.debug.S.bag = ${I}.debug.S.bag.filter(x => x.id !== "kugel"), ${I}.debug.S.away = false, ${I}.debug.S.hand = 0, true)`);
     });
 
     await step("DROP", async () => {
@@ -86,11 +89,17 @@ module.exports = {
       const h = await g(`ctx.homes.household(${K})`);
       { const dx = h.ap.x - h.door.x, dz = h.ap.z - h.door.z, d = Math.hypot(dx, dz) || 1; await stand(h.ap.x + dx / d * 3, h.ap.z + dz / d * 3); } await t.frames(4);
       const k0 = await g(`(ctx.homes.family(${K}) || {}).kept | 0`);
+      await g(`(${I}.add("lampshade", ${K}, true), true)`);
       const r = await g(`${I}.use()`);
-      t.check("the pan in front of its own family's door → they notice (WEAR, and homes remembers)", r && r.verb === "WEAR" && (await g(`${I}.debug.R.log.some(e => e.ev === "owner")`)) && ((await g(`(ctx.homes.family(${K}) || {}).kept | 0`)) === k0 + 1), JSON.stringify(r));
-      t.check("…on her head now", (await g(`${I}.debug.worn()`)) === "pan");
+      t.check("their lampshade on her head in front of its own family's door → they notice (homes remembers)", r && r.verb === "WEAR" && (await g(`${I}.debug.R.log.some(e => e.ev === "owner")`)) && ((await g(`(ctx.homes.family(${K}) || {}).kept | 0`)) === k0 + 1), JSON.stringify(r));
+      t.check("…on her head now", (await g(`${I}.debug.worn()`)) === "lampshade");
       await g(`${I}.use()`);
       t.check("…and off again", (await g(`${I}.debug.worn()`)) === null);
+      await g(`(${I}.take("lampshade"), true)`);
+      const r2 = await g(`${I}.use()`);
+      t.check("the pan with nothing to do here → put away (ci/props: never a pointless hat), the hand empty, not lost", r2 && r2.verb === "STOW" && (await g(`${I}.hand`)) === null && (await g(`${I}.away`)) && (await g(`${I}.bag`)).some(x => x.id === "pan"), JSON.stringify(r2));
+      const r3 = await g(`${I}.use()`);
+      t.check("…a press with an empty hand takes it out again", r3 && r3.verb === "TAKE" && (await g(`${I}.hand`)) === "pan", JSON.stringify(r3));
     });
 
     await step("the button + swap", async () => {

@@ -36,7 +36,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
-import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders } from "./crowd.js";
+import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdStare, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
@@ -644,6 +644,8 @@ ctx.homes = {
     /** features/houseitems: a family saw her USING their stolen thing (they remember: cooler) / she gave it back (a favour). */
     noticed(key, item) { const h = HS.byId.get(key); const r = h ? rec0(h) : S.fam[key]; if (!r) return false; r.kept = (r.kept | 0) + 1; r.seen = (r.seen | 0) + 1; saveSoon(); emit("homes:noticed", { key, item }); return true; },
     returned(key, item) { const h = HS.byId.get(key); const r = h ? rec0(h) : S.fam[key]; if (!r) return false; r.favours = (r.favours | 0) + 1; saveSoon(); emit("homes:returned", { key, item }); return true; },
+    /** features/houseitems (ci/props): the street turns to look at what she just did with a prop → the people who looked. */
+    stare(r, n, lines, kidLines) { try { return crowdStare(r, n, lines, kidLines); } catch (e) { return []; } },
     /** Another feature's small jobs on homes' ledger (features/family): add({ type: { emoji, name, pay, cap, deliver? } }),
      *  pay(type) → coins actually paid (inside the job's cap + homes' DAY_CAP), errand({ type, to, fromName, label }) → a
      *  delivery to door `to` (the beacon + its ✋ menu). */

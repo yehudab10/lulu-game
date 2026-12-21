@@ -17,26 +17,47 @@ export const BAG_MAX = 3;
 export const CAP = { eat: 2, dropStun: 6, bonkStun: 2.6 };
 
 export const ITEMS = {
-    pan: { name: "frying pan", emoji: "🍳", prop: "Pan", verbs: ["BONK", "WEAR"], uses: 0 },
-    seltzer: { name: "seltzer bottle", emoji: "🍾", prop: "Seltzer", verbs: ["BONK", "SHOW"], uses: 3, bonk: "SPRITZ" },
-    chicken: { name: "rubber chicken", emoji: "🐔", prop: "RubberChicken", verbs: ["DROP", "SHOW"], uses: 0, drop: "SQUEAK", keep: true },
-    pillow: { name: "pillow", emoji: "🛏️", prop: "Pillow", verbs: ["BONK", "WEAR"], uses: 0, bonk: "THWUMP" },
+    // (ci/props: WEAR / SHOW are no longer what a press falls back to — a thing with nothing to do here is PUT AWAY; a hat
+    //  is worn only where it helps (contexts.js); `bonkSay`: its own BONK lines; `drop`: what a DROP looks like)
+    pan: { name: "frying pan", emoji: "🍳", prop: "Pan", verbs: ["BONK"], uses: 0 },
+    seltzer: { name: "seltzer bottle", emoji: "🍾", prop: "Seltzer", verbs: ["BONK", "GIVE"], uses: 3, bonk: "SPRITZ" },
+    chicken: { name: "rubber chicken", emoji: "🐔", prop: "RubberChicken", verbs: ["SQUEAK"], uses: 0, keep: true },
+    pillow: { name: "pillow", emoji: "🛏️", prop: "Pillow", verbs: ["BONK"], uses: 0, bonk: "THWUMP" },
     kugel: { name: "kugel", emoji: "🥘", prop: "Kugel", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true },
-    blower: { name: "leaf blower", emoji: "🍂", prop: "LeafBlower", verbs: ["BONK", "SHOW"], uses: 0, bonk: "BLOW" },
-    balloon: { name: "water balloon", emoji: "🎈", prop: "WaterBalloon", verbs: ["BONK", "DROP"], uses: 1, bonk: "SPLOOSH", car: "TOSS" },
+    blower: { name: "leaf blower", emoji: "🍂", prop: "LeafBlower", verbs: ["BONK"], uses: 0, bonk: "BLOW" },
+    balloon: { name: "water balloon", emoji: "🎈", prop: "WaterBalloon", verbs: ["BONK", "THROW"], uses: 1, bonk: "SPLOOSH", car: "TOSS" },
     // ── round 2 (the owner: "make those items pick up able in houses"): code-built props (props.js), picked up in houses
     //    through homes' extra pickups (`pickup`: the surface it sits on + the room's reactions when she uses it on someone)
-    rollingpin: { name: "rolling pin", emoji: "🪵", make: "rollingpin", verbs: ["BONK", "SHOW"], uses: 0, pickup: "counter" },
+    rollingpin: { name: "rolling pin", emoji: "🪵", make: "rollingpin", verbs: ["BONK"], uses: 0, pickup: "counter", bonkSay: "PIN" },
     rugelach: { name: "rugelach", emoji: "🥐", make: "rugelach", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true, pickup: "table", car: "GIVE_AVIGAIL" },
-    challah: { name: "challah", emoji: "🍞", make: "challah", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true, pickup: "table", car: "TOSS" },
-    lampshade: { name: "lampshade", emoji: "💡", make: "lampshade", verbs: ["WEAR", "SHOW"], uses: 0, pickup: "couch", car: "WEAR", wear: { y: 1.55 } },
-    trophy: { name: "bowling trophy", emoji: "🏆", make: "trophy", verbs: ["GIVE", "SHOW"], uses: 1, pickup: "shelf", giveOwnerOnly: true },
-    hat: { name: "black hat", emoji: "🎩", make: "hat", verbs: ["GIVE", "WEAR"], uses: 1, pickup: "coat", giveOwnerOnly: true, car: "WEAR", wear: { y: 1.71 } },
-    broom: { name: "broom", emoji: "🧹", make: "broom", verbs: ["BONK", "SHOW"], uses: 0, pickup: "coat", bonk: "SWEEP" },
-    spray: { name: "spray bottle", emoji: "🧴", make: "spray", verbs: ["BONK", "SHOW"], uses: 5, pickup: "sink", bonk: "SPRITZ" },
+    // (challah is food and a gift — never thrown, never dropped on a pavement)
+    challah: { name: "challah", emoji: "🍞", make: "challah", verbs: ["GIVE", "EAT"], uses: 1, food: true, pickup: "table", car: "GIVE_AVIGAIL" },
+    lampshade: { name: "lampshade", emoji: "💡", make: "lampshade", verbs: ["WEAR"], uses: 0, pickup: "couch", car: "WEAR", wear: { y: 1.55 } },
+    trophy: { name: "bowling trophy", emoji: "🏆", make: "trophy", verbs: ["GIVE"], uses: 1, pickup: "shelf", giveOwnerOnly: true },
+    // (a black hat is somebody's — worn with respect or not at all: it goes back to its owner, or to the shul's gabbai)
+    hat: { name: "black hat", emoji: "🎩", make: "hat", verbs: ["GIVE"], uses: 1, pickup: "coat", giveOwnerOnly: true, wear: { y: 1.71 } },
+    broom: { name: "broom", emoji: "🧹", make: "broom", verbs: ["BONK"], uses: 0, pickup: "coat", bonk: "SWEEP" },
+    spray: { name: "spray bottle", emoji: "🧴", make: "spray", verbs: ["BONK"], uses: 5, pickup: "sink", bonk: "SPRITZ" },
 };
 // the older seven: what they do from the car (one button, the hand item — nothing that takes her eyes off the road)
 ITEMS.kugel.car = "TOSS"; ITEMS.chicken.car = "HORN";
+
+/** What the press will do, said on the hand chip / the 🎒 button BEFORE she presses (ci/props: "🍳 Fry him an egg", not
+ *  "USE"). {e} = the thing's emoji. A context row (contexts.js) brings its own `label`. */
+export const LABELS = {
+    BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge",
+    EAT: "{e} Eat it (+❤️)", DROP: "{e} Set it down for the cop", SQUEAK: "{e} Squeak it", THROW: "{e} Throw it",
+    WEAR: "{e} Put it on", UNWEAR: "{e} Take it off", SHOW: "{e} Show them", STOW: "{e} Put it away", TAKE: "{e} Take it out",
+};
+/** The short word on the 🎒 touch button. */
+export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
+/** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
+export const MARKS = { SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 } };
+/** The street's answer when she does something silly with a prop where it doesn't help (crowdStare's lines). */
+export const STARE = {
+    SQUEAK: { grown: ["…did that chicken just SQUEAK at me?", "Nu? A chicken? In THIS economy?", "*stares at the rubber chicken* …I have questions."], kid: ["AGAIN! Do it AGAIN!", "*giggles* The chicken TALKED!", "Can I hold the chicken?!"] },
+    WEAR_lampshade: { grown: ["…a LAMPSHADE. On a Tuesday.", "Sweetheart, the party ended in 1987.", "Is she… lit? Is that the joke?"], kid: ["She's a LAMP!", "*points* Mommy, the lady is a lamp!"] },
+};
 
 export const LINES = {
     BONK: {
@@ -48,17 +69,20 @@ export const LINES = {
     THWUMP: { thief: ["*THWUMP* — feathers everywhere. He's too confused to run."], cop: ["*THWUMP* — \"…a PILLOW?!\" (he's more hurt than hurt)"], none: ["*THWUMP* — the air is now feathers."] },
     BLOW: { thief: ["*VRRRRM* — he's blown right off his feet!"], cop: ["*VRRRRM* — his hat's halfway down the block."], none: ["*VRRRRM* — every leaf on the street, relocated."] },
     SPLOOSH: { thief: ["*SPLOOSH* — soaked. He forgets what he was stealing."], cop: ["*SPLOOSH* — \"…I'm putting that in the REPORT.\""], none: ["*SPLOOSH* — the sidewalk is clean now."] },
-    EAT: { kugel: ["*eats the kugel straight from the dish* …someone's Bubbe made this with LOVE. ❤️ +1", "*a whole kugel, one fork* …it's a little dry. Still: ❤️ +1"],
+    EAT: { any: ["*eats the {item}* …someone's Bubbe made this with LOVE. ❤️ +1", "*the whole {item}, gone* …worth it. ❤️ +1"],
+        rugelach: ["*eats the rugelach, one by one* …chocolate. Of COURSE chocolate. ❤️ +1"], challah: ["*tears off the end piece* …the end piece is the BEST piece. ❤️ +1"],
+        kugel: ["*eats the kugel straight from the dish* …someone's Bubbe made this with LOVE. ❤️ +1", "*a whole kugel, one fork* …it's a little dry. Still: ❤️ +1"],
         full: ["*one bite* …I can't. I'm SO full. (No more hearts from food this drive.)"] },
     DROP: { food: ["*sets the kugel on the pavement* …he WON'T be able to resist.", "*leaves it on the kerb* Free kugel! Come and get it!"],
-        SQUEAK: ["*SQUEEEAK* — everyone turns to look at the rubber chicken.", "*drops the chicken* *SQUEAK* …the whole street stares."], cop: ["\"…is that KUGEL?\" — the cop stops. He has to. It's kugel."] },
+        SQUEAK: ["*SQUEEEAK* — the rubber chicken has SPOKEN.", "*squeezes the chicken* *SQUEEEAK* …she regrets nothing."], cop: ["\"…is that KUGEL?\" — the cop stops. He has to. It's kugel."] },
     GIVE: { owner: ["THAT'S MY {item}!! From MY {room}! …you know what, keep it. No — GIVE IT. Thank you. …WAIT.", "Is that… MY {item}?! I KNEW something was missing! The NERVE. …thank you for bringing it back, I guess?"],
         neighbour: ["For ME? A {item}? …is this from someone's house? Don't tell me. Thank you!", "Oh! A {item}! Just like the one the Goldbergs lost. What a coincidence."],
         fayge: ["You brought me a {item}? …it's not LOW-sodium, is it? Chani, look what Aunt Lulu brought!"] },
     WEAR: { on: ["*puts the {item} on her head* …stylish? Stylish.", "*wears the {item}* Midwood fashion week starts NOW."], off: ["*takes the {item} off* …the moment has passed."] },
+    PIN: { thief: ["*THOK* — the rolling pin, right on the noggin. He's flat as dough. 💫"], cop: ["*THOK* — his hat rolls off. \"…a ROLLING PIN? Who IS she?\""], none: ["*twirls the rolling pin* …nobody to flatten."] },
     SWEEP: { thief: ["*SWEEP SWEEP* — swept right off his feet!"], cop: ["*sweeps his shoes* \"…ma'am. MA'AM.\""], none: ["*sweeps the sidewalk* …the whole block is cleaner. You're welcome, Midwood."] },
     CAR: {
-        TOSS: { none: ["*tosses the {item} out of the window* …for the birds! The BIRDS!", "*the {item} sails out of the window* Free {item}, Brooklyn!"],
+        TOSS: { arm: ["*holds the {item} out of the window* …once more and it's gone.", "*dangles the {item} at the window* Again, and it flies."], none: ["*tosses the {item} out of the window* …for the birds! The BIRDS!", "*the {item} sails out of the window* Free {item}, Brooklyn!"],
             cop: ["*the {item} flies out of the window* — the cruiser swerves for it! \"Is that… {ITEM}?!\""], rager: ["*SPLOOSH* — right through his window! He pulls over, soaked, and gives up."] },
         HORN: ["*ties the rubber chicken to the horn* …HONK? No. *SQUEEEAK*. Perfect."],
         GIVE_AVIGAIL: ["*hands Avigail the {item} without looking* — \"RUGELACH?! In a MOVING VEHICLE?! …I forgive you for EVERYTHING. 💜\""],
@@ -66,6 +90,10 @@ export const LINES = {
         WEAR: { on: ["*puts the {item} on at a red light* …people on the kerb are pointing. GOOD.", "*drives with a {item} on her head* Midwood has SEEN things. Not this."], off: ["*takes the {item} off* …back to normal driving. Normal-ish."] },
         none: ["*shows the {item} to the dashboard* …not now. Two hands on the wheel."],
     },
+    THROW: ["*lobs the {item}* — SPLOOSH. The sidewalk is clean now.", "*SPLOOSH* — a perfect hit on… the pavement. It had it coming."],
+    STOW: ["*puts the {item} away*", "*tucks the {item} into her bag*"],
+    TAKE: ["*takes out the {item}* {e}", "*pulls the {item} out of her bag* {e}"],
+    FULL: ["Hands full — the {item} stays here.", "*no room* …the {item} stays behind."],
     SHOW: ["*holds up the {item}* Behold.", "*shows everyone the {item}* …nobody asked. She shows them anyway."],
     owner: ["THAT'S MY {item}!!", "HEY! That's OUR {item}! From our KITCHEN!", "Is that— she's got our {item}! MOISHE!"],
 };

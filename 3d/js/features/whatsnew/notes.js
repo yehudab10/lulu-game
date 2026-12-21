@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-21 ──
+    { id: "props-hand-chip", date: "2026-12-21", kind: "small", emoji: "🎒", title: "What's in your hand",
+        text: "Things from houses now show by your hearts, with what one press will do right here. Nothing to do? It goes back in your bag." },
     // ── 2026-12-18 ──
     { id: "smoother-walk-ins", date: "2026-12-18", kind: "small", emoji: "⚡", title: "Smoother walk-ins",
         text: "Walking into your house, a shop or a new town no longer freezes the picture for a moment, and the airport terminal stays smooth." },
