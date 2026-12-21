@@ -24,10 +24,22 @@ export const S0 = 640000;
 
 /** The two mouths on the 16 km lap (right side, once a lap — the same metres on every lap and every screen). */
 export const MOUTHS = {
-    a: { id: "a", lap: 4850, addr: ADDR, name: "the Dead Battery Tunnel", short: "Dead Battery Tunnel", booth: "Marv",
-        reserve: [4722, 4975, 1, 7.5, 260] },
-    b: { id: "b", lap: 11050, addr: ADDR_B, name: "the Hollandaise Tunnel", short: "Hollandaise Tunnel", booth: "Dolores",
-        reserve: [10912, 11205, 1, 7.5, 260] },
+    // dir: the way IN along the lap (+1: she drives in heading +s, toward Lakewood; −1: heading −s, toward Midwood)
+    a: { id: "a", lap: 4850, dir: 1, addr: ADDR, name: "the Dead Battery Tunnel", short: "Dead Battery Tunnel", booth: "Marv" },
+    b: { id: "b", lap: 11100, dir: -1, addr: ADDR_B, name: "the Hollandaise Tunnel", short: "Hollandaise Tunnel", booth: "Dolores" },
+};
+
+/** A mouth's shape, in its own lap frame: u = (lap s − mouth.lap) × dir (metres along the way in), d = the lap's d.
+ *  The slip road leaves the right shoulder and swings out to the approach road at d = ROAD.d; the toll plaza stands across
+ *  the approach; the portal opens into a berm, the tube runs on alongside the highway (the swap is `swapT` m inside). */
+export const MOUTH = {
+    slip: { u0: -60, u1: 20, d0: 9, half: 4.5 },
+    road: { u0: 20, u1: 140, d: 50, half: 4.5 },
+    plaza: { u0: 30, u1: 85, wide: 11.5, canopy: [46, 66], booths: 58, arms: 61, lanes: [1.75, 5.25, 8.75], islands: [3.5, 7, 10.5] },
+    tube: { u0: 140, len: 205, swapT: 40 },
+    reserve: { u0: -70, u1: 350, dMin: 7.5, dMax: 80 },
+    // the highway's boards (lap metres, each lap): [s, d, kind]
+    boards: { a: [[4200, 10.6, "half"], [4560, 10.4, "next"], [5240, -10.6, "other"]], b: [[11400, -10.6, "other"]] },
 };
 
 /** The toll: inbound only (leaving Manhattan is free, as in real life). A sink — the coach is 12 a ride. */
@@ -39,10 +51,12 @@ export const GRID = {
     ew: { "Dead Battery Pl": -260, "Gelt St": -100, "Pine St": 60, "Canal St": 200 },
     /** the tunnels inside the town: a roofed street each; `swap` = where the lap and the town trade places (deep inside) */
     tunnels: {
-        a: { street: "Dead Battery Tunnel", axis: "ns", c: -240, from: -800, to: -330, swap: -760, dir: 1 },
-        b: { street: "Hollandaise Tunnel", axis: "ew", c: 200, from: -240, to: -760, swap: -720, dir: -1 },
+        // (the tube runs on far past the swap point, so nobody sees its end: `from` … `to` = the street, `portal` = the mouth
+        //  in town; she arrives at `swap` heading INTO town and leaves when she crosses it heading out)
+        a: { street: "Dead Battery Tunnel", axis: "ns", c: -160, from: -1100, portal: -340, swap: -770 },
+        b: { street: "Hollandaise Tunnel", axis: "ew", c: 130, from: -1060, portal: -290, swap: -720 },
     },
-    footprint: { x0: -800, x1: 260, z0: -820, z1: 440 },
+    footprint: { x0: -1080, x1: 260, z0: -1120, z1: 440 },
 };
 
 /** THE LOTS (the contract for ci/wallst / ci/stocks / ci/finance). Town-local metres; facing = the side the door faces. */

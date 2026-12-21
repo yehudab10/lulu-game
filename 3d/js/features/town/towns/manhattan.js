@@ -46,7 +46,7 @@ export default {
         ew("Canal St", ZC, XW - 8, XR + 8, { sidewalk: 4, zebra: true }),
         // the tunnels: roofed streets (features/manhattan draws the tube), T-ing into the grid
         ns(TA.street, TA.c, TA.from, ZB + 8, { grid: false, lanes: 2, park: false, sidewalk: 1.2, priority: true }),
-        ew(TB.street, TB.c, TB.to, XW + 8, { grid: false, lanes: 2, park: false, sidewalk: 1.2, priority: true }),
+        ew(TB.street, TB.c, TB.from, XW + 8, { grid: false, lanes: 2, park: false, sidewalk: 1.2, priority: true }),
     ],
     blockDefault: "towers",
     // block keys: k = West→Broadway (0), Broadway→Broke (1), Broke→Water (2); l = Battery→Gelt (0), Gelt→Pine (1), Pine→Canal (2)
@@ -89,19 +89,20 @@ export default {
         porches: 0, bikes: 0, mix: { man: 6, woman: 5, pair: 3, stroller: 1, scooter: 1, dog: 1 }, porchMix: { reader: 1 } },
     bikes: 0, geese: 0,
     notices: [],
-    water: [{ x0: XW - 520, x1: XR + 300, z0: TA.from - 60, z1: ZB - 70 }],      // the harbour (south of Dead Battery Park)
+    // the harbour south of Dead Battery Park + the river west of West St (the tubes run under them: a grassy berm each)
+    water: [{ x0: XW - 900, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: XW - 900, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
     woods: [],
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [
         [XR + 40, ZB - 20, XR + 40, ZC + 30], [XW - 30, ZC + 30, -200, ZC + 30], [40, ZC + 30, XR + 40, ZC + 30],
-        [-200, 440, 40, 440], [XW - 40, ZB + 10, XW - 40, ZC - 40],
+        [-200, 440, 40, 440], [XW - 720, ZB - 260, XW - 720, ZC + 260],      // (the last one: the far bank, across the river)
     ],
     skylineH: { min: 30, max: 110 },
     skylineWalls: STONE.concat(GLASS, BRICK, ["#9EA7AD", "#B0B6BA"]),
     welcome: { street: "West St", along: ZB - 2, d: -12, rot: Math.PI / 2, lines: L.SIGNS.welcome },
     signs: [],
     coins: [],
-    entry: { street: TA.street, along: TA.swap - TA.from, d: 1.75, dir: 1 },
+    entry: { street: TA.street, along: TA.swap - TA.from, d: -1.75, dir: 1 },
     exits: [],
     traffic: { town_carsvc: 5, town_citybus: 1, cop: 1 },
     routes: { town_citybus: ["Broadway", "Gelt St", "West St", "Canal St"] },

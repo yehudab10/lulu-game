@@ -32,7 +32,7 @@ module.exports = {
       return bad; })()`);
     t.check("the lots stand empty exactly where ctx.manhattan.plots() says (the engine's own lot spots)", S.length === 0, JSON.stringify(S));
     await shot("tunnel");
-    for (const [name, at] of [["gelt", "gelt"], ["broke", { x: 75, z: -60, h: Math.PI }], ["battery", { x: -150, z: -300, h: 0.4 }], ["bway", { x: -84, z: 150, h: 0 }]]) {
+    for (const [name, at] of [["gelt", "gelt"], ["broke", { x: 75, z: -60, h: Math.PI }], ["battery", { x: -161.75, z: -300, h: Math.PI }], ["river", { x: -236, z: 100, h: -Math.PI / 2 }], ["bway", { x: -84, z: 150, h: 0 }]]) {
       await g(`(window.__mhIn = null, ctx.manhattan.debug.go(${JSON.stringify(at)}, 0).then(r => (window.__mhIn = r)), true)`);
       await t.until(`window.__mhIn === true`, name, 60000);
       await t.frames(20);

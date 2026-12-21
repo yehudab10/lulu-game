@@ -6266,3 +6266,38 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
   at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
   crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+
+## Manhattan (`features/manhattan/`, roadmap 74 A, `ci/tunnel`)
+
+The plan + the names: `3d/docs/next/ci-manhattan.md`. Switch `data.js › SWITCH` (OFF until the drive in, the ground and
+the drive out are green; `?manhattan=1`). **Manhattan is a stand-alone town on the town engine** (`towns/manhattan.js`,
+`region: "us"`, NOT a `ROUTE` stop: the Cruise order and every friend's lap are untouched) at its own far origin
+(5200, −9800), reached through two tubes whose insides look the same on both sides, so the world is traded INSIDE them.
+- **The mouths on the lap** (`mouth.js`): A, the Dead Battery Tunnel at lap 4,850 (in heading +s), B, the Hollandaise
+  Tunnel at 11,100 (in heading −s), right side, every lap. Each in its own frame u = (s − lap) × dir: a slip road off the
+  shoulder (u −60 … 20, out to d 50), the approach at d 50, the toll plaza (u 30 … 85: canopy, booths with their
+  collectors, an arm + a light per inbound lane), the portal in a grassy berm and a 205 m tube stub alongside the highway.
+  The ground is a pure `paved()` function; the walls are colliders added to whichever highway chunk their s falls in; the
+  meshes are one group per copy built within ~900 m of her and dropped past it or in a town (`tickMouths`).
+- **The tubes** (`tube.js`): `buildTube({ len, P(t, r), style, berm, sign })` — tiles, trim, lamps, the portal's board,
+  a dark far cap; ≤ 5 draws, the same model at the lap's stub (along the curving lap: P = highway.point) and in town
+  (straight: `inside.js › PATHS`).
+- **The swap** (`swap.js`): ahead of it, from the plaza on, `ctx.town.prebuildFar("manhattan", 4)` builds the town a few ms
+  a frame (town engine: a stand-alone town built in slices, `S.far`, taken by `enterTown`). Heading in past `swapT` (40 m)
+  of a lap tube → `ctx.town.enter({ town, at, speed })` at the matching town-tube depth (T0 − t), lateral flipped, her
+  heading offset carried; `ctx.cam.carry(ox, oz, nx, nz, dyaw, yaw0)` (core/camera.js) moves the picture rigidly — no cut,
+  no glide. Out: deeper than 430 m into a town tube, heading out → `ctx.town.leave("warp")`, `world.prebuild` round the
+  lap copy (the same lap she came in on: `SWAP.last`), placed in its stub the same way.
+- **The toll** (`toll.js`): inbound only, 8 coins (`buyExtra("toll", "manhattan")`, a sink); stop at a booth → the arm
+  lifts, it drops behind her; no money → it stays down; driving through a closed arm snaps it up (the consequences:
+  landing 5). Shabbos / Yom Tov (`holyNow`): dark booths, arms up.
+- **Inside** (`inside.js`, into `ctx.manhattan.root()` on `town:enter`): the two tubes, site hoardings round unclaimed lots,
+  Kugel Green's paving, Broadway's Midtown barricade, the Times Square block's fence + board, Dead Battery Park's board.
+- **The lots** (`data.js › LOTS` = the engine's own empty lots, `uses lot*` in the town def; test `manhattanground` keeps
+  them in step): `ctx.manhattan.plots()` → `{ id, kind, x, z, w, d, x0…z1, door, facing, street, owner, claim, release,
+  world() }` (town-local, world = origin + local); `kerbs()`; `root()`; events `manhattan:built` / `manhattan:gone` /
+  `manhattan:claim` / `manhattan:toll` / `manhattan:tunnel`.
+- **Town engine additions** (all additive): `ctx.town.prebuildFar(id, ms)` / `dropFar()` / `far()`; `def.skylineH`
+  (a tall city's skyline heights, landmarks.js); exitbuild skips a town with no `highway` (no interchange).
+- Tests: `manhattan` (the contract), `manhattanground` (the ground, the lots vs the engine, the budget, pictures),
+  `manhattandrive` (toll → tube → swap in → swap out at B → the slip → the highway).

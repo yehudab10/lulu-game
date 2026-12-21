@@ -114,6 +114,16 @@ export const cam = {
     // (a snap is a CUT: it also ends a glide still running — one left running across a teleport swooped the picture
     //  from the old place to the new one, through whatever stood between; blend() starts its own glide after this)
     snap() { st.snap = true; bl.on = false; if (ctx.car) st.yaw = ctx.car.h; st.lookYaw = 0; st.lookPitch = 0; },
+    /** The world moved under her (features/manhattan's tunnel swap: the lap's tube ↔ the town's): carry the picture
+     *  rigidly — rotate by `dyaw` round (ox, oz), then move to (nx, nz) — so the frame after looks exactly like the one
+     *  before. Not a cut, not a glide. */
+    carry(ox, oz, nx, nz, dyaw, yaw0 = null) {
+        const c = Math.cos(dyaw), sn = Math.sin(dyaw);
+        const mv = v => { const x = v.x - ox, z = v.z - oz; v.x = nx + x * c + z * sn; v.z = nz - x * sn + z * c; };
+        if (ctx.camera) { mv(ctx.camera.position); ctx.camera.rotation.y += dyaw; ctx.camera.updateMatrixWorld(); }
+        mv(st.pos); mv(st.look); st.yaw = (yaw0 != null ? yaw0 : st.yaw) + dyaw;
+        bl.on = false; st.snap = false;
+    },
     /** A soft cut: the rigs jump (as with snap), the picture glides there over `sec` seconds. */
     blend(sec = 0.6, focus = null) {
         const camera = ctx.camera;

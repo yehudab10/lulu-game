@@ -1195,7 +1195,12 @@ ctx.town = {
             for (;;) {
                 const a = performance.now(), r = F.gen.next(), dtm = performance.now() - a;
                 F.steps++; F.ms += dtm; F.worst = Math.max(F.worst, dtm);
-                if (r.done) { F.T = r.value; F.ready = true; F.gen = null; break; }
+                if (r.done) {
+                    F.T = r.value; F.ready = true; F.gen = null;
+                    // (its shaders compile now, against the game scene, frames before she sees it — core/warm.js)
+                    if (ctx.scene) { F.T.root.userData.warmIn = ctx.scene; if (F.T.coinMesh) F.T.coinMesh.userData.warmIn = ctx.scene; }
+                    break;
+                }
                 if (performance.now() - t0 > ms) break;
             }
         });

@@ -1,0 +1,95 @@
+// features/manhattan/inside.js — what features/manhattan itself puts into Manhattan when it's built (the town engine draws
+// the streets, the towers and the empty lots): the two tubes (tube.js, the same model as at the lap's mouths), a site
+// hoarding round every lot nobody has claimed yet, Kugel Green's paving, the fence + board round the Times Square block,
+// Dead Battery Park's sign. Everything goes in ctx.manhattan.root() (town-local metres) and leaves with the town.
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { signTexture } from "../../world.js";
+import { GRID, LOTS } from "./data.js";
+import { buildTube } from "./tube.js";
+import * as L from "../town/towns/manhattan-lines.js";
+
+const TA = GRID.tunnels.a, TB = GRID.tunnels.b;
+/** The tubes' paths in town-local metres: t from the portal INTO the tube, r to the right of that way in. */
+export const PATHS = {
+    // a: in from the park heading south (h = π: right = +x)
+    a: { len: TA.portal - TA.from, P: (t, r, o) => { o.x = TA.c + r; o.z = TA.portal - t; return o; }, h: Math.PI },
+    // b: in from West St heading west (h = −π/2: right = −z)
+    b: { len: TB.portal - TB.from, P: (t, r, o) => { o.x = TB.portal - t; o.z = TB.c - r; return o; }, h: -Math.PI / 2 },
+};
+
+/** A vertex-coloured box list → one mesh. */
+function boxes(list) {
+    const geos = [];
+    for (const [x, y, z, w, h, d, color, ry] of list) {
+        const g = new THREE.BoxGeometry(w, h, d);
+        if (ry) g.rotateY(ry);
+        g.translate(x, y, z);
+        const c = new THREE.Color(color), n = g.attributes.position.count, col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+        g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+        geos.push(g.toNonIndexed());
+    }
+    let total = 0; for (const g of geos) total += g.attributes.position.count;
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
+    let o = 0;
+    for (const g of geos) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute("position", new THREE.BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); out.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return out;
+}
+/** A board facing `ry` (a sign texture on a plane, both faces). */
+function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF") {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.y = ry; m.name = "MhBoard";
+    return m;
+}
+
+/** Build into `root` (town-local; it may be off the scene — built ahead with the town). → { collide(), dispose() }. */
+export function buildInside(root, claimed) {
+    const own = [], cols = [];
+    const add = (obj) => { root.add(obj); own.push(obj); return obj; };
+    for (const id of ["a", "b"]) {
+        const P = PATHS[id];
+        const T = buildTube({ len: P.len, P: P.P, style: id, berm: true, sign: id === "a" ? L.SIGNS.tunnelA : L.SIGNS.tunnelB, name: "MhTube" + id.toUpperCase() });
+        add(T.group); own.push(T);
+        cols.push(...T.colliders);
+    }
+    const B = [];
+    // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side)
+    for (const P of LOTS) {
+        if (P.kind === "plaza" || claimed(P.id)) continue;
+        const { x0, x1, z0, z1 } = P, h = P.reserved ? 2.6 : 2.4, c = P.reserved ? "#2E7D32" : "#C8A97E";
+        B.push([(x0 + x1) / 2, h / 2, z0, x1 - x0, h, 0.2, c], [(x0 + x1) / 2, h / 2, z1, x1 - x0, h, 0.2, c],
+            [x0, h / 2, (z0 + z1) / 2, 0.2, h, z1 - z0, c], [x1, h / 2, (z0 + z1) / 2, 0.2, h, z1 - z0, c]);
+        for (let x = x0; x <= x1; x += 6) for (const z of [z0, z1]) cols.push([x, z, 0.5]);
+        for (let z = z0; z <= z1; z += 6) for (const x of [x0, x1]) cols.push([x, z, 0.5]);
+        const face = P.facing, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+        const bx = face === "e" ? x1 + 0.15 : face === "w" ? x0 - 0.15 : cx, bz = face === "n" ? z1 + 0.15 : face === "s" ? z0 - 0.15 : cz;
+        const ry = face === "e" ? Math.PI / 2 : face === "w" ? -Math.PI / 2 : face === "s" ? Math.PI : 0;
+        add(board(P.reserved ? L.SIGNS.timesSq : L.SIGNS.hoarding, bx, P.reserved ? 4.2 : 3.4, bz, P.reserved ? 14 : 7, P.reserved ? 3.5 : 1.75, ry, P.reserved ? "#212121" : "#5D4037", P.reserved ? "#FFEB3B" : "#FFFFFF"));
+    }
+    // Kugel Green: a paved square with a low stone kerb (the statue on it is ci/wallst's)
+    const G = LOTS.find(l => l.id === "plaza");
+    B.push([(G.x0 + G.x1) / 2, 0.06, (G.z0 + G.z1) / 2, G.x1 - G.x0, 0.12, G.z1 - G.z0, "#CFC6B6"]);
+    B.push([(G.x0 + G.x1) / 2, 0.2, G.z0, G.x1 - G.x0, 0.4, 0.5, "#9E978A"], [G.x0, 0.2, (G.z0 + G.z1) / 2, 0.5, 0.4, G.z1 - G.z0, "#9E978A"], [G.x1, 0.2, (G.z0 + G.z1) / 2, 0.5, 0.4, G.z1 - G.z0, "#9E978A"]);
+    // Broadway's barricade at the top (Midtown is under construction)
+    B.push([-80, 0.6, 424, 14, 1.2, 0.5, "#F57C00"], [-80, 1.6, 424, 14, 0.3, 0.4, "#FFFFFF"]);
+    add(board(L.SIGNS.midtown, -80, 3.4, 423.6, 10, 2.2, Math.PI, "#F57C00", "#111111"));
+    add(board(L.SIGNS.park, -200, 3.0, GRID.ew["Dead Battery Pl"] - 14, 8, 2.0, Math.PI, "#2E7D32", "#FFFFFF"));
+    const mesh = new THREE.Mesh(boxes(B), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    mesh.name = "MhInside";
+    add(mesh);
+    return {
+        /** The walls into the live town (call once she's in: ctx.town.addCollider). */
+        collide() { for (const [x, z, r] of cols) { const w = ctx.manhattan.toWorld(x, z); if (ctx.town && ctx.town.addCollider) ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); } },
+        dispose() {
+            for (const o of own) {
+                if (o.dispose && !o.isObject3D) { o.dispose(); continue; }
+                if (o.parent) o.parent.remove(o);
+                if (o.geometry) o.geometry.dispose();
+                if (o.material) o.material.dispose();
+            }
+        },
+    };
+}
