@@ -3,7 +3,8 @@
 //        brokerage's desk spot, ci/finance's work on the fund's floor, a tip-off at the regulator's counter)
 //   addRoomHook(room, fn(rt))  more business when the room is built (a person, a prop, an every()) — after our own build
 //   gate(room, fn(rt) → { ok, line } | null)  who gets past a door inside (the fund's receptionist asks it first)
-//   addStand(fn(spot) → THREE.Object3D | null)  something more on the kerb (street.js stands it on a free kerb spot)
+//   addStand(fn(spot) → THREE.Object3D | { obj, cols: [[x, z, r]] } | null)  something more on the kerb (street.js stands it
+//        on a free kerb spot; `cols` are town-local circles added to the street's colliders)
 // `room` is a key of ROOMS (exchange · broker · fund · fundFloor · regulator · bank).
 export const DESKS = {}, ROOM_HOOKS = {}, GATES = {}, STANDS = [];
 /** The named spots in each room (room-local metres, the door at z = −D/2): filled by each room file at import. */

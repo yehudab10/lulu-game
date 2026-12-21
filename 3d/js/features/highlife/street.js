@@ -54,9 +54,14 @@ export function townCar(K) {
     SX.stands++;
     return g;
 }
+/** The kerb stand's colliders (town-local circles): the window + three along the town car's length (it stood see-through). */
+export function kerbCols(x, z, ry) {
+    const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz, r) => [x + lx * c + lz * s, z - lx * s + lz * c, r];
+    return [at(0, 0, 0.9), at(-2.3, 1.5, 1.0), at(-2.3, 3.2, 1.0), at(-2.3, 4.9, 1.0)];
+}
 on("boot", () => {
     // (ONE kerb spot: the window on it, the town car idling a few metres along the kerb — the kerbs are few, the carts come first)
-    try { if (ctx.wallst && ctx.wallst.addStand) ctx.wallst.addStand(K => { if (!live()) return null; const g = new THREE.Group(); g.name = "HLKerb"; const w = watchWindow({ x: 0, z: 0 }), c = townCar({ x: -2.3, z: 3.2 }); c.rotation.y = 0; g.add(w, c); g.position.set(K.x, 0, K.z); if (K.fx != null) g.rotation.y = Math.atan2(K.fx, K.fz); return g; }); }
+    try { if (ctx.wallst && ctx.wallst.addStand) ctx.wallst.addStand(K => { if (!live()) return null; const g = new THREE.Group(); g.name = "HLKerb"; const w = watchWindow({ x: 0, z: 0 }), c = townCar({ x: -2.3, z: 3.2 }); c.rotation.y = 0; g.add(w, c); g.position.set(K.x, 0, K.z); if (K.fx != null) g.rotation.y = Math.atan2(K.fx, K.fz); return { obj: g, cols: kerbCols(K.x, K.z, g.rotation.y) }; }); }
     catch (e) { console.warn("[highlife] stands", e); }
 });
 
@@ -82,4 +87,4 @@ on("wallst:buy", e => {
     const line = rumour();
     try { const o = ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.obj; if (line && o && ctx.foot.say) setTimeout(() => ctx.foot.say(o, `The shine man: ${line}`, 4), 2600); } catch (x) { /* */ }
 });
-export const api = { SX, rumour, watchWindow, townCar, talks: () => GREET.any.includes(MORE[0]) };
+export const api = { SX, rumour, watchWindow, townCar, kerbCols, talks: () => GREET.any.includes(MORE[0]) };

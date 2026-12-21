@@ -28,7 +28,7 @@ export function due() {
 const fuzzy = () => { try { const B = ctx.buzz; return !!(B && B.has && (B.has("tipsy") || B.has("drunk") || B.has("shvitz") || B.has("mellow"))); } catch (e) { return false; } };
 const SPOTS = [[-1.0, 1.6, Math.PI * 0.9, "npcMan", "#1a237e"], [1.2, 1.2, -Math.PI * 0.8, "npcWoman", "#ad1457"], [0.4, -1.8, 0.2, "npcMan", "#ff8f00"], [-0.6, -0.6, Math.PI * 0.4, "npcWoman", "#00695c"]];
 /** The party starts: the bill is drawn now and goes on the statement; the guests fill the suite. */
-export function start(rt) {
+export function start(rt, at = null) {
     const P = pt();
     P.at = S.played; P.morning = true; P.took = false; P.napkin = null;
     const f = R.partyFate(roll(), roll());
@@ -36,19 +36,21 @@ export function start(rt) {
     tab(E.billLine, f.bill);
     saveSoon();
     note("party", { bill: f.bill, damage: f.damage }); emit("highlife:party", { bill: f.bill });
-    if (rt && !rt.disposed) guests(rt);
+    if (rt && !rt.disposed) guests(rt, at);
     return f;
 }
-function guests(rt) {
+/** The guests fill a room: her TKA suite (hotel room coords), or `at` = { x, z } room-local (the penthouse: ci/highlife). */
+export function guests(rt, at = null) {
     PX.rt = rt;
-    SPOTS.forEach(([dx, dz, ry, key, top], i) => { try { rt.person("hlParty" + i, key, { x: RX + dx, z: dz, ry }, { name: "a party guest", faceLulu: false, collide: false, colors: { Top: top, Bottom: "#212121" } }); } catch (e) { /* */ } });
-    try { rt.person("hlShades", "npcMan", { x: RX + 2.2, z: 2.2, ry: -Math.PI * 0.75 }, { name: E.offer, faceLulu: true, colors: { Top: "#212121", Bottom: "#212121", Hair: "#212121" } }); } catch (e) { /* */ }
-    try { rt.person("hlBupkisP", "npcMan", { x: RX - 2.6, z: -2.4, ry: Math.PI * 0.25 }, { name: "Mr. Bupkis (making a speech to a lamp)", colors: { Top: "#33691E", Bottom: "#212121" } }); } catch (e) { /* */ }
+    const bx = at ? at.x : RX, bz = at ? at.z : 0;
+    SPOTS.forEach(([dx, dz, ry, key, top], i) => { try { rt.person("hlParty" + i, key, { x: bx + dx, z: bz + dz, ry }, { name: "a party guest", faceLulu: false, collide: false, colors: { Top: top, Bottom: "#212121" } }); } catch (e) { /* */ } });
+    try { rt.person("hlShades", "npcMan", { x: bx + 2.2, z: bz + 2.2, ry: -Math.PI * 0.75 }, { name: E.offer, faceLulu: true, colors: { Top: "#212121", Bottom: "#212121", Hair: "#212121" } }); } catch (e) { /* */ }
+    try { rt.person("hlBupkisP", "npcMan", { x: bx - 2.6, z: bz - 2.4, ry: Math.PI * 0.25 }, { name: "Mr. Bupkis (making a speech to a lamp)", colors: { Top: "#33691E", Bottom: "#212121" } }); } catch (e) { /* */ }
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed && rt.lulu) rt.bubble(pick(E.partyHello), rt.lulu.obj, 3.4); } });
     rt.every(6, 11, r2 => { const p = r2.byId["hlParty" + Math.floor(Math.random() * SPOTS.length)]; if (p && !r2.busy && pt().at === S.played) r2.bubble(pick(E.partyGuests), p.p.obj, 2.6); });
-    const inRoom = () => { try { const o = rt.lulu.obj.position; return o.x > ROOM.x0 - 0.5 && o.x < ROOM.x1 + 0.5; } catch (e) { return false; } };
-    rt.hot({ id: "hlShadesT", x: RX + 1.6, z: 1.6, r: 1.0, who: "hlShades", label: "🕶️ The guest in sunglasses", enabled: () => live() && inRoom() && pt().at === S.played, action: r2 => offer(r2) });
-    rt.hot({ id: "hlNapkin", x: RX - 2.0, z: -1.8, r: 1.0, who: "hlBupkisP", label: "🧻 Mr. Bupkis and a napkin", enabled: () => live() && inRoom() && pt().at === S.played && !pt().napkin, action: r2 => napkin(r2) });
+    const inRoom = () => { if (at) return true; try { const o = rt.lulu.obj.position; return o.x > ROOM.x0 - 0.5 && o.x < ROOM.x1 + 0.5; } catch (e) { return false; } };
+    rt.hot({ id: "hlShadesT", x: bx + 1.6, z: bz + 1.6, r: 1.0, who: "hlShades", label: "🕶️ The guest in sunglasses", enabled: () => live() && inRoom() && pt().at === S.played, action: r2 => offer(r2) });
+    rt.hot({ id: "hlNapkin", x: bx - 2.0, z: bz - 1.8, r: 1.0, who: "hlBupkisP", label: "🧻 Mr. Bupkis and a napkin", enabled: () => live() && inRoom() && pt().at === S.played && !pt().napkin, action: r2 => napkin(r2) });
 }
 export async function offer(rt) {
     const P = { emoji: "🕶️", color: "#212121", person: rt.byId.hlShades };
@@ -111,4 +113,4 @@ on("hotel:room", e => {
 if (typeof setInterval === "function") setInterval(() => {
     try { if (!live() || !pt().morning) return; const s = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null; if (s && s.slept && pt().at >= S.played - 1) morning(); } catch (e) { /* */ }
 }, 2000);
-export const api = { PX, due, start, offer, sign, napkin, morning, get state() { return JSON.parse(JSON.stringify(pt())); } };
+export const api = { PX, due, start, guests, offer, sign, napkin, morning, get state() { return JSON.parse(JSON.stringify(pt())); } };

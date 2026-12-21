@@ -13,6 +13,7 @@ import { bell, board, busy, isShut, hourNow } from "./clock.js";
 import { ROOMS, NAMES, CARTS, MKT, L } from "./data.js";
 import { buildStreet, walkerAt, STREET } from "./street.js";
 import { crowd, standPose } from "./kit.js";
+import { askGate } from "./hooks.js";
 import { whoIs, GREET, lineFor } from "./who.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -43,8 +44,8 @@ function build(root) {
 }
 function drop() {
     if (!OUT.S) return;
-    for (const v of OUT.vendors) if (v.p.obj.parent) v.p.obj.parent.remove(v.p.obj);
-    OUT.vendors = [];
+    for (const v of OUT.vendors.concat(OUT.doormen || [])) if (v.p.obj.parent) v.p.obj.parent.remove(v.p.obj);
+    OUT.vendors = []; OUT.doormen = null;
     if (OUT.rigs && OUT.rigs.sets) for (const R of Object.values(OUT.rigs.sets)) R.dispose();
     OUT.rigs = null; OUT.S = null; OUT.ws = null;
     emit("wallst:street", { built: false });
@@ -53,7 +54,15 @@ on("manhattan:built", e => { try { build(e && e.root); } catch (err) { OUT.err =
 on("manhattan:gone", () => drop());
 
 // ── the doors + the carts: ✋ spots (positions only while she's in Manhattan) ──
+/** A home's door (the residences) is open at any hour, Shabbos too — the doorman decides (gate("penthouseDoor")). */
+const openFor = D => !!(D && D.home) || doorsOpen();
 function enterDoor(D) {
+    if (D.home) {
+        const go = () => { const p = W(D.x, D.z); return ctx.wallst.enter(D.room, roadDoor(p.x, p.z, ROOMS[D.room])); };
+        const g = askGate(D.room + "Door", null);
+        if (g && typeof g.act === "function") return g.act(go);
+        return go();
+    }
     if (!doorsOpen()) {
         const o = ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu && ctx.foot.debug.F.lulu.obj;
         if (o && ctx.foot.say && ctx.time > OUT.said) { OUT.said = ctx.time + 3; ctx.foot.say(o, isShut() ? L.shut : L.night, 2.6); }
@@ -84,14 +93,14 @@ export function paperLine() {
 }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank", "boiler", "grill", "goat"]) {
+    for (const key of ["exchange", "brokerage", "fund", "regulator", "bank", "boiler", "grill", "goat", "penthouse"]) {
         const spot = {
             r: 2.8, door: true, short: "ENTER",
             pos: () => { const D = OUT.S && there() && OUT.S.doors.find(d => d.id === key); if (!D) return null; const p = W(D.x, D.z); return { x: p.x, z: p.z, nx: D.fx, nz: D.fz }; },
-            label: () => { const D = OUT.S && OUT.S.doors.find(d => d.id === key); const n = D ? D.name : key; return doorsOpen() ? `🚪 ${n}` : `🔒 ${n} — closed`; },
+            label: () => { const D = OUT.S && OUT.S.doors.find(d => d.id === key); const n = D ? D.name : key; return openFor(D) ? `🚪 ${n}` : `🔒 ${n} — closed`; },
             act: () => { const D = OUT.S && OUT.S.doors.find(d => d.id === key); if (D) enterDoor(D); },
         };
-        Object.defineProperty(spot, "walkIn", { get: () => { const D = OUT.S && OUT.S.doors.find(d => d.id === key); return D && doorsOpen() ? { id: ROOMS[D.room] } : null; } });
+        Object.defineProperty(spot, "walkIn", { get: () => { const D = OUT.S && OUT.S.doors.find(d => d.id === key); return D && doorsOpen() && !D.home ? { id: ROOMS[D.room] } : null; } });
         ctx.foot.addSpot(spot);
     }
     for (const id of ["gelt1", "gelt2", "gelt3", "bway1", "broke1", "plaza1"]) ctx.foot.addSpot({
@@ -125,6 +134,8 @@ function tick(dt) {
         const p = spawnPerson(c.kind === "coffee" || c.kind === "news" ? "npcWoman" : "npcMan", { colors: { Top: { knish: "#c62828", coffee: "#6d4c41", shine: "#37474f", news: "#1a237e" }[c.kind], Bottom: "#263238" } });
         p.obj.position.set(c.vx, 0, c.vz); p.obj.rotation.y = c.ry; OUT.rigs.root.add(p.obj); OUT.vendors.push({ c, p });
     }
+    if (!OUT.doormen && models.npcMan && OUT.rigs) OUT.doormen = OUT.S.doors.filter(d => d.man).map(d => { const p = spawnPerson("npcMan", { colors: d.man.colors }); p.obj.position.set(d.man.x, 0, d.man.z); p.obj.rotation.y = d.man.ry; p.obj.name = "Doorman"; OUT.rigs.root.add(p.obj); return { d, p }; });
+    if (OUT.doormen) for (const m of OUT.doormen) m.p.update(dt, {});
     const carts = !isShut() && b.phase !== "night";
     for (const v of OUT.vendors) { v.p.obj.visible = carts; if (carts) v.p.update(dt, { talk: b.phase === "lunch" }); }
     // the crowd (lazy: the first frame with the models)
@@ -153,4 +164,4 @@ function tick(dt) {
         }
     }
 }
-export const outsideDebug = { OUT, build, drop, doorsOpen, buyAt, paperLine };
+export const outsideDebug = { OUT, build, drop, doorsOpen, buyAt, paperLine, enterDoor };

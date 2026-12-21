@@ -23,6 +23,7 @@ import { roomsDebug } from "./rooms.js";
 import { whoIs } from "./who.js";
 import { boilerApi } from "./boiler.js";
 import { grillDebug } from "./grill.js";
+import { penthouseDebug } from "./penthouse.js";
 import { outsideDebug, doorsOpen, paperLine } from "./outside.js";
 import { STREET, walkerAt, LOT_ROOM, CART_AT } from "./street.js";
 
@@ -65,5 +66,5 @@ ctx.wallst = {
     addDesk, addRoomHook, gate, addStand,
     /** 📞 the boiler room (Shtick & Sons): board(rows) writes the sales board, ring() rings its bell. */
     boiler: boilerApi,
-    debug: { SWITCH, MKT, SPOTS, DESKS, ROOM_HOOKS, GATES, STANDS, hourNow, ex: exchangeDebug, rooms: roomsDebug, grill: grillDebug, whoIs, out: outsideDebug, STREET, walkerAt, LOT_ROOM, CART_AT, paperLine },
+    debug: { SWITCH, MKT, SPOTS, DESKS, ROOM_HOOKS, GATES, STANDS, hourNow, ex: exchangeDebug, rooms: roomsDebug, grill: grillDebug, penthouse: penthouseDebug, whoIs, out: outsideDebug, STREET, walkerAt, LOT_ROOM, CART_AT, paperLine },
 };

@@ -16,7 +16,7 @@
 // (power's `sharedLife: false`) and the deals are her own results (golden rule 11's exception).
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
-import { SWITCH, UPKEEP, ACCOUNTANT as AC, LINES as L, CHARGES, FUND, WORD, CASE, WEEK, SUITE, EVE, TABLE, EVE_LINES } from "./data.js";
+import { SWITCH, UPKEEP, ACCOUNTANT as AC, LINES as L, CHARGES, FUND, WORD, CASE, WEEK, SUITE, EVE, TABLE, EVE_LINES, PENT } from "./data.js";
 import * as R from "./rules.js";
 import * as AB from "./aboard.js";
 import * as SU from "./suite.js";
@@ -25,6 +25,7 @@ import * as TB from "./table.js";
 import * as PT from "./party.js";
 import * as AP from "./apron.js";
 import * as ST from "./street.js";
+import * as PH from "./penthouse.js";
 import { JET } from "../power/data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -48,7 +49,7 @@ export function holy() {
     if (FORCE.holy != null) return !!FORCE.holy;
     try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
 }
-const FADE = { side: FUND.side.fade, word: WORD.fade, case: CASE.fade, exp: EVE.cheque.expense.fade, tip: TABLE.tip.fade };
+const FADE = { board: PENT.gift.fade, side: FUND.side.fade, word: WORD.fade, case: CASE.fade, exp: EVE.cheque.expense.fade, tip: TABLE.tip.fade };
 /** Heat now (cooled over the played days since it was last raised). */
 export const heat = k => R.cool(S.heat[k] || 0, S.played - (S.heatAt[k] | 0), FADE[k] || 7);
 export function warm(k) { S.heat[k] = heat(k) + 1; S.heatAt[k] = S.played; saveSoon(); }
@@ -92,17 +93,18 @@ export function dayTick() {
     if (!live()) return;
     AB.settle();
     SU.night();
+    PH.day();
     try { EV.day(); TB.day(); AP.day(); if (PT.api.state.morning && PT.api.state.at < S.played) PT.morning(); } catch (e) { console.warn("[highlife] evening day", e); }
     if (S.played - (S.stmt | 0) >= WEEK) bill();
 }
 
 // ══ 🧾 THE BILLS ════════════════════════════════════════════════════════════════════════════════════════════════════
-export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: (n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : []).concat(S.tab.map(x => [x[0], x[1]])) }; }
+export function keeps() { const n = SU.pending(); return { jet: jetOwned(), legs: S.legs | 0, extra: (n > 0 ? [[`The TKA suite · ${n} night${n === 1 ? "" : "s"}`, n * SUITE.night]] : []).concat(PH.lines(), S.tab.map(x => [x[0], x[1]])) }; }
 /** The week's statement: Zeitlin pays it from her coins if he can; if not, she falls behind and people act. */
 export function bill() {
     S.stmt = S.played;
     const st = R.statement(keeps());
-    S.legs = 0; SU.billLine(); S.tab = [];
+    S.legs = 0; SU.billLine(); PH.billed(); S.tab = [];
     if (st.sum <= 0 && !S.owing) { saveSoon(); return st; }
     S.owing += st.sum;
     const covered = wallet.coins >= S.owing && wallet.spend(S.owing);
@@ -111,7 +113,8 @@ export function bill() {
     S.behind = b.behind;
     letter(AC.name, L.statement(st.sum, covered), AC.emoji, AC.color, AC.thread);
     if (!covered) {
-        if (b.walk && SU.kept()) SU.drop();                       // (the hotel drops the standing booking; the manager tells her)
+        if (b.walk && SU.kept()) SU.drop();
+        if (b.repo) PH.foreclose(); else if (b.walk) PH.behind();      // (landing 6: the co-op board — the lease ends / the arrears letter / a forced sale)                       // (the hotel drops the standing booking; the manager tells her)
         if (b.repo && jetOwned()) AP.send();                     // (landing 4: the leasing company's man waits at the gate — apron.js)
         else if (b.walk && jetOwned() && !S.walked) { S.walked = true; letter(AC.name, L.crewWalked, AC.emoji, AC.color, AC.thread); emit("highlife:crew", { walked: true }); }
         else if (S.behind === 1) letter(AC.name, L.behind1, AC.emoji, AC.color, AC.thread);
@@ -164,12 +167,15 @@ function zeitRender(el) {
     if (!holy() && ctx.hotel && ctx.hotel.open) h += SU.kept()
         ? `<button class="btn lp-row" data-hl="suite"><span class="lp-tx"><b>${esc(SUITE.rowDrop)}</b><small>the TKA's top suite · ${fmt(SUITE.night)} a night</small></span></button>`
         : `<button class="btn lp-row" data-hl="suite"><span class="lp-tx"><b>${esc(SUITE.rowKeep(SUITE.night))}</b><small>${esc(SUITE.sub)}</small></span></button>`;
+    h += PH.zeitRows();
     if (!holy() && EV.invited()) h += `<button class="btn lp-row" data-hl="car"><span class="lp-tx"><b>${esc(EV.carLabel())}</b><small>the round table · tonight</small></span></button>`;
     if (S.owing > 0) h += `<button class="btn lp-row" data-hl="pay"><span class="lp-tx"><b>${esc(L.owe(S.owing))}</b><small>${S.behind ? `${S.behind} week${S.behind === 1 ? "" : "s"} behind` : "this week"}</small></span></button>`;
     h += `<p class="lp-fine" id="hlSaid"></p><p class="lp-fine">This week so far: ${fmt(st.sum)} coins.</p>`;
     el.innerHTML = h;
     const sb = el.querySelector("[data-hl=suite]");
     if (sb) sb.addEventListener("click", () => { const line = SU.kept() ? SU.letGo() : SU.keep(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
+    const pb = el.querySelector("[data-hl=pent]");
+    if (pb) pb.addEventListener("click", () => { const line = PH.letGo(); zeitRender(el); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
     const cb = el.querySelector("[data-hl=car]");
     if (cb) cb.addEventListener("click", () => { const line = EV.car(); const p = el.querySelector("#hlSaid"); if (p) p.textContent = line; });
     const b = el.querySelector("[data-hl=pay]");
@@ -184,7 +190,7 @@ if (typeof setInterval === "function") setInterval(() => {
 on("boot", () => {
     try {
         if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "zeitlin", icon: AC.emoji, name: AC.name, tag: AC.tag, color: AC.color, render: zeitRender,
-            when: () => live() && (jetOwned() || SU.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0) });
+            when: () => live() && (jetOwned() || SU.kept() || PH.kept() || wallet.coins >= AC.finds || S.owing > 0 || S.stakes.some(s => !s.done) || S.words.some(w => !w.done) || EV.invited() || S.tab.length > 0) });
     } catch (e) { console.warn("[highlife] contact", e); }
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { console.warn("[highlife] charges", e); }
 });
@@ -195,15 +201,18 @@ ctx.highlife = {
     get owing() { return S.owing; }, get behind() { return S.behind; }, get walked() { return !!S.walked; },
     aboard: AB.api,
     suite: SU.api,
+    penthouse: PH.api,
     evening: EV.api, table: TB.api, party: PT.api, lease: AP.api, street: ST.api,
     /** power's private gate asks first (the leasing company's man) → true when he took over */
     apron: () => AP.gate(),
     owe, tab,
     debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
         on(v = true) { SWITCH.on = !!v; },
+        /** (tests) her coins now */
+        purse: () => wallet.coins,
         /** (tests) set her coins to n */
         coins(n) { const c = wallet.coins; if (n < c) wallet.spend(c - n); else if (n > c) wallet.add(n - c); return n; },
         days(n = 1) { for (let i = 0; i < n; i++) { S.day = null; S.played++; dayTick(); } saveSoon(); return S.played; },
-        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0, eve: {}, party: { at: -99, napkin: null, morning: false }, tips: [], rumour: null, suite: { on: false, nights: 0, dropped: false, told: true } }); saveSoon(); },
+        reset() { Object.assign(S, { day: null, played: 0, legs: 0, owing: 0, behind: 0, stmt: 0, heat: { side: 0, word: 0, case: 0 }, heatAt: { side: 0, word: 0, case: 0 }, stakes: [], words: [], cases: [], flight: null, walked: false, tab: [], repoDue: null, bonusTo: 0, eve: {}, party: { at: -99, napkin: null, morning: false }, tips: [], rumour: null, suite: { on: false, nights: 0, dropped: false, told: true }, pent: null }); saveSoon(); },
     },
 };

@@ -89,11 +89,26 @@ stand (`HLKerb`: Tick & Tock's window + the town car in the parking lane beside 
 collider on the car yet). Test `highlifestreet` (doors, stands ≤ 10 meshes, street talk, the shine man's TRUE rumour logged in
 ctx.stocks); pictures `3d/docs/qa/highlife-street-*`.
 
+## Landing 6 (2026-12-21, the third session) — 🏙️ THE PENTHOUSE + the loose ends
+**On main:** `highlife/penthouse.js` (the board, the lease / the sale, the bills' ladder, the envelope, the board meeting about a
+money crime, the room hook: Mrs. Shapiro + the house phone + the after-party) · `wallst/penthouse.js` (the room: two walls of glass
+with the skyline drawn by the hour, the terrace + telescope, the sofa, the table for eight, the piano, the fire) · `wallst/street.js`
+(the residences' portal + canopy sign on the fund tower's lot, `doors[].home` + `.man`) · `wallst/outside.js` (a home's door is open
+at any hour / Shabbos and asks `gate("<room>Door")` first; doormen made + animated with the vendors; `enterDoor` in the debug) ·
+`party.js › guests(rt, at)` (the party in any room) · numbers `data.js › PENT`, maths `rules.js › boardP · boardWhy · giftP ·
+nightCost · saleBack`. A player: Manhattan → Gelt Street → Chutzpah Tower's black door with the gold canopy → ✋ Ruben → "Ask about
+the penthouse" → Mrs. Pinkas-Ganz → lease (2,000 a night) or buy (900,000) [or the envelope first] → yes: the elevator, the room;
+no: she says why (the police column, "around" is not a bank, the unpaid statement, the price, "again?").
+**Loose ends done:** the kerb town car's colliders (`addStand` may return `{ obj, cols }`; `street.js › kerbCols`); a FOUNDER
+(careers:role promoted to the fund's Partner/Founder or the top of broker / trader / analyst — `finance:founder` is still never
+emitted, also heard) → `evening.js › standing()`: a table every night; Lulu seated at the round table for the dinner
+(`sitDown`) with the cheque's leather folder (`folder`). Test `highlifepenthouse` (+ pictures `3d/docs/qa/highlife-penthouse-*`).
+
 ## HAND-OVER (2026-12-21, the second session — context full) → the next ci/highlife session
 Everything above is on main. Tests to keep green together: `highliferules`, `highlife`, `highlifesuite`, `highlifeevening`,
 `highlifestreet`, + `power`, `powerjet`, `wallst`, `wallststreet`, `manhattangelt`, `casinobj`, `core`.
-**Open, in order:**
-1. **The Manhattan penthouse** (owner's list; `ctx.manhattan.on` is true now): a standing lease like the suite (`suite.js` pattern —
+**Open, in order:** (items 1–4 DONE in landing 6 above)
+1. ~~**The Manhattan penthouse**~~ (owner's list; `ctx.manhattan.on` is true now): a standing lease like the suite (`suite.js` pattern —
    a nightly line on `S.tab` / `keeps().extra`, dropped by the bills' crew-walks week, a person at the door when dropped), a box-built
    room in `wallst/` (glass walls + the skyline, a terrace, a sofa — the `grill.js` kit), a marked door on the fund tower's lot
    (ci/wallst's seam: "a marked penthouse door / helipad lot, nothing built"); the after-party may happen THERE too (`party.js › due`

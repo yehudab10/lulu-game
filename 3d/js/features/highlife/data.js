@@ -185,7 +185,8 @@ export const PARTY = { bill: 2500, damage: { p: 0.3, lo: 1000, hi: 4000 },
 export const LEASE = { name: "Mr. Klotz (Shlep Leasing)", wait: 3, emoji: "📋", color: "#455A64" };
 
 export const EVE_LINES = {
-    invite: { bonus: "Mazel tov on the bonus. Tonight: the round table at the Gevaldik Grill. Three people who'd like to meet you. Wear the good shoes.",
+    invite: { founder: "Mr. Faivel, personally: a founder eats at the round table. The one with the candle. Any night you like — I'll tell the kitchen you're coming, every night, just in case.",
+        bonus: "Mazel tov on the bonus. Tonight: the round table at the Gevaldik Grill. Three people who'd like to meet you. Wear the good shoes.",
         party: "The floor's dinner is at the Gevaldik Grill tonight — the round table's yours, the car's on Shtick & Sons.",
         rich: "Somebody told somebody you're somebody. The round table at the Gevaldik Grill, tonight. There's always a cheque.",
         rung: "A table at the Gevaldik Grill has your name on the little card. People are very curious about you." },
@@ -247,4 +248,52 @@ export const EVE_LINES = {
     napkinBad: (deal, back) => `About last night: you own ${deal}. It's worth about ${back.toLocaleString("en-US")}. Mr. Zeitlin has questions. Mostly "why".`,
     shmooze: ["THE MIDWOOD SHMOOZE: SEEN — a party in the TKA's top suite till 4. A lamp gave an interview.", "THE MIDWOOD SHMOOZE: ROOM 1 AT THE TKA — neighbours report 'a chocolate fountain and a man in a cape'. Management 'is aware'."],
     billLine: "The party (room service + the damage)",
+};
+
+// ══ 🏙️ THE PENTHOUSE — the top of Chutzpah Tower on Gelt Street (Manhattan; penthouse.js, the room in wallst/penthouse.js) ══
+//   A home she can LEASE (every played night on THE BILLS) or BUY (once, then the co-op's maintenance every night + a little
+//   more for every other home she owns — real estate's rule). Who says no is a PERSON: Mrs. Pinkas-Ganz, the co-op board's
+//   president, interviews her in the lobby (Ruben the doorman fetches her). The board reads her money story: where the
+//   coins came from (highlife's heat, warrants on file, what she owes Zeitlin), how much she has, how often she's asked.
+//   The crooked road: an envelope for the board's "building fund" — it helps; the Shmooze may find it (growing with use).
+//   Nothing here pays coins: the sale returns LESS than she paid (proven in highlifepenthouse).
+export const PENT = {
+    name: "the Chutzpah Tower penthouse", short: "the penthouse", emoji: "🏙️", color: "#263238",
+    night: 2000,                                   // leased: a played night on THE BILLS (the TKA suite is 600)
+    price: 900000,                                 // bought: paid on the spot when the board says yes
+    maint: 450, tax: 0.1,                          // bought: the co-op's maintenance a night, +10 % of it for every other home (ctx.realestate.count)
+    sell: 0.88, forced: 0.7,                       // selling back through the board (transfer tax + broker) · a forced sale
+    fee: 750,                                      // the application (the board's lawyer reads it; kept either way)
+    board: { p0: 0.55, rich: 0.2, richLease: 60000, heat: 0.1, warrant: 0.35, owing: 0.2, tries: 0.12, triesFade: 4, min: 0.03, max: 0.95 },
+    gift: { n: 25000, up: 0.35, p0: 0.12, dp: 0.12, fade: 10, after: 3, fine: 15000, charge: "BRIBING A CO-OP BOARD" },
+    evict: 0.2,                                    // a played day with a money crime on file while she lives there: p(the board meets about her)
+    crimes: /INSIDER|SECURITIES|FRAUD|SMUGGL|BRIB|LAUNDER|PONZI|EMBEZZL/,
+    doorman: "Ruben (the doorman)", president: "Mrs. Pinkas-Ganz (the co-op board)", housekeeper: "Mrs. Shapiro (the housekeeper)",
+    hello: ["Good evening. Chutzpah Tower, the residences. Are you… expected?", "Residents only past the lobby. Unless you're a resident. Are you a resident? You have the shoes of a resident."],
+    home: ["Welcome home, Ms. Lulu. The elevator's waiting. It's always waiting. It's that kind of elevator.", "Evening, Ms. Lulu. Seventy floors, no stops. I told the other floors to wait."],
+    ask: "\"The penthouse? Mrs. Pinkas-Ganz is on the board. She's in the lobby. She's always in the lobby. Shall I?\"",
+    rows: { lease: n => `Apply to lease · ${n.toLocaleString("en-US")} a night`, buy: n => `Apply to buy · ${n.toLocaleString("en-US")}`, gift: n => `Slip an envelope for the building fund · ${n.toLocaleString("en-US")}`, not: "Not now" },
+    interview: "\"Sit. Where does the money come from? Take your time. Take less time.\"",
+    yes: { lease: "\"Approved. Ruben has your key. The rent goes on your accountant's statement. Every night. Even the nights you're not here.\"",
+           buy: "\"Approved. It's yours. The maintenance is every night. The board is forever.\"" },
+    no: { warrant: "\"No. The board reads the Shmooze. Your name was in the police column. Twice, in bold.\"",
+          heat: "\"No. Our lawyer asked where the money came from. You said 'around'. 'Around' is not a bank.\"",
+          owing: "\"No. Your accountant's statement came back… unpaid. We like our residents boring.\"",
+          broke: n => `"With what? The board would like to see ${n.toLocaleString("en-US")}. In coins. Not in confidence."`,
+          tries: "\"Again? The board has met about you. Twice. The board is tired. Come back when the board has slept.\"",
+          any: "\"No. The board doesn't give reasons. The board gives looks.\"" },
+    shabbos: "\"The board doesn't meet on Shabbos. Come back after. The penthouse isn't going anywhere. It's on the seventieth floor.\"",
+    giftTaken: "She doesn't look at the envelope. The envelope disappears. \"The building fund thanks you. Now — where does the money come from?\"",
+    scandal: "THE MIDWOOD SHMOOZE: THE CO-OP BOARD'S \"BUILDING FUND\" — 25,000 in an envelope, and a new resident on seventy. Mrs. Pinkas-Ganz has resigned to spend more time with the lobby.",
+    letGo: { lease: "The lease ends tonight. Ruben will miss you. The elevator less.", sold: n => `Sold back through the board: ${n.toLocaleString("en-US")} after the transfer tax and the broker. Mrs. Pinkas-Ganz is already interviewing a dentist.` },
+    dropped: "Chutzpah Tower ended your lease: two weeks unpaid. Your things are with Ruben. He folded them. Badly.",
+    arrears: "The co-op board: your maintenance is two weeks behind. Pay Mr. Zeitlin, or the board sells it for you. The board does not sell well.",
+    foreclosed: n => `The co-op board sold the penthouse to cover what you owed. What was left, ${n.toLocaleString("en-US")}, went to Mr. Zeitlin.`,
+    evicted: "The co-op board met about you (your name, the police column, bold). The penthouse is no longer yours. Ruben has your things.",
+    door: ["Ms. Lulu. A word, by the door. The board… met. Your things are behind my desk. I'm sorry. I folded the robe.",
+           "Ruben, the doorman. The board said no more elevator. I argued. I lost. I'm a doorman."],
+    view: ["Seventy floors down, a taxi honks. Up here it sounds like applause.", "The whole of Gelt Street, lit up like a ticker. Somebody's losing money down there. Not tonight, not you.", "You can see the bridge. You can see the tunnel. You can see a man on the ferry waving. You wave back. He was waving at a gull."],
+    sofa: ["The sofa is white. Very white. You sit very carefully.", "You sink in. The sofa costs more than the car. It's a better listener."],
+    shapiro: ["I dusted the piano. Nobody plays it. It's a very clean silence.", "The fridge has seltzer, kugel, and a cheese nobody ordered. I didn't ask.", "Your accountant called. He sounded… pale. Over the phone, pale."],
+    sub: { lease: "every night, slept in or not", buy: "the maintenance, every night" },
 };

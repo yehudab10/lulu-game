@@ -7,6 +7,7 @@
 // Mr. Zeitlin's account (THE BILLS), or expense it to the firm (the auditor may notice: EXPENSE FRAUD). On the way out,
 // the evening goes on: Lenny's private table (table.js) and the party in the TKA's top suite (party.js).
 // 🚗 A town car takes her to the Grill from anywhere (Zeitlin's card while an invitation stands) — Manhattan on or off.
+import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
@@ -46,9 +47,20 @@ export function invite(kind) {
     saveSoon(); note("invite", { kind }); emit("highlife:invite", { kind });
     return true;
 }
+/** A STANDING invitation (she's a founder / partner on Gelt Street: finance's top ranks): a table every night, no letter
+ *  after the first — Mr. Faivel knows her. */
+export function standing(why = "founder") {
+    if (!live()) return false;
+    const e = st(), first = !e.standing;
+    e.standing = why; saveSoon();
+    if (first) { letter(GRILL.name, E.invite.founder, GRILL.emoji, GRILL.color); note("standing", { why }); emit("highlife:invite", { kind: "founder" }); }
+    if (!invited() && !holy()) { e.inv = { from: "founder", day: S.played, paid: false, used: false }; e.seated = false; e.done = false; }
+    return first;
+}
 /** A played day: the deals settle; an invitation comes when there's a reason and a few days have passed. */
 export function day() {
     const e = st();
+    if (e.standing && !holy() && !invited()) { e.inv = { from: "founder", day: S.played, paid: false, used: false }; e.seated = false; e.done = false; }
     for (const d of e.deals) {
         if (d.done || S.played < d.due) continue;
         d.done = true;
@@ -189,6 +201,33 @@ export async function dinner(rt) {
     const q = !!EV.force.quiet;
     const P = id => ({ emoji: "🍽️", color: "#5d1f1a", person: rt.byId[id] });
     const fp = EV.force.pitch || [];
+    sitDown(rt, true);
+    try { await pitches(rt, e, q, P, fp); } finally { if (!rt.disposed) sitDown(rt, false); }
+}
+/** Lulu in the free chair between the cousin and the CEO for the dinner (stands again after); the cheque's leather folder
+ *  on the cloth in front of her while it's on the table. */
+const sitSpot = () => { try { const s = ctx.wallst.spots("grill").seats; return s && s[1]; } catch (e) { return null; } };
+export function sitDown(rt, on) {
+    const me = rt && rt.lulu && rt.lulu.obj, sp = sitSpot();
+    if (!me) return;
+    if (on && sp) { EV.stood = { x: me.position.x, z: me.position.z }; me.position.set(sp.x, 0.07, sp.z); me.rotation.y = sp.ry || 0; rt.luluPose = { sit: true }; EV.seated = true; }
+    else { rt.luluPose = null; me.position.y = 0; EV.seated = false; folder(rt, false); }
+}
+export function folder(rt, on) {
+    if (!rt || rt.disposed) return;
+    if (!on) { if (rt.data.hlFolder) rt.data.hlFolder.visible = false; return; }
+    const sp = sitSpot(), T = ctx.wallst.spots("grill").table || { x: 0.6, z: 2.4 };
+    if (!rt.data.hlFolder) {
+        const g = new THREE.Group(); g.name = "HLChequeFolder";
+        const leather = rt.own(new THREE.MeshStandardMaterial({ color: "#2b1a12", roughness: 0.55 })), gold = rt.own(new THREE.MeshStandardMaterial({ color: "#c9a227", metalness: 0.7, roughness: 0.3 }));
+        const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.22, 0.025, 0.3)), leather); g.add(b);
+        const c = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.1, 0.004, 0.03)), gold); c.position.set(0, 0.015, 0.08); g.add(c);
+        rt.add(g); rt.data.hlFolder = g;
+    }
+    const f = rt.data.hlFolder, x0 = sp ? sp.x : T.x, z0 = sp ? sp.z : T.z - 1;
+    f.position.set(x0 + (T.x - x0) * 0.42, 0.8, z0 + (T.z - z0) * 0.42); f.rotation.y = sp ? sp.ry : 0; f.visible = true;
+}
+async function pitches(rt, e, q, P, fp) {
     // 1. cousin Shloimy
     { const [who, text] = E.pitch.cousin, rows = EVE.cousin.sizes.map(E.rows.stake).concat([E.rows.nah]);
       const i = fp[0] != null ? fp[0] : await rt.choose(who, text, rows, P("hlCousin"));
@@ -206,6 +245,7 @@ export async function dinner(rt) {
       if (i === 0 || i === 1) { const line = back("merger", M.n, { envelope: i === 1 }); if (!q) await rt.say(who, line, P("hlBupkis")); } }
     // 4. the cheque (the boiler room's floor dinner was paid already)
     if (!(e.inv && e.inv.paid)) {
+        folder(rt, true);
         const C = EVE.cheque, acct = Math.round(C.n * (1 + C.account));
         let how = EV.force.cheque;
         if (how == null) {
@@ -242,5 +282,10 @@ on("boot", () => {
 // finance's seams: a bonus week brings the invitations; the boiler room's dinner lands at the Grill
 on("finance:bonus", ev => { if (!live()) return; S.bonusTo = S.played + EVE.invite.bonusDays; saveSoon(); if (!invited() && S.played - st().invAt >= 1) invite("bonus"); note("bonus", { n: ev && ev.n }); });
 on("finance:party", () => { if (live() && !holy()) invite("party"); });
+// a FOUNDER (the top of a Gelt Street ladder: careers' promotion in a finance role — finance never emitted `finance:founder`,
+// careers promotes inside its engine, so we hear careers:role; finance:founder is listened for too, if it ever comes)
+const TOP = { fund: 4, broker: 5, trader: 5, analyst: 5 };
+on("careers:role", ev => { if (ev && ev.how === "promoted" && TOP[ev.role] && ev.rank >= TOP[ev.role]) standing(ev.role === "fund" ? "founder" : "partner"); });
+on("finance:founder", () => standing("founder"));
 
-export const api = { EV, st, invite, invited, whyInvite, day, car, carLabel, back, cheque, dinner, firm, get state() { return JSON.parse(JSON.stringify(st())); } };
+export const api = { EV, st, invite, invited, standing, sitDown, folder, whyInvite, day, car, carLabel, back, cheque, dinner, firm, get state() { return JSON.parse(JSON.stringify(st())); } };

@@ -1,6 +1,6 @@
 // features/highlife/rules.js — 💸 the high life's maths, PURE (no DOM, no ctx): Node runs it in highliferules.js.
 // Every money path is a GAMBLE drawn when she hands the coins over (u1, u2 in [0, 1) — stored, a reload never re-rolls).
-import { FUND, WORD, CASE, UPKEEP, ABOARD, EVE, TABLE, PARTY } from "./data.js";
+import { FUND, WORD, CASE, UPKEEP, ABOARD, EVE, TABLE, PARTY, PENT } from "./data.js";
 
 const clamp01 = x => Math.max(0, Math.min(0.95, x));
 /** Heat after `days` played days of fading (−1 every `fade`), never below 0. */
@@ -127,3 +127,25 @@ export function partyFate(u1, u2) {
 export const napkinFate = u => (u < PARTY.napkin.good ? { good: true, back: PARTY.napkin.goodBack } : { good: false, back: PARTY.napkin.badBack });
 /** 🤵 a slip for Mr. Faivel: → true (a table) | false (he keeps it) */
 export const slipFate = u => u >= EVE.slip.keep;
+
+// ══ 🏙️ the penthouse (landing 6) ══
+/** The board's yes, given her money story → p in [min, max].
+ *  { coins, need, heat (highlife's crooked heat, summed), warrants (money crimes on file), owing, tries (recent refusals), gift } */
+export function boardP({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0, gift = false } = {}) {
+    const B = PENT.board;
+    let p = B.p0 + (coins >= need * 2 ? B.rich : 0) - B.heat * Math.max(0, heat) - B.warrant * Math.min(2, Math.max(0, warrants)) - (owing > 0 ? B.owing : 0) - B.tries * Math.max(0, tries);
+    if (gift) p += PENT.gift.up;
+    return Math.max(B.min, Math.min(B.max, p));
+}
+/** Why the board said no (the biggest weight in her story). */
+export function boardWhy({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0 } = {}) {
+    if (coins < need) return "broke";
+    const B = PENT.board, w = [["warrant", B.warrant * Math.min(2, warrants)], ["heat", B.heat * heat], ["owing", owing > 0 ? B.owing : 0], ["tries", B.tries * tries]].sort((a, b) => b[1] - a[1]);
+    return w[0][1] > 0 ? w[0][0] : "any";
+}
+/** p(the Shmooze finds the envelope) at this heat. */
+export const giftP = heat => clamp01(PENT.gift.p0 + PENT.gift.dp * Math.max(0, heat || 0));
+/** A night's cost: leased → the rent; bought → the maintenance + a tenth of it for every OTHER home she owns. */
+export const nightCost = (kind, homes = 0) => kind === "buy" ? Math.round(PENT.maint * (1 + PENT.tax * Math.max(0, homes | 0))) : kind === "lease" ? PENT.night : 0;
+/** What a sale brings back (never more than she paid): a sale through the board, or a forced one, less what she owes. */
+export const saleBack = (paid, forced = false, owing = 0) => Math.max(0, Math.round(paid * (forced ? PENT.forced : PENT.sell)) - Math.max(0, owing | 0));

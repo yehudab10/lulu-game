@@ -37,6 +37,7 @@ region("bank", 0, 448, 1024, 96, (g, w, h) => { g.fillStyle = "#2e3b2f"; g.fillR
 region("goat", 0, 544, 512, 192, (g, w, h) => { g.fillStyle = "#3e2f1c"; g.fillRect(0, 0, w, h); g.fillStyle = "#e6c766"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${h * 0.2}px Georgia, serif`; g.fillText("THE STUBBORN GOAT", w / 2, h * 0.24); g.font = `500 ${h * 0.11}px Georgia, serif`; g.fillText("It doesn't go up. It doesn't go down.", w / 2, h * 0.55); g.fillText("It just stands there and eats your portfolio.", w / 2, h * 0.75); });
 for (const [i, [id, txt, bg]] of [["knish", "KNISHES", "#c62828"], ["coffee", "COFFEE · PRETZELS", "#4e342e"], ["shine", "SHOE SHINE", "#37474f"], ["news", "THE SHMOOZE", "#1a237e"]].entries())
     region("cart_" + id, 512, 544 + i * 64, 512, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.5}px Fredoka, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2); });
+region("residences", 512, 912, 512, 96, (g, w, h) => { g.fillStyle = "#101010"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#e6c766"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${h * 0.42}px Georgia, serif`; g.fillText("THE RESIDENCES · 70", w / 2, h * 0.54); });
 region("boiler", 0, 848, 512, 64, (g, w, h) => { g.fillStyle = "#1a237e"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.42}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SHTICK & SONS · 2ND FL.", w / 2, h / 2); });
 region("ticker", 0, 800, 1024, 48, (g, w, h) => { g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.62}px "Courier New", monospace`; g.textBaseline = "middle"; let x = 8; for (const r of board().rows) { const s = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(s, x, h / 2); x += g.measureText(s).width; if (x > w) break; } });
 function atlas() {
@@ -203,6 +204,19 @@ export function buildStreet(root) {
         if (id === "brokerage") { const F = frame(P), a = F.at(F.hw - 1 - 3.0, 1.4); doors.push({ id: "boiler", room: "boiler", x: a.x, z: a.z, fx, fz, name: "Shtick & Sons (2nd floor)" }); }
         // (roadmap 77 B) the Gevaldik Grill on the bank tower's ground floor (a red door + an awning), the Stubborn Goat bar
         // beside the Fairness Commission (a green door) — side doors near each lot's left end, the rooms in grill.js
+        // (roadmap 77 C, ci/highlife) THE RESIDENCES: a stone portal at the fund tower's left end, a gold-edged canopy over the
+        // walk, a black door — the penthouse's own way in (wallst/penthouse.js); Ruben the doorman stands beside it (outside.js)
+        if (id === "fund") {
+            const F = frame(P), a0 = -F.hw + 3.2;
+            fbox(G, F, a0 - 0.5, a0 + 1.8, 0, 3.4, -3.0, -0.05, "#37474f");                 // the portal (out to the lot's front)
+            fbox(G, F, a0, a0 + 1.3, 0, 2.8, -0.08, 0.06, "#101010"); fbox(G, F, a0 + 0.6, a0 + 0.7, 0, 2.8, 0.06, 0.09, "#c9a227");
+            fbox(G, F, a0 - 0.7, a0 + 2.0, 3.0, 3.18, -0.05, 2.4, "#1c1c1c"); fbox(G, F, a0 - 0.7, a0 + 2.0, 3.18, 3.62, 2.3, 2.42, "#c9a227"); fsign(T, F, "residences", a0 - 0.62, a0 + 1.92, 3.21, 3.59, 2.44);
+            for (const s of [a0 - 0.6, a0 + 1.9]) fbox(G, F, s - 0.04, s + 0.04, 0, 3.0, 2.3, 2.38, "#c9a227");   // the canopy's brass poles
+            fbox(G, F, a0 + 0.25, a0 + 1.05, 2.86, 2.98, 0.05, 0.1, "#c9a227");             // the brass plate ("70")
+            const a = F.at(a0 + 0.65, 1.4), m = F.at(a0 + 2.3, 0.7);
+            doors.push({ id: "penthouse", room: "penthouse", x: a.x, z: a.z, fx, fz, name: "Chutzpah Tower — the residences", home: true,
+                man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Ruben (the doorman)", colors: { Top: "#1a237e", Bottom: "#1a237e", Hair: "#424242" } } });
+        }
         if (id === "bank" || id === "regulator") {
             const F = frame(P), a0 = -F.hw + 4.5, room = id === "bank" ? "grill" : "goat", c = id === "bank" ? "#7f1d1d" : "#1b5e20";
             fbox(G, F, a0, a0 + 1.3, 0, 2.7, -0.15, 0.08, c); fbox(G, F, a0 - 0.5, a0 + 1.8, 2.8, 2.95, 0, 1.3, id === "bank" ? "#5d1f1a" : "#2e3b2f");
@@ -218,9 +232,10 @@ export function buildStreet(root) {
     mk("GeltStatic", G, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, side: THREE.DoubleSide }));
     const glass = mk("GeltGlass", GL, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.4, emissive: "#ffd59a", emissiveIntensity: 0 }));
     const signs = mk("GeltSigns", T, new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.7, emissive: "#ffffff", emissiveMap: atlas(), emissiveIntensity: 0 }));
-    // more on the kerb (addStand: another feature's stand on a free kerb spot)
+    // more on the kerb (addStand: another feature's stand on a free kerb spot; it may return { obj, cols: [[x, z, r]] } —
+    // town-local circles that join the street's colliders, so a car or a body can't pass through it)
     const free = kerbs.filter(K => !CART_AT[K.id]);
-    for (const f of STANDS) { const K = free.shift(); if (!K) break; try { const o = f(Object.assign({}, K)); if (o) group.add(o); } catch (e) { console.error("[wallst] stand", e); } }
+    for (const f of STANDS) { const K = free.shift(); if (!K) break; try { const o = f(Object.assign({}, K)); if (o && o.obj) { group.add(o.obj); for (const c of o.cols || []) if (c && c.length === 3) cols.push(c); } else if (o) group.add(o); } catch (e) { console.error("[wallst] stand", e); } }
     if (root) root.add(group);
     return { group, glass, signs, cols, doors, carts, goat: goatAt, tris: G.tris + GL.tris + T.tris };
 }
