@@ -319,6 +319,8 @@ ctx.hotel = {
     toTerminal,
     /** A COMPED stay (the casino's host): `{ nights (1–7), suite, from }` → the comp, kept until she checks in. */
     comp,
+    /** (ci/highlife) take back the comps from `from` she hasn't used (a standing booking dropped) → how many */
+    uncomp(from) { const n = SAVE.comps.length; SAVE.comps = SAVE.comps.filter(c => c.from !== String(from).slice(0, 16)); saveSoon(); return n - SAVE.comps.length; },
     /** The comps she hasn't used yet. */
     comps: () => SAVE.comps.slice(),
     /** Her stay right now ({ day, until, suite, from, room, robe, rs, slept }) or null — booked at the desk, until noon the next real day. */

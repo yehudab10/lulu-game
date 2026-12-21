@@ -87,7 +87,7 @@ function exchange(G, GL, T, P, cols) {
     fbox(G, F, -hw, hw, 0, H, -D, -6, B);                                     // the mass, set back behind the portico
     fbox(G, F, -hw, hw, H, H + 1.2, -D, -6, "#d9cfb8");                        // the cornice
     fbox(G, F, -hw * 0.8, hw * 0.8, 0, 1.6, -6, 0, "#d9cfb8");                // the podium
-    for (let k = 0; k < 3; k++) fbox(G, F, -hw * 0.6, hw * 0.6, 0, 0.5 * (k + 1), 0 + k * 0.6 - 1.8 + 1.8, 0.6 + k * 0.6 - 1.8 + 1.8 + 0.01, "#cfc4ab"); // the steps (out to the kerb side)
+    for (let k = 0; k < 3; k++) fbox(G, F, -hw * 0.6, hw * 0.6, 0, 1.2 - 0.4 * k, k * 0.5, (k + 1) * 0.5, "#cfc4ab");          // the steps, down to the sidewalk
     const nc = 6, span = hw * 1.3;
     for (let i = 0; i < nc; i++) { const a = -span / 2 + i * span / (nc - 1), c = F.at(a, -3); G.prim("cyl12", c.x, 1.6, c.z, 0, 0.9, 15, 0.9, "#f1ebdd"); G.prim("cyl12", c.x, 1.6, c.z, 0, 1.15, 0.6, 1.15, "#d9cfb8"); G.prim("cyl12", c.x, 16.0, c.z, 0, 1.15, 0.6, 1.15, "#d9cfb8"); }
     fbox(G, F, -hw * 0.8, hw * 0.8, 16.6, 19.6, -6, 0.2, B);                   // the entablature
@@ -199,7 +199,7 @@ export function buildStreet(root) {
         if (!P || (P.owner && P.owner !== "wallst") || !P.claim("wallst")) continue;
         B[id](G, GL, T, P, cols);
         const [fx, fz] = FACE[P.facing] || [0, -1];
-        if (P.door) doors.push({ id, room: LOT_ROOM[id], x: P.door.x + fx * 1.4, z: P.door.z + fz * 1.4, fx, fz, name: NAMES[LOT_ROOM[id]] });
+        if (P.door) { const out = id === "exchange" ? 2.4 : 1.4; doors.push({ id, room: LOT_ROOM[id], x: P.door.x + fx * out, z: P.door.z + fz * out, fx, fz, name: NAMES[LOT_ROOM[id]] }); }
         if (id === "brokerage") { const F = frame(P), a = F.at(F.hw - 1 - 3.0, 1.4); doors.push({ id: "boiler", room: "boiler", x: a.x, z: a.z, fx, fz, name: "Shtick & Sons (2nd floor)" }); }
     }
     let goatAt = null;
@@ -240,7 +240,7 @@ export function walkerAt(w, t, b) {
     // the morning: everyone heads INTO the money (west → east); after the close: back out to the tunnel; else both ways
     const dir = b.phase === "pre" ? 1 : b.phase === "after" ? -1 : (w.i % 2 ? 1 : -1);
     let u = ((w.off * len + t * w.speed) % len) / len; if (dir < 0) u = 1 - u;
-    const side = ((w.i % 3) - 1) * 0.9;
+    const side = (h01("sd", w.i) - 0.5) * 3.0;      // (spread across the sidewalk's width: never one long single file)
     return { x: L.a[0] + dx * u - (dz / len) * side, z: L.a[1] + dz * u + (dx / len) * side, ry: Math.atan2(dx * dir, dz * dir), walk: 1 };
 }
 export const STREET = { WALK, walkers, ATL };

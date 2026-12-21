@@ -260,3 +260,48 @@ caught fraud with three real holders made whole.
   walk-away −334 / −345 / −360; heavy fraud −11,215 (60/60); one rumour + selling −6,240 (36/60 caught, best +132); no
   real holder short; alt ring −5,843.
 
+
+## 13. HAND-OVER (ci/ipo, 2026-12-21) — the round-2 review, VERBATIM, and where everything is
+
+**State:** main 17bd679 holds everything (relay v2 + client road, all OFF: `WORLD.stocks` 0, `features/ipo/data.js › SWITCH.on`
+false). The round-1 fixes HOLD per the reviewer. The relay is NOT deployable to ON until the round-2 list below is done.
+Tests: `node server/test-stocks.mjs` (in memory, every endpoint + the round-1 attacks), `node server/test-shops.mjs`,
+`SMOKE3D_ONLY=ipo,ipomp,iporules` (played on a local relay with `STOCKS=1`; the sim also runs directly:
+`node <runner> scripts/tests3d/iporules.js` with `IPO_SIM_N`). Coordinator: session_01U7J5Hg32EbkGg1GBdKEbcu;
+ci/finance (Commission hook `ctx.finance.commission`): session_01U7J5HfK8adCBawJk8ztzTa; ci/wallst:
+session_01U7J5HfqDaioKm2Z3UEgnJ2. Line refs below (S:…) are to `server/stocks.mjs` at 17bd679.
+
+**The coordinator's round-2 message, verbatim:**
+
+> Round-2 review of 17bd679: your round-1 fixes HOLD (cut ×400 → case at cut 3; pump ×1200 → case at pump 5, friend made whole; three reports do nothing; pay:true closed; collect replay; dividend index exact; flag 0 runs zero SQL). Still NOT deployable to ON — five new blockers, each reproduced in memory by the reviewer (S = server/stocks.mjs):
+> N1. THE SWING CHECK FRAMES HONEST OWNERS (S:411-417; L.mv at S:451 counts honest moves). G buys 100; the books grow 40 % over four weeks; the owner posts move {m:"dividend",coins:20}; G sells 10 ×3 → the owner gets a case ["swing"]: 365-day ban, pool 19,004 taken, fine 1,311 — 12 of 12 tickers. Two `cut` presses give heat 2 (S:435) and then 1–8 /stocks/report calls open a case, 12 of 12 (S:354). Three cuts alone open one with kinds: []. An honest owner must NEVER get a case: a case needs a crooked act on her tape (pump / hide / backdate / wash); honest moves (a dividend, an honest cut) and other people's reports can at most bring a look that finds nothing.
+> N2. THE SALE THAT TRIGGERS A CASE PAYS TWICE: S:417 returns before S:419 updates the holding, and delist buys out the same shares (S:173-174). Friend buys 100 for 1,181; owner pumps ×2; friend sells 100 → paid 1,250 + case, plus due 1,140 = 2,390 (the client credits `paid`, features/ipo/index.js:125).
+> N3. THE HALVING RESETS: L.mv keeps only 40 moves (S:451) and `hide` adds no heat. [cut + 40×hide] ×18 in 18 min → 11.65 → 9.89 at heat 0; friend buys 200 for 2,013, sells after 3 days + 1 min for 2,382 (+18 %). Dividend variant: 12 × 10 coins → +20 %, friend +236 on 2,373.
+> N4. DELETING THE ACCOUNT GIVES A SECOND BELL and wipes ban, debt and cases (S:465-466) while the lot's books survive: [list → collect → /acct/delete → /acct/hello + name → /shops/claim same lot → list {friendly, backdate}] ×3 = 1,205 + 3 × 1,155.
+> N5. BOUGHT BOOKS ARE WORTH MORE THAN THEY COST: friend buys the float for 11,112; eight buyer accounts lift the margin to 744 a day for 29 days; friend sells for 100,687 (+90,180) against a ring spend of roughly 46,800.
+> Should-fix: "branch" — seven empty shops claimed then released → +23.9 % and bx stays 1.231 (S:430); the swing clawback reaches dues only (S:198) while the proceeds are already on the phone; POST /stocks/mine is unthrottled and writes once per holding per call (S:271, S:102); an eleventh reporter is never stored (S:353) so can repeat heat + look.
+> MY DIRECTION — stop patching attack by attack; add ONE invariant the relay enforces at every point where it tells a client to credit coins: a per-LOT ledger (keyed to the lot / shop place, surviving delist and account deletion, holding no player data) of coins IN for that listing (share purchases, fees, fines, clawbacks actually collected from relay-held money) and coins OUT (bell proceeds, sale proceeds, dividends, buy-outs, restitution), with OUT ≤ IN + α × (the clean margin of real sales recorded for that lot, lifetime), α well below the point where buying goods to pump the books can pay (your own sim's take-out is ~⅓ of the shop's year — start there and prove a ring buying its own goods always loses). When the ledger has no room, the world says so naturally: "no buyers at this price today" (the funds' bid is thin) — a sell fills partly or not at all; the bell pays what there is and the rest later. Then no stack of moves, resets, deletions, branches or bought books can mint, whatever the price formula does. On top of that: fix N1 (cases only from crooked acts), N2 (update the holding before the case path returns; one share is paid once), N4 (bell / ban / debt remembered per lot; a deleted account's debt and ban carried by the lot), and the should-fixes. Add each N1–N5 + branch as a test that fails on 17bd679, and a property test: random action sequences by 3 colluding accounts for a simulated year → ledger OUT never exceeds IN + α·margin and no honest owner is ever banned. Then "READY TO DEPLOY: <head>" again — I will have it attacked a third time.
+
+**My notes for whoever picks this up (where to cut):**
+- The ledger: a `stock_lot (ref PK, inC, outC, mLife, bellPaid, ban, owe, cases)` table keyed by the shop's lot id
+  (`ref`, e.g. `lakewood:57:133`) — no player id. `onSale` adds the clean margin to `mLife` (related-party + one-buyer rules as
+  in `books()`). Every place that returns coins to a phone or adds to `stock_due` goes through ONE `pay(ref, pid, want)` →
+  `min(want, inC + α·mLife − outC)` (the rest: "no buyers at this price today" / paid later). Places: the bell + escrow weeks
+  (S `list`, settle's stream loop), owner stake sales, every sell order (`c.paid`), dividends (accrue), delist buy-outs,
+  restitution in `caught` (the Restitution Fund can stay a backstop ONLY for holders' own paid-in coins — check it against
+  the ledger's IN), going private. IN: every buy order's `paid`, fees the relay sees (uw, fund cut), till coins taken
+  (`tillTake`), clawbacks actually collected.
+- N1: heat only from crooked acts (pump, hide, backdate, cook, wash, rumour, consultant); `lookNow` may run on reports /
+  swings but `caught` must require `L.crooked` (a crooked act recorded) — else "a look that finds nothing". Drop `cutRepeat`
+  heat; the halving alone + the band handle cuts.
+- N2: in `/stocks/order` sell, update `stock_hold` BEFORE `lookNow("swing")`, then return.
+- N3: `believed()` must count ALL moves of a kind in the window without the `.slice(-40)` cap (keep a per-kind count +
+  last time instead of a list), `hide` adds heat; extra dividends below a sensible size don't move the price at all.
+- N4: bell / ban / debt / cases keyed by the LOT (and also by pid); `releaseAll` must NOT clear the lot's memory.
+- N5: falls out of the ledger cap (α·mLife) — and `mLife` only counts clean margin (related parties out).
+- Should-fix: branch counts only shops held ≥ 28 days with sales, `bx` recomputed (not ratcheted) from the current count;
+  `/stocks/mine` rate-limited + accrue only on collect; reporters stored as a count + a seeded set (no cap at 10).
+- Then: the property test (3 colluding accounts, random actions, a simulated year) in `scripts/tests3d/iporules.js` or a
+  new `server/test-stocks-prop.mjs`; report "READY TO DEPLOY: <head>" with the test names.
+
+**handed over** — ci/ipo, 2026-12-21.

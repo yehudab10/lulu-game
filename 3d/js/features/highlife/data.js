@@ -62,7 +62,8 @@ export const UPKEEP = {
     repo: 3,
 };
 
-export const ACCOUNTANT = { name: "Mr. Zeitlin", tag: "your accountant", emoji: "🧮", color: "#37474F", thread: "Mr. Zeitlin" };
+export const ACCOUNTANT = { finds: 20000,                 // an accountant finds anyone holding this much (a 📞 contact appears)
+    name: "Mr. Zeitlin", tag: "your accountant", emoji: "🧮", color: "#37474F", thread: "Mr. Zeitlin" };
 
 export const LINES = {
     // aboard
@@ -135,3 +136,16 @@ export const CHARGES = [
             { who: "JUDGE", p: "judge", text: "Open a window. Then, order." },
         ] },
 ];
+
+// ══ 🏨 LANDING 2 — the suite as a home (a standing booking at the TKA, through ctx.hotel's comps) ═══════════════════════
+//   Billed every played night it's kept, on THE BILLS (Zeitlin's statement) — whether she sleeps there or not; the desk
+//   always has her suite waiting (a comp `from: "standing"`). Behind `UPKEEP.crewWalks` weeks → the booking is dropped and
+//   the manager says so at the door the next time she walks in.
+export const SUITE = { night: 600, from: "standing", manager: "Mr. Plotkin", emoji: "🛎️", color: "#B71C1C",
+    rowKeep: n => `Keep the TKA suite · ${n.toLocaleString("en-US")} a night`, rowDrop: "Let the suite go",
+    kept: "The TKA's top suite is yours every night. Doris has your key. Mr. Plotkin has your bill.",
+    let: "The suite goes back to the hotel. Doris will miss you. Mr. Plotkin less.",
+    dropped: "The TKA dropped your standing booking: two weeks unpaid. Your things are with the bell captain.",
+    door: ["Ms. Lulu. A word. The suite is… no longer yours. Your bags are at the bell stand. We folded the robe.",
+           "Mr. Plotkin, the manager. Two weeks, no payment. The suite went to a dentist from Ohio. He loves it."],
+    sub: "billed every night, slept in or not" };
