@@ -6459,6 +6459,11 @@ through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). 
 `rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
 row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
 `stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).
+A NATURAL MARKET (2026-12-21): `rules.stateAt(row, T, evs)` → { price, era, dead } = the listing's start price
+(`eraAt`: busts from `yearEvents` end an era; dark `LIFE.dark`, then a new listing) × the tape since it listed × growth
+(`mu` + `lifeComp`) × the year's booms / crashes × the dividends paid out (`exDates`) × her news (`eventLog`: `NEWS.now` at
+once, the rest over `NEWS.lagDays`). Holdings carry `era` (an old era = 💀, worth 0, thrown out for 0) and `divAt` (`settle`
+pays `divsBetween` × n before every trade, on 📱 render and once a minute; `stocks:dividend`). No `ctx.adult` gate.
 
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 

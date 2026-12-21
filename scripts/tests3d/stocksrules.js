@@ -3,7 +3,7 @@
 //     history is cheap; her events: a drop is permanent, a declared rise fades, everything squashed into ±CAP.total
 //   • fees: buy at the ask, sell at the bid, a commission, rounded for the house; move() caps
 //   • depth: a bigger order fills worse, a thin company fills worse, her pressure fades (no hard limits — golden rule 14)
-//   • THE SIM (golden rule 5's market exception): players over a YEAR each, at 50 … 30,000 coins an order (each on its own stretch of the 80-year tape, so
+//   • THE SIM: a NATURAL market (the owner, 2026-12-21) — see the block below for what it asserts (each on its own stretch of the 80-year tape, so
 //     their luck is independent) — random, momentum, dip buyer, buy-and-hold, "trade every public event", "trade ahead of
 //     my own deeds" — every one nets ≤ 0 on average after fees (mean + 2 standard errors < a few coins); the best single
 //     player's year is bounded by the limits; only the INSIDER (buys right before a move she alone knows) is positive —
@@ -28,7 +28,7 @@ module.exports = {
     t.check(`the price moves tick to tick (${moves}/199)`, moves > 150);
     const rets = []; for (let y = 0; y < 300; y++) { const a = D.TAPE.EPOCH + y * 0.25 * 365 * DAY; rets.push(Math.log(R.priceAt(row, a + 365 * DAY, []) / R.priceAt(row, a, []))); }
     const sd = Math.sqrt(rets.reduce((s, x) => s + x * x, 0) / rets.length);
-    t.check(`a year's swing is sensible (sd of a year's log change ${(sd * 100).toFixed(0)} %)`, sd > 0.15 && sd < 0.6);
+    t.check(`a year's swing is sensible (sd of a year's log change ${(sd * 100).toFixed(0)} %, booms + crashes included)`, sd > 0.15 && sd < 0.85);
     const t1 = Date.now(); for (let i = 0; i < 5000; i++) R.priceAt(row, T0 - i * D.TAPE.TICK, []); const ms = Date.now() - t1;
     t.check(`5,000 prices in ${ms} ms (nothing stored, any instant)`, ms < 1500);
 
@@ -57,77 +57,88 @@ module.exports = {
     t.check("her pressure fades (half an hour → ~71 %, a day → ~0)", Math.abs(R.pressure({ x: 1000, at: 0 }, 1800000) - 707) < 5 && R.pressure({ x: 1000, at: 0 }, DAY) < 1);
     t.check("a wild day widens the spread", R.spreadOf(0.15) > 2 * R.spreadOf(0));
 
-    // ── THE SIM: no public-knowledge strategy nets > 0 at ANY size; a whale's take is bounded by depth ──
-    const YEARS = 79 * 365 * DAY, TR = D.LIST;
+    // ── THE SIM: a NATURAL market (the owner: "Don't make the stock market too rigged against players"). Coins are at real
+    //    risk both ways: holding sound companies is modestly up on average with losing years; a careless over-trader loses;
+    //    a player who reads the world does better than random. Golden rule 5 by economics: no riskless profit (every
+    //    strategy that wins on average has a real chance of a losing year), returns only as a RATE on capital over time,
+    //    depth bounds a whale, no loop (practice ↔ real, the keynote coin flip, a dividend bought for a day).
+    const YEARS = 78 * 365 * DAY, TR = D.LIST, SOUND = TR.filter(r => r.books === "sound").map(r => r.t), SHAKY = TR.filter(r => r.books === "shaky").map(r => r.t);
     const rnd = s => R.h01("sim:" + s);
     function player(kind, id, size) {
         const start = D.TAPE.EPOCH + Math.floor(rnd(kind + size + id) * (YEARS - 370 * DAY) / DAY) * DAY + 15 * 3600e3;
-        const H = {}, ev = {}, P = {}; let net = 0, n = 0;
-        const px = (tk, T) => R.priceAt(R.rowOf(tk), T, ev[tk] || []);
+        const H = {}, ev = {}, P = {}; let net = 0, n = 0, capital = 0, out = 0;
+        const st = (tk, T) => R.stateAt(R.rowOf(tk), T, ev[tk] || []);
+        const settle = (tk, T) => { const h = H[tk]; if (!h) return; for (const d of R.divsBetween(R.rowOf(tk), h.divAt, T, ev[tk] || [])) net += d.per * h.n; h.divAt = T; };
         const trade = (tk, side, k, T) => {
             if (k < 1) return 0;
-            if (side === "sell") { const h = H[tk]; if (!h || !h.n) return 0; k = Math.min(k, h.n); }
-            const key = tk + side, f = R.fill(tk, px(tk, T), side, k, R.pressure(P[key], T));
+            const s0 = st(tk, T);
+            if (side === "sell") { const h = H[tk]; if (!h || !h.n) return 0; settle(tk, T); if (s0.dead || h.era !== s0.era) { delete H[tk]; return 0; } k = Math.min(k, h.n); }
+            else if (s0.dead) return 0;
+            const key = tk + side, f = R.fill(tk, s0.price, side, k, R.pressure(P[key], T));
             P[key] = { x: f.x, at: T }; n++;
-            if (side === "buy") { H[tk] = { n: (H[tk] ? H[tk].n : 0) + k }; net -= f.paid; }
-            else { H[tk].n -= k; if (!H[tk].n) delete H[tk]; net += f.paid; }
+            if (side === "buy") { const h = H[tk]; if (h && h.era !== s0.era) delete H[tk]; if (H[tk]) settle(tk, T); H[tk] = { n: (H[tk] ? H[tk].n : 0) + k, era: s0.era, divAt: T }; net -= f.paid; out += f.paid; capital = Math.max(capital, out); }
+            else { H[tk].n -= k; if (!H[tk].n) delete H[tk]; net += f.paid; out -= f.paid; }
             return f.paid;
         };
-        const sz = (tk, T, coins) => Math.max(1, Math.floor(coins / px(tk, T)));
+        const sz = (tk, T, coins) => { const p = st(tk, T).price; return p > 0 ? Math.max(1, Math.floor(coins / p)) : 0; };
         const buyC = (tk, T, coins) => trade(tk, "buy", sz(tk, T, coins), T);
         const sellAll = (tk, T) => trade(tk, "sell", 1e9, T);
-        let last = {};
+        const last = {};
         for (let d = 0; d < 365; d++) {
             const T = start + d * DAY;
             const tk = TR[Math.floor(rnd(`${kind}${size}${id}:${d}:t`) * TR.length)].t, u = rnd(`${kind}${size}${id}:${d}:u`);
-            if (kind === "random") { if (u < 0.5) buyC(tk, T, size * (0.5 + u)); else trade(tk, "sell", sz(tk, T, size), T); }
-            else if (kind === "momentum") { for (const r of TR.slice(0, 4)) { const p = px(r.t, T), q = px(r.t, T - DAY); if (p > q * 1.01) buyC(r.t, T, size); else if (p < q * 0.99) sellAll(r.t, T); } }
-            else if (kind === "dip") { for (const r of TR.slice(4)) { let m = 0; for (let k = 1; k <= 5; k++) m += px(r.t, T - k * DAY) / 5; const p = px(r.t, T); if (p < m * 0.97) buyC(r.t, T, size); else if (p > m * 1.02) sellAll(r.t, T); } }
-            else if (kind === "hold") { if (d === 0) for (const r of TR.slice(0, 3)) buyC(r.t, T, size); }
-            else if (kind === "slices") {        // a whale who splits: a tenth an hour for 10 hours, holds a week, sells a tenth an hour
-                if (d % 14 === 0) for (let k = 0; k < 10; k++) buyC(tk, T + k * 3600e3, size / 10);
-                if (d % 14 === 7) for (const k2 of Object.keys(H)) for (let k = 0; k < 10; k++) trade(k2, "sell", Math.ceil((H[k2] ? H[k2].n : 0) / (10 - k)), T + k * 3600e3);
+            // the world's public news: a seeded story every ~6 days on a random company, as likely good as bad (±4 %)
+            const news = rnd(`news${size}${id}:${d}`) < 0.17 ? { tk: TR[Math.floor(rnd(`nt${size}${id}:${d}`) * TR.length)].t, up: rnd(`nu${size}${id}:${d}`) < 0.5 } : null;
+            if (news) (ev[news.tk] = ev[news.tk] || []).push({ at: T, pct: news.up ? 0.04 : -0.04 });
+            if (kind === "overtrader") { if (u < 0.5) buyC(tk, T, size * (0.5 + u)); else trade(tk, "sell", sz(tk, T, size), T); }
+            else if (kind === "momentum") { for (const r of TR.slice(0, 4)) { const p = st(r.t, T).price, q = st(r.t, T - DAY).price; if (p > q * 1.01) buyC(r.t, T, size / 4); else if (p < q * 0.99) sellAll(r.t, T); } }
+            else if (kind.startsWith("hold:")) { if (d === 0) buyC(kind.slice(5), T, size); }
+            else if (kind === "sound") { if (d === 0) for (const t2 of SOUND) buyC(t2, T, size / SOUND.length); }
+            else if (kind === "shaky") { if (d === 0) for (const t2 of SHAKY) buyC(t2, T, size / SHAKY.length); }
+            else if (kind === "diversified") { if (d === 0) for (const r of TR) buyC(r.t, T, size / TR.length); }
+            else if (kind === "reader") {          // holds the sound + growth companies; sells one on bad news at once, back a week later; adds on good news
+                if (d === 0) for (const r of TR.filter(r => r.books === "sound" || r.books === "growth")) buyC(r.t, T, size / 5);
+                if (news && !news.up && H[news.tk]) { sellAll(news.tk, T + 60000); last[news.tk] = d; }
+                if (news && news.up && !H[news.tk] && !last[news.tk]) buyC(news.tk, T + 60000, size / 5);
+                for (const [k2, d0] of Object.entries(last)) if (d - d0 >= 7) { if (["sound", "growth"].includes(TR.find(r => r.t === k2).books)) buyC(k2, T, size / 5); delete last[k2]; }
             }
-            else if (kind === "flip") { buyC(tk, T, size); sellAll(tk, T + 60000); }         // pump her own price, dump at once
-            else if (kind === "event" || kind === "self" || kind === "insider" || kind === "good") {
-                if (u < 0.17) {
-                    const up = rnd(`${kind}${size}${id}:${d}:s`) < 0.5;
-                    const pct = kind === "self" ? D.CAP.self : kind === "insider" ? (up ? 0.06 : -0.06) : kind === "good" ? 0.03 : (up ? 0.03 : -0.06);
-                    if (kind === "self" || kind === "insider" && up) buyC(tk, T - 600000, size);           // (before: she knew)
-                    (ev[tk] = ev[tk] || []).push({ at: T, pct: R.clampMove(pct, 0, kind === "self") });
-                    if (kind === "event" && up || kind === "good") buyC(tk, T + 1, size);                     // (after: it's in the price)
-                    last[tk] = d;
-                }
-                for (const [k2, d0] of Object.entries(last)) if (d - d0 >= 2) { sellAll(k2, start + d * DAY); delete last[k2]; }
-            }
+            else if (kind === "whale") { if (d === 0) for (const t2 of SOUND) buyC(t2, T, size / SOUND.length); }
+            else if (kind === "flip") { buyC(tk, T, size); sellAll(tk, T + 60000); }
+            else if (kind === "divgrab") { const x = R.exDates(T, T + DAY)[0]; if (x) { const t2 = SOUND[d % SOUND.length]; buyC(t2, x - 60000, size); sellAll(t2, x + 60000); } }
+            else if (kind === "insider") { if (u < 0.17) { buyC(tk, T - 600000, size); (ev[tk] = ev[tk] || []).push({ at: T, pct: 0.06 }); last[tk] = d; } for (const [k2, d0] of Object.entries(last)) if (d - d0 >= 2) { sellAll(k2, start + d * DAY); delete last[k2]; } }
         }
         for (const tk of Object.keys(H)) sellAll(tk, start + 365 * DAY);
-        return { net, n };
+        return { net, n, capital };
     }
-    const SIZES = [50, 400, 3000, 30000], out = {};
-    const stat = (kind, size, N) => { const xs = []; let trades = 0; for (let i = 0; i < N; i++) { const r = player(kind, i, size); xs.push(r.net); trades += r.n; }
+    const stat = (kind, size, N) => { const xs = [], rates = []; let trades = 0; for (let i = 0; i < N; i++) { const r = player(kind, i, size); xs.push(r.net); trades += r.n; if (r.capital > 0) rates.push(r.net / r.capital); }
         const mean = xs.reduce((a, b) => a + b, 0) / N, sdv = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / N);
-        return { mean, se: sdv / Math.sqrt(N), best: Math.max(...xs), trades: trades / N }; };
-    const PUBLIC = ["random", "momentum", "dip", "hold", "slices", "flip", "event", "good", "self"];
-    for (const kind of PUBLIC) {
-        const rows = SIZES.map(sz => ({ sz, o: stat(kind, sz, kind === "momentum" || kind === "dip" ? 150 : 300) }));
-        out[kind] = rows;
-        t.check(`🪙 ${kind}: a year at 50 / 400 / 3,000 / 30,000 coins an order → ${rows.map(r => Math.round(r.o.mean)).join(" / ")} coins on average — public knowledge loses at every size`,
-            rows.every(r => r.o.mean + 2 * r.o.se < 3), rows.map(r => `${r.sz}: ${Math.round(r.o.mean)} ± ${Math.round(r.o.se)} best ${Math.round(r.o.best)}`).join(" · "));
-    }
-    const ins = SIZES.map(sz => ({ sz, o: stat("insider", sz, 300) }));
-    t.check(`🕵️ the insider is the only edge, and depth bounds it: ${ins.map(r => `${r.sz}/order → ${Math.round(r.o.mean)}`).join(", ")} coins a year — a whale's insider take does not grow with size`,
-        ins[1].o.mean > 0 && ins[3].o.mean < Math.max(ins[1].o.mean, ins[2].o.mean), JSON.stringify(ins.map(r => Math.round(r.o.mean))));
-    // the most an inside tip on one +6 % move can make at the best size, per ticker (for ci/finance)
-    const perTip = TR.map(r => { let bestV = 0, bestG = -1e9; for (let V = 100; V <= 2e6; V *= 1.25) { const p = 50, k = Math.floor(V / p), b = R.fill(r.t, p, "buy", k), s2 = R.fill(r.t, p * 1.06, "sell", k); if (s2.paid - b.paid > bestG) { bestG = s2.paid - b.paid; bestV = V; } } const kb = Math.floor(2e6 / 50), big = R.fill(r.t, 53, "sell", kb).paid - R.fill(r.t, 50, "buy", kb).paid; return { t: r.t, g: bestG, big, s: `${r.t} ${Math.round(bestG)} (at ${Math.round(bestV)})` }; });
-    t.check(`one inside tip (+6 %) at the best size, by ticker: ${perTip.map(x => x.s).join(", ")} — bounded by depth (the biggest order loses)`, perTip.every(x => x.g < 0.05 * R.depthOf(x.t) && x.big < 0), perTip.map(x => x.big).join(","));
-    // the year-end spread: the shared tape alone, and with a year of her world (a scandal a month, a good day a week, a contract a month)
-    const ends = [], endsEv = [];
-    for (let i = 0; i < 400; i++) { const a = D.TAPE.EPOCH + (i * 61 % 70) * 365 * DAY + i * 3600e3, r = TR[i % TR.length], ev = [];
-        for (let d = 0; d < 365; d++) { if (d % 30 === 3) ev.push({ at: a + d * DAY, pct: -0.06 }); if (d % 7 === 1) ev.push({ at: a + d * DAY, pct: 0.015 }); if (d % 30 === 17) ev.push({ at: a + d * DAY, pct: 0.03 }); }
-        ends.push(R.priceAt(r, a + 365 * DAY, []) / R.priceAt(r, a, [])); endsEv.push(R.priceAt(r, a + 365 * DAY, ev) / R.priceAt(r, a, [])); }
+        return { mean, se: sdv / Math.sqrt(N), loss: xs.filter(x => x < 0).length / N, rate: rates.reduce((a, b) => a + b, 0) / Math.max(1, rates.length), trades: trades / N }; };
+    const rows = {}, line = (k, o) => `${k}: ${o.mean >= 0 ? "+" : ""}${Math.round(o.mean)} coins (${o.rate >= 0 ? "+" : ""}${(o.rate * 100).toFixed(1)} % a year), a losing year ${Math.round(o.loss * 100)} %`;
+    for (const [k, sz, N] of [["overtrader", 400, 400], ["momentum", 400, 200], ["diversified", 1000, 600], ["sound", 1000, 600], ["shaky", 1000, 600], ["reader", 1000, 400], ["flip", 400, 200], ["divgrab", 1000, 300], ["insider", 400, 300]]) rows[k] = stat(k, sz, N);
+    const byCo = TR.map(r => ({ t: r.t, books: r.books, o: stat("hold:" + r.t, 1000, 300) }));
+    t.check(`📊 holding one company a year, by its books: ${byCo.map(x => `${x.t} (${x.books}) ${(x.o.rate * 100).toFixed(0)} %, ${Math.round(x.o.loss * 100)} % losing`).join(" · ")}`, true);
+    const soundM = byCo.filter(x => x.books === "sound").reduce((a, x) => a + x.o.rate, 0) / SOUND.length, shakyM = byCo.filter(x => x.books === "shaky").reduce((a, x) => a + x.o.rate, 0) / SHAKY.length;
+    t.check(`📈 sound companies beat shaky ones (${(soundM * 100).toFixed(1)} % vs ${(shakyM * 100).toFixed(1)} % a year)`, soundM > shakyM + 0.03);
+    t.check(`📈 ${line("a basket of sound companies", rows.sound)} — modestly up, with real losing years`, rows.sound.rate > 0.02 && rows.sound.rate < 0.12 && rows.sound.loss > 0.1 && rows.sound.loss < 0.45);
+    t.check(`📈 ${line("diversified + patient (all 9, a year)", rows.diversified)} — ahead more often than not`, rows.diversified.loss < 0.5 && rows.diversified.rate > 0);
+    t.check(`💸 ${line("the careless over-trader (every day)", rows.overtrader)} — fees + spread + slippage win`, rows.overtrader.mean + 2 * rows.overtrader.se < 0);
+    t.check(`💸 ${line("momentum (chasing yesterday)", rows.momentum)}`, rows.momentum.rate < rows.sound.rate);
+    t.check(`🧠 ${line("the reader (sound companies, sells on bad news, adds on good)", rows.reader)} — clearly better than random`, rows.reader.rate > rows.overtrader.rate + 0.05 && rows.reader.rate > rows.diversified.rate);
+    t.check(`📉 ${line("shaky companies", rows.shaky)} — busts and crashes`, rows.shaky.rate < rows.sound.rate);
+    t.check(`🔁 ${line("pump-and-dump her own order", rows.flip)} — no per-press step`, rows.flip.mean < 0);
+    t.check(`🔁 ${line("buying for the dividend, selling the next minute", rows.divgrab)} — the price drops by it`, rows.divgrab.mean < 0);
+    t.check(`🕵️ ${line("the insider (before a 6 % move only she knows)", rows.insider)} — the edge ci/finance prices as a crime`, rows.insider.mean > 0);
+    const winners = Object.entries(rows).filter(([k, o]) => o.mean > 0 && k !== "insider").concat(byCo.filter(x => x.o.mean > 0).map(x => ["hold:" + x.t, x.o]));
+    t.check(`⚖️ no riskless profit: every strategy that wins on average loses in ≥ 10 % of years (${winners.map(([k, o]) => `${k} ${Math.round(o.loss * 100)} %`).join(", ")})`, winners.every(([, o]) => o.loss >= 0.1));
+    const w1 = stat("whale", 1000, 300), w2 = stat("whale", 50000, 300), w3 = stat("whale", 500000, 100);
+    t.check(`🐋 depth bounds a whale: the sound basket at 1,000 / 50,000 / 500,000 coins → ${(w1.rate * 100).toFixed(1)} % / ${(w2.rate * 100).toFixed(1)} % / ${(w3.rate * 100).toFixed(1)} % a year`, w2.rate < w1.rate && w3.rate < w2.rate);
+    // the whale exploit we fixed (one pressure for both sides): a big buy, a 6 % tip, a big sell must LOSE
+    const perTip = TR.map(r => { const kb = Math.floor(2e6 / 50); return R.fill(r.t, 53, "sell", kb).paid - R.fill(r.t, 50, "buy", kb).paid; });
+    t.check("🐋 a whale's 2,000,000-coin round trip on a 6 % tip loses on every ticker (bid / ask pressure apart)", perTip.every(x => x < 0));
+    // the year-end spread (the coordinator asked): a ticker a year later, 10th / median / 90th
+    const ends = [];
+    for (let i = 0; i < 600; i++) { const a = D.TAPE.EPOCH + (i * 61 % 76) * 365 * DAY + i * 3600e3, r = TR[i % TR.length], s0 = R.stateAt(r, a, []), s1 = R.stateAt(r, a + 365 * DAY, []); if (s0.dead) continue; ends.push(s1.era !== s0.era || s1.dead ? 0 : s1.price / s0.price); }
     const pc = (xs, q) => xs.slice().sort((x, y) => x - y)[Math.floor(q * (xs.length - 1))];
-    const spr = xs => `10 % ${Math.round((pc(xs, 0.1) - 1) * 100)} %, median ${Math.round((pc(xs, 0.5) - 1) * 100)} %, 90 % +${Math.round((pc(xs, 0.9) - 1) * 100)} %`;
-    t.check(`📊 a year later a ticker is: ${spr(ends)} (the shared tape) · ${spr(endsEv)} (with a busy year of her world) — no grind to the floor`, pc(endsEv, 0.5) > 0.8 && pc(ends, 0.9) > 1.15 && pc(ends, 0.1) < 0.85);
+    t.check(`📊 a year later a ticker is ${Math.round((pc(ends, 0.1) - 1) * 100)} % / ${Math.round((pc(ends, 0.5) - 1) * 100)} % / +${Math.round((pc(ends, 0.9) - 1) * 100)} % (10th / median / 90th); ${ends.filter(x => x === 0).length} of ${ends.length} went bust, ${ends.filter(x => x > 1.5).length} boomed past +50 %`, ends.some(x => x === 0) && ends.some(x => x > 1.5) && pc(ends, 0.5) > 0.95);
   },
 };
