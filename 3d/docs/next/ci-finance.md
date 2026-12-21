@@ -146,6 +146,13 @@ Event `finance:pass` { kind, from }. Test in `finance7`. Item 6 below is DONE.
 - **The sim after ci/limits + the fairer tape**: `financerules` re-run on main after both landed — every play greedy loses,
   careful "some" (boiler −13,367 / +572; churn −9,592 / +524; insider −21,053 / +545 …). Items 1 + 4 below are DONE.
 
+### 📞 The boiler shift in ci/wallst's OWN room (2026-12-21) — LANDED (live once ci/wallst's `boiler` room is on main)
+`index.js › boilerDesk` + `ctx.wallst.addDesk("boiler", { id: "finBoilerPhone", spot: "desk" })`: "📞 Grab a phone (Shtick & Sons)" —
+Mr. Shtick (the room's `rt.byId.shtick`) turns away someone without a broker licence (→ the investment desk), else the SAME boiler
+shift, seated at wallst's `spots("boiler").desk`, ringing the room's bell (`ctx.wallst.boiler.ring`) and writing its sales board
+(`ctx.wallst.boiler.board`). careers' placeOk counts the room as work. The bank-desk version stays. Test step in `financerooms`
+(skips until the room exists); picture `3d/docs/qa/finance-rooms-boiler-844x390.png` (taken on a merge with ci/wallst).
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.
