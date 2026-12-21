@@ -57,6 +57,21 @@ module.exports = {
       await g(`(${FD}.AN.force.rate = "well", true)`);
       for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
       await g(`(${FD}.AN.force.rate = null, true)`);
+      // 🏦 the fund's meeting + 🕵️ a case file (only on the first pass: pictures of both shapes are enough)
+      if (!(await g(`${D}.S().roles.fund`))) await g(`(${D}.S().roles.broker && ${D}.quit("broker"), ${D}.hire("fund"))`);
+      await g(`(${D}.ledger().by = {}, ${FD}.F.force.desk = 3, ${FD}.F.force.my = 0, ${FD}.desk(), true)`);
+      for (let i = 0; i < 300 && !(await g(`!!document.querySelector("#finSheet.on") && ctx.dialogOpen`)); i++) await t.frames(3);
+      await t.frames(20); await t.shot(`fund-${side}`);
+      await g(`(${FD}.FUND.force.pick = "well", true)`);
+      for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await g(`(${FD}.FUND.force.pick = null, true)`);
+      if (!(await g(`${D}.S().roles.regulator`))) await g(`(${D}.S().roles.trader && ${D}.quit("trader"), ${D}.hire("regulator"))`);
+      await g(`(${D}.ledger().by = {}, ${FD}.F.force.desk = 4, ${FD}.F.force.my = 0, ${FD}.desk(), true)`);
+      for (let i = 0; i < 300 && !(await g(`!!document.querySelector("#finSheet.on") && ctx.dialogOpen`)); i++) await t.frames(3);
+      await t.frames(20); await t.shot(`case-${side}`);
+      await g(`(${FD}.RG.force.pick = "well", true)`);
+      for (let i = 0; i < 400 && (await g(`!!${D}.S().shift`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
+      await g(`(${FD}.RG.force.pick = null, true)`);
       await g(`(${room}.leave && ${room}.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, "out", 20000);
       await t.frames(20);

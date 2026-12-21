@@ -6263,6 +6263,17 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   (`answer`: a hint from the margin / the income trend / the reputation), BUY / HOLD / SELL → `rateQ(mine, fairRating(books,
   hist))`; the call → `SAVE.calls` { co, t, r, p (today's quote), d }. `judgeCalls()` at the next shift (≥ `RATE.judgeDays`):
   `judge(r, p0, p1)` → the boss's line + `addSp("analyst", 1)` when right. Event `finance:report`.
+- **The fund** (`fund.js`, landing 3): `SAVE.fund` { aum (NPC paper), nav0, hi, w (weights), base (each ticker's price when
+  set), q (the last letter's quarter) }; `nav()` = `rules.js › navOf(f, quote)` (the high mark follows it up); calls `f_meet`
+  (weights: the covered company with the best `bookScore` / spread / all on the ticker that moved most today — `setWeights`
+  re-bases so re-weighting makes and loses nothing), `f_investor` (`wantsOut` → a redemption, else a pitch; the paper's aum
+  moves), `f_letter` (once a `quarterOf`; else a meeting). Rank 5 = "Lulu Kapital". Event `finance:fund`. Knobs `FUND.force
+  { pick, out, letter }`. Way in: `index.js › fundJoin` (rank ≥ `FUND_IN.rank` in broker / trader / analyst, or the seat).
+- **The regulator** (`regulator.js`, landing 4; `public: true` in careers): `rules.js › buildCase(seed, listing)` → a pattern +
+  four tape lines on a real ticker, the funny line `k` (−1 clean); `findQ` / `knockQ` / `worse`. `runCase` draws the case file,
+  asks for the line, then the suspect walks up (THE KNOCK). `RG.hooks.knockOpts(c, sus)` → extra rows [{ label, run(rt, c, sus,
+  D) → q }] (landing 5's envelope). Event `finance:case`. Knob `RG.force.pick`. The exam: `index.js › regExam`.
+- **`quietIn: true`** on every row: the shift opens on a drawn sheet with a person (no clock-in toast on top of it).
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
 
