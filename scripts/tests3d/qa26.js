@@ -107,11 +107,11 @@ module.exports = {
     const jobs = await L(`(() => { const a = document.getElementById("lpApp"); const first = a.firstElementChild; return { first: first && first.className, txt: first && first.textContent, dead: a.querySelectorAll(".lp-job[disabled]").length, wait: !!a.querySelector(".lp-jobswait") }; })()`);
     t.check("💼 Jobs on foot: the reason FIRST, one line of what's waiting, no greyed-out rows", /lp-note/.test(jobs.first) && /car/.test(jobs.txt) && !jobs.dead && jobs.wait, JSON.stringify(jobs));
 
-    // ── 💬 Messages: the 🏠 row ──
-    await openP(t, "messages");
-    t.check("💬 Messages: no 🏠 My house row with nothing bought", !(await L(`!!document.querySelector("#lpApp #lpHouse")`)));
+    // ── 🔑 My stuff (ci/phone; it was 💬 Messages): the 🏠 row ──
+    await openP(t, "mine");
+    t.check("🔑 My stuff: no 🏠 My house row with nothing bought", !(await L(`!!document.querySelector("#lpApp #lpHouse")`)));
     await g(`((ctx.decor.debug.S.owned.bed = ["fluffy"]), true)`);
-    await openP(t, "messages");
+    await openP(t, "mine");
     const hb = await L(`!!document.querySelector("#lpApp #lpHouse")`);
     if (hb) { await L(`document.querySelector("#lpApp #lpHouse").click()`); await t.frames(4); }
     const ht = await L(`(document.getElementById("lpApp") || {}).textContent || ""`);
@@ -175,6 +175,7 @@ module.exports = {
     const c0 = await g(`L3.wallet.coins`);
     await t.tap(17); await t.frames(6);
     await L(`__lulu3d.H.setFocus(document.getElementById("lpa_community"))`); await t.tap(0); await t.frames(4);
+    await L(`(() => { const c = document.querySelector('#lpApp [data-ct="cityhall"]'); if (c && c.classList.contains("lp-folded")) document.querySelector("#lpApp .lp-more").click(); return true; })()`);      // (ci/phone: a long list folds)
     await L(`__lulu3d.H.setFocus(document.querySelector('#lpApp [data-ct="cityhall"]'))`); await t.tap(0); await t.frames(4);
     const fPay = await L(`(document.querySelector("#lpApp .focus") || {}).id`);
     t.check("🏛️ City Hall with a bill: the focus starts ON ✍️ Pay", fPay === "chPay", fPay);

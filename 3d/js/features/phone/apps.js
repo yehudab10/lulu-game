@@ -182,4 +182,7 @@ addApp({
     id: "camera", icon: "📸", name: "Camera", order: 60, color: "#546E7A", color2: "#263238",
     visible: () => !!(ctx.play && ctx.play.openPhoto),
     open: () => ctx.play.openPhoto("phone"),
+    // (the owner 2026-12-21: the 📱 Camera is the ONE way into photo mode in a run — the pause menu's row is gone; from the
+    //  pause menu's 📱 Phone it opens over the paused run and ○ comes back there, as the row did)
+    fromPause: () => ctx.play.openPhoto("pause"),
 });
