@@ -403,13 +403,13 @@ function handleShops(req, res, pathname) {
 }
 // --- 🕊️ a note in the Wall (notes.mjs — the SAME code the worker runs, on node:sqlite; ci/kotel) ----------------------
 // Dev / test only: NOTES_KEY=<a throwaway key> stands in for the Worker secret (unset = the reading page is a 404, as in
-// production); NOTES=1 turns WORLD.notes on here (it ships 0); NOTES_CFG='{"gapMs":0}' changes the knobs.
+// production); NOTES=0 / NOTES=1 turn WORLD.notes off / on here (it ships 1 since 2026-12-21); NOTES_CFG='{"gapMs":0}' changes the knobs.
 let notesP = null, notesNow = null;
 function notesReg() {
   if (!notesP) notesP = acctReg().then((A) => Promise.all([import("./notes.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:");
     if (!q || !A) return null;
-    if (process.env.NOTES === "1") w.WORLD.notes = 1;
+    if (process.env.NOTES === "1") w.WORLD.notes = 1; else if (process.env.NOTES === "0") w.WORLD.notes = 0;
     notesNow = m.createNotes(q, { sechOf: (pid) => A.sechOf(pid), on: () => !!w.WORLD.notes, key: () => process.env.NOTES_KEY || "",
       config: (() => { try { return JSON.parse(process.env.NOTES_CFG || "{}"); } catch (e) { return {}; } })() });
     return notesNow;
@@ -634,7 +634,7 @@ server.on("upgrade", (req, socket, head) => {
 
 // --- 🌍 one shared world (world.mjs — the SAME code the worker runs): the clock, reliable events, the budget ---------
 let W = null;
-const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.NOTES === "1") m.WORLD.notes = 1; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0;
+const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.NOTES === "1") m.WORLD.notes = 1; else if (process.env.NOTES === "0") m.WORLD.notes = 0; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0;
   if (process.env.WORLD_CLAIMS) m.WORLD.claims = Number(process.env.WORLD_CLAIMS); if (process.env.WORLD_MEMORY) m.WORLD.memory = Number(process.env.WORLD_MEMORY);   // (tests)
   if (process.env.WORLD_CLAIM_GRACE) m.CLAIM.grace = Number(process.env.WORLD_CLAIM_GRACE); if (process.env.WORLD_SAVES_PER_HOUR) m.MEM.savesPerHour = Number(process.env.WORLD_SAVES_PER_HOUR); if (process.env.WORLD_MEM_PER_MIN) m.MEM.perMin = Number(process.env.WORLD_MEM_PER_MIN);
   return m; });
