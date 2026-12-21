@@ -93,3 +93,20 @@ never in a shop, never at night.
    the ladle / is a hat only in hail or under pigeons; the broom sweeps a shopkeeper's stoop (he remembers); the trophy gets
    her past a doorman; GIVE the right thing to the right person (their favourite, from their house)…
 3. **The animations pass + a test that fails when a verb has no animation.**
+
+## Status + hand-over (2026-12-21)
+
+Landed on ci/props (the coordinator merges to main — a push to main is refused for this session; say "ready: <head>"):
+1 the inventory (hand + 2 pockets, the 🎒 chip, put away / take out, a second press for a loss, refused 4th, evidence on
+arrest, own lines, the street turns + remembers) · 2 purposes (pan hat only in rain / under pigeons, broom stoop, spray porch
+plants, shops mind a swingable thing, her pan opens safes, `holding()` for robbery) · 3 VERB_ACT + the propsanim guard, the arm
+at the wheel, the neighbour reaches + thanks, the chicken flaps · 4 fry an egg (oven), a family's favourite gift, pet fetch /
+pillow, broom = the cleaner when caught; no counters (WORLD + AGAIN); friends see prop actions (`ha`, mpworld check).
+Tests: propsbag, propsuse, propsanim (+ houseitems, itemfx, gadgets, mpworld updated). Close set 78/78 on landings 1–3.
+
+Second look at the table — still thin: 🏆 trophy (owner / Phil / the Lanes only — the doorman idea needs a doorman: react's
+bouncer is an 18+ bar, so not there; a building lobby's doorman would be new), 🍂 blower + 🪵 rolling pin + 🍾 seltzer (a few
+rows each, mostly chase / pile / pigeons), 💡 lampshade (a costume + people's stares). Next ideas: the rolling pin at a bakery
+counter (help the baker: dough), the blower drying her after rain / clearing a stoop's leaves, the trophy to a kid who lost a
+game (not a target — a gift), the seltzer at a hot-day stall; a farm use (the spray on her beds — features/farm).
+Suggested, not built: the car's trunk / a tote bag as more pockets.

@@ -56,13 +56,14 @@ export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { 
 /** 🌍 How long the WORLD takes to need it again (golden rule 14 › no hard limits — no "≤ N a day"): seconds of real time.
  *  Inside it the same kindness / joke gets the world's "again?" — a line, no new memory, no favour (rule 5 stays kept by
  *  shrinking returns, not a counter). */
-export const WORLD = { stare: 1800, stoop: 4 * 3600, plants: 6 * 3600, fed: 12 * 3600, ate: 3 * 3600 };
+export const WORLD = { fetch: 600, stare: 1800, stoop: 4 * 3600, plants: 6 * 3600, fed: 12 * 3600, ate: 3 * 3600 };
 export const AGAIN = {
     SQUEAK: { grown: ["Again with the chicken?!", "We SAW the chicken, Lulu. We saw it.", "*doesn't even look up* …the chicken. Again."], kid: ["The chicken's back!", "Do the chicken again! …wait, you did."] },
     WEAR_lampshade: { grown: ["Still with the lampshade.", "It hasn't gotten funnier, sweetheart."], kid: ["Lamp lady again!"] },
     stoop: ["*sweeps* — the owner leans out: \"It's still clean from before, mamele! Come back when the pigeons have had their say.\"", "*sweeps a clean stoop* — \"You already did it! It's SPARKLING. Go, go, enjoy your day.\""],
     plants: ["*psst psst* — \"Lulu, they're DROWNING. They've had plenty, thank you!\"", "*mists the ferns again* — a voice through the screen: \"They're plants, not FISH!\""],
     fed: ["Again? Sweetheart, I'm on a DIET. …fine, leave it on the porch.", "Another one?! You're spoiling us. My cardiologist says no. My heart says… also no. Thank you!"],
+    fetch: ["*SQUEAK* — {pet} lies down. Panting. …fetch is over for now. {pet} has CHOSEN NAP.", "*squeaks* — {pet} looks at her like: again? Give me a minute."],
     ate: ["*fries another egg* — \"We JUST ate, Lulu. …it smells wonderful, though.\"", "*sizzle* — \"Another egg?! Nobody's hungry, mamele. Save it for Shabbos.\""],
 };
 
