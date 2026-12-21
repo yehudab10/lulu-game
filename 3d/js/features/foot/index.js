@@ -748,6 +748,8 @@ registerState("footRun", {
         // (the 6 s "Find a car to borrow" hint from climbing out is the street's: walked straight into a room, it sat at
         //  the bottom of the hospital / the shul / Borough Hall for the whole visit — only the street's frames clear it)
         if (F.hintT > 0 && ctx.G) { F.hintT = 0; ctx.G.hint = null; }
+        // (ci/doors: where she stood at a door counts only for a room that opens now — not a menu that said no, then later)
+        if (F.walkInAt && !(next === "interior" && ctx.time - (F.walkInAt.t || 0) < 6)) F.walkInAt = null;
         if (F.handoff) { F.suspended = F.handoff; return; }
         if (["title", "gameover", "intro", "playing"].includes(next)) end(next);
         else F.suspended = next;     // somebody else's cutscene; we'll pick up where we left off
@@ -776,6 +778,13 @@ function resume(data) {
         if (!F.stepOut) bubble(F.lulu.obj, pick(L.FOOT_EXIT_QUIPS), 2.2);
     }
     const stepOut = F.stepOut && kind === "interior"; F.stepOut = false;
+    // (ci/doors: out of a door she pressed ✋ at — back where she stood, facing out; the road coords are only the fallback)
+    if (!stepOut && kind === "interior" && data.door && F.walkInAt && F.walkInAt.hand) {
+        const W0 = F.walkInAt;
+        if (W0.town === (ctx.town && ctx.town.active ? ctx.town.id : null) && Math.hypot(W0.x - F.pos.x, W0.z - F.pos.z) < 12) {
+            F.pos.set(W0.x, 0.05, W0.z); F.lulu.obj.rotation.y = Math.atan2(W0.nx, W0.nz);
+        }
+    }
     F.phase = "walk"; F.phaseT = 0; F.enter = null;
     F.vel.set(0, 0, 0);
     F.y = 0; F.vy = 0; F.air = false; F.launch = null;
@@ -2058,7 +2067,7 @@ function walkIn(dt) {
         // (where she went in: she comes back out of THIS doorway — just outside it, on the step)
         // (exactly where she stood pushing — free ground by definition: a fixed step toward the door put her INSIDE a roadside
         //  building's collision circle, and the next frame shoved her + the camera ~5 m out: qa27's Hatzalah jump)
-        F.walkInAt = { x: p.x, z: p.z, nx: at.nx, nz: at.nz, town: ctx.town && ctx.town.active ? ctx.town.id : null };
+        F.walkInAt = { x: p.x, z: p.z, nx: at.nx, nz: at.nz, town: ctx.town && ctx.town.active ? ctx.town.id : null, t: ctx.time };
         emit("doors:walkIn", { id: wid });
         try { sp.act(); } catch (e) { console.error("[foot] walk in", e); }
         return;
@@ -2282,7 +2291,19 @@ function doInteract(pr) {
         case "pet": return pet(e);
         case "avigail": bubble(e.p.obj, pick(L.AVIGAIL_WALK_LINES), 2.2, { cls: "pink" }); return;
         case "hail": return hail(e);
-        case "spot": try { e.act(); } catch (err) { console.error(err); } return;
+        case "spot": {
+            // (ci/doors: a door's ✋ — she comes back out where she stood pressing it, free ground by definition, as a
+            //  walk-in does: the road-coords way out put her 1.4 m "toward the road" from a doorway set back off the street —
+            //  inside Brooklyn Kollege's gate. Kept only if a room opens within a few seconds: footRun's exit() checks.)
+            let dr = false; try { dr = !!(e.door || e.walkIn); } catch (err) { dr = false; }
+            if (dr) {
+                let at = null; try { at = e.pos ? e.pos() : null; } catch (err) { at = null; }
+                const nx = at && at.nx != null ? at.nx : -Math.sin(F.lulu.obj.rotation.y), nz = at && at.nz != null ? at.nz : -Math.cos(F.lulu.obj.rotation.y);
+                F.walkInAt = { x: F.pos.x, z: F.pos.z, nx, nz, town: ctx.town && ctx.town.active ? ctx.town.id : null, t: ctx.time, hand: true };
+            }
+            try { e.act(); } catch (err) { console.error(err); }
+            return;
+        }
     }
 }
 

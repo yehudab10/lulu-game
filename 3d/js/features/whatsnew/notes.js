@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "doors-back-at-the-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Out the door you came in",
+        text: "Leave the Exchange, the Grill or any room on Gelt Street and you're back on the sidewalk at its door. Same in Jerusalem and Tel Aviv." },
     { id: "fedprison-yard", date: "2026-12-21", kind: "small", emoji: "🧑‍🤝‍🧑", title: "Company in the yard",
         text: "Other players at Shlufy Pines are inside with you: sit on the bench, walk the lap together. Sal has a plan. Sal always has a plan." },
     { id: "careers-blocks", date: "2026-12-21", kind: "small", emoji: "🕴️", title: "Whose block is it?",

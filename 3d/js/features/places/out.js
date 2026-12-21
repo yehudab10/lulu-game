@@ -30,10 +30,18 @@ function hosts(id) { const T = ctx.town && ctx.town.towns && ctx.town.towns[id];
 export function claim(kind = "law") {
     STAY.place = null;
     if (!ctx.town || !ctx.civic) return null;
+    let s = ctx.car.s;
     if (inTown()) {
-        if (!hosts(ctx.town.id)) return null;
-        STAY.place = { kind, id: ctx.town.id, exitS: ctx.town.debug && ctx.town.debug.S ? ctx.town.debug.S.exitS : null, here: true, attached: !!ctx.town.attached };
-        return STAY.place;
+        if (hosts(ctx.town.id)) {
+            STAY.place = { kind, id: ctx.town.id, exitS: ctx.town.debug && ctx.town.debug.S ? ctx.town.debug.S.exitS : null, here: true, attached: !!ctx.town.attached };
+            return STAY.place;
+        }
+        // ci/doors: a stand-alone town with no precinct / hospital of its own but a place on the lap (Manhattan: its tunnel
+        // mouth) — the nearest place along the lap FROM THERE, the highway's rule. (The old flow let her out on the road
+        // at some metre: "arrested inside the Exchange → walked out onto the highway".) Abroad has its own rule (deported).
+        const a = ctx.manhattan && ctx.manhattan.lapS ? ctx.manhattan.lapS() : null;
+        if (a == null || !Number.isFinite(a)) return null;
+        s = a;
     }
     // on the highway: in a Cruise — solo OR with friends (ci/friends stage 1: each friend rides her OWN run, so the nearest
     // place is per player; partners caught together are near each other and get the same one, bar a tie right at a
@@ -41,7 +49,7 @@ export function claim(kind = "law") {
     if (!ctx.G || ctx.G.mode !== "cruise" || !ctx.town.prebuild) return null;
     // 🚔🚑 ci/roadside — THE rule: the nearest place of this kind ALONG THE LAP from where it happened, either way round,
     // the towns' buildings and the roadside ones alike (roadside.js nearest) — the same answer on every lap
-    const n = nearest(kind), s = ctx.car.s;
+    const n = nearest(kind, ((s % LAP) + LAP) % LAP);
     if (!n) return null;
     if (n.hw) {
         STAY.place = { kind, id: n.hw.id, hw: n.hw.id, s: copyS(n.hw, s), here: false };

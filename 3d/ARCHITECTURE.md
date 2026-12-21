@@ -1159,8 +1159,13 @@ back out: ≤ 1.5 m a frame, no fade, both towns built before the ramp in small 
 
 (THE RULE, the owner 2026-12-18: a door that leads into a ROOM with no choice to make is walked into — never ✋-only. A
 front claimed from storefronts passes `walkIn` in its claim — as a GETTER when it follows opening hours, never a value read
-once; a spot whose `pos()` slides with her gives the doorway's own frame as `walkIn.at()`; and a room entered from a town
-must be in `TOWN_INTERIORS` (features/heist/bank.js) or the town is packed away behind her. Test `walkin`.)
+once; a spot whose `pos()` slides with her gives the doorway's own frame as `walkIn.at()` (a spot with only its facing
+`nx, nz` gets its width axis from it — ci/doors); a room she walks into ON FOOT from a town (or reaches from another
+room) keeps the town, whatever its id — ci/doors, the owner 2026-12-21: "Exiting the wall street building teleported to
+the highway": the old rule packed a stand-alone town (Manhattan, Jerusalem, Tel Aviv) away behind her and the exit put
+her past its exit on the highway. `TOWN_INTERIORS` (features/heist/bank.js) now only matters for a room that opens while
+she is NOT on foot there (driving, a scene). Tests `walkin` + THE DOOR SWEEP `doorsweep-*` (scripts/lib/doorsweep.js:
+every door of `ctx.foot.spots()` in every world, in and out → at that door, same town, unstuck quiet).)
 
 ## Audio (`js/audio.js`)
 `sfxCoin sfxCloseCall sfxBoost sfxCrash sfxBump sfxHorn(on) sfxSiren sfxFanfare sfxSelect sfxMove`,

@@ -42,5 +42,24 @@ module.exports = {
         t.check(`the fund's floor (Shayna's appointment → the lift) → out → at the fund's door, in Manhattan (${A.d.toFixed(1)} m)`, A.st === "footRun" && A.town === "manhattan" && A.d < S.NEAR, JSON.stringify(A));
       } else { console.log("  · NOT REACHED: the fund's lift (hot " + lift + ")"); await g(`(__interiors.room && __interiors.room.leave(), true)`); await S.waitFor(t, `L3.state === "footRun"`, 900); }
     }
+    // arrested INSIDE a Gelt Street room (the second way out): law takes her — wherever the law's story ends, it must not
+    // be the highway by accident (she ends in a town: Manhattan, or a precinct's town)
+    await S.onFoot(t);
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(0), true)`);
+    const ex = await g(`(() => { const d = ctx.wallst.debug.out.OUT.S.doors.find(d => d.id === "exchange"); const p = ctx.manhattan.toWorld(d.x, d.z); return { x: p.x, z: p.z }; })()`);
+    await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${ex.x}, 0.05, ${ex.z}); F.lulu.obj.position.copy(F.pos); return ctx.wallst.enter("exchange", null); })()`);
+    if (await S.waitFor(t, `L3.state === "interior" && __interiors.room && __interiors.room.ready`, 1200)) {
+      await g(`(ctx.law.arrest(["INSIDER TRADING"], {}), true)`);
+      const seen = new Set();
+      for (let i = 0; i < 160; i++) {
+        const st = await g(`L3.state`); seen.add(st);
+        if ((st === "footRun" || st === "playing") && i > 4) break;
+        if (await g(`ctx.dialogOpen`)) await S.clearDialog(t, /lawyer|plead|guilty|pay|ok|leave|go/i, 3); else await t.tap(0);
+        await t.frames(10);
+      }
+      await t.frames(30);
+      const A = await g(`({ st: L3.state, town: ctx.town.active ? ctx.town.id : null, s: Math.round(ctx.car.s) })`);
+      t.check(`arrested inside the Exchange → the law's story → she ends in a town, not dropped on the highway (${[...seen].join(" › ")} → ${A.town})`, (A.st === "footRun" || A.st === "playing") && !!A.town, JSON.stringify(A));
+    } else t.check("arrested inside: got into the Exchange", false);
   },
 };

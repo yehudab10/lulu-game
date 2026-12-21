@@ -136,6 +136,10 @@ ctx.manhattan = {
     in: () => here(),
     /** Manhattan's frame while she's there: { origin, toWorld(x, z), toLocal(x, z) } or null. */
     at: () => (here() ? { origin: Object.assign({}, ORIGIN), toWorld, toLocal } : null),
+    /** The highway metre Manhattan meets the lap at — the tunnel mouth she came in by (this lap's copy), else mouth A — or
+     *  null when she isn't here. ci/doors: places takes an arrest here to the nearest precinct ALONG THE LAP from it (an
+     *  arrest in Manhattan used to fall back to the old highway flow and let her out on the road somewhere). */
+    lapS: () => (here() ? (SWAP.last && Number.isFinite(SWAP.last.S) ? SWAP.last.S : SWAP.lapN * LAP + MOUTHS.a.lap) : null),
     /** Is this world point inside Manhattan's footprint (the streets, the lots, the tunnels)? */
     inside(x, z) { const p = toLocal(x, z), F = GRID.footprint; return here() && p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1; },
     plots,
