@@ -147,7 +147,7 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
 addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
-addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => !!(cur && cur.ready && !cur.busy && !cur.leaving) });
+addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => !!(cur && cur.ready && !cur.busy && !cur.leaving && !(cur.def.locked && cur.def.locked(cur))) });
 
 // ── registry + state ─────────────────────────────────────────────────────
 let cur = null;           // the Room Lulu is in
@@ -660,8 +660,9 @@ export class Room {
     }
 
     hintHtml() {
-        if (input.device === "touch") return `🕹️ walk · ✋ use · 🚪 leave`;
-        return `${glyph("move")} walk · ${glyph("interact")} use · ${glyph("back")} leave`;
+        const locked = !!(this.def.locked && this.def.locked(this));      // (a locked room has no "leave" to teach)
+        if (input.device === "touch") return locked ? `🕹️ walk · ✋ use` : `🕹️ walk · ✋ use · 🚪 leave`;
+        return `${glyph("move")} walk · ${glyph("interact")} use${locked ? "" : ` · ${glyph("back")} leave`}`;
     }
 
     // ── helpers the interior defs use ──
@@ -950,6 +951,8 @@ export class Room {
     // ── leaving ──
     async askLeave() {
         if (this.asking || this.leaving || this.disposed) return;
+        // (a LOCKED room — features/fedprison's camp until she's released: no way out but the room's own; it says why)
+        if (this.def.locked && this.def.locked(this)) { if (this.def.onLocked) { this.busy = true; Promise.resolve().then(() => this.def.onLocked(this)).catch(e => console.error(e)).finally(() => { this.busy = !!this.active; }); } return; }
         this.asking = true;
         this.busy = true;
         let i = 1;

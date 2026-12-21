@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "fedprison-club-fed", date: "2026-12-21", kind: "big", emoji: "🏛️", title: "Federal time",
+        text: "Fraud, the big robberies, a bribed official: a guilty verdict on those means the marshals' bus to Shlufy Pines. A real bed, the count at the yellow line, and a few ways to get out early. Some honest." },
     { id: "highlife-penthouse", date: "2026-12-21", kind: "small", emoji: "🏙️", title: "A penthouse on Gelt Street", where: "hw:manhattan",
         text: "Ask Ruben at Chutzpah Tower. The co-op board wants to know where your money came from. An envelope helps, until it doesn't." },
     { id: "ipo-go-public", date: "2026-12-21", kind: "small", emoji: "🔔", title: "Take your shop public",

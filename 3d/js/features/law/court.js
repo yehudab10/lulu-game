@@ -23,7 +23,7 @@ import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRU
 import { S, bump, rand, pick, clamp, bountyFor, worstCharge, chargeWeight, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
     lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, line, ask, person, lulu } from "./scene.js";
-import { FORCE, carBack, rideNote, goExit } from "./service.js";
+import { FORCE, carBack, rideNote, goExit, sentenceClaim } from "./service.js";
 import { dressCourt } from "./setdress.js";
 import { cellMates, courtMates, courtTick, courtClear, mateVerdict, mateBubble, names as crewNames } from "./crew.js";
 
@@ -391,8 +391,9 @@ async function trial(f, data) {
         couldnt = paid < fine;
         X.coins();
     }
+    const fedClaim = verdict === "jail" ? sentenceClaim(court.charges) : null;   // (features/fedprison: a federal sheet → the marshals)
     emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea });
-    UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid 💰${paid}` : `Paid 💰${paid}`) : verdict === "jail" ? `${sentenceDays()} days · car impounded` : "Free to go!");
+    UI.caption(big, verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid 💰${paid}` : `Paid 💰${paid}`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
     if (st.co && st.co.length) {
@@ -415,6 +416,7 @@ async function trial(f, data) {
     await f.sleep(0.55);
     check(f);
     UI.fadeTo(false, 400);
+    if (verdict === "jail" && fedClaim) { clearLockup(); fedClaim.go(data); return; }
     if (verdict === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
     setState("lawExit", { kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
 }

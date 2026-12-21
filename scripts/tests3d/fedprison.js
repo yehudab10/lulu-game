@@ -1,0 +1,158 @@
+// 🏛️ THE FEDERAL PRISON, slice 1 (features/fedprison — ci/fedprison, roadmap 78):
+//   • the rules (pure): which charges are federal (a tag on law's charge strings — ordinary crimes are not), how long,
+//     a first sentence = 3 played days, good time, the ways out early (prices climb, chances shrink, the guard's risk
+//     grows), and THE LONG RUN: nothing in the prison ever pays a coin out (golden rule 5)
+//   • played: a REAL trial on a federal sheet (SECURITIES FRAUD) with a jail verdict → "federal time" → the marshals' bus
+//     → Shlufy Pines; the search at the gate; the room is LOCKED (no 🚪 LEAVE); the whole day schedule done on the TOUCH
+//     path (✋ USE): count → breakfast → work detail → the yard lap (walked) → dinner → count (mail call) → lights out
+//     (good time); the lawyer (paid, forced yes) and CO Brisket (forced caught: a write-up + days); a reload mid-sentence
+//     = back inside on the same day; the time done → out at home (ctx.onegame.home), the term cleared
+//   • an ORDINARY jail verdict still goes to the town jail
+//   • pictures: the bus, the cell, the yard, the mess hall — sideways 844×390 + upright 390×844 → 3d/docs/qa/
+const D = `ctx.law._dbg`, F = `ctx.fedprison`, FD = `ctx.fedprison.debug`;
+module.exports = {
+  name: "fedprison",
+  viewport: { width: 844, height: 390 },
+  query: "&enable=law,foot,interiors,phone,onegame,fedprison",
+  save2d: { totalCoins: 5000, convictions: 0, offenses: 0, escapes: 0, ownedSkins: ["pink"], selectedSkin: "pink", wanted: [] },
+  save3d: { settings: { quality: "low" } },
+  hasTouch: true,
+  async run(t) {
+    const g = t.game, st = () => g(`ctx.state`);
+    const fs = require("fs"), path = require("path"), url = require("url");
+    const QA = path.join(__dirname, "..", "..", "3d", "docs", "qa");
+    const keep = async label => { await t.shot(label); try { fs.mkdirSync(QA, { recursive: true }); fs.copyFileSync(path.join(__dirname, "..", "..", "smoke-shots", `3d-fedprison-${label}.png`), path.join(QA, `fedprison-${label}.png`)); } catch (e) { /* */ } };
+    async function talk(untilCode, label, pickRe = null, max = 200) {
+      for (let i = 0; i < max; i++) {
+        if (await g(untilCode)) return true;
+        const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
+        if (opts.length && pickRe) { const idx = opts.findIndex(o => pickRe.test(o)); if (idx >= 0) { await t.L(`document.querySelectorAll("#dialog .opt")[${idx}].click()`); await t.frames(3); continue; } }
+        await t.tap(0);
+      }
+      t.check(label, false, "never reached: " + untilCode + " · state " + await st());
+      return false;
+    }
+    const dlgOpen = () => t.L(`!!document.querySelector("#dialog.open")`);
+    const tapOut = async (max = 30) => { for (let k = 0; k < max && (await dlgOpen() || await g(`!!(window.__interiors && __interiors.room && __interiors.room.busy)`)); k++) { await t.tap(0); await t.frames(5); } };
+
+    // ── the rules, pure ──
+    const base = path.join(__dirname, "..", "..", "3d", "js", "features", "fedprison");
+    const R = await import(url.pathToFileURL(path.join(base, "rules.js")).href);
+    const DA = await import(url.pathToFileURL(path.join(base, "data.js")).href);
+    const fed = ["SECURITIES FRAUD", "INSIDER TRADING", "BRIBING A PUBLIC SERVANT (A CITY CONTRACT)", "ARMORED CAR ROBBERY (A SACK)", "BANK HEIST (WITH A BANANA)", "CASINO CAGE ROBBERY (COUNT NIGHT)", "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", "SMUGGLING (UNDECLARED CHEESE)", "BRIBERY", "MONEY LAUNDERING (CASINO CHIPS)"];
+    const town = ["SPEEDING", "ROBBERY (CARTOON)", "PICKPOCKETING", "BRIBING AN OFFICER (KUGEL FUND)", "ATTEMPTED BRIBERY (A FIXED TICKET)", "GRAND THEFT AUTO", "BILLING FRAUD (PAPER)"];
+    t.check(`🏛️ federal: ${fed.length} of law's charges are tagged`, fed.every(c => R.isFederal(c)), fed.filter(c => !R.isFederal(c)).join(", "));
+    t.check(`🚓 ordinary crimes stay with the town jail (${town.join(" · ")})`, town.every(c => !R.isFederal(c)), town.filter(c => R.isFederal(c)).join(", "));
+    R.tag("CUSTOMS FRAUD (THE PORT)");
+    t.check("🛃 another feature can tag its charge (ci/trade's customs)", R.isFederal("CUSTOMS FRAUD (THE PORT)"));
+    const s1 = R.sentenceFor(["SECURITIES FRAUD"], 0), s2 = R.sentenceFor(["SECURITIES FRAUD", "INSIDER TRADING", "MARKET MANIPULATION"], 2), sMax = R.sentenceFor(fed, 9);
+    t.check(`⏳ longer than the town jail (45): first ${s1} · repeat + more charges ${s2} · capped ${sMax}`, s1 === 84 && s2 > s1 && sMax === DA.SENTENCE.cap);
+    const pd = R.playedDays(s1);
+    t.check(`🕐 a first sentence is ${pd.actions} things to do ≈ ${pd.days.toFixed(1)} played days (playable in one sitting)`, pd.days <= 3.2 && pd.actions <= 24);
+    const T0 = R.newTerm(["SECURITIES FRAUD"], 0), f0 = R.lawyerFee(T0), g0 = R.guardPrice(T0), r0 = R.guardRisk(T0), a0 = R.appealP(T0);
+    T0.lawyer = 2; T0.guard = 2; T0.appeals = 2;
+    t.check(`💼 the lawyer's fee climbs (${f0} → ${R.lawyerFee(T0)}), 🍖 Brisket's price (${g0} → ${R.guardPrice(T0)}) and risk (${r0} → ${R.guardRisk(T0).toFixed(2)}), 📚 the appeal's chance shrinks (${a0} → ${R.appealP(T0).toFixed(3)}) — no "once only"`,
+      R.lawyerFee(T0) > f0 && R.guardPrice(T0) > g0 && R.guardRisk(T0) > r0 && R.appealP(T0) < a0);
+    const T1 = R.newTerm(["BANK ROBBERY"], 0), before = R.left(T1), cut = R.inform(T1, "marty").cut;
+    t.check(`🕴️ informing always works (−${cut}) and the name is kept`, cut > 0 && R.left(T1) === before - cut && T1.informed.includes("marty"));
+    const sim = R.simulate({ terms: 3000 });
+    t.check(`💰 THE LONG RUN: ${sim.terms} sentences, every road out taken — the prison paid her ${sim.coinsIn}, she paid ${Math.round(sim.perTerm)} a sentence on average (golden rule 5)`, sim.coinsIn === 0 && sim.coinsOut > 0);
+    const srcs = ["data.js", "rules.js", "state.js", "camp.js", "bus.js", "index.js"].map(f => fs.readFileSync(path.join(base, f), "utf8")).join("\n");
+    t.check("🚫 no betting inside, no coins paid out (no addCoins / rt.coins / wallet.add)", !/\baddCoins\b|rt\.coins\(|wallet\.add\(|\bbet\b|poker|blackjack|dice/i.test(srcs));
+    t.check("🚫 no guns in the words", !/\b(gun|pistol|rifle|shoot)\b/i.test(srcs));
+
+    // ── played: a real trial on a federal sheet → the bus → the camp ──
+    await g(`L3.startRun({ mode: "cruise" })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    t.check("ctx.fedprison is on, its claim registered with law", await g(`${F}.on && typeof ctx.law.onSentence === "function"`));
+    await g(`(${D}.FORCE.verdict = "jail", ${D}.FORCE.quietCourt = true, ctx.law.arrest(["SECURITIES FRAUD"], { skipCinematic: true }))`);
+    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked: the cell", null, 500);
+    await g(`document.querySelector("#lawCourtBtn").click()`);
+    await talk(`__lulu3d.state === "fedBus"`, "a guilty verdict on a federal sheet → the marshals' bus", /Beg|Plead|Invoke|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
+    t.check("…the term is saved (84 days for a first)", await g(`${F}.serving && ${F}.term.total === 84`), JSON.stringify(await g(`${F}.term`)));
+    t.check("…law's lockup is cleared (fedprison owns the term)", !(await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").lockup`)));
+    await t.frames(150);
+    await keep("bus-sideways");
+    await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "fedprison"`, "Shlufy Pines: inside", 60000);
+    await talk(`(() => { const r = window.__interiors && __interiors.room; return !!(r && ctx.fedprison.term && ctx.fedprison.term.searched && !r.busy && !document.querySelector("#dialog.open")); })()`, "the search at the gate plays", null, 60);
+    t.check("🔒 the room is locked: no 🚪 LEAVE, Back says why", await g(`(() => { const r = __interiors.room; return r.def.locked(r) === true && !r.spots.door; })()`));
+    await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+    const at = (id, d = 0.7) => g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === ${JSON.stringify(id)}); const p = r.lulu.obj.position, w = h.who && r.byId[h.who]; const x = h.x, z = h.z; p.x = x + 0; p.z = z + ${d}; r.lulu.obj.rotation.y = Math.atan2((w ? w.p.obj.position.x : x) - p.x, (w ? w.p.obj.position.z : z) - p.z); r.vel && (r.vel.x = r.vel.z = 0); return !!h; })()`);
+    const rectOf = sel => t.L(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden") return null; } const r = e.getBoundingClientRect(); return r.width > 2 ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
+    const touchMode = () => t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+    const finger = async sel => { const r = await rectOf(sel); if (!r) return false; await t.page.touchscreen.tap(Math.round(r[0]), Math.round(r[1])); await t.frames(4); return true; };
+    // the ✋ USE button, tapped with a finger (the phone path); then the lines tapped through with a finger too
+    const touchUse = async () => { await touchMode(); let shown = false; for (let k = 0; k < 30 && !shown; k++) { await t.frames(4); shown = !!(await rectOf("#tx_intTalk")); } if (shown) await finger("#tx_intTalk"); await t.frames(6); return shown; };
+    const fingerOut = async (max = 40) => { for (let k = 0; k < max; k++) { const open = await dlgOpen(), busy = await g(`!!(window.__interiors && __interiors.room && __interiors.room.busy)`); if (!open && !busy) return; if (open && !(await finger("#dialog"))) await t.tap(0); await t.frames(5); } };
+    const slot = () => g(`ctx.fedprison.debug.R.slotOf(ctx.fedprison.term).id`);
+    let touchOk = true; const touchMiss = [];
+    const doHot = async (id, d) => { await at(id, d); const ok = await touchUse(); await fingerOut(); if (!ok) touchMiss.push(id + ":" + await t.L(`(() => { const b = document.getElementById("tx_intTalk"); const r = __lulu3d.ctx.interiors && window.__interiors.room; return b ? [b.style.display, (document.querySelector("#dialog")||{}).textContent.slice(0,60), r && r.busy, r && r.near && r.near.id, r && !!r.auto, document.body.className, document.getElementById("touch").className, __lulu3d.input.device].join("/") : "none"; })()`)); touchOk = touchOk && ok; await tapOut(); };
+    // the cell picture first: her in her own cell
+    await at("desk", 1.1); await t.frames(40);
+    await keep("cell-sideways");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("cell-upright");
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+
+    const day0 = await g(`${F}.term.day`);
+    await doHot("count", 0.6);
+    t.check("🧮 the morning count (✋ on touch) moves the calendar", await slot() === "breakfast", await slot());
+    await doHot("table0", -0.1);
+    t.check("🍳 breakfast at Marty's table", await slot() === "work", await slot());
+    await at("table1", 0.3); await t.frames(30); await keep("mess-sideways");
+    await doHot("work", -0.2);
+    t.check("🧺 the work detail", await slot() === "yard", await slot());
+    await doHot("lap", 0);
+    t.check("🏃 yard: the lap starts", await g(`!!${F}.term.lap`));
+    await g(`(() => { const r = __interiors.room, p = r.lulu.obj.position; p.x = ${FD}.LAP.far.x; p.z = ${FD}.LAP.far.z; })()`); await t.frames(10);
+    t.check("…touched the far fence", await g(`!!(${F}.term.lap && ${F}.term.lap.half)`));
+    await g(`(() => { const r = __interiors.room, p = r.lulu.obj.position; p.x = 5.2; p.z = 3.2; r.lulu.obj.rotation.y = Math.atan2(11.6 - 5.2, 7.6 - 3.2); if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = r.lulu.obj.rotation.y; } return true; })()`); await t.frames(40); await keep("yard-sideways");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("yard-upright");
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+    await doHot("lap", 0);
+    t.check("…back at the post: the lap is done", await slot() === "dinner", await slot());
+    await doHot("table2", 1.0);
+    await doHot("count", 0.6);
+    t.check("🍲 dinner → the evening count → ✉️ mail call", await slot() === "lights" && (await g(`${FD}.LOG.filter(e => e.ev === "mail").length`)) === 1);
+    await doHot("bed", 0.2);
+    const tm = await g(`${F}.term`);
+    t.check(`🛏️ lights out: day ${day0} → ${tm.day}, a clean day = ${tm.good} days good time (${tm.served} served, ${tm.total - tm.served - tm.good} left)`, tm.day === day0 + 1 && tm.good === 4 && tm.served === 28);
+    t.check("📱 every ✋ on the day's schedule showed on the touch path", touchOk, touchMiss.join(" | "));
+
+    // the lawyer (forced yes) and CO Brisket (forced caught)
+    const w0 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    await g(`(${FD}.FORCE.lawyer = 0.01, true)`);
+    await at("phone", 0.5); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "lawyer")`, "the lawyer's call", /Call/, 40); await tapOut();
+    const lw = (await g(`${FD}.LOG.filter(e => e.ev === "lawyer")`))[0] || {};
+    t.check(`📞 her lawyer: paid ${lw.fee}, ${lw.ok ? `−${lw.cut} days` : "no"}`, lw.ok && lw.cut > 0 && lw.fee === 250);
+    await g(`(${FD}.FORCE.guard = 0.01, true)`);
+    await at("brisket", 0.2); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "guard")`, "CO Brisket", /Lose/, 40); await tapOut();
+    const gd = (await g(`${FD}.LOG.filter(e => e.ev === "guard")`))[0] || {};
+    t.check(`🍖 Brisket was being watched: a write-up, +${gd.added} days, no good time today`, gd.caught && gd.added === 21 && (await g(`${F}.term.clean`)) === false);
+    const w1 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    t.check(`💸 both came out of her wallet (${w0} → ${w1})`, w1 === w0 - 250 - 150);
+
+    // a reload mid-sentence: back inside, the same day
+    const dayR = await g(`${F}.term.day`);
+    await t.page.reload();
+    await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "fedprison"`, "a reload → back inside", 60000);
+    t.check(`🔁 a reload mid-sentence: back in Shlufy Pines, day ${dayR}`, await g(`${F}.term.day === ${dayR}`));
+
+    // the time done → out at home
+    await g(`(() => { const T = ${FD}.S.term; T.served = T.total - T.good - T.cut - 2; T.slot = 0; return true; })()`);
+    await tapOut();
+    await doHot("count", 0.6);
+    await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
+    t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
+
+    // an ORDINARY jail verdict still goes to the town jail
+    if (await st() !== "playing") { await g(`L3.startRun({ mode: "cruise" })`); await t.until(`__lulu3d.state === "playing"`, "driving again", 60000); }
+    await g(`(${D}.FORCE.verdict = "jail", ctx.law.arrest(["GRAND THEFT AUTO"], { skipCinematic: true }))`);
+    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked again", null, 500);
+    await g(`document.querySelector("#lawCourtBtn").click()`);
+    await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "serve"`, "GTA → the town jail", /Beg|Plead|Invoke|good girl|OBJECT|Dazzle|Lie|Blame|insanity|Tip|Bribe/, 400);
+    t.check("🚓 an ordinary sheet → the town jail, as before (no federal term)", !(await g(`${F}.serving`)));
+  },
+};
