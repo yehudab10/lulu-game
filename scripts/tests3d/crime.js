@@ -165,11 +165,11 @@ module.exports = {
       await g(`${C}.settleJay()`);
       const c1 = await coins();
       t.check(`the spree pays from ×2 (+${c1 - c0})`, c1 - c0 > 0 && c1 - c0 <= 12);
-      // the cap: a day's worth already paid → nothing
-      await g(`(${C}.SAVE.paid.jaywalk = 12, true)`);
+      // no wall (ci/limits): a day's full worth already paid → the next spree pays a shrinking little (dayCurve)
+      await g(`(${C}.SAVE.paid.jaywalk = 12, ${C}.SAVE.work = Object.assign(${C}.SAVE.work || {}, { jaywalk: 12 }), true)`);
       await cross(S.a); await cross(S.a + 2);
       await g(`${C}.settleJay()`);
-      t.check("past the day's cap a spree pays nothing", (await coins()) === c1);
+      t.check(`past the day's full pay a spree pays a shrinking little (+${(await coins()) - c1}, < 4)`, (await coins()) - c1 < 4);
       // the risk: a cop sees two → the chase
       await resetLaw();
       await g(`(${C}.CR.force.cop = true, true)`);

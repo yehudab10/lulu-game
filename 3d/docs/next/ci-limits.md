@@ -11,7 +11,7 @@ line from a person · KEEP = technical / other real players / calm budget / Dina
 earned / already said by the world · OWNER = his call (recommendation first) · NOT MINE = a feature in flight (asked by
 message) or not ours.
 
-**Counts (2026-12-21):** (DONE so far: 1–15) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
+**Counts (2026-12-21):** (DONE so far: 1–15, 17, 18; 16 KEPT) · CONVERT 19 · SAY IT 6 · KEEP 52 · OWNER 7 · NOT MINE 8.
 
 ## CONVERT — sorted by how often a real player meets it
 
@@ -32,9 +32,9 @@ message) or not ours.
 | 13 | careers/data.js:62 `EXAM_TRIES_DAY` 1 | "You already tried today. Come back tomorrow." | a rule | pacing | A resit today pays the exam fee again (a price, not a lock). | **DONE (landing 2)** — the proctor stays late: a same-day resit for the exam's fee (≥ 20). |
 | 14 | moves/common.js:147 combo coins ≤ 200 a day | silence | silence | rule 5 | Shrinking returns per combo of the day. | **DONE (landing 3)** — past 200 a day each combo coin × e^(−over/60); 40 more big combos add < 60 (test `sweeplogic`). |
 | 15 | partners/index.js:31–33 dare 3 a day · flag / ring 2 a run | the toast loses its coins | silence | rule 5 | The pot shrinks with each one. | **DONE (landing 3)** — the pot halves past perDay / perRun (earn's `thin`), test `partners3`. |
-| 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | LEFT |
-| 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | LEFT |
-| 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | LEFT |
+| 16 | tamper/data.js:111 3 a day | "Third one today. We're WATCHING the boxes now." | already half-world | other / pacing | A 4th is possible; the odds of being seen climb. | **KEPT** — a city worker guarding the boxes IS the world (a person), and tamper touches what other players see → KEEP. |
+| 17 | impound/data.js:22 3 break-in tries a day | "Bruno's onto me. Tomorrow." | a lock | pacing | More tries, worse odds + Bruno calls it in (like law's jail lock). | **DONE (landing 4)** — past 3 tries the panel isn't zip-tied: Bruno is WIDE awake (the extra-alert guard: a longer light, no sandwich) — "Bruno's onto me now. Wide awake. This is a bad idea… but it's MY car." (test `impoundfix`). |
+| 18 | purpose/data.js:309 2 lost tours a day | the group stops appearing | silence | rule 5 | The guide has them now ("we're fine, we have a map now"); fewer groups. | **DONE (landing 4)** — lost groups keep turning up; past 2 a day the tip halves (earn's `thin`). |
 | 19 | careers/graft.js:30 Mendel once a day · family.js:253 the Capo's offer 1 a day · sedan 2 a day | the row disappears | silence | rule 5 | Their heat curve already prices it; say it ("Mendel's busy with the other councilman"). Asked ci/careers-mayor first. | LEFT (ask) |
 
 ## SAY IT — already the world; give it a person's line
@@ -72,9 +72,19 @@ message) or not ours.
   interview, campus' prototype (already shrinking 0.55^n), Sol's tips + darts + the lay-low (ci/freedom), the bed + the
   fridge, cholent hearts, couch coins ("pockets closed"), bank card limits, the passport's 3 days (expedite exists),
   TKA's flight times, Chaverim's free splash (then a price), the farm pen + basket.
-- **18+ / Dina / Shabbos:** the casino + lottery switch, every Shabbos / Yom Tov closing.
+- **Dina / Shabbos:** (the 18+ switch is GONE — the owner 2026-12-21: "Everything should be unlocked for all players"; `ctx.adult` is always true → DONE by the owner's word, not this branch) every Shabbos / Yom Tov closing.
 
-## OWNER — his call (recommendation first)
+## OWNER — his call (recommendation first) · ANSWERED by the coordinator for the owner, 2026-12-21
+
+**Answers:** (1) firsts' day cap → LIFTED (landing 4). (2) real estate → vacancies + upkeep / tax per house BUILT (landing
+4; the curve below) — the 10-house count is ALSO the relay's (`server/homes.mjs › cap` 10, a shared world of doors): lifting
+it is a relay change for the coordinator + the owner; the client no longer needs it. (3) rank waits → KEPT, said by the desk
+("You're on the list. The review board meets in N days.") + the crooked way: ✉️ hurry the review (REVIEW: fee 60, the bent
+risk 25 % + 15 % each, ≤ 75 %; found out = no promotion, −80, 2 strikes) — landing 4. (4)–(6) KEEP. (7) fine.
+**The rent curve (houses of 10,000, coins a played day for 1 … 20 houses):** 95, 140, 159, 167, 168, 165, 161, 156, 151,
+146, 140, 134, 129, 123, 118, 113, 107, 101, 95, 90 (the old cap: 100, 150, 150, 150 …). Each house adds 95, 45, 19, 8, 1,
+then −3 … −6: from the 6th, one more LOSES money (test `realestaterent`).
+
 
 1. **earn's firsts: ≤ 300 a day (+ small firsts ≤ 60)** — each first pays ONCE EVER, the day cap only spreads them out
    (silently). *Recommend: lift it* — once-ever rewards can't be a faucet; a new player gets her firsts the day she earns
@@ -96,7 +106,11 @@ message) or not ours.
 Standing from ci-freedom (not redone): the pet cap (4), the second knish / day room / concierge / valet / Israel tip /
 DMV photo at a price, the loan shark's rate, the DMV express class.
 
-## NOT MINE (in flight, or not ours) — asked by message
+## NOT MINE → MINE (the coordinator, 2026-12-21): heist, crime, underworld, insides' safes, careers-mayor are finished
+sessions — their rows are this branch's (send ci/robbery ONE line before touching heist; never `features/robbery/`; the jet
+rows are ci/highlife's). The candidate's rounds + the mayor's office hours keep two (a shared ballot) — decided.
+
+## NOT MINE (in flight, or not ours) — the original list
 
 - heist/data.js:31,51–52,22 + heist/public.js:27 (20-min vault timer, one heist a run, foot robberies 2 a run / 4 a day,
   the snatcher's 3, public catches 3) → ci/robbery's ground (ci-freedom #16).
@@ -127,3 +141,21 @@ DMV photo at a price, the loan shark's rate, the DMV express class.
   pay`, test `shops2orders`), crime's small kinds (`crime/data.js › dayCurve / TAIL`, `common.js › payCapped`, tests
   `earnlimits`, `crimefriends`), combo coins (`moves/common.js › COMBO_COINS.tail`, test `sweeplogic`), partners' pots
   (`partners/index.js › payShare`, test `partners3`).
+- **4 — 📅 The review board + the landlord's life** (2026-12-21): earn's firsts lifted (`earn/index.js`, test `earn`); the
+  rank wait said + ✉️ hurry the review (`careers/data.js › REVIEW`, `rules.js › reviewWait`, `engine.js › hurryReview`,
+  `desks.js`, test `careersrules`); the impound's wide-awake Bruno (`impound/breakin.js › awake`, test `impoundfix`); lost
+  tours (`purpose/tourjob.js`); real estate's vacancies + upkeep/tax (`realestate/data.js › RENT.vacancy / half, keep,
+  netRent`, `rent.js`: a mailbox in the red is the tax office's letter; test `realestaterent`).
+
+## LEFT (for the next session if this one hands over)
+
+- safes (homes/safes-data.js: 4 a day / 1,000 a day / the same safe after 3 days) → a burgled street locks up, the fence
+  pays less; check in `safes*.js`.
+- careers' graft (Mendel once a day), the Capo's offer, the sedan → a line + a heat-priced repeat (`careers/graft.js`
+  HEAT, `family.js`, `sedan.js`); tests `careersmayor4`, `careersworld6`, `careersworld11`.
+- heist: one heist a run + the 20-min vault timer → SAY IT (the vault's time lock is real: the line already says the
+  timer — make it the bank manager's line) or convert; foot robberies 2 a run / 4 a day, the snatcher's 3, public
+  catches 3 → shrinking takes + heat (`heist/data.js`, `robbery.js`, `snatch.js`, `public.js`; test `heist`). Send
+  ci/robbery (session_01U7J5HeBwTNwbAyKrvGqjzn) one line first.
+- power: the driver's rung, the mayor's weekly favour, the captain's 2-a-week (NOT the jet — ci/highlife's).
+- the What's New note for the whole pass is in (landing 1); FEATURES / ARCHITECTURE lines for landings 3–4 are in.
