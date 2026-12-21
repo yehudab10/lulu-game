@@ -364,7 +364,7 @@ function act(kind, opts = {}, hideHand = false) {
     R.acts++; R.lastAct = kind;
     // (friends see it: [code, seq] on her update for a moment — not from a room: rooms send their own pose bits)
     const code = WIRE.indexOf(kind);
-    if (ok && code >= 0 && !opts.env) R.wire = { code, seq: ((R.wire && R.wire.seq) | 0) % 999 + 1, t: Date.now() };
+    if (ok && code >= 0 && !opts.env) R.wire = { code, seq: ((R.wire && R.wire.seq) | 0) % 999 + 1, t: ctx.time || 0 };
     if (ok && hideHand) R.hideT = 1.2;
     return ok;
 }
@@ -628,7 +628,7 @@ ctx.houseitems = {
     get shown() { return R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.worn ? R.worn.id : null; },
     /** What she just did, for her update (multiplayer d.ha / party x.ha): [code, seq] for ~1.2 s after, else null. */
-    get wireAct() { const w = R.wire; return w && Date.now() - w.t < 1200 && onFoot() ? [w.code, w.seq] : null; },
+    get wireAct() { const w = R.wire; return w && (ctx.time || 0) - w.t < 1.3 && onFoot() ? [w.code, w.seq] : null; },      // (game time: ≥ one 1 s send)
     /** Another player's walker did a prop action (their d.ha / x.ha): play it on them once per seq — clamped to the known
      *  codes (an unknown one plays nothing), only near enough to see. person = their Person, ha = [code, seq], hand = their hand item. */
     playOther(person, ha, hand) {
