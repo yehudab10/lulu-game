@@ -174,10 +174,11 @@ export function favours() {
 }
 export const mayorLeft = () => R.left(S.mayor, now(), F.mayorPerWeek);
 /** Ask the mayor for `kind` → the line he says back (and the week's favour used when it worked). */
-export function mayor(kind) {
+export function mayor(kind, opts = {}) {
     if (!live() || abroad()) return "";
     if (holy()) return ML.shabbos;
-    if (rung() < F.mayorRung) return ML.notYet;
+    // (roadmap 66: a meeting his secretary booked — the price was the wait or the scheduling fund, not who she is)
+    if (rung() < F.mayorRung && !(opts && opts.meeting)) return ML.notYet;
     // (roadmap 67: the mayor is in the paper this week → his office says no, in a person's words)
     try { const u = ctx.scandal && ctx.scandal.under ? ctx.scandal.under("mayor:" + townId()) : ""; if (u) return u; } catch (e) { /* */ }
     // (ci/limits: past the week's one, another favour costs a donation to the re-election fund — doubling; a pure sink)
