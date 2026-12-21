@@ -123,7 +123,9 @@ reward / target; no guns; no real person, no real-world politics; Dina's mode ge
 | 4 | 4bc0b4a | her own scandals: react, her shop's orders thin (`playershops/orders.js` asks `shoppers()`), the co-op board reads the paper (`highlife/penthouse.js`), her company if she's CEO; the way back (say sorry on KVETCH, make it right) | `scandalher` |
 | 5 | 622118c | the courthouse clerk as the judge's secretary: gossip on Judge Pfeffer; "could a page go missing?" (80 + rugelach) → law's `court.js › EVENT_HOOKS` at her next solo hearing: the lightest charge drops, or found → BRIBING A PUBLIC SERVANT (federal) + her name in the paper | `secretaryclerk` |
 | A+ | 0e5a952 | (part 2) a scandal line in the money benchmark; City Hall's scheduling fund 180, the clerk's page 150, making it right 150 × size | `moneybench`, `scandalrules` |
-| B | (this landing) | 📜 the player mayor's RECALL over the live `/civic/recall`: her story → a room note in her town → voters of that election get ONE 📱 row → sign; she hears it (secretary / Yenta), her row counts the names beside the way back; enough → careers' `remove("recalled")`, the deputy texts, the street says it | `scandalrecall` (two pages, local relay) |
+| B | 0f26cce | 📜 the player mayor's RECALL over the live `/civic/recall`: her story → a room note in her town → voters of that election get ONE 📱 row → sign; she hears it (secretary / Yenta), her row counts the names beside the way back; enough → careers' `remove("recalled")`, the deputy texts, the street says it | `scandalrecall` (two pages, local relay) |
+| C | 13d618b | more secretaries at doors: Mr. Gornisht at the Commission's window (appeal / the bottom of the pile on her listing ban) + the four receptionists (the boss's opening or tulips; a good word toward her next title) — hooks wallst `CLERK_ROWS`, corporate `DESK_EXTRA` | `secretarydoors` |
+| D | 13d618b | friends see HER story: a room note `sh:<id>` where she is → passers-by say her headline | `scandalrecall` |
 
 **Lines changed in other features' files (all additive):** `power/index.js` (scandal(story) → the engine; `mayor(kind, { meeting })`;
 under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), `careers/newsboard.js` (`FRONT`), `careers/desks.js`
@@ -155,3 +157,7 @@ the smaller officials; `scandalrules` proves it. A `moneybench` line for scandal
 
 **Known red not caused here:** `careerslaw` › "a third shift the same day: one plain line, no hearing" fails with or without
 this branch's last slice (ci/limits' "no hard limits" lets a third shift run — the test's expectation is careers' to update).
+
+**Part 2 notes (2026-12-21):** `financecommission` › "…off() unregisters" fails on clean main too (not this branch). Under heavy
+parallel load `corporate` › "her picks are drawn on her monitor's calendar" and `finance3` › "flat since the last letter" can fail;
+both pass alone. Next in value: Aunt Frumie (after ci/careers part 4 lands), then her own secretary screening react's texts.
