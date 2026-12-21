@@ -42,7 +42,7 @@ module.exports = {
     await t.frames(20);
     await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "out on foot", 8000);
-    await g(`(${RB}.RB.force.hour = 23, true)`);
+    await g(`(${RB}.RB.force.hour = 23, ${RB}.RB.force.kidsLeave = 9999, true)`);
     const roomUp = `window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "shopsPizza"`;
     const intoPizza = async () => {
       await W.pause(t, false);
@@ -51,6 +51,7 @@ module.exports = {
       await g(`ctx.shops.enterShop("pizza")`);
       const ok = await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "inside", 60000);
       await t.until(`!!(__interiors.room.data.robTill)`, "the register", 8000);
+      await t.until(`!__interiors.room.data.robFamily || !!__interiors.room.data.robFamily.done || __lulu3d.ctx.rob.debug.RB.force.kidsLeave > 100`, "the kid's family gone", 20000);
       await t.frames(50);
       return ok;
     };
@@ -74,6 +75,23 @@ module.exports = {
     await t.frames(20);
     t.check("👀 casing reads the till (her own thought) — nothing taken", (await g(`${RB}.RB.log.filter(l => l.ev === "case").length`)) === 1 && await g(`ctx.rob.hot`) === 0);
     await t.frames(120);
+
+    // 1b ── 🍼 THE HARD LINE: a kid in the line → SHE won't (her own bubble, not a greyed row); casing was fine
+    t.check("🍼 a kid is in the line right now", await g(`import("./js/features/robbery/till.js").then(M => M.kidsHere(__interiors.room))`));
+    for (const [re, what] of [["/note/", "the note"], ["/inspector/i", "the bluff"], ["/back to turn/", "the grab"]]) {
+      const hot0 = await g(`ctx.rob.hot`), n0 = await g(`${RB}.RB.log.filter(l => l.ev === "notKid").length`);
+      await useTill();
+      t.check(`…${what} is still on the menu (no greyed row)`, (await opts()).some(o => new RegExp(re.slice(1, re.lastIndexOf("/")), re.endsWith("i") ? "i" : "").test(o)));
+      await pickOpt(re); await t.frames(10);
+      const said = await t.L(`[...document.querySelectorAll(".rt-bubble, .ibub, .fbub, [class*=bub]")].map(b => b.textContent).join(" | ")`);
+      t.check(`…${what}: she says no herself, nothing taken`, await g(`${RB}.RB.log.filter(l => l.ev === "notKid").length`) === n0 + 1 && await g(`ctx.rob.hot`) === hot0 && !await g(`!!${RB}.RB.job`));
+      await t.frames(160);
+    }
+    // …the kid's family gets their pies and walks out the door → the till's hers to try
+    await g(`(__interiors.room.data.robFamily.t = 0, true)`);
+    t.check("🚪 the kid's family walks out", await t.until(`!!__interiors.room.data.robFamily.done`, "the family leaves", 20000));
+    t.check("…no kid in the room now", !await g(`import("./js/features/robbery/till.js").then(M => M.kidsHere(__interiors.room))`));
+    await g(`(${RB}.RB.force.kidsLeave = 0, true)`);
 
     // 2 ── a sneak that works
     const W0 = await coins();

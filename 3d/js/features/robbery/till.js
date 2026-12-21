@@ -53,6 +53,7 @@ function dress(rt, place) {
         enabled: () => free() && !RB.job,
         action: () => { tillMenu(rt, place).catch(e => console.error("[robbery] till", e)); } });
     // he knows her (seen here before): one line when she comes in
+    familyLeaves(rt);
     const rec = S.places[keyOf(place)];
     if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(LINES.keeperBack), k.p.obj, 3); });
 }
@@ -60,11 +61,45 @@ function dress(rt, place) {
 hook("hud", dt => {
     const rt = current(), T = rt && !rt.disposed && rt.data && rt.data.robTill;
     if (!T) return;
+    familyTick(rt, dt);
     T.open += (T.want - T.open) * Math.min(1, dt * 9);
     T.drawer.position.z = -0.02 - T.open * 0.3;
 });
 
 const keeperOf = (rt, place) => rt.byId[TILL[place].keeper] || null;
+// ── 🍼 THE HARD LINE: a child in the room → she won't (her own line). The kid's family gets served and walks out. ──
+const isKid = q => /kid|child|baby/i.test((q && q.p && q.p.obj && q.p.obj.userData.personKey) || "");
+export const kidsHere = rt => rt.people.some(q => !q.gone && q.p.obj.visible && isKid(q));
+/** The kid + the grown-up nearest them in the room leave by the door after a while (a family with their pies). */
+function familyLeaves(rt) {
+    const kids = rt.people.filter(q => isKid(q) && !q.gone);
+    if (!kids.length) return;
+    const fam = new Set(kids);
+    for (const k of kids) {
+        let b = null, bd = 1.6;
+        for (const q of rt.people) { if (fam.has(q) || isKid(q) || q.id === "server" || (q.pose && q.pose.sit)) continue; const d = Math.hypot(q.p.obj.position.x - k.p.obj.position.x, q.p.obj.position.z - k.p.obj.position.z); if (d < bd) { bd = d; b = q; } }
+        if (b) fam.add(b);
+    }
+    const L = LINES.kidLeaves, secs = RB.force.kidsLeave != null ? RB.force.kidsLeave : L[0] + Math.random() * (L[1] - L[0]);
+    rt.data.robFamily = { t: secs, who: [...fam], going: false };
+}
+function familyTick(rt, dt) {
+    const F = rt.data.robFamily;
+    if (!F || F.done) return;
+    if (!F.going) { if ((F.t -= dt) > 0) return; F.going = true; for (const q of F.who) { q.faceLulu = false; q.collide = false; q.pose = Object.assign({}, q.pose, { walk: 1.1 }); } }
+    const d = rt.spots.door || { x: 3.2, z: 3.0 };
+    let left = 0;
+    for (const q of F.who) {
+        if (q.gone) continue;
+        const o = q.p.obj.position, dx = d.x - o.x, dz = d.z - o.z, l = Math.hypot(dx, dz);
+        if (l < 0.35) { q.p.obj.visible = false; q.gone = true; continue; }
+        left++;
+        const st = Math.min(l, 1.1 * dt);
+        o.x += dx / l * st; o.z += dz / l * st;
+        q.p.obj.rotation.y = Math.atan2(dx, dz);
+    }
+    if (!left) { F.done = true; log("familyLeft", {}); }
+}
 const witnessesIn = (rt, place) => rt.people.filter(q => q.id !== TILL[place].keeper && !(q.pose && q.pose.lie)).length;
 
 /** The ✋ at the till: what is she after? (rule 13: a menu of what's on offer, "Not now" goes back to the room) */
@@ -78,6 +113,7 @@ async function tillMenu(rt, place) {
     const i = await rt.choose("🧾 " + T.name[0].toUpperCase() + T.name.slice(1), "", opts, { person: k ? k.p : null });
     if (rt.disposed || i < 0 || i === 4) return;
     if (i === 0) return caseIt(rt, place, who);
+    if (kidsHere(rt)) { rt.bubble(pick(LINES.notKid), rt.lulu.obj, 2.6); log("notKid", { place }); return; }
     RB.job = { place, way: ["sneak", "talk", "stickup"][i - 1], t: Date.now() };
     frame(rt, 9);
     try { await job(rt, place, RB.job.way, k, who); } finally { RB.job = null; }
