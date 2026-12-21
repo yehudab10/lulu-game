@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "highlife-aboard", date: "2026-12-21", kind: "small", emoji: "🛩️", title: "Company on the jet",
+        text: "Fly a private jet and somebody may ask for a lift: a fund, a councilman, a man with cheese. The jet's bills come every week." },
     { id: "finance-boiler-room", date: "2026-12-21", kind: "small", emoji: "📞", title: "The phones in the back",
         text: "Brokers can work Mr. Shtick's phones: the chant, the bell, the bonus envelope. Saying \"guaranteed\" sells — and gets you caught." },
     { id: "robbery-count-night", date: "2026-12-21", kind: "small", emoji: "🎰", title: "Count night at the casino",

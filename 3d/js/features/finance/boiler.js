@@ -48,9 +48,14 @@ function drawSheet(c) {
 function ring(rt, n = 3) {
     for (let k = 0; k < n; k++) setTimeout(() => { try { tone(1320, 0.09, "triangle", 0.05); } catch (e) { /* */ } }, k * 140);
     try { const b = rt.data.finBell; if (b) b.rotation.z = 0.5; } catch (e) { /* */ }
+    try { if (rt.data.finInBoiler && ctx.wallst && ctx.wallst.boiler && ctx.wallst.boiler.ring) ctx.wallst.boiler.ring(); } catch (e) { /* */ }
     try { emit("finance:bell", { from: "boiler" }); } catch (e) { /* */ }
 }
 export const passOn = () => { try { const M = ctx.manhattan; return !!(M && M.on !== false && M.pass && typeof M.pass.give === "function"); } catch (e) { return false; } };
+/** ci/wallst's own boiler room: its sales board shows the day (ctx.wallst.boiler.board([[name, n], …])). */
+function wallBoard(rt, c) {
+    try { if (rt.data.finInBoiler && ctx.wallst.boiler && ctx.wallst.boiler.board) ctx.wallst.boiler.board(R.board(c.seed, c.sold).rows.map(r => [r.who, r.n])); } catch (e) { /* */ }
+}
 const buzzLive = () => { try { return !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()); } catch (e) { return false; } };
 
 /** THE MORNING + THE CALLS, inside careers' broker shift `sh`. → true when the shift ran to the end. */
@@ -63,7 +68,7 @@ export async function boilerShift(rt, o, sh) {
     let bell = null;
     try {
         const S = o.S || rt.data.finS;
-        if (S && !rt.data.finBell) {
+        if (S && S.desk && !rt.data.finBell && !o.inBoiler) {
             bell = new THREE.Group(); bell.position.set(S.desk.x, 0.8, S.desk.z); bell.rotation.y = S.desk.ry || 0;
             const brass = new THREE.MeshLambertMaterial({ color: "#C9A646" });
             const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.04), brass); post.position.set(-0.55, 0.17, -0.25); bell.add(post);
@@ -117,6 +122,7 @@ export async function boilerShift(rt, o, sh) {
             pushResult(q);
             c.i++;
             sheet(drawSheet(c));
+            wallBoard(rt, c);
         }
         if (rt.disposed || c.i < c.marks.length) return c.i >= c.marks.length;
         // THE BOARD → THE BONUS ENVELOPE (paid through careers' day: thin after a long one — never a faucet)

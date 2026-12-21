@@ -41,7 +41,7 @@ module.exports = {
         config: { writeGapMs: 0, ipGapMs: 0, boardCacheMs: 0 } });
       W.acct = (name) => { const X = { pid: mkId(), sec: (name + "_" + uid).padEnd(32, "z").slice(0, 32) }; SECH.set(X.pid, sha(X.sec)); NAMES.set(X.pid, name); return X; };
       W.post = (p, b) => W.S.handle(p, "POST", b, "1.1.1.1").then(r => r.body);
-      W.due = X => W.S.handle("/stocks/mine", "GET", null, "1", { pid: X.pid }).then(r => r.body);
+      W.due = X => W.S.handle("/stocks/mine", "POST", { pid: X.pid, sec: X.sec }, "1").then(r => r.body);
       return W;
     }
     /** A day of real sales at her shop: five customers, the day's margin split; returns her shop cash after the market's cut. */
@@ -64,7 +64,7 @@ module.exports = {
       const ty = TYPES[type]; let lvl = ty.base, cash = 0, alt = null, altCash = 0;
       let ar = 0; const margin = () => { lvl *= Math.exp(ty.g); ar = 0.9 * ar + 0.05 * gauss(); return Math.max(0, lvl * Math.exp(ar) * (0.8 + 0.4 * rnd())); };
       for (let d = 0; d < 30; d++) { cash += dayOfSales(W, ref, H, cust, margin()); W.now += DAY; }
-      const tick = "T" + String.fromCharCode(65 + (k % 26)) + String.fromCharCode(65 + Math.floor(k / 26) % 26) + "QZX".slice(0, 3);
+      const tick = "KUGELZ";                                         // (each owner has her own relay: one word is enough)
       let listed = null, holders = [], fees = 0, phone = 0;
       if (strat !== "none") {
         const fraud = strat === "fraud";
@@ -199,7 +199,7 @@ module.exports = {
       const margin = () => { lvl *= Math.exp(ty.g); ar = 0.9 * ar + 0.05 * gauss(); return Math.max(0, lvl * Math.exp(ar) * (0.8 + 0.4 * rnd())); };
       const run = async (ref, n) => { for (let d = 0; d < n; d++) { cash += dayOfSales(W, ref, H, cust, margin()); W.now += DAY; day++; if (day % 7 === 0) { const c = await W.post("/stocks/collect", { ...H }); phone += c.coins || 0; } } };
       while (day < 30 + 7 * 52 - 60) {
-        const ref = "midwood:" + k + ":" + (++cyc), tick = "L" + String.fromCharCode(65 + k % 26) + String.fromCharCode(65 + cyc % 26) + "QZX";
+        const ref = "midwood:" + k + ":" + (++cyc), tick = ["KUGELZ", "LOKSHN", "POTATA", "KUGLER"][cyc % 4];
         W.SHOPS.set(ref, { owner: H.pid, thumbs: 0, seized: 0, since: W.now, name: "" });
         await run(ref, 30);
         const banned = ((await W.due(H)).ban || 0) > 0;
@@ -215,6 +215,41 @@ module.exports = {
       phone += (await W.post("/stocks/collect", { ...H })).coins || 0;
       const owe = (await W.due(H)).owe || 0;
       return Math.round(cash + phone - fees - owe);
+    }
+    // ── the reviewer's attack: an owner STACKS moves (400 price cuts, then rumours) while her friend trades the swings ──
+    {
+      const g = [], caughtN = [];
+      for (let k = 0; k < N; k++) {
+        seed = 9500 + k * 3; const alone = await owner(k, "avg", "honest");
+        seed = 9500 + k * 3; const W = await world(k + 500), H = W.acct("her"), F = W.acct("friend"), ref = "lakewood:" + k + ":9";
+        const cust = Array.from({ length: 5 }, (_, i) => W.acct("c" + i));
+        W.SHOPS.set(ref, { owner: H.pid, thumbs: 0, seized: 0, since: W.now, name: "" });
+        let cash = 0, fc = 0, phone = 0; const ty = TYPES.avg; let lvl = ty.base, ar = 0;
+        const margin = () => { ar = 0.9 * ar + 0.05 * gauss(); return Math.max(0, lvl * Math.exp(ar) * (0.8 + 0.4 * rnd())); };
+        for (let d = 0; d < 30; d++) { cash += dayOfSales(W, ref, H, cust, margin()); W.now += DAY; }
+        const L = await W.post("/stocks/list", { ...H, t: "KUGELZ", ref, f: 0.3, pitches: ["honest", "honest", "honest"] });
+        cash -= FEES; phone += (await W.post("/stocks/collect", { ...H })).coins || 0;
+        let caught = false;
+        for (let d = 0; d < 365 && L.ok; d++) {
+          cash += dayOfSales(W, ref, H, cust, margin());
+          if (d % 30 === 3 && !caught) {                             // the swing: cuts → the friend buys low → rumours → he sells
+            for (let i = 0; i < 400 && !caught; i++) { const r = await W.post("/stocks/move", { ...H, t: "KUGELZ", m: "cut" }); caught = !!r.case || !r.ok && r.why !== "shelf"; }
+            const b = await W.post("/stocks/order", { ...F, t: "KUGELZ", side: "buy", n: 100 }); if (b.ok) fc -= b.paid;
+            for (let i = 0; i < 50 && !caught; i++) { const r = await W.post("/stocks/move", { ...H, t: "KUGELZ", m: "pump" }); caught = !!r.case || !r.ok; W.now += 60000; }
+            const z = await W.post("/stocks/order", { ...F, t: "KUGELZ", side: "sell", n: 100 }); if (z.ok) fc += z.paid;
+          }
+          W.now += DAY;
+          if (d % 7 === 0) { W.S.settle("KUGELZ"); phone += (await W.post("/stocks/collect", { ...H })).coins || 0; fc += (await W.post("/stocks/collect", { ...F })).coins || 0; }
+          if (!caught && W.q("SELECT 1 FROM stock_case").length) caught = true;
+        }
+        const m = await W.due(H), mf = await W.due(F), row = (mf.rows || []).find(r => r.t === "KUGELZ");
+        if (row && row.n > 0) { const z = await W.post("/stocks/order", { ...F, t: "KUGELZ", side: "sell", n: row.n }); if (z.ok) fc += z.paid; }
+        phone += (await W.post("/stocks/collect", { ...H })).coins || 0; fc += (await W.post("/stocks/collect", { ...F })).coins || 0;
+        const stake = m.listing && m.listing.state !== "delisted" ? Math.floor(m.listing.own * SR.bidOf(m.listing.price)) : 0;
+        g.push(Math.round(cash + phone + stake - (m.owe || 0) + fc) - alone.wealth); caughtN.push(caught);
+      }
+      lines.push(`stacked moves (400 cuts, a friend buys, 50 rumours, he sells — monthly): the pair ends ${f0(mean(g))} vs her honest alone (best ${Math.max(...g)}); caught ${caughtN.filter(Boolean).length}/${N}`);
+      t.check(`stacked moves + a friend trading the swings mint nothing (mean ${f0(mean(g))}, best ${Math.max(...g)})`, Math.max(...g) < 0);
     }
     // ── the alt loop ──
     {
