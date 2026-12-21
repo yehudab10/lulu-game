@@ -13,9 +13,9 @@ const D = `ctx.law._dbg`, F = `ctx.fedprison`, FD = `ctx.fedprison.debug`;
 module.exports = {
   name: "fedprison",
   viewport: { width: 844, height: 390 },
-  query: "&enable=law,foot,interiors,phone,onegame,fedprison",
+  query: "&enable=law,foot,interiors,phone,onegame,clothes,usables,stocks,robbery,underworld,fedprison",
   save2d: { totalCoins: 5000, convictions: 0, offenses: 0, escapes: 0, ownedSkins: ["pink"], selectedSkin: "pink", wanted: [] },
-  save3d: { settings: { quality: "low" } },
+  save3d: { settings: { quality: "low" }, f: { clothes: { owned: ["mw_turtle", "mw_headband"], wear: { top: "mw_turtle", acc: "mw_headband" }, saved: [], spent: 280, bought: 2, changes: 1 } } },
   hasTouch: true,
   async run(t) {
     const g = t.game, st = () => g(`ctx.state`);
@@ -57,7 +57,14 @@ module.exports = {
     t.check(`🕴️ informing always works (−${cut}) and the name is kept`, cut > 0 && R.left(T1) === before - cut && T1.informed.includes("marty"));
     const sim = R.simulate({ terms: 3000 });
     t.check(`💰 THE LONG RUN: ${sim.terms} sentences, every road out taken — the prison paid her ${sim.coinsIn}, she paid ${Math.round(sim.perTerm)} a sentence on average (golden rule 5)`, sim.coinsIn === 0 && sim.coinsOut > 0);
-    const srcs = ["data.js", "rules.js", "state.js", "camp.js", "bus.js", "index.js"].map(f => fs.readFileSync(path.join(base, f), "utf8")).join("\n");
+    // 🤫 slice 4: the schemes, against the road she'd take without them (golden rule 5)
+    const ss = R.simSchemes();
+    const salEach = Array.from({ length: 10 }, (_, u) => DA.SCHEMES.sal.rate * (1 - R.salRisk(u)));
+    t.check(`🧮 Sal's books: back per hot coin ${ss.sal.perCoin.toFixed(3)} over a career vs Velvel's ${ss.sal.velvel} — every wash's EV ≤ 60 (${salEach.map(v => v.toFixed(2)).join(", ")}), caught ${Math.round(ss.sal.caughtShare * 100)} %`,
+      salEach.every(v => v <= 0.6 + 1e-9) && ss.sal.perCoin < ss.sal.velvel && R.salRisk(99) < 1);
+    t.check(`📈 Marty's tip: the news is ± the same size, 50/50 (EV 0) — a buy on it returns ${(ss.marty.mean * 100).toFixed(2)} % vs ${(ss.marty.honest * 100).toFixed(2)} % without the tip (the same fees), BEFORE the Commission's insider risk`,
+      Math.abs(R.martyMove(0.1) + R.martyMove(0.9)) < 1e-12 && Math.abs(ss.marty.mean - ss.marty.honest) < 0.002 && Math.abs(ss.marty.upShare - 0.5) < 0.01);
+    const srcs = ["data.js", "rules.js", "state.js", "camp.js", "bus.js", "index.js", "wear.js", "schemes.js"].map(f => fs.readFileSync(path.join(base, f), "utf8")).join("\n");
     t.check("🚫 no betting inside, no coins paid out (no addCoins / rt.coins / wallet.add)", !/\baddCoins\b|rt\.coins\(|wallet\.add\(|\bbet\b|poker|blackjack|dice/i.test(srcs));
     t.check("🚫 no guns in the words", !/\b(gun|pistol|rifle|shoot)\b/i.test(srcs));
 
@@ -65,6 +72,8 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise" })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    // (ci/careers' families: a visitor from outside — registered before she's inside)
+    await g(`(ctx.fedprison.addVisit({ id: "frumie", name: "Aunt Frumie", emoji: "👵", when: T => T.day >= 1, lines: T => ["The family says hello. The family says hold your head up.", "Day " + T.day + ". You'll be home before the kugel's cold."] }), true)`);
     t.check("ctx.fedprison is on, its claim registered with law", await g(`${F}.on && typeof ctx.law.onSentence === "function"`));
     await g(`(${D}.FORCE.verdict = "jail", ${D}.FORCE.quietCourt = true, ctx.law.arrest(["SECURITIES FRAUD"], { skipCinematic: true }))`);
     await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked: the cell", null, 500);
@@ -89,13 +98,26 @@ module.exports = {
     let touchOk = true; const touchMiss = [];
     const doHot = async (id, d) => { await at(id, d); const ok = await touchUse(); await fingerOut(); if (!ok) touchMiss.push(id + ":" + await t.L(`(() => { const b = document.getElementById("tx_intTalk"); const r = __lulu3d.ctx.interiors && window.__interiors.room; return b ? [b.style.display, (document.querySelector("#dialog")||{}).textContent.slice(0,60), r && r.busy, r && r.near && r.near.id, r && !!r.auto, document.body.className, document.getElementById("touch").className, __lulu3d.input.device].join("/") : "none"; })()`)); touchOk = touchOk && ok; await tapOut(); };
     // the cell picture first: her in her own cell
-    const khaki = await g(`(() => { let top = null; __interiors.room.lulu.obj.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top; })()`);
-    t.check(`👕 camp khakis for the sentence (her top ${khaki})`, khaki === "#c9b98c");
-    await g(`(() => { const r = __interiors.room, o = r.lulu.obj; o.position.set(-10.5, 0, -6.2); o.rotation.y = Math.PI; if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI; ctx.cam.free.pitch = 0.36; } return true; })()`); await t.frames(50);
+    // (fix A.2: the camp khakis — on at the gate; her own outfit is kept for release)
+    const wore = await g(`${FD}.S.wore`);
+    t.check(`👚 she wears the camp khakis inside (${JSON.stringify(await g(`ctx.clothes.current()`))}); her own outfit is kept for release`, await g(`${FD}.khakis()`) && !!wore);
+    // (fix A.1: her face + her cell — she stands by the bed facing out, the camera in the corridor, not over her head)
+    const cellShot = () => g(`(() => { const r = __interiors.room, p = r.lulu.obj.position; p.x = -10.4; p.z = -6.3; r.lulu.obj.rotation.y = 0.25; r.vel && (r.vel.x = r.vel.z = 0); if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI + 0.25; } return true; })()`);
+    await cellShot(); await t.frames(40);
+    const camPitch = () => g(`(() => { const c = __interiors.room.set.camera, L = __interiors.room.lulu.obj.position; return +(Math.atan2(c.position.y - L.y - 1.2, Math.hypot(c.position.x - L.x, c.position.z - L.z)) * 180 / Math.PI).toFixed(1); })()`);
+    const pS = await camPitch();
     await keep("cell-sideways");
-    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("cell-upright");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await cellShot(); await t.frames(40); const pU = await camPitch(); await keep("cell-upright");
+    t.check(`🎥 the cell: the camera looks at her from the side, not down on her head (${pS}° sideways, ${pU}° upright over her head; was ~60°)`, pS < 40 && pU < 40);
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
 
+    // 🪑 a visitor (ctx.fedprison.addVisit): Aunt Frumie at the first visiting table — her lines, no pop-up, no coins
+    const wv0 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    t.check("🪑 the visitor sits at the visiting table (another feature's addVisit)", await g(`!!__interiors.room.byId.visitor && __interiors.room.hots.some(h => h.id === "visit")`));
+    await at("visit", 0); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "visit") && !document.querySelector("#dialog.open")`, "Aunt Frumie's visit", null, 30); await tapOut();
+    t.check(`…her lines at the table, and nothing paid (${wv0} → ${await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`)})`, (await g(`${FD}.LOG.filter(e => e.ev === "visit").length`)) === 1 && (await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`)) === wv0);
+    t.check("📣 fedprison:sentence carried the charges (ci/careers' families read it)", await g(`${FD}.LOG.some(e => e.ev === "sentence" && Array.isArray(e.charges) && e.charges.includes("SECURITIES FRAUD"))`));
     const day0 = await g(`${F}.term.day`);
     await doHot("count", 0.6);
     t.check("🧮 the morning count (✋ on touch) moves the calendar", await slot() === "breakfast", await slot());
@@ -146,6 +168,31 @@ module.exports = {
     await at("marty", 0.2); await touchUse();
     await talk(`${F}.contacts().some(c => c.id === "marty")`, "a favour → Marty's a contact", /Give him the ramen/, 30); await tapOut();
     t.check(`🤝 Marty Fishbein is a contact now (${JSON.stringify(await g(`${F}.contacts()`))}) — he said so once`, (await g(`${F}.contacts()`)).length === 1 && (await g(`${FD}.LOG.filter(e => e.ev === "contact").length`)) === 1);
+    // 🤫 slice 4: plotted inside — Marty's "early" tip (the CO doesn't hear); Sal (made a contact for the test) is overheard once
+    await g(`(${FD}.schemes.SFORCE.shabbos = false, ${FD}.schemes.SFORCE.overheard = 0.99, true)`);
+    await at("marty", 0.2); await touchUse();
+    await talk(`${FD}.schemes.planned("marty")`, "plan something with Marty", /Plan something|Deal/, 40); await tapOut();
+    t.check("🤫 a scheme with Marty, plotted at his table (✋ → 🤫 Plan something → 🤝 Deal)", await g(`${FD}.schemes.planned("marty")`));
+    await fingerOut(); await tapOut();
+    await g(`(${FD}.S.contacts.sal = { term: 0, day: 1 }, ${FD}.schemes.SFORCE.shabbos = false, ${FD}.schemes.SFORCE.overheard = 0, true)`);
+    const tot0 = await g(`${F}.term.total`);
+    await at("sal", 0.2); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "overheard")`, "Sal: overheard", /Plan something|Deal/, 40); await tapOut();
+    t.check(`👮 …a plan overheard: a write-up and +${(await g(`${F}.term.total`)) - tot0} days (the world says no); no plan`, (await g(`${F}.term.total`)) === tot0 + 10 && !(await g(`${FD}.schemes.planned("sal")`)));
+    await fingerOut(); await tapOut();
+    await g(`(${FD}.schemes.SFORCE.shabbos = false, ${FD}.schemes.SFORCE.overheard = 0.99, true)`);
+    await at("sal", 0.2); await touchUse();
+    await talk(`[...document.querySelectorAll("#dialog .opt")].some(b => /Deal/.test(b.textContent) && b.style.visibility !== "hidden")`, "Sal's pitch", /Plan something/, 40);
+    await t.frames(30); await keep("scheme-sideways");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("scheme-upright");
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+    await talk(`${FD}.schemes.planned("sal")`, "plan with Sal again", /Deal/, 40); await tapOut();
+    t.check("🧮 …and again, quieter: Sal's cousin's books are a deal", await g(`${FD}.schemes.planned("sal")`));
+    await g(`(${FD}.schemes.SFORCE.shabbos = true, true)`);
+    await at("sal", 0.2); await touchUse();
+    await talk(`${FD}.LOG.filter(e => e.ev === "plan").length === 2 && !document.querySelector("#dialog.open") || [...document.querySelectorAll("#dialog")].some(d => /Shabbos/.test(d.textContent))`, "Sal on Shabbos", /Plan something/, 20);
+    t.check("🕯️ …not on Shabbos (Sal says so)", await t.L(`[...document.querySelectorAll("#dialog")].some(d => /Shabbos/.test(d.textContent))`));
+    await tapOut(); await g(`(delete ${FD}.schemes.SFORCE.shabbos, true)`);
     await g(`(${FD}.FORCE.inform = 1, true)`);
     // the agent: name Hershy — he goes cold, never a contact
     await at("agent", 0.2); await touchUse();
@@ -170,7 +217,27 @@ module.exports = {
     await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
     t.check("👗 …in her own clothes again (the save's outfit was never touched)", await g(`(() => { let top = null; const o = ctx.car && ctx.foot && ctx.foot.lulu ? ctx.foot.lulu.obj : null; if (!o) return true; o.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top !== "#c9b98c"; })()`));
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
+    t.check(`👗 her own clothes back on at release (${JSON.stringify(await g(`ctx.clothes.current()`))}), the khakis a souvenir in her closet`, !(await g(`${FD}.khakis()`)) && JSON.stringify(await g(`ctx.clothes.current()`)) === JSON.stringify(wore) && (await g(`ctx.clothes.owns("fp_shirt")`)));
     t.check("✉️ Marty writes once she's out (📱 Messages)", await g(`!!(ctx.phone && ctx.phone.inbox && ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein"))`));
+    // 📈 Marty's tip, outside: his letter names a ticker (stocks' know mark: a buy now is "on a tip"), the news comes later
+    const tip = await g(`${FD}.S.tip`);
+    t.check(`📈 Marty's letter names a ticker (${tip && tip.t}); stocks marks it as a tip she knows (the Commission reads that)`, !!tip && await g(`ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein" && m.msg.includes(${JSON.stringify(tip ? tip.t : "?")}))`) && await g(`ctx.stocks.knows(${JSON.stringify(tip ? tip.t : "?")}).some(m => m.key === "tip:marty")`));
+    await g(`(${FD}.S.tip.at = Date.now() - 1, ${FD}.schemes.tipTick(), true)`);
+    const news = (await g(`${FD}.LOG.filter(e => e.ev === "news")`))[0] || {};
+    t.check(`…and its news lands on her world's tape (${news.t} ${news.pct > 0 ? "+" : ""}${Math.round((news.pct || 0) * 100)} %) — up or down, Marty doesn't know which`, Math.abs(Math.abs(news.pct || 0) - 0.06) < 1e-6 || (news.pct && Math.abs(news.pct) > 0));
+    // 🧮 Sal's books, outside: robbery's hot money washed at 80 (it went right) … and then audited (it went wrong)
+    await g(`(ctx.rob.debug.RB.force.holy = false, ctx.rob.debug.addHot(500), true)`);
+    const c0 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    t.check("🧮 Sal's row is open at Velvel's (she has hot money, she made the deal)", await g(`${FD}.schemes.salOpen()`));
+    await g(`(${FD}.schemes.SFORCE.sal = 0.99, ${FD}.schemes.salAct(null))`); await t.frames(40);
+    const c1 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    const vel = await g(`ctx.rob.debug.R.washed(500, 0.6)`), sal8 = await g(`ctx.rob.debug.R.washed(500, 0.8)`);
+    t.check(`…a wash through his cousin's books: 500 hot → +${c1 - c0} clean (robbery's own wash at 80; Velvel's 60 would give ${vel})`, c1 - c0 === sal8 && sal8 > vel && (await g(`ctx.rob.hot`)) === 0);
+    await g(`(ctx.rob.debug.addHot(300), ${FD}.schemes.SFORCE.sal = 0, ${FD}.schemes.salAct(null))`); await t.frames(40);
+    const w = await g(`ctx.law.warrants`);
+    t.check(`…audited: the 300 frozen (gone, no coins), a warrant on file — ${w.join(", ")} — and it's federal (the next arrest is Shlufy Pines)`, (await g(`ctx.rob.hot`)) === 0 && (await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`)) === c1 && w.includes("MONEY LAUNDERING (SAL'S BOOKS)") && await g(`${F}.isFederal("MONEY LAUNDERING (SAL'S BOOKS)")`));
+    t.check(`…the audit risk grew with each wash (${Math.round((await g(`${FD}.R.salRisk(0)`)) * 100)} % → ${Math.round((await g(`${FD}.R.salRisk(${FD}.S.sal.uses)`)) * 100)} %)`, (await g(`${FD}.R.salRisk(${FD}.S.sal.uses)`)) > (await g(`${FD}.R.salRisk(0)`)));
+    await t.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.wanted = []; }); return true; })`);      // (the test clears the paper: the next check is an ORDINARY sheet)
 
     // an ORDINARY jail verdict still goes to the town jail
     if (await st() !== "playing") { await g(`L3.startRun({ mode: "cruise" })`); await t.until(`__lulu3d.state === "playing"`, "driving again", 60000); }

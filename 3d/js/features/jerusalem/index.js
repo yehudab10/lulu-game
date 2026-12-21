@@ -14,6 +14,8 @@
 //    do.js        THINGS TO DO (ci/jlm3 landing 3): Moti's walking tour, Dodah Ruchie's shuk list (list.js), the tastes
 //                 passport, shesh-besh with Zvika (sheshbesh.js), the busker, sitting with someone at a café, a postcard
 //                 home — played, repeatable, no coins paid out; words in dolines.js
+//    kotel.js     🕊️ A NOTE IN THE WALL (ci/kotel, roadmap 83): the stand on the women's side, she writes, folds, tucks it
+//                 into a crack, stands a moment, steps back — quiet, no reward; the words go to the relay (server/notes.mjs)
 //  clock.js       regionNow() (yields to ctx.region once stage 1 sets it), Israel's clock (NY + 7 h), shabbosIL, shukState
 //
 //  Getting there: until stage 1's flight, `?abroad=il&town=jerusalem` — ▶ PLAY, and once the day has started she's put on
@@ -32,6 +34,7 @@ import { buildShuk, shukDebug } from "./shuk.js";
 import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
 import { buildLook, LK } from "./look.js";
 import { buildDo } from "./do.js";        // (ci/jlm3 landing 3: THINGS TO DO — the tour, Ruchie's list, the tastes passport, shesh-besh, the busker, the cafés, postcards)
+import { buildKotel, wireKotel, kotelApi } from "./kotel.js";   // (ci/kotel: 🕊️ a note in the Wall — the plaza's only ✋, quiet; roadmap 83)
 
 export const J = { active: false, group: null, pending: 0, built: [], parts: {}, hooks: [] };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
@@ -83,6 +86,7 @@ addPiece("shuk", buildShuk);
 addPiece("oldcity", buildOldCity);
 addPiece("look", buildLook);            // (ci/jlm3 landing 2: what makes it read as Jerusalem — look.js)
 addPiece("do", buildDo);                // (ci/jlm3 landing 3: the props of the things to do — do.js)
+addPiece("kotel", buildKotel);          // (ci/kotel: the stand with slips + pencils, her slips in the cracks — kotel.js)
 
 // ── 📍 on the 📱 Map while she's in Jerusalem, each with what she gets there (none for the Kotel: a quiet place) ──
 const PINS = [
@@ -92,6 +96,7 @@ const PINS = [
 ];
 on("boot", () => {
     quietHook();
+    wireKotel();
     if (!ctx.pins || !ctx.pins.add) return;
     for (const p of PINS) {
         if (ctx.pins.get(p.id)) continue;
@@ -137,4 +142,4 @@ export async function goDebug(at = { along: -232, d: 9 }) {
     } catch (e) { console.error("[jerusalem] debug entry", e); return false; } finally { going = false; }
 }
 
-ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, look: LK, PINS } };
+ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, kotel: kotelApi, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, look: LK, PINS } };

@@ -90,6 +90,9 @@ export const STORY = {
     worldEvery: 9,                         // a world story (NPC officials on their own) every N days of the world's date
     worldOdds: 0.75,                       // …most of those windows have one
     keep: 24,                              // stories kept in the save
+    amend: 0.6,                            // her way back: making it right takes this off the heat (× once)
+    amends: 150,                           // …a sink, × the story's size (the Kugel Fund, the pothole fund — a good cause; ≈ 10–30 min of the bar)
+    shoppers: 0.35,                        // her shop's orders: the margin × (1 − this × her heat) while she's in the paper
     // her own (power's door, no story given): a generic headline per size
 };
 
@@ -104,16 +107,22 @@ export const VERDICT = {
  *  against an honest shift — 90–280 for ~10 minutes). `p` = the chance it goes wrong; `grow` = more each time she's
  *  done that this world-month (people notice a pattern) — no cap, the risk grows. */
 export const PAY = {
-    // 📰 Yenta: a tip fee by size, paid only if it checks out (solid always does; shaky 45 %); shaky that runs wrong = libel
-    tip: { fee: [0, 35, 60, 90], shakyTrue: 0.45, libel: 120 },
-    // 💸 the rival: more, and he may let slip who sold it (the official's people go cold; a chance of a charge)
-    rival: { fee: [0, 60, 100, 150], p: 0.3, grow: 0.1, fine: 260, charge: "SELLING CONFIDENTIAL RECORDS (CARTOON)" },
-    // 🤫 hush money from the official himself: the most — or EXTORTION, and the story runs with her name in it
-    hush: { fee: [0, 90, 150, 220], p: 0.42, grow: 0.12, fine: 380, charge: "EXTORTION (A KUGEL-RELATED MATTER)" },
+    // sized against the measured DECENT honest hour (scripts/money-benchmark.mjs: 951) — coordinator 2026-12-21
+    honestHour: 951,
+    // a piece of dirt costs her about half an hour (a shift at the desk, a file, a visit, the walk) — the honest alternative
+    findHours: 0.5,
+    // bigger people pay more: the mayors + the CEOs × 1, everyone else × `small`
+    big: ["marxdani", "kugelman", "gelt", "plotkin", "shtark", "feldstein"], small: 0.6,
+    // 📰 Yenta: pocket money, paid only if it checks out (solid always does — never a loss); shaky 45 %; a wrong rumour = libel
+    tip: { fee: [0, 100, 170, 250], shakyTrue: 0.45, libel: 300 },
+    // 💸 the rival: a real sum with its 1-in-4; a bust scales with the take (`bust` × the fee) + maybe a charge
+    rival: { fee: [0, 400, 600, 800], p: 0.25, grow: 0.15, bust: 1.5, charge: "SELLING CONFIDENTIAL RECORDS (CARTOON)" },
+    // 🤫 hush money: a SCORE, once a story (the dirt is used up) — about 1 in 3 the first time, worse after; EXTORTION + her name
+    hush: { fee: [0, 1000, 1700, 2500], p: 0.36, grow: 0.2, bust: 1.4, charge: "EXTORTION (A KUGEL-RELATED MATTER)" },
     cap: 0.92,
-    // the honest alternative the sim compares against: an honest shift's pay for the time a piece of dirt takes to find
-    honestPerFind: 160,
 };
+/** The size weight of an official (bigger people pay more). */
+export const weightOf = who => (PAY.big.includes(who) ? 1 : PAY.small);
 
 /** The paper + the radio + the street — the lines. {o} official name, {s} short, {r} rival, {d} deputy, {h} headline. */
 export const LINES = {
@@ -145,6 +154,14 @@ export const LINES = {
     ],
     // her own story (power's door) when the caller gave no headline
     her: [n => `LOCAL MACHER ${n} IN THE PAPER AGAIN — "IT'S A MISUNDERSTANDING," SAYS ${n}`, n => `${n}: \"I HAVE NO COMMENT.\" ALSO ${n}: A LOT OF COMMENTS`, n => `${n} SEEN LEAVING CITY HALL WITH A VERY LARGE ENVELOPE. "IT WAS A KUGEL," SHE SAYS. IT WAS NOT A KUGEL.`],
+    // her shop's customers keep away while she's in the paper (said: on the street + on her 📰 row) — it fades with the story
+    shopStreet: [n => `I was going to order from ${n}'s shop. Then I read the paper. Next week, maybe.`, () => "*puts the takeout menu back* …Not THAT shop. Not this week.", n => `My sister says ${n}'s kugel is excellent. My sister also reads the Shmooze.`],
+    shopRow: k => `Your shop's customers are keeping away a while — orders pay ${Math.round((1 - k) * 100)} % less. It fades with the story.`,
+    careers: {
+        family: n => `THE SHPILKIS FAMILY'S NEWEST MEMBER? ${n.toUpperCase()}, SAY THE NEIGHBOURS. THE HERRING SAYS NOTHING.`,
+        badArrest: n => `OFFICER ${n.toUpperCase()} ARRESTS A MAN FOR "LOOKING SUSPICIOUSLY CALM". MAN WAS WAITING FOR A BUS.`,
+        bench: n => `JUDGE ${n.toUpperCase()}'S VERDICTS: SUSPICIOUSLY GOOD FOR ANYONE WHO BROUGHT RUGELACH`,
+    },
     herStreet: [n => `That's ${n}. From the paper.`, () => "*whispers* …it's her. Page one.", n => `${n}! My mother read about you. She has questions.`],
     // when an official is under fire, the person in the way says it in one line
     under: {
@@ -155,6 +172,17 @@ export const LINES = {
         co: o => `${o.name}'s office: "Mr. — the boss is not taking calls today. Or tomorrow. Read the paper."`,
         family: () => "Aunt Frumie: \"Zalman's resting. The herring is resting. Everybody's RESTING.\"",
         bench: () => "The clerk: \"The judge is… deliberating. All week.\"",
+    },
+    // her way back (the 📰 row while she's in the paper)
+    way: {
+        sorry: "🎙️ Call KVETCH and say sorry",
+        amends: n => `🎁 Make it right · ${n} to the Kugel Fund`,
+        low: "🤐 Lie low",
+        sorrySaid: "DR. FEH: \"Caller, you're on the air.\" — YOU: \"I'm sorry. Really.\" — DR. FEH: \"…She's sorry, folks. Next caller.\" The town heard.",
+        amendsSaid: n => `The Kugel Fund thanks you (${n}). There's a picture. You're holding a very large cheque. It's a start.`,
+        lowSaid: "You stay in. The story stays out there. It'll fade. Things fade.",
+        done: "You've said sorry. Now it's up to the town.",
+        broke: n => `It's ${n}. You don't have ${n}.`,
     },
     // 🗞️ the dirt row + its choices
     held: (o, w) => `You know something about ${o.name}: ${w}.`,

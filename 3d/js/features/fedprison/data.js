@@ -109,6 +109,10 @@ export const LINES = {
     meal: ["Powdered eggs. Powdered toast. I didn't know you could powder toast.", "Meatloaf Monday. It's Thursday. It's still meatloaf.",
         "A tray, a spork, a mystery. Dinner."],
     work: ["Fold, press, fold. The laundry smells like hot sheets and regret.", "Three hundred towels. I am now a towel expert."],
+    // slice 3: other players inside (words only — what they do never changes her day)
+    newFace: ["\"New face in the yard — {n}. Be nice, Bruck.\"", "\"Count's going up. Welcome to Pines, {n}.\"", "\"{n}, khakis are in the laundry. Everybody's are.\""],
+    lapWith: ["{n}'s walking the lap with me. Two khaki skirts and a lot of razor wire.", "Side by side with {n}. The tower's watching both of us now."],
+    lapDone: n => `The lap with ${n}. We talked the whole way. About what? Plans. Nice, legal plans. Mostly.`,
     yard: ["One lap. The pines smell nice. The razor wire does not smell like anything.", "A lap round the yard. Somebody's doing push-ups at me."],
     lights: ["Lights out. The bed is real. The sleep is real. Tomorrow is also real.", "Lights out. The pines whisper. Probably about me."],
     notNow: "That's not what's up right now.",
@@ -121,4 +125,35 @@ export const MAIL = {
     zeitlin: { from: "Mr. Zeitlin", emoji: "📞", color: "#37474F" },
     ima: { from: "Ima", emoji: "💌", color: "#C2185B",
         lines: ["Bubbeleh. I'm not angry. I'm DISAPPOINTED. Eat something. Love, Ima.", "Your room is exactly as you left it. I cleaned it. It is no longer as you left it. Love, Ima."] },
+};
+
+/** 🤫 SCHEMES (slice 4): plotted inside with a contact, paid off OUTSIDE through what exists — each a visible gamble, never a
+ *  faucet (golden rule 5; rules.js › simSchemes proves EV ≤ the honest / usual road). Planning itself can go wrong: a CO
+ *  overhears → more time + a write-up (the world says no). No plan on Shabbos / Yom Tov.
+ *   📈 marty: "early" — at release a letter names a ticker; a while later ITS news comes (ctx.stocks.move, her world's tape):
+ *      up or down, 50/50, the same size (so the tip itself is worth 0), and the buy carries stocks' `know` mark, so finance's
+ *      Fairness Commission reads her tape (INSIDER TRADING — a federal charge). The honest road (no tip) is the same tape
+ *      without the Commission.
+ *   🧮 sal: "my cousin's books" — a row at Velvel's shack: her hot money washed at `rate` (Velvel: 60) but each wash an
+ *      audit risk that GROWS (risk + riskGrow × washes, ≤ riskMax): caught → that hot money frozen (gone) + a MONEY
+ *      LAUNDERING warrant (federal: her next arrest is Shlufy Pines). At the first wash rate × (1 − risk) = Velvel's 60. */
+export const SCHEMES = {
+    overheard: { p: 0.15, days: 10 },
+    marty: { icon: "📈", name: "Marty's early tip", move: 0.06, after: 15 * 60000, fees: 0.018 },
+    sal: { icon: "🧮", name: "Sal's cousin's books", rate: 0.8, risk: 0.25, riskGrow: 0.1, riskMax: 0.85, charge: "MONEY LAUNDERING (SAL'S BOOKS)" },
+};
+export const SCHEME_LINES = {
+    marty: { pitch: "Here's the thing. I still hear things. When you're out, I'll write you a name. Something's coming for it. Up, down — I hear 'coming', not 'which way'. You buy, you don't buy, I never said anything.",
+        deal: "*taps his nose* Early, Bruck. Always early.",
+        letter: (name, t) => `Kid. ${name} (${t}). Something's coming. Soon. I'm not saying which way because I don't know which way. Don't write back. — M.F.`,
+        news: { up: "had good news. Marty was early. And right.", down: "had bad news. Marty was early. And wrong." } },
+    sal: { pitch: "Velvel gives you sixty on the coin? An insult. My cousin keeps books — real ones, mostly. Eighty. But every time you use him, the books get a little thicker, and thick books get audited. Your call.",
+        deal: "*writes a number on his palm, then licks it off* You never saw that.",
+        row: (n, back, risk) => `🧮 Sal's cousin's books (${n} → ${back}, audit risk ${Math.round(risk * 100)} %)`,
+        ok: ["Sal's cousin called. The books are open. *counts* Eighty on the hundred. Don't tell anybody I'm this nice.", "Sal's books. Clean as a whistle. A whistle somebody else blew."],
+        caught: "Bad news. Sal's cousin got audited. The money's frozen — gone. And there's paper on you now, kid. Money laundering. Federal.",
+        cold: "*Sal shakes his head* You named a guy to the agent. I don't do business with people who name guys." },
+    notShabbos: "Not today, Bruck. Shabbos. We talk business after havdalah. I'm a crook, I'm not an animal.",
+    overheard: "*CO Pinsky leans in* Planning something, ladies and gentlemen? A write-up and {d} more days. Enjoy the laundry.",
+    planned: "That's planned already. Now we wait. Patience is a federal skill.",
 };

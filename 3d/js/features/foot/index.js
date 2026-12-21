@@ -33,7 +33,7 @@ import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
-import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble } from "./bubbles.js";
+import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, HUSH as SAY_HUSH, clearFor } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
@@ -2072,11 +2072,26 @@ function doorReach(at, o, p = F && F.pos) {
 }
 /** Places with NO ✋ at all (ci/jerusalem: the Kotel plaza — a quiet place): fn(pos) → true while she's in one. */
 const QUIET = [];
+/** In a quiet place: the nearest spot marked `quiet: true` in reach (ci/kotel: the note stand + the stones), else none. */
+function quietSpot() {
+    let best = null;
+    for (const sp of spotList) {
+        if (!sp.quiet) continue;
+        let at = null;
+        try { at = sp.pos ? sp.pos() : sp; } catch (e) { at = null; }
+        if (!at) continue;
+        const lbl = typeof sp.label === "function" ? sp.label() : sp.label;
+        if (!lbl) continue;
+        const d = Math.hypot(at.x - F.pos.x, at.z - F.pos.z), r = sp.r || 2.0;
+        if (d < r && (!best || d / r < best.score)) best = { kind: "spot", ent: sp, label: lbl, score: d / r, d };
+    }
+    return best;
+}
 /** Places that frame their own shot (see footCamera › FRAMES). */
 const FRAMES = [];
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
-    if (F.hush) return null;
+    if (F.hush) return quietSpot();        // (ci/kotel: only a quiet place's OWN spots — `quiet: true` — come through)
     const out = [];
     const p = F.pos;
     const consider = (kind, ent, label, x, z, range) => {
@@ -2857,6 +2872,9 @@ ctx.foot = {
     },
     /** A speech bubble over any 3D object while she's on foot (opts.cls: "" | "pink" | "cop" | "drunk"). */
     say(obj, text, sec = 2.2, opts = {}) { return bubble(obj, text, sec, opts); },
+    /** A quiet moment (ci/kotel): fn(anchor) → true while no bubble may show over that anchor; clearSay(anchor) takes one down. */
+    hushSay(fn) { SAY_HUSH.push(fn); return () => { const i = SAY_HUSH.indexOf(fn); if (i >= 0) SAY_HUSH.splice(i, 1); }; },
+    clearSay(anchor) { if (anchor) clearFor(anchor); },
 
     /** Add an on-foot interactable: { x, z } or pos() → {x, z}; r; label (string | fn); act(); first (urgent: it
      *  wins the ✋ button over other things in reach — a tackle). Returns a remover. */

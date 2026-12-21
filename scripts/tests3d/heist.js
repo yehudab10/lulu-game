@@ -156,7 +156,8 @@ module.exports = {
       const after = await coins();
       const paid = await evs(`/heist:job.*"escaped"/`);
       t.check("a clean escape PAYS (heist:job escaped)", paid.length === 1 && after > before, `${before} → ${after} · ${paid[0] || ""}`);
-      t.check("…a sane take (≈ 1.2–2× Uncle Moishe's getaway job)", after - before >= 300 && after - before <= 800, String(after - before));
+      t.check("…a real score (ci/crimepay: ~2–4 honest hours of ~950, once)", after - before >= 1700 && after - before <= 3800, String(after - before));
+      t.check("…and the take is ON FILE with the warrant (the court takes it back if she's booked for it)", await t.L(`import("./js/features/heist/job.js").then(m => m.S.onFile)`) === after - before);
       t.check("…and the warrant goes on file", await g(`ctx.law.warrants.some(w => /BANK HEIST/.test(w))`));
       t.check("one heist a run: the vault won't take another plan", await g(`!ctx.heist.planHeist("lakewood", "classic")`));
       t.check("…and a cooldown is stored", await g(`ctx.heist.cooldownLeft() > 0`));
@@ -268,6 +269,7 @@ module.exports = {
       t.check("the arrest carries the heist charge", (await evs(`/law:arrest.*BANK HEIST/`)).length >= 1);
       const CELL = `__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`;
       await talk(CELL, "booking → the cell", null, 500);
+      t.check("⚖️ booked with the heist on the sheet: the take on file goes back + the court's fine (ci/crimepay)", await t.L(`import("./js/features/heist/job.js").then(m => m.S.onFile)`) === 0);
       // (a FINE, whatever she pleads: a jail verdict serves time in the cell and walks her out on foot — this step then
       //  waited its whole timeout for a drive that never came)
       await g(`(${LD}.FORCE.quietCourt = true, ${LD}.FORCE.guest = "abba", ${LD}.FORCE.verdict = "fine", document.querySelector("#lawCourtBtn").click())`);

@@ -57,6 +57,9 @@ module.exports = {
     const s2 = Object.assign({}, s, { back: 11 });
     t.check("the way back (the apology tour started early) cools it faster", R.heat(s2, 14) < R.heat(s, 14));
     t.check("under fire while it runs; not once it's gone", R.underFire(s, 11) && !R.underFire(s, 29));
+    const s3 = Object.assign({}, s, { back: 11, amend: 1 });
+    t.check(`making it right (a sink) cools it more: ${R.heat(s2, 13).toFixed(2)} → ${R.heat(s3, 13).toFixed(2)} (× ${D.STORY.amend})`, Math.abs(R.heat(s3, 13) - R.heat(s2, 13) * D.STORY.amend) < 1e-9);
+    t.check(`her shop's customers: the margin keeps at least ${Math.round((1 - D.STORY.shoppers) * 100)} % at the hottest (never a loss: the goods' cost always comes back)`, D.STORY.shoppers > 0 && D.STORY.shoppers < 0.5);
     const tally = { solid: [0, 0, 0], shaky: [0, 0, 0] };
     for (let i = 0; i < 9000; i++) for (const sol of [true, false]) tally[sol ? "solid" : "shaky"][["cleared", "censured", "aside"].indexOf(R.verdict({ id: "v" + i, size: 2, solid: sol }))]++;
     t.check(`verdicts follow the weights (solid ${tally.solid.join("/")} · shaky ${tally.shaky.join("/")}) — a solid story is believed more`, Math.abs(tally.solid[2] / 9000 - D.VERDICT.solid[1][2]) < 0.025 && Math.abs(tally.shaky[0] / 9000 - D.VERDICT.shaky[1][0]) < 0.025 && tally.solid[0] < tally.shaky[0]);
@@ -70,22 +73,39 @@ module.exports = {
     t.check("the front page is the hottest story", R.front([small], { w: 100, p: 6 }) === small && R.front([small, big], { w: 100, p: 7 }) === big);
     t.check("nothing on page one once everything is cold", R.front([small], { w: 140, p: 0 }) === null);
 
-    // ── GOLDEN RULE 5 › Corruption may pay ──
-    const N = 60000, H = D.PAY.honestPerFind;
+    // ── GOLDEN RULE 5 › Corruption may pay — sized against the measured decent honest hour (money-benchmark: 951) ──
+    const N = 60000, H = R.honestPerFind();
+    t.check(`the bar: a decent honest hour = ${D.PAY.honestHour}; a piece of dirt costs ~${D.PAY.findHours} h → ${H}`, D.PAY.honestHour === 951 && H > 0);
     const honest = R.simulate(d => (d.solid ? "tip" : "keep"), N, rnd);
     const tipAll = R.simulate(() => "tip", N, rnd);
     const rival = R.simulate(() => "rival", N, rnd);
     const hush = R.simulate(() => "hush", N, rnd);
-    t.check(`the honest path (tip what has a paper, keep rumours) pays a little a find: ${honest.perFind.toFixed(1)} — below an honest shift for the same time (${H})`, honest.perFind > 0 && honest.perFind < H && honest.losses === 0);
-    t.check(`tipping rumours too is a visible gamble that costs on average (${tipAll.perFind.toFixed(1)} a find < honest ${honest.perFind.toFixed(1)})`, tipAll.perFind < honest.perFind);
-    t.check(`selling to the rival every time LOSES on average (${rival.perFind.toFixed(1)} a find; worst ${rival.worst})`, rival.perFind < 0 && rival.losses > N * 0.2);
-    t.check(`hush money every time LOSES on average — more than the rival (${hush.perFind.toFixed(1)} a find; worst ${hush.worst})`, hush.perFind < rival.perFind && hush.losses > N * 0.3);
-    let evOk = true;
-    for (const how of ["rival", "hush"]) for (let sz = 1; sz <= 3; sz++) for (let u = 0; u < 12; u++) { const e = R.ev(how, { size: sz, solid: true }, u); if (!(e < H)) evOk = false; }
-    t.check("every crooked choice's expected value (even the first, a big story) is below an honest shift", evOk);
+    t.check(`the honest path (tip what has a paper, keep rumours): pocket money, ${honest.perFind.toFixed(0)} a find — never a loss, below the honest half-hour (${H})`, honest.perFind > 50 && honest.perFind < H && honest.losses === 0);
+    const bigD = { who: "marxdani", size: 3, solid: true }, smallD = { who: "pinchas", size: 1, solid: true };
+    t.check(`a solid tip to Yenta pays ${R.feeOf("tip", smallD)}–${R.feeOf("tip", bigD)} (≈ 100–250) and never loses`, R.feeOf("tip", bigD) <= 250 && R.feeOf("tip", { who: "marxdani", size: 1 }) >= 100 && R.ev("tip", bigD) === R.feeOf("tip", bigD));
+    t.check(`bigger people pay more (the mayor ${R.feeOf("hush", bigD)} vs the inspector ${R.feeOf("hush", { who: "pinchas", size: 3 })})`, R.feeOf("hush", bigD) > R.feeOf("hush", { who: "pinchas", size: 3 }));
+    t.check(`selling to the rival ≈ 400–800 for the bigD ones (${R.feeOf("rival", { who: "gelt", size: 1 })}–${R.feeOf("rival", bigD)}), 1 in 4 the first time`, R.feeOf("rival", { who: "gelt", size: 1 }) >= 400 && R.feeOf("rival", bigD) <= 800 && R.odds("rival", 0) === 0.25);
+    t.check(`hush money is a real SCORE for the big ones (${R.feeOf("hush", { who: "gelt", size: 1 })}–${R.feeOf("hush", bigD)} ≈ 1–2.6 honest hours), about 1 in 3 the first time`, R.feeOf("hush", { who: "gelt", size: 1 }) >= 1000 && R.feeOf("hush", bigD) <= 2500 && R.odds("hush", 0) > 0.3 && R.odds("hush", 0) < 0.4);
+    let firstOk = true, againOk = true;
+    for (const who of Object.keys(D.OFFICIALS)) for (let sz = 1; sz <= 3; sz++) for (const how of ["rival", "hush"]) {
+      const d = { who, size: sz, solid: true }, e0 = R.ev(how, d, 0), e2 = R.ev(how, d, 2);
+      if (!(e0 > 0 && e0 < H)) firstOk = false;
+      if (!(e2 < 0)) againOk = false;
+    }
+    t.check("the FIRST crooked use has a positive expected value — below the honest half-hour it costs (before the charge's court cost)", firstOk);
+    t.check("used again (the odds grow with use, no cap) it LOSES on average", againOk);
+    const bust = R.useDirt("hush", bigD, 0, 0.01, 0.5);
+    t.check(`a bust scales with the take (${bust.fine} for a ${R.feeOf("hush", bigD)} score) + EXTORTION + her name in the paper`, bust.fine === Math.round(R.feeOf("hush", bigD) * D.PAY.hush.bust) && bust.charge && bust.named);
+    t.check(`tipping rumours too is a visible gamble that costs on average (${tipAll.perFind.toFixed(0)} a find < honest ${honest.perFind.toFixed(0)})`, tipAll.perFind < honest.perFind);
+    t.check(`selling to the rival every time LOSES on average (${rival.perFind.toFixed(0)} a find; worst ${rival.worst})`, rival.perFind < 0 && rival.losses > N * 0.2);
+    t.check(`hush money every time LOSES on average (${hush.perFind.toFixed(0)} a find; worst ${hush.worst})`, hush.perFind < 0 && hush.losses > N * 0.3);
     const od = [0, 1, 2, 4, 8, 20].map(u => R.odds("hush", u));
     t.check(`no cap — the odds grow with use (hush ${od.map(x => x.toFixed(2)).join(" → ")}), to a ceiling below certain`, od.every((v, i) => !i || v >= od[i - 1]) && od[od.length - 1] <= D.PAY.cap && od[od.length - 1] < 1);
     t.check("nothing crooked is riskless (each has a real chance of going wrong the first time)", R.odds("rival", 0) >= 0.2 && R.odds("hush", 0) >= 0.3);
+    // a CEO story moves his ticker: the world's story can never be known before it breaks (no sure profit from the date seed)
+    let ahead = false;
+    for (let day = 0; day < 6000; day++) for (const st of R.worldStories(day)) if (st.d0 > day) ahead = true;
+    t.check("the world's stories are only visible from the day they break (the price moves when the town can know; knowing earlier = a leak she trades on = finance's insider trading)", !ahead);
     // More never makes less: the honest path's running total never goes down, each find adds ≥ 0
     let tot = 0, mono = true;
     for (let i = 0; i < 400; i++) { const d = { size: 1 + (i % 3), solid: i % 2 === 0 }; const r = R.useDirt(d.solid ? "tip" : "keep", d, 0, rnd(), rnd()); const nt = tot + r.paid - r.fine; if (nt < tot) mono = false; tot = nt; }

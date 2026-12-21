@@ -55,7 +55,8 @@ const crimes = id => { try { const w = ctx.law && ctx.law.warrants, re = row(id)
 export function story(kind, id = "penthouse") {
     const s = st(id), r = row(id);
     return { coins: wallet.coins, need: kind === "buy" ? r.price : r.board.richLease / 2,
-        heat: ["side", "word", "case", "exp", "tip", "board"].reduce((n, k) => n + heat(k), 0) - (s.gift && s.gift.at === S.played ? 1 : 0),
+        heat: ["side", "word", "case", "exp", "tip", "board"].reduce((n, k) => n + heat(k), 0) - (s.gift && s.gift.at === S.played ? 1 : 0)
+            + (() => { try { return ctx.scandal && ctx.scandal.herHeat ? 2 * ctx.scandal.herHeat() : 0; } catch (e) { return 0; } })(),      // (ci/scandal: the board reads the Shmooze)
         warrants: crimes(id), owing: S.owing | 0, tries: R.cool(s.tries | 0, S.played - (s.triesAt | 0), r.board.triesFade) };
 }
 /** The decider says NOW (a person in the lobby): → { yes, why, p } */

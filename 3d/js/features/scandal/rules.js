@@ -4,7 +4,7 @@
 //             clock ("w" = the world's day index, the same for everyone · "p" = her played days), d0 (the day it broke),
 //             head (headline), back (the day the way back started, or null) }.
 // Everything else is DERIVED from it + "today" in its own clock: heat, stage, the consequence, the front page.
-import { OFFICIALS, DIRT, STORY, VERDICT, PAY } from "./data.js";
+import { OFFICIALS, DIRT, STORY, VERDICT, PAY, weightOf } from "./data.js";
 
 /** A stable 0–1 from a string (FNV-1a + a mix). The same key gives the same number on every device. */
 export function h01(key) {
@@ -54,7 +54,7 @@ export function heat(s, day) {
     const h0 = STORY.heat[Math.max(1, Math.min(3, s.size | 0))];
     const b = s.back != null ? Math.min(s.back, hearDay(s) + 1) : hearDay(s) + 1;
     const before = Math.min(age, Math.max(0, b - s.d0)), after = Math.max(0, age - before);
-    return h0 * Math.pow(STORY.fade, before) * Math.pow(STORY.fadeBack, after);
+    return h0 * Math.pow(STORY.fade, before) * Math.pow(STORY.fadeBack, after) * (s.amend ? STORY.amend : 1);
 }
 /** "breaks" (its first day) · "runs" · "hearing" (the consequence's day) · "back" (the way back) · "gone". */
 export function stage(s, day) {
@@ -94,36 +94,41 @@ export const odds = (how, uses = 0) => (how === "rival" || how === "hush" ? Math
  *  → { paid, fine, runs (the story goes to the paper), named (her name in it: a story about HER too), charge, cold
  *     (the official's group goes cold on her), trusted (she kept it), libel } */
 export function useDirt(how, d, uses, roll, roll2 = 0.5) {
-    const sz = Math.max(1, Math.min(3, d.size | 0));
+    const sz = Math.max(1, Math.min(3, d.size | 0)), w = weightOf(d.who);
+    const fee = k => Math.round(PAY[k].fee[sz] * w);
     const out = { paid: 0, fine: 0, runs: false, named: false, charge: "", cold: false, trusted: false, libel: false, wrong: false };
     if (how === "keep") { out.trusted = true; return out; }
     if (how === "tip") {
         out.runs = true;
         const isTrue = d.solid || roll < PAY.tip.shakyTrue;
-        if (isTrue) out.paid = PAY.tip.fee[sz];
-        else { out.libel = true; out.fine = PAY.tip.libel; out.wrong = true; }
+        if (isTrue) out.paid = fee("tip");
+        else { out.libel = true; out.fine = Math.round(PAY.tip.libel * w); out.wrong = true; }
         return out;
     }
     if (how === "rival") {
         out.runs = true;
-        if (roll < odds("rival", uses)) { out.wrong = true; out.fine = PAY.rival.fine; out.cold = true; out.charge = roll2 < 0.5 ? PAY.rival.charge : ""; }
-        else out.paid = PAY.rival.fee[sz];
+        if (roll < odds("rival", uses)) { out.wrong = true; out.fine = Math.round(fee("rival") * PAY.rival.bust); out.cold = true; out.charge = roll2 < 0.5 ? PAY.rival.charge : ""; }
+        else out.paid = fee("rival");
         return out;
     }
     if (how === "hush") {
-        if (roll < odds("hush", uses)) { out.wrong = true; out.fine = PAY.hush.fine; out.cold = true; out.runs = true; out.named = true; out.charge = PAY.hush.charge; }
-        else out.paid = PAY.hush.fee[sz];
+        if (roll < odds("hush", uses)) { out.wrong = true; out.fine = Math.round(fee("hush") * PAY.hush.bust); out.cold = true; out.runs = true; out.named = true; out.charge = PAY.hush.charge; }
+        else out.paid = fee("hush");
         return out;
     }
     return out;
 }
-/** Expected coins of a choice the n-th time (net of fines; a charge's court cost NOT counted — so this flatters crime). */
+/** What a choice would pay if it goes right (the row says it). */
+export const feeOf = (how, d) => Math.round((PAY[how] ? PAY[how].fee[Math.max(1, Math.min(3, d.size | 0))] : 0) * weightOf(d.who));
+/** Expected coins of a choice the n-th time (net of the bust; a charge's court cost NOT counted — so this flatters crime). */
 export function ev(how, d, uses = 0) {
-    const sz = Math.max(1, Math.min(3, d.size | 0));
-    if (how === "tip") { const pt = d.solid ? 1 : PAY.tip.shakyTrue; return pt * PAY.tip.fee[sz] - (1 - pt) * PAY.tip.libel; }
-    if (how === "rival" || how === "hush") { const p = odds(how, uses); return (1 - p) * PAY[how].fee[sz] - p * PAY[how].fine; }
+    const f = feeOf(how, d), w = weightOf(d.who);
+    if (how === "tip") { const pt = d.solid ? 1 : PAY.tip.shakyTrue; return pt * f - (1 - pt) * PAY.tip.libel * w; }
+    if (how === "rival" || how === "hush") { const p = odds(how, uses); return (1 - p) * f - p * f * PAY[how].bust; }
     return 0;
 }
+/** The honest alternative for the time one piece of dirt takes. */
+export const honestPerFind = () => PAY.honestHour * PAY.findHours;
 
 /** A long run (the test's sim): `finds` pieces of dirt, each used by `policy(d, uses)` → how. rng() → 0–1.
  *  → { net, perFind, losses (finds that lost coins), worst } */
@@ -132,7 +137,7 @@ export function simulate(policy, finds, rng) {
     let net = 0, losses = 0, worst = 0;
     for (let i = 0; i < finds; i++) {
         const ids = Object.keys(DIRT), who = ids[Math.floor(rng() * ids.length)], ds = DIRT[who];
-        const d = Object.assign({}, ds[Math.floor(rng() * ds.length)], { solid: rng() < 0.55 });
+        const d = Object.assign({}, ds[Math.floor(rng() * ds.length)], { who, solid: rng() < 0.55 });
         const how = policy(d, uses);
         const r = useDirt(how, d, uses[how] | 0, rng(), rng());
         if (how in uses) uses[how]++;

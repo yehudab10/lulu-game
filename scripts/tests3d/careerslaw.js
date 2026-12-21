@@ -177,8 +177,10 @@ module.exports = {
       t.check(`three bad moments → guilty (${JSON.stringify(await g(`${LW}.last`))}), still paid inside the band, 2 shifts today`, await g(`${LW}.last.v === "bad" && ${D}.ledger().by.lawyer === 2 && ${D}.ledger().coins <= 260`));
       for (let i = 0; i < 20 && await g(`ctx.dialogOpen`); i++) { await advance(); await t.frames(4); }
       await useHot("clerk"); await pickOpt(/My docket/); await pickOpt(/Start my shift/);
-      await t.frames(20);
-      t.check("a third shift the same day: one plain line, no hearing", await g(`ctx.state`) === "interior" && !await g(`${C}.onShift()`));
+      // (ci/limits — golden rule 14, no hard limits: a third shift runs on the gentle slope; the clock-in line says it pays half)
+      await t.until(`__lulu3d.ctx.careers.onShift() === "lawyer"`, "a third shift starts", 20000);
+      t.check("a third shift the same day runs on the gentle slope (no wall; the clock-in line says it pays half)", (await g(`${C}.onShift()`)) === "lawyer");
+      await g(`(${D}.end("walked"), true)`);
     });
   },
 };

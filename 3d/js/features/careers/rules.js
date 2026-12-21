@@ -5,6 +5,7 @@
 import { cleanFarm } from "./farming.js";
 import { cleanSchool } from "./kollege/rules.js";
 import { cleanCivic } from "./vote.js";
+import { cleanTurf } from "./turf.js";
 import { slope, thin } from "../earn/data.js";
 import { DAY, CAREER_DAY, PER_ROLE_DAY, PAYROLL, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
@@ -30,6 +31,12 @@ export function clean(raw) {
     for (const [id, t] of Object.entries(raw.tries || {})) if (typeof t === "string") S.tries[id] = t;
     if (raw.shift && typeof raw.shift === "object" && typeof raw.shift.role === "string" && S.roles[raw.shift.role]) S.shift = raw.shift;
     S.pl = ["off", "friends", "all"].includes(raw.pl) ? raw.pl : "off";
+    // (⚖️ stage 5 — plaw.js: a change waiting its 10 minutes, her ledger of who acted on her today, the official's SP day,
+    //  the 🚩 rows of the last day: { aid, name, kind, at })
+    if (["off", "friends", "all"].includes(raw.plNext) && num(raw.plAt)) { S.plNext = raw.plNext; S.plAt = num(raw.plAt); }
+    if (raw.plLed && typeof raw.plLed === "object" && typeof raw.plLed.day === "string") S.plLed = { day: raw.plLed.day.slice(0, 12), by: Array.isArray(raw.plLed.by) ? raw.plLed.by.filter(x => typeof x === "string").map(x => x.slice(0, 40)).slice(-20) : [] };
+    if (typeof raw.plSp === "string") S.plSp = raw.plSp.slice(0, 12);
+    if (Array.isArray(raw.plRep)) S.plRep = raw.plRep.filter(r => r && /^[A-Z2-7]{12}$/.test(r.aid) && typeof r.name === "string").map(r => ({ aid: r.aid, name: r.name.slice(0, 40), kind: ["arrest", "prosecute", "judge"].includes(r.kind) ? r.kind : "arrest", at: num(r.at), done: !!r.done })).slice(-6);
     S.showTitle = !!raw.showTitle;
     S.conv = num(raw.conv);
     // (small counters a later role asks about: n.lawWins = her cases dismissed, for the bench)
@@ -44,7 +51,8 @@ export function clean(raw) {
         for (const [t, l] of Object.entries(raw.advx.signs || {})) if (/^[a-z]{1,16}$/.test(t) && typeof l === "string") x.signs[t] = l.slice(0, 48);
         S.advx = x;
     }
-    S.civic = cleanCivic(raw.civic);          // (🗳️ stage 4: her town's election + her term as mayor — vote.js)
+    S.civic = cleanCivic(raw.civic);
+    if (raw.turf) S.turf = cleanTurf(raw.turf);          // (🕴️ stage 6: her blocks — turf.js)          // (🗳️ stage 4: her town's election + her term as mayor — vote.js)
     grandfather(S);
     return S;
 }
