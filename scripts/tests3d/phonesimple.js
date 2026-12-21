@@ -59,6 +59,13 @@ module.exports = {
       t.check(`${w}×${h}: ‹ Back / ☰ Menu ≥ 44 px`, bar.length === 2 && bar.every(x => x >= 44), JSON.stringify(bar));
     }
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+    // ── her money: ≤ 2 taps from the home screen (📱 → My stuff → 💳 Wallet / 📈 Stocks on screen), no scrolling ──
+    await g(`(ctx.phone.closePhone(), ctx.phone.openPhone(), true)`); await t.frames(4);
+    await L(`document.getElementById("lpa_mine").click()`); await t.frames(6);
+    const money = await L(`(() => { const box = document.querySelector(".lp-appbody").getBoundingClientRect();
+      return ["bank", "stocks"].map(id => { const b = document.querySelector('#lpApp [data-pin="' + id + '"]'); if (!b) return id + ":none"; const r = b.getBoundingClientRect();
+        return b.offsetParent !== null && r.bottom <= box.bottom + 1 ? "" : id + ":below"; }).filter(Boolean); })()`);
+    t.check("rich save: 📱 → 🔑 My stuff → her Wallet + Stocks on screen (2 taps, no scrolling)", !money.length, JSON.stringify(money));
     // ── Show all opens the rest ──
     await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("messages"), true)`); await t.frames(6);
     const before = await L(`[...document.querySelectorAll("#lpApp .lp-row")].filter(e => e.offsetParent !== null).length`);

@@ -5,6 +5,7 @@
 import { ctx, on } from "../../core/ctx.js";
 import { addApp, esc, PH, refresh } from "./ui.js";
 import { pinsOf, pinById, pinOn, tileAv } from "./inbox.js";
+import { FIRST } from "./door.js";
 
 const V = { pin: null, house: false };
 on("phone:close", () => { V.pin = null; V.house = false; });
@@ -20,7 +21,8 @@ function houseNote() {
 }
 const rows = () => {
     const own = pinsOf("owned"), tools = pinsOf("tool");
-    own.sort((a, b) => (b[1].badge ? 1 : 0) - (a[1].badge ? 1 : 0));
+    const rank = ([p, r]) => { const i = FIRST.indexOf(p.id); return i >= 0 ? i : r.badge ? 50 : 100; };
+    own.sort((a, b) => rank(a) - rank(b));
     return own.concat(tools);
 };
 /** Ids of the rows showing in My stuff now (tests). */

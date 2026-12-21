@@ -13,6 +13,7 @@ import { ui } from "../../core/uisfx.js";
 import { resume, showPauseMenu } from "../../core/screens.js";
 import { current as roomNow } from "../interiors/engine.js";
 import { hourOf } from "../../core/daytime.js";
+import { HOME_OFF } from "./door.js";
 
 /** The registered apps, by order. */
 export const APPS = [];
@@ -57,7 +58,7 @@ export function addApp(def) {
 }
 const shown = a => { try { return !a.visible || !!a.visible(); } catch (e) { return false; } };
 // (an app with home: false is not on the home screen — another app opens it: 📍 Nearby from 👯 Friends, 🎨 from 💼 Jobs)
-export const visibleApps = () => APPS.filter(a => a.home !== false && shown(a));
+export const visibleApps = () => APPS.filter(a => a.home !== false && !HOME_OFF.has(a.id) && shown(a));
 function badgeOf(a) {
     if (!a.badge) return null;
     try { const b = a.badge(); return b === 0 || b == null || b === "" || b === false ? null : b; } catch (e) { return null; }
@@ -84,6 +85,8 @@ export function openPhone(appId = null, arg = null) {
     if (!fromPause && !canOpen()) return false;
     const app = appId ? APPS.find(a => a.id === appId && shown(a)) : null;
     if (app && app.open && !app.render) {                 // a hand-off app: no need to show the phone at all
+        // (from the pause menu's 📱 Phone: an app that can start over the paused run — 📸 Camera — comes back to the pause menu)
+        if (fromPause && app.fromPause) { try { app.fromPause(arg); } catch (e) { console.error(`[phone] ${app.id}.fromPause`, e); } return true; }
         if (fromPause) resume();
         handOff(app, arg);
         return true;
@@ -118,7 +121,8 @@ export function closePhone(how = "close") {
     if (how !== "handoff") ui("close");
     document.body.classList.remove("phone-open");
     if (ctx.phone && ctx.phone.prop) ctx.phone.prop(false);
-    if (how === "pause") showPauseMenu();                          // OPTIONS / Esc: the full pause menu
+    if (how === "keep") { /* a hand-off that starts over the paused run (📸 from the pause menu's 📱): it resumes itself */ }
+    else if (how === "pause") showPauseMenu();                          // OPTIONS / Esc: the full pause menu
     else if (PH.fromPause && how !== "handoff") showPauseMenu();  // ○ from the pause menu's 📱 → back there
     else resume();
     emit("phone:close", { how });
@@ -126,6 +130,7 @@ export function closePhone(how = "close") {
     return true;
 }
 function handOff(app, arg) {
+    if (PH.open && PH.fromPause && app.fromPause) { closePhone("keep"); try { app.fromPause(arg); } catch (e) { console.error(`[phone] ${app.id}.fromPause`, e); } return; }
     if (PH.open) closePhone("handoff");
     try { app.open(arg); } catch (e) { console.error(`[phone] ${app.id}.open`, e); }
 }

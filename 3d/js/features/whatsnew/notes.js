@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "phone-radio-switch", date: "2026-12-21", kind: "small", emoji: "📻", title: "A station switch in the car",
+        text: "While you drive, tap 📻 next to your phone (or press T) for the next station. Photo mode is the Camera in your phone now." },
     { id: "phone-simple", date: "2026-12-21", kind: "small", emoji: "📱", title: "A tidier phone",
         text: "Messages is just messages now. Your wallet, shares, pets and the rest live in My stuff, and long lists fold up until you want them." },
     { id: "route-cart", date: "2026-12-21", kind: "small", emoji: "🌭", title: "A food cart at lunch",

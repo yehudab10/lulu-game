@@ -32,7 +32,8 @@ import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp
 import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown, pinsOf } from "./inbox.js";
 import { mineIds } from "./mine.js";
 import "./apps.js";
-import "./mine.js";              // 🔑 My stuff (ci/phone): what she owns / runs
+import "./mine.js";
+import "./radio.js";             // 📻 the car's station switch (ci/phone: the Radio app is off the home screen)              // 🔑 My stuff (ci/phone): what she owns / runs
 import "./onscreen.js";          // 🫳 "On my screen": put a HUD line away / bring it back (ci/hudaway)
 import { ONEGAME } from "../onegame/switches.js";
 

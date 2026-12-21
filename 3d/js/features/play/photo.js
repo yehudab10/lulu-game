@@ -52,7 +52,8 @@ export function canPhoto() {
     return !!def.pausable;
 }
 
-addMenuItem("pause", { id: "playPhoto", order: 12, group: "tools", cls: "pink", label: "📸 Photo mode", visible: canPhoto, action: () => openPhoto("pause") });
+// (ci/phone, the owner 2026-12-21: "remove the camera from the pause menu and instead keep it in the phone" — in a run,
+//  📸 Camera on the 📱 is the one way in; the title keeps its own row)
 addMenuItem("title", { id: "playPhoto", order: 65, group: "garage", cls: "alt", label: "📸 Photo mode", sub: "pose Lulu and the car, snap a postcard", action: () => openPhoto("title") });
 
 const $ = id => document.getElementById(id);

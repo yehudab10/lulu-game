@@ -46,8 +46,8 @@ Often: E every session · S sometimes · R almost never · N only as a notice. W
 | 📝 Ima's list row (top of Messages) | day | what to do next | E | Ima at home | **KEEP** (the "what next") |
 | 🫳 On my screen / Put away (2nd + 3rd buttons on the list) | day + phone/onscreen | hide HUD lines | R | — | **MOVE** into the list's own page (already there) — the pin **MERGES** into ⚙️ Settings… kept as a tool row at the bottom of Mine |
 | 📞 Contacts app (Chaverim · Hatzalah · Shomrim · 911 · Ima) | community | calling for help | S | the people on the street | **KEEP**; contacts list **FOLDS** (help first, then the people who need her, then "Everyone") |
-| 📻 Radio app | phone + hustle | pick a station | R–S | no | **OWNER**: MERGE into the car (a station button on the driving HUD / ❚❚) — or keep. Kept for now. |
-| 📸 Camera app (hand-off to photo mode) | play | photo mode | R | ❚❚ › 📸 Photo mode already | **OWNER**: REMOVE the icon (photo mode stays in ❚❚). Kept for now. |
+| 📻 Radio app | phone + hustle | pick a station | R–S | no | **REMOVED — the owner, 2026-12-21** ("remove the radio app and have it work with the car switcher"): a 📻 switch beside the 📱 while she drives (tap = next station, the ticker says what's on; T / pad View still work; `phone/radio.js`); off the home screen by ONE line (`door.js › HOME_OFF`) |
+| 📸 Camera app (hand-off to photo mode) | play | photo mode | R | — | **KEPT — the owner, 2026-12-21** ("remove the camera from the pause menu and instead keep it in the phone"): the ❚❚ "📸 Photo mode" row is GONE; the 📱 Camera is the one way in during a run (from the pause menu's 📱 it opens over the paused run and ○ comes back there); the title keeps its own row |
 | 📲 Apps folder (7+) | apps | her apps + the Workshop | S | — | **KEEP** (roadmap 82's door) |
 | 🗞️ Kvetch app / pin | town | gossip | — | the town's signs | **REMOVE** (dead: `visible: () => false` since ci/hud 3; the forced audit showed 11 more rows) — dead code only |
 | 🎨 Paint & Pray | streets | nearest respray | R | the booths | KEEP as is (a row in Jobs only while wanted) |
@@ -128,8 +128,9 @@ feature file changed: route / trade / fedprison / underworld / highlife / wallst
 lookpass7lp6. New: `phonesimple`, `phoneaudit`.
 
 ## 4. Left / next
-1. **The owner's two calls** (asked through the coordinator 2026-12-21): 📸 Camera icon (photo mode stays in ❚❚) and
-   📻 Radio as an app (→ a station switch in the car). Both still on the home screen.
+1. **The owner's two calls — DONE** (2026-12-21): 📻 Radio app off the home screen → the car's 📻 switch; 📸 Photo mode
+   out of ❚❚ → the 📱 Camera. Tests: `phone` (no Radio icon, the switch tunes + reaches 📴 off, Camera opens photo mode),
+   `play` (no Photo mode row in ❚❚, the 📱 Camera opens it over the paused run and ○ comes back).
 2. `store/RESUBMIT_18PLUS.md`: "Phone > Messages > Stocks" is now "Phone > My stuff > Stocks" (the coordinator edits it).
 3. 💼 Jobs still opens on a dark "why not" card + a strip of six pictures before the shifts (scrolls 450 px upright) —
    fold the strip into the line, shifts first.

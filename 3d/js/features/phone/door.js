@@ -22,5 +22,11 @@ export const EMPTY = {
     perks: r => /none right now/i.test(String(r.sub || "")),
     lottery: r => !r.badge && !/ticket|card|win/i.test(String(r.sub || "")),      // (only the draw's time: nothing of hers)
 };
+/** Apps that are NOT on the home screen (the owner, 2026-12-21: "I'd remove the radio app and have it work with the car
+ *  switcher" — features/phone/radio.js is that switch). One line here puts an app back. */
+export const HOME_OFF = new Set(["radio"]);
+/** 🔑 My stuff leads with her MONEY (the coordinator, 2026-12-21: money matters ≤ 2 taps from the home screen, no
+ *  scrolling — tested in phonesimple), in this order; then whatever needs her (a badge); then the rest. */
+export const FIRST = ["bank", "stocks", "route", "ipo"];
 export const kindOf = def => def.kind || KIND[def.id] || "owned";
 export const emptyRow = (def, r) => { const f = EMPTY[def.id]; try { return !!(f && f(r)); } catch (e) { return false; } };
