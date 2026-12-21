@@ -30,6 +30,9 @@ import * as SD from "../3d/js/features/homes/safes-data.js";
 import * as HD from "../3d/js/features/heist/data.js";
 import * as CM from "../3d/js/features/crime/data.js";
 import * as ROB from "../3d/js/features/robbery/rules.js";
+import * as RD from "../3d/js/features/robbery/data.js";
+import * as SEC from "../3d/js/features/secrets/data.js";
+import * as LAB from "../3d/js/features/campus/labrules.js";
 import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import { simAll as routeSim } from "./route-sim.mjs";
@@ -205,7 +208,7 @@ function sims() {
 export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHours = 1 } = {}) {
     const { route: R, trade: T } = await sims();
     return withSlope(keep, floor, () => {
-        const rows = [], curves = [], floors = [];
+        const rows = [], curves = [], floors = [], crooked = [];
         const row = (group, line, who, perHour, capital, mins, risk, src) => rows.push({ group, line, who, perHour: Math.round(perHour), capital: Math.round(capital || 0), mins: Math.round(mins), risk, src });
         // earn
         const ED = {};
@@ -267,13 +270,31 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         row("heist", `the bank job (${hh.plan}), ${hh.per} an hour if she gets clean away — no sim of the chase`, "crooked", hh.take * hh.per, 0, 60, `★★★★ chase; busted = ${HD.HEIST.warrant}`, "import");
         for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
         floors.push(...crimeFloors());
-        for (const way of ["sneak", "atm", "truck", "cage", "envelope"]) {
+        // 🦹 THE CROOKED LINES (ci/crimepay): each job's best clean take, the EV of ONE careful job, the EV of farming it, and
+        // what a bust costs — against the bar (violations › "crooked band": a small job < bar/6 clean; a middle one ≤ the bar;
+        // a big one 2–4 bars clean ONCE; every careful EV > 0 and < the bar; farming < 0)
+        const ROBSIZE = { sneak: "small", stickup: "small", pocket: "small", porch: "small", atm: "middle", envelope: "big", truck: "big", cage: "big" };
+        for (const way of Object.keys(ROBSIZE)) {
             const once = ROB.simulate({ way, jobs: 1, gapMin: 1440, careers: 4000, seed: 61 }), farm = ROB.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 63 });
             row("robbery", `${way}: its best hour = ONE careful job (its EV; the rest of the hour free) — farming it every 10 min: ${Math.round(farm.perHour)}/h`, "crooked", once.firstJob, 0, 10, `best clean ${once.maxClean}; farming loses`, "sim:robbery/rules.simulate");
+            const charge = { pocket: RD.POCKET.charge, porch: RD.PORCH.charge, atm: RD.ATM.charge, envelope: RD.ENVELOPE.charge, truck: RD.TRUCK.charge, cage: RD.CAGE.charge }[way] || RD.WAYS[way].charge;
+            crooked.push({ group: "robbery", job: way, size: ROBSIZE[way], mins: { small: 5, middle: 20, big: 60 }[ROBSIZE[way]], clean: once.maxClean, once: Math.round(once.firstJob), farm: Math.round(farm.mean), bust: `the purse seized + ${RD.HOT.restitution}× it back + ${ROB.fineOf(charge)} in court + ${ROB.isFederal(charge) ? "the camp" : "a night in the cell"}`, src: "sim:robbery/rules.simulate" });
+        }
+        // 🔦 secrets' big find: ONCE per trail (4 trails), clean — never farmable; what it costs her is time: a first thread is
+        // ~1 in (rate × thread) doors she gets into (≈ a minute a door), then the trail's steps, a real day apart, ~15 min each
+        {
+            const doors = 1 / (SEC.TUNE.rate * SEC.TUNE.thread), steps = Math.max(...Object.values(SEC.TRAILS).map(t => t.steps.length));
+            crooked.push({ group: "secrets", job: "the big find's cut", size: "big", clean: SEC.TUNE.bigCut, once: SEC.TUNE.bigCut, farm: null, mins: Math.round(doors + steps * 15), bust: "none at the end — the ring's grudge; the risk was on the way (seen → the day shut, the next link warned)", src: "import" });
+        }
+        // 🔬 campus' leak: Moti's first offer, once a real week (the lab's new prototype) — its EV, and a year of every week
+        {
+            let tot = 0; const N = 2000, r = ROB.rng(81);
+            for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
+            crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
         }
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
-        return { rows, curves, floors, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
+        return { rows, curves, floors, crooked, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };
     });
 }
 const cum = a => a.reduce((o, x) => (o.push((o.length ? o[o.length - 1] : 0) + x), o), []);
@@ -291,7 +312,20 @@ export function violations(B) {
     for (const r of B.rows) if (r.who === "lazy" && r.group !== "earn" && r.perHour > B.bar) v.push({ rule: "lazy > earn decent", line: `${r.group} › ${r.line}`, n: r.perHour, bar: B.bar });
     for (const c of B.curves) c.tot.forEach((x, i) => { if (i && x < c.tot[i - 1]) v.push({ rule: "total(n+1) < total(n)", line: c.name, n: x, bar: c.tot[i - 1], at: i + 1 }); });
     for (const f of B.floors) if (f.perHour > B.bar) v.push({ rule: "floor at the fastest pace > earn decent", line: f.line, n: f.perHour, bar: B.bar });
+    for (const c of B.crooked || []) for (const why of crookedBand(c, B.bar)) v.push({ rule: "crooked band", line: `${c.group} › ${c.job} (${c.size})`, n: why, bar: B.bar });
     return v;
+}
+/** A crooked line against the bar (ci/crimepay): → the reasons it is out of its band ([] = in band). */
+export function crookedBand(c, bar) {
+    const out = [];
+    if (c.size === "small" && c.clean >= bar / 6) out.push(`a small job's best clean ${c.clean} ≥ bar/6`);
+    if (c.size === "middle" && c.clean > bar) out.push(`a middle job's best clean ${c.clean} > the bar`);
+    if (c.size === "big" && (c.clean < 2 * bar || c.clean > 4 * bar)) out.push(`a big job's best clean ${c.clean} not 2–4 bars`);
+    if (c.size !== "small" && !(c.once > 0)) out.push(`one careful job's EV ${c.once} ≤ 0`);
+    const hrs = Math.max(1, (c.mins || 60) / 60);      // (what the job costs her in played time: an hour at least)
+    if (!(c.once < bar * hrs)) out.push(`one careful job's EV ${c.once} ≥ the ${Math.round(bar * hrs)} honest coins of the time it costs`);
+    if (c.farm !== null && !(c.farm < 0)) out.push(`farming it ${c.farm} ≥ 0`);
+    return out;
 }
 
 // ── print ──
@@ -308,6 +342,9 @@ function print(A, Bk) {
     });
     console.log("\nfloors at the fastest pace (golden rule 5: ≤ the bar):");
     A.floors.forEach((f, i) => console.log(`   ${padE(f.line, 36)} ${pad(f.each, 6)} a unit → ${pad(f.perHour, 5)} an hour${Bk ? ` → ${Bk.floors[i].perHour}` : ""}`));
+    console.log("\nthe crooked lines (ci/crimepay — small < bar/6 clean · middle ≤ bar · big 2–4 bars ONCE · one careful EV > 0 and under the honest coins of the time it costs (an hour at least) · farming < 0):");
+    console.log(`   ${padE("job", 34)}${padE("size", 8)}${pad("best clean", 11)}${pad("EV once", 9)}${pad("EV farm", 10)}${pad("min", 5)}  what a bust costs`);
+    for (const c of A.crooked || []) console.log(`   ${padE(c.group + " › " + c.job, 34)}${padE(c.size, 8)}${pad(c.clean, 11)}${pad(c.once, 9)}${pad(c.farm === null ? "once" : c.farm, 10)}${pad(c.mins || 60, 5)}  ${c.bust}${crookedBand(c, A.bar).length ? "  ✗" : ""}`);
     console.log("\ncurves (golden rule 14 › More never makes less):");
     A.curves.forEach((c, i) => console.log(`   ${padE(c.name, 52)} ${c.tot.join(", ")}${Bk ? `\n   ${padE("   → " + tag(Bk), 52)} ${Bk.curves[i].tot.join(", ")}` : ""}`));
     for (const [nm, B] of [["", A], ...(Bk ? [[" (" + tag(Bk) + ")", Bk]] : [])]) {

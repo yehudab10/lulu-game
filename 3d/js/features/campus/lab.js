@@ -8,7 +8,7 @@
 //            cloth / pocket it: `caughtRisk` an engineer sees → "HEY!", it goes back, a warrant; else it's in her pocket)
 //   THE LOT  after dark (18–22 world hour) Moti from Kvetchgadget waits by the monument (✋ sell it: labrules.offer — less each
 //            time, a growing chance it's traced; a trace lands a minute later: clawback + fine (never below 0), a warrant)
-// Hooks: ctx.corp.effect("kumquat", { income: −5 × pay, rep: −4 }) when ci/corporate is there (corp.js; roadmap 68) · ctx.campus.lab.spot() for
+// Hooks: ctx.corp.effect("kumquat", { income: −pay / 2, rep: −4 }) when ci/corporate is there (corp.js; roadmap 68) · ctx.campus.lab.spot() for
 // ci/secrets (a trail may end at the lab door) · events campus:badge · campus:lab · campus:pocket · campus:leak · campus:traced.
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
@@ -208,7 +208,7 @@ async function moti() {
     if (r.pay > 0) addCoins(r.pay, "campus:leak");
     emit("campus:leak", { n: s.sold, pay: r.pay, traced: r.traced });
     emit("stat", { id: "campusLeaks", n: 1 });
-    corpEffect({ income: -r.pay * 5, rep: -4 }, "a prototype leaked to Kvetchgadget");        // (roadmap 68: the leak moves Kumquat's books)
+    corpEffect({ income: -Math.round(r.pay / 2), rep: -4 }, "a prototype leaked to Kvetchgadget");        // (roadmap 68: the leak moves Kumquat's books — the same size as before ci/crimepay's ×10 sale)
     if (r.traced) { s.pend = { at: Date.now() + (LABF.force.traceMs != null ? LABF.force.traceMs : 60000), cost: r.cost }; saveSoon(); }
     sayAt(pick(["Pleasure doing business. You were never here. I was never here. This lot was never here.", "Headline's going up tonight. 'SOURCES SAY.' You're the sources."]), M.p.obj, { who: MOTI, y: 2.2, dur: 3 });
 }

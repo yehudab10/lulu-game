@@ -1,7 +1,7 @@
 // features/robbery/rules.js — the pure maths of a job (no ctx, no DOM): what is in a till at an hour, the chance it goes
 // wrong, the take, the crime-status ladder, and THE LONG-RUN SIMULATION golden rule 5 › Corruption may pay asks for
-// (scripts/tests3d/robberyrules.js runs it: one careful job may pay; farming loses; no job beats an honest hour).
-import { TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM } from "./data.js";
+// (scripts/tests3d/robberyrules.js runs it: one careful job may pay — less than the honest hours it costs her; farming loses).
+import { BAR, TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM } from "./data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dayKey = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -163,12 +163,15 @@ export function statusOf(o = {}) {
     return clamp(s, 0, STATUS.names.length - 1);
 }
 
-/** A court's cost for a charge (law's bounty formula: 13 × weight × (1 + 0.08 × strikes), capped). */
+/** A court's cost for a charge: law's bounty formula (13 × weight × (1 + 0.08 × strikes), capped) + the court's fine sized
+ *  to a big job (COURT[].fine — the bank's / the casino's costs; charged on law:booked in index.js › seize). */
 export function fineOf(charge, convictions = 0) {
     const c = COURT.find(x => x.key === charge);
     const w = c ? c.weight : 2;
-    return Math.min(400, Math.round(13 * w * (1 + 0.08 * Math.min(5, convictions))));
+    return Math.min(400, Math.round(13 * w * (1 + 0.08 * Math.min(5, convictions)))) + bigFine([charge]);
 }
+/** The court's fine for the big jobs on a charge sheet (the sum of COURT[].fine for the charges on it). */
+export const bigFine = (charges = []) => COURT.reduce((a, c) => a + (c.fine && (charges || []).some(ch => ch && ch.includes(c.key)) ? c.fine : 0), 0);
 
 // ── THE LONG-RUN SIMULATION ─────────────────────────────────────────────
 /** A small seeded random (mulberry32). */
@@ -176,10 +179,11 @@ export function rng(seed) {
     let a = seed >>> 0;
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** The time she loses to an arrest (the arrest, the cell, court), counted in coins of an honest hour (~200/h ≈ 12 minutes). */
-export const JAIL_COST = 40;
-/** …longer for a heavier charge (law's weight: a casino cage, an armoured truck sit longer). */
-const jailOf = charge => { const c = COURT.find(x => x.key === charge); return JAIL_COST * Math.max(1, (c ? c.weight : 2) / 2); };
+/** The time she loses to an arrest (the arrest, the cell, court), in coins of an honest hour (BAR: the measured bar). */
+export const JAIL_COST = Math.round(BAR.hour * BAR.arrest);
+/** …a federal charge (the truck, the cage, the fraud) is the marshals' bus + a played sentence at the camp. */
+export const isFederal = charge => !!charge && BAR.federal.some(k => charge.includes(k));
+const jailOf = charge => (isFederal(charge) ? Math.round(BAR.hour * BAR.camp) : JAIL_COST);
 /**
  * Simulate `careers` players doing `jobs` jobs each, one every `gapMin` real minutes, at the pizza tills of both towns in
  * turn (way: "sneak" | "talk" | "stickup" | "pocket"), the hour of each job `hour`. Everything the world does is in: the
@@ -194,6 +198,7 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
     // (the envelope comes out once a played day; a dark shop's drawer is there once a day — the world's own clock)
     // (the ATM and the truck: once a played day at most — the truck comes on its round days only, the ATM is filled by it)
     const gap = ["envelope", "atm", "truck", "cage", "fraud"].includes(way) ? Math.max(gapMin, 1440) : gapMin;
+    const big = BAR.big.includes(way);      // (a big job's warrant is on every cop's dash: the ride to the wash — HOT.ride)
     const charge = { pocket: POCKET.charge, con: CON.charge, envelope: ENVELOPE.charge, breakin: BREAKIN.charge, mug: MUG.charge, car: CAR.charge, porch: PORCH.charge, atm: ATM.charge, truck: TRUCK.charge, cage: CAGE.charge, fraud: CLAIM.charge }[way] || (WAYS[way] || TILL[till] || {}).charge;
     for (let c = 0; c < careers; c++) {
         let now = 0, warrants = 0, convictions = 0, net = 0, alarmN = 0, alarmAt = 0, lastPlan = -1;
@@ -295,8 +300,10 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
                     if (caught === "talk" && r() < caughtChance("talk", status)) { /* the take goes, nothing on file */ }
                     else if (caught === "run" && r() < caughtChance("run", status)) { if (r() < RISK.caught) arrest(fineOf(CAUGHT.runCharge, convictions)); else { d += washed(take * (1 - tribute), rate); warrants++; } }
                     else arrest(caught === "run" ? fine * 0.5 : 0);
-                } else { d += washed(take * (1 - tribute), rate); warrants++; }
-            } else {
+                } else if (big && take > 0 && r() < HOT.ride) { warrants++; arrest(); }      // (the warrant: stopped on the way to the wash)
+                else { d += washed(take * (1 - tribute), rate); warrants++; }
+            } else if (alwaysSeen && big && take > 0 && r() < HOT.ride) { seenAt.push(now); warrants++; arrest(); }
+            else {
                 d += clean ? take : washed(take * (1 - tribute), rate);
                 if (alwaysSeen) { seenAt.push(now); warrants++; }
             }
