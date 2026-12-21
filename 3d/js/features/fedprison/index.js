@@ -22,7 +22,7 @@ import { saveSoon } from "../../core/save.js";
 import { SWITCH, SENTENCE, SLOTS, SHORTEN, INMATES, CONTACT_LINES, NAME } from "./data.js";
 import * as R from "./rules.js";
 import { S, FORCE, LOG, T, note, live, chipShow, isReleasing } from "./state.js";
-import { CAMP, LAP } from "./camp.js";
+import { CAMP, LAP, company } from "./camp.js";
 import { busDebug } from "./bus.js";
 import { KHAKIS, wearing as khakis } from "./wear.js";
 
@@ -55,6 +55,10 @@ function claim(charges) {
 }
 on("boot", () => {
     if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim);
+    // 🧑‍🤝‍🧑 slice 3: OTHER PLAYERS IN THE YARD — the camp is one place for every player serving, wherever she was arrested
+    //  (together's ZONED room: a fixed zone "fedpr" on the wire → one place room). Seen walking / sitting / doing the lap;
+    //  nothing they do reaches her term, her coins or her people (the room's people stay each screen's own: sharedLife false).
+    if (ctx.together && ctx.together.addShared) ctx.together.addShared("fedprison", () => (S.term && live() ? "pines" : null), { zone: "fedpr" });
     // 📱 the people she got to know inside are contacts outside (slice 2) — a row each, once she's made the bond; the one she
     //  named to the agent never shows (he's an enemy now)
     if (ctx.community && ctx.community.addContact) for (const id of Object.keys(INMATES)) {
@@ -93,6 +97,6 @@ ctx.fedprison = {
     get serving() { return !!S.term; },
     /** The inmates who are her contacts now (slice 2; slice 4's schemes start from them): [{ id, name, trade }] */
     contacts: () => Object.keys(S.contacts || {}).filter(id => INMATES[id] && !S.informed.includes(id)).map(id => ({ id, name: INMATES[id].name, trade: INMATES[id].trade })),
-    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis,
+    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis, company,
         on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; S.wore = null; LOG.length = 0; saveSoon(); } },
 };

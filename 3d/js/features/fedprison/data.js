@@ -107,6 +107,10 @@ export const LINES = {
     meal: ["Powdered eggs. Powdered toast. I didn't know you could powder toast.", "Meatloaf Monday. It's Thursday. It's still meatloaf.",
         "A tray, a spork, a mystery. Dinner."],
     work: ["Fold, press, fold. The laundry smells like hot sheets and regret.", "Three hundred towels. I am now a towel expert."],
+    // slice 3: other players inside (words only — what they do never changes her day)
+    newFace: ["\"New face in the yard — {n}. Be nice, Bruck.\"", "\"Count's going up. Welcome to Pines, {n}.\"", "\"{n}, khakis are in the laundry. Everybody's are.\""],
+    lapWith: ["{n}'s walking the lap with me. Two khaki skirts and a lot of razor wire.", "Side by side with {n}. The tower's watching both of us now."],
+    lapDone: n => `The lap with ${n}. We talked the whole way. About what? Plans. Nice, legal plans. Mostly.`,
     yard: ["One lap. The pines smell nice. The razor wire does not smell like anything.", "A lap round the yard. Somebody's doing push-ups at me."],
     lights: ["Lights out. The bed is real. The sleep is real. Tomorrow is also real.", "Lights out. The pines whisper. Probably about me."],
     notNow: "That's not what's up right now.",

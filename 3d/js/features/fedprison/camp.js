@@ -253,8 +253,39 @@ function build(rt) {
     rt.hot({ id: "window", x: -10.6, z: -8.2, r: 1.0, label: "🪟 The window", action: rt => rt.say("Lulu", "Pines. A squirrel. The squirrel is free. Good for the squirrel.", { emoji: "🪟" }) });
     for (const id of ["marty", "sal", "hershy"]) rt.hot({ id, x: P(id).home.x + (id === "marty" ? 0 : 0), z: P(id).home.z + (id === "sal" ? -0.9 : id === "marty" ? 0.9 : -0.9), r: 1.3, who: id, label: `${INMATES[id].emoji} Talk to ${INMATES[id].name}`, action: rt => inmateTalk(rt, id) });
 
+    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench, the visiting room's chairs — two
+    //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
+    if (ctx.usables && ctx.usables.attach) {
+        const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
+        seat("yardBench0", 6.95, 7.3, 6.95, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 8.3, 7.3, 8.3, 8.05, Math.PI, "bench", "bench");
+        seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
+        seat("visit0", -3.6, -0.3, -3.6, 0.4, 0, "chair"); seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
+    }
+
     // ambient: the tower's searchlight sweeps, Pinsky counts under his breath, the press thumps
     rt.every(14, 26, rt => { if (!rt.busy) rt.bubble(pick(["*a whistle somewhere*", "\"…yard closes in ten!\"", "*the press goes THUMP*", "\"Bruck — mail's at count.\""]), rt.headOf("pinsky"), 2.6); });
+}
+
+/** The other players in the camp (slice 3): a line when someone walks in (once each), and "walking the lap with …" when
+ *  another player keeps pace with her on her lap. Words only — nothing they do changes her day. */
+const COMPANY = { seen: new Set(), lapWith: null };
+export const company = () => ({ seen: [...COMPANY.seen], lapWith: COMPANY.lapWith });
+function yardCompany(rt, t) {
+    const T_ = ctx.together;
+    if (!T_ || !T_.mates || rt.busy) return;
+    let list = [];
+    try { list = T_.mates() || []; } catch (e) { return; }
+    const L = rt.lulu.obj.position;
+    for (const m of list) if (!COMPANY.seen.has(m.uid)) {
+        COMPANY.seen.add(m.uid);
+        note("company", { uid: m.uid, name: m.name });
+        rt.bubble(pick(LINES.newFace).replace("{n}", m.name || "someone"), rt.headOf("pinsky"), 3);
+    }
+    if (t.lap && !COMPANY.lapWith) {
+        const m = list.find(q => Math.hypot(q.x - L.x, q.z - L.z) < 2.2);
+        if (m) { COMPANY.lapWith = m.name || "a friend"; note("lapWith", { uid: m.uid, name: m.name }); rt.bubble(pick(LINES.lapWith).replace("{n}", COMPANY.lapWith), rt.lulu.obj, 2.6); }
+    }
+    if (!t.lap) COMPANY.lapWith = null;
 }
 
 const slotIs = id => { const t = T(); return !!(t && R.slotOf(t).id === id); };
@@ -289,7 +320,7 @@ async function yardDone(rt) {
     const t = T(); if (!t) return;
     t.lap = null;
     note("lap", { phase: "done" });
-    const r = await doSlot(rt, "yard", { text: pick(LINES.yard), opts: { emoji: "🏃" } });
+    const r = await doSlot(rt, "yard", { text: COMPANY.lapWith ? LINES.lapDone(COMPANY.lapWith) : pick(LINES.yard), opts: { emoji: "🏃" } });
     if (r.ok) await bond(rt, "sal", 1, "lap");                         // (Sal counts the laps from his bench)
 }
 /** The first arrival: through the arch, the wand, the welcome. Then the day starts. */
@@ -324,6 +355,8 @@ export const CAMP = defineInterior({
         if (!rt.ready || !t) return;
         if (!t.searched && !rt.busy && !ctx.dialogOpen) { search(rt); return; }
         chipShow(true);
+        // 🧑‍🤝‍🧑 other players inside (slice 3): a line when someone new walks in, and the lap walked side by side
+        yardCompany(rt, t);
         // the yard lap: touch the far fence, then the start post again
         if (t.lap && !t.lap.half) {
             const L = rt.lulu.obj.position;
