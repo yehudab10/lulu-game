@@ -339,6 +339,16 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     (rate limits, clamps on what a client may claim, save checks); golden rules 3 + 4; Dina's mode.
     Multi-account abuse is answered in the world too (you vote where you LIVE: a home or a lease in that town), not by
     an account's age.
+    **More never makes less** (owner, 2026-12-21, on the vending route's "ten machines earn less than five" and on
+    real estate's "a sixth house loses": "I also don't know how I feel about punishing a player for owning more machines
+    and this applies everywhere else in the game as well. Diminishing returns that slowly decrease are fine but it doesn't
+    make sense logically that they'll make less"). Owning, building or doing MORE of something honest never lowers what
+    she makes in total: the next unit may add a little less than the one before — a GENTLE slope (each step keeps most of
+    the last one's worth; no halving cliffs, no step that adds nothing) — but it always adds, and the total for the same
+    effort never goes down. What keeps golden rule 5 is what more COSTS her (capital, upkeep, her time, a bigger target for
+    thieves and inspectors), not a curve that turns negative. Risk is different: a crooked act may be a worse and worse
+    GAMBLE, but it is a gamble she can see, never a sure loss that eats what she already made. Every sim test that proves
+    "no faucet" also proves this: total(n + 1) ≥ total(n), and the step shrinks slowly.
     **No hard limits either** (owner, 2026-12-21, on the stock market's "≤ 400 coins a ticker, 800 of buys a day": "I'm
     personally not a huge fan of limits for the stock market or anywhere in the game really. Remember it's supposed to be
     world limited naturally rather than hard limits"). A number that says "that's all for today" — a daily cap, a
