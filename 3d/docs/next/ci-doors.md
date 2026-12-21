@@ -121,3 +121,7 @@ or moves her on purpose.
 
 **Still not covered:** JFK's private jet; Ben Gurion's hall; the farm (✋ menus, no room); the rest areas (pulled into); a real browser kill mid-fade.
 Tel Aviv has only its plain doors; its other exits share Jerusalem's code.
+
+**Tests at the landing:** the close set, 64 files: 63 green. `partners3` is red the same way on main without this work (the 4th
+DOUBLE DARE never pays, "out on bail" times out in court) — not looked into here. `doorsweep-street` failed once in the set: it
+picked a Main Street block the road has no room for (the game drops it when it's built); it now tries the next one, green twice.
