@@ -2039,7 +2039,10 @@ function walkIn(dt) {
         let at = null;
         try { at = sp.pos ? sp.pos() : sp; if (at && wi.at) at = wi.at(); } catch (e) { continue; }      // (walkIn.at: the doorway's own frame, for a spot whose pos() slides with her)
         if (!at || at.nx == null) continue;
-        const dx = p.x - at.x, dz = p.z - at.z, u = dx * at.ux + dz * at.uz, n = dx * at.nx + dz * at.nz;
+        // (ci/doors: a spot with only its facing (nx, nz) — Gelt Street's — had NO width test: u was NaN, so walking into
+        //  Chutzpah Capital's doorway took her into the brokerage three doors down the same frontage. Along = the facing turned.)
+        const ux = at.ux != null ? at.ux : at.nz, uz = at.uz != null ? at.uz : -at.nx;
+        const dx = p.x - at.x, dz = p.z - at.z, u = dx * ux + dz * uz, n = dx * at.nx + dz * at.nz;
         if (Math.abs(u) > WALKIN.w || n > (wi.n != null ? wi.n : WALKIN.n) || n < -4.5) continue;
         if (-(wx * at.nx + wz * at.nz) / wl < 0.6) continue;           // (pushing AT the door, not along the wall)
         if (F.pushSp !== sp) { F.pushSp = sp; F.pushT = 0; }
