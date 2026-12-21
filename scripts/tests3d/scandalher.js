@@ -66,6 +66,15 @@ module.exports = {
       t.check("🌅 days later: cold again — the board and her customers forget", (await g(`${SC}.herHeat()`)) === 0 && (await g(`${SC}.shoppers()`)) === 1);
     });
 
+    await step("careers' own scandals", async () => {
+      await g(`(ctx.power.scandal(), L3.emit("careers:scandal", { kind: "badArrest", role: "cop", town: "midwood" }), true)`);
+      t.check("👮 careers:scandal after power's door → that story gets careers' headline (one story, not two)", await g(`(() => { const L = ${SC}.stories().filter(s => s.who === "lulu"); const last = L[L.length - 1]; return /SUSPICIOUSLY CALM/.test(last.head) && last.src === "careers:badArrest" && !/SUSPICIOUSLY CALM/.test((L[L.length - 2] || {}).head || ""); })()`));
+      const n0 = await g(`${SC}.stories().filter(s => s.who === "lulu").length`);
+      await g(`(L3.emit("careers:scandal", { kind: "bench", role: "judge", town: "midwood" }), ctx.power.scandal(), true)`);
+      await t.frames(4);
+      t.check("⚖️ careers:scandal before power's door → power's story carries it (still one)", (await g(`${SC}.stories().filter(s => s.who === "lulu").length`)) === n0 + 1 && await g(`${SC}.stories().some(s => /RUGELACH/.test(s.head) && s.src === "careers:bench")`));
+    });
+
     await step("her company", async () => {
       await g(`(() => { const D = ctx.careers.debug; D.hire("corp"); D.S().roles.corp.rank = 5; ctx.corp.debug.SAVE.job = "aba"; return true; })()`);
       const j = await g(`ctx.corp.job()`);
