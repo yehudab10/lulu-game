@@ -57,6 +57,9 @@ module.exports = {
     const s2 = Object.assign({}, s, { back: 11 });
     t.check("the way back (the apology tour started early) cools it faster", R.heat(s2, 14) < R.heat(s, 14));
     t.check("under fire while it runs; not once it's gone", R.underFire(s, 11) && !R.underFire(s, 29));
+    const s3 = Object.assign({}, s, { back: 11, amend: 1 });
+    t.check(`making it right (a sink) cools it more: ${R.heat(s2, 13).toFixed(2)} → ${R.heat(s3, 13).toFixed(2)} (× ${D.STORY.amend})`, Math.abs(R.heat(s3, 13) - R.heat(s2, 13) * D.STORY.amend) < 1e-9);
+    t.check(`her shop's customers: the margin keeps at least ${Math.round((1 - D.STORY.shoppers) * 100)} % at the hottest (never a loss: the goods' cost always comes back)`, D.STORY.shoppers > 0 && D.STORY.shoppers < 0.5);
     const tally = { solid: [0, 0, 0], shaky: [0, 0, 0] };
     for (let i = 0; i < 9000; i++) for (const sol of [true, false]) tally[sol ? "solid" : "shaky"][["cleared", "censured", "aside"].indexOf(R.verdict({ id: "v" + i, size: 2, solid: sol }))]++;
     t.check(`verdicts follow the weights (solid ${tally.solid.join("/")} · shaky ${tally.shaky.join("/")}) — a solid story is believed more`, Math.abs(tally.solid[2] / 9000 - D.VERDICT.solid[1][2]) < 0.025 && Math.abs(tally.shaky[0] / 9000 - D.VERDICT.shaky[1][0]) < 0.025 && tally.solid[0] < tally.shaky[0]);

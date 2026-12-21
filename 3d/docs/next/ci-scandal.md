@@ -110,3 +110,32 @@ Cartoon; made-up people and absurd LOCAL issues (parking permits, kugel recipes,
 council's budget); no sexual content even by suggestion (no affairs); no child in any crime; nothing holy a prop / gag /
 reward / target; no guns; no real person, no real-world politics; Dina's mode gets nothing; shut on Shabbos / Yom Tov
 (the paper doesn't print; a story that would break waits); in-game coins only.
+
+## 7. Status + hand-over (2026-12-21)
+
+**LANDED on main** (all ON; `?scandal=0` / `?secretary=0` turn a page off):
+
+| slice | head | what a player sees | tests |
+|---|---|---|---|
+| 1 | 423c51e | the engine through power's door; the world's own NPC stories (seeded by the world's date); the Shmooze A-frame / group chat / KVETCH 1450 / passers-by; the 🗞️ notice (Yenta · the rival · hush money · keep it); under-fire lines (mayor's favours, the aide, Ostrow); a CEO's rep + ticker; the hearing; the way back | `scandalrules`, `scandal` |
+| 2 | 423c51e | City Hall's secretary (Mrs. Fein / Mrs. Gold) in the way: the mayor's calendar (a slot or the 60 "scheduling fund"), a leaky one's gossip, the desk; ONE menu with careers' advisor desk (`desks.js › EXTRA`); her own secretary when she's a boss (agency, wage, calendar, books, raise, a leak) | `secretary` |
+| 3 | 1ed8556 | Lulu AS the secretary: the boss's file + the visitor with an envelope on every company's front desk (`ctx.corp.addWork`) | `secretarywork` |
+| 4 | 4bc0b4a | her own scandals: react, her shop's orders thin (`playershops/orders.js` asks `shoppers()`), the co-op board reads the paper (`highlife/penthouse.js`), her company if she's CEO; the way back (say sorry on KVETCH, make it right) | `scandalher` |
+
+**Lines changed in other features' files (all additive):** `power/index.js` (scandal(story) → the engine; `mayor(kind, { meeting })`;
+under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), `careers/newsboard.js` (`FRONT`), `careers/desks.js`
+(`EXTRA`), `playershops/orders.js` (`pay`: shoppers), `highlife/penthouse.js` (`story`: the board's heat).
+
+**Left (slice 5 and after) — in order of value:**
+1. **The player mayor's RECALL** (careers plan §6.7): the rules (`careers/vote.js › RECALL`) and the relay (`server/civic.mjs
+   /civic/recall`) exist, nothing in the client; it waits on the coordinator (the relay deploy + careers' builder). A running
+   story about a player mayor (`scandal:open` with `careers:mayor` scandals ≥ 1) is the natural trigger for the 📱 petition row.
+2. **More secretaries at doors:** the judge's clerk (Courtroom 2B — `ctx.civic.courts`), the Don's Aunt Frumie (she already
+   texts: `careers/family.js`), the CEOs' receptionists when Lulu wants in to the corner office (corporate's `front` hot), the
+   Commission's Mr. Gornisht (`ctx.wallst.addDesk`). Each: `AT_DOORS` + the hot's own wrap / EXTRA-style hook.
+3. **The reporter writes it herself:** with careers' reporter role, the 🗞️ notice could offer "write it up" (her byline on the
+   A-frame through careers' own `file()` — needs a ctx door on careers' reporter; ask its builder).
+4. **A listed shop (ipo) in the paper:** her ticker is the relay's — the client may only ask the Commission to look
+   (`ipo/net.js › report` is not on ctx); needs the ipo builder.
+5. **Friends see HER story** (golden rule 11 today: her own result): a room note (`ctx.mp.note("sc:<id>")`) with her headline.
+6. Her own secretary screening react's "… wants a word" texts (react's waiting text could ask `ctx.secretary.mine()`).

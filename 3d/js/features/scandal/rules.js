@@ -54,7 +54,7 @@ export function heat(s, day) {
     const h0 = STORY.heat[Math.max(1, Math.min(3, s.size | 0))];
     const b = s.back != null ? Math.min(s.back, hearDay(s) + 1) : hearDay(s) + 1;
     const before = Math.min(age, Math.max(0, b - s.d0)), after = Math.max(0, age - before);
-    return h0 * Math.pow(STORY.fade, before) * Math.pow(STORY.fadeBack, after);
+    return h0 * Math.pow(STORY.fade, before) * Math.pow(STORY.fadeBack, after) * (s.amend ? STORY.amend : 1);
 }
 /** "breaks" (its first day) · "runs" · "hearing" (the consequence's day) · "back" (the way back) · "gone". */
 export function stage(s, day) {
