@@ -6276,3 +6276,9 @@ construction (22 hashes, nothing stored); `priceAt(row, T, events)` = p0 × exp(
 ±CAP.total); `clampMove`, `buyCost` / `sellGot` (spread + commission, rounded for the house), `hoursAt`. `index.js`: the save
 `lulu3dSave.stocks` (her events by ticker, `know` marks, her tape, holdings real + practice, today's counters), `move()` as
 the ONE channel other features change a price through (never set). Readers answer with real shapes while OFF.
+`buy` / `sell` (`opts.practice`, `opts.dry` = the first press) check in order: off · dina · ticker · account · adult ·
+closed · size · the day's trades; then the limits (per ticker, total, the day's buys) and the coins; the real wallet moves
+through `wallet.spend` / `add` (+ `flushShared`), the save at once (`saveNow`). `broker.js` = Mendy's conversation on ANY
+`rt` ({ say, choose }: an interiors room, or core/dialog from 📱; `ST.FORCE` = scripted picks); `phone.js` = the pinned
+row (`addPin` id "stocks"); `hooks.js` = the world's events → `move()` + the bell. Tests: `stocksrules` (Node sim),
+`stocks` (played; `STOCKS_PICS=1` → `3d/docs/qa/stocks-*.png`).

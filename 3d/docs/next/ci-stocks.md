@@ -141,3 +141,11 @@ can buy its shares with practice-free coins; the price is the same for everyone.
 ## 8. Log
 
 - 2026-12-21 — plan + API contract published; stub `ctx.stocks` behind `SWITCH.on = false`.
+- 2026-12-21 — **stage 1 ON** (web + app): trading (practice + real behind `ctx.adult`), Mendy (`broker.js`: `desk(rt, who)` /
+  `phone()`), the 📱 pin (`phone.js`: two-press orders, a drawn line a ticker), the world's events (`hooks.js`: corp:caught
+  −6 %, corp:work ±1.5 % (her deed → a `know` mark), careers:contract +3 % ASFALT, rob:job at Midwood's pizza −2 % SLICES),
+  the bell (`stocks:open` / `stocks:close`). API additions: `account(practice)`, `accounts()`. Sim (`stocksrules`, a year
+  each): random −614, momentum −1,262, dip −477, hold −19, every public event −448, ahead of her own deeds −526 coins a
+  year on average; the insider (before a 6 % move only she knows) +153 — ci/finance's risk prices against that.
+  Not yet: Kumquat's keynote / a Shmooze scoop / secrets / the season as events (needs a small emit on their side),
+  the broker at ci/wallst's desk (their ✋ calls `broker.desk`), stage 2.

@@ -106,21 +106,22 @@ The tracking prompt appears at launch. Tap PLAY: you start on foot at home in Mi
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
 - CASINO "Resorts Whirled": Exit 12, by the airport; on the Map from the start. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel).
-- LOTTERY "Tri-State Mazel Lottery": machines outside each town's grocery and Midwood's gas station. Scratch cards and a nightly draw.
-- BACK-ROOM CARDS: in "Shpilkis Appetizing", a Midwood herring shop, a card table where the player can bet in-game coins on one hand of high card against the shopkeeper (10, 25 or 50; ties go to the house). 18+ setting only; otherwise played for nothing.
+- LOTTERY "Tri-State Mazel Lottery": machines by each town's grocery and Midwood's gas station. Scratch cards and a nightly draw.
+- BACK-ROOM CARDS: a card table in "Shpilkis Appetizing", a Midwood herring shop: one hand of high card against the shopkeeper for 10, 25 or 50 coins (ties go to the house). 18+ setting only; otherwise played for nothing.
+- STOCKS: Phone > Messages > Stocks: a broker character trades shares of made-up in-game companies (no real company, ticker or price) for coins, with fees; practice shares without the 18+ setting.
 
 ALCOHOL AND MADE-UP SUBSTANCES (cartoon)
 Three bars serve drinks: Lulu gets tipsy, then hung over. Three invented items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: overuse ends in hospital; driving tipsy ends in a traffic stop and court.
 
 CONTENT
-Slapstick crime (car theft, robbing a shop's till, pickpocketing, a bank heist, chases, jail, court, a cartoon mafia family job, neighbours' secrets to report or join), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, no sexual content, no realistic weapons.
+Slapstick crime (car theft, robbing a shop's till, pickpocketing, a bank heist, chases, jail, court, a cartoon mafia family job, neighbours' secrets to report or join), parody talk radio and political satire. 18+ only: "The Kvell Method", a job spoofing self-help seminars and pyramid schemes (no religion). No blood, sexual content or realistic weapons.
 
 USER-GENERATED CONTENT
-- USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation and contact details are refused.
-- NAME PLAQUES: a wealthy player can sponsor one of 7 places and type up to 32 characters, shown on a sign to all players. Same filter; anyone can report a plaque; 3 reports replace its text.
-- PET NAMES: a player can type a pet's name, up to 14 characters. Same filter on our server; other players see it only after the server accepts it. Reporting a player covers it; 3 reports remove it.
-- PLAYER SHOPS: a player can rent a shop and set prices within fixed limits; other players buy there with coins. No typed text. FARM PENS: a player's farm animals (names from a list) stay visible while they're away.
-- APPS WORKSHOP: on the in-game phone a player can write mini-apps in a toy language. They run only in the game (no network or device access) and are never shared.
+- USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation, contact details refused.
+- NAME PLAQUES: a player can sponsor one of 7 places: up to 32 characters on a sign all players see. Same filter; 3 reports replace its text.
+- PET NAMES: a pet's name, up to 14 characters, same filter; others see it only once our server accepts it. 3 reports of a player remove it.
+- PLAYER SHOPS: a player rents a shop and sets prices within fixed limits; others buy there with coins. No typed text. FARM PENS: a player's farm animals (names from a list) stay while they're away.
+- APPS WORKSHOP: mini-apps a player writes on the in-game phone in a toy language; they run only in the game (no network or device access), never shared.
 - No chat, voice, photos or links; 8 preset gestures only.
 
 ONLINE PLAY
@@ -130,7 +131,7 @@ ADS
 Google AdMob. A full-screen ad only at a stop in play (every second knock-out; once per jail stay at most), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
 
 EVERYTHING ELSE
-Ordinary open-world play: jobs, shops, homes, a bank (in-game coins only), pets, a farm, bowling, a hotel, flights.
+Ordinary play: jobs, shops, homes, a bank (in-game coins only), pets, a farm, bowling, a hotel, flights.
 
 UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept true to the game.

@@ -2,10 +2,10 @@
 // Plan + the API contract: 3d/docs/next/ci-stocks.md. Play money of made-up companies of THIS game only — no real company,
 // exchange, index, ticker or price (every ticker is 6 letters: no real US listing has one), never real investment advice.
 //
-// THE SWITCH: `?stocks=1` turns it on for a page, `?stocks=0` off; a test page (?test) follows `&enable=…stocks…`.
+// THE SWITCH (ON since 2026-12-21, stage 1: the sim + the played test green): `?stocks=1` turns it on for a page, `?stocks=0` off; a test page (?test) follows `&enable=…stocks…`.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]stocks=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bstocks\b/.test(Q);
@@ -68,4 +68,16 @@ export const BROKER = {
     ],
     notAdvice: "This is not advice. Nothing I say is advice. My wife says that too.",
     closed: { night: "Bell's at nine. Go home, sleep, the market'll still be confusing in the morning.", shabbos: "It's Shabbos. The market's closed, I'm closed, the phone is in a drawer.", yomtov: "Yom Tov! Closed. Go eat something.", sunday: "Closed today.", off: "The exchange isn't open yet." },
+};
+/** Mendy's opinions (seeded by the day: often wrong, and he says so). {s} = the company's short name. */
+export const OPINION = {
+    up: ["{s}? I like {s}. I have a feeling. I also had a feeling about my cholent and look what happened.", "{s} is going up. Probably. My brother-in-law says so, and he's wrong a lot, so — hm.", "{s}. Strong company. Strong coffee in the lobby too, which is not how you pick a stock, but here we are."],
+    down: ["{s}, I'm nervous. Something about the logo. I'm nervous about everything, honestly.", "{s} looks tired. I look tired too. Doesn't mean anything.", "I wouldn't touch {s} today. I wouldn't touch most things today. It's a Tuesday kind of feeling."],
+};
+/** What a no sounds like (buy / sell's `why`). */
+export const WHY = {
+    off: "The exchange isn't open yet.", closed: "Market's closed. I can take the order when the bell rings — tomorrow.", account: "You need an account first. Two minutes. One form. I have a pen.",
+    adult: "Real coins, real trades — not for everyone. A practice account is the same market with paper shares.", coins: "That's more than you have. I checked. Gently.",
+    shares: "You don't have that many to sell. I wish you did.", limit: "That's past what I'll put in one place for you. Spread it out — it's the one real thing I know.",
+    day: "That's enough for one day. Even I stop. Sometimes.", ticker: "Never heard of it.", dina: "",
 };
