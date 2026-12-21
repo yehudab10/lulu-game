@@ -83,12 +83,14 @@ function build(rt) {
     for (let i = 0; i < cellX.length; i++) if (i > 0) { box(wall, cellX[i] - 0.08, cellX[i] + 0.08, 0, CW, Z0, CZ); col("cd" + i, cellX[i] - 0.12, cellX[i] + 0.12, Z0, CZ); }
     for (let i = 0; i < 3; i++) {
         const a = cellX[i], b = cellX[i + 1], dx = a + (b - a) / 2;
-        box(wall, a, dx - 0.6, 0, CW, CZ - 0.08, CZ + 0.08); box(wall, dx + 0.6, b, 0, CW, CZ - 0.08, CZ + 0.08); box(wall, dx - 0.6, dx + 0.6, 2.15, CW, CZ - 0.08, CZ + 0.08);
+        // (her cell's front is a LOW wall — a camp, not a cage, and the camera in the corridor sees her bed, desk + window over it)
+        const fh = i === 0 ? 1.1 : CW;
+        box(wall, a, dx - 0.6, 0, fh, CZ - 0.08, CZ + 0.08); box(wall, dx + 0.6, b, 0, fh, CZ - 0.08, CZ + 0.08); if (i > 0) box(wall, dx - 0.6, dx + 0.6, 2.15, CW, CZ - 0.08, CZ + 0.08);
         col("cf" + i + "a", a, dx - 0.6, CZ - 0.12, CZ + 0.12); col("cf" + i + "b", dx + 0.6, b, CZ - 0.12, CZ + 0.12);
         if (i > 0) { box("#78909c", dx - 0.58, dx + 0.58, 0, 2.12, CZ + 0.06, CZ + 0.12); col("door" + i, dx - 0.6, dx + 0.6, CZ, CZ + 0.2);   // shut doors (the neighbours')
             sign(`B-${i + 1}`, 0.5, 0.26, dx, 1.75, CZ + 0.14, 0, "#eceff1", "#37474f"); box("#263238", dx - 0.12, dx + 0.12, 1.25, 1.5, CZ + 0.12, CZ + 0.14); }
-        else { const leaf = box("#78909c", dx + 0.55, dx + 0.6, 0, 2.12, CZ + 0.1, CZ + 1.25); leaf.castShadow = false;            // hers: the door stands open
-            sign("B-1 · BRUCK", 0.9, 0.26, dx, 2.35, CZ + 0.1, 0, "#eceff1", "#37474f"); }
+        else { box("#78909c", dx - 0.66, dx - 0.58, 0, 2.2, CZ - 0.1, CZ + 0.1); box("#78909c", dx + 0.58, dx + 0.66, 0, 2.2, CZ - 0.1, CZ + 0.1);   // hers: an open doorway, two posts
+            sign("B-1 · BRUCK", 0.9, 0.26, dx - 1.35, 0.8, CZ + 0.1, 0, "#eceff1", "#37474f"); }
     }
     // HER CELL — "a nicer cell": a real bed, a desk with a lamp, a window on the pines, a rug, a shelf
     into = furn;
@@ -252,6 +254,18 @@ function build(rt) {
     rt.every(14, 26, rt => { if (!rt.busy) rt.bubble(pick(["*a whistle somewhere*", "\"…yard closes in ten!\"", "*the press goes THUMP*", "\"Bruck — mail's at count.\""]), rt.headOf("pinsky"), 2.6); });
 }
 
+/** Camp khakis for the sentence: her Top + Bottom tinted (her own outfit is untouched in the save — the room's Lulu is
+ *  thrown away at release and she walks out in her own clothes). */
+function khaki(rt) {
+    const o = rt.lulu && rt.lulu.obj; if (!o) return;
+    o.traverse(m => {
+        if (!m.isMesh || m.userData.outfit) return;
+        const base = m.userData.clBase || m.material, n = base && base.name;
+        if (n !== "Top" && n !== "Bottom") return;
+        const k = m.material.clone(); k.color.set(n === "Top" ? KHAKI.Top : KHAKI.Bottom); rt.own(k); m.material = k;
+    });
+    note("khaki", {});
+}
 const slotIs = id => { const t = T(); return !!(t && R.slotOf(t).id === id); };
 async function count(rt) {
     const P = rt.byId.pinsky;
@@ -317,6 +331,7 @@ export const CAMP = defineInterior({
     tick(rt) {
         const t = T();
         if (!rt.ready || !t) return;
+        if (!rt.khaki) { rt.khaki = true; khaki(rt); if (ctx.cam && ctx.cam.free && rt.orbitOn && rt.orbitOn()) ctx.cam.free.pitch = Math.min(ctx.cam.free.pitch || 0.4, 0.42); }
         if (!t.searched && !rt.busy && !ctx.dialogOpen) { search(rt); return; }
         chipShow(true);
         // the yard lap: touch the far fence, then the start post again
