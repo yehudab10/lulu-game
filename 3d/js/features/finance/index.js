@@ -14,9 +14,11 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, HOST, L, L2, LICENCE, BADGE, CLIENTS, NAMES } from "./data.js";
+import { SWITCH, ID, STANDIN, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, CLIENTS, NAMES } from "./data.js";
 import * as R from "./rules.js";
-import BROKER, { TRADER, ANALYST } from "./roles.js";
+import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
+import { RG, runCase } from "./regulator.js";
+import { FD as FUNDD, bindFund, nav as fundNav } from "./fund.js";
 import "./trader.js";
 import { report, bindSave, covered, AN } from "./analyst.js";
 import { TR } from "./trader.js";
@@ -33,13 +35,15 @@ if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\bfinance\b/.test(Q);
 CSWITCH.broker = !!(SWITCH.on && SWITCH.broker);
 CSWITCH.trader = !!(SWITCH.on && SWITCH.trader);
 CSWITCH.analyst = !!(SWITCH.on && SWITCH.analyst);
+CSWITCH.fund = !!(SWITCH.on && SWITCH.fund);
+CSWITCH.regulator = !!(SWITCH.on && SWITCH.regulator);
 
 export const F = { force: {}, log: [], clock: null };
 const now = () => (F.clock != null ? F.clock : Date.now());
 const log = (ev, d = {}) => { F.log.push(Object.assign({ ev, at: now() }, d)); if (F.log.length > 80) F.log.shift(); };
 const SAVE = store(ID, R.blank());
 Object.assign(SAVE, R.clean(SAVE));
-bindSave(SAVE);
+bindSave(SAVE); bindFund(SAVE);
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 /** On for her right now. */
@@ -65,7 +69,7 @@ export function deskRoom() {
 }
 
 on("interior:enter", e => {
-    if (!e || !live() || !(SWITCH.broker || SWITCH.trader || SWITCH.analyst)) return;
+    if (!e || !live() || !(SWITCH.broker || SWITCH.trader || SWITCH.analyst || SWITCH.fund || SWITCH.regulator)) return;
     const rt = current();
     if (!rt || !rt.hot || e.id !== deskRoom()) return;
     if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
@@ -90,6 +94,8 @@ const JOBS = [
     { r: BROKER, sw: "broker", join: (rt, who, o) => licence(rt, who, o) },
     { r: TRADER, sw: "trader", join: (rt, who, o) => badge(rt, who, o) },
     { r: ANALYST, sw: "analyst", join: (rt, who, o) => audition(rt, who, o) },
+    { r: FUNDR, sw: "fund", join: (rt, who, o) => fundJoin(rt, who, o) },
+    { r: REG, sw: "regulator", join: (rt, who, o) => regExam(rt, who, o) },
 ];
 /** THE DESK (golden rule 13): it asks. */
 async function desk(rt) {
@@ -170,6 +176,35 @@ async function audition(rt, who, o) {
     if (q !== "well") { if (q) await rt.say(who, L2.analystNot, o); return false; }
     return hired(rt, who, o, "analyst", "exam", L2.analystHired);
 }
+/** 🏦 THE FUND: Mr. Kessler takes someone who has done the work (rank ≥ FUND_IN.rank at the broker's desk, the floor or
+ *  research — "rising by deeds") — or she buys a seat at the table (a price, a sink). */
+async function fundJoin(rt, who, o) {
+    const j = rCanJoin("fund");
+    if (j) { await rt.say(who, j, o); return true; }
+    const s = CS(), done = ["broker", "trader", "analyst"].some(id => s.roles[id] && s.roles[id].rank >= FUND_IN.rank);
+    if (done) return hired(rt, who, o, "fund", "deeds", L3.fundHired);
+    const i = F.force.seat != null ? 0 : await rt.choose(who, L3.fundNeed(FUND_IN.rank, FUND_IN.seat), [L3.fundSeat(FUND_IN.seat), "Not now"], o);
+    if (i !== 0) return true;
+    if (!rt.pay(FUND_IN.seat)) { await rt.say(who, L3.fundBroke(FUND_IN.seat), o); return true; }
+    return hired(rt, who, o, "fund", "buy", L3.fundHired);
+}
+/** 🔎 THE OFFICE'S EXAM — one played case (find the funny line, then the knock). A fee (a sink), one sitting a real day. */
+async function regExam(rt, who, o) {
+    const fee = REG_EXAM.fee, dk = R.dayKeyOf(now()), G = AGENCY.boss, og = Object.assign({}, o, { emoji: "🕵️", color: "#B71C1C", person: null });
+    const i = F.force.reg != null ? 0 : await rt.choose(G, L4.regNeed(fee), [L4.regExamRow(fee), "Not now"], og);
+    if (i !== 0) return true;
+    if (SAVE.tries.reg === dk && !F.force.again) { await rt.say(G, L4.regTomorrow, og); return true; }
+    const j = rCanJoin("regulator");
+    if (j) { await rt.say(G, j, og); return true; }
+    if (!rt.pay(fee)) { await rt.say(G, L4.regBroke(fee), og); return true; }
+    SAVE.tries.reg = dk; saveSoon();
+    RG.force.pick = F.force.reg || RG.force.pick;
+    let q = null;
+    try { q = await runCase(rt, (R.h01(`reg:${dk}`) * 1e9) >>> 0, rt.data.finS || spots(rt.def.id), og); } finally { if (F.force.reg) RG.force.pick = null; }
+    log("regExam", { q });
+    if (q !== "well") { if (q) await rt.say(G, L4.regFail, og); return false; }
+    return hired(rt, G, og, "regulator", "exam", L4.regPass);
+}
 async function hired(rt, who, o, id, how, line) {
     const rec = hire(id, how);
     if (!rec) { await rt.say(who, "The firm's computer says no. It says that a lot. Tomorrow?", o); return true; }
@@ -210,6 +245,6 @@ ctx.finance = {
     spots, deskRoom,
     /** her finance jobs: { role: rank } */
     jobs() { const out = {}; const s = CS(); for (const id of ["broker", "trader", "analyst", "fund", "regulator"]) if (s.roles[id]) out[id] = s.roles[id].rank; return out; },
-    debug: { F, SAVE, BK, TR, AN, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { F, SAVE, BK, TR, AN, RG, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

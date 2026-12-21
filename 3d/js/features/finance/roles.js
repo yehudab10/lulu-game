@@ -8,7 +8,7 @@ import { ROLES } from "../careers/roles/index.js";
 import { SWITCH as CSWITCH } from "../careers/data.js";
 import { PIECES } from "../clothes/data.js";
 import { ACC_SHAPES } from "../clothes/wear.js";
-import { SWITCH, PAY, CLIENTS, RANKS_BROKER, RANKS_TRADER, RANKS_ANALYST, ORDERS, VISIT, NAMES, L, L2 } from "./data.js";
+import { SWITCH, PAY, CLIENTS, RANKS_BROKER, RANKS_TRADER, RANKS_ANALYST, RANKS_FUND, RANKS_REG, ORDERS, VISIT, NAMES, FUND_NAME, AGENCY, L, L2, L3, L4 } from "./data.js";
 
 // the drawn piece (golden rule 12): a green lanyard, the firm's badge, a rolled-up ticker tape in her left hand
 ACC_SHAPES.set("career_fin", (p, K) => {
@@ -32,6 +32,7 @@ const uniform = (pre, color) => [
 export const BROKER = {
     id: "broker", name: "Broker", icon: "📈", color: "#1B5E20",
     home: { spot: "bank", room: "bank", hot: "_none", place: "desk", who: "Mr. Feivish", name: NAMES.firm },
+    quietIn: true,      // (the shift opens on a drawn sheet with a person: no clock-in toast on top of it)
     region: ["us"], adult: false, public: false, indoor: true,
     ways: ["exam"],
     need: {},
@@ -67,6 +68,7 @@ export const BROKER = {
 export const TRADER = {
     id: "trader", name: "Floor trader", icon: "📣", color: "#0D47A1",
     home: { spot: "bank", room: "bank", hot: "_none", place: "floor", who: "Hershel", name: NAMES.firm },
+    quietIn: true,      // (the shift opens on a drawn sheet with a person: no clock-in toast on top of it)
     region: ["us"], adult: false, public: false, indoor: true,
     ways: ["buy"], need: {},
     ranks: RANKS_TRADER.map(name => ({ name, title: "" })),
@@ -96,6 +98,7 @@ export const TRADER = {
 export const ANALYST = {
     id: "analyst", name: "Analyst", icon: "🔍", color: "#4527A0",
     home: { spot: "bank", room: "bank", hot: "_none", place: "desk", who: "Dr. Margolis", name: NAMES.firm },
+    quietIn: true,      // (the shift opens on a drawn sheet with a person: no clock-in toast on top of it)
     region: ["us"], adult: false, public: false, indoor: true,
     ways: ["exam"], need: {},
     ranks: RANKS_ANALYST.map(name => ({ name, title: "" })),
@@ -122,6 +125,73 @@ export const ANALYST = {
     },
     calls: Object.keys(VISIT).map(co => ({ id: co, emoji: "🔍", name: co, min: 1, kind: "report", who: VISIT[co].who, ask: "" })),
 };
+export const FUNDR = {
+    id: "fund", name: "Hedge fund", icon: "🏦", color: "#3E2723",
+    home: { spot: "bank", room: "bank", hot: "_none", place: "fund", who: FUND_NAME.boss, name: FUND_NAME.fund },
+    quietIn: true,      // (the shift opens on a drawn sheet with a person: no clock-in toast on top of it)
+    region: ["us"], adult: false, public: false, indoor: true,
+    ways: ["deeds", "buy"], need: {},
+    ranks: RANKS_FUND.map(name => ({ name, title: "" })),
+    shift: { mins: [6, 9], calls: [3, 3] },
+    pay: [[60, 80], [80, 110], [105, 140], [135, 180], [170, 230]], unit: "meetings",
+    uniform: uniform("fin_fund", "#3E2723"),
+    strikes: { convicted: 2 },
+    players: { look: false, light: [], heavy: [] },
+    L: {
+        row: L3.fundRow, rowHeld: L3.fundHeld, hired: L3.fundHired,
+        clockIn: "Vest on. Coffee on. Mr. Kessler is already asking about alpha. He asks about alpha the way other people say good morning.",
+        clockOut: "Markets closed. The fund sleeps. The investors don't. They call.",
+        promoted: r => ({
+            2: "Associate! You get a vest. Everyone at a fund gets a vest. Nobody knows why.",
+            3: "Portfolio manager. The money is yours to move. It's not yours. But you move it.",
+            4: "Partner. You get a say. Mr. Kessler gets the last say. It's a long say.",
+            5: "Founder. Your own fund: Lulu Kapital. Mr. Kessler retires to Boca. He calls daily. About alpha.",
+        })[r] || "",
+        fired: "The vest, please. Funds are a small world. Small and very well-dressed.",
+        welcome: (t, rk) => `${rk}. Mr. Kessler wants a word. The word is 'alpha'.`,
+        quitAsk: "Leaving the fund? The investors will ask. I'll say 'personal reasons'. Everybody says 'personal reasons'.", quitYes: "🎒 Yes, I quit", quitSaid: "Vest in the box. The coffee machine will miss you. It's the only one who will.",
+        early: "Done for today? The money doesn't sleep. But you can.",
+        next: ["Next!", "And the next thing.", "Next on the agenda."],
+    },
+    calls: [
+        { id: "f_meet", emoji: "📊", name: "The morning meeting", min: 1, kind: "meeting", who: FUND_NAME.boss, ask: "" },
+        { id: "f_investor", emoji: "💼", name: "An investor", min: 1, kind: "investor", who: "an investor", ask: "" },
+        { id: "f_letter", emoji: "✍️", name: "The quarterly letter", min: 2, kind: "letter", who: FUND_NAME.boss, ask: "" },
+    ],
+};
+export const REG = {
+    id: "regulator", name: "Investigator", icon: "🕵️", color: "#B71C1C",
+    home: { spot: "bank", room: "bank", hot: "_none", place: "desk", who: AGENCY.boss, name: AGENCY.name },
+    quietIn: true,      // (the shift opens on a drawn sheet with a person: no clock-in toast on top of it)
+    region: ["us"], adult: false, public: true, indoor: true,
+    ways: ["exam"], need: {},
+    ranks: RANKS_REG.map(name => ({ name, title: "" })),
+    shift: { mins: [6, 9], calls: [2, 3] },
+    pay: [[55, 75], [75, 100], [95, 130], [125, 165], [160, 215]], unit: "cases",
+    uniform: uniform("fin_reg", "#B71C1C"),
+    strikes: { convicted: 3 },
+    players: { look: false, light: [], heavy: [] },
+    L: {
+        row: L4.regRow, rowHeld: L4.regHeld, hired: L4.regPass,
+        clockIn: "Badge on. Magnifying glass on. It's decorative. Gittel has the case files.",
+        clockOut: "Files closed. The funny business takes the night off. So do you.",
+        promoted: r => ({
+            2: "Investigator! You get a real badge. It has your name on it. Spelled right, even.",
+            3: "Senior investigator. The big tapes come to you. Bring snacks. Tapes are long.",
+            4: "Chief of enforcement. You sign the subpoenas. Sign them neatly. People frame them.",
+            5: "Commissioner. The whole Office is yours. Gittel still has the red pen. Nobody takes Gittel's red pen.",
+        })[r] || "",
+        fired: "Badge on the desk. The magnifying glass too. Yes, it's decorative. It's still ours.",
+        welcome: (t, rk) => `${rk}. Gittel's got a stack of tapes. One of them smells funny.`,
+        quitAsk: "Leaving the Office? The funny business will celebrate. Quietly.", quitYes: "🎒 Yes, I quit", quitSaid: "Badge in the drawer. The Office never forgets. It just files.",
+        early: "Done? Fine. The tapes will wait. Tapes are patient. Crooks less so.",
+        next: ["Next file!", "Another tape.", "Next case."],
+    },
+    calls: [
+        { id: "r_case", emoji: "🔎", name: "A case", min: 1, kind: "case", who: AGENCY.boss, ask: "" },
+        { id: "r_case2", emoji: "🔎", name: "Another case", min: 1, kind: "case", who: AGENCY.boss, ask: "" },
+    ],
+};
 
 // ── register with the careers engine (its stage = this feature's own switch, mirrored into careers' SWITCH) ──
 BROKER.stage = "broker";
@@ -139,5 +209,13 @@ CSWITCH.analyst = !!(SWITCH.on && SWITCH.analyst);
 if (!ROLES.trader) ROLES.trader = TRADER;
 if (!ROLES.analyst) ROLES.analyst = ANALYST;
 addPieces(TRADER); addPieces(ANALYST);
+FUNDR.stage = "fund";
+CSWITCH.fund = !!(SWITCH.on && SWITCH.fund);
+if (!ROLES.fund) ROLES.fund = FUNDR;
+addPieces(FUNDR);
+REG.stage = "regulator";
+CSWITCH.regulator = !!(SWITCH.on && SWITCH.regulator);
+if (!ROLES.regulator) ROLES.regulator = REG;
+addPieces(REG);
 export { uniform };
 export default BROKER;

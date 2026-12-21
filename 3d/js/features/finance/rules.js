@@ -1,5 +1,5 @@
 // features/finance/rules.js — the PURE rules of 💹 finance (Node: scripts/tests3d/financerules.js). No ctx, no three.
-import { CLIENTS, WHAT, SIZE, RATE, TAPE } from "./data.js";
+import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS } from "./data.js";
 
 /** A seeded 0–1 hash of a string (the same on every screen). */
 export function h01(s) {
@@ -43,7 +43,8 @@ export function ticketFor(client, q) {
 export const clientOf = id => CLIENTS.find(c => c.id === id) || null;
 
 /** The save (lulu3dSave.finance), cleaned: a broken key = blank. */
-export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [] }; }
+export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [], fund: blankFund() }; }
+export function blankFund() { return { aum: FUND.aum, nav0: FUND.nav, hi: FUND.nav, w: {}, base: {}, q: "", inv: 0, out: 0 }; }
 export function clean(s) {
     const b = blank();
     if (!s || typeof s !== "object") return b;
@@ -54,6 +55,11 @@ export function clean(s) {
         .map(t => ({ c: t.c.slice(0, 20), w: String(t.w || "").slice(0, 10), s: String(t.s || "").slice(0, 10), q: QN.includes(t.q) ? t.q : "bad", at: Number(t.at) || 0 }));
     if (Array.isArray(s.calls)) out.calls = s.calls.filter(c => c && typeof c === "object" && typeof c.co === "string" && typeof c.t === "string").slice(-12)
         .map(c => ({ co: c.co.slice(0, 20), t: c.t.slice(0, 8), r: ["buy", "hold", "sell"].includes(c.r) ? c.r : "hold", p: Number(c.p) || 0, d: Number(c.d) | 0, at: Number(c.at) || 0, done: !!c.done, right: !!c.right }));
+    if (s.fund && typeof s.fund === "object") {
+        const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0 };
+        for (const k of Object.keys(f.w || {}).slice(0, 12)) if (Number.isFinite(f.w[k]) && Number.isFinite((f.base || {})[k]) && f.base[k] > 0) { out.fund.w[k.slice(0, 8)] = Math.max(0, Math.min(1, f.w[k])); out.fund.base[k.slice(0, 8)] = f.base[k]; }
+    }
     return out;
 }
 
@@ -98,3 +104,56 @@ export function judge(r, p0, p1) {
     const ch = p1 / p0 - 1;
     return r === "buy" ? ch >= RATE.move : r === "sell" ? ch <= -RATE.move : Math.abs(ch) <= RATE.hold;
 }
+
+// ── THE FUND: its NAV follows the real tape of what it holds (weights × price / the price when she set them) ──
+export function navOf(f, quote) {
+    const ks = Object.keys(f.w || {});
+    if (!ks.length) return Math.round(f.nav0 * 100) / 100;
+    let sum = 0, wt = 0;
+    for (const k of ks) { const p = quote(k), b = f.base[k]; if (!(p > 0) || !(b > 0)) continue; sum += f.w[k] * p / b; wt += f.w[k]; }
+    return Math.round(f.nav0 * (wt > 0 ? sum / wt : 1) * 100) / 100;
+}
+/** Set new weights: the NAV so far becomes the new base (nothing is lost or made by re-weighting). */
+export function setWeights(f, w, quote) {
+    f.nav0 = navOf(f, quote); f.w = {}; f.base = {};
+    for (const [k, v] of Object.entries(w)) { const p = quote(k); if (p > 0 && v > 0) { f.w[k] = v; f.base[k] = p; } }
+    f.hi = Math.max(f.hi || f.nav0, f.nav0);
+    return f;
+}
+/** Is an investor asking for their money back (the NAV well under its high mark)? */
+export const wantsOut = (f, nav) => nav < (f.hi || nav) * FUND.redeem;
+/** The quarter's key (one letter a quarter): `quarter` real days from the epoch. */
+export const quarterOf = ms => `q${Math.floor(dayIndex(ms) / FUND.quarter)}`;
+
+// ── THE REGULATOR: a case = an NPC's pattern hidden in a tape of four lines (seeded by the call) ──
+const PAT_KEYS = ["insider", "pump", "churn", "front", "clean"];
+const NAMES_ON_TAPE = ["M. Levy", "R. Adler", "S. Mandel", "D. Klein", "B. Weiss", "T. Gross", "E. Feld"];
+/** → { pattern, t, short, suspect, rows: [{ who, time, side, n, price, note }], k (the funny line's index, -1 for clean) } */
+export function buildCase(seed, list) {
+    const R = rng(seed >>> 0), L = list && list.length ? list : [{ t: "ASFALT", short: "Feldstein Paving", price: 17 }];
+    const x = L[Math.floor(R() * L.length)], pattern = PAT_KEYS[Math.floor(R() * PAT_KEYS.length)];
+    const sus = SUSPECTS[Math.floor(R() * SUSPECTS.length)];
+    const times = ["9:41", "10:05", "11:12", "13:30", "14:48", "15:55"];
+    const rows = [];
+    for (let i = 0; i < 4; i++) {
+        const who = NAMES_ON_TAPE[Math.floor(R() * NAMES_ON_TAPE.length)];
+        rows.push({ who, time: times[Math.floor(R() * times.length)], side: R() < 0.5 ? "BUY" : "SELL", n: 10 * (1 + Math.floor(R() * 20)), price: Math.round(x.price * (0.99 + R() * 0.02) * 100) / 100, note: "" });
+    }
+    let k = -1;
+    if (pattern !== "clean") {
+        k = Math.floor(R() * 4);
+        const r = rows[k];
+        r.who = sus.name.split(",")[0].replace(/'.*?'\s*/, "");
+        if (pattern === "insider") { r.side = "BUY"; r.n = 2000; r.time = "the day before"; r.note = "big"; }
+        if (pattern === "pump") { r.side = "SELL"; r.n = 1500; r.time = "9:40"; r.note = "after the post"; }
+        if (pattern === "churn") { r.side = "BUY/SELL ×9"; r.n = 50; r.time = "all week"; r.note = "one client"; }
+        if (pattern === "front") { r.side = "BUY"; r.n = 800; r.time = "11:12"; r.note = "3 min before"; }
+    }
+    return { pattern, t: x.t, short: x.short || x.t, suspect: sus.id, rows, k };
+}
+/** Her pick on the tape (a line's index, or -1 = "nothing here") → q. */
+export function findQ(c, pick) { if (c.k < 0) return pick < 0 ? "well" : "bad"; return pick === c.k ? "well" : pick < 0 ? "bad" : "bad"; }
+/** The knock (0 subpoena · 1 warning · 2 wrong door): a real case → 0 well / 1 okay / 2 bad; a clean one → 0 well (just checking) / 1 bad / 2 okay. */
+export function knockQ(c, i) { if (c.k < 0) return ["well", "bad", "okay"][i] || "bad"; return ["well", "okay", "bad"][i] || "bad"; }
+/** The worse of two. */
+export function worse(a, b) { const o = { bad: 0, okay: 1, well: 2 }; return (o[a] | 0) <= (o[b] | 0) ? a : b; }
