@@ -356,3 +356,20 @@ the bell's "later" in `kRang`, a partial sale / held gain said in 📱 (`index.j
 
 **Not done / for the third attack:** the deploy (the coordinator). Free plan: per sale ≤ 1 extra read (the lot) + a write only
 when a 28-day stretch closes; per request ≤ a handful of lots; no scans beyond one listing's holders for a case's letter numbers.
+
+### 14b. After the third attack (86517df: no blocker) — the coordinator's four, done
+
+1. **Every real holder ends whole after a case** (`R4-1`): restitution no longer skips accounts on the swing list; a swing
+   trader loses only her GAIN (held three days, clawed), never her principal. Partial sellers end ≥ what they paid in total.
+2. **A holder can always exit** (`R4-2`): a sell fills ALL its shares; the principal (min(sell value, her cost)) is paid at once
+   from bucket h; only the gain above cost waits (`cg`, reply `thin: 1, owed`) — and waiting holders' gains (`K.gq`) rank AHEAD
+   of the owner's money: `pay(…, "o")` (the bell, the escrow weeks, her stake, her dividend share, a private refund) only uses
+   room beyond the queue. `kNo.thin`: "you got your money back now; the rest comes when there are buyers".
+3. **Privacy** (`R4-3`): `releaseAll` replaces every copy of the id — `stock_list.reports`, swing / swungP ids inside `s`,
+   `stock_case.s`, customer rows — with one random 16-char tag (counts still work). (One `LIKE` pass over listings per deletion.)
+4. **Rings through the real shops.mjs** (`R4-4`): 2-, 5- and 8-buyer rings (stock at depot cost, top of the band, the 10 tip at
+   her counter, ~200 days, the friend takes the float, both sell along) — net always < 0 with goods worthless, and ≤ 0 even
+   counting every coin of room left; break-even 7.7–9.0 coins a good (more than the goods cost). The closed-form table over
+   EVERY good × price × tip: worst is the balloon at 10 + a 10 tip — a bought one must be worth 4 of its 6 coins (67 %) before
+   a ring gains. No route turns a bought shop good back into coins (props; restock only at the depot at cost) — if one ever
+   does at ≥ that share, move `shops.mjs` bandMax or `IPO.ledger.alpha`.
