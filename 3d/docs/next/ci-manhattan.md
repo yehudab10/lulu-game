@@ -259,7 +259,7 @@ from the centre line); on Broadway / Broke St / Dead Battery Pl our walkers keep
 Told ci/wallst: its knish cart's lunch line runs ACROSS the pavement (1.6 + k·0.8 m from the cart) — along the kerb
 would leave the walk free.
 
-**Next:** the coordinator's "on" → flip `data.js › SWITCH.on`, the ONE note "Manhattan + Gelt Street" (with ci/wallst's
+**SWITCHED ON** (~10:00 UTC, the coordinator's conditional "on": ci/wallst's landing 3 3416e59 on main + its sentence) — the note `manhattan-gelt-street`. Was: the coordinator's "on" → flip `data.js › SWITCH.on`, the ONE note "Manhattan + Gelt Street" (with ci/wallst's
 sentence, received 09:20: "Pay the toll, take the Dead Battery Tunnel and walk Gelt Street: ring-the-bell trading, a knish from a cart, and a goat statue that just eats your portfolio."; held text below), core + platform + the six manhattan tests + the friends' highway tests, land.
 
 ## Hand-over (ci/tunnel, 2026-12-21 ~07:10 UTC — context budget reached)

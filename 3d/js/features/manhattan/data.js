@@ -2,13 +2,13 @@
 // (ci/tunnel, roadmap 74 A; the plan: 3d/docs/next/ci-manhattan.md). Parody names only — no real company, exchange, index,
 // logo, sign or person.
 //
-// THE SWITCH: OFF again (2026-12-21, the coordinator: the tube / plaza / Gelt St pictures must pass first). `?manhattan=1` forces it. `?manhattan=1` turns it on for a page,
+// THE SWITCH: ON (2026-12-21, the coordinator's "on" after the plaza + Gelt St look pass). `?manhattan=0` turns it off for a page. `?manhattan=1` turns it on for a page,
 // `?manhattan=0` off; a test page (?test) follows `&enable=…manhattan…`. The contract (ctx.manhattan.plots() / kerbs() …)
 // answers while it's OFF, so ci/wallst, ci/stocks and ci/finance can build against it.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]manhattan=([^&]*)/) || [])[1];
 /** `on`: the web. `app`: the iPhone-app brake (false = Manhattan doesn't exist inside the iPhone app). */
-export const SWITCH = { on: false, app: true };
+export const SWITCH = { on: true, app: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bmanhattan\b/.test(Q);
