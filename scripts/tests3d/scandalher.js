@@ -59,7 +59,7 @@ module.exports = {
       t.check("🎙️ once: saying it again changes nothing", /up to the town/.test(await g(`${SC}.way(${JSON.stringify(id)}, "sorry")`)));
       const c0 = await coins();
       const am = await g(`${SC}.way(${JSON.stringify(id)}, "amends")`);
-      t.check(`🎁 make it right: ${c0 - (await coins())} to the Kugel Fund (a sink)`, c0 - (await coins()) === 120 && /Kugel Fund/.test(am));
+      t.check(`🎁 make it right: ${c0 - (await coins())} to the Kugel Fund (a sink)`, c0 - (await coins()) === 300 && /Kugel Fund/.test(am));
       const amend = await g(`${R}.heat(${s}, ${SD}.S.played + 2)`);
       t.check(`🎁 …it cools more (${sorry.toFixed(2)} → ${amend.toFixed(2)}); react generous`, amend < sorry && await g(`ctx.react.debug.S.deeds.some(d => d.k === "scandal:amends")`));
       await g(`(${SD}.S.played += 6, true)`);

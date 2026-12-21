@@ -322,7 +322,7 @@ function acctReg() {
     return m.createAccounts(q, { clock: () => Date.now() + homesClock.offset,
       config: fast ? { writeGapMs: 30, checkGapMs: 0 } : {},
       homeSech: (pid) => { const r = homesStore && homesStore.byOwner(pid)[0]; return r ? r.sech : null; },
-      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); },
+      onDelete: (pid) => { if (wearNow) wearNow.releaseAll(pid); if (shopsNow) shopsNow.releaseAll(pid); if (petNamesNow) petNamesNow.releaseAll(pid); if (civicNow) civicNow.releaseAll(pid); if (farmPensNow) farmPensNow.releaseAll(pid); if (stocksNow) stocksNow.releaseAll(pid); if (notesNow) notesNow.releaseAll(pid); },
       onReport: (dst, src, now) => { if (petNamesNow) petNamesNow.reported(dst, src, now); } });
   });
   return acctP;
@@ -401,6 +401,41 @@ function handleShops(req, res, pathname) {
   req.on("data", (c) => { raw += c; if (raw.length > 8 * 1024) req.destroy(); });
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
+// --- 🕊️ a note in the Wall (notes.mjs — the SAME code the worker runs, on node:sqlite; ci/kotel) ----------------------
+// Dev / test only: NOTES_KEY=<a throwaway key> stands in for the Worker secret (unset = the reading page is a 404, as in
+// production); NOTES=1 turns WORLD.notes on here (it ships 0); NOTES_CFG='{"gapMs":0}' changes the knobs.
+let notesP = null, notesNow = null;
+function notesReg() {
+  if (!notesP) notesP = acctReg().then((A) => Promise.all([import("./notes.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    if (process.env.NOTES === "1") w.WORLD.notes = 1;
+    notesNow = m.createNotes(q, { sechOf: (pid) => A.sechOf(pid), on: () => !!w.WORLD.notes, key: () => process.env.NOTES_KEY || "",
+      config: (() => { try { return JSON.parse(process.env.NOTES_CFG || "{}"); } catch (e) { return {}; } })() });
+    return notesNow;
+  }));
+  return notesP;
+}
+function handleNotes(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body, form) => {
+    notesReg().then((N) => (N ? N.handle(pathname, req.method, body || {}, boardClientIp(req), qs, { "x-notes-key": req.headers["x-notes-key"] || "" }, form) : { status: 404, body: { error: "no notes here" } }))
+      .then((r) => {
+        if (r.html) { res.writeHead(r.status, N_HTML); res.end(r.html); return; }
+        if (pathname === "/notes/read") { res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(r.body)); return; }
+        sendBoard(res, r.status, r.body);
+      }).catch((e) => sendBoard(res, 500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}, null); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 4 * 1024) req.destroy(); });
+  req.on("end", () => {
+    if (/application\/x-www-form-urlencoded/.test(req.headers["content-type"] || "")) { run({}, Object.fromEntries(new URLSearchParams(raw))); return; }
+    let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : {}, null);
+  });
+}
+const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
 // --- 🏷️ names on buildings (plaques.mjs — the SAME code the worker runs, on node:sqlite; ci/power-server) --------------
 // Dev / test only: POST /plaques/_clock {offset} moves the same clock (the hold running out); PLAQUES_OFF=1 starts with the
 // kill switch off; PLAQUES_CFG='{"textGapMs":0}' changes the knobs. The production worker has none of these.
@@ -442,6 +477,7 @@ function civicReg() {
       residentOf: (pid, town) => !!(homesStore && homesStore.byOwner(pid).some((r) => r.town === town && !r.seized)),
       holy: process.env.CIVIC_HOLY === "0" ? () => false : undefined,
       on: () => (process.env.CIVIC != null ? process.env.CIVIC === "1" : !!w.WORLD.civic),
+      plawOn: () => (process.env.PLAW != null ? process.env.PLAW === "1" : !!w.WORLD.plaw),      // (⚖️ Player law: PLAW=1 in a test)
       config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, effortGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.CIVIC_CFG || "{}"); } catch (e) { return {}; } })()) });
     return civicNow;
   }));
@@ -566,6 +602,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
+  if (pathname.startsWith("/notes/")) { handleNotes(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }
   if (pathname.startsWith("/pets/")) { handlePetNames(req, res, pathname); return; }
   if (pathname.startsWith("/farm/")) { handleFarmPens(req, res, pathname); return; }
@@ -597,7 +634,7 @@ server.on("upgrade", (req, socket, head) => {
 
 // --- 🌍 one shared world (world.mjs — the SAME code the worker runs): the clock, reliable events, the budget ---------
 let W = null;
-const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0;
+const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.NOTES === "1") m.WORLD.notes = 1; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0;
   if (process.env.WORLD_CLAIMS) m.WORLD.claims = Number(process.env.WORLD_CLAIMS); if (process.env.WORLD_MEMORY) m.WORLD.memory = Number(process.env.WORLD_MEMORY);   // (tests)
   if (process.env.WORLD_CLAIM_GRACE) m.CLAIM.grace = Number(process.env.WORLD_CLAIM_GRACE); if (process.env.WORLD_SAVES_PER_HOUR) m.MEM.savesPerHour = Number(process.env.WORLD_SAVES_PER_HOUR); if (process.env.WORLD_MEM_PER_MIN) m.MEM.perMin = Number(process.env.WORLD_MEM_PER_MIN);
   return m; });

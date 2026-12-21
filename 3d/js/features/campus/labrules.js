@@ -7,15 +7,17 @@
 // (`riskStep`); a trace costs `clawback` × what he paid + `fine` (levied from what she has, never below 0) + a warrant +
 // the Bureau's attention. The first sale's expected value is a little above zero; from the second on it is below — test
 // `campuslab` runs 2,000 players leaking every week for a year and checks the mean total is not an income.
+/** THE BAR (ci/crimepay): earn's DECENT honest hour, measured by scripts/money-benchmark.mjs (moneybench keeps it within 10 %). */
+export const BAR = { hour: 950 };
 export const LEAK = {
-    base: 240,          // Moti's first offer (an honest evening of capped jobs ≈ 150–250)
+    base: 2400,         // Moti's first offer — a real score ONCE: ~2.5 honest hours (earn's DECENT hour ≈ 950, scripts/money-benchmark.mjs; ci/crimepay)
     decay: 0.85,        // each sale after pays × decay (a gentle slope — golden rule 14 › More never makes less: no halving cliff)…
-    floor: 40,          // …never under this (the blogs always pay SOMETHING for a leak; the risk is what grows)
+    floor: 400,         // …never under this (the blogs always pay SOMETHING for a leak; the risk is what grows)
     risk0: 0.2,         // the chance the first sale is traced back to her
     riskStep: 0.2,      // + this for every sale before
     riskMax: 0.9,
     clawback: 2,        // a trace takes back clawback × the payout …
-    fine: 300,          // … plus this fine
+    fine: 3000,         // … plus this fine (sized to the sale: ci/crimepay — a trace hurts as much as before, relative to the pay)
     caughtRisk: 0.35,   // the chance an engineer in the lab sees her pocket it (then it goes straight back, + a warrant)
     slipRisk: 0.3,      // slipping in behind an engineer: the chance she's asked for her badge at the door
     borrowRisk: 0.3,    // pocketing the badge in the Pith: the chance Shiri sees

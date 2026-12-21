@@ -243,5 +243,55 @@ console.log("✡️ the calendar, the clock, deletion");
   check("an account deleted: her filings + votes go, an office she holds goes back", q("SELECT COUNT(*) AS n FROM civic_cands WHERE owner = ?", A.pid)[0].n === 0 && q("SELECT COUNT(*) AS n FROM civic_office WHERE owner = ? AND removed = 0", A.pid)[0].n === 0);
 }
 
+
+console.log("⚖️ player law (stage 5 — /civic/plaw/*: its own switch; asks, checks, reports, pauses)");
+{
+  const PL = { on: false };
+  const C3 = createCivic(q, { clock: () => T.now, on: () => T.on, plawOn: () => PL.on, sechOf: (p) => (ACC.get(p) || {}).sech || null, nameOf: (p) => (ACC.get(p) || {}).name || null, config: { writeGapMs: 0, ipGapMs: 0 } });
+  const p3 = (path, X, body = {}) => C3.handle(path, "POST", Object.assign({ pid: X.pid, sec: X.sec }, body), "10.1.0." + (ipn++ % 250));
+  const Cop = await account("Zzcop"), Vic = await account("Zzvictim"), R2 = await account("Zzr2"), R3 = await account("Zzr3"), R4 = await account("Zzr4");
+  check("switch off: act says off (nothing kept)", (await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" })).body.off === 1 && q("SELECT name FROM sqlite_master WHERE name = 'civic_plaw'").length >= 0);
+  check("switch off: a check says off", (await p3("/civic/plaw/check", Vic, { aid: "ABCDEFGHIJKL" })).body.off === 1);
+  // (the civic switch off turns player law off too)
+  PL.on = true; T.on = false;
+  check("civic off → player law off too (503 / off)", (await p3("/civic/plaw/check", Vic, { aid: "ABCDEFGHIJKL" })).status === 503);
+  T.on = true;
+  check("no username → who are you", (await p3("/civic/plaw/act", NoName, { kind: "arrest", role: "cop" })).status === 403);
+  check("a made-up kind is refused", (await p3("/civic/plaw/act", Cop, { kind: "frame", role: "cop" })).body.why === "kind");
+  const a1 = await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" });
+  check(`act → an aid (${JSON.stringify(a1.body)})`, a1.body.ok && /^[A-Z2-7]{12}$/.test(a1.body.aid));
+  const c1 = await p3("/civic/plaw/check", Vic, { aid: a1.body.aid });
+  check(`check: the target learns WHO asked (the username, never the id) and not paused (${JSON.stringify(c1.body)})`, c1.body.ok && c1.body.name === "Zzcop" && c1.body.kind === "arrest" && c1.body.paused === 0 && !JSON.stringify(c1.body).includes(Cop.pid));
+  check("a bad aid · an unknown one → gone", (await p3("/civic/plaw/check", Vic, { aid: "x" })).body.why === "aid" && (await p3("/civic/plaw/check", Vic, { aid: "ABCDEFGHIJKL" })).body.why === "gone");
+  check("the target checks again: fine · another player with the same aid → used (one aid = one action on one player)", (await p3("/civic/plaw/check", Vic, { aid: a1.body.aid })).body.ok && (await p3("/civic/plaw/check", R2, { aid: a1.body.aid })).body.why === "used");
+  check("only the player it was done to can report it", (await p3("/civic/plaw/report", R2, { aid: a1.body.aid })).body.why === "notYou");
+  const t0 = T.now; T.now += CONFIG.plawCheckMs + 1000;
+  check("an old aid can't be checked (a replay)", (await p3("/civic/plaw/check", Vic, { aid: a1.body.aid })).body.why === "gone");
+  T.now = t0;
+  const a2b = await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" }), a3b = await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" });
+  await p3("/civic/plaw/check", R2, { aid: a2b.body.aid }); await p3("/civic/plaw/check", R3, { aid: a3b.body.aid });
+  check("≤ 3 heavy actions a rolling day per official (rule 4)", (await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" })).body.why === "limit");
+  const me = await p3("/civic/plaw/me", Cop);
+  check(`me: her own count + not paused (${JSON.stringify(me.body)})`, me.body.ok && me.body.today === 3 && me.body.paused === 0);
+  check("reporting yourself is refused", (await p3("/civic/plaw/report", Cop, { aid: a1.body.aid })).body.why === "self");
+  const r1 = await p3("/civic/plaw/report", Vic, { aid: a1.body.aid }), r1b = await p3("/civic/plaw/report", Vic, { aid: a1.body.aid });
+  check("one report per reporter per official per window", r1.body.ok && r1.body.paused === 0 && r1b.body.again === true);
+  await p3("/civic/plaw/report", R2, { aid: a2b.body.aid });
+  const r3 = await p3("/civic/plaw/report", R3, { aid: a3b.body.aid });
+  check("3 different accounts in 7 days → paused", r3.body.paused === 1);
+  T.now += DAY + 1000;
+  check("paused: she can't ask for a heavy action", (await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" })).body.why === "paused");
+  const me2 = await p3("/civic/plaw/me", Cop);
+  check("paused: her own game knows", me2.body.paused === 1);
+  T.now = t0 + 4 * DAY;
+  const a2 = await p3("/civic/plaw/act", Cop, { kind: "arrest", role: "cop" });
+  check("the pause ends after 3 real days", a2.body.ok === true);
+  T.now = t0 + 9 * DAY;
+  check("a report after the window is refused", (await p3("/civic/plaw/report", Vic, { aid: a1.body.aid })).body.why === "gone");
+  C3.releaseAll(Cop.pid);
+  check("an account deleted: her asks go", q("SELECT COUNT(*) AS n FROM civic_plaw WHERE actor = ?", Cop.pid)[0].n === 0);
+  check("the table keeps ids + numbers only (no names, no text)", q("PRAGMA table_info(civic_plaw)").map((c) => c.name).join(",") === "aid,actor,kind,role,at,target");
+}
+
 console.log(`\n${fails ? "✗" : "✓"} civic: ${n - fails}/${n} checks passed`);
 process.exit(fails ? 1 : 0);

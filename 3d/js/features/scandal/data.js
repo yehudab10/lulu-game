@@ -91,7 +91,7 @@ export const STORY = {
     worldOdds: 0.75,                       // …most of those windows have one
     keep: 24,                              // stories kept in the save
     amend: 0.6,                            // her way back: making it right takes this off the heat (× once)
-    amends: 60,                            // …a sink, × the story's size (the Kugel Fund, the pothole fund — a good cause)
+    amends: 150,                           // …a sink, × the story's size (the Kugel Fund, the pothole fund — a good cause; ≈ 10–30 min of the bar)
     shoppers: 0.35,                        // her shop's orders: the margin × (1 − this × her heat) while she's in the paper
     // her own (power's door, no story given): a generic headline per size
 };

@@ -15,7 +15,7 @@ import { EXTRA as DESK_EXTRA } from "../careers/desks.js";
 
 export const CLERK = {
     name: "The Clerk", leak: 0.45,
-    page: { price: 80, p: 0.3, grow: 0.15, cap: 0.85, charge: "BRIBING A PUBLIC SERVANT (A MISSING PAGE)" },
+    page: { price: 150, p: 0.3, grow: 0.15, cap: 0.85, charge: "BRIBING A PUBLIC SERVANT (A MISSING PAGE)" },
     rows: { talk: "🗞️ \"How's the judge?\"", page: n => `📂 "Could a page go missing?" · ${n}`, other: "Something else", nah: "Not now" },
     loyal: ["\"The judge is fine. The judge is always fine. Next.\"", "\"I stamp. I don't talk. Mostly I stamp.\""],
     spill: w => `The clerk, behind the glass, very low: "You didn't hear it from me — ${w}."`,

@@ -216,9 +216,12 @@ module.exports = {
 
     // 8 ── booked with hot money → seized
     await g(`${RB}.addHot(30)`);
+    const Wb = await coins();
     await g(`(import("./js/core/ctx.js").then(m => m.emit("law:booked", { charges: ["PICKPOCKETING"], bail: 20 })), true)`);
     await t.frames(4);
     t.check("👮 booked → the hot money is evidence (seized)", await g(`ctx.rob.hot`) === 0 && (await ev()).some(e => /^rob:seized:.*"n":30/.test(e)));
+    const claw = Wb - await coins();
+    t.check(`⚖️ …and the court's clawback on top (ci/crimepay): ${claw} back from her wallet (restitution × 30, no big-job fine on a pickpocket)`, claw === Math.min(Wb, 30));
 
     // 9 ── court knows the charges
     const court = await g(`import("./js/features/law/data.js").then(L => ["ROBBERY (CARTOON)", "THEFT FROM A TILL", "IMPERSONATING AN INSPECTOR", "PICKPOCKETING"].every(k => L.CHARGE_DIALOGUE.some(d => d.key === k) && L.CHARGE_COURT.some(d => d.key === k) && L.CHARGE_DEFENSE.some(d => d.key === k)))`);

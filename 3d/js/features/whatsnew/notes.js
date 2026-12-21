@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "fedprison-yard", date: "2026-12-21", kind: "small", emoji: "🧑‍🤝‍🧑", title: "Company in the yard",
         text: "Other players at Shlufy Pines are inside with you: sit on the bench, walk the lap together. Sal has a plan. Sal always has a plan." },
+    { id: "careers-blocks", date: "2026-12-21", kind: "small", emoji: "🕴️", title: "Whose block is it?",
+        text: "Made in the family? Mind a block for the Don, or sit down with the Farfels over one. The shopkeepers pay. The Bureau watches." },
+    { id: "crimepay-big-jobs", date: "2026-12-21", kind: "small", emoji: "💰", title: "The big jobs got bigger",
+        text: "The money truck's sack, count night at the casino and a trail's big find pay a lot more now. Get caught and the court wants it all back." },
+    { id: "kotel-note", date: "2026-12-21", kind: "small", emoji: "🕊️", title: "A note in the Wall",
+        text: "At the Kotel there is a small stand with paper and pencils. Write a few words, fold it, and place it in the Wall." },
     { id: "secretary-clerk-page", date: "2026-12-21", kind: "small", emoji: "📂", title: "The clerk hears things",
         text: "The courthouse clerk knows how the judge's week is going. And for some rugelach, page four of your file might wander off. Might." },
     { id: "scandal-say-sorry", date: "2026-12-21", kind: "small", emoji: "🎙️", title: "In the paper? Say sorry",
