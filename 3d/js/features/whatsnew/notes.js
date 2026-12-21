@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "careers-blocks", date: "2026-12-21", kind: "small", emoji: "🕴️", title: "Whose block is it?",
         text: "Made in the family? Mind a block for the Don, or sit down with the Farfels over one. The shopkeepers pay. The Bureau watches." },
+    { id: "kotel-note", date: "2026-12-21", kind: "small", emoji: "🕊️", title: "A note in the Wall",
+        text: "At the Kotel there is a small stand with paper and pencils. Write a few words, fold it, and place it in the Wall." },
     { id: "secretary-clerk-page", date: "2026-12-21", kind: "small", emoji: "📂", title: "The clerk hears things",
         text: "The courthouse clerk knows how the judge's week is going. And for some rugelach, page four of your file might wander off. Might." },
     { id: "scandal-say-sorry", date: "2026-12-21", kind: "small", emoji: "🎙️", title: "In the paper? Say sorry",

@@ -121,16 +121,20 @@ reward / target; no guns; no real person, no real-world politics; Dina's mode ge
 | 2 | 423c51e | City Hall's secretary (Mrs. Fein / Mrs. Gold) in the way: the mayor's calendar (a slot or the 60 "scheduling fund"), a leaky one's gossip, the desk; ONE menu with careers' advisor desk (`desks.js › EXTRA`); her own secretary when she's a boss (agency, wage, calendar, books, raise, a leak) | `secretary` |
 | 3 | 1ed8556 | Lulu AS the secretary: the boss's file + the visitor with an envelope on every company's front desk (`ctx.corp.addWork`) | `secretarywork` |
 | 4 | 4bc0b4a | her own scandals: react, her shop's orders thin (`playershops/orders.js` asks `shoppers()`), the co-op board reads the paper (`highlife/penthouse.js`), her company if she's CEO; the way back (say sorry on KVETCH, make it right) | `scandalher` |
+| 5 | 622118c | the courthouse clerk as the judge's secretary: gossip on Judge Pfeffer; "could a page go missing?" (80 + rugelach) → law's `court.js › EVENT_HOOKS` at her next solo hearing: the lightest charge drops, or found → BRIBING A PUBLIC SERVANT (federal) + her name in the paper | `secretaryclerk` |
 
 **Lines changed in other features' files (all additive):** `power/index.js` (scandal(story) → the engine; `mayor(kind, { meeting })`;
 under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), `careers/newsboard.js` (`FRONT`), `careers/desks.js`
-(`EXTRA`), `playershops/orders.js` (`pay`: shoppers), `highlife/penthouse.js` (`story`: the board's heat).
+(`EXTRA`), `playershops/orders.js` (`pay`: shoppers), `highlife/penthouse.js` (`story`: the board's heat). The clerk's court event sits at the FRONT of law's `EVENT_HOOKS` (`unshift`: purpose3court reads Heshy's as the last one).
 
 **Left (slice 5 and after) — in order of value:**
-1. **The player mayor's RECALL** (careers plan §6.7): the rules (`careers/vote.js › RECALL`) and the relay (`server/civic.mjs
-   /civic/recall`) exist, nothing in the client; it waits on the coordinator (the relay deploy + careers' builder). A running
-   story about a player mayor (`scandal:open` with `careers:mayor` scandals ≥ 1) is the natural trigger for the 📱 petition row.
-2. **More secretaries at doors:** the judge's clerk (Courtroom 2B — `ctx.civic.courts`), the Don's Aunt Frumie (she already
+1. **The player mayor's RECALL** (careers plan §6.7) — NEXT. The coordinator checked: `/civic/recall` is ALREADY LIVE on the
+   relay (`server/civic.mjs`, `WORLD.civic` 1; it answers 403 without an account) — no deploy needed. Build the client against
+   the route AS IT IS (signers = voters of the election she won; enough → removed, why "recalled"), behind a client kill switch,
+   tested against the local relay (`node server/test-civic.mjs` covers the server; extend only for a gap); never change the
+   server's behaviour — a needed server CHANGE goes to the coordinator first. Trigger: a running story about a player mayor.
+   Careers' `vote.js › RECALL` / `recallPasses` are the rules.
+2. **More secretaries at doors** (the courthouse clerk is DONE, slice 5): the Don's Aunt Frumie (she already
    texts: `careers/family.js`), the CEOs' receptionists when Lulu wants in to the corner office (corporate's `front` hot), the
    Commission's Mr. Gornisht (`ctx.wallst.addDesk`). Each: `AT_DOORS` + the hot's own wrap / EXTRA-style hook.
 3. **The reporter writes it herself:** with careers' reporter role, the 🗞️ notice could offer "write it up" (her byline on the
@@ -139,3 +143,11 @@ under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), 
    (`ipo/net.js › report` is not on ctx); needs the ipo builder.
 5. **Friends see HER story** (golden rule 11 today: her own result): a room note (`ctx.mp.note("sc:<id>")`) with her headline.
 6. Her own secretary screening react's "… wants a word" texts (react's waiting text could ask `ctx.secretary.mine()`).
+
+**Money (retuned 2026-12-21, 04dbf28):** against the measured decent honest hour (951 — `scripts/money-benchmark.mjs`):
+tip 100–250 (never a loss), rival 400–800 (1 in 4), hush 1,000–2,500 once a story (~1 in 3; bust 1.4 × the take), × 0.6 for
+the smaller officials; `scandalrules` proves it. A `moneybench` line for scandal is NOT added yet (the coordinator asked for one).
+`careers:scandal { kind: family | badArrest | bench }` (ci/careers part 4) gives careers' own story its headline.
+
+**Known red not caused here:** `careerslaw` › "a third shift the same day: one plain line, no hearing" fails with or without
+this branch's last slice (ci/limits' "no hard limits" lets a third shift run — the test's expectation is careers' to update).
