@@ -72,6 +72,8 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise" })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    // (ci/careers' families: a visitor from outside — registered before she's inside)
+    await g(`(ctx.fedprison.addVisit({ id: "frumie", name: "Aunt Frumie", emoji: "👵", when: T => T.day >= 1, lines: T => ["The family says hello. The family says hold your head up.", "Day " + T.day + ". You'll be home before the kugel's cold."] }), true)`);
     t.check("ctx.fedprison is on, its claim registered with law", await g(`${F}.on && typeof ctx.law.onSentence === "function"`));
     await g(`(${D}.FORCE.verdict = "jail", ${D}.FORCE.quietCourt = true, ctx.law.arrest(["SECURITIES FRAUD"], { skipCinematic: true }))`);
     await talk(`__lulu3d.ctx.law._dbg.jail() && __lulu3d.ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawCourtBtn")`, "booked: the cell", null, 500);
@@ -109,6 +111,13 @@ module.exports = {
     t.check(`🎥 the cell: the camera looks at her from the side, not down on her head (${pS}° sideways, ${pU}° upright over her head; was ~60°)`, pS < 40 && pU < 40);
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
 
+    // 🪑 a visitor (ctx.fedprison.addVisit): Aunt Frumie at the first visiting table — her lines, no pop-up, no coins
+    const wv0 = await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`);
+    t.check("🪑 the visitor sits at the visiting table (another feature's addVisit)", await g(`!!__interiors.room.byId.visitor && __interiors.room.hots.some(h => h.id === "visit")`));
+    await at("visit", 0); await touchUse();
+    await talk(`${FD}.LOG.some(e => e.ev === "visit") && !document.querySelector("#dialog.open")`, "Aunt Frumie's visit", null, 30); await tapOut();
+    t.check(`…her lines at the table, and nothing paid (${wv0} → ${await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`)})`, (await g(`${FD}.LOG.filter(e => e.ev === "visit").length`)) === 1 && (await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins`)) === wv0);
+    t.check("📣 fedprison:sentence carried the charges (ci/careers' families read it)", await g(`${FD}.LOG.some(e => e.ev === "sentence" && Array.isArray(e.charges) && e.charges.includes("SECURITIES FRAUD"))`));
     const day0 = await g(`${F}.term.day`);
     await doHot("count", 0.6);
     t.check("🧮 the morning count (✋ on touch) moves the calendar", await slot() === "breakfast", await slot());

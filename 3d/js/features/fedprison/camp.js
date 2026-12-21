@@ -11,6 +11,7 @@
 // No Spot_door: there is no walking out. The room is LOCKED (def.locked, interiors/engine.js) until she's released.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
 import { models } from "../../models.js";
 import { defineInterior } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone, sfx } from "../interiors/fx.js";
@@ -18,7 +19,7 @@ import { bakeBoxes } from "../interiors/dress.js";
 import { NAME, INMATES, KHAKI, CO, LINES } from "./data.js";
 import * as R from "./rules.js";
 import { khakisOn } from "./wear.js";
-import { T, S, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note, bond } from "./state.js";
+import { T, S, visitorNow, holyNow, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note, bond } from "./state.js";
 
 const W = 26, D = 18, WALL = 3.0;
 const X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
@@ -252,13 +253,19 @@ function build(rt) {
     rt.hot({ id: "window", x: -10.6, z: -8.2, r: 1.0, label: "🪟 The window", action: rt => rt.say("Lulu", "Pines. A squirrel. The squirrel is free. Good for the squirrel.", { emoji: "🪟" }) });
     for (const id of ["marty", "sal", "hershy"]) rt.hot({ id, x: P(id).home.x + (id === "marty" ? 0 : 0), z: P(id).home.z + (id === "sal" ? -0.9 : id === "marty" ? 0.9 : -0.9), r: 1.3, who: id, label: `${INMATES[id].emoji} Talk to ${INMATES[id].name}`, action: rt => inmateTalk(rt, id) });
 
+    // 🪑 a VISITOR from outside (another feature's — addVisit): she sits across the first visiting table; her ✋ is the table
+    const vis = visitorNow();
+    if (vis) {
+        rt.person("visitor", vis.model === "npcMan" ? "npcMan" : "npcWoman", { x: -3.6, z: 2.05, ry: Math.PI }, { name: vis.name, colors: vis.colors || { Top: "#8e24aa", Bottom: "#4a148c", Hair: "#5d4037" }, pose: { sit: true }, faceLulu: false });
+        rt.hot({ id: "visit", x: -3.6, z: 0.35, r: 1.2, who: "visitor", label: `${vis.emoji || "🪑"} Visiting: ${vis.name}`, action: rt => visit(rt, vis) });
+    }
     // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench, the visiting room's chairs — two
     //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
     if (ctx.usables && ctx.usables.attach) {
         const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
         seat("yardBench0", 6.1, 8.0, 6.85, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 9.1, 8.0, 8.35, 8.05, Math.PI, "bench", "bench");   // (from the bench's ends: Sal's ✋ is the middle)
         seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
-        seat("visit0", -3.6, -0.3, -3.6, 0.4, 0, "chair"); seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
+        seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
     }
 
     // ambient: the tower's searchlight sweeps, Pinsky counts under his breath, the press thumps
@@ -285,6 +292,20 @@ function yardCompany(rt, t) {
         if (m) { COMPANY.lapWith = m.name || "a friend"; note("lapWith", { uid: m.uid, name: m.name }); rt.bubble(pick(LINES.lapWith).replace("{n}", COMPANY.lapWith), rt.lulu.obj, 2.6); }
     }
     if (!t.lap) COMPANY.lapWith = null;
+}
+
+async function visit(rt, v) {
+    const t = T(); if (!t) return;
+    const S_ = { person: rt.byId.visitor, emoji: v.emoji || "🪑", color: v.color || "#6a1b9a" };
+    if (holyNow()) return rt.say(v.name, "Gut Shabbos, sweetheart. We'll talk after.", S_);
+    let lines = [];
+    try { lines = (v.lines ? v.lines(JSON.parse(JSON.stringify(t))) : []) || []; } catch (e) { lines = []; }
+    if (!lines.length) lines = ["You look thin. They feed you here? I brought nothing — they took it at the gate."];
+    t.visits = t.visits || {};
+    const again = t.visits[v.id] === t.day;
+    t.visits[v.id] = t.day; saveSoon();
+    note("visit", { id: v.id, again });
+    for (const l of (again ? lines.slice(-1) : lines).slice(0, 4)) await rt.say(v.name, String(l).slice(0, 240), S_);
 }
 
 const slotIs = id => { const t = T(); return !!(t && R.slotOf(t).id === id); };

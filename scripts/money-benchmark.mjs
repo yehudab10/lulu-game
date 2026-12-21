@@ -31,6 +31,8 @@ import * as HD from "../3d/js/features/heist/data.js";
 import * as CM from "../3d/js/features/crime/data.js";
 import * as ROB from "../3d/js/features/robbery/rules.js";
 import * as SCR from "../3d/js/features/scandal/rules.js";
+import * as FPR from "../3d/js/features/fedprison/rules.js";
+import { SCHEMES as FPS } from "../3d/js/features/fedprison/data.js";
 import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
@@ -294,6 +296,14 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             let tot = 0; const N = 2000, r = ROB.rng(81);
             for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
             crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
+        }
+        // 🏛️ fedprison's schemes (plotted inside, paid outside): each EV against the road she'd take without it, per hour of
+        //  the time it takes — Sal's books a Velvel visit (~10 min a wash of 1,000 hot), Marty's tip a 2,000 buy held over the news
+        {
+            const s = FPR.simSchemes({ careers: 2000 }), hot = 1000, wm = 10, stake = 2000, tm = 15;
+            const martyEv = (FPR.martyMove(0.1) + FPR.martyMove(0.9)) / 2;      // (± the same size, 50/50: 0 — analytic, not the sim's noise)
+            row("fedprison", `Sal's books: ${hot} hot at ${FPS.sal.rate * 100} not Velvel's 60 — EV over Velvel, a career of 8 washes`, "crooked", (s.sal.perCoin - s.sal.velvel) * hot * 60 / wm, 0, wm, `audit ${FPS.sal.risk * 100} % + ${FPS.sal.riskGrow * 100} % a wash: frozen + MONEY LAUNDERING (federal)`, "sim:fedprison/rules.simSchemes");
+            row("fedprison", `Marty's tip: a ${stake} buy on it, sold after the news — EV over the same trade without the tip`, "crooked", martyEv * stake * 60 / tm, stake, tm, "the Commission reads the tape: INSIDER TRADING (federal)", "fedprison/rules.martyMove");
         }
         // scandal: a piece of dirt takes PAY.findHours to find; what she does with it (scandal/rules.js › ev + simulate)
         {
