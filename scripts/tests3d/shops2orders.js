@@ -133,11 +133,12 @@ module.exports = {
       await g(`(() => { const sh = ${P}.debug.S.shops[${JSON.stringify(fid)}]; sh.stock.push({ g: "kugel", n: 6, ing: false }); return true; })()`);
       await g(`${OR}.accept(${JSON.stringify(o.id)})`); await g(`${OR}.load()`);
       const p = await g(`${OR}.deliver()`), cost = o.n * 12;
-      t.check(`past the day's full-margin profit (${OD.dayProfit}): no wall — its cost + the 3 left + a thin tail (${p} = ${cost} + ${p - cost}, < 3 + ${OD.tail})`, p > cost + 3 && p - cost < 3 + OD.tail);
-      t.check(`…and the day's profit tends to ${OD.dayProfit} + ${OD.tail}, never past it`, (await g(`${OR}.debug.st().profit`)) < OD.dayProfit + OD.tail);
-      // hammer it (golden rule 5 by economics): 40 more orders' worth of margin the same day adds almost nothing
-      const r = await g(`(() => { const L = ${OR}.debug.st(), F = x => (x <= ${OD.dayProfit} ? x : ${OD.dayProfit} + ${OD.tail} * (1 - Math.exp(-(x - ${OD.dayProfit}) / ${OD.tail}))); let w = L.pw | 0, got = 0; for (let i = 0; i < 40; i++) { got += Math.round(F(w + 60)) - Math.round(F(w)); w += 60; } return got; })()`);
-      t.check(`…40 more 60-coin margins the same day would add ${r} (< ${OD.tail})`, r < OD.tail);
+      t.check(`past the day's full-margin profit (${OD.dayProfit}): no wall — its cost + the 3 left + a gently thinner margin (${p} = ${cost} + ${p - cost})`, p > cost + 3);
+      // hammer it (golden rule 14 › More never makes less + golden rule 5 by economics): 40 more 60-coin margins the same day —
+      // each still adds (≥ 1), each keeps ≥ ~80 % of the one before, and together far less than 40 full ones
+      const r = await g(`import("./js/features/earn/data.js").then(D => { const L = ${OR}.debug.st(), F = x => D.slope(x, ${OD.dayProfit}, ${OD.unit}); let w = L.pw | 0; const each = []; for (let i = 0; i < 40; i++) { each.push(Math.max(1, Math.round(60 * (F(w + 60) - F(w)) / 60))); w += 60; } return each; })`);
+      const sum = r.reduce((a, b) => a + b, 0);
+      t.check(`…40 more 60-coin margins the same day would add ${sum} (${r.slice(0, 8).join(", ")} … ${r[39]}): every one adds, gently, far under 40 full ones (${40 * 60})`, r.every(x => x >= 1) && r.every((x, i) => !i || x >= 0.75 * r[i - 1] || x <= 3) && sum < 40 * 60 / 3);
     });
 
     await step("shabbos", async () => {

@@ -4,6 +4,7 @@
 // blaster or a baguette; nobody is ever shot or hurt beyond the game's usual knock-down / heart
 // rules; the cops bring a stun net and a spike strip. Family comedy, 12+.
 
+import { thin } from "../earn/data.js";
 export const ID = "heist";
 
 // ── the coin economy (for scale) ──────────────────────────────────────────
@@ -24,9 +25,10 @@ export const PAY = {
 };
 /** (ci/limits, golden rule 14 › No hard limits either — was: walking robberies 2 a run / 4 a day, then none; the snatcher's
  *  bonus 3 a day, then 0; a stranger's public catches 3 a day, then 0.) The world keeps going: the robbers still rob, and
- *  past the day's full ones the thank-you thins — × ½ each (the block has passed the hat all day). `n` = how many were paid
- *  today before this one (0-based), `free` = the full ones. 200 in a day pay < (free + 1) full ones (limitsrules). */
-export const thinOf = (n, free) => (n < free ? 1 : Math.pow(0.5, n - free + 1));
+ *  past the day's full ones the thank-you thins (the block has passed the hat all day) — each keeps 0.8 of the last (earn's
+ *  gentle slope, down to a floor, never nothing — golden rule 14 › More never makes less). `n` = how many were paid today
+ *  before this one (0-based), `free` = the full ones (limitsrules). */
+export const thinOf = (n, free) => thin(n, free);
 export const THIN_LINE = ["The shopkeeper: \"YOU again? We passed the hat — it's a small hat today.\"", "\"Hero of the block AGAIN? The block's run out of thank-you money. Here's what's left.\"", "The cop, writing it up: \"Lulu. Of course. The reward fund's thin today, kid.\""];
 export const HEIST = {
     base: { lakewood: 360, midwood: 420 },   // the take before the plan's multiplier and lost bags

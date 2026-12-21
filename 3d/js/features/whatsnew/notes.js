@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "limits-more-never-less", date: "2026-12-21", kind: "small", emoji: "🏘️", title: "More is always more",
+        text: "Another house, another shift, another safe — it always adds now. Each one a little less than the last, never nothing. Your sixth house pays its way too." },
     { id: "thieves-zip-bag", date: "2026-12-21", kind: "small", emoji: "👝", title: "Three zippers",
         text: "The clothes shops sell a zipped bag and a money belt. Stop a few pickpockets and the word gets around the block." },
     { id: "thieves-fight-back", date: "2026-12-21", kind: "small", emoji: "🤸", title: "Pickpockets? Fight back",

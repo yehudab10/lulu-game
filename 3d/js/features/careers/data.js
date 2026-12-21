@@ -13,15 +13,17 @@ export const SWITCH = { attendant: true, s1: true, farm: true, clerk: true, lawy
 export const CIVIC_NET = { on: true };
 export const DAY = 86400000;
 
-/** Golden rule 5 by ECONOMICS (golden rule 14 › No hard limits either; ci/limits): a real day's work in all careers pays
- *  in full up to CAREER_DAY; past it OVERTIME PAYS THIN — each coin of work is worth e^(−over / PAYROLL.tail) (the payroll
- *  office pays from what's left in the drawer), so a whole day of grinding tends to CAREER_DAY + tail and never reaches it. */
+/** Golden rule 5 by ECONOMICS (golden rule 14 › No hard limits either + › More never makes less; ci/limits): a real day's
+ *  work in all careers pays in full up to CAREER_DAY; past it OVERTIME PAYS THIN — earn's gentle slope: each PAYROLL.unit of
+ *  work keeps PAYROLL.keep of the last one's worth (the payroll office pays from what's left in the drawer), down to
+ *  PAYROLL.floor, never below — every shift still adds, none adds nothing, and the floor pays no better than an honest hour. */
 export const CAREER_DAY = 500;
-/** Shifts a role a real day at full pay; past it the boss has only the slow calls: × PAYROLL.role a shift (½, ¼, …). */
+/** Shifts a role a real day at full pay; past it the boss has only the slow calls: × PAYROLL.role a shift (0.8, 0.64 … down
+ *  to roleFloor). A shift pays the THINNER of the slow calls and the overtime, never both multiplied (that would be a cliff). */
 export const PER_ROLE_DAY = 2;
-/** The overtime curve. `twice`: roles that still stop at PER_ROLE_DAY (the candidate's rounds + the mayor's office hours —
- *  the shared ballot and the town's office are other players' too). */
-export const PAYROLL = { tail: 100, role: 0.5, twice: ["candidate", "mayor"] };
+/** The overtime curve (unit ≈ a top shift's work, so shift to shift keeps ≥ ~80 %). `twice`: roles that still stop at
+ *  PER_ROLE_DAY (the candidate's rounds + the mayor's office hours — the shared ballot and the town's office are other players' too). */
+export const PAYROLL = { unit: 250, keep: 0.8, floor: 0.03, role: 0.8, roleFloor: 0.25, twice: ["candidate", "mayor"] };
 
 /** Service points a shift: done well · okay · walked off (plan §4.3). */
 export const SP = { well: 3, okay: 2, off: 1 };

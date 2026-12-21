@@ -93,7 +93,7 @@ module.exports = {
         out.mix = { mult: mix && mix.mult, coins: mix && mix.coins };
         m.S.coinDay = { d: m.S.coinDay.d, n: m.COMBO_COINS.dayCap - 3 };
         const capped = chain(["drift", "nearmiss", "slingshot", "air", "headon", "drift", "nearmiss", "slingshot", "air", "headon", "pit", "bootleg"]);
-        out.capped = { coins: capped && capped.coins, n: m.S.coinDay.n, cap: m.COMBO_COINS.dayCap, tail: m.COMBO_COINS.tail };
+        out.capped = { coins: capped && capped.coins, n: m.S.coinDay.n, cap: m.COMBO_COINS.dayCap, max: m.COMBO_COINS.max };
         let more = 0; for (let i = 0; i < 40; i++) { const c = chain(["drift", "nearmiss", "slingshot", "air", "headon", "drift", "nearmiss", "slingshot", "air", "headon", "pit", "bootleg"]); more += (c && c.coins) || 0; }
         out.capped.more = more; out.capped.n2 = m.S.coinDay.n;
         return out;
@@ -101,8 +101,8 @@ module.exports = {
       t.check("combo: 22 dodge rolls in a row = a big multiplier…", r.mash.mult >= 10, JSON.stringify(r.mash));
       t.check("combo: …but no coins (mashing one move isn't a coin tap)", r.mash.coins === 0, JSON.stringify(r.mash));
       t.check("combo: a real mix of moves still pays coins", r.mix.coins >= 10, JSON.stringify(r.mix));
-      t.check("combo: past the day's full-pay coins they shrink, no wall (ci/limits): 3 in full + a thin tail", r.capped.coins > 3 && r.capped.coins < 3 + r.capped.tail, JSON.stringify(r.capped));
-      t.check("combo: …40 more big combos the same day add little; the day stays under dayCap + tail", r.capped.n2 <= r.capped.cap + r.capped.tail && r.capped.more < r.capped.tail, JSON.stringify(r.capped));
+      t.check("combo: past the day's full-pay coins they shrink gently, no wall, never nothing (ci/limits, golden rule 14 › More never makes less): 3 in full + most of the rest; 40 more big combos add less and less, far under 40 full ones", r.capped.coins > 3 && r.capped.coins <= r.mix.coins && r.capped.more > 0 && r.capped.more < 40 * r.mix.coins / 2, JSON.stringify(r.capped));
+      t.check("combo: …40 more big combos the same day each still add (the day's total only grows), less and less", r.capped.n2 === r.capped.n + r.capped.more && r.capped.more > 0, JSON.stringify(r.capped));
     }
 
     // ── a returning player: a Classic 2D save (every field the 2D game writes, a fortnight old) + a 3D save from the first

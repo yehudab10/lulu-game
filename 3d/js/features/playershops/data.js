@@ -172,7 +172,7 @@ export const HEARING = {
 // REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
 export const ORDERS = {
     dayProfit: 450,              // all orders together: full PROFIT (pay − what the units cost) up to this a real day; past it
-    tail: 150,                   //   each coin of profit × e^(−over / tail) — a day tends to 600, never a wall (ci/limits)
+    unit: 150,                   //   past it each `unit` of profit keeps 0.8 of the last (earn's gentle slope, a floor, never nothing — ci/limits)
     haggle: "It's late in the day — they haggle. Your regulars already have theirs.",      // said on an order past the day's full-margin ones
     late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
     expire: 2,                   // × its minutes and it's called off (the goods stay in her car)
