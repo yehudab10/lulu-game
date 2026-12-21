@@ -194,36 +194,56 @@
     <script>
     (function () {
         var ua = navigator.userAgent || "";
-        var ps = /PlayStation/i.test(ua);
+        var ps = /PlayStation/i.test(ua) && !/[?&]aspc\b/.test(location.search);     // (&aspc = test hook: a console test page as a PC)
         window.__lulu3dFallback = function (why) {
             if (window.__lulu3dStuck) { window.__lulu3dStuck(why); return; }     // the iOS app: its own panel (above)
             var box = document.getElementById("loading");
             if (!box || box.getAttribute("data-fallback")) return;
             box.setAttribute("data-fallback", why);
             box.className = "screen";
-            var msg = why === "webgl"
-                ? (ps ? "The PlayStation's built-in browser can't show 3D graphics (no WebGL)." : "This browser can't show 3D graphics (WebGL is off or missing).")
+            // "load" = the browser is fine but the game's files didn't all arrive (a network hiccup, or a new version went
+            // out while this one was loading): that is NOT an old browser — say so and offer ↻ Try again. A PC browser can
+            // also lose WebGL for a moment (the graphics process restarting): that card gets ↻ Try again too.
+            var load = why === "load" && !ps, again = load || (why === "webgl" && !ps);
+            var msg = load ? "The game didn't finish loading."
+                : why === "webgl"
+                ? (ps ? "The PlayStation's built-in browser can't show 3D graphics (no WebGL)." : "This browser can't show 3D graphics right now (WebGL is off, missing or busy).")
                 : (ps ? "The PlayStation's built-in browser is too old for the 3D version." : "This browser is too old to run the 3D version.");
             box.innerHTML = '<div class="card loading-card">' +
                 '<div class="logo"><span class="l1">LULU\'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>' +
                 '<p><b>' + msg + '</b></p>' +
                 '<p>' + (ps ? "Play the 2D game here, or play the 3D version on a computer, phone or tablet — your PS5 controller works there too (pair it by Bluetooth)." :
+                    load ? "A hiccup on the way, or a new version came out just as you opened it. Your progress is safe — try again. If it keeps happening, update your browser (the latest Chrome, Edge, Safari or Firefox)." :
+                    why === "webgl" ? "Try again in a moment. If it keeps happening: close other tabs with 3D or video, turn on hardware acceleration in the browser's settings, or use the latest Chrome, Edge, Safari or Firefox — or play the 2D game." :
                     "Try the latest Chrome, Edge, Safari or Firefox, or turn on hardware acceleration — or play the 2D game.") + '</p>' +
-                '<div class="menu"><a class="btn pink focus" id="fallback2d" href="../classic.html">▶ Play the 2D game</a></div></div>';
-            var a = document.getElementById("fallback2d");
+                '<div class="menu">' + (again ? '<a class="btn pink focus" id="fallbackAgain" href="#">↻ Try again</a>' : '') +
+                '<a class="btn ' + (again ? '' : 'pink focus') + '" id="fallback2d" href="../classic.html">▶ Play the 2D game</a></div></div>';
+            var a = document.getElementById(again ? "fallbackAgain" : "fallback2d");
+            if (again) a.onclick = function (e) { e.preventDefault(); location.reload(); };
             if (a && a.focus) a.focus();
-            document.addEventListener("keydown", function (e) { if (e.keyCode === 13) location.href = "../classic.html"; });
+            document.addEventListener("keydown", function (e) { if (e.keyCode === 13) { if (again) location.reload(); else location.href = "../classic.html"; } });
+        };
+        // the game's files didn't all arrive: try ONCE more by itself (the second load usually just works) before any card
+        window.__lulu3dLoadFailed = function () {
+            if (window.__lulu3dStuck) { window.__lulu3dStuck("load"); return; }
+            var last = 0;
+            try { last = +sessionStorage.getItem("lulu3dReloaded") || 0; } catch (e) { last = Date.now(); }     // no storage: no loop, straight to the card
+            if (Date.now() - last > 120000) {
+                try { sessionStorage.setItem("lulu3dReloaded", String(Date.now())); location.reload(); return; } catch (e) { /* the card */ }
+            }
+            window.__lulu3dFallback("load");
         };
         var modules = "noModule" in document.createElement("script");
         var importMaps = window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap");
         if (!modules || !importMaps) {
             document.addEventListener("DOMContentLoaded", function () { window.__lulu3dFallback("old"); });
         } else {
-            // the module bootstrap sets __lulu3dBooted as soon as it runs
-            setTimeout(function () { if (!window.__lulu3dBooted) window.__lulu3dFallback("old"); }, 20000);
+            // the module bootstrap sets __lulu3dBooted as soon as it runs. This browser HAS modules + import maps, so a
+            // bootstrap that never ran is a file that didn't arrive (a slow / broken connection), never "too old".
+            setTimeout(function () { if (!window.__lulu3dBooted) window.__lulu3dFallback("load"); }, 20000);
         }
     })();
     </script>
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/main.js" onerror="if(!window.__lulu3dBooted&&window.__lulu3dLoadFailed)window.__lulu3dLoadFailed()"></script>
 </body>
 </html>

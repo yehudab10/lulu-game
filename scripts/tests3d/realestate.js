@@ -22,11 +22,17 @@ module.exports = {
     const setCoins = n => t.L(`import("./js/core/save.js").then(m => { m.wallet.add(${n} - m.wallet.coins); m.flushShared(); return m.wallet.coins; })`);
     const st = () => g(`L3.state`);
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.message || e).slice(0, 240)); } };
-    await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; for (const n of ["realestate:owner", "realestate:view", "realestate:enter", "interior:enter", "interior:exit", "state", "town:leave"]) m.on(n, e => __ev.push(n + " " + JSON.stringify(e || {}).slice(0, 160))); return true; })`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; for (const n of ["earn:first", "realestate:owner", "realestate:view", "realestate:enter", "interior:enter", "interior:exit", "state", "town:leave"]) m.on(n, e => __ev.push(n + " " + JSON.stringify(e || {}).slice(0, 160))); return true; })`);
     const evs = re => t.L(`window.__ev.filter(e => ${re}.test(e))`);
-    // (qa9 runs this with every feature on: earn's one-time firsts (a first home, a first viewing…) would land in the wallet
-    //  these checks count to the coin — today's firsts are used up first; earn has its own tests)
-    await g(`(ctx.earn && ctx.earn.debug && (ctx.earn.today(), ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP, ctx.earn.debug.E.small = 1e6), true)`);
+    // (qa9 runs this with EVERY feature on: other features pay inside a buy's frames — earn's once-ever "first home" +80,
+    //  meta's daily streak +25 when the page's game-time date turns over. A price check counts the other pay-ins out.)
+    // every wallet.add in the page, with its caller (a price check counts the pay-ins of OTHER features out, and prints them)
+    await t.L(`import("./js/core/save.js").then(m => { const W = m.wallet; if (W.__reWrap) return true; const o = W.add.bind(W); W.__reWrap = true; window.__adds = [];
+      W.add = (n, ...r) => { const st = (new Error().stack || "").split("\\n").slice(2, 5).map(l => (l.match(/(features|core)\\/[\\w/]+\\.js:\\d+/) || [""])[0]).filter(Boolean).join(" < "); window.__adds.push({ n, by: st }); return o(n, ...r); }; return true; })`);
+    const firstsPaid = () => t.L(`(window.__adds || []).filter(a => a.n > 0 && !/realestate\\//.test(a.by)).reduce((n, a) => n + a.n, 0)`);
+    const addsSince = () => t.L(`(window.__adds || []).filter(a => a.n > 0 && !/realestate\\//.test(a.by)).map(a => "+" + a.n + " " + a.by).join(", ")`);
+    // (was: "today's firsts are used up first" — earn's day cap on firsts. The owner lifted it (ci/limits OWNER 1, 2026-12-21):
+    //  a first now pays the moment she earns it, so the price checks below count other features' pay-ins out instead.)
     // ── dialogue helpers (#dialog: a line waits for ✕; a choice shows .opt buttons) ──
     const dlg = () => t.L(`(() => { const d = document.getElementById("dialog"); const opts = [...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent); return { open: !!(window.__lulu3d.ctx.dialogOpen), text: d ? d.textContent.slice(0, 200) : "", opts }; })()`);
     /** Advance lines until a choice shows (or the dialogue closes). → the options */
@@ -234,9 +240,11 @@ module.exports = {
       const o = await toChoice();
       t.check("the first press asks (✍️ Sign — price)", o.some(x => /Sign/.test(x)) && (await coins()) === v + 500, o.join(" | "));
       await t.shot("buy-ask");
+      const f1 = await firstsPaid();
       await pickOpt(/Sign/);
       await t.frames(6);
-      t.check("the second press buys: coins − price", (await coins()) === 500, await coins());
+      const fb = (await firstsPaid()) - f1;
+      t.check("the second press buys: coins − price", (await coins()) === 500 + fb, `${await coins()}${fb ? " (other pay-ins counted out: " + await addsSince() + ")" : ""}`);
       t.check("…it's hers (registry + event)", (await g(`ctx.realestate.owns(${JSON.stringify(homeId)})`)) && (await evs(/realestate:owner/)).length === 1);
       const HH = await g(`ctx.homes && ctx.homes.household ? (ctx.homes.household(${JSON.stringify(homeId)}) || { missing: true }) : { noHook: true }`);
       t.check("…homes gives the door up: the same id, no family behind it (status \"mine\")", !!HH && (HH.noHook || HH.status === "mine"), JSON.stringify(HH && { id: HH.id, status: HH.status, missing: HH.missing, noHook: HH.noHook }));
@@ -312,6 +320,7 @@ module.exports = {
     // ── stage 2: the mortgage desk in the bank ──
     await step("the mortgage", async () => {
       await setCoins(20000);
+      const fm0 = await firstsPaid();
       await g(`(ctx.heist.debug.enterBank(), true)`);
       t.check("into the bank lobby", await roomReady());
       await t.frames(10);
@@ -333,13 +342,14 @@ module.exports = {
       t.check("…10 / 20 / 30 played days with the fee", tm.length === 4 && /20 days/.test(tm[1]), tm.join(" | "));
       await pickOpt(/20 days/);
       const sg = await toChoice();
-      const c0 = await coins();
-      t.check("…the forty signatures: the first press only asks", sg.some(o => /Sign/.test(o)) && c0 === 20000, sg.join(" | "));
+      const c0 = await coins(), fm1 = (await firstsPaid()) - fm0;
+      t.check("…the forty signatures: the first press only asks", sg.some(o => /Sign/.test(o)) && c0 === 20000 + fm1, sg.join(" | ") + ` · ${c0} · ${await addsSince()}`);
       await t.shot("bank-sign");
       await pickOpt(/Sign/);
       await t.frames(6);
       const M = await g(`ctx.realestate.mortgages()[0]`);
-      t.check("✍️ → hers, the down payment taken", !!M && (await coins()) === 20000 - M.down && M.down === Math.ceil(price * 0.2 / 50) * 50, JSON.stringify(M && { down: M.down, total: M.total, perDay: M.perDay }));
+      const fm2 = (await firstsPaid()) - fm0;
+      t.check("✍️ → hers, the down payment taken", !!M && (await coins()) === 20000 + fm2 - M.down && M.down === Math.ceil(price * 0.2 / 50) * 50, JSON.stringify(M && { down: M.down, total: M.total, perDay: M.perDay }));
       t.check("…the plan: 20 days, the 10 % fee, no payment on the signing day", M.days === 20 && M.fee === Math.round(M.loan * 0.1) && !M.due && M.n === 0);
       await closeAll();
       t.check("back out of the bank", await leaveRoom());

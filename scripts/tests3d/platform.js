@@ -49,5 +49,18 @@ module.exports = {
     t.check("no-WebGL fallback card", await t.L(`/2D game/.test((document.getElementById("loading") || {}).textContent || "")`));
     t.check("fallback mentions the PlayStation", await t.L(`/PlayStation/.test(document.getElementById("loading").textContent)`));
     await t.shot("nowebgl");
+
+    // a file of the game that didn't arrive (a hiccup, or a new version went out mid-load) is NOT an old browser:
+    // one quiet reload by itself, then a card that says so with ↻ Try again (owner 2026-12-21: "on some browsers on pc
+    // it incorrectly says browser is incompatible and sometimes after refreshing or waiting it seems to work")
+    await t.page.evaluate(() => { try { sessionStorage.removeItem("lulu3dReloaded"); } catch (e) { /* fine */ } });
+    await t.page.goto(t.page.url().replace(/\?.*$/, "?test&failload&aspc"));
+    await t.page.waitForFunction(() => !!document.getElementById("fallbackAgain"), null, { timeout: 15000 }).catch(() => {});
+    const card = await t.L(`(document.getElementById("loading") || {}).textContent || ""`);
+    t.check("a lost file: it reloaded once by itself first", await t.L(`+sessionStorage.getItem("lulu3dReloaded") > 0`));
+    t.check("…then the card says it didn't finish loading — not 'too old'", /didn't finish loading/.test(card) && !/too old/.test(card), card.slice(0, 120));
+    t.check("…with ↻ Try again first and the 2D game second", await t.L(`!!document.getElementById("fallbackAgain") && !!document.getElementById("fallback2d") && document.activeElement === document.getElementById("fallbackAgain")`));
+    await t.shot("failload");
+    for (let i = t.errors.length - 1; i >= 0; i--) if (/failload \(test\)/.test(t.errors[i])) t.errors.splice(i, 1);     // (the lost file IS the test)
   },
 };

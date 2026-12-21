@@ -178,6 +178,9 @@ export function policyOf(town) { const s = stateOf(town); return playerMayor(tow
 export const sendPolicy = (town, pol) => post("/civic/policy", town, { budget: P.cleanBudget(pol.budget), levers: P.cleanLevers(pol.levers) });
 export const sendDecree = (town, id) => post("/civic/decree", town, { id });
 export const resign = town => post("/civic/resign", town, {});
+/** A voter of the election the town's mayor won signs the recall (features/scandal/recall.js; the relay checks she voted
+ *  in it) → { ok, signers } | { ok, recalled } | { ok:false, why: "voter" | "none" } | null */
+export const recall = town => post("/civic/recall", town, {});
 
 // read the town she drives into; once at boot, the probe
 on("town:enter", e => { const t = e && e.town; if (t && CIVIC_NET.on) refresh(t); });
@@ -196,5 +199,5 @@ export const civic = {
     stage: () => pos().stage,
     result: () => (on_() ? C().result : null),
     decree: town => (on_() && town ? decreeOf(town) : null),
-    probe, refresh, NET, live,
+    probe, refresh, NET, live, recall,
 };

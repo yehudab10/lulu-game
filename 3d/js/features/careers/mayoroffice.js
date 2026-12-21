@@ -230,12 +230,12 @@ export function remove(why = "resigned") {
     const c = C();
     if (!c.office) return false;
     const o = c.office;
-    c.past = Object.assign({}, o, { lastTerm: o.term, removed: why === "scandal" });       // (removed: she may run again — with that on her record: election.js › marks)
+    c.past = Object.assign({}, o, { lastTerm: o.term, removed: why === "scandal" || why === "recalled" });       // (removed: she may run again — with that on her record: election.js › marks)
     c.office = null; c.decree = null; c.elect = null;
     saveSoon();
     NETC.resign(o.town);                                             // (the shared ballot: the office goes back to the NPC for everyone)
     if (S().roles.mayor) { quit("mayor"); delete S().past.mayor; }
-    emit("careers:role", { role: "mayor", rank: 0, how: why === "scandal" ? "removed" : "resigned" });
+    emit("careers:role", { role: "mayor", rank: 0, how: why === "scandal" || why === "recalled" ? "removed" : "resigned" });
     EL.log.push({ ev: "outOfOffice", why, at: now() });
     if (why === "scandal" && !quiet()) H.toast("🏛️ Two scandals in one term. The council voted. The old mayor's back in the chair — he's already cutting a ribbon. (You can run again. Everyone will remember.)", "", { key: "careers", prio: 3 });
     return true;

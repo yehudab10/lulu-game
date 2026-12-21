@@ -213,3 +213,37 @@ export const LINES = {
         photo: () => "Your photo of the paving crew made the paper.",
     },
 };
+
+/** 📜 THE PLAYER MAYOR'S RECALL (careers plan §6.7; the relay's /civic/recall, live since 2026-12-20 — the rules are
+ *  careers/vote.js › RECALL: ≥ 60 % of that election's voters AND ≥ 10 signers). The client's own kill switch: `on`
+ *  (?recall=0 off for a page). A running story about a player mayor is the trigger: her game puts a room note in her town
+ *  (the relay's room memory: `rc:<town>`, renewed while it runs); the players there who voted in the election she won get
+ *  ONE 📱 notice row to sign. No pop-up: she hears it from her secretary or from Yenta; the deputy says it when it's done. */
+export const RECALL = {
+    on: true,
+    renewMin: 20,                // the note lives 30 min (the relay's cap): renewed this often while the story runs
+    checkMin: 5,                 // the mayor's game asks the relay whether she's still in office this often while it runs
+    keepH: 48,                   // a voter's petition row stays this many real hours after she last saw the note
+    lines: {
+        row: n => `📜 Recall Mayor ${n}?`,
+        sub: h => h,
+        sorry: "She said sorry on KVETCH.",
+        amends: "She paid into the Kugel Fund.",
+        names: n => (n >= 2 ? `${n} names on it so far.` : n === 1 ? "One name on it so far." : ""),
+        sign: "✍️ Sign the petition",
+        signed: n => `Your name's on it.${n ? " " + (n === 1 ? "Yours is the first." : n + " names now.") : ""}`,
+        tipped: "Yours was the name that did it. The clerk stamps it. The town has a new mayor by lunch: the deputy.",
+        notVoter: "The clerk checks the list: you didn't vote in that election. You can't sign this one.",
+        gone: "The petition's done with. Nobody's collecting names any more.",
+        later: "The clerk's window is jammed. Try again in a minute.",
+        // the mayor hears it coming (a person, never a pop-up)
+        secTold: (s, t) => `${s}: "There's a petition going round ${t}. With your name on top. Not the good kind of top."`,
+        yentaTold: t => `Yenta Kvetchman: "Voters in ${t} are passing a recall petition around. Any comment for page one?"`,
+        herRow: t => `📜 A recall petition is going round ${t}.`,
+        herWay: "Say sorry or make it right before enough people sign.",
+        // done
+        deputyTold: (d, t) => `${d}: "The petition had enough names. I'm running ${t} for now. Your plant's in a box by the door."`,
+        street: (n, d) => `Did you hear? They recalled Mayor ${n}. ${d} runs things now. He cut a ribbon already.`,
+        deputy: "Deputy Mayor Gold",
+    },
+};

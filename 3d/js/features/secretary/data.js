@@ -86,3 +86,56 @@ export const LINES = {
     trait: c => (c.sharp >= 0.7 ? "Never misses a number." : c.sharp <= 0.4 ? "Misplaces things. Sometimes the things are important." : "Gets things done.") + " " + (c.leak >= 0.5 ? "Knows everybody. Talks to everybody." : c.leak <= 0.15 ? "A vault." : "Mostly discreet."),
     books: (h, n) => `📒 The books: ${h} is short about ${n} since your last visit.`,
 };
+
+/** MORE DOORS (part 2): each a PERSON in the way with a character (leak: loyal ↔ leaky, sharp: sloppy ↔ sharp — read in
+ *  what she says and notices, never shown), an official road and a crooked one that can go wrong (golden rule 14: no
+ *  greyed rows, no counters — a row is there when its business is). doors.js; `of` = the official (features/scandal). */
+export const DOORS = {
+    // the Fairness Commission's window on Gelt Street (features/wallst's Mr. Gornisht): his drawer about CEOs; her listing ban
+    gornisht: { name: "Mr. Gornisht", leak: 0.5, sharp: 0.2, of: ["gelt", "plotkin", "shtark"],
+        appeal: { wait: [2, 3], cut: 0.5 },                           // form 7-B: in a few played days the ban is cut by half
+        pile: { price: 400, p: 0.3, grow: 0.15, cap: 0.85, charge: "BRIBING A PUBLIC SERVANT (FORM 7-B)" } },
+    // the companies' receptionists (features/corporate's own people — wrapped, never replaced): the boss's calendar
+    recep: {
+        aba: { name: "Shaindy", leak: 0.35, sharp: 0.8 }, nebech: { name: "Chavi", leak: 0.7, sharp: 0.3 },
+        shtark: { name: "Gitty", leak: 0.15, sharp: 0.9 }, paving: { name: "Raizy", leak: 0.6, sharp: 0.55 },
+        wait: [1, 2], word: 4,                                         // played days to his opening · a good word: careers points (corp)
+        flowers: { price: 150, p: 0.25, grow: 0.12, cap: 0.85 },
+    },
+};
+export const DOOR_LINES = {
+    talk: "🗞️ \"Anything interesting lately?\"",
+    peek: "👀 Read the file on the counter",
+    spill: (n, w) => `${n}, very low: "You didn't hear it from me — ${w}."`,
+    loyal: n => [`${n}: "Interesting? Nothing is interesting. I make sure of it."`, `${n}: "I answer phones. I don't answer questions."`],
+    said: n => `${n}: "I've said enough today. More than enough. Tomorrow I'll say more."`,
+    dry: n => `${n}: "Honestly? A quiet month. I'm almost bored."`,
+    peekOk: "Nobody's looking. You read fast. Some of it you can't un-read.",
+    peekCaught: n => `${n}: "That is NOT for you. Out. And I'm telling the boss."`,
+    cold: n => `${n} doesn't look up. "Busy."`,
+    shabbos: "Closed for Shabbos. Even the files rest.",
+    // the Commission
+    gAppeal: "📝 Appeal the ban (form 7-B)",
+    gPile: (n, odds) => `📂 "Could my file go to the bottom of the pile?" · ${n} · ${odds}`,
+    gAppealAsk: d => `Mr. Gornisht: "An appeal. Form 7-B, in triplicate. The committee meets in ${d} days. They'll cut it in half. They always cut it in half. It's the only thing they agree on."`,
+    gAppealOpts: ["📝 Fill in form 7-B", "Not now"],
+    gFiled: d => `Mr. Gornisht stamps it three times. "${d} days. Don't call. They hate calls."`,
+    gWaiting: d => `Mr. Gornisht: "The committee meets in ${d === 1 ? "a day" : d + " days"}. Form 7-B is in a pile. A good pile."`,
+    gCut: "Mr. Gornisht: \"The committee met. Your ban is cut in half. Congratulations, I think.\"",
+    gPileAsk: (n, odds) => `Mr. Gornisht looks at the ceiling. "Files get lost. Files get… moved. ${n}, and yours goes under the cooler. ${odds}."`,
+    gPileOpts: ["📂 Slide it across", "Not now"],
+    gPileOk: "Mr. Gornisht: \"What file?\" The ban is gone. So is the file. So is the envelope.",
+    gPileBad: "The inspector walks in as the envelope does. Mr. Gornisht: \"I've never seen this envelope in my life.\" That's a new charge. Bribing a public servant. With a form.",
+    gPileHead: n => `${n} TRIED TO BRIBE THE FAIRNESS COMMISSION'S WINDOW. THE WINDOW SAID NO. (THE WINDOW SAID YES, THEN NO.)`,
+    // the receptionists
+    rMeet: b => `📅 A meeting with ${b}`,
+    rMeetNow: b => `📅 ${b} will see me now`,
+    rAsk: (n, b, d, price) => `${n}: "${b}? Next opening is ${d === 1 ? "tomorrow" : "in " + d + " days"}. Unless… there's a vase on my desk. It's very empty. ${price} of tulips and he's free at three."`,
+    rOpts: (d, price, odds) => [`🗓️ Book the opening (${d === 1 ? "tomorrow" : d + " days"})`, `🌷 Tulips for the vase · ${price} · ${odds}`, "Not now"],
+    rBooked: (n, d) => `${n}: "Written in. ${d === 1 ? "Tomorrow" : "In " + d + " days"}. Come back and I'll walk you in."`,
+    rNotYet: (n, d) => `${n}: "Your meeting's ${d === 1 ? "tomorrow" : "in " + d + " days"}. He's in a meeting. About meetings."`,
+    rTulips: n => `${n}: "Oh, they're BEAUTIFUL. He's free right now. What a coincidence."`,
+    rTulipsHead: n => `${n} BRIBED A RECEPTIONIST WITH TULIPS. THE TULIPS HAVE BEEN QUESTIONED.`,
+    rWord: (b, n) => `${b}: "Sit. Five minutes." … "I like you. I'll remember this at review time." (+${n} toward your next title)`,
+    rHi: b => `${b}: "Sit. Five minutes." … "You're not on my payroll. Yet. I'll keep you in mind." He means it. Probably.`,
+};

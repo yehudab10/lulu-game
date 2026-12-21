@@ -81,7 +81,8 @@ function altStart(opts = {}) {
     const H = ctx.home, a = H && H.startAt;
     if (!a || opts.family || opts.homeVia === "dinner" || !ctx.town || typeof ctx.town.warp !== "function") return null;
     const T = ctx.town, town = a.town || (H.town || "midwood");
-    const exitS = town === home.town ? home.exitS : ((T.exits || []).find(e => e.id === town) || {}).s;
+    // (the first lap's exit — the same one realestate's startAtFor() places the door in: T.exits may also list laps behind her)
+    const exitS = town === home.town ? home.exitS : T.exitOf ? T.exitOf(town, 0) : ((T.exits || []).find(e => e.id === town) || {}).s;
     if (exitS == null || !a.door) return null;
     return Object.assign({}, a, { town, exitS });
 }

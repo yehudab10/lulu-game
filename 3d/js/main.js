@@ -11,11 +11,21 @@ function webglOK() {
     } catch (e) { return false; }
 }
 
-if (webglOK()) {
-    import("./app.js").catch(e => {
+function start() {
+    // ?failload = test hook: as when a hiccup / a new version loses one of the game's files
+    const lost = /[?&]failload\b/.test(location.search);
+    (lost ? Promise.reject(new Error("failload (test): a file that never arrived")) : import("./app.js")).catch(e => {
         console.error("Lulu3D failed to load", e);
-        if (window.__lulu3dFallback) window.__lulu3dFallback("load");
+        // the browser is fine — the files didn't all arrive: one quiet reload, then a "Try again" card (index.html)
+        if (window.__lulu3dLoadFailed) window.__lulu3dLoadFailed();
+        else if (window.__lulu3dFallback) window.__lulu3dFallback("load");
     });
-} else if (window.__lulu3dFallback) {
-    window.__lulu3dFallback("webgl");
 }
+
+// A PC browser can refuse a WebGL context for a moment (its graphics process is restarting, or other tabs hold every
+// context): ask a few more times over ~2 s before saying this browser can't show 3D.
+(function tryStart(n) {
+    if (webglOK()) return start();
+    if (n > 0 && !/[?&]nowebgl\b/.test(location.search)) return setTimeout(() => tryStart(n - 1), 500);
+    if (window.__lulu3dFallback) window.__lulu3dFallback("webgl");
+})(4);

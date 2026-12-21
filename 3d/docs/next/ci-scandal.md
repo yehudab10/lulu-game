@@ -122,26 +122,32 @@ reward / target; no guns; no real person, no real-world politics; Dina's mode ge
 | 3 | 1ed8556 | Lulu AS the secretary: the boss's file + the visitor with an envelope on every company's front desk (`ctx.corp.addWork`) | `secretarywork` |
 | 4 | 4bc0b4a | her own scandals: react, her shop's orders thin (`playershops/orders.js` asks `shoppers()`), the co-op board reads the paper (`highlife/penthouse.js`), her company if she's CEO; the way back (say sorry on KVETCH, make it right) | `scandalher` |
 | 5 | 622118c | the courthouse clerk as the judge's secretary: gossip on Judge Pfeffer; "could a page go missing?" (80 + rugelach) → law's `court.js › EVENT_HOOKS` at her next solo hearing: the lightest charge drops, or found → BRIBING A PUBLIC SERVANT (federal) + her name in the paper | `secretaryclerk` |
+| A+ | 0e5a952 | (part 2) a scandal line in the money benchmark; City Hall's scheduling fund 180, the clerk's page 150, making it right 150 × size | `moneybench`, `scandalrules` |
+| B | 0f26cce | 📜 the player mayor's RECALL over the live `/civic/recall`: her story → a room note in her town → voters of that election get ONE 📱 row → sign; she hears it (secretary / Yenta), her row counts the names beside the way back; enough → careers' `remove("recalled")`, the deputy texts, the street says it | `scandalrecall` (two pages, local relay) |
+| C | 13d618b | more secretaries at doors: Mr. Gornisht at the Commission's window (appeal / the bottom of the pile on her listing ban) + the four receptionists (the boss's opening or tulips; a good word toward her next title) — hooks wallst `CLERK_ROWS`, corporate `DESK_EXTRA` | `secretarydoors` |
+| D | 13d618b | friends see HER story: a room note `sh:<id>` where she is → passers-by say her headline | `scandalrecall` |
 
 **Lines changed in other features' files (all additive):** `power/index.js` (scandal(story) → the engine; `mayor(kind, { meeting })`;
 under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), `careers/newsboard.js` (`FRONT`), `careers/desks.js`
 (`EXTRA`), `playershops/orders.js` (`pay`: shoppers), `highlife/penthouse.js` (`story`: the board's heat). The clerk's court event sits at the FRONT of law's `EVENT_HOOKS` (`unshift`: purpose3court reads Heshy's as the last one).
 
 **Left (slice 5 and after) — in order of value:**
-1. **The player mayor's RECALL** (careers plan §6.7) — NEXT. The coordinator checked: `/civic/recall` is ALREADY LIVE on the
-   relay (`server/civic.mjs`, `WORLD.civic` 1; it answers 403 without an account) — no deploy needed. Build the client against
-   the route AS IT IS (signers = voters of the election she won; enough → removed, why "recalled"), behind a client kill switch,
-   tested against the local relay (`node server/test-civic.mjs` covers the server; extend only for a gap); never change the
-   server's behaviour — a needed server CHANGE goes to the coordinator first. Trigger: a running story about a player mayor.
-   Careers' `vote.js › RECALL` / `recallPasses` are the rules.
-2. **More secretaries at doors** (the courthouse clerk is DONE, slice 5): the Don's Aunt Frumie (she already
-   texts: `careers/family.js`), the CEOs' receptionists when Lulu wants in to the corner office (corporate's `front` hot), the
-   Commission's Mr. Gornisht (`ctx.wallst.addDesk`). Each: `AT_DOORS` + the hot's own wrap / EXTRA-style hook.
+1. ~~The player mayor's RECALL~~ — DONE (part 2, `recall.js`; careers hooks: `civic.js › recall` export, `town` + `term` on
+   careers:election's vote event, `remove("recalled")` counts as removed). Not done: a mayor who never comes to her own town
+   never puts the note up (rooms by place) — a voter only hears of the petition in that town while the note lives (30 min,
+   renewed while the mayor is there); a petition she saw stays on her phone 48 h.
+2. **More secretaries at doors** — PART DONE (part 2, `secretary/doors.js`): Mr. Gornisht at the Commission's window (wallst
+   `CLERK_ROWS`) and the four companies' receptionists (corporate `DESK_EXTRA`), test `secretarydoors`. LEFT: the Don's
+   **Aunt Frumie** at Shpilkis Appetizing (careers' storefront dress — `careers/mafia.js › ROW`, the room's `interior:enter` like
+   `family.js`'s card table). Not built because ci/careers part 4 is editing the family's files right now. Shape: a seated
+   person by the counter, loyal (leak 0.1) + sharp (0.9); 🎩 "I need to see Zalman" — after the Sunday delivery (a wait) or the
+   knitting fund (an envelope, a cop across the street: a story about HER); the audience = the Don's favour through careers'
+   own family API (ask its builder for a door); 🗞️ she never talks about Zalman (dirt only on the Kishke brothers' side).
 3. **The reporter writes it herself:** with careers' reporter role, the 🗞️ notice could offer "write it up" (her byline on the
    A-frame through careers' own `file()` — needs a ctx door on careers' reporter; ask its builder).
 4. **A listed shop (ipo) in the paper:** her ticker is the relay's — the client may only ask the Commission to look
    (`ipo/net.js › report` is not on ctx); needs the ipo builder.
-5. **Friends see HER story** (golden rule 11 today: her own result): a room note (`ctx.mp.note("sc:<id>")`) with her headline.
+5. ~~Friends see HER story~~ — DONE (part 2, `scandal/shared.js`: a room note `sh:<id>` → passers-by say it; tested in `scandalrecall`).
 6. Her own secretary screening react's "… wants a word" texts (react's waiting text could ask `ctx.secretary.mine()`).
 
 **Money (retuned 2026-12-21, 04dbf28):** against the measured decent honest hour (951 — `scripts/money-benchmark.mjs`):
@@ -151,3 +157,7 @@ the smaller officials; `scandalrules` proves it. A `moneybench` line for scandal
 
 **Known red not caused here:** `careerslaw` › "a third shift the same day: one plain line, no hearing" fails with or without
 this branch's last slice (ci/limits' "no hard limits" lets a third shift run — the test's expectation is careers' to update).
+
+**Part 2 notes (2026-12-21):** `financecommission` › "…off() unregisters" fails on clean main too (not this branch). Under heavy
+parallel load `corporate` › "her picks are drawn on her monitor's calendar" and `finance3` › "flat since the last letter" can fail;
+both pass alone. Next in value: Aunt Frumie (after ci/careers part 4 lands), then her own secretary screening react's texts.
