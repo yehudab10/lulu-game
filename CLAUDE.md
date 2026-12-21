@@ -101,6 +101,8 @@ Rules from those entries that apply to everyone:
   one that can go wrong, and corruption may pay some coins as a gamble (rule 5 › Corruption may pay). Read what it does NOT lift.
   **No hard limits either** (owner 2026-12-21): no daily caps / position caps / hidden cooldowns — supply, a price that
   moves against her, shrinking returns, people's patience and growing risk limit her; rule 5 stays, proven by a sim.
+  **More never makes less** (owner 2026-12-21): owning / doing more of something honest never lowers her total — the next
+  unit adds a little less (a gentle slope, no cliffs), never nothing and never a loss; what more COSTS her keeps rule 5.
 - **The relay:** builders may write + test `server/` code where it makes sense (golden rule 3 › STANDING APPROVAL) but never
   deploy — the coordinator session deploys and tells the owner.
 - **Don't touch without the owner's word:** the iOS bundle id / signing / AdMob ids /
