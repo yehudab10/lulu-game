@@ -1,0 +1,122 @@
+// features/route/data.js — every number, name and line of 🥤 A ROUTE OF HER OWN (roadmap 79 B, ci/route): vending machines
+// she owns. A parody: its own names, its own snacks, nobody real. Pure data — rules.js + the sim (scripts/route-sim.mjs)
+// read it in Node, so nothing here may touch the page except the guarded `location` read below.
+// Golden rule 5: coins come ONLY from NPC customers buying HER stock out of HER machine. Rule 14: no caps — spots have only
+// so many thirsty people, a second machine splits them, rent rises with sales, stock goes stale, machines jam.
+
+/** THE SWITCH — `?route=1` / `?route=0`; a test page only with `&enable=…route…`. */
+export const SWITCH = { on: true };
+{
+    const Q = typeof location !== "undefined" ? location.search : "";
+    const QS = new URLSearchParams(Q).get("route");
+    if (QS === "1" || QS === "on") SWITCH.on = true;
+    if (QS === "0" || QS === "off") SWITCH.on = false;
+    if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\broute\b/.test(Q);
+}
+
+/** The game's day in REAL seconds (core/daytime.js DAY_S — 30 min; the sim uses the same). */
+export const DAY_S = 1800;
+export const HOUR_MS = DAY_S * 1000 / 24;          // one game hour in real ms (75 s)
+
+/** The machines Mottel sells. hold = items it takes; jam = the chance a sale jams it (dented ones are… dented). */
+export const MACHINES = {
+    dented: { name: "a dented machine", price: 650, hold: 36, jam: 0.012, look: "dented" },
+    fresh:  { name: "a new machine", price: 1500, hold: 48, jam: 0.003, look: "fresh" },
+};
+/** Stock: a case from Glatt Mahal's dock (drinks + snacks, mixed) at the store's price. The trunk holds so many. */
+export const STOCK = { case: 20, caseCost: 34, trunk: 8, stale: 0.025 };      // stale: the share of what's in a machine that goes off a game day
+/** Price per item she can set; `ref` = the price at which a spot's whole traffic buys; above it fewer do (e^(−(p−ref)/k)). */
+export const PRICE = { steps: [2, 3, 4, 5, 6, 7, 8], start: 4, ref: 3, k: 3 };
+
+/** The person at each spot: who says yes or no and the rent they name. Rent kinds: cut (a share of the till), flat (coins a game
+ *  day, owed while it stands), favour (the desk takes some items free). `raise` = what happens when they see it doing well (sold
+ *  a game day above `notice`). Traffic = people a game hour who'd buy at PRICE.ref, by hour of day: [from, to, mult] spans over
+ *  `peak`; `holy` = the share left on Shabbos / Yom Tov (0 = shut). Spots are town spots (ctx.town.spot(id)) — in every town
+ *  that has one. Gelt Street pays most and costs most. */
+export const SPOTS = {
+    hospital: { name: "the hospital's waiting room", who: "Mr. Dreyfus", role: "facilities", emoji: "🏥", peak: 2.5, holy: 0.35,
+        hours: [[0, 6, 0.35], [6, 9, 0.7], [9, 20, 1], [20, 24, 0.6]], rent: { cut: 0.2 }, notice: 30, raise: { cut: 0.03 },
+        yes: "Twenty percent of the till, and it stands by the doors where the fire marshal can't see it. Deal?",
+        no: "We had a machine. It ate a surgeon's dollar. He still talks about it." },
+    precinct: { name: "the precinct's front hall", who: "Sergeant Brodsky", role: "the desk", emoji: "🚓", peak: 1.6, holy: 0.6,
+        hours: [[0, 6, 0.8], [6, 22, 1], [22, 24, 0.9]], rent: { favour: 0.12 }, notice: 22, raise: { favour: 0.03 },
+        yes: "Rent? The desk drinks free. That's the rent. You'd be surprised how much the desk drinks.",
+        no: "With your record? The machine would be evidence." },
+    cityhall: { name: "City Hall's lobby", who: "Mr. Pomerantz", role: "the building", emoji: "🏛️", peak: 2.8, holy: 0,
+        hours: [[0, 8, 0.05], [8, 9, 0.6], [9, 17, 1], [17, 19, 0.3], [19, 24, 0.05]], rent: { flat: 18 }, notice: 24, raise: { flat: 0.2 },
+        yes: "Eighteen a day, paid to the building. Not to me. To the building. Through me.",
+        no: "There's a form for that. The form is out of forms." },
+    court: { name: "the courthouse lobby", who: "Bailiff Grossman", role: "the lobby", emoji: "⚖️", peak: 2.2, holy: 0,
+        hours: [[0, 8, 0.03], [8, 9, 0.7], [9, 16, 1], [16, 18, 0.4], [18, 24, 0.03]], rent: { cut: 0.15 }, notice: 20, raise: { cut: 0.03 },
+        yes: "Fifteen percent to the court's coffee fund. People wait here for hours. They get thirsty. They get honest.",
+        no: "Not while you've got a case on the docket. Optics." },
+    campus: { name: "the yeshiva's coffee room", who: "Mrs. Fruchter", role: "the office", emoji: "🎓", peak: 3.1, holy: 0,
+        hours: [[0, 2, 0.8], [2, 7, 0.1], [7, 9, 0.6], [9, 13, 0.3], [13, 15, 1], [15, 19, 0.4], [19, 21, 0.7], [21, 24, 1]],
+        rent: { flat: 14 }, notice: 30, raise: { flat: 0.2 },
+        yes: "Fourteen a day to the office, nothing loud, and it's switched off for Shabbos and Yom Tov. The boys will empty it by Tuesday.",
+        no: "The last one played music. The mashgiach unplugged it with his own hands. We don't talk about it." },
+    market: { name: "Glatt Mahal's front", who: "Mr. Pinter", role: "the store", emoji: "🛒", peak: 1.9, holy: 0,
+        hours: [[0, 7, 0.1], [7, 10, 0.6], [10, 20, 1], [20, 24, 0.5]], rent: { cut: 0.22 }, notice: 26, raise: { cut: 0.03 },
+        yes: "Twenty-two percent, and you don't sell anything I sell inside. You sell what I sell inside? Twenty-two percent.",
+        no: "Next to MY cans? Over my pyramid." },
+    mhExchange: { name: "the Gelt Street Exchange's lobby", who: "Sal", role: "the door", emoji: "💹", peak: 5.1, holy: 0,
+        hours: [[0, 7, 0.05], [7, 9.5, 0.6], [9.5, 16, 1], [16, 19, 0.5], [19, 24, 0.05]], rent: { cut: 0.3, flat: 30 }, notice: 40, raise: { cut: 0.04 },
+        yes: "Thirty percent and thirty a day. It's Gelt Street, sweetheart. The air costs money.",
+        no: "The lobby's leased. Everything's leased. I'm leased." },
+};
+/** Which towns have which spots is the towns' business (a spot without a building there simply never comes up); the sim's
+ *  map of what a player can reach, in her usual order (home town first), with travel minutes from Glatt Mahal's dock. */
+export const MAP = {
+    midwood: { far: 0, spots: ["hospital", "precinct", "cityhall", "court", "market"] },
+    lakewood: { far: 4, spots: ["campus", "hospital", "precinct", "cityhall", "court", "market"] },
+    manhattan: { far: 7, spots: ["mhExchange"] },
+};
+/** The sim's clock for her time: minutes per thing (a round = the dock + each machine; a new town = its drive). */
+export const TIME = { dock: 3, perMachine: 2.5, perTown: 3, perDockTrip: 3 };
+
+/** The landlord looks at the rent once a game week (a lease's review — not a cooldown on her: a person reading a ledger). */
+export const REVIEW = { days: 7 };
+/** A jammed machine sells nothing until she gives it a whack (or two). */
+export const JAM = { whacks: [0.55, 0.85, 1] };       // the chance each whack frees it (the third always does)
+/** A landlord unplugs a machine that owes more than this many game days of flat rent ("pay me and it's yours"). */
+export const OWE = { days: 4 };
+
+/** The machine man. */
+export const MOTTEL = {
+    name: "Mottel Pushkin", emoji: "🧰", short: "MOTTEL",
+    label: "🧰 TALK TO MOTTEL",
+    hello: [
+        "Mottel Pushkin. Machines. I'm getting out of the business. My wife says so. My back says so.",
+        "You again! The machine lady. Bubbe of vending.",
+    ],
+    ask: "What do you need?",
+    buyDented: n => `A dented one · ${n}`,
+    buyFresh: n => `A new one · ${n}`,
+    cases: (n, c) => `Cases of stock · ${n} each`,
+    sold: "Sold. It's on my truck. Find a spot, get a yes, and I drop it there. I know everyone. Everyone knows me. Some of them owe me.",
+    poor: "That's not enough, sweetheart. I'm getting out, not giving away.",
+    caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,
+    full: "Your trunk's full. It's a car, not a warehouse.",
+    loaded: n => `${n} case${n === 1 ? "" : "s"} in your trunk. Don't drive like a meshugene.`,
+    tip: "A tip: hospitals never close. Lawyers never stop being thirsty. And never put two machines in one lobby — they fight.",
+    bye: ["Go. Make money. Not like me.", "If it jams — whack it. Left side. Lovingly."],
+};
+/** Her machine's lines (shown on its ✋ talk). */
+export const LINES = {
+    empty: ["Empty. A man stares at it like it owes him money.", "Empty. Someone wrote 'WHY' on the glass with a finger."],
+    jammed: "Jammed. A bag of Bamblers hangs by one corner like a cliffhanger.",
+    whack: ["*BONK*", "*THUNK*", "*CLANG*"],
+    freed: "It drops! Somebody's afternoon is saved.",
+    still: "Still stuck. It's playing hard to get.",
+    stale: n => `${n} went stale. Nobody buys a stale Krunchel.`,
+    raise: (who, line) => `${who}: "${line}"`,
+    raiseLine: "I see the coins, I see the line at the machine. The rent goes up. That's not greed, that's arithmetic.",
+    unplug: (who, owed) => `${who} unplugged it: ${owed} owed in rent. "Pay me and it's yours again."`,
+    collected: n => `+${n} from the box.`,
+    noStock: "No cases in your car. Mottel's at Glatt Mahal's dock.",
+    placed: (who, where) => `${who} shakes on it. Mottel's truck pulls up, and there it is: your machine, at ${where}.`,
+    ask: "🥤 ASK ABOUT A SPOT",
+    mine: "🥤 MY MACHINE",
+};
+/** The sim's verdict bars (tests read these): the tenth machine is worth less than the third; neglect decays to nothing. */
+export const SIM = { days: 30, policies: [0.5, 1, 2, 3] };
