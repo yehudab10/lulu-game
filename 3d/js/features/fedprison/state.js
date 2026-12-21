@@ -5,9 +5,10 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { SWITCH, NAME, SLOTS, SHORTEN, COMMISSARY, INMATES, LINES, MAIL, BOND, CONTACT_LINES } from "./data.js";
 import * as R from "./rules.js";
+import { khakisOff } from "./wear.js";
 
 /** Her save: the term (null = free), how many federal sentences so far, who she named to the agent (for good). */
-export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {} });
+export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {}, wore: null });
 if (!S.contacts || typeof S.contacts !== "object") S.contacts = {};
 /** Test knobs: rolls (0–1) for the next appeal / lawyer / guard. Empty in the game. */
 export const FORCE = {};
@@ -92,6 +93,7 @@ export async function release(rt) {
     if (!t) return;
     await rt.say("CO Pinsky", pick(LINES.out), { emoji: "👮", color: "#455a64", person: rt.byId.pinsky });
     S.served = (S.served | 0) + t.served; S.priors = (S.priors | 0) + 1; S.term = null; saveSoon();
+    try { khakisOff(S); } catch (e) { console.warn("[fedprison] her clothes back", e); }      // (her own outfit back on — fix A.2)
     // (the people she got to know inside write once she's out — a letter each, in 📱 Messages)
     for (const id of Object.keys(S.contacts)) if (S.contacts[id].term === S.priors - 1 && !S.informed.includes(id)) {
         const I = INMATES[id];

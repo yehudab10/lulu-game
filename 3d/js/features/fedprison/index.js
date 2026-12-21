@@ -24,6 +24,7 @@ import * as R from "./rules.js";
 import { S, FORCE, LOG, T, note, live, chipShow, isReleasing } from "./state.js";
 import { CAMP, LAP } from "./camp.js";
 import { busDebug } from "./bus.js";
+import { KHAKIS, wearing as khakis } from "./wear.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = (Q.match(/[?&]fedprison=([^&]*)/) || [])[1];
@@ -92,6 +93,6 @@ ctx.fedprison = {
     get serving() { return !!S.term; },
     /** The inmates who are her contacts now (slice 2; slice 4's schemes start from them): [{ id, name, trade }] */
     contacts: () => Object.keys(S.contacts || {}).filter(id => INMATES[id] && !S.informed.includes(id)).map(id => ({ id, name: INMATES[id].name, trade: INMATES[id].trade })),
-    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow,
-        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; LOG.length = 0; saveSoon(); } },
+    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis,
+        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; S.wore = null; LOG.length = 0; saveSoon(); } },
 };

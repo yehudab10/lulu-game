@@ -13,9 +13,9 @@ const D = `ctx.law._dbg`, F = `ctx.fedprison`, FD = `ctx.fedprison.debug`;
 module.exports = {
   name: "fedprison",
   viewport: { width: 844, height: 390 },
-  query: "&enable=law,foot,interiors,phone,onegame,fedprison",
+  query: "&enable=law,foot,interiors,phone,onegame,clothes,fedprison",
   save2d: { totalCoins: 5000, convictions: 0, offenses: 0, escapes: 0, ownedSkins: ["pink"], selectedSkin: "pink", wanted: [] },
-  save3d: { settings: { quality: "low" } },
+  save3d: { settings: { quality: "low" }, f: { clothes: { owned: ["mw_turtle", "mw_headband"], wear: { top: "mw_turtle", acc: "mw_headband" }, saved: [], spent: 280, bought: 2, changes: 1 } } },
   hasTouch: true,
   async run(t) {
     const g = t.game, st = () => g(`ctx.state`);
@@ -89,9 +89,17 @@ module.exports = {
     let touchOk = true; const touchMiss = [];
     const doHot = async (id, d) => { await at(id, d); const ok = await touchUse(); await fingerOut(); if (!ok) touchMiss.push(id + ":" + await t.L(`(() => { const b = document.getElementById("tx_intTalk"); const r = __lulu3d.ctx.interiors && window.__interiors.room; return b ? [b.style.display, (document.querySelector("#dialog")||{}).textContent.slice(0,60), r && r.busy, r && r.near && r.near.id, r && !!r.auto, document.body.className, document.getElementById("touch").className, __lulu3d.input.device].join("/") : "none"; })()`)); touchOk = touchOk && ok; await tapOut(); };
     // the cell picture first: her in her own cell
-    await at("desk", 1.1); await t.frames(40);
+    // (fix A.2: the camp khakis — on at the gate; her own outfit is kept for release)
+    const wore = await g(`${FD}.S.wore`);
+    t.check(`👚 she wears the camp khakis inside (${JSON.stringify(await g(`ctx.clothes.current()`))}); her own outfit is kept for release`, await g(`${FD}.khakis()`) && !!wore);
+    // (fix A.1: her face + her cell — she stands by the bed facing out, the camera in the corridor, not over her head)
+    const cellShot = () => g(`(() => { const r = __interiors.room, p = r.lulu.obj.position; p.x = -10.4; p.z = -6.3; r.lulu.obj.rotation.y = 0.25; r.vel && (r.vel.x = r.vel.z = 0); if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI + 0.25; } return true; })()`);
+    await cellShot(); await t.frames(40);
+    const camPitch = () => g(`(() => { const c = __interiors.room.set.camera, L = __interiors.room.lulu.obj.position; return +(Math.atan2(c.position.y - L.y - 1.2, Math.hypot(c.position.x - L.x, c.position.z - L.z)) * 180 / Math.PI).toFixed(1); })()`);
+    const pS = await camPitch();
     await keep("cell-sideways");
-    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(30); await keep("cell-upright");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await cellShot(); await t.frames(40); const pU = await camPitch(); await keep("cell-upright");
+    t.check(`🎥 the cell: the camera looks at her from the side, not down on her head (${pS}° sideways, ${pU}° upright over her head; was ~60°)`, pS < 40 && pU < 40);
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
 
     const day0 = await g(`${F}.term.day`);
@@ -167,6 +175,7 @@ module.exports = {
     await doHot("count", 0.6);
     await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
+    t.check(`👗 her own clothes back on at release (${JSON.stringify(await g(`ctx.clothes.current()`))}), the khakis a souvenir in her closet`, !(await g(`${FD}.khakis()`)) && JSON.stringify(await g(`ctx.clothes.current()`)) === JSON.stringify(wore) && (await g(`ctx.clothes.owns("fp_shirt")`)));
     t.check("✉️ Marty writes once she's out (📱 Messages)", await g(`!!(ctx.phone && ctx.phone.inbox && ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein"))`));
 
     // an ORDINARY jail verdict still goes to the town jail
