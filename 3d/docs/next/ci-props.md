@@ -93,3 +93,39 @@ never in a shop, never at night.
    the ladle / is a hat only in hail or under pigeons; the broom sweeps a shopkeeper's stoop (he remembers); the trophy gets
    her past a doorman; GIVE the right thing to the right person (their favourite, from their house)…
 3. **The animations pass + a test that fails when a verb has no animation.**
+
+## Status + hand-over (2026-12-21)
+
+Landed on ci/props (the coordinator merges to main — a push to main is refused for this session; say "ready: <head>"):
+1 the inventory (hand + 2 pockets, the 🎒 chip, put away / take out, a second press for a loss, refused 4th, evidence on
+arrest, own lines, the street turns + remembers) · 2 purposes (pan hat only in rain / under pigeons, broom stoop, spray porch
+plants, shops mind a swingable thing, her pan opens safes, `holding()` for robbery) · 3 VERB_ACT + the propsanim guard, the arm
+at the wheel, the neighbour reaches + thanks, the chicken flaps · 4 fry an egg (oven), a family's favourite gift, pet fetch /
+pillow, broom = the cleaner when caught; no counters (WORLD + AGAIN); friends see prop actions (`ha`, mpworld check).
+Tests: propsbag, propsuse, propsanim (+ houseitems, itemfx, gadgets, mpworld updated). Close set 78/78 on landings 1–3.
+
+Second look at the table — still thin: 🏆 trophy (owner / Phil / the Lanes only — the doorman idea needs a doorman: react's
+bouncer is an 18+ bar, so not there; a building lobby's doorman would be new), 🍂 blower + 🪵 rolling pin + 🍾 seltzer (a few
+rows each, mostly chase / pile / pigeons), 💡 lampshade (a costume + people's stares). Next ideas: the rolling pin at a bakery
+counter (help the baker: dough), the blower drying her after rain / clearing a stoop's leaves, the trophy to a kid who lost a
+game (not a target — a gift), the seltzer at a hot-day stall; a farm use (the spray on her beds — features/farm).
+Suggested, not built: the car's trunk / a tote bag as more pockets.
+
+### For part 2 (a fresh session) — start here
+1. **First job:** a test for the broom-as-cleaner catch (homes/stage.js `catchFor`: a grown-up who catches her while
+   `ctx.houseitems.has("broom")` → the "cleaning" catch — always after dark, else when `V.catchRoll < 0.5`). Sneak into a
+   house with a broom at night, let a grown-up see her, check `V.cleaner` + the stat `homesCleaningLady`.
+2. **Thin props + four ideas:** 🏆 trophy, 🍂 leaf blower, 🪵 rolling pin, 🍾 seltzer, 💡 lampshade. Ideas: the rolling pin
+   helps the baker (dough), the blower dries her off after rain / clears a stoop's leaves, the trophy goes to a kid who
+   lost a game (a gift, never a target), the spray bottle waters her farm beds (features/farm).
+3. **Audit rows still thin:** trophy — street nobody / neighbour / cop: NOTHING (it only goes back to its owner, to Phil at
+   City Hall, or to the Lanes); blower / rolling pin / spray — street with nobody: put away (STOW), so no POINTLESS fallback
+   any more, but no use there either; lampshade — WEAR only (a costume: people stare, "again" after a while). Every other
+   row of the step-1 table now has a use or an honest "put away".
+4. **Pitfalls hit:** (a) the branch started on a STALE BASE (a day-old main) — `git fetch origin main && git merge
+   origin/main` before writing any code, and after every landing; whatsnew/notes.js + AGENTS.md §6 conflict every time
+   (keep both notes; take main's rows, keep your own row). (b) This session's permission check REFUSES a push to main —
+   don't retry or route around it: push your branch and tell the coordinator "ready: <head>"; it lands it. (c) The test
+   runner serves the working tree: run `runlocal.js --close` from a `git worktree` so you can keep editing. (d) Timing
+   windows on the wire use GAME time (`ctx.time`), not `Date.now()` — slow test screens. (e) Probes near the street
+   (pigeons) wander into tests: leave `life` out of a test's `enable=` unless it needs it.

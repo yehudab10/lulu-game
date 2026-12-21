@@ -114,7 +114,9 @@ export function buildTube(o) {
     const group = new THREE.Group(); group.name = o.name || "Tube";
     const own = [];
     const mk = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = false; m.castShadow = false; group.add(m); own.push(geo, mat); return m; };
-    const tileMat = new THREE.MeshStandardMaterial({ color: S.tile, map: tileTex(), roughness: 0.45, metalness: 0.0, side: THREE.DoubleSide });
+    // (lit by its own lamps: an emissive share of the tile colour, so the roof isn't painted by the sky's green ground light)
+    const tileMat = new THREE.MeshStandardMaterial({ color: S.tile, map: tileTex(), roughness: 0.45, metalness: 0.0, side: THREE.DoubleSide,
+        emissive: new THREE.Color(S.tile).multiplyScalar(0.55), emissiveMap: tileTex() });
     mk(tiles.geo(), tileMat, "TubeTiles");
     mk(trim.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), "TubeTrim");
     mk(lamps.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, side: THREE.DoubleSide }), "TubeLamps");

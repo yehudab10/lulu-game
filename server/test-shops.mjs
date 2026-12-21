@@ -305,5 +305,27 @@ try {
   if (relay) relay.kill();
   if (relay2) relay2.kill();
 }
+// 🔔 (ci/ipo) the onSale link, in memory: a REAL sale is reported to the market, and what it returns (a listed shop's
+// dividend / a fraud's debt) comes out of the owner's till share — never more than the share; a throw is ignored.
+if (!REMOTE) {
+  const { createShops } = await import("./shops.mjs"), { nodeSql } = await import("./accounts.mjs");
+  const hx = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("x".repeat(32))))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const mk = (onSale) => nodeSql(":memory:").then((q) => ({ q, S: createShops(q, { clock: () => Date.now(), sechOf: () => hx, nameOf: () => "n", madeOf: () => 1, on: () => true, onSale }) }));
+  const seen = [];
+  for (const [label, fn, want] of [["the cut comes out of her till share", (...a) => { seen.push(a); return 4; }, 4], ["…never more than the share", () => 1e9, null], ["…a throw is ignored", () => { throw new Error("x"); }, 0]]) {
+    const { q, S } = await mk(fn);
+    q("CREATE TABLE IF NOT EXISTS shops (id TEXT PRIMARY KEY, owner TEXT, kind TEXT, town TEXT, name TEXT, since INTEGER, seen INTEGER, seized INTEGER DEFAULT 0, thumbs INTEGER DEFAULT 0, reports TEXT DEFAULT '')");
+    await S.handle("/shops/config", "GET", null, "x");
+    q("INSERT INTO shops (id, owner, kind, town, since, seen) VALUES ('lakewood:1:1', 'OWNER', 'kugel', 'lakewood', 0, ?)", Date.now());
+    try { q("UPDATE shops SET counter = ? WHERE id = 'lakewood:1:1'", Date.now() + 60000); } catch (e) { /* */ }
+    q("INSERT INTO shop_stock (id, slot, good, n, price, stars) VALUES ('lakewood:1:1', 0, 'kugelSweet', 3, 25, 0)");
+    const B = { pid: "BBBBBBBBBBBBBBBB", sec: "x".repeat(32) };
+    const r = await S.handle("/shops/buy", "POST", { ...B, id: "lakewood:1:1", slot: 0, p: 25 }, "1.2.3.4").then((x) => x.body).catch((e) => ({ err: String(e) }));
+    const till = (q("SELECT coins FROM shop_till WHERE owner = 'OWNER'")[0] || {}).coins;
+    if (r && r.ok) check(`onSale: ${label} (till ${till})`, want === null ? till === 0 : till === 21 - want, JSON.stringify(r));
+    else check(`onSale: ${label} — (the in-memory buy: ${JSON.stringify(r)})`, false);
+  }
+  check("onSale is told the shop, its owner, the buyer, the share and the margin", seen.length === 1 && seen[0][0] === "lakewood:1:1" && seen[0][1] === "OWNER" && seen[0][2] === "BBBBBBBBBBBBBBBB" && seen[0][3] === 21 && seen[0][4] === 7, JSON.stringify(seen));
+}
 console.log(fails ? `✗ ${fails} failed` : "✓ shops fine");
 process.exit(fails ? 1 : 0);

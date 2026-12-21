@@ -360,7 +360,7 @@ function handleWear(req, res, pathname) {
 // Dev / test only: POST /shops/_clock {offset} moves the same clock (a new day; an owner going idle); POST /shops/_made
 // {pid, ago} back-dates an account (a buyer needs one ≥ minDays old); SHOPS_OFF=1 starts with the kill switch off;
 // SHOPS_CFG='{"ownerDayProfit":10}' shrinks the caps (reaching them in a test). The production worker has none of these.
-let shopsP = null, shopsNow = null;
+let shopsP = null, shopsNow = null, stocksNow = null;
 function shopsReg() {
   if (!shopsP) shopsP = acctReg().then((A) => Promise.all([import("./shops.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:");
@@ -368,8 +368,19 @@ function shopsReg() {
     const made = new Map();
     shopsNow = m.createShops(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
       madeOf: (pid) => (made.has(pid) ? made.get(pid) : A.madeOf(pid)), on: () => process.env.SHOPS_OFF !== "1" && !!w.WORLD.shops,
+      onSale: (...a) => (shopsNow && shopsNow.onSaleHook ? shopsNow.onSaleHook(...a) : 0),
       config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, sweepGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.SHOPS_CFG || "{}"); } catch (e) { return {}; } })()) });
     shopsNow.backdate = (pid, ago) => made.set(pid, Date.now() + homesClock.offset - ago);
+    // 📈🔔 the market (stocks.mjs, ci/stocks + ci/ipo) on the SAME tables, so a real sale feeds its books (as in the worker).
+    // Dev / test only: STOCKS=1 switches it on (else world.mjs › WORLD.stocks — 0 answers { off: 1 } like production today);
+    // POST /stocks/_since {ref, ago} back-dates a shop's opening (the audit needs four weeks of books).
+    const sm = await import("./stocks.mjs");
+    stocksNow = sm.createStocks(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
+      on: () => (process.env.STOCKS != null ? process.env.STOCKS === "1" : !!w.WORLD.stocks),
+      businessOf: (kind, ref) => (kind === "shop" ? q("SELECT owner, thumbs, seized, since, name FROM shops WHERE id = ?", ref)[0] || null : null), ...sm.stockShopLinks(q),
+      config: process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0, boardCacheMs: 0 } : {} });
+    stocksNow.since = (ref, ago) => q("UPDATE shops SET since = ? WHERE id = ?", Date.now() + homesClock.offset - ago, String(ref));
+    shopsNow.onSaleHook = (...a) => (stocksNow.handle && (process.env.STOCKS != null ? process.env.STOCKS === "1" : !!w.WORLD.stocks) ? stocksNow.onSale(...a) : 0);
     return shopsNow;
   }));
   return shopsP;
@@ -381,7 +392,8 @@ function handleShops(req, res, pathname) {
   const run = (body) => {
     if (pathname === "/shops/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true, offset: homesClock.offset }); return; }
     if (pathname === "/shops/_made" && req.method === "POST") { shopsReg().then((S) => { if (S) S.backdate(String(body && body.pid), Number(body && body.ago) || 0); done(200, { ok: true }); }); return; }
-    shopsReg().then((S) => (S ? S.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no shops here" } }))
+    if (pathname === "/stocks/_since" && req.method === "POST") { shopsReg().then(() => { if (stocksNow) stocksNow.since(body && body.ref, Number(body && body.ago) || 0); done(200, { ok: true }); }); return; }
+    shopsReg().then((S) => (!S ? { status: 404, body: { error: "no shops here" } } : pathname.startsWith("/stocks/") ? stocksNow.handle(pathname, req.method, body, boardClientIp(req), qs) : S.handle(pathname, req.method, body, boardClientIp(req), qs)))
       .then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
   };
   if (req.method === "GET") { run({}); return; }
@@ -552,7 +564,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/acct/")) { handleAcct(req, res, pathname); return; }
   if (pathname.startsWith("/world/")) { handleWorld(req, res, pathname); return; }
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
-  if (pathname.startsWith("/shops/")) { handleShops(req, res, pathname); return; }
+  if (pathname.startsWith("/shops/") || pathname.startsWith("/stocks/")) { handleShops(req, res, pathname); return; }
   if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   if (pathname.startsWith("/civic/")) { handleCivic(req, res, pathname); return; }
   if (pathname.startsWith("/pets/")) { handlePetNames(req, res, pathname); return; }

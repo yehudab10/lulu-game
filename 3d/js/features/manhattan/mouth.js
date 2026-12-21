@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { LAP, lapS, paved, worldMaterials } from "../../world.js";
-import { MOUTHS, MOUTH } from "./data.js";
+import { MOUTHS, MOUTH, TOLL } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
 
@@ -124,19 +124,42 @@ function buildCopy(m, S) {
     // the canopy over the plaza, its columns, the islands, the booths (with Marv / Dolores in them)
     const cu = (P.canopy[0] + P.canopy[1]) / 2, cl = P.canopy[1] - P.canopy[0], dMid = RD + dir * 4.5;
     F.pt(cu, dMid, p); const hC = p.h;
-    B.push([{ x: p.x, z: p.z }, 19, 0.7, cl, "#E6E1D6", hC, 5.6], [{ x: p.x, z: p.z }, 19.4, 0.25, cl + 0.4, m.id === "a" ? "#1E63B5" : "#F2C230", hC, 5.45]);
+    B.push([{ x: p.x, z: p.z }, 19, 0.7, cl, "#E6E1D6", hC, 5.6], [{ x: p.x, z: p.z }, 19.4, 0.5, cl + 0.4, m.id === "a" ? "#1E63B5" : "#F2C230", hC, 6.3]);
+    const booths = [];
     for (const k of P.islands) {
         const di = RD + dir * k;
         F.pt(P.booths, di, p);
         B.push([{ x: p.x, z: p.z }, 1.3, 0.25, 14, "#D7D2C6", p.h, 0], [{ x: p.x, z: p.z }, 0.5, 5.4, 0.5, "#9E978A", p.h, 0.25]);
+        // (yellow-and-black bumpers at the island's nose)
+        const q = {}; F.pt(P.booths - 7.2, di, q); B.push([{ x: q.x, z: q.z }, 0.7, 0.7, 0.5, "#FBC02D", q.h, 0.25], [{ x: q.x, z: q.z }, 0.72, 0.16, 0.52, "#212121", q.h, 0.52]);
         if (k !== P.islands[P.islands.length - 1]) {
-            B.push([{ x: p.x, z: p.z }, 1.6, 2.6, 2.6, "#F4F1EA", p.h, 0.25], [{ x: p.x, z: p.z }, 1.7, 0.9, 1.9, "#2C3E50", p.h, 1.35], [{ x: p.x, z: p.z }, 1.9, 0.2, 2.9, "#B71C1C", p.h, 2.85]);
-            // the collector in the window: a torso + a head (cartoon; the bubble names them)
-            B.push([{ x: p.x, z: p.z }, 0.55, 0.6, 0.4, m.id === "a" ? "#3949AB" : "#6D4C41", p.h, 1.2], [{ x: p.x, z: p.z }, 0.34, 0.34, 0.34, "#F1C27D", p.h, 1.85]);
+            // a booth with its windows OPEN (four corner posts, a waist-high wall, a roof): the collector shows
+            const bc = m.id === "a" ? "#1E63B5" : "#C99A12";
+            B.push([{ x: p.x, z: p.z }, 1.7, 1.1, 2.6, "#F4F1EA", p.h, 0.25]);
+            for (const [a2, b2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const o = {}; F.pt(P.booths + b2 * 1.22, di + a2 * 0.78 * dir, o); B.push([{ x: o.x, z: o.z }, 0.16, 1.6, 0.16, "#F4F1EA", p.h, 1.35]); }
+            B.push([{ x: p.x, z: p.z }, 1.9, 0.35, 2.9, bc, p.h, 2.95], [{ x: p.x, z: p.z }, 1.7, 0.08, 2.6, "#CFD8DC", p.h, 1.36]);
+            booths.push({ x: p.x, z: p.z, h: p.h, k });
         }
     }
     const trim = new THREE.Mesh(colorBoxes(B), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }));
     trim.name = "MhPlaza"; add(trim); own.push(trim.material);
+    // the canopy's ceiling, lit (a toll plaza is bright under its roof), and its lamp panels
+    {
+        const n = 6, pos = [], idx = [];
+        for (let k = 0; k <= n; k++) { const u = P.canopy[0] + (cl * k) / n; for (const dd of [-9.4, 9.4]) { F.pt(u, dMid + dd, p); pos.push(p.x, 5.58, p.z); } if (k) { const i = (k - 1) * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); } }
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+        const ceil = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#D8D3C6", side: THREE.DoubleSide, fog: true })); ceil.name = "MhCanopyCeiling"; add(ceil); own.push(ceil.material);
+        const LP = [];
+        for (const ld of P.lanes) for (let u = P.canopy[0] + 3; u < P.canopy[1] - 2; u += 6) { F.pt(u, RD + dir * ld, p); LP.push([{ x: p.x, z: p.z }, 1.6, 0.06, 2.2, "#FFF8E1", p.h, 5.5]); }
+        const lamps = new THREE.Mesh(colorBoxes(LP), new THREE.MeshBasicMaterial({ vertexColors: true, fog: true })); lamps.name = "MhCanopyLamps"; add(lamps); own.push(lamps.material);
+    }
+    // over each inbound lane, on the canopy's front: what the lane is (lit boards)
+    P.lanes.forEach((ld, i) => {
+        F.pt(P.canopy[0] - 0.4, RD + dir * ld, p);
+        const tex = laneTex(i === P.lanes.length - 1 ? "pass" : "toll");
+        const b = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.1), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: true }));
+        b.position.set(p.x, 4.85, p.z); b.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(b); own.push(b.geometry, b.material);
+    });
     // the arms (one per inbound lane: pivot on the island to its right) + the lane lights
     const armMat = new THREE.MeshStandardMaterial({ color: "#F4F4F4", roughness: 0.6 }), armRed = new THREE.MeshStandardMaterial({ color: "#D32F2F", roughness: 0.6 });
     own.push(armMat, armRed);
@@ -161,15 +184,45 @@ function buildCopy(m, S) {
     const T = buildTube({ len: M.tube.len, P: F.P, style: m.id, berm: true, sign: m.id === "a" ? L.SIGNS.tunnelA.slice(0, 1).concat(["MANHATTAN", "NO LANE CHANGES · NO HONKING (we know)"]) : L.SIGNS.tunnelB.slice(0, 1).concat(["MANHATTAN", "it's yellow inside. don't ask."]), name: "MhLapTube" + m.id.toUpperCase() });
     group.add(T.group);
     // the toll board on the canopy's face (toward the way in)
-    F.pt(P.canopy[0] - 0.3, dMid, p);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.5), new THREE.MeshBasicMaterial({ map: signTex(m), side: THREE.DoubleSide }));
-    sign.position.set(p.x, 6.7, p.z); sign.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(sign); own.push(sign.geometry, sign.material);
+    F.pt(P.canopy[0] - 0.6, dMid, p);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), new THREE.MeshBasicMaterial({ map: signTex(m), side: THREE.DoubleSide }));
+    sign.position.set(p.x, 7.75, p.z); sign.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(sign); own.push(sign.geometry, sign.material);
     ctx.scene.add(group);
     const ms = performance.now() - t0;
     MOUTH_STATE.built++; MOUTH_STATE.ms += ms; MOUTH_STATE.worst = Math.max(MOUTH_STATE.worst, ms);
     // (the collectors' heads: where their bubbles come from)
     const heads = P.islands.slice(0, -1).map(k => { const o = new THREE.Object3D(); F.pt(P.booths, RD + dir * k, p); o.position.set(p.x, 2.2, p.z); group.add(o); return o; });
-    return { F, m, S, group, tube: T, arms, lights, heads, dispose() { if (group.parent) group.parent.remove(group); T.dispose(); for (const x of own) x.dispose && x.dispose(); } };
+    const people = [];
+    // the collectors: a cartoon figure in each booth's window, facing the lane she pulls up in (Marv: blue uniform +
+    // a cap; Dolores: brown cardigan, red hair) — code-built, one vertex-coloured mesh per mouth
+    {
+        const look = m.id === "a" ? { top: "#3949AB", hair: "#5D4037", cap: "#1A237E" } : { top: "#8D6E63", hair: "#C62828", cap: null };
+        const F2 = [];
+        for (const b of booths) {
+            const fx = Math.cos(b.h) * dir, fz = -Math.sin(b.h) * dir;      // (toward the lane at the booth's left: −d)
+            const at = (dx, y) => ({ x: b.x + fx * dx, z: b.z + fz * dx });
+            F2.push([at(0.15), 0.62, 0.75, 0.42, look.top, b.h, 1.05], [at(0.15), 0.78, 0.18, 0.5, look.top, b.h, 1.62]);       // torso, shoulders
+            F2.push([at(0.32), 0.17, 0.5, 0.17, look.top, b.h, 1.2]);                                                            // an arm on the sill
+            F2.push([at(0.15), 0.4, 0.42, 0.4, "#F1C27D", b.h, 1.8], [at(0.1), 0.44, 0.14, 0.44, look.hair, b.h, 2.2]);         // head, hair
+            if (look.cap) F2.push([at(0.15), 0.46, 0.14, 0.46, look.cap, b.h, 2.26], [at(0.42), 0.3, 0.05, 0.34, look.cap, b.h, 2.27]);   // cap + brim
+            F2.push([at(0.36), 0.05, 0.08, 0.3, "#3E2723", b.h, 2.02]);                                                          // a mouth that talks a lot
+        }
+        if (F2.length) { const fm = new THREE.Mesh(colorBoxes(F2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); fm.name = "MhCollectors"; add(fm); own.push(fm.material); people.push(fm, fm); }
+    }
+    return { F, m, S, group, tube: T, arms, lights, heads, people, dispose() { if (group.parent) group.parent.remove(group); T.dispose(); for (const x of own) x.dispose && x.dispose(); } };
+}
+const LANETEX = {};
+function laneTex(kind) {
+    if (LANETEX[kind]) return LANETEX[kind];
+    const c = document.createElement("canvas"); c.width = 384; c.height = 136;
+    const g = c.getContext("2d");
+    g.fillStyle = kind === "pass" ? "#6A1B9A" : "#1B5E20"; g.fillRect(0, 0, 384, 136);
+    g.strokeStyle = "#fff"; g.lineWidth = 6; g.strokeRect(5, 5, 374, 126);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "800 46px Fredoka, Arial, sans-serif"; g.fillText(kind === "pass" ? "EASY-PEASY" : "TOLL " + TOLL.price + " 🪙", 192, 50, 360);
+    g.font = "700 30px Fredoka, Arial, sans-serif"; g.fillText(kind === "pass" ? "pass only · roll through" : "stop at the booth", 192, 102, 360);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return (LANETEX[kind] = t);
 }
 let TOLLTEX = {};
 function signTex(m) {
@@ -178,7 +231,7 @@ function signTex(m) {
     const g = c.getContext("2d");
     g.fillStyle = "#1B5E20"; g.fillRect(0, 0, 1024, 128); g.strokeStyle = "#fff"; g.lineWidth = 6; g.strokeRect(6, 6, 1012, 116);
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "800 58px Fredoka, Arial, sans-serif";
-    g.fillText(`TOLL ${ctx.manhattan ? ctx.manhattan.toll.price : 8} 🪙 · ${m.id === "a" ? "INTO MANHATTAN" : "INTO MANHATTAN"} · OUT IS FREE`, 512, 66, 990);
+    g.fillText(`${m.id === "a" ? "DEAD BATTERY TUNNEL" : "HOLLANDAISE TUNNEL"} · TOLL ${TOLL.price} 🪙 · OUT IS FREE`, 512, 66, 990);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return (TOLLTEX[m.id] = t);
 }

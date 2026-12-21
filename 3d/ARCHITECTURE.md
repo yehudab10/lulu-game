@@ -2061,7 +2061,7 @@ animation fails. At the wheel `playCar(kind, { prop, beat, keepProp })` raises a
 the car's head anchor's parent, hidden when idle) through `CAR_KINDS` keyframes (rotZ out / across, rotX to the wheel); the
 thing rides in its hand and leaves at the beat (the toss flies from there; the lampshade shows on her head then). A GIVE to a
 homes crowd neighbour (`target.ped`) sets their lookAt + point (reach) and a wave / hop on arrival; SQUEAK wobbles the chicken.
-Friends see her hand + worn prop (`x.hi`); her prop GESTURES are not on the wire (that would be a new field — rule 11).
+Friends see her hand + worn prop (`d.hi` / `x.hi`) AND what she does with it: `act()` stamps `R.wire = {code (act.js WIRE index, append-only), seq, t: game time}`, `ctx.houseitems.wireAct` = [code, seq] for 1.3 s of game time (≥ one 1 s send) → multiplayer `d.ha` / party `x.ha` on her EXISTING update (~10 bytes, 0 messages; coordinator-approved, rule 11); the receivers (ghosts.js / party/remote.js) clamp it and call `playOther(person, ha, hand)` — once per seq, within 40 m, the same KINDS through `otherEnv(person)`. Landing 4 + no hard limits (golden rule 14): `fresh(kind, key)` (S.mem timestamps) against `data.js WORLD` seconds — inside it the world says `AGAIN[...]` and nothing is remembered / owed again (no "≤ N a day"). `fry(rt, u)` (usables' oven / lit stove asks `canFry(u)`, once a thing a visit), `favouriteOf(key)` (a family's favourite gift: GIVE_fav = asked, a favour), contexts `chickenFetch` / `pillowPet` (PROBES `pet`: `ctx.pets.active()` → played / petted), homes/stage.js `catchFor`: a grown-up catching her with a broom → the cleaning-lady catch (always after dark, else half the time).
 
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
 house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
@@ -6262,7 +6262,9 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 ## Gelt Street careers + the crooked side (`features/finance/`, roadmap 74 D, `ci/finance`)
 
 The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3d/docs/next/ci-finance.md`). → `ctx.finance`
-{ on, names, spots(roomId), deskRoom(), jobs(), debug }. Events `finance:job` / `finance:shift` / `finance:ticket`.
+{ on, names, spots(roomId), deskRoom(), jobs(), commission, debug }. Events `finance:job` / `finance:shift` / `finance:ticket` / `finance:case`.
+- **`ctx.finance.commission`** (`commission.js`, for ci/ipo): `file(def)` → off (a row at Gittel's 📜 filing window), `case(def)` (a
+  listed shop's caught fraud → law's charge, the subpoena, page one, the listing ban; no money), `banned(t)`, `open()`, `room()`.
 - **Data + rules are PURE** (`data.js`, `rules.js`; Node test `financerules` from landing 5). `SWITCH` one key a landing; `NAMES`
   = every parody name in ONE place (agreed with ci/wallst + ci/stocks); `STANDIN` = the desk's spot map in the bank lobby; `CLIENTS`
   (NPCs, a grown-up's own money: `fit.what` × `fit.size` → q); `WHAT` / `SIZE` / `ASK`. `rules.js › ticketQ(client, what, size)` =
@@ -6349,7 +6351,7 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
   instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /
   yeshiva / kollel / mikvah (`ctx.town.spot`). A person she robbed knows her for the rest of the visit.
-- **Money**: every take → `S.hot` (≤ `HOT.cap`), never the wallet. `law:booked` seizes it. Velvel's shack offers "🧾 Wash
+- **Money**: every take → `S.hot` (NO cap — golden rule 14: a fat purse is heavy, `RISK.heavy` per 100 hot, and a load over `HOT.load` washes at `HOT.taper` of the rate, `rules.js › washed`), never the wallet. `law:booked` seizes it. Velvel's shack offers "🧾 Wash
   the hot money" through `ctx.underworld.velvelRow({ id, label(), act(D) })` (underworld/mechanic.js › ROWS — any feature
   can add a row there).
 - **Risk** (`rules.js › riskOf`): the way's base + the place's memory (`alertAfter` / `alertNow`, calms per real day) +
@@ -6363,9 +6365,32 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
 - **The coin rule** (golden rule 5 › Corruption may pay): `rules.js › simulate` runs thousands of careers; test
   `robberyrules` proves one careful job may pay a little, a farm (every 2 or 10 minutes) and the same tills every day lose,
   and no job's clean take beats an honest hour (150).
-- **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
-  at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
-  crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.
+- **L5a — the big street jobs** (`atm.js`, `truck.js`, `streettill.js`, helpers `kit.js`): 🚚 the ARMOURED TRUCK's round
+  (`rules.js › roundDay(town, dayNum)`: `TRUCK.days` weekdays a week, seeded by the town + the week — the world's schedule;
+  it pulls up in the world clock's morning when she's near the bank, at the nearest free stretch of parking lane
+  (`kerbBy`, town/plan.js' streets — a no-parking zone too), a guard walking sacks in; `S.truckDay` = this round came);
+  🏧 the ATM's service hatch (a second ✋ at useit's machine's side; `atmNow(town, day, hour, { robbed, truckHit })` = the
+  last round's fill drained by the hour — robbed or the truck hit → empty until the next round; Velvel's row sells the
+  made-up "service key"; the camera = a warrant always); 🛒 the makolet's till on the street (shops' counter keeper,
+  found by name `ShopKeeper_makolet` — `TILL.makolet`, the room-till ways on the street dialog). The bank's memory
+  `bank@<town>` is shared by the envelope, the ATM and the truck (the next round brings a second guard). `copOutside(charges,
+  { fast })` — the cop sooner and closer. `rob:job.way` gains `atm` · `truck`; `place` is `<place>@<town>` (bank@midwood,
+  makolet@lakewood…).
+- **L5b** (`cage.js`, `links.js`): 🎰 the casino cage — on `interior:enter` "casino" two hots beside casino's own "💵 The cage"
+  (`robCage` the side door, `robChips` the window); `rules.js › countNight(dn)` (one Mon–Thu night a week) + `cageNow`; the
+  place `cage@jfk` forgets at `CAGE.forget` (slower than a shop: `alertNow(rec, now, calm)` takes the rate); chips wash at
+  `CAGE.chips.rate` unless the eye calls it in (`seize` + a warrant). ☂️ `rob:job` with a take at a shop → `ctx.corp.effect("nebech",
+  { costs })`; in HER player shop (playershops/room.js › `ROOM.cur.mode === "owner"`) a hot `robClaim` → `rules.js › claimRisk(claims)`
+  (her claims fade over `CLAIM.memory` days) — a clean cheque or INSURANCE FRAUD. 🏦 `heist:job` escaped / busted → `bank@<town>`
+  alert (heist's pay + cooldown untouched).
+- **L5c** (`news.js`, `rings.js`): 📰 two react world rows (`ctx.react.addWorld` → connect): `robBlotter` (the pizza man, while
+  `S.news` — her latest big or seen job, `BLOTTER.days`) and `robBlotterDesk` (status ≥ 3). 👮 two rows pushed into careers' cop
+  call table at boot (`roles/index.js › ROLES.cop.calls`, guarded, by id): `robTill` (min 1), `robTruck` (min 4 — the detective);
+  their `ask` is a getter (the victim describes HER while `S.news`). 🔦 `secrets:robbed` → `S.grudge` → after `RINGS.after` s on
+  foot in that town the cousin walks up (family.js' collector pattern): give back × `RINGS.extra` (hot purse first, then her
+  wallet), run, or the Shmooze bluff; `ctx.secrets.remember(key)`; event `rob:ring { key, took }`.
+- **Seams left**: Gelt Street (manhattan / wallst, switched off) — a truck route / a bank tower there = a `TRUCK`-like row + a
+  `roundDay` of its own when they open; `ctx.stocks` listens to `rob:job` (its `place` is `<place>@<town>`).
 
 ## Manhattan (`features/manhattan/`, roadmap 74 A, `ci/tunnel`)
 
@@ -6465,6 +6490,26 @@ A NATURAL MARKET (2026-12-21): `rules.stateAt(row, T, evs)` → { price, era, de
 once, the rest over `NEWS.lagDays`). Holdings carry `era` (an old era = 💀, worth 0, thrown out for 0) and `divAt` (`settle`
 pays `divsBetween` × n before every trade, on 📱 render and once a minute; `stocks:dividend`). No `ctx.adult` gate.
 
+## Going public (`features/ipo/` + `server/stocks.mjs` v2, roadmap 77 A, `ci/ipo`)
+
+Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Three layers that share ONE pure module:
+- **`features/ipo/rules.js` (pure)** — `cleanMargin` (the auditor: related parties + the 20 % one-buyer rule), `multOf`,
+  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 11 × mult × d × cook
+  weeks, each week scaled by real margin ÷ the listing's, ≤ 1), `results` (weekly F + the pitch premium π), `quote` (F × π ×
+  stage 1's fair tape seeded "P:<ticker>" × `flowMult` (shared fading pressure through stage 1's `impact`, ±25 %) ×
+  `fadeMult` (pumps, raised dividends)), `fillOrder` (stage 1's `fill` on depth 800), `fadeHeat` / `lookOdds` / `looks`
+  (seeded by ticker + day), `restitution`, `divCut`. Every number in `data.js › IPO`.
+- **The relay (`server/stocks.mjs`, kill switch `WORLD.stocks`)** — tables `stock_list` (+ `s` = the listing's JSON),
+  `stock_hold` (+ `lost`, `acc`), `stock_books`, `stock_cust`, `stock_due`, `stock_case`, `stock_kv` (the Fund, bans,
+  debts). Everything time-based is LAZY: `settle(row, now)` runs results weeks, escrow weeks, the Commission's daily look,
+  "the shop is gone → delisted" whenever a listing is read (board, mine, an order, a sale). `onSale` is called by
+  `shops.mjs` at each real sale (`opts.onSale` — wired in `mp-worker.js` + `local-relay.js`): it books the sale and returns
+  the float's dividend + any debt, which shops.mjs takes out of the till share. `stockShopLinks(q)` = the shop links
+  (`shopsOf`, `shelfOf`, `tillTake`) both relays share. Coins never move player → player through a trade: the float is
+  the counterparty; what the relay owes a player sits in `stock_due` until `POST /stocks/collect`.
+- **The client (`features/ipo/`, landing 3)** — the road through people (the Commission's window, the auditor at her
+  shop, the lawyer, Kessler, the roadshow, the bell), her ticker on ci/stocks' board, letters. Not landed yet.
+
 ## Gelt Street (`features/wallst/`, roadmap 74 B, `ci/wallst`)
 
 What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and who walks there; four sessions build row 74
@@ -6491,7 +6536,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 - **The floor's crowd.** ~35 traders round five booths + the gallery's tour group + two phone clerks, all instanced
   (`kit.crowd`: homes' `SkinRig` with its thin far figure where the device can run it, else `Rig`; past `EX.lod` m homes'
   70-triangle `LodCrowd`) — how many by `busy()`, arms up when it's loud, a burst at the bell, drifting out after the close.
-  Only the people she talks to are Persons (Klinger, Mrs. Edelstein). Budget: ≈ 102 k triangles, 38 draws.
+  Only the people she talks to are Persons (Klinger, Mrs. Edelstein, Zalman the floor guard). Budget: ≈ 99 k triangles, 40 draws.
 - **Hooks** (`hooks.js`; `room` = a key above): `addDesk(room, { id, label, spot?|x,z, r?, who?, enabled?, action(rt) })`
   — a ✋ at a named spot (`spots(room)`: e.g. `broker.desk`, `fundFloor.desk1…3 / corner`, `regulator.counter`,
   `bank.desk`); a `broker` desk replaces the empty chair · `addRoomHook(room, fn(rt))` more business after the build ·

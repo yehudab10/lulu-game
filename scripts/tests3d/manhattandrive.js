@@ -15,7 +15,7 @@ module.exports = {
   viewport: UPRIGHT ? { width: 390, height: 844 } : { width: 844, height: 390 },
   deviceScaleFactor: SHOTS ? 2 : 1,
   hasTouch: true,
-  query: "&enable=world,foot,town,homes,atmos,manhattan,banter" + (SHOTS ? ",horizon,highwaylook" : ""),
+  query: "&enable=world,foot,town,homes,atmos,manhattan,banter,openworld" + (SHOTS ? ",horizon,highwaylook" : ""),
   save2d: { totalCoins: 300, cruiseUnlocked: true },
   save3d: { f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -25,7 +25,7 @@ module.exports = {
     const noon = () => g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
-    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.G.tutorial = false, true)`);
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 0, ctx.G.tutorial = false, true)`);   // (no invT: an invincible car blinks out of every other picture)
     await noon();
     // an autopilot in the page: steers the fake pad's stick at a list of world points (calibrated once), RT held
     await g(`(() => { const A = window.__auto = { pts: [], on: false, sign: 0, gas: 0.7, frames: 0, worst: 0, last: performance.now(), prev: null, worse: 0 };
@@ -69,6 +69,8 @@ module.exports = {
       const ok = await t.until(`__lulu3d.ctx.manhattan.in()`, "the swap: she's in Manhattan's tube", 60000);
       const S = await g(`(() => { const car = ctx.car, cam = ctx.camera, O = ctx.manhattan.origin; const A = window.__auto.atIn || {}; return { v: Math.round(A.v || 0), x: Math.round(car.pos.x - O.x), z: Math.round(car.pos.z - O.z), h: +(A.h || 0).toFixed(2), camD: +Math.hypot(cam.position.x - car.pos.x, cam.position.z - car.pos.z).toFixed(1), map: (() => { const W = ctx.manhattan.debug.SWAP, w = a => Math.atan2(Math.sin(a), Math.cos(a)); return W.hIn ? +Math.abs(w(W.hIn.to - (W.hLap - W.hIn.axis))).toFixed(3) : null; })(), enterMs: +(ctx.manhattan.debug.SWAP.enterMs || 0).toFixed(1), far: ctx.town.far(), worst: Math.round(window.__auto.worst), swap: ctx.manhattan.debug.SWAP.last }; })()`);
       t.check("in Manhattan's Dead Battery tube, heading north, her speed carried, the camera still right behind her", ok && S.v >= 6 && Math.abs(S.x + 160) < 9 && S.z < -1300 && S.map != null && S.map < 0.02 && Math.abs(S.h) < 1 && S.camD < 14, JSON.stringify(S));
+      const zin = await g(`ctx.openworld ? String(typeof ctx.openworld.zone === "function" ? ctx.openworld.zone() : ctx.openworld.zone) : null`);
+      t.check("friends see her in Manhattan's frame, not on the highway (openworld zone = the town)", zin === "manhattan", String(zin));
       t.check("no long frame on the way in (the town was built ahead in slices; entering takes a few ms)", S.enterMs < 40 && (SHOTS || S.worst < 400), S.worst + " ms worst · enter " + S.enterMs + " ms");
       await shot("tube-in");
     });
@@ -87,6 +89,8 @@ module.exports = {
       const ok = await t.until(`!__lulu3d.ctx.manhattan.in() && !__lulu3d.ctx.town.active`, "the swap out: back on the lap", 30000);
       const S = await g(`({ s: Math.round(ctx.car.s), d: +ctx.car.d.toFixed(1), v: Math.round(ctx.car.vF), road: ctx.world.road === ctx.world.highway, worst: Math.round(window.__auto.worst) })`);
       t.check("back on the lap in the Hollandaise's tube stub (lap ≈ 10,800–10,920, d ≈ 50), moving", ok && S.road && S.s > 10700 && S.s < 10960 && Math.abs(S.d - 50) < 8 && S.v > 4, JSON.stringify(S));
+      const zout = await g(`ctx.openworld ? String(typeof ctx.openworld.zone === "function" ? ctx.openworld.zone() : ctx.openworld.zone) : null`);
+      t.check("…and back on the highway's frame once she's out (zone \"\")", zout === "", String(zout));
       t.check("no long frame on the way out (the highway there streamed in, in slices)", SHOTS || S.worst < 400, String(S.worst));
       await shot("tube-out");
       // drive out: the portal, the approach (no toll this way), the slip, the highway's right lane
