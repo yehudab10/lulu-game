@@ -357,6 +357,19 @@ async function trial(f, data) {
     } else {
         if (tier && Math.random() < (tier.blunder || 0)) addFactor(court, "🤦 counsel BLUNDERED", -(0.45 + (tier.mitig || 0) * 0.7));
         verdict = deliberate(court, opt);
+        // (🪝 a DEFENSE_HOOKS option may carry ONE free appeal — features/careers' player judge: Judge Pfeffer re-rolls the
+        //  average odds; asked here, before anything is levied or counted. appeal(verdict) → { q, yes, no, says?, outcomes, done? } | null)
+        if (opt.appeal && !opt.bribe && verdict !== "dismissed" && !FORCE.verdict) {
+            try {
+                const ap = opt.appeal(verdict);
+                if (ap && Array.isArray(ap.outcomes)) {
+                    const k = await ask(f, "judge", ap.q, [ap.yes, ap.no], { fallback: 1, person: whoObj("judge") });
+                    check(f);
+                    if (k === 0) { if (ap.says) await say(f, "judge", ap.says); verdict = deliberate(court, { outcomes: ap.outcomes }); }
+                    if (ap.done) ap.done(k === 0, verdict);
+                }
+            } catch (e) { console.error("[law] appeal hook", e); }
+        }
         if (opt.bribe) {
             chargeCoins(opt.cost || 50);
             if (Math.random() < 0.6) verdict = "dismissed";
@@ -430,7 +443,8 @@ async function trial(f, data) {
 export const EVENT_HOOKS = [];
 /** 🪝 Another feature may add ONE defence row of its own to "how do you plead?" (features/careers: the family's 🤐 don't
  *  talk / 🗣️ talk): fn(charges, { solo }) → { label, says, outcomes: [[verdict, p], …] (DEFENSE_POOL's shape), picked?(charges) }
- *  | null. Its verdict is law's own deliberate() on those outcomes; `picked` runs once she's chosen it. */
+ *  | null. Its verdict is law's own deliberate() on those outcomes; `picked` runs once she's chosen it; `appeal(verdict)` (optional)
+ *  offers ONE free appeal before anything is levied — see the verdict above (features/careers' player judge). */
 export const DEFENSE_HOOKS = [];
 function hookEvent(court, info) {
     for (const h of EVENT_HOOKS) { try { const ev = h(court, info); if (ev && Array.isArray(ev.lines)) return ev; } catch (e) { console.error("[law] court event hook", e); } }

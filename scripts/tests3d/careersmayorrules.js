@@ -143,6 +143,7 @@ module.exports = {
     const runs = [0.2, 0.5, 1].map(greed => { const d = V.rng(1234 + greed * 10); let net = 0, out = 0, taken = 0; for (let i = 0; i < 3000; i++) { const r = G.simulate(28, greed, d); net += r.net; taken += r.taken; out += r.out ? 1 : 0; } return { greed, net: Math.round(net / 3000), taken: Math.round(taken / 3000), out: out / 3000 }; });
     t.check(`3 × 3,000 simulated terms of takes: a gamble, never a faucet — the greedier, the less she keeps of what she took and the likelier she's out (${JSON.stringify(runs)})`,
       runs.every(r => r.net < r.taken) && runs[2].net <= runs[0].net + 20 && runs[2].out > runs[0].out && runs[2].out > 0.8 && runs.every(r => r.net < 28 * 60));
+    t.check(`…sized the crimepay way: found = the traceable part back + the auditor's ${G.HEAT.fine} fine — a take now and then keeps pocket money, every day loses (${runs[0].net} · ${runs[2].net})`, runs[0].net > 0 && runs[0].net < 951 && runs[2].net < 0 && G.HEAT.fine > 0);
     t.check("what a take pays is 'some' (≤ 90 before the careers cap) — never from another player", Object.values(G.TAKES).every(x => x.pay > 0 && x.pay <= 90));
 
     // ── the save ──

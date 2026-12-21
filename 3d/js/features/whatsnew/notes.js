@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "doors-back-at-the-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Out the door you came in",
         text: "Leave the Exchange, the Grill or any room on Gelt Street and you're back on the sidewalk at its door. Same in Jerusalem and Tel Aviv." },
+    { id: "careers-family-friends", date: "2026-12-21", kind: "small", emoji: "🤝", title: "Family is for friends",
+        text: "A Don can ask a friend to the family table. Two Dons who both turn on turf settle a block over kugel. No coins change hands." },
+    { id: "careers-court-players", date: "2026-12-21", kind: "small", emoji: "👩‍⚖️", title: "A player on the bench",
+        text: "With Player law on, a player DA can argue your case. A player judge's ruling is yours to take or leave, with one free appeal." },
     { id: "friends-truly-playing", date: "2026-12-21", kind: "small", emoji: "👯", title: "Friends who are really there",
         text: "A friend who is playing shows as playing, even after your phone took a nap. And 👯 tells you when it just couldn't reach them." },
     { id: "secretary-doors", date: "2026-12-21", kind: "small", emoji: "🌷", title: "Get past the front desk",

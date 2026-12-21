@@ -16,6 +16,7 @@
 // minds yields SLOPE^k of the first (each adds a little less, never nothing) — the RISK is what grows.
 // Cartoon only: no weapons, nobody hurt, the threats are about pastry; no child, nothing holy on any block.
 
+import { cleanFam } from "./famfriends.js";
 export const DAY = 86400000;
 export const TURF = {
     base: 44,                       // a full envelope from a patient shopkeeper, at Soldier
@@ -45,8 +46,9 @@ export const blockById = (town, id) => (BLOCKS[town] || []).find(b => b.id === i
 
 /** Her turf state, made safe (f.careers.turf). */
 export function cleanTurf(raw) {
-    const T = { v: 1, b: {}, caseN: 0, caseAt: 0, name: "", sd: 0 };
+    const T = { v: 1, b: {}, caseN: 0, caseAt: 0, name: "", sd: 0, fam: cleanFam(null) };
     if (!raw || typeof raw !== "object" || raw.v !== 1) return T;
+    T.fam = cleanFam(raw.fam);          // (slice 5: friends in the family + opt-in turf — famfriends.js)
     const num = (x, d = 0) => (typeof x === "number" && isFinite(x) ? x : d);
     for (const [id, r] of Object.entries(raw.b || {})) {
         if (!/^[a-z0-9]{1,6}$/.test(id) || !r || typeof r !== "object") continue;

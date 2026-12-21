@@ -92,6 +92,8 @@ export function note(led, name, now) {
 export function officialWhy(o, name, kind = "arrest") {
     if (!o || !o.onShift) return "offShift";
     if (kind === "arrest" && o.role !== "cop") return "role";
+    if (kind === "prosecute" && o.role !== "da") return "role";
+    if (kind === "judge" && o.role !== "judge") return "role";
     if (o.paused) return "paused";
     if ((o.today | 0) >= (o.per || 3)) return "limit";
     if ((o.didToday || []).includes(name)) return "again";
@@ -110,3 +112,68 @@ export function runOutcome(samples, stopped) {
 export function spFor(spDay, now) { return spDay === DAYKEY(now) ? 0 : PL.sp; }
 export const coinsFor = () => 0;
 export { DAYKEY };
+
+// ── 🏛️ SLICE 3 — THE DA / A JUDGE VERSUS A PLAYER (plan §8.4 + §19.2) ──
+// The same protections as the arrest (targetWhy above, kind "prosecute" | "judge"), plus:
+//   · only while HER docket is open (the game booked her: law:arrest → law:verdict), only HER sheet (the game's own charges)
+//   · a player DA picks one of three things the game's own court already does: go easy (the lightest count leaves the sheet —
+//     law's own `drop`, only with two or more), the standard case (a line, nothing else), or press it (the "court is annoyed"
+//     nudge — the same −0.55 a surprise witness gives)
+//   · a player judge's ruling is a BAND — the odds of one of the game's own plain pleas (the kindest, the average, the
+//     harshest): never above the NPC maximum. SHE sees it at her plea and may take it or plead to the NPC as always; after a
+//     verdict from it, one free APPEAL to Judge Pfeffer (the average band, re-rolled) — rule 14: the world says no, visibly.
+export const COURT = { kinds: ["prosecute", "judge"], bands: ["lenient", "standard", "strict"], pickS: 60, caseS: 90, docketMs: 15 * 60 * 1000, sp: 1 };
+const V3 = ["dismissed", "fine", "jail"];
+const P = (o, v) => { const r = (o || []).find(x => x[0] === v); return r ? +r[1] : 0; };
+/** The three bands from law's DEFENSE_POOL (plain pleas only — never a bribe): the kindest (least jail, then most dismissed),
+ *  the average, the harshest (most jail, then least dismissed). → { lenient, standard, strict } as [[verdict, p], …] */
+export function bandsFrom(pool) {
+    const plain = (pool || []).filter(o => o && !o.bribe && !o.plea && Array.isArray(o.outcomes));
+    if (!plain.length) return null;
+    const by = (a, b) => P(a.outcomes, "jail") - P(b.outcomes, "jail") || P(b.outcomes, "dismissed") - P(a.outcomes, "dismissed");
+    const sorted = plain.slice().sort(by);
+    const avg = V3.map(v => [v, +(plain.reduce((s, o) => s + P(o.outcomes, v), 0) / plain.length).toFixed(4)]);
+    const norm = o => V3.map(v => [v, P(o, v)]);
+    return { lenient: norm(sorted[0].outcomes), standard: avg, strict: norm(sorted[sorted.length - 1].outcomes) };
+}
+/** Inside what the game's own judge could give: jail no likelier than the harshest plain plea, a dismissal no less likely
+ *  than the harshest's (the test's check that a player judge can never go above the NPC maximum). */
+export function withinNpc(outcomes, pool) {
+    const B = bandsFrom(pool); if (!B || !Array.isArray(outcomes)) return false;
+    const sum = V3.reduce((s, v) => s + P(outcomes, v), 0);
+    return Math.abs(sum - 1) < 0.02 && P(outcomes, "jail") <= P(B.strict, "jail") + 1e-9 && P(outcomes, "dismissed") >= P(B.strict, "dismissed") - 1e-9
+        && P(outcomes, "jail") >= P(B.lenient, "jail") - 1e-9;
+}
+/** What a player DA's pick does in law's court (an EVENT_HOOKS row's mechanics; the words are pvp.js's). */
+export function daEffect(band, nCharges) {
+    if (band === "lenient") return nCharges >= 2 ? { drop: 1 } : {};
+    if (band === "strict") return { nudge: "hurt" };
+    return {};
+}
+/** Where a court action can reach her: the arrest's places, except that a courthouse room / the booking / the cell before
+ *  her hearing are where it HAPPENS (only while her docket is open); serving a sentence (jail after a verdict, the federal
+ *  camp) stays off. f = placeWhy's f + { docket (open), serving }. → "" | reason */
+export function courtPlaceWhy(f) {
+    if (!f || f.dina) return "dina";
+    if (!f.careersOn) return "off";
+    if (!f.online) return "offline";
+    if (f.region && f.region !== "us") return "abroad";
+    if (f.lobby) return "lobby";
+    if (f.casino) return "room";
+    if (f.shabbos) return "shabbos";
+    if (f.serving) return "jailed";
+    return "";
+}
+/** Her docket: open from the game's arrest until its verdict (or COURT.docketMs). d = { charges, at, closed } → open? */
+export const docketOpen = (d, now) => !!(d && !d.closed && Array.isArray(d.charges) && d.charges.length && now - (d.at || 0) < COURT.docketMs);
+/** The docket's mark (who may see it): like markOf, with her sheet standing in for the ★ (the game booked her for it). */
+export const docketMark = (setting, d, placeReason, now) => (docketOpen(d, now) ? markOf(setting, d.charges.length, placeReason) : "");
+/** A pick that came back from an official — checked on HER device: the right case (aid), the right official, a real band,
+ *  inside the time. c = her open case { aid, kind, name, at }. → "" | reason */
+export function pickWhy(c, aid, fromName, band, now) {
+    if (!c || c.aid !== aid) return "case";
+    if (!fromName || fromName !== c.name) return "who";
+    if (!COURT.bands.includes(band)) return "band";
+    if (now - (c.at || 0) > COURT.caseS * 1000) return "late";
+    return "";
+}
