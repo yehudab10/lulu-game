@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "careers-player-law", date: "2026-12-21", kind: "small", emoji: "⚖️", title: "Player law, if you like",
+        text: "In Settings you can let player police arrest you, but only for what the game saw you do. It stays off unless you turn it on." },
     { id: "fedprison-yard", date: "2026-12-21", kind: "small", emoji: "🧑‍🤝‍🧑", title: "Company in the yard",
         text: "Other players at Shlufy Pines are inside with you: sit on the bench, walk the lap together. Sal has a plan. Sal always has a plan." },
     { id: "careers-blocks", date: "2026-12-21", kind: "small", emoji: "🕴️", title: "Whose block is it?",
