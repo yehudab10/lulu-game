@@ -69,7 +69,7 @@ export function clean(s) {
     if (s.ponzi && typeof s.ponzi === "object" && Number.isFinite(s.ponzi.n)) out.ponzi = { n: Math.max(0, Math.min(99, s.ponzi.n | 0)), took: Math.max(0, Number(s.ponzi.took) || 0), at: Number(s.ponzi.at) || 0 };
     if (s.fund && typeof s.fund === "object") {
         const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
-        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0 };
+        out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0, qn: num(f.qn, 0, 1e6, 0) };
         for (const k of Object.keys(f.w || {}).slice(0, 12)) if (Number.isFinite(f.w[k]) && Number.isFinite((f.base || {})[k]) && f.base[k] > 0) { out.fund.w[k.slice(0, 8)] = Math.max(0, Math.min(1, f.w[k])); out.fund.base[k.slice(0, 8)] = f.base[k]; }
     }
     return out;

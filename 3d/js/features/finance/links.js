@@ -16,18 +16,20 @@ import * as R from "./rules.js";
 
 export const LK = { force: {}, stats: { briefs: 0, moved: 0 }, SAVE: null };
 export const bindLinks = s => { LK.SAVE = s; };
-export const LINKS = { brief: { t: "ASFALT", pct: 0.04, why: "the city's paving contract" }, guru: "This Wednesday: KVELL YOUR PORTFOLIO™. Step one: buy my portfolio. Step two: there is no step two. (Not advice. Nothing here is advice. Especially me.)" };
+export const LINKS = { brief: { t: "ASFALT", pct: 0.04, why: "the city's paving contract", odds: 0.35 }, guru: "This Wednesday: KVELL YOUR PORTFOLIO™. Step one: buy my portfolio. Step two: there is no step two. (Not advice. Nothing here is advice. Especially me.)" };
 
 // the guru's line (additive: one more hello in the seminar's pool)
 if (SWITCH.links && GURU_ROW && Array.isArray(GURU_ROW.hi) && !GURU_ROW.hi.includes(LINKS.guru)) GURU_ROW.hi.push(LINKS.guru);
 
 const S = () => LK.SAVE;
 const stocksOn = () => { try { return !!(ctx.stocks && ctx.stocks.on && ctx.stocks.know && ctx.stocks.move); } catch (e) { return false; } };
-/** The advisor's briefing: once a real day, the contract is on her desk first. */
+/** The advisor's briefing: when the city HAS a contract coming (seeded by the real day, about one day in three — the world's
+ *  limit, not a counter), it's on her desk first; a contract can only be heard first once. */
+export const contractToday = dk => LK.force.contract != null ? !!LK.force.contract : R.h01(`contract:${dk}`) < LINKS.brief.odds;
 on("careers:call", e => {
     if (!SWITCH.links || !e || e.role !== "advisor" || !S() || !stocksOn()) return;
     const dk = R.dayKeyOf(Date.now());
-    if (S().tries.brief === dk && !LK.force.again) return;
+    if (!contractToday(dk) || (S().tries.brief === dk && !LK.force.again)) return;
     S().tries.brief = dk;
     S().pend = { t: LINKS.brief.t, pct: LINKS.brief.pct, why: LINKS.brief.why, d: R.dayIndex(Date.now()) };
     try { ctx.stocks.know(LINKS.brief.t, "finance:brief"); } catch (e2) { /* */ }
@@ -56,4 +58,4 @@ export function movers(list) {
         return list.slice().sort((a, b) => ch(b.t) - ch(a.t)).slice(0, Math.max(1, Math.min(3, list.length)));
     } catch (e) { return list; }
 }
-export const linksDebug = { LK, settle, movers, LINKS };
+export const linksDebug = { LK, settle, movers, LINKS, contractToday };
