@@ -112,7 +112,7 @@ module.exports = {
       t.check(`TAKES EVERY ONE — ${name}, a year: ${Math.round(m)} on average (a loss)`, m < 0);
     }
     const G = year(true), H = year(false);
-    t.check(`a year, HONEST: the deals made ${Math.round(H.deals)} (ahead), the jet cost ${Math.round(H.upkeep)} — the jet is a luxury, not an income`, H.deals > 0 && H.net < 0);
+    t.check(`a year, HONEST: the deals made ${Math.round(H.deals)} (ahead), the jet cost ${Math.round(H.upkeep)} — an honest year's deals stay far below the jet's upkeep (< 10 %)`, H.deals > 0 && H.deals < 0.1 * H.upkeep);
     t.check(`a year, GREEDY: the deals made ${Math.round(G.deals)} on average — a LOSS before a single coin of the jet's ${Math.round(G.upkeep)} upkeep (and before the court)`, G.deals < 0);
     t.check("greedy does worse than honest on the deals alone", G.deals < H.deals);
 

@@ -65,4 +65,31 @@ romance, nothing sexual; no child anywhere near a crooked deal; parody names onl
 Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals are her own results (rule 11's exception).
 
 ## Status
-- 2026-12-21: plan written. Landing 1 on main (aboard + the bills + the jet open to anyone: charter, or buy through the broker at 1.3×). Next: landing 2.
+- 2026-12-21: plan written. Landing 1 on main (aboard + the bills + the jet open to anyone: charter, or buy through the broker at 1.3×). Landing 2 (the suite as a standing booking through Zeitlin, the comp at the desk, Mr. Plotkin at the door when it's dropped) landing the same day. Next: landing 3, and the leasing company's man at the stand (the repo is a letter so far).
+
+## Hand-over (2026-12-21, after landing 2)
+**On main:** landing 1 (aboard + the bills + the jet open to anyone) and landing 2 (the suite as a home).
+- Code: `3d/js/features/highlife/` — `data.js` (every number + line), `rules.js` (pure maths), `index.js` (state, the bills,
+  Zeitlin's 📞 card, a 2-second timer for the played day — NOT a per-frame hud hook: one made core's crash check flip),
+  `aboard.js` (the guest + three deals), `suite.js` (the standing booking + Mr. Plotkin).
+- Edits in other folders (all additive, mine — no live power session): `power/jetcabin.js` (`npcMan`, `JCB.rows`, `camZ`),
+  `power/jet.js` (`flyWhy` asks `ctx.highlife.jetWhy`, `repossess()`, `buyPrice()` + no rung gate on charter / buy),
+  `power/jetstand.js` (the stand for anyone), `power/data.js` (`JET.broker` 1.3), `hotel/index.js` (`uncomp(from)`).
+- Tests: `highliferules` (sims), `highlife` (played: aboard, the bills, crooked deals, Shabbos, the broker's price),
+  `highlifesuite` (played: the booking, the drop, Plotkin in the lobby). Keep `power`, `powerjet`, `powerrules`, `hotel*`,
+  `core` green with them.
+- Pictures: `3d/docs/qa/highlife-aboard-*.png`, `highlife-plotkin-*.png`.
+**Left (landing 3 and polish):**
+1. The leasing company's man at the jet stand (the repo is only a letter today) — a person by Gluckstern's gate the next visit,
+   like Plotkin (`power:jet` `lapsed` with `by: "highlife"`).
+2. The investors' dinner (the TKA's mezzanine, evenings): pitches from `ctx.corp` / `ctx.stocks`; a merger the mayor helps
+   (an envelope through power's deals pattern) or blocks.
+3. The private table at Resorts Whirled (casino's wager exception; a real edge; `ctx.casino`).
+4. The after-party in the suite (`ctx.buzz`'s invented items only) + the morning after (a hangover, a damage bill on THE
+   BILLS, the Shmooze). Nothing sexual, no child present.
+5. A suite abroad (King Dovid via `ilhotel`) on the same booking; a Manhattan penthouse only if `ctx.manhattan` is on.
+6. ci/finance part 2 will emit `finance:bonus` — a natural moment for Zeitlin to say "now you can afford the jet".
+7. Fines: what she has is taken now, the rest goes on Zeitlin's statement as a debt (the same falling-behind ladder).
+8. **For the nightly's owner:** `scripts/tests3d/core.js` › "a head-on crash costs a heart" (+ "the crash rumbles the
+   controller") failed 2/2 with highlife registering a per-frame `hook("hud", …)` that returned at once (the feature OFF in
+   that test), and passed 3/3 without it; a 2-second `setInterval` instead passes. The check looks timing-sensitive.
