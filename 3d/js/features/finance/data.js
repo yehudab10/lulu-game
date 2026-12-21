@@ -9,7 +9,7 @@
 export const ID = "finance";
 /** The switches, one per landing: on (the feature) · broker (the retail desk + its licence) · trader · analyst · fund ·
  *  regulator · crook (the crooked side) · links (the connections). `?finance=0|1`; a test page only with `&enable=…finance…`. */
-export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: false };
+export const SWITCH = { on: true, broker: true, trader: true, analyst: true, fund: true, regulator: true, crook: true, links: true };
 
 export const DAY = 86400000;
 

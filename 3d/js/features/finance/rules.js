@@ -59,6 +59,7 @@ export function clean(s) {
     if (s.takes && typeof s.takes === "object") for (const [k, v] of Object.entries(s.takes)) if (CROOK.plays[k] && Array.isArray(v)) out.takes[k] = v.filter(x => Array.isArray(x) && Number.isFinite(x[0]) && Number.isFinite(x[1])).slice(-60).map(x => [x[0], Math.max(0, Math.min(1e5, x[1]))]);
     if (Array.isArray(s.caught)) out.caught = s.caught.filter(x => Array.isArray(x) && Number.isFinite(x[0]) && CROOK.plays[x[1]]).slice(-20).map(x => [x[0], x[1], Math.max(0, Number(x[2]) || 0)]);
     if (Number.isFinite(s.ban)) out.ban = s.ban | 0;
+    if (s.pend && typeof s.pend === "object" && typeof s.pend.t === "string" && Number.isFinite(s.pend.pct)) out.pend = { t: s.pend.t.slice(0, 8), pct: Math.max(-0.08, Math.min(0.08, s.pend.pct)), why: String(s.pend.why || "").slice(0, 60), d: s.pend.d | 0 };
     if (s.ponzi && typeof s.ponzi === "object" && Number.isFinite(s.ponzi.n)) out.ponzi = { n: Math.max(0, Math.min(99, s.ponzi.n | 0)), took: Math.max(0, Number(s.ponzi.took) || 0), at: Number(s.ponzi.at) || 0 };
     if (s.fund && typeof s.fund === "object") {
         const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);

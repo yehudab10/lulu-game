@@ -2,12 +2,12 @@
 //   • the listings (9, six letters, the game's own companies) + every reader's shape; the same price for the same instant
 //   • the broker (ctx.stocks.broker.desk(rt) — ci/wallst's desk API, driven by a scripted room): three sentences, a PRACTICE
 //     account first, an order he prices and asks again for → paper shares, the wallet untouched
-//   • the real account (ctx.adult): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; NO caps —
+//   • the real account (for everyone): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; NO caps —
 //     a big order fills worse by the share (depth), past a thin company's float much worse; a real event (corp:caught at Kumquat) drops the price at once (stocks:move); sell → coins back,
 //     less than paid (the fees); her own good day at the office leaves a `know` mark the regulator can read in trades()
 //   • no daily cap (20 trades in a row fill); shut at night / Saturday / Yom Tov / when forced closed (a person's line)
 //   • 📱 › 📈: the row, the pin's two-press order (the first press only shows the price + the fee)
-//   • ?adult=0: practice shares only, a real account says "adult"
+//   • 💵 a quarter's dividend; 💀 Kugel Air goes bust (its shares die) and lists again later
 // STOCKS_PICS=1 → 3d/docs/qa/stocks-phone-<w>x<h>.png + stocks-broker-<w>x<h>.png
 module.exports = {
   name: "stocks",
@@ -38,8 +38,8 @@ module.exports = {
         return { before, said, h: S.holdings(true), acc: S.accounts() }; })()`);
       const all = r.said.join("\n");
       t.check(`before an account an order says "account" (${r.before})`, r.before === "account");
-      t.check("Mendy explains it in three sentences and says it's not advice", /slice of a company/.test(all) && /That's how I eat/.test(all) && /not advice|Not your adviser/i.test(all), all.slice(0, 600));
-      t.check("practice comes FIRST, real coins second (18+)", /\[📝 A practice account[^\]]*\| 🪙 A real account/.test(all));
+      t.check("Mendy explains it in three sentences and says it's not advice", /slice of a company/.test(all) && /how I eat/.test(all) && /not advice|Not your adviser/i.test(all), all.slice(0, 600));
+      t.check("practice (to learn) and a real account are both offered, side by side", /\[📝 A practice account[^\]]*\| 🪙 A real account/.test(all));
       t.check("he prices the order and asks again before it happens", /plus my \d+ — that's \d+ practice coins\. Sure\?/.test(all));
       t.check(`→ 1 Gold Star in paper shares, ${r.h.cash} practice coins left, a practice account only`, r.acc.practice && !r.acc.real && r.h.rows.length === 1 && r.h.rows[0].t === "STICKR" && r.h.cash < 1000, JSON.stringify(r.h));
       t.check("the wallet is untouched by practice", (await coins()) === 1000);
@@ -57,7 +57,7 @@ module.exports = {
       t.check(`a dry order (${r.dry.paid} coins, fee ${r.dry.fee}) never spends`, r.dry.ok && r.dry.why === "dry" && r.c1 === r.c0);
       t.check(`no cap: a big order is priced, worse per share (1 → ${r.one.price}, 90 → ${r.big.price} avg), and it says "coins" only because she hasn't got them`, r.big.why === "coins" && r.big.price > r.one.price);
       t.check(`buy 3 Kumquat: exactly ${r.b.paid} coins left the wallet (${r.c0} → ${r.c2})`, r.b.ok && r.c0 - r.c2 === r.b.paid);
-      t.check(`Kumquat caught padding a bill → the price drops at once ${r.p0} → ${r.p1} (stocks:move ${JSON.stringify(r.mv[0] || {})})`, r.p1 < r.p0 * 0.95 && r.mv.length === 1 && r.mv[0].t === "KUMQAT");
+      t.check(`Kumquat caught padding a bill → the price drops at once (40 % now, the rest over three days) ${r.p0} → ${r.p1} (stocks:move ${JSON.stringify(r.mv[0] || {})})`, r.p1 < r.p0 * 0.985 && r.mv.length === 1 && r.mv[0].t === "KUMQAT");
       t.check(`sell 3: ${r.s.paid} coins back (fee ${r.s.fee}) — less than paid`, r.s.ok && r.c3 - r.c2 === r.s.paid && r.s.paid < r.b.paid && r.h === 0);
       await t.frames(80);
       t.check("the SAVED wallet matches", (await savedCoins()) === (await coins()));
@@ -100,11 +100,18 @@ module.exports = {
       await pic("broker");
     });
 
-    await step("?adult=0", async () => {
-      if (!await t.boot(module.exports.query + "&adult=0")) return;
-      await t.until(`__lulu3d.state === "title"`, "title", 90000);
-      const r = await g(`(() => { const S = ctx.stocks; ${D}.FORCE.open = true; return { adult: ctx.adult, real: S.account(false).why, pr: S.account(true).ok, b: S.buy("NEBECH", 1, { practice: true }).ok, rb: S.buy("NEBECH", 1).why }; })()`);
-      t.check(`without the 18+ switch: practice shares only (real account: "${r.real}", a real order: "${r.rb}")`, r.adult === false && r.real === "adult" && r.pr && r.b && (r.rb === "account" || r.rb === "adult"));
+    await step("💵 dividends + 💀 a listing that dies", async () => {
+      const r = await g(`(async () => { const S = ctx.stocks, R = ${D}.R, Dd = ${D}.D, T0 = Date.now(); ${D}.DBG.T = T0; ${D}.FORCE.open = true;
+        S.account(true); const c0 = ${D}.S.pr.cash; const b = S.buy("NEBECH", 10, { practice: true });
+        const x = R.exDates(T0, T0 + 200 * 864e5)[0]; ${D}.DBG.T = x + 3600e3; const c1 = ${D}.S.pr.cash; const paid = S.settle(); const c2 = ${D}.S.pr.cash;
+        const kg = Dd.LIST.find(r => r.t === "KUGAIR"); let bust = null; for (let y = 0; y < 79 && !bust; y++) for (const e of R.yearEvents(kg, y)) if (e.kind === "bust" && e.at > x + 864e5 && !bust) bust = e.at;
+        ${D}.DBG.T = bust - 864e5; const kb = S.buy("KUGAIR", 3, { practice: true });
+        ${D}.DBG.T = bust + 864e5; const q = S.quote("KUGAIR"), h = S.holdings(true).rows.find(r => r.t === "KUGAIR"), nb = S.buy("KUGAIR", 1, { practice: true }).why, sd = S.sell("KUGAIR", 3, { practice: true });
+        ${D}.DBG.T = bust + Dd.LIFE.dark + 864e5; const q2 = S.quote("KUGAIR"); ${D}.DBG.T = null;
+        return { b: b.ok, paid, c1, c2, kb: kb.ok, dead: q.dead, h, nb, sd, q2 }; })()`);
+      t.check(`a quarter's dividend on 10 Nebech Mutual: ${r.paid} practice coins (${r.c1} → ${r.c2})`, r.b && r.paid > 0 && r.c2 === r.c1 + r.paid);
+      t.check(`Kugel Air goes bust: the quote says dead, her 3 shares are 💀 worth 0, no buying ("${r.nb}"), throwing them out pays 0 (${JSON.stringify(r.sd)})`, r.kb && r.dead && r.h && r.h.dead && r.h.value === 0 && r.nb === "dead" && r.sd.paid === 0);
+      t.check(`…and a new listing comes back later (era ${r.q2.era}, ${r.q2.price})`, !r.q2.dead && r.q2.era >= 1 && r.q2.price > 0);
     });
   },
 };

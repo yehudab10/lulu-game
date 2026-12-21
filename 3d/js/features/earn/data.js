@@ -47,7 +47,7 @@ export const SKIP_ROOMS = new Set(["storefront"]);
 
 // ── 🕐 SHIFTS (stage 2): a short paid shift at a real place in town — ✋ the HELP WANTED sign by its door (or 📱 💼 Jobs ›
 //    Shifts › Show me). A timed task; done in time → pay[0] … pay[1] (the faster, the more); late → no pay, and it
-//    doesn't use up the day's shift. At most SHIFT.perDay a real day across all places, SHIFT.perPlace at each.
+//    doesn't use up the day's shift. SHIFT.perDay a real day at full pay across all places, SHIFT.perPlace at each; then less (ci/limits).
 //    kind "doors": take something to `n` lived-in front doors in this town (a beacon at each, on foot or in the car);
 //    kind "boxes": carry `n` boxes one at a time from the truck at the kerb to the door. ──
 /** 🌅 THE FIRST JOB OF THE DAY (the owner via the coordinator, 2026-11-29: close the casual gap with levers that add
@@ -56,6 +56,12 @@ export const SKIP_ROOMS = new Set(["storefront"]);
  *  pays were raised ×1.25 the same day (same caps); tuned with scripts/tests3d/earnplay.js (casual ≈ 1.8–2× its before,
  *  a mixed hour ≤ 2.3×). */
 export const FIRST_JOB = 100;
+/** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either; ci/limits): a job past the day's `free` full-pay ones still
+ *  happens — it pays × THIN for each one past (½, ¼, …): the boss has less work, the town has had its rides, Feldman's left
+ *  with the small boxes. A day's pay from one kind of job tends to (free + 1) full ones and never reaches it (golden rule 5
+ *  by economics — scripts/tests3d/earnlimits.js). */
+export const THIN = 0.5;
+export const thin = (n, free) => (n < free ? 1 : Math.pow(THIN, n - free + 1));
 
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
@@ -106,10 +112,10 @@ export const SHIFTS = {
 
 // ── 📦 DELIVERIES (stage 3): Mr. Feldman at a rest area's depot needs a box taken to a shop in town (any player — his
 //    shop owners' wholesale is the other half of his stand). Paid when she reaches the shop's door: pay[0] … pay[1] by
-//    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day. ──
+//    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day at full pay, then × earn THIN each (ci/limits). ──
 export const DELIVERY = { perDay: 4, pay: [100, 150], quick: 240, slow: 600, reach: 4, carReach: 8 };
 // ── 🙋 RIDES IN TOWN (stage 3): now and then someone on the pavement waves for a ride while she drives in town; pull up
-//    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day. ──
+//    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day at full pay, then × earn THIN each (ci/limits). ──
 export const TOWN_RIDE = { perDay: 6, pay: [50, 75], every: [20, 45], ahead: [45, 110], quick: 60, slow: 180, pickup: 6, drop: 8, far: [110, 400], lose: 140 };
 
 // ── stage 4: little things she runs into ──

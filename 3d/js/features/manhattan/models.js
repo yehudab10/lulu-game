@@ -36,10 +36,22 @@ function shaft(g, M, w, d, y0, y1, floor = 3.6, z = 0) {
     // two piers up the street face so the bands read as windows, not stripes
     for (const sx of [-1 / 6, 1 / 6]) box(g, M.walls, 0.7, h, 0.3, sx * w, y0 + h / 2, z + d / 2 + 0.1);
 }
+/** The street floor: stone piers, big shop windows (the glow look: glass by day, lit at night), a lobby door, a fascia,
+ *  an awning over the windows — what she sees from the sidewalk and behind the car. */
 function base(g, M, w, d, h) {
     box(g, M.base, w + 0.4, h, d + 0.4, 0, h / 2, 0);
-    box(g, M.dark, w * 0.3, h * 0.62, 0.2, 0, h * 0.31, d / 2 + 0.25);          // the entrance
-    box(g, M.trim, w + 0.8, 0.6, d + 0.8, 0, h + 0.3, 0);                       // a string course
+    const f = d / 2 + 0.22, wh = Math.min(3.4, h - 1.4), nb = Math.max(2, Math.round(w / 4.2)), bw = (w - 0.6) / nb;
+    for (let k = 0; k < nb; k++) {
+        const x = -w / 2 + 0.3 + bw * (k + 0.5);
+        if (k === Math.floor(nb / 2)) { box(g, M.dark, bw * 0.7, wh, 0.2, x, 0.1 + wh / 2, f); box(g, M.trim, bw * 0.8, 0.25, 0.3, x, wh + 0.25, f + 0.05); continue; }   // the lobby door
+        box(g, M.shop, bw - 0.7, wh - 0.5, 0.12, x, 0.6 + (wh - 0.5) / 2, f);                 // a shop window
+        box(g, M.trim, bw - 0.5, 0.28, 0.3, x, 0.35, f + 0.04);                               // its sill
+    }
+    for (let k = 0; k <= nb; k++) box(g, M.pier, 0.55, h, 0.5, -w / 2 + 0.3 + bw * k, h / 2, f + 0.05);      // the piers
+    box(g, M.fascia, w + 0.2, 0.9, 0.3, 0, wh + 0.9, f + 0.08);                              // the fascia (a sign band)
+    const aw = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.12, 1.6), M.awning);           // an awning, tilted
+    aw.position.set(0, wh + 0.2, f + 0.8); aw.rotation.x = 0.28; g.add(aw);
+    box(g, M.trim, w + 0.8, 0.6, d + 0.8, 0, h + 0.3, 0);                                    // a string course
 }
 
 export const DIMS = {
@@ -49,12 +61,14 @@ export const DIMS = {
     mh_low: { w: 14, d: 16, prot: 0.6 },
 };
 function mats(walls, trim, baseC) {
-    return { walls: mat("Walls", walls), trim: mat("Trim", trim), base: mat("Base", baseC), dark: mat("Door", "#2A2F36"),
-        win: mat("Window", "#2C3E50", { roughness: 0.35 }), roof: mat("Roof", "#4A4F55") };
+    return { walls: mat("Walls", walls), trim: mat("Trim", trim), base: mat("Base", baseC), dark: mat("Door", "#3A3F46"),
+        win: mat("Window", "#3B5266", { roughness: 0.35 }), roof: mat("Roof", "#4A4F55"),
+        shop: mat("ShopWindow", "#A9C7D8", { roughness: 0.25 }), pier: mat("Pier", "#E2DACB"), fascia: mat("Fascia", "#263238"),
+        awning: mat("Awning", "#2E7D32") };
 }
 function towerA() {
     const g = new THREE.Group(); g.name = "MhTowerA";
-    const { w, d } = DIMS.mh_tower_a, M = mats("#C9B99A", "#E9E1CF", "#8C7F6A");
+    const { w, d } = DIMS.mh_tower_a, M = mats("#C9B99A", "#E9E1CF", "#B8AA92");
     base(g, M, w, d, 8);
     shaft(g, M, w, d, 8.6, 46);
     box(g, M.trim, w + 0.6, 0.8, d + 0.6, 0, 46.4, 0);
@@ -66,7 +80,7 @@ function towerA() {
 }
 function towerB() {
     const g = new THREE.Group(); g.name = "MhTowerB";
-    const { w, d } = DIMS.mh_tower_b, M = mats("#B7A58C", "#DCD3C0", "#6E6455");
+    const { w, d } = DIMS.mh_tower_b, M = mats("#B7A58C", "#DCD3C0", "#A89A84");
     base(g, M, w, d, 10);
     shaft(g, M, w, d, 10.6, 38);
     box(g, M.trim, w + 1.4, 1.2, d + 1.4, 0, 38.6, 0);                           // the heavy cornice
@@ -79,7 +93,7 @@ function towerB() {
 }
 function towerC() {
     const g = new THREE.Group(); g.name = "MhTowerC";
-    const { w, d } = DIMS.mh_tower_c, M = mats("#7FA6C2", "#D0DCE6", "#5D6B78");
+    const { w, d } = DIMS.mh_tower_c, M = mats("#7FA6C2", "#D0DCE6", "#9AA8B4");
     base(g, M, w, d, 6);
     shaft(g, M, w, d, 6.6, 92, 3.4);
     box(g, M.trim, w + 0.3, 0.5, d + 0.3, 0, 92.2, 0);
@@ -88,7 +102,7 @@ function towerC() {
 }
 function low() {
     const g = new THREE.Group(); g.name = "MhLow";
-    const { w, d } = DIMS.mh_low, M = mats("#9C5B45", "#D8CDB8", "#6B4A3C");
+    const { w, d } = DIMS.mh_low, M = mats("#9C5B45", "#D8CDB8", "#8F6A58");
     base(g, M, w, d, 4.2);
     shaft(g, M, w, d, 4.8, 21.5, 3.3);
     box(g, M.trim, w + 1.0, 0.9, d + 1.0, 0, 21.9, 0);                           // the stone cornice

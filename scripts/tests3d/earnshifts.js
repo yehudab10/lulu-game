@@ -61,7 +61,7 @@ module.exports = {
       t.check(`…all 4 in: paid ${LO}–${HI} (+${c1 - c0})`, c1 - c0 >= LO && c1 - c0 <= HI && !(await g(`${SH}.cur`)));
       t.check("…the chip is gone", await t.L(`!document.querySelector(".earn-chip")`));
       t.check("…1 shift a day at this place", (await g(`${SH}.left("makolet")`)) === 0 && (await g(`${SH}.left()`)) === 2);
-      t.check("…its sign now says so", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /COVERED TODAY/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));
+      t.check("…its sign now offers the back room at half pay (ci/limits: no wall)", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /TAKE A SHIFT — 63–88/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));
     });
 
     await step("late", async () => {
@@ -91,8 +91,10 @@ module.exports = {
     await step("cap", async () => {
       await g(`(${SH}.start("cityhall"), true)`);
       for (let k = 0; k < 3; k++) { const d = await g(`${SH}.cur && ${SH}.cur.target`); if (!d) break; await at(d.x, d.z); await t.frames(3); }
-      t.check("3 shifts today: that's all", (await g(`${SH}.left()`)) === 0 && !(await g(`${SH}.start("pizza")`)));
       t.check(`ledger: 3 shifts, ${3 * LO}–${3 * HI} coins`, await g(`(() => { const L = ${SH}.debug.ledger(); return L.n === 3 && L.coins >= ${3 * LO} && L.coins <= ${3 * HI}; })()`));
+      t.check("3 full-pay shifts done: no wall — a 4th may start, in the slow hours at half pay (ci/limits)", (await g(`${SH}.left()`)) === 0 && (await g(`${SH}.debug.mult("bakery")`)) === 0.5 && (await g(`${SH}.start("bakery")`)) && (await g(`${SH}.cur.id === "bakery"`)), JSON.stringify(await g(`({ L: ${SH}.debug.ledger(), cur: ${SH}.cur })`)));
+      t.check("…the same place again is the back room: ½ × ½", (await g(`${SH}.debug.mult("cityhall")`)) === 0.25);
+      await g(`${SH}.debug.end("")`);
     });
 
     await step("jobs card", async () => {
