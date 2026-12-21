@@ -1,5 +1,18 @@
 # ci/limits — limits that come from the world, not a counter (roadmap 76, golden rule 14 › No hard limits either)
 
+
+> **🔜 NEXT (open, for a fresh builder — the coordinator, 2026-12-21): `scripts/money-benchmark.mjs`, ONE measured yardstick.**
+> Pure Node, importable + printable, importing the REAL data / rules modules (no copied numbers). Coins per PLAYED hour, with
+> the minutes each takes, for: earn (a lazy / decent / excellent honest hour — hour 1 has the first-job bonus 100, Ima's list,
+> full-pay shifts; hours 2–4 ride `earn/data.js › SLOPE` — and a grinder's day), careers by rank (`careers/rules.js › payroll /
+> capPay / roleMult`, bands in `careers/roles/*.js`), real estate by houses (`realestate/data.js › netShare`), the route
+> (reuse `scripts/route-sim.mjs`), trade (traderules' sim), the farm, a player shop's keen hour (`playershops/data.js ›
+> ORDERS`, `slope`), safes / heist / crime's best hour with their risk (`homes/safes-data.js › takeOf`, `heist/data.js ›
+> thinOf`, `crime/data.js › dayCurve`) — each with the capital it needs and the hours to the 85,000 / 340,000 / 900,000 /
+> 2,200,000 homes on Gelt Street (`features/highlife/residences.js`). Plus a tiny rules test (scripts/tests3d, pure) that FAILS
+> if a LAZY line of any earner out-earns a DECENT line of earn. Also print the PART 3 before/after table from the sims with
+> `SLOPE.keep` as a parameter so another `keep` can be compared in one run (SLOPE {keep, floor} is THE one knob; the floor
+> test — ≤ 250 a played hour at the fastest pace — guards rule 5). Builder of ci/limits ran out of budget before this.
 The owner, 2026-12-21: "I'm personally not a huge fan of limits for the stock market or anywhere in the game really.
 Remember it's supposed to be world limited naturally rather than hard limits." This file is THE AUDIT (every hard cap a
 player can run into) and the build log. Paths are under `3d/js/features/`. Sister audit: `ci-freedom.md` (invisible
