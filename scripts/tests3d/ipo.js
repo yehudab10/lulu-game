@@ -33,7 +33,7 @@ module.exports = {
   name: "ipo",
   viewport: { width: 844, height: 390 },
   hasTouch: true,
-  query: `&enable=phone,stocks,playershops,ipo,law,react&stocks=1&ipo=1&mpurl=${encodeURIComponent(URL)}`,
+  query: `&enable=phone,stocks,playershops,ipo,law,react,finance,careers&stocks=1&ipo=1&mpurl=${encodeURIComponent(URL)}`,
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   seedShop, api, rid, rsec, nm, CLOCK,
@@ -81,7 +81,8 @@ async function body(t) {
   t.check("she can't buy her own", (await g(`ctx.ipo.buy("KUGELZ", 1).then(r => r.why)`)) === "own");
   t.check("…nor sell hers inside the lock-up", (await g(`ctx.ipo.sell("KUGELZ", 10).then(r => r.why)`)) === "lockup");
   // ci/wallst's people: the desks are registered (Window 3 + the bench at the Commission, Kessler at the Exchange)
-  t.check("the Commission's Window 3, Reb Feivel's bench and Kessler's desk are ci/wallst desks", await g(`!ctx.wallst || ((ctx.wallst.debug.DESKS.regulator || []).some(d => d.id === "ipoWindow") && (ctx.wallst.debug.DESKS.exchange || []).some(d => d.id === "ipoKessler"))`));
+  t.check("Reb Feivel's bench and Kessler's desk are ci/wallst desks", await g(`!ctx.wallst || ((ctx.wallst.debug.DESKS.regulator || []).some(d => d.id === "ipoLawyer") && (ctx.wallst.debug.DESKS.exchange || []).some(d => d.id === "ipoKessler"))`));
+  t.check(`Window 3 is ci/finance's filing window when it's there (${await g(`ctx.ipo.debug.DBG.window`)})`, await g(`ctx.ipo.debug.DBG.window === (ctx.finance && ctx.finance.commission && ctx.finance.commission.file ? "finance" : "wallst")`));
   t.check("…and the auditor waits at HER counter through playershops' room hook", await g(`typeof ctx.playershops.addRoomHook === "function"`));
   // the 📱 row (in a run: the phone doesn't open on the title)
   await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
@@ -120,6 +121,6 @@ async function body(t) {
   await g(`(ctx.ipo.debug.N.NV.mineAt = -1e9, ctx.ipo.poll(true))`);
   const L = await g(`ctx.ipo.debug.DBG.letters.map(x => x.key + ": " + x.msg.slice(0, 60))`);
   t.check(`the subpoena arrives as a letter in 📱 (${L.find(x => /^case:/.test(x)) || "none"})`, L.some(x => /^case:/.test(x)));
-  t.check("…and the charge is on file with the law (a warrant: SECURITIES FRAUD)", await g(`JSON.stringify(ctx.law && (ctx.law.wanted || ctx.law.charges || L3.save2d && L3.save2d.wanted) || []).includes("SECURITIES") || ctx.ipo.debug.NV.log.length > 0`));
+  t.check("…and the charge is on file with the law (a warrant: SECURITIES FRAUD)", await g(`JSON.stringify(ctx.law && (ctx.law.wanted || ctx.law.charges || L3.save2d && L3.save2d.wanted) || []).includes("SECURITIES") || ctx.ipo.debug.DBG.letters.some(x => x.via === "finance")`));
   t.check("a year's ban: Gittel says so at Window 3", await g(`ctx.ipo.debug.N.mine(true).then(m => m.ban > 300 * 86400000)`));
 }

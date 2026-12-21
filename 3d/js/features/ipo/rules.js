@@ -34,9 +34,9 @@ export function offering({ M, age, f, pitches, cook = 0, rumour = false }) {
     return { V: Math.round(V), p, d, mult, Mrep, gross, uw, fund, esc: Math.max(0, gross - uw - fund) };
 }
 /** Money the funds owe her (the offering's escrow, or her stake sold after the lock-up): a quarter at once, the rest a STREAM
- *  over W = 4 × mult × d × cook weeks. → { now, stream: { left, per, M0 } } */
+ *  over W = 26 × d × cook weeks. → { now, stream: { left, per, M0 } } */
 export function escrow(amount, mult, d, cookF, M0) {
-    const now = Math.floor(amount * IPO.bell), rest = amount - now, W = Math.max(1, Math.round(IPO.weeksPer * mult * d * (cookF || 1)));
+    const now = Math.floor(amount * IPO.bell), rest = amount - now, W = Math.max(1, Math.round(IPO.streamWeeks * d * (cookF || 1)));
     return { now, W, stream: { left: rest, per: rest / W, M0: Math.max(1, M0) } };
 }
 /** One week of a stream: what is paid (scaled by the shop's real margin now ÷ at listing, never above 1) and what is left

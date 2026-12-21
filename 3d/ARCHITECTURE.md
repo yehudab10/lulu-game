@@ -6494,7 +6494,7 @@ pays `divsBetween` × n before every trade, on 📱 render and once a minute; `s
 
 Plan, the full coin ledger and the rule-5 argument: `3d/docs/next/ci-ipo.md`. Three layers that share ONE pure module:
 - **`features/ipo/rules.js` (pure)** — `cleanMargin` (the auditor: related parties + the 20 % one-buyer rule), `multOf`,
-  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 11 × mult × d × cook
+  `demand` (three pitches → d), `offering`, `escrow` / `streamWeek` (a quarter at once, the rest over 26 × d × cook
   weeks, each week scaled by real margin ÷ the listing's, ≤ 1), `results` (weekly F + the pitch premium π), `quote` (F × π ×
   stage 1's fair tape seeded "P:<ticker>" × `flowMult` (shared fading pressure through stage 1's `impact`, ±25 %) ×
   `fadeMult` (pumps, raised dividends)), `fillOrder` (stage 1's `fill` on depth 800), `fadeHeat` / `lookOdds` / `looks`

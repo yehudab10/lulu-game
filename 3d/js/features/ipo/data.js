@@ -11,8 +11,8 @@ export const IPO = {
     minAge: 28,                   // "Come back when you've got four weeks of books."
     oneBuyer: 0.2,                // no single customer counts above 20 % of the window ("one customer isn't a business")
     multBase: 8, multAge: 90, multMax: 4,    // value = (8 + min(4, age days / 90)) × 28-day clean margin (8–12 months of profit)
-    payout: 0.25,                 // a quarter of the float's share of each sale's margin is paid out as dividends; the rest stays
-                                  //   in the shop (hers to run) — a holder's yield is ~25–40 % a year, a rate on capital over time
+    payout: 0.1,                  // a tenth of the float's share of each sale's margin is paid out as dividends; the rest stays
+                                  //   in the shop (hers to run) — a holder's yield is ~10–15 % a year before the price moves
     sells: [0.2, 0.3, 0.45],      // what she may sell at the bell (she keeps ≥ 55 % — "you keep control")
     pitch: { modest: 0.92, honest: 1, hype: 1.2 },   // the roadshow: what she says to each of the three funds
     rumourD: 0.05,                // a rumour before the roadshow lifts demand…
@@ -20,10 +20,10 @@ export const IPO = {
     fund: 0.01,                   // → the Commission's Restitution Fund
     fees: { file: 80, audit: 100, friendly: 300, lawyer: 150, consultant: 500 },   // paid on her phone (sinks)
     bell: 0.25,                   // a quarter of what she raised is hers at the bell…
-    weeksPer: 11,                 // …the rest over (11 × the multiple × demand × cooked) real weeks — no faster than the float's
-                                  //   dividends pay the funds back (0.75 × 0.92 × mult ÷ (payout ÷ 4) ≈ 11 × mult) — each week's part scaled
-                                  //   by how the shop is really doing against the day it listed (never above 1): the funds
-                                  //   pay as the shop pays them — so taking the money and walking away is never ahead
+    streamWeeks: 26,              // …the rest over half a year (× demand × cooked), each week's part scaled by how the shop is
+                                  //   really doing against the day it listed (never above 1). Closing the doors with money still
+                                  //   coming is a BREACH: everything the funds paid her, less what her dividends paid them back,
+                                  //   becomes a debt (cut from any later sale) + a year's ban — so walking away is never ahead
     lockup: 28 * DAY,             // her own shares: not one sold for four weeks
     cook: [1, 1.3, 1.6],          // the friendly auditor's "some of next month is basically this month"
     depth: 800, depthFloat: 0.5,  // coins of shares near the price: half the float's value at the offering, ≥ 800 (a thin company)
@@ -36,7 +36,7 @@ export const IPO = {
     letterAt: 0.7,                // the shareholders write when the price is 30 % under the offering
     delistAt: 0.25,               // a results week under 25 % of the offering → delisted, holders bought out
     ban: 365 * DAY,               // "Not in this building. Not for a year."
-    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, pump: 2, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
+    heat: { cook: [0, 3, 6], cookWeek: [0, 0.75, 1.5], friendly: 1, rumour: 1.5, backdate: 3, pump: 2, hide: 3, dump: 4, wash: 2, consultant: 4, fade: 0.9, k: 20 },
     dumpDays: 2, dumpDrop: 0.1,   // selling her stake ≤ 2 days before a results week that falls ≥ 10 % = she knew
 };
 

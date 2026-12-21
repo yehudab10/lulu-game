@@ -33,9 +33,12 @@ const strip = id => String(id || "").replace(/^shop:/, "");
 
 // ── the people: ci/wallst's documented desks (Window 3 + the bench at the Commission; Kessler at the Exchange) ──
 function desks() {
+    // Window 3 = ci/finance's filing window when it is there (ctx.finance.commission.file — Gittel's desk, her hours)
+    const FC = ctx.finance && ctx.finance.commission;
+    if (FC && FC.file) { try { FC.file({ id: "ipoG1", label: "🔔 Form G-1 — go public", when: () => live() && N.NV.on, run: async rt => { await RO.commission(rt); saveNow(); return false; } }); DBG.window = "finance"; } catch (e) { console.warn("[ipo] filing", e); } }
     const W = ctx.wallst;
-    if (!W || !W.addDesk) return false;
-    W.addDesk("regulator", { id: "ipoWindow", spot: "counter", r: 1.3, who: WHO.gittel, label: () => (live() && N.NV.on ? "🪟 Window 3 — going public" : null), enabled: () => live() && N.NV.on, action: rt => RO.commission(rt).then(() => saveNow()) });
+    if (!W || !W.addDesk) return !!DBG.window;
+    if (!DBG.window) { DBG.window = "wallst"; W.addDesk("regulator", { id: "ipoWindow", spot: "counter", r: 1.3, who: WHO.gittel, label: () => (live() && N.NV.on ? "🪟 Window 3 — going public" : null), enabled: () => live() && N.NV.on, action: rt => RO.commission(rt).then(() => saveNow()) }); }
     W.addDesk("regulator", { id: "ipoLawyer", spot: "bench", r: 1.2, who: WHO.lawyer, label: () => (live() && N.NV.on && S.road.audit ? "⚖️ Reb Feivel Lichtig, Esq. — the prospectus" : null), enabled: () => live() && N.NV.on && !!S.road.audit, action: rt => RO.lawyer(rt).then(() => saveNow()) });
     W.addDesk("exchange", { id: "ipoKessler", x: -3.2, z: 3.4, r: 1.3, who: WHO.uw, label: () => (live() && N.NV.on && (S.road.lawyer || S.listed) ? "🔔 Kessler Brothers — the roadshow + the bell" : null), enabled: () => live() && N.NV.on && !!(S.road.lawyer || S.listed), action: rt => RO.kessler(rt).then(() => saveNow()) });
     return true;
@@ -78,12 +81,19 @@ async function poll(force = false) {
         const k = c.t + ":" + c.at;
         if (S.seen.cases.includes(k)) continue;
         S.seen.cases.push(k);
-        letter("case:" + k, "The Fairness Commission", LINES.caseText(c));
-        const charges = (c.kinds || []).some(x => x === "cook" || x === "hide") ? ["SECURITIES FRAUD"] : [];
+        const charges = (c.kinds || []).some(x => x === "cook" || x === "hide" || x === "backdate") ? ["SECURITIES FRAUD"] : [];
         if ((c.kinds || []).some(x => x === "pump" || x === "wash" || x === "rumour")) charges.push("MARKET MANIPULATION");
         if ((c.kinds || []).includes("dump")) charges.push("INSIDER TRADING");
-        try { if (charges.length && ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charges); } catch (e) { /* */ }
-        try { if (ctx.react && ctx.react.did) ctx.react.did("ipoFraud", { crooked: 3 }, ["kvetchman"], "street"); } catch (e) { /* */ }
+        if (!charges.length) charges.push("SECURITIES FRAUD");
+        const FC = ctx.finance && ctx.finance.commission;
+        if (FC && FC.case) {                // ci/finance's case: the warrant (court), the SUBPOENA in 📱, react, page one, Gittel's ban said
+            try { FC.case({ charge: charges, ticker: c.t, why: LINES.caseText(c), page: `${c.t}: THE BOOKS WERE COOKED`, ban: { days: 365, line: LINES.gBanned } }); } catch (e) { console.warn("[ipo] case", e); }
+            S.seen.letters["case:" + k] = Date.now(); DBG.letters.push({ key: "case:" + k, msg: LINES.caseText(c), via: "finance" });
+        } else {
+            letter("case:" + k, "The Fairness Commission", LINES.caseText(c));
+            try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(charges); } catch (e) { /* */ }
+            try { if (ctx.react && ctx.react.did) ctx.react.did("ipoFraud", { crooked: 3 }, ["kvetchman"], "street"); } catch (e) { /* */ }
+        }
         emit("ipo:caught", { t: c.t, kinds: c.kinds, charges });
     }
     const L = m.listing;
