@@ -67,9 +67,9 @@ export const statusName = (s = status()) => STATUS.names[s];
 export const patrol = () => { try { return ctx.policy && ctx.policy.here ? +ctx.policy.here("patrol") || 1 : 1; } catch (e) { return 1; } };
 
 // ── 🔥 HOT MONEY ─────────────────────────────────────────────────────────
-/** Put `n` into the hot purse (up to HOT.cap). → what fit. */
+/** Put `n` into the hot purse (no cap — golden rule 14: a fat purse is heavy instead, RISK.heavy). → what went in. */
 export function addHot(n) {
-    const fit = Math.max(0, Math.min(Math.round(n), HOT.cap - S.hot));
+    const fit = Math.max(0, Math.round(n));
     S.hot += fit; saveSoon();
     return fit;
 }
@@ -127,10 +127,10 @@ export function record(o) {
     return got;
 }
 // (react's deed kind for each way)
-const DEED = { stickup: "robbery", pocket: "pickpocket", sneak: "till", talk: "till", breakin: "breakin", envelope: "robbery", con: "con", mug: "robbery", car: "carbreakin", porch: "porch" };
+const DEED = { stickup: "robbery", pocket: "pickpocket", sneak: "till", talk: "till", breakin: "breakin", envelope: "robbery", con: "con", mug: "robbery", car: "carbreakin", porch: "porch", atm: "breakin", truck: "robbery", cage: "robbery", fraud: "con" };
 /** The chance a job goes wrong now: base + the place's memory + her name + witnesses + the mayor's patrol. */
 export function riskNow(base, placeKey, witnesses = 0) {
-    return R.riskOf(base - (RISK_MOD.crew ? RISK_MOD.crew() : 0), { alert: placeKey ? R.alertNow(S.places[placeKey]) : 0, status: status(), witnesses, patrol: patrol(), lookout: lookout() });
+    return R.riskOf(base - (RISK_MOD.crew ? RISK_MOD.crew() : 0) + RISK.heavy * (S.hot | 0) / 100, { alert: placeKey ? R.alertNow(S.places[placeKey]) : 0, status: status(), witnesses, patrol: patrol(), lookout: lookout() });
 }
 /** L4: what lowers a job's risk from outside (family.js: the Capo's crew). */
 export const RISK_MOD = { crew: null };
@@ -141,10 +141,10 @@ export const rollWrong = p => (RB.force.roll != null ? !!RB.force.roll : Math.ra
 
 // ── 🚓 she ran out of a room / off the sidewalk: the cop on the beat a beat later (shops' lift does the same) ──
 /** charges: what the cop comes for. A foot chase as soon as she's on the street. */
-export function copOutside(charges) {
+export function copOutside(charges, o = {}) {
     // L4: the getaway (the Capo's driver round the corner) or a friend's whistle (partners' lookout spots the cop first)
     for (const f of ESCAPE) { try { if (f(charges)) { log("escaped", { charges }); return false; } } catch (e) { console.error("[robbery] escape", e); } }
-    RB.outside = { charges, t: 0 };
+    RB.outside = { charges, t: 0, fast: !!o.fast };
     return true;
 }
 /** L4: fns(charges) → true when she's away before the cop on the beat comes (family.js). */
@@ -153,13 +153,18 @@ function outsideTick(dt) {
     const O = RB.outside;
     if (!O) return;
     if (ctx.state !== "footRun") { if ((O.t += dt) > 30) RB.outside = null; return; }
-    if ((O.t += dt) < 0.9 || !ctx.foot || !ctx.foot.pos) return;
-    const me = ctx.foot.pos, h = ctx.foot.debug && ctx.foot.debug.F ? ctx.foot.debug.F.h || 0 : 0, d = 9 * (1.4 - Math.min(0.5, patrol() - 0.8));
+    if ((O.t += dt) < (O.fast ? 0.45 : 0.9) || !ctx.foot || !ctx.foot.pos) return;
+    // (fast: the money truck / the ATM's alarm — the cop is closer and sooner)
+    const me = ctx.foot.pos, h = ctx.foot.debug && ctx.foot.debug.F ? ctx.foot.debug.F.h || 0 : 0, d = (O.fast ? 6.5 : 9) * (1.4 - Math.min(0.5, patrol() - 0.8));
     if (ctx.foot.startChase && ctx.foot.startChase({ x: me.x + Math.sin(h) * d, z: me.z + Math.cos(h) * d }, { charges: O.charges })) { RB.outside = null; log("chase", { charges: O.charges }); }
     else if (O.t > 6) RB.outside = null;
 }
 hook("hud", dt => { try { outsideTick(dt); } catch (e) { console.error("[robbery] outside", e); } });
 on("title", () => { RB.outside = null; });
+// (a job on the street: no other ✋ over it — a parked car's HOTWIRE, a passer-by's SAY HI; foot's quiet places)
+on("boot", () => { try { if (ctx.foot && ctx.foot.addQuiet) ctx.foot.addQuiet(() => !!RB.job && ctx.state === "footRun"); } catch (e) { /* */ } });
+// (…and the prompt line stays empty while it runs: a pose holds foot's own refresh, a shop's door ahead would name itself)
+hook("hud", () => { if (RB.job && ctx.state === "footRun") { try { H.prompt(""); } catch (e) { /* */ } } });
 
 // ── 🧺 Velvel washes the hot money (a row at his shack — underworld's mechanic.js › velvelRow) ──
 on("boot", () => {
@@ -185,7 +190,7 @@ on("boot", () => {
 
 // ── 📱 💬 Messages › 🔥 Hot money (one pinned row — never a pop-up): the purse, where it washes, her name on the street ──
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const JOBNAME = { pocket: "🤏 A wallet", stickup: "📝 A note", talk: "🗣️ The inspector", sneak: "🤫 The drawer", breakin: "🌙 After hours", envelope: "💼 The envelope", con: "👛 The wallet bit", mug: "🥖 The bluff", car: "🧤 A glovebox", porch: "📦 A parcel", safe: "🔓 A safe" };
+const JOBNAME = { pocket: "🤏 A wallet", stickup: "📝 A note", talk: "🗣️ The inspector", sneak: "🤫 The drawer", breakin: "🌙 After hours", envelope: "💼 The envelope", con: "👛 The wallet bit", mug: "🥖 The bluff", car: "🧤 A glovebox", porch: "📦 A parcel", safe: "🔓 A safe", atm: "🏧 The ATM", truck: "🚚 The money truck", cage: "🎰 The cage", fraud: "☂️ A claim" };
 /** L4: extra rows in the 📱 pin: { id, html() → string (a <button data-rb="id"> inside) | "", act() } — family.js. */
 export const PIN = [];
 function pinHtml() {
@@ -241,3 +246,10 @@ import "./caught.js";
 import "./envelope.js";
 import "./street.js";
 import "./family.js";
+import "./atm.js";
+import "./truck.js";
+import "./streettill.js";
+import "./cage.js";
+import "./links.js";
+import "./news.js";
+import "./rings.js";

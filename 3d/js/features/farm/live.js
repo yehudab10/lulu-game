@@ -285,7 +285,7 @@ async function talk() {
             if (a === "think") { await say(YANKEL.name, opinion(), YO); continue; }
             if (a === "sell") {
                 const r = sellEggs();
-                await say(YANKEL.name, r.coins ? (S.basket > 0 ? fmt(SHOP.capPart, { n: r.eggs, c: r.coins }) : fmt(pick(SHOP.sold), { n: r.eggs, c: r.coins })) : r.why === "rest" ? SHOP.rest : r.why === "cap" ? SHOP.cap : SHOP.empty, YO);
+                await say(YANKEL.name, r.coins ? (S.basket > 0 ? fmt(SHOP.capPart, { n: r.eggs, c: r.coins }) : r.half ? fmt(SHOP.half, { n: r.eggs, c: r.coins }) : fmt(pick(SHOP.sold), { n: r.eggs, c: r.coins })) : r.why === "rest" ? SHOP.rest : r.why === "cap" ? SHOP.cap : SHOP.empty, YO);
                 continue;
             }
             if (a === "chick" || a === "kid") {

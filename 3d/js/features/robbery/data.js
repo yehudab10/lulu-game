@@ -7,7 +7,7 @@
 
 export const ID = "robbery";
 /** THE SWITCH — one flag a landing, on once its tests are green. `?robbery=0|1` for a page. */
-export const SWITCH = { on: true, till: true, pocket: true, bakery: true, breakin: true, caught: true, envelope: true, con: true, mug: true, car: true, porch: true, safe: true, family: true, lookout: true };
+export const SWITCH = { on: true, till: true, pocket: true, bakery: true, breakin: true, caught: true, envelope: true, con: true, mug: true, car: true, porch: true, safe: true, family: true, lookout: true, atm: true, truck: true, makolet: true, cage: true, chips: true, claims: true, fraud: true, bankAgain: true, blotter: true, cases: true, rings: true };
 
 // ── 🍕 the TILLS (L1: the pizza shop in each town). What is in the till at an hour of the world's clock: a float + what the
 //    shop took since it opened (`curve`: coins at hour h; peaks after the lunch rush and at closing). A till robbed today
@@ -33,6 +33,21 @@ export const TILL = {
             keeperBack: ["You. I know you. Pay first, then the rugelach.", "Hands where I can see them. Then you can have a cookie."],
             alert: ["…and {who} keeps one eye on the till. She remembers something.", "{who} counts it twice. Twice!"],
             calm: ["{who} is busy with the challah. Very busy.", "{who} hums. She trusts everybody. Poor woman."],
+        },
+    },
+    // 🛒 L5a: the makolet's till — a STREET till (the counter at the door: shops/counter.js), the keeper Zissy / Yanky;
+    //    steady all day (milk, kugel pans, the late-night snack run). Her back turns when she reaches up to the top shelf.
+    makolet: {
+        room: null, street: "makolet", keeper: "makolet", float: 12,
+        curve: [[7, 0], [9, 6], [12, 13], [16, 22], [19, 31], [23, 42]],
+        refill: 0.7, name: "the makolet's till", charge: "THEFT FROM A TILL",
+        lines: {
+            keeperBack: ["Oh, it's YOU. I'm watching the register. I'm watching it SO hard.", "*moves the till to the other side of the counter*"],
+            alert: ["…and the keeper keeps one hand on the register now.", "…a new bell on the drawer. It jingles if you look at it."],
+            calm: ["…restocking the top shelf. Back to the till every minute.", "…reading the paper. Mostly the obituaries."],
+            turned: ["{who} reaches up to the top shelf…", "{who} turns to stack the kugel pans…"],
+            bonkLine: ["A NOTE? At MY counter? *grabs a kugel pan*", "*reads it* …HA! *swings the kugel pan*"],
+            putBack: ["…Good. Now go. I know your face.", "*snatches it back* Out. And buy your milk somewhere else."],
         },
     },
 };
@@ -112,6 +127,183 @@ export const WAYS = {
     stickup: { label: "📝 Slide a note across", share: [1, 1], risk: 0.25, seen: true, charge: "ROBBERY (CARTOON)" },
 };
 
+// ── 🏧 L5a: THE ATM'S SERVICE HATCH (the bank's ATM out front: useit's machine, heist's bank). The cassette is filled by the
+//    armoured truck's round (TRUCK) and drained by people taking cash out — robbed, it stays empty until the truck comes
+//    again (the world runs dry; no counter). A made-up tool: Velvel's "service key" (a key-shaped thing that snaps after one
+//    go) — or prying it (loud; the DYE PACK pops: half the bills turn pink, worthless). The camera above the screen gets her
+//    face either way: a warrant, always. ──
+export const ATM = {
+    fill: [220, 330],               // what the truck's round puts in the cassette (seeded: the town + the day)
+    left: 0.4,                      // what's left the day(s) after a round (people took cash out) — × the fill
+    drain: 0.05,                    // − this × the fill per world hour after the round (10 am), down to `left`
+    key: 0.24, pry: 0.5,            // the chance it goes wrong (the alarm → the cop on the beat) — the key / prying
+    dye: 0.5,                       // prying: this share of the bills come out PINK (worthless)
+    keyPrice: 45,                   // Velvel's "service key" (clean coins; snaps in the lock after one go)
+    charge: "ATM BURGLARY (THE SERVICE HATCH)",
+    btn: "🏧 The service hatch",
+    opts: ["👀 Case it", "🔑 The service key", "🪛 Pry the hatch (loud)", "↩️ Not now"],
+    keyRow: "🔑 A \"service key\" for an ATM ({price} 💰 — it snaps after one go)",
+    keyVelvel: ["*from a coffee can* For the maintenance man. You're the maintenance man now. Congratulations.", "Turn it like you mean it. Then it snaps. They all snap. Don't ask me why."],
+    noKey: ["No key. A hairpin won't do this one.", "Velvel sells a 'service key'. Velvel sells everything."],
+    full: ["*squints at the little window* The truck filled it this morning. It's FAT.", "Fresh cassette. Somebody's been to the bank today."],
+    mid: ["Half of whatever they put in. People took out cash all day.", "Something in there. Not a fortune."],
+    empty: ["*the screen* SORRY — OUT OF CASH. Somebody beat me to it. Me.", "Empty. Nobody fills it until the truck comes round again."],
+    watched: ["…and a NEW camera. And a guard's coffee cup on top. Still warm.", "…the bank put a guard on the corner since. He's eating a knish AT me."],
+    calm: ["…one camera. It's looking at the pigeons.", "…nobody's watching. The camera's watching. The camera's always watching."],
+    keyHer: ["*click — turn — the hatch swings* …hello, cassette.", "*the key turns, the key SNAPS* …the hatch is open anyway."],
+    pryHer: ["*KRRRK — KRRRK — CLANG* come ON—", "*the hatch bends like a sardine tin*"],
+    dyeL: ["*FWUMP* — the dye pack. Half of it's PINK now. So is she.", "*POOF* pink everywhere. Pink bills, pink hands, pink EVERYTHING."],
+    alarmL: ["*WEEE-OOO-WEEE* the ATM is SCREAMING.", "*the screen: CALLING POLICE. HAVE A NICE DAY.*"],
+    ok: ["{n} 🔥. *the camera blinks at her*", "{n} hot. Smile for the camera. She didn't."],
+    camera: ["…the camera got her face. It'll be on file by lunch.", "…and the little camera above the screen saw everything."],
+};
+
+// ── 🚚 L5a: THE ARMOURED TRUCK ON ITS ROUND — SCHLEPPER ARMORED pulls up at the bank two mornings a week (the town + the
+//    week pick which), the guard carries the sacks in (and the cassette for the ATM). The biggest street job: a sack while
+//    he's inside (sneak), or a note to his face (always seen). A truck that was hit comes back with TWO guards — and that
+//    day's ATM isn't filled. Faster cops. ──
+export const TRUCK = {
+    days: 2,                        // round days a week, per town (seeded — the world's schedule, not a counter)
+    hours: [9.5, 11.5],             // it pulls up then (the world's clock), when she's within `near` of the bank
+    near: 60,
+    load: 3.5, walk: 2.6, inside: 6.5, trips: 3,     // the guard's round (s): at the truck, walking, inside the bank
+    bag: [260, 380],                // a sack of coins
+    sneak: 0.3,                     // the chance he's back / turns round (sneak) — + `out` when he's not inside
+    out: 0.45,
+    note: 0.42,                     // the note: he blows his whistle instead
+    driver: 0.5,                    // even when it goes right: the driver in the cab saw her (a warrant)
+    guard2: 0.15,                   // after a hit: a second guard at the back door (+ this; + a witness)
+    caught: 0.65,                   // (the sim) the chase after a truck ends in an arrest this often — faster cops
+    charge: "ARMORED CAR ROBBERY (A SACK)",
+    name: "SCHLEPPER ARMORED",
+    btn: "🚚 The truck's back door",
+    opts: ["👀 Case it", "🤫 A sack while he's inside", "📝 A note to the guard", "↩️ Not now"],
+    spotted: ["*an armoured truck at the bank* …SCHLEPPER ARMORED. That's a lot of schlepping.", "The money truck. On a Tuesday. Of COURSE on a Tuesday."],
+    caseIn: ["He's inside with a sack. Six, seven seconds each trip. I counted.", "In, out, in. He hums. He hums the SAME song."],
+    caseOut: ["He's right there. With the sacks. And the whistle.", "Not now — he's at the door, counting sacks."],
+    two: ["…TWO guards now. And one of them is LOOKING at me.", "…since last time there's a second one at the back door. Eating sunflower seeds. Loudly."],
+    grab: ["*a sack — HEAVY* oof—", "*hoists a sack* …why is money so HEAVY?"],
+    ok: ["{n} 🔥 in a sack. Walk. Walk like it's laundry.", "{n} hot. It's laundry. It's very heavy laundry."],
+    driverL: ["…the driver in the cab saw her in the mirror.", "…and the driver's on the radio already."],
+    turned: ["HEY! That's the bank's! *TWEEEET*", "PUT THE SACK DOWN, MISS! *TWEEEET TWEEEET*"],
+    noteHer: ["*slides a note across* It says GIVE ME A SACK. It says please.", "*holds up the note* Read it. Slowly. Out loud if you want."],
+    noteOk: ["*reads it twice* …I don't get paid enough for this. *hands over a sack*", "*sighs* Take the small one. My back hurts anyway."],
+    noteNo: ["*reads it, laughs, blows the whistle* TWEEEEET!", "Ma'am, this is a TRUCK. With ARMOUR. *TWEEEET*"],
+    noOne: ["Nobody to hand it to. He's inside.", "The note needs a reader. The reader's in the bank."],
+    leave: ["*the truck pulls away* …next round, the next round day.", "*SCHLEPPER ARMORED rumbles off down the avenue*"],
+};
+
+// ── 🎰 L5b: THE CASINO CAGE (Resorts Whirled — the casino's own room; nothing of casino's is touched: a second ✋ at the
+//    cage's side door on `interior:enter`). Count night is ONE night a week (seeded by the week — the world's schedule): the
+//    cage is fat then; any other night it holds the change for the slots. The eye in the sky sees most of it. The top job. ──
+export const CAGE = {
+    count: [0.5, 4.5],              // count night's hours (the world's clock, after midnight)
+    fat: [380, 540],                // on count night
+    thin: [50, 90],                 // any other time (change for the slots)
+    sneak: 0.4,                     // the count cart through the side door (when he looks away)
+    talk: 0.46,                     // "the Gaming Commission. Surprise audit." (a bluff)
+    inside: 0.26,                   // Feivel the count clerk owes the Don (a family MEMBER only) — he takes a cut
+    feivel: 0.3,                    // Feivel's cut
+    eye: 0.6,                       // the eye in the sky: even when it goes right, a camera got her face (a warrant)
+    caught: 0.6,                    // (the sim) security walks her out into the cops' arms this often
+    forget: 0.012,                   // the casino forgets slowly (security keeps her photo): − this alert a real day
+    charge: "CASINO CAGE ROBBERY (COUNT NIGHT)",
+    btn: "🚪 The cage's side door",
+    opts: ["👀 Case the cage", "🤫 The count cart (side door)", "🗣️ \"Gaming Commission. Surprise audit.\"", "🃏 Feivel owes the Don", "↩️ Not now"],
+    fatL: ["*through the bars* …stacks. Count night. They're counting it ALL.", "The count cart's out. It's piled like a wedding cake."],
+    thinL: ["Change for the slots. Not tonight — the count's another night.", "A float and Mr. Weintraub's crossword. Count night is when it's fat."],
+    watched: ["…and a NEW guard by the cage since last time. He doesn't blink.", "…the eye in the sky has a little friend now. Pointed at the cage."],
+    calm: ["…the eye in the sky is watching the craps table. Somebody's on a streak.", "…security is on a sandwich break. Both of them."],
+    sneakHer: ["*the cart rolls past — her hand dips* …tiptoe, tiptoe.", "*ducks under the counter flap*"],
+    talkHer: ["Gaming Commission. Surprise audit. I'll be taking the drawer for… counting.", "Audit! Everybody stay where you are. Except the money. The money comes with me."],
+    talkNo: ["The Commission came Tuesday. And she was taller. SECURITY!", "Badge? …That's a bingo card. SECURITY!"],
+    insideHer: ["*Feivel slides a tray through the bars without looking up* …Regards to the Don.", "*a wink from Feivel, a heavy envelope under the counting sheet*"],
+    noFeivel: ["Feivel doesn't know her. Feivel only knows the family.", "Feivel looks at her like she's a slot machine that doesn't pay."],
+    seen: ["HEY! That's the HOUSE'S! SECURITY!", "*a buzzer* SECURITY TO THE CAGE! *two big men in blazers*"],
+    walked: ["*security walks her to the door by the elbows* …and the police are outside. Have a nice night.", "\"The house always wins, sweetheart.\" *the door* *the sirens*"],
+    ok: ["{n} 🔥. The house… did NOT win.", "{n} hot. Walk past the slots. Don't touch the slots."],
+    eyeL: ["…the eye in the sky saw her face. It never blinks.", "…a camera in the ceiling. It's going to be a very good picture."],
+    // 🎰 hot money into chips at the cage (the house edge; the eye in the sky may call it in)
+    chips: { rate: 0.85, eye: 0.3, row: "🎰 Chips for the hot money ({n} → {back} clean, if the eye looks away)",
+        ok: ["*counts it into chips, then the chips into clean coins* Thank you for playing.", "Chips. Cash out. Lovely evening. Next."],
+        no: ["*a phone on the cage's wall rings* …These bills are marked, sweetheart. Evidence.", "*Mr. Weintraub holds a bill to the light* …MARKED. Security!"],
+        charge: "MONEY LAUNDERING (CASINO CHIPS)" },
+};
+
+// ── ☂️ L5b: NEBECH MUTUAL (ci/corporate's insurer, ctx.corp): every robbed shop files a claim (the insurer's books pay —
+//    corp.effect, no coins to her) … and HER OWN player shop can "be robbed" too: the insurance fraud. The adjuster
+//    remembers every claim (suspicion grows; calms over real weeks) — a gamble that loses when repeated. ──
+export const CLAIM = {
+    pay: [40, 90],                  // what a "robbery" at her shop pays out (a cheque — clean coins, if it goes through)
+    risk: 0.3,                      // the adjuster sees through it…
+    perClaim: 0.25,                 // …+ this per claim she filed in the last `memory` days (fading)
+    memory: 45,
+    charge: "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)",
+    btn: "☂️ Call Nebech Mutual: \"We were ROBBED!\"",
+    her: ["*on the phone, breathless* We were ROBBED! A man! A big man! With a… a big… face!", "Hello, Nebech? Robbed. Terrible. The till, the shelves, my nerves."],
+    paid: ["*a cheque in the mail slot by evening* Nebech Mutual regrets your loss. {n} coins.", "*the adjuster, bored* Sign here. And here. {n}. Next time lock the door."],
+    no: ["*the adjuster opens the till* …It's full, miss. The robber left the money? That's FRAUD.", "*the adjuster* Third robbery this month? Same big man? I'm calling it in."],
+};
+
+// ── 🏦 L5b: THE BANK AGAIN (features/heist's bank — her own heist): after it the bank remembers her (bank@town: the ATM,
+//    the envelope, the truck all get harder; the teller's line). Heist's own pay + cooldown stay heist's. ──
+export const BANKAGAIN = { escaped: 0.5, busted: 0.3, line: ["…the teller looks at her a little too long. She remembers.", "…a new sign by the door: SMILE, YOU'RE ON CAMERA. Twice."] };
+
+// ── 📰 L5c: THE SHMOOZE'S POLICE BLOTTER — her jobs, in the paper, said by people (react's world rows through ctx.connect:
+//    the pizza man, the desk sergeant — a line, never a pop-up). {where} = the town. ──
+export const BLOTTER = {
+    days: 2,                        // a job stays news this many real days
+    say: "Did you see the Shmooze? \"{head}\"",
+    heads: {
+        truck: ["MONEY TRUCK LOSES A SACK IN {where}. GUARD: 'IT WAS VERY HEAVY LAUNDRY'", "SCHLEPPER ARMORED SCHLEPS ONE SACK FEWER"],
+        atm: ["{where} ATM 'SERVICED' BY PERSON UNKNOWN. ATM SAYS HAVE A NICE DAY", "CASH MACHINE EMPTIED; CAMERA SEES 'SOMETHING PINK'"],
+        cage: ["COUNT NIGHT AT RESORTS WHIRLED: THE COUNT COMES UP SHORT", "CASINO CAGE ROBBED. THE HOUSE, FOR ONCE, DID NOT WIN"],
+        envelope: ["PAYROLL ENVELOPE VANISHES OUTSIDE {where} BANK", "FORTY PEOPLE'S WAGES WALK OFF ON PAYDAY"],
+        stickup: ["TILL ROBBED IN {where} WITH A NOTE THAT SAID PLEASE", "POLITE ROBBER STRIKES AGAIN. 'SHE SAID PLEASE,' SAYS VICTIM"],
+        any: ["CRIME WAVE IN {where}? POLICE SAY 'A SMALL WAVE'", "{where} SHOPKEEPERS BUY BIGGER LOCKS"],
+    },
+    desk: ["The blotter's full of you this week. Well — of 'a girl in pink'. Funny, huh?", "Captain wants the pink one caught. I said what pink one. Don't make me a liar."],
+};
+
+// ── 👮 L5c: CASES FOR THE COP / DETECTIVE CAREERS — her own crimes seen from the other side (NPC cases: a call row added
+//    to careers' cop table at boot — law's court lines are spliced the same way). The victim describes the robber… ──
+export const CASES = {
+    till: { id: "robTill", emoji: "🧾", name: "A robbed till", min: 1, at: "door", who: "Mr. {name}",
+        stage: { cast: "man", idle: ["point", "panic", "look"], prop: "box", lulu: { well: "write", okay: "nod", bad: "shrug" } },
+        ask: "My till! Robbed! A girl — in pink, I think. Or a girl who LIKES pink. She was very polite about it.",
+        askHer: "My till — {place}! A girl in pink. About your height. Funny — about your… everything.",
+        opts: [
+            { t: "🔎 Take the description properly", q: "well", say: "\"Pink. Polite. Fast.\" …It's going in the file. All of it.", fact: ["block", "trusted"] },
+            { t: "🗒️ Write it down, a bit vaguely", q: "okay", say: "\"A person.\" Got it. We'll be in touch." },
+            { t: "🙈 \"Lose\" the description", q: "bad", say: "\"LOSE it?\" He's calling the Shmooze. And your captain." },
+        ] },
+    truck: { id: "robTruck", emoji: "🚚", name: "The money truck job", min: 4, at: "corner", who: "Guard {name}",
+        stage: { cast: "man", idle: ["point", "look", "sigh"], prop: "box", lulu: { well: "write", okay: "nod", bad: "shrug" } },
+        ask: "Detective. Somebody took a sack off the truck while I was inside. I hum on my trips. I'll never hum again.",
+        askHer: "Detective. A sack off the truck — {place}. The driver saw pink in the mirror. You're… wearing pink.",
+        opts: [
+            { t: "🕵️ Work the case straight", q: "well", say: "Mirror, sidewalk, the route. The trail leads… somewhere. We'll follow it.", fact: ["precinct", "trusted"] },
+            { t: "📋 File it with the others", q: "okay", say: "\"Armoured truck, one sack.\" Into the pile. It's a big pile." },
+            { t: "🙈 Point them at somebody else", q: "bad", say: "He looks at you for a very long time. \"…Sure, Detective.\"" },
+        ] },
+};
+
+// ── 🔦 L5c: SECRETS' RINGS ROB BACK — she helped herself to a ring's stash (secrets: 💰 Help yourself); later, in that
+//    town, the ring's cousin falls into step beside her. Give it back · run · threaten to tip the Shmooze. ──
+export const RINGS = {
+    after: 120,                     // s on foot in that town before he finds her (a while later — the world's pace)
+    extra: 1.2,                     // he wants it back with a little extra
+    run: 0.5, tip: 0.35,            // the chance running / the threat works
+    opts: ["💸 Give it back ({n})", "🏃 Run for it", "📰 \"The Shmooze would LOVE your little ring.\""],
+    hello: ["Regards from the {fam}. You took something of ours. We'd like it back. With a little on top.", "*falls into step beside her* The {fam} send their love. And their bill."],
+    paid: ["*counts it* Pleasure. Don't come by the house again.", "*pockets it* We're square. For now."],
+    ranOk: ["*she's round the corner before he turns* …He'll remember her. They all remember her.", "*ducks into the crowd* …That was the {fam}'s cousin. He'll be back. Some day."],
+    ranNo: ["*he's faster than he looks* Running costs extra. *takes it, and the extra*", "*a hand on her collar* Now it's with interest."],
+    tipOk: ["*goes pale* …Okay. Okay! Keep it. We never met.", "The SHMOOZE? …Forget it. Forget ME."],
+    tipNo: ["*laughs* Tip them. Our cousin IS the Shmooze. *takes it*", "Go ahead. *takes it anyway* Our aunt reads the Shmooze for us."],
+    broke: ["*looks in her empty pockets* …Next time. We know where you walk.", "*sighs* Nothing on you. We'll be around."],
+};
+
 // ── what makes it riskier (added to a way's risk; the result clamped to [min, max]) ──
 export const RISK = {
     min: 0.08, max: 0.9,
@@ -123,13 +315,16 @@ export const RISK = {
     patrol: 0.35,           // × (the mayor's patrol lever − 1): 1.3 → +0.105, 0.7 → −0.105
     lookout: 0.1,           // − a friend keeping watch (L4)
     caught: 0.5,            // (the sim only) the chance a chase ends in an arrest
+    heavy: 0.02,            // + per 100 coins in her HOT purse (a fat purse is noticed: it bulges, it rustles)
 };
 
 // ── 🔥 HOT MONEY: every take lands in a purse of its own, never the wallet. Seized when she's arrested. Cleaned at a loss. ──
 export const HOT = {
     velvel: 0.6,            // Velvel's no-questions shack on the highway: 60 back on the hundred
     restitution: 1,         // caught: the take goes back + this × the take on top (the court's clawback)
-    cap: 400,               // the purse holds at most this (more is "too much to carry": he says so, it stays in the till)
+    // (no cap — golden rule 14 › No hard limits: a fat purse is HEAVY instead — RISK.heavy — and a big load washes worse)
+    load: 200,              // a load up to this washes at the full rate…
+    taper: 0.7,             // …the rest at this × the rate ("that's a LOT of singles, kid. Where'd you get a lot of singles?")
 };
 
 // ── 🤏 PICKPOCKETING a passer-by on the sidewalk (homes' crowd; never a kid, never the mail carrier, never at a shul) ──
@@ -154,7 +349,7 @@ export const STATUS = {
     recordDays: 14,
 };
 
-export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8, breakin: 8, envelope: 22, con: 2, mug: 10, car: 5, porch: 3, safe: 0 };      // underworld heat a job adds (+ seen)
+export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8, breakin: 8, envelope: 22, con: 2, mug: 10, car: 5, porch: 3, safe: 0, atm: 18, truck: 28, cage: 30, fraud: 6 };      // underworld heat a job adds (+ seen)
 
 // ── lines (the game's voice: never a pop-up — the keeper, Lulu, the victim, people) ──
 export const LINES = {
@@ -344,4 +539,34 @@ export const COURT = [
         arg: "the vehicle was unlocked, your honor, and my client was performing a free safety inspection.",
         prosecutor: ["The defendant went through a stranger's glovebox like it was her own purse."],
         judge: ["A glovebox. In Lakewood. Somebody lock their car for once. Proceed."] },
+    { key: "ATM BURGLARY (THE SERVICE HATCH)", weight: 4,
+        cop: ["The ATM's own camera, your honor. She waved at it.", "She opened the service hatch with a 'service key'. It snapped. It's in an evidence bag. Both halves."],
+        lulu: ["I was SERVICING it!", "It said OUT OF ORDER! I was putting it IN order!"],
+        arg: "my client is an unlicensed but enthusiastic ATM technician, your honor.",
+        prosecutor: ["Exhibit A: her face, on the ATM's camera, very close, very pink.", "The defendant made a withdrawal. Without an account. With a crowbar."],
+        judge: ["The machine said HAVE A NICE DAY. The court will not. Proceed."] },
+    { key: "ARMORED CAR ROBBERY (A SACK)", weight: 5,
+        cop: ["A sack off the money truck, your honor. While the guard was inside.", "The driver saw her in the mirror. Walking. Like it was laundry."],
+        lulu: ["It WAS laundry!", "The door was open! It said SCHLEPPER! I schlepped!"],
+        arg: "my client found an unattended sack on a public sidewalk, your honor, and was looking for its owner. Westward.",
+        prosecutor: ["An ARMOURED truck, your honor. The armour is there for a reason. The reason is her.", "The defendant counted the guard's trips. She told the arresting officer so. Proudly."],
+        judge: ["The money truck. In broad daylight. The court has to sit down. The court is sitting down. Proceed."] },
+    { key: "CASINO CAGE ROBBERY (COUNT NIGHT)", weight: 5,
+        cop: ["Count night, your honor. The cage. The eye in the sky has her in four colours.", "She told the cashier she was the Gaming Commission. The Commission is a very tall woman named Brenda."],
+        lulu: ["The house always wins! I was evening it out!", "I was AUDITING! Audits involve taking things!"],
+        arg: "my client believes the house had won enough for one night, your honor, and acted out of a sense of balance.",
+        prosecutor: ["The defendant robbed a casino. On count night. The one night they count.", "Exhibit A: the eye in the sky. Exhibit B: her, waving at it."],
+        judge: ["A casino. The court has never been to a casino. The court would like to keep it that way. Proceed."] },
+    { key: "MONEY LAUNDERING (CASINO CHIPS)", weight: 3,
+        cop: ["Marked bills at the cage, your honor. She wanted them in chips. Then out of chips.", "In, out, clean. Except the bills were marked."],
+        lulu: ["I was PLAYING! Very briefly!", "I'm a high roller! I roll high and fast!"],
+        arg: "my client is simply very bad at gambling, your honor; she cashes out before she can lose.",
+        prosecutor: ["The defendant bought chips and cashed them in without a single bet. Not one."],
+        judge: ["Not a single spin. The court is almost impressed. Proceed."] },
+    { key: "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", weight: 3,
+        cop: ["She reported a robbery at her own shop, your honor. The till was full. The robber was 'a big face'.", "Third claim this month. Same big face."],
+        lulu: ["He WAS big! In the face!", "I was robbed! Of my… peace of mind!"],
+        arg: "my client experienced a robbery of the spirit, your honor, which the policy does not exclude.",
+        prosecutor: ["Nebech Mutual paid for a robbery nobody did. The defendant did. Not the robbery. The claim."],
+        judge: ["A robbery of the spirit. The court has heard everything now. Proceed."] },
 ];

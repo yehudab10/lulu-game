@@ -1,7 +1,7 @@
 // features/robbery/rules.js — the pure maths of a job (no ctx, no DOM): what is in a till at an hour, the chance it goes
 // wrong, the take, the crime-status ladder, and THE LONG-RUN SIMULATION golden rule 5 › Corruption may pay asks for
 // (scripts/tests3d/robberyrules.js runs it: one careful job may pay; farming loses; no job beats an honest hour).
-import { TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH } from "./data.js";
+import { TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM } from "./data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dayKey = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -29,14 +29,14 @@ export function tillNow(place, hour, robbed, now = Date.now()) {
 }
 
 /** How alert a place is now (0…): its jobs + sightings, calmed by the real days since the last one. */
-export function alertNow(rec, now = Date.now()) {
+export function alertNow(rec, now = Date.now(), calm = RISK.placeCalm) {
     if (!rec) return 0;
     const days = Math.max(0, (now - (rec.at || now)) / 86400000);
-    return Math.max(0, (rec.alert || 0) - RISK.placeCalm * days);
+    return Math.max(0, (rec.alert || 0) - calm * days);
 }
-/** After a job at a place: its new record. */
-export function alertAfter(rec, seen, now = Date.now()) {
-    const a = alertNow(rec, now) + RISK.placeJob + (seen ? RISK.placeSeen : 0);
+/** After a job at a place: its new record (`calm`: how fast that place forgets — the casino keeps her photo). */
+export function alertAfter(rec, seen, now = Date.now(), calm = RISK.placeCalm) {
+    const a = alertNow(rec, now, calm) + RISK.placeJob + (seen ? RISK.placeSeen : 0);
     return { alert: Math.min(1.5, a), at: now, n: ((rec && rec.n) || 0) + 1 };
 }
 
@@ -87,6 +87,55 @@ export function parcelOf(id, day) {
 }
 /** 🚗 a glovebox's coins (seeded by the car + the visit). */
 export const gloveOf = seed => Math.round(CAR.take[0] + (CAR.take[1] - CAR.take[0]) * h01(`glove|${seed}`));
+// ── 🚚🏧 L5a: the armoured truck's round + the ATM's cassette (the world's schedule: seeded by the town + the date) ──
+/** A local date's day number (days since 1970 in local time) — for "the last round day before today". */
+export const dayNum = (ms = Date.now()) => { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+/** Is day number `dn` one of `town`'s round days? (TRUCK.days of each 7, picked by the town + the week; never Sat / Sun) */
+export function roundDay(town, dn) {
+    const wd = (dn + 4) % 7;                                // (1970-01-01 was a Thursday: 0 = Sunday)
+    if (wd === 0 || wd === 6) return false;
+    const wk = Math.floor((dn + 4) / 7), pick = [];
+    for (let i = 0; pick.length < TRUCK.days && i < 20; i++) { const d = 1 + Math.floor(h01(`round|${town}|${wk}|${i}`) * 5); if (!pick.includes(d)) pick.push(d); }
+    return pick.includes(wd);
+}
+/** The cassette's fill on round day `dn` (what the truck put in). */
+export const fillOf = (town, dn) => Math.round(ATM.fill[0] + (ATM.fill[1] - ATM.fill[0]) * h01(`fill|${town}|${dn}`));
+/**
+ * What's in `town`'s ATM on day `dn` at world hour `hour`: the last round's fill, drained by the hours since (10 am) down to
+ * ATM.left; nothing when she robbed it since that fill, or the truck was robbed that day (it never got there).
+ * o = { robbed: day number of her last ATM job | null, truckHit: { [dn]: true } }
+ */
+export function atmNow(town, dn, hour, o = {}) {
+    let last = null;
+    for (let d = dn; d > dn - 14; d--) { if (roundDay(town, d) && !(d === dn && hour != null && hour < 10)) { last = d; break; } }
+    if (last == null || (o.truckHit && o.truckHit[last])) return 0;
+    if (o.robbed != null && o.robbed >= last) return 0;
+    const f = fillOf(town, last);
+    if (last < dn) return Math.round(f * ATM.left);
+    return Math.round(f * Math.max(ATM.left, 1 - ATM.drain * Math.max(0, (hour || 10) - 10)));
+}
+export const bagOf = (u = Math.random()) => Math.round(TRUCK.bag[0] + (TRUCK.bag[1] - TRUCK.bag[0]) * u);
+// ── 🎰 L5b: the casino's count night + the cage; ☂️ the adjuster's memory ──
+/** Is the night of day number `dn` (its small hours) the casino's count night? ONE a week (Mon–Thu), seeded by the week. */
+export function countNight(dn) {
+    const wd = (dn + 4) % 7;
+    if (wd < 1 || wd > 4) return false;
+    return wd === 1 + Math.floor(h01(`count|${Math.floor((dn + 4) / 7)}`) * 4);
+}
+/** What's in the cage on day `dn` at world hour `hour`; `robbed` = the day number of her last cage job. */
+export function cageNow(dn, hour, robbed = null) {
+    const count = countNight(dn) && hour != null && hour >= CAGE.count[0] && hour <= CAGE.count[1];
+    const u = h01(`cage|${dn}`), [a, b] = count ? CAGE.fat : CAGE.thin;
+    const n = Math.round(a + (b - a) * u);
+    return robbed === dn ? Math.round(CAGE.thin[0] * 0.5) : n;
+}
+/** ☂️ the adjuster's suspicion: her claims (ms timestamps) fade over CLAIM.memory days. */
+export function claimRisk(claims = [], now = Date.now(), status = 0) {
+    let k = 0;
+    for (const t of claims) { const d = (now - t) / 86400000; if (d >= 0 && d < CLAIM.memory) k += 1 - d / CLAIM.memory; }
+    return riskOf(CLAIM.risk + CLAIM.perClaim * k, { status });
+}
+export const claimPay = (u = Math.random()) => Math.round(CLAIM.pay[0] + (CLAIM.pay[1] - CLAIM.pay[0]) * u);
 /** 🚓 the caught scene: the chance a way out works ("run" | "talk") at status s. */
 export const caughtChance = (way, s = 0) => clamp((CAUGHT[way] || 0) - CAUGHT.perStatus * s, 0.05, 0.8);
 /** May this person in the crowd be a mark? Never a kid, the mail carrier, a dog, a stroller, a bike, a porch sitter. */
@@ -98,8 +147,8 @@ export function reactOf(type, u = Math.random()) {
     for (let i = 0; i < w.length; i++) { acc += w[i] / sum; if (u < acc) return keys[i]; }
     return "cop";
 }
-/** HOT money washed at `rate` → clean coins. */
-export const washed = (n, rate = HOT.velvel) => Math.floor(Math.max(0, n) * rate);
+/** HOT money washed at `rate` → clean coins. A big load washes worse (HOT.load, HOT.taper — no cap: the world's price). */
+export const washed = (n, rate = HOT.velvel) => { n = Math.max(0, n); const l = HOT.load || Infinity; return Math.floor((Math.min(n, l) + Math.max(0, n - l) * (HOT.taper == null ? 1 : HOT.taper)) * rate); };
 
 /**
  * THE LADDER: 0–5 from what other features already count.
@@ -129,6 +178,8 @@ export function rng(seed) {
 }
 /** The time she loses to an arrest (the arrest, the cell, court), counted in coins of an honest hour (~200/h ≈ 12 minutes). */
 export const JAIL_COST = 40;
+/** …longer for a heavier charge (law's weight: a casino cage, an armoured truck sit longer). */
+const jailOf = charge => { const c = COURT.find(x => x.key === charge); return JAIL_COST * Math.max(1, (c ? c.weight : 2) / 2); };
 /**
  * Simulate `careers` players doing `jobs` jobs each, one every `gapMin` real minutes, at the pizza tills of both towns in
  * turn (way: "sneak" | "talk" | "stickup" | "pocket"), the hour of each job `hour`. Everything the world does is in: the
@@ -141,12 +192,15 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
     let total = 0, maxClean = 0;
     const places = [`${till}@lakewood`, `${till}@midwood`];
     // (the envelope comes out once a played day; a dark shop's drawer is there once a day — the world's own clock)
-    const gap = way === "envelope" ? Math.max(gapMin, 1440) : gapMin;
-    const charge = { pocket: POCKET.charge, con: CON.charge, envelope: ENVELOPE.charge, breakin: BREAKIN.charge, mug: MUG.charge, car: CAR.charge, porch: PORCH.charge }[way] || WAYS[way].charge;
+    // (the ATM and the truck: once a played day at most — the truck comes on its round days only, the ATM is filled by it)
+    const gap = ["envelope", "atm", "truck", "cage", "fraud"].includes(way) ? Math.max(gapMin, 1440) : gapMin;
+    const charge = { pocket: POCKET.charge, con: CON.charge, envelope: ENVELOPE.charge, breakin: BREAKIN.charge, mug: MUG.charge, car: CAR.charge, porch: PORCH.charge, atm: ATM.charge, truck: TRUCK.charge, cage: CAGE.charge, fraud: CLAIM.charge }[way] || (WAYS[way] || TILL[till] || {}).charge;
     for (let c = 0; c < careers; c++) {
         let now = 0, warrants = 0, convictions = 0, net = 0, alarmN = 0, alarmAt = 0, lastPlan = -1;
         const seenAt = [];      // (her record: jobs seen in the last STATUS.recordDays — underworld's heat cools in minutes, so not here)
-        const rec = {}, robbed = {}, drawers = {};
+        const rec = {}, robbed = {}, drawers = {}, hit = {};
+        let atmRobbed = null, clean = false;
+        const claims = [];
         for (let j = 0; j < jobs; j++) {
             now += gap * 60000;
             const pl = places[j % places.length];
@@ -179,6 +233,31 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
                 // (the bank remembers her like a till's shop does: the teller, the guard — calms over real days)
                 take = envelopeTake(r()); p = riskOf(ENVELOPE.risk, { status, alert: alertNow(rec.bank, now) });
                 alwaysSeen = r() < ENVELOPE.teller;
+            } else if (way === "atm" || way === "truck") {
+                // 🏧 / 🚚 the world's schedule: the truck only on its round days; the ATM only holds what the truck put in
+                const town = `t${c % 7}`;
+                let dn = 20000 + Math.floor(now / 86400000);
+                while (!roundDay(town, dn)) { dn++; now += 86400000; }      // (she waits for the round day)
+                const bank = alertNow(rec.bank, now);
+                if (way === "truck") {
+                    const two = bank > 0.1;
+                    take = bagOf(r()); p = riskOf(TRUCK.sneak + (two ? TRUCK.guard2 : 0), { status, alert: bank, witnesses: two ? 1 : 0 });
+                    alwaysSeen = r() < TRUCK.driver; catchP = TRUCK.caught; hit[dn] = true;
+                } else {
+                    take = atmNow(town, dn, 12, { robbed: atmRobbed, truckHit: hit });
+                    p = riskOf(ATM.key, { status, alert: bank }); alwaysSeen = true; atmRobbed = dn;
+                }
+                rec.bank = alertAfter(rec.bank, true, now);
+            } else if (way === "cage") {
+                // 🎰 count night only (she waits for it); the eye in the sky; security walks her out to the cops
+                let dn = 20000 + Math.floor(now / 86400000);
+                while (!countNight(dn)) { dn++; now += 86400000; }
+                take = cageNow(dn, 2); p = riskOf(CAGE.sneak, { status, alert: alertNow(rec.cage, now, CAGE.forget) });
+                alwaysSeen = r() < CAGE.eye; catchP = CAGE.caught;
+                rec.cage = alertAfter(rec.cage, true, now, CAGE.forget);
+            } else if (way === "fraud") {
+                // ☂️ a claim for a robbery that wasn't: a cheque (CLEAN coins) — or the adjuster calls it in (a warrant, no chase)
+                take = claimPay(r()); p = claimRisk(claims, now, status); claims.push(now); clean = true; catchP = 0;
             } else if (way === "breakin") {
                 // storefronts' alarm: more with every break-in lately (calms a played day); a night's drawer once a shop a day
                 const day = Math.floor(now / 86400000);
@@ -202,12 +281,14 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
             // (the family's plan rides on the first job of each played day; a friend's lookout lowers every job's risk)
             const dayN = Math.floor(now / 86400000);
             if (plan && dayN !== lastPlan && (tillJob || way === "breakin")) { lastPlan = dayN; if (plan === "tip") take = Math.round(take * 1.3 * 0.8); if (plan === "crew") { p = Math.max(RISK.min, p - 0.12); take = Math.round(take * 0.9); } }
-            if (lookout && !["car", "porch", "breakin"].includes(way)) p = Math.max(RISK.min, p - RISK.lookout);      // (as the game: only jobs that go through riskNow)
+            if (lookout && !["car", "porch", "breakin", "fraud"].includes(way)) p = Math.max(RISK.min, p - RISK.lookout);      // (as the game: only jobs that go through riskNow)
             const wrong = r() < p;
+            if (wrong && (way === "truck" || way === "cage")) take = 0;      // (the guard turned / security: she's out with nothing)
             let d = 0;
             const fine = fineOf(charge, convictions);
-            const arrest = (extra = 0) => { d -= HOT.restitution * take + fine + extra + warrants * fine * 0.6 + JAIL_COST; convictions++; warrants = 0; };
-            if (wrong) {
+            const arrest = (extra = 0) => { d -= HOT.restitution * take + fine + extra + warrants * fine * 0.6 + jailOf(charge); convictions++; warrants = 0; };
+            if (wrong && clean) { seenAt.push(now); warrants++; }      // (the adjuster calls it in: no cheque, a warrant)
+            else if (wrong) {
                 seenAt.push(now);
                 if (r() < catchP) {
                     // 🚓 the caught scene: her policy — go quietly · talk (the hot money goes "as evidence") · run (then the chase again)
@@ -216,12 +297,12 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
                     else arrest(caught === "run" ? fine * 0.5 : 0);
                 } else { d += washed(take * (1 - tribute), rate); warrants++; }
             } else {
-                d += washed(take * (1 - tribute), rate);
+                d += clean ? take : washed(take * (1 - tribute), rate);
                 if (alwaysSeen) { seenAt.push(now); warrants++; }
             }
             if (tillJob) rec[pl] = alertAfter(rec[pl], wrong || alwaysSeen, now);
             if (way === "envelope") rec.bank = alertAfter(rec.bank, wrong || alwaysSeen, now);
-            maxClean = Math.max(maxClean, washed(take * (1 - tribute), rate));
+            maxClean = Math.max(maxClean, clean ? take : washed(take * (1 - tribute), rate));
             perJob[j] += d; net += d;
         }
         // the warrants she still carries at the end: paid at some later arrest (half of them, on average)
