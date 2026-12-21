@@ -23,6 +23,8 @@ export const NOTES = [
         text: "The clothes shops sell a zipped bag and a money belt. Stop a few pickpockets and the word gets around the block." },
     { id: "thieves-fight-back", date: "2026-12-21", kind: "small", emoji: "🤸", title: "Pickpockets? Fight back",
         text: "Watch for the 👀. When he reaches, roll away, hold your bag, bonk him with a pan or call the Shomrim. Moishe brings every coin back." },
+    { id: "highlife-residences", date: "2026-12-21", kind: "small", emoji: "🗝️", title: "More homes on Gelt Street", where: "hw:manhattan",
+        text: "A one-bedroom with a wall view, a loft over the Exchange, the Crown up top. Each friend gets her own. Ring up and visit!" },
     { id: "route-cart", date: "2026-12-21", kind: "small", emoji: "🌭", title: "A food cart at lunch",
         text: "Mottel's brother-in-law is selling his cart. Get a permit at City Hall or meet Malka. Hot dog, knish, falafel: keep the line moving." },
     { id: "fedprison-club-fed", date: "2026-12-21", kind: "small", emoji: "🏛️", title: "Federal time",

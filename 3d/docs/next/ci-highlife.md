@@ -144,3 +144,41 @@ Everything above is on main. Tests to keep green together: `highliferules`, `hig
 8. **For the nightly's owner:** `scripts/tests3d/core.js` › "a head-on crash costs a heart" (+ "the crash rumbles the
    controller") failed 2/2 with highlife registering a per-frame `hook("hud", …)` that returned at once (the feature OFF in
    that test), and passed 3/3 without it; a 2-second `setInterval` instead passes. The check looks timing-sensitive.
+
+## More than one penthouse (2026-12-21, the fourth session) — THE RESIDENCES + VISITING
+> The owner: "What if we need more than one penthouse? If one player owns the only one then what about other players? Can
+> they go visit? I'm thinking have more penthouse options maybe in/on nearby buildings or something so multiple players can get one."
+
+**Plan (as built):**
+1. **A residence = a row** (`highlife/residences.js › RES`, rows inherit PENT): building + lot, door (`<room>Door`), the man at
+   the door, the decider + what he minds (`board` weights: warrant / heat / owing / tries / rich), floors + letters → her
+   unit, lease a night, price, upkeep, envelope (`gift`: price, odds, fine, its own charge), `evict` (0 = never meets).
+   | | where | who decides · minds | lease · buy · upkeep |
+   |---|---|---|---|
+   | 🪟 the one-bedroom | Nickel & Dime's left side door | Mr. Feivish (super) · only the rent | 120 · 85,000 · 40 |
+   | 🧱 the Ticker Lofts | the Exchange's right end (a brick vestibule) | Mr. Gornisht (landlord) · only the rent | 650 · 340,000 · 160 |
+   | 🏙️ Chutzpah Tower · 70 | the fund tower (as this morning) | Mrs. Pinkas-Ganz (co-op board) · dirty money | 2,000 · 900,000 · 450 |
+   | 👑 the Crown | the bank tower's right end (green canopy) | Ms. Glanz (sales office) · the papers (heat) | 4,500 · 2,200,000 · 1,100 |
+2. **One engine** (`penthouse.js`, every function takes the residence id, default "penthouse" so old callers + the
+   `highlifepenthouse` test keep working); state `S.res[id]`; the morning's `S.pent` migrates into `S.res.penthouse` on first
+   read, unchanged. She may hold several: each its own line on THE BILLS, upkeep +10 % per other home (houses + residences).
+   Sell-back < paid for every row (sell 0.85–0.88), proven by a 200-round sim per row (`highlifeplaces`).
+3. **A line of apartments**: `unit(id, S.pid)` — floor + letter from her saved player id: stable, two players differ; no line
+   says "the only one".
+4. **Rooms: one kit** (`wallst/penthouse.js › LOOKS` + `buildResidence`): W/D/H, terrace or none, right-wall glass, view
+   (sky by height `scale` / the air shaft / the loft's factory grid), sofa L / loveseat, seats, piano grand/white/upright/keys,
+   fire, bar / island, telescope, bed + radiator + kitchenette, the duplex's stair. Baked per group (10–25 meshes a room),
+   one room live at a time. ✋ the view, the telescope, the sofa (sit/stand), the piano (a phrase).
+5. **Visiting (client-only, the realestate/together road):** `visit.js` publishes `d.x.hr` (≤ 4 × "l:Loft 7C:1"); at a door the
+   man says who is home (slice 3) and offers 🔔 Ring (broadcast `hrr`) → the host's house phone: "Send … up" / "Not tonight"
+   (`hro` / `hrn`) → the guest goes up as `PX.guest`; 👯 "Come up to my place" (`ctx.group.invitable`) leaves her name (a 📱
+   letter + a pass at the door); friends within 7 m when the owner goes up ride along (`hro` "now"). The room instance =
+   the owner's party id via `ctx.together.addShared` (new, additive); rooms say `privateHome` → never the public room. No
+   relay change needed (fedprison's hand-over reached the same conclusion for its yard: the place room is client-derived).
+   Not in the EVERYONE room: strangers can't visit (friends only, like houses).
+
+**Tests:** `highlifeplaces` (one page: the table, sims, the migration, two homes, the super vs the board on a warrant, the
+Crown's door, the street's four doors + men, the four rooms, sofa + piano by ✋), `highlifevisit` (two pages: ring → refuse →
+ring → send up → both in one loft, the guest's limits, leaving, the invitation's pass). Keep `highlifepenthouse` green.
+**Next ideas:** the owner's own dressing (decor slots like realestate's `d.x.rd`) shown to visitors; a visit with the host
+away (a key left with the man); a helipad on the Crown to JFK.

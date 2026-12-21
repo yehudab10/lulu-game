@@ -131,21 +131,21 @@ export const slipFate = u => u >= EVE.slip.keep;
 // ══ 🏙️ the penthouse (landing 6) ══
 /** The board's yes, given her money story → p in [min, max].
  *  { coins, need, heat (highlife's crooked heat, summed), warrants (money crimes on file), owing, tries (recent refusals), gift } */
-export function boardP({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0, gift = false } = {}) {
-    const B = PENT.board;
+export function boardP({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0, gift = false } = {}, row = PENT) {
+    const B = row.board;
     let p = B.p0 + (coins >= need * 2 ? B.rich : 0) - B.heat * Math.max(0, heat) - B.warrant * Math.min(2, Math.max(0, warrants)) - (owing > 0 ? B.owing : 0) - B.tries * Math.max(0, tries);
-    if (gift) p += PENT.gift.up;
+    if (gift) p += row.gift.up;
     return Math.max(B.min, Math.min(B.max, p));
 }
 /** Why the board said no (the biggest weight in her story). */
-export function boardWhy({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0 } = {}) {
+export function boardWhy({ coins = 0, need = 0, heat = 0, warrants = 0, owing = 0, tries = 0 } = {}, row = PENT) {
     if (coins < need) return "broke";
-    const B = PENT.board, w = [["warrant", B.warrant * Math.min(2, warrants)], ["heat", B.heat * heat], ["owing", owing > 0 ? B.owing : 0], ["tries", B.tries * tries]].sort((a, b) => b[1] - a[1]);
+    const B = row.board, w = [["warrant", B.warrant * Math.min(2, warrants)], ["heat", B.heat * heat], ["owing", owing > 0 ? B.owing : 0], ["tries", B.tries * tries]].sort((a, b) => b[1] - a[1]);
     return w[0][1] > 0 ? w[0][0] : "any";
 }
 /** p(the Shmooze finds the envelope) at this heat. */
-export const giftP = heat => clamp01(PENT.gift.p0 + PENT.gift.dp * Math.max(0, heat || 0));
+export const giftP = (heat, row = PENT) => clamp01(row.gift.p0 + row.gift.dp * Math.max(0, heat || 0));
 /** A night's cost: leased → the rent; bought → the maintenance + a tenth of it for every OTHER home she owns. */
-export const nightCost = (kind, homes = 0) => kind === "buy" ? Math.round(PENT.maint * (1 + PENT.tax * Math.max(0, homes | 0))) : kind === "lease" ? PENT.night : 0;
+export const nightCost = (kind, homes = 0, row = PENT) => kind === "buy" ? Math.round(row.maint * (1 + row.tax * Math.max(0, homes | 0))) : kind === "lease" ? row.night : 0;
 /** What a sale brings back (never more than she paid): a sale through the board, or a forced one, less what she owes. */
-export const saleBack = (paid, forced = false, owing = 0) => Math.max(0, Math.round(paid * (forced ? PENT.forced : PENT.sell)) - Math.max(0, owing | 0));
+export const saleBack = (paid, forced = false, owing = 0, row = PENT) => Math.max(0, Math.round(paid * (forced ? row.forced : row.sell)) - Math.max(0, owing | 0));
