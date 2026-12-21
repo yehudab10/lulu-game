@@ -33,6 +33,8 @@ module.exports = {
     const bars = [];
     for (const f of ["robbery/data.js", "secrets/data.js", "campus/labrules.js", "heist/data.js"]) { const D = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", ...f.split("/"))).href); bars.push([f.split("/")[0], D.BAR.hour]); }
     t.check(`every crooked feature's BAR is the measured bar ±10 % (${B.bar}: ${bars.map(([f, n]) => `${f} ${n}`).join(", ")})`, bars.every(([, n]) => Math.abs(n - B.bar) <= 0.1 * B.bar));
+    const sc = B.rows.filter(r => r.group === "scandal");
+    t.check(`📰 scandal: dirt's lines sit below the bar (${sc.map(r => `${r.who} ${r.perHour}`).join(", ")}) — the first hush a month pays, hush on every find loses`, sc.length >= 3 && sc.every(r => r.perHour < B.bar) && sc.some(r => r.who === "crooked" && r.perHour > 0) && sc.some(r => r.who === "crooked" && r.perHour < 0));
     const H = M.homes(B);
     t.check(`hours to the Gelt Street homes are printed for ${H.length} honest lines (e.g. ${H[0].line}: ${H[0].hours.map(x => x.h).join(" / ")} h)`, H.length >= 6 && H.every(h => h.hours.length === 4 && h.hours.every((x, i) => i === 0 || x.h > h.hours[i - 1].h)));
   },

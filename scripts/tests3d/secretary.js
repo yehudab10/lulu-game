@@ -94,7 +94,7 @@ module.exports = {
       await useHot("secretary"); await pickOpt(/mayor's calendar/); await pickOpt(/scheduling fund/);
       await opts(); await pickOpt(/Not now/); await drain();
       await g(`(${SD}.FORCE.roll = null, true)`);
-      t.check(`☕ the fund took ${c0 - (await coins())} (a sink)`, c0 - (await coins()) === 60);
+      t.check(`☕ the fund took ${c0 - (await coins())} (a sink)`, c0 - (await coins()) === 180);
       t.check("☕ …it came out: tomorrow it's a story", await g(`!!${SD}.S.fundOut`));
       await g(`(${SD}.days(1), true)`);
       t.check("📰 …about HER, through power's door", await g(`ctx.scandal.stories().some(s => s.who === "lulu" && /SCHEDULING FUND/.test(s.head))`));

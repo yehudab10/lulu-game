@@ -30,6 +30,8 @@ import * as SD from "../3d/js/features/homes/safes-data.js";
 import * as HD from "../3d/js/features/heist/data.js";
 import * as CM from "../3d/js/features/crime/data.js";
 import * as ROB from "../3d/js/features/robbery/rules.js";
+import * as SCR from "../3d/js/features/scandal/rules.js";
+import { PAY as B0 } from "../3d/js/features/scandal/data.js";
 import * as RD from "../3d/js/features/robbery/data.js";
 import * as SEC from "../3d/js/features/secrets/data.js";
 import * as LAB from "../3d/js/features/campus/labrules.js";
@@ -292,6 +294,15 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             let tot = 0; const N = 2000, r = ROB.rng(81);
             for (let p = 0; p < N; p++) { const st = LAB.sane(null); for (let w = 0; w < 52; w++) { st.has = true; const x = LAB.sell(st, r()); tot += x.pay - x.cost; } }
             crooked.push({ group: "campus", job: "the leak (Moti)", size: "big", clean: LAB.LEAK.base, once: Math.round(LAB.ev(0)), farm: Math.round(tot / N), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "import:campus/labrules" });
+        }
+        // scandal: a piece of dirt takes PAY.findHours to find; what she does with it (scandal/rules.js › ev + simulate)
+        {
+            const per = 1 / SCR.honestPerFind() * B0.honestHour, mid = { who: "ostrow", size: 2, solid: true }, big = { who: "marxdani", size: 3, solid: true };
+            let sd = 0x5ca9; const rng = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+            const honest = SCR.simulate(d => (d.solid ? "tip" : "keep"), 20000, rng), always = SCR.simulate(() => "hush", 20000, rng);
+            row("scandal", "dirt: tip Yenta what has a paper, keep the rumours — honest", "decent", honest.perFind * per, 0, 60, "none (a rumour sent in = libel)", "sim:scandal/rules.simulate");
+            row("scandal", `hush money, the first this month — its EV (a small one's story ${SCR.feeOf("hush", mid)}; the mayor's biggest ${SCR.feeOf("hush", big)}: ${Math.round(SCR.ev("hush", big) * per)}/h)`, "crooked", SCR.ev("hush", mid) * per, 0, 60, "about 1 in 3: the take × bust + EXTORTION in court + her name in the paper", "sim:scandal/rules.ev");
+            row("scandal", `hush money on every find — ${Math.round(always.perFind)} a find`, "crooked", always.perFind * per, 0, 60, "the odds grow with use; loses", "sim:scandal/rules.simulate");
         }
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
