@@ -35,12 +35,11 @@ export const ROUND = { min: 24, age: 0.25 };
 /** The lines. */
 export const FL = {
     yankelRow: "🧺 Crates for town (farm-to-table)",
-    yankelQ: (n, cap) => `Yankel: "For the restaurants? Good. They should eat real food. Your trunk takes ${cap}; you have ${n}."`,
+    yankelQ: (n, cap) => `For the restaurants? Good. They should eat real food. Your trunk takes ${cap} crates; you have ${n}.`,
     buyRow: (g, p) => `${g.icon} ${g.short} · ${p} 💰`,
-    full: "Yankel: \"Your trunk is full. I'm a farmer, not a magician.\"",
-    poor: "Yankel: \"Coins first. The chickens don't take credit.\"",
-    shut: "Yankel: \"Shabbos / Yom Tov. Come back after — the chickens rest too. (They don't. But I do.)\"",
-    noCar: "Yankel: \"In what will you carry it — your hat? Come with your car.\"",
+    full: "Your trunk is full. I'm a farmer, not a magician.",
+    poor: "Coins first. The chickens don't take credit.",
+    shut: "Shabbos / Yom Tov. Come back after — the chickens rest too. (They don't. But I do.)",
     done: "‹ That's all",
     bought: g => `${g.icon} ${g.short} — into the trunk.`,
     spoiled: g => `The ${g.short} went off in the trunk. Farm food is fresh food — and then it isn't.`,

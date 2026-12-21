@@ -220,6 +220,8 @@ function pay(c, late) {
     const V = c.type === "catering" ? ORDERS.catering[c.venue] : ORDERS[c.type];
     let p = cost * V.mult * R.mult + V.fee;
     if (late) p = c.type === "special" ? p * ORDERS.special.late : cost + (p - cost) * ORDERS.late;
+    // (ci/scandal, roadmap 67: she's in the paper → people keep away a while; the margin thins, the goods' cost always comes back)
+    try { const k = ctx.scandal && ctx.scandal.shoppers ? ctx.scandal.shoppers() : 1; if (k < 1 && p > cost) p = cost + (p - cost) * Math.max(0, k); } catch (e) { /* */ }
     p = Math.round(p);
     // (no wall — ci/limits + golden rule 14 › More never makes less: a standing / special order past the day's capOf has a
     //  thinner margin, and all orders' profit past ORDERS.dayProfit keeps 0.8 a `unit` — earn's gentle slope, the thinner of
