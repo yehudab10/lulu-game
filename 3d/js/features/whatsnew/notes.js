@@ -17,8 +17,12 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
-    { id: "fedprison-club-fed", date: "2026-12-21", kind: "big", emoji: "🏛️", title: "Federal time",
+    { id: "fedprison-club-fed", date: "2026-12-21", kind: "small", emoji: "🏛️", title: "Federal time",
         text: "Fraud or a big robbery? Guilty means the marshals' bus to Shlufy Pines: a real bed, the count, new friends. Ways out early, some honest." },
+    { id: "route-shloimy", date: "2026-12-21", kind: "small", emoji: "😤", title: "Big Shloimy wants his lobby back",
+        text: "Your machine by the hospital has a neighbour: his. He undercuts you. His gum finds your coin slot. Or call his number and buy him out." },
+    { id: "route-machines", date: "2026-12-21", kind: "small", emoji: "🥤", title: "A vending machine of your own",
+        text: "Mottel by Glatt Mahal is getting out of the business. Buy a machine, get a spot by the hospital, keep it full. It sells while you are away." },
     { id: "highlife-penthouse", date: "2026-12-21", kind: "small", emoji: "🏙️", title: "A penthouse on Gelt Street", where: "hw:manhattan",
         text: "Ask Ruben at Chutzpah Tower. The co-op board wants to know where your money came from. An envelope helps, until it doesn't." },
     { id: "ipo-go-public", date: "2026-12-21", kind: "small", emoji: "🔔", title: "Take your shop public",
