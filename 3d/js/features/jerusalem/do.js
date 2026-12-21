@@ -370,6 +370,7 @@ export function startClap(song, r) {
     while (at < lead + N * beat + 0.5) { tune(song.notes, song.bpm, 1, at); at += len; }
     const F = ctx.foot.debug && ctx.foot.debug.F, bw = r && r.p ? r.p.obj.position : null;
     const ok = ctx.foot.script({
+        tap: true,      // (a tap anywhere is the clap — foot's scriptTap)
         update(dt, P) {
             C.t += dt;
             if (F && F.lulu && bw) { F.lulu.face(bw.x, bw.z, dt, 6); F.lulu.update(dt, { clap: C.clapT > 0 }); }

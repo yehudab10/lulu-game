@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
-import { glyph } from "../../input.js";
+import { glyph, input } from "../../input.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
@@ -97,9 +97,10 @@ async function darts(rt) {
     if (rt.disposed) return null;
     const board = c ? new THREE.Vector3(c.x + 0.84, 2.0, c.z) : null;
     if (board) { rt.focusAt = board; rt.faceTo = { x: board.x, z: board.z }; }
-    H.banner(`<b>🎯 DARTS</b><small>${glyph("interact")} when the dot's on the bullseye</small>`, 1500);
+    H.banner(`<b>🎯 DARTS</b><small>${input.device === "touch" ? "TAP" : glyph("interact")} when the dot's on the bullseye</small>`, 1500);
     let el = null, dot = null;
     const mode = {
+        tap: true,      // (a tap / a click anywhere throws — the engine's modeTapOn; on a phone ✋ was hidden and nothing threw)
         t: 0, n: 0, pts: 0, hits: [], wait: 0,
         start() {
             el = document.createElement("div");
