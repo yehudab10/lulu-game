@@ -14,7 +14,7 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES } from "./data.js";
+import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES, BOILER } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
@@ -27,6 +27,7 @@ import { TR } from "./trader.js";
 import { BK, serve } from "./broker.js";
 import { buildDesk, setAt, STG } from "./stage.js";
 import { ensureModels } from "../../models.js";
+import { BL } from "./boiler.js";
 import { CM, CHARGES, file as cmFile, openCase, banned as cmBanned, hasFilings, window_ as filingWindow } from "./commission.js";
 
 // ── the switch ──
@@ -239,18 +240,20 @@ async function myJob(rt, who, o, r) {
     const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === id) return true;
     const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
-    const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
+    const phones = id === "broker" && SWITCH.boiler;           // 📞 landing 7: Mr. Shtick's phones in the back (a broker's shift)
+    const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job"].concat(phones ? [`📞 The phones in the back (${BOILER.firm})`] : []).concat(["Not now"]), o);
     if (F.force.my != null) F.force.my = null;
-    if (i === 0) {
+    const boiler = phones && i === 2;
+    if (i === 0 || boiler) {
         if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); return true; }
         const b = blocked(id);
         if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
         if (!startShift(id)) return true;
-        emit("finance:shift", { role: id, on: true });
+        emit("finance:shift", { role: id, on: true, boiler });
         // (Mr. Feivish steps aside: she has the chair)
         const host = rt.byId.finHost;
         if (host) setAt(host, { x: rt.data.finS.host.x, z: rt.data.finS.host.z - 0.9, ry: -Math.PI / 2 }, false);
-        await INDOOR[id](rt, r, Object.assign({ name: who, S: rt.data.finS }, o));
+        await INDOOR[id](rt, r, Object.assign({ name: who, S: rt.data.finS, boiler }, o));
         if (host && !rt.disposed) setAt(host, rt.data.finS.host, false);
         emit("finance:shift", { role: id, on: false });
         return false;
@@ -276,6 +279,6 @@ ctx.finance = {
         open: () => open(),
         file: cmFile, case: openCase, banned: cmBanned,
     },
-    debug: { CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { BL, CM, F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;
