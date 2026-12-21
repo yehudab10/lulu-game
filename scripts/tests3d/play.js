@@ -110,11 +110,11 @@ module.exports = {
     await t.frames(4);
     await t.tap(9);
     t.check("Start pauses", await G(`ctx.paused === true`));
-    t.check("pause menu has 📸 Photo mode", await t.L(`[...document.querySelectorAll("#screenCard .btn")].some(b => /Photo mode/.test(b.textContent))`));
+    t.check("pause menu has NO 📸 Photo mode (the owner 2026-12-21: the 📱 Camera is the way in)", !(await t.L(`[...document.querySelectorAll("#screenCard .btn")].some(b => /Photo mode/.test(b.textContent))`)));
     const before = await G(`({ pos: ctx.camera.position.toArray(), q: ctx.camera.quaternion.toArray(), fov: ctx.camera.fov,
       car: [ctx.car.pos.x, ctx.car.pos.z, ctx.car.h], rt: ctx.G.runTime, score: ctx.G.score, cam: ctx.cam.state.pos.toArray() })`);
-    await t.click(/Photo mode/);
-    t.check("photo mode opens", await G(`ctx.state === "playPhoto" && ctx.paused === false`));
+    await G(`(ctx.phone.openPhone("camera"), true)`); await t.frames(4);      // (📱 → Camera, from the pause menu's 📱 Phone)
+    t.check("photo mode opens (from the 📱 Camera)", await G(`ctx.state === "playPhoto" && ctx.paused === false`));
     t.check("driving HUD hidden, photo UI shown", await t.L(`document.getElementById("hud").classList.contains("hidden") && !document.getElementById("pp-root").classList.contains("hidden") && !!document.querySelector(".pp-bar .pp-btn.snap")`));
     await t.frames(16);
     await t.shot("photo-open");

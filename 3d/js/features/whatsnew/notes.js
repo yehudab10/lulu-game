@@ -19,6 +19,12 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "limits-more-never-less", date: "2026-12-21", kind: "small", emoji: "🏘️", title: "More is always more",
         text: "Another house, another shift, another safe — it always adds now. A little less each time, never nothing. A sixth house pays too." },
+    { id: "trade-jobber", date: "2026-12-21", kind: "small", emoji: "🚚", title: "Another bag always pays",
+        text: "A buyer with full shelves still takes it at Feldman's price. More trips, more bags, your own jet: each one adds a little." },
+    { id: "phone-radio-switch", date: "2026-12-21", kind: "small", emoji: "📻", title: "A station switch in the car",
+        text: "While you drive, tap 📻 next to your phone (or press T) for the next station. Photo mode is the Camera in your phone now." },
+    { id: "phone-simple", date: "2026-12-21", kind: "small", emoji: "📱", title: "A tidier phone",
+        text: "Messages is just messages now. Your wallet, shares, pets and the rest live in My stuff, and long lists fold up until you want them." },
     { id: "trade-cousins", date: "2026-12-21", kind: "small", emoji: "📝", title: "The cousins have a list",
         text: "Cousin Yitzi wants Frosted Shmakes. Mr. Pinter sells them by the case. Fill an order with a name on it and it pays better." },
     { id: "route-helper", date: "2026-12-21", kind: "small", emoji: "🧑‍🔧", title: "Hire Mottel's nephew",

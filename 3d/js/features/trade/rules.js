@@ -3,15 +3,20 @@
 
 /** A flood fades by half every `half` played days. */
 export const cool = (g, days, half) => (g > 0 ? g * Math.pow(0.5, Math.max(0, days) / Math.max(0.1, half)) : 0);
-/** What a buyer pays for the NEXT unit: the first one's worth × the calendar × e^(−what they already took / depth). */
-//   MORE NEVER MAKES LESS (golden rule 14): each next unit keeps e^(−1/depth) of the last (depth ≥ 7 → ~87–93 %), down to a
-//   FLOOR (`floor` × the first one's worth, set in data.js above what the good costs at the source + duty) — selling one
-//   more never lowers her total.
-export const unitPrice = (base, g, depth, mul = 1, floor = 0.5) => Math.max(1, Math.round(base * mul * Math.max(floor, Math.exp(-Math.max(0, g) / Math.max(0.1, depth)))));
+/** What a buyer pays for the NEXT unit: the calendar × (floor + (the first one's worth − floor) · e^(−what they already took /
+ *  depth)). A flooded buyer still pays the FLOOR (coins: the jobber's price — he sells it on), so one more unit never pays
+ *  nothing: more never makes less (golden rule 14). */
+export const unitPrice = (base, g, depth, mul = 1, floor = 0) => { const f = Math.min(base, Math.max(0, floor)); return Math.max(1, Math.round(mul * (f + (base - f) * Math.exp(-Math.max(0, g) / Math.max(0.1, depth))))); };
+/** The jobber's floor for a good (coins): the wholesaler's dearest (his first price × cap) + the duty on that side (`rate`)
+ *  + `J.kg` a kilo — one more carton never loses, and a kilo at the floor earns about J.kg: never a bag's fee or a jet's fuel. */
+export const floorOf = (J, good, rate = 0, cap = 1) => (good ? Math.round((good.buy || 0) * cap * (1 + rate) + (J && J.kg || 0) * (good.kg || 0)) : 0);
 /** What the wholesaler asks for the NEXT carton today: his price climbs as she clears his stock (supply). */
-export const buyPrice = (good, g) => Math.max(1, Math.round(good.buy * Math.exp(Math.max(0, g) / Math.max(0.1, good.supply))));
-/** The check-in fee for her k-th trade bag on a leg (k = 0 for the first): it doubles each time — the price says no. */
-export const bagFee = (B, k) => Math.round(B.fee * Math.pow(B.grow, Math.max(0, k)));
+//   It climbs toward `cap` × his first price (the dearest the next carton gets — his cousin's warehouse always has more), so
+//   the jobber's floor (his dearest + the duty + JOBBER.kg a kilo) always clears it: the next carton never loses.
+export const buyPrice = (good, g, cap = 1.05) => Math.max(1, Math.round(good.buy * (1 + (cap - 1) * (1 - Math.exp(-Math.max(0, g) / Math.max(0.1, good.supply))))));
+/** The check-in fee for her k-th trade bag on a leg (k = 0 for the first): each one a little dearer than the one before
+ *  (fee + step·k — a gentle slope, never a wall: more bags never make less). */
+export const bagFee = (B, k) => Math.round(B.fee + (B.step || 0) * Math.max(0, k));
 export const fees = (B, n) => { let s = 0; for (let k = 0; k < n; k++) s += bagFee(B, k); return s; };
 /** How many bags a load of `kg` takes. */
 export const bagsFor = (B, kg) => Math.max(0, Math.ceil(kg / B.kg - 1e-9));
@@ -24,14 +29,14 @@ export function seasonMul(SEASONS, id, ids = []) {
     return m;
 }
 /** The green lane (slice 3): the chance an officer stops her. heat = the trick again, cooled. */
-export const greenStop = (G, { bags = 1, file = false, heat = 0 } = {}) => Math.min(0.9, G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3))));
+export const greenStop = (G, { bags = 1, file = false, heat = 0 } = {}) => Math.min(0.95, G.base + G.perBag * Math.max(0, bags - 1) + (file ? G.file : 0) + G.heat * (1 - Math.exp(-Math.max(0, heat) / (G.heatK || 3))));
 /** Caught in the green lane: everything seized + a fine; federal past a size. */
 export const caught = (G, paid) => ({ fine: Math.round(Math.max(0, paid) * G.fine), federal: paid > G.federal });
 /** Has a unit gone off? (dates) */
 export const spoiled = (good, boughtDay, today) => !!(good.spoil && today - boughtDay >= good.spoil);
 
 /** A buyer's flood record → the price list for selling n of a good now. */
-export function sellRun(base, g, depth, mul, n, floor = 0.5) {
+export function sellRun(base, g, depth, mul, n, floor = 0) {
     const out = [];
     for (let i = 0; i < n; i++) out.push(unitPrice(base, g + i, depth, mul, floor));
     return out;
@@ -51,7 +56,7 @@ export function heal(S) {
     if (!S.stall || typeof S.stall !== "object") S.stall = {};
     S.played = Math.max(0, S.played | 0);
     S.heat = Math.max(0, +S.heat || 0); S.heatAt = S.heatAt | 0;
-    S.held = Math.max(0, S.held | 0); S.heldAt = S.heldAt | 0;
+    S.held = Math.max(0, S.held | 0); S.heldAt = S.heldAt | 0; S.legs = Math.max(0, S.legs | 0);
     S.made = +S.made || 0; S.spent = +S.spent || 0;
     if (!["", "out", "back"].includes(S.dir)) S.dir = "";
     if (!Array.isArray(S.orders)) S.orders = [];
@@ -61,9 +66,19 @@ export function heal(S) {
     return S;
 }
 export const fresh = () => heal({});
-/** A record's flood for (key, id) cooled to today → number. */
-export function glut(rec, id, today, half) { const r = rec[id]; return r ? cool(r.g, today - (r.at | 0), half) : 0; }
+/** A buyer's APPETITE after a flood: e^(−flood/depth) is the share of the price over the floor he still pays; what's MISSING
+ *  of it refills by half every `half` played days — so a big flood is forgotten as fast as a small one (it never poisons the
+ *  weeks after: more never makes less), and in one visit he never pays more than ≈ depth units' worth over the floor. */
+export function refill(g, days, half, depth) {
+    if (!(g > 0)) return 0;
+    const d = Math.max(0.1, depth), a = 1 - (1 - Math.exp(-g / d)) * Math.pow(0.5, Math.max(0, days) / Math.max(0.1, half));
+    return a >= 1 ? 0 : -d * Math.log(Math.max(1e-12, a));
+}
+/** A record's flood for (key, id) cooled to today → number (`depth` given: a buyer's appetite refilling; else halving). */
+export function glut(rec, id, today, half, depth = 0) { const r = rec[id]; return r ? (depth ? refill(r.g, today - (+r.at || 0), half, depth) : cool(r.g, today - (+r.at || 0), half)) : 0; }
+/** His truck comes while she flies: every flood in a record (the wholesaler's) × keep. */
+export function restock(rec, keep, today, half) { for (const id of Object.keys(rec)) rec[id] = { g: glut(rec, id, today, half) * keep, at: today }; return rec; }
 /** Add n to a flood record (cooled first). */
-export function bump(rec, id, n, today, half) { rec[id] = { g: glut(rec, id, today, half) + n, at: today }; return rec[id].g; }
+export function bump(rec, id, n, today, half, depth = 0) { rec[id] = { g: glut(rec, id, today, half, depth) + n, at: today }; return rec[id].g; }
 export const kg = (GOODS, units) => units.reduce((s, u) => s + ((GOODS[u.g] && GOODS[u.g].kg) || 0), 0);
 export const paid = units => units.reduce((s, u) => s + (u.paid | 0), 0);

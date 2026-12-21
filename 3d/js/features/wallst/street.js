@@ -40,7 +40,7 @@ for (const [i, [id, txt, bg]] of [["knish", "KNISHES", "#c62828"], ["coffee", "C
 region("residences", 512, 912, 512, 96, (g, w, h) => { g.fillStyle = "#101010"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#e6c766"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${h * 0.42}px Georgia, serif`; g.fillText("THE RESIDENCES · 70", w / 2, h * 0.54); });
 // (ci/highlife, more residences) the side doors' signs: the one-bedroom's, the Ticker Lofts', the Crown's canopy
 region("shaft", 512, 848, 512, 64, (g, w, h) => { g.fillStyle = "#4e342e"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffe0b2"; g.font = `700 ${h * 0.46}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("APARTMENTS · RING THE SUPER", w / 2, h * 0.54); });
-region("lofts", 0, 736, 512, 64, (g, w, h) => { g.fillStyle = "#212121"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffb300"; g.font = `700 ${h * 0.5}px "Courier New", monospace`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("THE TICKER LOFTS", w / 2, h * 0.54); });
+region("lofts", 0, 736, 512, 64, (g, w, h) => { g.fillStyle = "#212121"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffb300"; g.font = `800 ${h * 0.62}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("TICKER LOFTS", w / 2, h * 0.54); });
 region("crown", 0, 912, 512, 96, (g, w, h) => { g.fillStyle = "#004d40"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a227"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#ffe082"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${h * 0.42}px Georgia, serif`; g.fillText("♛ THE CROWN", w / 2, h * 0.54); });
 region("boiler", 0, 848, 512, 64, (g, w, h) => { g.fillStyle = "#1a237e"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = `700 ${h * 0.42}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SHTICK & SONS · 2ND FL.", w / 2, h / 2); });
 region("ticker", 0, 800, 1024, 48, (g, w, h) => { g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h); g.font = `700 ${h * 0.62}px "Courier New", monospace`; g.textBaseline = "middle"; let x = 8; for (const r of board().rows) { const s = `${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}  `; g.fillStyle = r.chg >= 0 ? "#7cff8a" : "#ff6e6e"; g.fillText(s, x, h / 2); x += g.measureText(s).width; if (x > w) break; } });
@@ -245,7 +245,7 @@ export function buildStreet(root) {
             const F = frame(P), a0 = F.hw - 5.2;
             fbox(G, F, a0 - 0.8, a0 + 2.1, 0, 3.8, -6.0, -0.3, "#a5543a"); fbox(G, F, a0 - 0.9, a0 + 2.2, 3.8, 4.0, -6.0, -0.2, "#7b3a26");
             fbox(G, F, a0, a0 + 1.3, 0, 2.8, -0.42, -0.2, "#212121"); fbox(GL, F, a0 + 0.15, a0 + 1.15, 1.6, 2.6, -0.2, -0.16, "#cfe3ec");
-            fsign(T, F, "lofts", a0 - 0.7, a0 + 2.0, 3.0, 3.6, -0.18);
+            fsign(T, F, "lofts", a0 - 0.75, a0 + 2.05, 2.92, 3.76, -0.18);
             const a = F.at(a0 + 0.65, 1.4), m = F.at(a0 + 2.6, 0.8);
             doors.push({ id: "resLoft", room: "resLoft", x: a.x, z: a.z, fx, fz, name: "The Ticker Lofts (the freight door)", home: true,
                 man: { x: m.x, z: m.z, ry: Math.atan2(fx, fz), name: "Benny (the porter)", colors: { Top: "#424242", Bottom: "#212121", Hair: "#3e2723" } } });

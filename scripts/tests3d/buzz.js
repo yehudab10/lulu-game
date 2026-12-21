@@ -331,12 +331,14 @@ module.exports = {
       const undrawn = await t.L(`import("./js/core/icons.js").then(m => Object.values(__lulu3d.ctx.perks.BOOSTS).filter(b => ["tipsy","nerve","drunk","hangover","shvitz","crash","mellow","hungry","sleepy","zoom","dud","jitters","coma","craving"].some(k => __lulu3d.ctx.perks.BOOSTS[k] === b)).map(b => b.emoji).filter(e => !m.emojiIcon(e)))`);
       t.check("every buzz boost's emoji has a drawn icon (💊 🤕 🐌 🤤 😪 🫨 🥱 too)", !undrawn.length, JSON.stringify(undrawn));
       for (const id of ["hangover", "crash", "hungry", "sleepy", "zoom", "jitters", "coma"]) await g(`ctx.buzz.debug.give(${JSON.stringify(id)}, 10)`);
-      await g(`(ctx.phone.openPhone("messages"), true)`);
+      await g(`(ctx.phone.openPhone("mine"), true)`);      // (ci/phone: her things live in 🔑 My stuff)
       await t.frames(20);
       // (lookpass6 F: in Messages the Boosts row is a small tile on the "Your stuff" shelf — its line of times is not drawn
       //  there any more; the boosts with their times are the rows the tile opens. Each row's picture must be a DRAWN glyph.)
       await t.L(`(() => { const b = document.querySelector('#lpApp [data-pin="perks"]'); if (b) b.click(); return !!b; })()`);
       await t.frames(20);
+      await t.L(`(() => { const m = document.querySelector("#lpApp .lp-more"); if (m) m.click(); return !!m; })()`);      // (ci/phone: a long list folds — open it all)
+      await t.frames(4);
       const row = await t.L(`(() => { const rows = [...document.querySelectorAll("#lpApp .lp-perk")]; if (!rows.length) return null;
         const glyphs = rows.filter(r => { const v = r.querySelector(".lp-av svg"); return v && v.getBoundingClientRect().width > 0; }).length;
         return { parts: rows.length, glyphs, hidden: document.querySelectorAll("#lpApp .lp-perk .lp-av .ie-x").length, txt: rows.map(r => r.querySelector("b").textContent).join(" | ").slice(0, 200) }; })()`);

@@ -41,10 +41,10 @@ export const LOOKS = {
         light: 4.2, music: "../story-relax.mp3" },
     resCrown: { id: "wallstResCrown", name: "the Crown, the glass duplex", short: "the Crown", emoji: "👑", title: "👑 THE CROWN", tagline: "Under the bank tower's gold crown · two floors of glass",
         W: 18, D: 13, H: 5.6, terrace: 2.2, rightGlass: true, view: "sky", sky: { scale: 0.55, bridge: true, clouds: true },
-        pal: { floor: ["#fafafa", "#eef2f3"], wall: "#ffffff", side: "#f3f6f7", front: "#e0f2f1", sofa: "#e0f2f1", cushion: "#26a69a", rug: "#b2dfdb", wood: "#eceff1", chair: "#ffffff", deck: "#bcaaa4", trim: "#c9a227" },
-        sofa: "L", seats: 10, piano: "white", fire: true, bar: true, island: true, scope: true, loungers: true, stairs: true, art: "\"UNTITLED (MORE EXPENSIVE)\"",
-        at: { sofa: { x: -3.0, z: -0.6 }, view: { x: 8.0, z: -1.4 }, terrace: { x: 2.4, z: 4.4 }, scope: { x: 6.2, z: 5.0 }, phone: { x: -7.6, z: -5.0 }, bar: { x: -3.4, z: -4.6 }, piano: { x: 5.8, z: 0.8 }, table: { x: 4.2, z: -3.4 }, housekeeper: { x: 1.4, z: -4.8, ry: Math.PI * 0.9 }, party: { x: 0.4, z: 0.4 } },
-        light: 5.2, music: "../story-relax.mp3" },
+        pal: { floor: ["#e6dccb", "#c9bba5"], wall: "#ffffff", side: "#f3f6f7", front: "#e0f2f1", sofa: "#e0f2f1", cushion: "#26a69a", rug: "#b2dfdb", wood: "#eceff1", chair: "#ffffff", deck: "#bcaaa4", trim: "#c9a227" },
+        sofa: "L", seats: 10, piano: "white", fire: true, bar: true, island: true, scope: true, loungers: true, stairs: true, armchairs: true, leftGlass: true, art: "\"UNTITLED (MORE EXPENSIVE)\"",
+        at: { sofa: { x: -1.2, z: -0.2 }, view: { x: 8.0, z: -1.4 }, terrace: { x: 2.4, z: 4.4 }, scope: { x: 6.2, z: 5.0 }, phone: { x: -7.6, z: -5.0 }, bar: { x: -3.4, z: -4.6 }, piano: { x: 5.8, z: 0.8 }, table: { x: 4.2, z: -3.4 }, housekeeper: { x: 1.4, z: -4.8, ry: Math.PI * 0.9 }, party: { x: 0.4, z: 0.4 } },
+        light: 3.6, music: "../story-relax.mp3" },
 };
 ROOMS.penthouse = "wallstPenthouse"; NAMES.penthouse = "the Chutzpah Tower penthouse";
 for (const [k, L] of Object.entries(LOOKS)) { ROOMS[k] = L.id; NAMES[k] = L.name; SPOTS[k] = Object.assign({ door: { x: 0, z: -L.D / 2 + 0.6 } }, L.at); }
@@ -107,6 +107,7 @@ function buildResidence(rt, key) {
     rt.data.views = [];
     if (L.view === "shaft") rt.data.views.push(sign(rt, 2.4, 1.5, A.view.x, 1.55, D / 2 - 0.05, Math.PI, viewDraw(L, P), false, 512));
     else rt.data.views.push(sign(rt, W - 0.3, H - 0.1, 0, H / 2, D / 2 - 0.05, Math.PI, viewDraw(L, P), false, 1024));
+    if (L.leftGlass) rt.data.views.push(sign(rt, D - 0.6, H - 1.7, -W / 2 + 0.05, (H + 1.6) / 2, 0, Math.PI / 2, viewDraw(L, P, true), false, 1024));      // the duplex: glass above the mezzanine too
     if (L.rightGlass) rt.data.views.push(sign(rt, glassZ + D / 2 - 0.4, H - 0.3, W / 2 - 0.05, H / 2 + 0.05, (glassZ - D / 2) / 2 + 0.1, -Math.PI / 2, viewDraw(L, P, true), false, 1024));
     S.group("glass");
     const pane = rt.own(new THREE.MeshStandardMaterial({ color: "#cfe8f3", roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.18, depthWrite: false }));
@@ -173,6 +174,8 @@ function buildResidence(rt, key) {
     if (L.radiator) { S.box("#e0e0e0", A.view.x - 0.8, A.view.x + 0.8, 0.1, 0.7, D / 2 - 0.3, D / 2 - 0.12); for (let x = -0.7; x <= 0.7; x += 0.14) S.box("#bdbdbd", A.view.x + x - 0.02, A.view.x + x + 0.02, 0.1, 0.7, D / 2 - 0.32, D / 2 - 0.1);
         S.box("#eceff1", W / 2 - 0.7, W / 2 - 0.06, 0, 0.9, -D / 2 + 0.6, -D / 2 + 2.4); S.box("#9e9e9e", W / 2 - 0.7, W / 2 - 0.06, 0.9, 0.94, -D / 2 + 0.6, -D / 2 + 2.4); S.col("kitch", W / 2 - 0.8, W / 2, -D / 2 + 0.5, -D / 2 + 2.5); }
     // the duplex: a stair up to the mezzanine along the left back + the mezzanine's glass rail
+    if (L.armchairs) for (const dz of [-0.9, 0.9]) { const x = sx + 2.7, z = sz + dz; S.box(C.sofa, x - 0.4, x + 0.4, 0, 0.45, z - 0.4, z + 0.4); S.box(C.sofa, x + 0.2, x + 0.45, 0.45, 1.0, z - 0.4, z + 0.4); S.box(C.cushion, x - 0.1, x + 0.2, 0.45, 0.7, z - 0.3, z + 0.3); S.col("arm" + dz, x - 0.5, x + 0.5, z - 0.5, z + 0.5); }
+    if (L.stairs) { S.box("#fafafa", -W / 2 + 0.4, -W / 2 + 2.6, 2.9, 3.3, -D / 2 + 5.0, -D / 2 + 6.8); S.box(C.cushion, -W / 2 + 0.5, -W / 2 + 2.5, 3.3, 3.42, -D / 2 + 5.1, -D / 2 + 6.7); S.box(pane, -W / 2 + 4.95, -W / 2 + 5.0, 2.9, 3.8, -D / 2 + 4.8, -D / 2 + 7.4, true); S.box(C.trim, -W / 2 + 4.94, -W / 2 + 5.01, 3.78, 3.84, -D / 2 + 4.8, -D / 2 + 7.4); S.box(C.trim, -W / 2 + 1.4, -W / 2 + 5.0, 3.78, 3.84, -D / 2 + 7.34, -D / 2 + 7.41); }
     if (L.stairs) { for (let i = 0; i < 10; i++) S.box("#eceff1", -W / 2 + 0.2, -W / 2 + 1.4, i * 0.27, i * 0.27 + 0.06, -D / 2 + 1.6 + i * 0.32, -D / 2 + 1.9 + i * 0.32); S.box("#fafafa", -W / 2, -W / 2 + 5.0, 2.7, 2.9, -D / 2 + 4.8, -D / 2 + 7.4); S.box(pane, -W / 2 + 1.4, -W / 2 + 5.0, 2.9, 3.8, -D / 2 + 7.35, -D / 2 + 7.4, true); S.col("stair", -W / 2, -W / 2 + 1.5, -D / 2 + 1.4, -D / 2 + 5.0); }
     // the house phone on a stand by the elevator + the elevator's brass doors
     S.group("phone");
@@ -230,7 +233,7 @@ for (const [key, L] of Object.entries(LOOKS)) {
         id: L.id, name: L.name, short: L.short, emoji: L.emoji, title: L.title, tagline: L.tagline, privateHome: true,
         model: L.id === "wallstPenthouse" ? "wallst_penthousekit" : `wallst_${key}kit`, models: ["npcMan", "npcWoman"], music: L.music, light: "indoor", sky: "#1a2348", ceil: L.H - 0.3,
         bounds: { x0: -L.W / 2 + 0.35, x1: L.W / 2 - 0.35, z0: -L.D / 2 + 0.4, z1: L.D / 2 - 0.35 },
-        cam: key === "resShaft" ? { dist: 5.2, height: 2.6, lookY: 0.4 } : { dist: 6.8, height: 3.9, lookY: 0.4 },
+        cam: key === "resShaft" ? { dist: 5.2, height: 2.6, lookY: 0.4 } : key === "resCrown" ? { dist: 4.8, height: 2.0, lookY: 1.5 } : { dist: 6.8, height: 3.9, lookY: 0.4 },
         build(rt) { buildResidence(rt, key); },
         tick(rt, dt) {
             const t = (rt.t || 0);

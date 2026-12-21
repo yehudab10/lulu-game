@@ -46,7 +46,10 @@ body .card.lphone { width: 300px; height: min(610px, calc(100vh - 28px)); height
 .lp-fb .glyph { height: 19px; min-width: 19px; font-size: 10px; background: #fff; color: var(--ink); }
 body.dev-touch .lp-fb .glyph { display: none; }
 /* (fingers: ‹ Back / ☰ Menu were ~26 px tall — the phone's main way out, under a kid's thumb; ci/sweep-phone) */
-body.dev-touch .lp-fb { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+body.dev-touch .lp-fb { min-height: 44px; min-width: 64px; padding: 6px 14px; font-size: 14px; }
+.lp-folded { display: none !important; }
+.lphone .btn.lp-more { justify-content: flex-start; opacity: .92; }
+.lphone .btn.lp-more .lp-av { font-weight: 900; letter-spacing: 1px; }
 body.dev-touch .lp-foot { padding-bottom: 6px; }
 .lp-hb { width: 72px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .85); }
 .lp-toast { position: absolute; top: 40px; left: 50%; transform: translate(-50%, -8px); background: rgba(26, 16, 32, .9); color: #fff; border-radius: 999px;
@@ -77,6 +80,8 @@ body.dev-touch .lp-foot { padding-bottom: 6px; }
 .lp-notes { display: flex; flex-direction: column; gap: 6px; }
 .lp-home.tight .lp-big { font-size: 32px; margin-top: 0; } .lp-home.tight .lp-hello { margin-bottom: 2px; } .lp-home.tight .lp-grid { gap: 6px 4px; }
 body.tv .lp-home.tight .lp-big { font-size: 46px; }
+.lp-home.tiny .lp-big, .lp-home.tiny .lp-hello { display: none; } .lp-home.tiny .lp-grid { gap: 4px 2px; margin-top: 2px; }
+.lp-home.tiny .lp-ic { width: 48px; height: 48px; font-size: 26px; border-radius: 14px; } .lp-home.tiny .lp-nm { font-size: 10.5px; }
 .lp-notif { border: none; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 9px; text-align: left; color: var(--ink);
   background: rgba(255, 255, 255, .86); border-radius: 16px; padding: 7px 10px; box-shadow: 0 3px 10px rgba(60, 10, 40, .18); }
 .lp-notif .lp-av { width: 32px; height: 32px; font-size: 18px; }

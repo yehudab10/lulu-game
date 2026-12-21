@@ -60,6 +60,7 @@ on("run:start", () => { if (!S.played) { S.played = true; saveSoon(); } });
 
 /** Notes she hasn't seen (newest first). The first time for an existing player: all of them (the card caps it). */
 export function unseen() { const seen = new Set(S.ids); return visibleNotes().filter(n => !seen.has(n.id)); }
+const PHONE_ALL = { on: false };      // (the 📱 page: the whole history opened)
 const unseenShown = () => unseen().filter(n => n.kind !== "secret");
 /** The chip: a returning player with anything unseen — a new secret alone counts (its hint is the news). */
 export function chipShown() { return on_() && RETURNING && unseen().length > 0 && ctx.state === "title"; }
@@ -237,11 +238,18 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
+        on("phone:close", () => { PHONE_ALL.on = false; });
         ctx.phone.addPin({ id: "whatsnew", order: 88, visible: () => on_() && RETURNING && unseenShown().length > 0,
             row: () => { const u = unseenShown(); return { icon: "✨", color: "#E91E63", title: "What's new", sub: u[0] ? u[0].title + (u.length > 1 ? ` + ${u.length - 1} more` : "") : "", badge: u.length || 0 }; },
             render(el, api) {
-                const P = pick();
-                el.innerHTML = `<div class="wn-phone"><div class="wn-list">${listHtml(P)}</div><button class="btn wn-pgot" id="wnPhoneGot">Got it</button></div>`;
+                // (ci/phone: the 📱 shows what's NEW to her first; the whole history is ONE row under it — the owner asked for the
+                //  history, 2026-12-06 — and in ⚙️ More › What's new)
+                const P = pick(), un = new Set(unseenShown().map(n => n.id)), all = PHONE_ALL.on || !un.size;      // (nothing unread: the whole list)
+                const n = P.groups.reduce((k, g) => k + g.items.length, 0);
+                if (!all) P.groups = P.groups.map(g => Object.assign({}, g, { items: g.items.filter(x => un.has(x.id)) })).filter(g => g.items.length);
+                el.innerHTML = `<div class="wn-phone"><div class="wn-list">${listHtml(P)}</div>${all ? "" : `<button class="btn lp-row lp-mini" id="wnPhoneAll">📜 Everything new this month · ${n}</button>`}<button class="btn wn-pgot" id="wnPhoneGot">Got it</button></div>`;
+                const ab = el.querySelector("#wnPhoneAll");
+                if (ab) ab.addEventListener("click", () => { PHONE_ALL.on = true; api.refresh(); });
                 wireShow(el, t => api.toast(t));
                 el.querySelector("#wnPhoneGot").addEventListener("click", () => { markSeen(); api.refresh({ top: true }); });
             } });
