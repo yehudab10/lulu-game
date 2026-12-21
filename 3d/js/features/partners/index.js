@@ -37,7 +37,7 @@ export const PAY = {
 export const TUNE = { dareMs: 6000 * TM, dareR: 40, grabMs: 20000 * TM, grabR: 25, ringSec: 12, ringMs: 90000 * TM, peelMax: 3 };
 
 const S = store("partners", { day: "", dare: 0, jobs: 0, coins: 0 });
-const R = { grab: 0, ring: 0, peels: 0, rideWith: "", mine: [], theirs: [], flag: null, flags: new Map(), paid: new Set(), rung: null, rang: null };
+const R = { grab: 0, ring: 0, peels: 0, rideWith: "", mine: [], theirs: [], flag: null, flags: new Map(), dares: new Map(), rung: null, rang: null };
 
 const P = () => ctx.party;
 const party = () => { const p = P(); return !!(p && p.active && p.activity && (p.activity.k === "roam" || p.activity.k === "trip")); };
@@ -84,9 +84,12 @@ function myOffence(charge) {
 }
 function tryDare(mine, th) {
     if (mine.charge !== th.charge || Math.abs(mine.t - th.t) > TUNE.dareMs || Math.hypot(mine.x - th.x, mine.z - th.z) > TUNE.dareR) return;
-    const k = "d:" + th.uid + ":" + Math.floor(Math.min(mine.t, th.t) / (TUNE.dareMs * 2));
-    if (R.paid.has(k)) return;
-    R.paid.add(k);
+    // (once per friend per THING: the warning and then the chase for the same stop sign are one dare — but another dare right
+    //  after it is another one. The old key was the friend + a slice of the clock: a second, different dare in the same slice
+    //  never paid, and one that straddled two slices could pay twice, or on one screen only; ci/partnerfix)
+    const k = th.uid + "|" + mine.charge, t = Math.min(mine.t, th.t), last = R.dares.get(k);
+    if (last !== undefined && Math.abs(t - last) < TUNE.dareMs * 2) return;
+    R.dares.set(k, t);
     payShare("dare", 2, th.uid, ` (${mine.charge.toLowerCase()})`);
 }
 on("law:warning", e => myOffence(e && e.charge));
@@ -198,7 +201,7 @@ on("homes:exit", e => {
     shout("pzs", r.key, r.uid);
     payShare("ring", 2, r.uid, " · CLEAN JOB");
 });
-on("run:start", () => { R.grab = 0; R.ring = 0; R.peels = 0; R.paid.clear(); });
+on("run:start", () => { R.grab = 0; R.ring = 0; R.peels = 0; R.dares.clear(); });
 on("state", ({ to }) => { if (to === "playing") { const d = riding(); if (d !== R.rideWith) { R.rideWith = d; R.peels = 0; } } });
 // the horn while riding in a chased friend's car = a peel (her own car's horn isn't hers to honk from the passenger seat)
 let lastHonk = false;
@@ -229,5 +232,5 @@ ctx.partners = {
     lookout: () => { const L = myLookout(); return L ? { uid: L.uid } : null; },
     debug: { S, R, lookout: lookoutDebug, offence: c => myOffence(c), flag: key => { const p = myPos(); R.flag = { key, t: now() }; shout("pzf", key, Math.round(p.x * 10), Math.round(p.z * 10)); return true; },
         jack: key => { emit("streets:carjack", { key, kind: "sedan", x: myPos().x, z: myPos().z, witnessed: false }); return true; },
-        resetCaps() { S.day = ""; S.dare = 0; R.grab = 0; R.ring = 0; R.peels = 0; R.paid.clear(); saveSoon(); return true; } },
+        resetCaps() { S.day = ""; S.dare = 0; R.grab = 0; R.ring = 0; R.peels = 0; R.dares.clear(); saveSoon(); return true; } },
 };

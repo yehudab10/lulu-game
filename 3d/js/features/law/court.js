@@ -22,7 +22,7 @@ import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRU
     AVIGAIL_FRIEND_LINES, AVIGAIL_FRIEND_EVENT, COURT_EVENTS, COURT_MISTRIAL, DEFENSE_POOL, SPEAKERS } from "./data.js";
 import { S, bump, rand, pick, clamp, bountyFor, worstCharge, chargeWeight, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
     lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
-import { Shot, V, runFlow, check, line, ask, person, lulu } from "./scene.js";
+import { Shot, V, runFlow, check, Dead, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit, sentenceClaim } from "./service.js";
 import { dressCourt } from "./setdress.js";
 import { cellMates, courtMates, courtTick, courtClear, mateVerdict, mateBubble, names as crewNames } from "./crew.js";
@@ -368,7 +368,7 @@ async function trial(f, data) {
                     if (k === 0) { if (ap.says) await say(f, "judge", ap.says); verdict = deliberate(court, { outcomes: ap.outcomes }); }
                     if (ap.done) ap.done(k === 0, verdict);
                 }
-            } catch (e) { console.error("[law] appeal hook", e); }
+            } catch (e) { if (e instanceof Dead) throw e; console.error("[law] appeal hook", e); }      // (she left mid-question: the trial ends HERE — never on to a verdict, a strike and a fine nobody sees)
         }
         if (opt.bribe) {
             chargeCoins(opt.cost || 50);
