@@ -154,6 +154,7 @@ function myPose() {
     // what's in her hand / on her head on foot (features/houseitems) — everyone sees the same props she does
     const HI = foot && ctx.houseitems ? ctx.houseitems : null;
     me.hi = HI ? HI.shown : null; me.hw = HI ? HI.worn : null;
+    me.ha = HI ? HI.wireAct : null;          // (what she just DID with it — [code, seq], ~1.2 s; ci/props)
     // 🛣️ her world claims still standing (a car she stopped / flagged): for whoever arrives after the one-time event
     { let cl = null; try { cl = ctx.party && ctx.party.worldClaimList ? ctx.party.worldClaimList() : null; } catch (e) { cl = null; } me.cl = cl; }
     // in a police chase: her heat (law's stars) — everyone near her draws the cruisers on her tail (ghosts.js chaseTick)

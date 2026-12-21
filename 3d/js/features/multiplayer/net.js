@@ -381,6 +381,7 @@ function applyState(id, d, snap, src = LEGACY) {
     p.ic = p.in ? validIc(d.ic) : null;                                                              // (…the people of her scene in there)
     p.hi = typeof d.hi === "string" && /^[a-z0-9_]{1,24}$/.test(d.hi) ? d.hi : null;               // (her hand item / worn item)
     p.hw = typeof d.hw === "string" && /^[a-z0-9_]{1,24}$/.test(d.hw) ? d.hw : null;
+    p.ha = Array.isArray(d.ha) && d.ha.length === 2 && Number.isInteger(d.ha[0]) && d.ha[0] >= 0 && d.ha[0] < 64 && Number.isInteger(d.ha[1]) && d.ha[1] >= 0 && d.ha[1] < 1000 ? d.ha : null;
     if (typeof d.sk === "string" && SK_RE.test(d.sk)) p.sk = d.sk;                                // (her car now)
     p.ev = Array.isArray(d.ev) && d.ev.length === 3 && d.ev.every(x => typeof x === "string" && /^[a-z0-9_]{1,16}$/.test(x)) ? d.ev : null;
     p.cc = Array.isArray(d.cc) && d.cc.length === 2 && d.cc.every(Number.isFinite) ? [Math.max(0, Math.min(10, d.cc[0] | 0)), Math.max(0, Math.min(3, d.cc[1] | 0))] : null;
@@ -570,6 +571,7 @@ function sendState() {
     if (me.in && me.ic) d.ic = me.ic;                 // (…and her scene's people in there: ≤ 8 × ~30 bytes)
     if (me.hi) d.hi = me.hi;                          // (what's in her hand on foot / worn on her head — houseitems ids)
     if (me.hw) d.hw = me.hw;
+    if (me.ha) d.ha = me.ha;                          // (a prop action just now: [code, seq] — houseitems act.js WIRE; ~1 s, 8 bytes)
     if (me.sk) d.sk = me.sk;                          // (the car she's in now · a Tushla's [paint, wheels, interior] · [dirt 0..10, dents])
     if (me.ev) d.ev = me.ev;
     if (me.cc && (me.cc[0] || me.cc[1])) d.cc = me.cc;                          // (stage 3: inside a public room — [room, instance, x×100, z×100, facing×100, pose bits])

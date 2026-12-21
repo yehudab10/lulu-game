@@ -1,5 +1,5 @@
 // features/finance/rules.js — the PURE rules of 💹 finance (Node: scripts/tests3d/financerules.js). No ctx, no three.
-import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS } from "./data.js";
+import { CLIENTS, WHAT, SIZE, RATE, TAPE, FUND, PATTERNS, SUSPECTS, CROOK } from "./data.js";
 
 /** A seeded 0–1 hash of a string (the same on every screen). */
 export function h01(s) {
@@ -43,7 +43,7 @@ export function ticketFor(client, q) {
 export const clientOf = id => CLIENTS.find(c => c.id === id) || null;
 
 /** The save (lulu3dSave.finance), cleaned: a broken key = blank. */
-export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [], fund: blankFund() }; }
+export function blank() { return { v: 1, tries: {}, n: {}, tickets: [], calls: [], fund: blankFund(), heat: {}, takes: {}, caught: [], ban: 0, ponzi: null }; }
 export function blankFund() { return { aum: FUND.aum, nav0: FUND.nav, hi: FUND.nav, w: {}, base: {}, q: "", inv: 0, out: 0 }; }
 export function clean(s) {
     const b = blank();
@@ -55,6 +55,11 @@ export function clean(s) {
         .map(t => ({ c: t.c.slice(0, 20), w: String(t.w || "").slice(0, 10), s: String(t.s || "").slice(0, 10), q: QN.includes(t.q) ? t.q : "bad", at: Number(t.at) || 0 }));
     if (Array.isArray(s.calls)) out.calls = s.calls.filter(c => c && typeof c === "object" && typeof c.co === "string" && typeof c.t === "string").slice(-12)
         .map(c => ({ co: c.co.slice(0, 20), t: c.t.slice(0, 8), r: ["buy", "hold", "sell"].includes(c.r) ? c.r : "hold", p: Number(c.p) || 0, d: Number(c.d) | 0, at: Number(c.at) || 0, done: !!c.done, right: !!c.right }));
+    if (s.heat && typeof s.heat === "object") for (const [k, v] of Object.entries(s.heat)) if (CROOK.plays[k] && v && Number.isFinite(v.h) && Number.isFinite(v.d)) out.heat[k] = { h: Math.max(0, Math.min(100, v.h)), d: v.d | 0 };
+    if (s.takes && typeof s.takes === "object") for (const [k, v] of Object.entries(s.takes)) if (CROOK.plays[k] && Array.isArray(v)) out.takes[k] = v.filter(x => Array.isArray(x) && Number.isFinite(x[0]) && Number.isFinite(x[1])).slice(-60).map(x => [x[0], Math.max(0, Math.min(1e5, x[1]))]);
+    if (Array.isArray(s.caught)) out.caught = s.caught.filter(x => Array.isArray(x) && Number.isFinite(x[0]) && CROOK.plays[x[1]]).slice(-20).map(x => [x[0], x[1], Math.max(0, Number(x[2]) || 0)]);
+    if (Number.isFinite(s.ban)) out.ban = s.ban | 0;
+    if (s.ponzi && typeof s.ponzi === "object" && Number.isFinite(s.ponzi.n)) out.ponzi = { n: Math.max(0, Math.min(99, s.ponzi.n | 0)), took: Math.max(0, Number(s.ponzi.took) || 0), at: Number(s.ponzi.at) || 0 };
     if (s.fund && typeof s.fund === "object") {
         const f = s.fund, num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
         out.fund = { aum: num(f.aum, 0, 1e9, FUND.aum), nav0: num(f.nav0, 1, 1e6, FUND.nav), hi: num(f.hi, 1, 1e6, FUND.nav), w: {}, base: {}, q: typeof f.q === "string" ? f.q.slice(0, 20) : "", inv: num(f.inv, 0, 1e6, 0) | 0, out: num(f.out, 0, 1e6, 0) | 0 };
@@ -157,3 +162,34 @@ export function findQ(c, pick) { if (c.k < 0) return pick < 0 ? "well" : "bad"; 
 export function knockQ(c, i) { if (c.k < 0) return ["well", "bad", "okay"][i] || "bad"; return ["well", "okay", "bad"][i] || "bad"; }
 /** The worse of two. */
 export function worse(a, b) { const o = { bad: 0, okay: 1, well: 2 }; return (o[a] | 0) <= (o[b] | 0) ? a : b; }
+
+// ── THE CROOKED SIDE: ONE risk ledger (golden rule 5 › Corruption may pay) ──
+/** Heat on a play today (it fades a point a played day). */
+export function heatOn(S, play, di) { const h = S.heat[play]; return h ? Math.max(0, h.h - CROOK.fade * Math.max(0, di - h.d)) : 0; }
+/** The chance THIS take is found out. */
+export function oddsOf(S, play, di) { const P = CROOK.plays[play]; return P ? Math.min(CROOK.max, P.base + heatOn(S, play, di) * CROOK.step) : 1; }
+/** What she took through a play in the window (ms clock). */
+export function takenSince(S, play, now) { return (S.takes[play] || []).filter(([at]) => now - at < CROOK.window * 86400000).reduce((s, [, n]) => s + n, 0); }
+/** A take (roll in [0,1), seeded by the caller): → { paid, caught, claw, odds }. `pay` overrides the play's pay (the wash's cut).
+ *  Found: the clawback = max(min, claw × (taken in the window + this take)); the heat + the takes are wiped. */
+export function take(S, play, now, roll, pay = null) {
+    const P = CROOK.plays[play];
+    if (!P) return { paid: 0, caught: false, claw: 0, odds: 1 };
+    const di = dayIndex(now), odds = oddsOf(S, play, di), n = pay != null ? Math.max(0, Math.round(pay)) : P.pay;
+    S.heat[play] = { h: Math.min(100, heatOn(S, play, di) + P.heat), d: di };
+    if (roll >= odds) {
+        (S.takes[play] = S.takes[play] || []).push([now, n]);
+        if (S.takes[play].length > 60) S.takes[play].shift();
+        return { paid: n, caught: false, claw: 0, odds };
+    }
+    const claw = Math.max(CROOK.min, Math.round(CROOK.claw * (takenSince(S, play, now) + n)));
+    S.heat[play] = { h: 0, d: di }; S.takes[play] = [];
+    S.caught.push([now, play, claw]); if (S.caught.length > 20) S.caught.shift();
+    return { paid: 0, caught: true, claw, odds };
+}
+/** THE PONZI: does it end THIS shift (after n skims)? It always ends: the chance grows every week. */
+export const ponziEnds = (n, roll) => roll < Math.min(1, CROOK.ponzi.end0 + CROOK.ponzi.endStep * n);
+/** Mr. Shmeer's odds of losing the file (heat makes it harder). */
+export const shmeerOdds = h => Math.max(0.05, CROOK.shmeer.odds - CROOK.shmeer.perHeat * h);
+/** Banned from the floor today? */
+export const banned = (S, di) => (S.ban | 0) > di;

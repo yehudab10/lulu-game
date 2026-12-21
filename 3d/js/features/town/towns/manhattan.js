@@ -90,7 +90,7 @@ export default {
     bikes: 0, geese: 0,
     notices: [],
     // the harbour south of Dead Battery Park + the river west of West St (the tubes run under them: a grassy berm each)
-    water: [{ x0: XW - 900, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: XW - 900, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
+    water: [{ x0: TB.from - 80, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: TB.from - 80, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
     woods: [],
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [

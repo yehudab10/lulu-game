@@ -9,6 +9,8 @@ import { S as CS, K as CK, endShift, pushResult, INDOOR } from "../careers/engin
 import { PATTERNS, SUSPECTS, AGENCY, L4 } from "./data.js";
 import * as R from "./rules.js";
 import { listing } from "./trader.js";
+import { offered, crooked } from "./crook.js";
+import { L5 } from "./data.js";
 import { walkIn, walkOut, seatHer, standHer, sheet, hideSheet, paper, stamp, act } from "./stage.js";
 
 export const RG = { force: {}, stats: { cases: 0, found: 0, missed: 0, subpoenas: 0 }, cur: null, log: [], hooks: { knockOpts: null } };
@@ -42,6 +44,7 @@ export async function runCase(rt, seed, S, o = {}) {
         sheet(drawCase(c));
         const L = "ABCD";
         let pick;
+        if (RG.force.pattern && c.pattern !== RG.force.pattern) { c.pattern = RG.force.pattern; if (c.k < 0) c.k = 0; }
         if (f) pick = f === "well" ? c.k : c.k < 0 ? 0 : (c.k + 1) % 4;
         else { const i = await rt.choose(AGENCY.boss, L4.findAsk, c.rows.map((r, k) => `${L[k]} · ${r.who}, ${r.time}`).concat([L4.nothing, "Not now"]), D); if (rt.disposed || i == null || i < 0 || i > 4) return null; pick = i === 4 ? -1 : i; }
         const q1 = R.findQ(c, pick);
@@ -60,7 +63,7 @@ export async function runCase(rt, seed, S, o = {}) {
         const extra = RG.hooks.knockOpts ? RG.hooks.knockOpts(c, sus) : [];      // (landing 5: the envelope he slides across)
         const all = opts.concat(extra.map(x => x.label));
         let i;
-        if (f) i = f === "well" ? 0 : f === "okay" ? (c.k < 0 ? 2 : 1) : (c.k < 0 ? 1 : 2);
+        if (f) i = RG.force.envelope && extra.length ? opts.length : f === "well" ? 0 : f === "okay" ? (c.k < 0 ? 2 : 1) : (c.k < 0 ? 1 : 2);
         else i = await rt.choose(sus.name, L4.knockAsk, all.concat(["Not now"]), DS);
         if (rt.disposed || i == null || i < 0 || i >= all.length) return null;
         let q2;
@@ -100,4 +103,6 @@ INDOOR.regulator = async function regShift(rt, r, o) {
         if (s2 && s2.role === "regulator") endShift(s2.back ? "done" : "walked");
     }
 };
+// 🎩 the envelope he slides across (the crooked side: offered at a real case's knock)
+RG.hooks.knockOpts = (c) => (c.k >= 0 && offered("envelope") ? [{ label: L5.envelope, run: async (rt, c2, sus, D) => { if (!RG.force.pick) await rt.say(sus.name, L5.envelopeSay, D); await crooked(rt, "envelope", D); return "bad"; } }] : []);
 export const regDebug = { RG };

@@ -62,10 +62,10 @@ module.exports = {
       const i0 = await inv();
       t.check("🚀 indoors: never (a line, nothing spent)", await g(`${I}.inRoom(${room("shul")}, { fire: true })`) && (await inv()).m === i0.m);
       await g(`(${D}.clear(), ${D}.R.force.ctx = { when: true }, true)`);       // (the pepper is the only thing "in hand")
-      t.check("🌶️ into the kiddush cholent (\"the best one YET\") — one spent", await g(`${I}.inRoom(${room("shul")}, { item: true })`) && (await inv()).p === i0.p - 1);
-      t.check("🌶️ in the fitting room: at herself — one spent", await g(`${I}.inRoom(${room("clothesShop")}, { item: true })`) && (await inv()).p === i0.p - 2);
+      t.check("🌶️ never in shul (ci/props: no pepper gag at the kiddush) — the room's own button, nothing spent", !(await g(`${I}.inRoom(${room("shul")}, { item: true })`)) && (await inv()).p === i0.p);
+      t.check("🌶️ in the fitting room: at herself — one spent", await g(`${I}.inRoom(${room("clothesShop")}, { item: true })`) && (await inv()).p === i0.p - 1);
       await g(`(${I}.add("hat", null, true), true)`);
-      t.check("🎩 the black hat on the shul's hat rack (used up)", await g(`${I}.inRoom(${room("shul")}, { item: true })`) && (await g(`${I}.bag`)).length === 0);
+      t.check("🎩 the black hat handed to the shul's gabbai, to find its owner (used up)", await g(`${I}.inRoom(${room("shul")}, { item: true })`) && (await g(`${I}.bag`)).length === 0);
       await g(`(${I}.add("trophy", null, true), true)`);
       t.check("🏆 the trophy presented to Pothole Phil at City Hall", await g(`${I}.inRoom(${room("cityhall")}, { item: true })`) && (await g(`${I}.bag`)).length === 0);
       t.check("…a thing with no use in that room: the room's own button (not ours)", !(await g(`(${I}.add("pan", null, true), ${I}.inRoom(${room("bank")}, { item: true }))`)));
@@ -82,7 +82,7 @@ module.exports = {
       };
       for (const [item, id] of [["blower", "blowerPigeons"], ["rugelach", "foodPigeons"], ["blower", "blowerPile"], ["rollingpin", "pinPile"], ["blower", "blowerProtest"],
         ["pillow", "pillowAlarm"], ["seltzer", "seltzerBonfire"], ["pan", "panLatke"], ["broom", "broomPesach"], ["chicken", "chickenChani"], ["challah", "challahFriday"], ["spray", "sprayPigeons"]]) await tryCtx(item, id);
-      t.check("…nothing matches here: the item's own verb (the pan: WEAR)", (await g(`(${D}.clear(), ${I}.add("pan", null, false), ${I}.use())`)).verb === "WEAR");
+      t.check("…nothing matches here: the pan is put away (ci/props: never a pointless hat)", (await g(`(${D}.clear(), ${I}.add("pan", null, false), ${I}.use())`)).verb === "STOW");
     });
     t.check("nothing pays coins", (await g(`ctx.G.coins`)) === c0);
   },
