@@ -90,7 +90,7 @@ The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the 
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,958 of Apple's 4,000 characters; 2026-12-21: + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
+Replace the whole old note with this (3,985 of Apple's 4,000 characters; 2026-12-21: + the casino's private high-card table (features/highlife, through the casino's own ledger); + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -105,7 +105,7 @@ GETTING AROUND
 The tracking prompt appears at launch. Tap PLAY: you start on foot at home, Midwood. Stick = walk; hand button = interact. GET IN the pink car: highway exits lead to towns and the airport (Exit 12). Phone button: Map, Friends, Messages. Pause: settings, "I'm stuck", 2D game.
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
-- CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel).
+- CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Casino Hold'em, Bagel Drop (peg board), Wheel of Kugel (money wheel), a private high-card table.
 - LOTTERY "Tri-State Mazel Lottery": machines by each town's grocery and Midwood's gas station. Scratch cards, a nightly draw.
 - BACK-ROOM CARDS: a table in "Shpilkis Appetizing", a Midwood herring shop: one hand of high card against the shopkeeper for 10, 25 or 50 coins (ties go to the house).
 - STOCKS: Phone > Messages > Stocks: a broker trades shares of made-up in-game companies (no real company, ticker or price) for coins, with fees; a practice account with paper shares too.
