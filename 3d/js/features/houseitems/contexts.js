@@ -26,6 +26,12 @@ export const CONTEXTS = [
     // the spray bottle waters a family's porch plants — they owe her a favour (homes remembers, once a door a played day)
     { id: "sprayPlants", label: "🧴 Water their porch plants", fx: "SPRITZ", items: ["spray"], where: "street", near: "porch", do: "waterPlants",
         lines: ["*psst psst* on the {family}' geraniums — a voice through the screen door: \"Who's watering my— oh! Lulu! What a doll.\"", "*mists the {family}' porch ferns* — they perk right up. So does the curtain twitching in the window."] },
+    // the rubber chicken is the best fetch toy in Brooklyn: her pet plays (features/pets — its mood)
+    { id: "chickenFetch", label: "🐔 Play fetch with your pet", fx: "SQUEAK", items: ["chicken"], where: "street", near: "pet", do: "petFetch",
+        lines: ["*SQUEAK* — {pet} goes BANANAS. Fetch, drop, squeak, repeat. Forever.", "*squeaks it at {pet}* — {pet} brings it back, very proud, very slobbery."] },
+    // the pillow: a soft spot for her pet to flop on (pets — petted)
+    { id: "pillowPet", label: "🛏️ A pillow for your pet", fx: "DROP", items: ["pillow"], where: "street", near: "pet", do: "petPillow",
+        lines: ["*puts the pillow down* — {pet} circles it three times and FLOPS. Happiest animal in Brooklyn.", "*plumps the pillow for {pet}* — instant nap. Snoring. Tiny, happy snoring."] },
     // ── the street ──
     { id: "blowerPigeons", label: "🍂 Blow the pigeons away", fx: "BLOW", items: ["blower"], where: "street", near: "pigeons", do: "scatterPigeons",
         lines: ["*VRRRM* — every pigeon on the block takes off at once. They'll be back. They're ALWAYS back."] },
@@ -76,6 +82,8 @@ export const PROBES = {
     stoop: p => { if (!p || !ctx.storefronts || !ctx.storefronts.fronts) return null; for (const f of ctx.storefronts.fronts()) if (f.door && f.state === "open" && near(p, f.door.x, f.door.z, 4)) return { x: f.door.x, z: f.door.z, id: f.id, name: f.name }; return null; },
     /** A family's porch she stands at (homes: a household's door, someone lives there) → { x, z, key, name } */
     porch: p => { if (!p || !ctx.homes || !ctx.homes.householdAt) return null; const h = ctx.homes.householdAt(p.x, p.z, 3.5); return h && !h.status ? { x: h.ap.x, z: h.ap.z, key: h.id, name: h.name || h.family || "neighbours" } : null; },
+    /** Her pet walking with her (features/pets) → { name } */
+    pet: p => { try { const a = p && ctx.pets && ctx.pets.live && ctx.pets.live() && ctx.pets.active ? ctx.pets.active() : null; return a ? { name: a.name, id: a.id } : null; } catch (e) { return null; } },
     fayge: p => { const f = ctx.family && ctx.family.fayge; return f && near(p, f.x, f.z, 3) ? f : null; },
 };
 export const WHEN = {
