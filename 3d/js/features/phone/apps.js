@@ -107,9 +107,9 @@ function jobsBlock() {
     if (h.job) return null;
     if (partyOn() ? !(ctx.party.inWorld && ctx.party.activity && /^(trip|roam)$/.test(ctx.party.activity.k)) : G.mode !== "cruise") return "Side jobs only work when you're out driving around.";
     if (partyOn() && ctx.town && ctx.town.active) return "Get back on the highway first 🛣️";
-    if (!inCarNow()) return "Get back in a car first 🚗";
+    if (!inCarNow()) return "Dvorah at dispatch: “No car, no fares, Lulu.” 🚗";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return "Lose the cops first 🚓";
-    if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return "Jobs open after your first drive.";
+    if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return "Dvorah at dispatch: “Take her for one drive first, hon. THEN I'll have fares for you.”";
     if (ctx.multiplayer && ctx.multiplayer.inRace) return "Not in the middle of a race!";
     if (ctx.phone && ctx.phone.busy && ctx.phone.busy()) return "You're on a call 📞";
     if (h.marker && !h.marker.done) return "A job's already waiting up the road — follow the beacon ☎️";

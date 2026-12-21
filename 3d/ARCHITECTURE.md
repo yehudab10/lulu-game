@@ -3097,7 +3097,11 @@ Bubbe, Shmerel's doctored file → `audit()` on `bank:day`); `loans.js › quote
 worst tier); `bubbeCheck()` on `bank:day` / a missed payment pays what's due from HER account and burns the cosign. DMV
 (`licence.js › forge / unforge / certOdds`, `office.js › certificate`, a law `EVENT_HOOKS` row in `dmv/index.js`). GATE 18
 (`abroad/stowaway.js` through the terminal's addBuilder — features/airport untouched). Tests `hotelfreedom`, `bankfile`,
-`dmvcert`, `abroadstow`.
+`dmvcert`, `abroadstow`. THE SMALL LINES (landing D, test `freedomlines`): the appeal's clerk (`playershops/hearing.js › hurry`,
+`APPEAL`), Shmerel's resale certificate at Feldman's (`depot.js`, `RESALE`; the depot's API now has `S` + `today`),
+Courtroom 2B's bailiff (`places/lobby.js › lockedDoors`, `GALLERY`), 🔔 KNOCK + `DOOR_NO` for a door with no inside
+(`foot/index.js`), Dvorah / the Fixer / the attendant speak (and `parking › clockHot` calls in a car that isn't hers),
+a second lay-low (`perks/jfk.js`, `LAYLOW2`), the caps said by Hillel, the sergeant, the crew boss, the cashier, Refael.
 
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the

@@ -511,14 +511,14 @@ function payShare(a) {
     C.paid.add(key);
     const n = Math.max(0, Math.min(MAX_TAKE, mine[1] | 0)), got = shares.filter(s => s[2] === "ok").length;
     // who got what, in one line: "Riva got away with 60 coins. Moishe was caught."
-    const who = shares.filter(s => Array.isArray(s) && s[0] !== me()).map(s => s[2] === "ok" ? `${name(s[0])} got ${s[1] | 0} coins.` : s[2] === "busted" ? `${name(s[0])} was caught.` : s[2] === "cap" ? `${name(s[0])} already had a share today.` : `${name(s[0])} left.`).join(" ");
+    const who = shares.filter(s => Array.isArray(s) && s[0] !== me()).map(s => s[2] === "ok" ? `${name(s[0])} got ${s[1] | 0} coins.` : s[2] === "busted" ? `${name(s[0])} was caught.` : s[2] === "cap" ? `The boss shorted ${name(s[0])} — "you had your cut today."` : `${name(s[0])} left.`).join(" ");
     if (n > 0) {
         addCoins(n, "heist:crew");
         if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([HEIST.warrant]);
         sfx.yay();
         H.banner(`<b>💰 You got away! +${n} coins</b><small>${who || "The whole take is yours."} The bank job goes on your record.</small>`, 4200, { key: "heist:crew", prio: 3 });
         stat("heistCrewClean", 1);
-    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "You already had a share today" : "The bank job's over"}</b><small>${who || (got ? `${got} of the crew got away.` : "Nobody got away with it.")}</small>`, 3600, { key: "heist:crew", prio: 2 });
+    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "The boss shorts you: “You had your cut today, kid.”" : "The bank job's over"}</b><small>${who || (got ? `${got} of the crew got away.` : "Nobody got away with it.")}</small>`, 3600, { key: "heist:crew", prio: 2 });
     emit("heist:crewPaid", { id, leader, pay: n, got });
     if (C.mine && C.mine.id === id) { C.mine = null; setChip(null); setBeacon(null); }
     if (C.lead && C.lead.id === id) C.lead = null;

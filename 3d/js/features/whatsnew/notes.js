@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "freedom-bailiff-cookie", date: "2026-12-21", kind: "small", emoji: "🍪", title: "A cookie for the bailiff",
+        text: "Courtroom 2B shut for the day? The bailiff likes cookies. Or put your ear to the door and hear what you shouldn't." },
     { id: "freedom-hotel-lou", date: "2026-12-21", kind: "small", emoji: "🛎️", title: "Lou at the stairs",
         text: "After dark the TKA's old plane is guests only. Lou might take a tip. Or slip up while he's mixing an egg cream… if he doesn't turn round." },
     { id: "freedom-bubbe-cosigns", date: "2026-12-21", kind: "small", emoji: "👵", title: "Bubbe will cosign",

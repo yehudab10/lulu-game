@@ -7,7 +7,9 @@ import { ctx } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { say, choose } from "../../core/dialog.js";
 import { liveCourses, toWorld, COURSE } from "../parking/course.js";
-import { DEPOT, GOODS, KINDS, BAKE } from "./data.js";
+import { DEPOT, GOODS, KINDS, BAKE, RESALE } from "./data.js";
+/** ci/freedom test knob: force = true (Feldman spots the certificate) / false */
+export const RS = { force: null };
 import { DELIVERY } from "../earn/data.js";
 import { spawnPerson } from "../../core/people.js";
 import { depotBuild, depotDoorTick, DEPOT_COLS } from "./look.js";
@@ -88,12 +90,30 @@ async function talk() {
         // 📦 ci/earn: anyone can run a box into town for him (deliveries — features/earn/deliveries.js)
         const dv = ctx.earnDeliveries && ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina" ? ctx.earnDeliveries : null;
         if (dv && !dv.cur && dv.left() > 0) {
-            const rows = [`📦 Take a delivery to town — ${DELIVERY.pay[0]}–${DELIVERY.pay[1]} 💰`].concat(kinds.length ? ["🏪 Buy stock for my shop"] : [], ["✖ Not now"]);
+            const rows = [`📦 Take a delivery to town — ${DELIVERY.pay[0]}–${DELIVERY.pay[1]} 💰`].concat([kinds.length ? "🏪 Buy stock for my shop" : "🏪 Buy stock wholesale"], ["✖ Not now"]);
             const i = await choose(DEPOT.who, kinds.length ? "Stock for your shop? Or I've got a box going to town, if you're driving that way." : "You're not a shop owner. But I've got a box that needs to get to a shop in town. Interested?", rows, who);
             if (i === 0) { const town = dv.take(); if (town) await say(DEPOT.who, `It goes to a shop in ${town}. I'll call ahead. Quick is good — they tip for quick.`, who); return; }
-            if (!kinds.length || i !== 1) return;
+            if (i !== 1) return;
         } else if (dv && dv.cur && !kinds.length) { await say(DEPOT.who, "You've still got my box in the car. Town's that way. Go, go.", who); return; }
-        if (!kinds.length) { await say(DEPOT.who, "Wholesale is for shop owners, sweetheart. Get a shop first — FOR LEASE signs in town. Then come see me.", who); return; }
+        if (!kinds.length) {
+            // (ci/freedom: a person's prerequisite, and Shmerel's way round it — RESALE in data.js)
+            const R = RESALE, M = (API.S.met.depot = API.S.met.depot || { certs: 0, ban: 0 });
+            if (M.ban && API.today() < M.ban) { await say(DEPOT.who, R.banned, who); return; }
+            const holy = (() => { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(d && (d.shabbos || d.yomtov)); })();
+            const line = "Wholesale is for shop owners, sweetheart. Get a shop first — FOR LEASE signs in town. Then come see me.";
+            if (holy) { await say(DEPOT.who, line, who); return; }
+            const c = await choose(DEPOT.who, line, [R.opts.ok, R.opts.cert(R.fee)], who);
+            if (c !== 1) return;
+            if (!(wallet.coins >= R.fee) || !wallet.spend(R.fee)) { await say(DEPOT.who, R.broke, who); return; }
+            await say("Lulu", R.show, { emoji: "💁‍♀️" });
+            const p = Math.min(R.max, R.spot + R.more * (M.certs | 0));
+            M.certs = (M.certs | 0) + 1;
+            try { if (ctx.react && ctx.react.did) ctx.react.did("resaleForged", { crooked: 1 }, [], "trade"); } catch (e) { /* no react */ }
+            if (RS.force != null ? !!RS.force : Math.random() < p) { M.ban = API.today() + R.ban; API.log && API.log("resale", { spotted: true }); await say(DEPOT.who, R.spotted[Math.floor(Math.random() * R.spotted.length)], who); return; }
+            API.log && API.log("resale", { spotted: false });
+            await say(DEPOT.who, R.ok, who);
+            kinds.push(...Object.keys(KINDS));
+        }
         let n = 0;
         while (n < DEPOT.perVisit) {
             const goods = [...new Set(kinds.flatMap(k => KINDS[k].goods))];

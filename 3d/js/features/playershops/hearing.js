@@ -6,9 +6,9 @@
 // else (index.js › ceilingOn / band). Lose → she may try again after a week.
 // Nothing pays; nothing is taken.
 import { ctx, on, emit } from "../../core/ctx.js";
-import { saveSoon } from "../../core/save.js";
+import { saveSoon, wallet } from "../../core/save.js";
 import { say } from "../../core/dialog.js";
-import { HEARING } from "./data.js";
+import { HEARING, APPEAL } from "./data.js";
 
 let API = null;          // index.js: { S, today, log }
 export function bindHearing(api) { API = api; }
@@ -23,6 +23,35 @@ export function fileBlock() {
     if (h.lost != null && API.today() - h.lost < HEARING.retryDays) return HEARING.wait(HEARING.retryDays - (API.today() - h.lost));
     return "";
 }
+/** ⚖️ ci/freedom: after a loss — the clerk can hurry it (a fee) or take an envelope (a risk that grows: reported =
+ *  BRIBING A COURT OFFICIAL + the money gone). → "wait" | "fee" | "env" | "reported" | "broke" */
+export async function hurry(io) {
+    const A = APPEAL, h = H(), wait = fileBlock();
+    if (!wait || wait === "struck") return "wait";
+    const holy = (() => { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(d && (d.shabbos || d.yomtov)); })();
+    if (holy) { await io.say(wait); return "wait"; }
+    const i = await io.choose(wait, [A.opts.wait, A.opts.fee(A.fee), A.opts.env(A.env)]);
+    if (i !== 1 && i !== 2) return "wait";
+    const n = i === 1 ? A.fee : A.env;
+    if (!(wallet.coins >= n) || !wallet.spend(n)) { await io.say("…not enough on you."); return "broke"; }
+    if (i === 2) {
+        const p = Math.min(A.max, A.report + A.more * (h.envs | 0));
+        h.envs = (h.envs | 0) + 1; saveSoon();
+        try { if (ctx.react && ctx.react.did) ctx.react.did("courtEnvelope", { crooked: 1 }, [], "hall"); } catch (e) { /* no react */ }
+        if (HF.force != null ? !!HF.force : Math.random() < p) {
+            await io.clerk(A.envNo);
+            try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([A.charge]); } catch (e) { /* no law */ }
+            API.log("envelope", { reported: true });
+            return "reported";
+        }
+    }
+    delete h.lost; saveSoon();
+    await io.clerk(i === 1 ? A.feeOk : A.envOk);
+    API.log(i === 1 ? "expedite" : "envelope", {});
+    file();
+    return i === 1 ? "fee" : "env";
+}
+export const HF = { force: null };
 /** She files the appeal (the landlord's offer). → bool */
 export function file() {
     if (fileBlock()) return false;

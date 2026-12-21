@@ -127,13 +127,24 @@ function hereCourse(max) {
     return c && c.chunk && !c.chunk.dead ? c : null;
 }
 
+/** 🚓 ci/freedom: a car that isn't hers at his booth — the attendant calls it in (once a car: a warrant court knows). */
+const CLOCKED = {};      // borrowed car's type → when he last called it in (ctx.time): once a car, not every press
+function clockHot() {
+    try {
+        const car = ctx.foot && ctx.foot.borrowed, T = ctx.time || 0;
+        if (!car || (CLOCKED[car] != null && T - CLOCKED[car] < 600)) return;
+        CLOCKED[car] = T;
+        if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(["DRIVING A CAR THAT ISN'T HERS"]);
+        if (ctx.react && ctx.react.did) ctx.react.did("clockedCar", { crooked: 1 }, [], "street");
+    } catch (e) { /* no law */ }
+}
 /** Why the challenge can't start right now ("" = it can). */
 export function parkBlock() {
     if (!solo()) return "Not in a party 🎉";
     if (S.active) return "You're already parking!";
     if (ctx.shabbos && ctx.shabbos.active) return "Candles first — Bubbe's waiting! 🕯️";
     if (ctx.law && (ctx.law.chasing || (ctx.law.wanted || 0) >= 2)) return "Lose the cops first 🚓";
-    if (ctx.foot && ctx.foot.borrowed) return "In HER car, please — the attendant knows it";
+    if (ctx.foot && ctx.foot.borrowed) { clockHot(); return "The attendant squints at the plates: “That's not YOUR car, hon.” He's reaching for the phone…"; }
     return "";
 }
 

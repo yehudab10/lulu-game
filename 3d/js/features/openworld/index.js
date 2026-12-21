@@ -556,7 +556,7 @@ function blockReason(k) {
     if (!party() && !G.solo) return "Needs a friend — 📱 👯 Friends to play with one";
     if (roam() && members().length < (G.min || 1)) return `Needs ${G.min} players — invite a friend 👯`;
     if (ctx.state !== "playing" && !(ctx.state === "footRun" && onFoot())) return "Get driving first 🚗";   // (on foot: back in the car at GO)
-    if (!party() && (ctx.G.mode === "story" || ctx.G.mode === "shabbos")) return "Free drive only — try 🛣️ Cruise";
+    if (!party() && (ctx.G.mode === "story" || ctx.G.mode === "shabbos")) return ctx.G.mode === "shabbos" ? "Not now — candles first, Bubbe's waiting! 🕯️" : "Not on this trip — Ima's timing it. Out on a 🛣️ Cruise, any time.";
     if (!party() && ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return "Lose the cops first 🚓";
     if (!party() && ctx.hustle && ctx.hustle.job) return "Finish your side job first 💼";
     const g = getG();

@@ -33,12 +33,21 @@ on("boot", () => { try { if (ctx.cars && ctx.cars.safeSpot) ctx.cars.safeSpot(at
 on("state", e => { if (e && e.to === "footRun" && e.from === "playing" && ctx.airport && ctx.airport.inside && once("jfkParking")) setTimeout(() => H.toast(L.parking, "", { key: "perks:parking" }), 900); });
 
 // ── 🎫 lay low ──
+/** ci/freedom: a second lay-low the same day — the odds a cop at arrivals knows her face (heat stays; the fare is gone). */
+export const LAYLOW2 = { spot: 0.5, force: null };
 export async function layLow(rt, api) {
     const d = rt.data || {}, Lw = d.law;
     if (Lw && (Lw.cops || Lw.caught)) { await rt.say("Lulu", L.layLowCops, { emoji: "😬" }); return false; }
-    if (!once("layLow", true)) { await rt.say("Lulu", L.layLowDone, { emoji: "🎫" }); return false; }
-    const k = await rt.choose("Tickets", fill(L.layLowAsk, { n: JFK.layLow }), [`🎫 Fly out · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
-    if (k !== 0 || rt.disposed) return false;
+    // (ci/freedom, golden rule 14: a second trip in a day is the agent's warning, not a wall — same price, no second rest,
+    //  and a cop at arrivals may know the face: LAYLOW2.spot)
+    const again = !once("layLow", true);
+    if (again) {
+        const k2 = await rt.choose("Tickets", L.layLowAgain, ["‹ Not today", `🎫 Fly out again · ${JFK.layLow} 💰`], AGENT);
+        if (k2 !== 1 || rt.disposed) return false;
+    } else {
+        const k = await rt.choose("Tickets", fill(L.layLowAsk, { n: JFK.layLow }), [`🎫 Fly out · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
+        if (k !== 0 || rt.disposed) return false;
+    }
     if (!wallet.spend(JFK.layLow)) { await rt.say("Tickets", "Your card says no. Your card says it LOUDLY.", AGENT); return false; }
     once("layLow");
     // the beat: off she goes … and back through arrivals, three days of Boca later
@@ -48,10 +57,19 @@ export async function layLow(rt, api) {
     const a = rt.spot("arrivalsTalk") || rt.spot("lulu");
     if (a && rt.lulu && !rt.disposed) { rt.lulu.obj.position.x = a.x; rt.lulu.obj.position.z = a.z; }
     let was = false;
+    const spotted = again && (LAYLOW2.force != null ? !!LAYLOW2.force : Math.random() < LAYLOW2.spot);
+    if (spotted) {
+        note("layLow", { was: false, again: true, spotted: true });
+        await rt.wait(2.6);
+        if (!rt.disposed) await rt.say("Officer Segal", L.layLowSpotted, { emoji: "🛴", color: "#1F3A5F" });
+        return true;
+    }
     try { if (ctx.law) { was = (ctx.law.wanted | 0) > 0; ctx.law.clearHeat(""); } } catch (e) { console.error("[perks] lay low", e); }
-    try { const G = ctx.G; if (G && G.hearts < G.maxHearts) heal(G.maxHearts - G.hearts); } catch (e) { /* */ }
-    give("rested", { from: "Boca", quiet: true });
-    note("layLow", { was });
+    if (!again) {           // (the rest is once a day — the reward stays capped)
+        try { const G = ctx.G; if (G && G.hearts < G.maxHearts) heal(G.maxHearts - G.hearts); } catch (e) { /* */ }
+        give("rested", { from: "Boca", quiet: true });
+    }
+    note("layLow", { was, again });
     await rt.wait(2.6);
     if (!rt.disposed) await rt.say("Lulu", was ? "Back! Tanned, rested, and the cops forgot my face. Bubbe says hi. 🌴" : "Back! Tanned and rested. Nobody was even looking for me. Bubbe says hi anyway. 🌴", { emoji: "✈️" });
     return true;

@@ -2050,7 +2050,7 @@ function interactables() {
         const reg = ctx.interiors && ctx.interiors[dr.id];
         // (walking up to a door: its inside starts loading now, so the step through is short)
         if (reg && reg.warm && Math.hypot(dr.x - p.x, dr.z - p.z) < 22) reg.warm();
-        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔒 CLOSED — back soon", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
+        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
     }
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
@@ -2308,11 +2308,26 @@ function doDisguise() {
     for (let i = 0; i < 18; i++) ctx.car.fx.emit(F.pos.x + rand(-0.6, 0.6), 1.0, F.pos.z + rand(-0.6, 0.6), rand(-2, 2), rand(2, 4.5), rand(-2, 2), 0.3, 0.8, cols[i % 4]);
 }
 
+/** 🔔 ci/freedom (golden rule 14): a door with no inside used to say only CLOSED — back soon. Now each door has its own
+ *  reason, from the world — a sign with hours, a private house, someone answering from inside (a stable pick per door). */
+export const DOOR_NO = [
+    "*from inside* We're CLOSED! The sign says so! …There's no sign? Then I'm saying so!",
+    "*a sign on the glass* BACK AT 3. (It is not 3. It is never 3.)",
+    "*a voice through the door* This is a HOUSE, sweetie. Private. The store is next door.",
+    "*knock knock* …*a dog barks, then nothing.* Nobody home but Shnitzel.",
+    "*a sign* CLOSED FOR A SIMCHA. MAZAL TOV TO US.",
+    "*from upstairs* Deliveries round the back! …You're not a delivery? Then goodbye!",
+    "*a sign* INVENTORY. DO NOT DISTURB. WE ARE COUNTING.",
+];
+function doorNo(door) {
+    let h = 7; for (const c of String(door.id || "") + "|" + Math.round(door.x || 0) + "|" + Math.round(door.z || 0)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return DOOR_NO[h % DOOR_NO.length];
+}
 // ── doors → the interiors feature ───────────────────────────────────────
 function enterDoor(door) {
     const reg = ctx.interiors && ctx.interiors[door.id];
     if (!reg) {
-        floater(F.lulu.obj, "🔒 CLOSED — back soon", "#FF8A80", 1.6, 2.4);
+        bubble(new THREE.Vector3(door.x, 0.2, door.z), doorNo(door), 3, { own: true });   // (ci/freedom: a reason in the world, per door)
         bubble(F.lulu.obj, pick(["Closed?! On a TUESDAY?", "Ugh. Fine. NEXT.", "Who closes at noon?!"]), 1.8);
         A.sfxBump();
         return;

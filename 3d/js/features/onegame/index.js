@@ -267,7 +267,7 @@ function parkBlock() {
 function startParking(via) {
     const why = parkBlock();
     if (why) { H.toast(why, "red"); return false; }
-    if (!parkingUnlocked()) { H.toast(`🔒 Unlock the Parking Challenge first (${UNLOCK_COST.toLocaleString()} coins)`, "red"); return false; }
+    if (!parkingUnlocked()) { try { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, `The attendant waves from his booth: “${UNLOCK_COST.toLocaleString()} at my booth, hon, and the course is yours.”`, 3.2); else H.toast(`🅿️ The attendant: “${UNLOCK_COST.toLocaleString()} at my booth, hon.”`); } catch (e) { /* */ } return false; }   // (ci/freedom: a person, not a 🔒 toast)
     OG.booth++; saveSoon();
     if (ctx.paused) resume();
     ctx.parking.start({ challenge: true, from: via });

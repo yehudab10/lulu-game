@@ -12,7 +12,7 @@ import { input } from "../../input.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
-import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING } from "./data.js";
+import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING, APPEAL } from "./data.js";
 import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf, recallRoom } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
@@ -203,7 +203,8 @@ async function pricePick(rt, slot, g, stars) {
     if (appeal && i === steps.length) {
         if (HR.filed()) { await say(rt, "It's on the docket. Courtroom 2B, the Midwood courthouse. I should go argue."); return 0; }
         const wait = HR.fileBlock();
-        if (wait) { await say(rt, wait); return 0; }
+        // (ci/freedom: the clerk's "try again in N days" — hurry it with a fee or an envelope: hearing.js › hurry)
+        if (wait) { const A = APPEAL, co = { emoji: A.emoji, color: A.color }; await HR.hurry({ say: l => say(rt, l), choose: (q, o) => rt.choose(A.who, q, o, co), clerk: l => rt.say(A.who, l, co) }); return 0; }
         if (HR.file()) await rt.say("Lulu", HEARING.filed, { emoji: "💁‍♀️" });
         return 0;
     }
@@ -353,8 +354,8 @@ async function buyMenu(rt, k) {
         const why = r && r.why;
         if (why === "price" && r.p) { x.price = r.p; await say(rt, `The price changed to ${fmt(r.p)}. Shops!`); return; }
         await say(rt, why === "new" ? "Shops only sell to players who've been around a few days. Come back soon!"
-            : why === "spent" ? "That's all I can spend at her shops today. Tomorrow!"
-            : why === "buys" ? `${SALES.buysPerShop} from one shop a day. That's the town's rule. (Fairness. Apparently.)`
+            : why === "spent" ? "The cashier, kindly: “That's your limit at the players' shops for today, hon — the town's rule. Tomorrow!”"
+            : why === "buys" ? `A sign by the till: “${SALES.buysPerShop} per customer per day — the town's rule.” (Fairness. Apparently.)`
             : why === "soldout" ? "Sold out for today!"
             : why === "gone" ? "Somebody just bought the last one. Shopping is a contact sport."
             : why === "unminded" ? "Nobody's minding the shop right now. Come back when she's around."
