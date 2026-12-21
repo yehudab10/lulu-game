@@ -100,6 +100,7 @@ module.exports = {
     await g(`(window.__near0 = ctx.homes.near, ctx.homes.near = () => [{ top: 1.1, look: "kid" }], true)`);
     const ck = lifted ? await g(`ctx.rob.debug.street.glovebox(ctx.rob.debug.street.PK.T.pcars[${tag}])`) : "kid";
     t.check(`🍼 a kid near the car → "Not in front of the kid." (${ck})`, ck === "kid");
+    await g(`(() => { const me = ctx.foot.pos, C = ctx.homes.debug.CR; let b = null, bd = 1e9; for (const p of C.peds) { if (!p.out || p.kind !== "walker" || !["man", "woman", "shopper", "bochur"].includes(p.type)) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < bd) { bd = d; b = p; } } if (b) { const F = ctx.foot.debug.F; F.pos.set(b.x - Math.sin(b.h) * 2, 0.05, b.z - Math.cos(b.h) * 2); } return true; })()`); await t.frames(20);
     const mk = await g(`(() => { const me = ctx.foot.pos; let m = null; for (let r = 10; r <= 300 && !m; r += 10) m = ctx.homes.pedNear(me.x, me.z, r, p => p.kind === "walker" && ["man", "woman", "shopper", "bochur"].includes(p.type)); return m ? import("./js/features/robbery/pocket.js").then(M => M.mug(m)) : "none"; })()`);
     t.check(`🍼 …the bluff too (${mk})`, mk === "kid");
     await g(`(ctx.homes.near = window.__near0, ctx.rob.debug.street.VISIT.cars.clear(), true)`);

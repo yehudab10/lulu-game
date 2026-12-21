@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "robbery-the-dons-share", date: "2026-12-21", kind: "small", emoji: "🐟", title: "The Don's share", adult: true,
+        text: "Work the Shpilkis family's block and a man in a tracksuit comes for the Don's share. Family gets tips, a driver, a crew." },
     { id: "robbery-bluff-glovebox-parcel", date: "2026-12-21", kind: "small", emoji: "🥖", title: "A rolling pin and a bluff", adult: true,
         text: "Hold up a rolling pin and ask nicely for the wallet. Or check an unlocked glovebox. Or that parcel on the porch." },
     { id: "robbery-envelope-and-caught", date: "2026-12-21", kind: "small", emoji: "💼", title: "Payday at the bank", adult: true,

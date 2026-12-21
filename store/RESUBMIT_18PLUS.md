@@ -39,7 +39,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 |---|---|---|
 | Simulated Gambling | **Frequent** | a casino with seven games and a lottery, played for in-game coins |
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
-| Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing, a bank payroll envelope, the dropped-wallet con, after-hours break-ins, a rolling-pin bluff, car gloveboxes, porch parcels; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
+| Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing, a bank payroll envelope, the dropped-wallet con, after-hours break-ins, a rolling-pin bluff, car gloveboxes, porch parcels, the mafia family's share of a job; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
 | User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), player-run shops |
 | Messaging and Chat | No | unchanged — preset gestures only |

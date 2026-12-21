@@ -89,13 +89,27 @@ module.exports = {
     const share = doors.filter(d => R.parcelOf(d, days[0]) > 0).length / doors.length;
     t.check(`📦 about ${Math.round(D.PORCH.share * 100)} % of doors have a parcel today (${Math.round(share * 100)} %), the same all day, different tomorrow`, Math.abs(share - D.PORCH.share) < 0.06 && R.parcelOf(doors[3], days[0]) === R.parcelOf(doors[3], days[0]) && doors.some(d => (R.parcelOf(d, days[0]) > 0) !== (R.parcelOf(d, days[1]) > 0)));
     t.check("🍼 the arcade (a children's place) has no till", !Object.values(D.TILL).some(T => /arcade/i.test(T.room)));
+    // ── L4: the family (its fence 70 / 80 on the coin, the tribute, the Capo's tip / crew) + a friend's lookout ──
+    const BEST = { rate: D.HOT.velvel + 0.2, plan: "crew", lookout: true, caught: "talk" };
+    for (const way of ["sneak", "stickup", "pocket", "con", "mug", "car", "porch", "breakin", "envelope"]) {
+      const farm = R.simulate({ way, jobs: 60, gapMin: 10, careers: 2000, seed: 51, ...BEST }), daily = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 52, ...BEST });
+      const tip = R.simulate({ way, jobs: 60, gapMin: 1440, careers: 2000, seed: 53, ...BEST, plan: "tip" });
+      t.check(`🐟 ${way}, everything on her side (a member's fence, the Capo's crew, a friend on lookout, talking her way out): farming loses (${farm.mean.toFixed(0)}), every day loses (${daily.mean.toFixed(0)}), the daily tip too (${tip.mean.toFixed(0)})`, farm.mean < 0 && daily.mean < 0 && tip.mean < 0);
+    }
+    const envBest = R.simulate({ way: "envelope", jobs: 1, gapMin: 1440, careers: 4000, seed: 54, ...BEST });
+    t.check(`💼 the envelope once with everything on her side: a big job, still under three honest hours (EV ${envBest.firstJob.toFixed(0)}, at best ${envBest.maxClean})`, envBest.maxClean < 3 * HONEST);
+    const freel = R.simulate({ way: "sneak", jobs: 60, gapMin: 1440, careers: 2000, seed: 55, tribute: 0.15, rate: 0.7 });
+    t.check(`🐟 a freelancer on the family's block pays the Don's share and still loses in the long run (${freel.mean.toFixed(0)})`, freel.mean < 0);
+    const lk0 = R.riskOf(0.3, {}), lk1 = R.riskOf(0.3, { lookout: true });
+    t.check(`👀 a friend on lookout lowers the risk (${lk0} → ${lk1.toFixed(2)}), never to nothing`, lk1 < lk0 && R.riskOf(0, { lookout: true }) === D.RISK.min);
+    t.check(`🐟 the family's numbers stay theirs (careers' TURF): the Capo's tip × ${D.FAM.tip}, the crew −${D.FAM.crew}; refusals before the nephews: ${D.FAM.refuseMax}`, D.FAM.tip < 1.5 && D.FAM.crew <= 0.15 && D.FAM.refuseMax >= 2);
     t.check(`🔥 hot money washes at a loss (100 → ${R.washed(100)})`, R.washed(100) < 100 && R.washed(100) > 0);
 
     // ── the lines ──
     const marks = Object.keys(D.POCKET.take);
     t.check(`🚸 never a kid, a stroller, a dog walker, the mail carrier as a mark (${marks.join(", ")})`, !marks.some(m => /kid|scooter|stroller|dog|mail|pair/.test(m)));
     t.check("🚸 the crowd's kids are never markable", !R.markable({ kind: "walker", type: "kid", look: "kid" }) && !R.markable({ kind: "walker", type: "scooter", look: "kid" }) && !R.markable({ kind: "walker", type: "stroller", look: "woman" }) && !R.markable({ kind: "porch", type: "man", look: "man" }) && R.markable({ kind: "walker", type: "man", look: "man" }));
-    const words = [D.LINES, D.COURT, D.WAYS, D.BREAKIN, D.CAUGHT, D.ENVELOPE, D.CON, D.MUG, D.CAR, D.PORCH, Object.values(D.TILL).map(T => T.lines || {})].map(x => JSON.stringify(x)).join(" ");
+    const words = [D.LINES, D.COURT, D.WAYS, D.BREAKIN, D.CAUGHT, D.ENVELOPE, D.CON, D.MUG, D.CAR, D.PORCH, D.FAM, D.LOOKOUT, Object.values(D.TILL).map(T => T.lines || {})].map(x => JSON.stringify(x)).join(" ");
     t.check("🔫 no guns, knives, blood in any line", !/\b(gun|pistol|rifle|knife|knives|stab|shoot|shot|blood|bleed)\b/i.test(words));
     t.check("🕍 nothing holy in a line (no shul, tzedakah, pushke, sefer, tefillin)", !/\b(shul|tzedakah|pushke|sefer|tefillin|mezuzah|siddur)\b/i.test(words));
     // (her own refusal — "Not in front of the kid." — is the one place a child is named: it's the rule itself)

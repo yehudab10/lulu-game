@@ -136,7 +136,7 @@ export const JAIL_COST = 40;
  * + the court's clawback + the fine + her time; a warrant she ran from is paid at the next arrest (or carried).
  * → { mean: net coins per career, perJob: [mean net of the i-th job], perHour, firstJob, maxClean }
  */
-export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak", hour = 22, seed = 7, till = "pizza", caught = "quiet", door = true } = {}) {
+export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak", hour = 22, seed = 7, till = "pizza", caught = "quiet", door = true, rate = HOT.velvel, tribute = 0, plan = null, lookout = false } = {}) {
     const r = rng(seed), perJob = new Array(jobs).fill(0);
     let total = 0, maxClean = 0;
     const places = [`${till}@lakewood`, `${till}@midwood`];
@@ -144,7 +144,7 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
     const gap = way === "envelope" ? Math.max(gapMin, 1440) : gapMin;
     const charge = { pocket: POCKET.charge, con: CON.charge, envelope: ENVELOPE.charge, breakin: BREAKIN.charge, mug: MUG.charge, car: CAR.charge, porch: PORCH.charge }[way] || WAYS[way].charge;
     for (let c = 0; c < careers; c++) {
-        let now = 0, warrants = 0, convictions = 0, net = 0, alarmN = 0, alarmAt = 0;
+        let now = 0, warrants = 0, convictions = 0, net = 0, alarmN = 0, alarmAt = 0, lastPlan = -1;
         const seenAt = [];      // (her record: jobs seen in the last STATUS.recordDays — underworld's heat cools in minutes, so not here)
         const rec = {}, robbed = {}, drawers = {};
         for (let j = 0; j < jobs; j++) {
@@ -199,6 +199,10 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
                 alwaysSeen = !!WAYS[way].seen; tillJob = true;
                 robbed[pl] = now;
             }
+            // (the family's plan rides on the first job of each played day; a friend's lookout lowers every job's risk)
+            const dayN = Math.floor(now / 86400000);
+            if (plan && dayN !== lastPlan && (tillJob || way === "breakin")) { lastPlan = dayN; if (plan === "tip") take = Math.round(take * 1.3 * 0.8); if (plan === "crew") { p = Math.max(RISK.min, p - 0.12); take = Math.round(take * 0.9); } }
+            if (lookout && !["car", "porch", "breakin"].includes(way)) p = Math.max(RISK.min, p - RISK.lookout);      // (as the game: only jobs that go through riskNow)
             const wrong = r() < p;
             let d = 0;
             const fine = fineOf(charge, convictions);
@@ -208,16 +212,16 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = 10, way = "sneak"
                 if (r() < catchP) {
                     // 🚓 the caught scene: her policy — go quietly · talk (the hot money goes "as evidence") · run (then the chase again)
                     if (caught === "talk" && r() < caughtChance("talk", status)) { /* the take goes, nothing on file */ }
-                    else if (caught === "run" && r() < caughtChance("run", status)) { if (r() < RISK.caught) arrest(fineOf(CAUGHT.runCharge, convictions)); else { d += washed(take); warrants++; } }
+                    else if (caught === "run" && r() < caughtChance("run", status)) { if (r() < RISK.caught) arrest(fineOf(CAUGHT.runCharge, convictions)); else { d += washed(take * (1 - tribute), rate); warrants++; } }
                     else arrest(caught === "run" ? fine * 0.5 : 0);
-                } else { d += washed(take); warrants++; }
+                } else { d += washed(take * (1 - tribute), rate); warrants++; }
             } else {
-                d += washed(take);
+                d += washed(take * (1 - tribute), rate);
                 if (alwaysSeen) { seenAt.push(now); warrants++; }
             }
             if (tillJob) rec[pl] = alertAfter(rec[pl], wrong || alwaysSeen, now);
             if (way === "envelope") rec.bank = alertAfter(rec.bank, wrong || alwaysSeen, now);
-            maxClean = Math.max(maxClean, washed(take));
+            maxClean = Math.max(maxClean, washed(take * (1 - tribute), rate));
             perJob[j] += d; net += d;
         }
         // the warrants she still carries at the end: paid at some later arrest (half of them, on average)

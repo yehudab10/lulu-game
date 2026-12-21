@@ -6286,6 +6286,13 @@ reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized
   `PORCH.near`; the doorbell camera = a warrant (no chase). 🔓 `homes:forced` → `record({ quiet: true })` (her record +
   `rob:job` only — no heat / react / warrant of ours; `rob:job.noticed` stays true so careers doesn't count it twice; a job's
   alarm is `rob:job.alarm`).
-- **Not yet** (later landings, the plan): the makolet / gas kiosk (street tills), the family's turf / fence / crews, a friend
-  as lookout / driver, the armoured truck / ATM / casino cage, the bank again, Nebech Mutual's claims, the Shmooze's blotter.
-  The arcade's office is left out (a children's place).
+- **L4** — 🐟 the family (`family.js`, only through `ctx.careers.family`): index.js got three small seams — `PRE` (fns(o)
+  before `record` writes a job: the Capo's plan multiplies / cuts the take; a freelancer's job on `turf()` sets
+  `o.noticed = true` — careers won't count it twice — and queues the collector), `ESCAPE` (fns(charges) → true = no cop on
+  the beat: the Capo's driver within 30 s of the plan's job, or partners' `cover("robbery")`) and `PIN` (rows in the 📱 pin,
+  a `<button data-rb>` each: the Capo's `offer()` → `took(kind)` → `S.fam.plan`, Aunt Frumie's `fence()`); `RISK_MOD.crew`
+  lowers `riskNow`. The collector = a `spawnPerson` in a tracksuit, ONE dialog (pay · pay + `fence()` the rest · refuse →
+  `noticed()`); `FAM.refuseMax` refusals → the nephews empty the hot purse. Everything comes out of `S.hot`, never the
+  wallet. 👀 The lookout: `ctx.partners.lookout()` (partners' own accessor) → `RISK.lookout` in `riskOf`.
+- **Not yet** (L5, the plan): the makolet / gas kiosk (street tills), the armoured truck / ATM / casino cage, the bank again,
+  Nebech Mutual's claims, the Shmooze's blotter, the NPC cases. The arcade's office is left out (a children's place).

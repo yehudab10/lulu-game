@@ -7,7 +7,7 @@
 
 export const ID = "robbery";
 /** THE SWITCH — one flag a landing, on once its tests are green. `?robbery=0|1` for a page. */
-export const SWITCH = { on: true, till: true, pocket: true, bakery: true, breakin: true, caught: true, envelope: true, con: true, mug: true, car: true, porch: true, safe: true };
+export const SWITCH = { on: true, till: true, pocket: true, bakery: true, breakin: true, caught: true, envelope: true, con: true, mug: true, car: true, porch: true, safe: true, family: true, lookout: true };
 
 // ── 🍕 the TILLS (L1: the pizza shop in each town). What is in the till at an hour of the world's clock: a float + what the
 //    shop took since it opened (`curve`: coins at hour h; peaks after the lunch rush and at closing). A till robbed today
@@ -268,6 +268,31 @@ export const PORCH = {
     cam2: ["*ding-dong* — the doorbell camera's little light blinks red.", "…the doorbell's camera saw that. Smile!"],
     shoutL: ["HEY! That's MY package! Somebody stop her!", "PORCH PIRATE! THE PINK ONE!"],
 };
+
+// ── 🐟 L4: THE SHPILKIS FAMILY (careers' family: ctx.careers.family — the turf, the tribute, the fence, the Capo's offers).
+//    A freelancer's job on their block (Midwood, around the herring shop) owes the Don a share: a man in a tracksuit comes to
+//    collect from her HOT purse. Pay, pay + let the Don fence the rest (70 on the coin, a member 80), or refuse — refuse
+//    twice and the third job on the block, the nephews come for the whole purse. A member owes nothing and gets the Capo's
+//    offer of the day on the 📱 (a tip, a driver, a crew — the family takes a cut). ──
+export const FAM = {
+    after: 5,                       // s after the job: the collector falls into step beside her
+    refuseMax: 2,                   // refusals before the nephews come for the purse
+    tip: 1.3,                       // the Capo's tip: the take × this (the family's cut from it)
+    crew: 0.12,                     // Big Moishe + Little Moishe: − this from the job's risk
+    opts: ["🐟 Pay the Don's share ({owe} hot)", "🐟 Pay — and let the Don fence the rest ({n} → {back})", "🙅 \"What share?\""],
+    paid: ["*takes the herring tin back* Pleasure doing business. The Don says hello.", "*counts it into the tin* Smart. See? Easy."],
+    fenced: ["*the tin, then an envelope* Clean as a whistle. The Don's whistle.", "Seventy on the coin. Don't spend it all on rugelach."],
+    refused: ["*sighs* Wrong answer. The Don will remember. He remembers EVERYTHING.", "No share? Okay. Okay. *writes something in a tiny notebook*"],
+    nephews: ["Benny and Mottel, the Don's nephews: \"With interest.\" *they empty her hot purse* *BONK*", "\"You were warned. Twice.\" *Mottel takes the purse, Benny takes the bow off her hair*"],
+    planBtn: "📞 Take the job",
+    planOn: { tip: "📞 The Capo's tip is yours today (the Don takes a fifth).", driver: "📞 Nephew Mottel waits round the corner with the engine on.", crew: "📞 Big Moishe and Little Moishe are with you today." },
+    driver: ["*a horn, round the corner* Mottel! GO GO GO.", "*Mottel, mouth full of sandwich* Get in."],
+};
+
+// ── 👀 L4: A FRIEND AS LOOKOUT (partners' existing lookout — ctx.partners.lookout() / cover(kind)): the risk is lower with
+//    a friend keeping watch, and once in a while they spot the cop first — no cop on the beat. The lookout earns nothing
+//    (partners' own rule — golden rule 5). ──
+export const LOOKOUT = { whistle: ["🫢 Psst — COP! *the lookout whistles* — she walks off like nothing happened.", "👀 \"Cop at twelve o'clock!\" — she's gone before he looks."] };
 
 /** Court lines for the new charges (added to law's tables at boot, like shops' SHOPLIFTING / homes' BURGLARY). */
 export const COURT = [
