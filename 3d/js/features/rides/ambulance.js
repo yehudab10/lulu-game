@@ -35,7 +35,8 @@ add({
     handling: { top: 1.0, acc: 0.85, grip: 0.9, brake: 0.9 }, mass: 2.5, feel: "floaty",
     stops: true,
     horn: "siren", siren: "ambulance", lightBar: [0.4, 2.62, 1.3],
-    hint: () => `${hornGlyph()} siren · drive to the 🚑 patient, STOP beside them, then rush them to the ER before the clock runs out · ${trickWords("🩹")} patch yourself up (+❤️)`,
+    hint: () => ctx.careers && ctx.careers.onDuty && ctx.careers.onDuty("ambulance") ? `${hornGlyph()} siren · park by the house call and walk up · ${trickWords("🩹")} patch yourself up (+❤️)`
+        : `${hornGlyph()} siren · drive to the 🚑 patient, STOP beside them, then rush them to the ER before the clock runs out · ${trickWords("🩹")} patch yourself up (+❤️)`,
     enter(R) {
         R.data.kits = KIT;
         reset();

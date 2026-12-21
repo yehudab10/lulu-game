@@ -4,13 +4,14 @@
 // (scripts/tests3d/careersrules.js) with 20,000 random actions.
 import { cleanFarm } from "./farming.js";
 import { cleanSchool } from "./kollege/rules.js";
+import { cleanCivic } from "./vote.js";
 import { DAY, CAREER_DAY, PER_ROLE_DAY, SP, RANKS, STRIKES, SUSPEND_DAYS, COMEBACK_DAYS, MAX_ROLES, OFFICES, CONFLICTS, FAIR } from "./data.js";
 
 export const dayKeyOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const days = ms => Math.floor(ms / DAY);
 
 /** A fresh save (f.careers). */
-export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, n: {}, farm: cleanFarm(null), school: cleanSchool(null) }; }
+export function fresh() { return { v: 1, roles: {}, exams: {}, tries: {}, shift: null, pl: "off", showTitle: false, past: {}, conv: 0, n: {}, farm: cleanFarm(null), school: cleanSchool(null), civic: cleanCivic(null) }; }
 /** A save from disk, made safe: a missing or broken key = no roles (plan §4.7). */
 export function clean(raw) {
     const S = fresh();
@@ -34,6 +35,15 @@ export function clean(raw) {
     for (const [k, v] of Object.entries(raw.n || {})) if (/^[a-zA-Z]{1,16}$/.test(k)) S.n[k] = Math.max(0, Math.min(1e6, num(v) | 0));
     S.farm = cleanFarm(raw.farm);
     S.school = cleanSchool(raw.school);
+    // (the advisor's picks: the ribbon — advisor.js — and what exists in her towns since — advtown.js)
+    if (raw.adv && typeof raw.adv === "object" && typeof raw.adv.town === "string" && typeof raw.adv.what === "string") S.adv = { town: raw.adv.town.slice(0, 16), what: raw.adv.what.slice(0, 80), at: num(raw.adv.at), used: !!raw.adv.used };
+    if (raw.advx && typeof raw.advx === "object") {
+        const x = { holes: {}, signs: {} };
+        for (const [t, h] of Object.entries(raw.advx.holes || {})) if (/^[a-z]{1,16}$/.test(t) && h && typeof h === "object") x.holes[t] = { id: typeof h.id === "string" ? h.id.slice(0, 16) : "", at: num(h.at), fix: num(h.fix), done: typeof h.done === "string" ? h.done.slice(0, 80) : "" };
+        for (const [t, l] of Object.entries(raw.advx.signs || {})) if (/^[a-z]{1,16}$/.test(t) && typeof l === "string") x.signs[t] = l.slice(0, 48);
+        S.advx = x;
+    }
+    S.civic = cleanCivic(raw.civic);          // (🗳️ stage 4: her town's election + her term as mayor — vote.js)
     grandfather(S);
     return S;
 }
@@ -58,7 +68,7 @@ export function planShift(role, rank, seed) {
     const R = rng(seed), [m0, m1] = role.shift.mins, [c0, c1] = role.shift.calls;
     const secs = Math.round((m0 + R() * (m1 - m0)) * 60);
     const n = c0 + Math.floor(R() * (c1 - c0 + 1));
-    const pool = role.calls.filter(c => (c.min || 1) <= rank);
+    const pool = role.calls.filter(c => (c.min || 1) <= rank && (c.max || 9) >= rank);      // (`max`: a call only up to a rank — the petition before she's on the ballot)
     const calls = [];
     let last = null;
     for (let i = 0; i < n; i++) {
@@ -206,3 +216,12 @@ export function canAct(actor, target, action) {
 }
 /** Rule 5: nothing done to another player pays coins. */
 export const paysCoins = target => !(target && target.player);
+
+// ── 💼 corruption per role (bent.js; numbers in data.js › BENT) ──
+/** A take now, given what's still counted: → { count (with this take), risk (that THIS take is found out) }. */
+export function bentRisk(B, count, lastDay, day) {
+    const kept = Math.max(0, (count | 0) - Math.floor(Math.max(0, day - (lastDay | 0)) / B.decay));
+    return { count: kept + 1, risk: Math.min(B.cap, B.risk + B.grow * kept) };
+}
+/** What being found out costs on top of the take (before the wallet's floor): every counted take back + the fine. */
+export const bentCost = (B, count) => B.fine + B.coins * count;

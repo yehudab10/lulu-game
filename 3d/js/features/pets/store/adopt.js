@@ -71,7 +71,7 @@ export function meet(rt, penId) {
     // The name is its own small control beside it (the next name on the pet system's list).
     const coin = icon("coin", { size: 18 });
     const buttons = [{ id: "adopt", cls: "pst-adopt",
-        label: () => { const lk = lookNow(), c = pets().canAdopt(sp.id, lk.id); return c.why === "full" ? "Your house is full (4 pets)" : `${asking() ? "Yes, adopt" : "Adopt"} <b>${esc(nameNow().why ? names[nameI] || sp.name : nameNow().text)}</b> · ${lk.price.toLocaleString("en-US")} ${coin}`; },
+        label: () => { const lk = lookNow(), c = pets().canAdopt(sp.id, lk.id); return c.why === "full" ? "Ima: “Four is ENOUGH. Where would it sleep — in my oven?”" : `${asking() ? "Yes, adopt" : "Adopt"} <b>${esc(nameNow().why ? names[nameI] || sp.name : nameNow().text)}</b> · ${lk.price.toLocaleString("en-US")} ${coin}`; },
         action: () => press(cur) }];
     return rt.runMode({
         start() {

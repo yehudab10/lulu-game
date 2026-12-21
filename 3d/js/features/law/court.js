@@ -284,6 +284,8 @@ async function trial(f, data) {
     for (let k = 0; k < 3 && pool.length; k++) opts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     // (always one plain defence that costs nothing — three bribes in a row left nothing free to fall back on)
     if (!opts.some(o => !o.bribe)) { const plain = pool.find(o => !o.bribe); if (plain) opts[0] = plain; }
+    // (🪝 another feature's own defence for HER — features/careers: the family's "don't talk" / "talk": DEFENSE_HOOKS below)
+    for (const h of DEFENSE_HOOKS) { try { const o = h(cl, { solo: !(st.co && st.co.length) }); if (o && o.label && Array.isArray(o.outcomes)) opts.push(o); } catch (e) { console.error("[law] defence hook", e); } }
     const pleaFine = pleaFineFor(cl), bribeCost = bribeCostFor();
     opts.push({ label: "🤝 Plea bargain", says: "Fine, fine — I'll take the DEAL, your honor. 🤝", plea: true, cost: pleaFine });
     const labels = opts.map(o => o.plea ? `${o.label} <small>(💰${o.cost} fine, no strike)</small>` : o.bribe ? `${o.label} <small>(costs 💰${bribeCost})</small>` : o.label);
@@ -295,6 +297,7 @@ async function trial(f, data) {
     const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
     st.speaker = null;
     const opt = Object.assign({}, opts[pickI], opts[pickI].bribe ? { cost: bribeCost } : {});
+    if (opt.picked) { try { opt.picked(cl); } catch (e) { console.error("[law] defence hook", e); } }
     X.blip("lulu");
     await say(f, "lulu", opt.says);
     if (st.co && st.co.length) {
@@ -423,6 +426,10 @@ async function trial(f, data) {
  *  `text` may be a function (dropped charge | null) → words (so the judge says what left the sheet); `played(dropped)` is
  *  called once it has run. */
 export const EVENT_HOOKS = [];
+/** 🪝 Another feature may add ONE defence row of its own to "how do you plead?" (features/careers: the family's 🤐 don't
+ *  talk / 🗣️ talk): fn(charges, { solo }) → { label, says, outcomes: [[verdict, p], …] (DEFENSE_POOL's shape), picked?(charges) }
+ *  | null. Its verdict is law's own deliberate() on those outcomes; `picked` runs once she's chosen it. */
+export const DEFENSE_HOOKS = [];
 function hookEvent(court, info) {
     for (const h of EVENT_HOOKS) { try { const ev = h(court, info); if (ev && Array.isArray(ev.lines)) return ev; } catch (e) { console.error("[law] court event hook", e); } }
     return null;

@@ -134,6 +134,14 @@ export function buyItem(id, opts = {}) {
     emit("shops:buy", { kind: "item", id, price });
     return { ok: true };
 }
+/** An item that came without the till (features/shops/lift.js: she pocketed it) — what buyItem gives, nothing paid. */
+export function giveItem(id) {
+    const it = itemDef(id);
+    if (!it || (id === "distracted" && owns("item", id))) return false;
+    if (id === "distracted") writeShared(s => { s.distractedUnlocked = true; });
+    else writeShared(s => { s[it.count] = Math.max(0, (s[it.count] | 0)) + it.give; });
+    return true;
+}
 /** Fireworks that come in a box a shop sells (features/shops' GOODS: the Grand Finale) — after buyExtra paid for it. */
 export function giveMissiles(n) { writeShared(s => { s.missiles = Math.max(0, (s.missiles | 0)) + Math.max(0, n | 0); }); }
 

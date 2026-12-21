@@ -72,9 +72,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const roamFriends = () => !!(ctx.party && ctx.party.active && ctx.party.activity && ctx.party.activity.k === "roam" && ctx.G && ctx.G.mode === "cruise");
 const solo = () => (!(ctx.party && ctx.party.active) || roamFriends()) && !(ctx.G && ctx.G.mode === "party");
 /** 🪪 features/dmv: a road test booked for today — the START box starts a run for it without the 1,000 unlock. */
-const roadTest = () => !!(ctx.dmv && ctx.dmv.roadTest && ctx.dmv.roadTest());
+const dmvTest = () => !!(ctx.dmv && ctx.dmv.roadTest && ctx.dmv.roadTest());
+// (another test on the course — features/careers' police academy: ctx.parking.addRoadTest(fn), fn() → { label } | null
+//  while hers is booked. Like the DMV's: the START box starts a run without the 1,000 unlock, and it pays no coins —
+//  even for someone who unlocked the challenge; the test's owner reads parking:result and ends the run)
+const TESTS = [];
+const extTest = () => { for (const fn of TESTS) { try { const t = fn(); if (t) return t; } catch (e) { /* */ } } return null; };
+const roadTest = () => dmvTest() || !!extTest();
 /** …and a run that IS the test (she never unlocked the challenge): no coins, it ends after its one bay (dmv ends it). */
-const testRun = () => !shared.get().parkingUnlocked && roadTest();
+const testRun = () => (!shared.get().parkingUnlocked && dmvTest()) || !!extTest();
 const unlocked = () => !!shared.get().parkingUnlocked || roadTest();
 
 // ── where she is, in the course's frame ───────────────────────────────────
@@ -108,6 +114,10 @@ ctx.parking = {
      *  features/foot/exit.js (ci/exit-car). Done at the top of the next lot frame (never inside its driving step, which
      *  goes on using the level). → true if a run will end. */
     quit() { if (!S.active || ctx.state !== "parking") return false; S.quitReq = true; return true; },
+    /** Another test on the course (careers' academy): fn() → { label } | null while it's booked — see roadTest above. */
+    addRoadTest: fn => { if (typeof fn === "function") TESTS.push(fn); },
+    /** Is a test (the DMV's or another) being driven right now? (no coins, one bay) */
+    get testRun() { return S.active && testRun(); },
     /** 🔑 valet for Uncle Refael (refael.js) · 👯 friends at the course (friends.js) — stage 2. */
     refael, friends,
 };
@@ -117,13 +127,24 @@ function hereCourse(max) {
     return c && c.chunk && !c.chunk.dead ? c : null;
 }
 
+/** 🚓 ci/freedom: a car that isn't hers at his booth — the attendant calls it in (once a car: a warrant court knows). */
+const CLOCKED = {};      // borrowed car's type → when he last called it in (ctx.time): once a car, not every press
+function clockHot() {
+    try {
+        const car = ctx.foot && ctx.foot.borrowed, T = ctx.time || 0;
+        if (!car || (CLOCKED[car] != null && T - CLOCKED[car] < 600)) return;
+        CLOCKED[car] = T;
+        if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant(["DRIVING A CAR THAT ISN'T HERS"]);
+        if (ctx.react && ctx.react.did) ctx.react.did("clockedCar", { crooked: 1 }, [], "street");
+    } catch (e) { /* no law */ }
+}
 /** Why the challenge can't start right now ("" = it can). */
 export function parkBlock() {
     if (!solo()) return "Not in a party 🎉";
     if (S.active) return "You're already parking!";
     if (ctx.shabbos && ctx.shabbos.active) return "Candles first — Bubbe's waiting! 🕯️";
     if (ctx.law && (ctx.law.chasing || (ctx.law.wanted || 0) >= 2)) return "Lose the cops first 🚓";
-    if (ctx.foot && ctx.foot.borrowed) return "In HER car, please — the attendant knows it";
+    if (ctx.foot && ctx.foot.borrowed) { clockHot(); return "The attendant squints at the plates: “That's not YOUR car, hon.” He's reaching for the phone…"; }
     return "";
 }
 
@@ -179,7 +200,7 @@ hook("update", (dt, P, controlsOn) => {
     if (turn) { H.prompt(`🅿️ ${turn}'s turn — wait, then it's yours`); S.boxT = 0; return; }
     if (unlocked()) {
         // stop in the box → level 1 (no button: she pulled up to the attendant)
-        H.prompt(testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`);
+        { const x = extTest(); H.prompt(x && x.label ? x.label : testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`); }
         S.boxT = ctx.car.speed < 0.6 ? S.boxT + dt : 0;
         if (S.boxT >= BOX_STOP) { clearOffer(); beginRun(c, 1, S.opts.from || "box"); }
         return;

@@ -70,6 +70,9 @@ async function body(t, pages) {
   const at = await g(`(() => { const rd = ctx.world.road, n = rd.nearest(${w.x}, ${w.z}, ctx.car.s, {}), p = rd.point(n.s - 20, Math.sign(n.d) * 1.6, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.vx = ctx.car.vz = 0; return { x: p.x, z: p.z, h: p.h, s: n.s - 20, d: Math.sign(n.d) * 1.6 }; })()`);
   await B.game(`(() => { const rd = ctx.world.road, p = rd.point(${at.s} - 12, ${at.d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
   const seen = await B.until(`(ctx.mp.encDebug() || []).some(e => /^earn_rider/.test(e.kind))`, "B: A's waving rider drawn on B's screen", 30000);
+  // (a puppet is drawn at B's ghost of A + A's offset — and A was just TELEPORTED here by the test: B's ghost of A glides over
+  //  for a moment, so the first frame can be metres off. Wait for it to settle, the way a player sees it: within 10 s)
+  await B.until(`(e => !!e && Math.hypot(e.x - (${w.x}), e.z - (${w.z})) < 4)((ctx.mp.encDebug() || []).find(e => /^earn_rider/.test(e.kind)))`, "B: the rider's puppet settles where A sees them", 10000);
   const info = await B.game(`ctx.mp.encDebug()`);
   const near = info.find(e => /^earn_rider/.test(e.kind));
   t.check("B sees the person waving for A's ride (a puppet where A sees them)", seen && !!near && Math.hypot(near.x - w.x, near.z - w.z) < 4, JSON.stringify({ near, w }));
@@ -91,6 +94,7 @@ async function body(t, pages) {
   if (it) {
     await B.game(`(() => { const rd = ctx.world.road, n = rd.nearest(${it.x}, ${it.z}, ctx.car.s, {}), p = rd.point(n.s - 15, Math.sign(n.d) * 1.6, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
     const seenL = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "earn_lost")`, "B: A's lost wallet drawn", 30000);
+    await B.until(`(e => !!e && Math.hypot(e.x - (${it.x}), e.z - (${it.z})) < 4)((ctx.mp.encDebug() || []).find(e => e.kind === "earn_lost"))`, "B: the wallet's puppet settles", 10000);
     const e = (await B.game(`ctx.mp.encDebug()`)).find(q => q.kind === "earn_lost");
     t.check("B sees the lost wallet where A sees it (her on-foot business)", seenL && !!e && Math.hypot(e.x - it.x, e.z - it.z) < 4, JSON.stringify({ e, it }));
     await g(`(ctx.earnOdd.debug.lfSpot.act(), true)`);

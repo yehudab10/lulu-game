@@ -138,11 +138,44 @@ module.exports = {
       await t.shot("dmv-waiting-room");
       // window 1 without a number: one plain line, no menu
       await room(`(r.use(r.hots.find(h => h.id === "win1")), true)`); await t.frames(4);
-      t.check("window 1 with no number: the clerk says take a number (no menu)", (await opts()).length === 0 && await g(`ctx.dialogOpen`));
+      // (ci/freedom: she says so in one line — with the choice to wait, or to try to cut the line)
+      for (let i = 0; i < 40 && !(await opts()).length; i++) await t.frames(2);
+      const o1 = await opts();
+      t.check(`window 1 with no number: the clerk says take a number — wait, or try to cut (${o1.join(" · ")})`, /wait/.test(o1[0] || "") && /question/.test(o1[1] || "") && await g(`ctx.dialogOpen`));
+      await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[0])`); await t.frames(4);
       await drain();
       await room(`(r.use(r.hots.find(h => h.id === "ticket")), true)`); await t.frames(4); await drain();
       const V0 = await room(`({ mine: r.data.V.mine, now: r.data.V.now })`);
       t.check(`took a number ahead in the line (${JSON.stringify(V0)})`, V0.mine > V0.now);
+      // 🗝️ ci/freedom (golden rule 14): CUT THE LINE — the regulars shout; Mrs. Glick says no (3 numbers back) or yes (served now)
+      { const pickOpt = async re => {
+          // (a click while the line is still typing only finishes the typing: click until the choice is gone)
+          const vis = () => t.L(`document.querySelector("#dialog.open") ? [...document.querySelectorAll("#dialog.open .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent) : []`);
+          let clicked = false;
+          for (let i = 0; i < 240; i++) {
+            const o = await vis(), k = o.findIndex(x => re.test(x));
+            if (k >= 0) { await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog.open .opt")].filter(b => b.style.visibility !== "hidden")[${k}])`); clicked = true; await t.frames(4); continue; }
+            if (clicked) return true;
+            await t.frames(2);
+          }
+          return false; };
+        await g(`(${D}.OF.force.cut = false, ${D}.OF.force.tick = 999, true)`);
+        const m0 = await room(`r.data.V.mine`);
+        await room(`(r.use(r.hots.find(h => h.id === "win1")), true)`); await t.frames(4);
+        t.check("🙋 she tries to cut the line", await pickOpt(/question/));
+        await t.frames(30);
+        t.check(`…the regulars shout, and Mrs. Glick sends her back (A-${m0} → A-${await room(`r.data.V.mine`)})`, await room(`r.data.V.mine`) === m0 + 3 && !await room(`r.data.V.called`));
+        await drain();
+        await t.until(`!__lulu3d.ctx.dialogOpen`, "the line's said", 5000); await t.frames(10);
+        await g(`(${D}.OF.force.cut = true, true)`);
+        await room(`(${D.replace("ctx.", "__lulu3d.ctx.")}.OF.cut(r, {}), true)`);
+        for (let i = 0; i < 40 && !(await room(`r.data.V.called`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); }
+        t.check("…tries again, and this time she's let through (served now)", await room(`r.data.V.called === true && r.data.V.mine === r.data.V.now`));
+        await t.shot("dmv-cut-line");
+        // (out of the window's menu: its last option is the goodbye / just chatting)
+        for (let i = 0; i < 12 && await g(`ctx.dialogOpen`); i++) { const o = await opts(); if (o.length) await t.L(`(l => l[l.length - 1].click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden"))`); else await t.tap(0); await t.frames(4); }
+        await g(`(${D}.OF.force.cut = null, ${D}.OF.force.tick = null, true)`);
+        await room(`(r.data.V.called = false, r.data.V.mine = r.data.V.now + 4, true)`); }
       await g(`(${D}.OF.force.tick = 0.05, true)`);
       await t.until(`__interiors.room.data.V.called`, "her number is called", 15000);
       t.check("the NOW SERVING screen reached her number", await room(`r.data.V.now === r.data.V.mine`));

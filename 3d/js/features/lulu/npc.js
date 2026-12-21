@@ -12,7 +12,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
-import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
+import { bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
 /** NPC.cap: how many at once by graphics level. Generous on purpose: a skinned person is ONE mesh (+ one shadow draw)
@@ -21,6 +21,12 @@ const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
  *  (ci/roomperf): draw calls are what a phone pays for, and today's per-part people made LOW rooms cost MORE draws than
  *  MEDIUM (bank 65 → 147). Only people in a scene that's still drawn count (`live` drops a disposed set's at once). */
 export const NPC = { cap: { low: 40, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** 🔭 FAR FIGURES (ci/insides — the coordinator: "a cheaper far rig … WITHOUT removing anyone"; a night street's porch
+ *  sitters, drivers and locals 140–360 m off were each the full ~4.7k-triangle figure): the same bake snapped to a grid
+ *  (homes/skinrig.js › thinSkin — limbs, colours, poses kept) — past `mid` m the crowd's far figure (5 cm, ~45 %), past
+ *  `far` m a 10 cm one (~12 %, a person ~18 px tall there). Its shadow follows (the same geometry). `FAR.on()` /
+ *  ?crowdmid=0 off. */
+NPC.lod = { mid: 15, far: 60, cell: 0.1, swaps: 0 };
 /** Is this object in a scene that's gone (a set's dispose() marks its scene — core/sets.js)? */
 export function inDeadScene(o) {
     while (o.parent) o = o.parent;
@@ -40,6 +46,7 @@ function release(p) {
         if (o.users > 0 || o.by.get(o.ck) !== o) continue;
         o.by.delete(o.ck);
         o.geo.dispose();
+        if (o.mid) o.mid.dispose(); if (o.far) o.far.dispose();
     }
 }
 function drop(p) {
@@ -176,6 +183,32 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     NPC.live.add(p); NPC.spawned++;
     return p;
 }
+// (a bake's far geometries, made the first time someone of it is that far — with the full one's padded culling sphere)
+function tierGeo(B, k) {
+    if (B[k]) return B[k];
+    const g = k === "mid" ? thinSkin(B.geo, FAR.cell, FAR.nq) : thinSkin(B.geo, NPC.lod.cell, 0);
+    g.boundingSphere = B.geo.boundingSphere ? B.geo.boundingSphere.clone() : null;
+    return (B[k] = g);
+}
+const _w = new THREE.Vector3();
+function lod(p) {
+    const mesh = p.obj.children[0], B = p.bake;
+    if (!mesh || mesh.name !== "NpcSkin" || !B) return;
+    let k = "geo";
+    let r = p.obj; while (r.parent) r = r.parent;
+    // (the world only: a room / a set is small — and a far copy made there per visit would pile up, roomperf)
+    if (FAR.on() && r === ctx.scene) {
+        const cam = ctx.camera;
+        const d = cam ? p.obj.getWorldPosition(_w).distanceTo(cam.position) : 0;
+        // (a step of hysteresis so nobody flickers on the line)
+        const was = p.tier || "geo", h = 1.5;
+        k = d > NPC.lod.far + (was === "far" ? -h : h) ? "far" : d > NPC.lod.mid + (was === "geo" ? h : -h) ? "mid" : "geo";
+    }
+    if (k === (p.tier || "geo")) return;
+    p.tier = k;
+    mesh.geometry = k === "geo" ? B.geo : tierGeo(B, k);
+    NPC.lod.swaps++;
+}
 /** index.js' prerender hook. */
 export function npcHandOff() {
     for (const p of NPC.live) {
@@ -184,7 +217,7 @@ export function npcHandOff() {
         if (inDeadScene(p.obj)) { drop(p); continue; }
         if (!drawn(p.obj)) { if (++p.gone > (p.shown ? 30 : 300)) drop(p); continue; }
         p.gone = 0; p.shown = true;
-        try { p.handOff(); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
+        try { p.handOff(); lod(p); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
     }
 }
 // does ITS shader build here? (once; any error → today's people)

@@ -24,8 +24,10 @@ export const ANIMALS = ["cat", "dog"];
 /** Push a standing spot clear of the colliders (r = a person's radius) and inside the house. */
 export function clearSpot(rt, p, r = 0.36) {
     const B = rt.bounds, q = { x: p.x, z: p.z };
+    // (someone standing still stands out of THE LANE too — layout.js: she can always walk door → every room)
+    const lane = rt.data && rt.data.V && rt.data.V.layout ? rt.data.V.layout.lane.map(z => ({ x0: z.x0, x1: z.x1, z0: z.z0, z1: z.z1, lane: true })) : [];
     for (let it = 0; it < 3; it++) {
-        for (const c of rt.cols) {
+        for (const c of lane.length ? rt.cols.concat(lane) : rt.cols) {
             if (q.x > c.x0 - r && q.x < c.x1 + r && q.z > c.z0 - r && q.z < c.z1 + r) {
                 const dl = q.x - (c.x0 - r), dr = (c.x1 + r) - q.x, dn = q.z - (c.z0 - r), df = (c.z1 + r) - q.z;
                 const m = Math.min(dl, dr, dn, df);
@@ -33,6 +35,19 @@ export function clearSpot(rt, p, r = 0.36) {
             }
         }
         q.x = clamp(q.x, B.x0 + r, B.x1 - r); q.z = clamp(q.z, B.z0 + r, B.z1 - r);
+    }
+    // (out of the lane can mean into a piece — the front of a room is where the big things stand: still inside something →
+    //  the nearest point around that's clear of every piece, out of the lane if it can be)
+    const inPiece = (x, z, list) => list.some(c => x > c.x0 - r + 0.01 && x < c.x1 + r - 0.01 && z > c.z0 - r + 0.01 && z < c.z1 + r - 0.01);
+    if (inPiece(q.x, q.z, rt.cols)) {
+        const Rm = rt.data && rt.data.V && rt.data.V.rooms ? rt.data.V.rooms.find(o => q.x >= o.x0 && q.x < o.x1) : null;
+        for (const avoid of [lane.length ? rt.cols.concat(lane) : rt.cols, rt.cols]) {
+            for (let d = 0.2; d <= 2.4; d += 0.2) for (let k = 0; k < 16; k++) {
+                const a = k * Math.PI / 8, x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d;
+                if (x < B.x0 + r || x > B.x1 - r || z < B.z0 + r || z > B.z1 - r || (Rm && (x < Rm.x0 + r || x > Rm.x1 - r)) || inPiece(x, z, avoid)) continue;
+                return Object.assign({}, p, { x, z });
+            }
+        }
     }
     return Object.assign({}, p, q);
 }
@@ -44,47 +59,59 @@ export function anchors(V, rt, cast) {
     const L = room("living"), K = room("kitchen"), Dn = room("dining"), Kd = room("kids");
     const free = (x, z, ry = 0, extra = {}) => clearSpot(rt, Object.assign({ x, z, ry }, extra));
     const A = {};
+    // (the pieces where the placement pass really put them — layout.js; the classic spots when a piece isn't there)
+    const at = (n, room) => (V.at && (V.at[(room ? room.type + ":" : "") + n] || (!room && V.at[n]))) || null;
+    const Tb = Dn && at("ShabbosTable", Dn), KT = K && (at("KitchenTable", K) || at("SmallTable", K));
     if (Dn) {
-        const cx = Dn.cx;
-        A.table = { c: { x: cx, z: -0.2 }, y: 0.8, seats: [[-0.65, -1.02, 0], [0.75, 0.62, Math.PI], [0.05, -1.02, 0], [-0.65, 0.62, Math.PI], [0.75, -1.02, 0], [0.05, 0.62, Math.PI], [-1.55, -0.2, Math.PI / 2]]
-            .map(([dx, z, ry]) => ({ x: cx + dx, z, ry })) };
-        A.tableSide = free(cx + 1.65, 0.95, -2.2); A.tableSide2 = free(cx - 1.5, 1.35, 2.4);
+        const cx = Tb ? Tb.x : Dn.cx, tz = Tb ? Tb.z : -0.2;
+        A.table = { c: { x: cx, z: tz }, y: 0.8, seats: [[-0.65, -0.82, 0], [0.75, 0.82, Math.PI], [0.05, -0.82, 0], [-0.65, 0.82, Math.PI], [0.75, -0.82, 0], [0.05, 0.82, Math.PI], [-1.55, 0, Math.PI / 2]]
+            .map(([dx, dz, ry]) => ({ x: cx + dx, z: tz + dz, ry })) };
+        A.tableSide = free(cx + 1.65, tz + 1.15, -2.2); A.tableSide2 = free(cx - 1.5, tz + 1.55, 2.4);
     } else {
-        const cx = K.cx;
-        const seats = [[-1.3, 1.75, Math.PI], [-2.15, 0.9, Math.PI / 2], [-1.3, 0.05, 0]];
-        if (!cast.includes("baby")) seats.push([-0.45, 0.9, -Math.PI / 2]);
-        A.table = { c: { x: cx - 1.3, z: 0.9 }, y: 0.78, seats: seats.map(([dx, z, ry]) => ({ x: cx + dx, z, ry })) };
-        A.tableSide = free(cx - 0.1, 2.0, -2.6); A.tableSide2 = free(cx - 2.4, 2.05, 2.6);
+        const k = KT ? KT.s || 1 : 1, tx = KT ? KT.x : K.cx - 1.3, tz = KT ? KT.z : 0.9, off = 0.85 * k + 0.05;
+        const seats = [[-off, 0, Math.PI / 2], [0, -off, 0], [off, 0, -Math.PI / 2], [0, off, Math.PI]];
+        A.table = { c: { x: tx, z: tz }, y: 0.78 * k, seats: seats.map(([dx, dz, ry]) => ({ x: tx + dx, z: tz + dz, ry })) };
+        A.tableSide = free(tx + 1.2, tz - 0.6, -2.6); A.tableSide2 = free(tx - 1.1, tz - 0.8, 2.6);
     }
+    // (only the seats that have a chair — the placement pass leaves a chair out where it would stand in the lane)
+    if (V.chairs && V.chairs.length) { const ok = A.table.seats.filter(q => V.chairs.some(c => Math.hypot(c.x - q.x, c.z - q.z) < 0.12)); if (ok.length) A.table.seats = ok; }
     A.tableSeat0 = A.table.seats[0];
     // a window for the menorah: the dining room's (on its own little stand) or over the kitchen counter
     A.window = Dn ? { x: Dn.cx, y: 0, z: BZ + 0.3 } : { x: K.cx - 1.5, y: 0.92, z: BZ + 0.32 };
-    A.stove = free(K.cx + 1.4, BZ + 1.15, Math.PI); A.sink = free(K.cx + 0.45, BZ + 1.12, Math.PI); A.counter = free(K.cx - 0.7, BZ + 1.12, Math.PI);
-    A.fridge = free(K.cx + 2.5, BZ + 1.35, Math.PI);
-    A.sinkUnder = { x: K.cx + 0.45, z: BZ + 1.0, ry: Math.PI, y: -0.3 };
-    A.counterTop = { x: K.cx - 1.0, y: 0.92, z: BZ + 0.35 };
+    const St = at("Stove", K), Ct = at("Counter", K), Fr = at("Fridge", K);
+    const sx = St ? St.x : K.cx + 1.4, cnx = Ct ? Ct.x : K.cx - 0.35, frx = Fr ? Fr.x : K.cx + 2.5;
+    A.stove = free(sx, BZ + 1.15, Math.PI); A.sink = free(cnx + 0.8, BZ + 1.12, Math.PI); A.counter = free(cnx - 0.35, BZ + 1.12, Math.PI);
+    A.fridge = free(frx, BZ + 1.35, Math.PI);
+    A.sinkUnder = { x: cnx + 0.8, z: BZ + 1.0, ry: Math.PI, y: -0.3 };
+    A.counterTop = { x: cnx - 0.65, y: 0.92, z: BZ + 0.35 };
     A.kitchenFloor = { x0: K.x0 + 0.3, x1: K.x1 - 0.3, z0: -1.55, z1: 2.3, x: K.cx, z: 0.4 };
-    A.couch = { x: L.cx - 0.8, z: BZ + 0.85, ry: 0 };
-    A.couchSeat = i => ({ x: L.cx - 0.8 + [-0.6, 0.6, 0][i % 3], z: BZ + 0.85, ry: 0 });
-    A.couchLie = { x: L.cx - 0.8, z: BZ + 0.82, ry: 0, y: 0.55 };
-    A.armchair = { x: L.cx + 1.0, z: BZ + 0.85, ry: -0.5 };
-    A.livingFloor = free(L.cx + 0.25, 1.15, 0);
+    const Co = at("Couch", L), Ar = at("Armchair", L);
+    const cox = Co ? Co.x : L.cx - 0.8, coz = Co ? Co.z : BZ + 0.75;
+    A.couch = { x: cox, z: coz + 0.1, ry: 0 };
+    A.couchSeat = i => ({ x: cox + [-0.6, 0.6, 0][i % 3], z: coz + 0.1, ry: 0 });
+    A.couchLie = { x: cox, z: coz + 0.07, ry: 0, y: 0.55 };
+    A.armchair = Ar ? { x: Ar.x, z: Ar.z, ry: Ar.ry } : free(L.cx + 1.0, BZ + 1.6, -0.5);
+    A.livingFloor = free(L.cx + 0.25, 1.6, 0);
     const runs = [free(L.cx - 0.2, 1.6), free(L.cx + 0.8, 0.5), free(L.cx - 1.8, 1.85)];
     A.livingRun = i => runs[i % runs.length];
     A.livingCorner = free(L.cx - 2.0, 2.2);
     A.door2 = free(L.cx + 0.6, 1.7);
-    A.rugSpot = free(L.cx - 1.9, 1.3);
+    A.rugSpot = free(cox - 1.1, coz + 1.6);
     A.around = (p, i) => { const a = [-2.3, -0.75, 0.75, 2.3, -1.5, 1.5][i % 6]; const q = free(p.x + Math.sin(a) * 1.05, p.z + Math.cos(a) * 1.05); q.ry = Math.atan2(p.x - q.x, p.z - q.z); return q; };
     if (Kd) {
-        A.desk = { x: Kd.cx + 1.68, z: 0.6, ry: Math.PI / 2 }; A.deskTop = 0.74; A.deskSide = free(Kd.cx + 1.35, 1.55, 2.2);
-        A.kidsFloor = free(Kd.cx - 0.25, 0.4);
-        const bunks = [{ x: Kd.cx - 1.65, z: BZ + 0.6, ry: 0, y: 0.42 }, { x: Kd.cx - 1.65, z: BZ + 0.6, ry: 0, y: 1.36 }, { x: Kd.cx - 0.9, z: -0.4, ry: 0, y: 0.1 }];
+        const Dk = at("Desk", Kd), Bk = at("BunkBed", Kd);
+        if (Dk) { const f = { x: Dk.x + Math.sin(Dk.ry) * 0.6, z: Dk.z + Math.cos(Dk.ry) * 0.6 }; A.desk = { x: f.x, z: f.z, ry: Dk.ry + Math.PI }; A.deskSide = free(f.x - 0.7, f.z + 0.4, 2.2); }
+        else { A.desk = { x: Kd.cx + 1.68, z: 0.6, ry: Math.PI / 2 }; A.deskSide = free(Kd.cx + 1.35, 1.55, 2.2); }
+        A.deskTop = 0.74;
+        A.kidsFloor = free(Kd.cx - 0.25, 1.6);
+        const bx = Bk ? Bk.x : Kd.cx - 1.65, bzz = Bk ? Bk.z : BZ + 0.6;
+        const bunks = [{ x: bx, z: bzz, ry: 0, y: 0.42 }, { x: bx, z: bzz, ry: 0, y: 1.36 }, { x: bx + 0.75, z: bzz + 1.6, ry: 0, y: 0.1 }];
         A.bunkLie = i => bunks[i % bunks.length];
-        A.bunkSide = { x: Kd.cx - 0.3, z: -1.55, ry: -Math.PI / 2 - 0.35 };
+        A.bunkSide = { x: bx + 1.35, z: bzz + 1.05, ry: -Math.PI / 2 - 0.35 };
     } else {
         A.desk = A.table.seats[0]; A.deskTop = A.table.y; A.deskSide = A.tableSide;
-        A.kidsFloor = free(L.cx - 0.6, 1.5);
-        A.bunkLie = i => (i % 2 ? { x: L.cx + 0.6, z: 1.6, ry: 0, y: 0.1 } : A.couchLie);
+        A.kidsFloor = free(L.cx - 0.6, 1.6);
+        A.bunkLie = i => (i % 2 ? { x: L.cx + 0.6, z: 1.7, ry: 0, y: 0.1 } : A.couchLie);
         A.bunkSide = A.armchair;
     }
     return A;
@@ -172,6 +199,23 @@ const HELD = {
     scissors(k) { k.box(0.02, 0.12, 0.01, "#B0BEC5", 0.01, 0, 0.08, { m: "shiny", rz: 0.2 }); k.box(0.02, 0.12, 0.01, "#B0BEC5", -0.01, 0, 0.08, { m: "shiny", rz: -0.2 }); k.torus(0.025, 0.006, "#E53935", 0, -0.08, 0.08); },
     plate(k) { k.cyl(0.14, 0.11, 0.02, "#FFFFFF", 0, 0, 0.16); k.ball(0.06, "#C68642", 0, 0.03, 0.16, { sy: 0.6 }); },
     toothbrush(k) { k.box(0.02, 0.2, 0.02, "#29B6F6", 0, 0, 0.08); k.box(0.024, 0.04, 0.03, "#FFFFFF", 0, 0.1, 0.095); },
+    // (who.js TRADE_BUSY: what a grown-up holds at home on an ordinary weekday, by their trade)
+    wrench(k) { k.box(0.03, 0.26, 0.02, "#90A4AE", 0, 0, 0.08, { m: "shiny" }); k.torus(0.035, 0.012, "#90A4AE", 0, 0.14, 0.08, { m: "shiny" }); },
+    cable(k) { k.torus(0.09, 0.025, "#F9A825", 0, 0, 0.1); k.torus(0.07, 0.02, "#E53935", 0, 0.02, 0.12); },
+    tape(k) { k.box(0.08, 0.08, 0.04, "#FDD835", 0, 0, 0.08); k.box(0.012, 0.01, 0.2, "#FFF59D", 0.03, -0.03, 0.18); },
+    whisk(k) { k.cyl(0.012, 0.012, 0.14, "#8D6E63", 0, -0.04, 0.08); for (let i = 0; i < 4; i++) k.torus(0.035, 0.004, "#CFD8DC", 0, 0.06, 0.08, { ry: i * 0.8, rx: Math.PI / 2, m: "shiny" }); },
+    tray(k) { k.box(0.4, 0.02, 0.28, "#B0BEC5", 0, 0.06, 0.12, { m: "shiny" }); for (let i = 0; i < 4; i++) k.ball(0.04, "#D7A35B", -0.12 + i * 0.08, 0.09, 0.12, { sy: 0.6 }, 6); },
+    sheet(k) { k.box(0.22, 0.3, 0.01, "#FAFAFA", 0, 0.04, 0.12, { rx: -0.4 }); for (let i = 0; i < 4; i++) k.box(0.18, 0.006, 0.012, "#212121", 0, 0.12 - i * 0.05, 0.12 - (0.12 - i * 0.05) * 0.4, { rx: -0.4 }); },
+    clipboard(k) { k.box(0.22, 0.3, 0.015, "#8D6E63", 0, 0.04, 0.12, { rx: -0.5 }); k.box(0.19, 0.24, 0.016, "#FFFFFF", 0, 0.03, 0.125, { rx: -0.5 }); k.box(0.012, 0.012, 0.14, "#E53935", 0.08, 0.02, 0.16); },
+    keys(k) { k.torus(0.03, 0.006, "#D4AF37", 0, 0, 0.08, { m: "shiny" }); k.box(0.012, 0.06, 0.004, "#B0BEC5", 0.02, -0.05, 0.08, { m: "shiny" }); k.box(0.05, 0.03, 0.015, "#212121", -0.03, -0.04, 0.08); },
+    brochure(k) { k.box(0.18, 0.24, 0.01, "#4FC3F7", 0, 0.04, 0.12, { rx: -0.6 }); k.box(0.16, 0.08, 0.012, "#FFEB3B", 0, 0.08, 0.13, { rx: -0.6 }); },
+    calculator(k) { k.box(0.1, 0.16, 0.02, "#424242", 0, 0.02, 0.1, { rx: -0.6 }); k.box(0.08, 0.04, 0.022, "#C5E1A5", 0, 0.07, 0.105, { rx: -0.6, m: "glow" }); },
+    mug(k) { k.cyl(0.05, 0.045, 0.11, "#FFFFFF", 0, 0, 0.1); k.torus(0.03, 0.01, "#FFFFFF", 0.055, 0, 0.1); k.cyl(0.045, 0.045, 0.01, "#5D4037", 0, 0.055, 0.1); },
+    phone(k) { k.box(0.07, 0.14, 0.01, "#212121", 0, 0.1, 0.06, { rx: -0.3 }); k.box(0.06, 0.12, 0.012, "#4FC3F7", 0, 0.1, 0.065, { rx: -0.3, m: "glow" }); },
+    laptop(k) { k.box(0.34, 0.02, 0.24, "#90A4AE", 0, 0.0, 0.16); k.box(0.34, 0.22, 0.015, "#455A64", 0, 0.11, 0.05, { rx: -0.25 }); k.box(0.3, 0.18, 0.016, "#4FC3F7", 0, 0.11, 0.058, { rx: -0.25, m: "glow" }); },
+    priceGun(k) { k.box(0.06, 0.12, 0.04, "#FB8C00", 0, -0.02, 0.08); k.box(0.12, 0.06, 0.05, "#FB8C00", 0.04, 0.06, 0.08); k.box(0.04, 0.03, 0.04, "#FFFFFF", 0.1, 0.06, 0.08); },
+    tapeM(k) { k.box(0.6, 0.012, 0.025, "#FDD835", 0, 0.02, 0.1, { rz: 0.3 }); },
+    flower(k) { k.cyl(0.005, 0.005, 0.3, "#558B2F", 0, 0.08, 0.08, {}, 4); k.ball(0.05, "#E91E63", 0, 0.24, 0.08, {}, 8); k.ball(0.03, "#FFEB3B", 0, 0.25, 0.12, {}, 5); },
 };
 function own(rt, g) { g.traverse(o => { if (o.isMesh && o.geometry) rt.own(o.geometry); }); return g; }
 /** All of a scene's table / floor props as one merged object (1–3 draw calls). */

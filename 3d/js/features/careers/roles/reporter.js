@@ -79,6 +79,7 @@ export default {
             { t: "📝 \"How long has it been orange?\"", q: "well", say: "\"Since TUESDAY.\" She has photos. She has a timeline. She has a lot of feelings about orange.", story: "Door on our block turns orange; neighbours 'just asking questions'", fact: ["block", "trusted"] },
             { t: "📷 Photograph the door", q: "okay", say: "Click. It's very orange. That's the whole story, really.", story: "Orange door spotted. More at eleven" },
             { t: "🙄 \"It's just a door\"", q: "bad", say: "\"JUST A DOOR?\" She cancels her subscription. She doesn't have a subscription." },
+            { t: "💵 Mr. Weiss pays you to drop it", q: "okay", bent: true, say: "Mr. Weiss leans over the fence with an envelope. The orange door never happened. Your notebook agrees." },
           ] },
         { id: "photo", emoji: "📷", name: "The photo", min: 1, at: "corner", who: "Mr. {name}",
           stage: { cast: "man", idle: ["point", "look", "shrug"], prop: "box", lulu: { well: "show", okay: "look", bad: "facepalm" } },
@@ -98,4 +99,6 @@ export default {
           ] },
     ],
     radio: ["📱 Yenta: \"Got anything? You've got nothing. Next door.\"", "📱 Yenta: \"Quotes! I want QUOTES.\"", "📱 Yenta: \"Is that a scoop or a sandwich? Find out.\""],
+    // 💼 the crooked way (bent.js; numbers in data.js › BENT) — who finds out, and what they say
+    bent: { who: "🗞️ Yenta Kvetchman", icon: "💵", caught: "You took money to kill a story? In MY paper? We'll take that back. And the story runs. About YOU." },
 };

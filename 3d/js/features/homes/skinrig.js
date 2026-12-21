@@ -198,8 +198,58 @@ export function bakeSkin(template, colors = null) {
         return out;
 }
 
+/** 🔭 the far figure's numbers: from `at` m (± each person's own `stag`, so they don't all switch on one line), on a
+ *  `cell`-m grid, normals bucketed by `nq` (0 = any way). Off: ?crowdmid=0. */
+export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, force: null,
+    on() { if (this.force != null) return this.force; try { return new URLSearchParams(location.search).get("crowdmid") !== "0"; } catch (e) { return true; } } };
+
+/** 🔭 THE FAR FIGURE (ci/insides, the coordinator: "a cheaper far rig for the crowd … WITHOUT removing anyone"): the same
+ *  baked figure with its vertices snapped to a `cell`-metre grid — the corners that land in one cell become one, the
+ *  triangles that collapse go. Vertices only merge when they're the same limb, the same colour slot, the same bend
+ *  band, the same baked colour and face roughly the same way, so the far one keeps its outline, its colours, its hard
+ *  edges and every pose the shader gives it (sp / pv carry over). From ~15 m a 4 cm cell is under a couple of pixels.
+ *  → a new BufferGeometry (position, normal, color, sp, pv, index). */
+export function thinSkin(geo, cell = 0.04, nq = 1.4) {
+    const A = geo.attributes, P = A.position.array, N = A.normal.array, Cc = A.color.array, S = A.sp.array, V = A.pv.array, n = A.position.count;
+    const key = new Map(), of = new Int32Array(n);
+    const acc = [];         // per cluster: [count, px, py, pz, nx, ny, nz, r, g, b, i0 (first vertex: sp / pv)]
+    for (let i = 0; i < n; i++) {
+        const k = [Math.floor(P[i * 3] / cell), Math.floor(P[i * 3 + 1] / cell), Math.floor(P[i * 3 + 2] / cell),
+            S[i * 3] | 0, Math.round(S[i * 3 + 1] * 10), Math.round(S[i * 3 + 2] * 4),
+            Math.round(Cc[i * 3] * 12), Math.round(Cc[i * 3 + 1] * 12), Math.round(Cc[i * 3 + 2] * 12),
+            Math.round(N[i * 3] * nq), Math.round(N[i * 3 + 1] * nq), Math.round(N[i * 3 + 2] * nq)].join(",");
+        let c = key.get(k);
+        if (c === undefined) { c = acc.length; key.set(k, c); acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, i]); }
+        const a = acc[c]; of[i] = c; a[0]++;
+        for (let j = 0; j < 3; j++) { a[1 + j] += P[i * 3 + j]; a[4 + j] += N[i * 3 + j]; a[7 + j] += Cc[i * 3 + j]; }
+    }
+    const m = acc.length, POS = new Float32Array(m * 3), NOR = new Float32Array(m * 3), COL = new Float32Array(m * 3), SP = new Float32Array(m * 3), PV = new Float32Array(m * 4);
+    acc.forEach((a, c) => {
+        const i0 = a[10], l = Math.hypot(a[4], a[5], a[6]) || 1;
+        for (let j = 0; j < 3; j++) { POS[c * 3 + j] = a[1 + j] / a[0]; NOR[c * 3 + j] = a[4 + j] / l; COL[c * 3 + j] = a[7 + j] / a[0]; SP[c * 3 + j] = S[i0 * 3 + j]; }
+        for (let j = 0; j < 4; j++) PV[c * 4 + j] = V[i0 * 4 + j];
+    });
+    const I = geo.index.array, out = [], seen = new Set();
+    for (let t = 0; t < I.length; t += 3) {
+        const a = of[I[t]], b = of[I[t + 1]], c = of[I[t + 2]];
+        if (a === b || b === c || a === c) continue;
+        const lo = Math.min(a, b, c), hi = Math.max(a, b, c), k = lo * m * m + (a + b + c - lo - hi) * m + hi;
+        if (seen.has(k)) continue;
+        seen.add(k); out.push(a, b, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(POS, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(COL, 3));
+    g.setAttribute("sp", new THREE.BufferAttribute(SP, 3));
+    g.setAttribute("pv", new THREE.BufferAttribute(PV, 4));
+    g.setIndex(new THREE.BufferAttribute(m > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1));
+    g.computeBoundingSphere();
+    return g;
+}
+
 export class SkinRig {
-    constructor(template, max, { name = "skin" } = {}) {
+    constructor(template, max, { name = "skin", far = false } = {}) {
         const B = bakeSkin(template);
         this.max = max;
         this.skinned = true;
@@ -223,27 +273,47 @@ export class SkinRig {
         this.n = 0;
         this.owners = new Array(max).fill(null);
         this.dirtyColor = false;
-    }
-    begin() { this.n = 0; }
-    add(owner, colors) {
-        if (this.n >= this.max) return -1;
-        const i = this.n++;
-        if (this.owners[i] !== owner) {
-            this.owners[i] = owner;
-            if (colors) { const a = this.geo.attributes; a.iTop.setXYZ(i, colors.top.r, colors.top.g, colors.top.b); a.iBot.setXYZ(i, colors.bot.r, colors.bot.g, colors.bot.b); a.iHair.setXYZ(i, colors.hair.r, colors.hair.g, colors.hair.b); }
-            this.dirtyColor = true;
+        // 🔭 the far figure (thinSkin): its own pool of the same size, one more draw call only while someone's in it.
+        // add(owner, colors, true) → an index ≥ max (posePerson / still take it as is). ?crowdmid=0 turns it off.
+        this.mid = null;
+        if (far && FAR.on()) {
+            const mg = thinSkin(geo, FAR.cell, FAR.nq);
+            for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
+                const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); mg.setAttribute(nm, a);
+            }
+            const mi = new THREE.InstancedMesh(mg, skinMaterial(), max);
+            mi.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            mi.frustumCulled = false; mi.castShadow = false; mi.receiveShadow = true; mi.count = 0; mi.visible = false;
+            mi.name = name + ":skinFar";
+            this.group.add(mi);
+            this.mid = { im: mi, geo: mg, n: 0, owners: new Array(max).fill(null), dirty: false, tris: mg.index.count / 3 };
         }
-        return i;
+    }
+    get midTris() { return this.mid ? this.mid.tris : this.tris; }
+    get nMid() { return this.mid ? this.mid.n : 0; }
+    begin() { this.n = 0; if (this.mid) this.mid.n = 0; }
+    add(owner, colors, far = false) {
+        const M = far && this.mid;
+        if (M ? M.n >= this.max : this.n >= this.max) return -1;
+        const i = M ? M.n++ : this.n++, own = M ? M.owners : this.owners;
+        if (own[i] !== owner) {
+            own[i] = owner;
+            if (colors) { const a = (M ? M.geo : this.geo).attributes; a.iTop.setXYZ(i, colors.top.r, colors.top.g, colors.top.b); a.iBot.setXYZ(i, colors.bot.r, colors.bot.g, colors.bot.b); a.iHair.setXYZ(i, colors.hair.r, colors.hair.g, colors.hair.b); }
+            if (M) M.dirty = true; else this.dirtyColor = true;
+        }
+        return M ? this.max + i : i;
     }
     /** One person: `root` (world) + the angles (radians; crowd.js's poseRig) → the right arm's frame (shoulder, turned, with
      *  the forearm's bend) for a prop held in the hand. a = { armL, armLz, armR, armRz, legL, legR, bodyX, bodyDy (the arms
      *  ride it too), kneeL, kneeR, elbowL, elbowR }. */
     posePerson(i, root, a) {
-        const g = this.geo.attributes;
+        const far = i >= this.max && this.mid;
+        if (far) i -= this.max;
+        const g = (far ? this.mid.geo : this.geo).attributes;
         g.iA.setXYZW(i, a.armL || 0, a.armLz || 0, a.armR || 0, a.armRz || 0);
         g.iB.setXYZW(i, a.legL || 0, a.legR || 0, a.bodyX || 0, a.bodyDy || 0);
         g.iC.setXYZW(i, a.kneeL || 0, a.kneeR || 0, a.elbowL || 0, a.elbowR || 0);
-        this.im.setMatrixAt(i, root);
+        (far ? this.mid.im : this.im).setMatrixAt(i, root);
         // the right arm's frame: root · T(shoulder + dy) · R(armR, armRz) · [about the elbow] Rx(−elbowR)
         const J = this.joint.Arm_R.y;
         _m.compose(_v.set(this.pivR.x, this.pivR.y + (a.bodyDy || 0), this.pivR.z), _q.setFromEuler(_e.set(a.armR || 0, 0, a.armRz || 0, "XYZ")), _one);
@@ -256,8 +326,15 @@ export class SkinRig {
         im.count = this.n; im.visible = this.n > 0;
         if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = true; }
         if (this.dirtyColor) { g.iTop.needsUpdate = g.iBot.needsUpdate = g.iHair.needsUpdate = true; this.dirtyColor = false; }
+        const M = this.mid;
+        if (M) {
+            const mg = M.geo.attributes;
+            M.im.count = M.n; M.im.visible = M.n > 0;
+            if (M.n) { M.im.instanceMatrix.needsUpdate = true; mg.iA.needsUpdate = mg.iB.needsUpdate = mg.iC.needsUpdate = true; }
+            if (M.dirty) { mg.iTop.needsUpdate = mg.iBot.needsUpdate = mg.iHair.needsUpdate = true; M.dirty = false; }
+        }
     }
-    dispose() { this.geo.dispose(); this.im.dispose(); if (this.group.parent) this.group.parent.remove(this.group); }
+    dispose() { this.geo.dispose(); this.im.dispose(); if (this.mid) { this.mid.geo.dispose(); this.mid.im.dispose(); } if (this.group.parent) this.group.parent.remove(this.group); }
 }
 
 // ── does it work HERE? (the coordinator: "detect, don't assume — never a black or missing crowd") ──

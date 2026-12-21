@@ -586,7 +586,7 @@ bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, 
 bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });
-bindDepot({ mine, carBoxes, carCap, loadCar });
+bindDepot({ mine, carBoxes, carCap, loadCar, S, today });      // (S + today: ci/freedom's resale certificate — depot.js)
 ctx.playershops = {
     mine, owns, others, fronts, leasable, licencesLeft, capBlock, capOf, ceilingOn, band, carCap, carBoxes, taxed, permitted,
     /** ci/storefronts: is this storefront ours? → null | { state: "lease" | "player", name, kind, owner } */

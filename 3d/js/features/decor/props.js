@@ -497,6 +497,44 @@ const IN = {
             });
             picture(k, tex, 0.6, 0.84, 0.8, 1.62, "#FF4F9A", 0.03, "glow");
         },
+        // 🔦 features/secrets' trophies (the end of a trail)
+        secrets_redpen(k) {
+            const tex = paintTex("art:secrets_redpen", 320, 220, (g, W, H) => {
+                g.fillStyle = "#F3E9D2"; g.fillRect(0, 0, W, H);
+                g.strokeStyle = "#B0A48A"; g.lineWidth = 2; for (let y = 40; y < H - 20; y += 22) { g.beginPath(); g.moveTo(20, y); g.lineTo(W - 20, y); g.stroke(); }
+                g.save(); g.translate(W / 2, H / 2); g.rotate(-0.35); g.fillStyle = "#C62828"; g.fillRect(-110, -10, 200, 20); g.fillStyle = "#212121"; g.fillRect(90, -10, 30, 20);
+                g.beginPath(); g.moveTo(-110, -10); g.lineTo(-138, 0); g.lineTo(-110, 10); g.fill(); g.restore();
+                text(g, "PAID IN FULL", W / 2, 200, 22, "#C62828", 900);
+            });
+            picture(k, tex, 0.64, 0.44, 0.8, 1.66, "#3E2723", 0.06);
+        },
+        secrets_twenty(k) {
+            const tex = paintTex("art:secrets_twenty", 320, 160, (g, W, H) => {
+                g.fillStyle = "#A5D6A7"; g.fillRect(0, 0, W, H); g.strokeStyle = "#2E7D32"; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, H - 20);
+                text(g, "20", 46, 54, 34, "#1B5E20", 900); text(g, "20", W - 46, H - 30, 34, "#1B5E20", 900);
+                g.fillStyle = "#81C784"; g.beginPath(); g.ellipse(W / 2, H / 2, 46, 56, 0, 0, Math.PI * 2); g.fill();
+                text(g, "DUBBEL-O", W / 2, H / 2 + 8, 20, "#1B5E20", 900);
+                g.fillStyle = "rgba(100,181,246,.35)"; g.beginPath(); g.ellipse(W - 80, 50, 30, 18, 0.4, 0, Math.PI * 2); g.fill();
+            });
+            picture(k, tex, 0.64, 0.34, 0.8, 1.66, "#E8B923", 0.06);
+        },
+        secrets_badge(k) {
+            const tex = paintTex("art:secrets_badge", 220, 300, (g, W, H) => {
+                g.fillStyle = "#FFF3E0"; g.fillRect(0, 0, W, H);
+                g.fillStyle = "#FB8C00"; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 70); g.lineTo(W * 0.55, 95); g.lineTo(0, 60); g.fill();
+                text(g, "KUMQUAT", W / 2, 38, 30, "#FFFFFF", 900);
+                g.fillStyle = "#BDBDBD"; g.fillRect(60, 110, 100, 100);
+                text(g, "LAB", W / 2, 250, 54, "#E65100", 900);
+                g.strokeStyle = "#8D6E63"; g.lineWidth = 3; g.beginPath(); g.moveTo(W, 140); g.lineTo(150, 300); g.stroke();
+            });
+            picture(k, tex, 0.36, 0.5, 0.8, 1.62, "#3E2723", 0.05);
+        },
+        secrets_blanket(k) {
+            k.box(0.66, 0.5, 0.03, "#8D6E63", 0.8, 1.64, -2.74);
+            k.box(0.58, 0.42, 0.035, "#F9A825", 0.8, 1.64, -2.72);
+            for (let i = 0; i < 5; i++) k.box(0.58, 0.025, 0.04, "#FFD54F", 0.8, 1.48 + i * 0.08, -2.70);
+            k.box(0.6, 0.06, 0.04, "#6A1B9A", 0.8, 1.42, -2.70);
+        },
         arcade_score(k) {
             const tex = paintTex("art:arcade_score", 320, 220, (g, W, H) => {
                 g.fillStyle = "#0B0620"; g.fillRect(0, 0, W, H);

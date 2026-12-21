@@ -71,7 +71,15 @@ const keysSpot = {
     label() { return `🔑 PARK IT FOR UNCLE REFAEL — ${RV.pay[0]}–${RV.pay[2]} 💰 (${left()} LEFT TODAY)`; },
     act() { if (!busy()) takeKeys(); },
 };
-on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(keysSpot); });
+// (ci/freedom: the day's trade-ins done → the kerb isn't silent: Uncle Refael says why)
+export const DONE_LINE = "*Uncle Refael, from the showroom door* No more trade-ins today, motek — the lot's FULL. Tomorrow, first thing!";
+const doneSpot = {
+    r: 3.2, short: "REFAEL",
+    pos() { if (!(live() && left() <= 0 && !R.car && !R.job)) return null; const k = kerb(); return k && nearFoot(k, 4) ? { x: k.x, z: k.z } : null; },
+    label: () => "🔑 UNCLE REFAEL'S KERB",
+    act() { try { const k = kerb(); if (k && ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, DONE_LINE, 3.4); } catch (e) { /* */ } },
+};
+on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(keysSpot); ctx.foot.addSpot(doneSpot); } });
 /** She takes the keys: into his trade-in (her own car stays put), a light over the VALET bay. */
 export function takeKeys() {
     const c = R.car, b = bay();

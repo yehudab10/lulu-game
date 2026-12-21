@@ -187,7 +187,7 @@ export const LOOPS = [
 export const CARD_LINES = {
     apply: "💳 Apply for a card",
     payBill: n => `💳 Pay my statement · ${n}`,
-    yes: (c, limit) => `Approved! The ${c.name}${limit ? `, a ${limit.toLocaleString("en-US")} limit` : ""}. Spend it like it's yours. It isn't. It's ours.`,
+    yes: (c, limit) => `Approved! ${/^The /.test(c.name) ? "" : "The "}${c.name}${limit ? `, a ${limit.toLocaleString("en-US")} limit` : ""}. Spend it like it's yours. It isn't. It's ours.`,
     no: {
         account: "First an account, sweetheart. At a bank — any bank. Then come back.",
         score: (c, s) => `I'd love to, I really would. The ${c.name} wants a score of ${c.min}; yours is ${s}. Pay things on time a while and come back.`,
@@ -308,4 +308,35 @@ export const LOAN_COURT = {
         { label: "\"Can I pay in rugelach?\"", judge: "The court has rugelach. The court needs coins." },
     ],
     ruling: "The plan: a tenth of what she earns goes to the bank until she's caught up. Not a coin she doesn't have. Next case.",
+};
+
+/** 🗂️ ci/freedom (golden rule 14) — HER FILE (file.js). The Onyx's "sixty played days" and a loan's "your score is X" were
+ *  rules she couldn't argue with. Now the banker READS her file, family can cosign, and a doctored file can be had — no
+ *  rate, limit or loan amount changes (those are the owner's): a cosign only lets the bank say yes at its own worst tier. */
+export const FILE = {
+    thick: 5000,                 // her account's balance that makes a thin file thick (with a deed: the Onyx's own "home" ask)
+    forgeFee: 40,                // Shmerel's "paperwork" (a cost, never a source)
+    audit: [3, 7],               // played days until the bank's audit reads the doctored file
+    found: 0.65,                 // the audit's odds of catching it (and again at the next audit if it doesn't)
+    charge: "BANK FRAUD (A DOCTORED FILE)",
+    lines: {
+        read: "*the banker leafs through your file* …Short. Very short. The Onyx people like a long file — sixty played days, they say.",
+        thick: "*the banker leafs through your file* …Short. But a DEED, and a balance like that? I'll call it a long file. Don't tell them.",
+        opts: { fine: "‹ Fair enough", bubbe: "👵 \"My Bubbe will cosign.\"", forge: n => `📁 A "fixed-up" file — Shmerel does paperwork · ${n} 💰` },
+        bubbeYes: "Bubbe Bruck on the line — she says yes. She also says, and I quote, \"If she's late, you call ME.\"",
+        bubbeNo: "I called your Bubbe. She says, and I quote, \"Not after LAST time.\" Sorry, sweetie.",
+        forgeIn: "*Shmerel's envelope slides across the desk* …My. Look at this file. Eleven years with us? I don't remember you. Approved.",
+        broke: "Shmerel doesn't do paperwork for free, and neither do I. Forty, sweetie.",
+        loanAsk: "Your score's under what a loan needs. With a cosigner — family — the bank says yes at its worst tier. The rate's the rate.",
+        loanOpts: { no: "‹ Never mind", bubbe: "📞 Call Bubbe to cosign" },
+        loanYes: "Bubbe's on file as your cosigner. Any loan — Sal's, Refael's, a mortgage — the bank will say yes now. At the Poor tier.",
+        row: "👵 Ask about a cosigner",
+    },
+    bubbe: {
+        from: "👵 Bubbe", emoji: "👵", color: "#8D6E63",
+        covered: "The bank CALLED me, Lulu. I covered your payment from YOUR account — I have the password, I'm your Bubbe. We'll talk about it at Shabbos.",
+        broke: "The bank called me. You're late and your account is EMPTY. I'm off the paper, mamele. We'll talk at Shabbos.",
+        onyx: "…and that black card? I told them to cut it up. Heavy metal for a girl who pays late.",
+    },
+    auditLine: { found: "🏦 The bank's audit: your file doesn't add up. The Onyx is frozen at what you owe, and the matter's gone to the police.", clean: "" },
 };

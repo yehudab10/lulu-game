@@ -89,6 +89,8 @@ export const lobbyDef = defineInterior({
                 const c = caseIn(town);
                 // into 2B: today's hearing (a scene on the courtroom set) — then back out here
                 if (c && hearingToday(c) && await sitIn(c, () => !!(ctx.civic && ctx.civic.enter && ctx.civic.enter("court")))) return;
+                // (ci/freedom, golden rule 14: the bailiff says it — and a cookie, or an ear to the door, gets her a listen; no progress)
+                if (c && !party()) return lockedDoors(rt, c);
                 const lines = c && !party() ? [`🔒 Locked for today. A note: '${c.title} — continued until TOMORROW.'${c.id === "shloime" ? " (Someone drew a bottle.)" : ""}`]
                     : town === "midwood" ? MW_DOORS
                     : town === "lakewood" && caseDone() ? ["🔒 Locked. A crayon drawing is taped to the door: a baby, a man, a lady, and a VERY large bailiff. ❤️"] : null;
@@ -147,4 +149,25 @@ function clerkDesk(rt) {
     if (sp) m.rotation.y = Math.atan2(sp.x - m.position.x, sp.z - m.position.z);
     rt.add(m);
     rt.data.clerkMonitor = m;
+}
+
+/** ⚖️ ci/freedom: 2B is shut for today — the bailiff at the door says so; she may offer him a cookie (into the gallery for a
+ *  listen) or put an ear to the door. Nothing changes in the case (no progress). */
+export const GALLERY = {
+    who: "The Bailiff",
+    no: c => `Courtroom 2B is shut for today, miss. '${c.title} — continued until TOMORROW.' Nobody goes in.`,
+    opts: { ok: "‹ Okay", cookie: "🍪 Offer him a cookie", ear: "👂 Put an ear to the door" },
+    cookie: "*he takes the cookie. Looks both ways.* …The gallery. Back row. You didn't come in through me.",
+    gallery: ["*from the gallery* …the clerk is reading tomorrow's list to an empty room. Very dramatically.", "*from the gallery* …the judge's chair is empty. Someone left a cup of tea and a crossword. 7 across: 'BAILIFF'."],
+    ear: ["*through the door* …\"…and THAT is why the goat stays, your honour.\" …What goat?!", "*through the door* …a mop. Someone is mopping. With feeling.", "*through the door* …\"Continued until tomorrow\" — the clerk practising, in four different voices."],
+    caught: "*the bailiff clears his throat* Miss. That's a DOOR, not a seashell.",
+};
+export async function lockedDoors(rt, c) {
+    const G = GALLERY, o = Object.assign({ person: rt.byId.bailiff }, BAILIFF_S);
+    const i = await rt.choose(G.who, G.no(c), [G.opts.ok, G.opts.cookie, G.opts.ear], o);
+    if (rt.disposed || !(i === 1 || i === 2)) return;
+    if (i === 1) { await rt.say(G.who, G.cookie, o); if (!rt.disposed) rt.bubble(pick(G.gallery), rt.lulu.obj, 3.2); emit("places:gallery", { case: c.id }); return; }
+    rt.bubble(pick(G.ear), rt.lulu.obj, 3);
+    rt.timers.push({ once: true, t: 3.2, gate: false, fn: () => { if (!rt.disposed) rt.say(G.who, G.caught, o); } });
+    emit("places:gallery", { case: c.id, ear: true });
 }

@@ -234,10 +234,23 @@ module.exports = {
     await t.tap(1);
     t.check("○ goes back to the cell menu", await t.L(`!!document.querySelector("#lawEsc")`));
 
-    // ── jailbreak: pick the lock ──
+    // ── 🗝️ ci/freedom (golden rule 14): a FAILED pick isn't the end — caught, ATTEMPTED ESCAPE, and she may try again (harder) ──
+    await t.game(`document.querySelector("#lawEsc").click()`);
+    await t.frames(4);
+    const pins0 = await t.game(`${D}.jail().lock && ${D}.jail().lock.pins`);
+    for (let i = 0; i < 8 && await t.game(`${D}.jail() && ${D}.jail().phase === "pick" && !${D}.jail().lock.result`); i++) {
+      await t.game(`(() => { const lk = ${D}.jail().lock; lk.pos = lk.zoneC > 0.5 ? 0.02 : 0.98; lk.dir = 0; lk.armT = 0; })()`);
+      await t.tap(0);
+    }
+    await t.until(`((JSON.parse(localStorage.getItem("luluSaveV2") || "{}").lockup || {}).escFails | 0) === 1 && !!document.querySelector("#lawEsc") && !document.getElementById("screen").classList.contains("hidden")`, "back in the cell after the failed pick", 20000);
+    await t.frames(4);
+    const esc1 = await t.L(`document.querySelector("#lawEsc").textContent`);
+    t.check(`a failed pick: caught, ATTEMPTED ESCAPE on the sheet — and the button offers another try (${esc1.replace(/\s+/g, " ")})`, /Try again/.test(esc1) && (await save2d()).lockup.charges.includes("ATTEMPTED ESCAPE") && (await save2d()).lockup.escTries === 1);
+    await t.shot("escape-try-again");
+    // ── jailbreak: pick the lock (her second try: more pins than the first) ──
     await t.game(`(${D}.FORCE.escapeKind = "keys", document.querySelector("#lawEsc").click())`);
     await t.frames(4);
-    t.check("escape starts the lockpick", await t.game(`${D}.jail().phase === "pick"`));
+    t.check(`escape starts the lockpick — harder the second time (${pins0} → ${await t.game(`${D}.jail().lock.pins`)} pins)`, await t.game(`${D}.jail().phase === "pick"`) && await t.game(`${D}.jail().lock.pins`) > pins0);
     t.check("the escape attempt is burned at once (no refresh exploit)", (await save2d()).lockup.escUsed === true);
     await t.frames(8);
     await t.shot("lockpick");

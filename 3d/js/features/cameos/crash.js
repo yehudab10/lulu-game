@@ -476,7 +476,7 @@ async function reprieveScene(s, kind) {
         }
         sfx.sting();
         caption(`📋 ${report}`, "mint");
-        caption(atFault ? `⚖️ AT FAULT — 💰${amount} deductible` : amount ? `✅ NOT YOUR FAULT — 💰${amount} payout` : "✅ NOT YOUR FAULT — 📋 claim denied (one a day)", atFault ? "" : "gold");
+        caption(atFault ? `⚖️ AT FAULT — 💰${amount} deductible` : amount ? `✅ NOT YOUR FAULT — 💰${amount} payout` : "✅ NOT YOUR FAULT — 📋 Hillel: “Two claims in a day and the fraud desk calls ME.”", atFault ? "" : "gold");
         // settle up the moment the verdict is read
         if (atFault) { const paid = charge(amount); H.toast(`📋 −${paid} deductible`, "red"); }
         else if (amount) { ctx.G.insurancePaid = true; INS.day = dayKey(); saveSoon(); addCoins(amount, "insurance"); A.sfxCoin(4); H.toast(`📋 +${amount} payout!`, "gold"); }

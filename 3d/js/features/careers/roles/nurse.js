@@ -1,7 +1,7 @@
 // features/careers/roles/nurse.js — 🩺 THE NURSE (plan §6.4; absorbs roadmap 54's volunteer calls). PURE data, like
 // roles/cop.js: the row, the triage licence's rounds, the house-call table and every line. Picked lines only.
 
-export default {
+const NURSE = {
     id: "nurse", name: "Nurse", icon: "🩺", color: "#00897B",
     home: { spot: "hospital", room: "hospital", hot: "reception", who: "Receptionist", place: "hospital" },
     region: ["us"], adult: false, public: false,
@@ -27,6 +27,9 @@ export default {
         { id: "rn_kit", slot: "acc", shape: "career_nurse", color: "#E53935", name: "Stethoscope and the bag", icon: "🩺", line: "The red bag. Bandages, a thermometer and somebody's rugelach." },
     ],
     strikes: { seen: 1, convicted: 2 },
+    // the ambulance (fleet.js, stage 1b; roadmap 54): waiting out front of the hospital when a Paramedic clocks in
+    vehicle: { key: "foot_ambulance", vtype: "ambulance", from: 4, ahead: 7, label: "🚑 TAKE THE AMBULANCE", line: "Siren check. Wee-oo. Okay, it works.",
+        labelEarly: "🚑 BORROW THE AMBULANCE (NOT A PARAMEDIC YET)", borrow: "📻 Dispatch: \"Who took the ambulance?! …Bring it back with no dents. It's in your file.\"" },
     players: { look: false, light: ["help"], heavy: [] },
 
     L: {
@@ -66,7 +69,10 @@ export default {
         wrong: ["No, that one can wait.", "Hm. The purple thumb can wait.", "No. Think: who can't wait?"],
         pass: "You passed! Your licence is on its way.",
         fail: "Not this time. Try again tomorrow.",
+        bedside: "Nurse Pessie points down the hall. \"Bed four. Read his chart, wrap his ankle. I'm watching.\"",
     },
+    // (stage 1b: PLAYED — the licence test is bed four in the triage bay: the chart + the bandage, bedside.js)
+    examPlay: "bedside",
 
     calls: [
         { id: "faint", emoji: "😵", name: "Fainted at a vort", min: 1, at: "door", who: "Uncle Shmerel",
@@ -108,7 +114,45 @@ export default {
             { t: "🧤 Take off the rubber band", q: "well", say: "A rubber band! From the challah bag. Pink again in a minute.", fact: ["block", "trusted"] },
             { t: "🧊 Ice and wait", q: "okay", say: "It's a little less purple. Lavender." },
             { t: "💜 Say purple suits him", q: "bad", say: "\"It's not a FASHION thumb!\"" },
+            { t: "📋 Bill him for the full work-up", q: "okay", bent: true, say: "An X-ray, two blood tests and a specialist. For a rubber band. You write very fast." },
           ] },
     ],
     radio: ["📟 The pager beeps. Next house call's on your board.", "📟 \"Nurse to the board, please.\"", "📟 Pessie: \"Grab more bandages on your way.\""],
 };
+// 🛏️ BED FOUR (stage 1b, ci/careers-world: bedside.js PLAYS it): a call INSIDE the hospital (`at: "home"`) — a patient on
+// the gurney in the triage bay, his CHART hung at the foot (the one line that matters in red), his question (picked, but the
+// answer is on the drawn chart), then the BANDAGE: three wraps, each pressed on the green. Cartoon, mild, nothing graphic.
+// 💼 the crooked way (bent.js; data.js › BENT.nurse): billing for what wasn't done — found out by the billing audit
+NURSE.bent = { who: "📋 The hospital board", icon: "🧾", caught: "The billing audit. An X-ray for a THUMB? We'll take that back. All of it. And a bit more." };
+NURSE.calls.push({ id: "bedside", emoji: "🛏️", name: "Bed four", min: 1, at: "home", place: "bed four, inside the hospital", who: "{patient}", play: "bedside" });
+NURSE.bedside = {
+    patients: [
+        { id: "fishbein", name: "Mr. Fishbein", cast: "npcMan", colors: { Top: "#8D6E63", Bottom: "#455A64", Hair: "#9E9E9E" }, limb: "Leg_R",
+          why: "Fell off a ladder. Changing a light bulb.", key: "ALLERGIC: HONEY CAKE",
+          hello: "Nurse! I fell off a ladder. The bulb is fine. The bulb is VERY fine.",
+          ask: "My sister brought honey cake. Just a small piece?",
+          opts: [{ t: "🚫 Not with that allergy", q: "well", say: "\"It's on the chart? …It IS on the chart. Fine.\"" },
+                 { t: "🤷 Let me ask the doctor", q: "okay", say: "\"The doctor? He told me to walk it off. I FELL OFF A LADDER.\"" },
+                 { t: "🍰 A small piece can't hurt", q: "bad", say: "He sneezes. Twice. Nurse Pessie takes the cake away." }] },
+        { id: "teitelbaum", name: "Mrs. Teitelbaum", cast: "npcWoman", colors: { Top: "#AD1457", Bottom: "#4E342E", Hair: "#5D4037" }, limb: "Arm_R",
+          why: "Grated a knuckle. Latkes.", key: "NEXT PILL: 6:00",
+          hello: "Latkes. Forty of them. Forty-one was a knuckle.",
+          ask: "Can I have another pill? It's been forever.",
+          opts: [{ t: "⏰ At six. It's on the chart", q: "well", say: "\"Six. Fine. I'll watch the clock. It's very slow.\"" },
+                 { t: "🧃 How about some juice?", q: "okay", say: "\"Apple? …Apple's good.\"" },
+                 { t: "💊 Sure, one more", q: "bad", say: "Nurse Pessie appears from nowhere. \"SIX O'CLOCK.\"" }] },
+        { id: "gold", name: "Mr. Gold", cast: "npcMan", colors: { Top: "#1565C0", Bottom: "#37474F", Hair: "#3E2723" }, limb: "Leg_R",
+          why: "Tripped over the cat at a vort.", key: "BLOOD PRESSURE: DUE 4:00",
+          hello: "The cat was fine. The cat is always fine.",
+          ask: "Can you turn on the TV? The game's on.",
+          opts: [{ t: "🩺 Blood pressure first. It's due", q: "well", say: "\"Fine, fine.\" The cuff puffs. \"Now the TV?\"" },
+                 { t: "📺 Sure, here's the remote", q: "okay", say: "\"Thank you!\" The cuff waits. And waits." },
+                 { t: "😴 Get some sleep instead", q: "bad", say: "He's asleep before you finish. The chart says 4:00. It's 4:07." }] },
+    ],
+    // the licence test's patient (Nurse Pessie watching)
+    exam: "fishbein",
+    lines: { wrapGood: ["Nice and snug.", "Perfect.", "Like a pro."], wrapBad: ["Too loose!", "Ow. Too tight.", "That's a bow, not a bandage."],
+        well: "\"That's the best bandage I've ever had. And I've had MANY.\"", okay: "\"It'll hold. Probably.\"", bad: "\"Is it supposed to flap like that?\"" },
+};
+
+export default NURSE;

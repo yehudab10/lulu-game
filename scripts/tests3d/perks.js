@@ -285,7 +285,7 @@ module.exports = {
       c0 = await coins();
       await g(`(window.__ll = null, ctx.perks.debug.JFKX.layLow(${room}, ctx.airport.terminal).then(r => window.__ll = r), true)`);
       await talk(`window.__ll !== null`, "lay low again");
-      t.check("…once a real day (no second charge)", (await g(`window.__ll`)) === false && await coins() === c0);
+      t.check("…a second trip the same day is ASKED (the agent's warning) — ‹ Not today: no second charge", (await g(`window.__ll`)) === false && await coins() === c0);
       await closeAll();
       await g(`(${room}.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out of the terminal", 30000);

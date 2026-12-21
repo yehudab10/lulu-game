@@ -16,7 +16,10 @@ import { icon } from "../../core/icons.js";
 import { input } from "../../input.js";
 import { now, PX_PER_M, fmt, note, chime, tone, distStr } from "./util.js";
 
-export const QUEST_UNLOCK = 200000;
+// ci/freedom (golden rule 14; the coordinator, 2026-12-20: "weekly quests from day one, rewards unchanged"): the old 200,000
+// lifetime-score lock is gone in 2.0 — the quests are there from her first run (the lock screen below stays for a 0 here).
+// (The legacy 2D game keeps its own lock; it is not touched.)
+export const QUEST_UNLOCK = 0;
 
 // { id, icon, title, desc, target, reward, scope } — ids, targets and rewards exactly as 2D.
 //   scope "run"  → the BEST single-run value (questBest)

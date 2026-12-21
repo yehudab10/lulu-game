@@ -24,7 +24,7 @@ import * as THREE from "three";
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { AT, HEAD, NAME, LINES, PLANE_LINES } from "./data.js";
+import { AT, HEAD, NAME, LINES, PLANE_LINES, GATES } from "./data.js";
 import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
 import { LOBBY_DEF } from "./lounge.js";
 import { PLANE_DEF } from "./plane.js";
@@ -33,6 +33,7 @@ import { installWake, WAKE } from "./wake.js";
 import { buildValet, makeValet } from "./valet.js";
 import { makeConcierge } from "./concierge.js";
 import * as VIEWJS from "./view.js";
+import { louStairs, louLabel, louSneak, sneakable, GATES_DEBUG } from "./gates.js";
 
 const Q = new URLSearchParams(location.search);
 /** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
@@ -251,11 +252,19 @@ function stairsPos() {
     const d = H_.F.dir(1, 0, {});
     return { x: H_.stairs.x, z: H_.stairs.z, nx: d.x, nz: d.z, ux: d.z, uz: -d.x };
 }
-export function board() {
+function sneakPos() {
+    const s = stairsPos();
+    if (!s || !(ctx.atmos && typeof ctx.atmos.night === "number" && ctx.atmos.night > 0.5) || stays.current() || !sneakable()) return null;
+    return { x: s.x + s.nx * 1.4 - s.ux * 2.0, z: s.z + s.nz * 1.4 - s.uz * 2.0, nx: s.nx, nz: s.nz };
+}
+/** 🤫 the sneak ✋ (gates.js decides; walked down = a few steps back from the stairs). */
+export function sneak() { const p = sneakPos(); if (louSneak(H_.stairs)) return board({ snuck: true }); const F = ctx.foot.debug && ctx.foot.debug.F; if (F && p) { F.pos.set(p.x + p.nx * 3, 0.05, p.z + p.nz * 3); ctx.foot.obj.position.copy(F.pos); } H_.outAt = { x: H_.stairs.x, z: H_.stairs.z }; H_.outT = ctx.time + 4; return false; }
+export function board(opts = {}) {
     if (!H_.stairs || !ctx.interiors.hotelPlane) return false;
     // (after dark the lounge is for hotel guests — ci/hotel2)
     const night = !!(ctx.atmos && typeof ctx.atmos.night === "number" && ctx.atmos.night > 0.5);
-    if (night && !stays.current()) { try { if (ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, PLANE_LINES.guestsNight, 2.8); } catch (e) { /* */ } emit("hotel:planeNo", {}); return false; }
+    // (ci/freedom, golden rule 14: the sign is Lou now — his question first, then a tip; the sneak is its own ✋ — gates.js)
+    if (night && !stays.current() && !opts.snuck && !louStairs(H_.stairs)) { emit("hotel:planeNo", {}); return false; }
     const at = { x: H_.stairs.x, z: H_.stairs.z };
     emit("hotel:plane", {});
     emit("stat", { id: "footInteriors", n: 1 });
@@ -271,7 +280,9 @@ on("boot", () => {
         H_.termHot = { x, z };
     });
     if (ctx.foot && ctx.foot.addSpot) for (const sp of valet.spots()) ctx.foot.addSpot(sp);
-    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => louLabel() || PLANE_LINES.stairs, act: () => board() });
+    // 🤫 after dark, no room: round the back of the stairs while Lou's mixing (gates.js)
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => sneakPos(), r: 1.6, short: "SNEAK", label: () => GATES.lou.label.sneak, act: () => sneak() });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "GO INTO THE TKA HOTEL", act: () => enter() });
     // (a car the valet brought round — valet.js › bring — is never towed from the hotel's kerb)
     if (ctx.cars && ctx.cars.safeSpot) ctx.cars.safeSpot(r => !!(r && r.valet === "tka"));
@@ -320,7 +331,7 @@ ctx.hotel = {
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos, valet, view: VIEWJS, conc,
+        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos, sneakPos, sneak, gates: GATES_DEBUG, valet, view: VIEWJS, conc,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         LOD,
