@@ -144,7 +144,9 @@ function setFade(v, text) {
 function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity = "0"; fade.classList.remove("on"); }
 
 // ── touch buttons (shown only inside) ────────────────────────────────────
-addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && cur.near && !cur.busy) });
+// (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
+//  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
+addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => !!(cur && cur.ready && !cur.busy && !cur.leaving) });
 
 // ── registry + state ─────────────────────────────────────────────────────
@@ -876,7 +878,22 @@ export class Room {
     }
     /** Run a mode (mini-activity) that owns input until update(dt, P) returns true. */
     runMode(mode) {
+        if (mode.tap) this.modeTapOn();
         return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
+    }
+    /** 📱🖱️ A mode with `tap: true` is played with ONE press (throw the dart, hit the beat): a tap / a click ANYWHERE on the
+     *  picture — or on the mode's own drawing — is that press, the same as ✋ / ✕ / E. (Not a tap on a real button: those
+     *  press what they say.) Bound once a room, taken off in dispose(). */
+    modeTapOn() {
+        if (this.modeTapOff) return;
+        const h = e => {
+            if (this.disposed || !this.mode || !this.mode.tap || ctx.dialogOpen) return;
+            const t = e.target;
+            if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+            this.modeTap = true;
+        };
+        document.addEventListener("pointerdown", h, true);
+        this.modeTapOff = () => document.removeEventListener("pointerdown", h, true);
     }
     wait(secs) { return new Promise(res => this.timers.push({ once: true, t: secs, fn: res, gate: false })); }
     /** 🌍 Is this room's life on the shared clock right now (a public room, online)? */
@@ -973,6 +990,7 @@ export class Room {
         if (this.disposed) return;
         this.disposed = true;
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
+        if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
         if (this.chip) this.chip.remove();
         H.roomSign(null);
@@ -1029,6 +1047,8 @@ export class Room {
         }
         if (this.mode) {
             let done = false;
+            if (this.modeTap && this.mode.tap) P.interact = true;
+            this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
             if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); H.roomSignPing(2); }
             P = {};

@@ -870,9 +870,21 @@ function footUpdate(dt, P) {
 
 // another feature's scripted moment on foot (streets' carjack / bail-out roll): its update owns Lulu
 // until it returns false; the world, traffic and townsfolk keep living around her
+// 📱🖱️ A script with `tap: true` is played with ONE press (a chant on the beat, a clap, a paddle swing): the ✋ button stays
+// up while it runs AND a tap / a click anywhere on the picture is that press. (A script hides the walk's ✋, so on a phone
+// these games had nothing to press — the owner, 2026-12-21. Not a tap on a real button: those press what they say.)
+let scriptTap = false;
+document.addEventListener("pointerdown", e => {
+    if (!F || F.phase !== "script" || !F.script || !F.script.tap || ctx.state !== "footRun" || ctx.dialogOpen) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+    scriptTap = true;
+}, true);
 function updateScript(dt, P) {
     const sc = F.script;
     let more = false;
+    if (scriptTap && sc && sc.tap && P) P.interact = true;
+    scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
@@ -2661,7 +2673,7 @@ on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
-        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
+        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && (F.script?.hand || F.script?.tap))) });
     // (ci/exit-car: the 🚶‍♀️ WALK button that showed only stopped at a kerb + streets' ✋ BAIL are ONE button now — ./exit.js)
     exitBtn = addExitButton();
 });
