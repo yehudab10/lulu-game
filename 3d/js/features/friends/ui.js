@@ -214,8 +214,6 @@ function home(el, api) {
         html += here || s.j !== "nobody" ? duo(main, tap("frJ_" + f.f, here ? "▶ Go" : "▶ Join", ` data-join="${f.f}"`, " fr-y")) : main;
     }
     for (const f of L.filter(f => !isOn(f))) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), esc(offWhy(f)), "", ` data-fv="${f.f}"`, false, " fr-off");
-    // (ci/presence) a friend we couldn't reach: one quiet tap knocks again (the list also does it by itself every 20 s)
-    if (live && L.some(f => !isOn(f) && unsure(f))) html += row("frRe", "↻", "Check again", "");
     if (!L.length) html += `<p class="lp-note" id="frNone">No friends yet.</p>`;
     const myName = SV.serverOn() && ctx.player && ctx.player.name ? ctx.player.name() : null;
     html += row("frAdd", "➕", "Add a friend", myName ? `Your name is ${own(myName)}. Tell your friends!` : "");
@@ -223,7 +221,6 @@ function home(el, api) {
     html += `<p class="lp-fine">You both have to say yes. Only friends can see you're playing or join you.</p>`;
     el.innerHTML = html;
     onc(el, "#frFix", () => { const o = offline(); if (o && o.go) o.go(); api.refresh(); });
-    onc(el, "#frRe", () => { V.lastCheck = Date.now(); BL.checkAll().then(() => refresh()); api.refresh(); });
     onc(el, "[data-join]", b => joinTap(api, b.dataset.join));
     onc(el, "[data-fv]", b => go(api, { friend: b.dataset.fv }));
     onc(el, "[data-jy]", b => { BL.answerJoin(b.dataset.jy, true); api.close(); });
@@ -427,11 +424,14 @@ function friendView(el, api, fid) {
     const s = BL.seen.get(fid) || {};
     let html = `<div class="lp-card ow-head"><span class="lp-av">${s.on ? esc(s.i || "🚗") : "💤"}</span><span class="lp-tx"><b>${dot(f.sk)}${nm(f)}</b><small>${s.on ? esc(s.w || "playing") : esc(offWhy(f))} · friends since ${new Date(f.at || Date.now()).toLocaleDateString()}</small></span></div>`;
     if (s.on && s.j !== "nobody") html += row("frJ", "▶", together(fid) ? `Warp to ${esc(f.n)}` : `Join ${esc(f.n)}`, "Show up right next to them");
+    // (ci/presence) not on: one quiet tap knocks at their door again (the list also does it by itself every 20 s)
+    if (!s.on && ST.ready(f) && X.live()) html += row("frRe", "↻", "Check again", unsure(f) ? "Couldn't reach them last time" : "");
     html += row("frRm", "👋", "Remove friend", "You can add each other again later");
     html += row("frBl", "🚫", "Block", "Removes them, and hides their asks for good");
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
     onc(el, "#frJ", () => joinTap(api, fid));
+    onc(el, "#frRe", () => { BL.knock(f, "where").then(() => refresh()); api.refresh(); });
     onc(el, "#frRm", () => { ctx.friends.remove(fid); go(api, null); });
     onc(el, "#frBl", () => { ctx.friends.block(fid, f.n); go(api, null); });
     onc(el, "#frBack", () => back(api));

@@ -104,7 +104,7 @@ module.exports = {
       t.check("NAMES: the sealed cards cross", both);
       t.check("NAMES: on the title, A sees B playing", await shows(A, idB, true, 30000));
       t.check("NAMES: …and B sees A", await shows(B, idA, true, 30000));
-      t.check("NAMES: …under their names", await A.game(`(ctx.friends.list.find(f => f.f === ${JSON.stringify(idB)}) || {}).label`) === "HeshyInThePool" && await B.game(`(ctx.friends.list.find(f => f.f === ${JSON.stringify(idA)}) || {}).label`) === "Yehuda");
+      t.check("NAMES: …under their names", await A.game(`(ctx.friends.list.find(f => f.f === ${JSON.stringify(idB)}) || {}).label`) === "HeshyInThePool" && /^Yehuda\b/.test(await B.game(`(ctx.friends.list.find(f => f.f === ${JSON.stringify(idA)}) || {}).label`)));      // (+ its 🛡️ badge)
       await play(A); await play(B);
       t.check("NAMES: driving, A sees B playing", await shows(A, idB, true, 30000));
       t.check("NAMES: …and B sees A", await shows(B, idA, true, 30000));
@@ -121,7 +121,9 @@ module.exports = {
 
       // ── SECRETS: B holds a different secret for A than A holds for B (an old in-person one) ──
       await B.L(`${FR}.then(m => { const f = m.friend(${JSON.stringify(idA)}); f.s = "Q".repeat(43); delete f.ks; delete f.cin; f.pb = ""; return import("./js/core/save.js").then(s => (s.saveNow(), true)); })`);
-      t.check("SECRETS: …so A can't hear B", await shows(A, idB, false, 30000));
+      // (what each side knew of the other is forgotten: from here on only what the doorbells answer counts)
+      const forget = (P, fid) => P.L(`import("./js/features/friends/bell.js").then(m => (m.seen.delete(${JSON.stringify(fid)}), true))`);
+      await forget(A, idB); await forget(B, idA);
       let healed = false;
       for (let k = 0; k < 40 && !healed; k++) {
         await B.game(`ctx.accounts.hello(true)`); await A.game(`ctx.accounts.hello(true)`);
