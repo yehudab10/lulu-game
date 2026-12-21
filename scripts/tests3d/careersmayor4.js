@@ -157,7 +157,8 @@ module.exports = {
       const coins0 = await coins();
       await g(`(${CRK}.CR.force.played = 5, true)`);
       const found = await g(`${CRK}.auditDay(5, 0)`);
-      t.check(`the audit finds it: the kickback clawed back (${coins0} → ${await coins()}), a scandal, the crews back to normal`, found && coins0 - await coins() === 90 && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
+      const fine = 120;      // (ci/careers part 5: + the auditor's fine — graft.js › HEAT.fine, the crimepay sizing)
+      t.check(`the audit finds it: the kickback clawed back + the auditor's fine (${coins0} → ${await coins()}), a scandal, the crews back to normal`, found && coins0 - await coins() === 90 + fine && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
       t.check("never below 0 and never anyone else's wallet: the clawback is hers only", await coins() >= 0);
     });
   },
