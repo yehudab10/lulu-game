@@ -7,13 +7,14 @@
 // Depth mapping: a lap tube at depth tL (from its portal) ↔ the town tube at depth T0 − tL (from ITS portal); lateral r
 // flips (she faces the other way relative to each tube's way-in); her heading offset from the tube's axis carries.
 import { ctx, emit } from "../../core/ctx.js";
-import { MOUTHS, MOUTH, TOWN } from "./data.js";
+import { MOUTHS, MOUTH, TOWN, GRID } from "./data.js";
 import { PATHS } from "./inside.js";
 import { frameOf, mouthAt, copyNear } from "./mouth.js";
 import { ORIGIN } from "./data.js";
 import { LAP } from "../../world.js";
 
-const T0 = MOUTH.tube.swapT + 430;          // (the town tubes' swap depth is 430 m from their portals: data.js GRID.tunnels)
+const DEPTH = GRID.tunnels.a.portal - GRID.tunnels.a.swap;     // (the town tubes' swap depth from their portals: data.js GRID.tunnels — the same for both)
+const T0 = MOUTH.tube.swapT + DEPTH;
 const SW = { last: null, n: 0, at: 0, lapN: 0 };
 export const SWAP = SW;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -86,7 +87,7 @@ export function tickSwap(on, ready) {
     const lx = car.pos.x - ORIGIN.x, lz = car.pos.z - ORIGIN.z;
     for (const id of ["a", "b"]) {
         const q = inTownTube(id, lx, lz);
-        if (!q || q.t < 120 || q.t > T0 + 40 || Math.abs(q.r) > 9) continue;
+        if (!q || q.t < DEPTH - 330 || q.t > T0 + 40 || Math.abs(q.r) > 9) continue;
         const fwd = Math.cos(wrap(car.h - PATHS[id].h));
         if (fwd < 0.3) continue;                                // (heading out, deeper into the tube)
         const m = MOUTHS[id], hs = ctx.world.highway;

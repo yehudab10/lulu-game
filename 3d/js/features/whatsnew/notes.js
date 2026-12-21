@@ -17,10 +17,15 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+<<<<<<< HEAD
     { id: "props-for-something", date: "2026-12-21", kind: "small", emoji: "🧹", title: "Things that help",
         text: "Sweep a shop's stoop and the owner remembers. Water a porch's plants. Caught in the rain? The frying pan makes a great helmet." },
     { id: "props-hand-chip", date: "2026-12-21", kind: "small", emoji: "🎒", title: "What's in your hand",
         text: "Things from houses now show by your hearts, with what one press will do right here. Nothing to do? It goes back in your bag." },
+=======
+    { id: "finance-crooked-side", date: "2026-12-21", kind: "small", emoji: "🎩", title: "Gelt Street's crooked side", adult: true,
+        text: "A little voice at the desk, a rumour on KVETCH, a tip from a visitor. It might pay a bit. The Fairness Commission reads every tape.", where: "midwood:bank" },
+>>>>>>> origin/main
     { id: "finance-fund-office", date: "2026-12-21", kind: "small", emoji: "🏦", title: "Funds and funny business",
         text: "The investment desk now has a hedge fund that wants alpha, and an inspector who needs sharp eyes to spot the funny trade on a tape.", where: "midwood:bank" },
     { id: "finance-floor-research", date: "2026-12-21", kind: "small", emoji: "📣", title: "Shout it on the floor",

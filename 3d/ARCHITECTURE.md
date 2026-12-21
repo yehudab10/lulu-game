@@ -6306,6 +6306,19 @@ The jobs of the stock market and its crooked side (the owner 2026-12-21; plan `3
   four tape lines on a real ticker, the funny line `k` (−1 clean); `findQ` / `knockQ` / `worse`. `runCase` draws the case file,
   asks for the line, then the suspect walks up (THE KNOCK). `RG.hooks.knockOpts(c, sus)` → extra rows [{ label, run(rt, c, sus,
   D) → q }] (landing 5's envelope). Event `finance:case`. Knob `RG.force.pick`. The exam: `index.js › regExam`.
+- **The crooked side** (`crook.js`, landing 5; `SWITCH.crook`): `offered(play)` (the switch + her rank in the play's role ≥
+  `CROOK.from`), `offer(rt, play, who, ask, [honest, crooked], D)` (a person asks inside the work; `CR.force.take`), `crooked(rt,
+  play, D, { pay, noPay })` → `rules.js › take(S, play, now, roll, pay)` (ONE ledger: `heatOn` / `oddsOf` / `takenSince`; roll
+  seeded by the take count + the day, `CR.force.roll`): not found → `payCareer` (inside CAREER_DAY); found → `found()`: `FOUND`'s
+  person, Mr. Shmeer (`CR.force.shmeer / shmeerRoll`), the clawback (≤ the wallet), careers' `strike(P.role, P.strike)`,
+  `S.ban` (the desk refuses a broker / trader shift), `ctx.law.addWarrant`, `ctx.react.did("financeCrooked")`, a 📱 text
+  (the subpoena), `S.n.caughtAt` → `chatFin` (react's `CHAT_EXTRA`: page one for 7 days). Where each is offered: broker.js
+  (after a signed ticket, once a shift: churn for the quiet clients, front for a big order), trader.js (before order 1:
+  pump), analyst.js (after the visit: insider + `ctx.stocks.know(t, "finance:tip")`), regulator.js (`RG.hooks.knockOpts`:
+  the envelope), fund.js (a redemption → `ponziStart`; every fund shift opens with `ponziWeek` while one runs: `ponziEnds`
+  → chained, else keep / wind down; the meeting → `washRun` when `washOffered()`). `stocks:trade` with `knew` → an insider
+  take (`noPay`: the market paid). Charges registered on boot (`law.addCharge` + `court` lines). Events `finance:crook` /
+  `finance:caught`. Node test `financerules` (the long run), played `finance5`.
 - **`quietIn: true`** on every row: the shift opens on a drawn sheet with a person (no clock-in toast on top of it).
 
 ## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
@@ -6370,8 +6383,16 @@ the drive out are green; `?manhattan=1`). **Manhattan is a stand-alone town on t
   no glide. Out: deeper than 430 m into a town tube, heading out → `ctx.town.leave("warp")`, `world.prebuild` round the
   lap copy (the same lap she came in on: `SWAP.last`), placed in its stub the same way.
 - **The toll** (`toll.js`): inbound only, 8 coins (`buyExtra("toll", "manhattan")`, a sink); stop at a booth → the arm
-  lifts, it drops behind her; no money → it stays down; driving through a closed arm snaps it up (the consequences:
-  landing 5). Shabbos / Yom Tov (`holyNow`): dark booths, arms up.
+  lifts, it drops behind her; no money → it stays down; driving through a closed arm snaps it up. Shabbos / Yom Tov
+  (`holyNow`): dark booths, arms up. **The crooked roads** (`crooked.js`, save `store("manhattan")`: `marks` = how well the
+  booths know her car): a puppet plaza car pays in the middle lane now and then — tailgate it (70 %: the camera, a
+  `📬 Toll evasion` line on City Hall's ledger, `ctx.cityhall.tax.addLine("fine", …)`, 5 × the toll, + a mark); the
+  Easy-Peasy lane (the outer one) reads `ctx.manhattan.pass` rolling (`own`: billed by mail; `borrowed`: 20 % a use it's
+  reported → a mark + `ctx.law.callIn`); a honk while stopped at a closed booth = a talk (35 %; no → a mark; ≥ 2 marks
+  nobody listens); running the arm → the notice + the call-in. `CROOK.force` / `TOLLS.force` for tests.
+- **Not a shortcut** (the owner: "almost like not a shortcut — same idea as irl"): the town tubes run 1,030 m from their
+  portals to the swap points; at the legal speeds (`GRID.legal`: approach 35, tubes 40, town 25, the highway 70 mph) the
+  way through Manhattan takes ≥ the highway between the mouths (`manhattantoll` sums it from the real geometry).
 - **Inside** (`inside.js`, into `ctx.manhattan.root()` on `town:enter`): the two tubes, site hoardings round unclaimed lots,
   Kugel Green's paving, Broadway's Midtown barricade, the Times Square block's fence + board, Dead Battery Park's board.
 - **The lots** (`data.js › LOTS` = the engine's own empty lots, `uses lot*` in the town def; test `manhattanground` keeps
@@ -6381,7 +6402,8 @@ the drive out are green; `?manhattan=1`). **Manhattan is a stand-alone town on t
 - **Town engine additions** (all additive): `ctx.town.prebuildFar(id, ms)` / `dropFar()` / `far()`; `def.skylineH`
   (a tall city's skyline heights, landmarks.js); exitbuild skips a town with no `highway` (no interchange).
 - Tests: `manhattan` (the contract), `manhattanground` (the ground, the lots vs the engine, the budget, pictures),
-  `manhattandrive` (toll → tube → swap in → swap out at B → the slip → the highway).
+  `manhattandrive` (toll → tube → swap in → swap out at B → the slip → the highway), `manhattantoll` (the Map, the boards,
+  Dina, not a shortcut, tailgate / broke + talk / run the arm / a reported pass / Shabbos).
 - **L2** — 🥖 the bakery is a `TILL` row (same room as pizza; `TILL[place].lines` overrides a keeper line). 🌙 After hours
   (`breakin.js`): `ctx.storefronts.breakIn.onEnter(rt, info)` puts the register (`till.js › buildRegister(rt, at)`) on the
   dark counter + ✋ `robDrawer` (quiet: `BREAKIN.quiet` + status may trip `breakIn.alarm("drawer")`; 🔨 the cash box always
