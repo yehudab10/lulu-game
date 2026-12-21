@@ -111,6 +111,13 @@ ticker, why?, page?, ban?: { days, line } })`: law's charge on file, the subpoen
 (`SAVE.cm.page`), the listing ban recorded (`SAVE.cm.bans`; ci/ipo decides what it bars), `finance:case`. No money moves here.
 Test `financecommission`. Item 5 below is DONE.
 
+### 🪧 THE DESK READS FROM THE DOOR (2026-12-21) — LANDED
+Every finance desk has a two-faced placard on a brass pole at its door-side corner, turned to the door (`stage.js › deskSign`:
+"INVESTMENT DESK · Mr. Feivish", "THE FUND'S DESK · Chutzpah Capital", "INVESTIGATIONS · Inspector Gittel · the filing
+window"); the host faces the door. Pictures retaken (no toast over the sheet): `3d/docs/qa/finance-l1-desk`, `-l3-fund`, `-l4-case`
+(both shapes), `finance-rooms-*-door-844x390.png`, the upright fund floor `finance-rooms-fundfloor-390x844.png`. finance6 now
+expects ci/stocks' news-over-two-days (part of the +4 % at the bell, the rest later). Item 2 below is DONE.
+
 ### HANDED OVER (2026-12-21, context full) — the coordinator's open asks for the next ci/finance session
 Done since the status above: the exams have no once-a-day lock any more (each try costs its fee; after two flops in one hour
 the person says "sleep on it": `index.js › flopped / flop`, `SAVE.fl`); "stock-market fraud" is already in the store note.
