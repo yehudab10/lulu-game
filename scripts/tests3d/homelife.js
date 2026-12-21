@@ -251,10 +251,16 @@ module.exports = {
       t.check(`delivered: +${JP} coins, both families remember the favour`, j.n.mail === 1 && j.coins === JP && (ctx => true)() && await g(`(ctx.homes.family(${JSON.stringify(a)}) || {}).favours >= 1 && (ctx.homes.family(${JSON.stringify(b)}) || {}).favours >= 1`), JSON.stringify(j));
       const pays = [];
       for (let k = 0; k < 3; k++) { await g(`${D}.job(${JSON.stringify(a)}, "mail", ${JSON.stringify(b)})`); pays.push(await g(`${D}.deliver(${JSON.stringify(b)})`)); }
-      t.check("mail pays at most 3 times a real day (the 4th: thanks only)", pays.join() === [JP, JP, 0].join(), pays.join());
-      await g(`(${D}.VISITS.S.jobs.coins = ${CAP - 4}, true)`);
-      await g(`${D}.job(${JSON.stringify(a)}, "dish", ${JSON.stringify(b)})`);
-      t.check(`all homes jobs: at most ${CAP} coins a real day`, await g(`${D}.deliver(${JSON.stringify(b)})`) === 4);
+      // (golden rule 14 › No hard limits + More never makes less — ci/limits #7: the 4th mail of a real day is past the
+      //  type's cap of 3 → the neighbours' patience: small change, never nothing, never more than the type's slope (× keep))
+      const KEEP = 0.8;      // (earn/data.js › SLOPE.keep: each one past the cap keeps 0.8 of the last)
+      t.check("mail: 3 a real day in full, the 4th pays thinner (\"you again?\") but never nothing", pays[0] === JP && pays[1] === JP && pays[2] >= 1 && pays[2] <= Math.round(JP * KEEP) && await g(`!!${D}.VISITS.thin`), pays.join());
+      // all homes jobs together: in full up to CAP coins a real day, then the neighbours' small change — a gentle slope that
+      // keeps shrinking (rule 5: a grinder's tail stays small) but never pays nothing (ci/limits #7, homes/visits.js › dayF)
+      const DP = await g(`ctx.homes.jobs().table.dish.pay`);
+      const dishAt = async w => { await g(`(Object.assign(${D}.VISITS.S.jobs, { coins: ${w}, w: ${w} }), ${D}.VISITS.S.jobs.n.dish = 0, true)`); await g(`${D}.job(${JSON.stringify(a)}, "dish", ${JSON.stringify(b)})`); return g(`${D}.deliver(${JSON.stringify(b)})`); };
+      const inside = await dishAt(CAP - DP - 2), past = await dishAt(CAP + 200), far = await dishAt(CAP + 600);
+      t.check(`all homes jobs: in full up to ${CAP} coins a real day, past it small change that keeps shrinking, never nothing`, inside === DP && past >= 1 && past < DP && far >= 1 && far <= past, JSON.stringify({ inside, past, far, DP }));
       t.check("a family she's done favours for greets her BY NAME from the porch (and waves her in)", /lulu/i.test(await g(`(${D}.VISITS.porchSaid.clear(), ${D}.porch(${JSON.stringify(b)}))`) || ""));
     });
     await step("porch pirate", async () => {
