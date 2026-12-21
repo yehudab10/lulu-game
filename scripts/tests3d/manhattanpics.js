@@ -53,6 +53,21 @@ module.exports = {
       await g(`(() => { const O = ctx.manhattan.origin, car = ctx.car, x = O.x + ${x}, z = O.z + ${z}, h = ${h}; car.place(x, z, h); car.vx = Math.sin(h) * ${v}; car.vz = Math.cos(h) * ${v}; car.vF = ${v}; const n = ctx.world.road.nearest(x, z, null, {}); car.s = n.s; car.d = n.d; ctx.cam.snap(); return true; })()`);
     };
     await t.L(`import("three").then(m => (window.__THREE = m, true))`);
+    // THE ROAD IS ONE SMOOTH RIBBON (the plaza "zigzag", 2026-12-21: the highway's lane-painted texture stretched over a
+    // widening ribbon drew a stepped phantom yellow): her centre line + both edges, sampled every 0.5 m from the slip to the
+    // portal, may not jump sideways (Δ lateral ≤ 0.3 m a sample, no kink: 2nd difference ≤ 3 cm); and the mouths' asphalt
+    // carries no painted lines of its own (its map is not the highway's lane texture).
+    const SM = await g(`(() => { const D = ctx.manhattan.debug, out = {};
+      for (const id of ["a", "b"]) { const c = D.copyNear(id, ctx.manhattan.mouths[id].lap), F = c.F, dir = c.m.dir;
+        const lines = { mid: u => (u < 20 ? D.slipD(u) : 50), lo: u => (u < 20 ? D.slipD(u) - D.slipHalf(u) : D.roadEdges(u, dir)[0]), hi: u => (u < 20 ? D.slipD(u) + D.slipHalf(u) : D.roadEdges(u, dir)[1]) };
+        for (const [k, fn] of Object.entries(lines)) { let jump = 0, kink = 0, prev = null, pts = [];
+          for (let u = -76; u <= 140; u += 0.5) { const d = fn(u); if (prev != null) jump = Math.max(jump, Math.abs(d - prev)); prev = d; const p = F.pt(u, d, {}); pts.push([p.x, p.z]); }
+          for (let i = 1; i < pts.length - 1; i++) kink = Math.max(kink, Math.hypot((pts[i - 1][0] + pts[i + 1][0]) / 2 - pts[i][0], (pts[i - 1][1] + pts[i + 1][1]) / 2 - pts[i][1]));
+          out[id + "." + k] = [+jump.toFixed(3), +kink.toFixed(3)]; }
+        const road = c.group && c.group.children.find(o => o.isMesh && o.material && o.material.map && o.material.roughness > 0.9);
+        out[id + ".plainAsphalt"] = !!road && road.material.map.image.width === 256; }
+      return out; })()`);
+    t.check("the slip + approach are smooth curves: no sideways jump (≤ 0.3 m / 0.5 m) or kink (≤ 3 cm), plain asphalt under the paint", Object.entries(SM).every(([k, v]) => k.endsWith("plainAsphalt") ? v === true : v[0] <= 0.3 && v[1] <= 0.03), JSON.stringify(SM));
     await time();
     // the slip road, then the plaza (stopped at Marv's booth — he takes the toll and says so)
     await lapAt("a", -40, 9 + 41 * ((x => x * x * (3 - 2 * x))(60 / 120)), 0); await look("slip", { lap: true });

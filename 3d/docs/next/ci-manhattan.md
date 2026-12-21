@@ -238,6 +238,30 @@ shortcut) · `manhattanbudget` (draws / triangles / build slices). Plus `sweepro
   PEDESTRIANS" sign + a line at each portal for her on foot; the tube's own sound (a filtered road loop + horn echo);
   traffic inside the lap stubs; the booth people as real people models; LOW-tier tower floors; Times Square itself later.
 
+## Status (ci/tunnel part 2, 2026-12-21 ~09:30 UTC)
+
+**The plaza zigzag — FIXED.** Cause: the mouths' roads (slip, approach, tube floor) were drawn with the HIGHWAY's road
+material, whose texture paints a double yellow, lane dashes and white edge lines at fixed uv.x. Stretched 0…1 across a
+ribbon that widens (the slip's end, the plaza's widening), each trapezoid quad interpolated that paint per triangle → the
+stepped "yellow" + stepped edges in the picture (the real yellow ribbons were hidden under the asphalt's polygon offset).
+Now: `mouth.js › asphaltMat()` (the highway's colour + grain, NO lines, uv = world x/z), the paint as ribbons (the
+double yellow + white edge lines, polygon offset −4 over the asphalt's −2), the slip's half-width eases 5.5 → 4.5 over
+its last 24 m (`slipHalf`, ground + drawing), the plaza widens on a smoothstep over 22 m (`roadEdges`, ground + drawing).
+Test `manhattanpics` › "the slip + approach are smooth curves" (centre + both edges every 0.5 m, both mouths: no jump,
+no kink > 3 cm, plain asphalt). Pictures `3d/docs/qa/manhattan-look-*-{side,upright}.png` retaken and looked at.
+
+**The Gelt Street look pass with ci/wallst — test `manhattangelt`** (pictures `MH_SHOTS=1 [MH_UPRIGHT=1]` →
+`3d/docs/qa/manhattan-gelt-<west|east|bway|broke|green>-<day|dusk>-<side|upright>.png`): its buildings + carts + crowd
+present, the look budget (128–178 draws, ≤ 460 k triangles), nothing floats, our town crowd off its lots / plaza /
+carts. Found + fixed (ours): the kerb spots stood on the pavement's walk line (Broadway's cart in our walkers' path) and
+`plaza1` was 2 m from Dead Battery Pl's centre — in the road. `data.js › KERBS` now sit 0.3 m inside each kerb (5.9 m
+from the centre line); on Broadway / Broke St / Dead Battery Pl our walkers keep to the building side (`crowd.walkAt`).
+Told ci/wallst: its knish cart's lunch line runs ACROSS the pavement (1.6 + k·0.8 m from the cart) — along the kerb
+would leave the walk free.
+
+**Next:** the coordinator's "on" → flip `data.js › SWITCH.on`, the ONE note "Manhattan + Gelt Street" (with ci/wallst's
+sentence; held text below), core + platform + the six manhattan tests + the friends' highway tests, land.
+
 ## Hand-over (ci/tunnel, 2026-12-21 ~07:10 UTC — context budget reached)
 
 **State on main:** everything through landing 5 + the coordinator's switch-on fixes, **SWITCH OFF** (`data.js › SWITCH.on
