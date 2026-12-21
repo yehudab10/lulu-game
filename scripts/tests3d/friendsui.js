@@ -166,7 +166,7 @@ async function body(t, relay) {
   t.check("none of the old rows are on the home view", !OLD_HOME_ROWS.some(i => ids.includes(i)) && !await has(".ow-sec") && !await has(".lp-hero"), ids.join());
   const rows = await L(`(() => { const p = document.getElementById(${J("frF_" + P)}), d = document.getElementById(${J("frF_" + D.pid)}), j = document.getElementById(${J("frJ_" + P)}); return { p: p.textContent, pOff: p.classList.contains("fr-off"), j: j.textContent, d: d.textContent, dOff: d.classList.contains("fr-off"), dJoin: !!document.getElementById(${J("frJ_" + D.pid)}) }; })()`);
   t.check("playing: where she is + ▶ Join", /Latke Legend #\d\d/.test(rows.p) && /in Midwood/.test(rows.p) && !rows.pOff && /Join/.test(rows.j), J(rows));
-  t.check("not playing: greyed, \"not playing\", no Join", rows.dOff && /not playing/.test(rows.d) && !rows.dJoin, J(rows));
+  t.check("not playing: greyed, \"not playing\", no Join", rows.dOff && /not playing|connects when they next play/.test(rows.d) && !rows.dJoin, J(rows));      // (ci/presence: D's card never came — the row says so)
   await t.shot("home-friends");
   // CONTROLLER: ↓ walks the rows, → goes from her name to ▶ Join, ← back
   await L(`import("./js/hud.js").then(H => H.setFocus(${J("frF_" + P)}))`);
@@ -201,7 +201,7 @@ async function body(t, relay) {
   // ── ⚙️ SETTINGS: one page ──
   await click("#frSet");
   ids = await L(IDS);
-  t.check("⚙️ Settings: who can join me · friend requests from · appear offline · blocked players", ids.join() === "frJoinSet,frWho,frHide,frBlocked,frBack", ids.join());
+  t.check("⚙️ Settings: who can join me · friend requests from · appear offline · blocked players · 🩺 friends check", ids.join() === "frJoinSet,frWho,frHide,frBlocked,frCheck,frBack", ids.join());
   await t.shot("settings");
   const j0 = await g(`ctx.friends.join`);
   await click("#frJoinSet");
