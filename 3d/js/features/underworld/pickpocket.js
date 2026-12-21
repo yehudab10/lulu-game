@@ -16,12 +16,13 @@
 // Keys / pad: the roll button, ✋, the item button; 1–4 on keys. Coins only ever come BACK (no new reward but the old 4
 // for her own tackle).
 import { ctx } from "../../core/ctx.js";
-import { PICK, COMM, TUNE } from "./data.js";
+import { PICK, COMM, TUNE, SPAWN } from "./data.js";
 import { UW, SAVE, dirty, rand, pick, fill, need, models, person, lulu, bubble, toast, banner, log, stat, takeCoins, refund, coins, drop, later } from "./common.js";
 import { rivalFor, rivalResult } from "./heat.js";
 import { showRow, hideRow, rowTick } from "./react.js";
 import { ITEMS } from "../houseitems/data.js";
 import { tone } from "../interiors/fx.js";
+import { on } from "../../core/ctx.js";
 
 const tmp = {};
 const P = TUNE.pickpocket;
@@ -43,7 +44,7 @@ export async function spawnPickpocket(opts = {}) {
     road.nearest(at.x, at.z, ctx.car.s, tmp);
     const dir = Math.random() < 0.5 ? 1 : -1;
     const E = { kind: "pickpocket", rival: opts.rival || rivalFor("pickpocket"), p, s: tmp.s + dir * rand(P.spawn[0], P.spawn[1]), d: tmp.d + rand(-0.6, 0.6),
-        dir: 0, phase: "approach", t: 0, pt: 0, stolen: 0, x: 0, z: 0, said: {}, result: "", runT: 0 };
+        dir: 0, phase: "approach", t: 0, pt: 0, stolen: 0, x: 0, z: 0, said: {}, result: "", runT: 0, pass: !!opts.pass };
     const q = road.point(E.s, E.d, tmp);
     E.x = q.x; E.z = q.z;
     p.obj.position.set(E.x, 0, E.z);
@@ -78,6 +79,7 @@ export function pickTick(dt, E) {
             p.face(F.x, F.z, dt, 8);
             p.update(dt, { walk: sp });
             if (dist < P.tellR) tellTick(E, dt, dist);
+            if (E.phase !== "approach") break;          // (the second look sent him off)
             if (dist < P.reachR) openWindow(E, F);
             else if (E.pt > 22 || dist > 60) { end(E, "won", "bored"); finish(E); }
             break;
@@ -92,14 +94,16 @@ export function pickTick(dt, E) {
             const mv = ctx.moves && ctx.moves.footInfo ? ctx.moves.footInfo() : null;
             if (mv && mv.on && mv.n !== E.moveN) foil(E, "roll");
             else if (dist > P.reachR * P.leave) foil(E, "away");
-            else if (E.wt >= P.window) { if (dist < P.reachR * 1.4) bump(E); else foil(E, "away"); }
+            else if (E.wt >= P.window) { if (dist >= P.reachR * 1.4) foil(E, "away"); else if (zipped()) foil(E, "zip"); else bump(E); }
             else showReach(E);
             break;
         }
         case "foiled": {
             // grabbed air / bounced off / bonked: down (or a stumble), up, and off down the street
-            const flat = E.how === "bonk" ? 2.4 : E.how === "roll" || E.how === "bag" ? 1.1 : 0;
-            if (E.pt < flat) { p.obj.rotation.x = E.how === "bonk" ? Math.max(-1.45, p.obj.rotation.x - dt * 8) : Math.min(0.5, p.obj.rotation.x + dt * 3); p.obj.position.y = E.how === "bonk" ? 0.15 : 0; p.update(dt, {}); }
+            const look = E.how === "lamp" || E.how === "wary" || E.how === "deter";
+            const flat = E.how === "bonk" ? 2.4 : E.how === "roll" || E.how === "bag" || E.how === "zip" ? 1.1 : look ? 1.4 : E.how === "squeak" ? 0.5 : 0;
+            if (E.pt < flat && (look || E.how === "squeak")) { p.obj.position.y = E.how === "squeak" ? Math.sin(Math.min(1, E.pt / 0.5) * Math.PI) * 0.6 : 0; p.update(dt, {}); }
+            else if (E.pt < flat) { p.obj.rotation.x = E.how === "bonk" ? Math.max(-1.45, p.obj.rotation.x - dt * 8) : Math.min(0.5, p.obj.rotation.x + dt * 3); p.obj.position.y = E.how === "bonk" ? 0.15 : 0; p.update(dt, {}); }
             else {
                 p.obj.rotation.x = 0; p.obj.position.y = 0;
                 const ax = E.x - F.x, az = E.z - F.z, al = Math.hypot(ax, az) || 1;
@@ -192,6 +196,7 @@ export function tackle(E = UW.enc, by = "lulu") {
     bubble(pick(by === "neighbour" ? PICK.shout.down : PICK.tackled), E.p.obj, { own: true, cls: "kid", y: by === "shomrim" ? 1.9 : 1.2, dur: 3 });
     if (by === "lulu") { later(0.8, () => lulu(pick(PICK.luluTackle), true)); stat("uwTackles"); if (ctx.G) ctx.G.shake = Math.max(ctx.G.shake || 0, 0.3); }
     if (by === "bonk" || by === "neighbour") stat("uwFoils");
+    noteName(SPAWN.wary.stop, by);
     end(E, "busted", by);
     return true;
 }
@@ -220,8 +225,58 @@ function tellTick(E, dt, dist) {
     let who = null;
     try { const F = footPos(); who = F && ctx.homes && ctx.homes.pedNear ? ctx.homes.pedNear(F.x, F.z, 18, q => q.look !== "kid" && !/dog|scooter|stroller|bike/.test(q.type || "")) : null; } catch (e) { who = null; }
     if (who) { try { who.face(E.x, E.z, 3); who.say(pick(PICK.warn), 3, "nice"); } catch (e) { /* */ } }
-    later(who ? 1.4 : 0.2, () => { if (UW.enc === E && E.phase === "approach") lulu(pick(PICK.notice), true); });
+    if (!E.pass) later(who ? 1.4 : 0.2, () => { if (UW.enc === E && E.phase === "approach") lulu(pick(PICK.notice), true); });
     log("tell", { by: who ? "neighbour" : "lulu" });
+    second(E);
+}
+/** A second look, the moment he's close enough to SEE her (ci/thieves slices 2–3): the street knows her (a passer), she's a
+ *  lamp, her dog's with her, or there's a pan in her hand — he may pick someone else. */
+function second(E) {
+    if (E.pass) { later(0.8, () => { if (UW.enc === E && E.phase === "approach") foil(E, "wary"); }); return; }
+    const sp = (() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; return F ? Math.hypot(F.vel.x, F.vel.z) : 0; })();
+    if (ctx.houseitems && ctx.houseitems.worn === "lampshade" && sp < 0.4) { foil(E, "lamp"); return; }
+    if (herDog() && (UW.force.dog || Math.random() < P.dog)) { foil(E, "dog"); return; }
+    const pr = propAnswer();
+    if (pr && ctx.houseitems.shown && (UW.force.deter ?? Math.random() < P.deter)) later(0.6, () => { if (UW.enc === E && E.phase === "approach") foil(E, "deter"); });
+}
+/** 👝 a zipped bag / a money belt on her (clothes' `guard` pieces): his fingers find zippers, not coins. */
+function zipped() {
+    try { const a = ctx.clothes && ctx.clothes.current && ctx.clothes.current().acc; const pc = a && ctx.clothes.pieces.find(x => x.id === a); return !!(pc && pc.guard); } catch (e) { return false; }
+}
+/** Her dog, walking with her: the companion (pets/world.js) | null. */
+function herDog() {
+    try {
+        const a = ctx.pets && ctx.pets.active && ctx.pets.active();
+        const W = ctx.pets.world && ctx.pets.world.W, c = W && W.comp, F = footPos();
+        if (!a || a.species !== "dog" || !c || !c.group || !F || Math.hypot(c.x - F.x, c.z - F.z) > 7) return null;
+        return c;
+    } catch (e) { return null; }
+}
+
+// ── 🧠 the street's memory of her (SPAWN.wary): stop a few and they pass the word ──
+/** Her name on the street now (halves every SPAWN.wary.half real minutes). */
+export function streetName() {
+    const W = SPAWN.wary, n = +SAVE.name || 0, at = +SAVE.nameAt || Date.now();
+    return n * Math.pow(0.5, Math.max(0, Date.now() - at) / 60000 / W.half);
+}
+function noteName(d, how) {
+    const n = Math.max(0, streetName() + d);
+    SAVE.name = +n.toFixed(3); SAVE.nameAt = Date.now();
+    if (d > 0 && how) SAVE.nameHow = how;
+    if (n < 1.5) SAVE.toldWord = false;
+    dirty();
+}
+/** × the chance a pickpocket comes for her: e^(−name / k), × more when her pocket's fat (more than `flash`). */
+export function waryMult() {
+    const W = SPAWN.wary, c = coins();
+    return Math.exp(-streetName() / W.k) * (c > W.flash ? 1 + (c - W.flash) / W.flash : 1);
+}
+/** The scheduler skipped her (the word's out): the first time, a passer SAYS so. → true if one comes to say it */
+export function passWord() {
+    if (SAVE.toldWord || streetName() < 2) return false;
+    SAVE.toldWord = true; dirty();
+    spawnPickpocket({ pass: true });
+    return true;
 }
 function openWindow(E, F) {
     E.phase = "reach"; E.pt = 0; E.wt = 0;
@@ -238,9 +293,12 @@ function aimAway(E, F) {
     ctx.roll.aim = { dx: ax / l, dz: az / l };
 }
 /** The thing in her hand that answers a thief (anything she can swing / spray / throw) → { icon, word } | null */
-function propAnswer() {
+function propAnswer(window = false) {
     const id = ctx.houseitems && ctx.houseitems.hand;
     const D = id && ITEMS[id];
+    // (in the window also the chicken's squeak and the lampshade: she becomes a lamp)
+    if (window && id === "chicken") return { icon: D.emoji, word: PICK.squeakBtn };
+    if (window && id === "lampshade" && ctx.houseitems.worn !== "lampshade") return { icon: D.emoji, word: PICK.lampBtn };
     if (!D || !D.verbs.includes("BONK")) return null;
     const word = { SPRITZ: "SPRAY", THWUMP: "THWUMP", BLOW: "BLOW", SPLOOSH: "SPLASH", SWEEP: "TRIP" }[D.bonk] || "BONK";
     return { icon: D.emoji, word };
@@ -251,7 +309,7 @@ function showReach(E) {
         { id: "roll", icon: "🤸", word: PICK.roll, glyph: "footMove", act: () => rollAway(E) },
         { id: "bag", icon: "👜", word: PICK.bag, glyph: "interact", act: () => foil(E, "bag") },
     ];
-    const pr = propAnswer();
+    const pr = propAnswer(true);
     if (pr) b.push({ id: "prop", icon: pr.icon, word: pr.word, glyph: "item", act: useProp });
     b.push({ id: "call", icon: "📞", word: PICK.call, cls: "call", act: () => callNow(E) });
     showRow({ title: PICK.reachTitle, frac: () => (E.phase === "reach" ? 1 - E.wt / P.window : 0), buttons: b });
@@ -279,8 +337,9 @@ function rollAway(E) {
     if (ctx.moves && ctx.moves.footMove && ctx.moves.footMove()) foil(E, "roll");
 }
 /** He's stopped before he took anything. how: roll | bag | away | call | bonk */
+const EARLY = new Set(["deter", "dog", "lamp", "wary"]);      // (he never reached: decided at the second look)
 export function foil(E = UW.enc, how = "bag") {
-    if (!E || E.kind !== "pickpocket" || E.phase !== "reach") return false;
+    if (!E || E.kind !== "pickpocket" || !(E.phase === "reach" || (E.phase === "approach" && EARLY.has(how)))) return false;
     E.phase = "foiled"; E.pt = 0; E.how = how;
     closeRow(E);
     const F = footPos(), p = E.p;
@@ -299,12 +358,25 @@ export function foil(E = UW.enc, how = "bag") {
     } else if (how === "call") {
         try { p.act("panic", 1.3); } catch (e) { /* */ }
         lulu(pick(PICK.shout.lulu).replace("THIEF", "SHOMRIM"), true);
+    } else if (how === "dog") {
+        const c = herDog();
+        if (c) { try { c.face(E.x, E.z, 1, 99); c.act("speak", 1.4); if (ctx.pets.world.voice) ctx.pets.world.voice("dog"); } catch (e) { /* */ }
+            bubble(pick(PICK.dog.bark), c.group, { own: true, cls: "kid", y: 1.1, dur: 2 }); }
+        try { p.act("panic", 1.3); } catch (e) { /* */ }
+    } else if (how === "squeak") {
+        try { p.act("flinch", 1); } catch (e) { /* */ }
+    } else if (how === "lamp" || how === "wary" || how === "deter") {
+        try { p.act(how === "lamp" ? "look" : "shrug", 1.4); } catch (e) { /* */ }
     }
-    if (how !== "bonk") later(how === "roll" ? 0.5 : 0.25, () => bubble(pick(PICK.foil[how] || PICK.foil.away), p.obj, { own: true, cls: "kid", y: 1.9, dur: 2.6 }));
-    later(1.3, () => lulu(pick(PICK.luluFoil[how] || PICK.luluFoil.away), true));
+    const item = (() => { const id = ctx.houseitems && ctx.houseitems.hand; return id && ITEMS[id] ? ITEMS[id].name : "frying pan"; })();
+    const his = how === "deter" ? fill(pick(PICK.deter), { item }) : how === "dog" ? pick(PICK.dog.thief) : how === "lamp" ? pick(PICK.lamp) : how === "squeak" ? pick(PICK.squeak)
+        : how === "zip" ? pick(PICK.zip) : how === "wary" ? fill(pick(PICK.wary), { what: PICK.waryWhat[SAVE.nameHow] || "frying pan" }) : pick(PICK.foil[how] || PICK.foil.away);
+    if (how !== "bonk") later(how === "roll" ? 0.5 : how === "dog" ? 0.7 : 0.25, () => bubble(his, p.obj, { own: true, cls: "kid", y: 1.9, dur: 2.8 }));
+    if (how !== "wary") later(1.3, () => lulu(pick(PICK.luluFoil[how] || PICK.luluFoil.away), true));
+    if (how !== "wary") noteName(how === "away" ? SPAWN.wary.walk : how === "deter" || how === "dog" ? SPAWN.wary.scare : SPAWN.wary.stop, how);
     if (ctx.G && how !== "away") ctx.G.shake = Math.max(ctx.G.shake || 0, 0.15);
-    stat("uwFoils");
-    end(E, "busted", how);
+    if (how !== "wary") stat("uwFoils");
+    end(E, how === "wary" ? "won" : "busted", how);
     log("foil", { how, ms: Math.round((E.wt || 0) * 1000) });
     return true;
 }
@@ -356,6 +428,7 @@ export function pickRowTick(dt) { rowTick(dt); }
 function gone(E) {
     if (E.result) return;
     const n = E.stolen;
+    if (n > 0) noteName(-SPAWN.wary.soft);
     if (n > 0) {
         toast(fill(PICK.gone, { n }), "", "uw:pick");
         SAVE.owed = (SAVE.owed || 0) + n;
@@ -465,3 +538,11 @@ function shomerTick(dt, E) {
         if (E.back && E.back.done && (S.doneT = (S.doneT || 0) + dt) > 3.5) finish(E);
     }
 }
+
+// 🐔 / 💡 the chicken's squeak and the lampshade put on, in the window (houseitems plays their own animation)
+on("houseitems:use", e => {
+    const E = UW.enc;
+    if (!e || !E || E.kind !== "pickpocket" || E.phase !== "reach") return;
+    if (e.verb === "SQUEAK") foil(E, "squeak");
+    else if (e.verb === "WEAR" && e.id === "lampshade") foil(E, "lamp");
+});

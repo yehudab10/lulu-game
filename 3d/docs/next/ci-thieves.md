@@ -32,3 +32,17 @@ The bank already keeps account money out of reach (`features/bank` — pickpocke
 
 Money: stopping a thief gives back what he took; the only extra is the existing `TUNE.reward.tackle` (4) for her own
 tackle; no new coins. No caps / hidden cooldowns. No settings toggle added (the old Settings › 😈 Bad guys stays as it is).
+
+## Status (2026-12-21)
+- **Slices 1–4 built** (test `thieves`: a finger on the buttons on its side + upright, keys, pad; pictures
+  `3d/docs/qa/thieves-*`). The window: **2400 ms** of game time (`TUNE.pickpocket.window`; the snatcher on foot the same,
+  `TUNE.snatch.warnFoot`). Buttons ≥ 72 px tall, measured clear of the stick / ✋ / roll / jump / the top band.
+- **Rates (Normal):** before — on foot a pickpocket every ~232 s of eligible walking (the shared gap 150–260 s + retries,
+  roll 0.6) ≈ **one every 3.9 min**. After — `SPAWN.footGap` 300–480 s + retries ≈ **one every 7 min** with a clean name;
+  after ~3 stops ×0.13 → **about one an hour** until her name fades (halves every 2 real hours); a pocket over 400 coins
+  tempts them back (×(1 + (c − 400)/400)).
+- **Left / not done:** the car thief already has a tell (the banner + he bolts when she runs back) and never keeps her car
+  (ditched, beaconed) — no row added; the porch pirate steals neighbours' packages, not hers (it already has ✋ TACKLE,
+  BONK, Shomrim); an Ima line about the bank (the tellers already say it); the dog's bark isn't in the test (pets needs an
+  adopted dog walking with her — worth a `pets` test step); the old Settings › 😈 Bad guys (Off/Rare/Normal/Often) is
+  untouched (rule 14 would have it go; the owner's call).
