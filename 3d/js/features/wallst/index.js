@@ -21,6 +21,7 @@ import { addDesk, addRoomHook, gate, addStand, SPOTS, DESKS, ROOM_HOOKS, GATES, 
 import { exchangeDebug } from "./exchange.js";
 import { roomsDebug } from "./rooms.js";
 import { whoIs } from "./who.js";
+import { boilerApi } from "./boiler.js";
 import { outsideDebug, doorsOpen, paperLine } from "./outside.js";
 import { STREET, walkerAt, LOT_ROOM, CART_AT } from "./street.js";
 
@@ -44,8 +45,8 @@ function enter(key, door = null) {
 ctx.wallst = {
     get on() { return wallstOn(); },
     name: NAME, names: NAMES,
-    /** The rooms (interior ids) by key: exchange · broker · fund · fundFloor · regulator · bank. */
-    rooms: Object.assign({}, ROOMS),
+    /** The rooms (interior ids) by key: exchange · broker · fund · fundFloor · regulator · bank · boiler. */
+    get rooms() { return Object.assign({}, ROOMS); },
     /** A room's interior id by key (or null). */
     room: key => ROOMS[key] || null,
     /** A room's named spots (room-local metres; the door at z = −D/2): { desk: { x, z, ry }, … } — for addDesk / a hook. */
@@ -61,5 +62,7 @@ ctx.wallst = {
     /** Are the rooms' street doors open now (7 am – 9 pm on the world's hour; shut on Shabbos / Yom Tov)? */
     doorsOpen,
     addDesk, addRoomHook, gate, addStand,
+    /** 📞 the boiler room (Shtick & Sons): board(rows) writes the sales board, ring() rings its bell. */
+    boiler: boilerApi,
     debug: { SWITCH, MKT, SPOTS, DESKS, ROOM_HOOKS, GATES, STANDS, hourNow, ex: exchangeDebug, rooms: roomsDebug, whoIs, out: outsideDebug, STREET, walkerAt, LOT_ROOM, CART_AT, paperLine },
 };
