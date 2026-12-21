@@ -31,6 +31,11 @@ import { resumeDriving } from "./resume.js";
 
 /** Hillel's insurance payout: the real day (device-local date) it was last paid — "one a day". */
 const INS = store("cameosInsurance", { day: "" });
+/** 📋 A second claim the same real day (ci/limits — no wall, golden rule 14): Hillel files it, and the fraud desk may flag
+ *  it — 1st extra claim `base`, each more + `grow`, ≤ `max`. Flagged = no payout AND today's payouts clawed back + `fee`
+ *  (a sink, never below 0). Expected value of a 2nd claim (avg payout 105): 0.5×105 − 0.5×(105 + 105 + 60) < 0 — a
+ *  gamble that loses on average, never a faucet (golden rule 5). */
+export const FRAUD = { base: 0.5, grow: 0.25, max: 0.9, fee: 60 };
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 registerModels({
@@ -458,29 +463,33 @@ async function reprieveScene(s, kind) {
         let line, report, amount;
         // (one payout a REAL day, saved — what Hillel says: knock-outs are cheap, so a lucky claim mustn't become a way to farm
         //  coins; it was once a RUN, and ↺ Restart starts a new run)
-        const already = !!ctx.G.insurancePaid || INS.day === dayKey();
+        if (INS.day !== dayKey()) { INS.day = ""; INS.n = 0; INS.paid = 0; } else if (INS.n == null) INS.n = 1;      // (a save from before: a claim today)
+        const already = (INS.n | 0) > 0 || !!ctx.G.insurancePaid;
+        let flagged = false;
         if (atFault) {
             amount = 40 + Math.floor(Math.random() * 71);
             report = `You: ${c.luluSpeed}mph · Them: ${c.otherSpeed}mph · ${c.otherAhead ? "you hit the car in FRONT" : "you swerved into them"}`;
             line = pick([`Ran the numbers — this one's on YOU. Deductible's 💰${amount}, sorry kid.`, `Fault's yours, mathematically. 💰${amount} out of pocket, I'm afraid.`,
                 `You were doing ${c.luluSpeed}; they weren't. 💰${amount} deductible.`]);
-        } else if (already) {
-            amount = 0;
-            report = `Them: ${c.otherSpeed}mph · You: ${c.luluSpeed}mph · not your fault — but you already claimed today`;
-            line = pick(["Not your fault! ...But you filed a claim TODAY already. Denied. Rules are rules.", "Two claims in one day? The computer says no. 📋"]);
         } else {
             amount = 60 + Math.floor(Math.random() * 91);
-            report = `Them: ${c.otherSpeed}mph · You: ${c.luluSpeed}mph · ${c.otherAhead ? "but they cut you off" : "they rear-ended YOU"}${c.oncoming ? ", oncoming" : ""}`;
-            line = pick([`Clear fault on THEM. Claim approved — 💰${amount}, enjoy.`, `Not your fault! Pushed it through: 💰${amount}. 📋`,
+            const p = Math.min(FRAUD.max, FRAUD.base + FRAUD.grow * Math.max(0, (INS.n | 0) - 1));
+            flagged = already && (s.force.fraud !== undefined ? !!s.force.fraud : Math.random() < p);
+            report = `Them: ${c.otherSpeed}mph · You: ${c.luluSpeed}mph · ${c.otherAhead ? "but they cut you off" : "they rear-ended YOU"}${c.oncoming ? ", oncoming" : ""}${already ? " · claim #" + ((INS.n | 0) + 1) + " today" : ""}`;
+            if (flagged) { const back = (INS.paid | 0) + FRAUD.fee; amount = 0;
+                line = pick([`Not your fault — but the fraud desk flagged it. Two in a day. They want today's 💰${back} back. I TOLD you.`, `Flagged. The fraud desk called ME. Today's money goes back, plus their fee: 💰${back}.`]); s.clawback = back; }
+            else line = already ? pick([`Another one?! ...Fine. Pushed it through: 💰${amount}. The fraud desk is looking, kid.`, `Claim #${(INS.n | 0) + 1} today. Approved, 💰${amount}. Don't make me do another.`])
+                : pick([`Clear fault on THEM. Claim approved — 💰${amount}, enjoy.`, `Not your fault! Pushed it through: 💰${amount}. 📋`,
                 `They were in the wrong doing ${c.otherSpeed}. 💰${amount} for you.`]);
         }
         sfx.sting();
         caption(`📋 ${report}`, "mint");
-        caption(atFault ? `⚖️ AT FAULT — 💰${amount} deductible` : amount ? `✅ NOT YOUR FAULT — 💰${amount} payout` : "✅ NOT YOUR FAULT — 📋 Hillel: “Two claims in a day and the fraud desk calls ME.”", atFault ? "" : "gold");
+        caption(atFault ? `⚖️ AT FAULT — 💰${amount} deductible` : amount ? `✅ NOT YOUR FAULT — 💰${amount} payout` : "🚩 FLAGGED — the fraud desk took today's claims back", atFault || flagged ? "" : "gold");
         // settle up the moment the verdict is read
         if (atFault) { const paid = charge(amount); H.toast(`📋 −${paid} deductible`, "red"); }
-        else if (amount) { ctx.G.insurancePaid = true; INS.day = dayKey(); saveSoon(); addCoins(amount, "insurance"); A.sfxCoin(4); H.toast(`📋 +${amount} payout!`, "gold"); }
-        s.hillel = { atFault, amount };
+        else if (flagged) { const back = charge(s.clawback | 0); s.clawback = 0; INS.paid = 0; INS.n = (INS.n | 0) + 1; INS.day = dayKey(); saveSoon(); H.toast(`📋 −${back} the fraud desk`, "red"); }
+        else if (amount) { ctx.G.insurancePaid = true; INS.day = dayKey(); INS.n = (INS.n | 0) + 1; INS.paid = (INS.paid | 0) + amount; saveSoon(); addCoins(amount, "insurance"); A.sfxCoin(4); H.toast(`📋 +${amount} payout!`, "gold"); }
+        s.hillel = { atFault, amount, flagged };
         man.say(atFault ? "HA! Told you!" : "...fine. FINE.", { bg: "#ECEFF1" });
         await say("Hillel", line, Object.assign({ auto: 2.6 }, HILLEL));
         if (!alive(s)) return;
