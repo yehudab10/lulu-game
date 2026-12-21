@@ -46,7 +46,7 @@ module.exports = {
       const c0 = await g(`ctx.wallet ? 0 : 0`);
       await drive(`${FD}.desk()`, "buying a seat at the table");
       await g(`(${FD}.F.force.seat = null, true)`);
-      t.check("💺 the seat (a price): a Junior at Kessler Kapital", (await g(`${D}.S().roles.fund && ${D}.S().roles.fund.rank`)) === 1);
+      t.check("💺 the seat (a price): a Junior at Chutzpah Capital", (await g(`${D}.S().roles.fund && ${D}.S().roles.fund.rank`)) === 1);
       await g(`(${D}.quit("fund"), ${D}.S().past = {}, true)`);
       await g(`(() => { ${D}.hire("broker"); ${D}.S().roles.broker.rank = 3; return true; })()`);
       await g(`(${FD}.F.force.desk = 3, true)`);

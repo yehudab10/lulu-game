@@ -119,7 +119,7 @@ module.exports = {
     await step("EAT", async () => {
       await have("kugel");
       await g(`(ctx.G.hearts = Math.max(1, ctx.G.maxHearts - 1), true)`);
-      const r = await g(`${I}.use()`);
+      const r = await g(`${I}.use({ sure: true })`);
       t.check("EAT: hand to her mouth", r && r.verb === "EAT" && (await acting()) === "eat", JSON.stringify(r));
       const held = `${P}.limbs.Arm_R.children.filter(c => c.userData.hiFx)`;
       t.check("…the kugel is in her hand while she eats it", (await g(`${held}.length`)) === 1);
@@ -136,8 +136,10 @@ module.exports = {
     // ── DROP: set down on the pavement ───────────────────────────────────────
     await step("DROP", async () => {
       await have("kugel");
+      await g(`(${I}.debug.R.force.chase = true, true)`);
       const r = await g(`${I}.use()`);
-      t.check("DROP (full hearts): she bends and sets it down", r && r.verb === "DROP" && (await acting()) === "place", JSON.stringify(r));
+      await g(`(${I}.debug.R.force.chase = false, true)`);
+      t.check("DROP (a cop on her tail): she bends and sets it down", r && r.verb === "DROP" && (await acting()) === "place", JSON.stringify(r));
       await t.until(`__lulu3d.ctx.houseitems.debug.act().flying > 0`, "the kugel leaves her hand", 8000);
       await t.until(`!__lulu3d.ctx.foot.debug.F.lulu.action`, "she straightens up", 8000);
       await t.frames(20);
@@ -151,7 +153,7 @@ module.exports = {
       await have("chicken");
       await t.until(`__lulu3d.ctx.houseitems.debug.prop()`, "the chicken in her hand", 10000);
       const r = await g(`${I}.use()`);
-      t.check("SQUEAK: both hands squeeze the chicken", r && r.verb === "DROP" && (await acting()) === "squeeze", JSON.stringify(r) + " " + await acting());
+      t.check("SQUEAK: both hands squeeze the chicken", r && r.verb === "SQUEAK" && (await acting()) === "squeeze", JSON.stringify(r) + " " + await acting());
       await at(0.1);
       t.check("…it squashes", (await g(`${I}.debug.R.prop.scale.y`)) < 0.9, String(await g(`${I}.debug.R.prop.scale.y`)));
       await done();
@@ -164,7 +166,7 @@ module.exports = {
       await g(`(() => { const p = ctx.foot.pos; ${I}.debug.R.force.give = { kind: "neighbour", owner: false, obj: ${I}.debug.anchor(p.x, p.z + 1.8) }; return true; })()`);
       await face();
       const p0 = await live();
-      const r = await g(`${I}.use()`);
+      const r = await g(`${I}.use({ sure: true })`);
       t.check("GIVE: she holds it out", r && r.verb === "GIVE" && (await acting()) === "give", JSON.stringify(r));
       await t.until(`__lulu3d.ctx.houseitems.debug.act().flying > 0`, "it leaves her hand", 8000);
       await shot("give");
@@ -191,21 +193,30 @@ module.exports = {
       await done();
     });
 
-    // ── SHOW ─────────────────────────────────────────────────────────────────
-    await step("SHOW", async () => {
-      await have("trophy");
-      const p0 = await live();
+    // ── the bag (ci/props): put away · take out — animated, never a pop ────────
+    await step("STOW + TAKE", async () => {
+      await have("pan");
+      await t.until(`__lulu3d.ctx.houseitems.debug.prop()`, "the pan in her hand", 10000);
       const r = await g(`${I}.use()`);
-      t.check("SHOW: held up high", r && r.verb === "SHOW" && (await acting()) === "show", JSON.stringify(r));
-      await at(0.7);
-      t.check("…arm straight up, sparkles round it", (await arm()) > 2.4 && (await live()) > p0, `${await arm()} ${p0} → ${await live()}`);
-      await shot("show");
+      t.check("STOW (nothing to do with a pan here): her hand goes to her bag", r && r.verb === "STOW" && (await acting()) === "pocket", JSON.stringify(r) + " " + await acting());
+      await at(0.35);
+      const sc = await g(`${I}.debug.R.prop ? ${I}.debug.R.prop.scale.x : -1`);
+      t.check("…the pan shrinks into it", sc >= 0 && sc < 0.8, String(sc));
+      await shot("stow");
+      await done(); await t.frames(4);
+      t.check("…then her hand is empty (and the pan is still hers)", !(await g(`${I}.debug.prop()`)) && (await g(`${I}.bag`)).some(x => x.id === "pan"));
+      const r2 = await g(`${I}.use()`);
+      t.check("TAKE: a press with an empty hand — out of the bag", r2 && r2.verb === "TAKE" && (await acting()) === "pocket", JSON.stringify(r2));
+      await at(0.3);
+      const s2 = await g(`${I}.debug.R.prop ? ${I}.debug.R.prop.scale.x : -1`);
+      t.check("…it grows into her hand", s2 > 0 && s2 < 0.9, String(s2));
       await done();
+      t.check("…full size", Math.abs((await g(`${I}.debug.R.prop.scale.x`)) - 1) < 0.01);
     });
 
     // ── a context use plays its own action (crumbs for the pigeons) ──────────
     await step("context", async () => {
-      await have("challah");
+      await have("rugelach");
       await g(`(${I}.debug.R.force.ctx = { context: "foodPigeons", near: { x: ctx.foot.pos.x, z: ctx.foot.pos.z + 5 } }, true)`);
       const p0 = await live();
       const r = await g(`${I}.use()`);

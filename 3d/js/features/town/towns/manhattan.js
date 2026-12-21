@@ -18,6 +18,7 @@ const ew = (name, z, a0, a1, o = {}) => Object.assign({ name, axis: "ew", c: z, 
 const TA = GRID.tunnels.a, TB = GRID.tunnels.b;
 const STONE = ["#C9B99A", "#BFAE8E", "#D2C4A8", "#B5A389", "#CBBFA6"], BRICK = ["#9C5B45", "#8E4E3B", "#A8674F", "#7F4A3A"];
 const GLASS = ["#7FA6C2", "#6F97B5", "#8DB3CC", "#5E87A6"];
+const AWN = ["#2E7D32", "#C62828", "#1565C0", "#F9A825", "#6A1B9A", "#00838F", "#4E342E"], FASCIA = ["#263238", "#1B5E20", "#4A148C", "#B71C1C", "#0D47A1", "#3E2723"];
 const pick = (a, R) => a[Math.floor(R() * a.length)];
 const TOWERS = ["mh_tower_a", "mh_tower_b", "mh_tower_c", "mh_low", "mh_low", "mh_tower_a"];
 
@@ -70,9 +71,10 @@ export default {
         lotBank: { lot: true, among: "towers", dims: { w: 46, d: 46, prot: 0 }, u: 0, spot: "mhBank" },
     },
     tintsFor(k, R) {
-        if (k === "mh_tower_c") return { Walls: pick(GLASS, R) };
-        if (k === "mh_low") return { Walls: pick(BRICK, R) };
-        if (k.startsWith("mh_")) return { Walls: pick(STONE, R) };
+        const shop = { Awning: pick(AWN, R), Fascia: pick(FASCIA, R) };
+        if (k === "mh_tower_c") return Object.assign({ Walls: pick(GLASS, R) }, shop);
+        if (k === "mh_low") return Object.assign({ Walls: pick(BRICK, R) }, shop);
+        if (k.startsWith("mh_")) return Object.assign({ Walls: pick(STONE, R) }, shop);
         return null;
     },
     // rows of towers outside the blocks: east of Water St, north of Canal St (either side of the Times Square block)
@@ -83,14 +85,15 @@ export default {
     ],
     spots: {},
     people: [],
-    crowd: { walkers: 160, weights: { "Gelt St": 5, Broadway: 4, "Broke St": 3, "West St": 1, "Water St": 1, "Pine St": 1, "Canal St": 1, "Dead Battery Pl": 2 },
+    // (Gelt St + its kerbs, the five lots and Kugel Green are ci/wallst's crowd — ours walks the rest of Manhattan)
+    crowd: { walkers: 140, weights: { "Gelt St": 0, Broadway: 4, "Broke St": 1, "West St": 1, "Water St": 1, "Pine St": 1, "Canal St": 1, "Dead Battery Pl": 2 },
         tops: ["#263238", "#37474F", "#1A237E", "#FFFFFF", "#455A64", "#212121", "#5D4037", "#B0BEC5", "#0D47A1", "#FAFAFA"],
         bottoms: ["#212121", "#263238", "#37474F", "#424242", "#1A237E", "#3E2723"],
         porches: 0, bikes: 0, mix: { man: 6, woman: 5, pair: 3, stroller: 1, scooter: 1, dog: 1 }, porchMix: { reader: 1 } },
     bikes: 0, geese: 0,
     notices: [],
     // the harbour south of Dead Battery Park + the river west of West St (the tubes run under them: a grassy berm each)
-    water: [{ x0: XW - 900, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: XW - 900, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
+    water: [{ x0: TB.from - 80, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: TB.from - 80, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
     woods: [],
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [

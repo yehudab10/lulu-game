@@ -14,10 +14,12 @@ import { holyNow, worldNow } from "../storefronts/hours.js";
 import { current } from "../interiors/engine.js";
 import { S as CS, K as CK, hire, startShift, blocked, why, quit, left, rankName, INDOOR } from "../careers/engine.js";
 import { RANKS, SWITCH as CSWITCH } from "../careers/data.js";
-import { SWITCH, ID, STANDIN, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, CLIENTS, NAMES } from "./data.js";
+import { SWITCH, ID, STANDIN, WROOMS, HOSTS, HOST, L, L2, L3, LICENCE, BADGE, FUND_IN, REG_EXAM, AGENCY, L4, L5, CLIENTS, NAMES } from "./data.js";
 import * as R from "./rules.js";
 import BROKER, { TRADER, ANALYST, FUNDR, REG } from "./roles.js";
 import { RG, runCase } from "./regulator.js";
+import { CR, bindCrook, chatFin } from "./crook.js";
+import { bindLinks, linksDebug } from "./links.js";
 import { FD as FUNDD, bindFund, nav as fundNav } from "./fund.js";
 import "./trader.js";
 import { report, bindSave, covered, AN } from "./analyst.js";
@@ -43,7 +45,7 @@ const now = () => (F.clock != null ? F.clock : Date.now());
 const log = (ev, d = {}) => { F.log.push(Object.assign({ ev, at: now() }, d)); if (F.log.length > 80) F.log.shift(); };
 const SAVE = store(ID, R.blank());
 Object.assign(SAVE, R.clean(SAVE));
-bindSave(SAVE); bindFund(SAVE);
+bindSave(SAVE); bindFund(SAVE); bindCrook(SAVE); bindLinks(SAVE);
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 /** On for her right now. */
@@ -53,41 +55,50 @@ const shut = () => (F.force.shut != null ? !!F.force.shut : (() => { try { retur
 const hourNow = () => { if (F.force.hour != null) return F.force.hour; try { const d = worldNow(); return d && d.getHours ? d.getHours() : 12; } catch (e) { return 12; } };
 const open = () => !shut() && hourNow() >= HOST.open[0] && hourNow() < HOST.open[1];
 
-// ── where the desk stands: ci/wallst's brokerage (when it exists), else the stand-in ──
-/** The spot map of the desk in room `id` → { desk, her, client, host, door } | null. */
-export function spots(id) {
-    try {
-        const W = ctx.wallst;
-        if (W && W.room) { const r = W.room("brokerage"); if (r && r.id === id && r.spots && r.spots.desk) return Object.assign({}, STANDIN, r.spots); }
-    } catch (e) { /* */ }
-    return id === STANDIN.room ? STANDIN : null;
+// ── where the desks stand: ci/wallst's rooms on Gelt Street (when its street is on), else the stand-in in the bank ──
+const ALL = ["broker", "trader", "analyst", "fund", "regulator"];
+const wallstLive = () => { try { const W = ctx.wallst; return !!(W && W.on && W.room && ctx.enabled("wallst")); } catch (e) { return false; } };
+/** Room id → { key, S (the spot map), jobs, host } | null. */
+export function deskAt(id) {
+    if (wallstLive()) {
+        for (const [k, v] of Object.entries(WROOMS)) if (ctx.wallst.room(k) === id) return { key: k, S: v.S, jobs: v.jobs, host: HOSTS[v.host] };
+        return null;
+    }
+    return id === STANDIN.room ? { key: "standin", S: STANDIN, jobs: ALL, host: HOSTS.feivish } : null;
 }
-/** The brokerage's room id now. */
-export function deskRoom() {
-    try { const W = ctx.wallst; if (W && W.room) { const r = W.room("brokerage"); if (r && r.id && r.spots && r.spots.desk) return r.id; } } catch (e) { /* */ }
+/** The spot map of the desk in room `id` → { desk, her, client, host, door } | null. */
+export const spots = id => { const d = deskAt(id); return d ? d.S : null; };
+/** Where a job's desk is now → the room id. */
+export function deskRoom(job = "broker") {
+    if (wallstLive()) for (const [k, v] of Object.entries(WROOMS)) if (v.jobs.includes(job)) return ctx.wallst.room(k);
     return STANDIN.room;
 }
 
+// (careers' ONE hook for a workplace off the town grid — corporate set it first; chained, never replaced: she is at a finance
+//  desk = at work, wherever that room's street is)
+{ const prev = CK.placeOk; CK.placeOk = () => { try { if (prev && prev()) return true; } catch (e) { /* */ } try { const rt = current(); return !!(rt && !rt.disposed && ctx.state === "interior" && deskAt(rt.def.id)); } catch (e) { return false; } }; }
+
 on("interior:enter", e => {
-    if (!e || !live() || !(SWITCH.broker || SWITCH.trader || SWITCH.analyst || SWITCH.fund || SWITCH.regulator)) return;
+    if (!e || !live() || !ALL.some(k => SWITCH[k])) return;
     const rt = current();
-    if (!rt || !rt.hot || e.id !== deskRoom()) return;
+    if (!rt || !rt.hot) return;
+    const at = deskAt(e.id);
+    if (!at || !at.jobs.some(k => SWITCH[k])) return;
     if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
-    const S = spots(e.id);
-    if (!S) return;
+    const S = at.S;
     try { buildDesk(rt, S); } catch (err) { console.error("[finance] desk", err); }
-    rt.data.finS = S;
-    if (open()) placeHost(rt, S);
-    rt.hot({ id: "finDesk", x: S.her.x - 0.3, z: S.her.z - 0.5, r: 1.3, label: L.desk, action: r => desk(r) });
-    log("room", { id: e.id, open: open() });
+    rt.data.finS = S; rt.data.finAt = at;
+    if (open()) placeHost(rt, S, at.host);
+    rt.hot({ id: "finDesk", x: S.her.x - 0.3, z: S.her.z - 0.5, r: 1.3, label: at.key === "regulator" ? "🕵️ The investigator's desk" : at.key === "fundFloor" ? "🏦 The fund's desk" : L.desk, action: r => desk(r) });
+    log("room", { id: e.id, open: open(), key: at.key });
 });
-async function placeHost(rt, S) {
-    try { await ensureModels(["npcMan"]); } catch (e) { /* */ }
+async function placeHost(rt, S, H0) {
+    try { await ensureModels([H0.model || "npcMan"]); } catch (e) { /* */ }
     if (rt.disposed || rt.byId.finHost) return;
-    const rec = rt.person("finHost", "npcMan", { x: S.host.x, z: S.host.z, ry: S.host.ry }, { name: HOST.name, colors: HOST.colors, collide: false, faceLulu: true });
+    const rec = rt.person("finHost", H0.model || "npcMan", { x: S.host.x, z: S.host.z, ry: S.host.ry }, { name: H0.name, colors: H0.colors, collide: false, faceLulu: true });
     rec.pose = {};
 }
-const hostO = rt => ({ person: rt.byId.finHost || null, emoji: "📈", color: "#1B5E20", name: HOST.name });
+const hostO = rt => { const H0 = (rt.data.finAt && rt.data.finAt.host) || HOSTS.feivish; return { person: rt.byId.finHost || null, emoji: "📈", color: "#1B5E20", name: H0.name }; };
 
 /** The jobs at this desk, in order: role row + how she gets in + the switch. */
 const JOBS = [
@@ -99,11 +110,11 @@ const JOBS = [
 ];
 /** THE DESK (golden rule 13): it asks. */
 async function desk(rt) {
-    const o = hostO(rt), who = HOST.name;
+    const o = hostO(rt), who = o.name, here = (rt.data.finAt && rt.data.finAt.jobs) || ALL;
     if (!open()) { await rt.say("📈 The desk", shut() ? L.deskShut : L.deskNight, { emoji: "📈", color: "#1B5E20" }); return; }
     for (let n = 0; n < 8; n++) {
         const rows = [];
-        if (careersOn()) for (const j of JOBS) if (SWITCH[j.sw] && CSWITCH[j.sw]) rows.push(jobRow(j));
+        if (careersOn()) for (const j of JOBS) if (SWITCH[j.sw] && CSWITCH[j.sw] && here.includes(j.r.id)) rows.push(jobRow(j));
         rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, L.chat[(SAVE.n.chat = ((SAVE.n.chat | 0) + 1)) % L.chat.length], o); saveSoon(); return true; } });
         const held = JOBS.find(j => CS().roles[j.r.id]);
         const greet = held ? L.greetBroker(rankName(held.r.id, CS().roles[held.r.id])) : L.greet;
@@ -219,6 +230,7 @@ async function myJob(rt, who, o, r) {
     const i = F.force.my != null ? F.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (F.force.my != null) F.force.my = null;
     if (i === 0) {
+        if ((id === "broker" || id === "trader") && R.banned(SAVE, R.dayIndex(now()))) { await rt.say(who, L5.bannedDesk, o); return true; }
         const b = blocked(id);
         if (b) { await rt.say(who, why(b, id) || "Not right now.", o); return true; }
         if (!startShift(id)) return true;
@@ -242,9 +254,9 @@ async function myJob(rt, who, o, r) {
 ctx.finance = {
     get on() { return live(); },
     names: NAMES,
-    spots, deskRoom,
+    spots, deskRoom, deskAt,
     /** her finance jobs: { role: rank } */
     jobs() { const out = {}; const s = CS(); for (const id of ["broker", "trader", "analyst", "fund", "regulator"]) if (s.roles[id]) out[id] = s.roles[id].rank; return out; },
-    debug: { F, SAVE, BK, TR, AN, RG, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
+    debug: { F, SAVE, BK, TR, AN, RG, CR, chat: chatFin, links: linksDebug, FUND: FUNDD, nav: fundNav, R, STG, covered, desk: () => { const rt = current(); return rt ? desk(rt) : null; } },
 };
 export default ctx.finance;

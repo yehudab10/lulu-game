@@ -493,7 +493,8 @@ function guestCaught(rt, st, who, line = null) {
     log("caughtGuest", { key: st.home.key, who: who.kind });
 }
 /** She's holding the frying pan (house.js V.held) — the loud way is open to her. */
-const panIn = st => !!st && !!st.V && (st.V.held === "pan" || !!SF.force.pan);
+// (ci/props: her OWN frying pan, carried in her bag — features/houseitems — bashes a safe too)
+const panIn = st => !!st && !!st.V && (st.V.held === "pan" || !!SF.force.pan || !!(ctx.houseitems && ctx.houseitems.has && ctx.houseitems.has("pan")));
 
 /** The dial: a small card (keypad · TRY · leave) — touch, keys, pad. Residents keep living while she turns it. */
 async function openDial(rt, st) {

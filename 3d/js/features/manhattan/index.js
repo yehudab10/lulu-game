@@ -19,6 +19,7 @@ import { L as COACH_LINES } from "../coach/data.js";
 import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, MOUTH, TOLL, GRID, LOTS, KERBS, L } from "./data.js";
 import { tickMouths, reserveMouths, mouthAt, MOUTH_STATE, copyNear } from "./mouth.js";
 import { tickToll, TOLLS } from "./toll.js";
+import { tickCrooked, CROOK, CR, passApi } from "./crooked.js";
 import { tickSwap, SWAP } from "./swap.js";
 import * as TL from "../town/towns/manhattan-lines.js";
 import "./models.js";
@@ -40,12 +41,23 @@ on("boot", () => {
     if (!manhattanSwitch()) return;
     const w = ctx.world;
     if (w && w.reserve) reserveMouths(w);
-    if (w && w.addSign) for (const id of ["a", "b"]) for (const [s0, d, kind] of MOUTH.boards[id]) for (let n = -2; n < 26; n++) {
-        const lines = kind === "half" ? ["DEAD BATTERY TUNNEL", "MANHATTAN · TOLL " + TOLL.price, "½ MI"] : kind === "next" ? ["DEAD BATTERY TUNNEL ↗", "MANHATTAN", "NEXT RIGHT · TOLL " + TOLL.price]
-            : id === "a" ? ["↖ DEAD BATTERY TUNNEL", "MANHATTAN · NEXT LEFT"] : ["↖ HOLLANDAISE TUNNEL", "MANHATTAN · TOLL " + TOLL.price];
-        w.addSign({ s: n * LAP + s0, d, lines, bg: "#1B5E20", fg: "#FFFFFF", w: 5.6, h: 2.6 });
-    }
     if (COACH_LINES && Array.isArray(COACH_LINES.ride) && !COACH_LINES.ride.includes(L.coachLine)) COACH_LINES.ride.push(L.coachLine);
+});
+const BOARDS = new Set();     // (the lap metres of the boards put up so far: tests)
+// ── the highway's boards: put up with their chunk (never in Dina's mode — a pure function of the lap metre) ──
+on("chunk:build", ({ chunk, world, s0, s1 }) => {
+    if (!manhattanOn() || s0 == null || !chunk.sign || (ctx.town && ctx.town.active && !ctx.town.attached)) return;
+    for (const id of ["a", "b"]) for (const [b, d, kind] of MOUTH.boards[id]) {
+        const n0 = Math.floor((s0 - b) / LAP), n1 = Math.ceil((s1 - b) / LAP);
+        for (let n = n0; n <= n1; n++) {
+            const s = n * LAP + b;
+            if (s < s0 || s >= s1) continue;
+            const lines = kind === "half" ? ["DEAD BATTERY TUNNEL", "MANHATTAN · TOLL " + TOLL.price, "½ MI"] : kind === "next" ? ["DEAD BATTERY TUNNEL ↗", "MANHATTAN", "NEXT RIGHT · TOLL " + TOLL.price]
+                : id === "a" ? ["↖ DEAD BATTERY TUNNEL", "MANHATTAN · NEXT LEFT"] : ["↖ HOLLANDAISE TUNNEL", "MANHATTAN · TOLL " + TOLL.price];
+            chunk.sign(world, { s, d, lines, bg: "#1B5E20", fg: "#FFFFFF", w: 5.6, h: 2.6 });
+            BOARDS.add(s);
+        }
+    }
 });
 // ── 📍 the Map ──
 let pinned = false;
@@ -64,6 +76,7 @@ hook("hud", dt => {
     try {
         const copies = tickMouths(manhattanOn);
         tickToll(dt || 1 / 60, copies, shut);
+        tickCrooked(dt || 1 / 60, copies, shut);
         // (from the plaza on, the far side builds a few ms a frame — done long before the swap point)
         const car = ctx.car, at = car && !(ctx.town && ctx.town.active) ? mouthAt(car.s) : null;
         RUN.ahead = !!(at && at.u > MOUTH.plaza.u0 - 30 && manhattanOn());
@@ -128,8 +141,10 @@ ctx.manhattan = {
     kerbs,
     /** The group at Manhattan's origin while she's there (null when she isn't): add your meshes in town-local metres. */
     root: () => (here() ? R.root : null),
+    /** 🛣️ the Easy-Peasy pass: give("own" | "borrowed") · take() · has · marks (how well the booths know her car) */
+    pass: passApi,
     toWorld, toLocal,
-    debug: { SWITCH, CLAIMS, R, LOTS, RUN, TOLLS, SWAP, MOUTH_STATE, copyNear, mouthAt,
+    debug: { SWITCH, CLAIMS, R, LOTS, RUN, BOARDS, TOLLS, CROOK, CR, SWAP, MOUTH_STATE, copyNear, mouthAt,
         /** Tests / QA: put her in Manhattan now — `where`: "a" (deep in the Dead Battery Tunnel, heading north) | "gelt" |
          *  { x, z, h } local. Builds it ahead in slices first (as the tunnel will). → true once she's there. */
         async go(where = "a", speed = 0) {

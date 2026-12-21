@@ -3,7 +3,7 @@
 //   midpoint construction (Lévy) so any instant costs ~LEVELS hashes: no Math.random, nothing stored, the same tape for
 //   everyone. A random walk is a fair game; the −½σ² term makes the PRICE fair too (no drift to ride).
 //   HER WORLD: event jumps (move()) on top — permanent for a drop, a declared fade only for a rise — squashed into ±CAP.total.
-import { LIST, TAPE, FEES, CAP, HOURS, DEPTH, IMPACT } from "./data.js";
+import { LIST, TAPE, FEES, CAP, HOURS, DEPTH, IMPACT, LIFE, NEWS } from "./data.js";
 
 export function h01(s) {
     let h = 2166136261 >>> 0;
@@ -48,13 +48,65 @@ export function eventLog(evs, T) {
         if (!(e.at <= T)) continue;
         let j = Math.log(1 + e.pct);
         if (e.fade > 0 && e.pct > 0) j *= Math.max(0, 1 - (T - e.at) / (e.fade * 86400000));
+        else j *= NEWS.now + (1 - NEWS.now) * Math.min(1, (T - e.at) / (NEWS.lagDays * 86400000));     // (news lands part now, the rest over two days)
         x += j;
     }
     return CAP.total * Math.tanh(x / CAP.total);
 }
 const r2 = x => Math.round(x * 100) / 100;
-/** THE PRICE (coins, 2 decimals) of a row at T with her events. */
-export function priceAt(row, T, evs) { return Math.max(0.05, r2(row.p0 * Math.exp(tapeLog(row, stepOf(T)) + keyLog(row, T) + eventLog(evs, T)))); }
+const Y = LIFE.year;
+/** A ticker's shared life in year y (seeded by the year: the same for everyone): a bust (the shares die), a boom, a crash —
+ *  each at a seeded moment of that year. → [{ at, kind: "bust" | "boom" | "crash", j (log jump) }] */
+export function yearEvents(row, y) {
+    const out = [], base = TAPE.EPOCH + y * Y, k = `${row.t}:${y}`;
+    if (row.boom && h01("boom:" + k) < row.boom) { const [a, b] = LIFE.boom; out.push({ at: base + h01("boomT:" + k) * Y, kind: "boom", j: Math.log(1 + a + (b - a) * h01("boomS:" + k)) }); }
+    if (row.crash && h01("crash:" + k) < row.crash) { const [a, b] = LIFE.crash; out.push({ at: base + h01("crashT:" + k) * Y, kind: "crash", j: Math.log(1 - a - (b - a) * h01("crashS:" + k)) }); }
+    if (row.bust && h01("bust:" + k) < row.bust) out.push({ at: base + h01("bustT:" + k) * Y, kind: "bust", j: 0 });
+    return out.sort((p, q) => p.at - q.at);
+}
+/** What the year's busts / booms / crashes take away on average, given back as growth to the survivors (a market prices
+ *  its risks: the expected year is still `mu` — a bust is a holder's loss, not a drift on everyone). */
+export function lifeComp(row) {
+    const mb = (LIFE.boom[0] + LIFE.boom[1]) / 2, mc = (LIFE.crash[0] + LIFE.crash[1]) / 2;
+    return -Math.log((1 - (row.bust || 0)) * (1 + (row.boom || 0) * mb) * (1 - (row.crash || 0) * mc));
+}
+/** Which listing ("era") of a ticker is trading at T: { e, start, dead (bankrupt and dark), p0 }. A bust ends an era; after
+ *  LIFE.dark a new listing starts at a fresh price. */
+export function eraAt(row, T) {
+    let e = 0, start = TAPE.EPOCH, dead = false;
+    const yT = Math.floor((T - TAPE.EPOCH) / Y);
+    for (let y = 0; y <= yT; y++) for (const ev of yearEvents(row, y)) {
+        if (ev.kind !== "bust" || ev.at < start || ev.at > T) continue;
+        if (T < ev.at + LIFE.dark) { dead = true; start = ev.at; }
+        else { e++; start = ev.at + LIFE.dark; }
+    }
+    const [a, b] = LIFE.relist, p0 = e ? row.p0 * (a + (b - a) * h01(`relist:${row.t}:${e}`)) : row.p0;
+    return { e, start, dead, p0 };
+}
+/** Dividend days (quarterly from the tape's start) in (a, b]. */
+export function exDates(a, b) { const q = Y / LIFE.quarters, out = []; for (let k = Math.floor((a - TAPE.EPOCH) / q) + 1; TAPE.EPOCH + k * q <= b; k++) out.push(TAPE.EPOCH + k * q); return out; }
+/** THE STATE of a row at T with her events: { price, era, dead }. The price = the listing's start price × the shared tape
+ *  since it listed (−½σ²: fair) × its growth (mu) × the year's booms / crashes × the dividends paid out (the price drops by
+ *  each) × her world's news. */
+export function stateAt(row, T, evs) {
+    const E = eraAt(row, T);
+    if (E.dead) return { price: 0, era: E.e, dead: true };
+    const n = stepOf(T), n0 = stepOf(E.start), dt = (T - E.start) / Y;
+    let x = Math.log(E.p0) + tapeLog(row, n) - tapeLog(row, n0) + keyLog(row, T) - keyLog(row, E.start) + (Math.log(1 + (row.mu || 0)) + lifeComp(row)) * dt;
+    for (let y = Math.floor((E.start - TAPE.EPOCH) / Y); y <= Math.floor((T - TAPE.EPOCH) / Y); y++) for (const ev of yearEvents(row, y)) if (ev.kind !== "bust" && ev.at > E.start && ev.at <= T) x += ev.j;
+    if (row.div) x += exDates(E.start, T).length * Math.log(1 - row.div / LIFE.quarters);
+    x += eventLog((evs || []).filter(e => e.at >= E.start), T);
+    return { price: Math.max(0.05, r2(Math.exp(x))), era: E.e, dead: false };
+}
+/** THE PRICE (coins, 2 decimals; 0 while bankrupt). */
+export function priceAt(row, T, evs) { return stateAt(row, T, evs).price; }
+/** The dividends a holder of ONE share from a to b gets (same listing only): [{ at, per }] — per = the price just before × div / 4. */
+export function divsBetween(row, a, b, evs) {
+    if (!row.div) return [];
+    const out = [];
+    for (const x of exDates(a, b)) { const s = stateAt(row, x - 1, evs), s2 = stateAt(row, a, evs); if (s.dead || s.era !== s2.era) continue; out.push({ at: x, per: s.price * row.div / LIFE.quarters }); }
+    return out;
+}
 /** The shared market's own index at T (no events: the same number for everyone). */
 export function indexAt(T, base = 1000) { const sm = sig(TAPE.mvol), n = stepOf(T); return r2(base * Math.exp(sm * walk("mkt", n) - 0.5 * sm * sm * n)); }
 

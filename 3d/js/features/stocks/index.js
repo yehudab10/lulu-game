@@ -10,7 +10,7 @@
 //             world's events → move() + the bell (stocks:open / stocks:close)
 //
 //  ctx.stocks = { on, account, accounts, tickers, quote, history, open, buy, sell, holdings, move, know, knows, trades, broker, board, debug }
-//  Events: stocks:move · stocks:trade · stocks:open · stocks:close · stocks:account
+//  Events: stocks:move · stocks:trade · stocks:open · stocks:close · stocks:account · stocks:dividend
 //  THE SWITCH: data.js › SWITCH (OFF until the sim + the played test are green; `?stocks=1`). While OFF the readers still
 //  answer with the right shapes and every writer says { ok: false, why: "off" }.
 // ─────────────────────────────────────────────────────────────────────────
@@ -35,15 +35,17 @@ const evs = t => S.ev[t] || [];
 const r2 = x => Math.round(x * 100) / 100;
 const OFF = { ok: false, why: "off" };
 
-function tickers() { return LIST.map(r => ({ t: r.t, co: r.co, name: r.name, short: r.short, what: r.what, mark: r.mark, color: r.color, sector: r.sector })); }
+function tickers() { return LIST.map(r => ({ t: r.t, co: r.co, name: r.name, short: r.short, what: r.what, mark: r.mark, color: r.color, sector: r.sector, books: r.books, div: r.div || 0 })); }
 function sessionStart(T) { const d = new Date(T); d.setHours(0, 0, 0, 0); return d.getTime() + 9 * 3600e3; }
 function mood(T) { const a = R.indexAt(T, INDEX.base), o = R.indexAt(Math.min(T, sessionStart(T)), INDEX.base), c = a / o - 1; return c > 0.002 ? "up" : c < -0.002 ? "down" : "flat"; }
 function quote(t, T = now()) {
     const row = R.rowOf(t);
     if (!row) return null;
-    const price = R.priceAt(row, T, evs(t)), open = R.priceAt(row, Math.min(T, sessionStart(T)), evs(t));
+    const st = R.stateAt(row, T, evs(t)), so = R.stateAt(row, Math.min(T, sessionStart(T)), evs(t)), price = st.price;
+    const open = so.era === st.era && !so.dead ? so.price : price;
     const change = open ? r2((price / open - 1) * 1e4) / 1e4 : 0, sp = R.spreadOf(change), D = R.depthOf(t);
-    return { t, price, open, change, mood: mood(T), bid: r2(price * (1 - sp) / R.impact(xOf(t, false, "sell", T), D)), ask: r2(price * (1 + sp) * R.impact(xOf(t, false, "buy", T), D)), at: T };
+    return { t, price, open, change, mood: mood(T), bid: r2(price * (1 - sp) / R.impact(xOf(t, false, "sell", T), D)), ask: r2(price * (1 + sp) * R.impact(xOf(t, false, "buy", T), D)), at: T,
+        era: st.era, dead: st.dead, books: row.books, div: row.div || 0 };
 }
 function history(t, n = 48, step = TAPE.TICK) {
     const row = R.rowOf(t), T = now();
@@ -88,12 +90,11 @@ function know(t, key, at = now(), src = "") {
 const knows = (t, since = now() - FRESH) => S.marks.filter(m => (!t || m.t === t) && m.at >= since);
 const trades = (since = 0) => S.tr.filter(x => x.at >= since);
 
-// ── 🪙 trading (golden rule 5's market exception: real coins only with ctx.adult; practice shares otherwise) ──
+// ── 🪙 trading (golden rule 5's market exception: a natural market — real risk both ways, for everyone; practice to learn) ──
 const NO = (why, x = {}) => Object.assign({ ok: false, n: 0, price: 0, paid: 0, fee: 0, why }, x);
 /** Open an account: practice (paper, PRACTICE.cash once) or real (coins — only with the 18+ switch). */
 function account(practice = true) {
     if (!live()) return NO("off");
-    if (!practice && !ctx.adult) return NO("adult");
     if (practice) { if (!S.acct.practice) { S.acct.practice = true; S.pr.cash = PRACTICE.cash; } }
     else S.acct.real = true;
     saveNow(); emit("stocks:account", { practice: !!practice });
@@ -104,7 +105,6 @@ function check(t, n, practice) {
     if (dina()) return "dina";
     if (!R.rowOf(t)) return "ticker";
     if (practice ? !S.acct.practice : !S.acct.real) return "account";
-    if (!practice && !ctx.adult) return "adult";
     if (!open().open) return "closed";
     if (!(n >= 1 && n === Math.floor(n) && Number.isFinite(n))) return "size";
     return "";
@@ -126,16 +126,36 @@ function record(t, side, n, price, fee, paid, practice, x) {
 }
 /** Fill n shares now: the price walks against her (depth), worse past the float. */
 function filled(t, side, n, practice) { const q = quote(t); return R.fill(t, q.price, side, n, xOf(t, practice, side), q.change); }
+/** 💵 Dividends: a holder of a company that really earns is paid each quarter (rules.js › divsBetween: the price drops by it
+ *  that day, so buying for one is no free step). Settled before every trade, on boot and once a minute. */
+function settle(practice, t, T = now()) {
+    const H = practice ? S.pr.h : S.h, h = H[t], row = R.rowOf(t);
+    if (!h || !h.n || !row) return 0;
+    const from = h.divAt || T;
+    h.divAt = T;
+    if (!row.div || from >= T || h.era !== R.eraAt(row, from).e) return 0;
+    let got = (h.frac || 0);
+    for (const d of R.divsBetween(row, from, T, evs(t))) got += d.per * h.n;
+    const coins = Math.floor(got);
+    h.frac = r2(got - coins);
+    if (coins > 0) { if (practice) S.pr.cash = r2(S.pr.cash + coins); else { wallet.add(coins); flushShared(); } emit("stocks:dividend", { t, coins, practice: !!practice }); }
+    return coins;
+}
+export function settleAll() { if (!live()) return 0; let c = 0; for (const p of [false, true]) for (const t of Object.keys(p ? S.pr.h : S.h)) c += settle(p, t); if (c) saveNow(); return c; }
 function buy(t, n = 1, opts = {}) {
     const practice = !!opts.practice, why = check(t, n, practice);
     if (why) return NO(why);
+    if (quote(t).dead) return NO("dead");
+    if (!opts.dry) settle(practice, t);
     const f = filled(t, "buy", n, practice), H = practice ? S.pr.h : S.h, h = H[t] || { n: 0, cost: 0 };
     const out = { n, price: f.avg, paid: f.paid, fee: f.fee, deep: f.deep };
     if (practice ? S.pr.cash < f.paid : wallet.coins < f.paid) return NO("coins", out);
     if (opts.dry) return Object.assign({ ok: true, why: "dry" }, out);
     if (practice) S.pr.cash = r2(S.pr.cash - f.paid);
     else if (!wallet.spend(f.paid)) return NO("coins", out);
-    H[t] = { n: h.n + n, cost: h.cost + f.paid };
+    const era = quote(t).era;
+    if (h.n && h.era !== era) { h.n = 0; h.cost = 0; }                 // (old shares of a bankrupt listing are wallpaper)
+    H[t] = { n: h.n + n, cost: h.cost + f.paid, era, divAt: h.divAt || now(), frac: h.frac || 0 };
     record(t, "buy", n, f.avg, f.fee, f.paid, practice, f.x);
     return Object.assign({ ok: true, why: "" }, out);
 }
@@ -144,10 +164,13 @@ function sell(t, n = 1, opts = {}) {
     if (why) return NO(why);
     const H = practice ? S.pr.h : S.h, h = H[t];
     if (!h || h.n < n) return NO("shares");
+    const q0 = quote(t);
+    if (q0.dead || h.era !== q0.era) { if (opts.dry) return Object.assign({ ok: true, why: "dry", n, price: 0, paid: 0, fee: 0, dead: true }); delete H[t]; saveNow(); return Object.assign({ ok: true, why: "dead", n, price: 0, paid: 0, fee: 0, dead: true }); }
+    if (!opts.dry) settle(practice, t);
     const f = filled(t, "sell", n, practice), out = { n, price: f.avg, paid: f.paid, fee: f.fee, deep: f.deep };
     if (opts.dry) return Object.assign({ ok: true, why: "dry" }, out);
     const cost = Math.round(h.cost * n / h.n);
-    if (h.n === n) delete H[t]; else H[t] = { n: h.n - n, cost: h.cost - cost };
+    if (h.n === n) delete H[t]; else Object.assign(h, { n: h.n - n, cost: h.cost - cost });
     if (practice) S.pr.cash = r2(S.pr.cash + f.paid); else if (f.paid) { wallet.add(f.paid); flushShared(); }
     record(t, "sell", n, f.avg, f.fee, f.paid, practice, f.x);
     return Object.assign({ ok: true, why: "" }, out);
@@ -159,23 +182,25 @@ function holdings(practice = false) {
         if (!h || !h.n) continue;
         const q = quote(t);
         if (!q) continue;
-        const v = r2(h.n * q.price * (1 - R.spreadOf(q.change)) / R.impact(xOf(t, practice, "sell"), R.depthOf(t)));
-        rows.push({ t, n: h.n, cost: h.cost, value: v, change: q.change });
+        const dead = q.dead || h.era !== q.era, v = dead ? 0 : r2(h.n * q.price * (1 - R.spreadOf(q.change)) / R.impact(xOf(t, practice, "sell"), R.depthOf(t)));
+        rows.push({ t, n: h.n, cost: h.cost, value: v, change: dead ? -1 : q.change, dead });
         value += v; cost += h.cost;
     }
     return Object.assign(practice ? { cash: S.pr.cash } : {}, { rows, value: r2(value), cost: r2(cost) });
 }
 function board(T = now()) {
     const o = open(T);
-    const rows = LIST.map(r => { const q = quote(r.t, T); return { t: r.t, short: r.short, price: q.price, change: q.change, up: q.change >= 0, mark: r.mark, color: r.color }; });
+    const rows = LIST.map(r => { const q = quote(r.t, T); return { t: r.t, short: r.short, price: q.price, change: q.change, up: q.change >= 0, mark: r.mark, color: r.color, books: r.books, dead: q.dead }; });
     return { open: o.open, why: o.why, rows, index: R.indexAt(T, INDEX.base), line: o.line };
 }
 
 ctx.stocks = {
     get on() { return live(); },
     tickers, quote, history, open, buy, sell, holdings, move, know, knows, trades, board,
-    account, accounts: () => ({ real: !!S.acct.real, practice: !!S.acct.practice }),
+    settle: settleAll, account, accounts: () => ({ real: !!S.acct.real, practice: !!S.acct.practice }),
     broker: { desk: (rt, who) => B.desk(rt, who), phone: () => B.phone() },
     debug: { S, DBG, FORCE: DBG.FORCE, R, SWITCH, D, today },
 };
 
+// (a save from before the market had listings that die: its holdings belong to today's listing)
+try { for (const H of [S.h, S.pr.h]) for (const [t, h] of Object.entries(H || {})) { const row = R.rowOf(t); if (row && h && h.era == null) { h.era = R.eraAt(row, now()).e; h.divAt = h.divAt || now(); } } } catch (e) { /* */ }

@@ -8,6 +8,7 @@ import { signTexture } from "../../world.js";
 import { GRID, LOTS } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
+import DEF from "../town/towns/manhattan.js";
 
 const TA = GRID.tunnels.a, TB = GRID.tunnels.b;
 /** The tubes' paths in town-local metres: t from the portal INTO the tube, r to the right of that way in. */
@@ -54,6 +55,8 @@ export function buildInside(root, claimed) {
         const T = buildTube({ len: P.len, P: P.P, style: id, berm: true, sign: id === "a" ? L.SIGNS.tunnelA : L.SIGNS.tunnelB, name: "MhTube" + id.toUpperCase() });
         add(T.group); own.push(T);
         cols.push(...T.colliders);
+        // the boards inside: the limit, every 300 m, over the way out
+        for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
     }
     const B = [];
     // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side)
@@ -68,6 +71,38 @@ export function buildInside(root, claimed) {
         const bx = face === "e" ? x1 + 0.15 : face === "w" ? x0 - 0.15 : cx, bz = face === "n" ? z1 + 0.15 : face === "s" ? z0 - 0.15 : cz;
         const ry = face === "e" ? Math.PI / 2 : face === "w" ? -Math.PI / 2 : face === "s" ? Math.PI : 0;
         add(board(P.reserved ? L.SIGNS.timesSq : L.SIGNS.hoarding, bx, P.reserved ? 4.2 : 3.4, bz, P.reserved ? 14 : 7, P.reserved ? 3.5 : 1.75, ry, P.reserved ? "#212121" : "#5D4037", P.reserved ? "#FFEB3B" : "#FFFFFF"));
+    }
+    // the street furniture: lamps (pole, arm, lit head) every 28 m both sides, a bin / a hydrant / a news box / a
+    // bollard pair between them — on every grid street (not in the tunnels), kept clear of the corners
+    const heads = [];
+    const xsN = DEF.streets.filter(t => t.axis === "ns" && t.grid !== false).map(t => t.c), zsE = DEF.streets.filter(t => t.axis === "ew" && t.grid !== false).map(t => t.c);
+    for (const st of DEF.streets) {
+        if (st.grid === false) continue;
+        const lanes = st.lanes || 1, curb = st.park === false ? 3.5 * lanes + 0.2 : 3.5 * lanes + 2.1, dd = curb + 0.8;
+        const cross = st.axis === "ns" ? zsE : xsN;
+        let k = 0;
+        for (let a = st.a0 + 14; a < st.a1 - 10; a += 14, k++) {
+            if (cross.some(c => Math.abs(c - a) < 14)) continue;
+            for (const side of [-1, 1]) {
+                const x = st.axis === "ns" ? st.c + side * dd : a, z = st.axis === "ns" ? a : st.c + side * dd;
+                const ox = st.axis === "ns" ? -side : 0, oz = st.axis === "ns" ? 0 : -side;     // (toward the street)
+                if (LOTS.some(P => P.kind !== "plaza" && x > P.x0 - 1 && x < P.x1 + 1 && z > P.z0 - 1 && z < P.z1 + 1)) continue;
+                const kind = (k + (side > 0 ? 1 : 0)) % 2 === 0 ? "lamp" : ["bin", "hydrant", "news", "bollards"][(k + (side > 0 ? 2 : 0)) % 4];
+                if (kind === "lamp") {
+                    B.push([x, 3.2, z, 0.18, 6.4, 0.18, "#37474F"], [x + ox * 1.0, 6.35, z + oz * 1.0, ox ? 2.0 : 0.14, 0.14, oz ? 2.0 : 0.14, "#37474F"], [x, 0.3, z, 0.42, 0.6, 0.42, "#263238"]);
+                    heads.push([x + ox * 1.9, 6.2, z + oz * 1.9]);
+                    cols.push([x, z, 0.3]);
+                } else if (kind === "bin") { B.push([x, 0.5, z, 0.7, 1.0, 0.7, "#2E7D32"], [x, 1.03, z, 0.78, 0.08, 0.78, "#1B5E20"]); cols.push([x, z, 0.45]); }
+                else if (kind === "hydrant") { B.push([x, 0.4, z, 0.36, 0.8, 0.36, "#C62828"], [x, 0.85, z, 0.42, 0.14, 0.42, "#B71C1C"], [x, 0.5, z, 0.6, 0.14, 0.14, "#C62828"]); cols.push([x, z, 0.3]); }
+                else if (kind === "news") { B.push([x, 0.55, z, 0.55, 1.1, 0.5, "#1565C0"], [x + ox * 0.26, 0.85, z + oz * 0.26, ox ? 0.04 : 0.4, 0.3, oz ? 0.04 : 0.4, "#E3F2FD"], [x + 0.65, 0.55, z, 0.55, 1.1, 0.5, "#F9A825"]); cols.push([x, z, 0.5]); }
+                else { for (const o of [-0.9, 0.9]) { const bx = x + (ox ? 0 : o), bz = z + (oz ? 0 : o); B.push([bx, 0.45, bz, 0.26, 0.9, 0.26, "#455A64"]); cols.push([bx, bz, 0.25]); } }
+            }
+        }
+    }
+    if (heads.length) {
+        const hg = boxes(heads.map(([x, y, z]) => [x, y, z, 0.7, 0.22, 0.7, "#FFF3C4"]));
+        const hm = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true })); hm.name = "MhLampHeads";
+        add(hm);
     }
     // Kugel Green: a paved square with a low stone kerb (the statue on it is ci/wallst's)
     const G = LOTS.find(l => l.id === "plaza");

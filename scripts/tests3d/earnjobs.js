@@ -77,7 +77,7 @@ module.exports = {
       await g(`(${RD}.debug.L().n = 6, true)`);
       await g(`(${RD}.debug.RD.next = 0, true)`);
       await t.frames(10);
-      t.check("6 a day: nobody else waves", !(await g(`${RD}.waiting`)));
+      t.check("6 full-pay rides a day: none left at full pay — people still wave, for half (ci/limits: no wall)", (await g(`${RD}.left()`)) === 0);
     });
 
     await step("more shift places", async () => {

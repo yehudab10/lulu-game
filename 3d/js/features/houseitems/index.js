@@ -15,12 +15,12 @@
 //  Events: houseitems:add {id, from, stolen} · houseitems:use {id, verb, target} · houseitems:gone {id}
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
-import { ctx, on, emit, addActor } from "../../core/ctx.js";
+import { ctx, on, emit, addActor, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
-import { input, addTouchButton } from "../../input.js";
+import { input, addTouchButton, glyph } from "../../input.js";
 import { models, ensureModels } from "../../models.js";
-import { ID, BAG_MAX, CAP, ITEMS, LINES } from "./data.js";
+import { ID, BAG_MAX, CAP, ITEMS, LINES, LABELS, SHORT, MARKS, STARE, WORLD, AGAIN } from "./data.js";
 import { makeProp } from "./props.js";
 import { shared } from "../../core/save.js";
 import { tone } from "../interiors/fx.js";
@@ -30,18 +30,22 @@ import { G as GADGET, fireOnFoot, missilesN, spend, onMissileHit } from "./gadge
 import { kickNear } from "../life/wind.js";
 import { alarmClear } from "../life/alarm.js";
 import { PORCH, tackle } from "../crime/porch.js";
-import { play, busy, fly, streetEnv, roomEnv, actInfo, clearActs } from "./act.js";
+import { play, busy, fly, streetEnv, roomEnv, otherEnv, actInfo, clearActs, playCar, actFor, hasAct, VERB_ACT, WIRE } from "./act.js";
+import { current as currentRoom } from "../interiors/engine.js";
 
-const S = store("houseitems", { bag: [], hand: 0 });
+const S = store("houseitems", { bag: [], hand: 0, away: false, mem: {} });
+if (!S.mem || typeof S.mem !== "object") S.mem = {};
 if (!Array.isArray(S.bag)) S.bag = [];
-const R = { eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
+const R = { arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const log = (ev, d = {}) => { R.log.push(Object.assign({ ev }, d)); if (R.log.length > 60) R.log.shift(); emit("houseitems:" + ev, d); };
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.phase === "walk");
 const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
 // (the hand can also hold the 🌶️ pepper spray she bought: the slot after the bag — then the item button is garage's spray)
-const cur = () => (S.hand < S.bag.length ? S.bag[S.hand] : null);
+// (ci/props: the hand can be EMPTY — `S.away`: everything is in her pockets; a press takes the next thing out)
+const cur = () => (!S.away && S.hand < S.bag.length ? S.bag[S.hand] : null);
+const pocketed = () => !!(S.away && S.bag.length);
 const pepperN = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
 const slots = () => S.bag.length + (pepperN() > 0 ? 1 : 0);
 const driving = () => !!(ctx.state === "playing" && ctx.car && !(ctx.foot && ctx.foot.active));
@@ -49,9 +53,15 @@ const driving = () => !!(ctx.state === "playing" && ctx.car && !(ctx.foot && ctx
 // ── the bag ──────────────────────────────────────────────────────────────
 export function add(id, from = null, stolen = true) {
     if (!ITEMS[id]) return false;
-    if (S.bag.length >= BAG_MAX) S.bag.shift();         // (a full bag: the oldest thing is left behind — "no room")
+    if (S.bag.length >= BAG_MAX) {
+        // (ci/props: hand + 2 pockets full — the new thing stays where it was, OUT LOUD: never a silent loss of what she had)
+        say(fill(pick(LINES.FULL), { item: ITEMS[id].name }));
+        log("full", { id, from });
+        return false;
+    }
     S.bag.push({ id, from, stolen: !!stolen, uses: ITEMS[id].uses || 0 });
-    S.hand = S.bag.length - 1;
+    if (!ITEMS[id].make) ensureModels(["homesItems"]).catch(() => { });      // (the house's own things: drawn from homes_items — at the wheel too)
+    S.hand = S.bag.length - 1; S.away = false;
     saveSoon();
     log("add", { id, from, stolen: !!stolen });
     return true;
@@ -61,13 +71,15 @@ function gone(i = S.hand) {
     if (!it) return;
     S.bag.splice(i, 1);
     S.hand = Math.max(0, Math.min(S.hand, S.bag.length - 1));
+    if (!S.bag.length) S.away = false;
     saveSoon();
     log("gone", { id: it.id });
 }
 export function swap() {
     const n = slots();
-    if (n < 2) return false;
-    S.hand = (S.hand + 1) % n; saveSoon();
+    if (n < 2 && !(n === 1 && S.away)) return false;
+    S.hand = (S.hand + 1) % n; S.away = false; saveSoon();      // (from an empty hand too: the NEXT thing comes out)
+    if (onFoot()) act("TAKE", { held: () => R.prop });
     const it = cur();
     const line = it ? `*swaps to the ${ITEMS[it.id].name}* ${ITEMS[it.id].emoji}` : "*swaps to the pepper spray* 🌶️";
     if (driving()) carSay(line); else say(line);
@@ -130,58 +142,110 @@ function anchor(x, z, y = 2.0) {
     const o = new THREE.Object3D(); o.position.set(x, y - 2.0, z); ctx.scene.add(o); tmp.push({ o, t: 4 });
     return o;
 }
+// (ci/props: every line here answers what SHE just pressed — `own`: never rationed away by the pop-up budget)
 function say(text, obj = null, dur = 2.6) {
-    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, text, dur); } catch (e) { /* */ }
+    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, text, dur, { own: true }); } catch (e) { /* */ }
     return false;
 }
 
-// ── use ──────────────────────────────────────────────────────────────────
-/** Use what's in hand: the first verb that makes sense here. → { verb, target } | null */
-export function use() {
-    const it = cur();
-    if (!it || !onFoot()) return null;
-    const D = ITEMS[it.id], name = D.name;
-    // first: does THIS place / person give the thing a special use? (contexts.js — data)
-    const m = matchContext(it.id, "street", R.force.ctx || null);
-    if (m) return useContext(it, m, (t, o) => say(t, o));
-    let verb = null, target = null;
-    for (const v of D.verbs) {
-        if (v === "BONK") { const t = bonkTarget(); if (t) { verb = v; target = t; break; } }
-        else if (v === "GIVE") { const t = giveTarget(it); if (t && (!D.giveOwnerOnly || t.owner || t.kind === "fayge")) { verb = v; target = t; break; } }
-        else if (v === "EAT") { if (ctx.G && ctx.G.hearts < ctx.G.maxHearts) { verb = v; break; } }
-        else if (v === "DROP") { verb = v; break; }
-        else { verb = v; break; }       // WEAR / SHOW: always
+// ── 💝 a family's favourite (ci/props): seeded by their door — the right gift = a favour, the wrong one tells her theirs ──
+const FAVS = ["kugel", "rugelach", "challah", "seltzer"];
+export function favouriteOf(key) { let h = 7; for (const c of String(key || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return FAVS[h % FAVS.length]; }
+const famOf = t => (t && t.ped && t.ped.home && t.ped.home.key) || null;
+// ── what a press will do here (the hand chip says it first) ──────────────
+const lbl = (k, id) => fill(LABELS[k] || LABELS.SHOW, { e: ITEMS[id] ? ITEMS[id].emoji : "" });
+/** What the item button would do right here, right now → { verb, label, short, lose, asked, target, ctx } | null.
+ *  `lose`: the thing would be gone (eaten, given, thrown) · `asked`: the place / person asks for exactly that (its owner,
+ *  a chasing cop, a context row) — a loss nobody asked for takes a second press (ci/props: a first press never throws
+ *  away, eats or gives something she can't get back). Nothing to do here → STOW (put it away), never a pointless hat. */
+export function plan(it = cur()) {
+    if (!it) {
+        if (!pocketed()) return null;
+        const nx = S.bag[Math.min(S.hand, S.bag.length - 1)];
+        return { verb: "TAKE", label: lbl("TAKE", nx.id), short: SHORT.TAKE };
     }
-    if (!verb) verb = D.verbs.includes("SHOW") ? "SHOW" : D.verbs[D.verbs.length - 1];
-    const L = LINES[D[verb.toLowerCase()] || verb] || LINES[verb];
+    const D = ITEMS[it.id], one = (D.uses | 0) > 0 && it.uses <= 1;
+    const P = (verb, o = {}) => Object.assign({ verb, label: lbl(o.key || verb, it.id), short: SHORT[verb] || "USE", lose: false, asked: false }, o);
+    if (R.worn && R.worn.id === it.id) return P("UNWEAR");
+    let m = matchContext(it.id, "street", R.force.ctx || null);
+    if (m && m.row.near === "pigeons" && D.verbs.includes("GIVE") && !R.force.ctx && giveTarget(it)) m = null;      // (a person in reach beats the birds)
+    if (m) return P("CTX", { ctx: m, label: m.row.label ? fill(m.row.label, { e: D.emoji }) : lbl("SHOW", it.id), short: SHORT.CTX, lose: !!m.row.consume, asked: true });
+    const f = F();
+    if ((f && f.chase || R.force.chase) && D.food && D.verbs.includes("DROP")) return P("DROP", { lose: true, asked: true });      // (food + a cop on her tail: set it down — he can't resist)
+    for (const v of D.verbs) {
+        if (v === "BONK") { const t = bonkTarget(); if (t) return P(v, { target: t, lose: one, asked: true }); }
+        else if (v === "GIVE") {
+            const t = giveTarget(it);
+            const fav = t && !t.owner && famOf(t) && favouriteOf(famOf(t)) === it.id;
+            if (t && (!D.giveOwnerOnly || t.owner || t.kind === "fayge")) return P(v, { target: t, key: t.owner ? "GIVE_owner" : t.kind === "fayge" ? "GIVE_fayge" : fav ? "GIVE_fav" : "GIVE", lose: true, asked: !!(t.owner || t.kind === "fayge" || fav), fav });
+        }
+        else if (v === "EAT") { if (ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat) return P(v, { lose: true }); }
+        else if (v === "SQUEAK" || v === "WEAR" || v === "SHOW") return P(v);
+        else if (v === "THROW") return P(v, { lose: true });
+        // (DROP: only for a chasing cop, above)
+    }
+    return P("STOW");
+}
+/** Use what's in hand (or take a thing out): what plan() says. → { verb, target } | null. opts.sure: skip the second press. */
+export function use(opts = {}) {
+    if (!onFoot()) return null;
+    const it = cur(), pl = plan(it);
+    if (!pl) return null;
+    if (pl.verb === "TAKE") return takeOut();
+    if (pl.verb === "STOW") return stow();
+    if (pl.lose && !pl.asked && !opts.sure) {
+        const key = it.id + ":" + pl.verb;
+        if (!(R.arm === key && R.armT > 0)) {           // (the first press: she holds it out — the chip says "again: …")
+            R.arm = key; R.armT = 3; R.chipKey = "";
+            act("OFFER", { held: () => R.prop, target: pl.target });
+            log("arm", { id: it.id, verb: pl.verb });
+            return { verb: "ARM:" + pl.verb, target: pl.target ? pl.target.kind : null };
+        }
+    }
+    R.arm = ""; R.armT = 0; R.chipKey = "";
+    if (pl.verb === "CTX") return useContext(it, pl.ctx, (t, o) => say(t, o));
+    const D = ITEMS[it.id], name = D.name, verb = pl.verb, target = pl.target || null;
+    const L = LINES[D.bonkSay || D[verb.toLowerCase()] || verb] || LINES[verb];
     let consumed = false;
     const fresh = () => propOf(it.id);          // a copy of the thing for the action (thrown, handed over, eaten)
     if (verb === "BONK") {
-        const pool = target ? (L[target.kind] || L.thief) : L.none;
-        say(pick(pool), target ? target.obj : null);
-        try { target && target.hit && target.hit(); } catch (e) { console.error("[houseitems] bonk", e); }
+        say(pick(L[target.kind] || L.thief), target.obj);
+        try { target.hit && target.hit(); } catch (e) { console.error("[houseitems] bonk", e); }
         consumed = !!it.uses && --it.uses <= 0;
         // (the pan's swing, the seltzer's spritz, the pillow's feathers, the blower's gale, the balloon's splash, the broom)
-        act(D.bonk || "BONK", { target, prop: fresh, dazeT: target && target.kind === "cop" ? CAP.bonkStun : 0 }, D.bonk === "SPLOOSH");
+        act(actFor("BONK", D), { target, prop: fresh, dazeT: target.kind === "cop" ? CAP.bonkStun : 0 }, D.bonk === "SPLOOSH");
     } else if (verb === "EAT") {
-        const full = R.eat >= CAP.eat;
-        say(fill(pick(full ? LINES.EAT.full : LINES.EAT.kugel), { item: name }).replace(/kugel/g, name));
-        if (!full) { try { heal(1); } catch (e) { /* no run */ } R.eat++; }
-        consumed = true;
-        act("EAT", { prop: fresh, healed: !full }, true);
+        say(fill(pick(LINES.EAT[it.id] || LINES.EAT.any), { item: name }));
+        try { heal(1); } catch (e) { /* no run */ }
+        R.eat++; consumed = true;
+        act("EAT", { prop: fresh, healed: true }, true);
     } else if (verb === "DROP") {
         const f = F();
-        if (D.food) { say(pick(LINES.DROP.food)); if (f && f.chase) { f.chase.stunT = CAP.dropStun; if (f.chase.p) say(pick(LINES.DROP.cop), f.chase.p.obj); } consumed = true; act("DROP", { prop: fresh, keep: 20 }, true); }
-        else { say(pick(LINES.DROP.SQUEAK)); if (f && f.chase) f.chase.stunT = CAP.dropStun / 2; act("SQUEAK", { held: () => R.prop }); }
-        if (D.uses) consumed = --it.uses <= 0 || consumed;
+        say(pick(LINES.DROP.food).replace(/kugel/g, name));
+        if (f && f.chase) { f.chase.stunT = CAP.dropStun; if (f.chase.p) say(pick(LINES.DROP.cop).replace(/KUGEL|kugel/g, name.toUpperCase()), f.chase.p.obj); }
+        consumed = true; act("DROP", { prop: fresh, keep: 20 }, true);
+    } else if (verb === "SQUEAK") {
+        say(pick(LINES.DROP.SQUEAK));
+        const f = F();
+        if (f && f.chase) f.chase.stunT = CAP.dropStun / 2;
+        act("SQUEAK", { held: () => R.prop });
+        noticed("SQUEAK", it.id);
+    } else if (verb === "THROW") {
+        say(fill(pick(LINES.THROW), { item: name }));
+        consumed = true; act(actFor("THROW", D), { target: null, prop: fresh }, true);
     } else if (verb === "GIVE") {
-        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : LINES.GIVE.neighbour;
-        say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN" }), target.obj, 3.2);
+        const fk = famOf(target), fav = fk ? favouriteOf(fk) : null;
+        const favFresh = pl.fav && fk ? fresh("fed", "fed:" + fk) : false;
+        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : pl.fav ? (favFresh ? LINES.GIVE.fav : AGAIN.fed) : fav && D.food ? LINES.GIVE.notFav : LINES.GIVE.neighbour;
+        say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN", fav: fav ? ITEMS[fav].name : "" }), target.obj, 3.2);
+        if (favFresh) { try { ctx.homes && ctx.homes.favour && ctx.homes.favour(fk, "favourite"); } catch (e) { /* */ } }
         if (target.owner && ctx.homes && ctx.homes.returned) ctx.homes.returned(it.from, it.id);
         consumed = true;
         act("GIVE", { target, prop: fresh, owner: !!target.owner }, true);
-    } else if (verb === "WEAR") {
+        remember(target.owner ? "GIVE_owner" : target.kind === "fayge" ? "GIVE_fayge" : pl.fav ? "GIVE_fav" : "GIVE", it.id);
+    } else if (verb === "WEAR" || verb === "UNWEAR") {
         wear(it.id);
+        if (verb === "WEAR" && STARE["WEAR_" + it.id]) noticed("WEAR_" + it.id, it.id);
     } else {
         say(fill(pick(LINES.SHOW), { item: name }));
         act("SHOW", { held: () => R.prop });
@@ -199,6 +263,54 @@ export function use() {
     syncProp(true);
     return { verb, target: target ? target.kind : null };
 }
+/** Put the thing in hand away (her hand is empty; a press takes it out again). Animated: into her bag. */
+function stow() {
+    const it = cur();
+    if (!it) return null;
+    say(fill(pick(LINES.STOW), { item: ITEMS[it.id].name }), null, 1.6);
+    act("STOW", { held: () => R.prop });
+    S.away = true; R.keepT = 0.5; saveSoon();      // (the thing stays drawn in her hand until it reaches the bag)
+    log("use", { id: it.id, verb: "STOW", target: null });
+    return { verb: "STOW", target: null };
+}
+/** Take the next thing out of her bag. */
+function takeOut() {
+    if (!pocketed()) return null;
+    S.away = false; S.hand = Math.min(S.hand, S.bag.length - 1); saveSoon();
+    const it = cur();
+    syncProp(true);
+    say(fill(pick(LINES.TAKE), { item: ITEMS[it.id].name, e: ITEMS[it.id].emoji }), null, 1.6);
+    act("TAKE", { held: () => R.prop });
+    log("use", { id: it.id, verb: "TAKE", target: null });
+    return { verb: "TAKE", target: null };
+}
+/** 🌍 THE WORLD LIMITS IT, NOT A COUNTER (golden rule 14 › no hard limits): was this done here lately? Lately = how long
+ *  the world takes to forget / need it again (data.js WORLD: a stoop gets dirty again, a family digests, the street's
+ *  patience). Records now either way. → true = fresh (it counts), false = "again?" (the world says so, nothing more). */
+function fresh(kind, k) {
+    const now = Date.now(), last = S.mem[k] || 0, ok = !last || now - last > (WORLD[kind] || 3600) * 1000;
+    S.mem[k] = now;
+    const keys = Object.keys(S.mem); if (keys.length > 200) for (const x of keys.sort((a, b) => S.mem[a] - S.mem[b]).slice(0, 50)) delete S.mem[x];
+    saveSoon();
+    return ok;
+}
+/** The street turns to look (homes' crowd) + says what it thinks; the block remembers (react) — the same thing again soon
+ *  after and they've seen it ("again with the chicken?"): no new deed. */
+function noticed(key, id) {
+    const L = STARE[key];
+    const again = !fresh("stare", "stare:" + key + ":" + (ctx.town && ctx.town.id || ""));
+    const pool = again && AGAIN[key] ? AGAIN[key] : L;
+    let who = [];
+    try { if (ctx.homes && ctx.homes.stare) who = ctx.homes.stare(14, 4, pool && pool.grown, pool && pool.kid) || []; } catch (e) { /* */ }
+    R.lastStare = { key, n: who.length, again };
+    if (who.length && !again) remember(key, id);
+    return who;
+}
+function remember(key, id) {
+    const m = MARKS[key];
+    if (!m || !ctx.react || !ctx.react.did) return;
+    try { ctx.react.did("prop:" + key.toLowerCase(), m, [], key === "SWEEP" ? "trade" : "street"); } catch (e) { /* */ }
+}
 // ── the context table's effects (contexts.js rows name one) ──
 const EFFECTS = {
     line: () => true,
@@ -207,12 +319,22 @@ const EFFECTS = {
     kickPile: () => { const me = herPos(); return me ? kickNear(me.x, me.z, 3.4) : false; },
     muffleAlarm: () => { alarmClear(); return true; },
     spendPepper: () => { spend("pepper"); return true; },
+    wearIt: () => true,
+    petPillow: t => { if (!t) return false; if (!fresh("fetch", "pillow:" + (t.id || ""))) return pick(AGAIN.fetch); try { ctx.pets.petted(t.id); } catch (e) { /* */ } return true; },
+    petFetch: t => { if (!t) return false; if (!fresh("fetch", "fetch:" + (t.id || ""))) return pick(AGAIN.fetch); try { ctx.pets.played(t.id); } catch (e) { /* */ } return true; },          // (useContext puts it on: the row's fx is WEAR)
+    // 🧹 a shop's stoop swept: the shops' crowd remembers (once a front a played day)
+    sweepStoop: t => { if (!t || !t.id) return true; if (!fresh("stoop", "stoop:" + t.id)) return pick(AGAIN.stoop); remember("SWEEP", t.id); return true; },
+    // 🧴 a family's porch plants watered: they owe her a favour (homes' family record; once a door a played day)
+    waterPlants: t => { if (!t || !t.key) return false; if (!fresh("plants", "water:" + t.key)) return pick(AGAIN.plants); try { if (ctx.homes && ctx.homes.favour) ctx.homes.favour(t.key, "plants"); } catch (e) { /* */ } remember("WATER", t.key); return true; },
 };
 /** Use a matched context row: its effect, its line, used up if it says so. sayFn(text, anchor) — a bubble here. */
 function useContext(it, m, sayFn, env = null) {
     const { row } = m, id = it ? it.id : "pepper", name = it ? ITEMS[it.id].name : "pepper spray";
-    try { (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
-    sayFn(fill(pick(row.lines), { item: name }), null);
+    let res = null;
+    try { res = (EFFECTS[row.do] || EFFECTS.line)(m.target, it); } catch (e) { console.error("[houseitems] context", row.id, e); }
+    const T0 = m.target && typeof m.target === "object" ? m.target : {};
+    sayFn(fill(typeof res === "string" ? res : pick(row.lines), { item: name, shop: T0.name || "the shop", family: T0.name || "neighbours", pet: T0.name || "the dog" }), null);
+    if (row.do === "wearIt" && it) { const f0 = R.worn && R.worn.id === it.id; if (!f0) wear(it.id, { quiet: true }); log("use", { id, verb: "CTX:" + row.id, target: row.near || null }); emit("stat", { id: "houseItemUses", n: 1 }); syncProp(true); return { verb: "CTX:" + row.id, target: row.near || null }; }
     // what it looks like (the row's `fx`): at the thing / person the row is about, when it has a place
     const T = m.target && typeof m.target === "object" ? m.target : null, tx = T ? (T.x != null ? T.x : T.sp && T.sp.x) : null, tz = T ? (T.z != null ? T.z : T.sp && T.sp.z) : null;
     const target = !env && tx != null && tz != null ? { obj: anchor(tx, tz, 2.0), y: row.fxY != null ? row.fxY : 0.6, kind: row.near } : null;
@@ -242,6 +364,9 @@ export function inRoom(rt, P) {
 function act(kind, opts = {}, hideHand = false) {
     const ok = play(kind, opts);
     R.acts++; R.lastAct = kind;
+    // (friends see it: [code, seq] on her update for a moment — not from a room: rooms send their own pose bits)
+    const code = WIRE.indexOf(kind);
+    if (ok && code >= 0 && !opts.env) R.wire = { code, seq: ((R.wire && R.wire.seq) | 0) % 999 + 1, t: ctx.time || 0 };
     if (ok && hideHand) R.hideT = 1.2;
     return ok;
 }
@@ -283,15 +408,15 @@ function placeWorn(o, id) {
     o.position.set(0, w ? w.y : 1.62, 0);
     o.rotation.set(w ? 0 : Math.PI, 0, 0);
 }
-function wear(id) {
-    if (R.worn && R.worn.id === id) { unwear(); say(fill(pick(LINES.WEAR.off), { item: ITEMS[id].name })); act("UNWEAR", {}); return; }
+function wear(id, opts = {}) {
+    if (R.worn && R.worn.id === id) { unwear(); if (!opts.quiet) say(fill(pick(LINES.WEAR.off), { item: ITEMS[id].name })); act("UNWEAR", {}); return; }
     unwear();
     const p = luluPerson();
     const o = propOf(id);
     const body = p && (p.limbs && p.limbs.Body);
     // (it's hers to wear at once — the rules and other players see it — but it's DRAWN on her head when her hand gets there)
     if (o && body) { placeWorn(o, id); o.visible = false; body.add(o); R.worn = { id, o }; }
-    say(fill(pick(LINES.WEAR.on), { item: ITEMS[id].name }));
+    if (!opts.quiet) say(fill(pick(LINES.WEAR.on), { item: ITEMS[id].name }));
     if (!act("WEAR", { prop: () => propOf(id), attach: () => { if (o) o.visible = true; }, worn: () => o }) && o) o.visible = true;
 }
 function unwear() { if (R.worn && R.worn.o.parent) R.worn.o.parent.remove(R.worn.o); R.worn = null; }
@@ -302,12 +427,49 @@ on("homes:exit", e => {
     if (!ctx.enabled(ID) || !e || !e.held || !ITEMS[e.held]) return;
     add(e.held, e.key, !e.own);
 });
-on("run:start", () => { R.eat = 0; unwear(); clearActs(); R.hideT = 0; });
+on("run:start", () => { R.eat = 0; unwear(); clearActs(); R.hideT = 0; if (S.bag.some(x => ITEMS[x.id] && !ITEMS[x.id].make)) ensureModels(["homesItems"]).catch(() => { }); });
 on("foot:start", () => { ensureModels(["homesItems"]).catch(() => { }); });
 // 🌶️ the pepper spray she bought (features/garage), used on foot: her arm comes up to spray (garage draws the cloud)
 on("item:use", e => { if (e && e.id === "pepper" && e.onFoot) { const p = luluPerson(); if (p && p.act) p.act("spray"); } });
-addTouchButton({ id: "hi_use", emoji: "🎒", label: "USE", action: "item", visible: () => onFoot() && !!cur() });
+addTouchButton({ id: "hi_use", emoji: "🎒", label: "USE", action: "item", visible: () => onFoot() && (!!cur() || pocketed()) });
 addTouchButton({ id: "hi_swap", emoji: "🔄", label: "SWAP", action: "itemSwap", visible: () => (onFoot() || driving()) && slots() > 1 });
+// ── 🎒 the hand chip (ci/props): on foot, under the coins — what's in hand, the pockets, and what the press will DO ──
+css("houseitems", `
+#hud .hud-tl .hi-chip { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 5px 10px; max-width: 290px; }
+.hi-chip .hi-hand { font-size: 22px; line-height: 1; }
+.hi-chip .hi-hand.empty { opacity: .35; font-size: 16px; }
+.hi-chip .hi-pk { display: inline-flex; gap: 2px; font-size: 13px; opacity: .8; padding: 1px 5px; border-radius: 999px; background: rgba(59,33,64,.08); }
+.hi-chip .hi-do { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hi-chip .hi-do.arm { color: #C2185B; }
+body.tv #hud .hud-tl .hi-chip { font-size: 20px; max-width: 420px; } body.tv .hi-chip .hi-hand { font-size: 30px; }
+`);
+let chipEl = null;
+function chip(dt) {
+    R.chipT -= dt;
+    if (R.chipT > 0) return;
+    R.chipT = 0.2;
+    const show = ctx.enabled(ID) && onFoot() && S.bag.length > 0 && !ctx.dialogOpen;
+    if (!show) { if (chipEl) chipEl.style.display = "none"; R.chipKey = ""; return; }
+    if (!chipEl) {
+        const tl = document.querySelector("#hud .hud-tl");
+        if (!tl) return;
+        chipEl = document.createElement("div"); chipEl.className = "pill hi-chip"; chipEl.id = "hiChip";
+        tl.appendChild(chipEl);
+    }
+    let pl = null;
+    try { pl = plan(); } catch (e) { /* a probe's bug never breaks the chip */ }
+    const it = cur(), hand = it ? ITEMS[it.id].emoji : "✋";
+    const pk = S.bag.filter(x => x !== it).map(x => ITEMS[x.id].emoji).join("");
+    const armed = !!(pl && R.arm && R.armT > 0 && it && R.arm === it.id + ":" + pl.verb);
+    const say = pl ? (armed ? "again: " : "") + pl.label.replace(/^\S+\s/, "") : "";
+    const key = [hand, pk, say, input.device, armed].join("|");
+    chipEl.style.display = "";
+    if (key === R.chipKey) return;
+    R.chipKey = key;
+    chipEl.innerHTML = `<b class="hi-hand${it ? "" : " empty"}">${hand}</b>${pk ? `<span class="hi-pk">${pk}</span>` : ""}${say ? `<span class="hi-do${armed ? " arm" : ""}">${input.device === "touch" ? "🎒" : glyph("item")} ${say}</span>` : ""}`;
+    const b = document.getElementById("tx_hi_use");
+    if (b && pl) b.innerHTML = `${it ? ITEMS[it.id].emoji : "🎒"}<small>${armed ? "AGAIN" : pl.short || "USE"}</small>`;
+}
 let actorOn = false;
 function actor() {
     if (actorOn) return;
@@ -320,8 +482,10 @@ function actor() {
             const f = F();
             if (f && f.chase && f.chase.stunT > 0) f.chase.stunT -= dt;
             if (!ctx.enabled(ID)) return true;
-            syncProp();
+            if (R.keepT > 0) R.keepT -= dt; else syncProp();
+            if (R.armT > 0 && (R.armT -= dt) <= 0) { R.arm = ""; R.chipKey = ""; }
             if (R.hideT > 0) R.hideT -= dt;
+            chip(dt);
             if (R.prop) R.prop.visible = !(R.hideT > 0 && busy());
             if (driving() && !ctx.dialogOpen) {          // at the wheel: one press = the hand item's car use (no double-press: eyes on the road)
                 const P = input.pressed || {};
@@ -330,13 +494,13 @@ function actor() {
                 R.pressT = -1;
                 return true;
             }
-            if (!onFoot() || ctx.dialogOpen) { R.pressT = -1; return true; }
+            if (!onFoot() || ctx.dialogOpen) { R.pressT = -1; if (!onFoot()) chip(dt); return true; }
             const P = input.pressed || {};
             if (P.fire && fireOnFoot() === "firework") { const p = luluPerson(); if (p && p.act) p.act("show"); }   // 🚀 on foot: straight up (gadgets.js) — never at anyone
             if (P.itemSwap) { swap(); syncProp(true); }
             // the item button: once = use (after a beat), twice quickly = swap
             // (the window: 0.3 s or 8 frames, whichever is longer — a slow phone's frames are long)
-            if (P.item && cur()) {          // (mid-action too: the new use simply takes over — the button never feels dead)
+            if (P.item && (cur() || pocketed())) {          // (mid-action too: the new use simply takes over — the button never feels dead)
                 if (R.pressT >= 0) { R.pressT = -1; swap(); syncProp(true); }
                 else { R.pressT = 0; R.pressF = 0; }
             } else if (R.pressT >= 0) {
@@ -381,21 +545,27 @@ export function useCar() {
     let consumed = false, target = null;
     if (kind === "TOSS") {
         target = tossTarget(it.id);
+        // (out of the window with nobody to land on = gone for nothing: a second press — ci/props)
+        if (!target && !(R.arm === it.id + ":TOSS" && R.armT > 0)) { R.arm = it.id + ":TOSS"; R.armT = 3; carSay(fill(pick(L.TOSS.arm), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); log("arm", { id: it.id, verb: "CAR:TOSS", car: true }); return { verb: "ARM:CAR:TOSS", target: null }; }
+        R.arm = "";
         carSay(fill(pick(target ? L.TOSS[target.kind] : L.TOSS.none), f));
         try { target && target.hit && target.hit(); } catch (e) { console.error("[houseitems] toss", e); }
-        tossProp(it.id);
+        const carProp = () => propOf(it.id);
+        playCar("TOSS", { prop: carProp, beat: () => tossProp(it.id) });
         consumed = true;
     } else if (kind === "HORN") {
         R.chickenHorn = true;
         carSay(pick(L.HORN));
+        playCar("HORN", { prop: () => propOf(it.id), beat: () => tone(1500, 0.25, "sawtooth", 0.05, 1800) });
         consumed = true;
     } else if (kind === "GIVE_AVIGAIL") {
-        if (ctx.G && ctx.G.avigailRide) { carSay(fill(pick(L.GIVE_AVIGAIL), f)); try { ctx.avigail && ctx.avigail.bump(4, { quiet: true }); } catch (e) { /* */ } consumed = true; target = { kind: "avigail" }; }
-        else carSay(fill(pick(L.noAvigail), f));
+        if (ctx.G && ctx.G.avigailRide) { carSay(fill(pick(L.GIVE_AVIGAIL), f)); playCar("GIVE", { prop: () => propOf(it.id) }); try { ctx.avigail && ctx.avigail.bump(4, { quiet: true }); } catch (e) { /* */ } consumed = true; target = { kind: "avigail" }; }
+        else { carSay(fill(pick(L.noAvigail), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); }
     } else if (kind === "WEAR") {
-        if (R.carWorn === it.id) { ctx.car.attach("head", null); R.carWorn = null; carSay(fill(pick(L.WEAR.off), f)); }
-        else { const o = propOf(it.id); if (o) { o.position.set(0, 0.08, 0); ctx.car.attach("head", o); } R.carWorn = it.id; carSay(fill(pick(L.WEAR.on), f)); }
-    } else carSay(fill(pick(L.none), f));
+        if (R.carWorn === it.id) { playCar("WEAR", { beat: () => ctx.car.attach("head", null) }); R.carWorn = null; carSay(fill(pick(L.WEAR.off), f)); }
+        // (on her head when her hand gets there — the arm brings it up)
+        else { const o = propOf(it.id); if (o) { o.position.set(0, 0.08, 0); o.visible = false; ctx.car.attach("head", o); } R.carWorn = it.id; carSay(fill(pick(L.WEAR.on), f)); if (!playCar("WEAR", { prop: () => propOf(it.id), beat: () => { if (o) o.visible = true; } }) && o) o.visible = true; }
+    } else { carSay(fill(pick(L.none), f)); playCar("SHOW", { prop: () => propOf(it.id), keepProp: true }); }
     log("use", { id: it.id, verb: "CAR:" + kind, target: target ? target.kind : null, car: true });
     emit("stat", { id: "houseItemUses", n: 1 });
     if (consumed) gone();
@@ -431,6 +601,25 @@ function tossProp(id) {
             tone(wet ? 170 : 210, wet ? 0.25 : 0.07, wet ? "sine" : "triangle", 0.1, wet ? 70 : 120);
         } });
 }
+// 🏪 into a shop / a room with something she could swing in hand (a pan, a rolling pin, a broom, a blower…): the keeper
+//    minds — it's put away for the visit (it's still hers). Never in her own home / a house she sneaks into (homes).
+on("interior:enter", e => {
+    if (!ctx.enabled(ID) || !e || !e.id || e.id === "home") return;
+    const it = cur();
+    if (!it || !ITEMS[it.id].verbs.includes("BONK") || (ctx.homes && ctx.homes.inside)) return;
+    S.away = true; saveSoon();
+    setTimeout(() => { try { const rt = currentRoom(); if (rt && rt.bubble && rt.lulu) rt.bubble(fill(pick(LINES.SHOP), { item: ITEMS[it.id].name }), rt.lulu.obj, 3, { own: true }); } catch (e) { /* */ } }, 600);
+    log("shopStow", { id: it.id, room: e.id });
+});
+// 🚓 arrested: the stolen things go into evidence (her own — Fayge's, a shop's, her stash's — stay with her)
+on("law:arrest", () => {
+    if (!S.bag.some(x => x.stolen)) return;
+    const n = S.bag.length;
+    S.bag = S.bag.filter(x => !x.stolen); S.hand = 0; S.away = false;
+    if (R.worn && !S.bag.some(x => x.id === R.worn.id)) unwear();
+    saveSoon(); syncProp(true);
+    log("evidence", { n: n - S.bag.length });
+});
 on("honk", () => { if (R.chickenHorn && driving()) { tone(1500, 0.3, "sawtooth", 0.05, 1800); tone(1200, 0.25, "sawtooth", 0.04, 950, 0.28); } });
 on("run:start", () => { R.chickenHorn = false; R.carWorn = null; });
 
@@ -440,6 +629,23 @@ ctx.houseitems = {
     /** What other players should see on her (on foot): the thing drawn in her hand · the thing worn on her head (ids or null). */
     get shown() { return R.prop && R.prop.parent ? R.propId || null : null; },
     get worn() { return R.worn ? R.worn.id : null; },
+    /** What she just did, for her update (multiplayer d.ha / party x.ha): [code, seq] for ~1.2 s after, else null. */
+    get wireAct() { const w = R.wire; return w && (ctx.time || 0) - w.t < 1.3 && onFoot() ? [w.code, w.seq] : null; },      // (game time: ≥ one 1 s send)
+    /** Another player's walker did a prop action (their d.ha / x.ha): play it on them once per seq — clamped to the known
+     *  codes (an unknown one plays nothing), only near enough to see. person = their Person, ha = [code, seq], hand = their hand item. */
+    playOther(person, ha, hand) {
+        if (!person || !person.obj || !Array.isArray(ha) || ha.length !== 2) return false;
+        const U = person.obj.userData, code = ha[0] | 0, seq = ha[1] | 0;
+        if (U.hiSeq === seq) return false;
+        U.hiSeq = seq;
+        const kind = code >= 0 && code < WIRE.length ? WIRE[code] : null;
+        if (!kind) return false;
+        const me = ctx.foot && ctx.foot.pos, o = person.obj.position;
+        if (me && Math.hypot(o.x - me.x, o.z - me.z) > 40) return false;
+        const D = hand && ITEMS[hand] ? hand : null;
+        R.otherPlayed = (R.otherPlayed | 0) + 1; R.otherLast = kind;
+        return play(kind, { env: otherEnv(person), prop: D ? () => propOf(D) : null, held: () => U.hiHand || null });
+    },
     /** Dress ANOTHER player's walker (a Person) with her hand item / worn item — the same props, the same spots (multiplayer's
      *  everyone, party's friends). Cheap when nothing changed; unknown ids are ignored. */
     dressOther(person, hand, worn) {
@@ -455,12 +661,41 @@ ctx.houseitems = {
         if (worn && body) { const o = propOf(worn); if (o) { placeWorn(o, worn); body.add(o); U.hiWorn = o; } }
     },
     /** Is something in her hand (on foot)? The pepper spray yields the item button to it. */
-    get inHand() { return onFoot() && !!cur() && ctx.enabled(ID); },
+    get inHand() { return onFoot() && (!!cur() || pocketed()) && ctx.enabled(ID); },
+    /** What the press would do here now (the hand chip) → { verb, label, lose, asked } | null. */
+    plan: () => { const p = onFoot() ? plan() : null; return p ? { verb: p.verb, label: p.label, lose: !!p.lose, asked: !!p.asked, target: p.target ? p.target.kind || true : null } : null; },
+    get away() { return pocketed(); },
     /** At the wheel with a car-usable thing in hand: the item button is ours (garage's pepper waits). */
     get carHand() { return driving() && carHand(); },
     useCar, slots: () => slots(), inRoom, fireOnFoot,
+    /** 🍳 Her own frying pan at a lit burner (usables' stove asks): she can fry an egg. */
+    canFry: u => ctx.enabled(ID) && S.bag.some(x => x.id === "pan") && !(u && u.__fried),          // (once a thing a visit: then the oven is the oven again)
+    /** Fry an egg at a lit burner in a room (usables' stove): her pan in hand, a stir, the sizzle — a heart if she's hurt (the
+     *  food cap she shares with eating), and a consequence by where she is: a guest → the family thanks her (once a day:
+     *  homes' favour); sneaking → the sizzle is NOISE (homes hears it). → true */
+    fry(rt, u) {
+        if (!S.bag.some(x => x.id === "pan") || !rt) return false;
+        if (u) u.__fried = true;
+        const hurt = ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat;
+        if (hurt) { try { heal(1); } catch (e) { /* */ } R.eat++; }
+        act("FRY", { env: roomEnv(rt), prop: () => propOf("pan"), healed: hurt });
+        const V = rt.data && rt.data.V, key = V && V.home && V.home.key;
+        let line = pick(LINES.FRY.self);
+        if (V && V.mode === "guest" && key) { if (fresh("ate", "ate:" + key)) { try { ctx.homes && ctx.homes.favour && ctx.homes.favour(key, "egg"); } catch (e) { /* */ } line = pick(LINES.FRY.guest); } else line = pick(AGAIN.ate); }
+        else if (V && V.mode === "sneak") { try { rt.data.noise && rt.data.noise(0.9, u); } catch (e) { /* */ } line = pick(LINES.FRY.sneak); }
+        try { rt.bubble(line, rt.lulu.obj, 3); } catch (e) { /* */ }
+        log("use", { id: "pan", verb: "FRY", target: V ? V.mode : null });
+        emit("stat", { id: "houseItemUses", n: 1 });
+        return true;
+    },
+    /** Does she carry `id` (in hand or a pocket)? — homes' safes: her own pan bashes a safe. */
+    has: id => S.bag.some(x => x.id === id),
+    /** A family's favourite gift (their door's id) → an item id. */
+    favouriteOf,
+    /** Is `id` IN HER HAND on foot right now? (ci/robbery: the pan in hand blocks the pizza man's ladle) */
+    holding: id => { const it = cur(); return !!(it && it.id === id && onFoot()); },
     add, use, swap, addTarget,
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
-    debug: { S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
+    debug: { ready: () => !!models.homesItems, VERB_ACT, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },
 };

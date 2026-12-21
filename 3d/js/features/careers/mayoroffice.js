@@ -68,7 +68,7 @@ function duty(kind) {
         c.paid[w] = 1; saveSoon();
         OF.stats.stipends++;
         emit("careers:mayor", { a: "stipend", paid: p.n });
-        if (!quiet()) H.toast(p.n ? `🏛️ The town pays its mayor: +${p.n} 💰${p.capped ? " · the payroll office closed for the day" : ""}` : "🏛️ The stipend's in. The payroll office closed for the day, though.", "gold", { key: "careers", prio: 3 });
+        if (!quiet()) H.toast(p.n ? `🏛️ The town pays its mayor: +${p.n} 💰${p.capped ? " · overtime pays thin" : ""}` : "🏛️ The stipend's in. The drawer's empty today, though.", "gold", { key: "careers", prio: 3 });
     }
 }
 

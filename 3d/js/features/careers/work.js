@@ -10,7 +10,7 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, now, anyLive as live, endShift, quit, left, paidToday, rankName } from "./engine.js";
 import * as FM from "./farming.js";
-import { CAREER_DAY, RANKS, SWITCH } from "./data.js";
+import { CAREER_DAY, RANKS, SWITCH, PAYROLL } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { PROGRAMMES, CLASSES, PER_DAY } from "./kollege/data.js";
 
@@ -38,7 +38,7 @@ export function html() {
     if (!live()) return "";
     const s = S(), ids = Object.keys(s.roles).filter(id => ROLES[id] && SWITCH[typeof ROLES[id].stage === "number" ? "s" + ROLES[id].stage : ROLES[id].stage]);
     if (!ids.length) return schoolHtml();
-    let h = `<p class="lp-sec">💼 Your work · ${paidToday()}/${CAREER_DAY} 💰 today</p>`;
+    let h = `<p class="lp-sec">💼 Your work · ${paidToday()} 💰 today</p>`;
     const sh = s.shift;
     if (sh && ROLES[sh.role]) {
         const r = ROLES[sh.role];
@@ -48,7 +48,7 @@ export function html() {
     for (const id of ids) {
         const r = ROLES[id], rec = s.roles[id], nx = RANKS[rec.rank], st = R.strikesNow(rec, now()), sus = R.suspendedDays(rec, now());
         // (a role with shifts: how many are left today · the farmer: her beds, what's ripe, the rent)
-        let second = `<i class="lp-chip">🕐 ${left(id)} left today</i>`;
+        let second = `<i class="lp-chip">${left(id) || PAYROLL.twice.includes(id) ? `🕐 ${left(id)} left today` : "🐢 slow calls now"}</i>`;
         if (!r.shift && r.plots) {
             const F = s.farm, t = now(), n = FM.leased(F, t) ? FM.bedsFor(rec.rank) : 0, d = FM.dayNo(t);
             const ripe = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).ripe).length, dry = F.beds.slice(0, n).filter(b => b && FM.bedAt(b, d).thirsty).length;
