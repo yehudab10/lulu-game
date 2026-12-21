@@ -14,6 +14,7 @@ import { TOWNS, RIBBONS } from "../cityhall/data.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import { S, live, endShift, pushResult, INDOOR, K, now } from "./engine.js";
+import { holeOpts, signOpts, pickTown, resetHoles } from "./advtown.js";
 
 const A = ROLES.advisor;
 export const AD = { stats: { briefings: 0, ribbons: 0, cut: 0 }, force: {}, cur: null };
@@ -60,6 +61,11 @@ INDOOR.advisor = async function briefing(rt, r, o) {
                 opts = list.slice(0, 3).map(it => ({ t: `✂️ ${it.what.charAt(0).toUpperCase() + it.what.slice(1)}`, q: "well", what: it.what, say: r.L.ribbonSay(it.what) }))
                     .concat([{ t: r.L.ribbonBad, q: "bad", say: r.L.ribbonBadSay }]);
                 ask = r.L.ribbonAsk(T.mayor.short);
+            } else if (def.kind === "pothole" || def.kind === "sign") {
+                // (ci/careers-world: what she picks then exists in the town — advtown.js)
+                opts = (def.kind === "pothole" ? holeOpts(r, town) : signOpts(r, town));
+                if (!opts.length) { if (!f) await rt.say(name, r.L.holesDone, D); resetHoles(town); pushResult("okay"); continue; }
+                ask = def.kind === "pothole" ? r.L.holeAsk : r.L.signAsk;
             } else {
                 opts = def.opts.map(x => Object.assign({}, x, { q: qOf(x, town) }));
                 const k = opts.map((_, i) => i);
@@ -73,6 +79,7 @@ INDOOR.advisor = async function briefing(rt, r, o) {
             if (pick == null || pick < 0 || pick >= opts.length) { if (!f) await rt.say(name, r.L.early, D); break; }
             const opt = opts[pick];
             try { const g = def.stage.lulu && def.stage.lulu[opt.q]; if (g) rt.lulu.act(g); } catch (e) { /* */ }
+            if (opt.hole || opt.line) pickTown(town, opt);
             if (opt.what) { S().adv = { town, what: opt.what, at: now(), used: false }; saveSoon(); AD.stats.ribbons++; emit("careers:advisor", { a: "pick", what: opt.what, town }); }
             if (boss) { await wait(f ? 0.01 : 0.4); try { boss.p.act(opt.q === "well" ? "clap" : opt.q === "bad" ? "facepalm" : "nod"); } catch (e) { /* */ } }
             if (!f) await rt.say(name, opt.say, D);

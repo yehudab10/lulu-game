@@ -19,7 +19,11 @@ export const NOTES = [
     // ── 2026-12-21 ──
     { id: "freedom-back-door", date: "2026-12-21", kind: "small", emoji: "🚪", title: "Try the back",
         text: "A shop's shut for the night? There's a back door. Sometimes it's quiet. Sometimes the alarm goes BRRRING, and someone's waiting outside." },
+    { id: "careers-advisor-pothole", date: "2026-12-21", kind: "small", emoji: "🕳️", title: "Pick the pothole",
+        text: "As the mayor's advisor, choose which pothole gets fixed and what the welcome sign's little board says. Then go see it in town." },
     // ── 2026-12-20 ──
+    { id: "careers-bar-hearing", date: "2026-12-20", kind: "small", emoji: "⚖️", title: "The bar exam, in court",
+        text: "The bar exam is a mock hearing now: listen to the witness and shout \"Objection!\" at the one line that doesn't hold up." },
     { id: "freedom-board-early", date: "2026-12-20", kind: "small", emoji: "🛫", title: "A tight connection",
         text: "Not your group yet at the gate? Try a story. Sometimes the agent waves you on. Sometimes you board LAST, in front of everyone." },
     { id: "freedom-try-again", date: "2026-12-20", kind: "small", emoji: "🔓", title: "Pick the lock again",
