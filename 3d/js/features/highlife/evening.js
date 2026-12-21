@@ -9,6 +9,7 @@
 // 🚗 A town car takes her to the Grill from anywhere (Zeitlin's card while an invitation stands) — Manhattan on or off.
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
+import { current } from "../interiors/engine.js";
 import { EVE, EVE_LINES as E } from "./data.js";
 import * as R from "./rules.js";
 import { S, live, holy, heat, warm, roll, letter, fine, warrant, note, owe } from "./index.js";
@@ -82,14 +83,23 @@ export function car() {
     if (!live() || holy() || !invited()) return "";
     const id = ctx.wallst && ctx.wallst.room ? ctx.wallst.room("grill") : null, R0 = id && ctx.interiors && ctx.interiors[id];
     if (!R0) return "";
-    if (ctx.state !== "playing" && ctx.state !== "footRun") return "The driver waits — finish where you are first.";
+    const inside = ctx.state === "interior";
+    if (inside) { try { if (current() && current().def.id === id) return "You're here. The round table's at the back."; } catch (x) { /* */ } }
+    if (!inside && ctx.state !== "playing" && ctx.state !== "footRun") return "The driver waits — finish where you are first.";
     const e = st();
     if (!e.inv.paid && !wallet.spend(EVE.car)) return `The car is ${EVE.car}. The driver is very patient. Not that patient.`;
-    const was = ctx.state;
     note("car", {}); emit("highlife:car", {});
-    try { if (ctx.phone && ctx.phone.close) ctx.phone.close(); } catch (x) { /* */ }
-    const exit = () => { if (was === "playing") setState("playing"); else setState("footRun", { resume: "interior" }); };
-    setTimeout(() => { try { R0.enter({ exit, door: id, from: "car" }); } catch (x) { console.warn("[highlife] car", x); } }, 60);
+    try { if (ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (x) { /* */ }
+    // (inside a room: out by its own door first — the engine's leave — then the car; realestate/goto's pattern)
+    if (inside) { try { const r = current(); if (r) r.leave(); } catch (x) { /* */ } }
+    let k = 0;
+    const go = () => {
+        if (ctx.state !== "playing" && !(ctx.state === "footRun" && (!ctx.foot || ctx.foot.phase === "walk"))) { if (++k < 60) setTimeout(go, 150); return; }
+        const was = ctx.state;
+        const exit = () => { if (was === "playing") setState("playing"); else setState("footRun", { resume: "interior" }); };
+        try { R0.enter({ exit, door: id, from: "car" }); } catch (x) { console.warn("[highlife] car", x); }
+    };
+    setTimeout(go, 60);
     return E.carSays;
 }
 

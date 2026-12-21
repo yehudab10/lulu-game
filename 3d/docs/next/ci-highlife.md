@@ -85,7 +85,7 @@ Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals 
 - ci/wallst's files (mine, additive): `wallst/grill.js` (both rooms), `street.js` (two side doors), `outside.js` (two door keys),
   `index.js` (import). Pictures `3d/docs/qa/highlife-grill-*`, `highlife-goat-*`. Test `highlifeevening` (+ `highliferules` sims).
 **Still open:** a Manhattan penthouse (needs ctx.manhattan ON + a door on a lot — realestate's registry); the party's PICTURE in the
-suite (the test drives the party's logic; the room needs the airport built); the street stands' picture (Manhattan is off on main).
+suite is in `highlifesuite` now (`3d/docs/qa/highlife-party-*`); the street stands' picture (Manhattan is off on main).
 
 ## Hand-over (2026-12-21, after landing 2)
 **On main:** landing 1 (aboard + the bills + the jet open to anyone) and landing 2 (the suite as a home).
