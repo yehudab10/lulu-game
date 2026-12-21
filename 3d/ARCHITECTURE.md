@@ -1345,6 +1345,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]). 🥯 Bagel Drop + 🎡 the Wheel of Kugel: personal (each screen draws its own board / turns its own wheel; 0 messages — her result is her own; others see her at it).
 | farm 🐐 | **the world's** (the place + the herd); her pen personal, shown | Behind its switch (`?farm=1`). The place is a fixed lap metre; the herd is a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `herd.js › herdClock`): every friend sees the same animals in the same places, nothing sent. Petting / feeding / her pen / the eggs / Yankel's talk are her own; friends near her see her gesture (useit's pose), the animal answer and her pen's animals through one small `farm` event (`ctx.mp.event`; the public relay only — in a 🎉 party's own room the herd still matches, the pats aren't relayed). Never in Dina's mode. |
 | campus 🍊 | **the world's** (the place, its people, the food truck, the keynote); purchases + lunch personal | Behind its switch (`?campus=0`). The place is a fixed lap metre; the staff on its walks and the keynote are pure functions of the shared clock (the world clock online, the party's clock in a 🎉 party — `life.js › clockS`, `keynote.js › keyClock`): every friend sees the same people in the same places and the same slide at the same second, nothing sent. The four rooms are one shared copy each (`together/rooms.js › SHARED`, "kumquat"): friends inside see each other. Rafi's line, a buy, a lunch are hers alone. Never in Dina's mode. |
+| robbery 🦹 | **personal** (off in a party game) | A job is her own business: the till's menu, the take, the hot purse, the status ladder. Friends near her see what the world already shares — the cop's foot chase (law's), the person shouting on the sidewalk (homes' crowd line). No relay message. In a party GAME (`ctx.party.activity()`) nothing starts. |
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -1445,6 +1446,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
 | `ctx.farm` | farm | 🐐 Kugel Acres (`features/farm/`, behind `data.js › SWITCH`, `?farm=1`): `on` · `at(max)` → the copy she's near `{ s, x, z, rot, toWorld, toLocal }` · `inside(x, z)` · `plots()` (12 empty beds: the farmer career's) · `stand` · `sold()` (coins the stand paid today) · `sell()` · `pen()` · `canAddChick()` / `addChick({ from })` (the pet store's hook) · `drawn` (the animal kit is there). Events `farm:live` · `farm:pet` · `farm:feed` · `farm:brush` · `farm:eggs` · `farm:sold` · `farm:animal` · `farm:cat` · `farm:nibble` · `farm:scatter` · `farm:herded` · `farm:goose`; stats `farmVisits` / `farmPets` / `farmFeeds`; 3D save `farm` (her pen: `rules.js`). See § Kugel Acres. |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
+| `ctx.rob` | robbery | 🦹 free-world crime (roadmap 73; 18+ · US · not Shabbos): `live` · `status()` 0–5 / `statusName()` / `statusInputs()` (THE crime-status ladder: underworld heat + law warrants + seen jobs + react's crooked) · `hot` (the hot purse) · `wash(rate, who)` · `till(place, key)`; events `rob:job` · `rob:pocket` · `rob:wash` · `rob:seized`. Also adds `ctx.homes.pedNear` (homes/crowd.js) and `ctx.underworld.velvelRow` (underworld/mechanic.js). § Robbery |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
 0.3 s) landed — emit `crash` with `x, z` (or a `collider` / `car`) before calling `damage()` and the dent goes
@@ -6207,3 +6209,43 @@ Companies, offices, the ladder, the ABA agency (the owner 2026-12-20; plan `3d/d
 - **Not yet**: a shared world-wide company (one CEO, one books: the relay step in the plan), the bank's payroll / loan as real
   money, the Shpilkis family as a "partner", player shops as clients, ci/secrets' ledger trail to an office.
 
+
+## Robbery (`features/robbery/`, roadmap 73, `ci/robbery`)
+
+Free-world crime — rob places and people — as ONE thin layer over the crime the game already has (heist, crime, partners,
+underworld, law, homes, shops' lift, secrets, careers' family). Plan + the connection map (what it reads / gives back,
+through which hook): `3d/docs/next/ci-robbery.md`. `ctx.rob { live, status(), statusName(), statusInputs(), hot, wash(rate,
+who), till(place, key), debug }`; events `rob:job { place, town, way, take, seen, caught, at }` (careers' cop / DA / judge /
+reporter may read it for NPC cases) · `rob:pocket` · `rob:wash` · `rob:seized`; stats `robJobs`, `robJobsSeen`,
+`robPockets`, `robWashed`.
+
+- **Gates**: `SWITCH.on` (`?robbery=0|1`; a test page only with `&enable=…robbery`) + `ctx.enabled("robbery")` + THE 18+
+  SWITCH `ctx.adult` + US (`ctx.region`, a town's `region`) + not Dina's mode / the tutorial + never on Shabbos / Yom Tov
+  (seasons' day). A job never starts mid-chase, as a fugitive or in a party game (`free()`).
+- **A till in a room** (`till.js`): data rows `TILL[place] = { room (interior id), keeper (the room's person id), float,
+  curve [[hour, coins]], refill }`. On `interior:enter` for that room it adds a register (box-built, a drawer that slides)
+  and ONE hot `robTill` to the live runtime (`interiors/engine.js › current()`, `rt.hot`) — the shop's own file is not
+  touched. The ✋ asks (rule 13): case · sneak · talk · note · not now. The camera frames the register through the room's
+  own `rt.useShot`. The sneak turns the keeper's back by wrapping his `post` for the beat. Seen → the cop on the beat
+  outside (`copOutside(charges)` → `ctx.foot.startChase` as she steps out, shops' lift pattern).
+- **A pocket on the street** (`pocket.js`): one ambient foot spot; `ctx.homes.pedNear(x, z, r, ok)` (homes/crowd.js ›
+  `crowdMark`: the nearest crowd person `ok` accepts, as a handle — `say`, `face`, `flee`, `stop`) — the crowd stays
+  instanced. Offered only from behind a markable grown-up (`rules.js › markable`), never within 30 m of a shul / shtiebel /
+  yeshiva / kollel / mikvah (`ctx.town.spot`). A person she robbed knows her for the rest of the visit.
+- **Money**: every take → `S.hot` (≤ `HOT.cap`), never the wallet. `law:booked` seizes it. Velvel's shack offers "🧾 Wash
+  the hot money" through `ctx.underworld.velvelRow({ id, label(), act(D) })` (underworld/mechanic.js › ROWS — any feature
+  can add a row there).
+- **Risk** (`rules.js › riskOf`): the way's base + the place's memory (`alertAfter` / `alertNow`, calms per real day) +
+  `RISK.status` × the ladder + witnesses in the room + the mayor's patrol lever (`ctx.policy.here("patrol")`) − a lookout
+  (L4). Seen → `ctx.law.addWanted([charge])` (a warrant until a judge), `ctx.underworld.addHeat`, `ctx.react.did(...)` with
+  the room's witnesses.
+- **The ladder** (`status()`): 0–5 from underworld heat, law's open warrants, robbery jobs seen in the last 14 real days,
+  react's crooked (precinct / street). One number for everyone to read.
+- **Court**: the four charges' lines + weights are spliced into law's tables at boot (`data.js › COURT`, like shops'
+  SHOPLIFTING).
+- **The coin rule** (golden rule 5 › Corruption may pay): `rules.js › simulate` runs thousands of careers; test
+  `robberyrules` proves one careful job may pay a little, a farm (every 2 or 10 minutes) and the same tills every day lose,
+  and no job's clean take beats an honest hour (150).
+- **Not yet** (later landings, the plan): every other till (makolet, bakery, arcade, the gas kiosk), the fat-envelope mark
+  at the bank, the dropped-wallet con, the mugging by bluff, car break-ins, porch packages, the family's turf / fence /
+  crews, a friend as lookout / driver, the armoured truck / ATM / casino cage, Nebech Mutual's claims, the Shmooze's blotter.

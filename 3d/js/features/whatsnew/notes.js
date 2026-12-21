@@ -22,6 +22,8 @@ export const NOTES = [
     { id: "careers-advisor-pothole", date: "2026-12-21", kind: "small", emoji: "🕳️", title: "Pick the pothole",
         text: "As the mayor's advisor, choose which pothole gets fixed and what the welcome sign's little board says. Then go see it in town." },
     // ── 2026-12-20 ──
+    { id: "robbery-till-and-pockets", date: "2026-12-20", kind: "small", emoji: "🦹", title: "The till is right there", adult: true,
+        text: "Case the pizza shop's till, then sneak, bluff, or slide a note. Wallets walk off the sidewalk too. Hot money needs washing." },
     { id: "careers-bar-hearing", date: "2026-12-20", kind: "small", emoji: "⚖️", title: "The bar exam, in court",
         text: "The bar exam is a mock hearing now: listen to the witness and shout \"Objection!\" at the one line that doesn't hold up." },
     { id: "freedom-board-early", date: "2026-12-20", kind: "small", emoji: "🛫", title: "A tight connection",

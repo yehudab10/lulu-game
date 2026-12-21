@@ -168,6 +168,11 @@ export function clearShack(O = UW.offer) {
     O.cleanup();
 }
 
+/** 🧺 (ci/robbery) other features' rows at Velvel's: { id, label() → text | null (not offered), act(D) → Promise } —
+ *  ctx.underworld.velvelRow(row). D is the deal (D.say(who, text), D.choose(text, options)). */
+export const ROWS = [];
+export function velvelRow(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); return () => { const i = ROWS.indexOf(row); if (i >= 0) ROWS.splice(i, 1); }; }
+
 function hotRoll() { return UW.force.hot != null ? !!UW.force.hot : Math.random() < SPAWN.mechanic.hot; }
 function makeHot(why) { UW.hot = { why, seeT: 0, coolT: 0 }; addHeat(TUNE.heat.add.hotParts, "hot"); }
 
@@ -181,8 +186,10 @@ function deal(O) {
         if (damaged()) { opts.push(fill(MECH.fix, { price: fixP })); acts.push("fix"); }
         if (ctx.streets && ctx.streets.paint && ctx.streets.paint.repaint) { opts.push(fill(MECH.paint, { price: paintP })); acts.push("paint"); }
         if (ride) { opts.push(fill(MECH.sell, { ride: ride.label, pay: ride.pay })); acts.push("sell"); }
+        for (const r of ROWS) { let l = null; try { l = r.label(); } catch (e) { l = null; } if (l) { opts.push(l); acts.push(r); } }
         opts.push(MECH.look); acts.push("look");
         const act = acts[await D.choose(MECH.ask, opts)];
+        if (act && typeof act === "object") { O.done = "dealt"; try { await act.act(D); } catch (e) { console.error("[underworld] velvel row", e); } return; }
         O.done = "dealt";
         if (act === "fix") {
             if (!pay(fixP, "velvel")) { await D.say("velvel", fill(MECH.broke, { price: fixP })); return; }
