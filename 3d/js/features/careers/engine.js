@@ -75,8 +75,8 @@ export function ledger() {
 }
 /** Career coins (envelopes too) on the overtime curve → what was paid. `job`: a finished shift (earn's 🌅 first-job bonus
  *  may add). The ledger counts the WORK (`w`, what full pay would have been) and the coins paid. */
-export function payCareer(want, why, job = false) {
-    const Lg = ledger(), w = Math.max(Lg.w | 0, Lg.coins | 0), n = R.capPay(want, w, CAREER_DAY);
+export function payCareer(want, why, job = false, mult = 1) {
+    const Lg = ledger(), w = Math.max(Lg.w | 0, Lg.coins | 0), n = R.capPay(want, w, CAREER_DAY, mult);
     Lg.w = w + Math.max(0, want | 0); Lg.coins += n;
     dirty();
     let extra = "";
@@ -318,7 +318,7 @@ export function endShift(why = "walked") {
         const q = why === "done" ? R.quality(sh.res, total) : done >= total ? R.quality(sh.res, total) : "off";
         const Lg = ledger(), before = Lg.by[sh.role] | 0;
         Lg.n++; Lg.by[sh.role] = before + 1;
-        const p = payCareer(Math.round(R.payFor(r, rec.rank, q, done, total) * R.roleMult(before)), "careers:shift", true);
+        const p = payCareer(R.payFor(r, rec.rank, q, done, total), "careers:shift", true, R.roleMult(before));      // (the slow calls OR overtime — the thinner)
         paid = p.n; extra = p.extra; capped = p.capped;
         rec.sp += R.spFor(q);
         const nr = r.noRank ? null : R.nextRank(rec, now(), conn(sh.role));      // (noRank: the election moves the candidate, not points)

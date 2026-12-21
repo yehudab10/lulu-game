@@ -290,8 +290,8 @@ module.exports = {
       t.check("the stand buys them: 3 eggs, 12 coins; sold() says so", s.eggs === 3 && s.coins === 12 && await coins() === c0 + 12 && (await g(`ctx.farm.sold()`)) === 12, JSON.stringify(s));
       // the cap: a full basket carried in, the same day
       await g(`(${LV}.S.basket = 12, true)`);
-      const s2 = await g(`ctx.farm.sell()`), s3 = await g(`ctx.farm.sell()`);
-      t.check("NO WALL (ci/limits): the same day, a full basket → 2 more at full price, the other 10 at half (Feivel), the basket empty", s2.eggs === 12 && s2.coins === 8 + 10 * 2 && s2.half === 10 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 40 && await coins() === c0 + 40, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
+      const s2 = await g(`ctx.farm.sell()`), s3 = await g(`ctx.farm.sell()`), ten = await g(`import("./js/features/farm/rules.js").then(R => R.overCoins(0, 10))`);
+      t.check(`NO WALL (ci/limits): the same day, a full basket → 2 more at full price, the other 10 a little cheaper each (Feivel: ${ten}, never under 2 an egg), the basket empty`, s2.eggs === 12 && s2.coins === 8 + ten && ten >= 20 && s2.half === 10 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 12 + 8 + ten && await coins() === c0 + 12 + 8 + ten, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
       // Shabbos / Yom Tov
       await g(`(${LV}.L.force.day = 40004, ${LV}.L.force.rest = true, true)`);
       await t.frames(6);

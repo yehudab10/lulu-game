@@ -226,7 +226,13 @@ module.exports = {
         const pv = await L(`(() => { const a = document.querySelector("#lpApp .wn-phone"); const rows = [...a.querySelectorAll(".wn-item")], b = a.querySelector("#wnPhoneGot"); const ar = document.getElementById("lpApp").getBoundingClientRect();
           return { rows: rows.length, first: rows[0] && rows[0].textContent, news: rows.filter(x => x.querySelector(".wn-new")).length, got: !!b,
             wide: rows.filter(x => { const q = x.getBoundingClientRect(); return q.width > 0 && (q.left < ar.left - 2 || q.right > ar.right + 2); }).length }; })()`);
-        t.check(`phone: the same list (${pv.rows} rows), the new one first + tagged, nothing wider than the phone`, pv.rows > 5 && /A swing too/.test(pv.first || "") && pv.news === 1 && pv.got && pv.wide === 0, JSON.stringify(pv));
+        t.check(`phone: what's new first (${pv.rows} rows) + ONE row to everything (ci/phone)`, pv.rows >= 1 && pv.rows <= 5 && await L(`!!document.querySelector("#wnPhoneAll")`), JSON.stringify(pv));
+        await L(`document.querySelector("#wnPhoneAll").click()`); await t.frames(4);
+        const pv2 = await L(`(() => { const a = document.querySelector("#lpApp .wn-phone"); const rows = [...a.querySelectorAll(".wn-item")], b = a.querySelector("#wnPhoneGot"); const ar = document.getElementById("lpApp").getBoundingClientRect();
+          return { rows: rows.length, first: rows[0] && rows[0].textContent, news: rows.filter(x => x.querySelector(".wn-new")).length, got: !!b,
+            wide: rows.filter(x => { const q = x.getBoundingClientRect(); return q.width > 0 && (q.left < ar.left - 2 || q.right > ar.right + 2); }).length }; })()`);
+        Object.assign(pv, pv2);
+        t.check(`phone: …everything: the same list (${pv.rows} rows), the new one first + tagged, nothing wider than the phone`, pv.rows > 5 && /A swing too/.test(pv.first || "") && pv.news === 1 && pv.got && pv.wide === 0, JSON.stringify(pv));
         if (t.shot) await t.shot("phone");
         await L(`document.getElementById("wnPhoneGot").click()`); await t.frames(6);
         t.check("phone: Got it → read; the row is gone and she's back on her messages", await G(`!ctx.phone.pins().includes("whatsnew") && ctx.whatsnew.unseen().length === 0`) && await L(`!document.querySelector("#lpApp .wn-phone")`));

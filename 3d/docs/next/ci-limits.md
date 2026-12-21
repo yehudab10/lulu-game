@@ -1,5 +1,18 @@
 # ci/limits — limits that come from the world, not a counter (roadmap 76, golden rule 14 › No hard limits either)
 
+
+> **✅ DONE (ci/benchmark, 2026-12-21): `scripts/money-benchmark.mjs` + its rules test `moneybench` — see AGENTS.md §4. The spec it was built from:**
+> Pure Node, importable + printable, importing the REAL data / rules modules (no copied numbers). Coins per PLAYED hour, with
+> the minutes each takes, for: earn (a lazy / decent / excellent honest hour — hour 1 has the first-job bonus 100, Ima's list,
+> full-pay shifts; hours 2–4 ride `earn/data.js › SLOPE` — and a grinder's day), careers by rank (`careers/rules.js › payroll /
+> capPay / roleMult`, bands in `careers/roles/*.js`), real estate by houses (`realestate/data.js › netShare`), the route
+> (reuse `scripts/route-sim.mjs`), trade (traderules' sim), the farm, a player shop's keen hour (`playershops/data.js ›
+> ORDERS`, `slope`), safes / heist / crime's best hour with their risk (`homes/safes-data.js › takeOf`, `heist/data.js ›
+> thinOf`, `crime/data.js › dayCurve`) — each with the capital it needs and the hours to the 85,000 / 340,000 / 900,000 /
+> 2,200,000 homes on Gelt Street (`features/highlife/residences.js`). Plus a tiny rules test (scripts/tests3d, pure) that FAILS
+> if a LAZY line of any earner out-earns a DECENT line of earn. Also print the PART 3 before/after table from the sims with
+> `SLOPE.keep` as a parameter so another `keep` can be compared in one run (SLOPE {keep, floor} is THE one knob; the floor
+> test — ≤ 250 a played hour at the fastest pace — guards rule 5). Builder of ci/limits ran out of budget before this.
 The owner, 2026-12-21: "I'm personally not a huge fan of limits for the stock market or anywhere in the game really.
 Remember it's supposed to be world limited naturally rather than hard limits." This file is THE AUDIT (every hard cap a
 player can run into) and the build log. Paths are under `3d/js/features/`. Sister audit: `ci-freedom.md` (invisible
@@ -171,3 +184,54 @@ rows are ci/highlife's). The candidate's rounds + the mayor's office hours keep 
   table maximums, the shared ballot's 2 rounds, the grey sedan's 2 a day (a calm budget), relay caps (`server/*`).
 - FOR THE OWNER (relay-side, not this branch's): the 10-house count (`server/homes.mjs › cap`), the IPO's 28 days of
   books (`b.ready`), playershops' relay caps (750 / 400 / 8).
+
+## PART 3 — MORE NEVER MAKES LESS (golden rule 14, the owner 2026-12-21) — the audit of every quantity curve + the fixes
+
+The owner, on "ten vending machines earn less than five" / "a sixth house loses": *"Diminishing returns that slowly decrease
+are fine but it doesn't make sense logically that they'll make less."* THE RULE: owning / doing more of something honest
+never lowers her total; the next unit may add a little less (each step ≥ ~80 % of the last), never nothing; rule 5 is held
+by what more COSTS (capital, upkeep, time, risk) and by a FLOOR whose coins per played minute are no better than an honest
+hour of `earn` (≤ 250 an hour). A crooked act may be a worse and worse GAMBLE she can see — never a sure loss.
+
+**THE slope of the game** (`earn/data.js › SLOPE { keep 0.8, floor 0.03 }`): `thin(n, free, floor?, keep?)` for a count
+(1 … 1, then 0.8, 0.64, 0.51 … the floor) and `slope(x, full, unit, keep?, floor?)` for an amount (full up to `full`, then
+each `unit` keeps 0.8 of the last, down to the floor, linear at the floor for ever). Where TWO tapers met (a count + an
+amount, the back room + the slow hours, the slow calls + overtime) a unit now pays the THINNER of the two — two slopes
+multiplied are a cliff (0.64 a step). Out of scope (other builders): route, trade, fedprison, underworld, highlife,
+wallst/penthouse.
+
+| Feature | What scales | The curve before → now | Total ever FALL (before)? | A cliff (before)? | Status |
+|---|---|---|---|---|---|
+| **realestate** (`data.js › netShare / keep`) | houses she owns | n-th house nets 0.95 − (1 − ½ⁿ) → **0.95 × 0.8ⁿ ≥ 0.1**. Houses of 10,000, a played day: 95, 140, 159, 167, 168, **165, 161 …** → **95, 171, 231, 280, 319, 349 … 10 houses 421, 50 → 798** | **YES — from the 6th house each LOST money** | yes (each house ½ the last) | **FIXED (a)** — test `realestaterent`, `realestate` |
+| **careers › graft** (`graft.js › REPEAT / HEAT.trail / cold`) | Mendel's takes a day | repeat heat × (1 + n) → × (1 + ¼ n); a scandal claws back the WHOLE pot → only what's still traceable (each cold day 10 % of the ledger goes cold). A week of N a day kept: 105 / **1 / 0 / 0 / 0** → **155 / 68 / 37 / 14 / 15** (N = 1 / 2 / 3 / 5 / 10) | **YES — a 2nd take a day wiped out the 1st (a sure loss)** | — | **FIXED (a)** — a worse and worse gamble (kept ÷ taken falls with N), never a wipe-out; Mendel says the heat ("115 % the heat") — `limitsrules`, `careersmayorrules`, `careersmayor4` |
+| **campus › the leak** (`labrules.js › LEAK`) | prototypes sold to Moti | 240 × 0.55ⁿ → 0 (a sale for NOTHING at a 90 % trace risk) → **240 × 0.85ⁿ, ≥ 40** | the pay reached 0 while the risk stayed (a sure loss) | yes (0.55) | **FIXED** — still a losing gamble on average (test `campuslab`) |
+| **careers › overtime** (`data.js › PAYROLL`, `rules.js › payroll / capPay / roleMult`) | a day's work in all careers | full to 500, then ×e^(−over/100) (→ 600, a wall) and a 3rd shift a role ½, ¼ MULTIPLIED → full to 500, then **0.8 a 250 of work, floor 0.03**; the slow calls 0.8 a shift ≥ ¼; a shift pays the thinner. Top rank (280) a day: 12 shifts **597 → 1,517**, 50 shifts **≈ 600 → 1,844**; shift by shift 280, 278, 224, 179, 142, 111, 86 … 8 | no | **yes** (a 4th shift ≈ ⅓ of the 3rd; ½ × e^(−…) stacked) | **FIXED (b)** — `careersrules` (total(n+1) > total(n), each ≥ ~80 %, the floor 8 a shift ≈ 126 an hour) |
+| **earn** (`data.js › SLOPE / thin`; shifts, deliveries, rides, lost & found, crew) | jobs of a kind a day | past the free ones ½, ¼ … → **0.8, 0.64 … floor 0.03** (crew 0.015); shifts' back room × slow hours → the thinner. A day of n at the top pay, 10 / 50 / 200: shift **699 → 1,079 / 700 → 1,361 / 700 → 2,111**; delivery 748 → 1,042 / 1,332 / 2,082; ride 521 → 627 / 798 / 1,098; lost 400 → 616 / 782 / 1,232; crew 300 → 463 / 549 / 699 | no | **yes** (½) | **FIXED (b)** — `earnlimits` (the floor hour at the FASTEST pace: shift 200, delivery 150, ride 120, lost 180, crew 180 — each ≤ 250) |
+| **homes › favours** (`visits.js › DAY_UNIT / dayF`) | favours a day | full to 120, then ×e^(−over/40) (→ 160) and a type past its cap ½ MULTIPLIED → the gentle slope (unit 30), the thinner of the two, **≥ 1 a favour** | no | yes | **FIXED (b)** — test `earn` |
+| **homes › safes** (`safes-data.js › NOTICED / takeOf`) | safes a day | past 4 safes ×½ each AND past 1,000 ×e^(−over/250) (→ 1,250 a wall) → the thinner of 0.8 a safe / 0.8 a 320 of cash, floor 2 %. Fat safes a day, 5 / 10 / 50 / 200: **≈ 1,140 / 1,200 / 1,227 / 1,227 → 1,490 / 2,125 / 2,581 / 3,481** | no | **yes** (½ × e^(−…)) | **FIXED (b)** — `limitsrules` (floor 6 a safe ≈ 180 an hour at a safe every 2 min) |
+| **crime** small kinds (`data.js › dayCurve`) | sprees of a kind a day | full to the cap, then ×e^(−over/(cap/3)) (→ cap × 4/3) → **0.8 a cap's worth, floor 3 %**. 100 in a day: jaywalk 16 → 70, park 21 → 102, porch 16 → 76, air 13 → 66, I.A. 27 → 127 | no | yes (steep e^) | **FIXED (b)** — `earnlimits` (floor ≤ 54 an hour) |
+| **moves › combo coins** (`common.js › comboDay`) | combo coins a day | ×e^(−over/60) past 200 (→ 260) → 0.8 a top combo (40) | no | yes | **FIXED (b)** — `sweeplogic` |
+| **playershops › orders** (`orders.js`, `data.js › ORDERS.unit`) | orders a day | standing/special ½ the margin past the count × profit ×e^(−over/150) (→ 600) → the thinner of the two, 0.8 a step, ≥ 1 | no | yes | **FIXED (b)** — `shops2orders` |
+| **heist** thank-yous (`data.js › thinOf`) | walking foils · the snatcher's bonus · a stranger's catches a day | ½, ¼ … → earn's thin, ≥ 1. 200 in a day: foils 675 → 1,783, bonus 60 → 287, catches 480 → 1,549 | no | yes | **FIXED (b)** — `limitsrules` |
+| **partners** pots (`index.js › payShare`) · **parking** Refael's tips · **purpose** lost tours | dares / grabs / rings · trade-ins · tours | ½ each past the count (→ 0) → earn's thin, ≥ 1 coin | no | yes | **FIXED (b)** (all through `thin`) |
+| **farm** eggs past the day's room (`rules.js › overPrice / overCoins`) | eggs sold a day | 4 → 2 an egg → 3.2, 2.56, 2.05, 2 … (≥ 2). A 12-egg basket the same day: 28 → 30 | no | yes (½) | **FIXED (b)** — `farmrules`, `farm` |
+| power › the mayor's favour again (`power/rules.js › againPrice`) | favours a week | 250, 500, 1,000 … | — a PRICE she chooses, never pay | (a price) | KEPT — what more COSTS her is the rule's own lever |
+| power › the captain (`againOdds`) | petty strikes a week | odds of a warning 1, 1, ½, ¼ … | — risk on a crooked act | (risk) | KEPT — a gamble she sees ("he counts every strike") |
+| careers › the Capo's repeat (`family.js › TURF.repeatHeat`) | his jobs a day | underworld heat + 6 × n | no (a growing risk, linear) | no | KEPT |
+| cameos › Hillel's fraud desk | claims a day | 2nd claim 50 % flagged (+25 %, ≤ 90 %) | a gamble (EV < 0), never sure | — | KEPT (a gamble she sees) |
+| impound › Bruno wide awake | tries a day | a more alert guard | risk | — | KEPT |
+| moves › a repeated move's SCORE (`common.js:115`, × 0.72^rep, ≤ 4) | the same trick again | score points, not coins | no | — | KEPT (no coins) |
+| stocks' depth (`stocks/rules.js › impact`) | coins bought / sold at once | the price walks against her (e^(a·u + b·over)); proceeds of selling more never fall (the price stays > 0) | no | — | KEPT (a market; ci/limits doesn't touch stocks) |
+| robbery's repeats (`features/robbery`) · finance bonuses · the IPO | — | the world's supply (a till, payday) + growing suspicion — gambles | no | — | NOT TOUCHED (listed; `features/robbery` is not this branch's) |
+| casino / lottery / the family's cards | — | wagers | — | — | rule 5's recorded exception |
+
+**Relay-side numbers (NOT touched — `server/`, for the owner):** `server/homes.mjs › cap` 10 houses (now the only thing
+that stops a landlord's curve at 421 a played day on 100,000 of houses), shops' 750 / 400 / 8 (`server/shops.mjs`), the
+IPO's 28 days of books (`b.ready`).
+
+**What a grinder's best day changes by (the honest numbers — more than ~25 % almost everywhere, because a gentle slope
+adds ≈ 4 full units before its floor where a halving added 1):** careers 600 → ~1,500 (12 top shifts) · one earn job kind
+all day 300–750 → 460–1,100 for 10 of them, ~2,100 for 200 · safes 1,250 → ~2,100 for 10 · real estate 168 (peak) → 421
+on 10 houses (each house still costs ~10,000) · crime's small kinds ×4–5 (crumbs: 16 → 70) · heist foils 675 → 1,783 for
+200. What still holds rule 5: every unit needs her TIME (the floor pays ≤ 250 a played hour at the fastest pace), houses
+and shops need CAPITAL, crime + safes + graft carry growing RISK, and the honest day's first coins are unchanged.

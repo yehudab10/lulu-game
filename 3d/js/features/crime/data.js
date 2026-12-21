@@ -1,4 +1,5 @@
 // features/crime — every knob + every line (tune here). See index.js for the catalogue.
+import { slope } from "../earn/data.js";
 export const ID = "crime";
 
 /** What each crime pays and its cap (AGENTS golden rule 5: nothing repeatable for free). Per REAL day = the device's date. */
@@ -19,11 +20,12 @@ export const PAY = {
     ticket: 10, sweetFail: 12, donation: 5, hush: 8, hushPerDay: 8, ia: 10, iaPerDay: 20, cut: 4, cutPerDay: 8,
 };
 
-/** 🐢 Shrinking returns (ci/limits, golden rule 14 › No hard limits): a kind pays in full up to its `cap` a real day, then
- *  each coin past it × e^(−over / (cap × TAIL)) — the crowd stops cheering, the drivers go round. A day of one kind tends to
- *  cap × (1 + TAIL) and never reaches it (golden rule 5 by economics). */
-export const TAIL = 1 / 3;
-export const dayCurve = (x, cap) => (x <= cap || cap <= 0 ? Math.min(x, Math.max(0, cap)) : cap + cap * TAIL * (1 - Math.exp(-(x - cap) / (cap * TAIL))));
+/** 🐢 Shrinking returns (ci/limits, golden rule 14 › No hard limits + › More never makes less): a kind pays in full up to its
+ *  `cap` a real day, then earn's gentle slope — each `cap` more of it keeps 0.8 of the last one's worth (the crowd stops
+ *  cheering, the drivers go round), down to a floor, never nothing; a day's total never falls. Golden rule 5 by economics:
+ *  the floor's coins a minute are crumbs, and the heat a regular draws grows. */
+export const TAIL = 1;          // (the slope's unit, × cap)
+export const dayCurve = (x, cap) => (cap <= 0 ? 0 : slope(x, cap, cap * TAIL));
 
 export const TUNE = {
     // the law, on foot: a cop who SEES a petty thing gives a ⚠️ look first; again within susLife s = the foot chase

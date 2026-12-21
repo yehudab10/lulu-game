@@ -124,7 +124,7 @@ module.exports = {
     await step("phone", async () => {
       if (!["playing", "footRun"].includes(await g(`L3.state`))) { await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "PLAY again"); await t.frames(20); }
       await reset("dog", "sausage", `ctx.pets.give("collarRed", { pet: ctx.pets.active().id }), ctx.pets.give("bandana"), ctx.pets.adopt("cat", { look: "tuxedo", free: true }), ctx.pets.adopt("goldfish", { free: true }), ctx.pets.give("kibble"), (ctx.pets.debug.S.list[1].mood = 90), (ctx.pets.debug.S.list[2].mood = 20)`);
-      await g(`(ctx.phone.openPhone("messages"), true)`); await t.frames(20);
+      await g(`(ctx.phone.openPhone("mine"), true)`); await t.frames(20);
       if (!await t.L(`!!document.querySelector('[data-pin="pets"]')`)) { console.log("    phone: " + JSON.stringify(await g(`({ open: ctx.phone.isOpen, st: ctx.state, dlg: !!ctx.dialogOpen, live: ctx.pets.live(), n: ctx.pets.mine().length })`))); await g(`(ctx.phone.closePhone(), ctx.phone.openPhone("messages"), true)`); await t.frames(30); }
       await t.L(`(document.querySelector('[data-pin="pets"]').click(), true)`); await t.frames(10);
       const words = await t.L(`[...document.querySelectorAll("[data-p] small")].map(e => e.textContent)`);

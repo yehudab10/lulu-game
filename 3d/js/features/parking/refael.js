@@ -113,7 +113,7 @@ function stop(why) {
     if (why === "lost") H.toast(LINES.back, "", { key: "parking:rf" });
 }
 function parked(stars) {
-    const led = L(), pay = Math.round(RV.pay[stars - 1] * thin(led.n, RV.cap));
+    const led = L(), pay = Math.max(1, Math.round(RV.pay[stars - 1] * thin(led.n, RV.cap)));
     led.n++; led.coins += pay; saveSoon();
     stop("done");
     const extra = payJob(pay, "parking:refael");

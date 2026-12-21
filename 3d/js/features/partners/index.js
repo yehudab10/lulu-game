@@ -48,14 +48,14 @@ const nameOf = uid => { try { return P().displayName(uid); } catch (e) { return 
 function myPos() { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; return f || (ctx.car && ctx.car.pos) || { x: 0, z: 0 }; }
 function today() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 
-/** My share of a job's pot (split between n partners): the full pot up to perDay / perRun, then the pot halves each time
- *  (the dares get old, the drivers know the trick — ci/limits, no wall; earn's thin). → coins paid. */
+/** My share of a job's pot (split between n partners): the full pot up to perDay / perRun, then the pot shrinks a little each
+ *  time (the dares get old, the drivers know the trick — earn's gentle thin, never below a coin; ci/limits). → coins paid. */
 function payShare(kind, n, withUid, extra = "") {
     const J = PAY[kind];
     let cut = J.pot > 0 ? Math.floor(J.pot / Math.max(2, n)) : 0;
-    if (kind === "dare") { if (S.day !== today()) { S.day = today(); S.dare = 0; } cut = Math.floor(cut * thin(S.dare, J.perDay)); S.dare++; }
-    if (kind === "grab") { cut = Math.floor(cut * thin(R.grab, J.perRun)); R.grab++; }
-    if (kind === "ring") { cut = Math.floor(cut * thin(R.ring, J.perRun)); R.ring++; }
+    if (kind === "dare") { if (S.day !== today()) { S.day = today(); S.dare = 0; } cut = cut > 0 ? Math.max(1, Math.floor(cut * thin(S.dare, J.perDay))) : 0; S.dare++; }
+    if (kind === "grab") { cut = cut > 0 ? Math.max(1, Math.floor(cut * thin(R.grab, J.perRun))) : 0; R.grab++; }
+    if (kind === "ring") { cut = cut > 0 ? Math.max(1, Math.floor(cut * thin(R.ring, J.perRun))) : 0; R.ring++; }
     if (cut > 0) { addCoins(cut, "partners:" + kind); S.coins += cut; }
     S.jobs++; saveSoon();
     // (ONE line: law's "🔗 PARTNERS IN CRIME" toast lands in the same moment for the same job — it stands down for this

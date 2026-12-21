@@ -26,35 +26,39 @@ export const GOODS = {
 // ── 🧳 THE BAGS ──
 //   a trade bag is a Shlepper (bought once at Kilo & Sons, kept): 23 kg. Each one rides as a checked bag: the fee is
 //   `fee` for the first trade bag on a leg and doubles for each more (her own pink suitcase is purpose's and rides free).
-export const BAGS = { kg: 23, price: 60, fee: 75, grow: 2, name: "the Shlepper", icon: "👝" };
+export const BAGS = { kg: 23, price: 60, fee: 75, step: 10, name: "the Shlepper", icon: "👝" };
 
 // ── 🛃 CUSTOMS (JFK arrivals) ──
 //   duty on what she PAID, over a personal allowance; held at customs (she walked past) → storage a played day
 export const CUSTOMS = { allowance: 300, rate: 0.15, storage: 25, line: 4.0, officer: "Officer Plotz", desk: { dx: -2.6, dz: 2.2 } };
-// the green lane (slice 3; in the sim from day one so the crooked road's EV is proven before it's played)
-//   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) (the same trick again, cooling)
-//   caught: THAT load seized + a fine × what she paid (never more); past `federal` (what she paid) it's a federal charge
-export const GREEN = { base: 0.17, perBag: 0.06, file: 0.15, heat: 0.3, heatK: 3, fade: 6, fine: 0.5, federal: 3000,
-    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)" };   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
+// 🟩 THE GREEN LANE (slice 3): "nothing to declare" — a gamble, never a sure loss (golden rule 14):
+//   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) — heat = Officer Plotz's interest:
+//   +1 a walk, it halves every `fade` played days (he says so; the 📱 row shows it). Not stopped → she saved the duty.
+//   STOPPED → the load is SEIZED into customs' cage: to get it back she pays the duty + a fine × what she paid for it (+ the
+//   cage's storage a played day) — and a charge: `charge` (a town matter), past `federal` (what she paid) `fedCharge`.
+export const GREEN = { base: 0.17, perBag: 0.02, file: 0.15, heat: 0.15, heatK: 3, fade: 2, fine: 0.35, federal: 3000,
+    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)",   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
+    //   the other ways past: Shimmy "knows a guy" (a cut of what she paid; his guy waves it through — fewer stops, her face
+    //   warms up slower) · the mislabeled box (Kilo sells a box marked BOOKS: up to 10 kg in it isn't declared at the red
+    //   desk; the rest is — books don't clink: he looks twice) · her jet's own stand (fewer eyes; the hold counts its kilos in Shlepper-loads)
+    ways: { broker: { mul: 0.5, cut: 0.08, heat: 0.5 }, box: { mul: 1.3, kg: 10, price: 15 }, jet: { mul: 0.8 } } };
 
 // ── 🤝 THE BUYERS (home) ──
-//   wants: good → what the FIRST one is worth to them today · depth: every next unit keeps e^(−1/depth) of the last, down to
-//   `floor` × the first (above the source cost + duty: more never makes less) · half: a
-//   flood they took fades by half every `half` played days · where: the room + the hotspot whose person she talks to
+//   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less of what's over
+//   the jobber's floor (JOBBER) · half: what's MISSING of their appetite refills by half every `half` played days AND every
+//   flight leg (CLOCK.leg) — they sell while she's in the air · where: the room + the hotspot whose person she talks to
+//   (2026-12-21, "more never makes less": prices halved, depth a quarter, appetite refilling — the sim's trips / bags / jet
+//   totals all rise; see 3d/docs/next/ci-trade.md › A)
 export const BUYERS = {
     pinter: { name: "Mr. Pinter", at: "Glatt Mahal", emoji: "🛒", color: "#2E7D32", room: "market", hot: "manager",
-        wants: { halva: 330, puff: 250, zaatar: 230, dates: 380 }, depth: 12, half: 1.5, floor: 0.5 },
+        wants: { halva: 165, puff: 125, zaatar: 115, dates: 190 }, depth: 3, half: 1 },
     chef:   { name: "Chef Baruch", at: "the Gevaldik Grill", emoji: "🥩", color: "#6D4C41", room: "wallstGrill", hot: "maitreTalk",
-        wants: { zaatar: 290, dates: 400, halva: 300 }, depth: 9, half: 1.5, floor: 0.5 },
+        wants: { zaatar: 145, dates: 200, halva: 150 }, depth: 2, half: 1 },
     faivel: { name: "Faivel", at: "the Gevaldik Grill", emoji: "🤵", color: "#37474F", room: "wallstGrill", hot: "maitreTalk",
-        wants: { silver: 820, glass: 480 }, depth: 8, half: 1.5, floor: 0.55 },
-    // the bulk buyer at home: Feldman's depot takes ANY load (a hold-full too) for less — he sends a van (a row in her 📱 card).
-    //   More never makes less: whatever the shops won't take at a good price, he will, above what it cost her.
-    feldman: { name: "Mr. Feldman", at: "Feldman's depot (he sends a van)", emoji: "🚚", color: "#455A64", phone: true,
-        wants: { halva: 150, puff: 112, zaatar: 130, dates: 175, silver: 370, glass: 215 }, depth: 40, half: 1.5, floor: 0.8 },
+        wants: { silver: 410, glass: 240 }, depth: 1.5, half: 1 },
     // in Israel (slice 2): Shmulik buys what Americans bring — at his own stall, out of her Shleppers
     shmulik: { name: "Shmulik", at: "Kilo & Sons, the shuk", emoji: "📦", color: "#5D4037", il: true,
-        wants: { cereal: 140, vits: 95, sneaks: 420 }, depth: 9, half: 1.5, floor: 0.55 },
+        wants: { cereal: 70, vits: 48, sneaks: 210 }, depth: 1.75, half: 1 },
 };
 
 /** Where she buys the home → Israel goods: Mr. Pinter's back room (his ✋ menu gets the rows once she owns a Shlepper). */
@@ -88,6 +92,7 @@ export const SIMTIME = { economy: 45, jet: 25, sell: 10 };       // minutes: a r
 // ── 🗣️ THE LINES ──
 export const STALL = {
     id: "shuk_kilo", x: -100, s: 1, boardText: ["סיטונאות", "WHOLESALE"], crates: ["#8D6E63", "#A1887F", "#C9A66B"], title: "📦 Kilo & Sons — Wholesale", label: "📦 KILO & SONS — WHOLESALE",
+    cap: 1.05,   // his price climbs toward × this as she clears him (his cousin's warehouse always has more); restocked every flight
     key: "npcMan", colors: { Top: "#5D4037", Bottom: "#212121", Hair: "#9E9E9E" }, who: "Shmulik of Kilo & Sons", half: 1,
     hello: ["Kilo & Sons! By the carton, by the crate, by the kilo! Not by the slab — the slab is next door.", "You're a trader? You have a trader's face. Worried, but hungry."],
     buy: ["Good choice. Tell them in America Shmulik sent you. They won't know who that is. Tell them anyway.", "Wrap it twice. The baggage men in New York are not gentle people."],
@@ -95,14 +100,14 @@ export const STALL = {
 };
 export const L = {
     stallQ: (kg, cap) => cap ? `By the carton. Your bags: ${kg} of ${cap} kg. What do you want?` : "By the carton. …And you'll carry it in what, your pockets? A Shlepper — 23 kilos, unbreakable, almost.",
-    bag: n => n ? `👝 Another Shlepper · ${BAGS.price} 💰 (the airline charges more for each one)` : `👝 A Shlepper bag · ${BAGS.price} 💰`,
+    bag: n => n ? `👝 Another Shlepper · ${BAGS.price} 💰 (the airline charges a little more for each one)` : `👝 A Shlepper bag · ${BAGS.price} 💰`,
     row: (g, p) => `${g.icon} ${g.short} · ${p} 💰 · ${g.kg} kg`,
     full: "No room, motek. Your bags are full — another Shlepper, or less halva. Less halva is never the answer.",
     closed: "Kilo & Sons is shuttered. (Shabbos, or night — even Shmulik sleeps.)",
     done: "‹ That's all",
     bought: (g, p) => `${g.icon} ${g.short} — ${p} 💰. Into the Shlepper.`,
     // check-in (Ben Gurion, home)
-    weigh: (n, kg, fee) => `${n} trade bag${n > 1 ? "s" : ""}, ${kg} kilos. Checked bags: ${fee} 💰. Every extra bag costs double the one before — the airline isn't in the charity business.`,
+    weigh: (n, kg, fee) => `${n} trade bag${n > 1 ? "s" : ""}, ${kg} kilos. Checked bags: ${fee} 💰. Every extra bag costs a little more than the one before — the airline isn't in the charity business.`,
     pay: fee => `💳 Pay ${fee} 💰`,
     leave: "🧳 Leave them here till next time",
     paid: "Tagged. They'll see you in New York. Probably on the carousel. Possibly on another carousel.",
@@ -125,6 +130,7 @@ export const L = {
     talk: "💬 Just talk",
     sold: (b, g, n, p) => `${b.name} takes ${n > 1 ? n + " × " : ""}${g.short} for ${p} 💰.`,
     flooded: b => `${b.name}: "Again? I still have the last ones. I'll take it — for less."`,
+    jobber: b => `${b.name}: "My shelves are full. I'll take it at Feldman's price — his van takes it to Lakewood."`,
     season: "",
     // slice 2
     buyHome: (g, p) => `📦 To take: ${g.short} · ${p} 💰 · ${g.kg} kg`,
@@ -138,7 +144,39 @@ export const L = {
     orderGone: o => `${o.who} bought it somewhere else. "You took too long, motek."`,
     orderRow: (o, left) => ` · 📝 ${o.who}'s order (${left} more)`,
     orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,
+    // 🟩 slice 3: the green lane, Shimmy, the box marked BOOKS, her jet's hold (the exact player-facing words — store review)
+    green: "🟩 Nothing to declare (the green lane)",
+    boxRow: d => `📦 Declare it — the box is books · duty ${d} 💰`,
+    plotz: ["", "Officer Plotz looks at you a second longer than he needs to.", "Officer Plotz: \"You again. Nice bags. Heavy bags.\"",
+        "Officer Plotz: \"Every day this week? I'm starting a little file on you. With a sticker.\""],
+    waved: saved => `Officer Plotz waves you through.${saved > 0 ? ` (${saved} 💰 of duty you didn't pay.)` : ""} He'll remember your face.`,
+    stopped: (duty, fine) => `"Just a moment, please." Officer Plotz opens the Shleppers. Undeclared — into the cage. To get them out: ${duty} 💰 duty + ${fine} 💰 fine.`,
+    charged: fed => fed ? "A big load: that's federal — SMUGGLING. It goes on your sheet." : "A customs fine goes on your sheet: UNDECLARED GOODS.",
+    heatSub: "👀 Officer Plotz remembers your face",
+    broker: { name: "Shimmy", tag: "knows a guy", emoji: "🤝", color: "#6A1B9A", dx: 2.2, dz: 1.2,
+        idle: "Shimmy: \"Nice day. Nothing to carry? Then nothing to discuss.\"",
+        ask: cut => `Shimmy: "Long line, heavy bags. My guy works the staff door. ${cut} 💰 and your Shleppers walk out with the cleaning cart. Mostly."`,
+        deal: cut => `🤝 Deal · ${cut} 💰`, no: "‹ No thanks",
+        ok: "Shimmy: \"Pleasure.\" …Your Shleppers come out with the cleaning cart. Nobody looks at the cleaning cart.",
+        bust: "Shimmy's guy is on his break. Officer Plotz isn't." },
+    boxBuy: `📦 A box marked BOOKS · 15 💰 (10 kg of it isn't declared)`,
+    boxGot: "Shmulik: \"A box. It says BOOKS. What's in it is your business. I sell boxes.\"",
+    boxHave: "📦 Your box marked BOOKS is packed",
+    holyShut: "Closed — Shabbos / Yom Tov. No business today. (Your bags wait, no storage charged.)",
+    jetHold: "Captain Bracha's crew loads the Shleppers into N-LULU's hold. No bag fees on your own plane.",
+    ilGreen: "🟩 Nothing to declare",
+    ilWaved: "The officer waves you through. Welcome to Israel.",
+    ilStopped: (owe) => `Stopped. Undeclared goods — the duty and a fine, ${owe} 💰, on the spot.`,
+    ilPaid: "Paid. \"Next time, the red lane. It's shorter than this conversation.\"",
     pin: "🧳 Trade", pinSub: (kg, v, held) => held ? `held at JFK customs · ${held} 💰 owed` : v ? `${kg} kg · paid ${v} 💰` : "nothing in stock",
 };
 // ── ✈️ HER JET'S HOLD (slice 3: power's jet / highlife's bills — fuel a leg, the crew a played week): no baggage fees ──
-export const JETHOLD = { kg: 400, pallet: 3 };   // pallet: Shmulik's brother's warehouse in Talpiot (and Pinter's loading dock) sell BY THE PALLET to someone who lands with a hold — supply × pallet (slice 3 wires it)
+export const JETHOLD = { kg: 400 };
+// ── ⏱️ THE MARKET'S CLOCK: floods fade with played days AND with her flights — while she's in the air, Kilo's truck comes
+//   in from the moshav and the buyers sell what they took. A leg ages the market `leg` of a played day, so the next trip
+//   finds the market a little recovered: more trips never make less (golden rule 14), each adds a little less. ──
+export const CLOCK = { leg: 1 };
+// ── 🚚 THE JOBBER: a flooded buyer still takes it — at Feldman's price — and passes it on (Mr. Feldman's van does every
+//   grocery in Lakewood from Feldman's depot). The floor = Kilo's / Pinter's dearest (STALL.cap × the first price) + the duty on that side + `kg` a
+//   kilo: one more carton never loses, but a hold full of cartons at the floor never pays its fuel or its bag fees. ──
+export const JOBBER = { kg: 1, name: "Mr. Feldman" };

@@ -21,9 +21,9 @@ export const payBy = (pay, secs, quick, slow) => Math.round(pay[1] - (pay[1] - p
 export const dist = m => (m > 300 ? `${(m / 1609).toFixed(1)} mi` : m > 25 ? `${Math.round(m)} m` : "here!");
 
 /** 🐢 THE SLOW HOURS (golden rule 14 › No hard limits either; ci/limits): a job past the day's `free` full-pay ones still
- *  happens — it pays × THIN for each one past (½, ¼, …): the boss has less work, the town has had its rides. A day's pay
- *  from a kind of job tends to (free + 1) full ones and never reaches it (golden rule 5 by economics). */
-export { THIN, thin } from "./data.js";
+ *  happens and still pays — each one past keeps THIN of the last (a gentle slope) down to a floor, never nothing (golden rule
+ *  14 › More never makes less; golden rule 5 by economics: the floor pays no better than an honest hour). */
+export { THIN, thin, slope, SLOPE } from "./data.js";
 
 /** One objective chip: c = { el, text } kept by the caller. html null → removed. */
 export function chip(c, id, emoji, html) {

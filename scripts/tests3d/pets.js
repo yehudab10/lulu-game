@@ -206,8 +206,8 @@ module.exports = {
       const url = await g(`ctx.pets.portrait(ctx.pets.mine()[0].id)`);
       t.check("a pet's picture is the real animal, drawn (a PNG, not an emoji)", /^data:image\/png/.test(url) && url.length > 3000, String(url).slice(0, 40) + " " + String(url).length);
       const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
-      t.check("ONE 🐾 row in the 📱's Messages (no new app tile, no HUD)", pins.includes("pets") && (await g(`ctx.phone.apps().length`)) <= 9, JSON.stringify(pins));
-      await g(`(ctx.phone.openPhone("messages"), true)`);
+      t.check("ONE 🐾 row in the 📱 (🔑 My stuff) (no new app tile, no HUD)", pins.includes("pets") && (await g(`ctx.phone.apps().length`)) <= 9, JSON.stringify(pins));
+      await g(`(ctx.phone.openPhone("mine"), true)`);
       await t.frames(12);
       const row = await t.L(`(() => { const b = document.querySelector('[data-pin="pets"]'); if (!b) return ""; const tx = b.textContent; b.click(); return tx; })()`);
       t.check("the row says who is with her and how it feels", /Pets/.test(row) && /is with you/.test(row), row);
