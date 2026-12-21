@@ -304,7 +304,7 @@ function makeSigns(rt) {
         const pg = new THREE.PlaneGeometry(1.15, 0.38);
         const uv = pg.attributes.uv;
         for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / N);
-        pg.translate(s.x, 2.2, s.z + 0.12);
+        pg.rotateY(Math.PI); pg.translate(s.x, 2.2, s.z - 0.12);   // (held up toward the arrivals doors — the hall's camera — so they read right)
         geos.push(pg);
     }
     if (!geos.length) return;

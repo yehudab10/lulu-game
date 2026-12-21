@@ -171,9 +171,21 @@ best honest hour (150–250) and an excellent vending route (674) — a steady, 
   GREEN.fade); the broker "who knows a guy" + the mislabeled box; the jet's hold (`JETHOLD`, no bag fees — hook power's
   jet legs). Slice 4: farm-to-table (Kugel Acres → the Grill / Glatt Mahal on a standing order).
 
+## Follow-ups from the coordinator (2026-12-21, after C)
+- **The benchmark landed** (`scripts/money-benchmark.mjs`, test `moneybench`): earn's DECENT honest hour measures 951 (lazy 557,
+  a grinder's 8-h day 610/h). Trade there: lazy (one bag, 1 trip a day) 291/h · decent 970 · 2…4 trips 792 → 703 · jet 1,746 →
+  1,287 before its bills · the green lane every crossing at 2 trips a day +758/h. (One way + no orders + one bag never covers a
+  900 ticket: that trader stays home — 0, never a loss.)
+- **The "−47,521 a played hour" green-lane cliff** was the benchmark reading the sim from BEFORE slice 3 (a catch then took the
+  whole load + a fine as big as it). With the cage it is no cliff: always green at 2 trips a day = 42,582 a month on average
+  (83 % of honest 51,499; worst of 40 months 29,527; stopped 38 of 120, 12 federal) — asserted in `traderules`.
+- **A bag that won't pay is said out loud before she pays:** Kilo & Sons, when a carton starts another bag: "That one starts
+  bag number N, motek. At the airport that bag is F 💰 — the buyers in New York had better be hungry."
+- **The greeters' signs** in JFK's arrivals hall read mirrored from the hall's camera (airport's `terminal.js › makeSigns`):
+  turned to face the arrivals doors (one line).
+
 ## Left (for whoever picks ci/trade up next)
-- Re-tune against ONE measured honest-hour benchmark when ci/limits publishes `scripts/money-benchmark.mjs` (its hand-over says
-  it's next). Today's ceilings: suitcase ≤ 1,600 / played hour (a month-long Purim; ordinary 700–970), jet ≤ 2,000 before its
+- The benchmark is on main (above); the coordinator: don't tune trade DOWN further. Today's ceilings: suitcase ≤ 1,600 / played hour (a month-long Purim; ordinary 700–970), jet ≤ 2,000 before its
   standing bills, farm ≤ 1,000 (the Kugeltruck; ordinary trunk ≈ 490).
 - Bags: each extra bag keeps 56 % / 55 % / 36 % of the last one's gain (the coordinator aimed ~65 %): the buyers' appetite is what
   fills, not a fee — more buyers (another town's kitchen / gift shop) would widen it.

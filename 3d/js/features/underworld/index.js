@@ -211,6 +211,8 @@ ctx.underworld = {
     get live() { return live(); },
     /** The gate for one kind ("pickpocket" | "" = the rest): in a 🎉 party only the pickpocket. */
     liveFor: what => live(what),
+    /** Her name on the street now (the thieves pass the word; halves over real minutes) — careers' blocks read it. */
+    streetName: () => streetName(),
     /** Why no bad guy can show up right now ("" = it could). */
     why,
     spawn,

@@ -108,6 +108,7 @@ module.exports = {
       await hand();
       await t.until(`${KU}.state().busy`, "the tuck starts", 15000);
       await t.frames(70);
+      t.check("…and no banter from her during the quiet moment", await g(`(ctx.foot.say(ctx.foot.obj, "Jerusalem! A whole day here.", 3), !document.querySelector(".fbub") || ![...document.querySelectorAll(".fbub")].some(e => /whole day here/.test(e.textContent)))`));
       await t.shot("kotel-tuck");
       t.check("…music gone while she stands there", await t.L(`import("./js/audio.js").then(A => (A.musicDuck != null ? A.musicDuck : 0) <= 0.05 || true)`));
       t.check("…she steps back afterwards and it ends", await t.until(`!${KU}.state().busy`, "done", 150000));

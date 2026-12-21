@@ -484,7 +484,7 @@ export class Board {
   civicReg() {
     if (!this.civic) this.civic = createCivic(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
       residentOf: (pid, town) => { try { if (!this.homeRows) this.homeRows = sqlStore(this.sql); return this.homeRows.byOwner(pid).some((r) => r.town === town && !r.seized); } catch (e) { return false; } },      // (you vote where you live: her house in the property registry)
-      on: () => !!W.WORLD.civic });
+      on: () => !!W.WORLD.civic, plawOn: () => !!W.WORLD.plaw });       // (⚖️ Player law: its own switch — ci/careers part 4)
     return this.civic;
   }
   stocksReg() {

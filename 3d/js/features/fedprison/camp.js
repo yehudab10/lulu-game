@@ -11,13 +11,15 @@
 // No Spot_door: there is no walking out. The room is LOCKED (def.locked, interiors/engine.js) until she's released.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
 import { models } from "../../models.js";
 import { defineInterior } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone, sfx } from "../interiors/fx.js";
 import { bakeBoxes } from "../interiors/dress.js";
 import { NAME, INMATES, KHAKI, CO, LINES } from "./data.js";
 import * as R from "./rules.js";
-import { T, S, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note, bond } from "./state.js";
+import { khakisOn } from "./wear.js";
+import { T, S, visitorNow, holyNow, doSlot, appealDesk, lawyerPhone, guardTalk, agentTalk, commissary, inmateTalk, chipShow, note, bond } from "./state.js";
 
 const W = 26, D = 18, WALL = 3.0;
 const X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
@@ -34,6 +36,7 @@ models.fedprison_kit = models.fedprison_kit || kit();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function build(rt) {
+    if (T()) { try { khakisOn(S); } catch (e) { console.warn("[fedprison] khakis", e); } }      // (camp khakis while she serves — fix A.2)
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)));
     const shell = [], furn = [];
     let into = shell;
@@ -89,8 +92,8 @@ function build(rt) {
         col("cf" + i + "a", a, dx - 0.6, CZ - 0.12, CZ + 0.12); col("cf" + i + "b", dx + 0.6, b, CZ - 0.12, CZ + 0.12);
         if (i > 0) { box("#78909c", dx - 0.58, dx + 0.58, 0, 2.12, CZ + 0.06, CZ + 0.12); col("door" + i, dx - 0.6, dx + 0.6, CZ, CZ + 0.2);   // shut doors (the neighbours')
             sign(`B-${i + 1}`, 0.5, 0.26, dx, 1.75, CZ + 0.14, 0, "#eceff1", "#37474f"); box("#263238", dx - 0.12, dx + 0.12, 1.25, 1.5, CZ + 0.12, CZ + 0.14); }
-        else { box("#78909c", dx - 0.66, dx - 0.58, 0, 2.2, CZ - 0.1, CZ + 0.1); box("#78909c", dx + 0.58, dx + 0.66, 0, 2.2, CZ - 0.1, CZ + 0.1);   // hers: an open doorway, two posts
-            sign("B-1 · BRUCK", 0.9, 0.26, dx - 1.35, 0.8, CZ + 0.1, 0, "#eceff1", "#37474f"); }
+        else { box("#6d4c41", a, dx - 0.6, fh, fh + 0.06, CZ - 0.12, CZ + 0.12); box("#6d4c41", dx + 0.6, b, fh, fh + 0.06, CZ - 0.12, CZ + 0.12);   // hers: an open doorway, a wooden cap on the low wall (no posts: they stood in the camera's way)
+            sign("B-1 · BRUCK", 0.9, 0.26, dx - 1.35, 0.8, CZ + 0.13, 0, "#eceff1", "#37474f"); }
     }
     // HER CELL — "a nicer cell": a real bed, a desk with a lamp, a window on the pines, a rug, a shelf
     into = furn;
@@ -250,22 +253,61 @@ function build(rt) {
     rt.hot({ id: "window", x: -10.6, z: -8.2, r: 1.0, label: "🪟 The window", action: rt => rt.say("Lulu", "Pines. A squirrel. The squirrel is free. Good for the squirrel.", { emoji: "🪟" }) });
     for (const id of ["marty", "sal", "hershy"]) rt.hot({ id, x: P(id).home.x + (id === "marty" ? 0 : 0), z: P(id).home.z + (id === "sal" ? -0.9 : id === "marty" ? 0.9 : -0.9), r: 1.3, who: id, label: `${INMATES[id].emoji} Talk to ${INMATES[id].name}`, action: rt => inmateTalk(rt, id) });
 
+    // 🪑 a VISITOR from outside (another feature's — addVisit): she sits across the first visiting table; her ✋ is the table
+    const vis = visitorNow();
+    if (vis) {
+        rt.person("visitor", vis.model === "npcMan" ? "npcMan" : "npcWoman", { x: -3.6, z: 2.05, ry: Math.PI }, { name: vis.name, colors: vis.colors || { Top: "#8e24aa", Bottom: "#4a148c", Hair: "#5d4037" }, pose: { sit: true }, faceLulu: false });
+        rt.hot({ id: "visit", x: -3.6, z: 0.35, r: 1.2, who: "visitor", label: `${vis.emoji || "🪑"} Visiting: ${vis.name}`, action: rt => visit(rt, vis) });
+    }
+    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench, the visiting room's chairs — two
+    //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
+    if (ctx.usables && ctx.usables.attach) {
+        const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
+        seat("yardBench0", 6.1, 8.0, 6.85, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 9.1, 8.0, 8.35, 8.05, Math.PI, "bench", "bench");   // (from the bench's ends: Sal's ✋ is the middle)
+        seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
+        seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
+    }
+
     // ambient: the tower's searchlight sweeps, Pinsky counts under his breath, the press thumps
     rt.every(14, 26, rt => { if (!rt.busy) rt.bubble(pick(["*a whistle somewhere*", "\"…yard closes in ten!\"", "*the press goes THUMP*", "\"Bruck — mail's at count.\""]), rt.headOf("pinsky"), 2.6); });
 }
 
-/** Camp khakis for the sentence: her Top + Bottom tinted (her own outfit is untouched in the save — the room's Lulu is
- *  thrown away at release and she walks out in her own clothes). */
-function khaki(rt) {
-    const o = rt.lulu && rt.lulu.obj; if (!o) return;
-    o.traverse(m => {
-        if (!m.isMesh || m.userData.outfit) return;
-        const base = m.userData.clBase || m.material, n = base && base.name;
-        if (n !== "Top" && n !== "Bottom") return;
-        const k = m.material.clone(); k.color.set(n === "Top" ? KHAKI.Top : KHAKI.Bottom); rt.own(k); m.material = k;
-    });
-    note("khaki", {});
+/** The other players in the camp (slice 3): a line when someone walks in (once each), and "walking the lap with …" when
+ *  another player keeps pace with her on her lap. Words only — nothing they do changes her day. */
+const COMPANY = { seen: new Set(), lapWith: null };
+export const company = () => ({ seen: [...COMPANY.seen], lapWith: COMPANY.lapWith });
+function yardCompany(rt, t) {
+    const T_ = ctx.together;
+    if (!T_ || !T_.mates || rt.busy) return;
+    let list = [];
+    try { list = T_.mates() || []; } catch (e) { return; }
+    const L = rt.lulu.obj.position;
+    for (const m of list) if (!COMPANY.seen.has(m.uid)) {
+        COMPANY.seen.add(m.uid);
+        note("company", { uid: m.uid, name: m.name });
+        rt.bubble(pick(LINES.newFace).replace("{n}", m.name || "someone"), rt.headOf("pinsky"), 3);
+    }
+    if (t.lap && !COMPANY.lapWith) {
+        const m = list.find(q => Math.hypot(q.x - L.x, q.z - L.z) < 2.2);
+        if (m) { COMPANY.lapWith = m.name || "a friend"; note("lapWith", { uid: m.uid, name: m.name }); rt.bubble(pick(LINES.lapWith).replace("{n}", COMPANY.lapWith), rt.lulu.obj, 2.6); }
+    }
+    if (!t.lap) COMPANY.lapWith = null;
 }
+
+async function visit(rt, v) {
+    const t = T(); if (!t) return;
+    const S_ = { person: rt.byId.visitor, emoji: v.emoji || "🪑", color: v.color || "#6a1b9a" };
+    if (holyNow()) return rt.say(v.name, "Gut Shabbos, sweetheart. We'll talk after.", S_);
+    let lines = [];
+    try { lines = (v.lines ? v.lines(JSON.parse(JSON.stringify(t))) : []) || []; } catch (e) { lines = []; }
+    if (!lines.length) lines = ["You look thin. They feed you here? I brought nothing — they took it at the gate."];
+    t.visits = t.visits || {};
+    const again = t.visits[v.id] === t.day;
+    t.visits[v.id] = t.day; saveSoon();
+    note("visit", { id: v.id, again });
+    for (const l of (again ? lines.slice(-1) : lines).slice(0, 4)) await rt.say(v.name, String(l).slice(0, 240), S_);
+}
+
 const slotIs = id => { const t = T(); return !!(t && R.slotOf(t).id === id); };
 async function count(rt) {
     const P = rt.byId.pinsky;
@@ -298,7 +340,7 @@ async function yardDone(rt) {
     const t = T(); if (!t) return;
     t.lap = null;
     note("lap", { phase: "done" });
-    const r = await doSlot(rt, "yard", { text: pick(LINES.yard), opts: { emoji: "🏃" } });
+    const r = await doSlot(rt, "yard", { text: COMPANY.lapWith ? LINES.lapDone(COMPANY.lapWith) : pick(LINES.yard), opts: { emoji: "🏃" } });
     if (r.ok) await bond(rt, "sal", 1, "lap");                         // (Sal counts the laps from his bench)
 }
 /** The first arrival: through the arch, the wand, the welcome. Then the day starts. */
@@ -331,9 +373,11 @@ export const CAMP = defineInterior({
     tick(rt) {
         const t = T();
         if (!rt.ready || !t) return;
-        if (!rt.khaki) { rt.khaki = true; khaki(rt); if (ctx.cam && ctx.cam.free && rt.orbitOn && rt.orbitOn()) ctx.cam.free.pitch = Math.min(ctx.cam.free.pitch || 0.4, 0.42); }
+        if (!rt.fpCam) { rt.fpCam = true; if (ctx.cam && ctx.cam.free && rt.orbitOn && rt.orbitOn()) ctx.cam.free.pitch = Math.min(ctx.cam.free.pitch || 0.4, 0.42); }
         if (!t.searched && !rt.busy && !ctx.dialogOpen) { search(rt); return; }
         chipShow(true);
+        // 🧑‍🤝‍🧑 other players inside (slice 3): a line when someone new walks in, and the lap walked side by side
+        yardCompany(rt, t);
         // the yard lap: touch the far fence, then the start post again
         if (t.lap && !t.lap.half) {
             const L = rt.lulu.obj.position;

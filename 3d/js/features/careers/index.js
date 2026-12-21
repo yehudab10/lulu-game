@@ -64,6 +64,8 @@ import "./mayorwear.js";
 import { debateDebug } from "./debate.js";
 import { officeDebug } from "./mayoroffice.js";
 import { civic } from "./civic.js";
+import { pvpDebug } from "./pvp.js";
+import { blocksDebug } from "./blocks.js";
 
 // ── THE SWITCHES ──
 const Q = (typeof location !== "undefined" && location.search) || "";
@@ -104,6 +106,8 @@ ctx.careers = {
     stage: n => EN.live(n),
     roles: EN.roles, line: EN.line, has: EN.has, rank: EN.rank, onShift: EN.onShift, title: EN.title, office: EN.office,
     nextShift: EN.nextShift,
+    /** ⚖️ Stage 5: Player law (pvp.js + plaw.js): her setting in force ("off" | "friends" | "all"). */
+    playerLaw: () => pvpDebug.setting(),
     /** 🗳️ Stage 4: her town's election + her term (civic.js): { on, mayorOf(town), stage(), result(), decree(town) }. */
     civic,
     /** On a shift whose vehicle is `vtype` ("cop" | "ambulance") — the rides' impostor checks stand down (fleet.js). */
@@ -117,6 +121,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, aim: EN.aim, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
+        pvp: pvpDebug, blocks: blocksDebug,
         exam, desk: deskDebug, scene: sceneDebug, farm: farmDebug, clerk: clerkDebug, attendant: attendantDebug, law: lawDebug, night: nightDebug, watch: watchDebug, daWatch: daWatchDebug, session: sessionDebug, bcba: bcbaDebug, mafia: mafiaDebug, tractor: tractorDebug, crows: crowsDebug, market: marketDebug, guru: guruDebug, advisor: advisorDebug, reporter: reporterDebug, fleet: fleetDebug, greet: greetDebug, colleagues: colleaguesDebug, newsboard: newsboardDebug, buyer: buyerDebug, academy: academyDebug, radar: radarDebug, bedside: bedsideDebug, family: familyDebug, sedan: sedanDebug, advtown: advtownDebug, bent: bentDebug, farmland: farmlandDebug, election: electionDebug, govern: governDebug, crooked: crookedDebug, campaign: campaignDebug, debate: debateDebug, office: officeDebug, payCareer: EN.payCareer, addSp: EN.addSp,
         side: { sides: EN.sides, of: EN.sideOf, due: EN.sideDue, pick: EN.pickSide, wait: EN.sideWait, rankName: EN.rankName },
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },

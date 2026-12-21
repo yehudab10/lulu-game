@@ -5,9 +5,10 @@ import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { SWITCH, NAME, SLOTS, SHORTEN, COMMISSARY, INMATES, LINES, MAIL, BOND, CONTACT_LINES } from "./data.js";
 import * as R from "./rules.js";
+import { khakisOff } from "./wear.js";
 
 /** Her save: the term (null = free), how many federal sentences so far, who she named to the agent (for good). */
-export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {} });
+export const S = store("fedprison", { v: 1, term: null, priors: 0, served: 0, informed: [], contacts: {}, wore: null, plans: {}, sal: { uses: 0 }, tip: null });
 if (!S.contacts || typeof S.contacts !== "object") S.contacts = {};
 /** Test knobs: rolls (0–1) for the next appeal / lawyer / guard. Empty in the game. */
 export const FORCE = {};
@@ -15,6 +16,27 @@ export const FORCE = {};
 export const LOG = [];
 export function note(ev, d = {}) { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); emit("fedprison:" + ev, d); }
 export const T = () => S.term;
+/** 🪑 VISITORS (ci/careers' families: Aunt Frumie…): other features add a person from outside who visits her while she
+ *  serves — `ctx.fedprison.addVisit({ id, name, emoji?, color?, model? ("npcWoman" | "npcMan"), colors?, when(term) → bool,
+ *  lines(term) → [text…] })`. She sits at the visiting room's first table when `when` says so (checked as the camp is built),
+ *  says her lines at the table (no pop-up), never on Shabbos / Yom Tov; a visit is words only — nothing in it pays coins. */
+export const VISITS = [];
+export function addVisit(def) {
+    if (!def || typeof def.id !== "string" || !/^[a-z0-9_]{1,24}$/.test(def.id) || typeof def.name !== "string") return false;
+    const i = VISITS.findIndex(v => v.id === def.id);
+    if (i >= 0) VISITS.splice(i, 1);
+    VISITS.push(def);
+    return true;
+}
+export const holyNow = () => { try { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
+/** The visitor at the table today (the first one whose `when` says yes), or null. */
+export function visitorNow() {
+    const t = T(); if (!t || holyNow()) return null;
+    for (const v of VISITS) { let ok = false; try { ok = !!(v.when ? v.when(JSON.parse(JSON.stringify(t))) : true); } catch (e) { ok = false; } if (ok) return v; }
+    return null;
+}
+/** 🤫 slice 4 (schemes.js fills it): the rows a contact adds to his ✋ menu, the plan, and what happens at release. */
+export const PLAN = { rows: () => [], run: null, release: null };
 const roll = k => { const v = FORCE[k]; if (v != null) { delete FORCE[k]; return v; } return Math.random(); };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -92,11 +114,13 @@ export async function release(rt) {
     if (!t) return;
     await rt.say("CO Pinsky", pick(LINES.out), { emoji: "👮", color: "#455a64", person: rt.byId.pinsky });
     S.served = (S.served | 0) + t.served; S.priors = (S.priors | 0) + 1; S.term = null; saveSoon();
+    try { khakisOff(S); } catch (e) { console.warn("[fedprison] her clothes back", e); }      // (her own outfit back on — fix A.2)
     // (the people she got to know inside write once she's out — a letter each, in 📱 Messages)
     for (const id of Object.keys(S.contacts)) if (S.contacts[id].term === S.priors - 1 && !S.informed.includes(id)) {
         const I = INMATES[id];
         try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: I.name, emoji: I.emoji, color: I.color, msg: CONTACT_LINES[id].letter, thread: I.name, need: true }); } catch (e) { /* no phone */ }
     }
+    try { if (PLAN.release) PLAN.release(S.priors - 1); } catch (e) { console.warn("[fedprison] a scheme at release", e); }      // (📈 Marty's letter — slice 4)
     note("release", { day: t.day, served: t.served, cut: t.cut, good: t.good });
     emit("stat", { id: "fedServed", n: 1 });
     chipShow(false);
@@ -205,14 +229,16 @@ export async function inmateTalk(rt, id) {
     const I = INMATES[id], who = rt.byId[id], S_ = { person: who, emoji: I.emoji, color: I.color };
     if (t.informed.includes(id) || S.informed.includes(id)) return note("cold", { id }), rt.say(I.name, pick(["*turns his back*", "We got nothing to talk about. You know why.", "*stares at the wall like it's more interesting. It is.*"]), S_);
     const bag = COMMISSARY.filter(c => (t.bag[c.id] | 0) > 0);
-    const opts = ["💬 Talk", ...bag.map(c => `🎁 Give him the ${c.name.toLowerCase()}`), "Not now"];
-    const i = bag.length ? await rt.choose(I.name, `${I.trade[0].toUpperCase()}${I.trade.slice(1)}. ${S.contacts[id] ? "An old friend now." : "He looks you over."}`, opts, S_) : 0;
+    const plan = PLAN.rows(id) || [];
+    const opts = ["💬 Talk", ...bag.map(c => `🎁 Give him the ${c.name.toLowerCase()}`), ...plan, "Not now"];
+    const i = bag.length || plan.length ? await rt.choose(I.name, `${I.trade[0].toUpperCase()}${I.trade.slice(1)}. ${S.contacts[id] ? "An old friend now." : "He looks you over."}`, opts, S_) : 0;
     if (i === 0) {
         await rt.say(I.name, pick(I.lines), S_);
         t.talked = t.talked || {};
         if (t.talked[id] !== t.day) { t.talked[id] = t.day; await bond(rt, id, 1, "talk"); }
         return;
     }
+    if (plan.length && i === bag.length + 1) return PLAN.run && PLAN.run(rt, id, S_);
     if (i < 1 || i > bag.length) return;
     const c = bag[i - 1];
     t.bag[c.id] -= 1; saveSoon();

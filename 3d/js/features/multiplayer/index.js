@@ -135,6 +135,9 @@ function myPose() {
         // a 2D rider sees a 3D rider in town as parked by that town's exit
         me.s = T.highwayS || me.s; me.d = 9; me.sp = 0;
     } else me.w = ["~", 0, 0, 0];
+    // (ci/fedprison) a room that is ONE place for everyone (together's ZONED — the federal camp): a fixed zone on the wire,
+    //  so every player inside, wherever she was arrested, lands in one place room ("WT" + zone) and sees the others
+    if (pr && pr.zone && me.zone !== "~") { me.zone = pr.zone; me.w = [pr.zone, 0, 0, 0]; }
     const veh = ctx.foot && ctx.foot.vehicle;   // a borrowed ride, if the foot feature exposes one
     if (!foot && veh && veh.kind) { me.vk = "borrowed"; me.ct = veh.ct || 0; me.co = veh.color || "#E53935"; }
     else me.vk = (ctx.G && ctx.G.vehicleKind) || "car";

@@ -15,15 +15,18 @@
 // agent — each its price or its risk. Out = ctx.onegame.home(). A reload mid-sentence = back inside on the same day.
 //
 // Service: ctx.fedprison { on, federal(charges) → [federal charges], isFederal(charge), tag(key), sentence(charges) →
-//   bool (straight there — another feature's federal case without a trial), term (read-only copy), debug }
+//   bool (straight there — another feature's federal case without a trial), term (read-only copy), addVisit(def), contacts(),
+//   debug }. Events: fedprison:sentence { charges, total } (a new term — ci/careers' families read it), fedprison:release, …
 // Nothing in Dina's mode; US only (ctx.region: abroad, the court's federal sheet goes to the town jail as before).
 import { ctx, on, setState } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { SWITCH, SENTENCE, SLOTS, SHORTEN, INMATES, CONTACT_LINES, NAME } from "./data.js";
 import * as R from "./rules.js";
-import { S, FORCE, LOG, T, note, live, chipShow, isReleasing } from "./state.js";
-import { CAMP, LAP } from "./camp.js";
+import { S, FORCE, LOG, T, note, live, chipShow, isReleasing, addVisit } from "./state.js";
+import { CAMP, LAP, company } from "./camp.js";
 import { busDebug } from "./bus.js";
+import { KHAKIS, wearing as khakis } from "./wear.js";
+import { schemesDebug } from "./schemes.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = (Q.match(/[?&]fedprison=([^&]*)/) || [])[1];
@@ -54,6 +57,10 @@ function claim(charges) {
 }
 on("boot", () => {
     if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim);
+    // 🧑‍🤝‍🧑 slice 3: OTHER PLAYERS IN THE YARD — the camp is one place for every player serving, wherever she was arrested
+    //  (together's ZONED room: a fixed zone "fedpr" on the wire → one place room). Seen walking / sitting / doing the lap;
+    //  nothing they do reaches her term, her coins or her people (the room's people stay each screen's own: sharedLife false).
+    if (ctx.together && ctx.together.addShared) ctx.together.addShared("fedprison", () => (S.term && live() ? "pines" : null), { zone: "fedpr" });
     // 📱 the people she got to know inside are contacts outside (slice 2) — a row each, once she's made the bond; the one she
     //  named to the agent never shows (he's an enemy now)
     if (ctx.community && ctx.community.addContact) for (const id of Object.keys(INMATES)) {
@@ -87,11 +94,14 @@ ctx.fedprison = {
     tag: key => R.tag(key),
     /** Straight to federal time without a trial (a plea another feature made). → bool */
     sentence(charges) { if (!canSend() || S.term) return false; return begin(charges || ["FEDERAL CHARGES"]); },
+    /** 🪑 A visitor from outside while she serves (ci/careers' families): { id, name, emoji?, color?, model?, colors?,
+     *  when(term) → bool, lines(term) → [text] } — words at the visiting table, never Shabbos / Yom Tov, no coins. → bool */
+    addVisit: def => addVisit(def),
     /** A copy of the term she's serving (null when free). */
     get term() { return S.term ? JSON.parse(JSON.stringify(S.term)) : null; },
     get serving() { return !!S.term; },
     /** The inmates who are her contacts now (slice 2; slice 4's schemes start from them): [{ id, name, trade }] */
     contacts: () => Object.keys(S.contacts || {}).filter(id => INMATES[id] && !S.informed.includes(id)).map(id => ({ id, name: INMATES[id].name, trade: INMATES[id].trade })),
-    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow,
-        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; LOG.length = 0; saveSoon(); } },
+    debug: { S, R, FORCE, LOG, SWITCH, SENTENCE, SLOTS, SHORTEN, LAP, CAMP, bus: busDebug, begin, chipShow, KHAKIS, khakis, company, schemes: schemesDebug,
+        on(v = true) { SWITCH.on = !!v; }, reset() { S.term = null; S.priors = 0; S.served = 0; S.informed = []; S.contacts = {}; S.wore = null; S.plans = {}; S.sal = { uses: 0 }; S.tip = null; LOG.length = 0; saveSoon(); } },
 };
