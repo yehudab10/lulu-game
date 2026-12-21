@@ -147,6 +147,10 @@ function say(text, obj = null, dur = 2.6) {
     return false;
 }
 
+// ── 💝 a family's favourite (ci/props): seeded by their door — the right gift = a favour, the wrong one tells her theirs ──
+const FAVS = ["kugel", "rugelach", "challah", "seltzer"];
+export function favouriteOf(key) { let h = 7; for (const c of String(key || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return FAVS[h % FAVS.length]; }
+const famOf = t => (t && t.ped && t.ped.home && t.ped.home.key) || null;
 // ── what a press will do here (the hand chip says it first) ──────────────
 const lbl = (k, id) => fill(LABELS[k] || LABELS.SHOW, { e: ITEMS[id] ? ITEMS[id].emoji : "" });
 /** What the item button would do right here, right now → { verb, label, short, lose, asked, target, ctx } | null.
@@ -170,7 +174,8 @@ export function plan(it = cur()) {
         if (v === "BONK") { const t = bonkTarget(); if (t) return P(v, { target: t, lose: one, asked: true }); }
         else if (v === "GIVE") {
             const t = giveTarget(it);
-            if (t && (!D.giveOwnerOnly || t.owner || t.kind === "fayge")) return P(v, { target: t, key: t.owner ? "GIVE_owner" : t.kind === "fayge" ? "GIVE_fayge" : "GIVE", lose: true, asked: !!(t.owner || t.kind === "fayge") });
+            const fav = t && !t.owner && famOf(t) && favouriteOf(famOf(t)) === it.id;
+            if (t && (!D.giveOwnerOnly || t.owner || t.kind === "fayge")) return P(v, { target: t, key: t.owner ? "GIVE_owner" : t.kind === "fayge" ? "GIVE_fayge" : fav ? "GIVE_fav" : "GIVE", lose: true, asked: !!(t.owner || t.kind === "fayge" || fav), fav });
         }
         else if (v === "EAT") { if (ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat) return P(v, { lose: true }); }
         else if (v === "SQUEAK" || v === "WEAR" || v === "SHOW") return P(v);
@@ -227,12 +232,14 @@ export function use(opts = {}) {
         say(fill(pick(LINES.THROW), { item: name }));
         consumed = true; act(actFor("THROW", D), { target: null, prop: fresh }, true);
     } else if (verb === "GIVE") {
-        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : LINES.GIVE.neighbour;
-        say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN" }), target.obj, 3.2);
+        const fk = famOf(target), fav = fk ? favouriteOf(fk) : null;
+        const pool = target.kind === "fayge" ? LINES.GIVE.fayge : target.owner ? LINES.GIVE.owner : pl.fav ? LINES.GIVE.fav : fav && D.food ? LINES.GIVE.notFav : LINES.GIVE.neighbour;
+        say(fill(pick(pool), { item: name.toUpperCase(), room: "KITCHEN", fav: fav ? ITEMS[fav].name : "" }), target.obj, 3.2);
+        if (pl.fav && fk) { const day = playedDay(), k = "fav:" + fk; if (R.marked[k] !== day) { R.marked[k] = day; try { ctx.homes && ctx.homes.favour && ctx.homes.favour(fk, "favourite"); } catch (e) { /* */ } } }
         if (target.owner && ctx.homes && ctx.homes.returned) ctx.homes.returned(it.from, it.id);
         consumed = true;
         act("GIVE", { target, prop: fresh, owner: !!target.owner }, true);
-        remember(target.owner ? "GIVE_owner" : target.kind === "fayge" ? "GIVE_fayge" : "GIVE", it.id);
+        remember(target.owner ? "GIVE_owner" : target.kind === "fayge" ? "GIVE_fayge" : pl.fav ? "GIVE_fav" : "GIVE", it.id);
     } else if (verb === "WEAR" || verb === "UNWEAR") {
         wear(it.id);
         if (verb === "WEAR" && STARE["WEAR_" + it.id]) noticed("WEAR_" + it.id, it.id);
@@ -626,8 +633,30 @@ ctx.houseitems = {
     /** At the wheel with a car-usable thing in hand: the item button is ours (garage's pepper waits). */
     get carHand() { return driving() && carHand(); },
     useCar, slots: () => slots(), inRoom, fireOnFoot,
+    /** 🍳 Her own frying pan at a lit burner (usables' stove asks): she can fry an egg. */
+    canFry: u => ctx.enabled(ID) && S.bag.some(x => x.id === "pan") && !(u && u.__fried),          // (once a thing a visit: then the oven is the oven again)
+    /** Fry an egg at a lit burner in a room (usables' stove): her pan in hand, a stir, the sizzle — a heart if she's hurt (the
+     *  food cap she shares with eating), and a consequence by where she is: a guest → the family thanks her (once a day:
+     *  homes' favour); sneaking → the sizzle is NOISE (homes hears it). → true */
+    fry(rt, u) {
+        if (!S.bag.some(x => x.id === "pan") || !rt) return false;
+        if (u) u.__fried = true;
+        const hurt = ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat;
+        if (hurt) { try { heal(1); } catch (e) { /* */ } R.eat++; }
+        act("FRY", { env: roomEnv(rt), prop: () => propOf("pan"), healed: hurt });
+        const V = rt.data && rt.data.V, key = V && V.home && V.home.key;
+        let line = pick(LINES.FRY.self);
+        if (V && V.mode === "guest" && key) { const day = playedDay(), k = "fry:" + key; if (R.marked[k] !== day) { R.marked[k] = day; try { ctx.homes && ctx.homes.favour && ctx.homes.favour(key, "egg"); } catch (e) { /* */ } line = pick(LINES.FRY.guest); } }
+        else if (V && V.mode === "sneak") { try { rt.data.noise && rt.data.noise(0.9, u); } catch (e) { /* */ } line = pick(LINES.FRY.sneak); }
+        try { rt.bubble(line, rt.lulu.obj, 3); } catch (e) { /* */ }
+        log("use", { id: "pan", verb: "FRY", target: V ? V.mode : null });
+        emit("stat", { id: "houseItemUses", n: 1 });
+        return true;
+    },
     /** Does she carry `id` (in hand or a pocket)? — homes' safes: her own pan bashes a safe. */
     has: id => S.bag.some(x => x.id === id),
+    /** A family's favourite gift (their door's id) → an item id. */
+    favouriteOf,
     /** Is `id` IN HER HAND on foot right now? (ci/robbery: the pan in hand blocks the pizza man's ladle) */
     holding: id => { const it = cur(); return !!(it && it.id === id && onFoot()); },
     add, use, swap, addTarget,

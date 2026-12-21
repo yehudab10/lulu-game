@@ -27,7 +27,7 @@ module.exports = {
           for (const v of it.verbs.concat(["STOW", "TAKE", "ARM"])) if (!has(af(v, id))) out.push(id + ":" + v);
           if (it.car && !has(af("CAR:" + it.car, id))) out.push(id + ":CAR:" + it.car);
         }
-        for (const v of ["CAR:none", "CAR:ARM", "UNWEAR"]) if (!has(af(v, "pan"))) out.push(v);
+        for (const v of ["CAR:none", "CAR:ARM", "UNWEAR", "FRY"]) if (!has(af(v, "pan"))) out.push(v);
         for (const r of ${D}.CONTEXTS) if (!has(r.fx)) out.push("ctx:" + r.id + ":" + r.fx);
         return out; })()`);
       t.check("every prop verb, car use, bag action and context row has an animation", miss.length === 0, miss.join(" "));

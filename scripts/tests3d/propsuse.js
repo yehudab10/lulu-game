@@ -75,6 +75,43 @@ module.exports = {
       t.check("…rugelach in hand: nobody minds", !(await g(`${I}.away`)));
     });
 
+    await step("the pan fries an egg", async () => {
+      const key = await g(`ctx.homes.homes()[0].key`), K = JSON.stringify(key);
+      await g(`(${D}.clear(), ${I}.add("pan", null, false), ctx.G.hearts = Math.max(1, ctx.G.maxHearts - 1), true)`);
+      const rt = `({ data: { V: { mode: window.__mode, home: { key: ${K} } }, noise(n) { window.__noise = n; } }, lulu: ctx.foot.debug.F.lulu, bubble(t) { window.__fry = t; }, particles: { emit() {} } })`;
+      const oven = `(window.__oven = window.__oven || { what: "oven", kind: "open" })`;
+      t.check("her pan in her bag + an oven: she can fry", await g(`${I}.canFry(${oven})`));
+      const f0 = await g(`(ctx.homes.family(${K}) || {}).favours | 0`), h0 = await g(`ctx.G.hearts`);
+      await g(`(window.__mode = "guest", true)`);
+      const ok = await g(`${I}.fry(${rt}, window.__oven)`);
+      t.check("a guest fries an egg: the FRY action, a heart back, the family owes her one", ok && (await g(`${D}.R.lastAct`)) === "FRY" && (await g(`ctx.G.hearts`)) === h0 + 1 && ((await g(`(ctx.homes.family(${K}) || {}).favours | 0`)) === f0 + 1), await g(`window.__fry`));
+      t.check("…once a visit: then the oven is the oven again", !(await g(`${I}.canFry(window.__oven)`)));
+      await t.until(`__lulu3d.ctx.houseitems.debug.act().running === 0`, "the fry is over", 8000);
+      await g(`(window.__mode = "sneak", window.__noise = 0, true)`);
+      await g(`${I}.fry(${rt}, { what: "oven", kind: "open" })`);
+      t.check("sneaking in: the sizzle is NOISE (the house hears it)", (await g(`window.__noise`)) > 0.5);
+      await t.until(`__lulu3d.ctx.houseitems.debug.act().running === 0`, "the fry is over", 8000);
+    });
+
+    await step("a family's favourite", async () => {
+      const p = await g(`(() => { const h = ctx.homes.homes()[1]; const fav = ${I}.favouriteOf(h.key); return { key: h.key, fav }; })()`);
+      const other = ["kugel", "rugelach", "challah", "seltzer"].find(x => x !== p.fav);
+      const f0 = await g(`(ctx.homes.family(${JSON.stringify(p.key)}) || {}).favours | 0`);
+      const force = `{ kind: "neighbour", owner: false, obj: ctx.foot.obj, ped: { home: { key: ${JSON.stringify(p.key)} } } }`;
+      await g(`(${D}.clear(), ${I}.add(${JSON.stringify(other)}, null, false), ${D}.R.force.give = ${force}, true)`);
+      const a = await g(`${I}.plan()`);
+      t.check(`not their favourite (${other}): the press only holds it out first (a gift to a stranger)`, a && a.verb === "GIVE" && !a.asked, JSON.stringify(a));
+      await g(`${I}.use({ sure: true })`);
+      t.check("…given: they say what they like instead — no favour", ((await g(`(ctx.homes.family(${JSON.stringify(p.key)}) || {}).favours | 0`)) === f0));
+      await t.until(`__lulu3d.ctx.houseitems.debug.act().running === 0 && __lulu3d.ctx.houseitems.debug.act().flying === 0`, "done", 8000);
+      await g(`(${D}.clear(), ${I}.add(${JSON.stringify(p.fav)}, null, false), ${D}.R.force.give = ${force}, true)`);
+      const b = await g(`${I}.plan()`);
+      t.check(`their favourite (${p.fav}): the chip says so, one press`, b && /favourite/.test(b.label) && b.asked, JSON.stringify(b));
+      await g(`${I}.use()`);
+      t.check("…given: they owe her a favour (once a day)", ((await g(`(ctx.homes.family(${JSON.stringify(p.key)}) || {}).favours | 0`)) === f0 + 1));
+      await g(`(${D}.R.force.give = null, true)`);
+    });
+
     await step("hooks", async () => {
       await g(`(${D}.clear(), ${I}.add("pan", null, false), true)`);
       t.check("has('pan') — her own pan counts for a safe (homes/safes.js panIn)", await g(`${I}.has("pan")`));

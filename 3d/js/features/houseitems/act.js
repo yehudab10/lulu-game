@@ -297,6 +297,21 @@ const KINDS = {
     },
     // held out (a loss she didn't confirm yet): she offers it forward, a little wobble — "press again"
     OFFER: (env, o) => { turnTo(env, o.target); snd("air"); return start(env, "reach", [[beatOf("reach"), () => { const h = hand(env, _a); burst(env, h, PAL.spark, 5, 0.6, 0.3, 0.5, 0.8); }]]); },
+    // 🍳 an egg fried on a real burner: the pan in her hand over the flame, a little stir, the sizzle, steam, the egg in the pan
+    FRY: (env, o) => {
+        const arm = env.person.limbs && env.person.limbs.Arm_R, pan = arm && o.prop && o.prop();
+        if (pan) { pan.position.set(0, -0.47, 0.06); pan.userData.hiFx = true; arm.add(pan); }
+        let egg = null;
+        snd("sizzle");
+        const r = start(env, "stir", [[0.3, () => {
+            if (pan) { egg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 10), new THREE.MeshLambertMaterial({ color: 0xFFFDF5 }));
+                const y = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshLambertMaterial({ color: 0xFFB300 })); y.position.y = 0.012; egg.add(y); egg.position.set(0, 0.04, 0); pan.add(egg); }
+            snd("sizzle");
+        }], [1.0, () => snd("sizzle")], [1.9, () => { snd("yum"); if (o.healed) word(env, null, "❤️ +1", "#FF80AB", true); }]],
+            () => { if (Math.random() < 0.5) { const at = pan ? pan.getWorldPosition(_a) : hand(env, _a); env.puff(at.x + rnd(-0.1, 0.1), at.y + 0.1, at.z + rnd(-0.1, 0.1), 0, rnd(0.5, 1.1), 0, rnd(0.3, 0.5), rnd(0.6, 1), PAL.steam[(Math.random() * 2) | 0]); } }, 0.3, 2.0);
+        r.end = () => { if (egg) { egg.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); } if (pan && pan.parent) pan.parent.remove(pan); };
+        return r;
+    },
     // ── the contexts' own (contexts.js `fx`) ──
     // crumbled and scattered for the birds
     CRUMBS: (env, o) => { snd("whoosh"); return start(env, "toss", [[beatOf("toss"), () => { const h = hand(env, _a), f = facing(env); for (let i = 0; i < 22; i++) env.puff(h.x, h.y, h.z, f.x * rnd(1.5, 4) + rnd(-1, 1), rnd(0.5, 2.2), f.z * rnd(1.5, 4) + rnd(-1, 1), rnd(0.22, 0.4), rnd(0.7, 1.2), PAL.crumb[i % 3]); snd("tok"); }]]); },
@@ -375,7 +390,7 @@ function tickCar(dt) {
  *  car use or a context row has no entry here — so none slips in later. */
 export const VERB_ACT = {
     BONK: D => D.bonk || "BONK", EAT: "EAT", DROP: "DROP", SQUEAK: "SQUEAK", THROW: D => D.bonk || "SPLOOSH", GIVE: "GIVE",
-    WEAR: "WEAR", UNWEAR: "UNWEAR", SHOW: "SHOW", STOW: "STOW", TAKE: "TAKE", ARM: "OFFER",
+    WEAR: "WEAR", UNWEAR: "UNWEAR", SHOW: "SHOW", STOW: "STOW", TAKE: "TAKE", ARM: "OFFER", FRY: "FRY",
     "CAR:TOSS": "car:TOSS", "CAR:HORN": "car:HORN", "CAR:GIVE_AVIGAIL": "car:GIVE", "CAR:WEAR": "car:WEAR", "CAR:none": "car:SHOW", "CAR:ARM": "car:SHOW",
 };
 /** The animation kind for a verb (+ the item's data) → "BONK" | "car:TOSS" | … | null (no entry: a bug the test catches). */

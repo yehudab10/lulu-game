@@ -45,14 +45,14 @@ ITEMS.kugel.car = "TOSS"; ITEMS.chicken.car = "HORN";
 /** What the press will do, said on the hand chip / the 🎒 button BEFORE she presses (ci/props: "🍳 Fry him an egg", not
  *  "USE"). {e} = the thing's emoji. A context row (contexts.js) brings its own `label`. */
 export const LABELS = {
-    BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge",
+    BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge", GIVE_fav: "{e} Give them their favourite!",
     EAT: "{e} Eat it (+❤️)", DROP: "{e} Set it down for the cop", SQUEAK: "{e} Squeak it", THROW: "{e} Throw it",
     WEAR: "{e} Put it on", UNWEAR: "{e} Take it off", SHOW: "{e} Show them", STOW: "{e} Put it away", TAKE: "{e} Take it out",
 };
 /** The short word on the 🎒 touch button. */
 export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
 /** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
-export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 } };
+export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 }, GIVE_fav: { generous: 1 } };
 /** The street's answer when she does something silly with a prop where it doesn't help (crowdStare's lines). */
 export const STARE = {
     SQUEAK: { grown: ["…did that chicken just SQUEAK at me?", "Nu? A chicken? In THIS economy?", "*stares at the rubber chicken* …I have questions."], kid: ["AGAIN! Do it AGAIN!", "*giggles* The chicken TALKED!", "Can I hold the chicken?!"] },
@@ -77,6 +77,8 @@ export const LINES = {
         SQUEAK: ["*SQUEEEAK* — the rubber chicken has SPOKEN.", "*squeezes the chicken* *SQUEEEAK* …she regrets nothing."], cop: ["\"…is that KUGEL?\" — the cop stops. He has to. It's kugel."] },
     GIVE: { owner: ["THAT'S MY {item}!! From MY {room}! …you know what, keep it. No — GIVE IT. Thank you. …WAIT.", "Is that… MY {item}?! I KNEW something was missing! The NERVE. …thank you for bringing it back, I guess?"],
         neighbour: ["For ME? A {item}? …is this from someone's house? Don't tell me. Thank you!", "Oh! A {item}! Just like the one the Goldbergs lost. What a coincidence."],
+        fav: ["A {item}?! For US? It's our FAVOURITE! How did you— never mind. We owe you one, Lulu.", "*gasps* {item}! The good kind! …you're coming to our simcha. Not a question."],
+        notFav: ["Oh! A {item}. Lovely. …we're more of a {fav} family, but lovely.", "{item}? For me? Sweet girl. Between us — {fav} is the way to this family's heart."],
         fayge: ["You brought me a {item}? …it's not LOW-sodium, is it? Chani, look what Aunt Lulu brought!"] },
     WEAR: { on: ["*puts the {item} on her head* …stylish? Stylish.", "*wears the {item}* Midwood fashion week starts NOW."], off: ["*takes the {item} off* …the moment has passed."] },
     PIN: { thief: ["*THOK* — the rolling pin, right on the noggin. He's flat as dough. 💫"], cop: ["*THOK* — his hat rolls off. \"…a ROLLING PIN? Who IS she?\""], none: ["*twirls the rolling pin* …nobody to flatten."] },
@@ -93,6 +95,9 @@ export const LINES = {
     THROW: ["*lobs the {item}* — SPLOOSH. The sidewalk is clean now.", "*SPLOOSH* — a perfect hit on… the pavement. It had it coming."],
     STOW: ["*puts the {item} away*", "*tucks the {item} into her bag*"],
     TAKE: ["*takes out the {item}* {e}", "*pulls the {item} out of her bag* {e}"],
+    FRY: { self: ["*CRACK… SSSSS* — a perfect sunny-side up, in her own pan. Bubbe would weep.", "*fries an egg* …the secret is the PAN. It's always the pan."],
+        guest: ["*fries an egg for the table* — \"In MY kitchen, with HER own pan? …I like this girl.\" (They owe her one.)", "*an egg for whoever's hungry* — \"Now THAT'S a guest!\""],
+        sneak: ["*SSSSSS* — …frying an egg. While sneaking. The whole house can SMELL it.", "*sizzle* …upstairs a floor creaks. Somebody smells breakfast."] },
     SHOP: ["\"Leave the {item} by the door, sweetheart. This is a SHOP.\" *she puts it away*", "\"Is that a {item}? Put it AWAY. I've seen things.\" *she puts it away*"],
     FULL: ["Hands full — the {item} stays here.", "*no room* …the {item} stays behind."],
     SHOW: ["*holds up the {item}* Behold.", "*shows everyone the {item}* …nobody asked. She shows them anyway."],
