@@ -191,6 +191,8 @@ function holdings(practice = false) {
 function board(T = now()) {
     const o = open(T);
     const rows = LIST.map(r => { const q = quote(r.t, T); return { t: r.t, short: r.short, price: q.price, change: q.change, up: q.change >= 0, mark: r.mark, color: r.color, books: r.books, dead: q.dead }; });
+    // (ci/ipo, additive) players' listed shops after the game's own, at the relay's one price (marked `player: true`)
+    try { if (ctx.ipo && ctx.ipo.rows) for (const x of ctx.ipo.rows()) rows.push(x); } catch (e) { /* */ }
     return { open: o.open, why: o.why, rows, index: R.indexAt(T, INDEX.base), line: o.line };
 }
 
