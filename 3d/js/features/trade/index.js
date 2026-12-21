@@ -21,7 +21,7 @@ import * as H from "../../hud.js";
 import { SHUK, shukDebug } from "../jerusalem/shuk.js";
 import { marketDef } from "../market/room.js";
 import * as R from "./rules.js";
-import { SWITCH, GOODS, BAGS, CUSTOMS, BUYERS, SEASONS, STALL, HOMESELLER, MEKHES, ORDERS, JOBBER, CLOCK, L } from "./data.js";
+import { SWITCH, GOODS, BAGS, CUSTOMS, BUYERS, SEASONS, STALL, HOMESELLER, MEKHES, ORDERS, JOBBER, CLOCK, GREEN, JETHOLD, L } from "./data.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QP = new URLSearchParams(Q).get("trade");
@@ -41,7 +41,7 @@ const text = (from, msg, emoji = "🧳") => { try { if (ctx.phone && ctx.phone.t
 
 // ── the played day (a real day she played — the same clock as highlife / realestate) ──
 const realDay = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
-export const FORCE = { day: null, rolls: null, ids: null };
+export const FORCE = { day: null, rolls: null, ids: null, holy: null };
 const roll = () => (FORCE.rolls && FORCE.rolls.length ? FORCE.rolls.shift() : Math.random());
 export function today() {
     const d = FORCE.day != null ? FORCE.day : realDay();
@@ -67,9 +67,14 @@ const seasonIds = () => { if (FORCE.ids) return FORCE.ids; try { const d = ctx.s
 
 // ── what she holds ──
 export const kgCarry = () => R.kg(GOODS, S.carry);
-export const room = () => S.bags * BAGS.kg - kgCarry();
-/** The duty + storage owed on bags held at customs. */
-export const heldOwe = () => (S.where === "held" ? R.duty(CUSTOMS, R.paid(S.carry)) + CUSTOMS.storage * Math.max(0, today() - S.heldAt) : 0);
+/** A jet owner's cartons can go straight into N-LULU's hold (if she flies TKA instead, the extra cartons ride as checked bags). */
+const jetOwned = () => { try { return !!(ctx.power && ctx.power.jet && ctx.power.jet.jet.owned); } catch (e) { return false; } };
+export const capKg = () => Math.max(S.bags * BAGS.kg, S.bags && jetOwned() ? JETHOLD.kg : 0);
+export const room = () => capKg() - kgCarry();
+/** The duty + storage owed on bags held at customs (caught in the green lane: the duty she skipped + the fine, S.owe). */
+export const heldOwe = () => (S.where === "held" ? (S.owe > 0 ? S.owe : R.dutyOn(CUSTOMS, GOODS, S.carry)) + CUSTOMS.storage * Math.max(0, today() - S.heldAt) : 0);
+/** Shabbos / Yom Tov: the stalls, the buyers and the trade desks are shut (seasons' day). */
+export const holy = () => { if (FORCE.holy != null) return FORCE.holy; try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
 /** Dates that went off (home or carried) — gone, with a line. */
 function rot() {
     const d = today(), out = [];
@@ -118,18 +123,19 @@ export async function stall(io = null) {
     const o = { emoji: "📦", color: "#5D4037" };
     const ch = io ? io.choose : (t, opts) => choose(STALL.who, t, opts, o);
     const sy = io ? io.say : t => say(STALL.who, t, o);
-    if (!io && !shukOpen()) { await sy(L.closed); return; }
+    if ((!io && !shukOpen()) || holy()) { await sy(L.closed); return; }
     if (S.where === "desk" || S.where === "hold" || S.where === "arrive" || S.where === "held") { await sy("Your Shleppers are somewhere between here and New York, motek. Sell what you have first — then come back."); return; }
     for (let k = 0; k < 40; k++) {
         const ids = Object.keys(GOODS);
         // (the goods first once she has a bag — the bag row last, so a stray tap never buys another one)
         const ilIds = ids.filter(id => !GOODS[id].us);
         const sells = Object.keys(BUYERS.shmulik.wants).filter(id => carryOf(id));
-        const keys = sells.map(id => "sell:" + id).concat(S.bags ? ilIds.concat(["bag"]) : ["bag"]);
-        const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : id.startsWith("sell:") ? sellLabel("shmulik", id.slice(5)) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
+        const keys = sells.map(id => "sell:" + id).concat(S.bags ? ilIds.concat(S.box ? [] : ["box"], ["bag"]) : ["bag"]);
+        const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : id === "box" ? L.boxBuy : id.startsWith("sell:") ? sellLabel("shmulik", id.slice(5)) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
         const i = await ch(L.stallQ(kgCarry(), S.bags * BAGS.kg), opts);
         if (i < 0 || i >= keys.length) { if (S.carry.length) await sy(pick(STALL.buy)); return; }
         if (keys[i].startsWith("sell:")) { const gid = keys[i].slice(5), o = orderFor("shmulik", gid), got = sell("shmulik", gid, 1); if (got) await sy(L.sold(BUYERS.shmulik, GOODS[gid], 1, got) + (o && !o.left ? " " + L.orderDone(ORDERS[o.k]) : "")); continue; }
+        if (keys[i] === "box") { if (wallet.spend(GREEN.ways.box.price)) { S.box = true; S.spent += GREEN.ways.box.price; saveSoon(); note("box", {}); await sy(L.boxGot); } else await sy(pick(STALL.poor)); continue; }
         const id = keys[i], why = buy(id);
         if (why === "poor") await sy(pick(STALL.poor));
         else if (why === "full") await sy(L.full);
@@ -147,7 +153,7 @@ export async function checkin(rt, info) {
     const k = await rt.choose(who, L.weigh(n, kgCarry(), fee), [L.pay(fee), L.leave], sp);
     if (rt.disposed) return;
     if (k === 0 && wallet.spend(fee)) {
-        S.where = "hold"; S.dir = info.dir; S.spent += fee; saveSoon(); note("checked", { n, fee, dir: info.dir });
+        S.where = "hold"; S.dir = info.dir; S.jet = false; S.spent += fee; saveSoon(); note("checked", { n, fee, dir: info.dir });
         await rt.say(who, L.paid, sp);
     } else if (info.dir === "out") {
         note("home", { why: k === 0 ? "broke" : "left" });           // (at JFK they just stay packed at home)
@@ -178,24 +184,80 @@ export function land(at = "jfk") {
 /** 🟥 Declare: pay the duty (+ storage when held) → the goods are home. → "" | "poor" | "none". */
 export function declare() {
     if (S.where !== "arrive" && S.where !== "held") return "none";
-    const owe = S.where === "held" ? heldOwe() : R.duty(CUSTOMS, R.paid(S.carry));
+    const owe = S.where === "held" ? heldOwe() : R.dutyOn(CUSTOMS, GOODS, S.carry);
     if (owe > 0 && !wallet.spend(owe)) return "poor";
     S.spent += owe;
     for (const u of S.carry) S.home.push(u);
-    S.carry = []; S.where = ""; saveSoon();
+    S.carry = []; S.where = ""; S.owe = 0; S.box = false; S.jet = false; saveSoon();
     note("declared", { owe });
     emit("trade:cleared", { owe });
     return "";
+}
+// ── 🟩 THE GREEN LANE (slice 3) — a gamble, never a sure loss: Officer Plotz's interest (heat) is the trick again, cooling ──
+export const plotzHeat = () => R.heatNow(GREEN, S.heat, S.heatAt, today());
+export const ilHeat = () => R.heatNow(GREEN, S.heatIl, S.heatIlAt, today());
+/** The box marked BOOKS: the dearest cartons a kilo, up to its kilos (the rest is declared). */
+function boxSplit() {
+    const by = S.carry.slice().sort((a, b) => b.paid / ((GOODS[b.g] && GOODS[b.g].kg) || 1) - a.paid / ((GOODS[a.g] && GOODS[a.g].kg) || 1));
+    const inBox = []; let kg = 0;
+    for (const u of by) { const k = (GOODS[u.g] && GOODS[u.g].kg) || 1; if (kg + k <= GREEN.ways.box.kg) { inBox.push(u); kg += k; } }
+    return inBox;
+}
+const wayFor = way => (way === "lane" && S.jet ? "jet" : way);
+const eqBags = way => (way === "box" ? 1 : Math.max(1, Math.ceil(kgCarry() / BAGS.kg)));
+/** The chance an officer stops her now, this way ("lane" · "box" · "broker"; her jet's stand counts as "jet"). */
+export const stopChance = (way = "lane", il = false) => R.greenStop(GREEN, { bags: eqBags(way), heat: il ? ilHeat() : plotzHeat(), way: wayFor(way) });
+/** What the box would leave to declare: the duty on the rest. */
+export const boxDuty = () => { const b = boxSplit(); return R.dutyOn(CUSTOMS, GOODS, S.carry.filter(u => !b.includes(u))); };
+/** Walk past at JFK without declaring (way "lane" · "box" · "broker") → { caught, saved | duty + fine + charge } | { why }. */
+export function green(way = "lane") {
+    if (!live() || S.where !== "arrive") return { why: "none" };
+    const hidden = way === "box" ? (S.box ? boxSplit() : []) : S.carry.slice();
+    if (!hidden.length) return { why: "none" };
+    const declared = S.carry.filter(u => !hidden.includes(u));
+    const dutyAll = R.dutyOn(CUSTOMS, GOODS, S.carry), dutyDecl = R.dutyOn(CUSTOMS, GOODS, declared), hv = R.paid(hidden);
+    const cut = way === "broker" ? Math.round(hv * GREEN.ways.broker.cut) : 0;
+    if (cut + dutyDecl > 0 && !wallet.spend(cut + dutyDecl)) return { why: "poor" };
+    S.spent += cut + dutyDecl;
+    const p = stopChance(way), h = plotzHeat();
+    S.heat = h + (way === "broker" ? GREEN.ways.broker.heat : 1); S.heatAt = today();
+    S.box = false;
+    if (roll() < p) {
+        const c = R.caught(GREEN, hv);
+        S.where = "held"; S.heldAt = today(); S.owe = c.fine + (dutyAll - dutyDecl); saveSoon();
+        try { if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([c.charge]); } catch (e) { console.warn("[trade] law", e); }
+        note("caught", { way, p, fine: c.fine, charge: c.charge });
+        emit("trade:caught", { way, fine: c.fine, charge: c.charge, federal: c.federal });
+        return { caught: true, duty: dutyAll - dutyDecl, fine: c.fine, charge: c.charge, federal: c.federal, p };
+    }
+    for (const u of S.carry) S.home.push(u);
+    S.carry = []; S.where = ""; S.owe = 0; S.jet = false; saveSoon();
+    note("green", { way, p, saved: dutyAll - dutyDecl });
+    emit("trade:cleared", { owe: dutyDecl, green: way });
+    return { caught: false, saved: dutyAll - dutyDecl, p };
+}
+const plotzLine = () => { const h = plotzHeat(); return L.plotz[h < 0.5 ? 0 : h < 1.5 ? 1 : h < 3 ? 2 : 3]; };
+async function greenSay(rt, r, o) {
+    if (r.why === "poor") return rt.say(CUSTOMS.officer, "You'd need coins for the rest of it first.", o);
+    if (r.why) return;
+    if (!r.caught) return rt.say(CUSTOMS.officer, L.waved(r.saved), o);
+    await rt.say(CUSTOMS.officer, L.stopped(r.duty, r.fine), o);
+    if (!rt.disposed) await rt.say(CUSTOMS.officer, L.charged(r.federal), o);
 }
 async function customsDesk(rt, officer) {
     const o = { emoji: "🛃", color: "#455A64" };
     if (officer) { officer.talkT = 6; officer.faceTo = rt.lulu.obj.position; }
     if (S.where !== "arrive" && S.where !== "held") return rt.say(CUSTOMS.officer, "Nothing to declare? Then nothing to do. Welcome home.", o);
-    const owe = S.where === "held" ? heldOwe() : R.duty(CUSTOMS, R.paid(S.carry));
+    if (holy()) return rt.say(CUSTOMS.officer, L.holyShut, o);
+    const owe = S.where === "held" ? heldOwe() : R.dutyOn(CUSTOMS, GOODS, S.carry);
     const n = Math.max(1, R.bagsFor(BAGS, kgCarry()));
-    const q = S.where === "held" ? L.held(n, owe) : L.custQ(n, R.paid(S.carry));
-    const k = await rt.choose(CUSTOMS.officer, q, [L.red(owe), L.later], o);
-    if (rt.disposed || k !== 0) return;
+    const q = S.where === "held" ? L.held(n, owe) : (plotzLine() ? plotzLine() + " " : "") + L.custQ(n, R.paid(S.carry));
+    // 🟥 declare · 🟩 the green lane · 📦 the box marked BOOKS (if she packed one) · not now — the world says no, never a greyed row
+    const ways = S.where === "arrive" ? ["red", "lane"].concat(S.box ? ["box"] : []) : ["red"];
+    const opts = ways.map(w => (w === "red" ? L.red(owe) : w === "lane" ? L.green : L.boxRow(boxDuty()))).concat([L.later]);
+    const k = await rt.choose(CUSTOMS.officer, q, opts, o);
+    if (rt.disposed || k < 0 || k >= ways.length) return;
+    if (ways[k] !== "red") { const r = green(ways[k]); await greenSay(rt, r, o); return; }
     const why = declare();
     await rt.say(CUSTOMS.officer, why === "poor" ? L.dutyBroke : L.dutyPaid(owe), o);
     if (why === "poor" && S.where === "arrive") { S.where = "held"; S.heldAt = today(); saveSoon(); }
@@ -216,20 +278,62 @@ function terminalBuilder(rt) {
     K.col("tradeCustoms", x - 1.0, x + 1.0, z - 0.4, z + 0.4);
     K.bake();
     const officer = B && B.add ? B.add({ id: "tradeCustoms", look: "man", x, z: z + 0.6, ry: Math.PI, top: "#263238", hair: "#212121", named: true }) : null;
+    // 🤝 Shimmy, who knows a guy — by the arrivals doors (his own ✋: rule 13)
+    const BR = L.broker, bx = x + BR.dx, bz = z + BR.dz;
+    if (B && B.add) B.add({ id: "tradeShimmy", look: "man", x: bx, z: bz + 0.4, ry: Math.PI, top: "#6A1B9A", hair: "#4E342E", named: true });
+    rt.hot({ id: "tradeShimmy", x: bx, z: bz - 0.5, r: 1.1, label: () => (S.where === "arrive" ? `${BR.emoji} ${BR.name} — ${BR.tag}` : `${BR.emoji} ${BR.name}`),
+        action: r => shimmy(r) });
     rt.hot({ id: "tradeCustoms", x, z: z - 0.9, r: 1.4, label: () => (S.where === "arrive" ? "🛃 Customs — your trade bags" : S.where === "held" ? `🛃 Customs — collect your bags (${heldOwe()} 💰)` : "🛃 Customs"),
         action: r => customsDesk(r, officer) });
     if (broke.length) rt.wait(1.2).then(() => { if (!rt.disposed) rt.say("Lulu", L.broken(GOODS[broke[0]]), { emoji: "🏺" }); });
     note("desk", { x, z });
 }
+async function shimmy(rt) {
+    const BR = L.broker, o = { emoji: BR.emoji, color: BR.color };
+    if (S.where !== "arrive" || holy()) return rt.say(BR.name, BR.idle, o);
+    const cut = Math.round(R.paid(S.carry) * GREEN.ways.broker.cut);
+    const k = await rt.choose(BR.name, BR.ask(cut), [BR.deal(cut), BR.no], o);
+    if (rt.disposed || k !== 0) return;
+    const r = green("broker");
+    if (r.why === "poor") return rt.say(BR.name, "Shimmy: \"Coins first. My guy doesn't take IOUs. Neither do I.\"", o);
+    if (!r.caught) return rt.say(BR.name, BR.ok, o);
+    await rt.say(BR.name, BR.bust, o);
+    if (!rt.disposed) await greenSay(rt, r, { emoji: "🛃", color: "#455A64" });
+}
+// ── ✈️ HER JET'S HOLD: flying N-LULU, the Shleppers ride in the hold — no check-in, no bag fees (only the fuel: highlife's bills) ──
+on("power:jet", e => {
+    if (!live() || !e || e.phase !== "fly" || !S.carry.length) return;
+    if (!(e.dir === "back" && S.where === "il") && !(e.dir === "out" && S.where === "")) return;
+    S.where = "hold"; S.dir = e.dir; S.jet = true; saveSoon(); note("jetHold", { dir: e.dir });
+    text("Captain Bracha", L.jetHold, "✈️");
+});
 // ── 🛃 BEN GURION: Israel's customs, after the stamp (abroad's TRIP_HOOKS.customs) ──
 export async function mekhes(rt, info) {
     if (!live() || S.where !== "hold" || S.dir !== "out") return;
     const sp = (info && info.sp) || {}, broke = land("tlv");
     if (broke.length) await rt.say("Lulu", L.broken(GOODS[broke[0]]), { emoji: "🏺" });
     if (!S.carry.length || rt.disposed) return;
-    const v = R.paid(S.carry), d = R.duty(MEKHES, v);
-    await rt.choose(MEKHES.officer, L.mekhesQ(v, d), [L.mekhesRed(d)], sp);
+    const v = R.paid(S.carry), d = R.dutyOn(MEKHES, GOODS, S.carry);
+    if (holy()) { S.where = "il"; saveSoon(); await rt.say(MEKHES.officer, L.holyShut, sp); return; }
+    const k = await rt.choose(MEKHES.officer, L.mekhesQ(v, d), [L.mekhesRed(d), L.ilGreen], sp);
     if (rt.disposed) return;
+    if (k === 1) {
+        // 🟩 Israel's green lane: the same gamble — stopped, the duty + the fine on the spot (or they keep goods to the value)
+        const p = stopChance("lane", true), h = ilHeat();
+        S.heatIl = h + 1; S.heatIlAt = today(); S.jet = false;
+        if (roll() >= p) { saveSoon(); note("ilGreen", { p, saved: d }); await rt.say(MEKHES.officer, L.ilWaved, sp); return; }
+        const owe = d + R.caught(GREEN, v).fine;
+        note("ilCaught", { p, owe });
+        await rt.say(MEKHES.officer, L.ilStopped(owe), sp);
+        if (rt.disposed) return;
+        if (wallet.spend(owe)) { S.spent += owe; saveSoon(); await rt.say(MEKHES.officer, L.ilPaid, sp); return; }
+        const by = S.carry.slice().sort((a, b) => b.paid - a.paid);
+        let got = 0, n = 0;
+        for (const u of by) { if (got >= owe) break; S.carry.splice(S.carry.indexOf(u), 1); got += u.paid; n++; }
+        saveSoon(); note("mekhesKept", { n });
+        await rt.say(MEKHES.officer, L.mekhesKept(n), sp);
+        return;
+    }
     if (d > 0 && !wallet.spend(d)) {
         // they keep goods to the value of the duty (the dearest first) — the world's answer, not a wall
         const by = S.carry.slice().sort((a, b) => b.paid - a.paid);
@@ -239,7 +343,7 @@ export async function mekhes(rt, info) {
         await rt.say(MEKHES.officer, L.mekhesKept(n), sp);
         return;
     }
-    S.spent += d; saveSoon(); note("mekhes", { d });
+    S.spent += d; S.jet = false; saveSoon(); note("mekhes", { d });
     await rt.say(MEKHES.officer, L.mekhesPaid, sp);
 }
 TRIP_HOOKS.customs.push(mekhes);
@@ -248,7 +352,7 @@ on("boot", () => {
 });
 on("interior:exit", e => {
     if (!live() || !e || e.id !== "terminal" || S.where !== "arrive") return;
-    S.where = "held"; S.heldAt = today(); saveSoon(); note("held", {});
+    S.where = "held"; S.heldAt = today() + (holy() ? 1 : 0); S.owe = 0; saveSoon(); note("held", {});
     text("JFK Customs", L.walkedPast + " " + L.held(Math.max(1, R.bagsFor(BAGS, kgCarry())), heldOwe()), "🛃");
 });
 
@@ -293,7 +397,7 @@ function rowsAt(bids) {
 }
 /** Mr. Pinter also SELLS the home → Israel goods (to a trader with a Shlepper, packed at home). */
 const sellsHere = bids => (S.bags > 0 && (S.where === "" || S.where === "il") && !(ctx.region && ctx.region.abroad) && bids.includes(HOMESELLER.who)) ? HOMESELLER.goods : [];
-const busy = bids => rowsAt(bids).length || sellsHere(bids).length;
+const busy = bids => !holy() && (rowsAt(bids).length || sellsHere(bids).length);
 export async function buyerMenu(rt, bids, orig) {
     const b0 = BUYERS[bids[0]];
     const o = { emoji: b0.emoji, color: b0.color };
@@ -335,7 +439,7 @@ on("interior:enter", e => {
         const act = h.action, lab = h.label;
         h.tradeWrapped = true;
         h.action = r => (live() && busy(bids) ? buyerMenu(r, bids, act) : act(r));
-        h.label = () => { const base = typeof lab === "function" ? lab() : lab; return live() && rowsAt(bids).length ? `${base} · 🧳 sell` : live() && busy(bids) ? `${base} · 🧳` : base; };
+        h.label = () => { const base = typeof lab === "function" ? lab() : lab; return live() && !holy() && rowsAt(bids).length ? `${base} · 🧳 sell` : live() && busy(bids) ? `${base} · 🧳` : base; };
     }
 });
 
@@ -343,12 +447,13 @@ on("interior:enter", e => {
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "trade", order: 58, visible: () => live() && (S.home.length || S.carry.length || S.where === "held"),
+        ctx.phone.addPin({ id: "trade", order: 58, visible: () => live() && (S.home.length || S.carry.length || S.where === "held" || S.box || plotzHeat() >= 0.5),
             row: () => ({ icon: "🧳", color: "#5D4037", title: L.pin, sub: S.where === "held" ? L.pinSub(0, 0, heldOwe()) : L.pinSub(R.kg(GOODS, S.home.concat(S.carry)), R.paid(S.home.concat(S.carry)), 0) }),
             render(el) {
                 const cnt = a => Object.entries(a.reduce((m, u) => (m[u.g] = (m[u.g] | 0) + 1, m), {})).map(([id, n]) => `${GOODS[id] ? GOODS[id].icon : "📦"} ${GOODS[id] ? GOODS[id].short : id} ×${n}`).join("<br>");
                 const where = { "": "packed at home", il: "with her in Israel", desk: "behind TKA's counter at Ben Gurion", hold: "in the plane's hold", arrive: "at JFK — customs", held: `in customs' cage at JFK · ${heldOwe()} 💰 owed` }[S.where] || "";
-                el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
+                const hp = plotzHeat() >= 0.5 ? `<p class="lp-fine">${L.heatSub} (he forgets in a few played days)${S.box ? " · " + L.boxHave : ""}</p>` : S.box ? `<p class="lp-fine">${L.boxHave}</p>` : "";
+                el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${hp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
             } });
     } catch (e) { console.warn("[trade] pin", e); }
 });
@@ -363,7 +468,7 @@ on("boot", () => {
 });
 
 export const api = {
-    get on() { return live(); }, S, GOODS, BUYERS, today, tnow, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
+    get on() { return live(); }, S, GOODS, BUYERS, today, tnow, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {
     debug: { S, LOG, FORCE, R, on: v => { SWITCH.on = v !== false; return SWITCH.on; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; }, give(id, n = 1, paid = 50) { for (let i = 0; i < n; i++) S.home.push({ g: id, paid, day: today() }); saveSoon(); return S.home.length; } },

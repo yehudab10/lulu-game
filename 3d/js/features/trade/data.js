@@ -31,11 +31,17 @@ export const BAGS = { kg: 23, price: 60, fee: 75, step: 10, name: "the Shlepper"
 // ── 🛃 CUSTOMS (JFK arrivals) ──
 //   duty on what she PAID, over a personal allowance; held at customs (she walked past) → storage a played day
 export const CUSTOMS = { allowance: 300, rate: 0.15, storage: 25, line: 4.0, officer: "Officer Plotz", desk: { dx: -2.6, dz: 2.2 } };
-// the green lane (slice 3; in the sim from day one so the crooked road's EV is proven before it's played)
-//   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) (the same trick again, cooling)
-//   caught: THAT load seized + a fine × what she paid (never more); past `federal` (what she paid) it's a federal charge
-export const GREEN = { base: 0.17, perBag: 0.06, file: 0.15, heat: 0.3, heatK: 3, fade: 6, fine: 0.5, federal: 3000,
-    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)" };   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
+// 🟩 THE GREEN LANE (slice 3): "nothing to declare" — a gamble, never a sure loss (golden rule 14):
+//   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) — heat = Officer Plotz's interest:
+//   +1 a walk, it halves every `fade` played days (he says so; the 📱 row shows it). Not stopped → she saved the duty.
+//   STOPPED → the load is SEIZED into customs' cage: to get it back she pays the duty + a fine × what she paid for it (+ the
+//   cage's storage a played day) — and a charge: `charge` (a town matter), past `federal` (what she paid) `fedCharge`.
+export const GREEN = { base: 0.17, perBag: 0.02, file: 0.15, heat: 0.15, heatK: 3, fade: 2, fine: 0.35, federal: 3000,
+    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)",   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
+    //   the other ways past: Shimmy "knows a guy" (a cut of what she paid; his guy waves it through — fewer stops, her face
+    //   warms up slower) · the mislabeled box (Kilo sells a box marked BOOKS: up to 10 kg in it isn't declared at the red
+    //   desk; the rest is — books don't clink: he looks twice) · her jet's own stand (fewer eyes; the hold counts its kilos in Shlepper-loads)
+    ways: { broker: { mul: 0.5, cut: 0.08, heat: 0.5 }, box: { mul: 1.3, kg: 10, price: 15 }, jet: { mul: 0.8 } } };
 
 // ── 🤝 THE BUYERS (home) ──
 //   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less of what's over
@@ -138,6 +144,30 @@ export const L = {
     orderGone: o => `${o.who} bought it somewhere else. "You took too long, motek."`,
     orderRow: (o, left) => ` · 📝 ${o.who}'s order (${left} more)`,
     orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,
+    // 🟩 slice 3: the green lane, Shimmy, the box marked BOOKS, her jet's hold (the exact player-facing words — store review)
+    green: "🟩 Nothing to declare (the green lane)",
+    boxRow: d => `📦 Declare it — the box is books · duty ${d} 💰`,
+    plotz: ["", "Officer Plotz looks at you a second longer than he needs to.", "Officer Plotz: \"You again. Nice bags. Heavy bags.\"",
+        "Officer Plotz: \"Every day this week? I'm starting a little file on you. With a sticker.\""],
+    waved: saved => `Officer Plotz waves you through.${saved > 0 ? ` (${saved} 💰 of duty you didn't pay.)` : ""} He'll remember your face.`,
+    stopped: (duty, fine) => `"Just a moment, please." Officer Plotz opens the Shleppers. Undeclared — into the cage. To get them out: ${duty} 💰 duty + ${fine} 💰 fine.`,
+    charged: fed => fed ? "A big load: that's federal — SMUGGLING. It goes on your sheet." : "A customs fine goes on your sheet: UNDECLARED GOODS.",
+    heatSub: "👀 Officer Plotz remembers your face",
+    broker: { name: "Shimmy", tag: "knows a guy", emoji: "🤝", color: "#6A1B9A", dx: 2.2, dz: 1.2,
+        idle: "Shimmy: \"Nice day. Nothing to carry? Then nothing to discuss.\"",
+        ask: cut => `Shimmy: "Long line, heavy bags. My guy works the staff door. ${cut} 💰 and your Shleppers walk out with the cleaning cart. Mostly."`,
+        deal: cut => `🤝 Deal · ${cut} 💰`, no: "‹ No thanks",
+        ok: "Shimmy: \"Pleasure.\" …Your Shleppers come out with the cleaning cart. Nobody looks at the cleaning cart.",
+        bust: "Shimmy's guy is on his break. Officer Plotz isn't." },
+    boxBuy: `📦 A box marked BOOKS · 15 💰 (10 kg of it isn't declared)`,
+    boxGot: "Shmulik: \"A box. It says BOOKS. What's in it is your business. I sell boxes.\"",
+    boxHave: "📦 Your box marked BOOKS is packed",
+    holyShut: "Closed — Shabbos / Yom Tov. No business today. (Your bags wait, no storage charged.)",
+    jetHold: "Captain Bracha's crew loads the Shleppers into N-LULU's hold. No bag fees on your own plane.",
+    ilGreen: "🟩 Nothing to declare",
+    ilWaved: "The officer waves you through. Welcome to Israel.",
+    ilStopped: (owe) => `Stopped. Undeclared goods — the duty and a fine, ${owe} 💰, on the spot.`,
+    ilPaid: "Paid. \"Next time, the red lane. It's shorter than this conversation.\"",
     pin: "🧳 Trade", pinSub: (kg, v, held) => held ? `held at JFK customs · ${held} 💰 owed` : v ? `${kg} kg · paid ${v} 💰` : "nothing in stock",
 };
 // ── ✈️ HER JET'S HOLD (slice 3: power's jet / highlife's bills — fuel a leg, the crew a played week): no baggage fees ──
