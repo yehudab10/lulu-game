@@ -320,6 +320,17 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     to put away + 📱 › Messages › 🫳 On my screen to bring it back (3d/ARCHITECTURE.md › Put it away). Never your own ✕,
     never re-shown or punished after she put it away; only the urgent (a chase, a timer she started) can't go. Test `hudaway`.
 
+13b. **📱 The phone has ONE door** (ci/phone, roadmap 81 — the owner 2026-12-21: "get rid of anything unnecessary … so much
+   buttons … a cluttered ui of scrolling. I want simplicity"). "No new pop-ups — news is a row in 📱" sent every feature to
+   the phone and each one put its row wherever it liked. From now on a feature SAYS what it has and the phone decides where
+   it goes: `ctx.phone.add({ kind, id, row(), render? })` — `"notice"` (something happened / waits → one line in 💬
+   Messages, gone once it isn't true) · `"owned"` (a thing she owns or runs → 🔑 My stuff) · `"tool"` (→ the bottom of My
+   stuff) · `"person"` (→ 📞 Contacts); a person who TEXTS her is still `ctx.phone.text({ need: true })`. The old
+   `addPin` is an alias (its kind from `features/phone/door.js › KIND`). Every list folds itself past 7 rows (first 5 +
+   "Show all"); a row that says "none" isn't shown (`door.js › EMPTY`); one primary action per row, the rest inside its
+   page; no "‹ back" buttons inside pages (‹ Back / ○ do it). **A new home-screen icon, a new top-level row in an app, or a
+   new kind needs the coordinator.** Test: `phonesimple`.
+
 14. **The world says no — not the game** (owner, 2026-12-20: "we should have less guards and just have the world
     naturally impose guards based on what's possible… people should really have freedom to do a lot. Like besides
     sexual stuff, everything else is fair game pretty much"; on the election: "I don't know how I feel about

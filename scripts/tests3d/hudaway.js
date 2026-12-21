@@ -52,7 +52,7 @@ module.exports = {
     t.check("📱 Show → the line is back", await chipOn());
 
     // 3 · "On my screen" (the controller / keyboard way, for every line): it lists the list; Put away → gone
-    await messages();
+    await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("mine"), true)`);      // (ci/phone: a tool → 🔑 My stuff)
     await t.frames(6);
     t.check("📱 an 'On my screen' row", await t.L(`!!document.querySelector('[data-pin="onscreen"]')`));
     await t.L(`document.querySelector('[data-pin="onscreen"]').click()`);

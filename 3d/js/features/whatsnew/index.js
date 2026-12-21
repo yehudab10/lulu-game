@@ -240,7 +240,9 @@ on("boot", () => {
         ctx.phone.addPin({ id: "whatsnew", order: 88, visible: () => on_() && RETURNING && unseenShown().length > 0,
             row: () => { const u = unseenShown(); return { icon: "✨", color: "#E91E63", title: "What's new", sub: u[0] ? u[0].title + (u.length > 1 ? ` + ${u.length - 1} more` : "") : "", badge: u.length || 0 }; },
             render(el, api) {
-                const P = pick();
+                // (ci/phone: the 📱 shows only what's NEW to her — the whole history is ⚙️ More › What's new)
+                const P = pick(), un = new Set(unseenShown().map(n => n.id));
+                P.groups = P.groups.map(g => Object.assign({}, g, { items: g.items.filter(n => un.has(n.id)) })).filter(g => g.items.length);
                 el.innerHTML = `<div class="wn-phone"><div class="wn-list">${listHtml(P)}</div><button class="btn wn-pgot" id="wnPhoneGot">Got it</button></div>`;
                 wireShow(el, t => api.toast(t));
                 el.querySelector("#wnPhoneGot").addEventListener("click", () => { markSeen(); api.refresh({ top: true }); });

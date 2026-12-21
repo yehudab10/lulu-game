@@ -17,7 +17,11 @@ import { hourOf } from "../../core/daytime.js";
 /** The registered apps, by order. */
 export const APPS = [];
 /** Phone state (tests read it through ctx.phone._dbg). */
-export const PH = { open: false, app: null, arg: null, fromPause: false, focus: null, openMs: 0, toastT: null, widget: null };
+export const PH = { open: false, app: null, arg: null, fromPause: false, focus: null, openMs: 0, toastT: null, widget: null, unfold: new Set() };
+/** 📏 NO LONG LISTS (ci/phone, roadmap 81 — the owner 2026-12-21: "a cluttered ui of scrolling. I want simplicity"): ANY list
+ *  in ANY app with more than `over` rows shows its first `keep` and ONE "Show all · N" row — the phone does it after the app
+ *  draws, so no feature can bring the long scroll back. An app opts out with `fold: false` (a page that IS a list to read). */
+export const FOLD = { over: 7, keep: 5, row: ".lp-row:not(.lp-mini):not(.lp-more), .pin-row, .lp-thr" };
 /** The home screen's notification cards (inbox.js): () => html with [data-open="<app>"][data-thread] buttons. */
 export function setHomeWidget(fn) { PH.widget = fn; }
 
@@ -110,6 +114,7 @@ export function closePhone(how = "close") {
     if (!PH.open) return false;
     PH.open = false;
     PH.app = null;
+    PH.unfold.clear();
     if (how !== "handoff") ui("close");
     document.body.classList.remove("phone-open");
     if (ctx.phone && ctx.phone.prop) ctx.phone.prop(false);
@@ -228,14 +233,19 @@ function fitHome(el) {
     const cards = [...el.querySelectorAll(".lp-notes .lp-notif")];
     for (let i = cards.length - 1; i >= 0 && over(); i--) cards[i].style.display = "none";
     if (over()) home.classList.add("tight");
+    // (ci/phone: the smallest phones — a 320 px iPhone SE either way up — the clock gives way too: the icons are what she came for)
+    if (over()) home.classList.add("tiny");
 }
 
 /** Open an app on the phone (a hand-off app closes the phone first). */
 export function openApp(id, arg = null) {
+    // (ci/phone: a row that moved out of 💬 Messages — openPhone("messages", { pin }) — opens where it lives now)
+    if (arg && arg.pin && PH.route) { const to = PH.route(id, arg.pin); if (to && to !== id) id = to; }
     const app = APPS.find(a => a.id === id && shown(a));
     if (!app || !PH.open) return false;
     if (app.open && !app.render) { handOff(app, arg); return true; }
     if (!app.render) return false;
+    if (!PH.app || PH.app.id !== id) PH.unfold.clear();
     PH.app = app;
     PH.arg = arg;
     PH.focus = id;
@@ -248,6 +258,34 @@ export function openApp(id, arg = null) {
     emit("phone:app", { app: id });
     return true;
 }
+/** Fold every long list in the app's page (see FOLD). */
+function fold(el, app) {
+    if (app.fold === false) return;
+    const boxes = new Set();
+    el.querySelectorAll(FOLD.row).forEach(r => { if (r.parentElement) boxes.add(r.parentElement); });
+    let n = 0;
+    for (const box of boxes) {
+        const rows = [...box.children].filter(c => c.matches(FOLD.row) && c.style.display !== "none");
+        if (rows.length <= FOLD.over) continue;
+        const key = app.id + ":" + (n++);
+        if (PH.unfold.has(key)) continue;
+        const hide = rows.slice(FOLD.keep).filter(r => !r.matches(".on, .next, .focus"));
+        for (const r of hide) r.classList.add("lp-folded");
+        const more = document.createElement("button");
+        more.className = "btn lp-row lp-more";
+        more.dataset.fold = key;
+        more.innerHTML = `<span class="lp-av">⋯</span><span class="lp-tx"><b>Show all · ${rows.length}</b></span>`;
+        rows[rows.length - 1].after(more);
+        more.addEventListener("click", () => {
+            PH.unfold.add(key);
+            for (const r of hide) r.classList.remove("lp-folded");
+            const first = hide[0];
+            more.remove();
+            H.refreshFocus(false);
+            if (first) H.setFocus(first);
+        });
+    }
+}
 function renderApp(keep) {
     const app = PH.app, el = document.getElementById("lpApp");
     if (!app || !el) return;
@@ -255,6 +293,7 @@ function renderApp(keep) {
     if (keep) { const f = el.querySelector(".focus"); idx = f ? [...el.querySelectorAll("button, .nav")].indexOf(f) : 0; }
     el.innerHTML = "";
     try { app.render(el, api, PH.arg); } catch (e) { console.error(`[phone] ${app.id}.render`, e); el.innerHTML = `<p class="lp-empty">😵 This app crashed.</p>`; }
+    try { fold(el, app); } catch (e) { console.error("[phone] fold", e); }
     el.querySelectorAll(".btn:not(button):not(.nonav)").forEach(b => b.classList.add("nav"));      // (.nonav: a look-only line — a City Hall bill)
     H.refreshFocus(false);
     const list = [...el.querySelectorAll("button, .nav")].filter(b => !b.disabled && !b.classList.contains("nonav") && b.offsetParent !== null);

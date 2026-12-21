@@ -313,15 +313,15 @@ module.exports = {
     await t.key("Tab");
     await t.L(`window.__noTestApp = true`);
 
-    // ── addPin contract: a row in 💬 Messages instead of a 10th app ───────
+    // ── addPin contract (ci/phone: the old door, an alias — an unknown id is a thing she owns → 🔑 My stuff) ───────
     await g(`(ctx.phone.addPin({ id: "testpin", order: 99, visible: () => !window.__noTestPin, row: () => ({ icon: "🧪", title: "Test pin", sub: "a pinned row", badge: 2 }),
       render(el) { el.innerHTML = '<div class="lp-note" id="tpView">pinned view</div>'; } }), true)`);
     t.check("addPin: no new app on the grid", !(await g(`ctx.phone.apps()`)).includes("testpin") && (await g(`ctx.phone.pins()`)).includes("testpin"));
-    await g(`ctx.phone.openPhone("messages")`);
+    await g(`ctx.phone.openPhone("mine")`);
     await t.frames(2);
-    t.check("…its row shows in 💬 Messages (with its badge)", await t.L(`(() => { const b = document.querySelector('[data-pin="testpin"]'); return !!b && /Test pin/.test(b.textContent) && /2/.test((b.querySelector(".lp-badge") || {}).textContent || ""); })()`));
+    t.check("…its row shows in 🔑 My stuff (with its badge)", await t.L(`(() => { const b = document.querySelector('[data-pin="testpin"]'); return !!b && /Test pin/.test(b.textContent) && /2/.test((b.querySelector(".lp-badge") || {}).textContent || ""); })()`));
     await clickSel('[data-pin="testpin"]');
-    t.check("…tap it: its view, with ‹ All messages", await t.L(`!!document.querySelector("#tpView") && !!document.querySelector("#lpPinBack")`));
+    t.check("…tap it: its view (no extra back button — ‹ Back does it)", await t.L(`!!document.querySelector("#tpView") && !document.querySelector("#lpPinBack")`));
     await t.tap(1);
     t.check("…○ goes back to the list", await t.L(`!document.querySelector("#tpView") && !!document.querySelector('[data-pin="testpin"]')`));
     await t.key("Tab");

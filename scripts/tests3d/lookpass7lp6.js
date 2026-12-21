@@ -60,16 +60,15 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "on foot at home", 30000)) return;
     await t.frames(30);
 
-    // ── 3. 📱 Messages › Your stuff ──
+    // ── 3. 📱 Your stuff (ci/phone: no longer a shelf of tiles in Messages — the rows of 🔑 My stuff) ──
     for (const [w, h] of SIZES) {
       await size(w, h);
-      await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("messages"), true)`);
+      await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("mine"), true)`);
       await t.frames(14);
-      const q = await t.L(`(() => { const s = [...document.querySelectorAll("#lpApp .lp-shelf .lp-stile")]; if (!s.length) return null; const box = document.querySelector("#lpApp").getBoundingClientRect();
-        return { n: s.length, rows: new Set(s.map(e => Math.round(e.getBoundingClientRect().top))).size, names: s.map(e => { const b = e.querySelector("b"); return b ? b.textContent : ""; }),
-          cut: s.filter(e => { const b = e.querySelector("b"); return b && b.scrollWidth > b.clientWidth + 1; }).length, off: s.filter(e => { const r = e.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).length }; })()`);
-      const up = h > w;
-      t.check(`3. Messages ${w}×${h}: Your stuff ${up ? "one row (≤ 4 tiles), " : ""}names whole, nothing off the sides (${JSON.stringify(q)})`, !!q && !q.cut && !q.off && (!up || q.n > 4 || q.rows === 1));
+      const q = await t.L(`(() => { const s = [...document.querySelectorAll("#lpApp .lp-own")].filter(e => e.offsetParent); if (!s.length) return null; const box = document.querySelector("#lpApp").getBoundingClientRect();
+        return { n: s.length, shelf: document.querySelectorAll("#lpApp .lp-shelf").length + document.querySelectorAll(".lp-appv[data-app=messages] .lp-stile").length,
+          off: s.filter(e => { const r = e.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).length }; })()`);
+      t.check(`3. My stuff ${w}×${h}: rows, nothing off the sides, no shelf (${JSON.stringify(q)})`, !!q && !q.off && !q.shelf);
       await t.shot(`messages-${w}x${h}`);
     }
     await g(`(ctx.phone.closePhone(), true)`);

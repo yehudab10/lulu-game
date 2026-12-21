@@ -107,11 +107,11 @@ module.exports = {
     const jobs = await L(`(() => { const a = document.getElementById("lpApp"); const first = a.firstElementChild; return { first: first && first.className, txt: first && first.textContent, dead: a.querySelectorAll(".lp-job[disabled]").length, wait: !!a.querySelector(".lp-jobswait") }; })()`);
     t.check("💼 Jobs on foot: the reason FIRST, one line of what's waiting, no greyed-out rows", /lp-note/.test(jobs.first) && /car/.test(jobs.txt) && !jobs.dead && jobs.wait, JSON.stringify(jobs));
 
-    // ── 💬 Messages: the 🏠 row ──
-    await openP(t, "messages");
-    t.check("💬 Messages: no 🏠 My house row with nothing bought", !(await L(`!!document.querySelector("#lpApp #lpHouse")`)));
+    // ── 🔑 My stuff (ci/phone; it was 💬 Messages): the 🏠 row ──
+    await openP(t, "mine");
+    t.check("🔑 My stuff: no 🏠 My house row with nothing bought", !(await L(`!!document.querySelector("#lpApp #lpHouse")`)));
     await g(`((ctx.decor.debug.S.owned.bed = ["fluffy"]), true)`);
-    await openP(t, "messages");
+    await openP(t, "mine");
     const hb = await L(`!!document.querySelector("#lpApp #lpHouse")`);
     if (hb) { await L(`document.querySelector("#lpApp #lpHouse").click()`); await t.frames(4); }
     const ht = await L(`(document.getElementById("lpApp") || {}).textContent || ""`);
