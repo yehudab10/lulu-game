@@ -86,15 +86,20 @@ export const RENT = {
     pileDays: 3,          // uncollected rent piles up in the mailbox for at most this many days' worth
     // 🏚️ NO WALL, THE WORLD (ci/limits; the coordinator for the owner 2026-12-21): a tenant is away `vacancy` of the days
     // (seeded per house + day), and each house costs upkeep + City Hall's property tax a played day — her n-th house
-    // (0-based, in the order she bought them) costs keep(n) = 1 − half^n of its own rent: the first is free of it, the
-    // second costs ½, the third ¾… (a landlord's tax bracket, the super, the boiler). Expected net of the n-th house =
-    // value × share × (1 − vacancy − keep(n)): each house adds less, and from the 6th one more LOSES money (test
-    // `realestaterent`: the curve). A typical 1–2 house portfolio earns about what it did under the old cap.
+    // (0-based, in the order she bought them) costs keep(n) of its own rent: the first is free of it, then a landlord's tax
+    // bracket, the super, the boiler. MORE NEVER MAKES LESS (golden rule 14, the owner 2026-12-21: "a sixth house loses" —
+    // "it doesn't make sense logically that they'll make less"): the n-th house's expected net is (1 − vacancy) × the gentle
+    // slope `step`^n, never under `floor` of its rent — each house adds a little less than the one before (≥ 80 %), and
+    // always adds. Golden rule 5 is held by what more COSTS (the price of each house, its bills on a vacant day, the bank,
+    // a bigger target) — test `realestaterent`.
     vacancy: 0.05,
-    half: 0.5,
+    step: 0.8,
+    floor: 0.1,
 };
-/** What her n-th house (0-based) costs a played day in upkeep + tax, as a share of its rent. */
-export const keep = n => 1 - Math.pow(RENT.half, Math.max(0, n | 0));
+/** The expected share of its rent her n-th house (0-based) nets, after vacancies + bills: (1 − vacancy) × step^n ≥ floor. */
+export const netShare = n => (1 - RENT.vacancy) * Math.max(RENT.floor, Math.pow(RENT.step, Math.max(0, n | 0)));
+/** What her n-th house (0-based) costs a played day in upkeep + tax, as a share of its rent (always < 1 − vacancy). */
+export const keep = n => Math.max(0, (1 - RENT.vacancy) - netShare(n));
 /** A house's rent today: value × share, minus its upkeep + tax (keep(n)); `vacant` = no rent that day, the bills still come. */
 export const netRent = (value, n, vacant = false) => Math.round(value * RENT.share * ((vacant ? 0 : 1) - keep(n)));
 

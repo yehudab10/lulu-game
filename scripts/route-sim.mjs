@@ -4,6 +4,7 @@
 // refill) → the next town. The machines sell on the clock by the hour (features/route/rules.js › settle, the game's own code).
 // Prints coins per played hour, per minute of her rounds, and per coin of capital; and a NEGLECTED route (filled once, never
 // visited) — it may only ever pay what its first stock sells for (golden rule 5: nothing pays without her stock + her rounds).
+import { EV_CARS } from "../3d/js/features/dealers/data.js";
 import { MACHINES, STOCK, SPOTS, MAP, TIME, PRICE, HOUR_MS, SIM, SHLOIMY, CART, PITCH, LUNCH, PERMIT, TRUNK, HELPER } from "../3d/js/features/route/data.js";
 import { machine, settle, collect, refill, whack, maybeRaise, traffic, demand, holyGuess, rentOf, unplugged, worthDay, lobbyMult, lobbyShare, trunkOf, roundMin, helper, helperWalk, turnUp, wageOf, lunchTake } from "../3d/js/features/route/rules.js";
 
@@ -221,7 +222,7 @@ export function simAll() {
 }
 
 /** Played hours to the 900,000 penthouse, the route's capital (machines, buy-outs, the truck, the cart) paid back first. */
-function pent(perHour, r, more = 0) { return Math.round((900000 + r.capital + (r.car === TRUNK.truck ? 24000 : 0) + more) / Math.max(1, perHour)); }
+function pent(perHour, r, more = 0) { return Math.round((900000 + r.capital + (r.car === TRUNK.truck ? EV_CARS[TRUNK.truck].price : 0) + more) / Math.max(1, perHour)); }
 if (import.meta.url === `file://${process.argv[1]}`) {
     const R = simAll();
     if (process.argv.includes("--json")) { console.log(JSON.stringify(R)); process.exit(0); }

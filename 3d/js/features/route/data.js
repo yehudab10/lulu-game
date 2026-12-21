@@ -125,7 +125,7 @@ export const MOTTEL = {
     sold: "Sold. It's on my truck. Find a spot, get a yes, and I drop it there. I know everyone. Everyone knows me. Some of them owe me.",
     poor: "That's not enough, sweetheart. I'm getting out, not giving away.",
     caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,
-    full: "Your trunk's full. It's a car, not a warehouse.",
+    full: "Your trunk's full. It's a car, not a truck. You want a truck? Tushla has a Kugeltruck. Square. Heavy. Holds twenty.",
     loaded: n => `${n} case${n === 1 ? "" : "s"} in your trunk. Don't drive like a meshugene.`,
     buyCart: n => `A food cart · ${n}`,
     cartCases: n => `Cart cases (30 portions) · ${n} each`,

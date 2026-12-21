@@ -177,12 +177,12 @@ for (let i = 0; i < POOL; i++) npc.push(Object.assign(makeEl("bn-npc"), { on: fa
  * A bubble over another driver / a pedestrian. target: Object3D (followed).
  * opts: dur (s), y (metres above the target's origin), cls ("angry" | "nice" | "cop" | "kid" | "truck").
  */
-export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "" } = {}) {
+export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "", own = false } = {}) {
     if (!target) return null;
     let b = npc.find(n => n.on && n.target === target);
     if (!b) b = npc.find(n => !n.on);
     if (!b) { b = npc[0]; for (const n of npc) if (n.t / n.dur > b.t / b.dur) b = n; }   // oldest goes
-    const ok = bubbleOk(dur, { text, who: typeof target === "object" ? target : null });
+    const ok = bubbleOk(dur, { text, who: typeof target === "object" ? target : null }) || own;     // (own: it answers what SHE just did / warns her — never rationed)
     b.el.className = "bn-b bn-npc " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js)
     const sp = stage(text, target, { el: b.inner, mute: !ok });          // 🎬 core/showit.js
     fill(b.inner, sp); if (sp.manner) b.el.classList.add("si-" + sp.manner);

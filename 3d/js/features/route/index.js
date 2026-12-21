@@ -17,7 +17,7 @@
 //  jam / raise / rob. Stats routeMachines, routeCollects, routeCoins.
 // ────────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, emit, css } from "../../core/ctx.js";
-import { store, saveSoon, wallet } from "../../core/save.js";
+import { store, saveSoon, wallet, shared } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
@@ -250,10 +250,11 @@ const MO = { emoji: MOTTEL.emoji, color: "#5D4037" };
 let busy = false;
 /** The car she is driving (its key — Ima's minivan too) and how many items its trunk holds (data.js › TRUNK). */
 export function carNow() {
-    try { const F = ctx.foot; if (F && F.car && F.car.key === "town_minivan") return "town_minivan"; return (ctx.car && ctx.car.skinKey) || null; } catch (e) { return null; }
+    try { const F = ctx.foot; if (F && F.car && F.car.key === "town_minivan") return "town_minivan"; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
 }
 const carName = k => k === "town_minivan" ? "Ima's minivan" : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
-export const trunkItems = () => R.trunkOf(carNow()) * STOCK.case;
+export const trunkCases = () => R.trunkOf(carNow());
+export const trunkItems = () => trunkCases() * STOCK.case;
 const herSay = (text, sec = 2.6) => { try { const F = ctx.foot; if (F && F.say && F.obj) F.say(F.obj, text, sec); } catch (e) { /* */ } };
 export async function talkMottel() {
     if (busy || ctx.dialogOpen) return;
@@ -479,5 +480,5 @@ ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
     cart: cartDebug,
-    debug: { W, ENV, R, build, redraw, talkMottel, turnUp, hireHelper, helperWork, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
+    debug: { trunkCases, W, ENV, R, build, redraw, talkMottel, turnUp, hireHelper, helperWork, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };

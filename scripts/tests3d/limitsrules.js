@@ -2,7 +2,7 @@
 // "world limited naturally rather than hard limits"), run in Node: no browser work, fast. Landing 5's conversions — each
 // day / week wall became a world mechanic, and golden rule 5 is proven by ECONOMICS here:
 //   • homes' safes (4 / 1,000 a day → the town notices: thinner safes, each coin past 1,000 worth less)
-//   • careers' graft (Mendel once a day → each repeat today hotter) — a grinder keeps LESS than one-a-day
+//   • careers' graft (Mendel once a day → each repeat today hotter) — a worse and worse gamble, never a sure wipe-out
 //   • heist's walking foils / the snatcher's bonus / a stranger's catches (a day's count, then 0 → the hat thins: ½, ¼…)
 //   • power: the mayor's weekly favour (→ a doubling donation, a pure sink) + the captain's two (→ odds halving)
 // A grinder's endless day stays near the old cap's order of size; an honest day (inside the old cap) is unchanged.
@@ -32,9 +32,11 @@ module.exports = {
     const G = await imp("careers/graft.js");
     {
       const runs = [1, 2, 3, 5, 10].map(pd => { let net = 0, taken = 0; for (let i = 0; i < 3000; i++) { const r = G.simulateDays(7, pd, rng); net += r.net; taken += r.taken; } return { pd, net: Math.round(net / 3000), taken: Math.round(taken / 3000) }; });
-      t.check(`graft: a week of N takes EVERY day (Mendel never leaves now) — the greedier, the less she keeps (${JSON.stringify(runs)})`,
-        runs.every((r, i) => i === 0 || r.net <= runs[0].net) && runs[runs.length - 1].net < runs[0].net / 2);
-      t.check("graft: a repeat today is hotter than the first (× (1 + n))", G.take(0, "permit", 1).heat > G.take(0, "permit", 0).heat * 1.9 && G.take(0, "permit", 0).heat === G.take(0, "permit").heat);
+      // (before this landing: 105 / 1 / 0 / 0 / 0 — a second take a day wiped out the first: a sure loss, not a gamble)
+      t.check(`graft: a week of N takes EVERY day — a worse and worse GAMBLE, never a sure wipe-out (${JSON.stringify(runs)}; before: 105 / 1 / 0 / 0 / 0)`,
+        runs.every(r => r.net > 0 && r.net < r.taken) && runs[1].net >= 0.3 * runs[0].net && runs.every((r, i) => i === 0 || r.net / r.taken < runs[i - 1].net / runs[i - 1].taken));
+      t.check(`graft: the clawback reaches only what's still traceable — a cold day keeps ${G.cold(100)} of 100 on the ledger`, G.cold(100) === 90 && G.cold(0) === 0);
+      t.check("graft: a repeat today is hotter than the first (× (1 + ¼ n))", G.take(0, "permit", 1).heat > G.take(0, "permit", 0).heat * 1.2 && G.take(0, "permit", 0).heat === G.take(0, "permit").heat);
     }
 
     // ── 🦸 heist's thank-yous ──
