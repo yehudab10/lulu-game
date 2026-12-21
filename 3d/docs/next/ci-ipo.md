@@ -90,7 +90,7 @@ relay, added on the phone — the shop till's pattern).
 | **listing proceeds** `f × 1000 × p` | the NPC funds (the house) → ESCROW on the relay | the funds BUY the float |
 | underwriter 7 % + Restitution Fund 1 % of proceeds | escrow → nobody / → the Fund | |
 | escrow release | escrow → her due: **a quarter at the bell**, the rest over `26 × d × cook` real weeks (half a year), each week scaled by the shop's real margin now ÷ at listing (≤ 1) | only while the shop is open + no case; closing the doors with weeks left = a BREACH: the bell money becomes a debt + a ban |
-| **dividends** | every REAL sale at her shop: `0.1 × f_float × margin` (fractions carried) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
+| **dividends** | every REAL sale at her shop: `0.06 × f_float × margin` (one running index a listing, settled per holder when touched) is cut from her till share (shops.mjs subtracts what `onSale` returns) → each REAL holder's due by shares; the funds' part → nobody (the house is repaid) | dividends come only out of real profit |
 | a trade (buy / sell her shares) | buyer's phone → the house (the float) / the house → seller's phone | stage 1's fee (1 %, min 1) + spread (0.75 %) + depth; counterparty = the float, never another player's wallet |
 | her own stake after the lock-up | the house buys at the bid, depth applies | the Commission reads her tape (§6) |
 | extra dividend (an honest move) | her till → holders' dues / the house | checked against the till on the relay |
@@ -99,7 +99,7 @@ relay, added on the phone — the shop till's pattern).
 
 **Why none of it is a faucet (golden rule 5 › the market lines, as amended):**
 1. **Proceeds are a share of future profit she gives up.** The house pays `f × MULT × M × d` (less 8 %) and takes back
-   `0.1 × f × M` every 28 days in dividends for as long as the shop sells (and her stake, if she sells it, the same way).
+   `0.06 × f × M` every 28 days in dividends for as long as the shop sells (and her stake, if she sells it, the same way).
    A quarter is paid at the bell; the rest streams over half a year, scaled down when the shop earns less than it did.
    Closing the doors while money is still coming is a BREACH: everything the funds paid her, less what her dividends paid
    them back, becomes a debt (cut from any later sale at any shop) + a year's ban. So a walk-away is the fees, never a
@@ -239,4 +239,24 @@ caught fraud with three real holders made whole.
   shop's year), 50 every 4 weeks +11,183 (33 %, + 2,336 left); average +6,421 (32 %) / +6,806 (34 %). The repeat loop
   −4,528 (best −4,494). Walk-away −338 / −355 / −380 (honest or hyped). Heavy fraud −10,575 vs honest (24/24 caught); one
   rumour + selling into it −5,577 (14/24 caught, best +131). No real holder short (0 of 114). Alt ring −5,835.
+- 2026-12-21 — **the independent review's blockers fixed (the coordinator held the deploy).** B1 stacked moves: each repeat
+  of a move believed half as much (`rules.js › believed`), everything she does inside −15…+20 % of the books
+  (`IPO.fadeBand`), crooked moves (and repeated cuts) raise heat AT ONCE and the Commission looks at once (`lookNow`), a sale
+  that profits from her move within 3 days is read off the tape (heat; on a case that gain is clawed back from the
+  relay's dues first), a last-resort payout guard (10 × the offering a share). B2 reports never delist (heat + a look);
+  a shop / owner that listed before gets no second bell; a delisted tape is still read for 90 days and holders' losses
+  are kept for it. B3 going private is settled only from money the relay holds for her; buy-outs use the sell side's
+  price (`exitPrice` — a buyer's own push never pays him on the way out). Should-fixes: the board filters delisted rows
+  before its limit; tickers only from the fixed word list (a delisted one is archived and freed); `mine` needs the
+  secret (POST); no tables while the flag is 0; `releaseAll` guarded + the worker's call wrapped; dividends one index a
+  listing (a sale with 40 holders writes 3 rows); a new share earns only from the moment it is bought. Dividend payout
+  6 % (holders' yield ~9 % before fees + price). New tests in `server/test-stocks.mjs`: off = no tables · word list ·
+  mine needs the secret · collect replay · bad n · reports never delist · B1 stacked cuts ×400 · B1 stacked rumours ×1,200 ·
+  the tape (swing) · B2 alts' reports + breach + no second bell · B2 a case after a delisting · B3 going private · the
+  board after 65 delisted · O(1) writes a sale · no dividend capture. Sim (60 a line): honest listing vs never — good
+  +3,512 cash (+ 17,265 stake), average +2,363 (+ 8,320), bad +1,591 (+ 3,046); patient holders: average **+10.8 %**
+  (median +9.6 %), good +58 %, bad −45 %; take-out: whole stake at the lock-up's end 31 % / 36 % of the shop's year,
+  slowly 36 % / 37 %; repeat loop −4,625 (best −4,484); stacked moves + a friend −10,940 (best −6,941, caught 60/60);
+  walk-away −334 / −345 / −360; heavy fraud −11,215 (60/60); one rumour + selling −6,240 (36/60 caught, best +132); no
+  real holder short; alt ring −5,843.
 
