@@ -56,6 +56,47 @@ The FIRST trip pays the most (≈ +4,400 in ~55 min of play); after it the buyer
 named orders, more buyers) is what widens the market. For comparison: earn's best honest hour is roughly 1,000 (3 shifts
 at 125–175 + the first job of the day + Ima's list), falling to half pay after.
 
+## Slice 2 (both ways + named orders) — the sim again
+| strategy | trips | net | per played hour | capital | per coin |
+|---|---|---|---|---|---|
+| slice 1 only (one way, no orders), 1 a day | 16 | +12,669 | 864 | 5,982 | ×2.1 |
+| honest both ways + orders, 1 a day | 16 | +20,561 | 1,186 | 5,982 | ×3.4 |
+| honest both ways + orders, 2 a day | 17 | +19,956 | 1,084 | 5,982 | ×3.3 |
+| green lane every time | 30 | −98,321 (8 seeds: −75,001) | −3,073 | 11,405 | — |
+| her jet, 3 a day | 11 | +10,636 | 1,289 | 9,500 | ×1.1 |
+| honest at Purim | 21 | +21,931 | 964 | 5,743 | ×3.8 |
+First round trip ≈ +5,900; after that ≈ 500–1,600 a trip while the buyers remember.
+
+## Retune for golden rule 14 › More never makes less (coordinator, 2026-12-21) — the sim now
+Buyers: each next unit keeps e^(−1/depth) of the last (depth 9–40 → ~90 %) down to a FLOOR above source cost + duty
+(asserted for every buyer × good); memories fade by half in 1.5 played days; Feldman's depot (🚚, `BUYERS.feldman`,
+phone: true — NOT wired in play yet: a 📱 card row "sell the rest to Feldman's van" is the next small step) takes any
+load at less; the jet's pallet sellers (`JETHOLD.pallet`, slice 3) widen supply. Charges: small = "UNDECLARED GOODS
+(CUSTOMS FINE)" (not federal — fedprison treats any SMUGGLING as federal), big = "SMUGGLING (FEDERAL)" past 3,000.
+Green lane: caught 17 % with one bag + a clean file, +6 % a bag, +15 % with a file, up to +30 % for repeats; a catch
+= that load + a fine of ½ what she paid (federal past 3,000).
+| trader | net 30 played days | per played hour | capital | 
+|---|---|---|---|
+| lazy (one way, no orders) | +31,823 | 1,157 | 4,722 |
+| decent (both ways + orders, one bag) | +39,707 | 1,222 | 2,970 |
+| excellent (both ways + orders + bags) | +46,977 | 1,445 | 5,982 |
+| excellent at Purim | +59,170 | 1,762 | 5,864 |
+| her jet (pallets, 3 a day) | +74,680 | 3,319 | 16,279 |
+| careful crook (green while odds ≤ 26 %, ≤ 2 bags) | +44,855 (8 seeds) | — | — | caught 10 of 24 |
+| green every time | −66,422 (8 seeds) | — | — |
+More never makes less (asserted): 1 bag 39,707 → bags 46,977 → 2 trips a day 46,977 (the 2nd trip is never worth its
+ticket — it adds nothing, never less) → the jet 74,680. The 900,000 penthouse: ≈ 620 played hours of excellent
+suitcase trading, ≈ 270 of jet trading (pure trading, before living costs). BENCHMARK: ci/limits is to publish ONE
+measured honest-hour function — re-tune against it when it lands (route measured earn at 150–250/h; if that holds,
+trade is ~5–6× earn and may want lowering).
+
 ## Log
 - 2026-12-21 slice 1 (Israel → home, honest customs) — landed: Kilo & Sons, the Shlepper, Ben Gurion's weigh-in,
   JFK's customs desk, Mr. Pinter / Chef Baruch / Faivel. Pictures `3d/docs/qa/trade-*`.
+- 2026-12-21 slice 2 (home → Israel + named orders): Pinter's "📦 To take" rows, the outbound weigh-in, Ben Gurion's
+  customs (abroad's `TRIP_HOOKS.customs` — one line added in bengurion.js), Shmulik buys at his stall, `ORDERS`.
+- NEXT (slice 3): the green lane at JFK (rules.greenStop / caught are written + simmed; wire a 🟩 row at the desk:
+  roll on declare-time, caught → seize + fine (highlife's `fine`/`owe` pattern) + `ctx.law.addWarrant(GREEN.charge |
+  GREEN.fedCharge)` — the charge strings wait for the coordinator / ci/fedprison), heat = S.heat/heatAt (cool by
+  GREEN.fade); the broker "who knows a guy" + the mislabeled box; the jet's hold (`JETHOLD`, no bag fees — hook power's
+  jet legs). Slice 4: farm-to-table (Kugel Acres → the Grill / Glatt Mahal on a standing order).

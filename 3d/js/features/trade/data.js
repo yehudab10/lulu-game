@@ -17,6 +17,10 @@ export const GOODS = {
     dates:  { icon: "🌴", name: "a crate of Shmedjool dates", short: "date crate", kg: 4, buy: 70, supply: 10, spoil: 5, brk: 0 },
     silver: { icon: "🥈", name: "a silver-plate candy dish by Ezra Kesef, silversmith", short: "Kesef candy dish", kg: 1, buy: 220, supply: 6, spoil: 0, brk: 0 },
     glass:  { icon: "🏺", name: "a hand-painted vase from Hadar's kiln", short: "Hadar vase", kg: 2, buy: 110, supply: 7, spoil: 0, brk: 0.07 },
+    // ── home → Israel (slice 2): what the cousins ask for — sold at Glatt Mahal ("if it's not here, you don't need it") ──
+    cereal: { icon: "🥣", name: "a case of Frosted Shmakes (12 boxes)", short: "Frosted Shmakes case", kg: 3, buy: 30, supply: 16, spoil: 0, brk: 0, us: true },
+    vits:   { icon: "💊", name: "a family jar of Gummy-Vits (the big one)", short: "Gummy-Vits jar", kg: 1, buy: 26, supply: 12, spoil: 0, brk: 0, us: true },
+    sneaks: { icon: "👟", name: "a pair of Air Shlepp sneakers", short: "Air Shlepps", kg: 2, buy: 115, supply: 7, spoil: 0, brk: 0, us: true },
 };
 
 // ── 🧳 THE BAGS ──
@@ -29,21 +33,46 @@ export const BAGS = { kg: 23, price: 60, fee: 75, grow: 2, name: "the Shlepper",
 export const CUSTOMS = { allowance: 300, rate: 0.15, storage: 25, line: 4.0, officer: "Officer Plotz", desk: { dx: -2.6, dz: 2.2 } };
 // the green lane (slice 3; in the sim from day one so the crooked road's EV is proven before it's played)
 //   stop = base + perBag × (bags − 1) + file (a file at law) + heat × (1 − e^(−h/heatK)) (the same trick again, cooling)
-//   caught: everything seized + a fine × what she paid; past `federal` (what she paid) it's a federal charge
-export const GREEN = { base: 0.16, perBag: 0.05, file: 0.15, heat: 0.34, heatK: 3, fade: 6, fine: 1.0, federal: 3000,
-    charge: "SMUGGLING (UNDECLARED GOODS)", fedCharge: "SMUGGLING (FEDERAL)" };
+//   caught: THAT load seized + a fine × what she paid (never more); past `federal` (what she paid) it's a federal charge
+export const GREEN = { base: 0.17, perBag: 0.06, file: 0.15, heat: 0.3, heatK: 3, fade: 6, fine: 0.5, federal: 3000,
+    charge: "UNDECLARED GOODS (CUSTOMS FINE)", fedCharge: "SMUGGLING (FEDERAL)" };   // (fedprison: any string with SMUGGLING is federal — the small one must not say it)
 
 // ── 🤝 THE BUYERS (home) ──
-//   wants: good → what the FIRST one is worth to them today · depth: every next unit pays e^(−1/depth) less · half: a
+//   wants: good → what the FIRST one is worth to them today · depth: every next unit keeps e^(−1/depth) of the last, down to
+//   `floor` × the first (above the source cost + duty: more never makes less) · half: a
 //   flood they took fades by half every `half` played days · where: the room + the hotspot whose person she talks to
 export const BUYERS = {
     pinter: { name: "Mr. Pinter", at: "Glatt Mahal", emoji: "🛒", color: "#2E7D32", room: "market", hot: "manager",
-        wants: { halva: 330, puff: 250, zaatar: 230, dates: 380 }, depth: 12, half: 3 },
+        wants: { halva: 330, puff: 250, zaatar: 230, dates: 380 }, depth: 12, half: 1.5, floor: 0.5 },
     chef:   { name: "Chef Baruch", at: "the Gevaldik Grill", emoji: "🥩", color: "#6D4C41", room: "wallstGrill", hot: "maitreTalk",
-        wants: { zaatar: 290, dates: 400, halva: 300 }, depth: 8, half: 4 },
+        wants: { zaatar: 290, dates: 400, halva: 300 }, depth: 9, half: 1.5, floor: 0.5 },
     faivel: { name: "Faivel", at: "the Gevaldik Grill", emoji: "🤵", color: "#37474F", room: "wallstGrill", hot: "maitreTalk",
-        wants: { silver: 820, glass: 480 }, depth: 6, half: 5 },
+        wants: { silver: 820, glass: 480 }, depth: 8, half: 1.5, floor: 0.55 },
+    // the bulk buyer at home: Feldman's depot takes ANY load (a hold-full too) for less — he sends a van (a row in her 📱 card).
+    //   More never makes less: whatever the shops won't take at a good price, he will, above what it cost her.
+    feldman: { name: "Mr. Feldman", at: "Feldman's depot (he sends a van)", emoji: "🚚", color: "#455A64", phone: true,
+        wants: { halva: 150, puff: 112, zaatar: 130, dates: 175, silver: 370, glass: 215 }, depth: 40, half: 1.5, floor: 0.8 },
+    // in Israel (slice 2): Shmulik buys what Americans bring — at his own stall, out of her Shleppers
+    shmulik: { name: "Shmulik", at: "Kilo & Sons, the shuk", emoji: "📦", color: "#5D4037", il: true,
+        wants: { cereal: 140, vits: 95, sneaks: 420 }, depth: 9, half: 1.5, floor: 0.55 },
 };
+
+/** Where she buys the home → Israel goods: Mr. Pinter's back room (his ✋ menu gets the rows once she owns a Shlepper). */
+export const HOMESELLER = { who: "pinter", goods: ["cereal", "vits", "sneaks"], half: 1 };
+/** ISRAEL'S CUSTOMS (Ben Gurion's passport control, after the stamp): the same red lane; can't pay → they keep goods to the value. */
+export const MEKHES = { allowance: 250, rate: 0.17, officer: "the customs officer" };
+
+// ── 📝 ORDERS WITH A NAME ON THEM (slice 2): somebody asks — a 📱 text; while it's open, the first `n` she sells that buyer pay
+//   × mul; after `days` played days they bought it elsewhere (a line, nothing lost). A new ask comes each played day she owns
+//   a Shlepper (the next one in this list) — the asks are people, so they come one a day, never a pile.
+export const ORDERS = [
+    { who: "Mr. Pinter", buyer: "pinter", good: "halva", n: 4, mul: 1.35, days: 5, ask: "Mr. Pinter: \"Four bricks of the Israeli halva. People ask me. Bring them, I pay properly.\"" },
+    { who: "Cousin Yitzi", buyer: "shmulik", good: "cereal", n: 3, mul: 1.6, days: 4, ask: "Cousin Yitzi: \"Bring Frosted Shmakes!! Three cases!! Shmulik will hold them for me. MY MOTHER SAYS PLEASE.\"" },
+    { who: "Chef Baruch", buyer: "chef", good: "zaatar", n: 3, mul: 1.4, days: 4, ask: "Chef Baruch: \"The real za'atar. Three sacks. The stuff here tastes like a lawn.\"" },
+    { who: "Dodah Ruchie", buyer: "shmulik", good: "vits", n: 4, mul: 1.5, days: 5, ask: "Dodah Ruchie: \"Four jars of Gummy-Vits for the grandchildren. Leave them with Shmulik. And EAT something.\"" },
+    { who: "Faivel", buyer: "faivel", good: "silver", n: 2, mul: 1.3, days: 6, ask: "Faivel: \"Two Kesef dishes for the corner booths. The ones with the little handles.\"" },
+    { who: "Shmulik", buyer: "shmulik", good: "sneaks", n: 2, mul: 1.4, days: 5, ask: "Shmulik: \"My nephew wants Air Shlepps. Two pairs. Don't ask me why two. He has two feet, he says.\"" },
+];
 
 // ── 📅 THE CALENDAR (features/seasons' day ids) → a price multiplier per good (the buyers' side) ──
 export const SEASONS = [
@@ -97,7 +126,19 @@ export const L = {
     sold: (b, g, n, p) => `${b.name} takes ${n > 1 ? n + " × " : ""}${g.short} for ${p} 💰.`,
     flooded: b => `${b.name}: "Again? I still have the last ones. I'll take it — for less."`,
     season: "",
+    // slice 2
+    buyHome: (g, p) => `📦 To take: ${g.short} · ${p} 💰 · ${g.kg} kg`,
+    noBag: "A Shlepper? Those they sell in the shuk. Here we have everything except that.",
+    packed: (g) => `${g.icon} ${g.short} — into the Shlepper. Packed for Israel.`,
+    mekhesQ: (v, d) => `Anything to declare? You brought ${v} 💰 of goods${d > 0 ? ` — that's ${d} in duty` : " — under the allowance"}.`,
+    mekhesRed: d => d > 0 ? `🟥 Declare · duty ${d} 💰` : "🟥 Declare · nothing to pay",
+    mekhesPaid: "Stamped. B'hatzlacha with the cousins.",
+    mekhesKept: (n) => `No money for the duty? We keep ${n} of them instead. It's a system. Welcome to Israel.`,
+    order: o => `${o.ask} (${o.n} · open ${o.days} days)`,
+    orderGone: o => `${o.who} bought it somewhere else. "You took too long, motek."`,
+    orderRow: (o, left) => ` · 📝 ${o.who}'s order (${left} more)`,
+    orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,
     pin: "🧳 Trade", pinSub: (kg, v, held) => held ? `held at JFK customs · ${held} 💰 owed` : v ? `${kg} kg · paid ${v} 💰` : "nothing in stock",
 };
 // ── ✈️ HER JET'S HOLD (slice 3: power's jet / highlife's bills — fuel a leg, the crew a played week): no baggage fees ──
-export const JETHOLD = { kg: 400 };
+export const JETHOLD = { kg: 400, pallet: 3 };   // pallet: Shmulik's brother's warehouse in Talpiot (and Pinter's loading dock) sell BY THE PALLET to someone who lands with a hold — supply × pallet (slice 3 wires it)

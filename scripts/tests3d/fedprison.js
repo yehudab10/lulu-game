@@ -39,8 +39,8 @@ module.exports = {
     const base = path.join(__dirname, "..", "..", "3d", "js", "features", "fedprison");
     const R = await import(url.pathToFileURL(path.join(base, "rules.js")).href);
     const DA = await import(url.pathToFileURL(path.join(base, "data.js")).href);
-    const fed = ["SECURITIES FRAUD", "INSIDER TRADING", "BRIBING A PUBLIC SERVANT (A CITY CONTRACT)", "ARMORED CAR ROBBERY (A SACK)", "BANK HEIST (WITH A BANANA)", "CASINO CAGE ROBBERY (COUNT NIGHT)", "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", "SMUGGLING (UNDECLARED CHEESE)", "BRIBERY", "MONEY LAUNDERING (CASINO CHIPS)"];
-    const town = ["SPEEDING", "ROBBERY (CARTOON)", "PICKPOCKETING", "BRIBING AN OFFICER (KUGEL FUND)", "ATTEMPTED BRIBERY (A FIXED TICKET)", "GRAND THEFT AUTO", "BILLING FRAUD (PAPER)"];
+    const fed = ["SECURITIES FRAUD", "INSIDER TRADING", "BRIBING A PUBLIC SERVANT (A CITY CONTRACT)", "ARMORED CAR ROBBERY (A SACK)", "BANK HEIST (WITH A BANANA)", "CASINO CAGE ROBBERY (COUNT NIGHT)", "INSURANCE FRAUD (THE ROBBERY THAT WASN'T)", "SMUGGLING (FEDERAL)", "BRIBERY", "MONEY LAUNDERING (CASINO CHIPS)"];
+    const town = ["SPEEDING", "ROBBERY (CARTOON)", "PICKPOCKETING", "BRIBING AN OFFICER (KUGEL FUND)", "ATTEMPTED BRIBERY (A FIXED TICKET)", "GRAND THEFT AUTO", "BILLING FRAUD (PAPER)", "UNDECLARED GOODS (CUSTOMS FINE)", "SMUGGLING (UNDECLARED CHEESE)"];
     t.check(`🏛️ federal: ${fed.length} of law's charges are tagged`, fed.every(c => R.isFederal(c)), fed.filter(c => !R.isFederal(c)).join(", "));
     t.check(`🚓 ordinary crimes stay with the town jail (${town.join(" · ")})`, town.every(c => !R.isFederal(c)), town.filter(c => R.isFederal(c)).join(", "));
     R.tag("CUSTOMS FRAUD (THE PORT)");
@@ -174,6 +174,7 @@ module.exports = {
     await tapOut();
     await doHot("count", 0.6);
     await talk(`!${F}.serving && ["playing", "footRun", "intro", "worldHomeBeat"].includes(__lulu3d.state)`, "time served → out at home", null, 80);
+    t.check("👗 …in her own clothes again (the save's outfit was never touched)", await g(`(() => { let top = null; const o = ctx.car && ctx.foot && ctx.foot.lulu ? ctx.foot.lulu.obj : null; if (!o) return true; o.traverse(m => { if (m.isMesh && (m.userData.clBase || m.material).name === "Top") top = "#" + m.material.color.getHexString(); }); return top !== "#c9b98c"; })()`));
     t.check("🏠 out: the term cleared, a prior on file, home", !(await g(`${F}.serving`)) && (await g(`${FD}.S.priors`)) === 1);
     t.check(`👗 her own clothes back on at release (${JSON.stringify(await g(`ctx.clothes.current()`))}), the khakis a souvenir in her closet`, !(await g(`${FD}.khakis()`)) && JSON.stringify(await g(`ctx.clothes.current()`)) === JSON.stringify(wore) && (await g(`ctx.clothes.owns("fp_shirt")`)));
     t.check("✉️ Marty writes once she's out (📱 Messages)", await g(`!!(ctx.phone && ctx.phone.inbox && ctx.phone.inbox.msgs.some(m => m.from === "Marty Fishbein"))`));
