@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-21 ──
+    { id: "ipo-go-public", date: "2026-12-21", kind: "small", emoji: "🔔", title: "Take your shop public",
+        text: "Four weeks of real sales? Window 3 at the Fairness Commission. Ring the bell, sell shares, pay dividends. Inspector Gittel reads every tape." },
     { id: "props-every-job", date: "2026-12-21", kind: "small", emoji: "🧹", title: "Every prop has a job",
         text: "Be a lamp in a chase, clear a neighbour's walk with the blower, roll dough at the bakery, give your own trophy to a kid." },
     { id: "highlife-evening", date: "2026-12-21", kind: "big", emoji: "🥩", title: "One big evening",

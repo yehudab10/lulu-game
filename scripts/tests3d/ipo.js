@@ -123,4 +123,5 @@ async function body(t) {
   t.check(`the subpoena arrives as a letter in 📱 (${L.find(x => /^case:/.test(x)) || "none"})`, L.some(x => /^case:/.test(x)));
   t.check("…and the charge is on file with the law (a warrant: SECURITIES FRAUD)", await g(`JSON.stringify(ctx.law && (ctx.law.wanted || ctx.law.charges || L3.save2d && L3.save2d.wanted) || []).includes("SECURITIES") || ctx.ipo.debug.DBG.letters.some(x => x.via === "finance")`));
   t.check("a year's ban: Gittel says so at Window 3", await g(`ctx.ipo.debug.N.mine(true).then(m => m.ban > 300 * 86400000)`));
+  if (pics) { await g(`ctx.phone.openPhone("messages", { pin: "ipo" })`); await t.frames(30); await pic("case"); await g(`(ctx.phone.closePhone(), true)`); }
 }

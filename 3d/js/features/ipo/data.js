@@ -1,7 +1,7 @@
 // 🔔 going public — every number (roadmap 77 A, ci/ipo; plan 3d/docs/next/ci-ipo.md). PURE data: the relay
 // (server/stocks.mjs) and the game read the SAME numbers. No hard limits (golden rule 14): what limits her is the world —
 // four weeks of books, the fees, depth, the float running dry, the Commission's growing risk.
-export const SWITCH = { on: false };          // the client road — ON with the coordinator's deploy of WORLD.stocks
+export const SWITCH = { on: true };           // the client road — ON since the coordinator's deploy of WORLD.stocks (2026-12-21); still quiet if /stocks/config says off
 
 export const DAY = 86400000, WEEK = 7 * DAY;
 
