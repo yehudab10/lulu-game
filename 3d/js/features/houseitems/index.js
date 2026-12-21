@@ -166,7 +166,8 @@ export function plan(it = cur()) {
     const D = ITEMS[it.id], one = (D.uses | 0) > 0 && it.uses <= 1;
     const P = (verb, o = {}) => Object.assign({ verb, label: lbl(o.key || verb, it.id), short: SHORT[verb] || "USE", lose: false, asked: false }, o);
     if (R.worn && R.worn.id === it.id) return P("UNWEAR");
-    const m = matchContext(it.id, "street", R.force.ctx || null);
+    let m = matchContext(it.id, "street", R.force.ctx || null);
+    if (m && m.row.near === "pigeons" && D.verbs.includes("GIVE") && !R.force.ctx && giveTarget(it)) m = null;      // (a person in reach beats the birds)
     if (m) return P("CTX", { ctx: m, label: m.row.label ? fill(m.row.label, { e: D.emoji }) : lbl("SHOW", it.id), short: SHORT.CTX, lose: !!m.row.consume, asked: true });
     const f = F();
     if ((f && f.chase || R.force.chase) && D.food && D.verbs.includes("DROP")) return P("DROP", { lose: true, asked: true });      // (food + a cop on her tail: set it down — he can't resist)

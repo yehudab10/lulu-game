@@ -8,7 +8,7 @@
 module.exports = {
   name: "propsuse",
   viewport: { width: 844, height: 390 },
-  query: `&enable=homes,town,law,foot,atmos,interiors,seasons,houseitems,crime,garage,react,life,storefronts`,
+  query: `&enable=homes,town,law,foot,atmos,interiors,seasons,houseitems,crime,garage,react,storefronts`,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", pepperSpray: 0 },
   async run(t) {
     const g = t.game, I = `ctx.houseitems`, D = `ctx.houseitems.debug`;
