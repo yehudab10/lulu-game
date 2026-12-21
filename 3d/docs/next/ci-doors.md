@@ -81,16 +81,47 @@ NODE_PATH=/opt/node-tools/node_modules SMOKE3D_ONLY=doorsweep-midwood DOORSWEEP_
 ```
 Times on one machine (fast clock): Manhattan ~2 min, Midwood ~5–7, Lakewood ~4, Jerusalem / Tel Aviv < 1, road ~1.
 
-## Next round (the coordinator, 2026-12-21, after the landing) — for a fresh builder
+## Round 2 (2026-12-21) — the doors she has to earn + the other ways out
 
-"There and anywhere else": finish the doors above that need set-up, and the other ways OUT of a room.
-1. Doors that need set-up first, each set up through its feature's own test helpers / ctx, then the same in + out check
-   (add a `prep` to the matching `doorsweep-*.js`, or a small `doorsweep-owned.js`):
-   her own house (decor: start on her street), an owned real-estate house (realestate: buy one), a leased player shop
-   (playershops: lease one), the corporate offices (corporate: hire her), the casino (airport landside: widen the
-   probe grid round the casino's door, or probe at `ctx.casino`'s door), the federal prison's release (fedprison).
-2. The other exits, one representative room each in Midwood, Manhattan and Jerusalem: closing time while inside,
-   Shabbos coming in while inside, thrown out by a guard, arrested inside (Manhattan's arrest is done; do Midwood +
-   Jerusalem — abroad deports, check that's the feature's rule and not the highway by accident).
-   Check the same things the sweep checks (on foot, at that room's door or wherever the feature says, same world,
-   unstuck quiet) — never the highway by accident.
+**One bug found and fixed.** Mr. Zeitlin's town car (`features/highlife/evening.js`, from 📱, with an invitation) called
+while she is DRIVING in Midwood or Manhattan → the grill → out → on the highway, 6–12 km off. Same cause as round 1: the
+grill isn't on `heist/bank.js › TOWN_INTERIORS`, and round 1's rule only kept the town for a room she walks into. Fix, in the
+shared engine: the interior state now carries how she got there (`setState("interior", { id, from })`, `interiors/engine.js`),
+and `from: "car"` (a room that puts her back where she was) keeps the town. A new feature that drives her to a room and back
+passes `from: "car"`. Rooms that really take her elsewhere (the plane, the camp bus) are unchanged.
+
+**Swept, all already right** (same check: on foot, ≤ 3.5 m from the door unless said, same town, ground, camera, no rescue):
+
+| file | what |
+|---|---|
+| `doorsweep-owned` | Ima's house, a house she bought, the same one rented out, a leased shop, Gold Star + the Kugelman Building's three companies, Borough Hall, the simcha hall |
+| `doorsweep-homes` | the four Gelt Street residences as a resident (two bought, two leased) |
+| `doorsweep-airport` | the casino, the TKA lobby, her hotel room, the tube hotel → Terminal 4½ → out, and back |
+| `doorsweep-release` | town jail (time served → the precinct's door), federal camp (a reload stays inside; released → home) |
+| `doorsweep-street` | Main Street's bar / school / clinic / precinct / beach (foot's own door list), the campus lab |
+| `highlifevisit`, `playershopsfriends`, `realestatefriends` (+1 check each) | a visitor leaving a friend's loft / shop / house (and the owner too) → that door |
+
+| the other ways out | Midwood (pizza) | Manhattan (Exchange, grill) | Jerusalem (King Dovid) |
+|---|---|---|---|
+| closing time inside | the door | the door | the door |
+| Shabbos comes in inside | the door | the door | the door |
+| thrown out | the ladle → the door | cut off at the bar → a blackout → HOME (buzz's rule) | no such mechanic; two rooms deep (room → lift → lobby) → the door |
+| arrested inside | Midwood's precinct | Midwood's precinct (nearest on the lap) | deported: the plane home |
+| page reloaded, then PLAY | home | home | Jerusalem, on foot |
+| group opened / left / still on | stays in the room; the door | the same | the same |
+
+Files `doorexits-{midwood,manhattan,jerusalem}`, `doorexits-car` (the fix), `doorexits-friends` (two pages: join from inside a
+room Midwood ↔ Manhattan), `doorexits-friendsil` (Jerusalem). Runners: `scripts/lib/doorexits.js`, `scripts/lib/doorfriends.js`;
+`doorsweep.js` gained `spotsHere()` + `{ doors }` (a ready list, no probing) and `outProbs()` (the one check).
+
+Also read, not tested: every other game state that isn't allowed in a town (`town/index.js › TOWN_OK`) either can't start in one
+or moves her on purpose.
+
+**What the game does NOT do:** nobody puts her out at closing time or when Shabbos comes in — a room just goes on until she leaves.
+
+**Still not covered:** JFK's private jet; Ben Gurion's hall; the farm (✋ menus, no room); the rest areas (pulled into); a real browser kill mid-fade.
+Tel Aviv has only its plain doors; its other exits share Jerusalem's code.
+
+**Tests at the landing:** the close set, 64 files: 63 green. `partners3` is red the same way on main without this work (the 4th
+DOUBLE DARE never pays, "out on bail" times out in court) — not looked into here. `doorsweep-street` failed once in the set: it
+picked a Main Street block the road has no room for (the game drops it when it's built); it now tries the next one, green twice.

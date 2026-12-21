@@ -107,6 +107,12 @@ async function body(t, guests) {
   await g(`(window.__interiors.room.leave(), true)`);
   await A.until(`ctx.state === "footRun"`, "guest back out", 30000);
   await Hp.until(`ctx.state === "footRun"`, "host back out", 30000);
+  // (🚪 ci/doors: the owner and her visitor both come out at that house's own door, in the same town)
+  await A.frames(30); await Hp.frames(30);
+  for (const P of [Hp, A]) {
+    const o = await P.game(`({ st: ctx.state, town: ctx.town.active && ctx.town.id, d: +Math.hypot(ctx.foot.pos.x - ${rec.ap.x}, ctx.foot.pos.z - ${rec.ap.z}).toFixed(1) })`);
+    t.check(`${P.label}: back out at the house's door (${o.d} m)`, o.st === "footRun" && !!o.town && o.d < 3.5, JSON.stringify(o));
+  }
 
   // ── 🏠 Go there with a friend around: she goes alone (the friend finder points to her), the friend stays put ──
   await A.game(`(ctx.foot.debug.F.pos.x += 25, ctx.foot.obj.position.copy(ctx.foot.debug.F.pos), true)`);     // (the guest wanders off a bit)

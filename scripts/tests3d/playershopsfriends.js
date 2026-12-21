@@ -82,6 +82,9 @@ async function body(t, guests) {
     }
     await A.game(`(window.__interiors.room.leave(), true)`);
     await A.until(`ctx.state === "footRun"`, "guest out", 15000);
+    await A.frames(30);      // (🚪 ci/doors: a visitor comes out at the shop's door, in the same town)
+    const out = await A.game(`({ st: ctx.state, town: ctx.town.active && ctx.town.id, d: +Math.hypot(ctx.foot.pos.x - ${F.ap.x}, ctx.foot.pos.z - ${F.ap.z}).toFixed(1) })`);
+    t.check(`the visitor is back out at the shop's door (${out.d} m)`, out.st === "footRun" && !!out.town && out.d < 3.5, JSON.stringify(out));
   }
   t.check("nobody's coins moved on the guest's side (nothing for sale yet)", await A.game(`L3.wallet.coins`) === cA);
 }

@@ -206,8 +206,8 @@ function enterInterior(def, opts) {
         room.walked = true; room.entryShot = true;
         // (🚪 ci/lookpass5-door: the street's last frame melts into the room — the swap on one frame was a hard cut)
         let ok = false;
-        if (!ctx.skipping) dissolve(() => { setState("interior", { id: def.id }); ok = room.loadNow(); });
-        else { setState("interior", { id: def.id }); ok = room.loadNow(); }
+        if (!ctx.skipping) dissolve(() => { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); });
+        else { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); }
         if (ok || room.disposed) return true;
         room.load();
         return true;
@@ -216,12 +216,12 @@ function enterInterior(def, opts) {
     if (!ctx.skipping && ctx.interiors[def.id].ready()) {
         let ok = false;
         room.entryShot = true;
-        dissolve(() => { setState("interior", { id: def.id }); ok = room.loadNow(); });
+        dissolve(() => { setState("interior", { id: def.id, from: room.opts.from || "" }); ok = room.loadNow(); });
         if (ok || room.disposed) return true;
         room.load();          // (couldn't build in place: the loading path, behind its fade)
         return true;
     }
-    setState("interior", { id: def.id });
+    setState("interior", { id: def.id, from: room.opts.from || "" });
     cur.load();
     return true;
 }

@@ -135,23 +135,62 @@ async function frameProbe(t, found, opts = {}) {
   return out;
 }
 
+/** Where did a way out leave her? The sweep's one check: on foot, walking, within `near` m of `at`, in `world`, on ground
+ *  (unstuck's badNow() silent), unstuck's rescue not fired since u0, the camera near + finite. → { probs: [], dist, A } */
+async function outProbs(t, { at, world, u0 = null, near = NEAR, out = true }) {
+  const A = await t.game(`(() => { const F = ctx.foot.debug.F, c = ctx.camera && ctx.camera.position, U = ctx.unstuck && ctx.unstuck.debug;
+    return { st: L3.state, phase: F && F.phase, x: F ? F.pos.x : null, z: F ? F.pos.z : null, world: ${whereExpr}, bad: U && U.badNow ? U.badNow() : null,
+      cam: c && F ? Math.hypot(c.x - F.pos.x, c.z - F.pos.z) : -1, camOk: !!c && isFinite(c.x) && isFinite(c.y) && isFinite(c.z),
+      unstuck: window.__unstuckN || 0 }; })()`);
+  const dist = A.x == null || !at ? NaN : Math.hypot(A.x - at.x, A.z - at.z), probs = [];
+  if (!out || A.st !== "footRun") probs.push(`state ${A.st}`);
+  if (A.phase && A.phase !== "walk") probs.push(`phase ${A.phase}`);
+  if (A.x == null) probs.push("not on foot");
+  if (world && A.world !== world) probs.push(`world ${A.world} (went in from ${world})`);
+  if (at && !(dist < (near || NEAR))) probs.push(`${dist.toFixed(1)} m from the door`);
+  if (A.bad) probs.push(`unstuck says ${A.bad}`);
+  if (u0 != null && A.unstuck !== u0) probs.push("unstuck's rescue fired");
+  if (!A.camOk || A.cam < 0 || A.cam > 14) probs.push(`camera ${A.cam && A.cam.toFixed ? A.cam.toFixed(1) : A.cam} m off`);
+  return { probs, dist, A };
+}
+/** Count unstuck's automatic rescues from now on (window.__unstuckN). */
+const countRescues = t => t.game(`(window.__unstuckN = window.__unstuckN || 0, window.__unstuckHook || (window.__unstuckHook = import("./js/core/ctx.js").then(m => m.on("unstuck", () => window.__unstuckN++))), true)`);
+
+/** Put her on foot at x, z (facing along fx, fz), the road frame + camera with her, and let `frames` pass. */
+async function standAt(t, x, z, fx = 0, fz = 1, frames = 24) {
+  await t.game(`(() => { const F = ctx.foot.debug.F, n = ctx.world.road.nearest(${x}, ${z}, F.s, {}); F.phase = "walk"; F.script = null; F.vel.set(0, 0, 0); F.pos.set(${x}, 0.05, ${z});
+    F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = Math.atan2(${fx}, ${fz}); F.s = ctx.car.s = n.s; F.d = ctx.car.d = n.d; ctx.car.pos.set(${x}, 0, ${z}); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
+  await t.frames(frames);
+}
+/** The ✋ spots answering within `r` m of where she stands whose label / short matches rx — in the shape sweep() takes
+ *  ({ doors }): for the doors that only exist once something is set up (her house, her shop, an office…). */
+async function spotsHere(t, rx, r = 6) {
+  return t.game(`(() => { const F = ctx.foot.debug.F, rx = ${rx}, out = [];
+    ctx.foot.spots().forEach((s, i) => { let at = null, lab = "", wi = null, wid = null;
+      try { at = s.pos ? s.pos() : (s.x != null ? s : null); if (!at || !(Math.hypot(at.x - F.pos.x, at.z - F.pos.z) < ${r})) return; lab = String((typeof s.label === "function" ? s.label() : s.label) || s.short || ""); wi = s.walkIn || null; } catch (e) { return; }
+      if (!rx.test(lab) && !rx.test(s.short || "")) return;
+      try { wid = wi ? (typeof wi.id === "function" ? wi.id() : wi.id) : null; } catch (e) {}
+      out.push({ i, label: lab.slice(0, 60), short: s.short || "", at: { x: at.x, z: at.z, nx: at.nx, nz: at.nz, ux: at.ux, uz: at.uz }, walkIn: !!wi, id: wid }); });
+    return out; })()`);
+}
+
 /**
  * Sweep the doors where she stands now. ctx = { world (label), prefer (RegExp for "go in" rows), skip (RegExp on
- * labels), only (RegExp), prep (code run before each door), max }. → { done, wrong, unreached }
+ * labels), only (RegExp), doors (a ready list — spotsHere(); no probing), prep (code run before each door), max }. → { done, wrong, unreached }
  */
 async function sweep(t, ctx0 = {}) {
   const g = t.game;
   const prefer = ctx0.prefer || /go in|come in|enter|walk in|visit|knock|step in|head in|inside|look around|browse|yes|sure|ok/i;
   const world0 = await g(whereExpr);
   await t.L(`import("./js/features/town/plan.js").then(m => { window.__dsPlan = m; return true; })`).catch(() => {});
-  let doors = await findDoors(t, ctx0);
-  if (!ctx0.noFrameProbe) { const more = await frameProbe(t, doors, ctx0); doors = doors.concat(more); }
+  let doors = ctx0.doors || await findDoors(t, ctx0);
+  if (!ctx0.noFrameProbe && !ctx0.doors) { const more = await frameProbe(t, doors, ctx0); doors = doors.concat(more); }
   // (DOORSWEEP_ONLY=<regex on the door's label>: just those — e.g. DOORSWEEP_ONLY=kollege)
   const only = ctx0.only || (process.env.DOORSWEEP_ONLY ? new RegExp(process.env.DOORSWEEP_ONLY, "i") : null);
   doors = doors.filter(d => (!ctx0.skip || !ctx0.skip.test(d.label)) && (!only || only.test(d.label)));
   console.log(`  · ${ctx0.world || world0}: ${doors.length} doors — ${doors.map(d => d.label.replace(/\s+/g, " ")).join(" · ")}`);
   const R = { done: [], wrong: [], unreached: [] };
-  await g(`(window.__unstuckN = window.__unstuckN || 0, window.__unstuckHook || (window.__unstuckHook = import("./js/core/ctx.js").then(m => m.on("unstuck", () => window.__unstuckN++))), true)`);
+  await countRescues(t);
   for (const d of doors.slice(0, ctx0.max || 999)) {
     const name = `${ctx0.world || world0} · ${d.label.replace(/\s+/g, " ")}`;
     // back to a clean walk in this world
@@ -221,19 +260,7 @@ async function sweep(t, ctx0 = {}) {
     for (let k = 0; k < 40 && await g(`L3.state`) !== "footRun"; k++) { if (await g(`ctx.dialogOpen`)) await clearDialog(t, /leave|bye|go|out|yes|ok/i, 3); await t.frames(6); }
     const out = await waitFor(t, `L3.state === "footRun"`, 900);
     await t.frames(30);
-    const A = await g(`(() => { const F = ctx.foot.debug.F, c = ctx.camera && ctx.camera.position, U = ctx.unstuck && ctx.unstuck.debug;
-      return { st: L3.state, phase: F && F.phase, x: F && F.pos.x, z: F && F.pos.z, world: ${whereExpr}, bad: U && U.badNow ? U.badNow() : null,
-        cam: c ? Math.hypot(c.x - F.pos.x, c.z - F.pos.z) : -1, camOk: !!c && isFinite(c.x) && isFinite(c.y) && isFinite(c.z),
-        unstuck: window.__unstuckN }; })()`);
-    const dist = Math.hypot(A.x - d.at.x, A.z - d.at.z);
-    const probs = [];
-    if (!out || A.st !== "footRun") probs.push(`state ${A.st}`);
-    if (A.phase && A.phase !== "walk") probs.push(`phase ${A.phase}`);
-    if (A.world !== world0) probs.push(`world ${A.world} (went in from ${world0})`);
-    if (!(dist < (ctx0.near || NEAR))) probs.push(`${dist.toFixed(1)} m from the door`);
-    if (A.bad) probs.push(`unstuck says ${A.bad}`);
-    if (A.unstuck !== u0) probs.push("unstuck's rescue fired");
-    if (!A.camOk || A.cam < 0 || A.cam > 14) probs.push(`camera ${A.cam.toFixed ? A.cam.toFixed(1) : A.cam} m off`);
+    const { probs, dist } = await outProbs(t, { at: d.at, world: world0, u0, near: ctx0.near, out });
     const line = `${name} [${room}, ${how}]: back out at the door (${dist.toFixed(1)} m)`;
     t.check(line, probs.length === 0, probs.join(", "));
     (probs.length ? R.wrong : R.done).push(probs.length ? `${name} [${room}]: ${probs.join(", ")}` : `${name} [${room}]`);
@@ -271,4 +298,4 @@ const CALM = `(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999,
   ctx.traffic && (ctx.traffic.config.enabled = false, ctx.traffic.clear()),
   ctx.wallst && ctx.wallst.debug && (ctx.wallst.debug.MKT.force.hour = 10.5, ctx.wallst.debug.MKT.force.shut = false), true)`;
 
-module.exports = { ENABLE, sweep, findDoors, intoTown, onFoot, clearDialog, waitFor, CALM, NEAR };
+module.exports = { ENABLE, sweep, outProbs, countRescues, standAt, spotsHere, whereExpr, findDoors, intoTown, onFoot, clearDialog, waitFor, CALM, NEAR };
