@@ -40,7 +40,7 @@ module.exports = {
       const T = await g(`(() => { const D = ctx.manhattan.grid, Lg = D.legal, mph = x => x * 0.44704, MO = ctx.manhattan.mouths, hw = ctx.world.highway;
         const highway = Math.abs(MO.b.lap - MO.a.lap) / mph(Lg.highway);
         // a mouth's lap side, from where she leaves the right lane to the swap: the slip + the approach + the stub
-        const lapSide = id => { const c = ${M}.copyNear(id, MO[id].lap); let L = 0, p0 = c.F.pt(-60, 9, {}); for (let u = -58; u <= 180; u += 2) { const d = u < 20 ? 9 + 41 * (x => x * x * (3 - 2 * x))(Math.max(0, Math.min(1, (u + 60) / 80))) : 50, p = c.F.pt(u, d, {}); L += Math.hypot(p.x - p0.x, p.z - p0.z); p0 = p; } return L; };
+        const lapSide = id => { const c = ${M}.copyNear(id, MO[id].lap); let L = 0, p0 = c.F.pt(-100, 9, {}); for (let u = -98; u <= 180; u += 2) { const d = u < 20 ? 9 + 41 * (x => x * x * (3 - 2 * x))(Math.max(0, Math.min(1, (u + 100) / 120))) : 50, p = c.F.pt(u, d, {}); L += Math.hypot(p.x - p0.x, p.z - p0.z); p0 = p; } return L; };
         const depth = D.tunnels.a.portal - D.tunnels.a.swap, depthB = D.tunnels.b.portal - D.tunnels.b.swap;
         // the town: out of the Dead Battery's portal to Dead Battery Pl, along it to West St, up West St to the Hollandaise
         const town = (D.ew["Dead Battery Pl"] - D.tunnels.a.portal) + Math.abs(D.tunnels.a.c - D.ns["West St"]) + (D.tunnels.b.c - D.ew["Dead Battery Pl"]) + Math.abs(D.tunnels.b.portal - D.ns["West St"]);
@@ -70,7 +70,7 @@ module.exports = {
       await t.frames(20);
       const T = await g(`({ paid: ${M}.TOLLS.paid, broke: ${M}.TOLLS.broke, arm: [...${M}.MOUTH_STATE.copies.values()].find(c => c.m.id === "a").arms[0].want })`);
       t.check("broke: no money, no Manhattan — the arm stays down", T.paid === paid0 && T.broke >= 1 && T.arm === 0, JSON.stringify(T));
-      await g(`(${M}.CROOK.force.talk = false, true)`);
+      await g(`(${M}.CROOK.force.talk = false, ${M}.CROOK.force.known = false, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("honk", {}), true))`);
       await t.until(`__lulu3d.ctx.manhattan.debug.CR.marks >= 1`, "a talk that doesn't work: a mark", 8000);
       await resetArms();
@@ -78,13 +78,13 @@ module.exports = {
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("honk", {}), true))`);
       await t.until(`(() => { const c = [...__lulu3d.ctx.manhattan.debug.MOUTH_STATE.copies.values()].find(c => c.m.id === "a"); return c.arms[0].by === "talk"; })()`, "a talk that works: the arm lifts", 8000);
       await resetArms();
-      await g(`(${M}.CR.marks = 2, true)`);
+      await g(`(${M}.CR.marks = 2, ${M}.CROOK.force.known = true, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("honk", {}), true))`);
       await t.frames(90);
       const K = await g(`[...${M}.MOUTH_STATE.copies.values()].find(c => c.m.id === "a").arms[0].want`);
-      t.check("two marks: nobody listens (even a talk that would have worked)", K === 0, String(K));
+      t.check("a car the booth knows: the story doesn't work (the more marks, the likelier — no hard cap)", K === 0, String(K));
       await t.L(`import("./js/core/save.js").then(m => (m.wallet.add(${w0}), true))`);
-      await g(`(${M}.CROOK.force.talk = null, ${M}.CR.marks = 0, true)`);
+      await g(`(${M}.CROOK.force.talk = null, ${M}.CROOK.force.known = null, ${M}.CR.marks = 0, true)`);
     });
 
     await step("run the arm", async () => {
