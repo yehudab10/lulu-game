@@ -35,11 +35,15 @@ const LN = {
 };
 /** Book a toll-evasion notice by mail on City Hall's ledger (+ the booth remembers the car). */
 export function mailNotice(where) {
+    // (no hard limits — the world answers: each notice costs more than the last, and from the second time on the booth
+    //  phones it in and a cruiser comes looking — golden rule 14 › No hard limits either)
+    const fine = Math.round(TOLL.price * TOLL.mailFine * (1 + 0.5 * CR.notices));
     CR.marks++; CR.notices++;
     const T = ctx.cityhall && ctx.cityhall.tax;
-    if (T && T.addLine) T.addLine("fine", `📬 Toll evasion — ${where} (plaza camera)`, TOLL.price * TOLL.mailFine);
+    if (T && T.addLine) T.addLine("fine", `📬 Toll evasion — ${where} (plaza camera)`, fine);
+    if (CR.notices >= 2) callIn(`📞 The ${where} toll called it in again: that pink car. A cruiser is waiting past the tube.`);
     saveSoon();
-    emit("manhattan:evade", { where, fine: TOLL.price * TOLL.mailFine });
+    emit("manhattan:evade", { where, fine });
 }
 function callIn(msg) { try { if (ctx.law && ctx.law.callIn) ctx.law.callIn("toll evasion", { msg }); } catch (e) { /* the law's own rules */ } }
 
@@ -119,7 +123,8 @@ on("honk", () => {
     CR.talks++;
     try { if (ctx.banter && ctx.banter.say) ctx.banter.say(pick(LN.talk)); } catch (e) { /* none */ }
     setTimeout(() => {
-        if (CR.marks >= 2) { sayAt(pick(LN.talkKnown), head, { who }); return; }
+        // (the booth knows her car: the more marks, the less a story works — never a hard "no")
+        if (roll(Math.min(0.9, 0.3 * CR.marks), CROOK.force.talk == null && CR.marks >= 2 ? true : null)) { sayAt(pick(LN.talkKnown), head, { who }); return; }
         if (roll(0.35, CROOK.force.talk)) { CR.talked++; a.want = 1; a.by = "talk"; a.closeAt = performance.now() + 30000; sayAt(pick(LN.talkYes), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk" }); }
         else { CR.marks++; sayAt(pick(LN.talkNo), head, { who }); emit("manhattan:toll", { id: c.m.id, how: "talk-no" }); }
         saveSoon();
