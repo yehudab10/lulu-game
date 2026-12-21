@@ -15,6 +15,9 @@ if performance improves".
 | 6 | Manhattan: lawns between the towers | DONE — `world.js` › `uPave`. Left: the towers' window grid repeats, the pavements are empty between the lots |
 | 7 | Two thieves pictures with overlapping bubbles · dark cars flat at noon · route's helper never seen | NOT STARTED |
 
+**Batch 2 (after the coordinator's look):** nothing hangs within 4.2 m of the door on the new walls, the bar's wall is a lit plum
+(`WALLS.bar.warm / glow`), urgent care's whites are taken down further (`white0` on the room's def), pictures re-saved in full colour.
+
 **Not surveyed:** Jerusalem, Tel Aviv, the farm, the tunnel, the campus outdoors, sitting down / getting up, handing over,
 arrests, pets, traffic. Jerusalem and Tel Aviv tint the grass the same way Manhattan did (`ground: "#E3D6BC"` / `"#DDD5C3"`):
 photograph them and try `pave` there first.

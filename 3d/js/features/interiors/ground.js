@@ -188,7 +188,7 @@ export function groundRoom(rt) {
     owner = rt; k = 0;
     U.uGrT.value = null;
     U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d);
-    U.uGrK.value.set(0, 0.42 / GROUND.rise, GROUND.white, 0); U.uGrC.value = GROUND.colour;
+    U.uGrK.value.set(0, 0.42 / GROUND.rise, rt.def.white0 != null ? rt.def.white0 : GROUND.white, 0); U.uGrC.value = GROUND.colour;
     rt.groundInfo = null;
     job = bake(rt, meshes, box, w, h, cell);
     return true;
