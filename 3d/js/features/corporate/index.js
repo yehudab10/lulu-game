@@ -295,6 +295,9 @@ async function talk(rt, st, slot) {
     if (p.id === "boss" && isStaff()) return rt.say(p.name, job().rung >= 4 ? "Partner! Sit. Not in MY chair. Next to my chair." : "Ah, the new face. Shaindy speaks highly. Shaindy speaks a lot.", o);
     return rt.say(p.name, lineOf(p, slot), o);
 }
+/** More business at a company's front desk while the receptionist is in (features/secretary/doors.js — she is the boss's
+ *  secretary): fns(co, rt, who, o) → [{ label, run(rt, who, o) → true = stay }] — joins her one menu (golden rule 13). */
+export const DESK_EXTRA = [];
 async function frontDesk(rt) {
     // (a company with a receptionist: she's the desk, and when she's out the bell has a note; a company without one — a
     //  campus lobby's kiosk, ci/kumquat — is its own desk: row.deskWho)
@@ -306,6 +309,7 @@ async function frontDesk(rt) {
         const rows = [];
         if (careersOn() && CSWITCH.corp) rows.push(jobRow(co));
         if (co === "aba") for (const x of ABA.deskRows(now)) rows.push(x);
+        if (recIn) for (const f of DESK_EXTRA) { try { for (const x of f(co, rt, who, o) || []) rows.push(x); } catch (e) { console.error("[corporate] desk row", e); } }
         if (recIn) rows.push({ label: "💬 Something else", run: async () => { await rt.say(who, lineOf(ST.people.recep.def, slotOf(ST.people.recep.def)), o); return true; } });
         const greet = isStaff() ? L.greetStaff(job().title) : co === "aba" ? L.greet : `${row.short}, welcome! Sign in, please. The pen's on a chain. Everything here is on a chain.`;
         const i = CF.force.desk != null ? CF.force.desk : await rt.choose(who, greet, rows.map(r => r.label).concat(["Not now"]), o);
