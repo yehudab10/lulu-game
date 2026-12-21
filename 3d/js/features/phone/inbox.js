@@ -133,6 +133,8 @@ const pinOn = p => { try { return !p.visible || !!p.visible(); } catch (e) { ret
 const pinRow = p => { try { return p.row() || null; } catch (e) { console.error(`[phone] pin ${p.id}.row`, e); return null; } };
 /** The pinned rows showing now (ids) — tests. */
 export const pins = () => PINS.filter(pinOn).map(p => p.id);
+/** Every registered pin (shown or not) — the audit test. */
+export const _allPins = () => PINS;
 
 // ── the app ───────────────────────────────────────────────────────────────
 const V = { thread: null, list: false, house: false, pin: null };
