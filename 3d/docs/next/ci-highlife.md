@@ -67,6 +67,42 @@ Multiplayer: the cabin is her own room (power's `sharedLife: false`); the deals 
 ## Status
 - 2026-12-21: plan written. Landing 1 on main (aboard + the bills + the jet open to anyone: charter, or buy through the broker at 1.3×). Landing 2 (the suite as a standing booking through Zeitlin, the comp at the desk, Mr. Plotkin at the door when it's dropped) landing the same day. Next: landing 3, and the leasing company's man at the stand (the repo is a letter so far).
 
+## Landings 3–5 (2026-12-21, the second session) — ONE EVENING
+**On main:** dinner → table → party → morning → the bill, all connected.
+- `evening.js` — invitations (finance:bonus → a bonus week; finance:party → the floor's dinner, car + cheque on the firm; 40,000 held;
+  power rung 3; at most every 3 played days; lapses after 2), 📞 Zeitlin's 🚗 town car (enters the Grill from driving or on foot —
+  Manhattan on or off), Mr. Faivel (ci/wallst `gate("grill")`: invited → seated; else a 300 slip, 25 % kept), the round table's three
+  pitches (cousin / CEO placement / merger ± envelope — `rules.js › cousinFate · placeFate · mergerFate`), THE CHEQUE
+  (`chequeFate`: pay → rep+1 · reach → p by rep + rung · Zeitlin's account +5 % debt · expense → the auditor ×2 later).
+- `table.js` — 🎩 the private table in the casino room (on `casino:enter`: Mr. Gelbfish + the ✋), hands through `casino/purse.js ›
+  wager / collect` (its ledger), Lenny's 10,000 price at the rope, the quiet word between hands (`tipFate`, heat `tip`).
+- `party.js` — 🥂 `hotel:room` with `suite` on a party night → guests, the bill on `S.tab` (Zeitlin's next statement), Shvitz offered
+  (ctx.buzz.take), the napkin (`napkinFate`; odds unreadable when buzzed); the morning (stay slept, or the next played day).
+- `apron.js` — 📋 Shlep Leasing's man (bill's 3rd week → `send()`; `power/jetstand.js › gate()` asks `ctx.highlife.apron()` first —
+  a one-line additive edit; the tug + N-LULU roll off, then `repossess`).
+- `street.js` — Tick & Tock's window + a town car (wallst `addStand`), street talk (wallst GREET.any), the shine man's rumour.
+- `index.js › fine()` now puts what she can't cover on `S.owing` (debt, acted on by the bills) — `owe()`, `tab()`.
+- ci/wallst's files (mine, additive): `wallst/grill.js` (both rooms), `street.js` (two side doors), `outside.js` (two door keys),
+  `index.js` (import). Pictures `3d/docs/qa/highlife-grill-*`, `highlife-goat-*`. Test `highlifeevening` (+ `highliferules` sims).
+**Street (landing 5, Manhattan ON since ci/tunnel part 2):** the two side doors sit 4.5 m in from each lot's left end; ONE kerb
+stand (`HLKerb`: Tick & Tock's window + the town car in the parking lane beside it — the kerbs are few, the carts take the rest; no
+collider on the car yet). Test `highlifestreet` (doors, stands ≤ 10 meshes, street talk, the shine man's TRUE rumour logged in
+ctx.stocks); pictures `3d/docs/qa/highlife-street-*`.
+
+## HAND-OVER (2026-12-21, the second session — context full) → the next ci/highlife session
+Everything above is on main. Tests to keep green together: `highliferules`, `highlife`, `highlifesuite`, `highlifeevening`,
+`highlifestreet`, + `power`, `powerjet`, `wallst`, `wallststreet`, `manhattangelt`, `casinobj`, `core`.
+**Open, in order:**
+1. **The Manhattan penthouse** (owner's list; `ctx.manhattan.on` is true now): a standing lease like the suite (`suite.js` pattern —
+   a nightly line on `S.tab` / `keeps().extra`, dropped by the bills' crew-walks week, a person at the door when dropped), a box-built
+   room in `wallst/` (glass walls + the skyline, a terrace, a sofa — the `grill.js` kit), a marked door on the fund tower's lot
+   (ci/wallst's seam: "a marked penthouse door / helipad lot, nothing built"); the after-party may happen THERE too (`party.js › due`
+   + its own room hook instead of `hotel:room`). Realestate's registry only if it should count as a home (ask the coordinator).
+2. A collider for the kerb's town car (`OUT.S.cols` is street.js's — wallst `addStand` returns only an Object3D; ask ci/wallst for
+   an optional `{ obj, cols }` return), else her car drives through it.
+3. `finance:founder` (never emitted — careers promotes inside its engine) could open a standing invitation.
+4. Polish: Lulu seated at the round table during the dinner; the cheque's leather folder as a prop on the table.
+
 ## Hand-over (2026-12-21, after landing 2)
 **On main:** landing 1 (aboard + the bills + the jet open to anyone) and landing 2 (the suite as a home).
 - Code: `3d/js/features/highlife/` — `data.js` (every number + line), `rules.js` (pure maths), `index.js` (state, the bills,

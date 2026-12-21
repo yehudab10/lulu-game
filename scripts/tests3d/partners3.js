@@ -84,12 +84,12 @@ async function body(t, guests) {
     const dh = (await coins(Hp)) - h0, dg = (await coins(A)) - g0;
     t.check(`DOUBLE DARE pays the pot split: 15 + 15 (host +${dh}, guest +${dg})`, dh === 15 && dg === 15);
   }
-  // the daily cap: 3 a day on each device
+  // no wall (ci/limits): 3 a day at the full pot, then the pot halves each time — the 4th pays half of a half-pot
   await calm(); await all(p => p.game(`(${PZ}.debug.S.dare = 3, true)`)); await all(p => p.frames(10));
   h0 = await coins(Hp);
   await warn(Hp, "HONKING AT A SHUL"); await warn(A, "HONKING AT A SHUL");
   await all(p => p.frames(60));
-  t.check("…capped at 3 a real day (the 4th pays nothing)", (await coins(Hp)) === h0);
+  t.check(`…past 3 a real day the pot halves (the 4th: ≤ 7 of the usual 15; +${(await coins(Hp)) - h0})`, (await coins(Hp)) - h0 <= 7);
   // a hacked friend shouting "dare!" while I did nothing: nothing for me
   h0 = await coins(Hp);
   await A.game(`(ctx.party.broadcast("pzd", "LOITERING", 0, 0), ctx.party.broadcast("pzs", "x", ${HU}), ctx.party.broadcast("pzg", "k", ${HU}), true)`);

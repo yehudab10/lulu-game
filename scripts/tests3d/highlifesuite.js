@@ -48,6 +48,20 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(20); await t.shot("plotkin-upright");
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6);
     t.check("…once: he's told her", await g(`${SU}.state.told === true`));
+    // ── 🥂 landing 3: a dinner tonight → the after-party in her suite (the party's people, the bill on Zeitlin's statement) ──
+    await g(`(${HD}.coins(50000), ${HD}.S.eve = { night: ${HD}.S.played }, ${HD}.S.tab = [], ctx.hotel.debug.SAVE.stay = null, true)`);
+    const ci = await g(`ctx.hotel.debug.stays.checkIn({ suite: true }).ok`);
+    await g(`(() => { const r = __interiors.room; return r.data.goRoom(r); })()`);
+    if (ci && await t.until(`__interiors.room.data.inRoom`, "up to her suite", 20000)) {
+      t.check("the after-party fills her suite (the guest in sunglasses, Mr. Bupkis, the floor)", await t.until(`!!(__interiors.room.byId.hlShades && __interiors.room.byId.hlBupkisP && __interiors.room.byId.hlParty0)`, "the party", 8000));
+      t.check("…its bill is on Zeitlin's next statement", await g(`${HD}.S.tab.some(x => /party/.test(x[0]))`));
+      await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(${46 - 0.4}, 0, -3.0); r.lulu.obj.rotation.y = 0; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0; return true; })()`);
+      await t.L(`import("./js/core/dialog.js").then(m => { for (let k = 0; k < 6 && m.isOpen() && !m.isChoiceOpen(); k++) { m.dialogFastForward(); m.closeDialog(); } return true; })`);
+      await t.frames(40);
+      await t.shot("party-sideways");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(24); await t.shot("party-upright");
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6);
+    } else t.check("checked into the suite for the party", false);
     // let it go by hand
     await g(`(${HD}.coins(50000), ${SU}.keep(), ${HD}.days(1), ${SU}.letGo(), ${HD}.days(2), true)`);
     t.check("let go by hand: no more nights, no comp waiting", await g(`${SU}.pending() === 1 && !${SU}.kept()`) && (await standing()) === 0);

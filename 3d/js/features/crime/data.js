@@ -19,6 +19,12 @@ export const PAY = {
     ticket: 10, sweetFail: 12, donation: 5, hush: 8, hushPerDay: 8, ia: 10, iaPerDay: 20, cut: 4, cutPerDay: 8,
 };
 
+/** 🐢 Shrinking returns (ci/limits, golden rule 14 › No hard limits): a kind pays in full up to its `cap` a real day, then
+ *  each coin past it × e^(−over / (cap × TAIL)) — the crowd stops cheering, the drivers go round. A day of one kind tends to
+ *  cap × (1 + TAIL) and never reaches it (golden rule 5 by economics). */
+export const TAIL = 1 / 3;
+export const dayCurve = (x, cap) => (x <= cap || cap <= 0 ? Math.min(x, Math.max(0, cap)) : cap + cap * TAIL * (1 - Math.exp(-(x - cap) / (cap * TAIL))));
+
 export const TUNE = {
     // the law, on foot: a cop who SEES a petty thing gives a ⚠️ look first; again within susLife s = the foot chase
     susLife: 30,

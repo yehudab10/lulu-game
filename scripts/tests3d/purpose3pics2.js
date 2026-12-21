@@ -101,7 +101,7 @@ module.exports = {
     await g(`(() => { const E = __lulu3d.ctx; return true; })()`);
     await t.L(`import("./js/features/earn/common.js").then(m => { m.dayLedger("purposeTour").n = 2; return true; })`);
     await t.frames(500);
-    t.check("two done today: the group isn't there, nothing more to earn", await g(`!${TJ}.can() && ${TJ}.T.st === "off"`), await g(`${TJ}.T.st`));
+    t.check("two done today: no wall (ci/limits) — lost groups still turn up, the tip halves", await g(`${TJ}.can()`), await g(`${TJ}.T.st`));
     const c2 = await coins();
     await t.L(`import("./js/core/ctx.js").then(m => (m.emit("abroad:courier", { id: "x" }), true))`);
     t.check("the courier box pays its small fee", (await coins()) - c2 >= 40 && (await coins()) - c2 <= 140);

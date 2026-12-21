@@ -146,14 +146,15 @@ module.exports = {
       };
       const put = (x, z) => g(`(() => { const R = ${D}.BR.run; R.x = ${x}; R.z = ${z}; return true; })()`);
       const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
-      // three tries a day: the fourth is zip-tied
+      // three tries a day with Bruno at his usual — the fourth: no lock (ci/limits), Bruno's wide awake
       await highway(); if (!await toLot("lakewood")) return;
       await onlyHeld("blue");
       await g(`(ctx.cars.leaveAt("blue", { kind: "impound", town: "lakewood", why: "tow" }), ${D}.SAVE.tries = { day: (d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate())(new Date()), n: 3 }, true)`);
       await t.frames(30);
       const P = await g(`(() => { const p = ctx.impound.panel(), sp = ctx.civic.spot("impound"); return { x: p.x, z: p.z, nx: sp.nx, nz: sp.nz }; })()`);
-      await standAt(P.x + P.nx * 1.5, P.z + P.nz * 1.5); await t.frames(10); await t.tap(0); await t.frames(20);
-      t.check("three tries a real day: the fourth — the panel's zip-tied (she says so, nothing starts)", !(await g(`!!${D}.BR.run`)));
+      await standAt(P.x + P.nx * 1.5, P.z + P.nz * 1.5); await t.frames(10);
+      const lab4 = await g(`(() => { const o = ctx.foot.debug.interactables(); return (o && o.label) || ""; })()`);
+      t.check("the fourth try today: no lock on the panel — Bruno's wide awake instead (no wall: ci/limits)", !/🔒/.test(lab4) && await g(`${D}.SAVE.tries.n === 3`), lab4);
       // 🔑 the keys
       if (!await inLot("blue", "keys")) return;
       await g(`(${D}.BR.gU = -3.5, ${D}.BR.ph = 0, ${D}.BR.phT = 0, true)`);     // (Bruno at the far end)

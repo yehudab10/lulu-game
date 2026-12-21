@@ -1,7 +1,7 @@
 // 📋 ci/shops2 stage 3 — orders from the world (features/playershops/orders.js): a shopkeeper fulfils them herself —
 // accept → ✋ LOAD at her shop door (the car nearby) → ✋ DELIVER at the door → paid (units × cost × mult × reputation +
 // a fee); a standing order, a special order (late = less), catering (the kiddush to the kiddush room's SIDE door, outside;
-// the yeshiva's lunch), the Friday stall (neighbours collect their pre-orders), the day's profit cap, none on Shabbos,
+// the yeshiva's lunch), the Friday stall (neighbours collect their pre-orders), the day's profit curve (no wall: ci/limits), none on Shabbos,
 // upgrades + the looks at her keys (two presses), and nothing ever below zero.
 module.exports = {
   name: "shops2orders",
@@ -133,7 +133,11 @@ module.exports = {
       await g(`(() => { const sh = ${P}.debug.S.shops[${JSON.stringify(fid)}]; sh.stock.push({ g: "kugel", n: 6, ing: false }); return true; })()`);
       await g(`${OR}.accept(${JSON.stringify(o.id)})`); await g(`${OR}.load()`);
       const p = await g(`${OR}.deliver()`), cost = o.n * 12;
-      t.check(`the day's profit cap (${OD.dayProfit}): this one pays its cost + the 3 left (${p} = ${cost} + 3)`, p === cost + 3);
+      t.check(`past the day's full-margin profit (${OD.dayProfit}): no wall — its cost + the 3 left + a thin tail (${p} = ${cost} + ${p - cost}, < 3 + ${OD.tail})`, p > cost + 3 && p - cost < 3 + OD.tail);
+      t.check(`…and the day's profit tends to ${OD.dayProfit} + ${OD.tail}, never past it`, (await g(`${OR}.debug.st().profit`)) < OD.dayProfit + OD.tail);
+      // hammer it (golden rule 5 by economics): 40 more orders' worth of margin the same day adds almost nothing
+      const r = await g(`(() => { const L = ${OR}.debug.st(), F = x => (x <= ${OD.dayProfit} ? x : ${OD.dayProfit} + ${OD.tail} * (1 - Math.exp(-(x - ${OD.dayProfit}) / ${OD.tail}))); let w = L.pw | 0, got = 0; for (let i = 0; i < 40; i++) { got += Math.round(F(w + 60)) - Math.round(F(w)); w += 60; } return got; })()`);
+      t.check(`…40 more 60-coin margins the same day would add ${r} (< ${OD.tail})`, r < OD.tail);
     });
 
     await step("shabbos", async () => {

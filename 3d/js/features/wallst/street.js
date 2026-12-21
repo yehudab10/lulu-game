@@ -201,6 +201,14 @@ export function buildStreet(root) {
         const [fx, fz] = FACE[P.facing] || [0, -1];
         if (P.door) { const out = id === "exchange" ? 2.4 : 1.4; doors.push({ id, room: LOT_ROOM[id], x: P.door.x + fx * out, z: P.door.z + fz * out, fx, fz, name: NAMES[LOT_ROOM[id]] }); }
         if (id === "brokerage") { const F = frame(P), a = F.at(F.hw - 1 - 3.0, 1.4); doors.push({ id: "boiler", room: "boiler", x: a.x, z: a.z, fx, fz, name: "Shtick & Sons (2nd floor)" }); }
+        // (roadmap 77 B) the Gevaldik Grill on the bank tower's ground floor (a red door + an awning), the Stubborn Goat bar
+        // beside the Fairness Commission (a green door) — side doors near each lot's left end, the rooms in grill.js
+        if (id === "bank" || id === "regulator") {
+            const F = frame(P), a0 = -F.hw + 4.5, room = id === "bank" ? "grill" : "goat", c = id === "bank" ? "#7f1d1d" : "#1b5e20";
+            fbox(G, F, a0, a0 + 1.3, 0, 2.7, -0.15, 0.08, c); fbox(G, F, a0 - 0.5, a0 + 1.8, 2.8, 2.95, 0, 1.3, id === "bank" ? "#5d1f1a" : "#2e3b2f");
+            fbox(G, F, a0 + 0.2, a0 + 1.1, 2.95, 3.35, 0.05, 0.12, "#c9a227");
+            const a = F.at(a0 + 0.65, 1.4); doors.push({ id: room, room, x: a.x, z: a.z, fx, fz, name: room === "grill" ? "The Gevaldik Grill" : "The Stubborn Goat (bar)" });
+        }
     }
     let goatAt = null;
     if (byId.plaza && (!byId.plaza.owner || byId.plaza.owner === "wallst") && byId.plaza.claim("wallst")) goatAt = goat(G, T, byId.plaza, cols);

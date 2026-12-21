@@ -124,6 +124,75 @@ module.exports = {
     const seq = [false, false, false].map(c => (b = R.behindAfter(b.behind, c)));
     t.check("one week behind = a letter; two = the crew walks; three = the jet goes", !seq[0].walk && seq[1].walk && !seq[1].repo && seq[2].repo);
     t.check("paying covers it all at once", R.behindAfter(2, true).behind === 0);
+    // ══ 🌃 ONE EVENING (landing 3) — every new money path ══
+    const E = D.EVE, T = D.TABLE, PA = D.PARTY, N = 60000;
+    const mean = f => { let x = 0; for (let i = 0; i < N; i++) x += f(i); return x / N; };
+    // 🧊 cousin Shloimy: a coin flip with a tail — a little ahead at most, loses most of the time
+    const cz = mean(() => R.cousinFate(2000, rnd()) - 2000) / 2000, czLoss = mean(() => (R.cousinFate(2000, rnd()) < 2000 ? 1 : 0));
+    t.check(`COUSIN SHLOIMY honest: ${(cz * 100).toFixed(1)} % over 5 played days (a little ahead at most: < 8 %), loses ${(czLoss * 100).toFixed(0)} % of the time`, cz < 0.08 && czLoss > 0.5);
+    const pl = mean(() => R.placeFate(25000, rnd(), rnd()) - 25000) / 25000, plLoss = mean(() => (R.placeFate(25000, rnd(), rnd()) < 25000 ? 1 : 0));
+    t.check(`THE CEO's placement: ${(pl * 100).toFixed(2)} % over a played week (about flat: |x| < 1.5 %), down ${(plLoss * 100).toFixed(0)} % of weeks`, Math.abs(pl) < 0.015 && plLoss > 0.2);
+    // 🥒 the merger: honest a little ahead; the envelope BEHIND honest even cold; hot it's a disaster
+    const M = E.merger, mg = (env, h) => mean(() => { const f = R.mergerFate(M.n, rnd(), rnd(), env, h); return f.back - f.fine - M.n - (env ? M.envelope : 0); });
+    const mH = mg(false, 0), mC = mg(true, 0), mHot = mg(true, 3);
+    t.check(`THE MERGER honest: +${Math.round(mH)} on ${M.n} (a little ahead: < 8 %); with the envelope cold: ${Math.round(mC)} (behind honest); hot (3): ${Math.round(mHot)}`, mH > 0 && mH < M.n * 0.08 && mC < mH && mHot < mC && mHot < 0);
+    t.check("…the envelope's risk is real even cold and grows", R.mergerP(0) >= 0.2 && R.mergerP(2) > R.mergerP(0));
+    // 🧾 the cheque: picking it up is a sink; reaching costs more on average than it saves for a nobody; the account costs MORE;
+    //    expensing it pays a little cold (corruption may pay) and loses hot — over a long run of dinners greedy is behind
+    const C = E.cheque;
+    t.check(`THE CHEQUE picked up: ${C.n} (a sink — never coins back)`, R.chequeFate(0, 0.5).now === C.n);
+    const reach0 = mean(() => R.chequeFate(1, rnd(), { rep: 0, rung: 0 }).now);
+    t.check(`reaching for it slowly (nobody, no rep): ${Math.round(reach0)} on average — about the cheque (a gamble with people's patience)`, reach0 > C.n * 0.85 && reach0 < C.n * 1.05);
+    const acct = R.chequeFate(2, 0.5);
+    t.check(`Zeitlin's account: ${acct.owe} on the statement (more than paying, never free)`, acct.owe > C.n && acct.now === 0);
+    const dinners = greedy => { let cost = 0, h = 0, at = 0; for (let d = 0; d < 120; d += 3) { const hn = R.cool(h, d - at, C.expense.fade); const f = greedy ? R.chequeFate(3, rnd(), { heat: hn }) : R.chequeFate(0, rnd()); cost += f.now + f.owe + (f.later ? f.later.n : 0); if (greedy) { h = hn + 1; at = d; } } return cost; };
+    let dh = 0, dg = 0; for (let r = 0; r < 400; r++) { dh += dinners(false); dg += dinners(true); }
+    dh /= 400; dg /= 400;
+    t.check(`a dinner every 3 played days for 4 months: HONEST pays ${Math.round(dh)}, EXPENSES EVERY ONE pays ${Math.round(dg)} on average (+ the charges) — greedy behind`, dg > dh);
+    t.check("expensing is never riskless (the auditor reads even the first)", R.expenseP(0) >= 0.15);
+    // 🎩 the private table: a REAL edge through the casino's ledger
+    t.check(`THE PRIVATE TABLE returns ${(R.tableRTP() * 100).toFixed(2)} % (< 100 %: the house's edge)`, R.tableRTP() < 1 && R.tableRTP() > 0.9);
+    const tb = mean(() => R.hand(1000, rnd(), rnd()).win) / 1000;
+    t.check(`…played 60,000 hands: ${(tb * 100).toFixed(2)} % back`, tb < 1 && Math.abs(tb - R.tableRTP()) < 0.01);
+    // 🤫 the quiet word between hands: a little better cold, a loss with use (heat), never riskless
+    const tp = h => mean(() => { const f = R.tipFate(5000, rnd(), rnd(), h); return f.back - f.fine - 5000; }) / 5000;
+    const t0 = tp(0), t3 = tp(3);
+    t.check(`GELBFISH's word cold: ${(t0 * 100).toFixed(1)} % (some, < 8 %), hot (3): ${(t3 * 100).toFixed(1)} % (a loss)`, t0 > 0 && t0 < 0.08 && t3 < 0);
+    // 🥂 the party + the napkin: always a cost; the napkin loses on average (sober she can read it; buzzed she can't)
+    const pb = mean(() => R.partyFate(rnd(), rnd()).bill);
+    t.check(`THE PARTY's bill: ${Math.round(pb)} on average (a sink: ${PA.bill} + the damage, never less than ${PA.bill})`, pb > PA.bill && R.partyFate(0.99, 0).bill === PA.bill);
+    const nk = mean(() => R.napkinFate(rnd()).back - PA.napkin.cost);
+    t.check(`THE NAPKIN DEAL: ${Math.round(nk)} on average (a loss), good ${Math.round(PA.napkin.good * 100)} in 100`, nk < 0);
+    // THE EVENING, all in, a year of them (one a played week): honest (picks up the cheque, cousin 2,000, merger straight,
+    // a few hands, no napkin) vs greedy (every crooked road every time: envelope, expense, the tip, the napkin)
+    const evening = greedy => {
+      let net = 0; const h = { word: 0, exp: 0, tip: 0 }, at = { word: 0, exp: 0, tip: 0 }, hn = (k, d) => R.cool(h[k], d - at[k], 7), use = (k, d) => { h[k] = hn(k, d) + 1; at[k] = d; };
+      for (let d = 0; d < 365; d += 7) {
+        net += R.cousinFate(2000, rnd()) - 2000;
+        const mf = R.mergerFate(M.n, rnd(), rnd(), greedy, greedy ? hn("word", d) : 0); if (greedy) use("word", d);
+        net += mf.back - mf.fine - M.n - (greedy ? M.envelope : 0);
+        const cf = R.chequeFate(greedy ? 3 : 0, rnd(), { heat: hn("exp", d) }); if (greedy) use("exp", d);
+        net -= cf.now + cf.owe + (cf.later ? cf.later.n : 0);
+        for (let k = 0; k < 4; k++) net += R.hand(1000, rnd(), rnd()).win - 1000;
+        if (greedy) { const tf = R.tipFate(5000, rnd(), rnd(), hn("tip", d)); use("tip", d); net += tf.back - tf.fine - 5000; }
+        net -= R.partyFate(rnd(), rnd()).bill;
+        if (greedy) net += R.napkinFate(rnd()).back - PA.napkin.cost;
+      }
+      return net;
+    };
+    // the BEST honest dinner: a Gantzer Macher (rung 5), alternating pay / reach (her reputation working for her), the biggest
+    // cousin stake, the CEO's big placement, the merger straight — still a cost: no farm in a steakhouse
+    let best = 0, rep = 0;
+    for (let i = 0; i < N; i++) {
+      best += R.cousinFate(10000, rnd()) - 10000 + R.placeFate(25000, rnd(), rnd()) - 25000;
+      const mf = R.mergerFate(M.n, rnd(), rnd(), false, 0); best += mf.back - M.n;
+      const cf = R.chequeFate(i % 2 ? 1 : 0, rnd(), { rep, rung: 5 }); best -= cf.now + cf.owe; rep = Math.max(-2, Math.min(4, rep + (cf.rep || 0)));
+    }
+    best /= N;
+    t.check(`THE BEST HONEST DINNER (a Gantzer Macher, every big stake, her reputation reaching for her): ${Math.round(best)} a dinner — still a cost`, best < 0);
+    let eh = 0, eg = 0; for (let r = 0; r < 400; r++) { eh += evening(false); eg += evening(true); }
+    eh /= 400; eg /= 400;
+    t.check(`A YEAR OF EVENINGS (one a played week): honest ${Math.round(eh)}, greedy ${Math.round(eg)} — both a COST (the high life is what money is FOR), greedy behind`, eh < 0 && eg < eh);
     t.report && t.report(`honest fund ${(h25.mean * 100).toFixed(2)} %/wk · greedy year deals ${Math.round(G.deals)} · honest year deals ${Math.round(H.deals)}`);
   },
 };

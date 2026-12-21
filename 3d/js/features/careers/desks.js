@@ -9,8 +9,8 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, K, EXAMS, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide } from "./engine.js";
-import { DAY, L, RANKS, SWITCH, EXAM_RESIT } from "./data.js";
+import { S, K, EXAMS, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR, ENDINGS, adultNow, sides, sideOf, sideDue, sideLine, sideWait, rankName, pickSide, hurryReview } from "./engine.js";
+import { DAY, L, RANKS, SWITCH, EXAM_RESIT, REVIEW } from "./data.js";
 import * as KR from "./kollege/rules.js";
 import { SAVE as UWS } from "../underworld/common.js";
 
@@ -154,8 +154,10 @@ async function business(rt, r, o) {
         if (sideDue(r.id, rec)) return chooseSide(rt, r, o, who);
         const side = sideOf(r.id, rec);
         const rk = rankName(r.id, rec) + (side === "def" ? ", for the defence" : ""), nx = RANKS[rec.rank];
-        const status = `${rk}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const wait = R.reviewWait(rec, now());
+        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
         const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];
+        if (wait) opts.splice(2, 0, L.reviewRow(REVIEW.fee));      // (the crooked way to an early review — ci/limits)
         if (side) opts.splice(1, 0, sides(r.id).L.switchRow);
         let i = await rt.choose(who, status, opts, o);
         if (side) { if (i === 1) return switchSide(rt, r, o, who); if (i > 1) i--; }
@@ -165,6 +167,11 @@ async function business(rt, r, o) {
             if (!startShift(r.id)) return true;
             if (r.indoor && INDOOR[r.id]) await INDOOR[r.id](rt, r, o);
             return false;
+        }
+        if (wait && i === 2) {
+            const res = hurryReview(r.id, n => rt.pay(n));
+            await rt.say(who, res === "ok" ? L.reviewOk : res === "caught" ? `${L.reviewCaught} −${REVIEW.fine} 💰` : res === "poor" ? L.poor(REVIEW.fee) : "Not now.", o);
+            return res !== "ok";
         }
         if (i === 1) {
             const j = await rt.choose(who, r.L.quitAsk || "Quit? Come back within 30 days and you start one rank lower.", [r.L.quitYes || "🎒 Yes, I quit", "Not now"], o);

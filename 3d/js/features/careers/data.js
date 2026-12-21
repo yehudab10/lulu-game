@@ -34,6 +34,11 @@ export const RANKS = [
     { sp: 150, days: 14, event: true, conn: true },
 ];
 
+/** 📅 THE REVIEW BOARD (ci/limits; the coordinator for the owner 2026-12-21): a rank's real-day wait (RANKS.days) is the
+ *  review board's calendar, SAID at the desk; the crooked way is an envelope to hurry it — `fee` (a sink), found out at the
+ *  bent risk (risk + grow × earlier envelopes still counted, ≤ cap; one drops off every `decay` real days) = no promotion,
+ *  the `fine` on top (never below 0) and `strikes` in that role. A gamble, never coins: nothing here pays. */
+export const REVIEW = { fee: 60, coins: 0, risk: 0.25, grow: 0.15, cap: 0.75, decay: 5, fine: 80, strikes: 2 };
 /** Strikes (plan §4.5): fade after `fade` days; `fired` of them = fired; reapply after `wait` days at rank 1. */
 export const STRIKES = { fade: 14, fired: 3, wait: 7, seen: 1, convicted: 2, envelope: 3, ia: 3, heavy: 3 };
 /** Arrested while holding a public role = no shifts this many real days. */
@@ -100,6 +105,10 @@ export const L = {
     busy: "Finish what you're doing first.",
     already: "You're already on a shift.",
     examDone: "You already tried today. Come back tomorrow.",
+    review: n => `You're on the list. The review board meets in ${n} day${n === 1 ? "" : "s"}.`,
+    reviewRow: f => `✉️ Hurry the review · ${f} 💰`,
+    reviewOk: "Funny thing — the board met early. Congratulations.",
+    reviewCaught: "The review board got a tip about an envelope. No promotion. And a fine.",
     resit: n => `Again? Today? The proctor can stay late. He wants ${n} 💰 for his time.`,
     poor: n => `That's ${n} 💰. You don't have it yet.`,
     endOk: "Shift's over.",
