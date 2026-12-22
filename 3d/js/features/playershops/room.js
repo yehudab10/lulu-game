@@ -290,7 +290,8 @@ async function keysMenu(rt) {
     const c = ROOM.cur, sh = API.S.shops[c.id];
     if (!sh) return;
     const lease = sh.how === "lease";
-    const line = lease ? `Leased from Mr. Gelbfish. ${LEASE.perDay} a day you play.${sh.due ? " Today's is due." : ""} The permit: ${API.permitted(c.id) ? "stamped ✅" : "not yet — City Hall's Permits window"}.`
+    const law = lease ? API.leaseDay(String(c.id).split(":")[1]) : null;
+    const line = lease ? `Leased from Mr. Gelbfish. ${law.n} a day you play${law.was != null ? ` (${law.was} before the ${law.do === "freeze" ? "freeze" : "change"})` : ""}.${sh.due ? " Today's is due." : ""} The permit: ${API.permitted(c.id) ? "stamped ✅" : "not yet — City Hall's Permits window"}.`
         : `Yours. The whole building. The permit: ${API.permitted(c.id) ? "stamped ✅" : "not yet — City Hall's Permits window"}.`;
     const back = lease ? sh.deposit || 0 : Math.round((sh.price || 0) * (1 - SELL_FEE));
     const live = !!(API.SVR && API.SVR.SV.on);

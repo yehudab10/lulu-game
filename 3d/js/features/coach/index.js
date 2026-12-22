@@ -319,19 +319,21 @@ function installSpot() {
     CO.spotRm = ctx.foot.addSpot({
         r: 4.6, short: "BOARD",
         pos() { spotCur = null; const F = footF(); if (!F || F.phase !== "walk") return null; try { spotCur = boardSpot(); } catch (e) { console.error("[coach] spot", e); } return spotCur ? { x: spotCur.x, z: spotCur.z } : null; },
-        label() { if (!spotCur) return null; const to = TOWN_NAME[TO[CO.town]]; return CS.punch >= FARE.punch - 1 ? L.boardFree(to) : L.boardHot(to, FARE.price); },
+        label() { if (!spotCur) return null; const to = TOWN_NAME[TO[CO.town]]; return CS.punch >= FARE.punch - 1 ? L.boardFree(to) : L.boardHot(to, fareNow(CO.town).n || "FREE"); },
         act() { const c = spotCur || boardSpot(); if (c) board(c.n); },
     });
 }
 installSpot(); on("boot", installSpot);
 
+/** Today's fare from `town` (features/bigidea: a law about fares) → { n, say }. */
+const fareNow = town => (ctx.bigidea && ctx.bigidea.till ? ctx.bigidea.till(FARE.price, "fare", town) : { n: FARE.price, say: "" });
 /** Can she get on? → "" | why ("broke", "chased", "service", "dina", "none"). */
 function refuse() {
     if (!live()) return "dina";
     if (service() !== "ok") return "service";
     if ((ctx.law && ctx.law.chasing) || (footF() && footF().chase)) return "chased";
     const free = CS.punch >= FARE.punch - 1;
-    if (!free && wallet.coins < FARE.price) return "broke";
+    if (!free && wallet.coins < fareNow(CO.town).n) return "broke";
     return "";
 }
 const seatIdx = () => { const uid = ctx.party && ctx.party.active && ctx.party.uid; if (!uid) return 0; let h = 0; for (const ch of String(uid)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % SEATS.length; };
@@ -446,11 +448,12 @@ function holdForTown(R, dt) {
 }
 function pay(R) {
     if (R.paid) return true;
-    let price = FARE.price;
+    const now = fareNow(R.I.from || CO.town), law = now.say; let price = now.n;
     if (CS.punch >= FARE.punch - 1) { R.free = true; price = 0; }
-    else if (ctx.connect && ctx.connect.waive) { const w = ctx.connect.waive("coach", price); if (w > 0) { price = 0; R.waived = true; } }
+    else if (price > 0 && ctx.connect && ctx.connect.waive) { const w = ctx.connect.waive("coach", price); if (w > 0) { price = 0; R.waived = true; } }
     if (price > 0) { const r = buyExtra("coach", "fare", price); if (!r.ok) { say(R.drv && R.drv.obj, L.broke, 3.2); return false; } CS.spent += price; }
-    CS.punch = R.free ? 0 : CS.punch + 1;
+    if (law && !R.free) say(R.drv && R.drv.obj, law, 3.6);
+    CS.punch = R.free ? 0 : CS.punch + (now.n ? 1 : 0);      // (free for everybody: no stamp)
     CS.rides++;
     R.paid = true;
     saveSoon();

@@ -155,7 +155,7 @@ export const FIGHTS = {
 /** What could go wrong, by the way it's done (and by what it is). `p` = the chance each beat while it's being decided;
  *  `hit` = what it takes off; `say` = the warning before, `then` = the news when it happens; `tie` = who takes it from there. */
 export const RISKS = {
-    forged: { p: 0.2, hit: 18, when: { how: ["town", "order"], mayor: false }, say: "You aren't the mayor. The mayor may notice.", then: "City Hall compared the signature. The real mayor doesn't dot it with a heart.", tie: "forgery" },
+    forged: { p: 0.26, hit: 26, when: { how: ["town", "order"], mayor: false }, say: "You aren't the mayor. The mayor may notice.", then: "City Hall compared the signature. The real mayor doesn't dot it with a heart.", tie: "forgery" },
     family: { p: 0.12, hit: 4, when: { how: ["family"] }, say: "The Don will remember he helped you.", then: "One of the cousins came by. \"The Don says you're welcome.\" He said it twice.", tie: "owes" },
     nerve: { p: 0.16, hit: 10, when: { how: ["nerve"] }, say: "Nobody said yes. Somebody will ask who did.", then: "A man with a clipboard wants to know who said you could. You pointed at a tree.", tie: "asked" },
     backers: { p: 0.1, hit: 6, when: { how: ["backers"] }, say: "The people with the money will have suggestions.", then: "One of the backers has a suggestion. It's his nephew.", tie: "nephew" },
@@ -174,6 +174,8 @@ export const REPLIES = {
     pay: [["This? This is a gift. I love gifts. What were we talking about?", "I never saw you, I never saw this, and I never saw it was exactly enough.", "Now THAT'S a point I hadn't considered."],
         ["You think I can be BOUGHT? …For THAT?", "I'm keeping it. I'm also still angry. Those are two separate things.", "I'm giving this to a good cause. It's my lawyer."]],
     change: [["Now why didn't you say that the FIRST time?", "That I can live with. I'll complain a little. For the exercise.", "Halfway! I came three quarters. But halfway."], []],
+    court: [["The judge listened to you. TO you. I was wearing my good suit.", "I'm not suing any more. I'm keeping the folder. It has tabs.", "My lawyer shook your hand. He never shakes MY hand."],
+        ["The judge nodded at me. I'm going to have it framed.", "I'll sue you some more. I've already paid for the parking.", "See you next time. Bring a sandwich, it runs long."]],
     lean: [["…I just remembered I have to be somewhere. Forever.", "No problem! There's no problem. Who said problem?", "I've decided I was never here."],
         ["Oh, you're THREATENING me? Sit. I'll get the others.", "I raised six boys. You're not even in the top six.", "Say it again, slower. My cousin's writing it down."]],
 };

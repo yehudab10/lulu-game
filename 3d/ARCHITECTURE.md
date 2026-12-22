@@ -6926,6 +6926,30 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   photo / argue / look / pass — nothing plays the gestures yet), `topic(run)` → a picket line (its id travels between friends).
 - **One row for everybody** (`ideas.js › ONE ROW`): who she was that day, the beats it has lived, her answers, other players' yes / no by beat.
   `replay(row)` works out the run; whether an answer WORKED is rolled there, never sent. `engine.js › rowOf(run)`; `ctx.bigidea.going()[i].row`.
+- **The town feels it** (step 2). `feel.js` (pure): a LAW about a price beats the market (`LAW`: free 0 · cut × 0.75 · frozen × 0.9 · raised
+  × 1.15, only on Tuesdays = only on a Tuesday), else the town's number moves it 1 % a point inside `BAND`; `WHY` = the reason said out loud, `TAG`
+  = the chip. `world.js` hands it out: `ctx.bigidea.till(n, "food" | "slice" | "bagels" | "rent" | "fare", town?)` → `{ n, was, tag, say }`,
+  `price(key, town)`, `lever(town, key)` (inside `ctx.policy.of`: meters, roads, patrol), `record(town)` (election.js: both ballots). Readers, one line
+  each: `shops/kit.js › offer + react`, `purpose/groceries.js`, `realestate/rent.js` (the whole day's figure moves, so one more house always adds; a raise
+  empties a flat now and then), `playershops › leaseDay`, `coach › fareNow`. A new price: a row in `KEYS` + `till()` where it's shown AND paid.
+- **People act it out** (step 2). `signs.js` puts a board at the kerb for each idea in the town she's in (`feel.js › signOf`: a question while it's fought over,
+  then the law; frozen ones have icicles); `SG.sites` = where. `scenes.js` (pure) turns an idea + its loudness + who's fighting it into people: `FIGHT[k]` =
+  what each way of fighting looks like, `DAY[what]` = a parade, a cook-off…; `street.js` stages it with homes' own crowd (`crowd.js ›
+  crowdGather` / `crowdNotice`), `props.js` = what they brought (one mesh). ✋ on them = the same answers as on her phone, said to their face. ≤ 2 scenes near
+  her, ≤ 15 people each, nobody on Shabbos / Yom Tov. A new way to fight needs a row in `FIGHTS` AND `scenes.js › FIGHT`.
+- **What it costs her** (`court.js`): a lawsuit = a case in 2B (`ideas.js › defences`: the one that answers what they're afraid of works); a forged order found
+  out = the paper + a judge, and a warrant if she never comes; the Don's cousins = Moishe asks (`ways.js`); a big one = Gelt Street (up a hair, down more).
+- **Her shop is a shop** (`fronts.js`): an idea that funds / opens a shop takes a dead front on its street; `ROOMS[what]` = who's behind the counter.
+- **Ways in** (`ways.js`): the pad on the mayor's desk, an empty front's ✋, a row on Mr. Gelbfish's menu, `ASKS` = people who walk up with a wish (a row in
+  react's situations), a plea against somebody else's idea.
+- **Other people's ideas**: a run with `by` (an interest) + `name`; `engine.js › othersBegin` starts one every 45 minutes of play, one a town, `ideas.js › ideaOf`
+  finds the sentence he'd love most; she backs or fights it (`sides_` / `side`, `answerTheirs`), it runs out by itself, it never costs or pays her by
+  itself. `going()` / `needsHer()` are hers only, `theirs(town)` the others'.
+- **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first
+  beat; each beat is asked for there and brings back what the others said. Theirs are read every 3 minutes in the town she's in, `replay`ed, and kept in
+  `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's
+  hers to answer. A yes or a no, once (`vote`), 🚩 `report`. Her tenants' rent ignores them (`price("rent", town, true)`). The relay runs
+  the same `ideas.js`: change the rules there → the relay is redeployed, or the two disagree and her law goes on in her own town.
 - **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
   *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
   push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.
