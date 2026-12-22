@@ -6896,6 +6896,23 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   further shop × 0.94; a tax fills the town's purse (`S.purse`), never hers; upkeep is a sink. The town's money can never reach her wallet here.
 - **Cost:** `tick` returns on its first line while she has nothing going; no meshes, no per-frame DOM.
 
+## Ruckus (`features/ruckus/`, roadmap 90, `ci/ruckus`)
+
+Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. The plan + the lines that hold: `3d/docs/next/ci-ruckus.md`.
+
+- **Who = a body** (`body.js`): `PedBody` (homes' crowd — `crowd.js › stuntPed(p, S)`: while `p.stunt` is set the street's own life waits and the same
+  instanced figure is drawn from S: place, pitch / roll about its middle, squash from its feet, `pose`) or `RigBody` (a rigged Person; the pose goes through
+  `GESTURES.ruckus`). `people.js › offers()` is an ALLOW-list and `never(p)` is asked again by `engine.js › hitPed / join`: never call past it.
+- **The timeline** (`moves.js`, pure): `SWINGS` (k 0…1 wind-up, 1…2 blow) and `Tumble` (squash → fly / stagger → bounce → down → up → dizzy → done; a wall or a car → splat → pop).
+- **What next** (`engine.js`): `answer()` → `ANSWERS[nature]` or `fight()` (square → 0.62 s of wind-up she can see → blow; two swing at once at most) → `goHome()` → `free()`.
+- **Her side** (`hands.js`): the press, her strike + being hit as `ctx.foot.script`s; `ctx.ruckus.owns` keeps houseitems off the button, `.takes` makes garage's pepper wait for a tap.
+- **Add a weapon:** a row in `data.js › WEAPONS` under the bag item's id (weight, reach, noise, `how` / `quick` = a SWINGS name, `snd` = a sound.js name, `pal`, words, charge, spin). Nothing else.
+- **Add a person's answer:** a row in `NATURES` (weights `w` / `m`, lines; `fight` + `hits` + `with` = they hit back) and, if they DO something new, a function of the same name in `ANSWERS` (`(a, dt) → still going?`, it writes `a.b.S`).
+- **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
+- **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW from one fixed camera: +1–3 draws, the frame's time the same (4 alternated pairs, `scripts/looktest/ruckusperf.js`); with the camera's step aside (`… ruckusperf.js free`) the picture shows more street: ~+45 draws, ~+20 % frame time in software WebGL while it lasts (≤ 4 s).
+- **Party parity / golden rule 11:** off in a party (step 5). A stranger near her SEES it: her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
+- **Children outside the crowd** (rides, queues, booths, parades): `people.js › otherKid` — any figure from a child's model within `TUNE.kids`; asked only when she's about to start something. Tests `ruckustowns`, `ruckustouch` (`up`).
+
 ## What gets built (`features/works/`, roadmap 88 B, `ci/works`)
 
 Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch `tune.js › SWITCH` (ON; `?works=0`: the plot is coneypark's empty lot again, her save is untouched).
