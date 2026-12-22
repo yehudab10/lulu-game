@@ -143,7 +143,8 @@ let lampAt = null, lampList = null;
 on("boot", () => { if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => {
     const sp = farmSwitch() ? nearSpot(200) : null;
     if (!sp || !(F.built || buildFarm()).lamps) { lampAt = lampList = null; return null; }
-    if (lampAt !== sp) { lampAt = sp; lampList = (F.built || buildFarm()).lamps.map(([x, y, z]) => { const p = local(sp, x, z, {}); return { x: p.x, y, z: p.z, r: 7, k: 0.36 }; }); }
+    const at = sp.key + "@" + sp.x.toFixed(1);          // (a name, never the copy itself: it may be long gone by the next night)
+    if (lampAt !== at) { lampAt = at; lampList = (F.built || buildFarm()).lamps.map(([x, y, z]) => { const p = local(sp, x, z, {}); return { x: p.x, y, z: p.z, r: 7, k: 0.36 }; }); }
     return lampList;
 }); });
 
