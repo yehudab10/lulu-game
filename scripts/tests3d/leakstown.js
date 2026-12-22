@@ -1,0 +1,28 @@
+// 🧹 TOWN ↔ HIGHWAY, OVER AND OVER, and a long drive round Midwood: nothing piles up (ci/leak — see leaks.js). On main before
+// it, every town she entered left its near cars, the parking course, a clip, a stroller + ~14 materials behind for good.
+const probe = require("../lib/leakprobe.js"), { LEAK, wheel, cruise, drive, enterTown, streets, leaveTown } = require("../lib/leaktrips.js");
+const LOOPS = +(process.env.LEAKS_LOOPS || 4), MIN = +(process.env.LEAKS_TOWN_MIN || 2);
+module.exports = Object.assign({ name: "leakstown", async run(t) {
+  const P = await probe(t);
+  await wheel(t);
+  if (!await cruise(t)) return;
+  let first = null, last = null;
+  for (let i = 1; i <= LOOPS; i++) {
+    if (!await enterTown(t, i % 2 ? "midwood" : "lakewood")) return;
+    await streets(t, i, 1);
+    await leaveTown(t);
+    await t.game(`(window.__pd = 34, true)`);
+    await drive(t, 10);
+    last = await P.snap(); if (i === 2) first = last;          // (each town seen once: from here on nothing is new)
+    console.log(`   trip ${i}: ` + P.line(last));
+  }
+  probe.judge(t, last, `after ${LOOPS} towns`);
+  probe.flat(t, first, last, `trips 2 → ${LOOPS}`, { geo: 15, tex: 15 });
+  if (!await enterTown(t, "midwood")) return;
+  await streets(t, 0, 3);
+  const a = await P.snap(); console.log("   Midwood, 36 s: " + P.line(a));
+  await streets(t, 3, Math.round(MIN * 5));
+  const b = await P.snap(); console.log(`   Midwood, + ${MIN} min: ` + P.line(b));
+  probe.judge(t, b, "Midwood");
+  probe.flat(t, a, b, "round Midwood");
+} }, LEAK);

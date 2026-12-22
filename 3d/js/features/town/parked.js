@@ -11,7 +11,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { hideTagged } from "./kit.js";
 import { NEAR_OF } from "./build.js";
-import { nearCarObject, shellOf } from "./carshape.js";
+import { nearCarObject, dropCarObject, shellOf } from "./carshape.js";
 import { PL, toLocal, toWorld, wH } from "./plan.js";
 import * as SFX from "./sfx.js";
 
@@ -115,7 +115,7 @@ function lift(pc) {
 /** Back into the merge (only an untouched one that foot isn't using). */
 function settle(pc) {
     if (!pc.live || pc.live.moved || pc.fp) return;
-    if (pc.live.obj.parent) pc.live.obj.parent.remove(pc.live.obj);
+    dropCarObject(pc.live.obj);
     hideTagged(pc.tag, false);
     pc.live = null;
     PK.live.delete(pc);
@@ -159,7 +159,7 @@ function footPc(pc) {
                 if (repairsOn() && pc.rkey) { const L = { lx: pc.hx, lz: pc.hz, lh: pc.hrot }; ctx.repairs.damage("parkgone", "pg:" + pc.rkey, Object.assign({ town: (ctx.town && ctx.town.id) || "", park: Object.assign({}, L) }, L), { model: pc.shape ? shellOf(pc.shape) : shellKey(pc.key), paint: pc.paint }); }
                 pc.gone = true; pc.fp = null; pc.rm = null;
                 for (const c of pc.cols) c.off = true;
-                if (pc.live && pc.live.obj.parent) pc.live.obj.parent.remove(pc.live.obj);
+                if (pc.live) dropCarObject(pc.live.obj);
                 pc.live = null; PK.live.delete(pc);
                 PK.taken++;
                 emit("town:borrow", { key: pc.key });

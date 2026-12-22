@@ -14,6 +14,7 @@ import { LANES_OURS, LANES_ONCOMING } from "../../world.js";
 import { defineEvent, R, count } from "./state.js";
 import { K, need, pt, place, rnd, rint, pick, clamp, funnels, sfx, burst, models, cloneWithColors, carTouches, solid, stat } from "./common.js";
 import { addPed } from "./passengers.js";
+import { freeMaterial } from "../../core/kept.js";
 
 // ── the cone pool (one InstancedMesh per material for every cone on the road) ──
 const MAX_CONES = 160;
@@ -284,7 +285,7 @@ export async function startWorkZone(s0, s1, rand = Math.random) {
             }
             return w > 2 ? { impact: w * 0.9, why: "Lulu vs. the road crew's barricade", source: "construction" } : null;
         },
-        dispose() { for (const sg of W.segs) if (sg.funnel) funnels.delete(sg.funnel); if (group.parent) group.parent.remove(group); },
+        dispose() { for (const m of W.amber || []) freeMaterial(m); for (const sg of W.segs) if (sg.funnel) funnels.delete(sg.funnel); if (group.parent) group.parent.remove(group); },
     });
     return W;
 }
@@ -303,7 +304,7 @@ function buildSeg(W, sg, group) {
     if (right) ab.scale.x = -1;          // arrow points to the open lane
     group.add(ab);
     const amber = [];
-    ab.traverse(o => { if (o.isMesh && o.material.name === "NeonAmber") { o.material = o.material.clone(); amber.push(o.material); } });
+    ab.traverse(o => { if (o.isMesh && o.material.name === "NeonAmber") { o.material = o.material.clone(); amber.push(o.material); (W.amber || (W.amber = [])).push(o.material); } });
     const p0 = pt(sg.a + 4, right ? 7.6 : 1.4);
     W.props.push({ s: sg.a + 4, x: p0.x, z: p0.z, r: 1.1, solid: true, blink: t => { for (const m of amber) m.emissiveIntensity = Math.sin(t * 7) > 0 ? 3 : 0.1; } });
     // barricades + workers inside the closed lane

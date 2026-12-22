@@ -56,3 +56,39 @@ module.exports = async function leakProbe(t, { stacks = true } = {}) {
     line: s => ["geo", "tex", "mat"].map(k => `${k} ${s[k].all}${k === "mat" ? "" : ` ${(s[k].kb / 1024).toFixed(1)} MB`} (scene ${s[k].scene}, held ${s[k].held}, lost ${s[k].lost}${Object.keys(s[k].kept).length ? ", kept " + JSON.stringify(s[k].kept) : ""})`).join(" · "),
   };
 };
+
+// ── what a cache may keep (3d/js/core/kept.js): geometries / textures by its name, and MB for the model library ──
+// A ceiling here is the cache's own limit in the code, never "what it happened to be": a cache without one is a leak.
+const CEILING = {
+  people: 48,       // lulu/npc.js IDLE_MAX 16 baked figures × 3 levels of detail
+  far: 80,          // lod.js FAR_IDLE 24 far copies nobody shows + one a car waiting in traffic's pools
+  shadow: 128,      // lod.js 64 layouts × ≤ 2 sides
+  kits: 6,          // dealers/models.js one of each part
+  nearcars: 6,      // town/nearcars.js two a town, as many towns as ever stood at once (≤ 3)
+  billboards: 3, neon: 4,      // roadevents/roadside.js, journey/env.js
+  shared: 40,       // a feature's one kit for good (its materials, its picture)
+};
+const MODELS_MB = 54;           // (every .glb of the game: 3d/assets)
+/** Checks on one snapshot. `held`: how many geometries / textures may be out of the scene without a cache's name on them
+ *  (one-off kits a feature made for itself: one each, however long she plays — the growth check is what proves that). */
+module.exports.judge = (t, s, label, held = { geo: 60, tex: 60 }) => {
+  for (const [k, word] of [["geo", "geometries"], ["tex", "textures"]]) {
+    const S = s[k], rows = w => S.rows.filter(r => r[1] === w).slice(0, 8).map(r => `${r[0]}× ${r[2]} ← ${r[3].split(" < ").slice(0, 2).join(" < ")}`).join(" ;; ");
+    t.check(`${label}: no ${word} lost (nobody has them, never disposed)`, S.lost === 0, S.lost ? `${S.lost}: ${rows("lost")}` : "0");
+    t.check(`${label}: ≤ ${held[k]} ${word} out of the scene without a cache's name`, S.held <= held[k], S.held > held[k] ? `${S.held}: ${rows("held")}` : String(S.held));
+    const over = Object.entries(S.kept).filter(([n, c]) => n === "models" ? S.keptKb[n] / 1024 > MODELS_MB : !(c <= CEILING[n]));
+    t.check(`${label}: every cache of ${word} within its ceiling`, !over.length, JSON.stringify(over.length ? over : S.kept));
+  }
+};
+/** From one snapshot to a much later one: nothing that isn't a named cache piles up. */
+module.exports.flat = (t, a, b, label, more = { geo: 15, tex: 8 }) => {
+  const seen = k => new Map(a[k].rows.map(r => [r.slice(1, 4).join("|"), r[0]]));
+  for (const [k, word] of [["geo", "geometries"], ["tex", "textures"]]) {
+    const A = a[k].held + a[k].lost, B = b[k].held + b[k].lost, S = seen(k);
+    const grew = b[k].rows.map(r => [r[0] - (S.get(r.slice(1, 4).join("|")) || 0), r]).filter(e => e[0] > 0).sort((p, q) => q[0] - p[0]);
+    t.check(`${label}: no more than ${more[k]} more ${word} left behind (${A} → ${B})`, B - A <= more[k], grew.slice(0, 8).map(([n, r]) => `+${n} ${r[2]} ← ${r[3].split(" < ").slice(0, 2).join(" < ")}`).join(" ;; "));
+    // (one more of the SAME thing each time she comes back is a leak however small)
+    const worst = grew.filter(([n]) => n > 4);
+    t.check(`${label}: …and no single thing piles up`, !worst.length, worst.map(([n, r]) => `+${n} ${r[2]} ← ${r[3].split(" < ")[0]}`).join(" ;; "));
+  }
+};

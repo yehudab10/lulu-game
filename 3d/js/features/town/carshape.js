@@ -517,6 +517,16 @@ export function nearCarObject(shape, paint, hero = false) {
     root.userData.pkShape = shape;
     return root;
 }
+/** A lifted car that's gone for good: its own bit of geometry goes, the vertex buffers it shares with every other near car stay. */
+export function dropCarObject(root) {
+    root.removeFromParent();
+    root.traverse(o => {
+        if (!o.isInstancedMesh || !/^town:pkcar:/.test(o.name)) return;
+        const own = o.geometry;
+        for (const k of Object.keys(own.attributes)) if (k !== "ishape") own.deleteAttribute(k);      // (dispose() would free every buffer it lists)
+        own.dispose(); o.dispose();
+    });
+}
 /** A street's near mesh: cap instances, each with its paint + shape (the geometry wrapper shares the vertex buffers). */
 export function nearCarsMesh(cap, hero = false, { solid = false } = {}) {
     const g = nearGeometry(hero), own = new THREE.BufferGeometry();

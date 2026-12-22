@@ -38,7 +38,6 @@ const cache = new Map();
 const FAR_IDLE = 24;
 function letGo(e) {
     if (--e.users > 0) return;
-    keep(e.geo, "far");
     cache.delete(e.key); cache.set(e.key, e);          // (the newest of the waiting ones)
     let idle = 0; for (const x of cache.values()) if (x.users <= 0) idle++;
     if (idle > FAR_IDLE) for (const [k, x] of cache) if (x.users <= 0) { x.geo.dispose(); cache.delete(k); if (--idle <= FAR_IDLE) break; }
@@ -91,9 +90,9 @@ class FarLod {
             for (const g of list) g.dispose();
             if (!geo) return false;
             geo.computeBoundingSphere();
-            cache.set(key, entry = { key, geo, users: 0 });
+            cache.set(key, entry = { key, geo: keep(geo, "far"), users: 0 });
         }
-        entry.users++; keep(entry.geo, null);
+        entry.users++;
         this.entry = entry;
         const far = this.far = new THREE.Mesh(entry.geo, MAT);
         far.name = "lodFar";
@@ -228,7 +227,7 @@ class ShadowProxy {
         const key = sig.join("|");
         let entry = SH.cache.get(key);
         if (!entry) {
-            entry = { users: 0, built: [...(baseSides || bySide)].map(([side, list]) => ({ side, geo: shGeometry(list) })).filter(b => b.geo) };
+            entry = { users: 0, built: [...(baseSides || bySide)].map(([side, list]) => ({ side, geo: keep(shGeometry(list), "shadow") })).filter(b => b.geo) };
             SH.cache.set(key, entry);
             // (bounded: a handful of models × layouts; unused ones are freed — GPU memory too — past 64)
             if (SH.cache.size > 64) for (const [k, en] of SH.cache) {
