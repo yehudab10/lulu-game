@@ -9,7 +9,7 @@ const URL = `ws://127.0.0.1:${PORT}`;
 
 module.exports = {
   name: "friendsform",
-  fast: false,
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: `&enable=world,party,openworld,foot,town,phone,friends&mpurl=${encodeURIComponent(URL)}`,
   save2d: { totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },

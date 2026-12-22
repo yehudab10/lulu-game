@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 module.exports = {
   name: "sharedrooms",
-  fast: false,          // (relay pages: a real performance.now — the world clock is built on it)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: Q(URL),
   save2d: { totalCoins: 200, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },

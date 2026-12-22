@@ -133,6 +133,10 @@ module.exports = {
       const dp = tg && await doorAt(tg.door);
       if (dp) { await place(dp.x + dp.nx * 6, dp.z + dp.nz * 6, -dp.nx, -dp.nz); await t.frames(40); }
       await shots("door", 30);            // (walking up: the resident out front, waving her over)
+      // (before the pictures: with --shots — CI — the first door is pitched for the picture, and on its own dice it could say
+      //  no: a three-door round then had two signatures)
+      const n0 = await g(`${D}.S().civic.sigs.length`);
+      await g(`(${D}.K.force.pick = "well", ${EL}.EL.force.signs = true, true)`);
       if (SHOTS && dp) {                   // (at the door: the pitch, the resident's face in the box)
         await place(dp.x + dp.nx * 1.2, dp.z + dp.nz * 1.2, -dp.nx, -dp.nz);
         await t.until(`__lulu3d.ctx.dialogOpen`, "the resident asks", 8000);
@@ -140,7 +144,6 @@ module.exports = {
         await pickOpt(/One signature/); await drain(10);
       }
       await g(`(${D}.K.quiet = true, ${D}.K.force.pick = "well", ${EL}.EL.force.signs = true, true)`);
-      const n0 = await g(`${D}.S().civic.sigs.length`);
       for (let i = 0; i < 6 && await g(`!!${D}.S().shift && !${D}.S().shift.back`); i++) {
         const t2 = await g(`(() => { const t = ${D}.target(); return t && t.door ? t.door : null; })()`);
         const d2 = t2 && await doorAt(t2);

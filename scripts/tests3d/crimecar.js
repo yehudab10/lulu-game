@@ -164,8 +164,14 @@ async function body(t, guests) {
   await A.frames(40);
   const cartAt = await A.game(`(o => ({ x: o.position.x, z: o.position.z }))(ctx.crime.debug.CART.obj)`);
   const seenCart = await Hp.until(`ctx.crime.debug.show.puppets().some(p => p.code === 1)`, "host: sees her cart", 15000);
-  const pup = seenCart ? (await g(`ctx.crime.debug.show.puppets().find(p => p.code === 1)`)) : null;
-  t.check("…and I see her riding it (her cart drawn on my screen, where she is)", !!pup && dist(pup, cartAt) < 3, JSON.stringify({ pup, cartAt }));
+  // (both screens read at the SAME moment: she rolls on while the test waits, and a place read before the wait was 3.0 m old)
+  let pup = null, cartNow = cartAt, off = 99;
+  for (let k = 0; k < 10 && seenCart && off >= 3; k++) {
+    const [p, c] = await Promise.all([g(`ctx.crime.debug.show.puppets().find(p => p.code === 1) || null`), A.game(`(o => ({ x: o.position.x, z: o.position.z }))(ctx.crime.debug.CART.obj)`)]);
+    if (p && dist(p, c) < off) { pup = p; cartNow = c; off = dist(p, c); }
+    if (off >= 3) await A.frames(5);
+  }
+  t.check(`…and I see her riding it (her cart drawn on my screen, where she is: ${off.toFixed(1)} m)`, !!pup && off < 3, JSON.stringify({ pup, cartAt: cartNow }));
   for (const P of [Hp, A]) { try { await P.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", `crimecar-cart-${P.label}.png`) }); } catch (e) { /* */ } }
   await A.until(`!ctx.crime.debug.CART.ride`, "guest: the ride ends", 40000);
   await A.frames(10);

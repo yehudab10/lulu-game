@@ -62,18 +62,23 @@ function worldTowns() {
     return !!(WS && WS.on());
 }
 /** 🚏 offline / solo (no world clock, no party): ONLY the city bus rides its loop — features/useit's stops (its shelters,
- *  timetable, the wait, the ride) work everywhere — on the device's own clock; the town's own AI city bus stays home. */
+ *  timetable, the wait, the ride) work everywhere — on game time (soloClock); the town's own AI city bus stays home. */
 function soloBus() {
     if (roam() || (ctx.party && ctx.party.active) || !zone() || !ctx.town || !ctx.town.active || worldTowns() || !ctx.enabled("useit")) return false;
     const t = ctx.town.def && ctx.town.def.traffic;
     return !!(t && t.town_citybus);
 }
-/** 🚗 offline / solo with no bus loop: only the corridors (features/town/flow.js) ride, on the device's clock (ci/fixes7). */
+/** 🚗 offline / solo with no bus loop: only the corridors (features/town/flow.js) ride, on game time (ci/fixes7). */
 function soloFlow() { return !roam() && !(ctx.party && ctx.party.active) && !!zone() && !!(ctx.town && ctx.town.active) && !worldTowns(); }
 /** 🌍 ci/sharedtowns: the town's extra drivers (its def.traffic, bar the cop) ride the world's loops too. */
 function worldExtras() { const t = ctx.town && ctx.town.def && ctx.town.def.traffic; if (!t) return null; const o = {}; for (const [k, n] of Object.entries(t)) if (k !== "cop") o[k] = n; return o; }
 const me = () => (roam() ? ctx.party.uid : "me");
 const SOLO = { ms: 0, g: null, n: 0 };
+// (offline nobody else's screen has to agree, so the bus + the through traffic ride GAME time, like the town's own drivers:
+//  on the device's clock a slow phone — the game's step is capped at 1/20 s — had them half again as fast as the drivers
+//  who look out for them, and a pause or a hitch jumped them down the street)
+const SOLO_T0 = Date.now();
+const soloClock = () => SOLO_T0 + SOLO.ms;
 const now = () => (roam() ? ctx.party.clock() : SOLO.ms);
 const isHost = () => !roam() || ctx.party.isHost;
 const members = () => (roam() ? ctx.party.members() : ["me"]);
@@ -961,9 +966,9 @@ hook("update", (dt, P, controlsOn) => {
     if (!roam()) SOLO.ms += dt * 1000;
     if (roam() && zone() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, ctx.party.seed >>> 0);
     else if (worldTowns() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => ctx.worldClock.now(), worldExtras());
-    else if (soloBus() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => Date.now(), worldExtras(), "town_citybus");
+    else if (soloBus() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, soloClock, worldExtras(), "town_citybus");
     // (offline in a town without the bus: no loops, but the busy streets' through traffic — towntraffic.js › the corridors)
-    else if (soloFlow() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => Date.now(), null, "-");
+    else if (soloFlow() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, soloClock, null, "-");
     else if (TT.town && !roam()) clearTownTraffic();       // (went offline / left town: the world's loops go)
     if (pendingGo && ctx.state === "playing") { const f = pendingGo; pendingGo = null; try { f(); } catch (e) { console.error("[openworld] go", e); } }
     else if (pendingWarp && ctx.state === "playing" && performance.now() - pendingWarp.at > 700) {

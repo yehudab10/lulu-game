@@ -39,7 +39,7 @@ class Rider {
 
 module.exports = {
   name: "mpworld",
-  fast: false,     // (it measures draws / pictures per frame: the old clock — scripts/smoke3d.js › THE FAST TEST CLOCK)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: Q(URL),
   save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
@@ -250,7 +250,7 @@ async function body(t, pages, riders) {
   const cap = await g(`Object.assign(ctx.mp.ghostStats(), { riders: Object.keys(${S}.peers).length, inRange: Object.values(${S}.peers).filter(p => Math.abs(p.rel) / (56000 / 4800) < 320).length, calls: L3.renderer.info.render.calls })`);
   t.check(`cap: ${cap.riders} riders in range, only the nearest ${cap.cap} drawn`, cap.inRange > cap.cap && cap.shown === cap.cap && cap.built <= cap.cap + 2, JSON.stringify(cap));
   console.log(`    (draw calls: 1 ghost ${calls1} → ${cap.shown} ghosts ${cap.calls}, ${cap.riders} riders in the room)`);
-  t.check("cap: B (nearest, 25 m) is among the drawn", await g(`Object.values(${S}.peers).some(p => p.raw === "Latke Legend" && p.onScreen)`));
+  t.check("cap: B (nearest, 25 m) is among the drawn", await g(`Object.values(${S}.peers).some(p => p.raw === "Latke Legend" && p.onScreen)`), JSON.stringify(await g(`Object.values(${S}.peers).map(p => [p.raw, Math.round(p.rel / (56000 / 4800)), p.onScreen ? 1 : 0, p.dropping ? "dropping" : "", +(p.vis || 0).toFixed(1)]).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1])).slice(0, 9)`)));
   await t.shot("cap");
   for (const r of riders) r.close();
   riders.length = 0;

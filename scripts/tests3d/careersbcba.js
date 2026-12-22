@@ -140,7 +140,10 @@ module.exports = {
       await closeAll();
       t.check(`a failed sitting: −250 once (${c0} → ${await coins()}), not a BCBA yet`, await coins() === c0 - 250 && !await g(`ctx.careers.has("bcba")`));
       await useHot("super"); await pickOpt(/Sit the big exam/);
-      t.check(`…and not again the same day (${(await dlgText()).slice(0, 50)})`, !(await opts(8)).some(x => /Take the test|Sit it again/.test(x)));
+      // (no wall since ci/limits #13 — "a price, not a lock": a same-day resit pays the proctor again, ≥ the exam's fee;
+      //  Mrs. Adler SAYS it — "Again? Today?" — and nothing is taken until she picks it: careersworld9 checks the bar's)
+      const again = await dlgText(), ro = await opts(8), fee = Math.max(0, ...ro.map(x => +((/Sit it again today[^0-9]*([0-9,]+)/.exec(x) || [])[1] || "0").replace(/,/g, "")));
+      t.check(`…a resit the same day: she says so, and the proctor wants his fee again (${fee} ≥ 250), not free (${again.slice(0, 50)})`, /Again\?/.test(again) && fee >= 250 && !ro.some(x => /Take the test/.test(x)), JSON.stringify(ro));
       await closeAll();
       T0 += DAY; await g(`(${D}.K.clock = ${T0}, true)`);
       await useHot("super"); await pickOpt(/Sit the big exam/);

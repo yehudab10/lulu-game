@@ -4,7 +4,7 @@
 const Q = "&enable=town,world,foot,homes,interiors,places,law,phone,clothes,earn,hustle,careers,atmos,life,storefronts,pins,seasons,moves,farm,pets";
 module.exports = {
   name: "careerspics",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: Q,
