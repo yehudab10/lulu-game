@@ -70,7 +70,8 @@ on("party:bc", ({ p, k, a }) => {
 let near = null;
 export const palSpot = {
     r: 2.4, short: "🥊",
-    pos() { near = null; if (!able() || ctx.dialogOpen) return null; const me = ctx.foot.pos; if (PL.M) return { x: me.x, z: me.z }; near = PL.inc ? friend(PL.inc.uid) : PL.out ? null : nearest(2.4); if (near && !PL.inc && (PL.cool.get("me:" + near.uid) || 0) > now()) near = null; return near && near.d < 6 ? (PL.inc ? { x: me.x, z: me.z } : { x: near.x, z: near.z }) : null; },
+    pos() { near = null; if (!able() || ctx.dialogOpen) return null; const me = ctx.foot.pos; if (PL.M) return { x: me.x, z: me.z }; near = PL.inc ? friend(PL.inc.uid) : PL.out ? null : nearest(1.6);          // (nose to nose; a step back it's partners' KEEP WATCH, as ever)
+         if (near && !PL.inc && (PL.cool.get("me:" + near.uid) || 0) > now()) near = null; return near && near.d < 6 ? (PL.inc ? { x: me.x, z: me.z } : { x: me.x + (near.x - me.x) * 0.3, z: me.z + (near.z - me.z) * 0.3 }) : null; },
     label: () => (PL.M ? PALS.enough : PL.inc ? PALS.yes : PALS.up).replace("{n}", (() => { try { return P().displayName(PL.inc ? PL.inc.uid : near.uid); } catch (e) { return "them"; } })()),
     act() { if (PL.M) stop("me"); else if (PL.inc) yes(); else if (near) { PL.cool.set("me:" + near.uid, now() + PALS.wait); ask(near.uid); } },
 };
