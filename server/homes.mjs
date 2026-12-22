@@ -16,14 +16,17 @@
 //   • a player not seen for `idleDays` (14): THE ABANDONED KUGEL ORDINANCE seizes all of their homes — each becomes a
 //     "Municipal Kugel Storage Facility" for `holdDays` (7) and then goes back on the market;
 //   • while it's seized, the owner may APPEAL in court (once per house): `appealWin` (0.5) → the house is theirs again.
-//   • `cap` (10) homes per player; claims are rate-limited per player and per IP.
+//   • `cap` homes per player: 0 = no limit (the owner, 2026-12-22: "remove the 10-house limit" — price, supply, the
+//     rent slope and the 14 days hold it now). It is also the switch back: any number > 0 is a limit again, for claims only
+//     (nobody loses a house). Claims are rate-limited per player and per IP.
 // Storage adapter (worker: SQLite; local relay: a Map): { get(h), put(row), del(h), byOwner(pid), byTown(town),
 // seizeIdle(cutoff, now), dropSeized(cutoff), count() }.
 
 export const CONFIG = {
   ordinance: "the Abandoned Kugel Ordinance",
   amended: "2026-11-20",          // the date the Council last "amended the Ordinance" (clients show it)
-  cap: 10,                        // homes per player
+  cap: 0,                         // homes per player; 0 = no limit
+  seenGapMs: 3600 * 1000,         // hello / claim re-write a house's "last seen" at most this often (a landlord of 60 says hello every 10 min)
   idleDays: 14,                   // not seen this long → seized
   holdDays: 7,                    // seized this long → back on the market
   appealWin: 0.5,                 // the court's odds of giving a seized house back
@@ -103,7 +106,7 @@ export function createHomes(db, opts = {}) {
       if (!me) return { status: 403, body: { error: "who are you" } };
       // hello: I'm here (the idle clock restarts on every house that isn't seized) + my houses + my label
       if (path === "/homes/hello") {
-        for (const r of me.rows) if (!r.seized) { r.seen = now; db.put(r); }
+        for (const r of me.rows) if (!r.seized && now - r.seen >= cfg.seenGapMs) { r.seen = now; db.put(r); }
         const label = me.rows[0] ? me.rows[0].label : labelOf(me.pid, body.name);
         return { status: 200, body: { label, mine: db.byOwner(me.pid).map(pub), cfg: config(), now } };
       }
@@ -113,11 +116,11 @@ export function createHomes(db, opts = {}) {
       const row = db.get(house);
       if (path === "/homes/claim") {
         if (row) return { status: 200, body: { ok: row.owner === me.pid && !row.seized, why: row.owner === me.pid ? (row.seized ? "seized" : "mine") : row.seized ? "seized" : "taken", l: row.label } };
-        if (me.rows.length >= cfg.cap) return { status: 200, body: { ok: false, why: "cap", cap: cfg.cap } };
+        if (cfg.cap > 0 && me.rows.length >= cfg.cap) return { status: 200, body: { ok: false, why: "cap", cap: cfg.cap } };
         if (db.count() >= cfg.maxRows) return { status: 200, body: { ok: false, why: "full" } };
         const label = me.rows[0] ? me.rows[0].label : labelOf(me.pid, body.name);
         db.put({ house, town: house.split(":")[0], owner: me.pid, sech: me.sech, label, since: now, seen: now, seized: 0, appealed: 0 });
-        for (const r of me.rows) if (!r.seized) { r.seen = now; db.put(r); }
+        for (const r of me.rows) if (!r.seized && now - r.seen >= cfg.seenGapMs) { r.seen = now; db.put(r); }
         return { status: 200, body: { ok: true, l: label, s: now } };
       }
       if (path === "/homes/release") {

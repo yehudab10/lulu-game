@@ -54,8 +54,6 @@ export const MARKET = {
 };
 /** Selling back through the realtor (stage 3): today's value − this share ("my commission, the lawyer, the lawyer's lawyer"). */
 export const SALE = { fee: 0.10 };
-/** The most buildings one player may own (the owner's number). */
-export const CAP = 10;
 
 // ── the mortgage (stage 2; the bank's mortgage desk) ─────────────────────
 // 🏠 MOVING OUT OF IMA'S (roadmap 23 d): a first home within her first few PLAYED days of ordinary play. A day of play
@@ -202,7 +200,7 @@ export const OFFICE = {
         "My favourite client! How's the house? Still standing? Wonderful. That's what we promised.",
         "A homeowner! Look at you. All grown up. With a MAILBOX.",
     ],
-    capped: "TEN houses?! Lulu. Sweetheart. Even I don't own ten houses. That's the limit — the town clerk would have a heart attack.",
+    capped: "The town clerk is out of ink, sweetheart. No new deeds for you today. Not my rule! I'd sell you the whole block.",      // (only if the relay's switch is thrown: server/homes.mjs › cap)
     broke: "Not quite enough coins for this one, sweetheart. Keep driving, keep saving — or the bank's got a mortgage desk!",
     party: "You're in the middle of a game with your friends, sweetheart. Finish it, then come see me — houses don't run away.",
 };

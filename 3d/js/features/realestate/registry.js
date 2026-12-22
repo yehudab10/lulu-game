@@ -13,7 +13,6 @@
 //
 // The local registry is HER save (store("realestate").owned): ids are position-based house keys (market.js houseId).
 import { store, saveSoon } from "../../core/save.js";
-import { CAP } from "./data.js";
 
 const S = store("realestate", { owned: {}, sold: [], spent: 0, earned: 0, bought: 0, bills: {}, mortgage: {}, rent: {}, days: {}, met: {}, decor: {}, log: [] });
 // (a hand-edited / old save: keep it sane)
@@ -31,7 +30,6 @@ export const registry = {
         if (S.owned[id]) return { ok: false, why: "mine" };
         const other = this.ownerOf(id);
         if (other && !other.me) return { ok: false, why: "taken", by: other.name };
-        if (this.count() >= CAP) return { ok: false, why: "cap" };
         S.owned[id] = Object.assign({ since: Date.now() }, info);
         saveSoon();
         fire({ id, from: null, to: "me", why: info.via || "bought" });

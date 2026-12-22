@@ -235,3 +235,12 @@ all day 300–750 → 460–1,100 for 10 of them, ~2,100 for 200 · safes 1,250 
 on 10 houses (each house still costs ~10,000) · crime's small kinds ×4–5 (crumbs: 16 → 70) · heist foils 675 → 1,783 for
 200. What still holds rule 5: every unit needs her TIME (the floor pays ≤ 250 a played hour at the fastest pace), houses
 and shops need CAPITAL, crime + safes + graft carry growing RISK, and the honest day's first coins are unchanged.
+
+## 2026-12-22 — the 10-house limit is gone (the owner: "Should I remove the 10-house limit? … Yes")
+- Client: `realestate/data.js › CAP` deleted; the realtor, both bank desks, the registry and the restore from the relay ask nothing about a count.
+- Relay: `server/homes.mjs › cap: 0` = no limit (> 0 = the switch back: new claims only, nobody loses a house). An older app keeps its own 10.
+- What holds it now: the price of each house, the few listings a day, `RENT.step` / `floor` (the 11th adds ~11 a played day on 11,000 of price; 60 houses =
+  933 a played day on 645,000 coins, under one decent honest hour), the taxes and bills, and the 14-day Ordinance.
+- `hello` writes a house's "last seen" once an hour (`seenGapMs`), so a landlord of 60 doesn't write 60 rows every ten minutes.
+- In a party a message still carries 10 homes: the ten nearest to her (`party.js › nearest`); the relay's list knows them all.
+- Tests: `server/test-homes.mjs`, `realestate` ("as many as she can pay for"), `moneybench` (the curve to 60).
