@@ -21,6 +21,7 @@ import { resetRun, startRun, endRun, damage, addCoins, KO } from "./core/driving
 import { applyTvMode, detectPlatform } from "./core/platform.js";
 import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
+import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
@@ -45,6 +46,7 @@ const rawRender = renderer.render;
 ctx.rawRender = (s, c) => rawRender.call(renderer, s, c);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 installShadowProxies(renderer);      // (MEDIUM / HIGH: a car casts its shadow in one draw — lod.js › shadow proxies)
+installOneDraw(renderer);            // (her car's many parts in one draw — core/onedraw.js)
 safeCompileAsync(renderer);          // (compileAsync that survives a material disposed while it polls — models.js)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;

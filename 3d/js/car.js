@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "./models.js";
 import { shadowProxy, shadowBatch } from "./lod.js";
+import { oneDraw } from "./core/onedraw.js";
 
 // Same skins (and handling stats) as the 2D game's shop, so the car you
 // picked there is the car you drive here.
@@ -42,6 +43,7 @@ export class PlayerCar {
     constructor(scene, skinKey) {
         this.scene = scene;
         this.obj = new THREE.Group();
+        oneDraw(this.obj);      // (44 plain-painted parts, one draw: core/onedraw.js)
         this.tilt = new THREE.Group();
         this.obj.add(this.tilt);
         scene.add(this.obj);
