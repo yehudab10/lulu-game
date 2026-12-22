@@ -17,7 +17,7 @@ import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
 import { ROOMS, STOCK } from "./data.js";
 import { wallet } from "../../core/save.js";
 import * as kit from "./kit.js";
-import { shelf } from "./goods.js";
+import { shelf, serve } from "./goods.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "./card.js";
 import * as LF from "./lift.js";
 import { dressShopRoom } from "./rooms-set.js";
@@ -51,8 +51,9 @@ function openMenu(rt, R, kind, focus) {
             const healed = gd.def.heal && G.hearts != null;
             H.toast(`${gd.icon} ${gd.name}${r.free ? " — FREE (punch card)" : ""}${gd.def.heal ? (healed ? " · ❤️" : "") : ""}`, "gold", { prio: 3, key: "shopsSnack" });
             rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD54F", "#FF7043", "#FFFFFF"], 12, 1.6, 0.05);
-            if (r.free) react("free"); else if (gd.def.heal) { say(pick(R.served)); if (srv && srv.p.act) srv.p.act("give"); } else react("buy");
-            setTimeout(() => { if (!rt.disposed) rt.bubble(pick(R.yum), rt.lulu.obj, 2.4); if (!rt.disposed && rt.lulu.act) rt.lulu.act("eat"); }, 900);
+            if (r.free) react("free"); else if (gd.def.heal) say(pick(R.served)); else react("buy");
+            const given = srv && serve(srv.p, rt.lulu, gd.id, { then: gd.def.heal ? "eat" : "pocket", low: 1.16, step: 0.12 });
+            setTimeout(() => { if (!rt.disposed) rt.bubble(pick(R.yum), rt.lulu.obj, 2.4); if (!rt.disposed && !given && rt.lulu.act) rt.lulu.act("eat"); }, 900);
             if (gd.def.heal) { emit("stat", { id: "shopsSnacks", n: 1 }); emit("shops:snack", { place: rt.def.id, healed }); }
         },
         onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "full") rt.bubble(pick(R.full), rt.lulu.obj, 2.4); else if (r.why === "owes") { const t = LF.owesLine(kind); say(t, 3); cardSay(t); } },

@@ -27,6 +27,7 @@ import { ctx, hook } from "../../core/ctx.js";
 import { models, cloneWithColors, ensureModels, fullOf } from "../../models.js";
 import * as A from "../../audio.js";
 
+const _hb = new THREE.Box3(), _hb2 = new THREE.Box3(), _hm = new THREE.Matrix4(), _hm2 = new THREE.Matrix4();
 const OPEN = 1.05;               // rad (~60°): a door held open to get in
 const LIVE = new Set();          // cars with a door that isn't shut (stepped every frame until every door is shut again)
 const DBG = { live: LIVE, carves: 0, views: 0, beats: 0, arrives: 0, dressed: 0 };
@@ -132,7 +133,7 @@ function doorsOf(obj) {
             if (parts.length) {
                 D = { obj, kind: "carve", body, parts, sides: {}, on: false };
                 for (const [i, side] of [[0, 1], [1, -1]]) {
-                    let x = 0, z = -Infinity, n = 0;
+                    let x = 0, z = -Infinity, n = 0, z0 = Infinity, top = 0;
                     for (const p of parts) {       // the hinge: the door's outer front edge
                         const [s0, cnt] = p.c.ranges[i];
                         if (!cnt) continue;
@@ -140,11 +141,11 @@ function doorsOf(obj) {
                         const g = p.mesh.geometry, pos = g.attributes.position, idx = g.index;
                         for (let j = s0; j < s0 + cnt; j++) {
                             const vi = idx ? idx.getX(j) : j, vx = pos.getX(vi) * side, vz = pos.getZ(vi);
-                            if (vz > z) z = vz;
+                            if (vz > z) z = vz; if (vz < z0) z0 = vz; if (pos.getY(vi) > top) top = pos.getY(vi);
                             if (vx > x) x = vx;
                         }
                     }
-                    if (n) D.sides[side] = { hinge: new THREE.Vector3(x * side, 0, z), k: 0, to: 0, v: 0, pivot: null, ri: i };
+                    if (n) D.sides[side] = { hinge: new THREE.Vector3(x * side, 0, z), back: z0 - z, top, k: 0, to: 0, v: 0, pivot: null, ri: i };
                 }
             }
         }
@@ -289,6 +290,23 @@ ctx.carDoors = {
         apply(D, side);
         settle(D);
         return true;
+    },
+    /** Where a hand goes on this door (world): its back edge, a little under the top, wherever it has swung to → out | null. */
+    handle(obj, side, out) {
+        const D = obj && OF.get(obj), S = D && D.sides[side];
+        if (!S) return null;
+        if (S.back == null) {          // (a build with its own door node: measured once)
+            const b = _hb.makeEmpty(), inv = _hm; S.node.updateWorldMatrix(true, true); inv.copy(S.node.matrixWorld).invert();
+            S.node.traverse(m => { if (m.isMesh && m.geometry) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b.union(_hb2.copy(m.geometry.boundingBox).applyMatrix4(_hm2.multiplyMatrices(inv, m.matrixWorld))); } });
+            S.back = b.min.z; S.top = b.max.y;
+        }
+        const at = S.node || (D.on && S.pivot) || null, w = at || D.body.isMesh && D.body.parent || D.body;
+        w.updateWorldMatrix(true, false);
+        out.set(side * 0.03, S.top - 0.08, S.back + 0.1);
+        if (!at) out.add(S.hinge);
+        out.applyMatrix4(w.matrixWorld);
+        out.y = Math.min(out.y, 0.98);          // (a door with its window frame: the hand is on the handle, not on the glass)
+        return out;
     },
     angle(obj, side = 1) { const D = obj && OF.get(obj); return D && D.sides[side] ? D.sides[side].k : 0; },
     shut(obj, dur = 0.2) {

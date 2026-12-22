@@ -65,6 +65,7 @@ const SEAT = { front: [-0.52, 0.6, -0.3], back: [-0.5, 0.62, -1.1] };      // (h
 function inCar(dt, p) {
     const car = ctx.car, c = W.comp;
     if (!car || !car.tilt) return hide();
+    c.walkOn(null, false, 0);
     park(car.tilt, "car");
     const taken = !!(car.attached && car.attached.passenger), s = taken ? SEAT.back : SEAT.front;
     W.seat = taken ? "back" : "front";
@@ -84,7 +85,7 @@ function inCar(dt, p) {
 /** A big dog folds itself into a small car; a small pet sits up high enough to see out (cartoon logic: on the armrest). */
 export const seatScale = c => { const head = ((c.animal.dim.hc && c.animal.dim.hc[1]) || 0.3) * c.animal.scale; return head > 0.62 ? 0.62 / head : 1; };      // (a big dog folds itself into a small car)
 export function seatY(c, base) { const head = ((c.animal.dim.hc && c.animal.dim.hc[1]) || 0.3) * c.animal.scale * seatScale(c); return Math.max(base, 1.62 - head); }      // (its head clears the door and the headrest)
-function hide() { if (W.comp) W.comp.group.visible = false; W.near = false; }
+function hide() { if (W.comp) { W.comp.group.visible = false; W.comp.walkOn(null, false, 0); } W.near = false; }
 
 // ── on foot ──
 function onFoot(dt, p) {
@@ -109,6 +110,7 @@ function onFoot(dt, p) {
     park(ctx.scene, "foot");
     if (W.fetch) fetchStep(dt, her, p);
     else c.follow(her, dt, W.hold ? { wait: W.hold } : {});
+    { const L = ctx.foot.obj && ctx.foot.obj.userData.person; c.walkOn(L, !W.fetch && !W.hold && !c.busy && ctx.foot.phase === "walk", dt); }
     W.near = Math.hypot(c.x - her.x, c.z - her.z) < 2.4;
 }
 
@@ -259,7 +261,7 @@ hook("tick", dt => {
     const p = ensure();
     if (!p) return;
     const v = ctx.foot && ctx.foot.vel; W.still = v && Math.hypot(v.x, v.z) < 0.3 ? (W.still || 0) + dt : 0;
-    if (W.room) return;                                   // (rooms.js has it)
+    if (W.room) { W.comp.walkOn(null, false, 0); return; }          // (rooms.js has it)
     if (driving()) inCar(dt, p);
     else if (walking()) { onFoot(dt, p); notices(dt, p); }
     else hide();

@@ -147,11 +147,13 @@ function handOff(job) {
         dish.position.copy(from);
         ctx.scene.add(dish);
         let t = 0;
-        const to = new THREE.Vector3();
+        const to = new THREE.Vector3(), hold = cust.hand = { x: 0, y: 0, z: 0, w: 0, lean: 0.08 };
         addActor({ foot: true, update(dt) {
             t += dt;
             const k = Math.min(1, t / 0.8), e = ease(k);
-            to.set(cust.obj.position.x, 1.05, cust.obj.position.z);
+            // (caught: both hands up to it as it comes, then it's held)
+            to.set(cust.obj.position.x + Math.sin(cust.obj.rotation.y) * 0.42, 1.12, cust.obj.position.z + Math.cos(cust.obj.rotation.y) * 0.42);
+            hold.x = to.x; hold.y = to.y; hold.z = to.z; hold.w = Math.min(1, t / 0.35);
             dish.position.lerpVectors(from, to, e);
             dish.position.y += Math.sin(Math.PI * k) * 1.4;
             dish.rotation.y += dt * 6;
@@ -162,7 +164,7 @@ function handOff(job) {
     job.handT = 0;
     job.update = dt => {
         job.handT += dt;
-        if (job.customer) { job.customer.face(ctx.car.pos.x, ctx.car.pos.z, dt, 3); job.customer.update(dt, { cheer: true }); }
+        if (job.customer) { job.customer.face(ctx.car.pos.x, ctx.car.pos.z, dt, 3); job.customer.update(dt, job.handT < 1 ? {} : { cheer: true, idle: false }); }
         if (job.handT > 1.3) finishJob("pass", "delivered");
     };
 }

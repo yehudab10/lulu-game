@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { makeAnimal } from "./rig.js";
 import { SPECIES, SIZE } from "./data.js";
+import { Leash } from "./leash.js";
 
 export const STATE = { follow: "w", sit: "s", lie: "l", car: "c", perch: "p", wait: "d" };      // (the wire letters)
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI * 3) % TAU) - Math.PI;
@@ -75,7 +76,8 @@ export class Companion {
         const fx = Math.sin(her.h), fz = Math.cos(her.h), rx = fz, rz = -fx;
         let tx, tz, vmax = Math.min(K.vmax, Math.max(her.speed * 1.35 + 1.6, dHer * 1.6));      // (far from her → it RUNS to catch up, whatever she is doing)
         if (moving) {
-            const ahead = opts.calm ? Math.min(K.ahead, 0.4) : K.ahead;
+            // (on the leash at a walk it keeps by her side, half a step ahead; the faster she goes the further it gets in front)
+            const ahead = opts.calm ? Math.min(K.ahead, 0.4) : this.leash && this.leash.w > 0.5 ? Math.min(K.ahead, 0.75 + her.speed * 0.17) : K.ahead;
             tx = her.x + fx * ahead + rx * K.side * this.side; tz = her.z + fz * ahead + rz * K.side * this.side;
             if (K.lag && false) {                                               // (a cat used to hang back while she walked: it was never in the picture — it wanders only when she stands still)
                 if (!this.going) { this.lagT += dt; if (dHer > 2.6 && this.lagT > K.lag) this.going = true; if (dHer > 5.5) this.going = true; }
@@ -130,5 +132,11 @@ export class Companion {
     /** The wire letter for what it is doing now. */
     get letter() { return this.shoulder ? STATE.perch : this.state === "wait" ? STATE.wait : this.state === "sit" ? (this.animal.clip === "lie" ? STATE.lie : STATE.sit) : STATE.follow; }
     dress(wear) { this.animal.dress(wear); }
-    dispose() { this.animal.dispose(); }
+    /** A dog's leash to whoever walks it (leash.js), every frame it could be on one; person null = off. */
+    walkOn(person, on, dt) {
+        if (this.sp !== "dog") return;
+        if (!this.leash) { if (!on || !person) return; this.leash = new Leash(); }
+        this.leash.update(person, this, on, dt);
+    }
+    dispose() { if (this.leash) { this.leash.dispose(); this.leash = null; } this.animal.dispose(); }
 }

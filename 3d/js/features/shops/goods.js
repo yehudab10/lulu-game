@@ -6,6 +6,7 @@
 // The garage catalogue's items are its own models (garage_items / garage_props, loaded on demand); the kit's GOODS are a
 // few boxes / cylinders built here (cached geometries + materials — nothing per frame).
 import * as THREE from "three";
+import { handOver } from "../../core/handover.js";
 import { models, ensureModels } from "../../models.js";
 import { wallet } from "../../core/save.js";
 import { cloneNode } from "../garage/decor.js";
@@ -56,6 +57,18 @@ export function goodModel(id) {
     } else (LOOKS[gd.look] || LOOKS.crate)(g);
     g.name = "Good_" + id;
     return g;
+}
+
+/** 🤝 What she bought goes from the keeper's hand into hers (core/handover.js). then: "eat" for a snack · opts: handOver's. */
+const _hers = new THREE.Box3();
+export function serve(keeper, her, id, opts = {}) {
+    if (!keeper || !her) return null;
+    const m = goodModel(id), g = m && new THREE.Group();
+    if (g) {          // (small enough for a hand, held by its lower middle)
+        const size = _hers.setFromObject(m).getSize(new THREE.Vector3()), k = 0.26 / Math.max(0.1, size.x, size.y, size.z);
+        m.scale.multiplyScalar(k); m.position.y = -size.y * k * 0.35; m.position.z = 0.05; g.add(m);
+    }
+    return handOver(Object.assign({ from: keeper, to: her, thing: g }, opts));
 }
 
 /** The tag's words + colour for a good at a place now. */

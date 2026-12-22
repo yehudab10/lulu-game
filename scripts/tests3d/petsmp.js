@@ -78,6 +78,14 @@ async function body(t, pages) {
   P = (await pups())[0] || {};
   const bw = await B.game(`(() => { const c = ctx.pets.world.W.comp; return { x: c.x, z: c.z }; })()`);
   t.check("on the ground on A's screen where it is on B's (within 1.5 m), sitting", P.clip === "sit" && Math.hypot(P.x - bw.x, P.z - bw.z) < 1.5, JSON.stringify({ P, bw }));
+  // (🦮 ci/glowup4: on a leash there too, from B's walker's hand to that dog; nothing new on the wire)
+  await A.until(`(o => o && o.visible)(__lulu3d.ctx.scene.getObjectByName("PetLeash"))`, "the leash on A's screen", 15000);
+  const lh = await g(`(() => { const o = ctx.scene.getObjectByName("PetLeash"); if (!o || !o.visible) return null; const a = o.geometry.attributes.position.array, n = a.length, q = ctx.pets.netDebug().pups[0]; return { hand: [a[0], a[1], a[2]].map(x => +x.toFixed(2)), dog: +Math.hypot(a[n - 3] - q.x, a[n - 1] - q.z).toFixed(2), len: +Math.hypot(a[0] - a[n - 3], a[2] - a[n - 1]).toFixed(2) }; })()`);
+  t.check("…on its leash: one end at its collar, the other in her hand (0.5 to 1.3 m up)", !!lh && lh.dog < 0.9 && lh.hand[1] > 0.5 && lh.hand[1] < 1.3 && lh.len < 3.9, JSON.stringify(lh));
+  if (process.env.PETSMP_SHOT) {
+    await g(`(() => { const T = ctx.THREE, R = ctx.renderer, q = ctx.pets.netDebug().pups[0], c = new T.PerspectiveCamera(34, 1.6, 0.1, 400); c.position.set(q.x + 3.4, 1.7, q.z + 3.4); c.lookAt(q.x, 0.7, q.z); R.setRenderTarget(null); R.setScissorTest(false); R.render(ctx.scene, c); const v = document.createElement("canvas"); v.width = 640; v.height = 400; v.getContext("2d").drawImage(R.domElement, 0, 0, 640, 400); window.__ls = v.toDataURL("image/jpeg", 0.88); return true; })()`);
+    require("fs").writeFileSync(process.env.PETSMP_SHOT, Buffer.from((await g(`window.__ls`)).split(",")[1], "base64"));
+  }
   await t.shot("A-sees-dog");
 
   // ── TRICK ── (A gets out too: a one-time event goes to the players in the same place as B, as it does for real)

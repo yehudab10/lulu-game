@@ -65,12 +65,65 @@ export function openDoor(i, share = true, why = "walk", who = null, o = null) {
     if (s.t <= 0) { const f = typeof who === "boolean" ? who : flipFor(L[i], who); for (const r of L[i].leaves) r.flip = f && r.kind === "swing"; s.flip = !!f; }
     s.target = 1; s.until = ctx.time + (o && o.hold || DOORS.hold); s.rattle = 0;
     s.amt = o && o.amt ? o.amt : 1;                 // (a crack: a resident answering a knock holds it ~¼ open)
-    if (fresh) { s.t0 = ctx.time; sound(L[i]); lg("open", { i, why, amt: s.amt }); tint(L[i]); }
+    if (fresh) { s.t0 = ctx.time; sound(L[i]); lg(why === "reach" ? "reach" : "open", { i, why, amt: s.amt }); tint(L[i]); }      // (`doors:open` = somebody goes through, as ever)
     // (keyed town-locally, like homes' door ids: the door's own metres ×10 in its town — a town stands somewhere else on
     //  every lap, and friends a lap apart (or on a build with other doors) still find the same door)
-    if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10), f: s.flip ? 1 : 0, a: Math.round(s.amt * 100), h: Math.round((o && o.hold || DOORS.hold) * 10) }); } catch (e) { /* offline */ } }
+    // (opened as she reached for it, REACHING below: the others hear of it once, when she really goes in)
+    if (!fresh && share && !s.told) lg("open", { i, why, amt: s.amt });
+    if (share && (fresh || !s.told)) { s.told = true; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10), f: s.flip ? 1 : 0, a: Math.round(s.amt * 100), h: Math.round((o && o.hold || DOORS.hold) * 10) }); } catch (e) { /* offline */ } }
     return true;
 }
+// ── ✋ REACHING FOR THE DOOR (ci/glowup4) ── she used to be inside before her arm or the door had moved. Now, walking up to a door
+// she can walk through (foot's walkIn says so every frame she's heading at it: `left` = metres to the spot where she's in),
+// her nearer hand goes out to the handle, the door swings as she gets there and her hand stays on its edge. When and how
+// she gets in is exactly as before: nothing waits for this, and turning away lets go (the door shuts by itself).
+export const REACHING = { from: 1.7, open: 1.35, near: 0.8, far: 1.7 };
+const RC = { sp: null, i: -1, on: 0, who: null, h: { x: 0, y: 0, z: 0, w: 0, lean: 0, left: false } };
+const _h = new THREE.Vector3(), _hl = new THREE.Vector3();
+/** The handle of the door she's going for, where it is right now (it swings) → out | null (a sliding door, a garage: no handle). */
+function handleAt(i, out) {
+    const F = i < 0 && HM.house && HM.f;
+    if (F) { const s = F.leaf.geometry.parameters; F.leaf.updateWorldMatrix(true, false); out.set(s.width * 0.4, 0, F.out * 0.09).applyMatrix4(F.leaf.matrixWorld); return out; }
+    const d = (doorsHere() || [])[i];
+    if (!d || !d.leaves.length) return null;
+    // (two leaves: the one on her side)
+    let r = d.leaves[0];
+    if (d.leaves[1]) { const p = ctx.foot.pos, l = toLocal(p.x, p.z, {}); _hl.set(l.x, r.c.y, l.z).applyMatrix4(_inv.copy(r.W).invert()); if (Math.abs(d.leaves[1].c.x - _hl.x) < Math.abs(r.c.x - _hl.x)) r = d.leaves[1]; }
+    if (r.kind !== "swing") return null;
+    const s = D.live.get(i), t = s ? (s.a == null ? 1 : s.a) * (s.target ? 1 - (1 - s.t) * (1 - s.t) : s.t * s.t) : 0;
+    const edge = r.hx < r.c.x !== !!r.flip ? 1 : -1;
+    out.set(edge * 0.4, 0, 0).applyMatrix4(doorMatrix(r, t, _m)).applyMatrix4(r.mesh.matrixWorld);
+    return out;
+}
+/** foot › walkIn: she's heading at `sp`'s door, `left` metres from going in; ready = its room is built. */
+export function reachFor(sp, at, left, ready) {
+    const P = ctx.foot && ctx.foot.pos, F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
+    if (!P || !L || left > REACHING.from) return;
+    if (RC.sp !== sp || RC.who !== L) {
+        RC.sp = sp; RC.who = L;
+        const im = imaHere() && HM.f ? imaWorld(HM.f.mesh, HM.f.c) : null;
+        RC.i = im && Math.hypot(im.x - P.x, im.z - P.z) < 5 ? -1 : doorFor(P.x, P.z, at.nx, at.nz);
+        RC.ok = RC.i >= 0 || !!im; RC.side = null;
+    }
+    RC.on = ctx.time;
+    if (!RC.ok || !ready || left > REACHING.open) return;
+    if (RC.i < 0) imaFront(false); else { const s = D.live.get(RC.i); if (!s || !s.target) openDoor(RC.i, false, "reach", P); else s.until = Math.max(s.until, ctx.time + 0.8); }
+}
+hook("hud", dt => {
+    const L = RC.who, H = RC.h;
+    if (!L) return;
+    let want = 0;
+    if (RC.ok && ctx.time - RC.on < 0.12 && ctx.state === "footRun" && handleAt(RC.i, _h)) {
+        L.shoulder(_hl);
+        const d = Math.hypot(_h.x - _hl.x, _h.z - _hl.z);
+        if (RC.side == null) { const y = L.obj.rotation.y; RC.side = (_h.x - L.obj.position.x) * Math.cos(y) - (_h.z - L.obj.position.z) * Math.sin(y) > 0; }
+        want = Math.max(0, Math.min(1, (REACHING.far - d) / (REACHING.far - REACHING.near)));
+        H.left = RC.side; H.x = _h.x; H.y = L.obj.position.y + 1.02; H.z = _h.z; H.lean = 0.1;
+    }
+    H.w += Math.max(-dt * 6, Math.min(dt * 5, want - H.w));
+    if (H.w > 0.01) { if (L.hand === null || L.hand.soft) L.hand = H; } else { if (L.hand === H) L.hand = null; H.w = 0; if (ctx.time - RC.on > 0.5) { RC.who = null; RC.sp = null; } }
+});
+
 // (an open shop's doorway glows a dim warm, a shut / closed one stays dark — storefronts' hours know which)
 function frontAt(door) {
     const S = ctx.storefronts; if (!S || !S.fronts) return null;
@@ -193,7 +246,7 @@ on("homes:enter", e => {
 on("homes:exit", e => { if (!e || e.exit !== "window") return; D.outAt = null; D.noOutT = ctx.time; for (const [i, s] of D.live) if (ctx.time - (s.t0 || 0) < 2) shut(i); });
 on("town:leave", () => D.live.clear());
 
-ctx.doors = { open: openDoor, rattle: rattleDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };
+ctx.doors = { reach: reachFor, reaching: RC, open: openDoor, rattle: rattleDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };
 
 // ── 🏠 Ima's house (features/world/home.js — a cloned model, not the town kit) ──────────────────────────────────────
 // the GARAGE rolls up when she walks (or drives) onto the driveway and back down when she's gone; the pink FRONT DOOR
@@ -293,13 +346,13 @@ hook("hud", dt => {
     }
 });
 /** Ima's front door: open it (it shuts behind her). → true when it's there. */
-export function imaFront() {
+export function imaFront(say = true) {
     if (!imaHere() || !HM.f) return false;
     const me = ctx.foot && ctx.foot.pos, w = imaWorld(HM.f.mesh, HM.f.c);
     if (me && Math.hypot(w.x - me.x, w.z - me.z) > 9) return false;
     if (!HM.f.target) { try { tone(240, 0.28, "sawtooth", 0.022, 170); tone(200, 0.22, "sawtooth", 0.018, 290, 0.22); } catch (e) { /* no audio */ } }
     HM.f.target = 1; HM.f.until = ctx.time + IMA.frontHold;
-    lg("open", { i: -1, why: "ima" });
+    if (say) lg("open", { i: -1, why: "ima" });
     return true;
 }
 on("interior:enter", () => imaFront());

@@ -177,6 +177,7 @@ export class Person {
     constructor(obj) {
         this.obj = obj;
         this.over = null;          // a pose laid over the NEXT update's own (an emote): set it every frame it lasts, update() takes it
+        this.hand = null;          // a hand held out to a point: { x, y, z (world), w 0…1, lean } (core/handover.js, a door's handle)
         this.low = 0;              // how far the hips are down in a seat right now (m)
         // (the pose she's coming from: its key, how long into the change, how far each limb was from the new pose: `o`)
         this.from = { key: -1, t: 1, dur: 1, x: 0, z: 0, up: 0, sit: 0, cut: true, a: new Float64Array(9), o: new Float64Array(9), q: null };
@@ -381,6 +382,7 @@ export class Person {
                 lean = lean * (1 - w) + g.lean * w; sway = sway * (1 - w) + g.sway * w; turn = turn * (1 - w) + g.turn * w;
             }
         }
+        if (this.hand !== null) lean += this.hand.lean * this.hand.w;
         // from the pose before into this one (see FROM ONE POSE INTO THE NEXT)
         const F = this.from, A = F.a, O = F.o, to = pk & SIT, key = pk | (walk > 0.05 ? WALKS : 0);
         const away = jumped(F, this.obj, dt);
@@ -434,7 +436,35 @@ export class Person {
                 n.quaternion.premultiply(_lq);
             }
         }
+        if (this.hand !== null) this.reachOut();
     }
+
+    // ── 🤝 A HAND TO A POINT (this.hand, over any pose): what a hand-over and a door's handle are made of ──
+    /** The arm that reaches turns to the point (the skinned Lulu bends hers: lulu/person.js). */
+    reachOut() {
+        const H = this.hand, n = this.limbs[H.left ? "Arm_L" : "Arm_R"];
+        if (!n || !(H.w > 0)) return;
+        this.obj.updateWorldMatrix(true, false);
+        _v.set(H.x, H.y, H.z); this.obj.worldToLocal(_v).sub(n.position);
+        if (_v.lengthSq() < 1e-4) return;
+        n.quaternion.slerp(_lq.setFromUnitVectors(_v2.set(0, -1, 0), _v.normalize()).multiply(n.userData.base), H.w);
+    }
+    /** Her palm / her shoulder / the spot in front of her middle where she draws a thing in, in the world → out. */
+    palm(out, left = false) {
+        const n = this.limbs[left ? "Arm_L" : "Arm_R"];
+        if (!n) { this.obj.getWorldPosition(out); out.y += 1; return out; }
+        n.updateWorldMatrix(true, false);
+        return n.localToWorld(out.set(0, -0.42 * n.userData.basePos.y, 0));
+    }
+    shoulder(out, left = false) {
+        const n = this.limbs[left ? "Arm_L" : "Arm_R"];
+        this.obj.updateWorldMatrix(true, false);
+        if (n) out.copy(n.userData.basePos); else out.set(0, 1.3, 0);
+        out.y -= this.low;
+        return this.obj.localToWorld(out);
+    }
+    chest(out) { const n = this.limbs.Arm_R, y = n ? n.userData.basePos.y : 1.3; this.obj.updateWorldMatrix(true, false); return this.obj.localToWorld(out.set(-0.05 * y, y * 0.74 - this.low, y * 0.3)); }
+    armLen() { const n = this.limbs.Arm_R; return 0.42 * (n ? n.userData.basePos.y : 1.3) * this.obj.scale.x; }
 
     /** Turn to face a world point (on the ground plane). */
     face(x, z, dt = 1, rate = 8) {

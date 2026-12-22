@@ -21,7 +21,8 @@ import { dresser, text, rrect, lowTier } from "../interiors/dress.js";
 import { worldNow } from "../storefronts/hours.js";
 import { wallet } from "../../core/save.js";
 import * as kit from "../shops/kit.js";
-import { shelf } from "../shops/goods.js";
+import { shelf, serve } from "../shops/goods.js";
+import { handOver } from "../../core/handover.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { ROOM, CAST, SHOPPERS, AISLES, LINES, TUNE, WEEK, TOWNS, LIST, STOCKRUN, SEASONS } from "./data.js";
 import { cartParts } from "./models.js";
@@ -125,7 +126,7 @@ function openCounter(rt, place, keeperId, focus) {
             H.toast(`${gd.icon} ${gd.name}${r.free ? " — FREE (punch card)" : ""}`, "gold", { prio: 3, key: "marketBuy" });
             rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD54F", "#66BB6A", "#FFFFFF"], 12, 1.6, 0.05);
             react(r.free ? "free" : "buy");
-            rt.timers.push({ once: true, t: 0.9, gate: false, fn: () => { if (!rt.disposed && rt.lulu.act) rt.lulu.act("eat"); } });
+            if (!kp || !serve(kp.p, rt.lulu, gd.id, { then: "eat", low: 1.16, step: 0.12 })) rt.timers.push({ once: true, t: 0.9, gate: false, fn: () => { if (!rt.disposed && rt.lulu.act) rt.lulu.act("eat"); } });
             emit("market:buy", { place, id: gd.id, price: r.price });
         },
         onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); },
@@ -732,12 +733,17 @@ function joyride(rt) {
 }
 
 // ── 🍮 the sample (free, once a visit: flavour only) ─────────────────────
+let cupGeo = null, cupMat = null;
+function sampleCup() {
+    if (!cupGeo) { cupGeo = new THREE.CylinderGeometry(0.045, 0.032, 0.08, 10); cupMat = new THREE.MeshLambertMaterial({ color: 0xFFE0B2 }); }
+    return new THREE.Mesh(cupGeo, cupMat);
+}
 function sample(rt) {
     const s = rt.byId.sample;
     if (rt.data.sampled) { if (s) rt.bubble(pick(LINES.sampleAgain), s.p.obj, 2.6); return; }
     rt.data.sampled = true;
-    if (s) { rt.bubble(pick(LINES.sample), s.p.obj, 2.8); if (s.p.act) s.p.act("give"); }
-    rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (rt.disposed) return; if (rt.lulu.act) rt.lulu.act("eat"); rt.bubble(pick(LINES.sampleYum), rt.lulu.obj, 2.4); } });
+    if (s) { rt.bubble(pick(LINES.sample), s.p.obj, 2.8); handOver({ from: s.p, to: rt.lulu, thing: sampleCup, then: "eat", low: 1.16, step: 0.12 }); }
+    rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (rt.disposed) return; rt.bubble(pick(LINES.sampleYum), rt.lulu.obj, 2.4); } });
     emit("stat", { id: "marketSamples", n: 1 });
     emit("market:sample", {});
 }

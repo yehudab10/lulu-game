@@ -17,6 +17,7 @@ import { tone, noise } from "../interiors/fx.js";
 import { floater } from "../foot/bubbles.js";
 import { GESTURES } from "../../core/people.js";
 import { rumble } from "../../input.js";
+import { handOver } from "../../core/handover.js";
 
 const RUN = [];          // actions in progress: { t, dur, beats: [[at, fn]], i, each, e0, e1 }
 const FLY = [];          // things in the air / just landed: { o, vx, vy, vz, g, spin, t, land, keep, down }
@@ -93,6 +94,13 @@ function stream(env, pal, n, speed, spread, size, life, drop = 0) {
 }
 function thump(strong = 0.5, ms = 110) { try { rumble(strong * 0.6, strong, ms); } catch (e) { /* no pad */ } }
 function react(target, how, dur = 0) { try { if (target && target.person && target.person.act) target.person.act(how, dur); } catch (e) { /* not a rigged person */ } }
+/** Somebody of the crowd as a taker (core/handover.js): their hand, where the point pose holds it. */
+function pedHand(ped, me) {
+    const obj = new THREE.Object3D(); ctx.scene.add(obj);
+    const tick = () => { const p = me.position; obj.position.set(ped.x, 0, ped.z); obj.rotation.y = Math.atan2(p.x - ped.x, p.z - ped.z); obj.updateMatrixWorld(true); };
+    tick();
+    return { obj, palm(out) { tick(); return obj.localToWorld(out.set(-0.2, 1.22, 0.5)); }, drop() { ctx.scene.remove(obj); } };
+}
 function word(env, target, text, color, self = false) {
     const anchor = !self && target && target.obj ? target.obj : env.person.obj;
     env.pop(anchor, text, color, !self && target && target.y != null ? target.y + 0.9 : 2.35);
@@ -243,13 +251,24 @@ const KINDS = {
         turnTo(env, o.target);
         // (the other person: a neighbour from homes' crowd turns to her and reaches for it — their point pose — then waves thanks)
         const ped = o.target && o.target.ped;
-        if (ped) { env.person.obj.getWorldPosition(_b); ped.lookAt = { x: _b.x, z: _b.z }; ped.lookAtT = 2.4; ped.pointT = 0.7; }
+        if (ped) { env.person.obj.getWorldPosition(_b); ped.lookAt = { x: _b.x, z: _b.z }; ped.lookAtT = 2.4; ped.pointT = 0.7; ped.chatT = Math.max(ped.chatT || 0, 2.2); }          // (a passer-by stops for it)
+        const near = o.target && o.target.obj && o.prop && Math.hypot(o.target.obj.getWorldPosition(_b).x - env.person.obj.getWorldPosition(_a).x, _b.z - _a.z) < 2;
+        const other = near && (o.target.person && o.target.person.limbs ? o.target.person : ped ? pedHand(ped, env.person.obj) : null);
+        if (other) {
+            const at = new THREE.Vector3();
+            return !!handOver({ from: env.person, to: other, thing: o.prop, step: 0, then: "pocket", onPass: () => {
+                if (ped) ped.pointT = 0.4;          // (their hand stays out till the thing is theirs, then they wave)
+                snd("chime"); other.palm(at); burst(env, at, o.owner ? PAL.star : PAL.heart, 10, 1.2, 0.5, 0.9, 1.3);
+                word(env, o.target, o.owner ? "❗" : "❤️", o.owner ? "#FFD54F" : "#FF80AB"); if (o.owner) react(o.target, "flinch");
+            }, onDone: () => { if (other.drop) other.drop(); if (ped) { ped.pointT = 0; if (o.owner) { ped.jumpT = 0.4; ped.pointT = 1.2; } else { ped.waveT = 1.4; ped.hopT = 0.4; } } } });
+        }
         return start(env, "give", [[beatOf("give"), () => {
             const prop = o.prop && o.prop();
             const from = hand(env, _a).clone(), to = hitPoint(env, o.target, _b, 1.2, 1.0).clone();
             if (o.target) to.y -= 0.35;
             const done = () => { if (ped) { ped.pointT = 0; if (o.owner) { ped.jumpT = 0.4; ped.pointT = 1.2; } else { ped.waveT = 1.4; ped.hopT = 0.4; } } snd("chime"); _a.copy(to); burst(env, _a, o.owner ? PAL.star : PAL.heart, 10, 1.2, 0.5, 0.9, 1.3); word(env, o.target, o.owner ? "❗" : "❤️", o.owner ? "#FFD54F" : "#FF80AB"); react(o.target, o.owner ? "flinch" : "thanks"); };
             if (!prop) { done(); return; }
+            // (within reach — both their hands: it goes from one into the other; further off it's tossed, as before)
             const secs = 0.3, v = lob(from, to, secs, 3);
             fly(env, prop, from.x, from.y, from.z, v.x, v.y, v.z, { g: 3, spin: 1.5, floor: Math.max(0.05, to.y - 0.1), keep: 0, land: done });
         }]]);

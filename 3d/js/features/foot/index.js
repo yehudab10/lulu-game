@@ -522,6 +522,18 @@ function firstMeshRoot(obj) {
     obj.traverse(o => { if (!n && o.name === "LuluCar_body") { let r = o; while (r.parent && r.parent !== obj && !/^LookCar/.test(r.name)) r = r.parent; n = r.name; } });
     return n;
 }
+/** 🚪 Her hand on a car door while it swings (w 0…1): the one nearer to it, on its back edge wherever that is (ci/glowup4). */
+const _dh = new THREE.Vector3(), DOOR_HAND = { x: 0, y: 0, z: 0, w: 0, lean: 0, left: false };
+/** Her root's height so that her hips are `k` of the way from standing (0) to the car's seat (1), however far her knees are bent. */
+const hipY = (seat, k, arc) => 0.05 + (seat - 0.35 - 0.05) * k + Math.sin(k * Math.PI) * arc + (F.lulu.low || 0);
+function handOn(car, side, w, dt) {
+    const L = F.lulu, H = DOOR_HAND;
+    w = clamp(w, 0, 1);
+    if (w <= 0 || !car || !ctx.carDoors.handle || !ctx.carDoors.handle(car, side, _dh)) { if (L.hand === H) L.hand = null; return; }
+    w *= clamp((1.2 - Math.hypot(_dh.x - F.pos.x, _dh.z - F.pos.z)) / 0.35, 0, 1);          // (it has swung out of her reach: she lets go)
+    H.x = _dh.x; H.y = _dh.y; H.z = _dh.z; H.w = w; H.left = side > 0;
+    L.hand = H;
+}
 function updateGetIn(dt, P) {
     const g = F.getin, o = F.lulu.obj, CD = ctx.carDoors;
     g.t += dt;
@@ -530,7 +542,8 @@ function updateGetIn(dt, P) {
     if (g.door && !g.hurry && g.spot) {
         // 1 · to the door (it opens as she reaches it) · 2 · in, a little lift over the sill, and down into the seat
         // (her hand goes to the handle as the latch clicks — the reach gesture — and the door swings out past her)
-        if (!g.opened && g.t >= g.openAt) { g.opened = true; CD.swing(g.door, g.side, 1, GETIN.open); if (F.lulu.act) F.lulu.act("reach", 0.5); }
+        if (!g.opened && g.t >= g.openAt) { g.opened = true; CD.swing(g.door, g.side, 1, GETIN.open); }
+        handOn(g.door, g.side, g.t < g.reach ? g.t / Math.max(0.12, g.openAt + 0.05) : 1 - (g.t - g.reach) / (GETIN.step * 0.55), dt);
         if (g.t < g.reach && !skip) {
             const k = clamp(g.t / g.reach, 0, 1), e = k * (2 - k);
             const px = F.pos.x, pz = F.pos.z;
@@ -543,10 +556,11 @@ function updateGetIn(dt, P) {
         }
         const k = skip ? 1 : clamp((g.t - g.reach) / GETIN.step, 0, 1), e = k * k * (3 - 2 * k);
         F.pos.lerpVectors(g.spot, g.to, e);
-        o.position.set(F.pos.x, 0.05 + (g.to.y - 0.05) * e + Math.sin(e * Math.PI) * 0.22, F.pos.z);
+        // (her HIPS go to the seat: over the sill and down onto it while the knees bend — she used to stand up on the seat first)
+        o.position.set(F.pos.x, hipY(g.to.y, e, 0.07), F.pos.z);
         o.rotation.y += wrapAngle(g.v.h - o.rotation.y) * Math.min(1, dt * 12);
-        o.rotation.x = 0.32 * Math.sin(Math.min(1, e * 1.25) * Math.PI);        // (she ducks in under the screen's frame, then sits up)
-        F.lulu.update(dt, { walk: k < 0.45 ? 1.6 : 0, sit: k >= 0.45 });
+        o.rotation.x = 0.14 * Math.sin(Math.min(1, e * 1.25) * Math.PI);        // (she ducks in under the screen's frame, then sits up)
+        F.lulu.update(dt, { walk: 0, sit: true });
         if (k < 1) return;
         o.rotation.x = 0;
     } else {
@@ -557,7 +571,7 @@ function updateGetIn(dt, P) {
         F.lulu.update(dt, g.vault && k < 0.7 ? { air: 1, cheer: true } : { walk: k < 0.7 ? 2.4 : 0, sit: k >= 0.7 });
         if (k < 1) return;
     }
-    F.getin = null;
+    F.getin = null; F.lulu.hand = null;
     // the car she stepped into is the one she drives from now on: its door comes along at the same angle, then shuts
     const doorK = g.door ? CD.angle(g.door, g.side) : 0;
     // (a friend's car she rides in stays on the road as it is: its door just swings shut behind her)
@@ -1253,12 +1267,12 @@ function updateGetOut(dt) {
     const k = clamp((t - GETOUT.rise) / GETOUT.step, 0, 1), e = k * k * (3 - 2 * k);
     const px = F.pos.x, pz = F.pos.z;
     if (e < 0.5) F.pos.lerpVectors(F.hopFrom, g.mid, e * 2); else F.pos.lerpVectors(g.mid, F.hopTo, e * 2 - 1);
-    const y = t < GETOUT.rise ? F.hopFrom.y + 0.12 * (t / GETOUT.rise) : (F.hopFrom.y + 0.12) * (1 - e) + 0.05 * e + Math.sin(e * Math.PI) * 0.12;
+    const y = hipY(F.hopFrom.y, 1 - e, 0.06 + 0.03 * Math.min(1, t / GETOUT.rise));          // (her hips slide off the seat as she straightens: never up on it)
     o.position.set(F.pos.x, Math.max(0.05, y), F.pos.z);
     const out = Math.atan2(F.hopTo.x - g.v.x, F.hopTo.z - g.v.z);
     o.rotation.y += wrapAngle((k < 0.15 ? g.v.h : out) - o.rotation.y) * Math.min(1, dt * 10);
     o.rotation.x = 0.28 * Math.sin(clamp(e * 1.4, 0, 1) * Math.PI);          // (she ducks out, then straightens up)
-    if (!g.pushed && F.lulu.act) { g.pushed = true; F.lulu.act("reach", 0.45); }      // (her hand pushes the door open)
+    handOn(g.obj, g.side, k < 0.4 ? t / 0.08 : 1 - (k - 0.4) / 0.3, dt);      // (her hand pushes the door open)
     F.lulu.update(dt, { walk: k > 0.1 && k < 1 && dt > 0 ? Math.hypot(F.pos.x - px, F.pos.z - pz) / dt : 0, sit: k <= 0.1 });
     // 🎞️ her weight leaves the seat as she steps through: the parked car rises a touch on its springs and settles
     if (!g.sprung && k > 0.55 && g.obj && ctx.anim) {
@@ -1272,7 +1286,7 @@ function updateGetOut(dt) {
     if (!g.shut && t >= GETOUT.shutAt) { g.shut = true; if (CD) CD.swing(g.obj, g.side, 0, GETOUT.shut); }
     if (t >= GETOUT.rise + GETOUT.step) {
         // on her feet: the rest of the intro (its line, the banner, when she's hers) carries on from where she stands
-        F.getout = null;
+        F.getout = null; F.lulu.hand = null;
         o.rotation.x = 0;
         F.hopFrom = F.hopTo.clone();
         updateIntro(0);
@@ -2034,7 +2048,7 @@ const PARKED_REACH = 1.4, PARKED_TOUCH = 0.5, PARKED_ASIDE = 0.92;     // (ASIDE
  * works there too; a door with a choice (a stranger's house…) has no walkIn. `walkIn` may be a getter (null while the place
  * is shut) and may carry `at()` → the doorway's frame {x, z, ux, uz, nx, nz} when the spot's own pos() has none.
  */
-const WALKIN = { w: 1.15, n: -0.9, push: 0.18, rattle: 1.2 };
+const WALKIN = { w: 1.15, n: -0.9, push: 0.18, rattle: 1.2, reach: 1.7 };
 function walkIn(dt) {
     if (F.phase !== "walk" || F.air || ctx.dialogOpen || F.chase || H.screenOpen()) { F.pushT = 0; return; }
     const mx = input.moveX, my = input.moveY, mag = Math.min(1, Math.hypot(mx, my));
@@ -2051,9 +2065,12 @@ function walkIn(dt) {
         // (ci/doors: a spot with only its facing (nx, nz) — Gelt Street's — had NO width test: u was NaN, so walking into
         //  Chutzpah Capital's doorway took her into the brokerage three doors down the same frontage. Along = the facing turned.)
         const ux = at.ux != null ? at.ux : at.nz, uz = at.uz != null ? at.uz : -at.nx;
-        const dx = p.x - at.x, dz = p.z - at.z, u = dx * ux + dz * uz, n = dx * at.nx + dz * at.nz;
-        if (Math.abs(u) > WALKIN.w || n > (wi.n != null ? wi.n : WALKIN.n) || n < -4.5) continue;
+        const dx = p.x - at.x, dz = p.z - at.z, u = dx * ux + dz * uz, n = dx * at.nx + dz * at.nz, n0 = wi.n != null ? wi.n : WALKIN.n;
+        if (Math.abs(u) > WALKIN.w || n > n0 + WALKIN.reach || n < -4.5) continue;
         if (-(wx * at.nx + wz * at.nz) / wl < 0.6) continue;           // (pushing AT the door, not along the wall)
+        // (✋ ci/glowup4: her hand goes to the handle and the door opens on the way — town/doors.js › REACHING; it changes nothing here)
+        if (ctx.doors && ctx.doors.reach) { const id0 = typeof wi.id === "function" ? wi.id() : wi.id, r0 = ctx.interiors && ctx.interiors[id0]; ctx.doors.reach(sp, at, Math.max(0, n - n0), !(r0 && r0.ready && !r0.ready())); }
+        if (n > n0) continue;
         if (F.pushSp !== sp) { F.pushSp = sp; F.pushT = 0; }
         F.pushT += dt;
         if (F.pushT < WALKIN.push) return;

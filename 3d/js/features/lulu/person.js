@@ -24,6 +24,7 @@ const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
 const NOOP = () => {};
 const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"], LAPS = ["LapF", "LapL", "LapR", "LapD"];
+const _hu = new THREE.Quaternion(), _ha = new THREE.Quaternion(), _hp = new THREE.Vector3();          // (reachOut)
 const _legs = [0, 0], _armL = [0, 0], _armR = [0, 0], _low = { thigh: 1.4, knee: 1.4 };       // (poses(): scratch, nothing allocated a frame)
 const set2 = (o, a, b) => { o[0] = a; o[1] = b; return o; };
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
@@ -280,8 +281,32 @@ export class LookPerson extends Person {
         this.carry(dt, sp, opts);
         this.blendPose(dt, opts);
         this.gesture();
+        if (this.hand !== null) this.reachOut();
         this.snap();
     }
+
+    /** 🤝 (people.js › A HAND TO A POINT) her back leans, the elbow bends as much as the distance leaves over. */
+    reachOut(H = this.hand) {
+        const B = this.bones, U = H.left ? B.UpperArmL : B.UpperArmR, A = H.left ? B.ForeArmL : B.ForeArmR;
+        if (!U || !A || !(H.w > 0)) return;
+        if (H.lean) { turnBone(B.Spine, H.lean * H.w); if (B.Head) turnBone(B.Head, -H.lean * H.w * 0.6); }
+        (B.Spine || U).updateWorldMatrix(true, true);
+        _hu.copy(U.quaternion); _ha.copy(A.quaternion);
+        poseBone(U, -0.9, H.left ? 0.12 : -0.12); poseBone(A, -0.5);          // (which way the elbow points: down and out)
+        twoBoneIK(U, A, this.palmNode(H.left), _hp.set(H.x, H.y, H.z), 1);
+        U.quaternion.copy(_hu.slerp(U.quaternion, H.w)); A.quaternion.copy(_ha.slerp(A.quaternion, H.w));
+    }
+    /** An empty node in her palm (made the first time a hand is asked for). */
+    palmNode(left) {
+        const k = left ? "palmL" : "palmR", b = this.bones[left ? "ForeArmL" : "ForeArmR"];
+        if (!this[k] && b) { const n = this[k] = new THREE.Object3D(); n.name = left ? "PalmL" : "PalmR"; n.position.set(0, 0.28, 0); b.add(n); }
+        return this[k];
+    }
+    // (her sockets' rests are in their bones' frames, not the model's: asked of the skeleton instead)
+    shoulder(out, left = false) { this.obj.updateWorldMatrix(true, false); const p = SOCKETS[left ? "Arm_L" : "Arm_R"][2]; return this.obj.localToWorld(out.set(p[0], p[1] - this.low, p[2])); }
+    chest(out) { this.obj.updateWorldMatrix(true, false); return this.obj.localToWorld(out.set(-0.08, 0.98 - this.low, 0.36)); }
+    armLen() { return 0.54 * this.obj.scale.x; }
+    palm(out, left = false) { const n = this.palmNode(left); if (!n) return super.palm(out, left); n.updateWorldMatrix(true, false); return out.setFromMatrixPosition(n.matrixWorld); }
 
     /** 🎞️ From one pose into the next (people.js › FROM ONE POSE INTO THE NEXT), bone by bone: at a change, how far each limb
      *  is from the new pose; that difference fades. + the weight going forward over her feet as she sits down / gets up. */
@@ -580,6 +605,13 @@ export class LookPerson extends Person {
         if (g.armR != null) poseBone(B.ForeArmR, -0.15, 0, 0, w);
         if (g.armL != null) poseBone(B.ForeArmL, -0.15, 0, 0, w);
         turnBone(B.Spine, g.lean * w, g.sway * w, g.turn * w);
+        // (eating: the hand really goes to her mouth, a little down and up again with every bite)
+        if (a.name === "eat" && this.hand === null) {
+            const M = this.mouth || (this.mouth = { x: 0, y: 0, z: 0, w: 0, lean: 0 }), bite = Math.max(0, Math.sin(k * Math.PI * 6 - 0.6));
+            this.obj.updateWorldMatrix(true, false);
+            this.obj.localToWorld(_hp.set(-0.05, 1.3 + bite * 0.07 - this.low, 0.33 - bite * 0.05));
+            M.x = _hp.x; M.y = _hp.y; M.z = _hp.z; M.w = w; this.reachOut(M);
+        }
     }
 
     /** Right before the frame is drawn (index.js): whatever a feature turned / moved on a socket since update() goes to
