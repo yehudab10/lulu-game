@@ -2,6 +2,7 @@
 // wants its money (the COLLECTOR: stand still = she pays what she owes, walk off = he comes swinging), or somebody is being robbed of his rugelach
 // right in front of her (a MUGGING she can stop, or not). One at a time, minutes apart, never by a shul / a school / a child, never while she's
 // chased, busy or down to her last heart; she can always walk away. Nothing here pays her: a thank-you is a thank-you.
+import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { COMES } from "./data.js";
@@ -19,7 +20,14 @@ const goto = (a, x, z, sp, dt) => { const S = a.b.S, dx = x - S.x, dz = z - S.z,
 const enter = (p, mode, N, o = {}) => { if (!p || never(p) || p.stunt) return null; const a = Object.assign({ p, b: new PedBody(p), nat: mode, N, hp: 0, landed: 0, t: 0, mode, cousin: true, done: true, told: true }, o); ACT.push(a); return a; };
 
 // ── 🍌 somebody's rugelach ───────────────────────────────────────────────
+let nanaG = null, nanaM = null;
+/** The weapon: ripe, a little big so it reads from across the street. It hangs on his body's anchor, so it goes when he does. */
+function banana(a) {
+    if (!nanaG) { nanaG = new THREE.TorusGeometry(0.2, 0.05, 7, 12, 2.1); nanaG.rotateZ(-2.6); nanaM = new THREE.MeshLambertMaterial({ color: "#FFD93B", emissive: "#5a4300", emissiveIntensity: 0.5 }); }
+    const m = a.nana = new THREE.Mesh(nanaG, nanaM), H = new THREE.Group(); m.name = "ruckusBanana"; m.position.set(-0.2, 1.36, 0.66); m.rotation.y = Math.PI / 2; H.add(m); a.b.anchor.add(H); a.nanaH = H;
+}
 MODES.mug = (a, dt) => {
+    if (!a.nana) banana(a); a.nanaH.rotation.y = a.b.S.h; a.nana.visible = !!a.there; a.nana.rotation.x = Math.sin(a.t * 13) * 0.12;
     const S = a.b.S, v = a.mark, V = v.b.S; if (v.p.stunt !== V) { a.mode = "leave"; a.t = 0; return true; }
     if (!a.there) { if (goto(a, V.x, V.z, 3.1, dt) < 1.35) { a.there = true; a.t = 0; S.walk = 0; a.b.say(say1(COMES.mug.give), 3.2); snd("slap"); tell("comes", { what: "mug", at: "there" }); } else if (a.t > 8) { a.mode = "leave"; a.t = 0; } return true; }
     turn(S, Math.atan2(V.x - S.x, V.z - S.z), dt, 9); pose(S, { armR: -1.5 + Math.sin(a.t * 13) * 0.1, armL: -0.4, lean: 0.2, turn: 0.2 });          // (he waves it about: a banana)
@@ -30,7 +38,7 @@ MODES.mug = (a, dt) => {
 MODES.mugged = (a, dt) => {
     const S = a.b.S, k = a.by, K = k.b.S; if (!a.free) {
         turn(S, Math.atan2(K.x - S.x, K.z - S.z), dt, 9); S.walk = 0; if (k.there) pose(S, { armL: -2.8 + Math.sin(a.t * 20) * 0.08, armR: -2.8 - Math.sin(a.t * 20) * 0.08, armLz: 0.25, armRz: -0.25, knee: 0.2 });
-        if (k.mode !== "mug") { a.free = true; a.t = 0; S.pose.w = 0; a.saved = !k.took && !!k.hits; if (a.saved) { a.b.say(say1(COMES.mug.thanks), 3.4); try { if (ctx.react && ctx.react.did) ctx.react.did("ruckus:rescue", { trusted: 1 }, [], "street"); } catch (e) { /* no react */ } } else if (k.took) a.b.say(say1(COMES.mug.lost), 3); tell("comes", { what: "mug", at: a.saved ? "saved" : k.took ? "took" : "off" }); }
+        if (k.mode !== "mug") { if (k.nana) k.nana.visible = false; a.free = true; a.t = 0; S.pose.w = 0; a.saved = !k.took && !!k.hits; if (a.saved) { a.b.say(say1(COMES.mug.thanks), 3.4); try { if (ctx.react && ctx.react.did) ctx.react.did("ruckus:rescue", { trusted: 1 }, [], "street"); } catch (e) { /* no react */ } } else if (k.took) a.b.say(say1(COMES.mug.lost), 3); tell("comes", { what: "mug", at: a.saved ? "saved" : k.took ? "took" : "off" }); }
         return true;
     }
     if (a.saved && a.t < 1.6) { const h = her(); if (h) turn(S, Math.atan2(h.x - S.x, h.z - S.z), dt, 9); S.y = Math.abs(Math.sin(a.t * 8)) * 0.2; pose(S, { armR: -2.6, armRz: -0.3 }); return true; }

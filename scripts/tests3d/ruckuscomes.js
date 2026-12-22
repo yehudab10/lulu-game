@@ -30,6 +30,7 @@ module.exports = {
     await g(`(() => { const k = ${D}.ACT.find(a => a.mode === "mug"); return !!${D}.hitPed(k.p, ${D}.WEAPONS.hands, 0.8, ctx.foot.pos); })()`);
     await U(`window.__ev.some(e => e[0] === "comes" && e[2] === "saved")`, "saved", 20000); t.check("she stopped it: a thank-you, and no charge for it", /saved/.test(await ev("mug")) && await g(`!(ctx.law.chasing)`), await ev("mug"));
     await U(`${D}.ACT.length === 0`, "everybody goes home", 60000);
+    t.check("the banana goes with him: none left on the street", await g(`(() => { let n = 0; ctx.scene.traverse(o => { if (o.name === "ruckusBanana") n++; }); return n === 0; })()`));
     // …or not
     await meet(); await t.frames(2); await g(`(window.__ev.length = 0, ${D}.come("mug"))`); await U(`window.__ev.some(e => e[0] === "comes" && e[2] === "took")`, "nobody did anything", 60000);
     t.check("she only watched: he's off with the rugelach", /took/.test(await ev("mug"))); await U(`${D}.ACT.length === 0`, "gone", 60000);
