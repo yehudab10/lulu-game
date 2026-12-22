@@ -87,8 +87,17 @@ and maybe even bring friends — if they get there on time — and have it be so
    The odds: often enough to be a nice surprise in a week of trying. It never nags; a missed win is one line in Messages.
 7. **Friends see the same show** at the same moment: start time from the world's clock, everything on stage seeded, so no new
    relay traffic; claps and stage call-ups travel with what `party` / `together` already send.
-8. **Sound.** Pit-orchestra stings + the cast's babble voices made from what the game has. Really sung songs would need Suno
-   credits: only if the owner asks.
+8. **Sound.** Pit-orchestra stings + the cast's babble voices made from what the game has, **plus really sung songs** (owner,
+   2026-12-22: "Sure. But make sure they sound like it's not ai"). **The owner's limits: 2026-12-22 = 8 songs made, 2 downloaded.
+   2026-12-25 = 10 more made, 4 more downloaded, "use them wherever u want around the game". Nothing beyond that without the
+   owner's word.** The coordinator makes and downloads them; a builder never does.
+   - All 8 of 12-22 are made (two songs, four takes each). Picks: Kvetch › *It's the Radiator (2B)* `5010bc15-e6cd-4e2d-96f7-cd91a54f6da6`
+     (2:30, one dry old tenant, half talking); Kugel › *Who Ate the Kugel? (The Inspector)* `657459b0-6ca6-4d97-b97a-a521b4459b0d`
+     (2:16, a pompous inspector + a crowd shouting "Not me!"). Other takes, not downloaded: `168a05a7…`, `d178a18d…`, `667cc97d…`
+     (Radiator), `d418251c…`, `abd79743…`, `e647acd9…` (Kugel).
+   - Until the files are in `3d/assets/music/`, stage these numbers against a silent timeline; the words + timings come with the files.
+     Captions spell it "kugel" (the lyric sheet says "koogle" only so the singer says it right).
+   - Twelve Angry Mechutanim has no song yet (a 12-25 candidate).
 
 ## How it ties into the whole game — FAME, as Gelt Street is MONEY
 The owner: "add more immersion and interaction in Times Square as well — try to fit it into the entire game thing as a whole similar to
