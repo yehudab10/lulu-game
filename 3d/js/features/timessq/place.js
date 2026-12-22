@@ -68,7 +68,7 @@ function paving() {
 }
 
 /** Everything that stands: → { group, cols: [[x, z, r]] (town-local), tick(night, quiet), dispose() , tris }. */
-export function buildPlace() {
+export function buildPlace({ cheap = false } = {}) {
     const group = new THREE.Group(); group.name = "TimesSqPlace";
     const G = new Geo(3), GL = new Geo(4), LT = new Geo(5), NW = new Geo(8), T = new Geo(6), R = mulberry(85), cols = [];
     const P3 = (s, u, b, y) => { const p = on(s, u, b); return [p.x, y, p.z]; };
@@ -189,10 +189,12 @@ export function buildPlace() {
     // ── the meshes ──
     const tex = atlas(), pave = paving(), own = [];
     const mk = (geo, mat, name) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = "TimesSq_" + name; m.matrixAutoUpdate = false; group.add(m); own.push(m); return m; };
+    // (LOW: matte. The walls + the paving fill the picture, and a shiny pixel costs a slow phone twice a matte one)
+    const Std = o => { if (!cheap) return new THREE.MeshStandardMaterial(o); const { roughness, metalness, ...q } = o; return new THREE.MeshLambertMaterial(q); };
     const M = {
-        solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }), glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.2 }),
-        lit: new THREE.MeshBasicMaterial({ vertexColors: true }), painted: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.3 }),
-        pave: new THREE.MeshStandardMaterial({ map: pave, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), night: null,
+        solid: Std({ vertexColors: true, roughness: 0.86 }), glass: Std({ vertexColors: true, roughness: 0.25, metalness: 0.2 }),
+        lit: new THREE.MeshBasicMaterial({ vertexColors: true }), painted: Std({ map: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.3 }),
+        pave: Std({ map: pave, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), night: null,
     };
     M.night = new THREE.MeshBasicMaterial({ vertexColors: true });
     const solid = mk(G, M.solid, "solid"); mk(GL, M.glass, "glass"); mk(LT, M.lit, "lit"); const nw = mk(NW, M.night, "nightWindows"); mk(T, M.painted, "painted"); const pv = mk(PV, M.pave, "paving");
@@ -201,7 +203,7 @@ export function buildPlace() {
         group, cols, lamps, mats: M, tris: G.tris + GL.tris + LT.tris + NW.tris + T.tris + PV.tris,
         tick(night, quiet, wet) {
             const k = quiet ? 0.5 : 1, l = (0.72 + 0.5 * night) * (quiet ? 0.6 : 1); M.lit.color.setRGB(l, l, l); nw.visible = night > 0.12; const n = Math.min(1, night * 1.2) * k; M.night.color.setRGB(n, n, n * 0.95); M.painted.emissiveIntensity = (0.28 + 0.62 * night) * k;
-            const r = 0.8 - 0.55 * (wet || 0); if (Math.abs(M.pave.roughness - r) > 0.02) M.pave.roughness = r; const d = 1 - 0.3 * (wet || 0); M.pave.color.setRGB(d, d, d);
+            const r = 0.8 - 0.55 * (wet || 0); if (!cheap && Math.abs(M.pave.roughness - r) > 0.02) M.pave.roughness = r; const d = 1 - 0.3 * (wet || 0); M.pave.color.setRGB(d, d, d);
         },
         dispose() { for (const m of own) { m.geometry.dispose(); if (m.parent) m.parent.remove(m); } for (const m of Object.values(M)) m.dispose(); tex.dispose(); pave.dispose(); },
     };

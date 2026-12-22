@@ -8,6 +8,7 @@ import { ctx } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { crowd } from "../wallst/kit.js";
 import { LodCrowd } from "../homes/rig.js";
+import { FAR } from "../homes/skinrig.js";
 import { TOPS, BOTTOMS, HAIRS, SHEITELS } from "../homes/data.js";
 import { sayAt } from "../world/places.js";
 import { addPiece, secs, night, T } from "./state.js";
@@ -18,9 +19,9 @@ import { sfx } from "./sfx.js";
 
 export const TUNE = {
     //        stand  eve  walk  near figures  thin figures  how near each (m)
-    low: { stand: 64, eve: 120, walk: 26, near: 5, mid: 12, d: [7, 20], slow: 4 },
-    medium: { stand: 110, eve: 210, walk: 44, near: 9, mid: 24, d: [10, 28], slow: 3 },
-    high: { stand: 160, eve: 320, walk: 64, near: 16, mid: 44, d: [14, 38], slow: 2 },
+    low: { stand: 110, eve: 170, walk: 24, near: 4, mid: 12, d: [6, 17], slow: 4, cell: 0.1 },
+    medium: { stand: 150, eve: 240, walk: 44, near: 6, mid: 20, d: [8, 24], slow: 3, cell: 0.085 },
+    high: { stand: 190, eve: 330, walk: 64, near: 16, mid: 44, d: [14, 38], slow: 2, cell: 0.05 },
 };
 /** How full by the hour of the sky's day (it never sleeps, it only sits down). */
 export const FULL = h => (h < 2 ? 0.85 : h < 5 ? 0.4 : h < 8 ? 0.4 + (h - 5) * 0.12 : h < 11 ? 0.76 + (h - 8) * 0.08 : 1);
@@ -84,6 +85,7 @@ addPiece("crowd", root => {
     const ph = props(new THREE.BoxGeometry(0.085, 0.16, 0.014), new THREE.MeshBasicMaterial({ color: "#BFE8FF" }), 48, "TimesSqCrowd_phones"), um = props(new THREE.ConeGeometry(0.62, 0.26, 8, 1, true).translate(0, 2.13, 0), new THREE.MeshStandardMaterial({ color: "#ffffff", side: THREE.DoubleSide, roughness: 0.6 }), 90, "TimesSqCrowd_umbrellas");
     g.add(ph, um); const uc = ["#212121", "#C62828", "#1565C0", "#F9A825", "#212121", "#6A1B9A"].map(C3);
     const cam = new THREE.Vector3(), dir = new THREE.Vector3(), anchor = [0, 1, 2].map(() => { const o = new THREE.Object3D(); g.add(o); return o; });
+    CROWD.sets = () => sets;
     let shoutAt = 0, chat = 6, nearest = [];
     const pose = (p, x, z, h, a, d, far) => {      // one person at one of the three details
         const S = CROWD.stats;
@@ -97,7 +99,8 @@ addPiece("crowd", root => {
     };
     return {
         tick(dt, t0, her) {
-            if (!sets) { if (!models.npcMan || !models.npcWoman) return; sets = crowd({ add: o => g.add(o), set: { camera: ctx.camera } }, N.near + N.mid, "timessq"); }
+            // (the thin figure thinner than homes': there are so many of them)
+            if (!sets) { if (!models.npcMan || !models.npcWoman) return; const c0 = FAR.cell; FAR.cell = N.cell; try { sets = crowd({ add: o => g.add(o), set: { camera: ctx.camera } }, N.near + N.mid, "timessq"); } finally { FAR.cell = c0; } }
             const o = ctx.manhattan.origin; cam.copy(ctx.camera.position); cam.x -= o.x; cam.z -= o.z; ctx.camera.getWorldDirection(dir);
             const close = cam.z > 60; g.visible = close; if (!close) { sfx.hum(0); return; }
             frame++; lodT = frame % N.slow; const t = secs(), n = night(), rain = ((ctx.atmos && ctx.atmos.rain) || (ctx.atmos && ctx.atmos.weather === "rain" ? 1 : 0)) > 0.3, holy = !!T.holy, mood = holy ? "calm" : CROWD.mood;

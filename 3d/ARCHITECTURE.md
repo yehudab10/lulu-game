@@ -1327,6 +1327,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
@@ -6809,6 +6810,27 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 202
   (ids 3900+). The food in her hand is seen by everyone near (`ctx.houseitems.addHeld` + `lend`, the `hi` field). Hers alone: the gull's dive, her shells / castle / hat / painting.
 - No server change, no new message, nothing in Dina's mode; Shabbos / Yom Tov: the stand's shutter is down, the walk, the
   bench, the sea and the Q are there.
+
+## Times Square-ish (`features/timessq/`, roadmap 85 A, `ci/timessq`)
+
+Part of Manhattan's town, north of Canal St: `layout.js` (pure numbers: streets, the two bent walls as SEGMENTS, buildings, screens, plaza, steps; `on(seg, u, b)`
+= a point u metres along a front, b out from it) → `towns/manhattan.js` adds the avenue + the north street from `layout.js › STREETS` while the switch is on, so
+traffic, paint, kerbs and the graph are the town engine's own. Everything else is built on `manhattan:built` into `ctx.manhattan.root()` and freed on `manhattan:gone`.
+- **THE SCREENS' CONTRACT** (`index.js`): `ctx.timessq.screens()` → `[{ id, size: "giant" | "big" | "small", w, h, x, z, ad }]`; `show(id, ad)` → true / false, `ad` = an id of `ads()`,
+  an object of that shape `{ id, art, name, line, c1, c2, ink, pat }` (`art` = a drawing of `art.js › ART`; never free text on a screen other players see), or null = dark. A shown
+  screen is the caller's until `release(id)`; the rest follow the rota (a third change every 24 s of the world's clock, the same on every phone). What's shown survives Shabbos and leaving.
+  24 companies fit on the sheet at once (16 are ours + 3 of the house); one more is painted into a free slot, an unseen one's slot is used again. Event `timessq:show`.
+- **How the screens move** (`screens.js`): one mesh, one shader. Each vertex carries its screen's row; a float texture (5 texels a row) says which two cells of the picture sheet it shows, its
+  two colours, the pattern behind, the countdown's mode. The sheet is painted once a visit (a few cells a frame), the drawings on clear ground; the pattern, the bounce, the change between the
+  picture and the words, the bulbs, the news band and the digits are the shader's. Changing hands = writing 5 texels. The sheet is 2048 × 4096 on HIGH, ¾ on MEDIUM, ½ on LOW.
+- **The light** (`glow.js`): no real light. A sheet over the ground sums the big screens per vertex; MEDIUM (rain) + HIGH follow each ground pixel's mirrored line of sight to the walls (`SEGS`) and
+  read a 64 × 84 picture of what glows where; halos are one more mesh. None of it by day. People: `core/nightlight.js › NL.key` turned up while she's in the square.
+- **The crowd** (`crowd.js`): places + poses are a pure function of the world's clock and a seed; three figures by distance (homes' `SkinRig`, a thinner far copy, `LodCrowd` refreshed every
+  `slow` frames); nobody behind the camera or between it and her. `CROWD.mood` is the ball's.
+- **The ball**: `drop.js` (pure): `dropOf(year)`, `next(ms)`, `stateAt(ms)` → `up · eve · fall · party · down · lit · rest`. `ctx.timessq.debug.ball.at(ms, hold?)` pretends a time. The dark round midnight = `G.atmosClock`, only
+  while nobody else drives it, handed back when she walks out.
+- `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
+- **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
 

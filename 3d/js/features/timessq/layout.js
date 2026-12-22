@@ -67,6 +67,9 @@ export const BUILDINGS = [
     { id: "e7", front: [["eastN", 84, E2]], h: 56, wall: "#607D8B", trim: "#ECEFF1", shops: [2, 6] },
 ];
 export const DEPTH = D;
+/** What the tall fronts hide (upright rectangles inside their footprints, town-local): the town's culling reads them. */
+export const OCCLUDERS = BUILDINGS.filter(b => b.h >= 44).flatMap(b => b.front.flatMap(([s, u0, u1]) => { const S = SEGS[s], out = []; if (Math.abs(S.nx) < 0.01 || Math.abs(S.nz) < 0.01) { const p = on(s, u0 + 1, -2), q = on(s, u1 - 1, -D + 1); return [{ x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) }]; }
+    for (let u = u0; u < u1 - 2; u += 7) { const a = on(s, u, -2), c = on(s, Math.min(u1, u + 7), -2), e = on(s, u + 3.5, -D + 3), z0 = Math.min(a.z, c.z), z1 = Math.max(a.z, c.z), xs = S.nx > 0 ? [Math.min(e.x, a.x) - 4, Math.min(a.x, c.x)] : [Math.max(a.x, c.x), Math.max(e.x, a.x) + 4]; out.push({ x0: xs[0], x1: xs[1], z0, z1 }); } return out; }));
 
 /** THE THEATER's front (ci/broadway builds behind it): the door on the pavement, in town-local metres, and the way out of it. */
 export const THEATER = (() => { const p = on("eastS", 68, 0.4), S = SEGS.eastS; return { id: "schmaltz", name: "THE SCHMALTZ", x: p.x, z: p.z, nx: S.nx, nz: S.nz, seg: "eastS", u0: 52, u1: 84, door: 68 }; })();

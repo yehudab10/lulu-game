@@ -39,10 +39,10 @@ module.exports = {
     }
     // December 31: from the plaza, by its clock (s from midnight)
     if (!await g(`!!ctx.timessq`)) return;
-    const clock = s => t.L(`import("./js/features/timessq/drop.js").then(m => __lulu3d.ctx.timessq.debug.ball.at(m.dropOf(2026).at + ${s} * 1000))`);
+    const clock = s => t.L(`import("./js/features/timessq/drop.js").then(m => __lulu3d.ctx.timessq.debug.ball.at(m.dropOf(2026).at + ${s} * 1000, true))`);
     for (const [name, s] of [["ball-evening", -7200], ["ball-count", -9.6], ["ball-midnight", 5], ["ball-after", 1500]]) {
       if (!want(name) && !want(name + "-walk")) continue;
-      await time("night"); await clock(s - 3); await t.frames(20); await cam(name, [-96, 2.6, 262], [-72, 33, 400], 60, 75); await clock(s); await stand(name + "-walk", -98, 262, 0.15, 30);
+      await time("night"); await clock(s); await t.frames(20); await cam(name, [-96, 2.6, 262], [-72, 33, 400], 60, 75); await clock(s); await stand(name + "-walk", -98, 262, 0.15, 30);
     }
     t.check("nothing threw", !(await g(`ctx.timessq.debug.err()`)), await g(`ctx.timessq.debug.err()`));
   },

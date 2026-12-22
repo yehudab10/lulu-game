@@ -1,7 +1,7 @@
 // features/timessq/ball.js — 🎆 THE BALL on the tower, and December 31: the clock on the screens from six in the evening, the sixty seconds
 // it comes down, everyone counting, midnight (confetti, fireworks, the year in lights), the day after. drop.js says what time it is — the
 // same second on every screen in the world, 0 messages. It is night in the square round midnight whatever the sky says elsewhere.
-//   debug: ctx.timessq.debug.ball.at(ms) pretends it is ms now (the clock runs on from there) · .at(null) the real clock again
+//   debug: ctx.timessq.debug.ball.at(ms) pretends it is ms now (the clock runs on from there; .at(ms, true): it stands still) · .at(null) the real clock again
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { sfx } from "./sfx.js";
@@ -12,10 +12,10 @@ import { stateAt, face, next } from "./drop.js";
 import { words } from "./art.js";
 import { CROWD } from "./crowd.js";
 
-export const B = { off: null, S: null, mesh: null, done: null, said: 0, sky: null, last: "", ten: 0, own: null };
-export const now = () => (ctx.worldClock ? ctx.worldClock.now() : Date.now()) + (B.off || 0);
+export const B = { off: null, hold: null, S: null, mesh: null, done: null, said: 0, sky: null, last: "", ten: 0, own: null };
+export const now = () => B.hold != null ? B.hold : (ctx.worldClock ? ctx.worldClock.now() : Date.now()) + (B.off || 0);
 export const state = () => stateAt(now());
-const TOP = TOWER.h + 3 + TOWER.pole - 1.2, BOT = TOWER.h + 6.2, BZ = TOWER.z0 + 7, BR = 2.6;
+const TOP = TOWER.h + 3 + TOWER.pole - 1.2, BOT = TOWER.h + 8.8, BZ = TOWER.z0 + 7, BR = 2.6;
 const GIANTS = SCREENS.filter(s => s.size === "giant").map(s => s.id), BIGS = SCREENS.filter(s => s.size !== "small").map(s => s.id);
 
 function yearPicture(year) {
@@ -46,7 +46,7 @@ void main() { float s = abs(vS); vec3 h = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.
     let year = 0; const ygeo = new THREE.PlaneGeometry(13, 4.4), ymat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.FrontSide }), ym = new THREE.Mesh(ygeo, ymat);
     ym.position.set(TOWER.cx, TOWER.h + 3.7, TOWER.z0 - 0.4); ym.rotation.y = Math.PI; ym.name = "TimesSqBall_year"; g.add(ym);
     // confetti: a cloud that falls for ever round her (moved in the shader), a layer that stays on the ground; fireworks over the tower
-    const low = ((ctx.gfx && ctx.gfx.tier) || "medium") === "low", NF = low ? 420 : 1100, NG = low ? 380 : 900, conf = flakes(NF), lay = litter(NG), fw = fireworks(low ? 5 : 8);
+    const low = ((ctx.gfx && ctx.gfx.tier) || "medium") === "low", NF = low ? 480 : 1500, NG = low ? 380 : 900, conf = flakes(NF), lay = litter(NG), fw = fireworks(low ? 5 : 8);
     g.add(conf, lay, fw);
     B.done = null; B.last = "";
     return {
@@ -114,7 +114,7 @@ function flakes(n) {
         // (each flake keeps to its own column of the world: the box round her only decides which columns are drawn)
         vertexShader: `attribute vec3 aS, aC; uniform float uT, uK; uniform vec2 uO; varying vec3 vC;
 void main() { vec2 w = aS.xy * 56.0; w = mod(w - uO + 28.0, 56.0) - 28.0; float v = 1.3 + aS.z * 1.4, y = mod(aS.z * 397.0 - uT * v, 24.0), a = uT * (1.5 + aS.x * 4.0) + aS.y * 40.0;
-    vec3 q = position * vec3(0.075, 0.045, 0.0); float c = cos(a), s = sin(a); q = vec3(q.x * c, q.y * s, q.y * c + q.x * s); vC = aC * (0.62 + 0.38 * abs(s)); w += vec2(sin(uT * 0.9 + aS.x * 30.0), cos(uT * 0.7 + aS.y * 30.0)) * 0.7;
+    vec3 q = position * vec3(0.1, 0.06, 0.0); float c = cos(a), s = sin(a); q = vec3(q.x * c, q.y * s, q.y * c + q.x * s); vC = aC * (0.62 + 0.38 * abs(s)); w += vec2(sin(uT * 0.9 + aS.x * 30.0), cos(uT * 0.7 + aS.y * 30.0)) * 0.7;
     if (aS.y > uK) q *= 0.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(q + vec3(w.x, y, w.y), 1.0); }`,
         fragmentShader: "varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0);\n#include <colorspace_fragment>\n}" }));
     m.frustumCulled = false; m.name = "TimesSqBall_confetti"; m.visible = false; return m;
@@ -141,7 +141,7 @@ void main() { float P = 2.6 + aS.x * 0.17, tt = uT + aS.x * 0.71, n = floor(tt /
 const clock = at => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 on("boot", () => {
     ctx.timessq.ball = { get now() { return state(); }, next: () => next(now()), clock: at => clock(at) };
-    ctx.timessq.debug.ball = { B, at(ms) { B.off = ms == null ? null : ms - (ctx.worldClock ? ctx.worldClock.now() : Date.now()); B.done = null; B.last = ""; return state().phase; } };
+    ctx.timessq.debug.ball = { B, at(ms, hold = false) { B.hold = hold ? ms : null; B.off = ms == null ? null : ms - (ctx.worldClock ? ctx.worldClock.now() : Date.now()); B.done = null; B.last = ""; return state().phase; } };
     try {
         if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "notice", id: "timessqBall", order: 30,
             visible: () => { if (!timessqOn()) return false; const S = state(); return S.left > 0 && S.left < 14 * 3600 && !shut(); },

@@ -1,6 +1,6 @@
 // features/timessq/glow.js — 💡 THE LIGHT OF THE SCREENS without a single real light: (1) a coarse sheet over the roads + the plaza that adds
 // what the big screens throw on it (summed per corner of the sheet, not per pixel), (2) on MEDIUM / HIGH the screens mirrored in
-// the ground — a faint gloss at night, long streaks in the rain: each pixel of the ground follows its mirrored line of sight to the walls and reads a
+// the ground — long streaks in the rain, on HIGH a faint gloss on any night: each pixel of the ground follows its mirrored line of sight to the walls and reads a
 // 64 × 84 picture of what glows where, and (3) a soft halo in the air round the big ones after dark. Three draws at most, none of them by day.
 import * as THREE from "three";
 import { SCREENS, SEGS, ELBOW, NORTH, CANAL, on, aveX, BX, SEC } from "./layout.js";
@@ -12,7 +12,7 @@ const LAMPS = LIT.flatMap(({ S, k }) => pieces(S.parts).list.map(p => { const u 
 const NL = LAMPS.length;
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 
-export function buildGlow({ mirror = true } = {}) {
+export function buildGlow({ mirror = true, dry = true } = {}) {
     const group = new THREE.Group(); group.name = "TimesSqGlow";
     // the sheet: strips across the square from Canal St to the north end, a few metres past the kerb line of the walls
     const pos = [], idx = [], NX = 26, z0 = CANAL + 1, z1 = NORTH + 6, NZ = 64;
@@ -21,13 +21,14 @@ export function buildGlow({ mirror = true } = {}) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeBoundingSphere();
     const map = new Uint8Array(MU * MY * NS * 4), tmap = new THREE.DataTexture(map, MU, MY * NS, THREE.RGBAFormat); tmap.minFilter = tmap.magFilter = THREE.LinearFilter; tmap.needsUpdate = true;
     const U = {
-        uK: { value: 0 }, uWet: { value: 0 }, uT: { value: 0 }, tMap: { value: tmap }, uCam: { value: new THREE.Vector3() },
+        uDry: { value: dry ? 1 : 0 }, uK: { value: 0 }, uWet: { value: 0 }, uT: { value: 0 }, tMap: { value: tmap }, uCam: { value: new THREE.Vector3() },
         uL: { value: LAMPS.map(l => new THREE.Vector4(l.x, l.y, l.z, l.a)) }, uLn: { value: LAMPS.map(l => new THREE.Vector2(l.nx, l.nz)) }, uLc: { value: LAMPS.map(() => new THREE.Vector3()) },
         uA: { value: KEYS.map(k => new THREE.Vector4(SEGS[k].a.x, SEGS[k].a.z, SEGS[k].ux, SEGS[k].uz)) }, uN: { value: KEYS.map(k => new THREE.Vector3(SEGS[k].nx, SEGS[k].nz, SEGS[k].L)) },
     };
+    // (MEDIUM: the five walls that fill the picture, two taps, one ripple — a good half cheaper, the same look on a phone)
     const mat = new THREE.ShaderMaterial({
         name: "TimesSqGlow", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
-        uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), U), defines: mirror ? { MIRROR: 1 } : {},
+        uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), U), defines: mirror ? { MIRROR: 1, PLANES: dry ? NS : 5, TAPS: dry ? 4 : 2 } : {},
         vertexShader: `uniform vec4 uL[${NL}]; uniform vec2 uLn[${NL}]; uniform vec3 uLc[${NL}]; varying vec3 vGlow, vP;
 #include <common>
 #include <fog_pars_vertex>
@@ -36,7 +37,7 @@ void main() { vP = position; vec3 s = vec3(0.0);
     vGlow = s; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
 }`,
-        fragmentShader: `uniform float uK, uWet, uT; uniform sampler2D tMap; uniform vec3 uCam; uniform vec4 uA[${NS}]; uniform vec3 uN[${NS}]; varying vec3 vGlow, vP;
+        fragmentShader: `uniform float uK, uWet, uT, uDry; uniform sampler2D tMap; uniform vec3 uCam; uniform vec4 uA[${NS}]; uniform vec3 uN[${NS}]; varying vec3 vGlow, vP;
 #include <common>
 #include <fog_pars_fragment>
 float hh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -44,13 +45,21 @@ float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 void main() {
     float gm = max(vGlow.r, max(vGlow.g, vGlow.b)); vec3 c = pow(vGlow / (gm + 1e-4), vec3(1.5)) * gm * 0.34;
     #ifdef MIRROR
+    if (uWet > 0.03 || uDry > 0.5) {
     vec3 R = normalize(vP - uCam); R.y = -R.y; float fr = pow(1.0 - clamp(R.y, 0.0, 1.0), 3.0);
-    float rip = (ns(vP.xz * 1.7) - 0.5) * 0.11 + (ns(vP.xz * 7.0 + uT * 1.5) - 0.5) * 0.05 * uWet; R.x += rip; R.z += rip * 0.6;
+    
+    #if TAPS > 2
+    float rip2 = (ns(vP.xz * 7.0 + uT * 1.5) - 0.5) * 0.05 * uWet;
+    #else
+    float rip2 = sin(vP.x * 9.0 + uT * 2.0) * sin(vP.z * 7.0 - uT * 1.6) * 0.012;
+    #endif
+    float rip = (ns(vP.xz * 1.7) - 0.5) * 0.11 + rip2;  R.x += rip; R.z += rip * 0.6;
     float best = 1e6, bu = 0.0, by = 0.0; int bk = -1;
-    for (int k = 0; k < ${NS}; k++) { float den = dot(R.xz, uN[k].xy); if (den > -1e-4) continue; float t = dot(uA[k].xy - vP.xz, uN[k].xy) / den; if (t < 0.0 || t > best) continue; float u = dot(vP.xz + R.xz * t - uA[k].xy, uA[k].zw); if (u < 0.0 || u > uN[k].z) continue; best = t; bu = u / uN[k].z; by = R.y * t; bk = k; }
+    for (int k = 0; k < PLANES; k++) { float den = dot(R.xz, uN[k].xy); if (den > -1e-4) continue; float t = dot(uA[k].xy - vP.xz, uN[k].xy) / den; if (t < 0.0 || t > best) continue; float u = dot(vP.xz + R.xz * t - uA[k].xy, uA[k].zw); if (u < 0.0 || u > uN[k].z) continue; best = t; bu = u / uN[k].z; by = R.y * t; bk = k; }
     if (bk >= 0) { vec3 m = vec3(0.0); float spread = 0.06 + 0.1 * uWet;
-        for (int j = 0; j < 4; j++) { float y = by * (1.0 + (float(j) - 1.5) * spread * 2.0) / ${YH}.0; if (y < 1.0) { float v = (float(bk) * ${MY}.0 + clamp(y * ${MY}.0, 0.5, ${MY}.0 - 0.5)) / ${MY * NS}.0; m += texture2D(tMap, vec2(bu, v)).rgb; } }
-        float pud = smoothstep(0.42, 0.62, ns(vP.xz * 0.23)); c += m * 0.25 * fr * mix(0.16, 0.6 + 0.75 * pud, uWet); }
+        for (int j = 0; j < TAPS; j++) { float y = by * (1.0 + (float(j) - float(TAPS) * 0.5 + 0.5) * spread * (8.0 / float(TAPS))) / ${YH}.0; if (y < 1.0) { float v = (float(bk) * ${MY}.0 + clamp(y * ${MY}.0, 0.5, ${MY}.0 - 0.5)) / ${MY * NS}.0; m += texture2D(tMap, vec2(bu, v)).rgb; } }
+        float pud = smoothstep(0.42, 0.62, ns(vP.xz * 0.23)); c += m / float(TAPS) * fr * mix(0.16, 0.6 + 0.75 * pud, uWet); }
+    }
     #endif
     c *= uK; c /= 1.0 + 0.9 * max(c.r, max(c.g, c.b));      // (a bright puddle, never a white one)
     gl_FragColor = vec4(c, 1.0);

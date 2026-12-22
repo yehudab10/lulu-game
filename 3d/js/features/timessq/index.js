@@ -19,9 +19,11 @@
 //  Events: timessq:built { root } · timessq:gone · timessq:show { id, ad } · timessq:midnight { year }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
+import { NL } from "../../core/nightlight.js";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { SWITCH, NAME, ADS, HOUSE, TICKER, L } from "./data.js";
-import { SCREENS, THEATER, SEGS, inSquare, on as onWall } from "./layout.js";
+import { PL } from "../town/plan.js";
+import { SCREENS, THEATER, SEGS, OCCLUDERS, inSquare, on as onWall } from "./layout.js";
 import { buildPlace } from "./place.js";
 import { buildScreens, widthOf } from "./screens.js";
 import { buildGlow } from "./glow.js";
@@ -32,16 +34,22 @@ import "./ball.js";
 const adOf = a => (typeof a === "string" ? ADS.concat(HOUSE).find(x => x.id === a) || null : a || null);
 // ── the rota until ci/adspend decides: every ROTA s a third of the screens change, the same on every phone ──
 const ROTA = 24;
-function rotaAd(k, n) { return ADS[(k * 5 + Math.floor(k / 16) * 3 + Math.floor((n + (k % 3)) / 3) * 7) % ADS.length]; }
+const MID = SCREENS.map(S => { const p = S.parts[Math.floor(S.parts.length / 2)]; return onWall(p[0], (p[1] + p[2]) / 2, 1); });
+/** Who is on every screen in round n (pure): never the same picture twice within a glance (45 m). */
+export function rotaOf(n) {
+    const out = [];
+    SCREENS.forEach((S, k) => { let i = (k * 5 + Math.floor((n + (k % 3)) / 3) * 7) % ADS.length; for (let j = 0; j < ADS.length && out.some((a, q) => a === ADS[i] && Math.hypot(MID[q].x - MID[k].x, MID[q].z - MID[k].z) < 45); j++) i = (i + 3) % ADS.length; out.push(ADS[i]); });
+    return out;
+}
 function dress(force = false) {
     const X = T.X; if (!X) return;
     const holy = shut() ? (ctx.seasons && ctx.seasons.day && (ctx.seasons.day() || {}).yomtov && !(ctx.seasons.day() || {}).shabbos ? "goodyomtov" : "goodshabbos") : null;
     const n = Math.floor(secs() / ROTA);
     if (!force && holy === T.holy && n === T.rota) return;
     const all = force || holy !== T.holy; T.holy = holy; T.rota = n;
-    X.quiet(!!holy);
+    X.quiet(!!holy); const turn = holy ? null : rotaOf(n);
     SCREENS.forEach((S, k) => {
-        const want = holy ? adOf(holy) : T.theirs.has(S.id) ? T.theirs.get(S.id) : rotaAd(k, n);
+        const want = holy ? adOf(holy) : T.theirs.has(S.id) ? T.theirs.get(S.id) : turn[k];
         if (all || X.shown[k] !== want) X.set(S.id, want, !all);
     });
     if (T.W) T.W.colors(k => X.colorOf(k), holy ? 0.35 : 1);
@@ -60,10 +68,12 @@ function build(root) {
     if (T.P || !timessqOn() || !root) return;
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", t0 = performance.now();
     T.root = root;
-    T.P = buildPlace(); root.add(T.P.group);
+    T.P = buildPlace({ cheap: tier !== "high" }); root.add(T.P.group);
     T.X = buildScreens({ scale: tier === "low" ? 0.5 : tier === "medium" ? 0.75 : 1 }); T.X.mesh.visible = false; root.add(T.X.mesh);
-    T.W = buildGlow({ mirror: tier !== "low" }); root.add(T.W.group);
+    T.W = buildGlow({ mirror: tier !== "low", dry: tier === "high" }); root.add(T.W.group);
     for (const [x, z, r] of T.P.cols) { const w = ctx.manhattan.toWorld(x, z); ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); }
+    // (what stands behind the tall fronts isn't drawn: the town's own line-of-sight test gets their footprints)
+    T.occ = OCCLUDERS.map(r => Object.assign({ timessq: true }, r)); T.occL = [PL.OCCLUDERS]; PL.OCCLUDERS.push(...T.occ);
     T.rota = -1; T.holy = null; T.newsT = 0; dress(true); T.X.news(news());
     for (const p of PIECES) { try { T.parts.push(Object.assign({ name: p.name }, p.build(root) || {})); } catch (e) { fail(p.name, e); } }
     root.updateMatrixWorld(true);
@@ -74,7 +84,8 @@ function drop() {
     if (!T.P) return;
     emit("timessq:gone", {});
     for (const p of T.parts) { try { if (p.dispose) p.dispose(); } catch (e) { fail(p.name, e); } }
-    T.parts = [];
+    if (T.occ) for (const r of T.occ) for (const L of T.occL || []) { const i = L.indexOf(r); if (i >= 0) L.splice(i, 1); }
+    T.occ = T.occL = null; T.parts = []; keyK = 0; NL.key = KEY0;
     T.W.dispose(); T.X.mesh.removeFromParent(); T.X.dispose(); T.P.dispose(); T.P.group.removeFromParent();
     T.P = T.X = T.W = null; T.root = null;
 }
@@ -92,9 +103,15 @@ hook("hud", dt => {
         T.near = !!(her && her.z > -60); 
         T.X.tick(t, n); T.P.tick(n, !!T.holy, wet); T.W.tick(t, n, wet, ctx.camera && ctx.manhattan ? camLocal() : null);
         if ((T.cullT -= dt) < 0) { T.cullT = 0.5; dress(); if ((T.newsT += 0.5) > 60) { T.newsT = 0; T.X.news(news()); } }
+        lift(dt, her);
         for (const p of T.parts) if (p.tick) { try { p.tick(dt, t, her); } catch (e) { fail(p.name, e); p.tick = null; } }
     } catch (e) { fail("tick", e); }
 });
+// The people + her in the light of all those screens: the night's one soft key (core/nightlight.js, already in every scene) is turned up while
+// she's in the square, and back down as she walks out. No new light.
+const KEY0 = NL.key, KEY1 = 1.05;
+let keyK = 0;
+function lift(dt, her) { const want = her && her.z > 196 && !T.holy ? Math.min(1, (her.z - 196) / 24) : 0; keyK += (want - keyK) * Math.min(1, dt * 2); NL.key = KEY0 + (KEY1 - KEY0) * keyK; }
 const _c = new THREE.Vector3();
 function camLocal() { const c = ctx.camera.position, o = ctx.manhattan.origin; return _c.set(c.x - o.x, c.y, c.z - o.z); }
 
