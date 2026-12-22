@@ -11,7 +11,7 @@ import { registerKind } from "../../traffic.js";
 import { lodBody } from "./ambient.js";
 import { nearCarsMesh, setShapeAt } from "./carshape.js";
 import { skyUniforms } from "./nearcars.js";
-import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
+import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, keptOut, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
 
 registerKind("town_van", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#C3C8CE" } });
 registerKind("town_bus", { len: 10.6, halfW: 1.25, circles: [-3.6, -1.2, 1.2, 3.6], r: 1.3, mass: 5, model: "roadevents_school_bus", paint: false });
@@ -314,7 +314,7 @@ function drive(dt, c) {
 
 function beginTurn(c, T, st, node) {
     const R = routeOf(c.kind);
-    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node));
+    let moves = movesFrom(node).filter(m => m.node && !(m.street === T.street && m.dir === -T.dir) && !blocked(m.street, m.dir, node) && !keptOut(m.street, m.dir, node));
     if (R) { const ok = moves.filter(m => R.has(m.street)); if (ok.length) moves = ok; }
     if (!moves.length) { T.dir = -T.dir; c.dir = T.dir; T.node = nodeAhead(st, c.s - st.base, T.dir); return; }
     const straight = moves.find(m => m.street === T.street);
@@ -426,6 +426,7 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
         const dir = C.rnd() < 0.5 ? 1 : -1;
         if (blocked(st.id, 1, st.cross[seg].node) && dir > 0) continue;
         if (blocked(st.id, -1, st.cross[seg + 1].node) && dir < 0) continue;
+        if (keptOut(st.id, 1, st.cross[seg].node)) continue;
         const p = streetPoint(st, along, laneD(dir), _p);
         const w = toWorld(p.x, p.z, _nw), wx = w.x, wz = w.z;
         if (Math.hypot(wx - car.pos.x, wz - car.pos.z) < minD) continue;

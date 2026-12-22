@@ -113,6 +113,8 @@ export default {
     exits: [],
     traffic: { town_carsvc: 5, town_citybus: 1, cop: 1 },
     routes: { town_citybus: ["Broadway", "Gelt St", "West St", "Canal St"] },
+    // 🌃 Times Square-ish runs its own traffic round the bow-tie, and has the light (features/timessq/flow.js)
+    signals: TSQ.on ? [["Broadway", TS.avenue.name]] : [], keepOut: TSQ.on ? [{ street: "Broadway", from: ZC, to: 999 }, { street: TS.avenue.name, from: -999, to: 9999 }, { street: TS.top.name, from: -9999, to: 9999 }] : [],
     speedLimitMph: 25, speedingMph: 46,
     parkRate: 0.5,
     parked: [{ key: "town_mw_sedan_lod", w: 1, paints: ["#F2C230", "#26282D", "#F2C230", "#B0BEC5", "#1E3A5F", "#F5F5F5"] }],

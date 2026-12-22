@@ -63,5 +63,18 @@ export const L = {
     crowd: ["Is THIS it? It's smaller in real life. No, wait. Bigger.", "Keep walking! KEEP — why did you stop?!", "Take one of me. Now one where I'm not blinking.", "Excuse me, where's Times Square?", "I live here. I've never looked up. Is there something up there?", "Nine dollars. For WATER.", "Everybody hold hands! Where's Shimmy?", "My neck. My NECK.", "Follow the flag! No, OUR flag!"],
     crowdBefore: ["I've been standing here since Tuesday.", "Is this the line?", "It's going to drop. That's it. It drops.", "My feet left an hour ago.", "I can see it! No, that's a pigeon.", "We came from New Jersey. All of us.", "Where's the bathroom? There's no bathroom."],
     crowdAfter: ["So… that's it?", "Now everyone goes to one train. ONE.", "Best sixty seconds of standing for nine hours.", "Same time next year? Never again. See you there.", "I got confetti in my kugel."],
+    // 🚕 the traffic (traffic.js, agent.js)
+    traffic: {
+        board: "HOP ON. HOP OFF. OY, HOP ON.",
+        stuck: ["Lady! It's a ROAD!", "You parking or you praying?", "I got a meter running here. For ME.", "Green! It was green! Now look at it.", "Take a picture, it moves faster."],
+        honk: ["I'm honking too! It doesn't help!", "Honk again. The light LOVES it.", "Where do you want me to go? UP?", "I've been on this block since Purim.", "That's not a horn. THIS is a horn."],
+        van: ["Two minutes! I said two minutes AN HOUR ago!", "What? I got my blinkers on!", "Go around! Everybody goes around!"],
+        bus: ["And on your left… traffic. On your right… more traffic.", "That honking you hear is authentic, folks.", "This lady is a real New Yorker! Wave!"],
+        pedicab: ["Four dollars a minute! It's been eleven minutes!", "I got one gear, lady. And one knee.", "You want a lift? Only slightly slower."],
+        dodge: ["HEY! I'm walkin' here!", "I have the light! I THINK I have the light!", "My foot! …No, it's fine. My FOOT, though!", "Watch it, pinky!", "I nearly dropped my pretzel!"],
+        agent: { warn: ["Miss. MISS. You're in the BOX.", "That's a box, miss. You're blocking it."], write: ["I'm writing. You see me writing?", "How do you spell \"in the way\"?"], away: ["Yeah, you BETTER move!", "Saved by the clutch!", "I had half a ticket written! HALF!"], done: ["Don't block the box. Have a nice day.", "It says BOX. It doesn't say PARKING."], honk: ["Honk at me again. Go ahead.", "I heard you. Bensonhurst heard you."] },
+        ticket: "🎫 Blocking the box — Broadway + Seventh-ish",
+        lulu: ["I was in it for ONE second! …Ninety seconds!", "It's not my box! Whose box is it?!"],
+    },
     phone: { before: at => `The ball drops at Times Square-ish tonight, ${at}`, moved: at => `The ball rests on Shabbos. It drops ${at}` },
 };

@@ -15,5 +15,5 @@ export const night = () => (T.force.night != null ? T.force.night : (ctx.atmos &
 export function herLocal() { const M = ctx.manhattan; if (!M || !M.in()) return null; const p = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : ctx.car && ctx.car.pos; return p ? M.toLocal(p.x, p.z) : null; }
 /** Another file's piece of the square: build(root) → { tick?(dt, t, her), dispose?() }. */
 export const PIECES = [];
-export function addPiece(name, build) { PIECES.push({ name, build }); }
+export function addPiece(name, build, first = false) { PIECES[first ? "unshift" : "push"]({ name, build }); }      // (first: its tick runs before the others')
 
