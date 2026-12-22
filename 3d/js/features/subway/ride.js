@@ -31,6 +31,7 @@ const ST = () => ctx.useit && ctx.useit.debug && ctx.useit.debug.station;
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const chased = () => !!((ctx.law && ctx.law.chasing) || (ctx.foot && ctx.foot.chasing));
 const winter = () => { const m = (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth(); return m >= 10 || m <= 2; };
+const STEP = { lost: null, paid: false };
 /** The ride now: { tr, i, from, to, ahead, key } | null. */
 export const RIDING = { now: null, rt: null, err: null, last: null };
 const _r = {};
@@ -50,17 +51,22 @@ function begin(from, q) {
     if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
     return N;
 }
+/** The fare on the run: the card taps, two coins; with none in her pocket the agent waves her through, and remembers. */
+function payOnTheRun(where) {
+    if (holy()) return;
+    if (coins() >= FARE.price && wallet.spend(FARE.price)) { H.toast(`−${FARE.price} 💰`, "red"); emit("subway:fare", { stop: where, how: "paid" }); return; }
+    S3.owes++; saveSoon();
+    const F = footF(); if (F && F.lulu && ctx.state === "footRun" && ctx.foot.say) ctx.foot.say(F.lulu.obj, pick(FSAY.broke).replace("*sigh* ", ""), 2.4);
+    emit("subway:fare", { stop: where, how: "owes" });
+}
+// (the lines that leave town begin in features/qtrain: the same fare, unless she has paid it — up from a platform, or staying on)
 /** ✋ at a station's door while her train stands there: straight through — the card taps on the way — up the stairs and on. Then the car is
  *  round her as soon as it's ready. (With time to spare she goes IN instead: the hall, the platform, below.) */
 export function board({ s: from, q }) {
     const F = footF(), L = F && F.lulu;
     if (!L || RIDING.now) return false;
     if (chased()) { if (ctx.foot.say) ctx.foot.say(L.obj, SAY.chased, 2.8); emit("useit:train", { from: from.name, to: null, refused: true }); return false; }
-    // (the fare on the run: two coins; with none in her pocket the agent waves her through, and remembers)
-    if (!holy()) {
-        if (coins() >= FARE.price && wallet.spend(FARE.price)) { H.toast(`−${FARE.price} 💰`, "red"); emit("subway:fare", { stop: from.name, how: "paid" }); }
-        else { S3.owes++; saveSoon(); if (ctx.foot.say) ctx.foot.say(L.obj, pick(FSAY.broke).replace("*sigh* ", ""), 2.4); emit("subway:fare", { stop: from.name, how: "owes" }); }
-    }
+    payOnTheRun(from.name);
     warm();
     const N = begin(from, q), tr = N.tr;
     let t = 0;
@@ -86,7 +92,6 @@ function done() { const S = ST(); if (S) S.ST.riding = null; RIDING.now = null; 
 
 // (from one room straight into the next: the state between them — a room can't open while the one before it is still the state)
 registerState("subwayStep", { hud: true, touch: false, pausable: false, world: false, driving: false, update() { if (STEP.lost && ctx.stateT > 0.5) { STEP.lost(); } } });
-const STEP = { lost: null };
 /** Into room `id` from the street or from another room of ours. `lost`: it couldn't be opened → back to the street. */
 function enter(id, opts, lost) {
     const F = footF(); if (!F) return false;
@@ -219,7 +224,7 @@ function waysOf(s, v) {
         const standing = () => { const r = railAt(tr, railNow(), _r); return !!(r.on && r.dwell && Math.abs(r.z - s.zc) < 1); };
         const on = () => {
             if (ahead.length) { const N = begin(s, { tr, i, to: ahead[0] }); inside(N); return; }
-            const R = tr.prof; line.board(line.L.id, line.L.id[0] + Math.floor((railNow() + R.off) / R.P));           // (this train leaves town: the line's own ride)
+            const R = tr.prof; STEP.paid = true; line.board(line.L.id, line.L.id[0] + Math.floor((railNow() + R.off) / R.P));           // (this train leaves town: the line's own ride)
         };
         const way = { dir, sign: names[0], sub: names.length > 1 ? "then " + names.slice(1).join(" · ") : "last stop", standing,
             go: dash => (dash && standing() ? on() : enter("subwayPlatform", { visit: { stop: s.name, zc: s.zc, dir, sign: names[0], tr, i, on, down: () => hall(s, true) }, exit: () => leaveTo(UP.v, s) }, () => street(s))) };
@@ -266,6 +271,11 @@ on("boot", () => {
     if (ctx.town && ctx.town.allowState) for (const s of ["interior", "subwayStep"]) ctx.town.allowState(s);
     const b = addTouchButton({ id: "subwayLook", emoji: "🎥", label: LABEL.outside, action: "camera", visible: () => !!(RIDING.rt && !RIDING.rt.disposed && RIDING.rt.data.win) });
     if (b) paintButton(b, S3.outside);
+    for (const l of LINES) on(l.L.event, e => {
+        if (!e || e.phase !== "on" || !enabled()) return;
+        if (RIDING.now) done(); else if (!STEP.paid) payOnTheRun(l.Q.from === "home" ? l.L.ride.stop : l.L.id);
+        STEP.paid = false;
+    });
     const T = ST() && ST().TRAIN;
     if (!T) return;
     // (the in-town ride of Midwood's Q is ours; another town's own line — Jerusalem's tram — keeps station.js's)

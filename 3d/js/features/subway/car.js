@@ -49,7 +49,7 @@ export function shell(rt, { strip = null, ads = [], dark = false } = {}) {
     for (const e of [-1, 1]) { B.box(W * 2 + 0.2, HH, 0.1, "#C9CDD0", 0, HH / 2, e * LEN); B.box(0.8, 1.95, 0.04, "#AEB4B9", 0, 0.98, e * (LEN - 0.06)); B.box(0.42, 0.6, 0.03, "#26333C", 0, 1.5, e * (LEN - 0.09)); B.box(0.05, 0.16, 0.05, "#5C6166", 0.3, 1.0, e * (LEN - 0.1)); }
     // the doors on the far side never open here: baked with the rest
     for (const z of C.doors) for (const e of [-1, 1]) leaf(B, -1, z + e * C.doorW / 4);
-    { const m = B.bake(); if (m) { m.layers.set(1); m.name = "SubwayShell"; } }          // (drawn first, the town behind it: window.js)
+    { const m = B.bake(); if (m) m.name = "SubwayShell"; }          // (over the living town it is drawn first: window.js)
     // …the platform's side: two leaves a door, one mesh for every leaf that slides the same way
     const slide = [-1, 1].map(e => { const K = kit(rt); for (const z of C.doors) leaf(K, 1, z + e * C.doorW / 4); const m = K.bake(); m.name = "SubwayDoor"; return m; });
     // the ceiling's light strips

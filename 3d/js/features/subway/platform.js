@@ -43,6 +43,7 @@ for (const [z, ry] of [[-5.6, 0], [-5.63, Math.PI], [12.4, 0], [12.37, Math.PI]]
     const P = tr.obj.parent, base = new THREE.Matrix4().makeRotationY(flip ? Math.PI : 0).setPosition(R.x + tr.cfg.track, R.top + 0.3 + FLOOR, v.zc);
     d.win = liveWindow(rt, { full: true, place: mm => { P.updateWorldMatrix(true, false); return mm.multiplyMatrices(P.matrixWorld, base); } });
     rt.set.keyLevel = 0; rt.set.fill.intensity = 0; rt.set.scene.userData.vignette = false;
+    { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); }
     // ✋
     d.on = rt.hot({ id: "on", x: 1.8, z: DOORS[0], r: 3.2, enabled: () => d.here && !d.leave, label: LB.on + v.sign, action: () => board(rt) });
     rt.hot({ id: "down", x: 2.35, z: -2.6, r: 1.0, label: LB.down, enabled: () => !d.leave, action: () => { d.leave = true; v.leave = v.down; rt.leave(); } });

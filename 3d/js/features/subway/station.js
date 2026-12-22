@@ -74,7 +74,7 @@ function build(rt) {
       const m = K.bake(), grp = new THREE.Group(), kids = [m, ...rt.set.scene.children.slice(-2).filter(o => o !== m && o.isMesh && o.position.y === 1.3)]; for (const o of kids) grp.add(o); grp.position.set(G.gate - G.gateW / 2, 0, LZ); rt.add(grp); d.gate = grp; }
 // the stop's name, in mosaic on the back wall between the stairs
     B.sign([v.stop], 0, 2.5, G.stairZ - 0.4, 2.5, 0.52, { bg: look.name[0], fg: look.name[1], font: 88, border: look.name[1] });
-    { const o = new THREE.Object3D(); o.name = "no_fan"; rt.set.add(o); }
+    { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }
     // the booth
     const bx = G.booth.x, bz = G.booth.z;
     B.box(2.3, 1.05, 0.12, look.trim, bx, 0.52, bz + 1.1); B.box(0.12, 1.05, 2.9, look.trim, bx + 1.15, 0.52, bz - 0.35); B.box(2.5, 0.07, 0.45, "#D7CFC2", bx, 1.07, bz + 1.12); B.box(2.5, 0.3, 3.1, look.trim, bx, 2.5, bz - 0.35);
