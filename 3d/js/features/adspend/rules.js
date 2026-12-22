@@ -46,8 +46,8 @@ export const auction = memo(60, w => {
     }
     return { turns, spent, budget };
 });
-/** The same, now: whoever got into trouble since Sunday is off (null). */
-export const liveTurns = memo(12, hour => { const T = hour * 3600000, A = auction(weekOf(T)), dark = new Set(COMPANIES.filter(c => healthAt(c, T).k === 0).map(c => c.id)); return A.turns.map(s => s.map(id => (dark.has(id) ? null : id))); });
+/** The same, now: whoever got into trouble since Sunday is off ("": its turn stays empty on the wall, so people SEE it; null = nobody bought that turn, the others fill it). */
+export const liveTurns = memo(12, hour => { const T = hour * 3600000, A = auction(weekOf(T)), dark = new Set(COMPANIES.filter(c => healthAt(c, T).k === 0).map(c => c.id)); return A.turns.map(s => s.map(id => (dark.has(id) ? "" : id))); });
 export const turnsAt = T => liveTurns(Math.floor(T / 3600000));
 
 // ── how a week's advertising went ──
@@ -73,7 +73,7 @@ const NEAR = SCREENS.map((_, k) => SCREENS.map((__, q) => q).filter(q => q < k &
  *  glance when the screen has another turn to show. → [id | null a screen] */
 export function rotaNow(turns, n) {
     const out = [];
-    turns.forEach((s, k) => { const t0 = Math.floor((n + (k % 3)) / 3) % TURNS; let got = s[t0]; for (let j = 0; j < TURNS; j++) { const id = s[(t0 + j) % TURNS]; if (id && !NEAR[k].some(q => out[q] === id)) { got = id; break; } } out.push(got); });
+    turns.forEach((s, k) => { const t0 = Math.floor((n + (k % 3)) / 3) % TURNS; let got = s[t0]; if (got === "") { out.push(null); return; } for (let j = 0; j < TURNS; j++) { const id = s[(t0 + j) % TURNS]; if (id && !NEAR[k].some(q => out[q] === id)) { got = id; break; } } out.push(got); });
     return out;
 }
 
