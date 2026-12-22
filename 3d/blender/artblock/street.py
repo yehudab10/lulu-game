@@ -89,6 +89,7 @@ def ico(n=1):
         for a, b, d in F: x, y, z = md(a, b), md(b, d), md(d, a); G += [(a, x, z), (b, y, x), (d, z, y), (x, y, z)]
         F = G
     return V, F
+OCT = ([np.array(v, float) for v in ((0, 1, 0), (1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1))], [(0, 2, 1), (0, 3, 2), (0, 4, 3), (0, 1, 4)])      # (half a fruit: nobody sees its underside)
 def clump(m, c, r, seed, n=1, tint="#7fb05a", squash=.82):
     V, F = ico(n); rg = np.random.default_rng(seed); X, Y, w, h, _, _ = BANDS["leaves"]; c = np.asarray(c, float); d = [1 + .13 * math.sin(5 * v[0] + seed) * math.cos(4 * v[2] + seed * 2) + rg.uniform(-.05, .05) for v in V]
     for t in F:
@@ -126,7 +127,7 @@ def crates():        # what a shop puts out front, against its wall: fruit on a 
         for i in range(3):
             x = -.74 + i * .74; m.block(x - .35, x + .35, y - .22, y, z - .17, z + .17, "panel", faces="flr", cut=9, tint="#c49a5c"); c = [("#e4572e", "#e76b3c"), ("#f3a712", "#f6b93b"), ("#8cb369", "#a6c96a"), ("#d64550", "#c9313e"), ("#f6d55c", "#f2c14e"), ("#7b4b94", "#8d5aa8")][r * 3 + i]
             for a in range(4):
-                for b in range(2): V, F = ico(0); o = np.array([x - .24 + a * .16 + rg.uniform(-.02, .02), y + .02 + rg.uniform(0, .03), z - .075 + b * .15]); X, Y, w, h, _, _ = BANDS["paint"]; m.add([o + v * .088 for v in V], [((X + 300) / SIZE, (Y + 28 - 14 * v[1]) / SIZE) for v in V], V, tint=c[(a + b) % 2], tris=F, kind=3)
+                for b in range(2): V, F = OCT; o = np.array([x - .24 + a * .16 + rg.uniform(-.02, .02), y + .02 + rg.uniform(0, .03), z - .075 + b * .15]); X, Y, w, h, _, _ = BANDS["paint"]; m.add([o + v * .095 for v in V], [((X + 300) / SIZE, (Y + 28 - 14 * v[1]) / SIZE) for v in V], V, tint=c[(a + b) % 2], tris=F, kind=3)
     m.block(-1.12, 1.12, .05, .10, -.24, .48, "panel", faces="ft", cut=9, tint="#8a5a35"); [m.block(x - .03, x + .03, .05, .40, -.16, .40, "panel", faces="flr", cut=9, tint="#8a5a35") for x in (-1.10, 1.10)]; return m
 def road(x0, x1, z0=239.40, z1=250.60):
     """the carriageway between the two crossings, kerb to kerb (town-local x, z): asphalt, worn paint, patches, a manhole"""

@@ -30,7 +30,7 @@ export function takeCrowd(folk, inside, toFrame) {
             if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
             P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : null;
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
-            s.tick(dt, step, { far: p.dist > 13, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
+            s.tick(dt, step, { far: p.dist > 11, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
             return s.boneMatrix("armR", arm);
         };
         rig.posePerson = function (i, root, a) { return i >= 1000 ? go(i, root, a) : was.posePerson.call(this, i, root, a); };
@@ -81,7 +81,7 @@ export function takeFolk(folk, inside, frame) {
                 m.s.visible = p.obj.visible; if (!p.obj.visible) continue; const cam = ctx.camera.position, far = v.distanceTo(cam), e = p.obj.matrixWorld.elements, h = Math.atan2(e[8], e[10]); v.applyMatrix4(frame); const step = m.at ? Math.min(1, Math.hypot(v.x - m.at.x, v.z - m.at.z)) : 0; (m.at || (m.at = v.clone())).copy(v);
                 const s = m.s, o = m.o || {}, P = s.pose; s.pos.copy(v); s.pos.y += LIFT; s.h = h + frame.userYaw; m.sp = (m.sp || 0) + (step / Math.max(dt, 1e-3) - (m.sp || 0)) * Math.min(1, dt * 8); const busy = o.talk || p.talkT > 0;
                 if (o.sit) P.play(busy ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(s.B === folk.build("woman") ? "walkW" : "walkM", 0.25); else P.play(o.cheer ? "cheer" : busy ? "talk" : m.idle, 0.4);
-                P.over(o.wave ? "wave" : o.point || o.stop ? "insult" : null); s.tick(dt, step, { far: far > 13, talk: busy, mood: o.wave || o.cheer ? "laugh" : null });
+                P.over(o.wave ? "wave" : o.point || o.stop ? "insult" : null); s.tick(dt, step, { far: far > 11, talk: busy, mood: o.wave || o.cheer ? "laugh" : null });
             }
         },
         set(q) { on = q; if (!q) for (const [p, m] of [...mine]) give(p, m); }, undo() { this.set(false); },

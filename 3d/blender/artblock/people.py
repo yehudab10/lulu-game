@@ -131,7 +131,7 @@ def head(m):
         m.put(pts, uv, nn, [{"head": 1}] * len(pts), tr, cell, SKIN, kind=1)
     patch("eyes", .300, .150, .020, 8 if m.q > .7 else 4, 3 if m.q > .7 else 2, .0035); patch("mouth", .110, .092, -.098, 3, 2, .0045)
 def shell(m, k, lo, n, cell, slot, rows=6, top=1.0, grow=lambda t, v: 0, w=None, u=(0, 1)):
-    if m.q < .8: k *= 1.045          # (fewer sides cut inside the skull: the far figure's hair sits a little prouder)
+    if m.q < .8: k *= 1.045 if k > 1.07 else 1.0          # (fewer sides cut inside the skull: the far figure's hair sits a little prouder)
     """a cap round the skull: k = how much bigger, lo(angle 0..1 round, .5 = the face) = where it ends (height over the middle, m)"""
     pts, uv, nn, ww = [], [], [], []; n = m.sides(n); rows = max(3, int(round(rows * m.q)))
     for i in range(rows + 1):

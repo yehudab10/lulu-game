@@ -31,7 +31,7 @@ function farIndex(p, least = 0.020) {
 export class Pile {
     constructor() { this.items = []; this.n = 0; this.i = 0; }
     /** far: "thin" = the same corners, fewer triangles · a piece = its own far model · null = always whole. at: { x, z, d } where + how near it's whole. */
-    add(piece, matrix, { tints = null, room = null, cell = null, far = null, d = 34 } = {}) {
+    add(piece, matrix, { tints = null, room = null, cell = null, far = null, d = 30 } = {}) {
         const it = { piece, m: matrix.clone(), tints, room, cell, at: this.n, x: matrix.elements[12], z: matrix.elements[14], d, state: 1, far: null, farAt: 0 }; this.items.push(it); this.n += piece.n; let most = piece.I.length;
         if (far === "thin") it.far = farIndex(piece); else if (far) { it.farPiece = far; it.farAt = this.n; it.far = far.I; this.n += far.n; most = Math.max(most, far.I.length); } this.i += most; return it;
     }

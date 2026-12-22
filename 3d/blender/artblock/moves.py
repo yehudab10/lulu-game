@@ -1,5 +1,5 @@
 """MOTION: clips from the Mesh2Motion library (CC0 1.0 - see CREDITS.md) read straight from their .glb, retargeted onto the block's own
-25-bone skeleton as WORLD rotations a frame (the game does the rest: any body's proportions, blends, feet) -> artblock_moves.bin
+25-bone skeleton as WORLD rotations a frame (the game does the rest: any body's proportions, blends, feet) -> 3d/trial/artblock/moves.bin
     python moves.py <mesh2motion-app/static/assets/human> <out.bin>"""
 import json, struct, sys, os, math
 import numpy as np

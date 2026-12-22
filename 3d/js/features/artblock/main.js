@@ -11,6 +11,7 @@ import { blockMaterial, U } from "./material.js";
 import { cutSteps, applyCut } from "./cut.js";
 import { buildSteps, planOf, insideFronts, follow, unfollow, rollShutters } from "./block.js";
 import { cardsFrame, cardsOff, closedNow } from "./cards.js";
+import { squeeze, SQ } from "./squeeze.js";
 import { hideTagged } from "../town/kit.js";
 import { makePanel } from "./panel.js";
 import { parseMoves } from "./moves.js";
@@ -21,17 +22,17 @@ import { C as HC } from "../homes/crowd.js";
 const Q = new URLSearchParams(location.search);
 export const AB = { on: true, ready: false, T: null, group: null, job: null, cuts: [], built: null, ms: 0, load: null, err: null, get now() { return AB.on && AB.ready; } };
 ctx.artblock = AB;
-const base = new URL("../../../assets/", import.meta.url).href;
+const base = new URL("../../../trial/artblock/", import.meta.url).href;
 
 /** The atlas + the kit, fetched with the block (never before she's in Midwood). */
 function load() {
     if (AB.load) return AB.load;
     const small = ctx.gfx && ctx.gfx.tier === "low", t0 = performance.now();
-    const tex = new THREE.TextureLoader().loadAsync(base + (small ? "artblock_atlas_lo.webp" : "artblock_atlas.webp")).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = small ? 1 : 2; if (small) t.minFilter = THREE.LinearMipmapNearestFilter; return t; });
-    const kit = new GLTFLoader().loadAsync(base + "artblock_kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
-    const ptex = new THREE.TextureLoader().loadAsync(base + "artblock_people.webp").then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 1; if (small) t.minFilter = THREE.LinearMipmapNearestFilter; return t; });
-    const body = new GLTFLoader().loadAsync(base + "artblock_people.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
-    const moves = fetch(base + "artblock_moves.bin").then(r => r.arrayBuffer()).then(parseMoves);
+    const tex = squeeze(base + (small ? "atlas_lo.webp" : "atlas.webp"), ctx.renderer, { aniso: small ? 1 : 2, nearMip: small });
+    const kit = new GLTFLoader().loadAsync(base + "kit.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
+    const ptex = squeeze(base + "people.webp", ctx.renderer, { nearMip: small });
+    const body = new GLTFLoader().loadAsync(base + "people.glb").then(g => { const o = {}; g.scene.traverse(n => { if (n.isMesh) o[n.name] = n; }); return o; });
+    const moves = fetch(base + "moves.bin").then(r => r.arrayBuffer()).then(parseMoves);
     return (AB.load = Promise.all([tex, kit, ptex, body, moves]).then(([map, k, pmap, b, mv]) => { AB.loadMs = performance.now() - t0; return { map, kit: k, small, pmap, body: b, moves: mv }; }).catch(e => { AB.load = null; AB.err = e; throw e; }));
 }
 function near() { const T = ctx.town && ctx.town.built; if (!T || !ctx.town.def || ctx.town.def.id !== BLOCK.town) return null; return T; }
@@ -40,7 +41,7 @@ const MID = new THREE.Vector3();
 function* start(T, L) {
     const t0 = performance.now(), plan = planOf(T), b = yield* buildSteps(T, plan, L.kit, { small: L.small });
     const group = new THREE.Group(); group.name = "Artblock"; group.visible = false;
-    const mat = AB.mat || (AB.mat = blockMaterial(L.map)), leaf = AB.leaf || (AB.leaf = blockMaterial(L.map, true)); U.signs.value = b.sheet;
+    const mat = AB.mat || (AB.mat = blockMaterial(L.map)), leaf = AB.leaf || (AB.leaf = blockMaterial(L.map, true)); U.signs.value = b.sheet; squeeze(b.sheet.image, ctx.renderer, { aniso: L.small ? 1 : 2, nearMip: L.small }).then(t => { if (AB.built !== b && !b.waiting) { t.dispose(); return; } const old = b.sheet; b.sheet = U.signs.value = t; if (old !== t) old.dispose(); }); b.waiting = true;
     b.group = group; b.objs = b.piles.map((p, i) => { const o = new THREE.Mesh(p.g, i === 2 ? leaf : mat); o.name = "artblock:" + ["south", "north", "trees"][i]; o.receiveShadow = i < 2; o.matrixAutoUpdate = false; o.renderOrder = -2; group.add(o); return o; });      // (drawn first: it stands in front of most of the street, so what it hides is never shaded)
     const cg = mergeGeometries(b.casters.map(g => { g.deleteAttribute("uv"); g.deleteAttribute("normal"); return g; }), false); for (const g of b.casters) g.dispose(); b.casters = null;
     const caster = b.caster = new THREE.Mesh(cg, new THREE.MeshBasicMaterial()); caster.name = "artblock:shadow"; caster.castShadow = true; caster.visible = false; caster.matrixAutoUpdate = false; group.add(caster);
@@ -53,7 +54,7 @@ function* start(T, L) {
     T.root.add(group); group.updateMatrixWorld(true); yield;
     const folk = b.folk = new Folk({ near: L.body.near, far: L.body.far, moves: L.moves, map: L.pmap }, L.small ? 18 : 26, U); folk.mesh.renderOrder = -3; group.add(folk.mesh); b.frame = group.matrixWorld.clone().invert(); b.frame.userYaw = -Math.atan2(group.matrixWorld.elements[8], group.matrixWorld.elements[10]);
     const v = new THREE.Vector3(); b.inside = (x, z) => { v.set(x, 0, z).applyMatrix4(b.frame); return v.x > BLOCK.x0 - 5 && v.x < BLOCK.x1 + 5 && Math.abs(v.z - BLOCK.z) < 13; };
-    AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
+    b.waiting = false; AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
 }
 function show() { if (!AB.group) return; const v = AB.on; AB.group.visible = v; applyCut(AB.cuts, v); kerbCars(v); if (AB.built.crowd) AB.built.crowd.set(v); if (AB.built.locals) AB.built.locals.set(v); }
 /** The block's kerb cars in (TODAY) or out of (NEW) the town's near-car list. */
@@ -112,4 +113,4 @@ AB.toBlock = toBlock;
 if (Q.get("artblock") === "1" && Q.get("artblockstart") !== "0" && !ctx.TEST) hook("prerender", () => { if (AB.moved || !AB.ready || ctx.dialogOpen) return; AB.waitT = (AB.waitT || 0) + 1; if (AB.waitT > 20 && toBlock()) AB.moved = true; });
 const tier = Q.get("tier"); if (TIERS[tier]) forceTier(tier);
 if (Q.get("artblockview") !== "0") makePanel({ AB, flip });
-AB.flip = flip; AB.stop = stop;
+AB.flip = flip; AB.stop = stop; AB.SQ = SQ;

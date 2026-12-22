@@ -43,7 +43,7 @@ class Mesh:
         cu, cv = cuts(La, u0, mw, su, cut), cuts(Lb, v0, mh, sv, cut)
         def uv(u, v, um, vm):
             fu = (u0 + u * su) / mw; fv = (v0 + v * sv) / mh; ku, kv = math.floor((u0 + um * su) / mw), math.floor((v0 + vm * sv) / mh); fu -= ku; fv -= kv
-            px = x + min(max(fu * w, PAD * 0.25), w - PAD * 0.25) if w < 1024 or x else fu * w; py = y + h - min(max(fv * h, PAD), h - PAD)
+            g = 7 if band == "asphalt" else 3 if w < 1024 else 0; pv = max(PAD, g); px = x + min(max(fu * w, g), w - g); py = y + h - min(max(fv * h, pv), h - pv)      # (kept off the tile's edge: its neighbour on the sheet bled in as pale seams across the road)
             return (px / SIZE, py / SIZE)
         for i in range(len(cu) - 1):
             for j in range(len(cv) - 1):

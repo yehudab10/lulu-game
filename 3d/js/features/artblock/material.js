@@ -74,6 +74,7 @@ if (abK == 2.0) {
 } else if (abK == 4.0) { diffuseColor.rgb = vAc.rgb * 0.8; abGlow = vAc.rgb * (0.10 + 1.25 * abNight); }
 else {
     diffuseColor.rgb = abT.rgb * mix(vec3(1.0), abK == 5.0 ? vec3(1.0) : vAc.rgb, abK == 5.0 ? 0.0 : abT.a) * abAO;
+    if (abK == 6.0) diffuseColor.rgb *= 1.0 - 0.62 * abNight;
     if (abK == 3.0) { vec3 mr = abMirror(abV, abN); mr = mix(vec3(dot(mr, vec3(0.33))), mr, 0.45); abGlow = mr * (abF * 0.8 + 0.03) * (1.0 - 0.6 * abNight); }
     if (abK > 6.5 && abWet > 0.01) { diffuseColor.rgb *= 1.0 - 0.38 * abWet; abGlow = abMirror(abV, abN) * (0.10 + abF) * abWet * 0.8; }
 }
@@ -82,6 +83,6 @@ if (abK != 2.0) abGlow += diffuseColor.rgb * vec3(0.30, 0.26, 0.24) * (0.75 - 0.
 abGlow += diffuseColor.rgb * vec3(1.0, 0.70, 0.40) * (vAk.z / 255.0) * abNight * 1.5 + (abK == 5.0 ? abT.rgb * abNight * 0.42 : vec3(0.0));`)
             .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += abGlow;");
     };
-    m.customProgramCacheKey = () => leaf ? "artblock2leaf" : "artblock2";
+    m.customProgramCacheKey = () => leaf ? "artblock3leaf" : "artblock3";
     return m;
 }

@@ -9,6 +9,7 @@ module.exports = {
     upclose: { pos: [-45.8, 1.6, 235.8], look: [-41.2, 1.75, 232.2], fov: 60 },
     line: { pos: [-32.6, 1.5, 238.9], look: [-28.6, 1.15, 236.4], fov: 50 },         // the pizza line, close on people
     car: { pos: [-59.2, 1.5, 236.6], look: [-55.4, 0.8, 240.6], fov: 58 },
+    drive: { pos: [-63, 1.45, 246.75], look: [-30, 2.3, 245.4], fov: 62 },     // through the windscreen
     wide: { pos: [-74, 8, 246], look: [-10, 1.5, 244], fov: 55 },
   },
 };
