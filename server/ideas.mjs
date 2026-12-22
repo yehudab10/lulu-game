@@ -68,6 +68,12 @@ export function createIdeas(q, opts = {}) {
   }
   const sum = (r) => { const v = J(r.votes, []); return [v.reduce((n, x) => n + x[1], 0), v.reduce((n, x) => n + x[2], 0)]; };
   const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.down && r.owner === me ? { down: r.down } : {}, r.owner === me ? { mine: 1 } : {}); };
+  /** One answer: it counts on the next beat (what has been, has been). */
+  function cast(r, pid, yes) {
+    const v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];
+    if (L && L[0] === at) L[1 + (1 - yes)]++; else if (v.length < I.ROW.c) v.push([at, yes, 1 - yes]); else L[1 + (1 - yes)]++;
+    q("INSERT INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id);
+  }
   function sweep(now) {
     if (now - swept < 60000) return; swept = now;
     for (const r of q("SELECT id, owner FROM ideas WHERE down > 0 AND down < ?", now)) drop(r, "reports");
@@ -111,14 +117,14 @@ export function createIdeas(q, opts = {}) {
       let id = ""; do id = "i" + now.toString(36) + Math.floor(rand() * 1679616).toString(36).padStart(4, "0"); while (get(id));
       try { q("INSERT INTO ideas (id, town, lot, owner, t, b, row, seen, til) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)", id, S.town, lot, pid, now, JSON.stringify({ i: S.i, w: S.w, a: [] }), now, now + (lot ? cfg.holdDays : cfg.lawDays) * DAY); } catch (e) { return no("taken"); }
       if (lot && body.up) q("UPDATE ideas SET open = ? WHERE id = ?", now, id);          // (it stood already: built before the lot was everybody's, or back from the cousin's garage. Nothing to gain by saying so but the wait)
+      // (put up against somebody's idea: that is her one "no" to it, and all it ever does to it)
+      const foe = S.i[5].vs ? get(S.i[5].vs) : null; if (foe && foe.owner !== pid && foe.town === S.town && !q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", foe.id, pid).length) cast(foe, pid, 0);
       return ok({ ok: true, id, t: now, was, row: pub(get(id), pid) });
     }
     const r = get(body.id); if (!r) return no("gone"); const mine = r.owner === pid, o = J(r.row, {});
     if (path === "/ideas/answer") {
       if (mine) return no("yours"); if (q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", r.id, pid).length) return no("once");
-      const yes = body.yes ? 1 : 0, v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];          // (it counts on the next beat: what has been, has been)
-      if (L && L[0] === at) L[1 + (1 - yes)]++; else if (v.length < I.ROW.c) v.push([at, yes, 1 - yes]); else L[1 + (1 - yes)]++;
-      q("INSERT INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
+      cast(r, pid, body.yes ? 1 : 0); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
     }
     if (path === "/ideas/report") {
       if (mine) return no("yours"); const by = new Set(String(r.reports || "").split(",").filter(Boolean)); by.add(pid); q("UPDATE ideas SET reports = ? WHERE id = ?", [...by].slice(0, 12).join(","), r.id);

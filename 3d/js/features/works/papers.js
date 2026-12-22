@@ -3,7 +3,8 @@
 // bigidea's, out of the row everybody shares (mood.js › paper / framed). What it looks like, on every screen the same:
 //   somebody calls it in → the red paper on the hoarding or the gate, and Inspector Pinchas beside it with a clipboard
 //   she answers him THERE (✋): shows him the plans, takes him for a ride (he loves rides), an envelope, does the papers after all,
-//     stands very close to him — or carries on: the ribbon is cut with the paper on it, and that may cost her (TUNE.brave)
+//     stands very close to him — or tells the crew to go on after dark: till the next beat the ribbon can be cut with the paper on it.
+//     The acts, the odds and the court case are bigidea's (ideas.js › acts, permit.js); this is the same talk with him standing there
 //   it ends: it stands → the paper in a gold frame ("grandfathered") · they win → it comes down with the street watching (fall)
 import * as THREE from "three";
 import { ctx, pick } from "../../core/ctx.js";
@@ -28,16 +29,15 @@ export function papers(S, W, LOT, put, at) {
     function tick(dt) { if ((S.paperT = (S.paperT ?? 0.5) - dt) > 0) return; S.paperT = 2.5; const M = S.row && S.mode !== "plan" && S.mode !== "empty" ? W.mood(LOT) : null, k = M && M.paper ? "stop" : M && M.framed && S.mode === "open" ? "gold" : ""; S.paperBy = M && M.paper ? M.paper.name : ""; S.night = !!(M && M.paper && M.paper.night); if (k !== (S.sheetKey || "")) { const was = S.sheetKey; hang(k); if (was === "stop" && !k && S.kit.dist < 40) K.sfxWin(false); } if (S.pin && S.kit.dist < 16 && !S.talking && (S.pinT = (S.pinT ?? 4) - 2.5) < 0) { S.pinT = 14; K.say(S.pin.obj, pick(PAPER.mutter), 3.4); } }
     /** ✋ the man with the clipboard. ride(): she takes him on it, → a promise of whether he came back. */
     async function talk(ride) {
-        if (S.talking || !S.pin) return; if (W.mine(LOT) && ctx.bigidea && ctx.bigidea.on && ctx.bigidea.paper) { try { await ctx.bigidea.paper(W.keyOf(LOT), { ride: async () => (ride && (S.mode === "open" || S.mode === "ready") ? !!await ride() : null) }); } finally { S.paperT = 1; } return; }          // (the law's side, once it is there: ci/bigidea. Below: our own)
+        if (S.talking || !S.pin) return;
         const B = E(), key = W.keyOf(LOT), f = W.mine(LOT) && B ? B.fights(key).find(x => x.k === "stopwork") : null, say = t => { if (S.pin) K.say(S.pin.obj, t, 5); }; if (!f) return void say(pick(W.mine(LOT) ? PAPER.wait : PAPER.theirs)); S.talking = S.pin;
         try {
-            const rides = !!ride && (S.mode === "open" || S.mode === "ready"), o = []; for (const a of f.acts) { if (a.id === "talk") o.push([rides ? PAPER.act.ride : PAPER.act.plans, rides ? "ride" : "talk"]); if (a.id === "pay") o.push([`${PAPER.act.pay} · ${a.cost} coins`, "pay"]); if (a.id === "change") { const i = a.options.findIndex(q => q[1] === "permit"); if (i >= 0) o.push([PAPER.act.permit, "change", i]); } if (a.id === "lean") o.push([PAPER.act.lean, "lean"]); }
-            if (S.mode === "ready" && !W.brave(LOT)) o.push([PAPER.act.brave, "brave"]); o.push(["Not now", ""]);
+            const rides = !!ride && (S.mode === "open" || S.mode === "ready"), o = []; for (const a of f.acts) { if (a.id === "talk") o.push([rides ? PAPER.act.ride : PAPER.act.plans, rides ? "ride" : "talk"]); if (a.id === "pay") o.push([`${PAPER.act.pay} · ${a.cost} coins`, "pay"]); if (a.id === "late") o.push([`${PAPER.act.permit} · ${a.cost} coins`, "late"]); if (a.id === "night") o.push([PAPER.act.night, "night"]); if (a.id === "lean") o.push([PAPER.act.lean, "lean"]); }
+            o.push(["Not now", ""]);
             const c = await choose(PINCHAS.name, pick(PAPER.hello), o.map(q => q[0]), { emoji: "📋", person: S.pin }), a = c < 0 ? "" : o[c][1]; if (!a) return;
-            if (a === "brave") { const n = W.brave(LOT, true); say(n > 0 ? PAPER.fine(n) : pick(PAPER.dared)); return; }
             if (a === "ride") { S.talking = null; if (!await ride()) return; if (!S.pin) return; }
-            const r = B.answer(key, f.who, a === "ride" ? "talk" : a, a === "change" ? o[c][2] : 0); if (!r) return say(pick(PAPER.wait)); if (r.no) return say(r.no);
-            say(a === "change" ? PAPER.did.change[0] : pick(PAPER.did[a][r.ok ? 0 : 1])); S.paperT = 3.5; if (r.ok) K.sfxWin(false);
+            const r = B.answer(key, f.who, a === "ride" ? "talk" : a); if (!r) return say(pick(PAPER.wait)); if (r.no) return say(r.no);
+            say(pick(PAPER.did[a][r.ok ? 0 : 1])); S.paperT = 3.5; if (r.ok) K.sfxWin(false);
         } finally { S.talking = null; }
     }
     return { tick, up, talk, spot: () => (S.pin ? [S.pin.home.x, S.pin.home.z + 1.2] : null), clear() { S.sheet = null; S.sheetKey = ""; S.pin = null; } };

@@ -13,7 +13,7 @@ import * as E from "./engine.js";
 import { headline } from "./ties.js";
 import { lookOf } from "./scenes.js";
 import { vote, voted } from "./relay.js";
-import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS } from "./data.js";
+import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS, OTHERS } from "./data.js";
 
 css("bigidea", `
 .card.bi-card { width: min(560px, 100%); max-height: 96vh; padding: 14px 16px 12px; text-align: left; color: var(--ink); overflow: auto;
@@ -60,6 +60,7 @@ css("bigidea", `
 .bi-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-left: 51px; }
 .bi-a { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid rgba(43,27,46,.14); border-radius: 13px; background: #fff; padding: 7px 10px; min-height: 46px; cursor: pointer; text-align: left; color: var(--ink); line-height: 1.15; }
 .bi-a small { display: block; font-weight: 600; font-size: 12px; opacity: .72; margin-top: 1px; } .bi-a.focus { border-color: #E91E78; }
+.bi-w.bi-vs { --c: #C62828; }
 .bi-fs { display: grid; gap: 12px; } .bi-fight { display: grid; gap: 7px; align-content: start; }
 .bi-news { font-size: 14px; line-height: 1.32; margin: 0; padding-left: 10px; border-left: 3px solid rgba(47,111,181,.4); }
 .bi-done { opacity: .62; }
@@ -71,7 +72,7 @@ css("bigidea", `
   .card.bi-card { width: min(860px, 100%); padding: 10px 14px 8px; max-height: 98vh; }
   .bi.two { grid-template-columns: 44% 1fr; column-gap: 16px; align-items: start; } .bi.two > .bi-r { grid-column: 2; grid-row: 1 / span 9; display: grid; gap: 7px; } .bi.two > * { grid-column: 1; }
   .card.bi-card p.bi-say { font-size: 20px; } .bi-v { grid-template-columns: 34px 1fr; } .bi-f { width: 34px; height: 34px; } .bi-b { font-size: 13px; padding: 4px 10px 5px; }
-  .bi-c { min-height: 54px; padding: 6px 9px; } .bi-go { bottom: -8px; margin: 0 -14px -8px; padding: 8px 14px 8px; } .bi.two > .bi-go { margin: 0; padding: 4px 0 0; background: none; position: static; }
+  .bi-c { min-height: 54px; padding: 6px 9px; } .bi-go { bottom: -8px; margin: 0 -14px -8px; padding: 8px 14px 8px; } .bi.two > .bi-go { margin: 0 -14px -8px; padding: 12px 14px 8px; }
   .bi-go .btn { min-height: 46px; } .bi-ways { margin-left: 0; } .bi-a { min-height: 42px; padding: 5px 9px; font-size: 13px; } .bi-a small { font-size: 11.5px; }
 }
 @media (min-width: 900px) and (min-height: 521px) {
@@ -104,6 +105,7 @@ export function open(o = {}) {
     pauseGame(); ui("open");
     V.open = true; V.reply = null; V.went = false;
     if (o.run) return runPage(o.run);
+    if (o.rival && E.runOf(o.rival)) return rivalPage(E.runOf(o.rival));
     const town = o.where && I.WHERE[o.where] ? I.WHERE[o.where].town : E.hereTown(), mayor = E.world(town).mayor;
     V.spot = o.where || ""; V.lead = o.lead || ""; V.fixed = town; V.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     fresh({ where: o.where, how: o.how || (mayor ? "order" : undefined) });
@@ -136,7 +138,7 @@ function sentenceHtml(i, tappable, W = E.worldOf(i)) {
     const L = I.words(i, W), parts = L.map((w0, n) => {
         const w = n === L.length - 1 ? Object.assign({}, w0, { text: w0.text + "." }) : w0;      // (the full stop stays with its word)
         if (!tappable) return `<span class="bi-t">${esc(w.text)}</span>`;
-        const slot = w.slot === "tue" || w.slot === "permit" ? "how" : w.slot;
+        const slot = w.slot === "tue" || w.slot === "permit" || w.slot === "vs" ? "how" : w.slot;
         return `<button class="bi-w bi-${w.slot}${V.slot === slot ? " on" : ""}${V.popped === w.slot ? " pop" : ""}" ${w.slot === slot ? `id="biW_${slot}"` : ""} data-slot="${slot}">${esc(w.text)}</button>`;
     });
     return `<p class="bi-say">I'm going to ${parts.join(" ")}</p>`;
@@ -171,6 +173,7 @@ function paint(focus) {
         const chips = [];
         if (I.canSize(i)) chips.push(["size", UI.size[i.opts.size == null ? 1 : i.opts.size]]);
         if (I.canTue(i)) chips.push(["tue", i.opts.tue ? UI.tueOff : UI.tue]);
+        if (I.needsWorks(i)) chips.push(["permit", UI.permit[i.opts.permit || ""]]);
         const say = V.reply ? [V.reply] : [];
         html = `<div class="bi two">${sentenceHtml(i, true)}
           ${chips.length ? `<div class="bi-chips">${chips.map(c => `<button class="bi-chip" id="biC_${c[0]}">${esc(c[1])}</button>`).join("")}</div>` : ""}
@@ -188,6 +191,7 @@ function paint(focus) {
     click(".bi-c", b => choose(b.dataset.id));
     click("#biC_size", () => { i.opts.size = ((i.opts.size == null ? 1 : i.opts.size) + 1) % 3; if (i.opts.size === 1) delete i.opts.size; V.popped = "what"; ui("pick"); paint("biC_size"); });
     click("#biC_tue", () => { if (i.opts.tue) delete i.opts.tue; else i.opts.tue = 1; V.popped = "tue"; ui("pick"); paint("biC_tue"); });
+    click("#biC_permit", () => { const n = { "": "none", none: "bent" }[i.opts.permit || ""]; if (n) i.opts.permit = n; else delete i.opts.permit; V.popped = "permit"; ui("pick"); paint("biC_permit"); });
     click("#biDice", () => { ui("pick"); fresh(); V.popped = "what"; paint("biDice"); });
     click("#biGo", go); click("#biClose", close); click("#biBack", back); click("#biMore", () => page(1));
     H.refreshFocus(true);
@@ -227,7 +231,7 @@ function choose(id) {
     V.idea = I.put(V.idea, slot, id, Object.assign(o0(), { town: V.fixed }));
     V.slot = ""; V.popped = slot; paint("biW_" + slot);
 }
-function back() { if (V.page === "run") return close(); if (V.slot) { const s = V.slot; V.slot = ""; paint("biW_" + s); } else close(); }
+function back() { if (V.page === "rival") return runPage(V.run); if (V.page === "run") return close(); if (V.slot) { const s = V.slot; V.slot = ""; paint("biW_" + s); } else close(); }
 function go() {
     const r = E.begin(V.idea);
     if (!r) { ui("nope"); paint("biDice"); return; }
@@ -242,20 +246,31 @@ function toCourt() { try { ctx.pins.pingKind("court"); } catch (e) { /* no map *
 const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What's different in the sentence they'd settle for. */
 function differs(a, b) { const W = E.world(I.WHERE[a.where].town), x = I.words(a, W), y = I.words(b, W); const d = y.find(w => !x.some(z => z.slot === w.slot && z.text === w.text)); return d ? d.text : ""; }
+/** What could go up across from it: ready sentences; one tap and it's hers to change. */
+export const rivalsOf = r => (E.ON(r) && !E.against(r.id).length ? I.rivals(r, E.worldOf(r), { can: i => E.can(i) && !E.why(i) }).filter(i => ![UI.taken, UI.twice, UI.needs].includes(E.why(i))) : []);
+function rivalPage(r) {
+    const L = rivalsOf(r); if (!L.length) return runPage(r.id);
+    V.page = "rival"; V.run = r.id; V.open = true;
+    const html = `<div class="bi"><p class="bi-ask">${esc(OTHERS.rivalAsk)}</p><div class="bi-grid bi-what">${L.map((i, k) => `<button class="bi-c" id="biR_${k}" data-k="${k}" style="--i:${k}">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 32)}<span><b>${esc(["camp", "shop", "ride", "work"].includes(I.WHAT[i.what].kind) ? I.WHAT[i.what].card : cap(I.gist(i)))}</b><small>${esc(cap(I.WHERE[i.where].say))}, ${fmt(I.price(i, E.worldOf(i)).hers)} coins</small></span></button>`).join("")}</div>
+      <div class="bi-go"><button class="btn alt" id="biBack">${icon("back", { size: 20 })}${UI.back}</button></div></div>`;
+    const card = H.showScreen(html, [], { onBack: back, focus: "biR_0", cls: "bi-card icons", onPause: close });
+    card.querySelectorAll(".bi-c").forEach(b => b.addEventListener("click", () => { V.idea = L[+b.dataset.k]; V.fixed = I.WHERE[V.idea.where].town; V.spot = V.idea.where; V.lead = ""; V.slot = ""; V.reply = null; V.seed = V.idea.seed; ui("pick"); paint("biGo"); }));
+    card.querySelector("#biBack").addEventListener("click", back); H.refreshFocus(true); return true;
+}
 /** Somebody else's idea: who wants it, who's against it with her, back it or fight it. */
 function theirPage(r, focus) {
     const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
-    const st = { on: r.foreign ? `${r.yes | 0} for, ${r.no | 0} against` : r.up > 66 ? "It's going their way." : r.up > 33 ? "It could go either way." : "They're losing people.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
+    const R_ = rivalsOf(r), st = { on: r.foreign ? `${r.yes | 0} for, ${r.no | 0} against` : r.up > 66 ? "It's going their way." : r.up > 33 ? "It could go either way." : "They're losing people.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
     const btn = a => `<button class="bi-a" id="biA_${a.id}" data-side="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins" : "Free"}${a.p < 1 ? ", " + luck(a.p) : ""}</small></button>`, yes = A.filter(a => a.side > 0), no = A.filter(a => a.side < 0);
     const her = r.foreign || lookOf(r.by, r.name) === "woman", L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.name)} wants to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, `${her ? "her" : "his"} own $1`).replace(/\bI won't\b/g, her ? "she won't" : "he won't").replace(/\bI'll\b/g, her ? "she'll" : "he'll").replace(/\bbehind me\b/g, her ? "behind her" : "behind him").replace(/\basked me to\b/g, her ? "asked her to" : "asked him to").replace(/\bI heard\b/g, her ? "she heard" : "he heard").replace(/\bI say\b/g, her ? "she says" : "he says").replace(/\bmyself\b/g, her ? "herself" : "himself").replace(/\bI can\b/g, her ? "she can" : "he can").replace(/\bof me\b/g, her ? "of herself" : "of himself"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
       <div class="bi-half"><div class="bi-side yes"><div class="bi-v" style="--i:0"><span class="bi-f">${faceSvg(r.foreign ? own.who || "ima" : r.by, r.foreign ? own.name || "" : r.name)}</span><span class="bi-b" data-voice><b>${esc(r.foreign ? own.name || "Somebody" : r.name)}</b>${esc(R ? R.say : own.say || "It's a good idea. It's MINE.")}</span></div></div>
       ${yes.length ? `<div class="bi-ways">${yes.map(btn).join("")}</div>` : ""}</div><div class="bi-half">
       ${foe ? `<div class="bi-side no"><div class="bi-v" style="--i:1"><span class="bi-f">${faceSvg(foe.who, foe.name)}</span><span class="bi-b" data-voice><b>${esc(foe.name)}</b>${esc(foe.say)}</span></div></div>` : ""}
-      ${no.length ? `<div class="bi-ways">${no.map(btn).join("")}</div>` : ""}</div>
+      ${no.length || R_.length ? `<div class="bi-ways">${no.map(btn).join("")}${R_.length ? `<button class="bi-a" id="biRival">${esc(OTHERS.rival)}<small>From ${fmt(Math.min(...R_.map(i => I.price(i, E.worldOf(i)).hers)))} coins</small></button>` : ""}</div>` : ""}</div>
       <div class="bi-go"><button class="btn primary" id="biOk">Good</button></div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : "biOk", cls: "bi-card icons", onPause: close });
     card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", async () => { if (r.foreign) { const q = await vote(r, b.dataset.side === "yes"); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); return; } const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
-    card.querySelector("#biOk").addEventListener("click", close);
+    card.querySelector("#biOk").addEventListener("click", close); const rv = card.querySelector("#biRival"); if (rv) rv.addEventListener("click", () => { ui("pick"); rivalPage(r); });
     H.refreshFocus(true); return true;
 }
 const card0 = id => !!document.getElementById(id);
@@ -272,7 +287,7 @@ function runPage(id, focus) {
         if (said && !f.left) return `<div class="bi-fight"><p class="bi-res" data-voice><span class="bi-f">${faceSvg(f.who, f.name)}</span><span><b>${esc(f.name)} let it go.</b> ${esc(said.say)}</span></p></div>`;      // (answered: one line, room for the next)
         const acts = open ? I.acts(r, f.who, W) : [];
         return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>
-          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;
+          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins" : ""}${a.p < 1 ? (a.cost ? ", " : "") + luck(a.p) : ""}`}</small></button>`).join("")}</div>` : ""}</div>`;
     }).join("");
     const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
     const head = r.st !== "on" ? headline(r) : "";

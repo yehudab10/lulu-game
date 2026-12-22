@@ -76,7 +76,7 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
 
     // ── ✋ ──
     async function cut() {
-        if (S.talking || S.mode !== "ready") return; if (paper.up() && !W.brave(LOT)) { if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void paper.talk(null); } if (S.ribbon) S.ribbon.visible = false; S.cheerT = 5; for (const x of [-4, 0, 4]) { world(x, 3, ZF); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
+        if (S.talking || S.mode !== "ready") return; if (paper.up()) { if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void paper.talk(null); } if (S.ribbon) S.ribbon.visible = false; S.cheerT = 5; for (const x of [-4, 0, 4]) { world(x, 3, ZF); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
         if (S.op) K.say(S.op.obj, pick(TOWN.cut), 3.5); if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(TOWN.lulu), 3); W.open(LOT); S.mode = "open"; S.row = W.shown(LOT); setTimeout(() => { if (S.group && S.mode === "open" && hasRoom(S.row.i.what)) W.again(LOT); }, 6000);          /* (then the keeper goes in, and the door is open) */
     }
     /** At the door of a thing with no room. */
@@ -106,7 +106,7 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
     }
     const spotDef = {
         id: "works:" + LOT, r: 3.4, get door() { return S.in; }, get walkIn() { return S.in && !W.shut() ? { id: ROOM_ID, n: 0.75, at: doorway } : null; }, pos() { if (!S.group || S.talking || W.shut() || !(ctx.foot && ctx.foot.active)) return null; if (S.mode === "empty" && !(ctx.bigidea && ctx.bigidea.on)) return null; const p = S.mode === "empty" ? [4.8, ZF + 0.6] : S.mode === "ready" ? [0, ZF + 1.2] : S.in ? [S.at.x, S.at.z + 1.2] : S.op ? [S.op.home.x, Math.max(S.op.home.z + 1.2, S.mode === "site" ? ZF + 1.4 : 0)] : [0, ZF]; const w = world(p[0], 0, p[1]); return { x: w.x, z: w.z }; },
-        label: () => S.mode === "empty" ? (W.free(LOT) ? "HAVE AN IDEA FOR THIS LOT" : "AN EMPTY LOT") : S.mode === "ready" ? (W.mine(LOT) ? (paper.up() && !W.brave(LOT) ? PAPER.gate : "CUT THE RIBBON") : `${(S.row.by || S.row.name).toUpperCase()} CUTS THE RIBBON SOON`) : S.mode === "site" ? (S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING?") : (S.in ? "GO IN: " : "") + S.row.name.toUpperCase(),
+        label: () => S.mode === "empty" ? (W.free(LOT) ? "HAVE AN IDEA FOR THIS LOT" : "AN EMPTY LOT") : S.mode === "ready" ? (W.mine(LOT) ? (paper.up() ? PAPER.gate : "CUT THE RIBBON") : `${(S.row.by || S.row.name).toUpperCase()} CUTS THE RIBBON SOON`) : S.mode === "site" ? (S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING?") : (S.in ? "GO IN: " : "") + S.row.name.toUpperCase(),
         act() { if (S.mode === "empty") { if (W.free(LOT)) ctx.bigidea.open({ where: LOT, do: "build" }); else K.say(ctx.foot.person && ctx.foot.person.obj, "One lot at a time. I've only got two hands.", 3); } else if (S.mode === "ready") { if (W.mine(LOT)) cut(); } else if (S.mode === "site") talkSite(); else if (S.in) goIn(); else talk(); },
     };
     /** It comes down in front of her. → false: she isn't there */

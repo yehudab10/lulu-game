@@ -100,6 +100,19 @@ export const going = () => S.runs.filter(r => ON(r) && !r.by);
 export const theirs = town => all().filter(r => ON(r) && r.by && (!town || townOf(r.idea) === town));
 
 // ── somebody else has a big idea (roadmap 88 › other people's ideas): the same sentence, the same fights, nobody's asked her ──
+/** How much is going on in a town already: a fight counts one, what stands a half, anybody's (hers, theirs, what's on the lots). */
+export function busy(town) {
+    let n = 0; for (const r of all()) if (ON(r) && townOf(r.idea) === town) n += r.st === "on" ? 1 : 0.5;
+    try { if (works()) for (const p in I.WHERE) if (I.WHERE[p].kind === "lot" && I.WHERE[p].town === town) { const o = ctx.works.at && ctx.works.at(p); if (o && !o.mine) n += 0.5; } } catch (e) { /* no lots */ }
+    return n;
+}
+/** Seconds of play till somebody else has an idea here: a quiet town sooner, a busy one later, a full one never. */
+export const othersIn = town => { const k = OTHERS.slower[Math.floor(busy(town))]; return k ? OTHERS.every * k : Infinity; };
+/** Hers that went up against this run. */
+export const against = id => S.runs.filter(r => ON(r) && !r.by && (r.idea.opts || {}).vs === id);
+/** What she was against is gone: a stand or a garden has done its job; a shop or a ride goes on by itself. */
+export function alone(id) { for (const r of against(id)) if (I.WHAT[r.idea.what].kind === "camp") { r.st = "over"; r.fights.forEach(f => { f.left = 0; }); news(r, OTHERS.alone); emit("bigidea:end", { id: r.id, st: "over", idea: r.idea, town: r.town }); saveSoon(); } }
+on("bigidea:end", e => { if (e && e.st !== "stands") alone(e.id); });
 /** `who` (an interest) starts one in `town`. → the run | null */
 export function othersBegin(town, who = null, idea = null) {
     if (!live() || holy() || S.runs.some(r => ON(r) && r.by && r.town === town)) return null;
@@ -125,6 +138,8 @@ export function answerTheirs(run, id) {
     return { ok: r.ok, say, cost: A.cost, over: run.st === "fell" };
 }
 
+/** The red paper on the fence (ideas.js › paperOf): features/works shows it, when it can. */
+const paper = run => { if (run.site != null && works() && ctx.works.paper) try { ctx.works.paper(run.site, I.paperOf(run)); } catch (e) { /* no fence */ } };
 /** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
 export function answerFight(run, who, act, pick = 0) {
     const W = worldOf(run), A = I.acts(run, who, W).find(a => a.id === act);
@@ -135,9 +150,9 @@ export function answerFight(run, who, act, pick = 0) {
     const r = I.act(run, who, act, W, FORCE.roll == null ? undefined : FORCE.roll, pick), L = REPLIES[act][r.ok ? 0 : 1];
     const say = L[Math.floor(I.roll(run.id, who, act, tried, "say") * L.length)] || "";
     if (run.a) run.a.push([run.b, who, act, pick]);
-    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights });
+    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights, night: r.run.night, caught: r.run.caught });
     news(run, `${f0.name}: “${say}”`, { who });
-    saveSoon();
+    paper(run); saveSoon();
     emit("bigidea:answer", { id: run.id, who, act, ok: r.ok, cost: A.cost });
     return { ok: r.ok, say, cost: A.cost };
 }
@@ -189,7 +204,9 @@ function tell(run) {
 /** One beat of one idea. */
 export function beatRun(run) {
     const W = worldOf(run), town = townOf(run.idea), was = run.st, r = I.rowBeat(run, { a: [], c: run.c || [] }, W, run.b + 1);
-    Object.assign(run, r.run); if (run.by) { run.did = {}; if (was === "stands" && (run.age || 0) >= OTHERS.lasts) { run.st = "over"; run.age = 0; news(run, OTHERS.over.split("{name}").join(run.name)); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea, town, by: run.by }); return r; } }
+    Object.assign(run, r.run); if (run.by) { run.did = {}; if (was === "stands" && (run.age || 0) >= (busy(town) >= OTHERS.slower.length ? OTHERS.crowded : OTHERS.lasts)) { run.st = "over"; run.age = 0; news(run, OTHERS.over.split("{name}").join(run.name)); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea, town, by: run.by }); return r; } }
+    const foe = run.by && !run.foreign && ON(run) ? against(run.id) : [];      // (people cross the street to hers)
+    if (foe.length) { run.up = Math.max(0, Math.round((run.up - I.duel(foe)) * 10) / 10); if (run.up <= 0) { run.st = "fell"; run.fights.forEach(f => { f.left = 0; }); news(run, OTHERS.fell.split("{name}").join(run.name)); } else news(run, OTHERS.sigh[run.b % OTHERS.sigh.length].split("{name}").join(run.name)); }
     if (was !== "on") run.age = (run.age || 0) + 1;
     for (const e of r.events) { news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
     tell(run);
@@ -199,9 +216,9 @@ export function beatRun(run) {
         if (r.brings) S.purse[town] = Math.min(PURSE.most, purse(town) + r.brings);
     }
     if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
-    if (run.site != null && works() && ctx.works.paper) { try { ctx.works.paper(run.site, run.st === "on" && run.fights.some(f => f.k === "stopwork" && f.on && f.left)); } catch (e) { /* */ } }
+    paper(run);
     if (run.st !== was) {
-        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, "fell"); } catch (e) { /* */ } }
+        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, run.seized && ctx.works.seizes ? "seized" : "fell"); } catch (e) { /* */ } }
         emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
     }
     return r;
@@ -229,7 +246,7 @@ export function calmBeat() {
 }
 /** Every frame of play (index.js hooks it): nothing at all while she has nothing going. */
 export function tick(dt) {
-    if ((S.others = (S.others || 0) + dt) > OTHERS.every && !ctx.paused && !ctx.dialogOpen && live() && (ctx.state === "playing" || ctx.state === "footRun")) { S.others = 0; try { othersBegin(hereTown()); } catch (e) { console.warn("[bigidea] others", e); } }
+    if ((S.others = (S.others || 0) + dt) > OTHERS.every * OTHERS.slower[0] && S.others > othersIn(hereTown()) && !ctx.paused && !ctx.dialogOpen && live() && (ctx.state === "playing" || ctx.state === "footRun")) { S.others = 0; try { othersBegin(hereTown()); } catch (e) { console.warn("[bigidea] others", e); } }
     if (!S.runs.length && !GUESTS.list.length && !Object.keys(S.nums).length) return;
     if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
     for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) {

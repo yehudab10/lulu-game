@@ -80,15 +80,15 @@ export const PINCHAS = { key: "town_agent", name: "Inspector Pinchas", colors: {
 export const PAPER = {
     sheet: ["STOP", "BY ORDER OF THIS PAPER", "(it's a very red paper)"], frame: ["ALLOWED", "SOMEBODY'S GRANDFATHER STARTED IT", "so there's nothing we can do"],
     hello: ["No permit. No stamp. No PEN, even. I looked in the hole for a permit. It's a hole.", "I've been measuring since seven. It's bigger than nothing, and nothing is what you filed.", "Before you say anything: I also like it. That's not a form."],
-    act: { plans: "Show him the plans", ride: "Take him for a ride", pay: "Hand him an envelope", permit: "Fine, do the papers", lean: "Stand very close to him", brave: "Carry on anyway" },
+    act: { plans: "Show him the plans", ride: "Take him for a ride", pay: "Hand him an envelope", permit: "Fine, do the papers", lean: "Stand very close to him", night: "Tell the crew: after dark" },
     did: {
         talk: [["Is that a NAPKIN? …It's a very complete napkin. Carry on.", "You drew the emergency exit. With a little man. I'm a sucker for the little man."], ["This is upside down. Both ways.", "I see a drawing of a pickle. I don't see a permit."]],
         ride: [["AGAIN! …I mean. Everything seems to be in order.", "Eleven years I've been inspecting rides. Nobody EVER asked me to sit down in one."], ["I was sick in a professional capacity. The paper stays.", "My clipboard's still up there. My clipboard has your file on it."]],
         pay: [["What envelope? I see no envelope. It's in my pocket, so I can't see it.", "My wife's been asking for a lamp. What a coincidence. Good day."], ["Is this… for ME? In FRONT of people? It goes in the file.", "I counted it. It's not enough to not have counted it."]],
         lean: [["You're standing on my shoe. All right. ALL right. I was never here.", "That's a very large cousin. I remember now, I had a lunch."], ["I have a whistle, you know. I've been waiting to use the whistle.", "I'm from Avenue X. You think THIS is close?"]],
-        change: ["Under P, for permit! In triplicate! I'm going to frame the third one."],
+        late: [["Under P, for permit! In triplicate! I'm going to frame the third one."], ["The stamp's dry. Come back when it's wet."]],
+        night: [["Good night. I'm going home. I hear NOTHING, and I'd like it to stay that way.", "It's getting dark. I can't write in the dark. What a pity. Good night."], ["I live across the street. I had the WINDOW open.", "Hammering! At NIGHT! I came in my slippers. I wrote it in my slippers."]],
     },
-    dared: ["You CUT it? With the paper ON it? …Nobody wrote that down. I had no pen.", "I'm turning around. When I turn back, I'll be very surprised."], fine: n => `That's a fine. ${n} coins. I wrote it so hard it's on the next three pages too.`,
     mutter: ["Four feet over. Four feet and a pigeon.", "Under B, for BIG. Under H, for HOLE.", "The paper stays till somebody talks to me. Nobody talks to me.", "I'm not enjoying this. It's very well built. That's what hurts."],
     theirs: ["It's between me and her. And the paper.", "You know her? Tell her: a form. ONE form. I'd cry."], wait: ["I'm still writing. Come back when I've turned the page.", "We'll talk. I have to find the other red paper first."],
     locked: ["There's a red paper on my ribbon. He'd have to see me about it. Or I him.", "I can't cut it, it's evidence."], gate: "THERE'S A RED PAPER ON IT",

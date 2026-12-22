@@ -22,6 +22,7 @@ import { build as propGeo } from "./props.js";
 import { LUCK, UI, OTHERS } from "./data.js";
 import { vote, voted, report } from "./relay.js";
 import { faceSvg } from "./faces.js";
+import { rivalsOf } from "./screen.js";
 
 export const TUNE = { near: 62, far: 82, sites: 2, seen: 40, walk: 1.35, talk: 5.5, hear: 12, spot: 4.6, notice: 7 };
 export const ST = { scenes: [], leaving: [], turn: 0, sayT: 2, stats: { built: 0, answered: 0, noticed: 0 } };
@@ -193,10 +194,12 @@ const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What she'd say to them, as a row. */
 export function rows(run, f) {
     const W = E.worldOf(run);
-    return I.acts(run, f.who, W).map(a => ({ a, label: a.id === "change" ? `🤝 ${a.label}: ${I.gist(I.change(run.idea, f.who, W)[0])}, ${I.WHERE[I.change(run.idea, f.who, W)[0].where].say}` : a.id === "court" ? "⚖️ See them in Courtroom 2B" : `${{ talk: "💬", pay: "💰", lean: "😠" }[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""} · ${luck(a.p)}` }));
+    return I.acts(run, f.who, W).map(a => ({ a, label: a.id === "change" ? `🤝 ${a.label}: ${I.gist(I.change(run.idea, f.who, W)[0])}, ${I.WHERE[I.change(run.idea, f.who, W)[0].where].say}` : a.id === "court" ? "⚖️ See them in Courtroom 2B" : `${{ talk: "💬", pay: "💰", lean: "😠", late: "📄", night: "🔦" }[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""}${a.p < 1 ? ` · ${luck(a.p)}` : ""}` }));
 }
 const EATS = { feast: "Sit. Not there, that's Zev's, he's been in the bathroom since the soup. Eat. More. That wasn't eating, that was looking.", cookoff: "This one's mine, this one's hers. You like mine. Say it louder, she's right there.", picklefest: "Bite it. Hear that? That's a GOOD pickle. If it doesn't make a noise, it's a cucumber with problems." };
 let busy = false;
+/** The sentence screen with what could go up across from it (once the talk is over). */
+const rival = (run, n = 0) => setTimeout(() => { if (ctx.dialogOpen && n < 30) return rival(run, n + 1); if (ctx.bigidea) ctx.bigidea.open({ rival: run.id }); }, 120);
 export async function talk(A, p) {
     const run = E.runOf(A.run), f = A.S.fight && run && run.fights.find(x => x.who === A.S.fight.who && x.on && x.left); if (!run || busy) return;
     busy = true;
@@ -205,16 +208,17 @@ export async function talk(A, p) {
     try {
         const hear = async () => { for (let k = 0, said = 0; k < 6 && said < 2; k++) { const v = N.person(run, W, { town: SG.town }, ST.turn++); if (v) { said++; await say(v.name || "Somebody", v.say, { face: v.who ? faceSvg(v.who, v.name) : undefined, emoji: v.who ? I.INTERESTS[v.who].icon : "🧍", color: v.side < 0 ? "#B3261E" : "#1F7A45" }); } } };
         if (run.foreign) {      // (another player's: everybody here lives with it, and says yes or no once)
-            const done = voted(run), L = done ? [] : ["👍 I'm for it", "👎 I'm against it"], clip = { emoji: "📋", color: "#6D4C41" };
-            const i = await choose(`${run.name}'s idea`, `${I.cap(I.gist(run.idea))}. ${I.cap(I.WHERE[run.idea.where].say)}. ${run.yes | 0} for, ${run.no | 0} against.${done ? " You've said your piece." : ""}`, L.concat(["💬 Ask what people think", "🚩 Report it", "‹ Walk on"]), { emoji: "🗳️", color: "#1565C0" });
-            const j = i - L.length; if (i < 0 || j === 2) return;
+            const RV = rivalsOf(run).length ? ["🪧 " + OTHERS.rival] : [], done = voted(run), L = done ? [] : ["👍 I'm for it", "👎 I'm against it"], clip = { emoji: "📋", color: "#6D4C41" };
+            const i = await choose(`${run.name}'s idea`, `${I.cap(I.gist(run.idea))}. ${I.cap(I.WHERE[run.idea.where].say)}. ${run.yes | 0} for, ${run.no | 0} against.${done ? " You've said your piece." : ""}`, L.concat(["💬 Ask what people think", "🚩 Report it"], RV, ["‹ Walk on"]), { emoji: "🗳️", color: "#1565C0" });
+            const j = i - L.length; if (i < 0 || j === 2 + RV.length) return; if (j === 2) { rival(run); return; }
             if (j < 0) { const q = await vote(run, i === 0); if (p) { if (i === 0) p.waveT = 1.6; else p.pointT = 1.2; } await say("The man with the clipboard", q.say, clip); }
             else if (j === 1) { await report(run); await say("The man with the clipboard", OTHERS.reported, clip); } else await hear();
             return;
         }
         if (run.by && !(f && A.S.day)) {      // (somebody else's idea: he's the one standing here, and she's for it or against it)
             const own = I.voices(run.idea, W).find(v => v.who === run.by) || {}, his = { face: faceSvg(run.by, run.name), emoji: I.INTERESTS[run.by].icon, color: "#1F7A45" }, L = I.sides_(run, E.world(run.town)), lab = { yes: "👍", coins: "💰", sign: "✍️", argue: "💬", drop: "💰", lean: "😠" };
-            const i = await choose(run.name, `${own.say || "It's a good idea."} So? Are you with me?`, L.map(a => `${lab[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""}${a.p < 1 ? ` · ${luck(a.p)}` : ""}`).concat(["‹ I'm only looking"]), his);
+            const i = await choose(run.name, `${own.say || "It's a good idea."} So? Are you with me?`, L.map(a => `${lab[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""}${a.p < 1 ? ` · ${luck(a.p)}` : ""}`).concat(rivalsOf(run).length ? ["🪧 " + OTHERS.rival] : [], ["‹ I'm only looking"]), his);
+            if (i === L.length && rivalsOf(run).length) { rival(run); return; }
             if (i < 0 || i >= L.length) return;
             const q = E.answerTheirs(run, L[i].id); ST.stats.answered++; if (p) { if (L[i].side > 0) p.waveT = 1.6; else p.pointT = 1.2; }
             await say(run.name, q.no != null ? "That's not enough. I counted it. It didn't take long." : q.say, his); return;

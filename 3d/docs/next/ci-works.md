@@ -26,7 +26,7 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 
 - **Power in Coney Island = the Big Idea's own numbers, given faces.** Standing (seven votes), money (Fink's book) and fear (the cousins) each add ONE, only there, only for what she starts from then on; love can't be bought (the golden chair is counted from everybody's yes and no). Nothing pays coins.
 - A vote is good for ten days. Slipping somebody 120 coins works half the time; the other half costs the vote of another.
-- The red paper stops nobody by itself: the ribbon waits, and she may carry on anyway. A permit asked for afterwards is "meeting him halfway".
+- The red paper: the building finishes, the RIBBON waits, until the paper goes or the crew works after dark. The law's side (acts, odds, court 2B) is bigidea's `permit.js` + `ideas.js › acts`; `papers.js` is the same talk with the inspector standing there, plus the ride with him.
 - A thing nobody permitted never stands under the town's name after it falls (the plan's "seized and opened by the mayor"): it comes down and the lot is free for the next player.
 
 ## Open

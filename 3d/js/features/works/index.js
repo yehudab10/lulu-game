@@ -115,8 +115,6 @@ const H = {
     rushCost: o => Math.max(20, Math.round(o.paid * TUNE.overtime * (1 - pct(o)) / 10) * 10),
     async rush(lot) { const o = at(lot); if (!o) return "off"; const n = H.rushCost(o); if (wallet.coins < n) return "broke"; if (o.id) { const a = await post("site", { id: o.id, rush: 1 }); if (!a.ok) return "off"; put(a.row); wallet.spend(n); look(); saveNow(); return ""; } wallet.spend(n); o.t0 = V.clock() - (o.mins - 0.35) * 60000; saveNow(); return ""; },
     fare: o => TUNE.fare[o.r.size], priceOf, ways: lot => PW.ways(lot), keyOf: lot => { const o = at(lot); return o && o.mine ? o.key : null; }, rode: lot => PW.rode(lot),
-    /** The ribbon cut with the red paper still on it. set: she says so → what it cost her (0: nobody wrote it down) · else: has she? */
-    brave(lot, set) { const o = at(lot); if (!o || !o.key) return set ? 0 : false; if (!set) return !!recs()[o.key].brave; recs()[o.key].brave = 1; let n = 0; if (Math.random() < TUNE.brave.p) { n = Math.min(wallet.coins, Math.max(TUNE.brave.least, Math.round(o.paid * TUNE.brave.fine))); if (n > 0) wallet.spend(n); } saveNow(); emit("works:brave", { id: o.key, fine: n }); return n; },
     /** Who won't like it: said before she pays. */
     foes(r, lot, how) { try { const i = V.ideaOf(r, lot, how === "nerve" ? "none" : "", how), no = V.I.voices(i, {}).filter(v => v.score < 0 && !v.fill).slice(0, 2).map(v => v.name), z = V.I.size(i, {}); return no.length ? NEWS.foes(no, z) : ""; } catch (e) { return ""; } },
     mood(lot) { const o = at(lot); return o ? moodOf(V.rowOn(lot) || (o.key && ownRow(o.key)), Date.now() + (V.rowOn(lot) ? N.skew : 0)) : null; },
@@ -189,7 +187,7 @@ ctx.works = {
     minutes: buildMins, raise, remove, down, beat, waiting: key => asking && !!get(key) && !get(key).id,
     /** Fought down (features/bigidea): what it still fetched is hers, and Mr. Fink writes. */
     /** The paper on her site went up, changed or went (features/bigidea): it's looked at again at once. */
-    paper(key) { const o = get(key), Q = o && (PLOTS[o.at] || TP[o.at]); if (Q) Q.p.debug.S.paperT = 0; },
+    seizes: true, paper(key) { const o = get(key), Q = o && (PLOTS[o.at] || TP[o.at]); if (Q) Q.p.debug.S.paperT = 0; },
     lose(key, why = "fell") { const o = get(key), id = o && o.id; lost(key, why); if (id) letGo(id); return !!o; },
     state: id => { const o = get(id); return o ? { id, lot: o.at, kind: o.kind, what: o.i ? o.i.what : "", stage: stage(o), pct: pct(o), name: o.name, ride: Object.assign({}, o.r), idea: o.idea || null, permit: o.permit || "", box: Math.floor(o.box), paid: o.paid } : null; },
     mine: keys, at: lot => { const o = at(lot), r = o && V.rowOn(lot); return o ? { name: o.name, by: o.by || "", mine: !!o.mine, stage: stage(o), yes: (r && r.yes) | 0, no: (r && r.no) | 0 } : null; },

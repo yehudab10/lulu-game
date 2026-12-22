@@ -10,6 +10,5 @@ export const TUNE = {
     stuck: [0.14, 0.035, 0.006], box: 12, beat: 900,          // beat: seconds of play
     overtime: 0.12, scrap: 0.1, fell: 0.25, reported: 0.5, rent: 0.02,          // (what it still fetches: torn down by her · fought down · taken down by reports) · ground rent for two more weeks
     fare: [2, 3, 4],
-    brave: { p: 0.4, fine: 0.06, least: 40 },          // the ribbon cut with the red paper on it: how often somebody writes it down, and what it costs
     cousins: { cut: 0.1, light: 0.16, share: [0.2, 0.4], days: 10 }, vote: { days: 10, slip: 120, p: 0.5 }, book: 3000,          // (power.js)
 };

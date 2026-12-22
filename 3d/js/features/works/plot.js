@@ -131,7 +131,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
 
     // ── the ribbon, the box, the paint ──
     async function cut() {
-        if (S.talking || S.mode !== "ready") return; if (paper.up() && !W.brave(LOT)) { K.say(ctx.foot.person && ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void (S.pin && paper.talk(ride)); } S.talking = S.fink; try { await dlgSay(FINK.name, pick(L.ribbon), { person: S.fink }); } finally { S.talking = null; } if (!S.group || S.mode !== "ready") return;
+        if (S.talking || S.mode !== "ready") return; if (paper.up()) { K.say(ctx.foot.person && ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void (S.pin && paper.talk(ride)); } S.talking = S.fink; try { await dlgSay(FINK.name, pick(L.ribbon), { person: S.fink }); } finally { S.talking = null; } if (!S.group || S.mode !== "ready") return;
         if (S.ribbon) { S.ribbon.visible = false; } S.cheerT = 5; for (const x of [-4, 0, 4]) { world(G.x + x, 3.2, 14, _v); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
         K.say(S.fink && S.fink.obj, pick(L.cut), 3.5); if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(L.lulu), 3); W.open(LOT); S.mode = "open"; S.row = W.shown(LOT);
     }
@@ -224,7 +224,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     const actions = [
         { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && !S.talking, label: () => "BUILD SOMETHING LOUD", act: () => plans() },
         { id: "worksSite", x: 4.6, z: 15.4, r: 3, short: "TALK", can: () => S.mode === "site", label: () => S.row && S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING, MR. FINK?", act: talkSite },
-        { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => (paper.up() && !W.brave(LOT) ? PAPER.gate : "CUT THE RIBBON"), act: cut },
+        { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => (paper.up() ? PAPER.gate : "CUT THE RIBBON"), act: cut },
         { id: "worksPaper", get x() { const p = paper.spot(); return p ? p[0] : 0; }, get z() { const p = paper.spot(); return p ? p[1] : -99; }, r: 2.2, short: "TALK", can: () => !!S.pin && !S.riding, label: () => "TALK TO THE INSPECTOR", act: () => paper.talk(ride) },
         { id: "worksRide", x: BOOTH.x, z: 15.6, r: 3.2, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => W.mine(LOT) ? (S.row.full ? "THE BOX IS FULL" : S.row.name) : `RIDE ${S.row.name} · ${W.fare(S.row)} coins`, act: talkOp },
         { id: "worksGate", x: G.x, z: 15.2, r: 2.6, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => `RIDE ${S.row.name}` + (W.mine(LOT) ? "" : ` · ${W.fare(S.row)} coins`), act: ride },
