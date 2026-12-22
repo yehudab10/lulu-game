@@ -9,7 +9,9 @@ ios/
 android/
 
 # Claude Code harness state (agent worktrees, session data) — not source.
-.claude/
+# (settings.json IS tracked: the shared permission rules, AGENTS.md rule › Landing. No secrets in it: the repo is public.)
+.claude/*
+!.claude/settings.json
 
 # scripts/smoke.js --shots output
 smoke-shots/
