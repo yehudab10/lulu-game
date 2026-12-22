@@ -17,8 +17,9 @@ const ROW = (town, spot, name, say) => ({ town, spot, name, say, kinds: ["work",
 Object.assign(LOTS, {          // (the towns': town/towns/<id>.js › clearings, by `spot`. They all stand open)
     "midwood:lot1": ROW("midwood", "worksLot1", "The empty lot on Avenue L", "on the empty lot on Avenue L"), "midwood:lot2": ROW("midwood", "worksLot2", "The empty lot on E 8th St", "on the empty lot on E 8th St"),
     "lakewood:lot1": ROW("lakewood", "worksLot1", "The empty lot on Carpool Ln", "on the empty lot on Carpool Ln"), "lakewood:lot2": ROW("lakewood", "worksLot2", "The empty lot on Minivan Way", "on the empty lot on Minivan Way"),
+    "manhattan:lot1": Object.assign(ROW("manhattan", "worksLot1", "The empty lot on Broadway", "on the empty lot on Broadway"), { late: 1, tags: ["busy", "shops"] }), "manhattan:lot2": Object.assign(ROW("manhattan", "worksLot2", "The empty lot on Pine St", "on the empty lot on Pine St"), { late: 1, tags: ["busy", "shops"] }),          // (2026-12-22)
 });
-for (const id in LOTS) addWhere(id, { town: LOTS[id].town, kind: "lot", card: LOTS[id].name, say: LOTS[id].say, tags: LOTS[id].spot ? ["homes"] : ["seaside", "old"] });
+for (const id in LOTS) addWhere(id, { town: LOTS[id].town, kind: "lot", card: LOTS[id].name, say: LOTS[id].say, tags: LOTS[id].tags ? LOTS[id].tags : LOTS[id].spot ? ["homes"] : ["seaside", "old"] });
 export const isLot = id => typeof id === "string" && Object.prototype.hasOwnProperty.call(LOTS, id);
 /** The lots of a town that stand open: every taken one, and the first free one. taken(id) → bool · knows(id): the relay has it */
 export function openLots(town, taken, knows = () => true) { const out = []; let free = false; if (Object.values(LOTS).some(l => l.town === town && l.spot)) return Object.keys(LOTS).filter(id => LOTS[id].town === town && knows(id)); for (const id in LOTS) { if (LOTS[id].town !== town || !knows(id)) continue; if (taken(id)) out.push(id); else if (!free) { free = true; out.push(id); } } return out; }

@@ -3,7 +3,7 @@
 // WORKS_UP=1 · WORKS_TOWN=lakewood · WORKS_WHAT=tower (with --shots)
 const UP = !!process.env.WORKS_UP, TOWN = process.env.WORKS_TOWN || "midwood", WHAT = process.env.WORKS_WHAT || "pickleshop";
 module.exports = {
-  name: "workstown", viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=works,bigidea,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,homes,realestate", save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" },
+  name: "workstown", viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=works,bigidea,coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems,homes,realestate" + (TOWN === "manhattan" ? ",manhattan,timessq" : ""), save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, D = `__lulu3d.ctx.works.debug`, LOT = `${TOWN}:lot1`, S = `${D}.TP["${LOT}"].p.debug.S`, tag = (UP ? "up-" : "") + (WHAT !== "pickleshop" ? WHAT + "-" : "") + (TOWN !== "midwood" ? TOWN + "-" : ""), coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "cruise starts"); await g(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time("noon"), ctx.town.load("${TOWN}"), true)`);

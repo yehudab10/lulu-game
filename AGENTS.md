@@ -846,6 +846,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 | Midwood | Avenue J, block 0,2 (north face) | Yanky's makolet among the Ave J stores | `ci/shops` (landed) |
 | Midwood | Coney Island Ave kerb by the car service (block 2,1) | Shmerel's van (a kerb spot) | `ci/shops` (landed) |
 | Midwood | Avenue L, block 2,1 south face + E 8th St, block 0,2 east face (22 × 19 m each, the houses in the gap left out) | 🏗️ empty lots an idea can be built on (`midwood.js › clearings`, spots `worksLot1` / `worksLot2`; `features/works/townplot.js`) | `ci/works` |
+| Manhattan | Broadway, block 1,2 west face + Pine St, block 1,2 south face, u −14 (22 × 19 m each, the towers in the gap left out) | 🏗️ the same (`manhattan.js › clearings`, `worksLot1` / `worksLot2`) | `ci/works` |
 | Lakewood | Carpool Ln, block 2,1 south face + Minivan Way, block 1,2 north face (the same) | 🏗️ the same (`lakewood.js › clearings`) | `ci/works` |
 | both | the existing pizza shop / Midwood's bakery | walk-in rooms behind the same doors (no new building) | `ci/shops` (landed) |
 | Lakewood | Main St, north side between Forest Ave and Lake Dr (block "3,1" n — across from the bank) | Gold Standard Realty (a `town_shop` + two plain shops: the shop row stays a shop row) | `ci/realestate` |

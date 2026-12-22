@@ -49,7 +49,7 @@ export const T = {
 };
 /** The town lots: the signs, the foreman, the opening. */
 export const TOWN = {
-    sign: [["EMPTY LOT", "GOT AN IDEA? ANY IDEA. PLEASE."], ["TO LET", "WAS GOING TO BE CONDOS. EVERYBODY SAID NO"]],
+    sign: [["EMPTY LOT", "GOT AN IDEA? ANY IDEA. PLEASE."], ["TO LET", "WAS GOING TO BE CONDOS. EVERYBODY SAID NO"], ["EMPTY LOT", "GOT AN IDEA? ANY IDEA. PLEASE."], ["TO LET", "WAS GOING TO BE CONDOS. EVERYBODY SAID NO"], ["22 METRES OF NOTHING", "THE LAST NOTHING ON BROADWAY"], ["PARKING · 90 AN HOUR", "OR BUILD SOMETHING. PLEASE BUILD SOMETHING"]],
     site: ["We found a pipe. Nobody knows whose.", "It's level. Mostly. The ground isn't.", "Three men are working. The other nine are watching. That's the union."],
     cut: ["MAZEL TOV! It's open! Wipe your feet!", "It's finished! And only one wall is a surprise!"], lulu: ["I said it out loud and now it's THERE.", "I did that. With a sentence."],
     yes: ["One for. I'm putting it on the fridge.", "She'll be so happy. She'll say she knew."], no: ["One against. Stand over there, with the others.", "Noted. I noted it hard."],
