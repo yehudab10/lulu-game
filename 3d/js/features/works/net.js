@@ -32,6 +32,11 @@ export async function list(town) {
     N.listAt = now(); if (!N.on) return false;
     try { const w = me(), r = await once(`/ideas/list?town=${encodeURIComponent(town)}${w ? "&pid=" + w.pid : ""}`); if (r.st !== 200 || !r.j || !Array.isArray(r.j.list)) return false; N.rows = new Map(r.j.list.slice(0, 200).filter(x => x && typeof x.id === "string").map(x => [x.id, x])); N.town = town; N.loaded = true; return true; } catch (e) { return false; }
 }
+/** The rows of another town, only read (features/bigidea's laws: this file's own list stays Coney Island's) → [rows] | null */
+export async function rowsOf(town) {
+    if (!N.on) return null;
+    try { const w = me(), r = await once(`/ideas/list?town=${encodeURIComponent(town)}${w ? "&pid=" + w.pid : ""}`); return r.st === 200 && r.j && Array.isArray(r.j.list) ? r.j.list.slice(0, 200).filter(x => x && typeof x.id === "string") : null; } catch (e) { return null; }
+}
 /** → { mine: [rows], gone: [{ id, why }] } | null */
 export async function hello() { N.helloAt = now(); const r = await post("hello"); if (r.ok) N.named = true; return r.ok ? { mine: r.mine || [], gone: r.gone || [] } : null; }
 export const due = near => now() - N.listAt > (near ? 20 : 60), wake = () => !N.on && now() - N.probeAt > 600, greet = () => now() - N.helloAt > 3000;

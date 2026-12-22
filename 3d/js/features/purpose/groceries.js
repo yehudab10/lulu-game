@@ -25,18 +25,21 @@ function carNear() {
 /** On walking in (before the room is up): which visit this is + the car she came in. */
 export function enterStore() { G_.visit++; G_.car = carNear(); }
 
+/** Today's price (features/bigidea: a law about groceries, or a town where food got dear). */
+const today = () => (ctx.bigidea && ctx.bigidea.till ? ctx.bigidea.till(GROCERIES.price, "food") : { n: GROCERIES.price, say: "" });
 async function buy(rt) {
     const who = { emoji: "🛒", color: "#2E7D32" };
     if (!ownsHome()) return rt.say("Lulu", L.noHome, who);
     const c = canCarry("v" + G_.visit, G_.car);
     if (c.full) return rt.say("Lulu", L.keepFull(GROCERIES.keep), who);
     if (c.n <= 0) return rt.say("Lulu", L.trunkFull(c.cap, c.by === "trunk" ? "in the trunk" : "in your hands"), who);
+    const T = today(), P = T.n, why = T.say;
     const by = c.by === "trunk" ? `the trunk takes ${c.n} more` : `your hands: ${c.n} bag`;
-    const k = await rt.choose(L.groceriesGood.name, `${L.groceriesGood.line} ${L.groceriesDoes(GROCERIES.servings)}. (${by}.)`,
-        [`🛒 Buy a bag · ${GROCERIES.price} 💰`, "‹ Not now"], who);
+    const k = await rt.choose(L.groceriesGood.name, `${L.groceriesGood.line} ${L.groceriesDoes(GROCERIES.servings)}. (${by}.)${why ? ` The cashier: "${why}"` : ""}`,
+        [`🛒 Buy a bag · ${P ? P + " 💰" : "free"}`, "‹ Not now"], who);
     if (k !== 0 || rt.disposed) return;
-    const r = buyExtra("groceries", "groceries", GROCERIES.price);
-    if (!r.ok) return rt.say("Cashier", "That's " + GROCERIES.price + " coins, sweetheart. Put something back.", who);
+    const r = buyExtra("groceries", "groceries", P);
+    if (!r.ok) return rt.say("Cashier", "That's " + P + " coins, sweetheart. Put something back.", who);
     addBag("v" + G_.visit);
     G_.log.push({ t: Date.now(), car: G_.car });
     return rt.say("Lulu", `🛒 Into the ${c.by === "trunk" ? "trunk" : "bag"}! ${meals()} home-cooked meals waiting at home.`, who);
@@ -50,7 +53,7 @@ export function groceriesHot(rt) {
         for (const [dx, dz, ry] of [[-0.25, -0.55, 0.2], [0.18, -0.6, -0.3]]) { const o = new THREE.Mesh(g, m); o.position.set(at.x + dx, 0.21, at.z + dz); o.rotation.y = ry; rt.add(o); }
     } catch (e) { /* */ }
     rt.hot({ id: "purpose:groceries", x: at.x, z: at.z, r: 0.85,
-        label: () => (ownsHome() ? `🛒 Groceries for the week · ${GROCERIES.price}` : "🛒 Groceries (for your own kitchen)"),
+        label: () => (ownsHome() ? `🛒 Groceries for the week · ${today().n || "free"}` : "🛒 Groceries (for your own kitchen)"),
         action: r => buy(r) });
     return true;
 }
