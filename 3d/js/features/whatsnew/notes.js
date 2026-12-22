@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "one-boardwalk", date: "2026-12-22", kind: "small", emoji: "🎡", title: "One boardwalk for everybody",
+        text: "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it.", where: "midwood:coneyQ" },
     { id: "town-lots", date: "2026-12-22", kind: "small", emoji: "🏗️", title: "Four empty lots",
         text: "Two in Midwood, two in Lakewood. Say your idea out loud and it goes up: a pickle museum, a park, a hotel for pigeons." },
     { id: "times-square-ish", date: "2026-12-22", kind: "small", emoji: "🌃", title: "Times Square-ish is open",
