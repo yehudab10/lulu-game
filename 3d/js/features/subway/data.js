@@ -22,8 +22,9 @@ export const CAR = {
 /** How full it is: riders by the hour (New York's), [seated, standing]; a phone on LOW gets `low` at most. */
 export const CROWD = { night: [2, 0], day: [6, 1], rush: [8, 4], low: 5, rushHours: [[7, 9.5], [16.5, 19]], nightHours: [22.5, 5.5] };
 
-/** The outside view: where the camera flies beside the train (m from the car, on the platforms' side), as she rides. */
-export const OUTSIDE = { side: 12.5, up: 3.6, ahead: 7, look: 1.6, tall: 1.45, ease: 2.2 };
+/** The outside view: where the camera flies beside the train (m from the car, on the platforms' side), as she rides. (A longer lens from
+ *  further off was tried for speed: it stands higher, sees further and costs 14 % more.) */
+export const OUTSIDE = { side: 12.5, up: 3.6, ahead: 7, look: 1.6, tall: 1.45, ease: 2.2, fov: 50, fovTall: 62 };
 
 export const RIDE = { doors: 0.85, stayFrom: 0.55, warm: 60 };
 

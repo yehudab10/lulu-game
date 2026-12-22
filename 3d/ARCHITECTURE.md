@@ -6925,6 +6925,12 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   two ways half a turn apart). `qtrain/engine.js` asks `ctx.subway.far` (`has / standing / key / enter`) for the ✋ on the street; without it (`?subway=0`) a
   train is always waiting, as before. The platform (`track.js › subwayTrack`) is a built room, the train Midwood's model in three draws; backdrops, flags and
   glass take no camera ray (`raycast` off), or the lens is pushed down. `under: true` = the street is up the front stairs and the trains down the back ones.
+- **A scene in the car** (`acts.js › stage(rt, d, { key, hour, holy, u, next })`, called by both ride engines before the riders go in): `castOf(key …)` is pure and
+  seeded by the departure (+ `c<n>` for the n-th car she walked to), so friends in the car get the same person; what she answers is hers alone.
+  `W.clear` keeps the aisle in front of the lens free, `d.focus { x, z, k }` leans the lens (`car.js › lens`), `W.busy` holds the ride's end: in town
+  the doors wait as long as the real train does, then she rides on to the next stop (`d.held`). ONE MORE PERSON = a row in `acts-data.js` + a
+  `PROPS[id]` that dresses them and returns their move (runs after the pose). Nobody on → `moments.js` fills the same shape.
+- **The next car** is the same room again with another seed: `N.hop` / `Q.hop` carry the ride's own time over.
 - **The fare's rules** (`fare.js`, no three.js): `heat(line)`, `officer(line, r1, r2)`, `ticket(where, paid)`. Coins only ever leave.
 - **Party parity / golden rule 11:** car, hall and platform are public rooms: friends and strangers in the same one are seen; 0 new messages.
 

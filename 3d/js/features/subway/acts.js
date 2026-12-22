@@ -43,7 +43,7 @@ export function stage(rt, d, { key, hour, holy, u, next }) {
     const root = new THREE.Group(); rt.add(root);
     if (next) for (const e of [-1, 1]) rt.hot({ id: "next" + e, x: 0, z: e * (C.LEN - 0.75), r: 0.85, label: NEXTCAR.label, enabled: () => d.up && !d.leaving && !d.done && !W.busy && u() < 0.85, action: () => { SFX.chime(0.4); next(); } });
     /** ✋ is theirs now (from her seat too: the stick stands her up). */
-    W.open = () => !!act && !W.done && !W.busy && !d.leaving && !d.done && W.T > 1.2 && !(d.offer && d.offer());
+    W.open = () => !!act && !(d.win && d.win.out) && !W.done && !W.busy && !d.leaving && !d.done && W.T > 1.2 && !(d.offer && d.offer());
     if (!act) {
         W.tick = dt => { W.T += dt; }; moment(rt, d, W, { key, hour, holy, u });
         // (a face from the billboards: the car has noticed)

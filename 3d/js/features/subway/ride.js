@@ -190,7 +190,7 @@ function tick(rt, dt) {
         if (taken(d.seat.z) && Math.random() < 0.6) { const f = C.seats.find(z => !taken(z)); if (f != null) d.seat.z = f; }
     }
     { const P = d.offer() && d.up ? rt.lulu.obj.position : d.seat; d.hot.x = P.x; d.hot.z = P.z; }
-    d.stage.tick(dt); const act = d.stage.act;
+    if (!d.win.out) d.stage.tick(dt); const act = d.stage.act;
     if (!d.said && d.u > 0.18 && !act && !ctx.dialogOpen) { d.said = 1; rt.bubble(pick(SAY.ride), rt.lulu.obj, 2.8); }
     if (d.said === 1 && !act && d.u > 0.62 && d.talker && !ctx.dialogOpen) { d.said = 2; rt.bubble(rt.seeded("say", () => pick(SAY.rider)).replace("{to}", title(N.to.name)), d.talker, 3); }
     // there: she stays on (the train goes on to the stop after), or the doors open and she's out
