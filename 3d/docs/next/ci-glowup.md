@@ -34,6 +34,16 @@ photograph them and try `pave` there first.
 | office | 249 → 128 | 68 → 64 (one run) |
 | Gelt Street / campus | same | level, within noise (± 5 %) |
 
+Walking in (perfroute, the longest frame, main → here, 2 runs): arcade 396→381 / 372→366 ms, casino 209→213 / 213→231, JFK
+terminal 341→362 / 372→365, bar 404→512 / 416→407 (512 = one outlier; five other runs gave 413–445). Batch 1 as first landed (49bac47d) was
+16–34 % worse in the arcade, casino and terminal: its shaders were built in the door's frame. perf3d: the interior scene −37 % draws (MEDIUM), −35 % (LOW);
+outdoors moves both ways with the traffic. ▶ PLAY → control: 3.1–3.5 s → 3.1–3.7 s, no clear change. HIGH not run for these.
+
+**Two traps, both measured:** (1) never patch or add a material variant in the frame a room first shows (`ground.js` › `prepare`);
+(2) one shell material shared by all rooms made every room after the first ~40 % slower to draw (`onedraw.js` › `material`).
+**Not known:** how `prepare` behaves with background shader linking (KHR_parallel_shader_compile): this container's browser has
+none, so only the one-shader-a-frame path was measured (the bar: 1–6 extra frames of 35–50 ms after entry). Try it on a real phone.
+
 The shading alone cost ~15 % of a frame at first; the matte highlight and drawing the shell last (`ground.js`) pay for it.
 
 ## How to look and measure
@@ -43,3 +53,14 @@ The shading alone cost ~15 % of a frame at first; the matte highlight and drawin
 - Outdoors: `GLOW_AT="name:js;;name:js"` or `GLOW_AT=@file`, `GLOW_TIME=night`.
 - Try the shading's numbers without editing: `?groundtune=dark,rise,white,colour`; `?roomground=0`, `?onedraw=0`.
 - Before = the same command in a `git worktree` of main. Times in this container are software rendering: only before vs after counts.
+
+## For round 2, in this order
+
+1. A real phone or desktop browser: walk into the bar and the arcade, watch the shading ease in (~0.4 s after she's inside).
+2. Jerusalem + Tel Aviv: stone-tinted grass (above); then the farm, the tunnel, the campus outdoors.
+3. Motion not looked at yet: sitting down / getting up, handing over, arrests, doors, pets, traffic turning + braking.
+4. `home` (~170 draws) and the pet shop (~109): `bakeGroup` on their many-piece things.
+5. Thieves' overlapping bubbles, dark cars at noon, route's helper.
+
+Noisy checks met here: `luluperf` (its +15 % limit fails on plain main now and then), `roomperf` › piles up (late loads fall in
+different rounds), `corporate` › her monitor's calendar (red once in lanes, green alone on both sides).
