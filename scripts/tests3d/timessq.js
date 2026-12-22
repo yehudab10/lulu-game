@@ -24,6 +24,9 @@ module.exports = Object.assign({ name: "timessq", query: q0.Q, async run(t) {
   await g(`(ctx.timessq.debug.T.force.shut = false, true)`); await t.frames(60); N = await now(); t.check("…and what was shown is back after it", N["waist-west"] === "kvetch" && N["tower-2"] === "mine");
   await g(`(["waist-west", "tower-1", "tower-2"].forEach(i => ctx.timessq.release(i)), true)`); await t.frames(10); N = await now(); t.check("release(): back to the rota", N["tower-1"] && N["tower-2"] !== "mine");
   const th = await g(`ctx.timessq.theater`); t.check("the theater's front has a door for ci/broadway", th.x > -70 && th.x < -64 && th.nx === -1, JSON.stringify(th));
+  // ── the people: near ones with arms and knees, far ones cheap, both there ──
+  await t.frames(20); const cr = await t.L(`import("./js/features/timessq/crowd.js").then(m => { const s = m.CROWD.sets(), im = Object.values(s).flatMap(R => (R.skinned ? [R.im, R.mid && R.mid.im] : R.list.map(p => p.im))).filter(Boolean); return Object.assign({ shown: im.reduce((a, i) => a + (i.visible ? i.count : 0), 0) }, m.CROWD.stats); })`);
+  t.check("the square is full: real figures near her, cheap ones far off", cr.shown >= 10 && cr.near + cr.mid >= 10 && cr.far >= 25, JSON.stringify(cr));
   // ── a car: up Broadway past the crossing, round the top, down the avenue; the plaza keeps it out ──
   const push = (x, z, h, secs, v = 9) => g(`(() => { const o = ctx.manhattan.origin; ctx.car.place(o.x + ${x}, o.z + ${z}, ${h}); ctx.car.vx = ctx.car.vz = 0; window.__v = ${v}; return true; })()`);
   await t.L(`import("./js/core/ctx.js").then(m => { m.hook("controls", ctl => { if (window.__v) Object.assign(ctl, { steer: 0, throttle: m.ctx.car.speed < window.__v ? 0.7 : 0, brake: 0, handbrake: false, analog: true }); }, 1001); m.hook("damage", () => false, 9999); return true; })`);
