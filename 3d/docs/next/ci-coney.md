@@ -23,6 +23,11 @@ LOW is the next saving.
 4. A summer look pass in May (light clothes + umbrellas are in; `force.month = 6` shows it).
 5. By car: not built. Nobody finds parking there.
 
+## Open on the merged branch (the rides': `ci/coneypark`)
+`coneyparkpals` fails: a friend's connection drops while they ride the coaster together, and the other screen still sees her
+seat taken 40 s later. Failed 3 of 3 full runs, one of them on `ci/coneypark` 749bc0fe8 itself. `coneyparkmp` (two strangers)
+failed the same check once with six pages running and passed alone.
+
 ## Found on the way (not ours to fix)
 Every `foot.start` leaves ~11 textures of her own figure on the graphics card (the bones of the skinned Lulu: no skeleton
 `dispose()` in `lulu/person.js`, which is in ci/landing). `coneyleaks` measures it as its control.
