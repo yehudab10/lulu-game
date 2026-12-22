@@ -19,7 +19,7 @@ import { sfx } from "./sfx.js";
 
 export const TUNE = {
     //        stand  eve  walk  near figures  thin figures  how near each (m)
-    low: { stand: 110, eve: 170, walk: 24, near: 4, mid: 12, d: [6, 17], slow: 4, cell: 0.1 },
+    low: { stand: 110, eve: 170, walk: 24, near: 2, mid: 14, d: [4, 17], slow: 4, cell: 0.13 },
     medium: { stand: 150, eve: 240, walk: 44, near: 6, mid: 20, d: [8, 24], slow: 3, cell: 0.085 },
     high: { stand: 190, eve: 330, walk: 64, near: 16, mid: 44, d: [14, 38], slow: 2, cell: 0.05 },
 };
@@ -110,7 +110,7 @@ addPiece("crowd", root => {
             let np = 0, nu = 0; const S = CROWD.stats; S.drawn = 0; nearest = [];
             const one = (p, x, z, h, a, up) => {
                 const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz); if (d > 5 && dx * dir.x + dz * dir.z < -2) return;
-                if (d > 150 || (d < 6 && inTheWay(x, z, d))) return; if (d < 16 && !a.sit) nearest.push({ d, x, z });
+                if (d > 150 || (d < 10 && inTheWay(x, z, d))) return; if (d < 16 && !a.sit) nearest.push({ d, x, z });
                 const R = sets[p.look] || sets.man, far = d > N.d[1] || (R.skinned ? R.n >= N.near && R.nMid >= N.mid : R.n >= N.near + 4);
                 const hand = pose(p, x, z, h, a, d, far);
                 if (a.phone && np < 48 && d < 60 && lodT === lodT) { const c = Math.cos(h), s = Math.sin(h), q = a.phone === 2 ? [0.1, 1.78, 0.62] : [0.06, 1.72, 0.5]; ph.setMatrixAt(np++, _m2.makeRotationY(h).setPosition(x + (q[0] * c + q[2] * s) * p.s, q[1] * p.s + 0.08, z + (-q[0] * s + q[2] * c) * p.s)); }
@@ -118,7 +118,7 @@ addPiece("crowd", root => {
                 return hand;
             };
             // (nobody's head between the lens and her)
-            const inTheWay = (x, z, d) => { if (d < 1.6 || !her) return true; const hx = her.x - cam.x, hz = her.z - cam.z, L2 = hx * hx + hz * hz || 1, k = Math.max(0, Math.min(1, ((x - cam.x) * hx + (z - cam.z) * hz) / L2)); return L2 < 60 && k < 0.9 && Math.hypot(x - cam.x - hx * k, z - cam.z - hz * k) < 0.55 + 0.5 * (1 - k); };
+            const inTheWay = (x, z, d) => { if (d < 1.6 || !her) return true; const hx = her.x - cam.x, hz = her.z - cam.z, L2 = hx * hx + hz * hz || 1, k = Math.max(0, Math.min(1, ((x - cam.x) * hx + (z - cam.z) * hz) / L2)); return L2 < 130 && k < 0.93 && Math.hypot(x - cam.x - hx * k, z - cam.z - hz * k) < 0.55 + 0.5 * (1 - k); };
             const cheer = (p, k) => { const j = Math.abs(Math.sin(t * 5.2 + p.ph)) * k; return { armL: -2.75 + Math.sin(t * 9 + p.ph) * 0.25, armR: -2.75 + Math.cos(t * 8 + p.ph) * 0.25, armLz: 0.22, armRz: -0.22, elbowL: 0.2, elbowR: 0.2, y: 0.08 + j * 0.22, kneeL: j * 0.3, kneeR: j * 0.3 }; };
             for (let i = 0; i < nS && i < stand.length; i++) {
                 const p = stand[i]; let x = p.x + p.dx, z = p.z + p.dz, h = p.h, a;
