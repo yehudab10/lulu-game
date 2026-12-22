@@ -1,5 +1,6 @@
 // 🪶 Lighter for every phone, looking the same (ci/smooth): the towns' sign sheets are packed on the graphics card
-// (core/packtex.js) — a quarter of the memory, the letters unchanged — and a device that can't keeps the plain sheet.
+// (core/packtex.js) — a quarter of the memory, the letters unchanged — and a device that can't keeps the plain sheet; a model of
+// many plain-painted parts is one draw (core/onedraw.js), the same pixels.
 module.exports = {
   name: "smooth", fast: false, viewport: { width: 640, height: 360 }, query: "&enable=foot,town,homes,highwaylook,exits&seasonDate=2026-11-16T12:00",
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
@@ -23,12 +24,31 @@ module.exports = {
     t.check("no such format: the plain sheet stays", !P.none.ok && P.none.state === "plain" && P.none.same, JSON.stringify(P.none)); t.check("left before it was done: nothing changes over", !P.left.ok && P.left.same, JSON.stringify(P.left));
     // ── in the game ──
     await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
+    // ── her car in one draw (core/onedraw.js): the same frozen frame part by part | in one ──
+    await t.frames(50);
+    const AB = `import("./js/core/onedraw.js").then(m => { const ctx = __lulu3d.ctx, R = __lulu3d.renderer, gl = R.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; ctx.hold = 1;
+      const shot = on => { m.oneDrawOn(on); R.render(ctx.scene, ctx.camera); const b = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); return { b, n: R.info.render.calls }; };
+      const cmp = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2])) > 8) n++; return n; };
+      const a = shot(false), b = shot(true), out = { px: W * H, off: a.n, on: b.n, diff: cmp(a.b, b.b) };
+      // the garage repaints it, a brake light comes on, a wheel is gone: the one draw shows it the same frame
+      const car = ctx.car.obj, body = [], wheels = []; car.traverse(o => { if (o.isMesh && o.material.name === "Body") body.push(o.material); if (/^Wheel_R/.test(o.name) && !o.isMesh) wheels.push(o); }); const c0 = body.map(m => m.color.getHex()), e0 = body.map(m => m.emissive.getHex());
+      body.forEach(m => m.color.set("#00c853")); const g1 = shot(true), g0 = shot(false); body.forEach(m => m.emissive.set("#803000")); const h1 = shot(true), h0 = shot(false); wheels.forEach(w => { w.visible = false; }); const w1 = shot(true), w0 = shot(false);
+      Object.assign(out, { painted: cmp(b.b, g1.b), paintDiff: cmp(g0.b, g1.b), glows: cmp(g1.b, h1.b), glowDiff: cmp(h0.b, h1.b), gone: cmp(h1.b, w1.b), goneDiff: cmp(w0.b, w1.b), wheels: wheels.length });
+      body.forEach((m, i) => { m.color.setHex(c0[i]); m.emissive.setHex(e0[i]); }); wheels.forEach(w => { w.visible = true; }); m.oneDrawOn(true); let masks = 0; car.traverse(o => { if (o.isMesh && o.layers.mask !== 1) masks++; }); out.masks = masks; ctx.hold = 0; return out; })`;
+    const C = await t.L(AB), few = Math.ceil(C.px * 0.0002);
+    t.check(`her car is one draw: ${C.off} → ${C.on} draws, ${C.diff} of ${C.px} pixels differ`, C.off - C.on >= 30 && C.diff <= few, JSON.stringify(C));
+    t.check("a new colour, a glow, a missing wheel show in the one draw the same frame", C.painted > 100 && C.glows > 100 && C.wheels > 0 && C.gone > 0 && C.paintDiff <= few && C.glowDiff <= few && C.goneDiff <= few, JSON.stringify(C));
+    t.check("outside the draw every real part is as it was (its layer: raycasts, copies, the shadow)", C.masks === 0);
     await g(`(ctx.town.load("midwood"), true)`); if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "midwood's models", 120000)) return;
     await g(`(ctx.town.enter({ town: "midwood", speed: 0 }), true)`); if (!await t.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in Midwood", 60000)) return;
     await t.until(`__lulu3d.ctx.town.debug.S.T.sheet.state !== "packing"`, "the sheet is packed", 60000);
     const S = await g(`(() => { const T = ctx.town.debug.S.T, m = T.ground[3].material; return { state: T.sheet.state, w: m.map.image.width, comp: !!m.map.isCompressedTexture, both: m.emissiveMap === m.map }; })()`);
     t.check("Midwood's 2048 sheet stands packed", S.state === "packed" && S.comp && S.both && S.w === 2048, JSON.stringify(S));
     await t.frames(5);
+    // on foot: Lulu herself, the parked car
+    await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000); await t.frames(60);
+    const Ft = await t.L(`import("./js/core/onedraw.js").then(m => { const ctx = __lulu3d.ctx, R = __lulu3d.renderer, gl = R.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; ctx.hold = 1; const shot = on => { m.oneDrawOn(on); R.render(ctx.scene, ctx.camera); const b = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); return { b, n: R.info.render.calls }; }; const a = shot(false), b = shot(true); ctx.hold = 0; let n = 0; for (let i = 0; i < a.b.length; i += 4) if (Math.max(Math.abs(a.b[i] - b.b[i]), Math.abs(a.b[i + 1] - b.b[i + 1]), Math.abs(a.b[i + 2] - b.b[i + 2])) > 8) n++; let skinned = 0; ctx.scene.children.forEach(o => { if (o.name === "OneDraw" && o.isSkinnedMesh) skinned++; }); return { px: W * H, off: a.n, on: b.n, diff: n, skinned }; })`);
+    t.check(`on foot: ${Ft.off} → ${Ft.on} draws, ${Ft.diff} pixels differ (Lulu, skeleton and all, is one)`, Ft.off - Ft.on >= 8 && Ft.diff <= Math.ceil(Ft.px * 0.0002), JSON.stringify(Ft));
     // nobody makes a big plain canvas sheet again without saying why
     const big = await g(`(() => { const seen = new Set(), o = []; ctx.scene.traverse(n => { for (const m of [].concat(n.material || [])) for (const k of ["map", "emissiveMap", "alphaMap", "normalMap", "roughnessMap"]) { const x = m[k]; if (!x || seen.has(x) || x.isCompressedTexture || x.isRenderTargetTexture || !x.image) continue; seen.add(x); if (x.image.width * x.image.height >= 1024 * 1024) o.push((n.name || m.name || n.type) + " " + x.image.width + "x" + x.image.height); } }); return o; })()`);
     t.check("no plain texture of 1024 × 1024 or more in the scene (pack it: core/packtex.js)", !big.length, big.join(" · "));

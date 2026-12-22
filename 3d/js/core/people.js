@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
+import { oneDraw } from "./onedraw.js";
 import { ctx } from "./ctx.js";
 import { IDLES, IDLE, LIVE as IDLE_LIVE, ROLE_LOOPS, nextIdle, idleFar, h01 } from "./idles.js";
 
@@ -521,7 +522,7 @@ export function setPersonFactory(fn) { factory = fn; }
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
 /** (plain: the five-limb rig itself, never the skinned one — features/broadway sews its costumes into the limbs) */
 export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null, plain = false } = {}) {
-    if (factory && !plain) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
+    if (factory && !plain) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) { p.obj.userData.personKey = key; oneDraw(p.obj); } if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
@@ -529,6 +530,7 @@ export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null
     if (dresser && outfit !== false && key.startsWith("luluPerson") && !(colors && colors.Top)) {
         try { dresser(obj, outfit); } catch (e) { console.error("[people] dress", e); }
     }
+    oneDraw(obj);              // (her parts in one draw: core/onedraw.js)
     shadowBatch(obj);          // (MEDIUM / HIGH: its parts cast in the people's one shadow draw — lod.js)
     const p = new Person(obj);
     if (role) p.idleRole = role;

@@ -14,6 +14,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
 import { store, saveSoon } from "../../core/save.js";
 import { toWorld } from "../town/plan.js";
+import { oneDraw } from "../../core/onedraw.js";
 import { keep, freeTree } from "../../core/kept.js";
 import { addUse, facing, U, footF, pose, cue, TUNE } from "./index.js";
 
@@ -177,7 +178,7 @@ function ensure() {
     if (S.yard) { const sp = ctx.town.spot(S.yard.spot); if (sp && sp.ux != null) { const F = frame(sp, S.yard.u, S.yard.b), y = buildYard(root, F, ti); P.yardF = F; P.swings = y.swings; P.saw = y.saw; } }
     if (S.court) { const sp = ctx.town.spot(S.court.spot); if (sp && sp.ux != null) { const F = frame(sp, S.court.u, S.court.b); P.court = Object.assign(buildCourt(root, F), { F }); } }
     if (S.hop) P.hops = buildHops(root);
-    ctx.scene.add(root);
+    ctx.scene.add(root); oneDraw(root);          // (swings, see-saw, hoop, hopscotch: one draw — core/onedraw.js)
     P.group = root; P.town = id;
     return true;
 }

@@ -11,6 +11,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx } from "./core/ctx.js";
 import { LOD_BASE } from "./lod.js";
 import { keep } from "./core/kept.js";
+import { onePaint } from "./core/onedraw.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const FILES = {};
@@ -343,8 +344,9 @@ const whiteMats = new Map();
  * colour varies per instance (set with .color()). `filter(part)` keeps only some parts
  * ({ geometry, material, local, cast }) — merge.js instances the parts it can't bake.
  */
-export function instanced(template, count, tint = [], filter = null) {
-    const parts = filter ? partsOf(template).filter(filter) : partsOf(template);
+export function instanced(template, count, tint = [], filter = null, { one = false } = {}) {          // (one: its plain-painted parts in one draw — nobody recolours or picks out a part later: core/onedraw.js)
+    let parts = filter ? partsOf(template).filter(filter) : partsOf(template); const own = [];
+    if (one) { const P = onePaint(parts); parts = P.ones.concat(P.rest); for (const o of P.ones) own.push(o.geometry, o.material); }
     const group = new THREE.Group();
     const meshes = parts.map(p => {
         let mat = p.material;
@@ -381,7 +383,7 @@ export function instanced(template, count, tint = [], filter = null) {
                 im.computeBoundingSphere();
             }
         },
-        dispose() { for (const im of meshes) im.dispose(); },
+        dispose() { for (const im of meshes) im.dispose(); for (const o of own) o.dispose(); },
     };
 }
 

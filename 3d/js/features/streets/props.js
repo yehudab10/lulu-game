@@ -59,7 +59,7 @@ const tmpR = {};
 function makePool(kind) {
     const tpl = models[K(kind)];
     if (!tpl) return null;
-    const inst = instanced(tpl, CAP[kind]);
+    const inst = instanced(tpl, CAP[kind], [], null, { one: true });
     for (const im of inst.group.children) { im.frustumCulled = false; im.count = 0; }
     for (let i = 0; i < CAP[kind]; i++) inst.set(i, ZERO);
     inst.finish();

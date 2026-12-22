@@ -7,6 +7,7 @@ import { models, cloneWithColors, findNodes } from "./models.js";
 import { LANES_OURS, LANES_ONCOMING } from "./world.js";
 import { CAR_CIRCLES, CAR_RADIUS, CAR_HALF_W } from "./car.js";
 import { farLod, shadowProxy } from "./lod.js";
+import { oneDraw } from "./core/onedraw.js";
 import { ctx } from "./core/ctx.js";
 import "./lowfleet.js";          // (LOW: the fleet drawn as the code-built shapes — ci/worldlook3)
 
@@ -78,6 +79,7 @@ export class Traffic {
         const wheels = findNodes(obj, "Wheel_").map(w => { w.rotation.order = "YXZ"; return w; });
         const heads = [];
         obj.traverse(o => { if (o.isMesh && o.material.name === "Headlight") { o.material = o.material.clone(); heads.push(o.material); } });
+        oneDraw(obj);              // near: its plain-painted parts in one draw (core/onedraw.js)
         const lod = farLod(obj);   // one draw call once it's far away (lod.js)
         return { obj, kind, wheels, heads, spec: KINDS[kind], lod, shadow: shadowProxy(obj, { lod }) };   // …and one in the shadow pass
     }
