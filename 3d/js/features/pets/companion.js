@@ -97,8 +97,9 @@ export class Companion {
         if (this.sniffing > 0) { this.sniffing -= dt; vmax = 0; if (dHer > 4.5 || her.speed > 3.2) this.sniffing = 0; }
         else if (moving && !K.lag && her.speed < 2.6 && !opts.calm) { this.sniffT -= dt; if (this.sniffT <= 0) { this.sniffT = 9 + Math.random() * 14; this.sniffing = 1.6 + Math.random(); } }
         const d = vmax > 0 ? this.goto(tx, tz, vmax, dt, moving ? 0.12 : 0.18) : (this.v += (0 - this.v) * Math.min(1, dt * 9), Math.hypot(tx - this.x, tz - this.z));
-        // never inside her
-        if (dHer < this.minHer) { const a = Math.atan2(this.x - her.x, this.z - her.z); this.x = her.x + Math.sin(a) * this.minHer; this.z = her.z + Math.cos(a) * this.minHer; }
+        // never inside her (where it is NOW, after its step: with the distance from before it, a dog changing sides was put back every frame
+        // and walked the rest of the way half a step from her)
+        if (Math.hypot(this.x - her.x, this.z - her.z) < this.minHer) { const a = Math.atan2(this.x - her.x, this.z - her.z); this.x = her.x + Math.sin(a) * this.minHer; this.z = her.z + Math.cos(a) * this.minHer; }
         const arrived = this.v < 0.12;
         if (arrived && !moving) {
             this.face(her.x, her.z, dt, K.lag ? 2 : 6);
