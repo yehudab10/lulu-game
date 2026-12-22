@@ -96,7 +96,7 @@ function step(R, dt, P, me, F) {
     if (R.want && low(now) === R.id >> 2 && still(now) > 0.4 && R.t > 3) { finish(R, me, F); return false; }
     if ((R.sayT -= dt) <= 0) { R.sayT = 22; const y = _p.y; if (y > 12) K.say(me.obj, pick(L.up), 3.2); else R.sayT = 4; }
     if (now % STEP < STAY !== R.st) { R.st = now % STEP < STAY; if (R.t > 1) K.tone(R.st ? 150 : 120, 0.35, "sine", 0.05, R.st ? 110 : 160); }
-    K.how({ touch: "Drag to look · tap VIEW or GET DOWN", pad: "Right stick: look · {camera}: view · {back}: get down", keys: "Drag: look · C: view · Backspace: get down" });
+    K.how({ touch: "Drag to look · tap VIEW or GET DOWN", pad: "Right stick: look · {camera} view · {back} get down", keys: "Drag: look · C: view · Backspace: get down" });
     return true;
 }
 function finish(R, me, F, cut) {

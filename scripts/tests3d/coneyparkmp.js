@@ -33,6 +33,8 @@ function make(friends, second = false) {
     if (!t.check("each sees the other on the boardwalk", await sees(A) && await sees(B))) return;
     // how far from her the other one is drawn on P's screen, m (measured in one frame)
     const drawn = P => P.game(friends ? `(() => { const u = ctx.party.members().find(u => u !== ctx.party.uid), rc = ctx.party.remoteCar(u), o = rc && rc.walker && rc.walker.obj; if (!o) return null; const v = o.getWorldPosition(new o.position.constructor()); const q = ctx.foot.obj.position; return v.distanceTo(q); })()` : `(() => { let o = null; window.__eachGhost((id, p, g) => { if (g.person) o = g.person.obj; }); if (!o) return null; const v = o.getWorldPosition(new o.position.constructor()); return v.distanceTo(ctx.foot.obj.position); })()`);
+    // …and how far her name tag hangs from her feet there
+    const tag = P => P.game(friends ? `(() => { const u = ctx.party.members().find(u => u !== ctx.party.uid), rc = ctx.party.remoteCar(u); if (!rc || !rc.walker) return 99; const V = rc.walker.obj.position.constructor; return rc.tag.sp.getWorldPosition(new V()).distanceTo(rc.walker.obj.getWorldPosition(new V())); })()` : `(() => { let d = 99; window.__eachGhost((id, p, g) => { if (!g.person) return; const V = g.person.obj.position.constructor; d = g.tag.getWorldPosition(new V()).distanceTo(g.person.obj.getWorldPosition(new V())); }); return d; })()`);
     const ride = P => P.L(`import("./js/features/coneypark/coaster.js").then(m => m.ride(0))`);
     const both = async (code, what, ms) => (await Promise.all([A.until(code, what, ms), B.until(code, what, ms)])).every(Boolean);
 
@@ -45,6 +47,7 @@ function make(friends, second = false) {
     t.check(`one train, two seats side by side (${a.i} + ${b.i})`, a.k === b.k && a.trip === b.trip && a.i !== b.i && a.i >> 1 === b.i >> 1, JSON.stringify([a, b]));
     await A.frames(10); const d = await drawn(A) ?? 99, d2 = await drawn(B) ?? 99;
     t.check(`each is drawn next to the other, going up the hill (${d.toFixed(2)} m, ${d2.toFixed(2)} m)`, d > 0.4 && d < 1 && d2 > 0.4 && d2 < 1);
+    const tg = await tag(A); t.check(`her name hangs over her head in the train, not at the gate (${tg.toFixed(2)} m)`, tg < 2.6);
     await A.game(`(${S}.ride.view = 1, ${S}.ride.snap = true)`);
     await B.page.keyboard.down("Space"); const code = `${D}.K.others().some(o => o.f && o.f[3] >= 4068)`;
     t.check("her hands up are seen on the other screen", await A.until(code, "hands up", 20000)); await A.frames(12); await t.shot(name + "-train"); await B.page.keyboard.up("Space");
