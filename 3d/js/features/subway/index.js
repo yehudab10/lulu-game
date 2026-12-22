@@ -4,5 +4,7 @@
 //   ride.js  the ride between Midwood's stations
 import { ctx } from "../../core/ctx.js";
 import { SWITCH, CAR, OUTSIDE, CROWD } from "./data.js";
-import { board, flip, enabled, RIDING, S3, stand, sit } from "./ride.js";
-ctx.subway = { get on() { return enabled(); }, look: flip, get riding() { return !!RIDING.now; }, debug: { SWITCH, CAR, OUTSIDE, CROWD, board, flip, RIDING, S3, stand, sit } };
+import { hall, board, flip, enabled, RIDING, S3, stand, sit } from "./ride.js";
+import { debug as station } from "./station.js";
+import { UP } from "./platform.js";
+ctx.subway = { get on() { return enabled(); }, look: flip, get riding() { return !!RIDING.now; }, debug: { hall, station, UP, SWITCH, CAR, OUTSIDE, CROWD, board, flip, RIDING, S3, stand, sit } };

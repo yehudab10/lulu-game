@@ -8,19 +8,24 @@ import * as THREE from "three";
 import { ctx, on, emit, setState, pick } from "../../core/ctx.js";
 import { defineInterior, current } from "../interiors/engine.js";
 import { SHARED } from "../together/rooms.js";
-import { store, saveSoon } from "../../core/save.js";
+import { saveSoon, wallet } from "../../core/save.js";
 import { input, glyph, addTouchButton } from "../../input.js";
+import { registerState } from "../../core/ctx.js";
+import { addUse } from "../useit/index.js";
 import { hourNow } from "../../core/daytime.js";
 import * as H from "../../hud.js";
 import * as SFX from "../town/sfx.js";
 import { icon } from "../../core/icons.js";
-import { railAt, railNow, railProfile } from "../town/rail.js";
+import { railAt, railEta, railNow, railProfile, weekday } from "../town/rail.js";
 import { LINES } from "../qtrain/engine.js";
-import { SWITCH, CAR as C, RIDE, SAY, LABEL } from "./data.js";
-import { shell, crowd, lens } from "./car.js";
+import { SWITCH, CAR as C, RIDE, SAY, LABEL, FARE, FSAY, FLABEL } from "./data.js";
+import { S as S3, holy, coins } from "./fare.js";
+import { HERE } from "./station.js";
+import { UP } from "./platform.js";
+import { shell, crowd, lens, hold } from "./car.js";
 import { liveWindow } from "./window.js";
 
-export const S3 = store("subway", { outside: false });
+export { S3 };
 export const enabled = () => SWITCH.on && !!(ctx.enabled && ctx.enabled("useit")) && !(ctx.dina && ctx.dina.active);
 const ST = () => ctx.useit && ctx.useit.debug && ctx.useit.debug.station;
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
@@ -36,18 +41,29 @@ function after(tr, s) { const S = ST(), out = []; for (let o = S.nextStop(tr, s)
 /** A line that goes on past s (Coney Island, Manhattan), when it runs → its table | null. */
 const beyond = (tr, s) => (ST().nextStop(tr, s) ? null : LINES.find(l => l.L.on() && l.L.ride.stop === s.name) || null);
 
-/** ✋ at a station's door: she goes in (a street moment, as before), and the car is round her as soon as it's ready. */
+/** A ride about to begin: on train q.tr (the i-th) at station `from`. */
+function begin(from, q) {
+    const tr = q.tr, ahead = after(tr, from), R = tr.prof || (tr.prof = railProfile(tr)), F = footF();
+    const N = RIDING.now = { tr, i: q.i, from, to: q.to || ahead[0], ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
+    ST().ST.riding = { from: from.i, to: N.to.i, tr, ahead };
+    emit("useit:train", { from: from.name, to: N.to.name });
+    if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
+    return N;
+}
+/** ✋ at a station's door while her train stands there: straight through — the card taps on the way — up the stairs and on. Then the car is
+ *  round her as soon as it's ready. (With time to spare she goes IN instead: the hall, the platform, below.) */
 export function board({ s: from, q }) {
-    const F = footF(), L = F && F.lulu, S = ST();
+    const F = footF(), L = F && F.lulu;
     if (!L || RIDING.now) return false;
     if (chased()) { if (ctx.foot.say) ctx.foot.say(L.obj, SAY.chased, 2.8); emit("useit:train", { from: from.name, to: null, refused: true }); return false; }
+    // (the fare on the run: two coins; with none in her pocket the agent waves her through, and remembers)
+    if (!holy()) {
+        if (coins() >= FARE.price && wallet.spend(FARE.price)) { H.toast(`−${FARE.price} 💰`, "red"); emit("subway:fare", { stop: from.name, how: "paid" }); }
+        else { S3.owes++; saveSoon(); if (ctx.foot.say) ctx.foot.say(L.obj, pick(FSAY.broke).replace("*sigh* ", ""), 2.4); emit("subway:fare", { stop: from.name, how: "owes" }); }
+    }
     warm();
-    const tr = q.tr, ahead = after(tr, from), R = tr.prof || (tr.prof = railProfile(tr));
-    const N = RIDING.now = { tr, i: q.i, from, to: q.to, ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
-    S.ST.riding = { from: from.i, to: q.to.i, tr, ahead };
+    const N = begin(from, q), tr = N.tr;
     let t = 0;
-    emit("useit:train", { from: from.name, to: q.to.name });
-    if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
     ctx.foot.script({
         update(dt) {
             t += dt;
@@ -58,7 +74,7 @@ export function board({ s: from, q }) {
             }
             F.pos.set(o.position.x, 0, o.position.z);
             // (not loaded yet, a slow line: she's up on the train already, seen from the street, until it is)
-            if (t > 0.6 && ctx.interiors.subwayCar.ready()) { Promise.resolve().then(() => inside(N)); return false; }
+            if (t > 0.6 && ctx.interiors.subwayCar.ready()) { Promise.resolve().then(() => { if (RIDING.now === N && ctx.state === "footRun") inside(N); else if (RIDING.now === N) { o.visible = true; done(); } }); return false; }
             if (t > 0.7) { o.visible = false; const r = railAt(tr, railNow(), _r); if (!r.on || (r.dwell && Math.abs(r.z - N.to.zc) < 1)) { out(N); return false; } }
             return true;
         },
@@ -68,28 +84,40 @@ export function board({ s: from, q }) {
 }
 function done() { const S = ST(); if (S) S.ST.riding = null; RIDING.now = null; RIDING.rt = null; }
 
+// (from one room straight into the next: the state between them — a room can't open while the one before it is still the state)
+registerState("subwayStep", { hud: true, touch: false, pausable: false, world: false, driving: false, update() { if (STEP.lost && ctx.stateT > 0.5) { STEP.lost(); } } });
+const STEP = { lost: null };
+/** Into room `id` from the street or from another room of ours. `lost`: it couldn't be opened → back to the street. */
+function enter(id, opts, lost) {
+    const F = footF(); if (!F) return false;
+    F.lulu.obj.visible = false; F.script = null; F.phase = "walk"; F.handoff = "interior";
+    H.prompt("");
+    if (ctx.state === "interior") setState("subwayStep");
+    STEP.lost = null;
+    try { if (!ctx.interiors[id].enter(Object.assign({ from: "subway" }, opts))) throw new Error("no room " + id); return true; }
+    catch (e) { RIDING.err = String(e && e.stack || e); console.error("[subway] " + id, e); if (lost) lost(); return false; }
+}
 function inside(N) {
-    if (RIDING.now !== N || ctx.state !== "footRun") { if (RIDING.now === N) { N.F.lulu.obj.visible = true; done(); } return; }
-    const { F } = N;
     // (friends in the car: the same train is the same door, whichever station each of them came in by — together/rooms.js)
     const T = ctx.town.debug.S.T, w = N.tr.obj.parent.localToWorld(new THREE.Vector3(T.rail.x, 0, 0));
-    N.street = F.pos.clone(); F.pos.set(w.x, 0, w.z);
-    F.lulu.obj.visible = false; F.script = null; F.phase = "walk"; F.handoff = "interior"; N.inRoom = true;
-    H.prompt("");
-    try { if (!ctx.interiors.subwayCar.enter({ from: "subway", ride: N, exit: () => out(N) })) throw new Error("no room"); }
-    catch (e) { RIDING.err = String(e && e.stack || e); console.error("[subway] car", e); out(N); }
+    N.F.pos.set(w.x, 0, w.z); N.inRoom = true;
+    enter("subwayCar", { ride: N, exit: () => out(N) }, () => out(N));
+}
+/** Out of station s's doors, on foot. */
+function street(s, line) {
+    const F = footF(); if (!F) { if (ctx.state !== "playing") setState("playing"); return; }
+    const o = F.lulu.obj, x = s.door.x + Math.sin(s.face) * 1.2, z = s.door.z + Math.cos(s.face) * 1.2;
+    F.pos.set(x, 0, z); o.visible = true; o.position.set(x, 0, z); o.rotation.y = s.face; F.handoff = null;
+    if (ctx.state !== "footRun") setState("footRun", { resume: "subway" });
+    if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = s.face;
+    if (line && ctx.foot.say) ctx.foot.say(o, line, 2.2);
 }
 /** Off the train: out of the doors of the station it stands in. */
 function out(N) {
     if (RIDING.now !== N) return;
-    const { F, to } = N;
+    const { to } = N;
     done(); RIDING.last = to.name;
-    if (footF() !== F || !F) { if (ctx.state === "interior") setState("playing"); return; }
-    const o = F.lulu.obj, x = to.door.x + Math.sin(to.face) * 1.2, z = to.door.z + Math.cos(to.face) * 1.2;
-    F.pos.set(x, 0, z); o.visible = true; o.position.set(x, 0, z); o.rotation.y = to.face; F.handoff = null;
-    if (ctx.state !== "footRun") setState("footRun", { resume: "subway" });
-    if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = to.face;
-    if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick(SAY.off), 2.2);
+    street(to, Math.random() < 0.7 ? pick(SAY.off) : null);
     emit("useit:trainOff", { at: to.name });
 }
 
@@ -105,7 +133,7 @@ function build(rt) {
     d.talker = d.riders[0] && d.riders[0].p.obj;
     d.seat = { x: C.W - 0.36, z: C.seats[0], ry: -Math.PI / 2 };
     rt.lulu.obj.position.set(d.seat.x, 0, d.seat.z); rt.lulu.obj.rotation.y = d.seat.ry; rt.luluPose = { sit: true };
-    rt.bounds = { x0: -C.W + 0.62, x1: C.W - 0.62, z0: -C.LEN + 0.5, z1: C.LEN - 0.5 };
+    rt.bounds = { x0: -C.W + 0.68, x1: C.W - 0.68, z0: -C.LEN + 0.5, z1: C.LEN - 0.5 };
     const base = new THREE.Matrix4().makeRotationY(flip ? Math.PI : 0).setPosition(0, C.floor, C.at * (flip ? -1 : 1));
     d.win = liveWindow(rt, { place: m => { tr.obj.updateWorldMatrix(true, false); return m.multiplyMatrices(tr.obj.matrixWorld, base); }, hide: tr.obj, open: () => d.car.open });
     const offer = () => { const k = N.ahead.indexOf(N.to); return !d.leaving && d.u > RIDE.stayFrom && k >= 0 && k < N.ahead.length - 1 ? N.ahead[k + 1] : null; };
@@ -170,11 +198,59 @@ defineInterior({
     music: "../story-relax.mp3", light: "indoor", sky: "#BFE3F7",
     cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,
     build, tick,
-    luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); } },
+    luluPost(rt, dt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); return; }
+        // (standing still by a row of straps while it moves: a hand goes up)
+        const near = d.up && Math.abs(o.position.x) > 0.3 && Math.hypot(rt.vel.x, rt.vel.z) < 0.25 && d.v > 0.12 && !d.leaving;
+        d.holdK = (d.holdK || 0) + ((near ? 1 : 0) - (d.holdK || 0)) * Math.min(1, dt * 6);
+        hold(rt.lulu, d.holdK); },
     dispose(rt) { const d = (rt && rt.data) || (RIDING.rt && RIDING.rt.data); if (d && d.win) d.win.dispose(); RIDING.rt = null; },
 });
 SHARED.subwayCar = () => (RIDING.now ? RIDING.now.key : null);
 
+// ── 🚉 going in: the hall, the platform, the train ──
+/** The two ways out of station s: each a train's direction, what's down that way, and how she gets there. */
+function waysOf(s, v) {
+    const S = ST(), trs = S.trains();
+    return [-1, 1].map(dir => {
+        const i = trs.findIndex(tr => tr.cfg.local && tr.cfg.dir === dir); if (i < 0) return null;
+        const tr = trs[i], ahead = after(tr, s), line = beyond(tr, ahead.length ? ahead[ahead.length - 1] : s);
+        if (!ahead.length && !line) return null;
+        const names = ahead.map(q => q.name).concat(line ? [line.L.stops[line.L.stops.length - 1].name.split(" · ")[0]] : []);
+        const standing = () => { const r = railAt(tr, railNow(), _r); return !!(r.on && r.dwell && Math.abs(r.z - s.zc) < 1); };
+        const on = () => {
+            if (ahead.length) { const N = begin(s, { tr, i, to: ahead[0] }); inside(N); return; }
+            const R = tr.prof; line.board(line.L.id, line.L.id[0] + Math.floor((railNow() + R.off) / R.P));           // (this train leaves town: the line's own ride)
+        };
+        const way = { dir, sign: names[0], sub: names.length > 1 ? "then " + names.slice(1).join(" · ") : "last stop", standing,
+            go: dash => (dash && standing() ? on() : enter("subwayPlatform", { visit: { stop: s.name, zc: s.zc, dir, sign: names[0], tr, i, on, down: () => hall(s, true) }, exit: () => leaveTo(UP.v, s) }, () => street(s))) };
+        return way;
+    });
+}
+/** Where a room of the station lets her out: where she asked to go (up, down, on the train), or the street. */
+function leaveTo(v, s) { const go = v && v.leave; if (v) v.leave = null; if (go) go(); else street(s); }
+export function hall(s, inside = false) {
+    const F = footF(); if (!F) return false;
+    const v = HERE.v = { stop: s.name, line: "midwood", leave: null, back: inside };
+    v.ways = waysOf(s, v);
+    v.board = () => { const t = railNow(), rows = []; for (const w of v.ways) if (w) { const tr = ST().trains().find(x => x.cfg.local && x.cfg.dir === w.dir); rows.push({ line: "Q", color: "#FCCC0A", to: w.sign, eta: railEta(tr, s.zc, t) }); }
+        const b = ST().trains().find(x => !x.cfg.local); if (b && weekday()) { const e = railEta(b, s.zc, t); if (isFinite(e)) rows.push({ line: "B", color: "#FF6319", to: "express. it waves", eta: e }); } return rows.sort((a, b2) => a.eta - b2.eta); };
+    v.next = () => { const r = v.board()[0]; return !r ? FSAY.noTrain : r.eta <= 0 ? `It's up there NOW, mamaleh. Why are you talking to me?` : `${r.to[0] + r.to.slice(1).toLowerCase()}, in ${Math.max(5, Math.round(r.eta / 5) * 5)} seconds. I've been here forty years, I know.`; };
+    F.pos.set(s.door.x, 0, s.door.z);
+    return enter("subwayHall", { visit: v, exit: () => leaveTo(v, s) }, () => street(s));
+}
+const doorSpot = () => {
+    const S = ST(); if (!enabled() || own() || RIDING.now || !ctx.town || ctx.town.id !== "midwood" || !S || !S.ensure()) return null;
+    const P = ctx.foot.pos; for (const s of S.ST.list) if (Math.hypot(s.door.x - P.x, s.door.z - P.z) < 3) {
+        if (S.qIn(s, false)) return null;             // (a train stands there: RIDE is the ✋ — station.js, features/qtrain)
+        ctx.interiors.subwayHall.warm(); return { x: s.door.x, z: s.door.z, s };
+    }
+    return null;
+};
+addUse({ id: "subwayHall", short: "GO IN", label: () => FLABEL.enter, find: doorSpot, act(c) {
+    if (chased()) { ctx.foot.say(footF().lulu.obj, FSAY.chased, 2.8); return; }
+    hall(c.s);
+} });
+const own = () => ctx.town && ctx.town.def && ctx.town.def.rail && ctx.town.def.rail.ride;
 // ── the look button: inside ↔ outside, on every ride where there's an outside to see ──
 export function flip(to = null) {
     const rt = RIDING.rt, w = rt && !rt.disposed && rt.data.win;
@@ -187,16 +263,17 @@ export function flip(to = null) {
 }
 const paintButton = (b, isOut) => { b.innerHTML = `${icon(isOut ? "window" : "video", { size: 24 })}<small>${isOut ? LABEL.inside : LABEL.outside}</small>`; };
 on("boot", () => {
+    if (ctx.town && ctx.town.allowState) for (const s of ["interior", "subwayStep"]) ctx.town.allowState(s);
     const b = addTouchButton({ id: "subwayLook", emoji: "🎥", label: LABEL.outside, action: "camera", visible: () => !!(RIDING.rt && !RIDING.rt.disposed && RIDING.rt.data.win) });
     if (b) paintButton(b, S3.outside);
     const T = ST() && ST().TRAIN;
     if (!T) return;
     // (the in-town ride of Midwood's Q is ours; another town's own line — Jerusalem's tram — keeps station.js's)
-    const old = T.act, find = T.find, own = () => ctx.town && ctx.town.def && ctx.town.def.rail && ctx.town.def.rail.ride;
+    const old = T.act, find = T.find;
     T.act = c => (enabled() && !own() ? board(c) : old(c));
     T.find = () => { const c = find(); if (c && enabled() && !own()) warm(); return c; };
 });
 // (a new day / the title: a ride broken off is over)
-const reset = () => { if (RIDING.now) done(); };
+const reset = () => { if (RIDING.now) done(); STEP.lost = null; };
 on("title", reset); on("run:start", reset);
 export { warm, current, stand, sit };

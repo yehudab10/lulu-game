@@ -1,7 +1,7 @@
 // features/subway/window.js — 🪟 WHAT'S OUTSIDE THE CAR, REALLY: the living town drawn behind the car's own windows, from where the car is
 // on the moving train. The car is a room with its own little scene; just before it is drawn, the town is drawn first — only the part of
 // the picture the windows cover (its own small viewport + view: what a wall hides costs nothing) — and the car over it.
-//   liveWindow(rt, { place(m) → Matrix4 of the car in the world, hide: Object3D (the train's own outside), open() → the doors are open })
+//   liveWindow(rt, { place(m) → Matrix4 of the car in the world, hide: Object3D (the train's own outside), open() → the doors are open, full: no walls — the platform })
 //     → { tick(dt), outside(on), get out(), dispose(), rect, calls }
 // `tick` keeps the street alive while she's in the room (the state "interior" doesn't): traffic, the crowd, the trains, the sun's shadow.
 import * as THREE from "three";
@@ -14,7 +14,7 @@ import { CAR as C, OUTSIDE } from "./data.js";
 
 const NOBODY = { pos: new THREE.Vector3(1e7, 0, 1e7), h: 0, vx: 0, vz: 0, speed: 0, applyImpulse() {} };      // (the traffic's "her car": far away)
 const FULL = new THREE.PerspectiveCamera();
-export function liveWindow(rt, { place, hide = null, open = () => 0 }) {
+export function liveWindow(rt, { place, hide = null, open = () => 0, full = false }) {
     const set = rt.set, room = set.scene, cam = ctx.camera, was = { fov: cam.fov, frame: set.view.frame, bg: room.background };
     const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), size = new THREE.Vector2(), keep = new THREE.Vector4(), I = new THREE.Matrix4();
     const W = { rect: null, calls: 0, tris: 0, out: false, dead: false };
@@ -62,29 +62,48 @@ export function liveWindow(rt, { place, hide = null, open = () => 0 }) {
         rc.updateMatrixWorld(true); place(M);
         I.multiplyMatrices(M, rc.matrixWorld); I.decompose(P, Q, S);
         cam.position.copy(P); cam.quaternion.copy(Q); setFov(rc.fov);
-        before(dt); W.rect = windows(rc);
+        before(dt); W.rect = full ? [0, 0, 1, 1] : windows(rc);
     };
     /** The part of the picture where a window (or an open door) is: [x0, y0, x1, y1] in 0…1 from the bottom left | null. */
     function windows(rc) {
         let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
-        const lo = open() > 0.02 ? 0 : C.sill - 0.02, hi = C.doorH + 0.02;
-        for (const s of [-1, 1]) for (let z = -C.LEN; z <= C.LEN; z += 0.4) for (const y of [s > 0 ? lo : C.sill - 0.02, hi]) {
-            v.set(s * C.W, y, z).applyMatrix4(rc.matrixWorldInverse);
-            if (v.z > -0.06) continue;
-            v.applyMatrix4(rc.projectionMatrix);
-            x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+        const lo = open() > 0.02 ? 0 : C.sill - 0.02, hi = C.doorH + 0.02, N = 48;
+        for (const s of [-1, 1]) {
+            // (slice by slice along the wall: only what's really in the picture counts, not the pane beside the lens)
+            let px = null, pa = 0, pb = 0;
+            for (let i = 0; i <= N; i++) {
+                v.set(s * C.W, s > 0 ? lo : C.sill - 0.02, -C.LEN + (2 * C.LEN * i) / N).applyMatrix4(rc.matrixWorldInverse);
+                if (v.z > -0.05) { px = null; continue; }
+                v.applyMatrix4(rc.projectionMatrix); const x = v.x, a = v.y;
+                v.set(s * C.W, hi, -C.LEN + (2 * C.LEN * i) / N).applyMatrix4(rc.matrixWorldInverse).applyMatrix4(rc.projectionMatrix); const b = v.y;
+                if (px != null && Math.min(x, px) < 1 && Math.max(x, px) > -1 && Math.min(a, pa) < 1 && Math.max(b, pb) > -1) {
+                    x0 = Math.min(x0, x, px); x1 = Math.max(x1, x, px); y0 = Math.min(y0, a, pa); y1 = Math.max(y1, b, pb);
+                }
+                px = x; pa = a; pb = b;
+            }
         }
         const f = (q, d) => Math.max(0, Math.min(1, (q + 1) / 2 + d));
         const r = [f(x0, -0.01), f(y0, -0.01), f(x1, 0.01), f(y1, 0.01)];
         return r[2] - r[0] > 0.01 && r[3] - r[1] > 0.01 ? r : null;
     }
+    // In three steps, on one depth buffer: the car's SHELL (its walls, floor, ceiling: car.js puts them on layer 1) · the town, where a
+    // window is — what the shell hides is thrown away before it is ever coloured — · then the people, the signs, the bubbles.
+    const SHELL = new THREE.PerspectiveCamera();
+    if (!full) { set.camera.near = cam.near; set.camera.far = cam.far; set.camera.updateProjectionMatrix(); SHELL.layers.set(1); room.traverse(o => { if (o.isLight) o.layers.enable(1); }); }
     room.onBeforeRender = (R, sc, camera, target) => {
         if (camera !== set.camera || !W.rect) return;
-        room.background = null; R.autoClearColor = true;
+        room.background = null;
         R.getDrawingBufferSize(size); if (target) size.set(target.width, target.height);
         const [u0, v0, u1, v1] = W.rect, w = size.x, h = size.y, x = Math.floor(u0 * w), y = Math.floor(v0 * h), rw = Math.ceil(u1 * w) - x, rh = Math.ceil(v1 * h) - y;
         FULL.copy(cam, false); FULL.setViewOffset(w, h, x, h - y - rh, rw, rh);
-        const pr = R.getPixelRatio(), seen = hide && hide.visible;
+        const gl = R.getContext(), pr = R.getPixelRatio(), seen = hide && hide.visible, sh = R.shadowMap.autoUpdate;
+        R.autoClear = true;
+        if (!full) {
+            const l = SHELL.layers.mask; SHELL.copy(camera, false); SHELL.layers.mask = l;
+            // (the car has the front slice of the depth to itself: a fence post by the track never stands in the seat it brushes past)
+            gl.depthRange(0, 0.1); R.shadowMap.autoUpdate = false; try { R.render(room, SHELL); } finally { R.shadowMap.autoUpdate = sh; }
+            R.autoClear = false; gl.depthRange(0.1, 1);
+        }
         if (hide) hide.visible = false;
         if (target) { target.viewport.set(x, y, rw, rh); target.scissor.set(x, y, rw, rh); target.scissorTest = true; R.setRenderTarget(target); }
         else { R.getViewport(keep); R.setViewport(x / pr, y / pr, rw / pr, rh / pr); R.setScissor(x / pr, y / pr, rw / pr, rh / pr); R.setScissorTest(true); }
@@ -93,14 +112,15 @@ export function liveWindow(rt, { place, hide = null, open = () => 0 }) {
         if (hide) hide.visible = seen;
         if (target) { target.viewport.set(0, 0, w, h); target.scissor.set(0, 0, w, h); target.scissorTest = false; R.setRenderTarget(target); }
         else { R.setViewport(keep); R.setScissorTest(false); }
-        R.autoClearColor = false;            // (the car is drawn over it: only the depth starts again)
+        if (!full) gl.depthRange(0, 0.1);
+        R.autoClear = full; R.autoClearColor = false;            // (nothing is wiped any more; on the platform only the depth starts again)
     };
-    room.onAfterRender = R => { R.autoClearColor = true; room.background = was.bg; };
+    room.onAfterRender = (R, sc, camera) => { if (camera !== set.camera) return; R.getContext().depthRange(0, 1); R.autoClear = R.autoClearColor = true; room.background = was.bg; };
 
+    // ── outside: the same ride, seen from beside the train ──
     // (LOW's nearer fog, as app.js pulls it in for one draw: here it's put back before anything reads it again)
     let pulled = null;
     const unfog = () => { if (pulled && ctx.scene.fog) { ctx.scene.fog.near = pulled[0]; ctx.scene.fog.far = pulled[1]; } pulled = null; };
-    // ── outside: the same ride, seen from beside the train ──
     const flying = { scene: ctx.scene, camera: cam, frame: dt => { unfog(); before(dt); const fog = ctx.scene.fog, k = gfx.T.draw; if (fog && k < 1) { pulled = [fog.near, fog.far]; fog.near *= k; fog.far *= k; } } };
     W.outside = on => {
         if (W.dead || on === W.out) return;
@@ -112,7 +132,7 @@ export function liveWindow(rt, { place, hide = null, open = () => 0 }) {
         unfog(); W.dead = true; if (ctx.streetView === W) ctx.streetView = null;
         if (ctx.view === flying) ctx.view = null;
         room.onBeforeRender = room.onAfterRender = () => {}; set.view.frame = was.frame;
-        ctx.renderer.autoClearColor = true; cam.fov = was.fov; cam.updateProjectionMatrix();
+        ctx.renderer.autoClear = ctx.renderer.autoClearColor = true; cam.fov = was.fov; cam.updateProjectionMatrix();
     };
     return W;
 }

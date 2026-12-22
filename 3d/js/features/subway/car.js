@@ -49,7 +49,7 @@ export function shell(rt, { strip = null, ads = [], dark = false } = {}) {
     for (const e of [-1, 1]) { B.box(W * 2 + 0.2, HH, 0.1, "#C9CDD0", 0, HH / 2, e * LEN); B.box(0.8, 1.95, 0.04, "#AEB4B9", 0, 0.98, e * (LEN - 0.06)); B.box(0.42, 0.6, 0.03, "#26333C", 0, 1.5, e * (LEN - 0.09)); B.box(0.05, 0.16, 0.05, "#5C6166", 0.3, 1.0, e * (LEN - 0.1)); }
     // the doors on the far side never open here: baked with the rest
     for (const z of C.doors) for (const e of [-1, 1]) leaf(B, -1, z + e * C.doorW / 4);
-    B.bake();
+    { const m = B.bake(); if (m) { m.layers.set(1); m.name = "SubwayShell"; } }          // (drawn first, the town behind it: window.js)
     // …the platform's side: two leaves a door, one mesh for every leaf that slides the same way
     const slide = [-1, 1].map(e => { const K = kit(rt); for (const z of C.doors) leaf(K, 1, z + e * C.doorW / 4); const m = K.bake(); m.name = "SubwayDoor"; return m; });
     // the ceiling's light strips
@@ -106,7 +106,10 @@ function stripMap(rt, stops) {
 const COATS = ["#5D4037", "#3F51B5", "#B71C1C", "#546E7A", "#33691E", "#6A1B9A", "#00695C", "#A1662F"];
 // (never on her own bench beside the lens, z 1.6 … 2.6: a shoulder with no face in the corner of the picture)
 const SEATS = [[1, -5.0], [-1, -4.95], [-1, 1.4], [-1, -1.7], [1, 5.1], [-1, 5.6], [-1, 0.35], [1, -6.0], [-1, -6.1], [1, 6.1]];
-const STANDS = [[0.05, -2.45, 0.6], [-0.25, 2.5, 2.6], [0.3, 5.1, -1.8], [-0.2, -5.7, 0.3]];
+// (standing: at the straps, looking out over the heads of the ones who sit)
+const STANDS = [[0.6, -1.95, 1.45], [-0.6, 2.0, -1.7], [-0.6, -5.6, -1.4], [0.6, 5.5, 1.7]];
+/** A hand up on the strap (a person's `post`, after her pose): k 0 … 1. */
+export const hold = (p, k = 1, arm = "Arm_R") => { const l = p.limbs && p.limbs[arm]; if (l && k > 0.01) { l.rotateX(-2.55 * k); l.rotateZ((arm === "Arm_R" ? 0.12 : -0.12) * k); } };
 /** Which part of the day it is, for the crowd: "rush" | "night" | "day". */
 export function part(hour) {
     const [n0, n1] = CROWD.nightHours;
@@ -120,8 +123,8 @@ export function crowd(rt, { seed, hour = 12, cold = false, scale = 1 }) {
     const one = (id, i, s, pose) => {
         const r = h01(seed + id), key = pose.sit && i > 2 && r > 0.88 ? "npcKid" : r < 0.27 ? "town_bochur" : r < 0.5 ? "npcMan" : "npcWoman";
         // (no two in the same coat: the list from a seeded start, one on for each)
-        out.push(rt.person(id, key, s, { pose, faceLulu: false, role: "seat", collide: !pose.sit,
-            colors: { Top: cs[(c0 + out.length * 3) % cs.length], Bottom: of(BOTTOMS, id + "b"), Hair: key === "npcWoman" ? of(SHEITELS, id + "h") : of(HAIRS, id + "h") } }));
+        out.push(rt.person(id, key, s, { pose, faceLulu: false, role: "seat", collide: !pose.sit, post: pose.sit ? null : p => hold(p),
+            colors: { Top: key === "town_bochur" ? (r < 0.14 ? "#FFFFFF" : "#1F2328") : cs[(c0 + out.length * 3) % cs.length], Bottom: of(BOTTOMS, id + "b"), Hair: key === "npcWoman" ? of(SHEITELS, id + "h") : of(HAIRS, id + "h") } }));
     };
     // (the first seat is a grown-up's, across from her, in the picture: whoever talks)
     const order = SEATS.map((s, i) => [i === 0 ? -1 : h01(seed + "s" + i), s]).sort((a, b) => a[0] - b[0]).map(a => a[1]);

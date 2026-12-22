@@ -24,6 +24,17 @@ module.exports = {
       await q.at(0.97); if (!await q.street()) return t.check("off", false, await q.err());
       await t.frames(10);
     }
+    for (const when of ["day", "night"]) {
+      const list = ["hall", "line", "fans", "back", "plat", "train"].map(k => `${k}-${when}`).filter(n => !ONLY || ONLY.test(n)); if (!list.length) continue;
+      const D = `__lulu3d.ctx.subway.debug`, st = when === "day" ? "KINGS HWY" : "AVENUE J", at = (x, z, h) => g(`(() => { const o = ctx.subway.debug.station.HERE.rt.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${h}; ctx.cam.free.yaw = ${h}; return true; })()`);
+      await q.time(when === "day" ? "noon" : "night"); await g(`(ctx.subway.debug.station.DBG.cop = "${when === "day" ? "post" : "pillar"}", true)`); await q.gap(st); await q.station(st); await t.frames(6); await q.use();
+      if (!await t.until(`${D}.station.HERE.rt && ${D}.station.HERE.rt.ready && __lulu3d.state === "interior"`, "in the hall", 60000)) return t.check("hall", false, await q.err());
+      await t.frames(50); await snap(`hall-${when}`); await at(-0.6, 1.6, Math.PI); await t.frames(30); await snap(`line-${when}`); await at(1.6, 1.5, 2.6); await t.frames(40); await snap(`fans-${when}`); await at(0.6, -3, 0.2); await t.frames(30); await snap(`back-${when}`);
+      await g(`(ctx.subway.debug.station.HERE.rt.data.in = true, ctx.subway.debug.station.up(ctx.subway.debug.station.HERE.rt, ${when === "day" ? 1 : 0}), true)`);
+      if (!await t.until(`${D}.UP.rt && ${D}.UP.rt.ready`, "up on the platform", 40000)) return t.check("platform", false, await q.err());
+      await t.frames(30); await snap(`plat-${when}`); await q.train(st, when === "day" ? 1 : -1); await t.frames(16); await snap(`train-${when}`);
+      await g(`(ctx.subway.debug.UP.rt.askLeave(), true)`); await t.until(`${D}.station.HERE.rt && ${D}.station.HERE.rt.ready`, "down again", 30000); await g(`(ctx.subway.debug.station.HERE.rt.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000);
+    }
     t.check("nothing threw", !(await q.err()), await q.err());
   },
 };

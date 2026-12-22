@@ -44,3 +44,65 @@ export const SAY = {
     ],
 };
 export const LABEL = { sit: "Sit by the window", stand: "Stand up", stay: "STAY ON → ", off: "Get off at ", outside: "OUTSIDE", inside: "INSIDE" };
+
+// ── step 2: the station, the fare ──
+/** The fare and what hangs on it. Real days for `fade`, City Hall's played days for `due`. */
+export const FARE = {
+    price: 2, ticket: 45, due: 3, rich: 300,
+    fade: 2, heatMax: 6,
+    cop: { base: 0.22, perHeat: 0.14, max: 0.85, see: 5.4, cone: 0.62, slot: 600000 },
+    agent: { see: 6.4, cone: 0.7 }, camera: { see: 5, cone: 0.42 },
+    bill: "🚇 A ticket for not paying the fare, {at}",
+    charge: "RIDING THE Q ON HER GOOD LOOKS",
+    summons: "Re: two coins. You didn't pay the ticket for not paying the fare. A judge would like to hear this one personally.",
+};
+/** The hall (m): the street doors at +z, the turnstiles across the middle, the stairs up at the back. */
+export const HALL = {
+    x: 5, z: 6, h: 3.4, line: -0.4,
+    turn: [-1.9, -0.6, 0.7], hop: 2,                 // the three turnstiles' x; the last one is out of order
+    gate: 2.7, gateW: 1.5, booth: { x: -3.7, z: 1.5 },
+    stairs: [-2.4, 2.4], stairZ: -4.4,               // two stairways: the way each train goes
+    bench: { x: 4.35, z: 3.2 }, pillar: { x: 3.6, z: -2.5 },
+};
+/** Its look per stop: tile (wall below), wall, trim, the name's mosaic [bg, fg], floor. */
+export const LOOKS = {
+    "AVENUE J": { tile: "#E9E4D4", trim: "#2F6B4F", wall: "#F3EEDF", name: ["#2F6B4F", "#FFF8E1"], floor: "#8E8A80" },
+    "AVENUE M": { tile: "#E6E9EC", trim: "#2D5E9E", wall: "#F1F3F4", name: ["#2D5E9E", "#FFFFFF"], floor: "#878C90" },
+    "KINGS HWY": { tile: "#EFE3D0", trim: "#A3472A", wall: "#F6EDDC", name: ["#A3472A", "#FFF3D6"], floor: "#8F867A" },
+};
+/** Who sits in the booth at which stop. */
+export const AGENTS = {
+    "AVENUE J": { name: "Mrs. Tokenberg", key: "npcWoman", hair: "#8D6E63", top: "#1F3A5F" },
+    "AVENUE M": { name: "Mr. Farbstein", key: "npcMan", hair: "#90A4AE", top: "#1F3A5F" },
+    "KINGS HWY": { name: "Mrs. Changeman", key: "npcWoman", hair: "#212121", top: "#1F3A5F" },
+};
+export const OFFICER = { name: "Officer Blintz", top: "#1A237E" };
+export const FSAY = {
+    tap: ["Beep. I'm a law-abiding beep.", "Two coins! In my day it was one coin. My day was Tuesday."],
+    card: "It taps by itself now. Like me before coffee.",
+    broke: ["*sigh* Go, go. Pay me when you're rich.", "No coins? Again with the no coins. The gate's open. Go."],
+    owes: "Look who's rich! You remember a certain somebody who opened a gate for you?",
+    paidBack: "Every coin! I'm framing one of them.",
+    holy: ["Good Shabbos! It's open, walk in, walk in.", "Nobody pays today. Go in good health."],
+    shout: ["HEY! That's TWO COINS, young lady!", "I SAW that! I see everything! I have a window!", "Two coins! It's TWO COINS! Oy, she's gone."],
+    again: ["You again. I know your shoes by now.", "Oh, it's the jumper. How's the knee?"],
+    okay: "Okay, okay. Here's your two coins.", thanks: "Was that so hard?",
+    camera: "The camera up there just turned its head. Can they do that?",
+    regular: ["Tsk. In THOSE shoes.", "I pay! Forty years I pay!", "I saw nothing. I saw everything."],
+    hopped: ["Up, over, and… graceful. Mostly.", "Lulu one, turnstile nothing."],
+    slipped: ["Thank you, sir. You dropped your… nothing. Bye.", "I'm with him. We're very close."],
+    gate: ["After you. No, after YOU. Okay, after you.", "The gate was open. I'm only human."],
+    plain: "The man with the newspaper folds the newspaper. It says OFFICIAL on his belt.",
+    cop: "Miss. That's two coins to get in, and forty-five if you don't. Guess which one we're doing.",
+    copOpts: ["Pay the {n} now", "Take the ticket", "I'm sorry. Here's the two coins", "Run for the train"],
+    warn: "…First time? Fine. Two coins and we never met. There's no second first time.",
+    noWarn: "You said that last time. You even did the eyes. Here's your ticket.",
+    paidNow: "Pleasure doing business. The street's that way.",
+    ticketed: "Pay it at City Hall. Or tell it to a judge. He takes the Q too.",
+    ran: "She RAN! For two coins! Who runs for two coins?!", away: "Doors closing! Bye! I'll write to you!",
+    caughtUp: "*puff* …You ran. To a platform. With no train on it.",
+    which: "{board}", noTrain: "Next one? Look at the board. The board knows more than me.",
+    chased: "With THEM right behind me? A station has one door. Lose them first.",
+    wait: ["Any minute now. They always say any minute.", "I lean out, I look. I lean back. Nothing. It's a system."],
+};
+export const FLABEL = { enter: "🚇 GO IN", tap: "Tap in", hop: "Hop it", squeeze: "Squeeze in behind", gate: "Slip in by the gate", booth: "The booth", pay: "Okay, okay. Two coins", up: "Up to the trains → ", down: "Down the stairs", on: "GET ON → ", sit: "Sit and wait" };
