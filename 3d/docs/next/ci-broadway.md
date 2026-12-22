@@ -23,6 +23,9 @@ Look at any second: `BW_SHOTS=1 BW_OUT=<dir> BW_AT="kvetch:122,kvetch:210" [BW_U
 4. **The crooked side** (rule 14): counterfeit tickets by the subway, a paid review, a box for an official, laundering through an empty house.
 5. Gelt Street's people in the good seats after the bell; the ticket stub in the scrapbook, a poster on her wall; Twelve Angry Mechutanim.
 
+**Contract with ci/adspend (their word, 2026-12-22):** expose fame as `ctx.broadway.fame()` → 0…100 and the ads read it by themselves (from 12 up a company a week asks for her face; the pay
+follows the fame). Kvetch is one of the advertisers (id `kvetch`); a show of hers can take a wall for a week with `ctx.timessq.show(id, ad)` / `release(id)`. Not built here yet.
+
 ## Not checked
 A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
 Two players side by side in the house (seats next to each other follow from `ctx.together.mates()`; the shared clock does the rest).
