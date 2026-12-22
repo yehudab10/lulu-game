@@ -2,6 +2,8 @@
 export const FINK = { key: "npcMan", name: "Mr. Fink", colors: { Shirt: "#6A1B9A", Pants: "#212121" } };
 export const NEPHEW = { key: "npcMan", name: "Tzvi Fink", colors: { Shirt: "#00897B", Pants: "#263238" } };
 export const FOLK = [{ key: "npcWoman", colors: { Top: "#AD1457", Skirt: "#263238" } }, { key: "npcKid", colors: { Top: "#FF7043", Pants: "#37474F" }, scale: 0.78 }, { key: "npcMan", colors: { Shirt: "#FFF3E0", Pants: "#3E2723" } }, { key: "npcKid", colors: { Top: "#29B6F6", Skirt: "#1A237E", Pants: "#1A237E" }, scale: 0.82 }];
+/** Who stands outside a big one with a sign (the ones against carry the town's own words: bigidea/notice.js). */
+export const PICKET = [{ key: "npcMan", colors: { Shirt: "#5D4037", Pants: "#263238" } }, { key: "npcWoman", colors: { Top: "#3949AB", Skirt: "#212121" } }, { key: "npcKid", colors: { Top: "#EC407A", Skirt: "#1A237E", Pants: "#1A237E" }, scale: 0.85, yes: "LET IT SPIN" }, { key: "npcMan", colors: { Shirt: "#ECEFF1", Pants: "#4E342E" } }, { key: "npcWoman", colors: { Top: "#00897B", Skirt: "#263238" }, yes: "I LIKE IT LOUD" }];
 export const L = {
     hello: ["Fifty years I've been telling people: any day now. You want to make an honest man out of me?", "You see a hole in the boardwalk. I see a hole in the boardwalk with a LINE in front of it.", "I had plans for this lot. I spilled soup on them. You got plans?"],
     sold: ["Sold. I'll call my cousin with the digger. He's awake? He's awake.", "Beautiful. I'll take down the sign. I'm going to cry. No I'm not."],
@@ -23,4 +25,23 @@ export const L = {
     paint: ["Fresh paint! Don't touch. You touched.", "Like new. Better: new was worse."],
     down: ["Fifty years I waited. Eh. We'll build something else.", "Take a brick. A souvenir. Take two, less for me to carry."],
     shut: ["Shut today. The ride's resting too."],
+};
+/** The empty lots' signs: the first is coneypark's own (since 1974). */
+export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFERENT DAY, SAYS MR. FINK", small: "(this sign is on loan)" }, { name: "FOUND ANOTHER ONE", tag: "IT WAS UNDER A TARP, SAYS MR. FINK", small: "(the tarp is for sale)" }];
+/** What Mr. Fink writes her, and what her row in the phone says when something's up. */
+export const NEWS = {
+    fell: (n, c) => `They got their way, mameleh. ${n} is down. The old-timers clapped. Then they asked where the ride went. My cousin sold what was left: ${c} coins, all yours.`,
+    reports: (n, c) => `Too many people complained about ${n}, so it had to come down. Not my idea. I got you ${c} coins for it. Give it a few days, then come see me.`,
+    back: (n, w) => `I found you a place. ${n} is standing again, ${w}. Not a scratch. One scratch.`,
+    foes: (who, z) => (z >= 4 ? ` ${who[0]} will fight you on it. For days.` : ""),
+    away: "It's at a fair in New Jersey until a lot is free", over: "Its time on the lot is up. Somebody may want it.", rent: "The ground rent is due. Tzvi takes it.", warned: "It's coming down tomorrow. Too many people complained.",
+};
+/** At somebody else's ride, and when the lot or the phone says no. */
+export const T = {
+    theirs: ["It's hers, I only push the button.", "People come from all over. One came from Avenue U.", "You like it? Tell people. You don't like it? Tell people quieter."],
+    yes: ["She'll plotz. I'll put it on the board.", "One for. I'm writing it down."], no: ["One against. My uncle's not going to like you.", "You and the old-timers. Bring a chair."], report: "I passed it on. If enough people say so, it comes down.",
+    taken: ["Oy. Somebody signed for it one second ago. You keep your coins, I keep my chair. Come, I'll find you another one.", "Sold! Not to you. It happened while you were blinking. Your coins are still yours."],
+    one: "You've got one standing already. One each. My uncle had two and look at him.", wait: "After last time? Give it a few days. Let them miss it.", off: "The phone's dead. Nobody signed, nobody paid. Try me again in a minute.", other: "Everybody's calling at once. Try me again in a minute.",
+    rent: ["Two more weeks. I'm writing it on my hand.", "Paid! My uncle will stop looking at your ride like that."],
+    tour: n => `Your ${n} is at a fair in New Jersey till a lot is free. They love it. The box still comes to you.`,
 };

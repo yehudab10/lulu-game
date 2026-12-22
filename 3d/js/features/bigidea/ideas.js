@@ -34,9 +34,9 @@ export const TUNE = {
     help: 0.3,                            // what a voice for it adds each beat while it's being decided
     push: [0.35, 1.3],                     // a fight's push × (how much they mind it / 3.6), inside these
     luck: 40,                              // how much the mood that week matters (± half of it)
-    big: [0, -2, 2, 11, 19, 33], bigPush: [1.1, 1.1, 1.15, 1.4, 1.5, 2.2],            // a bigger idea starts further back: it needs her
+    big: [0, -2, 2, 11, 19, 28], bigPush: [1.1, 1.1, 1.15, 1.4, 1.5, 1.85],            // a bigger idea starts further back: it needs her
     grace: 4,                              // nobody wins before this beat: she hears of a fight before she can lose to it
-    earnest: 27,                            // a big thing built all on her own money starts this much further on: they can see she means it
+    earnest: 42,                            // a big thing built all on her own money starts this much further on: they can see she means it
     maxFights: 4,                          // so many fight; the rest only talk
     payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
@@ -271,7 +271,10 @@ export const beatsOf = idea => price(idea, null).beats;
 /** How long a beat lasts (seconds of HER play) while people fight over it: small things are settled in minutes, big ones take
  *  hours, so she's told and has time to do something. A one-day thing doesn't wait. (A building goes up on its own clock: BEAT_MS.) */
 export const PACE = [180, 180, 180, 360, 1500, 1800];
-export const paceOf = idea => (DO[idea.do].once ? PACE[1] : PACE[size(idea, {})]);
+export const paceOf = idea => (DO[idea.do].once ? PACE[1] : onLot(idea) ? Math.max(PACE[4], PACE[size(idea, {})]) : PACE[size(idea, {})]);
+/** What stands on a lot cost real coins: a beat there is never short, and never comes sooner than LOT_MS of REAL time after the one
+ *  before (the engine and the relay keep the clocks, step() doesn't): nothing on a lot can fall in the evening it was started. */
+export const onLot = idea => WHERE[idea.where].kind === "lot", LOT_MS = 2 * 3600000;
 /** One beat later. `beat` must be run.b + 1 or later (a longer time away counts as one beat: the world waits for her). */
 export function step(run0, world, beat) {
     const run = Object.assign({}, run0, { fights: run0.fights.map(f => Object.assign({}, f)), had: run0.had.slice(), b: Math.max(run0.b + 1, beat | 0) }), ev = [], idea = run.idea, n = run.b - run.b0;

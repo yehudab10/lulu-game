@@ -20,10 +20,10 @@ Pictures: `3d/docs/qa/timessq-*.jpg` (`TS_SHOTS=1 [TS_UPRIGHT=1] [TS_ONLY=<regex
 - MEDIUM mirrors the screens in the ground only when it's wet; HIGH always at night; LOW never.
 
 ## Speed (this machine, software WebGL, on foot, 4 alternated pairs of 2 places, medians: the square / Gelt Street)
-LOW noon 102.5 / 111.3 ms · LOW night 98.3 / 93.7 · MEDIUM night 152 / 160 · MEDIUM night in the rain 231 / 226 (a slower hour of the machine). About 85 draws against 95. Not measured on a real phone.
+LOW noon 102.5 / 111.3 ms · LOW night 79 / 96 and 79 / 103 (two runs, after the paving + walls are drawn first; before that it was 11–15 % slower) · MEDIUM night 152 / 160 · MEDIUM night in the rain 231 / 226 (a slower hour of the machine). About 85 draws against 95. Not measured on a real phone.
 
 ## Left, in order (nothing of it is started)
-0. **THE SWITCH, by Dec 28** (the coordinator's word after the pictures): `data.js › SWITCH.on = true` + one what's-new note + the AGENTS row. Then run `timessq*`, `manhattan*`, `qtrain*` again.
+0. The switch is ON (2026-12-22). What follows is `ci/timessq2`'s.
    Test pages still follow `&enable=…timessq…`, so other tests don't see the square; `enable=all` alone doesn't turn Manhattan on either (add `&manhattan=1&timessq=1`, as `timessqleaks` does).
 1. **The traffic that's annoying.** What the code offers (`features/town/cars.js`, read, not changed):
    - town drivers cruise at 8.5–12 m/s; `C.slow` (a Set of street ids) caps them at 4.5, but for a WHOLE street, and Broadway runs on to the park. A small additive hook in `drive()` (a feature's "how fast here" by along) is the clean way.
@@ -35,9 +35,10 @@ LOW noon 102.5 / 111.3 ms · LOW night 98.3 / 93.7 · MEDIUM night 152 / 160 · 
 3. **The extras**, best first in the plan: her face on a screen (Coney's photo code; `screens.js` would need one free cell), sitting on the steps (`useit` seats: `layout.js › STEPS`), the booth, the man with the CDs, the souvenirs…
 
 ## Not checked
-A real phone (rain at night is the one to try) · two players side by side at midnight (the test reads one screen; the same picture follows from the shared clock) · how the sounds SOUND (`sfx.js`: tests are silent) ·
+A real phone (rain at night is the one to try) · how the sounds SOUND (`sfx.js`: tests are silent) ·
 `qtrainfriends`, `qtraintouch*`, `qtrainleaks` and the rest of the close set with the new stop · on LOW, people past ~15 m are homes' armless figures.
 
 ## Good to know
 - Quick looks: a page that imports `place.js` + `screens.js` + `glow.js` alone draws the square in 2 s; they need nothing of the game but `ctx` (buildPlace, buildScreens → `work()` until true → `set`, buildGlow → `colors`).
 - Time things only with nothing else running: two test runs side by side moved the numbers by 20–40 %.
+- With the square on, the Q has two Manhattan stops, so the ✋ at Broadway · Gelt St says "RIDE THE Q" and asks which way. `qtrain.js` expects the one-stop words; it runs with the square off. `timessqtrain` + `qtrainstops` cover the rest.

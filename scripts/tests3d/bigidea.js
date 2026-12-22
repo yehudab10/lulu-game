@@ -107,7 +107,7 @@ module.exports = {
     t.check("her shop stands and pays back slowly", await g(`${S}.runs.some(r => r.st === "stands" && r.idea.do === "open")`) && await g(`${S}.till`) > was && await g(`${S}.till`) - was < 30, String(await coins() - m2));
 
     // ── with features/works there (a stand-in): it raises the ride; its own box is the money ──
-    await g(`(ctx.__w = ctx.works, ctx.__log = [], Object.defineProperty(ctx, "works", { configurable: true, writable: true, value: { on: true, lots: t => t === "coney" ? [{ id: "coney:extra", town: "coney", kinds: ["ride"], free: !ctx.__log.length }] : [], raise: (i, l, o) => { ctx.__log.push([i.what, l, o.paid]); return l; }, paper: () => {}, remove: id => ctx.__log.push(["gone", id]) } }), true)`);
+    await g(`(ctx.__w = ctx.works, ctx.__log = [], Object.defineProperty(ctx, "works", { configurable: true, writable: true, value: { on: true, lots: t => t === "coney" ? [{ id: "coney:extra", town: "coney", kinds: ["ride"], free: !ctx.__log.length }] : [], raise: (i, l, o) => { ctx.__log.push([i.what, l, o.paid]); return l; }, paper: () => {}, remove: id => ctx.__log.push(["gone", id]), down: id => ctx.__log.push(["gone", id]), lose: () => {}, waiting: () => false } }), true)`);
     const ride = `{ v: 1, seed: 9, do: "build", what: "slowride", where: "coney:extra", how: "backers", opts: {} }`;
     t.check("a ride can be built where there's a lot for it, a tower can't, paint can't", await g(`${E}.why(${ride}) === "" && ${E}.can({ do: "build", what: "tower", where: "coney:extra" }) === false && ${E}.can({ do: "paint", what: "bench", where: "mw_j" }) === false`), await g(`${E}.why(${ride})`));
     const c4 = await coins(), n4 = await g(`${S}.runs.length`);

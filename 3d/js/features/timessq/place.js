@@ -199,6 +199,8 @@ export function buildPlace({ cheap = false } = {}) {
     M.night = new THREE.MeshBasicMaterial({ vertexColors: true });
     const solid = mk(G, M.solid, "solid"); mk(GL, M.glass, "glass"); mk(LT, M.lit, "lit"); const nw = mk(NW, M.night, "nightWindows"); mk(T, M.painted, "painted"); const pv = mk(PV, M.pave, "paving");
     pv.receiveShadow = true; solid.receiveShadow = true; nw.visible = false;
+    // (drawn first: the town's ground under the paving and the skyline behind the fronts are then hidden before they cost a pixel)
+    solid.renderOrder = -3; pv.renderOrder = -2;
     return {
         group, cols, lamps, mats: M, tris: G.tris + GL.tris + LT.tris + NW.tris + T.tris + PV.tris,
         tick(night, quiet, wet) {
