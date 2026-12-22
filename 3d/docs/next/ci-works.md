@@ -11,7 +11,7 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 ## Decided
 - The ride itself stands on the plot while she chooses: no separate picture, no sliders. Fink's menu is six words she can change.
 - Building takes 4 / 7 / 12 real minutes by size (cheap ¾, careful 1¼), goes on while she's away; overtime = 12 % of the price for what's left.
-- Money is bigidea's rate (60 beats to pay back), counted in PLAYED time, so nothing piles up overnight. The box holds 12 beats: then Tzvi shuts the gate until she empties it (a full box, not a cap on her).
+- Money is bigidea's rate (240 beats to pay back), counted in PLAYED time, so nothing piles up overnight. The box holds 12 beats: then Tzvi shuts the gate until she empties it (a full box, not a cap on her).
 - Her own ride is free to her. Scrap 10 % of the price once open; half back if she calls it off while it's a hole.
 - `layout.js`'s height for the plot is 30 m now (was 14): nothing stands behind it but the back of the shops.
 - The ribbon needs her: a finished ride waits for her to open it.
