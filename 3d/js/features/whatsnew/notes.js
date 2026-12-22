@@ -17,6 +17,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "subway-inside", date: "2026-12-22", kind: "small", emoji: "🚇", title: "Inside the Q",
+        text: "Ride between Midwood's stops from inside the train, with the real streets going by. Prefer the view from outside? There's a button for that." },
+    { id: "subway-stations", date: "2026-12-22", kind: "small", emoji: "🎫", title: "Two coins, please",
+        text: "Midwood's stations have an inside now: a booth, turnstiles, stairs up to the real platform. You could also not pay. People are looking, though." },
     { id: "q-to-manhattan", date: "2026-12-22", kind: "small", emoji: "🚇", title: "The Q goes over the bridge",
         text: "Ride the Q from Avenue J to Manhattan, free. Get a window seat: the bridge is the good part. The stairs come up by Gelt Street.", where: "midwood:manhattanQ" },
     { id: "coney-island", date: "2026-12-22", kind: "big", emoji: "🎡", title: "Last stop: Coney Island",

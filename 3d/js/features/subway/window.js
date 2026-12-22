@@ -89,6 +89,8 @@ export function liveWindow(rt, { place, hide = null, open = () => 0, full = fals
     // In three steps, on one depth buffer: the car's SHELL (its walls, floor, ceiling: car.js puts them on layer 1) · the town, where a
     // window is — what the shell hides is thrown away before it is ever coloured — · then the people, the signs, the bubbles.
     const SHELL = new THREE.PerspectiveCamera();
+    // (below HIGH the car's tubes throw no shadow map of their own: the town's is drawn already, the soft spots under their feet stay)
+    if (!full && gfx.tier !== "high") set.sun.castShadow = false;
     if (!full) { set.camera.near = cam.near; set.camera.far = cam.far; set.camera.updateProjectionMatrix(); SHELL.layers.set(1); room.traverse(o => { if (o.isLight) o.layers.enable(1); else if (o.name === "SubwayShell") o.layers.set(1); }); }
     room.onBeforeRender = (R, sc, camera, target) => {
         if (camera !== set.camera || !W.rect) return;
