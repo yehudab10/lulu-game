@@ -129,6 +129,7 @@ export default defineInterior({
     model: "interiorsHospital", models: ["interiorsDoctor", "heshyPerson", "npcWoman", "npcMan"],
     music: "../er1.mp3",
     light: "indoor", sky: "#d8f0ee",
+    white0: 0.62,        // (white on white under strong lamps: its floor needs taking down more than most — ground.js)
     bounds: { x0: -7.6, x1: 7.6, z0: -4.5, z1: 4.6 },
     cam: { dist: 7.3, height: 4.8 },
 

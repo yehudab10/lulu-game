@@ -48,8 +48,9 @@ const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace(SPEC, `if
     }`);
 
 /** Patch one of a room's own materials (once: a room's model keeps its materials from visit to visit). */
+const patchable = m => !!m && m.isMeshStandardMaterial && !m.userData.ground && !m.transparent;
 function patch(m) {
-    if (!m || !m.isMeshStandardMaterial || m.userData.ground || m.transparent) return;
+    if (!patchable(m)) return;
     m.userData.ground = true;
     const prev = Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") ? m.onBeforeCompile : null;
     const prevKey = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null;
@@ -167,12 +168,12 @@ export function groundRoom(rt) {
     const box = { x: bd.x0 - pad, z: bd.z0 - pad, w: bd.x1 - bd.x0 + pad * 2, d: bd.z1 - bd.z0 + pad * 2 };
     const cell = Math.max(0.07, Math.max(box.w, box.d) / GROUND.px), w = Math.ceil(box.w / cell), h = Math.ceil(box.d / cell);
     const skip = new Set([rt.lulu && rt.lulu.obj, ...(rt.people || []).map(q => q.p && q.p.obj)].filter(Boolean));
-    const meshes = [];
+    const meshes = []; todo = new Map();
     const walk = o => {
         if (!o.visible || skip.has(o) || o.isSprite || o.isSkinnedMesh || o.userData.person || o.userData.personKey) return;
         if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material && o.geometry && o.geometry.attributes.position) {
             const ms = Array.isArray(o.material) ? o.material : [o.material];
-            for (const m of ms) patch(m);
+            for (const m of ms) if (patchable(m) && !todo.has(m)) todo.set(m, o);
             if (ms.some(m => !m.transparent && m.depthWrite !== false)) {
                 meshes.push(o);
                 // the room's shell (walls, floor: what the camera never fades) is drawn AFTER what stands in front of it, so the
@@ -188,9 +189,10 @@ export function groundRoom(rt) {
     owner = rt; k = 0;
     U.uGrT.value = null;
     U.uGrB.value.set(box.x, box.z, 1 / box.w, 1 / box.d);
-    U.uGrK.value.set(0, 0.42 / GROUND.rise, GROUND.white, 0); U.uGrC.value = GROUND.colour;
+    U.uGrK.value.set(0, 0.42 / GROUND.rise, 0, 0); U.uGrC.value = 1;
     rt.groundInfo = null;
-    job = bake(rt, meshes, box, w, h, cell);
+    white = rt.def.white0 != null ? rt.def.white0 : GROUND.white;
+    job = bake(rt, meshes, box, w, h, cell); prep = todo.size ? prepare(rt, [...todo]) : null; todo = null;
     return true;
 }
 let job = null, k = 0;
@@ -207,12 +209,61 @@ function* bake(rt, meshes, box, w, h, cell) {
     U.uGrT.value = tex;
     rt.groundInfo = { w, h, cell: +cell.toFixed(3), meshes: meshes.length, px };
 }
-/** Each frame she's in the room: ≤ 2 ms of the picture until it's done, then it eases in (~0.4 s; most of it under the
- *  street's melt). Nothing after that. */
+/** 🚪 NOT IN THE DOOR'S FRAME. A shaded material is another shader, and the frame a room first shows waits for every shader it
+ *  hasn't got: patched before that frame, the arcade / the casino / JFK took 16–34 % longer in the doorway (perfroute). So the
+ *  room opens on its materials as they are; their shaded versions are compiled beside it on stand-ins (the browser links them
+ *  off the main thread) and only then the real ones are patched — in place (rooms keep references to them), a few a frame,
+ *  finding their shader ready, at strength 0: nothing changes on screen until the ease below. */
+function* prepare(rt, list) {
+    const r = ctx.renderer, cam = rt.set.camera, scene = rt.set.scene;
+    yield; yield;                                                         // (her first two pictures)
+    // (one material can be drawn in several forms — shadowed or not, instanced, with other vertex data — each its own shader)
+    const by = new Map(list.map(([m]) => [m, new Map()]));
+    scene.traverse(o => {
+        if (!o.isMesh || !o.geometry || o.isSkinnedMesh || o.isBatchedMesh) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            const f = by.get(m); if (!f) continue;
+            const a = o.geometry.attributes, sig = [o.receiveShadow, !!o.isInstancedMesh, !!o.instanceColor, !!a.tangent, a.color ? a.color.itemSize : 0, !!a.uv1].join();
+            if (!f.has(sig)) f.set(sig, o);
+        }
+    });
+    list = list.map(([m, o]) => [m, by.get(m).size ? [...by.get(m).values()] : [o]]);
+    const bg = r.extensions.has("KHR_parallel_shader_compile"), twins = []; let open = 0;
+    const twin = (c, o) => {
+        const t = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, c, 1) : new THREE.Mesh(o.geometry, c);
+        if (o.isInstancedMesh) t.instanceColor = o.instanceColor;
+        t.receiveShadow = o.receiveShadow; return t;
+    };
+    // (a linked shader's first use still costs the driver a moment: one a frame, before anything is drawn with it)
+    const done = new Set();
+    const settle = c => { const q = r.properties.get(c).programs; let n = 0; if (q) for (const p of q.values()) if (!done.has(p)) { done.add(p); p.getUniforms(); p.getAttributes(); n++; } return n; };
+    try {
+        for (let i = 0; i < list.length; i++) {
+            const [m, forms] = list[i]; if (!patchable(m)) continue;
+            const c = m.clone(); for (const f of ["onBeforeCompile", "customProgramCacheKey"]) if (Object.prototype.hasOwnProperty.call(m, f)) c[f] = m[f];
+            patch(c); twins.push(c);
+            for (const o of forms) {
+                if (bg) { open++; r.compileAsync(twin(c, o), cam, scene).then(() => open--, () => open--); }
+                else { r.compile(twin(c, o), cam, scene); if (settle(c)) yield; }      // (no background linking in this browser: one new shader a frame)
+            }
+            if (bg && i % 5 === 4) yield;
+        }
+        while (open > 0) yield;
+        for (const c of twins) if (settle(c)) yield;
+        for (let i = 0; i < list.length; i++) { patch(list[i][0]); if (i % 5 === 4) yield; }
+        yield; yield;                                                     // (drawn once: the shaders are theirs now)
+    } finally { for (const c of twins) c.dispose(); }
+}
+let prep = null, todo = null, white = 0;
+/** Each frame she's in the room: ≤ 2 ms of the picture until it's done, a step of the materials, then all of it eases in
+ *  together (~0.4 s). Nothing after that. */
 export function groundTick(rt, dt) {
     if (rt !== owner || k >= 1) return;
-    if (job) { const t0 = now(); do { if (job.next().done) { job = null; break; } } while (now() - t0 < 2); return; }
+    if (prep && prep.next().done) prep = null;
+    if (job) { const t0 = now(); do { if (job.next().done) { job = null; break; } } while (now() - t0 < 2); }
+    if (job || prep) return;
     k = Math.min(1, k + dt / 0.4);
-    U.uGrK.value.x = GROUND.dark * k * k * (3 - 2 * k);
+    const e = k * k * (3 - 2 * k);
+    U.uGrK.value.x = GROUND.dark * e; U.uGrK.value.z = white * e; U.uGrC.value = 1 + (GROUND.colour - 1) * e;
 }
-export function ungroundRoom(rt) { if (rt !== owner) return; owner = null; job = null; if (tex) { tex.dispose(); tex = null; } U.uGrT.value = null; U.uGrK.value.set(0, 1, 0, 0); U.uGrC.value = 1; }
+export function ungroundRoom(rt) { if (rt !== owner) return; owner = null; job = null; if (prep) { prep.return(); prep = null; } if (tex) { tex.dispose(); tex = null; } U.uGrT.value = null; U.uGrK.value.set(0, 1, 0, 0); U.uGrC.value = 1; }

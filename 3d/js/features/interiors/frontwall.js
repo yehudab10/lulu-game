@@ -7,11 +7,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+// warm / glow: a dim room's wall, lifted toward a warm tone as if its lamps reached it (the bar's was near black)
 // w × h × the wall's z · wain: the wainscot's height · posts: a pilaster every … m · art: what hangs on it
 const FRAMED = [["#3B2A22", "#F2E6CC", "#7A8B6A"], ["#3B2A22", "#F2E6CC", "#8A5A44"], ["#3B2A22", "#F2E6CC", "#5C6F86"]];
 const PAPERS = ["#F6D860", "#EF8A7A", "#8FC7EE", "#A6D785", "#F3B3D0", "#FFFFFF"];
 export const WALLS = {
-    bar:        { w: 16, h: 4.2, z: 5.12, wain: 1.15, posts: 4, art: "frames" },
+    bar:        { w: 16, h: 4.2, z: 5.12, wain: 1.15, posts: 4, art: "frames", warm: "#7E4A66", glow: 0.025 },
     school:     { w: 18, h: 3.8, z: 4.12, wain: 1.0, posts: 0, art: "papers" },
     hospital:   { w: 16, h: 3.8, z: 5.12, wain: 0.9, posts: 0, art: "notices" },
     police:     { w: 16, h: 4.2, z: 5.12, wain: 1.1, posts: 4, art: "notices" },
@@ -27,7 +28,7 @@ export function frontWall(rt) {
     if (!S || !rt.root) return null;
     const own = {};
     rt.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { const k = /(Wall|Wainscot|Rail|Shelf)$/.exec(m.name || ""); if (k && !own[k[1]]) own[k[1]] = m.color; } });
-    const wall = own.Wall || new THREE.Color("#E8DCC6"), wain = own.Wainscot || wall.clone().multiplyScalar(0.6), rail = own.Rail || own.Shelf || wain.clone().lerp(wall, 0.4);
+    const wall0 = own.Wall || new THREE.Color("#E8DCC6"), wall = S.warm ? wall0.clone().lerp(new THREE.Color(S.warm), 0.6) : wall0, wain = (S.warm && own.Wainscot) ? own.Wainscot.clone().lerp(new THREE.Color(S.warm), 0.3) : own.Wainscot || wall.clone().multiplyScalar(0.6), rail = own.Rail || own.Shelf || wain.clone().lerp(wall, 0.4);
     const geos = [];
     /** A flat piece facing into the room: middle (x, y), d m in front of the wall. */
     const q = (w, h, x, y, d, c) => {
@@ -45,8 +46,10 @@ export function frontWall(rt) {
     const n = S.posts ? Math.round(S.w / S.posts) : 0, xs = [];
     for (let i = 0; i <= n && n; i++) { const x = -S.w / 2 + i * S.w / n; q(0.42, S.h, x, S.h / 2, 0.08, wall.clone().lerp(rail, 0.25)); q(0.5, 0.2, x, S.h - 0.2, 0.1, rail); q(0.5, 0.24, x, 0.12, 0.1, dk(wain)); if (i < n) xs.push(x + S.w / n / 2); }
     if (!n) for (let x = -S.w / 2 + 2; x < S.w / 2 - 1; x += 3.5) xs.push(x);
+    // (nothing hangs by the door she comes in at: the lens stands right there, and one frame filled the edge of the picture)
+    const ds = rt.spots && rt.spots.door, by = ds ? xs.filter(x => Math.abs(x - ds.x) > 4.2) : xs;
     const y = S.wain + (S.h - S.wain) * 0.47;
-    xs.forEach((x, i) => {
+    by.forEach((x, i) => {
         if (S.art === "frames") {
             const F = FRAMED[i % 3], w = i % 2 ? 1.0 : 1.3, h = i % 2 ? 1.3 : 0.95;
             q(w + 0.16, h + 0.16, x, y, 0.05, F[0]); q(w, h, x, y, 0.06, F[1]); q(w - 0.28, h - 0.28, x, y, 0.07, F[2]);
@@ -60,7 +63,7 @@ export function frontWall(rt) {
     });
     geos.reverse();      // (the nearest pieces first: what they cover of the wall isn't shaded)
     const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
-    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.85 }, S.glow ? { emissive: "#FF9A5A", emissiveIntensity: S.glow } : null))));
     mesh.name = "FrontWall"; mesh.receiveShadow = true; mesh.raycast = noRay; mesh.userData.fadeOk = false; mesh.userData.wallLike = true;
     mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     rt.add(mesh);
