@@ -22,6 +22,7 @@ import { ctx } from "../../core/ctx.js";
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
+const NOOP = () => {};
 const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"], LAPS = ["LapF", "LapL", "LapR", "LapD"];
 const _legs = [0, 0], _armL = [0, 0], _armR = [0, 0], _low = { thigh: 1.4, knee: 1.4 };       // (poses(): scratch, nothing allocated a frame)
 const set2 = (o, a, b) => { o[0] = a; o[1] = b; return o; };
@@ -140,6 +141,9 @@ export class LookPerson extends Person {
         for (const n of LIMBS) if (B[n]) B[n].userData.blend = new THREE.Quaternion();
         // (what the cycles alone say for every bone the layers below turn. The mixer writes a bone only when its value CHANGED since
         //  the last frame: a head the Idle clip holds still kept every lean laid on it, one on top of the other, until she walked)
+        // (a bone's turn is its quaternion, here and in every feature that borrows one: nobody reads its Euler angles, which three.js worked
+        //  out again on EVERY write — an arctangent or three a bone, dozens a frame)
+        for (const n in B) B[n].quaternion._onChange(NOOP);
         this.driven = ["Spine", "Head", "FootL", "FootR", ...LIMBS].map(n => B[n]).filter(Boolean);
         for (const b of this.driven) b.userData.clip = b.quaternion.clone();
         this.skipT = 0; this.skipN = 0;

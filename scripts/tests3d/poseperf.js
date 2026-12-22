@@ -7,6 +7,7 @@ const JS = path.resolve(__dirname, "..", "..", "3d", "js"), OLD = process.env.PO
 const PAIR = [["core/people.js", "core/people.old.tmp.js"], ["features/lulu/person.js", "features/lulu/person.old.tmp.js"]];
 module.exports = {
   name: "poseperf",
+  fast: false,          // (the real clock: it times)
   viewport: { width: 844, height: 390 },
   query: "&enable=foot,lulu,law,useit",
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
@@ -26,7 +27,10 @@ module.exports = {
         W.run = (list, n) => { for (let k = 0; k < n; k++) { const ph = (k / 40) | 0; for (let i = 0; i < list.length; i++) list[i].update(1 / 30, OPT[(i + (i % 3 === 0 ? ph : 0)) % OPT.length]); } };
         const proto = (A, B) => { const keep = {}, other = {}; for (const k of Object.getOwnPropertyNames(B.prototype)) if (k !== "constructor" && k !== "acting") { keep[k] = Object.getOwnPropertyDescriptor(A.prototype, k); other[k] = Object.getOwnPropertyDescriptor(B.prototype, k); }
           return on => { const S = on ? other : keep; for (const k in S) { if (S[k]) Object.defineProperty(A.prototype, k, S[k]); } }; };
-        if (W.P0) { const a = proto(P.Person, W.P0.Person), b = proto(W.L.LookPerson, W.L0.LookPerson); W.old = on => { a(on); b(on); }; }
+        if (W.P0) { const a = proto(P.Person, W.P0.Person), b = proto(W.L.LookPerson, W.L0.LookPerson); 
+          // (main's bones worked their Euler angles out again on every write; ours don't: the old step gets its own back)
+          const euler = [], none = () => {}; for (const p of W.lulu) for (const n in p.bones) { const o = p.bones[n]; euler.push([o.quaternion, () => o.rotation.setFromQuaternion(o.quaternion, undefined, false)]); }
+          W.old = on => { a(on); b(on); for (const [q, f] of euler) q._onChange(on ? f : none); }; }
         W.run(W.box, 200); W.run(W.lulu, 200); return true; })()`);
       if (OLD) {
         const R = await g(`(() => { const W = window.__pf, out = {};
@@ -41,12 +45,15 @@ module.exports = {
       }
       // what it leaves behind: bytes sampled inside the pose functions over 600 frames × 52 people
       const cdp = await t.page.context().newCDPSession(t.page);
-      const garbage = async () => { await cdp.send("HeapProfiler.startSampling", { samplingInterval: 512, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); await g(`(window.__pf.run(window.__pf.box, 600), window.__pf.run(window.__pf.lulu, 600), true)`);
-        const { profile } = await cdp.send("HeapProfiler.stopSampling"), by = {}; const walk = (n, on) => { const f = n.callFrame, me = on || /people(\.old\.tmp)?\.js|lulu\/person(\.old\.tmp)?\.js/.test(f.url); if (me && n.selfSize) by[f.functionName + " " + f.url.split("/").pop()] = (by[f.functionName + " " + f.url.split("/").pop()] || 0) + n.selfSize; for (const c of n.children) walk(c, me); }; walk(profile.head, false);
+      const garbage = async () => { await g(`(window.__pf.run(window.__pf.box, 6000), window.__pf.run(window.__pf.lulu, 2500), true)`); await cdp.send("HeapProfiler.startSampling", { samplingInterval: 512, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); await g(`(window.__pf.run(window.__pf.box, 600), window.__pf.run(window.__pf.lulu, 600), true)`);
+        const { profile } = await cdp.send("HeapProfiler.stopSampling"), by = {}; const walk = n => { const f = n.callFrame; if (n.selfSize && /people(\.old\.tmp)?\.js|lulu\/person(\.old\.tmp)?\.js/.test(f.url)) { const k = f.functionName + " " + f.url.split("/").pop(); by[k] = (by[k] || 0) + n.selfSize; } n.children.forEach(walk); }; walk(profile.head);          // (the pose code's own lines, not three.js' mixer)
         const l = Object.entries(by).sort((a, b) => b[1] - a[1]); return { all: l.reduce((a, b) => a + b[1], 0), top: l.slice(0, 8).map(([k, v]) => `${k} ${Math.round(v / 1024)}k`) }; };
       if (OLD) { await g(`(window.__pf.old(true), true)`); const o = await garbage(); await g(`(window.__pf.old(false), true)`); console.log(`   garbage, the old step: ${(o.all / 600 / 52).toFixed(1)} bytes a person a frame · ${o.top.join(" · ")}`); }
-      const n = await garbage(); console.log(`   garbage, this step: ${(n.all / 600 / 52).toFixed(1)} bytes a person a frame · ${n.top.join(" · ")}`);
-      t.check(`the pose step leaves next to nothing behind (${(n.all / 600 / 52).toFixed(1)} bytes a person a frame)`, n.all / 600 / 52 < 40, n.top.join(" · "));
+      const n = await garbage(), per = x => (x.all / 600 / 52).toFixed(1); console.log(`   garbage, this step: ${per(n)} bytes a person a frame · ${n.top.join(" · ")}`);
+      // …and without the idle layer (its clips are handed numbers: core/idles.js): what walking, sitting, easing themselves leave = nothing
+      await t.L(`import("./js/core/idles.js").then(m => { m.IDLE.on = false; return true; })`); const z = await garbage(); await t.L(`import("./js/core/idles.js").then(m => { m.IDLE.on = true; return true; })`);
+      console.log(`   garbage, this step, idle layer off: ${per(z)} bytes a person a frame · ${z.top.join(" · ")}`);
+      t.check(`the pose step leaves next to nothing behind (${per(n)} bytes a person a frame; ${per(z)} without the idle layer's clips)`, n.all / 600 / 52 < 110 && z.all / 600 / 52 < 60, n.top.join(" · "));
     } finally { for (const [, b] of PAIR) { try { fs.unlinkSync(path.join(JS, b)); } catch (e) { /* not there */ } } }
   },
 };

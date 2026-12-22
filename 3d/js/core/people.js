@@ -28,6 +28,8 @@ const ARMS = ["Arm_L", "Arm_R"];
 export const SIT_S = 0.42, POSE_S = 0.24;
 /** Which pose the options ask for (a number: compare, never read). The jump eases by itself; a walk is no pose. */
 export const poseKey = o => (o.sit ? 1 : 0) | (o.dance ? 2 : 0) | (o.cheer ? 4 : 0) | (o.wave ? 8 : 0) | (o.point ? 16 : 0) | (o.stop ? 32 : 0) | (o.clap ? 64 : 0) | (o.facepalm ? 128 : 0) | (o.talk ? 256 : 0) | (o.lie ? 512 : 0) | (o.cuffed ? 1024 : 0);
+/** poseKey's bits. */
+const SIT = 1, DANCE = 2, CHEER = 4, WAVE = 8, POINT = 16, STOP = 32, CLAP = 64, FACEPALM = 128, TALK = 256, CUFFS = 1024;
 export const WALKS = 2048;          // (people.js' own legs switch between standing and a stride: that eases too; the skinned Lulu blends her cycles)
 /** Moved further in one frame than legs could take her (a teleport, a seat she's put into, a new parent)? Remembers where she is. */
 export function jumped(F, obj, dt) {
@@ -165,9 +167,11 @@ export function livePeople() {
     for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
     return out;
 }
-/** A limb's turn on top of its rest. */
-function rot(node, x, z, y) {
-    if (node) node.quaternion.copy(node.userData.base).multiply(_q.setFromEuler(_e.set(x, y, z, "XYZ")));
+/** A limb's turn on top of its rest: _r = [x, z, y] (numbers handed over in a typed array: as arguments each would be boxed, garbage every
+ *  frame for every person — poseperf). */
+const _r = new Float64Array(3);
+function rot(node) {
+    if (node) node.quaternion.copy(node.userData.base).multiply(_q.setFromEuler(_e.set(_r[0], _r[2], _r[1], "XYZ")));
 }
 export class Person {
     constructor(obj) {
@@ -198,7 +202,7 @@ export class Person {
         this.gaze = null;          // { x, z, t } — head + shoulders toward a point (parent space)
         this.lookTurn = 0;
         this.idleLodT = Math.random() * 0.4; this.idleNear = true;
-        this.idleSit = false; this.seenAt = 0; this.inLive = false;
+        this.idleSit = false; this.seenAt = 0; this.seenN = 0; this.inLive = false;
         this.idleCalm = false;     // true = only the gentlest layer (a shul, the beis medrash — nothing holy as a joke)
     }
 
@@ -247,34 +251,34 @@ export class Person {
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
         let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
-        if (opts.sit) { legL = legR = -1.4; armL = armR = -0.5; }
-        if (opts.dance) {
+        const pk = poseKey(opts), air = opts.air, talk = (pk & TALK) !== 0;          // (what's asked, read once: options come in many shapes, each look costs)
+        if (pk & SIT) { legL = legR = -1.4; armL = armR = -0.5; }
+        if (pk & DANCE) {
             const d = Math.sin(this.t * 7);
             armL = -2.4 + d * 0.4; armR = -2.4 - d * 0.4; armLz = 0.4; armRz = -0.4;
             legL = d * 0.25; legR = -d * 0.25;
         }
-        if (opts.cheer) { armL = armR = -2.7 + Math.sin(this.t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
-        if (opts.wave) { armR = -2.6; armRz = -0.35 + Math.sin(this.t * 9) * 0.45; }
-        if (opts.point) { armR = -1.5; armRz = -0.05; }
-        if (opts.stop) { armL = armR = -1.55; armLz = 0.18; armRz = -0.18; }
-        if (opts.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = armR = -1.25; armLz = 0.3 - c * 0.5; armRz = -armLz; }
-        if (opts.facepalm) { armR = -2.55; armRz = 0.55; }
-        if (opts.cuffed) { armL = armR = CUFFED.arm; armLz = -CUFFED.z; armRz = CUFFED.z; }
-        if (opts.air) {
+        if (pk & CHEER) { armL = armR = -2.7 + Math.sin(this.t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
+        if (pk & WAVE) { armR = -2.6; armRz = -0.35 + Math.sin(this.t * 9) * 0.45; }
+        if (pk & POINT) { armR = -1.5; armRz = -0.05; }
+        if (pk & STOP) { armL = armR = -1.55; armLz = 0.18; armRz = -0.18; }
+        if (pk & CLAP) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = armR = -1.25; armLz = 0.3 - c * 0.5; armRz = -armLz; }
+        if (pk & FACEPALM) { armR = -2.55; armRz = 0.55; }
+        if (pk & CUFFS) { armL = armR = CUFFED.arm; armLz = -CUFFED.z; armRz = CUFFED.z; }
+        if (air) {
             // in the air (a jump): knees tucked, arms flung up on the way up, out wide coming down
-            const up = opts.air > 0;
+            const up = air > 0;
             legL = -0.95; legR = 0.35; armL = armR = up ? -2.5 : -1.6; armLz = up ? 0.3 : 0.9; armRz = -armLz;
         }
         // 🎞️ the idle layer (core/idles.js): standing / sitting with nothing else asked of it → weight shift, a slow look
         //    around, hands that talk, an idle clip every few seconds, a turn toward whatever it's looking at
         let lean = 0, sway = 0, turn = 0;
-        const now = performance.now();
-        if (!this.inLive || now - this.seenAt > 500) {
-            this.seenAt = now;
+        if (!this.inLive || --this.seenN <= 0) {          // (the clock read every 8th update: alive / idles.js ask "seen this last second?")
+            this.seenAt = performance.now(); this.seenN = 8;
             if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
         }
-        const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie || opts.cuffed;
-        this.idleSit = !!opts.sit;
+        const posed = (pk & ~(SIT | TALK)) !== 0 || air;
+        this.idleSit = (pk & SIT) !== 0;
         if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
             if ((this.idleLodT -= dt) <= 0) {
                 this.idleLodT = 0.4 + Math.random() * 0.2;
@@ -309,7 +313,7 @@ export class Person {
                     armR += Math.sin(t * 1.07 + ph) * 0.07; armL += Math.sin(t * 0.93 + ph * 3) * 0.07;
                     // the job's own loop between clips (core/idles.js ROLE_LOOPS): a clerk types, a guard rocks + scans…
                     const RL = ROLE_LOOPS[role];
-                    if (RL && !opts.talk) {
+                    if (RL && !talk) {
                         const g = _g;
                         g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
                         RL(t, ph, g, sit);
@@ -319,14 +323,14 @@ export class Person {
                         lean += g.lean; sway += g.sway; turn += g.turn;
                     }
                 }
-                if (opts.talk && !sit) {
+                if (talk && !sit) {
                     // hands that talk (+ a nod now and then on the words that matter)
                     const a = Math.sin(this.t * 3.3 + ph), b = Math.sin(this.t * 2.1 + ph * 2);
                     armR = -0.55 + a * 0.3; armRz = -0.08 + b * 0.22; armL = -0.35 - b * 0.22; armLz = 0.1 - a * 0.12;
                     if (!calm) lean += Math.max(0, Math.sin(this.t * 2.6 + ph)) * 0.05;
                 }
                 // an idle clip every few seconds (not while talking or gesturing; nobody asleep)
-                if (!this.action && !opts.talk && role !== "sleep") {
+                if (!this.action && !talk && role !== "sleep") {
                     if (!this.idleA && (this.idleWait -= dt) <= 0) this.idleClip(nextIdle(this, sit));
                     const A = this.idleA;
                     if (A) {
@@ -369,7 +373,7 @@ export class Person {
                 const w = actWeight(a.t, a.dur), g = _g;
                 g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
                 a.fn(k, this.t, g, a.low);
-                if (opts.sit) seatedGesture(g);
+                if (pk & SIT) seatedGesture(g);
                 if (g.armR != null) armR += (g.armR - armR) * w;
                 if (g.armL != null) armL += (g.armL - armL) * w;
                 if (g.armRz != null) armRz += (g.armRz - armRz) * w;
@@ -378,7 +382,7 @@ export class Person {
             }
         }
         // from the pose before into this one (see FROM ONE POSE INTO THE NEXT)
-        const F = this.from, A = F.a, O = F.o, to = opts.sit ? 1 : 0, key = poseKey(opts) | (walk > 0.05 ? WALKS : 0);
+        const F = this.from, A = F.a, O = F.o, to = pk & SIT, key = pk | (walk > 0.05 ? WALKS : 0);
         const away = jumped(F, this.obj, dt);
         if (away || (dt <= 0 && key !== F.key)) { F.t = F.dur; F.sit = to; }
         else if (key !== F.key) {
@@ -395,15 +399,17 @@ export class Person {
         if (F.sit !== to) {
             F.sit = to ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
             lean += Math.sin(Math.PI * F.sit) * 0.34;          // (down or up: her weight goes forward over her feet)
-        }
-        const low = this.low = sitDrop(smooth01(F.sit));
-        rot(L.Leg_L, legL, 0, 0); rot(L.Leg_R, legR, 0, 0);
-        rot(L.Arm_L, armL, armLz, 0); rot(L.Arm_R, armR, armRz, 0);
+            this.low = sitDrop(smooth01(F.sit));
+        } else if (this.low !== (to ? 0.35 : 0)) this.low = to ? 0.35 : 0;
+        const low = this.low;
+        _r[0] = legL; _r[1] = 0; _r[2] = 0; rot(L.Leg_L); _r[0] = legR; rot(L.Leg_R);
+        _r[0] = armL; _r[1] = armLz; rot(L.Arm_L); _r[0] = armR; _r[1] = armRz; rot(L.Arm_R);
         if (L.Body) {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
             L.Body.position.copy(L.Body.userData.basePos);
-            L.Body.position.y += bob + breathe + (opts.talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
-            rot(L.Body, opts.facepalm ? 0.2 : opts.talk ? Math.sin(this.t * 6) * 0.03 : 0, opts.dance ? Math.sin(this.t * 7) * 0.12 : opts.facepalm ? Math.sin(this.t * 5) * 0.06 : 0, 0);
+            L.Body.position.y += bob + breathe + (talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
+            _r[0] = pk & FACEPALM ? 0.2 : talk ? Math.sin(this.t * 6) * 0.03 : 0; _r[1] = pk & DANCE ? Math.sin(this.t * 7) * 0.12 : pk & FACEPALM ? Math.sin(this.t * 5) * 0.06 : 0;
+            rot(L.Body);
         }
         // arms ride along with the body's sit offset
         for (const k of ARMS) {
