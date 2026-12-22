@@ -993,7 +993,7 @@ export class Room {
             A.setMusic("../walking.mp3");
             try { cb(); } catch (e) { console.error("[interiors] exit callback", e); }
         }
-        if (ctx.state === "interior") setState("title");
+        if (ctx.state === "interior" && !cur) setState("title");      // (…unless the way out led straight into the next room: features/subway)
     }
     dispose() {
         if (this.disposed) return;
@@ -1095,6 +1095,7 @@ export class Room {
             else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 11) { q.p.lookAt(L.x, L.z, 2.4 + Math.random()); q.noticeT = 4 + Math.random() * 3.5; }
         }
         for (const q of this.people) {
+            if (q.stunt) continue;          // (💥 features/ruckus moves them: in a brawl)
             const talking = this.talker === q && ctx.dialogOpen;
             // 🌍 another player in this room is talking to / being served by this person (together/rooms.js › rx): turned to
             //    her and talking for a few seconds, on this screen too

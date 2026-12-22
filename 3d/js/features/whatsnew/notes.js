@@ -17,6 +17,20 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "no-permit", date: "2026-12-22", kind: "small", emoji: "📄", title: "What permit?",
+        text: "Build it without asking. It's cheaper! Then Inspector Pinchas comes with red paper and tape. The crew owns flashlights. Just saying." },
+    { id: "across-from-it", date: "2026-12-22", kind: "small", emoji: "🍅", title: "Put a garden up against it",
+        text: "Don't like somebody's idea? Put something up across from it: a cheaper stand, angry tomatoes, a very quiet tent. He won't take it well." },
+    { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",
+        text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. Melons and windows break too. Somebody will want money." },
+    { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
+        text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Mind the old pickle." },
+    { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",
+        text: "Mr. Fink ran out of lots, so he's renting out the beach. When his three are taken, look on the sand. Sea view included.", where: "midwood:coneyQ" },
+    { id: "subway-inside", date: "2026-12-22", kind: "small", emoji: "🚇", title: "Inside the Q",
+        text: "Ride between Midwood's stops inside the train, the real streets going by. Rather watch from outside? There's a button." },
+    { id: "subway-stations", date: "2026-12-22", kind: "small", emoji: "🎫", title: "Two coins, please",
+        text: "Walk into Midwood's stations: a booth, turnstiles, the real platform upstairs. You could also not pay. People are looking, though." },
     { id: "somebody-elses-idea", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Go and talk to them",
         text: "Your idea has a crowd now. Walk up to the picket line. Join the parade. And Mendel Brick has an idea of his own. You won't like it." },
     { id: "big-idea-felt", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Frozen means frozen",

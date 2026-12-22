@@ -24,6 +24,10 @@ export class Bag extends Kit {
     }
     /** Sort the parts from the ground up: with a draw range that grows, the thing goes up bottom first (site.js). */
     rising() { const y = g => { g.computeBoundingBox(); return g.boundingBox.min.y + 0.15 * (g.boundingBox.max.y - g.boundingBox.min.y); }; for (const k in this.parts) this.parts[k] = this.parts[k].map(g => [y(g), g]).sort((a, b) => a[0] - b[0]).map(q => q[1]); return this; }
+    /** Sort the parts big ones first → { material: how many of its indices are parts at least `min` metres across } (far off, the small ones aren't drawn). */
+    bigFirst(min) {
+        const at = {}; for (const k in this.parts) { const L = this.parts[k].map(g => { g.computeBoundingBox(); const b = g.boundingBox; return [Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), g]; }).sort((a, b) => b[0] - a[0]); this.parts[k] = L.map(q => q[1]); at[k] = L.filter(q => q[0] >= min).reduce((n, q) => n + (q[1].index ? q[1].index.count : q[1].attributes.position.count), 0); } return at;
+    }
     /** A row of balusters + two rails from (x0, z0) to (x1, z1). */
     fence(x0, z0, x1, z1, col, post, h = 1, step = 0.9) {
         const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / step));

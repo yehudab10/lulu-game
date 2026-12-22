@@ -6,6 +6,7 @@
 //   feel.js · world.js  PURE rules + their door: what a law or a number does to prices, rents, fares, levers, votes
 //   signs.js   the boards in the street · scenes.js PURE: who stands there and what they do · props.js what they brought ·
 //               street.js puts them there, ✋ talk to them · court.js  2B, the paper, the Don, Gelt Street
+//   permit.js  the red paper: no permit, the inspector, working after dark
 //   fronts.js  the shop she paid for, in a real empty front she can walk into
 //   ways.js    ways in from the world: the mayor's pad, FOR LEASE, people who ask, the Don
 //   relay.js   everybody's laws: hers go into the one registry, the others' are lived with and answered
@@ -26,6 +27,7 @@ import * as ST from "./street.js";
 import { FR, ROOMS } from "./fronts.js";
 import * as WY from "./ways.js";
 import { relayDebug } from "./relay.js";
+import { paperTalk } from "./permit.js";
 import { UI } from "./data.js";
 
 hook("tick", E.tick, 0);
@@ -45,6 +47,8 @@ ctx.bigidea = {
     town: t => (E.live() ? E.nums(t) : {}),
     /** features/works: a ride bought from Mr. Fink → a run like any other. */
     adopt: (idea, o) => E.adopt(idea, o), pack: idea => I.packWorld(idea, E.worldOf(idea)),
+    /** features/works: the ✋ on the red paper. */
+    paper: site => paperTalk(site),
     going: () => E.going().map(r => ({ id: r.id, site: r.site ?? null, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,

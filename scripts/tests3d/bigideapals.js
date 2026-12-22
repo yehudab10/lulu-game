@@ -43,6 +43,11 @@ const run = async (t, guests, relays) => {
   await A.game(`(ctx.bigidea.debug.E.stop(window.__r), true)`); await new Promise(f => setTimeout(f, 1200)); await B.L(`${RL}.poll(true)`);
   t.check("she calls it off: gone for everybody", await B.game(`ctx.bigidea.debug.E.GUESTS.list.length === 0`) && await B.until(`${B_}.SG.sites.length === 0`, "no board", 8000));
 
+  // ── a relay with other rules says it fell; on her phone it hasn't ──
+  await new Promise(f => setTimeout(f, 8500)); await A.game(`(() => { const I = ctx.bigidea.ideas; window.__r = ctx.bigidea.debug.E.begin(I.clean({ do: "ban", what: "pigeons", where: "midwood", how: "own", seed: 3 })); return true; })()`); await A.until(`window.__r.row === 1`, "in the book", 20000);
+  await A.game(`(() => { const f = window.fetch; window.__fetch = f; window.fetch = (u, o) => /ideas\\/beat/.test(String(u)) ? Promise.resolve(new Response(JSON.stringify({ ok: true, st: "fell" }), { status: 200, headers: { "Content-Type": "application/json" } })) : f(u, o); window.__r.up = 80; window.__r.t = 0.1; return true; })()`);
+  t.check("the relay says it fell, her phone says it didn't: it goes on in her own town", await A.until(`window.__r.b >= 1 && !window.__r.row`, "her own", 20000) && await A.game(`window.__r.st !== "fell" && window.__r.st !== "over"`), await A.game(`window.__r.st`)); await A.game(`(window.fetch = window.__fetch, ctx.bigidea.debug.E.stop(window.__r), true)`);
+
   // ── the relay goes down ──
   await new Promise(f => setTimeout(f, 8500)); await A.game(`(() => { const I = ctx.bigidea.ideas; window.__r = ctx.bigidea.debug.E.begin(I.clean({ do: "ban", what: "horns", where: "midwood", how: "own", seed: 9 })); return true; })()`); await A.until(`window.__r.row === 1`, "another one in the book", 20000);
   relays.pop().kill(); await new Promise(f => setTimeout(f, 300)); await A.game(`(window.__r.miss = 5, window.__r.t = 0.1, true)`);

@@ -1879,6 +1879,7 @@ function updateChase(dt) {
     }
     const ch = F.chase, o = ch.p.obj;
     ch.t += dt;
+    if (ch.ruckus) { if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }          // (💥 features/ruckus has him: in the air, or on his back)
     // (ci/robbery: his hand is on her shoulder — a CAUGHT hook is playing its scene; or he's shaken off for a moment)
     if ((ch.held || ch.holdT > 0) && !ch.giveUp) { if (!ch.held) ch.holdT -= dt; if (ch.lg) { ch.lg = 0; lungeClear(ch); } ch.p.face(F.pos.x, F.pos.z, dt, 8); ch.p.update(dt, { walk: 0 }); ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z); return; }
     if (ch.giveUp) {

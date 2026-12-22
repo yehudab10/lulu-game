@@ -57,9 +57,9 @@ export function herLocal() { const p = here() && ctx.foot && ctx.foot.active && 
 // ── the attractions ──────────────────────────────────────────────────────
 function kitOf(def, plot, group) {
     const K = {
-        group, plot, dist: 1e9, owned: [],
+        group, plot, dist: 1e9, owned: [], walls: [],
         own(x) { K.owned.push(x); return x; },
-        solid(x, z, r, kind) { const p = plotToTown(plot, x, z); return solid(p.x, p.z, r, kind); },
+        solid(x, z, r, kind) { const p = plotToTown(plot, x, z), c = solid(p.x, p.z, r, kind); if (c) K.walls.push(c); return c; },
         toWorld(x, z) { const p = plotToTown(plot, x, z); return toWorld(p.x, p.z); },
         heading: (h = 0) => h + plot.h,
         her() { const p = herLocal(); if (!p) return null; const dx = p.x - plot.x, dz = p.z - plot.z, c = Math.cos(plot.h), s = Math.sin(plot.h); return { x: dx * c - dz * s, z: dx * s + dz * c }; },
@@ -89,7 +89,7 @@ function lower(E) {
     if (!E) return;
     C.built.delete(E.def.id);
     try { if (E.ready && E.def.dispose) E.def.dispose(E.kit); } catch (e) { fail(E.def.id, e); }
-    freeTree(E.group);
+    freeTree(E.group); for (const c of E.kit.walls) c.r = 0;          // (what isn't there any more is no wall)
     for (const x of E.kit.owned) { try { x.dispose && x.dispose(); } catch (e) { /* gone already */ } }
 }
 function fail(id, e) { if (!C.err) C.err = id + ": " + String((e && e.stack) || e).slice(0, 400); console.error("[coney]", id, e); }
