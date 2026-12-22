@@ -529,7 +529,7 @@ is based on an older `main`: merge `origin/main` into it first
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
-| `ci/timessq` | 🌃 TIMES SQUARE-ISH, THE PLACE (roadmap 85 A, owner 2026-12-22) — `features/timessq/` on Manhattan's `timessq` block. Contract for `ci/adspend` + `ci/broadway`: `ctx.timessq` (index.js's header). Hand-over `3d/docs/next/ci-timessq-a.md`. Started 2026-12-22. | **Landing 1 on main 2026-12-22** (the bow-tie, the screens, the crowd, THE BALL for December 31, the Q's stop), OFF: `?timessq=1` until the coordinator has looked. **Must be ON by Dec 28.** Left (not started; the hand-over has what was found): the annoying traffic, the costume hustlers, the extras. |
+| `ci/timessq` | 🌃 TIMES SQUARE-ISH, THE PLACE (roadmap 85 A, owner 2026-12-22) — `features/timessq/` on Manhattan's `timessq` block. Contract for `ci/adspend` + `ci/broadway`: `ctx.timessq` (index.js's header). Hand-over `3d/docs/next/ci-timessq-a.md`. Started 2026-12-22. | **LANDED 2026-12-22, switch ON** (the bow-tie, the screens, the crowd, THE BALL for December 31, the Q's stop). The rest of part A is `ci/timessq2`. |
 | `ci/timessq2` | 🚕 TIMES SQUARE-ISH, PART 2 (roadmap 85 A) — the annoying traffic, the costume hustlers, the extras; `features/timessq/` from `ci-timessq-a.md` › Left. | 2026-12-22: started. |
 | `ci/adspend` | 📺 WHO'S ON THE SCREENS (roadmap 85 B) — companies buy ads out of their books, hers too: `features/adspend/`. | 2026-12-22: started. |
 | `ci/broadway` | 🎭 THE THEATER (roadmap 85 C) — real shows, the ticket lotto, friends, the stage career, her own show: `features/broadway/`; the two songs are on the branch. | 2026-12-22: started. |
