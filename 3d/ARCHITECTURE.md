@@ -6947,6 +6947,10 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
 * **People** (`people.js` + `moves.js`): 24 bones, every garment in ONE mesh; a person's slot in the shared buffer holds only what they wear, their bones are a row of a
   small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
   A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
+  26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
+* **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
+  her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
+* **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
 * Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
@@ -6994,6 +6998,11 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   not `night` = the building waits and no ribbon is cut. Two more answers: `late` (buy the permit: legal, dearer than at the start) and `night` (carry on after dark till the
   next beat; heard = a bigger fight + `court.js › nightwork` in 2B, once a building). Fell to the red paper = the town may keep it (`run.seized`); stands = grandfathered.
   bigidea calls `ctx.works.paper(site, p | null)` and `ctx.works.lose(site, "seized")` (only once `ctx.works.seizes` is true); the ✋ on the paper = `ctx.bigidea.paper(site)`.
+- **Two players behind one idea** (`mates.js` ↔ `server/ideas.mjs › PARTNERS`; `WORLD.ideaMates`, told as `cfg.mates`; without it nobody is offered it): ask → the owner says yes to
+  one. The row carries `m` (who), `j` (the beat she joined: `TUNE.mate` = what two are worth) and `p` (her answers, counted on the NEXT beat, so the owner's `a` never changes under
+  her). Her runs are `E.GUESTS.part` (read through `/ideas/hello`, never saved); `S.with[id]` = what she paid. She pays `shareOf` once and half of each upkeep; the owner's
+  phone bills the other half; a shop earns each a rate on her OWN coins. Forged / heard at night = both in 2B (`bigidea:blame` / `bigidea:caught`). No coins between accounts.
+  Extra requests: one `hello` every 2 minutes while she has a partner, asked, or has a law in the book.
 - **A town never fills up** (`engine.js › busy / othersIn`): a fight counts 1, what stands ½ (hers, theirs, guests', the lots'). `OTHERS.slower[busy]` × `every` till an
   npc's next idea; 4 and more = nobody starts anything, and a standing one of theirs runs out sooner (`crowded`).
 - **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first

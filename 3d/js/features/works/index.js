@@ -62,7 +62,7 @@ function remove(key) { const o = get(key); if (!o) return false; if (o.id) letGo
 /** What it still fetches, and it's down: the box, the metal; half of it back while it's only a hole. */
 function down(key) { const o = get(key); if (!o) return false; const n = Math.floor(o.box) + H.scrap(o); if (n > 0) wallet.add(n); remove(key); emit("works:gone", { id: key, why: "down" }); return true; }
 /** One beat of the argument about it, at the relay: → { c } what others said so far · { own } her run and the row no longer agree · null: no line */
-async function beat(key, b, a) { const o = get(key); if (!o || !o.id) return { own: 1 }; const r = await post("beat", { id: o.id, b, a }); if (!r.ok) return r.why === "off" || r.why === "rate" || r.why === "name" || (r.why === "beat" && b >= (r.b | 0)) ? null : { own: 1 }; if (r.row && r.st === "on") put(r.row); return { c: (r.row && r.row.c) || [] }; }
+async function beat(key, b, a) { const o = get(key); if (!o || !o.id) return { own: 1 }; const r = await post("beat", { id: o.id, b, a }); if (!r.ok) return r.why === "off" || r.why === "rate" || r.why === "name" || (r.why === "beat" && b >= (r.b | 0)) ? null : { own: 1 }; if (r.row && r.st === "on") put(r.row); return { c: (r.row && r.row.c) || [], row: r.row }; }
 function changed(lot) { saveNow(); look(); const o = at(lot); emit("works:changed", { lot, stage: o ? stage(o) : "" }); setTimeout(plug, 0); }
 
 // ── the relay ──

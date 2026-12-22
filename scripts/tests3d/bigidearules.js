@@ -211,5 +211,19 @@ module.exports = {
     t.check(`another screen has the same paper on the same fence at the same time (${pOk}/${pN})`, pOk === pN);
     const pr = o => I.price(mk("build", "coaster", "coney:extra", "own", o), {}).hers; t.check("cheaper without, dearer when it's bought late", pr({ permit: "none" }) < pr({}) && pr({ permit: "none" }) * (1 + I.TUNE.noPermit.late) > pr({}));
     t.check("nothing is halfway about a permit (it costs what it costs)", [1, 2, 3, 4, 5, 6].every(s => { const r = I.step(I.start(mk("build", "coaster", "coney:extra", "own", { permit: "none" }), {}, 0, "h" + s), {}, 1).run; return r.fights.every(f => I.change(r.idea, f.who, {}).every(x => x.opts.permit === "none" || !I.needsWorks(x))); }));
+
+    // ── two behind one idea ──
+    let mOk = 0, wonA = 0, wonB = 0, mBad = 0; const M = 400;
+    for (let k = 0; k < M; k++) {
+      const i = I.surprise("mate" + k), row = { id: "m" + k, i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: [0, k % 6, k % 4, 0, 0], b: 0, a: [], c: [], p: [], j: 1, m: "Perl" }, W = I.worldFor(row), end = r => r.st === "stands" || r.st === "done";
+      let one = I.start(i, W, 0, row.id), two = one; for (let b = 1; b < 30 && one.st === "on"; b++) one = I.rowBeat(one, { a: [], c: [] }, W, b).run;
+      for (let b = 1; b < 30 && two.st === "on"; b++) { two = I.rowBeat(two, row, W, b).run; row.b = b; const f = two.st === "on" && two.fights.find(x => x.on && x.left > 1 && !I.INTERESTS[x.who].spare); if (f && k % 3) row.p.push([b + 1, f.who, "talk", 0]); }
+      if (end(one)) wonA++; if (end(two)) wonB++; if (end(one) && !end(two)) mBad++;
+      const far = I.replay(JSON.parse(JSON.stringify(row))); if (far.st === two.st && far.up === two.up) mOk++;
+    }
+    t.check(`a partner helps and never hurts: ${wonA} of ${M} alone, ${wonB} with her; the same on every screen (${mOk})`, wonB > wonA && mBad === 0 && mOk === M);
+    const mr = I.cleanRow({ id: "x", i: ["freeze", "rents", "midwood", "own", 5, {}], w: [0, 0, 0, 3, 0], b: 5, a: [], c: [], p: [[1, "kids", "lean"], [1, "tenants", "change"], [2, "tenants", "talk"], [9, "tenants", "talk"]], m: "y".repeat(99), j: -4 });
+    t.check("…what a partner may say is checked in a row from anywhere: no child leaned on, not the sentence, not the future", mr.p.length === 1 && mr.p[0][2] === "talk" && mr.m.length === 24 && mr.j === 0, JSON.stringify(mr));
+    let sh = 0; for (const i of I.every()) if (i.how === "own" && I.isBusiness(i)) { const s = I.shareOf(i, {}); if (s < I.TUNE.mate.least || s > Math.max(40, I.price(i, {}).hers * 0.26) || I.tillOf(s, 0) * 200 > s) sh++; } t.check("her part costs real coins and comes back no faster than anybody's", sh === 0, String(sh));
   },
 };

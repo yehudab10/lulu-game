@@ -12,6 +12,8 @@ import { cutSteps, applyCut } from "./cut.js";
 import { buildSteps, planOf, insideFronts, follow, unfollow, rollShutters } from "./block.js";
 import { cardsFrame, cardsOff, closedNow } from "./cards.js";
 import { squeeze, SQ } from "./squeeze.js";
+import { takeLulu } from "./lulu.js";
+import { cloudsFrame, cloudsOff } from "./clouds.js";
 import { hideTagged } from "../town/kit.js";
 import { makePanel } from "./panel.js";
 import { parseMoves } from "./moves.js";
@@ -56,7 +58,7 @@ function* start(T, L) {
     const v = new THREE.Vector3(); b.inside = (x, z) => { v.set(x, 0, z).applyMatrix4(b.frame); return v.x > BLOCK.x0 - 5 && v.x < BLOCK.x1 + 5 && Math.abs(v.z - BLOCK.z) < 13; };
     b.waiting = false; AB.group = group; AB.built = b; AB.T = T; AB.ready = true; AB.ms = performance.now() - t0; show();
 }
-function show() { if (!AB.group) return; const v = AB.on; AB.group.visible = v; applyCut(AB.cuts, v); kerbCars(v); if (AB.built.crowd) AB.built.crowd.set(v); if (AB.built.locals) AB.built.locals.set(v); }
+function show() { if (!AB.group) return; const v = AB.on; AB.group.visible = v; applyCut(AB.cuts, v); kerbCars(v); if (AB.built.crowd) AB.built.crowd.set(v); if (AB.built.locals) AB.built.locals.set(v); if (AB.built.lulu) AB.built.lulu.set(v && AB.newLulu); }
 /** The block's kerb cars in (TODAY) or out of (NEW) the town's near-car list. */
 function kerbCars(mine) {
     const N = AB.T && AB.T.nearCars, L = AB.built.plan.cars.map(c => c.pc); if (!N) return;
@@ -77,16 +79,16 @@ function shade(b) {
 const _sv = new THREE.Vector3();
 export function flip(v = !AB.on) { AB.on = v; show(); return v; }
 function stop() {
-    AB.job = null; AB.ready = false; cardsOff();
+    AB.job = null; AB.ready = false; cardsOff(); cloudsOff();
     if (AB.group) { applyCut(AB.cuts, false); if (AB.T) kerbCars(false); AB.group.traverse(o => { if (o.material && (o.material === AB.mat || o.material === AB.leaf)) o.material = null; }); AB.group.removeFromParent(); freeTree(AB.group); } AB.T = null;
-    if (AB.built) { if (AB.built.crowd) AB.built.crowd.undo(); if (AB.built.locals) AB.built.locals.undo(); AB.built.folk.dispose(); AB.built.sheet.dispose(); } U.signs.value = null; AB.group = AB.built = null; AB.cuts = [];
+    if (AB.built) { if (AB.built.crowd) AB.built.crowd.undo(); if (AB.built.locals) AB.built.locals.undo(); if (AB.built.lulu) AB.built.lulu.drop(); AB.built.folk.dispose(); AB.built.sheet.dispose(); } U.signs.value = null; AB.group = AB.built = null; AB.cuts = [];
     if (AB.load) { AB.load.then(L => { L.map.dispose(); L.pmap.dispose(); for (const n of [...Object.values(L.kit), ...Object.values(L.body)]) n.geometry.dispose(); }); AB.load = null; }
     for (const k of ["mat", "leaf"]) if (AB[k]) { AB[k].dispose(); AB[k] = null; }
 }
 let casting = false;
 function installCaster() {
     if (casting) return; casting = true; const sm = ctx.renderer.shadowMap, was = sm.render;
-    sm.render = function () { const c = AB.now && AB.built && AB.built.caster; if (c) c.visible = true; try { return was.apply(this, arguments); } finally { if (c) c.visible = false; } };
+    sm.render = function () { const c = AB.now && AB.built && AB.built.caster, l = AB.now && AB.built && AB.built.lulu; if (c) c.visible = true; if (l) l.shadow(true); try { return was.apply(this, arguments); } finally { if (c) c.visible = false; if (l) l.shadow(false); } };
 }
 hook("prerender", dt => {
     const T = near();
@@ -95,7 +97,8 @@ hook("prerender", dt => {
     if (!AB.T && !AB.job && !AB.wait) { AB.wait = true; installCaster(); load().then(L => { AB.wait = false; if (near() === T) AB.job = start(T, L); }, () => { AB.wait = false; }); }
     if (AB.job) { const t0 = performance.now(); try { while (performance.now() - t0 < 3) if (AB.job.next().done) { AB.job = null; break; } } catch (e) { console.error("[artblock] build", e); AB.job = null; AB.T = T; } }
     if (AB.ready && HC.on && !(AB.built.crowd && AB.built.rigs === HC.rigs)) { AB.built.rigs = HC.rigs; AB.built.crowd = takeCrowd(AB.built.folk, AB.built.inside, AB.built.frame); AB.built.crowd.set(AB.on); }
-    if (AB.ready) { const b = AB.built; if (!b.locals) { b.locals = takeFolk(b.folk, b.inside, b.frame); b.locals.set(AB.on); } b.locals.frame(dt || 0); if (b.crowd) b.crowd.frame(dt); b.folk.end(); }
+    if (AB.ready) { const b = AB.built; if (!b.locals) { b.locals = takeFolk(b.folk, b.inside, b.frame); b.locals.set(AB.on); } b.locals.frame(dt || 0); if (!b.lulu) { b.lulu = takeLulu(b.folk, b.inside, b.frame); b.lulu.set(AB.on && AB.newLulu); } b.lulu.frame(dt || 0); if (b.crowd) b.crowd.frame(dt); b.folk.end(); }
+    if (AB.ready) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); cloudsFrame(AB.on && MID.x > BLOCK.x0 - 60 && MID.x < BLOCK.x1 + 60 && Math.abs(MID.z - BLOCK.z) < 60, dt || 0.016, !AB.on); }
     if (AB.ready) cardsFrame(AB.on, AB.built.inside);
     if (!AB.now) return;
     U.time.value += dt || 0; { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; const c = f || (ctx.car && ctx.car.pos); if (c) U.her.value.set(c.x, 1.1, c.z); } U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0; U.wet.value = (ctx.atmos && ctx.atmos.wet) || 0;
@@ -112,5 +115,8 @@ export function toBlock() {
 AB.toBlock = toBlock;
 if (Q.get("artblock") === "1" && Q.get("artblockstart") !== "0" && !ctx.TEST) hook("prerender", () => { if (AB.moved || !AB.ready || ctx.dialogOpen) return; AB.waitT = (AB.waitT || 0) + 1; if (AB.waitT > 20 && toBlock()) AB.moved = true; });
 const tier = Q.get("tier"); if (TIERS[tier]) forceTier(tier);
-if (Q.get("artblockview") !== "0") makePanel({ AB, flip });
+if (Q.get("artblockview") !== "0") makePanel({ AB, flip, lulu: v => AB.lulu(v) });
+/** Which Lulu walks the block: hers (today's) or the new body moved by her own bones. */
+export function lulu(v = !AB.newLulu) { AB.newLulu = v; if (AB.built && AB.built.lulu) AB.built.lulu.set(AB.on && v); return v; }
+AB.lulu = lulu; AB.newLulu = Q.get("artlulu") === "new";
 AB.flip = flip; AB.stop = stop; AB.SQ = SQ;

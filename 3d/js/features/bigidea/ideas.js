@@ -43,6 +43,7 @@ export const TUNE = {
     pull: 0.25,                            // how fast the town's numbers move to where they're pushed
     act: { talk: 0, pay: 60, lean: 0 },
     noPermit: { cost: 0.9, red: -2.6, none: 14, bent: 6, asked: -0.6, late: 0.25, night: 0.78, seized: 0.5 },      // no fees and half of it up before anybody hears · a permit bought late, × its price · carrying on after dark, how likely nobody hears · how often the town keeps it for itself
+    mate: { share: 0.25, least: 40, up: 8, help: 0.5 },       // a partner: her part of the price (hers to pay, on her own phone) · what two people behind it are worth the beat she joins, and each one after
     duel: [4, 1.6, 0.6, 0.65],           // building against an npc's idea: a beat takes this much off it + this × its size · × while people still fight over hers · × for each further one
     forged: 0.1, forgedPush: 1.8,         // signed for a mayor she isn't: each answer is that much harder, each fight pushes that much more
 };
@@ -436,19 +437,25 @@ export function rivals(run, world, o = {}) {
 /** What her things across the street take off an npc's idea in one beat (each further one a little less). */
 export const duel = list => r1((list || []).map(r => (TUNE.duel[0] + TUNE.duel[1] * size(r.idea, {})) * (r.st === "on" ? TUNE.duel[2] : 1)).sort((a, b) => b - a).reduce((s, x, k) => s + x * Math.pow(TUNE.duel[3], k), 0));
 
+/** What going in on it costs a partner: a part of the price, paid once on her own phone. No coins go from one player to the other. */
+export const shareOf = (idea, world) => Math.max(TUNE.mate.least, five(price(idea, world).hers * TUNE.mate.share));
+
 // ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────
 // Row = { v, id, by (player id), n (username), town, i: [do, what, where, how, seed, opts], w: [mayor 0|1, rung, fame, fear, trust] (who she was that day),
 //         t (ms, started), b (beats it has lived: her client counts them while she plays; the relay allows ≤ 1 per BEAT_MS since t),
 //         s: [rush, open] (only what gets built; ms, 0 = not yet: she paid overtime / cut the ribbon — a building's stage comes from t, not b),
+//         p: [[beat, who, act, pick]] (her partner's: said now, counted on the next beat), m (the partner's username), j (the beat she joined),
 //         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat) }
 // No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
 // never sent, it is rolled here. One answer per player per idea is the relay's to keep.
+/** What a partner can answer with (the sentence itself, and the judge, are the owner's). */
+export const MATE_ACTS = ["talk", "pay", "lean", "night"];
 export const BEAT_MS = 150000, ROW = { a: 40, c: 60, b: 4000, votes: 40 };
 /** The answers this copy of the rules knows. One it doesn't know (a newer phone's) is left out, never a reason to end anything. */
 export const ANSWERS = ["talk", "pay", "change", "lean", "court", "late", "night"];
 /** Which rules these are: a number made of the data + CODE (count it up when the WORKING of a beat changes, not only a row). A phone and
  *  a relay with different ones can replay the same row to different ends: then the relay ends nothing by itself (server/ideas.mjs). */
-const CODE = 3;
+const CODE = 4;
 export const RULES = Math.floor(roll(CODE, JSON.stringify([TUNE, DO, WHAT, HOW, KINDS, FEELS, SIZES, TUESDAYS, INTERESTS, FIGHTS, RISKS])) * 1e9);
 export const worldFor = row => { const p = WHERE[row.i[2]], w = row.w; return { town: p.town, mayor: w[0] ? p.town : "", rung: w[1], fame: w[2], fear: w[3], nums: { trust: w[4] } }; };
 export const packWorld = (idea, world) => { const w = world || {}, n = (x, m) => clamp(Math.round(Number(x) || 0), 0, m); return [mayorOf(idea, w) ? 1 : 0, n(w.rung, 5), n(w.fame, 3), n(w.fear, 3), clamp(Math.round((w.nums || {}).trust || 0), -100, 100)]; };
@@ -460,9 +467,10 @@ export function cleanRow(raw) {
     if (!idea) return null;
     const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
     const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ANSWERS.includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
+    const p = (Array.isArray(raw.p) ? raw.p : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && MATE_ACTS.includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean")) && x[0] <= b).slice(0, ROW.a).map(x => [int(x[0], 1, ROW.b), x[1], x[2], 0]), M = p.length || raw.m || raw.j ? { p: p.sort((x, y) => x[0] - y[0]), m: str(raw.m, 24), j: int(raw.j, 0, ROW.b) } : {};
     const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
     const W = raw.w, t0 = Math.max(0, Number(raw.t) || 0), s = Array.isArray(raw.s) && raw.s.length === 2 && raw.s.every(x => typeof x === "number" && isFinite(x) && (x === 0 || x >= t0)) ? { s: [raw.s[0], raw.s[1]] } : {};
-    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s);
+    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, M, s);
 }
 /** What other players' answers do on one beat: each counts, each a little less than the one before, so a crowd of friends can't own it. */
 export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, x)); return r1(clamp(f(yes) - f(no), -18, 18)); };
@@ -470,6 +478,8 @@ export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, 
 export function rowBeat(run, row, world, b) {
     const r = step(run, world, b);
     if (r.run.st === "on") for (const x of row.c) if (x[0] === b) r.run.up = clamp(r1(r.run.up + tilt(x[1], x[2])), 1, 100);
+    if (r.run.st === "on" && row.j === b) { r.run.up = clamp(r1(r.run.up + TUNE.mate.up), 1, 100); r.run.help = r1(r.run.help + TUNE.mate.help); }      // (two people behind it from now on)
+    if (r.run.st === "on") for (const x of row.p || []) if (x[0] === b) { const q = act(r.run, x[1], x[2], world, undefined, 0); if (q.run !== r.run) { const f = r.run.fights.find(y => y.who === x[1]); r.events.push({ t: "mate", who: x[1], name: f ? f.name : "", act: x[2], ok: q.ok }); } r.run = q.run; }
     if (r.run.st === "on") for (const x of row.a) if (x[0] === b) r.run = act(r.run, x[1], x[2], world, undefined, x[3]).run;
     return r;
 }
