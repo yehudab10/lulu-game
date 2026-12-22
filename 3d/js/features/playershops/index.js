@@ -590,7 +590,7 @@ function serverTick() {
 }
 
 // ── the API ──────────────────────────────────────────────────────────────────────────────────────────────────────
-bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
+bindRoom({ S, leaseDay, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
 bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });
