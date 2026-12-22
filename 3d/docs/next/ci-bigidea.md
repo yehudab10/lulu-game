@@ -36,6 +36,37 @@ She answers back in kind: talk, pay, compromise (change ONE block of the sentenc
 **The town has a memory: a few plain numbers** (rents, food prices, jobs, traffic, noise, safety, fun, trust). Ideas push them; neighbours, shops, rents, crowds, elections and the news read them. Second effects come by themselves: a
 funded grocery → food gets cheaper → the old shops lose customers → their owners picket → the rent beside it goes up. Everything drifts back unless she keeps it up (upkeep).
 
+## It happens to EVERYONE, and everyone can answer (owner, 2026-12-22, the same day: the core of it, not a last stage)
+"the new system should be affecting everyone. Players and npcs should be able to act with what a player does whether it's a law or a building. Whether in a positive way or negative way. It would need to be integrated tho like npcs
+would need to notice it and depending on the size of the change would need to be more noticeable by npcs. For example the paper might pick it up or protesters or more to build upon."
+
+**1. One world.** A law or a building is a row in ONE registry on the relay (`server/ideas.mjs`, `WORLD.ideas`, OFF first; model: `civic.mjs` for what a mayor orders, `homes.mjs` for who holds a lot). Every player in that town lives with it: the ride
+stands on everybody's Coney Island, the frozen rent is everybody's, the banned thing is banned for all. Without the relay (or offline) it is her own town's, the same code. The outcome is computed from the row by the same pure file everywhere (`ideas.js`),
+so nobody's town disagrees. Stored: the player id, the username, the idea's ids and numbers, the answers' counts. No text.
+
+**2. SIZE decides who notices.** `size(idea)` 1 to 5, from what it costs, how many people it touches, how loud / tall / strange it is, and who did it (a mayor's or a famous person's small thing is bigger). Size grows when people fight over it and fades as they get used to it.
+
+| size | like | who notices |
+|---|---|---|
+| 1 | a bench, a painted hydrant | whoever walks past it: a look, a word |
+| 2 | a booth, a parking rule on a block | the block: neighbours talk about it, shopkeepers mention it, someone tries it |
+| 3 | a grocery, a rent change in part of town | the town: a small piece in the Shmooze, a petition or a queue at the door, an inspector, new habits |
+| 4 | a tower, a coaster, a town-wide law | front page, radio callers, protesters AND supporters outside, the rival makes a move, prices and crowds shift, the election feels it |
+| 5 | a bridge to nowhere, abolishing meters, rent at zero | every town talks: people come from Lakewood to see it, Gelt Street reacts, lawsuits, copycats, a holiday or a scandal named after it |
+
+People notice with their EYES and in their own order: the one across the street first, then the block, then the paper. They stop, point, look up, take a photo, cross the road to avoid it, line up for it, bring a chair to watch the crane. What they say names the thing, its place and the player who
+did it ("Whose idea was the herring wheel? …Hers? Of course it's hers."). Opinions come from what each one wants, so two people on one corner disagree. The feeling moves with time: shock → argument → used to it → "it was always here" → missing it when it's gone. One engine (`features/bigidea/notice.js`) feeds
+the things that exist: `react`, `life` / `streets` crowds, `cityhall/protest.js`, `careers/newsboard.js` + `reporter.js`, `scandal`, radio, homes' households, `stocks`. Calm rules hold: no pop-ups, and size 1–2 never leaves its block.
+
+**3. NPCs act, not just talk,** both ways: open a shop beside it, move in, invest, name a sandwich after it; or picket, sue, undercut, vote her out, start their own idea against it.
+
+**4. Other PLAYERS act too.** Standing at it (✋), or from its row: **use it** (ride it, shop there) · **back it** (a hand on the shovel, coins into it, a "yes" sign) · **join in** (partners, by asking) · **fight it** (sign the petition, stand on the picket line and other players see her there, take it to court,
+run against the mayor who ordered it, repeal it in office) · **build against it** (a quieter ride, a cheaper grocery). Counts move the answer for everyone; the seeded NPCs are the other half of every count (as in `careers/vote.js`), so a quiet day still has an outcome and one player with friends can't own it. One answer per player per idea.
+Whoever did it hears what happened while she was away (one 📱 letter a day at most: who came, who's angry, what's due).
+
+**Fair to other players** (rule 14 keeps these): effects on others stay inside bands, as the mayor's levers do today; nothing reaches into anyone's wallet, home, shop stock or name; a law never locks a player out of something she already owns or is in the middle of; a rule that makes life dearer always says so on the thing itself (the price tag, the sign), who did it, and what can be done about it;
+every idea can be fought and every idea ENDS (upkeep, a term's end, a repeal, idle days); rate limits + a 🚩 on a thing somebody built to spoil the place; names from word lists only. A player's shop may lose or win NPC customers from what is built nearby, gently, with its reason and an answer she can give.
+
 ## Easy to use (it must fit one thumb, and a ten-second attention span)
 - **Where:** a rolled-up plan she can open anywhere in 📱 (one row), or by ✋ on an empty lot, a desk (the mayor's), a "FOR LEASE" sign. Opened at a place, WHERE is filled in; opened as mayor, HOW is.
 - **The sentence is the screen.** Tap a word, pick another from a short list of cards (six at a time, best fits first, 🎲 for "surprise me"). Never a form, never a slider wall, never typing.
@@ -61,17 +92,18 @@ Violence is cartoon and against property and pride: a crew leaning on a fence, a
 ## Rules that hold
 - **Rule 5, proven by a machine that tries everything:** a test runs every legal sentence (tens of thousands) through years of play: nothing throws, nothing prints coins for nothing, more never makes less, every idea has somebody for AND somebody
   against, every fight can end. Income comes from customers who can go elsewhere; size costs upkeep and attention.
-- Nobody else's things: an idea can touch NPCs and her own property, never another real player's shop, home, coins or name.
-- **With others:** friends in the room see what she built (room notes: the idea is a handful of numbers, as power's plaques). A world everybody shares (a mayor's order for the whole town, a boardwalk of players' rides) is stage 5:
-  the relay keeps only a player id, a name and those numbers, behind a switch; the coordinator deploys.
+- Nobody else's things: an idea never takes or changes another real player's shop, home, coins or name (what it may do to everybody's town: › It happens to EVERYONE).
+- **With others:** the relay is part of the first public version, behind `WORLD.ideas`. Friends standing together see the same stage of a building, the same crowd and the same picket line at the same moment (world clock + seed); builders write + test the relay file, the coordinator deploys and tells the owner.
 - NPCs have big ideas too: the real mayor, a rival developer, the pickle lobby. The world moves when she isn't looking, and she can fight THEIRS with the same blocks.
 - No real-world politics, people or parties (policy satire as `cityhall/mayor.js`). Nothing holy is built on, sold, fought over or a gag (a shul's lot is never offered). No child in a crime. Quiet on Shabbos and Yom Tov: no work, no crews. Nothing in Dina's mode.
 - A handful of ideas standing at once must cost the frame nothing you can measure on LOW (budget per lot; far ones a simple block).
 
 ## Who builds what (two sessions at once; the contract comes first, day one)
 `features/bigidea/ideas.js` is PURE and shared: `Idea = { v, seed, do, what, where, how, opts }`, all ids and small numbers. `check(idea)` · `price(idea, world)` · `answer(idea, world)` → for / against / events · `step(idea, world, day)`.
-- **(A) `ci/bigidea`** (`features/bigidea/`): the blocks, the interests, the town's numbers, the sentence screen, the fights, the ties (cityhall, careers' mayor + family, power, law, scandal, stocks, playershops, realestate), the every-sentence test.
-  Owns the contract file. First landing: FUND / FREEZE / BAN / MAKE FREE ideas that need no building, for a mayor, a rich player and a nobody.
-- **(B) `ci/works`** (`features/works/`): the kit of parts, building sites and their stages, what stands where (a registry of lots), rides she can ride, Coney's plot first. Exposes `ctx.works.lots(town)` · `raise(idea, lot)` · `state(id)` · `remove(id)`;
-  until (A) lands it is driven by hand-written ideas. First landing: a ride on Coney's empty plot, from the hole in the ground to the first scream.
-Then both: no-permit building end to end → NPCs' own ideas → the shared world.
+- **(A) `ci/bigidea`** (`features/bigidea/`): the contract file, the blocks, the interests, the town's numbers, the sentence screen, the fights, the ties, **the NOTICE engine (`size`, who sees it, what they do about it)**, the every-sentence test. First landing: ideas that need no building, for a mayor,
+  a rich player and a nobody, WITH sizes 1–5 noticed on the street and in the paper.
+- **(B) `ci/works`** (`features/works/`): the kit of parts, building sites and their stages, the lots, rides she can ride, Coney's plot first; **and the shared registry `server/ideas.mjs` + its client** (one row shape for laws and buildings, agreed with (A) in `ideas.js`; `server/test-ideas.mjs`: two players at once, a lying client, a lot two people want, an idea
+  that ends, the switch off, an old client). Exposes `ctx.works.lots(town)` · `raise(idea, lot)` · `state(id)` · `remove(id)`. First landing: a ride on Coney's empty plot, from the hole in the ground to the first scream; second: the same ride standing there for everybody.
+Then both: other players' answers (back · join · fight · build against) → no-permit building end to end → NPCs' own ideas.
+
+**A lot everybody wants** (B decides the details, writes them under "Decided"): there is one of each, so holding it is a real thing: ground rent, upkeep and idle days let it go; more lots open as they fill (Mr. Fink finds another "temporary" plot) so nobody is ever told "full"; a holder can be outbid only when her time is up, never robbed of it.
