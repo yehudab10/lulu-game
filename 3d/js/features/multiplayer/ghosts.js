@@ -307,6 +307,7 @@ export function updateGhosts(dt, me, show) {
             const f = p.f;
             g.lastA = f ? f[0] : 0;
             poseWalker(g, g.person, dt, f && f[0] ? mps : Math.min(3, mps), f ? f[0] : 0, f ? f[2] / 10 : 0, p.waveT > 0, f && f.length > 3 ? f[3] : -1);
+            if (g.tilted || g.tagUp) { g.tagUp = g.tilted; g.tag.position.y = 2.35 + (g.seatY || 0); }          // (a seat that carries her: features/coneypark)
             if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(g.person, lookOf(p) ? null : p.hi, lookOf(p) ? null : p.hw);
             if (p.ha && !lookOf(p) && ctx.houseitems && ctx.houseitems.playOther) ctx.houseitems.playOther(g.person, p.ha, p.hi);   // (her prop action: the swing / the give / the squeak)
         }
