@@ -1867,6 +1867,8 @@ export class Room {
         return S.off;
     }
     updateCamera(dt, snap) {
+        // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
+        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }
         if (this.orbitOn()) return this.orbitCamera(dt, snap);
         if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); }      // (a mini-game's / a fixed camera's shot: she's solid)
         if (this.orbiting) { this.orbiting = false; if (ctx.cam && ctx.cam.free) ctx.cam.free.release(); }
