@@ -666,7 +666,7 @@ function handleWorld(req, res, pathname) {
 }
 
 function handleConnection(ws) {
-  const set = roomMembers(ws._room);
+  let set = roomMembers(ws._room);
   count("conn");
 
   ws.on("message", (data, isBinary) => {
@@ -688,6 +688,9 @@ function handleConnection(ws) {
     switch (msg.t) {
       case "j": {
         if (joined) return;
+        // (asked again: the last member may have left between her connecting and her joining — that threw the room's set away, and
+        //  she then sat in the old one while everyone after her was in a new one: two players in one room, deaf to each other)
+        set = roomMembers(ws._room);
         // 🌍 step 3: listeners don't count; place rooms ("W…") hold 40
         const lo = msg.lo === 1;
         let players = 0, listeners = 0;
@@ -801,7 +804,7 @@ function handleConnection(ws) {
       const w = W && roomWorlds.get(ws._room);
       if (w) for (const ch of w.left(ws._meta.id, Date.now())) broadcast(set, ws, ch);   // 🌍 step 4: her claims end after the grace
     }
-    if (set.size === 0) { rooms.delete(ws._room); roomEvents.delete(ws._room); }
+    if (set.size === 0 && rooms.get(ws._room) === set) { rooms.delete(ws._room); roomEvents.delete(ws._room); }
   };
 
   ws.on("close", cleanup);

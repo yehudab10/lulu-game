@@ -334,6 +334,18 @@ async function main() {
       "preflight advertises CORS origin + methods"
     );
 
+    // ---- 18. connected, not joined yet, when the last member leaves ---------
+    // (the local relay threw the room's set away under her: two players in one room who never heard each other — friendsride)
+    console.log("\n# the last one leaves between my connecting and my joining");
+    const gone = await connect("ROOMX"); join(gone, "Gone", "pink"); await sleep(80);
+    const early = await connect("ROOMX"); gone.close(); await sleep(120);
+    const next = await connect("ROOMX"); join(next, "Next", "blue"); await sleep(80);
+    join(early, "Early", "pink"); await sleep(80);
+    early.send(JSON.stringify({ t: "s", d: { x: 1 } })); await sleep(80);
+    assert(last(early, "h") && last(early, "h").peers.length === 1, "she finds the one who came after her");
+    assert(!!last(next, "s"), "…who hears her");
+    early.close(); next.close();
+
     // cleanup
     [a, c, d, over, ...capClients].forEach((w) => {
       try {
