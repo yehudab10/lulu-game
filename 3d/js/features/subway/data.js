@@ -33,6 +33,7 @@ export const SAY = {
     ride: ["Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q.", "Look at all those roofs. Somebody left a chair on one.", "Hello, whole neighborhood. I can see your laundry."],
     stand: ["I'll stand. I've sat enough today. I sat ONCE.", "Holding on. Not holding on. Holding on."],
     off: ["My stop! Excuse me. EXCUSE me.", "That was fast. For the Q.", "Out the doors, down the stairs, back on the street."],
+    missed: ["That was my stop. It's fine. It was worth it.", "Oh! We're moving! Next one, then."],
     rider: ["Next stop, {to}. If we're lucky.", "I get off at {to}. I always say that.", "Is this seat taken? It is. By my bag.", "They said express. They say a lot of things.", "You see my roof? I need a new roof."],
     ads: [
         { lines: ["SOMEBODY'S IN YOUR SEAT", "sit next to them. it's a bench."], bg: "#FDD835", fg: "#1B1B1B" },

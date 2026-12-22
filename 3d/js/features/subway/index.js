@@ -10,4 +10,6 @@ import { debug as station } from "./station.js";
 import { UP } from "./platform.js";
 import { far, farAt, farHall } from "./far.js";
 import { ROOM } from "./track.js";
-ctx.subway = { get on() { return enabled(); }, look: flip, far, get riding() { return !!RIDING.now; }, debug: { hall, farHall, farAt, TRACK: ROOM, station, UP, SWITCH, CAR, OUTSIDE, CROWD, board, flip, RIDING, S3, stand, sit } };
+import { DBG as ACT, castOf } from "./acts.js";
+import { ACTS, RARITY } from "./acts-data.js";
+ctx.subway = { get on() { return enabled(); }, look: flip, far, get riding() { return !!RIDING.now; }, debug: { acts: { DBG: ACT, castOf, ACTS, RARITY }, hall, farHall, farAt, TRACK: ROOM, station, UP, SWITCH, CAR, OUTSIDE, CROWD, board, flip, RIDING, S3, stand, sit } };

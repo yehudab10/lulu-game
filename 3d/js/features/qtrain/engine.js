@@ -43,6 +43,9 @@ import * as H from "../../hud.js";
 import { railNow } from "../town/rail.js";
 import { SWITCH as SUBWAY } from "../subway/data.js";
 import { shell, crowd, cards, lens as carLens, hold } from "../subway/car.js";
+import { stage } from "../subway/acts.js";
+import { NEXTCAR } from "../subway/acts-data.js";
+import { holy } from "../subway/fare.js";
 import { hourNow } from "../../core/daytime.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -146,14 +149,18 @@ export function makeLine(L) {
     function board(to, key, from = to === "home" ? L.id : "home") {
         if (riding()) return;
         const out = stopNo(to) > stopNo(from);
-        Q.to = to; Q.from = from; Q.key = key; Q.n++;
+        Q.to = to; Q.from = from; Q.key = key; Q.car = 0; Q.n++;
         if (from === "home") { Q.exitS = ctx.town.attached ? ctx.town.highwayS : Q.exitS; }
         emit(L.event, { to, phase: "on" });
-        behind(out ? L.card.out : L.card.back, async () => {
+        aboard(out ? L.card.out : L.card.back);
+    }
+    /** Into the car (from the street, or from the car before: `keep` = where that one was on its way). */
+    function aboard(words, keep = null) {
+        behind(words, async () => {
             const I = ctx.interiors[L.room.id];
             try { await I.warm(); } catch (e) { /* the loading path */ }
             // (Q.to: she may have stayed on past the stop she got on for)
-            I.enter({ to, from, exit: () => { if (Q.to) behind(Q.to === "home" ? L.card.home : stopOf(Q.to).card, () => off(Q.to)); } });
+            I.enter({ to: Q.to, from: Q.from, keep, exit: () => { if (Q.to && Q.hop) { const k = Q.hop; Q.hop = null; aboard(NEXTCAR.card, k); } else if (Q.to) behind(Q.to === "home" ? L.card.home : stopOf(Q.to).card, () => off(Q.to)); } });
             const t0 = performance.now();
             const lift = () => { const r = current(); if ((r && r.ready) || performance.now() - t0 > 20000 || ctx.state !== "interior") cardHide(); else requestAnimationFrame(lift); };
             requestAnimationFrame(lift);
@@ -316,7 +323,9 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         }
         // outside
         d.view = L.view(rt, { out, dark, cold: cold(), day: set.sun.intensity });
-        if (d.car) { const all = crowd(rt, { seed: Q.key + d.to, hour: hourNow(), cold: cold() }); d.riders = all.map(q => q.p.obj); d.talker = d.riders[0] || null; }
+        if (d.car) { const car = Q.car ? "c" + Q.car : "", G = d.stage = stage(rt, d, { key: Q.key + car, hour: hourNow(), holy: holy(), u: () => d.t / (d.time || 1), next: () => { Q.car++; Q.hop = { t: d.t, said: d.said, ready: d.ready }; rt.leave(); } });
+            G.stand = () => { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); }; G.sit = () => { d.up = false; rt.luluPose = { sit: true }; };
+            const all = crowd(rt, { seed: Q.key + d.to + car, hour: hourNow(), cold: cold(), clear: G.clear, fill: G.act && G.act.fill }); d.riders = all.map(q => q.p.obj); d.talker = d.riders[0] || null; if (G.build) G.build(); }
         else {
         // the riders: a seat each, by the train (friends on it see the same car)
         let h = 0; for (const c of Q.key + d.to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -337,12 +346,13 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         // (near the end of a leg, while the line goes on: one ✋ keeps her on past the next stop — a second press takes it back)
         d.on = () => { const k = stopNo(d.to) + (d.out ? 1 : -1); return k >= 0 && k <= L.stops.length && d.to !== "home" ? idOf(k) : null; };
         d.offer = () => !d.done && d.t / d.time > 0.6 && !!d.on();
-        d.hot = rt.hot({ id: "up", x: d.seat.x, z: d.seat.z, r: 1.3, label: () => (d.offer() ? (d.stay ? "Get off at " + stopOf(d.to).name : "STAY ON → " + (d.on() === "home" ? "BROOKLYN" : stopOf(d.on()).name)) : d.up ? "Sit by the window" : d.t > L.ride.dozeAfter ? L.ride.doze : "Stand up"), enabled: () => !d.done,
+        d.hot = rt.hot({ id: "up", x: d.seat.x, z: d.seat.z, r: 1.3, label: () => (d.offer() ? (d.stay ? "Get off at " + stopOf(d.to).name : "STAY ON → " + (d.on() === "home" ? "BROOKLYN" : stopOf(d.on()).name)) : d.up ? "Sit by the window" : d.t > L.ride.dozeAfter ? L.ride.doze : "Stand up"), enabled: () => !d.done && !(d.stage && d.stage.open() && !d.up),
             action: () => { if (d.offer()) d.stay = !d.stay; else if (d.up) { d.up = false; rt.luluPose = { sit: true }; } else if (d.t > L.ride.dozeAfter) d.doze = 1; else { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); } } });
         { const o = new THREE.Object3D(); o.name = "NoClock_NoFan"; rt.set.add(o); const f = new THREE.Object3D(); f.name = "no_fan"; rt.set.add(f); }      // (features/alive hangs a wall clock + a fan in a room without one: not in a train)
         rt.askLeave = async () => { await rt.say("Lulu", L.say.moving, { emoji: "🚇" }); };
         rt.updateCamera = (dt, snap) => (d.car ? carLens(rt, d, dt, snap) : lens(rt, dt, snap));
         leg(d); CAR.rt = rt;
+        { const k = rt.opts.keep; if (k) { d.t = k.t; d.said = k.said; d.ready = k.ready; d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(0, 0, LEN - 1.5); rt.lulu.obj.rotation.y = Math.PI; rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => rt.bubble(pick(NEXTCAR.say), rt.lulu.obj, 2.4) }); } }
     }
     /** This leg's length and lines (the first one's are the line's own). */
     function leg(d) {
@@ -374,15 +384,16 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
             // (the stick stands her up, as in town)
             if (!d.up && !d.done && !d.doze && !ctx.dialogOpen && d.t > 0.8 && Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5) { d.up = true; rt.luluPose = null; rt.lulu.obj.position.set(W - 0.75, 0, d.seat.z); }
         }
-        const lines = d.lines;
+        const lines = d.lines, busy = d.stage && d.stage.busy; if (d.stage) d.stage.tick(dt);
         { const at = d.offer() && d.up ? rt.lulu.obj.position : d.seat; d.hot.x = at.x; d.hot.z = at.z; }
-        if (d.said < lines.length && u > lines[d.said].at && !ctx.dialogOpen) {
+        if (d.said < lines.length && u > lines[d.said].at && d.stage && d.stage.act) d.said++;           // (somebody else has the floor)
+        else if (d.said < lines.length && u > lines[d.said].at && !ctx.dialogOpen) {
             const l = lines[d.said++];
             rt.bubble(l.say, l.who === "rider" && d.talker ? d.talker : rt.lulu.obj, 3);
         }
         // (she stayed on: the doors close again and the next leg begins)
         if (!d.done && u >= 1 && d.stay && d.on()) { const n = d.on(); emit(L.event, { to: n, phase: "stay" }); Q.from = d.from = d.to; Q.to = d.to = n; leg(d); return; }
-        if (!d.done && u >= 1 && (d.ready || d.t > T + 45) && !ctx.dialogOpen) { d.done = true; emit(L.event, { to: d.to, phase: "stop" }); rt.leave(); }
+        if (!d.done && u >= 1 && (d.ready || d.t > T + 45) && !ctx.dialogOpen && !busy) { d.done = true; emit(L.event, { to: d.to, phase: "stop" }); rt.leave(); }
     }
     function luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.seat && !d.up) { o.position.set(d.seat.x, 0, d.seat.z); o.rotation.y = d.seat.ry; rt.vel.set(0, 0, 0); }
         else if (d.car) { d.holdK = (d.holdK || 0) + ((Math.abs(o.position.x) > 0.3 && Math.hypot(rt.vel.x, rt.vel.z) < 0.25 && d.v > 0.12 ? 1 : 0) - (d.holdK || 0)) * 0.15; hold(rt.lulu, d.holdK); } }
@@ -393,7 +404,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         cam: { fixed: true }, walkSpeed: 1.9, noWalkOut: true, sharedLife: false,
         build, tick, luluPost, dispose() { CAR.rt = null; },
     });
-    SHARED[L.room.id] = () => Q.key || null;
+    SHARED[L.room.id] = () => (Q.key ? Q.key + (Q.car ? "c" + Q.car : "") : null);
 }
 
 // ── the lens: sitting, across the aisle on her with the window behind her; standing, down the car behind her ──

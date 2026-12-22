@@ -122,6 +122,7 @@ const COATS = ["#5D4037", "#3F51B5", "#B71C1C", "#546E7A", "#33691E", "#6A1B9A",
 const SEATS = [[1, -5.0], [-1, -4.95], [-1, 1.4], [-1, -1.7], [1, 5.1], [-1, 5.6], [-1, 0.35], [1, -6.0], [-1, -6.1], [1, 6.1]];
 // (standing: at the straps, looking out over the heads of the ones who sit)
 const STANDS = [[0.6, -1.95, 1.45], [-0.6, 2.0, -1.7], [-0.6, -5.6, -1.4], [0.6, 5.5, 1.7]];
+const LULUS = [["#8D5A34", "#4FC3F7"], ["#212121", "#F48FB1"], ["#D9A441", "#4FC3F7"], ["#B5482A", "#AED581"], ["#8D5A34", "#FFF176"], ["#5D4037", "#CE93D8"]];
 /** A hand up on the strap (a person's `post`, after her pose): k 0 … 1. */
 export const hold = (p, k = 1, arm = "Arm_R") => { const l = p.limbs && p.limbs[arm]; if (l && k > 0.01) { l.rotateX(-2.55 * k); l.rotateZ((arm === "Arm_R" ? 0.12 : -0.12) * k); } };
 /** Which part of the day it is, for the crowd: "rush" | "night" | "day". */
@@ -129,21 +130,24 @@ export function part(hour) {
     const [n0, n1] = CROWD.nightHours;
     return hour >= n0 || hour < n1 ? "night" : CROWD.rushHours.some(([a, b]) => hour >= a && hour < b) ? "rush" : "day";
 }
-export function crowd(rt, { seed, hour = 12, cold = false, scale = 1 }) {
+/** clear: [z0, z1] of the aisle kept free (somebody needs the room: acts.js) · fill: "lulu" = everybody is Lulu (the last train). */
+export function crowd(rt, { seed, hour = 12, cold = false, scale = 1, clear = null, fill = null }) {
     let [sit, stand] = CROWD[part(hour)];
     sit = Math.max(1, Math.round(sit * scale + (h01(seed + "n") - 0.5) * 2)); stand = Math.round(stand * scale);
     if (ctx.gfx && ctx.gfx.tier === "low") { const over = Math.max(0, sit + stand - CROWD.low), s = Math.min(stand, over); stand -= s; sit -= over - s; }
-    const out = [], cs = cold ? COATS : TOPS, c0 = Math.floor(h01(seed + "c") * cs.length), of = (l, k) => l[Math.floor(h01(seed + k) * l.length)];
+    if (fill) { sit = 9; stand = 2; if (ctx.gfx && ctx.gfx.tier === "low") { sit = 5; stand = 0; } }
+    const room = z => !clear || z < clear[0] || z > clear[1], out = [], cs = cold ? COATS : TOPS, c0 = Math.floor(h01(seed + "c") * cs.length), of = (l, k) => l[Math.floor(h01(seed + k) * l.length)];
     const one = (id, i, s, pose) => {
+        if (fill) { out.push(rt.person(id, "luluPerson", s, { pose, faceLulu: false, role: "seat", collide: !pose.sit, post: pose.sit ? null : p => hold(p), colors: { Hair: LULUS[out.length % LULUS.length][0], Top: LULUS[out.length % LULUS.length][1] } })); return; }
         const r = h01(seed + id), key = pose.sit && i > 2 && r > 0.88 ? "npcKid" : r < 0.27 ? "town_bochur" : r < 0.5 ? "npcMan" : "npcWoman";
         // (no two in the same coat: the list from a seeded start, one on for each)
         out.push(rt.person(id, key, s, { pose, faceLulu: false, role: "seat", collide: !pose.sit, post: pose.sit ? null : p => hold(p),
             colors: { Top: key === "town_bochur" ? (r < 0.14 ? "#FFFFFF" : "#1F2328") : cs[(c0 + out.length * 3) % cs.length], Bottom: of(BOTTOMS, id + "b"), Hair: key === "npcWoman" ? of(SHEITELS, id + "h") : of(HAIRS, id + "h") } }));
     };
     // (the first seat is a grown-up's, across from her, in the picture: whoever talks)
-    const order = SEATS.map((s, i) => [i === 0 ? -1 : h01(seed + "s" + i), s]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+    const order = SEATS.filter(q => room(q[1])).map((s, i) => [i === 0 ? -1 : h01(seed + "s" + i), s]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
     for (let i = 0; i < Math.min(sit, order.length); i++) { const [s, z] = order[i]; one("rider" + i, i, { x: s * (W - 0.3), z, ry: -s * Math.PI / 2 }, { sit: true }); }
-    for (let i = 0; i < Math.min(stand, STANDS.length); i++) { const [x, z, ry] = STANDS[i]; one("stander" + i, 0, { x, z, ry }, {}); }
+    const st = STANDS.filter(q => room(q[1])); for (let i = 0; i < Math.min(stand, st.length); i++) { const [x, z, ry] = st[i]; one("stander" + i, 0, { x, z, ry }, {}); }
     return out;
 }
 
@@ -163,6 +167,9 @@ export function lens(rt, d, dt, snap) {
         V.set(Math.max(-0.95, Math.min(0.95, P.x * 0.5 - L.x * 0.7)), 1.8 + sway, Math.max(-LEN + 0.35, Math.min(LEN - 0.35, P.z + (tall ? 2.9 : 2.6))));
         A.set(P.x * 0.6 + L.x * 2.6, 1.12 - L.y * 0.6, P.z - 2.0 + Math.abs(L.x) * 1.6);
     }
+    // (somebody's talking to her: the lens steps back and takes them both in)
+    { const f = d.focus, G = d.foc || (d.foc = { k: 0, x: 0, z: 0 }); if (f) { G.x = f.x; G.z = f.z; } G.k += ((f ? f.k : 0) - G.k) * (1 - Math.exp(-dt * 2.6)); if (snap) G.k = f ? f.k : 0;
+      if (G.k > 0.01) { const mx = (P.x + G.x) / 2, mz = (P.z + G.z) / 2, far = Math.max(0, Math.min(1.4, Math.abs(P.z - G.z) - 1.2)); V.x += (-W + 0.2 - V.x) * G.k * (d.up ? 0.75 : 1); V.z += (Math.min(LEN - 0.4, Math.max(P.z, G.z) + (tall ? 2.5 : 1.5) + far * 0.3) - V.z) * G.k; V.y += (1.6 - V.y) * G.k; A.x += (mx - (tall ? 0.05 : 0) - A.x) * G.k; A.y += ((tall ? 1.0 : 1.12) - A.y) * G.k; A.z += (mz - A.z) * G.k; } }
     const fov = tall ? 72 : d.up ? 64 : 58, k = snap ? 1 : 1 - Math.exp(-dt * 5);
     cam.position.lerp(V, k); AT.lerp(A, k); if (snap) { cam.position.copy(V); AT.copy(A); }
     cam.lookAt(AT); cam.rotation.z += sway * 0.4;
