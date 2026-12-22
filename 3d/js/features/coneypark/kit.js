@@ -134,7 +134,7 @@ export const yields = o => !!o && String(o.me || "") > String(o.id || "");
 /** Who sits in seat `id` (4000–4067)? */
 export const sitter = id => others().find(o => o.f && o.f[0] === 11 && seatOf(o.f[3]) === id) || null;
 /** A seat's number, whether her hands are up or not. */
-export const seatOf = id => (id >= 4090 ? id - 6 : id >= 4084 ? id : id >= 4068 ? id - 68 : id >= 3860 && id < 3896 && (id - 3860) % 12 >= 6 ? id - 6 : id);
+export const seatOf = id => (id >= 4090 ? id - 6 : id >= 4084 ? id : id >= 4068 ? id - 68 : (id >= 3860 && id < 3896 && (id - 3860) % 12 >= 6) || (id >= 3400 && id < 3460 && (id - 3400) % 12 >= 6) ? id - 6 : id);          // (3400–3459: the lots on the sand)
 
 // ── who else is in Coney Island (friends + strangers), read a few times a second: { id, x, z (world), f: the foot code } ──
 const OT = []; let otAt = -1;

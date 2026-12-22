@@ -19,6 +19,10 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",
         text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. Melons and windows break too. Somebody will want money." },
+    { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
+        text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Mind the old pickle." },
+    { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",
+        text: "Mr. Fink ran out of lots, so he's renting out the beach. When his three are taken, look on the sand. Sea view included.", where: "midwood:coneyQ" },
     { id: "subway-inside", date: "2026-12-22", kind: "small", emoji: "🚇", title: "Inside the Q",
         text: "Ride between Midwood's stops inside the train, the real streets going by. Rather watch from outside? There's a button." },
     { id: "subway-stations", date: "2026-12-22", kind: "small", emoji: "🎫", title: "Two coins, please",
