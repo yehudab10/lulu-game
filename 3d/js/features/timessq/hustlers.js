@@ -98,7 +98,7 @@ addPiece("hustlers", root => {
             if (paid && Math.random() < 0.5) mine(line(T2.lulu.paid)); send(H);
         } finally { busy = false; H.ask = false; }
     }
-    /** She fetched Officer Pinchas: a whistle, and four costumes run for the back of the red steps. */
+    /** She fetched Officer Tuchman: a whistle, and four costumes run for the back of the red steps. */
     function scatter() { hideT = TUNE.hide; sfx.whistle(); if (AGENT.mode === "post" && AGENT.say) AGENT.say([T2.caught[2]]); list.forEach((H, k) => { H.mode = "flee"; H.t = 0; H.ask = H.hot = false; H.to = [STEPS.x - 6 + k * 3.6, STEPS.z0 - 1.6]; if (k % 2) bark(H, k > 1 ? "RUN! …Slowly! RUN SLOWLY!" : T2.caught[1], 2.6, "angry"); }); HUST.me = null; HUST.rest = TUNE.rest; }
     HUST.scatter = scatter;
 

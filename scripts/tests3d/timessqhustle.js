@@ -34,7 +34,7 @@ module.exports = Object.assign({ name: "timessqhustle", fast: !SHOTS, viewport: 
   t.check("…and today she pays extra for it", await t.L(`import("./js/features/timessq/hustlers.js").then(m => m.price())`) >= 6 + 4 + 3); await g(`(Math.random = window.__r, HU.S.grudge = false, true)`);
   // ── her turn ──
   await g(`(HU.list.forEach(h => { h.mode = "beat"; h.free = 1e12; }), true)`); await q.put(-97.6, 208.9, 0); const rent = `ctx.foot.spots().filter(s => { const p = s.pos && s.pos(); const l = p && (typeof s.label === "function" ? s.label() : s.label); return l && /WORK THE CORNER/.test(l); })[0]`;
-  t.check("Fishel's rack has a ✋", await t.until(`!!(${rent})`, "the rack", 8000)); await snap("rack", 20); c0 = await coins(); await g(`((${rent}).act(), true)`); await t.until(`!!ctx.dialogOpen`, "he offers", 8000); await pickOpt(/^Rent/);
+  t.check("Kalmen's rack has a ✋", await t.until(`!!(${rent})`, "the rack", 8000)); await snap("rack", 20); c0 = await coins(); await g(`((${rent}).act(), true)`); await t.until(`!!ctx.dialogOpen`, "he offers", 8000); await pickOpt(/^Rent/);
   t.check("she rents the bagel", await g(`CO.on`) && c0 - await coins() === P.fee); t.check("…and everybody near her sees it", await g(`ctx.houseitems.worn`) === "tsq_bagel" && await t.L(`import("./js/features/timessq/costumes.js").then(m => m.bagelRing().children.length === 1)`)); await snap("bagelher", 20);
   let done = 0; for (let k = 0; k < 3; k++) {
     if (!await t.until(`CO.targets.length > 0`, "somebody waves", 15000)) break; const p = await g(`[CO.targets[0].x, CO.targets[0].z]`); await q.put(p[0] + 1.3, p[1] + 0.6, -1.9); if (k === 0) await snap("wave", 16);

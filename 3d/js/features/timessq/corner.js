@@ -1,4 +1,4 @@
-// features/timessq/corner.js — 🥯 HER TURN IN THE BAGEL. Fishel rents costumes from a rack behind the red steps. SECS s on the plaza in the bagel: tourists
+// features/timessq/corner.js — 🥯 HER TURN IN THE BAGEL. Kalmen rents costumes from a rack behind the red steps. SECS s on the plaza in the bagel: tourists
 // wave, she goes to one, they count three, two, one, and she strikes the pose on NU! (the nearer the flash, the better they tip). The real Giant Bagel
 // thinks it's his corner and takes tourists too. The pay is one of earn's SHIFTS (the same ledger, the same slope, never more than a shift's best: golden
 // rule 5); the rent is taken first. What she has on is seen by everybody (houseitems › lendWorn: the field a hat uses; 0 messages).

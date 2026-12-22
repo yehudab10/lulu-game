@@ -52,6 +52,7 @@ import { tickNight, nightClear, nightHide, nightInfo, NIGHT as NIGHTS, NT } from
 let lastT = -1, seasonT = 0, wasOn = false, off = false;
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
 function placeOK() {
+    if (ctx.streetView && ctx.world && ctx.car && !dinaMode()) return true;      // (the train's windows: features/subway)
     if (!ctx.world || !ctx.car || ctx.view) return false;
     const st = ctx.state, def = ctx.states[st];
     if (!def || def.world === false || st === "title" || st === "loading" || dinaMode()) return false;

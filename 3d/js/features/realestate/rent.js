@@ -48,14 +48,18 @@ export function tenantOut(id) {
 }
 /** Today's rent for each tenanted home (a tenant only pays from the day after they moved in), net of its upkeep + tax
  *  (keep(n): n = its place among the homes she holds, in the order she bought them) — can be below 0 (the bills). */
+/** What a law or the town's rents do to what a tenant pays (features/bigidea): × on the day's rent; a law that RAISES them
+ *  empties a flat now and then. The whole day's figure moves with it, bills too, so one more house still always adds. */
+const feels = town => (ctx.bigidea && ctx.bigidea.price ? ctx.bigidea.price("rent", town, true) : { x: 1, do: "" });
+export const LEAVES = 0.05;
 const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 export function rentToday(d = today()) {
     const rows = [], mine = registry.listFor(null).filter(h => !h.seized && !h.lost);
     mine.forEach((h, n) => {
         const r = S.rent[h.id];
         if (!r || r.tenant == null || d < r.since) return;
-        const vacant = hashOf(`${h.id}|${d}`) < RENT.vacancy;
-        rows.push({ id: h.id, n: netRent(valueOfOwned(h.id, h), n, vacant), vacant });
+        const law = feels(h.town), vacant = hashOf(`${h.id}|${d}`) < RENT.vacancy + (law.do === "raise" ? LEAVES : 0);
+        rows.push({ id: h.id, n: Math.round(netRent(valueOfOwned(h.id, h), n, vacant) * law.x) || 0, vacant, law: law.do });
     });
     return rows;
 }
@@ -97,6 +101,11 @@ export function collect(id) {
     emit("stat", { id: "reRent", n });
     return n;
 }
+
+/** What the tenant says about the rent with the envelope ("" = the usual). */
+export const rentWord = id => { const h = registry.get(id); return h ? feels(h.town).say || "" : ""; };
+/** Does a law say nobody pays rent there? */
+export const rentFree = id => { const h = registry.get(id); return !!h && feels(h.town).x === 0; };
 
 // ── selling ──────────────────────────────────────────────────────────────
 /** What selling a home gets her today: { value, fee, bank (paid to the bank), net }. */

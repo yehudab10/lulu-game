@@ -301,7 +301,8 @@ function open(name, text, opts = {}) {
     let face = null;
     try { face = opts.portrait === false ? null : portrait(name, opts); } catch (err) { face = null; }
     $who.innerHTML = `<span class="vh">${e.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;")}</span>`;
-    if (face) $who.prepend(face);
+    if (opts.face) $who.insertAdjacentHTML("afterbegin", `<span class="dlg-anyface">${opts.face}</span>`);      // (a feature that has drawn this person: features/bigidea/faces.js)
+    else if (face) $who.prepend(face);
     else {
         // (ci/artpass: a PERSON with no live portrait — a voice from the car, a call, a favour — gets a drawn face, never the
         //  generic person icon; a note / a phone / a sign keeps its own drawn icon)

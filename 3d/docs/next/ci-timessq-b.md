@@ -9,7 +9,7 @@ What it is: FEATURES.md › timessq · how: ARCHITECTURE › Times Square-ish ·
 - **One stream, one side.** The cabs go round the bow-tie one way; the other half of every street stays open. That is what makes "always a way through" true by construction, and it needs no luck from the traffic code.
 - **Every platoon is the same journey a minute apart**, so a whole jam is one small table, and the people's turns to cross are worked out from its gaps.
 - **The light rules the cabs, not her.** She can run it: the people jump aside and yell. What costs her is standing in the box.
-- The ticket: 20, ×1.5 for each more that day. Officer Pinchas needs about nine seconds to walk over and four to write.
+- The ticket: 20, ×1.5 for each more that day. Officer Tuchman needs about nine seconds to walk over and four to write.
 - The hustlers cost 6 and up, on purpose about what a pretzel costs. The officer gets rid of them, at a price for the rest of the day.
 - The bagel is one of the day's SHIFTS (earn's ledger): playing it earns no more a day than carrying boxes.
 - The town's own drivers no longer turn into the square (`towns/manhattan.js › keepOut`).

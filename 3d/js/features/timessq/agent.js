@@ -1,4 +1,4 @@
-// features/timessq/agent.js — 👮 OFFICER PINCHAS, TRAFFIC. He stands on a drum at the tip of the plaza and conducts the light. A car that stands still in the
+// features/timessq/agent.js — 👮 OFFICER TUCHMAN, TRAFFIC. He stands on a drum at the tip of the plaza and conducts the light. A car that stands still in the
 // crossing (the hatched BOX) gets the whistle, then him, walking over with his pad: he writes for WRITE s, and it's a line on City Hall's ledger.
 // She can drive off any time before he's done; if he had most of the plate already, it may come in the mail anyway. None on Shabbos.
 //   AGENT = { mode: "post" | "walk" | "write" | "back", x, z, boxT, tickets, k } · event timessq:ticket { amount, late }

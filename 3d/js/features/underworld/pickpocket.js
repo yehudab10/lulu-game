@@ -60,6 +60,7 @@ export function pickTick(dt, E) {
     E.t += dt; E.pt += dt;
     const F = footPos(), p = E.p;
     if (!p) return;
+    if (E.ruckus) { E.pt -= dt; return; }          // (💥 features/ruckus has him: he flies, then gets up here)
     const onFoot = !!(ctx.foot && ctx.foot.active && F);
     if (!onFoot && E.phase !== "tackled" && E.phase !== "held") {
         // she got back in a car: he's gone (with whatever he took)

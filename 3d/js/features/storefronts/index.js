@@ -130,19 +130,30 @@ function act(f) {
     if (s === "closed") { if (!AH.knock(f, { sign, enter })) sign(); return true; }
     if (s === "soon") { say(f.st.bowling ? "East Midwood Lanes! Bowling! In MIDWOOD! …'Strike while the iron is hot.' They're very proud of that one." : `"COMING SOON: ${soonLines()[1]}." ${pick(LULU_AT.soon)}`); return true; }
     if (s === "use" && R && R.shut) { say(`"${R.shut}" — ${pick(LULU_AT.use)}`); return true; }
+    // (features/bigidea: an empty store, and what she'd put in it)
+    if (s === "lease" || s === "gone") for (const fn of LEASE_ACT) { try { if (fn(f)) return true; } catch (e) { console.error("[storefronts] lease", e); } }
     say(pick(LULU_AT[s] || LULU_AT.lease));
     return true;
 }
+/** What else an empty front's (FOR LEASE, closed for good) ✋ does: fns (front) → true if it took the press. */
+export const LEASE_ACT = [];
 /** Walk into an open front's shop (the one shared room, dressed as it). */
 export function enter(f, opts = {}) {
     const R = rowOf(f), reg = ctx.interiors && ctx.interiors[ROOM_ID];
     if (!R || !reg || !(stateOf(f) === "open" || (opts.after && stateOf(f) === "closed"))) return false;     // (after: the owner came down)
-    dress(f.st.shop, R, [f.name, f.sub], { dark: !!opts.dark });
+    return walkInto(f, f.st.shop, R, [f.name, f.sub], opts);
+}
+/** The one shared room, dressed as `row` (data.js › SHOPS' shape), behind front f's door — also for a claimed front (features/bigidea:
+ *  the shop she paid for). */
+export function walkInto(f, shop, row, sign, opts = {}) {
+    const reg = ctx.interiors && ctx.interiors[ROOM_ID];
+    if (!reg || !f || !f.door) return false;
+    dress(shop, row, sign, { dark: !!opts.dark });
     const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
     const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     emit("stat", { id: "storefrontVisits", n: 1 });
     emit("stat", { id: "footInteriors", n: 1 });       // (Ima's list "Pop into a shop on foot" — the town's shops never ticked it: ci/sweep-logic2)
-    emit("storefronts:enter", { id: f.id, shop: f.st.shop, town: F.town });
+    emit("storefronts:enter", { id: f.id, shop, town: F.town });
     const exit = () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); };
     return reg.enter({ exit, door: ROOM_ID, from: "foot" });
 }

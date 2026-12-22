@@ -1,4 +1,4 @@
-// features/timessq/lines.js — what the costume hustlers say (hustlers.js), Fishel who rents the suits out and the people who want a picture (corner.js).
+// features/timessq/lines.js — what the costume hustlers say (hustlers.js), Kalmen who rents the suits out and the people who want a picture (corner.js).
 // Every one of them is a grown-up at work. Nobody bothers a child, nobody touches anybody, nobody works on Shabbos.
 export const WHO = {
     shmutz: { name: "Shmutz", who: "🟥 SHMUTZ", emoji: "🟥", color: "#C62828",
@@ -32,13 +32,13 @@ export const T2 = {
     pay: p => `Pay ${p}`, two: "Offer 2", noCash: "I don't have cash", officer: "Call the officer", fine: p => `Fine. ${p}`, elbow: "WHOSE elbow?!", leave: "Walk off",
     card: p => `No cash? *pulls out a card reader* We take everything. ${p}.`, cardNo: "No cash. No card. She has a PHONE, but she has no cash.",
     broke: "…You really have nothing? Here. Keep the picture. Buy yourself a hat.",
-    caught: ["Officer Pinchas! He's doing it AGAIN!", "It's PINCHAS! Every man for himself!", "I'm watching you, Bagel. I'm watching ALL of you."], grudge: ["Oh. It's HER. The informer. For you it's extra.", "The one with the officer. I remember. Extra."],
+    caught: ["Officer Tuchman! He's doing it AGAIN!", "It's TUCHMAN! Every man for himself!", "I'm watching you, Bagel. I'm watching ALL of you."], grudge: ["Oh. It's HER. The informer. For you it's extra.", "The one with the officer. I remember. Extra."],
     lulu: { pose: ["Say kugel!", "My mother will LOVE this. My mother will hate this.", "Is that… hair? On my coat?"], paid: ["I paid HOW much for that?", "It's a nice picture. It's a VERY nice picture. Oy."], got: ["Discount! Ima taught me that."], left: ["I didn't even ASK for a picture!", "Walk faster, Lulu. Walk faster."] },
     first: "Your first picture with a costume",
     label: n => `📸 PICTURE WITH ${n}`,
 };
 export const CORNER = {
-    sign: ["COSTUMES", "BY THE HOUR", "(NO REFUNDS. NO QUESTIONS)"], who: "🧵 Fishel", emoji: "🧵",
+    sign: ["COSTUMES", "BY THE HOUR", "(NO REFUNDS. NO QUESTIONS)"], who: "🧵 Kalmen", emoji: "🧵",
     label: (a, b) => `🥯 WORK THE CORNER: ${a}–${b} 💰`, short: "BAGEL",
     ask: "I've got one bagel left. A minute and a half on the corner. You pose, they tip, I take my cut. Don't sit down in it.", slow: "Again? The tourists have all got a bagel by now. It pays less. But it pays.",
     yes: fee => `Rent the bagel: ${fee}`, no: "Not today", broke: fee => `It's ${fee} to rent. I don't do credit. I did credit ONCE.`,

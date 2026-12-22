@@ -7,7 +7,7 @@
 //   boss.js   the ad budget as a decision in the meeting room · net.js + server/ads.mjs players' ads for everybody (WORLD.ads)
 //
 //  The companies are a function of the world's clock and the shared tape: the same square on every phone, no messages.
-//  ctx.adspend = { on, board(), ads(), quote(tier), buy({ tier, code, envelope }), margin(), debug }
+//  ctx.adspend = { on, board(), ads(), quote(tier), buy({ tier, code, envelope }), margin(), cards(n, seed), fame(), debug }
 //    margin()  what her orders' margin is multiplied by while her ads are up (playershops/orders.js asks; ≥ 1)
 //  Events: adspend:up { ad } · adspend:result { ad, kind } · adspend:caught { ad, fine } · adspend:over { ad }
 // ─────────────────────────────────────────────────────────────────────────
@@ -17,12 +17,14 @@ import { secs, SOURCE } from "../timessq/state.js";
 import { ADS, L as TL } from "../timessq/data.js";
 import { SCREENS } from "../timessq/layout.js";
 import { ART } from "./art.js";
+import { face } from "../timessq/art.js";
 import { SPONSOR } from "../banter/ads.js";
-import { SWITCH, COMPANIES, TIERS, TASTE, CROOK, WEEK, DAY, HOUR, L } from "./data.js";
+import { SWITCH, COMPANIES, TIERS, TASTE, CROOK, WEEK, DAY, HOUR, L, NIGHT, FACE } from "./data.js";
 import * as R from "./rules.js";
 import { ADSPEND } from "../corporate/rules.js";
 import * as N from "./net.js";
 import "./mordy.js";       // (these two read this file only when they are called)
+import "./night.js";
 import { bossTick } from "./boss.js";
 
 const ID = "adspend";
@@ -45,13 +47,14 @@ export function bookings() { const mine = S.ads.map(a => Object.assign({}, a, { 
 const up = T => R.upNow(bookings(), T);
 SOURCE.by = {
     ads: () => (live() ? weekAds() : null),
-    key: () => (live() ? `${Math.floor(now() / HOUR)}:${V.rev}:${N.NV.rev}:${Math.floor(now() / 600000)}:${V.show && V.show.until > now() ? 1 : 0}` : ""),
+    key: () => (live() ? `${Math.floor(now() / HOUR)}:${V.rev}:${N.NV.rev}:${Math.floor(now() / 600000)}:${V.show && V.show.until > now() ? 1 : 0}${V.swap && V.swap.until > now() ? 1 : 0}` : ""),
     rota(n) {
         if (!live()) return null;
         const T = now(), mine = new Map(), ups = up(T); for (const b of ups) { const d = R.decode(b.code); if (d.id) mine.set(d.id, d); }
         const W = new Map(weekAds(T).map(a => [a.id, a])), out = R.rotaNow(R.place(R.turnsAt(T), ups), n).map(id => (id ? mine.get(id) || W.get(id) || null : null));
         // (just bought: it is up there now, not in a minute's time)
         if (V.show && V.show.until > T) out[SCREENS.findIndex(s => s.id === V.show.screen)] = V.show.ad;
+        if (V.swap && V.swap.until > T) out[SCREENS.findIndex(s => s.id === V.swap.screen)] = V.swap.ad;      // (night.js)
         return out;
     },
     news: () => (live() ? headlines() : null),
@@ -61,6 +64,7 @@ export function headlines(T = now()) {
     const out = [], say = (k, c) => out.push(L.news[k].replace("{CO}", c.name.toUpperCase())), w = R.weekOf(T);
     for (const c of COMPANIES) { const h = R.healthAt(c, Math.floor(T / HOUR) * HOUR).why; if (h === "trouble" || h === "bust") say("dark", c); else if (h === "fresh") say("fresh", c); }
     for (const c of COMPANIES) { const r = R.campaign(c, w, T); if (r && T - r.at < 2 * DAY && r.kind !== "meh" && c.t && Math.abs(r.z) > 1) say(r.kind, c); }
+    if (V.swap && V.swap.until > T) out.unshift(NIGHT.L.news);
     const b = R.boardAt(T)[0]; if (b && b.turns) say("top", R.byId(b.id));
     return out.slice(0, 4);
 }
@@ -107,9 +111,16 @@ export function buy({ tier, code, envelope = false } = {}) {
     V.log.push({ ev: "buy", id, tier, price }); return { ok: true, ad: put1(ad), price };
 }
 /** A company she runs takes a screen (boss.js): its own picture, its own money. */
-export function buyFor(coAd, tier) { const T = now(), id = "c" + (++S.n) + "_" + Math.floor(T / 1000).toString(36); if (!live()) return null; return put1({ id, tier, code: "co-" + coAd, at: T, until: T + WEEK, paid: 0, w: R.weekOf(T), ran: 0, crook: [], q: 0, told: true, co: coAd, srv: "" }); }
+export function buyFor(coAd, tier, look = "") { const T = now(), id = "c" + (++S.n) + "_" + Math.floor(T / 1000).toString(36); if (!live()) return null; return put1({ id, tier, code: "co-" + coAd + look, at: T, until: T + WEEK, paid: 0, w: R.weekOf(T), ran: 0, crook: [], q: 0, told: true, co: coAd, srv: "" }); }
+/** How known she is: the theater's fame + her own ads that were hits these last weeks. */
+export function fame() { let f = 0; try { f = ctx.broadway && ctx.broadway.fame ? +ctx.broadway.fame() || 0 : 0; } catch (e) { /* */ } const w = R.weekOf(now()); return Math.max(0, Math.min(100, f + FACE.hit * (S.hits || []).filter(h => w - h < FACE.weeks).length)); }
+export const faceOffer = () => (live() ? R.faceOffer(R.weekOf(now()), fame(), S.gigs || []) : null);
+/** She gives the company a look: → { pay, good } and her face is on its wall for the week. */
+export function faceDone(pose) { const o = faceOffer(); if (!o) return null; const k = (pose - o.want + 3) % 3, pay = Math.round(o.pay * FACE.fit[k]); (S.gigs || (S.gigs = [])).push(R.weekOf(now())); S.gigs = S.gigs.slice(-12); wallet.add(pay); const a = buyFor(o.co, "big", "-f" + pose); emit("adspend:face", { co: o.co, pay }); return { pay, good: k < 2, ad: a }; }
+/** The companies' cards for the inside of a train (features/subway): n of this week's, the biggest spenders the likeliest → [{ lines: [name, line], bg, fg, draw(g, w, h) }]. */
+export function cards(n = 6, seed = "") { if (!live()) return []; const T = now(), L = R.boardAt(T).filter(b => b.turns).map(b => [b, Math.sqrt(b.spent) * (0.3 + R.h01(`card:${seed}:${R.weekOf(T)}:${b.id}`))]).sort((a, b) => b[1] - a[1]).slice(0, n), W = weekAds(T); return L.map(([b]) => { const a = W.find(x => x.id === b.id); return { lines: [a.name, a.line], bg: a.c1, fg: a.ink, draw: (g, w, h) => { g.save(); g.fillStyle = a.c1; g.fillRect(0, 0, w, h); face(g, a, "wide", h * 2, h); g.translate(h * 2, 0); face(g, a, "line", w - h * 2, h); g.restore(); } }; }); }
 /** Her orders' margin × this (≥ 1). */
-export function margin() { if (!live()) return 1; const T = now(); return R.liftOf(S.ads.filter(a => !a.co && a.until > T && a.at <= T)); }
+export function margin() { if (!live()) return 1; const T = now(); return R.liftOf([...S.ads.filter(a => !a.co && a.until > T && a.at <= T), ...(V.nightAd && V.nightAd.until > T ? [{ tier: "big", q: 0.8 }] : [])]); }
 /** What her ads add to an order right now, in whole percent. */
 export const percent = () => Math.round((margin() - 1) * 100);
 
@@ -134,7 +145,7 @@ export function settle() {
         if (!a.told && T >= a.at + TASTE.first) {
             a.told = true; ch = true;
             if (a.crook.length) { const h = R.heatAt(S.heat, a.w); if ((V.force != null ? V.force : R.h01("adfound:" + a.id)) < R.oddsOf(a.crook, h)) caught(a); else S.heat = { n: h + a.crook.length, w: a.w }; }
-            if (a.until > T) { a.kind = R.verdict(a.q); text(L.who, L.result[a.kind](Math.round((R.liftOf([a]) - 1) * 100)), "📺", "#D81B60"); emit("adspend:result", { ad: a, kind: a.kind }); }
+            if (a.until > T) { a.kind = R.verdict(a.q); if (a.kind === "hit") S.hits = [...(S.hits || []), R.weekOf(T)].slice(-8); text(L.who, L.result[a.kind](Math.round((R.liftOf([a]) - 1) * 100)), "📺", "#D81B60"); emit("adspend:result", { ad: a, kind: a.kind }); }
         }
         if (a.until <= T) { S.ads.splice(S.ads.indexOf(a), 1); ch = true; V.rev++; if (!a.co && !a.found) text(L.who, L.over, "📺", "#D81B60"); emit("adspend:over", { ad: a }); }
     }
@@ -172,6 +183,6 @@ SPONSOR.by = () => {
 ADSPEND.by = (co, day, income) => (SWITCH.on && ctx.timessq && ctx.timessq.on ? R.booksAds(co, day, income) : null);
 ctx.adspend = {
     get on() { return live(); },
-    board: () => R.boardAt(now()), ads: () => mineUp().map(a => Object.assign({}, a)), quote, buy, margin,
-    debug: { S, V, R, N, NV: N.NV, SWITCH, settle, street, headlines, bookings, business, screenOf, sync, buyFor, live, now, bossTick, put: () => put.slice() },
+    board: () => R.boardAt(now()), ads: () => mineUp().map(a => Object.assign({}, a)), quote, buy, margin, cards, fame,
+    debug: { S, V, faceOffer, faceDone, R, N, NV: N.NV, SWITCH, settle, street, headlines, bookings, business, screenOf, sync, buyFor, live, now, bossTick, put: () => put.slice() },
 };

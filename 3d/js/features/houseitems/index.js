@@ -210,6 +210,7 @@ export function use(opts = {}) {
     let consumed = false;
     const fresh = () => propOf(it.id);          // a copy of the thing for the action (thrown, handed over, eaten)
     if (verb === "BONK") {
+        if (target.person && ctx.ruckus && ctx.ruckus.bonk && ctx.ruckus.bonk(target.person)) { log("use", { id: it.id, verb, target: target.kind, ruckus: true }); emit("stat", { id: "houseItemUses", n: 1 }); return { verb, target: target.kind }; }          // (💥 features/ruckus: he flies)
         say(pick(L[target.kind] || L.thief), target.obj);
         try { target.hit && target.hit(); } catch (e) { console.error("[houseitems] bonk", e); }
         consumed = !!it.uses && --it.uses <= 0;
@@ -557,6 +558,7 @@ on("boot", () => {
 });
 // inside a house, used on a resident (homes' REACT table: one line for everyone)
 const REACT_IN = {
+    pie: { line: "*cream down to the chin* …that was for the BAKE SALE. …it's good.", lulu: "Banana cream. You're welcome." },
     rollingpin: { line: "A ROLLING PIN?! That's for DOUGH! Not for— *BONK* ...for DOUGH. 💫", lulu: "It's very good for dough. And this." },
     rugelach: { line: "Is that MY rugelach?! ...it's good, right? It's good. Take another.", lulu: "Mmf. Amazing." },
     challah: { line: "That's for SHABBOS! ...fine. One piece. The END piece.", lulu: "The end piece is the BEST piece." },
@@ -743,6 +745,8 @@ ctx.houseitems = {
     /** Is `id` IN HER HAND on foot right now? (ci/robbery: the pan in hand blocks the pizza man's ladle) */
     holding: id => { const it = cur(); return !!(it && it.id === id && onFoot()); },
     add, use, swap, addTarget,
+    /** 💥 features/ruckus: one use of `id` is gone (a pie off the stack, a squirt of seltzer). */
+    useUp(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; const it = S.bag[i]; if (it.uses > 1) { it.uses--; saveSoon(); } else { gone(i); syncProp(true); } R.chipKey = ""; return true; },
     /** Another feature takes one thing out of her bag (features/lanes: the 1994 trophy back in Sheldon's case) → true if she had it. */
     take(id) { const i = S.bag.findIndex(x => x.id === id); if (i < 0) return false; gone(i); syncProp(true); return true; },
     debug: { ready: () => !!models.homesItems, VERB_ACT, probes: PROBES, actFor: (v, id) => actFor(v, ITEMS[id] || {}), hasAct, chip: () => (chipEl && chipEl.style.display !== "none" ? chipEl.textContent : ""), S, R, ITEMS, CAP, CONTEXTS, GADGET, act: actInfo, play, streetEnv, clearFx: clearActs, anchor: (x, z) => anchor(x, z, 2.0), copHit: onMissileHit, clear() { S.bag = []; S.hand = 0; S.away = false; S.mem = {}; R.arm = ""; R.armT = 0; R.keepT = 0; R.eat = 0; unwear(); syncProp(true); saveSoon(); return true; }, prop: () => !!(R.prop && R.prop.parent), worn: () => (R.worn ? R.worn.id : null) },

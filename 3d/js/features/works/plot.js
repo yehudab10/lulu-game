@@ -50,7 +50,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     }
     function standRide(r) {
         if (S.B) { S.group.remove(S.B.group); free(S.B.group); S.B = null; } if (!r) return;
-        S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier() }); S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
+        S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier(), site: S.mode === "site" }); S.wayOff = false; S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
         if (S.unseat) S.unseat(); const u = K.seats(SEAT0, SEATN * 2, id => friendSeat(id % SEATN, id >= SEATN)); S.unseat = u;
         K.clock(CLK, R.period(r), () => !!S.riding, S.group, 45);
         if (!S.lunch) { const k = new Bag(); k.cyl(0.03, 0.03, 9, "#C9A27A", 0, -4.6, 0, {}, 6); k.cyl(0.36, 0.26, 0.26, "#C99B68", 0, 0, 0, {}, 12); k.torus(0.3, 0.03, "#8D5A33", 0, 0.14, 0, {}, Math.PI, 12); k.box(0.34, 0.16, 0.2, "#E0AE6C", -0.06, 0.17, 0, { ry: 0.4 }); k.box(0.36, 0.05, 0.22, "#C2475A", -0.06, 0.18, 0, { ry: 0.4 }); k.ball(0.07, "#5E8C31", 0.18, 0.18, 0.08, { sx: 1.8 }, 7); k.cyl(0.05, 0.05, 0.3, "#4DD0E1", 0.14, 0.25, -0.1, {}, 8); S.lunch = K.matte(k.build("works_lunch")); S.lunch.visible = false; S.group.add(S.lunch); }
@@ -70,7 +70,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
             else {
                 const run = S.mode === "open" && !kit.shut() && !(row.full && !row.id),          // (a full box stops her own town's ride; everybody's goes on)
                     far = kit.dist > (K.lowTier() ? 90 : 170); takenBy.key = S.riding ? "r" + S.riding.seat : K.others().length ? "o" + Math.floor(t * 4) : "";
-                const thin = !S.riding && !S.ui && kit.dist > (K.lowTier() ? 40 : 110), tk = (thin ? 2 : 0) + (nt ? 1 : 0); if (tk !== S.thin) { S.thin = tk; S.B.thin(thin, nt); }
+                const thin = !S.riding && !S.ui && kit.dist > (K.lowTier() ? 40 : 110), tk = (thin ? 2 : 0) + (nt ? 1 : 0); if (tk !== S.thin) { S.thin = tk; S.B.thin(thin, nt); } const way = thin && kit.dist > (K.lowTier() ? 95 : 230); if (way !== S.wayOff) { S.wayOff = way; S.B.way(way); }
                 if (!far || (S.skip = (S.skip | 0) + 1) % 3 === 0 || S.riding) { const A = S.B.update(run || S.riding || S.ui ? now() : 0, { night: nt, taken: takenBy, empty: S.mode !== "open" || (!run && !S.riding), few: kit.dist > 60 ? 0.5 : 0.66 }); S.A = A; lunch(A, dt); if (near && !S.riding && S.mode === "open") bystand(A); }
             }
         }
