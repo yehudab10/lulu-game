@@ -18,6 +18,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { save3d } from "../../core/save.js";
 
 const ATLAS = 2048, PAD = 6;
@@ -181,17 +182,25 @@ export function dresser(rt) {
             meshes.push(mesh);
         }
         if (canvas && (quads.paint.length || quads.lit.length)) {
-            const tex = rt.own(new THREE.CanvasTexture(canvas));
+            // (only the part that's painted, packed by a worker: 21 MB on the graphics card → 5 or less, the same pixels — ci/smooth)
+            const H = Math.min(ATLAS, Math.ceil((sy + rowH + PAD) / 64) * 64);
+            if (H < ATLAS) {
+                const c = document.createElement("canvas"); c.width = ATLAS; c.height = H; c.getContext("2d").drawImage(canvas, 0, 0); canvas.width = canvas.height = 1; canvas = c;
+                for (const q of quads.paint.concat(quads.lit)) { const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (1 - uv.getY(i)) * ATLAS / H); }
+            }
+            const tex = new THREE.CanvasTexture(canvas), painted = [];
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = 4;
             if (quads.paint.length) {
                 const mesh = add(new THREE.Mesh(rt.own(merged(quads.paint)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
-                mesh.name = "Dress_paint"; meshes.push(mesh);
+                mesh.name = "Dress_paint"; meshes.push(mesh); painted.push(mesh);
             }
             if (quads.lit.length) {
                 const mesh = add(new THREE.Mesh(rt.own(merged(quads.lit)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
-                mesh.name = "Dress_lit"; meshes.push(mesh);
+                mesh.name = "Dress_lit"; meshes.push(mesh); painted.push(mesh);
             }
+            const sheet = rt.own(packSheet(painted.map(m => m.material), ctx.renderer));
+            for (const m of painted) Object.assign(m.userData, { sheet, sheetH: H });          // (decor/house-set.js › fridgeArt hangs one more piece of it)
         }
         if (floorSpec) {
             const F = floorSpec, c = document.createElement("canvas"); c.width = c.height = F.px;

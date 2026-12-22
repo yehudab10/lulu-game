@@ -626,12 +626,13 @@ export function fridgeArt(rt, THREE, pivot, rect, doorW = 0.78, doorH = 1.62) {
     const paint = rt.set && rt.set.scene && rt.set.scene.getObjectByName("Dress_paint");
     const map = paint && paint.material && paint.material.map;
     if (!map) return null;
-    const A = 2048;
+    const A = 2048, AH = paint.userData.sheetH || A;
     const w = 0.68, h = w * rect.h / rect.w;
     const g = new THREE.PlaneGeometry(w, Math.min(h, doorH - 0.05));
     const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (rect.x + u * rect.w) / A, 1 - (rect.y + (1 - v) * rect.h) / A); }
+    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (rect.x + u * rect.w) / A, 1 - (rect.y + (1 - v) * rect.h) / AH); }
     const m = new THREE.MeshStandardMaterial({ map, roughness: 0.75, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    if (paint.userData.sheet) paint.userData.sheet.use(m);          // (it changes over with the room's sheet: core/packtex.js)
     const mesh = new THREE.Mesh(rt.own(g), rt.own(m));
     mesh.position.set(doorW / 2 + 0.01, 0.8, 0.03);
     mesh.raycast = () => { };

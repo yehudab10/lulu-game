@@ -73,6 +73,10 @@ module.exports = {
     await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(11)), ctx.atmos.debug.freeze(true), true)`);
     await t.frames(10);
     t.check("✋ → inside Ima's house", await enter());
+    // (ci/smooth) the painted sheet: only as tall as what's on it, packed on the graphics card, and the fridge door's collage changes over with it
+    await t.until(`window.__interiors.room.set.scene.getObjectByName("Dress_paint").userData.sheet.state !== "packing"`, "the painted sheet is packed", 60000);
+    const SH = await g(`(() => { const s = window.__interiors.room.set.scene, p = s.getObjectByName("Dress_paint"), map = p.material.map; let users = 0, dead = 0; s.traverse(o => { const m = o.material && o.material.map; if (m === map) users++; else if (m && m.image && m.image.getContext && m.image.width === 1) dead++; }); return { state: p.userData.sheet.state, comp: !!map.isCompressedTexture, w: map.image.width, h: map.image.height, users, dead }; })()`);
+    t.check("the room's painted sheet is packed; the lettering, the lit pictures and the fridge door all show it", SH.state === "packed" && SH.comp && SH.users >= 3 && SH.dead === 0, JSON.stringify(SH));
     await t.frames(40);
     await g(`(window.__interiors.room.bubbles && window.__interiors.room.bubbles.length = 0, true)`).catch(() => {});
 

@@ -5,10 +5,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { drawLines } from "../town/kit.js";
+import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 
 const W = 1024, H = 1024, CW = 512, CH = 128;          // 2 columns × 8 rows of 512 × 128 cells
 let ATLAS = null;
-/** The atlas: key → { bg, fg, lines, border } — drawn on first use. → { tex, mat, cell(key) → [u0, v0, u1, v1] } */
+/** The atlas: key → { bg, fg, lines, border } — drawn on first use. → { mat, cell(key) → [u0, v0, u1, v1] } */
 export function atlas(BOARDS) {
     if (ATLAS) return ATLAS;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -25,7 +27,8 @@ export function atlas(BOARDS) {
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: new THREE.Color("#FFFFFF"), emissiveMap: tex, emissiveIntensity: 0.18 });
-    ATLAS = { tex, mat, cell: k => cells[k] || cells[Object.keys(cells)[0]] };
+    packSheet(mat, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
+    ATLAS = { mat, cell: k => cells[k] || cells[Object.keys(cells)[0]] };
     return ATLAS;
 }
 /** Boards for one piece: add(key, w, h, x, y, z, ry) (local; the face looks along +z when ry = 0) → build(group). */

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { drawLines } from "../town/kit.js";
 import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 export { Parts, person } from "../jerusalem/geo.js";
 
 export const nightK = () => Math.max(0, Math.min(1, (ctx.atmos && ctx.atmos.night) || 0));
@@ -36,6 +37,7 @@ export class Boards {
         });
         const tex = this.tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
         this.mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: new THREE.Color("#FFFFFF"), emissiveMap: tex, emissiveIntensity: 0.15 });
+        packSheet(this.mat, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     }
     add(key, w, h, x, y, z, ry = 0) {
         const g = new THREE.PlaneGeometry(w, h), [u0, v0, u1, v1] = this.cells[key], uv = g.attributes.uv;

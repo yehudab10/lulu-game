@@ -644,7 +644,7 @@ export function* buildTownSteps(def) {
     // (packed to a quarter of its memory by a worker, usually before the town is first drawn — core/packtex.js; the sheet is
     //  finished here, nobody draws on it again)
     const sheet = T.sheet = packSheet(signMesh.material, ctx.renderer);
-    own.push(signMesh.geometry, signMesh.material, { dispose() { sheet.dispose(); signMesh.material.map.dispose(); } });
+    own.push(signMesh.geometry, signMesh.material, sheet);
     T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
     T.clusters = merged;

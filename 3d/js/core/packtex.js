@@ -7,7 +7,7 @@
 // Both keep two full 8-bit colours a block and the steps between them, so a letter's edge between any two colours stays an
 // edge (the older ETC2 / DXT formats smear or round exactly that: a device with only those keeps the plain sheet).
 //
-//   packSheet(mat, renderer) → { state, ready (promise → packed?), dispose() }
+//   packSheet(mat | [mats], renderer) → { state, ready (promise → packed?), use(mat) (one more material shows this sheet), dispose() }
 // The material shows its canvas as before until the packed one is ready; then map (+ emissiveMap, when it's the same picture)
 // change over and the canvas is let go. Use it only for a sheet NOBODY DRAWS ON AGAIN. No format / no worker / anything goes
 // wrong → the plain canvas stays, as before. The canvas is handed over in strips, so no frame carries the whole picture.
@@ -156,10 +156,11 @@ export function packFormat(renderer) {
 }
 
 export function packSheet(mat, renderer, opts = {}) {          // (opts.kind: that format — tests)
-    const old = mat.map, canvas = old && old.image, kind = opts.kind || packFormat(renderer), H = { state: "plain", ready: null, dispose: null };
+    const mats = [].concat(mat), old = mats[0].map, canvas = old && old.image, kind = opts.kind || packFormat(renderer), H = { state: "plain", ready: null, map: old, use: m => { mats.push(m); show(m); return m; }, dispose: null };
+    const show = m => { if (m.emissiveMap && m.emissiveMap === m.map) m.emissiveMap = H.map; m.map = H.map; };
     let w = null, url = null, dead = false;
     const stop = () => { if (w) w.terminate(); if (url) URL.revokeObjectURL(url); w = url = null; };
-    H.dispose = () => { dead = true; stop(); if (H.finish) H.finish(false); };
+    H.dispose = () => { dead = true; stop(); H.map.dispose(); if (H.finish) H.finish(false); };          // (whichever picture it is by then goes with it)
     if (!kind || !canvas || !canvas.getContext || (canvas.width & 3) || (canvas.height & 3) || canvas.width < 4 || canvas.height < 4) { H.ready = Promise.resolve(false); return H; }
     H.state = "packing";
     H.ready = new Promise(res => {
@@ -179,7 +180,7 @@ export function packSheet(mat, renderer, opts = {}) {          // (opts.kind: th
                 stop();
                 const t = new THREE.CompressedTexture(D.mips, canvas.width, canvas.height, kind === "astc" ? THREE.RGBA_ASTC_4x4_Format : THREE.RGBA_BPTC_Format);
                 t.colorSpace = old.colorSpace; t.anisotropy = old.anisotropy; t.wrapS = old.wrapS; t.wrapT = old.wrapT; t.magFilter = old.magFilter; t.minFilter = old.minFilter; t.name = old.name || "sheet"; t.needsUpdate = true;
-                if (mat.emissiveMap === old) mat.emissiveMap = t; mat.map = t;
+                H.map = t; for (const m of mats) show(m);
                 old.dispose(); canvas.width = canvas.height = 1;          // (its 16 MB of memory go now, not when the browser gets to it)
                 H.state = "packed"; PACK.done++; PACK.kind = kind; PACK.ms = D.ms; PACK.rms = D.rms; res(true);
             };

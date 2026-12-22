@@ -3,6 +3,8 @@
 // glow, the barn's light shafts and the windmill's fan). Model-local metres: +x along the road, +z TOWARD the road.
 // `buildFarm()` → { group, solid: [[x, z, r, kind]…], lamps: [[x, y, z]…], plates: { id: uv rect } }.
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { Geo } from "./geo.js";
 import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN, NEIGH } from "./data.js";
 import { PLATES } from "./herd-data.js";
@@ -629,7 +631,7 @@ export function buildFarm() {
     mesh("FarmStatic", G, flat({ name: "FarmStatic" }), true);
     mesh("FarmInside", I, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), { name: "FarmInside" })).receiveShadow = false;
     mesh("FarmRoof", R, flat({ name: "FarmRoof", side: THREE.DoubleSide, roughness: 0.8 }), true);
-    mesh("FarmSigns", T, Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.85 }), { name: "FarmSigns" }));
+    packSheet(mesh("FarmSigns", T, Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.85 }), { name: "FarmSigns" })).material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     mesh("FarmWater", pondWater(), flat({ name: "FarmWater", roughness: 0.3, metalness: 0, transparent: true, opacity: 0.9 }));
     mesh("FarmGlow", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, emissive: "#ffcf7a", emissiveIntensity: 0.15, roughness: 0.6 }), { name: "FarmGlow" }));
     const sh = mesh("FarmShafts", SH, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }), { name: "FarmShafts" }));
