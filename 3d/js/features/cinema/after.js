@@ -18,7 +18,10 @@ export const TALK = {
 };
 const HER = { 1: ["Don't turn round. It's the one with the plate. TURN ROUND.", "I know you! You walked! In the picture! You walk just like that!"], 2: ["Say it. The LINE. Please. My sister won't believe me.", "It's HER! She said the thing! She said it better in there."], 3: ["You're on the POSTER! You're taller on the poster.", "Can you sign my popcorn? …I'll eat it after. It's a compliment."] };
 const O = { P: null, n: null, line: -1, told: {}, err: null, wait: false };
-const END = { walk: 2.6, talk: 4.0, stay: 34 };
+const END = { walk: 2.6, talk: 9, stay: 36 };
+/** One bubble, if the street has room for one now (hud.js › the calm budget: one voice at a time, 8 s apart). → did it show? So the two of them share a bubble: what one says and what the other says to that. */
+const speak = (p, text, sec) => { const b = ctx.foot.say(p.obj, text, sec), ok = !!(b && b.el && !b.el.classList.contains("calm-off")); if (!ok && ctx.foot.clearSay) ctx.foot.clearSay(p.obj); return ok; };
+let wait = 0;
 
 /** The showing that just let out: { n, film, t (seconds since) }, or null. */
 export function letOut(o = showing()) { if (o.phase === "out") return { n: o.n, film: o.film, t: o.after || 0 }; return null; }
@@ -28,11 +31,11 @@ export function outside(dt, door, open) {
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, e = open && door && F && ctx.state === "footRun" && F.lulu ? letOut() : null; if (!e || e.t > END.stay || Math.hypot(F.lulu.obj.position.x - door.x, F.lulu.obj.position.z - door.z) > 36) { if (O.P) clear(); return; }
     if (!O.P) { if (!models.npcMan || !models.npcWoman) { if (!O.wait) { O.wait = true; ensureModels(["npcMan", "npcWoman"]).catch(() => { }).then(() => { O.wait = false; }); } return; } const C = ["#6A1B9A", "#00695C", "#EF6C00", "#283593", "#AD1457"]; O.n = e.n; O.P = [0, 1].map(i => { const p = spawnPerson(dice(e.n, "g" + i) < 0.5 ? "npcMan" : "npcWoman", { colors: { Top: C[Math.floor(dice(e.n, "c" + i) * 5)] } }); ctx.scene.add(p.obj); return { p, i }; }); }
     const tx = door.nz, tz = -door.nx, y = F.lulu.obj.position.y, L_ = TALK[e.film] || TALK.meir, T = L_[Math.floor(dice(e.n, "talk") * L_.length)], out = Math.min(1, e.t / END.walk), off = Math.max(0, e.t - END.stay + 7), k = Math.floor((e.t - END.walk - 0.4) / END.talk), me = F.lulu.obj.position, r = rung(e.film);
-    for (const q of O.P) { const s = q.i ? 1 : -1, a = 3.4 + s * 0.62, f = 1.9, w = off * 1.5, ob = q.p.obj, x0 = door.x + door.nx * 0.6, z0 = door.z + door.nz * 0.6, x1 = door.x + tx * a + door.nx * f, z1 = door.z + tz * a + door.nz * f; ob.position.set(x0 + (x1 - x0) * out + tx * w, y0(y), z0 + (z1 - z0) * out + tz * w); const near = Math.hypot(me.x - ob.position.x, me.z - ob.position.z) < 5 && O.known > 0; ob.rotation.y = off > 0 ? Math.atan2(tx, tz) : out < 1 ? Math.atan2(x1 - x0, z1 - z0) : near ? Math.atan2(me.x - ob.position.x, me.z - ob.position.z) : Math.atan2(-s * tx, -s * tz); q.p.update(dt, { walk: out < 1 || off > 0 ? 1.5 : 0, talk: k >= 0 && k % 2 === q.i && k < T.length }); }
-    if (O.known > 0) O.known -= dt;
+    for (const q of O.P) { const s = q.i ? 1 : -1, a = 3.4 + s * 0.62, f = 1.9, w = off * 1.5, ob = q.p.obj, x0 = door.x + door.nx * 0.6, z0 = door.z + door.nz * 0.6, x1 = door.x + tx * a + door.nx * f, z1 = door.z + tz * a + door.nz * f; ob.position.set(x0 + (x1 - x0) * out + tx * w, y0(y), z0 + (z1 - z0) * out + tz * w); const near = Math.hypot(me.x - ob.position.x, me.z - ob.position.z) < 5 && O.known > 0; ob.rotation.y = off > 0 ? Math.atan2(tx, tz) : out < 1 ? Math.atan2(x1 - x0, z1 - z0) : near ? Math.atan2(me.x - ob.position.x, me.z - ob.position.z) : Math.atan2(-s * tx, -s * tz); q.p.update(dt, { walk: out < 1 || off > 0 ? 1.5 : 0, talk: k >= 0 && O.line === k && Math.floor((e.t - END.walk - 0.4 - k * END.talk) / 2.4) === q.i }); }
+    if (O.known > 0) O.known -= dt; if ((wait -= dt) > 0) return;
     // (a face from the screen: that comes first, once a showing)
-    if (r && S.part[e.film].p && out >= 1 && off <= 0 && !O.told[e.n] && Math.hypot(me.x - O.P[0].p.obj.position.x, me.z - O.P[0].p.obj.position.z) < 5.5) { O.told = { [e.n]: 1 }; O.known = 4.2; O.line = k; const q = O.P[Math.floor(dice(e.n, "her") * 2)]; ctx.foot.say(q.p.obj, HER[r][Math.floor(dice(e.n, "h2") * HER[r].length)], 4); q.p.act("point", 1.4); O.last = "her"; return; }
-    if (k !== O.line && k >= 0 && k < T.length && !(O.known > 0)) { O.line = k; ctx.foot.say(O.P[k % 2].p.obj, T[k], END.talk - 0.3); O.last = T[k]; O.P[k % 2].p.act(["shrug", "point", "nod", "open"][Math.floor(dice(e.n, "a" + k) * 4)], 1.2); }
+    if (r && S.part[e.film].p && out >= 1 && off <= 0 && !O.told[e.n] && Math.hypot(me.x - O.P[0].p.obj.position.x, me.z - O.P[0].p.obj.position.z) < 5.5) { const q = O.P[Math.floor(dice(e.n, "her") * 2)]; if (!speak(q.p, HER[r][Math.floor(dice(e.n, "h2") * HER[r].length)], 4)) { wait = 1; return; } O.told = { [e.n]: 1 }; O.known = 4.2; O.line = k; q.p.act("point", 1.4); O.last = "her"; return; }
+    if (k !== O.line && k >= 0 && k * 2 < T.length && !(O.known > 0)) { const s = T.slice(k * 2, k * 2 + 2).map(q => "– " + q).join("\n"); if (!speak(O.P[k % 2].p, s, 5.6)) { wait = 1; return; } O.line = k; O.last = s; O.P[k % 2].p.act(["shrug", "point", "nod"][Math.floor(dice(e.n, "a" + k) * 3)], 1.2); }
 }
 const y0 = y => (Math.abs(y) < 0.6 ? y : 0);
 export const debug = { O, clear };
