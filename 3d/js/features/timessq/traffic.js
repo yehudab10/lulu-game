@@ -212,7 +212,8 @@ addPiece("traffic", root => {
     }
     function draw(t, n) {
         let k = 0, r = 0, p = 0, b = 0, s = 0; const cam = ctx.camera.position, cx = cam.x - O.x, cz = cam.z - O.z;
-        const see = (x, z) => Math.hypot(x - cx, z - cz) < 240;
+        ctx.camera.getWorldDirection(_v); const dx = _v.x, dz = _v.z, far = ctx.gfx && ctx.gfx.tier === "high" ? 240 : 150;
+        const see = (x, z) => { const a = x - cx, b = z - cz, d = Math.hypot(a, b); return d < far && (d < 14 || a * dx + b * dz > d * 0.12); };      // (what's behind her isn't drawn)
         for (const S of cars) {
             if (S.gone || !see(S.x, S.z)) continue;
             if (S.w.kind === "tsq_bus") { put(bus, b, S.x, 0, S.z, S.h); put(board, b++, S.x, 0, S.z, S.h); riders(S, t); continue; }

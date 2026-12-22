@@ -40,7 +40,7 @@ module.exports = {
     // the traffic (ci/timessq2): a camera that follows the bus, a pedicab, a van, the crossing while people cross · TS_CAM="name:x,y,z,lx,ly,lz,fov;…" = any place
     const flow = await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "3d/js/features/timessq/flow.js")).href);
     for (const [when, w, rain] of LOOKS) {
-      const mine = ["bus", "pedicab", "van", "cross", "jam"].map(n => `${n}-${when}`), own = (process.env.TS_CAM || "").split(";").filter(Boolean).map(c => c.split(":")).filter(c => want(c[0]) && (when === "day" || c[0].endsWith(when)));
+      const mine = ["bus", "pedicab", "van", "cross", "jam", "agent", "box"].map(n => `${n}-${when}`), own = (process.env.TS_CAM || "").split(";").filter(Boolean).map(c => c.split(":")).filter(c => want(c[0]) && (when === "day" || c[0].endsWith(when)));
       if (!mine.some(want) && !own.length) continue;
       await time(w, rain); await t.frames(30);
       for (const [name, c] of own) { const n = c.split(",").map(Number); await cam(name, n.slice(0, 3), n.slice(3, 6), 14, n[6] || 60); }
@@ -50,6 +50,7 @@ module.exports = {
         await cam(`${name}-${when}`, [-90, 3, 300], [-80, 3, 330], 8, 62); await g(`(window.__follow = null, true)`);
       }
       const during = async id => { if (want(`${id}-${when}`)) await t.until(`(() => { const T = __lulu3d.ctx.timessq.debug.traffic; return T.t && ((T.t - ${flow.CROSSINGS.find(c => c.id === "bw-tip").win[0]} - 5) % 60 + 60) % 60 < 3; })()`, "people cross", 70000); };
+      await cam(`agent-${when}`, [-84.4, 1.9, 310.5], [-86.5, 1.5, 305.2], 14, 58); await cam(`box-${when}`, [-79, 11, 292], [-80, 0, 334], 14, 66);
       await during("cross");
       await cam(`cross-${when}`, [-79, 4.2, 288], [-79, 2, 312], 14, 72); await cam(`jam-${when}`, [-76.5, 2.6, 304], [-81.5, 1.2, 262], 14, 62);
     }

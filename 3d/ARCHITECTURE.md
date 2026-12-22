@@ -6831,6 +6831,12 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   `slow` frames); nobody behind the camera or between it and her. `CROWD.mood` is the ball's.
 - **The ball**: `drop.js` (pure): `dropOf(year)`, `next(ms)`, `stateAt(ms)` → `up · eve · fall · party · down · lit · rest`. `ctx.timessq.debug.ball.at(ms, hold?)` pretends a time. The dark round midnight = `G.atmosClock`, only
   while nobody else drives it, handed back when she walks out.
+- **The traffic** (`flow.js`, pure, checked in Node): everything repeats every `CYCLE` (60 s) of the world's clock. One platoon (`KIND`: 7 slots, slot 3 the slow one) is worked out once, from standing at
+  Broadway's red light until it stands there again `LAPS` (3) cycles later; the platoons are the same journey a cycle apart, so `uAt(platoon, slot, t)` = metres along the way is a look-up and friends see one jam (0 messages).
+  `CROSSINGS[].win` = when the stream leaves a gap there, worked out from the same table: that's when people walk (`crowd.js › crosserAt`). `VANS` / `vansAt(n)`; `swingAt` = how far the stream goes round one. Change a number, run `timessqtraffic`.
+  `traffic.js` turns it into `ctx.traffic` cars (immune, `obj` hidden, drawn as 3 instanced meshes). `S.lag` = metres behind the timetable on THIS screen: it holds behind her, friends, other traffic; off its time it obeys the light and the
+  crossings by itself, then catches up. Stood behind somebody for `TUNE.pass` s: round them, on whichever side is free. The town's own drivers stay out (`towns/manhattan.js › keepOut`, `signals` = crossings with a light: no stop signs, no town zebras).
+  `CROWD.extra` = figures another piece wants drawn this frame (`{ id, x, y, z, h, a: pose }`, by the crowd's own levels of detail); `CROWD.cars()` = whose wheels people jump away from.
 - `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
 - **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
 
