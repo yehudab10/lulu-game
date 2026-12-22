@@ -5,6 +5,7 @@
 // positioning through the TownRoad), a 4-way stop at every corner (four in ten drivers
 // do the Lakewood roll-through), a curve through the intersection (free mode, a short
 // bezier — or once round the gold minivan at the circle), then onto the next street.
+import { HZ } from "../animals/hazards.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { registerKind } from "../../traffic.js";
@@ -226,6 +227,7 @@ export function otherWalkers() {
         if (ctx.party && ctx.party.friendMovers) for (const p of ctx.party.friendMovers([])) if (p.foot) OW.list.push(p);
         if (ctx.mp && ctx.mp.drawnPeers) for (const p of ctx.mp.drawnPeers([])) if (p.foot) OW.list.push(p);
     } catch (e) { /* (no multiplayer) */ }
+    for (const h of HZ.list) OW.list.push(h);      // (…and whoever got out of the farm: a car always stops for an animal)
     return OW.list;
 }
 

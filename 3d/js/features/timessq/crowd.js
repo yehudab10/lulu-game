@@ -71,7 +71,7 @@ export function walkerAt(w, t) {
 }
 
 // (the costumes' beats — hustlers.js › SPOTS — are kept free of people who stand)
-const BEATS = [[-98.6, 227.5], [-93.6, 252], [-111.5, 236], [-109.3, 250.5], [-98.4, 270.6], [-92.6, 277.4], [-93.4, 230], [-93.2, 246.5], [-96.2, 239.5], [-110.4, 243.5], [-95.4, 274], [-93.3, 238]].map(([x, z]) => [x, z, 1.5]);
+const BEATS = [[-98.6, 227.5], [-93.6, 252], [-111.5, 236], [-109.3, 250.5], [-98.4, 270.6], [-92.6, 277.4], [-89.6, 244.5], [-89.4, 257], [-96.2, 239.5], [-110.4, 243.5], [-95.4, 274], [-89.5, 250.7]].map(([x, z]) => [x, z, 1.5]);
 const SHARE = [2, 3, 0, 2, 1, 3, 4, 2, 5, 3, 6];      // (which crossing the i-th one uses: most at the tip of the plaza)
 /** Someone who crosses at c (flow.js › CROSSINGS) at time t: over on even turns, back on odd ones, waiting at the kerb between → { x, z, h, walk }. Pure. */
 export function crosserAt(w, t) {

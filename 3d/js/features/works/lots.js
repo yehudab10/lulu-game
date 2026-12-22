@@ -10,7 +10,12 @@ export const LOTS = {
     "coney:extra2": { town: "coney", plot: "extra2", name: "Mr. Fink's other lot", say: "on Mr. Fink's other lot", kinds: ["ride"] },
     "coney:extra3": { town: "coney", plot: "extra3", name: "The lot Mr. Fink found under a tarp", say: "on the lot Mr. Fink found under a tarp", kinds: ["ride"] },
 };
-for (const id in LOTS) addWhere(id, { town: LOTS[id].town, kind: "lot", card: LOTS[id].name, say: LOTS[id].say, tags: ["seaside", "old"] });
+const ROW = (town, spot, name, say) => ({ town, spot, name, say, kinds: ["work", "shop"] });
+Object.assign(LOTS, {          // (the towns': town/towns/<id>.js › clearings, by `spot`. They all stand open)
+    "midwood:lot1": ROW("midwood", "worksLot1", "The empty lot on Avenue L", "on the empty lot on Avenue L"), "midwood:lot2": ROW("midwood", "worksLot2", "The empty lot on E 8th St", "on the empty lot on E 8th St"),
+    "lakewood:lot1": ROW("lakewood", "worksLot1", "The empty lot on Carpool Ln", "on the empty lot on Carpool Ln"), "lakewood:lot2": ROW("lakewood", "worksLot2", "The empty lot on Minivan Way", "on the empty lot on Minivan Way"),
+});
+for (const id in LOTS) addWhere(id, { town: LOTS[id].town, kind: "lot", card: LOTS[id].name, say: LOTS[id].say, tags: LOTS[id].spot ? ["homes"] : ["seaside", "old"] });
 export const isLot = id => typeof id === "string" && Object.prototype.hasOwnProperty.call(LOTS, id);
 /** The lots of a town that stand open: every taken one, and the first free one. taken(id) → bool */
-export function openLots(town, taken) { const out = []; let free = false; for (const id in LOTS) { if (LOTS[id].town !== town) continue; if (taken(id)) out.push(id); else if (!free) { free = true; out.push(id); } } return out; }
+export function openLots(town, taken) { const out = []; let free = false; if (Object.values(LOTS).some(l => l.town === town && l.spot)) return Object.keys(LOTS).filter(id => LOTS[id].town === town); for (const id in LOTS) { if (LOTS[id].town !== town) continue; if (taken(id)) out.push(id); else if (!free) { free = true; out.push(id); } } return out; }

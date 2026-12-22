@@ -93,7 +93,7 @@ const material = () => mat || (mat = new THREE.MeshLambertMaterial({ vertexColor
 export function makeSuit(id) {
     let G = GEOS.get(id); if (!G) { const S = BUILD[id](); GEOS.set(id, G = { g: S.geometry(), piv: S.piv }); }
     const bones = G.piv.map((p, i) => { const b = new THREE.Bone(); b.position.set(...(i ? p : [0, 0, 0])); return b; }); for (let i = 1; i < 6; i++) bones[0].add(bones[i]);
-    const m = new THREE.SkinnedMesh(G.g, material()); m.name = "TimesSqSuit_" + id; m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.frustumCulled = false; m.castShadow = true;
+    const m = new THREE.SkinnedMesh(G.g, material()); m.name = "TimesSqSuit_" + id; m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.25, 0), 1.7); m.castShadow = true;      // (its own sphere: three.js would measure every bone)
     const obj = new THREE.Group(); obj.add(m); const [body, head, al, ar, ll, lr] = bones;
     return {
         id, obj, mesh: m, high: HIGH[id], tris: G.g.attributes.position.count / 3,

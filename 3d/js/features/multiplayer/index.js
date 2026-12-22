@@ -168,6 +168,7 @@ function myPose() {
     me.ec = !(ctx.party && ctx.party.active) ? encounterCars(foot) : null;       // (on foot too: measured from where she walks)
     // 🐾 her pet (features/pets/net.js › mine: null when she has none with her) — everyone near her draws it
     { let pe = null; try { pe = ctx.pets && ctx.pets.wireNow ? ctx.pets.wireNow() : null; } catch (e) { pe = null; } me.pe = pe; }
+    { let az = null; try { az = ctx.animals && ctx.animals.wire ? ctx.animals.wire() : null; } catch (e) { az = null; } me.az = az; }      // (🐑 the loose animals she is moving: features/animals)
     // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
     { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
     // 🎡 at the casino: when she walked in + the roulette spin she has a bet on (features/casino/roulette.js — who draws the shared wheel's number)

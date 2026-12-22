@@ -25,7 +25,7 @@ const today = () => { const d = new Date().toDateString(); if (S.day !== d) { S.
 /** What a picture costs her now: a coin more for each one she already had today, more if she fetched the officer. */
 export const price = () => { const s = today(); return FEE.base + FEE.more * s.n + (s.grudge ? FEE.grudge : 0); };
 // each works two places on the plaza, STAY s at one, then ambles to the other (P = there and back)
-export const SPOTS = { shmutz: [[-98.6, 227.5], [-93.6, 252]], liverty: [[-111.5, 236], [-109.3, 250.5]], cough: [[-98.4, 270.6], [-92.6, 277.4]], bagel: [[-93.4, 230], [-93.2, 246.5]] };
+export const SPOTS = { shmutz: [[-98.6, 227.5], [-93.6, 252]], liverty: [[-111.5, 236], [-109.3, 250.5]], cough: [[-98.4, 270.6], [-92.6, 277.4]], bagel: [[-89.6, 244.5], [-89.4, 257]] };
 const STAY = 42;
 /** Where hustler `id` is at time t if nobody has got hold of him → { x, z, h, walk, at }. Pure. */
 export function beat(id, t, o = {}) {
@@ -126,7 +126,7 @@ addPiece("hustlers", root => {
                 if (H.mode !== "beat" && H.mode !== "flee" && H.mode !== "pose") for (const [cx, cz, r] of T.P.cols) { const x = H.x - cx, z = H.z - cz, q = Math.hypot(x, z); if (q < r + 0.4 && q > 0.01) { H.x = cx + x / q * (r + 0.4); H.z = cz + z / q * (r + 0.4); } }
                 if (f && d < 0.95 && d > 0.01 && H.mode !== "pose") { H.x = hx + (H.x - hx) / d * 0.95; H.z = hz + (H.z - hz) / d * 0.95; }
                 const o = H.suit.obj; o.visible = !quiet || H.mode === "flee"; if (H.mode === "flee" && !H.walk && hideT > 6) o.visible = true; if (!o.visible) continue;
-                const cd = Math.hypot(H.x + O.x - cam.x, H.z + O.z - cam.z); if (cd > 130 || cd < 1.4 || (cd < 3.2 && H.mode === "beat" && d > 2)) { o.visible = false; continue; }      // (nor right in the lens)
+                const cd = Math.hypot(H.x + O.x - cam.x, H.z + O.z - cam.z); if (cd > (ctx.gfx && ctx.gfx.tier === "low" ? 60 : 120) || cd < 1.4 || (cd < 3.2 && H.mode === "beat" && d > 2)) { o.visible = false; continue; }      // (nor right in the lens)
                 o.position.set(H.x, 0.06, H.z); const dh = Math.atan2(Math.sin(H.want - o.rotation.y), Math.cos(H.want - o.rotation.y)); o.rotation.y += dh * Math.min(1, dt * 7); H.h = o.rotation.y;
                 if (cd < 60 || (ctx.frames + H.k) % 3 === 0) H.suit.pose(gesture(H, t, H));
                 // …a word to nobody in particular

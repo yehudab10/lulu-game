@@ -241,7 +241,7 @@ export function* buildTownSteps(def) {
     }
     // the boulevard's malls + service roads, frontage strips, the skyline (landmarks.js) — they add to these lists
     const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, pt, strip, asphalt, walks, marks,
-        addColored, poleAt, pickOf, layoutFace, placeFace, DIMS, BRICK, STUCCO, clearAt };
+        addColored, poleAt, pickOf, layoutFace, placeFace, DIMS, PARKED, BRICK, STUCCO, clearAt };
     buildBoulevards(B);
     yield "ground@207";
     let circleGeo = null;
@@ -321,6 +321,7 @@ export function* buildTownSteps(def) {
                 const use = def.uses && def.uses[kind];
                 if (use && use.lot) { const fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (use.u || 0), Object.assign({ dims: use.dims }, use))); }
             }
+            for (const c of clearingsOf(def, b.key)) lots.push(lotSpotOf(railSplit(faceFrame(lot, c.face), def.rail)[0], railSplit(faceFrame(lot, c.face), def.rail)[0].len / 2 + (c.u || 0), { dims: c }));
             const open = (x, z) => lots.some(sp => { const dx = x - sp.lotX, dz = z - sp.lotZ; return Math.abs(dx * sp.ux + dz * sp.uz) < sp.w / 2 + 0.3 && -(dx * sp.nx + dz * sp.nz) < 8; });
             const ring = (x, z, r, k) => { if (!lots.length || !open(x, z)) col(x, z, r, k); };
             if (!b.quad) {
@@ -338,7 +339,8 @@ export function* buildTownSteps(def) {
         if (b.whole && wholeBlock(B, b, lot)) continue;
         for (const [face, kind] of Object.entries(b.faces)) {
             yield "face";
-            for (const fr of railSplit(faceFrame(lot, face), def.rail)) yield* placeFace(B, kind, fr, counters);
+            const clear = clearingsOf(def, b.key).filter(c => c.face === face); let part = 0;
+            for (const fr of railSplit(faceFrame(lot, face), def.rail)) yield* placeFace(B, kind, fr, counters, part++ ? null : clear);
         }
         yield "blocks@293";
     }
@@ -949,14 +951,20 @@ export function lotSpot(spot) {
 }
 /** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
 const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;
+/** A CLEARING: a gap of c.w metres in a face of houses, `{ block: "k,l", face, u?, w, d, spot }` in the town's data (def.clearings). The
+ *  face is laid out as ever, with the same dice, and the houses in the gap are left out: nothing else in the town moves, so no
+ *  front door gets another address (features/works' lots; a `uses` lot re-rolls the whole town after it). */
+const clearingsOf = (def, key) => (def.clearings || []).filter(c => c.block === key);
 /** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
-function* placeFace(B, kind, fr, counters) {
-    const { R, T, S, merge, place, sign, anchorAt, parkedCar, col } = B;
+function* placeFace(B, kind, fr, counters, clear = null) {
+    const { R, T, S, merge, place, sign, anchorAt, parkedCar, col, PARKED } = B;
     const next = (key, list) => { const c = counters[key] || 0; counters[key] = c + 1; return list[c % list.length]; };
     // a one-off landmark face split in two (the railway runs through it): the other half is ordinary shops
     if ((kind === "bakery" && T.spots.bakery) || (kind === "mwpizza" && T.spots.pizza) || (kind === "carsvc" && T.spots.carsvc)) kind = "avej";
+    const gaps = (clear || []).map(c => ({ c, u: fr.len / 2 + (c.u || 0), h: c.w / 2 })), inGap = (u, w) => gaps.some(g => Math.abs(u - g.u) < g.h + w / 2);
+    for (const { c, u } of gaps) { const sp = lotSpotOf(fr, u, { dims: c }); T.spots[c.spot] = sp; (T.noPark || (T.noPark = [])).push(sp.noPark); }
     for (const it of layoutFace(kind, fr.len, R, B.def)) {
-        yield "item";
+        yield "item"; const cut = gaps.length > 0 && inGap(it.u, (DIMS[it.key] || { w: 3.4 }).w - 0.6);
         const D = DIMS[it.key] || (it.use && it.use.dims) || { w: 10, d: 10, prot: 0 };
         const back = D.prot + D.d / 2;       // centre's distance in from the lot line
         const lotX = fr.ox + fr.ux * it.u, lotZ = fr.oz + fr.uz * it.u;
@@ -968,6 +976,7 @@ function* placeFace(B, kind, fr, counters) {
             const P = (u, d) => [fr.ox + fr.ux * u + fr.nx * d, fr.oz + fr.uz * u + fr.nz * d];
             B.walks.push({ pts: [P(a, -0.2), P(b, -0.2), P(b, o), P(a, o)], y: 0.045, color: null });
         }
+        if (cut && it.key === "van") { if (PARKED.length > 1) R(); R(); continue; }          // (parkedCar's two throws)
         if (it.key === "van") {         // a minivan in the driveway, nose to the street
             const vx = lotX - fr.nx * 3.2, vz = lotZ - fr.nz * 3.2;
             parkedCar(vx, vz, fr.rot);
@@ -1031,7 +1040,7 @@ function* placeFace(B, kind, fr, counters) {
         // a duplex's deck sticks out on its model +X side: shift so the whole footprint fits the slot
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
-        const dark = R() < 0.32;
+        const dark = R() < 0.32; if (cut) continue;          // (the dice are thrown all the same)
         // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
         //    "fronts" clusters, drawn on HIGH only and near: index.js › cullClusters)
@@ -1123,7 +1132,7 @@ function* placeFace(B, kind, fr, counters) {
     if (kind === "homes" || kind === "townhouses" || kind === "mwhomes" || kind === "rowhouses" || kind === "shtiebel") {   // yard / street trees between the sidewalk and the lots
         for (let u = 6; u < fr.len - 4; u += 13 + R() * 6) {
             const tx = fr.ox + fr.ux * u + fr.nx * 1.6, tz = fr.oz + fr.uz * u + fr.nz * 1.6;
-            place(R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 });
+            const how = [R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 }]; if (gaps.length && inGap(u, 1)) continue; place(...how);
             col(tx, tz, 0.4, "tree");
         }
     }
