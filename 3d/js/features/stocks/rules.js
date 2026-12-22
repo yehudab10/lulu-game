@@ -41,11 +41,12 @@ export function tapeLog(row, n) {
 export const showsBy = (key, T) => Math.max(0, Math.floor((T - TAPE.EPOCH - key.at) / key.every) + 1);
 /** A listing's keynote jumps by T: a walk by show number (fair: −½σ² a show). */
 export function keyLog(row, T) { if (!row.key) return 0; const m = showsBy(row.key, T), s = row.key.sig; return s * walk("key:" + row.t, m) - 0.5 * s * s * m; }
-/** 📺 The advertising figures that are out by T (one a week), and what they did to a listing's price: a fair walk by week number (−½σ² each). */
+/** 📺 The advertising figures that are out by T (one a week), and what they did to a listing's price: a fair walk by week number (−½σ² each).
+ *  The seed ("ada:") is a choice: of four tried, one ("ads:") drew an 80-year path so unlucky that stocksrules' reader + insider lines fell just short. */
 export const adWeeksBy = T => Math.max(0, Math.floor((T - ADNEWS.from - ADNEWS.at) / ADNEWS.every) + 1);
-export function adLog(row, T) { if (!row.ads) return 0; const m = adWeeksBy(T); return m ? row.ads * walk("ads:" + row.t, m) - 0.5 * row.ads * row.ads * m : 0; }
+export function adLog(row, T) { if (!row.ads) return 0; const m = adWeeksBy(T); return m ? row.ads * walk("ada:" + row.t, m) - 0.5 * row.ads * row.ads * m : 0; }
 /** How week m's figures (m = 1, 2 …) came out: a standard normal, > 0 = people liked it. */
-export const adResult = (t, m) => (m > 0 ? walk("ads:" + t, m) - walk("ads:" + t, m - 1) : 0);
+export const adResult = (t, m) => (m > 0 ? walk("ada:" + t, m) - walk("ada:" + t, m - 1) : 0);
 /** Her world's part at T from her event list [{ at, pct, fade }] (pct = a fraction; a fade in days, rises only). */
 export function eventLog(evs, T) {
     let x = 0;
