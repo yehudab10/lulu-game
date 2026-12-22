@@ -202,7 +202,8 @@ export function update(dt, t, kit) {
     S.bars.instanceMatrix.needsUpdate = S.extras.instanceMatrix.needsUpdate = S.extras.instanceColor.needsUpdate = true; S.extras.count = live;
     if (S.snap) { const R = S.snap; S.snap = null; photo(R); }          // (the train + everybody in it are where they are this frame)
     const nt = K.isNight(); S.bulbs.visible = nt || !far; S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12; S.board.material.emissiveIntensity = nt ? 0.5 : 0.25;
-    const P = S.people, her = ctx.foot && ctx.foot.pos;
+    const P = S.people; if (!mine && !K.crowd(kit, Object.values(P))) return;
+    const her = ctx.foot && ctx.foot.pos;
     if (P.izzy) { if (her) { _p.set(her.x, 0, her.z); S.group.worldToLocal(_p); if (Math.hypot(_p.x - BOOTH.x, _p.z - BOOTH.z) < 9 && P.izzy.lookAt) P.izzy.lookAt(_p.x, _p.z, 0.4); } P.izzy.update(dt, { talk: !!(ctx.dialogOpen && S.talking), wave: !!(mine && mine.waveT > 0) }); }
     if (!(mine && mine.party)) for (const i of [0, 1]) if (P["rider" + i]) P["rider" + i].update(dt, {});
 }

@@ -56,7 +56,7 @@ export function update(dt, t, kit) {
     for (let i = 0; i < N; i++) { carAt(i, now, _v); _m.makeRotationZ(Math.sin(now * 0.9 + i) * 0.02).setPosition(_v); S.cars.setMatrixAt(i, _m); }
     S.cars.instanceMatrix.needsUpdate = true;
     const nt = K.isNight(); S.bulbs.visible = nt || !!S.ride || !kit || kit.dist < 60; S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12;
-    if (S.op) { const her = ctx.foot && ctx.foot.pos; if (her && S.op.lookAt) { _w.set(her.x, 0, her.z); S.group.worldToLocal(_w); if (Math.hypot(_w.x - 4.7, _w.z - 6.6) < 8) S.op.lookAt(_w.x, _w.z, 0.4); } S.op.update(dt, { talk: !!S.talking }); }
+    if (S.op && (S.ride || K.crowd(kit, [S.op]))) { const her = ctx.foot && ctx.foot.pos; if (her && S.op.lookAt) { _w.set(her.x, 0, her.z); S.group.worldToLocal(_w); if (Math.hypot(_w.x - 4.7, _w.z - 6.6) < 8) S.op.lookAt(_w.x, _w.z, 0.4); } S.op.update(dt, { talk: !!S.talking }); }
 }
 export async function talk() {
     if (S.talking || S.ride) return; S.talking = true;

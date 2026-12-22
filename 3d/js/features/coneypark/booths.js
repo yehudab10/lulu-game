@@ -101,6 +101,7 @@ export const skee = {
         if (r.phase === "race") for (const k of [0, 1]) { if (!H.riv[k].obj.visible) continue; const m = Math.floor((r.t + k) / 1.9); if (H["b" + k] !== m) { H["b" + k] = m; if (H.fly.length < 8) H.fly.push({ lane: k ? 3 : 1, t: 0, dur: 1.1, x: Math.sin(m * 7.3 + k) * 0.25, u: 0.45 + 0.4 * Math.abs(Math.sin(m * 3.1 + k)), pts: 1 }); H.riv[k].act && H.riv[k].act("toss"); } }
         if (H.hold && bi < 10 && G && !G.end) put(H.balls, bi++, H.hold[0], 1.2, 2.5 + H.hold[1]); H.hold = null;          // (the next ball, pulled back as she holds)
         H.balls.count = bi; H.balls.instanceMatrix.needsUpdate = true;
+        if (!K.crowd(H.kit, [H.host])) { for (const p of H.riv) p.obj.visible = false; return; }
         H.host.update(dt, { talk: r.phase === "race", wave: r.phase === "lobby" && r.t < 2 }); H.riv.forEach((p, k) => p.update(dt, { cheer: r.phase === "rest" && S[k ? 3 : 1] >= SKEE.goal }));
         if (H.n !== n) { H.n = n; if (ctx.foot && ctx.foot.pos && H.kit && H.kit.dist < 8 && !G) K.say(H.host.obj, pick(L.feivel), 3); }
         if (r.phase === "race" && H.bell !== n) { H.bell = n; if (H.kit && H.kit.dist < 14) { K.tone(1320, 0.13, "square", 0.06); K.tone(1320, 0.3, "square", 0.05, 0, 0.18); } }
@@ -160,7 +161,7 @@ export const rings = {
         B.bagels.count = i; B.bagels.instanceMatrix.needsUpdate = true;
         // somebody else's bagels: the same throw to the same bottle (the foot code says which)
         for (const o of K.othersAt(B.group, 0, 3, 9)) { const c = K.boothCode(o) - 2000; if (c < 0 || c >= 189) continue; const n = Math.floor(c / 21), hit = c % 21 - 1, w = B.was[o.id]; if (n && w != null && n > w && B.on.length < 10) { _v.set(o.x, 0, o.z); B.group.worldToLocal(_v); const at = hit >= 0 ? neck(hit) : [_v.x * 0.5 + Math.sin(n * 9) * 1.4, 1.7 + (n % 3) * 0.4, -0.6]; B.on.push({ t: 0, a: [_v.x, 1.5, 2.6], b: at, hit: hit >= 0, vx: Math.sin(n * 5) * 2, other: true }); } B.was[o.id] = n; }
-        B.host.update(dt, { talk: !!B.game && Math.sin(now) > 0.6 });
+        if (K.crowd(B.kit, [B.host])) B.host.update(dt, { talk: !!B.game && Math.sin(now) > 0.6 });
     },
     start() {
         if (B.game) return; if (!K.pay(RINGS.cost)) { K.say(B.host.obj, pick(L.broke)); return; }
@@ -212,7 +213,7 @@ export const fink = {
         F.host = person(group, STAND.host, 3.6, 1.6, -0.5, 0.1);
     },
     update(dt, t) {
-        F.lit(t); F.host.update(dt, { talk: !!F.game && F.game.t < 2 });
+        F.lit(t); if (K.crowd(F.kit, [F.host])) F.host.update(dt, { talk: !!F.game && F.game.t < 2 });
         const T = (ctx.arcade && ctx.arcade.tickets) || 0, key = PRIZES.map(p => (owned(p) ? 2 : T >= p.t ? 1 : 0)).join("");
         if (key !== F.key) { F.key = key; PRIZES.forEach((p, i) => F.tags[i].userData.redraw((g, w, h) => { g.fillStyle = key[i] === "2" ? "#2E7D32" : key[i] === "1" ? "#FFF8E1" : "#4A3560"; g.fillRect(0, 0, w, h); g.strokeStyle = "#FF9F1C"; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); if (key[i] === "2") return K.words(g, "YOURS", w / 2, h / 2 + 2, 40, "#FFF"); g.fillStyle = "#FF9F1C"; g.fillRect(36, 20, 52, 28); K.words(g, String(p.t), 164, h / 2 + 2, 44, key[i] === "1" ? "#BF360C" : "#FFB74D"); })); }
     },
