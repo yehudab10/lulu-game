@@ -1,9 +1,10 @@
-// 🔗 CRIMES FOR TWO (features/partners) — the shared half of partners3 / partners4 / partners5: two real pages in one party
+// 🔗 CRIMES FOR TWO (features/partners) — the shared half of partners3 … partners6: two real pages in one party
 // against the LOCAL relay (never production), then one PART each (ci/partnerfix split the old partners3, whose wall time was
-// two pages drawing for ten minutes — the same checks, three files a machine can finish):
+// two pages drawing for ten minutes — the same checks, files a machine can finish):
 //   partners3 › dares   🎲 DOUBLE DARE · 🚗 FLAG & GRAB · 🍌 GETAWAY PEELS · a hacked friend's broadcast never pays me
-//   partners4 › crew    another feature's crime for the crew (the bank job) → caught → every way out of the cell and the court
+//   partners4 › crew    another feature's crime for the crew (the bank job) → caught, broke → no bail → the judge → out
 //   partners5 › ring    🔔 RING & SNEAK
+//   partners6 › together  caught together with Player law on: one bails out, one sees the judge; the bailed charge comes up again
 // Waits are in GAME frames (party3d.js), never wall time.
 const { startRelay, guestPage, hostPage, setWallCap } = require("./party3d.js");
 const D = `ctx.law._dbg`, CR = `ctx.law.crew`, PZ = `ctx.partners`;
@@ -148,27 +149,9 @@ async function dares(k) {
 
 }
 
-async function crew(k) {
-  const { t, g, Hp, A, both, all, talk, coins, calm, warn, HU, GU } = k;
-  let h0 = 0, g0 = 0;
-  // ── another feature's crime for the crew (ci/bankfriends' bank job): ctx.law.partners.crime → law:crew results ──
-  await all(p => p.L(`(window.__lc = [], import("./js/core/ctx.js").then(m => m.on("law:crew", e => __lc.push(e))), true)`));
-  for (const p of both) { await p.game(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); return true; })()`); await p.frames(4); }
-  await g(`ctx.party._debug.place(400, 1.75, 0)`); await A.game(`ctx.party._debug.place(412, -1.75, 0)`);
-  await all(p => p.frames(12));
-  const job = `{ id: "heist:test1", crew: [${HU}, ${GU}], charge: "BANK HEIST (WITH A BANANA)", heat: 2 }`;
-  await all(p => p.game(`(${D}.L.grace = 0, ctx.law.partners.crime(${job}))`));
-  t.check("crime(): both chased at ≥ 2★", (await g(`ctx.law.wanted`)) >= 2 && (await A.game(`ctx.law.wanted`)) >= 2);
-  t.check("…idempotent per id (a second call is a no-op)", await g(`ctx.law.partners.crime(${job}) === true && ${D}.L.chase && ${D}.L.chase.charges.length === 1`));
-  const jc = await Promise.all(both.map(p => p.until(`!!${CR}.current() && /BANK HEIST/.test(${CR}.current().why)`, `${p.label}: the bank crew are partners`, 40000)));
-  if (jc.every(Boolean)) t.check("…one crew for the job", true);
-  await A.game(`ctx.party._debug.place(520, -1.75, 0)`);      // (not beside her when she's caught: stopping beside her = cuffed too)
-  const bank0 = await coins(Hp);
-  await g(`ctx.law.arrest(["BANK HEIST (WITH A BANANA)"], { skipCinematic: true })`);
-  if (await Hp.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "busted")`, "host: law:crew busted", 30000)) t.check("the arrested member's screen reports busted", true);
-  await A.game(`(() => { const L = ${D}.L; L.units.length = 0; if (L.chase) { L.chase.reinfT = 1e9; L.chase.evade = 0.99; } return true; })()`);
-  if (await A.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "ok")`, "guest: law:crew ok (she got away)", 60000)) t.check("the member who got away reports ok", true);
-  // ── OUT AGAIN, every way (ci/partnerfix). Player law OFF (the default) first ──
+/** OUT AGAIN, every way (ci/partnerfix): the helpers partners4 + partners6 share; Player law starts OFF (the default). */
+async function wayOut(k) {
+  const { t, both, all } = k;
   const CELL = `ctx.law._dbg.jail && ctx.law._dbg.jail() && ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawBail")`;
   const OUT = `ctx.state === "playing" || (ctx.state === "footRun" && ctx.foot.phase === "walk")`;
   const PV = `ctx.careers.debug.pvp.PV`, CS = `ctx.careers.debug.S()`;
@@ -190,7 +173,31 @@ async function crew(k) {
     return press(p, OUT, `${label}: through the hearing, back in the world`);
   };
   await all(p => p.game(`(${D}.FORCE.quietCourt = true, ${D}.FORCE.verdict = "fine", ctx.careers.debug.K.force.shabbos = false, ${CS}.pl = "off", ${CS}.plNext = "", true)`));
-  // (1) a bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 1,000, never into debt), so a wallet
+  return { CELL, OUT, PV, CS, press, court };
+}
+
+async function crew(k) {
+  const { t, g, Hp, A, both, all, talk, coins, calm, warn, HU, GU } = k;
+  let h0 = 0, g0 = 0;
+  // ── another feature's crime for the crew (ci/bankfriends' bank job): ctx.law.partners.crime → law:crew results ──
+  await all(p => p.L(`(window.__lc = [], import("./js/core/ctx.js").then(m => m.on("law:crew", e => __lc.push(e))), true)`));
+  for (const p of both) { await p.game(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); return true; })()`); await p.frames(4); }
+  await g(`ctx.party._debug.place(400, 1.75, 0)`); await A.game(`ctx.party._debug.place(412, -1.75, 0)`);
+  await all(p => p.frames(12));
+  const job = `{ id: "heist:test1", crew: [${HU}, ${GU}], charge: "BANK HEIST (WITH A BANANA)", heat: 2 }`;
+  await all(p => p.game(`(${D}.L.grace = 0, ctx.law.partners.crime(${job}))`));
+  t.check("crime(): both chased at ≥ 2★", (await g(`ctx.law.wanted`)) >= 2 && (await A.game(`ctx.law.wanted`)) >= 2);
+  t.check("…idempotent per id (a second call is a no-op)", await g(`ctx.law.partners.crime(${job}) === true && ${D}.L.chase && ${D}.L.chase.charges.length === 1`));
+  const jc = await Promise.all(both.map(p => p.until(`!!${CR}.current() && /BANK HEIST/.test(${CR}.current().why)`, `${p.label}: the bank crew are partners`, 40000)));
+  if (jc.every(Boolean)) t.check("…one crew for the job", true);
+  await A.game(`ctx.party._debug.place(520, -1.75, 0)`);      // (not beside her when she's caught: stopping beside her = cuffed too)
+  const bank0 = await coins(Hp);
+  await g(`ctx.law.arrest(["BANK HEIST (WITH A BANANA)"], { skipCinematic: true })`);
+  if (await Hp.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "busted")`, "host: law:crew busted", 30000)) t.check("the arrested member's screen reports busted", true);
+  await A.game(`(() => { const L = ${D}.L; L.units.length = 0; if (L.chase) { L.chase.reinfT = 1e9; L.chase.evade = 0.99; } return true; })()`);
+  if (await A.until(`window.__lc.some(e => e.id === "heist:test1" && e.result === "ok")`, "guest: law:crew ok (she got away)", 60000)) t.check("the member who got away reports ok", true);
+  const { CELL, press, court } = await wayOut(k);
+  // Player law off. A bank job on the sheet: the court's fine is taken at the BOOKING (heist › clawback, 1,000, never into debt), so a wallet
   //     of ~500 can't make bail — the button says so and she stays; the judge is the way out, and it costs what she has
   if (!await press(Hp, CELL, "the cell")) return;
   t.check(`booked for the bank: the fine takes what she has, never into debt (💰${bank0} → ${await coins(Hp)})`, bank0 < 1000 && (await coins(Hp)) === 0);
@@ -199,8 +206,12 @@ async function crew(k) {
   t.check("…pressing it leaves her in the cell, the card still up", await g(CELL));
   if (!await court(Hp, "broke, Player law off")) return;
   t.check("broke, Player law off: through court, back in the world, the slate clean", await g(`ctx.law.warrants.length === 0`), await g(`ctx.state + " " + JSON.stringify(ctx.law.warrants)`));
+}
 
-  // (2) caught TOGETHER with Player law ON (both ask for nobody, nobody answers): one bails out, the other sees the judge
+async function together(k) {
+  const { t, g, Hp, A, both, all, coins, calm, HU, GU } = k;
+  const { CELL, OUT, PV, CS, press, court } = await wayOut(k);
+  // caught TOGETHER with Player law ON (both ask for nobody, nobody answers): one bails out, the other sees the judge
   await all(p => p.game(`(${CS}.pl = "all", true)`));
   await Hp.L(`import("./js/core/save.js").then(m => (m.wallet.add(3000), true))`);
   for (const p of both) { await p.game(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); return true; })()`); await p.frames(4); }
@@ -221,7 +232,7 @@ async function crew(k) {
   if (!await court(A, "her partner, Player law on")) return;
   t.check("her partner, Player law on: through court with no official on the case, back in the world, the docket closed", await A.game(`${PV}.docket.closed === true && ctx.law.warrants.length === 0`));
 
-  // (3) the bail comes up: booked again with the open warrant → the judge, Player law still on
+  // the bail comes up: booked again with the open warrant → the judge, Player law still on
   await g(`(() => { if (ctx.foot.active) ctx.foot.end("test"); if (ctx.state !== "playing") L3.setState("playing"); return true; })()`); await calm(); await Hp.frames(6);
   await g(`ctx.law.arrest(["SPEEDING"])`);
   if (!await press(Hp, CELL, "booked again")) return;
@@ -269,4 +280,4 @@ async function ring(k) {
   if (ring.every(Boolean)) t.check(`RING & SNEAK out clean: 10 + 10 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 10 && (await coins(A)) - g0 === 10);
 }
 
-module.exports = { pairTest, dares, crew, ring };
+module.exports = { pairTest, dares, crew, together, ring };

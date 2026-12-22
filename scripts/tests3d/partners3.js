@@ -1,4 +1,4 @@
-// 🔗 CRIMES FOR TWO (features/partners), 1 of 3 — two real pages in one party on the LOCAL relay (scripts/lib/partnerspair.js):
+// 🔗 CRIMES FOR TWO (features/partners), 1 of 4 — two real pages in one party on the LOCAL relay (scripts/lib/partnerspair.js):
 //   🎲 DOUBLE DARE     both warned for the same thing, close together → 15 💰 each (the 30 pot split); past 3 a day a thinner share,
 //                      also right after another dare; the same thing again = the same dare; a friend far away = nothing
 //   🚗 FLAG & GRAB     one flags a car, the other jacks it → partners (one crew) + 15 💰 each

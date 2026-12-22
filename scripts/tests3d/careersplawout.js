@@ -44,7 +44,7 @@ module.exports = {
     const toCourt = label => t.L(`document.querySelector("#lawCourtBtn").click()`).then(() => t.until(`__lulu3d.state === "lawCourt"`, `${label}: to court`, 30000));
     const strikes = () => t.L(`import("./js/features/law/rules.js").then(m => m.S.convictions)`);
     // (two strikes on file = the roll is always "jail": the appeal always comes up, and the longest way out is walked too)
-    const twoStrikes = () => t.L(`import("./js/features/law/rules.js").then(m => (m.S.convictions = 2, true))`);
+    const twoStrikes = () => t.L(`import("./js/core/save.js").then(m => (m.shared.update(s => { s.convictions = 2; }), m.shared.get().convictions === 2))`);
     const ruling = () => g(`${PVD}.hookCourt().then(ok => { ${PV}.bench.judge = { name: "Zzjudge", band: "strict", aid: "AAAAAAAAAAAA" }; return ok; })`);
 
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
@@ -61,10 +61,10 @@ module.exports = {
     // appeal / accept: the ruling, played through
     for (const [id, want, took] of [["appeal", /Appeal to Judge/, true], ["accept", /Accept the ruling/, false]]) {
       if (!await booked(id)) return;
-      await twoStrikes(); await ruling();
+      t.check(`${id}: two strikes on file, a player judge's ruling waiting`, await twoStrikes() && await ruling());
       if (!await toCourt(id)) return;
       if (!await press(OUT, `${id}: through the ruling and the question, back in the world`, [want, /'s ruling/])) return;
-      const log = await g(`${PV}.log.slice(-6)`);
+      const log = await g(`(() => { const l = ${PV}.log; return l.slice(l.map(x => x.ev).lastIndexOf("docket")); })()`);      // (this case only: from its docket on)
       t.check(`${id}: her pick at the plea was the player judge's ruling, the question came once, back in the world`,
         log.filter(l => l.ev === "benchPicked").length === 1 && log.filter(l => l.ev === "appeal" && l.took === took).length === 1, JSON.stringify(log));
       t.check(`${id}: the docket is closed, no warrant left`, await g(`${PV}.docket.closed === true && ctx.law.warrants.length === 0`));
@@ -72,7 +72,7 @@ module.exports = {
 
     // leave: out of the state in the middle of the question
     if (!await booked("leave")) return;
-    await twoStrikes(); await ruling();
+    t.check(`leave: two strikes on file, a player judge's ruling waiting`, await twoStrikes() && await ruling());
     await t.L(`(window.__v = 0, import("./js/core/ctx.js").then(m => (m.on("law:verdict", () => window.__v++), true)))`);
     if (!await toCourt("leave")) return;
     const asked = `[...document.querySelectorAll("#dialog.open .opt")].some(b => b.style.visibility !== "hidden" && /Appeal to Judge/.test(b.textContent))`;
