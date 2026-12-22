@@ -8,7 +8,7 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { footCrime, copWatching } from "../crime/common.js";
 import { Character, ask } from "../crime/street.js";
 import { TOYS, WEAPONS } from "./data.js";
-import { ACT, HER, hitPed, impact, solid, say1, tell, shake } from "./engine.js";
+import { ACT, HER, animals, hitPed, impact, solid, say1, tell, shake } from "./engine.js";
 import { offers, placeSays, childNear, quietDay } from "./people.js";
 import { guests } from "./guests.js";
 import { throwIt, feed, onFace, bake } from "./food.js";
@@ -193,6 +193,7 @@ let ropeP = null;
 export const ropeSpot = { r: 1.7, short: "LET GO", pos: () => { const o = PI.o; if (!o || o.st !== "up" || PI.ph || !open()) return null; const c = ropeAt(o); return (ropeP = c); }, label: () => TOYS.piano.label, act() { drop(); } };
 export function drop() {
     const o = PI.o, P = TOYS.piano; if (!o || o.st !== "up" || PI.ph) return false; const why = TY.R.force.place != null ? TY.R.force.place : placeSays(o.x, o.z); if (why || childNear(o.x, o.z, P.kids)) { TY.refuse(why || "kids"); return false; }
+    if (animals().some(a => Math.hypot(a.x - o.x, a.z - o.z) < P.pets)) { say(P.pet); return false; }          // (a goat, a dog on its leash, the raccoon: never)
     if (!under(o).length && PI.armT <= 0) { PI.armT = 5; say(P.none); return false; }          // (nobody there: once more and it drops anyway — it's sixty coins)
     PI.ph = "fall"; PI.t = 0; snd("whistle", 1.1); try { ctx.foot.debug.F.lulu.act("give"); } catch (e) { /* */ } tell("piano", { what: "falls" });
     if (TY.force.back != null ? TY.force.back : Math.random() < P.back) { const me = ctx.foot.pos; TY.R.boom = { t: 0.05, wid: "piano", dx: o.n.x, dz: o.n.z, up: 11.5 }; tell("backfire", { what: "piano" }); void me; } else say(say1(P.line));          // (her hand's still in the rope: down it comes, up she goes)
