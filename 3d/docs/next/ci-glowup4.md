@@ -10,10 +10,12 @@
 
 Looked at: `3d/docs/qa/glowup4-*.jpg`. Strips: `POSE_TAG=after POSE_ONLY=hand,shop,door,car,walk SMOKE3D_ONLY=posepics node scripts/smoke3d.js`.
 
+**Pictures:** `glowup4-carin`, `-carout`, `-imadoor` = before (top row) / after (bottom row); the others are after only (before: nothing changed hands, no leash).
+
 **Tested:** `runlocal.js --close` (71 files, 2026-12-22): 66 green at once; `useit`, `multiplayer`, `towntraffic` green on a second run (so is ci/glowup3);
 `looktest` ("an old pose (wave) still moves her arm") is red on ci/glowup3 too: it reads one frame after asking and a pose now eases in; `farm`'s eggs were
 fixed in ci/glowup3 after I had merged it. After that merge green: `posemotion` (extended), `cardoors`, `realdoors`, `shops3`, `lookpass5pet`, `trafficyield`, `houseitems`,
-`petsmp` (new: the leash on the other player's screen), `hustle`. **Still to do:** ci/glowup3 on main, merge main, those once more, land.
+`petsmp` (new: the leash on the other player's screen), `hustle`; `farm` once red (Mrs. Ganz at the pond), then green 3 of 3, as on ci/glowup3. **Still to do:** ci/glowup3 on main, merge main, those once more, land.
 
 **Speed (ci/glowup3 at 3a47ae5 → here, LOW, alternated, software rendering: only the comparison counts):** medians, on foot (8 runs a side) 189 → 189
 draws, script + render 7.9 → 7.6 ms; party (8) 219 → 216 draws, 9.1 → 9.1 ms; town (3) 151 → 152, 8.2 → 7.2 ms; interior (3) 42 → 42, 7.0 → 6.7 ms.
