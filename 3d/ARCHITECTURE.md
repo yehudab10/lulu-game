@@ -2181,6 +2181,19 @@ doing (an emote): set `person.over = pose` every frame it lasts, never a second 
 keep it so (`poseperf`). A bone the skinned Lulu's clips drive and a layer turns belongs in `driven` (the mixer writes a bone only when
 its value changed). Others see 15 = crouching to stroke, 16 = hands together. Tests `posemotion`; strips from the side `posepics`.
 
+**A hand to a point (ci/glowup4, `core/people.js` › A HAND TO A POINT):** `person.hand = { x, y, z (world), w 0…1, lean, left, soft }` turns
+one arm to that point on top of any pose, on all three rigs (the skinned Lulu's elbow bends: `lulu/person.js › reachOut`); null = her own again.
+`person.palm(out, left)` = where the hand is. Whoever sets it lets go of it. `soft: true` = anything else may take over (the leash). On it stand:
+- **`core/handover.js` › `handOver({ from, to, thing, then: "pocket" | "eat" | "keep", low, step })`** — giver's and taker's hands meet, the
+  thing goes across, she eats it / puts it away. Never holds the player. `low` = a counter's top; `step` = the giver's half step. A shop's
+  goods: `shops/goods.js › serve(keeper, her, goodId, opts)`. Used by the pizza shop, bakery, makolet, Shmerel's van, Glatt Mahal's counters
+  + sample, the shuk, `GIVE` (a neighbour within 2 m) and the food delivery. New places: call it instead of `act("give")`.
+- **Doors** (`town/doors.js › REACHING`): foot's `walkIn` says every frame she's heading at a door; her nearer hand goes to the handle (≤ 1.7 m) and the
+  leaf swings ahead of her. When she is in is unchanged. The event is `doors:reach`; `doors:open` still means somebody goes through (and is what friends get, once).
+- **The car** (`foot/index.js › handOn, hipY`; `ctx.carDoors.handle(obj, side, out)`): a hand on the door while it is within reach, hips first onto / off the seat. Same times.
+- **The leash** (`pets/leash.js`): a dog on foot outdoors, hers and other players'; one draw, nothing on the wire, nothing allocated a frame.
+Tests `posemotion`, `cardoors`, `realdoors`, `lookpass5pet`; strips `POSE_ONLY=hand,shop,door,car,walk` (`posepics`).
+
 **What using a thing LOOKS like (features/houseitems `act.js` + `core/people.js` › `GESTURES`, 2026-11-29 — the owner:
 "nothing happens visually really"):** every use plays an ACTION on top of its bubble. (1) **Gestures:** `person.act(name,
 dur?)` plays a one-shot gesture OVER whatever `update()` is asked for (walking, a room's pose) — `swing swat spray blow eat
