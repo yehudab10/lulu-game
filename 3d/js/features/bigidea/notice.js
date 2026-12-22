@@ -36,7 +36,9 @@ export function loud(run, world) {
     const p = phase(run), s = I.size(run.idea, world, run);
     return !p ? 0 : p === "always" ? Math.max(1, s - 2) : p === "used" || p === "gone" ? Math.max(1, s - 1) : s;
 }
-const fill = (s, idea) => { const g = I.gist(idea), P = I.WHERE[idea.where]; return s.split("{gist}").join(g).split("{Gist}").join(I.cap(g)).split("{Where}").join(I.cap(P.say)).split("{Town}").join(TOWN[P.town]); };
+/** Somebody else's idea is his, not hers. */
+const HIS = { shock: ["Did you hear? {Gist}. {Where}!", "Whose idea was {gist}? …{Name}'s? Of course it's {Name}'s.", "{Name} wants {gist}. He told me twice. He was standing on something.", "Wait. {Gist}? {Where}? Did anybody ask Lulu?"] };
+const fill = (s, idea, name = "") => { s = s.split("{Name}").join(name); const g = I.gist(idea), P = I.WHERE[idea.where]; return s.split("{gist}").join(g).split("{Gist}").join(I.cap(g)).split("{Where}").join(I.cap(P.say)).split("{Town}").join(TOWN[P.town]); };
 /** Does somebody standing here (a town, a street) know about it? */
 export function knows(run, world, at) {
     const n = loud(run, world), P = I.WHERE[run.idea.where], R = REACH[n];
@@ -49,14 +51,14 @@ export function person(run, world, at, k) {
     if (!knows(run, world, at)) return null;
     const p = phase(run), i = run.idea, n = loud(run, world), far = at.town !== I.WHERE[i.where].town;
     if (I.roll(run.id, "talk", k) >= REACH[n].talk) return null;
-    const one = list => fill(list[Math.floor(I.roll(run.id, p, k) * list.length)], i);
+    const one = list => fill(list[Math.floor(I.roll(run.id, p, k) * list.length)], i, run.name);
     if (far) return { say: one(L.far), who: "", side: 0, act: "look" };
     const act = DO_[p][k % DO_[p].length];
     if (p === "argument" || (p === "shock" && k % 2)) {                      // (in their own order: the one it touches most comes first; for and against in turn)
         const V = I.voices(Object.assign({}, i, { seed: i.seed + k }), world).filter(v => !v.fill && Math.abs(v.score) >= I.TUNE.care), side = k % 2 ? 1 : -1, S = V.filter(v => Math.sign(v.score) === side), v = (S.length ? S : V)[(k >> 1) % Math.max(1, (S.length ? S : V).length)];
         if (v) return { say: v.say, who: v.who, name: v.name, side: Math.sign(v.score), act };
     }
-    return { say: one(L[p] || L.shock), who: "", side: 0, act };
+    return { say: one((run.by && HIS[p]) || L[p] || L.shock), who: "", side: 0, act };
 }
 /** A picket line about it (cityhall/protest.js' topic), or null: a big one, or one somebody is picketing. */
 export function topic(run, world) {

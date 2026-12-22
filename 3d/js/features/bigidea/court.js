@@ -97,7 +97,7 @@ function gelt(run) {
 }
 
 on("bigidea:event", e => {
-    const run = e && E.runOf(e.id), ev = e && e.ev; if (!run || !ev) return;
+    const run = e && E.runOf(e.id), ev = e && e.ev; if (!run || !ev || run.by) return;      // (somebody else's idea is somebody else's lawsuit)
     if (ev.t === "fight" && I.FIGHTS[ev.k] && I.FIGHTS[ev.k].court) lawsuit(run, run.fights.find(f => f.who === ev.who));
     if (ev.t === "stands") gelt(run);
     if (ev.tie === "forgery" && !S.court.some(c => c.id === run.id)) {
@@ -114,5 +114,5 @@ const served = () => { if (S.court.some(c => c.warrant)) { S.court = S.court.fil
 on("law:cleared", served); on("law:arrest", served);
 on("boot", () => {
     try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { /* no law */ }
-    setTimeout(() => { if (!E.live()) return; for (const c of S.court) forgery(c); for (const r of S.runs) if (r.st === "on") for (const f of r.fights) if (f.on && f.left && I.FIGHTS[f.k].court) lawsuit(r, f); }, 0);
+    setTimeout(() => { if (!E.live()) return; for (const c of S.court) forgery(c); for (const r of S.runs) if (r.st === "on" && !r.by) for (const f of r.fights) if (f.on && f.left && I.FIGHTS[f.k].court) lawsuit(r, f); }, 0);
 });

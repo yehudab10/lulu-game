@@ -158,8 +158,8 @@ export const faceOf = (who, town) => { const I = INTERESTS[who]; return I ? (I.f
 /** The idea in a breath, as people say it: "a pickle shop", "no more pigeons", "cheaper bagels", "a tax on Tuesdays". */
 export function gist(idea) {
     const T = WHAT[idea.what], d = idea.do, x = Object.assign({}, idea, { do: "fund" }), a = canSize(idea) ? thing(Object.assign(x, { do: idea.do })) : T.a, s = {
-        freeze: `${T.free || T.bare} at one price`, cut: `cheaper ${T.free}`, raise: `dearer ${T.free}`, free: T.free ? `free ${T.free}` : `${T.a}, for free`, ban: `no more ${T.bare}`, allow: `${T.bare}, as much as anybody likes`, tax: `a tax on ${T.bare}`,
-        guard: `a guard next to ${T.the}`, close: `no more ${T.bare}`, buy: `${T.the}, bought up`, rename: `a new name for ${T.the}`, paint: `${T.the}, painted`, move: `${T.the}, six feet over`, tear: `no more ${T.the.replace(/^the /, "")}`, spread: `the talk that ${T.bare}`,
+        freeze: `${T.free || T.bare} at one price`, cut: T.less || `cheaper ${T.free}`, raise: T.more || `dearer ${T.free}`, free: T.free ? `free ${T.free}` : `${T.a}, for free`, ban: `no more ${T.bare}`, allow: `${T.bare}, as much as anybody likes`, tax: `a tax on ${T.bare}`,
+        guard: `a guard next to ${T.the}`, close: `no more ${T.bare.replace(/^the /, "")}`, buy: `${T.the}, bought up`, rename: `a new name for ${T.the}`, paint: `${T.the}, painted`, move: `${T.the}, six feet over`, tear: `no more ${T.the.replace(/^the /, "")}`, spread: `the talk that ${T.bare}`,
     }[d] || a;
     return s + ((idea.opts || {}).tue ? ", on Tuesdays" : "");
 }
@@ -348,6 +348,41 @@ export function change(idea, who, world) {
     for (const w in WHAT) if (w !== idea.what && WHAT[w].kind === WHAT[idea.what].kind) tryIt({ what: w }, "what");
     const seen = {};      // (one of each block, so the offers differ)
     return L.filter(x => !seen[x[1]] && (seen[x[1]] = 1)).slice(0, 3).map(x => { const i = x[0]; for (const k in i.opts) if (i.opts[k] === undefined) delete i.opts[k]; return i; });
+}
+
+// ── SOMEBODY ELSE'S IDEA (an npc's, another player's): she backs it or fights it with the same people and the same numbers ─────
+/** Who'd come up with this himself: the interest it helps most (never a child, never Ima: theirs are theirs to say, not to fight over). */
+export const OWNERS = { landlords: "own", tenants: "crowd", shops: "own", pickle: "own", birds: "nerve", oldtimers: "crowd", parents: "crowd", drivers: "crowd", union: "crowd", family: "family", mayor: "order" };
+/** An idea of `who`'s own for this town: the one of `n` sentences he'd love most that somebody else would hate. → Idea | null */
+export function ideaOf(who, town, seed, o = {}, n = 60) {
+    let best = null, bs = 2.2; const w = who === "mayor" ? { mayor: town } : {};
+    for (let k = 0; k < n; k++) {
+        const i = surprise(`${seed}:${who}:${k}`, Object.assign({}, o, { town, how: OWNERS[who] }));
+        if (WHERE[i.where].town !== town || ["buy", "rename", "paint", "spread"].includes(i.do) || (i.do === "free" && ["rents", "groceries"].includes(i.what)) || i.what === "statue") continue;      // (nobody else empties the town's pockets, or puts HER name on anything)
+        const V = who === "mayor" ? null : voices(i, w), me = V ? (V.find(v => v.who === who) || {}).score || 0 : voices(i, w).reduce((a, v) => Math.max(a, v.score), 0), foes = (V || voices(i, w)).filter(v => v.score <= -1.5 && !v.fill).length;
+        const s = me + Math.min(3, foes) * 0.5 + roll(seed, who, k, "own") * 1.5; if (me >= 1.5 && foes && s > bs) { bs = s; best = i; }
+    }
+    return best;
+}
+/** What she can do about his idea: [{ id, side (1 back · −1 fight), label, cost, p, by (how far it moves it) }]. One answer a beat each. */
+export function sides_(run, world) {
+    const w = world || {}, N = (INTERESTS[run.by] || {}).nature || { talk: 0.4, pay: 0.4, lean: 0.3 }, z = size(run.idea, {}), done = run.did || {}, spare = (INTERESTS[run.by] || {}).spare, c = k => clamp(r1(k * 100) / 100, 0.03, 0.97);
+    const law = run.st === "stands", L = [
+        { id: "yes", side: 1, label: "Say yes, out loud", cost: 0, p: 1, by: 5 + (w.fame || 0) * 2 },
+        { id: "coins", side: 1, label: "Put coins in it", cost: five(40 + z * 40), p: 1, by: 12 },
+        { id: "sign", side: -1, label: "Sign the petition", cost: 0, p: 1, by: 5 + (w.fame || 0) * 2 },
+        { id: "argue", side: -1, label: "Talk him out of it", cost: 0, p: c(N.talk * 0.7 + (w.fame || 0) * 0.06), by: 16 },
+    ];
+    if (!spare) L.push({ id: "drop", side: -1, label: "Pay him to drop it", cost: five(80 + z * 70), p: c(N.pay * 0.8 + (w.rung || 0) * 0.04), by: 30 }, { id: "lean", side: -1, label: "Lean on him", cost: 0, p: c(N.lean * 0.8 + (w.fear || 0) * 0.12), by: 30 });
+    return L.filter(a => !done[a.id] && !(law && a.side > 0));
+}
+/** She does it → { run, ok, cost }. A standing law can still be fought: enough of it and it falls ("repealed"). */
+export function side(run0, id, world, r) {
+    const A = sides_(run0, world).find(a => a.id === id); if (!A) return { run: run0, ok: false, cost: 0 };
+    const run = Object.assign({}, run0, { did: Object.assign({}, run0.did, { [id]: 1 }) }), ok = (r == null ? roll(run.id, run.b, id, "side") : r) < A.p;
+    run.up = clamp(r1(run.up + (ok ? A.side * A.by : id === "lean" ? 8 : id === "drop" ? 3 : 0)), 0, 100); run.her = (run.her || 0) + A.side;
+    if (run.up <= 0) { run.st = "fell"; run.fights = run.fights.map(f => Object.assign({}, f, { left: 0 })); }
+    return { run, ok, cost: A.cost };
 }
 
 // ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────

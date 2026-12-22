@@ -12,8 +12,10 @@ import { HEADS } from "./data.js";
 
 const bare = i => (i.do === "free" ? I.WHAT[i.what].free || I.WHAT[i.what].bare : I.thing(i)).replace(/^(a|an|the) /, "");
 const TOWN = { midwood: "Midwood", lakewood: "Lakewood", coney: "Coney Island", manhattan: "Manhattan" };
+/** …when it isn't hers. */
+const THEIR = { fund: "{N} IS PAYING FOR {X}. NOBODY ASKED WHY YET.", open: "{N} OPENS {X}. LINE GOES AROUND LIPA.", free: "{N} WANTS {X} FREE. PEOPLE ASK WHAT THE CATCH IS.", ban: "{N} SAYS NO MORE {X}. {X} HAVEN'T HEARD.", raise: "{N} WANTS MORE FOR {X}. SO DOES EVERYBODY." };
 /** The paper's headline about one of her ideas. */
-export const headline = r => (HEADS[r.idea.do] || "").split("{X}").join(bare(r.idea).toUpperCase()).split("{T}").join((TOWN[I.WHERE[r.idea.where].town] || "").toUpperCase());
+export const headline = r => (r.by && THEIR[r.idea.do] ? THEIR[r.idea.do].split("{N}").join(r.name.toUpperCase()) : HEADS[r.idea.do] || "").split("{X}").join(bare(r.idea).toUpperCase()).split("{T}").join((TOWN[I.WHERE[r.idea.where].town] || "").toUpperCase());
 /** The idea people talk about in this town: the one being fought over first, then the newest that stands or happened. */
 export function talkOf(town) {
     const L = E.S.runs.filter(r => I.WHERE[r.idea.where].town === town && r.st !== "over" && N.phase(r));

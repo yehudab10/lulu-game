@@ -164,11 +164,14 @@ async function landlord(f) {
         if (why) { await say(LANDLORD.who, why, o); return; }
         const price = BUY[town] || BUY.lakewood;
         const i = await choose(LANDLORD.who, `Lease: ${fmt(LEASE.deposit)} deposit now, then ${leaseDay(townOf(f.id)).n} a day you play. Buy: ${fmt(price)} for the whole building.`,
-            [`📝 Lease it — ${fmt(LEASE.deposit)} 💰 now`, `🏦 Buy the building — ${fmt(price)} 💰`, "✖ Not today"], o);
+            [`📝 Lease it — ${fmt(LEASE.deposit)} 💰 now`, `🏦 Buy the building — ${fmt(price)} 💰`].concat(LANDLORD_ROWS.map(r => r.label), ["✖ Not today"]), o);
         if (i === 0) await lease(f);
         else if (i === 1) await buyBuilding(f, price);
+        else if (LANDLORD_ROWS[i - 2]) LANDLORD_ROWS[i - 2].act(f);
     } finally { busy = false; }
 }
+/** More rows on Mr. Gelbfish's menu: { label, act(front: { town, ap }) } (features/bigidea). */
+export const LANDLORD_ROWS = [];
 /** What will she sell? → kind | null (only kinds the town still licenses) */
 async function pickKind(f) {
     const town = f.town, all = Object.keys(KINDS), ids = all.filter(k => licencesLeft(town, k) > 0), full = all.filter(k => !ids.includes(k));
