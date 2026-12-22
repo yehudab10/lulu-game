@@ -158,6 +158,9 @@ module.exports = {
       await g(`(${Y}.SEM.onTime = 9, ${Y}.X.slow = true, ${Y}.X.pause = "peak", ${CD}.CAM.hold = true, true)`);
       await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "semOffice"); rt.lulu.obj.position.set(h.x + 1.5, 0, h.z + 1.2); rt.use(h); return true; })()`);
       await pickOpt(/My graduation/);
+      // (the menaheles' line waits for her ✕, and it comes only once Ima's model is in — on a slow machine after pickOpt had
+      //  stopped pressing, and nobody ever answered it: press on until the reference is out of her hands)
+      for (let k = 0; k < 400 && !await g(`${Y}.G.grad > 0`); k++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
       await t.until(`window.__lulu3d.ctx.purpose.debug.SEM.G.grad > 0`, "the reference is handed over", 40000);
       await t.until(`__lulu3d.ctx.purpose.debug.CASE.CAM.w > 0.95 && window.__interiors.room.data.pGradPeak === true`, "the page is up in her hands", 40000); await t.frames(3); await shots("sc-sem-reference", 1); await g(`(${Y}.X.pause = "hug", true)`); await t.frames(110); await shots("sd-sem-ima", 1); await g(`(${Y}.X.pause = "", true)`); await g(`(${CD}.CAM.hold = false, ${CD}.CAM.on = false, true)`);
       await closeAll(); await t.frames(30); await leave();

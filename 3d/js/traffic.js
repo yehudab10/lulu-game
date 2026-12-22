@@ -33,6 +33,9 @@ export function specOfModel(key) {
     return null;
 }
 
+/** How far ahead in time a driver sees her coming over into its lane (s). */
+const SEES_S = 1;
+
 /** The spawner's own random cars carry data.spawned (the shared highway takes over from exactly those). */
 const SPAWNED = () => ({ data: { spawned: true } });
 
@@ -172,13 +175,46 @@ export class Traffic {
         for (const w of c.wheels) w.rotation.x += c.speed * dt / 0.34;
     }
 
+    /**
+     * LULU'S CAR as a driver sees it (ci/traffichit): → { gap, v } — how far ahead of car c she is (middle to middle) and how
+     * fast she's going ITS way — or null when she isn't in its way. In its way = in its lane; or on her way INTO it (a merge
+     * off a ramp, a lane change, coming back across the road: her side gets there within a second); or in the lane it is
+     * itself moving into. An oncoming car keeps coming only at a player who is DRIVING AT IT (chicken is her choice, its
+     * near misses her bonus): one stopped or crossing in its lane it brakes for, like anybody. The same object every call.
+     */
+    herAhead(c) {
+        const me = this.me;
+        if (!me) return null;
+        const gap = (me.s - c.s) * c.dir;
+        if (!(gap > 0)) return null;
+        const off = me.d - c.d, w = Math.abs(off);
+        // (2.6 m, not a lane's 2.2: a car pulling out to pass her keeps braking until its side clears hers)
+        if (w >= 2.6 && !(off * me.vd < 0 && Math.abs(me.vd) > 0.6 && w - 2.6 < Math.abs(me.vd) * SEES_S)
+            && !(Math.abs(c.dTarget - c.d) > 0.3 && Math.abs(me.d - c.dTarget) < 2.2)) return null;
+        const v = me.vx * Math.sin(c.h) + me.vz * Math.cos(c.h);
+        if (c.dir < 0 && v < -3) return null;
+        const H = this._her || (this._her = { gap: 0, v: 0 });
+        H.gap = gap; H.v = Math.max(0, v);
+        return H;
+    }
+    /** Her speed limit for a driver `gap` m behind her doing v: it can always stop ≥ 9 m off, and even if she stops DEAD
+     *  (a barricade, a goat) it doesn't end up in her trunk. */
+    safeSpeed(gap, v) { return Math.min(Math.sqrt(v * v + 24 * Math.max(0, gap - 9)), Math.sqrt(40 * Math.max(0, gap - 6.5))); }
+    /** How hard car c brakes behind her (m/s²): 14, or as hard as it takes when she turned up close in front of it (≤ 24). */
+    brakeFor(c, gap, v) { return Math.min(24, Math.max(14, (c.speed * c.speed - v * v) / (2 * Math.max(0.5, gap - 6.5)))); }
+
     /** Main update. Returns events: [{type:"nearMiss"}...] */
     update(dt, player, playerS, playerD, difficulty, honked, time) {
         const events = [];
         // (laneFree: her car's lane — not on foot: foot's PROXY has no vF)
         // (not in a 🎉 party: its traffic is the SHARED, seeded one — every screen must see the same cars do the same thing)
         const solo = !(ctx.party && ctx.party.active);
-        if (solo && typeof player.vF === "number") { const m = this._me || (this._me = { s: 0, d: 0 }); m.s = playerS; m.d = playerD; this.me = m; } else this.me = null;
+        if (solo && typeof player.vF === "number") {
+            const m = this._me || (this._me = { s: 0, d: 0, vd: 0, vx: 0, vz: 0 }), h = this.road.point(playerS, playerD, this.tmp).h;
+            m.s = playerS; m.d = playerD; m.vx = player.vx || 0; m.vz = player.vz || 0;
+            m.vd = m.vz * Math.sin(h) - m.vx * Math.cos(h);        // (how fast she's coming across the lanes, + = to the right)
+            this.me = m;
+        } else this.me = null;
         this.spawnT -= dt;
         if (this.spawnT <= 0) { this.spawn(playerS, difficulty); this.spawnT = 0.35; }
 
@@ -240,16 +276,12 @@ export class Traffic {
                 // …and LULU herself, when she's in its lane ahead of it (our direction): a car she just passed used to plough
                 // into her the moment she braked or stopped ("Tailgating doesn't pay" — for being rear-ended). Her CAR only
                 // (it has a vF): on foot (foot's PROXY) the drivers' own rules apply (foot/index.js: footAttn / the beep)
-                // (2.6 m, not a lane's 2.2: a car pulling out to pass her keeps braking until its side clears hers)
-                // (an ONCOMING car only when she's going its way — the far carriageway down the lap; one she's facing
-                //  head-on keeps coming: chicken is her choice, and its near misses her bonus)
-                if (this.me && Math.abs(playerD - c.d) < 2.6) {
-                    const g = (playerS - c.s) * c.dir, along = (player.vx || 0) * Math.sin(c.h) + (player.vz || 0) * Math.cos(c.h);
-                    if (g > 0 && g < gap && (c.dir > 0 || along > 1)) { gap = g; ahead = { speed: Math.max(0, c.dir > 0 ? player.vF || 0 : along), hit: false }; }
-                }
+                // (who counts as ahead, merging, crossing or oncoming: herAhead)
+                const her = this.herAhead(c), HER = !!her && her.gap < gap;
+                if (HER) { gap = her.gap; ahead = her; }
                 let target = c.want;
                 if (ahead && gap < 26) {
-                    target = Math.min(target, ahead.hit ? 0 : ahead.speed - 1.5);
+                    target = Math.min(target, HER ? her.v - 1.5 : ahead.hit ? 0 : ahead.speed - 1.5);
                     // try to pass a slow / wrecked car
                     if (c.laneCooldown <= 0 && gap < 22) {
                         const lanes = c.dir > 0 ? LANES_OURS : LANES_ONCOMING;
@@ -261,9 +293,16 @@ export class Traffic {
                 // (a FAST car — a responding Hatzalah at 33+ m/s — can't stop from 26 m at the brakes' 14 m/s²: it needs ~39 m,
                 //  and rear-ended her as she slowed in its lane. No faster than it can still stop behind what's ahead, ≥ 9 m off,
                 //  braking a touch softer than its brakes (12 m/s²); at ordinary speeds it only reaches a little past 26 m)
-                if (ahead) target = Math.min(target, Math.sqrt(Math.max(0, ahead.hit ? 0 : ahead.speed) ** 2 + 24 * Math.max(0, gap - 9)));
+                if (ahead) target = Math.min(target, Math.sqrt(Math.max(0, HER ? her.v : ahead.hit ? 0 : ahead.speed) ** 2 + 24 * Math.max(0, gap - 9)));
+                if (HER) target = Math.min(target, this.safeSpeed(gap, her.v));
                 c.laneCooldown -= dt;
-                c.speed += Math.max(-14 * dt, Math.min(5 * dt, target - c.speed));
+                // (moving over into HER: she's beside it in that lane, or on her way there — back to where it came from)
+                if (this.me && Math.abs(c.dTarget - c.d) > 0.3 && Math.abs(this.me.s - c.s) < 7 && Math.abs(this.me.d - c.d) > 1.8
+                    && (Math.abs(this.me.d - c.dTarget) < 2.2 || Math.abs(this.me.d + this.me.vd * SEES_S - c.dTarget) < 1.2)) {
+                    const back = (c.dir > 0 ? LANES_OURS : LANES_ONCOMING).find(l => Math.abs(l - c.dTarget) > 1);
+                    if (back !== undefined && Math.abs(back - c.d) < 2.2) { c.dTarget = back; c.laneCooldown = 2; }
+                }
+                c.speed += Math.max(-(HER ? this.brakeFor(c, gap, her.v) : 14) * dt, Math.min(5 * dt, target - c.speed));
                 c.speed = Math.max(0, c.speed);
                 c.want += (c.base - c.want) * Math.min(1, dt * 0.25); // honk boosts fade
                 const ds = c.dTarget - c.d;

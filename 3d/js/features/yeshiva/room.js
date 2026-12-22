@@ -317,6 +317,7 @@ function waveTick(rt, V, dt) {
     //  barely saw it. Now the hush starts a step inside the front door and spreads out from HER through the lobby, the
     //  colonnade and down the whole hall: every head turns to look, then snaps down into the Gemara as it passes.)
     if (!V.in && L.z < ZF - 2.4 && !V.settled) { V.in = true; V.front = 0; shareWave(V); }
+    if (V.shareT0 != null && !V.sent) shareWave(V);
     if (V.in) V.front += dt * 8.5;
     if (V.in && !V.settled) HUM.level(V.front > 6 ? 0.14 : 1 - V.front / 7);
     // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
@@ -391,8 +392,12 @@ const zoneNow = () => (ctx.town && ctx.town.active ? ctx.town.id || "" : "");
 const wnow = () => (ctx.worldClock ? ctx.worldClock.now() : Date.now());
 function shareWave(V) {
     if (V.sent) return;
+    // (not while her connection is still hopping from the road's rooms to the town's — a slow phone walks in first, and nobody
+    //  inside ever heard of her: it waits for the right room, ≤ 8 s, with the moment she really stepped in)
+    if (V.shareT0 == null) V.shareT0 = Math.round(wnow());
+    if (ctx.mp && ctx.mp.inPlace && !ctx.mp.inPlace() && wnow() - V.shareT0 < 8000) return;
     V.sent = true;
-    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ywave", { r: "", z: zoneNow(), t0: Math.round(wnow()) }); } catch (e) { console.error("[yeshiva] share", e); }
+    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ywave", { r: "", z: zoneNow(), t0: V.shareT0 }); } catch (e) { console.error("[yeshiva] share", e); }
 }
 /** Someone else walked in: start the room's reaction to her on my screen (if I'm inside the same yeshiva and calm). */
 export function guestWave(d, peer = null) {
@@ -404,7 +409,8 @@ export function guestWave(d, peer = null) {
     const V = rt.data.V, el = (wnow() - d.t0) / 1000;
     if (el > GUEST.late || el < -5) return false;                                    // (too old: she's long settled in)
     if (V.guest || (V.in && !V.settled) || rt.busy || ctx.dialogOpen) return false;   // (my own wave is still on — we walked in together — or one already runs)
-    V.guest = { t0: d.t0, id: peer && peer.id, focus: new THREE.Vector3(0, 0, ZF - 3.4), beat: 0, was: { in: V.in, settled: V.settled, front: V.front } };
+    // (heard late — a slow phone, a slow line: it still plays through, never cut off as it starts)
+    V.guest = { end: Math.max(GUEST.end, el + 12), t0: d.t0, id: peer && peer.id, focus: new THREE.Vector3(0, 0, ZF - 3.4), beat: 0, was: { in: V.in, settled: V.settled, front: V.front } };
     V.focus = V.guest.focus;
     V.in = true; V.settled = false; V.front = 0;
     V.guests = (V.guests || 0) + 1; V.lastGuest = V.guest;
@@ -435,12 +441,16 @@ function guestTick(rt, V, dt) {
     }
     if (G.mg && mg && G.beat < 4) {
         const o = mg.p.obj, dx = F.x - o.position.x, dz = F.z - o.position.z, dd = Math.hypot(dx, dz);
-        if (dd > 2.2) { const st = Math.min(2.6 * dt, dd - 2.0); o.position.x += dx / dd * st; o.position.z += dz / dd * st; o.rotation.y = Math.atan2(dx, dz); mg.pose = { walk: 2.4 }; }
+        // (by the CLOCK that times the whole scene, not the frame's capped step: on a slow phone he was still on his way when
+        //  the room had already hummed back)
+        const wdt = Math.max(dt, Math.min(1, el - (G.mgEl != null ? G.mgEl : el))); G.mgEl = el;
+        if (dd > 2.2) { const st = Math.min(2.6 * wdt, dd - 2.0); o.position.x += dx / dd * st; o.position.z += dz / dd * st; o.rotation.y = Math.atan2(dx, dz); mg.pose = { walk: 2.4 }; }
         else { mg.pose = {}; o.rotation.y = Math.atan2(dx, dz); G.beat = 4; rt.bubble(D.MASHGIACH.hello, o, 3.4); }
     }
     // …and the room hums back (or she left: the same)
     const gone = a && a[0] !== "yeshiva" && el > 3;
-    if (el >= GUEST.end || gone) endGuest(rt, V);
+    // (…not while he's still on his way over to her)
+    if (gone || (el >= G.end && (G.beat >= 4 || el >= G.end + 10))) endGuest(rt, V);
 }
 function endGuest(rt, V) {
     const G = V.guest;

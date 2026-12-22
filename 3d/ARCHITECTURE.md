@@ -548,6 +548,20 @@ to stop a crash with it costing a heart. `traffic.config = { enabled, ours, onco
 VISIBLE (a feature that hides its far cars — the town's LOD, Free Roam's loops — must never leak an invisible body to the
 next owner, e.g. a chase cruiser). `traffic.road` is a getter for `world.road` (a district's streets while one is active).
 
+**Drivers see her (`ci/traffichit`).** `traffic.herAhead(car)` → `{ gap, v }` when Lulu's CAR is in that car's way — in its lane,
+on her way into it (her side gets there within `SEES_S`: a merge, a lane change, coming back across the road), or in the lane
+it is moving into — else null. An oncoming car only "keeps coming" at a player who is driving AT it; one stopped or crossing
+it brakes for. `traffic.safeSpeed(gap, v)` is the fastest it can go and still stop short of her, even if a barricade stops
+her dead; `traffic.brakeFor(car, gap, v)` how hard it brakes (14–24 m/s²). **A custom `ai` that isn't chasing her calls these
+three** (the ambulance does — `roadevents/drivers.js`), or it will sit on her bumper. The towns' cars that run on a CLOCK
+(party / online loops + the avenues' through traffic, `openworld/towntraffic.js`) hold back behind a player on each screen:
+`lagClock()` gives such a car its own clock, `data.lag` ms behind the shared one (`data.at` = that clock, so
+`townCarsAt(at)` is still its exact pose), and it catches up once the way is free. After `HOLD.patience` (15 s) behind somebody who
+just stands there it goes round them when that way is clear (`data.side` m to its left): one idle player never stops a street. **Anything that waits on a clock counts
+the REAL time since its last look, never the frame's `dt`** (capped at 1/20 s: on a phone under 20 fps the clock runs on
+faster than the hold, and the car creeps into her). Test `trafficyield` steps all of it at 60 / 30 / 20 steps a second and
+16–300 ms a frame.
+
 **🛣️ One shared highway (roadmap 47, `ci/sharedhighway`).** Online (multiplayer's `worldSky.on()`: connected, the world
 clock measured), on the one world's lap (a Cruise run — friends' own runs too), out on the highway (not in a town), and no
 party activity running: the highway's traffic is the party conveyor (`features/party/traffic.js`) on the WORLD clock —

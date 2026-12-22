@@ -24,6 +24,7 @@ import * as H from "../../hud.js";
 import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
+import { roomFor, baseOf } from "./place.js";
 import * as MEMORY from "./memory.js";
 import "./roommem.js";      // (🧠 ctx.roomMemory — a room remembers, golden rule 11 (d))
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
@@ -525,6 +526,9 @@ on("world:resting", e => {
     H.toast(`🌙 Online play is resting until ${t}. You can keep playing.`, "", { prio: 1, key: "worldResting" });
 });
 ctx.mp.event = (k, d) => N.sendRel(k, d);
+/** Connected, and in the room of the place she's in (not still hopping there: an event sent on the way is heard by the last
+ *  place's players only). true too when rooms don't go by place. */
+ctx.mp.inPlace = () => !!MP.connected && (MP.roomKind === "friend" || !WC.flag("place") || !MP.me || (MP.roomKind === "place" && baseOf(MP.room) === roomFor(MP.me.w)));
 // an emote as a reliable event (net.js sendEmote): shown once, with the same flood guard as the state's d.em; one that
 // arrives late (a newcomer catching up on the last 20 s) is old news — not shown
 on("mp:event", e => {

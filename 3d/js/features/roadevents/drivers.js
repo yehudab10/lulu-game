@@ -305,6 +305,10 @@ export async function spawnAmbulance(opts = {}) {
     const ai = (dt, c) => {
         E.t += dt;
         c.speed += (c.want - c.speed) * Math.min(1, dt * 1.5);
+        // (it brakes like any driver behind her — and for one who merges in front of it: it used to only ease toward her speed,
+        //  whatever the gap, and sat on her bumper until something stopped her)
+        const her = ctx.traffic.herAhead(c);
+        if (her) { const v0 = c.speed, cap = ctx.traffic.safeSpeed(her.gap, her.v); if (v0 > cap) c.speed = Math.max(cap, v0 - ctx.traffic.brakeFor(c, her.gap, her.v) * dt); }
         c.s += c.speed * c.dir * dt;
         c.d += Math.sign(c.dTarget - c.d) * Math.min(Math.abs(c.dTarget - c.d), 3 * dt);
         // traffic ahead pulls over (2D: cars veer to the shoulder)

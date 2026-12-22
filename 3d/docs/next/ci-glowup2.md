@@ -23,7 +23,7 @@ desktop 2.0–2.8 → 2.3–2.5 s, app 4.7–7.1 → 4.8–5.6 s. Garbage a fram
 `towntraffic` (Midwood: moving cars overlap) is red on plain main too (1 of 2 runs; here 3 of 3): the obstacles are identical on both sides
 (8,257, same positions); it's what `ci/traffichit` fixes.
 
-## Batch 2 — motion: WRITTEN ON `ci/glowup2`, NOT PHOTOGRAPHED, NOT MEASURED, NOT LANDED
+## Batch 2 — motion: reviewed, repaired and carried on in `ci-glowup3.md` (what follows is how it stood before)
 
 `ci/glowup2` = main + these files only. **Tested: one run of `posemotion` (2026-12-22), 7 of 8 checks green, one RED:** Lulu's wrists are 0.18 m from
 the cuffs (the limit is 0.17; the cop's 0.13): tune `CUFFED` for her rig and look at it, don't loosen the limit. Green there: no hand or foot jumps

@@ -336,7 +336,9 @@ function rayChunks(g, mat) {
             for (const k of L) bb.expandByPoint(v.fromBufferAttribute(pos, k));
             const sp = cg.boundingSphere = new THREE.Sphere(bb.getCenter(new THREE.Vector3()), 0);
             let r2 = 0; for (const k of L) r2 = Math.max(r2, sp.center.distanceToSquared(v.fromBufferAttribute(pos, k)));
-            sp.radius = Math.sqrt(r2);
+            // (a hair of margin: a ray exactly along a seam between two cells — or a flat chunk's box, which has no thickness —
+            //  missed both neighbours' bounds by the last decimal and went through the mesh; the triangles decide, not the box)
+            sp.radius = Math.sqrt(r2) + 1e-3; bb.expandByScalar(1e-3);
             const m = new THREE.Mesh(cg);
             m.userData.rayChunk = true;
             m.matrixAutoUpdate = false;

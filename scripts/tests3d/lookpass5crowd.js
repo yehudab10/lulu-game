@@ -28,7 +28,7 @@ module.exports = {
         for (const p of C.peds) { if (!p.out || p.dist == null || p.dist > 60) { R.last.delete(p); continue; }
           const near = C.lod.owners.indexOf(p) < 0 || C.lod.owners.indexOf(p) >= C.lod.n ? true : false;
           const was = R.last.get(p);
-          if (was && was.near !== near) { R.swaps.push(+p.dist.toFixed(1)); if (f - was.f < 30) R.flips++; R.last.set(p, { near, f }); }
+          if (was && was.near !== near) { R.swaps.push(+p.dist.toFixed(1)); if (f - was.f < 30) { R.flips++; (R.why = R.why || []).push({ to: near ? "near" : "far", figure: p.wasNear ? "full" : "stand-in", hid: !!p.occ, d: +p.dist.toFixed(1), n: f - was.f, nearR: +C.nearR.toFixed(1), look: p.look }); } R.last.set(p, { near, f }); }
           else if (!was) R.last.set(p, { near, f: -999 });
         }
         // a far walker's stand-in height over time (it should bob)
@@ -40,13 +40,13 @@ module.exports = {
     await t.hold(7, 1);
     for (const y of [-1, 1, -1]) { await t.stick(0, y); await t.frames(150); }
     await t.stick(0, 0); await t.hold(7, 0);
-    const R = await t.L(`(window.__cr.on = false, { swaps: window.__cr.swaps.slice(), flips: window.__cr.flips, bob: window.__cr.bob.slice() })`);
+    const R = await t.L(`(window.__cr.on = false, { why: window.__cr.why || [], swaps: window.__cr.swaps.slice(), flips: window.__cr.flips, bob: window.__cr.bob.slice() })`);
     const sw = R.swaps.filter(d => d > 15);
     const spread = sw.length ? Math.max(...sw) - Math.min(...sw) : 0, bob = R.bob.length > 5 ? Math.max(...R.bob) - Math.min(...R.bob) : 0;
     console.log("   · crowd", JSON.stringify({ swaps: sw.length, min: Math.min(...sw), max: Math.max(...sw), spread: +spread.toFixed(1), flips: R.flips, bobCm: +(bob * 100).toFixed(1), bobN: R.bob.length }));
     t.check(`people changed figure as she ran by (${sw.length} times)`, sw.length >= 6);
     t.check(`…spread out, not on one line (${spread.toFixed(1)} m between the nearest and farthest change ≥ 4)`, spread >= 4);
-    t.check(`…and nobody flickers (${R.flips} changed twice within a second)`, R.flips === 0);
+    t.check(`…and nobody flickers (${R.flips} changed twice within a second)`, R.flips === 0, JSON.stringify(R.why));
     t.check(`a far walker's stand-in bobs with her step (${(bob * 100).toFixed(1)} cm)`, bob >= 0.02);
   },
 };

@@ -160,6 +160,7 @@ on("interior:enter", e => {
             if (h && !h._purposeGrad) {
                 h._purposeGrad = true;
                 const act = h.action, lab = h.label, ready = () => X.live() && !G.grad && count().n >= Y.need;
+                if (ready()) ensureModels(["imaPerson"]).catch(() => { });      // (loading while she crosses the lobby: no standing about at the desk)
                 h.label = r => (ready() ? Y.gradYes : typeof lab === "function" ? lab(r) : lab);
                 h.action = async (r, hh) => {
                     if (!ready()) return act(r, hh);
