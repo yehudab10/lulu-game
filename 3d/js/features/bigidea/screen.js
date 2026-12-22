@@ -17,7 +17,7 @@ css("bigidea", `
 .card.bi-card { width: min(560px, 100%); max-height: 96vh; padding: 14px 16px 12px; text-align: left; color: var(--ink); overflow: auto;
   background: #FFFBF0 linear-gradient(rgba(74,136,214,.13) 1px, transparent 1px) 0 0 / 100% 22px; background-image: linear-gradient(rgba(74,136,214,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(74,136,214,.13) 1px, transparent 1px); background-size: 22px 22px; }
 .bi { display: grid; gap: 10px; }
-.card.bi-card p.bi-say { font-weight: 700; font-size: 25px; line-height: 1.42; margin: 0; }
+.card.bi-card p.bi-say { font-weight: 700; font-size: 20.5px; line-height: 1.42; margin: 0; }
 .bi-w { font: inherit; border: 0; cursor: pointer; padding: 0 9px 2px; margin: 0 1px; border-radius: 12px; color: #fff; background: var(--c); box-shadow: 0 3px 0 rgba(43,27,46,.22); -webkit-box-decoration-break: clone; box-decoration-break: clone; display: inline; text-align: left; line-height: 1.5; transition: transform .1s; }
 .bi-w:active, .bi-card button:active { transform: scale(.96); }
 .bi-w.focus { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -43,6 +43,7 @@ css("bigidea", `
 .bi-tug.l span { justify-content: flex-start; padding-left: 14px; } .bi-tug.r span { justify-content: flex-end; padding-right: 14px; }
 .bi-tug u { position: absolute; left: var(--p); top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(43,27,46,.3); display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .bi-tug u svg { width: 20px; height: 20px; }
+.card.bi-card p.bi-odds { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: -3px 2px 0; font-size: 14px; line-height: 1.3; } body.tv .card.bi-card p.bi-odds { font-size: 21px; }
 .bi-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 600; }
 .bi-facts span { display: inline-flex; align-items: center; gap: 5px; }
 .bi-risk { font-size: 14px; line-height: 1.3; display: flex; gap: 7px; align-items: flex-start; } .bi-risk svg { flex: none; margin-top: 1px; }
@@ -123,11 +124,11 @@ function fresh(fix = {}) {
 const pic = (n, k, size) => icon(hasIcon(n) ? n : hasIcon(k) ? k : "sparkle", { size });
 function answers() {
     const i = V.idea, W = E.worldOf(i), key = JSON.stringify([i, W]);
-    if (V.key !== key) { V.key = key; V.ans = I.answer(i, W, 60); }
+    if (V.key !== key) { V.key = key; V.ans = I.answer(i, W, 60); V.ans.fought = I.oddsFought(i, W, 40); }
     return V.ans;
 }
-function sentenceHtml(i, tappable) {
-    const L = I.words(i, E.worldOf(i)), parts = L.map((w0, n) => {
+function sentenceHtml(i, tappable, W = E.worldOf(i)) {
+    const L = I.words(i, W), parts = L.map((w0, n) => {
         const w = n === L.length - 1 ? Object.assign({}, w0, { text: w0.text + "." }) : w0;      // (the full stop stays with its word)
         if (!tappable) return `<span class="bi-t">${esc(w.text)}</span>`;
         const slot = w.slot === "tue" || w.slot === "permit" ? "how" : w.slot;
@@ -136,6 +137,8 @@ function sentenceHtml(i, tappable) {
     return `<p class="bi-say">I'm going to ${parts.join(" ")}</p>`;
 }
 const voiceHtml = (v, k) => `<div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(v.who, v.name)}</span><span class="bi-b" data-voice><b>${esc(v.name)}${v.how ? ` <i>will fight it ${esc(v.how)}</i>` : ""}</b>${esc(v.say)}</span></div>`;
+/** The odds as the end of a sentence. */
+const ODD = { "It'll probably work.": "likely", "It might well work.": "maybe", "It could go either way.": "a coin toss", "It'll be hard.": "hard", "They'll stop it.": "no chance to speak of" };
 const minutes = b => Math.max(1, Math.round((CLOCK.first + (b - 1) * CLOCK.beat) / 60));
 function factsHtml(i) {
     const P = I.price(i, E.worldOf(i)), t = I.WHERE[i.where].town, L = [];
@@ -168,7 +171,7 @@ function paint(focus) {
           ${chips.length ? `<div class="bi-chips">${chips.map(c => `<button class="bi-chip" id="biC_${c[0]}">${esc(c[1])}</button>`).join("")}</div>` : ""}
           <div class="bi-r"><div class="bi-side yes"><h4>${icon("heart", { size: 18 })}${UI.yes}</h4>${a.for.slice(0, small ? 2 : n).map(voiceHtml).join("")}</div>
           <div class="bi-side no"><h4>${icon("horn", { size: 18 })}${UI.no}</h4>${a.against.slice(0, small ? 2 : n).map((v, k) => voiceHtml(v, k + 2)).join("")}</div></div>
-          ${tug(a.odds * 100, a.say)}${factsHtml(i)}
+          ${tug(a.odds * 100, "")}<p class="bi-odds"><span>Leave it to them: <b>${esc(ODD[I.oddsSay(a.odds)])}</b></span><span>Fight for it: <b>${esc(ODD[I.oddsSay(a.fought)])}</b></span></p>${factsHtml(i)}
           ${a.risks[0] ? `<div class="bi-risk">${icon("warn", { size: 18 })}<span>${esc(a.risks[0].say)}</span></div>` : ""}
           ${why ? `<div class="bi-no">${esc(why)}</div>` : ""}${say.join("")}
           <div class="bi-go"><button class="btn alt" id="biClose" aria-label="${UI.back}">${icon("close", { size: 20 })}</button><button class="btn alt" id="biDice">${icon("dice", { size: 24 })}${UI.dice}</button><button class="btn primary" id="biGo"${why ? " disabled" : ""}>${UI.sure}</button></div></div>`;
@@ -222,12 +225,12 @@ function go() {
 // ── one idea she's started ───────────────────────────────────────────────────────────────────────────────────
 const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What's different in the sentence they'd settle for. */
-function differs(a, b) { const W = E.worldOf(a), x = I.words(a, W), y = I.words(b, W); const d = y.find(w => !x.some(z => z.slot === w.slot && z.text === w.text)); return d ? d.text : ""; }
+function differs(a, b) { const W = E.world(I.WHERE[a.where].town), x = I.words(a, W), y = I.words(b, W); const d = y.find(w => !x.some(z => z.slot === w.slot && z.text === w.text)); return d ? d.text : ""; }
 function runPage(id, focus) {
     const r = E.runOf(id);
     if (!r) { close(); return false; }
     V.page = "run"; V.run = id; V.open = true;
-    const W = E.worldOf(r.idea), F = r.fights.filter(f => (r.st === "on" && f.on && f.left) || (V.reply && V.reply.who === f.who)), wait = r.st === "on" && !F.length;
+    const W = E.worldOf(r), F = r.fights.filter(f => (r.st === "on" && f.on && f.left) || (V.reply && V.reply.who === f.who)), wait = r.st === "on" && !F.length;
     const st = { on: r.up > 66 ? "It's going your way." : r.up > 33 ? "It could go either way." : "You're losing them.", stands: "It stands.", fell: "They won.", done: "It happened.", over: "It's over." }[r.st];
     const fights = F.map((f, k) => {
         const said = V.reply && V.reply.who === f.who ? V.reply : null, open = f.left && r.st === "on";
@@ -238,7 +241,7 @@ function runPage(id, focus) {
     }).join("");
     const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
     const head = r.st !== "on" ? headline(r) : "";
-    const html = `<div class="bi">${sentenceHtml(r.idea, false)}${tug(r.st === "fell" ? 0 : r.st === "stands" || r.st === "done" ? 100 : r.up, st)}
+    const html = `<div class="bi">${sentenceHtml(r.idea, false, E.worldOf(r))}${tug(r.st === "fell" ? 0 : r.st === "stands" || r.st === "done" ? 100 : r.up, st)}
       ${r.st === "stands" && head ? `<p class="bi-news"><b>${esc(head)}</b></p>` : ""}${fights ? `<div class="bi-fs">${fights}</div>` : ""}
       ${wait ? `<p class="bi-news">${esc((news[0] || {}).text || UI.began[0])}</p>` : news.map(n => `<p class="bi-news">${esc(n.text)}</p>`).slice(0, F.length ? 1 : 3).join("")}
       <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button>${E.ON(r) ? `<button class="btn alt" id="biStop">${V.sure ? "Yes, call it off" : "Call it off"}</button>` : ""}</div></div>`;
@@ -266,7 +269,7 @@ function suggestions(town) {
 export function phonePage(el, api) {
     const go = E.going(), ended = E.S.runs.filter(r => !E.ON(r)).slice(0, 2), town = E.hereTown(), N = E.nums(town);
     const mood = Object.keys(I.NUMBERS).filter(k => Math.abs(N[k] || 0) >= 8).sort((a, b) => Math.abs(N[b]) - Math.abs(N[a])).slice(0, 3).map(k => (N[k] > 0 ? I.NUMBERS[k].up : I.NUMBERS[k].down));
-    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r.idea)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
+    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
     if (!V.three || V.three.n !== E.S.next || V.three.town !== town) V.three = { n: E.S.next, town, L: suggestions(town) };
     const idea = (i, k) => `<button class="btn lp-row" data-idea="${k}"><span class="lp-av">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(i, E.worldOf(i)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${esc(I.voices(i, E.worldOf(i)).find(v => v.score > 0).name)} would love it</small></span></button>`;
     el.innerHTML = `<button class="btn primary" id="biNew">${icon("bulb", { size: 24 })} ${UI.fresh}</button>

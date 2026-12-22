@@ -2,6 +2,7 @@
 //   blocks.js · people.js  the data: verbs, things, places, ways · the people who want things and how they fight
 //   ideas.js    PURE, the contract with features/works: a sentence → its price, who's for / against, what happens beat by beat
 //   data.js     the switch (`?bigidea=0`), the clock, the screen's words · engine.js  her runs, the towns' numbers + purses
+//   notice.js  PURE: size 1–5 → who notices, what they say and do, how the feeling changes with time
 //   ties.js    the street, the paper and the group chat talk about it · faces.js  the people, drawn
 //   screen.js   the sentence screen, what she's started, answering a fight
 // She opens it from 📱 › My stuff (one row). ctx.bigidea = { on, open(o), town(t), going(), debug }.
@@ -11,6 +12,7 @@ import * as I from "./ideas.js";
 import * as E from "./engine.js";
 import * as SC from "./screen.js";
 import * as TIES from "./ties.js";
+import * as N from "./notice.js";
 import { UI } from "./data.js";
 
 hook("tick", E.tick, 0);
@@ -28,7 +30,7 @@ ctx.bigidea = {
     open: o => SC.open(o),
     /** A town's numbers (−100 … 100; {} = as always). Others read these. */
     town: t => (E.live() ? E.nums(t) : {}),
-    going: () => E.going().map(r => ({ id: r.id, idea: r.idea, st: r.st, town: r.town })),
+    going: () => E.going().map(r => ({ id: r.id, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
     ideas: I,
-    debug: { E, S: E.S, SC, I, TIES },
+    debug: { E, S: E.S, SC, I, TIES, N },
 };

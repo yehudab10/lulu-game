@@ -33,7 +33,10 @@ export function world(town) {
     return { town, mayor: isMayor(town) ? town : "", rung: typeof rung === "number" ? rung : 0, fame: Math.max(lvl("generous"), lvl("trusted")), fear: lvl("feared"), chest: purse(town), nums: nums(town) };
 }
 const townOf = i => I.WHERE[i.where].town;
-export const worldOf = idea => world(townOf(idea));
+/** The world an idea is judged in: a new one by who she is now; a started one by who she was that day (the row every machine agrees on). */
+export const worldOf = x => (x && x.idea ? (x.w ? Object.assign(I.worldFor({ i: ["", "", x.idea.where], w: x.w }), { chest: purse(townOf(x.idea)) }) : world(townOf(x.idea))) : world(townOf(x)));
+/** The row everybody shares (ideas.js › Row): friends, features/works, the relay. */
+export const rowOf = run => { const i = run.i0 || run.idea; return I.cleanRow({ id: run.id, by: "", n: "", i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: run.w || [], t: run.at, b: run.b, a: run.a, c: run.c }); };
 export const works = () => !!(ctx.works && ctx.works.raise);
 const same = (a, b) => a.do === b.do && a.what === b.what && a.where === b.where;
 export const ON = r => r.st === "on" || r.st === "stands";
@@ -59,7 +62,8 @@ export function begin(idea) {
     const W = worldOf(idea), P = I.price(idea, W), town = townOf(idea);
     if (P.hers && !buyExtra("idea", idea.do + ":" + idea.what, P.hers).ok) return null;
     if (P.town) S.purse[town] = purse(town) - P.town;
-    const run = I.start(I.clean(idea), W, 0, "i" + S.next++);
+    const w = I.packWorld(idea, W), i0 = I.clean(idea), run = I.start(i0, I.worldFor({ i: ["", "", idea.where], w }), 0, "i" + (S.next++) + Math.floor(Math.random() * 1e9).toString(36));
+    Object.assign(run, { w, i0, a: [], c: [], at: Date.now(), age: 0 });
     run.t = CLOCK.first; run.paid = P.hers; run.town = town;
     S.runs.unshift(run);
     news(run, UI.began[Math.floor(I.roll(run.id, idea.seed) * UI.began.length)]);
@@ -77,13 +81,14 @@ export const going = () => S.runs.filter(ON);
 
 /** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
 export function answerFight(run, who, act, pick = 0) {
-    const W = worldOf(run.idea), A = I.acts(run, who, W).find(a => a.id === act);
+    const W = worldOf(run), A = I.acts(run, who, W).find(a => a.id === act);
     if (!A) return { no: "" };
     if (A.cost && !canPay(A.cost)) return { no: UI.broke };
     if (A.cost && !buyExtra("idea", "answer:" + who, A.cost).ok) return { no: UI.broke };
     const f0 = run.fights.find(f => f.who === who), tried = f0.tried || 0;
     const r = I.act(run, who, act, W, FORCE.roll == null ? undefined : FORCE.roll, pick), L = REPLIES[act][r.ok ? 0 : 1];
     const say = L[Math.floor(I.roll(run.id, who, act, tried, "say") * L.length)] || "";
+    if (run.a) run.a.push([run.b, who, act, pick]);
     Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights });
     news(run, `${f0.name}: “${say}”`, { who });
     saveSoon();
@@ -101,8 +106,9 @@ export function stop(run) {
 
 /** One beat of one idea. */
 export function beatRun(run) {
-    const W = worldOf(run.idea), town = townOf(run.idea), was = run.st, r = I.step(run, W, run.b + 1);
+    const W = worldOf(run), town = townOf(run.idea), was = run.st, r = I.rowBeat(run, { a: [], c: run.c || [] }, W, run.b + 1);
     Object.assign(run, r.run);
+    if (was !== "on") run.age = (run.age || 0) + 1;
     for (const e of r.events) { news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
     if (was === "stands") {
         if (r.bill.town) { if (purse(town) >= r.bill.town) S.purse[town] = purse(town) - r.bill.town; else lapse(run); }
@@ -119,6 +125,7 @@ export function beatRun(run) {
 function lapse(run) { run.st = "over"; news(run, UI.kept); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea }); }
 /** A morning or an evening for the towns: the standing ideas cost and bring, the numbers move, second effects are noticed. */
 export function calmBeat() {
+    for (const r of S.runs) if (!ON(r)) r.age = (r.age || 0) + 1;      // (people get used to it being gone, too)
     const mine = S.runs.filter(r => r.st === "stands");
     let till = 0, k = 0;
     for (const r of mine) { const paid = r.paid || 0, shop = I.isBusiness(r.idea); beatRun(r); if (shop && r.st === "stands") till += I.tillOf(paid, k++); }

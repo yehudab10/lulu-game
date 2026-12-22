@@ -48,7 +48,7 @@ export const WHAT = {
     // prices — `push` is what happens when the price goes UP by one
     rents: W("price", "The rents", { a: "the rents", the: "the rents", bare: "the rents", free: "apartments" }, 380, 34, { rent: 1 }, { rents: 9 }),
     groceries: W("price", "Food prices", { a: "the price of groceries", the: "the price of groceries", bare: "the price of groceries", free: "groceries" }, 320, 28, { dear: 1 }, { food: 9 }),
-    slice: W("price", "A slice", { a: "the price of a slice of pizza", the: "the price of a slice of pizza", bare: "the price of a slice of pizza", free: "pizza" }, 160, 14, { dear: 1, fun: -0.3 }, { food: 4 }, { say: { shops: "My slice! They're talking about MY slice!" } }),
+    slice: W("price", "A slice", { a: "the price of a slice of pizza", the: "the price of a slice of pizza", bare: "the price of a slice of pizza", free: "pizza" }, 160, 14, { dear: 1, fun: -0.3 }, { food: 4 }, { say: { shops: "@My slice! They're talking about MY slice!" } }),
     bagels: W("price", "Bagels", { a: "the price of a bagel", the: "the price of a bagel", bare: "the price of a bagel", free: "bagels" }, 150, 13, { dear: 1, sweet: -0.3 }, { food: 4 }),
     pickles: W("price", "Pickles", { a: "the price of pickles", the: "the price of pickles", bare: "the price of pickles", free: "pickles" }, 120, 10, { dear: 0.7, pickle: -1 }, { food: 3 }),
     meters: W("price", "Parking meters", { a: "the parking meters", the: "the parking meters", bare: "the parking meters", free: "parking" }, 220, 18, { fines: 1, traffic: -0.5 }, { traffic: -4, trust: -2 }),
@@ -179,7 +179,7 @@ export const HOW = {
     favour: { card: "A favour called in", icon: "phone", say: { any: "by calling in a favour" }, pay: 0.35, pull: 37, by: { rung: 6 }, adds: { shady: 0.5 } },
     crowd: { card: "A crowd behind me", icon: "friends", say: { any: "with a crowd behind me", word: "through a megaphone, with a crowd behind me" }, pay: 0.25, pull: 44, by: { fame: 9 }, adds: { crowd: 1, loud: 1 } },
     family: { card: "The Don's cousins", icon: "hat", say: { any: "with help from two of the Don's larger cousins" }, pay: 0.5, pull: 66, by: { fear: 5 }, adds: { shady: 1.4 } },
-    nerve: { card: "I won't ask anybody", icon: "walk", say: { any: "without asking anybody", word: "and I won't say where I heard it" }, pay: 0.6, pull: 46, by: { fear: 3, fame: 3 }, adds: { shady: 1 } },
+    nerve: { card: "I won't ask anybody", icon: "walk", say: { any: "without asking anybody", word: "and I won't say where I heard it" }, pay: 0.6, pull: 48, by: { fear: 6, fame: 5, rung: 3 }, adds: { shady: 1 } },
 };
 
 /** The town's memory: the plain numbers, −100 … 100, 0 = as always. `up` / `down` = how people put it. */

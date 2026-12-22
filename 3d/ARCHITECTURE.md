@@ -6860,6 +6860,11 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   (`effects`), louder where it hurts (`FEELS`: noise among homes). Each interest's `want` × that = for or against, how much, and the line
   they say. The start = the way's `pull` + who she is + the two sides; every beat the fights push down, friends push up, a risk may
   bite. ≤ 0 = it fell; all fights over = it stands. Same idea + world + beat = the same answer on every machine.
+- **Who notices** (`notice.js`, pure): `loud(run)` = size, more while it's fought over, less once people are used to it → `REACH[n]` says
+  what it reaches; `knows(run, world, { town, street })`, `person(run, world, at, k)` → what the k-th person says + does (`act`: stop / point /
+  photo / argue / look / pass — nothing plays the gestures yet), `topic(run)` → a picket line (its id travels between friends).
+- **One row for everybody** (`ideas.js › ONE ROW`): who she was that day, the beats it has lived, her answers, other players' yes / no by beat.
+  `replay(row)` works out the run; whether an answer WORKED is rolled there, never sent. `engine.js › rowOf(run)`; `ctx.bigidea.going()[i].row`.
 - **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
   *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
   push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.

@@ -4,7 +4,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 
 ## Where it stands
 - **Step 1, landed 2026-12-22:** the contract (`ideas.js`), the data, the sentence screen, fights and answers, the towns' numbers with
-  second effects, the street / the paper / the group chat. Sentences that need a building are left out until `ctx.works.raise` exists
+  second effects, size 1–5 and who notices (street, paper, radio, chat, a picket line), the shareable row + `replay`. Sentences that need a building are left out until `ctx.works.raise` exists
   (`I.needsWorks`, `E.works()`).
 - **Step 2, next — the ties.** `ctx.bigidea.town(id)` gives the numbers; nothing outside reads them yet. To do: shop prices, rents (hers as a
   landlord and as a tenant), election mood (`careers/govern.js › record`), protests at City Hall (`TOPIC_HOOK`), court for a lawsuit and a
@@ -15,11 +15,15 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 
 ## Decided
 - A beat = 3 minutes of play while people fight over it, 15 once it stands (a morning / an evening).
-- The odds are 60 real plays of the idea with nobody answering the fights, not a made-up number.
+- The odds are real plays of the idea: once with nobody answering, once with a reasonable player (one answer a beat, 600 coins). Shown as "leave it to them" / "fight for it".
+- Children and Ima: talk or meet halfway only (menu, `act()`, `cleanRow`).
+- How hard a big idea is comes from the idea alone; who she is makes it LOUDER, not harder.
 - "By order of the mayor" from somebody who isn't the mayor is allowed: it's forged, starts weaker, and may be found out.
 - "Close" and "tear down" only take things we made up (the cart with the rude sign), never another feature's shop, never a player's.
 - A shop of hers pays 1/240 of what she put in each calm beat (close to a house's yield); other people's money never pays her.
 
 ## Unsure of
-- About half of all sentences come out "It'll probably work" for somebody who walks away. Tune `ideas.js › TUNE` (`push`, `luck`) after real play.
+- The hardest road is a coaster with no permit for a nobody (about 1 in 10 even when fought for).
+- `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
+- Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
 - A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).

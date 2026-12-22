@@ -23,7 +23,7 @@
 // price(idea).beats beats; run.st "stands" = opening day, "fell" = ctx.works.remove(id). opts.permit "none" / "bent" = no permit.
 // Same idea + same world + same beat = the same answer on every machine. Change this file ONLY by adding to it.
 import { DO, WHAT, WHERE, HOW, GROUP, KINDS, FEELS, REACH, SIZES, TUESDAYS, PERMIT, TAG_PUSH, NUMBERS, RIPPLES } from "./blocks.js";
-import { INTERESTS, FIGHTS, RISKS } from "./people.js";
+import { INTERESTS, FIGHTS, RISKS, NAMED } from "./people.js";
 export { DO, WHAT, WHERE, HOW, KINDS, NUMBERS, INTERESTS, FIGHTS, RISKS, RIPPLES };
 
 export const V = 1;
@@ -34,6 +34,7 @@ export const TUNE = {
     help: 0.3,                            // what a voice for it adds each beat while it's being decided
     push: [0.35, 1.3],                     // a fight's push × (how much they mind it / 3.6), inside these
     luck: 40,                              // how much the mood that week matters (± half of it)
+    big: [0, -4, 0, 7, 16, 23], bigPush: [1, 1, 1, 1.15, 1.3, 1.4],            // a bigger idea starts further back: it needs her
     maxFights: 4,                          // so many fight; the rest only talk
     payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
@@ -114,7 +115,7 @@ export function effects(idea, world) {
     const k = (SIZES[o.size == null ? 1 : o.size] || SIZES[1]).tags * (o.tue ? TUESDAYS.tags : 1);
     add(T.tags, signOf(idea) * k); add(D.adds, o.tue ? 0.6 : 1); add(H.adds, 1);
     if (H.forged && !mayorOf(idea, world)) add(H.forged.adds, 1);
-    if (o.permit) add({ shady: o.permit === "none" ? 1.5 : 1 }, 1);
+    if (o.permit) add({ shady: o.permit === "none" ? 0.6 : 0.5 }, 1);
     for (const f of P.tags) for (const t in FEELS[f] || {}) if (e[t]) e[t] *= FEELS[f][t];
     e.fresh = 1;
     for (const t in e) { e[t] = r1(e[t]); if (!e[t]) delete e[t]; }
@@ -151,7 +152,20 @@ export const tillOf = (paid, n) => Math.round((paid / TUNE.payback) * Math.pow(T
 
 // ── who's for it, who's against it ───────────────────────────────────────────────────────────────────────────
 export const faceOf = (who, town) => { const I = INTERESTS[who]; return I ? (I.faces && I.faces[town]) || I.name : who; };
-const lineOf = (l, idea, who) => (Array.isArray(l) ? pickOf(l, idea.seed, who, idea.do, idea.what, idea.where, "l") : l);
+/** The idea in a breath, as people say it: "a pickle shop", "no more pigeons", "cheaper bagels", "a tax on Tuesdays". */
+export function gist(idea) {
+    const T = WHAT[idea.what], d = idea.do, x = Object.assign({}, idea, { do: "fund" }), a = canSize(idea) ? thing(Object.assign(x, { do: idea.do })) : T.a, s = {
+        freeze: `${T.free || T.bare} at one price`, cut: `cheaper ${T.free}`, raise: `dearer ${T.free}`, free: T.free ? `free ${T.free}` : `${T.a}, for free`, ban: `no more ${T.bare}`, allow: `${T.bare}, as much as anybody likes`, tax: `a tax on ${T.bare}`,
+        guard: `a guard next to ${T.the}`, close: `no more ${T.bare}`, buy: `${T.the}, bought up`, rename: `a new name for ${T.the}`, paint: `${T.the}, painted`, move: `${T.the}, six feet over`, tear: `no more ${T.the.replace(/^the /, "")}`, spread: `the talk that ${T.bare}`,
+    }[d] || a;
+    return s + ((idea.opts || {}).tue ? ", on Tuesdays" : "");
+}
+/** One of a person's lines, filled in. "@…" = only the interest's first face says it. */
+function lineOf(l, idea, who, town) {
+    const own = faceOf(who, town) === INTERESTS[who].name, L = [].concat(l || []).filter(x => x && (own || x[0] !== "@")).map(x => x.replace(/^@/, ""));
+    return L.length ? pickOf(L, idea.seed, who, idea.do, idea.what, idea.where, "l") : "";
+}
+const says = (s, idea) => { const g = gist(idea), w = WHERE[idea.where].say; return s.split("{gist}").join(g).split("{Gist}").join(cap(g)).split("{where}").join(w).split("{Where}").join(cap(w)); };
 /** Everybody's mind: [Voice], the ones who care most first. */
 export function voices(idea, world) {
     const e = effects(idea, world), town = WHERE[idea.where].town, T = WHAT[idea.what], out = [];
@@ -164,13 +178,30 @@ export function voices(idea, world) {
         if (!score) continue;
         const side = Math.sign(score), top = parts.filter(p => Math.sign(p[0]) === side).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0];
         const tag = top[1], less = e[tag] < 0 ? 1 : 0;
-        const own = T.say && T.say[who], mine = Array.isArray(own) ? own[signOf(idea) < 0 ? 1 : 0] : own;
-        const say = mine || (I.lines ? pickOf(I.lines, idea.seed, who, idea.do, idea.what, idea.where) : lineOf(I.want[tag][1 + less], idea, who));
+        const own = T.say && T.say[who], mine = lineOf(Array.isArray(own) ? own[signOf(idea) < 0 ? 1 : 0] : own, idea, who, town);
+        const named = lineOf((NAMED[who] || [])[side > 0 ? 0 : 1], idea, who, town), byName = named && roll(idea.seed, who, idea.do, idea.what, idea.where, "n") < 0.5;
+        const say = mine || (byName && says(named, idea)) || (I.lines ? pickOf(I.lines, idea.seed, who, idea.do, idea.what, idea.where) : lineOf(I.want[tag][1 + less], idea, who, town)) || says(named, idea);
         const v = { who, name: faceOf(who, town), group: I.who, icon: I.icon, score, tag, less: !!less, say, fill: !!I.fill };
         if (score < 0) { v.fight = pickOf(I.fight, idea.seed, who, idea.do, idea.what, idea.where, idea.how); v.how = FIGHTS[v.fight].how; }
         out.push(v);
     }
     return out.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
+}
+/** HOW BIG IT IS, 1–5: what it costs, how far it reaches, how loud / tall / strange it is, and who's doing it (a mayor's or a famous
+ *  person's small thing is a bigger thing). 1 whoever walks past · 2 the block · 3 the town · 4 the front page · 5 every town.
+ *  run (optional): it grows while people fight over it. */
+export function size(idea, world, run) {
+    const T = WHAT[idea.what], D = DO[idea.do], P = WHERE[idea.where], o = idea.opts || {}, z = SIZES[o.size == null ? 1 : o.size] || SIZES[1], w = world || {}, e = effects(idea, world);
+    let s = Math.log2(1 + T.cost * D.cost * z.cost / 200) * 0.52 + { town: 2.3, street: 0.95, shore: 1, lot: 0.5 }[P.kind];
+    if (T.kind === "price") s += Math.abs(signOf(idea)) * 0.75;                                             // (a price nobody pays any more is news)
+    for (const t of ["loud", "tall", "silly", "crowd", "danger"]) s += Math.min(3, Math.abs(e[t] || 0)) * 0.09;
+    if (["ban", "allow", "tax"].includes(idea.do)) s += 0.3;
+    if (T.kind === "rumour") s -= 1.3;
+    if (o.tue) s -= 1;
+    if (mayorOf(idea, w)) s += 0.35;
+    s += Math.max(w.fame || 0, w.fear || 0) * 0.12 + (w.rung || 0) * 0.06;
+    if (run && run.st === "on") s += Math.min(0.8, run.fights.filter(f => f.on && f.left).length * 0.25);
+    return clamp(Math.round(s), 1, 5);
 }
 function sides(idea, world) {
     const all = voices(idea, world), side = s => {
@@ -192,28 +223,44 @@ export function startAt(idea, world, S) {
     const H = HOW[idea.how], w = world || {}, s = S || sides(idea, world), sum = l => l.reduce((a, v) => a + Math.min(5, Math.abs(v.score)), 0);
     let up = H.pull + (H.forged && !mayorOf(idea, world) ? H.forged.pull : 0);
     for (const k in H.by) up += H.by[k] * (k === "trust" ? ((w.nums || {}).trust || 0) : Math.max(0, w[k] || 0));
-    return clamp(Math.round(up + sum(s.yes) * TUNE.lift - sum(s.no) * TUNE.drag), 6, 94);
+    return clamp(Math.round(up + sum(s.yes) * TUNE.lift - sum(s.no) * TUNE.drag - TUNE.big[size(idea, {})]), 6, 94);
 }
-export const ODDS = [[0.85, "It'll probably work."], [0.6, "It might well work."], [0.4, "It could go either way."], [0.15, "It'll be hard."], [0, "Nobody has ever pulled this off."]];
+export const ODDS = [[0.85, "It'll probably work."], [0.6, "It might well work."], [0.4, "It could go either way."], [0.15, "It'll be hard."], [0, "They'll stop it."]];
 export const oddsSay = p => (ODDS.find(o => p >= o[0]) || ODDS[ODDS.length - 1])[1];
+/** One whole idea played to its end. how: 0 = she starts it and walks away · 1 = she answers one of them each beat, the likeliest way
+ *  she can afford (`purse` coins for answers) — a reasonable player, not a clever one. → { st, run, spent, idea } */
+export function play(idea, world, id, how = 0, purse = 600) {
+    let run = start(idea, world, 0, id), spent = 0;
+    for (let b = 1; b < 60 && run.st === "on"; b++) {
+        run = step(run, world, b).run;
+        if (!how || run.st !== "on") continue;
+        const f = run.fights.filter(x => x.on && x.left).sort((a, c) => c.push * c.left - a.push * a.left)[0];
+        if (!f) continue;
+        const A = acts(run, f.who, world).filter(a => a.cost + spent <= purse && a.id !== "change" && a.p >= 0.3).sort((a, c) => c.p - a.p)[0] || acts(run, f.who, world).find(a => a.id === "change");
+        if (A) { const r = act(run, f.who, A.id, world); run = r.run; spent += r.cost; }
+    }
+    return { st: run.st, run, spent, idea: run.idea };
+}
+/** Her chance if she FIGHTS for it (played out by a reasonable player). Never 0, never 1: nobody knows that much. */
+export const oddsFought = (idea, world, n = 40) => { let won = 0; for (let i = 0; i < n; i++) { const r = play(idea, world, "odds" + i, 1); if (r.st === "stands" || r.st === "done") won++; } return clamp(won / n, 0.03, 0.97); };
 /** Her chance if she only starts it and walks away: it's played out, `n` times, with the real rules. */
 export function odds(idea, world, n = 40) {
     let won = 0;
     for (let i = 0; i < n; i++) { let run = start(idea, world, 0, "odds" + i); for (let b = 1; b < 40 && run.st === "on"; b++) run = step(run, world, b).run; if (run.st !== "fell" && run.st !== "on") won++; }
-    return won / n;
+    return clamp(won / n, 0.03, 0.97);
 }
 export function answer(idea, world, n) {
     const s = sides(idea, world), p = odds(idea, world, n);
-    return { for: s.yes.slice(0, TUNE.list), against: s.no.slice(0, TUNE.list), counts: [s.yes.length, s.no.length], risks: risksOf(idea, world), start: startAt(idea, world, s), odds: p, say: oddsSay(p), push: pushes(idea, world) };
+    return { for: s.yes.slice(0, TUNE.list), against: s.no.slice(0, TUNE.list), counts: [s.yes.length, s.no.length], risks: risksOf(idea, world), start: startAt(idea, world, s), odds: p, say: oddsSay(p), size: size(idea, world), push: pushes(idea, world) };
 }
 
 // ── a run: what happens, beat by beat ────────────────────────────────────────────────────────────────────────
 export function start(idea, world, beat = 0, id = "") {
-    const s = sides(idea, world), foes = s.no.slice(0, TUNE.maxFights);
+    const s = sides(idea, world), z = size(idea, {}), foes = s.no.slice(0, TUNE.maxFights);
     return {
         v: V, idea, id: id || String(idea.seed), b0: beat, b: beat, up: clamp(Math.round(startAt(idea, world, s) + (roll(id || idea.seed, idea.do, idea.what, "luck") - 0.5) * TUNE.luck), 4, 96), st: "on",
         help: r1(Math.min(6, s.yes.reduce((a, v) => a + Math.min(4, v.score), 0) * TUNE.help)),
-        fights: foes.map((v, i) => ({ who: v.who, name: v.name, k: v.fight, at: beat + 1 + (i >> 1), left: FIGHTS[v.fight].beats, push: r1(FIGHTS[v.fight].push * clamp(-v.score / 3.6, TUNE.push[0], TUNE.push[1])), on: 0 })),
+        fights: foes.map((v, i) => ({ who: v.who, name: v.name, k: v.fight, at: beat + 1 + (i >> 1), left: FIGHTS[v.fight].beats, push: r1(FIGHTS[v.fight].push * clamp(-v.score / 3.6, TUNE.push[0], TUNE.push[1]) * TUNE.bigPush[z]), on: 0 })),
         had: [],
     };
 }
@@ -256,9 +303,9 @@ export function acts(run, who, world) {
     const N = I.nature, tried = f.tried || 0, L = [];
     const p = x => clamp(r1((x - tried * 0.12) * 100) / 100, 0.03, 0.97);
     L.push({ id: "talk", label: "Talk to them", cost: 0, p: p(N.talk + (w.fame || 0) * 0.06) });
-    L.push({ id: "pay", label: "Pay them", cost: five(TUNE.act.pay + f.push * f.left * 6), p: p(N.pay + (w.rung || 0) * 0.04) });
+    if (!I.spare) L.push({ id: "pay", label: "Pay them", cost: five(TUNE.act.pay + f.push * f.left * 6), p: p(N.pay + (w.rung || 0) * 0.04) });
     if (change(run.idea, who, world)[0]) L.push({ id: "change", label: "Meet them halfway", cost: 0, p: 1 });
-    L.push({ id: "lean", label: "Lean on them", cost: 0, p: p(N.lean + (w.fear || 0) * 0.12) });
+    if (!I.spare) L.push({ id: "lean", label: "Lean on them", cost: 0, p: p(N.lean + (w.fear || 0) * 0.12) });
     return L;
 }
 export function act(run0, who, id, world, r, pick = 0) {
@@ -285,6 +332,44 @@ export function change(idea, who, world) {
     for (const w in WHAT) if (w !== idea.what && WHAT[w].kind === WHAT[idea.what].kind) tryIt({ what: w }, "what");
     const seen = {};      // (one of each block, so the offers differ)
     return L.filter(x => !seen[x[1]] && (seen[x[1]] = 1)).slice(0, 3).map(x => { const i = x[0]; for (const k in i.opts) if (i.opts[k] === undefined) delete i.opts[k]; return i; });
+}
+
+// ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────
+// Row = { v, id, by (player id), n (username), town, i: [do, what, where, how, seed, opts], w: [mayor 0|1, rung, fame, fear, trust] (who she was that day),
+//         t (ms, started), b (beats it has lived: her client counts them while she plays; the relay allows ≤ 1 per BEAT_MS since t),
+//         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat) }
+// No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
+// never sent, it is rolled here. One answer per player per idea is the relay's to keep.
+export const BEAT_MS = 150000, ROW = { a: 40, c: 60, b: 4000, votes: 40 };
+export const worldFor = row => { const p = WHERE[row.i[2]], w = row.w; return { town: p.town, mayor: w[0] ? p.town : "", rung: w[1], fame: w[2], fear: w[3], nums: { trust: w[4] } }; };
+export const packWorld = (idea, world) => { const w = world || {}, n = (x, m) => clamp(Math.round(Number(x) || 0), 0, m); return [mayorOf(idea, w) ? 1 : 0, n(w.rung, 5), n(w.fame, 3), n(w.fear, 3), clamp(Math.round((w.nums || {}).trust || 0), -100, 100)]; };
+export const rowIdea = row => clean({ do: row.i[0], what: row.i[1], where: row.i[2], how: row.i[3], seed: row.i[4], opts: row.i[5] });
+/** Anything claiming to be a row → a safe one, or null. (Paying or leaning on a child or on family is not an answer: dropped here too.) */
+export function cleanRow(raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.i) || !Array.isArray(raw.w)) return null;
+    const idea = clean({ do: raw.i[0], what: raw.i[1], where: raw.i[2], how: raw.i[3], seed: raw.i[4], opts: raw.i[5] });
+    if (!idea) return null;
+    const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
+    const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ["talk", "pay", "change", "lean"].includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
+    const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
+    const W = raw.w;
+    return { v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: Math.max(0, Number(raw.t) || 0), b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) };
+}
+/** What other players' answers do on one beat: each counts, each a little less than the one before, so a crowd of friends can't own it. */
+export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, x)); return r1(clamp(f(yes) - f(no), -18, 18)); };
+/** One beat with everything the row says about it: → the same shape as step(). */
+export function rowBeat(run, row, world, b) {
+    const r = step(run, world, b);
+    if (r.run.st === "on") for (const x of row.c) if (x[0] === b) r.run.up = clamp(r1(r.run.up + tilt(x[1], x[2])), 1, 100);
+    if (r.run.st === "on") for (const x of row.a) if (x[0] === b) r.run = act(r.run, x[1], x[2], world, undefined, x[3]).run;
+    return r;
+}
+/** The row → the run as it is now (null = not a row). Stops counting once it stands: nothing changes after that but its age. */
+export function replay(raw) {
+    const row = cleanRow(raw); if (!row) return null;
+    const W = worldFor(row); let run = start(rowIdea(row), W, 0, row.id);
+    for (let b = 1; b <= row.b && run.st === "on"; b++) run = rowBeat(run, row, W, b).run;
+    return run;
 }
 
 // ── the town remembers ───────────────────────────────────────────────────────────────────────────────────────

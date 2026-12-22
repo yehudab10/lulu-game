@@ -46,7 +46,7 @@ module.exports = {
         if (I.isBusiness(idea) && I.tillOf(p.hers, 0) * 200 > p.hers) faucet.push(s);
         const v = I.answer(idea, world, 1);
         if (!v.for.length || !v.against.length) bad.push(["nobody", idea]);
-        for (const x of v.for.concat(v.against)) if (typeof x.say !== "string" || x.say.length < 12 || !/[.!?*)"]$/.test(x.say) || !x.name) bad.push(["line " + x.who + " " + x.tag + " " + x.say, idea]);
+        for (const x of v.for.concat(v.against)) if (typeof x.say !== "string" || /[{}@]/.test(x.say) || x.say.length < 12 || !/[.!?*)"]$/.test(x.say) || !x.name) bad.push(["line " + x.who + " " + x.tag + " " + x.say, idea]);
         if (v.against.some(x => !x.how)) bad.push(["how", idea]);
         let run = I.start(idea, world, 10), b = 10;
         while (run.st === "on" && b < 60) { const q = I.step(run, world, ++b); if (q.till || q.brings) faucet.push(s); for (const e of q.events) if (!e.text || /\{|undefined/.test(e.text)) bad.push(["event", idea]); run = q.run; }
@@ -73,6 +73,48 @@ module.exports = {
     let puts = 0; for (let k = 0; k < 400; k++) { let i = I.surprise("p" + k, { works: false }); for (const slot of ["do", "what", "where", "how"]) { const L = I.choices(slot, i, { works: false }); i = I.put(i, slot, L[Math.floor(I.roll(k, slot) * L.length)], { works: false }); if (I.check(i) || I.needsWorks(i)) puts++; } }
     t.check("any card in any slot leaves a real sentence (1,600 taps)", puts === 0, String(puts));
 
+    // ── children and Ima: never paid off, never leaned on (golden rule 14) ──
+    const N = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "bigidea", "notice.js")).href);
+    const W1 = { rung: 5, fear: 3 }; let kidsSeen = 0, kidBad = 0;
+    for (const i of I.every()) if (i.how === "own") for (const who of ["kids", "ima"]) { const run = Object.assign(I.start(i, W1, 0), { fights: [{ who, name: "x", k: "speech", at: 1, left: 2, push: 3, on: 1 }] }); kidsSeen++; if (I.acts(run, who, W1).some(a => a.id === "lean" || a.id === "pay") || I.act(run, who, "lean", W1, 0).ok || I.act(run, who, "pay", W1, 0).ok) kidBad++; }
+    t.check(`no idea at all lets her pay off or lean on the kids or Ima, not even past the menu (${kidsSeen})`, kidsSeen > 4000 && kidBad === 0);
+    const evil = I.cleanRow({ id: "x", i: ["freeze", "rents", "midwood", "own", 5, {}], w: [0, 0, 0, 3, 0], b: 5, a: [[1, "kids", "lean"], [1, "ima", "pay"], [1, "kids", "talk"], [99, "tenants", "lean"], [1, "nobody", "talk"]], c: [[2, 1e9, -4]] });
+    t.check("…nor in a row from another machine; its numbers are clamped", evil.a.length === 2 && evil.a[0][2] === "talk" && evil.a[1][0] === 5 && evil.c[0][1] === 999 && evil.c[0][2] === 0, JSON.stringify(evil));
+
+    // ── one row, the same outcome everywhere ──
+    let agree = 0, moved = 0;
+    for (let k = 0; k < 300; k++) {
+      const i = I.surprise("row" + k), w = I.packWorld(i, { mayor: k % 3 ? "" : I.WHERE[i.where].town, rung: k % 6, fame: k % 4, fear: k % 3 }), row = { id: "r" + k, i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w, b: 0, a: [], c: k % 2 ? [[1, 3, 0], [2, 0, 5]] : [] };
+      const W = I.worldFor(row); let run = I.start(i, W, 0, row.id);
+      for (let b = 1; b < 30 && run.st === "on"; b++) { run = I.rowBeat(run, { a: [], c: row.c }, W, b).run; row.b = b; const f = run.st === "on" && run.fights.find(x => x.on && x.left); if (f) { const a = I.acts(run, f.who, W)[k % 2 ? 0 : 1] || I.acts(run, f.who, W)[0]; row.a.push([b, f.who, a.id, 0]); run = I.act(run, f.who, a.id, W).run; } }
+      const far = I.replay(JSON.parse(JSON.stringify(row))); if (far.st === run.st && far.up === run.up && JSON.stringify(far.idea) === JSON.stringify(run.idea)) agree++;
+    }
+    for (let k = 0; k < 60; k++) if (I.tilt(k, 0) < I.tilt(k + 1, 0) || k > 8) moved++;
+    t.check(`another machine works out the same end from the row alone (${agree}/300)`, agree === 300);
+    t.check("more people for it always help, a little less each; a crowd of friends can't own it", moved === 60 && I.tilt(500, 0) <= 18 && I.tilt(3, 3) === 0);
+
+    // ── the odds ──
+    const mk = (d, w, p, h, opts = {}) => ({ v: 1, seed: 1, do: d, what: w, where: p, how: h, opts });
+    const EX = [["a tower with no permit", mk("build", "tower", "coney:extra", "nerve", { permit: "none" })], ["a new Coney ride", mk("build", "spinner", "coney:extra", "own")], ["a grocery on the town's money", mk("fund", "grocery", "mw_j", "town")], ["freezing the rents", mk("freeze", "rents", "midwood", "order")]];
+    const WHO = { nobody: {}, rich: { rung: 4 }, mayor: { mayor: 1, rung: 2 }, famous: { fame: 3, rung: 1 }, feared: { fear: 3, rung: 1 } }; let hard = true; const table = [];
+    for (const [name, i] of EX) { const row = []; for (const k in WHO) { const w = Object.assign({}, WHO[k]); if (w.mayor) w.mayor = I.WHERE[i.where].town; let l = 0, f = 0; for (let q = 1; q <= 10; q++) { const j = Object.assign({}, i, { seed: q }); l += I.odds(j, w, 10) / 10; f += I.oddsFought(j, w, 10) / 10; } if (f < 0.25 || f < l) hard = false; row.push(`${k} ${Math.round(l * 100)}→${Math.round(f * 100)}`); } table.push(`${name}: ${row.join(", ")}`); }
+    t.check(`the owner's four, left alone → fought for: ${table.join(" · ")}`, hard);
+    const by = [0, 1, 2, 3, 4, 5].map(() => [0, 0, 0]); let certain = 0;
+    for (const i of I.every()) if (I.roll(i.seed, "od") < 0.05) { const z = I.size(i, {}), l = I.odds(i, {}, 12), f = I.oddsFought(i, {}, 12); by[z][0]++; by[z][1] += l; by[z][2] += f; if (l <= 0 || l >= 1 || f <= 0 || f >= 1) certain++; }
+    const avg = by.slice(1).map(x => [x[1] / x[0], x[2] / x[0]]);
+    t.check(`bigger ideas need her: sizes 1–5 left alone → fought for ${avg.map(x => x.map(y => Math.round(y * 100)).join("→")).join(", ")}; never 0, never 100`, certain === 0 && avg[4][0] < 0.3 && avg[2][0] < avg[0][0] && avg.every(x => x[1] > x[0]));
+
+    // ── who notices ──
+    const st = (i, more) => Object.assign(I.start(i, {}, 0, "n1"), { b: 3, age: 0 }, more), here = { town: "midwood", street: "Avenue J" }, there = { town: "midwood", street: "Ocean Pkwy" };
+    const small = st(mk("rename", "phonebooth", "mw_j", "own")), town = st(mk("free", "rents", "midwood", "own"));
+    t.check("a small thing stays on its block; a huge one is talked about in every town", I.size(small.idea) === 1 && N.knows(small, {}, here) && !N.knows(small, {}, there) && I.size(town.idea) === 5 && N.knows(town, {}, there) && N.knows(town, {}, { town: "lakewood" }));
+    const words = (r, at, n = 40) => { const s = new Set(); for (let k = 0; k < n; k++) { const p = N.person(r, {}, at, k); if (p) s.add(p.say); } return s; }, sd = new Set(); for (let k = 0; k < 20; k++) { const p = N.person(town, {}, here, k); if (p) sd.add(p.side); }
+    t.check("two people on one corner disagree; it's put another way each time", sd.has(1) && sd.has(-1) && words(town, here).size >= 6, [...words(town, here)].slice(0, 3).join(" / "));
+    t.check("shock → argument → used to it → always here → missed", ["shock", "argument", "used", "always", "gone"].join() === [N.phase(st(town.idea, { b: 1 })), N.phase(town), N.phase(st(town.idea, { st: "stands" })), N.phase(st(town.idea, { st: "stands", age: 20 })), N.phase(st(town.idea, { st: "over" }))].join() && N.phase(st(town.idea, { st: "over", age: 9 })) === "");
+    const T = N.topic(town, {}); t.check("a big one brings a picket line, the same on a friend's screen; a small one doesn't", !!T && JSON.stringify(N.topicFrom(T.id)) === JSON.stringify(T) && !N.topic(small, {}), JSON.stringify(T));
+    let nb = 0; for (const i of I.every()) if (i.how === "own") for (const [b, s, age] of [[1, "on", 0], [3, "stands", 1], [3, "over", 1]]) { const r = Object.assign({ id: "z", idea: i, b0: 0, fights: [] }, { b, st: s, age }), p = N.person(r, {}, { town: I.WHERE[i.where].town }, i.seed % 7); if (p && (/[{}@]|undefined|null/.test(p.say) || !/[.!?"]$/.test(p.say))) nb++; }
+    t.check("whatever it is, what the street says is a real line", nb === 0, String(nb));
+
     // ── answering a fight ──
     let half = 0, halfOk = 0, lean = 0;
     for (let k = 0; k < 600; k++) {
@@ -82,8 +124,8 @@ module.exports = {
         if (A.some(a => a.p <= 0 || a.p > 1 || a.cost < 0)) bad.push(["act", i]);
         if (A.some(a => a.id === "change")) { half++; const c = I.change(i, f.who, w); const vs = I.voices(c[0], w).find(v => v.who === f.who); if (!I.check(c[0]) && (!vs || vs.score > -I.TUNE.care || vs.score > I.voices(i, w).find(v => v.who === f.who).score * 0.6) && JSON.stringify(c[0]) !== JSON.stringify(i)) halfOk++; }
         const L = I.act(run, f.who, "lean", w, 0.999), g = L.run.fights.find(x => x.who === f.who);
-        if (!L.ok && g.push > f.push && g.left > f.left) lean++;
-        const T = I.act(run, f.who, "talk", w, 0); if (!T.ok || T.run.fights.find(x => x.who === f.who).left || run.fights.find(x => x.who === f.who).left === 0) bad.push(["talk", i]);
+        if (!L.ok && g && g.push > f.push && g.left > f.left) lean++;
+        const Tk = I.act(run, f.who, "talk", w, 0); if (!Tk.ok || Tk.run.fights.find(x => x.who === f.who).left || run.fights.find(x => x.who === f.who).left === 0) bad.push(["talk", i]);
       }
     }
     t.check(`meeting them halfway wins them every time it's offered (${halfOk}/${half})`, half > 300 && halfOk === half);

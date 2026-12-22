@@ -69,7 +69,7 @@ module.exports = {
     await g(`(ctx.phone.openPhone("mine", { pin: "bigidea" }), true)`); await t.frames(8);
     t.check("the 📱 row says people are fighting it", /fighting it/.test(await g(`document.querySelector("#lpApp").innerText`) || ""));
     await tap("[data-run]"); await t.frames(8);
-    t.check("each one shows a face, what they did and ways to answer", await g(`document.querySelectorAll(".bi-ways").length === 2 && document.querySelectorAll(".bi-a").length >= 7`), await text());
+    t.check("each one shows a face, what they did and ways to answer", await g(`document.querySelectorAll(".bi-ways").length === 2 && document.querySelectorAll(".bi-a").length >= 6`), await text());
     await shots("fights");
     await g(`(${E}.FORCE.roll = 0.999, true)`); await tap("#biA_landlords_lean"); await t.frames(4);
     t.check("leaning on him goes wrong: he says so, and he pushes harder", await g(`${S}.runs[0].fights[0].push > 4 && ${S}.runs[0].fights[0].left > 4 && document.querySelector(".bi-b").innerText.length > 20`), await text());
@@ -81,7 +81,9 @@ module.exports = {
     await tap("#biOk"); await t.frames(4);
     await g(`(${S}.runs[0].t = 0.1, true)`); await t.until(`__lulu3d.ctx.bigidea.debug.S.runs[0].st === "stands"`, "nobody fights it any more: it stands", 20000);
 
-    t.check("the paper prints it and the street talks about it", /RENTS/.test(await g(`${B}.TIES.headline(${S}.runs[0])`)) && (await g(`${B}.TIES.streetLine()`)).length > 10, await g(`${B}.TIES.headline(${S}.runs[0])`));
+    t.check("the paper prints it and the street talks about it", /RENTS/.test(await g(`${B}.TIES.headline(${S}.runs[0])`)) && await g(`(() => { for (let k = 0; k < 20; k++) if (${B}.TIES.streetLine().length > 10) return true; return false; })()`), await g(`${B}.TIES.headline(${S}.runs[0])`));
+
+    t.check("the kids can't be paid or leaned on; her row works out the same run", await g(`(() => { const r = ${S}.runs[0], x = ctx.bigidea.ideas.replay(${E}.rowOf(r)); return !document.querySelector("#biA_kids_pay, #biA_kids_lean") && !!x && x.id === r.id; })()`));
 
     // ── the town remembers ──
     const m0 = await coins();

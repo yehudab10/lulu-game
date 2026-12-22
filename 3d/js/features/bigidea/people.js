@@ -24,7 +24,7 @@ export const INTERESTS = {
         want: {
             rival: [-2.5, "Another shop? There are nine people on this street and I feed eight of them.", "One shop less? I'm very sorry for them. I'm also hiring their cook."],
             dear: [1.5, "Prices going up? What a shame. What a terrible, wonderful shame.", "Cheaper than MINE? I'll smile at the customers. That's all I have left."],
-            crowd: [1.2, "A crowd means hungry. Hungry means me.", "Fewer people. I'll sell the same pizza to the same Lipa, forever."],
+            crowd: [1.2, "A crowd means hungry. Hungry means me.", ["@Fewer people. I'll sell the same pizza to the same Lipa, forever.", "Fewer people. I'll be selling to myself. I'm a terrible customer."]],
             parking: [1, "They park, they eat. That's the whole business.", "No parking? My customers will circle the block till they're thin."],
             traffic: [-0.7, "The delivery truck's been on the corner since Monday. The lettuce has a beard.", "The truck came ON TIME. I didn't know what to do. I hugged him."],
         } },
@@ -77,8 +77,8 @@ export const INTERESTS = {
         } },
     kids: { name: "Ezzy", who: "the kids on the stoop", icon: "👦", cast: "yanky", faces: { lakewood: "Nine Teitz children", coney: "The Zilber twins", manhattan: "A kid with a violin case" }, nature: { talk: 0.7, pay: 0.6, lean: 0.02 }, fight: ["speech", "chalk", "chalk"],
         want: {
-            fun: [2, ["This is the best day of my LIFE and I'm nine.", "Can we go NOW? What about now? …Now?", "I'm telling everybody. I told everybody. Who else is there?"], "Less fun? Who ASKED for that? Who even orders that?"],
-            sweet: [1.4, "Is there a sample? I'll go around twice. I have a different hat.", "No snacks. I'm going to remember this when I vote. In nine years."],
+            fun: [2, ["@This is the best day of my LIFE and I'm nine.", "Can we go NOW? What about now? …Now?", "I'm telling everybody. I told everybody. Who else is there?"], "Less fun? Who ASKED for that? Who even orders that?"],
+            sweet: [1.4, "Is there a sample? I'll go around twice. I have a different hat.", ["@No snacks. I'm going to remember this when I vote. In nine years.", "No snacks? NO snacks? What's it even FOR, then?"]],
             rule: [-1, "Another no-no. My mother has a whole wall of them.", "They took away a RULE? You can DO that?"],
             silly: [1.2, "That doesn't make any sense. I love it.", "It's so sensible I got a headache."],
         } },
@@ -99,7 +99,8 @@ export const INTERESTS = {
     oldtimers: { name: "Captain Murray", who: "the Boardwalk Association", icon: "🧓", towns: ["coney"], nature: { talk: 0.45, pay: 0.2, lean: 0.15 }, fight: ["glare", "speech", "petition"],
         want: {
             old: [2.4, "It's been like that since my father's day. My father hated it. Leave it alone.", "You want to CHANGE it? We had a vote. It was no. We didn't hear the question."],
-            shiny: [-1.4, "New. I've seen new. New was here in '62 and it left owing me money.", "No more new things. I'll drink to that. It's prune juice."],
+            crowd: [-1.2, "There's a man in my chair. There's a man in the chair next to my chair. That's where I put my FEET.", "Nobody here but us and the gulls. Finally, a decent class of people."],
+            shiny: [-2.4, "New. I've seen new. New was here in '62 and it left owing me money.", "No more new things. I'll drink to that. It's prune juice."],
             tall: [-1, "It'll block the sunset. I've got a standing appointment with that sunset.", "You can see the water again. There it is. Same as I left it."],
             fun: [0.8, "People laughing on the boardwalk. All right. All RIGHT. Not too loud.", "This place was built on fun. And on sand. Mostly sand, it turned out."],
             loud: [-0.8, "I turned my hearing aid off and I can STILL hear it.", "Quiet. You can hear the ocean. It's still talking about the same thing."],
@@ -176,3 +177,45 @@ export const REPLIES = {
     lean: [["…I just remembered I have to be somewhere. Forever.", "No problem! There's no problem. Who said problem?", "I've decided I was never here."],
         ["Oh, you're THREATENING me? Sit. I'll get the others.", "I raised six boys. You're not even in the top six.", "Say it again, slower. My cousin's writing it down."]],
 };
+
+/** Lines that name what she picked: [for it, against it]. {gist} = "a pickle shop", "no more pigeons", "cheaper bagels" ({Gist} at the start) ·
+ *  {where} = "on Avenue J". About half of what people say is one of these, so an idea feels answered and not only its kind. */
+export const NAMED = {
+    tenants: [["{Gist}? {Where}? Finally, somebody who takes the stairs.", "I told the whole building about {gist}. Through the pipes."], ["{Gist}. {Where}. And who's going to hear it? The third floor. I AM the third floor.", "I came here for a quiet life. Now it's {gist}."]],
+    landlords: [["{Gist}. Lovely. I'll mention it in the lease, in a bigger font.", "{Gist}, {where}. I'm already measuring the closets again."], ["{Gist}? I'll see you in court. I like court. They have good chairs.", "Nobody rents a room for {gist}. I asked a room."]],
+    shops: [["{Gist}! People will get hungry just talking about it.", "{Where}? That's two steps from my counter. ONE, if they're hungry."], ["{Gist}. {Where}. So I should just close now, or after lunch?", "First {gist}. Then what? Then who buys MY things? My wife?"]],
+    paper: [["{Gist}. I couldn't have made it up, and I've tried.", "I need a photo of {gist}. I need a photo of the FACES."], ["{Gist}, {where}. I have questions. I have a list. The list has a list.", "\"{Gist}.\" I read it to my editor. I AM the editor. I sat down."]],
+    inspector: [["{Gist}. I have a form for that. I've waited eleven years to use it.", "{Gist}, {where}. Finally, something I can measure."], ["{Gist}? Show me the paper. Any paper. Show me a NAPKIN.", "Under G, for {gist}. No. Nothing under G."]],
+    captain: [["{Gist}. Good. That's one corner I can stop looking at.", "I sent a man to look at {gist}. He came back smiling. He's not a smiler."], ["{Gist}, {where}. I need more men. I need more WHISTLES.", "I had one quiet spot on the map. It was {where}. It WAS."]],
+    family: [["{Gist}. My mother would've liked that. I'm told she already does.", "Tell her: {gist}, very nice. Tell her I said it slowly."], ["{Gist}. {Where}. And nobody thought to call. I have a phone. It's right here.", "I'm not upset about {gist}. Ask anybody. Ask them how I look when I'm not upset."]],
+    union: [["{Gist}! I've got a man for that. I've got a man for the man.", "{Where}? We can be there by six. We'll start at nine."], ["{Gist}. And did anybody ask Local 37? I checked. Nobody asked Local 37.", "Forty people read about {gist} this morning. On their coffee break. They cut it SHORT."]],
+    parents: [["{Gist}! That's a whole afternoon. Do you know what I'd give for a whole afternoon?", "{Gist}, {where}. I could cry. I'm packing snacks and crying."], ["{Gist}. Right {where}. Where the carpool turns. Did anybody LOOK?", "Now I have to explain {gist} to a four-year-old. He'll have follow-ups."]],
+    kids: [["{Gist}?! Can we go? Is it open? What about NOW?", "I made a drawing of {gist}. It has a dragon. It's optional."], ["{Gist}? But WHY? No, but why? But why THAT?", "We had a meeting about {gist}. On the stoop. It was unanimous. It was no."]],
+    pickle: [["{Gist}. I raised a glass. It was brine. I finished it.", "The barrel and I both say yes to {gist}."], ["{Gist}. And where is the pickle in it? WHERE is the PICKLE?", "They'll remember {gist} the way they remember sweet relish. With regret."]],
+    birds: [["{Gist}! I told Gladys. She did the thing with her neck.", "{Where}? They fly right over it. They'll wave. They'll do something."], ["{Gist}. I'll have to tell them. How do I TELL them?", "They land {where}. Every day at four. And now it's {gist}."]],
+    oldtimers: [["{Gist}. All right. My knee says yes, and my knee's never wrong.", "{Gist}, {where}. We had something like it in '51. It was better. This is fine."], ["{Gist}? {Where}? Over my beach chair.", "We put {gist} to a vote. It lost. The other choice was rain."]],
+    drivers: [["{Gist}. I'll take people there. I'll tell them it was my idea.", "{Where}? I know a way. There's one way. I'll make it sound like more."], ["{Gist}. {Where}. So that's one more street I drive around.", "I explained {gist} to a passenger. He got out. We were moving."]],
+    mayor: [["{Gist}! As I have always said. As of now.", "{Gist}, {where}. I'll need the big scissors. And the small scissors, for the photo."], ["{Gist}. I hear about it from the PAPER. I'm in the paper, on page nine.", "I'm setting up a committee about {gist}. It'll meet until you're tired."]],
+    grump: [["", ""], ["{Gist}. Hm. No.", "{Where}, of all places. I sit there. I sit EVERYWHERE, but I sit there."]],
+    ima: [["{Gist}! She thought of that by HERSELF. She was always like that. She once fixed a chair.", "I sent everyone a picture of {gist}. It isn't there yet. I sent the street."], ["", ""]],
+};
+/** More lines for what comes up most, so nobody repeats himself. [interest][tag] = [when more, when less] added to `want`. */
+export const EXTRA = {
+    captain: { crowd: [["I count people for a living. I've stopped at \"plenty.\"", "I've ordered more tape. The yellow kind. It's all I ever wanted, and it's never enough.", "Everybody's going to need the bathroom. EVERYBODY. Nobody thinks of that but me.", "I asked for backup. They sent a horse. The horse left."], []],
+        shady: [["My report has a box for \"who approved this\". I drew a small sad face in it.", "I have to write this down now, and you KNOW how I spell.", "Somebody will ask me if I knew. Now I know. Thank you for that."], []],
+        traffic: [["The siren's on. Nobody's moving. I'm only entertaining them.", "I gave a parked car a ticket for being the fastest one."], []] },
+    inspector: { shady: [["Who signed it? A squiggle signed it. I know every squiggle in this town.", "I stamp things. That's what I am. And here I am, with a dry stamp.", "There's a line for this. You're not in it. You're not even in the BUILDING."], []],
+        rule: [["Rule nine hundred and four. I've been saving that number.", "I'll laminate it. I laminate everything. I laminated my lunch once.", "A rule nobody's broken yet. Look at it. It's still shiny.", "I'll need a sign, a second sign, and a sign that says look at the sign.", "I'm going to read it out loud on the corner. With gestures."], ["If anybody can just DO things, what's the clipboard for? Soup?"]] },
+    paper: { shady: [["Three sources. They all said \"I didn't say anything.\" In the same voice.", "I love a story with no paperwork. It means there's paperwork SOMEWHERE.", "They told me \"no comment\" so fast that I knew it was good."], []], silly: [["I'm putting it above the weather. Nothing goes above the weather.", "My typewriter laughed. It's electric, but still."], []] },
+    union: { shady: [["If there's no list, my name's not on it. I like my name on a list.", "Cash and a handshake. Do you know what a handshake pays when you drop a pipe on your foot?", "I saw who's doing the work. One of them was wearing SANDALS."], []], jobs: [["We'll take it. Whatever it is. We've already started leaning on things.", "My brother-in-law's free. He's been free since March."], []] },
+    kids: { fun: [["I'm going to do it TWICE. I'm going to do it till I'm sick, and then ONCE more.", "Is there a line? I'll stand in it even if it's not for that.", "This is better than recess. This is better than recess and SNOW."], []], rule: [["Is that a real rule, or a rule like \"don't run\"?", "How many rules are there? What happens when they run out?", "I only just learned the OLD ones.", "I asked who made it. They said \"a grown-up.\" It's always them.", "Can we vote? We voted. It's no."], []] },
+    family: { shady: [["I didn't see it. I didn't see it so well that I'm sending flowers.", "She has a future, that one. I'm told it's in the back."], []], rule: [["A rule is a door. We know people who do doors.", "I asked my lawyer what it means. He said \"oy.\" That's forty an hour.", "They'll need somebody to enforce it. We have large relatives.", "I had a cousin who followed the rules. Nobody talks about him.", "Every new rule is a small gift. It only looks like a problem."], []], fun: [["Let them dance. Somebody has to rent them the floor.", "I like to see people smile. It's when they stop counting."], []] },
+    drivers: { traffic: [["I ate lunch at this light. I ate lunch YESTERDAY at this light.", "A man on foot passed me. He was going the other way. He came back. He passed me again."], []] },
+    parents: { fun: [["They'll sleep tonight. Do you hear me? They will SLEEP.", "I'm not saying I'll go without the kids. I'm not saying I won't."], []] },
+    shops: { crowd: [["They stand, they wait, they smell the oven. It's not a trap. It's an oven.", "I put out a second napkin holder. That's how serious this is.", "Four hundred people, and not one of them brought a sandwich. BEAUTIFUL."], []] },
+};
+for (const w in EXTRA) for (const t in EXTRA[w]) for (const k of [0, 1]) if (EXTRA[w][t][k].length) INTERESTS[w].want[t][k + 1] = [].concat(INTERESTS[w].want[t][k + 1], EXTRA[w][t][k]);
+// (a line that starts with "@" is about the first face only — Ezzy is nine, the Zilber twins are not)
+// CHILDREN AND FAMILY (golden rule 14: no child is ever a victim or part of a crime): nobody can pay or lean on these, in
+// the menu, in act(), or in a row from anywhere else.
+INTERESTS.kids.spare = INTERESTS.ima.spare = true;
