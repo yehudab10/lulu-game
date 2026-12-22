@@ -5,7 +5,7 @@ module.exports = {
   query: "&ruckus=1&manhattan=1&seasonDate=2026-11-16T12:00&enable=homes,town,law,foot,atmos,interiors,seasons,houseitems,crime,moves,coney,coneypark,manhattan,qtrain,abroad,jerusalem,animals,farm,pets,ruckus",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
-    const g = t.game, D = "ctx.ruckus.debug";
+    const g = t.game, D = "ctx.ruckus.debug"; let dogs = 0;
     await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(9999), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     for (const id of (process.env.RK_TOWNS || "lakewood,midwood,coney,manhattan").split(",")) {
@@ -18,6 +18,8 @@ module.exports = {
       t.check(`${id}: nobody on the never list can be hit, asked or forced (${r.n} people refused)`, r.n > 0 && r.got === 0 && r.bad.length === 0, JSON.stringify(r.bad));
       const an = await g(`(() => { const D = ${D}, L = D.animals(); return { n: L.length, bad: L.filter(a => D.guests(a.x, a.z, 1).length || D.offers(a.x, a.z, 0.3).some(o => D.never(o.p))).length, know: !ctx.animals || ctx.animals.debug.HZ.list.every(h => L.some(a => a.x === h.x && a.z === h.z)) }; })()`);
       t.check(`${id}: the animals about (${an.n}) are known to a flying person, and nobody offers one`, an.bad === 0 && an.know, JSON.stringify(an));
+      const dog = await g(`(() => { const D = ${D}, W = D.peds().filter(p => p.dogPos), L = D.animals(), E = D.onAnimal; return { dogs: W.length, missed: W.filter(p => !L.some(a => Math.hypot(a.x - p.dogPos.x, a.z - p.dogPos.z) < 1.2)).length, onto: W.filter(p => !E(p.dogPos.x + 3, p.dogPos.z, p.dogPos.x + 0.5, p.dogPos.z)).length }; })()`);
+      dogs += dog.dogs; t.check(`${id}: a walked dog (${dog.dogs} out) is never landed on`, dog.missed === 0 && dog.onto === 0, JSON.stringify(dog));
       if (id === "coney") {
         await g(`(ctx.foot.start("droveOff"), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot in Coney", 60000);
         const plots = await g(`["coaster", "slow", "skee", "prizes", "rings", "extra"].map(k => { try { const p = ctx.coney.plot(k); return p ? [k, ctx.coney.toWorld(p.x, p.z)] : null; } catch (e) { return null; } }).filter(Boolean)`);
@@ -30,6 +32,7 @@ module.exports = {
         t.check("…and there were children on the rides / in the queues to ask about", kids > 0, `${kids} at ${plots.map(p => p[0]).join(" ")}`);
       }
     }
+    t.check("…and there were dogs out to ask about", dogs > 0, String(dogs));
     // rest areas, the highway: no town, no fight at all
     t.check("away from a town it isn't there", await g(`(() => { const T = ctx.town, d = Object.getOwnPropertyDescriptor(T, "active"); Object.defineProperty(T, "active", { value: false, configurable: true }); const r = ctx.ruckus.on; Object.defineProperty(T, "active", d); return r === false; })()`));
   },

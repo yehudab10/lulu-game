@@ -72,7 +72,8 @@ export function tumbleFx(b, W, power, turnsHead) {
 /** 🐐 Animals about (features/animals' goats, sheep, hens, a cow; whoever walks at her side): nobody hits one, nobody lands on one. */
 let _an = [], _anT = -1;
 export function animals() { const t = ctx.time || 0; if (_anT < 0 || t < _anT || t - _anT > 0.25) { _anT = t; _an = lookRound(); } return _an; }          // (a list to build: four times a second at most)
-function lookRound() {
+function lookRound() { const L = loose().slice(); for (const p of peds()) if (p.dogPos) L.push({ x: p.dogPos.x, z: p.dogPos.z, r: 0.35 }); return L; }          // (+ every dog out on a leash)
+function loose() {
     if (ctx.animals && ctx.animals.on && ctx.animals.around) { try { return ctx.animals.around(); } catch (e) { /* the old way */ } }
     const A = ctx.animals && ctx.animals.debug, L = A ? A.HZ.list.slice() : [], c = (A && A.W && A.W.comp) || (ctx.pets && ctx.pets.world && ctx.pets.world.comp); if (c && c.x != null) L.push({ x: c.x, z: c.z, r: 0.35 }); return L;
 }
