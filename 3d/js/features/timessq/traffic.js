@@ -160,6 +160,7 @@ addPiece("traffic", root => {
         const ob = obstacles(mine), Lt = lightAt(t), standing = vans.filter(q => !q.gone).map(q => q.v), tv = TUNE;
         const sec = Math.max(1e-3, Math.min(0.5, t - lastT)); lastT = t; TRAFFIC.light = Lt; let held = 0;      // (the clock's own seconds: a slow phone's cars stop as well as a fast one's)
         // (who is in the crossing now, by street: her own car standing in it is agent.js' business)
+        const cam = ctx.camera.position, cx = cam.x - O.x, cz = cam.z - O.z; ctx.camera.getWorldDirection(_v); const dx = _v.x, dz = _v.z, unseen = (x, z) => { const a = x - cx, b = z - cz; return Math.hypot(a, b) > 45 && a * dx + b * dz < -4 && !ob.some(o => o.who === "peer" && Math.hypot(o.x - x, o.z - z) < 70); };
         const inBox = k => cars.some(S => !S.gone && S.lag > 0.6 && wrap(S.u + S.half - BOX[k][0]) > 0.3 && wrap(S.u - S.half - BOX[k][1]) < 0), bwBusy = inBox("broadway"), avBusy = inBox("avenue");
         for (const S of cars) {
             const D = S.c.data; if (S.gone) continue;
@@ -167,6 +168,8 @@ addPiece("traffic", root => {
             if (D.streetsJack) { S.gone = true; S.c.obj.visible = true; mine.delete(S.c); continue; }
             const goal = uAt(S.p, S.j, t), du = Math.max(0, Math.min(40, goal - S.at)), jump = goal - S.at > 40 || goal < S.at; S.at = goal;
             if (jump) { S.u = goal; S.lag = 0; S.side = 0; S.pass = 0; } else S.lag = goal - S.u;
+            // (far behind, and nobody sees it here or where it should be: it slips back onto its time)
+            if (S.lag > 40 && unseen(S.x, S.z)) { const w = wayAt(goal, 0, {}); if (unseen(w.x, w.z) && !cars.some(Q => Q !== S && !Q.gone && Math.hypot(Q.x - w.x, Q.z - w.z) < 12)) { S.u = goal; S.lag = 0; S.side = 0; S.pass = 0; S.stood = S.waited = 0; } }
             const off = S.lag > du + 0.5; let room = 1e9, who = null;
             // the car in front of it
             for (const Q of cars) { if (Q === S || Q.gone) continue; const d = wrap(Q.u - S.u); if (d <= 0 || d > 40) continue; const r = d - Q.half - S.half - 0.9; if (r < room) room = r; }

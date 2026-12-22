@@ -30,6 +30,9 @@ module.exports = Object.assign({ name: "timessqtraffic", query: q0.Q + ",cityhal
   const n0 = await bills(); await t.until(`ctx.timessq.debug.agent.mode === "walk"`, "he comes", 20000); await at(-76, 262); await t.frames(20);
   t.check("she drives off before he's there: no ticket", await bills() === n0 && await g(`ctx.timessq.debug.agent.mode`) !== "write");
   await at(-79, 326); const got = await t.until(`ctx.timessq.debug.agent.tickets > 0`, "he writes it", 60000); t.check("standing in the box costs a ticket: one line at City Hall", got && await bills() === n0 + 1, JSON.stringify(await g(`ctx.cityhall.tax.ledger.bills.slice(-2)`)));
+  // ── a jam she made dissolves by itself ──
+  await at(-81.75, 380); await t.frames(1200); const jam = await g(`Math.max(...TR.cars.filter(S => !S.gone).map(S => S.lag))`); await at(-88, 194); const t0 = await g(`TR.t`);
+  const flows = await t.until(`Math.max(...TR.cars.filter(S => !S.gone).map(S => S.lag)) < 6`, "the jam is gone", 330000); t.check("she stands in the lane for a minute, drives off, and the jam dissolves", flows && jam > 20, `${Math.round(jam)} m behind → gone after ${Math.round(await g(`TR.t`) - t0)} s`);
   await at(-76, 240);
   // ── Shabbos ──
   await g(`(ctx.timessq.debug.T.force.shut = true, ctx.timessq.debug.dress(true), true)`); await t.until(`ctx.timessq.debug.T.holy && TR.cars.length && !TR.vans.length`, "Shabbos", 20000);

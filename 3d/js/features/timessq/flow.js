@@ -104,15 +104,17 @@ export function uAt(platoon, slot, t) {
 
 // ── when people cross ──
 //   a crossing: from a to b (town-local; both ends on a pavement / the plaza), wide = how far apart they walk, at = its u on the way, win = [from, how long] s into the cycle
-const crossing = (id, a, b, at, wide = 3.4, keep = 0) => {
+//   (street: never while that street has its green, so a stream that has fallen behind can use all of it and catch up)
+const crossing = (id, a, b, at, wide = 3.4, street = null) => {
     const busy = new Uint8Array(CYCLE * 4), pad = wide / 2 + 1.3;
+    if (street) for (let i = 0; i < CYCLE * 4; i++) if (lightAt(i / 4 - 0.5)[street] !== "red" || lightAt(i / 4 + 0.5)[street] === "green") busy[i] = 1;
     for (let i = 0; i < CYCLE * 4; i++) for (let p = 0; p < LAPS && !busy[i]; p++) for (let j = 0; j < SLOTS; j++) { const d = mod(uAt(p, j, i / 4) - at + LEN / 2, LEN) - LEN / 2; if (Math.abs(d) < half(j) + pad) { busy[i] = 1; break; } }
     let best = [0, 0]; const n = busy.length; for (let i = 0; i < n; i++) { let k = 0; while (k < n && !busy[(i + k) % n]) k++; if (k > best[1]) best = [i, k]; }
-    return { id, a, b, at, wide, len: Math.hypot(b[0] - a[0], b[1] - a[1]), win: [best[0] / 4 + 0.4 + keep, best[1] / 4 - 0.8 - keep] };
+    return { id, a, b, at, wide, len: Math.hypot(b[0] - a[0], b[1] - a[1]), win: [best[0] / 4 + 0.4, best[1] / 4 - 0.8] };
 };
-const bw = (id, z, wide) => crossing(id, [BX + 6.7, z], [BX - 6.7, z], uBroadway(z), wide), av = (id, z, wide) => { const x = aveX(z), nx = 6.7 / SEC, nz = -6.7 * K / SEC; return crossing(id, [x + nx, z + nz], [x - nx, z - nz], wayOf(x + LN / SEC, z - LN * K / SEC).u, wide); };
+const bw = (id, z, wide, street) => crossing(id, [BX + 6.7, z], [BX - 6.7, z], uBroadway(z), wide, street), av = (id, z, wide, street) => { const x = aveX(z), nx = 6.7 / SEC, nz = -6.7 * K / SEC; return crossing(id, [x + nx, z + nz], [x - nx, z - nz], wayOf(x + LN / SEC, z - LN * K / SEC).u, wide, street); };
 const flat = (id, z, wide) => { const w = 6.7 * SEC; return crossing(id, [aveX(z) + w, z], [aveX(z) - w, z], uAvenue(z), wide); };
-export const CROSSINGS = [bw("canal-bw", ZEBRA.canal, 2.4), flat("canal-av", ZEBRA.canal, 2.4), bw("bw-tip", ZEBRA.bwS, ZEBRA.wide), av("av-tip", ZEBRA.avS, ZEBRA.wide), bw("bw-isle", ZEBRA.bwN, ZEBRA.wide), av("av-isle", ZEBRA.avN, ZEBRA.wide), bw("bw-mid", 246, 2.4)];
+export const CROSSINGS = [bw("canal-bw", ZEBRA.canal, 2.4), flat("canal-av", ZEBRA.canal, 2.4), bw("bw-tip", ZEBRA.bwS, ZEBRA.wide, "broadway"), av("av-tip", ZEBRA.avS, ZEBRA.wide, "avenue"), bw("bw-isle", ZEBRA.bwN, ZEBRA.wide, "broadway"), av("av-isle", ZEBRA.avN, ZEBRA.wide, "avenue"), bw("bw-mid", 246, 2.4)];
 /** Is it these people's turn at time t? (crossing c) */
 export const walkOn = (c, t) => mod(t - c.win[0], CYCLE) < c.win[1];
 export const HALF_OF = half;
