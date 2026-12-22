@@ -93,7 +93,7 @@ export async function shoot(rt, B, { film, rung }) {
     async function walkAcross() {
         talk(G.walk, 4.4); let ok = 0; for (let take = 0; take < TUNE.takes && !ok; take++) {
             st.take = take; slates(take, take); keys("walk"); lamp(B, "stop"); o.position.x = st.x = TUNE.from; o.rotation.y = Math.PI / 2; let ph = "stop", t = AUTO.on ? 0.3 : take ? 1.4 : 3.2, red = 1, res = null, moved = 0, n = 0; SFX.slam ? SFX.slam() : SFX.pop(); B.pigeon.visible = false;
-            await mode(null, dt => { t -= dt; const want = AUTO.on ? ph === "go" && !(AUTO.fail > take && st.x > 0) || (AUTO.fail > take && st.x > 0) : hold(); if (res) return true;
+            await mode(null, dt => { t -= dt; const want = AUTO.on ? ph === "go" || AUTO.fail > take : hold(); if (res) return true;
                 if (t <= 0) { if (ph === "stop") { ph = "go"; t = rnd(...TUNE.go); MORE.beep(); if (n) B.pigeon.visible = false; } else if (ph === "go") { ph = "amber"; t = TUNE.amber; } else { ph = "stop"; t = rnd(...TUNE.stop); red = 0; n++; SFX.tap && SFX.tap(); if (n === 2) { B.pigeon.visible = true; MORE.plop(); } } lamp(B, ph); } if (ph === "stop") red += dt; st.ph = ph;
                 const go = want && !(ph === "stop" && red > 0 && t > 0 && n === 0); if (go) { st.x = Math.min(TUNE.to, st.x + TUNE.speed * dt); if (ph === "stop" && red > TUNE.grace) moved += dt; } o.position.x = st.x; o.rotation.y = Math.PI / 2; pose({ walk: go ? 1.5 : 0, idle: false }); B.pigeon.position.set(o.position.x, 1.79 + (go ? 0.02 * Math.abs(Math.sin(st.x * 9)) : 0), -0.4); B.pigeon.rotation.y = 0.6 + Math.sin(performance.now() / 300) * 0.5;
                 if (moved > 0.02) { res = "cut"; } else if (st.x >= TUNE.to - 0.01) res = "ok"; return !!res; });
