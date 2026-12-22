@@ -1,0 +1,42 @@
+# 💥 RUCKUS — cartoon violence, all kinds of it (roadmap 90: `ci/ruckus`)
+
+The owner, 2026-12-22: "I'd even send out another agent to integrate more cartoon violence in the game. Since the game is 18+. I want freedom for different types of violence."
+This widens the old tone rule (AGENTS.md §2): it said 18+ was "for the betting only". It is still a CARTOON.
+
+## The idea
+Today she can BONK a crook with a prop, tackle a runner, PIT a car. That's a special move for special people. Make it a LANGUAGE: she can start something with (nearly) anybody or anything, with whatever is around, and the world answers. Old theatrical cartoons are the model: huge wind-up, huge hit, a shape in the wall, birds round
+the head, up again. The laugh is the timing, the sound and what happens NEXT.
+
+**One engine, few rows** (`features/ruckus/`): a hit = WHO × WITH WHAT × WHERE THEY STAND. Each thing has weight, reach, noise and a signature; each person a nature; each place its breakables. New things and new people work with everything already there.
+
+## The kinds
+1. **Hands.** Shove, slap, the wind-up punch, trip, grab and throw, headlock and noogie, a belly bounce. Dodge (her roll), block, get thrown. Two against one; a pile that becomes a dust cloud with arms, a shoe and a chicken coming out of it.
+2. **Anything she picks up.** The bag's props, and what's lying there: a chair, a bus-stop sign, a mop, a fish, a stop light, a tray, a mannequin's leg, somebody else's briefcase. Heavy = slow and gorgeous. Things bend round heads.
+3. **Food.** Pies, kugel (dense), seltzer in the face, soup, a herring as a glove. Food fights that spread through a restaurant or a wedding by themselves.
+4. **Launchers, traps and booms (made-up, silly, never a real gun):** the kugel cannon, a pickle slingshot, a seltzer hose, a boxing glove on a spring, a banana peel, a rake, glue, the paint bucket over the door, a piano on a rope, a crate of fireworks, a very suspicious cake. Bought from somebody shady, found, or built. They backfire.
+5. **Cars and big machines.** Bumps, rams, tyres, a door opened at the right moment, a crane magnet, a forklift, a wrecking ball, the garbage truck.
+6. **Breaking things.** Windows, hydrants, mailboxes, a stand of melons, a statue's nose, a rival's sign, a whole shop's china. It stays broken for a while, somebody pays, somebody sweeps.
+7. **Made of it.** The basement gym with a ring (a trainer, silly opponents with names and habits, a belt; no betting) · a bar brawl that starts without her · a grudge match with somebody she wronged · the family's "conversations" and the ones they have with HER · a debt collector · a picket line that boils over · a hockey-style snowball / pillow / pie war.
+
+## The people answer (this is what makes it a world and not a punch button)
+By nature: runs, faints beautifully, hits back harder than you'd think (the bubbes are the strongest people in Midwood), calls six cousins, sues, films it, cheers, joins in, sells popcorn. Then: `react` (feared goes up, trusted down; the block remembers who started it), `law` (a cop who sees it, ASSAULT WITH A HERRING, court), the ER, the Shmooze, a grudge that finds her later,
+`bigidea`'s FEAR, careers' family. **And it comes to her too:** people start fights with her, and she can lose. Losing = hearts and the knock-out as today, a shiner for an hour, a story people tell.
+Right is possible: stop a mugging, protect a shop, be the bouncer. So is being the villain: rule 14, it costs what it costs.
+
+## Feel (half the work)
+A hit is: a wind-up you can read, a stop of 2–4 frames, squash, a big round sound, a flight with a silly arc, a landing, a beat, a reaction. Every weapon its own. Camera and rumble with restraint, reduced motion respected. Works with ONE thumb: no fight HUD, no combos to memorise; the hit button appears when it makes sense (the item button's place), hold = bigger, stick = where, roll = away. It must never go off by accident at somebody she wanted to talk to.
+
+## Lines that hold
+- **A cartoon:** no blood, wounds, gore, bodies, screaming in pain or cruelty to somebody helpless; nobody dies, ever: everyone gets up, dusts off, has an opinion. No torture, no strangling, no knives, no fire on a person. **No real guns or realistic weapons**, in anyone's hands; the silly launchers above are the answer. (Real guns would be a new question for the owner, not a builder's.)
+- **Never at:** children (they aren't there: a fight doesn't start with a child in reach, and they are never hit, scared or used), animals, Ima and her family, Dina; anybody because of who or what they are; soldiers; anywhere holy or in a school. Nothing sexual, no violence between couples as a joke. Nothing that looks like terror: no bomb in a crowd, no vehicle driven into people as an attack (people jump out of the way, as today).
+- **Other real players:** only if BOTH said yes to it, for that fight, off by default; never their coins, things or hearts beyond it; a decline is silent; block ends it. It is decided on each player's own device, as Player law is. Offline or busy = untouched.
+- Not in Dina's mode; not on Shabbos / Yom Tov (she isn't out looking for trouble; people forgive each other before Yom Kippur).
+- A setting, "Fighting: full / gentle" (gentle = shoves and pies only); nothing in the game REQUIRES hitting anybody.
+- Rule 5: hitting people never pays by itself. Loot isn't a farm; jobs that pay are gambles with heat. Sim test.
+- Light: a brawl of ten on LOW without a hitch; break-ables pooled; nothing per frame when it's quiet.
+
+## The App Store (the owner wants web = iOS)
+The kind is already described ("Slapstick crime… no realistic weapons"), but the amount changes. BEFORE the first landing goes live: send the coordinator one line for the review note and the answer for "Cartoon or Fantasy Violence" (Frequent); `store/RESUBMIT_18PLUS.md` is the coordinator's. The game's own first screen already says 18+.
+
+## Order
+1. The engine + hands + props + how ten kinds of people answer, on Avenue J, with the law and the memory → 2. food + breaking things + the bar brawl → 3. the ring in the basement + fights that come to her → 4. launchers, traps, machines → 5. with friends (both agree) and `ci/bigidea`'s fear. Each lands by itself, looked at in motion.

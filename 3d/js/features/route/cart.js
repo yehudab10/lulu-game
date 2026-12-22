@@ -146,7 +146,7 @@ export async function startLine() {
     if (F) { F.pos.set(pp.her.x, F.pos.y, pp.her.z); if (ctx.foot.obj) { ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = pp.rot; } F.h = pp.rot; }
     ensureModels(["npcMan"]).then(() => {
         if (!L.on || W.people.length || !models.npcMan) return;
-        for (let i = 0; i < 4; i++) { const p = spawnPerson("npcMan", { colors: { Shirt: ["#1565C0", "#6A1B9A", "#2E7D32", "#EF6C00"][i] } }); p.obj.visible = false; ctx.scene.add(p.obj); W.people.push(p); }
+        for (let i = 0; i < 4; i++) { const p = spawnPerson("npcMan", { colors: { Top: ["#1565C0", "#6A1B9A", "#2E7D32", "#EF6C00"][i] } }); p.obj.visible = false; ctx.scene.add(p.obj); W.people.push(p); }
     }).catch(() => {});
     openUI();
     if (ctx.foot && ctx.foot.script) ctx.foot.script({ update: (dt) => tick(dt), abort: () => endLine("abort") });
