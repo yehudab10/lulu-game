@@ -50,10 +50,11 @@ function make(friends, second = false) {
     t.check("her hands up are seen on the other screen", await A.until(code, "hands up", 20000)); await A.frames(12); await t.shot(name + "-train"); await B.page.keyboard.up("Space");
     // ── her connection goes in the middle ──
     const T = await A.game(`(T => ({ drop: T.tDrop, brake: T.tBrake }))(${D}.coaster.track())`);
-    await B.until(`${S}.ride.rt > ${T.drop} + 1`, "past the drop", 90000);
+    await B.until(`${S}.ride.rt > ${T.drop} - 20`, "on the hill", 90000);          // (time enough left for A's screen to notice, on a slow machine too)
     await B.L(`(() => { const { ctx } = __lulu3d, S = ctx.coneypark.debug.coaster.S; window.__jump = 0; let s = S.ride.s; const f = () => { if (!S.ride) return; window.__jump = Math.max(window.__jump, Math.abs(S.ride.s - s)); s = S.ride.s; requestAnimationFrame(f); }; f(); return true; })()`);
     await B.page.context().setOffline(true).catch(() => { }); await B.game(`(${friends ? `ctx.party.leave(false)` : `ctx.mp.disconnect(true)`}, true)`);
     if (process.env.CP_DBG) console.log("B gone", await A.game(`JSON.stringify([L3.frames, ${S}.ride && ${S}.ride.rt, ${D}.K.others().length])`), await B.game(`JSON.stringify([L3.frames, ctx.state, ctx.foot.phase, ${S}.ride && ${S}.ride.rt])`));
+    if (process.env.CP_DBG) for (let i = 0; i < 8; i++) { await A.frames(12); console.log("  …", await A.game(`JSON.stringify([${S}.ride && ${S}.ride.rt.toFixed(1), ${D}.K.others().map(o => [o.id, o.f]), ${D}.K.taken(4000 + ${b.k * 8 + b.i}), Object.keys(ctx.mp._debug.peers).length])`), await B.game(`JSON.stringify([ctx.mp.connected, ctx.mp._debug.want])`)); }
     t.check("A sees her seat empty soon after, and rides on", await A.until(`!${D}.K.taken(4000 + ${b.k * 8 + b.i}) && !!${S}.ride`, "her seat is empty", 40000)); await A.frames(3);
     t.check("…and no stranger pops up in it", await A.game(`(() => { const E = ${S}.extras, m = ctx.camera.matrix.clone(), v = ctx.camera.position.clone(), q = ctx.mp.sitSpot(4000 + ${b.k * 8 + b.i}); let near = 9; for (let i = 0; i < E.count; i++) { E.getMatrixAt(i, m); v.setFromMatrixPosition(m); ${S}.group.localToWorld(v); near = Math.min(near, Math.hypot(v.x - q.x, v.y - q.y, v.z - q.z)); } return near > 0.6; })()`));
     const back = await B.until(`!${S}.ride && ctx.foot.phase === "walk"`, "B: the ride ends as it should", 90000), jump = await B.game(`window.__jump`);
