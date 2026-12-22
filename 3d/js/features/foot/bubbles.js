@@ -104,9 +104,10 @@ function sign() {
     return signR;
 }
 
+let frame = 0;
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
-    clock += dt;
+    clock += dt; frame++;
     const W = window.innerWidth, H = window.innerHeight;
     for (let i = live.length - 1; i >= 0; i--) {
         const b = live[i];
@@ -142,7 +143,21 @@ export function updateBubbles(dt, camera) {
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
-        const by = sp ? sp.y : sy, under = !!sp && by - bh > (-_v.y * 0.5 + 0.5) * H - 2;     // (its top below the speaker's point)
+        // (two people talking side by side: the older line moves up over the newer one, it never lies half under it — ci/glowup2)
+        let y0 = sp ? sp.y : sy;
+        if (!b.float) {
+            const bx = sp ? sp.x : x; let up = 0;
+            for (let j = live.length - 1; j > i; j--) {
+                const o = live[j];
+                if (o.float || o.pf !== frame || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
+                if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) up = Math.max(up, y0 - (o.py - o.pbh - 8));
+            }
+            if (y0 - up - bh < 50) up = 0;          // (no room up there: as it was)
+            b.up = b.up == null ? up : b.up + (up - b.up) * Math.min(1, dt * 12);
+            if (Math.abs(b.up - up) < 0.5) b.up = up;
+            y0 -= b.up; b.px = bx; b.py = y0; b.phw = hw; b.pbh = bh; b.pf = frame;
+        }
+        const by = y0, under = !!sp && by - bh > (-_v.y * 0.5 + 0.5) * H - 2;     // (its top below the speaker's point)
         if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
         // (ci/polish5 — the tail points AT the speaker: a bubble kept on screen at a corner / an edge, or slid off the HUD,
         //  sits beside them, so its tail slides along its edge to their point — never past the rounded corners)

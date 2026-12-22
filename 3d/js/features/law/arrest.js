@@ -19,6 +19,7 @@ import { runFlow, check, line, person, lulu, walkTo, cuffs, disposeCuffs, quietR
 import { cast, windowSpot, copDoor, roadsideShot } from "./bust.js";
 import { escort } from "./crew.js";
 
+const CUFFS_ON = { cuffed: true };
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), tmp = {};
 let flow = null, st = null;
 
@@ -106,14 +107,14 @@ registerState("lawArrest", {
         }
         for (const w of st.walkers) {
             if (w.done) continue;
-            if (walkTo(w.p, w.x, w.z, w.speed, dt, w.opts || {})) { w.done = true; if (w.then) w.then(); }
+            if (walkTo(w.p, w.x, w.z, w.speed, dt, w.p === st.lulu && st.cuffs ? CUFFS_ON : w.opts || {})) { w.done = true; if (w.then) w.then(); }
         }
         if (cast.cop && !st.walkers.some(w => w.p === cast.cop && !w.done)) {
             if (st.lulu && st.lulu.obj.visible) cast.cop.face(st.lulu.obj.position.x, st.lulu.obj.position.z, dt, 6);
             else if (!st.hauling) cast.cop.face(car.pos.x, car.pos.z, dt, 6);
             cast.cop.update(dt, { talk: st.copTalk, point: st.copPoint });
         }
-        if (st.lulu && !st.walkers.some(w => w.p === st.lulu && !w.done)) st.lulu.update(dt, { talk: st.luluTalk });
+        if (st.lulu && !st.walkers.some(w => w.p === st.lulu && !w.done)) st.lulu.update(dt, st.handsUp ? { cuffed: st.handsUp === "front" } : { talk: st.luluTalk });
         // 🔗 partners caught with her are cuffed beside her and walked to the cruiser too (crew.js escort)
         try { escort("arrest", st.lulu && st.lulu.obj, dt); } catch (e) { console.error("[law] escort", e); }
         if (st.cuffs && st.lulu) {
@@ -217,6 +218,7 @@ async function script(f) {
     // CUFFING — the rings snap on, *click*
     UI.caption(pick(CUFF_LINES));
     st.copPoint = true;
+    st.handsUp = "front";          // (her hands come together in front of her, for the cuffs to go on)
     await f.sleep(0.55);
     check(f);
     const cf = cuffs();

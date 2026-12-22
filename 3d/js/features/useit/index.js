@@ -69,6 +69,14 @@ function pickSeat() {
     return best;
 }
 
+/** A few steps to (x, z): a walk that slows as she gets there → how fast she really goes (m/s, for her legs: no sliding feet). */
+function stepTo(o, x, z, dt) {
+    const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.004 || dt <= 0) return 0;
+    const step = Math.min(d, Math.max(0.35, Math.min(2.6, d * 6)) * dt);
+    o.position.x += dx / d * step; o.position.z += dz / d * step;
+    return step / dt;
+}
 // ── sitting: walk in, turn, sit; lean back after a while; get up when she moves ─
 function sit(b) {
     const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
@@ -92,16 +100,15 @@ function sit(b) {
             if (up < 0 && t > TUNE.WALK_IN + 0.4 && (mv > TUNE.STICK || U.wantUp)) { up = t; U.wantUp = false; }      // (she moves the stick: up she gets)
             if (t < TUNE.WALK_IN) {
                 // a step to the spot in front, turning round
-                o.position.x += (b.sx - o.position.x) * Math.min(1, dt * 7);
-                o.position.z += (b.sz - o.position.z) * Math.min(1, dt * 7);
+                const sp = stepTo(o, b.sx, b.sz, dt);
                 L.face(b.sx + Math.sin(b.rot) * 2, b.sz + Math.cos(b.rot) * 2, dt, 10);
-                L.update(dt, { walk: 1.3 });
+                L.update(dt, { walk: sp });
             } else if (up < 0 || t - up < TUNE.STAND) {
                 const k = Math.min(1, dt * (b.front > 1.2 || b.stand ? 4 : 8));
                 const tx = up < 0 ? seatX : b.sx, tz = up < 0 ? seatZ : b.sz;
                 o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k;
                 if (b.y) o.position.y += ((up < 0 ? b.y : 0) - o.position.y) * k;      // (a raised seat: the porch's deck)
-                o.rotation.y = b.rot;
+                L.face(o.position.x + Math.sin(b.rot) * 2, o.position.z + Math.cos(b.rot) * 2, dt, 14);          // (the last of the turn, never a snap)
                 L.update(dt, { sit: up < 0, talk: up < 0 && t > TUNE.LEAN_AFTER && Math.sin(t * 0.7) > 0.85 });
                 if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) seated(b);
             } else {
@@ -214,7 +221,8 @@ export { U };
 /** The shared table (features/usables › KINDS): a kind's pose code + its sound cue, indoors and out the same. */
 export const kindOf = k => (k && ctx.usables && ctx.usables.KINDS && ctx.usables.KINDS[k]) || null;
 export function cue(name) { try { if (name && ctx.usables && ctx.usables.sound) ctx.usables.sound(name); } catch (e) { /* no audio */ } }
-export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, kind = null, beat, end }) {
+/*  `free`: pushing the stick ends it early (a pat, not a machine). `low` 0…1: how far down the thing is (a gesture that crouches). */
+export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, kind = null, free = false, low = null, beat, end }) {
     const F = footF(), P = F && F.lulu;
     if (!P) return false;
     U.busy = true;
@@ -224,14 +232,14 @@ export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, cod
         update(dt) {
             t += dt;
             const o = P.obj;
-            o.position.x += (c.x - o.position.x) * Math.min(1, dt * 7); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 7);
+            const sp = stepTo(o, c.x, c.z, dt);
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 9);
-            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : 12); if (K) cue(K.sound); }
-            P.update(dt, { talk: talk && t > at, stop: t < at, cheer: cheer && t > cheer });
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g, 0, low); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : 12); if (K) cue(K.sound); }
+            P.update(dt, { walk: sp, talk: talk && t > at, cheer: cheer && t > cheer });
             if (beat) beat(t, o, dt);
             F.pos.set(o.position.x, 0, o.position.z);
-            if (t < dur) return true;
+            if (t < dur && !(free && t > at + 0.35 && Math.hypot(input.moveX || 0, input.moveY || 0) > TUNE.STICK)) return true;
             U.busy = false;
             pose(0);
             if (end) end(o);
@@ -247,6 +255,9 @@ const _e = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 Object.assign(GESTURES, {
     // a hand on it, rubbing round (a statue's lucky spot)
     rub: { dur: 1.3, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = -1.35 * Math.min(1, u * 2.5) + Math.sin(t * 13) * 0.08 * u; g.armRz = 0.12 + Math.cos(t * 13) * 0.1 * u; g.lean = 0.2 * u; } },
+    // down to something small — a dog, a chick, a lamb: she bends her knees (`crouch`: lulu/person.js) and strokes it
+    stroke: { dur: 1.55, beat: 0.3, fn(k, t, g, low = 1) { const u = k < 0.24 ? _e(k / 0.24) : k > 0.78 ? 1 - _e((k - 0.78) / 0.22) : 1, r = Math.sin(t * 7.5) * u;
+        g.crouch = u * low; g.lean = (0.3 + 0.3 * low) * u; g.armR = (-1.25 + r * 0.16) * u; g.armRz = (0.02 + r * 0.05) * u; g.armL = -0.45 * u * low; g.armLz = -0.1 * u; } },
     // a crisp salute: hand to the brow, held, down
     salute: { dur: 1.2, beat: 0.25, fn(k, t, g) { const u = k < 0.2 ? _e(k / 0.2) : k > 0.82 ? 1 - _e((k - 0.82) / 0.18) : 1; g.armR = -2.45 * u; g.armRz = 0.95 * u; g.lean = -0.05 * u; } },
     // a finger on a screen, tap tap tap

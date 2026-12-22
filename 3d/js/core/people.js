@@ -18,6 +18,21 @@ const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const ARMS = ["Arm_L", "Arm_R"];
 
+// ── 🎞️ FROM ONE POSE INTO THE NEXT (ci/glowup2) ───────────────────────────
+// Sitting, waving, pointing, talking with the hands… used to switch on and off within one frame, for everyone. Now a pose
+// change keeps where the limbs really were and lets that difference fade (so what moves inside a pose is never slowed):
+// an arm in ~0.24 s, a sit / a stand in SIT_S with the weight going forward over the feet first. Put somewhere else in one
+// frame (a room built with people seated, a cut) = straight into the pose, as before.
+export const SIT_S = 0.42, POSE_S = 0.24;
+/** Which pose the options ask for (a number: compare, never read). The jump eases by itself; a walk is no pose. */
+export const poseKey = o => (o.sit ? 1 : 0) | (o.dance ? 2 : 0) | (o.cheer ? 4 : 0) | (o.wave ? 8 : 0) | (o.point ? 16 : 0) | (o.stop ? 32 : 0) | (o.clap ? 64 : 0) | (o.facepalm ? 128 : 0) | (o.talk ? 256 : 0) | (o.lie ? 512 : 0) | (o.cuffed ? 1024 : 0);
+export const smooth01 = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+/** How much of a gesture shows at time t of dur: in over 0.13 s, out over 0.2 s (shorter ones: a third each). */
+export const actWeight = (t, dur) => smooth01(Math.min(1, t / Math.min(0.13, dur / 3), (dur - t) / Math.min(0.2, dur / 3)));
+
+/** 🔗 Hands together in front of her (`cuffed: true`, walking or standing): where the wrists meet. */
+export const CUFFED = { arm: -0.62, z: 0.3, fore: -0.35, foreZ: 0.25, at: [0, 0.86, 0.2] };
+
 // ── one-shot GESTURES (person.act(name)) ─────────────────────────────────
 // A short gesture played ON TOP of whatever update() is asked for (walking, standing, a room's pose): using the thing
 // in her hand (features/houseitems, features/homes), a reaction (a bonked cop sees stars). Each is fn(k, t, g): k = 0..1
@@ -187,10 +202,10 @@ export class Person {
 
     /** Play a one-shot gesture on top of whatever she's doing (GESTURES above) → false if there's no such gesture.
      *  `dur` overrides its length (a longer daze). A new one replaces the one that's playing. */
-    act(name, dur = 0) {
+    act(name, dur = 0, low = null) {
         const G = GESTURES[name];
         if (!G) return false;
-        this.action = { name, fn: G.fn, t: 0, dur: dur > 0 ? dur : G.dur };
+        this.action = { name, fn: G.fn, t: 0, dur: dur > 0 ? dur : G.dur, low: low == null ? undefined : low };
         return true;
     }
     /** The gesture that's playing (its name) or null. */
@@ -226,6 +241,7 @@ export class Person {
         if (opts.stop) { armL = armR = -1.55; armLz = 0.18; armRz = -0.18; }
         if (opts.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = armR = -1.25; armLz = 0.3 - c * 0.5; armRz = -armLz; }
         if (opts.facepalm) { armR = -2.55; armRz = 0.55; }
+        if (opts.cuffed) { armL = armR = CUFFED.arm; armLz = -CUFFED.z; armRz = CUFFED.z; }
         if (opts.air) {
             // in the air (a jump): knees tucked, arms flung up on the way up, out wide coming down
             const up = opts.air > 0;
@@ -239,7 +255,7 @@ export class Person {
             this.seenAt = now;
             if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
         }
-        const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie;
+        const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie || opts.cuffed;
         this.idleSit = !!opts.sit;
         if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
             if ((this.idleLodT -= dt) <= 0) {
@@ -332,9 +348,9 @@ export class Person {
             const k = a.t / a.dur;
             if (k >= 1) this.action = null;
             else {
-                const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
+                const w = actWeight(a.t, a.dur), g = _g;
                 g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
-                a.fn(k, this.t, g);
+                a.fn(k, this.t, g, a.low);
                 if (opts.sit) seatedGesture(g);
                 if (g.armR != null) armR += (g.armR - armR) * w;
                 if (g.armL != null) armL += (g.armL - armL) * w;
@@ -343,18 +359,39 @@ export class Person {
                 lean = lean * (1 - w) + g.lean * w; sway = sway * (1 - w) + g.sway * w; turn = turn * (1 - w) + g.turn * w;
             }
         }
+        // from the pose before into this one (see FROM ONE POSE INTO THE NEXT)
+        const F = this.from || (this.from = { key: -1, t: 1, dur: 1, legL: 0, legR: 0, armL: 0, armR: 0, armLz: 0, armRz: 0, x: 0, z: 0, sit: 0, o: [0, 0, 0, 0, 0, 0] });
+        const key = poseKey(opts), op = this.obj.position, cut = F.key < 0 || Math.abs(op.x - F.x) + Math.abs(op.z - F.z) > 0.9;
+        F.x = op.x; F.z = op.z;
+        if (cut) { F.t = F.dur; F.sit = opts.sit ? 1 : 0; }
+        else if (key !== F.key) {
+            F.dur = (key ^ F.key) & 1 ? SIT_S : POSE_S; F.t = 0;
+            const o = F.o; o[0] = F.legL - legL; o[1] = F.legR - legR; o[2] = F.armL - armL; o[3] = F.armR - armR; o[4] = F.armLz - armLz; o[5] = F.armRz - armRz;
+        }
+        F.key = key;
+        if (F.t < F.dur) {
+            F.t += dt;
+            const r = 1 - smooth01(F.t / F.dur), o = F.o;
+            legL += o[0] * r; legR += o[1] * r; armL += o[2] * r; armR += o[3] * r; armLz += o[4] * r; armRz += o[5] * r;
+        }
+        F.legL = legL; F.legR = legR; F.armL = armL; F.armR = armR; F.armLz = armLz; F.armRz = armRz;
+        if (F.sit !== (opts.sit ? 1 : 0)) {
+            F.sit = opts.sit ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
+            lean += Math.sin(Math.PI * F.sit) * 0.34;          // (down or up: her weight goes forward over her feet)
+        }
+        const low = 0.35 * smooth01(F.sit);
         rot(L.Leg_L, legL); rot(L.Leg_R, legR);
         rot(L.Arm_L, armL, armLz); rot(L.Arm_R, armR, armRz);
         if (L.Body) {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
             L.Body.position.copy(L.Body.userData.basePos);
-            L.Body.position.y += bob + breathe + (opts.talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) + (opts.sit ? -0.35 : 0);
+            L.Body.position.y += bob + breathe + (opts.talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
             rot(L.Body, opts.facepalm ? 0.2 : opts.talk ? Math.sin(this.t * 6) * 0.03 : 0, opts.dance ? Math.sin(this.t * 7) * 0.12 : opts.facepalm ? Math.sin(this.t * 5) * 0.06 : 0);
         }
         // arms ride along with the body's sit offset
         for (const k of ARMS) {
             const n = L[k];
-            if (n) { const b = n.userData.basePos; n.position.set(b.x, b.y - (opts.sit ? 0.35 : 0), b.z); }
+            if (n) { const b = n.userData.basePos; n.position.set(b.x, b.y - low, b.z); }
         }
         // a gesture's lean / sway / twist: the torso bends at the HIPS and the shoulders (the arms) go with it
         if (lean || sway || turn) {

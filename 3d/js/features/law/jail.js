@@ -287,7 +287,7 @@ async function arrive(f) {
     const cf = cuffs(); l.obj.add(cf); cf.position.set(0, 0.86, 0.2);
     e.set.add(l.obj, cop.obj);
     X.doorThunk();
-    st.ext.walkers = [{ p: l, x: -0.3, z: 0.4, speed: 1.6 }, { p: cop, x: 0.7, z: 0.6, speed: 1.6 }];
+    st.ext.walkers = [{ p: l, x: -0.3, z: 0.4, speed: 1.6, opts: { cuffed: true } }, { p: cop, x: 0.7, z: 0.6, speed: 1.6 }];
     e.shot.set(V(5.5, 2.6, 13.5), V(0, 1.6, 3), 46);
     await f.until(() => st.ext.walkers.every(w => w.done), 8);
     await f.sleep(0.3);

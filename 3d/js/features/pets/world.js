@@ -14,6 +14,7 @@ import { C as CROWD, sayPick } from "../homes/crowd.js";
 import { TUNE, ITEMS, WORLD, LINES, VOICE, FIRSTS, SPECIES, BALL_R } from "./data.js";
 import { Companion, STATE } from "./companion.js";
 import { makeBall } from "./props.js";
+import { useAt } from "../useit/index.js";
 import { live, S, wearDefs } from "./index.js";
 import * as R from "./rules.js";
 
@@ -119,6 +120,11 @@ function doPet(p) {
     ctx.pets.petted(p.id);
     c.setMood(moodOf(p));
     c.act("happy", 1.4);
+    // (she goes down to it and strokes it — it was hearts over a girl standing stiffly beside her dog)
+    if (!c.shoulder && ctx.foot && ctx.foot.active && ctx.foot.phase === "walk") {
+        const P = ctx.foot.pos, dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz) || 1, r = Math.min(d, 0.72);
+        try { useAt({ x: c.x + dx / d * r, z: c.z + dz / d * r, px: c.x, pz: c.z }, { g: "stroke", at: 0.1, dur: 1.65, free: true, low: 1 }); } catch (e) { /* the pat still counts */ }
+    }
     heart(sulk ? 1 : 4); try { sfxPop(0.5); } catch (e) { /* muted */ }
     floater(c.group, sulk ? pickOf(LINES.sulk) : "♥", "#FF6B9A", 1.2, c.shoulder ? 0.4 : 0.9);
     if (!sulk && Math.random() < 0.5) voice(p.sp);

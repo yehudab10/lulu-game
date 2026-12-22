@@ -262,17 +262,17 @@ registerState("placesArrive", {
                 AR.cop = person("copPerson", null, "npcMan"); AR.cop.obj.position.copy(out).add(_a.set(Math.sin(h) * 1.0, 0, Math.cos(h) * 1.0));
                 AR.cf = cuffs(); AR.lulu.obj.add(AR.cf); AR.cf.position.set(0, 0.86, 0.2);
                 ctx.scene.add(AR.lulu.obj, AR.cop.obj);
-                AR.walkers = [{ p: AR.lulu, x: AR.door.x, z: AR.door.z, speed: 1.5 },
+                AR.walkers = [{ p: AR.lulu, x: AR.door.x, z: AR.door.z, speed: 1.5, opts: { cuffed: true } },
                     { p: AR.cop, x: AR.door.x + Math.sin(h) * 0.8, z: AR.door.z + Math.cos(h) * 0.8, speed: 1.5 }];
                 AR.walkT = 0;
             }
         } else if (AR.phase === "walk") {
             AR.walkT += dt;
-            for (const w of AR.walkers) if (!w.done && walkTo(w.p, w.x, w.z, w.speed, dt)) w.done = true; else if (w.done) w.p.update(dt, {});
+            for (const w of AR.walkers) if (!w.done && walkTo(w.p, w.x, w.z, w.speed, dt, w.opts || {})) w.done = true; else if (w.done) w.p.update(dt, w.opts || {});
             if (AR.walkers.every(w => w.done) || AR.walkT > 7) { AR.phase = "in"; AR.inT = 0; }
         } else if (AR.phase === "in") {
             AR.inT += dt;
-            for (const w of AR.walkers) w.p.update(dt, {});
+            for (const w of AR.walkers) w.p.update(dt, w.opts || {});
             if (AR.inT > 0.6) finishArrive();
         }
     },

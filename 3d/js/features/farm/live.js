@@ -365,7 +365,8 @@ function petIt(a, brush = false) {
     L.busy = "pet";
     let did = false;
     a.petT = 0.6;           // (it stops for her as she steps up)
-    const ok = useAt(sh, { g: feeding ? "toss" : "rub", at: 0.25, dur: brush ? 2.6 : 1.5,
+    const low = Math.max(0, Math.min(1, (1.05 - a.B.tall) / 0.6));          // (a hen, a chick, a lamb: down to it)
+    const ok = useAt(sh, { g: feeding ? "toss" : low > 0.05 ? "stroke" : "rub", at: low > 0.05 ? 0.12 : 0.25, low, dur: brush ? 2.6 : low > 0.05 ? 1.75 : 1.5,
         beat(t) {
             if (did || t < 0.35) return;
             did = true;

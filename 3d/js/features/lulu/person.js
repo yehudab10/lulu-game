@@ -16,12 +16,13 @@
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Person, GESTURES, seatedGesture } from "../../core/people.js";
+import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, SIT_S, POSE_S } from "../../core/people.js";
 import { ctx } from "../../core/ctx.js";
 
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
+const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"];
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
 // 🦶 THE GAIT (ci/lookpass5-feet): how far each clip's planted foot sweeps a cycle at stride k (the thighs' swing × k),
@@ -168,6 +169,7 @@ export class LookPerson extends Person {
         this.skipT += dt;
         if (this.action) { this.action.t += dt; if (this.action.t >= this.action.dur) this.action = null; }
         if (n === 0 || ++this.skipN < n) return;
+        const unseen = this.skipT > 0.6;          // (she wasn't drawn: whatever she did meanwhile is done, not acted out now)
         dt = Math.min(this.skipT, 0.25); this.skipT = 0; this.skipN = 0;
         this.t += dt;
         const sp = opts.walk || 0;
@@ -215,7 +217,11 @@ export class LookPerson extends Person {
         const want = THREE.MathUtils.clamp(-(dy / Math.max(dt, 1e-3)) * sp * 0.035, -0.22, 0.22);
         this.bank += (want - this.bank) * Math.min(1, dt * 8);
         this.rig.rotation.z = this.bank;
-        this.sitK += ((opts.sit ? 1 : 0) - this.sitK) * Math.min(1, dt * 10);
+        // (down / up in SIT_S, eased at both ends; put somewhere else in one frame = straight into it)
+        { const P = this.obj.position, F = this.from || (this.from = { key: -1, t: 1, dur: 1, x: P.x, z: P.z, sit: 0, q: [] });
+          F.cut = unseen || F.key < 0 || Math.abs(P.x - F.x) + Math.abs(P.z - F.z) > 0.9; F.x = P.x; F.z = P.z;
+          const to = opts.sit ? 1 : 0; F.sit = F.cut ? to : THREE.MathUtils.clamp(F.sit + (to ? dt : -dt) / SIT_S, 0, 1);
+          this.sitK = smooth01(F.sit); }
         this.rig.position.copy(this.rigBase);
         this.rig.position.y -= 0.35 * this.sitK;
         // (… and the hips sit so the foot she stands on is ON the ground — a longer stride would lift it, the clip's own bob
@@ -229,6 +235,10 @@ export class LookPerson extends Person {
             const drop = Math.min(a.lh - sf * a.lz, a.rh - sf * a.rz) - G.rest;
             this.rig.position.y -= THREE.MathUtils.clamp(drop, -0.06, 0.12) * W.walk;
         }
+        // (a gesture that goes down to something small: the hips sink and, the feet planted, the knees bend by themselves)
+        { const a = this.action; let cr = 0;
+          if (a && G && !opts.sit && !opts.air && this.sitK < 0.01) { _g.crouch = 0; a.fn(Math.min(1, a.t / a.dur), this.t, _g, a.low); cr = (_g.crouch || 0) * W.idle; }
+          this.crouch = cr; if (cr > 0) { this.rig.position.y -= 0.3 * cr; this.rig.position.z -= 0.1 * cr; } }
         this.plantFeet(dt, G, opts, sp);
 
         this.poses(opts, dt);
@@ -252,8 +262,34 @@ export class LookPerson extends Person {
                      H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.06 * k).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k)); }
         }
         this.carry(dt, sp, opts);
+        this.blendPose(dt, opts);
         this.gesture();
         this.snap();
+    }
+
+    /** 🎞️ From one pose into the next (people.js › FROM ONE POSE INTO THE NEXT), bone by bone: at a change, how far each limb
+     *  is from the new pose; that difference fades. + the weight going forward over her feet as she sits down / gets up. */
+    blendPose(dt, opts) {
+        const F = this.from, B = this.bones, key = poseKey(opts);
+        const sat = F.sit > 0 && F.sit < 1 ? Math.sin(Math.PI * F.sit) : 0;
+        if (F.cut) F.t = F.dur;
+        else if (key !== F.key) {
+            F.dur = (key ^ F.key) & 1 ? SIT_S : POSE_S; F.t = 0;
+            for (let i = 0; i < LIMBS.length; i++) {
+                const b = B[LIMBS[i]], q = F.q[i] || (F.q[i] = new THREE.Quaternion());
+                if (b && b.userData.blend) q.copy(b.quaternion).invert().premultiply(b.userData.blend); else q.identity();
+            }
+        }
+        F.key = key;
+        const on = F.t < F.dur;
+        if (on) F.t += dt;
+        const r = on ? 1 - smooth01(F.t / F.dur) : 0;
+        for (let i = 0; i < LIMBS.length; i++) {
+            const b = B[LIMBS[i]]; if (!b) continue;
+            if (r > 0) b.quaternion.premultiply(_q3.identity().slerp(F.q[i], r));
+            (b.userData.blend || (b.userData.blend = new THREE.Quaternion())).copy(b.quaternion);
+        }
+        if (sat) { turnBone(B.Spine, sat * 0.42); if (B.Head) turnBone(B.Head, -sat * 0.25); }
     }
 
     /** 🏃‍♀️ HER WEIGHT (ci/glowup): from behind — how she's nearly always seen — she started, ran and stopped bolt upright, her
@@ -456,7 +492,7 @@ export class LookPerson extends Person {
         this.airK = THREE.MathUtils.clamp((this.airK || 0) + (air ? dt * 4.5 : -dt * 5.5), 0, 1);   // (a steady ramp: ~0.22 s in, ~0.18 s out)
         if (o.air) this.airU = this.airU == null ? (o.air > 0 ? 1 : 0) : this.airU + ((o.air > 0 ? 1 : 0) - this.airU) * Math.min(1, dt * 7);
         if (this.airK < 0.01) { this.airK = 0; this.airU = null; }
-        if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk || this.airK > 0)) return;
+        if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk || o.cuffed || this.airK > 0)) return;
         let legs = null, armL = null, armR = null;
         if (o.sit) { legs = [-1.4, -1.4]; armL = [-0.5, 0.06]; armR = [-0.5, -0.06]; }
         if (o.dance) { const d = Math.sin(this.t * 7); armL = [-2.4 + d * 0.4, 0.4]; armR = [-2.4 - d * 0.4, -0.4]; legs = [d * 0.25, -d * 0.25]; }
@@ -466,6 +502,7 @@ export class LookPerson extends Person {
         if (o.stop) { armL = [-1.55, 0.18]; armR = [-1.55, -0.18]; }
         if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = [-1.25, 0.3 - c * 0.5]; armR = [-1.25, -(0.3 - c * 0.5)]; }
         if (o.facepalm) armR = [-2.55, 0.55];
+        if (o.cuffed) { armL = [CUFFED.arm, -CUFFED.z]; armR = [CUFFED.arm, CUFFED.z]; }
         let airW = 1;
         if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = [-0.95, 0.35]; const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = [a, z]; armR = [a, -z]; airW = this.airK; }
         let knee = 1.4;
@@ -477,8 +514,8 @@ export class LookPerson extends Person {
             // knees that bend (the old model had none): a sit folds them, the jump tucks the front one
             poseBone(B.ShinL, o.sit ? knee : jumping ? 1.1 : 0.1, 0, 0, jw); poseBone(B.ShinR, o.sit ? knee : jumping ? 0.4 : 0.1, 0, 0, jw);
         }
-        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
-        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
+        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.cuffed ? CUFFED.fore : o.clap || o.stop ? -0.25 : -0.12, o.cuffed ? -CUFFED.foreZ : 0, 0, jw); }
+        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.cuffed ? CUFFED.fore : o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, o.cuffed ? CUFFED.foreZ : 0, 0, jw); }
         if (o.talk && B.Head) { _q.setFromAxisAngle(_X, Math.sin(this.t * 6) * 0.05); B.Head.quaternion.multiply(_q); }
     }
 
@@ -507,9 +544,9 @@ export class LookPerson extends Person {
         if (!a) return;
         const k = a.t / a.dur;
         if (k >= 1) return;
-        const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
+        const w = actWeight(a.t, a.dur), g = _g;
         g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
-        a.fn(k, this.t, g);
+        a.fn(k, this.t, g, a.low);
         if (this.sitK > 0.5) seatedGesture(g);
         if (g.armR != null || g.armRz != null) poseBone(B.UpperArmR, g.armR != null ? g.armR : 0, g.armRz != null ? g.armRz : -0.06, 0, w);
         if (g.armL != null || g.armLz != null) poseBone(B.UpperArmL, g.armL != null ? g.armL : 0, g.armLz != null ? g.armLz : 0.06, 0, w);

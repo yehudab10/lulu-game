@@ -574,7 +574,7 @@ export function escort(key, anchor, dt = 0, opts = {}) {
         q.visible = o.visible !== false && (!o.parent || o.parent.visible !== false);
         const sp = E.placed && dt > 0 ? Math.hypot(q.position.x - ox, q.position.z - oz) / dt : 0;
         E.placed = true;
-        E.p.update(dt, { walk: sp > 0.25 ? Math.min(2, sp) : 0 });
+        E.p.update(dt, { walk: sp > 0.25 ? Math.min(2, sp) : 0, cuffed: true });
         if (E.tag) { E.tag.sp.visible = q.visible; E.tag.sp.position.set(q.position.x, 2.2, q.position.z); E.tag.sp.scale.set(E.tag.base * 0.6, E.tag.base * E.tag.aspect * 0.6, 1); }
     }
     return M.size;

@@ -1995,7 +1995,7 @@ function footStartArrest() {
 }
 function updateArrest(dt) {
     const a = F.arrest, t = F.phaseT;
-    F.lulu.update(dt, { walk: 0 });
+    F.lulu.update(dt, { walk: 0, stop: t < 0.55, cuffed: t >= 0.55 });          // (palms up: "okay, okay!" — then her hands together, for the cuffs)
     if (a.cop) { a.cop.p.face(F.pos.x, F.pos.z, dt); a.cop.p.update(dt, { point: true, talk: t > 0.6 }); }
     if (t > 0.6 && !a.said && a.cop) { a.said = true; bubble(a.cop.p.obj, a.line, 1.8, { cls: "cop" }); }
     wash.style.transition = "none";
