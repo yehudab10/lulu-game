@@ -20,9 +20,19 @@ Inside meets the bar; the outside view is slower than the street. Not measured o
 ## Tests, so the next one knows
 `useit` failed now and then: the lake (the geese's ✋ wins) also on main; the garage hoop + Dina's bike once on this branch, not since (2 runs),
 not seen on main.
+`airport` (a cruiser leaning on her car at the kerb) failed twice on this branch, by a hair and on different checks: compared with main before landing.
 
 ## Left
 - Step 2: Broadway's underground station and Coney's terminal as halls + platforms of their own (today their doors lead straight to the train).
   `station.js` takes any stop: a `LOOKS` + `AGENTS` row, a visit with one way, and a platform room without the living town.
 - Step 3: the characters (scenes with choices, seeded by the train's key `RIDING.now.key` / `Q.key`; `rt.person`, `rt.choose`, `d.riders`).
 - Step 4: things to do + the ties (paper with real stocks, busker, lost and found, pickpocket, fame, partners, the tunnel door).
+
+## Good to know before building on it
+- A new room of ours: its id goes in `heist/bank.js › TOWN_INTERIORS` (or the town leaves) and in `together/rooms.js › SHARED`.
+- Broadway: `qtrain/entrance.js` has the stairs (`up` / `down`); `engine.js › act()` boards after `down()`: that's where a hall goes in between.
+  Coney: `coney/ride.js › stops[0].near` is the doors. Boarding from a platform sets `STEP.paid` (ride.js), or she pays twice.
+- `qtrain/data.js › STOPS`: another session (`ci/timessq`) adds a row; keep its shape (test `qtrainstops`), tell it if it changes.
+- Tests: `scripts/lib/subway.js` (`gap` = no train near, `train` = one standing, `at(u)` = along the way, `answer(rx)`); `station.debug.DBG`
+  sets who is there (`cop`: null | "post" | "pillar" | "plain") and who looks.
+- Rough edges: the platform's canopy is black from below (the town's own model); at the platform the open door nearest the lens is big.
