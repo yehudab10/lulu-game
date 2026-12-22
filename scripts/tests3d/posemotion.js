@@ -1,6 +1,6 @@
 // 🎞️ FROM ONE POSE INTO THE NEXT (ci/glowup2, 2026-12-22): sitting, waving, pointing, talking used to switch on and off within one
 // frame, for everyone. A limb may not jump: between two frames (1/30 s) no hand or foot goes further than 0.45 m through a pose
-// change; a sit takes ~0.4 s and ends exactly in the old pose; someone put elsewhere in one frame is in the pose at once; the
+// change; a sit takes ~0.4 s, the feet on the floor all the way, and ends exactly in the old pose; someone put elsewhere in one frame is in the pose at once; the
 // handcuffs hang on her wrists; two street bubbles side by side never lie on each other.
 module.exports = {
   name: "posemotion",
@@ -23,8 +23,18 @@ module.exports = {
         const run = (n, o) => { let worst = 0; for (let i = 0; i < n; i++) { p.update(dt, o); for (const k of ["arm", "leg"]) { const v = tip(p, k); if (last && last[k]) worst = Math.max(worst, v.distanceTo(last[k])); (last || (last = {}))[k] = v; } } return +worst.toFixed(3); };
         run(20, {});
         for (const [name, o] of [["wave", { wave: true }], ["point", { point: true }], ["stop", { stop: true }], ["cheer", { cheer: true }], ["sit", { sit: true }], ["stand", {}], ["cuffed", { cuffed: true }]]) { r[name] = run(24, o); }
-        const c = P.CUFFED.at, w = tip(p, "arm"), at = new T.Vector3(...c).applyMatrix4(p.obj.matrixWorld);
+        const c = P.CUFFED.at, w = tip(p, "arm"), at = new T.Vector3(c[0] - 0.07, c[1], c[2]).applyMatrix4(p.obj.matrixWorld);          // (her right wrist: the ring on that side)
         r.cuffGap = +w.distanceTo(at).toFixed(3);
+        // (the feet stay on the floor on the way down and up: the lowest a drawn ankle gets, from where it stands)
+        const foot = () => { if (p.bones) { p.bones.FootR.updateWorldMatrix(true, false); return new T.Vector3().setFromMatrixPosition(p.bones.FootR.matrixWorld).y; }
+          if (!p.npc) return 0; p.handOff(); const B = p.U.uB.value, M = p.U.uM.value[4], th = p.piv.Leg_R, a = 2 * Math.acos(Math.min(1, Math.abs(new T.Quaternion().setFromRotationMatrix(M).w)));
+          const hip = new T.Vector3(th.x, th.y, th.z).applyMatrix4(M).y; return hip - 0.36 * Math.cos(a) - 0.355 * Math.cos(a - B.y); };
+        run(20, {}); const f0 = foot(); let dip = 0, rise = 0; const feet = (n, o) => { for (let i = 0; i < n; i++) { p.update(dt, o); const y = foot() - f0; dip = Math.min(dip, y); rise = Math.max(rise, y); } };
+        feet(14, { sit: true }); r.seated = +(foot() - f0).toFixed(3); feet(18, {}); r.dip = +dip.toFixed(3); r.rise = +rise.toFixed(3); last = null;
+        // (posed with dt 0 = in the pose at once and it stays; an emote laid over her walk eases in and lets go)
+        run(20, {}); p.update(0, { point: true }); const a0 = tip(p, "arm"); for (let i = 0; i < 12; i++) p.update(0, { point: true }); r.still = +a0.distanceTo(tip(p, "arm")).toFixed(3);
+        run(20, {}); const h0 = tip(p, "arm").y; p.over = { cheer: true }; p.update(dt, {}); const h1 = tip(p, "arm").y; for (let i = 0; i < 12; i++) { p.over = { cheer: true }; p.update(dt, {}); } const h2 = tip(p, "arm").y; run(14, {}); r.over = [h1 - h0, h2 - h0, tip(p, "arm").y - h0].map(x => +x.toFixed(2));
+        r.pointed = +(a0.y - h0).toFixed(2);
         run(20, {}); p.update(dt, { sit: true }); const early = p.look ? p.sitK : p.from.sit; run(14, { sit: true }); const end = p.look ? p.sitK : p.from.sit;
         run(20, {}); p.obj.position.x += 3; p.obj.updateMatrixWorld(true); p.update(dt, { sit: true }); const cut = p.look ? p.sitK : p.from.sit;
         Object.assign(r, { early: +early.toFixed(3), end, cut });
@@ -36,7 +46,9 @@ module.exports = {
       const poses = ["wave", "point", "stop", "cheer", "sit", "stand", "cuffed"], worst = Math.max(...poses.map(q => r[q]));
       t.check(`${k}: no hand or foot jumps between two frames as the pose changes (worst ${worst} m)`, worst <= 0.45, JSON.stringify(r));
       t.check(`${k}: a sit takes its time and ends all the way down; put elsewhere in one frame she's already sitting`, r.early < 0.3 && r.end === 1 && r.cut === 1, JSON.stringify(r));
-      t.check(`${k}: the handcuffs are on the wrists (${r.cuffGap} m)`, r.cuffGap <= 0.17, JSON.stringify(r));
+      t.check(`${k}: the handcuffs are on the wrists (${r.cuffGap} m)`, r.cuffGap <= 0.1, JSON.stringify(r));
+      t.check(`${k}: sitting down and getting up, the feet stay as low as they stand and as they sit (${r.dip} … ${r.rise} m, seated ${r.seated})`, r.dip > Math.min(0, r.seated) - 0.02 && r.rise < 0.12, JSON.stringify(r));
+      t.check(`${k}: posed with dt 0 = in the pose at once; an emote laid over her walk eases in, holds, and lets go`, r.pointed > 0.3 && r.still < 0.02 && r.over[0] < 0.4 && r.over[1] > 0.7 && Math.abs(r.over[2]) < 0.12, JSON.stringify(r));
     }
     const B = await g(`import("./js/features/foot/bubbles.js").then(m => { const { T } = window.__pm, cam = ctx.camera, f = cam.getWorldDirection(new T.Vector3()), r = new T.Vector3(-f.z, 0, f.x); m.showBubbles(true);
       const at = k => new T.Vector3(cam.position.x + f.x * 7 + r.x * k, 0.4, cam.position.z + f.z * 7 + r.z * k);

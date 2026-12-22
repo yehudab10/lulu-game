@@ -506,7 +506,7 @@ export class LookPerson extends Person {
         if (o.stop) { armL = set2(_armL, -1.55, 0.18); armR = set2(_armR, -1.55, -0.18); }
         if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = set2(_armL, -1.25, 0.3 - c * 0.5); armR = set2(_armR, -1.25, -(0.3 - c * 0.5)); }
         if (o.facepalm) armR = set2(_armR, -2.55, 0.55);
-        if (o.cuffed) { armL = set2(_armL, CUFFED.arm, -CUFFED.z); armR = set2(_armR, CUFFED.arm, CUFFED.z); }
+        if (o.cuffed) { armL = set2(_armL, CUFFED.up, -CUFFED.z); armR = set2(_armR, CUFFED.up, CUFFED.z); }
         let airW = 1;
         if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = set2(_legs, -0.95, 0.35); const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = set2(_armL, a, z); armR = set2(_armR, a, -z); airW = this.airK; }
         let knee = 1.4;
@@ -518,8 +518,8 @@ export class LookPerson extends Person {
             // knees that bend (the old model had none): a sit folds them, the jump tucks the front one
             poseBone(B.ShinL, o.sit ? knee : jumping ? 1.1 : 0.1, 0, 0, jw); poseBone(B.ShinR, o.sit ? knee : jumping ? 0.4 : 0.1, 0, 0, jw);
         }
-        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.cuffed ? CUFFED.fore : o.clap || o.stop ? -0.25 : -0.12, o.cuffed ? -CUFFED.foreZ : 0, 0, jw); }
-        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.cuffed ? CUFFED.fore : o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, o.cuffed ? CUFFED.foreZ : 0, 0, jw); }
+        if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.cuffed ? CUFFED.fore : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
+        if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.cuffed ? CUFFED.fore : o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
         if (o.talk && B.Head) { _q.setFromAxisAngle(_X, Math.sin(this.t * 6) * 0.05); B.Head.quaternion.multiply(_q); }
     }
 

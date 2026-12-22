@@ -42,8 +42,9 @@ export const smooth01 = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 /** How much of a gesture shows at time t of dur: in over 0.13 s, out over 0.2 s (shorter ones: a third each). */
 export const actWeight = (t, dur) => smooth01(Math.min(1, t / Math.min(0.13, dur / 3), (dur - t) / Math.min(0.2, dur / 3)));
 
-/** 🔗 Hands together in front of her (`cuffed: true`, walking or standing): where the wrists meet. */
-export const CUFFED = { arm: -0.62, z: 0.3, fore: -0.35, foreZ: 0.25, at: [0, 0.86, 0.2] };
+/** 🔗 Hands together in front of her (`cuffed: true`, walking or standing): where the wrists meet (`at`, the rings 7 cm either
+ *  side). `arm` / `z`: a straight arm; `up` / `fore`: the skinned Lulu's upper arm + elbow. Measured on both rigs (posemotion). */
+export const CUFFED = { arm: -0.42, z: 0.3, up: -0.2, fore: -0.35, at: [0, 0.86, 0.2] };
 
 // ── one-shot GESTURES (person.act(name)) ─────────────────────────────────
 // A short gesture played ON TOP of whatever update() is asked for (walking, standing, a room's pose): using the thing
