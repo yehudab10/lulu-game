@@ -1,0 +1,73 @@
+// 💥 RUCKUS near a stranger (golden rule 11): two players in the EVERYONE room, on the local relay. Her hit is a code on her own update (`ha`): the
+// other sees the swing and somebody going over; nothing of it is the other's (no law, no coins, no hearts), and a player is never a target.
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+let relay = null;
+const PORT = 31000 + ((process.pid + 77) % 20000);
+const Q0 = `&ruckus=1&seasonDate=2026-11-16T12:00&enable=houseitems,crime,moves,react,ruckus,multiplayer,foot,town,atmos,openworld,homes,interiors,together,clothes,careers,storefronts,shops,world&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
+const S = `ctx.mp._debug`;
+
+module.exports = {
+  name: "ruckusfriends",
+  fast: false,     // (two pages on the relay keep a real performance.now)
+  viewport: { width: 480, height: 270 },
+  query: Q0,
+  save2d: { totalCoins: 3000, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid", cruiseUnlocked: true, cruisePlayed: true },
+  save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    relay = await startRelay(PORT);
+    setWallCap(8 * 60000);
+    const guests = [];
+    try { await body(t, guests); }
+    catch (e) { t.check("ruckusfriends threw", false, String(e && e.stack || e).slice(0, 500)); }
+    finally {
+      for (const g of guests) { t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | ")); try { await g.page.close(); } catch (e) { } }
+      relay.kill();
+    }
+  },
+};
+
+async function body(t, guests) {
+  const g = t.game, Hp = hostPage(t);
+  await g(`L3.startRun({ mode: "cruise", quick: true })`);
+  await t.until(`["playing", "footRun"].includes(__lulu3d.ctx.state)`, "her run starts", 120000);
+  await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), true)`);
+  if (!await Hp.until(`${S}.connected`, "she's online (EVERYONE)", 120000)) return;
+  const B = await guestPage(t, "stranger", { totalCoins: 50, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend", cruiseUnlocked: true, cruisePlayed: true }, Q0, { width: 480, height: 270 }, { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } });
+  guests.push(B);
+  await B.until(`__lulu3d && __lulu3d.state === "title"`, "the stranger boots", 120000);
+  await B.game(`L3.startRun({ mode: "cruise", quick: true })`);
+  if (!await B.until(`["playing", "footRun"].includes(ctx.state) && ${S}.connected`, "the stranger: playing + online", 120000)) return;
+  t.check("not friends: no party on either screen", !await g(`!!(ctx.party && ctx.party.active)`) && !await B.game(`!!(ctx.party && ctx.party.active)`));
+  // both into Midwood, on foot, through the Kollege's door
+  for (const P of [Hp, B]) {
+    await P.game(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.town.load("midwood"), true)`);
+    if (!await P.until(`ctx.town.loaded("midwood")`, `${P.label || "host"}: Midwood loads`, 180000)) return;
+    await P.game(`ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 })`);
+    if (!await P.until(`ctx.town.active && ctx.town.id === "midwood"`, `${P.label || "host"}: in Midwood`, 60000)) return;
+    await P.game(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+    await P.until(`ctx.state === "footRun"`, `${P.label || "host"}: on foot`, 30000);
+    await P.until(`ctx.ruckus.debug.peds().length > 10 && ctx.foot.phase === "walk"`, "people on the street", 60000);
+    await P.game(`(ctx.ruckus.debug.FORCE.day = false, ctx.ruckus.debug.R.force.place = "", ctx.traffic.config.enabled = false, true)`);
+  }
+  const D = `ctx.ruckus.debug`;
+  // both by the same person of the shared street; the hitter a step away from them
+  const at = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, p = D.offers(f.pos.x, f.pos.z, 400).map(o => o.p).find(p => !D.childNear(p.x, p.z)); p.rkNature = "back"; window.__p = p; p.chatT = 60; f.pos.x = p.x + 1.4; f.pos.z = p.z; f.lulu.obj.rotation.y = -Math.PI / 2; return { x: p.x, z: p.z, id: p.id }; })()`);
+  await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${at.x} + 1.5; f.pos.z = ${at.z} + 7; return true; })()`);
+  await Hp.frames(90); await B.frames(90);
+  const b0 = await B.game(`({ seen: ${D}.S.seen | 0, hits: ${D}.S.hits | 0, coins: ctx.G.coins, hearts: ctx.G.hearts })`);
+  // (the street walks on the world clock: she steps up to whoever is nearest now — and the stranger stays close by)
+  const at2 = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, p = D.offers(f.pos.x, f.pos.z, 400).map(o => o.p).find(p => !D.childNear(p.x, p.z)); p.rkNature = "back"; window.__p = p; f.pos.x = p.x + Math.sin(p.h) * 1.3; f.pos.z = p.z + Math.cos(p.h) * 1.3; f.lulu.obj.rotation.y = p.h + Math.PI; D.R.nearT = 0; return { x: p.x, z: p.z }; })()`);
+  await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${at2.x} + 1; f.pos.z = ${at2.z} + 5; return true; })()`);
+  await Hp.frames(3); await t.page.keyboard.down("KeyG"); await Hp.frames(12); await Hp.frames(18); await t.page.keyboard.up("KeyG");
+  await Hp.until(`${D}.S.hits > 0`, "her hit lands on her own screen", 30000);
+  t.check("he stood still from the press: within reach when it lands", (await g(`${D}.S.hits`)) === 1);
+  const saw = await B.until(`(${D}.S.seen | 0) > ${b0.seen}`, "the stranger sees the swing", 40000);
+  t.check("a stranger near her sees her hit (on her own update, no message of its own)", !!saw, JSON.stringify(await B.game(`[${D}.S.seen, ${D}.ACT.length, ${D}.played]`)));
+  const b1 = await B.game(`({ hits: ${D}.S.hits | 0, coins: ctx.G.coins, hearts: ctx.G.hearts, sus: ctx.foot.chasing })`);
+  t.check("…and it's only a picture for the stranger: no hit counted, no coin, no heart, no cop", b1.hits === b0.hits && b1.coins === b0.coins && b1.hearts === b0.hearts && !b1.sus, JSON.stringify([b0, b1]));
+  t.check("somebody of the stranger's street goes over, or the word stands where she swung", await B.game(`${D}.ACT.some(a => a.theirs) || Object.keys(${D}.played).length > 0`));
+  t.check("they get up there too", await B.until(`${D}.ACT.length === 0`, "the stranger's street is whole again", 60000));
+  // another player can't be hit: nobody offers one
+  const me2 = await B.game(`(() => { const f = ctx.foot.debug.F; return { x: f.pos.x, z: f.pos.z }; })()`);
+  t.check("she herself is on nobody's list", await g(`${D}.offers(${me2.x}, ${me2.z}, 0.6).every(o => ${D}.peds().includes(o.p))`));
+}
