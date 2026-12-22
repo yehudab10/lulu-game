@@ -22,7 +22,8 @@ module.exports = {
     const c0 = await g(`L3.wallet ? L3.wallet.coins : ctx.wallet ? ctx.wallet.coins : JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins`);
     await g(`(ctx.coney.debug.order(ctx.coney.attraction("hotdogs").kit), true)`);
     await t.until(`__lulu3d.ctx.dialogOpen`, "her menu", 8000); await t.frames(20); if (shots) await t.shot("menu");
-    await t.click(/frank with everything/i);
+    // (a tap while her line is still being written only finishes the line: tap again, as a player does)
+    for (let i = 0; i < 12 && await g(`[...document.querySelectorAll("#dialog button")].some(b => /frank with everything/i.test(b.textContent)) && ctx.dialogOpen`); i++) { await t.click(/frank with everything/i); await t.frames(4); }
     if (!await t.until(`${D}.food.kind === "frank"`, "the frank is in her hand", 20000)) return t.check("order", false, await err());
     for (let i = 0; i < 6 && await g(`ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(10); }
     const c1 = await g(`JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins`);
