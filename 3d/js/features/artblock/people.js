@@ -84,7 +84,7 @@ export class Folk {
 const _c = new THREE.Color();
 export class Someone {
     constructor(F, slot, { wear = [], colors = {}, build = "man", cells = {}, seed = Math.random() } = {}) {
-        this.F = F; this.slot = slot; this.B = F.build(build); this.pose = new Pose(F.M); this.pos = new THREE.Vector3(); this.h = 0; this.visible = true; this.seed = seed; this.blink = 1 + seed * 3; this.say = 0; this.mood = 0; this.t = seed * 40; this.dress(wear, colors, cells); this.pose.time = seed * 9;
+        this.F = F; this.slot = slot; this.B = F.build(build); this.pose = new Pose(F.M); this.pos = new THREE.Vector3(); this.h = 0; this.visible = true; this.seed = seed; this.blink = 1 + seed * 3; this.say = 0; this.mood = 0; this.t = seed * 40; this.root = null; this.dress(wear, colors, cells); this.pose.time = seed * 9;
     }
     dress(wear, colors = {}, cells = {}) { this.mask = [0, ...wear.map(w => F_PART(this.F, w)).filter(i => i > 0)]; this.cells = Object.assign({ torso: 0, skirt: 0, shoe: 0, hat: 0 }, cells); this.colors = colors; const R = this.F.rows, o = (this.slot.i * WIDE + NB * 3) * 4; SLOTS.forEach((s, i) => { _c.set(colors[s] || { skin: "#f3c6a2", hair: "#4a2f22", top: "#7aa7c7", bottom: "#3b4252", acc: "#2b2430" }[s]); R[o + i * 4] = _c.r; R[o + i * 4 + 1] = _c.g; R[o + i * 4 + 2] = _c.b; R[o + i * 4 + 3] = 1; }); }
     /** move: metres walked this frame. talk: is she talking? */
@@ -104,6 +104,9 @@ export class Someone {
             const m0 = (1 - 2 * (y * y + z * z)) * a, m1 = 2 * (x * y - z * w) * d, m2 = 2 * (x * z + y * w) * f, m4 = 2 * (x * y + z * w) * a, m5 = (1 - 2 * (x * x + z * z)) * d, m6 = 2 * (y * z - x * w) * f, m8 = 2 * (x * z - y * w) * a, m9 = 2 * (y * z + x * w) * d, m10 = (1 - 2 * (x * x + y * y)) * f;
             const tx = J[b * 3] - (m0 * jx + m1 * jy + m2 * jz), ty = J[b * 3 + 1] - (m4 * jx + m5 * jy + m6 * jz), tz = J[b * 3 + 2] - (m8 * jx + m9 * jy + m10 * jz);
             R[o] = c * m0 + s * m8; R[o + 1] = c * m1 + s * m9; R[o + 2] = c * m2 + s * m10; R[o + 3] = c * tx + s * tz + X; R[o + 4] = m4; R[o + 5] = m5; R[o + 6] = m6; R[o + 7] = ty + Y; R[o + 8] = -s * m0 + c * m8; R[o + 9] = -s * m1 + c * m9; R[o + 10] = -s * m2 + c * m10; R[o + 11] = -s * tx + c * tz + Z;
+        }
+        if (this.root) {          // (a tumble: the whole figure turned, rolled and squashed by a matrix of its own, instead of place + heading)
+            const e = this.root.elements; for (let b = 0; b < NB; b++) { const o = r + b * 12; for (let k = 0; k < 4; k++) { const i = o + k, wx = R[i] - (k === 3 ? X : 0), wy = R[i + 4] - (k === 3 ? Y : 0), wz = R[i + 8] - (k === 3 ? Z : 0), x = c * wx - s * wz, z = s * wx + c * wz; R[i] = e[0] * x + e[4] * wy + e[8] * z + (k === 3 ? e[12] : 0); R[i + 4] = e[1] * x + e[5] * wy + e[9] * z + (k === 3 ? e[13] : 0); R[i + 8] = e[2] * x + e[6] * wy + e[10] * z + (k === 3 ? e[14] : 0); } }
         }
         const o = r + (NB * 3 + 5) * 4; R[o] = this.cells.torso; R[o + 1] = this.cells.skirt; R[o + 2] = this.eye || 0; R[o + 3] = this.lips || 0; R[o + 4] = this.cells.shoe; R[o + 5] = this.cells.hat;
     }

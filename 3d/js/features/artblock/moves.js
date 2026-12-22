@@ -67,7 +67,7 @@ export function reach(M, B, name) {
 const slerpW = x => x * x * (3 - 2 * x);
 
 export class Pose {
-    constructor(M) { this.M = M; this.on = []; this.Q = new Float32Array(NB * 4); this.J = new Float32Array(NB * 3); this.top = null; this.look = 0; this.lookY = 0; this.lookT = 0; this.lookTY = 0; this.hands = null; this.time = 0; this.laugh = 0; this.ground = 1; this.way = 0; }
+    constructor(M) { this.M = M; this.on = []; this.Q = new Float32Array(NB * 4); this.J = new Float32Array(NB * 3); this.top = null; this.look = 0; this.lookY = 0; this.lookT = 0; this.lookTY = 0; this.hands = null; this.angles = null; this.time = 0; this.laugh = 0; this.ground = 1; this.way = 0; }
     /** Ease into a clip (fade s). A loop carries on; a one-shot ends on its last frame (then: `done`). */
     play(name, fade = 0.25, { rate = 1, at = 0, done = null } = {}) {
         const c = this.M.clips[name]; if (!c) return this; const cur = this.on[this.on.length - 1];
@@ -104,11 +104,19 @@ export class Pose {
         if (B.lean) { const a = Math.sin(B.lean / 2), w = Math.cos(B.lean / 2); for (let b = I.spine1; b < I.thighL; b++) if (b !== I.head) turn(Q, b, a, 0, 0, w); }
         if (this.laugh > 0.01) { const a = this.laugh * (0.10 * Math.sin(this.time * 17) - 0.10), s = Math.sin(a / 2), w = Math.cos(a / 2); for (let b = I.spine2; b < I.thighL; b++) turn(Q, b, s, 0, 0, w); }
         const ly = this.look, lx = this.lookY; if (Math.abs(ly) > 0.01 || Math.abs(lx) > 0.01) { for (const [b, k] of [[I.chest, 0.12], [I.neck, 0.35], [I.head, 0.75]]) turn(Q, b, 0, Math.sin(ly * k / 2), 0, Math.cos(ly * k / 2)); turn(Q, I.head, Math.sin(lx * 0.4) * Math.cos(ly), 0, -Math.sin(lx * 0.4) * Math.sin(ly), Math.cos(lx * 0.4)); }
+        const A = this.angles; if (A && A.w > 0) limbs(Q, A);
         fk(M, B, Q, this.J, _p[0] * B.legK, B.hipY + _p[1] * B.legK, _p[2] * B.legK);
         if (g > 0.01) { const low = soles(B, Q, this.J) * g; for (let b = 0; b < NB; b++) this.J[b * 3 + 1] -= low; }
         if (this.hands) { for (const s of ["L", "R"]) if (this.hands[s]) armTo(M, B, Q, this.J, s, this.hands[s], this.hands.w == null ? 1 : this.hands.w); }
         return this;
     }
+}
+/** The town's own way to pose somebody (homes/crowd.js: straight limbs hung from shoulder + hip, turned forward (x) and out (z), a bend at elbow + knee), laid over the clip with weight w - features/ruckus sends its tumbles so. */
+const HANG = 38 * Math.PI / 180, _lq = new Float32Array(4);
+function lay(Q, b, x, z, w) { const cx = Math.cos(x / 2), sx = Math.sin(x / 2), cz = Math.cos(z / 2), sz = Math.sin(z / 2), e = b * 4; _lq[0] = sx * cz; _lq[1] = -sx * sz; _lq[2] = cx * sz; _lq[3] = cx * cz; const g = Q[e] * _lq[0] + Q[e + 1] * _lq[1] + Q[e + 2] * _lq[2] + Q[e + 3] * _lq[3] < 0 ? -w : w; let l = 0; for (let k = 0; k < 4; k++) { Q[e + k] = Q[e + k] * (1 - w) + _lq[k] * g; l += Q[e + k] ** 2; } l = 1 / (Math.sqrt(l) || 1); for (let k = 0; k < 4; k++) Q[e + k] *= l; }
+function limbs(Q, A) {
+    const w = Math.min(1, A.w); for (let b = 0; b <= I.head; b++) lay(Q, b, b >= I.spine1 && b !== I.head ? A.lean || 0 : 0, 0, w);
+    for (const [s, sg] of [["L", 1], ["R", -1]]) { const a = A["arm" + s] || 0, z = (A["arm" + s + "z"] || 0) - sg * HANG, el = a - (A.elbow || 0), g = A["leg" + s] || 0, k = g + (A.knee || 0); lay(Q, I["clav" + s], A.lean || 0, 0, w); lay(Q, I["arm" + s], a, z, w); for (const n of ["fore", "hand", "fing"]) lay(Q, I[n + s], el, z, w); lay(Q, I["thigh" + s], g, 0, w); for (const n of ["calf", "foot", "toe"]) lay(Q, I[n + s], k, 0, w); }
 }
 const _a = new Float32Array(3), _b = new Float32Array(3);
 /** Two-bone reach: the hand to a point (the person's frame), the elbow down and out. */

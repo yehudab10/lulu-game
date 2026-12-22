@@ -114,4 +114,5 @@ p.pose.over("insult"); p.pose.over(null);                       // arms + chest 
 p.pose.hands = { R: [-0.1, 1.2, 0.6] }; p.pose.hands = null;    // a hand to a point in the body's own frame (hold a pie, point)
 p.tick(dt, metresMoved, { far, talk, mood: "laugh" | "smile" | "flat" | "oops" }); folk.end();          // every frame; move in WORLD units ≤ ~300 from the mesh's origin
 ```
+**Already joined up:** somebody `features/ruckus` hits on the block (`p.stunt`) tumbles in the new body: `p.root` = a whole matrix instead of place + heading, `p.pose.angles` = its limb angles over the clip.
 Clips: walkM walkW walkY walkText walkPush jog · idleA idleB idleFold talk phone wave insult confused cheer yes reject · turnL turnR sitDown sit sitTalk standUp · shove hit fall getUp. `p.pose.laugh = 1` shakes the shoulders.

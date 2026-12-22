@@ -15,7 +15,7 @@ import { current as room } from "../interiors/engine.js";
 import { floater } from "../foot/bubbles.js";
 import { TUNE, ITEMS, NAMES, TRICKS } from "./data.js";
 import { Companion, STATE } from "./companion.js";
-import { live, isOn, S, wearDefs } from "./index.js";
+import { live, isOn, S, wearDefs, along } from "./index.js";
 import { W, worldApi, seatY, seatScale } from "./world.js";
 import * as R from "./rules.js";
 import { lookup } from "./names.js";
@@ -30,8 +30,8 @@ const _v = new THREE.Vector3();
 export function wireNow() {
     const c = W.comp;
     if (!live() || !c || !W.petId) return null;
-    const p = S.list.find(q => q.id === W.petId);
-    if (!p) return null;
+    const p = along();
+    if (!p || p.id !== W.petId) return null;
     let letter = c.letter, dx = 0, dz = 0, h = c.h;
     if (W.where === "car") { if (!c.group.visible) return null; letter = STATE.car; h = 0; }
     else if (W.where === "shoulder") { letter = STATE.perch; h = 0; }
@@ -201,4 +201,6 @@ const spot = {
 };
 if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); else on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });       // (this module loads after boot)
 
+/** The names of the farm animals other players near her have along (the herd doesn't draw those twice). */
+export const guests = () => { const o = []; for (const P of N.pups.values()) if (P.d.sp === "goat") o.push(P.name); return o; };
 export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, shown: nameFor(P), typed: P.d.cn || 0, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });

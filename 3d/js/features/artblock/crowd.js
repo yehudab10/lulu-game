@@ -31,6 +31,8 @@ export function takeCrowd(folk, inside, toFrame) {
             const talking = (m.buddy ? Math.sin(s.t * 0.9 + 2) > 0.2 : p.type === "pair" && Math.sin(s.t * 0.9 + 2) < -0.2) || p.talkT > 0 || p.chat || (p.chatT > 0 && Math.sin(s.t * 1.3) > -0.2), P = s.pose;
             if (p.sit) P.play(talking ? "sitTalk" : "sit", 0.4); else if (m.sp > 2.6) P.play("jog", 0.2); else if (m.sp > 0.12) P.play(p.type === "stroller" && !m.buddy ? "walkM" : m.walk, 0.25); else P.play(p.chat || talking ? "talk" : m.idle, 0.45);
             P.over(p.waveT > 0 ? "wave" : p.pointT > 0 ? "insult" : m.sp > 0.12 && m.text ? "walkText" : null, 0.25); P.hands = p.type === "stroller" && !m.buddy ? { L: [0.20, 0.95, 0.40], R: [-0.20, 0.95, 0.40] } : null;
+            // (ci/ruckus has them: its flight - turn, roll, squash - and its limbs, on the new body)
+            const S = p.stunt; if (S) { s.root = (m.root || (m.root = new THREE.Matrix4())).multiplyMatrices(toFrame, root); s.root.elements[13] += LIFT; P.angles = S.pose || null; P.lookT = 0; P.over(null); s.tick(dt, S.walk ? step : 0, { far: p.dist > 11, talk: false, mood: "oops" }); return s.boneMatrix("armR", arm); } s.root = null; P.angles = null;
             const L = ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null; let y = 0; if (L && p.dist < 9) { const w = Math.atan2(L.x - e[12], L.z - e[14]) - Math.atan2(e[8], e[10]); const q = Math.atan2(Math.sin(w), Math.cos(w)); if (Math.abs(q) < 1.5) y = Math.max(-0.9, Math.min(0.9, q)); } P.lookT = y;
             s.tick(dt, step, { far: p.dist > 11, talk: talking, mood: p.waveT > 0 || p.hopT > 0 ? "laugh" : talking ? null : y ? "smile" : null });
             return s.boneMatrix("armR", arm);
