@@ -138,6 +138,10 @@ export class LookPerson extends Person {
         this.lastYaw = null; this.bank = 0; this.sitK = 0; this.lapA = 1.4;
         this.from.q = LIMBS.map(() => new THREE.Quaternion());        // (how far each limb was from the new pose, at the change)
         for (const n of LIMBS) if (B[n]) B[n].userData.blend = new THREE.Quaternion();
+        // (what the cycles alone say for every bone the layers below turn. The mixer writes a bone only when its value CHANGED since
+        //  the last frame: a head the Idle clip holds still kept every lean laid on it, one on top of the other, until she walked)
+        this.driven = ["Spine", "Head", "FootL", "FootR", ...LIMBS].map(n => B[n]).filter(Boolean);
+        for (const b of this.driven) b.userData.clip = b.quaternion.clone();
         this.skipT = 0; this.skipN = 0;
         this.socks = [];
         for (const [name, [, moves]] of Object.entries(SOCKETS)) {
@@ -210,7 +214,9 @@ export class LookPerson extends Person {
         if (this.walkA) { this.walkA.time = this.cyc * wd; this.walkA.setEffectiveWeight(W.walk); }
         if (this.runA) { this.runA.time = this.cyc * rd; this.runA.setEffectiveWeight(W.run); }
         if (this.idle) this.idle.setEffectiveWeight(W.idle);
+        for (let i = 0; i < this.driven.length; i++) { const b = this.driven[i]; b.quaternion.copy(b.userData.clip); }
         this.mixer.update(dt);
+        for (let i = 0; i < this.driven.length; i++) { const b = this.driven[i]; b.userData.clip.copy(b.quaternion); }
         if (this.kStride !== 1) { ampThigh(this.bones.ThighL, this.kStride); ampThigh(this.bones.ThighR, this.kStride); }
 
         // a lean into turns (from how fast she's turning × how fast she's going)
@@ -250,7 +256,8 @@ export class LookPerson extends Person {
         // 👗 the lap (addLap, below): seated, her skirt goes over her thighs with them, lies flat on them and reaches a
         // little past the knee; standing / walking the Lap bone is the Hips' own — nothing changes
         if (this.bones.Lap) {
-            const L = this.bones.Lap, k = this.sitK, a = (this.lapA || 1.4) * k; poseBone(L, -a);
+            // (crouching: the same cloth over the thighs, as far round as the knees really came up — never a knee through the skirt)
+            const L = this.bones.Lap, cr = this.crouch > 0.01 && this.sitK < 0.01, k = cr ? this.crouch : this.sitK, a = cr ? this.thighUp() : (this.lapA || 1.4) * k; poseBone(L, -a);
             // (flattened, and lifted two fingers' width — straight up, in their turned frame — so the knees stay under it)
             for (const n of LAPS) {
                 const b = this.bones[n]; if (!b) continue;
@@ -319,7 +326,7 @@ export class LookPerson extends Person {
             c.rv += ((rw - c.r) * 90 - c.rv * 7) * h; c.r += c.rv * h;
         }
         if (Math.abs(c.l) > 1e-3) { turnBone(B.Spine, c.l); turnBone(B.Head, -c.l * 0.7); }
-        if (B.Hem && this.sitK < 0.01 && Math.abs(c.h) + Math.abs(c.r) > 1e-3) {
+        if (B.Hem && this.sitK < 0.01 && !(this.crouch > 0.01) && Math.abs(c.h) + Math.abs(c.r) > 1e-3) {
             turnBone(B.Hem, c.h * 0.4, c.r * 0.4);
             const p0 = B.Hem.userData.p0; if (p0) B.Hem.position.copy(p0).add(_dip.set(-c.r * 0.13, 0, -c.h * 0.13));
         }
@@ -341,6 +348,17 @@ export class LookPerson extends Person {
         const y = this.obj.rotation.y;
         this.slopeF = (this.slope || 0) * (Math.sin(y) * this.sdx + Math.cos(y) * this.sdz);
         L.x = P.x; L.y = P.y; L.z = P.z;
+    }
+
+    /** How far forward the higher of her thighs is turned (rad, 0 = hanging straight down), in the frame the armature stands in. */
+    thighUp() {
+        const B = this.bones; let up = 0;
+        _gm.copy(this.rig.parent.matrixWorld).invert();
+        for (let i = 0; i < 2; i++) {
+            _gv.setFromMatrixPosition((i ? B.ShinR : B.ShinL).matrixWorld).applyMatrix4(_gm); _ikG.setFromMatrixPosition((i ? B.ThighR : B.ThighL).matrixWorld).applyMatrix4(_gm);
+            up = Math.max(up, Math.atan2(_gv.z - _ikG.z, _ikG.y - _gv.y));
+        }
+        return Math.min(up, 1.5);
     }
 
     /** Where an ankle sits when its foot stands at (x, z): her floor (gr, this frame), tilted by the slope she's on. */
@@ -478,6 +496,7 @@ export class LookPerson extends Person {
         }
         acts.forEach((a, i) => { a.setEffectiveWeight(wts[i]); a.time = times[i]; });
         this.mixer.update(0);
+        for (const b of this.driven) b.userData.clip.copy(b.quaternion);
         this.rig.position.copy(keep); this.rig.rotation.z = keepZ;
         GAIT.set(wc, G);
         return G;

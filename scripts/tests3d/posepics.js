@@ -1,0 +1,97 @@
+// 🎞️ POSE PICTURES (ci/glowup3) — not a check: people's motions as strips from the side, for before / after pairs (the owner looks at
+// these). The game steps frame by frame; every EVERY-th frame is drawn once more with a lens beside her, bubbles left out.
+//   POSE_TAG=before|after   POSE_DIR=<folder>   POSE_ONLY=bench,pet,people,arrest,friend    → <tag>-<name>.jpg, one row each
+// Skipped unless POSE_TAG is set. Works in a worktree of main too (copy the file there).
+const fs = require("fs"), path = require("path");
+const E = process.env, TAG = E.POSE_TAG || "", DIR = E.POSE_DIR || path.resolve(__dirname, "..", "..", "smoke-shots");
+const ONLY = (E.POSE_ONLY || "").split(",").filter(Boolean);
+module.exports = {
+  name: "posepics",
+  viewport: { width: 844, height: 390 },
+  deviceScaleFactor: 2,
+  query: "&enable=world,town,life,atmos,foot,homes,interiors,moves,pets,useit,usables,lulu,law,houseitems",
+  save2d: { totalCoins: 2000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    if (!TAG) { t.check("posepics: pictures only (set POSE_TAG)", true); return; }
+    fs.mkdirSync(DIR, { recursive: true });
+    const g = t.game;
+    const step = async n => { await t.L(`__lulu3d.setGate({ frames: ${n} })`); for (let k = 0; k < 6000; k++) { if (await t.L(`__lulu3d.gateHit()`)) return; await new Promise(r => setTimeout(r, 4)); } };
+    // the lens: `side` m to her left / right, looking at her middle; the picture w × h
+    await g(`(() => { const T = ctx.THREE, R0 = ctx.renderer; window.__pp = { cv: null, x: 0, n: 0,
+      start(n, w = 190, h = 300) { const c = document.createElement("canvas"); c.width = n * w; c.height = h; this.cv = c; this.w = w; this.h = h; R0.setPixelRatio(2); this.x = 0; return true; },
+      lens(x, z, yaw, side = 3.4, up = 1.0, look = 0.78, turn = 0) { const a = yaw + Math.PI / 2 + turn; this.cam = new T.PerspectiveCamera(30, this.w / this.h, 0.1, 400); this.cam.position.set(x + Math.sin(a) * side, up, z + Math.cos(a) * side); this.cam.lookAt(x, look, z); this.cam.updateMatrixWorld(true); return true; },
+      shot() { const R = ctx.renderer, el = R.domElement, s = R.getSize(new T.Vector2()), pr = R.getPixelRatio(), rt = R.getRenderTarget(); R.setRenderTarget(null);
+        const W = this.w * 1.3, H = this.h * 1.3; R.setViewport(0, 0, W, H); R.setScissorTest(false); R.clear(); R.render(ctx.scene, this.cam);
+        this.cv.getContext("2d").drawImage(el, 0, el.height - H * pr, W * pr, H * pr, this.x, 0, this.w, this.h); this.x += this.w; R.setViewport(0, 0, s.x, s.y); R.setRenderTarget(rt); return true; },
+      url() { return this.cv.toDataURL("image/jpeg", 0.9); } }; return true; })()`);
+    const strip = async (name, n, every, lens, go, w, h) => {
+      if (ONLY.length && !ONLY.includes(name.split("-")[0])) return;
+      try {
+        await g(`(window.__pp.start(${n}${w ? `, ${w}, ${h}` : ""}), window.__pp.lens(${lens}))`);
+        if (go) await g(`(${go}, true)`);
+        for (let i = 0; i < n; i++) { await step(every); await g(`window.__pp.shot()`); }
+        await t.L(`(__lulu3d.clearGate(), true)`);
+        fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64"));
+        console.log("   · " + name);
+      } catch (e) { console.log(`   ! ${name}: ${String(e).slice(0, 300)}`); await t.L(`(__lulu3d.clearGate(), true)`).catch(() => {}); }
+    };
+    const want = k => !ONLY.length || ONLY.includes(k);
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "PLAY", 120000)) return;
+    await g(`(ctx.town.load("midwood"), true)`);
+    if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood loads", 120000)) return;
+    if (!await g(`ctx.town.active && ctx.town.id === "midwood"`)) await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
+    if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.debug.S.T && __lulu3d.ctx.town.debug.S.T.benches`, "in Midwood", 60000)) return;
+    await g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(99999), true)`);
+    if (await g(`L3.state`) !== "footRun") await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+    await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
+    await t.L(`Promise.all([import("./js/core/people.js"), import("./js/models.js"), import("./js/features/useit/index.js"), import("./js/features/town/plan.js"), import("./js/features/party/remote.js")]).then(async ([P, M, U, PL, RM]) => { await M.ensureModels(["copPerson", "luluPerson", "npcMan", "npcWoman"]).catch(() => {}); Object.assign(window.__pp, { P, M, U, PL, RM }); return true; })`);
+    await g(`(() => { const W = window.__pp, F0 = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F0.pos.x, F0.pos.z, 1e6).filter(q => q.kind === "bench" || !q.kind).sort((a, b) => a.x - b.x || a.z - b.z), o = l[Math.floor(l.length / 2)], h = o.rot; W.b = { x: o.x, z: o.z, rot: h };
+      W.put = (x, z, y) => { const F = ctx.foot.debug.F; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = y; F.h = y; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = y; };
+      W.at = (f, r) => ({ x: W.b.x + Math.sin(h) * f + Math.cos(h) * r, z: W.b.z + Math.cos(h) * f - Math.sin(h) * r }); const p = W.at(2.1, 0); W.put(p.x, p.z, h + Math.PI); return true; })()`);
+    await t.frames(40);
+    const B = `window.__pp.b`;
+    if (want("bench")) await t.key("e");
+    await strip("bench-down", 12, 4, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75`, `window.__pp.press = 1`);
+    if (want("bench")) { await t.frames(20); }
+    await strip("bench-up", 9, 3, `${B}.x + Math.sin(${B}.rot) * 0.6, ${B}.z + Math.cos(${B}.rot) * 0.6, ${B}.rot, 4.2, 1.0, 0.75`, `ctx.useit.debug.standUp()`);
+    await t.frames(30);
+    // a townsman + a cop: the poses one after the other
+    const open = `(() => { const W = window.__pp, p = W.at(3.4, 3); return p; })()`;
+    await g(`(() => { const W = window.__pp, p = ${open}; W.spot = p; W.path = W.at(3.2, 1.5); const a = W.at(6, 6); W.put(a.x, a.z, W.b.rot); W.man = W.P.spawnPerson("npcMan"); W.man.obj.position.set(p.x, 0, p.z); W.man.obj.rotation.y = W.b.rot; ctx.scene.add(W.man.obj); W.opt = {};
+      W.tick = () => { if (W.man) W.man.update(1 / 30, W.opt); if (W.fr) W.fr(1 / 30); }; if (!W.hooked) { W.hooked = true; const r = ctx.frame; } return true; })()`);
+    const drive = async (name, n, every, seq, who = "man", w, h) => {          // (seq: [[from frame, opts]…]; stepped by hand, so both sides get the same frames)
+      if (ONLY.length && !ONLY.includes(name.split("-")[0])) return;
+      await g(`(() => { const W = window.__pp; W.start(${n}${w ? `, ${w}, ${h}` : ""}); W.lens(W.spot.x, W.spot.z, W.b.rot, 3.6, 1.05, 0.85, -0.5); const p = W[${JSON.stringify(who)}], S = ${JSON.stringify(seq)}; for (let i = 0; i < 30; i++) p.update(1 / 30, {}); W.info = { npc: !!p.npc, look: !!p.look, tier: p.tier };
+        for (let f = 0, k = 0; k < ${n}; f++) { let o = {}; for (const [a, q] of S) if (f >= a) o = q; p.update(1 / 30, o); if (f % ${every} === ${every} - 1) { p.obj.updateMatrixWorld(true); if (p.handOff) p.handOff(); W.shot(); k++; } } return true; })()`);
+      fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64")); console.log("   · " + name + " " + JSON.stringify(await g(`window.__pp.info`)));
+    };
+    await drive("people-sit", 12, 2, [[4, { sit: true }], [18, {}]]);
+    await drive("people-talk", 12, 2, [[3, { wave: true }], [10, { point: true }], [17, { talk: true }]]);
+    await g(`(() => { const W = window.__pp; W.man.obj.removeFromParent(); const L = W.P.spawnPerson("luluPerson"); W.fl = L; L.obj.position.set(W.spot.x, 0, W.spot.z); L.obj.rotation.y = W.b.rot; ctx.scene.add(L.obj); L.every = () => 1; const cf = null; return true; })()`);
+    await drive("people-lulu", 12, 2, [[3, { wave: true }], [10, { sit: true }], [20, {}]], "fl");
+    if (want("arrest")) {
+      await t.L(`import("./js/features/law/scene.js").then(m => { window.__pp.cuffs = m.cuffs; return true; })`);
+      await g(`(() => { const W = window.__pp, c = W.cuffs(); c.position.set(0, 0.86, 0.2); W.fl.obj.add(c); W.cf = c; return true; })()`);
+      await drive("arrest-lulu", 8, 3, [[4, { cuffed: true }], [12, { cuffed: true, walk: 1.5 }]], "fl");
+      await g(`(() => { const W = window.__pp; W.fl.obj.removeFromParent(); W.man = W.P.spawnPerson("npcMan"); W.man.obj.position.set(W.spot.x, 0, W.spot.z); W.man.obj.rotation.y = W.b.rot; ctx.scene.add(W.man.obj); W.man.obj.add(W.cf); return true; })()`);
+      await drive("arrest-man", 8, 3, [[4, { cuffed: true }], [12, { cuffed: true, walk: 1.5 }]], "man");
+      await g(`(window.__pp.cf.removeFromParent(), window.__pp.man.obj.removeFromParent(), true)`);
+    }
+    if (want("friend")) {          // (what another player sees: poseWalker with her foot codes)
+      await g(`(() => { const W = window.__pp; W.fl.obj.removeFromParent(); const G = new ctx.THREE.Group(); G.position.set(W.spot.x, 0, W.spot.z); G.rotation.y = W.b.rot; ctx.scene.add(G); W.fl.obj.position.set(0, 0, 0); W.fl.obj.rotation.set(0, 0, 0); G.add(W.fl.obj); W.st = {}; W.fw = { obj: W.fl.obj, code: 0, update(dt, o) { W.RM.poseWalker(W.st, W.fl, dt, 0, o.code || 0, 0, false, -1); }, }; return true; })()`);
+      await drive("friend-stroke", 9, 6, [[3, { code: 15 }], [26, { code: 0 }]], "fw");
+      await g(`(window.__pp.fl.obj.parent.removeFromParent(), true)`);
+    }
+    if (want("pet")) {
+      await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt("dog", { look: "goofy", free: true }), true)`);
+      await g(`(() => { const W = window.__pp, a = W.path; W.put(a.x, a.z, W.b.rot + 1.57); return true; })()`);
+      await t.until(`__lulu3d.ctx.pets.world.W.comp && __lulu3d.ctx.pets.world.W.comp.group.parent`, "the dog", 40000); await t.frames(60);
+      // (the lens on the spot she'll stand on: 0.72 m from the dog, on her side of it)
+      const c = await g(`(() => { const c = ctx.pets.world.W.comp, P = ctx.foot.pos, dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz) || 1, r = Math.min(d, 0.72); return { x: c.x + dx / d * r * 0.5, z: c.z + dz / d * r * 0.5, h: Math.atan2(-dx, -dz), d, side: Math.cos(Math.atan2(-dx, -dz) + Math.PI / 2 - window.__pp.b.rot) > 0 ? 0 : Math.PI }; })()`);
+      await strip("pet-dog", 12, 5, `${c.x}, ${c.z}, ${c.h}, 4.2, 0.95, 0.62, ${c.side}`, `ctx.pets.world.doPet(ctx.pets.world.activeRaw())`, 260, 300);
+    }
+    t.check("posepics: pictures taken", true);
+  },
+};

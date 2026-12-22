@@ -37,6 +37,11 @@ module.exports = {
         r.pointed = +(a0.y - h0).toFixed(2);
         run(20, {}); p.update(dt, { sit: true }); const early = p.look ? p.sitK : p.from.sit; run(14, { sit: true }); const end = p.look ? p.sitK : p.from.sit;
         run(20, {}); p.obj.position.x += 3; p.obj.updateMatrixWorld(true); p.update(dt, { sit: true }); const cut = p.look ? p.sitK : p.from.sit;
+        if (p.look) {          // (standing still for 2 s after a sit her head is where it was before it: nothing piles up on a bone the clip holds still · crouching, the cloth is over her knees)
+          p.every = () => 1; const head = () => { const q = p.bones.Head.quaternion.clone(); return q; };
+          run(40, {}); const q0 = head(); run(14, { sit: true }); run(70, {}); r.head = +q0.angleTo(head()).toFixed(3);
+          p.act("stroke", 0, 1); run(24, {}); r.crouch = +p.crouch.toFixed(2); const lap = p.bones.Lap; r.lap = lap ? +(2 * Math.acos(Math.min(1, Math.abs(lap.quaternion.clone().invert().multiply(lap.userData.rest).w)))).toFixed(2) : null; r.up = +p.thighUp().toFixed(2); run(60, {});
+        }
         Object.assign(r, { early: +early.toFixed(3), end, cut });
         p.obj.removeFromParent();
       }
@@ -46,6 +51,7 @@ module.exports = {
       const poses = ["wave", "point", "stop", "cheer", "sit", "stand", "cuffed"], worst = Math.max(...poses.map(q => r[q]));
       t.check(`${k}: no hand or foot jumps between two frames as the pose changes (worst ${worst} m)`, worst <= 0.45, JSON.stringify(r));
       t.check(`${k}: a sit takes its time and ends all the way down; put elsewhere in one frame she's already sitting`, r.early < 0.3 && r.end === 1 && r.cut === 1, JSON.stringify(r));
+      if (r.head != null) { t.check(`${k}: her head is level again after a sit (${r.head} rad off)`, r.head < 0.06, JSON.stringify(r)); t.check(`${k}: crouching, her skirt goes over her knees with them (${r.lap} of ${r.up} rad)`, r.crouch > 0.9 && r.up > 0.5 && Math.abs(r.lap - r.up) < 0.1, JSON.stringify(r)); }
       t.check(`${k}: the handcuffs are on the wrists (${r.cuffGap} m)`, r.cuffGap <= 0.1, JSON.stringify(r));
       t.check(`${k}: sitting down and getting up, the feet stay as low as they stand and as they sit (${r.dip} … ${r.rise} m, seated ${r.seated})`, r.dip > Math.min(0, r.seated) - 0.02 && r.rise < 0.12, JSON.stringify(r));
       t.check(`${k}: posed with dt 0 = in the pose at once; an emote laid over her walk eases in, holds, and lets go`, r.pointed > 0.3 && r.still < 0.02 && r.over[0] < 0.4 && r.over[1] > 0.7 && Math.abs(r.over[2]) < 0.12, JSON.stringify(r));
