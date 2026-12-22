@@ -32,7 +32,7 @@ export const BUBBE = { from: "BUBBE", emoji: "👵", color: "#E91E63", lines: [
     "CONEY ISLAND?! Wear a hat. The wind there took your Zaidy's hat in 1958 and we never saw it again.",
     "If you find a hat, brown, size 7 and a half, it's his.",
 ] };
-export const PEOPLE = {};
+export { PEOPLE } from "../../coney/data.js";
 export const LULU_REPLY = ["…Okay!", "Love that for you.", "I'm here for the ocean!", "Noted.", "Very last-stop of you."];
 export const JAM_YELLS = ["Watch the stroller!", "Coming through, hot knish!"];
 export const GOOSE = ["caw.", "CAW. (that means fries)"];

@@ -53,9 +53,9 @@ export default {
         { street: "Surf Ave", side: -1, from: 50, to: STREETS.w8 - 4, use: "surf", depth: 14 },
     ],
     spots: Object.fromEntries(Object.entries({
-        bench: [-14, 92.6], fisher: [-55.6, 190], sweeper: [40, 84], twins: [-96, 82], hotGuy: [112, 82], painter: [-120, 91],
-    }).map(([k, [x, z]]) => [k, { street: "Boardwalk", along: x - WALK.x0, d: z - WALK.mid, bench: false }])),
-    people: [],
+        fima: [-17, 91.6], murray: [-57.4, 184], raya: [40, 83], twins: [-24, 134], oblonsky: [-82, 92.2],
+    }).map(([k, [x, z]]) => [k, { street: "Boardwalk", along: x, d: z - WALK.mid, bench: false }])),
+    people: ["fima", "murray", "raya", "twins", "oblonsky"].map(id => ({ id, at: id })),
     crowd: { walkers: 90, weights: { Boardwalk: 6, "Surf Ave": 2, "Stillwell Ave": 2, "W 15th St": 0, "W 8th St": 0 },
         walkAt: { Boardwalk: { d: 2.6, p: 0.6 } },
         get tops() { return cold() ? ["#263238", "#5D4037", "#1A237E", "#B71C1C", "#37474F", "#33691E", "#6A1B9A", "#8D6E63", "#ECEFF1", "#00695C"]

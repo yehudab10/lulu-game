@@ -44,7 +44,7 @@ export const plotOf = id => PLOTS.find(p => p.id === id) || null;
 
 /** Places by name (local): where she meets a friend, where the pins point, where `ctx.coney.go(name)` puts her down. */
 export const SPOTS = {
-    station: { x: 0, z: -8.5, h: 0 },
+    station: { x: 0, z: -4.5, h: 0 },
     boardwalk: { x: 0, z: 84, h: 0 },
     meet: { x: 4, z: 90, h: 0 },          // under the big clock at the end of Stillwell: "meet me at the clock"
     pier: { x: -60, z: 205, h: 0 },
