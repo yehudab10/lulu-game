@@ -44,6 +44,7 @@ import { SHARED } from "../together/rooms.js";
 import * as SVR from "./server.js";
 import * as GOTO from "./goto.js";
 import * as VISIT from "./visit.js";
+import * as GONE from "./gone.js";
 import { layoutYard, clearYard, ownMailbox, yardCount } from "./yard.js";
 import { verdict, openCases } from "./court.js";
 import { COURT_LINES } from "./data.js";
@@ -88,20 +89,10 @@ function migrate(h) {
     saveSoon();
     return near;
 }
-/** A house of hers that's GONE from the map (a landmark replaced it): the city buys it back at what she paid. */
+/** A house of hers that's GONE from this town: gone.js gives back what she put in. */
 function compensate() {
     if (!inTown() || !catalogue().length) return;
-    for (const h of registry.listFor(townId())) {
-        if (lookup(h.id) || migrate(h)) continue;
-        const m = S.mortgage[h.id];
-        const back = Math.max(0, Math.round(m ? m.paidIn : (h.paid || h.price || 0)));
-        delete S.mortgage[h.id];
-        registry.release(h.id, "demolished");
-        if (back) wallet.add(back);
-        S.log.push({ t: Date.now(), ev: "compensated", id: h.id, n: back }); if (S.log.length > 30) S.log.shift();
-        saveSoon();
-        text(`The city needed the lot at ${h.address} for something "important". They bought it back — ${fmt(back)} coins, every one. I'm as shocked as you. 🏛️`, h.town);
-    }
+    for (const h of registry.listFor(townId())) if (!lookup(h.id) && !migrate(h)) GONE.buyBack(h);
 }
 
 /** Rebuild the signs / mailboxes (cheap: a few matrices) when the town, the day or an owner changes. */
@@ -606,7 +597,7 @@ on("run:start", () => { W.busy = false; });
 hook("hud", dt => {
     if ((W.t += dt) < 0.5) return;
     W.t = 0;
-    try { partyTick(); SVR.tick(); refresh(false); passBy(); } catch (e) { console.error("[realestate] tick", e); }
+    try { partyTick(); SVR.tick(); GONE.sweep(); refresh(false); passBy(); if ((ctx.state === "playing" || ctx.state === "footRun") && !ctx.dialogOpen && !ctx.paused) GONE.tell(); } catch (e) { console.error("[realestate] tick", e); }
     // the mortgages: a new PLAYED day bills, a due payment is taken once she has the coins (only out in the world)
     if ((ctx.state === "playing" || ctx.state === "footRun") && !ctx.dialogOpen && !ctx.paused) { try { MG.tick(); RN.tick(); } catch (e) { console.error("[realestate] mortgage / rent", e); } }
 });
@@ -656,7 +647,7 @@ ctx.realestate = {
     rentPile: id => (S.rent[id] ? S.rent[id].pile || 0 : 0), collectRent: id => RN.collect(id), quote: id => RN.quote(id), sell: id => RN.sell(id),
     enterOffice, viewing: id => { const r = lookup(id); return r ? viewing(r) : null; }, goIn: (id, mode = "owner") => { const r = lookup(id); return r ? goIn(r, mode) : false; },
     buy: (id, opts) => { const r = lookup(id); return r ? buy(r, opts) : Promise.resolve(false); },
-    debug: { W, S, contactHtml, MG, RN, PP, nearTen, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
+    debug: { W, S, contactHtml, GONE, MG, RN, PP, nearTen, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
         /** Buy a listed home for cash right now, no dialogue (tests). */
         buyNow(id) { const r = lookup(id); if (!r || locked() || !isListed(r)) return false; const v = valueOf(r); if (!wallet.spend(v)) return false; const ok = finalize(r, v, "cash").ok; if (!ok) wallet.add(v); return ok; },
         /** The same through the world-wide registry first (tests). → a promise of { ok, why } */
