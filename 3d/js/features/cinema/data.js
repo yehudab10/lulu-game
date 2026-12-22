@@ -8,6 +8,9 @@ export const ROWS = 8, rowZ = r => -4.6 + r * 1.18, XS = [-4.6, -3.92, -3.24, -2
 export const floorAt = (x, z) => -H.rake * Math.max(0, Math.min(1, (z - H.zw - 1.2) / 11));
 /** Money: all of it goes out (a film is about a slice of pizza). */
 export const PRICE = { ticket: 5, matinee: 3, corn: 3, candy: 2, tip: 10, bill: 15 };
+/** 🌟 The way up (star.js): gain = the fame of a perfect one from nothing, cap = the most it can bring (career.js › seen: less and less, never less than before). Known = so
+ *  famous already that he skips the walking. Lower than the stage's own ladder: one evening here is a few minutes. */
+export const STAR = { known: 35, rungs: [{ gain: 3, cap: 12 }, { gain: 4, cap: 22 }, { gain: 6, cap: 34 }] };
 /** A showing: every SLOT seconds of the world's clock. doors → trailers → the picture → everybody out. */
 export const SLOT = 360, DOORS = 48, FIX = 26;
 export const ORDER = ["heshy", "hungry", "meir"];

@@ -6,8 +6,8 @@ import { Bag } from "../broadway/kit.js";
 import { babble } from "../broadway/sound.js";
 import { XS, rowZ, floorAt } from "./data.js";
 import { SFX } from "./score.js";
-/** The room's own bits (64 … 8192): what she's doing (3 bits) · she holds the tub out · there's popcorn in her lap · what she is in the film (2 bits: film.js › who else is in it) · she's working here. */
-export const ACT = ["", "laugh", "eat", "throw", "clap", "shush", "take", "giggle"], OFFER = 512, CUP = 1024, ROLE = 2048, WORK = 8192;
+/** The room's own bits (64 … 8192): what she's doing (3 bits) · she holds the tub out · there's popcorn in her lap · what she is in the film (2 bits: film.js › recast) · she's working here (with it, when she isn't in a seat: 1 behind the counter · 2 up with the projector or down in the studio: not in this room at all). */
+export const ACT = ["", "laugh", "eat", "throw", "clap", "shush", "take", "giggle"], OFFER = 512, CUP = 1024, ROLE = 2048, WORK = 8192, AWAY = WORK | 2 << 6;
 const POSE = { laugh: ["laugh", 1.4], giggle: ["laugh", 1.1], eat: ["eat", 1.2], throw: ["toss", 0.8], clap: null, shush: ["whisper", 1], take: ["reachOut", 0.9] };
 export const T = { reach: 1.0, offer: 7, hand: 3, catch: 0.45, fit: 2.6, fitD: 3.8, two: 2.6 };
 /** People this screen draws in here → { code, bits, at (s since it changed), cup }. */
@@ -16,7 +16,7 @@ const near = new THREE.Vector3();
 export const clear = () => M.clear();
 
 export function shareBits(rt) {
-    const B = rt.data.dent, S = rt.data.seatS; if (!B) return 0; const role = (B.role | 0) & 3; let b = role * ROLE | (B.job ? WORK : 0); if (!S || !B.seated) return b;
+    const B = rt.data.dent, S = rt.data.seatS; if (!B) return 0; if (B.fixing) return AWAY; const role = (B.role | 0) & 3; let b = role * ROLE | (B.job ? WORK | 1 << 6 : 0); if (!S || !B.seated) return b;
     const c = B.took > 0 ? "take" : S.pose === "laugh" ? "laugh" : B.giggle > 0 ? "giggle" : S.pose; return b | Math.max(0, ACT.indexOf(c || "")) << 6 | (B.offer > 0 ? OFFER : 0) | (B.corn() > 0 ? CUP : 0);
 }
 /** A tub of popcorn: red stripes, a heap on top. */
@@ -25,9 +25,9 @@ export function tub(own) { const b = new Bag(); b.cyl("#FFF6E4", 0, 0, 0, 0.075,
 export const lap = m => { m.position.set(0.02, 0.86, 0.34); m.scale.setScalar(1.25); return m; };
 
 /** The room's own word about another player (interiors › def.mate): after her usual pose. */
-export function mate(rt, person, bits) {
+export function mate(rt, person, bits, dt, who) {
     const B = rt.data.dent; if (!B) return; let m = M.get(person); if (!m) { for (const p of M.keys()) if (!p.obj.parent) M.delete(p); M.set(person, m = { bits: 0, code: "", at: 9, cup: null }); }
-    const code = ACT[(bits >> 6) & 7]; if (code !== m.code) { m.code = code; m.at = 0; m.fresh = true; const p = POSE[code]; if (p) person.act(p[0], p[1]); } m.bits = bits; m.role = (bits >> 11) & 3;
+    if (!(bits & 1) && (bits & AWAY) === AWAY) { person.obj.position.y = -60; m.away = true; return; } if (m.away) { m.away = false; person.obj.position.y = floorAt(0, person.obj.position.z); } m.who = who; const code = ACT[bits & WORK ? 0 : (bits >> 6) & 7]; if (code !== m.code) { m.code = code; m.at = 0; m.fresh = true; const p = POSE[code]; if (p) person.act(p[0], p[1]); } m.bits = bits; m.role = (bits >> 11) & 3; m.work = !!(bits & WORK);
     if (!!(bits & CUP) !== !!m.cup) { if (m.cup) { m.cup.removeFromParent(); m.cup = null; } else person.obj.add(m.cup = lap(tub((...x) => rt.own(...x)))); } if (m.cup) m.cup.visible = !(bits & OFFER) || !B.seated || !beside(B, person);
     if (code === "clap") person.over = { clap: true, sit: !!(bits & 1) || undefined };
 }

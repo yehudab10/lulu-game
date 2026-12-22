@@ -2,7 +2,7 @@
 // round her, the jam and the way up to it, and the balcony that's "closed". The house: house.js · the picture: film.js + screen.js + films/ · her seat: seat.js.
 import * as THREE from "three";
 import { ctx, emit, on } from "../../core/ctx.js";
-import { store, saveSoon } from "../../core/save.js";
+import { saveSoon } from "../../core/save.js";
 import { spawnPerson } from "../../core/people.js";
 import { defineInterior } from "../interiors/engine.js";
 import { SHARED } from "../together/rooms.js";
@@ -19,11 +19,12 @@ import { buildHouse } from "./house.js";
 import { Film } from "./film.js";
 import { reel } from "./films/index.js";
 import { Score, SFX, MORE } from "./score.js";
+import * as Star from "./star.js";
+import { S } from "./state.js";
 import * as F from "./friends.js";
 import { seatMode, hintText, eyeOf } from "./seat.js";
 
 kit("dent_kit", -H.z0 * 2); SHARED[ROOM] = () => "dent";
-export const S = store("cinema", { tix: -1, free: 0, seen: {}, corn: 0, candy: 0, nights: 0, fixed: 0, out: 0 });
 export const R = { rt: null, err: null };
 const fail = (w, e) => { if (!R.err) R.err = w + ": " + String((e && e.stack) || e).slice(0, 500); console.error("[cinema]", w, e); };
 const mates = () => (ctx.together && ctx.together.mates ? ctx.together.mates() : []), pick = a => a[Math.floor(Math.random() * a.length)], mins = s => (s < 75 ? "a minute" : Math.round(s / 60) + " minutes");
@@ -37,8 +38,8 @@ function build(rt) {
     rt.hot({ id: "zelig", x: H.W / 2 - 2.9, z: -11.9, r: 1.7, who: "zelig", label: () => (upstairs(showing()) ? "🔔 Nobody. He's upstairs, being the projector" : "🎟️ Zelig: tickets and popcorn"), action: r => counter(r) });
     rt.hot({ id: "seat", x: 0, z: 0, r: 1.2, label: "💺 Sit here", enabled: r => { const h = r.hots.find(q => q.id === "seat"), s = near(r); B.near = s; if (!s) return false; h.x = s.x > 0 ? 1.3 : -1.3; h.z = s.z; return true; }, action: r => sit(r, B.near) });
     rt.hot({ id: "balcony", x: -H.W / 2 + 0.85, z: -12.5, r: 1.3, label: "🪢 Step over the rope", action: async r => { if (await r.choose("", L.balcony, ["Go up", "Leave it"], { emoji: "🪢" }) === 0) return sit(r, { balcony: true, x: 1.6, z: H.zw + 1.5, r: -1 }); } });
-    rt.every(8, 15, r => { const p = r.lulu.obj.position; if (r.busy || p.z > H.zw) return; r.bubble(pick(LOBBY), new THREE.Vector3(-3.2, 1.9, -9), 3); }, { first: 3 });
-    booth(rt, B); tick(rt, 0);
+    rt.every(8, 15, r => { const p = r.lulu.obj.position; if (r.busy || p.z > H.zw) return; r.bubble(pick(LOBBY), new THREE.Vector3(-3.5, 1.9, -11.1), 3); }, { first: 3 });
+    Star.build(rt, B); booth(rt, B); tick(rt, 0);
 }
 /** The free seat nearest to her in the aisle (a friend's in it: the next one along). */
 function near(rt) { const p = rt.lulu.obj.position; if (p.z < H.zw + 1.6 || Math.abs(p.x) > 1.9) return null; let r = Math.round((p.z + 4.6) / 1.18); r = Math.max(0, Math.min(ROWS - 1, r)); const side = p.x < 0 ? [3, 2, 1, 0] : [4, 5, 6, 7]; for (const i of side) { const x = XS[i], z = rowZ(r); if (!mates().some(m => Math.abs(m.x - x) < 0.4 && Math.abs(m.z - z) < 0.5)) return { x, z, r, i }; } return null; }
@@ -55,7 +56,7 @@ async function counter(rt) {
 function tallMan(rt, B, seat, n) { if (seat.balcony || seat.r > ROWS - 2 || !(B.forceTall || dice(n, "tall" + seat.r) < 0.5)) return null; const p = spawnPerson("npcMan", { colors: { Top: "#4E342E", Bottom: "#2A2A34", Hair: "#5A3A22" }, outfit: false, plain: true }), b = new Bag(); WEAR.tophat[1](b, "#1B1622", "#C62828"); const hat = b.mesh((...x) => rt.own(...x)); p.limbs.Body.add(hat); p.obj.position.set(seat.x * 0.97, floorAt(0, rowZ(seat.r + 1)) + 0.1, rowZ(seat.r + 1) + 0.02); p.idleOn = false; p.update(0, { sit: true }); rt.add(p.obj); return { p, hat, z: rowZ(seat.r + 1), x: seat.x, off: false, asked: 0 }; }
 
 async function sit(rt, seat) {
-    const B = rt.data.dent, p = rt.lulu.obj; if (!seat || B.seated) return; const o0 = showing(), n0 = o0.n, paid = mine(o0) || (o0.phase === "out" && S.tix === n0 + 1); rt.busy = true; B.seat = seat; B.strikes = 0; B.said = {}; B.stolen = !paid; B.why = null; const from = p.position.clone(), y = seat.balcony ? 5.9 : floorAt(0, seat.z);
+    const B = rt.data.dent, p = rt.lulu.obj; if (!seat || B.seated) return; const o0 = showing(), n0 = o0.n, paid = mine(o0) || (o0.phase === "out" && S.tix === n0 + 1); rt.busy = true; B.seat = seat; B.strikes = 0; B.said = {}; B.stolen = !paid; B.why = null; B.withWho = ""; const from = p.position.clone(), y = seat.balcony ? 5.9 : floorAt(0, seat.z);
     if (seat.balcony) { SFX.creak(); await new Promise(res => dissolve(() => { p.position.set(seat.x, y, seat.z); res(); })); } else { let k = 0; const d = Math.max(0.5, Math.abs(seat.x - from.x) / 1.7); B.slide = dt => { k = Math.min(1, k + dt / d); p.position.set(from.x + (seat.x - from.x) * k, y, from.z + (seat.z - from.z) * k); p.rotation.y *= 0.9; return k >= 1; }; } p.rotation.y = 0;
     const cols = rt.cols.map(c => c.on); for (const c of rt.cols) if (/^(seats|bst|dl|dr|gate)/.test(c.id)) c.on = false; B.seated = true; B.tall = tallMan(rt, B, seat, n0); let seenT = 0, hint = 0, left = false, spring = false; emit("cinema:seat", { seat, film: o0.film });
     if (!S.hint) { S.hint = 1; saveSoon(); const h = hintText(); if (h) { ctx.G.hint = h; hint = 9; } }
@@ -65,7 +66,7 @@ async function sit(rt, seat) {
     await rt.runMode(seatMode(rt, { get seat() { return B.seat || seat; }, cap: B.cap, film: () => (B.pic ? B.film : null), has: id => has(rt, B, id), busy: () => !!B.two, two: cam => !!B.two && F.twoCam(rt, B, cam), hot: () => (B.sweep && !rt.data.seatS.duck ? "duck" : F.can.take(B) ? "take" : B.jamNow && has(rt, B, "help") ? "help" : null), act: (id, s) => behave(rt, B, id, s), leave: () => { left = true; return true; },
         tick: dt => { const o = showing(); if (hint > 0 && (hint -= dt) <= 0) ctx.G.hint = ""; if (spring) { spring = false; MORE.boing(); B.cap.say("", TALK.spring, 2.4); } document.body.classList.toggle("bw-dark", o.phase === "film"); if (o.phase === "film" && o.n === B.n0) seenT += dt; if (B.n0 == null || (o.n !== B.n0 && seenT < 1)) B.n0 = o.n; if (B.why) return true; if (B.go) return true; return o.phase === "out" && seenT > 1 && o.after > 9; } }));
     if (hint) ctx.G.hint = ""; B.seated = false; B.slide = null; rt.cols.forEach((c, i) => { if (cols[i] != null) c.on = cols[i]; }); if (B.tall) { B.tall.p.obj.removeFromParent(); B.tall = null; } const o = showing(), fid = o0.film; B.sweep = null;
-    if (seenT > 90) { const f = B.fid && B.fid !== "pre" ? B.fid : fid, s = S.seen[f] || (S.seen[f] = 0); S.seen[f] = s + 1; S.nights++; saveSoon(); emit("cinema:seen", { film: f, n: S.seen[f] }); emit("stat", { id: "moviesSeen", n: 1 }); } B.n0 = null;
+    if (seenT > 90) { const f = B.fid && B.fid !== "pre" ? B.fid : fid, s = S.seen[f] || (S.seen[f] = 0); S.seen[f] = s + 1; S.nights++; saveSoon(); emit("cinema:seen", { film: f, n: S.seen[f], seat, with: B.withWho || "", at: Date.now() }); emit("stat", { id: "moviesSeen", n: 1 }); } B.n0 = null;
     const back = seat.balcony ? [-4.6, 0, -12.6, Math.PI / 2] : [seat.x < 0 ? -0.9 : 0.9, floorAt(0, seat.z), seat.z, Math.PI]; await new Promise(res => { if (seat.balcony || B.why) dissolve(() => { p.position.set(...back.slice(0, 3)); res(); }); else { p.position.set(...back.slice(0, 3)); res(); } }); p.rotation.y = back[3]; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = back[3];
     if (B.why) { const w = B.why; B.why = null; S.out++; S.tix = -1; saveSoon(); p.position.set(0, 0, H.z0 + 2.2); const bill = w === "caught"; const ok = bill ? rt.pay(PRICE.bill) : true; await rt.say(L.who, bill ? (ok ? L.caught : L.caught0) : "Popcorn is for EATING! I sweep that! Me! Also me! Out!", { emoji: "🔦" }); }
     else if (B.go) { B.go = false; await fix(rt, B); } else if (left && o.phase === "film" && seenT > 5) rt.bubble(L.leave, new THREE.Vector3(p.position.x, p.position.y + 2.2, p.position.z - 2), 2.6);
@@ -92,10 +93,10 @@ function booth(rt, B) {
     const gate = B.gate = new THREE.Mesh(own(new THREE.BoxGeometry(0.34, 0.12, 0.05)), own(new THREE.MeshBasicMaterial({ color: "#FFD54F", toneMapped: false }))); gate.position.set(0, 1.42, -0.52); g.add(gate); const tail = new Bag(); for (let k = 0; k < 7; k++) tail.slab(k % 2 ? "#3A2A20" : "#5A4030", 0, -0.09 - k * 0.13, 0, 0.17, 0.12, 0.012).slab("#FFE9A8", 0, -0.09 - k * 0.13, -0.008, 0.09, 0.07, 0.004); B.tail = new THREE.Group(); B.tail.add(tail.mesh(own)); B.tail.position.set(0, 2.42, -0.6); g.add(B.tail); g.position.set(0, BY, 0); g.visible = false; const l = new THREE.PointLight("#FFD9A0", 9, 9); l.position.set(-1, 3.2, -2.4); g.add(l); rt.add(g);
 }
 async function fix(rt, B) {
-    const p = rt.lulu.obj, was = p.position.clone(), s = B.seat; let hits = 0, ph = 0, over = 0, done = false; B.fixing = true; rt.busy = true; await new Promise(res => dissolve(() => { p.position.set(1.5, BY, -0.5); p.rotation.y = -1.7; B.booth.visible = true; res(); })); B.cap.say("Zelig", pick(L.jam), 2.6, "#FFE082");
+    const p = rt.lulu.obj, was = p.position.clone(), s = B.seat; let hits = 0, ph = 0, over = 0, done = false; B.fixing = true; B.floor = BY; const cols = rt.cols.filter(c => c.on); for (const c of cols) c.on = false; rt.busy = true; await new Promise(res => dissolve(() => { p.position.set(1.5, BY, -0.5); p.rotation.y = -1.7; B.booth.visible = true; res(); })); B.cap.say("Zelig", pick(L.jam), 2.6, "#FFE082");
     rt.camFn = rt2 => { const c = rt2.set.camera, a = innerWidth / innerHeight; c.fov = a < 1 ? 58 : 40; c.updateProjectionMatrix(); c.position.set(0.3, BY + 2.1, -4.6); c.lookAt(0.25, BY + 1.6, 0); return true; }; const tap = { n: 0 }, down = e => { if (!(e.target && e.target.closest && e.target.closest("button"))) tap.n++; }; window.addEventListener("pointerdown", down);
     await rt.runMode({ update(r, dt, P) { const o = showing(), sp = 2.1 + hits * 0.7; ph += dt * sp; const a = 0.62 * Math.sin(ph); B.tail.rotation.z = a; const inn = Math.abs(a) < 0.17; B.gate.material.color.set(over > 0 ? "#69F0AE" : inn ? "#FFF59D" : "#C98F2A"); B.reels.forEach((q, i) => (q.rotation.z += dt * (hits >= 3 ? 7 : 0.4) * (i ? 1 : -1))); B.cap.show(null, {}, 0, dt); const press = P.interact || P.confirm || tap.n > 0; tap.n = 0; if (P.back) return true; if (over > 0 && (over -= dt) <= 0 && hits >= 3) { done = true; return true; } if (press && over <= 0) { if (inn) { hits++; over = hits >= 3 ? 1.1 : 0.3; (hits >= 3 ? SFX.gong : SFX.pop)(); r.lulu.act("reachOut", 0.5); } else { SFX.creak(); r.lulu.act("shrug", 0.5); } } return o.phase !== "jam" && over <= 0; }, stop(r) { r.camFn = null; B.cap.clear(); } });
-    window.removeEventListener("pointerdown", down); await new Promise(res => dissolve(() => { p.position.copy(was); B.booth.visible = false; res(); })); B.fixing = false; if (done) { S.free++; S.fixed++; saveSoon(); emit("cinema:fixed", { n: S.fixed }); } await rt.say(L.who, done ? L.helped : L.helpedNot, { emoji: "🎞️" }); if (!rt.disposed && s) return sit(rt, s);
+    window.removeEventListener("pointerdown", down); await new Promise(res => dissolve(() => { p.position.copy(was); B.floor = null; for (const c of cols) c.on = true; B.booth.visible = false; res(); })); B.fixing = false; if (done) { S.free++; S.fixed++; saveSoon(); emit("cinema:fixed", { n: S.fixed }); } await rt.say(L.who, done ? L.helped : L.helpedNot, { emoji: "🎞️" }); if (!rt.disposed && s) return sit(rt, s);
 }
 
 const _eye = new THREE.Vector3(), _st = { eye: _eye };
@@ -106,6 +107,7 @@ function tick(rt, dt) {
     { const g0 = B.gave; F.tick(rt, B, dt, S); if (B.gave !== g0) saveSoon(); if (B.seated) { const q = F.squashed(B, dt, mates()); if (q) { const x0 = pos.x, z0 = pos.z; let k = 0; B.seat = q; B.slide = d => { k = Math.min(1, k + d / 0.7); pos.set(x0 + (q.x - x0) * k, floorAt(0, q.z), z0 + (q.z - z0) * k); return k >= 1; }; } } }
     // the film in the machine: trailers, then the picture (loaded only for somebody who can see it)
     const want = o.phase === "pre" ? "pre" : o.phase === "doors" ? (o.u > DOORS - 12 ? "pre" : null) : o.film; if (want !== B.fid && lookIn) { B.score.stop(); if (B.film) B.film.dispose(); B.film = null; B.fid = want; if (want) { B.film = new Film(reel(want)); B.score.hook(B.film); const F = B.film.F, c = B.names = Object.assign({}, F.cast); for (const k in F.names || {}) c[k] = { name: F.names[k][0], ink: F.names[k][1] }; } }
+    Star.tick(rt, B, o, dt);
     const run = o.phase === "pre" || o.phase === "film" || o.phase === "jam", pic = B.pic = run && !!B.film && B.fid === want, U = D.screen.u; D.hall.visible = lookIn && !B.fixing; D.lobby.visible = !B.seated && !B.fixing; D.seated = B.seated;
     if (pic && lookIn) { D.screen.show(B.film, o.t, dt); if (o.phase !== "jam") B.score.tick(o.t); B.score.vol = inHall ? 1 : 0.3; }
     // the jam: it burns through, the light goes white, Zelig runs, it catches again
@@ -126,10 +128,10 @@ function light(rt, B, u) { if (!B.torch) { B.torch = new THREE.Mesh(rt.own(new T
 
 defineInterior({
     id: ROOM, name: NAME, short: "the movies", emoji: "🎬", title: "🎬 THE DENT", tagline: "sixty-four seats · one has a spring", model: "dent_kit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#140A10", ceil: 3.6,
-    bounds: { x0: -H.W / 2 + 0.4, x1: H.W / 2 - 0.4, z0: H.z0 + 0.5, z1: 5.2 }, ground: floorAt, cam: { dist: 5.6, height: 2.9 },
+    bounds: { x0: -H.W / 2 + 0.4, x1: H.W / 2 - 0.4, z0: H.z0 + 0.5, z1: 5.2 }, ground: (x, z) => { const B = R.rt && R.rt.data.dent; return B && B.floor != null ? B.floor : floorAt(x, z); }, cam: { dist: 5.6, height: 2.9 },
     shareBits: F.shareBits, mate: F.mate,
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
     dispose(rt) { const B = rt.data.dent; R.rt = null; hold(false); if (!B) return; B.score.stop(); B.cap.clear(); F.clear(); document.body.classList.remove("bw-seat", "bw-dark"); if (B.film) B.film.dispose(); B.D.dispose(); rt.data.dent = null; },
 });
 on("pause", ({ paused }) => { if (R.rt && R.rt.data.dent) pause(paused); });
-export { sit, near, fix, nowS };
+export { sit, near, fix, nowS, S };
