@@ -29,6 +29,7 @@ Two traps, both caught by `useitbus`: a player who just stands in the lane must 
 | crimefriends | game | a "moment" lived 4 s from when it happened, not from when it was first sent |
 | yeshivawave | game + test | the event went out while she was still changing rooms; the mashgiach walked by the frame's step; the test looked before the hush |
 | purpose3pics | test | nobody pressed ✕ on the menaheles' line when the option was clicked quickly |
+| lookpass6drive | test | not traffic: gas held, nobody steering, looks timed by the machine: a slow one had her 11 s down the street into a PARKED car. Judged by game time now |
 | petspics | test | she kept walking between the two pictures, further on a slow machine |
 | partners2 | test | placed at the precinct while a page was out of town: it goes back in first (cause of leaving not seen here) |
 | qaseam | not reproduced | GitHub's picture: a brown surface right against the lens for one look. Green here |
