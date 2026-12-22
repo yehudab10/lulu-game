@@ -4951,7 +4951,7 @@ live / need; `raise`, `expire`, `flagAt`, `toNote` / `fromNote`, `sane`, `season
   `town:parkedHit`) + the owner in a bathrobe; for 25 s every cop near it looks THERE (`copSight` false unless she's within
   6 m of him), the town's patrol too (`patrolBlind`), homes' crowd turns to look (`lookAt`), a dark block's flashlights
   swing round. The 2nd on the same block that day: "that car again" — nobody looks (`rules.js` › `alarmWorks`).
-  📞 A NOISE COMPLAINT: 📱 💬 Messages › 🚓 Precinct — non-emergency (a pinned row, `addPin`; never a pop-up) → the patrol
+  📞 A NOISE COMPLAINT: 📱 📞 Contacts › 🚓 Precinct — non-emergency (a contact, `addPin`; never a pop-up) → the patrol
   on her block is off for 2 min (`patrolBlind`); the 2nd call is "the girl who cried kugel" (still sent), the 3rd brings a
   cop to HER (a chase, FILING A FALSE NOISE COMPLAINT + a bill), then nobody answers (`rules.js` › `callOutcome`).
   Dropped from landing 2: the pizza decoy (no ordering exists to hook — it would be a new system) and a dumpster / hedge

@@ -43,9 +43,12 @@ const PROF = !!process.env.SMOKE3D_PROF;
 //   ON BY DEFAULT for every file, except a file that says `fast: false` (it measures draws / pictures per frame, or
 //   it's `core`, the real-time canary).  SMOKE3D_FAST=0 → every file on the old clock (one draw per 1/30 s step);
 //   SMOKE3D_FAST=1 → the same as the default.
+//   `fast: "real"` — for two friends on the relay: the same thinned-out drawing, but game time runs at REAL time (30 steps a
+//   second) and the page keeps its own clocks: what lives on the wall clock (messages, the party clock, presence) and what lives on
+//   game time stay together, as they are for players.
 const FAST_ENV = process.env.SMOKE3D_FAST;
 const FAST_CFG = { every: +process.env.SMOKE3D_FAST_EVERY || 6, scale: +process.env.SMOKE3D_FAST_SCALE || 0.25, anim: +process.env.SMOKE3D_FAST_ANIM || 8 };
-const fastFor = mod => mod.fast === false ? false : FAST_ENV !== "0";
+const fastFor = mod => mod.fast === false || FAST_ENV === "0" ? false : mod.fast === "real" ? "real" : true;
 const ONLY = process.env.SMOKE3D_ONLY ? new RegExp("^(" + process.env.SMOKE3D_ONLY.split(",").join("|") + ")$") : null;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg", ".glb": "model/gltf-binary", ".json": "application/json" };
@@ -68,12 +71,14 @@ const results = [];
  *  and its screenshots draw one full-size frame first. */
 function fastPage(page, on) {
   if (!on) return page;
-  page.addInitScript(installVirtualClock, FAST_CFG);     // (sets window.__luluFast + the page's game-time clock)
+  const real = on === "real";
+  if (real) page.addInitScript(cfg => { window.__luluFast = cfg; }, { ...FAST_CFG, real: true });
+  else page.addInitScript(installVirtualClock, FAST_CFG);     // (sets window.__luluFast + the page's game-time clock)
   FW.track(page);
   // CSS transitions / animations run on WALL time: a toast or the phone sliding in took a few game frames on the old
   // clock (~150–280 ms a frame) but ~7× more frames now — a test measured it mid-slide. Play the page's animation
   // timeline faster to match (they still play, and still fire their end events)
-  page.context().newCDPSession(page).then(async cdp => {
+  if (!real) page.context().newCDPSession(page).then(async cdp => {
     await cdp.send("Animation.enable");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: FAST_CFG.anim });
     page.on("framenavigated", f => { if (f === page.mainFrame()) cdp.send("Animation.setPlaybackRate", { playbackRate: FAST_CFG.anim }).catch(() => { }); });
@@ -229,7 +234,7 @@ async function runFile(browser, base, file) {
       return ok;
     },
   };
-  console.log(`▶ ${name}${FAST ? "  (fast clock)" : ""}`);
+  console.log(`▶ ${name}${FAST === "real" ? "  (real-time clock, few draws)" : FAST ? "  (fast clock)" : ""}`);
   const t0 = Date.now();
   try {
     if (await t.boot()) await mod.run(t);
@@ -248,7 +253,7 @@ async function runFile(browser, base, file) {
       console.log("  PROF " + JSON.stringify(line));
     }
   }
-  results.push({ name, fails, s: Math.round((Date.now() - t0) / 1000), fast: FAST });
+  results.push({ name, fails, s: Math.round((Date.now() - t0) / 1000), fast: !!FAST });
   browser.newPage = newPage0;
   await page.close();
 }

@@ -14,7 +14,7 @@ const Q0 = `&enable=party,foot,town,atmos,openworld,homes,interiors,together,clo
 
 module.exports = {
   name: "careersfamnet",
-  fast: false,
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 844, height: 390 },
   query: Q0,
   save2d: { totalCoins: 900, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid", cruiseUnlocked: true, cruisePlayed: true, convictions: 0, wanted: [] },

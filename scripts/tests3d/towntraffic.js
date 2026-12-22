@@ -3,6 +3,10 @@
 //   THE BUS WAITS   Midwood's city bus (offline it rides its loop on the device's clock) with her car stopped in its lane
 //                   just ahead: it waits behind instead of driving through her (towntraffic.js › blockedAhead holds its
 //                   clock), and goes on once she's out of the way
+//   THE CLOCK       (ci/reds2) online every loop + through-traffic car is a pure function of the shared clock: an hour of it,
+//                   every 0.1 s, has no two cars through each other
+//   10 MINUTES      the town's own traffic stepped by hand (no drawing), three seeds: nobody drives through anybody, and it
+//                   still flows (a driver who looks before crossing must not stop for good)
 //   SWEEP           standing at the crossings of each town, the camera turning: no car is first drawn in view within 60 m
 //                   (outside the moment the camera itself turns), and no car overlaps another car or a parked car
 const BD = "ctx.useit.debug.bus";
@@ -86,6 +90,35 @@ module.exports = {
       const r = await t.L(`(window.__tw.on = false, { pops: window.__tw.pops, over: window.__tw.over })`);
       t.check(`${id}: no car pops into view within 60 m at the crossings`, r.pops.length === 0, JSON.stringify(r.pops).slice(0, 400));
       t.check(`${id}: no car drives through another car or a parked car`, r.over.length === 0, JSON.stringify(r.over).slice(0, 400));
+    }
+    // ── the shared clock: an hour of it, both towns ──
+    for (const id of ["midwood", "lakewood"]) {
+      if (!await into(id)) continue;
+      const r = await t.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx, TT = M.TT, ex = {}; for (const [k, n] of Object.entries(c.town.def.traffic)) if (k !== "cop") ex[k] = n;
+        const was = TT.loops, bad = {}; let cars = 0; TT.loops = M.planLoops(c.town.plan, 0x51A7E, "${id}", ex); const T0 = Math.floor(Date.now() / 3600e3) * 3600e3;
+        try { for (let ms = 0; ms < 3600e3; ms += 100) { const A = [...M.townCarsAt(T0 + ms), ...M.flowCarsAt(T0 + ms)]; cars = Math.max(cars, A.length);
+          for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j]; if (Math.abs(a.x - b.x) >= 2 || Math.abs(a.z - b.z) >= 2) continue; const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < 2) { const k = a.key + " x " + b.key; bad[k] = bad[k] || [T0 + ms, +d.toFixed(2)]; } } } } finally { TT.loops = was; }
+        return { cars, bad: Object.entries(bad) }; })`);
+      t.check(`${id} online: an hour of the shared clock, ${r.cars} cars — none drives through another`, r.cars > 8 && r.bad.length === 0, `${r.bad.length} pairs: ` + JSON.stringify(r.bad.slice(0, 5)));
+    }
+    // ── the town's own traffic, ten minutes a seed ──
+    if (await into("midwood")) {
+      await g(`(ctx.foot.start("droveOff"), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
+      await g(`(() => { const p = ctx.town.plan.world(-205, -20, {}), F = ctx.foot.debug.F; F.pos.set(p.x, 0.05, p.z); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); return true; })()`);
+      await t.frames(3);
+      // (her own car, left in the lane where she got out, would hold up everybody behind it for the whole ten minutes)
+      await g(`(() => { for (const c of ctx.traffic.cars.filter(c => c.kind === "foot_wreck_lulu")) ctx.traffic.remove(c); return true; })()`);
+      for (const seed of [10, 20, 30]) {
+        const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js")]).then(([m, C, P]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0;
+          const who = o => { const D = o.data || {}, l = c.town.plan.local(o.x, o.z, {}); return (D.flowCar ? "through " : D.loop ? "loop " : D.town ? "own " + D.town.mode + " " : "") + o.kind + " at " + Math.round(l.x) + "," + Math.round(l.z); };
+          for (let i = 0; i < 18000; i++) { c.frames++; c.time += 1 / 30; c.traffic.update(1 / 30, c.car, c.car.s, c.car.d, 0, false, c.time); m.runHooks("update", 1 / 30, {}, false); const L = c.traffic.cars;
+            for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b]; if (Math.abs(p.x - q.x) >= 2 || Math.abs(p.z - q.z) >= 2 || p.hit || q.hit) continue; const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 2 && bad.length < 8) bad.push([d.toFixed(2), who(p), who(q)]); }
+            if (i % 1800 === 1799) for (const o of L) { const w = last.get(o), D = o.data || {}; if (w && (D.town ? D.town.mode !== "park" : D.flowCar)) { of++; if (Math.hypot(w[0] - o.x, w[1] - o.z) > 5) moved++; } last.set(o, [o.x, o.z]); } }
+          return { bad, moved, of }; })`);
+        t.check(`midwood: ten minutes of traffic (seed ${seed}) — nobody drives through anybody`, r.bad.length === 0, JSON.stringify(r.bad));
+        t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.75);
+      }
     }
     await t.shot("towntraffic-end");
   },

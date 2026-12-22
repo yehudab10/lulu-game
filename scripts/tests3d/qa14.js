@@ -90,6 +90,8 @@ module.exports = {
     const L = await g(`import("./js/world.js").then(W => W.LAP)`);
     t.check("the highway is a 16 km lap", L === 16000, String(L));
     const bad = [];
+    // (what hit her, for the report: a red stretch said "hearts 1" and nothing else)
+    await t.L(`import("./js/core/ctx.js").then(m => { const E = window.__ev = [], c = m.ctx; m.on("damage", i => E.push(["damage", i.source, i.why, Math.round(c.car.s), +c.car.d.toFixed(1), i.fault, +(+i.power).toFixed(2)])); m.on("crash", e => E.push(["crash", e.kind, +(e.impact || 0).toFixed(1), Math.round(c.car.s), +c.car.d.toFixed(1), e.fault, e.car && { s: Math.round(e.car.s), d: +e.car.d.toFixed(1), v: +(e.car.speed || 0).toFixed(1), dir: e.car.dir, id: e.car.data && Object.keys(e.car.data).join() }])); return true; })`);
     for (let s = s0 + 800; s < s0 + L - 400; s += 800) {
       await W.moved(t);
       // (out of the car on the last stretch — a knock-out, a scene: noted above; back in for the next stretch)

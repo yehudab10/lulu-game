@@ -96,7 +96,7 @@ export const THINGS = {
         crew: null,
     },
     noise: {
-        name: "a noise complaint", where: "📱 💬 Messages › 🚓 Precinct (non-emergency) — a row, never a pop-up",
+        name: "a noise complaint", where: "📱 📞 Contacts › 🚓 Precinct (non-emergency) — a row, never a pop-up",
         label: "📞 Report a noise on the next block", hold: 0, need: null, decoy: true,
         flag: { id: "away", r: 90, min: 2 },               // (the patrol on her block drives off to the noise for 2 min)
         cool: 20,
