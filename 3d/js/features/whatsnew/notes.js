@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Ride between Midwood's stops inside the train, the real streets going by. Rather watch from outside? There's a button." },
     { id: "subway-stations", date: "2026-12-22", kind: "small", emoji: "🎫", title: "Two coins, please",
         text: "Walk into Midwood's stations: a booth, turnstiles, the real platform upstairs. You could also not pay. People are looking, though." },
+    { id: "glowup-knees", date: "2026-12-22", kind: "small", emoji: "🦵", title: "The men got knees",
+        text: "They bend when they walk and sit now. Dark cars shine at noon. And your route's helper really does his evening round. Go and look." },
     { id: "q-to-manhattan", date: "2026-12-22", kind: "small", emoji: "🚇", title: "The Q goes over the bridge",
         text: "Ride the Q from Avenue J to Manhattan, free. Get a window seat: the bridge is the good part. The stairs come up by Gelt Street.", where: "midwood:manhattanQ" },
     { id: "coney-island", date: "2026-12-22", kind: "big", emoji: "🎡", title: "Last stop: Coney Island",

@@ -13,6 +13,14 @@ Look: Midwood, any station's street doors. Pictures `3d/docs/qa/subway-*.jpg`: `
 - Who sees her is where people look, never a dice roll. Caught = 45. The first sorry works, once.
 - On an in-town ride there's no dozing: it's the train's own time, 20 s or so.
 
+## Speed (this machine, software WebGL, medians of 4 alternated pairs, ms a frame)
+LOW: street 67 · sitting 64 · standing 67 · from outside 79. MEDIUM: street 126 · sitting 79 · standing 98 · from outside 137.
+Inside meets the bar; the outside view is slower than the street. Not measured on a real phone.
+
+## Tests, so the next one knows
+`useit` failed now and then: the lake (the geese's ✋ wins) also on main; the garage hoop + Dina's bike once on this branch, not since (2 runs),
+not seen on main.
+
 ## Left
 - Step 2: Broadway's underground station and Coney's terminal as halls + platforms of their own (today their doors lead straight to the train).
   `station.js` takes any stop: a `LOOKS` + `AGENTS` row, a visit with one way, and a platform room without the living town.
