@@ -507,6 +507,10 @@ const IN = {
             });
             picture(k, tex, 1.3, 0.6, 0.8, 1.62, "#2B2B33", 0.05);
         },
+        tsq_caricature(k) {       // (Zelig's drawing of her: features/timessq/stands.js; somebody else's wall = his sign)
+            const TQ = ctx.timessq, im = TQ && TQ.caricature ? TQ.caricature() : null, tex = paintTex("art:tsq_caricature:" + (im ? TQ.caricatureNo() : 0), 240, 320, (g, W, H) => { if (im) return g.drawImage(im, 0, 0, W, H); g.fillStyle = "#FAF3E2"; g.fillRect(0, 0, W, H); text(g, "PORTRAITS", W / 2, 120, 34, "#2B1B2E", 900); text(g, "by Zelig", W / 2, 165, 28, "#C62828", 800); });
+            picture(k, tex, 0.66, 0.88, 0.8, 1.62, "#4E342E", 0.05);
+        },
         coney_poster(k) {
             const tex = paintTex("art:coney_poster", 256, 360, (g, W, H) => {
                 g.fillStyle = "#F5E9CF"; g.fillRect(0, 0, W, H); g.fillStyle = "#4FB3D9"; g.fillRect(14, 110, W - 28, 170);
@@ -781,6 +785,7 @@ const IN = {
             k.box(0.26, 0.04, 0.1, "#24123F", x, y + 0.13, z + 0.16); k.cyl(0.025, 0.025, 0.02, "#E53935", x, y + 0.16, z + 0.17, {}, 10);
             k.box(0.32, 0.04, 0.28, "#FFE14F", x, y + 0.48, z, { m: "glow" });
         },
+        tsq_globe(k) { const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z; k.cyl(0.13, 0.15, 0.07, "#5D4037", x, y + 0.035, z); k.box(0.035, 0.15, 0.035, "#C62828", x - 0.04, y + 0.15, z); k.box(0.03, 0.1, 0.03, "#FFD54F", x + 0.03, y + 0.12, z + 0.02); k.box(0.05, 0.03, 0.09, "#1565C0", x + 0.01, y + 0.09, z + 0.06); for (let i = 0; i < 9; i++) k.box(0.022, 0.003, 0.03, i % 3 ? "#FFFFFF" : "#FF8A65", x + Math.sin(i * 2.4) * 0.07, y + 0.1 + i * 0.018, z + Math.cos(i * 2.4) * 0.07); k.ball(0.14, "#CDEBF7", x, y + 0.19, z, { m: "glass" }, 16); },
         arcade_snowman(k) { const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z; k.ball(0.1, "#FAFAFA", x, y + 0.1, z); k.ball(0.07, "#FAFAFA", x, y + 0.24, z); k.cone(0.016, 0.06, "#FF9800", x, y + 0.24, z + 0.09, { rx: Math.PI / 2 }, 6); k.box(0.15, 0.02, 0.02, "#E53935", x, y + 0.18, z + 0.03); for (const s of [-1, 1]) k.ball(0.01, "#111", x + s * 0.025, y + 0.265, z + 0.065, {}, 4); },
         arcade_gumball(k) {
             const x = SHELF.x, y = SHELF.ys[1], z = SHELF.z;

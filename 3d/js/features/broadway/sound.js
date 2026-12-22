@@ -64,3 +64,5 @@ export class Pit {
     stop() { if (this.song) A.setMusic(null); this.song = null; this.st.on = null; }
 }
 export const applause = (d, k) => crowd("clap", d, k);
+/** A roomful laughing for d seconds, k = how hard (0 … 1). */
+export const crowdLaugh = (d, k) => crowd("laugh", d, k);
