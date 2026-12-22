@@ -81,7 +81,7 @@ module.exports = {
         const name = part.slice(0, i).trim() + (when === "noon" ? "" : "." + when), js = part.slice(i + 1).trim();
         // ("name!: js" = a motion: the js runs ONCE, then the strip starts at once — GLOW_STRIP)
         if (name.replace(/\..*$/, "").endsWith("!")) { try { await g(js); await shoot(name.replace("!", "")); await t.frames(20); } catch (e) { console.log(`   ! ${name}: ${String(e).split("\n")[0].slice(0, 160)}`); } continue; }
-        try { const r = await g(js); if (r && r !== true) console.log(`   ${name} → ${JSON.stringify(r).slice(0, 300)}`); await t.frames(+E.GLOW_WAIT || 45); await g(js); await t.frames(2); await shoot(name); } catch (e) { console.log(`   ! ${name}: ${String(e).split("\n")[0].slice(0, 160)}`); }
+        try { const r = await g(js); if (r && r !== true) console.log(`   ${name} → ${JSON.stringify(r).slice(0, +E.GLOW_LONG || 300)}`); await t.frames(+E.GLOW_WAIT || 45); await g(js); await t.frames(2); await shoot(name); } catch (e) { console.log(`   ! ${name}: ${String(e).split("\n")[0].slice(0, 160)}`); }
       } }
     }
     t.check("glowuptour: pictures taken", true);

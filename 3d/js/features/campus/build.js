@@ -112,7 +112,7 @@ function panes(night) {
             g.fillStyle = "rgba(40,26,12,0.32)";          // (a desk, a screen, a plant against the light)
             g.fillRect(x + q * (0.12 + desk * 0.3), y + q * 0.74, q * 0.42, q * 0.26); g.fillRect(x + q * (0.2 + desk * 0.3), y + q * 0.6, q * 0.16, q * 0.12);
         } else {
-            const gr = g.createLinearGradient(x, y, x + q * 0.5, y + q), b = 0.82 + R() * 0.18, f = k => `rgb(${Math.round(255 * b * k * 0.95)},${Math.round(255 * b * k)},${Math.round(255 * Math.min(1, b * k * 1.03))})`;
+            const gr = g.createLinearGradient(x, y, x + q * 0.5, y + q), b = 0.82 + R() * 0.18, tone = (i + j) % 2 ? [150, 205, 230] : [118, 180, 208], f = k => `rgb(${tone.map(c => Math.round(c * b * k)).join(",")})`;
             gr.addColorStop(0, f(1)); gr.addColorStop(0.55, f(0.86)); gr.addColorStop(1, f(0.66));
             g.fillStyle = gr; g.fillRect(x, y, q, q);
         }
@@ -315,7 +315,7 @@ function lab(G, GL, T, S) {
     G.box(x0 - 0.3, x1 + 0.3, B.h, B.h + 0.5, z0 - 0.3, z1 + 0.3, COL.lab2);
     for (let y = 2.2; y < B.h - 1; y += 3) GL.box(x1 + 0.01, x1 + 0.05, y, y + 0.6, z0 + 2, z1 - 2, COL.glassDark);    // slit windows toward the lawn
     G.box(x1 + 0.01, x1 + 0.06, 0, 2.6, B.door.z - 1.1, B.door.z + 1.1, COL.dark);                                   // the badge door (shut)
-    GL.box(x1 + 0.06, x1 + 0.1, 1.2, 1.5, B.door.z + 1.3, B.door.z + 1.6, "#ff5252");                                   // the badge reader's light
+    G.box(x1 + 0.06, x1 + 0.1, 1.2, 1.5, B.door.z + 1.3, B.door.z + 1.6, "#ff5252");                                    // the badge reader's light
     T.face([x1 + 0.12, 3.0, B.door.z + 3], [x1 + 0.12, 3.0, B.door.z - 3], [x1 + 0.12, 4.4, B.door.z - 3], [x1 + 0.12, 4.4, B.door.z + 3], uvOf("lab"));
     // the hedge + its gate (the gate stays shut: the lab's badge gate)
     const gx = B.gate.x, hz0 = z0 - 1, hz1 = z1 + 1;
@@ -413,7 +413,8 @@ export function buildPark() {
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.9 }, o)), { name: o.name });
     mesh("CampusStatic", G, flat({ name: "CampusStatic", side: THREE.DoubleSide }), true);
     glassUv(GL);
-    mesh("CampusGlass", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, map: panes(0), roughness: 0.3, metalness: 0.05, color: new THREE.Color(1.5, 1.5, 1.5), emissive: "#ffd59a", emissiveMap: panes(1), emissiveIntensity: 0.0, side: THREE.DoubleSide }), { name: "CampusGlass" }));
+    // (the same kind of material as the signs — a picture + a night picture, one-sided —, so the glass brings no shader of its own)
+    mesh("CampusGlass", GL, Object.assign(new THREE.MeshStandardMaterial({ map: panes(0), roughness: 0.3, metalness: 0.05, color: new THREE.Color(1.35, 1.35, 1.35), emissive: "#ffd59a", emissiveMap: panes(1), emissiveIntensity: 0.0 }), { name: "CampusGlass" }));
     const signMat = Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.7, emissive: "#ffffff", emissiveMap: atlas(), emissiveIntensity: 0.0 }), { name: "CampusSigns" });
     mesh("CampusSigns", T, signMat);
     mesh("CampusCars", carsModel(S), flat({ name: "CampusCars" }), true);

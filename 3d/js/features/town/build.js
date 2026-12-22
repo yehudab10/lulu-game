@@ -108,6 +108,8 @@ export function* buildTownSteps(def) {
     own.push(...Object.values(mats));
     const merge = new Merger(def.cell || 60);       // (a bigger town can use bigger clusters: fewer draw calls)
     const mergeFar = new Merger(150);     // the skyline: big cells, few draw calls
+    // (a town with `lampGap`: ALL its street lamps in one piece — 2 draws for the whole town, never 2 more in every block)
+    const mergeLamps = def.lampGap ? new Merger(4000) : null;
     merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
@@ -352,7 +354,9 @@ export function* buildTownSteps(def) {
     const chair = def.chair && street(def.chair.street);
     const parkSkip = 1 - (def.parkRate != null ? def.parkRate : 0.58);
     function lampAt(x, z, rot) {
-        place("town_lamp", x, z, rot, null, { noShadow: true });
+        const lm = mergeLamps && staticOf("town_lamp");
+        if (lm) mergeLamps.add(lm, mtx(x, z, rot, 1, 0), null, { noShadow: true, at: [1, 1], fkey: "town_lamp" });
+        else place("town_lamp", x, z, rot, null, { noShadow: true });
         col(x, z, 0.22, "pole");
         const fx = Math.sin(rot), fz = Math.cos(rot);
         T.lamps.push({ x: x + fx * 2.0, y: 6.2, z: z + fz * 2.0, gx: x + fx * 3.6, gz: z + fz * 3.6 });
@@ -625,6 +629,7 @@ export function* buildTownSteps(def) {
     const merged = [];
     yield* merge.buildSteps(mats, merged);
     yield* mergeFar.buildSteps(mats, merged);
+    if (mergeLamps) { const n = merged.length; yield* mergeLamps.buildSteps(mats, merged); for (let i = n; i < merged.length; i++) merged[i].userData.cell = null; }     // (no cell: never culled by a block)
     for (const m of merged) { root.add(m); own.push(m.geometry); if (m.isInstancedMesh) own.push(m); }     // (🚪 a door mesh frees its instance buffers too)
     T.doors = merge.doorList.concat(mergeFar.doorList);        // (🚪 features/town/doors.js opens + closes them)
     merge.doorList = []; mergeFar.doorList = [];
@@ -634,7 +639,7 @@ export function* buildTownSteps(def) {
     root.add(signMesh);
     T.ground.push(signMesh);
     own.push(signMesh.geometry, signMesh.material, signMesh.material.map);
-    T.tris = merge.tris + mergeFar.tris;
+    T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
     T.clusters = merged;
 
