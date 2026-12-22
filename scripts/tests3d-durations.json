@@ -900,8 +900,16 @@
    "fast": 172
   },
   "partners3": {
-   "slow": 730,
-   "fast": 69
+   "slow": 230
+  },
+  "partners4": {
+   "slow": 240
+  },
+  "partners5": {
+   "slow": 160
+  },
+  "partners6": {
+   "slow": 420
   },
   "party": {
    "slow": 360,

@@ -3415,7 +3415,7 @@ share). On the wire: party broadcasts only (`pzd` `pzf` `pzg` `pzr` `pzs` `pzt`;
 every handler ignores a repeat); small additions in others' files: `streets:carjack` carries the car's party `key`, homes'
 door menu + `ctx.homes.distract`. Tune `PAY` / `TUNE` in `features/partners/index.js`. Events `partners:job` {kind, with,
 coins}, `partners:ring`, `partners:rung`, `partners:peel`, `partners:peeled`; stats `partnerJobs`, `partnerPeels`,
-`crewPeelHits`. Test `scripts/tests3d/partners3.js`.
+`crewPeelHits`. Tests `partners3` … `partners6` (`scripts/lib/partnerspair.js`).
 
 **Getting an impounded car back (impound, `features/impound` — ci/impound, roadmap 30):** 🚗 when the law walks her out of a
 precinct on foot, her car stays behind that town's impound fence (features/places `walkOut(impound)` → `places:out` {car: false} →
