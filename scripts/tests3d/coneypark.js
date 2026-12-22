@@ -8,7 +8,7 @@ module.exports = {
   viewport: UP ? { width: 390, height: 844 } : { width: 1280, height: 720 },
   query: "&enable=coney,town,atmos,world,day,foot,useit,interiors,decor,clothes,houseitems",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
-  save3d: ONLY === "speed" ? { settings: { quality: "low", vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" } } : undefined,
+  save3d: ONLY === "speed" ? { settings: { quality: process.env.CP_TIER || "low", vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" } } : undefined,
   async run(t) {
     const g = t.game, D = `__lulu3d.ctx.coneypark.debug`, tag = (UP ? "up-" : "") + (TIME !== "noon" ? TIME + "-" : "");
     const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), tix = () => g(`ctx.arcade.tickets`);
@@ -16,7 +16,7 @@ module.exports = {
     t.check(`the track: ${Math.round(T.len)} m, ${Math.round(T.time)} s, the top at ${T.top.toFixed(1)} m, ${T.vmax.toFixed(1)} m/s; it never runs backwards, two trains never share the station`, T.len > 250 && T.time > 45 && T.time < 90 && T.top > 18 && T.vmax < 20 && T.mono && !T.both && T.end < 0.01);
     const U = await t.L(`Promise.all([import("./js/features/coneypark/rules.js"), import("./js/features/coneypark/data.js")]).then(([R, D]) => { let n = 0, s3 = 0, hit = 0; for (let i = 0; i < 4000; i++) { const a = (i * 0.618 % 1) * 2 - 1, p = i * 0.414 % 1; n += R.roll(a, p).pts; if (R.toss(a, p, 0, -1).pts) hit++; } let up = true; for (let s = 0; s < 40; s++) for (const k of [1, 2, 3, 5]) { if (D.TICKETS.skee(s + 1, k) < D.TICKETS.skee(s, k)) up = false; if (D.TICKETS.rings(s + 1) < D.TICKETS.rings(s)) up = false; } return { three: R.roll(0, 0.8).pts, hard: R.roll(0, 0.99).pts, soft: R.roll(0, 0.1).pts, avg: n / 4000, hit: hit / 4000, mid: R.toss(0, R.ROWS_P[3], 0, -1).pts, gold: R.toss(0, R.ROWS_P[0], 0, 2).pts, miss: R.toss(0.22, R.ROWS_P[0], 0, -1).pts, up, same: R.rival(7, 0, 20) === R.rival(7, 0, 20), best: Math.max(...[...Array(200)].map((_, i) => D.TICKETS.skee(D.SKEE.goal, 1))) }; })`);
     t.check(`the games are skill: a good roll 3, too hard ≤ 1, too soft 0 (blind ${U.avg.toFixed(2)} a ball) · the back row 3, gold 5, off the neck 0 (blind ${Math.round(U.hit * 100)} %)`, U.three === 3 && U.hard <= 1 && U.soft === 0 && U.avg < 0.9 && U.hit < 0.4 && U.mid === 3 && U.gold === 5 && U.miss === 0 && U.up && U.same);
-    const src = await t.L(`Promise.all(["index", "data", "rules", "coaster", "wheel", "booths", "kit"].map(f => fetch("./js/features/coneypark/" + f + ".js").then(r => r.text()))).then(a => a.join("\\n"))`);
+    const src = await t.L(`Promise.all(["index", "data", "rules", "coaster", "wheel", "booths", "kit", "print"].map(f => fetch("./js/features/coneypark/" + f + ".js").then(r => r.text()))).then(a => a.join("\\n"))`);
     t.check("golden rule 5: nothing here can add a coin", !/wallet\.add\(|addCoins\(|\.star\(/.test(src));
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
@@ -45,8 +45,11 @@ module.exports = {
       await at("hop-face", M.tLow + 3, 1); t.check("her chin is up (no nod left over in the head bone)", await g(`(h => !h || Math.abs(h.quaternion.x) < 0.1)(ctx.foot.person.bones && ctx.foot.person.bones.Head)`)); await t.page.keyboard.up("Space"); await at("hop-eyes", M.tLow + 9, 0);
       const back = await t.until(`!${S}.ride && __lulu3d.ctx.foot.phase === "walk"`, "back", 60000);
       await t.frames(3); const y = await g(`ctx.foot.obj.position.y`); t.check(`the train comes in and she's let out on her feet (${y})`, back && Math.abs(y) < 0.12);          // (the paving is 5 cm up)
-      await near("coaster", -13.2, 26); await g(`(${D}.photo(), true)`); await t.frames(110); await t.shot(tag + "photo"); await t.key("Backspace"); await t.frames(10);
-      t.check("coins only went out (4)", await coins() === c0 - 4);
+      await near("coaster", -13.2, 26); await g(`(${D}.photo(), true)`); await t.frames(110); await t.shot(tag + "photo");
+      await t.key("KeyE"); await t.frames(6); t.check("a print for her wall: 3 coins, a small picture in her own save, a frame in the catalogue", await coins() === c0 - 7 && await g(`ctx.decor.owns("art", "coney_photo")`) && await t.L(`import("./js/core/save.js").then(m => { const s = m.store("coneypark"); return s.print.length > 3000 && s.print.length < 60000; })`) && await t.until(`!!__lulu3d.ctx.coneypark.picture()`, "the print is a picture", 8000));
+      await t.L(`(() => { const im = __lulu3d.ctx.coneypark.picture(), e = document.createElement("img"); e.src = im.src; e.id = "cpTestPrint"; e.style.cssText = "position:fixed;left:8px;top:120px;width:300px;z-index:99"; document.body.appendChild(e); return true; })()`); await t.shot(tag + "print"); await t.L(`(document.getElementById("cpTestPrint").remove(), true)`);
+      await t.key("Backspace"); await t.frames(10);
+      t.check("coins only went out (4 + 3)", await coins() === c0 - 7);
     }
     if (part("wheel")) {
       const S = `${D}.wheel.S`, c = await coins(); await near("wheel", 2.2, 18); await t.shot(tag + "wheel");
@@ -73,9 +76,12 @@ module.exports = {
       t.check("the poster for 160 tickets, once; no coins", await g(`ctx.decor.owns("art", "coney_poster")`) && await tix() === k4 - 160 && await g(`${D}.fink.take("cposter")`) === "owned" && await coins() === c1 - 7);
       t.check("a rubber herring in her bag", await g(`${D}.fink.take("herring")`) === "ok" && await g(`ctx.houseitems.bag.some(b => (b.id || b) === "herring")`)); await t.key("Backspace"); await t.frames(10);
     }
-    if (ONLY === "speed") {      // (by hand, SMOKE3D_FAST=0: LOW, on the boardwalk looking back at the park + in the front seat; rides shown / hidden, alternated)
-      await near("coaster", 30, 38); await t.frames(20);
-      console.log(await t.L(`(async () => { const ctx = __lulu3d.ctx, ids = ["coaster", "wheel", "skee", "rings", "fink"], G = ids.map(i => ctx.coney.attraction(i).group), out = { on: [], off: [] }, gl = ctx.renderer.getContext(), px = new Uint8Array(4); const one = () => { const t0 = performance.now(); ctx.renderer.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t0; }; one(); const calls = {}; for (let r = 0; r < 8; r++) for (const k of r % 2 ? ["off", "on"] : ["on", "off"]) { G.forEach(q => q.visible = k === "on"); one(); for (let i = 0; i < 4; i++) out[k].push(one()); calls[k] = [ctx.renderer.info.render.calls, ctx.renderer.info.render.triangles]; } G.forEach(q => q.visible = true); const med = a => a.sort((x, y) => x - y)[a.length >> 1].toFixed(1); const D = ctx.coney.debug.C.built, up = {}; for (const i of ids) { const E = D.get(i), t0 = performance.now(); for (let j = 0; j < 400; j++) E.def.update(1 / 60, j / 60, E.kit); up[i] = +((performance.now() - t0) / 400).toFixed(3); } return JSON.stringify({ tier: ctx.gfx.tier, frameOn: med(out.on), frameOff: med(out.off), calls, updateMs: up }); })()`)); return;
+    if (ONLY === "speed") {      // (by hand, SMOKE3D_FAST=0, CP_TIER=low|medium: three places to stand; the rides shown / hidden, alternated 6 times)
+      for (const [what, x, z, h] of [["the boardwalk by the clock, looking along the park", 4, 90, 1.9], ["in front of the coaster", 150, 88, Math.PI], ["the beach, looking back", 60, 125, Math.PI]]) {
+        await t.L(`(() => { const { ctx } = __lulu3d, w = ctx.coney.toWorld(${x}, ${z}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.h = ${h}; ctx.cam.free.reset(${h}); ctx.cam.snap(); return true; })()`); await t.frames(20);
+        console.log("SPEED", what, await t.L(`(async () => { const ctx = __lulu3d.ctx, ids = ["coaster", "wheel", "skee", "rings", "fink"], G = ids.map(i => ctx.coney.attraction(i).group), out = { on: [], off: [] }, pairs = [], gl = ctx.renderer.getContext(), px = new Uint8Array(4), med = a => [...a].sort((x, y) => x - y)[a.length >> 1]; const one = () => { const t0 = performance.now(); ctx.renderer.render(ctx.scene, ctx.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t0; }; one(); const calls = {}; for (let r = 0; r < 6; r++) { const M = {}; for (const k of r % 2 ? ["off", "on"] : ["on", "off"]) { G.forEach(q => q.visible = k === "on"); one(); const a = []; for (let i = 0; i < 5; i++) a.push(one()); out[k].push(...a); M[k] = med(a); calls[k] = [ctx.renderer.info.render.calls, ctx.renderer.info.render.triangles]; } pairs.push(Math.round((M.on / M.off - 1) * 100)); } G.forEach(q => q.visible = true); return JSON.stringify({ tier: ctx.gfx.tier, on: +med(out.on).toFixed(1), off: +med(out.off).toFixed(1), pairs, calls }); })()`));
+      }
+      console.log("SPEED update ms", await t.L(`(() => { const ctx = __lulu3d.ctx, D = ctx.coney.debug.C.built, up = {}; for (const i of ["coaster", "wheel", "skee", "rings", "fink"]) { const E = D.get(i), t0 = performance.now(); for (let j = 0; j < 400; j++) E.def.update(1 / 60, j / 60, E.kit); up[i] = +((performance.now() - t0) / 400).toFixed(3); } return JSON.stringify(up); })()`)); return;
     }
     if (part("perf")) {
       // the draws of each attraction (its own meshes in view, people aside) + nothing kept after she leaves, twice

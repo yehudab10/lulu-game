@@ -9,6 +9,7 @@
 //   BUILD.outside[slot][opt](kit)   house-local metres (three.js: +Z = toward the street, the porch deck top ≈ 0.4)
 //   BUILD.inside[slot][opt](kit)    Lulu's-room metres (the room's middle = 0, the back wall at z = −2.8, floor 0)
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), C = new THREE.Color();
@@ -488,6 +489,15 @@ const IN = {
             k.ball(0.05, "#E8B923", 0.8, 2.12, -2.72, { m: "shiny" }, 8);
         },
         // 🕹️ the arcade's prizes (features/arcade — earned with tickets)
+        coney_photo(k) {          // (her own print: features/coneypark/print.js; nobody's print yet = the coaster, drawn)
+            const CP = ctx.coneypark, im = CP && CP.picture ? CP.picture() : null;
+            const tex = paintTex("art:coney_photo:" + (im ? CP.printNo() : 0), 440, 280, (g, W, H) => {
+                if (im) return g.drawImage(im, 0, 0, W, H);
+                g.fillStyle = "#8CC4F0"; g.fillRect(0, 0, W, H); g.strokeStyle = "#D63A34"; g.lineWidth = 9; g.beginPath(); for (let i = 0; i <= 44; i++) { const x = i * 10, y = 210 - 150 * Math.max(0, Math.sin(i * 0.12)) * (i < 27 ? 1 : 0.4); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+                g.strokeStyle = "#F5E9CF"; g.lineWidth = 4; for (let i = 0; i <= 44; i += 2) { const x = i * 10, y = 215 - 150 * Math.max(0, Math.sin(i * 0.12)) * (i < 27 ? 1 : 0.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x, H); g.stroke(); }
+            });
+            picture(k, tex, 1.1, 0.7, 0.8, 1.62, "#FFD54F", 0.05);
+        },
         coney_poster(k) {
             const tex = paintTex("art:coney_poster", 256, 360, (g, W, H) => {
                 g.fillStyle = "#F5E9CF"; g.fillRect(0, 0, W, H); g.fillStyle = "#4FB3D9"; g.fillRect(14, 110, W - 28, 170);

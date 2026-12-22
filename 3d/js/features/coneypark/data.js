@@ -36,6 +36,8 @@ export const L = {
     hops: [["Mr. Blatt", "Seven letters, 'regret'. L-U-N-C-H… no."], ["Zissy (10)", "AGAIN! AGAIN! AGAIN!"], ["Lulu", "Is it over? It's not over!"], ["Mr. Blatt", "Turn the page for me, would you?"]],
     brakes: [["Zissy (10)", "Fifteen!"], ["Mr. Blatt", "Was that it? In '31 it was taller."], ["Lulu", "I'm fine. My knees are visiting someone else."], ["Lulu", "I'd like to do that never. Or right now."]],
     scream: ["AAAAH!", "WHEEEE!", "OY! OY! OY!", "MAMELEH!", "WAAAAAH!"],
+    printGot: ["For my wall. Next to Ima. She'll love it. She'll hate it.", "Framed! My face! At its worst!"],
+    printBroke: ["Three coins for my own face? I haven't got three coins."],
     pesselHello: ["Sit. Look at the sea. It's been there all day.", "One turn, two turns, who's counting? I'm not.", "Bring a friend, bring a problem. It's a slow wheel."],
     pesselBroke: ["Three coins, mameleh. The view is free from down here."],
     pesselOff: ["So? Better?", "You see? Nothing happened. Isn't that nice?", "Mind the step. It's the only fast thing here."],
@@ -63,6 +65,7 @@ export const PRIZES = [
 ];
 Object.assign(L, {
     feivel: ["Roll the ball, feed the herring! He's fast when he's hungry!", "Up the lane, in the hole, home in time for supper!", "The far hole's worth three. The near hole's worth a sigh."],
+    feivelFull: "Five lanes, five elbows. We're full, mameleh. Next race!",
     feivelTease: ["That ball has never seen a hole before.", "My herring just looked at me. He looked worried.", "Less elbow! More fish!", "Mrs. Katz does this with her glasses OFF."],
     feivelWin: ["The lady takes it! By a tail!", "First fin over the line! Mazel tov to the herring!"],
     feivelLose: ["So close! If the race was shorter. And slower.", "Your herring stopped to talk to someone. It happens."],

@@ -20,7 +20,7 @@ const still = now => { const t = now % STEP; return t < STAY ? STAY - t : 0; };
 function carAt(i, now, v) { const a = -Math.PI / 2 + (i + turned(now)) * Math.PI * 2 / N; return v.set(Math.cos(a) * RAD, HUB + Math.sin(a) * RAD - 2.05, Z); }
 const low = now => ((-Math.floor(now / STEP)) % N + N) % N;
 const SEATX = [-0.78, -0.78, 0.78, 0.78], SEATZ = [0.36, -0.36, 0.36, -0.36];
-function seatWorld(id, v) { carAt(id >> 2, K.now(), v); v.x += SEATX[id & 3]; v.z += SEATZ[id & 3]; v.y += 0.14; return v.applyMatrix4(S.group.matrixWorld); }
+function seatWorld(id, v) { carAt(id >> 2, K.now("wheel"), v); v.x += SEATX[id & 3]; v.z += SEATZ[id & 3]; v.y += 0.14; return v.applyMatrix4(S.group.matrixWorld); }
 const yaw = () => { _e.setFromRotationMatrix(S.group.matrixWorld, "YXZ"); return _e.y; };
 function friendSeat(id) { if (!S.group) return null; seatWorld(id, _v); _seat.x = _v.x; _seat.y = _v.y; _seat.z = _v.z; _seat.h = yaw() + ((id & 3) < 2 ? Math.PI / 2 : -Math.PI / 2); return _seat; }
 
@@ -33,8 +33,8 @@ export function build(group) {
     const at = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
     for (const z of [-1.15, 1.15]) for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, b = (i + 1) * Math.PI / 18; R.beam(at(a, RAD, z), at(b, RAD, z), 0.16, 0.16, i % 6 < 3 ? T : C); R.beam(at(a, RAD * 0.62, z), at(b, RAD * 0.62, z), 0.1, 0.1, O); }
     for (let i = 0; i < N; i++) { const a = i * Math.PI * 2 / N; for (const z of [-1.15, 1.15]) R.beam(at(a, 0.4, z * 0.8), at(a, RAD, z), 0.14, 0.14, C); R.beam(at(a, RAD, -1.15), at(a, RAD, 1.15), 0.12, 0.12, O); R.beam(at(a, RAD * 0.62, -1.15), at(a + Math.PI / N, RAD, 1.15), 0.06, 0.06, C); }
-    group.add(P.build("wheel_stand"));
-    S.rotor = new THREE.Group(); S.rotor.position.set(0, HUB, Z); S.rotor.add(R.build("wheel_rotor")); group.add(S.rotor);
+    group.add(P.build("wheel_stand", true));
+    S.rotor = new THREE.Group(); S.rotor.position.set(0, HUB, Z); S.rotor.add(R.build("wheel_rotor", true)); group.add(S.rotor);
     const B = []; for (let i = 0; i < 72; i++) B.push(at(i * Math.PI / 36, RAD + 0.12, 1.28)); for (let i = 0; i < N; i++) for (let r = 2; r < RAD; r += 1.6) B.push(at(i * Math.PI * 2 / N, r, 1.28));
     S.bulbs = K.bulbs(B, 0.12, "wheel_bulbs"); S.rotor.add(S.bulbs);
     // the cars: a tub with a scalloped roof, twelve of them in one mesh
@@ -47,15 +47,15 @@ export function build(group) {
     const b = new Kit(); for (const x of [-9.8, -3]) b.box(0.18, 3.2, 0.18, "#5D4037", x, 1.6, 9.06); b.box(8.2, 1.5, 0.1, "#0F5E58", -6.4, 3.3, 9.12);
     b.box(1.5, 1.0, 0.6, "#1E8E86", 3.4, 0.5, 6.6); b.box(1.7, 0.08, 0.8, "#FFF3DC", 3.4, 1.03, 6.6); b.cyl(0.1, 0.12, 0.2, "#FFFFFF", 3.1, 1.17, 6.6); group.add(b.build("wheel_sign"));
     const d = W.operator, p = S.op = spawnPerson(d.key, { colors: d.colors }); p.obj.position.set(4.7, 0, 6.6); p.obj.name = "cp_pessel"; group.add(p.obj);
-    S.unseat = K.seats(4020, 48, friendSeat);
+    S.unseat = K.seats(4020, 48, friendSeat); K.clock("wheel", TURN, () => !!S.ride, group, 40);
     K.touchButton("down", "⬇️", "GET DOWN", "back", "wheel");
 }
-export function update(dt, t) {
+export function update(dt, t, kit) {
     if (!S.group) return;
-    const now = K.now(); S.rotor.rotation.z = (turned(now) % N) * Math.PI * 2 / N;
+    const now = K.now("wheel"); S.rotor.rotation.z = (turned(now) % N) * Math.PI * 2 / N;
     for (let i = 0; i < N; i++) { carAt(i, now, _v); _m.makeRotationZ(Math.sin(now * 0.9 + i) * 0.02).setPosition(_v); S.cars.setMatrixAt(i, _m); }
     S.cars.instanceMatrix.needsUpdate = true;
-    const nt = K.isNight(); S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12;
+    const nt = K.isNight(); S.bulbs.visible = nt || !!S.ride || !kit || kit.dist < 60; S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12;
     if (S.op) { const her = ctx.foot && ctx.foot.pos; if (her && S.op.lookAt) { _w.set(her.x, 0, her.z); S.group.worldToLocal(_w); if (Math.hypot(_w.x - 4.7, _w.z - 6.6) < 8) S.op.lookAt(_w.x, _w.z, 0.4); } S.op.update(dt, { talk: !!S.talking }); }
 }
 export async function talk() {
@@ -75,7 +75,7 @@ export function ride() {
     K.busy("wait"); return true;
 }
 function step(R, dt, P, me, F) {
-    R.t += dt; const now = K.now(); F.pos.set(R.home.x, 0, R.home.z);
+    R.t += dt; const now = K.now("wheel"); F.pos.set(R.home.x, 0, R.home.z);
     if (P.camera) { R.view = (R.view + 1) % 3; R.snap = true; K.tone(660, 0.05, "square", 0.04); }
     if (R.phase === "walk") {
         _p.set(0, 0.7, Z + 1.7).applyMatrix4(S.group.matrixWorld); const o = me.obj.position, d = Math.hypot(_p.x - o.x, _p.z - o.z), k = Math.min(1, 2.4 * dt / Math.max(0.001, d));
@@ -88,14 +88,15 @@ function step(R, dt, P, me, F) {
         return true;
     }
     seatWorld(R.id, _p); const k = K.ease(R.t / 0.8); me.obj.position.lerpVectors(R.from, _p, k); me.obj.rotation.set(0, yaw() + ((R.id & 3) < 2 ? Math.PI / 2 : -Math.PI / 2), 0);
-    K.headUp(me); me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false });
-    if (R.t < 1.6 && !R.hur) { R.hur = true; K.hurry(still(now) - 1.8); }
+    if (R.t > 1 && R.t < 20 && K.taken(4020 + R.id)) { if (K.yields(K.sitter(4020 + R.id))) { const c = R.id >> 2, i = [0, 2, 1, 3].find(q => !K.taken(4020 + c * 4 + q)); if (i != null) { R.id = c * 4 + i; R.from.copy(me.obj.position); R.t = 0; ctx.foot.pose(11, { prop: 4020 + R.id }); } } }
+    K.headUp(me); me.update(dt, { sit: k > 0.4, wave: !!(input.interactHeld), talk: false }); if (k >= 1 && me.bones && me.bones.Head && !input.interactHeld) me.bones.Head.rotateY(((R.id & 3) < 2 ? -1 : 1) * (0.45 + 0.4 * Math.sin(R.t * 0.31)) + 0.12 * Math.sin(R.t * 0.83));          // (she looks round: mostly at the sea)
+    if (R.t < 1.6 && !R.hur) { R.hur = true; K.hurry("wheel", still(now) - 1.8); }
     if (P.back && R.t > 1) { R.want = !R.want; K.say(me.obj, R.want ? "I'll get off at the bottom." : "One more look.", 2); }
-    if (R.want && low(now) !== R.id >> 2) K.hurry(dt * 7);                       // (alone, Pessel brings it round; with others aboard it takes the time it takes)
+    if (R.want && low(now) !== R.id >> 2) K.hurry("wheel", dt * 7);                       // (alone, Pessel brings it round; with others aboard it takes the time it takes)
     if (R.want && low(now) === R.id >> 2 && still(now) > 0.4 && R.t > 3) { finish(R, me, F); return false; }
     if ((R.sayT -= dt) <= 0) { R.sayT = 22; const y = _p.y; if (y > 12) K.say(me.obj, pick(L.up), 3.2); else R.sayT = 4; }
     if (now % STEP < STAY !== R.st) { R.st = now % STEP < STAY; if (R.t > 1) K.tone(R.st ? 150 : 120, 0.35, "sine", 0.05, R.st ? 110 : 160); }
-    K.how({ touch: "Drag to look · VIEW · GET DOWN when you've had enough", pad: "Right stick: look · △ view · ○ get down", keys: "Drag: look · C: view · Backspace: get down" });
+    K.how({ touch: "Drag to look · tap VIEW or GET DOWN", pad: "Right stick: look · {camera}: view · {back}: get down", keys: "Drag: look · C: view · Backspace: get down" });
     return true;
 }
 function finish(R, me, F, cut) {
@@ -110,7 +111,7 @@ function camera(R, dt, me) {
     R.yaw += (input.lookDX || 0) - (input.lookX || 0) * dt * 1.8; R.pitch = K.clamp(R.pitch + (input.lookDY || 0) - (input.lookY || 0) * dt * 1.3, -0.9, 0.7);
     const y0 = yaw(), o = me.obj.position; let fov = tall ? 76 : 62;
     if (R.view === 0) { const h = y0 + R.yaw + ((R.id & 3) < 2 ? 0.45 : -0.45); _v.set(o.x, o.y + 1.3, o.z); _v.x += Math.sin(y0) * 0.35; _v.z += Math.cos(y0) * 0.35; _look.set(_v.x + Math.sin(h) * 10, _v.y - 1.6 - R.pitch * 9, _v.z + Math.cos(h) * 10); }      // her eyes: the sea
-    else if (R.view === 1) { carAt(R.id >> 2, K.now(), _v); const a = R.yaw * 0.6 + 0.35; _look.copy(_v).setY(_v.y + 1.15).applyMatrix4(S.group.matrixWorld); _v.x += Math.sin(a) * (tall ? 7 : 5.4); _v.z += Math.cos(a) * (tall ? 7 : 5.4); _v.y += 1.9 + R.pitch * 2; _v.applyMatrix4(S.group.matrixWorld); fov = tall ? 62 : 50; }      // the car from outside: her + whoever's with her
+    else if (R.view === 1) { carAt(R.id >> 2, K.now("wheel"), _v); const a = R.yaw * 0.6 + 0.35; _look.copy(_v).setY(_v.y + 1.15).applyMatrix4(S.group.matrixWorld); _v.x += Math.sin(a) * (tall ? 7 : 5.4); _v.z += Math.cos(a) * (tall ? 7 : 5.4); _v.y += 1.9 + R.pitch * 2; _v.applyMatrix4(S.group.matrixWorld); fov = tall ? 62 : 50; }      // the car from outside: her + whoever's with her
     else { _v.set(-15 + R.yaw * 6, 6 + R.pitch * 4, 33).applyMatrix4(S.group.matrixWorld); _look.set(0, HUB - 1, Z).applyMatrix4(S.group.matrixWorld); fov = tall ? 74 : 52; }
     if (R.snap || !R.c) { R.c = _v.clone(); R.l = _look.clone(); R.snap = false; } else { R.c.lerp(_v, Math.min(1, dt * 9)); R.l.lerp(_look, Math.min(1, dt * 9)); }
     cam.position.copy(R.view === 0 ? _v : R.c); cam.up.set(0, 1, 0); cam.lookAt(R.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;

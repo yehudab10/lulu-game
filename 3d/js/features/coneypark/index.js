@@ -8,6 +8,7 @@ import * as coaster from "./coaster.js";
 import * as wheel from "./wheel.js";
 import { skee, rings, fink } from "./booths.js";
 import * as K from "./kit.js";
+import { picture, printNo } from "./print.js";
 
 // (dx, dz: the ride's own frame on its plot — its front line where people stand comes to the plot's front)
 const RIDES = [["coaster", "coaster", coaster, 8], ["wheel", "slow", wheel, 5], ["skee", "skee", skee, 0], ["rings", "rings", rings, 0], ["fink", "prizes", fink, 0]];
@@ -16,11 +17,12 @@ on("boot", () => {
     for (const [id, plot, mod, dz] of RIDES) ctx.coney.addAttraction({
         id, plot, models: ["npcMan", "npcKid", "npcWoman"],
         build(group, P, kit) { K.hookSeats(); K.keepShared(); const g = new THREE.Group(); g.position.z = dz; group.add(g); if (mod.debug && mod.debug.S === undefined) mod.debug.kit = kit; mod.build(g, kit); g.updateMatrixWorld(true); for (const [x, z, r] of mod.solids || []) kit.solid(x, z + dz, r); },
-        update(dt, t, kit) { if (kit.dist < 260) mod.update(dt, K.now(), kit); },
+        update(dt, t, kit) { if (kit.dist < 260) mod.update(dt, K.now(id === "skee" ? "dash" : id), kit); },
         actions: mod.actions.map(a => Object.assign({}, a, { z: a.z + dz })),
         dispose() { mod.dispose(); },
     });
 });
-hook("tick", () => K.tickHow());
+on("boot", () => picture());          // (her print is decoded before she walks into her house)
+hook("tick", dt => { K.tickHow(); if (ctx.coney && ctx.coney.root && ctx.coney.root()) K.tickClock(dt || 0); });
 
-ctx.coneypark = { debug: { K, coaster: coaster.debug, wheel: wheel.debug, talk: coaster.talk, photo: coaster.lookPhoto, sit: wheel.ride, skee, rings, fink } };
+ctx.coneypark = { picture, printNo, debug: { K, coaster: coaster.debug, wheel: wheel.debug, talk: coaster.talk, photo: coaster.lookPhoto, sit: wheel.ride, skee, rings, fink } };

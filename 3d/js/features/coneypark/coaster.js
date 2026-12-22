@@ -11,13 +11,14 @@ import { Kit } from "../decor/props.js";
 import { track, sAt, placeAt, place, trainAt, RIDE } from "./track.js";
 import { COASTER as C, L } from "./data.js";
 import * as K from "./kit.js";
+import { makePrint, canPrint } from "./print.js";
 
 // (it stands in x −38 … 42, z −14 … 17; people stand and queue in front, to z 20)
 const WOOD = ["#EFE0C0", "#E7D4AE", "#F5E9CF", "#DEC898"], TIE = "#9C7A54", RAIL = "#D63A34";
-const CARS = RIDE.cars, SEAT_Y = 0.12, N = CARS * 2;
+const CARS = RIDE.cars, SEAT_Y = 0.21, N = CARS * 2;
 const GATE = { x: 7.2, z: 18.6 }, OUTG = { x: -9.5, z: 18.2 }, BOOTH = { x: 10.4, z: 17.2 }, BOARD = { x: -13.2, z: 16.4 };
 
-const S = { group: null, trains: null, bars: null, barK: [0, 0], people: {}, ride: null, photo: null, sign: null, bulbs: null, clickAt: 0, creakAt: 0, unseat: null, waits: 0, calm: false };
+const S = { group: null, trains: null, bars: null, barK: [0, 0], had: [], snap: null, people: {}, ride: null, photo: null, sign: null, bulbs: null, clickAt: 0, creakAt: 0, unseat: null, waits: 0, calm: false };
 const _P = place(), _Q = place(), _t = {}, _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s1 = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler();
 const _pos = new THREE.Vector3(), _look = new THREE.Vector3(), _up = new THREE.Vector3();
 
@@ -33,20 +34,20 @@ function structure() {
         W.beam(top[0], top[1], 0.16, 0.24, h(i + 3));
         const at = (k, v) => [foot[k][0] + (top[k][0] - foot[k][0]) * v / y, v, foot[k][2] + (top[k][2] - foot[k][2]) * v / y];
         const low = Math.max(crossed(foot[0][0], foot[0][2], y), crossed(foot[1][0], foot[1][2], y)), from = low >= 0 ? low + 2.9 : 0.1;
-        let b = 0; for (let v = y - 2.8; v > from; v -= 2.8, b++) { W.beam(at(0, v), at(1, v), 0.12, 0.16, h(b + i)); W.beam(at(b & 1, v), at(1 - (b & 1), Math.min(y, v + 2.8)), 0.09, 0.12, h(b)); }
+        let b = 0; for (let v = y - 2.8; v > from; v -= 2.8, b++) { W.beam(at(0, v), at(1, v), 0.12, 0.16, h(b + i)); W.beam(at(b & 1, v), at(1 - (b & 1), Math.min(y, v + 2.8)), 0.09, 0.12, h(b), true); }
         // along the track: a stringer half-way down + a long diagonal, on both sides (they make it look like a coaster)
         if (last && y > 3 && last.y > 3) for (const k of [0, 1]) { const a = last.at(k, last.y * 0.55), c = at(k, y * 0.55); if (crossed(c[0], c[2], y) < 0) { W.beam(a, c, 0.1, 0.14, h(i)); W.beam(last.at(k, last.y * (b & 1 ? 0.55 : 0.98)), at(k, y * (b & 1 ? 0.98 : 0.55)), 0.08, 0.11, h(i + 1)); } }
         last = { y, at };
     }
     const q = (p, r, u, a, b) => [p[0] + r[0] * a + u[0] * b, p[1] + r[1] * a + u[1] * b, p[2] + r[2] * a + u[2] * b];
-    for (let i = 0; i < T.N; i += 2) W.turned(q(T.P[i], T.R[i], T.U[i], 0, -0.17), T.R[i], T.U[i], T.F[i], i % 8 ? 1.7 : 2.6, 0.1, 0.2, TIE);
+    for (let i = 0; i < T.N; i += 2) R.turned(q(T.P[i], T.R[i], T.U[i], 0, -0.17), T.R[i], T.U[i], T.F[i], i % 8 ? 1.7 : 2.6, 0.1, 0.2, TIE, i % 4 > 0);
     // the rails, 1.5 m a piece (1 m on the bends is no different to the eye)
     for (let i = 0; i < T.N; i += 3) { const j = (i + 3) % T.N, J = i + 3 >= T.N ? 0 : j; for (const s of [0.55, -0.55]) R.beam(q(T.P[i], T.R[i], T.U[i], s, -0.06), q(T.P[J], T.R[J], T.U[J], s, -0.06), 0.09, 0.12, RAIL); }
     // the chain on the hill
-    for (let i = T.liftIn; i < T.top; i += 3) R.beam(q(T.P[i], T.R[i], T.U[i], 0, -0.1), q(T.P[i + 3], T.R[i + 3], T.U[i + 3], 0, -0.1), 0.06, 0.04, "#4A4A4A");
+    for (let i = T.liftIn; i < T.top; i += 3) R.beam(q(T.P[i], T.R[i], T.U[i], 0, -0.1), q(T.P[i + 3], T.R[i + 3], T.U[i + 3], 0, -0.1), 0.06, 0.04, "#4A4A4A", true);
     // a handrail + walk boards up the hill
-    for (let i = T.liftIn; i < T.top - 6; i += 6) { const a = T.P[i], b = T.P[i + 6]; R.beam([a[0], a[1] + 0.85, a[2] - 1.45], [b[0], b[1] + 0.85, b[2] - 1.45], 0.05, 0.05, "#F5E9CF"); R.beam([a[0], a[1] - 0.2, a[2] - 1.3], [a[0], a[1] + 0.85, a[2] - 1.45], 0.05, 0.05, "#F5E9CF"); }
-    return [W.build("krechtzer_wood"), R.build("krechtzer_rails")];
+    for (let i = T.liftIn; i < T.top - 6; i += 6) { const a = T.P[i], b = T.P[i + 6]; R.beam([a[0], a[1] + 0.85, a[2] - 1.45], [b[0], b[1] + 0.85, b[2] - 1.45], 0.05, 0.05, "#F5E9CF"); R.beam([a[0], a[1] - 0.2, a[2] - 1.3], [a[0], a[1] + 0.85, a[2] - 1.45], 0.05, 0.05, "#F5E9CF", true); }
+    return S.planks = [W.build("krechtzer_wood", true), R.build("krechtzer_rails")];
 }
 
 function station(g) {
@@ -114,11 +115,11 @@ function trains(g) {
         const m = new THREE.InstancedMesh(geo, mat, n * RIDE.trains); m.frustumCulled = false; m.name = "krechtzer_train"; m.userData.ownGeometry = true; m.castShadow = true;
         S.trains.push({ m, front, n }); g.add(m);
     }
-    const k = new Kit(); k.box(1.42, 0.07, 0.07, "#CFD8DC", 0, 0, 0.62, { m: "shiny" }); for (const s of [-0.66, 0.66]) k.box(0.05, 0.06, 0.66, "#CFD8DC", s, 0, 0.3, { m: "shiny" }); k.box(1.2, 0.1, 0.12, "#222222", 0, 0, 0.62, { m: "shiny" });
+    const k = new Kit(); k.cyl(0.028, 0.028, 1.38, "#CFD8DC", 0, 0, 0.54, { rz: Math.PI / 2, m: "shiny" }, 8); for (const s of [-0.67, 0.67]) k.box(0.045, 0.05, 0.58, "#CFD8DC", s, 0, 0.26, { m: "shiny" }); k.cyl(0.05, 0.05, 1.1, "#2E7D6B", 0, 0, 0.54, { rz: Math.PI / 2, m: "shiny" }, 10);
     const b = k.build("bar").children[0]; S.bars = new THREE.InstancedMesh(b.geometry, b.material, CARS * RIDE.trains); S.bars.frustumCulled = false; S.bars.name = "krechtzer_bars"; g.add(S.bars);
     // cheap riders so a train is never empty: a body, a head, hair (one instanced mesh; they leave the seats real people take)
     const r = new Kit(); r.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); r.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 10); r.ball(0.16, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); r.box(0.4, 0.16, 0.5, "#37474F", 0, 0.7, 0.2);
-    const rm = r.build("rider").children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; const c = new THREE.Color(); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, c.set(["#FFE0B2", "#B3E5FC", "#F8BBD0", "#C8E6C9", "#D1C4E9", "#FFF9C4"][(i * 5) % 6])); g.add(S.extras);
+    const rm = r.build("rider").children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
 }
 /** Car c of train k's matrix, in the ride's frame → m (its place in _P). */
 function carMatrix(s, c, m, P = _P) {
@@ -132,10 +133,22 @@ function seatWorld(s, i, pos, quat) {
     carMatrix(s, i >> 1, _m2); _m2.multiply(_m.makeTranslation(seatX(i), SEAT_Y, -0.42)).premultiply(S.group.matrixWorld);
     _m2.decompose(pos, quat, _p);
 }
+/** What the ride does to a body at s (the same on every screen): she's thrown out in a bend, off the bench over a hill, down
+ *  into it at the bottom, forward in the brakes, and everybody rattles. → moves pos + quat (about the hips), S.turn (−1..1). */
+const _o = new THREE.Vector3(), _ql = new THREE.Quaternion(), _e2 = new THREE.Euler();
+function sway(s, i, pos, quat) {
+    const T = track(), n = Math.floor(s / T.ds), a = Math.max(0, n - 7), b = Math.min(T.N - 1, n + 7), A = T.F[a], B = T.F[b], l = Math.max(T.ds, (b - a) * T.ds), v = T.V[Math.min(T.N - 1, n)], k = v * v / l / 9.8;
+    let d = Math.atan2(B[0], B[2]) - Math.atan2(A[0], A[2]); d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    const side = K.clamp(d * k, -1, 1), up = K.clamp((B[1] - A[1]) * k, -1.2, 1.2), stop = K.clamp((T.V[a] * T.V[a] - T.V[b] * T.V[b]) / (2 * l) / 9.8 + (B[1] + A[1]) / 2 * -1, 0, 0.6), r = v / 16;
+    S.turn = side;
+    _o.set(0, 0.5 + Math.max(0, -up) * 0.055 + Math.sin(s * 4.3 + i) * 0.007 * r, 0).applyQuaternion(quat); pos.add(_o);          // the hips…
+    quat.multiply(_ql.setFromEuler(_e2.set(up * 0.11 + stop * 0.35 + Math.sin(s * 2.3 + i) * 0.014 * r, side * 0.12, side * 0.2 + Math.sin(s * 3.1 + i * 2) * 0.016 * r)));
+    pos.sub(_o.set(0, 0.5, 0).applyQuaternion(quat));          // …and the feet from there
+}
 const _sq = new THREE.Quaternion(), _sp = new THREE.Vector3(), _seat = { x: 0, y: 0, z: 0, h: 0, q: _sq, abs: true };
 function friendSeat(id) {
     if (!S.group) return null;
-    const k = id >> 3; trainAt(k, K.now(), _t); seatWorld(sAt(_t.t), id & 7, _sp, _sq);
+    const k = id >> 3; trainAt(k, K.now("coaster"), _t); const s = sAt(_t.t); seatWorld(s, id & 7, _sp, _sq); if (!_t.in) sway(s, id & 7, _sp, _sq);
     _seat.x = _sp.x; _seat.y = _sp.y; _seat.z = _sp.z; _e.setFromQuaternion(_sq, "YXZ"); _seat.h = _e.y;
     return _seat;
 }
@@ -149,9 +162,13 @@ export function build(group) {
     for (let i = 0; i < T.N; i += 5) { const p = T.P[i], r = T.R[i], q = i % 2 ? 0.95 : -0.95; if (p[1] > 2.2) B.push([p[0] + r[0] * q, p[1] + r[1] * q - 0.1, p[2] + r[2] * q]); }
     for (let i = 0; i <= 26; i++) { B.push([-6.8 + i * 13.6 / 26, 9.66, 15.45], [-6.8 + i * 13.6 / 26, 6.14, 15.45]); } for (let i = 0; i <= 28; i++) B.push([-14 + i, 4.66, 16.7]);
     S.bulbs = K.bulbs(B, 0.13, "krechtzer_bulbs"); group.add(S.bulbs);
-    S.unseat = K.seats(4000, 16, friendSeat);
+    const u1 = K.seats(4000, 16, id => { const s = friendSeat(id); if (s) s.cheer = false; return s; }), u2 = K.seats(4068, 16, id => { const s = friendSeat(id); if (s) s.cheer = true; return s; });
+    S.unseat = () => { u1(); u2(); };
+    K.clock("coaster", T.period / RIDE.trains, () => !!S.ride, group, 75);
     people(group);
-    for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel"] : "coaster");
+    for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel", "boarding"] : "coaster");
+    K.touchButton("print", "🖼️", "PRINT IT", "interact", "photo");
+    K.touchButton("away", "✕", "STEP AWAY", "back", ["wait", "boarding", "photo", "photo2", "skee", "rings", "fink"]);
 }
 function people(group) {
     const put = (id, d, x, y, z, ry) => { const p = spawnPerson(d.key, { colors: d.colors, scale: d.key === "npcKid" ? 0.78 : 1 }); p.obj.position.set(x, y, z); p.obj.rotation.y = ry; p.obj.name = "cp_" + id; group.add(p.obj); S.people[id] = p; p.home = { x, y, z, ry }; return p; };
@@ -161,10 +178,10 @@ function people(group) {
     const k = new Kit(); k.box(0.62, 0.42, 0.02, "#F5F5F0", 0, 1.12, 0.42, { rx: -0.25 }); k.box(0.56, 0.06, 0.022, "#333333", 0, 1.26, 0.385, { rx: -0.25 }); for (let i = 0; i < 4; i++) k.box(0.24, 0.03, 0.022, "#9E9E9E", i & 1 ? 0.15 : -0.15, 1.15 - (i >> 1) * 0.08, 0.41 + (i >> 1) * 0.02, { rx: -0.25 });
     S.people.rider0.obj.add(k.build("paper"));
 }
-const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-export function update(dt, t) {
+export function update(dt, t, kit) {
     if (!S.group) return;
-    const now = K.now(), mine = S.ride;
+    const now = K.now("coaster"), mine = S.ride, far = !mine && kit && kit.dist > (K.lowTier() ? 40 : 75); let live = 0;          // (from far off: no small braces, no riders, no bulbs by day)
+    if (far !== S.far) { S.far = far; for (const m of S.planks) m.userData.far(far); }
     for (let k = 0; k < RIDE.trains; k++) {
         trainAt(k, now, _t);
         const s = sAt(_t.t), up = _t.in > RIDE.bars ? 1 : 0; S.barK[k] += (up - S.barK[k]) * Math.min(1, dt * 5);
@@ -174,15 +191,17 @@ export function update(dt, t) {
             _m.makeRotationX(-1.5 * S.barK[k]).setPosition(0, 0.86, -0.22); _m.premultiply(_m2); S.bars.setMatrixAt(k * CARS + c, _m);
             for (let q = 0; q < 2; q++) {
                 const i = c * 2 + q, id = k * 8 + i, h = ((_t.trip * 2654435761 + i * 40503) >>> 0) % 100;
-                const gone = h > 58 || K.taken(4000 + id) || (mine && mine.train === k && (mine.seat === i || (mine.party && (i === mine.r0 || i === mine.r1)) || (i >> 1) === (mine.seat >> 1)));
-                S.extras.setMatrixAt(id, gone ? ZERO : _m.makeTranslation(seatX(i), 0.1, -0.42).premultiply(_m2));
+                if (K.taken(4000 + id)) S.had[id] = _t.trip;
+                const gone = h > 58 || S.had[id] === _t.trip || (mine && mine.train === k && (mine.seat === i || (mine.party && (i === mine.r0 || i === mine.r1)) || (i >> 1) === (mine.seat >> 1)));
+                if (!gone && !far) { S.extras.setMatrixAt(live, _m.makeTranslation(seatX(i), 0.1, -0.42).premultiply(_m2)); S.extras.setColorAt(live++, S.shirts[id % 6]); }
             }
         }
         if (mine && mine.train === k) mine.s = s;
     }
     for (const T of S.trains) T.m.instanceMatrix.needsUpdate = true;
-    S.bars.instanceMatrix.needsUpdate = S.extras.instanceMatrix.needsUpdate = true;
-    const nt = K.isNight(); S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12; S.board.material.emissiveIntensity = nt ? 0.5 : 0.25;
+    S.bars.instanceMatrix.needsUpdate = S.extras.instanceMatrix.needsUpdate = S.extras.instanceColor.needsUpdate = true; S.extras.count = live;
+    if (S.snap) { const R = S.snap; S.snap = null; photo(R); }          // (the train + everybody in it are where they are this frame)
+    const nt = K.isNight(); S.bulbs.visible = nt || !far; S.bulbs.userData.tick(t, nt); S.sign.material.emissiveIntensity = nt ? 0.75 : 0.12; S.board.material.emissiveIntensity = nt ? 0.5 : 0.25;
     const P = S.people, her = ctx.foot && ctx.foot.pos;
     if (P.izzy) { if (her) { _p.set(her.x, 0, her.z); S.group.worldToLocal(_p); if (Math.hypot(_p.x - BOOTH.x, _p.z - BOOTH.z) < 9 && P.izzy.lookAt) P.izzy.lookAt(_p.x, _p.z, 0.4); } P.izzy.update(dt, { talk: !!(ctx.dialogOpen && S.talking), wave: !!(mine && mine.waveT > 0) }); }
     if (!(mine && mine.party)) for (const i of [0, 1]) if (P["rider" + i]) P["rider" + i].update(dt, {});
@@ -217,7 +236,7 @@ export function ride(want = 0) {
     });
     if (!ok) { S.ride = null; return false; }
     me.idleOn = false;            // (no nodding off in her seat)
-    K.busy("wait");
+    K.busy("wait"); K.how({ touch: "Tap ✕ to change your mind", pad: "{back}: change your mind", keys: "Backspace: change your mind" });
     return true;
 }
 const local = (x, y, z, out) => out.set(x, y, z).applyMatrix4(S.group.matrixWorld);
@@ -229,10 +248,13 @@ function walkTo(me, x, y, z, dt, speed = 2.6) {
     me.update(dt, { walk: d > 0.08 ? speed : 0 });
     return d < 0.1;
 }
+const seatOrder = want => (want >= 4 ? [6, 7, 4, 5, 2, 3, 0, 1] : [0, 1, 2, 3, 4, 5, 6, 7]);
+/** Mr. Blatt + Zissy take two seats nobody has. */
+function regulars(R) { const rs = [2, 3, 4, 5].filter(q => q !== R.seat && seatFree(R.train, q)); R.r0 = rs[0]; R.r1 = rs[1]; R.party = !!(S.people.rider0 && S.people.rider1 && rs.length > 1); }
 function seatFree(k, i) { return !K.taken(4000 + k * 8 + i); }
 function step(R, dt, P, me, F) {
     R.t += dt; if (R.waveT > 0) R.waveT -= dt;
-    const now = K.now(), T = track(), say = (who, txt) => K.say(who === "Lulu" ? me.obj : S.people[who === C.riders[0].name ? "rider0" : "rider1"] && S.people[who === C.riders[0].name ? "rider0" : "rider1"].obj, txt, 2.8);
+    const now = K.now("coaster"), T = track(), say = (who, txt) => K.say(who === "Lulu" ? me.obj : S.people[who === C.riders[0].name ? "rider0" : "rider1"] && S.people[who === C.riders[0].name ? "rider0" : "rider1"].obj, txt, 2.8);
     if (P.camera) { R.view = (R.view + 1) % 3; save3d.settings.cpView = R.view; R.snap = true; K.tone(660, 0.05, "square", 0.04); }
     if (R.phase === "walk") {
         const a = R.leg || 0;
@@ -245,42 +267,47 @@ function step(R, dt, P, me, F) {
         for (let k = 0; k < RIDE.trains; k++) {
             trainAt(k, now, _t);
             if (_t.in > RIDE.bars + 2.2 && _t.in < RIDE.dwell - 1.2) {
-                const order = R.want >= 4 ? [6, 7, 4, 5, 2, 3, 0, 1] : [0, 1, 2, 3, 4, 5, 6, 7], i = order.find(q => seatFree(k, q));
+                const i = seatOrder(R.want).find(q => seatFree(k, q));
                 if (i == null) continue;
                 R.train = k; R.seat = i; R.trip = _t.trip; R.phase = "sit"; R.t = 0; me.obj.getWorldPosition(R.from); R.fq = me.obj.quaternion.clone();
-                const rs = [2, 3, 4, 5].filter(q => q !== i && seatFree(k, q)); R.r0 = rs[0]; R.r1 = rs[1]; R.party = !!(S.people.rider0 && S.people.rider1 && rs.length > 1);
+                regulars(R);
                 ctx.foot.pose(11, { prop: 4000 + k * 8 + i });
-                K.busy("coaster");
+                K.busy("boarding");
                 break;
             }
         }
         if (R.phase === "wait" && R.t > 1.2 && !R.said.wait) { R.said.wait = true; K.say(S.people.izzy && S.people.izzy.obj, pick(L.izzyWait)); }
         if (R.phase === "wait" && R.t > 1 && !R.hurried) {                          // (alone, the next train isn't kept from her)
             let w = 99; for (let k = 0; k < RIDE.trains; k++) { trainAt(k, now, _t); if (!_t.in) w = Math.min(w, T.time - _t.t); else if (_t.in <= RIDE.bars + 2.2) w = Math.min(w, 99); }
-            if (w < 99 && w > T.time - T.tBrake + 1 && w < 30) { R.hurried = K.hurry(w - (T.time - T.tBrake + 1)); } else R.hurried = w < 99;
+            if (w < 99 && w > T.time - T.tBrake + 1 && w < 30) { R.hurried = K.hurry("coaster", w - (T.time - T.tBrake + 1)); } else R.hurried = w < 99;
         }
     } else {
         trainAt(R.train, now, _t);
         const riding = _t.in <= 0 && _t.trip === R.trip, rt = _t.t;
         R.rt = riding ? rt : 0;
+        if (P.back && !riding && _t.in > RIDE.bars && !R.out) { finish(R, me, F); return false; }          // (till the bar comes down she can still get up)
+        if (_t.in <= RIDE.bars && K.HER.at === "boarding") K.busy("coaster");
         if (riding) R.out = true;
         if ((R.out && !riding) || Math.abs(_t.trip - R.trip) > 3) { R.phase = "off"; finish(R, me, F); return false; }
         const s = sAt(_t.t); R.s = s; seatWorld(s, R.seat, _sp, _sq);
         // she steps across and down into her seat, then she and the train are one
         const k = K.ease(R.t / 0.9);
         if (k < 1) { me.obj.position.lerpVectors(R.from, _sp, k); me.obj.position.y += Math.sin(k * Math.PI) * 0.35; me.obj.quaternion.slerpQuaternions(R.fq, _sq, k); }
-        else { me.obj.position.copy(_sp); me.obj.quaternion.copy(_sq); if (R.phase === "sit") { R.phase = "ride"; me.obj.rotation.order = "XYZ"; } }
-        if (!riding && !R.hurried2 && k >= 1 && _t.in > RIDE.bars + 0.8) { R.hurried2 = true; K.hurry(_t.in - RIDE.bars - 0.8); }
+        else { me.obj.position.copy(_sp); me.obj.quaternion.copy(_sq); if (riding) sway(s, R.seat, me.obj.position, me.obj.quaternion); if (R.phase === "sit") { R.phase = "ride"; me.obj.rotation.order = "XYZ"; } }
+        if (!riding && !R.hurried2 && k >= 1 && _t.in > RIDE.bars + 2.5) { R.hurried2 = true; K.hurry("coaster", _t.in - RIDE.bars - 2.5); }
         if (_t.in > 0 && _t.in < RIDE.bars && !R.said.bar) { R.said.bar = true; K.tone(300, 0.08, "square", 0.08); K.noise(0.12, 0.14, 1600); rumble(0.4, 0.3, 90); K.say(S.people.izzy && S.people.izzy.obj, pick(L.izzyBar)); }
         const hold = riding && (input.interactHeld || input.handbrake || input.jumpHeld);
         R.hands += ((hold ? 1 : 0) - R.hands) * Math.min(1, dt * 9); if (hold) { R.handsT += dt; if (rt > T.tDrop && rt < T.tLow + 1) R.brave = true; }
-        K.headUp(me); me.update(dt, { sit: k > 0.5, cheer: R.hands > 0.4 });
+        const up = R.hands > 0.4; if (up !== R.up || R.moved) { R.up = up; R.moved = false; ctx.foot.pose(11, { prop: (up ? 4068 : 4000) + R.train * 8 + R.seat }); }
+        // two people in one seat (they sat down in the same second): one of them moves over
+        if (!riding && k >= 1 && K.taken(4000 + R.train * 8 + R.seat)) { if (K.yields(K.sitter(4000 + R.train * 8 + R.seat))) { const i = seatOrder(R.want).find(q => seatFree(R.train, q)); if (i != null) { R.seat = i; R.phase = "sit"; R.t = 0; R.moved = true; R.from.copy(me.obj.position); R.fq = me.obj.quaternion.clone(); regulars(R); } } }
+        K.headUp(me); me.update(dt, { sit: k > 0.5, cheer: up }); if (riding && me.bones && me.bones.Head) { R.head = (R.head || 0) + (S.turn * 0.55 - (R.head || 0)) * Math.min(1, dt * 5); me.bones.Head.rotateY(R.head); }          // (she looks where it goes)
         if (R.screamT > 0) R.screamT -= dt;
         if (P.honk && riding && !(R.screamT > 0.3)) scream(R, me, pick(L.scream));
         // the two regulars, a row away
-        for (const i of [0, 1]) { const p = S.people["rider" + i], q = i ? R.r1 : R.r0; if (!p || !R.party) continue; carMatrix(s, q >> 1, _m2); _m2.multiply(_m.makeTranslation(seatX(q), SEAT_Y, -0.42)); _m2.decompose(p.obj.position, p.obj.quaternion, _p); if (i) p.obj.scale.setScalar(0.78); p.update(dt, { sit: true, cheer: i === 1 && rt > T.tTop - 1 && rt < T.tBrake }); }
+        for (const i of [0, 1]) { const p = S.people["rider" + i], q = i ? R.r1 : R.r0; if (!p || !R.party) continue; if (K.taken(4000 + R.train * 8 + q)) { const f = [2, 3, 4, 5].find(j => j !== R.seat && j !== R.r0 && j !== R.r1 && seatFree(R.train, j)); if (f != null) { if (i) R.r1 = f; else R.r0 = f; } p.obj.visible = false; continue; } p.obj.visible = true; carMatrix(s, q >> 1, _m2); _m2.multiply(_m.makeTranslation(seatX(q), SEAT_Y + (i ? 0.26 : 0), -0.42)); _m2.decompose(p.obj.position, p.obj.quaternion, _p); if (riding) sway(s, q, p.obj.position, p.obj.quaternion); if (i) p.obj.scale.setScalar(0.78); p.update(dt, { sit: true, cheer: i === 1 && rt > T.tTop - 1 && rt < T.tBrake }); }
         if (riding) moments(R, rt, dt, me, say, T);
-        if (R.t > 0.8) K.how(!riding ? { touch: "Drag to look around", pad: "Right stick: look around", keys: "Mouse: look around · C: another view" } : rt < T.tTop - 8 ? { touch: "Hold HANDS UP · tap SCREAM · tap VIEW", pad: "Hold ✕ hands up · L3 scream · △ view", keys: "Hold Space: hands up · H: scream · C: view" } : R.howOff || "");
+        if (R.t > 0.8) K.how(!riding && _t.in > RIDE.bars ? { touch: "Tap ✕ to change your mind", pad: "{back}: change your mind", keys: "Backspace: change your mind" } : !riding ? { touch: "Drag to look around", pad: "Right stick: look around", keys: "Mouse: look around · C: another view" } : rt < T.tTop - 8 ? { touch: "Hold HANDS UP · tap SCREAM · tap VIEW", pad: "Hold {interact}: hands up · {honk}: scream · {camera}: view", keys: "Hold Space: hands up · H: scream · C: view" } : R.howOff || "");
     }
     F.pos.set(R.home.x, 0, R.home.z);
     return true;
@@ -298,7 +325,7 @@ function moments(R, rt, dt, me, say, T) {
     once(R, "l1", rt > T.tLift + 3, () => say(...pickFrom(R, L.lift))); once(R, "l2", rt > T.tLift + 9.5, () => say(...pickFrom(R, L.lift))); once(R, "l3", rt > T.tLift + 16, () => say(...pickFrom(R, L.lift)));
     once(R, "top", rt > T.tTop - 1, () => say(...pickFrom(R, L.top)));
     once(R, "drop", rt > T.tDrop - 0.1, () => scream(R, me, pick(L.drop)));
-    once(R, "photo", rt > T.tDrop + 0.55, () => photo(R));
+    once(R, "photo", rt > T.tDrop + 0.55, () => { S.snap = R; });
     once(R, "hops", rt > T.tLow + 5.5, () => say(...pickFrom(R, L.hops)));
     once(R, "brk", rt > T.tBrake + 0.3, () => { K.noise(0.7, 0.16, 2600); rumble(0.7, 0.4, 350); say(...pickFrom(R, L.brakes)); });
 }
@@ -307,17 +334,21 @@ function pickFrom(R, list) { const l = list.filter(x => x !== S.lastLine && (x[0
 
 // ── the picture at the drop: one extra render, straight into the board's own texture (nothing read back) ──
 const _cc = new THREE.Color();
-const CAM = new THREE.PerspectiveCamera(46, 2.2 / 1.4, 0.1, 3000);
+const CAM = new THREE.PerspectiveCamera(36, 2.2 / 1.4, 0.1, 3000);
 function photo(R) {
     K.tone(2400, 0.05, "square", 0.05); K.noise(0.05, 0.12, 5000);
     if (!S.shot) { S.shot = new THREE.WebGLRenderTarget(440, 280, { samples: 0 }); S.shot.texture.colorSpace = THREE.LinearSRGBColorSpace; }
     seatWorld(R.s, R.seat, _sp, _sq); const f = _p.set(0, 0, 1).applyQuaternion(_sq); const x = _x.set(1, 0, 0).applyQuaternion(_sq), u = _y.set(0, 1, 0).applyQuaternion(_sq);
-    CAM.position.copy(_sp).addScaledVector(f, 3.1).addScaledVector(u, 1.75).addScaledVector(x, 0.9); CAM.up.copy(u); CAM.lookAt(_look.copy(_sp).addScaledVector(u, 1.0)); CAM.updateMatrixWorld();
+    const front = R.seat < 2; CAM.fov = front ? 36 : 56; CAM.updateProjectionMatrix();          // (a row back, the seat in front is in the way: closer, wider)
+    CAM.position.copy(_sp).addScaledVector(f, front ? 3.1 : 1.75).addScaledVector(u, 1.75).addScaledVector(x, seatX(R.seat) > 0 ? -0.5 : 0.5); CAM.up.copy(u); CAM.lookAt(_look.copy(_sp).addScaledVector(u, 1.0).addScaledVector(x, -seatX(R.seat) * 0.6)); CAM.updateMatrixWorld();
+    // the flash: the sky's own light turned up (and white) for this one picture — no lamp added, nothing recompiled
+    const lamps = [], fl = K.isNight() ? 3.1 : 2.6; ctx.scene.traverse(o => { if (o.isHemisphereLight || o.isAmbientLight) lamps.push([o, o.intensity, o.color.getHex(), o.groundColor ? o.groundColor.getHex() : 0]); });
+    for (const [o] of lamps) { o.intensity = fl / lamps.length; o.color.set("#FFFFFF"); if (o.groundColor) o.groundColor.set("#C9C2D8"); }
     const r = ctx.renderer, old = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, a0 = r.getClearAlpha(); r.getClearColor(_cc);
-    try { r.setClearColor(K.isNight() ? "#1B2250" : "#8CC4F0", 1); r.shadowMap.autoUpdate = false; r.setRenderTarget(S.shot); (ctx.rawRender || r.render.bind(r))(ctx.scene, CAM); } catch (e) { console.error("[coneypark] photo", e); } finally { r.setRenderTarget(old); r.setClearColor(_cc, a0); r.shadowMap.autoUpdate = auto; }
-    if (S.print) S.print.material.color.setScalar(K.isNight() ? 3.4 : 1.5);          // (the flash)
+    r.info.render.frame++;          // (three uploads instances once a "frame": this picture is one of its own)
+    try { r.setClearColor(K.isNight() ? "#1B2250" : "#8CC4F0", 1); r.shadowMap.autoUpdate = false; r.setRenderTarget(S.shot); (ctx.rawRender || r.render.bind(r))(ctx.scene, CAM); } catch (e) { console.error("[coneypark] photo", e); } finally { r.setRenderTarget(old); r.setClearColor(_cc, a0); r.shadowMap.autoUpdate = auto; for (const [o, i, c, gr] of lamps) { o.intensity = i; o.color.setHex(c); if (o.groundColor) o.groundColor.setHex(gr); } }
     S.photo = { hands: R.hands > 0.4, at: ctx.time };
-    if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(K.isNight() ? 3.4 : 1.5); S.group.add(S.print); }
+    if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(1.3); S.group.add(S.print); }
 }
 function finish(R, me, F, cut = false) {
     if (R.done) return; R.done = true; me.idleOn = true;
@@ -325,7 +356,7 @@ function finish(R, me, F, cut = false) {
     local(R.out ? OUTG.x : GATE.x, 0, OUTG.z + 1.2, _p); const y = yawOf();
     me.obj.quaternion.identity(); me.obj.rotation.set(0, y, 0);
     if (!cut) { me.obj.position.set(_p.x, 0, _p.z); F.pos.set(_p.x, 0, _p.z); if (F.h != null) F.h = y; if (ctx.cam.free) ctx.cam.free.reset(R.out ? y - 2.5 : y + Math.PI); ctx.cam.snap(); } else me.obj.position.y = 0;
-    for (const i of [0, 1]) { const p = S.people["rider" + i]; if (p) { p.obj.quaternion.identity(); p.obj.position.set(p.home.x, p.home.y, p.home.z); p.obj.rotation.set(0, p.home.ry, 0); p.obj.scale.setScalar(i ? 0.78 : 1); } }
+    for (const i of [0, 1]) { const p = S.people["rider" + i]; if (p) { p.obj.visible = true; p.obj.quaternion.identity(); p.obj.position.set(p.home.x, p.home.y, p.home.z); p.obj.rotation.set(0, p.home.ry, 0); p.obj.scale.setScalar(i ? 0.78 : 1); } }
     if (R.out) { S.rides = (S.rides || 0) + 1; K.say(S.people.izzy && S.people.izzy.obj, pick(L.izzyBack), 3); if (S.onRide) S.onRide(R); }
 }
 export const onRide = fn => { S.onRide = fn; };
@@ -376,13 +407,18 @@ function camera(R, dt, me) {
 /** Her picture on the board, up close. */
 export function lookPhoto() {
     const me = ctx.foot.person, F = ctx.foot.debug.F; if (!me) return;
-    let t = 0;
+    let t = 0, got = false; const buy = !!S.photo && canPrint();
     const ok = ctx.foot.script({
-        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (t > 0.5 && (P.back || P.interact || P.confirm || Math.hypot(input.moveX, input.moveY) > 0.5)) { K.busy(""); K.say(me.obj, S.photo ? S.photo.hands ? pick(["Look at my hands! So brave!", "That's going on the fridge."]) : pick(["Is that my face? That's my FACE?", "I look like I saw the bill."]) : "Somebody has to be first."); return false; } return true; },
+        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && !got && t > 0.8 && (P.interact || P.confirm)) {
+            if (K.coins() < C.photo) { K.say(me.obj, pick(L.printBroke)); return true; }
+            got = makePrint(S.shot) && K.pay(C.photo); if (got) { K.noise(0.18, 0.1, 3200); K.sfxWin(false); K.say(me.obj, pick(L.printGot), 3); K.busy("photo2"); K.how({ touch: "Tap ✕ to step away", pad: "{back}: step away", keys: "Backspace: step away" }); }
+            return true;
+        }
+        if (t > 0.5 && (P.back || ((!buy || got) && (P.interact || P.confirm)) || Math.hypot(input.moveX, input.moveY) > 0.5)) { K.busy(""); K.say(me.obj, S.photo ? S.photo.hands ? pick(["Look at my hands! So brave!", "That's going on the fridge."]) : pick(["Is that my face? That's my FACE?", "I look like I saw the bill."]) : "Somebody has to be first."); return false; } return true; },
         camera(dt) { const tall = ctx.camera.aspect < 1; local(BOARD.x - (tall ? 0 : 0.35), 2.2, BOARD.z + (tall ? 7.6 : 4.0), _pos); local(BOARD.x - (tall ? 0 : 0.35), 2.12 + (tall ? 0 : 0.12), BOARD.z + 0.9, _look); ctx.cam.cinematic(_pos, _look, dt, 4, 50); return true; },
         abort() { K.busy(""); },
     });
-    if (ok) { K.busy("photo"); K.how({ touch: "Tap ✋ to step away", pad: "○ step away", keys: "Backspace: step away" }); }
+    if (ok) { K.busy(buy ? "photo" : "photo2"); K.how(buy ? { touch: `PRINT IT · ${C.photo} coins, for your wall`, pad: `{interact}: a print for your wall · ${C.photo} coins · {back}: step away`, keys: `E: a print for your wall · ${C.photo} coins · Backspace: step away` } : { touch: "Tap ✕ to step away", pad: "{back}: step away", keys: "Backspace: step away" }); }
 }
 /** Colliders (the deck's front, the booth, the board): [x, z, r]. */
 export const solids = [...Array(14)].map((_, i) => [-13 + i * 2, 13.6, 1.5]);
@@ -394,6 +430,6 @@ export function dispose() {
     if (S.ride && ctx.foot && ctx.foot.person) finish(S.ride, ctx.foot.person, ctx.foot.debug.F, true);
     if (S.unseat) S.unseat();
     if (S.shot) S.shot.dispose();
-    Object.assign(S, { group: null, trains: null, bars: null, extras: null, people: {}, photo: null, print: null, shot: null, board: null, bulbs: null, unseat: null });
+    Object.assign(S, { group: null, planks: null, far: null, trains: null, bars: null, extras: null, people: {}, photo: null, print: null, shot: null, board: null, bulbs: null, unseat: null });
 }
 export const debug = { S, track, GATE };
