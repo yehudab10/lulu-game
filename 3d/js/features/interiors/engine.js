@@ -1095,6 +1095,7 @@ export class Room {
             else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 11) { q.p.lookAt(L.x, L.z, 2.4 + Math.random()); q.noticeT = 4 + Math.random() * 3.5; }
         }
         for (const q of this.people) {
+            if (q.stunt) continue;          // (💥 features/ruckus moves them: in a brawl)
             const talking = this.talker === q && ctx.dialogOpen;
             // 🌍 another player in this room is talking to / being served by this person (together/rooms.js › rx): turned to
             //    her and talking for a few seconds, on this screen too
@@ -1866,6 +1867,8 @@ export class Room {
         return S.off;
     }
     updateCamera(dt, snap) {
+        // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
+        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }
         if (this.orbitOn()) return this.orbitCamera(dt, snap);
         if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); }      // (a mini-game's / a fixed camera's shot: she's solid)
         if (this.orbiting) { this.orbiting = false; if (ctx.cam && ctx.cam.free) ctx.cam.free.release(); }

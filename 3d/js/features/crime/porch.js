@@ -135,6 +135,7 @@ function tick(dt, E) {
     // 🌍 shared: his clock is the world's — a screen that arrived a little late catches up (a few frames), never runs ahead
     if (E.sh && E.phase !== "tackled" && E.phase !== "held") { const t = syncNow(); if (t != null) dt = Math.max(0, Math.min(0.25, t - E.sh.start - E.t)); }
     E.t += dt; E.pt += dt;
+    if (E.ruckus) { E.pt -= dt; return; }          // (💥 features/ruckus has him in the air)
     const p = E.p, road = ctx.world.road, lp = luluPos();
     switch (E.phase) {
         case "approach": {

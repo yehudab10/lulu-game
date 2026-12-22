@@ -40,7 +40,7 @@ module.exports = {
     if (await g(`!!ctx.react.waiting`)) {
       await t.frames(80); if (shots) await t.shot("asks"); const q = g(`(ctx.react.debug.run("big_bench"), true)`); await q; await t.until(`__lulu3d.ctx.dialogOpen`, "he asks", 6000); await t.frames(10); await pics("asks-talk");
       t.check("Mr. Pincus asks for a guard for his bench", await pickOpt("/do something/")); await t.frames(6); await drain();
-      t.check("…and the sentence opens with his wish in it", await t.until(`/guard the bench everybody argues about on Avenue J/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000), await say()); await tap("#biClose"); await t.frames(4);
+      t.check("…and the sentence opens with his wish in it", await t.until(`__lulu3d.ctx.bigidea.debug.SC.V.open && /guard the bench everybody argues about on Avenue J/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000), await say()); await tap("#biClose"); await t.frames(4);
     } else t.check("somebody could walk up to her", false, "no clear spot");
 
     // ── an empty store ──
@@ -54,7 +54,7 @@ module.exports = {
     await g(`(ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = 9, true)`); await g(`ctx.cityhall.enter()`);
     if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready`, "inside Borough Hall", 60000)) {
       await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "bigidea"); if (!h) return false; r.lulu.obj.position.set(h.x, 0, h.z); r.lulu.obj.rotation.y = Math.PI; r.use(h); return true; })()`); await t.until(`__lulu3d.ctx.dialogOpen`, "the pad", 6000); await t.frames(20); await pics("pad");
-      t.check("the pad on his desk", await pickOpt("/Fill it in/")); await t.until(`/by order of the mayor/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000);
+      t.check("the pad on his desk", await pickOpt("/Fill it in/")); await t.until(`__lulu3d.ctx.bigidea.debug.SC.V.open && /by order of the mayor/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000);
       t.check("…by order of the mayor, who hasn't heard about it yet", /by order of the mayor, who hasn't heard about it yet/.test(await say()), await say());
       await tap("#biClose"); await t.frames(6); t.check("back in the room, not paused", await g(`!ctx.paused && L3.state === "interior"`));
       await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "back outside", 30000);

@@ -7,7 +7,7 @@ from kit import Mesh, SIZE
 from moves import BONES
 from paint_people import CELL
 B = {n: i for i, n in enumerate(BONES)}
-PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet"]
+PARTS = ["body", "trousers", "skirt", "torsoM", "torsoW", "tails", "hairShort", "hairBob", "hairLong", "snood", "bun", "kippah", "blackHat", "cap", "ladyHat", "beard", "peyos", "glasses", "handbag", "phone", "book", "bag", "apron", "helmet", "shades", "hairLulu", "puffs"]
 PT = {n: i for i, n in enumerate(PARTS)}
 SKIN, HAIR, TOP, BOT, ACC, NONE = 1, 2, 3, 4, 5, 0
 SHIFT = {"torso": 1, "skirt": 2, "eyes": 3, "mouth": 4, "shoe": 5, "hat": 6}
@@ -158,6 +158,15 @@ def hair(m):
     drop = lambda y: (lambda k: {"head": 1 - k, "chest": k})(S(-.17, -.34, y) * .75)
     m.part = PT["hairBob"]; shell(m, 1.10, lambda t: .078 + .03 * (t - .5) * 4 * (1 - S(.1, .3, face(t))) - .275 * S(.28, .42, face(t)) + .01 * math.sin(t * 50), 20, "hair", HAIR, rows=8, grow=lambda t, y: .030 * S(-.02, -.12, y) - .030 * S(-.13, -.20, y))
     m.part = PT["hairLong"]; shell(m, 1.09, lambda t: .080 - .03 * (t - .5) * 4 * (1 - S(.1, .3, face(t))) - .43 * S(.30, .46, face(t)) + .012 * math.sin(t * 55), 20, "hair", HAIR, rows=9, grow=lambda t, y: .022 * S(0, -.12, y) + .016 * math.sin(y * 42) * S(-.1, -.2, y) - .01 * S(-.25, -.36, y), w=drop)
+    m.part = PT["hairLulu"]          # her own: fuller, longer, a soft roll of fringe low on the forehead
+    shell(m, 1.12, lambda t: .062 - .47 * S(.27, .43, face(t)) + .010 * math.sin(t * 50), 20, "hair", HAIR, rows=9, grow=lambda t, y: .034 * S(.02, -.14, y) + .012 * math.sin(y * 36) * S(-.1, -.2, y) - .014 * S(-.30, -.42, y), w=drop)
+    fr = []
+    for i in range(11):
+        a = (i / 10 - .5) * 2; th = a * 1.16; g = max(.06, (1 - abs(a) ** 2.6) ** .6); fr.append((HC + [math.sin(th) * .190, .108 - .030 * a * a + .010 * a, math.cos(th) * .184], np.array([math.sin(th) * .050 * g, 0, math.cos(th) * .050 * g]), (0, .052 * g, 0)))
+    m.loft(fr, 10, "hair", HAIR, lambda p, i, j: {"head": 1}, caps="both")
+    for sg in (-1, 1):               # the two front locks: round and full, from the temple to the shoulder
+        lk = [(.168, .085, .092, .022), (.186, .020, .096, .036), (.196, -.060, .090, .043), (.192, -.140, .086, .046), (.180, -.215, .094, .044), (.170, -.285, .106, .034), (.166, -.335, .112, .012)]
+        m.loft([(HC + [sg * x, y, z], np.array([r * .92, 0, 0]), np.array([0, 0, r * 1.12])) for x, y, z, r in lk], 8, "hair", HAIR, lambda p, i, j: drop(p[1] - HC[1]), caps="both")
     m.part = PT["snood"]; shell(m, 1.075, lambda t: .098 - .15 * S(.30, .5, face(t)) - .06 * S(.6, .8, face(t)), 18, "plain", ACC, rows=5); m.ball(HC + [0, -.035, -.215], (.088, .082, .060), 9, 6, "plain", ACC, "head")
     m.part = PT["bun"]; m.ball(HC + [0, .075, -.200], (.072, .068, .060), 9, 5, "hair", HAIR, "head")
 def lathe(m, prof, n, cell, slot, bone="head", c=(0, 0, 0), tilt=0.0, **k):
@@ -201,6 +210,18 @@ def things(m):
         for j in range(k): a, b = j * 2, ((j + 1) % k) * 2; tr += [(a, a + 1, b + 1), (a, b + 1, b)]
         m.put(pts, uv, nn, [{"head": 1}] * len(pts), tr, "plain", NONE, tint="#3a2d2b")
         m.loft([(HC + [sg * .118, .020, .160], (.004, 0, 0), (0, .005, 0)), (HC + [sg * .188, .018, .02], (.004, 0, 0), (0, .005, 0))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#3a2d2b")
+    was = m.part; m.part = PT["shades"]          # (Lulu's: pushed up on her hair, and her two pink cheeks)
+    for sg in (-1, 1):
+        c = HC + [sg * .066, .196, .118]; k = 12; up = np.array([0, .55, -.835]); side = np.array([1, 0, -.16 * sg]); out = np.array([0, .835, .55])
+        rim = [c + side * (math.cos(2 * math.pi * j / k) * .056) + up * (math.sin(2 * math.pi * j / k) * .040) for j in range(k)]
+        m.put([c + out * .012] + rim + [q - out * .020 for q in rim], [(.5, .4)] * (2 * k + 1), [tuple(out)] * (k + 1) + [tuple(-out * .3 + (q - c) / np.linalg.norm(q - c)) for q in rim], [{"head": 1}] * (2 * k + 1), [t for j in range(k) for t in ((0, j + 1, (j + 1) % k + 1), (j + 1, j + 1 + k, (j + 1) % k + 1), ((j + 1) % k + 1, j + 1 + k, (j + 1) % k + 1 + k))], "plain", NONE, tint="#2a2230")
+        def on(th, y, off): rx, rz = hr(y / 1.12); return HC + [sg * math.sin(th) * (rx * 1.12 + off), y, math.cos(th) * (rz * 1.12 + off)]          # (the arms lie ON the hair, back over the ear)
+        m.loft([(q, (.006, 0, 0), (0, .007, 0)) for q in [HC + [sg * .112, .190, .110]] + [on(*q) for q in ((1.00, .176, .005), (1.22, .156, .003), (1.42, .134, .001), (1.62, .108, -.014))]], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
+        rx, rz = hr(-.052); th = .60 * sg; m.ball(HC + [math.sin(th) * rx * .985, -.052, math.cos(th) * rz * .985], (.030, .022, .014), 8, 5, "plain", NONE, "head", tint="#f08aa6")
+    m.loft([(HC + [-.018, .200, .122], (0, .007, 0), (0, 0, .007)), (HC + [.018, .200, .122], (0, .007, 0), (0, 0, .007))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#2a2230")
+    m.part = PT["puffs"]
+    for sd in ("L", "R"): m.ball(np.array(J["arm" + sd], float) + [.022 if sd == "L" else -.022, -.012, 0], (.074, .070, .070), 10, 6, "plain", TOP, "arm" + sd)
+    m.part = was
     m.loft([(HC + [-.018, .016, .188], (0, .004, 0), (0, 0, .004)), (HC + [.018, .016, .188], (0, .004, 0), (0, 0, .004))], 4, "plain", NONE, lambda p, i, j: {"head": 1}, tint="#3a2d2b")
     def box(part, c, sx, sy, sz, cell, slot, bone, tint="#ffffff"):
         m.part = PT[part]; c = np.asarray(c, float)

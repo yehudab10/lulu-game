@@ -207,6 +207,8 @@ export function buildPlace({ cheap = false } = {}) {
             const k = quiet ? 0.5 : 1, l = (0.72 + 0.5 * night) * (quiet ? 0.6 : 1); M.lit.color.setRGB(l, l, l); nw.visible = night > 0.12; const n = Math.min(1, night * 1.2) * k; M.night.color.setRGB(n, n, n * 0.95); M.painted.emissiveIntensity = (0.28 + 0.62 * night) * k;
             const r = 0.8 - 0.55 * (wet || 0); if (!cheap && Math.abs(M.pave.roughness - r) > 0.02) M.pave.roughness = r; const d = 1 - 0.3 * (wet || 0); M.pave.color.setRGB(d, d, d);
         },
+        /** Paint a region of the atlas again (features/broadway: tonight's title on the marquee): fn(g, w, h, words). */
+        repaint(id, fn) { const R = REG[id], c = tex.image; if (!R || !c || !c.getContext) return false; const g = c.getContext("2d"); g.save(); g.beginPath(); g.rect(...R); g.clip(); g.translate(R[0], R[1]); fn(g, R[2], R[3], words); g.restore(); tex.needsUpdate = true; return true; },
         dispose() { for (const m of own) { m.geometry.dispose(); if (m.parent) m.parent.remove(m); } for (const m of Object.values(M)) m.dispose(); tex.dispose(); pave.dispose(); },
     };
 }

@@ -1,5 +1,5 @@
 {
   "off": false,
-  "assets": "63d03fe05a1c",
+  "assets": "4bef7ca98d0e",
   "note": "off: true removes the service worker (sw.js) from every player at their next start (no app release needed). assets: the version key of every cache-first file (models, vendor/, audio, images) - run node scripts/sw-version.js before every push to main."
 }

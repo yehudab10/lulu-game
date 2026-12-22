@@ -8,7 +8,7 @@ import { buyExtra, canPay } from "../garage/buy.js";
 import { policyOf } from "../careers/govern.js";
 import * as I from "./ideas.js";
 import { REPLIES } from "./people.js";
-import { CLOCK, PURSE, KEEP, UI, SWITCH, OTHERS } from "./data.js";
+import { CLOCK, PURSE, KEEP, UI, SWITCH, OTHERS, MATES } from "./data.js";
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("bigidea") : null;
 export const S = store("bigidea", { runs: [], nums: {}, purse: {}, said: {}, news: [], next: 1, calm: 0 });
@@ -30,13 +30,14 @@ export const nums = town => S.nums[town] || {};
 export function world(town) {
     if (FORCE.world) return Object.assign({ nums: nums(town), chest: purse(town), town }, FORCE.world);
     let rung = 0; try { rung = (ctx.power && ctx.power.on && ctx.power.rung) || 0; } catch (e) { /* */ }
-    return { town, mayor: isMayor(town) ? town : "", rung: typeof rung === "number" ? rung : 0, fame: Math.max(lvl("generous"), lvl("trusted")), fear: lvl("feared"), chest: purse(town), nums: nums(town) };
+    const L = (ctx.works && ctx.works.lift && ctx.works.lift(town)) || {};          // (Coney Island: who's behind her there — the old-timers, Mr. Fink, the cousins: works/power.js)
+    return { town, mayor: isMayor(town) ? town : "", rung: Math.min(5, (typeof rung === "number" ? rung : 0) + (L.rung || 0)), fame: Math.min(3, Math.max(lvl("generous"), lvl("trusted")) + (L.fame || 0)), fear: Math.min(3, lvl("feared") + (L.fear || 0)), chest: purse(town), nums: nums(town) };
 }
 const townOf = i => I.WHERE[i.where].town;
 /** The world an idea is judged in: a new one by who she is now; a started one by who she was that day (the row every machine agrees on). */
 export const worldOf = x => (x && x.idea ? (x.w ? Object.assign(I.worldFor({ i: ["", "", x.idea.where], w: x.w }), { chest: purse(townOf(x.idea)) }) : world(townOf(x.idea))) : world(townOf(x)));
 /** The row everybody shares (ideas.js › Row): friends, features/works, the relay. */
-export const rowOf = run => { const i = run.i0 || run.idea; return I.cleanRow({ id: run.id, by: "", n: "", i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: run.w || [], t: run.at, b: run.b, a: run.a, c: run.c }); };
+export const rowOf = run => { const i = run.i0 || run.idea; return I.cleanRow({ id: run.id, by: "", n: "", i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: run.w || [], t: run.at, b: run.b, a: run.a, c: run.c, p: run.p, j: run.j, m: run.m }); };
 export const works = () => !!(ctx.works && ctx.works.on !== false && ctx.works.raise);
 /** Can this one happen? What needs building needs a lot features/works has, for that kind of thing. (tests: FORCE.lots) */
 const lotOf = i => { try { return ctx.works.lots(townOf(i)).find(l => l.id === i.where) || null; } catch (e) { return null; } };
@@ -88,8 +89,8 @@ function trim() { let over = 0; S.runs = S.runs.filter(r => ON(r) || ++over <= K
 export const LAW = { beat: null };
 export { news as tellNews, trim as trimRuns };
 /** Other players' laws and prices in the town she's in (relay.js: read from the relay, never saved). */
-export const GUESTS = { list: [] };
-export const all = () => (GUESTS.list.length ? S.runs.concat(GUESTS.list) : S.runs);
+export const GUESTS = { list: [], part: [] };                                      // (part: the ones she's a partner in: mates.js)
+export const all = () => (GUESTS.list.length || GUESTS.part.length ? S.runs.concat(GUESTS.part, GUESTS.list) : S.runs);
 export const runOf = id => all().find(r => r.id === id) || null;
 /** The fights waiting for an answer in a run. */
 export const fightsOf = run => (run.st === "on" ? run.fights.filter(f => f.on && f.left) : []);
@@ -99,6 +100,19 @@ export const going = () => S.runs.filter(r => ON(r) && !r.by);
 export const theirs = town => all().filter(r => ON(r) && r.by && (!town || townOf(r.idea) === town));
 
 // ── somebody else has a big idea (roadmap 88 › other people's ideas): the same sentence, the same fights, nobody's asked her ──
+/** How much is going on in a town already: a fight counts one, what stands a half, anybody's (hers, theirs, what's on the lots). */
+export function busy(town) {
+    let n = 0; for (const r of all()) if (ON(r) && townOf(r.idea) === town) n += r.st === "on" ? 1 : 0.5;
+    try { if (works()) for (const p in I.WHERE) if (I.WHERE[p].kind === "lot" && I.WHERE[p].town === town) { const o = ctx.works.at && ctx.works.at(p); if (o && !o.mine) n += 0.5; } } catch (e) { /* no lots */ }
+    return n;
+}
+/** Seconds of play till somebody else has an idea here: a quiet town sooner, a busy one later, a full one never. */
+export const othersIn = town => { const k = OTHERS.slower[Math.floor(busy(town))]; return k ? OTHERS.every * k : Infinity; };
+/** Hers that went up against this run. */
+export const against = id => S.runs.filter(r => ON(r) && !r.by && (r.idea.opts || {}).vs === id);
+/** What she was against is gone: a stand or a garden has done its job; a shop or a ride goes on by itself. */
+export function alone(id) { for (const r of against(id)) if (I.WHAT[r.idea.what].kind === "camp") { r.st = "over"; r.fights.forEach(f => { f.left = 0; }); news(r, OTHERS.alone); emit("bigidea:end", { id: r.id, st: "over", idea: r.idea, town: r.town }); saveSoon(); } }
+on("bigidea:end", e => { if (e && e.st !== "stands") alone(e.id); });
 /** `who` (an interest) starts one in `town`. → the run | null */
 export function othersBegin(town, who = null, idea = null) {
     if (!live() || holy() || S.runs.some(r => ON(r) && r.by && r.town === town)) return null;
@@ -124,6 +138,8 @@ export function answerTheirs(run, id) {
     return { ok: r.ok, say, cost: A.cost, over: run.st === "fell" };
 }
 
+/** The red paper on the fence (ideas.js › paperOf): features/works shows it, when it can. */
+const paper = run => { if (run.site != null && works() && ctx.works.paper) try { ctx.works.paper(run.site, I.paperOf(run)); } catch (e) { /* no fence */ } };
 /** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
 export function answerFight(run, who, act, pick = 0) {
     const W = worldOf(run), A = I.acts(run, who, W).find(a => a.id === act);
@@ -134,9 +150,9 @@ export function answerFight(run, who, act, pick = 0) {
     const r = I.act(run, who, act, W, FORCE.roll == null ? undefined : FORCE.roll, pick), L = REPLIES[act][r.ok ? 0 : 1];
     const say = L[Math.floor(I.roll(run.id, who, act, tried, "say") * L.length)] || "";
     if (run.a) run.a.push([run.b, who, act, pick]);
-    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights });
+    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights, night: r.run.night, caught: r.run.caught });
     news(run, `${f0.name}: “${say}”`, { who });
-    saveSoon();
+    paper(run); saveSoon();
     emit("bigidea:answer", { id: run.id, who, act, ok: r.ok, cost: A.cost });
     return { ok: r.ok, say, cost: A.cost };
 }
@@ -156,6 +172,8 @@ on("works:row", e => {                                                          
     const was = r.id; Object.assign(r, I.start(i, I.worldFor(e.row), 0, e.row.id), { i0: i, w: e.row.w, a: [], c: [], row: 1 }); for (const n of S.news) if (n.id === was) n.id = r.id; saveSoon();
 });
 on("works:gone", e => { const r = siteRun(e.id); if (!r) return; r.st = "over"; r.fights.forEach(f => { f.left = 0; }); saveSoon(); emit("bigidea:end", { id: r.id, st: "over", idea: r.idea }); });
+/** What the relay's row says about her partner. */
+export function take(run, row) { const was = run.m || ""; run.p = row.p || []; run.j = row.j | 0; run.m = row.m || ""; if (row.asks) run.asks = row.asks; if (was !== run.m) { news(run, (run.m ? MATES.joined : MATES.left).split("{name}").join(run.m || was)); emit("bigidea:mate", { id: run.id, name: run.m }); } }
 const asking = new Set();
 async function sharedBeat(run) {
     if (asking.has(run.id)) return; asking.add(run.id);
@@ -163,7 +181,7 @@ async function sharedBeat(run) {
         const b = run.b + 1, a = await ctx.works.beat(run.site, b, run.a);
         if (run.st !== "on") return; if (!a) { run.t = 60; return; }              // (no line: the world waits)
         if (a.own) { delete run.row; return; }                                    // (the two no longer agree: hers goes on by itself)
-        run.c = a.c; const v = run.c.find(x => x[0] === b); beatRun(run); if (v) news(run, UI.signed(v[1], v[2])); run.last = Date.now(); run.t = I.paceOf(run.idea);
+        run.c = a.c; if (a.row) take(run, a.row); const v = run.c.find(x => x[0] === b); beatRun(run); if (v) news(run, UI.signed(v[1], v[2])); run.last = Date.now(); run.t = I.paceOf(run.idea);
     } finally { asking.delete(run.id); } trim(); saveSoon();
 }
 /** She gives it up / closes it down. */
@@ -187,20 +205,24 @@ function tell(run) {
 }
 /** One beat of one idea. */
 export function beatRun(run) {
-    const W = worldOf(run), town = townOf(run.idea), was = run.st, r = I.rowBeat(run, { a: [], c: run.c || [] }, W, run.b + 1);
-    Object.assign(run, r.run); if (run.by) { run.did = {}; if (was === "stands" && (run.age || 0) >= OTHERS.lasts) { run.st = "over"; run.age = 0; news(run, OTHERS.over.split("{name}").join(run.name)); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea, town, by: run.by }); return r; } }
+    const W = worldOf(run), town = townOf(run.idea), was = run.st, heard = run.caught | 0, r = I.rowBeat(run, { a: [], c: run.c || [], p: run.p || [], j: run.j }, W, run.b + 1);
+    Object.assign(run, r.run); if (run.by) { run.did = {}; if (was === "stands" && (run.age || 0) >= (busy(town) >= OTHERS.slower.length ? OTHERS.crowded : OTHERS.lasts)) { run.st = "over"; run.age = 0; news(run, OTHERS.over.split("{name}").join(run.name)); emit("bigidea:end", { id: run.id, st: "over", idea: run.idea, town, by: run.by }); return r; } }
+    const foe = run.by && !run.foreign && ON(run) ? against(run.id) : [];      // (people cross the street to hers)
+    if (foe.length) { run.up = Math.max(0, Math.round((run.up - I.duel(foe)) * 10) / 10); if (run.up <= 0) { run.st = "fell"; run.fights.forEach(f => { f.left = 0; }); news(run, OTHERS.fell.split("{name}").join(run.name)); } else news(run, OTHERS.sigh[run.b % OTHERS.sigh.length].split("{name}").join(run.name)); }
     if (was !== "on") run.age = (run.age || 0) + 1;
-    for (const e of r.events) { news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
+    if ((run.caught | 0) > heard) emit("bigidea:caught", { id: run.id });
+    for (const e of r.events) { if (e.t === "mate") { const L = REPLIES[e.act][e.ok ? 0 : 1]; news(run, MATES.did.split("{name}").join(run.m || "Your partner").split("{who}").join(e.name).split("{say}").join(L[run.b % L.length] || ""), { t: "mate" }); continue; } news(run, e.text, { who: e.who, t: e.t }); emit("bigidea:event", { id: run.id, idea: run.idea, town, ev: e }); }
     tell(run);
+    if (run.m) r.bill.hers = Math.ceil(r.bill.hers / 2);      // (her partner pays the other half, on her own phone)
     if (was === "stands" && !run.by) {      // (his idea costs him, never her)
         if (r.bill.town) { if (purse(town) >= r.bill.town) S.purse[town] = purse(town) - r.bill.town; else lapse(run); }
         if (r.bill.hers && run.st === "stands") { if (!canPay(r.bill.hers) || !buyExtra("idea", "keep:" + run.id, r.bill.hers).ok) lapse(run); else run.kept = (run.kept || 0) + r.bill.hers; }
         if (r.brings) S.purse[town] = Math.min(PURSE.most, purse(town) + r.brings);
     }
     if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
-    if (run.site != null && works() && ctx.works.paper) { try { ctx.works.paper(run.site, run.st === "on" && run.fights.some(f => f.k === "stopwork" && f.on && f.left)); } catch (e) { /* */ } }
+    paper(run);
     if (run.st !== was) {
-        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, "fell"); } catch (e) { /* */ } }
+        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, run.seized && ctx.works.seizes ? "seized" : "fell"); } catch (e) { /* */ } }
         emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
     }
     return r;
@@ -212,6 +234,7 @@ export function calmBeat() {
     const mine = S.runs.filter(r => r.st === "stands");
     let till = 0, k = 0;
     for (const r of mine) { const paid = r.paid || 0, shop = I.isBusiness(r.idea) && !r.by; beatRun(r); if (shop && r.site == null && r.st === "stands") till += I.tillOf(paid, k++); }
+    for (const r of GUESTS.part) if (r.st === "stands" && I.isBusiness(r.idea)) till += I.tillOf(((S.with || {})[r.id] || {}).paid || 0, k++);      // (what a partner put in earns like her own)
     S.frac = (S.frac || 0) + till; till = Math.floor(S.frac); S.frac = Math.round((S.frac - till) * 100) / 100;      // (small change adds up)
     if (till > 0) { addCoins(till, "bigidea"); S.till = (S.till || 0) + till; }
     const towns = new Set([...S.runs.map(r => townOf(r.idea)), ...Object.keys(S.nums), ...Object.keys(S.purse)]);
@@ -228,7 +251,7 @@ export function calmBeat() {
 }
 /** Every frame of play (index.js hooks it): nothing at all while she has nothing going. */
 export function tick(dt) {
-    if ((S.others = (S.others || 0) + dt) > OTHERS.every && !ctx.paused && !ctx.dialogOpen && live() && (ctx.state === "playing" || ctx.state === "footRun")) { S.others = 0; try { othersBegin(hereTown()); } catch (e) { console.warn("[bigidea] others", e); } }
+    if ((S.others = (S.others || 0) + dt) > OTHERS.every * OTHERS.slower[0] && S.others > othersIn(hereTown()) && !ctx.paused && !ctx.dialogOpen && live() && (ctx.state === "playing" || ctx.state === "footRun")) { S.others = 0; try { othersBegin(hereTown()); } catch (e) { console.warn("[bigidea] others", e); } }
     if (!S.runs.length && !GUESTS.list.length && !Object.keys(S.nums).length) return;
     if (ctx.paused || ctx.dialogOpen || !live() || holy() || !(ctx.state === "playing" || ctx.state === "footRun")) return;
     for (const r of S.runs) if (r.st === "on" && (r.t = (r.t == null ? I.paceOf(r.idea) : r.t) - dt) <= 0) {

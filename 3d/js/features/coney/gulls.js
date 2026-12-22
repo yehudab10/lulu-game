@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
 import * as SFX from "../town/sfx.js";
 import { tone } from "../interiors/fx.js";
-import { WALK, PIER, plotOf } from "./layout.js";
+import { WALK, PIER, plotOf, onSandLot } from "./layout.js";
 import { addPiece, tier, herLocal } from "./index.js";
 import { GULLS } from "./data.js";
 import { FOOD, lose } from "./stand.js";
@@ -35,7 +35,7 @@ function perch(i, k) {
     const u = R(), v = R(), r = R(), rot = R() * 6.28;
     if (r < 0.3) { let x = WALK.x0 + 20 + u * 260; if (WALK.steps.some(([a, b]) => x > a - 1.4 && x < b + 1.4)) x += 14; return { x, y: 1.1, z: WALK.rail, h: v < 0.5 ? 0 : Math.PI }; }
     if (r < 0.42) return { x: v < 0.5 ? PIER.x0 : PIER.x1, y: 1.12, z: 120 + u * 90, h: v < 0.25 ? 1.57 : -1.57 };
-    if (r < 0.8) return { x: -110 + u * 190, y: 0.05, z: 102 + v * 44, h: rot };
+    if (r < 0.8) { const x = -110 + u * 190, z = 102 + v * 44; return { x, y: 0.05, z: onSandLot(x, z) ? 142.5 + v * 5 : z, h: rot }; }
     return { x: -70 + u * 130, y: 0.08, z: 80 + v * 13, h: rot };
 }
 const _o = new THREE.Object3D(), _m = new THREE.Matrix4(), _w = new THREE.Object3D();
