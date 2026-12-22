@@ -22,16 +22,18 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - A lawsuit is won by the defence that answers what they SAID they're afraid of. The odds don't count on it (`acts › place`).
 - What features/works builds has its own fence, crowd and picket line: no boards and no scenes of ours for a run with a `site`.
 - An npc never empties the town's pockets (no free rents or groceries of theirs), never puts anybody's name on anything, and runs out after ten calm beats.
+- Partners (2026-12-22): two people at the most, asked for once; no coins ever go from one player to the other, and none come back: it's the two names and four feet.
+- An idea against another one costs what any idea costs. Against a player it's worth three noes, never more: a lot of coins can't take somebody's idea down.
+- An npc idea every 45 minutes in a quiet town, later the more is going on there (coordinator, 2026-12-22).
 - Another player's law touches prices she pays, inside the bands; never what her own tenants pay, never coins.
 
 ## Unsure of
-- One npc idea every 45 minutes of play in the town she's in: right, or too many boards?
 - `EVERY` = 3 minutes between looks at the shared list: cheap for the relay; a friend's new law takes that long to show unless she walks into town.
 - The crowds stand on the pavement of a real street: a board can be near a door. Nobody is solid, so nothing is blocked.
 
 ## Left
 - An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
-- Building against somebody's idea (a quieter ride, a cheaper grocery), joining in as partners: the plan's last answers.
+- "Go in on it together" from a building's own ✋ (features/works): the relay and the beat are ready, the button isn't.
 - Rows from ci/animals (a petting zoo, goats instead of lawnmowers) and ci/ruckus (the fear way): each needs a line in `scenes.js › FIGHT` / `DAY` too.
 
 ## Tests + tools

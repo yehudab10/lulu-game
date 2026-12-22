@@ -12,7 +12,7 @@
 // What the relay decides, because a row can't: who she is (the account's secret, the username — never the body's word for it) · that a
 // mayor is the mayor (civic's office) · one thing on a lot, one lot a player in a town · beats no faster than time passes, answers only
 // added · one answer a player, never on her own idea · when it's over: fought down (replay), its time up, or its owner not seen.
-//   /ideas/config · /ideas/list?town= (GET) · start · beat · site · answer · keep · end · hello · report (POST { pid, sec, … })
+//   /ideas/config · /ideas/list?town= (GET) · start · beat · site · answer · join · partner · help · keep · end · hello · report (POST { pid, sec, … })
 import * as I from "../3d/js/features/bigidea/ideas.js";
 import { isLot, openLots, buildMins } from "../3d/js/features/works/lots.js";
 
@@ -30,6 +30,7 @@ export const CONFIG = {
   reportsToEnd: 5, downMs: DAY, // different accounts → it's taken down tomorrow, and she waits a while before the next one
   againMs: 3 * DAY, goneMs: 30 * DAY,          // …this long · how long she can still be told why something of hers went
   list: 120, maxRows: 4000,
+  asks: 5,                     // people waiting to hear whether they can go in on one idea
 };
 const PID_RE = /^[A-Z2-7]{16}$/, SEC_RE = /^[A-Za-z0-9_-]{32}$/, ID_RE = /^i[a-z0-9]{6,20}$/;
 const TOWNS = new Set(Object.values(I.WHERE).map((w) => w.town));
@@ -48,6 +49,7 @@ export function createIdeas(q, opts = {}) {
     q("CREATE UNIQUE INDEX IF NOT EXISTS ideas_lot ON ideas (lot) WHERE lot <> ''");          // (two people, one lot, the same second: the table says no)
     q("CREATE TABLE IF NOT EXISTS idea_votes (id TEXT, pid TEXT, yes INTEGER, PRIMARY KEY (id, pid))");
     q("CREATE TABLE IF NOT EXISTS idea_gone (id TEXT PRIMARY KEY, owner TEXT, why TEXT, t INTEGER)"); q("CREATE INDEX IF NOT EXISTS idea_gone_owner ON idea_gone (owner)");      // (so she's told: "fell" · "reports" · "lot" · "idle")
+    q("CREATE TABLE IF NOT EXISTS idea_with (id TEXT, pid TEXT, st INTEGER, t INTEGER, PRIMARY KEY (id, pid))"); q("CREATE INDEX IF NOT EXISTS idea_with_pid ON idea_with (pid)");      // (going in on it together: st 0 asked · 1 partner · -1 no, or gone home: asked once)
     ready = true;
   }
   const rate = (key, gap, now) => { if (now - (hits.get(key) || -1e12) < gap) return false; hits.set(key, now); if (hits.size > 5000) for (const [k, t] of hits) if (now - t > 60000) hits.delete(k); return true; };
@@ -58,16 +60,19 @@ export function createIdeas(q, opts = {}) {
   }
   const ok = (b) => ({ status: 200, body: b }), no = (why, x = {}) => ok(Object.assign({ ok: false, why }, x));
   const get = (id) => (ID_RE.test(String(id)) ? q("SELECT * FROM ideas WHERE id = ?", id)[0] : null) || null;
-  const drop = (r, why) => { q("DELETE FROM ideas WHERE id = ?", r.id); q("DELETE FROM idea_votes WHERE id = ?", r.id); if (why) q("INSERT OR REPLACE INTO idea_gone (id, owner, why, t) VALUES (?, ?, ?, ?)", r.id, r.owner, why, clock()); };
+  const drop = (r, why) => { q("DELETE FROM ideas WHERE id = ?", r.id); q("DELETE FROM idea_votes WHERE id = ?", r.id); q("DELETE FROM idea_with WHERE id = ?", r.id); if (why) q("INSERT OR REPLACE INTO idea_gone (id, owner, why, t) VALUES (?, ?, ?, ?)", r.id, r.owner, why, clock()); };
   const J = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
   /** A table row → the Row everybody gets (null: not one any more, e.g. a word that left the game). */
   function rowOf(r) {
     const o = J(r.row, null); if (!o) return null;
-    const c = J(r.votes, []).filter((x) => x[0] <= r.b), row = I.cleanRow({ v: 1, id: r.id, by: r.owner, n: (opts.nameOf && opts.nameOf(r.owner)) || "", t: r.t, b: r.b, i: o.i, w: o.w, a: o.a || [], c });
+    const c = J(r.votes, []).filter((x) => x[0] <= r.b), row = I.cleanRow({ v: 1, id: r.id, by: r.owner, n: (opts.nameOf && opts.nameOf(r.owner)) || "", t: r.t, b: r.b, i: o.i, w: o.w, a: o.a || [], c, p: (o.p || []).filter((x) => x[0] <= r.b) });
     if (row) { if (r.rush || r.open) row.s = [r.rush, r.open]; } return row;
   }
   const sum = (r) => { const v = J(r.votes, []); return [v.reduce((n, x) => n + x[1], 0), v.reduce((n, x) => n + x[2], 0)]; };
-  const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.down && r.owner === me ? { down: r.down } : {}, r.owner === me ? { mine: 1 } : {}); };
+  const mate = (id, st) => q("SELECT pid FROM idea_with WHERE id = ? AND st = ? ORDER BY t LIMIT 1", id, st)[0], nm = (p) => (p && opts.nameOf && opts.nameOf(p)) || "";
+  /** Who's in it with her: her partner's name for everybody · the one who's asking, for her · for the partner, what they've sent that hasn't counted yet. */
+  const who = (r, me) => { const M = mate(r.id, 1), out = M && nm(M.pid) ? { pn: nm(M.pid) } : {}; if (r.owner === me) { const a = !M && mate(r.id, 0); if (a && nm(a.pid)) out.ask = nm(a.pid); } else if (me) { if (M && M.pid === me) { out.with = 1; out.sent = (J(r.row, {}).p || []).filter((x) => x[0] > r.b); } else if (q("SELECT st FROM idea_with WHERE id = ? AND pid = ?", r.id, me).length) out.asked = 1; } return out; };
+  const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.down && r.owner === me ? { down: r.down } : {}, r.owner === me ? { mine: 1 } : {}, who(r, me)); };
   function sweep(now) {
     if (now - swept < 60000) return; swept = now;
     for (const r of q("SELECT id, owner FROM ideas WHERE down > 0 AND down < ?", now)) drop(r, "reports");
@@ -115,22 +120,43 @@ export function createIdeas(q, opts = {}) {
     }
     const r = get(body.id); if (!r) return no("gone"); const mine = r.owner === pid, o = J(r.row, {});
     if (path === "/ideas/answer") {
-      if (mine) return no("yours"); if (q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", r.id, pid).length) return no("once");
-      const yes = body.yes ? 1 : 0, v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];          // (it counts on the next beat: what has been, has been)
-      if (L && L[0] === at) L[1 + (1 - yes)]++; else if (v.length < I.ROW.c) v.push([at, yes, 1 - yes]); else L[1 + (1 - yes)]++;
-      q("INSERT INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
+      if (mine || (mate(r.id, 1) || {}).pid === pid) return no("yours"); const was = q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", r.id, pid)[0];
+      let n = 1; const X = body.vs && get(body.vs);          // (an idea of her own against it: worth more than a no, once, and only while it's really hers and really the opposite)
+      if (X && X.owner === pid && X.id !== r.id) { const xi = J(X.row, {}).i, a = I.clean({ do: xi[0], what: xi[1], where: xi[2], how: xi[3], seed: xi[4], opts: xi[5] }), b = I.clean({ do: o.i[0], what: o.i[1], where: o.i[2], how: o.i[3], seed: o.i[4], opts: o.i[5] }); if (a && b && a.opts.vs === r.id && I.against(a, b)) n = was ? I.VS.votes - 1 : I.VS.votes; }
+      if (was && (n === 1 || was.yes === 2)) return no("once");
+      const yes = body.yes && n === 1 ? 1 : 0, v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];          // (it counts on the next beat: what has been, has been)
+      if (L && L[0] === at) L[1 + (1 - yes)] += n; else if (v.length < I.ROW.c) v.push([at, yes, (1 - yes) * n]); else L[1 + (1 - yes)] += n;
+      q("INSERT OR REPLACE INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, n > 1 ? 2 : yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
     }
     if (path === "/ideas/report") {
       if (mine) return no("yours"); const by = new Set(String(r.reports || "").split(",").filter(Boolean)); by.add(pid); q("UPDATE ideas SET reports = ? WHERE id = ?", [...by].slice(0, 12).join(","), r.id);
       if (by.size >= cfg.reportsToEnd) q("UPDATE ideas SET down = ? WHERE id = ? AND down = 0", now + cfg.downMs, r.id); return ok({ ok: true });
     }
+    // ── going in on it together: one asks, the one who started it says yes or no; then two people can answer the ones who fight it ──
+    if (path === "/ideas/join") {
+      if (mine) return no("yours"); const I0 = q("SELECT st FROM idea_with WHERE id = ? AND pid = ?", r.id, pid)[0];
+      if (body.off) { if (I0) q("UPDATE idea_with SET st = -1 WHERE id = ? AND pid = ?", r.id, pid); return ok({ ok: true }); }
+      if (I0) return no("once"); if (mate(r.id, 1)) return no("full"); if ((q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", r.id, pid)[0] || { yes: 1 }).yes !== 1) return no("against");
+      if (q("SELECT COUNT(*) AS n FROM idea_with WHERE id = ? AND st = 0", r.id)[0].n >= cfg.asks || q("SELECT COUNT(*) AS n FROM idea_with WHERE pid = ? AND st >= 0", pid)[0].n >= cfg.live) return no("full");
+      q("INSERT INTO idea_with (id, pid, st, t) VALUES (?, ?, 0, ?)", r.id, pid, now); return ok({ ok: true });
+    }
+    if (path === "/ideas/help") {
+      if ((mate(r.id, 1) || {}).pid !== pid) return no("mine"); const p = o.p || [], at = r.b + 1, run = I.replay(rowOf(r)), wh = String(body.who), act = String(body.act);
+      if (p.some((x) => x[0] === at && x[1] === wh)) return no("once"); if (p.length >= I.ROW.a || !run || !I.helps(run, wh, I.worldFor({ i: o.i, w: o.w })).some((a) => a.id === act)) return no("over");
+      p.push([at, wh, act, 0]); q("UPDATE ideas SET row = ? WHERE id = ?", JSON.stringify(Object.assign({}, o, { p })), r.id); return ok({ ok: true, sent: p.filter((x) => x[0] > r.b) });
+    }
     if (!mine) return no("mine");
+    if (path === "/ideas/partner") {
+      const M = mate(r.id, 1), a = M || mate(r.id, 0); if (!a) return no("nobody"); if (!body.yes) { q("UPDATE idea_with SET st = -1 WHERE id = ? AND pid = ?", r.id, a.pid); return ok({ ok: true }); } if (M) return ok({ ok: true, pn: nm(M.pid) });
+      q("UPDATE idea_with SET st = 1 WHERE id = ? AND pid = ?", r.id, a.pid); const p = o.p || []; if (!p.some((x) => x[2] === "join")) p.push([r.b + 1, "", "join", 0]);          // (a second name helps once, however often they change)
+      q("UPDATE ideas SET row = ? WHERE id = ?", JSON.stringify(Object.assign({}, o, { p })), r.id); return ok({ ok: true, pn: nm(a.pid) });
+    }
     if (path === "/ideas/beat") {
       const b = Math.floor(Number(body.b)), max = 1 + Math.floor((now - r.t) / (r.lot ? I.LOT_MS : I.BEAT_MS)); if (!(b >= r.b && b <= max)) return no("beat", { b: r.b, max });
       // (an answer only a newer phone knows is left out; hers so far still have to stand as they were)
       const old = o.a || [], a = (Array.isArray(body.a) ? body.a.filter((x) => !Array.isArray(x) || typeof x[2] !== "string" || I.ANSWERS.includes(x[2])) : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
       const add = a.slice(old.length), row = I.cleanRow({ v: 1, id: r.id, by: pid, t: r.t, b, i: o.i, w: o.w, a: add, c: [] }); if (!row || row.a.length !== add.length || add.some((x, k) => x[0] < r.b || (k && x[0] < add[k - 1][0]) || (old.length && x[0] < old[old.length - 1][0]))) return no("answers", { a: old });
-      q("UPDATE ideas SET b = ?, row = ?, seen = ? WHERE id = ?", b, JSON.stringify({ i: o.i, w: o.w, a: old.concat(row.a) }), now, r.id);
+      q("UPDATE ideas SET b = ?, row = ?, seen = ? WHERE id = ?", b, JSON.stringify(Object.assign({}, o, { a: old.concat(row.a) })), now, r.id);
       // (another version's phone: the two may work the same row out to different ends. Hers decides: she sends /ideas/end when it's over)
       if (body.rules !== I.RULES) return ok({ ok: true, st: "on", row: pub(get(r.id), pid) });
       const run = I.replay(rowOf(get(r.id))); if (!run || run.st === "fell" || run.st === "done") { const last = pub(get(r.id), pid); drop(r, run ? run.st : "gone"); return ok({ ok: true, st: run ? run.st : "gone", row: last }); } return ok({ ok: true, st: run.st, row: pub(get(r.id), pid) });
@@ -145,6 +171,6 @@ export function createIdeas(q, opts = {}) {
     return { status: 404, body: { error: "not found" } };
   }
   /** An account was deleted: everything of hers goes. (Never switched on: there's nothing.) */
-  function releaseAll(pid) { if (!ready && opts.on && !opts.on()) return; schema(); for (const r of q("SELECT id FROM ideas WHERE owner = ?", pid)) drop(r); q("DELETE FROM idea_gone WHERE owner = ?", pid); q("DELETE FROM idea_votes WHERE pid = ?", pid); }
+  function releaseAll(pid) { if (!ready && opts.on && !opts.on()) return; schema(); for (const r of q("SELECT id FROM ideas WHERE owner = ?", pid)) drop(r); q("DELETE FROM idea_gone WHERE owner = ?", pid); q("DELETE FROM idea_votes WHERE pid = ?", pid); q("DELETE FROM idea_with WHERE pid = ?", pid); }
   return { handle, releaseAll, cfg, rowOf };
 }

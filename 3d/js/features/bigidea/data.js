@@ -10,7 +10,7 @@ export const PURSE = { start: 3000, income: 110, most: 12000, from: "midwood" };
 export const KEEP = { over: 6, news: 24 };                                             // ended ideas / lines of news remembered
 export const UI = {
     row: "The big idea", rowSub: "Do something nobody's done before", title: "I'm going to…",
-    sure: "Do it", anyway: "Do it anyway", taken: "Something's standing there already.", dice: "Surprise me", more: "More", back: "Back", mine: "What I've started", fresh: "Have a new idea", three: "Three ideas for today", theirs: "Somebody else's idea",
+    sure: "Do it", anyway: "Do it anyway", taken: "Something's standing there already.", dice: "Surprise me", other: "Another one", more: "More", back: "Back", mine: "What I've started", fresh: "Have a new idea", three: "Three ideas for today", theirs: "Somebody else's idea",
     yes: "For it", no: "Against it", risk: "What could go wrong",
     broke: "You can't afford that yet.", brokeTown: "The town hasn't got that much.", twice: "You're already doing that.", needs: "That one has to be built first.",
     holy: "Not today. It'll keep till after Shabbos.",
@@ -53,8 +53,17 @@ export const OTHERS = {
     // (another PLAYER's idea: she says yes or no to it, once; `counted` = what it stands at)
     once: "You already told them. They wrote it down. It has your name on it, and a small drawing.", noName: "Whose yes is it? You need a username for that. It's on your phone.", offline: "Nobody's writing anything down right now. Try again later.",
     counted: (name, y, n) => `${y} for ${name}, ${n} against. The clipboard's getting heavy.`,
+    // (going in on somebody's idea together, and building against it)
+    join: "Go in on it together", vsLabel: "Have an idea against it", asked: "You asked. Now you wait. The clipboard is walking over there.", noJoin: { full: "There are two of them already. A third one needs a bigger clipboard.", once: "You asked already. The answer's still the answer.", against: "You signed AGAINST it. In pen.", off: "Nobody's writing anything down right now. Try again later.", name: "You need a username for that. It's on your phone." },
+    asks: n => `${n} wants in on it. Both names on the sign.`, yesPartner: "Yes, together", noPartner: "No, it's mine", partner: n => `You and ${n}`, partText: (n, g) => `${n} wants to go in on ${g} with you. Both names on the sign. Yes or no? My pen's out.`,
+    helped: { talk: ["{p} talked to {name}, and that was the end of it.", "{p} talked to {name}. {name} is still talking."], pay: ["{p} paid {name} a visit, with an envelope. It's over.", "{p} offered {name} an envelope. It came back with a stamp on it."], lean: ["{p} stood very close to {name}. {name} went home.", "{p} leaned on {name}. Now {name} is shouting."] }, joined: "{p} is in. Both names on the sign.",
+    sent: { talk: "I'll tell them you came by. We'll know soon if it helped.", pay: "I'll carry it over. We'll know soon if it helped.", lean: "I'll… mention you were standing here. We'll know soon if it helped." }, sentOnce: "One visit at a time. They're still thinking about the last one.", sentNo: "They were already going home. Your coins are back.", leave: "I'm out",
     reported: "Thanks. Somebody will look at it. You won't see it any more.",
-    every: 2700, lasts: 10,
+    every: 2700, busy: 0.6, lasts: 10,      // (…and that × (1 + busy × what's already going on in that town): a quiet town gets one sooner than a busy one)
+    joinNote: "Both names on the sign", vsNote: "Your own sign, across the street", vsLine: "Your answer to {name}'s idea: {gist}.", partQuiet: "Nobody's shouting right now. Enjoy it. It never lasts.", partStands: "It stands. Half of that is you. Which half, nobody knows.",
+    vs: 0.35,                              // how often it's somebody who minds HER idea, with one against it
+    vsNews: "{name} has an idea of their own now: {gist}. It's about yours. Everybody can tell.",
+    beaten: "{name} looked at yours. Then at the sign. Then at yours again. It's gone, the whole idea.",
     over: "{name} got tired of it. The sign's in the garage now, next to the other signs.", fell: "{name} gave it up. It was only a question, says {name}. It was a very big sign for a question.",
     say: {
         yes: [["You hear that? Lulu says YES. Write it down. Write down what she's wearing.", "One more yes. That's two. I was the first."], []],

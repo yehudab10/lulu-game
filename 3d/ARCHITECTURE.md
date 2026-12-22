@@ -6967,6 +6967,15 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's
   hers to answer. A yes or a no, once (`vote`), 🚩 `report`. Her tenants' rent ignores them (`price("rent", town, true)`). The relay runs
   the same `ideas.js`: change the rules there → the relay is redeployed, or the two disagree and her law goes on in her own town.
+- **In on it together** (`relay.js` › `join` / `partner` / `help`, relay `/ideas/join · partner · help`, table `idea_with`): another player asks, the one who
+  started it says yes on the idea's own page (one letter, one row), two at the most. A partner deals with the people fighting it (talk, coins, a look: `HELP`),
+  once a beat each, with her OWN coins; the row's `p` holds it and `rowBeat` counts it before the morning's pushes, the same on every screen. Never the
+  sentence, never the judge, no coins between players. Works for a row on a lot too (`works.beat` hands `p` on); its ✋ has no button for it yet.
+- **An idea against it** (`ideas.js › against` = the same thing the other way, or another of its kind to go to instead; `counters` = the three its enemies would
+  like best; `opts.vs` = whose it answers): an npc's idea loses `VS.on` / `VS.stands` a beat to hers and gives up, even one that stood. Against a player's it
+  counts as three noes, once, and the relay checks that it's really hers and really the opposite. Changed till it isn't the opposite: just an idea. Now and
+  then (`OTHERS.vs`) somebody fighting HERS puts one up; it never moves hers by itself.
+- **How often somebody else has an idea** (`othersEvery`): `OTHERS.every` × (1 + `busy` × what's going on in that town).
 - **An older phone, a newer relay (or the reverse)**: a beat says which rules the phone plays by (`ideas.js` › `RULES`, a number made from the tables;
   **count `CODE` up when how a beat is worked out changes**). Other rules, or none said: the relay keeps the row and ends nothing by itself; her phone
   sends `/ideas/end` when it's over. An answer the relay doesn't know (`ANSWERS`) is left out. If the relay says it fell and her phone says it didn't, it

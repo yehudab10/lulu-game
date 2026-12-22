@@ -40,7 +40,7 @@ module.exports = {
     if (await g(`!!ctx.react.waiting`)) {
       await t.frames(80); if (shots) await t.shot("asks"); const q = g(`(ctx.react.debug.run("big_bench"), true)`); await q; await t.until(`__lulu3d.ctx.dialogOpen`, "he asks", 6000); await t.frames(10); await pics("asks-talk");
       t.check("Mr. Pincus asks for a guard for his bench", await pickOpt("/do something/")); await t.frames(6); await drain();
-      t.check("…and the sentence opens with his wish in it", await t.until(`/guard the bench everybody argues about on Avenue J/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000), await say()); await tap("#biClose"); await t.frames(4);
+      t.check("…and the sentence opens with his wish in it", await t.until(`__lulu3d.ctx.bigidea.debug.SC.V.open && /guard the bench everybody argues about on Avenue J/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000), await say()); await tap("#biClose"); await t.frames(4);
     } else t.check("somebody could walk up to her", false, "no clear spot");
 
     // ── an empty store ──
@@ -54,7 +54,7 @@ module.exports = {
     await g(`(ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = 9, true)`); await g(`ctx.cityhall.enter()`);
     if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready`, "inside Borough Hall", 60000)) {
       await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "bigidea"); if (!h) return false; r.lulu.obj.position.set(h.x, 0, h.z); r.lulu.obj.rotation.y = Math.PI; r.use(h); return true; })()`); await t.until(`__lulu3d.ctx.dialogOpen`, "the pad", 6000); await t.frames(20); await pics("pad");
-      t.check("the pad on his desk", await pickOpt("/Fill it in/")); await t.until(`/by order of the mayor/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000);
+      t.check("the pad on his desk", await pickOpt("/Fill it in/")); await t.until(`__lulu3d.ctx.bigidea.debug.SC.V.open && /by order of the mayor/.test((document.querySelector(".bi-say") || {}).textContent || "")`, "the sentence", 9000);
       t.check("…by order of the mayor, who hasn't heard about it yet", /by order of the mayor, who hasn't heard about it yet/.test(await say()), await say());
       await tap("#biClose"); await t.frames(6); t.check("back in the room, not paused", await g(`!ctx.paused && L3.state === "interior"`));
       await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "back outside", 30000);
@@ -80,6 +80,15 @@ module.exports = {
     await g(`(${S}.runs[0].age = 30, ${E}.calmBeat(), true)`); t.check("…and it runs out by itself", await g(`${S}.runs[0].st === "over"`));
     let n = 0; for (let k = 0; k < 6; k++) { await g(`(${S}.runs = [], ${S}.next += 3, true)`); if (await g(`(() => { const r = ${E}.othersBegin("midwood"); return !!r && ctx.bigidea.ideas.check(r.idea) === "" && !["kids", "ima", "grump"].includes(r.by) && ${E}.can(r.idea); })()`)) n++; }
     t.check(`people have ideas of their own (${n} of 6 mornings)`, n >= 5);
+
+    // ── an idea of hers against his ──
+    await g(`(${S}.runs = [], true)`); const o2 = await mk("landlords", { do: "raise", what: "rents", where: "midwood", how: "own", seed: 6 });
+    await g(`(ctx.bigidea.open({ run: ${JSON.stringify(o2)} }), true)`); await t.frames(6); await tap("#biA_vs"); await t.frames(6); const v0 = await say(); await pics("against");
+    t.check("an idea against his: the sentence opens with the opposite in it", /(cut|freeze) the rents in Midwood/.test(v0) && await g(`/Your answer to Mendel Brick/.test((document.querySelector(".bi-vs") || {}).textContent || "")`), v0); await tap("#biDice"); await t.frames(5); const v1 = await say(); t.check("🎲 another one against it", v1 !== v0 && /the rents/.test(v1), v1);
+    await tap("#biGo"); await t.frames(5); await tap("#biOk"); await t.frames(4); const mine = `${S}.runs.find(r => !r.by)`; t.check("hers is up against his", await g(`${mine}.idea.opts.vs === ${JSON.stringify(o2)} && !!${E}.foeOf(${E}.runOf(${JSON.stringify(o2)})) && ${E}.countersOf(${E}.runOf(${JSON.stringify(o2)})).length === 0`));
+    await g(`(() => { const r = ${E}.runOf(${JSON.stringify(o2)}), m = ${mine}; m.st = "stands"; m.fights.forEach(f => f.left = 0); r.st = "stands"; r.up = 40; r.fights.forEach(f => f.left = 0); for (let k = 0; k < 3; k++) ${E}.beatRun(r); return true; })()`); t.check("hers stands: his gives up after a while, even when it stood", await g(`(${E}.runOf(${JSON.stringify(o2)}) || { st: "fell" }).st === "fell" && ${mine}.st === "stands"`));
+    await g(`(${S}.runs = [], true)`); const q0 = await g(`${E}.othersEvery("midwood")`); for (const [w, s] of [["horns", 3], ["pigeons", 4]]) await g(`(${E}.begin(ctx.bigidea.ideas.clean({ do: "ban", what: ${JSON.stringify(w)}, where: "midwood", how: "own", seed: ${s} })), true)`); t.check("the more that's going on, the longer till somebody has another one", await g(`${E}.othersEvery("midwood") > ${q0} * 2`), await g(`${E}.othersEvery("midwood")`));
+    let r2 = 0; for (let k = 0; k < 24 && !r2; k++) { await g(`(${S}.runs = ${S}.runs.filter(r => !r.by), ${S}.others = 1e9, ctx.dialogOpen || ${E}.tick(0.1), true)`); r2 = await g(`${S}.runs.filter(r => r.by && r.idea.opts.vs).length`); } t.check("now and then it's somebody with an idea against HERS", r2 === 1 && await g(`(() => { const r = ${S}.runs.find(x => x.by), h = ${E}.runOf(r.idea.opts.vs); return ctx.bigidea.ideas.against(r.idea, h.idea) && !["kids", "ima", "mayor"].includes(r.by); })()`));
 
     // ── the Don ──
     await g(`(${S}.runs = [], ${S}.don = 1, true)`); t.check("the Don remembers he helped", await g(`ctx.react.ROWS.find(r => r.id === "big_don").when({}) === true`));

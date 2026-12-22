@@ -12,8 +12,8 @@ import * as I from "./ideas.js";
 import * as E from "./engine.js";
 import { headline } from "./ties.js";
 import { lookOf } from "./scenes.js";
-import { vote, voted } from "./relay.js";
-import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS } from "./data.js";
+import { vote, voted, join, leave, help, helpsOf, partner } from "./relay.js";
+import { UI, OTHERS, PIC, PLACE_PIC, LUCK, CLOCK, DOS } from "./data.js";
 
 css("bigidea", `
 .card.bi-card { width: min(560px, 100%); max-height: 96vh; padding: 14px 16px 12px; text-align: left; color: var(--ink); overflow: auto;
@@ -102,15 +102,18 @@ export function open(o = {}) {
     if (ctx.phone && ctx.phone.isOpen) ctx.phone.closePhone();
     if (!(ctx.state === "playing" || ctx.state === "footRun" || ctx.state === "interior")) return false;
     pauseGame(); ui("open");
-    V.open = true; V.reply = null; V.went = false;
+    V.open = true; V.reply = null; V.went = false; V.vs = null;
     if (o.run) return runPage(o.run);
     const town = o.where && I.WHERE[o.where] ? I.WHERE[o.where].town : E.hereTown(), mayor = E.world(town).mayor;
     V.spot = o.where || ""; V.lead = o.lead || ""; V.fixed = town; V.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     fresh({ where: o.where, how: o.how || (mayor ? "order" : undefined) });
+    const X = o.vs && E.runOf(o.vs), L = X ? E.countersOf(X) : []; if (L.length) { V.vs = { run: X, L, at: 0 }; V.idea = I.clean(L[0]); V.fixed = I.WHERE[V.idea.where].town; }
     if (o.idea && !I.check(o.idea)) { V.idea = I.clean(o.idea); V.fixed = I.WHERE[V.idea.where].town; }
     for (const k of ["do", "what"]) if (o[k]) V.idea = I.put(V.idea, k, o[k], Object.assign(o0(), { town }));
     return paint("biGo");
 }
+/** …to open another page of it at once. */
+function close0() { V.idea = null; V.ans = null; resume(); }
 export function close() {
     if (!V.open) return;
     V.open = false; V.idea = null; V.ans = null;
@@ -174,12 +177,12 @@ function paint(focus) {
         const say = V.reply ? [V.reply] : [];
         html = `<div class="bi two">${sentenceHtml(i, true)}
           ${chips.length ? `<div class="bi-chips">${chips.map(c => `<button class="bi-chip" id="biC_${c[0]}">${esc(c[1])}</button>`).join("")}</div>` : ""}
-          <div class="bi-r"><div class="bi-side yes"><h4>${icon("heart", { size: 18 })}${UI.yes}</h4>${a.for.slice(0, small ? 2 : n).map(voiceHtml).join("")}</div>
+          <div class="bi-r">${V.vs && I.against(i, V.vs.run.idea) ? `<p class="bi-news bi-vs">${esc(OTHERS.vsLine.split("{name}").join(V.vs.run.name).split("{gist}").join(I.gist(V.vs.run.idea)))}</p>` : ""}<div class="bi-side yes"><h4>${icon("heart", { size: 18 })}${UI.yes}</h4>${a.for.slice(0, small ? 2 : n).map(voiceHtml).join("")}</div>
           <div class="bi-side no"><h4>${icon("horn", { size: 18 })}${UI.no}</h4>${a.against.slice(0, small ? 2 : n).map((v, k) => voiceHtml(v, k + 2)).join("")}</div></div>
           ${tug(a.odds * 100, "")}<p class="bi-odds"><span>Leave it to them: <b>${esc(ODD[I.oddsSay(a.odds)])}</b></span><span>Fight for it: <b>${esc(ODD[I.oddsSay(a.fought)])}</b></span></p>${factsHtml(i)}
           ${a.risks[0] ? `<div class="bi-risk">${icon("warn", { size: 18 })}<span>${esc(a.risks[0].say)}</span></div>` : ""}
           ${why ? `<div class="bi-no">${esc(why)}</div>` : ""}${say.join("")}
-          <div class="bi-go"><button class="btn alt" id="biClose" aria-label="${UI.back}">${icon("close", { size: 20 })}</button><button class="btn alt" id="biDice">${icon("dice", { size: 24 })}${UI.dice}</button><button class="btn primary" id="biGo"${why ? " disabled" : ""}>${a.fought < 0.4 ? UI.anyway : UI.sure}</button></div></div>`;
+          <div class="bi-go"><button class="btn alt" id="biClose" aria-label="${UI.back}">${icon("close", { size: 20 })}</button><button class="btn alt" id="biDice">${icon("dice", { size: 24 })}${V.vs ? UI.other : UI.dice}</button><button class="btn primary" id="biGo"${why ? " disabled" : ""}>${a.fought < 0.4 ? UI.anyway : UI.sure}</button></div></div>`;
     }
     const card = H.showScreen(html, btns, { onBack: back, focus: focus || 0, cls: "bi-card icons", onTab: d => (V.slot ? page(d) : cycle(d)), onPause: close });
     V.popped = "";
@@ -188,7 +191,7 @@ function paint(focus) {
     click(".bi-c", b => choose(b.dataset.id));
     click("#biC_size", () => { i.opts.size = ((i.opts.size == null ? 1 : i.opts.size) + 1) % 3; if (i.opts.size === 1) delete i.opts.size; V.popped = "what"; ui("pick"); paint("biC_size"); });
     click("#biC_tue", () => { if (i.opts.tue) delete i.opts.tue; else i.opts.tue = 1; V.popped = "tue"; ui("pick"); paint("biC_tue"); });
-    click("#biDice", () => { ui("pick"); fresh(); V.popped = "what"; paint("biDice"); });
+    click("#biDice", () => { ui("pick"); dice(); V.popped = "what"; paint("biDice"); });
     click("#biGo", go); click("#biClose", close); click("#biBack", back); click("#biMore", () => page(1));
     H.refreshFocus(true);
     return true;
@@ -220,7 +223,8 @@ function groups(order) {
     const W = E.world(V.fixed), at = V.spot && I.WHERE[V.spot] ? I.WHERE[V.spot].kind : "", first = V.lead || (W.mayor ? "rules" : at === "lot" || (W.rung || 0) >= 2 ? "money" : (W.fear || 0) >= 2 ? "things" : "people");
     return Object.keys(DOS).sort((a, b) => (b === first) - (a === first)).flatMap(k => chunk(order.filter(d => DOS[k].dos.includes(d))).map((ids, n) => ({ ids, title: n ? DOS[k].more : DOS[k].title }))).filter(p => p.ids.length);
 }
-const cycle = () => { ui("pick"); fresh(); V.popped = "what"; paint("biDice"); };
+const dice = () => { if (V.vs && V.vs.L.length > 1) { V.idea = I.clean(V.vs.L[++V.vs.at % V.vs.L.length]); V.slot = ""; } else fresh(); };
+const cycle = () => { ui("pick"); dice(); V.popped = "what"; paint("biDice"); };
 function choose(id) {
     const slot = V.slot;
     if (slot === "where") V.fixed = I.WHERE[id].town;
@@ -242,19 +246,37 @@ function toCourt() { try { ctx.pins.pingKind("court"); } catch (e) { /* no map *
 const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What's different in the sentence they'd settle for. */
 function differs(a, b) { const W = E.world(I.WHERE[a.where].town), x = I.words(a, W), y = I.words(b, W); const d = y.find(w => !x.some(z => z.slot === w.slot && z.text === w.text)); return d ? d.text : ""; }
+/** One of the people fighting it, and what can be done about them. */
+const fightHtml = (f, k, line, btns) => `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>${btns ? `<div class="bi-ways">${btns}</div>` : ""}</div>`;
+const startsOf = f => I.FIGHTS[f.k].starts.split("{name}").join(f.name);
+/** An idea she's a partner in: the same people, her own feet and coins. */
+function partPage(r, focus) {
+    const F = r.fights.filter(f => r.st === "on" && f.on && f.left), R = V.reply && V.reply.run === r.id ? V.reply : null;
+    const st = { on: r.up > 66 ? "It's going your way." : r.up > 33 ? "It could go either way." : "You're losing them.", stands: "It stands.", fell: "They won." }[r.st] || "";
+    const html = `<div class="bi"><p class="bi-say">${esc(OTHERS.partner(r.name))}: ${esc(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" "))}.</p>${tug(r.st === "stands" ? 100 : r.up, st)}
+      ${F.length ? `<div class="bi-fs">${F.map((f, k) => fightHtml(f, k, R && R.who === f.who ? R.say : startsOf(f), helpsOf(r, f.who).map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}</small></button>`).join(""))).join("")}</div>` : `<p class="bi-news">${esc(r.st === "stands" ? OTHERS.partStands : OTHERS.partQuiet)}</p>`}
+      <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button><button class="btn alt" id="biStop">${V.sure ? "Yes, I'm out" : OTHERS.leave}</button></div></div>`;
+    const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : F.length ? 0 : "biOk", cls: "bi-card icons", onPause: close });
+    card.querySelectorAll(".bi-a").forEach(b => b.addEventListener("click", async () => { const q = await help(r, b.dataset.who, b.dataset.act); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, who: b.dataset.who, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); }));
+    card.querySelector("#biOk").addEventListener("click", close);
+    card.querySelector("#biStop").addEventListener("click", async () => { if (!V.sure) { V.sure = true; runPage(r.id, "biStop"); return; } V.sure = false; await leave(r); if (V.open && V.run === r.id) runPage(r.id, "biOk"); });
+    if (focus !== "biStop") V.sure = false;
+    H.refreshFocus(true); return true;
+}
 /** Somebody else's idea: who wants it, who's against it with her, back it or fight it. */
 function theirPage(r, focus) {
-    const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
+    const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]).concat(r.st === "on" && !r.pn && !r.asked ? [{ id: "join", side: 1, label: OTHERS.join, cost: 0, p: 1, note: OTHERS.joinNote }] : []) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
+    if (E.countersOf(r).length) A.push({ id: "vs", side: -1, label: OTHERS.vsLabel, cost: 0, p: 1, note: OTHERS.vsNote });
     const st = { on: r.foreign ? `${r.yes | 0} for, ${r.no | 0} against` : r.up > 66 ? "It's going their way." : r.up > 33 ? "It could go either way." : "They're losing people.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
-    const btn = a => `<button class="bi-a" id="biA_${a.id}" data-side="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins" : "Free"}${a.p < 1 ? ", " + luck(a.p) : ""}</small></button>`, yes = A.filter(a => a.side > 0), no = A.filter(a => a.side < 0);
-    const her = r.foreign || lookOf(r.by, r.name) === "woman", L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.name)} wants to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, `${her ? "her" : "his"} own $1`).replace(/\bI won't\b/g, her ? "she won't" : "he won't").replace(/\bI'll\b/g, her ? "she'll" : "he'll").replace(/\bbehind me\b/g, her ? "behind her" : "behind him").replace(/\basked me to\b/g, her ? "asked her to" : "asked him to").replace(/\bI heard\b/g, her ? "she heard" : "he heard").replace(/\bI say\b/g, her ? "she says" : "he says").replace(/\bmyself\b/g, her ? "herself" : "himself").replace(/\bI can\b/g, her ? "she can" : "he can").replace(/\bof me\b/g, her ? "of herself" : "of himself"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
+    const btn = a => `<button class="bi-a" id="biA_${a.id}" data-side="${a.id}">${esc(a.label)}<small>${a.note ? esc(a.note) : a.cost ? fmt(a.cost) + " coins" : "Free"}${a.p < 1 ? ", " + luck(a.p) : ""}</small></button>`, yes = A.filter(a => a.side > 0), no = A.filter(a => a.side < 0);
+    const her = r.foreign || lookOf(r.by, r.name) === "woman", L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.pn ? `${r.name} and ${r.pn} want` : `${r.name} wants`)} to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, `${her ? "her" : "his"} own $1`).replace(/\bI won't\b/g, her ? "she won't" : "he won't").replace(/\bI'll\b/g, her ? "she'll" : "he'll").replace(/\bbehind me\b/g, her ? "behind her" : "behind him").replace(/\basked me to\b/g, her ? "asked her to" : "asked him to").replace(/\bI heard\b/g, her ? "she heard" : "he heard").replace(/\bI say\b/g, her ? "she says" : "he says").replace(/\bmyself\b/g, her ? "herself" : "himself").replace(/\bI can\b/g, her ? "she can" : "he can").replace(/\bof me\b/g, her ? "of herself" : "of himself"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
       <div class="bi-half"><div class="bi-side yes"><div class="bi-v" style="--i:0"><span class="bi-f">${faceSvg(r.foreign ? own.who || "ima" : r.by, r.foreign ? own.name || "" : r.name)}</span><span class="bi-b" data-voice><b>${esc(r.foreign ? own.name || "Somebody" : r.name)}</b>${esc(R ? R.say : own.say || "It's a good idea. It's MINE.")}</span></div></div>
       ${yes.length ? `<div class="bi-ways">${yes.map(btn).join("")}</div>` : ""}</div><div class="bi-half">
       ${foe ? `<div class="bi-side no"><div class="bi-v" style="--i:1"><span class="bi-f">${faceSvg(foe.who, foe.name)}</span><span class="bi-b" data-voice><b>${esc(foe.name)}</b>${esc(foe.say)}</span></div></div>` : ""}
       ${no.length ? `<div class="bi-ways">${no.map(btn).join("")}</div>` : ""}</div>
       <div class="bi-go"><button class="btn primary" id="biOk">Good</button></div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : "biOk", cls: "bi-card icons", onPause: close });
-    card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", async () => { if (r.foreign) { const q = await vote(r, b.dataset.side === "yes"); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); return; } const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
+    card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", async () => { if (b.dataset.side === "vs") { V.open = false; close0(); open({ vs: r.id }); return; } if (r.foreign) { const q = b.dataset.side === "join" ? await join(r) : await vote(r, b.dataset.side === "yes"); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); return; } const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
     card.querySelector("#biOk").addEventListener("click", close);
     H.refreshFocus(true); return true;
 }
@@ -262,7 +284,7 @@ const card0 = id => !!document.getElementById(id);
 function runPage(id, focus) {
     const r = E.runOf(id);
     if (!r) { close(); return false; }
-    if (r.by) { V.page = "run"; V.run = id; V.open = true; return theirPage(r, focus); }
+    if (r.by) { V.page = "run"; V.run = id; V.open = true; return r.part ? partPage(r, focus) : theirPage(r, focus); }
     V.page = "run"; V.run = id; V.open = true;
     const W = E.worldOf(r), F = r.fights.filter(f => (r.st === "on" && f.on && f.left) || (V.reply && V.reply.who === f.who)), wait = r.st === "on" && !F.length;
     const st = { on: r.up > 66 ? "It's going your way." : r.up > 33 ? "It could go either way." : "You're losing them.", stands: "It stands.", fell: "They won.", done: "It happened.", over: "It's over." }[r.st];
@@ -274,14 +296,15 @@ function runPage(id, focus) {
         return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>
           ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;
     }).join("");
-    const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
+    const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3), ask = r.ask && E.ON(r) ? `<div class="bi-fight bi-mate"><p class="bi-news"><b>${esc(OTHERS.asks(r.ask))}</b></p><div class="bi-ways" style="margin-left:0"><button class="bi-a" data-mate="1" id="biMate1">${esc(OTHERS.yesPartner)}<small>They can talk to people too</small></button><button class="bi-a" data-mate="" id="biMate0">${esc(OTHERS.noPartner)}<small>They'll get over it</small></button></div></div>` : r.pn ? `<p class="bi-news">${esc(OTHERS.partner(r.pn))} are in it together.</p>` : "";
     const head = r.st !== "on" ? headline(r) : "";
     const html = `<div class="bi">${sentenceHtml(r.idea, false, E.worldOf(r))}${tug(r.st === "fell" ? 0 : r.st === "stands" || r.st === "done" ? 100 : r.up, st)}
-      ${r.st === "stands" && head ? `<p class="bi-news"><b>${esc(head)}</b></p>` : ""}${fights ? `<div class="bi-fs">${fights}</div>` : ""}
+      ${r.st === "stands" && head ? `<p class="bi-news"><b>${esc(head)}</b></p>` : ""}${ask}${fights ? `<div class="bi-fs">${fights}</div>` : ""}
       ${wait ? `<p class="bi-news">${esc((news[0] || {}).text || UI.began[0])}</p>` : news.map(n => `<p class="bi-news">${esc(n.text)}</p>`).slice(0, F.length ? 1 : 3).join("")}
       <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button>${E.ON(r) ? `<button class="btn alt" id="biStop">${V.sure ? "Yes, call it off" : "Call it off"}</button>` : ""}</div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus || (F.length ? 0 : "biOk"), cls: "bi-card icons", onPause: close });
-    card.querySelectorAll(".bi-a").forEach(b => b.addEventListener("click", () => {
+    card.querySelectorAll("[data-mate]").forEach(b => b.addEventListener("click", async () => { const ok = await partner(r, !!b.dataset.mate); ui(ok || !b.dataset.mate ? "yes" : "nope"); if (V.open && V.run === id) runPage(id, "biOk"); }));
+    card.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
         if (b.dataset.act === "court") { close(); toCourt(); return; }
         const q = E.answerFight(E.runOf(id), b.dataset.who, b.dataset.act);
         if (q.no) { ui("nope"); V.reply = null; b.querySelector("small").textContent = q.no; return; }
@@ -305,7 +328,7 @@ function suggestions(town) {
 export function phonePage(el, api) {
     const go = E.going(), ended = E.S.runs.filter(r => !E.ON(r) && !r.by).slice(0, 2), other = E.theirs(), town = E.hereTown(), N = E.nums(town);
     const mood = Object.keys(I.NUMBERS).filter(k => Math.abs(N[k] || 0) >= 8).sort((a, b) => Math.abs(N[b]) - Math.abs(N[a])).slice(0, 3).map(k => (N[k] > 0 ? I.NUMBERS[k].up : I.NUMBERS[k].down));
-    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got it" }[r.st] || ""}` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
+    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.part ? esc(OTHERS.partner(r.name)) : r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got it" }[r.st] || ""}` : r.ask && E.ON(r) ? `${esc(r.ask)} wants in on it` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
     if (!V.three || V.three.n !== E.S.next || V.three.town !== town) V.three = { n: E.S.next, town, L: suggestions(town) };
     const idea = (i, k) => `<button class="btn lp-row" data-idea="${k}"><span class="lp-av">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(i, E.worldOf(i)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${esc(I.voices(i, E.worldOf(i)).find(v => v.score > 0).name)} would love it</small></span></button>`;
     el.innerHTML = `<button class="btn primary" id="biNew">${icon("bulb", { size: 24 })} ${UI.fresh}</button>

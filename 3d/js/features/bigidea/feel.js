@@ -98,13 +98,13 @@ export function signOf(run, town) {
     const i = run.idea, T = I.WHAT[i.what], tue = (i.opts || {}).tue ? " ON TUESDAYS" : "", n = NOUN[i.what] || T.card.replace(/^(A|An|The) /, "").toUpperCase();
     if (T.kind === "rumour" || !(run.st === "on" || run.st === "stands")) return null;
     if (run.st === "on" && i.do === "throw") return [n, "TODAY. NOBODY KNOWS WHY. COME."];
-    if (run.st === "on") return [`${I.DO[i.do].word} ${I.thing(i).toUpperCase()}${tue}?`, run.by ? `ASKS ${String(run.name).toUpperCase()}. SAY YES OR NO.` : "TOWN MEETING TONIGHT. BRING A CHAIR."];
+    if (run.st === "on") return [`${I.DO[i.do].word} ${I.thing(i).toUpperCase()}${tue}?`, run.by ? `ASKS ${String(run.name).toUpperCase()}${run.pn ? ` & ${run.pn.toUpperCase()}` : ""}. SAY YES OR NO.` : run.pn ? `ASK LULU & ${run.pn.toUpperCase()}. BRING A CHAIR.` : "TOWN MEETING TONIGHT. BRING A CHAIR."];
     return {
         freeze: [`${n} FROZEN${tue}`, "SAME AS LAST MONTH. NOT ONE COIN MORE."], cut: [`${n}: DOWN${tue}`, "A QUARTER LESS. BY LAW."],
         raise: [`${n}: UP`, "COMPLAINTS: THURSDAY, 4:00 TO 4:05."], free: [`FREE ${(T.free || T.bare).replace(/^(a|an|the) /, "").toUpperCase()}${tue}`, T.cost > 300 ? "YES, REALLY. YES, YOU TOO." : "ONE EACH. LIPA, THIS MEANS YOU."],
         ban: [`NO ${T.bare.toUpperCase()}${tue}`, `NOT IN ${town.toUpperCase()}. NOT EVEN A SMALL ONE.`], allow: [`${n}: ALLOWED${tue}`, "GO AHEAD. WE'LL BE OVER HERE."],
         tax: [`${n}: TAXED`, "PAY AT WINDOW 3. WINDOW 3 IS CLOSED."], guard: [`${n}: GUARDED`, "BY HESHY. UNTIL LUNCH."],
         rename: ["LULU'S " + n, "FORMERLY SOMETHING ELSE"], buy: [`${n}: SOLD`, "TO LULU. ON PURPOSE."], close: [`${n}: CLOSED`, "THEY TOOK THE SIGN DOWN. IT WAS RUDE."],
-        fund: [n, `PAID FOR BY ${run.by ? String(run.name).toUpperCase() : "LULU"}`], open: [n, "OPEN. WIPE YOUR FEET."],
-    }[i.do] || [n, run.by ? `${String(run.name).toUpperCase()}'S IDEA` : "LULU'S IDEA"];
+        fund: [n, `PAID FOR BY ${run.by ? String(run.name).toUpperCase() : "LULU"}${run.pn ? ` & ${run.pn.toUpperCase()}` : ""}`], open: [n, "OPEN. WIPE YOUR FEET."],
+    }[i.do] || [n, run.by ? `${String(run.name).toUpperCase()}${run.pn ? ` & ${run.pn.toUpperCase()}` : ""}'S IDEA` : run.pn ? `LULU & ${run.pn.toUpperCase()}'S IDEA` : "LULU'S IDEA"];
 }

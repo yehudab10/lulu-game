@@ -388,19 +388,54 @@ export function side(run0, id, world, r) {
     return { run, ok, cost: A.cost };
 }
 
+// ── BUILDING AGAINST IT: the answer that costs an idea of her own ─────────────────────────────────────────────
+/** opts.vs = the id of the idea this one is against. Is `a` really against `b`? The same thing the other way, or another one of the
+ *  same kind to go to instead (a quieter ride, a cheaper grocery), in the same town. */
+export function against(a, b) {
+    if (!a || !b || WHERE[a.where].town !== WHERE[b.where].town) return false;
+    const x = signOf(a), y = signOf(b), k = WHAT[a.what].kind;
+    if (a.what === b.what) return x * y < 0 && (a.where === b.where || WHERE[a.where].kind === "town" || WHERE[b.where].kind === "town");
+    return x > 0 && y > 0 && k === WHAT[b.what].kind && !["price", "rumour", "habit", "fixture"].includes(k);
+}
+/** Up to `n` sentences against `idea`: the ones the people who mind it would like best, each about something else or done another way.
+ *  o: { works, can(idea), how, who (somebody who has to like it) } → [Idea] */
+export function counters(idea, seed, o = {}, n = 3) {
+    const town = WHERE[idea.where].town, foes = {}, L = [];
+    for (const v of voices(idea, {})) if (!v.fill) foes[v.who] = v.score;
+    for (const d in DO) for (const w in WHAT) for (const p in WHERE) {
+        if (WHERE[p].town !== town || !fits(d, w, p) || ["buy", "rename", "paint", "move"].includes(d) || (d === "free" && WHAT[w].kind === "price")) continue;
+        const i = { v: V, seed: 1 + Math.floor(roll(seed, d, w, p) * 1e9), do: d, what: w, where: p, how: o.how || "own", opts: {} };
+        if (!against(i, idea) || (o.works === false && needsWorks(i)) || (o.can && !o.can(i))) continue;
+        let s = p === idea.where ? 1.5 : 0, mine = 0; if (w === idea.what) s += 2;
+        for (const v of voices(i, {})) if (foes[v.who]) { s -= Math.sign(foes[v.who]) * clamp(v.score, -4, 4) * Math.min(2, Math.abs(foes[v.who])) * 0.5; if (v.who === o.who) mine = v.score; }
+        if (!o.who || mine > 1) L.push([s + roll(seed, d, w, p, "c"), i]);
+    }
+    L.sort((a, b) => b[0] - a[0]); const out = [];
+    for (const [, i] of L) if (out.length < n && !out.some(x => x.do === i.do && x.what === i.what)) out.push(i);
+    return out;
+}
+/** What an idea built against another takes from it each beat: while it's only being argued about, and once it stands. */
+export const VS = { on: 6, stands: 14, votes: 3 };
+
 // ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────
 // Row = { v, id, by (player id), n (username), town, i: [do, what, where, how, seed, opts], w: [mayor 0|1, rung, fame, fear, trust] (who she was that day),
 //         t (ms, started), b (beats it has lived: her client counts them while she plays; the relay allows ≤ 1 per BEAT_MS since t),
 //         s: [rush, open] (only what gets built; ms, 0 = not yet: she paid overtime / cut the ribbon — a building's stage comes from t, not b),
-//         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat) }
+//         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat),
+//         p: [[beat, who, act, 0]] (only with a partner: what the other player behind it did, counted on that beat; "join" = the day they came in) }
 // No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
 // never sent, it is rolled here. One answer per player per idea is the relay's to keep.
 export const BEAT_MS = 150000, ROW = { a: 40, c: 60, b: 4000, votes: 40 };
 /** The answers this copy of the rules knows. One it doesn't know (a newer phone's) is left out, never a reason to end anything. */
 export const ANSWERS = ["talk", "pay", "change", "lean", "court"];
+/** What a PARTNER (one other player, asked in) can do about the people fighting it: her words, her coins, her look. Never the sentence
+ *  itself, never the judge: those are the one's who started it. */
+export const HELP = ["talk", "pay", "lean"], JOIN = 8;
+/** What a partner could do about one fight now ([] = nobody's fighting, or not yet). */
+export const helps = (run, who, world) => { const f = run.st === "on" && run.fights.find(x => x.who === who && x.on && x.left); return f ? acts(run, who, world).filter(a => HELP.includes(a.id)) : []; };
 /** Which rules these are: a number made of the data + CODE (count it up when the WORKING of a beat changes, not only a row). A phone and
  *  a relay with different ones can replay the same row to different ends: then the relay ends nothing by itself (server/ideas.mjs). */
-const CODE = 1;
+const CODE = 2;
 export const RULES = Math.floor(roll(CODE, JSON.stringify([TUNE, DO, WHAT, HOW, KINDS, FEELS, SIZES, TUESDAYS, INTERESTS, FIGHTS, RISKS])) * 1e9);
 export const worldFor = row => { const p = WHERE[row.i[2]], w = row.w; return { town: p.town, mayor: w[0] ? p.town : "", rung: w[1], fame: w[2], fear: w[3], nums: { trust: w[4] } }; };
 export const packWorld = (idea, world) => { const w = world || {}, n = (x, m) => clamp(Math.round(Number(x) || 0), 0, m); return [mayorOf(idea, w) ? 1 : 0, n(w.rung, 5), n(w.fame, 3), n(w.fear, 3), clamp(Math.round((w.nums || {}).trust || 0), -100, 100)]; };
@@ -413,14 +448,21 @@ export function cleanRow(raw) {
     const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
     const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ANSWERS.includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
     const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
+    const p = (Array.isArray(raw.p) ? raw.p : []).filter(x => Array.isArray(x) && (x[2] === "join" || (has(INTERESTS, x[1]) && HELP.includes(x[2]) && !(INTERESTS[x[1]].spare && x[2] !== "talk")))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[2] === "join" ? "" : x[1], x[2], 0]).sort((x, y) => x[0] - y[0]);
     const W = raw.w, t0 = Math.max(0, Number(raw.t) || 0), s = Array.isArray(raw.s) && raw.s.length === 2 && raw.s.every(x => typeof x === "number" && isFinite(x) && (x === 0 || x >= t0)) ? { s: [raw.s[0], raw.s[1]] } : {};
-    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s);
+    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s, p.length ? { p } : {});
 }
 /** What other players' answers do on one beat: each counts, each a little less than the one before, so a crowd of friends can't own it. */
 export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, x)); return r1(clamp(f(yes) - f(no), -18, 18)); };
 /** One beat with everything the row says about it: → the same shape as step(). */
 export function rowBeat(run, row, world, b) {
-    const r = step(run, world, b);
+    const did = [];
+    if (run.st === "on") for (const x of row.p || []) if (x[0] === b) {      // (the partner went round before the morning: whether it worked is rolled here too)
+        if (x[2] === "join") { run = Object.assign({}, run, { up: clamp(r1(run.up + JOIN), 1, 100) }); continue; }
+        const f = run.fights.find(y => y.who === x[1] && y.left), q = f && act(run, x[1], x[2], world); if (!q) continue;
+        run = q.run; did.push({ t: "help", who: x[1], act: x[2], ok: q.ok, name: f.name });
+    }
+    const r = step(run, world, b); r.events.unshift(...did);
     if (r.run.st === "on") for (const x of row.c) if (x[0] === b) r.run.up = clamp(r1(r.run.up + tilt(x[1], x[2])), 1, 100);
     if (r.run.st === "on") for (const x of row.a) if (x[0] === b) r.run = act(r.run, x[1], x[2], world, undefined, x[3]).run;
     return r;

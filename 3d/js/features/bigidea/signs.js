@@ -106,7 +106,7 @@ export function signTick(dt) {
     const T = ctx.town, on_ = E.all().length > 0 && T && T.active && T.built && E.live();
     if (!on_) { if (SG.key) drop(); return; }
     const L = signs(T.id).sort((a, b) => (a.run.st === "stands" ? 1 : 0) - (b.run.st === "stands" ? 1 : 0)).slice(0, TUNE.max);
-    const key = L.length ? `${T.id}@${Math.round(PL.ORIGIN.x)},${Math.round(PL.ORIGIN.z)}|` + L.map(s => s.run.id + s.run.st + s.lines[0]).join("|") : "";
+    const key = L.length ? `${T.id}@${Math.round(PL.ORIGIN.x)},${Math.round(PL.ORIGIN.z)}|` + L.map(s => s.run.id + s.run.st + s.lines[0] + (s.run.pn || "")).join("|") : "";
     if (key === SG.key) return;
     drop(); SG.key = key; SG.town = T.id;
     if (key) build(L);
