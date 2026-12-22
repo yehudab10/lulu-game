@@ -174,7 +174,10 @@ export function tickHands(dt) {
         if (P.interact) lower();                                               // (she'd rather talk)
     }
     const held = input.itemHeld || R.force.held;
-    if ((P.item && R.cool <= 0.05) || (R.pend && held)) R.down = 0; else if (R.down >= 0 && held) R.down += dt;
+    if ((P.item && R.cool <= 0.05) || (R.pend && held)) {
+        R.down = 0; R.near = aim();                                             // (who she means stands still from the PRESS: a fast walker was 2 m further on before the wind-up began)
+        if (R.near && !R.near.stunt) { R.near.holdT = Math.max(R.near.holdT || 0, 0.45); R.near.chatT = Math.max(R.near.chatT || 0, 0.45); }
+    } else if (R.down >= 0 && held) R.down += dt;
     R.pend = !!(P.item && R.cool > 0.05);                                       // (pressed at the end of a roll / a swing: remembered while it's held)
     if (R.down < 0) return;
     if (held && R.down >= TUNE.hold) {

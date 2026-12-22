@@ -60,6 +60,7 @@ async function body(t, guests) {
   await B.game(`(() => { const f = ctx.foot.debug.F; f.pos.x = ${at2.x} + 1; f.pos.z = ${at2.z} + 5; return true; })()`);
   await Hp.frames(3); await t.page.keyboard.down("KeyG"); await Hp.frames(12); await Hp.frames(18); await t.page.keyboard.up("KeyG");
   await Hp.until(`${D}.S.hits > 0`, "her hit lands on her own screen", 30000);
+  t.check("he stood still from the press: within reach when it lands", (await g(`${D}.S.hits`)) === 1);
   const saw = await B.until(`(${D}.S.seen | 0) > ${b0.seen}`, "the stranger sees the swing", 40000);
   t.check("a stranger near her sees her hit (on her own update, no message of its own)", !!saw, JSON.stringify(await B.game(`[${D}.S.seen, ${D}.ACT.length, ${D}.played]`)));
   const b1 = await B.game(`({ hits: ${D}.S.hits | 0, coins: ctx.G.coins, hearts: ctx.G.hearts, sus: ctx.foot.chasing })`);
