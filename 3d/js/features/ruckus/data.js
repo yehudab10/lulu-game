@@ -31,15 +31,46 @@ export const WEAPONS = {
     kugel: { name: "a kugel", weight: 0.95, reach: 1.4, noise: 0.9, how: "swing", quick: "poke", snd: "thud", pal: "crumb", word: ["THUDDD!", "DENSE!"], soft: ["DONK!"], charge: "ASSAULT WITH A DENSE KUGEL", spin: 1 },
     trophy: { name: "a bowling trophy", weight: 0.65, reach: 1.45, noise: 0.9, how: "swing", quick: "poke", snd: "gong", pal: "star", word: ["STRIKE!", "CLANG!"], soft: ["TING!"], charge: "ASSAULT WITH A BOWLING TROPHY", spin: 2 },
     lampshade: { name: "a lampshade", weight: 0.2, reach: 1.4, noise: 0.2, how: "swat", quick: "swat", snd: "fwump", pal: "dust", word: ["FLOOMP!", "LIGHTS OUT!"], soft: ["FWIP!"], charge: "ASSAULT WITH A LAMPSHADE", spin: 0 },
+    // 🥧 food + the seltzer: they reach further than her arm (`far` m); a `throws` leaves her hand
+    pie: { name: "a cream pie", weight: 0.2, reach: 1.4, far: 9, throws: true, noise: 0.6, how: "toss", quick: "toss", snd: "slap", pal: "cream", word: ["SPLAT!", "À LA MODE!", "CREAMED!"], soft: ["SPLUTCH!", "PIE!"], charge: "ASSAULT WITH A CREAM PIE", spin: 1 },
+    seltzer: { name: "a seltzer bottle", weight: 0.3, reach: 2, far: 5.5, jet: true, noise: 0.6, how: "poke", quick: "poke", snd: "hiss", pal: "water", word: ["PSSSSHT!", "TWO CENTS PLAIN!"], soft: ["PSSHT!"], charge: "ASSAULT WITH SELTZER", spin: 1 },
+    knish: { name: "a knish", weight: 0.3, reach: 1.4, how: "toss", quick: "toss", snd: "thud", pal: "crumb", word: ["KNISHED!"], soft: ["BONK!"], spin: 0 },
+    slaw: { name: "coleslaw", weight: 0.1, reach: 1.4, how: "toss", quick: "toss", snd: "slap", pal: "slaw", word: ["SLAWED!"], soft: ["SPLUT!"], spin: 0 },
     // theirs
     handbag: { name: "her handbag", weight: 0.8, reach: 1.5, noise: 0.7, how: "swat", quick: "swat", snd: "thud", pal: "star", word: ["HANDBAG!", "THWOCK!"], soft: ["BAG!"], spin: 1 },
 };
 /** What in her bag is swung as itself (the rest — a challah is food and a gift, a hat is somebody's — stays put: bare hands). */
-export const weaponOf = id => (WEAPONS[id] && id !== "hands" && id !== "handbag" ? id : "hands");
+export const weaponOf = id => (WEAPONS[id] && WEAPONS[id].charge && id !== "hands" ? id : "hands");
 
 export const PAL = {
     star: [[1, 0.93, 0.35], [1, 0.8, 0.22], [1, 1, 0.92]], feather: [[1, 1, 1], [0.96, 0.96, 0.99], [0.93, 0.9, 0.97]], dust: [[0.82, 0.77, 0.68], [0.72, 0.67, 0.6], [0.9, 0.87, 0.8]],
+    cream: [[1, 1, 0.97], [1, 0.97, 0.9], [1, 0.93, 0.8]], slaw: [[0.85, 0.95, 0.7], [0.95, 0.6, 0.35], [0.97, 0.98, 0.9]], glass: [[0.75, 0.92, 1], [1, 1, 1], [0.55, 0.8, 0.92]], melon: [[0.95, 0.25, 0.28], [0.3, 0.6, 0.25], [1, 0.5, 0.45]], china: [[1, 1, 1], [0.4, 0.55, 0.9], [0.93, 0.93, 0.96]], wood: [[0.78, 0.58, 0.35], [0.62, 0.43, 0.25], [0.9, 0.75, 0.5]], junk: [[1, 0.85, 0.2], [0.9, 0.3, 0.25], [0.95, 0.95, 0.95]],
     flour: [[1, 0.99, 0.95], [0.96, 0.93, 0.86]], water: [[0.45, 0.78, 1], [0.8, 0.93, 1], [1, 1, 1]], crumb: [[0.85, 0.62, 0.3], [0.95, 0.78, 0.45], [0.7, 0.48, 0.22]],
+};
+
+/** 🥧 What flies and what sticks (food.js). */
+export const FOOD = {
+    pie: { tint: [1, 1, 1], sticks: true }, kugel: { tint: [0.92, 0.72, 0.42], sticks: true, size: 1.05 }, knish: { tint: [0.85, 0.62, 0.35], size: 0.7 }, slaw: { tint: [0.86, 0.95, 0.72], sticks: true, size: 0.8 }, seltzer: { tint: [0.8, 0.93, 1] },
+    /** the fight: r m round it · at most `max` throwing · secs till it burns out · her: how often they mean HER */
+    fight: { r: 11, max: 6, secs: 17, her: 0.3,
+        join: ["I've been waiting MY WHOLE LIFE for this!", "Not my good SHIRT! …okay, NOW it's on.", "FOOD FIIIIIGHT!", "I had this pie for a RECIPE CLUB!", "For the BLOCK ASSOCIATION!"],
+        over: ["*licks a finger* …needs salt.", "Same time next week?", "Who made this one? This is GOOD.", "I have never felt so ALIVE.", "…I have a meeting in ten minutes."],
+        kids: ["*hides a pie behind his back* Hi, sweetie! Nothing!", "Not in front of the KIDS! …later."] },
+};
+/** 🍉 What stands outside the shops (things.js). w: how often · cost: what its owner wants for it */
+export const STUFF = {
+    melons: { w: 3, cost: 14, snd: "crash", pal: "melon", word: ["SPLOOSH!", "MELONS!"], charge: "MELONSLAUGHTER", lines: ["My MELONS! They were at their PEAK!", "I picked those MYSELF! From a TRUCK!"] },
+    china: { w: 2, cost: 22, snd: "smash", pal: "china", word: ["CRASH!", "MAZEL TOV!"], charge: "BREAKING CHINA (THE PLATES)", lines: ["That was a set of TWELVE! Now it's a set of NOTHING!", "Service for EIGHT! Milchig AND fleishig!"] },
+    seltzer: { w: 2, cost: 12, snd: "smash", pal: "glass", word: ["KER-FIZZ!", "TINKLE!"], charge: "UNLAWFUL FIZZ", lines: ["The DEPOSIT on those bottles! FIVE CENTS! EACH!", "Do you know how hard it is to FIND a seltzer man?!"] },
+    board: { w: 3, cost: 8, snd: "crack2", pal: "wood", word: ["KRAK!", "TIMBER!"], charge: "ASSAULT ON A SIGN", lines: ["My SIGN! I spelled everything RIGHT on that one!", "It said SALE! Not SAIL!"] },
+    can: { w: 3, cost: 5, snd: "clang", pal: "junk", word: ["CLANG!", "TRASHED!"], charge: "LITTERING (ENTHUSIASTICALLY)", lines: ["I JUST took that out!", "That was ORGANISED! There was a SYSTEM!"] },
+    window: { w: 0, cost: 28, snd: "smash", pal: "glass", word: ["CRASH!", "KSSSHHH!"], charge: "BREAKING A WINDOW", lines: ["My WINDOW! I just had it WASHED!", "A DOOR! We have a DOOR! It's right THERE!"] },
+};
+export const THINGS = {
+    towns: ["midwood", "lakewood"], share: 0.42, paneOut: 0.12, run: 4.2, stay: 13, sweep: 6, back: 240,
+    body: ["He came through my WHAT?!", "I heard a crash. I heard a SCREAM. I heard my INSURANCE go up."],
+    paid: ["{n} coins. And I'm being NICE.", "Good. {n}. Now help me sw— no. Don't touch ANYTHING."], tab: ["{n}. And that's WITH the other one. We TALK on this avenue.", "{n}. Moishe down the block told me ALL about you."],
+    broke: ["THIS is what you have?! …I'll write down the rest.", "I'm putting it on a TAB. The whole AVENUE has the tab."], ran: ["Run! RUN! We know your MOTHER!", "It goes on your TAB! We ALL have the tab!"],
 };
 
 /** HOW TEN KINDS OF PEOPLE ANSWER. Who is which is theirs for good (seeded from the person), leaning on `w` (woman) / `m` (man) only by
@@ -52,6 +83,11 @@ export const NATURES = {
     cousins: { w: 2, m: 3, calls: 3, lines: ["SHMULI! MENDY! She HIT me!", "You know how many COUSINS I have?!"], none: ["They're coming! …there's traffic. They're COMING, though."] },
     lawyer: { w: 2, m: 3, sues: 12, lines: ["My cousin is a LAWYER. I'M my cousin.", "Pain. Suffering. Dry cleaning. You've been SERVED."], broke: ["You have HOW much? …forget it. I'll frame the bruise."] },
     back: { w: 2, m: 2, lines: ["Wait. Wait! My BACK! Thirty years — it's FIXED!", "*crack* …ohhh. That's better than the chiropractor."] },
+};
+/** 👮🦹 The ones another feature runs (guests.js): they fly like everybody else, then their own story goes on. */
+export const GUESTS = {
+    cop: { lines: ["That's MY hat! …it WAS my hat.", "Assaulting an OFFICER! With a… what IS that?", "*spits out a feather* …you're in SO much trouble.", "I had TWO weeks to vacation!"], again: ["AGAIN?! I have a WITNESS! …he's asleep.", "I'm writing this DOWN! …where's my pen?", "Dispatch? She did it AGAIN."] },
+    crook: { lines: ["Okay! OKAY!"] },
 };
 /** What the people who only SAW it do (each: a share of them, a pose, lines). */
 export const ONLOOKERS = {
@@ -70,6 +106,7 @@ export const LINES = {
     day: ["Not today.", "It's Shabbos. Today even I'm nice."],
     miss: ["*whiff* …I was AIMING there.", "*spins all the way round* …everything's fine."],
     ow: ["OW! …okay. I had that coming.", "*sees birds* …pretty.", "Is my hair okay?"],
+    yum: ["*licks* …banana cream. Okay.", "In my HAIR?!", "*wipes one eye* Who threw that. WHO."],
     eyeOut: ["*tenderly* …I think that's a shiner."],
     walk: ["And STAY gone!", "Yeah, you WALK!", "I know where you PARK!"],
 };

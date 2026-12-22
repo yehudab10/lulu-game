@@ -49,6 +49,11 @@ export const SWINGS = {
             S.sy = 1 - 0.07 * u; S.sx = S.sz = 1 + 0.04 * u; S.roll = Math.sin(t * 28) * 0.025 * P;
         } else strikeOut(S, k, P, { armR: -1.45, armRz: 0.85, armL: 0.2, armLz: 0.7, lean: 0.2, turn: 0.95, legL: -0.4, legR: 0.35 });
     },
+    // over the shoulder like a waiter with a grudge: the pie goes back, a leg goes up, and away it goes
+    toss(S, k, P, t) {
+        if (k <= 1) { const u = ease(k); pose(S, { armR: lerp(-0.4, -2.75, u), armRz: -0.55 * u, elbow: 1.5 * u, armL: -1.5 * u, armLz: -0.1, lean: -0.26 * u - 0.1 * P, turn: -0.5 * u, legL: -0.55 * u, legR: 0.2 * u, knee: 0.35 * u }); S.sy = 1 + 0.04 * u; S.roll = Math.sin(t * 22) * 0.02 * P; }
+        else strikeOut(S, k, P, { armR: -1.35, armRz: 0.12, armL: 0.55, armLz: 0.3, lean: 0.45, turn: 0.45, legL: -0.35, legR: 0.55 });
+    },
     // both palms: get OUT of it
     shove(S, k, P) {
         if (k <= 1) { const u = ease(k); pose(S, { armR: -1.1 * u, armL: -1.1 * u, armRz: 0.15, armLz: -0.15, elbow: 1.7 * u, lean: -0.22 * u, legR: 0.3 * u, legL: -0.2 * u }); }

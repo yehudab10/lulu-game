@@ -445,7 +445,9 @@ export function hasAct(kind) { if (!kind) return false; return kind.startsWith("
  *  and plays nothing). */
 export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER", "ROLL", "RING", "NAP", "DRY",
     // 💥 features/ruckus: RK:<weapon>:<1 = a big one> (drawn by ctx.ruckus.playOther; still append only)
-    ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`])];
+    ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]),
+    // (step 2: food)
+    ...["pie", "seltzer"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`])];
 /** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
 export function otherEnv(person) {
     if (!person || !person.obj) return null;
