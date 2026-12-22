@@ -109,7 +109,7 @@ addPiece("crowd", root => {
         const S = CROWD.stats;
         if (far) { if (lodT === 0) lod.add(p, p.cols, mat4(x, a.y || 0.08, z, h, p.s * (a.sit ? 0.82 : 1), a.lean || 0)); return null; }
         const R = sets && (sets[p.look] || sets.man); if (!R) return null;
-        const thin = d > N.d[0] || R.n >= N.near, i = R.add(p, p.cols, R.skinned ? thin : undefined); if (i < 0) return null;
+        const thin = d > N.d[0] || (p.thrift && tier === "low") || R.n >= N.near, i = R.add(p, p.cols, R.skinned ? thin : undefined); if (i < 0) return null;
         S.drawn++; const root4 = mat4(x, a.y || 0.08, z, h, p.s);
         if (R.skinned) { const hand = R.posePerson(i, root4, a); return hand; }
         R.pose(i, "Body", root4, _q.setFromEuler(_e.set(a.bodyX || 0, 0, 0)), _p.set(0, 0, 0)); R.pose(i, "Arm_L", root4, _q.setFromEuler(_e.set(a.armL || 0, 0, a.armLz || 0))); R.pose(i, "Arm_R", root4, _q.setFromEuler(_e.set(a.armR || 0, 0, a.armRz || 0))); R.pose(i, "Leg_L", root4, _q.setFromEuler(_e.set(a.legL || 0, 0, 0))); R.pose(i, "Leg_R", root4, _q.setFromEuler(_e.set(a.legR || 0, 0, 0))); if (R.parts._rest) R.pose(i, "_rest", root4);
@@ -133,7 +133,7 @@ addPiece("crowd", root => {
                 if (watch && !a.sit) watch.push({ x, z });      // (tests: where everybody really stands this frame)
                 const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz); if (d > 5 && dx * dir.x + dz * dir.z < -2) return;
                 if (d > 150 || (d < 10 && inTheWay(x, z, d))) return; if (d < 16 && !a.sit) nearest.push({ d, x, z });
-                const R = sets[p.look] || sets.man, far = d > N.d[1] || (R.skinned ? R.n >= N.near && R.nMid >= N.mid : R.n >= N.near + 4);
+                const R = sets[p.look] || sets.man, far = d > N.d[1] || (p.thrift && tier === "low" && d > 7) || (R.skinned ? R.n >= N.near && R.nMid >= N.mid : R.n >= N.near + 4);
                 const hand = pose(p, x, z, h, a, d, far);
                 if (a.phone && np < 48 && d < 60 && lodT === lodT) { const c = Math.cos(h), s = Math.sin(h), q = a.phone === 2 ? [0.1, 1.78, 0.62] : [0.06, 1.72, 0.5]; ph.setMatrixAt(np++, _m2.makeRotationY(h).setPosition(x + (q[0] * c + q[2] * s) * p.s, q[1] * p.s + 0.08, z + (-q[0] * s + q[2] * c) * p.s)); }
                 if (rain && !a.sit && p.i % 5 && nu < 90 && d < 80) { um.setColorAt(nu, uc[p.i % 6]); um.setMatrixAt(nu++, _m2.makeRotationY(h).setPosition(x, 0.08, z)); }
@@ -162,7 +162,7 @@ addPiece("crowd", root => {
             const go = (w, k = 0) => { const q = walkerAt(w, t), s = Math.sin((t * w.v * 4.6 + w.ph)) * q.walk; let x = q.x, z = q.z; if (her && ctx.foot && ctx.foot.active) { const ex = x - her.x, ez = z - her.z, ed = Math.hypot(ex, ez); if (ed < 1.1) { const f = (1.1 - ed) * 0.9 / (ed || 1); x += ex * f; z += ez * f; } } one(w, x, z, q.h, q.up ? { bodyX: -0.14, armR: w.i % 2 ? -1.75 : 0, armL: w.i % 2 ? -1.75 : 0, elbowL: 0.9, elbowR: 0.9 * (w.i % 2), phone: w.i % 2 ? 1 : 0 } : { armL: s * 0.6, armR: k ? -2.9 : -s * 0.6, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, elbowL: 0.25, elbowR: k ? 0 : 0.25 }); return q; };
             for (let i = 0; i < nW; i++) go(walk[i]);
             const nC = Math.round(N.cross * full); for (let i = 0; i < nC; i++) { const w = cross[i], q = crosserAt(w, t), s = Math.sin(t * w.v * 4.6 + w.ph) * q.walk; one(w, q.x, q.z, q.h, { armL: s * 0.6, armR: w.phone ? -1.2 : -s * 0.6, elbowR: w.phone ? 1.4 : 0.25, elbowL: 0.25, legL: -s * 0.55, legR: s * 0.55, kneeL: Math.max(0, s) * 0.6, kneeR: Math.max(0, -s) * 0.6, bodyX: w.phone ? 0.14 : 0 }); }
-            for (const q of CROWD.extra) { let p = riders.get(q.id); if (!p) riders.set(q.id, p = Object.assign(person(q.id), { s: q.s || 1 })); q.a.y = q.y; one(p, q.x, q.z, q.h + (q.dh || 0), q.a); } CROWD.extra.length = 0;      // (drawn: whoever ticks before or after this one puts them there anew)
+            for (const q of CROWD.extra) { let p = riders.get(q.id); if (!p) riders.set(q.id, p = Object.assign(person(q.id), { s: q.s || 1, thrift: q.id >= 9503 && q.id <= 9506 })); q.a.y = q.y; one(p, q.x, q.z, q.h + (q.dh || 0), q.a); } CROWD.extra.length = 0;      // (drawn: whoever ticks before or after this one puts them there anew)
             const showT = !holy && !eve; flag.visible = pole.visible = showT; if (showT) for (const w of tour) { const q = go(w, w.lead ? 1 : 0); if (w.lead) for (const m of [flag, pole]) { m.position.set(q.x + Math.cos(q.h) * -0.2, 0.05, q.z + Math.sin(q.h) * 0.2); m.rotation.y = q.h + (m === flag ? Math.sin(t * 3) * 0.25 : 0); } }
             for (const R of Object.values(sets)) R.end(); if (lodT === 0) lod.end();
             ph.count = np; ph.visible = np > 0; if (np) ph.instanceMatrix.needsUpdate = true; um.count = nu; um.visible = nu > 0; if (nu) { um.instanceMatrix.needsUpdate = true; if (um.instanceColor) um.instanceColor.needsUpdate = true; }

@@ -9,6 +9,8 @@ import { Screen, ASPECT } from "./screen.js";
 import { POSTERS } from "./films/index.js";
 const RED = "#96202E", DEEP = "#5E1420", GOLD = "#D9A93A", WOOD = "#5A3626", CREAM = "#F0DFBE", TEAL = "#2F7F86";
 const PEOPLE = { low: 18, medium: 28, high: 38 };
+/** A laugh rolls away from where it started: a little later and a little less with every row. */
+const rolls = (r, s, late) => { const d = Math.hypot(s.x - r.x, s.z - r.z), u = r.t - d * 0.16; return u < 0 || late > 0.8 ? 0 : r.k * Math.max(0, 1 - d / 5.5) * Math.min(1, u / 0.2) * Math.max(0, 1 - u / 1.5); };
 export function buildHouse(rt) {
     const own = owner(rt), D = {}, set = rt.set, W2 = H.W / 2, lobby = D.lobby = new THREE.Group(), hall = D.hall = new THREE.Group(), T = PEOPLE[(ctx.gfx && ctx.gfx.tier) || "medium"] || 28; lobby.name = "DentLobby"; hall.name = "DentHall"; rt.add(lobby); rt.add(hall); rt.cols.length = 0; const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const BASE = { hemi: set.hemi.intensity, sun: set.sun.intensity, key: set.keyLevel, fill: set.fill.intensity };
@@ -57,7 +59,7 @@ export function buildHouse(rt) {
     /** o: { fill 0…1, t, laugh, clap, gasp, skip(x, z), eye, her, lobby, angry {x, z, k} } */
     D.audience = o => {
         for (const R of rig) R.begin(); const t = o.t; if (D.hall.visible) for (const p of PP) {
-            const k = Math.max(0, Math.min(1, o.fill * PP.length - p.i)); if (k <= 0 || o.skip(p.s.x, p.s.z)) continue; const dx = p.s.x - o.eye.x, dz = p.s.z - o.eye.z, dd = dx * dx + dz * dz; if (dd < 0.7) continue; const y = floorAt(0, p.s.z), q = p.ph + t, la = o.laugh * (p.late < 0.88 ? 1 : 0.2), cl = Math.max(0, Math.min(1, o.clap * 1.4 - p.late * 0.5)), eat = Math.max(0, Math.sin(q * 0.9)) ** 6;
+            const k = Math.max(0, Math.min(1, o.fill * PP.length - p.i)); if (k <= 0 || o.skip(p.s.x, p.s.z)) continue; const dx = p.s.x - o.eye.x, dz = p.s.z - o.eye.z, dd = dx * dx + dz * dz; if (dd < 0.7) continue; const y = floorAt(0, p.s.z), q = p.ph + t, la = Math.max(o.laugh * (p.late < 0.88 ? 1 : 0.2), o.rip ? rolls(o.rip, p.s, p.late) : 0), cl = Math.max(0, Math.min(1, o.clap * 1.4 - p.late * 0.5)), eat = Math.max(0, Math.sin(q * 0.9)) ** 6;
             a.legL = a.legR = -1.4; a.kneeL = a.kneeR = 1.4; a.bodyDy = -0.35 + la * 0.03 * Math.abs(Math.sin(q * 9)) - (1 - k) * 0.3; a.bodyX = 0.03 * Math.sin(q * 0.6) + la * (0.15 * Math.sin(q * 2.1) - 0.08) - 0.2 * o.gasp; a.armL = -0.45; a.armR = -0.45 - 1.5 * eat * (1 - cl); a.armLz = 0.05; a.armRz = -0.05 + 0.4 * eat; if (cl > 0) { const b = 0.5 + 0.5 * Math.sin(q * 13); a.armL = a.armR = -0.45 - 0.9 * cl; a.armLz = 0.05 + cl * (-0.42 + b * 0.62); a.armRz = -a.armLz; }
             let ry = 0.05 * Math.sin(q * 0.7) - p.s.x * 0.05; if (o.angry) { const w = o.angry.k * (1.2 - Math.hypot(p.s.x - o.angry.x, p.s.z - o.angry.z) * 0.22); if (w > 0) ry += Math.atan2(o.angry.x - p.s.x, o.angry.z - p.s.z) * Math.min(1, w); } put(p, p.s.x, y, p.s.z + 0.02, ry, dd > 30);
         }

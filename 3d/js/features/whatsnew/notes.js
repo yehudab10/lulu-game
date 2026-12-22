@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "dent-popcorn", date: "2026-12-22", kind: "small", emoji: "🍿", title: "Pass the popcorn",
+        text: "Sit next to a friend at the Dent and hold out the tub. And if you both start laughing at the same time… good luck stopping." },
     { id: "the-dent", date: "2026-12-22", kind: "small", emoji: "🎬", title: "The Dent is open",
         text: "Midwood's old movie house has three pictures, fresh popcorn and a very tall man in front of you. If the film breaks, run up and help." },
     { id: "ruckus-pals", date: "2026-12-22", kind: "small", emoji: "🤝", title: "Square up with a friend",
@@ -45,6 +47,10 @@ export const NOTES = [
         text: "Ask Yankel for Mrs. Ganz. Leave her on your car, or next to your snack machine. Nobody will touch it. Nobody will come near it." },
     { id: "in-it-together", date: "2026-12-22", kind: "small", emoji: "🤝", title: "In it together",
         text: "Like somebody's idea? Ask to go in on it. You share the bills, the arguments and the blame. If the judge calls, bring a friend." },
+    { id: "potato-cellar", date: "2026-12-22", kind: "small", emoji: "🥔", title: "You like comedy?",
+        text: "Five comics tell jokes in a cellar by Times Square-ish. Two seltzers minimum. Then the microphone's yours. Good luck." },
+    { id: "square-stands", date: "2026-12-22", kind: "small", emoji: "🖍️", title: "Drawn on the square",
+        text: "Zelig draws you just as you're dressed, for your wall. Malky's snow globe snows parking tickets. And the CD is FREE. Sort of." },
     { id: "being-known", date: "2026-12-22", kind: "small", emoji: "🌟", title: "They know your face",
         text: "Get famous at the Schmaltz: friends in the seats see you up there, the Grill finds you a table, and even a policeman may have a favorite." },
     { id: "schmaltz-theater", date: "2026-12-22", kind: "big", emoji: "🎭", title: "The curtain goes up",

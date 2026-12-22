@@ -1332,6 +1332,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
 | broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). In the show or in the finale's line she is drawn on every other phone from the same score: a room's own pose bits (`def.shareBits` / `mate`, `friends.js`: which part, out of step, the hook), 0 messages, late-comers too. Hers alone: strikes. |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | adspend | **on** | The companies on the screens are a function of the world's clock + the shared tape: 0 messages. Players' ads: the relay's `/ads/*` (`WORLD.ads`; a list ≤ every 5 min near the square, one write a purchase); with it off, hers is on her own phone. Hers alone: the coins, the figures, Mordy's talk. |
@@ -6908,6 +6909,9 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Her ad** lives in `lulu3dSave.adspend` (`ads`, `ran`, `heat`, `boss`); `settle()` brings the figures after two days, the Commission, the end of the week. The relay's part (`net.js`): config once a session,
   the list ≤ 1 in 5 minutes and only near the square, a write only when she buys; an ad the relay doesn't know yet is sent when it answers again.
 - `corporate/rules.js › ADSPEND.by(co, day, income)` puts the ads into the books; `playershops/orders.js › pay` multiplies the margin; `banter/ads.js › SPONSOR.by()` the highway's rented board.
+
+## 🥔 The Potato Cellar (`features/comedy/`, ci/midtown)
+`data.js` = every word (comics, MC, Perl, hecklers, her premises × endings). `show.js` (pure, Node can import it) = `evening(r)` → lines with start + length + laugh, `at(second)` → the line, the laugh and who's on now (`ROUND` seconds a round, the order moves on by one each round), `chart()` = her set as moments for the theater's game (`broadway/play.js`: "wrong" = pick the ending, a "note" = the pause; her own clock jumps on when she has picked), `laughOf`, `verdict`, `pack / unpack` = the eight bits others get (`def.shareBits` / `mate`). `room.js` = the interior: the comics are ordinary room people shown when it's their turn, the audience is wallst's instanced crowd sitting, the captions + babble are the theater's. Add a comic = one entry in `COMICS`. Tests hold the clock with `Room.R.s`, the dice with `Room.R.seed`.
 
 ## The Dent (`features/cinema/`, roadmap 86, `ci/cinema`)
 
