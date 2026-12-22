@@ -21,7 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 module.exports = {
   name: "friends",
-  fast: false,     // (two pages on the relay, which keep a REAL performance.now: flaky on the fast clock — 1 red in 2 full runs — the old clock)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: Q(URL),
   save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
@@ -201,7 +201,9 @@ async function body(t, pages) {
     await B.game(`ctx.group.vote.yes()`);
     const go = await A.until(`(ctx.openworld.game || {}).k === "race" && ctx.openworld.game.ph === "go"`, "A: B's in → the race starts", 60000) && await B.until(`(ctx.openworld.game || {}).ph === "go"`, "B: the race starts", 60000);
     t.check("B hops in → the race starts for both, still in 🌍 Free Roam on their own runs", go && await A.game(`ctx.party.activity.k === "roam" && ctx.G.mode === "cruise"`) && await B.game(`ctx.party.activity.k === "roam" && ctx.G.mode === "cruise"`));
-    await A.game(`ctx.openworld.end()`);
+    // (the group's host ends it — who that is depends on whose game was there first)
+    const ended = await A.game(`ctx.openworld.end()`) ? "A" : await B.game(`ctx.openworld.end()`) ? "B" : "";
+    t.check(`the group's host ends the race (${ended || "nobody could"})`, !!ended, JSON.stringify([await A.game(`ctx.party.isHost`), await B.game(`ctx.party.isHost`)]));
     t.check("…and when it's over they just carry on (no lobby)", await A.until(`(ctx.openworld.game || {}).ph === "done" && ctx.party.activity.k === "roam"`, "A: the race is over", 60000) && await B.until(`(ctx.openworld.game || {}).ph === "done"`, "B: the race is over", 60000));
     await A.until(`ctx.state === "playing" || ctx.state === "footRun"`, "A: roaming again", 60000);
     await A.game(`(ctx.phone.isOpen && ctx.phone.closePhone(), true)`); await B.game(`(ctx.phone.isOpen && ctx.phone.closePhone(), true)`);

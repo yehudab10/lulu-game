@@ -73,6 +73,7 @@ export const SLOTS = [
         { id: "tsq_photo", icon: "🎥", name: "You, forty feet wide", price: 0, earned: true, desc: "Off the big screen at Times Square-ish. Four coins. Your hair looks fine." },
         { id: "coney_poster", icon: "🎢", name: "The Krechtzer poster", price: 0, earned: true, desc: "Groaning since 1931. From the boardwalk, for a fistful of tickets." },
         // (🔦 EARNED at the end of a trail — features/secrets grants them, once per trail; never sold)
+        { id: "ruckus_belt", icon: "🏆", name: "Zlata's belt, framed", price: 0, earned: true, desc: "Champion of Pincus's Gym. Before you: one bubbe, sixty years." },
         { id: "secrets_redpen", icon: "🖊️", name: "The Red Pen, framed", price: 0, earned: true, desc: "The pen that wrote every loan on the block. Retired." },
         { id: "secrets_twenty", icon: "💵", name: "A framed wet twenty", price: 0, earned: true, desc: "Still a little damp. Not legal tender. Legal souvenir." },
         { id: "secrets_blanket", icon: "🧺", name: "The Golden Blanket", price: 0, earned: true, desc: "Too short for the crates. Just right for the wall." },

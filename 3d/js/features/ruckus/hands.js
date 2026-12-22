@@ -37,7 +37,7 @@ export function aim(r = null) {
     let best = null, bs = -9;
     if (r == null) r = lookR();
     const list = offers(me.x, me.z, r).map(o => ({ p: o.p, d: o.d, x: o.p.x, z: o.p.z }));
-    for (const a of ACT) if (a.mode === "fight" || a.mode === "lawyer" || a.mode === "back") list.push({ p: a.p, d: Math.hypot(a.b.S.x - me.x, a.b.S.z - me.z) - 0.6, x: a.b.S.x, z: a.b.S.z });
+    for (const a of ACT) if (a.mode === "fight" || a.mode === "lawyer" || a.mode === "back" || a.mode === "mug" || a.mode === "collect") list.push({ p: a.p, d: Math.hypot(a.b.S.x - me.x, a.b.S.z - me.z) - 0.6, x: a.b.S.x, z: a.b.S.z });
     for (const o of guests(me.x, me.z, r + 0.8)) list.push({ p: o.p, d: o.d - 0.8, x: o.p.x, z: o.p.z });          // (a cop on her tail, a crook: he comes at her)
     for (const o of list) {
         if (o.d > r) continue;

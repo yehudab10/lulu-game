@@ -11,7 +11,7 @@ const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,together,b
 
 module.exports = {
   name: "lapseam",
-  fast: false,          // (two relay pages: a real performance.now — the party clock runs on it)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 960, height: 540 },
   query: Q(URL),
   save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },

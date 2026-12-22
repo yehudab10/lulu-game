@@ -150,17 +150,25 @@ function callShomrim(ev) {
     emit("heist:snatch", { phase: "called", mode: ev.mode });
 }
 /** …and they do: every coin he took, no bonus. */
-function shomrimBack(ev) {
+function shomrimBack(ev, html = "") {
     ev.phase = "out"; ev.t = 0;
     wallet.add(ev.take);
     ctx.G.coins = (ctx.G.coins || 0) + ev.take;
     sfx.coin();
-    H.banner(SNATCH.shomrimBack(ev.take), 2600, { key: "heist:snatch", prio: 3 });
+    H.banner(html || SNATCH.shomrimBack(ev.take), 2600, { key: "heist:snatch", prio: 3 });
     setChip(null); setBeacon(null);
     if (ev.row) { hideRow(); ev.row = false; }
-    remember("snatch", { got: true, n: ev.take, shomrim: true });
-    emit("heist:snatch", { phase: "shomrim", n: ev.take, mode: ev.mode });
+    remember("snatch", { got: true, n: ev.take, shomrim: !html });
+    emit("heist:snatch", { phase: html ? "animal" : "shomrim", n: ev.take, mode: ev.mode });
     endSnatch();
+}
+/** 🐕 (features/animals) her animal answers him: while he creeps up he's off empty-handed; as he sputters away every coin comes back, no bonus. */
+export function animalStops(name = "The dog") {
+    const ev = SN.ev; if (!ev || ev.mode !== "foot") return false;
+    if (ev.phase === "warn") { dodge(ev, "animal"); return true; }
+    if (ev.phase !== "flee") return false;
+    ev.tip = 1.25; shomrimBack(ev, `<b>🛵 ${name} got it back! +${ev.take} 💰</b>`);
+    return true;
 }
 function dodge(ev, how) {
     if (ev.phase !== "warn") return;
@@ -314,6 +322,13 @@ function theftTick(dt) {
         }
         if (ev.t > 3) endTheft();
     }
+}
+/** 🪿 (features/animals) a goose is standing by her car: he takes one look. */
+export function gooseGuards() {
+    const ev = CT.ev; if (!ev || ev.phase !== "sneak") return false;
+    ev.phase = "bolt"; ev.t = 0; npcSays(ev.p.obj, pick(["There's a GOOSE on it!", "That's no alarm. That's worse."]), 1.8);
+    stat("heistTheftStopped", 1); emit("heist:theft", { phase: "stopped", by: "goose" });
+    return true;
 }
 /** 🚨 an alarmed car: it whoops at the handle, he bolts — the theft never happens. */
 function alarm(ev) {

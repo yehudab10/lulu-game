@@ -12,7 +12,7 @@
 //   pictures → smoke-shots/3d-trade-*.png (--shots); the looked-at ones copied to 3d/docs/qa/trade-*.png
 module.exports = {
   name: "trade",
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   query: "&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport,abroad,market,law,trade&abroad=il&town=jerusalem",

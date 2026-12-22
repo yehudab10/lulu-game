@@ -135,6 +135,7 @@ export function looseTick(dt) {
     for (const m of G.mem) step(G, m, dt, me, sheep, w);
     LS.wire = w.length > 1 ? w : null;
     if (G.bounce > 0) { G.bounce = Math.max(0, G.bounce - dt * 1.9); G.wagon.group.rotation.z = Math.sin(G.bounce * 17) * 0.035 * G.bounce; G.wagon.group.position.y = -Math.abs(Math.sin(G.bounce * 14)) * 0.05 * G.bounce; }
+    if (G.owe && LS.t - G.shareAt >= 12) share(G);
     zalmen(G, dt, me);
 }
 function step(G, m, dt, me, sheep, w) {
@@ -150,8 +151,14 @@ function step(G, m, dt, me, sheep, w) {
         if (m.have || !th) {
             const q = m.have || G.kind === "herd" ? wish(m, m.have ? PL : [], G, sheep.filter(s => s !== m)) : { v: 0, vx: 0, vz: 0, why: "stand" }; why = q.why;
             m.v += (q.v - m.v) * Math.min(1, dt * (q.v > m.v ? 6 : 4));
-            if (q.v > 0) { const turn = Math.atan2(q.vx, q.vz); m.h += wrap(turn - m.h) * Math.min(1, dt * (m.sp === "chicken" ? 11 : 6)); }
-            if (m.v > 0.03) { m.x += Math.sin(m.h) * m.v * dt; m.z += Math.cos(m.h) * m.v * dt; push(m, dt); }
+            if (q.v > 0) { const turn = Math.atan2(q.vx, q.vz) + (m.veerT > 0 ? m.veer * 1.35 : 0); m.h += wrap(turn - m.h) * Math.min(1, dt * (m.sp === "chicken" ? 11 : 6)); }
+            if (m.veerT > 0) m.veerT -= dt;
+            if (m.v > 0.03) {
+                const px = m.x, pz = m.z; m.x += Math.sin(m.h) * m.v * dt; m.z += Math.cos(m.h) * m.v * dt; push(m, dt);
+                // (running on the spot: a parked car, a tree, a bench in the way: round it, the other way if that was no better)
+                m.stuckT = m.v > 0.8 && Math.hypot(m.x - px, m.z - pz) < m.v * dt * 0.45 ? (m.stuckT || 0) + dt : Math.max(0, (m.stuckT || 0) - dt * 2);
+                if (m.stuckT > 0.35) { m.stuckT = 0; m.veer = m.veer && LS.t - m.veerAt < 6 ? -m.veer : m.veer || (m.i % 2 ? 1 : -1); m.veerAt = LS.t; m.veerT = 1.1; note("round", { i: m.i }); }
+            }
             if (q.eats && q.eats.me && (m.biteT = (m.biteT || 0) + dt) > 0.5) { m.biteT = 0; setGrass(false); m.eatT = 3.4; voice("moo", A0.group); herSay(pickOf(LL.bite)); note("bite"); }
             if (why === "gate" && Math.hypot(G.gate.x - m.x, G.gate.z - m.z) < H.gate) { m.ramp = 0.001; m.from = { x: m.x, z: m.z }; A.sfxFoley("thud"); }
             if (m.have) w.push(m.i, Math.round((m.x - G.x) * 10), Math.round((m.z - G.z) * 10));
@@ -178,7 +185,8 @@ function aboard(G, m) {
     const left = G.mem.length - bits(G.mask); if (left > 0) return manSay(G, pickOf(LL.more).replace("{n}", left), 2.2);
     if (!(G.doneT >= 0)) finish(G);
 }
-function share(G) { try { const k = ctx.mp && ctx.mp.memKey && ctx.mp.memKey("loose", G.key); if (k && ctx.mp.note) ctx.mp.note(k, { lo: G.key, m: G.mask }, 15 * 60000); } catch (e) { /* only here */ } }
+/** (the relay takes 6 notes a minute from one player: the mask is the whole story, so the ones in between can wait their turn; the last goes at once) */
+function share(G) { const all = bits(G.mask) === G.mem.length; if (!all && LS.t - (G.shareAt == null ? -99 : G.shareAt) < 12) { G.owe = true; return; } G.shareAt = LS.t; G.owe = false; try { const k = ctx.mp && ctx.mp.memKey && ctx.mp.memKey("loose", G.key); if (k && ctx.mp.note) ctx.mp.note(k, { lo: G.key, m: G.mask }, 15 * 60000); } catch (e) { /* only here */ } }
 on("mp:note", e => {
     const d = e && e.d; if (!d || typeof d.lo !== "string" || !Number.isInteger(d.m) || d.m < 0 || d.m > 63) return;
     LS.mask.set(d.lo, (LS.mask.get(d.lo) | 0) | d.m); const G = LS.G; if (!G || G.key !== d.lo) return;

@@ -124,6 +124,15 @@ export const ROWS = [
       line: () => "You're the one they pulled up on the stage at the Schmaltz! My wife saw it. She says you kick like somebody getting out of a car.",
       effect: (c, A) => A.boost("fed", "Sol"), knows: () => "saw you on stage. Well, his wife did." },
 
+    { id: "imaStar", who: "ima", where: "text", cap: { days: 9999 },
+      when: c => c.stat("onStage") >= 6,
+      line: () => "Mrs. Glick's nephew paid SIXTY coins to see you be a radiator. I see you for free and you don't call. There's food in your bag.",
+      effect: (c, A) => A.boost("fed", "Ima"), knows: () => "tells everybody her daughter's on Broadway. She says it like a diagnosis." },
+    { id: "solShow", who: "sol", where: "bar", person: ["bartender"], cap: { days: 9999 },
+      when: c => c.stat("ownShows") >= 1,
+      line: () => "You put on a SHOW? With your own money? Sit. Eat. People who do that don't get to eat again for a while.",
+      effect: (c, A) => A.boost("fed", "Sol"), knows: () => "knows you put your own money in a show. He's worried." },
+
     // ── 🤵 Lenny: a big losing day → the host's sympathy plate at the buffet (🍽️ fed — food, never coins) ──
     { id: "hostLoss", who: "host", where: "text", cap: { days: 1 }, adult: true,
       when: c => c.loss() >= TUNE.bigLoss,

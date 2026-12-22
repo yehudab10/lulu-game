@@ -410,7 +410,10 @@ export class LookPerson extends Person {
         const P = this.obj.position, lp = this.lockAt || (this.lockAt = { x: P.x, y: P.y, z: P.z });
         if (Math.hypot(P.x - lp.x, P.y - lp.y, P.z - lp.z) > 1.0) for (const k of L) { k.on = false; k.w = 0; }
         lp.x = P.x; lp.y = P.y; lp.z = P.z;
-        if (!on) { for (const k of L) { k.on = false; k.w = 0; } return; }
+        // (off the ground: the pinned feet let go in ONE frame, and a leg that had been reaching for its spot — she jumped
+        //  mid-step, or off a foot she'd just shifted — sprang 25° straight. Where the legs were is kept: poses() eases out of it)
+        const H = this.legWas || (this.legWas = { t: 1, q: [0, 1, 2, 3].map(() => new THREE.Quaternion()) });
+        if (!on) { H.t = opts.air ? Math.min(1, H.t + dt * 6) : 1; for (const k of L) { k.on = false; k.w = 0; } return; }
         this.rig.parent.updateWorldMatrix(true, false);          // (her root AND every node between it and the armature: where she is NOW)
         this.ankles(_ank);
         const sc = this.obj.matrixWorld.getMaxScaleOnAxis() || 1, win = W.run > W.walk ? G.runWin : G.walkWin;
@@ -457,6 +460,7 @@ export class LookPerson extends Person {
                 if (_gv.y < lift) { _gv.y = lift; twoBoneIK(i ? B.ThighR : B.ThighL, i ? B.ShinR : B.ShinL, foot, _ikG.copy(_gv), sc); }
             }
         }
+        H.t = 0; H.q[0].copy(B.ThighL.quaternion); H.q[1].copy(B.ThighR.quaternion); H.q[2].copy(B.ShinL.quaternion); H.q[3].copy(B.ShinR.quaternion);
     }
 
     /** Her ankles in the frame the armature stands in (model metres): heights + how far forward. */
@@ -565,6 +569,8 @@ export class LookPerson extends Person {
             poseBone(B.ThighL, legs[0], 0, 0, jw); poseBone(B.ThighR, legs[1], 0, 0, jw);
             // knees that bend (the old model had none): a sit folds them, the jump tucks the front one
             poseBone(B.ShinL, o.sit ? knee : jumping ? 1.1 : 0.1, 0, 0, jw); poseBone(B.ShinR, o.sit ? knee : jumping ? 0.4 : 0.1, 0, 0, jw);
+            const H = this.legWas;      // (just off the ground: out of where the planted feet had them — plantFeet)
+            if (o.air && jumping && H && H.t < 1) { const u = 1 - smooth01(H.t); B.ThighL.quaternion.slerp(H.q[0], u); B.ThighR.quaternion.slerp(H.q[1], u); B.ShinL.quaternion.slerp(H.q[2], u); B.ShinR.quaternion.slerp(H.q[3], u); }
         }
         if (armL) { poseBone(B.UpperArmL, armL[0], armL[1], 0, jw); poseBone(B.ForeArmL, o.cuffed ? CUFFED.fore : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }
         if (armR) { poseBone(B.UpperArmR, armR[0], armR[1], 0, jw); poseBone(B.ForeArmR, o.cuffed ? CUFFED.fore : o.facepalm && !jumping ? -1.2 : o.clap || o.stop ? -0.25 : -0.12, 0, 0, jw); }

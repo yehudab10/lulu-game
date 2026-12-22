@@ -319,12 +319,13 @@ module.exports = {
       await g(`(() => { ctx.tamper.endAll(); return true; })()`);
     });
 
-    // ════ landing 2: the noise complaint (📱 💬 Messages › 🚓 Precinct) ════
+    // ════ landing 2: the noise complaint (📱 📞 Contacts › 🚓 Precinct: someone she calls is a contact since ci/phone, door.js › KIND) ════
     await step("noise", async () => {
       await g(`(() => { ${D}.SV.n = 0; ${D}.SV.calls = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; return true; })()`);
       await standAt(box, 4); await t.frames(6);
+      const row = await t.L(`import("./js/features/community/calls.js").then(m => { const c = m.CONTACTS.find(x => x.id === "pin_tamperNoise"); return c ? { on: !!c.when(), name: c.name, tag: c.tag } : null; })`);
       const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
-      t.check("📱 a row in Messages: 🚓 Precinct — non-emergency (a row on a menu, not a pop-up)", pins.includes("tamperNoise"), JSON.stringify(pins));
+      t.check("📱 a contact: 🚓 Precinct — non-emergency (a row on a list, not a pop-up; one place only)", !!row && row.on && /Precinct/.test(row.name) && /Report a noise/.test(row.tag) && !pins.includes("tamperNoise"), JSON.stringify({ row, pins }));
       const o1 = await g(`ctx.tamper.call()`);
       const her = await g(`(() => { const p = ctx.foot.pos; return { x: p.x, z: p.z }; })()`);
       t.check(`the 1st call: believed (${o1}) — the patrol on her block is off to it`, o1 === "go" && await g(`${D}.patrolBusy({ x: ${her.x} + 20, z: ${her.z} })`));

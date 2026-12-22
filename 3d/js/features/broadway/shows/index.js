@@ -7,9 +7,11 @@ export const SHOWS = {
     kvetch: { id: "kvetch", title: "Kvetch: The Musical", bulbs: "KVETCH THE MUSICAL", sub: "IT'S COLD IN HERE · SOMEBODY SAY SOMETHING", make: kvetch, len: 279.8 },
     kugel: { id: "kugel", title: "The Phantom of the Kugel", bulbs: "PHANTOM OF THE KUGEL", sub: "EVERYBODY KNOWS WHO IT IS · EXCEPT ONE MAN", make: kugel, len: 254 },
 };
+/** Another play on the same stage (her own: hers.js): a row like the ones above. */
+export function put(id, row) { SHOWS[id] = row; delete made[id]; }
 let songs = null, want = null; const made = {};
 export function loadSongs() { if (!want) want = fetch("assets/music/shows.json").then(r => r.json()).then(j => { songs = j; return j; }).catch(e => { want = null; console.warn("[broadway] songs", e); }); return want; }
-export function score(id) { if (made[id]) return made[id]; if (!songs) { loadSongs(); return null; } return (made[id] = SHOWS[id].make(songs)); }
+export function score(id) { if (made[id]) return made[id]; if (!songs && !SHOWS[id].dry) { loadSongs(); return null; } return (made[id] = SHOWS[id].make(songs)); }
 /** How long a show runs (the row says it, so the timetable knows before anything is loaded; test `broadway` checks it against the score). */
 export const lenOf = id => (SHOWS[id] || SHOWS.kvetch).len;
 
