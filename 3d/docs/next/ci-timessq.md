@@ -91,12 +91,12 @@ and maybe even bring friends — if they get there on time — and have it be so
    2026-12-22: "Sure. But make sure they sound like it's not ai"). **The owner's limits: 2026-12-22 = 8 songs made, 2 downloaded.
    2026-12-25 = 10 more made, 4 more downloaded, "use them wherever u want around the game". Nothing beyond that without the
    owner's word.** The coordinator makes and downloads them; a builder never does.
-   - All 8 of 12-22 are made (two songs, four takes each). Picks: Kvetch › *It's the Radiator (2B)* `5010bc15-e6cd-4e2d-96f7-cd91a54f6da6`
-     (2:30, one dry old tenant, half talking); Kugel › *Who Ate the Kugel? (The Inspector)* `657459b0-6ca6-4d97-b97a-a521b4459b0d`
-     (2:16, a pompous inspector + a crowd shouting "Not me!"). Other takes, not downloaded: `168a05a7…`, `d178a18d…`, `667cc97d…`
+   - **Both downloads of 12-22 are used and the files are ready on branch `ci/broadway`** (start the theater's branch from there):
+     `3d/assets/music/show-radiator.mp3` (Kvetch, 2:31: one dry old tenant, half talking) + `show-kugel.mp3` (Kugel, 2:18: a pompous inspector, a
+     crowd shouting "Not me!", the band drops out at "It needed salt?"), treated to sound like an old small theater, and `shows.json`: every
+     line's words, who sings it and its start / end second, to stage and caption by. Not on main until something plays them.
+   - All 8 songs of 12-22 are made; the other 6 takes stay in the owner's Suno library, not downloaded: `168a05a7…`, `d178a18d…`, `667cc97d…`
      (Radiator), `d418251c…`, `abd79743…`, `e647acd9…` (Kugel).
-   - Until the files are in `3d/assets/music/`, stage these numbers against a silent timeline; the words + timings come with the files.
-     Captions spell it "kugel" (the lyric sheet says "koogle" only so the singer says it right).
    - Twelve Angry Mechutanim has no song yet (a 12-25 candidate).
 
 ## How it ties into the whole game — FAME, as Gelt Street is MONEY

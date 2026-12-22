@@ -57,7 +57,8 @@ module.exports = {
       const S = `${D}.wheel.S`, c = await coins(); await near("wheel", 2.2, 18); await t.shot(tag + "wheel");
       await g(`(${D}.sit(), true)`); if (!await t.until(`${S}.ride && ${S}.ride.phase === "ride"`, "she sits in a car", 40000)) return;
       for (const [l, v, y] of [["wheel-eyes", 0, 14], ["wheel-car", 1, 20], ["wheel-far", 2, 22]]) { await g(`(${S}.ride.view = ${v}, ${S}.ride.snap = true, true)`); await t.until(`__lulu3d.ctx.foot.obj.position.y > ${y}`, l, 60000); await t.frames(3); await t.shot(tag + l); }
-      await t.key("Backspace"); t.check("get down: Pessel brings it round, she's on her feet", await t.until(`!${S}.ride && __lulu3d.ctx.foot.phase === "walk"`, "down again", 60000) && await g(`Math.abs(ctx.foot.obj.position.y) < 0.05`) && await coins() === c);
+      await t.key("Backspace"); const down = await t.until(`!${S}.ride && __lulu3d.ctx.foot.phase === "walk"`, "down again", 60000);
+      await t.frames(3); const y = await g(`ctx.foot.obj.position.y`), c1 = await coins(); t.check(`get down: Pessel brings it round, she's on her feet (${y}, coins ${c} → ${c1})`, down && Math.abs(y) < 0.12 && c1 === c);          // (the paving is 5 cm up)
     }
     if (part("booths")) {
       // (hold, watch the bar, let go: what a player does)
