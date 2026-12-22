@@ -477,7 +477,9 @@ export function updateCars(dt, show, decorate, frameOf) {
     const cam = ctx.camera.position;
     for (const [uid, p] of N.players) {
         let rc = cars.get(uid);
-        const want = show(p);
+        // (a friend carried by a ride whose connection went silent: gone from her seat after 9 s, as a stranger is — a group keeps
+        //  her 90 s in case she's back, and she sat frozen in a train that went on, her seat taken; features/coneypark)
+        const want = show(p) && !(rc && rc.foot && rc.tilted && !fresh(p, 9000));
         if (!want) { if (rc) { rc.v.root.visible = false; rc.shown = false; rc.st.init = false; } continue; }
         if (!rc) { rc = new RemoteCar(p); cars.set(uid, rc); }
         if (rc.v.skin !== p.sk) rc.v.setSkin(p.sk);

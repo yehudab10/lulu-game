@@ -36,10 +36,12 @@ function make(friends, second = false) {
     // …and how far her name tag hangs from her feet there
     const tag = P => P.game(friends ? `(() => { const u = ctx.party.members().find(u => u !== ctx.party.uid), rc = ctx.party.remoteCar(u); if (!rc || !rc.walker) return 99; const V = rc.walker.obj.position.constructor; return rc.tag.sp.getWorldPosition(new V()).distanceTo(rc.walker.obj.getWorldPosition(new V())); })()` : `(() => { let d = 99; window.__eachGhost((id, p, g) => { if (!g.person) return; const V = g.person.obj.position.constructor; d = g.tag.getWorldPosition(new V()).distanceTo(g.person.obj.getWorldPosition(new V())); }); return d; })()`);
     const ride = P => P.L(`import("./js/features/coneypark/coaster.js").then(m => m.ride(0))`);
+    await A.L(`import("./js/features/coneypark/track.js").then(m => { window.__cpTrain = m.trainAt; return true; })`);
     const both = async (code, what, ms) => (await Promise.all([A.until(code, what, ms), B.until(code, what, ms)])).every(Boolean);
 
     if (second) return void await rest(t, A, B, { sees, drawn, both, name, guests });
     // ── the same train ──
+    await A.until(`[0, 1].some(k => { const o = {}; __cpTrain(k, ${D}.K.now("coaster"), o); return o.in > 15; })`, "a train just in", 120000);          // (both have time to walk up to the same one, on a slow machine too)
     await Promise.all([ride(A), ride(B)]);
     if (!await both(`${S}.ride && ${S}.ride.phase === "ride"`, "sits in the train", 90000)) return;
     await both(`${S}.ride && ${S}.ride.rt > 1`, "off they go", 60000);
@@ -54,16 +56,19 @@ function make(friends, second = false) {
     // ── her connection goes in the middle ──
     const T = await A.game(`(T => ({ drop: T.tDrop, brake: T.tBrake }))(${D}.coaster.track())`);
     await B.until(`${S}.ride.rt > ${T.drop} - 20`, "on the hill", 90000);          // (time enough left for A's screen to notice, on a slow machine too)
-    await B.L(`(() => { const { ctx } = __lulu3d, S = ctx.coneypark.debug.coaster.S; window.__jump = 0; let s = S.ride.s; const f = () => { if (!S.ride) return; window.__jump = Math.max(window.__jump, Math.abs(S.ride.s - s)); s = S.ride.s; requestAnimationFrame(f); }; f(); return true; })()`);
-    if (friends) { guests.length = 0; t.check("B: no page errors", B.errors.length === 0, B.errors.slice(0, 3).join(" | ").slice(0, 600)); await B.page.close(); }          // (a friend closes the game in the middle)
-    else { await B.page.context().setOffline(true).catch(() => { }); await B.game(`(ctx.mp.disconnect(true), true)`); }
+    // (where a train is = the ride's clock: it must keep step with real time, whatever happens to the line. Read both at once: a
+    //  slow page may stand still for seconds, that's no jump)
+    await B.L(`(() => { const { ctx } = __lulu3d, C = ctx.coneypark.debug, off = () => C.K.now("coaster") - Date.now() / 1000, o0 = off(); window.__jump = { over: 0, n: 0 }; const f = () => { if (!C.coaster.S.ride) return; const o = Math.abs(off() - o0); window.__jump.n++; if (o > window.__jump.over) Object.assign(window.__jump, { over: o, kind: C.K.clockInfo.kind }); requestAnimationFrame(f); }; f(); return true; })()`);
+    // the line goes dead, nobody says goodbye: no socket sends, closes or opens any more (a tunnel, a dead router). Page.setOffline
+    // leaves an open socket to this machine alone, so it is done by hand.
+    await B.L(`(() => { const W = window.WebSocket; window.__ws = [W, W.prototype.send, W.prototype.close]; W.prototype.send = W.prototype.close = function () { }; window.WebSocket = function () { throw new Error("no line"); }; return true; })()`);
     t.check("A sees her seat empty soon after, and rides on", await A.until(`!${D}.K.taken(4000 + ${b.k * 8 + b.i}) && !!${S}.ride`, "her seat is empty", 40000)); await A.frames(3);
     t.check("…and no stranger pops up in it", await A.game(`(() => { const E = ${S}.extras, m = ctx.camera.matrix.clone(), v = ctx.camera.position.clone(), q = ctx.mp.sitSpot(4000 + ${b.k * 8 + b.i}); let near = 9; for (let i = 0; i < E.count; i++) { E.getMatrixAt(i, m); v.setFromMatrixPosition(m); ${S}.group.localToWorld(v); near = Math.min(near, Math.hypot(v.x - q.x, v.y - q.y, v.z - q.z)); } return near > 0.6; })()`));
-    if (friends) return void t.check("A rides to the end and gets out", await A.until(`!${S}.ride && ctx.foot.phase === "walk"`, "A: back", 90000));
     const back = await B.until(`!${S}.ride && ctx.foot.phase === "walk"`, "B: the ride ends as it should", 90000), jump = await B.game(`window.__jump`);
-    t.check(`her own ride never jumped (${jump.toFixed(1)} m a frame at most) and let her out at the station`, back && jump < 6);
+    t.check(`her own ride kept its time without the line (${jump.over.toFixed(2)} s off at most) and let her out at the station`, back && jump.n > 20 && jump.over < 0.6, JSON.stringify(jump));
     await A.until(`!${S}.ride`, "A: back too", 90000);
-    await B.page.context().setOffline(false).catch(() => { }); await B.game(`(ctx.mp.connect(), true)`);
+    // the line is back: the game finds the way by itself
+    await B.L(`(() => { const [W, send, close] = window.__ws; W.prototype.send = send; W.prototype.close = close; window.WebSocket = W; return true; })()`);
     if (!t.check("online again: they see each other", await sees(A) && await sees(B))) return;
   };
   const rest = async (t, A, B, { drawn, both, name, guests }) => {
