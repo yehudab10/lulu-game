@@ -23,7 +23,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 - A shop of hers pays 1/240 of what she put in each calm beat (close to a house's yield); other people's money never pays her.
 
 ## Unsure of
-- The hardest road is a coaster with no permit for a nobody (about 1 in 10 even when fought for).
+- Nothing can fall before beat 4 (she has to hear of a fight first). The hardest roads: a big coaster (left alone 3 %, fought for about 4 in 10).
 - `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
 - Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
 - A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).

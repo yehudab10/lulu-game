@@ -34,7 +34,9 @@ export const TUNE = {
     help: 0.3,                            // what a voice for it adds each beat while it's being decided
     push: [0.35, 1.3],                     // a fight's push × (how much they mind it / 3.6), inside these
     luck: 40,                              // how much the mood that week matters (± half of it)
-    big: [0, -4, 0, 7, 16, 23], bigPush: [1, 1, 1, 1.15, 1.3, 1.4],            // a bigger idea starts further back: it needs her
+    big: [0, -2, 2, 11, 19, 33], bigPush: [1.1, 1.1, 1.15, 1.4, 1.5, 2.2],            // a bigger idea starts further back: it needs her
+    grace: 4,                              // nobody wins before this beat: she hears of a fight before she can lose to it
+    earnest: 11,                            // a big thing built all on her own money starts this much further on: they can see she means it
     maxFights: 4,                          // so many fight; the rest only talk
     payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
@@ -223,6 +225,7 @@ export function startAt(idea, world, S) {
     const H = HOW[idea.how], w = world || {}, s = S || sides(idea, world), sum = l => l.reduce((a, v) => a + Math.min(5, Math.abs(v.score)), 0);
     let up = H.pull + (H.forged && !mayorOf(idea, world) ? H.forged.pull : 0);
     for (const k in H.by) up += H.by[k] * (k === "trust" ? ((w.nums || {}).trust || 0) : Math.max(0, w[k] || 0));
+    if (idea.do === "build" && idea.how === "own" && size(idea, {}) >= 4) up += TUNE.earnest;
     return clamp(Math.round(up + sum(s.yes) * TUNE.lift - sum(s.no) * TUNE.drag - TUNE.big[size(idea, {})]), 6, 94);
 }
 export const ODDS = [[0.85, "It'll probably work."], [0.6, "It might well work."], [0.4, "It could go either way."], [0.15, "It'll be hard."], [0, "They'll stop it."]];
@@ -259,7 +262,7 @@ export function start(idea, world, beat = 0, id = "") {
     const s = sides(idea, world), z = size(idea, {}), foes = s.no.slice(0, TUNE.maxFights);
     return {
         v: V, idea, id: id || String(idea.seed), b0: beat, b: beat, up: clamp(Math.round(startAt(idea, world, s) + (roll(id || idea.seed, idea.do, idea.what, "luck") - 0.5) * TUNE.luck), 4, 96), st: "on",
-        help: r1(Math.min(6, s.yes.reduce((a, v) => a + Math.min(4, v.score), 0) * TUNE.help)),
+        help: r1(Math.min(6, s.yes.reduce((a, v) => a + Math.min(4, v.score), 0) * TUNE.help / TUNE.bigPush[z])),      // (the bigger it is, the less friends alone can carry it)
         fights: foes.map((v, i) => ({ who: v.who, name: v.name, k: v.fight, at: beat + 1 + (i >> 1), left: FIGHTS[v.fight].beats, push: r1(FIGHTS[v.fight].push * clamp(-v.score / 3.6, TUNE.push[0], TUNE.push[1]) * TUNE.bigPush[z]), on: 0 })),
         had: [],
     };
@@ -272,18 +275,18 @@ export function step(run0, world, beat) {
     if (run.st === "fell" || run.st === "done") return out;
     const P = price(idea, world);
     if (run.st === "stands") { out.bill = P.keep; out.brings = P.brings; out.till = P.till; return out; }
-    let last = null;
+    let last = null; const floor = n < TUNE.grace ? 3 : -999;
     run.up += run.help;
     for (const f of run.fights) {
         if (!f.left || f.at > run.b) continue;
         const F = FIGHTS[f.k];
         if (!f.on) { f.on = 1; ev.push({ t: "fight", who: f.who, name: f.name, k: f.k, text: nameIn(F.starts, f.name) }); }
-        run.up -= f.push * (0.3 + 1.4 * roll(run.id, idea.seed, run.b, f.who)); f.left--; last = f;
+        run.up -= f.push * (0.3 + 1.4 * roll(run.id, idea.seed, run.b, f.who)); f.left--; last = f; run.up = Math.max(run.up, floor);
         if (run.up <= 0) break;
         if (!f.left) ev.push({ t: "over", who: f.who, name: f.name, k: f.k, text: nameIn(F.ends, f.name) });
     }
     if (run.up > 0) for (const R of risksOf(idea, world)) if (!run.had.includes(R.id) && roll(run.id, idea.seed, run.b, R.id) < R.p) {
-        run.had.push(R.id); run.up -= RISKS[R.id].hit; ev.push({ t: "risk", id: R.id, tie: RISKS[R.id].tie, text: RISKS[R.id].then });
+        run.had.push(R.id); run.up = Math.max(run.up - RISKS[R.id].hit, floor); ev.push({ t: "risk", id: R.id, tie: RISKS[R.id].tie, text: RISKS[R.id].then });
         if (run.up <= 0) break;
     }
     run.up = clamp(r1(run.up), 0, 100);
