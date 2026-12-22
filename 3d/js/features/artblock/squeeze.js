@@ -39,7 +39,7 @@ function workerCode() {
     }
     onmessage = async m => {
         try {
-            const { blob, bitmap, kind, aniso } = m.data, bm = bitmap || await createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); let w = bm.width, h = bm.height; const cv = new OffscreenCanvas(w, h), g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(bm, 0, 0); let d = g.getImageData(0, 0, w, h).data; if (bm.close) bm.close(); const mips = [], lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = (i / 255) ** 2.2;
+            const { blob, bitmap, kind, half } = m.data, bm = bitmap || await createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); let w = bm.width >> (half ? 1 : 0), h = bm.height >> (half ? 1 : 0); const cv = new OffscreenCanvas(w, h), g = cv.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(bm, 0, 0, w, h); let d = g.getImageData(0, 0, w, h).data; if (bm.close) bm.close(); const mips = [], lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = (i / 255) ** 2.2;
             for (;;) {
                 const bw = Math.max(1, w + 3 >> 2), bh = Math.max(1, h + 3 >> 2), o = new Uint8Array(bw * bh * 16); let at = 0;
                 for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) { for (let y = 0; y < 4; y++) { const yy = Math.min(h - 1, by * 4 + y) * w; for (let x = 0; x < 4; x++) { const s = (yy + Math.min(w - 1, bx * 4 + x)) * 4, t = (y * 4 + x) * 4; px[t] = d[s]; px[t + 1] = d[s + 1]; px[t + 2] = d[s + 2]; px[t + 3] = d[s + 3]; } } if (kind === "etc") { eac(o, at); etc(o, at + 8); } else dxt(o, at); at += 16; }
@@ -58,11 +58,11 @@ export function formatOf(renderer) {
 }
 export const SQ = { ms: [], kind: "raw", err: null };
 /** src: a URL or a canvas. → a texture (sRGB, not flipped). */
-export async function squeeze(src, renderer, { aniso = 1, nearMip = false } = {}) {
+export async function squeeze(src, renderer, { aniso = 1, nearMip = false, half = false } = {}) {
     const kind = formatOf(renderer), t0 = performance.now(), url = typeof src === "string"; const dress = t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = aniso; t.minFilter = nearMip ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; };
     if (kind && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && typeof createImageBitmap !== "undefined") {
         let w = null, u = null; try {
-            const msg = { kind }; if (url) { const r = await fetch(src); if (!r.ok) throw new Error(src + " " + r.status); msg.blob = await r.blob(); } else msg.bitmap = await createImageBitmap(src, { premultiplyAlpha: "none" });
+            const msg = { kind, half }; if (url) { const r = await fetch(src); if (!r.ok) throw new Error(src + " " + r.status); msg.blob = await r.blob(); } else msg.bitmap = await createImageBitmap(src, { premultiplyAlpha: "none" });
             u = URL.createObjectURL(new Blob([`(${workerCode})()`], { type: "text/javascript" })); w = new Worker(u); const out = await new Promise((ok, no) => { const k = setTimeout(() => no(new Error("squeeze: too slow")), 20000); w.onmessage = e => { clearTimeout(k); e.data.err ? no(new Error(e.data.err)) : ok(e.data); }; w.onerror = e => { clearTimeout(k); no(new Error(e.message || "worker")); }; w.postMessage(msg, msg.bitmap ? [msg.bitmap] : []); });
             const t = new THREE.CompressedTexture(out.mips, out.mips[0].width, out.mips[0].height, kind === "etc" ? THREE.RGBA_ETC2_EAC_Format : THREE.RGBA_S3TC_DXT5_Format); t.magFilter = THREE.LinearFilter; SQ.kind = kind; SQ.ms.push(Math.round(performance.now() - t0)); return dress(t);
         } catch (e) { SQ.err = String(e); console.warn("[artblock] plain texture:", e); } finally { if (w) w.terminate(); if (u) URL.revokeObjectURL(u); }

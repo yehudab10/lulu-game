@@ -13,7 +13,8 @@ import * as E from "./engine.js";
 import { headline } from "./ties.js";
 import { lookOf } from "./scenes.js";
 import { vote, voted } from "./relay.js";
-import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS, OTHERS } from "./data.js";
+import * as MT from "./mates.js";
+import { UI, PIC, PLACE_PIC, LUCK, CLOCK, DOS, OTHERS, MATES } from "./data.js";
 
 css("bigidea", `
 .card.bi-card { width: min(560px, 100%); max-height: 96vh; padding: 14px 16px 12px; text-align: left; color: var(--ink); overflow: auto;
@@ -259,19 +260,34 @@ function rivalPage(r) {
 }
 /** Somebody else's idea: who wants it, who's against it with her, back it or fight it. */
 function theirPage(r, focus) {
-    const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
+    if (r.part) return matePage(r, focus); const W = E.worldOf(r), V_ = I.voices(r.idea, W), own = (r.foreign ? V_.find(v => v.score > 0) : V_.find(v => v.who === r.by)) || {}, foe = V_.find(v => v.score < 0 && v.who !== r.by), A = !E.ON(r) ? [] : r.foreign ? (voted(r) ? [] : [{ id: "yes", side: 1, label: "I'm for it", cost: 0, p: 1 }, { id: "no", side: -1, label: "I'm against it", cost: 0, p: 1 }]) : I.sides_(r, E.world(r.town)), R = V.reply && V.reply.run === r.id ? V.reply : null;
     const R_ = rivalsOf(r), st = { on: r.foreign ? `${r.yes | 0} for, ${r.no | 0} against` : r.up > 66 ? "It's going their way." : r.up > 33 ? "It could go either way." : "They're losing people.", stands: "It stands.", fell: "Gone.", over: "It ran out." }[r.st] || "";
     const btn = a => `<button class="bi-a" id="biA_${a.id}" data-side="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins" : "Free"}${a.p < 1 ? ", " + luck(a.p) : ""}</small></button>`, yes = A.filter(a => a.side > 0), no = A.filter(a => a.side < 0);
     const her = r.foreign || lookOf(r.by, r.name) === "woman", L = I.words(r.idea, W), html = `<div class="bi bi-their"><p class="bi-say">${esc(r.name)} wants to ${esc(L.map(w => w.text).join(" ").replace(/\bmy own (block|money)/g, `${her ? "her" : "his"} own $1`).replace(/\bI won't\b/g, her ? "she won't" : "he won't").replace(/\bI'll\b/g, her ? "she'll" : "he'll").replace(/\bbehind me\b/g, her ? "behind her" : "behind him").replace(/\basked me to\b/g, her ? "asked her to" : "asked him to").replace(/\bI heard\b/g, her ? "she heard" : "he heard").replace(/\bI say\b/g, her ? "she says" : "he says").replace(/\bmyself\b/g, her ? "herself" : "himself").replace(/\bI can\b/g, her ? "she can" : "he can").replace(/\bof me\b/g, her ? "of herself" : "of himself"))}.</p>${tug(r.st === "fell" || r.st === "over" ? 0 : r.st === "stands" ? 100 : r.up, st)}
       <div class="bi-half"><div class="bi-side yes"><div class="bi-v" style="--i:0"><span class="bi-f">${faceSvg(r.foreign ? own.who || "ima" : r.by, r.foreign ? own.name || "" : r.name)}</span><span class="bi-b" data-voice><b>${esc(r.foreign ? own.name || "Somebody" : r.name)}</b>${esc(R ? R.say : own.say || "It's a good idea. It's MINE.")}</span></div></div>
-      ${yes.length ? `<div class="bi-ways">${yes.map(btn).join("")}</div>` : ""}</div><div class="bi-half">
+      ${yes.length || MT.open(r) ? `<div class="bi-ways">${yes.map(btn).join("")}${!MT.open(r) ? "" : MT.askedFor(r) ? `<p class="bi-news">${esc(MATES.asked)}</p>` : `<button class="bi-a" id="biMate">${esc(MATES.ask)}<small>${esc(MATES.askSub(fmt(I.shareOf(r.idea, W))))}</small></button>`}</div>` : ""}</div><div class="bi-half">
       ${foe ? `<div class="bi-side no"><div class="bi-v" style="--i:1"><span class="bi-f">${faceSvg(foe.who, foe.name)}</span><span class="bi-b" data-voice><b>${esc(foe.name)}</b>${esc(foe.say)}</span></div></div>` : ""}
       ${no.length || R_.length ? `<div class="bi-ways">${no.map(btn).join("")}${R_.length ? `<button class="bi-a" id="biRival">${esc(OTHERS.rival)}<small>From ${fmt(Math.min(...R_.map(i => I.price(i, E.worldOf(i)).hers)))} coins</small></button>` : ""}</div>` : ""}</div>
       <div class="bi-go"><button class="btn primary" id="biOk">Good</button></div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : "biOk", cls: "bi-card icons", onPause: close });
     card.querySelectorAll("[data-side]").forEach(b => b.addEventListener("click", async () => { if (r.foreign) { const q = await vote(r, b.dataset.side === "yes"); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); return; } const q = E.answerTheirs(E.runOf(r.id), b.dataset.side); if (q.no != null) { ui("nope"); b.querySelector("small").textContent = q.no; return; } ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; runPage(r.id, "biOk"); }));
-    card.querySelector("#biOk").addEventListener("click", close); const rv = card.querySelector("#biRival"); if (rv) rv.addEventListener("click", () => { ui("pick"); rivalPage(r); });
+    card.querySelector("#biOk").addEventListener("click", close); const jn = card.querySelector("#biMate"); if (jn) jn.addEventListener("click", async () => { jn.disabled = true; const q = await MT.ask(r); ui(q.ok ? "yes" : "nope"); V.reply = { run: r.id, say: q.say }; if (V.open && V.run === r.id) runPage(r.id, "biOk"); });
+    const rv = card.querySelector("#biRival"); if (rv) rv.addEventListener("click", () => { ui("pick"); rivalPage(r); });
     H.refreshFocus(true); return true;
+}
+/** "I" said by two of them. */
+const ours = s => s.replace(/\bI'm\b/g, "We're").replace(/\bI'll\b/g, "we'll").replace(/\bI (won't|say|can|heard)\b/g, "we $1").replace(/\bmyself\b/g, "ourselves").replace(/\bmy (own|cousin)\b/g, "our $1").replace(/\b(behind|asked|of) me\b/g, "$1 us");
+/** An idea she's a partner in: the sentence is the owner's, the fights are both of theirs. */
+function matePage(r, focus) {
+    const W = E.worldOf(r), F = r.st === "on" ? r.fights.filter(f => f.on && f.left) : [], w = E.S.with[r.id] || {}, st = { on: r.up > 66 ? "It's going your way." : r.up > 33 ? "It could go either way." : "You're losing them.", stands: "It stands." }[r.st] || "It's over.", news = E.S.news.filter(n => n.id === r.id).slice(0, 2);
+    const fights = F.map((f, k) => { const said = w.did && w.did[1] === f.who, A = said ? [] : I.acts(r, f.who, W).filter(a => I.MATE_ACTS.includes(a.id));
+        return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(said ? "Let me think about it." : I.FIGHTS[f.k].starts.split("{name}").join(f.name))}</span></div>${A.length ? `<div class="bi-ways">${A.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}</small></button>`).join("")}</div>` : ""}</div>`; }).join("");
+    const html = `<div class="bi"><p class="bi-ask">${esc(MATES.you.split("{name}").join(r.name))}</p>${ours(sentenceHtml(r.idea, false, W))}${tug(r.st === "stands" ? 100 : r.up, st)}${fights ? `<div class="bi-fs">${fights}</div>` : ""}${news.map(n => `<p class="bi-news">${esc(n.text)}</p>`).slice(0, F.length ? 1 : 2).join("")}
+      <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">Good</button><button class="btn alt" id="biOut">${V.sure ? MATES.leaveSure : MATES.leave}</button></div></div>`;
+    const card = H.showScreen(html, [], { onBack: close, focus: focus && card0(focus) ? focus : "biOk", cls: "bi-card icons", onPause: close });
+    card.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; const q = await MT.help(r, b.dataset.who, b.dataset.act); ui(q.ok ? "yes" : "nope"); if (!V.open || V.run !== r.id) return; if (q.no != null) { b.disabled = false; b.querySelector("small").textContent = q.no || UI.wait; return; } runPage(r.id, "biOk"); }));
+    card.querySelector("#biOk").addEventListener("click", close); card.querySelector("#biOut").addEventListener("click", () => { if (!V.sure) { V.sure = true; matePage(r, "biOut"); return; } V.sure = false; MT.leave(r); close(); });
+    if (focus !== "biOut") V.sure = false; H.refreshFocus(true); return true;
 }
 const card0 = id => !!document.getElementById(id);
 function runPage(id, focus) {
@@ -292,11 +308,15 @@ function runPage(id, focus) {
     const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
     const head = r.st !== "on" ? headline(r) : "";
     const html = `<div class="bi">${sentenceHtml(r.idea, false, E.worldOf(r))}${tug(r.st === "fell" ? 0 : r.st === "stands" || r.st === "done" ? 100 : r.up, st)}
+      ${MT.waiting(r).slice(0, 2).map((n, k) => `<div class="bi-fight bi-want"><p class="bi-res"><span>${esc(MATES.wants.split("{name}").join(n))}</span></p><div class="bi-ways"><button class="bi-a" id="biY_${k}" data-mate="1" data-n="${esc(n)}">${esc(MATES.yes)}</button><button class="bi-a" id="biN_${k}" data-mate="0" data-n="${esc(n)}">${esc(MATES.no)}</button></div></div>`).join("")}${r.m ? `<p class="bi-news"><b>${esc(MATES.you.split("{name}").join(r.m))}</b></p>` : ""}
       ${r.st === "stands" && head ? `<p class="bi-news"><b>${esc(head)}</b></p>` : ""}${fights ? `<div class="bi-fs">${fights}</div>` : ""}
       ${wait ? `<p class="bi-news">${esc((news[0] || {}).text || UI.began[0])}</p>` : news.map(n => `<p class="bi-news">${esc(n.text)}</p>`).slice(0, F.length ? 1 : 3).join("")}
-      <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button>${E.ON(r) ? `<button class="btn alt" id="biStop">${V.sure ? "Yes, call it off" : "Call it off"}</button>` : ""}</div></div>`;
+      <div class="bi-go"><button class="btn ${F.length ? "alt" : "primary"}" id="biOk">${F.length ? "Leave it for now" : "Good"}</button>${E.ON(r) ? `<button class="btn alt" id="biStop">${V.sure ? "Yes, call it off" : "Call it off"}</button>${r.m && MT.can() ? `<button class="btn alt" id="biPart">${esc((V.sure2 ? MATES.partSure : MATES.part).split("{name}").join(r.m))}</button>` : ""}` : ""}</div></div>`;
     const card = H.showScreen(html, [], { onBack: close, focus: focus || (F.length ? 0 : "biOk"), cls: "bi-card icons", onPause: close });
-    card.querySelectorAll(".bi-a").forEach(b => b.addEventListener("click", () => {
+    card.querySelectorAll("[data-mate]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; const ok = await MT.decide(E.runOf(id), b.dataset.n, b.dataset.mate === "1"); ui(ok ? "yes" : "nope"); if (V.open && V.run === id) runPage(id, "biOk"); }));
+    const pb = card.querySelector("#biPart"); if (pb) pb.addEventListener("click", async () => { if (!V.sure2) { V.sure2 = true; runPage(id, "biPart"); return; } V.sure2 = false; await MT.decide(E.runOf(id), r.m, false); if (V.open && V.run === id) runPage(id); });
+    if (focus !== "biPart") V.sure2 = false;
+    card.querySelectorAll(".bi-a[data-act]").forEach(b => b.addEventListener("click", () => {
         if (b.dataset.act === "court") { close(); toCourt(); return; }
         const q = E.answerFight(E.runOf(id), b.dataset.who, b.dataset.act);
         if (q.no) { ui("nope"); V.reply = null; b.querySelector("small").textContent = q.no; return; }
@@ -318,13 +338,14 @@ function suggestions(town) {
 }
 /** 📱 › My stuff › The big idea: a new one, what's going, how the town's doing. */
 export function phonePage(el, api) {
-    const go = E.going(), ended = E.S.runs.filter(r => !E.ON(r) && !r.by).slice(0, 2), other = E.theirs(), town = E.hereTown(), N = E.nums(town);
+    const go = E.going(), ended = E.S.runs.filter(r => !E.ON(r) && !r.by).slice(0, 2), both = E.GUESTS.part, other = E.theirs().filter(r => !r.part), town = E.hereTown(), N = E.nums(town);
     const mood = Object.keys(I.NUMBERS).filter(k => Math.abs(N[k] || 0) >= 8).sort((a, b) => Math.abs(N[b]) - Math.abs(N[a])).slice(0, 3).map(k => (N[k] > 0 ? I.NUMBERS[k].up : I.NUMBERS[k].down));
-    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got it" }[r.st] || ""}` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
+    const row = r => { const n = E.fightsOf(r).length; return `<button class="btn lp-row${E.ON(r) ? "" : " bi-done"}" data-run="${r.id}"><span class="lp-av">${pic(PIC[r.idea.what], PIC.kind[I.WHAT[r.idea.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(r.idea, E.worldOf(r)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${r.part ? esc(MATES.you.split("{name}").join(r.name)) : MT.waiting(r).length ? esc(MT.waiting(r)[0]) + " wants in" : r.by ? `${esc(r.name)}${{ on: " wants it. Do you?", stands: " got it" }[r.st] || ""}` : n ? `${n} ${n === 1 ? "person is" : "people are"} fighting it` : { on: "People are talking", stands: "It stands", fell: "They won", done: "It happened", over: "It's over" }[r.st]}</small></span></button>`; };
     if (!V.three || V.three.n !== E.S.next || V.three.town !== town) V.three = { n: E.S.next, town, L: suggestions(town) };
     const idea = (i, k) => `<button class="btn lp-row" data-idea="${k}"><span class="lp-av">${pic(PIC[i.what], PIC.kind[I.WHAT[i.what].kind], 28)}</span><span class="lp-tx"><b>${esc(cap(I.words(i, E.worldOf(i)).slice(0, 3).map(w => w.text).join(" ")))}</b><small>${esc(I.voices(i, E.worldOf(i)).find(v => v.score > 0).name)} would love it</small></span></button>`;
     el.innerHTML = `<button class="btn primary" id="biNew">${icon("bulb", { size: 24 })} ${UI.fresh}</button>
       ${go.length ? `<div class="lp-sec">${UI.mine}</div>` : ""}${go.map(row).join("")}
+      ${both.length ? `<div class="lp-sec">${MATES.title}</div>${both.map(row).join("")}` : ""}
       ${other.length ? `<div class="lp-sec">${UI.theirs}</div>${other.map(row).join("")}` : ""}
       <div class="lp-sec">${UI.three}</div>${V.three.L.map(idea).join("")}${ended.map(row).join("")}
       ${mood.length ? `<div class="lp-sec">${esc(TOWN[town] || "")} today</div><p class="lp-empty" style="text-align:left">${mood.map(esc).join(" ")}</p>` : ""}`;

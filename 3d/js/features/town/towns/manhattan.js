@@ -60,6 +60,9 @@ export default {
         "2,0": { faces: { n: "lotRegulator" } },
         "0,1": { faces: { e: "lotBank" } },
     },
+    clearings: [          // (features/works/lots.js: two empty lots an idea can be built on; the towers in the gap are left out)
+        { block: "1,2", face: "w", w: 22, d: 19, spot: "worksLot1" }, { block: "1,2", face: "s", u: -14, w: 22, d: 19, spot: "worksLot2" },
+    ],
     faceKinds: {
         towers: { fill: TOWERS, gap: 0.4 },
     },
