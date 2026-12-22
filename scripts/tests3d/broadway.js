@@ -1,7 +1,7 @@
 // 🎭 THE SCHMALTZ THEATER (ci/broadway): the timetable is one for everybody, both shows play from curtain to curtain with nobody lost or missing, a ticket
 // gets her to her seat and into the evening, late comers wait for the gap, being a nuisance gets her thrown out, and nothing is left behind afterwards.
 module.exports = {
-  name: "broadway", viewport: { width: 844, height: 390 }, query: "&enable=town,foot,interiors,broadway,together",
+  name: "broadway", viewport: { width: 844, height: 390 }, query: "&enable=town,foot,interiors,broadway,together,lulu,alive,houseitems",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true }, broadway: { hint: 1, candy: 9 } } },
   async run(t) {
     const g = t.game, B = "ctx.broadway.debug";

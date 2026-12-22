@@ -436,7 +436,7 @@ export function setMusic(src, { loop = true } = {}) {
     probeVolume();
     if (!src) { if (old) old.pause(); return; }
     let el = tracks.get(src);
-    if (!el) { el = new Audio(src); el.dataset.src = src; el.loop = true; tracks.set(src, el); }
+    if (!el) el = track(src, false);
     if (el.loop !== loop) el.loop = loop;
     fadeOuts.delete(el);
     const cross = !!old && musicOn && !!ctx && !muted && canFade === true && !old.paused;
@@ -465,7 +465,9 @@ export function musicLeft() {
     return isFinite(d) && d > 0 ? Math.max(0, d - music.currentTime) : null;
 }
 /** Have a track ready before it's wanted (loads it, plays nothing). */
-export function preloadMusic(src) { if (tracks.has(src)) return; const el = new Audio(); el.preload = "auto"; el.src = src; el.dataset.src = src; el.loop = true; tracks.set(src, el); }
+export function preloadMusic(src) { if (!tracks.has(src)) track(src, true); }
+// (from another site — the app's copy asks lulu.boats for the theater's songs —: asked for openly, or the muffle's WebAudio chain hears silence)
+function track(src, load) { const el = new Audio(); if (/^https?:/.test(src)) el.crossOrigin = "anonymous"; if (load) el.preload = "auto"; el.src = src; el.dataset.src = src; el.loop = true; tracks.set(src, el); return el; }
 /** Where the playing track is (s; null: nothing, or it isn't sounding) · put it at s. */
 export const musicAt = () => (music && !music.paused && music.readyState > 1 ? music.currentTime : null);
 export function musicSeek(s) { if (music) { try { music.currentTime = Math.max(0, s); } catch (e) { /* not loaded yet: the next look puts it right */ } } }

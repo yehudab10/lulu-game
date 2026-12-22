@@ -1327,6 +1327,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| broadway | **on** | The timetable, every actor, line, mishap and the audience are pure functions of the shared clock + the performance's number: friends in the house see the same second, 0 messages. Their seats + poses travel as any room's (together); two never get one seat. A lotto win = one party broadcast (`bwt`, once). Hers alone: strikes, the call-up (others see her walk onto the stage). |
 | timessq | **on** | Screens, crowd, news band and the ball are pure functions of the world's clock: friends see the same picture, the same people and count the same second. 0 messages. Hers alone: what she says. |
 | qtrain | **on** (each her own ride; one departure = one car) | The timetable is the world clock's; friends who get on the same Q share the car (`SHARED.manhattanQ`) on different seats and meet on Broadway like in any town. 0 new messages. |
 | highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
@@ -6833,6 +6834,27 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
   while nobody else drives it, handed back when she walks out.
 - `state.js › addPiece(name, build(root) → { tick(dt, t, her), dispose() })`: one more thing on the square. A piece that throws is noted once in `debug.err()` and stops alone.
 - **Speed** (test `timessqspeed`, `TS_SPEED=1`, 4 alternated pairs, software WebGL): see the hand-over. MEDIUM + LOW use matte materials; the tall fronts are occluders for the town's culling.
+
+## The Schmaltz Theater (`features/broadway/`, roadmap 85 C, `ci/broadway`)
+
+One room on the interiors engine (`room.js`, id `schmaltz`), one number: **t = seconds since the curtain**. Nothing on stage is stepped; everything is looked up at t, so a late comer,
+a friend and a phone that dropped frames see the same picture, and a test can jump to any second (`ctx.broadway.debug.at("kvetch", 120)`; null = let it run).
+- **The timetable** (`clock.js`, pure but for the clock): `nowS()` = the world's clock, a party's, else her own sky's (in the room it counts on by itself: `hold / pause`); `onAt(s, len)`
+  → `{ P: { n, k, day, show, at }, t, on }`. n numbers every performance for ever; `dice(n, key)` seeds whatever may differ between nights.
+- **A show is a SCORE** (`shows/<id>.js`; the words of a score: `stage.js`'s header): actors (model, colours, costume pieces of `wardrobe.js`, a voice), pieces (built in code, painted flats
+  `K.painted`), and cues in seconds: `go / say / talk / act / dance / move / light / spot / cam / snd / fx / aud / song / band / gap`. Cues may be written in any order. +x is the house's LEFT.
+  `S.can` = what may go wrong where, `S.call` = when she's called up, `S.answers` = what the cast says back, `S.quietAt` = when a phone would hurt. **A new show** = one file + a row in
+  `shows/index.js` (its `len` must match the score: test `broadway` says so, and that every line is said on stage and in the picture).
+- **`stage.js › Stage.set(t, dt)`**: tracks → pieces, actors, lights, mood, camera wish, the line being said. An actor = `spawnPerson(…, { plain: true })` baked with his costume into ≤ 6 draws
+  (one mesh a limb + a mouth that opens). `dance.js`: a move is a pose at a beat; `beatAt(S, t)` reads the recording's tracked beats (`shows.json › beats`), so a chorus is in time by itself.
+  People who talk to each other are turned at most 54° from the house.
+- **The room's camera**: `rt.camFn(rt, dt, snap) → true` (new in the interiors engine) = a room holds the camera itself. `watch.js`: her eyes from her seat, a long lens on what the score's `cam`
+  asks for; a phone held upright follows whoever speaks. The words = `Caption` (a line, or an `aside` over it).
+- **Sound** (`sound.js`): the recording is slaved to t (`audio.js › musicAt / musicSeek / preloadMusic`, new); band styles, babble voices and the audience are the synth's. The two songs are not in
+  the first download, nor in the app's bundle (`copy-web.js › EXCLUDE`): asked for when she walks in, the app's from lulu.boats.
+- **The house** (`house.js`): one merged mesh a part, seats instanced, the audience = Gelt Street's `crowd()`; who sits where and when he comes is a function of t; they step round her. Lights: the
+  set's own + three (wash, colour, follow spot). LOW: 54 people, ~65 draws; faster than Gelt Street (`BW_SPEED=1 SMOKE3D_ONLY=broadwayspeed`).
+- **Outside** (`town.js`): the marquee is a region of the square's atlas (`ctx.timessq.debug.T.P.repaint(id, fn)`), the booth a ✋, the hat `lotto.js` (pure), two rows in 📱.
 
 ## The Q past the last station (`features/qtrain/`, roadmap 84, `ci/qtrain`)
 

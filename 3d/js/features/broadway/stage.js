@@ -75,7 +75,7 @@ export class Stage {
         const K = { own, Bag, painted: (w, h, d, o) => painted(own, w, h, d, o), glow: () => this.gt || (this.gt = glowTex(own)), words, brush, THREE, rt };
         this.K = K; this.P = {}; this.A = {};
         for (const id in S.pieces) { const p = S.pieces[id], o = p.build(K); const w = new THREE.Group(); w.add(o); w.name = id; this.g.add(w); this.P[id] = { w, o, p }; }
-        for (const id in S.cast) { const c = S.cast[id], p = spawnPerson(c.model || "npcMan", { colors: c.colors || null, scale: c.scale || 1, outfit: false }); p.idleOn = false; p.idleSeed = "bw" + id; dress(K, p, c.wear || [], c); this.g.add(p.obj); this.A[id] = { p, c, w: 0, mv: null, ry: Math.PI, last: -1e9, ai: 0 }; }
+        for (const id in S.cast) { const c = S.cast[id], p = spawnPerson(c.model || "npcMan", { colors: c.colors || null, scale: c.scale || 1, outfit: false, plain: true }); p.idleOn = false; p.idleSeed = "bw" + id; dress(K, p, c.wear || [], c); this.g.add(p.obj); this.A[id] = { p, c, w: 0, mv: null, ry: Math.PI, last: -1e9, ai: 0 }; }
         this.fx = new Fx(this); this.look = { x: 0 }; this.mood = { clap: 0, laugh: 0, gasp: 0, stand: 0 };
         this.hear = () => {}; this.aside = () => {}; this.laughs = 0; this.gasps = 0; this.laugh = d => { this.laughs = d; }; this.gasp = d => { this.gasps = d; }; MIS.setup(this, opts.mishap || null);
         this.cue = 0; this.on = null;            // on(cue kind, cue): the sound (sound.js) — each is told once, never when we jump over it

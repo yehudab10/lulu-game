@@ -5,7 +5,7 @@ const SHOTS = !!process.env.BW_SHOTS, UP = !!process.env.BW_UPRIGHT, TV = !!proc
 const AT = (process.env.BW_AT || "kvetch:-20,kvetch:5,kvetch:25,kvetch:60,kvetch:110,kugel:20,kugel:60,kugel:100").split(",").map(s => { const [a, b] = s.split(":"); return [a, +b]; });
 module.exports = {
   name: "broadwaylook", fast: !SHOTS, viewport: UP ? { width: 390, height: 844 } : TV ? { width: 1280, height: 720 } : { width: 844, height: 390 }, deviceScaleFactor: +process.env.BW_DSF || (SHOTS ? 2 : 1),
-  query: "&enable=town,foot,interiors,broadway,together" + (TV ? "&tv=1" : ""),
+  query: "&enable=town,foot,interiors,broadway,together,lulu,alive,houseitems" + (TV ? "&tv=1" : ""),
   save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: TIER }, f: { meta: { tutorialDone: true }, broadway: { hint: 1, candy: 4 } } },
   async run(t) {
     const g = t.game, snap = async n => { if (SHOTS) await t.page.screenshot({ type: "jpeg", quality: 82, path: path.join(OUT, `broadway-${n}-${UP ? "upright" : TV ? "tv" : "side"}.jpg`) }); };
