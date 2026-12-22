@@ -19,4 +19,4 @@ module.exports = Object.assign({ name: "timessqleaks", async run(t) {
   // (homes' one crowd material is kept for good: every crowd in the game shares it)
   t.check("none of the square's own things are left behind", own(b).length === 0, own(b).join(" ;; "));
   t.check("nothing threw", !(await q.err()), await q.err());
-} }, LEAK, { query: "&enable=all&manhattan=1&timessq=1" });
+} }, LEAK, { query: "&enable=all&manhattan=1&timessq=1&adspend=1" });
