@@ -14,7 +14,10 @@ import { TUNE, WEAPONS, weaponOf, LINES } from "./data.js";
 import { RigBody } from "./body.js";
 import { SWINGS, guard, Tumble, clamp } from "./moves.js";
 import { offers, placeSays, natureOf } from "./people.js";
-import { hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
+import { guests } from "./guests.js";
+import { onAnimal, hitPed, impact, tumbleFx, solid, wideSolid, shake, HER, ACT, say1, tell, turn, fighting, soft } from "./engine.js";
+import { throwIt, feed, onFace, startFight, gooOn } from "./food.js";
+import { thingNear, thingAt, smash } from "./things.js";
 import { snd } from "./sound.js";
 import * as fx from "./fx.js";
 
@@ -26,20 +29,32 @@ const say = (t, own = true) => { try { ctx.foot.say(ctx.foot.obj, t, 2.4, own ? 
 export const inHand = () => { try { const h = ctx.houseitems && ctx.houseitems.hand; return weaponOf(h ? h.id || h : "hands"); } catch (e) { return "hands"; } };
 
 /** The one she means: near, and the way the stick (or she) points. */
-export function aim(r = TUNE.look) {
+export function aim(r = null) {
     const me = ctx.foot && ctx.foot.pos; if (!me) return null;
     const hh = ctx.foot.facing || 0, fy = ctx.foot.frameYaw != null ? ctx.foot.frameYaw : hh, l = Math.hypot(input.moveX, input.moveY);
     let ux = Math.sin(hh), uz = Math.cos(hh);
     if (l > 0.35) { ux = Math.sin(fy) * -input.moveY - Math.cos(fy) * input.moveX; uz = Math.cos(fy) * -input.moveY + Math.sin(fy) * input.moveX; ux /= l; uz /= l; }
     let best = null, bs = -9;
+    if (r == null) r = lookR();
     const list = offers(me.x, me.z, r).map(o => ({ p: o.p, d: o.d, x: o.p.x, z: o.p.z }));
     for (const a of ACT) if (a.mode === "fight" || a.mode === "lawyer" || a.mode === "back") list.push({ p: a.p, d: Math.hypot(a.b.S.x - me.x, a.b.S.z - me.z) - 0.6, x: a.b.S.x, z: a.b.S.z });
+    for (const o of guests(me.x, me.z, r + 0.8)) list.push({ p: o.p, d: o.d - 0.8, x: o.p.x, z: o.p.z });          // (a cop on her tail, a crook: he comes at her)
     for (const o of list) {
         if (o.d > r) continue;
         const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz) || 1, dot = (dx * ux + dz * uz) / d, s = dot * 1.2 - o.d / r;
+        if (d > 3 && dot < 0.55) continue;          // (thrown: only at somebody she faces)
         if (s > bs) { bs = s; best = o.p; }
     }
-    return best;
+    if (best) return best;
+    return thingNear(me, ux, uz, inHand() === "hands" ? 1.7 : 2.1, inHand() !== "hands");          // (nobody there: the melons)
+}
+/** How far what's in her hand gets. */
+const lookR = () => { const W = WEAPONS[inHand()]; return W.far && !(R.gentle && R.gentle() && inHand() !== "pie") ? W.far : TUNE.look; };
+/** 🍳 features/houseitems' BONK (one press, the thing in her hand, at a crook / the cop on her tail): the same press, a real hit. → is it ours? */
+export function bonk(person) {
+    if (!R.live() || !walking() || R.mode || R.tum || weaponOf(inHand()) === "hands") return false;
+    const me = ctx.foot.pos, g = guests(me.x, me.z, 3.4).map(o => o.p).find(p => p.person === person);
+    return !!g && begin(false, g);
 }
 /** Would the button do something here? */
 export const lit = () => R.live() && (R.dukes > 0 || !!R.near);
@@ -61,10 +76,10 @@ export function dukes(quiet = false) { const was = R.dukes > 0; R.dukes = TUNE.d
 export function lower() { R.dukes = 0; }
 
 // ── a strike, as a scripted moment on foot (she's planted; the camera stays) ─
-function begin(quick) {
+function begin(quick, at = null) {
     const me = ctx.foot.pos, why = fighting() ? "" : R.force.place != null ? R.force.place : placeSays(me.x, me.z);
-    if (why) { refuse(why); return false; }
-    R.wid = R.gentle && R.gentle() && inHand() !== "pillow" ? "hands" : inHand(); R.W = WEAPONS[R.wid]; R.tgt = aim(); R.quick = quick; R.k = 0; R.P = 0; R.w = 0; R.freeze = 0; R.done = false;
+    if (why) { if (!at) refuse(why); return false; }
+    R.wid = R.gentle && R.gentle() && inHand() !== "pillow" && inHand() !== "pie" ? "hands" : inHand(); R.W = WEAPONS[R.wid]; R.tgt = at || aim(); R.auto = !!at; R.quick = quick; R.k = 0; R.P = 0; R.w = 0; R.freeze = 0; R.done = false;
     const def = { update: stepStrike, abort: endStrike, footY: 0 };
     R.mode = "wind";
     if (!ctx.foot.script(def)) { R.mode = ""; return false; }
@@ -79,7 +94,7 @@ function stepStrike(dt, P) {
     const S = R.body.S, W = R.W, how = R.quick ? W.quick : W.how, me = ctx.foot.pos;
     // who: the stick can still change her mind while she winds up
     if (R.mode === "wind") {
-        if (!R.quick && Math.hypot(input.moveX, input.moveY) > 0.5) R.tgt = aim(TUNE.look + 0.8) || R.tgt;
+        if (!R.quick && Math.hypot(input.moveX, input.moveY) > 0.5) R.tgt = aim(lookR() + 0.8) || R.tgt;
         const t = R.tgt; if (t) turn(S, Math.atan2(t.x - S.x, t.z - S.z), dt, 10);
         R.w += dt;
         const slow = 0.7 + W.weight * 0.6;
@@ -89,13 +104,13 @@ function stepStrike(dt, P) {
         if (!R.quick) {
             if ((R.ticks -= dt) <= 0) { R.ticks = 0.15 - R.P * 0.08; snd("windup", R.P); }
             if (R.P > 0.85 && Math.random() < dt * 14) fx.burst(S.x, 0.15, S.z, "dust", 2, 1.4, 0.5, 0.4);
-            if (t && !t.stunt) { t.holdT = 0.5; t.chatT = Math.max(t.chatT || 0, 0.5); }          // (nobody strolls on under a raised frying pan)
+            if (t && !t.stunt && !t.guest && !t.thing) { t.holdT = 0.5; t.chatT = Math.max(t.chatT || 0, 0.5); }          // (nobody strolls on under a raised frying pan)
             // they notice
-            if (t && !R.eyed && R.w > 0.28 && !t.stunt) { R.eyed = true; t.lookAt = { x: S.x, z: S.z }; t.lookAtT = 2; t.chatT = Math.max(t.chatT || 0, 1.6); if (Math.random() < 0.5) tell("eyed", { p: t, line: say1(LINES.eye) }); }
+            if (t && !t.guest && !t.thing && !R.eyed && R.w > 0.28 && !t.stunt) { R.eyed = true; t.lookAt = { x: S.x, z: S.z }; t.lookAtT = 2; t.chatT = Math.max(t.chatT || 0, 1.6); if (Math.random() < 0.5) tell("eyed", { p: t, line: say1(LINES.eye) }); }
             if (P.roll || P.interact || P.jump || ctx.dialogOpen) { R.rollNext = !!P.roll; SWINGS[how](S, 0, 0, 0); tell("cancelled"); endStrike(); R.cool = 0.15; return false; }
         }
         R.body.apply(dt);
-        if (R.k >= 1 && (R.quick || !(input.itemHeld || R.force.held) || R.w > 3.2)) { R.mode = "blow"; R.w = 0; snd("whoosh", R.P); R.power = R.gentle && R.gentle() ? 0.22 : R.quick ? 0.16 + W.weight * 0.1 : 0.42 + 0.58 * R.P; }
+        if (R.k >= 1 && (R.quick || (R.auto && !input.itemHeld) || !(input.itemHeld || R.force.held) || R.w > 3.2)) { R.mode = "blow"; R.w = 0; snd("whoosh", R.P); R.power = R.gentle && R.gentle() ? 0.22 : R.auto ? Math.max(0.62, 0.42 + 0.58 * R.P) : R.quick ? 0.16 + W.weight * 0.1 : 0.42 + 0.58 * R.P; }
         return true;
     }
     // the blow: she goes to them, it lands, both stop dead for a moment, then the follow-through
@@ -103,7 +118,7 @@ function stepStrike(dt, P) {
     R.w += dt;
     const D = R.quick ? 0.3 : 0.42, k = 1 + R.w / D, t = R.tgt;
     if (!R.done && t) {
-        const dx = t.x - S.x, dz = t.z - S.z, d = Math.hypot(dx, dz) || 1, want = W.reach * 0.72;
+        const dx = t.x - S.x, dz = t.z - S.z, d = Math.hypot(dx, dz) || 1, want = W.far && d > 2.1 ? 99 : t.thing ? 1.15 : W.reach * 0.72;
         turn(S, Math.atan2(dx, dz), dt, 24);
         if (d > want) { const st = Math.min(d - want, (R.quick ? 9 : 17) * dt); if (!solid(S.x + dx / d * (st + 0.3), S.z + dz / d * (st + 0.3))) { S.x += dx / d * st; S.z += dz / d * st; } }
     }
@@ -111,8 +126,12 @@ function stepStrike(dt, P) {
     if (!R.done && R.w >= (R.quick ? 0.05 : 0.07)) {
         R.done = true;
         shown(R.wid, R.power >= 0.45);
-        const d = t ? Math.hypot(t.x - S.x, t.z - S.z) : 9, a = d < W.reach + 0.55 ? hitPed(t, W, R.power, { x: S.x, z: S.z }) : null;
-        if (a) { R.freeze = a.tum.stop; try { rumble(0.25 + R.power * 0.5, 0.35 + R.power * 0.6, 90 + R.power * 160); } catch (e) { /* */ } }
+        const d = t ? Math.hypot(t.x - S.x, t.z - S.z) : 9, throws = W.throws || (R.wid === "kugel" && d > 2.1), far = throws || W.jet;
+        const from = { x: S.x, z: S.z }, a = !far && t && !t.thing && d < W.reach + 0.55 ? hitPed(t, W, R.power, from) : null;
+        if (throws) hurl(t, d, S);
+        else if (W.jet) squirt(t, d, S);
+        else if (t && t.thing && d < W.reach + 0.9) { smash(t.o, "hit", W, R.power); R.freeze = 0.07; try { rumble(0.5, 0.7, 160); } catch (e) { /* */ } }
+        else if (a) { R.freeze = a.tum.stop; try { rumble(0.25 + R.power * 0.5, 0.35 + R.power * 0.6, 90 + R.power * 160); } catch (e) { /* */ } }
         else if (t && R.force.static && R.force.static(t)) R.freeze = 0.08;
         else { fx.word(S.x + Math.sin(S.h), 2.0, S.z + Math.cos(S.h), "WHIFF!", false); if (!R.quick) say(say1(LINES.miss)); tell("miss"); }
         dukes(true);
@@ -122,6 +141,39 @@ function stepStrike(dt, P) {
     if (R.w >= D) { S.pose.w = 0; S.sx = S.sy = S.sz = 1; S.roll = S.y = 0; endStrike(); R.cool = R.quick ? 0.08 : 0.22; return false; }
     return true;
 }
+
+// ── what leaves her hand ─────────────────────────────────────────────────
+const useUp = id => { try { ctx.houseitems.useUp(id); } catch (e) { /* tests: a hand without a bag */ } };
+/** A pie (a kugel at somebody further off) goes where they are now: whoever walked on has walked on. */
+function hurl(t, d, S) {
+    const wid = R.wid, power = R.power, W = WEAPONS[wid], from = { x: S.x, y: 1.45, z: S.z }, sx = Math.sin(S.h), sz = Math.cos(S.h);
+    const at = t ? { x: t.x, y: t.thing ? 0.9 : 1.5, z: t.z } : { x: S.x + sx * 6, y: 0.1, z: S.z + sz * 6 };
+    useUp(wid);
+    const land = () => {
+        const o = t && t.thing ? t.o : thingAt(at.x, at.z, 0.7); if (o && (!t || t.thing)) return smash(o, "food", W, power);
+        if (!t || Math.hypot(t.x - at.x, t.z - at.z) > 1.25) { tell("miss"); return false; }
+        const a = feed(t, wid, power, from); if (!a) return false;
+        try { rumble(0.3, 0.5, 140); } catch (e) { /* */ }
+        if (ctx.ruckus.foodfights !== false) startFight(a); return true;
+    };
+    if (d < 1.7) land(); else throwIt(wid, { x: S.x + sx * 0.5, y: 1.5, z: S.z + sz * 0.5 }, at, land);
+}
+/** The seltzer: a hard stream, straight ahead; it pushes them down the street. */
+function squirt(t, d, S) {
+    const sx = Math.sin(S.h), sz = Math.cos(S.h), f = ctx.car && ctx.car.fx, n = Math.min(5.5, d + 0.4), W = WEAPONS.seltzer; useUp("seltzer"); snd("hiss");
+    if (f && f.emit && !ctx.skipping) for (let i = 0; i < 26; i++) { const u = i / 26, sp = 9 + Math.random() * 3; f.emit(S.x + sx * (0.5 + u * n * 0.5), 1.35 + Math.random() * 0.1, S.z + sz * (0.5 + u * n * 0.5), sx * sp + (Math.random() - 0.5), 0.6 + Math.random() * 0.7, sz * sp + (Math.random() - 0.5), 0.34, n / sp * (0.6 + 0.4 * u), i % 3 ? [0.8, 0.93, 1] : [1, 1, 1]); }
+    if (!t || d > 6) { fx.word(S.x + sx * 2, 2, S.z + sz * 2, "FFFT!", false); tell("miss"); return; }
+    if (t.thing) { fx.burst(t.x, 0.8, t.z, "water", 12, 2); return; }
+    if (hitPed(t, W, Math.max(0.3, R.power * 0.8), { x: S.x, z: S.z })) R.freeze = 0.05;
+}
+/** One lands on HER (food.js): cream on her face, a step back. Rolling, jumping, or just up: it goes past. */
+HER.food = (wid, x, z) => {
+    const me = ctx.foot && ctx.foot.pos, G = ctx.G; if (!me || !G || R.tum || R.mode || G.invT > 0.3 || ctx.foot.phase !== "walk" || ctx.foot.airborne || ctx.dialogOpen) return false;
+    const dx = me.x - x, dz = me.z - z, l = Math.hypot(dx, dz) || 1, W = WEAPONS[wid];
+    if (!HER.hit({ dx: dx / l, dz: dz / l, W, power: 0.2 })) return false;
+    onFace("her", () => { const f = F(); if (!f || !ctx.foot.active) return null; if (R.body) { R.body.S.tall = 1.5; return R.body.S; } return { x: f.pos.x, y: 0.05, z: f.pos.z, h: f.lulu.obj.rotation.y, tall: 1.5 }; }, wid, 6);
+    tell("creamed", {}); return true;
+};
 
 // ── somebody hits HER ────────────────────────────────────────────────────
 HER.down = () => !!R.tum || !!(ctx.foot && ctx.foot.phase === "script" && !R.mode) || !!(ctx.G && ctx.G.invT > 0.3);
@@ -137,7 +189,7 @@ HER.hit = ({ dx, dz, W, power }) => {
     f.vel.set(0, 0, 0);
     R.body = new RigBody(f.lulu, (x, z) => { f.pos.x = x; f.pos.z = z; });
     impact(R.body.S.x, 1.25, R.body.S.z, W, power, true);
-    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, on: tumbleFx(R.body, W, power), calm: soft() });
+    R.tum = new Tumble(R.body, { dx, dz, power: Math.min(0.85, power), W, solid: wideSolid, mind: onAnimal, on: tumbleFx(R.body, W, power), calm: soft() });
     R.hurt++; R.fatal = false;
     try { rumble(0.9, 1, 320, true); } catch (e) { /* */ }
     if (big && !party) {                                                       // (a jab knocks her over; a real one costs a heart — as a car's bump on foot does)
@@ -158,7 +210,7 @@ function stepHurt(dt) {
     R.body.apply(dt);
     if (on && R.tum.ph !== "done") return true;
     S.pose.w = 0; ctx.G.invT = Math.max(ctx.G.invT || 0, 1.6); ctx.G.invSoft = true;
-    endHurt(); say(say1(LINES.ow)); dukes(true);
+    endHurt(); say(say1(gooOn("her") ? LINES.yum : LINES.ow)); dukes(true);
     return false;
 }
 
@@ -176,7 +228,7 @@ export function tickHands(dt) {
     const held = input.itemHeld || R.force.held;
     if ((P.item && R.cool <= 0.05) || (R.pend && held)) {
         R.down = 0; R.near = aim();                                             // (who she means stands still from the PRESS: a fast walker was 2 m further on before the wind-up began)
-        if (R.near && !R.near.stunt) { R.near.holdT = Math.max(R.near.holdT || 0, 0.45); R.near.chatT = Math.max(R.near.chatT || 0, 0.45); }
+        if (R.near && !R.near.stunt && !R.near.guest && !R.near.thing) { R.near.holdT = Math.max(R.near.holdT || 0, 0.45); R.near.chatT = Math.max(R.near.chatT || 0, 0.45); }
     } else if (R.down >= 0 && held) R.down += dt;
     R.pend = !!(P.item && R.cool > 0.05);                                       // (pressed at the end of a roll / a swing: remembered while it's held)
     if (R.down < 0) return;
@@ -187,7 +239,7 @@ export function tickHands(dt) {
     }
     if (!held) {                                                               // (let go early: a tap)
         const was = R.dukes > 0; R.down = -1;
-        if (was) begin(true);
+        if (was) { const g = aim(); if (g && g.guest) begin(false, g); else begin(true); }          // (a crook, a cop: one press is a real one)
         else if (R.near && emptyHands() && pepper() > 0) { const f = F(); if (f) usePepper(f.pos, f.lulu.obj.rotation.y, true); }
         else if (R.near && emptyHands()) { const me = ctx.foot.pos, why = R.force.place != null ? R.force.place : placeSays(me.x, me.z); if (why) refuse(why); else dukes(); }
     }

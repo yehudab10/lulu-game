@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "across-from-it", date: "2026-12-22", kind: "small", emoji: "🍅", title: "Put a garden up against it",
         text: "Don't like somebody's idea? Put something up across from it: a cheaper stand, angry tomatoes, a very quiet tent. He won't take it well." },
+    { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",
+        text: "Pie tables stand outside the shops. Face somebody, hold the item button, let go. Melons and windows break too. Somebody will want money." },
     { id: "built-rooms", date: "2026-12-22", kind: "small", emoji: "🚪", title: "Go in, it's open",
         text: "What people built on the empty lots has rooms now. Take the bottom tomato. Ring the bell at the pigeon hotel. Mind the old pickle." },
     { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",

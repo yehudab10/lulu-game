@@ -38,6 +38,8 @@ export const ITEMS = {
     // (a black hat is somebody's — worn with respect or not at all: it goes back to its owner, or to the shul's gabbai)
     hat: { name: "black hat", emoji: "🎩", make: "hat", verbs: ["GIVE"], uses: 1, pickup: "coat", giveOwnerOnly: true, wear: { y: 1.71 } },
     broom: { name: "broom", emoji: "🧹", make: "broom", verbs: ["BONK"], uses: 0, pickup: "coat", bonk: "SWEEP" },
+    // 🥧 (features/ruckus) a stack of cream pies: hold the button and let go — at somebody she faces, up to 9 m off
+    pie: { name: "cream pie", emoji: "🥧", make: "pie", verbs: ["BONK", "EAT"], uses: 3, food: true, pickup: "counter", car: "TOSS" },
     spray: { name: "spray bottle", emoji: "🧴", make: "spray", verbs: ["BONK"], uses: 5, pickup: "sink", bonk: "SPRITZ" },
 };
 // the older seven: what they do from the car (one button, the hand item — nothing that takes her eyes off the road)
