@@ -444,7 +444,9 @@ export function hasAct(kind) { if (!kind) return false; return kind.startsWith("
 /** 🌍 ON THE WIRE (ci/props; coordinator-approved, rule 11): what she just did goes out as [code, seq] on her existing update
  *  (multiplayer `d.ha` / party `x.ha`) for ~1.2 s — code = the index here. APPEND ONLY (an old client clamps an unknown code
  *  and plays nothing). */
-export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER", "ROLL", "RING", "NAP", "DRY", "SLAP"];
+export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EAT", "DROP", "SQUEAK", "GIVE", "WEAR", "UNWEAR", "SHOW", "STOW", "TAKE", "OFFER", "FRY", "CRUMBS", "FLIP", "PUSH", "STEAM", "PEPPER", "ROLL", "RING", "NAP", "DRY",
+    // 💥 features/ruckus: RK:<weapon>:<1 = a big one> (drawn by ctx.ruckus.playOther; still append only)
+    ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]), "SLAP"];
 /** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
 export function otherEnv(person) {
     if (!person || !person.obj) return null;

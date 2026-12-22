@@ -51,7 +51,7 @@ const CARS = [
 const carDims = key => { if (!key) return null; for (const [re, d] of CARS) if (re.test(key)) return d; return null; };
 export { carDims };
 
-const topOf = c => {
+export const topOf = c => {
     if (c._lowT === undefined) {
         // (a "car" circle wider than a car's — a bus's chain, the car-service sedans' big rings — stays solid)
         const l = c.kind === "car" && c.r > 1.1 ? null : LOW[c.kind];

@@ -2792,6 +2792,8 @@ ctx.foot = {
         if (ph === "hotwire" || ph === "approach") return 7;
         if (ph === "hail") return 6;
         if (ph === "script") {
+            if (ctx.ruckus && ctx.ruckus.down) return 4;                       // (💥 somebody knocked her over: flat, on their screens too)
+            if (ctx.ruckus && ctx.ruckus.active) return 0;
             const mv = ctx.moves && ctx.moves.debug && ctx.moves.debug.foot ? ctx.moves.debug.foot() : null;
             if (mv && mv.on) return mv.kind === "roll" ? 1 : mv.kind === "slide" ? 2 : 3;
             return 8;
