@@ -32,7 +32,7 @@ module.exports = {
     await put(21, 74, 0); await g(`(ctx.coney.debug.gulls.next = 0, true)`); await t.frames(30);
     t.check("under the awning the gulls leave her alone", !(await g(`!!ctx.coney.debug.gulls.dive`)));
     await put(21, 87, 0); await g(`(ctx.coney.debug.food.t = 99, ctx.coney.debug.gulls.next = 0, true)`);
-    if (shots) { await t.until(`${D}.gulls.dive && ${D}.gulls.dive.phase === "down"`, "the dive", 8000); await t.shot("gull"); }
+    if (shots) { await t.until(`${D}.gulls.dive && ${D}.gulls.dive.phase === "down"`, "the dive", 8000); await t.until(`${D}.gulls.dive && ${D}.gulls.dive.t > 0.35`, "half way down", 4000); await t.shot("gull"); }
     await t.until(`${D}.gulls.stole > 0`, "a gull takes it", 15000);
     t.check("robbed: nothing in her hand, Frieda owes her one", await g(`!ctx.coney.debug.food.kind && ctx.coney.debug.food.robbed === 1`));
     await g(`(ctx.coney.debug.give("knish"), ctx.coney.debug.food.bites = 1, ctx.coney.debug.food.t = 0, true)`);

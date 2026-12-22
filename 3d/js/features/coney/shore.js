@@ -48,13 +48,16 @@ function build(root) {
             for (let k = -6; k < 14; k++) { g.save(); g.translate(0, k * pw); g.transform(1, half ? -0.5 : 0.5, 0, 1, 0, half ? 64 : 0); g.fillStyle = C4[((k % 8) + 8 + half * 3) % 5]; g.fillRect(0, 0, 128, pw); g.fillStyle = "rgba(60,38,20,.55)"; g.fillRect(0, 0, 128, 2.5); g.fillStyle = "rgba(255,240,215,.12)"; g.fillRect(0, 3, 128, 2);
                 for (const nx of [6, 120]) { g.fillStyle = "rgba(50,35,25,.7)"; g.fillRect(nx, 10, 2, 2); g.fillRect(nx, 21, 2, 2); } g.restore(); }
             g.restore(); }
-    }, (WALK.x1 - WALK.x0) / 3.2, (WALK.z1 - WALK.z0) / 3.2);
+    }, (WALK.x1 - WALK.x0) / 2.5, (WALK.z1 - WALK.z0) / 2.5);
     const edge = tile(128, 64, (g, W, HH) => { for (let k = 0; k < 4; k++) { g.fillStyle = ["#9C7752", "#A9835C", "#93704B", "#B08B63"][k]; g.fillRect(0, k * 16, W, 16); g.fillStyle = "rgba(60,38,20,.5)"; g.fillRect(0, k * 16, W, 1.5); g.fillRect((k * 37) % 128, k * 16, 1.5, 16); } }, 90, 1);
     const off = { polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 };
+    // (the boards keep the warm glow of the bulbs over them after dark)
+    const warm = map => ({ emissive: new THREE.Color("#FFB56B"), emissiveMap: map, emissiveIntensity: 0 });
+    S.wood = [std(planks, Object.assign({}, off, warm(planks)))];
     const wx = (WALK.x0 + WALK.x1) / 2, wl = WALK.x1 - WALK.x0;
-    flat(wl, WALK.z1 - WALK.z0, wx, WALK.mid, 0.075, std(planks, off), "Coney_boards_walk");
+    flat(wl, WALK.z1 - WALK.z0, wx, WALK.mid, 0.075, S.wood[0], "Coney_boards_walk");
     const em = std(edge, Object.assign({}, off, { polygonOffsetFactor: -8, polygonOffsetUnits: -10 }));
-    flat(wl, 1.2, wx, WALK.z0 + 0.6, 0.08, em); flat(wl, 1.2, wx, WALK.z1 - 0.6, 0.08, em);
+    if (!low) { flat(wl, 1.2, wx, WALK.z0 + 0.6, 0.08, em); flat(wl, 1.2, wx, WALK.z1 - 0.6, 0.08, em); } else em.dispose();
     // the midway behind it: worn concrete with a warm tint, from Surf Ave's shops to the boards
     const paint = tile(256, 256, (g, W, HH) => { g.fillStyle = "#CDBFA6"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 700; i++) { g.fillStyle = R() < 0.5 ? "rgba(255,250,235,.25)" : "rgba(95,75,55,.14)"; g.fillRect(R() * W, R() * HH, 2 + R() * 3, 2); } g.strokeStyle = "rgba(80,62,45,.28)"; g.lineWidth = 2; g.strokeRect(0, 0, 128, 128); g.strokeRect(128, 128, 128, 128); }, 60, 11);
     flat(STREET_W, WALK.z0 - 11, 50, (WALK.z0 + 11) / 2, 0.05, std(paint, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 }), "Coney_midway");
@@ -64,7 +67,7 @@ function build(root) {
         for (let i = 0; i < 26; i++) { g.strokeStyle = "rgba(150,122,82,.17)"; g.lineWidth = 2; const y = R() * HH; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W / 3, y + 8, W * 2 / 3, y - 8, W, y); g.stroke(); } }, 2400 / 13, 4.4);
     S.sand = [std(sand, { roughness: 1, emissive: new THREE.Color("#5A4128"), emissiveMap: sand, emissiveIntensity: 0 }), std(sand, { roughness: 0.55, color: "#B7A27A", emissive: new THREE.Color("#3A2A1A"), emissiveMap: sand, emissiveIntensity: 0 })];
     flat(2400, SAND.z1 - SAND.z0 + 1, 0, (SAND.z0 + SAND.z1) / 2, 0.04, S.sand[0], "Coney_sand");
-    flat(2400, 11, 0, SAND.z1 - 4.5, 0.05, S.sand[1]);
+    if (!low) flat(2400, 11, 0, SAND.z1 - 4.5, 0.05, S.sand[1]);
     const ripple = tile(256, 256, (g, W, HH) => { g.fillStyle = "#D2DEE4"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 170; i++) { const x = R() * W, y = R() * HH, l = 10 + R() * 30; g.strokeStyle = R() < 0.5 ? "rgba(255,255,255,.55)" : "rgba(105,135,155,.38)"; g.lineWidth = 1 + R() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + (R() - 0.5) * 7, x + l, y); g.stroke(); } }, 130, 50);
     const sg = new THREE.PlaneGeometry(4000, 1500, 1, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, SEA.z0 - 2 + 750);
     const n = sg.attributes.position.count, cols = new Float32Array(n * 3), c = new THREE.Color(), [a, b, d] = (w ? ["#7FA3A6", "#4C7487", "#33566E"] : ["#4FC0BE", "#1F78A8", "#1B5688"]).map(x => new THREE.Color(x));
@@ -84,7 +87,7 @@ function build(root) {
         for (const q of [0.6, 1.8]) solid(x + q, WALK.rail, 0.62, "rail");
     }
     for (const [g0, g1] of WALK.steps) for (let k = 0; k < 3; k++) P.box(g1 - g0, 0.02, 0.9, (g0 + g1) / 2, 0.085, WALK.z1 + 0.5 + k * 1.05, k % 2 ? "#A9835C" : "#977350", { look: "flat" });
-    SEATS.length = 0; S.sit = [];
+    SEATS.length = 0; S.sit = []; S.lamps = [];
     let bi = 0;
     for (let x = WALK.x0 + 7; x < WALK.x1 - 5; x += 11.5) {
         if (inGap(x, 3)) continue;
@@ -100,7 +103,7 @@ function build(root) {
     const BULB = ["#FFE082", "#FF8A80", "#80D8FF", "#B9F6CA", "#FFE082"];
     const string = (x0, y0, z0, x1, y1, z1, sag, cnt) => { for (let i = 1; i < cnt; i++) { const u = i / cnt, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * sag; P.sphere(0.085, x0 + (x1 - x0) * u, y, z0 + (z1 - z0) * u, BULB[i % 5], { look: "bulb", seg: 5 }); }
         const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map(u => new THREE.Vector3(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * sag + 0.07, z0 + (z1 - z0) * u))), 8, 0.018, 3); P.add(g, "#37474F"); };
-    const pole = (x, z, h, col = "#1565C0") => { P.cyl(0.09, 0.13, h, x, h / 2, z, "#ECEFF1", 7); P.sphere(0.2, x, h + 0.1, z, col, { seg: 7 }); solid(x, z, 0.2, "post"); };
+    const pole = (x, z, h, col = "#1565C0") => { P.cyl(0.09, 0.13, h, x, h / 2, z, "#ECEFF1", 7); P.sphere(0.2, x, h + 0.1, z, col, { seg: 7 }); S.lamps.push({ x: ORIGIN.x + x, y: h + 0.1, z: ORIGIN.z + z, r: 7, k: 0.42, glow: 0 }); solid(x, z, 0.2, "post"); };
     for (let z = 16; z <= 76; z += 12) { for (const s of [-1, 1]) pole(s * 6.2, z, 5.4, s > 0 ? "#C62828" : "#1565C0"); string(-6.2, 5.3, z, 6.2, 5.3, z, 0.7, low ? 8 : 14); }
     let px = null;
     for (let x = WALK.x0 + 4; x < WALK.x1; x += 20) { if (Math.abs(x) < 7) continue; pole(x, WALK.z0 + 0.5, 5.0, bi++ % 2 ? "#C62828" : "#F9A825"); if (px != null && x - px < 21) string(px, 4.9, WALK.z0 + 0.5, x, 4.9, WALK.z0 + 0.5, 0.8, low ? 8 : 16); px = x; }
@@ -122,12 +125,12 @@ function build(root) {
 
     // ── the pier: a deck out over the water, rails, lamps, a little shelter at the end with a bench ──
     const pw = PIER.x1 - PIER.x0, pcx = (PIER.x0 + PIER.x1) / 2, pl = PIER.z1 - PIER.z0;
-    const pt = planks.clone(); pt.needsUpdate = true; pt.repeat.set(pw / 3.2, pl / 3.2);
-    flat(pw, pl, pcx, PIER.z0 + pl / 2, 0.082, std(pt, { polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -14 }), "Coney_pier");
+    const pt = planks.clone(); pt.needsUpdate = true; pt.repeat.set(pw / 2.5, pl / 2.5);
+    flat(pw, pl, pcx, PIER.z0 + pl / 2, 0.082, (S.wood[1] = std(pt, Object.assign({ polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -14 }, warm(pt)))), "Coney_pier");
     for (const s of [PIER.x0, PIER.x1]) { P.box(0.5, 0.5, pl, s, -0.05, PIER.z0 + pl / 2, "#6E543C"); for (let z = PIER.z0 + 3; z < PIER.z1; z += 2.4) { P.box(0.12, 1.08, 0.12, s, 0.54, z, "#8B6B4B"); P.box(0.12, 0.1, 2.4, s, 1.08, z + 1.2 > PIER.z1 ? PIER.z1 - 1.2 : z + 1.2, "#A07A54"); P.box(0.06, 0.06, 2.4, s, 0.62, z + 1.2 > PIER.z1 ? PIER.z1 - 1.2 : z + 1.2, "#8B6B4B"); } }
     P.box(pw, 0.1, 0.12, pcx, 1.08, PIER.z1, "#A07A54"); P.box(pw, 0.06, 0.06, pcx, 0.62, PIER.z1, "#8B6B4B"); for (let x = PIER.x0; x <= PIER.x1; x += 2.4) P.box(0.12, 1.08, 0.12, x, 0.54, PIER.z1, "#8B6B4B");
     wallLine(PIER.x0, PIER.z0 + 3, PIER.x0, PIER.z1, 0.55); wallLine(PIER.x1, PIER.z0 + 3, PIER.x1, PIER.z1, 0.55); wallLine(PIER.x0, PIER.z1, PIER.x1, PIER.z1, 0.55);
-    for (let z = PIER.z0 + 16; z < PIER.z1; z += 26) for (const s of [PIER.x0 + 0.5, PIER.x1 - 0.5]) { P.cyl(0.05, 0.08, 3.6, s, 1.8, z, "#37474F", 6); P.sphere(0.2, s, 3.7, z, "#FFE9B0", { look: "bulb", seg: 7 }); solid(s, z, 0.16, "post"); }
+    for (let z = PIER.z0 + 16; z < PIER.z1; z += 26) for (const s of [PIER.x0 + 0.5, PIER.x1 - 0.5]) { P.cyl(0.05, 0.08, 3.6, s, 1.8, z, "#37474F", 6); P.sphere(0.2, s, 3.7, z, "#FFE9B0", { look: "bulb", seg: 7 }); S.lamps.push({ x: ORIGIN.x + s, y: 3.7, z: ORIGIN.z + z, px: ORIGIN.x + s + (s < pcx ? 1.6 : -1.6), r: 6, k: 0.5 }); solid(s, z, 0.16, "post"); }
     Bd.add("pier", 5.6, 1.3, pcx, 3.5, PIER.z0 + 1.0, Math.PI); Bd.add("pier", 5.6, 1.3, pcx, 3.5, PIER.z0 + 1.1, 0);
     for (const s of [-3.1, 3.1]) { P.box(0.2, 4.2, 0.2, pcx + s, 2.1, PIER.z0 + 1.05, "#ECEFF1"); solid(pcx + s, PIER.z0 + 1.05, 0.22, "post"); }
     for (const s of [-3.2, 3.2]) for (const q of [-2, 2]) { P.box(0.16, 2.9, 0.16, pcx + s, 1.45, 204 + q, "#ECEFF1"); solid(pcx + s, 204 + q, 0.2, "post"); }
@@ -158,7 +161,7 @@ function build(root) {
     for (const s of [-1, 1]) { const x = s < 0 ? WALK.x0 - 6 : WALK.x1 + 6; for (let z = 78; z < 190; z += 1.5) { const g = new THREE.IcosahedronGeometry(0.9 + R() * 0.7, 0); g.rotateY(R() * 6); g.translate(x + (R() - 0.5) * 1.6, 0.35, z); P.add(g, R() < 0.5 ? "#7D7A74" : "#6B6963"); if (z < 153) solid(x, z, 1.2, "rock"); } }
     // out at sea: a light on a point, a buoy, a slow ship
     P.cyl(1.4, 2.0, 15, -330, 8, 420, "#F5F5F5", 9); P.cyl(1.7, 1.7, 2.2, -330, 16.4, 420, "#C62828", 9); P.sphere(1.0, -330, 16.6, 420, "#FFF3C4", { look: "bulb", seg: 7 }); P.cyl(26, 40, 5, -330, 0, 425, "#6F7A5F", 10);
-    { const Sh = new Parts(), g = S.ship = new THREE.Group(); Sh.box(64, 7, 11, 0, 3, 0, "#8E2F2A"); Sh.box(64.2, 1.2, 11.2, 0, 6.6, 0, "#EDEDED"); Sh.box(9, 12, 10, -25, 12, 0, "#F5F5F5"); Sh.box(3, 6, 3, -26, 20, 0, "#0D47A1"); const cc = ["#E53935", "#1E88E5", "#43A047", "#FB8C00", "#8E24AA", "#90A4AE"]; for (let i = 0; i < 9; i++) for (let j = 0; j < 2 + (i * 5) % 3; j++) Sh.box(4.6, 2.5, 9.6, -16 + i * 5, 8.5 + j * 2.6, 0, cc[(i * 3 + j) % 6]); Sh.build(g, M); g.name = "Coney_ship"; g.position.set(0, 0, 780); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); root.add(g); }
+    { const Sh = new Parts(), g = S.ship = new THREE.Group(); Sh.box(64, 7, 11, 0, 3, 0, "#8E2F2A"); Sh.box(64.2, 1.2, 11.2, 0, 6.6, 0, "#EDEDED"); Sh.box(9, 12, 10, -25, 12, 0, "#F5F5F5"); Sh.box(3, 6, 3, -26, 20, 0, "#0D47A1"); const cc = ["#E53935", "#1E88E5", "#43A047", "#FB8C00", "#8E24AA", "#90A4AE"]; for (let i = 0; i < 9; i++) for (let j = 0; j < 2 + (i * 5) % 3; j++) Sh.box(4.6, 2.5, 9.6, -16 + i * 5, 8.5 + j * 2.6, 0, cc[(i * 3 + j) % 6]); Sh.build(g, M); g.visible = !low; g.name = "Coney_ship"; g.position.set(0, 0, 780); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); root.add(g); }
 
     // ── the signs down Stillwell ──
     for (const s of [-1, 1]) { P.box(0.12, 3.2, 0.12, 7.4 + s * 1.6, 1.6, 12.4, "#455A64"); } Bd.add("sea", 3.4, 0.85, 7.4, 2.7, 12.3, Math.PI); Bd.add("surf", 3.4, 0.85, 7.4, 2.7, 12.5, 0); solid(7.4, 12.4, 0.4, "post");
@@ -205,7 +208,7 @@ function hands() {
 }
 function tick(dt, t, p) {
     const k = nightK();
-    glow(S.M); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7;
+    glow(S.M); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.3;
     const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
     S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
     // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)
@@ -224,8 +227,9 @@ function water(p, dt) {
     if (!S.wet) { S.wet = true; if (ctx.time - (S.said.wet || -99) > 14) { S.said.wet = ctx.time; ctx.foot.say(F.lulu.obj, pick(winter() ? SEA_SAY.cold : SEA_SAY.warm), 2.4); } }
     if (in1 > 3.2) { const w = toWorld(p.x, SEA.z0 + 3.2); F.pos.z += (w.z - F.pos.z) * Math.min(1, dt * 9); if (F.vel) F.vel.z = Math.min(0, F.vel.z); if (ctx.time - (S.said.far || -99) > 14) { S.said.far = ctx.time; ctx.foot.say(F.lulu.obj, pick(SEA_SAY.far), 2.4); } }
 }
-addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; S.hz = null; Object.assign(S, { sea: null, foam: [], tex: [], M: null, B: null, hands: null, ship: null, sand: null }); } }; });
+addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; S.hz = null; S.lamps = null; Object.assign(S, { sea: null, foam: [], tex: [], M: null, B: null, hands: null, ship: null, sand: null, wood: null }); } }; });
 on("boot", () => {
+    if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => (here() ? S.lamps : null));      // (pools of warm light under the strings + the pier's lamps)
     if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => (here() ? SEATS : []));
     const b = ctx.foot && ctx.foot.bounds; if (!b) return;
     if (b.slow) b.slow.push(() => (S.wet && here() ? 0.6 : 1));

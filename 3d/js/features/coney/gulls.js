@@ -88,13 +88,13 @@ function tick(dt, t, p) {
     } else if (!FOOD.kind) G.next = GULLS.swoop[0] + Math.random() * (GULLS.swoop[1] - GULLS.swoop[0]);
 }
 function caw(d) { const v = Math.max(0, 0.06 * (1 - d / 40)); if (!v) return; tone(1150, 0.16, "sawtooth", v, 760); setTimeout(() => tone(1220, 0.2, "sawtooth", v * 0.9, 700), 190); }
-/** One dive: up behind her, a beat (its shadow + a cry: the warning), down at her hand, away. */
+/** One dive: up AHEAD of her, in the player's view, a beat (a cry: the warning), down at her hand, away. */
 function dive(b, dt, p, F) {
     const D = G.dive; D.t += dt;
     if (!p || !F) { G.dive = null; b.k = -1; return 0; }
     const fly = Math.sin(G.t * 18) * 0.9;
     if (D.phase === "up") {
-        const u = Math.min(1, D.t / 1.5), tx = p.x + 5.5, tz = p.z - 3; b.x = D.from.x + (tx - D.from.x) * u; b.z = D.from.z + (tz - D.from.z) * u; b.y = D.from.y + (4.6 - D.from.y) * Math.sin(u * Math.PI / 2); b.h = Math.atan2(p.x - b.x, p.z - b.z);
+        const u = Math.min(1, D.t / 1.5), yw = F.camYaw || 0, tx = p.x + Math.sin(yw + 0.3) * 7, tz = p.z + Math.cos(yw + 0.3) * 7; b.x = D.from.x + (tx - D.from.x) * u; b.z = D.from.z + (tz - D.from.z) * u; b.y = D.from.y + (4.6 - D.from.y) * Math.sin(u * Math.PI / 2); b.h = Math.atan2(p.x - b.x, p.z - b.z);
         if (u >= 1) { D.phase = "down"; D.t = 0; D.from = { x: b.x, y: b.y, z: b.z }; D.aim = { x: p.x + (F.vel ? F.vel.x * 0.35 : 0), z: p.z + (F.vel ? F.vel.z * 0.35 : 0) }; caw(2); }
         return fly;
     }

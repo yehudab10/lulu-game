@@ -6761,6 +6761,29 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
 * **Her own:** `store("secretary").mine` { id, leak, sharp, wage, owed }; a played day = the wage, then a leak roll
   (leak × 0.09 × her highest react `crooked` level in hall / trade / street) → `ctx.power.scandal({ src: "secretary" })`.
 
+## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
+
+Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (OFF; `?coney=1`, tests `&enable=…coney…`).
+- **The ground** is a stand-alone town (`towns/coney.js`, `region: "us"`, NOT a `ROUTE` stop) at `layout.js › ORIGIN`. +z = the
+  sea. The engine gives the streets, the shops on Surf Ave, the crowd and the townspeople; the blocks of the midway are empty
+  (`faceKinds.open`): what stands there is `layout.js › PLOTS`.
+- **`index.js`** owns `ctx.coney`: `coney:built { root }` / `coney:gone`, `addPiece(name, build)` for this feature's own files,
+  `addAttraction(def)` for everybody else (the header is the contract). One foot spot serves every attraction's ✋ (the nearest
+  offered one). A piece / an attraction that throws is noted once in `debug.C.err` and never stops the others. On leaving: each
+  group through `freeTree`, then `kit.own()`'s.
+- **The Q** (`ride.js`): `useit/station.js` is untouched; `find()` offers the ride only when `nextStop()` is null (the outbound
+  Q at KINGS HWY). street → the `coneyRide` card → the room `coneyQ` (its id is in `heist/bank.js › TOWN_INTERIORS`, or the
+  town would pack itself away) → card → `go("station")`. During the ride `ctx.town.prebuildFar("coney", 4)` / home
+  `prebuild("midwood", exitS, 4)`; the train waits for it. `leaveCar()` runs right before `foot.end`, while Midwood still
+  stands (features/cars writes the place in the town's frame). The far end fails → the other end (never stuck).
+- **Materials** are made per visit (`kit.js › mats()`), boards painted into one atlas, bulbs = one MeshBasicMaterial whose
+  colour follows the night. The sea's emissive follows the fog's colour (gold at sunset). `ctx.horizon` is off while she's there.
+- **Party parity / golden rule 11:** the crowd, gulls, ship, clock and shells run on the world clock / the date; friends on
+  one departure share the car (`SHARED.coneyQ` = the train's departure number) on different seats; benches are `useit` seats
+  (ids 3900+). Hers alone: the gull's dive, her shells / castle / hat / painting, and the food in her hand (not sent yet).
+- No server change, no new message, nothing in Dina's mode; Shabbos / Yom Tov: the stand's shutter is down, the walk, the
+  bench, the sea and the Q are there.
+
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
 * **The clock is the ride** — `kit.js › now(id)`: the world's clock online (a group's without it, her own offline) + a small offset per ride. `clock(id, period, on(), group, r)` registers a ride; `hurry(id, s)` moves it on only while no other player is within r metres (she never waits for a train nobody else waits for); as soon as somebody is, a ride she isn't on runs a bit fast until it's back on the shared clock. A connection lost or found mid-ride changes the offset, never the train under her. `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.

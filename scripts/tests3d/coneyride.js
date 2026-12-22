@@ -25,7 +25,7 @@ module.exports = {
     t.check("✋ RIDE THE Q → CONEY ISLAND at the station door", /CONEY ISLAND/.test(lab), lab);
     if (process.argv.includes("--shots")) await t.shot("kings");
     await g(`(() => { const c = ctx.coney.debug; c.find(); c.board("coney", "test"); return true; })()`);
-    if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.crowd && __lulu3d.state === "interior"`, "she's in the train car", 60000)) return t.check("ride", false, await err());
+    if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "she's in the train car", 60000)) return t.check("ride", false, await err());
     await t.frames(60);
     if (process.argv.includes("--shots")) { await t.shot("car"); await g(`(ctx.coney.debug.CAR.rt.data.t = 27, true)`); await t.frames(30); await t.shot("car-sea"); }
     const far = await g(`(() => { const r = ctx.coney.debug.CAR.rt.data; return { t: r.t, ready: r.ready }; })()`);
@@ -39,7 +39,7 @@ module.exports = {
     const l2 = await g(`(() => { const s = ctx.foot.debug.interactables(); return s ? s.label : ""; })()`);
     t.check("✋ RIDE THE Q HOME at the same doors", /HOME/.test(l2), l2);
     await g(`(ctx.coney.debug.find(), ctx.coney.debug.board("home", "test2"), true)`);
-    if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.crowd && __lulu3d.ctx.coney.debug.CAR.rt.data.to === "home"`, "in the car home", 60000)) return;
+    if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.ctx.coney.debug.CAR.rt.data.to === "home"`, "in the car home", 60000)) return;
     await t.frames(30);
     await g(`(ctx.coney.debug.CAR.rt.data.t = 30, true)`);
     if (!await t.until(`__lulu3d.ctx.town.id === "midwood" && __lulu3d.state === "footRun" && !__lulu3d.ctx.coney.debug.Q.to`, "back in Midwood", 120000)) return t.check("home", false, await err());
