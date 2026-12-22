@@ -52,6 +52,15 @@ defineAnimal("dog", {
             fur: { base: "#E3A84C", belly: "#F6DDA6", muzzle: "#F3D69C", paws: "#E3A84C", ears: "#C98832", tailTip: "#F6DDA6", brow: "#C98832" },
             gait: { trot: 1.9, run: 4.2, swing: 0.44, lift: 0.8 },
         },
+        // the one who waits for the train: a brown shaggy nobody with one ear up (features/animals/locals.js)
+        shoko: {
+            scale: 1.1,
+            legs: { len: 0.2, r: 0.034, paw: 0.045, thigh: 1.7, shoulder: 1.45, sock: 0.75, bend: 0.8 },
+            head: { r: [0.1, 0.095, 0.1], muzzle: { len: 0.09, rx: 0.055, ry: 0.048, drop: -0.008 }, nose: 0.023, eye: 0.019, eyeX: 0.052, eyeY: 0.02, eyeZ: 0.083, cheek: 0.045, tuft: 0.045, brow: 0.45, browIn: 0.55, browOut: -0.15,
+                ears: { kind: "flop", len: 0.12, w: 0.085, out: 0.45, thick: 0.022 } },
+            tail: { len: 0.26, r: 0.034, tip: 0.02, pitch: 0.8, curl: 0.4, fluff: 1.3 },
+            fur: { base: "#6B4630", belly: "#EADBC3", muzzle: "#EADBC3", paws: "#EADBC3", ears: "#4A2E1E", tailTip: "#EADBC3", tuft: "#7C5439", cheek: "#7C5439", brow: "#EADBC3" },
+        },
         // the long sausage: low, long, chestnut, ears like socks
         sausage: {
             scale: 0.95,
@@ -66,6 +75,41 @@ defineAnimal("dog", {
             sitPitch: 0.5,
         },
     },
+});
+
+// ── the city's own (features/animals/locals.js; not in the store) ──
+defineAnimal("raccoon", {
+    plan: "quad",
+    body: { len: 0.27, rx: 0.13, ry: 0.13, chest: 0.98, rump: 1.2 },
+    legs: { len: 0.12, r: 0.032, paw: 0.036, thigh: 1.7, shoulder: 1.35, sock: 0.55 },
+    neck: { len: 0.05, r: 0.08, pitch: 0.95 },
+    head: { r: [0.112, 0.092, 0.096], muzzle: { len: 0.075, rx: 0.042, ry: 0.036, drop: -0.022 }, nose: 0.019, eye: 0.021, eyeX: 0.05, eyeY: 0.012, eyeZ: 0.09, cheek: 0.052, lid: 0.45, lidTilt: 0.3, brow: 0.4, browIn: 0.35, browOut: -0.1,
+        ears: { kind: "round", len: 0.055, w: 0.06, at: [0.068, 0.072, -0.01] } },
+    tail: { len: 0.34, r: 0.05, tip: 0.035, pitch: 0.35, curl: 0.3, fluff: 1.5 },
+    fur: { base: "#ACA8A3", belly: "#D8D3CA", muzzle: "#F4F0E8", jaw: "#F4F0E8", paws: "#2E2B2D", legs: "#7C7977", ears: "#8C8885", earIn: "#F4F0E8", tail: "#ACA8A3", tailTip: "#2E2B2D", cheek: "#F4F0E8", brow: "#F4F0E8", nose: "#1c1a1c" },
+    gait: { trot: 1.2, run: 3, swing: 0.4, lift: 0.6 },
+    sitPitch: 0.85,
+    extra: [
+        // the mask, and the rings round the tail
+        { type: "ell", bone: "head", mirror: true, c: [0.052, 0.008, 0.066], r: [0.046, 0.031, 0.034], col: "#262327", seg: "mid" },
+        { type: "ell", bone: "head", c: [0, 0.03, 0.082], r: [0.016, 0.045, 0.02], col: "#4A4648", seg: "small" },
+        ...[0.05, 0.13, 0.21].map((z, i) => ({ type: "ell", bone: ["tail1", "tail1", "tail2"][i], c: [0, 0, i === 2 ? -0.05 : -z], r: [0.064, 0.064, 0.022], col: "#2E2B2D", seg: "small" })),
+    ],
+    looks: {},
+});
+defineAnimal("pigeon", {
+    plan: "bird",
+    body: { r: [0.075, 0.115, 0.08], tilt: 1.0, bellySplit: -0.3 },
+    legs: { len: 0.055, r: 0.008, spread: 0.032, foot: 0.036, thigh: 1.5, z: 0.0 },
+    neck: { len: 0.05, r: 0.04, pitch: 1.2 },
+    head: { r: 0.042, eye: 0.0095, eyeX: 0.034, eyeY: 0.01, eyeZ: 0.018 },
+    beak: { kind: "point", len: 0.032, r: 0.011, up: -0.004 },
+    wings: { len: 0.17, w: 0.09, sweep: 0.2, thick: 0.014 },
+    tail: { len: 0.11, w: 0.06, tipW: 0.8, pitch: -0.1, fan: 3, spread: 0.3 },
+    fur: { base: "#8E99A8", belly: "#AEB7C2", neck: "#3F8F7A", head: "#5E6B80", wing: "#A9B3BF", wingMid: "#A9B3BF", wingTip: "#3E4652", wingEnd: "#3E4652", tail: "#6E7988", tailTip: "#30363F", beak: "#3A3A40", beakLow: "#3A3A40", feet: "#E0705E" },
+    peck: 0.9,
+    extra: [{ type: "ell", bone: "head", c: [0, 0.006, 0.04], r: [0.012, 0.008, 0.01], col: "#FFFFFF", seg: "small" }],
+    looks: {},
 });
 
 defineAnimal("cat", {
@@ -90,6 +134,8 @@ defineAnimal("cat", {
                 { type: "ell", bone: "head", mirror: true, c: [0.03, 0.062, 0.005], r: [0.011, 0.014, 0.034], col: "#B5651D", seg: "small" },
             ],
         },
+        grey: { fur: { base: "#8D96A3", belly: "#C5CBD3", muzzle: "#DDE1E6", paws: "#8D96A3", ears: "#7B8491", tailTip: "#6C7580", cheek: "#C5CBD3", nose: "#6B5560", iris: "#F0C232" } },
+        white: { fur: { base: "#F6F1E7", belly: "#FFFFFF", muzzle: "#FFFFFF", paws: "#F6F1E7", ears: "#E9DFCF", tailTip: "#D98A4A", cheek: "#FFFFFF", nose: "#E58A93", iris: "#5AA6D6" }, extra: [{ type: "ell", bone: "head", c: [0.05, 0.045, 0.01], r: [0.04, 0.035, 0.05], col: "#D98A4A", seg: "small" }, { type: "ell", bone: "hips", c: [-0.03, 0.05, 0.05], r: [0.055, 0.045, 0.07], col: "#D98A4A", seg: "small" }] },
         tuxedo: {
             fur: { base: "#23222A", belly: "#FFFFFF", chest: "#FFFFFF", muzzle: "#FFFFFF", paws: "#FFFFFF", ears: "#23222A", tailTip: "#FFFFFF", cheek: "#FFFFFF", nose: "#E58A93", iris: "#F0C232", earIn: "#D8939A" },
         },
@@ -128,6 +174,20 @@ defineAnimal("hamster", {
     gait: { run: 0.25, swing: 0.6, lift: 0.5 },
     sitPitch: 0.7,
     looks: { golden: {} },
+});
+
+// (a mouse in a shop, for her cat to see out: features/animals)
+defineAnimal("mouse", {
+    plan: "quad",
+    body: { len: 0.05, rx: 0.026, ry: 0.027, chest: 0.95, rump: 1.2 },
+    legs: { len: 0.016, r: 0.006, paw: 0.008, thigh: 1.6, shoulder: 1.3, sock: 0.3, bend: 0 },
+    neck: { len: 0.004, r: 0.02, pitch: 0.4, up: 0.15, fwd: 0.35 },
+    head: { r: [0.023, 0.022, 0.028], muzzle: { len: 0.018, rx: 0.011, ry: 0.009, drop: -0.004 }, nose: 0.005, eye: 0.0055, eyeX: 0.015, eyeY: 0.008, eyeZ: 0.018,
+        ears: { kind: "round", len: 0.03, w: 0.032, at: [0.017, 0.018, -0.008] } },
+    tail: { len: 0.1, r: 0.0045, tip: 0.002, pitch: 0.2, curl: 0.5 },
+    fur: { base: "#9AA0A8", belly: "#E9E6E0", muzzle: "#C9C6C4", paws: "#F4B8B0", ears: "#8A9098", earIn: "#F4B8B0", tail: "#F0A9A2", nose: "#E58A93", tongue: null },
+    gait: { run: 0.25, swing: 0.7, lift: 0.5 },
+    looks: { grey: {} },
 });
 
 defineAnimal("turtle", {

@@ -661,17 +661,22 @@ on("run:start", () => { R.chickenHorn = false; R.carWorn = null; });
 
 // (things she carries for a moment that aren't hers to keep in the bag — a hot dog, features/coney: id → make() → an Object3D
 //  on geometry its owner keeps; the owner draws it in HER hand, the others see it through the same `hi` field)
-const LENT = new Map();
+const LENT = new Map(), LENT_ON = new Map();
 ctx.houseitems = {
     /** Teach every screen what thing `id` ([a-z0-9_] ≤ 24) looks like in a hand. */
     addHeld(id, make) { if (/^[a-z0-9_]{1,24}$/.test(id) && !ITEMS[id] && typeof make === "function") LENT.set(id, make); },
     /** She carries `id` now (null: no more) — other players see it in her hand; nothing goes in her bag. */
     lend(id) { R.lent = id && LENT.has(id) ? id : null; },
+    /** The same for something she has ON (a costume, features/timessq): make() → an Object3D in her body's space (its floor = her feet). */
+    addWorn(id, make) { if (/^[a-z0-9_]{1,24}$/.test(id) && !ITEMS[id] && typeof make === "function") LENT_ON.set(id, make); },
+    lendWorn(id) { R.lentOn = id && LENT_ON.has(id) ? id : null; },
     get bag() { return S.bag.map(x => Object.assign({}, x, { name: ITEMS[x.id].name, emoji: ITEMS[x.id].emoji })); },
     get hand() { const it = cur(); return it ? it.id : null; },
+    /** Somebody takes it from her with her blessing (a swap: features/animals' raccoon) → true when she had one. */
+    take(id) { const i = S.bag.findIndex(b => b.id === id); if (i < 0) return false; gone(i); saveSoon(); return true; },
     /** What other players should see on her (on foot): the thing drawn in her hand · the thing worn on her head (ids or null). */
     get shown() { return R.lent ? R.lent : R.prop && R.prop.parent ? R.propId || null : null; },
-    get worn() { return R.worn ? R.worn.id : null; },
+    get worn() { return R.lentOn ? R.lentOn : R.worn ? R.worn.id : null; },
     /** What she just did, for her update (multiplayer d.ha / party x.ha): [code, seq] for ~1.2 s after, else null. */
     get wireAct() { const w = R.wire; return w && (ctx.time || 0) - w.t < 1.3 && inHerHand() ? [w.code, w.seq] : null; },      // (game time: ≥ one 1 s send)
     /** 💥 features/ruckus: a hit of hers, on the same wire. */
@@ -698,14 +703,14 @@ ctx.houseitems = {
         if (!person || !person.obj) return;
         const U = person.obj.userData, key = (hand || "") + "|" + (worn || "");
         if (U.hiKey === key) return;
-        const lent = hand ? LENT.get(hand) : null;
-        if ((hand && !ITEMS[hand] && !lent) || (worn && !ITEMS[worn])) return;
-        if ((hand && !lent && !ITEMS[hand].make || worn && !ITEMS[worn].make) && !models.homesItems) { ensureModels(["homesItems"]).catch(() => { }); return; }
+        const lent = hand ? LENT.get(hand) : null, on2 = worn ? LENT_ON.get(worn) : null;
+        if ((hand && !ITEMS[hand] && !lent) || (worn && !ITEMS[worn] && !on2)) return;
+        if ((hand && !lent && !ITEMS[hand].make || worn && !on2 && !ITEMS[worn].make) && !models.homesItems) { ensureModels(["homesItems"]).catch(() => { }); return; }
         for (const k of ["hiHand", "hiWorn"]) { if (U[k] && U[k].parent) U[k].parent.remove(U[k]); U[k] = null; }
         U.hiKey = key;
         const arm = person.limbs && person.limbs.Arm_R, body = person.limbs && person.limbs.Body;
         if (hand && hand !== worn && arm) { const o = lent ? lent() : propOf(hand); if (o) { o.position.set(0, -0.47, 0.06); arm.add(o); U.hiHand = o; } }
-        if (worn && body) { const o = propOf(worn); if (o) { placeWorn(o, worn); body.add(o); U.hiWorn = o; } }
+        if (worn && body) { const o = on2 ? on2() : propOf(worn); if (o) { if (!on2) placeWorn(o, worn); body.add(o); U.hiWorn = o; } }
     },
     /** Is something in her hand (on foot)? The pepper spray yields the item button to it. */
     get inHand() { return onFoot() && (!!cur() || pocketed()) && ctx.enabled(ID); },

@@ -498,6 +498,15 @@ const IN = {
             });
             picture(k, tex, 1.1, 0.7, 0.8, 1.62, "#FFD54F", 0.05);
         },
+        tsq_photo(k) {            // (her own print off the big screen: features/timessq/live.js; somebody else's wall = the star, drawn)
+            const TQ = ctx.timessq, im = TQ && TQ.picture ? TQ.picture() : null;
+            const tex = paintTex("art:tsq_photo:" + (im ? TQ.printNo() : 0), 448, 208, (g, W, H) => {
+                if (im) return g.drawImage(im, 0, 0, W, H);
+                g.fillStyle = "#F0123F"; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H * 0.65); g.fillStyle = "#FF9614"; for (let i = 0; i < 9; i++) { g.rotate(Math.PI * 2 / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-60, 420); g.lineTo(60, 420); g.fill(); } g.restore();
+                g.fillStyle = "#FFF8EE"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 34 : 82; g.lineTo(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r); } g.closePath(); g.fill();
+            });
+            picture(k, tex, 1.3, 0.6, 0.8, 1.62, "#2B2B33", 0.05);
+        },
         coney_poster(k) {
             const tex = paintTex("art:coney_poster", 256, 360, (g, W, H) => {
                 g.fillStyle = "#F5E9CF"; g.fillRect(0, 0, W, H); g.fillStyle = "#4FB3D9"; g.fillRect(14, 110, W - 28, 170);
@@ -515,6 +524,15 @@ const IN = {
                 g.shadowBlur = 0; text(g, "~ Bubbe ~", W / 2, 334, 22, "#FFFFFF", 600);
             });
             picture(k, tex, 0.6, 0.84, 0.8, 1.62, "#FF4F9A", 0.03, "glow");
+        },
+        // 🥊 features/ruckus: the belt from Pincus's Gym
+        ruckus_belt(k) {
+            const tex = paintTex("art:ruckus_belt", 384, 192, (g, W, H) => {
+                g.fillStyle = "#2B1414"; g.fillRect(0, 0, W, H); g.fillStyle = "#8E1B1B"; g.fillRect(16, H / 2 - 32, W - 32, 64); g.fillStyle = "#5D1010"; g.fillRect(16, H / 2 + 20, W - 32, 12);
+                for (const [x, r] of [[W * 0.2, 34], [W * 0.8, 34], [W / 2, 66]]) { g.beginPath(); g.arc(x, H / 2, r, 0, Math.PI * 2); g.fillStyle = "#B8860B"; g.fill(); g.beginPath(); g.arc(x, H / 2, r - 7, 0, Math.PI * 2); g.fillStyle = "#FFD54F"; g.fill(); }
+                text(g, "CHAMPION", W / 2, H / 2 + 2, 20, "#5D1010", 900); text(g, "of the basement", W / 2, H / 2 + 24, 13, "#5D1010", 700);
+            });
+            picture(k, tex, 0.8, 0.4, 0.8, 1.66, "#B8860B", 0.06);
         },
         // 🔦 features/secrets' trophies (the end of a trail)
         secrets_redpen(k) {

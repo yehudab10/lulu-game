@@ -76,7 +76,10 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 | audit | ✅ above |
 | ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
 | ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
-| ③ pets' jobs + the goose guards · ④ the city needs the farm · ⑤ the city's own animals | to do |
+| ③ the pets' jobs + Mrs. Ganz guards | ✅ built 2026-12-22, tests `animalsjobs` `animalsherdmp`, pictures `APICS=hunt,goose,hood,point` |
+| ④ the city needs the farm: the goat does lawns, no eggs while the hens are out, a hen's name on the cake | ✅ built 2026-12-22, test `animalscity` |
+| ⑤ the city's own animals + the pet show | ✅ built 2026-12-22, tests `animalslocals` `animalsshow` `animalsrules` |
+| ⑥ the Big Idea's rows | ✅ five rows, 2026-12-22, test `bigidearules` |
 
 ## Decided
 - One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
@@ -90,9 +93,43 @@ Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 →
 - Zalmen, Yankel's nephew, runs the wagon, so Yankel isn't in two places.
 - A loose animal's position rides on the nearest player's own update. No relay change.
 
-## Hand-over (for whoever does ③)
-- **First: land it.** ① + ② are finished on `ci/animals` with main merged in; `scripts/land.sh` was refused by a permission check on 2026-12-22. Once it's
-  through: change the `ci/animals` row in AGENTS.md to LANDED. Nothing else is left for this landing.
+- ③ The dog no longer scares a pickpocket off 85 times in 100 before he tries (now 50): a dog that never has to catch anybody has no job. What he took comes back nearly always.
+- ③ No level, no list, no word about "training": the dog gets better by doing it, and that's how you find out.
+- ③ The parrot in court is a joke and a deed, not evidence: a verdict that hangs on a bird would be a second court system.
+- ③ Hamster, turtle and goldfish have no job: they never leave the house, so nobody would ever see them do it.
+- ③ Mrs. Ganz guards a machine at a price (15 % fewer customers): she doesn't know friend from foe. At a player's shop she only stands there: the buyers are real players.
+
+- ④ The lawn is a homes favour like any other (their ledger, their slope), so it can't be a faucet; what limits it in the world is the goat's stomach.
+- ④ Not built: a petting corner at a wedding or a school fair, wool, eggs carried by hand (the crates of `trade` already do that for coins).
+
+- ⑤ What a local does with HER is on her own screen (two players can both walk Shoko home). Where they stand and what they do by themselves is the same for everybody.
+- ⑤ The raccoon never lies: a tip that isn't true would be noise. He wants paying each time (a crust = two answers), so he isn't a free map of secrets.
+- ⑤ Nobody can catch, own or enter Nudelman. Perel is the one stray who can become hers, and she decides.
+- ⑤ The show pays a rosette and pet food, never coins: it can be played all day, so coins would be a faucet. It starts when she signs up (no waiting for a clock), and
+  nobody can bet on it. It is hers alone: other players see the rosette, not the show.
+- ⑤ The rivals get better with her wins, along a curve that stops: a good player still wins about 8 in 10 after 25 wins.
+- ⑥ Yankel is not an 18th interest: every interest needs a line about every field, a face and a way to fight, for one joke. Rows and `say` lines instead. No petting ZOO on a
+  lot: features/works would have to know how to build it; a petting corner (a service) stands on the pavement.
+
+## Speed on LOW, Midwood on foot (whole frame, software WebGL, 8 alternated pairs on one page, `ANIMALS_PERF=1`)
+Steps 1 to 4 on against off: the street 81.8 → 82.8 ms (+0.8 a pair), the herd beside her 82.3 → 84.5 ms (+1.6 a pair). Nothing to fix.
+
+## Hand-over (after ⑤ + ⑥)
+- The plan is finished. Ideas left: letting them out on purpose, hens inside the pizza shop, the sheep on the Q, another town's locals (Manhattan has none).
+- Looked at: every local by its own hour, upright; the show upright and sideways; Lakewood's herd and choir; the cat and the mouse in the pizza shop (the mouse was
+  too small to see: 2.6 → 3.6). Not looked at: Mrs. Perlman at her door (a car stood in front), the locals sideways, the bigger mouse, HIGH graphics, a real phone; LOW's speed with ⑤ in.
+
+## Hand-over for ⑤ (done; kept for what it says about ③)
+- ⑤ is: Mr. Feigel's pigeons, a cat that lives at the laundromat, a dog that waits at the Q every evening (names, a small life each on the world clock like
+  `stray.js › slot`); a stray can become hers (`ctx.pets.adopt(sp, { free: true })` once each; the cap of 4 stays); the pet show: silly categories, a judge who
+  can be bribed (rule 5 › corruption), no betting. ⑥: agree on the farm + animals as rows with the `ci/bigidea` session, which owns those files.
+- The herd test was red on main before ③ (a sheep ran on the spot against something new on its street): fixed in `loose.js › step`.
+- Two players herding: `animalsherdmp`, both screens within 2 m while they run. The relay drops a player's 7th note in a minute without a word.
+- Looked at: the dog's chase, the goose, the hood, the nose, the lawn upright; the goat and the herd sideways. Not looked at: the mouse and the cat in a
+  house as pictures (only played by the test), Lakewood, HIGH graphics, a real phone.
+- `ctx.animals.around()` was offered to the ci/ruckus session so flying people miss the animals; whether they use it yet: ask / grep.
+
+## Hand-over (from ① + ②, still true)
 - Tested on the merged head (17 files): all green except `animals` (a slip in the test, fixed, green since) and `towntraffic` (once red under load, then
   green 2 of 2 here and 2 of 2 on main; that test runs without this feature, so its traffic changes do nothing there). Before the merge: 47 close files.
 - Not run: the rest of the suite (the nightly run's), the two-player HERD (only the cow and the goat were tried with two players), HIGH graphics, Lakewood's

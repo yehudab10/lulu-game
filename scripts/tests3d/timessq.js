@@ -37,6 +37,6 @@ module.exports = Object.assign({ name: "timessq", query: q0.Q, async run(t) {
   await g(`(window.__v = 0, true)`);
   // ── what it costs ──
   const B = await g(`(() => { let d = 0, tris = 0; ctx.timessq.debug.T.root.traverse(o => { if (!o.isMesh && !o.isPoints) return; let n = o; while (n && !/^TimesSq/.test(n.name)) n = n.parent; if (!n) return; let v = true; for (let a = o; a; a = a.parent) v = v && a.visible; if (!v) return; d++; const G = o.geometry; tris += (G.index ? G.index.count : G.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return { d, tris: Math.round(tris), stat: ctx.timessq.debug.T.P.tris, ms: Math.round(ctx.timessq.debug.T.ms) }; })()`);
-  t.check("the whole square: ≤ 26 draws, its walls ≤ 32k triangles", B.d <= 26 && B.stat <= 32000, JSON.stringify(B)); console.log("   budget " + JSON.stringify(B));
+  t.check("the whole square, its traffic + its people at work: ≤ 48 draws, its walls ≤ 32k triangles", B.d <= 48 && B.stat <= 32000, JSON.stringify(B)); console.log("   budget " + JSON.stringify(B));
   t.check("nothing threw", !(await q.err()), await q.err());
 } }, q0.save("medium"));

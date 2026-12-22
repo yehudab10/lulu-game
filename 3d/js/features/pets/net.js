@@ -202,5 +202,5 @@ const spot = {
 if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); else on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });       // (this module loads after boot)
 
 /** The names of the farm animals other players near her have along (the herd doesn't draw those twice). */
-export const guests = () => { const o = []; for (const P of N.pups.values()) if (P.d.sp === "goat") o.push(P.name); return o; };
+export const guests = () => { const o = []; for (const P of N.pups.values()) if (P.d.sp === "goat" || P.d.sp === "goose") o.push(P.name); return o; };
 export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, shown: nameFor(P), typed: P.d.cn || 0, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });
