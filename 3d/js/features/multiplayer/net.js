@@ -369,6 +369,7 @@ function applyState(id, d, snap, src = LEGACY) {
     p.ch = Number.isFinite(d.ch) ? Math.max(0, Math.min(5, d.ch | 0)) : 0;                    // (in a police chase: her heat)
     p.ec = validEc(d.ec);
     // (🐾 her pet — features/pets/net.js: [wire form, state letter, dx×10, dz×10, heading×100] from where she is; never trusted)
+    p.az = Array.isArray(d.az) && d.az.length > 1 && d.az.length <= 19 && d.az.length % 3 === 1 && d.az.every(v => Number.isInteger(v) && Math.abs(v) < 10000) ? d.az : null;
     p.pe = Array.isArray(d.pe) && d.pe.length === 5 && typeof d.pe[0] === "string" && /^[a-z0-9.~]{4,16}$/.test(d.pe[0]) && typeof d.pe[1] === "string" && /^[a-z]$/.test(d.pe[1]) && Number.isInteger(d.pe[2]) && Number.isInteger(d.pe[3]) && Number.isInteger(d.pe[4]) && Math.abs(d.pe[2]) <= 400 && Math.abs(d.pe[3]) <= 400 && d.pe[4] >= 0 && d.pe[4] <= 700 ? d.pe : null;
     // (🎳 her game in the alley — public, watch-only for strangers: [lane, gid, frames, her balls, Shimmy's balls] — lanes/net.js)
     p.cr = Array.isArray(d.cr) && d.cr.length === 2 && Number.isInteger(d.cr[0]) && Math.abs(d.cr[0]) < 2e9 && Number.isInteger(d.cr[1]) && d.cr[1] >= -1 && d.cr[1] < 1e6 ? d.cr : null;
@@ -563,6 +564,7 @@ function sendState() {
     if (me.cl) d.cl = me.cl;                          // (her world claims still standing — party/index.js worldClaimList)
     if (me.ch) d.ch = me.ch;                          // (a police chase: her heat — the cops on her tail are drawn by each screen)
     if (me.ec) d.ec = me.ec;
+    if (me.az) d.az = me.az;                          // (🐑 loose animals nearest to her, ≤ 5: ~10 bytes each, only while she herds)
     if (me.pe) d.pe = me.pe;                          // (🐾 her pet, ~30 bytes on this same update — features/pets/net.js)
     if (me.bw) d.bw = me.bw;
     if (me.cr) d.cr = me.cr;                          // (🎡 the casino's roulette: [joined, the spin with her bet | −1])                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
