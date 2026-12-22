@@ -116,7 +116,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const what = r => { const n = R.MOVES[r.move].name; return /^(a |eight|round)/.test(n) ? "is " + n : n.toLowerCase().replace(". comes down.", " and comes down"); };
 const line = r => ["It holds. Mostly it holds.", "It's inspected. The inspector waved.", "You could put your bubbe on it. She'd complain it's boring."][r.safety];
 async function sheet(ask, q, ids, name) { for (let p = 0; ; p = p + 6 >= ids.length ? 0 : p + 6) { const a = ids.slice(p, p + 6), c = await ask(q, [...a.map(name), "Something else"]); if (c < 0) return null; if (c < a.length) return a[c]; } }
-function planCam(dt) { const cam = ctx.camera, tall = cam.aspect < 1, h = Math.max(7, S.B ? S.B.M.tall : 8); S.ui.t += dt; const a = Math.sin(S.ui.t * 0.16) * 0.42, d = (tall ? 30 : 20) + h * (tall ? 1.6 : 1.15); world(Math.sin(a) * d, 4 + h * 0.42, Math.cos(a) * d, _v); world(0, h * (tall ? 0.18 : 0.24), 0, _look); ctx.cam.cinematic(_v, _look, dt, 2.2, tall ? 62 : 52); return true; }
+function planCam(dt) { const cam = ctx.camera, tall = cam.aspect < 1, h = Math.max(7, S.B ? S.B.M.tall : 8); S.ui.t += dt; const a = Math.sin(S.ui.t * 0.16) * 0.42, d = (tall ? 30 : 20) + h * (tall ? 1.6 : 1.15); world(Math.sin(a) * d, 4 + h * 0.42, Math.cos(a) * d, _v); world(0, h * (tall ? 0.18 : 0.24), 0, _look); const clip = ctx.cam.carClip; ctx.cam.carClip = null; ctx.cam.cinematic(_v, _look, dt, 2.2, tall ? 62 : 52); ctx.cam.carClip = clip; return true; }      // (the wall rule off: her own fence would pull the lens inside a low ride)
 
 // ── the ribbon, the box, the paint ──
 export async function cut() {
