@@ -13,9 +13,10 @@ import * as K from "../coneypark/kit.js";
 import { makeLot } from "../coneypark/lot.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
-import { Bag, board, words } from "./parts.js";
+import { Bag } from "./parts.js";
+import { answering, free } from "./crowd.js";
 import { buildSite } from "./site.js";
-import { FINK, NEPHEW, FOLK, PICKET, L, SIGNS, T } from "./lines.js";
+import { FINK, NEPHEW, FOLK, L, SIGNS, T } from "./lines.js";
 
 export const SEATN = 6;          // six seats a ride, and the same six with her hands up (index.js: which numbers)
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _look = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3(), _x = new THREE.Vector3(), _e = new THREE.Euler(), _q2 = new THREE.Quaternion();
@@ -24,6 +25,7 @@ export const solids = [...[...Array(15)].map((_, i) => [-14 + i * 2, 12.3, 1.05]
 /** One lot. LOT: its id · SEAT0: its first seat number · CLK: its ride's clock · W: index.js's hands. */
 export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     const empty = makeLot(SIGNS[n]), S = { group: null, kit: null, mode: "", ride: null, B: null, site: null, folk: [], riding: null, ui: null, unseat: null, spawned: [] };
+    const answer = answering(S, W, LOT, (d, i) => person(d, 6.4 + i * 1.9, 15.7 + (i & 1) * 0.5, (i - 2) * -0.12));
     const yaw = () => { _e.setFromRotationMatrix(S.group.matrixWorld, "YXZ"); return _e.y; };
     const world = (x, y, z, o = _p) => o.set(x, y, z).applyMatrix4(S.group.matrixWorld);
     const taken = i => K.taken(SEAT0 + i);
@@ -46,14 +48,6 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
             if (S.mode === "ready") { ribbon(); S.fink = person(FINK, -2.9, 14.8, -0.5); S.folk.forEach((p, i) => { p.obj.position.set(G.x - 3.5 + i * 2.1, 0, 17.2 + (i & 1)); p.obj.rotation.y = Math.PI + (1.5 - i) * 0.25; }); }
         }
     }
-    // ── the town's answer, by its size (mood.js): what people here say about it, and from size 4 a few with signs, for and against ──
-    function town(dt) {
-        if ((S.moodT = (S.moodT ?? 1) - dt) > 0) return; S.moodT = 3; const M = S.row && S.mode !== "plan" ? W.mood(LOT) : null, key = M && M.topic && M.size >= 4 ? M.topic.id : "";
-        if (key !== S.pkKey) { S.pkKey = key; for (const p of S.pk || []) { S.group.remove(p.obj); free(p.obj); S.spawned.splice(S.spawned.indexOf(p), 1); } S.pk = !key ? [] : (K.lowTier() ? PICKET.slice(0, 3) : PICKET).map((d, i) => { const p = person(d, 6.4 + i * 1.9, 15.7 + (i & 1) * 0.5, (i - 2) * -0.12), yes = d.yes; p.obj.add(placard(yes ? d.yes : M.topic.signs[i % M.topic.signs.length], yes)); p.yes = !!yes; return p; }); }
-        if (!M || S.riding || S.ui || S.talking || S.kit.dist > 14 || (S.sayT = (S.sayT ?? 6) - 3) > 0) return; const k = S.sayK = (S.sayK ?? Math.floor(Math.random() * 40)) + 1, q = M.say(k); S.sayT = 9 + Math.random() * 9; if (!q) return;
-        const L2 = q.side ? (S.pk || []).filter(p => p.yes === q.side > 0) : [], who = L2.length ? L2[k % L2.length] : S.folk.length ? S.folk[k % S.folk.length] : S.fink; if (who && who.obj.visible) K.say(who.obj, q.say, 5);
-    }
-    function placard(t, yes) { const g = new THREE.Group(), k = new Bag(); k.cyl(0.03, 0.03, 1.5, "#C9A27A", 0.36, 1.5, 0.22, {}, 6); g.add(K.matte(k.build("works_stick"))); const b = board(1.25, 0.8, 256, (c, w, h) => { c.fillStyle = yes ? "#FFF59D" : "#FFFDE7"; c.fillRect(0, 0, w, h); const L = t.split(" "), m = L.length > 2 ? Math.ceil(L.length / 2) : L.length, two = L.length > 2; words(c, L.slice(0, m).join(" "), w / 2, h * (two ? 0.32 : 0.5), h * 0.34, yes ? "#1B5E20" : "#C62828", w * 0.9); if (two) words(c, L.slice(m).join(" "), w / 2, h * 0.7, h * 0.34, yes ? "#1B5E20" : "#C62828", w * 0.9); }); b.position.set(0.36, 2.3, 0.26); g.add(b); return g; }
     function standRide(r) {
         if (S.B) { S.group.remove(S.B.group); free(S.B.group); S.B = null; } if (!r) return;
         S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier() }); S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
@@ -61,7 +55,6 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         K.clock(CLK, R.period(r), () => !!S.riding, S.group, 45);
         if (!S.lunch) { const k = new Bag(); k.cyl(0.03, 0.03, 9, "#C9A27A", 0, -4.6, 0, {}, 6); k.cyl(0.36, 0.26, 0.26, "#C99B68", 0, 0, 0, {}, 12); k.torus(0.3, 0.03, "#8D5A33", 0, 0.14, 0, {}, Math.PI, 12); k.box(0.34, 0.16, 0.2, "#E0AE6C", -0.06, 0.17, 0, { ry: 0.4 }); k.box(0.36, 0.05, 0.22, "#C2475A", -0.06, 0.18, 0, { ry: 0.4 }); k.ball(0.07, "#5E8C31", 0.18, 0.18, 0.08, { sx: 1.8 }, 7); k.cyl(0.05, 0.05, 0.3, "#4DD0E1", 0.14, 0.25, -0.1, {}, 8); S.lunch = K.matte(k.build("works_lunch")); S.lunch.visible = false; S.group.add(S.lunch); }
     }
-    const free = g => g.traverse(o => { if (o.geometry && (o.userData.ownGeometry || o.name === "works_board")) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.name === "works_board" && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     function ribbon() { const k = new Bag(); k.box(7.7, 0.26, 0.05, "#E53935", G.x, 1.1, 12.95); for (const s of [-1, 1]) { k.torus(0.3, 0.1, "#EF5350", G.x + s * 0.32, 1.22, 13.0, { rz: s * 0.5, sy: 0.7 }, Math.PI * 2, 12); k.box(0.2, 0.8, 0.05, "#C62828", G.x + s * 0.24, 0.75, 12.99, { rz: s * 0.25 }); } k.ball(0.15, "#C62828", G.x, 1.16, 13.05, {}, 8); S.ribbon = K.matte(k.build("works_ribbon")); S.group.add(S.ribbon); }
 
     const _seat = { x: 0, y: 0, z: 0, h: 0, q: new THREE.Quaternion(), abs: true, cheer: false };
@@ -81,7 +74,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
                 if (!far || (S.skip = (S.skip | 0) + 1) % 3 === 0 || S.riding) { const A = S.B.update(run || S.riding || S.ui ? now() : 0, { night: nt, taken: takenBy, empty: S.mode !== "open" || (!run && !S.riding), few: kit.dist > 60 ? 0.5 : 0.66 }); S.A = A; lunch(A, dt); if (near && !S.riding && S.mode === "open") bystand(A); }
             }
         }
-        if (!near) return; town(dt);
+        if (!near) return; answer(dt);
         const her = ctx.foot && ctx.foot.pos; let hx = 0, hz = 99; if (her) { world(0, 0, 0); _v.set(her.x, 0, her.z); S.group.worldToLocal(_v); hx = _v.x; hz = _v.z; }
         for (const p of [S.fink, S.op]) if (p) { if (p.lookAt && Math.hypot(hx - p.obj.position.x, hz - p.obj.position.z) < 9) p.lookAt(hx, hz, 0.4); p.update(dt, { talk: S.talking === p, wave: S.waveT > 0 && p === S.op, cheer: S.cheerT > 0 }); }
         if (S.cheerT > 0) S.cheerT -= dt; if (S.waveT > 0) S.waveT -= dt;

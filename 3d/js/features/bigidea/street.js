@@ -121,7 +121,7 @@ function move(A, dt) {
     const s = A.site, L = A.S.loop, p0 = me(), base = Math.atan2(-s.nz, s.nx); A.t += dt;      // (base: the heading of +u)
     const per = L ? 4 * L.a + 2 * Math.PI * L.b : 1; let hb = [0, 0, 0, 0], st = 0, ph = 0;
     A.C.peds.forEach((p, q) => {
-        const o = A.Q[q];
+        const o = A.Q[q]; if (p.stunt) return;      // (features/ruckus has him for a moment)
         if (A.gone) { const dir = (q % 2 ? 1 : -1) * (o.loop != null ? 1 : Math.sign(o.u || 1)), h = dir > 0 ? base : base + Math.PI; p.pose = ""; p.sit = p.chat = false; p.y = 0; p.go = TUNE.walk; p.h += wrap(h - p.h) * Math.min(1, dt * 5); p.x += Math.sin(p.h) * TUNE.walk * dt; p.z += Math.cos(p.h) * TUNE.walk * dt; return; }
         if (o.loop != null) {
             const [u, d0, a] = loopAt(L, o.loop + A.t * (A.S.day ? 0.95 : 0.85) / per), d = d0 + (o.lane || 0), w = at(s, u, 1.75 + d); p.x = w.x; p.z = w.z; p.h = base - a; p.go = 0.9; p.pose = o.hold ? "hold" : ""; p.lookAtT = 0; if (o.cheer) p.hopT = Math.sin(A.t * 2 + q) > 0.2 ? 0.1 : 0;

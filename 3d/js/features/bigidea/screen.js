@@ -144,7 +144,7 @@ function sentenceHtml(i, tappable, W = E.worldOf(i)) {
 const voiceHtml = (v, k) => `<div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(v.who, v.name)}</span><span class="bi-b" data-voice><b>${esc(v.name)}${v.how ? ` <i>will fight it ${esc(v.how)}</i>` : ""}</b>${esc(v.say)}</span></div>`;
 /** The odds as the end of a sentence. */
 const ODD = { "It'll probably work.": "likely", "It might well work.": "maybe", "It could go either way.": "a coin toss", "It'll be hard.": "hard", "They'll stop it.": "no chance to speak of" };
-const minutes = (i, b) => Math.max(1, Math.round((I.needsWorks(i) ? b * I.BEAT_MS / 1000 : CLOCK.first + (b - 1) * I.paceOf(i)) / 60));
+const minutes = (i, b) => Math.max(1, Math.round((I.needsWorks(i) ? (ctx.works && ctx.works.minutes ? ctx.works.minutes(i) * 60 : b * I.BEAT_MS / 1000) : CLOCK.first + (b - 1) * I.paceOf(i)) / 60));
 function factsHtml(i) {
     const P = I.price(i, E.worldOf(i)), t = I.WHERE[i.where].town, L = [];
     if (P.hers) L.push(`<span>${icon("coin", { size: 20 })}${fmt(P.hers)} coins of yours</span>`);

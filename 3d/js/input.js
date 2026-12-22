@@ -61,7 +61,7 @@ export const input = {
     foot: false, jumpHeld: false, rollHeld: false, emoteHeld: false,
     // 2-D movement (left stick / WASD / arrows / touch stick): on foot, Dina, menus
     moveX: 0, moveY: 0,
-    interactHeld: false, fireHeld: false, backHeld: false,
+    interactHeld: false, fireHeld: false, itemHeld: false, backHeld: false,
     // edge-triggered, valid for the frame after update(): confirm back up down navLeft
     // navRight start pause honk camera boost fire item interact map phone tabPrev tabNext music radio
     // + on foot: jump roll emote recentre
@@ -299,7 +299,7 @@ export function updateInput(dt) {
     let honk = keys.has("honk");
     let lookX = 0, lookY = 0, lookBack = keys.has("lookBack");
     let moveX = steer, moveY = (keys.has("brake") ? 1 : 0) - (keys.has("gas") ? 1 : 0);
-    let interactHeld = keys.has("interact"), fireHeld = keys.has("fire"), backHeld = keys.has("back");
+    let interactHeld = keys.has("interact"), fireHeld = keys.has("fire"), itemHeld = keys.has("item"), backHeld = keys.has("back");
     if (P.confirm) P.interact = true;
     if (P.left) P.navLeft = true;
     if (P.right) P.navRight = true;
@@ -342,6 +342,7 @@ export function updateInput(dt) {
         else if (dpadX !== 0 || dpadY !== 0) { moveX = dpadX; moveY = dpadY; }
         interactHeld = interactHeld || down(0);
         fireHeld = fireHeld || down(12);
+        itemHeld = itemHeld || down(13);
         throttle = Math.max(throttle, rt);
         brake = Math.max(brake, lt);
         handbrake = handbrake || down(2);
@@ -408,6 +409,7 @@ export function updateInput(dt) {
     if (touch.held.has("fire")) fireHeld = true;
     if (touch.held.has("jump")) jumpHeld = true;
     if (touch.held.has("roll")) rollHeld = true;
+    if (touch.held.has("item")) itemHeld = true;
     // the look drag since the last frame (radians; invert-look is the camera's business)
     const k = LOOK_PX[drag.type] || LOOK_PX.mouse;
     input.lookDX = drag.dx * k; input.lookDY = drag.dy * k;
@@ -429,6 +431,7 @@ export function updateInput(dt) {
     input.interactHeld = interactHeld;
     input.backHeld = backHeld;     // ○/B or Backspace held (hold-to-skip cutscenes)
     input.fireHeld = fireHeld;
+    input.itemHeld = itemHeld;     // (features/ruckus: hold the item button = a wind-up)
     input.pressed = P;
 }
 

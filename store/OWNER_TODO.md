@@ -120,6 +120,11 @@ app"), a copy that doesn't start is rolled back automatically, and if a bad chan
 
 ---
 
+## Age rating: cartoon fighting (2026-12-22)
+
+The game now has slapstick fighting (features/ruckus). In **App Store Connect → App Information → Age Rating → Edit**, set
+**"Cartoon or Fantasy Violence"** to **Frequent**. "Realistic Violence" stays **None**. The review note already says it.
+
 ## Age rating: alcohol + parody drugs (asked for 2026-12-06)
 - The game is getting drinks and made-up parody drugs (roadmap 60), behind the same 18+ switch as the casino, and
   they reach the app over the air. In **App Store Connect → App Information → Age Rating → Edit**, set
