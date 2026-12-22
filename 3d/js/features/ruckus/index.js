@@ -17,8 +17,8 @@ import { never, offers, natureOf, quietPlaces, placeSays, childNear, FORCE, peds
 import { birdsOut, starsOut } from "./fx.js";
 import { played } from "./sound.js";
 import { crowdSay } from "../homes/crowd.js";
-import { FF, foodOut, tickFood, clearFood, foodStep, startFight, feed, stop as stopFood, throwIt } from "./food.js";
-import { LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingAt } from "./things.js";
+import { onFace, FF, foodOut, tickFood, clearFood, foodStep, startFight, feed, stop as stopFood, throwIt } from "./food.js";
+import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingAt } from "./things.js";
 import { makeProp } from "../houseitems/props.js";
 
 const Q = new URLSearchParams(location.search);
@@ -39,7 +39,7 @@ function actor() {
 }
 on("foot:start", actor); on("run:start", () => { clear(); clearFood(); resetThings(); actor(); }); on("town:shared", () => { clear(); clearFood(); });
 on("town:leave", () => { clearFood(); resetThings(); });
-on("boot", () => { try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
+on("boot", () => { if (wanted() && ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(pieSpot); try { if (wanted() && ctx.law && ctx.law.addCharge) ctx.law.addCharge(Object.assign({}, COURT, { name: "ASSAULT WITH A HOUSEHOLD ITEM" })); } catch (e) { /* no law */ } });
 
 // ── the world hears about it ─────────────────────────────────────────────
 ON.push((ev, d) => {
@@ -125,5 +125,5 @@ ctx.ruckus = {
     never, get fighting() { return fighting(); },
     /** a fresh copy of a thing (the keeper's broom) */
     prop: id => makeProp(id),
-    debug: { FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
+    debug: { goo: (p, w) => onFace(p, () => p, w, 20), FF, FOOD, STUFF, THINGS, things: STUFFED, smash, keeper, startFight, feed, stopFood, guests, never, R, ACT, S, TUNE, WEAPONS, NATURES, ONLOOKERS, FIGHT, HER, FORCE, offers, natureOf, quietPlaces, placeSays, childNear, peds, hitPed, join, actorOf, aim, inHand, dukes, lower, clear, birdsOut, played, ON, weaponOf, input },
 };

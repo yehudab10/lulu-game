@@ -20,6 +20,8 @@ const WOOD = [0.6, 0.42, 0.24], WOOD2 = [0.72, 0.52, 0.31], GREEN = [0.2, 0.5, 0
 const LOOKS = {
     melons: [() => { const p = [[B(1.3, 0.1, 0.8), WOOD2, 0, 0.55, 0, 1, 1, 1, 0.18], [B(1.3, 0.16, 0.05), WOOD, 0, 0.56, 0.4]]; for (const x of [-0.58, 0.58]) for (const z of [-0.32, 0.32]) p.push([B(0.07, 0.55, 0.07), WOOD, x, 0.27, z]); let i = 0; for (const [y, z, n] of [[0.74, 0.2, 4], [0.8, -0.14, 4], [0.98, 0.04, 3]]) for (let k = 0; k < n; k++) p.push([Sp(0.17), i++ % 2 ? GREEN : GREEN2, (k - (n - 1) / 2) * 0.31, y, z, 1, 0.92, 1.12]); return p; },
         () => { const p = [[B(1.3, 0.08, 0.8), WOOD2, 0.1, 0.12, 0, 1, 1, 1, 0.1, 0.4, 0.14], [B(0.07, 0.55, 0.07), WOOD, -0.7, 0.04, 0.4, 1, 1, 1, 1.5, 0.5]]; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.35 + i * 0.09, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7 + 0.2; p.push([Sp(0.17, 8, 5), GREEN, x, 0.02, z, 1, 0.45, 1], [Cy(0.15, 0.15, 0.02), [0.93, 0.28, 0.3], x, 0.1, z]); } return p; }],
+    pies: [() => { const p = [[B(1.3, 0.06, 0.7), [0.98, 0.93, 0.85], 0, 0.72, 0], [B(1.34, 0.2, 0.74), [0.93, 0.45, 0.5], 0, 0.61, 0], [B(0.08, 0.6, 0.5), WOOD, -0.5, 0.3, 0], [B(0.08, 0.6, 0.5), WOOD, 0.5, 0.3, 0], [B(0.5, 0.26, 0.03), WHITE, 0, 0.42, 0.385]]; for (const [x, z, y] of [[-0.42, 0.13, 0], [0, 0.13, 0], [0.42, 0.13, 0], [-0.21, -0.17, 0], [0.21, -0.17, 0], [0, -0.05, 0.14]]) p.push([Cy(0.17, 0.12, 0.05, 12), [0.82, 0.8, 0.76], x, 0.775 + y, z], [Cy(0.18, 0.175, 0.025, 12), [0.86, 0.6, 0.31], x, 0.805 + y, z], [Sp(0.145, 10, 6), WHITE, x, 0.815 + y, z, 1, 0.55, 1], [Sp(0.028, 5, 4), RED, x, 0.905 + y, z]); return p; },
+        () => { const p = [[B(1.3, 0.06, 0.7), [0.98, 0.93, 0.85], 0, 0.2, 0, 1, 1, 1, 0, 0.2, 0.26]]; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.3 + i * 0.09; p.push([Sp(0.17, 9, 5), WHITE, Math.cos(a) * r, 0.015, Math.sin(a) * r * 0.75 + 0.1, 1.2, 0.25, 1], [B(0.09, 0.03, 0.07), [0.86, 0.6, 0.31], Math.cos(a) * r + 0.1, 0.05, Math.sin(a) * r * 0.75 + 0.1, 1, 1, 1, 0.3, a, 0]); } return p; }],
     china: [() => { const p = [[B(1.3, 0.06, 0.65), [0.9, 0.86, 0.95], 0, 0.72, 0], [B(1.34, 0.22, 0.69), [0.86, 0.8, 0.93], 0, 0.6, 0], [B(0.08, 0.6, 0.5), WOOD, -0.5, 0.3, 0], [B(0.08, 0.6, 0.5), WOOD, 0.5, 0.3, 0]]; for (const x of [-0.45, 0.02]) for (let i = 0; i < 6; i++) p.push([Cy(0.16, 0.1, 0.022, 12), i % 3 ? WHITE : BLUE, x + (i % 2) * 0.012, 0.765 + i * 0.03, 0.02]); p.push([Sp(0.13), WHITE, 0.45, 0.88, 0, 1, 0.9, 1], [Cy(0.05, 0.07, 0.07), BLUE, 0.45, 1.01, 0], [B(0.16, 0.035, 0.035), WHITE, 0.6, 0.9, 0, 1, 1, 1, 0, 0, 0.5]); return p; },
         () => { const p = [[B(1.3, 0.06, 0.65), [0.9, 0.86, 0.95], 0, 0.2, 0, 1, 1, 1, 0, 0.2, 0.26]]; for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.25 + i * 0.045; p.push([B(0.12 + (i % 3) * 0.03, 0.015, 0.09), i % 3 ? WHITE : BLUE, Math.cos(a) * r, 0.02, Math.sin(a) * r * 0.8, 1, 1, 1, 0, a, 0.12]); } return p; }],
     seltzer: [() => { const p = []; for (const [x, y] of [[-0.24, 0], [0.26, 0], [0, 0.36]]) { p.push([B(0.46, 0.2, 0.4), BLUE, x, y + 0.1, 0]); for (let i = 0; i < 6; i++) p.push([Cy(0.05, 0.06, 0.2, 7), GLASS, x - 0.14 + (i % 3) * 0.14, y + 0.25, i < 3 ? -0.09 : 0.09], [Cy(0.03, 0.03, 0.06, 6), [0.75, 0.75, 0.78], x - 0.14 + (i % 3) * 0.14, y + 0.37, i < 3 ? -0.09 : 0.09]); } return p; },
@@ -59,7 +61,7 @@ function draw(me) {
     if (!root) { root = new THREE.Group(); root.name = "ruckusThings"; mat = new THREE.MeshLambertMaterial({ vertexColors: true }); }
     if (!root.parent) ctx.scene.add(root);
     if (mesh) { root.remove(mesh); mesh.geometry.dispose(); mesh = null; }
-    const near = LIST.filter(o => o.kind !== "window" && o.st !== "gone" && Math.hypot(o.x - me.x, o.z - me.z) < 70); if (!near.length) return;
+    const near = LIST.filter(o => o.kind !== "window" && o.st !== "gone" && Math.hypot(o.x - me.x, o.z - me.z) < (ctx.gfx && ctx.gfx.tier === "low" ? 45 : 70)); if (!near.length) return;
     let n = 0; const G = near.map(o => { const g = partOf(o.kind, o.st === "bits" ? 1 : 0); n += g.attributes.position.count; return g; });
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let q = 0;
     near.forEach((o, i) => { const p = G[i].attributes.position.array, m = G[i].attributes.normal.array, c = G[i].attributes.color.array, s = Math.sin(o.h), k = Math.cos(o.h);
@@ -98,6 +100,20 @@ export function thingNear(me, ux, uz, r, windows) {
     return best && { thing: true, id: best.id, o: best, d: bd, x: best.x, z: best.z, get stunt() { return null; } };
 }
 export const thingAt = (x, z, r, windows = false) => LIST.find(o => o.st === "up" && (windows || o.kind !== "window") && Math.hypot(o.x - x, o.z - z) < r) || null;
+
+// ✋ a stack of cream pies off a table (a coin sink; what she does with them is her business)
+let pieT = null;
+export const pieSpot = {
+    r: 1.7, short: "PIES",
+    pos() { const me = ctx.foot && ctx.foot.pos; pieT = me && ctx.ruckus && ctx.ruckus.on && LIST.find(o => o.kind === "pies" && o.st === "up" && Math.hypot(o.x - me.x, o.z - me.z) < 1.9) || null; return pieT ? { x: pieT.x, z: pieT.z } : null; },
+    label: () => `🥧 BUY 3 PIES · ${STUFF.pies.price} 💰`,
+    act() {
+        const L = ctx.foot.obj, say = t => { try { ctx.foot.say(L, t, 2.8, { own: true }); } catch (e) { /* */ } }, h = ctx.houseitems; if (!pieT || !h) return;
+        if (h.has("pie") || (h.bag || []).length >= 3) { say(THINGS.full); return; }
+        if (wallet.coins < STUFF.pies.price) { say(THINGS.poor); return; }
+        wallet.spend(STUFF.pies.price); h.add("pie", null, false); snd("pop"); say(say1(THINGS.pie)); tell("pies", {});
+    },
+};
 
 // ── whose it was: out they come, the bill, the broom ─────────────────────
 const K = { p: null, o: null, ph: "", t: 0, busy: null };

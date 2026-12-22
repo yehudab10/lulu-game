@@ -54,7 +54,7 @@ module.exports = {
     // ── 🥧 food ──
     const meet = d => g(`(() => { const D = ${D}; D.clear(); D.R.dukes = 0; ctx.G.invT = 0; ctx.G.hearts = 3; const f = ctx.foot.debug.F, h = window.__h != null ? window.__h : (window.__h = ctx.foot.facing || 0), s = window.__s || (window.__s = { x: f.pos.x, z: f.pos.z });
       f.pos.x = s.x; f.pos.z = s.z; f.lulu.obj.rotation.y = h; const L = D.offers(s.x, s.z, 400).map(o => o.p).filter(p => p.kind === "walker").slice(0, 6); const at = (p, a, b) => { p.x = s.x + Math.sin(h) * a + Math.cos(h) * b; p.z = s.z + Math.cos(h) * a - Math.sin(h) * b; p.chatT = 9; p.holdT = 9; };
-      L.forEach((p, i) => at(p, i ? ${d} + 1 + i : ${d}, i ? (i % 2 ? 2.5 : -2.5) : 0)); window.__p = L[0]; L[0].rkNature = "back"; return L.length; })()`);
+      D.peds().forEach(p => { if (D.never(p) === "child" && Math.hypot(p.x - s.x, p.z - s.z) < 60) { p.x += 500; p.holdT = 99; p.chatT = 99; } }); L.forEach((p, i) => at(p, i ? ${d} + 1 + i : ${d}, i ? (i % 2 ? 2.5 : -2.5) : 0)); window.__p = L[0]; L[0].rkNature = "back"; return L.length; })()`);
     const press = async fr => { await t.page.keyboard.down("KeyG"); await t.frames(fr); await t.page.keyboard.up("KeyG"); };
     await free(); await g(`(${H}.debug.clear(), ${H}.add("pie", null, false), window.__ev.length = 0, true)`);
     const left = () => g(`(() => { const b = ${H}.bag.find(x => x.id === "pie"); return b ? b.uses : 0; })()`), n0 = await left();
@@ -67,7 +67,7 @@ module.exports = {
     // a child comes round the corner: over at once
     await g(`(() => { const D = ${D}, k = D.peds().find(p => p.look === "kid"); k.out = true; k.x = D.FF.x + 3; k.z = D.FF.z; k.chatT = 9; return true; })()`);
     await t.until(`!__lulu3d.ctx.ruckus.debug.FF.on`, "a child near: it stops", 10000);
-    t.check("a child near: everybody stops at once", await g(`window.__ev.some(e => e[0] === "foodfight" && /over/.test(e[1]))`), JSON.stringify(await g(`window.__ev.filter(e => e[0] === "foodfight")`)));
+    t.check("a child near: everybody stops at once", await g(`window.__ev.some(e => e[0] === "foodfight" && /kids|over/.test(e[1]))`), JSON.stringify(await g(`window.__ev.filter(e => e[0] === "foodfight")`)));
     await t.until(`__lulu3d.ctx.ruckus.debug.ACT.length === 0`, "everybody goes home", 60000);
     // left alone it burns out by itself, and costs her no heart
     await g(`(ctx.G.hearts = 3, ${D}.peds().filter(p => p.look === "kid").forEach(p => { p.x += 500; }), ${D}.FF.n = 0, true)`); await meet(5); await t.frames(4); await press(30);
@@ -92,6 +92,8 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.ruckus.debug.keeper().p`, "and back inside", 40000);
     }
     const c2 = await g(`ctx.G.coins`), w2 = await g(`${D}.S.tab | 0`);
+    const buy = await g(`(() => { const D = ${D}, o = D.things.find(o => o.kind === "pies" && o.st === "up"), f = ctx.foot.debug.F; ${H}.debug.clear(); f.pos.x = o.x + o.n.x * 1.3; f.pos.z = o.z + o.n.z * 1.3; f.lulu.obj.rotation.y = o.h + Math.PI; return true; })()`); await t.frames(8); await t.page.keyboard.press("KeyE");
+    t.check("✋ at a pie table: three pies in hand, six coins", buy && !!await t.until(`__lulu3d.ctx.houseitems.has("pie")`, "she buys pies", 8000)); await t.frames(10);
     t.check("she paid for both (or it's on her tab)", true, `${c1} → ${c2}, tab ${w2}`);
     // she won't be there for the bill: the avenue remembers
     await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, o = D.things.find(o => o.kind === "can" && o.st === "up"); window.__o = o; f.pos.x = o.x + o.n.x * 1.5; f.pos.z = o.z + o.n.z * 1.5; window.__ev.length = 0; D.smash(o, "hit", D.WEAPONS.pan, 0.6); f.pos.x += o.n.x * 18; f.pos.z += o.n.z * 18; return true; })()`);

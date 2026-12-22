@@ -60,6 +60,8 @@ export const FOOD = {
 /** 🍉 What stands outside the shops (things.js). w: how often · cost: what its owner wants for it */
 export const STUFF = {
     melons: { w: 3, cost: 14, snd: "crash", pal: "melon", word: ["SPLOOSH!", "MELONS!"], charge: "MELONSLAUGHTER", lines: ["My MELONS! They were at their PEAK!", "I picked those MYSELF! From a TRUCK!"] },
+    // (✋ there: three of them for `price` coins, one hand full)
+    pies: { w: 3, cost: 12, price: 6, snd: "splat", pal: "cream", word: ["SPLOOSH!", "PIE-SPLOSION!"], charge: "WASTING PIE", lines: ["Those were for the BAKE SALE!", "FORTY EGGS! There were FORTY EGGS in those!"] },
     china: { w: 2, cost: 22, snd: "smash", pal: "china", word: ["CRASH!", "MAZEL TOV!"], charge: "BREAKING CHINA (THE PLATES)", lines: ["That was a set of TWELVE! Now it's a set of NOTHING!", "Service for EIGHT! Milchig AND fleishig!"] },
     seltzer: { w: 2, cost: 12, snd: "smash", pal: "glass", word: ["KER-FIZZ!", "TINKLE!"], charge: "UNLAWFUL FIZZ", lines: ["The DEPOSIT on those bottles! FIVE CENTS! EACH!", "Do you know how hard it is to FIND a seltzer man?!"] },
     board: { w: 3, cost: 8, snd: "crack2", pal: "wood", word: ["KRAK!", "TIMBER!"], charge: "ASSAULT ON A SIGN", lines: ["My SIGN! I spelled everything RIGHT on that one!", "It said SALE! Not SAIL!"] },
@@ -68,6 +70,7 @@ export const STUFF = {
 };
 export const THINGS = {
     towns: ["midwood", "lakewood"], share: 0.42, paneOut: 0.12, run: 4.2, stay: 13, sweep: 6, back: 240,
+    pie: ["Three for six. NO THROWING. …I have to say that.", "Three pies. You're having company? …you're not having company."], full: "*looks at her pockets* …I'd need another hand.", poor: "Six coins. SIX. What do I look like, a charity?",
     body: ["He came through my WHAT?!", "I heard a crash. I heard a SCREAM. I heard my INSURANCE go up."],
     paid: ["{n} coins. And I'm being NICE.", "Good. {n}. Now help me sw— no. Don't touch ANYTHING."], tab: ["{n}. And that's WITH the other one. We TALK on this avenue.", "{n}. Moishe down the block told me ALL about you."],
     broke: ["THIS is what you have?! …I'll write down the rest.", "I'm putting it on a TAB. The whole AVENUE has the tab."], ran: ["Run! RUN! We know your MOTHER!", "It goes on your TAB! We ALL have the tab!"],

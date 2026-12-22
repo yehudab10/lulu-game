@@ -19,7 +19,6 @@ export function bake(parts) {
     for (const [g0, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0] of parts) {
         const g = g0.index ? g0.toNonIndexed() : g0.clone();
         g.applyMatrix4(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)));
-        if (g0.type !== "IcosahedronGeometry" && g0.type !== "BoxGeometry") g.computeVertexNormals();
         pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
         for (let i = 0; i < g.attributes.position.count; i++) col.push(c[0], c[1], c[2]);
     }
@@ -60,8 +59,12 @@ export function splash(x, y, z, wid, k = 1) { const W = WEAPONS[wid]; snd("splat
 
 // ── on a face ────────────────────────────────────────────────────────────
 const NG = 16, GOO = []; let gooM = null;
-const gooGeo = () => bake([[new THREE.SphereGeometry(0.17, 10, 7), [1, 1, 1], 0, 0, 0, 1.1, 1.05, 0.55], [new THREE.SphereGeometry(0.09, 8, 5), [1, 1, 1], 0.12, 0.08, 0.02], [new THREE.SphereGeometry(0.08, 8, 5), [1, 1, 1], -0.13, 0.05, 0.02], [new THREE.SphereGeometry(0.07, 8, 5), [1, 1, 1], 0.03, -0.17, 0.02, 1, 1.5, 1], [new THREE.SphereGeometry(0.05, 6, 4), [1, 1, 1], -0.09, -0.15, 0.01, 1, 1.8, 1],
-    [new THREE.SphereGeometry(0.035, 6, 4), [0.12, 0.09, 0.1], 0.065, 0.045, 0.09], [new THREE.SphereGeometry(0.035, 6, 4), [0.12, 0.09, 0.1], -0.065, 0.045, 0.09], [new THREE.IcosahedronGeometry(0.03, 0), [0.9, 0.12, 0.15], 0.02, 0.19, 0.04]]);
+const gooGeo = () => { const C = [1, 1, 1], CR = [0.87, 0.6, 0.3], p = [[new THREE.TorusGeometry(0.175, 0.035, 6, 14), CR, 0, 0, 0.005], [new THREE.SphereGeometry(0.185, 12, 8), C, 0, 0, 0.01, 1, 1, 0.42], [new THREE.SphereGeometry(0.045, 8, 6), [0.92, 0.1, 0.16], 0, -0.015, 0.115]];
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + 0.3, r = 0.125 + (i % 3) * 0.018; p.push([new THREE.SphereGeometry(0.05 + (i % 2) * 0.014, 7, 5), C, Math.cos(a) * r, Math.sin(a) * r, 0.055, 1, 1, 0.8]); }
+    for (const [x, y, l] of [[-0.09, -0.2, 1.7], [0.05, -0.225, 2.3], [0.12, -0.17, 1.3]]) p.push([new THREE.SphereGeometry(0.03, 6, 5), C, x, y, 0.03, 1, l, 0.8]);
+    // (two eyes, very surprised, through the cream)
+    for (const x of [-0.062, 0.062]) p.push([new THREE.SphereGeometry(0.034, 8, 6), [1, 1, 1], x, 0.055, 0.092, 1, 1.15, 0.6], [new THREE.SphereGeometry(0.016, 6, 5), [0.08, 0.06, 0.08], x * 0.93, 0.055, 0.117], [new THREE.SphereGeometry(0.041, 8, 6), [0.62, 0.5, 0.42], x, 0.055, 0.082, 1, 1.15, 0.5]);
+    return bake(p); };
 /** Cream on somebody: at() → { x, y, z, h, pitch, roll, sy } of their feet (an S, a ped); it slides, then drops off. */
 export function onFace(key, at, wid, secs = 7) {
     const old = GOO.find(g => g.key === key); if (old) { old.t = 0.1; old.T = secs; old.wid = wid; old.k = Math.min(1.35, old.k + 0.18); return; }
