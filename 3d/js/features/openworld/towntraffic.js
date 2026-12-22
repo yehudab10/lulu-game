@@ -233,7 +233,7 @@ function blockedAhead(c, T) {
 }
 const _lb = {};
 /** (tests) why the solo bus would / wouldn't hold now: its loop points ahead + what's near them */
-export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
+export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), why: busMeets(c, T) ? "a gap in the through traffic" : blockedAhead(c, T) ? "something in its lane" : "", u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
     const D = c.data, L = D.loop;
     // (offline: once a frame, if any solo car is blocked at the pose it was last drawn at, the clock holds for ALL the real

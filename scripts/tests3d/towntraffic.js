@@ -49,11 +49,17 @@ module.exports = {
       const b0 = await g(`(() => { const b = ${BD}.busNow(); return [b.c.x, b.c.z]; })()`);
       // she drives off: the bus goes on
       await g(`(() => { const b = ${BD}.busNow(), c = b.c; ctx.car.place(c.x - Math.cos(c.h) * 40, c.z + Math.sin(c.h) * 40, c.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
-      await t.frames(90);
-      const moved = await g(`(() => { const b = ${BD}.busNow(); return Math.hypot(b.c.x - ${b0[0]}, b.c.z - ${b0[1]}); })()`);
-      t.check(`…and once she's out of the way it drives on (${moved.toFixed(1)} m)`, moved > 2, String(moved));
+      // (up to 15 s: it may first wait for a gap in the through traffic, or stand at a stop — it says which)
+      const why = []; let moved = 0;
+      for (let k = 0; k < 15 && moved <= 2; k++) {
+        await t.frames(30);
+        moved = await g(`(() => { const b = ${BD}.busNow(); return Math.hypot(b.c.x - ${b0[0]}, b.c.z - ${b0[1]}); })()`);
+        why.push(await t.L(`import("./js/features/openworld/towntraffic.js").then(M => { const b = __lulu3d.ctx.useit.debug.bus.busNow(), h = M.holdDebug(b.c); return [b.stop, h.why]; })`));
+      }
+      t.check(`…and once she's out of the way it drives on (${moved.toFixed(1)} m after ${why.length} s)`, moved > 2, JSON.stringify(why));
     }
 
+    if (process.env.TT_PART === "bus") return;
     // ── the sweep: pop-ins + overlaps, standing at the crossings ──
     await t.L(`import("three").then(THREE => { const W = window.__tw = { pops: [], over: [], frames: 0, seen: new Map(), on: false };
       const fr = new THREE.Frustum(), m = new THREE.Matrix4(), v = new THREE.Vector3(); let uid = 0;
@@ -114,14 +120,16 @@ module.exports = {
       const off = await g(`(() => { const l = ctx.town.plan.local(ctx.foot.pos.x, ctx.foot.pos.z, {}); return Math.hypot(l.x + 205, l.z + 20); })()`);
       if (!t.check(`she stands on a kerb, off every lane (${off.toFixed(1)} m from the spot)`, off < 3)) return;
       for (const seed of (process.env.TT_SEEDS || "10,20,30").split(",").map(Number)) {
-        const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js")]).then(([m, C, P]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0; const stood = {};
+        const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js"), import("./js/features/openworld/towntraffic.js")]).then(([m, C, P, M]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0; const stood = {}, bus = { n: 0, max: 0, why: '', at: '', total: 0 };
           for (const o of c.traffic.cars.filter(o => /^foot_wreck_/.test(o.kind))) c.traffic.remove(o);
           const who = o => { const D = o.data || {}, l = c.town.plan.local(o.x, o.z, {}); return (D.flowCar ? "through " : D.loop ? "loop " : D.town ? "own " + D.town.mode + " " : "") + o.kind + " at " + Math.round(l.x) + "," + Math.round(l.z); };
           for (let i = 0; i < 18000; i++) { c.frames++; c.time += 1 / 30; c.traffic.update(1 / 30, c.car, c.car.s, c.car.d, 0, false, c.time); m.runHooks("update", 1 / 30, {}, false); const L = c.traffic.cars;
+            { const b = c.useit.debug.bus.busNow(); if (b && b.stop < 0 && b.c.speed < 0.1) { bus.n++; bus.total++; if (bus.n > bus.max) { bus.max = bus.n; if (bus.n % 30 === 0) { bus.why = M.holdDebug(b.c).why; bus.at = who(b.c); } } } else bus.n = 0; }
             for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b]; if (Math.abs(p.x - q.x) >= 2 || Math.abs(p.z - q.z) >= 2 || p.hit || q.hit) continue; const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 2 && bad.length < 8) bad.push([d.toFixed(2), who(p), who(q)]); }
             if (i % 1800 === 1799) for (const o of L) { const w = last.get(o), D = o.data || {}; if (w && (D.town ? D.town.mode !== "park" : D.flowCar)) { of++; if (Math.hypot(w[0] - o.x, w[1] - o.z) > 5) moved++; else { const k = who(o); stood[k] = (stood[k] || 0) + 1; } } last.set(o, [o.x, o.z]); } }
-          return { bad, moved, of, still: c.traffic.cars.filter(o => o.speed < 0.2 && !(o.data && (o.data.flowCar || o.data.town && o.data.town.mode !== 'park'))).map(o => who(o) + (o.data ? ' {' + Object.keys(o.data).join() + '}' : '')), her: [who({ kind: 'her car', x: c.car.pos.x, z: c.car.pos.z }), who({ kind: 'she', x: c.foot.pos.x, z: c.foot.pos.z }), c.foot.active], stood: Object.entries(stood).sort((a, b) => b[1] - a[1]).slice(0, 12) }; })`);
+          return { bad, moved, of, bus: { longest: Math.round(bus.max / 30), all: Math.round(bus.total / 30), why: bus.why, at: bus.at }, still: c.traffic.cars.filter(o => o.speed < 0.2 && !(o.data && (o.data.flowCar || o.data.town && o.data.town.mode !== 'park'))).map(o => who(o) + (o.data ? ' {' + Object.keys(o.data).join() + '}' : '')), her: [who({ kind: 'her car', x: c.car.pos.x, z: c.car.pos.z }), who({ kind: 'she', x: c.foot.pos.x, z: c.foot.pos.z }), c.foot.active], stood: Object.entries(stood).sort((a, b) => b[1] - a[1]).slice(0, 12) }; })`);
         t.check(`midwood: ten minutes of traffic (seed ${seed}) — nobody drives through anybody`, r.bad.length === 0, JSON.stringify(r.bad));
+        t.check(`…the city bus never stands longer than 10 s between two stops (${r.bus.longest} s at most, ${r.bus.all} s in the ten minutes)`, r.bus.longest <= 10, JSON.stringify(r.bus));
         t.check(`…and it flows (${r.moved} of ${r.of} looks a minute apart: the car had moved on)`, r.of > 100 && r.moved > r.of * 0.85, JSON.stringify({ stood: r.stood, still: r.still, her: r.her }));
       }
     }
