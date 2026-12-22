@@ -20,6 +20,8 @@ export const OFFICIALS = {
     shtark: { name: "Mrs. Shtark", short: "Mrs. Shtark", co: "shtark", group: "trade", rival: "Mr. Plotkin", under: "co", deputy: "her son Mendy" },
     feldstein: { name: "Old Feldstein", short: "Old Feldstein", co: "paving", group: "trade", rival: "Gornish Asphalt", under: "co", deputy: "Young Feldstein" },
     zalman: { name: "Don Zalman Shpilkis", short: "the Don", group: "bar", rival: "the Kishke brothers", under: "family", deputy: "Aunt Frumie" },
+    // (`quiet`: only what somebody tells her — never in the world's own seeded stories: rules.js › worldStories)
+    kishke: { name: "The Kishke brothers", short: "the Kishke brothers", group: "bar", rival: "Don Zalman", under: "kishke", deputy: "the third Kishke brother", quiet: true },
     pfeffer: { name: "Judge Pfeffer", short: "Judge Pfeffer", group: "law", rival: "Judge Kessler", under: "bench", deputy: "Judge Kessler" },
 };
 
@@ -72,6 +74,11 @@ export const DIRT = {
     zalman: [
         { id: "herring", size: 1, what: "Shpilkis Appetizing's \"imported\" herring comes from the makolet on Avenue J", head: "\"IMPORTED\" HERRING IMPORTED FROM AVENUE J" },
         { id: "permit", size: 2, what: "the appetizing store's health permit is signed \"A Friend\"", head: "APPETIZING STORE'S HEALTH PERMIT SIGNED \"A FRIEND\"" },
+    ],
+    kishke: [
+        { id: "three", size: 1, what: "there are three Kishke brothers and only two of them are speaking, through the third", head: "KISHKE BROTHERS COMMUNICATE ONLY THROUGH KISHKE BROTHER" },
+        { id: "scale", size: 2, what: "the scale in the Kishke brothers' shop has a thumb on it. A real thumb. It's Berel's", head: "KISHKE BROTHERS' SCALE WEIGHS KISHKE, ALSO THUMB" },
+        { id: "recipe", size: 2, what: "the secret family recipe is on the back of a matzah meal box", head: "SECRET KISHKE RECIPE FOUND ON BACK OF BOX. OF EVERY BOX." },
     ],
     pfeffer: [
         { id: "golfcart", size: 1, what: "the court's \"security vehicle\" is a golf cart with a flag on it", head: "COURT'S SECURITY VEHICLE: A GOLF CART. WITH A FLAG." },
@@ -171,6 +178,7 @@ export const LINES = {
         word: () => "Councilman Feffer: \"A quiet word? Everything I say is in the Shmooze by lunch. Talk to me in a month.\"",
         co: o => `${o.name}'s office: "Mr. — the boss is not taking calls today. Or tomorrow. Read the paper."`,
         family: () => "Aunt Frumie: \"Zalman's resting. The herring is resting. Everybody's RESTING.\"",
+        kishke: () => "A Kishke brother: \"Ask my brother.\" His brother: \"Tell him I'm not talking.\"",
         bench: () => "The clerk: \"The judge is… deliberating. All week.\"",
     },
     // her way back (the 📰 row while she's in the paper)

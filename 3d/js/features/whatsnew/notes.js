@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "aunt-frumie", date: "2026-12-22", kind: "small", emoji: "🧣", title: "Aunt Frumie is knitting",
+        text: "She sits by the counter at Shpilkis Appetizing in Midwood. Want to see Zalman? Wait for the herring, or help the knitting fund." },
     { id: "carpet-job", date: "2026-12-22", kind: "big", emoji: "🧶", title: "The carpet inspector",
         text: "At Shlufy Pines, Sal has a plan. It needs a napkin, a badge and one large carpet. Listen well: they'll ask you questions later." },
     { id: "glowup-night-lights", date: "2026-12-22", kind: "small", emoji: "🌙", title: "The lights came on",

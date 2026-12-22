@@ -25,7 +25,7 @@ export function dirtOf(who, month) {
  *  window of STORY.worldEvery days → at most one story, on a seeded day inside it. → the ones broken by `day` that
  *  could still be warm (the last few windows). */
 export function worldStories(day, n = 3) {
-    const E = STORY.worldEvery, out = [], ids = Object.keys(OFFICIALS);
+    const E = STORY.worldEvery, out = [], ids = Object.keys(OFFICIALS).filter(k => !OFFICIALS[k].quiet);
     const w0 = Math.floor(day / E);
     for (let w = w0 - n + 1; w <= w0; w++) {
         if (h01(`world:${w}`) >= STORY.worldOdds) continue;

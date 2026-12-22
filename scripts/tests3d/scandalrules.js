@@ -43,7 +43,7 @@ module.exports = {
       for (const s of ss) { whoSeen.add(s.who); if (!(s.d0 <= day && s.d0 >= w * D.STORY.worldEvery && D.DIRT[s.who].some(d => d.id === s.dirt) && s.clock === "w" && !s.by)) okRows = false; }
     }
     t.check(`about ${D.STORY.worldOdds * 100} % of windows have a story (${(n / 4000 * 100).toFixed(1)} %)`, Math.abs(n / 4000 - D.STORY.worldOdds) < 0.03);
-    t.check(`every official turns up in the world's stories (${whoSeen.size}/${ids.length}); each row well-formed, nobody's "by"`, whoSeen.size === ids.length && okRows);
+    t.check(`every official turns up in the world's stories (${whoSeen.size}/${ids.filter(k => !D.OFFICIALS[k].quiet).length}), a \`quiet\` one (the Kishke brothers: only what somebody tells her) never; each row well-formed, nobody's "by"`, ids.every(k => whoSeen.has(k) === !D.OFFICIALS[k].quiet) && okRows);
 
     // ── a story's life ──
     const s = { id: "t1", who: "marxdani", dirt: "hottub", size: 2, solid: true, src: "leak", by: "lulu", clock: "p", d0: 10, head: "X", back: null };

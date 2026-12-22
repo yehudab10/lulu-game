@@ -137,7 +137,8 @@ under-fire in `mayor()` + `pass()`), `power/deals.js` (under-fire in `offers`), 
    never puts the note up (rooms by place) — a voter only hears of the petition in that town while the note lives (30 min,
    renewed while the mayor is there); a petition she saw stays on her phone 48 h.
 2. **More secretaries at doors** — PART DONE (part 2, `secretary/doors.js`): Mr. Gornisht at the Commission's window (wallst
-   `CLERK_ROWS`) and the four companies' receptionists (corporate `DESK_EXTRA`), test `secretarydoors`. LEFT: the Don's
+   `CLERK_ROWS`) and the four companies' receptionists (corporate `DESK_EXTRA`), test `secretarydoors`; and the Don's Aunt Frumie
+   (ci/smallthings 2026-12-22, `secretary/frumie.js`, test `secretaryfrumie`). The shape she was built from: the Don's
    **Aunt Frumie** at Shpilkis Appetizing (careers' storefront dress — `careers/mafia.js › ROW`, the room's `interior:enter` like
    `family.js`'s card table). Not built because ci/careers part 4 is editing the family's files right now. Shape: a seated
    person by the counter, loyal (leak 0.1) + sharp (0.9); 🎩 "I need to see Zalman" — after the Sunday delivery (a wait) or the

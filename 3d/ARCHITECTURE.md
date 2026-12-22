@@ -6758,5 +6758,7 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
   window) and, when no careers role does, its own wrap on `interior:enter`. The missing page is one row on law's
   `court.js › EVENT_HOOKS` (solo only; `drop: 1` or, when found, a "hurt" nudge + the charge + `ctx.power.scandal`), decided
   when she pays (`S.page { found, used }`), used once.
+* **The Don's Aunt Frumie (`frumie.js`):** on `interior:enter` of storefronts' room while it is dressed as `shpilkis`; `doors.js › kit` shares
+  the patience, dice, odds and stories; the audience is the Don's (`rt.byId.owner`). Her own ✋ `frumie`, the Don's stays careers'.
 * **Her own:** `store("secretary").mine` { id, leak, sharp, wage, owed }; a played day = the wage, then a leak roll
   (leak × 0.09 × her highest react `crooked` level in hall / trade / street) → `ctx.power.scandal({ src: "secretary" })`.
