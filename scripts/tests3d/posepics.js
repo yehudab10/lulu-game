@@ -9,7 +9,7 @@ module.exports = {
   name: "posepics",
   viewport: { width: 844, height: 390 },
   deviceScaleFactor: 2,
-  query: "&enable=world,town,life,atmos,foot,homes,interiors,moves,pets,useit,usables,lulu,law,houseitems",
+  query: "&enable=places,shops,storefronts,world,town,life,atmos,foot,homes,interiors,moves,pets,useit,usables,lulu,law,houseitems",
   save2d: { totalCoins: 2000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -22,14 +22,14 @@ module.exports = {
       start(n, w = 190, h = 300) { const c = document.createElement("canvas"); c.width = n * w; c.height = h; this.cv = c; this.w = w; this.h = h; R0.setPixelRatio(2); this.x = 0; return true; },
       lens(x, z, yaw, side = 3.4, up = 1.0, look = 0.78, turn = 0) { const a = yaw + Math.PI / 2 + turn; this.cam = new T.PerspectiveCamera(30, this.w / this.h, 0.1, 400); this.cam.position.set(x + Math.sin(a) * side, up, z + Math.cos(a) * side); this.cam.lookAt(x, look, z); this.cam.updateMatrixWorld(true); return true; },
       shot() { const R = ctx.renderer, el = R.domElement, s = R.getSize(new T.Vector2()), pr = R.getPixelRatio(), rt = R.getRenderTarget(); R.setRenderTarget(null);
-        const W = this.w * 1.3, H = this.h * 1.3; R.setViewport(0, 0, W, H); R.setScissorTest(false); R.clear(); R.render(ctx.scene, this.cam);
+        const W = this.w * 1.3, H = this.h * 1.3; R.setViewport(0, 0, W, H); R.setScissorTest(false); R.clear(); R.render(ctx.view && ctx.view.scene && ctx.state === "interior" ? ctx.view.scene : ctx.scene, this.cam);
         this.cv.getContext("2d").drawImage(el, 0, el.height - H * pr, W * pr, H * pr, this.x, 0, this.w, this.h); this.x += this.w; R.setViewport(0, 0, s.x, s.y); R.setRenderTarget(rt); return true; },
       url() { return this.cv.toDataURL("image/jpeg", 0.9); } }; return true; })()`);
-    const strip = async (name, n, every, lens, go, w, h) => {
+    const strip = async (name, n, every, lens, go, w, h, also) => {
       if (ONLY.length && !ONLY.includes(name.split("-")[0])) return;
       try {
         await g(`(window.__pp.start(${n}${w ? `, ${w}, ${h}` : ""}), window.__pp.lens(${lens}))`);
-        if (go) await g(`(${go}, true)`);
+        if (go) await g(`(${go}, true)`); let held = null; if (also) held = also();
         for (let i = 0; i < n; i++) { await step(every); await g(`window.__pp.shot()`); }
         await t.L(`(__lulu3d.clearGate(), true)`);
         fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64"));
@@ -90,6 +90,35 @@ module.exports = {
         fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64")); console.log("   · " + name + " " + JSON.stringify(await g(`window.__pp.log`), (k, v) => (typeof v === "number" ? +v.toFixed(2) : v)));
       };
       await duo("hand-buy", "A", "npcMan", 1.5, "slice"); await duo("hand-give", "B", "npcWoman", 1.1, "babka");
+    }
+    if (want("door")) {          // (walking into a shop: the stick held at its door)
+      await g(`(() => { const D = ctx.doors.list(), fr = ctx.storefronts.fronts().filter(f => f.door && f.st && ctx.storefronts.stateOf(f) === "open"); let b = null; for (const f of fr) for (const d of D) { const k = Math.hypot(d.x - f.door.x, d.z - f.door.z); if (d.kind === "swing" && k < 3 && (!b || k < b.k)) b = { k, x: d.x + d.nx * 3, z: d.z + d.nz * 3 }; } if (b) window.__pp.put(b.x, b.z, 0); return b; })()`); await t.frames(150);
+      const all = await g(`(() => { const P = ctx.foot.pos, L = ctx.doors.list(), out = []; ctx.foot.spots().forEach(sp => { if (!sp.walkIn || !sp.door) return; let at = null; try { at = sp.pos ? sp.pos() : sp; } catch (e) { return; } if (!at || at.nx == null || Math.hypot(at.x - P.x, at.z - P.z) > 6) return; let b = null;
+        for (const d of L) { const k = Math.hypot(d.x - at.x, d.z - at.z), n = (d.x - at.x) * at.nx + (d.z - at.z) * at.nz, u = Math.abs((d.x - at.x) * at.nz - (d.z - at.z) * at.nx); if (n < 0 && u < 1.6 && k < 6 && (!b || k < b.k)) b = { k, n, u, x: at.x, z: at.z, nx: at.nx, nz: at.nz, dx: d.x, dz: d.z, i: d.i, kind: d.kind, mat: d.mat, w: d.w, sh: sp.short }; } if (b) out.push(b); }); return out; })()`);
+      console.log("   · doors " + JSON.stringify(all.map(d => [d.sh, d.kind, d.mat, +d.n.toFixed(1), +d.u.toFixed(1), d.w])));
+      const d = all.filter(q => q.kind === "swing").sort((a, b) => Math.abs(a.n) - Math.abs(b.n))[0] || all[0], y = Math.atan2(-d.nx, -d.nz);
+      const back = q => `(window.__pp.put(${d.x} + ${d.nx} * ${q}, ${d.z} + ${d.nz} * ${q}, ${y}), true)`;
+      await g(back(5)); await t.frames(200); await g(back(1.9)); await t.frames(10);
+      await strip("door-shop", 12, 3, `${(d.dx + d.x) / 2}, ${(d.dz + d.z) / 2}, ${y}, 5.4, 1.9, 1.0, 1.0`, `true`, 240, 260, () => t.page.keyboard.down("w"));
+      console.log("   · reach " + JSON.stringify(await g(`({ i: ctx.doors.reaching.i, ok: ctx.doors.reaching.ok, want: ${d.i}, w: ctx.doors.reaching.h.w, log: ctx.doors.debug.D.log.slice(-4), st: L3.state })`)));
+    }
+    if (want("door")) await t.page.keyboard.up("w");
+    if (want("car")) {          // (out of her car and back in)
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(10); if (await g(`L3.state`) !== "playing") await g(`(L3.setState("playing"), true)`); await t.frames(10);
+      const at = `(() => { const c = ctx.car; return c; })()`;
+      const v = await g(`(() => { const c = ctx.car; return { x: c.pos.x, z: c.pos.z, h: c.h != null ? c.h : c.model.rotation.y }; })()`);
+      const L = `${v.x} + Math.cos(${v.h}) * 0.9, ${v.z} - Math.sin(${v.h}) * 0.9, ${v.h}, 4.6, 1.5, 0.85, 0.45`;
+      await strip("car-out", 10, 2, L, `ctx.foot.start("droveOff")`, 240, 260);
+      await t.frames(60);
+      await strip("car-in", 12, 2, L, `ctx.foot.debug.press ? ctx.foot.debug.press() : 0`, 240, 260, () => t.page.keyboard.press("e", { delay: 60 }));
+    }
+    if (want("shop")) {          // (a slice over the pizza shop's counter, in the room itself)
+      await t.L(`(window.__rt = () => window.__interiors && window.__interiors.room, true)`);
+      await g(`(ctx.interiors.shopsPizza.enter(), true)`); await t.until(`__lulu3d.state === "interior" && __lulu3d.window.__interiors && __interiors.room && __interiors.room.byId.server`, "the pizza shop", 60000); await t.frames(40);
+      const c = await g(`(() => { const rt = window.__rt(), s = rt.byId.server.p.obj.position, L = rt.lulu.obj; L.position.set(s.x, L.position.y, s.z + 1.7); L.rotation.y = Math.PI; window.__pp.scene = rt.set.scene || (() => { let o = L; while (o.parent) o = o.parent; return o; })(); return { x: s.x, z: s.z + 0.85 }; })()`);
+      await t.L(`import("./js/features/shops/goods.js").then(m => { window.__pp.gd = m; return true; })`);
+      await strip("shop-slice", 10, 4, `${c.x}, ${c.z}, Math.PI, 4.2, 2.5, 1.1, 0.75`, `(() => { const rt = window.__rt(); window.__pp.gd.serve(rt.byId.server.p, rt.lulu, "slice", { then: "eat", low: 1.16, step: 0.12 }); return true; })()`, 240, 260);
+      await g(`(window.__rt().leave(), true)`);
     }
     if (want("friend")) {          // (what another player sees: poseWalker with her foot codes)
       await g(`(() => { const W = window.__pp; W.fl.obj.removeFromParent(); const G = new ctx.THREE.Group(); G.position.set(W.spot.x, 0, W.spot.z); G.rotation.y = W.b.rot; ctx.scene.add(G); W.fl.obj.position.set(0, 0, 0); W.fl.obj.rotation.set(0, 0, 0); G.add(W.fl.obj); W.st = {}; W.fw = { obj: W.fl.obj, code: 0, update(dt, o) { W.RM.poseWalker(W.st, W.fl, dt, 0, o.code || 0, 0, false, -1); }, }; return true; })()`);
