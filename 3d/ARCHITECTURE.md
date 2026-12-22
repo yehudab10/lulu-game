@@ -6901,6 +6901,29 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Party parity / golden rule 11:** the train and its timetable run on the world clock; friends share the car and the street with no new
   message; the stairs are her own few steps (others see her walk to the top / from it).
 
+## The subway is a place (`features/subway/`, roadmap 87, `ci/subway`)
+
+- **The living town behind a room's windows** (`window.js › liveWindow(rt, { place, hide, open, full })`): the car is an ordinary room of the
+  interiors engine; in its scene's `onBeforeRender` the TOWN is drawn first, from where the car is on the moving train (`place(m)` → its world
+  matrix), only in the part of the picture its windows cover (own viewport + `setViewOffset`: what a wall hides is culled). One depth buffer,
+  three steps: the car's shell (`SubwayShell`, layer 1), the town (what the shell covers is thrown away unshaded), then people / signs /
+  bubbles; the car has the front tenth of the depth range, so a fence post by the track never stands in a seat. `full: true` = no walls (the
+  platform). Works with and without the bloom pass. Nothing in `app.js` / `post.js` knows about it.
+- **The street goes on** while the state is `interior`: `win.tick(dt)` moves her street position with the train and runs traffic, the foot
+  actors (crowd, trains, town) and the world; `ctx.streetView` (set while a live window is up) tells `atmos` + `life` the sky, lamps and lit
+  windows are on screen. Anything else that hides itself on `ctx.view` and should show in a train's window asks `ctx.streetView` too.
+- **Outside** = `ctx.view` is a view of the real scene with the camera beside the train; the room goes on underneath.
+- **The ride** (`ride.js`): `useit/station.js` still finds the train and draws the boards; its `TRAIN.act` is wrapped. Position = `railAt(tr,
+  railNow())`, so a ride lasts as long as the train takes. `SHARED.subwayCar` = `m<train>.<run>`; before the room opens her street position is
+  the line's middle, so friends who got on at different stations match (`together/rooms.js` compares doors).
+- **Room → room** (hall → platform → car): the exit callback opens the next room through the state `subwayStep`; `finishLeave()` goes to the
+  title only when no room was opened; a `dissolve` inside a `dissolve` is the same cut.
+- **The hall** (`station.js`): `HERE.v` = this visit `{ stop, line, ways: [left, right], board(), next(), leave }`; a way =
+  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION = a row in `data.js › LOOKS` + `AGENTS` and a visit from its feature. Regulars, the
+  agent's shift and the watchers' sweeps are functions of the clock: the same for friends. `sees(d, w, x, z)` = the one test of a look.
+- **The fare's rules** (`fare.js`, no three.js): `heat(line)`, `officer(line, r1, r2)`, `ticket(where, paid)`. Coins only ever leave.
+- **Party parity / golden rule 11:** car, hall and platform are public rooms: friends and strangers in the same one are seen; 0 new messages.
+
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
 * **The clock is the ride** — `kit.js › now(id)`: the world's clock online (a group's without it, her own offline) + a small offset per ride. `clock(id, period, on(), group, r)` registers a ride; `hurry(id, s)` moves it on only while no other player is within r metres (she never waits for a train nobody else waits for); as soon as somebody is, a ride she isn't on runs a bit fast until it's back on the shared clock. A connection lost or found mid-ride changes the offset, never the train under her. `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.

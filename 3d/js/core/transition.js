@@ -10,7 +10,7 @@
 // Where a snapshot can't be taken (skipping a cutscene, a hidden tab, no renderer) swap() simply runs.
 import { ctx } from "./ctx.js";
 
-let el = null, g2 = null, gen = 0;
+let el = null, g2 = null, gen = 0, cutting = false;
 function ensure() {
     if (el) return;
     el = document.createElement("canvas");
@@ -22,6 +22,7 @@ function ensure() {
 
 /** Freeze the picture, run swap() behind it, melt into whatever is drawn next. → swap()'s return value. */
 export function dissolve(swap, { ms = 420 } = {}) {
+    if (cutting) return swap();          // (a cut inside a cut is the same cut: out of one room straight into the next — features/subway)
     const r = ctx.renderer;
     let shown = false;
     if (r && !ctx.skipping && !document.hidden) {
@@ -39,8 +40,10 @@ export function dissolve(swap, { ms = 420 } = {}) {
             shown = true;
         } catch (e) { shown = false; if (el) el.style.display = "none"; }
     }
+    cutting = true;
     try { return swap(); }
     finally {
+        cutting = false;
         if (shown) {
             const id = ++gen;
             // two frames on the new picture is underneath: melt
