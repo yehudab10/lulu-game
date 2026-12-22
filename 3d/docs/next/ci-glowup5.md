@@ -9,4 +9,4 @@
 
 Pictures (before on top, now below): `3d/docs/qa/glowup5-darkcars.jpg`, `-knees-sit`, `-knees-walk`; `-helper` is now only.
 Strips: `POSE_TAG=after POSE_ONLY=cars` · `=people` · `=helper` with `POSE_QUERY=",route,market"`.
-Not done, on purpose: the two-player prison scheme (optional). Other rooms' `npcMan` given a `Shirt` colour still wear white (2 places outside route).
+Not done, on purpose: the two-player prison scheme (optional). Other rooms' `npcMan` given a `Shirt` colour still wear white (one place outside route: `playershops/depot.js`).
