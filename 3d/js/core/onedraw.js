@@ -14,12 +14,19 @@
 // anything see-through or patched, a part that's hidden or changes its look → drawn by itself / not at all, the same frame.
 // Parts that come and go are picked up within half a second. The sun's shadow pass sees the real parts (lod.js' proxies).
 // The real parts are left out of the camera's pass by their layer mask, only while renderer.render runs.
-// `?onedraw=0` = off · oneDrawOn(false) = off now (scripts/smooth/onedraw.js compares the two pixel by pixel).
+// ONE table for everybody (`table`): filled and sent once, BEFORE the renderer starts to draw — a texture sent in the middle of a
+// picture makes a phone's chip put the picture away and fetch it back. A look is used only once its shader is known to have
+// linked; if one doesn't, all of this goes off for the session and the real parts are drawn.
+//
+// SWITCH: OFF for players until a real phone says it's faster. `?onedraw=1` on · `0` off · `ab` = five seconds each way on the
+// same spot, both average fps in a corner. onePaint has its own knob: ON, `?onepaint=0` off.
 import * as THREE from "three";
 
-const OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("onedraw") === "0";
-const S = { on: !OFF, live: [], hidden: [], shown: [] };
-const PX = 8;          // texels a part: 3 place, 3 normal, colour + roughness, glow + metalness
+export const SWITCH = { on: false };
+const Q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search), KNOB = Q.get("onedraw"), AB = KNOB === "ab";
+const USED = KNOB === "1" || AB || (SWITCH.on && KNOB !== "0"), NO_PAINT = Q.get("onepaint") === "0";
+const S = { on: USED, live: [], hidden: [], shown: [], failed: null, sent: 0, r: null, spoil: false };
+const PX = 8, ROW = PX * 4, MAX_ROWS = 2048;          // texels a part: 3 place, 3 normal, colour + roughness, glow + metalness
 const EVERY = 30;      // frames between two looks for new parts
 const MIN = 3;         // fewer parts than this in a look = not worth a mesh
 const MAPS = ["map", "normalMap", "emissiveMap", "roughnessMap", "metalnessMap", "aoMap", "lightMap", "alphaMap", "bumpMap", "displacementMap"];
@@ -58,18 +65,18 @@ function paintOf(f) {
     f = put(f, "#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = vOneB.w;");
     return f;
 }
-function material(key, first, table) {
+function material(first, row) {
     const a = first.material, m = new THREE.MeshStandardMaterial({ side: a.side, flatShading: a.flatShading });
     m.name = "OneDraw"; m.envMap = a.envMap; m.envMapIntensity = a.envMapIntensity;
     m.onBeforeCompile = sh => {
-        sh.uniforms.oneTable = { value: table };
+        sh.uniforms.oneTable = table; sh.uniforms.oneRow = { value: row };
         let v = sh.vertexShader;
-        v = put(v, "#include <common>", "#include <common>\nattribute float onePart;\nuniform highp sampler2D oneTable;\nflat varying vec4 vOneA;\nflat varying vec4 vOneB;\n#define ONE(k) texelFetch(oneTable, ivec2(k, int(onePart + 0.5)), 0)");
+        v = put(v, "#include <common>", "#include <common>\nattribute float onePart;\nuniform highp sampler2D oneTable;\nuniform float oneRow;\nflat varying vec4 vOneA;\nflat varying vec4 vOneB;\n#define ONE(k) texelFetch(oneTable, ivec2(k, int(oneRow + onePart + 0.5)), 0)");
         v = put(v, "#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = vec3(dot(ONE(3).xyz, objectNormal), dot(ONE(4).xyz, objectNormal), dot(ONE(5).xyz, objectNormal));\nvOneA = ONE(6); vOneB = ONE(7);");
         v = put(v, "#include <begin_vertex>", "#include <begin_vertex>\n{ vec4 oneP = vec4(transformed, 1.0); transformed = vec3(dot(ONE(0), oneP), dot(ONE(1), oneP), dot(ONE(2), oneP)); }");
-        sh.vertexShader = v; sh.fragmentShader = paintOf(sh.fragmentShader);
+        sh.vertexShader = S.spoil ? v + "\nspoilt" : v; sh.fragmentShader = paintOf(sh.fragmentShader);
     };
-    m.customProgramCacheKey = () => "onedraw";
+    m.customProgramCacheKey = () => S.spoil ? "onedraw-spoilt" : "onedraw";
     return m;
 }
 
@@ -92,7 +99,17 @@ function mergedOf(geos, skin) {
     at("position", P, 3); at("normal", N, 3); at("onePart", K, 1); geo.setIndex(new THREE.BufferAttribute(I, 1)); if (skin) { at("skinIndex", SI, 4); at("skinWeight", SW, 4); }
     const G = { sig, geo, n: 1 }; GEOS.set(sig, G); return G;
 }
-const WARM = new Set();          // the looks whose shader has been made ready
+
+/** The shared table: a row a part, rows handed out to a batch and taken back when it goes. */
+const table = { value: null, data: null, rows: 0, used: [],
+    size(n) { const d = new Float32Array(n * ROW); if (this.data) d.set(this.data); if (this.value) this.value.dispose(); this.data = d; this.rows = n; this.value = new THREE.DataTexture(d, PX, n, THREE.RGBAFormat, THREE.FloatType); this.value.name = "onedraw"; },
+    take(n) {
+        let at = 0, i = 0; for (; i < this.used.length; i++) { if (this.used[i].at - at >= n) break; at = this.used[i].at + this.used[i].n; }
+        if (at + n > MAX_ROWS) throw new Error("the table is full"); let N = this.rows || 64; while (N < at + n) N *= 2; if (N !== this.rows) this.size(N);
+        const u = { at, n }; this.used.splice(i, 0, u); return u;
+    },
+    free(u) { const i = this.used.indexOf(u); if (i >= 0) this.used.splice(i, 1); if (!this.used.length && this.value) { this.value.dispose(); this.value = this.data = null; this.rows = 0; } },
+};
 
 /** One mesh for the parts of one key. */
 class Batch {
@@ -100,15 +117,13 @@ class Batch {
         this.key = key; this.parts = parts; this.geos = parts.map(p => p.geometry); this.mats = parts.map(p => p.material);
         const a = this.mats[0]; Object.assign(this, { env: a.envMap, envI: a.envMapIntensity, side: a.side, flat: a.flatShading, rs: parts[0].receiveShadow, plain: a.onBeforeCompile }); const skin = this.skin = !!parts[0].isSkinnedMesh;
         this.G = mergedOf(this.geos, skin); const geo = this.G.geo;
-        this.data = new Float32Array(PX * 4 * parts.length);
-        this.table = new THREE.DataTexture(this.data, PX, parts.length, THREE.RGBAFormat, THREE.FloatType);
-        const mat = material(key, parts[0], this.table), mesh = this.mesh = skin ? new THREE.SkinnedMesh(geo, mat) : new THREE.Mesh(geo, mat);
+        this.rows = table.take(parts.length);
+        const mat = material(parts[0], this.rows.at), mesh = this.mesh = skin ? new THREE.SkinnedMesh(geo, mat) : new THREE.Mesh(geo, mat);
         if (skin) mesh.bind(parts[0].skeleton, parts[0].bindMatrix);
-        this.look = key.replace(/e[0-9a-f-]{36}|s[0-9a-f-]{72}/g, m => m[0]); this.wait = WARM.has(this.look) ? 0 : 3;
+this.okd = null; this.asked = 0;
         mesh.name = "OneDraw"; mesh.raycast = NO_RAY; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = parts[0].receiveShadow;
         mesh.matrixAutoUpdate = false; mesh.matrixWorldAutoUpdate = false; mesh.frustumCulled = false;          // (culled with its root: prepare())
         this.live = new Uint8Array(parts.length);
-        mesh.onBeforeRender = () => this.fill(root);          // (three has just brought every matrixWorld up to date)
     }
     /** Which parts it draws this frame; → how many. */
     choose(root) {
@@ -117,21 +132,28 @@ class Batch {
         return n;
     }
     fill(root) {
-        const D = this.data, base = this.skin ? this.parts[0] : root; this.mesh.matrixWorld.copy(base.matrixWorld); _i.copy(base.matrixWorld).invert();
+        const D = table.data, from = this.rows.at * ROW, base = this.skin ? this.parts[0] : root; this.mesh.matrixWorld.copy(base.matrixWorld); _i.copy(base.matrixWorld).invert();
         if (this.skin) { this.mesh.bindMatrix.copy(base.bindMatrix); this.mesh.bindMatrixInverse.copy(base.bindMatrixInverse); }          // (one skeleton moves them all)
         this.parts.forEach((p, k) => {
-            const o = k * PX * 4; if (!this.live[k]) { D.fill(0, o, o + 12); return; }          // (all its corners in one point: nothing is drawn)
+            const o = from + k * ROW; if (!this.live[k]) { D.fill(0, o, o + 12); return; }          // (all its corners in one point: nothing is drawn)
             const a = p.material, bf = k && this.live[k - 1] && this.parts[k - 1]; let e;
-            if (bf && bf.parent === p.parent && bf.matrixWorld.equals(p.matrixWorld)) D.copyWithin(o, o - PX * 4, o - PX * 4 + 24);          // (its neighbour stands in the same place: a wheel's four parts)
+            if (bf && bf.parent === p.parent && bf.matrixWorld.equals(p.matrixWorld)) D.copyWithin(o, o - ROW, o - ROW + 24);          // (its neighbour stands in the same place: a wheel's four parts)
             else { e = _m.multiplyMatrices(_i, p.matrixWorld).elements;
             for (let r = 0; r < 3; r++) { D[o + r * 4] = e[r]; D[o + r * 4 + 1] = e[4 + r]; D[o + r * 4 + 2] = e[8 + r]; D[o + r * 4 + 3] = e[12 + r]; }
             const q = _n.getNormalMatrix(_m).elements; for (let r = 0; r < 3; r++) { D[o + 12 + r * 4] = q[r]; D[o + 13 + r * 4] = q[3 + r]; D[o + 14 + r * 4] = q[6 + r]; } }
             D[o + 24] = a.color.r; D[o + 25] = a.color.g; D[o + 26] = a.color.b; D[o + 27] = a.roughness;
             _c.copy(a.emissive).multiplyScalar(a.emissiveIntensity); D[o + 28] = _c.r; D[o + 29] = _c.g; D[o + 30] = _c.b; D[o + 31] = a.metalness;
         });
-        this.table.needsUpdate = true;
     }
-    dispose() { this.mesh.removeFromParent(); if (!--this.G.n) { this.G.geo.dispose(); GEOS.delete(this.G.sig); } this.mesh.material.dispose(); this.table.dispose(); }
+    dispose() { this.mesh.removeFromParent(); if (!--this.G.n) { this.G.geo.dispose(); GEOS.delete(this.G.sig); } this.mesh.material.dispose(); table.free(this.rows); }
+    /** Its shader has linked (asked for once, then only looked at when three takes another one: a room has other lights). */
+    ready(scene, camera) {
+        const R = S.r, p = R.properties.get(this.mesh.material).currentProgram; if (p && p === this.okd) return true;
+        if (!p) { if (this.asked++ % 60 === 2) R.compile(this.mesh, camera, scene); return false; }          // (core/warm.js has usually asked by then)
+        if (!p.isReady()) return false; const gl = R.getContext();
+        if (!gl.isContextLost() && !gl.getProgramParameter(p.program, gl.LINK_STATUS)) { S.failed = gl.getProgramInfoLog(p.program) || "didn't link"; S.on = false; console.warn("[onedraw] off, the real parts are drawn:", S.failed); return false; }
+        this.okd = p; return true;
+    }
 }
 
 // (held weakly: a person who has gone home for good isn't kept by this list)
@@ -149,17 +171,17 @@ class OneDraw {
         this.drop(); this.sig = sig; this.batches = out.map(([k, l]) => new Batch(root, k, l));
     }
     drop() { for (const b of this.batches) b.dispose(); this.batches = []; this.sig = ""; }
-    prepare(scene) {
+    prepare(scene, camera) {
         const r = this.ref.deref(); if (!r) return void this.dispose(); let top = r; while (top.parent) top = top.parent;
         if (top !== scene) { if (this.batches.length && ++this.away > 90) { this.drop(); this.t = 0; } return; }          // (out of the world, or in a room she has left: its memory goes too)
         this.away = 0; if (!shownIn(r)) return;
-        r.updateWorldMatrix(true, false);
-        if (this.t-- <= 0) { this.t = EVERY; r.updateWorldMatrix(true, true); this.look(r); }
+        if (this.t-- <= 0) { this.t = EVERY; this.look(r); }
         this.ball.center.setFromMatrixPosition(r.matrixWorld); if (!_f.intersectsSphere(this.ball)) return;          // (three leaves out each part by itself)
         for (const b of this.batches) {
             if (b.choose(r) < MIN) continue;
             if (b.mesh.parent !== scene) { scene.add(b.mesh); }          // (its shader is made ready first: core/warm.js)
-            if (b.wait-- > 0) continue; WARM.add(b.look);
+            if (!b.ready(scene, camera)) { if (S.failed) return; continue; }
+            b.fill(r);
             b.mesh.visible = true; S.shown.push(b.mesh);
             b.parts.forEach((p, k) => { if (b.live[k]) { p.layers.mask = 0; S.hidden.push(p); } });
         }
@@ -169,11 +191,11 @@ class OneDraw {
 }
 const shownIn = r => { for (let p = r; p; p = p.parent) if (!p.visible) return false; return true; };
 
-export function oneDraw(root) { return new OneDraw(root); }
+export function oneDraw(root) { return USED ? new OneDraw(root) : null; }
 /** Parts that never change ({ geometry, material, local, cast }) → what can stand together, painted into the vertices: [{ geometry, material, cast }]
  *  + the parts that can't. */
 export function onePaint(parts) {
-    if (OFF) return { ones: [], rest: parts };
+    if (NO_PAINT) return { ones: [], rest: parts };
     const by = new Map(), rest = [], ones = [];
     for (const p of parts) { const a = p.material; if (!plain(a) || a.envMap || !p.geometry.attributes.normal || p.local.determinant() <= 0) { rest.push(p); continue; } const k = a.side + (a.flatShading ? "f" : "") + (p.cast ? "c" : ""); (by.get(k) || by.set(k, []).get(k)).push(p); }
     for (const l of by.values()) {
@@ -191,23 +213,43 @@ export function onePaint(parts) {
     }
     return { ones, rest };
 }
-export function oneDrawOn(on) { S.on = !!on; }
-export function oneDrawInfo() { return { on: S.on, roots: S.live.length, stats: S.live.map(l => l.stats()) }; }
+export function oneDrawOn(on) { S.on = !!on && USED && !S.failed; }
+/** Tests: the next look's shader is broken on purpose. */
+export function oneDrawSpoil() { S.spoil = true; for (const l of S.live) { l.drop(); l.t = 0; } }
+export function oneDrawInfo() { return { on: S.on, failed: S.failed, sent: S.sent, rows: table.used.reduce((n, u) => n + u.n, 0), of: table.rows, roots: S.live.length, stats: S.live.map(l => l.stats()) }; }
 
 /** app.js, once: the game's own renders (the public renderer.render) draw the roots in one go. */
 export function installOneDraw(renderer) {
-    const render = renderer.render, sm = renderer.shadowMap, shadows = sm.render;
-    renderer.render = function (scene, camera) {
-        if (!S.on || !S.live.length || S.hidden.length || S.shown.length) return render.call(this, scene, camera);
-        try {
-            camera.updateMatrixWorld(); _f.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-            for (const l of S.live.slice()) if (!l.broken) try { l.prepare(scene); } catch (e) { l.broken = true; console.error("[onedraw]", e); }
-            return render.call(this, scene, camera);
-        } finally { for (const p of S.hidden) p.layers.mask = 1; for (const m of S.shown) m.visible = false; S.hidden.length = S.shown.length = 0; }
-    };
-    sm.render = function () {
-        if (!S.hidden.length) return shadows.apply(this, arguments);
+    if (!USED) return;
+    const render = renderer.render, sm = renderer.shadowMap, shadows = sm.render; S.r = renderer;
+    const real = fn => {          // (the sun's pass, a picture taken inside this one: the real parts)
         for (const p of S.hidden) p.layers.mask = 1; for (const m of S.shown) m.visible = false;
-        try { return shadows.apply(this, arguments); } finally { for (const p of S.hidden) p.layers.mask = 0; for (const m of S.shown) m.visible = true; }
+        try { return fn(); } finally { for (const p of S.hidden) p.layers.mask = 0; for (const m of S.shown) m.visible = true; }
     };
+    renderer.render = function (scene, camera) {
+        if (AB && !S.hidden.length) abTick();
+        if (S.hidden.length) return real(() => render.call(this, scene, camera));
+        if (!S.on || !S.live.length) return render.call(this, scene, camera);
+        const auto = scene.matrixWorldAutoUpdate;
+        try {
+            // (everything's place is worked out here, once, instead of inside render: the table needs it before the first draw)
+            if (auto) { scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; } if (camera.parent === null && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
+            _f.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+            for (const l of S.live.slice()) if (S.on && !l.broken) try { l.prepare(scene, camera); } catch (e) { l.broken = true; l.drop(); console.warn("[onedraw] its real parts are drawn:", e); }
+            if (S.shown.length) { table.value.needsUpdate = true; renderer.initTexture(table.value); S.sent++; }
+            return render.call(this, scene, camera);
+        } finally { scene.matrixWorldAutoUpdate = auto; for (const p of S.hidden) p.layers.mask = 1; for (const m of S.shown) m.visible = false; S.hidden.length = S.shown.length = 0; }
+    };
+    sm.render = function () { return S.hidden.length ? real(() => shadows.apply(this, arguments)) : shadows.apply(this, arguments); };
+}
+
+// ── ?onedraw=ab: five seconds each way, both averages in a corner (for a real phone; core/quality.js holds still meanwhile) ──
+const T = { side: 0, since: 0, last: 0, n: [0, 0], ms: [0, 0], el: null };
+function abTick() {
+    const now = performance.now(), dt = now - T.last; T.last = now; if (!T.since) T.since = now;
+    if (now - T.since > 5000) { T.side ^= 1; T.since = now; }
+    else if (now - T.since > 700 && dt > 1 && dt < 1000) { T.n[T.side]++; T.ms[T.side] += dt; }          // (the first moment after a change doesn't count)
+    oneDrawOn(T.side === 1);
+    if (!T.el) { T.el = document.createElement("div"); T.el.id = "oneDrawAB"; T.el.style.cssText = "position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:99999;background:rgba(20,12,24,.85);color:#fff;font:700 15px sans-serif;padding:6px 12px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.appendChild(T.el); }
+    const f = i => T.n[i] ? Math.round(1000 * T.n[i] / T.ms[i]) + " fps" : "…", s = `${T.side ? "" : "▶ "}BEFORE ${f(0)}     ${T.side ? "▶ " : ""}AFTER ${f(1)}`; if (s !== T.text) T.el.textContent = T.text = s;
 }

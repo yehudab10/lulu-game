@@ -155,6 +155,11 @@ export function packFormat(renderer) {
     return null;
 }
 
+/** One sheet changes over a frame, never two. */
+const line = [];
+function turn(fn) { line.push(fn); if (line.length === 1) requestAnimationFrame(next); }
+function next() { const fn = line[0]; try { fn(); } finally { line.shift(); if (line.length) requestAnimationFrame(next); } }
+
 export function packSheet(mat, renderer, opts = {}) {          // (opts.kind: that format — tests)
     const mats = [].concat(mat), old = mats[0].map, canvas = old && old.image, kind = opts.kind || packFormat(renderer), H = { state: "plain", ready: null, map: old, use: m => { mats.push(m); show(m); return m; }, dispose: null };
     const show = m => { if (m.emissiveMap && m.emissiveMap === m.map) m.emissiveMap = H.map; m.map = H.map; };
@@ -180,9 +185,12 @@ export function packSheet(mat, renderer, opts = {}) {          // (opts.kind: th
                 stop();
                 const t = new THREE.CompressedTexture(D.mips, canvas.width, canvas.height, kind === "astc" ? THREE.RGBA_ASTC_4x4_Format : THREE.RGBA_BPTC_Format);
                 t.colorSpace = old.colorSpace; t.anisotropy = old.anisotropy; t.wrapS = old.wrapS; t.wrapT = old.wrapT; t.magFilter = old.magFilter; t.minFilter = old.minFilter; t.name = old.name || "sheet"; t.needsUpdate = true;
-                H.map = t; for (const m of mats) show(m);
+                turn(() => {
+                if (dead) return;
+                H.map = t; for (const m of mats) show(m); if (renderer.initTexture) renderer.initTexture(t);          // (sent now, between two pictures)
                 old.dispose(); canvas.width = canvas.height = 1;          // (its 16 MB of memory go now, not when the browser gets to it)
                 H.state = "packed"; PACK.done++; PACK.kind = kind; PACK.ms = D.ms; PACK.rms = D.rms; res(true);
+                });
             };
             w.postMessage({ start: 1, kind, w: canvas.width, h: canvas.height, strip: STRIP }); send().catch(fail);
         } catch (e) { fail(e); }

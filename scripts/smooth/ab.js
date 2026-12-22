@@ -1,0 +1,3 @@
+// The phone comparison (?onedraw=ab) opens, switches and shows both numbers: node scripts/smooth/ab.js <picture>
+const L = require("../looktest/lib.js");
+(async () => { const s = await L.open({ query: "&onedraw=ab", enable: "all", quality: "low", viewport: { width: 844, height: 390 }, scale: 1 }); await s.g(`L3.startRun({ mode: "cruise", quick: true })`); await s.page.waitForTimeout(12000); console.log(await s.L(`document.getElementById("oneDrawAB").textContent`), s.errors.slice(0, 2)); await s.page.screenshot({ path: process.argv[2] }); await s.close(); })().catch(e => { console.error(e); process.exit(1); });

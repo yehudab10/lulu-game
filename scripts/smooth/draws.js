@@ -6,7 +6,7 @@ const COUNT = `(() => { const T = {}, R = L3.renderer, o = R.renderBufferDirect;
   R.shadowMap.needsUpdate = true; R.render(ctx.scene, ctx.camera); R.renderBufferDirect = o; return Object.entries(T); })()`;
 exports.COUNT = COUNT;
 /** Every feature on, standing in the place with the car stopped. */
-exports.there = async (place, tier, q = "", open = L.open) => { const s = await open({ query: q, enable: "all", quality: tier, viewport: { width: 844, height: 390 }, scale: 1 });
+exports.there = async (place, tier, q = "", open = L.open) => { const s = await open({ query: "&onedraw=1" + q, enable: "all", quality: tier, viewport: { width: 844, height: 390 }, scale: 1 });
   if (place === "midwood") { await X.town(s, "midwood"); await s.g(`ctx.town.debug.place("Avenue J", -20, 1.75, 0, 1)`); }
   else { await s.g(`L3.startRun({ mode: "cruise", quick: true })`); await s.frames(5); await s.g(`(ctx.law && ctx.law.hold && ctx.law.hold(9999), window.__go = null, ctx.manhattan.debug.go({ x: -78.25, z: ${process.env.Z || 262}, h: 0 }, 0).then(v => window.__go = !!v), true)`); await s.until(`window.__go === true`, "in Manhattan"); }
   if (process.env.FOOT) { await s.g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await s.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); await s.frames(40); }          // (FOOT=1: she's out of the car)

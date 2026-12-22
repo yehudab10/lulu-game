@@ -24,20 +24,24 @@ Every town's signs are one 2048 × 2048 canvas: 21.3 MB on the graphics card. A 
 
 A = the sky's reflection on car paint, 2 × 6.0 MB (`core/gfx.js › rebuildEnv`; the second is three's scratch copy, kept between refreshes). B = the sun's shadow map, 4.0 MB. Both are drawn by the graphics card, so they can't be packed; smaller = visibly worse. LOW has neither. Before step 1 the billboards' sheet (5.3, `highwaylook/props.js`) stood in every one of these places.
 
-## 3. A model of many plain-painted parts is ONE draw (`3d/js/core/onedraw.js`)
+## 3. A model of many plain-painted parts is ONE draw (`3d/js/core/onedraw.js`) — OFF for players
+**The switch:** `SWITCH.on = false`. `?onedraw=1` on · `0` off · **`lulu.boats/3d/?onedraw=ab`**: every 5 seconds the other way, both average fps in a corner (BEFORE = part by part, AFTER = one draw; AUTO's resolution changes hold still). Stand or drive on one stretch for half a minute. Both at the screen's own limit (60) = no difference to see on that phone. When it says AFTER is faster: `SWITCH.on = true`, a note is not needed.
+**Why off:** it saves draws, not measurable time here; and its first version sent a small texture per model in the middle of the picture, which can cost a phone's chip more than the draws save. Now ONE table for everybody goes over once, before the first draw (test `smooth` counts it). A look is drawn only once its shader has linked; if one fails, everything goes back to the real parts. A lost graphics context comes back by itself (`scripts/smooth/lost.js`).
+**ON:** `onePaint`, the street props (nothing sent per frame; `?onepaint=0` off).
+
 The biggest group everywhere was her own car: 43 parts, 43 draws. Their triangles now stand once in one mesh; a small table holds where each part is and its paint, read from the REAL parts every frame, so every feature keeps moving, painting and hiding the real parts. Used by her car, traffic near her, her parked car, Lulu on foot (skinned), every single person from `spawnPerson`, the playground. `onePaint` does the same once for things that never change: the street props (one draw a kind; also in the shadow pass).
 
 Draws on LOW, noon, every feature on (`scripts/smooth/pairs.js`, one frozen frame, 8–12 alternated pairs, `oneDrawOn(false | true)`):
 | where | draws | frame time, median of the pair ratios (spread) | the game thread's share |
 |---|---|---|---|
 | Midwood, driving | 182 → 124 | × 1.00 (0.88–1.06) | × 0.92 (0.62–1.12) |
-| Midwood, on foot | 135 → 101 (155 before the street props too) | × 1.01 (0.97–1.09) | × 1.00 (0.83–1.63) |
+| Midwood, on foot | 135 → 101 (155 before the street props; those 20 are the part that's ON) | × 1.01 (0.97–1.09) | × 1.00 (0.83–1.63) |
 | Manhattan, below Times Square-ish | 100 → 58 | × 1.01 (0.90–1.05) | × 0.92 (0.81–1.00) |
 | highway, MEDIUM | 197 → 156 | × 1.02 (0.94–1.10) | × 0.94 (0.86–1.13) |
 
-**Say it straight:** the draws are a third fewer; the TIME here is a wash. Painting pixels in software is nearly all of a frame on this machine, so it cannot show what fewer draws are worth on a phone's driver. Whether it is felt needs a real phone: `?onedraw=0` is the comparison. (The third row stands in the avenue just south of the bow-tie; the square itself is `ci/timessq2`'s.)
+**Say it straight:** the draws are a third fewer; the TIME here is a wash. Painting pixels in software is nearly all of a frame on this machine, so it cannot show what fewer draws are worth on a phone's driver. Whether it is felt needs a real phone: `?onedraw=ab`. (Measured with the first version, a table a model.) (The third row stands in the avenue just south of the bow-tie; the square itself is `ci/timessq2`'s.)
 **The picture:** the same frozen frame both ways: 0–4 pixels of 230,400 differ (where two parts meet), day + night, LOW / MEDIUM / HIGH (`scripts/smooth/onedraw.js`).
-**Costs:** the merged triangles once a model (~0.3 MB for her car; cars of one build share), a table of a few KB a model. On foot ~3 % more triangles are sent (parts behind her that were left out one by one).
+**Costs:** the merged triangles once a model (~0.3 MB for her car; cars of one build share), one table, ~30 KB for 256 parts. On foot ~3 % more triangles are sent (parts behind her that were left out one by one).
 
 Left, by size, Midwood LOW: the town's own blocks (~25, merged already, culled by block) · the protest at City Hall (~14, instanced by limb) · the crowd's templates (5 a kind in sight) · the Q (11) · SafeStickers 4 · the station boards 4 (subway's file).
 
@@ -52,12 +56,12 @@ Midwood → Manhattan → a room → home, five times (`scripts/smooth/leak.js 5
 | objects in the world | 1754 | 1733 | 1733 | 1734 | 1737 |
 | listeners on window / document | 88 | 88 | 88 | 88 | 88 |
 
-Level: nothing of the game's needed fixing (what moves is which trains, coins and people are in view). The one leak it found was this branch's own (a table per person left in a room), fixed.
+Level: nothing of the game's needed fixing (what moves is which trains, coins and people are in view). The one leak it found was this branch's own (a table per person left in a room), fixed. (Measured with `oneDraw` on.)
 
 ## Tests
 `smooth` (sheets, letters, the one draw against the parts, no plain texture ≥ 1024² in the scene) · `smoothleak` (the walk five times) · `homedress` (the room's sheet).
 
-Close set + core, platform, gfx, perf, nolag, foot…: 74 files, 72 passed at once; `perf` (a friend joining the party: "free roam: GO") and `airport-terminal` ("the family clear of the duty-free cart") also fail on plain main. `perf` on HIGH, WebGL draws before | after: cruise 263 | 198, highway 343 | 274, town 211 | 140, on foot 411 | 371, a room 83 | 72.
+Close set + core, platform, gfx, perf, nolag, foot…: 74 files, 72 passed at once; `perf` (a friend joining the party: "free roam: GO") and `airport-terminal` ("the family clear of the duty-free cart") also fail on plain main. `perf` on HIGH with `oneDraw` on, WebGL draws before | after: cruise 263 | 198, highway 343 | 274, town 211 | 140, on foot 411 | 371, a room 83 | 72.
 
 ## Not checked
 A real phone, a real graphics chip, Safari. The ASTC path was read back from the graphics code this browser has, not from an iPhone's chip.

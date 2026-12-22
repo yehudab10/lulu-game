@@ -90,13 +90,14 @@ export function resolveTier(renderer, platform) {
 }
 
 // ── AUTO: hold 60 fps (resolution first, then the tier) ──────────────────
+const HOLD = typeof location !== "undefined" && new URLSearchParams(location.search).get("onedraw") === "ab";      // (a comparison is running: the same pixels both ways)
 const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9, ceilT: 0, fps: 60, cool: 0 };
 /**
  * Called once a frame (app.js) with the wall-clock interval and the JS work of that frame (ms).
  * Returns "res" when the pixel ratio changed, "tier" when AUTO stepped down a tier, else null.
  */
 export function adaptFrame(intervalMs, workMs) {
-    if (gfx.setting !== "auto") return null;
+    if (gfx.setting !== "auto" || HOLD) return null;
     // the title is a still picture: shown at the full pixel ratio (ci/icons, 2026-12-05) — AUTO doesn't trade its
     // sharpness for frames there, and back from a run it climbs straight to the cap; play picks up from there as usual
     if (ctx.state === "title") {

@@ -2,7 +2,7 @@
 // window's listeners stay level from the 2nd time home to the 5th. By hand, with who made what: node scripts/smooth/leak.js 5
 const K = require("../smooth/leak.js"), { HOOK } = require("../smooth/textures.js");
 module.exports = {
-  name: "smoothleak", viewport: { width: 640, height: 360 }, query: "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00", timeout: 600000,
+  name: "smoothleak", viewport: { width: 640, height: 360 }, query: "&enable=all&onedraw=1&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00", timeout: 600000,
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const s = { g: t.game, L: t.L, frames: t.frames, until: async (c, l, ms = 120000) => { if (!await t.until(c, l, ms)) throw new Error("timed out: " + l); return true; } };
