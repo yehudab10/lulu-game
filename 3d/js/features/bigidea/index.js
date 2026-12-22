@@ -41,7 +41,9 @@ ctx.bigidea = {
     open: o => SC.open(o),
     /** A town's numbers (−100 … 100; {} = as always). Others read these. */
     town: t => (E.live() ? E.nums(t) : {}),
-    going: () => E.going().map(r => ({ id: r.id, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
+    /** features/works: a ride bought from Mr. Fink → a run like any other. */
+    adopt: (idea, o) => E.adopt(idea, o), pack: idea => I.packWorld(idea, E.worldOf(idea)),
+    going: () => E.going().map(r => ({ id: r.id, site: r.site ?? null, idea: r.idea, st: r.st, town: r.town, size: I.size(r.idea, E.worldOf(r), r), row: E.rowOf(r) })),
     // ── the town feels it (world.js): one line each in the features that own a price, a rent, a lever, a ballot ──
     price: W.price, till: W.till, lever: W.lever, record: W.record,
     ideas: I,

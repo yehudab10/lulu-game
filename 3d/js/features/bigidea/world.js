@@ -27,5 +27,6 @@ export function till(coins, key, town) { const f = price(key, town), c = F.coins
 export const lever = (town, key) => (idle() || !E.live() ? 1 : F.lever(key, E.S.runs, E.nums(town), town, day()));
 export const record = town => (idle() || !E.live() ? { mood: 0, endorse: 0, against: 0, why: "" } : F.record(E.nums(town)));
 export const TOWN = { midwood: "Midwood", lakewood: "Lakewood", coney: "Coney Island", manhattan: "Manhattan" };
-/** Her ideas in this town that hang on a sign: what stands, and what they're fighting about. */
-export const signs = town => (idle() || !E.live() ? [] : E.S.runs.filter(r => I.WHERE[r.idea.where].town === town).map(r => ({ run: r, lines: F.signOf(r, TOWN[town] || "") })).filter(s => s.lines));
+/** Her ideas in this town that hang on a sign: what stands, and what they're fighting about. (What features/works builds has its own
+ *  fence, crowd and picket line: works/mood.js.) */
+export const signs = town => (idle() || !E.live() ? [] : E.S.runs.filter(r => r.site == null && I.WHERE[r.idea.where].town === town).map(r => ({ run: r, lines: F.signOf(r, TOWN[town] || "") })).filter(s => s.lines));

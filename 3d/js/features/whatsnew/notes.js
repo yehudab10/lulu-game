@@ -17,8 +17,16 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "somebody-elses-idea", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Go and talk to them",
+        text: "Your idea has a crowd now. Walk up to the picket line. Join the parade. And Mendel Brick has an idea of his own. You won't like it." },
     { id: "big-idea-felt", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Frozen means frozen",
         text: "Freeze the rents and signs go up, your tenant pays less, and somebody may sue. Courtroom 2B is waiting. Listen to what they're afraid of." },
+    { id: "one-boardwalk", date: "2026-12-22", kind: "small", emoji: "🎡", title: "One boardwalk for everybody",
+        text: "What you build in Coney Island now stands there for everyone. Ride your friend's herring wheel. Tell Tzvi if you like it.", where: "midwood:coneyQ" },
+    { id: "times-square-ish", date: "2026-12-22", kind: "small", emoji: "🌃", title: "Times Square-ish is open",
+        text: "Ride the Q past Gelt Street, or drive up Broadway. Look up. On December 31 a ball comes down and everybody counts." },
+    { id: "ride-argued", date: "2026-12-22", kind: "small", emoji: "🪧", title: "Not everybody likes your ride",
+        text: "Build a big ride in Coney Island and people come with signs. Some of them like it! Talk to the ones who don't. You have days.", where: "midwood:coneyQ" },
     { id: "big-idea", date: "2026-12-22", kind: "small", emoji: "💡", title: "Have a big idea",
         text: "Freeze the rents. Ban Tuesdays. Throw a parade for no reason. Say it on your phone, under My stuff, and see who fights you." },
     { id: "build-a-ride", date: "2026-12-22", kind: "big", emoji: "🎢", title: "Build your own ride",
