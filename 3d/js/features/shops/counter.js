@@ -20,7 +20,7 @@ import * as LF from "./lift.js";
 import { ITEMS as ITEMS_ } from "../garage/data.js";
 import { MAKOLET, BLACK, STOCK } from "./data.js";
 import * as kit from "./kit.js";
-import { shelf } from "./goods.js";
+import { shelf, serve } from "./goods.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const inTown = () => !!(ctx.town && ctx.town.active);
@@ -194,6 +194,7 @@ function tiles(id) {
             const it = r.gd;
             H.toast(it.kind === "item" ? (ITEM_BOUGHT[it.id] || `${it.icon} ${it.name}`) : `${it.icon} ${it.name}${r.free ? " — FREE (punch card)" : ""}`, "gold", { prio: 3, key: "shopsBuy" });
             react(r.free ? "free" : "buy");
+            { const k = K[id], F = ctx.foot.debug && ctx.foot.debug.F; if (k && F && F.lulu) serve(k.p, F.lulu, it.id, { step: 0.5 }); }
             if (R.rack) { R.rack.pop(it.id); R.rack.refresh(); }
         },
         onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "owes") { const t = LF.owesLine(C.place); keeperSay(id, t, 3); cardSay(t); } },

@@ -160,7 +160,8 @@ class NpcPerson extends Person {
         const knee = (x, side) => x < -0.9 || this.low > 0 ? Math.max(0.04, Math.min(1.45, -x)) :          // (sitting down: the shin stays upright all the way)
             walking ? 0.04 + 0.6 * Math.max(0, side * c) : 0.04;
         const elbow = x => Math.min(0.7, 0.12 + (walking ? 0.16 : 0) + 0.3 * Math.max(0, -x));
-        this.U.uB.value.set(knee(lL, -1), knee(lR, 1), elbow(aL), elbow(aR));
+        const H = this.hand;          // (an arm held out to a point is straight: the hand is where it's said to be)
+        this.U.uB.value.set(knee(lL, -1), knee(lR, 1), elbow(aL) * (H && H.left ? 1 - H.w : 1), elbow(aR) * (H && !H.left ? 1 - H.w : 1));
         // the skirt's turn: what BOTH thighs do (apart mid-stride = none), and the lesser knee
         this.U.uS.value.set(lL < 0 && lR < 0 ? Math.max(lL, lR) : lL > 0 && lR > 0 ? Math.min(lL, lR) : 0, Math.min(this.U.uB.value.x, this.U.uB.value.y));
     }

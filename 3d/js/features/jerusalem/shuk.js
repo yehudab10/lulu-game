@@ -7,6 +7,7 @@
 //   Vendors (a person each, only while she's close) call out and react; Friday morning is THE CRUSH (a merged crowd,
 //   louder); on Shabbos the shutters are down — all by ISRAEL'S clock (clock.js › shukState).
 import * as THREE from "three";
+import { serve } from "../shops/goods.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
@@ -328,7 +329,8 @@ export function openVendor(id) {
     });
     if (!ok) return false;
     const T = kit.goodsTiles(v.id, {
-        onBuy: r => { H.toast(`${r.gd.icon} ${r.gd.name}${r.free ? " — FREE (punch card)" : ""}`, "gold", { prio: 3, key: "shopsBuy" }); const kk = k(); kit.react(kk && kk.p, v.id, r.free ? "free" : "buy", ksay); },
+        onBuy: r => { H.toast(`${r.gd.icon} ${r.gd.name}${r.free ? " — FREE (punch card)" : ""}`, "gold", { prio: 3, key: "shopsBuy" }); const kk = k(); kit.react(kk && kk.p, v.id, r.free ? "free" : "buy", ksay);
+                      const F = ctx.foot.debug && ctx.foot.debug.F; if (kk && F && F.lulu) serve(kk.p, F.lulu, r.gd.id, { step: 0.5 }); },
         onFail: r => { const kk = k(); kit.react(kk && kk.p, v.id, r.why === "poor" ? "poor" : "sold", ksay); },
     });
     kit.bell();

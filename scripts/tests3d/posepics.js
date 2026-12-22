@@ -79,6 +79,18 @@ module.exports = {
       await drive("arrest-man", 8, 3, [[4, { cuffed: true }], [12, { cuffed: true, walk: 1.5 }]], "man");
       await g(`(window.__pp.cf.removeFromParent(), window.__pp.man.obj.removeFromParent(), true)`);
     }
+    if (want("hand")) {          // (one hands something to the other: a townsman, a skinned Lulu, 1.5 m apart; then the pizza shop's counter)
+      await t.L(`Promise.all([import("./js/core/handover.js"), import("./js/features/shops/goods.js")]).then(([h, gd]) => { window.__pp.hand = h; window.__pp.gd = gd; return true; })`);
+      const duo = async (name, giveBy, keyA, dist, id) => {
+        await g(`(() => { const W = window.__pp, h = W.b.rot + 1.57; W.start(12, 220, 260); W.log = []; const mk = (key, s) => { const p = W.P.spawnPerson(key); p.obj.position.set(W.spot.x + Math.sin(h) * s * ${dist / 2}, 0, W.spot.z + Math.cos(h) * s * ${dist / 2}); p.obj.rotation.y = h + (s > 0 ? Math.PI : 0); ctx.scene.add(p.obj); p.every = () => 1; p.idleOn = false; return p; };
+          for (const q of [W.fl, W.man]) if (q) q.obj.removeFromParent(); W.lens(W.spot.x, W.spot.z, h, -3.9, 1.35, 0.95); const A = mk("${keyA}", -1), B = mk("luluPerson", 1); for (let i = 0; i < 30; i++) { A.update(1 / 30, {}); B.update(1 / 30, {}); }
+          W.gd.serve(${giveBy === "A" ? "A, B" : "B, A"}, "${id}", { then: ${giveBy === "A" ? '"eat"' : '"pocket"'} });
+          for (let f = 0, k = 0; k < 12; f++) { A.update(1 / 30, {}); B.update(1 / 30, {}); A.obj.updateMatrixWorld(true); B.obj.updateMatrixWorld(true); for (const q of [A, B]) if (q.handOff) q.handOff(); W.hand.handTick(1 / 30); if (f % 3 === 2) { W.shot(); k++; } if (f === 11) { const a = A.palm(new ctx.THREE.Vector3()), b = B.palm(new ctx.THREE.Vector3()); W.log = { a: A.hand && Object.assign({}, A.hand), b: B.hand && Object.assign({}, B.hand), gap: a.distanceTo(b), pa: a.toArray(), pb: b.toArray(), sa: A.shoulder(new ctx.THREE.Vector3()).toArray(), sb: B.shoulder(new ctx.THREE.Vector3()).toArray(), la: A.armLen(), lb: B.armLen() }; } }
+          for (const q of [A, B]) q.obj.removeFromParent(); return true; })()`);
+        fs.writeFileSync(path.join(DIR, `${TAG}-${name}.jpg`), Buffer.from((await g(`window.__pp.url()`)).split(",")[1], "base64")); console.log("   · " + name + " " + JSON.stringify(await g(`window.__pp.log`), (k, v) => (typeof v === "number" ? +v.toFixed(2) : v)));
+      };
+      await duo("hand-buy", "A", "npcMan", 1.5, "slice"); await duo("hand-give", "B", "npcWoman", 1.1, "babka");
+    }
     if (want("friend")) {          // (what another player sees: poseWalker with her foot codes)
       await g(`(() => { const W = window.__pp; W.fl.obj.removeFromParent(); const G = new ctx.THREE.Group(); G.position.set(W.spot.x, 0, W.spot.z); G.rotation.y = W.b.rot; ctx.scene.add(G); W.fl.obj.position.set(0, 0, 0); W.fl.obj.rotation.set(0, 0, 0); G.add(W.fl.obj); W.st = {}; W.fw = { obj: W.fl.obj, code: 0, update(dt, o) { W.RM.poseWalker(W.st, W.fl, dt, 0, o.code || 0, 0, false, -1); }, }; return true; })()`);
       await drive("friend-stroke", 9, 6, [[3, { code: 15 }], [26, { code: 0 }]], "fw");
