@@ -31,6 +31,9 @@ export default {
         ew("14th St", 0), ew("Carpool Ln", 1), ew("Main St", 2), ew("Minivan Way", 3), ew("County Line Rd", 4, -96),
     ],
     // what stands on each block face: s / n / w / e (z−, z+, x−, x+). Keys "k,l" = block column, row.
+    clearings: [          // (features/works/lots.js: empty lots an idea can be built on)
+        { block: "2,1", face: "s", w: 22, d: 19, spot: "worksLot1" }, { block: "1,2", face: "n", w: 22, d: 19, spot: "worksLot2" },
+    ],
     blockDefault: "homes",
     blocks: {
         "1,0": { faces: { s: "townhouses", w: "townhouses" } },

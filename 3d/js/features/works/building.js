@@ -58,7 +58,7 @@ function shop(c) {
     if (fl === 2) windows(k, -W / 2 + 0.8, W / 2 - 0.8, 4.7, H - 0.6, out, 5, 1, { lit: i => i === 2 });
     c.name(min(W - 1.4, 11), 0.95, 0, 3.86, out + 0.1); const hs = [0.85, 1.05, 1.25][z]; k.sub(HATS[what] || HATS.grocery, (g() - 0.5) * W * 0.25, H + 0.48, zf - 2.2, { s: hs, ry: (g() - 0.5) * 0.3 });
     flowers(k, -W / 2 - 1.3 > -LOT.w / 2 + 1 ? -W / 2 - 1.6 : wx0 + 1, 6.6, 1.9, 5); bench(k, -W / 4, 6.8, 0, pal.pop); lamp(k, W / 2 + 0.9, 6.9); if (W < 14) { tree(k, -W / 2 - 2.6, 0.5, 1.1); tree(k, W / 2 + 2.6, -1.5, 1.25); } k.box(0.9, 1.0, 0.7, DARK, W / 2 + 0.1, 0.5, 5.4);
-    c.tall = H + 0.5 + 3.3 * hs; c.door = { x: dx, z: zf + 1 };
+    c.tall = H + 0.5 + 3.3 * hs; c.door = { x: dx, z: zf + 1 }; c.solid = [[-W / 2 + 0.8, zf - D + 0.8, W / 2 - 0.8, zf - 0.9]];
 }
 
 // ── public works, one recipe each ──
@@ -124,6 +124,7 @@ const WORKS = {
         c.name(7.6, 0.9, -4, 3.15, D / 2 - 2.6 + 0.12); k.box(3, 0.3, 2.4, "#4FA8D8", p[0], 0.25, p[2]); k.box(3.1, 0.12, 2.5, TRIM, p[0], 0.42, p[2]); bench(k, -7, 6.4); lamp(k, 9.6, 7.4); tree(k, 9.4, -7.4, 1.1); this.tall = H + 3; c.door = { x: -4, z: 2.4 };
     },
 };
+const SOLID = { park: [[-1, -2, 1, 0]], playground: [[2, -5, 4, -3]], statue: [[-1.6, -1.6, 1.6, 1.6]], tower: [[-5.4, -6.2, 5.4, 3]], bridge: [[2, -3.4, 6, 0.4]], picklemuseum: [[-6, -5.6, 6, 3.2]], seltzer: [[-3.4, -3.4, 3.4, 3.4]], clock: [[-2, -2, 2, 2]], pigeonhotel: [[-3.2, -3.2, 3.2, 1.2]], slide: [[-7.6, -5.8, -0.4, 0.6], [4, -1, 4.8, -0.2]], parkinglot: [[8.6, 6.6, 9.2, 7.2]] };
 export const KINDS = [...Object.keys(HATS), ...Object.keys(WORKS)];
 export const canBuild = what => KINDS.includes(what);
 
@@ -142,7 +143,7 @@ export function buildThing(i, { matte = x => x, low = false } = {}) {
     if (HATS[i.what]) shop(c); else { const W = WORKS[i.what] || WORKS.benches; W.call(c, c); }
     if ((i.opts || {}).permit === "none") { k.box(2.6, 0.24, 0.08, "#C9A27A", -LOT.w / 2 + 2.2, 1.0, ZF - 0.5, { rz: 0.4 }); k.box(2.6, 0.24, 0.08, "#B98B58", -LOT.w / 2 + 2.2, 1.0, ZF - 0.5, { rz: -0.35 }); }
     const body = matte(k.rising().build("works_body", { shadow: !low })); group.add(body);
-    return { group, tall: c.tall, door: c.door, name: N[0],
+    return { group, tall: c.tall, door: c.door, name: N[0], solid: c.solid || SOLID[i.what] || [],          // solid: boxes [x0, z0, x1, z1] she can't walk through
         /** k 0–1: how much of it stands, from the ground up; the signs come last. */
         rise(v) { body.traverse(o => { if (o.isMesh) o.geometry.setDrawRange(0, v >= 1 ? Infinity : floor(o.geometry.index.count * v / 3) * 3); }); for (const o of own) o.visible = v >= 1; },
         update(t, night = false) { for (const f of later) f(t); for (const o of own) if (o.userData.lit) o.userData.lit(night ? 0.75 : 0.15); },
