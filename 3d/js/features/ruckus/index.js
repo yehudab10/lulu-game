@@ -18,7 +18,7 @@ import { birdsOut, starsOut } from "./fx.js";
 import { played } from "./sound.js";
 import { crowdSay } from "../homes/crowd.js";
 import { onFace, FF, foodOut, tickFood, clearFood, foodStep, startFight, feed, stop as stopFood, throwIt } from "./food.js";
-import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingAt } from "./things.js";
+import { pieSpot, LIST as STUFFED, tickThings, resetThings, clearThings, smash, keeper, setTab, thingNear } from "./things.js";
 import { BR, brawlRoom, brawlTick, startBrawl, endBrawl } from "./brawl.js";
 import { G as GYMS, gymDoor, enter as enterGym, GYM_DEF, DOORS, ladder, nextFoe, BAG_ } from "./gym.js";
 import { M as BOUT, startBout, endBout, boutTick } from "./ring.js";
@@ -90,7 +90,8 @@ on("boot", () => {
     });
 });
 const _p = new THREE.Vector3();
-/** Another player's hit, seen here: their swing, the word, and whoever stands there in OUR street goes flying (in a shared town that's the same
+/** (a thing: picked the way their own screen picks it, so the SAME one breaks here)
+ *  Another player's hit, seen here: their swing, the word, and whoever stands there in OUR street goes flying (in a shared town that's the same
  *  person). No law, no memory, no answer to HER; a child near them → only the swing. Their settings are theirs: nobody of ours is ever hit by it. */
 function playOther(person, kind) {
     if (!live() || !person || !person.obj) return false;
@@ -101,7 +102,7 @@ function playOther(person, kind) {
     S.seen = (S.seen | 0) + 1;
     if (t && ACT.length < 8 && W.throws) throwIt(wid, { x: _p.x + Math.sin(h) * 0.5, y: 1.5, z: _p.z + Math.cos(h) * 0.5 }, { x: t.x, y: 1.5, z: t.z }, () => { const a = feed(t, wid, big ? 0.6 : 0.2, { x: _p.x, z: _p.z }, true); if (a) startFight(a, true); return !!a; });
     else if (t && ACT.length < 8) hitPed(t, W, big ? 0.75 : 0.2, { x: _p.x, z: _p.z }, true);
-    else { const o = !W.far && thingAt(_p.x + Math.sin(h) * 1.2, _p.z + Math.cos(h) * 1.2, 1.3, true); if (o) return smash(o, "other", W, 0.6); }
+    else { const n = !W.far && thingNear(_p, Math.sin(h), Math.cos(h), 2.3, wid !== "hands"), o = n && n.o; if (o) return smash(o, "other", W, 0.6); }
     if (!t || ACT.length >= 8) impact(_p.x + Math.sin(h), 1.25, _p.z + Math.cos(h), W, big ? 0.6 : 0.2, big);
     return true;
 }
