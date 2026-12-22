@@ -14,7 +14,7 @@
 // added · one answer a player, never on her own idea · when it's over: fought down (replay), its time up, or its owner not seen.
 //   /ideas/config · /ideas/list?town= (GET) · start · beat · site · answer · keep · end · hello · report (POST { pid, sec, … })
 import * as I from "../3d/js/features/bigidea/ideas.js";
-import { isLot, openLots, buildMins } from "../3d/js/features/works/lots.js";
+import { isLot, openLots, buildMins, LOTS } from "../3d/js/features/works/lots.js";
 
 const DAY = 86400000;
 export const CONFIG = {
@@ -83,7 +83,7 @@ export function createIdeas(q, opts = {}) {
 
   async function handle(path, method, body, ip, query = {}) {
     const now = clock(), on = opts.on ? !!opts.on() : true;
-    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live, rushMs: cfg.rushMs } } : { v: cfg.v, off: 1 });
+    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live, rushMs: cfg.rushMs, lots: Object.keys(LOTS) } } : { v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
     schema(); sweep(now);
     if (path === "/ideas/list" && method === "GET") {

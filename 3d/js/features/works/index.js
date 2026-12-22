@@ -14,7 +14,7 @@ import { SWITCH, TUNE } from "./tune.js";
 import * as R from "./ride.js";
 import * as B from "./books.js";
 import * as V from "./rows.js";
-import { N, post, probe, list, hello, due, wake, greet, put } from "./net.js";
+import { N, post, probe, list, hello, due, wake, greet, put, knows } from "./net.js";
 import { LOTS, openLots, buildMins } from "./lots.js";
 import { makePlot, solids } from "./plot.js";
 import { makeTownPlot } from "./townplot.js";
@@ -95,7 +95,7 @@ async function register() {
     if (asking || !N.on || !N.named || !N.loaded) return; asking = true;
     try {
         for (const k of keys()) {
-            const o = get(k), town = N.town; if (o.id || townOf(V.lotOf(k)) !== town || [...N.rows.values()].some(r => r.mine && LOTS[r.i[2]])) continue; const all = openLots(town, l => !!V.rowOn(l)), free = !V.rowOn(o.at) && all.includes(o.at) ? o.at : all.find(l => !V.rowOn(l)); if (!free) break;
+            const o = get(k), town = N.town; if (o.id || townOf(V.lotOf(k)) !== town || [...N.rows.values()].some(r => r.mine && LOTS[r.i[2]])) continue; const all = openLots(town, l => !!V.rowOn(l), knows), free = !V.rowOn(o.at) && all.includes(o.at) ? o.at : all.find(l => !V.rowOn(l)); if (!free) break;
             const w = o.w || [0, 0, 0, 0, 0], a = await post("start", { i: wire(o.idea ? Object.assign({}, o.idea, { where: free }) : V.ideaOf(o.r, free, o.permit)), w, up: pct(o) >= 1 ? 1 : 0 }), q = recs()[k];
             if (!a.ok) { if (a.why === "one" || a.why === "again") N.helloAt = -1e9; if (a.why === "mayor" && w[0]) { recs()[k].w = [0, ...w.slice(1)]; continue; } break; }          /* (her town says she's the mayor, the world's doesn't: it stands all the same) */ if (!q) { letGo(a.id); break; } q.id = a.id; q.at = free; put(a.row); emit("works:row", { id: k, row: a.row }); if (q.away) { delete q.away; letter(NEWS.back(o.name, LOTS[free].say)); } saveSoon();
         }
@@ -129,7 +129,7 @@ const H = {
 function empty(o) { const n = o ? Math.floor(o.box) : 0; if (n > 0) { o.box -= n; o.full = false; saveNow(); wallet.add(n); } return n; }
 
 // ── on Coney Island: one attraction a lot, built again when what stands there changes ──
-const PLOTS = {}, seat0 = n => (n ? 3860 + (n - 1) * 12 : 4084);
+const PLOTS = {}, seat0 = n => (n > 2 ? 3400 + (n - 3) * 12 : n ? 3860 + (n - 1) * 12 : 4084);
 Object.keys(LOTS).filter(l => LOTS[l].plot).forEach((lot, n) => { PLOTS[lot] = { lot, n, p: makePlot({ LOT: lot, SEAT0: seat0(n), CLK: n ? "works" + (n + 1) : "works", W: H, n }), gone: null, key: "" }; });
 const face = lot => { const o = at(lot); return o ? [o.id || o.key, o.openAt ? 1 : 0, o.mine ? 1 : 0, Object.values(o.r).join()].join("|") : "empty"; };
 /** Every lot shows what it should (`again`: this one is built afresh). A lot she's riding on or choosing at waits till she's done. */

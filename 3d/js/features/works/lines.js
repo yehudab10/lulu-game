@@ -27,7 +27,9 @@ export const L = {
     shut: ["Shut today. The ride's resting too."],
 };
 /** The empty lots' signs: the first is coneypark's own (since 1974). */
-export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFERENT DAY, SAYS MR. FINK", small: "(this sign is on loan)" }, { name: "FOUND ANOTHER ONE", tag: "IT WAS UNDER A TARP, SAYS MR. FINK", small: "(the tarp is for sale)" }];
+export const SIGNS = [undefined, { name: "ALSO COMING SOON", tag: "ON A DIFFERENT DAY, SAYS MR. FINK", small: "(this sign is on loan)" }, { name: "FOUND ANOTHER ONE", tag: "IT WAS UNDER A TARP, SAYS MR. FINK", small: "(the tarp is for sale)" },
+    { name: "SAND TO LET", tag: "THE SAND IS INCLUDED, SAYS MR. FINK", small: "(please bring back the sand)" }, { name: "A BEAUTIFUL SPOT", tag: "SEA VIEW. THE SEA DOESN'T KNOW YET", small: "(the sea was not asked)" },
+    { name: "ALMOST DRY LAND", tag: "MEASURED TWICE, SAYS MR. FINK", small: "(once with a fish)" }, { name: "THE LAST ONE", tag: "THIS TIME HE MEANS IT, SAYS MR. FINK", small: "(he has said this before)" }];
 /** What Mr. Fink writes her, and what her row in the phone says when something's up. */
 export const NEWS = {
     fell: (n, c) => `They got their way, mameleh. ${n} is down. The old-timers clapped. Then they asked where the ride went. My cousin sold what was left: ${c} coins, all yours.`,

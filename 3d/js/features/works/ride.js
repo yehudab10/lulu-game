@@ -47,6 +47,7 @@ export function at(r, now, out = {}) {
 // ── the picture ──
 export const SEATS = [0.34, -0.34], SEAT = { y: 0.2, z: -0.34 };          // (a person's feet in the car: the bench is at 0.62)
 const LOT = { hw: 14.6, zf: 12.6, zb: -15.6 };          // the fence, in the ride's plot frame
+const FAR = { fixed: 0.55, part: 0.7, front: 1.3, car: 0.45 };          // metres across: smaller parts aren't drawn from far off (plot.js › way)
 const CZ = -2.2;          // the ride's middle
 const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _c = new THREE.Color();
 const SHIRTS = ["#FFE0B2", "#FFF59D", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC", "#FFAB91"];
@@ -89,15 +90,17 @@ function drawName(g, w, h, r, pal) {
 
 /** Build it into `group` (the plot's frame: +z out of the front; the fence stands at z 12.6, the queue in front of it).
  *  → { group, M, r, pal, update(now, night, { far, taken(seat) }), seat(i, now, m), gate, out, dispose() } */
-export function buildRide(r, { matte = x => x, low = false } = {}) {
+export function buildRide(r, { matte = x => x, low = false, site = false } = {}) {
     r = clean(r); const M = motion(r), pal = palette(r), T = THEMES[r.theme], group = new THREE.Group(); group.name = "works_ride";
     const inner = new THREE.Group(); inner.position.z = CZ; group.add(inner);
     const F = new Bag(); M.fixed(F); if (M.prop.at === "fixed") { if (M.prop.ped) { F.cyl(1.7 * M.prop.s, 1.9 * M.prop.s, M.prop.ped, pal[2], M.prop.x, M.prop.ped / 2, M.prop.z, {}, 20); } F.sub(b => T.prop(b), M.prop.x, M.prop.y + (M.prop.ped || 0), M.prop.z, { s: M.prop.s, ry: M.prop.ry || 0 }); }
-    const fixed = matte(F.rising().build("works_fixed", { shadow: true })); inner.add(fixed);
-    const G = new Bag(); front(G, r, pal); const frontG = matte(G.build("works_front", { shadow: !low })); group.add(frontG);
+    // (far off only the parts you could make out are drawn: big ones first in every mesh, and a shorter draw range. Not while it goes up: that's from the ground)
+    const big = [], sizes = (b, min) => (site ? {} : b.bigFirst(min)), mark = (ms, at) => { for (const m of ms) { const n = at[{ DecorSolid: "solid", DecorShiny: "shiny", DecorGlow: "glow", DecorGlass: "glass" }[m.material.name]]; if (n != null) big.push([m, n]); } };
+    const fz = site ? (F.rising(), {}) : sizes(F, FAR.fixed), fixed = matte(F.build("works_fixed", { shadow: true })); inner.add(fixed); mark(fixed.children, fz);
+    const G = new Bag(); front(G, r, pal); const gz = sizes(G, FAR.front), frontG = matte(G.build("works_front", { shadow: !low })); group.add(frontG); mark(frontG.children, gz);
     const nm = board(7.9, 1.62, 1024, (g, w, h) => drawName(g, w, h, r, pal)); nm.position.set(GX, 4.05, LOT.zf + 0.12); group.add(nm);
-    const parts = M.parts.map((p, i) => { const b = new Bag(); p.build(b); if (M.prop.at === i) b.sub(q => T.prop(q), M.prop.x, M.prop.y, M.prop.z, { s: M.prop.s }); return { p, m: inst(b, p.n, "works_part", inner, !low || p.n === 1) }; });
-    const cb = new Bag(); T.car(cb); const cars = inst(cb, M.n, "works_car", inner, !low);
+    const parts = M.parts.map((p, i) => { const b = new Bag(); p.build(b); if (M.prop.at === i) b.sub(q => T.prop(q), M.prop.x, M.prop.y, M.prop.z, { s: M.prop.s }); const z = sizes(b, FAR.part), m = inst(b, p.n, "works_part", inner, !low || p.n === 1); mark(m, z); return { p, m }; });
+    const cb = new Bag(); T.car(cb); const cz = sizes(cb, FAR.car), cars = inst(cb, M.n, "works_car", inner, !low); mark(cars, cz);
     const rb = new Bag(); rb.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); rb.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 9); rb.ball(0.165, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); rb.box(0.38, 0.16, 0.5, "#37474F", 0, 0.72, 0.2); for (const x of [-0.055, 0.055]) rb.ball(0.024, "#2B1B2E", x, 1.36, 0.155, {}, 5); rb.box(0.08, 0.035, 0.03, "#8E2B2B", 0, 1.275, 0.155); for (const s of [-1, 1]) rb.beam([s * 0.2, 1.08, 0], [s * 0.26, 1.42, 0.2], 0.08, "#F0C49C");
     const riders = inst(rb, M.n * 2, "works_riders", inner, false)[0]; for (let i = 0; i < M.n * 2; i++) riders.setColorAt(i, _c.set(SHIRTS[(i * 5 + r.seed) % SHIRTS.length]));
     matte(inner);
@@ -109,6 +112,8 @@ export function buildRide(r, { matte = x => x, low = false } = {}) {
     B.rise = k => { for (const m of fixed.children) { const n = m.geometry.index.count; m.geometry.setDrawRange(0, k >= 1 ? Infinity : Math.floor(n * k / 3) * 3); } const on = k >= 1; for (const q of parts) for (const m of q.m) m.visible = k > 0.8; for (const m of cars) m.visible = k > 0.9; riders.visible = on; frontG.visible = nm.visible = on; };
     /** From far off: no riders, and by day no bulbs. */
     const glows = []; group.traverse(o => { if (o.material && o.material.name === "DecorGlow") glows.push(o); }); B.thin = (far, night) => { riders.visible = !far; for (const o of glows) o.layers.mask = far && !night ? 0 : 1; };
+    /** From the other end of the beach: only what's big enough to see. */
+    B.way = on => { for (const [m, n] of big) m.geometry.setDrawRange(0, on ? n : Infinity); }; B.big = big;
     let last = -1, lastK = "";
     B.update = (now, { night = false, taken = null, few = 0.62, empty = false, still = false } = {}) => {
         const A = at(r, now, B.state); nm.userData.lit(night ? 0.75 : 0.15);

@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "sand-to-let", date: "2026-12-22", kind: "small", emoji: "🏖️", title: "Sand to let",
+        text: "Mr. Fink ran out of lots, so he's renting out the beach. When his three are taken, look on the sand. Sea view included.", where: "midwood:coneyQ" },
     { id: "ruckus-hands", date: "2026-12-22", kind: "small", emoji: "🥊", title: "Put up your dukes",
         text: "Hold the item button next to somebody on the sidewalk, then let go. They'll get up. Careful with the bubbes: they hit back." },
     { id: "screens-for-sale", date: "2026-12-22", kind: "small", emoji: "📺", title: "Your shop, forty feet tall",
