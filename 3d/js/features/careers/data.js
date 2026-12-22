@@ -92,7 +92,7 @@ export const HEB_MONTH = ["Teves", "Shvat", "Adar", "Nissan", "Iyar", "Sivan", "
 export const L = {
     capHit: "Overtime pays thin — the payroll office pays what's left in the drawer.",
     thin: " · overtime pays thin",
-    slow: "Again? Only the slow calls are left today. It pays half.",
+    slow: "Again? Only the slow calls are left today. Each one pays a bit less.",
     twoShifts: "That's two shifts today. Come back tomorrow.",
     maxRoles: "You've got three jobs already. Quit one first (📱 › 💼 Jobs).",
     office: "One public office at a time.",

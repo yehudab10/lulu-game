@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "glowup-night-lights", date: "2026-12-22", kind: "small", emoji: "🌙", title: "The lights came on",
         text: "Street lamps really light the street now. Take an evening stroll in Jerusalem or Tel Aviv, or past the offices at Kumquat Park." },
+    { id: "drivers-look-up", date: "2026-12-22", kind: "small", emoji: "🚗", title: "Drivers look up now",
+        text: "Merge, stop or cross the road and the other cars brake or go round you. Even the ambulance keeps its distance. Mostly polite." },
     // ── 2026-12-21 ──
     { id: "glowup-rooms", date: "2026-12-21", kind: "small", emoji: "🛋️", title: "Rooms with real walls",
       text: "The bank, the precinct and friends finally got their fourth wall. And furniture everywhere stands on the floor now." },

@@ -61,6 +61,10 @@ module.exports = {
       const WHOLE = SIZE.replace(/return \+Math\.max\([^;]*;/, "return x0 > -1 && x1 < 1 && y0 > -1 && y1 < 1 ? 1 : [+x0.toFixed(2), +x1.toFixed(2), +y0.toFixed(2), +y1.toFixed(2)];");
       await t.L(`import("three").then(T => { window.__lp6 = { b: new T.Box3(), p: new T.Vector3(), q: new T.Vector3(), d: new T.Vector3() }; return true; })`);
       const POSE = `(() => { const c = ctx.camera, d = window.__lp6.d; c.getWorldDirection(d); return [c.position.x, c.position.y, c.position.z, d.x, d.y, d.z, ctx.state]; })()`;
+      // (the first seconds on the street by HER clock, frame by frame: the game drives on between this test's looks, and with
+      //  the gas held and nobody steering a slow machine had her 11 s down the street and into a parked car)
+      await t.L(`import("./js/core/ctx.js").then(m => { const C = m.ctx, F = window.__lp6first = { v: null, hearts: 3, t: 0 }; if (!window.__lp6hook) { window.__lp6hook = true;
+        m.hook("hud", () => { const F = window.__lp6first; if (C.state !== "playing") return; if (F.v == null && C.stateT >= 0.25) F.v = +C.car.speed.toFixed(2); if (C.stateT <= 4) { F.hearts = Math.min(F.hearts, C.G.hearts); F.t = C.stateT; } }); } return true; })`);
       let size0 = null, sizeMin = 1, sizeMax = 0, cropped = null, jump = { m: 0, deg: 0 }, prev = null;
       for (let i = 0; i < 200 && !handed; i++) {
         if (i % 8 === 0) await shoot("pull");
@@ -97,14 +101,14 @@ module.exports = {
       if (!handed) { await gasDown(false); continue; }
       t.check(`${shape}: …lined up with the street (≤ 0.35 rad)`, handed.off <= 0.35, JSON.stringify(handed));
       t.check(`${shape}: …in her lane (≤ 0.8 m)`, handed.lane <= 0.8, JSON.stringify(handed));
-      t.check(`${shape}: …rolling, at a walking-to-jogging pace`, handed.speed > 1 && handed.speed < 9, JSON.stringify(handed));
+      const v0 = await g(`window.__lp6first.v`);
+      t.check(`${shape}: …rolling, at a walking-to-jogging pace`, v0 > 1 && v0 < 9, JSON.stringify(Object.assign({ v0 }, handed)));
       // still on GAS: the first seconds on the street
-      let hearts = 3, cardOver = null, chip = null;
+      let cardOver = null, chip = null;
       const coaches = new Set();
       for (let i = 0; i < 16; i++) {
         if (i % 3 === 0) await shoot("drive");
         await t.frames(6);
-        hearts = Math.min(hearts, await g(`ctx.G.hearts`));
         // the lesson: never a card in the middle of the picture
         const r = await t.L(`(() => {
           const vh = innerHeight, vw = innerWidth, out = {};
@@ -132,7 +136,8 @@ module.exports = {
       const tut = await g(`(() => { const T = ctx.meta._tut(); return T ? { part: T.part, done: T.done, step: T.step } : null; })()`);
       await gasDown(false);
       t.check(`${shape}: still touch controls (her thumb, not a pad)`, await g(`L3.input.device === "touch"`));
-      t.check(`${shape}: no heart lost in the first seconds on the street`, hearts === 3, "hearts " + hearts);
+      const first = await g(`window.__lp6first`);
+      t.check(`${shape}: no heart lost in the first seconds on the street`, first.hearts === 3 && first.t > 3, JSON.stringify(first));
       t.check(`${shape}: the lesson never puts a card in the middle of the picture`, !cardOver, JSON.stringify(cardOver));
       t.check(`${shape}: no HUD chip / sign / speedo over her car`, !chip, chip || "");
       t.check(`${shape}: holding GAS already counts — the lesson never shows GAS`, ![...coaches].some(c => /tGas/.test(c)) && !!tut && tut.done.gas === "did", JSON.stringify({ coaches: [...coaches], tut }));

@@ -57,7 +57,7 @@ export function footCop() {
 export const MOMENT = { WARN: 1, CHASE: 2, PAID: 3, WHISTLE: 5 };
 const MO = { code: 0, seq: 0, until: 0 };
 /** Say "this just happened to me" to the friends in my town for a few seconds (crime's own log + the lookout). */
-export function moment(code) { MO.code = code | 0; MO.seq = (MO.seq % 90) + 1; MO.until = performance.now() + 4000; SH.sent = "~"; }
+export function moment(code) { MO.code = code | 0; MO.seq = (MO.seq % 90) + 1; MO.until = 0; MO.f0 = 0; SH.sent = "~"; }     // (its 4 s start when it first goes out: publish)
 on("crime:warn", () => moment(MOMENT.WARN));
 on("crime:chase", e => { if (e && e.ok) moment(MOMENT.CHASE); });
 on("crime:pay", e => { if (e && e.paid > 0) moment(MOMENT.PAID); });
@@ -87,7 +87,10 @@ function publish(dt) {
     //  her street coordinates, so the cop goes where she's drawn, plus this)
     const fc = zone() ? footCop() : null, me0 = ctx.foot && ctx.foot.pos;
     const cf = fc && me0 && Math.hypot(fc.x - me0.x, fc.z - me0.z) < 300 ? [Math.round((fc.x - me0.x) * 10), Math.round((fc.z - me0.z) * 10), ang(fc.h)] : null;
-    const cm = zone() && MO.code && performance.now() < MO.until ? [MO.code, MO.seq] : null;
+    // (a moment is up 4 s AND 24 frames from its first sending: on a slow phone the 4 s could pass between two sendings and
+    //  her friends never saw it)
+    if (zone() && MO.code && !MO.until) { MO.until = performance.now() + 4000; MO.f0 = ctx.frames; }
+    const cm = zone() && MO.code && (performance.now() < MO.until || ctx.frames - MO.f0 < 24) ? [MO.code, MO.seq] : null;
     if (!cm) MO.code = 0;
     const k = (a ? a.join(",") : "") + "|" + (cf ? cf.join(",") : "") + "|" + (cm ? cm.join(",") : "");
     if (k !== SH.sent) { SH.sent = k; try { pt.setX("cs", a); pt.setX("cf", cf); pt.setX("cm", cm); } catch (e) { /* left */ } }
