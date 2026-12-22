@@ -14,14 +14,16 @@ import { Bag, board, words } from "./parts.js";
 import { buildSite } from "./site.js";
 import { buildThing, LOT as SZ, ZF } from "./building.js";
 import { answering, free } from "./crowd.js";
+import { papers, fall as wreck } from "./papers.js";
 import { hasRoom, dress, warm, ROOM_ID } from "./room.js";
-import { FOLK, KEEPER, keeperOf, USE, L, T, TOWN, ROOM } from "./lines.js";
+import { FOLK, KEEPER, keeperOf, USE, L, T, TOWN, ROOM, PAPER } from "./lines.js";
 
 const SITE = 0.74, _v = new THREE.Vector3();          // (the building site is drawn for Coney's 30 m: here it's 22)
 const VISIT = [[-5.4, 7.6, 2.6], [3.6, 7.9, -2.7], [-1.6, 8.3, 2.9], [6.6, 7.4, -2.4]];
 export function makeTownPlot({ LOT, spot, W, n = 0 }) {
     const S = { group: null, mode: "", row: null, folk: [], spawned: [], kit: { dist: 1e9 }, pk: [], pkKey: "", solids: [], rm: null };
     const answer = answering(S, W, LOT, (d, i) => person(d, -7.6 + i * 1.8, ZF + 0.5 + (i & 1) * 0.45, (i - 2) * -0.1));
+    const paper = papers(S, W, LOT, (d, x, z, ry) => person(d, x, z, ry), () => (S.mode === "site" ? { paper: [7.0, 1.0, ZF + 0.15], man: [4.2, ZF + 1.0, 0.3] } : { paper: [-3.4, 1.35, ZF + 0.12], man: [-1.6, ZF + 0.9, 0.1] }));
     const world = (x, y, z, o = _v) => o.set(x, y, z).applyMatrix4(S.group.matrixWorld);
     function person(d, x, z, ry) { const p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); p.obj.position.set(x, 0, z); p.obj.rotation.y = ry; p.home = { x, z, ry }; S.group.add(p.obj); S.spawned.push(p); return p; }
     const solid = (x, z, r) => { const p = world(x, 0, z), c = ctx.town.addCollider({ x: p.x, z: p.z, r, kind: "house" }); if (c) S.solids.push(c); };
@@ -48,12 +50,13 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
     function ribbon(g) { const k = new Bag(); k.box(8, 0.24, 0.05, "#E53935", 0, 1.1, ZF + 0.1); for (const s of [-1, 1]) { k.box(0.1, 1.3, 0.1, "#FFD54F", s * 4, 0.65, ZF + 0.1); k.torus(0.3, 0.1, "#EF5350", s * 0.32, 1.2, ZF + 0.15, { rz: s * 0.5, sy: 0.7 }, Math.PI * 2, 12); k.box(0.2, 0.8, 0.05, "#C62828", s * 0.24, 0.72, ZF + 0.14, { rz: s * 0.25 }); } S.ribbon = K.matte(k.build("works_ribbon")); g.add(S.ribbon); }
     function drop() {
         if (S.group) { ctx.scene.remove(S.group); if (S.B) S.B.dispose(); free(S.group); S.group.traverse(o => { if (o.geometry && /^works_/.test(o.parent && o.parent.name || "")) o.geometry.dispose(); }); }
-        for (const c of S.solids) c.r = 0; Object.assign(S, { in: false, near: false, group: null, B: null, site: null, op: null, ribbon: null, folk: [], spawned: [], pk: [], pkKey: "", solids: [], mode: "", row: null, talking: null, cheerT: 0, rose: null });
+        for (const c of S.solids) c.r = 0; paper.clear(); Object.assign(S, { fell: null, in: false, near: false, group: null, B: null, site: null, op: null, ribbon: null, folk: [], spawned: [], pk: [], pkKey: "", solids: [], mode: "", row: null, talking: null, cheerT: 0, rose: null });
     }
     function update(dt, t) {
         if (!S.group) return; if (S.mode === "site" && W.pct(S.row) >= 1) return void W.changed(LOT); const f = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos); S.kit.dist = f ? Math.max(0, Math.hypot(f.x - S.group.position.x, f.z - S.group.position.z) - 11) : 1e9; S.group.visible = S.kit.dist < 260; if (!S.group.visible) return;
         const near = K.crowd(S.kit, S.spawned), shut = W.shut(), row = S.row; if (S.B) S.B.update(t, K.isNight());
         if (S.mode === "site") { const p = W.pct(row); S.site.update(dt, t, p, !shut); const k = Math.max(0, Math.min(1, (p - 0.3) / 0.64)); if (Math.abs(k - (S.rose ?? -1)) > 0.004) { S.rose = k; S.B.rise(k * 0.999); S.B.group.visible = k > 0; } }
+        if (S.fell) { if (!S.fell.tick(dt)) { const f = S.fell; S.fell = null; f.done(); } return; } if (S.mode !== "empty") paper.tick(dt);
         if (!near) return; answer(dt); if (S.cheerT > 0) S.cheerT -= dt; let hx = 0, hz = 99; if (f) { _v.set(f.x, 0, f.z); S.group.worldToLocal(_v); hx = _v.x; hz = _v.z; }
         if (S.in && f) { const w = Math.hypot(hx - S.at.x, hz - S.at.z) < 24; if (w && !S.near) warm(); S.near = w; } const goer = S.in && S.folk[0] ? goes(S.folk[0], dt, !shut) : null;
         for (const p of S.spawned) { if (p === goer) continue; if (S.site && S.site.men.includes(p)) continue; const i = S.spawned.indexOf(p); if (p === S.op && p.lookAt && Math.hypot(hx - p.home.x, hz - p.home.z) < 8) p.lookAt(hx, hz, 0.4); p.update(dt, { talk: S.talking === p || (i % 2 && Math.sin(t * 0.5 + i) > 0.4), cheer: S.cheerT > 0 || (p.yes && Math.sin(t * 0.8 + i) > 0.5), point: i % 3 === 0 && Math.sin(t * 0.3 + i * 2) > 0.85 }); }
@@ -73,7 +76,7 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
 
     // ── ✋ ──
     async function cut() {
-        if (S.talking || S.mode !== "ready") return; if (S.ribbon) S.ribbon.visible = false; S.cheerT = 5; for (const x of [-4, 0, 4]) { world(x, 3, ZF); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
+        if (S.talking || S.mode !== "ready") return; if (paper.up()) { if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(PAPER.locked), 3.5); return void paper.talk(null); } if (S.ribbon) S.ribbon.visible = false; S.cheerT = 5; for (const x of [-4, 0, 4]) { world(x, 3, ZF); confetti(_v.x, _v.y, _v.z, 60); } K.noise(0.12, 0.2, 5200); K.sfxWin(true); rumble(0.4, 0.6, 250);
         if (S.op) K.say(S.op.obj, pick(TOWN.cut), 3.5); if (ctx.foot.person) K.say(ctx.foot.person.obj, pick(TOWN.lulu), 3); W.open(LOT); S.mode = "open"; S.row = W.shown(LOT); setTimeout(() => { if (S.group && S.mode === "open" && hasRoom(S.row.i.what)) W.again(LOT); }, 6000);          /* (then the keeper goes in, and the door is open) */
     }
     /** At the door of a thing with no room. */
@@ -103,8 +106,12 @@ export function makeTownPlot({ LOT, spot, W, n = 0 }) {
     }
     const spotDef = {
         id: "works:" + LOT, r: 3.4, get door() { return S.in; }, get walkIn() { return S.in && !W.shut() ? { id: ROOM_ID, n: 0.75, at: doorway } : null; }, pos() { if (!S.group || S.talking || W.shut() || !(ctx.foot && ctx.foot.active)) return null; if (S.mode === "empty" && !(ctx.bigidea && ctx.bigidea.on)) return null; const p = S.mode === "empty" ? [4.8, ZF + 0.6] : S.mode === "ready" ? [0, ZF + 1.2] : S.in ? [S.at.x, S.at.z + 1.2] : S.op ? [S.op.home.x, Math.max(S.op.home.z + 1.2, S.mode === "site" ? ZF + 1.4 : 0)] : [0, ZF]; const w = world(p[0], 0, p[1]); return { x: w.x, z: w.z }; },
-        label: () => S.mode === "empty" ? (W.free(LOT) ? "HAVE AN IDEA FOR THIS LOT" : "AN EMPTY LOT") : S.mode === "ready" ? (W.mine(LOT) ? "CUT THE RIBBON" : `${(S.row.by || S.row.name).toUpperCase()} CUTS THE RIBBON SOON`) : S.mode === "site" ? (S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING?") : (S.in ? "GO IN: " : "") + S.row.name.toUpperCase(),
+        label: () => S.mode === "empty" ? (W.free(LOT) ? "HAVE AN IDEA FOR THIS LOT" : "AN EMPTY LOT") : S.mode === "ready" ? (W.mine(LOT) ? (paper.up() ? PAPER.gate : "CUT THE RIBBON") : `${(S.row.by || S.row.name).toUpperCase()} CUTS THE RIBBON SOON`) : S.mode === "site" ? (S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING?") : (S.in ? "GO IN: " : "") + S.row.name.toUpperCase(),
         act() { if (S.mode === "empty") { if (W.free(LOT)) ctx.bigidea.open({ where: LOT, do: "build" }); else K.say(ctx.foot.person && ctx.foot.person.obj, "One lot at a time. I've only got two hands.", 3); } else if (S.mode === "ready") { if (W.mine(LOT)) cut(); } else if (S.mode === "site") talkSite(); else if (S.in) goIn(); else talk(); },
     };
-    return { LOT, build, update, drop, cut, talk, menu, goIn, talkSite, spotDef, debug: { S, K, room: hasRoom } };
+    /** It comes down in front of her. → false: she isn't there */
+    function fall(done) { if (!S.group || !S.B || S.fell || S.kit.dist > 60 || !["site", "ready", "open"].includes(S.mode) || !(ctx.foot && ctx.foot.active)) return false; if (S.site) S.site.group.visible = false; for (const o of S.sheet || []) o.visible = false; S.B.group.visible = true; S.fell = wreck(S, k => S.B.rise(k), S.B.tall, ZF); S.fell.done = done; return true; }
+    /** ✋ the inspector, while his paper hangs there. */
+    const paperSpot = { id: "worksPaper:" + LOT, r: 2.6, first: true, pos() { const p = S.group && !S.talking && !W.shut() && ctx.foot && ctx.foot.active && paper.spot(); if (!p) return null; const w = world(p[0], 0, p[1]); return { x: w.x, z: w.z }; }, label: () => "TALK TO THE INSPECTOR", act: () => paper.talk(null) };
+    return { LOT, build, update, fall, paper, paperSpot, drop, cut, talk, menu, goIn, talkSite, spotDef, debug: { S, K, room: hasRoom } };
 }
