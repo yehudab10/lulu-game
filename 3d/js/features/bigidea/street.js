@@ -194,7 +194,7 @@ const luck = p => LUCK.find(l => p >= l[0])[1];
 /** What she'd say to them, as a row. */
 export function rows(run, f) {
     const W = E.worldOf(run);
-    return I.acts(run, f.who, W).map(a => ({ a, label: a.id === "change" ? `🤝 ${a.label}: ${I.gist(I.change(run.idea, f.who, W)[0])}, ${I.WHERE[I.change(run.idea, f.who, W)[0].where].say}` : a.id === "court" ? "⚖️ See them in Courtroom 2B" : `${{ talk: "💬", pay: "💰", lean: "😠" }[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""} · ${luck(a.p)}` }));
+    return I.acts(run, f.who, W).map(a => ({ a, label: a.id === "change" ? `🤝 ${a.label}: ${I.gist(I.change(run.idea, f.who, W)[0])}, ${I.WHERE[I.change(run.idea, f.who, W)[0].where].say}` : a.id === "court" ? "⚖️ See them in Courtroom 2B" : `${{ talk: "💬", pay: "💰", lean: "😠", late: "📄", night: "🔦" }[a.id]} ${a.label}${a.cost ? ` · ${a.cost} 💰` : ""}${a.p < 1 ? ` · ${luck(a.p)}` : ""}` }));
 }
 const EATS = { feast: "Sit. Not there, that's Zev's, he's been in the bathroom since the soup. Eat. More. That wasn't eating, that was looking.", cookoff: "This one's mine, this one's hers. You like mine. Say it louder, she's right there.", picklefest: "Bite it. Hear that? That's a GOOD pickle. If it doesn't make a noise, it's a cucumber with problems." };
 let busy = false;

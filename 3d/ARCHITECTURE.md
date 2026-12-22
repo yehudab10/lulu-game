@@ -6989,6 +6989,11 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   `WHAT` kind `camp` + `DO.put`, drawn by `props.js` left of its board). `opts.vs` = the run's id, `opts.vb` = the interest that minds (never a child): it's in the
   sentence and fights first. An npc's idea loses `duel()` a beat to hers (`engine.js › beatRun`); a PLAYER's is never touched: starting it is her one "no" (the
   relay's `cast`). When what it was against is gone, a camp has done its job (`alone`); a shop or a ride goes on.
+- **No permit** (`opts.permit` "none" / "bent"; `TUNE.noPermit`; the talk `permit.js`): cheaper, and Inspector Pinchas's stop-work order comes at once
+  (`foesOf`; a cousin's permit gets by 4 times in 10). `paperOf(run)` → null | { who, name, night } = THE CONTRACT with features/works, pure, from `replay(row)`: up and
+  not `night` = the building waits and no ribbon is cut. Two more answers: `late` (buy the permit: legal, dearer than at the start) and `night` (carry on after dark till the
+  next beat; heard = a bigger fight + `court.js › nightwork` in 2B, once a building). Fell to the red paper = the town may keep it (`run.seized`); stands = grandfathered.
+  bigidea calls `ctx.works.paper(site, p | null)` and `ctx.works.lose(site, "seized")` (only once `ctx.works.seizes` is true); the ✋ on the paper = `ctx.bigidea.paper(site)`.
 - **A town never fills up** (`engine.js › busy / othersIn`): a fight counts 1, what stands ½ (hers, theirs, guests', the lots'). `OTHERS.slower[busy]` × `every` till an
   npc's next idea; 4 and more = nobody starts anything, and a standing one of theirs runs out sooner (`crowded`).
 - **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first

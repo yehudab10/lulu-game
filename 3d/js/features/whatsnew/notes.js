@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "no-permit", date: "2026-12-22", kind: "small", emoji: "📄", title: "What permit?",
+        text: "Build it without asking. It's cheaper! Then Inspector Pinchas comes with red paper and tape. The crew owns flashlights. Just saying." },
     { id: "across-from-it", date: "2026-12-22", kind: "small", emoji: "🍅", title: "Put a garden up against it",
         text: "Don't like somebody's idea? Put something up across from it: a cheaper stand, angry tomatoes, a very quiet tent. He won't take it well." },
     { id: "ruckus-pies", date: "2026-12-22", kind: "small", emoji: "🥧", title: "Three pies for six coins",

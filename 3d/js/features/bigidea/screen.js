@@ -173,6 +173,7 @@ function paint(focus) {
         const chips = [];
         if (I.canSize(i)) chips.push(["size", UI.size[i.opts.size == null ? 1 : i.opts.size]]);
         if (I.canTue(i)) chips.push(["tue", i.opts.tue ? UI.tueOff : UI.tue]);
+        if (I.needsWorks(i)) chips.push(["permit", UI.permit[i.opts.permit || ""]]);
         const say = V.reply ? [V.reply] : [];
         html = `<div class="bi two">${sentenceHtml(i, true)}
           ${chips.length ? `<div class="bi-chips">${chips.map(c => `<button class="bi-chip" id="biC_${c[0]}">${esc(c[1])}</button>`).join("")}</div>` : ""}
@@ -190,6 +191,7 @@ function paint(focus) {
     click(".bi-c", b => choose(b.dataset.id));
     click("#biC_size", () => { i.opts.size = ((i.opts.size == null ? 1 : i.opts.size) + 1) % 3; if (i.opts.size === 1) delete i.opts.size; V.popped = "what"; ui("pick"); paint("biC_size"); });
     click("#biC_tue", () => { if (i.opts.tue) delete i.opts.tue; else i.opts.tue = 1; V.popped = "tue"; ui("pick"); paint("biC_tue"); });
+    click("#biC_permit", () => { const n = { "": "none", none: "bent" }[i.opts.permit || ""]; if (n) i.opts.permit = n; else delete i.opts.permit; V.popped = "permit"; ui("pick"); paint("biC_permit"); });
     click("#biDice", () => { ui("pick"); fresh(); V.popped = "what"; paint("biDice"); });
     click("#biGo", go); click("#biClose", close); click("#biBack", back); click("#biMore", () => page(1));
     H.refreshFocus(true);
@@ -285,7 +287,7 @@ function runPage(id, focus) {
         if (said && !f.left) return `<div class="bi-fight"><p class="bi-res" data-voice><span class="bi-f">${faceSvg(f.who, f.name)}</span><span><b>${esc(f.name)} let it go.</b> ${esc(said.say)}</span></p></div>`;      // (answered: one line, room for the next)
         const acts = open ? I.acts(r, f.who, W) : [];
         return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>
-          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;
+          ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.place ? "Courtroom 2B. In person." : a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins" : ""}${a.p < 1 ? (a.cost ? ", " : "") + luck(a.p) : ""}`}</small></button>`).join("")}</div>` : ""}</div>`;
     }).join("");
     const news = E.S.news.filter(n => n.id === id && !n.who).slice(0, 3);
     const head = r.st !== "on" ? headline(r) : "";

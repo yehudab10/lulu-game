@@ -5,7 +5,7 @@ The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row
 ## Where it stands
 - **Step 1** (2026-12-22): the contract, the sentence screen, fights and answers, the towns' numbers, sizes 1–5, the shareable row.
 - **Step 2** (2026-12-22): the town feels it · people act it out · ways in from the world · other people's ideas (npcs', and other players' laws over the relay).
-- **Step 3** (2026-12-22): ① building against somebody's idea + ② npcs hold back in a busy town: DONE. ③ no permit (contract with ci/works below) · ④ partners: next.
+- **Step 3** (2026-12-22): ① building against somebody's idea + ② npcs hold back in a busy town: DONE. ③ no permit, the law's side: DONE (the paper on the fence, the crew waiting and "seized" are ci/works': below) · ④ partners: next.
 
 ## The no-permit contract (sent to ci/works; bigidea owns the law, works the site)
 - `I.paperOf(run)` → null | { who, name, night }, pure, from `replay(row)` on every screen. Up and not `night`: the building stays at "frame" at most and no ribbon is cut;

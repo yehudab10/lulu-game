@@ -137,6 +137,8 @@ export function answerTheirs(run, id) {
     return { ok: r.ok, say, cost: A.cost, over: run.st === "fell" };
 }
 
+/** The red paper on the fence (ideas.js › paperOf): features/works shows it, when it can. */
+const paper = run => { if (run.site != null && works() && ctx.works.paper) try { ctx.works.paper(run.site, I.paperOf(run)); } catch (e) { /* no fence */ } };
 /** She answers one of them. → { ok, say, cost, idea? } | { no: why } */
 export function answerFight(run, who, act, pick = 0) {
     const W = worldOf(run), A = I.acts(run, who, W).find(a => a.id === act);
@@ -147,9 +149,9 @@ export function answerFight(run, who, act, pick = 0) {
     const r = I.act(run, who, act, W, FORCE.roll == null ? undefined : FORCE.roll, pick), L = REPLIES[act][r.ok ? 0 : 1];
     const say = L[Math.floor(I.roll(run.id, who, act, tried, "say") * L.length)] || "";
     if (run.a) run.a.push([run.b, who, act, pick]);
-    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights });
+    Object.assign(run, { idea: r.run.idea, up: r.run.up, fights: r.run.fights, night: r.run.night, caught: r.run.caught });
     news(run, `${f0.name}: “${say}”`, { who });
-    saveSoon();
+    paper(run); saveSoon();
     emit("bigidea:answer", { id: run.id, who, act, ok: r.ok, cost: A.cost });
     return { ok: r.ok, say, cost: A.cost };
 }
@@ -213,9 +215,9 @@ export function beatRun(run) {
         if (r.brings) S.purse[town] = Math.min(PURSE.most, purse(town) + r.brings);
     }
     if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
-    if (run.site != null && works() && ctx.works.paper) { try { ctx.works.paper(run.site, run.st === "on" && run.fights.some(f => f.k === "stopwork" && f.on && f.left)); } catch (e) { /* */ } }
+    paper(run);
     if (run.st !== was) {
-        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, "fell"); } catch (e) { /* */ } }
+        if (run.st === "fell" && run.site != null && works()) { try { ctx.works.lose(run.site, run.seized && ctx.works.seizes ? "seized" : "fell"); } catch (e) { /* */ } }
         emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
     }
     return r;
