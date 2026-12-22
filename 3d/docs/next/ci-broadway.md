@@ -26,6 +26,9 @@ Look at any second: `BW_SHOTS=1 BW_OUT=<dir> BW_AT="kvetch:122,kvetch:210" [BW_U
 **Contract with ci/adspend (their word, 2026-12-22):** expose fame as `ctx.broadway.fame()` → 0…100 and the ads read it by themselves (from 12 up a company a week asks for her face; the pay
 follows the fame). Kvetch is one of the advertisers (id `kvetch`); a show of hers can take a wall for a week with `ctx.timessq.show(id, ad)` / `release(id)`. Not built here yet.
 
+## Tests
+The close set is green on the merged head. `native` fails two checks (`ota: a copy that never reaches the title…`, `stuck: the panel appears`) with and without this branch: seen on ed4283d too.
+
 ## Not checked
 A real phone: how it SOUNDS (tests are silent: the babble's loudness against the song, the band's tunes), the song's start on an iPhone, the app's copy fetching the songs from lulu.boats.
 Two players side by side in the house (seats next to each other follow from `ctx.together.mates()`; the shared clock does the rest).
