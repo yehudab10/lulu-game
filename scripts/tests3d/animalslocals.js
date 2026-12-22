@@ -53,7 +53,7 @@ module.exports = {
       const to = await g(`${LC}.live.get("waiter").walk.to`); t.check("a real walk, not next door", Math.hypot(to.x - at.x, to.z - at.z) > 40, Math.hypot(to.x - at.x, to.z - at.z).toFixed(0));
       await g(`(${X}.eachTick = () => { const o = ${LC}.live.get("waiter"), F = ctx.foot.debug.F; if (!o || ctx.__stop) return; const c = o.c[0], dx = c.x - F.pos.x, dz = c.z - F.pos.z, d = Math.hypot(dx, dz); if (d > 2.4) { F.pos.x += dx / d * 0.11; F.pos.z += dz / d * 0.11; } }, true)`); await t.frames(90); await strip("waiter-walk", 3, 40);
       await U(`ctx.animals.debug.LC.log.some(l => l.ev === "home" && l.by === "her")`, "he found his door", 150000); await strip("waiter-door", 3, 16); await g(`(${X}.eachTick = null, true)`); t.check("soup, no coins", await g(`ctx.perks.has("fed")`));
-      await g(`(${LC}.t = 0, ${LC}.force.comes = true, true)`); await go("waiter", 18, 2.6, 1.4); await U(`ctx.animals.debug.LC.log.some(l => l.ev === "home" && l.by === "train")`, "the train he's on", 260000); await strip("waiter-man", 6, 26);
+      await U(`!ctx.animals.debug.LC.live.has("waiter")`, "he went in", 30000); await g(`(${LC}.t = 0, ${LC}.force.comes = true, true)`); await go("waiter", 18, 2.6, 1.4); await U(`ctx.animals.debug.LC.log.some(l => l.ev === "home" && l.by === "train")`, "the train he's on", 260000); await strip("waiter-man", 6, 26);
     });
     await step("choir", async () => { if (!await go("choir", 22, 1.6, 1.2)) return; await strip("choir", 5, 30); for (let i = 0; i < 3; i++) { await press(); await t.frames(50); } t.check("she sang, they answered", (await log("sing")).length === 3 && await g(`!!${LC}.racket`)); await strip("choir-sing", 3); });
   },

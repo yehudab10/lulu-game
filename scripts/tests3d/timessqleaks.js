@@ -15,8 +15,8 @@ module.exports = Object.assign({ name: "timessqleaks", async run(t) {
   for (let i = 2; i < TRIPS; i++) if (!await go(i)) return;
   const b = await P.snap(); console.log(`   trip ${TRIPS}: ` + P.line(b));
   probe.flat(t, a, b, `${TRIPS - 2} more trips`, { geo: 4, tex: 3 });
-  const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /timessq/i.test(r[3].split(" < ")[0]) || (/TimesSq/.test(r[2]) && !/crowdMaterial/.test(r[3]))).map(r => `${r[0]}× ${k} ${r[1]} ${r[2]} ← ${r[3].split(" < ")[0]}`));
-  // (homes' one crowd material is kept for good: every crowd in the game shares it)
+  const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /timessq/i.test(r[3].split(" < ")[0]) || (/TimesSq/.test(r[2]) && !/crowdMaterial|nearMaterial/.test(r[3]))).map(r => `${r[0]}× ${k} ${r[1]} ${r[2]} ← ${r[3].split(" < ")[0]}`));
+  // (homes' one crowd material is kept for good: every crowd in the game shares it; so is the kerb cars' one paint: town/carshape.js)
   t.check("none of the square's own things are left behind", own(b).length === 0, own(b).join(" ;; "));
   t.check("nothing threw", !(await q.err()), await q.err());
 } }, LEAK, { query: "&enable=all&manhattan=1&timessq=1&adspend=1" });

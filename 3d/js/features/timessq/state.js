@@ -20,3 +20,8 @@ export function addPiece(name, build, first = false) { PIECES[first ? "unshift" 
  *  that changes when the answer does, news() → lines for the band }. null = the square's own rota. */
 export const SOURCE = { by: null };
 
+/** The way (a heading) nearest `a` from which a lens d metres off sees (x, z) past the lamps, trees and tables (town-local). */
+export function clearView(x, z, a, d) {
+    const cols = (T.P && T.P.cols) || [], bad = h => { const s = Math.sin(h), c = Math.cos(h); return cols.some(([cx, cz, r]) => { const dx = cx - x, dz = cz - z, f = dx * s + dz * c; return f > 0.5 && f < d + 0.7 && Math.abs(dx * c - dz * s) < Math.max(r, 0.3) + 0.5; }); };
+    for (let k = 0; k < 14; k++) { const h = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.22; if (!bad(h)) return h; } return a;
+}
