@@ -519,8 +519,9 @@ let factory = null;
 export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
-export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
+/** (plain: the five-limb rig itself, never the skinned one — features/broadway sews its costumes into the limbs) */
+export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null, plain = false } = {}) {
+    if (factory && !plain) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);

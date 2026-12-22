@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-22 ──
+    { id: "schmaltz-theater", date: "2026-12-22", kind: "big", emoji: "🎭", title: "The curtain goes up",
+        text: "Two musicals, played live at the Schmaltz on Times Square-ish. Buy a seat, clap in time, bring friends. Silence your phone. Ours too." },
     { id: "manhattan-lots", date: "2026-12-22", kind: "small", emoji: "🏙️", title: "Seventy feet of nothing",
         text: "Two empty lots between the towers: one on Broadway, one on Pine St. Say your idea and it goes up. A bagel shop looks very brave there." },
     { id: "who-runs-coney", date: "2026-12-22", kind: "small", emoji: "🪑", title: "Who runs Coney Island?",
@@ -73,7 +75,7 @@ export const NOTES = [
         text: "Pet your dog and you crouch down to it now. Everyone sits, stands, waves and points like people do, not like light switches." },
     { id: "aunt-frumie", date: "2026-12-22", kind: "small", emoji: "🧣", title: "Aunt Frumie is knitting",
         text: "She sits by the counter at Shpilkis Appetizing in Midwood. Want to see Zalman? Wait for the herring, or help the knitting fund." },
-    { id: "carpet-job", date: "2026-12-22", kind: "big", emoji: "🧶", title: "The carpet inspector",
+    { id: "carpet-job", date: "2026-12-22", kind: "small", emoji: "🧶", title: "The carpet inspector",
         text: "At Shlufy Pines, Sal has a plan. It needs a napkin, a badge and one large carpet. Listen well: they'll ask you questions later." },
     { id: "realestate-no-limit", date: "2026-12-22", kind: "small", emoji: "🔑", title: "Buy the whole block",
         text: "Ten houses isn't the limit any more. There is no limit. The realtor cried a little. Each extra house earns a bit less than the last." },

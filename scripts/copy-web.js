@@ -63,7 +63,8 @@ const ROOT_FILES = [
 
 // The 3D game: these files + directories, recursively, minus the excludes.
 const THREE_D = ["index.html", "style3d.css", "js", "vendor", "assets"];
-const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/];
+const EXCLUDE = [/\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
+  /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
 function copyTree(src, dst, stats) {
   const st = fs.statSync(src);
