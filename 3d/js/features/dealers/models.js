@@ -9,6 +9,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { models } from "../../models.js";
 import { KITS } from "../../car.js";
 import { canvasTex } from "../../world.js";
+import { keep } from "../../core/kept.js";
 
 /** The showroom's layout (model-local): the building, the door, the four pedestals. */
 export const SHOW = {
@@ -85,7 +86,7 @@ function buildMazelati() {
 // ── the marques' body kits (car.js KITS): small parts hung on the convertible's anchors ──
 const kitMats = {}, kitGeos = {};
 const km = (k, opts) => kitMats[k] || (kitMats[k] = new THREE.MeshStandardMaterial(opts));
-const kg = (k, make) => kitGeos[k] || (kitGeos[k] = make());
+const kg = (k, make) => kitGeos[k] || (kitGeos[k] = keep(make(), "kits"));      // (one of each for good)
 KITS.mazelati = (model, anchors, sk) => {
     const chrome = km("chrome", { color: "#E8E8E8", metalness: 0.9, roughness: 0.2 });
     const gold = km("gold" + (sk.stripe || ""), { color: sk.stripe || "#C9A227", metalness: 0.7, roughness: 0.3 });

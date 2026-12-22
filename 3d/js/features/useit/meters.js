@@ -37,7 +37,7 @@ function plan() {
     return out;
 }
 function drop() {
-    for (const o of [M.post, M.head]) if (o) o.removeFromParent();
+    for (const o of [M.post, M.head]) if (o) { o.removeFromParent(); o.dispose(); }
     M.post = M.head = null; M.list = []; M.town = null;
 }
 function ensure() {

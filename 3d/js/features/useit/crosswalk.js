@@ -26,7 +26,7 @@ function plan() {
     }
     return out;
 }
-function drop() { for (const o of [X.post, X.box, X.sign]) if (o) o.removeFromParent(); Object.assign(X, { town: null, list: [], post: null, box: null, sign: null }); }
+function drop() { for (const o of [X.post, X.box]) if (o) { o.removeFromParent(); o.dispose(); } if (X.sign) X.sign.removeFromParent(); Object.assign(X, { town: null, list: [], post: null, box: null }); }
 function ensure() {
     const t = ctx.town && ctx.town.active && ctx.town.id;
     if (!t || !ctx.enabled("useit")) { if (X.town) drop(); return false; }

@@ -17,6 +17,7 @@ import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
+import { keep } from "../../core/kept.js";
 import { when } from "../homes/life.js";
 import { SCENES } from "./scenes.js";
 import { ID, FAYGE, dayOf, PLACE_NAME, NOTE, KNOCK, SISTER, FAYGE_TALK, ASH_TALK, CHANI, CHANI_REPLY, JOBS, SONGS, PLAYGROUP_AMBIENT } from "./data.js";
@@ -158,7 +159,7 @@ export function placeOf(where) {
 
 // cheap props: boxes baked into one vertex-coloured mesh (1 draw call each)
 let bakedMat = null;
-function bake(parts) {
+function bakeGeo(parts) {
     const geos = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), c = new THREE.Color();
     for (const b of parts) {
         const g = new THREE.BoxGeometry(b[0], b[1], b[2]);
@@ -172,18 +173,22 @@ function bake(parts) {
     }
     const merged = mergeGeometries(geos, false);
     for (const g of geos) g.dispose();
-    F.owned.push(merged);
+    return merged;
+}
+function bake(parts) { const g = bakeGeo(parts); F.owned.push(g); return baked(g); }
+function baked(merged) {
     if (!bakedMat) bakedMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.1 });
     const mesh = new THREE.Mesh(merged, bakedMat);
     mesh.receiveShadow = true;
     return mesh;
 }
-/** A stroller (x = across, z = forward; the handle at −z). */
+/** A stroller (x = across, z = forward; the handle at −z): one geometry for her basement's and the street's (couple.js). */
+let strollerGeo = null;
 export function stroller() {
-    return bake([[0.55, 0.06, 0.8, 0, 0.42, 0, 0, "#455A64"], [0.5, 0.32, 0.62, 0, 0.62, 0.02, 0, "#7E57C2"], [0.56, 0.3, 0.36, 0, 0.92, -0.2, 0, "#5E35B1"],
+    return baked(strollerGeo || (strollerGeo = keep(bakeGeo([[0.55, 0.06, 0.8, 0, 0.42, 0, 0, "#455A64"], [0.5, 0.32, 0.62, 0, 0.62, 0.02, 0, "#7E57C2"], [0.56, 0.3, 0.36, 0, 0.92, -0.2, 0, "#5E35B1"],
         [0.04, 0.5, 0.04, -0.26, 0.7, -0.42, 0, "#37474F"], [0.04, 0.5, 0.04, 0.26, 0.7, -0.42, 0, "#37474F"], [0.56, 0.05, 0.05, 0, 0.98, -0.48, 0, "#212121"],
         [0.05, 0.2, 0.2, -0.27, 0.12, 0.3, 0, "#212121"], [0.05, 0.2, 0.2, 0.27, 0.12, 0.3, 0, "#212121"], [0.05, 0.2, 0.2, -0.27, 0.12, -0.3, 0, "#212121"], [0.05, 0.2, 0.2, 0.27, 0.12, -0.3, 0, "#212121"],
-        [0.04, 0.3, 0.04, -0.26, 0.28, 0.3, 0, "#37474F"], [0.04, 0.3, 0.04, 0.26, 0.28, -0.3, 0, "#37474F"], [0.3, 0.2, 0.12, 0.33, 0.55, -0.35, 0, "#F48FB1"]]);    // (the snack bag)
+        [0.04, 0.3, 0.04, -0.26, 0.28, 0.3, 0, "#37474F"], [0.04, 0.3, 0.04, 0.26, 0.28, -0.3, 0, "#37474F"], [0.3, 0.2, 0.12, 0.33, 0.55, -0.35, 0, "#F48FB1"]]), "shared")));    // (the snack bag)
 }
 /** A canvas sign (one mesh). */
 function sign(text, w, h, bg = "#FFF8E1", fg = "#4E342E") {

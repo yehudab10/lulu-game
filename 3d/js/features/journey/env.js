@@ -9,6 +9,7 @@ import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { registerModels, ensureModels, models, cloneWithColors, findNodes, instanced } from "../../models.js";
 import { registerScenery, ribbon, signTexture, facingRoad, worldMaterials, canvasTex, SHOULDER, STEP, lapWorld } from "../../world.js";
 import { spawnPerson } from "../../core/people.js";
+import { pictures } from "../../core/kept.js";
 import { STOPS, N_STOPS, stopS, legStartS, GATE_BACK } from "./data.js";
 import { layoutMult, regionAt, boundaries } from "./state.js";
 
@@ -745,11 +746,10 @@ function tripSigns() {
 // ── neon text for the Strip ───────────────────────────────────────────────
 const NEON = ["LUCKY 7 MOTEL", "ALL-U-CAN-EAT KUGEL", "WEDDING CHAPEL", "SLOTS SLOTS SLOTS", "BUBBE'S BUFFET", "CHEAP GAS & DICE",
     "OPEN 24/7", "ELVIS WAS HERE", "HESHY'S FOUNTAINS", "KOSHER STEAKHOUSE", "JACKPOT!", "VACANCY"];
-const neonTex = new Map();
+// (12 signs × 5 colours, 0.7 MB each: the ones standing + the last few — ci/leak)
+const neons = pictures("neon", 4);
 function neonTexture(text, hue) {
-    const key = text + hue;
-    if (neonTex.has(key)) return neonTex.get(key);
-    const t = canvasTex(512, 256, (g, w, h) => {
+    return canvasTex(512, 256, (g, w, h) => {
         g.fillStyle = "#14082A"; g.fillRect(0, 0, w, h);
         g.font = `700 ${text.length > 12 ? 52 : 70}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
         g.textAlign = "center"; g.textBaseline = "middle";
@@ -764,8 +764,6 @@ function neonTexture(text, hue) {
         } else g.fillText(text, w / 2, h / 2, w - 30);
         g.shadowBlur = 0; g.fillStyle = "rgba(255,255,255,0.85)";
     }, false);
-    neonTex.set(key, t);
-    return t;
 }
 
 on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
@@ -872,7 +870,7 @@ on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
             place(sign, road, s, d, side);
             const face = findNodes(sign, "Anchor_face")[0];
             const text = NEON[Math.floor(rnd() * NEON.length)], hue = [320, 185, 50, 280, 140][Math.floor(rnd() * 5)];
-            const mat = new THREE.MeshBasicMaterial({ map: neonTexture(text, hue), toneMapped: false });
+            const mat = new THREE.MeshBasicMaterial({ map: neons.use(text + hue, () => neonTexture(text, hue), chunk), toneMapped: false });
             const plane = new THREE.Mesh(chunk.own(new THREE.PlaneGeometry(6.1, 3.0)), mat);
             chunk.own(mat);
             plane.position.z = 0.02;
