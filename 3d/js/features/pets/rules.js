@@ -1,7 +1,7 @@
 // features/pets/rules.js — 🐾 the pet RULES, pure (no THREE, no ctx, no DOM): what a save means, mood by the day, food,
 // attention, tricks learnt over real days, what she may buy, and the few bytes that describe a pet to other players.
 // Test: scripts/tests3d/petsrules.js. Every number is data.js.
-import { TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS } from "./data.js";
+import { TUNE, SPECIES, WIRE_ORDER, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS } from "./data.js";
 import { blocked } from "../accounts/rules.js";      // (pure: the username blocklists — one filter for every name)
 
 export const lookKey = (sp, look) => `${sp}.${look}`;
@@ -208,7 +208,7 @@ const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 /** pet → "<species index><look index>.<name index>.<a letter per thing worn>" (+ "~<pet number>" once the server said yes to a typed name) */
 export function toWire(p) {
     if (!p || !SPECIES[p.sp]) return "";
-    const s = SPECIES_ORDER.indexOf(p.sp), l = Math.max(0, SPECIES[p.sp].looks.indexOf(p.look));
+    const s = WIRE_ORDER.indexOf(p.sp), l = Math.max(0, SPECIES[p.sp].looks.indexOf(p.look));
     const w = Object.values(p.wear || {}).map(id => B36[WEAR_IDS.indexOf(id) + 1] || "").join("");
     return `${B36[s]}${B36[l]}.${(p.name | 0).toString(36)}${w ? "." + w : ""}${p.cn && p.cnOk && petNo(p) ? "~" + petNo(p).toString(36) : ""}`;
 }
@@ -219,7 +219,7 @@ export function fromWire(str) {
     const cn = tail && /^[0-9a-z]{1,3}$/.test(tail) ? parseInt(tail, 36) : 0;      // (a typed name exists: ASK THE SERVER for it — the text itself never rides the wire)
     const [a, n, w = ""] = body.split(".");
     if (!a || a.length !== 2 || n == null) return null;
-    const sp = SPECIES_ORDER[B36.indexOf(a[0])];
+    const sp = WIRE_ORDER[B36.indexOf(a[0])];
     if (!sp) return null;
     const look = SPECIES[sp].looks[B36.indexOf(a[1])];
     const name = parseInt(n, 36);

@@ -4,10 +4,9 @@ What it is: FEATURES.md › adspend · how: ARCHITECTURE › Who is on the scree
 Look: walk to the south end of the plaza (Mordy, town-local −92.5, 229.5), or `__lulu3d.ctx.adspend.debug`: `V.off = <ms>` moves its clock, `R` = the rules, `V.force = 0` = found out.
 Pictures: `AS_SHOTS=1 [AS_UPRIGHT=1] [AS_ONLY=<regex>] [AS_OUT=<dir>] SMOKE3D_ONLY=adspendlook`.
 
-## For the coordinator: the relay
-`server/ads.mjs` adds `/ads/config`, `/ads/now`, `/ads/put`, `/ads/down` + ONE table `ads` (id, player id, size, code, from, until). `WORLD.ads` is 0: deploying changes nothing until it is 1.
-Requests: a session near the square asks the config once and the list at most every 5 minutes; a write only when somebody buys. Nothing typed is ever kept (a code of picks, checked by the game's own `decode`).
-≤ 4 ads an account, ≤ 300 in the world, a week at most. A deleted account's ads go with it. Test: `node server/test-ads.mjs`. Off / on / gone: `adspendmp`.
+## The relay
+`server/ads.mjs`, reviewed + deployed + ON since 2026-12-22 (`WORLD.ads` 1). **A small second deploy is due:** the code of her face in a company's ad (`co-kumquat-f1`, `rules.js › decode`) is new;
+until the relay has it, it says "ad" and that one ad is on her own phone only. No new table, endpoint or request. The night swap doesn't use it: one small room event (`adswap`).
 
 ## The numbers (test `adspendrules` prints them)
 - Two years of auctions: size and spending agree (rank 0.86 on average); ~15 companies up; ~1 screen of 42 asks for an ad; somebody is dark ~45 % of the days.
@@ -27,10 +26,16 @@ LOW without the ads 77 / 84 ms, with 78 / 103 (Gelt Street 92 / 91, 98 / 105: th
 - The boss's decision shows on the wall like a player's ad (the company's own picture). Kumquat's campus isn't asked: it has its own meeting work.
 - Mordy is not the scheduler Mordy. He says so.
 
-## Left (small, not started)
-1. **Swap a screen's picture for a night** (rule 14, the plan's 5): climb up after dark, the guard, what it says then.
-2. **The same ads in the subway cars** (`ci/subway` owns the car's inside): `ctx.adspend.debug.R.boardAt(now)` + `face()` give the picture.
-3. **A famous face in a company's ad** (with `ci/broadway`).
+## For the others
+- `ci/subway`: `ctx.adspend.cards(n, seed)` → `[{ lines, bg, fg, draw(g, w, h) }]` fits `car.js › shell(rt, { ads })`. Told them; the car is theirs.
+- `ci/broadway`: `ctx.broadway.fame()` → 0 … 100 is all this needs. Told them. Until then only her own hits make her known.
+
+## Decided after the first landing
+- **A company that goes dark leaves a hole.** At first the others on the same screen filled its turn and nobody could see anything (the pictures showed it). Now its turns stay empty till Sunday's auction.
+- The night swap's three pictures are fixed; other players' swaps can't pile up on a wall that is already swapped. The most famous girl in town makes ~70 coins a week of her face.
+
+## Left
+Nothing of this plan. The cards in the car and the theater's fame arrive with their own branches.
 
 ## Not checked
 A real phone · how it reads after months of play (the tests move the clock).

@@ -392,7 +392,8 @@ async function mailbox(rec) {
         if (!ok) return;
         const got = RN.collect(rec.id);
         if (got < 0) H.toast(`📬 A letter from the tax office: upkeep + property tax, −${fmt(-got)} 💰. A landlord's life.`, "", { key: "re:rent" });
-        else if (got) { H.toast(RENT_LINES.collect(fmt(got)), "gold", { key: "re:rent" }); const tn = RN.tenantOf(rec.id); if (tn) await say(tn.name, tn.line, { emoji: tn.emoji }); }
+        else if (got) { H.toast(RENT_LINES.collect(fmt(got)), "gold", { key: "re:rent" }); const tn = RN.tenantOf(rec.id); if (tn) await say(tn.name, RN.rentWord(rec.id) || tn.line, { emoji: tn.emoji }); }
+        else if (RN.tenantOf(rec.id) && RN.rentFree(rec.id)) { const tn = RN.tenantOf(rec.id); await say(tn.name, RN.rentWord(rec.id), { emoji: tn.emoji }); return; }      // (features/bigidea: apartments are free here now)
         else if (RN.tenantOf(rec.id)) H.toast(RENT_LINES.empty, "", { key: "re:rent" });
         const bills = (S.bills[rec.id] || []).filter(b => !b.paid);
         const line = bills.length ? `📬 ${bills.length} letter${bills.length === 1 ? "" : "s"}: ${bills.map(b => b.what).join(", ")}.`

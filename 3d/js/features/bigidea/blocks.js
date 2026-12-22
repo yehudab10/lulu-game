@@ -46,7 +46,7 @@ const W = (kind, card, names, cost, keep, tags, push, more) => Object.assign({ k
 const an = (a, the, bare) => ({ a, the, bare: bare || the });
 export const WHAT = {
     // prices — `push` is what happens when the price goes UP by one
-    rents: W("price", "The rents", { a: "the rents", the: "the rents", bare: "the rents", free: "apartments" }, 380, 34, { rent: 1 }, { rents: 9 }),
+    rents: W("price", "The rents", { a: "the rents", the: "the rents", bare: "the rents", free: "apartments", less: "lower rents", more: "higher rents" }, 380, 34, { rent: 1 }, { rents: 9 }),
     groceries: W("price", "Food prices", { a: "the price of groceries", the: "the price of groceries", bare: "the price of groceries", free: "groceries" }, 320, 28, { dear: 1 }, { food: 9 }),
     slice: W("price", "A slice", { a: "the price of a slice of pizza", the: "the price of a slice of pizza", bare: "the price of a slice of pizza", free: "pizza" }, 160, 14, { dear: 1, fun: -0.3 }, { food: 4 }, { say: { shops: "@My slice! They're talking about MY slice!" } }),
     bagels: W("price", "Bagels", { a: "the price of a bagel", the: "the price of a bagel", bare: "the price of a bagel", free: "bagels" }, 150, 13, { dear: 1, sweet: -0.3 }, { food: 4 }),

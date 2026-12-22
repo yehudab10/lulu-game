@@ -3,50 +3,38 @@
 The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row: ARCHITECTURE › The big idea.
 
 ## Where it stands
-- **Step 1, 2026-12-22 (landed by the coordinator from `ci/bigidea`):** the contract (`ideas.js`), the data, the sentence screen, fights and answers, the towns' numbers with
-  second effects, size 1–5 and who notices (street, paper, radio, chat, a picket line), the shareable row + `replay`. Sentences that need a building are left out until `ctx.works.raise` exists
-  (`I.needsWorks`, `E.works()`).
-- **Step 2, next — a fresh session takes it from here** (below: "Step 2, where to plug in").
-- **Step 3 — building** with ci/works (they add lots with `addWhere`, we call `ctx.works.raise(idea, lot)` / `remove(id)`), no permit end to end.
-- **Step 4 — other people's ideas** she fights with the same blocks.
+- **Step 1** (2026-12-22): the contract, the sentence screen, fights and answers, the towns' numbers, sizes 1–5, the shareable row.
+- **Step 2** (2026-12-22): the town feels it · people act it out · ways in from the world · other people's ideas (npcs', and other players' laws over the relay).
+- **Next** (nobody's on it): see "Left".
 
 ## Decided
-- A beat = 3 to 30 minutes of play while people fight over it (by size, `PACE`), 15 once it stands (a morning / an evening).
-- The odds are real plays of the idea: once with nobody answering, once with a reasonable player (one answer a beat, 600 coins). Shown as "leave it to them" / "fight for it".
-- Children and Ima: talk or meet halfway only (menu, `act()`, `cleanRow`).
+- A beat = 3 to 30 minutes of play while people fight over it (by size, `PACE`), 15 once it stands (a morning / an evening). On a lot: two real hours (ci/works).
+- The odds are real plays of the idea: once with nobody answering, once with a reasonable player (one answer a beat, 600 coins).
+- Children and Ima: talk or meet halfway only (menu, `act()`, `cleanRow`). A child may ask for a parade, nothing else.
 - How hard a big idea is comes from the idea alone; who she is makes it LOUDER, not harder.
-- "By order of the mayor" from somebody who isn't the mayor is allowed: it's forged, starts weaker, and may be found out.
-- "Close" and "tear down" only take things we made up (the cart with the rude sign), never another feature's shop, never a player's.
-- A shop of hers pays 1/240 of what she put in each calm beat (close to a house's yield); other people's money never pays her.
+- "By order of the mayor" from somebody who isn't: allowed, and forged. Each answer is 10 points harder, each fight pushes 1.8 ×, it's found out more often
+  (freezing the rents as a nobody, fought for: 88 % before, about 73 % now). Found out = the front page, a judge (a fine of 120–400, or only a warning), a warrant if she
+  doesn't come within two calm beats.
+- A law beats the market, in four fixed steps. Frozen means LAST MONTH's price (10 % less): a freeze nobody can see isn't one.
+- Fares: what she PAYS (the coach). What she earns as a driver doesn't move: a fare law must not be a pay rise.
+- The vote reads the town's numbers, at most two people's worth either way, on her own ballot and the shared one.
+- Gelt Street: up 0.8 %, down 3.5 %. A round trip costs more than 0.8 %, so nobody buys before her own law.
+- A lawsuit is won by the defence that answers what they SAID they're afraid of. The odds don't count on it (`acts › place`).
+- What features/works builds has its own fence, crowd and picket line: no boards and no scenes of ours for a run with a `site`.
+- An npc never empties the town's pockets (no free rents or groceries of theirs), never puts anybody's name on anything, and runs out after ten calm beats.
+- Another player's law touches prices she pays, inside the bands; never what her own tenants pay, never coins.
 
 ## Unsure of
-- Nothing can fall before beat 4, and a beat of a fight lasts longer the bigger the idea is (`ideas.js › PACE`: 3 minutes of play for a small one, 25–30 for size 4–5 = about 2 hours at least). Ima texts her when the first fight comes and when she is losing. A coaster on her own money: left alone 11 %, fought for 73 %.
-- `person().act` (stop, point, photo…) is decided but nobody plays it: it needs a hook into the crowds (homes / foot / life).
-- Row votes (`c`) have no screen yet: other players' answers (back, fight) wait for the relay registry of ci/works.
-- A funded or opened shop can't be seen in the street yet (step 2: a FOR LEASE front could carry its sign).
-- Fighting for an idea may be too easy for a nobody (freezing the rents by a forged order: 83 %).
-- The first cards for DO are sorted by what people care about most; the coordinator would like them grouped by where + who she is.
+- One npc idea every 45 minutes of play in the town she's in: right, or too many boards?
+- `EVERY` = 3 minutes between looks at the shared list: cheap for the relay; a friend's new law takes that long to show unless she walks into town.
+- The crowds stand on the pavement of a real street: a board can be near a door. Nobody is solid, so nothing is blocked.
 
-## Step 2, where to plug in (looked up, nothing wired yet)
-`ctx.bigidea.town(id)` = the numbers, −100 … 100, `{}` = as always (also when switched off). Keep every effect in a small band and say the reason
-on the thing itself (a price tag, a sign, a person). Run `scripts/money-benchmark.mjs` before and after: no number may become a faucet.
-- **Shop prices** (`food`): `garage/buy.js` line ~46 already subtracts `ctx.perks.discount(price)` at the till; a town's price needs a sibling there
-  that can also go UP, and the shop cards must show the same number.
-- **Rents** (`rents`): `realestate` keeps hers in `S.rent[id]` (`ctx.realestate`'s `rentPile / collectRent / quote`; find the one place a day's rent is worked out). She may own the houses: a raise she orders herself must stay
-  in the band and cost her tenants' patience.
-- **Elections**: `careers/govern.js › record(town)` → `{ endorse, against }`, read by `election.js` line ~111. Trust + fun + rents belong there.
-- **Protests**: done (`ties.js` wraps `TOPIC_HOOK.mayor / byId`).
-- **Court**: `FIGHTS.lawsuit.court`, and `RISKS[].tie` arrives as `bigidea:event { ev: { t: "risk", tie } }`: forgery (a charge: `ctx.law.addCharge` at
-  boot as `cameras/index.js` does) · owes (the family: `ctx.careers.family`; or a favour: `react`) · asked · nephew · fickle · mood · bill · stuck · line. None does anything outside bigidea yet.
-- **Scandal**: a forged order found out → `ctx.power.scandal({ head, size })`. **Stocks**: `ctx.stocks.move(ticker, pct, why)` for size 5 only.
-- **People stopping, pointing, taking a picture**: `notice.js › person(run, world, at, k)` gives `{ say, act, side, who }`; `act` = stop · point · photo · argue ·
-  sign · look · pass. Needs a hook into the crowds (`homes`, `life`, `streets`) and a place to look at (`ctx.works.state(id).box` for a building).
-- **✋ ways in**: the mayor's desk (`open({ how: "order" })`), a FOR LEASE front (`open({ do: "open", where })`), an empty lot (`open({ where: "coney:extra" })`).
-- **The relay** (`server/ideas.mjs`, ci/works, OFF): `engine.js › rowOf(run)` gives the row; her client sends `b` and the whole `a`; other players' yes / no come back as `c`,
-  which `beatRun` already counts. Missing here: sending it, showing other players' ideas, a yes / no on them, one letter a day about what happened.
-  `ctx.works.paper(id, on)` doesn't exist yet; the engine calls it only when it does.
+## Left
+- An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
+- Building against somebody's idea (a quieter ride, a cheaper grocery), joining in as partners: the plan's last answers.
+- Rows from ci/animals (a petting zoo, goats instead of lawnmowers) and ci/ruckus (the fear way): each needs a line in `scenes.js › FIGHT` / `DAY` too.
 
 ## Tests + tools
-`bigidearules` (Node, ~20 s: every sentence, the row, the odds, who notices) · `bigidea` (played; `--shots`) · `node scripts/bigidea-read.mjs 50 [seed] [mayor's town]`:
-read it after every row you add. `ctx.bigidea.debug.E.FORCE = { world, roll }` in tests. Keep `TUNE.earnest` (the coordinator: a coaster 11 → 73 % is right).
-Rows are coming from ci/animals (a petting zoo, goats instead of lawnmowers, "ban roosters", Farmer Yankel as an interest) and later ci/ruckus (the fear way).
+`bigidearules` (Node, ~100 s: every sentence, the row, the odds, prices, landlords, boards, defences) · `bigidea` (the screen) · `bigideaworld` (prices, court) ·
+`bigideastreet` (crowds; `--shots` = every scene) · `bigideaways` (the pad, people who ask, npcs' ideas) · `bigideapals` (two players on the local relay) ·
+`node scripts/bigidea-read.mjs 50 [seed] [mayor's town]`: read it after every row you add. `ctx.bigidea.debug.E.FORCE = { world, roll }` in tests.

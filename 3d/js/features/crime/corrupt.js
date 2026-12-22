@@ -68,6 +68,10 @@ function malkaTick(dt) {
 /** The ticket card at her window. (Tests call it straight while double-parked.) */
 export async function ticket() {
     const strict = gone("malka");
+    if (ctx.animals && ctx.animals.on && CO.malka) {      // (🐐 a goat in the passenger seat eats what she's writing: features/animals)
+        const c = CO.malka.c, e = await ctx.animals.malka(c && c.obj);
+        if (e) { if (c && c.obj) bubble(e.line, c.obj, { y: 2.1, cls: e.up ? "nice" : "" }); if (e.up) { log("malka", { phase: "goat" }); return; } await new Promise(r => setTimeout(r, 1800)); if (!PARK.on || !live()) return; }
+    }
     const name = strict ? M.strict : M.malka;
     const t = Math.max(1, Math.round(PAY.ticket * (ctx.policy ? ctx.policy.here("meters") : 1)));      // (careers › the mayor governs: the meter fines)
     const opts = strict ? [fill(M.ticketOpts[0], { t })] : [fill(M.ticketOpts[0], { t }), M.ticketOpts[1], fill(M.ticketOpts[2], { d: PAY.donation })];

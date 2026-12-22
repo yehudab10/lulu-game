@@ -10,6 +10,40 @@ So: not more farm. **Two-way roads: animals come into the city, the city needs t
 ## First: the audit (half a day, before building)
 Every animal / pet × every place she goes: what happens today when she walks in with a goat, a dog, a parrot? Who says something? Write the table here (honest, like `ci-props.md`), then order the list below by "how often would a player meet this". Change the list if the audit says so.
 
+## THE AUDIT (2026-12-22, read from the code: what really happens today)
+
+**In one line: nobody in any room has ever noticed her animal.** Two people in the whole game speak about a pet (Ima at
+home, the pet store's clerk); one thief is scared of a dog. A farm animal can't be anywhere but on the farm.
+
+| where (most met first) | a dog / cat / parrot today | a farm animal today | what it needs |
+|---|---|---|---|
+| **the street, on foot** | follows; a kid every ~2 min, a neighbour steps aside for a DOG only | can't be there | people who turn, step back, say something; something for it to DO |
+| **her car** | sits in the passenger seat, ears flap | can't be there | a goat's head over the door |
+| **the one-joke shops, a player's shop, clothes, phones, realty** | comes in, **nobody says a word** | can't | the keeper answers |
+| **pizza, bakery, Glatt Mahal** | waits at the door, silently | can't | "No. No. No." and it comes in anyway |
+| **strangers' houses** | waits outside | can't | whoever is home answers |
+| **court, City Hall, precinct, DMV, bank, hospital** | waits outside, silently: the door just swallows her alone | can't | a person says no, the door is open (rule 14) |
+| the bar, casino, arcade, bowling, the Exchange, offices, campus, hotels | waits, silently | can't | one line each, by the kind of place |
+| **shul, yeshiva, the school, the seminary** | waits, silently | can't | somebody kindly holds the rope: stays outside, but is ANSWERED |
+| the Q (both lines) | **vanishes for the ride** | can't | with `ci/subway` |
+| the ER, a cell, prison, a plane | hidden (she was put there, not walking) | can't | leave it |
+| thieves | a dog barks him off (`underworld`); the moped snatcher ignores it | can't | the goose; the moped |
+| the highway | the pet store's road animals (duck, raccoon, ostrich) are other things | can't | the cow in the lane |
+| other players | see her pet everywhere except in her Q car | – | the same way for a goat: `d.pe` |
+
+**What the audit changed in the list:**
+1. *Doors first.* A silent door is met every few minutes by everybody with a pet; it is fixed for the dog and the goat in
+   the same stroke (one place all rooms go through), so it moves into the first landing.
+2. *The goat has to come to HER.* Few players visit the farm on a given day. So the escape and the goat are one thing: a
+   loose goat on the avenue trails its rope → ✋ takes the rope → now it is the goat at her side. Yankel lends one too.
+3. *The goose, the hen, the sheep* follow the goat one step later, on the same slot (one animal along at a time).
+4. *Pets' jobs* (3) before *the city needs the farm* (4): everybody has a pet slot, few have a pen.
+5. *Mayor, wedding, Exchange floor*: each gets a real answer, but no scene of its own yet; rarely met.
+
+**The five, in order:** ① the goat at her side + every door and person answers an animal · ② the great escape (the town's
+loose herd she drives home, the cow in the highway lane) · ③ the pets do something (nose, mice, gossip) and the goose
+guards · ④ the city needs the farm · ⑤ the city's own animals and the pet show. ① + ② are the first landing.
+
 ## The ideas (each one must connect at least TWO things that exist)
 **1. She can take a farm animal with her.** A goat on a rope, a hen under her arm, the goose who follows on principle: hers from the pen or borrowed from Yankel for the day. It rides in the car (a goat's head out of the window), walks into town, and is ITSELF there:
 - **the goat eats paper**: a parking ticket off the windshield, a campaign poster, a stop-work order, the evidence, her own coupon. Useful AND a disaster; the goat doesn't know which. Somebody sees, or doesn't;
@@ -35,3 +69,40 @@ seen by others from the road.
 
 ## Order
 Audit → **1 + 2 (the goat and the great escape), the first landing** → 3 → 4 → 5; 6 whenever `ci/bigidea` is ready for it. Each lands by itself, tested, looked at.
+
+## Status
+| step | state |
+|---|---|
+| audit | ✅ above |
+| ① the goat at her side + every door answers | ✅ built 2026-12-22, tests `animalsrules` `animals` `animalsmp` `animalspics` |
+| ② the great escape: the town's loose herd, the cow in the highway lane, a car always stops | ✅ built 2026-12-22, tests `animalsherd` `animalsloose` |
+| ③ pets' jobs + the goose guards · ④ the city needs the farm · ⑤ the city's own animals | to do |
+
+## Decided
+- One animal along at a time, in the pets' own slot; her pet stays home meanwhile.
+- Lent for the day: the next real day it is simply back at the farm. Her own goat from the pen stays as long as she likes.
+- The goat comes to the player: a loose one in Midwood and Lakewood for 6½ of every 8 minutes, by a different shop each time.
+- There was no parking ticket, wheel boot or stop-work order to eat (nothing like it exists as a thing in the world). It eats what does: LOST posters, FOR LEASE / HELP WANTED signs, Malka's ticket as she writes it, a file at City Hall (4 in 10 it's her own open camera ticket).
+- Rooms: everybody objects, nobody stops her (rule 14). A shul, a yeshiva, the schools, a simcha: held outside, kindly, and no line inside.
+- An animal does come into strangers' houses with her, sneaking or knocking.
+- The herd: 11 of every 18 minutes in a town; the cow: 10 of every 14 on the highway (all three spots within a kilometre of the farm).
+- Bringing them home pays an egg sandwich, trust and a line in the Shmooze, never coins: an escape comes back every few minutes, coins would be a faucet.
+- Zalmen, Yankel's nephew, runs the wagon, so Yankel isn't in two places.
+- A loose animal's position rides on the nearest player's own update. No relay change.
+
+## Hand-over (for whoever does ③)
+- **First: land it.** ① + ② are finished on `ci/animals` with main merged in; `scripts/land.sh` was refused by a permission check on 2026-12-22. Once it's
+  through: change the `ci/animals` row in AGENTS.md to LANDED. Nothing else is left for this landing.
+- Tested on the merged head (17 files): all green except `animals` (a slip in the test, fixed, green since) and `towntraffic` (once red under load, then
+  green 2 of 2 here and 2 of 2 on main; that test runs without this feature, so its traffic changes do nothing there). Before the merge: 47 close files.
+- Not run: the rest of the suite (the nightly run's), the two-player HERD (only the cow and the goat were tried with two players), HIGH graphics, Lakewood's
+  herd, a real phone. Looked at: upright by day and night, the cow sideways too; the rooms and the goat on the street only upright by day.
+- A new animal at her side = a row in pets/data.js `SPECIES` (`comes: "rope"`, or `"heel"` for the goose), its names at the end of `NAMES`, its letter at
+  the END of `WIRE_ORDER`, a `SIZE`; `ctx.animals.take()` knows goats only today (make it take a species), `think()` in mind.js is the goat's mind.
+- The pets' jobs hang on `W.mind` / `W.errand` (pets/world.js): a dog's nose = an errand that walks to a `secrets` place; careful, `W.mind` is only
+  set for guests now (`p.guest` in index.js).
+- Ideas not built: letting them out at the farm's gate on purpose; the hens inside the pizza shop; the sheep on the Q (agree with `ci/subway`).
+- Fixed on the way, an old one: a dog that changed sides stayed 0.57 m from her instead of 0.95 (pets/companion.js; `petspics` caught it about one run in three).
+- Not mine, seen on the way: `propsanim` is red (seen on this branch; not run on main itself: Coney's `herring:BONK` has no animation).
+- Not measured: real milliseconds on a phone (the test clock fakes the timer; only draws + triangles are real numbers).
+- Two test habits that saved an hour: `APICS=` / `ALOOSE_PART=` parts side by side (≤ 3 browsers), and strips of frames instead of stills.

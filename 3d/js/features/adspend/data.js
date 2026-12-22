@@ -93,6 +93,25 @@ export const BOSS = {
     splash: { tier: "giant", cost: 0.09, win: 0.34, hit: 0.16, flop: -0.02, rep: 5 },
 };
 
+/** 🔧 A picture swapped for a night (night.js): the box on the west wall, Getzel's walk (metres along it), how long she must stay, how long it's up. */
+export const SCREEN = "w3-big";
+export const NIGHT = { box: 64, walk: [61, 97], speed: 1.6, sees: 8, secs: 9, up: 8 * 60000, fine: 90, L: {
+    spot: "🔧 The box behind the screens", ask: "It says DO NOT OPEN. It's open. What goes up on the wall tonight?", start: "Five little lamps. Stay here. Listen for his keys.",
+    done: ["That's the size of a HOUSE. I did that.", "Walk away. Slowly. Don't look up. …I looked up."],
+    caught: [n => `HEY! Hands off my box! That's ${n} coins, and I'm writing it down!`, n => `I TURN MY BACK! ${n} coins. And close the little door.`],
+    news: "SOMEBODY CHANGED A HOUSE-SIZED SCREEN. THE GUARD 'WAS LOOKING AT IT'" } };
+export const JOKES = [
+    { pick: "A chicken", art: "chicken", name: "BAWK", line: "THAT'S THE WHOLE AD", c1: "#0D47A1", c2: "#29B6F6", ink: "#FFFFFF", pat: 0 },
+    { pick: "\"Hi Ima\"", art: "heart", name: "HI IMA!", line: "I ATE. I PROMISE.", c1: "#FF80AB", c2: "#FFD1E0", ink: "#880E4F", pat: 2 },
+    { pick: "The missing herrings", art: "herring", name: "WE'RE BACK", line: "ALL 11 OF US", c1: "#00838F", c2: "#4DD0E1", ink: "#FFFFFF", pat: 1 },
+];
+/** 🤳 HER FACE in a company's ad (Mordy asks): how known she is = ctx.broadway.fame() (0 … 100, when the theater has it) + `hit` a hit of her own lately. One company a week
+ *  asks from `ask` on; the pay follows the fame, and thins (× thin) with every ad people have seen her in these last `weeks`. */
+export const FACE = { ask: 12, hit: 14, base: 30, per: 1.0, thin: 0.75, weeks: 4, fit: [1.25, 1, 0.7], poses: ["A big smile", "Very surprised", "Pointing at it"],
+    row: "🤳 Somebody asked about my face?", offer: (co, n) => `${co} wants a face. A KNOWN face. I said yours. About ${n} coins, a week on their wall. Do me a look.`,
+    good: ["THAT one. Don't move your face. Ever again.", "They love it. The client cried. He cries at everything, but still."], bad: ["Hm. You look like you're reading the terms. They'll take it. For less."],
+    up: "That's my FACE. Next to a price. Ima's going to frame the building." };
+
 /** Lines (3d/docs/words.md: buttons plain; people keep their voices). */
 export const L = {
     who: "Mordy (the screens)",

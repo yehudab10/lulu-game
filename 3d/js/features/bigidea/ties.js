@@ -12,11 +12,13 @@ import { HEADS } from "./data.js";
 
 const bare = i => (i.do === "free" ? I.WHAT[i.what].free || I.WHAT[i.what].bare : I.thing(i)).replace(/^(a|an|the) /, "");
 const TOWN = { midwood: "Midwood", lakewood: "Lakewood", coney: "Coney Island", manhattan: "Manhattan" };
+/** …when it isn't hers. */
+const THEIR = { fund: "{N} IS PAYING FOR {X}. NOBODY ASKED WHY YET.", open: "{N} OPENS {X}. LINE GOES AROUND LIPA.", free: "{N} WANTS {X} FREE. PEOPLE ASK WHAT THE CATCH IS.", ban: "{N} SAYS NO MORE {X}. {X} HAVEN'T HEARD.", raise: "{N} WANTS MORE FOR {X}. SO DOES EVERYBODY." };
 /** The paper's headline about one of her ideas. */
-export const headline = r => (HEADS[r.idea.do] || "").split("{X}").join(bare(r.idea).toUpperCase()).split("{T}").join((TOWN[I.WHERE[r.idea.where].town] || "").toUpperCase());
+export const headline = r => (r.by && THEIR[r.idea.do] ? THEIR[r.idea.do].split("{N}").join(r.name.toUpperCase()) : HEADS[r.idea.do] || "").split("{X}").join(bare(r.idea).toUpperCase()).split("{T}").join((TOWN[I.WHERE[r.idea.where].town] || "").toUpperCase());
 /** The idea people talk about in this town: the one being fought over first, then the newest that stands or happened. */
 export function talkOf(town) {
-    const L = E.S.runs.filter(r => I.WHERE[r.idea.where].town === town && r.st !== "over" && N.phase(r));
+    const L = E.all().filter(r => I.WHERE[r.idea.where].town === town && r.st !== "over" && N.phase(r));
     return L.find(r => r.st === "on") || L[0] || null;
 }
 /** What somebody on the street says about it (notice.js: only who would know, fading as they get used to it). Another big idea in
@@ -24,12 +26,12 @@ export function talkOf(town) {
 let turn = 0;
 export function streetLine() {
     const at = { town: E.hereTown(), street: (ctx.town && ctx.town.street) || "" };
-    const r = talkOf(at.town), far = E.S.runs.find(x => I.WHERE[x.idea.where].town !== at.town && N.loud(x, E.worldOf(x)) >= 5);
+    const r = talkOf(at.town), far = E.all().find(x => I.WHERE[x.idea.where].town !== at.town && N.loud(x, E.worldOf(x)) >= 5);
     for (const x of [r, far]) if (x) { const p = N.person(x, E.worldOf(x), at, turn++); if (p) return p.say; }
     return "";
 }
 let line = "";
-const inTown = () => E.live() && E.S.runs.length > 0 && !!(ctx.town && ctx.town.active) && ctx.town.id === E.hereTown();
+const inTown = () => E.live() && E.all().length > 0 && !!(ctx.town && ctx.town.active) && ctx.town.id === E.hereTown();
 /** The idea big enough for `what` ("paper" · "chat" · "radio") in this town, or null. */
 const big = (town, what) => { const r = talkOf(town), R = r && N.REACH[N.loud(r, E.worldOf(r))]; return R && R[what] ? r : null; };
 if (ctx.react && ctx.react.addLine) ctx.react.addLine({ get line() { return line || streetLine(); }, when: () => { if (!inTown()) return false; line = streetLine(); return !!line; } });
