@@ -166,7 +166,7 @@ export function build(group) {
     S.unseat = () => { u1(); u2(); };
     K.clock("coaster", T.period / RIDE.trains, () => !!S.ride, group, 75);
     people(group);
-    for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel", "boarding"] : "coaster");
+    for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel", "boarding", "works"] : ["coaster", "works"]);
     K.touchButton("print", "🖼️", "PRINT IT", "interact", "photo");
     K.touchButton("away", "✕", "STEP AWAY", "back", ["wait", "boarding", "photo", "photo2", "skee", "rings", "fink"]);
 }

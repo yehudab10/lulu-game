@@ -75,7 +75,7 @@ function view(p) {
         id: p.id, species: p.sp, look: p.look, lookName: L ? L.name : "", speciesName: sp.name,
         name: R.petName(p), nameIndex: p.name | 0, listName: R.listName(p), typed: !!p.cn, nameSeen: !p.cn || !!p.cnOk, canType: p.cnDay !== today(), mood: Math.round(p.mood), feeling: R.feeling(p),
         wear: Object.assign({}, p.wear), tricks: p.tricks.slice(), learning: (R.learning(p) || {}).id || "",
-        comes: sp.comes, home: sp.home, active: S.active === p.id, adopted: p.at || "",
+        comes: sp.comes, home: sp.home, guest: !!p.guest, active: activeRaw() === p, adopted: p.at || "",
     };
 }
 /** { neck: itemId } → { neck: { shape, col } } for the rig. */
@@ -83,7 +83,16 @@ export const wearDefs = w => { const o = {}; for (const slot of Object.keys(w ||
 /** How big this pet stands in the world (× the kit's size): data.js › SIZE. */
 export const sizeOf = (sp, look) => SIZE[sp + "." + look] || SIZE[sp] || 1;
 const byId = id => S.list.find(p => p.id === id) || null;
-const activeRaw = () => (live() ? byId(S.active) : null);
+/** 🐐 A GUEST in the pet slot (roadmap 89, features/animals): a farm animal that comes along for a while: { id: "guest", sp, look,
+ *  name (index), mood, wear, tricks }. Never owned, fed or saved here; her own pet stays home meanwhile. */
+export const GUEST = { p: null };
+export const along = () => (live() ? GUEST.p || byId(S.active) : null);
+function setGuest(g) {
+    GUEST.p = g && SPECIES[g.sp] ? Object.assign({ id: "guest", look: SPECIES[g.sp].looks[0], name: 0, mood: 70, wear: {}, tricks: [], pets: 0, plays: 0, learn: {}, guest: true }, g) : null;
+    emit("pets:active", { pet: view(activeRaw()) });
+    return !!GUEST.p;
+}
+const activeRaw = along;
 
 // ── adopting, the one that comes along ──
 /** Adopt: { name: index into names(species) (default: the first unused), look, free: true = a gift (no fee) }.
@@ -225,7 +234,7 @@ ctx.pets = {
     active: () => view(activeRaw()),
     /** How many she may own, and how many more. */
     cap: () => ({ max: TUNE.cap, left: Math.max(0, TUNE.cap - S.list.length) }),
-    canAdopt, adopt, setActive, rename,
+    canAdopt, adopt, setActive, rename, setGuest,
     /** A typed name, checked as she types: → "" (fine) or a polite line. NAME_MAX = the field's length. */
     nameWhy: text => { const w = R.checkName(R.tidyName(text)); return w ? R.NAME_WHY[w] || R.NAME_WHY.refused : ""; }, NAME_MAX: R.NAME_MAX,
     /** Everything the store sells: [{ id, kind ("food" | "toy" | "wear"), name, price, for: [species], owned, count }] */
@@ -237,7 +246,7 @@ ctx.pets = {
     /** The tricks a pet can learn + where it is: [{ id, name, knows, learning, reps, need }] */
     tricks(id) { const p = byId(id || S.active); if (!p) return []; const L = R.learning(p); return R.tricksFor(p).map(t => ({ id: t.id, name: t.name, anim: t.anim, knows: p.tricks.includes(t.id), learning: !!L && L.id === t.id, reps: L && L.id === t.id ? p.learn.reps | 0 : 0, need: TUNE.trickReps })); },
     /** Does a pet wait at this room's door (true) or come in (false)? */
-    waitsAt: roomId => { const id = String(roomId || ""); return !COMES.some(w => id === w || id.startsWith(w)); },
+    waitsAt: roomId => { const id = String(roomId || ""); if (ctx.animals && ctx.animals.on) return ctx.animals.staysOut(id); /* (roadmap 89: every door answers an animal) */ return !COMES.some(w => id === w || id.startsWith(w)); },
     /** The world scale of a species / look (the store's pens + podium use it too). */
     sizeOf,
     rollDay,
@@ -265,6 +274,6 @@ if (isOn()) rollDay();
 // the world part (lazy: these modules import this one)
 import("./world.js").then(m => { ctx.pets.world = m.worldApi; }).catch(e => console.error("[pets world]", e));
 import("./rooms.js").then(m => { ctx.pets.rooms = m.roomsApi; }).catch(e => console.error("[pets rooms]", e));
-import("./net.js").then(m => { ctx.pets.wireNow = m.wireNow; ctx.pets.netDebug = m.netDebug; }).catch(e => console.error("[pets net]", e));
+import("./net.js").then(m => { ctx.pets.wireNow = m.wireNow; ctx.pets.netDebug = m.netDebug; ctx.pets.guests = m.guests; }).catch(e => console.error("[pets net]", e));
 import("./names.js").then(m => { ctx.pets.offerNames = m.offer; ctx.pets.namesDebug = m.namesDebug; }).catch(e => console.error("[pets names]", e));
 import("./phone.js").catch(e => console.error("[pets phone]", e));

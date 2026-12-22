@@ -1,0 +1,40 @@
+# 📐 ci/bigidea — hand-over (roadmap 88, part A)
+
+The plan + the owner's words: `ci-bigidea.md`. How it works and how to add a row: ARCHITECTURE › The big idea.
+
+## Where it stands
+- **Step 1** (2026-12-22): the contract, the sentence screen, fights and answers, the towns' numbers, sizes 1–5, the shareable row.
+- **Step 2** (2026-12-22): the town feels it · people act it out · ways in from the world · other people's ideas (npcs', and other players' laws over the relay).
+- **Next** (nobody's on it): see "Left".
+
+## Decided
+- A beat = 3 to 30 minutes of play while people fight over it (by size, `PACE`), 15 once it stands (a morning / an evening). On a lot: two real hours (ci/works).
+- The odds are real plays of the idea: once with nobody answering, once with a reasonable player (one answer a beat, 600 coins).
+- Children and Ima: talk or meet halfway only (menu, `act()`, `cleanRow`). A child may ask for a parade, nothing else.
+- How hard a big idea is comes from the idea alone; who she is makes it LOUDER, not harder.
+- "By order of the mayor" from somebody who isn't: allowed, and forged. Each answer is 10 points harder, each fight pushes 1.8 ×, it's found out more often
+  (freezing the rents as a nobody, fought for: 88 % before, about 73 % now). Found out = the front page, a judge (a fine of 120–400, or only a warning), a warrant if she
+  doesn't come within two calm beats.
+- A law beats the market, in four fixed steps. Frozen means LAST MONTH's price (10 % less): a freeze nobody can see isn't one.
+- Fares: what she PAYS (the coach). What she earns as a driver doesn't move: a fare law must not be a pay rise.
+- The vote reads the town's numbers, at most two people's worth either way, on her own ballot and the shared one.
+- Gelt Street: up 0.8 %, down 3.5 %. A round trip costs more than 0.8 %, so nobody buys before her own law.
+- A lawsuit is won by the defence that answers what they SAID they're afraid of. The odds don't count on it (`acts › place`).
+- What features/works builds has its own fence, crowd and picket line: no boards and no scenes of ours for a run with a `site`.
+- An npc never empties the town's pockets (no free rents or groceries of theirs), never puts anybody's name on anything, and runs out after ten calm beats.
+- Another player's law touches prices she pays, inside the bands; never what her own tenants pay, never coins.
+
+## Unsure of
+- One npc idea every 45 minutes of play in the town she's in: right, or too many boards?
+- `EVERY` = 3 minutes between looks at the shared list: cheap for the relay; a friend's new law takes that long to show unless she walks into town.
+- The crowds stand on the pavement of a real street: a board can be near a door. Nobody is solid, so nothing is blocked.
+
+## Left
+- An idea that stands and is hers pays its upkeep from the phone's page only: nobody in the street says "it's due".
+- Building against somebody's idea (a quieter ride, a cheaper grocery), joining in as partners: the plan's last answers.
+- Rows from ci/animals (a petting zoo, goats instead of lawnmowers) and ci/ruckus (the fear way): each needs a line in `scenes.js › FIGHT` / `DAY` too.
+
+## Tests + tools
+`bigidearules` (Node, ~100 s: every sentence, the row, the odds, prices, landlords, boards, defences) · `bigidea` (the screen) · `bigideaworld` (prices, court) ·
+`bigideastreet` (crowds; `--shots` = every scene) · `bigideaways` (the pad, people who ask, npcs' ideas) · `bigideapals` (two players on the local relay) ·
+`node scripts/bigidea-read.mjs 50 [seed] [mayor's town]`: read it after every row you add. `ctx.bigidea.debug.E.FORCE = { world, roll }` in tests.

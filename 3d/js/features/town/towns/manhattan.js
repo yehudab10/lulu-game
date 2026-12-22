@@ -9,6 +9,8 @@
 import * as L from "./manhattan-lines.js";
 import { DIMS as MH_DIMS } from "../../manhattan/models.js";
 import { ORIGIN, S0, GRID } from "../../manhattan/data.js";
+import { SWITCH as TSQ } from "../../timessq/data.js";              // (🌃 Times Square-ish, ci/timessq: two more streets north of Canal St; off = Broadway ends at the barricade)
+import { STREETS as TS } from "../../timessq/layout.js";
 
 const X = GRID.ns, Z = GRID.ew;
 const XW = X["West St"], XB = X["Broadway"], XK = X["Broke St"], XR = X["Water St"];
@@ -38,7 +40,7 @@ export default {
 
     streets: [
         ns("West St", XW, ZB - 8, ZC + 38, { lanes: 2, park: false, sidewalk: 4, zebra: true, priority: true }),
-        ns("Broadway", XB, ZB - 8, 430, { sidewalk: 5, zebra: true, priority: true }),
+        ns("Broadway", XB, ZB - 8, TSQ.on ? TS.broadwayEnd : 430, { sidewalk: 5, zebra: true, priority: true }),
         ns("Broke St", XK, ZB - 8, ZC + 8, { sidewalk: 5, zebra: true }),
         ns("Water St", XR, ZB - 8, ZC + 8, { sidewalk: 4 }),
         ew("Dead Battery Pl", ZB, XW - 8, XR + 8, { sidewalk: 4, zebra: true }),
@@ -48,7 +50,7 @@ export default {
         // the tunnels: roofed streets (features/manhattan draws the tube), T-ing into the grid
         ns(TA.street, TA.c, TA.from, ZB + 8, { grid: false, lanes: 2, park: false, sidewalk: 1.2, priority: true }),
         ew(TB.street, TB.c, TB.from, XW + 8, { grid: false, lanes: 2, park: false, sidewalk: 1.2, priority: true }),
-    ],
+    ].concat(TSQ.on ? [Object.assign({ blade: L.BLADES[TS.avenue.name] }, TS.avenue), Object.assign({ blade: L.BLADES[TS.top.name] }, TS.top)] : []),
     blockDefault: "towers",
     // block keys: k = West→Broadway (0), Broadway→Broke (1), Broke→Water (2); l = Battery→Gelt (0), Gelt→Pine (1), Pine→Canal (2)
     blocks: {
@@ -86,7 +88,7 @@ export default {
     spots: {},
     people: [],
     // (Gelt St + its kerbs, the five lots and Kugel Green are ci/wallst's crowd — ours walks the rest of Manhattan)
-    crowd: { walkers: 140, weights: { "Gelt St": 0, Broadway: 4, "Broke St": 1, "West St": 1, "Water St": 1, "Pine St": 1, "Canal St": 1, "Dead Battery Pl": 2 },
+    crowd: { walkers: 140, weights: { "Gelt St": 0, Broadway: 4, "Broke St": 1, "West St": 1, "Water St": 1, "Pine St": 1, "Canal St": 1, "Dead Battery Pl": 2, [TS.avenue.name]: 0, [TS.top.name]: 0 },
         // (on the streets with ci/wallst's carts at the kerb, ours walk the building side of the pavement: past the cart + its vendor)
         walkAt: { Broadway: { d: 9.6, p: 1 }, "Broke St": { d: 9.6, p: 1 }, "Dead Battery Pl": { d: 9.0, p: 1 } },
         tops: ["#263238", "#37474F", "#1A237E", "#FFFFFF", "#455A64", "#212121", "#5D4037", "#B0BEC5", "#0D47A1", "#FAFAFA"],
@@ -100,7 +102,7 @@ export default {
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [
         [XR + 40, ZB - 20, XR + 40, ZC + 30], [XW - 30, ZC + 30, -200, ZC + 30], [40, ZC + 30, XR + 40, ZC + 30],
-        [-200, 440, 40, 440], [XW - 720, ZB - 260, XW - 720, ZC + 260],      // (the last one: the far bank, across the river)
+        ...(TSQ.on ? [[-215, 476, 45, 476]] : [[-200, 440, 40, 440]]), [XW - 720, ZB - 260, XW - 720, ZC + 260],      // (the last one: the far bank, across the river)
     ],
     skylineH: { min: 30, max: 110 },
     skylineWalls: STONE.concat(GLASS, BRICK, ["#9EA7AD", "#B0B6BA"]),

@@ -314,7 +314,10 @@ const _rp = {};
 function ringStep(p, dt, t) {
     ringAt(p, t, _rp);
     if (p.flee) { p.flee.t -= dt; p.ox += p.flee.vx * dt; p.oz += p.flee.vz * dt; if (p.flee.t <= 0) p.flee = null; }
-    else if (p.ox || p.oz) { const k = Math.exp(-1.6 * dt); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }
+    else if (p.holdT > 0) {                      // (💥 ci/ruckus: she's winding up at them / a fight close by — they stop and stare; the block's clock goes on)
+        p.holdT -= dt; const x = p.x, z = p.z; toWorld(_rp.x, _rp.z, p); p.ox = x - p.x; p.oz = z - p.z;
+    }
+    else if (p.ox || p.oz) { const l = Math.hypot(p.ox, p.oz), k = Math.max(Math.exp(-1.6 * dt), l > 2 ? 1 - 3.2 * dt / l : 0); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }          // (a long way behind: at a run, not a slide)
     toWorld(_rp.x, _rp.z, p);
     p.x += p.ox; p.z += p.oz;
     p.lh = wH(_rp.h);
@@ -524,6 +527,36 @@ function addStander(o, R) {
     return p;
 }
 
+/** 👀 A GATHERING (features/bigidea: people stopped at something): more standers, put there while the town is up, in WORLD
+ *  coordinates. list: [{ x, z, h, look, sit?, chat?, top? / bot? / hair?, lines?, quiet?, pose?: "photo" (a phone held up) | "hold"
+ *  (a sign over the head) | "nap" }] → { peds (the live people: x, z, h, pose, chat, hopT, pointT, go = how fast their legs walk
+ *  while the caller moves them), alive() (false once the town's crowd was rebuilt), drop() } | null when no crowd is up. */
+let gathered = 0;
+export function crowdGather(list, R = Math.random) {
+    if (!C.on) return null;
+    const L = list.map(o => {
+        const look = C.rigs[o.look] ? o.look : "man", c = colorsFor(look, R);
+        if (o.top) c.top = col(o.top); if (o.bot) c.bot = col(o.bot); if (o.hair) c.hair = col(o.hair);
+        const p = basePed({ kind: "porch", type: "stand", look, colors: c, x: o.x, z: o.z, h: o.h || 0, still: true, stand: true, gather: true, pose: o.pose || "", go: 0,
+            sit: !!o.sit, chat: !!o.chat, quiet: !!o.quiet, lines: o.lines || null, y: o.y || 0 });
+        p.id = 1000 + (gathered = (gathered + 1) % 5000); C.peds.push(p); return p;
+    });
+    return { peds: L, alive: () => C.on && (!L.length || C.peds.includes(L[0])), drop() { C.peds = C.peds.filter(p => !L.includes(p)); } };
+}
+/** Passers-by within r of (x, z) who haven't stopped here yet turn to it: they stop (one on the shared round only points on the
+ *  way past), look, and point or hold a phone up. → how many. pick(p) → "point" | "photo" | "" */
+export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
+    if (!C.on) return 0; let n = 0;
+    for (const p of C.peds) {
+        if (p.kind !== "walker" || p.flee || p.chatT > 0 || !p.out || p.sawKey === key || Math.abs(p.x - x) > r || Math.abs(p.z - z) > r || Math.hypot(p.x - x, p.z - z) > r) continue;
+        p.sawKey = key; n++; const a = pick(p) || "";
+        p.lookAt = { x, z }; p.lookAtT = secs;
+        if (!p.blk) { p.chatT = secs; if (a === "photo") p.photoT = secs; }
+        if (a === "point") p.pointT = Math.min(secs, 2);
+    }
+    return n;
+}
+
 // ── e-bikes ──────────────────────────────────────────────────────────────
 function addBike(st, along, dir, R) {
     const p = basePed({ kind: "bike", type: "delivery", look: "delivery", colors: colorsFor("delivery", R), st, along, dir, base: 7 + R() * 2.5, spin: 0, lastNode: null, ring: 0 });
@@ -615,10 +648,13 @@ export function tickCrowd(dt) {
         p.out = !!out && !(p.show && !p.show());
         if (!p.out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
+        // 💥 (ci/ruckus) somebody in a hit: features/ruckus moves + turns them (stuntPed below); the street's own life waits
+        const sn = p.stunt || null;
+        if (sn) { p.x = sn.x; p.z = sn.z; p.h = sn.h; p.occ = false; p.acc = 0; p.t += dt; }
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
-        if ((p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
+        if (!sn && (p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
         // (the nearest get the full figure: with more people about than the cap — a busy square — the radius draws in a
         //  little, so it's always the closest ones, and a look whose pool is full takes the LOD rather than vanishing)
         if (d < nearR) cand++; if (d < nearR + 1.5) cand2++;
@@ -630,7 +666,7 @@ export function tickCrowd(dt) {
         // (…and whoever just became the far figure stays it for a second: in a crowd the radius draws in and out as she runs —
         //  and a look's pool fills and empties — faster than the slack above, and somebody popped there and back. Up close
         //  she's always the full figure at once)
-        const near = d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max)
+        const near = sn ? d < TUNE.FAR && (!rg || rg.n < rg.max) : d < nr && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max)
             && (p.wasNear || d < 16 || (!(ctx.time - p.farAt < 1.1) && nNear + keep < nearCap && (!rg || p.kind === "bike" || rg.n + rg.keep < rg.max)));
         // (a newcomer takes a FREE place in a look's pool, never one of somebody who has it: the pool went by the list's order,
         //  so whoever stood later in it lost her figure a moment after she got it)
@@ -639,7 +675,8 @@ export function tickCrowd(dt) {
         if (p.wasNear && !near) p.farAt = ctx.time; else if (near && !p.wasNear) p.nearAt = ctx.time;
         p.wasNear = near;
         p.acc += dt;
-        if (near || (C.frame + i) % 3 === 0) {
+        if (sn) p.acc = 0;
+        else if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
             if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
@@ -653,16 +690,19 @@ export function tickCrowd(dt) {
         }
         if (d > TUNE.FAR || p.occ || (p.blk && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
-        if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
+        if (sn) { /* (features/ruckus turns them) */ }
+        else if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
         let y = (p.y || 0) + (p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0);
         if (p.jumpT > 0) p.jumpT -= dt;
+        if (sn) stuntRoot(sn); else
         _root.compose(_v.set(p.x, y, p.z), q3(0, p.h, 0), _s.set(1, 1, 1));
         if (!near) {
+            if (sn) { nFar++; C.lod.add(p, p.colors, _root); continue; }
             nFar++;
             const sc = p.look === "kid" ? 0.72 : 1;
             // (far off, a walker still WALKS: the stand-in bobs + sways with her step instead of gliding along frozen)
-            const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : 0;
+            const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : p.go || 0;
             if (fw > 0.05) { p.phase += dt * (2.2 + fw * 2.4); y += Math.abs(Math.cos(p.phase)) * 0.045 * Math.min(1, fw); }
             if (p.kind === "bike") { _m.compose(_v.set(p.x, 0.42, p.z), q3(0, p.h, 0), _s.set(1, 0.8, 1)); C.lod.add(p, p.colors, _m); }
             else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, fw > 0.05 ? Math.sin(p.phase) * 0.05 : 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
@@ -692,15 +732,40 @@ export function tickCrowd(dt) {
     Object.assign(C.stats, { near: nNear, far: nFar, hidden: nHid, nightOut: nNight, home: nHome, ms: C.stats.ms * 0.9 + (performance.now() - t0) * 0.1 });
 }
 const UP = new THREE.Vector3(0, 1, 0), _v2 = new THREE.Vector3();
+/** 💥 Somebody in a hit (ci/ruckus): S = { x, y, z, h, pitch, roll, sx, sy, sz, piv, walk, pose } from features/ruckus/body.js — the
+ *  figure turns about its middle (piv m up) and squashes from its feet. Same instanced figure: no new draw call. */
+const _sq = new THREE.Matrix4();
+function stuntRoot(S) {
+    const pv = S.piv != null ? S.piv : 0.85;
+    _root.compose(_v.set(S.x, S.y + pv, S.z), _q.setFromEuler(_e.set(S.pitch || 0, S.h, S.roll || 0, "YXZ")), _s.set(1, 1, 1));
+    _root.multiply(_sq.makeScale(S.sx, S.sy, S.sz).setPosition(0, -pv, 0));
+}
+/** Take somebody of the street into a hit (S) / give them back to the street where they now stand (null). */
+export function stuntPed(p, S) {
+    if (S) { p.stunt = S; p.flee = null; p.chatT = 0; p.waveT = p.pointT = p.hopT = p.jumpT = 0; return; }
+    p.stunt = null;
+    if (p.blk) { const k = stuntHome(p, _p2); p.ox = p.x - k.x; p.oz = p.z - k.z; }
+    else if (p.kind === "walker" && p.st && !p.tour) { toLocal(p.x, p.z, _l); const sc = streetCoords(p.st, _l.x, _l.z, _l); p.along = sc.along; p.lat = Math.abs(sc.d); p.side = Math.sign(sc.d) || 1; p.speed = 0; }
+}
+const _p2 = { x: 0, z: 0 };
+/** Where the street wants them back (a ring walker: where the world clock has them; a porch / a stander: their spot); null = anywhere. */
+export function stuntHome(p, out = { x: 0, z: 0 }) {
+    if (p.blk) { ringAt(p, sharedClock(), _rp); toWorld(_rp.x, _rp.z, out); return out; }
+    if (p.kind === "walker" && !p.tour) return null;
+    return out;
+}
+export { sayAt as crowdSay };
+/** Take down what they were saying (the hit cut them off). */
+export function crowdHush(p) { for (const a of C.anchors) if (a.ped === p && a.t > 0) { a.t = 0; try { if (ctx.foot && ctx.foot.clearSay) ctx.foot.clearSay(a.obj); } catch (e) { /* */ } } }
 const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47, kid: 0.34 };
 
 /** One near figure: the person rig (+ a buddy, a dog, props). */
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
-    const walk = p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : 0;
+    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : p.go || 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
-    const pose = { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
-        push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
+    const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
+        photo: p.pose === "photo" || p.photoT > 0, hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
         // the bike, the rider on it, the bag on the rack
         const bi = C.bike.add(p, null);
@@ -763,7 +828,7 @@ const _ia = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, sway: 0, l
 function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     const a = _ia;
     a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
-    if (walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
+    if (o.stunt || walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point || o.photo || o.hold || o.nap) return null;
     if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
     if (p.pray && !o.sit) {
         // (praying: both hands in front holding a book, a slow bow forward and back up — each at their own pace)
@@ -806,10 +871,15 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (o.bike) { const cr = (p.spin || 0) / 2.2; armL = armR = -1.2; armLz = 0.18; armRz = -0.18; legL = -0.8 + Math.sin(cr) * 0.32; legR = -0.8 - Math.sin(cr) * 0.32; bodyX = 0.16; }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; }
+    if (o.photo) { armL = -1.5; armR = -1.62; armLz = 0.3; armRz = -0.3; bodyX = -0.06; }
+    if (o.hold) { armL = -2.55; armLz = 0.12; armR = walk > 0.05 ? armR : -0.15; }
+    if (o.nap) { armL = armR = -0.35; bodyX = 0.3 + Math.sin(t * 1.1) * 0.05; }
     if (o.point) { armR = -1.5; armRz = -0.05; }
     let sway = 0;
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
+    const sp = o.stunt && p.stunt ? p.stunt.pose : null;
+    if (sp && sp.w > 0) { const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     rig.pose(i, "Body", root, q3(bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), 0, sway), _dp.set(0, bob + talk + (o.sit ? -0.35 : 0), 0));
     const sdp = o.sit ? _v2.set(0, -0.35, 0) : null;
@@ -849,9 +919,17 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
+    if (o.photo) { armL = -1.25; armR = -1.35; armLz = 0.26; armRz = -0.26; elbowL = elbowR = 0.75; bodyX = -0.06; }
+    if (o.hold) { armL = -2.4; armLz = 0.1; elbowL = 0.3; if (walk <= 0.05) armR = -0.15; }
+    if (o.nap) { armL = armR = -0.35; elbowL = elbowR = 0.7; bodyX = 0.3 + Math.sin(t * 1.1) * 0.05; }
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
+    const sp = o.stunt && p.stunt ? p.stunt.pose : null;
+    if (sp && sp.w > 0) {
+        const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w;
+        kneeL += (sp.knee - kneeL) * w; kneeR += (sp.knee - kneeR) * w; elbowL += (sp.elbow - elbowL) * w; elbowR += (sp.elbow - elbowR) * w;
+    }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     const am = rig.posePerson(i, root, { armL, armLz, armR, armRz, legL, legR, kneeL, kneeR, elbowL, elbowR,
         bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0) });
@@ -865,7 +943,7 @@ function notoriety() {
     return lv + (C.burgled ? 1 : 0) + ((ctx.law && ctx.law.wanted) ? 1 : 0);
 }
 function react(p, dt, lp, foot, fast, cfx, cfz) {
-    if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
+    if (p.photoT > 0) p.photoT -= dt; if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
     const dx = p.x - lp.x, dz = p.z - lp.z, d = Math.hypot(dx, dz);
     if (d > 30 || p.quiet) return;
     // a speeding car coming at them: out of the way!

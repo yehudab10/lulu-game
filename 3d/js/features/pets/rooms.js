@@ -11,7 +11,7 @@ import { current } from "../interiors/engine.js";
 import { makeAnimal } from "./rig.js";
 import { makeBed, makeBowl, makeFishBowl, makeCage, makeTank, makePerch, makeHutch, makeConsole } from "./props.js";
 import { TUNE, HOMES, LINES, SPECIES, HOME_SPOTS } from "./data.js";
-import { live, S, wearDefs, sizeOf } from "./index.js";
+import { live, S, wearDefs, sizeOf, along } from "./index.js";
 import { W, worldApi } from "./world.js";
 import * as R from "./rules.js";
 
@@ -32,6 +32,7 @@ function enter(e) {
     if (home) buildHome(rt);
     const c = W.comp;
     if (!c) { W.room = null; return; }
+    worldApi.endErrand();
     if (!walked && !home) { W.room = { id, waits: true, gone: true }; c.group.visible = false; return; }
     if (ctx.pets.waitsAt(id) && !home) {
         // it sits down where she went in (the world isn't drawn while she's inside; other players do see it)
@@ -51,7 +52,7 @@ function enter(e) {
 }
 function exit() {
     const c = W.comp, was = W.room;
-    dropHome();
+    worldApi.endErrand(); dropHome();
     RM.rt = null; RM.id = ""; W.room = null;
     if (!c) return;
     c.group.removeFromParent(); W.where = ""; c.placed = false;
@@ -75,6 +76,9 @@ function inside(dt) {
     if (c.shoulder) { if (c.busy) { c.busyT -= dt; if (c.busyT <= 0) c.busy = null; } else c.animal.set("perch"); c.animal.update(dt); return; }
     if (Math.hypot(c.x - her.x, c.z - her.z) > 5) c.place(her.x + 0.5, her.z + 0.4, her.h);      // (she was moved: a lift, another room of the same set)
     c.y = rt.groundAt ? rt.groundAt(c.x, c.z) || 0 : 0;
+    const clampIn = cc => { _p.set(cc.x, 0, cc.z); try { rt.collide(_p, 0.22); } catch (e) { /* a room without walls */ } cc.x = _p.x; cc.z = _p.z; };
+    if (W.mind && !W.errand && !c.busy) W.mind(dt, her, c, along(), rt);
+    if (W.errand) { if (!W.errand.step(dt, her, c, clampIn)) W.errand = null; c.finish(dt, { clamp: clampIn }); return; }
     c.follow(her, dt, { calm: true, clamp: cc => { _p.set(cc.x, 0, cc.z); try { rt.collide(_p, 0.22); } catch (e) { /* a room without walls */ } cc.x = _p.x; cc.z = _p.z; } });
 }
 hook("tick", dt => { if (ctx.state === "interior" && !ctx.paused && RM.rt && current() === RM.rt) inside(dt); });
@@ -90,7 +94,7 @@ function buildHome(rt) {
     let yaw = yaw0;
     const put = (p, a, y = 0, r = yaw) => { p.group.position.set(a.x, y, a.z); p.group.rotation.y = a.yaw != null ? a.yaw : r; rt.add(p.group); H.props.push(p); return p; };
     const spot = (name, along, inn, i = 0) => { const f = FIX[name]; return f ? { x: f[0] + Math.cos(f[2]) * i, z: f[1] - Math.sin(f[2]) * i, yaw: f[2] } : at(along, inn); };
-    const home = S.list.filter(p => p.id !== S.active || !W.comp), ground = S.list.filter(p => SPECIES[p.sp].home === "bed");
+    const home = S.list.filter(p => p !== along() || !W.comp), ground = S.list.filter(p => SPECIES[p.sp].home === "bed");
     const inn0 = -0.25;        // (the door spot stands ~0.75 in from the wall: back toward the wall)
     if (ground.length) {
         put(makeBed(0.44, "#C2456B"), spot("bed", 1.35, inn0 + 0.05));

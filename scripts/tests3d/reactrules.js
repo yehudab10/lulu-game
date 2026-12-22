@@ -217,9 +217,12 @@ module.exports = {
       const must = ["sol", "schlomo", "pomerantz", "ostrow", "mayor", "teitelbaum", "lefkowitz", "sal", "moti", "rubin", "tuvia", "teller", "sheldon", "lenny", "shmerel", "ima", "gabbai", "rebbetzin", "eimBayit", "drFeh", "ruchie"];
       const rows = KN.audit(), miss = must.filter(id => (rows.find(r => r.id === id) || {}).src === "new");
       t.check(`the roles the game already has are all mapped to a source (${rows.filter(r => r.src !== "new").length} of ${rows.length}; missing: ${miss.join(", ") || "none"})`, miss.length === 0);
+      // (features/bigidea's people ARE these people: its `cast` is one of these ids, under the same name)
+      const BP = await import(require("url").pathToFileURL(path.join(feat, "bigidea", "people.js")).href), twins = Object.values(BP.INTERESTS).filter(x => x.cast && (rows.find(r => r.id === x.cast) || { src: "" }).src.startsWith("new"));
+      t.check(`the big idea's people are the same people, under the same names (${twins.map(x => x.name).join(", ")})`, twins.length > 0 && twins.every(x => rows.find(r => r.id === x.cast).name === x.name), twins.filter(x => rows.find(r => r.id === x.cast).name !== x.name).map(x => x.cast + " " + x.name).join());
       // the invented ones: no first name (or "Title Surname") one of the game's people already uses
       const all = [];
-      (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== "react") walk(q); } else if (f.name.endsWith(".js")) all.push(fs.readFileSync(q, "utf8")); } })(feat);
+      (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== "react" && f.name !== "bigidea") walk(q); } else if (f.name.endsWith(".js")) all.push(fs.readFileSync(q, "utf8")); } })(feat);
       const text = all.join("\n"), clash = [];
       for (const r of rows.filter(r => r.src === "new" || r.src.startsWith("new"))) {
         const n = r.name;
