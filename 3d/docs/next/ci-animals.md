@@ -117,7 +117,7 @@ Steps 1 to 4 on against off: the street 81.8 → 82.8 ms (+0.8 a pair), the herd
 ## Hand-over (after ⑤ + ⑥)
 - The plan is finished. Ideas left: letting them out on purpose, hens inside the pizza shop, the sheep on the Q, another town's locals (Manhattan has none).
 - Looked at: every local by its own hour, upright; the show upright and sideways; Lakewood's herd and choir; the cat and the mouse in the pizza shop (the mouse was
-  too small to see: 2.6 → 3.6). Not looked at: Mr. Perlman coming off the train, the locals sideways, HIGH graphics, a real phone; LOW's speed with ⑤ in.
+  too small to see: 2.6 → 3.6). Not looked at: Mrs. Perlman at her door (a car stood in front), the locals sideways, the bigger mouse, HIGH graphics, a real phone; LOW's speed with ⑤ in.
 
 ## Hand-over for ⑤ (done; kept for what it says about ③)
 - ⑤ is: Mr. Feigel's pigeons, a cat that lives at the laundromat, a dog that waits at the Q every evening (names, a small life each on the world clock like
