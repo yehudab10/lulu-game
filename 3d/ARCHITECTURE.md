@@ -6967,6 +6967,10 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's
   hers to answer. A yes or a no, once (`vote`), 🚩 `report`. Her tenants' rent ignores them (`price("rent", town, true)`). The relay runs
   the same `ideas.js`: change the rules there → the relay is redeployed, or the two disagree and her law goes on in her own town.
+- **An older phone, a newer relay (or the reverse)**: a beat says which rules the phone plays by (`ideas.js` › `RULES`, a number made from the tables;
+  **count `CODE` up when how a beat is worked out changes**). Other rules, or none said: the relay keeps the row and ends nothing by itself; her phone
+  sends `/ideas/end` when it's over. An answer the relay doesn't know (`ANSWERS`) is left out. If the relay says it fell and her phone says it didn't, it
+  goes on in her own town. A change to `ideas.js`, `blocks.js` or `people.js` still wants a relay deploy: tell the coordinator.
 - **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
   *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
   push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.

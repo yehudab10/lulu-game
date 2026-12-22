@@ -127,9 +127,12 @@ export function createIdeas(q, opts = {}) {
     if (!mine) return no("mine");
     if (path === "/ideas/beat") {
       const b = Math.floor(Number(body.b)), max = 1 + Math.floor((now - r.t) / (r.lot ? I.LOT_MS : I.BEAT_MS)); if (!(b >= r.b && b <= max)) return no("beat", { b: r.b, max });
-      const old = o.a || [], a = (Array.isArray(body.a) ? body.a : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
+      // (an answer only a newer phone knows is left out; hers so far still have to stand as they were)
+      const old = o.a || [], a = (Array.isArray(body.a) ? body.a.filter((x) => !Array.isArray(x) || typeof x[2] !== "string" || I.ANSWERS.includes(x[2])) : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
       const add = a.slice(old.length), row = I.cleanRow({ v: 1, id: r.id, by: pid, t: r.t, b, i: o.i, w: o.w, a: add, c: [] }); if (!row || row.a.length !== add.length || add.some((x, k) => x[0] < r.b || (k && x[0] < add[k - 1][0]) || (old.length && x[0] < old[old.length - 1][0]))) return no("answers", { a: old });
       q("UPDATE ideas SET b = ?, row = ?, seen = ? WHERE id = ?", b, JSON.stringify({ i: o.i, w: o.w, a: old.concat(row.a) }), now, r.id);
+      // (another version's phone: the two may work the same row out to different ends. Hers decides: she sends /ideas/end when it's over)
+      if (body.rules !== I.RULES) return ok({ ok: true, st: "on", row: pub(get(r.id), pid) });
       const run = I.replay(rowOf(get(r.id))); if (!run || run.st === "fell" || run.st === "done") { const last = pub(get(r.id), pid); drop(r, run ? run.st : "gone"); return ok({ ok: true, st: run ? run.st : "gone", row: last }); } return ok({ ok: true, st: run.st, row: pub(get(r.id), pid) });
     }
     if (path === "/ideas/site") {          // the crew on overtime · the ribbon
