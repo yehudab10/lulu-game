@@ -10,11 +10,16 @@ import { models } from "../../models.js";
 const LIFT = 0.055;       // (the block's paving lies a hand's breadth of paint above y 0: today's feet stood in it to the laces)
 const POCKETS = { L: [0.185, 0.80, 0.07], R: [-0.185, 0.80, 0.07] }, kindOf = p => p.look === "man" || p.look === "bochur";
 /** What somebody who just stands there does (the pizza line…): each the next one, so neighbours differ. */
+const KEEP = 7;
 const WAITS = ["text", "menu", "pockets", "bag", "phone", "menu", "chat", "pockets"], TEXTING = { R: [-0.05, 1.10, 0.25] }, HOLDS = { text: "phone", phone: "phone", bag: "bag" };
 const LOOKS = { man: "man", woman: "woman", kid: "kid", bochur: "bochur" };
 const hex = c => "#" + c.getHexString();
 /** folk: the block's Folk · inside(x, z in the world) → on the block? · base: world → the block's own frame (a Matrix4 inverse) */
 export function takeCrowd(folk, inside, toFrame) {
+    // slots: some are kept for the ones who stand about + Lulu; when the crowd's are all taken the nearest people have them (somebody 4 m farther off goes back to today's body)
+    // (changed over between two frames, in frame(): never somebody who is being drawn; only the one who asked may take the freed slot)
+    let ask = null, near = Infinity, asked = null; const room = p => { const d = p.dist || 0; if (folk.free > KEEP) return d <= near; if (ask === null || d < ask) ask = d; return false; };
+    const swap = () => { near = Infinity; asked = ask; if (ask === null) return; let w = null, d = ask + 4; for (const [o, m] of mine) if ((m.d || 0) > d) { d = m.d; w = o; } if (w) { folk.drop(mine.get(w).s); mine.delete(w); near = ask + 0.5; } ask = null; };
     const mine = new Map(), undo = [], arm = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3(); let frame = 0, on = true, dt = 0.016;
     const hosts = new WeakMap(), hostOf = o => { if (o.x != null) return o; let h = hosts.get(o); if (!h) { h = C.peds.find(p => p.buddy === o); if (h) hosts.set(o, h); } return h || null; };      // (the one walking beside somebody has no place of their own: they go where the other goes)
     for (const [look, kind] of Object.entries(LOOKS)) {
@@ -23,8 +28,8 @@ export function takeCrowd(folk, inside, toFrame) {
         rig.add = function (owner, colors, far = false) {
             const host = on ? hostOf(owner) : null;
             if (host && !host.spin && inside(host.x, host.z)) {
-                let m = mine.get(owner); if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = folk.spawn(o); if (s) { m = { s, seen: frame, buddy: host !== owner, idle: r < 0.8 ? "idleA" : "idleB", pockets: r > 0.3 && r < 0.6, walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
-                if (m) { m.seen = frame; const i = 1000 + held.size; held.set(i, { m, owner: host }); return i; }
+                let m = mine.get(owner); if (!m) { const r = (((host.id * 2 + (host === owner ? 0 : 1)) * 2654435761) >>> 0) % 9973 / 9973, o = outfit(kind, r, colors ? { top: hex(colors.top), bottom: hex(colors.bot), hair: hex(colors.hair) } : {}); o.seed = r; const s = room(host) ? folk.spawn(o) : null; if (s) { m = { s, seen: frame, buddy: host !== owner, idle: r < 0.8 ? "idleA" : "idleB", pockets: r > 0.3 && r < 0.6, walk: kind === "woman" ? "walkW" : kind === "kid" || r > 0.7 ? "walkY" : "walkM", text: r > 0.9 && kind === "man" }; mine.set(owner, m); } }
+                if (m) { m.seen = frame; m.d = host.dist || 0; const i = 1000 + held.size; held.set(i, { m, owner: host }); return i; }
             }
             return was.add.call(this, owner, colors, far);
         };
@@ -45,9 +50,9 @@ export function takeCrowd(folk, inside, toFrame) {
         undo.push(() => { Object.assign(rig, was); for (const k of ["add", "posePerson", "pose", "begin"]) if (Object.getPrototypeOf(rig)[k] === was[k]) delete rig[k]; delete rig.abWas; });
     }
     return {
-        mine, get count() { return mine.size; },
+        mine, get count() { return mine.size; }, /** (tests) how near the nearest one is who was refused a body last frame */ get asked() { return asked; },
         /** before the crowd's own tick next frame: who's gone lets go of their slot */
-        frame(d) { dt = Math.min(0.1, d || 0.016); for (const [o, m] of mine) { m.s.visible = on && m.seen === frame; if (m.seen < frame - 40) { folk.drop(m.s); mine.delete(o); } } frame++; },
+        frame(d) { dt = Math.min(0.1, d || 0.016); swap(); for (const [o, m] of mine) { m.s.visible = on && m.seen === frame; if (m.seen < frame - 40) { folk.drop(m.s); mine.delete(o); } } frame++; },
         set(v) { on = v; if (!v) for (const m of mine.values()) m.s.visible = false; },
         undo() { for (const f of undo) f(); mine.clear(); },
     };

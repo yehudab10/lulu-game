@@ -6924,6 +6924,10 @@ The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, 
 * **People** (`people.js` + `moves.js`): 24 bones, every garment in ONE mesh; a person's slot in the shared buffer holds only what they wear, their bones are a row of a
   small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
   A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
+  26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
+* **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
+  her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
+* **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
 * Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)

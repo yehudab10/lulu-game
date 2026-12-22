@@ -59,6 +59,7 @@ export class Folk {
         this.slots = Array.from({ length: max }, (_, i) => ({ i, key: "", n: 0, idx: null, used: false })); this.dirty = true;
     }
     build(name) { return this.builds[name] || (this.builds[name] = makeBuild(this.M, BUILDS[name] || {})); }
+    get free() { let n = 0; for (const s of this.slots) if (!s.used) n++; return n; }
     spawn(o) { const s = this.slots.find(q => !q.used); if (!s) return null; s.used = true; const p = new Someone(this, s, o); this.people.push(p); this.dirty = true; return p; }
     drop(p) { if (!p.slot) return; p.slot.used = false; p.slot = null; this.people.splice(this.people.indexOf(p), 1); this.dirty = true; }
     /** Copy a person's triangles into their slot (only when they're new, or change clothes / figure). */

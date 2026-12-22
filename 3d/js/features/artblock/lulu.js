@@ -6,7 +6,7 @@ import { ctx } from "../../core/ctx.js";
 const FROM = { pelvis: "Hips", spine1: "Spine", spine2: "Spine", chest: "Chest", clavL: "Chest", clavR: "Chest", neck: "Neck", head: "Head" };
 for (const s of ["L", "R"]) Object.assign(FROM, { ["arm" + s]: "UpperArm" + s, ["fore" + s]: "ForeArm" + s, ["hand" + s]: "ForeArm" + s, ["fing" + s]: "ForeArm" + s, ["thigh" + s]: "Thigh" + s, ["calf" + s]: "Shin" + s, ["foot" + s]: "Foot" + s, ["toe" + s]: "Foot" + s });
 const WEAR = ["torsoW", "puffs", "skirt", "hairLulu", "shades"], CELLS = { torso: 2, skirt: 0, shoe: 0, hat: 0 };
-const HANG = 34 * Math.PI / 180, _q = new THREE.Quaternion(), _o = new THREE.Quaternion(), _r = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), hang = { L: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -HANG), R: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), HANG) };
+const HANG = 27 * Math.PI / 180, _q = new THREE.Quaternion(), _o = new THREE.Quaternion(), _r = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), hang = { L: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -HANG), R: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), HANG) };
 export function takeLulu(folk, inside, frame) {
     const L = { p: null, s: null, on: false, hid: [], rest: null, colT: 0 };
     /** each bone's turn at rest, in her own frame */
