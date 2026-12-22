@@ -29,11 +29,14 @@ export function buildGlow({ mirror = true, dry = true } = {}) {
     const mat = new THREE.ShaderMaterial({
         name: "TimesSqGlow", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
         uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), U), defines: mirror ? { MIRROR: 1, PLANES: dry ? NS : 5, TAPS: dry ? 4 : 2 } : {},
-        vertexShader: `uniform vec4 uL[${NL}]; uniform vec2 uLn[${NL}]; uniform vec3 uLc[${NL}]; varying vec3 vGlow, vP;
+        vertexShader: `uniform vec4 uL[${NL}]; uniform vec2 uLn[${NL}]; uniform vec3 uLc[${NL}]; uniform float uK; varying vec3 vGlow, vP;
 #include <common>
 #include <fog_pars_vertex>
 void main() { vP = position; vec3 s = vec3(0.0);
     for (int i = 0; i < ${NL}; i++) { vec3 d = uL[i].xyz - position; float r2 = dot(d, d), f = max(0.0, -dot(d.xz, uLn[i])) * d.y / (r2 * r2 + 90.0 * r2); s += uLc[i] * uL[i].w * f; }
+    #ifndef MIRROR      // (LOW: the whole sum here, once a corner; its pixels only add a colour)
+    { float gm = max(s.r, max(s.g, s.b)); vec3 c = pow(s / (gm + 1e-4), vec3(1.5)) * gm * 0.34 * uK; c /= 1.0 + 0.9 * max(c.r, max(c.g, c.b)); s = pow(c * 0.8, vec3(0.4545)); }
+    #endif
     vGlow = s; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
 }`,
@@ -43,8 +46,10 @@ void main() { vP = position; vec3 s = vec3(0.0);
 float hh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
 void main() {
+    #ifndef MIRROR
+    gl_FragColor = vec4(vGlow, 1.0);
+    #else
     float gm = max(vGlow.r, max(vGlow.g, vGlow.b)); vec3 c = pow(vGlow / (gm + 1e-4), vec3(1.5)) * gm * 0.34;
-    #ifdef MIRROR
     if (uWet > 0.03 || uDry > 0.5) {
     vec3 R = normalize(vP - uCam); R.y = -R.y; float fr = pow(1.0 - clamp(R.y, 0.0, 1.0), 3.0);
     
@@ -60,11 +65,11 @@ void main() {
         for (int j = 0; j < TAPS; j++) { float y = by * (1.0 + (float(j) - float(TAPS) * 0.5 + 0.5) * spread * (8.0 / float(TAPS))) / ${YH}.0; if (y < 1.0) { float v = (float(bk) * ${MY}.0 + clamp(y * ${MY}.0, 0.5, ${MY}.0 - 0.5)) / ${MY * NS}.0; m += texture2D(tMap, vec2(bu, v)).rgb; } }
         float pud = smoothstep(0.42, 0.62, ns(vP.xz * 0.23)); c += m / float(TAPS) * fr * mix(0.16, 0.6 + 0.75 * pud, uWet); }
     }
-    #endif
     c *= uK; c /= 1.0 + 0.9 * max(c.r, max(c.g, c.b));      // (a bright puddle, never a white one)
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    #endif
     #ifdef USE_FOG
         #ifdef FOG_EXP2
             gl_FragColor.rgb *= exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);

@@ -89,13 +89,17 @@ void main() {
             vec4 s = cell(R, q, qx, qy); g = g * (1.0 - s.a) + s.rgb;
             // a wide screen has room left: the same picture again on both sides
             if (sa > ca * 1.9 && mode < 0.5) for (float k = -1.0; k < 1.5; k += 2.0) { vec4 s2 = cell(R, q + vec2(k * 1.02, 0.0), qx, qy); g = g * (1.0 - s2.a) + s2.rgb; }
+            #ifndef LITE
             if (uQuiet < 0.5) { float sw = fract(vUv.x * 0.6 + vUv.y * 0.25 - t * 0.11 - h1(sd)); g += vec3(0.22) * smoothstep(0.035, 0.0, abs(sw - 0.5)); }
+            #endif
         }
         g += vec3(0.9) * max(0.0, 1.0 - (uT - vE.x) * 2.2) * step(0.0, uT - vE.x);        // (a new picture arrives with a blink)
         g = mix(g, vec3(1.0), uFlash * 0.6);
         // the little lamps it is made of, near enough to see them; a dark rim
+        #ifndef LITE
         vec2 L = vUv * size * 7.0; float w = max(fwidth(L.x), fwidth(L.y)); vec2 q2 = fract(L) - 0.5; float grid = smoothstep(0.55, 0.28, length(q2));
         g *= mix(0.62 + 0.5 * grid, 1.0, smoothstep(0.25, 0.75, w));
+        #endif
         vec2 e = min(vUv, 1.0 - vUv) * size; g *= smoothstep(0.0, 0.16, min(e.x, e.y)) * vE.w;
         col = g;
     }
@@ -163,7 +167,7 @@ export function meet(p, q, b) {
 const SMALLS = SCREENS.map((s, i) => (s.size === "small" ? i : -1)).filter(i => i >= 0);
 const bladeRow = i => N + i;
 
-export function buildScreens({ scale = 1, ads = ADS } = {}) {
+export function buildScreens({ scale = 1, lite = false, ads = ADS } = {}) {
     const ALL = ads.concat(HOUSE), house = new Set(HOUSE.map(h => h.id)), look = a => [a.art, a.name, a.line, a.ink].join("|");
     const W = SW * scale, H = SH * scale, R = N + BLADES.length;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -180,12 +184,12 @@ export function buildScreens({ scale = 1, ads = ADS } = {}) {
     const tab = new Float32Array(R * ROWS * 4), ttab = new THREE.DataTexture(tab, R, ROWS, THREE.RGBAFormat, THREE.FloatType);
     ttab.minFilter = ttab.magFilter = THREE.NearestFilter; ttab.needsUpdate = true;
     const mat = new THREE.ShaderMaterial({
-        name: "TimesSqScreens", vertexShader: VERT, fragmentShader: FRAG, fog: true, toneMapped: true,
+        name: "TimesSqScreens", defines: lite ? { LITE: 1 } : {}, vertexShader: VERT, fragmentShader: FRAG, fog: true, toneMapped: true,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { tSheet: { value: null }, tNews: { value: null }, tTab: { value: null }, uT: { value: 0 }, uBright: { value: 1 }, uNewsLen: { value: 65 }, uQuiet: { value: 0 }, uFlash: { value: 0 },
             uDig: { value: [0, 0, 0, 0, 0, 0, 0, 0] }, uDigN: { value: 2 }, uDigCell: { value: new THREE.Vector4(0, 1 - 4096 / SH, 128 / SW, 256 / SH) }, uYear: { value: 0 } }]),
     });
     const U = mat.uniforms; U.tSheet.value = tex; U.tNews.value = ntex; U.tTab.value = ttab;
-    const mesh = new THREE.Mesh(geometry(), mat); mesh.name = "TimesSqScreens"; mesh.matrixAutoUpdate = false;
+    const mesh = new THREE.Mesh(geometry(), mat); mesh.name = "TimesSqScreens"; mesh.renderOrder = -4; mesh.matrixAutoUpdate = false;
     const shown = new Array(R).fill(null);
     let t0 = 0, dirty = true;
     const at = (row, k, a, b, c, d) => { const o = (row * R + k) * 4; tab[o] = a; tab[o + 1] = b; tab[o + 2] = c; tab[o + 3] = d; ttab.needsUpdate = true; };

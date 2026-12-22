@@ -358,5 +358,7 @@ export function createCivic(q, opts = {}) {
     q("UPDATE civic_plaw SET target = '-' WHERE target = ?", pid);
     q("DELETE FROM civic_reports WHERE by = ?", pid);
   }
-  return { handle, releaseAll, count, cfg, posAt };
+  /** Who holds the office in `town` now (a player id; "" = nobody, or the town's own mayor). Read by ideas.mjs. */
+  function mayorOf(town) { if (opts.on && !opts.on()) return ""; schema(); const p = posAt(clock()), o = officeOf(town, p.term); return o && !o.removed ? o.owner || "" : ""; }
+  return { handle, releaseAll, count, cfg, posAt, mayorOf };
 }

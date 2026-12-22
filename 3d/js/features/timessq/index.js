@@ -74,7 +74,7 @@ function build(root) {
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", t0 = performance.now();
     T.root = root;
     T.P = buildPlace({ cheap: tier !== "high" }); root.add(T.P.group);
-    T.X = buildScreens({ scale: tier === "low" ? 0.5 : tier === "medium" ? 0.75 : 1, ads: adsNow() }); T.X.mesh.visible = false; root.add(T.X.mesh);
+    T.X = buildScreens({ scale: tier === "low" ? 0.5 : tier === "medium" ? 0.75 : 1, lite: tier === "low", ads: adsNow() }); T.X.mesh.visible = false; root.add(T.X.mesh);
     T.W = buildGlow({ mirror: tier !== "low", dry: tier === "high" }); root.add(T.W.group);
     for (const [x, z, r] of T.P.cols) { const w = ctx.manhattan.toWorld(x, z); ctx.town.addCollider({ x: w.x, z: w.z, r, kind: "wall", manhattan: true }); }
     // (what stands behind the tall fronts isn't drawn: the town's own line-of-sight test gets their footprints)

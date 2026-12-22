@@ -84,7 +84,7 @@ Keep every row in `STORE_LISTING.md` §4 and add one:
 
 | Data type | Collected by | Purposes | Linked to the user? | Used for tracking? |
 |---|---|---|---|---|
-| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices; a listed shop: its ticker (picked from a list), who holds how many shares, coins the game owes a player; a player's farm pen: which animals, their names picked from a list, the day each was bought; the words of a note a player places in the Western Wall in the game (never shown to other players; read by the developer without a name)) | The game | App Functionality, Analytics | **Yes** | No |
+| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices, an ad for it put together from fixed pictures, words and colours (nothing typed); a listed shop: its ticker (picked from a list), who holds how many shares, coins the game owes a player; a player's farm pen: which animals, their names picked from a list, the day each was bought; the words of a note a player places in the Western Wall in the game (never shown to other players; read by the developer without a name)) | The game | App Functionality, Analytics | **Yes** | No |
 
 The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the same (pet names added; the farm pen added the same day).
 

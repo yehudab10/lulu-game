@@ -6,7 +6,7 @@
 // THE SWITCH: `?adspend=1` on for a page, `?adspend=0` off; a test page (?test) follows `&enable=…adspend…`. Off = the square's own rota.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]adspend=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\badspend\b/.test(Q);
