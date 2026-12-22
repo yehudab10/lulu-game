@@ -33,10 +33,10 @@ const NF = 14, FLY = []; let flyM = null;
 /** A pie seen from any side: a tin, a crust, a heap of cream (a kugel, a knish… = the same shape in its own colour). */
 const pieGeo = () => bake([[new THREE.CylinderGeometry(0.17, 0.12, 0.06, 12), [0.8, 0.78, 0.74]], [new THREE.CylinderGeometry(0.185, 0.18, 0.03, 12), [0.87, 0.62, 0.32], 0, 0.035, 0], [new THREE.SphereGeometry(0.15, 10, 6), [1, 1, 1], 0, 0.045, 0, 1, 0.62, 1], [new THREE.SphereGeometry(0.07, 8, 5), [1, 1, 1], 0.02, 0.13, 0, 1, 0.8, 1], [new THREE.IcosahedronGeometry(0.03, 0), [0.9, 0.12, 0.15], 0.02, 0.2, 0]]);
 /** from, to: { x, y, z } · onHit() when it gets there (→ false: it missed, it goes splat on the ground behind) */
-export function throwIt(wid, from, to, onHit) {
+export function throwIt(wid, from, to, onHit, onWall = null) {
     if (FLY.length >= NF) FLY.shift();
-    const d = Math.hypot(to.x - from.x, to.z - from.z), T = clamp(d / 11, 0.16, 0.8);
-    FLY.push({ wid, x: from.x, y: from.y, z: from.z, vx: (to.x - from.x) / T, vz: (to.z - from.z) / T, vy: (to.y - from.y) / T + 0.5 * 9 * T, t: 0, T, onHit, r: Math.random() * 6 });
+    const d = Math.hypot(to.x - from.x, to.z - from.z), T = clamp(d / (WEAPONS[wid].speed || 11), WEAPONS[wid].speed ? 0.1 : 0.16, 0.9);
+    FLY.push({ wid, x: from.x, y: from.y, z: from.z, vx: (to.x - from.x) / T, vz: (to.z - from.z) / T, vy: (to.y - from.y) / T + 0.5 * 9 * T, t: 0, T, onHit, onWall, r: Math.random() * 6 });
     snd("whoosh", 0.5);
 }
 function tickFly(dt) {
@@ -49,9 +49,10 @@ function tickFly(dt) {
         const wall = f.t > 0.08 && f.y < 3.2 && solid(f.x, f.z, f.y, true);
         if (f.t >= f.T || wall || f.y < 0.1) {
             let ok = false; if (f.onHit && !wall && f.t >= f.T) { const h = f.onHit; f.onHit = null; ok = h() !== false; }
+            if (wall && f.onWall && f.onWall(f.x, f.z) !== false) ok = true;
             if (ok || wall || f.y < 0.12 || f.t > f.T + 0.6) { FLY.splice(i, 1); if (!ok) splash(f.x, Math.max(0.1, f.y), f.z, f.wid, 0.5); continue; }
         }
-        _q.setFromEuler(_e.set(1.2, Math.atan2(f.vx, f.vz), f.r + f.t * 9, "YXZ")); flyM.setMatrixAt(n, _m.compose(_p.set(f.x, f.y, f.z), _q, _s.setScalar(D.size || 1))); flyM.setColorAt(n++, _c.setRGB(...D.tint));
+        _q.setFromEuler(_e.set(1.2, Math.atan2(f.vx, f.vz), f.r + f.t * 9, "YXZ")); flyM.setMatrixAt(n, _m.compose(_p.set(f.x, f.y, f.z), _q, Array.isArray(D.size) ? _s.set(...D.size) : _s.setScalar(D.size || 1))); flyM.setColorAt(n++, _c.setRGB(...D.tint));
     }
     flyM.count = n; flyM.visible = n > 0; flyM.instanceMatrix.needsUpdate = true; flyM.instanceColor.needsUpdate = true;
 }

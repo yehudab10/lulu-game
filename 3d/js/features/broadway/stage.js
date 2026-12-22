@@ -20,7 +20,7 @@ import * as MIS from "./mishaps.js";
 
 const cl = v => Math.max(0, Math.min(1, v)), ease = u => { u = cl(u); return u * u * (3 - 2 * u); };
 /** Numbers that change at cues: keys { t, d, v: {…} }. at(t) is looked up, never stepped. */
-class Track {
+export class Track {
     constructor(v) { this.K = [{ t: -1e9, d: 0, p: v, v: Object.assign({}, v), a: v }]; }
     /** (cues may be written in any order: what comes after a new one starts from where it left things) */
     key(t, d, p) { const K = this.K, k = { t, d, p }; let i = K.length; while (i > 1 && K[i - 1].t > t) i--; K.splice(i, 0, k); for (; i < K.length; i++) { const q = K[i], a = q.a = {}, b = K[i - 1]; this.look(b, q.t, a); delete a.moving; q.v = Object.assign({}, a, q.p); } return this; }

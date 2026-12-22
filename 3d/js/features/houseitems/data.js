@@ -40,6 +40,14 @@ export const ITEMS = {
     broom: { name: "broom", emoji: "🧹", make: "broom", verbs: ["BONK"], uses: 0, pickup: "coat", bonk: "SWEEP" },
     // 🥧 (features/ruckus) a stack of cream pies: hold the button and let go — at somebody she faces, up to 9 m off
     pie: { name: "cream pie", emoji: "🥧", make: "pie", verbs: ["BONK", "EAT"], uses: 3, food: true, pickup: "counter", car: "TOSS" },
+    // 🥒 (features/ruckus, step 4: Fishel's suitcase) launchers: hold the button and let go. `lay` ones go on the sidewalk
+    sling: { name: "pickle slingshot", emoji: "🥒", make: "sling", verbs: ["BONK"], uses: 6 },
+    glove: { name: "glove on a spring", emoji: "🥊", make: "glove", verbs: ["BONK"], uses: 8 },
+    hose: { name: "seltzer hose", emoji: "🧯", make: "hose", verbs: ["BONK"], uses: 6, bonk: "SPRITZ" },
+    cannon: { name: "kugel cannon", emoji: "📯", make: "cannon", verbs: ["BONK"], uses: 3 },
+    cake: { name: "very suspicious cake", emoji: "🎂", make: "cake", verbs: ["BONK"], uses: 1 },
+    peel: { name: "banana peel", emoji: "🍌", make: "peel", verbs: ["LAY"], uses: 3 },
+    rake: { name: "rake", emoji: "🍂", make: "rake", verbs: ["LAY"], uses: 1 },
     spray: { name: "spray bottle", emoji: "🧴", make: "spray", verbs: ["BONK"], uses: 5, pickup: "sink", bonk: "SPRITZ" },
 };
 // the older seven: what they do from the car (one button, the hand item — nothing that takes her eyes off the road)
@@ -49,11 +57,11 @@ ITEMS.kugel.car = "TOSS"; ITEMS.chicken.car = "HORN";
  *  "USE"). {e} = the thing's emoji. A context row (contexts.js) brings its own `label`. */
 export const LABELS = {
     BONK: "{e} Bonk him!", GIVE: "{e} Give it to them", GIVE_owner: "{e} Give it back", GIVE_fayge: "{e} Give it to Fayge", GIVE_fav: "{e} Give them their favourite!",
-    EAT: "{e} Eat it (+❤️)", DROP: "{e} Set it down for the cop", SQUEAK: "{e} Squeak it", THROW: "{e} Throw it",
+    EAT: "{e} Eat it (+❤️)", DROP: "{e} Set it down for the cop", SQUEAK: "{e} Squeak it", THROW: "{e} Throw it", LAY: "{e} Leave it there. By accident.",
     WEAR: "{e} Put it on", UNWEAR: "{e} Take it off", SHOW: "{e} Show them", STOW: "{e} Put it away", TAKE: "{e} Take it out",
 };
 /** The short word on the 🎒 touch button. */
-export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
+export const SHORT = { BONK: "BONK", GIVE: "GIVE", EAT: "EAT", DROP: "SET DOWN", SQUEAK: "SQUEAK", THROW: "THROW", LAY: "OOPS", WEAR: "WEAR", UNWEAR: "OFF", SHOW: "SHOW", STOW: "AWAY", TAKE: "TAKE OUT", CTX: "DO IT" };
 /** What the street remembers (features/react: a deed in the block's eyes, once per prop + verb a played day). */
 export const MARKS = { SWEEP: { trusted: 1 }, WATER: { generous: 1 }, SQUEAK: { wild: 1 }, WEAR_lampshade: { wild: 1 }, GIVE: { generous: 1 }, GIVE_owner: { trusted: 1 }, GIVE_fayge: { generous: 1 }, GIVE_fav: { generous: 1 }, GIVE_kid: { generous: 1 }, WALK: { trusted: 1 }, RING: { wild: 1 } };
 /** 🌍 How long the WORLD takes to need it again (golden rule 14 › no hard limits — no "≤ N a day"): seconds of real time.

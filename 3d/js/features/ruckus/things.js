@@ -28,24 +28,33 @@ const LOOKS = {
         () => { const p = [[Cy(0.95, 0.95, 0.012, 14), [0.5, 0.62, 0.72], 0, 0.012, 0.1, 1, 1, 0.7], [B(0.46, 0.2, 0.4), BLUE, -0.4, 0.1, 0, 1, 1, 1, 0, 0.6, 0], [B(0.46, 0.2, 0.4), BLUE, 0.45, 0.2, 0.1, 1, 1, 1, 1.5, 0.3, 0]]; for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 0.3 + i * 0.05; p.push([B(0.07, 0.02, 0.05), GLASS, Math.cos(a) * r, 0.03, Math.sin(a) * r * 0.7, 1, 1, 1, 0.3, a, 0]); } return p; }],
     board: [() => [[B(0.66, 1.0, 0.04), WOOD, 0, 0.5, 0.17, 1, 1, 1, -0.22], [B(0.56, 0.8, 0.02), [0.14, 0.18, 0.16], 0, 0.52, 0.195, 1, 1, 1, -0.22], [B(0.66, 1.0, 0.04), WOOD, 0, 0.5, -0.17, 1, 1, 1, 0.22], [B(0.4, 0.05, 0.01), WHITE, 0, 0.74, 0.165, 1, 1, 1, -0.22], [B(0.44, 0.1, 0.01), [1, 0.85, 0.3], 0, 0.55, 0.206, 1, 1, 1, -0.22], [B(0.3, 0.05, 0.01), WHITE, 0, 0.38, 0.243, 1, 1, 1, -0.22]],
         () => [[B(0.66, 0.6, 0.04), WOOD, -0.25, 0.04, 0.1, 1, 1, 1, 1.5, 0, 0.4], [B(0.56, 0.4, 0.03), [0.14, 0.18, 0.16], 0.4, 0.05, 0.25, 1, 1, 1, 1.5, 0, -0.5], [B(0.3, 0.4, 0.04), WOOD, 0.2, 0.04, -0.3, 1, 1, 1, 1.5, 0, 1.1]]],
+    // (standing: a chalk X, the cleat the rope is tied to, the movers' sign)
+    piano: [() => [[B(1.9, 0.012, 0.13), WHITE, 0, 0.012, 0, 1, 1, 1, 0, 0.785], [B(1.9, 0.012, 0.13), WHITE, 0, 0.013, 0, 1, 1, 1, 0, -0.785], [B(0.1, 1.15, 0.1), [0.35, 0.35, 0.38], 1.9, 0.57, -2.2], [B(0.34, 0.07, 0.07), [0.8, 0.65, 0.2], 1.9, 1.08, -2.17], [B(0.6, 0.5, 0.04), [1, 0.85, 0.2], 1.0, 0.45, -2.1, 1, 1, 1, -0.15], [B(0.44, 0.06, 0.02), [0.1, 0.1, 0.1], 1.0, 0.54, -2.06, 1, 1, 1, -0.15], [B(0.34, 0.06, 0.02), [0.1, 0.1, 0.1], 1.0, 0.4, -2.04, 1, 1, 1, -0.15]],
+        () => { const D = [0.4, 0.17, 0.1], D2 = [0.52, 0.24, 0.14], p = [[B(0.9, 0.5, 0.4), D, -1.25, 0.2, -0.5, 1, 1, 1, 0.3, 0.4, 0.5], [B(0.8, 0.45, 0.4), D, 1.25, 0.18, -0.6, 1, 1, 1, -0.2, -0.5, -0.4], [B(1.5, 0.06, 0.5), D2, 0.1, 0.3, -1.25, 1, 1, 1, 0.4, 0.2, 0.16], [B(0.5, 0.3, 0.02), WHITE, -0.7, 0.03, 0.75, 1, 1, 1, 1.5, 0, 0.4], [B(0.09, 0.6, 0.09), D2, 0.95, 0.06, 0.5, 1, 1, 1, 1.5, 0.7]]; for (let i = 0; i < 20; i++) { const a = i * 2.4, r = 0.8 + i * 0.05; p.push([B(0.05, 0.03, 0.2), i % 3 ? WHITE : [0.08, 0.07, 0.09], Math.cos(a) * r, 0.02, Math.sin(a) * r * 0.8 + 0.2, 1, 1, 1, 0, a, 0]); } for (let i = 0; i < 4; i++) p.push([new THREE.TorusGeometry(0.16 + i * 0.03, 0.008, 4, 12, 5), [0.8, 0.7, 0.4], -0.5 + i * 0.3, 0.5 + (i % 2) * 0.1, -1.15, 1, 1, 1, i, i * 2]); return p; }],
     can: [() => [[Cy(0.27, 0.22, 0.75, 12), [0.42, 0.47, 0.5], 0, 0.38, 0], [Cy(0.29, 0.29, 0.04, 12), [0.34, 0.38, 0.41], 0, 0.77, 0], [Cy(0.28, 0.28, 0.03, 12), [0.34, 0.38, 0.41], 0, 0.55, 0], [Sp(0.24, 8, 4), [0.18, 0.18, 0.2], 0, 0.76, 0, 1, 0.55, 1]],
         () => { const p = [[Cy(0.27, 0.22, 0.75, 12), [0.42, 0.47, 0.5], 0, 0.26, 0, 1, 1, 0.85, 1.57, 0, 1.1], [Cy(0.29, 0.29, 0.03, 12), [0.34, 0.38, 0.41], 0.7, 0.03, 0.35]]; const C = [WHITE, [1, 0.85, 0.2], RED, BLUE, WOOD2]; for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.4 + i * 0.05; p.push([B(0.12, 0.05, 0.1), C[i % 5], Math.cos(a) * r - 0.3, 0.03, Math.sin(a) * r * 0.7, 1, 1, 1, 0, a, 0]); } return p; }],
 };
 
 // ── where they stand: by the shops' walls, the same for everybody (from the front's own number) ──
+/** Where toys.js stands: { fishel } — a front of this town's, clear of everything holy. */
+export const SPOTS = { fishel: null };
 export const LIST = [];          // { id, kind, x, z, h, f (the front's name), door, st: "up" | "bits" | "gone", t }
 let townId = "", root = null, mesh = null, mat = null, dirty = true, lastAt = null;
 const h01 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 function lay() {
     const T = ctx.town, id = T && T.active ? T.id : ""; if (id === townId && (LIST.length || !id)) return;
-    townId = id; LIST.length = 0; dirty = true; if (!id || !THINGS.towns.includes(id)) return;
+    townId = id; LIST.length = 0; SPOTS.fishel = null; dirty = true; if (!id || !THINGS.towns.includes(id)) return;
     const Q = quietPlaces(), KW = Object.entries(STUFF).filter(([, s]) => s.w), sum = KW.reduce((a, [, s]) => a + s.w, 0);
+    // (🧳 + 🎹: two fronts of their own up the avenue from the pizza shop, the same two for everybody)
+    const mid = ["pizza", "bakery", "bank"].map(k => { try { return T.spot(k); } catch (e) { return null; } }).find(s => s && s.x != null), good = mid ? (T.fronts || []).filter(f => f.ux != null && f.facade && f.door && !Q.some(q => Math.hypot(q.x - f.facade.x, q.z - f.facade.z) < 40)).map(f => ({ f, d: Math.hypot(f.facade.x - mid.x, f.facade.z - mid.z) })).filter(o => o.d > 14).sort((a, b) => a.d - b.d) : [];
+    const fi = good[0] && good[0].f, pf = fi && (good.find(o => Math.hypot(o.f.facade.x - fi.facade.x, o.f.facade.z - fi.facade.z) > 24) || {}).f;
     for (const f of T.fronts || []) {
         if (f.ux == null || !f.facade) continue;          // (world coords already)
         const u = { x: f.ux, z: f.uz }, n = { x: f.nx, z: f.nz }, at = f.facade;
         if (Q.some(q => Math.hypot(q.x - at.x, q.z - at.z) < 36)) continue;
         const W = Math.min(9, f.w || 8), h = Math.atan2(n.x, n.z), base = { f: f.name || "the shop", door: f.door, h, n, u };
         LIST.push(Object.assign({ id: `w${f.i}`, kind: "window", x: at.x + u.x * W * 0.25 + n.x * 0.1, z: at.z + u.z * W * 0.25 + n.z * 0.1, st: "up", t: 0 }, base));
+        if (f === fi || f === pf) { const o = W * 0.5 - 1.6, out = f === fi ? 0.75 : 2.6, q = Object.assign({ id: `p${f.i}`, kind: "piano", x: at.x + u.x * o + n.x * out, z: at.z + u.z * o + n.z * out, st: "up", t: 0 }, base); if (f === fi) SPOTS.fishel = q; else LIST.push(q); continue; }
         if (h01(f.i, 3) > THINGS.share) continue;
         let r = h01(f.i, 7) * sum, kind = KW[0][0]; for (const [k, s] of KW) { r -= s.w; if (r <= 0) { kind = k; break; } }
         const side = 1, off = W * 0.5 - 0.95 - h01(f.i, 11) * 0.6;          // (the window's end of the front: the door is at the other)
@@ -85,7 +94,7 @@ function pane(o) {
 /** how: "hit" (she swung at it) · "body" (somebody flew into it) · "food" · "bump" (she ran into it) · "other" (another player's) */
 export function smash(o, how, W, power = 0.6) {
     if (!o || o.st !== "up") return false;
-    const D = STUFF[o.kind], y = o.kind === "window" ? 1.4 : 0.7; o.st = "bits"; o.t = 0; o.how = how;
+    const D = STUFF[o.kind], y = o.kind === "window" || o.kind === "piano" ? 1.4 : 0.7; o.st = "bits"; o.t = 0; o.how = how;
     snd(D.snd); if (how === "hit" && W) snd(W.snd, power);
     fx.starBurst(o.x + o.n.x * 0.2, y, o.z + o.n.z * 0.2, 14, 4, D.pal, 1); fx.burst(o.x, y, o.z, D.pal, 16, 2.6, 0.45, 0.8, 1); fx.word(o.x, y + 1.1, o.z, say1(D.word), true); shake(0.22);
     if (o.kind === "window") pane(o); else dirty = true;
@@ -96,11 +105,11 @@ export function smash(o, how, W, power = 0.6) {
 /** The nearest thing standing in front of her: { thing, x, z, o, d } | null. windows: only when she has something to swing. */
 export function thingNear(me, ux, uz, r, windows) {
     let best = null, bd = r;
-    for (const o of LIST) { if (o.st !== "up" || (o.kind === "window" && !windows)) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * ux + dz * uz) / (d || 1) > 0.35) { bd = d; best = o; } }
+    for (const o of LIST) { if (o.st !== "up" || o.kind === "piano" || (o.kind === "window" && !windows)) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * ux + dz * uz) / (d || 1) > 0.35) { bd = d; best = o; } }
     return best && { thing: true, id: best.id, o: best, d: bd, x: best.x, z: best.z, get stunt() { return null; } };
 }
 /** The nearest one standing within r of a spot. */
-export function thingAt(x, z, r, windows = false) { let best = null, bd = r; for (const o of LIST) { if (o.st !== "up" || (!windows && o.kind === "window")) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } return best; }
+export function thingAt(x, z, r, windows = false) { let best = null, bd = r; for (const o of LIST) { if (o.st !== "up" || o.kind === "piano" || (!windows && o.kind === "window")) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } return best; }
 
 // ✋ a stack of cream pies off a table (a coin sink; what she does with them is her business)
 let pieT = null;
@@ -167,7 +176,7 @@ export function tickThings(dt) {
     draw(c); bumpT -= dt;
     for (const o of LIST) {
         if (o.st !== "up") { o.t += dt; if ((o.st === "gone" || o.st === "board") && o.t > THINGS.back || o.t > THINGS.back * 2) { if (Math.hypot(o.x - c.x, o.z - c.z) > 14) { o.st = "up"; o.t = 0; if (o.kind === "window") pane(o); else dirty = true; } } continue; }
-        if (o.kind === "window" || !me) continue;
+        if (o.kind === "window" || o.kind === "piano" || !me) continue;
         const dx = me.x - o.x, dz = me.z - o.z; if (dx > 0.95 || dx < -0.95 || dz > 0.95 || dz < -0.95) continue;
         // (she walks round it; at a run she goes through it)
         const d = Math.hypot(dx, dz) || 1e-3, R = 0.72, f = ctx.foot.debug.F, v = f ? Math.hypot(f.vel.x, f.vel.z) : 0;

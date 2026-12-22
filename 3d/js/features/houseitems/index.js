@@ -183,6 +183,7 @@ export function plan(it = cur()) {
         else if (v === "EAT") { if (ctx.G && ctx.G.hearts < ctx.G.maxHearts && R.eat < CAP.eat) return P(v, { lose: true }); }
         else if (v === "SQUEAK" || v === "WEAR" || v === "SHOW") return P(v);
         else if (v === "THROW") return P(v, { lose: true });
+        else if (v === "LAY") { if (ctx.ruckus && ctx.ruckus.canLay && ctx.ruckus.canLay()) return P(v); }
         // (DROP: only for a chasing cop, above)
     }
     return P("STOW");
@@ -204,6 +205,7 @@ export function use(opts = {}) {
         }
     }
     R.arm = ""; R.armT = 0; R.chipKey = "";
+    if (pl.verb === "LAY") { if (ctx.ruckus.lay(it.id)) { log("use", { id: it.id, verb: "LAY", target: null }); emit("stat", { id: "houseItemUses", n: 1 }); } return { verb: "LAY", target: null }; }          // (💥 features/ruckus: it's on the sidewalk)
     if (pl.verb === "CTX") return useContext(it, pl.ctx, (t, o) => say(t, o));
     const D = ITEMS[it.id], name = D.name, verb = pl.verb, target = pl.target || null;
     const L = LINES[D.bonkSay || D[verb.toLowerCase()] || verb] || LINES[verb];

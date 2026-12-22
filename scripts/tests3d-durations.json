@@ -6,7 +6,8 @@
    "fast": 242
   },
   "abroadmp": {
-   "slow": 321
+   "slow": 321,
+   "fast": 80
   },
   "abroadstow": {
    "fast": 17
@@ -24,7 +25,8 @@
    "fast": 78
   },
   "airport": {
-   "slow": 5735
+   "slow": 5735,
+   "fast": 914
   },
   "airport-stage3": {
    "slow": 590,
@@ -62,7 +64,8 @@
    "fast": 162
   },
   "arrestparty": {
-   "slow": 671
+   "slow": 671,
+   "fast": 125
   },
   "artpass": {
    "fast": 52
@@ -219,13 +222,15 @@
    "slow": 438
   },
   "careersdashare": {
-   "slow": 632
+   "slow": 632,
+   "fast": 119
   },
   "careersdiploma": {
    "slow": 221
   },
   "careersfamnet": {
-   "slow": 746
+   "slow": 746,
+   "fast": 93
   },
   "careersfarm": {
    "slow": 421
@@ -246,7 +251,8 @@
    "slow": 167
   },
   "careersmayor": {
-   "slow": 294
+   "slow": 294,
+   "fast": 33
   },
   "careersmayor2": {
    "slow": 807
@@ -270,19 +276,23 @@
    "slow": 474
   },
   "careersnightshare": {
-   "slow": 922
+   "slow": 922,
+   "fast": 153
   },
   "careersnursing": {
    "slow": 311
   },
   "careerspics": {
-   "slow": 1277
+   "slow": 1277,
+   "fast": 350
   },
   "careersplaw": {
-   "slow": 844
+   "slow": 844,
+   "fast": 72
   },
   "careersplawcourt": {
-   "slow": 749
+   "slow": 749,
+   "fast": 158
   },
   "careersplawout": {
    "fast": 58
@@ -297,10 +307,12 @@
    "fast": 3
   },
   "careersshare": {
-   "slow": 317
+   "slow": 317,
+   "fast": 89
   },
   "careersstranger": {
-   "slow": 144
+   "slow": 144,
+   "fast": 53
   },
   "careersturf": {
    "fast": 24
@@ -454,16 +466,19 @@
    "fast": 163
   },
   "coneyparkmp": {
-   "slow": 669
+   "slow": 669,
+   "fast": 260
   },
   "coneyparkmp2": {
-   "slow": 455
+   "slow": 455,
+   "fast": 360
   },
   "coneyparkpad": {
    "fast": 62
   },
   "coneyparkpals": {
-   "slow": 335
+   "slow": 335,
+   "fast": 233
   },
   "coneyparktouch": {
    "fast": 54
@@ -524,7 +539,8 @@
    "fast": 227
   },
   "crimefriends": {
-   "slow": 3404
+   "slow": 3404,
+   "fast": 360
   },
   "crimeshare": {
    "fast": 74
@@ -675,7 +691,8 @@
    "fast": 59
   },
   "fedprisonyard": {
-   "slow": 731
+   "slow": 731,
+   "fast": 119
   },
   "feel": {
    "slow": 270,
@@ -731,29 +748,34 @@
   },
   "friends": {
    "slow": 1869,
-   "fast": 106
+   "fast": 159
   },
   "friendsform": {
-   "slow": 11
+   "slow": 11,
+   "fast": 27
   },
   "friendsgames": {
-   "slow": 340
+   "slow": 340,
+   "fast": 105
   },
   "friendshunt": {
-   "slow": 910
+   "slow": 910,
+   "fast": 275
   },
   "friendsjobs": {
    "slow": 239,
    "fast": 98
   },
   "friendsjoin": {
-   "slow": 608
+   "slow": 608,
+   "fast": 150
   },
   "friendsplaying": {
    "fast": 73
   },
   "friendsride": {
-   "slow": 396
+   "slow": 396,
+   "fast": 138
   },
   "friendsui": {
    "fast": 28
@@ -841,11 +863,12 @@
    "slow": 376
   },
   "homes": {
-   "slow": 650
+   "slow": 650,
+   "fast": 114
   },
   "hometown": {
    "slow": 761,
-   "fast": 27
+   "fast": 114
   },
   "hotel": {
    "fast": 77
@@ -954,7 +977,8 @@
    "fast": 107
   },
   "lapseam": {
-   "slow": 541
+   "slow": 541,
+   "fast": 74
   },
   "law": {
    "slow": 1180,
@@ -1215,7 +1239,8 @@
    "fast": 21
   },
   "mpworld": {
-   "slow": 2093
+   "slow": 2093,
+   "fast": 230
   },
   "multiplayer": {
    "slow": 203,
@@ -1262,7 +1287,8 @@
    "fast": 182
   },
   "overflow": {
-   "slow": 51
+   "slow": 51,
+   "fast": 15
   },
   "parking": {
    "slow": 489,
@@ -1277,23 +1303,27 @@
   },
   "partners": {
    "slow": 1632,
-   "fast": 80
+   "fast": 225
   },
   "partners2": {
    "slow": 887,
-   "fast": 172
+   "fast": 137
   },
   "partners3": {
-   "slow": 382
+   "slow": 382,
+   "fast": 77
   },
   "partners4": {
-   "slow": 215
+   "slow": 215,
+   "fast": 78
   },
   "partners5": {
-   "slow": 344
+   "slow": 344,
+   "fast": 74
   },
   "partners6": {
-   "slow": 1132
+   "slow": 1132,
+   "fast": 150
   },
   "party": {
    "slow": 360,
@@ -1308,7 +1338,7 @@
   },
   "partyhang": {
    "slow": 1009,
-   "fast": 178
+   "fast": 128
   },
   "partyheist": {
    "slow": 275,
@@ -1335,19 +1365,22 @@
    "fast": 82
   },
   "petskit": {
-   "slow": 412
+   "slow": 412,
+   "fast": 167
   },
   "petsmp": {
    "fast": 84
   },
   "petspics": {
-   "slow": 1264
+   "slow": 1264,
+   "fast": 188
   },
   "petsrules": {
    "fast": 3
   },
   "petstore": {
-   "slow": 1826
+   "slow": 1826,
+   "fast": 200
   },
   "phone": {
    "slow": 410,
@@ -1454,6 +1487,9 @@
   "propsanim": {
    "fast": 18
   },
+  "propsbag": {
+   "fast": 48
+  },
   "propsthin": {
    "fast": 38
   },
@@ -1461,7 +1497,8 @@
    "fast": 16
   },
   "protestsync": {
-   "slow": 618
+   "slow": 618,
+   "fast": 87
   },
   "purpose1": {
    "fast": 22
@@ -1479,13 +1516,16 @@
    "fast": 15
   },
   "purpose3pics": {
-   "slow": 604
+   "slow": 604,
+   "fast": 275
   },
   "purpose3pics2": {
-   "slow": 1755
+   "slow": 1755,
+   "fast": 174
   },
   "purpose3shop": {
-   "slow": 257
+   "slow": 257,
+   "fast": 102
   },
   "qa": {
    "slow": 753,
@@ -1613,7 +1653,7 @@
   },
   "qafriends": {
    "slow": 890,
-   "fast": 64
+   "fast": 186
   },
   "qafriends2": {
    "slow": 468,
@@ -1733,6 +1773,9 @@
   "robbery5a": {
    "fast": 80
   },
+  "robbery5b": {
+   "fast": 119
+  },
   "robbery5c": {
    "fast": 18
   },
@@ -1790,6 +1833,9 @@
   "safes3": {
    "fast": 35
   },
+  "safes4": {
+   "fast": 63
+  },
   "safes5": {
    "fast": 40
   },
@@ -1827,6 +1873,9 @@
   "secretarydoors": {
    "fast": 22
   },
+  "secretaryfrumie": {
+   "fast": 84
+  },
   "secretarywork": {
    "fast": 20
   },
@@ -1845,8 +1894,12 @@
   "secrets5": {
    "fast": 25
   },
+  "secretsfit": {
+   "fast": 92
+  },
   "secretspics": {
-   "slow": 275
+   "slow": 275,
+   "fast": 53
   },
   "secretsrules": {
    "fast": 4
@@ -1862,7 +1915,8 @@
    "fast": 218
   },
   "sharedrooms": {
-   "slow": 1467
+   "slow": 1467,
+   "fast": 153
   },
   "sharedtown": {
    "fast": 83
@@ -1984,7 +2038,7 @@
   },
   "together": {
    "slow": 2067,
-   "fast": 147
+   "fast": 393
   },
   "towhome": {
    "fast": 205
@@ -2006,7 +2060,11 @@
    "fast": 63
   },
   "trade": {
-   "slow": 282
+   "slow": 282,
+   "fast": 87
+  },
+  "tradefarm": {
+   "fast": 30
   },
   "traderules": {
    "fast": 44

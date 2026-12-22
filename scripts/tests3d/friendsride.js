@@ -120,7 +120,9 @@ async function body(t, pages) {
   if (!await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH again", 60000)) console.log("   diag:", JSON.stringify(await diag(A, B)));
   await B.game(`(ctx.together.debug.ride.S.near && ctx.together.debug.ride.ride(ctx.together.debug.ride.S.near), true)`);
   const asked = await A.until(`ctx.friends.joinAsks().length === 1`, "A: B's ask (one chip)", 60000);
-  await A.frames(4);
+  // (the chip looks for an ask a few times a second, not every frame — and not while a pop-up may not show: up to 5 s, and why if not)
+  if (asked && !await A.until(`(() => { const c = document.getElementById("frChip"); return !!c && c.offsetParent !== null && /wants to join/.test(c.textContent); })()`, "A: the chip shows", 5000))
+    console.log("   no chip:", JSON.stringify(await A.L(`import("./js/hud.js").then(H => { const c = document.getElementById("frChip"); return { blocked: H.popupsBlocked(), phone: !!(__lulu3d.ctx.phone && __lulu3d.ctx.phone.isOpen), chip: c && [c.style.display, c.textContent, c.offsetParent !== null], state: __lulu3d.state, objective: (document.querySelector("#slot-center") || {}).textContent }; })`)));
   const chip = await A.L(`(() => { const c = document.getElementById("frChip"); return c && c.offsetParent !== null ? c.textContent : ""; })()`);
   t.check("A = ask me: ONE quiet chip on A (no pop-up)", asked && /wants to join/.test(chip), chip);
   if (asked) {

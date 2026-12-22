@@ -11,9 +11,12 @@
 | lookpass5jump | Jumping just after a turn or a step, her legs sprang up to 46° in one frame (the planted feet let go at once). They ease out: ≤ 22°. The test asks at the moments that showed it. |
 | idlelife (budget) | On public comment night City Hall sends its two waiting people home; taken out before they were ever drawn, they kept their places in the skinned-people budget for another 10 s of play. Whoever is taken out of a scene now leaves it at the next look. |
 
+| friendsgames | **The 3-2-1 of a race rolled both cars BACK at up to 4.6 m/s** (the brake pedal is reverse at a standstill), one of them out of town. They're held now; the test asks they stand still till GO. |
+| partners2 | Two friends caught and out again who start a new crime together within seconds were each chased alone (their last crew's tail counted as "already partners"). They're partners again. |
+
 ## A rule that's gone (a)
 
-tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · careersbcba (a same-day resit is a price: "Again? Today?").
+tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · careersbcba (a same-day resit is a price: "Again? Today?") · qa26b (📱 Jobs: what she CAN take first, why she can't drive one is one line under it — the owner, 12-21).
 
 ## Load, timing, the test itself (c)
 
@@ -29,9 +32,21 @@ tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · car
 | crimecar | Her cart compared with a place read before the wait (3.04 m, line 3). Both at once. |
 | partners ("one court clock", red every night) | Not a drift: the pair's clock stands at 8 s while one is on her way in and starts over at 22 when she's there. The test put its 240 s on top before the guest's had started over (22 − 8 = 14 s apart). It waits for both; the line is 3 s now, it was 6. |
 | friends | Only the group's host ends a race; the test asked A. |
+| sharedrooms, careersshare | On the fast clocks a wait's `import("./js/…")` was looked up beside `core/testclock.js`. It means the page's folder now. |
+| worldlook3 | The kerbs were re-parked since 12-05: no car near any of its views, and a car beside her on foot is lifted out as its own object, which the count left out. |
+| carcare ("never got up to speed", not reproduced last night) | Seven seconds of gas from the kerb with no hand on the wheel ended in whatever stood there. She starts rolling down a clear avenue. |
+| friendsride ("ask me") | The chip looks for an ask every 0.4 s; the test looked for the chip after 0.13 s. It waits for it (≤ 5 s) and says why if it isn't there. |
+| partyhang | Its second gesture came inside the 0.9 s after the greeting's own wave. |
+| multiplayer | Sleeps in real time beside a scripted peer: stays on the old clock (203 s). |
 | petspics | One frame; a goofy dog stops for a sniff. Two seconds of looks. |
 
 airport (the kerb, reported red on main by ci/subway): not reproduced: the kerb parts pass on that main and the whole file passes here, on the new clock.
+
+## Not explained (watch them)
+
+- **qafriends**: a passenger's camera jumped 22 m once when the driver was arrested mid-ride (1 of 4 runs here; the other three clean).
+- **qa14**: her car stopped or knocked out on one stretch of the lap, on CI and once here, then clean three times; the test now says what hit her.
+- **lookpass5jump**'s cousin, the arms off a walk: 25.4° a frame at take-off (the line for a stand is 25°); not touched.
 
 ## The night run finishes
 

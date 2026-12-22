@@ -434,6 +434,7 @@ function tickCar(dt) {
 export const VERB_ACT = {
     BONK: D => D.bonk || "BONK", EAT: "EAT", DROP: "DROP", SQUEAK: "SQUEAK", THROW: D => D.bonk || "SPLOOSH", GIVE: "GIVE",
     WEAR: "WEAR", UNWEAR: "UNWEAR", SHOW: "SHOW", STOW: "STOW", TAKE: "TAKE", ARM: "OFFER", FRY: "FRY",
+    LAY: "DROP",
     "CAR:TOSS": "car:TOSS", "CAR:HORN": "car:HORN", "CAR:GIVE_AVIGAIL": "car:GIVE", "CAR:WEAR": "car:WEAR", "CAR:none": "car:SHOW", "CAR:ARM": "car:SHOW",
 };
 /** The animation kind for a verb (+ the item's data) → "BONK" | "car:TOSS" | … | null (no entry: a bug the test catches). */
@@ -448,7 +449,9 @@ export const WIRE = ["BONK", "SPRITZ", "THWUMP", "BLOW", "SPLOOSH", "SWEEP", "EA
     // 💥 features/ruckus: RK:<weapon>:<1 = a big one> (drawn by ctx.ruckus.playOther; still append only)
     ...["hands", "pan", "rollingpin", "pillow", "broom", "chicken", "herring", "kugel", "trophy", "lampshade"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]), "SLAP",
     // (ruckus, step 2: food)
-    ...["pie", "seltzer"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`])];
+    ...["pie", "seltzer"].flatMap(w => [`RK:${w}:0`, `RK:${w}:1`]),
+    // (ruckus, step 4: launchers. 56 codes now — multiplayer/net.js drops anything from 64 up: raise that first, then add)
+    ...["sling", "glove", "hose", "cannon", "cake"].map(w => `RK:${w}:1`)];
 /** The world around ANOTHER player's walker (a Person): the street's particle pool, floaters, the scene. */
 export function otherEnv(person) {
     if (!person || !person.obj) return null;

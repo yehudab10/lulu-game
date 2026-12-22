@@ -54,7 +54,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 module.exports = {
   name: "multiplayer",
-  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
+  fast: false,     // (it sleeps in real time beside a scripted peer that drives past her: at real speed the peer is out of sight by then)
   query: `&enable=multiplayer&mpurl=${encodeURIComponent(URL)}`,
   save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink" },
   async run(t) {

@@ -74,7 +74,15 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 - The lawyer takes 12 coins once per hit person: a cost, never a payout. Nothing pays her.
 - A roll in the wind-up calls it off; ✋ puts her fists down.
 
-## Hand-over (steps 1 + 2 + 3 are on main and ON since 2026-12-22, `3e8afdd`; step 4 not started)
+- **Step 4.** No fireworks and no cake left lying about to go off: the cake is handed to one person, who lifts the lid. No bucket over a door (doors are other features'). Launchers never cost her a heart when they go off the wrong way. Fishel's price rises with each thing bought or taken and eases off in ~20 min; nothing can be sold back.
+- Cars, a crane, a wrecking ball (kind 5) are left out: a vehicle used on people is too near the line above, and the street's traffic already jumps aside.
+- **Step 5.** Only in a 👯 group (both already chose each other), never strangers. The switch is each player's own, off; with it off an ask never shows and nobody is told. Nothing used up may be swung at a friend. In a group the street's people are still left alone.
+
+## Hand-over (steps 1–5 built, all ON, 2026-12-22)
+**Step 0 (looked at):** the grudge and the collector read well in motion (`scripts/looktest/ruckuscomes.js`). LOW, 4 alternated pairs (`ruckusperfgym.js`): a street fight 61.9 → 61.0 ms a frame, the gym's bout 21.8 → 26.7 ms (still lighter than the street).
+**Step 4:** `toys.js` + `TOYS` (ARCHITECTURE › Launchers). **Step 5:** `pals.js` + `PALS` (ARCHITECTURE › With a friend).
+**Left over:** food fights in a room (a wedding, the pizza shop) · grudges that bring a launcher · friends seeing each other's traps (they lie on her own screen only, and nobody else's player can slip on one) · the WIRE has 56 of 64 codes.
+
 **What's there** (how to add things: ARCHITECTURE › Ruckus):
 - step 1: the engine, hands + props, seven answers + four kinds of onlookers, somebody who hits back, cousins, law, memory, ⚙️ gentle, the 🥊 button, strangers see it.
 - step 2: `guests.js` (the cop on her tail, the pickpocket, the porch pirate fly, then their own story goes on) · `food.js` (pies, a thrown kugel, seltzer; cream on faces; the food fight) · `things.js` (what stands outside the
@@ -87,6 +95,3 @@ Phone: the 🎒 / fist button. Pad: D-pad ↓, and R2's neighbour □ stays the 
 `ctx.town.fronts` are WORLD coords; `HZ.list` of features/animals is emptied and filled every tick (copy it); two white eye holes and drips on a face = a skull, not a pie.
 **Not done:** the grudge / the collector were tested, not yet looked at in motion (the mugging was) · food fights only in the street (a wedding, the pizza shop: offer the room's people as `brawl.js` does) · the friends' view of a thrown pie / a broken window has its test in `ruckusfriends` · three of the crooks fly; the moped snatcher (he's riding), robbery's nephews and heist's people don't (offer them: `ctx.ruckus.addGuest`) · no long "no faucet" sim yet: nothing in here pays, everything costs (needed the moment something pays).
 **The wire:** `RK:…` codes live in houseitems' WIRE: append at the END only.
-**Next, step 4** (launchers, traps, machines: made-up and silly, never a real gun): a weapon row with `throws` / `jet` is most of a launcher (the kugel cannon, the pickle slingshot, the seltzer hose, the glove on a spring); they backfire (a chance in the row → `HER.hit` with power < 0.55 = no heart); a trap = a thing in `things.js`
-that somebody walks into (banana peel, rake, paint bucket, a very suspicious cake = cream, never a bomb); bought from somebody shady. A new bag item needs its row in houseitems' data + its `RK:` code at the END of the WIRE. Nobody on a street with a child / an animal near; gentle = none of the launchers.
-**Then step 5, friends who BOTH agree:** the ring is the natural place (`gym.js`' `shareCast` already shows others who she's boxing): an ask, a yes, each device decides what lands on its own player, off by default, a silent no, block ends it. The store's note says "never other players": correct it in the same landing (≤ 4,000 characters; it's at 3,995).

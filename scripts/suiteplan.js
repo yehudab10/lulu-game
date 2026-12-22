@@ -10,7 +10,7 @@
 // has to be made quicker (`fast: "real"`: scripts/smoke3d.js) or split in two long before that.
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
-const MAX = 16, TARGET = 100, UNKNOWN = 150, START = 20;       // (START s a file: its page, its boot, the browser between two files)
+const MAX = 16, TARGET = 100, UNKNOWN = 150, START = 3;       // (START s between two files: the measured seconds hold a file's own boot already)
 const split = (s, sep) => (s || "").split(sep).map(x => x.trim()).filter(Boolean);
 
 /** The files' clock, as the harness sees it on CI: a file that gave its slow clock up has no use for its old slow time. */

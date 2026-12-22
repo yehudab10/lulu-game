@@ -36,21 +36,34 @@ export const WEAPONS = {
     seltzer: { name: "a seltzer bottle", weight: 0.3, reach: 2, far: 5.5, jet: true, noise: 0.6, how: "poke", quick: "poke", snd: "hiss", pal: "water", word: ["PSSSSHT!", "TWO CENTS PLAIN!"], soft: ["PSSHT!"], charge: "ASSAULT WITH SELTZER", spin: 1 },
     knish: { name: "a knish", weight: 0.3, reach: 1.4, how: "toss", quick: "toss", snd: "thud", pal: "crumb", word: ["KNISHED!"], soft: ["BONK!"], spin: 0 },
     slaw: { name: "coleslaw", weight: 0.1, reach: 1.4, how: "toss", quick: "toss", snd: "slap", pal: "slaw", word: ["SLAWED!"], soft: ["SPLUT!"], spin: 0 },
+    // 🥒 step 4: launchers (toys.js). `launch`: never in gentle, no quick one, it's the thing that flies · speed m/s · kick: it shoves HER back ·
+    //    back: how often it goes off the wrong way (twice that when she overwinds it: it rattles) · uses: houseitems' row
+    sling: { name: "a pickle slingshot", launch: true, weight: 0.35, reach: 1.4, far: 14, throws: true, speed: 21, back: 0.07, noise: 0.3, how: "pull", quick: "pull", snd: "twang", pal: "pickle", word: ["DILLED!", "THWACK!", "HALF SOUR!"], charge: "ASSAULT WITH A PICKLE", spin: 1 },
+    glove: { name: "a boxing glove on a spring", launch: true, weight: 0.8, reach: 1.4, far: 5.5, spring: true, back: 0.1, noise: 0.7, how: "poke", quick: "poke", snd: "sock", pal: "star", word: ["BOI-OI-OING!", "SPRUNG!"], charge: "ASSAULT BY SPRING", spin: 2 },
+    hose: { name: "a seltzer hose", launch: true, weight: 0.5, reach: 2, far: 8, jet: true, wide: 3, kick: 2, back: 0.08, noise: 0.8, how: "hip", quick: "hip", snd: "hiss", pal: "water", word: ["FWOOOSH!", "EXTRA BUBBLES!"], charge: "ASSAULT WITH A SELTZER HOSE", spin: 2 },
+    cannon: { name: "a kugel cannon", launch: true, weight: 1, reach: 1.6, far: 17, throws: true, speed: 19, kick: 6, back: 0.12, noise: 1, how: "hip", quick: "hip", snd: "thud", pal: "crumb", word: ["KA-KUGEL!", "NOODLED!"], charge: "DISCHARGING A KUGEL WITHIN CITY LIMITS", spin: 2 },
+    cake: { name: "a very suspicious cake", launch: true, weight: 0.45, reach: 2, far: 2.6, gift: true, back: 0.18, noise: 0.6, how: "hip", quick: "hip", snd: "splat", pal: "cream", word: ["SURPRISE!", "MANY HAPPY RETURNS!"], charge: "ASSAULT WITH A BIRTHDAY", spin: 1 },
+    // what lies on the sidewalk, and what hangs over it (`trap`: never swung)
+    peel: { name: "a banana peel", trap: true, weight: 0.3, reach: 1, noise: 0.4, how: "poke", quick: "poke", snd: "slip", pal: "peel", word: ["WHOOOPS!", "SLIP!", "AND DOWN!"], charge: "LEAVING A BANANA PEEL", spin: 0 },
+    rake: { name: "a rake", trap: true, weight: 0.4, reach: 1, noise: 0.8, how: "poke", quick: "poke", snd: "knock", pal: "star", word: ["THWONK!", "RAKED!"], charge: "LEAVING A RAKE OUT", spin: 0 },
+    piano: { name: "a piano", trap: true, weight: 1, reach: 1, noise: 1, how: "poke", quick: "poke", snd: "piano", pal: "wood", word: ["C SHARP! …B FLAT!", "KA-PLONNNG!"], charge: "DROPPING A PIANO", spin: 0 },
     // theirs
     handbag: { name: "her handbag", weight: 0.8, reach: 1.5, noise: 0.7, how: "swat", quick: "swat", snd: "thud", pal: "star", word: ["HANDBAG!", "THWOCK!"], soft: ["BAG!"], spin: 1 },
 };
 /** What in her bag is swung as itself (the rest — a challah is food and a gift, a hat is somebody's — stays put: bare hands). */
-export const weaponOf = id => (WEAPONS[id] && WEAPONS[id].charge && id !== "hands" ? id : "hands");
+export const weaponOf = id => (WEAPONS[id] && WEAPONS[id].charge && !WEAPONS[id].trap && id !== "hands" ? id : "hands");
 
 export const PAL = {
     star: [[1, 0.93, 0.35], [1, 0.8, 0.22], [1, 1, 0.92]], feather: [[1, 1, 1], [0.96, 0.96, 0.99], [0.93, 0.9, 0.97]], dust: [[0.82, 0.77, 0.68], [0.72, 0.67, 0.6], [0.9, 0.87, 0.8]],
     cream: [[1, 1, 0.97], [1, 0.97, 0.9], [1, 0.93, 0.8]], slaw: [[0.85, 0.95, 0.7], [0.95, 0.6, 0.35], [0.97, 0.98, 0.9]], glass: [[0.75, 0.92, 1], [1, 1, 1], [0.55, 0.8, 0.92]], melon: [[0.95, 0.25, 0.28], [0.3, 0.6, 0.25], [1, 0.5, 0.45]], china: [[1, 1, 1], [0.4, 0.55, 0.9], [0.93, 0.93, 0.96]], wood: [[0.78, 0.58, 0.35], [0.62, 0.43, 0.25], [0.9, 0.75, 0.5]], junk: [[1, 0.85, 0.2], [0.9, 0.3, 0.25], [0.95, 0.95, 0.95]],
+    pickle: [[0.45, 0.65, 0.2], [0.7, 0.85, 0.35], [0.95, 1, 0.8]], peel: [[1, 0.88, 0.25], [1, 0.95, 0.6], [0.8, 0.77, 0.68]],
     flour: [[1, 0.99, 0.95], [0.96, 0.93, 0.86]], water: [[0.45, 0.78, 1], [0.8, 0.93, 1], [1, 1, 1]], crumb: [[0.85, 0.62, 0.3], [0.95, 0.78, 0.45], [0.7, 0.48, 0.22]],
 };
 
 /** 🥧 What flies and what sticks (food.js). */
 export const FOOD = {
     pie: { tint: [1, 1, 1], sticks: true }, kugel: { tint: [0.92, 0.72, 0.42], sticks: true, size: 1.05 }, knish: { tint: [0.85, 0.62, 0.35], size: 0.7 }, slaw: { tint: [0.86, 0.95, 0.72], sticks: true, size: 0.8 }, seltzer: { tint: [0.8, 0.93, 1] },
+    sling: { tint: [0.42, 0.62, 0.2], size: [0.42, 1.7, 0.42] }, cannon: { tint: [0.92, 0.7, 0.38], size: [1.9, 1.9, 1.9] }, cake: { tint: [1, 0.95, 0.97], sticks: true },
     /** the fight: r m round it · at most `max` throwing · secs till it burns out · her: how often they mean HER */
     fight: { r: 11, max: 6, secs: 17, her: 0.3,
         join: ["I've been waiting MY WHOLE LIFE for this!", "Not my good SHIRT! …okay, NOW it's on.", "FOOD FIIIIIGHT!", "I had this pie for a RECIPE CLUB!", "For the BLOCK ASSOCIATION!"],
@@ -66,6 +79,8 @@ export const STUFF = {
     seltzer: { w: 2, cost: 12, snd: "smash", pal: "glass", word: ["KER-FIZZ!", "TINKLE!"], charge: "UNLAWFUL FIZZ", lines: ["The DEPOSIT on those bottles! FIVE CENTS! EACH!", "Do you know how hard it is to FIND a seltzer man?!"] },
     board: { w: 3, cost: 8, snd: "crack2", pal: "wood", word: ["KRAK!", "TIMBER!"], charge: "ASSAULT ON A SIGN", lines: ["My SIGN! I spelled everything RIGHT on that one!", "It said SALE! Not SAIL!"] },
     can: { w: 3, cost: 5, snd: "clang", pal: "junk", word: ["CLANG!", "TRASHED!"], charge: "LITTERING (ENTHUSIASTICALLY)", lines: ["I JUST took that out!", "That was ORGANISED! There was a SYSTEM!"] },
+    // (it hangs over the sidewalk on a rope: ✋ on the rope lets it go — toys.js)
+    piano: { w: 0, cost: 60, snd: "piano", pal: "wood", word: ["KA-PLONNNG!", "C SHARP! …B FLAT!"], charge: "DROPPING A PIANO", lines: ["My MOTHER'S piano! It survived the BRONX!", "One coffee! I went for ONE COFFEE!", "Third floor! It was going to the THIRD FLOOR!"] },
     window: { w: 0, cost: 28, snd: "smash", pal: "glass", word: ["CRASH!", "KSSSHHH!"], charge: "BREAKING A WINDOW", lines: ["My WINDOW! I just had it WASHED!", "A DOOR! We have a DOOR! It's right THERE!"] },
 };
 export const THINGS = {
@@ -74,6 +89,22 @@ export const THINGS = {
     body: ["He came through my WHAT?!", "I heard a crash. I heard a SCREAM. I heard my INSURANCE go up."],
     paid: ["{n} coins. And I'm being NICE.", "Good. {n}. Now help me sw— no. Don't touch ANYTHING."], tab: ["{n}. And that's WITH the other one. We TALK on this avenue.", "{n}. Moishe down the block told me ALL about you."],
     broke: ["THIS is what you have?! …I'll write down the rest.", "I'm putting it on a TAB. The whole AVENUE has the tab."], ran: ["Run! RUN! We know your MOTHER!", "It goes on your TAB! We ALL have the tab!"],
+};
+
+/** 🧳 Step 4: Fishel's suitcase, what lies about, the piano (toys.js).
+ *  A price goes up by `rise` for each thing she bought lately (it's one suitcase) and drifts back over `ease` ms. steal: the odds he doesn't notice, less each time. */
+export const TOYS = {
+    row: { sling: { price: 16, line: "Pickles that FLY." }, glove: { price: 30, line: "The hand of friendship. Stand back." }, hose: { price: 26, line: "Two cents plain, at eighty pounds pressure." }, cannon: { price: 55, line: "My aunt's recipe. The recipe is CEMENT." },
+        cake: { price: 12, line: "Don't ask what's in it. Don't stand near it." }, peel: { price: 6, line: "Three. Slightly used." }, rake: { price: 9, line: "It's a rake. …just don't step on it." } },
+    order: ["sling", "peel", "glove", "cake", "hose", "rake", "cannon"], rise: 0.25, ease: 20 * 60e3, steal: 0.55, cop: 22, psst: 11,
+    name: "Fishel", spot: "🧳 FISHEL'S SUITCASE", swipe: "👀 \"Is that your MOTHER?\" (take one)", no: "Just looking.",
+    pitch: ["Novelties! Practical jokes! No refunds, no names, no eye contact.", "You look like a girl with a grievance.", "All legal. In Delaware."],
+    hey: ["Psst! You like pickles? You like SPEED?", "Psst. Every neighbor's a volunteer.", "Whoopee cushions, spring gloves, a cannon… hello!"],
+    sold: ["You never met me. Regards to your mother.", "It points THAT way. …mostly.", "If it rattles, let go. If it hums, run."], poor: "This is a SUITCASE, not a charity.", full: "Two hands, two pockets, all full. Come back lighter.",
+    got: ["*looks at the sky* My mother's in FLORIDA. …hey!", "WHERE? …Mama? …MAMA?"], caught: ["My mother's been in FLORIDA since '89.", "I INVENTED that one, sweetheart."], shut: ["Socks. I'm selling SOCKS, officer."], kids: "Hi, kids! …nothing. It's a suitcase of HOMEWORK.",
+    trap: { arm: 2.2, r: 0.52, stay: 240, most: 9, lines: { peel: ["Who LEAVES that there?! …oh, my back.", "A PEEL! Like in the PICTURES!"], rake: ["Every fall. EVERY fall.", "Right in the glasses!"] } },
+    piano: { r: 1.45, up: 4.1, fall: 0.62, kids: 9, pets: 3, pet: "Not with an ANIMAL there. What am I, a monster?", back: 0.16, label: "🎹 LET GO OF THE ROPE", none: "*looks both ways* …nobody under it. Where's the fun.", line: ["It's just a rope. What could it be holding.", "Oops. In advance."], flat: ["*plink*", "…I think I'm in B flat.", "Do re… *plonk* …OW."] },
+    back: { sling: ["*picks a pickle out of her ear* …it was on BACKWARDS.", "Ow! Sour!"], glove: ["I PAID for that!", "*sees birds* …the hand of friendship."], hose: ["*drips* …refreshing.", "WHO turned it ON?!"], cannon: ["*noodles in her hair* …it kicks.", "It said THIS SIDE UP."], cake: ["*licks* …to ME, apparently.", "Happy birthday… to… *spits out a candle*"], piano: ["*from very high up* I LET GO of the WRONG END!"], trap: ["That was MINE!", "*from the floor* I put that there. MYSELF."] },
 };
 
 /** 🌪️ The Thirsty Scholar's brawl (brawl.js). every: s between the room's own chances · odds of each · secs of cloud · bill: Sol's glasses, if she was in it */
@@ -121,6 +152,12 @@ export const COMES = {
     collect: { from: 30, again: 25 * 60e3, secs: 4, walk: 5.5, hey: ["Hey. You. With the TAB.", "Excuse me. The AVENUE sent me."], ask: ["{n} coins. Stand still and we're friends. Walk, and we're not.", "The shops made a list. It's all you. {n}. I'll wait right here."],
         off: ["She's WALKING. They always WALK.", "Okay. The OTHER way."], paid: ["A pleasure. {n}. I'll tell them you're a nice girl.", "{n}. Look at that. Nobody had to fly."], some: "{n}? …it's a start. I'll be back for the rest.", none: "NOTHING? …I've never felt so sorry for somebody I came to shake.",
         row: { fight: 3, hits: 2, with: "hands", lines: ["Nothing personal."], won: ["And you STILL owe them.", "This was the CHEAP visit."], lost: ["I'm going back to SOFTWARE.", "They don't pay me enough. They pay me in MELONS."] } },
+};
+/** 🤝 With a friend who said yes (pals.js). falls / secs: when it's over · wait: s an ask stands · again: s before the same friend's next ask shows */
+export const PALS = {
+    falls: 3, secs: 75, wait: 14, again: 25, up: "🥊 SQUARE UP WITH {n}?", yes: "🥊 OKAY, SQUARE UP", enough: "🏳️ ENOUGH",
+    ask: ["So? You and me? *puts up her dukes*", "Remember the last rugelach? *fists up*", "Three falls. For NOTHING. For honour."], go: ["Ding ding!", "Not the hair!", "I love you. Put them UP."],
+    won: ["Three-nothing! …who's counting. ME.", "Good fight. Your shoe's over there."], lost: ["You've been PRACTISING.", "I let you. …I didn't let you."], even: ["Call it a draw. Pizza?", "Same time tomorrow?"], stop: ["Enough! I have a stitch.", "Okay, okay. Friends. Ow."],
 };
 export const LINES = {
     dukes: ["*puts up her dukes* …so? Nu?", "*fists up* I've seen this in a MOVIE.", "*bounces on her toes* Float like a… something."],

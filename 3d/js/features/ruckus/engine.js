@@ -92,7 +92,7 @@ function openWay(x, z, dx, dz, power, W) {
     return best;
 }
 /** 💥 Lulu's hit lands on somebody of the street. power 0…1. → the actor | null (they're on the never list / gone) */
-export function hitPed(p, W, power, from, theirs = false) {
+export function hitPed(p, W, power, from, theirs = false, how = {}) {          // how: { slip, press } (moves.js) · unseen: a trap she isn't standing by
     if (!p || never(p)) return null;
     let a = actorOf(p);
     const wasFighting = !!(a && a.mode === "fight");
@@ -104,17 +104,18 @@ export function hitPed(p, W, power, from, theirs = false) {
     }
     const S = a.b.S;
     let dx = S.x - from.x, dz = S.z - from.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    if (power >= 0.3) { const o = openWay(S.x, S.z, dx, dz, power, W); dx = o.x; dz = o.z; }
+    if (power >= 0.3 && !how.slip && !how.press) { const o = openWay(S.x, S.z, dx, dz, power, W); dx = o.x; dz = o.z; }
     if (!p.guest) crowdHush(p);
     impact(S.x - dx * 0.2, S.y + 1.25, S.z - dz * 0.2, W, power, power >= 0.45);
-    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, mind: onAnimal, on: tumbleFx(a.b, W, power), calm: soft() });
+    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, mind: onAnimal, on: tumbleFx(a.b, W, power), calm: soft(), slip: how.slip, press: how.press });
+    if (how.unseen) { a.hp = 0; a.done = true; }
     a.mode = "tumble"; a.t = 0; a.hits = (a.hits || 0) + 1; a.last = power; a.pw = power;
     if (wasFighting && !theirs) a.hp--;
     if (p.guest) { try { p.struck(W, power); } catch (e) { console.error("[ruckus] struck", e); } }
     a.b.apply(0);
     if (theirs && !a.food) { if (!wasFighting) { a.theirs = true; a.hp = 0; a.done = true; } return a; }          // (another player's: it plays, and that's all — no law, no memory, nobody comes for HER)
     if (theirs) return a;
-    tell("hit", { p, nature: a.nat, power, W, x: S.x, z: S.z, defence: wasFighting || !!a.food || !!a.cousin || !!p.guest });
+    tell("hit", { p, nature: a.nat, power, W, x: S.x, z: S.z, unseen: !!how.unseen, defence: wasFighting || !!a.food || !!a.cousin || !!p.guest });
     if (power >= 0.3) watchers(S.x, S.z, p);
     return a;
 }
