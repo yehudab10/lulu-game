@@ -18,6 +18,7 @@ import { ADS, resolve, adTexture, adById } from "./ads.js";
 import { draw, nightness, chance } from "./util.js";
 import { say } from "./lulu.js";
 import { lookAt } from "./rig.js";
+import { keep } from "../../core/kept.js";
 
 const W = 9.6, HB = 4.8, BOTTOM = 3.4;    // board size + clearance (metres)
 const D_OFF = 17.5;                         // distance from the centre line
@@ -72,7 +73,7 @@ function faceFor(d) {
     const K = kit();
     let e = faces.get(d.key);
     if (e) { faces.delete(d.key); faces.set(d.key, e); return e; }
-    const tex = adTexture(d);
+    const tex = keep(adTexture(d), "ads");      // (≤ MAX_FACES wait for the next time: core/kept.js)
     const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: "#ffffff", emissiveIntensity: litLevel(), roughness: 0.7 });
     e = { mat, arr: [K.back, K.back, K.back, K.back, mat, K.back], users: 0 };
     faces.set(d.key, e);

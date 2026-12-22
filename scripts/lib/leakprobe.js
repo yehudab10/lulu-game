@@ -68,7 +68,7 @@ const CEILING = {
   shadow: 128,      // lod.js 64 layouts × ≤ 2 sides
   kits: 6,          // dealers/models.js one of each part
   nearcars: 6,      // town/nearcars.js two a town, as many towns as ever stood at once (≤ 3)
-  billboards: 3, neon: 4,      // roadevents/roadside.js, journey/env.js
+  billboards: 3, neon: 4, ads: 7,      // roadevents/roadside.js, journey/env.js, banter/billboards.js MAX_FACES
   shared: 40,       // a feature's one kit for good (its materials, its picture)
 };
 const MODELS_MB = 54;           // (every .glb of the game: 3d/assets)
