@@ -253,6 +253,7 @@ module.exports = {
       // looking only: she can pet one; nothing of hers changes, no coins, no eggs
       const c0 = await coins(), e0 = await g(`JSON.stringify(ctx.farm.pen())`);
       const pet = await g(`(() => { const a = ${LV}.NB.slots[0].herd.list[0]; ${LV}.petIt(a); return a.petT > 0; })()`); await t.frames(40);
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "she walked over (from across the farm) and patted it", 8000);
       t.check("looking only: she can pet a neighbour's hen — no coins, no eggs, her own pen untouched", pet && await coins() === c0 && (await g(`JSON.stringify(ctx.farm.pen())`)) === e0);
       // a live player with the same name is never drawn twice; the relay going quiet keeps what she has
       await net(`{ st: 503, j: null }`); await g(`${LV}.askRelay().then(() => true)`);

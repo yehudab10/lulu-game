@@ -237,7 +237,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // real estate
         const rc = rentCurve(10);
         for (const r of rc) row("realestate", `${r.n} house${r.n > 1 ? "s" : ""} (cheapest first) — ${r.perDay} a played day`, "any", r.perDay / dayHours, r.capital, PACE.mailbox / dayHours, `vacancy ${RE.RENT.vacancy * 100} %, the mortgage's foreclosure, a bigger target`, "import");
-        curves.push({ name: "realestate › houses 1…10, a played day", tot: rc.map(r => r.perDay) });
+        curves.push({ name: "realestate › houses 1…60 (no limit), a played day", tot: rentCurve(60).map(r => r.perDay) });
         // the route (its own sim)
         row("route", R.ops.lazy.who, "lazy", R.ops.lazy.perHour, R.ops.lazy.capital, R.ops.lazy.workMin / (R.ops.lazy.days * 0.5), "jams, theft from a machine, Shloimy undercuts", "sim:route-sim");
         for (const k of ["decent", "excellent"]) R.tables[k].forEach(r => row("route", `${k}: ${r.N} machine${r.N > 1 ? "s" : ""}`, k, r.perHour, r.capital, r.minPerHour, "jams, theft, rivals", "sim:route-sim"));

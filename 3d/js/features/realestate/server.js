@@ -129,7 +129,7 @@ function reconcile(mine) {
         if (!h) {
             // (a restored phone: the server knows a home this device doesn't — it comes back, the address fills in in town)
             const [town, lx, lz] = id.split(":");
-            if (registry.count() < ((SV.cfg && SV.cfg.cap) || 10)) { registry.claim(id, { town, lx: +lx, lz: +lz, address: `a house in ${town === "midwood" ? "Midwood" : "Lakewood"}`, paid: 0, price: 0, restored: true, reg: true, since: x.s, via: "restored" }); changed = true; }
+            registry.claim(id, { town, lx: +lx, lz: +lz, address: `a house in ${town === "midwood" ? "Midwood" : "Lakewood"}`, paid: 0, price: 0, restored: true, reg: true, since: x.s, via: "restored" }); changed = true;
             continue;
         }
         if (!h.reg) { h.reg = true; changed = true; }
