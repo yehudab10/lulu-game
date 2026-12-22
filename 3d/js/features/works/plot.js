@@ -223,7 +223,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         cam.position.copy(Q.cp); if (calm || Q.view === 2) cam.up.set(0, 1, 0); else cam.up.copy(Q.up3.lerp(_s.set(0, 1, 0).lerp(_u, 0.7), Math.min(1, dt * 9))).normalize(); cam.lookAt(_look.copy(Q.cp).add(Q.aim)); if (Q.snap) cam.fov = fov; Q.snap = false; cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); cam.up.set(0, 1, 0); ctx.cam.snap(); return true;
     }
     const actions = [
-        { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && !S.talking, label: () => "BUILD SOMETHING LOUD", act: plans },
+        { id: "worksPlans", x: 1.6, z: 15.8, r: 3.2, short: "PLANS", can: () => S.mode === "empty" && !S.ui && !S.talking, label: () => "BUILD SOMETHING LOUD", act: () => plans() },
         { id: "worksSite", x: 4.6, z: 15.4, r: 3, short: "TALK", can: () => S.mode === "site", label: () => S.row && S.row.by && !W.mine(LOT) ? `${S.row.by} IS BUILDING THIS` : "HOW'S IT GOING, MR. FINK?", act: talkSite },
         { id: "worksCut", x: G.x, z: 14.6, r: 3.4, short: "CUT", can: () => S.mode === "ready" && W.mine(LOT), label: () => "CUT THE RIBBON", act: cut },
         { id: "worksRide", x: BOOTH.x, z: 15.6, r: 3.2, short: "RIDE", can: () => S.mode === "open" && !S.riding, label: () => W.mine(LOT) ? (S.row.full ? "THE BOX IS FULL" : S.row.name) : `RIDE ${S.row.name} · ${W.fare(S.row)} coins`, act: talkOp },

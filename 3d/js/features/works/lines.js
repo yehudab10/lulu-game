@@ -33,7 +33,7 @@ export const NEWS = {
     fell: (n, c) => `They got their way, mameleh. ${n} is down. The old-timers clapped. Then they asked where the ride went. My cousin sold what was left: ${c} coins, all yours.`,
     reports: (n, c) => `Too many people complained about ${n}, so it had to come down. Not my idea. I got you ${c} coins for it. Give it a few days, then come see me.`,
     back: (n, w) => `I found you a place. ${n} is standing again, ${w}. Not a scratch. One scratch.`,
-    foes: (who, z) => (z >= 4 ? ` ${who.join(" and ")} will fight you on it. It takes them days. Don't let them talk alone.` : ` ${who[0]} won't love it. The boardwalk will live.`),
+    foes: (who, z) => (z >= 4 ? ` ${who[0]} will fight you on it. For days.` : ""),
     away: "It's at a fair in New Jersey until a lot is free", over: "Its time on the lot is up. Somebody may want it.", rent: "The ground rent is due. Tzvi takes it.", warned: "It's coming down tomorrow. Too many people complained.",
 };
 /** At somebody else's ride, and when the lot or the phone says no. */
