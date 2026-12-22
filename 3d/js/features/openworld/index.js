@@ -987,7 +987,8 @@ hook("controls", ctl => {
     const g = getG();
     if (!g || g.ph !== "go" || !g.ps.includes(me()) || ctx.state !== "playing") return;
     const t = now(), until = g.k === "cnr" && g.cop === me() ? g.copGo : g.t0;
-    if (t < until) { ctl.throttle = 0; ctl.brake = 1; ctl.handbrake = false; }
+    // (hold: at a standstill the brake pedal is REVERSE — everybody rolled back at 4–5 m/s all through the 3-2-1)
+    if (t < until) { ctl.throttle = 0; ctl.brake = 1; ctl.handbrake = false; ctl.hold = true; }
 });
 
 // the objective chip + score list (5×/s), the arrow every frame

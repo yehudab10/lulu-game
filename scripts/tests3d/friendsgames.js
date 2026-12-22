@@ -114,6 +114,9 @@ async function body(t, pages) {
     t.check("…B too: her own run, 1 heart, 12 coins", same(b0, b1) && b1.act === "roam", JSON.stringify([b0, b1]));
     const g = await A.game(G_);
     t.check("…the finish is out in Lakewood, ≥ 200 m away", !!g.pin && Math.hypot(g.pin.x - a1.x, g.pin.z - a1.z) > 200, JSON.stringify(g.pin));
+    // (before GO they're held on the spot: the brake alone is reverse at a standstill, and both rolled back out of town)
+    const held = []; for (let k = 0; k < 6 && await A.game(`ctx.party.clock() < ${G_}.t0`); k++) { await A.frames(10); held.push(...await Promise.all([A, B].map(P => P.game(`+Math.hypot(ctx.car.vx, ctx.car.vz).toFixed(1)`)))); }
+    t.check("3-2-1: both cars stand still until GO", held.length >= 2 && Math.max(...held) < 0.5, held.join(" "));
     await A.until(`ctx.party.clock() > ${G_}.t0 + 300`, "A: past GO", 30000);
     await A.game(`(ctx.openworld.debug.claim("owf", ${n1}, Math.round(ctx.party.clock())), true)`);
     await B.game(`(ctx.openworld.debug.claim("owf", ${n1}, Math.round(ctx.party.clock())), true)`);

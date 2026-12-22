@@ -126,7 +126,8 @@ async function partyRun(t, guests) {
   await Hp.until(`ctx.emotes.debug.ME.greet.has(${GU})`, "host: a 👋 greeting too", 60000);
 
   // ── on foot: the host face-palms (via the wheel) → the friend sees a walking Lulu do it ──
-  await g(`ctx.emotes.debug.resetCool()`);
+  // (the greeting's own wave is over: a second gesture within 0.9 s of one is ignored — and clearing the greetings here only made her wave again)
+  await Hp.until(`ctx.emotes.debug.ME.i < 0 && performance.now() - ctx.emotes.debug.ME.at > 950`, "host: the greeting's wave is over", 30000);
   const before = await A.game(`({ T: ctx.party.clock(), f: L3.frames })`);
   await t.hold(12, 1); await t.frames(10);
   t.check("host on foot (party): the wheel is open", await t.L(`document.getElementById("ptWheel").classList.contains("open")`));
