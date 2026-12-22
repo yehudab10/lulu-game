@@ -27,7 +27,7 @@ export function swatchOf(o) {
 export function thumbFor(slot, o, size = 112) {
     const sw = swatchOf(o);
     if (sw) return Promise.resolve({ css: sw });
-    const id = slot.where + "|" + slot.id + "|" + o.id + "|" + size + (o.id === "coney_photo" && ctx.coneypark ? "|" + ctx.coneypark.printNo() : o.id === "tsq_photo" && ctx.timessq ? "|" + ctx.timessq.printNo() : "");          // (her own print: a new one, a new thumbnail)
+    const id = slot.where + "|" + slot.id + "|" + o.id + "|" + size + (o.id === "coney_photo" && ctx.coneypark ? "|" + ctx.coneypark.printNo() : o.id === "tsq_photo" && ctx.timessq ? "|" + ctx.timessq.printNo() : o.id === "dent_poster" && ctx.cinema ? "|" + ctx.cinema.pictureNo() : "");          // (her own print: a new one, a new thumbnail)
     if (cache.has(id)) return cache.get(id);
     const p = (chain = chain.then(() => render(slot, o, size)).catch(e => { console.warn("[decor] thumb", id, e); return null; }));
     cache.set(id, p);

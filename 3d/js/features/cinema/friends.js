@@ -34,7 +34,7 @@ export function mate(rt, person, bits, dt, who) {
 const beside = (B, p) => { const o = p.obj; return B.seat && !B.seat.balcony && o.visible && Math.abs(o.position.z - B.seat.z) < 0.35 && Math.abs(o.position.x - B.seat.x) < T.reach; };
 /** Who sits next to her (the nearer one, the one holding something out first), or null. */
 export function neighbour(B) { let r = null, bd = 9; for (const [p, m] of M) { if (!p.obj.parent || !beside(B, p)) continue; const d = Math.abs(p.obj.position.x - B.seat.x) - (m.bits & OFFER ? 1 : 0); if (d < bd) { bd = d; r = { p, m, side: Math.sign(p.obj.position.x - B.seat.x) || 1 }; } } return r; }
-const nameOf = p => { const L = ctx.together && ctx.together.mates ? ctx.together.mates() : [], o = p.obj.position, q = L.find(w => Math.abs(w.x - o.x) < 0.2 && Math.abs(w.z - o.z) < 0.2); return (q && q.name) || "Your friend"; };
+export const nameOf = p => { const L = ctx.together && ctx.together.mates ? ctx.together.mates() : [], o = p.obj.position, q = L.find(w => Math.abs(w.x - o.x) < 0.2 && Math.abs(w.z - o.z) < 0.2); return (q && q.name) || "Your friend"; };
 
 export const can = { share: (B, corn) => corn > 0 && !(B.offer > 0) && !!B.nb && !(B.nb.m.bits & OFFER), take: B => !!B.nb && !!(B.nb.m.bits & OFFER) && B.tookAt !== B.nb.m.offerN };
 const ha = (n, f, v) => { for (let i = 0; i < n; i++) setTimeout(() => babble("ha", { f: f - i * 12, size: 1.2, d: 0.12 }, 0.18 * v), i * 140); };
@@ -53,7 +53,7 @@ export function tick(rt, B, dt, save) {
     if (B.rip && (B.rip.t += dt) > 3) B.rip = null; for (const k of ["offer", "took", "giggle", "fit"]) if (B[k] > 0) B[k] -= dt; if (B.two && ((B.two.t -= dt) <= 0 || !B.two.p.obj.parent)) B.two = null;
     if (B.corn() <= 0) B.offer = 0; const lapped = B.seated && B.corn() > 0; if (lapped && !B.cup) rt.lulu.obj.add(B.cup = lap(tub((...x) => rt.own(...x)))); if (B.cup) B.cup.visible = lapped;
     if (!B.seated) { B.nb = null; B.offer = B.fit = B.giggle = 0; B.two = null; for (const m of M.values()) m.fresh = false; return; }
-    const nb = B.nb = neighbour(B), me = rt.lulu;
+    const nb = B.nb = neighbour(B), me = rt.lulu; if (nb && (B.nbT = (B.nbT || 0) + dt) > 40 && !B.withWho) B.withWho = nameOf(nb.p); if (!nb) B.nbT = 0;
     for (const [p, m] of M) { if (!m.fresh) continue; m.fresh = false; const d = Math.hypot(p.obj.position.x - B.seat.x, p.obj.position.z - B.seat.z);
         if (m.code === "laugh") { ripple(B, p.obj.position, 0.9); ha(3, 380, Math.max(0.15, 1 - d / 7)); }
         if (d > 1.5) continue;
