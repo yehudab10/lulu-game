@@ -1,0 +1,186 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/coney — 🎡 CONEY ISLAND, the last stop on the Q (roadmap 50, ci/coney; the plan + hand-over:
+//  3d/docs/next/ci-coney.md). The owner, 2026-12-22: "you can send out two agents to work on Coney Island".
+//
+//  The ground is a stand-alone town on the town engine at its own far origin (towns/coney.js), like Manhattan; what stands
+//  where is layout.js (pure data). She comes by the Q and goes home by the Q (ride.js). The rides and the games are
+//  ANOTHER feature's (ci/coneypark): each one plugs in with ctx.coney.addAttraction.
+//
+//  ctx.coney = {
+//    on, in(), at(), root(), origin, plots(), plot(id), spots, toWorld(x, z), toLocal(x, z),
+//    addAttraction(def) → remove(), attraction(id), shut(), night(), winter(), go(spot?), debug
+//  }
+//  ── addAttraction({
+//       id, plot,                     // a plot id of layout.js (one attraction a plot)
+//       models: ["key", …],           // (optional) registered models it needs: loaded before build
+//       build(group, plot, kit),      // she's here: put your meshes in `group` (the PLOT'S frame: +z out of the front)
+//       update(dt, t, kit),           // every frame she's in Coney Island (kit.dist = metres from her to the plot's edge: skip
+//                                     //   the small stuff when it's far)
+//       action | actions: [{ id, x, z, r = 2.2, label: string | () => string, can?() → bool, act(kit) }],   // ✋ in the plot's frame
+//       shut?(on, kit),               // Shabbos / Yom Tov began or ended (also called once after build)
+//       dispose?(kit),                // she left: whatever isn't in `group` / kit.own()
+//     })
+//     The group, its geometries, materials + textures are freed for you when she leaves; build() runs again next time.
+//     While ctx.coney.shut() is true, the actions with no `always: true` aren't offered.
+//  ── kit = { group, plot, dist, own(x) → x (freed on leaving), solid(x, z, r, kind?) (a collider in the plot's frame),
+//             toWorld(x, z) → { x, z }, heading(h = 0) (world heading of a plot heading), her() → { x, z } in the plot's frame |
+//             null, say(text, sec?) (Lulu), tier ("low" | "medium" | "high"), shut(), night(), winter() }
+//  Events: coney:built { root } · coney:gone · coney:shut { on } · coney:ride { to: "coney" | "home", phase }.
+// ─────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
+import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { ensureModels } from "../../models.js";
+import { freeTree } from "../../core/kept.js";
+import { holyNow } from "../storefronts/hours.js";
+import { SWITCH, NAME, TOWN } from "./data.js";
+import { ORIGIN, PLOTS, SPOTS, plotOf, plotToTown, toWorld, toLocal } from "./layout.js";
+
+const dina = () => !!(ctx.G && ctx.G.mode === "dina");
+export const coneyOn = () => SWITCH.on && !dina();
+export const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);
+export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
+
+export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], force: {}, wasShut: null, t: 0, err: null };
+export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
+export const hour = () => { if (C.force.hour != null) return C.force.hour; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
+export const night = () => (C.force.night != null ? !!C.force.night : ((ctx.atmos && ctx.atmos.night) || 0) > 0.5);
+export const month = () => (C.force.month != null ? C.force.month : (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth());
+export const winter = () => { const m = month(); return m >= 10 || m <= 2; };
+
+/** A collider at town-local (x, z). */
+export function solid(x, z, r, kind = "wall") { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null; }
+/** Her place in the town's frame, on foot in Coney Island — else null. */
+export function herLocal() { const p = here() && ctx.foot && ctx.foot.active && ctx.foot.pos; return p ? toLocal(p.x, p.z) : null; }
+
+// ── the attractions ──────────────────────────────────────────────────────
+function kitOf(def, plot, group) {
+    const K = {
+        group, plot, dist: 1e9, owned: [],
+        own(x) { K.owned.push(x); return x; },
+        solid(x, z, r, kind) { const p = plotToTown(plot, x, z); return solid(p.x, p.z, r, kind); },
+        toWorld(x, z) { const p = plotToTown(plot, x, z); return toWorld(p.x, p.z); },
+        heading: (h = 0) => h + plot.h,
+        her() { const p = herLocal(); if (!p) return null; const dx = p.x - plot.x, dz = p.z - plot.z, c = Math.cos(plot.h), s = Math.sin(plot.h); return { x: dx * c - dz * s, z: dx * s + dz * c }; },
+        say(text, sec = 2.4) { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, text, sec); },
+        get tier() { return tier(); }, shut, night, winter,
+    };
+    return K;
+}
+async function raise(def) {
+    const plot = plotOf(def.plot);
+    if (!plot || !here() || C.built.has(def.id)) return;
+    const group = new THREE.Group();
+    group.name = "Coney_" + def.id; group.position.set(plot.x, 0, plot.z); group.rotation.y = plot.h;
+    const E = { def, plot, group, kit: kitOf(def, plot, group), ready: false };
+    C.built.set(def.id, E);
+    try {
+        if (def.models && def.models.length) await ensureModels(def.models);
+        if (C.built.get(def.id) !== E || !C.root) return;            // (she left while the models came in)
+        def.build(group, plot, E.kit);
+        C.root.add(group);
+        group.updateMatrixWorld(true);
+        E.ready = true;
+        if (def.shut) def.shut(shut(), E.kit);
+    } catch (e) { fail(def.id, e); }
+}
+function lower(E) {
+    if (!E) return;
+    C.built.delete(E.def.id);
+    try { if (E.ready && E.def.dispose) E.def.dispose(E.kit); } catch (e) { fail(E.def.id, e); }
+    freeTree(E.group);
+    for (const x of E.kit.owned) { try { x.dispose && x.dispose(); } catch (e) { /* gone already */ } }
+}
+function fail(id, e) { if (!C.err) C.err = id + ": " + String((e && e.stack) || e).slice(0, 400); console.error("[coney]", id, e); }
+function addAttraction(def) {
+    if (!def || !def.id || !plotOf(def.plot) || typeof def.build !== "function") { console.warn("[coney] addAttraction: id, a plot of layout.js and build() are needed", def && def.id); return () => { }; }
+    if (C.defs.some(d => d.id === def.id || d.plot === def.plot)) { console.warn("[coney] that plot or id is taken:", def.id, def.plot); return () => { }; }
+    C.defs.push(def);
+    if (here() && C.root) raise(def);
+    return () => { const i = C.defs.indexOf(def); if (i >= 0) C.defs.splice(i, 1); lower(C.built.get(def.id)); };
+}
+// ── ONE ✋ spot for all their actions: the nearest offered one in reach ──
+let near = null;
+function nearest() {
+    near = null;
+    const p = coneyOn() && herLocal();
+    if (!p) return null;
+    let bd = 1e9;
+    const closed = shut();
+    for (const E of C.built.values()) {
+        if (!E.ready || E.kit.dist > 6) continue;
+        for (const a of E.def.actions || (E.def.action ? [E.def.action] : [])) {
+            if (closed && !a.always) continue;
+            const q = plotToTown(E.plot, a.x || 0, a.z || 0), d = Math.hypot(q.x - p.x, q.z - p.z);
+            if (d > (a.r || 2.2) || d >= bd) continue;
+            try { if (a.can && !a.can(E.kit)) continue; } catch (e) { fail(E.def.id, e); continue; }
+            bd = d; near = { E, a, w: toWorld(q.x, q.z) };
+        }
+    }
+    return near && near.w;
+}
+
+// ── the place's own pieces (this feature's files): build(root) → { tick?(dt, t), shut?(on), dispose?() } ──
+export function addPiece(name, build) { C.pieces.push({ name, build }); }
+
+on("town:enter", e => {
+    if (!e || e.town !== TOWN || !ctx.scene) return;
+    down();
+    const g = C.root = new THREE.Group();
+    g.name = "ConeyIsland"; g.position.set(ORIGIN.x, 0, ORIGIN.z);
+    ctx.scene.add(g);
+    C.wasShut = shut(); C.t = 0;
+    for (const p of C.pieces) { try { C.parts.push(Object.assign({ name: p.name }, p.build(g) || {})); } catch (err) { fail(p.name, err); } }
+    g.updateMatrixWorld(true);
+    for (const d of C.defs) raise(d);
+    emit("coney:built", { root: g });
+});
+function down() {
+    if (!C.root) return;
+    emit("coney:gone", {});
+    for (const E of [...C.built.values()]) lower(E);
+    for (const p of C.parts) { try { if (p.dispose) p.dispose(); } catch (e) { fail(p.name, e); } }
+    C.parts = [];
+    freeTree(C.root); C.root = null;
+}
+on("town:leave", e => { if (!e || !e.town || e.town === TOWN) down(); });
+on("title", down);
+
+hook("tick", dt => {
+    if (!C.root || !here()) return;
+    dt = dt || 1 / 60; C.t += dt;
+    const s = shut();
+    if (s !== C.wasShut) {
+        C.wasShut = s; emit("coney:shut", { on: s });
+        for (const p of C.parts) if (p.shut) { try { p.shut(s); } catch (e) { fail(p.name, e); } }
+        for (const E of C.built.values()) if (E.ready && E.def.shut) { try { E.def.shut(s, E.kit); } catch (e) { fail(E.def.id, e); } }
+    }
+    const p = herLocal();
+    for (const q of C.parts) if (q.tick) { try { q.tick(dt, C.t, p); } catch (e) { fail(q.name, e); q.tick = null; } }
+    for (const E of C.built.values()) {
+        if (!E.ready) continue;
+        const P = E.plot;
+        E.kit.dist = p ? Math.hypot(Math.max(0, Math.abs(p.x - P.x) - P.w / 2), Math.max(0, Math.abs(p.z - P.z) - P.d / 2)) : 1e9;
+        if (E.def.update) { try { E.def.update(dt, C.t, E.kit); } catch (e) { fail(E.def.id, e); } }
+    }
+});
+
+ctx.coney = {
+    get on() { return coneyOn(); },
+    name: NAME, town: TOWN, origin: ORIGIN, spots: SPOTS,
+    in: here,
+    at: () => (here() ? { origin: Object.assign({}, ORIGIN), toWorld, toLocal } : null),
+    root: () => C.root,
+    plots: () => PLOTS.map(p => Object.assign({}, p)),
+    plot: id => { const p = plotOf(id); return p ? Object.assign({}, p) : null; },
+    toWorld, toLocal, shut, night, winter,
+    addAttraction,
+    attraction: id => { const E = C.built.get(id); return E ? { ready: E.ready, group: E.group, kit: E.kit } : null; },
+    go: null,          // (ride.js: put her down at a named spot — tests, a look)
+    debug: { SWITCH, C, SPOTS, PLOTS, nearest },
+};
+on("boot", () => {
+    if (!SWITCH.on || !ctx.foot || !ctx.foot.addSpot) return;
+    ctx.foot.addSpot({ id: "coney", r: 6, pos: nearest,
+        label: () => { const a = near && near.a; return a ? (typeof a.label === "function" ? a.label(near.E.kit) : a.label) : ""; },
+        act() { const n = near; if (n) n.a.act(n.E.kit); } });
+});
