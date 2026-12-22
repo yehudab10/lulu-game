@@ -83,7 +83,10 @@ async function usher(rt) {
 const gapNow = (st, t) => !st || t < 0 || st.S.gaps.some(g => t >= g - 1 && t < g + 9);
 
 async function sit(rt) {
-    const B = rt.data.bw, seat = B.seat, L0 = rt.lulu.obj; rt.busy = true; if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(seat.x, floorAt(seat.x, seat.z), seat.z); res(); }); });
+    const B = rt.data.bw, seat = B.seat, L0 = rt.lulu.obj; rt.busy = true;
+    // (her own day, nobody else's: she may shut her eyes till the curtain; the shared clock waits for nobody, so there Mr. Fein says how long)
+    { const o = state(), m = Math.round(-o.t / 60); if (!o.on && o.t < -45 && !force.t) { if (!shared()) { if (await rt.choose(L.usher, `Curtain in ${Math.max(1, m)} min. You want I should wake you?`, ["Wake me for the curtain", "I'll look around"], { emoji: "🔦" }) === 0) skip(-o.t - 14); } else setTimeout(() => { if (B.seated && !rt.disposed && state().t < -30) B.cap.say(L.usher, `Curtain in ${Math.max(1, m)} min. Talk to your neighbor. Quietly. No. Quieter.`, 4.5); }, 5200); } }
+    if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(seat.x, floorAt(seat.x, seat.z), seat.z); res(); }); });
     // along the row: excuse me, excuse me
     const from = L0.position.clone(), n = Math.min(2.4, Math.max(0.5, Math.hypot(seat.x - from.x, seat.z - from.z) / 1.6)); let k = 0; B.slide = dt => { k = Math.min(1, k + dt / n); L0.position.set(from.x + (seat.x - from.x) * k, floorAt(seat.x, seat.z), from.z + (seat.z - from.z) * k); L0.rotation.y += (Math.atan2(0 - seat.x, 9 - seat.z) * (seat.box ? 1 : 0.4) - L0.rotation.y) * Math.min(1, dt * 7); return k >= 1; };
     B.cols = rt.cols.map(c => c.on); for (const c of rt.cols) if (/^(seats|box|rail)/.test(c.id)) c.on = false; B.seated = true; if (B.mark) B.mark.visible = false; emit("broadway:seat", { seat }); const o0 = state(), n0 = o0.P.n; let why = "up", seenT = 0, hinted = 0, left = false;

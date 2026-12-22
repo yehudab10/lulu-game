@@ -76,9 +76,11 @@ export function seatMode(rt, o) {
             S.t += dt; S.clapT += dt; S.laughT += dt; const st = o.stage();
             if (P.back) return o.leave(S) !== false;
             // the pad: ◄ ► picks, ✕ / ✋ does it · the keys 1 … 6
+            BTN.candy.classList.toggle("no", !o.candies()); BTN.stand.classList.toggle("no", !o.canStand()); 
             const vis = ACTS.filter(id => !BTN[id].classList.contains("no")); if (P.navRight || P.right) S.sel = (S.sel + 1) % vis.length; if (P.navLeft || P.left) S.sel = (S.sel + vis.length - 1) % vis.length; if (S.sel >= vis.length) S.sel = 0;
+            { const c = !!(o.called && o.called()); if (c && !S.wasCalled) S.sel = Math.max(0, vis.indexOf("stand")); S.wasCalled = c; }      // (pointed at: the one press is the yes)
             if (P.interact || P.confirm) press(vis[S.sel]); while (queue.length) press(queue.shift());
-            for (const id of ACTS) BTN[id].classList.toggle("sel", pad() && vis[S.sel] === id); BTN.candy.classList.toggle("no", !o.candies()); BTN.stand.classList.toggle("no", !o.canStand()); BTN.stand.classList.toggle("call", !!o.called && o.called());
+            for (const id of ACTS) BTN[id].classList.toggle("sel", pad() && vis[S.sel] === id); BTN.stand.classList.toggle("call", !!S.wasCalled);
             if (S.poseT > 0 && (S.poseT -= dt) <= 0) S.pose = null;
             // (the hall follows her a little: they like a leader)
             const m = st && st.mood; if (m) { if (S.clapT < 0.9) m.clap = Math.max(m.clap, 0.16 + S.spirit * 0.2); if (S.laughT < 1.2 && m.laugh > 0.1) m.laugh = Math.min(1, m.laugh + 0.2); }
