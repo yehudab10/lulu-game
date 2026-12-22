@@ -41,13 +41,13 @@ export function build(group, kit) {
         S.site = buildSite({ name: row.name, tall: S.B.M.tall, pal: S.B.pal, permit: row.permit !== "none", matte: K.matte, spawn: c => { const p = spawnPerson("npcMan", { colors: { Shirt: c, Pants: "#37474F" } }); S.spawned.push(p); return p; } });
         group.add(S.site.group); S.fink = person(FINK, 4.6, 14.4, 0.2); S.B.rise(0);
     } else {
-        S.op = person(NEPHEW, BOOTH.x + 0.1, BOOTH.z - 0.1, 0); S.folk = FOLK.map((d, i) => person(d, G.x + (i & 1 ? 0.6 : -0.5), 14.2 + i * 1.05, Math.PI + (i & 1 ? 0.2 : -0.15)));
+        S.op = person(NEPHEW, BOOTH.x + 0.1, BOOTH.z - 0.1, 0); S.folk = (K.lowTier() && S.mode === "open" ? FOLK.slice(0, 2) : FOLK).map((d, i) => person(d, G.x + (i & 1 ? 0.6 : -0.5), 14.2 + i * 1.05, Math.PI + (i & 1 ? 0.2 : -0.15)));
         if (S.mode === "ready") { ribbon(); S.fink = person(FINK, -2.9, 14.8, -0.5); S.folk.forEach((p, i) => { p.obj.position.set(G.x - 3.5 + i * 2.1, 0, 17.2 + (i & 1)); p.obj.rotation.y = Math.PI + (1.5 - i) * 0.25; }); }
     }
 }
 function standRide(r) {
     if (S.B) { S.group.remove(S.B.group); free(S.B.group); S.B = null; } if (!r) return;
-    S.B = R.buildRide(r, { matte: K.matte }); S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
+    S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier() }); S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
     if (S.unseat) S.unseat(); const u = K.seats(SEAT0, SEATN * 2, id => friendSeat(id % SEATN, id >= SEATN)); S.unseat = u;
     K.clock("works", R.period(r), () => !!S.riding, S.group, 45);
     if (!S.lunch) { const k = new Bag(); k.cyl(0.03, 0.03, 9, "#C9A27A", 0, -4.6, 0, {}, 6); k.cyl(0.36, 0.26, 0.26, "#C99B68", 0, 0, 0, {}, 12); k.torus(0.3, 0.03, "#8D5A33", 0, 0.14, 0, {}, Math.PI, 12); k.box(0.34, 0.16, 0.2, "#E0AE6C", -0.06, 0.17, 0, { ry: 0.4 }); k.box(0.36, 0.05, 0.22, "#C2475A", -0.06, 0.18, 0, { ry: 0.4 }); k.ball(0.07, "#5E8C31", 0.18, 0.18, 0.08, { sx: 1.8 }, 7); k.cyl(0.05, 0.05, 0.3, "#4DD0E1", 0.14, 0.25, -0.1, {}, 8); S.lunch = K.matte(k.build("works_lunch")); S.lunch.visible = false; S.group.add(S.lunch); }
@@ -67,6 +67,7 @@ export function update(dt, t, kit) {
         if (S.mode === "site") { const p = W.pct(row); if (p >= 1) return void W.changed(LOT); S.site.update(dt, t, p, !kit.shut()); const k = Math.max(0, Math.min(1, (p - 0.3) / 0.64)); if (Math.abs(k - (S.rose ?? -1)) > 0.004) { S.rose = k; S.B.rise(k * 0.999); S.B.group.visible = k > 0; S.B.update(0, { still: true, empty: true }); } }
         else {
             const run = S.mode === "open" && !kit.shut() && !row.full, far = kit.dist > (K.lowTier() ? 90 : 170); takenBy.key = S.riding ? "r" + S.riding.seat : K.others().length ? "o" + Math.floor(t * 4) : "";
+            const thin = !S.riding && !S.ui && kit.dist > (K.lowTier() ? 40 : 110), tk = (thin ? 2 : 0) + (nt ? 1 : 0); if (tk !== S.thin) { S.thin = tk; S.B.thin(thin, nt); }
             if (!far || (S.skip = (S.skip | 0) + 1) % 3 === 0 || S.riding) { const A = S.B.update(run || S.riding || S.ui ? now() : 0, { night: nt, taken: takenBy, empty: S.mode !== "open" || (!run && !S.riding), few: kit.dist > 60 ? 0.5 : 0.66 }); S.A = A; lunch(A, dt); if (near && !S.riding && S.mode === "open") bystand(A); }
         }
     }
@@ -194,7 +195,7 @@ function camera(Q, dt, me) {
     const cam = ctx.camera, tall = cam.aspect < 1, M = S.B.M; if (Q.phase === "walk") { world(G.x + 10, 4.2, 23, _v); world(-2, 3.0, 4, _look); ctx.cam.cinematic(_v, _look, dt, 2.2, tall ? 70 : 54); return true; }
     const calm = K.calm(); Q.yaw = K.clamp(Q.yaw + (input.lookDX || 0) - (input.lookX || 0) * dt * 2.2, -2.4, 2.4); Q.pitch = K.clamp(Q.pitch + (input.lookDY || 0) - (input.lookY || 0) * dt * 1.6, -0.9, 0.9); if (!input.lookDrag && Math.abs(input.lookX || 0) + Math.abs(input.lookY || 0) < 0.1) { Q.yaw *= 1 - Math.min(1, dt * 0.9); Q.pitch *= 1 - Math.min(1, dt * 0.9); }
     if (!Q.sp) return true; _f.set(0, 0, 1).applyQuaternion(Q.sq); _u.set(0, 1, 0).applyQuaternion(Q.sq); _x.set(1, 0, 0).applyQuaternion(Q.sq); const side = Q.seat & 1 ? 1 : -1; let fov = tall ? 78 : 66;
-    if (Q.view === 0) { _v.copy(Q.sp).addScaledVector(_u, 1.5).addScaledVector(_f, 0.32).addScaledVector(_x, side * 0.16); _q2.setFromAxisAngle(calm ? _s.set(0, 1, 0) : _u, Q.yaw); _look.copy(_f).applyQuaternion(_q2).addScaledVector(_u, -0.12 - Q.pitch).normalize(); fov += K.clamp((Q.v - 6) * 0.8, 0, 8); }
+    if (Q.view === 0) { _v.copy(Q.sp).addScaledVector(_u, 1.92).addScaledVector(_f, 0.12).addScaledVector(_x, side * 0.16); _q2.setFromAxisAngle(calm ? _s.set(0, 1, 0) : _u, Q.yaw); _look.copy(_f).applyQuaternion(_q2).addScaledVector(_u, -0.2 - Q.pitch).normalize(); fov += K.clamp((Q.v - 6) * 0.8, 0, 8); }
     else if (Q.view === 1) { const a = 0.38 * side + Q.yaw * 0.7, d = M.row ? 1.72 : tall ? 4.2 : 3.4; _v.copy(Q.sp).addScaledVector(_f, Math.cos(a) * d).addScaledVector(_x, Math.sin(a) * d).addScaledVector(_u, 1.75 + Q.pitch); _look.copy(Q.sp).addScaledVector(_u, 0.95).sub(_v).normalize(); fov = M.row ? (tall ? 84 : 72) : tall ? 66 : 54; }
     else { const h = Math.max(7, M.tall), a = Q.yaw * 0.6 + 0.5, d0 = 17.5 + h * 0.25; world(Math.sin(a) * d0, 3.4 + h * 0.2 + Q.pitch * 6, Math.cos(a) * d0, _v); _look.copy(Q.sp); _look.y += 0.7; const d = _v.distanceTo(_look); _look.sub(_v).normalize(); fov = K.clamp(2 * Math.atan((tall ? 8 : 5.2) / d) * 57.3, 16, 60); }
     if (!Q.aim || Q.snap) { Q.aim = _look.clone(); Q.cp = _v.clone(); Q.up3 = new THREE.Vector3(0, 1, 0); } else { Q.aim.lerp(_look, Math.min(1, dt * (Q.view === 0 ? (calm ? 5 : 14) : 9))).normalize(); if (Q.view === 2) Q.cp.lerp(_v, Math.min(1, dt * 6)); else Q.cp.copy(_v); }

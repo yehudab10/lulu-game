@@ -6,6 +6,8 @@ import { Kit } from "../decor/props.js";
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 export class Bag extends Kit {
+    /** (A little bulb is eight faces: there are hundreds, and a glowing dot has no shading to show more.) */
+    ball(r, col, x, y, z, o, seg) { return o && o.m === "glow" && r < 0.2 ? this.add(new THREE.OctahedronGeometry(r * 1.12, 0), col, x, y, z, o) : super.ball(r, col, x, y, z, o, seg); }
     /** A beam w × d from a to b ([x, y, z]). */
     beam(a, b, w, col, d = w, m = "solid") {
         _a.fromArray(a); _b.fromArray(b); const l = _a.distanceTo(_b); if (l < 0.02) return this;

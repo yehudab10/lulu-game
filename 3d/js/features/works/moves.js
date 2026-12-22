@@ -45,6 +45,9 @@ function rails(k, T, rail, tie, post, gauge = 0.55, every = 8) {
         const r = T.R[i], l = Math.hypot(r.x, r.z) || 1, w = 0.35 + y * 0.09; for (const s of [-1, 1]) k.beam([p.x + r.x / l * s * w, 0, p.z + r.z / l * s * w], [p.x + s * r.x * 0.16, y, p.z + s * r.z * 0.16], 0.17, post); if (y > 3) k.beam([p.x - r.x / l * w * 0.55, y * 0.5, p.z - r.z / l * w * 0.55], [p.x + r.x / l * w * 0.55, y * 0.5, p.z + r.z / l * w * 0.55], 0.1, post);
     }
 }
+/** Bulbs along a track, left and right in turn. */
+const lamps = (k, T, every, w = 0.72) => { for (let i = 0, s = 1; i < T.N; i += every, s = -s) { const p = T.P[i], r = T.R[i], u = T.U[i]; k.ball(0.095, "#FFE082", p.x + r.x * w * s - u.x * 0.1, p.y + r.y * w * s - u.y * 0.1, p.z + r.z * w * s - u.z * 0.1, { m: "glow" }, 5); } };
+const rim = (k, r, y, n) => { for (let i = 0; i < n; i++) k.ball(0.11, "#FFE082", cos(i * TAU / n) * r, y, sin(i * TAU / n) * r, { m: "glow" }, 5); };
 const GAP = 2.45;
 
 function coaster(R, spins) {
@@ -61,7 +64,7 @@ function coaster(R, spins) {
     return {
         dur, n, stuck: (TT[top] - 0.6) / dur, row: true, reach: rx + 1.2, tall: H + 1, station: 1.05, track: T, speedAt: u => V[min(T.N - 1, Math.floor(s(u) / T.ds))] * f,
         car(i, u, m) { const d = s(u); T.at(d + ((n - 1) / 2 - i) * GAP, m, 0.16); if (spins) m.multiply(_n.makeRotationY(tw(d) * (i % 2 ? -1 : 1))); return m; },
-        fixed(k) { rails(k, T, R.pal[0], "#8D6E63", R.pal[1]); k.box(n * GAP + 2.4, 0.9, 1.9, "#B98B58", 0, 0.45, rz + 1.95); for (let i = 0; i < 3; i++) k.box(2.2, 0.3 * (3 - i), 0.4, i % 2 ? "#C99B68" : "#A97B48", 0, 0.15 * (3 - i), rz + 3.1 + i * 0.4); k.box(n * GAP + 2.4, 0.1, 0.1, R.pal[2], 0, 0.93, rz + 1.05); for (const x of [-1, 1]) for (const z of [-1.4, 2.7]) k.box(0.2, 4, 0.2, R.pal[1], x * (n * GAP / 2 + 0.8), 2, rz + z); k.box(n * GAP + 3.2, 0.16, 5.0, R.pal[0], 0, 4.05, rz + 0.65); for (let i = -n * 2; i <= n * 2; i += 2) k.box(0.55, 0.18, 5.02, R.pal[1], i * 0.62, 4.06, rz + 0.65); },
+        fixed(k) { rails(k, T, R.pal[0], "#8D6E63", R.pal[1]); lamps(k, T, 5); for (let i = -n * 2; i <= n * 2; i++) k.ball(0.1, "#FFE082", i * 0.62, 3.95, rz + 3.18, { m: "glow" }, 5); k.box(n * GAP + 2.4, 0.9, 1.9, "#B98B58", 0, 0.45, rz + 1.95); for (let i = 0; i < 3; i++) k.box(2.2, 0.3 * (3 - i), 0.4, i % 2 ? "#C99B68" : "#A97B48", 0, 0.15 * (3 - i), rz + 3.1 + i * 0.4); k.box(n * GAP + 2.4, 0.1, 0.1, R.pal[2], 0, 0.93, rz + 1.05); for (const x of [-1, 1]) for (const z of [-1.4, 2.7]) k.box(0.2, 4, 0.2, R.pal[1], x * (n * GAP / 2 + 0.8), 2, rz + z); k.box(n * GAP + 3.2, 0.16, 5.0, R.pal[0], 0, 4.05, rz + 0.65); for (let i = -n * 2; i <= n * 2; i += 2) k.box(0.55, 0.18, 5.02, R.pal[1], i * 0.62, 4.06, rz + 0.65); },
         parts: [], prop: { at: "fixed", x: 0, y: 0, z: -0.5, s: [1.7, 2.1, 2.6][R.size], ped: 1.2 },
     };
 }
@@ -76,7 +79,7 @@ export const MOVES = {
                 dur, n, stuck: 0.5, reach: r + 0.4, tall: 6, own: true,
                 car(i, u, m) { const p = run(u / dur), a = PI / 2 - i * TAU / n + p * k1 * TAU; return put(m, cos(a) * c, 0.42, sin(a) * c, PI / 2 - a + p * k2 * TAU * (i % 2 ? 1 : -1)); },
                 fixed(k) { k.cyl(r + 0.5, r + 0.7, 0.2, "#8D6E63", 0, 0.1, 0, {}, 36); },
-                parts: [{ n: 1, build(k) { k.sub(b => wheelFloor(b, r, 0.2, R.pal[0], R.pal[1]), 0, 0.2, 0); for (let i = 0; i < n; i++) { const a = PI / 2 - i * TAU / n; k.cyl(1.15, 1.15, 0.05, R.pal[2], cos(a) * c, 0.43, sin(a) * c, {}, 20); } k.cyl(r * 0.26, r * 0.34, 1.0, R.pal[2], 0, 0.9, 0, {}, 20); k.torus(r * 0.27, 0.08, "#FFF8E1", 0, 1.4, 0, { rx: PI / 2 }, TAU, 20); }, at: (j, u, m) => put(m, 0, 0, 0, -run(u / dur) * k1 * TAU) }],
+                parts: [{ n: 1, build(k) { k.sub(b => wheelFloor(b, r, 0.2, R.pal[0], R.pal[1]), 0, 0.2, 0); for (let i = 0; i < n; i++) { const a = PI / 2 - i * TAU / n; k.cyl(1.15, 1.15, 0.05, R.pal[2], cos(a) * c, 0.43, sin(a) * c, {}, 20); } k.cyl(r * 0.26, r * 0.34, 1.0, R.pal[2], 0, 0.9, 0, {}, 20); k.torus(r * 0.27, 0.08, "#FFF8E1", 0, 1.4, 0, { rx: PI / 2 }, TAU, 20); rim(k, r + 0.06, 0.4, 28); rim(k, r * 0.29, 1.35, 12); }, at: (j, u, m) => put(m, 0, 0, 0, -run(u / dur) * k1 * TAU) }],
                 prop: { at: 0, x: 0, y: 1.4, z: 0, s: [1.25, 1.6, 1.95][R.size] },
             };
         },
@@ -151,7 +154,7 @@ export const MOVES = {
             const W = [6.2, 8, 9.6][R.size], Z = [4.8, 6, 7.2][R.size], n = [6, 8, 10][R.size], dur = 40, dt = 1 / 20, N = Math.round(dur / dt), v = [2.4, 3.4, 4.6][R.speed], r = rng(R.seed + 77), D = new Float32Array((N + 1) * n * 4), S = [];
             for (let i = 0; i < n; i++) { const col = i % (n / 2), row = i < n / 2 ? 1 : -1; S.push({ x: (col - (n / 2 - 1) / 2) * min(2.6, W * 2 / (n / 2)), z: row * Z * 0.42, dx: 0, dz: 1, vx: 0, vz: 0, tx: 0, tz: 1 }); } const H = S.map(c => ({ x: c.x, z: c.z }));
             for (let q = 0; q <= N; q++) { const t = q * dt; for (let i = 0; i < n; i++) { const c = S[i], o = (q * n + i) * 4; D[o] = c.x; D[o + 1] = c.z; D[o + 2] = c.dx; D[o + 3] = c.dz; if ((q + i * 3) % 16 === 0) { let a = r() * 2 - 1, b = r() * 2 - 1; const e = S[(i + 1 + Math.floor(r() * (n - 1))) % n]; if (r() < 0.6) { a = e.x - c.x; b = e.z - c.z; } const l = sqrt(a * a + b * b) || 1; c.tx = a / l; c.tz = b / l; }
-                const go = t < 1.5 || t > dur - 5 ? 0 : 1; c.vx += (c.tx * v * go - c.vx) * dt * 1.6; c.vz += (c.tz * v * go - c.vz) * dt * 1.6; if (t > dur - 5) { const f = min(1, (t - dur + 5) * 0.12); c.x += (H[i].x - c.x) * f; c.z += (H[i].z - c.z) * f; c.dx += (0 - c.dx) * f; c.dz += (1 - c.dz) * f; } c.x += c.vx * dt; c.z += c.vz * dt; const l = sqrt(c.vx * c.vx + c.vz * c.vz); if (l > 0.4 && go) { c.dx += (c.vx / l - c.dx) * dt * 5; c.dz += (c.vz / l - c.dz) * dt * 5; } }
+                const go = t < 1.5 || t > dur - 5 ? 0 : 1; c.vx += (c.tx * v * go - c.vx) * dt * 1.6; c.vz += (c.tz * v * go - c.vz) * dt * 1.6; if (t > dur - 5) { const f = min(1, (t - dur + 5) * 0.12); c.x += (H[i].x - c.x) * f; c.z += (H[i].z - c.z) * f; c.dx += (0 - c.dx) * f; c.dz += (1 - c.dz) * f; } let l = sqrt(c.vx * c.vx + c.vz * c.vz); if (l > 7) { c.vx *= 7 / l; c.vz *= 7 / l; l = 7; } c.x += c.vx * dt; c.z += c.vz * dt; if (l > 0.4 && go) { c.dx += (c.vx / l - c.dx) * dt * 5; c.dz += (c.vz / l - c.dz) * dt * 5; } }
                 for (let i = 0; i < n; i++) { const a = S[i]; if (a.x > W - 1.2) { a.x = W - 1.2; a.vx = -abs(a.vx); a.tx = -abs(a.tx); } if (a.x < 1.2 - W) { a.x = 1.2 - W; a.vx = abs(a.vx); a.tx = abs(a.tx); } if (a.z > Z - 1.2) { a.z = Z - 1.2; a.vz = -abs(a.vz); a.tz = -abs(a.tz); } if (a.z < 1.2 - Z) { a.z = 1.2 - Z; a.vz = abs(a.vz); a.tz = abs(a.tz); }
                     for (let j = i + 1; j < n; j++) { const b = S[j], x = b.x - a.x, z = b.z - a.z, l = sqrt(x * x + z * z) || 1, o = 2.1 - l; if (o <= 0) continue; const X = x / l, K = z / l; a.x -= X * o / 2; a.z -= K * o / 2; b.x += X * o / 2; b.z += K * o / 2; const p = (a.vx - b.vx) * X + (a.vz - b.vz) * K; if (p > 0) { a.vx -= p * 1.5 * X; a.vz -= p * 1.5 * K; b.vx += p * 1.5 * X; b.vz += p * 1.5 * K; } } } }
             for (let i = 0; i < n; i++) { const o = (N * n + i) * 4; D[o] = H[i].x; D[o + 1] = H[i].z; D[o + 2] = 0; D[o + 3] = 1; for (let q = N - 20; q < N; q++) { const f = (q - N + 20) / 20, p = (q * n + i) * 4; for (let e = 0; e < 4; e++) D[p + e] += (D[o + e] - D[p + e]) * f; } }
@@ -175,7 +178,7 @@ export const MOVES = {
                 dur, n, stuck: 0.42, row: true, reach: rx + 1.6, tall: 5, track: T,
                 car(i, u, m) { return T.at(run(u / dur, 0.04) * T.len + ((n - 1) / 2 - i) * GAP, m, 0.1); },
                 fixed(k) {
-                    rails(k, T, "#90A4AE", "#8D6E63", "#6D4C41", 0.45, 6); k.cyl(rx * 0.78, rx * 0.82, 0.12, "#8BC34A", 0, 0.06, 0, { sz: rz / rx }, 30); k.ball(1, "#7CB342", rx * 0.05, 0, -rz * 0.25, { sx: rx * 0.5, sy: 0.9, sz: rz * 0.36 }, 16);
+                    rails(k, T, "#90A4AE", "#8D6E63", "#6D4C41", 0.45, 6); for (let i = 0; i < 9; i++) { const j = Math.floor(i * T.N / 9), p = T.P[j], r = T.R[j], x = p.x + r.x * 1.25, z = p.z + r.z * 1.25; k.cyl(0.05, 0.06, 1.7, "#37474F", x, 0.85, z, {}, 6); k.ball(0.17, "#FFE9A8", x, 1.78, z, { m: "glow" }, 7); } k.cyl(rx * 0.78, rx * 0.82, 0.12, "#8BC34A", 0, 0.06, 0, { sz: rz / rx }, 30); k.ball(1, "#7CB342", rx * 0.05, 0, -rz * 0.25, { sx: rx * 0.5, sy: 0.9, sz: rz * 0.36 }, 16);
                     for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + r(), q = 0.58 + r() * 0.14, x = sin(a) * rx * q, z = cos(a) * rz * q * 0.92, h = 0.8 + r() * 0.7; k.cyl(0.09, 0.13, h, "#6D4C41", x, h / 2, z, {}, 6); if (r() < 0.5) k.ball(0.62, col[i % 3], x, h + 0.4, z, {}, 9); else { k.cone(0.72, 1.1, col[i % 3], x, h + 0.35, z, {}, 9); k.cone(0.5, 0.9, col[(i + 1) % 3], x, h + 0.95, z, {}, 9); } }
                     // the tunnel at the back: a hill of stripes the train goes through
                     k.sub(b => { for (let i = 0; i < 6; i++) b.torus(1.95, 0.3, i % 2 ? R.pal[1] : R.pal[0], 0, 0.1, -1.5 + i * 0.6, {}, PI, 14); }, T.P[Math.round(T.N * 0.62)].x, 0, T.P[Math.round(T.N * 0.62)].z, { ry: Math.atan2(T.F[Math.round(T.N * 0.62)].x, T.F[Math.round(T.N * 0.62)].z), s: 1.05 });
@@ -194,7 +197,7 @@ export const MOVES = {
                 car(i, u, m) { const q = PI / 2 - i * TAU / n + run(u / dur) * k1 * TAU, v = env(u / dur); return put(m, cos(q) * r, y(q), sin(q) * r, -q, -Math.atan2(dy(q), r), 0.22 * v); },
                 fixed(k) {
                     const N = 48; for (let i = 0; i < N; i++) { const a = i * TAU / N, b = (i + 1) * TAU / N; for (const g of [-0.6, 0.6]) k.beam([cos(a) * (r + g), y(a) - 0.05, sin(a) * (r + g)], [cos(b) * (r + g), y(b) - 0.05, sin(b) * (r + g)], 0.13, R.pal[2]); const c = (a + b) / 2, h = y(c) - 0.1; k.box(2.1, h, r * TAU / N * 1.06, col[(i >> 1) % 2], cos(c) * r, h / 2, sin(c) * r, { ry: -c }); }
-                    k.cone(r * 0.66, 3.6, "#81C784", 0, 1.8, 0, {}, 18); k.cone(r * 0.3, 1.7, "#FFFFFF", 0, 2.82, 0, {}, 14); k.cyl(0.9, 1.2, 0.5, R.pal[2], 0, 3.4, 0, {}, 14); for (let i = 0; i < 10; i++) k.ball(0.35, ["#66BB6A", "#A5D6A7", "#FFD54F"][i % 3], cos(i * 2.4) * r * 0.5, 0.75 + (i % 3) * 0.12, sin(i * 2.4) * r * 0.5, {}, 7);
+                    rim(k, r + 1.12, 0.35, 30); k.cone(r * 0.66, 3.6, "#81C784", 0, 1.8, 0, {}, 18); k.cone(r * 0.3, 1.7, "#FFFFFF", 0, 2.82, 0, {}, 14); k.cyl(0.9, 1.2, 0.5, R.pal[2], 0, 3.4, 0, {}, 14); for (let i = 0; i < 10; i++) k.ball(0.35, ["#66BB6A", "#A5D6A7", "#FFD54F"][i % 3], cos(i * 2.4) * r * 0.5, 0.75 + (i % 3) * 0.12, sin(i * 2.4) * r * 0.5, {}, 7);
                 },
                 parts: [], prop: { at: "fixed", x: 0, y: 3.6, z: 0, s: [1.2, 1.45, 1.75][R.size] },
             };
@@ -209,7 +212,7 @@ export const MOVES = {
                 fixed(k) { for (const z of [-1.9, 1.9]) { for (const s of [-1, 1]) k.beam([s * r * 0.55, 0, z * 1.6], [0, hub, z], 0.36, R.pal[1]); k.beam([-r * 0.27, hub * 0.5, z * 1.3], [r * 0.27, hub * 0.5, z * 1.3], 0.2, R.pal[2]); } k.beam([0, hub, -2.2], [0, hub, 2.2], 0.6, R.pal[2]); k.box(r * 1.5, 0.2, 5, "#8D6E63", 0, 0.1, 0); },
                 parts: [{ n: 1, build(k) {
                     const N = n * 4, p = (q, d, z) => [cos(q) * d, sin(q) * d, z]; for (const z of [-g, g]) { for (let i = 0; i < N; i++) { const q = i * TAU / N, w = (i + 1) * TAU / N; k.beam(p(q, r, z), p(w, r, z), 0.2, i % 4 < 2 ? R.pal[0] : R.pal[1]); k.beam(p(q, r * 0.55, z), p(w, r * 0.55, z), 0.12, R.pal[2]); if (i % 2 === 0) k.ball(0.14, "#FFE082", ...p(q, r + 0.12, z + Math.sign(z) * 0.12), { m: "glow" }, 6); } for (let i = 0; i < n; i++) k.beam(p(i * TAU / n, 0.4, z * 0.8), p(i * TAU / n, r, z), 0.17, R.pal[0]); } for (let i = 0; i < n; i++) k.beam(p(-PI / 2 + i * TAU / n, r, -g), p(-PI / 2 + i * TAU / n, r, g), 0.14, R.pal[2]);
-                    k.sub(b => R.th.prop(b), 0, -1.5 * [0.8, 1, 1.2][R.size], g + 0.35, { s: [0.8, 1, 1.2][R.size], sz: 0.35 });
+                    const q = [0.95, 1.2, 1.5][R.size]; k.sub(b => R.th.prop(b), 0, -1.55 * q, g + 0.4, { sx: q, sy: q, sz: q * 0.3 });
                 }, at: (j, u, m) => put(m, 0, hub, 0, 0, 0, th(u)) },
                 { n, build(k) { for (const z of [-0.95, 0.95]) for (const s of [-1, 1]) k.beam([s * 0.75, 0.4, z], [0, 2.4, z * 0.6], 0.06, "#CFD8DC"); k.cone(1.25, 0.55, R.pal[2], 0, 2.6, 0, { ry: PI / 4 }, 8); k.ball(0.13, "#FFD54F", 0, 2.92, 0, {}, 7); }, at }],
                 prop: {},

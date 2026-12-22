@@ -51,7 +51,7 @@ const CZ = -2.2;          // the ride's middle
 const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _c = new THREE.Color();
 const SHIRTS = ["#FFE0B2", "#FFF59D", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC", "#FFAB91"];
 
-function inst(bag, n, name, group) { const out = []; for (const c of [...bag.build(name).children]) { const m = new THREE.InstancedMesh(c.geometry, c.material, n); m.name = name; m.userData.ownGeometry = true; m.frustumCulled = false; m.castShadow = c.material.name === "DecorSolid"; m.renderOrder = c.renderOrder; group.add(m); out.push(m); } return out; }
+function inst(bag, n, name, group, shade = true) { const out = []; for (const c of [...bag.build(name).children]) { const m = new THREE.InstancedMesh(c.geometry, c.material, n); m.name = name; m.userData.ownGeometry = true; m.frustumCulled = false; m.castShadow = shade && c.material.name === "DecorSolid"; m.renderOrder = c.renderOrder; group.add(m); out.push(m); } return out; }
 
 /** The front of the lot: fence, gate with the name over it (to one side: the ride is seen past it), the ticket booth, the queue,
  *  flags all round — and what the safety money bought. */
@@ -66,7 +66,11 @@ function front(k, r, pal) {
     const poles = [[-hw, zb], [0, zb], [hw, zb], [hw, -1], [hw, zf], [Rr + 2.2, zf], null, [L - 2.2, zf], [-hw, zf], [-hw, -1], [-hw, zb]], c3 = [pal[0], "#FFFFFF", pal[2], "#FFD54F"]; let pn = 0;
     poles.forEach((p, i) => { if (!p) return; if (i < 10 && i !== 5 && i !== 7) { k.cyl(0.07, 0.1, 5.2, post, p[0], 2.6, p[1], {}, 7); k.ball(0.17, "#FFD54F", p[0], 5.3, p[1], { m: "glow" }, 7); } const q = poles[i + 1]; if (!q) return; const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(2, Math.round(l / 1.1)), sag = u => 5.05 - Math.sin(u * Math.PI) * Math.min(0.9, l * 0.07), P = u => [p[0] + (q[0] - p[0]) * u, sag(u), p[1] + (q[1] - p[1]) * u], ry = -Math.atan2(q[1] - p[1], q[0] - p[0]); for (let j = 0; j < n; j++) { k.beam(P(j / n), P((j + 1) / n), 0.035, dark); const m = P((j + 0.5) / n); k.cone(0.27, 0.5, c3[pn++ % 4], m[0], m[1] - 0.24, m[2], { rx: Math.PI, ry, sz: 0.12 }, 4); } });
     // the arch: two striped posts with a ball, a board between (the name is painted on it by build)
-    for (const s of [-1, 1]) { const x = GX + s * 4.1; k.box(0.5, 5.1, 0.5, pal[0], x, 2.55, zf); for (let i = 0; i < 5; i++) k.box(0.54, 0.46, 0.54, pal[1], x, 0.55 + i * 0.98, zf); k.ball(0.38, "#FFD54F", x, 5.38, zf, { m: "glow" }, 10); }
+    const style = (h01(r.seed, 5) * 3) | 0; for (const s of [-1, 1]) { const x = GX + s * 4.1;
+        if (style === 0) { k.box(0.5, 5.1, 0.5, pal[0], x, 2.55, zf); for (let i = 0; i < 5; i++) k.box(0.54, 0.46, 0.54, pal[1], x, 0.55 + i * 0.98, zf); k.ball(0.38, "#FFD54F", x, 5.38, zf, { m: "glow" }, 10); }
+        else if (style === 1) { for (let i = 0; i < 10; i++) k.cyl(0.34, 0.34, 0.53, i % 2 ? pal[1] : pal[0], x, 0.27 + i * 0.53, zf, {}, 14); k.cone(0.62, 1.1, pal[2], x, 5.85, zf, {}, 14); k.ball(0.16, "#FFD54F", x, 6.45, zf, { m: "glow" }, 8); }
+        else { k.box(0.9, 0.6, 0.9, pal[2], x, 0.3, zf); k.cyl(0.26, 0.34, 4.6, pal[0], x, 2.9, zf, {}, 12); for (const y of [1.6, 2.6]) k.torus(0.33, 0.07, "#FFD54F", x, y, zf, { rx: Math.PI / 2 }, TAU, 12); k.ball(0.42, pal[1], x, 5.4, zf, {}, 12); k.torus(0.45, 0.06, "#FFD54F", x, 5.4, zf, { rx: Math.PI / 2 }, TAU, 14); } }
+    if (style) k.sub(b => THEMES[r.theme].prop(b), GX, 5.05, zf, { s: 0.62 });
     k.box(8.2, 1.9, 0.2, pal[2], GX, 4.05, zf); for (const y of [5.0, 3.1]) k.box(8.4, 0.14, 0.3, "#FFD54F", GX, y, zf); for (let i = 0; i < 19; i++) for (const y of [5.02, 3.08]) k.ball(0.09, "#FFE9A8", GX - 4.0 + i * 0.444, y, zf + 0.18, { m: "glow" }, 5);
     // the booth, with somebody's window
     const bx = BX, bz = zf + 1.0; k.box(1.9, 1.15, 1.5, pal[0], bx, 0.58, bz); k.box(1.5, 0.7, 0.04, post, bx, 0.6, bz + 0.76); k.box(2.0, 0.1, 1.7, "#FFF8E1", bx, 1.2, bz + 0.04); for (const a of [-0.88, 0.88]) for (const b of [-0.66, 0.66]) k.box(0.12, 1.5, 0.12, pal[1], bx + a, 1.95, bz + b); for (let i = 0; i < 7; i++) k.box(0.33, 0.1, 2.1, i % 2 ? "#FFF8E1" : pal[2], bx - 0.99 + i * 0.33, 2.78, bz + 0.15, { rx: 0.16 }); k.cone(0.25, 0.4, "#FFD54F", bx, 3.05, bz, {}, 8);
@@ -85,17 +89,17 @@ function drawName(g, w, h, r, pal) {
 
 /** Build it into `group` (the plot's frame: +z out of the front; the fence stands at z 12.6, the queue in front of it).
  *  → { group, M, r, pal, update(now, night, { far, taken(seat) }), seat(i, now, m), gate, out, dispose() } */
-export function buildRide(r, { matte = x => x } = {}) {
+export function buildRide(r, { matte = x => x, low = false } = {}) {
     r = clean(r); const M = motion(r), pal = palette(r), T = THEMES[r.theme], group = new THREE.Group(); group.name = "works_ride";
     const inner = new THREE.Group(); inner.position.z = CZ; group.add(inner);
     const F = new Bag(); M.fixed(F); if (M.prop.at === "fixed") { if (M.prop.ped) { F.cyl(1.7 * M.prop.s, 1.9 * M.prop.s, M.prop.ped, pal[2], M.prop.x, M.prop.ped / 2, M.prop.z, {}, 20); } F.sub(b => T.prop(b), M.prop.x, M.prop.y + (M.prop.ped || 0), M.prop.z, { s: M.prop.s, ry: M.prop.ry || 0 }); }
     const fixed = matte(F.rising().build("works_fixed", { shadow: true })); inner.add(fixed);
-    const G = new Bag(); front(G, r, pal); const frontG = matte(G.build("works_front", { shadow: true })); group.add(frontG);
+    const G = new Bag(); front(G, r, pal); const frontG = matte(G.build("works_front", { shadow: !low })); group.add(frontG);
     const nm = board(7.9, 1.62, 1024, (g, w, h) => drawName(g, w, h, r, pal)); nm.position.set(GX, 4.05, LOT.zf + 0.12); group.add(nm);
-    const parts = M.parts.map((p, i) => { const b = new Bag(); p.build(b); if (M.prop.at === i) b.sub(q => T.prop(q), M.prop.x, M.prop.y, M.prop.z, { s: M.prop.s }); return { p, m: inst(b, p.n, "works_part", inner) }; });
-    const cb = new Bag(); T.car(cb); const cars = inst(cb, M.n, "works_car", inner);
+    const parts = M.parts.map((p, i) => { const b = new Bag(); p.build(b); if (M.prop.at === i) b.sub(q => T.prop(q), M.prop.x, M.prop.y, M.prop.z, { s: M.prop.s }); return { p, m: inst(b, p.n, "works_part", inner, !low || p.n === 1) }; });
+    const cb = new Bag(); T.car(cb); const cars = inst(cb, M.n, "works_car", inner, !low);
     const rb = new Bag(); rb.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); rb.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 9); rb.ball(0.165, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); rb.box(0.38, 0.16, 0.5, "#37474F", 0, 0.72, 0.2); for (const x of [-0.055, 0.055]) rb.ball(0.024, "#2B1B2E", x, 1.36, 0.155, {}, 5); rb.box(0.08, 0.035, 0.03, "#8E2B2B", 0, 1.275, 0.155); for (const s of [-1, 1]) rb.beam([s * 0.2, 1.08, 0], [s * 0.26, 1.42, 0.2], 0.08, "#F0C49C");
-    const riders = inst(rb, M.n * 2, "works_riders", inner)[0]; for (let i = 0; i < M.n * 2; i++) riders.setColorAt(i, _c.set(SHIRTS[(i * 5 + r.seed) % SHIRTS.length]));
+    const riders = inst(rb, M.n * 2, "works_riders", inner, false)[0]; for (let i = 0; i < M.n * 2; i++) riders.setColorAt(i, _c.set(SHIRTS[(i * 5 + r.seed) % SHIRTS.length]));
     matte(inner);
     const B = { group, M, r, pal, state: {}, gate: { x: GX, z: LOT.zf }, booth: { x: BX, z: LOT.zf + 1 }, sign: nm, cz: CZ };
     B.car = (i, u, m) => M.car(i, u, m);
@@ -103,6 +107,8 @@ export function buildRide(r, { matte = x => x } = {}) {
     B.seat = (s, u, m) => { M.car(s >> 1, u, m); m.multiply(_w.makeTranslation(SEATS[s & 1], SEAT.y, SEAT.z)); return m.premultiply(_w.makeTranslation(0, 0, CZ)); };
     /** While it's being built: k 0–1 = how much of it stands (from the ground up); the cars, the turning parts and the gate come last. */
     B.rise = k => { for (const m of fixed.children) { const n = m.geometry.index.count; m.geometry.setDrawRange(0, k >= 1 ? Infinity : Math.floor(n * k / 3) * 3); } const on = k >= 1; for (const q of parts) for (const m of q.m) m.visible = k > 0.8; for (const m of cars) m.visible = k > 0.9; riders.visible = on; frontG.visible = nm.visible = on; };
+    /** From far off: no riders, and by day no bulbs. */
+    const glows = []; group.traverse(o => { if (o.material && o.material.name === "DecorGlow") glows.push(o); }); B.thin = (far, night) => { riders.visible = !far; for (const o of glows) o.layers.mask = far && !night ? 0 : 1; };
     let last = -1, lastK = "";
     B.update = (now, { night = false, taken = null, few = 0.62, empty = false, still = false } = {}) => {
         const A = at(r, now, B.state); nm.userData.lit(night ? 0.75 : 0.15);
