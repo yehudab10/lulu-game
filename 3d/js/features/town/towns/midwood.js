@@ -21,6 +21,7 @@ import { clothesUse } from "../../clothes/data.js";
 import { cityhallUse } from "../../cityhall/place.js";
 import { marketUse, marketFace } from "../../market/place.js";
 import { dmvUse } from "../../dmv/place.js";
+import { cinemaUse, cinemaFace } from "../../cinema/place.js";
 
 // the grid
 const OP = -250, E8 = -165, CIA = -80, E15 = 5, RAIL = 45, E16 = 85, OA = 175;
@@ -64,7 +65,7 @@ export default {
     ],
     blockDefault: "mwhomes",
     blocks: {
-        "0,0": { faces: { w: "pkwy", s: "avem" } }, "1,0": { faces: { s: "avem", e: "dealer", n: "hospital" } }, "2,0": { faces: { s: "realty", w: "cia" } },    // (features/realestate: Brick by Brick Realty on Avenue M)
+        "0,0": { faces: { w: "pkwy", s: "avem" } }, "1,0": { faces: { s: "avem", e: "dealer", n: "hospital" } }, "2,0": { faces: { s: "realty", w: "cia", n: cinemaFace("mwhomes") } },    // (features/realestate: Brick by Brick Realty on Avenue M)
         "3,0": { faces: { s: "avem" } }, "4,0": { faces: { s: "avem", n: "school", e: "apts" } },
         "0,1": { faces: { w: "pkwy", e: "parkLot" } }, "1,1": { faces: { n: "shul", e: "cia", s: marketFace("mwhomes") } }, "2,1": { faces: { w: "carsvc", e: "shtiebel", n: "civic" } },
         "3,1": { faces: { w: "rowhouses", e: "rowhouses" } }, "4,1": { faces: { e: "apts" } },
@@ -121,6 +122,8 @@ export default {
         // features/dmv (roadmap 53): the Midwood DMV on Avenue K, next door west of Borough Hall (across Coney Island Ave) — a
         // code-built one-storey office + its road-test lot, a house either side; its door is a ✋ (features/dmv/office.js)
         dmv: dmvUse({ with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
+        // features/cinema (roadmap 86): The Dent, the old movie theater — Avenue L at the corner of Coney Island Avenue, two houses beside it
+        cinema: cinemaUse({ u: -14, with: [{ key: "town_mw_house", u: 8 }, { key: "town_mw_house", u: 22 }] }),
         // features/family (roadmap 32 · stage C): the Avenue M Ballroom — Lakewood's simcha-hall model in Midwood, a store row
         // either side; its door is a ✋ (Avigail's wedding plays inside on the hall's evenings — features/family/hall.js)
         simchahall: { key: "town_hall", fallback: "town_mw_store", dims: { w: 34, d: 22, prot: 4.3 }, sign: L.SIGNS.simchahall, spot: "simchaHall",
