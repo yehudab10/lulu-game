@@ -14,7 +14,7 @@
 // added · one answer a player, never on her own idea · when it's over: fought down (replay), its time up, or its owner not seen.
 //   /ideas/config · /ideas/list?town= (GET) · start · beat · site · answer · keep · end · hello · report (POST { pid, sec, … })
 import * as I from "../3d/js/features/bigidea/ideas.js";
-import { isLot, openLots } from "../3d/js/features/works/lots.js";
+import { isLot, openLots, buildMins } from "../3d/js/features/works/lots.js";
 
 const DAY = 86400000;
 export const CONFIG = {
@@ -27,14 +27,15 @@ export const CONFIG = {
   startGapMs: 8000, writeGapMs: 700, ipGapMs: 150,
   rushMs: 25000,               // the crew on overtime still needs this long
   live: 8,                     // rows one account can have going at once (each is read by everybody in the town)
-  reportsToEnd: 5,             // different accounts → its time is up tomorrow
+  reportsToEnd: 5, downMs: DAY, // different accounts → it's taken down tomorrow, and she waits a while before the next one
+  againMs: 3 * DAY, goneMs: 30 * DAY,          // …this long · how long she can still be told why something of hers went
   list: 120, maxRows: 4000,
 };
 const PID_RE = /^[A-Z2-7]{16}$/, SEC_RE = /^[A-Za-z0-9_-]{32}$/, ID_RE = /^i[a-z0-9]{6,20}$/;
 const TOWNS = new Set(Object.values(I.WHERE).map((w) => w.town));
 async function sha(s) { const b = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
-/** How long it takes to build (ms). */
-export const buildMs = (i) => I.price(I.clean({ do: i[0], what: i[1], where: i[2], how: i[3], seed: i[4], opts: i[5] })).beats * I.BEAT_MS;
+/** How long it takes to build (ms): the same number the game shows. */
+export const buildMs = (i) => buildMins({ opts: i[5] }) * 60000;
 
 /** q(sql, ...args) → rows. opts: { sechOf(pid), nameOf(pid), mayorOf(town) → pid | "", on(), clock, rand, config } */
 export function createIdeas(q, opts = {}) {
@@ -42,10 +43,11 @@ export function createIdeas(q, opts = {}) {
   let ready = false, swept = 0;
   function schema() {
     if (ready) return;
-    q("CREATE TABLE IF NOT EXISTS ideas (id TEXT PRIMARY KEY, town TEXT, lot TEXT DEFAULT '', owner TEXT, t INTEGER, b INTEGER DEFAULT 0, row TEXT, votes TEXT DEFAULT '[]', rush INTEGER DEFAULT 0, open INTEGER DEFAULT 0, seen INTEGER, til INTEGER, reports TEXT DEFAULT '')");
+    q("CREATE TABLE IF NOT EXISTS ideas (id TEXT PRIMARY KEY, town TEXT, lot TEXT DEFAULT '', owner TEXT, t INTEGER, b INTEGER DEFAULT 0, row TEXT, votes TEXT DEFAULT '[]', rush INTEGER DEFAULT 0, open INTEGER DEFAULT 0, seen INTEGER, til INTEGER, reports TEXT DEFAULT '', down INTEGER DEFAULT 0)");
     q("CREATE INDEX IF NOT EXISTS ideas_town ON ideas (town)"); q("CREATE INDEX IF NOT EXISTS ideas_owner ON ideas (owner)");
     q("CREATE UNIQUE INDEX IF NOT EXISTS ideas_lot ON ideas (lot) WHERE lot <> ''");          // (two people, one lot, the same second: the table says no)
     q("CREATE TABLE IF NOT EXISTS idea_votes (id TEXT, pid TEXT, yes INTEGER, PRIMARY KEY (id, pid))");
+    q("CREATE TABLE IF NOT EXISTS idea_gone (id TEXT PRIMARY KEY, owner TEXT, why TEXT, t INTEGER)"); q("CREATE INDEX IF NOT EXISTS idea_gone_owner ON idea_gone (owner)");      // (so she's told: "fell" · "reports" · "lot" · "idle")
     ready = true;
   }
   const rate = (key, gap, now) => { if (now - (hits.get(key) || -1e12) < gap) return false; hits.set(key, now); if (hits.size > 5000) for (const [k, t] of hits) if (now - t > 60000) hits.delete(k); return true; };
@@ -56,7 +58,7 @@ export function createIdeas(q, opts = {}) {
   }
   const ok = (b) => ({ status: 200, body: b }), no = (why, x = {}) => ok(Object.assign({ ok: false, why }, x));
   const get = (id) => (ID_RE.test(String(id)) ? q("SELECT * FROM ideas WHERE id = ?", id)[0] : null) || null;
-  const drop = (id) => { q("DELETE FROM ideas WHERE id = ?", id); q("DELETE FROM idea_votes WHERE id = ?", id); };
+  const drop = (r, why) => { q("DELETE FROM ideas WHERE id = ?", r.id); q("DELETE FROM idea_votes WHERE id = ?", r.id); if (why) q("INSERT OR REPLACE INTO idea_gone (id, owner, why, t) VALUES (?, ?, ?, ?)", r.id, r.owner, why, clock()); };
   const J = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
   /** A table row → the Row everybody gets (null: not one any more, e.g. a word that left the game). */
   function rowOf(r) {
@@ -65,10 +67,12 @@ export function createIdeas(q, opts = {}) {
     if (row) { if (r.rush || r.open) row.s = [r.rush, r.open]; } return row;
   }
   const sum = (r) => { const v = J(r.votes, []); return [v.reduce((n, x) => n + x[1], 0), v.reduce((n, x) => n + x[2], 0)]; };
-  const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.owner === me ? { mine: 1 } : {}); };
+  const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.down && r.owner === me ? { down: r.down } : {}, r.owner === me ? { mine: 1 } : {}); };
   function sweep(now) {
     if (now - swept < 60000) return; swept = now;
-    for (const r of q("SELECT id FROM ideas WHERE seen < ? OR (lot = '' AND til < ?)", now - cfg.idleDays * DAY, now)) drop(r.id);
+    for (const r of q("SELECT id, owner FROM ideas WHERE down > 0 AND down < ?", now)) drop(r, "reports");
+    for (const r of q("SELECT id, owner, seen FROM ideas WHERE seen < ? OR (lot = '' AND til < ?)", now - cfg.idleDays * DAY, now)) drop(r, r.seen < now - cfg.idleDays * DAY ? "idle" : "time");
+    q("DELETE FROM idea_gone WHERE t < ?", now - cfg.goneMs);
   }
   /** Her sentence, as the relay believes it. */
   function sentence(body, pid) {
@@ -79,7 +83,7 @@ export function createIdeas(q, opts = {}) {
 
   async function handle(path, method, body, ip, query = {}) {
     const now = clock(), on = opts.on ? !!opts.on() : true;
-    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live } } : { v: cfg.v, off: 1 });
+    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live, rushMs: cfg.rushMs } } : { v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
     schema(); sweep(now);
     if (path === "/ideas/list" && method === "GET") {
@@ -91,20 +95,22 @@ export function createIdeas(q, opts = {}) {
     const pid = await auth(body); if (!pid) return { status: 403, body: { error: "who are you" } };
     if (!rate("i:" + ip, cfg.ipGapMs, now) || !rate((path === "/ideas/start" ? "s:" : "p:") + pid, path === "/ideas/start" ? cfg.startGapMs : cfg.writeGapMs, now)) return { status: 429, body: { ok: false, why: "rate" } };
 
-    if (path === "/ideas/hello") { q("UPDATE ideas SET seen = ? WHERE owner = ? AND seen < ?", now, pid, now - cfg.seenGapMs); return ok({ ok: true, now, mine: q("SELECT * FROM ideas WHERE owner = ?", pid).map((r) => pub(r, pid)).filter(Boolean) }); }
+    if (path === "/ideas/hello") { q("UPDATE ideas SET seen = ? WHERE owner = ? AND seen < ?", now, pid, now - cfg.seenGapMs); return ok({ ok: true, now, mine: q("SELECT * FROM ideas WHERE owner = ?", pid).map((r) => pub(r, pid)).filter(Boolean), gone: q("SELECT id, why FROM idea_gone WHERE owner = ? ORDER BY t DESC LIMIT 20", pid).map((g) => ({ id: g.id, why: g.why })) }); }
     if (path === "/ideas/start") {
       const S = sentence(body, pid); if (!S) return no("sentence"); if (S === "mayor") return no("mayor");
       const lot = I.WHERE[S.i[2]].kind === "lot" ? S.i[2] : ""; if (lot && !isLot(lot)) return no("lot");
       const mine = q("SELECT id, lot, town, row FROM ideas WHERE owner = ?", pid), same = (r) => { const o = J(r.row, {}).i || []; return o[0] === S.i[0] && o[1] === S.i[1] && o[2] === S.i[2]; };
       if (mine.some(same)) return no("again"); if (mine.length >= cfg.live) return no("busy"); if (lot && mine.some((r) => r.lot && r.town === S.town)) return no("one");
       if ((q("SELECT COUNT(*) AS n FROM ideas")[0] || {}).n >= cfg.maxRows) return no("full");
+      if (q("SELECT id FROM idea_gone WHERE owner = ? AND why = 'reports' AND t > ?", pid, now - cfg.againMs).length) return no("wait");
       let was = null;
       if (lot) {
         const held = q("SELECT * FROM ideas WHERE lot = ?", lot)[0]; if (held && held.til > now) return no("taken", { til: held.til });
-        if (!openLots(S.town, (l) => q("SELECT id FROM ideas WHERE lot = ?", l).length > 0).includes(lot)) return no("lot"); if (held) { was = held.id; drop(held.id); }
+        if (!openLots(S.town, (l) => q("SELECT id FROM ideas WHERE lot = ?", l).length > 0).includes(lot)) return no("lot"); if (held) { was = held.id; drop(held, "lot"); }
       }
       let id = ""; do id = "i" + now.toString(36) + Math.floor(rand() * 1679616).toString(36).padStart(4, "0"); while (get(id));
       try { q("INSERT INTO ideas (id, town, lot, owner, t, b, row, seen, til) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)", id, S.town, lot, pid, now, JSON.stringify({ i: S.i, w: S.w, a: [] }), now, now + (lot ? cfg.holdDays : cfg.lawDays) * DAY); } catch (e) { return no("taken"); }
+      if (lot && body.up) q("UPDATE ideas SET open = ? WHERE id = ?", now, id);          // (it stood already: built before the lot was everybody's, or back from the cousin's garage. Nothing to gain by saying so but the wait)
       return ok({ ok: true, id, t: now, was, row: pub(get(id), pid) });
     }
     const r = get(body.id); if (!r) return no("gone"); const mine = r.owner === pid, o = J(r.row, {});
@@ -116,7 +122,7 @@ export function createIdeas(q, opts = {}) {
     }
     if (path === "/ideas/report") {
       if (mine) return no("yours"); const by = new Set(String(r.reports || "").split(",").filter(Boolean)); by.add(pid); q("UPDATE ideas SET reports = ? WHERE id = ?", [...by].slice(0, 12).join(","), r.id);
-      if (by.size >= cfg.reportsToEnd) q("UPDATE ideas SET til = MIN(til, ?) WHERE id = ?", now + DAY, r.id); return ok({ ok: true });
+      if (by.size >= cfg.reportsToEnd) q("UPDATE ideas SET down = ? WHERE id = ? AND down = 0", now + cfg.downMs, r.id); return ok({ ok: true });
     }
     if (!mine) return no("mine");
     if (path === "/ideas/beat") {
@@ -124,18 +130,18 @@ export function createIdeas(q, opts = {}) {
       const old = o.a || [], a = (Array.isArray(body.a) ? body.a : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
       const add = a.slice(old.length), row = I.cleanRow({ v: 1, id: r.id, by: pid, t: r.t, b, i: o.i, w: o.w, a: add, c: [] }); if (!row || row.a.length !== add.length || add.some((x, k) => x[0] < r.b || (k && x[0] < add[k - 1][0]) || (old.length && x[0] < old[old.length - 1][0]))) return no("answers", { a: old });
       q("UPDATE ideas SET b = ?, row = ?, seen = ? WHERE id = ?", b, JSON.stringify({ i: o.i, w: o.w, a: old.concat(row.a) }), now, r.id);
-      const run = I.replay(rowOf(get(r.id))); if (!run || run.st === "fell" || run.st === "done") { drop(r.id); return ok({ ok: true, st: run ? run.st : "gone" }); } return ok({ ok: true, st: run.st, row: pub(get(r.id), pid) });
+      const run = I.replay(rowOf(get(r.id))); if (!run || run.st === "fell" || run.st === "done") { drop(r, run ? run.st : "gone"); return ok({ ok: true, st: run ? run.st : "gone" }); } return ok({ ok: true, st: run.st, row: pub(get(r.id), pid) });
     }
     if (path === "/ideas/site") {          // the crew on overtime · the ribbon
       if (!r.lot) return no("lot"); const done = r.rush ? Math.min(r.rush + cfg.rushMs, r.t + buildMs(o.i)) : r.t + buildMs(o.i);
       if (body.rush && !r.rush && now < done) q("UPDATE ideas SET rush = ?, seen = ? WHERE id = ?", now, now, r.id);
       else if (body.open && !r.open) { if (now < done - 1500) return no("early", { at: done }); q("UPDATE ideas SET open = ?, seen = ? WHERE id = ?", now, now, r.id); } else return no("already"); return ok({ ok: true, row: pub(get(r.id), pid) });
     }
-    if (path === "/ideas/keep") { if (!r.lot) return no("lot"); if (r.til - now > cfg.keepDays * DAY) return no("early", { til: r.til }); if (String(r.reports || "").split(",").filter(Boolean).length >= cfg.reportsToEnd) return no("reports"); const til = Math.max(now, r.til) + cfg.holdDays * DAY; q("UPDATE ideas SET til = ?, seen = ? WHERE id = ?", til, now, r.id); return ok({ ok: true, til }); }
-    if (path === "/ideas/end") { drop(r.id); return ok({ ok: true }); }
+    if (path === "/ideas/keep") { if (!r.lot) return no("lot"); if (r.til - now > cfg.keepDays * DAY) return no("early", { til: r.til }); if (r.down) return no("reports"); const til = Math.max(now, r.til) + cfg.holdDays * DAY; q("UPDATE ideas SET til = ?, seen = ? WHERE id = ?", til, now, r.id); return ok({ ok: true, til }); }
+    if (path === "/ideas/end") { drop(r); return ok({ ok: true }); }
     return { status: 404, body: { error: "not found" } };
   }
   /** An account was deleted: everything of hers goes. (Never switched on: there's nothing.) */
-  function releaseAll(pid) { if (!ready && opts.on && !opts.on()) return; schema(); for (const r of q("SELECT id FROM ideas WHERE owner = ?", pid)) drop(r.id); q("DELETE FROM idea_votes WHERE pid = ?", pid); }
+  function releaseAll(pid) { if (!ready && opts.on && !opts.on()) return; schema(); for (const r of q("SELECT id FROM ideas WHERE owner = ?", pid)) drop(r); q("DELETE FROM idea_gone WHERE owner = ?", pid); q("DELETE FROM idea_votes WHERE pid = ?", pid); }
   return { handle, releaseAll, cfg, rowOf };
 }

@@ -8,5 +8,6 @@ export const TUNE = {
     more: 0.94,           // the next one earns this × the one before
     news: 0.8, newsHalf: 8, fine: 24, wearOver: 60, worn: 0.55, paint: 0.015,
     stuck: [0.14, 0.035, 0.006], box: 12, beat: 900,          // beat: seconds of play
-    overtime: 0.12, scrap: 0.1, fare: [2, 3, 4],
+    overtime: 0.12, scrap: 0.1, fell: 0.25, reported: 0.5, rent: 0.02,          // (what it still fetches: torn down by her · fought down · taken down by reports) · ground rent for two more weeks
+    fare: [2, 3, 4],
 };
