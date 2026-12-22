@@ -1,3 +1,45 @@
+# ci/reds2 — the night of 2026-12-22 (run 51103012556, head 8264a1356)
+
+14 red files + four machines that ran out of their 150 minutes. Same verdicts as below (a rule gone · b the game fixed · c load / timing · d left).
+
+## The game was wrong (b)
+
+| file | cause (plain words) |
+|---|---|
+| towntraffic | **Vans through vans in Midwood, online:** a block's loop van turns out of the avenue through the through traffic's lane, two clocks with nothing to do with each other: 844 overlaps in 3 h of the shared clock. Loops beside a corridor now go round in a whole number of its slots and start between two of them (`openworld/towntraffic.js › tuneLoops`): 0. **Offline:** the town's own drivers crossed that lane without a look (about one a 10 minutes) → they look where those cars WILL be (`flowMeets`, `town/cars.js › clearToGo`). **The bus that crept:** it rode the device's clock, everybody else game time → offline both ride game time. The test now scans an hour of the clock + three ten-minute seeds, stepped by hand: no luck in it. |
+| careersplaw | **✋ ARREST did nothing on a quick line:** it asks the relay twice in a row and the relay takes one write per 0.6 s from a player → refused ("rate"), no arrest. It waits and says it again, as the election's writes do. |
+| lookpass5jump | Jumping just after a turn or a step, her legs sprang up to 46° in one frame (the planted feet let go at once). They ease out: ≤ 22°. The test asks at the moments that showed it. |
+| idlelife (budget) | City Hall's two stand-ins who aren't in the room when she leaves stayed in the skinned-people budget for good, one more a visit. They go with the room. |
+
+## A rule that's gone (a)
+
+tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · careersbcba (a same-day resit is a price: "Again? Today?").
+
+## Load, timing, the test itself (c)
+
+| file | cause |
+|---|---|
+| native (the rollback) | **The rollback works.** The test's "broken" update wasn't broken any more: it took out the game's `<script>` tag by its exact text, the tag had grown an `onerror`, so the copy booted fine and there was nothing to roll back (the "stuck" panel: the same copy). It takes it out again, and a change that changes nothing now throws. |
+| careersmayor | CI also takes pictures; the picture pitched one door before "every door signs" was on. |
+| coneyparkmp, coneyparkmp2, careersfamnet, careersplawcourt, crimefriends | Two pages at 1–3 frames a second: messages, seats and rides live on the wall clock, waits on game time (30 s of it = 10 minutes). → the real-time clock, below; the wheel's two get in together. |
+| sweepphone2 | Her mother had walked round to her side in the 40 frames before the question; the test faces her where she is. |
+| lookpasshotwire | The nearest parked car stood at the Q's stairs with a train in: RIDE THE Q is right there. Another car. |
+| airport-terminal | The family of twelve walked past the duty-free cart, whose ✋ was then nearer. |
+| poseperf | On a busy machine a round still ran partly interpreted (every number boxed). The best of up to five: what the code leaves is there every round. |
+| crimecar | Her cart compared with a place read before the wait (3.04 m, line 3). Both at once. |
+| petspics | One frame; a goofy dog stops for a sniff. Two seconds of looks. |
+
+## The night run finishes
+
+- **`fast: "real"`** (`core/testclock.js` › REAL): game time = real time at 30 steps a second, only the drawing thinned out. For two friends on the
+  relay (30 files that took 25,000 s on the old clock) and the long single files that need honest timings (airport: 5,735 s).
+- **`SMOKE3D_TOURS=0`** in the night run: the files' own picture tours (no check lives in one) stay home; 22 files had put themselves on the slow
+  clock for them (9,800 s, about 2,000 without).
+- **`scripts/suiteplan.js`** packs by the last nights' MEASURED times (`durations.js --nightly`), and each machine writes its times after every
+  file: one that was killed used to upload nothing, so the files that were too slow were never measured. It warns when a machine is planned past 100 min.
+
+---
+
 # ci/reds — the nightly reds of 2026-12-21 (run 50864008317, head ef3767c14)
 
 The full suite on main ended red in ~45 files + one cancelled machine. Each file was run alone on today's main (twice if
