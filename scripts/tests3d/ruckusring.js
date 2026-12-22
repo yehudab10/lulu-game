@@ -18,6 +18,7 @@ module.exports = {
     await U(`!!__lulu3d.ctx.ruckus.gym.doors.id`, "the gym takes its front", 30000);
     const fr = await g(`(() => { const f = ctx.storefronts.fronts().find(f => f.id === ${Y}.doors.id); window.__f = f; return [f.name, ctx.storefronts.leasable().some(x => x.id === f.id), ctx.storefronts.fronts().filter(o => o !== f && Math.hypot(o.door.x - f.door.x, o.door.z - f.door.z) < 2).map(o => o.id + o.name)]; })()`);
     t.check("a shopfront of its own, its own sign, not for lease", /PINCUS/.test(fr[0]) && fr[1] === false, JSON.stringify(fr));
+    t.check("…and never one a player can rent: the front for rent is still for rent", await g(`ctx.storefronts.fronts().some(f => f.id === "midwood:56" && f.st.state === "lease") && ${Y}.doors.id !== "midwood:56"`));
     await g(`(${D}.FORCE.day = true, true)`);
     t.check("closed on Shabbos", (await g(`${Y}.enter(window.__f)`)) === false && await g(`ctx.state === "footRun"`));
     await g(`(${D}.FORCE.day = false, window.__c0 = ctx.G.coins, window.__h0 = ctx.G.hearts, window.__ev = [], ${D}.ON.push((e, d) => window.__ev.push([e, d.what || "", d.id || ""])), ctx.interiors.ruckusgym.warm(), true)`);

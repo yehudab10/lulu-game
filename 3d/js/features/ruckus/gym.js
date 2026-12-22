@@ -9,7 +9,7 @@ import { input, addTouchButton } from "../../input.js";
 import { defineInterior, pool, current } from "../interiors/engine.js";
 import { canvasPlane } from "../interiors/fx.js";
 import { bakeBoxes, wallTrim, text } from "../interiors/dress.js";
-import { addClaimSign } from "../storefronts/assign.js";
+import { addGoneSign } from "../storefronts/assign.js";
 import { RigBody } from "./body.js";
 import { SWINGS, clamp } from "./moves.js";
 import { WEAPONS } from "./data.js";
@@ -194,7 +194,8 @@ export function enter(f) {
 const TAG = "ruckus:gym";
 /** boot (index.js): the sign as the town builds, then the door. */
 export function gymDoor() {
-    addClaimSign((f, memo) => { if (!G.live(true) || f.town !== GYM.town || f.list !== GYM.list || memo.ruckusGym) return null; memo.ruckusGym = true; return { tag: TAG, lines: GYM.sign, style: GYM.style }; });
+    // (a front that was CLOSED for good: nobody can lease one, so no player ever loses a shop to a boxing ring)
+    addGoneSign((f, memo) => { if (!G.live(true) || f.town !== GYM.town || f.list !== GYM.list || memo.ruckusGym) return null; memo.ruckusGym = true; return { tag: TAG, lines: GYM.sign, style: GYM.style }; });
     let t = 0; hook("hud", dt => {
         if ((t += dt) < 1) return; t = 0; const T = ctx.town, SF = ctx.storefronts, id = T && T.active ? T.id : null;
         if (id !== DOORS.town) { DOORS.town = id; DOORS.id = null; DOORS.front = null; }

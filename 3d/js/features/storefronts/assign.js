@@ -24,8 +24,11 @@ const townOf = (id, row) => (row.list === "shops" ? "lakewood" : row.list ? "mid
 const CLAIM_SIGNS = [];
 /** fn({ town, list, x, z, i }, memo) → { tag, lines, style? } | null — memo is the town build's (one per build). */
 export function addClaimSign(fn) { if (typeof fn === "function") CLAIM_SIGNS.push(fn); }
-function claimSign(f, memo, r) {
-    for (const fn of CLAIM_SIGNS) {
+/** The same for a front that's CLOSED for good: nobody can lease one, so taking it never takes a player's shop (features/ruckus' gym). */
+const GONE_SIGNS = [];
+export function addGoneSign(fn) { if (typeof fn === "function") GONE_SIGNS.push(fn); }
+function claimSign(f, memo, r, list = CLAIM_SIGNS) {
+    for (const fn of list) {
         let c = null;
         try { c = fn(f, memo); } catch (e) { console.error("[storefronts] claim sign", e); }
         if (c && c.tag && c.lines) return { lines: c.lines, state: "use", reserved: c.tag, style: c.style || r.style, small: true, claimSign: true };
@@ -37,6 +40,7 @@ function claimSign(f, memo, r) {
 export function nameFront(f, memo) {
     let r = pickState(f, memo);
     if (r && r.state === "lease" && !r.reserved && CLAIM_SIGNS.length) r = claimSign(f, memo, r);
+    else if (r && r.state === "gone" && !r.reserved && GONE_SIGNS.length) r = claimSign(f, memo, r, GONE_SIGNS);
     // (fronts another feature will take: ci/carcare — the named Coney Island Ave shops + both Minivan Washes; ci/lanes — the
     //  bowling alley's Avenue M run. Their state stays as it is until that feature claims them.)
     // (only the NAMED car-care shops: the row's unnamed copies are ordinary fronts — FOR LEASE for player shops etc.)

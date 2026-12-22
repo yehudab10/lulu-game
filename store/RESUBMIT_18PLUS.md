@@ -115,7 +115,7 @@ Bars serve drinks: Lulu gets tipsy, then hungover. Three invented items (an ener
 
 CONTENT
 Slapstick crime (car theft, robbing tills, pickpockets, cons, muggings, break-ins, heists: bank, ATM, armored truck, casino; insurance fraud, smuggling, chases, jail, court, mafia jobs, blackmail, stock-market fraud, neighbors' secrets), parody talk radio, political satire. "The Kvell Method" spoofs pyramid schemes (no religion). No blood, sexual content or realistic weapons.
-SLAPSTICK FIGHTING: shove, punch, box (no bets), throw pies or swing a pan or pillow at adult cartoon passers-by, crooks, police: they fly, see birds, get up, may hit back. Windows break. No injuries or deaths; never children, animals, other players; a Gentle setting.
+SLAPSTICK FIGHTING: shove, punch, box (no bets), throw pies or swing a pan or pillow at adult cartoon passers-by, crooks, police: they fly, see birds, get up, hit back. Windows break. No injury or death; never children, animals, other players; Gentle mode.
 Also: jobs, shops, homes, a bank (coins), pets, a farm, flights.
 
 USER CONTENT
