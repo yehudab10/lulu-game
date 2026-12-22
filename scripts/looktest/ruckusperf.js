@@ -8,6 +8,8 @@ const L = require("./lib.js");
   await s.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); await s.frames(20);
   // (the engine's own tick, timed: what the brawl adds to a frame's JS; draws from the renderer)
   await s.g(`(() => { const D = ctx.ruckus.debug; D.FORCE.day = false; D.R.force.place = ""; return true; })()`);
+  // (the same picture in both halves — the fight's own camera step shows more or less of the street: `free` measures with it)
+  if (process.argv[2] !== "free") { const c = await s.g(`(() => { const f = ctx.foot.pos, h = ctx.foot.facing; return { pos: [f.x - Math.sin(h) * 7, 3, f.z - Math.cos(h) * 7], look: [f.x, 1, f.z] }; })()`); await L.pinCamera(s, { pos: c.pos, look: c.look, fov: 58, world: true }); }
   const run = async on => {
     const n = await s.g(`(() => { const D = ctx.ruckus.debug, f = ctx.foot.debug.F; D.clear(); ctx.G.hearts = 3; ctx.G.invT = 99;
       const near = D.offers(f.pos.x, f.pos.z, 400).slice(0, 10).map(o => o.p);
