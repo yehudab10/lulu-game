@@ -4,7 +4,7 @@
 module.exports = {
   name: "coneylook",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,useit,foot,homes,atmos,coney,interiors",
+  query: "&enable=town,useit,foot,homes,atmos,coney,coneypark,interiors",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, shots = process.argv.includes("--shots");
@@ -14,7 +14,7 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await g(`(ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     if (!await go(11)) return;
-    await pic("up-walk", -14, 86, 1.2, "noon"); await pic("up-sunset", -60, 190, 0, "sunset"); await pic("up-night", -8, 84, 1.0, "night");
+    await pic("up-park", 24, 90, 2.0, "noon"); await pic("up-coaster", 110, 84, 2.6, "golden"); await pic("up-walk", -14, 86, 1.2, "noon"); await pic("up-sunset", -60, 190, 0, "sunset"); await pic("up-night", -8, 84, 1.0, "night");
     await g(`(ctx.atmos.debug.time("noon"), true)`); await put(-14, 86, 1.4); await t.frames(20);
     const n = await g(`(() => { const r = __lulu3d.renderer.info.render; return { calls: r.calls, tris: r.triangles }; })()`);
     t.check("inside the look budget (≤ 260 draws, ≤ 400k triangles)", n.calls <= 260 && n.tris <= 400000, JSON.stringify(n));

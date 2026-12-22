@@ -4,6 +4,7 @@
 // the boardwalk along the sand. No cars: nobody has ever found parking.
 // Local frame: +x east-ish, +z the sea; world = origin + local (no rotation).
 import * as L from "./coney-lines.js";
+import { ctx } from "../../../core/ctx.js";
 import { ORIGIN, S0, STREETS, WALK } from "../../coney/layout.js";
 
 const ns = (name, x, a0, a1, o = {}) => Object.assign({ name, axis: "ns", c: x, a0, a1, lanes: 1, park: false, lines: false, blade: L.BLADES[name] }, o);
@@ -56,7 +57,7 @@ export default {
         fima: [-17, 91.6], murray: [-57.4, 184], raya: [40, 83], twins: [-24, 134], oblonsky: [-82, 92.2],
     }).map(([k, [x, z]]) => [k, { street: "Boardwalk", along: x, d: z - WALK.mid, bench: false }])),
     people: ["fima", "murray", "raya", "twins", "oblonsky"].map(id => ({ id, at: id })),
-    crowd: { walkers: 90, weights: { Boardwalk: 6, "Surf Ave": 2, "Stillwell Ave": 2, "W 15th St": 0, "W 8th St": 0 },
+    crowd: { get walkers() { return ctx.gfx && ctx.gfx.tier === "low" ? 60 : 90; }, weights: { Boardwalk: 6, "Surf Ave": 2, "Stillwell Ave": 2, "W 15th St": 0, "W 8th St": 0 },
         walkAt: { Boardwalk: { d: 2.6, p: 0.6 } },
         get tops() { return cold() ? ["#263238", "#5D4037", "#1A237E", "#B71C1C", "#37474F", "#33691E", "#6A1B9A", "#8D6E63", "#ECEFF1", "#00695C"]
             : ["#FFFFFF", "#FFEB3B", "#4FC3F7", "#F48FB1", "#81C784", "#FF8A65", "#B39DDB", "#26C6DA", "#E57373", "#FFF59D"]; },
