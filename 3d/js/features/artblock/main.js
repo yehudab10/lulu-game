@@ -98,7 +98,7 @@ hook("prerender", dt => {
     if (AB.job) { const t0 = performance.now(); try { while (performance.now() - t0 < 3) if (AB.job.next().done) { AB.job = null; break; } } catch (e) { console.error("[artblock] build", e); AB.job = null; AB.T = T; } }
     if (AB.ready && HC.on && !(AB.built.crowd && AB.built.rigs === HC.rigs)) { AB.built.rigs = HC.rigs; AB.built.crowd = takeCrowd(AB.built.folk, AB.built.inside, AB.built.frame); AB.built.crowd.set(AB.on); }
     if (AB.ready) { const b = AB.built; if (!b.locals) { b.locals = takeFolk(b.folk, b.inside, b.frame); b.locals.set(AB.on); } b.locals.frame(dt || 0); if (!b.lulu) { b.lulu = takeLulu(b.folk, b.inside, b.frame); b.lulu.set(AB.on && AB.newLulu); } b.lulu.frame(dt || 0); if (b.crowd) b.crowd.frame(dt); b.folk.end(); }
-    if (AB.ready) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); cloudsFrame(AB.on && MID.x > BLOCK.x0 - 60 && MID.x < BLOCK.x1 + 60 && Math.abs(MID.z - BLOCK.z) < 60, dt || 0.016); }
+    if (AB.ready) { MID.copy(ctx.camera.position).applyMatrix4(AB.built.frame); cloudsFrame(AB.on && MID.x > BLOCK.x0 - 60 && MID.x < BLOCK.x1 + 60 && Math.abs(MID.z - BLOCK.z) < 60, dt || 0.016, !AB.on); }
     if (AB.ready) cardsFrame(AB.on, AB.built.inside);
     if (!AB.now) return;
     U.time.value += dt || 0; { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; const c = f || (ctx.car && ctx.car.pos); if (c) U.her.value.set(c.x, 1.1, c.z); } U.night.value = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0; U.wet.value = (ctx.atmos && ctx.atmos.wet) || 0;
