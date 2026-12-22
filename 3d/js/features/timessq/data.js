@@ -1,11 +1,11 @@
 // features/timessq/data.js — 🌃 TIMES SQUARE-ISH (roadmap 85 A, ci/timessq): the switch, the ads' companies, every line. The plan with
 // the owner's words: 3d/docs/next/ci-timessq.md. Where things stand is layout.js (pure numbers).
 //
-// THE SWITCH: `?timessq=1` on for a page, `?timessq=0` off; a test page (?test) follows `&enable=…timessq…`. Off = Broadway ends at the
+// THE SWITCH: ON since 2026-12-22. `?timessq=1` on for a page, `?timessq=0` off; a test page (?test) follows `&enable=…timessq…`. Off = Broadway ends at the
 // "Midtown under construction" barricade and the block is fenced, as before. Never while Manhattan itself is off.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]timessq=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\btimessq\b/.test(Q);

@@ -24,6 +24,8 @@ module.exports = Object.assign({ name: "timessqloop", query: q0.Q + ",cityhall,l
       // round what stands there: toward the middle of the road, as far as it takes; behind a car that's moving she waits, for a while
       let h = Math.atan2(p[0] - x, p[1] - z), v = 7, side = 0; const s = Math.sin(h), c = Math.cos(h); let hit = 0; for (let m = 3; m <= 9 && !hit; m += 1.5) hit = block(x + s * m, z + c * m); 
       if (hit) { for (const k of [1.6, 2.4, 3.2, 4, -1.6, -2.4]) { let ok = true; for (let m = 2.5; m <= 10 && ok; m += 1.5) { const lx = x + s * m + c * k, lz = z + c * m - s * k; if (block(lx, lz)) ok = false; } if (ok) { side = k; break; } } if (side) h = Math.atan2(s * 7 + c * side, c * 7 - s * side), v = 4; else v = 0; }
+      // (nose to nose with somebody who won't: back up a little, like anybody)
+      if (D.still > 240) { D.back = 70; D.still = 0; } if (D.back > 0) { D.back--; car.vx = -Math.sin(car.h) * 2; car.vz = -Math.cos(car.h) * 2; car.vF = -2; return; }
       const e = wrap(h - car.h); car.h += Math.max(-0.07, Math.min(0.07, e * 0.25)); if (Math.abs(e) > 0.7) v = Math.min(v, 3); const sp = Math.min(v, Math.hypot(car.vx, car.vz) + 0.3); car.vx = Math.sin(car.h) * sp; car.vz = Math.cos(car.h) * sp; car.vF = sp; D.still = sp < 0.3 ? (D.still || 0) + 1 : 0; D.maxStill = Math.max(D.maxStill || 0, D.still); };
     ctx.hookDrive = true; return true; })()`);
   await t.L(`import("./js/core/ctx.js").then(m => { m.hook("controls", () => { ctx.debugDrive && ctx.debugDrive(); }, 1); return true; })`);
