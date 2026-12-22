@@ -328,6 +328,8 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   HWL_TIER, HWL_UPRIGHT: pictures `3d/docs/qa/highwaylook-*`).
 
 ## Graphics & performance (`js/core/quality.js`, `gfx.js`, `post.js`, `js/lod.js`)
+
+**A painted sheet nobody draws on again is packed: `packSheet(material, ctx.renderer)`** (`js/core/packtex.js`, `ci/smooth`): a worker turns the canvas into ASTC / BPTC, a quarter of the memory, letters as sharp; the canvas shows until then and stays on a device without the formats. Every canvas texture of 1024 × 1024 or more goes through it (test `smooth`). `?packtex=0` = plain.
 * **Tiers** — ⚙️ Settings → 🖼️ Graphics cycles AUTO / HIGH / MEDIUM / LOW (`save3d.settings.quality`); `ctx.gfx`
   = `{ setting, tier, T, pixelRatio, info() }`. Read `ctx.gfx.tier` (or atmos' `quality()`), never the raw setting.
   LOW: no shadow map (blob contact shadows instead), 65 % draw distance + the fog pulled in to match, LOD from 40 m,

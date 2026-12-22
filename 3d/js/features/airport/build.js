@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { models, registerModels, findNodes } from "../../models.js";
 import { canvasTex } from "../../world.js";
 import { Merger, Atlas, lookMaterials, drawLines, partsOf } from "../town/kit.js";
@@ -547,6 +548,7 @@ function* atlasSteps(at) {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 8;
         ATLAS_TEX = { tex, n: at.cells.length, mat: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, alphaTest: 0.4, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.12 }) };
+        packSheet(ATLAS_TEX.mat, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     }
     for (const c of at.cells) c.uv = [c.x / S, 1 - (c.y + c.ph) / S, (c.x + c.pw) / S, 1 - c.y / S];
     // (the LOW-only faces last: LOW draws up to the first of them)

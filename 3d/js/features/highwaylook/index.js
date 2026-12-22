@@ -14,6 +14,7 @@
 //   • Only on the one world's lap (Cruise / Free Roam) — the Story Trip's road has its own biomes. `?highwaylook=0` = off.
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { seeThrough } from "../../core/seethrough.js";
 import { lapS, LAP, CHUNK, SHOULDER, mulberry32, pavedAt, facingRoad } from "../../world.js";
 import { DENSITY, PLACE, BEND, MARKER_EVERY, ADS } from "./data.js";
@@ -38,6 +39,7 @@ const SEED = 0x48574c;   // "HWL": our own stream
 function material() {
     if (HW.mat) return HW.mat;
     HW.mat = new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas(), roughness: 0.92, flatShading: true });
+    packSheet(HW.mat, ctx.renderer);      // (the ads: a quarter of the memory — core/packtex.js)
     HW.mat.name = "hwRoadside";
     seeThrough(HW.mat);     // (a clump's / hedge's leaves + trunks between the lens and her thin out, like the world's own trees)
     capPatch(HW.mat);       // (snow on the tops while it's snowing)

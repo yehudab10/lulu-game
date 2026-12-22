@@ -16,6 +16,7 @@ import { FRONTS } from "./fronts.js";
 import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
 import { coinGeometry } from "../../core/coin.js";
@@ -640,7 +641,10 @@ export function* buildTownSteps(def) {
     yield "atlas";
     root.add(signMesh);
     T.ground.push(signMesh);
-    own.push(signMesh.geometry, signMesh.material, signMesh.material.map);
+    // (packed to a quarter of its memory by a worker, usually before the town is first drawn — core/packtex.js; the sheet is
+    //  finished here, nobody draws on it again)
+    const sheet = T.sheet = packSheet(signMesh.material, ctx.renderer);
+    own.push(signMesh.geometry, signMesh.material, { dispose() { sheet.dispose(); signMesh.material.map.dispose(); } });
     T.tris = merge.tris + mergeFar.tris + (mergeLamps ? mergeLamps.tris : 0);
     T.merged = merged.length;
     T.clusters = merged;

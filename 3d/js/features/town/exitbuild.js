@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { models, registerModels, ensureModels, findNodes } from "../../models.js";
 import { canvasTex, signTexture } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
@@ -228,6 +229,7 @@ function atlas() {
     }
     const m0 = a.mesh();          // packs + draws the canvas once; each chunk builds its own quads with this material
     m0.geometry.dispose();
+    packSheet(m0.material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     AT = { C, mat: m0.material };
     return AT;
 }

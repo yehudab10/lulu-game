@@ -7,6 +7,7 @@ import { nearTemplate } from "../town/carshape.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
+import { packSheet } from "../../core/packtex.js";
 import { models, registerModels, ensureModels } from "../../models.js";
 import { canvasTex, facingRoad } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "../town/kit.js";
@@ -63,6 +64,7 @@ function atlas() {
     C.monument = NAMES.map((n, i) => cell("mon" + i, [n.name, n.sub, "FOOD · GAS · RESTROOMS"], "#1B5E20", "#fff", 512, 256));
     const m0 = a.mesh();            // packs + draws the canvas (no quads: each chunk builds its own); we keep its material
     m0.geometry.dispose();
+    packSheet(m0.material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     AT = { C, mat: m0.material };
     return AT;
 }
