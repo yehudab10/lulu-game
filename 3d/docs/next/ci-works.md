@@ -32,5 +32,10 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 ## Open
 - What people say about a ride reaches only those standing by it. The paper and the radio know her own ideas only (`bigidea/ties.js`).
 
+- The four sand lots + `worksspeed`: all seven full of enormous rides cost up to +46 draws and +126k triangles on LOW from one end of the boardwalk.
+- `power.js`: the votes, the book (3,000), the cousins' tenth and light fingers are first guesses; nobody has played them for a week yet.
+- The lots marked `late` (sand, Manhattan) are offered only by a relay that lists them in `/ideas/config`. The mark can go once no older relay is about.
+
 ## Look, test
+`SMOKE3D_ONLY=workspower` (`WORKS_PART=people|paper`), `worksrooms` (`WORKS_WHAT=bakery,chess`), `workssand`, `workstown` (`WORKS_TOWN=manhattan WORKS_LOT=lot2 WORKS_TIME=night`); all take `WORKS_UP=1` and `--shots`.
 `node scripts/works-sheet.js rides --n 24 --seed 5` (also `cars`, `--night`, `--each move`, `--only move=drop,theme=pickle`). `SMOKE3D_ONLY=works|worksride|… node scripts/smoke3d.js --shots`; `WORKS_RIDE=coaster,pigeon,1,1,0,4 WORKS_UP=1 WORKS_TIME=night`.
