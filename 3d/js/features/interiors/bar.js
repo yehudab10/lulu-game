@@ -407,12 +407,14 @@ export default defineInterior({
                 sfx.womp();
             }
         }, { first: rand(5, 9) });
+        if (ctx.ruckus && ctx.ruckus.brawl) ctx.ruckus.brawl.room(rt);          // (🌪️ features/ruckus: whose round it is)
         rt.every(2.2, 4.5, () => tone(rand(700, 1100), 0.05, "sine", 0.05), { gate: false });   // bottle clinks
         rt.every(3.5, 5, rt => rt.bubble("z Z z…", passed.p.obj.parent, 2.2, { yOff: 1.0, size: 0.6, color: "#5C6BC0" }), { gate: false, first: 1.5 });
     },
 
     tick(rt, dt) {
         const d = rt.data, t = rt.t;
+        if (d.brawl) ctx.ruckus.brawl.tick(rt, dt);
         if (d.clinkT > 0) d.clinkT -= dt;
         if (d.toastT > 0) d.toastT -= dt;
         if (d.stumbleT > 0) d.stumbleT -= dt;
@@ -449,6 +451,7 @@ export default defineInterior({
     },
 
     dispose(rt) {
+        if (rt.data.brawl) ctx.ruckus.brawl.end(rt);
         // the neon materials are shared with the cached model: put them back
         for (const m of rt.data.neonMats || []) m.emissiveIntensity = m.userData.base;
     },

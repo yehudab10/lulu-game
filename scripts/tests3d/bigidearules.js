@@ -74,6 +74,8 @@ module.exports = {
     t.check("any card in any slot leaves a real sentence (1,600 taps)", puts === 0, String(puts));
 
     // ── children and Ima: never paid off, never leaned on (golden rule 14) ──
+    const F = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "bigidea", "feel.js")).href);
+    const RE = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "realestate", "data.js")).href);
     const N = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "bigidea", "notice.js")).href);
     const W1 = { rung: 5, fear: 3 }; let kidsSeen = 0, kidBad = 0;
     for (const i of I.every()) if (i.how === "own") for (const who of ["kids", "ima"]) { const run = Object.assign(I.start(i, W1, 0), { fights: [{ who, name: "x", k: "speech", at: 1, left: 2, push: 3, on: 1 }] }); kidsSeen++; if (I.acts(run, who, W1).some(a => a.id === "lean" || a.id === "pay") || I.act(run, who, "lean", W1, 0).ok || I.act(run, who, "pay", W1, 0).ok) kidBad++; }
@@ -161,5 +163,53 @@ module.exports = {
     let g = {}; const groc = ["mw_j", "mw_m", "mw_kings"].map(where => ({ st: "stands", idea: { v: 1, seed: 1, do: "fund", what: "grocery", where, how: "town", opts: { size: 2 } } })); const g2 = new Set();
     for (let b = 0; b < 60; b++) { const d = I.drift(g, groc, { mayor: "midwood" }); g = d.nums; d.said.forEach(x => g2.add(x.id)); }
     t.check(`three big groceries on the town's money: food gets cheap, then the rents go up by themselves (food ${g.food}, rents ${g.rents})`, g.food < -15 && g.rents > 0 && g2.has("cheapfood"));
+
+    // ── the town feels it (feel.js) ──
+    const law = (d, w, opts = {}) => ({ st: "stands", idea: { v: 1, seed: 1, do: d, what: w, where: "midwood", how: "own", opts } });
+    let band = 0; const LAWS = ["free", "cut", "freeze", "raise"];
+    for (const k in F.KEYS) for (let n = -100; n <= 100; n += 5) for (const d of ["", ...LAWS]) for (const w of F.KEYS[k].laws) { const f = F.price(k, d ? [law(d, w)] : [], { rents: n, food: n }, "midwood", 1); if (!(f.x === 0 || (f.x >= 0.75 && f.x <= 1.2)) || (f.do && (!F.TAG[f.do] || !F.why(k, f, 0)))) band++; }
+    t.check("every price, rent, fare and meter stays in its small band, each with a tag and a reason said out loud", band === 0, String(band));
+    t.check("a law beats the market; a law in Midwood is not one in Lakewood; Tuesdays only on a Tuesday", F.price("rent", [law("freeze", "rents")], { rents: 90 }, "midwood", 1).x === 0.9 && F.price("rent", [law("freeze", "rents")], {}, "lakewood", 1).x === 1 && F.price("fare", [law("free", "rides", { tue: 1 })], {}, "midwood", 1).x === 1 && F.price("fare", [law("free", "rides", { tue: 1 })], {}, "midwood", 2).x === 0);
+    let sgn = 0; const sn = new Set();
+    for (const i of I.every()) if (i.how === "own") for (const st2 of ["on", "stands"]) { const L = F.signOf({ st: st2, idea: i }, "Midwood"); if (I.WHAT[i.what].kind === "rumour" ? L : !L || L.length !== 2 || L.some(x => !x || /undefined|\{/.test(x))) sgn++; else if (L) sn.add(L[0]); }
+    t.check(`every idea's board says something (${sn.size} different ones); a rumour has none`, sgn === 0 && sn.size > 200, String(sgn));
+    // landlords: a law about rents moves the whole day's figure, so one more house still always adds; raising them is no faucet
+    const day = (houses, f, leave) => { let s = 0; for (let n = 0; n < houses; n++) s += 10000 * RE.RENT.share * f * (1 - RE.RENT.vacancy - leave - RE.keep(n)); return s; };
+    let adds = true; for (const [f, l] of [[1, 0], [0.9, 0], [0.75, 0], [0, 0], [1.15, 0.05]]) for (let n = 1; n < 60; n++) if (day(n + 1, f, l) < day(n, f, l) - 1e-9) adds = false;
+    const more = day(10, 1.15, 0.05) - day(10, 1, 0), P = I.price(law("raise", "rents").idea, {});
+    t.check(`one more house always adds, whatever the law; raising the rents brings a landlord with ten houses ${Math.round(more)} a day more and costs her ${P.hers} + ${P.keep.hers} every quarter of an hour`, adds && more < 40 && P.hers > more * 2);
+    t.check("the vote: a happy town helps, an angry one hurts, never more than two people's worth", F.record({ trust: 100, fun: 100 }).endorse === 2 && F.record({ rents: 100, food: 100 }).against === 2 && F.record({}).endorse === 0 && F.record({}).against === 0);
+    // court: the defence that answers what they said is the one that works
+    let dq = 0; for (let k = 0; k < 400; k++) { const i = I.surprise("ct" + k), r = I.start(i, {}, 0, "ct" + k); for (const f of r.fights) { const D = I.defences(r, f.who, {}), v = I.voices(i, {}).find(x => x.who === f.who); if (D.length !== 3 || D.filter(d => d.add > 0).length !== 1 || D.find(d => d.add > 0).tag !== v.tag || JSON.stringify(D) !== JSON.stringify(I.defences(r, f.who, {}))) dq++; } }
+    t.check("three defences, exactly one answers what they're afraid of, the same on every machine", dq === 0, String(dq));
+    // signing for a mayor she isn't: harder, not hopeless
+    const fo = (h, w) => { let s = 0; for (let q = 1; q <= 14; q++) { const j = mk("freeze", "rents", "midwood", h); j.seed = q * 7919; s += I.oddsFought(j, w, 16); } return s / 14; }, forged = fo("order", {}), real = fo("order", { mayor: "midwood" });
+    t.check(`a nobody signs for the mayor and fights for it: ${Math.round(forged * 100)} % (the mayor herself ${Math.round(real * 100)} %)`, forged > 0.4 && forged < 0.8 && real > forged);
+
+    // ── building against somebody's idea ──
+    let rv = 0, rvBad = [], none = 0; const weird = new Set();
+    for (const i of I.every()) if (i.how === "own") for (const by of ["player", "landlords", "kids"]) {
+      const r = Object.assign(I.start(i, {}, 0, "o1abcdef"), { by }), L = I.rivals(r, {}, { can: x => x.do === "build" }); if (!L.length) { if (I.WHAT[i.what].kind !== "rumour") none++; continue; }
+      for (const x of L) { rv++; const q = I.start(x, {}, 0, "i1abcdef"), s = I.sentence(x, {}), P = I.price(x, {}), f = q.fights[0];
+        if (I.check(x) || x.opts.vs !== "o1abcdef" || I.INTERESTS[x.opts.vb].spare || !f || f.who !== x.opts.vb || q.fights.filter(y => y.who === f.who).length !== 1 || P.hers <= 0 || I.WHERE[x.where].town !== I.WHERE[i.where].town || (x.do === i.do && x.what === i.what) || JSON.stringify(I.clean(JSON.parse(JSON.stringify(x)))) !== JSON.stringify(x)) rvBad.push(s); if (!/ and just to annoy [A-Z]/.test(s)) weird.add(s); }
+    }
+    t.check(`something can go up against every idea (${rv}): a real sentence in the same town, at a price, and whoever loves theirs fights back; never a child`, rv > 2000 && !none && !rvBad.length && !weird.size, [none, ...rvBad.slice(0, 2), ...[...weird].slice(0, 2)].join(" / "));
+    t.check("a made-up opponent is dropped (a child, nobody, a strange id)", [["kids", "o1abcdef"], ["nobody", "o1abcdef"], ["landlords", "x'; DROP"], ["__proto__", "o1abcdef"]].every(([vb, vs]) => { const c = I.clean({ do: "put", what: "garden", where: "mw_j", how: "own", seed: 3, opts: { vs, vb } }); return c && !c.opts.vs && !c.opts.vb; }));
+    const riv = n => Array.from({ length: n }, (_, k) => ({ st: "stands", idea: mk("put", ["garden", "stand", "quiet"][k % 3], "mw_j", "own") })); let slope = true; for (let n = 1; n < 12; n++) { const a = I.duel(riv(n)) - I.duel(riv(n - 1)); if (a <= 0 || (n > 1 && a > I.duel(riv(n - 1)))) slope = false; }
+    t.check("more against it always takes a little more, never less", slope && I.duel([]) === 0);
+
+    // ── no permit ──
+    let pOk = 0, pN = 0, legal = 0, taken = 0, nights = 0, badP = 0; const permitted = { none: 0, bent: 0 };
+    for (let k = 0; k < 600; k++) {
+      const kind = k % 2 ? "none" : "bent", i = I.clean({ do: "build", what: ["coaster", "spinner", "park", "pickleshop"][k % 4], where: "coney:extra", how: "own", seed: k + 1, opts: { permit: kind } }), row = { id: "p" + k, i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: [0, k % 6, k % 4, 0, 0], b: 0, a: [], c: [] }, W = I.worldFor(row);
+      let run = I.start(i, W, 0, row.id), seen = false;
+      for (let b = 1; b < 40 && run.st === "on"; b++) { run = I.rowBeat(run, { a: [], c: [] }, W, b).run; row.b = b; const P = I.paperOf(run); if (P) { seen = true; const id = ["late", "night", "talk", "pay"][(k >> 2) % 4], A = I.acts(run, P.who, W).find(a => a.id === id); if (A) { run = I.act(run, P.who, id, W).run; row.a.push([b, P.who, id, 0]); if (id === "night" && I.paperOf(run) && I.paperOf(run).night) nights++; if (id === "late") { legal++; if (run.idea.opts.permit || I.paperOf(run) || A.cost < 60) badP++; } } } }
+      if (seen) permitted[kind]++; if (run.seized) { taken++; if (run.st !== "fell") badP++; } pN++;
+      const far = I.replay(JSON.parse(JSON.stringify(row))); if (far.st === run.st && far.up === run.up && far.seized === run.seized && JSON.stringify([far.idea, I.paperOf(far)]) === JSON.stringify([run.idea, I.paperOf(run)])) pOk++;
+    }
+    t.check(`no permit: the red paper always comes, a cousin's permit gets by sometimes; bought late it's legal; the town keeps a few (${JSON.stringify(permitted)}, ${legal} bought, ${nights} nights, ${taken} taken)`, permitted.none === 300 && permitted.bent > 120 && permitted.bent < 290 && legal > 50 && nights > 20 && taken > 5 && !badP);
+    t.check(`another screen has the same paper on the same fence at the same time (${pOk}/${pN})`, pOk === pN);
+    const pr = o => I.price(mk("build", "coaster", "coney:extra", "own", o), {}).hers; t.check("cheaper without, dearer when it's bought late", pr({ permit: "none" }) < pr({}) && pr({ permit: "none" }) * (1 + I.TUNE.noPermit.late) > pr({}));
+    t.check("nothing is halfway about a permit (it costs what it costs)", [1, 2, 3, 4, 5, 6].every(s => { const r = I.step(I.start(mk("build", "coaster", "coney:extra", "own", { permit: "none" }), {}, 0, "h" + s), {}, 1).run; return r.fights.every(f => I.change(r.idea, f.who, {}).every(x => x.opts.permit === "none" || !I.needsWorks(x))); }));
   },
 };

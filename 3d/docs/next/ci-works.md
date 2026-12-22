@@ -22,7 +22,6 @@ The plan and the owner's words: `ci-bigidea.md`. How it works: `3d/ARCHITECTURE.
 - A run on a lot takes the row's id before its first beat; if the row comes later, the run stays her own.
 
 ## Open
-- Three lots on Coney fill up quickly. Measured (`worksspeed`, LOW): three big rides cost +20 draws and +80k triangles from the boardwalk. More would fit on the sand between the steps (x -92, 37, 110, 190; z 123, facing the city).
 - What people say about a ride reaches only those standing by it. The paper and the radio know her own ideas only (`bigidea/ties.js`).
 
 ## Look, test

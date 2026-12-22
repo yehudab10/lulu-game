@@ -527,6 +527,36 @@ function addStander(o, R) {
     return p;
 }
 
+/** 👀 A GATHERING (features/bigidea: people stopped at something): more standers, put there while the town is up, in WORLD
+ *  coordinates. list: [{ x, z, h, look, sit?, chat?, top? / bot? / hair?, lines?, quiet?, pose?: "photo" (a phone held up) | "hold"
+ *  (a sign over the head) | "nap" }] → { peds (the live people: x, z, h, pose, chat, hopT, pointT, go = how fast their legs walk
+ *  while the caller moves them), alive() (false once the town's crowd was rebuilt), drop() } | null when no crowd is up. */
+let gathered = 0;
+export function crowdGather(list, R = Math.random) {
+    if (!C.on) return null;
+    const L = list.map(o => {
+        const look = C.rigs[o.look] ? o.look : "man", c = colorsFor(look, R);
+        if (o.top) c.top = col(o.top); if (o.bot) c.bot = col(o.bot); if (o.hair) c.hair = col(o.hair);
+        const p = basePed({ kind: "porch", type: "stand", look, colors: c, x: o.x, z: o.z, h: o.h || 0, still: true, stand: true, gather: true, pose: o.pose || "", go: 0,
+            sit: !!o.sit, chat: !!o.chat, quiet: !!o.quiet, lines: o.lines || null, y: o.y || 0 });
+        p.id = 1000 + (gathered = (gathered + 1) % 5000); C.peds.push(p); return p;
+    });
+    return { peds: L, alive: () => C.on && (!L.length || C.peds.includes(L[0])), drop() { C.peds = C.peds.filter(p => !L.includes(p)); } };
+}
+/** Passers-by within r of (x, z) who haven't stopped here yet turn to it: they stop (one on the shared round only points on the
+ *  way past), look, and point or hold a phone up. → how many. pick(p) → "point" | "photo" | "" */
+export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
+    if (!C.on) return 0; let n = 0;
+    for (const p of C.peds) {
+        if (p.kind !== "walker" || p.flee || p.chatT > 0 || !p.out || p.sawKey === key || Math.abs(p.x - x) > r || Math.abs(p.z - z) > r || Math.hypot(p.x - x, p.z - z) > r) continue;
+        p.sawKey = key; n++; const a = pick(p) || "";
+        p.lookAt = { x, z }; p.lookAtT = secs;
+        if (!p.blk) { p.chatT = secs; if (a === "photo") p.photoT = secs; }
+        if (a === "point") p.pointT = Math.min(secs, 2);
+    }
+    return n;
+}
+
 // ── e-bikes ──────────────────────────────────────────────────────────────
 function addBike(st, along, dir, R) {
     const p = basePed({ kind: "bike", type: "delivery", look: "delivery", colors: colorsFor("delivery", R), st, along, dir, base: 7 + R() * 2.5, spin: 0, lastNode: null, ring: 0 });
@@ -672,7 +702,7 @@ export function tickCrowd(dt) {
             nFar++;
             const sc = p.look === "kid" ? 0.72 : 1;
             // (far off, a walker still WALKS: the stand-in bobs + sways with her step instead of gliding along frozen)
-            const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : 0;
+            const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : p.go || 0;
             if (fw > 0.05) { p.phase += dt * (2.2 + fw * 2.4); y += Math.abs(Math.cos(p.phase)) * 0.045 * Math.min(1, fw); }
             if (p.kind === "bike") { _m.compose(_v.set(p.x, 0.42, p.z), q3(0, p.h, 0), _s.set(1, 0.8, 1)); C.lod.add(p, p.colors, _m); }
             else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, fw > 0.05 ? Math.sin(p.phase) * 0.05 : 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
@@ -732,10 +762,10 @@ const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47,
 /** One near figure: the person rig (+ a buddy, a dog, props). */
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
-    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : 0;
+    const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : p.go || 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
     const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
-        push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
+        photo: p.pose === "photo" || p.photoT > 0, hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
         // the bike, the rider on it, the bag on the rack
         const bi = C.bike.add(p, null);
@@ -798,7 +828,7 @@ const _ia = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, sway: 0, l
 function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     const a = _ia;
     a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
-    if (o.stunt || walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
+    if (o.stunt || walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point || o.photo || o.hold || o.nap) return null;
     if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
     if (p.pray && !o.sit) {
         // (praying: both hands in front holding a book, a slow bow forward and back up — each at their own pace)
@@ -841,6 +871,9 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (o.bike) { const cr = (p.spin || 0) / 2.2; armL = armR = -1.2; armLz = 0.18; armRz = -0.18; legL = -0.8 + Math.sin(cr) * 0.32; legR = -0.8 - Math.sin(cr) * 0.32; bodyX = 0.16; }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; }
+    if (o.photo) { armL = -1.5; armR = -1.62; armLz = 0.3; armRz = -0.3; bodyX = -0.06; }
+    if (o.hold) { armL = -2.55; armLz = 0.12; armR = walk > 0.05 ? armR : -0.15; }
+    if (o.nap) { armL = armR = -0.35; bodyX = 0.3 + Math.sin(t * 1.1) * 0.05; }
     if (o.point) { armR = -1.5; armRz = -0.05; }
     let sway = 0;
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
@@ -886,6 +919,9 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
+    if (o.photo) { armL = -1.25; armR = -1.35; armLz = 0.26; armRz = -0.26; elbowL = elbowR = 0.75; bodyX = -0.06; }
+    if (o.hold) { armL = -2.4; armLz = 0.1; elbowL = 0.3; if (walk <= 0.05) armR = -0.15; }
+    if (o.nap) { armL = armR = -0.35; elbowL = elbowR = 0.7; bodyX = 0.3 + Math.sin(t * 1.1) * 0.05; }
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
@@ -907,7 +943,7 @@ function notoriety() {
     return lv + (C.burgled ? 1 : 0) + ((ctx.law && ctx.law.wanted) ? 1 : 0);
 }
 function react(p, dt, lp, foot, fast, cfx, cfz) {
-    if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
+    if (p.photoT > 0) p.photoT -= dt; if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
     const dx = p.x - lp.x, dz = p.z - lp.z, d = Math.hypot(dx, dz);
     if (d > 30 || p.quiet) return;
     // a speeding car coming at them: out of the way!

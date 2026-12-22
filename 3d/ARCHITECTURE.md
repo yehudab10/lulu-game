@@ -30,6 +30,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/features/fresh/                        🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
   js/features/lulu/                         🎞️ the ANIMATED LULU (default): skinned Lulu on foot (person.js), a budget by graphics level, ?look=0 = today's; her improved car (car.js › ctx.carBuild.pick)
   js/features/cardoors/                     🚪 car doors: her car's door swings open, she steps in / out, it shuts behind her (ctx.carDoors; doors carved from the merged body — 0 extra draws while shut)
+  js/features/artblock/                     🎨 ONE BLOCK OF AVENUE J, done properly — asleep unless ?artblock=1: the art + motion trial (painted atlas, one body for everybody, motion by the ground)
   js/features/looktest/                     🎨 the LOOK TEST — asleep unless ?look=2: an improved car (+ a lite phone build), a skinned Lulu (walk / run / idle), better light by tier, a 🎨 panel to flip TODAY ↔ NEW + fps (3d/docs/looktest/README.md)
   js/features/heist/                        🏦 banks in the towns, cartoon robberies to foil, Lulu's own heist, road snatchers, the cops' stun nets + spike strips
   js/features/underworld/                   😈 crooked cops, Velvel's garage, the Fixer's jobs + heat, road-ragers / gang cars / pickpockets
@@ -6913,6 +6914,29 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 - **Party parity / golden rule 11:** the train and its timetable run on the world clock; friends share the car and the street with no new
   message; the stairs are her own few steps (others see her walk to the top / from it).
 
+## The subway is a place (`features/subway/`, roadmap 87, `ci/subway`)
+
+- **The living town behind a room's windows** (`window.js › liveWindow(rt, { place, hide, open, full })`): the car is an ordinary room of the
+  interiors engine; in its scene's `onBeforeRender` the TOWN is drawn first, from where the car is on the moving train (`place(m)` → its world
+  matrix), only in the part of the picture its windows cover (own viewport + `setViewOffset`: what a wall hides is culled). One depth buffer,
+  three steps: the car's shell (`SubwayShell`, layer 1), the town (what the shell covers is thrown away unshaded), then people / signs /
+  bubbles; the car has the front tenth of the depth range, so a fence post by the track never stands in a seat. `full: true` = no walls (the
+  platform). Works with and without the bloom pass. Nothing in `app.js` / `post.js` knows about it.
+- **The street goes on** while the state is `interior`: `win.tick(dt)` moves her street position with the train and runs traffic, the foot
+  actors (crowd, trains, town) and the world; `ctx.streetView` (set while a live window is up) tells `atmos` + `life` the sky, lamps and lit
+  windows are on screen. Anything else that hides itself on `ctx.view` and should show in a train's window asks `ctx.streetView` too.
+- **Outside** = `ctx.view` is a view of the real scene with the camera beside the train; the room goes on underneath.
+- **The ride** (`ride.js`): `useit/station.js` still finds the train and draws the boards; its `TRAIN.act` is wrapped. Position = `railAt(tr,
+  railNow())`, so a ride lasts as long as the train takes. `SHARED.subwayCar` = `m<train>.<run>`; before the room opens her street position is
+  the line's middle, so friends who got on at different stations match (`together/rooms.js` compares doors).
+- **Room → room** (hall → platform → car): the exit callback opens the next room through the state `subwayStep`; `finishLeave()` goes to the
+  title only when no room was opened; a `dissolve` inside a `dissolve` is the same cut.
+- **The hall** (`station.js`): `HERE.v` = this visit `{ stop, line, ways: [left, right], board(), next(), leave }`; a way =
+  `{ dir, sign, sub, standing(), go(dash) }`. ONE MORE STATION = a row in `data.js › LOOKS` + `AGENTS` and a visit from its feature. Regulars, the
+  agent's shift and the watchers' sweeps are functions of the clock: the same for friends. `sees(d, w, x, z)` = the one test of a look.
+- **The fare's rules** (`fare.js`, no three.js): `heat(line)`, `officer(line, r1, r2)`, `ticket(where, paid)`. Coins only ever leave.
+- **Party parity / golden rule 11:** car, hall and platform are public rooms: friends and strangers in the same one are seen; 0 new messages.
+
 ## Coney Island's rides (`features/coneypark/`, ci/coneypark)
 * **A ride is a foot script** (`ctx.foot.script({ update, camera, abort })`): her walking position stays at the gate (`F.pos`), only her figure goes with the seat. Nothing else in the world has to know.
 * **The clock is the ride** — `kit.js › now(id)`: the world's clock online (a group's without it, her own offline) + a small offset per ride. `clock(id, period, on(), group, r)` registers a ride; `hurry(id, s)` moves it on only while no other player is within r metres (she never waits for a train nobody else waits for); as soon as somebody is, a ride she isn't on runs a bit fast until it's back on the shared clock. A connection lost or found mid-ride changes the offset, never the train under her. `track.js` (pure, no three.js) samples the curve every 0.5 m, works out speed from energy once → `sAt(seconds)`, `placeAt(s)`, `trainAt(k, now)`. Change `POINTS` / `RIDE` and the test re-checks length, time, top speed and that two trains never share the station.
@@ -6921,6 +6945,26 @@ traffic, paint, kerbs and the graph are the town engine's own. Everything else i
 * **At a counter**: `show(code)` / `showToss(code)` put one number (0–4095) on the foot code's lean / throw: the race + lane + points, or the bagel + bottle. Everyone near reads it (`othersAt`, `boothCode`): her herring swims, her balls roll, her bagels fly there too. 0 messages, no new field.
 * **Bodies move with the train** (`coaster.js › sway`): out in a bend, off the bench over a hill, forward in the brakes; a pure function of the place on the track, so the same on every screen.
 * **Party parity**: everything works the same with friends and strangers (seats, hands up, the race, the bagels). No server change. Never in Dina's mode (the place isn't there).
+
+## One block of Avenue J (`features/artblock/`, roadmap 91, `ci/artblock` — OFF, `?artblock=1`)
+
+The art + motion trial. Off = one sleeping module (`index.js`: the switch); on, `main.js` is imported, and the pictures + models (`3d/trial/artblock/`,
+1.8 MB, NOT in the app: `copy-web.js` stages a fixed list of folders) are fetched when she is in Midwood. Plan, numbers, what a roll-out costs: `docs/next/ci-artblock.md`.
+* **It touches nobody's files.** `cut.js` swaps the INDEX of the town's merged clusters for one without the triangles that stand in the block's places; `crowd.js`
+  steps in front of the crowd's figure pools (`homes/crowd.js › C.rigs`) and of people spawned one by one (`lulu/npc.js › NPC.live`); `cards.js` takes the flat
+  shutters out of the storefronts' card mesh; the doors copy the town's door matrices, the kerb cars follow `T.pcars`. Colliders, spots and ids are never written. `ctx.artblock.flip(false)` = TODAY, all of it back.
+* **One material** (`material.js`): atlas × the shop's colour (atlas alpha = how much of it a texel takes) × occlusion baked in the vertices, plain Lambert. Per vertex
+  `aks` = kind, slot, how much of the shops' own light falls there after dark. A shop window is a flat quad with a ROOM worked out per pixel from one picture.
+* **One mesh a side** (`block.js › Pile`): each piece is a slice of the index: near, far ("thin" = the same corners, fewer triangles) or not at all; `move(it, matrix)` for a door or a shoved car.
+* **Pictures** (`squeeze.js`): a worker packs the .webp into ETC2 (phones) / DXT5 (computers): 1 byte a pixel instead of 4, no extra download; anything missing → the plain texture. `&artblocktex=etc|dxt|raw`.
+* **People** (`people.js` + `moves.js`): 24 bones, every garment in ONE mesh; a person's slot in the shared buffer holds only what they wear, their bones are a row of a
+  small float picture: everybody = one draw. Skin weights must add up to EXACTLY 255 (1/255 short × 250 m from the town's middle tears a skirt).
+  A walk is played by the ground, not the clock: `reach()` tables how far the planted foot has gone back, and the clip is set where that equals the way really gone.
+  26 bodies (18 on LOW), `KEEP` of them for the ones who stand about + Lulu; a fuller crowd: the nearest have them (`swap()`, between two frames).
+* **Lulu, two ways** (`lulu.js`, `ctx.artblock.lulu(true)`, `&artlulu=new`; hers is the default): each frame the new body's bones take the turn her OWN bones have made from their rest;
+  her old mesh is off by layers except in the shadow pass; what hangs on her stays on her own sockets.
+* **Clouds** (`clouds.js`, code-painted cards): in place of `world.clouds`' 16 and the weather's 22 (`atmos/sky.js`: read from its `userData.list` + `cover`), tinted by the same shared material.
+* Tests `artblock` (on), `artblockoff` (no trace). Pictures + measuring: `scripts/artblock/*.js`. Party parity: it only changes how what's already there is drawn; nothing is sent.
 
 ## The big idea (`features/bigidea/`, roadmap 88, `ci/bigidea`)
 
@@ -6939,6 +6983,45 @@ purses, `tick`) · `screen.js` · `faces.js` · `ties.js`.
   photo / argue / look / pass — nothing plays the gestures yet), `topic(run)` → a picket line (its id travels between friends).
 - **One row for everybody** (`ideas.js › ONE ROW`): who she was that day, the beats it has lived, her answers, other players' yes / no by beat.
   `replay(row)` works out the run; whether an answer WORKED is rolled there, never sent. `engine.js › rowOf(run)`; `ctx.bigidea.going()[i].row`.
+- **The town feels it** (step 2). `feel.js` (pure): a LAW about a price beats the market (`LAW`: free 0 · cut × 0.75 · frozen × 0.9 · raised
+  × 1.15, only on Tuesdays = only on a Tuesday), else the town's number moves it 1 % a point inside `BAND`; `WHY` = the reason said out loud, `TAG`
+  = the chip. `world.js` hands it out: `ctx.bigidea.till(n, "food" | "slice" | "bagels" | "rent" | "fare", town?)` → `{ n, was, tag, say }`,
+  `price(key, town)`, `lever(town, key)` (inside `ctx.policy.of`: meters, roads, patrol), `record(town)` (election.js: both ballots). Readers, one line
+  each: `shops/kit.js › offer + react`, `purpose/groceries.js`, `realestate/rent.js` (the whole day's figure moves, so one more house always adds; a raise
+  empties a flat now and then), `playershops › leaseDay`, `coach › fareNow`. A new price: a row in `KEYS` + `till()` where it's shown AND paid.
+- **People act it out** (step 2). `signs.js` puts a board at the kerb for each idea in the town she's in (`feel.js › signOf`: a question while it's fought over,
+  then the law; frozen ones have icicles); `SG.sites` = where. `scenes.js` (pure) turns an idea + its loudness + who's fighting it into people: `FIGHT[k]` =
+  what each way of fighting looks like, `DAY[what]` = a parade, a cook-off…; `street.js` stages it with homes' own crowd (`crowd.js ›
+  crowdGather` / `crowdNotice`), `props.js` = what they brought (one mesh). ✋ on them = the same answers as on her phone, said to their face. ≤ 2 scenes near
+  her, ≤ 15 people each, nobody on Shabbos / Yom Tov. A new way to fight needs a row in `FIGHTS` AND `scenes.js › FIGHT`.
+- **What it costs her** (`court.js`): a lawsuit = a case in 2B (`ideas.js › defences`: the one that answers what they're afraid of works); a forged order found
+  out = the paper + a judge, and a warrant if she never comes; the Don's cousins = Moishe asks (`ways.js`); a big one = Gelt Street (up a hair, down more).
+- **Her shop is a shop** (`fronts.js`): an idea that funds / opens a shop takes a dead front on its street; `ROOMS[what]` = who's behind the counter.
+- **Ways in** (`ways.js`): the pad on the mayor's desk, an empty front's ✋, a row on Mr. Gelbfish's menu, `ASKS` = people who walk up with a wish (a row in
+  react's situations), a plea against somebody else's idea.
+- **Other people's ideas**: a run with `by` (an interest) + `name`; `engine.js › othersBegin` starts one every 45 minutes of play, one a town, `ideas.js › ideaOf`
+  finds the sentence he'd love most; she backs or fights it (`sides_` / `side`, `answerTheirs`), it runs out by itself, it never costs or pays her by
+  itself. `going()` / `needsHer()` are hers only, `theirs(town)` the others'.
+- **Building against it** (`ideas.js › rivals / duel`): ≤ 3 ready sentences across from a run (the opposite law, another shop, a ride on another lot, a CAMP:
+  `WHAT` kind `camp` + `DO.put`, drawn by `props.js` left of its board). `opts.vs` = the run's id, `opts.vb` = the interest that minds (never a child): it's in the
+  sentence and fights first. An npc's idea loses `duel()` a beat to hers (`engine.js › beatRun`); a PLAYER's is never touched: starting it is her one "no" (the
+  relay's `cast`). When what it was against is gone, a camp has done its job (`alone`); a shop or a ride goes on.
+- **No permit** (`opts.permit` "none" / "bent"; `TUNE.noPermit`; the talk `permit.js`): cheaper, and Inspector Pinchas's stop-work order comes at once
+  (`foesOf`; a cousin's permit gets by 4 times in 10). `paperOf(run)` → null | { who, name, night } = THE CONTRACT with features/works, pure, from `replay(row)`: up and
+  not `night` = the building waits and no ribbon is cut. Two more answers: `late` (buy the permit: legal, dearer than at the start) and `night` (carry on after dark till the
+  next beat; heard = a bigger fight + `court.js › nightwork` in 2B, once a building). Fell to the red paper = the town may keep it (`run.seized`); stands = grandfathered.
+  bigidea calls `ctx.works.paper(site, p | null)` and `ctx.works.lose(site, "seized")` (only once `ctx.works.seizes` is true); the ✋ on the paper = `ctx.bigidea.paper(site)`.
+- **A town never fills up** (`engine.js › busy / othersIn`): a fight counts 1, what stands ½ (hers, theirs, guests', the lots'). `OTHERS.slower[busy]` × `every` till an
+  npc's next idea; 4 and more = nobody starts anything, and a standing one of theirs runs out sooner (`crowded`).
+- **Everybody's laws** (`relay.js`): what she starts goes into the one registry (`server/ideas.mjs`, the client is works/net.js) and takes the row's id before its first
+  beat; each beat is asked for there and brings back what the others said. Theirs are read every 3 minutes in the town she's in, `replay`ed, and kept in
+  `engine.js › GUESTS` (never saved; ≤ 3): `E.all()` = hers + npcs' + theirs is what signs, scenes, prices and the paper read; `E.S.runs` is what's
+  hers to answer. A yes or a no, once (`vote`), 🚩 `report`. Her tenants' rent ignores them (`price("rent", town, true)`). The relay runs
+  the same `ideas.js`: change the rules there → the relay is redeployed, or the two disagree and her law goes on in her own town.
+- **An older phone, a newer relay (or the reverse)**: a beat says which rules the phone plays by (`ideas.js` › `RULES`, a number made from the tables;
+  **count `CODE` up when how a beat is worked out changes**). Other rules, or none said: the relay keeps the row and ends nothing by itself; her phone
+  sends `/ideas/end` when it's over. An answer the relay doesn't know (`ANSWERS`) is left out. If the relay says it fell and her phone says it didn't, it
+  goes on in her own town. A change to `ideas.js`, `blocks.js` or `people.js` still wants a relay deploy: tell the coordinator.
 - **How to add a row** (then `node scripts/bigidea-read.mjs 50` and READ it, then `bigidearules`):
   *a thing* → `WHAT`: kind, card, its names in a sentence (a / the / bare / free), cost, keep, tags (what there's MORE of when it's there),
   push (the town's numbers when it's there), `say: { interest: line | [when more, when less] }` for the joke only this thing gets; a picture in `data.js › PIC`.
@@ -6960,9 +7043,17 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 - **Her side** (`hands.js`): the press, her strike + being hit as `ctx.foot.script`s; `ctx.ruckus.owns` keeps houseitems off the button, `.takes` makes garage's pepper wait for a tap.
 - **Add a weapon:** a row in `data.js › WEAPONS` under the bag item's id (weight, reach, noise, `how` / `quick` = a SWINGS name, `snd` = a sound.js name, `pal`, words, charge, spin). Nothing else.
 - **Add a person's answer:** a row in `NATURES` (weights `w` / `m`, lines; `fight` + `hits` + `with` = they hit back) and, if they DO something new, a function of the same name in `ANSWERS` (`(a, dt) → still going?`, it writes `a.b.S`).
+- **Somebody another feature runs** (`guests.js`: a cop, a crook): `ctx.ruckus.addGuest(() => ctx.ruckus.guest(eventObject, { role: "cop" | "crook", person, alive(), can(), hold(on), set(x, z), struck(W, power) }) | null)`. `hold(true)` = the owner's tick must leave the
+  body alone (foot's chase, underworld's pickpocket and crime's porch pirate look at `.ruckus` on their own object); `struck` tells their story (foiled, tackled, a charge). houseitems' BONK asks `ctx.ruckus.bonk(person)` first.
+- **Food** (`food.js`): a weapon row with `throws` (leaves her hand, up to `far` m) or `jet`; its look + whether it sticks = a row in `FOOD`. `feed(p, …)` = a hit + cream on the face; `startFight(actor)` = the fight (mode `food` in `engine.js › MODES`, `stop()` ends it: a child near,
+  the time, too few). In the air / on faces: one instanced mesh each. Another mode = a function in `MODES`.
+- **Things that break** (`things.js`): `LIST` is laid out from `ctx.town.fronts` (same everywhere: the front's number), a new kind = a row in `STUFF` + `LOOKS` (whole, in bits). All of it near her is ONE mesh, rebuilt when something changes or she has walked 25 m (45 m on LOW, else 70).
+- **In a room** (`brawl.js`, called from `interiors/bar.js`): a room's person on loan = `rec.stunt` (the interiors engine leaves them alone) + a `RigBody` + a `Tumble` with the room's own `solid` (its walls, its `cols`) and its own particles / bubbles. The brawl starts on `rt.every`, so a public room starts it on
+  everybody's screen at the same beat; what SHE does in it is hers. The cloud: one instanced mesh of puffs + five small meshes. `endBrawl(rt)` puts everybody back, whenever.
+- **The camera's step aside** after a big hit is not on LOW (it cost ~10 ms a frame there), not for something thrown, not in a food fight.
 - **Listen:** `ON.push((ev, d) => …)` / `on("ruckus:hit" | "answer" | "hurt" | "won" | "over" | "up" …)`.
 - **Cost:** nothing out → no tick; one instanced mesh for all birds, one for all stars. A brawl of ten on LOW from one fixed camera: +1–3 draws, the frame's time the same (4 alternated pairs, `scripts/looktest/ruckusperf.js`); with the camera's step aside (`… ruckusperf.js free`) the picture shows more street: ~+45 draws, ~+20 % frame time in software WebGL while it lasts (≤ 4 s).
-- **Party parity / golden rule 11:** off in a party (step 5). A stranger near her SEES it: her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
+- **Party parity / golden rule 11:** off in a party (step 5). A stranger near her SEES it (a pie and what it starts too; a window she breaks breaks there): her strike is a code on her own update (houseitems' `ha`, `act.js › WIRE` `RK:<weapon>:<big>` — append only, 0 messages); `ctx.ruckus.playOther` plays the swing there and sends whoever stands in front of her in THAT street flying (`hitPed(…, theirs)`: no law, memory, coins or fight for the one who watches); her own knock-down is foot's animCode 4. Shared walkers stop for a wind-up (`ped.holdT`) and catch the clock up after. Test `ruckusfriends`.
 - **Children outside the crowd** (rides, queues, booths, parades): `people.js › otherKid` — any figure from a child's model within `TUNE.kids`; asked only when she's about to start something. Tests `ruckustowns`, `ruckustouch` (`up`).
 
 ## What gets built (`features/works/`, roadmap 88 B, `ci/works`)
@@ -6970,9 +7061,9 @@ Cartoon fighting as ONE engine: a hit = WHO × WITH WHAT × WHERE THEY STAND. Th
 Plan `3d/docs/next/ci-bigidea.md`, hand-over `3d/docs/next/ci-works.md`. Switch `tune.js › SWITCH` (ON; `?works=0`: the plot is coneypark's empty lot again, her save is untouched).
 * **A ride is six numbers and the clock**: `{ move, theme, size, speed, safety, seed }` (`ride.js › clean` makes any junk into one). `moves.js › make(R)` → `car(i, u, m)` / `parts[].at(j, u, m)`, pure functions of u = seconds into the ride; at u 0 and `dur` everything is where she gets on. `ride.js › at(r, now)` = the round: 12 s loading → the ride → 17 s spare; trip n jams when `h01(seed, n)` says so, and uses the spare time to hang there. Same numbers + same second = the same picture on every screen, 0 messages. The bumpers are played through once with + − × ÷ √ only, so every machine gets the same bumps; the coasters' timetable is energy, as `coneypark/track.js`.
 * **A new move** = one row in `moves.js` (stay inside x ± 14.6, z ± 14 round the ride's middle; `row: true` when cars stand one behind another: a closer face camera); **a new theme** = one row in `themes.js` (`car(k)`: floor y 0, bench top 0.62; `prop(k)`: about 3 m, on y 0). It works with all the others; run `worksrules` and look at `scripts/works-sheet.js`.
-* **Drawn as** decor's Kit: one merged mesh a material for what stands still, one for the front, an InstancedMesh a turning part, the cars, the riders: 7–12 draws, 14–40k triangles. `Bag.rising()` sorts the parts from the ground up, so `B.rise(k)` (a growing draw range) builds it bottom first, for nothing.
-* **A lot** (`plot.js › makePlot`, one for each of `lots.js › LOTS`): one attraction (`ctx.coney.addAttraction`, ids `works`, `works2`, `works3`, plots `extra` …) that shows whatever stands there: empty (coneypark's `lot.js › makeLot`, each with its sign) → site (`site.js`) → ready → open. `index.js › plug()` takes a lot down and up again when what's on it changes, never under somebody riding or choosing. A lot opens when the ones before it are taken. Riding = a foot script on coneypark's `kit.js` (a clock a lot; seats 4084–4095, then 3860 + 12 a lot: six, and the same six with hands up; `kit.js › seatOf`).
-* **The town lots** (`townplot.js`, `building.js`; two in Midwood, two in Lakewood): `towns/<id>.js › clearings` = a gap in a face of houses. `build.js` throws the same dice as before and leaves out only the houses in the gap, so no other front door gets another address (a `uses` lot re-rolls the whole town after it). A lot stands in the scene while she's in the town (`index.js › townPlug`), its ✋ opens the Big Idea AT the lot, and what she says goes up there. `building.js › buildThing(idea)`: one recipe for each WHAT of kind `shop` / `work` (21), 2–5 draws, 2–9k triangles; a new one = a row in `HATS` (a shop: the big thing on its roof) or `WORKS`, plus `SOLID` and `lines.js › USE`. Look: `node scripts/works-sheet.js buildings --each kind --n 21`. A record is `{ kind: "thing", i: idea }`; only shops have a box (`rows.js › isShop`).
+* **Drawn as** decor's Kit: one merged mesh a material for what stands still, one for the front, an InstancedMesh a turning part, the cars, the riders: 7–12 draws, 14–40k triangles. From the other end of the beach only the parts big enough to see are drawn (`Bag.bigFirst` + `B.way`: −60 % triangles past 95 m on LOW). `Bag.rising()` sorts the parts from the ground up, so `B.rise(k)` (a growing draw range) builds it bottom first, for nothing.
+* **A lot** (`plot.js › makePlot`, one for each of `lots.js › LOTS`): one attraction (`ctx.coney.addAttraction`, ids `works`, `works2` … `works7`, plots `extra`, `extra2`, `extra3`, then `sand1` … `sand4` on the beach, their fronts to the boardwalk) that shows whatever stands there: empty (coneypark's `lot.js › makeLot`, each with its sign) → site (`site.js`) → ready → open. `index.js › plug()` takes a lot down and up again when what's on it changes, never under somebody riding or choosing. A lot opens when the ones before it are taken. **A new lot** = a row in `coney/layout.js` + one in `lots.js`, marked `late` until the relay has been deployed with it (`/ideas/config` says which lots it knows, `net.js › knows` offers no other; an older relay: none of the late ones), a sign in `lines.js › SIGNS`, twelve free seat numbers. Riding = a foot script on coneypark's `kit.js` (a clock a lot; seats 4084–4095, then 3860 + 12 a lot, on the sand 3400 + 12 a lot: six, and the same six with hands up; `kit.js › seatOf`).
+* **The town lots** (`townplot.js`, `building.js`; two in Midwood, two in Lakewood): `towns/<id>.js › clearings` = a gap in a face of houses. `build.js` throws the same dice as before and leaves out only the houses in the gap, so no other front door gets another address (a `uses` lot re-rolls the whole town after it). A lot stands in the scene while she's in the town (`index.js › townPlug`), its ✋ opens the Big Idea AT the lot, and what she says goes up there. `building.js › buildThing(idea)`: one recipe for each WHAT of kind `shop` / `work` (21), 2–5 draws, 2–9k triangles; a new one = a row in `HATS` (a shop: the big thing on its roof) or `WORKS`, plus `SOLID` and `lines.js › USE`. Look: `node scripts/works-sheet.js buildings --each kind --n 21`. **Rooms** (`room.js`): a new one = a row in `KINDS` (`(X, g)` → `{ act: [x, z], wall, floor, go() }`; `X.piece` furniture, `X.many` n of a thing, `X.loose` things that fall and come back, `X.gift` one that flies into her hands, `X.stock` a shelf, `X.tick`); `hasRoom(what)` then opens the lot's door by itself, the keeper goes inside (`townplot.js › menu(io)` is the same menu at a door or a counter). A record is `{ kind: "thing", i: idea }`; only shops have a box (`rows.js › isShop`).
 * **For everybody** (`net.js` ↔ `server/ideas.mjs`, `WORLD.ideas`; off, down or no username = her own town's, the same code). `rows.js › places(town)` is the one answer to "what stands where": the relay's rows win; HER OWN records (this device's save: what she paid, the box, the paint, `rec.id` = the row) follow them. `index.js › start`: the lot first, THEN the coins; `reconcile` after `/ideas/hello`: a row she has no record of, a record whose row is gone (`fell` / `reports`: gone, a letter from Mr. Fink with what it fetched; anything else took only its PLACE: `register` puts it on the next free lot as it stood, and till then it's at a fair in New Jersey, the box still hers). A stage comes from the row's times, never from beats. A stranger's fare goes to nobody.
 * **The town's answer** (`mood.js`): a row → bigidea's `replay` + `notice.js`, so people beside it say the same things and carry the same signs (size 4 and up) on every screen.
 * **Money** (`books.js`, pure): `perBeat(r, { beats, painted, n, paid })`; `index.js › earn` runs on played time, never on Shabbos / Yom Tov. Coins come in at three places: the box, the scrap, what a ride they took down still fetched (`TUNE.fell` / `reported`, always under what it cost).

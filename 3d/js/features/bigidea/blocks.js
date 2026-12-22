@@ -36,6 +36,7 @@ export const DO = {
     paint: { word: "PAINT", icon: "palette", kinds: ["fixture"], at: ["street", "shore"], sign: 0.2, adds: { shiny: 2, old: -1, silly: 1 }, form: "the", cost: 0.4, keep: 0, days: 1, needs: "works", note: "A colour nobody asked for." },
     move: { word: "MOVE", icon: "swap", kinds: ["fixture"], at: ["street", "shore"], sign: 0.3, adds: { old: -2, traffic: 1, jobs: 1 }, form: "the", cost: 0.8, keep: 0, days: 1, needs: "works", note: "Six feet to the left." },
     tear: { word: "TEAR DOWN", icon: "boom", kinds: ["fixture"], at: ["street", "shore"], sign: -1.3, adds: { old: -2, loud: 1, jobs: 1 }, form: "the", cost: 0.8, keep: 0, days: 1, needs: "works", note: "It was there. Now it isn't." },
+    put: { word: "PUT UP", icon: "sign", kinds: ["camp"], at: ["street", "shore"], sign: 1, adds: { gossip: 0.5 }, form: "a", cost: 1, keep: 1, days: 0, note: "Out in the open, where they can see it." },
     spread: { word: "SPREAD THE WORD THAT", icon: "talk", kinds: ["rumour"], at: ["town"], sign: 1, adds: { gossip: 2 }, form: "bare", cost: 1, keep: 0, days: 0, once: true, note: "Is it true? It's out there now." },
 };
 
@@ -46,7 +47,7 @@ const W = (kind, card, names, cost, keep, tags, push, more) => Object.assign({ k
 const an = (a, the, bare) => ({ a, the, bare: bare || the });
 export const WHAT = {
     // prices — `push` is what happens when the price goes UP by one
-    rents: W("price", "The rents", { a: "the rents", the: "the rents", bare: "the rents", free: "apartments" }, 380, 34, { rent: 1 }, { rents: 9 }),
+    rents: W("price", "The rents", { a: "the rents", the: "the rents", bare: "the rents", free: "apartments", less: "lower rents", more: "higher rents" }, 380, 34, { rent: 1 }, { rents: 9 }),
     groceries: W("price", "Food prices", { a: "the price of groceries", the: "the price of groceries", bare: "the price of groceries", free: "groceries" }, 320, 28, { dear: 1 }, { food: 9 }),
     slice: W("price", "A slice", { a: "the price of a slice of pizza", the: "the price of a slice of pizza", bare: "the price of a slice of pizza", free: "pizza" }, 160, 14, { dear: 1, fun: -0.3 }, { food: 4 }, { say: { shops: "@My slice! They're talking about MY slice!" } }),
     bagels: W("price", "Bagels", { a: "the price of a bagel", the: "the price of a bagel", bare: "the price of a bagel", free: "bagels" }, 150, 13, { dear: 1, sweet: -0.3 }, { food: 4 }),
@@ -121,6 +122,10 @@ export const WHAT = {
     bench: W("fixture", "The bench people argue about", an("the bench everybody argues about", "the bench everybody argues about"), 220, 8, { old: 1, crowd: 0.5, gossip: 1 }, { fun: 2 }, { say: { grump: "That's MY bench. It says so. I scratched it in myself." } }),
     watertower: W("fixture", "The ugly water tower", an("the ugly water tower", "the ugly water tower"), 700, 10, { old: 1.5, tall: 1.5 }, { trust: 2 }),
     art: W("fixture", "The sculpture nobody understands", an("the sculpture nobody understands", "the sculpture nobody understands"), 420, 8, { silly: 1.5, birds: 0.7, shiny: 0.5 }, { fun: 3 }, { say: { inspector: "I inspected it. I couldn't tell which way was up. I passed it twice, to be safe." } }),
+    // camps — small things that go up in a day, best across from something somebody can't stand (ideas.js › rivals)
+    stand: W("camp", "A cheaper stand", an("a stand that's cheaper than everybody", "the cheaper stand", "cheaper stands"), 260, 6, { dear: -1, rival: 1, sweet: 0.6, trash: 0.4 }, { food: -3, fun: 1 }, { say: { shops: "Cheaper than EVERYBODY? I'm everybody!" } }),
+    garden: W("camp", "A protest garden", an("a protest garden", "the protest garden", "protest gardens"), 240, 5, { green: 1.5, silly: 0.8, parking: -0.6, birds: 0.4 }, { fun: 3, trust: 1 }, { say: { inspector: "It's tomatoes. It's angry tomatoes. I don't have that box.", drivers: "I was going to park there. Now there's a cucumber." } }),
+    quiet: W("camp", "A very quiet tent", an("a very quiet tent", "the very quiet tent", "very quiet tents"), 220, 5, { loud: -1.5, old: 0.6, fun: -0.4 }, { noise: -4, fun: -1 }, { say: { kids: "You have to WHISPER in there. I lasted four seconds." } }),
     // rumours — "that …"
     r_rents: W("rumour", "The rents are coming down", "the rents are coming down", 90, 0, { rent: -1, shady: 0.3 }, { rents: -4, trust: -2 }),
     r_star: W("rumour", "A famous singer bought a house", "a famous singer bought a house", 90, 0, { rent: 1, vanity: 1, crowd: 1, fun: 1 }, { rents: 4, fun: 4 }),
@@ -170,7 +175,7 @@ export const FEELS = {
 // she isn't the mayor there (golden rule 14: anybody may try, and the forged one is a forged one) · `pay`: her part of the
 // price · `chest`: the town's part · `pull`: how far it starts (0–100) · `by`: what in the world adds to it (× that number)
 // · `adds`: what people think of the way it's done.
-export const GROUP = { fund: "make", open: "make", build: "make", throw: "make", freeze: "price", cut: "price", raise: "hike", free: "price", ban: "rule", allow: "rule", tax: "rule", close: "rule", guard: "thing", buy: "thing", rename: "thing", paint: "thing", move: "thing", tear: "thing", spread: "word" };
+export const GROUP = { fund: "make", open: "make", build: "make", throw: "make", put: "make", freeze: "price", cut: "price", raise: "hike", free: "price", ban: "rule", allow: "rule", tax: "rule", close: "rule", guard: "thing", buy: "thing", rename: "thing", paint: "thing", move: "thing", tear: "thing", spread: "word" };
 export const HOW = {
     own: { card: "My own money", icon: "coins", say: { any: "with my own money", price: "and I'll pay the difference myself", hike: "and I'll pay people not to mind", rule: "and I'll pay people to go along with it", word: "and I'll buy the coffee while I say it" }, pay: 1, pull: 50, by: { rung: 3 }, adds: {} },
     town: { card: "The town's money", icon: "bank", say: { any: "with the town's money", price: "and the town pays the difference", hike: "and the town keeps the difference", word: "in the town's own newsletter" }, not: { any: "with the town's money, which nobody has said I can use", price: "and the town pays the difference, once it notices", hike: "and the town pays for the new signs, once it notices", word: "in the town's own newsletter, which I'll have to break into" }, pay: 0, chest: 1, pull: 52, by: { trust: 0.15 }, adds: { spend: 2 }, forged: { pull: -6, adds: { shady: 1.2 } } },
@@ -197,7 +202,7 @@ export const NUMBERS = {
 export const KINDS = {
     price: { at: ["town"] }, habit: { at: ["town", "street", "shore"] }, shop: { at: ["street", "lot"] }, work: { at: ["lot"], works: true },
     ride: { at: ["lot"], works: true }, event: { at: ["street", "shore"] }, service: { at: ["town", "street"] }, rival: { at: ["street"] },
-    fixture: { at: ["street", "shore"] }, rumour: { at: ["town"] },
+    fixture: { at: ["street", "shore"] }, rumour: { at: ["town"] }, camp: { at: ["street", "shore"] },
 };
 /** How far an idea in one spot reaches into the whole town's numbers. */
 export const REACH = { town: 1, street: 0.5, shore: 0.6, lot: 0.8 };

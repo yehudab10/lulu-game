@@ -29,7 +29,8 @@ export function policyOf(town) {
 }
 const cache = { key: "", v: P.NEUTRAL };
 /** A lever's multiplier in `town` (1 when nobody but the NPC governs it). */
-export function leverOf(town, key) {
+export function leverOf(town, key) { const b = ctx.bigidea && ctx.bigidea.lever ? ctx.bigidea.lever(town, key) : 1; return leverHers(town, key) * b; }      // (features/bigidea: a law on the meters, a pothole crew, a night watch)
+function leverHers(town, key) {
     const pol = town ? policyOf(town) : null;
     if (!pol) { const np = town ? NETC.policyOf(town) : null; return np && typeof np[key] === "number" ? np[key] : 1; }      // (the shared ballot: another player's policy, for everyone there)
     const k = town + JSON.stringify(pol);

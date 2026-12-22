@@ -12,7 +12,7 @@
 //
 // Seat ids (what other screens get with ctx.foot.pose 11 — 0–4095): Main Street 0–639 (lap chunk × 8 + j) · Midwood's mall
 // 1000–1099 · the lawn chair 1100 · city hall's benches 1200/1201 · the dorm's 1210 · the Lookout 2000–2079 · in-season
-// chunk seats 2100–3379 · town seats in season 3500–3563 · the porch 3598 · the home sukkah 3599 · bus stops 3600+ · the bus 3700 ·
+// chunk seats 2100–3379 · the rides on Coney's sand 3400–3459 (features/works) · town seats in season 3500–3563 · the porch 3598 · the home sukkah 3599 · bus stops 3600+ · the bus 3700 ·
 // the trains 3720+ · station benches 3730+ · swings 3800+ · see-saw ends 3810+.
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
 import * as THREE from "three";

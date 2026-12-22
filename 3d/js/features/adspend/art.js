@@ -15,7 +15,17 @@ function face(g, x, y, d, r, m = 1, look = 0) {
 const steam = (g, xs, y) => { for (const x of xs) sh(g, null, q => { q.moveTo(x, y); q.bezierCurveTo(x + 0.16, y - 0.12, x - 0.16, y - 0.22, x, y - 0.36); }, 0.08, "#FFFFFF"); };
 const spark = (g, x, y, r) => sh(g, "#FFFFFF", q => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, k = i % 2 ? r * 0.3 : r; q[i ? "lineTo" : "moveTo"](x + Math.cos(a) * k, y + Math.sin(a) * k); } q.closePath(); }, 0.03);
 
+/** Lulu herself, three looks (a smile · surprised · pointing): brown hair, a blue band, a blue top. */
+function lulu(g, look) {
+    sh(g, "#5D3A22", q => { q.moveTo(-0.62, 0.72); q.bezierCurveTo(-0.95, -0.3, -0.62, -0.98, 0, -0.98); q.bezierCurveTo(0.62, -0.98, 0.95, -0.3, 0.62, 0.72); q.closePath(); });
+    sh(g, "#1E6FD9", q => { q.moveTo(-0.78, 0.98); q.quadraticCurveTo(-0.7, 0.6, -0.2, 0.58); q.lineTo(0.2, 0.58); q.quadraticCurveTo(0.7, 0.6, 0.78, 0.98); q.closePath(); }); sh(g, "#F3C6A0", rr(-0.14, 0.34, 0.28, 0.34, 0.08), 0.05);
+    sh(g, "#FFD9B8", el(0, -0.12, 0.5, 0.54)); sh(g, "#5D3A22", q => { q.moveTo(-0.52, -0.2); q.bezierCurveTo(-0.5, -0.78, 0.5, -0.78, 0.52, -0.2); q.quadraticCurveTo(0.2, -0.36, 0.05, -0.52); q.quadraticCurveTo(-0.2, -0.3, -0.52, -0.2); }, 0.05); sh(g, null, q => q.ellipse(0, -0.3, 0.6, 0.52, 0, Math.PI * 1.1, Math.PI * 1.9), 0.13, "#4FC3F7");
+    for (const s of [-1, 1]) { sh(g, "#fff", el(s * 0.2, -0.06, look === 1 ? 0.14 : 0.11, look === 1 ? 0.17 : 0.13), 0.045); sh(g, INK, el(s * 0.2 + (look === 2 ? 0.04 : 0), -0.04, 0.06), 0); sh(g, "#fff", el(s * 0.2 + 0.03, -0.08, 0.02), 0); sh(g, "#FF9E9E", el(s * 0.33, 0.14, 0.08, 0.05), 0); sh(g, null, q => { q.moveTo(s * 0.1, look === 1 ? -0.31 : -0.24); q.lineTo(s * 0.3, look === 1 ? -0.33 : -0.23); }, 0.045, "#5D3A22"); }
+    if (look === 1) sh(g, "#7B1022", el(0, 0.24, 0.09, 0.13), 0.045); else sh(g, "#7B1022", q => { q.arc(0, 0.14, 0.17, 0, Math.PI); q.closePath(); }, 0.045);
+    if (look === 2) { sh(g, "#1E6FD9", pl(0.5, 0.98, 0.62, 0.42, 0.82, 0.48, 0.78, 0.98), 0.055); sh(g, "#FFD9B8", el(0.74, 0.34, 0.13), 0.05); sh(g, "#FFD9B8", rr(0.8, 0.2, 0.2, 0.1, 0.05), 0.045); }
+}
 Object.assign(ART, {
+    lulu0: g => lulu(g, 0), lulu1: g => lulu(g, 1), lulu2: g => lulu(g, 2),
     kugelpan(g) {
         steam(g, [-0.5, 0, 0.5], -0.44);
         sh(g, "#90A4AE", pl(-0.96, -0.2, 0.96, -0.2, 0.8, 0.72, -0.8, 0.72)); for (const s of [-1, 1]) sh(g, "#CFD8DC", rr(s * 0.98 - 0.12, -0.3, 0.24, 0.18, 0.06));

@@ -14,7 +14,7 @@
 // added · one answer a player, never on her own idea · when it's over: fought down (replay), its time up, or its owner not seen.
 //   /ideas/config · /ideas/list?town= (GET) · start · beat · site · answer · keep · end · hello · report (POST { pid, sec, … })
 import * as I from "../3d/js/features/bigidea/ideas.js";
-import { isLot, openLots, buildMins } from "../3d/js/features/works/lots.js";
+import { isLot, openLots, buildMins, LOTS } from "../3d/js/features/works/lots.js";
 
 const DAY = 86400000;
 export const CONFIG = {
@@ -68,6 +68,12 @@ export function createIdeas(q, opts = {}) {
   }
   const sum = (r) => { const v = J(r.votes, []); return [v.reduce((n, x) => n + x[1], 0), v.reduce((n, x) => n + x[2], 0)]; };
   const pub = (r, me) => { const row = rowOf(r); if (!row) return null; delete row.by; const [y, n] = sum(r); return Object.assign(row, { yes: y, no: n, til: r.til }, r.down && r.owner === me ? { down: r.down } : {}, r.owner === me ? { mine: 1 } : {}); };
+  /** One answer: it counts on the next beat (what has been, has been). */
+  function cast(r, pid, yes) {
+    const v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];
+    if (L && L[0] === at) L[1 + (1 - yes)]++; else if (v.length < I.ROW.c) v.push([at, yes, 1 - yes]); else L[1 + (1 - yes)]++;
+    q("INSERT INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id);
+  }
   function sweep(now) {
     if (now - swept < 60000) return; swept = now;
     for (const r of q("SELECT id, owner FROM ideas WHERE down > 0 AND down < ?", now)) drop(r, "reports");
@@ -83,7 +89,7 @@ export function createIdeas(q, opts = {}) {
 
   async function handle(path, method, body, ip, query = {}) {
     const now = clock(), on = opts.on ? !!opts.on() : true;
-    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live, rushMs: cfg.rushMs } } : { v: cfg.v, off: 1 });
+    if (path === "/ideas/config" && method === "GET") return ok(on ? { v: cfg.v, now, cfg: { holdDays: cfg.holdDays, keepDays: cfg.keepDays, lawDays: cfg.lawDays, idleDays: cfg.idleDays, live: cfg.live, rushMs: cfg.rushMs, lots: Object.keys(LOTS) } } : { v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
     schema(); sweep(now);
     if (path === "/ideas/list" && method === "GET") {
@@ -111,14 +117,14 @@ export function createIdeas(q, opts = {}) {
       let id = ""; do id = "i" + now.toString(36) + Math.floor(rand() * 1679616).toString(36).padStart(4, "0"); while (get(id));
       try { q("INSERT INTO ideas (id, town, lot, owner, t, b, row, seen, til) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)", id, S.town, lot, pid, now, JSON.stringify({ i: S.i, w: S.w, a: [] }), now, now + (lot ? cfg.holdDays : cfg.lawDays) * DAY); } catch (e) { return no("taken"); }
       if (lot && body.up) q("UPDATE ideas SET open = ? WHERE id = ?", now, id);          // (it stood already: built before the lot was everybody's, or back from the cousin's garage. Nothing to gain by saying so but the wait)
+      // (put up against somebody's idea: that is her one "no" to it, and all it ever does to it)
+      const foe = S.i[5].vs ? get(S.i[5].vs) : null; if (foe && foe.owner !== pid && foe.town === S.town && !q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", foe.id, pid).length) cast(foe, pid, 0);
       return ok({ ok: true, id, t: now, was, row: pub(get(id), pid) });
     }
     const r = get(body.id); if (!r) return no("gone"); const mine = r.owner === pid, o = J(r.row, {});
     if (path === "/ideas/answer") {
       if (mine) return no("yours"); if (q("SELECT yes FROM idea_votes WHERE id = ? AND pid = ?", r.id, pid).length) return no("once");
-      const yes = body.yes ? 1 : 0, v = J(r.votes, []), at = r.b + 1, L = v[v.length - 1];          // (it counts on the next beat: what has been, has been)
-      if (L && L[0] === at) L[1 + (1 - yes)]++; else if (v.length < I.ROW.c) v.push([at, yes, 1 - yes]); else L[1 + (1 - yes)]++;
-      q("INSERT INTO idea_votes (id, pid, yes) VALUES (?, ?, ?)", r.id, pid, yes); q("UPDATE ideas SET votes = ? WHERE id = ?", JSON.stringify(v), r.id); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
+      cast(r, pid, body.yes ? 1 : 0); const s = sum(get(r.id)); return ok({ ok: true, yes: s[0], no: s[1] });
     }
     if (path === "/ideas/report") {
       if (mine) return no("yours"); const by = new Set(String(r.reports || "").split(",").filter(Boolean)); by.add(pid); q("UPDATE ideas SET reports = ? WHERE id = ?", [...by].slice(0, 12).join(","), r.id);
@@ -127,9 +133,12 @@ export function createIdeas(q, opts = {}) {
     if (!mine) return no("mine");
     if (path === "/ideas/beat") {
       const b = Math.floor(Number(body.b)), max = 1 + Math.floor((now - r.t) / (r.lot ? I.LOT_MS : I.BEAT_MS)); if (!(b >= r.b && b <= max)) return no("beat", { b: r.b, max });
-      const old = o.a || [], a = (Array.isArray(body.a) ? body.a : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
+      // (an answer only a newer phone knows is left out; hers so far still have to stand as they were)
+      const old = o.a || [], a = (Array.isArray(body.a) ? body.a.filter((x) => !Array.isArray(x) || typeof x[2] !== "string" || I.ANSWERS.includes(x[2])) : old).slice(0, I.ROW.a); if (a.length < old.length || JSON.stringify(a.slice(0, old.length)) !== JSON.stringify(old)) return no("answers", { a: old });
       const add = a.slice(old.length), row = I.cleanRow({ v: 1, id: r.id, by: pid, t: r.t, b, i: o.i, w: o.w, a: add, c: [] }); if (!row || row.a.length !== add.length || add.some((x, k) => x[0] < r.b || (k && x[0] < add[k - 1][0]) || (old.length && x[0] < old[old.length - 1][0]))) return no("answers", { a: old });
       q("UPDATE ideas SET b = ?, row = ?, seen = ? WHERE id = ?", b, JSON.stringify({ i: o.i, w: o.w, a: old.concat(row.a) }), now, r.id);
+      // (another version's phone: the two may work the same row out to different ends. Hers decides: she sends /ideas/end when it's over)
+      if (body.rules !== I.RULES) return ok({ ok: true, st: "on", row: pub(get(r.id), pid) });
       const run = I.replay(rowOf(get(r.id))); if (!run || run.st === "fell" || run.st === "done") { const last = pub(get(r.id), pid); drop(r, run ? run.st : "gone"); return ok({ ok: true, st: run ? run.st : "gone", row: last }); } return ok({ ok: true, st: run.st, row: pub(get(r.id), pid) });
     }
     if (path === "/ideas/site") {          // the crew on overtime · the ribbon

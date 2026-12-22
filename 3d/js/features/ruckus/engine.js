@@ -2,8 +2,8 @@
 // costs nothing. No input here (hands.js), no lines but the ones people say, no law (index.js listens to `on`).
 import { ctx, emit } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
-import { WEAPONS, NATURES, COUSIN, ONLOOKERS, TUNE, LINES } from "./data.js";
-import { PedBody } from "./body.js";
+import { WEAPONS, NATURES, GUESTS, COUSIN, ONLOOKERS, TUNE, LINES } from "./data.js";
+import { PedBody, RigBody } from "./body.js";
 import { Tumble, SWINGS, guard, pose, clamp, ease } from "./moves.js";
 import { offers, natureOf, never, peds, watcherOf } from "./people.js";
 import { topOf } from "../foot/jump.js";
@@ -69,12 +69,22 @@ export function tumbleFx(b, W, power, turnsHead) {
     };
 }
 
+/** 🐐 Animals about (features/animals' goats, sheep, hens, a cow; whoever walks at her side): nobody hits one, nobody lands on one. */
+let _an = [], _anT = -1;
+export function animals() { const t = ctx.time || 0; if (_anT < 0 || t < _anT || t - _anT > 0.25) { _anT = t; _an = lookRound(); } return _an; }          // (a list to build: four times a second at most)
+function lookRound() { const L = loose().slice(); for (const p of peds()) if (p.dogPos && Math.hypot(p.dogPos.x - p.x, p.dogPos.z - p.z) < 3) L.push({ x: p.dogPos.x, z: p.dogPos.z, r: 0.35 }); return L; }          // (+ every dog out on a leash)
+function loose() {
+    if (ctx.animals && ctx.animals.on && ctx.animals.around) { try { return ctx.animals.around(); } catch (e) { /* the old way */ } }
+    const A = ctx.animals && ctx.animals.debug, L = A ? A.HZ.list.slice() : [], c = (A && A.W && A.W.comp) || (ctx.pets && ctx.pets.world && ctx.pets.world.comp); if (c && c.x != null) L.push({ x: c.x, z: c.z, r: 0.35 }); return L;
+}
+/** Would a step from (x, z) to (nx, nz) bring somebody onto one? */
+export const onAnimal = (x, z, nx, nz) => animals().some(a => { const R = (a.r || 0.4) + 1.15, d = Math.hypot(nx - a.x, nz - a.z); return d < R && d < Math.hypot(x - a.x, z - a.z); });
 /** They go roughly where they were hit to — up to 40° aside for open ground: past the parked cars, not behind them, and to where she can see it. */
 function openWay(x, z, dx, dz, power, W) {
     const far = 1.5 + 4 * power * (0.6 + W.weight * 0.5), c = ctx.camera.position; let best = { x: dx, z: dz }, bs = -1e9;
     for (const a of [0, 0.35, -0.35, 0.7, -0.7]) {
         const s = Math.sin(a), k = Math.cos(a), ux = dx * k + dz * s, uz = dz * k - dx * s; let free = far;
-        for (let r = 0.7; r <= far + 0.8; r += 0.6) if (solid(x + ux * r, z + uz * r, 0, true)) { free = r - 0.6; break; }
+        for (let r = 0.7; r <= far + 0.8; r += 0.6) if (solid(x + ux * r, z + uz * r, 0, true) || onAnimal(x, z, x + ux * r, z + uz * r)) { free = r - 0.6; break; }
         const ex = x + ux * free, ez = z + uz * free; let seen = 1;           // (from the camera to where they'll lie: a car in between hides them)
         for (let q = 0.35; q < 0.95; q += 0.15) if (solid(c.x + (ex - c.x) * q, c.z + (ez - c.z) * q, c.y + (0.6 - c.y) * q)) { seen = 0; break; }
         const v = free / far * 1.4 + seen - Math.abs(a) * 0.5; if (v > bs) { bs = v; best = { x: ux, z: uz }; }
@@ -87,18 +97,24 @@ export function hitPed(p, W, power, from, theirs = false) {
     let a = actorOf(p);
     const wasFighting = !!(a && a.mode === "fight");
     if (a && a.tum && a.tum.ph !== "done" && a.tum.ph !== "dizzy") return null;         // (never somebody who's down)
-    if (!a) { a = { p, b: new PedBody(p), nat: natureOf(p), t: 0, mode: "", hp: 0, landed: 0 }; a.N = NATURES[a.nat]; a.hp = a.N.fight || 0; ACT.push(a); }
+    if (!a) {
+        if (p.guest) { p.hold(true); a = { p, b: new RigBody(p.person, p.set ? (x, z) => p.set(x, z) : null, p.y0), nat: p.role, N: GUESTS[p.role] }; p.stunt = a.b.S; }          // (a cop, a crook: on loan from the feature that runs them)
+        else { a = { p, b: new PedBody(p), nat: natureOf(p) }; a.N = NATURES[a.nat]; }
+        Object.assign(a, { t: 0, mode: "", hp: a.N.fight || 0, landed: 0 }); ACT.push(a);
+    }
     const S = a.b.S;
     let dx = S.x - from.x, dz = S.z - from.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     if (power >= 0.3) { const o = openWay(S.x, S.z, dx, dz, power, W); dx = o.x; dz = o.z; }
-    crowdHush(p);
+    if (!p.guest) crowdHush(p);
     impact(S.x - dx * 0.2, S.y + 1.25, S.z - dz * 0.2, W, power, power >= 0.45);
-    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, on: tumbleFx(a.b, W, power), calm: soft() });
+    a.tum = new Tumble(a.b, { dx, dz, power, W, solid: wideSolid, mind: onAnimal, on: tumbleFx(a.b, W, power), calm: soft() });
     a.mode = "tumble"; a.t = 0; a.hits = (a.hits || 0) + 1; a.last = power; a.pw = power;
     if (wasFighting && !theirs) a.hp--;
+    if (p.guest) { try { p.struck(W, power); } catch (e) { console.error("[ruckus] struck", e); } }
     a.b.apply(0);
-    if (theirs) { if (!wasFighting) { a.theirs = true; a.hp = 0; a.done = true; } return a; }          // (another player's: it plays, and that's all — no law, no memory, nobody comes for HER)
-    tell("hit", { p, nature: a.nat, power, W, x: S.x, z: S.z, defence: wasFighting || !!a.cousin });
+    if (theirs && !a.food) { if (!wasFighting) { a.theirs = true; a.hp = 0; a.done = true; } return a; }          // (another player's: it plays, and that's all — no law, no memory, nobody comes for HER)
+    if (theirs) return a;
+    tell("hit", { p, nature: a.nat, power, W, x: S.x, z: S.z, defence: wasFighting || !!a.food || !!a.cousin || !!p.guest });
     if (power >= 0.3) watchers(S.x, S.z, p);
     return a;
 }
@@ -129,18 +145,25 @@ function walkBy(S, dx, dz, sp, dt) {
 export function turn(S, want, dt, rate = 7) { let d = want - S.h; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; S.h += d * Math.min(1, dt * rate); }
 const faceHer = (S, dt) => { const h = her(); if (h) turn(S, Math.atan2(h.x - S.x, h.z - S.z), dt); };
 
+/** Other files' ways of being in it: mode → (a, dt) → still going? (food.js: "food") */
+export const MODES = {};
 /** They're up. Now what? */
 function answer(a) {
     const S = a.b.S; a.t = 0; a.tum = null; S.pose.w = 0; S.walk = 0;
+    if (a.food && MODES.food) { a.mode = "food"; a.aim = null; a.let = false; a.cool = 0.2 + Math.random() * 0.4; return; }
     if (a.theirs) { a.mode = a.nat === "back" || a.nat === "runner" ? a.nat : "leave"; if (a.mode !== "leave") a.b.say(say1(a.N.lines), 2.6); return; }
     if (a.hp > 0) { a.mode = "fight"; a.ph = "square"; a.cool = 0.7; if (!a.told) { a.told = true; a.b.say(say1(a.N.lines)); } tell("squares", { p: a.p }); return; }
     if (a.N.fight) { a.mode = "leave"; a.b.say(say1(a.N.lost)); tell("won", { p: a.p }); return; }
     a.mode = a.done ? "leave" : a.nat; a.done = true;
     if (!ANSWERS[a.mode]) a.mode = "leave";
+    if (a.p.guest) { if (a.nat === "cop") a.b.say(say1(a.hits > 1 ? a.N.again : a.N.lines), 2.6); tell("answer", { p: a.p, nature: a.nat }); return; }
     if (a.mode !== "leave" && a.mode !== "cousins") a.b.say(say1(a.N.lines), 3);
     tell("answer", { p: a.p, nature: a.nat });
 }
 const ANSWERS = {
+    // back on his feet, his hat straight, a finger at her — and he's after her again
+    cop(a, dt) { const S = a.b.S, t = a.t; faceHer(S, dt); if (t < 0.5) { const u = Math.sin(ease(t / 0.5) * Math.PI); pose(S, { armR: -2.7 * u, armL: -2.7 * u, armRz: 0.4 * u, armLz: -0.4 * u, elbow: 1.2 }); return true; } if (!a.wh) { a.wh = true; snd("whistleFor"); } const u = Math.sin(clamp((t - 0.5) / 0.55, 0, 1) * Math.PI); pose(S, { armR: -1.6 * u, lean: 0.25 * u, armL: 0.3 * u }); return t < 1.05; },
+    crook() { return false; },
     runner(a, dt) { const h = her() || a.b, S = a.b.S; if (a.t < 0.35) { hop(S, a.t / 0.35); return true; } arms(S, a.t); away(S, h.x, h.z, 5.2, dt); return a.t < 2.6; },
     // the hand to the forehead, a turn, and down like a curtain — on nothing at all
     fainter(a, dt) {
@@ -232,7 +255,7 @@ function fight(a, dt) {
     return true;
 }
 /** Set by hands.js: hit(o) → did it land on her? · down() → is she on the ground / rolling right now? */
-export const HER = { hit: null, down: () => false };
+export const HER = { hit: null, food: null, down: () => false };
 const standing = () => !HER.down();
 function apart(a, dt) { const S = a.b.S; for (const o of ACT) { if (o === a) continue; const dx = S.x - o.b.S.x, dz = S.z - o.b.S.z, d = Math.hypot(dx, dz); if (d < 1.15 && d > 1e-3) { S.x += dx / d * (1.15 - d) * 4 * dt; S.z += dz / d * (1.15 - d) * 4 * dt; } } }
 
@@ -247,18 +270,19 @@ function goHome(a, dt) {
 export function tick(dt) {
     for (let i = ACT.length - 1; i >= 0; i--) {
         const a = ACT[i], S = a.b.S; a.t += dt;
-        if (a.p.stunt !== S || !peds().includes(a.p)) { drop(i, false); continue; }          // (the town was rebuilt under them)
+        if (a.p.stunt !== S || !(a.p.guest ? a.p.alive() : peds().includes(a.p))) { drop(i, false); continue; }          // (the town was rebuilt under them)
         let go = true;
         try {
             if (a.mode === "tumble") { if (!a.tum.update(dt) || a.tum.ph === "done") answer(a); }
             else if (a.mode === "fight") go = fight(a, dt);
             else if (a.mode === "home") go = goHome(a, dt);
-            else if (!ANSWERS[a.mode](a, dt)) { a.mode = "home"; a.t = 0; S.pose.w = 0; S.pitch = S.roll = S.y = 0; S.sx = S.sy = S.sz = 1; S.walk = 0; }
+            else if (MODES[a.mode]) go = MODES[a.mode](a, dt);
+            else if (!ANSWERS[a.mode](a, dt)) { if (a.p.guest) { drop(i); continue; } a.mode = "home"; a.t = 0; S.pose.w = 0; S.pitch = S.roll = S.y = 0; S.sx = S.sy = S.sz = 1; S.walk = 0; }
         } catch (e) { console.error("[ruckus]", a.mode, e); go = false; }
         if (!go) { drop(i); continue; }
         a.b.apply(dt);
     }
     fx.tickBirds(dt); fx.tickStars(dt);
 }
-function drop(i, up = true) { const a = ACT[i]; ACT.splice(i, 1); try { a.b.free(); } catch (e) { console.error("[ruckus] free", e); } if (up) tell("up", { p: a.p }); }
+function drop(i, up = true) { const a = ACT[i]; ACT.splice(i, 1); try { a.b.free(); if (a.p.guest) { a.p.stunt = null; a.p.hold(false); } } catch (e) { console.error("[ruckus] free", e); } if (up) tell("up", { p: a.p }); }
 export function clear() { while (ACT.length) drop(ACT.length - 1, false); fx.clearFx(); }

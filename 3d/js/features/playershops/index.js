@@ -163,12 +163,15 @@ async function landlord(f) {
         const why = capBlock(town);
         if (why) { await say(LANDLORD.who, why, o); return; }
         const price = BUY[town] || BUY.lakewood;
-        const i = await choose(LANDLORD.who, `Lease: ${fmt(LEASE.deposit)} deposit now, then ${LEASE.perDay} a day you play. Buy: ${fmt(price)} for the whole building.`,
-            [`📝 Lease it — ${fmt(LEASE.deposit)} 💰 now`, `🏦 Buy the building — ${fmt(price)} 💰`, "✖ Not today"], o);
+        const i = await choose(LANDLORD.who, `Lease: ${fmt(LEASE.deposit)} deposit now, then ${leaseDay(townOf(f.id)).n} a day you play. Buy: ${fmt(price)} for the whole building.`,
+            [`📝 Lease it — ${fmt(LEASE.deposit)} 💰 now`, `🏦 Buy the building — ${fmt(price)} 💰`].concat(LANDLORD_ROWS.map(r => r.label), ["✖ Not today"]), o);
         if (i === 0) await lease(f);
         else if (i === 1) await buyBuilding(f, price);
+        else if (LANDLORD_ROWS[i - 2]) LANDLORD_ROWS[i - 2].act(f);
     } finally { busy = false; }
 }
+/** More rows on Mr. Gelbfish's menu: { label, act(front: { town, ap }) } (features/bigidea). */
+export const LANDLORD_ROWS = [];
 /** What will she sell? → kind | null (only kinds the town still licenses) */
 async function pickKind(f) {
     const town = f.town, all = Object.keys(KINDS), ids = all.filter(k => licencesLeft(town, k) > 0), full = all.filter(k => !ids.includes(k));
@@ -199,7 +202,7 @@ async function lease(f) {
     const kind = await pickKind(f);
     if (!kind) return;
     if (wallet.coins < LEASE.deposit) { await say(LANDLORD.who, `The deposit's ${fmt(LEASE.deposit)}. You have ${fmt(wallet.coins)}. I can count. Come back.`, o); return; }
-    const j = await choose(LANDLORD.who, `${KINDS[kind].emoji} A ${KINDS[kind].name} at ${f.address}. ${fmt(LEASE.deposit)} now, back when you hand me the keys. ${LEASE.perDay} a day you play. Miss ${LEASE.missLocks} days and I change the locks.`,
+    const j = await choose(LANDLORD.who, `${KINDS[kind].emoji} A ${KINDS[kind].name} at ${f.address}. ${fmt(LEASE.deposit)} now, back when you hand me the keys. ${leaseDay(townOf(f.id)).n} a day you play. Miss ${LEASE.missLocks} days and I change the locks.`,
         [`✅ Sign the lease — ${fmt(LEASE.deposit)} 💰`, "✖ Not yet"], o);
     if (j !== 0) return;
     if (!await serverClaim(f, kind)) return;
@@ -317,17 +320,22 @@ function dayTick() {
             if (sh.due) {
                 sh.missed = (sh.missed || 0) + 1;
                 if (sh.missed >= LEASE.missLocks) { const back = release(s.id, "locks"); text(`🔒 Mr. Gelbfish changed the locks at ${sh.address}. Your stock is in boxes at home. Deposit back: ${fmt(back)}.`); continue; }
-                if (sh.missed >= LEASE.missLetter) text(`📄 A note under the shop door: "Rent. ${LEASE.perDay}. Please. — Gelbfish"`);
+                if (sh.missed >= LEASE.missLetter) text(`📄 A note under the shop door: "Rent. ${leaseDay(townOf(s.id)).n}. Please. — Gelbfish"`);
             }
             sh.last = d; sh.due = true;
         }
     }
     saveSoon();
 }
+const townOf = id => String(id).split(":")[1];
+/** Her shop's rent today (features/bigidea: a law about the rents, or what they do in that town). `town` = an id. */
+export const leaseDay = town => (ctx.bigidea && ctx.bigidea.till ? ctx.bigidea.till(LEASE.perDay, "rent", town) : { n: LEASE.perDay, say: "" });
 function payTick() {
     for (const s of mine()) {
         const sh = S.shops[s.id];
-        if (sh.how === "lease" && sh.due && wallet.coins >= LEASE.perDay && wallet.spend(LEASE.perDay)) { sh.due = false; sh.missed = 0; sh.paid = (sh.paid || 0) + LEASE.perDay; log("rent", { id: s.id, n: LEASE.perDay }); saveSoon(); }
+        if (sh.how !== "lease" || !sh.due) continue;
+        const day = leaseDay(townOf(s.id)).n;
+        if (wallet.coins >= day && (!day || wallet.spend(day))) { sh.due = false; sh.missed = 0; sh.paid = (sh.paid || 0) + day; log("rent", { id: s.id, n: day }); saveSoon(); }
     }
 }
 function text(msg) { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${LANDLORD.emoji} ${LANDLORD.who}`, emoji: "🏪", color: LANDLORD.color, msg, thread: "realtor", need: true, dur: 4.4 }); } catch (e) { /* */ } }
@@ -582,7 +590,7 @@ function serverTick() {
 }
 
 // ── the API ──────────────────────────────────────────────────────────────────────────────────────────────────────
-bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
+bindRoom({ S, leaseDay, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
 bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });

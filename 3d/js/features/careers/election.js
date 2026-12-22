@@ -98,17 +98,19 @@ export function endorsements() {
 // ── the ballot ──
 /** Her effort as vote.js reads it. */
 export function effort(c = C()) { return V.cleanEffort({ sigs: c.sigs.length, canvass: c.canvass.length, posters: c.posters, rally: c.rally ? c.rally.q : 0, debate: c.debate && !c.debate.cut ? c.debate.q : 0 }); }
+/** What her big ideas did to the town (features/bigidea: rents, food, trust, fun…): people vote about it → { endorse, against } */
+const ideas = town => (town && ctx.bigidea && ctx.bigidea.record ? ctx.bigidea.record(town) : { endorse: 0, against: 0 });
 /** Her campaign's numbers as the shared ballot's relay takes them (civic.js; it cleans each into the formula's bands). */
 export function boost(c = C()) {
-    const en = endorsements();
-    return { effort: effort(c), rung: rung(), facts: facts(), endorse: en.filter(e => e.yes === true).length, against: en.filter(e => e.yes === false).length };
+    const en = endorsements(), did = ideas((c.filed && c.filed.town) || (c.office && c.office.town));
+    return { effort: effort(c), rung: rung(), facts: facts(), endorse: en.filter(e => e.yes === true).length + did.endorse, against: en.filter(e => e.yes === false).length + did.against };
 }
 /** The candidates on her town's ballot in term `term` (the NPCs + her, if she's on it). */
 export function ballot(term, town, c = C()) {
     const list = (SLATE[town] || []).map(n => onNpc({ id: n.id, name: n.name, short: n.short, kind: n.kind, color: n.color, slogan: n.slogan, filedAt: V.termStart(term) * V.DAY, effort: n.effort, facts: n.facts, rung: n.rung, endorse: 0, against: 0, scandals: 0 }, town, term));      // (crooked.js: a cheater's block, a smear, an exposé)
     if (c.filed && c.filed.paid && c.filed.term === term && c.filed.town === town) {
         const en = endorsements();
-        const rec = c.office && c.office.town === town ? record(town) : { endorse: 0, against: 0 };      // (running again as mayor: her policy is her record)
+        const own = c.office && c.office.town === town ? record(town) : { endorse: 0, against: 0 }, did = ideas(town), rec = { endorse: own.endorse + did.endorse, against: own.against + did.against };      // (running again as mayor: her policy is her record)
         list.push({ id: HER, name: "Lulu", short: "Lulu", kind: "player", color: "#1565C0", slogan: SLOGANS[c.filed.slogan] || SLOGANS[0], filedAt: c.filed.at, effort: effort(c), facts: facts(), rung: rung(),
             endorse: en.filter(e => e.yes === true).length + rec.endorse, against: en.filter(e => e.yes === false).length + ((c.filed.marks || []).length) + rec.against, scandals: 0, marks: (c.filed.marks || []).slice() });
         onBallot(list[list.length - 1], town, term);      // (crooked.js: what she bought — unless it was found)
