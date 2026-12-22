@@ -508,7 +508,7 @@ const IN = {
             picture(k, tex, 1.3, 0.6, 0.8, 1.62, "#2B2B33", 0.05);
         },
         tsq_caricature(k) {       // (Zelig's drawing of her: features/timessq/stands.js; somebody else's wall = his sign)
-            const TQ = ctx.timessq, im = TQ && TQ.caricature ? TQ.caricature() : null, tex = paintTex("art:tsq_caricature:" + (im ? TQ.caricatureNo() : 0), 240, 320, (g, W, H) => { if (im) return g.drawImage(im, 0, 0, W, H); g.fillStyle = "#FAF3E2"; g.fillRect(0, 0, W, H); text(g, "PORTRAITS", W / 2, 120, 34, "#2B1B2E", 900); text(g, "by Zelig", W / 2, 165, 28, "#C62828", 800); });
+            const TQ = ctx.timessq, im = TQ && TQ.caricature ? TQ.caricature() : null, tex = paintTex("art:tsq_caricature:" + (im ? TQ.caricatureNo() : 0), 360, 480, (g, W, H) => { if (im) return g.drawImage(im, 0, 0, W, H); g.fillStyle = "#FAF3E2"; g.fillRect(0, 0, W, H); text(g, "PORTRAITS", W / 2, 180, 50, "#2B1B2E", 900); text(g, "by Zelig", W / 2, 245, 40, "#C62828", 800); });
             picture(k, tex, 0.66, 0.88, 0.8, 1.62, "#4E342E", 0.05);
         },
         coney_poster(k) {
