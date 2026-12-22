@@ -49,13 +49,25 @@ function decode(s) {
     return m ? { id: `${L_TOWN[m[1]]}:${+m[2]}:${+m[3]}`, since: EPOCH + parseInt(m[4], 36) * 60000 } : null;
 }
 
+/** The ≤ 10 homes a message carries: with more than that, the ones nearest to her (a friend sees them where she walks; the
+ *  world-wide registry, server.js, knows them all). Picked afresh only when she's 60 m on, so the message isn't re-sent as she walks. */
+const NEAR = { town: null, x: 0, z: 0 };
+export function nearest(list) {
+    if (list.length <= 10) return list;
+    const T = ctx.town, w = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos), p = w && T && T.plan ? T.plan.local(w.x, w.z, {}) : null;
+    if (p && (NEAR.town !== T.id || Math.hypot(p.x - NEAR.x, p.z - NEAR.z) > 60)) { NEAR.town = T.id; NEAR.x = p.x; NEAR.z = p.z; }
+    const d = h => { const [, x, z] = h.id.split(":"); return Math.hypot(x - NEAR.x, z - NEAR.z); };
+    return list.slice().sort((a, b) => d(a) - d(b)).slice(0, 10);
+}
+
 /** Called every second or so: publish mine, read my friends', settle a double booking. */
 export function tick() {
     if (!party()) { if (P.cache.size) { P.cache.clear(); registry.changed({ id: null, why: "party" }); } P.sent = ""; return; }
     // mine (only the town I'm in — friends see homes where they stand)
     const town = ctx.town && ctx.town.active ? ctx.town.id : null;
-    const mine = town ? registry.listFor(town).map(h => encode(h.id, h)).filter(Boolean).slice(0, 10) : [];
-    const rd = town ? registry.listFor(town).slice(0, 10).map(h => `${h.id.split(":").slice(1).join(",")}:${encodeRd(h.id)}`) : [];
+    const homes = town ? nearest(registry.listFor(town)) : [];
+    const mine = homes.map(h => encode(h.id, h)).filter(Boolean);
+    const rd = homes.map(h => `${h.id.split(":").slice(1).join(",")}:${encodeRd(h.id)}`);
     const key = mine.join("|") + "#" + rd.join("|");
     if (key !== P.sent) { P.sent = key; try { ctx.party.setX("re", mine.length ? mine : null); ctx.party.setX("rd", rd.length ? rd : null); } catch (e) { /* not connected */ } }
     // theirs

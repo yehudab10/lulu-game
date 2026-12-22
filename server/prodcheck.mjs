@@ -50,7 +50,7 @@ check("/board/scores", !!(sc && Array.isArray(sc.list)), JSON.stringify(sc));
 const wa = await fetch(BASE + "/board/wanted").then((r) => r.json()).catch(() => null);
 check("/board/wanted", !!(wa && Array.isArray(wa.list)), JSON.stringify(wa).slice(0, 200));
 const hc = await fetch(BASE + "/homes/config").then((r) => r.json()).catch(() => null);
-check("/homes/config", !!(hc && hc.cfg && hc.cfg.cap), JSON.stringify(hc));
+check("/homes/config", !!(hc && hc.cfg && hc.cfg.idleDays > 0 && hc.cfg.cap >= 0), JSON.stringify(hc));
 const hl = await fetch(BASE + "/homes/list?town=lakewood").then((r) => r.json()).catch(() => null);
 check("/homes/list", !!(hl && Array.isArray(hl.list)), JSON.stringify(hl).slice(0, 200));
 console.log(fails ? `✗ ${fails} failed (old protocol)` : "✓ old protocol fine");

@@ -98,7 +98,7 @@ module.exports = {
     };
 
     // ── a fresh save: nothing owned ──
-    t.check("a fresh save owns nothing", (await g(`ctx.realestate.count()`)) === 0 && (await g(`ctx.realestate.cap`)) === 10);
+    t.check("a fresh save owns nothing", (await g(`ctx.realestate.count()`)) === 0);
     await t.click(/PLAY/);
     await t.until(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "a run starts", 20000);
 
@@ -460,11 +460,14 @@ module.exports = {
       t.check("out of the office", await leaveRoom());
     });
 
-    // ── the cap: 10 homes ──
-    await step("the cap", async () => {
-      const r = await g(`(() => { const R = ctx.realestate.registry; for (let k = 0; k < 20; k++) R.claim("test:" + k, { town: "nowhere", address: "#" + k, paid: 0 }); return R.count(); })()`);
-      t.check("at most 10 homes per player", r === 10, r);
-      t.check("…and the realtor / the bank refuse the 11th", !(await g(`ctx.realestate.debug.MG.take(ctx.realestate.listings()[0] || { id: "x" }, { down: 1, price: 1, loan: 0, fee: 0, total: 0, days: 10, perDay: 0 }).ok`)));
+    // ── no limit on how many (the owner, 2026-12-22) ──
+    await step("as many as she can pay for", async () => {
+      const r = await g(`(() => { const R = ctx.realestate.registry; const n0 = R.count(); for (let k = 0; k < 20; k++) R.claim("test:" + k, { town: "nowhere", address: "#" + k, paid: 0 }); return R.count() - n0; })()`);
+      t.check("twenty more homes: every one is hers (no limit)", r === 20, r);
+      // (with twenty: her list on the phone and the day's rent still work — each house adds a little, none takes away)
+      t.check("…📱 lists them all, with no \"of 10\"", await g(`(() => { const h = ctx.realestate.debug.contactHtml ? ctx.realestate.debug.contactHtml() : ""; return !/of 10/.test(h) && (h.match(/re-mine/g) || []).length === ctx.realestate.registry.count(); })()`));
+      const near = await g(`(() => { const L = Array.from({ length: 30 }, (_, k) => ({ id: "lakewood:" + k * 100 + ":0" })), N = ctx.realestate.debug.nearTen, r = N(L), xs = r.map(h => +h.id.split(":")[1]).sort((a, b) => a - b); return { n: r.length, span: xs[9] - xs[0], few: N(L.slice(0, 7)).length }; })()`);
+      t.check("a friend's message still carries ten: the ten in a row nearest to her", near.n === 10 && near.span === 900 && near.few === 7, JSON.stringify(near));
       await g(`(() => { const R = ctx.realestate.registry; for (let k = 0; k < 20; k++) R.release("test:" + k, "test"); return R.count(); })()`);
     });
 

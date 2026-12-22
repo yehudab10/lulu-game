@@ -23,7 +23,7 @@ try {
   for (let k = 0; k < 40; k++) { try { if ((await fetch(BASE + "/health")).ok) break; } catch (e) { /* not yet */ } await sleep(150); }
   console.log("▶ homes registry (local relay)");
   const cfg = await get("/homes/config");
-  check("GET /homes/config: the government's knobs", cfg.st === 200 && cfg.j.cfg.cap === 10 && cfg.j.cfg.idleDays === 14, JSON.stringify(cfg.j && cfg.j.cfg));
+  check("GET /homes/config: the government's knobs", cfg.st === 200 && cfg.j.cfg.cap === 0 && cfg.j.cfg.idleDays === 14, JSON.stringify(cfg.j && cfg.j.cfg));
   const A = { pid: pid(), sec: sec(), name: "Kugel Kid" }, B = { pid: pid(), sec: sec(), name: "Latke Legend" };
   const h1 = "lakewood:178:240", h2 = "midwood:-12:88";
   let r = await post("/homes/claim", { ...A, h: h1 });
@@ -41,11 +41,26 @@ try {
   check("a typed name never becomes a label (unknown → a curated one)", r.j.ok && r.j.l === `Cholent Boy #${tagOf(B.pid)}`, JSON.stringify(r.j));
   r = await post("/homes/claim", { ...A, h: "lakewood:1:1; DROP TABLE homes" });
   check("a malformed house id is refused", r.st === 400);
-  // the cap: 10
+  // no limit on how many (the owner, 2026-12-22)
   const C = { pid: pid(), sec: sec(), name: "Babka Baron" };
   let got = 0, last = null;
   for (let k = 0; k < 12; k++) { await sleep(320); last = await post("/homes/claim", { ...C, h: `midwood:${k}:${k * 3}` }); if (last.j && last.j.ok) got++; }
-  check("at most 10 houses per player (the 11th says cap)", got === 10 && last.j.why === "cap", `${got} · ${JSON.stringify(last.j)}`);
+  check("no limit: 12 claims, 12 houses, and the config says cap 0", got === 12 && (await get("/homes/config")).j.cfg.cap === 0, `${got} · ${JSON.stringify(last.j)}`);
+  check("…hello lists all 12", (await post("/homes/hello", { ...C })).j.mine.length === 12);
+  // the switch back (cap > 0): no NEW house past it, nobody loses one — and "last seen" is written once an hour, not every hello
+  {
+    const H = await import("./homes.mjs");
+    const run = async (cap, rows) => { let t = 1e12; const db = H.memoryStore(); let puts = 0; const put = db.put.bind(db); db.put = (r) => { puts++; return put(r); };
+      const R = H.createHomes(db, { clock: () => t, config: { cap: 0, claimGapMs: 0 } }), me = { pid: pid(), sec: sec(), name: "Babka Baron" };
+      for (let k = 0; k < rows; k++) await R.handle("/homes/claim", "POST", { ...me, h: `lakewood:${k}:${k}` }, "1");
+      const C2 = H.createHomes(db, { clock: () => t, config: { cap, claimGapMs: 0 } });
+      const more = (await C2.handle("/homes/claim", "POST", { ...me, h: "lakewood:900:900" }, "1")).body;
+      puts = 0; for (let k = 0; k < 6; k++) { t += 600000; await C2.handle("/homes/hello", "POST", me, "1"); }
+      return { more, mine: (await C2.handle("/homes/hello", "POST", me, "1")).body.mine.length, puts }; };
+    const a = await run(10, 15), b = await run(0, 15);
+    check("the switch: cap 10 refuses the 16th and takes nothing away", a.more.ok === false && a.more.why === "cap" && a.mine === 15, JSON.stringify(a));
+    check("cap 0: the 16th is hers; an hour of hellos writes each house once", b.more.ok === true && b.mine === 16 && b.puts === 16, JSON.stringify(b));
+  }
   // rate limit
   const D = { pid: pid(), sec: sec() };
   await post("/homes/claim", { ...D, h: "lakewood:5:5" });

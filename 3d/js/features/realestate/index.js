@@ -27,7 +27,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { CAP, PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE } from "./data.js";
+import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE } from "./data.js";
 import { registry, S, NAMES, plateName } from "./registry.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { A as ACC } from "../accounts/index.js";
@@ -39,7 +39,7 @@ import { finalize, log } from "./deal.js";
 import { pickPaged } from "./pager.js";
 import * as MG from "./mortgage.js";
 import * as RN from "./rent.js";
-import { tick as partyTick, roam, P as PP, friendDecor } from "./party.js";
+import { tick as partyTick, roam, P as PP, nearest as nearTen, friendDecor } from "./party.js";
 import { SHARED } from "../together/rooms.js";
 import * as SVR from "./server.js";
 import * as GOTO from "./goto.js";
@@ -376,7 +376,6 @@ async function buy(rec, opts = {}) {
     if (locked()) { await sayF(OFFICE.party); return false; }
     if (registry.mine(rec.id)) { await sayF("It's already yours, sweetheart! I'm good, but I can't sell you the same house twice. (I've tried.)"); return false; }
     if (!isListed(rec)) { await sayF("Ooh — that one's off the market today. Come see what's on the board!"); return false; }
-    if (registry.count() >= CAP) { await sayF(OFFICE.capped); return false; }
     if (ctx.bank && ctx.bank.lien && ctx.bank.lien()) { await sayF(ctx.bank.blockLine("lien")); return false; }
     const v = valueOf(rec);
     if (wallet.coins < v) { await sayF(`${OFFICE.broke} (You've got ${fmt(wallet.coins)} — this one's ${fmt(v)}.)`); return false; }
@@ -387,7 +386,7 @@ async function buy(rec, opts = {}) {
     if (!c.ok) { await sayF(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? OFFICE.capped : c.why === "full" ? COUNCIL.full : COUNCIL.taken(c.by)); registry.changed({ id: rec.id, why: "server" }); return false; }
     if (!wallet.spend(v)) { if (c.server) SVR.release(rec.id); await sayF(OFFICE.broke); return false; }
     const r = finalize(rec, v, "cash", { reg: !!c.server });
-    if (!r.ok) { wallet.add(v); await sayF(r.why === "cap" ? OFFICE.capped : "Oy — somebody beat you to it. Signed this morning! Next one's yours, I promise."); return false; }
+    if (!r.ok) { wallet.add(v); await sayF("Oy — somebody beat you to it. Signed this morning! Next one's yours, I promise."); return false; }
     await sayF(pick(SOLD));
     return true;
 }
@@ -445,7 +444,7 @@ function contactHtml() {
     let h = `<div class="lp-note">🏘️ <b>${R.name}</b> · ${R.firm}${here ? "" : " (Lakewood) · Brick by Brick (Midwood)"}</div>`;
     const goal = moveOutStep();
     if (goal) h += `<div class="lp-note re-goal">🏠 ${goal}</div>`;
-    h += `<div class="lp-note"><b>🔑 Your places</b> (${mine.length} of ${CAP})</div>`;
+    h += `<div class="lp-note"><b>🔑 Your places</b>${mine.length ? ` (${mine.length})` : ""}</div>`;
     if (!mine.length) h += `<p class="lp-empty">No houses yet. ${here ? "Look for the FOR SALE signs on the lawns!" : "Drive into Lakewood or Midwood and look for the FOR SALE signs!"}</p>`;
     // (each home: the row shows the way; "🏠 Go there" takes her to its front door — goto.js)
     h += mine.map(m => `<div class="re-home" style="display:flex;gap:6px;align-items:stretch"><button class="btn lp-row re-mine" style="flex:1;min-width:0" data-id="${m.id}"><span class="lp-av">🔑</span><span class="lp-tx"><b>${m.address}</b><small>${m.label} in ${m.town === "midwood" ? "Midwood" : "Lakewood"}${m.town === here ? ". Tap to show the way." : ""}</small></span></button><button class="btn re-go" style="flex:none;white-space:nowrap" data-go="${m.id}">🏠 Go there</button></div>`).join("");
@@ -631,7 +630,6 @@ ctx.realestate = {
     },
     ownerOf: id => registry.ownerOf(id),
     count: () => registry.count(),
-    cap: CAP,
     /** Today's listings in the town she's in (catalogue records) · today's value of a home · the real day number. */
     listings: () => listings(),
     valueOf: idOrRec => { const r = typeof idOrRec === "string" ? lookup(idOrRec) : idOrRec; return r ? valueOf(r) : null; },
@@ -658,7 +656,7 @@ ctx.realestate = {
     rentPile: id => (S.rent[id] ? S.rent[id].pile || 0 : 0), collectRent: id => RN.collect(id), quote: id => RN.quote(id), sell: id => RN.sell(id),
     enterOffice, viewing: id => { const r = lookup(id); return r ? viewing(r) : null; }, goIn: (id, mode = "owner") => { const r = lookup(id); return r ? goIn(r, mode) : false; },
     buy: (id, opts) => { const r = lookup(id); return r ? buy(r, opts) : Promise.resolve(false); },
-    debug: { W, S, MG, RN, PP, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
+    debug: { W, S, contactHtml, MG, RN, PP, nearTen, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
         /** Buy a listed home for cash right now, no dialogue (tests). */
         buyNow(id) { const r = lookup(id); if (!r || locked() || !isListed(r)) return false; const v = valueOf(r); if (!wallet.spend(v)) return false; const ok = finalize(r, v, "cash").ok; if (!ok) wallet.add(v); return ok; },
         /** The same through the world-wide registry first (tests). → a promise of { ok, why } */

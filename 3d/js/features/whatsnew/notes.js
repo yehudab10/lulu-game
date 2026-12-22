@@ -19,6 +19,8 @@ export const NOTES = [
     // ── 2026-12-22 ──
     { id: "carpet-job", date: "2026-12-22", kind: "big", emoji: "🧶", title: "The carpet inspector",
         text: "At Shlufy Pines, Sal has a plan. It needs a napkin, a badge and one large carpet. Listen well: they'll ask you questions later." },
+    { id: "realestate-no-limit", date: "2026-12-22", kind: "small", emoji: "🔑", title: "Buy the whole block",
+        text: "Ten houses isn't the limit any more. There is no limit. The realtor cried a little. Each extra house earns a bit less than the last." },
     { id: "glowup-night-lights", date: "2026-12-22", kind: "small", emoji: "🌙", title: "The lights came on",
         text: "Street lamps really light the street now. Take an evening stroll in Jerusalem or Tel Aviv, or past the offices at Kumquat Park." },
     { id: "drivers-look-up", date: "2026-12-22", kind: "small", emoji: "🚗", title: "Drivers look up now",
