@@ -35,6 +35,7 @@ tamper (🚓 Precinct is a CONTACT since ci/phone, not a row in Messages) · car
 | sharedrooms, careersshare | On the fast clocks a wait's `import("./js/…")` was looked up beside `core/testclock.js`. It means the page's folder now. |
 | worldlook3 | The kerbs were re-parked since 12-05: no car near any of its views, and a car beside her on foot is lifted out as its own object, which the count left out. |
 | carcare ("never got up to speed", not reproduced last night) | Seven seconds of gas from the kerb with no hand on the wheel ended in whatever stood there. She starts rolling down a clear avenue. |
+| friendsride ("ask me") | The chip looks for an ask every 0.4 s; the test looked for the chip after 0.13 s. It waits for it (≤ 5 s) and says why if it isn't there. |
 | partyhang | Its second gesture came inside the 0.9 s after the greeting's own wave. |
 | multiplayer | Sleeps in real time beside a scripted peer: stays on the old clock (203 s). |
 | petspics | One frame; a goofy dog stops for a sniff. Two seconds of looks. |
@@ -43,9 +44,8 @@ airport (the kerb, reported red on main by ci/subway): not reproduced: the kerb 
 
 ## Not explained (watch them)
 
-- **qafriends**: a passenger's camera jumped 22 m once when the driver was arrested mid-ride (1 of 4 runs here).
+- **qafriends**: a passenger's camera jumped 22 m once when the driver was arrested mid-ride (1 of 4 runs here; the other three clean).
 - **qa14**: her car stopped or knocked out on one stretch of the lap, on CI and once here, then clean three times; the test now says what hit her.
-- **friendsride** ("ask me"): red once, then green.
 - **lookpass5jump**'s cousin, the arms off a walk: 25.4° a frame at take-off (the line for a stand is 25°); not touched.
 
 ## The night run finishes
