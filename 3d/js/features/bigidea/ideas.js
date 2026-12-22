@@ -36,7 +36,7 @@ export const TUNE = {
     luck: 40,                              // how much the mood that week matters (± half of it)
     big: [0, -2, 2, 11, 19, 33], bigPush: [1.1, 1.1, 1.15, 1.4, 1.5, 2.2],            // a bigger idea starts further back: it needs her
     grace: 4,                              // nobody wins before this beat: she hears of a fight before she can lose to it
-    earnest: 11,                            // a big thing built all on her own money starts this much further on: they can see she means it
+    earnest: 27,                            // a big thing built all on her own money starts this much further on: they can see she means it
     maxFights: 4,                          // so many fight; the rest only talk
     payback: 240,                          // beats till a shop she paid for has earned back what SHE paid (a rate on her own coins, never on others')
     more: 0.94,                            // each further shop earns this × the one before (golden rule 14: always more, a little less each)
@@ -194,7 +194,7 @@ export function voices(idea, world) {
  *  run (optional): it grows while people fight over it. */
 export function size(idea, world, run) {
     const T = WHAT[idea.what], D = DO[idea.do], P = WHERE[idea.where], o = idea.opts || {}, z = SIZES[o.size == null ? 1 : o.size] || SIZES[1], w = world || {}, e = effects(idea, world);
-    let s = Math.log2(1 + T.cost * D.cost * z.cost / 200) * 0.52 + { town: 2.3, street: 0.95, shore: 1, lot: 0.5 }[P.kind];
+    let s = Math.log2(1 + T.cost * D.cost * z.cost / 200) * 0.52 + { town: 2.3, street: 0.95, shore: 1, lot: 0.2 }[P.kind];
     if (T.kind === "price") s += Math.abs(signOf(idea)) * 0.75;                                             // (a price nobody pays any more is news)
     for (const t of ["loud", "tall", "silly", "crowd", "danger"]) s += Math.min(3, Math.abs(e[t] || 0)) * 0.09;
     if (["ban", "allow", "tax"].includes(idea.do)) s += 0.3;
@@ -268,6 +268,10 @@ export function start(idea, world, beat = 0, id = "") {
     };
 }
 export const beatsOf = idea => price(idea, null).beats;
+/** How long a beat lasts (seconds of HER play) while people fight over it: small things are settled in minutes, big ones take
+ *  hours, so she's told and has time to do something. A one-day thing doesn't wait. (A building goes up on its own clock: BEAT_MS.) */
+export const PACE = [180, 180, 180, 360, 1500, 1800];
+export const paceOf = idea => (DO[idea.do].once ? PACE[1] : PACE[size(idea, {})]);
 /** One beat later. `beat` must be run.b + 1 or later (a longer time away counts as one beat: the world waits for her). */
 export function step(run0, world, beat) {
     const run = Object.assign({}, run0, { fights: run0.fights.map(f => Object.assign({}, f)), had: run0.had.slice(), b: Math.max(run0.b + 1, beat | 0) }), ev = [], idea = run.idea, n = run.b - run.b0;
