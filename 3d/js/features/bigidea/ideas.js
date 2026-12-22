@@ -337,6 +337,7 @@ export function change(idea, who, world) {
 // ── ONE ROW FOR EVERYBODY (server/ideas.mjs keeps it; features/works' buildings and laws are the same row) ─────────────────
 // Row = { v, id, by (player id), n (username), town, i: [do, what, where, how, seed, opts], w: [mayor 0|1, rung, fame, fear, trust] (who she was that day),
 //         t (ms, started), b (beats it has lived: her client counts them while she plays; the relay allows ≤ 1 per BEAT_MS since t),
+//         s: [rush, open] (only what gets built; ms, 0 = not yet: she paid overtime / cut the ribbon — a building's stage comes from t, not b),
 //         a: [[beat, who, act, pick]] (her answers), c: [[beat, yes, no]] (what other players added by that beat) }
 // No text, no coins. replay(row) works out the whole run from it, the same on every machine and on the relay: whether an answer WORKED is
 // never sent, it is rolled here. One answer per player per idea is the relay's to keep.
@@ -352,8 +353,8 @@ export function cleanRow(raw) {
     const int = (x, a, b) => clamp(Math.round(Number(x) || 0), a, b), town = WHERE[idea.where].town, b = int(raw.b, 0, ROW.b), str = (x, n) => String(x == null ? "" : x).slice(0, n);
     const a = (Array.isArray(raw.a) ? raw.a : []).filter(x => Array.isArray(x) && has(INTERESTS, x[1]) && ["talk", "pay", "change", "lean"].includes(x[2]) && !(INTERESTS[x[1]].spare && (x[2] === "pay" || x[2] === "lean"))).slice(0, ROW.a).map(x => [int(x[0], 0, b), x[1], x[2], int(x[3], 0, 2)]);
     const c = (Array.isArray(raw.c) ? raw.c : []).filter(Array.isArray).slice(0, ROW.c).map(x => [int(x[0], 0, b), int(x[1], 0, 999), int(x[2], 0, 999)]);
-    const W = raw.w;
-    return { v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: Math.max(0, Number(raw.t) || 0), b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) };
+    const W = raw.w, t0 = Math.max(0, Number(raw.t) || 0), s = Array.isArray(raw.s) && raw.s.length === 2 && raw.s.every(x => typeof x === "number" && isFinite(x) && (x === 0 || x >= t0)) ? { s: [raw.s[0], raw.s[1]] } : {};
+    return Object.assign({ v: V, id: str(raw.id, 32), by: str(raw.by, 40), n: str(raw.n, 24), town, i: [idea.do, idea.what, idea.where, idea.how, idea.seed, idea.opts], w: [W[0] ? 1 : 0, int(W[1], 0, 5), int(W[2], 0, 3), int(W[3], 0, 3), int(W[4], -100, 100)], t: t0, b, a: a.sort((x, y) => x[0] - y[0]), c: c.sort((x, y) => x[0] - y[0]) }, s);
 }
 /** What other players' answers do on one beat: each counts, each a little less than the one before, so a crowd of friends can't own it. */
 export const tilt = (yes, no) => { const f = x => 5 * Math.log2(1 + Math.max(0, x)); return r1(clamp(f(yes) - f(no), -18, 18)); };
@@ -395,9 +396,9 @@ export function* every(o = {}) {
         for (const h in HOW) yield Object.assign({}, i, { how: h, opts: {}, seed: 1 + Math.floor(roll(d, w, p, h) * 1e9) });
     }
 }
-/** What can stand in this slot (the rest of the sentence bends to it): ids. o: { town, works } */
+/** What can stand in this slot (the rest of the sentence bends to it): ids. o: { town, works: false = nothing built, can(idea) → bool (what features/works can raise) } */
 export function choices(slot, idea, o = {}) {
-    const ok = i => (o.works !== false || !needsWorks(i)), near = p => !o.town || WHERE[p].town === o.town;
+    const ok = i => (o.works !== false || !needsWorks(i)) && (!o.can || o.can(i)), near = p => !o.town || WHERE[p].town === o.town;
     const any = (d, w, ps) => ps.some(p => fits(d, w, p) && ok({ do: d, what: w, where: p }));
     const ps = Object.keys(WHERE).filter(near);
     if (slot === "do") return Object.keys(DO).filter(d => Object.keys(WHAT).some(w => any(d, w, ps)));
@@ -417,9 +418,11 @@ export function put(idea, slot, id, o = {}) {
 }
 /** 🎲 A whole sentence out of nothing. o: { town, works, how, where } */
 export function surprise(seed, o = {}) {
-    const ds = choices("do", null, o).filter(d => !o.where || Object.keys(WHAT).some(w => fits(d, w, o.where)));
+    const good = (d, w) => !o.where || (fits(d, w, o.where) && (o.works !== false || !needsWorks({ do: d, what: w, where: o.where })) && (!o.can || o.can({ do: d, what: w, where: o.where })));
+    const all = choices("do", null, o).filter(d => Object.keys(WHAT).some(w => good(d, w))), ds = all.length ? all : choices("do", null, o);
+    if (!all.length) o = Object.assign({}, o, { where: "" });
     const i = { v: V, seed: 1 + Math.floor(roll(seed, "s") * 1e9), do: pickOf(ds, seed, "d"), opts: {} };
-    const ws = choices("what", i, o).filter(w => !o.where || fits(i.do, w, o.where));
+    const ws = choices("what", i, o).filter(w => !o.where || good(i.do, w));
     i.what = pickOf(ws, seed, "w");
     i.where = o.where || pickOf(choices("where", i, o), seed, "p");
     i.how = o.how || pickOf(Object.keys(HOW), seed, "h");

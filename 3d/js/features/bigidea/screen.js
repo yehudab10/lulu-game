@@ -28,7 +28,7 @@ css("bigidea", `
 .bi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .bi-chip { font: inherit; font-weight: 700; font-size: 13.5px; border: 2px dashed rgba(199,119,0,.55); background: rgba(255,255,255,.7); color: #8A5200; border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
 .bi-chip.focus { border: 2px solid var(--ink); }
-.bi-side { display: grid; gap: 6px; }
+.bi-side { display: grid; gap: 6px; } .bi-side.no { margin-top: 8px; }
 .bi-side h4 { margin: 0; font-size: 14px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
 .bi-side.yes h4 { color: #1F7A45; } .bi-side.no h4 { color: #B3261E; }
 .bi-v { display: grid; grid-template-columns: 42px 1fr; gap: 9px; align-items: center; animation: biIn .18s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 45ms); }
@@ -43,7 +43,7 @@ css("bigidea", `
 .bi-tug.l span { justify-content: flex-start; padding-left: 14px; } .bi-tug.r span { justify-content: flex-end; padding-right: 14px; }
 .bi-tug u { position: absolute; left: var(--p); top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(43,27,46,.3); display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .bi-tug u svg { width: 20px; height: 20px; }
-.card.bi-card p.bi-odds { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: -3px 2px 0; font-size: 14px; line-height: 1.3; } body.tv .card.bi-card p.bi-odds { font-size: 21px; }
+.card.bi-card p.bi-odds { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: -3px 2px 0; font-size: 14px; line-height: 1.3; } body.tv .card.bi-card p.bi-odds { font-size: 28px; }
 .bi-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 600; }
 .bi-facts span { display: inline-flex; align-items: center; gap: 5px; }
 .bi-risk { font-size: 14px; line-height: 1.3; display: flex; gap: 7px; align-items: flex-start; } .bi-risk svg { flex: none; margin-top: 1px; }
@@ -53,7 +53,7 @@ css("bigidea", `
 .bi-ask { font-weight: 700; font-size: 17px; margin: 2px 0 0; }
 .bi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .bi-c { font: inherit; text-align: left; border: 3px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 rgba(43,27,46,.12); padding: 9px 10px; min-height: 66px; display: grid; grid-template-columns: 34px 1fr; gap: 9px; align-items: center; cursor: pointer; color: var(--ink); animation: biIn .16s both; animation-delay: calc(var(--i) * 25ms); }
-.bi-c.focus { border-color: var(--c); } .bi-c.cur { background: #FFF3C4; }
+.bi-c { border-left: 7px solid var(--c); } .bi-c .ic { --ic-line: #2b1b2e; } .bi-c.focus { border-color: var(--c); } .bi-c.cur { background: #FFF3C4; }
 .bi-c b { font-size: 15px; line-height: 1.15; display: block; } .bi-c small { font-size: 12.5px; line-height: 1.2; opacity: .75; display: block; margin-top: 2px; }
 .bi-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-left: 51px; }
 .bi-a { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid rgba(43,27,46,.14); border-radius: 13px; background: #fff; padding: 7px 10px; min-height: 46px; cursor: pointer; text-align: left; color: var(--ink); line-height: 1.15; }
@@ -61,6 +61,8 @@ css("bigidea", `
 .bi-fs { display: grid; gap: 12px; } .bi-fight { display: grid; gap: 7px; align-content: start; }
 .bi-news { font-size: 14px; line-height: 1.32; margin: 0; padding-left: 10px; border-left: 3px solid rgba(47,111,181,.4); }
 .bi-done { opacity: .62; }
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { .screen:has(.bi-card) { align-items: flex-start; padding-top: calc(62px + env(safe-area-inset-top)); } .card.bi-card { max-height: calc(100dvh - 74px - env(safe-area-inset-top)); } }
+.bi-res { display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 1.28; margin: 0; } .bi-res .bi-f { width: 32px; height: 32px; flex: none; } .bi-res b { color: #1F7A45; }
 @media (orientation: landscape) { .bi-fs { grid-template-columns: 1fr 1fr; } }
 @media (orientation: landscape) and (max-height: 520px) {
   .card.bi-card { width: min(860px, 100%); padding: 10px 14px 8px; max-height: 98vh; }
@@ -74,8 +76,8 @@ css("bigidea", `
   .bi.two { grid-template-columns: 46% 1fr; column-gap: 26px; align-items: start; } .bi.two > .bi-r { grid-column: 2; grid-row: 1 / span 9; display: grid; gap: 12px; } .bi.two > * { grid-column: 1; }
   .card.bi-card p.bi-say { font-size: 30px; } .bi-b { font-size: 16px; } .bi.two > .bi-go { position: static; margin: 6px 0 0; padding: 0; background: none; } .bi-c { min-height: 78px; } .bi-c b { font-size: 17px; } .bi-c small { font-size: 14px; }
 }
-body.tv .card.bi-card { width: min(1340px, 94vw); } body.tv .card.bi-card p.bi-say { font-size: 40px; } body.tv .bi-b { font-size: 22px; } body.tv .bi-b b { font-size: 18px; } body.tv .bi-v { grid-template-columns: 62px 1fr; } body.tv .bi-f { width: 62px; height: 62px; }
-body.tv .bi-c { min-height: 104px; grid-template-columns: 52px 1fr; } body.tv .bi-c b { font-size: 24px; } body.tv .bi-c small { font-size: 19px; } body.tv .bi-side h4, body.tv .bi-facts, body.tv .bi-risk, body.tv .bi-no, body.tv .bi-chip, body.tv .bi-a { font-size: 21px; } body.tv .bi-a small { font-size: 17px; } body.tv .bi-tug { height: 38px; } body.tv .bi-tug span { font-size: 20px; } body.tv .bi-go .btn { font-size: 24px; min-height: 66px; } body.tv .bi-ask { font-size: 26px; } body.tv .bi-ways { margin-left: 71px; }
+body.tv .card.bi-card { width: min(1660px, 92vw); padding: 34px 40px 30px; } body.tv .bi { gap: 20px; } body.tv .card.bi-card p.bi-say { font-size: 50px; } body.tv .bi-b { font-size: 29px; padding: 12px 18px; } body.tv .bi-b b { font-size: 23px; } body.tv .bi-v { grid-template-columns: 80px 1fr; } body.tv .bi-f { width: 80px; height: 80px; }
+body.tv .bi-c { min-height: 104px; grid-template-columns: 52px 1fr; } body.tv .bi-c b { font-size: 29px; } body.tv .bi-c small { font-size: 23px; } body.tv .bi-side h4, body.tv .bi-facts, body.tv .bi-risk, body.tv .bi-no, body.tv .bi-chip, body.tv .bi-a { font-size: 28px; } body.tv .bi-a small { font-size: 23px; } body.tv .card.bi-card p.bi-news, body.tv .card.bi-card p.bi-res { font-size: 27px; } body.tv .bi-facts svg, body.tv .bi-risk svg { width: 30px !important; height: 30px !important; } body.tv .bi-tug { height: 38px; } body.tv .bi-tug span { font-size: 20px; } body.tv .bi-go .btn { font-size: 30px; min-height: 80px; } body.tv .bi-ask { font-size: 26px; } body.tv .bi-ways { margin-left: 89px; }
 @media (prefers-reduced-motion: reduce) { .bi-v, .bi-c, .bi-w.pop { animation: none; } }
 `);
 
@@ -83,7 +85,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const cap = I.cap;
 export const V = { open: false, page: "", idea: null, slot: "", at: 0, order: [], fixed: "", run: "", seed: 0, reply: null, went: false, ans: null, key: "" };
-const o0 = () => ({ works: E.works() });
+const o0 = () => ({ works: E.works(), can: E.can });
 const TOWN = { midwood: "Midwood", lakewood: "Lakewood", coney: "Coney Island", manhattan: "Manhattan" };
 
 function pauseGame() {
@@ -174,7 +176,7 @@ function paint(focus) {
           ${tug(a.odds * 100, "")}<p class="bi-odds"><span>Leave it to them: <b>${esc(ODD[I.oddsSay(a.odds)])}</b></span><span>Fight for it: <b>${esc(ODD[I.oddsSay(a.fought)])}</b></span></p>${factsHtml(i)}
           ${a.risks[0] ? `<div class="bi-risk">${icon("warn", { size: 18 })}<span>${esc(a.risks[0].say)}</span></div>` : ""}
           ${why ? `<div class="bi-no">${esc(why)}</div>` : ""}${say.join("")}
-          <div class="bi-go"><button class="btn alt" id="biClose" aria-label="${UI.back}">${icon("close", { size: 20 })}</button><button class="btn alt" id="biDice">${icon("dice", { size: 24 })}${UI.dice}</button><button class="btn primary" id="biGo"${why ? " disabled" : ""}>${UI.sure}</button></div></div>`;
+          <div class="bi-go"><button class="btn alt" id="biClose" aria-label="${UI.back}">${icon("close", { size: 20 })}</button><button class="btn alt" id="biDice">${icon("dice", { size: 24 })}${UI.dice}</button><button class="btn primary" id="biGo"${why ? " disabled" : ""}>${a.fought < 0.4 ? UI.anyway : UI.sure}</button></div></div>`;
     }
     const card = H.showScreen(html, btns, { onBack: back, focus: focus || 0, cls: "bi-card icons", onTab: d => (V.slot ? page(d) : cycle(d)), onPause: close });
     V.popped = "";
@@ -235,6 +237,7 @@ function runPage(id, focus) {
     const fights = F.map((f, k) => {
         const said = V.reply && V.reply.who === f.who ? V.reply : null, open = f.left && r.st === "on";
         const line = said ? said.say : I.FIGHTS[f.k].starts.split("{name}").join(f.name);
+        if (said && !f.left) return `<div class="bi-fight"><p class="bi-res" data-voice><span class="bi-f">${faceSvg(f.who, f.name)}</span><span><b>${esc(f.name)} let it go.</b> ${esc(said.say)}</span></p></div>`;      // (answered: one line, room for the next)
         const acts = open ? I.acts(r, f.who, W) : [];
         return `<div class="bi-fight"><div class="bi-v" style="--i:${k}"><span class="bi-f">${faceSvg(f.who, f.name)}</span><span class="bi-b" data-voice><b>${esc(f.name)}</b>${esc(line)}</span></div>
           ${acts.length ? `<div class="bi-ways">${acts.map(a => `<button class="bi-a" id="biA_${f.who}_${a.id}" data-who="${f.who}" data-act="${a.id}">${esc(a.label)}<small>${a.id === "change" ? `Make it “${esc(differs(r.idea, I.change(r.idea, f.who, W)[0]))}”` : `${a.cost ? fmt(a.cost) + " coins, " : ""}${luck(a.p)}`}</small></button>`).join("")}</div>` : ""}</div>`;

@@ -93,6 +93,12 @@ module.exports = {
     t.check(`another machine works out the same end from the row alone (${agree}/300)`, agree === 300);
     t.check("more people for it always help, a little less each; a crowd of friends can't own it", moved === 60 && I.tilt(500, 0) <= 18 && I.tilt(3, 3) === 0);
 
+    const sr = s => I.cleanRow({ id: "b", i: ["build", "coaster", "coney:extra", "own", 5, { move: "drop" }], w: [0, 0, 0, 0, 0], t: 100, s });
+    t.check("a building's row keeps rush + opening times when they're sane, and features/works' own opts", sr([0, 200]).s[1] === 200 && !sr([50, 0]).s && !sr(["x", 0]).s && !sr(null).s && sr(null).i[5].move === "drop");
+    const only = { can: i => !I.needsWorks(i) || (i.do === "build" && I.WHAT[i.what].kind === "ride" && I.WHERE[i.where].kind === "lot") }; let off = 0;
+    for (let k = 0; k < 600; k++) for (const o of [only, Object.assign({ where: "coney:extra" }, only), { works: false, where: "coney:extra" }]) { const i = I.surprise("can" + k, o); if (I.check(i) || (o.can ? !o.can(i) : I.needsWorks(i))) off++; }
+    t.check("only what can really be built is ever offered", off === 0, String(off));
+
     // ── the odds ──
     const mk = (d, w, p, h, opts = {}) => ({ v: 1, seed: 1, do: d, what: w, where: p, how: h, opts });
     const EX = [["a tower with no permit", mk("build", "tower", "coney:extra", "nerve", { permit: "none" })], ["a new Coney ride", mk("build", "spinner", "coney:extra", "own")], ["a grocery on the town's money", mk("fund", "grocery", "mw_j", "town")], ["freezing the rents", mk("freeze", "rents", "midwood", "order")]];

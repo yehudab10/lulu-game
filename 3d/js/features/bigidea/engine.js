@@ -37,14 +37,22 @@ const townOf = i => I.WHERE[i.where].town;
 export const worldOf = x => (x && x.idea ? (x.w ? Object.assign(I.worldFor({ i: ["", "", x.idea.where], w: x.w }), { chest: purse(townOf(x.idea)) }) : world(townOf(x.idea))) : world(townOf(x)));
 /** The row everybody shares (ideas.js › Row): friends, features/works, the relay. */
 export const rowOf = run => { const i = run.i0 || run.idea; return I.cleanRow({ id: run.id, by: "", n: "", i: [i.do, i.what, i.where, i.how, i.seed, i.opts], w: run.w || [], t: run.at, b: run.b, a: run.a, c: run.c }); };
-export const works = () => !!(ctx.works && ctx.works.raise);
+export const works = () => !!(ctx.works && ctx.works.on !== false && ctx.works.raise);
+/** Can this one happen? What needs building needs a lot features/works has, for that kind of thing. (tests: FORCE.lots) */
+const lotOf = i => { try { return ctx.works.lots(townOf(i)).find(l => l.id === i.where) || null; } catch (e) { return null; } };
+export function can(i) {
+    if (!I.needsWorks(i)) return true;
+    if (!works() || I.WHERE[i.where].kind !== "lot" || (i.do !== "build" && i.do !== "fund")) return false;
+    const l = lotOf(i); return !!l && (!Array.isArray(l.kinds) || l.kinds.includes(I.WHAT[i.what].kind));
+}
 const same = (a, b) => a.do === b.do && a.what === b.what && a.where === b.where;
 export const ON = r => r.st === "on" || r.st === "stands";
 
 /** Why she can't start this one right now ("" = she can). */
 export function why(idea) {
     if (I.check(idea)) return UI.needs;
-    if (I.needsWorks(idea) && !works()) return UI.needs;
+    if (!can(idea)) return UI.needs;
+    if (I.needsWorks(idea) && !lotOf(idea).free) return UI.taken;
     if (S.runs.some(r => ON(r) && same(r.idea, idea))) return UI.twice;
     const P = I.price(idea, worldOf(idea));
     if (P.hers && !canPay(P.hers)) return UI.broke;
@@ -67,7 +75,7 @@ export function begin(idea) {
     run.t = CLOCK.first; run.paid = P.hers; run.town = town;
     S.runs.unshift(run);
     news(run, UI.began[Math.floor(I.roll(run.id, idea.seed) * UI.began.length)]);
-    if (I.needsWorks(idea) && works()) { try { run.site = ctx.works.raise(idea, idea.where); } catch (e) { console.warn("[bigidea] raise", e); } }
+    if (I.needsWorks(idea) && works()) { try { run.site = ctx.works.raise(i0, idea.where, { paid: P.hers, mins: P.beats * I.BEAT_MS / 60000 }); } catch (e) { console.warn("[bigidea] raise", e); } }
     trim(); saveSoon();
     emit("bigidea:start", { id: run.id, idea, town, paid: P.hers });
     return run;
@@ -116,6 +124,7 @@ export function beatRun(run) {
         if (r.brings) S.purse[town] = Math.min(PURSE.most, purse(town) + r.brings);
     }
     if (run.st === "done") S.nums[town] = I.bump(nums(town), run.idea, W);
+    if (run.site != null && works() && ctx.works.paper) { try { ctx.works.paper(run.site, run.st === "on" && run.fights.some(f => f.k === "stopwork" && f.on && f.left)); } catch (e) { /* */ } }
     if (run.st !== was) {
         if (run.st === "fell" && run.site != null && works()) { try { ctx.works.remove(run.site); } catch (e) { /* */ } }
         emit("bigidea:end", { id: run.id, st: run.st, idea: run.idea, town });
@@ -128,7 +137,7 @@ export function calmBeat() {
     for (const r of S.runs) if (!ON(r)) r.age = (r.age || 0) + 1;      // (people get used to it being gone, too)
     const mine = S.runs.filter(r => r.st === "stands");
     let till = 0, k = 0;
-    for (const r of mine) { const paid = r.paid || 0, shop = I.isBusiness(r.idea); beatRun(r); if (shop && r.st === "stands") till += I.tillOf(paid, k++); }
+    for (const r of mine) { const paid = r.paid || 0, shop = I.isBusiness(r.idea); beatRun(r); if (shop && r.site == null && r.st === "stands") till += I.tillOf(paid, k++); }
     S.frac = (S.frac || 0) + till; till = Math.floor(S.frac); S.frac = Math.round((S.frac - till) * 100) / 100;      // (small change adds up)
     if (till > 0) { addCoins(till, "bigidea"); S.till = (S.till || 0) + till; }
     const towns = new Set([...S.runs.map(r => townOf(r.idea)), ...Object.keys(S.nums), ...Object.keys(S.purse)]);

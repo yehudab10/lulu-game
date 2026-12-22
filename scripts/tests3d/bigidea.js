@@ -105,6 +105,15 @@ module.exports = {
     const m2 = await coins(), was = await g(`${S}.till || 0`); await g(`(${E}.calmBeat(), true)`);
     t.check("her shop stands and pays back slowly", await g(`${S}.runs.some(r => r.st === "stands" && r.idea.do === "open")`) && await g(`${S}.till`) > was && await g(`${S}.till`) - was < 30, String(await coins() - m2));
 
+    // ── with features/works there (a stand-in): it raises the ride; its own box is the money ──
+    await g(`(ctx.__w = ctx.works, ctx.__log = [], Object.defineProperty(ctx, "works", { configurable: true, writable: true, value: { on: true, lots: t => t === "coney" ? [{ id: "coney:extra", town: "coney", kinds: ["ride"], free: !ctx.__log.length }] : [], raise: (i, l, o) => { ctx.__log.push([i.what, l, o.paid]); return l; }, paper: () => {}, remove: id => ctx.__log.push(["gone", id]) } }), true)`);
+    const ride = `{ v: 1, seed: 9, do: "build", what: "slowride", where: "coney:extra", how: "backers", opts: {} }`;
+    t.check("a ride can be built where there's a lot for it, a tower can't, paint can't", await g(`${E}.why(${ride}) === "" && ${E}.can({ do: "build", what: "tower", where: "coney:extra" }) === false && ${E}.can({ do: "paint", what: "bench", where: "mw_j" }) === false`), await g(`${E}.why(${ride})`));
+    const m3 = await g(`(() => { const r = ${E}.begin(${ride}); return r && r.site === "coney:extra" && ctx.__log[0][2] === r.paid && r.paid > 0; })()`);
+    t.check("she pays, features/works raises it for what she paid; the lot is taken", m3 && await g(`${E}.why(Object.assign(${ride}, { what: "spinner" })) !== ""`));
+    await g(`(${E}.stop(${S}.runs[0]), ctx.works = ctx.__w, true)`);
+    t.check("called off: it comes down", await g(`ctx.__log.some(x => x[0] === "gone")`));
+
     // ── only a controller ──
     await g(`(ctx.bigidea.open(), true)`); await t.frames(5);
     const pad = async b => { await t.tap(b); await t.frames(3); };

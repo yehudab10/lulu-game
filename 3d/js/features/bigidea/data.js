@@ -10,7 +10,7 @@ export const PURSE = { start: 3000, income: 110, most: 12000, from: "midwood" };
 export const KEEP = { over: 6, news: 24 };                                             // ended ideas / lines of news remembered
 export const UI = {
     row: "The big idea", rowSub: "Do something nobody's done before", title: "I'm going to…",
-    sure: "Do it", dice: "Surprise me", more: "More", back: "Back", mine: "What I've started", fresh: "Have a new idea", three: "Three ideas for today",
+    sure: "Do it", anyway: "Do it anyway", taken: "Something's standing there already.", dice: "Surprise me", more: "More", back: "Back", mine: "What I've started", fresh: "Have a new idea", three: "Three ideas for today",
     yes: "For it", no: "Against it", risk: "What could go wrong",
     broke: "You can't afford that yet.", brokeTown: "The town hasn't got that much.", twice: "You're already doing that.", needs: "That one has to be built first.",
     holy: "Not today. It'll keep till after Shabbos.",
