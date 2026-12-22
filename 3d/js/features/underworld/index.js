@@ -198,6 +198,8 @@ ctx.underworld = {
     addHeat,
     /** The live bad-guy encounter: { kind, phase, result, rival } | null. */
     get enc() { const E = UW.enc; return E ? { kind: E.kind, phase: E.phase, result: E.result, rival: E.rival && E.rival.name, stolen: E.stolen || 0 } : null; },
+    /** 🐕 (features/animals) the pickpocket right now: { phase, x, z, runT, foil(how), tackle(how) } | null: a dog runs him down, a goose sees him off. */
+    get thief() { const E = UW.enc; return E && E.kind === "pickpocket" && E.p ? { phase: E.phase, x: E.x, z: E.z, runT: E.runT, obj: E.p.obj, called: !!E.shomer, foil: how => foil(E, how), tackle: how => tackle(E, how) } : null; },
     /** The roadside offer up the road (Krupnik's cruiser / Velvel's shack): { kind, s, done } | null. */
     get offer() { const O = UW.offer; return O ? { kind: O.kind, s: O.s, done: O.done } : null; },
     get rivals() { return SAVE.rivals.map(r => Object.assign({}, r)); },

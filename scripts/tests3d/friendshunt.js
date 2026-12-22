@@ -16,7 +16,7 @@ const VP = { width: 412, height: 915 };
 
 module.exports = {
   name: "friendshunt",
-  fast: false,
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: VP,
   hasTouch: true,
   query: Q,

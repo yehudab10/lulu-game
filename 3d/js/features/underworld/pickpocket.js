@@ -194,9 +194,9 @@ export function tackle(E = UW.enc, by = "lulu") {
         E.returned = back;
         if (back > 0) toast(fill(PICK.back, { n: back }), "gold", "uw:pick");
     }
-    bubble(pick(by === "neighbour" ? PICK.shout.down : PICK.tackled), E.p.obj, { own: true, cls: "kid", y: by === "shomrim" ? 1.9 : 1.2, dur: 3 });
+    bubble(pick(by === "neighbour" ? PICK.shout.down : by === "dog" ? PICK.dog.caught : by === "goose" ? PICK.goose.caught : PICK.tackled), E.p.obj, { own: true, cls: "kid", y: by === "shomrim" ? 1.9 : 1.2, dur: 3 });
     if (by === "lulu") { later(0.8, () => lulu(pick(PICK.luluTackle), true)); stat("uwTackles"); if (ctx.G) ctx.G.shake = Math.max(ctx.G.shake || 0, 0.3); }
-    if (by === "bonk" || by === "neighbour") stat("uwFoils");
+    if (by === "bonk" || by === "neighbour" || by === "dog" || by === "goose") stat("uwFoils");
     noteName(SPAWN.wary.stop, by);
     end(E, "busted", by);
     return true;
@@ -236,7 +236,7 @@ function second(E) {
     if (E.pass) { later(0.8, () => { if (UW.enc === E && E.phase === "approach") foil(E, "wary"); }); return; }
     const sp = (() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; return F ? Math.hypot(F.vel.x, F.vel.z) : 0; })();
     if (ctx.houseitems && ctx.houseitems.worn === "lampshade" && sp < 0.4) { foil(E, "lamp"); return; }
-    if (herDog() && (UW.force.dog || Math.random() < P.dog)) { foil(E, "dog"); return; }
+    if (herDog() && (UW.force.dog ?? Math.random() < P.dog)) { foil(E, "dog"); return; }
     const pr = propAnswer();
     if (pr && ctx.houseitems.shown && (UW.force.deter ?? Math.random() < P.deter)) later(0.6, () => { if (UW.enc === E && E.phase === "approach") foil(E, "deter"); });
 }
@@ -338,7 +338,7 @@ function rollAway(E) {
     if (ctx.moves && ctx.moves.footMove && ctx.moves.footMove()) foil(E, "roll");
 }
 /** He's stopped before he took anything. how: roll | bag | away | call | bonk */
-const EARLY = new Set(["deter", "dog", "lamp", "wary"]);      // (he never reached: decided at the second look)
+const EARLY = new Set(["deter", "dog", "lamp", "wary", "goose"]);      // (he never reached: decided at the second look)
 export function foil(E = UW.enc, how = "bag") {
     if (!E || E.kind !== "pickpocket" || !(E.phase === "reach" || (E.phase === "approach" && EARLY.has(how)))) return false;
     E.phase = "foiled"; E.pt = 0; E.how = how;
@@ -366,15 +366,17 @@ export function foil(E = UW.enc, how = "bag") {
         try { p.act("panic", 1.3); } catch (e) { /* */ }
     } else if (how === "squeak") {
         try { p.act("flinch", 1); } catch (e) { /* */ }
+    } else if (how === "goose") {      // (Mrs. Ganz is on her way: features/animals plays her)
+        try { p.act("panic", 1.3); } catch (e) { /* */ }
     } else if (how === "lamp" || how === "wary" || how === "deter") {
         try { p.act(how === "lamp" ? "look" : "shrug", 1.4); } catch (e) { /* */ }
     }
     const item = (() => { const id = ctx.houseitems && ctx.houseitems.hand; return id && ITEMS[id] ? ITEMS[id].name : "frying pan"; })();
-    const his = how === "deter" ? fill(pick(PICK.deter), { item }) : how === "dog" ? pick(PICK.dog.thief) : how === "lamp" ? pick(PICK.lamp) : how === "squeak" ? pick(PICK.squeak)
+    const his = how === "deter" ? fill(pick(PICK.deter), { item }) : how === "dog" ? pick(PICK.dog.thief) : how === "goose" ? pick(PICK.goose.thief) : how === "lamp" ? pick(PICK.lamp) : how === "squeak" ? pick(PICK.squeak)
         : how === "zip" ? pick(PICK.zip) : how === "wary" ? fill(pick(PICK.wary), { what: PICK.waryWhat[SAVE.nameHow] || "frying pan" }) : pick(PICK.foil[how] || PICK.foil.away);
     if (how !== "bonk") later(how === "roll" ? 0.5 : how === "dog" ? 0.7 : 0.25, () => bubble(his, p.obj, { own: true, cls: "kid", y: 1.9, dur: 2.8 }));
     if (how !== "wary") later(1.3, () => lulu(pick(PICK.luluFoil[how] || PICK.luluFoil.away), true));
-    if (how !== "wary") noteName(how === "away" ? SPAWN.wary.walk : how === "deter" || how === "dog" ? SPAWN.wary.scare : SPAWN.wary.stop, how);
+    if (how !== "wary") noteName(how === "away" ? SPAWN.wary.walk : how === "deter" || how === "dog" || how === "goose" ? SPAWN.wary.scare : SPAWN.wary.stop, how);
     if (ctx.G && how !== "away") ctx.G.shake = Math.max(ctx.G.shake || 0, 0.15);
     if (how !== "wary") stat("uwFoils");
     end(E, how === "wary" ? "won" : "busted", how);

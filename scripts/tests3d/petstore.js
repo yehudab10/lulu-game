@@ -19,7 +19,7 @@ module.exports = {
   name: "petstore",
   viewport: VIEW === "up" ? { width: 390, height: 844 } : VIEW === "side" ? { width: 844, height: 390 } : { width: 1280, height: 720 },
   query: Q,
-  fast: false,
+  fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   save2d: { totalCoins: 3000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = c => t.game(c);

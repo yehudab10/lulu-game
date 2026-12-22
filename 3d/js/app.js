@@ -27,7 +27,7 @@ import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
 import { installWarm, warmPass } from "./core/warm.js";
 import { Post } from "./core/post.js";
-import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
+import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, due as testDue, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
 import "./features/index.js";
 
@@ -208,7 +208,7 @@ let stepping = false;
 async function testFrame(dt) {
     if (stepping) return;
     const m = testMode();
-    if (m === "hold") return;
+    if (m === "hold" || !testDue()) return;
     if (m === "idle") { const r = testRealNow(); if (r - TC.idleAt < TC.idleMs) return; TC.idleAt = r; }
     stepping = true;
     try {

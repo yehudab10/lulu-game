@@ -11,7 +11,7 @@
 #            for your change (packed by the recorded durations in scripts/tests3d-durations.json).
 #   clock  — "" / "fast" (the fast test clock, except the files that say `fast: false`) or "slow" (the old clock
 #            everywhere, e.g. to compare) — see scripts/smoke3d.js › THE FAST TEST CLOCK.
-# Without `groups`, the files are packed onto ≤ 16 machines by their recorded durations (longest first).
+# Without `groups`, the files are packed onto ≤ 16 machines by their measured durations (scripts/suiteplan.js, longest first).
 # Works on any branch (pick it in "Use workflow from"): push a test branch and
 # run it there before merging to main.
 name: 3D full suite
@@ -45,6 +45,10 @@ concurrency:
   group: full-suite-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read          # (the plan reads the last nights' `times-*` artifacts)
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -57,28 +61,11 @@ jobs:
           ONLY: ${{ inputs.only }}
           GROUPS: ${{ inputs.groups }}
           CLOCK: ${{ inputs.clock }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node -e '
-            const fs = require("fs");
-            const MAX = 16;
-            const split = (s, sep) => (s || "").split(sep).map(x => x.trim()).filter(Boolean);
-            let groups = split(process.env.GROUPS, ";");
-            if (!groups.length) {
-              const all = fs.readdirSync("scripts/tests3d").filter(f => f.endsWith(".js")).map(f => f.slice(0, -3)).sort();
-              const files = split(process.env.ONLY, ",").length ? split(process.env.ONLY, ",") : all;
-              // pack by the recorded durations (longest first onto the least-loaded machine)
-              let dur = {};
-              try { dur = JSON.parse(fs.readFileSync("scripts/tests3d-durations.json", "utf8")).files || {}; } catch (e) { }
-              const slow = process.env.CLOCK === "slow", d = f => dur[f] || {};
-              const sec = f => (slow ? d(f).slow || d(f).fast * 8 : d(f).fast || d(f).slow) || 300;
-              const n = Math.min(MAX, files.length);
-              const bins = Array.from({ length: n }, () => ({ t: 0, f: [] }));
-              for (const f of [...files].sort((a, b) => sec(b) - sec(a))) { const b = bins.reduce((m, x) => x.t < m.t ? x : m); b.t += sec(f); b.f.push(f); }
-              groups = bins.filter(b => b.f.length).map(b => b.f.join(","));
-            }
-            console.log("groups:", groups);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, "groups=" + JSON.stringify(groups) + "\n");
-          '
+          # (the last nights' measured times; without them: the ones in the repo)
+          node scripts/durations.js --nightly || echo "no nightly times: packing by scripts/tests3d-durations.json"
+          node scripts/suiteplan.js
 
   smoke3d:
     needs: plan
@@ -107,6 +94,7 @@ jobs:
           SMOKE3D_ONLY: ${{ matrix.group }}
           SMOKE3D_FAST: ${{ inputs.clock == 'fast' && '1' || inputs.clock == 'slow' && '0' || '' }}
           SMOKE3D_TIMES: smoke-times/times-${{ strategy.job-index }}.json
+          SMOKE3D_TOURS: "0"       # (the files' own picture tours are for whoever builds the thing: scripts/smoke3d.js)
           SMOKE3D_PROF: "1"        # (a PROF line per file: boot / draws / game step — where the time goes)
         run: node scripts/smoke3d.js --shots
 

@@ -1,492 +1,771 @@
 {
  "about": "Seconds per 3D test file on one GitHub machine: slow = the old clock, fast = the fast test clock. Read by scripts/affected.js + the full-suite workflow's packing; refreshed with `node scripts/durations.js <run id>`.",
- "updated": "2026-12-17",
+ "updated": "2026-12-22",
  "files": {
   "abroad": {
-   "fast": 370
+   "fast": 242
   },
   "abroadmp": {
-   "slow": 312
+   "slow": 321
+  },
+  "abroadstow": {
+   "fast": 17
   },
   "accounts": {
    "slow": 248,
-   "fast": 65
+   "fast": 75
   },
   "accountsfriends": {
    "slow": 349,
-   "fast": 59
+   "fast": 235
   },
   "adhold": {
    "slow": 519,
-   "fast": 81
+   "fast": 78
   },
   "airport": {
-   "slow": 2684
+   "slow": 5735
   },
   "airport-stage3": {
    "slow": 590,
-   "fast": 63
+   "fast": 80
   },
   "airport-terminal": {
    "slow": 1042,
-   "fast": 110
+   "fast": 187
   },
   "alive": {
-   "fast": 280
+   "fast": 439
   },
   "apps": {
-   "fast": 23
-  },
-  "appsbuild": {
    "fast": 24
   },
+  "appsbuild": {
+   "fast": 28
+  },
   "appslang": {
-   "fast": 4
+   "fast": 6
+  },
+  "arcade": {
+   "fast": 197
+  },
+  "arcade2": {
+   "fast": 173
+  },
+  "arcade3": {
+   "fast": 109
+  },
+  "arcadetouch": {
+   "fast": 775
   },
   "arrestfix": {
-   "fast": 215
+   "fast": 162
   },
   "arrestparty": {
-   "slow": 520
+   "slow": 671
   },
   "artpass": {
-   "fast": 47
+   "fast": 52
   },
   "artpass2": {
-   "fast": 17
+   "fast": 15
   },
   "artpass2tour": {
-   "fast": 2
+   "fast": 3
   },
   "artpassrooms": {
-   "fast": 4
+   "fast": 3
   },
   "artpasstour": {
-   "fast": 2
+   "fast": 4
   },
   "atmos": {
    "slow": 312,
-   "fast": 70
+   "fast": 125
   },
   "autobutton": {
-   "fast": 7
+   "fast": 14
   },
   "badges": {
-   "fast": 4
+   "fast": 7
   },
   "bank": {
-   "fast": 30
+   "fast": 53
   },
   "bankcards": {
-   "fast": 56
+   "fast": 58
+  },
+  "bankfile": {
+   "fast": 10
   },
   "bankfriends": {
    "slow": 436,
-   "fast": 88
+   "fast": 101
   },
   "bankjob": {
-   "fast": 97
+   "fast": 95
   },
   "bankloans": {
-   "fast": 56
+   "fast": 78
   },
   "bankon": {
-   "fast": 20
+   "fast": 25
   },
   "bankrules": {
-   "fast": 2
+   "fast": 4
   },
   "banter": {
    "slow": 165,
-   "fast": 41
+   "fast": 45
   },
   "bubbletail": {
-   "fast": 26
+   "fast": 17
   },
   "bugreport": {
-   "fast": 10
+   "fast": 19
   },
   "bureau": {
-   "fast": 38
+   "fast": 36
   },
   "bureaurules": {
-   "fast": 2
+   "fast": 3
   },
   "buzz": {
-   "fast": 77
+   "fast": 82
   },
   "buzzhabit": {
-   "fast": 41
+   "fast": 40
   },
   "buzzrules": {
-   "fast": 2
+   "fast": 4
   },
   "calls": {
    "slow": 1469,
-   "fast": 200
+   "fast": 154
   },
   "calm": {
    "slow": 3308,
-   "fast": 405
+   "fast": 789
   },
   "cameos": {
    "slow": 1124,
-   "fast": 168
+   "fast": 419
   },
   "cameras": {
    "slow": 123,
-   "fast": 23
+   "fast": 47
   },
   "camfix": {
-   "fast": 338
+   "fast": 352
   },
   "camgarage": {
-   "fast": 124
+   "fast": 91
   },
-  "camsteady": {
-   "fast": 675
+  "campus": {
+   "fast": 12
   },
-  "carbought": {
-   "fast": 73
+  "campusjobs": {
+   "fast": 11
   },
-  "carcare": {
-   "fast": 81
-  },
-  "cardoors": {
-   "fast": 20
-  },
-  "cardoorscars": {
+  "campuslab": {
    "fast": 15
   },
+  "campusrooms": {
+   "fast": 25
+  },
+  "campusshop": {
+   "fast": 17
+  },
+  "camsteady": {
+   "fast": 846
+  },
+  "carbought": {
+   "fast": 69
+  },
+  "carcare": {
+   "fast": 116
+  },
+  "cardoors": {
+   "fast": 29
+  },
+  "cardoorscars": {
+   "fast": 13
+  },
   "cardoorsmp": {
-   "fast": 22
+   "fast": 26
   },
   "cardui": {
-   "fast": 21
+   "fast": 33
   },
   "cardui2": {
-   "fast": 71
+   "fast": 74
   },
   "careers1": {
-   "fast": 51
+   "fast": 38
   },
   "careers2": {
-   "slow": 106
+   "slow": 159
   },
   "careersadvisor": {
-   "slow": 51
+   "slow": 76
   },
   "careersbcba": {
-   "slow": 511
+   "slow": 601
   },
   "careersbt": {
-   "slow": 488
+   "slow": 1030
   },
   "careersda": {
-   "slow": 681
+   "slow": 438
   },
   "careersdashare": {
-   "slow": 618
+   "slow": 632
   },
   "careersdiploma": {
-   "slow": 187
+   "slow": 221
+  },
+  "careersfamnet": {
+   "slow": 746
   },
   "careersfarm": {
-   "slow": 456
+   "slow": 421
   },
   "careersfarm2": {
-   "slow": 227
+   "slow": 442
   },
   "careersguru": {
-   "slow": 122
+   "slow": 79
   },
   "careerskollege": {
-   "slow": 544
+   "slow": 686
   },
   "careerslaw": {
-   "slow": 358
+   "slow": 439
   },
   "careersmafia": {
-   "slow": 99
+   "slow": 167
+  },
+  "careersmayor": {
+   "slow": 294
+  },
+  "careersmayor2": {
+   "slow": 807
+  },
+  "careersmayor3": {
+   "slow": 164
+  },
+  "careersmayor4": {
+   "slow": 101
+  },
+  "careersmayornet": {
+   "fast": 21
+  },
+  "careersmayorrules": {
+   "fast": 3
   },
   "careersnight": {
-   "slow": 1638
+   "slow": 2807
   },
   "careersnightlaw": {
-   "slow": 430
+   "slow": 474
   },
   "careersnightshare": {
-   "slow": 695
+   "slow": 922
   },
   "careersnursing": {
-   "slow": 254
+   "slow": 311
   },
   "careerspics": {
-   "slow": 780
+   "slow": 1277
+  },
+  "careersplaw": {
+   "slow": 844
+  },
+  "careersplawcourt": {
+   "slow": 749
+  },
+  "careersplawout": {
+   "fast": 58
+  },
+  "careersplawrules": {
+   "fast": 3
   },
   "careersreporter": {
-   "slow": 70
+   "slow": 83
   },
   "careersrules": {
    "fast": 3
   },
   "careersshare": {
-   "slow": 389
+   "slow": 317
   },
   "careersstranger": {
-   "slow": 162
+   "slow": 144
   },
-  "carlook": {
-   "fast": 12
+  "careersturf": {
+   "fast": 24
   },
-  "carlooklow": {
+  "careersturfrules": {
    "fast": 4
   },
+  "careersworld": {
+   "fast": 26
+  },
+  "careersworld10": {
+   "fast": 25
+  },
+  "careersworld11": {
+   "fast": 29
+  },
+  "careersworld12": {
+   "fast": 38
+  },
+  "careersworld2": {
+   "fast": 39
+  },
+  "careersworld3": {
+   "fast": 37
+  },
+  "careersworld4": {
+   "fast": 42
+  },
+  "careersworld5": {
+   "fast": 36
+  },
+  "careersworld6": {
+   "fast": 35
+  },
+  "careersworld7": {
+   "fast": 10
+  },
+  "careersworld8": {
+   "fast": 4
+  },
+  "careersworld9": {
+   "fast": 47
+  },
+  "carexit": {
+   "fast": 36
+  },
+  "carlook": {
+   "fast": 11
+  },
+  "carlooklow": {
+   "fast": 5
+  },
+  "carpetjob": {
+   "fast": 55
+  },
   "cars": {
-   "fast": 33,
+   "fast": 43,
    "slow": 100
   },
   "cars2": {
-   "fast": 15,
+   "fast": 27,
    "slow": 45
   },
   "carsvisible": {
-   "fast": 432
+   "fast": 290
   },
   "carthief": {
-   "fast": 36
+   "fast": 64
   },
   "casino": {
-   "fast": 82
+   "fast": 113
   },
   "casinobd": {
-   "fast": 27
-  },
-  "casinobj": {
-   "fast": 27
-  },
-  "casinocr": {
    "fast": 28
   },
+  "casinobj": {
+   "fast": 28
+  },
+  "casinocr": {
+   "fast": 29
+  },
   "casinohe": {
-   "fast": 23
+   "fast": 35
   },
   "casinorl": {
-   "fast": 131
+   "fast": 137
   },
   "casinowh": {
-   "fast": 23
+   "fast": 28
   },
   "cityhall": {
    "slow": 759,
-   "fast": 165
+   "fast": 170
   },
   "cityhall2": {
    "slow": 56,
-   "fast": 19
+   "fast": 16
   },
   "cityhall3": {
    "slow": 481,
-   "fast": 76
+   "fast": 113
   },
   "cityhall4": {
    "slow": 57,
-   "fast": 23
+   "fast": 27
   },
   "cityhall5": {
-   "fast": 44,
+   "fast": 89,
    "slow": 256
   },
   "clothes": {
    "slow": 508,
-   "fast": 77
+   "fast": 128
   },
   "clothesjfk": {
    "slow": 83,
-   "fast": 16
+   "fast": 29
   },
   "coach": {
-   "fast": 230
+   "fast": 252
   },
   "coachfriends": {
-   "fast": 59
+   "fast": 41
   },
   "coinlook": {
-   "slow": 199
+   "slow": 249
   },
   "collegelook": {
-   "slow": 83
+   "slow": 90
   },
   "community": {
    "slow": 2469,
-   "fast": 206
+   "fast": 380
+  },
+  "coney": {
+   "fast": 28
+  },
+  "coneyfriends": {
+   "fast": 49
+  },
+  "coneyleaks": {
+   "slow": 253
+  },
+  "coneylife": {
+   "fast": 31
+  },
+  "coneylook": {
+   "fast": 26
+  },
+  "coneypark": {
+   "fast": 163
+  },
+  "coneyparkmp": {
+   "slow": 669
+  },
+  "coneyparkmp2": {
+   "slow": 455
+  },
+  "coneyparkpad": {
+   "fast": 62
+  },
+  "coneyparkpals": {
+   "slow": 335
+  },
+  "coneyparktouch": {
+   "fast": 54
+  },
+  "coneyparktouchwide": {
+   "fast": 46
+  },
+  "coneyride": {
+   "fast": 27
+  },
+  "coneytouch": {
+   "fast": 32
+  },
+  "coneytouchwide": {
+   "fast": 38
   },
   "connected": {
-   "fast": 79
+   "fast": 86
   },
   "core": {
-   "slow": 227
+   "slow": 321
+  },
+  "corporate": {
+   "fast": 58
+  },
+  "corporate2": {
+   "fast": 45
+  },
+  "corporate3": {
+   "fast": 36
+  },
+  "corporate4": {
+   "fast": 9
+  },
+  "corporate5": {
+   "fast": 21
+  },
+  "corporaterules": {
+   "fast": 5
   },
   "courts": {
    "slow": 711,
-   "fast": 71
+   "fast": 95
   },
   "crime": {
    "slow": 625,
-   "fast": 85
+   "fast": 162
   },
   "crime2": {
    "slow": 259,
-   "fast": 63
+   "fast": 79
   },
   "crime3": {
-   "fast": 421,
+   "fast": 408,
    "slow": 1877
   },
   "crimecar": {
-   "fast": 129
+   "fast": 227
   },
   "crimefriends": {
-   "slow": 3503
+   "slow": 3404
   },
   "crimeshare": {
-   "fast": 43
+   "fast": 74
   },
   "crowdskin": {
-   "slow": 433
+   "slow": 448
   },
   "day": {
    "slow": 132,
-   "fast": 22
+   "fast": 38
   },
   "daytime": {
-   "fast": 4
+   "fast": 8
   },
   "dealers": {
    "slow": 626,
-   "fast": 150
+   "fast": 235
   },
   "dealersui": {
-   "fast": 12
+   "fast": 21
   },
   "decor": {
    "slow": 128,
-   "fast": 29
+   "fast": 68
   },
   "dialogui": {
-   "slow": 180
+   "slow": 132
   },
   "dina": {
    "slow": 275,
-   "fast": 55
+   "fast": 65
   },
   "dmv": {
-   "fast": 26
+   "fast": 46
   },
-  "doors": {
-   "fast": 121,
-   "slow": 675
-  },
-  "drywater": {
-   "fast": 61
-  },
-  "earn": {
+  "dmvcert": {
    "fast": 9
   },
-  "earncalm": {
-   "fast": 672
-  },
-  "earnjobs": {
-   "fast": 28
-  },
-  "earnplay": {
-   "fast": 628
-  },
-  "earnrate": {
-   "fast": 381
-  },
-  "earnshared": {
-   "fast": 33
-  },
-  "earnshifts": {
+  "doorexits-car": {
    "fast": 17
   },
+  "doorexits-friends": {
+   "fast": 66
+  },
+  "doorexits-friendsil": {
+   "fast": 39
+  },
+  "doorexits-jerusalem": {
+   "fast": 91
+  },
+  "doorexits-manhattan": {
+   "fast": 117
+  },
+  "doorexits-midwood": {
+   "fast": 110
+  },
+  "doors": {
+   "fast": 153,
+   "slow": 675
+  },
+  "doorsweep-airport": {
+   "fast": 32
+  },
+  "doorsweep-homes": {
+   "fast": 19
+  },
+  "doorsweep-jerusalem": {
+   "fast": 43
+  },
+  "doorsweep-lakewood": {
+   "fast": 318
+  },
+  "doorsweep-manhattan": {
+   "fast": 175
+  },
+  "doorsweep-midwood": {
+   "fast": 508
+  },
+  "doorsweep-owned": {
+   "fast": 53
+  },
+  "doorsweep-release": {
+   "fast": 62
+  },
+  "doorsweep-road": {
+   "fast": 72
+  },
+  "doorsweep-street": {
+   "fast": 47
+  },
+  "doorsweep-telaviv": {
+   "fast": 47
+  },
+  "drywater": {
+   "fast": 101
+  },
+  "earn": {
+   "fast": 12
+  },
+  "earncalm": {
+   "fast": 888
+  },
+  "earnjobs": {
+   "fast": 19
+  },
+  "earnlimits": {
+   "fast": 3
+  },
+  "earnplay": {
+   "fast": 678
+  },
+  "earnrate": {
+   "fast": 336
+  },
+  "earnshared": {
+   "fast": 32
+  },
+  "earnshifts": {
+   "fast": 35
+  },
   "earnvalet": {
-   "fast": 33
+   "fast": 36
   },
   "exits": {
    "slow": 3155,
-   "fast": 225
+   "fast": 410
   },
   "exitsign": {
-   "fast": 34
+   "fast": 44
   },
   "facades": {
-   "slow": 635
+   "slow": 466
   },
   "family": {
    "slow": 1260,
-   "fast": 106
+   "fast": 168
   },
   "farm": {
-   "fast": 112
+   "fast": 130
   },
   "farmmp": {
-   "fast": 110
+   "fast": 107
   },
   "farmrules": {
-   "fast": 3
+   "fast": 5
+  },
+  "fedprison": {
+   "fast": 59
+  },
+  "fedprisonyard": {
+   "slow": 731
   },
   "feel": {
    "slow": 270,
-   "fast": 29
+   "fast": 59
+  },
+  "finance1": {
+   "fast": 21
+  },
+  "finance2": {
+   "fast": 53
+  },
+  "finance3": {
+   "fast": 19
+  },
+  "finance4": {
+   "fast": 13
+  },
+  "finance5": {
+   "fast": 32
+  },
+  "finance6": {
+   "fast": 7
+  },
+  "finance7": {
+   "fast": 26
+  },
+  "financecommission": {
+   "fast": 11
+  },
+  "financepics": {
+   "fast": 3
+  },
+  "financerooms": {
+   "fast": 19
+  },
+  "financerules": {
+   "fast": 7
   },
   "flow": {
    "slow": 702,
-   "fast": 90
+   "fast": 180
   },
   "foot": {
    "slow": 600,
-   "fast": 78
+   "fast": 84
   },
   "footbounds": {
    "slow": 594,
-   "fast": 68
+   "fast": 127
+  },
+  "freedomlines": {
+   "fast": 11
   },
   "friends": {
-   "slow": 1285,
+   "slow": 1869,
    "fast": 106
   },
   "friendsform": {
-   "slow": 7
+   "slow": 11
   },
   "friendsgames": {
-   "slow": 268
+   "slow": 340
   },
   "friendshunt": {
-   "slow": 575
+   "slow": 910
   },
   "friendsjobs": {
    "slow": 239,
-   "fast": 57
+   "fast": 98
   },
   "friendsjoin": {
-   "slow": 670
+   "slow": 608
+  },
+  "friendsplaying": {
+   "fast": 73
   },
   "friendsride": {
-   "slow": 750
+   "slow": 396
   },
   "friendsui": {
-   "fast": 26
+   "fast": 28
   },
   "friendsworld": {
-   "fast": 38
+   "fast": 49
   },
   "fuel": {
-   "fast": 55
+   "fast": 52
   },
   "gadgets": {
-   "fast": 8,
+   "fast": 14,
    "slow": 41
   },
   "garage": {
@@ -494,376 +773,481 @@
    "fast": 19
   },
   "gfx": {
-   "slow": 258
+   "slow": 303
+  },
+  "glowuptour": {
+   "fast": 3
   },
   "gohome": {
-   "fast": 21
+   "fast": 28
+  },
+  "groundclean": {
+   "fast": 28
   },
   "heist": {
    "slow": 1459,
-   "fast": 172
+   "fast": 313
+  },
+  "heistrules": {
+   "fast": 5
   },
   "hidden": {
    "slow": 716,
-   "fast": 71
+   "fast": 115
+  },
+  "highlife": {
+   "fast": 14
+  },
+  "highlifeevening": {
+   "fast": 13
+  },
+  "highlifepenthouse": {
+   "fast": 24
+  },
+  "highlifeplaces": {
+   "fast": 29
+  },
+  "highliferules": {
+   "fast": 6
+  },
+  "highlifestreet": {
+   "fast": 19
+  },
+  "highlifesuite": {
+   "fast": 20
+  },
+  "highlifevisit": {
+   "fast": 31
   },
   "highwaylook": {
-   "slow": 234
+   "slow": 409
   },
   "home": {
    "slow": 307,
-   "fast": 51
+   "fast": 63
   },
   "homedress": {
-   "slow": 245
+   "slow": 138
   },
   "homelife": {
    "slow": 948,
-   "fast": 141
+   "fast": 274
   },
   "homelife2": {
    "slow": 431,
-   "fast": 43
+   "fast": 56
   },
   "homeperf": {
-   "slow": 368
+   "slow": 376
   },
   "homes": {
-   "slow": 582
+   "slow": 650
   },
   "hometown": {
-   "slow": 463,
+   "slow": 761,
    "fast": 27
   },
   "hotel": {
-   "fast": 78
+   "fast": 77
   },
   "hotel2": {
-   "fast": 60
+   "fast": 61
+  },
+  "hotelfreedom": {
+   "fast": 36
   },
   "hotelwake": {
-   "fast": 15
+   "fast": 19
   },
   "houseitems": {
-   "fast": 19,
+   "fast": 28,
    "slow": 102
   },
   "houseswalk": {
-   "fast": 106
+   "fast": 123
   },
   "housetypes": {
-   "fast": 60
+   "fast": 67
   },
   "hudaway": {
-   "fast": 34
+   "fast": 40
   },
   "hudfit": {
    "slow": 484,
-   "fast": 72
+   "fast": 140
   },
   "hudworst": {
    "slow": 181,
-   "fast": 28
+   "fast": 30
   },
   "hustle": {
    "slow": 594,
-   "fast": 71
+   "fast": 109
   },
   "icons": {
-   "fast": 38
+   "fast": 57
   },
   "idlelife": {
-   "slow": 188
+   "slow": 386
   },
   "ilhotel": {
-   "fast": 162
+   "fast": 115
   },
   "impound": {
    "slow": 331,
-   "fast": 63
+   "fast": 77
   },
   "impoundfix": {
-   "fast": 706
+   "fast": 478
   },
   "impoundfix2": {
-   "fast": 42
+   "fast": 56
+  },
+  "insides": {
+   "fast": 117
   },
   "install": {
-   "fast": 102
+   "fast": 117
   },
   "interiors": {
    "slow": 569,
-   "fast": 82
+   "fast": 139
+  },
+  "ipo": {
+   "fast": 90
+  },
+  "ipomp": {
+   "fast": 41
+  },
+  "iporules": {
+   "fast": 55
   },
   "itemfx": {
-   "fast": 26
+   "fast": 36
   },
   "jerusalem": {
-   "fast": 87
+   "fast": 93
   },
   "jfkcars": {
-   "fast": 43
+   "fast": 27
   },
   "jfkkerb": {
-   "fast": 59
+   "fast": 64
   },
   "jlmdo": {
-   "fast": 270
+   "fast": 240
   },
   "jlmlook": {
-   "fast": 174
+   "fast": 158
   },
   "jlmtram": {
-   "fast": 334
+   "fast": 482
   },
   "journey": {
    "slow": 540,
-   "fast": 114
+   "fast": 124
+  },
+  "kotelnote": {
+   "fast": 148
   },
   "lanes": {
-   "fast": 77
+   "fast": 107
   },
   "lapseam": {
-   "slow": 964
+   "slow": 541
   },
   "law": {
    "slow": 1180,
-   "fast": 122
+   "fast": 161
   },
   "lawstruck": {
    "slow": 58,
-   "fast": 13
+   "fast": 17
+  },
+  "leaks": {
+   "fast": 173
+  },
+  "leaksrooms": {
+   "fast": 153
+  },
+  "leakstown": {
+   "fast": 473
   },
   "lensclear": {
-   "slow": 223
+   "slow": 228
   },
   "lenstraffic": {
-   "fast": 20
+   "fast": 34
   },
   "life": {
    "slow": 397,
-   "fast": 74
+   "fast": 153
   },
   "life2": {
    "slow": 818,
-   "fast": 170
+   "fast": 293
   },
   "life3": {
-   "fast": 159,
+   "fast": 272,
    "slow": 1052
   },
+  "limitsrules": {
+   "fast": 3
+  },
   "lookpass2banner": {
-   "fast": 32
+   "fast": 51
   },
   "lookpass2carcam": {
-   "fast": 50
+   "fast": 77
   },
   "lookpass2clouds": {
-   "fast": 15
+   "fast": 11
   },
   "lookpass2coins": {
-   "fast": 26
+   "fast": 39
   },
   "lookpass2knock": {
-   "fast": 871
+   "fast": 1039
   },
   "lookpass2lkwground": {
-   "fast": 32
+   "fast": 34
   },
   "lookpass2pigeons": {
-   "fast": 10
+   "fast": 18
   },
   "lookpass2raccoon": {
-   "slow": 85
+   "slow": 56
   },
   "lookpass2traffic": {
-   "fast": 100
+   "fast": 120
   },
   "lookpass2upright": {
-   "fast": 57
+   "fast": 48
   },
   "lookpass3bubble": {
    "fast": 34
   },
   "lookpass3chip": {
-   "fast": 22
-  },
-  "lookpass3dressing": {
-   "fast": 35
-  },
-  "lookpass3roomcam": {
-   "fast": 58
-  },
-  "lookpass4cards": {
-   "fast": 27
-  },
-  "lookpass4controls": {
-   "fast": 14
-  },
-  "lookpass4dealers": {
-   "fast": 9
-  },
-  "lookpass4menus": {
-   "fast": 19
-  },
-  "lookpass4rackcam": {
-   "fast": 41
-  },
-  "lookpass5crowd": {
    "fast": 26
   },
+  "lookpass3dressing": {
+   "fast": 48
+  },
+  "lookpass3roomcam": {
+   "fast": 46
+  },
+  "lookpass4cards": {
+   "fast": 36
+  },
+  "lookpass4controls": {
+   "fast": 26
+  },
+  "lookpass4dealers": {
+   "fast": 14
+  },
+  "lookpass4menus": {
+   "fast": 22
+  },
+  "lookpass4rackcam": {
+   "fast": 34
+  },
+  "lookpass5crowd": {
+   "fast": 28
+  },
   "lookpass5door": {
-   "fast": 25
+   "fast": 20
   },
   "lookpass5feet": {
-   "fast": 3
+   "fast": 6
   },
   "lookpass5feetsteps": {
-   "fast": 23
+   "fast": 31
   },
   "lookpass5jump": {
    "fast": 12
   },
   "lookpass5pet": {
-   "fast": 14
+   "fast": 18
   },
   "lookpass5tour": {
-   "fast": 3
+   "fast": 5
   },
   "lookpass5townmove": {
-   "fast": 29
+   "fast": 35
   },
   "lookpass5treadmill": {
-   "fast": 8
+   "fast": 13
   },
   "lookpass5turn": {
-   "fast": 9
+   "fast": 11
   },
   "lookpass6drive": {
-   "fast": 31
+   "fast": 26
   },
   "lookpass6goals": {
-   "fast": 22
-  },
-  "lookpass6name": {
-   "fast": 10
-  },
-  "lookpass6phone": {
-   "fast": 15
-  },
-  "lookpass6photo": {
-   "fast": 19
-  },
-  "lookpass6title": {
-   "fast": 15
-  },
-  "lookpass6walk": {
-   "fast": 63
-  },
-  "lookpassbeam": {
-   "fast": 35
-  },
-  "lookpasscam": {
-   "fast": 2
-  },
-  "lookpasshotwire": {
-   "fast": 30
-  },
-  "lookpasslens": {
-   "fast": 57
-  },
-  "lookpasspave": {
    "fast": 23
   },
+  "lookpass6name": {
+   "fast": 12
+  },
+  "lookpass6phone": {
+   "fast": 18
+  },
+  "lookpass6photo": {
+   "fast": 30
+  },
+  "lookpass6title": {
+   "fast": 21
+  },
+  "lookpass6walk": {
+   "fast": 53
+  },
+  "lookpass7carcare": {
+   "fast": 43
+  },
+  "lookpass7clerk": {
+   "fast": 18
+  },
+  "lookpass7jobs": {
+   "fast": 20
+  },
+  "lookpass7lp6": {
+   "fast": 53
+  },
+  "lookpassbeam": {
+   "fast": 28
+  },
+  "lookpasscam": {
+   "fast": 3
+  },
+  "lookpasshotwire": {
+   "fast": 36
+  },
+  "lookpasslens": {
+   "fast": 54
+  },
+  "lookpasspave": {
+   "fast": 37
+  },
   "lookpassprompt": {
-   "fast": 35
+   "fast": 37
   },
   "lookpassstrip": {
    "fast": 63
   },
   "looktest": {
-   "fast": 36
+   "fast": 44
   },
   "looproad": {
-   "fast": 248
+   "fast": 331
   },
   "looproad2": {
-   "fast": 61
+   "fast": 48
   },
   "lottery": {
-   "fast": 66
+   "fast": 69
   },
   "lulu": {
-   "fast": 29
+   "fast": 43
+  },
+  "lulucarry": {
+   "fast": 11
   },
   "luluperf": {
-   "slow": 241
+   "slow": 368
+  },
+  "luluskeleton": {
+   "fast": 32
+  },
+  "manhattan": {
+   "fast": 7
+  },
+  "manhattandrive": {
+   "fast": 40
+  },
+  "manhattangelt": {
+   "fast": 137
+  },
+  "manhattanground": {
+   "fast": 17
+  },
+  "manhattanpics": {
+   "fast": 34
+  },
+  "manhattantoll": {
+   "fast": 23
   },
   "market": {
    "fast": 35
   },
   "memory": {
    "slow": 457,
-   "fast": 83
+   "fast": 124
   },
   "menuui": {
-   "fast": 33
+   "fast": 29
   },
   "meta": {
    "slow": 243,
-   "fast": 54
+   "fast": 105
   },
   "midwood": {
    "slow": 3058,
-   "fast": 343
+   "fast": 243
+  },
+  "moneybench": {
+   "fast": 13
   },
   "movement": {
    "slow": 193,
-   "fast": 40
+   "fast": 42
   },
   "moveout": {
    "slow": 188,
-   "fast": 55
+   "fast": 81
   },
   "moves": {
    "slow": 238,
-   "fast": 48
+   "fast": 66
   },
   "movetouch": {
    "slow": 60,
-   "fast": 15
+   "fast": 21
   },
   "mpworld": {
-   "slow": 828
+   "slow": 2093
   },
   "multiplayer": {
-   "slow": 164,
+   "slow": 203,
    "fast": 34
   },
   "music": {
    "slow": 33,
-   "fast": 40
+   "fast": 43
   },
   "native": {
    "slow": 160,
-   "fast": 81
+   "fast": 1013
   },
   "netping": {
    "slow": 34,
-   "fast": 7
+   "fast": 8
   },
   "nightlife": {
-   "fast": 41
+   "fast": 46
   },
   "nightlight": {
-   "slow": 400
+   "slow": 490
   },
   "nocalls": {
    "slow": 614,
-   "fast": 39
+   "fast": 59
+  },
+  "nolag": {
+   "slow": 93
   },
   "nozoom": {
-   "fast": 15
+   "fast": 19
   },
   "oneact": {
    "slow": 100,
@@ -871,245 +1255,269 @@
   },
   "onegame": {
    "slow": 351,
-   "fast": 48
+   "fast": 83
   },
   "openworld": {
    "slow": 466,
-   "fast": 112
+   "fast": 182
   },
   "overflow": {
-   "slow": 28
+   "slow": 51
   },
   "parking": {
    "slow": 489,
-   "fast": 115
+   "fast": 102
   },
   "parking-levels": {
-   "fast": 466,
+   "fast": 824,
    "slow": 2436
   },
   "parkinglot2": {
-   "fast": 82
+   "fast": 62
   },
   "partners": {
-   "slow": 1020,
+   "slow": 1632,
    "fast": 80
   },
   "partners2": {
-   "slow": 784,
+   "slow": 887,
    "fast": 172
   },
   "partners3": {
-   "slow": 230
+   "slow": 382
   },
   "partners4": {
-   "slow": 240
+   "slow": 215
   },
   "partners5": {
-   "slow": 160
+   "slow": 344
   },
   "partners6": {
-   "slow": 420
+   "slow": 1132
   },
   "party": {
    "slow": 360,
-   "fast": 117
+   "fast": 153
   },
   "partyclock": {
-   "fast": 15
+   "fast": 19
   },
   "partyfoot": {
    "slow": 462,
-   "fast": 116
+   "fast": 104
   },
   "partyhang": {
-   "slow": 891,
+   "slow": 1009,
    "fast": 178
   },
   "partyheist": {
    "slow": 275,
-   "fast": 50
+   "fast": 60
   },
   "partyplus": {
    "slow": 293,
-   "fast": 96
+   "fast": 85
   },
   "partyworld": {
    "slow": 434,
-   "fast": 90
+   "fast": 101
   },
   "passbar": {
-   "fast": 41
+   "fast": 52
   },
   "perf": {
-   "slow": 1621
+   "slow": 2107
   },
   "perks": {
-   "fast": 47
+   "fast": 64
   },
   "pets": {
-   "fast": 59
+   "fast": 82
   },
   "petskit": {
-   "slow": 270
+   "slow": 412
   },
   "petsmp": {
-   "fast": 85
+   "fast": 84
   },
   "petspics": {
-   "slow": 671
+   "slow": 1264
   },
   "petsrules": {
-   "fast": 2
+   "fast": 3
   },
   "petstore": {
-   "slow": 1262
+   "slow": 1826
   },
   "phone": {
    "slow": 410,
-   "fast": 78
+   "fast": 93
   },
-  "phonestore": {
-   "fast": 20
+  "phoneaudit": {
+   "fast": 89
   },
-  "phonestore2": {
-   "fast": 52
-  },
-  "phonestore3": {
+  "phonesimple": {
    "fast": 26
   },
+  "phonestore": {
+   "fast": 36
+  },
+  "phonestore2": {
+   "fast": 37
+  },
+  "phonestore3": {
+   "fast": 33
+  },
   "phoneui": {
-   "fast": 25
+   "fast": 21
   },
   "pinroute": {
-   "fast": 61
+   "fast": 93
   },
   "pins": {
    "slow": 47,
-   "fast": 16
+   "fast": 24
   },
   "pkwytraffic": {
-   "fast": 86
+   "fast": 105
   },
   "places": {
    "slow": 1666,
-   "fast": 191
+   "fast": 310
   },
   "places2": {
-   "fast": 42
+   "fast": 41
   },
   "platform": {
    "slow": 54,
-   "fast": 10
+   "fast": 14
   },
   "play": {
    "slow": 237,
-   "fast": 48
+   "fast": 105
   },
   "playershops": {
-   "fast": 40
+   "fast": 86
   },
   "playershopsfriends": {
-   "fast": 44
+   "fast": 46
   },
   "playershopsworld": {
-   "fast": 74
+   "fast": 83
   },
   "playgate": {
    "slow": 73,
-   "fast": 47
+   "fast": 71
   },
   "polish1door": {
    "slow": 290
   },
   "polish1pics": {
-   "slow": 103
+   "slow": 136
   },
   "polish1skirt": {
-   "slow": 55
+   "slow": 51
   },
   "polish2skirt": {
-   "slow": 91
+   "slow": 111
   },
   "polish3low": {
-   "slow": 26
+   "slow": 29
   },
   "polish3robe": {
-   "slow": 40
+   "slow": 49
   },
   "polish4cam": {
-   "slow": 73
+   "slow": 126
+  },
+  "posemotion": {
+   "fast": 7
+  },
+  "poseperf": {
+   "slow": 27
+  },
+  "posepics": {
+   "fast": 4
   },
   "power": {
-   "fast": 123
+   "fast": 109
   },
   "powerjet": {
-   "fast": 70
+   "fast": 75
   },
   "powerrules": {
    "fast": 3
   },
   "props": {
-   "fast": 20
+   "fast": 21
+  },
+  "propsanim": {
+   "fast": 18
+  },
+  "propsthin": {
+   "fast": 38
+  },
+  "propsuse": {
+   "fast": 16
   },
   "protestsync": {
-   "slow": 315
+   "slow": 618
   },
   "purpose1": {
-   "fast": 30
+   "fast": 22
   },
   "purpose2": {
-   "fast": 12
+   "fast": 17
   },
   "purpose2c": {
-   "fast": 49
+   "fast": 50
   },
   "purpose3": {
-   "fast": 63
+   "fast": 60
   },
   "purpose3court": {
-   "fast": 12
+   "fast": 15
   },
   "purpose3pics": {
-   "slow": 807
+   "slow": 604
   },
   "purpose3pics2": {
-   "slow": 1883
+   "slow": 1755
   },
   "purpose3shop": {
-   "slow": 156
+   "slow": 257
   },
   "qa": {
    "slow": 753,
-   "fast": 154
+   "fast": 190
   },
   "qa10": {
    "slow": 320,
-   "fast": 56
+   "fast": 64
   },
   "qa11": {
    "slow": 76,
-   "fast": 15
+   "fast": 19
   },
   "qa12": {
    "slow": 120,
-   "fast": 19
+   "fast": 25
   },
   "qa13": {
    "slow": 224,
-   "fast": 57
+   "fast": 90
   },
   "qa14": {
    "slow": 641,
-   "fast": 173
+   "fast": 145
   },
   "qa15": {
    "slow": 764,
-   "fast": 178
+   "fast": 226
   },
   "qa16": {
    "slow": 82,
-   "fast": 16
+   "fast": 25
   },
   "qa17": {
    "slow": 503,
@@ -1117,27 +1525,27 @@
   },
   "qa18": {
    "slow": 628,
-   "fast": 178
+   "fast": 214
   },
   "qa19": {
    "slow": 186,
-   "fast": 45
+   "fast": 46
   },
   "qa2": {
-   "fast": 122,
+   "fast": 123,
    "slow": 582
   },
   "qa20": {
    "slow": 217,
-   "fast": 74
+   "fast": 71
   },
   "qa21": {
    "slow": 53,
-   "fast": 42
+   "fast": 60
   },
   "qa22": {
    "slow": 125,
-   "fast": 47
+   "fast": 45
   },
   "qa23": {
    "slow": 424,
@@ -1145,14 +1553,14 @@
   },
   "qa24": {
    "slow": 29,
-   "fast": 12
+   "fast": 13
   },
   "qa25": {
    "slow": 155,
-   "fast": 60
+   "fast": 70
   },
   "qa26": {
-   "fast": 58,
+   "fast": 57,
    "slow": 226
   },
   "qa26b": {
@@ -1160,32 +1568,32 @@
    "slow": 77
   },
   "qa27": {
-   "fast": 120,
+   "fast": 154,
    "slow": 334
   },
   "qa28": {
-   "fast": 67,
+   "fast": 80,
    "slow": 179
   },
   "qa3": {
    "slow": 351,
-   "fast": 58
+   "fast": 103
   },
   "qa4": {
    "slow": 139,
-   "fast": 43
+   "fast": 42
   },
   "qa5": {
    "slow": 128,
-   "fast": 26
+   "fast": 38
   },
   "qa6": {
-   "fast": 147,
+   "fast": 181,
    "slow": 1231
   },
   "qa7": {
    "slow": 522,
-   "fast": 136
+   "fast": 150
   },
   "qa8": {
    "slow": 245,
@@ -1193,15 +1601,15 @@
   },
   "qa9": {
    "slow": 835,
-   "fast": 142
+   "fast": 242
   },
   "qacar": {
    "slow": 774,
-   "fast": 174
+   "fast": 144
   },
   "qafoot": {
    "slow": 56,
-   "fast": 14
+   "fast": 19
   },
   "qafriends": {
    "slow": 890,
@@ -1213,65 +1621,65 @@
   },
   "qalaw": {
    "slow": 252,
-   "fast": 35
+   "fast": 55
   },
   "qaplaces": {
    "slow": 333,
-   "fast": 74
+   "fast": 86
   },
   "qaseam": {
    "slow": 767,
-   "fast": 167
+   "fast": 161
   },
   "qatouch": {
    "slow": 23,
-   "fast": 10
+   "fast": 12
   },
   "qatown": {
    "slow": 264,
-   "fast": 61
+   "fast": 49
   },
   "qaweekend": {
    "slow": 821,
-   "fast": 151
+   "fast": 180
   },
   "qaweekend-air": {
    "slow": 424,
-   "fast": 84
+   "fast": 111
   },
   "qaweekend-party": {
    "slow": 256,
-   "fast": 93
+   "fast": 116
   },
   "qol": {
    "slow": 297,
-   "fast": 37
+   "fast": 52
   },
   "react": {
    "fast": 72
   },
   "reactrules": {
-   "fast": 6
+   "fast": 10
   },
   "realdoors": {
-   "fast": 42
+   "fast": 46
   },
   "realdoors2": {
-   "fast": 84
+   "fast": 72
   },
   "realdoors3": {
-   "fast": 19
+   "fast": 23
   },
   "realdoors4": {
-   "fast": 13
+   "fast": 18
   },
   "realestate": {
    "slow": 661,
-   "fast": 108
+   "fast": 130
   },
   "realestatefriends": {
    "slow": 292,
-   "fast": 38
+   "fast": 61
   },
   "realestatego": {
    "fast": 25,
@@ -1281,118 +1689,205 @@
    "slow": 15,
    "fast": 12
   },
+  "realestaterent": {
+   "fast": 3
+  },
   "realestateworld": {
    "slow": 267,
-   "fast": 109
+   "fast": 107
   },
   "realestateyard": {
    "slow": 89,
-   "fast": 26
+   "fast": 43
   },
   "repairs": {
-   "fast": 205
+   "fast": 247
   },
   "rides": {
    "slow": 241,
-   "fast": 63
+   "fast": 58
   },
   "roadevents": {
    "slow": 330,
    "fast": 82
   },
   "roadpatch": {
-   "slow": 93
+   "slow": 167
   },
   "roadside": {
    "slow": 474,
-   "fast": 53
+   "fast": 101
+  },
+  "robbery": {
+   "fast": 89
+  },
+  "robbery2": {
+   "fast": 108
+  },
+  "robbery3": {
+   "fast": 98
+  },
+  "robbery4": {
+   "fast": 125
+  },
+  "robbery5a": {
+   "fast": 80
+  },
+  "robbery5c": {
+   "fast": 18
+  },
+  "robberypics": {
+   "slow": 6
+  },
+  "robberyrules": {
+   "fast": 12
   },
   "robpublic": {
-   "fast": 96
+   "fast": 59
   },
   "roll": {
-   "fast": 33
+   "fast": 64
   },
   "roll2": {
-   "fast": 97
+   "fast": 84
   },
   "roomcam": {
-   "fast": 43
+   "fast": 55
   },
   "roomdress": {
-   "slow": 65
+   "slow": 123
+  },
+  "roomground": {
+   "slow": 82
   },
   "roomlight": {
-   "slow": 210
+   "slow": 244
   },
   "roomperf": {
-   "slow": 408
+   "slow": 302
   },
   "roomsign": {
-   "fast": 68
+   "fast": 79
   },
   "roomuse": {
-   "fast": 82
+   "fast": 87
+  },
+  "route": {
+   "fast": 96
+  },
+  "routecart": {
+   "fast": 49
   },
   "safefind": {
-   "fast": 57
+   "fast": 91
   },
   "safes": {
-   "fast": 20
+   "fast": 26
   },
   "safes2": {
-   "fast": 38
+   "fast": 34
   },
   "safes3": {
    "fast": 35
   },
+  "safes5": {
+   "fast": 40
+  },
   "safeshuman": {
-   "fast": 24
+   "fast": 27
+  },
+  "scandal": {
+   "fast": 28
+  },
+  "scandalher": {
+   "fast": 15
+  },
+  "scandalrecall": {
+   "fast": 64
+  },
+  "scandalrules": {
+   "fast": 3
   },
   "schlepnav": {
-   "fast": 180
+   "fast": 275
   },
   "score": {
-   "fast": 12
+   "fast": 21
   },
   "seasons": {
    "slow": 494,
-   "fast": 112
+   "fast": 110
+  },
+  "secretary": {
+   "fast": 23
+  },
+  "secretaryclerk": {
+   "fast": 16
+  },
+  "secretarydoors": {
+   "fast": 22
+  },
+  "secretarywork": {
+   "fast": 20
+  },
+  "secrets": {
+   "fast": 16
+  },
+  "secrets2": {
+   "fast": 64
+  },
+  "secrets3": {
+   "fast": 33
+  },
+  "secrets4": {
+   "fast": 21
+  },
+  "secrets5": {
+   "fast": 25
+  },
+  "secretspics": {
+   "slow": 275
+  },
+  "secretsrules": {
+   "fast": 4
   },
   "sem": {
-   "fast": 100
+   "fast": 64
   },
   "shabbos": {
    "slow": 543,
-   "fast": 54
+   "fast": 62
   },
   "sharedhwy": {
    "fast": 218
   },
   "sharedrooms": {
-   "slow": 1138
+   "slow": 1467
   },
   "sharedtown": {
-   "fast": 68
+   "fast": 83
+  },
+  "shoplift": {
+   "fast": 45
   },
   "shoppers": {
-   "fast": 30
+   "fast": 39
   },
   "shops": {
    "slow": 1075,
-   "fast": 252
+   "fast": 200
   },
   "shops2": {
-   "fast": 43
+   "fast": 44
   },
   "shops2orders": {
-   "fast": 60
+   "fast": 49
   },
   "shops3": {
    "fast": 27
   },
   "showit": {
-   "fast": 27
+   "fast": 44
   },
   "shul": {
    "slow": 523,
@@ -1400,103 +1895,124 @@
   },
   "skip": {
    "slow": 92,
-   "fast": 36
+   "fast": 40
   },
   "soldiers": {
-   "fast": 297
+   "fast": 451
   },
   "soldiersrules": {
-   "fast": 2
+   "fast": 4
+  },
+  "stocks": {
+   "fast": 19
+  },
+  "stocksrules": {
+   "fast": 63
+  },
+  "storefrontrefuge": {
+   "fast": 35
   },
   "storefronts": {
-   "fast": 186
+   "fast": 96
   },
   "streets": {
    "slow": 411,
-   "fast": 70
-  },
-  "sweepcamera": {
-   "fast": 835
-  },
-  "sweephealth": {
-   "fast": 23
-  },
-  "sweeplogic": {
-   "fast": 32
-  },
-  "sweeplogic2": {
-   "fast": 19
-  },
-  "sweepphone": {
-   "fast": 121
-  },
-  "sweepphone2": {
-   "slow": 128
-  },
-  "sweepphone3": {
-   "fast": 83
-  },
-  "sweepphone4": {
-   "fast": 66
-  },
-  "sweepphone5": {
-   "fast": 74
-  },
-  "sweepplaces": {
-   "fast": 167
-  },
-  "sweepplaces2": {
-   "fast": 276
-  },
-  "sweepplaces3": {
-   "fast": 80
-  },
-  "sweepplaces4": {
-   "fast": 75
-  },
-  "sweeproad": {
    "fast": 89
   },
+  "sweepcamera": {
+   "fast": 697
+  },
+  "sweephealth": {
+   "fast": 46
+  },
+  "sweeplogic": {
+   "fast": 36
+  },
+  "sweeplogic2": {
+   "fast": 22
+  },
+  "sweepphone": {
+   "fast": 92
+  },
+  "sweepphone2": {
+   "slow": 263
+  },
+  "sweepphone3": {
+   "fast": 94
+  },
+  "sweepphone4": {
+   "fast": 73
+  },
+  "sweepphone5": {
+   "fast": 106
+  },
+  "sweepplaces": {
+   "fast": 206
+  },
+  "sweepplaces2": {
+   "fast": 261
+  },
+  "sweepplaces3": {
+   "fast": 82
+  },
+  "sweepplaces4": {
+   "fast": 68
+  },
+  "sweeproad": {
+   "fast": 103
+  },
   "sweeproad2": {
-   "fast": 64
+   "fast": 84
   },
   "sweeproad3": {
-   "fast": 3316
+   "fast": 2952
   },
   "talkcam": {
-   "fast": 67
+   "fast": 55
   },
   "tamper": {
-   "fast": 198
+   "fast": 150
   },
   "tamperrules": {
-   "fast": 2
+   "fast": 3
   },
   "telaviv": {
    "fast": 77
   },
+  "thieves": {
+   "fast": 114
+  },
   "together": {
-   "slow": 1173,
+   "slow": 2067,
    "fast": 147
   },
   "towhome": {
-   "fast": 213
+   "fast": 205
   },
   "towhome2": {
-   "fast": 42
+   "fast": 64
   },
   "town": {
    "slow": 3110,
    "fast": 249
   },
   "townlaps": {
-   "fast": 207
+   "fast": 198
   },
   "towntraffic": {
-   "fast": 174
+   "fast": 282
   },
   "towntraffic2": {
-   "fast": 50
+   "fast": 63
+  },
+  "trade": {
+   "slow": 282
+  },
+  "traderules": {
+   "fast": 44
+  },
+  "trafficyield": {
+   "fast": 10
   },
   "uisound": {
    "fast": 11
@@ -1507,56 +2023,65 @@
   },
   "unstuck": {
    "slow": 4759,
-   "fast": 1039
+   "fast": 838
   },
   "unstuck-air": {
    "slow": 355,
-   "fast": 65
+   "fast": 105
   },
   "unstuck2": {
    "slow": 137,
-   "fast": 41
+   "fast": 60
   },
   "usables": {
-   "fast": 29
+   "fast": 26
   },
   "usables2": {
-   "fast": 14
+   "fast": 13
   },
   "useit": {
-   "fast": 160
+   "fast": 218
   },
   "useitbus": {
-   "fast": 135
+   "fast": 161
   },
   "useithuman": {
    "fast": 22
   },
   "useitplay": {
-   "fast": 159
+   "fast": 126
   },
   "useitplay2": {
    "fast": 111
   },
   "ux": {
    "slow": 342,
-   "fast": 54
+   "fast": 58
   },
   "wadraws": {
    "slow": 104
   },
+  "walkin": {
+   "fast": 42
+  },
+  "wallst": {
+   "fast": 31
+  },
+  "wallststreet": {
+   "fast": 16
+  },
   "webfresh": {
-   "fast": 76
+   "fast": 113
   },
   "whatsnew": {
    "fast": 41
   },
   "windowmenu": {
-   "fast": 21
+   "fast": 20
   },
   "world": {
    "slow": 590,
-   "fast": 60
+   "fast": 143
   },
   "worldclock": {
    "fast": 134,
@@ -1566,16 +2091,16 @@
    "slow": 185
   },
   "worldplace": {
-   "fast": 44
+   "fast": 53
   },
   "yeshiva": {
-   "fast": 114
+   "fast": 117
   },
   "yeshiva2": {
-   "fast": 107
+   "fast": 159
   },
   "yeshivawave": {
-   "fast": 47
+   "fast": 50
   }
  }
 }

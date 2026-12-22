@@ -17,8 +17,7 @@ const D = `ctx.law._dbg`, CR = `ctx.law.crew`;
 
 module.exports = {
   name: "partners",
-  fast: false,     // (two pages on the relay keep a REAL performance.now — the party clock is built on it — and this file's flow trips on
-                   //  a real-millisecond guard under the fast clock: the old clock)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
   query: Q0,
   save2d: { totalCoins: 900, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
@@ -195,6 +194,10 @@ async function body(t, guests) {
   // (…and the pair's court clock is 22 REAL seconds: the checks in the cell below take longer than that on a slow machine
   //  ("sees the partner in the cell: timed out in lawCourt"). The same 240 s more on both clocks: their difference — what
   //  "one court clock" measures — is untouched, and the test calls court itself when the cell is done (courtT = 1 below).)
+  // (AFTER each clock has started over for the pair: while a partner is on her way in it stands at 8 s and goes back to 22 when she's
+  //  there. The guest, still one message behind, got her 240 on top of the 8: 14 s apart every night, and no drift at all)
+  for (const p of both) if (!await p.until(`(() => { const j = __lulu3d.ctx.law._dbg.jail(); return !!(j && j.crew && !j.crew.waiting && j.crew.here.length); })()`, `${p.label}: both in the cell, the court clock started over`, 60000)) return;
+  await all(p => p.frames(2));
   await all(p => p.game(`(() => { const j = ctx.law._dbg.jail(); if (j && j.phase === "cell") j.courtT += 240; return true; })()`));
   t.check("both caught together (the host's crew record)", await g(`(() => { const c = ${CR}.current(); return !!c && c.caught.length === 2; })()`), JSON.stringify(await g(`${CR}.debug.crews()`)));
   // what each courtroom will say + show (recorded from the cell on: the clock runs on real time, court can come quickly)
@@ -215,7 +218,7 @@ async function body(t, guests) {
   // one court clock: within a couple of seconds of each other
   // (the clock runs on real time with a cellmate: on a slow runner it can already have called both to court by now)
   const cts = await Promise.all(both.map(p => p.game(`(() => { const j = ctx.law._dbg.jail(); return j && ctx.state !== "lawCourt" ? j.courtT : null; })()`)));
-  if (cts.every(x => typeof x === "number")) t.check(`one court clock (${cts.map(x => x.toFixed(1)).join(" / ")} s)`, Math.abs(cts[0] - cts[1]) < 6, JSON.stringify(cts));
+  if (cts.every(x => typeof x === "number")) t.check(`one court clock (${cts.map(x => x.toFixed(1)).join(" / ")} s)`, Math.abs(cts[0] - cts[1]) < 3, JSON.stringify(cts));
   else {
     const inCourt = [];
     for (const p of both) inCourt.push(await p.until(`ctx.state === "lawCourt"`, `${p.label}: called to court`, 30000));

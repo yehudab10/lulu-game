@@ -10,6 +10,9 @@ import { current } from "../interiors/engine.js";
 import { W, worldApi } from "../pets/world.js";
 import { TUNE, HOLD, NEVER, KIND, SAY, CHEWED, ANIMAL_WORD, VOICE_LINE, L } from "./data.js";
 import { eatErrand, bleat } from "./mind.js";
+import { SAY_GOOSE, SAY_VOICE } from "./jobs-data.js";
+import { repeat } from "./parrot.js";
+import { voice } from "../farm/voices.js";
 
 const pickOf = a => a[Math.floor(Math.random() * a.length)], fits = (id, list) => list.some(p => id === p || id.startsWith(p));
 export const D = { rt: null, id: "", t: 0, kind: "", who: null, said: 0, chewAt: 0, ex: null, held: null, last: {}, seen: 0, answers: 0, log: [], wild: -1e9 };
@@ -40,11 +43,12 @@ on("interior:enter", e => { D.rt = null; D.out = ""; dropHolder(); D.into = (e &
 on("interior:exit", e => { D.out = (e && e.id) || D.id; D.rt = null; D.into = ""; });
 function enter(e) {
     const rt = current(); if (!on1() || !rt || !W.comp || !W.room || W.room.waits) return;
-    const [kind, , who] = kindOf(e.id), g = SAY[kind], sp = W.comp.sp, pool = sp === "goat" ? g.goat : g.any;
+    const [kind, , who] = kindOf(e.id), g = SAY[kind], sp = W.comp.sp, said = sp === "parrot" && !(rt.data && rt.data.V && rt.data.V.mode !== "guest") ? repeat() : null;
+    let pool = sp === "goat" ? g.goat : sp === "goose" ? SAY_GOOSE[kind] : g.any; if (said && !(pool && pool.length)) pool = [["Nu? Where were you?"]];
     if (!pool || !pool.length) return;
     // (never the same exchange twice running at one kind of place)
-    const k = kind + ":" + (sp === "goat" ? "g" : "a"); let i = Math.floor(Math.random() * pool.length); if (i === D.last[k]) i = (i + 1) % pool.length; D.last[k] = i;
-    Object.assign(D, { rt, id: e.id, kind, who, t: 0, said: 0, ex: pool[i], chewAt: sp === "goat" ? TUNE.chewAfter[0] + Math.random() * (TUNE.chewAfter[1] - TUNE.chewAfter[0]) + 4 : 0 });
+    const k = kind + ":" + (sp === "goat" || sp === "goose" ? sp : "a"); let i = Math.floor(Math.random() * pool.length); if (i === D.last[k]) i = (i + 1) % pool.length; D.last[k] = i;
+    Object.assign(D, { rt, id: e.id, kind, who, t: 0, said: 0, ex: said ? [pool[i][0], said.says, said.back] : pool[i], told: said && said.told, chewAt: sp === "goat" ? TUNE.chewAfter[0] + Math.random() * (TUNE.chewAfter[1] - TUNE.chewAfter[0]) + 4 : 0 });
 }
 const word = () => ANIMAL_WORD[W.comp.sp] || "animal", fill = t => t.replace(/\{a\}/g, word()).replace(/\{A\}/g, word()[0].toUpperCase() + word().slice(1));
 export function doorsTick(dt) {
@@ -59,8 +63,8 @@ export function doorsTick(dt) {
         const r = speaker(rt, D.who, D.t > 14); if (!r) { if (D.t > 14) D.said = 3; return; }
         D.said = 1; D.by = r; D.t = 0; D.answers++; rt.bubble(fill(D.ex[0]), r.p.obj, 2.6, {}); if (r.p.act) try { r.p.act("flinch"); } catch (e) { /* no such gesture */ }
         emit("animals:answer", { room: D.id, kind: D.kind }); D.log.push({ room: D.id, kind: D.kind, who: r.id, line: D.ex[0] }); if (D.log.length > 40) D.log.shift();
-    } else if (D.said === 1 && D.t > 2.5) { D.said = 2; D.t = 0; if (c.sp === "goat") { if (!W.errand) bleat(c); } else worldApi.voice(c.sp); rt.bubble(pickOf(VOICE_LINE[c.sp] || ["…"]), c.group, 1.4, {}); }
-    else if (D.said === 2 && D.t > 1.5) { D.said = 3; D.t = 0; const r = D.by; if (there(r)) rt.bubble(fill(D.ex[2]), r.p.obj, 3.0, {}); }
+    } else if (D.said === 1 && D.t > 2.5) { D.said = 2; D.t = 0; if (c.sp === "goat") { if (!W.errand) bleat(c); } else if (c.sp === "goose") { voice("honk", c.group); if (!W.errand) c.act("speak", 1.2); } else worldApi.voice(c.sp); if (D.ex[1]) c.act("speak", 1.6); rt.bubble(D.ex[1] || pickOf(VOICE_LINE[c.sp] || SAY_VOICE[c.sp] || ["…"]), c.group, D.ex[1] ? 2.4 : 1.4, {}); if (D.told) { D.told(); D.told = null; } }
+    else if (D.said === 2 && D.t > (D.ex[1] ? 2.4 : 1.5)) { D.said = 3; D.t = 0; const r = D.by; if (there(r)) rt.bubble(fill(D.ex[2]), r.p.obj, 3.0, {}); }
     else if (D.said === 3 && D.chewAt && (D.chewAt -= dt) <= 0) { D.chewAt = 0; paperwork(rt, c); }
 }
 /** The goat finds the paperwork: beside whoever is in charge. Whose file it was, it doesn't know. */

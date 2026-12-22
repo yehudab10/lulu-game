@@ -63,6 +63,10 @@ module.exports = {
       t.check(`${where}: beside ${who.id} she covers ≤ 35 % of the phone (or is see-through)`, c1 && (c1.cover <= 0.35 || c1.a < 0.6), JSON.stringify(c1));
       const bx = await g(BUBX);
       t.check(`${where}: the room's speech bubbles are whole on screen (no end cut off at a side)`, !bx.length, bx.join(" | "));
+      // (somebody at home walks about: in the 40 frames above res_mom had gone round to her side, and the ✋ rightly went to
+      //  the chair she was then looking at — so face them where they ARE, then ask)
+      await S.room(`(() => { const o = r.lulu.obj, p = r.byId[r.hots[${who.i}].who].p.obj.position; o.rotation.y = Math.atan2(p.x - o.position.x, p.z - o.position.z); r.vel.set(0, 0, 0); return true; })()`);
+      await t.frames(2);
       const nr = await S.room(`(() => { const L = r.lulu.obj.position, ry = r.lulu.obj.rotation.y; return { near: r.near ? r.near.id : null, all: r.hots.filter(h => !h.enabled || h.enabled(r)).map(h => { const w = h.track && h.who && r.byId[h.who], x = w ? w.p.obj.position.x : h.x, z = w ? w.p.obj.position.z : h.z, d = Math.hypot(x - L.x, z - L.z);
         return d <= h.r ? h.id + "@" + d.toFixed(2) + "/" + ((x - L.x) * Math.sin(ry) / Math.max(d, 0.01) + (z - L.z) * Math.cos(ry) / Math.max(d, 0.01)).toFixed(2) : null; }).filter(Boolean) }; })()`);
       S.log(`${where} ✋ by ${who.id}: ${JSON.stringify(nr)}`);

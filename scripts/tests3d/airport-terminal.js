@@ -252,6 +252,10 @@ async function solo(t) {
   // every hotspot is reachable (its prompt wins where it stands)
   const ids = await g(`__at.room().hots.filter(h => !h.enabled || h.enabled(__at.room())).map(h => h.id)`);
   const bad = [];
+  // (the family again: once their line is said they walk on — and for a stretch of the lap they pass right by the duty-free cart, whose ✋
+  //  is then the nearer one. Stand them still once they're clear of it: the spot asked for is theirs, not the cart's)
+  await t.until(`(() => { const r = window.__at.room(), F = r.data.family, c = r.hots.find(h => h.id === "perks:dutyfree"); if (c && !F.every(a => { const p = (a.p && a.p.obj || a.obj).position; return Math.hypot(p.x - c.x, p.z - c.z) > 4; })) return false; F.forEach(a => { a.speed = 0; }); return true; })()`, "the family clear of the duty-free cart", 60000);
+  await t.frames(2);
   for (const id of ids) { await g(`__at.at(${JSON.stringify(id)})`); await t.frames(2); const n = await g(`__at.near()`); if (n !== id) bad.push(`${id}→${n}`); }
   t.check(`all ${ids.length} hotspots reachable`, bad.length === 0, bad.join(", "));
   // ── out: the door, a soft cut, back on her feet ──

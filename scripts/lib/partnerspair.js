@@ -16,7 +16,7 @@ function pairTest(name, part, { offset = 0, coins = 500, enable = "" } = {}) {
   const Q0 = `&enable=party,foot,town,atmos,openworld,homes${enable}&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
   return {
     name,
-    fast: false,     // (two pages on the relay keep a REAL performance.now — the party clock is built on it — and this file's flow trips on
+    fast: "real",     // (two pages on the relay keep a REAL performance.now — the party clock is built on it — and this file's flow trips on
                      //  a real-millisecond guard (e.g. the emote spam guard after the auto 👋) under the fast clock: the old clock)
     viewport: { width: 640, height: 360 },      // (software WebGL: the picture's size is the wall time; nothing here reads pixels)
     query: Q0,

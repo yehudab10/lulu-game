@@ -188,7 +188,14 @@ module.exports = {
       await drive(); await tick();
       t.check("LOUD: the cops hear her 20 % farther", Math.abs(await g(`ctx.carcare.hear`) - 1.2) < 1e-6);
       const pops0 = await g(`${D}.S.popN || 0`);
-      await t.hold(7, 1); await t.frames(200); await t.hold(7, 0); await t.frames(60);
+      // (down the middle of the avenue, already rolling, nobody in the way: from the kerb, seven seconds of gas with no hand on the wheel
+      //  ended in whatever stood there that day — 0 m/s and no pops, one run in a few. The noise is what's asked for here)
+      await g(`(ctx.traffic.clear(), ctx.town.debug.place("Coney Island Ave", -100, 1.75, 12, 1), true)`);
+      await t.frames(4);
+      await t.hold(7, 1); await t.frames(60);
+      const top = await g(`ctx.car.speed`);
+      await t.hold(7, 0); await t.frames(60);
+      t.check(`she got up to speed (${top.toFixed(1)} m/s)`, top > 9);
       const pops = (await g(`${D}.S.popN || 0`)) - pops0;
       t.check("lifting off at speed: POP POP", pops >= 2, `${pops} pops at ${await g(`ctx.car.speed.toFixed(1)`)} m/s`);
       await g(`(ctx.carcare.muffler("pink", "quiet"), ctx.atmos.debug.time("night"), true)`);

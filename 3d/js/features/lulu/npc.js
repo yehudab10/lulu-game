@@ -67,7 +67,7 @@ function drawn(o) {
 // Forget the people of a scene that's gone — before the cap is read
 //  (…and anyone already shown who's out of every drawn scene right now: a town's people spawn the frame the last town's
 //  were put away — they'd find the budget still full of them and fall back to per-part people for good)
-function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.shown && !drawn(p.obj))) drop(p); }
+function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.out && !p.obj.parent) || (p.shown && !drawn(p.obj))) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB; uniform vec2 uS;
@@ -132,6 +132,8 @@ class NpcPerson extends Person {
         super(obj);
         this.look = false; this.npc = true;
         this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
+        // (taken out of the scene — sent home for the meeting, walked off: out of the budget at the next look, not 10 s of frames later)
+        this.out = false; obj.addEventListener("removed", () => { this.out = true; }); obj.addEventListener("added", () => { this.out = false; });
     }
     /** Back in the live budget (it was dropped while out of the drawn scenes) the moment a feature updates it again. */
     update(...a) {

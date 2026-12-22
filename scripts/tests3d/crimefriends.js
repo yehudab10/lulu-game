@@ -18,7 +18,7 @@ const CELL = `ctx.law._dbg.jail && ctx.law._dbg.jail() && ctx.law._dbg.jail().ph
 
 module.exports = {
   name: "crimefriends",
-  fast: false,     // (two pages on the relay keep a REAL performance.now — the party clock is built on it)
+  fast: "real",     // (two friends on the relay: core/testclock.js › REAL)
   viewport: { width: 1280, height: 720 },
   query: Q0,
   save2d: { totalCoins: 900, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
