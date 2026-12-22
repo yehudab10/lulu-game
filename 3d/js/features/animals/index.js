@@ -45,6 +45,7 @@ function wear() {
 /** A goat comes along. from: "yankel" (for the day) | "street" (for the day) | "pen" (her own: as long as she likes). at: { x, z, h } where it stands. */
 export function take(name, from = "yankel", at = null) {
     if (!isOn() || NAMES.goat.indexOf(name) < 0) return false;
+    worldApi.endErrand();
     S.g = { n: name, from, day: dayKey(), look: (GOATS[name] || {}).look || "white" }; saveSoon();
     const ok = wear(); M.hungry = 4; M.climbCd = 3; RT.street = 5;
     if (ok && at) RT.at = at;
