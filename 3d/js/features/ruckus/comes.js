@@ -66,7 +66,7 @@ const collector = () => { const a = enter(someone(5, 20), "collect", { lines: CO
 const grudge = () => { const p = someone(5, 18), a = p && join(p, COMES.grudge); if (a) { CM.S.mem.gr = Math.max(0, (CM.S.mem.gr | 0) - 1); saveSoon(); } return !!a; };
 
 // ── whose turn it is ─────────────────────────────────────────────────────
-ON.push((ev, d) => { if (ev === "hit" && CM.S && !d.defence && d.power >= 0.45) { CM.S.mem.gr = Math.min(3, (CM.S.mem.gr | 0) + 1); CM.S.mem.grT = Date.now(); } });
+ON.push((ev, d) => { if (ev === "hit" && CM.S && !d.defence && !d.unseen && d.power >= 0.45) { CM.S.mem.gr = Math.min(3, (CM.S.mem.gr | 0) + 1); CM.S.mem.grT = Date.now(); } });
 const free = () => { const G = ctx.G; return walking() && !R.mode && !R.tum && !ACT.length && !FF.on && G && G.hearts > 1 && !(G.invT > 0) && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !(ctx.foot && ctx.foot.chasing) && !(ctx.heist && (ctx.heist.robbery || ctx.heist.snatcher)); };
 /** What could come now (in this order). */
 export function options() { const S = CM.S, now = Date.now(), full = !R.gentle(), L = []; if (full && CM.tab.get() >= COMES.collect.from && now - (S.mem.col || 0) > COMES.collect.again) L.push("collect"); if (full && (S.mem.gr | 0) > 0 && now - (S.mem.grT || 0) > COMES.after) L.push("grudge"); L.push("mug"); return L; }

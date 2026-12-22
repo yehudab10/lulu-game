@@ -355,6 +355,7 @@ export function* buildTownSteps(def) {
 
     // ── street furniture: parked cars, lamps ─────────────────────────────
     const chair = def.chair && street(def.chair.street);
+    if (def.noPark && def.noPark.length) T.noPark = [...(T.noPark || []), ...def.noPark];          // (a kerb the town keeps clear: { x, z, r }, town-local)
     const parkSkip = 1 - (def.parkRate != null ? def.parkRate : 0.58);
     function lampAt(x, z, rot) {
         const lm = mergeLamps && staticOf("town_lamp");

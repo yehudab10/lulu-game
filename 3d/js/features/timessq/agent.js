@@ -26,9 +26,9 @@ export const inBox = (x, z) => Math.abs(x - BX) < CURB_M && Math.abs(x - aveX(z)
 /** The ticket: each one a day costs more than the one before. */
 function ticket(late) {
     const d = new Date().toDateString(); if (S.day !== d) { S.day = d; S.n = 0; }
-    const amount = Math.round(RULE.fine * Math.pow(RULE.grow, S.n)), tax = ctx.cityhall && ctx.cityhall.tax; S.n++; S.tickets++; AGENT.tickets++; AGENT.last = { amount, late }; saveSoon();
+    const star = !late && ctx.broadway && ctx.broadway.fine ? ctx.broadway.fine() : null, amount = Math.round(RULE.fine * Math.pow(RULE.grow, S.n) * (star ? star.by : 1)), tax = ctx.cityhall && ctx.cityhall.tax; S.n++; S.tickets++; AGENT.tickets++; AGENT.last = { amount, late }; saveSoon();
     if (tax && tax.addLine) tax.addLine("fine", L.traffic.ticket + (late ? " (by mail)" : ""), amount);
-    emit("timessq:ticket", { amount, late });
+    emit("timessq:ticket", { amount, late, star: star && star.k }); return star;
 }
 
 addPiece("agent", root => {
@@ -70,7 +70,7 @@ addPiece("agent", root => {
             } else if (A.mode === "write") {
                 A.h = Math.atan2(her.x - A.x, her.z - A.z);
                 if (!A.boxT) { if (A.k > RULE.mail && Math.random() < 0.5) { ticket(true); say(["Got your plate! Check your MAIL!"]); } else say(L.traffic.agent.away); A.mode = "back"; }
-                else if ((A.k += dt / RULE.write) >= 1) { ticket(false); if (p.act) p.act("give"); say(L.traffic.agent.done, 3); if (ctx.banter && ctx.banter.say) { const s = L.traffic.lulu[S.n % L.traffic.lulu.length]; setTimeout(() => { try { ctx.banter.say(s); } catch (e) { /* quiet */ } }, 1500); } A.mode = "back"; A.boxT = -14; }
+                else if ((A.k += dt / RULE.write) >= 1) { const star = ticket(false); if (p.act) p.act("give"); say(star ? [star.line] : L.traffic.agent.done, star ? 4 : 3); if (ctx.banter && ctx.banter.say) { const s = L.traffic.lulu[S.n % L.traffic.lulu.length]; setTimeout(() => { try { ctx.banter.say(s); } catch (e) { /* quiet */ } }, 1500); } A.mode = "back"; A.boxT = -14; }
                 p.update(dt, {}); if (A.mode === "write" && p.act && !p.acting) p.act("reach", 1.1);
             } else { if (go(POST.x, POST.z, dt, 1.7)) A.mode = "post"; p.update(dt, { walk }); if (A.boxT > RULE.go) A.mode = "walk"; }
             if (pad) pad.visible = A.mode === "write" || A.mode === "walk";

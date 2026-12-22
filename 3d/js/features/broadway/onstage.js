@@ -3,7 +3,7 @@
 // Two ways on: NOW, the short version for whoever hired the bus (her own copy of the evening: clock.js › force), or TONIGHT, the real curtain, the whole show,
 // for everybody in the house.
 import * as THREE from "three";
-import { ctx, emit, on } from "../../core/ctx.js";
+import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { dissolve } from "../../core/transition.js";
 import { payCareer } from "../careers/engine.js";
@@ -13,7 +13,7 @@ import { SHOWS, score, lenOf } from "./shows/index.js";
 import { H, PERFS } from "./data.js";
 import { Bag } from "./kit.js";
 import { WEAR } from "./wardrobe.js";
-import { pose, apply } from "./dance.js";
+import { standIn, wire } from "./friends.js";
 import { SFX, babble, applause } from "./sound.js";
 import * as C from "./career.js";
 import { PARTS, HOUSES, chart } from "./parts.js";
@@ -75,9 +75,8 @@ export async function goOn(rt, o) {
         const back = rt.lulu.obj.position.clone(), yaw = rt.lulu.obj.rotation.y; let off = null, end = null, clock = ch.segs[0][0] - 2.2, seg = 0, jump = false, hook = null, hookT = 0, quitT = 0; const segs = ch.segs.map(q => q.slice()), last = segs[segs.length - 1]; if (last[1] > S_.len - 17) last[1] = S_.len - 3.5; else segs.push([S_.len - 17, S_.len - 3.5]);      // (…and the bows)
         if (!o.real) { force.t = { show: o.show, t: clock, n }; }
         await new Promise(res => dissolve(() => { off = wear(rt.lulu, P.wear); res(); }));
-        if (o.real) tellFriends(n, o.rung);
         const play = new Play({ moments: ch.moments, mood: stage0.mood != null ? stage0.mood : 0.5, house: house.id, now: () => state().t, on: (k, m, ok) => event(rt, play, k, m, ok) });
-        B.role = { who: P.who, play, tick: dt => shadow(rt, P.who, play, dt, hook) };
+        B.role = { who: P.who, real: !!o.real, rung: o.rung, play, tick: dt => shadow(rt, P.who, play, dt) };
         B.role.t0 = 0; const cam = { s: 0 }; rt.camFn = (r, dt, snap) => camera(r, dt, snap, cam);
         await rt.runMode({
             update(r, dt, Pr) {
@@ -112,13 +111,10 @@ function event(rt, play, k, m, ok) {
     if (k === "hold") { if (ok) { B.laughT = 0; st.mood.clap = 1; applause(1.6, 0.6); } else { SFX.squeak(); B.laughT = 1.4; } }
 }
 const S_name = B => (B.st.S.cast[B.role.who] || {}).name || "Lulu";
-const TRICK = { big: "spin", dry: "still", sweet: "smile" };
-/** She stands in his place: his marks, his steps (when she's with them), his gestures. After the stage is set, every frame. */
-function shadow(rt, who, play, dt, hooked) {
-    const B = rt.data.bw, st = B.st, a = st && st.A[who], p = rt.lulu, r = B.role; if (!a) return; const q = a.p.obj, o = p.obj; rt.luluPose = {};
-    r.x = q.position.x; r.z = q.position.z; r.in = q.visible; o.position.copy(q.position); if (r.pull) { o.position.x = Math.min(9.2, r.x + r.pull); r.x = o.position.x; } o.rotation.y = q.rotation.y; o.visible = r.in || !!r.pull; q.visible = false;
-    let G = null; if (r.pull != null && r.pull > 0) G = pose("gasp", 3, 0, 1, false); else if (r.trick && (r.trick.t += dt) < 1.6) G = pose(TRICK[r.trick.k] || "still", r.trick.t * 1.9, 0, 1, false); else if (play.oops > 0 && a.w > 0) G = pose("shiver", (st.beat || 0) + 0.5, 3, 7, true); else if (a.w > 0 && a.mv) { const m = a.mv, b0 = st.beatAt(m.t0 + 0.02), b = st.beat != null && b0 != null ? st.beat - Math.round(b0) : (st.t - m.t0) * 1.7; G = pose(m.move, Math.max(0, b) * m.rate + m.off, m.i, m.n, m.flip); }
-    if (G) { const w = play.oops > 0 ? 1 : Math.max(0.3, a.w); apply(p, G, w); if (r.trick && r.trick.t < 1.6) { o.rotation.y += G.yaw; o.position.y += G.hop; } } else if (a.g && a.g !== r.g) { r.g = a.g; if (st.t - a.g.t < 1.2 && p.act) p.act(a.g.name, a.g.d); }
+/** She stands in his place: his marks, his steps (when she's with them), his gestures (friends.js › standIn). After the stage is set, every frame. */
+function shadow(rt, who, play, dt) {
+    const B = rt.data.bw, st = B.st, a = st && st.A[who], p = rt.lulu, r = B.role; if (!a) return; const q = a.p.obj; rt.luluPose = {}; r.in = q.visible;
+    standIn(st, a, p, r, play.oops > 0, dt); r.x = p.obj.position.x; r.z = p.obj.position.z; p.obj.visible = r.in || !!r.pull; q.visible = false;
     if (play.mood > 0.62) st.mood.clap = Math.max(st.mood.clap, (play.mood - 0.62) * 0.9);
 }
 export function camera(rt, dt, snap, c) {
@@ -126,9 +122,6 @@ export function camera(rt, dt, snap, c) {
     const hx = r.x != null && Math.abs(r.x) < 6 ? r.x : st.camX || 0, w = up ? 4.6 : 7.4, x = hx * (up ? 0.92 : 0.72), V = Math.max(up ? 4.4 : 3.7, w / asp); _eye.set(x * 0.35, 1.5, -2.6); _look.set(x, H.stage + 1.35 - V * (up ? 0.13 : 0.17), 8);
     const k = first || snap ? 1 : 1 - Math.exp(-dt * 4); (c.e || (c.e = _eye.clone())).lerp(_eye, k); (c.l || (c.l = _look.clone())).lerp(_look, k); cam.position.copy(c.e); const f = 2 * Math.atan(V / 2 / c.e.distanceTo(c.l)) * 180 / Math.PI; c.f = c.f ? c.f + (f - c.f) * k : f; if (Math.abs(cam.fov - c.f) > 0.01) { cam.fov = c.f; cam.updateProjectionMatrix(); } cam.lookAt(c.l); return true;
 }
-// ── friends in the house see her where that actor was ──
-const TAKEN = {}; function tellFriends(n, rung) { try { if (ctx.party && ctx.party.active) ctx.party.broadcast("bwr", n, rung); } catch (e) { /* they see both */ } }
-on("party:bc", ({ p, k, a }) => { if (k !== "bwr" || !p || !a) return; TAKEN[p.uid] = { n: a[0] | 0, r: Math.max(0, Math.min(5, a[1] | 0)) }; });
-export function taken(o, st) { for (const u in TAKEN) { const q = TAKEN[u]; if (q.n !== o.P.n) { if (q.n < o.P.n) delete TAKEN[u]; continue; } const P = PARTS[o.P.show] && PARTS[o.P.show][C.RUNGS[q.r].id]; if (P && st.A[P.who]) st.A[P.who].p.obj.visible = false; } }
+wire({ wear, hook3d });          // (friends in the house see her where that actor was: friends.js)
 export { nowS, lenOf };
 void _v;
