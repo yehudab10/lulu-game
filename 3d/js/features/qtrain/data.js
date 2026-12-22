@@ -20,7 +20,7 @@ export const LEG = { roofs: 0.27, bridge: 0.68, tunnel: 0.92 };
 
 /** The entrance on Broadway's east sidewalk (Manhattan's town-local metres): between two of the street's lamps, on the kerb
  *  side, so the walk past the shop fronts stays free. She goes down heading north, comes up heading south, toward Gelt St. */
-export const STAIR = { x: -73.1, z0: -67.7, steps: 14, run: 0.3, rise: 0.19, landing: 0.9, half: 0.75, land: -69.0 };
+export const STAIR = { x: -73.1, z0: -53.7, steps: 14, run: 0.3, rise: 0.19, landing: 0.9, half: 0.75, land: -55.0 };
 export const STATION = "BROADWAY · GELT ST";
 
 export const SAY = {

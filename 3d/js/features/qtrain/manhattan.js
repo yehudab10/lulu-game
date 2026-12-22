@@ -22,14 +22,14 @@ function river(g, R, dark, cold, out) {
     if (!dark) for (let i = 0; i < 7; i++) { const x = R() * 1024, y = 60 + R() * 60; g.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x + k * 20 - 30, y + (k % 2) * 4, 24, 8, 0, 0, 7); g.fill(); } }
     else for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + R() * 0.5})`; g.fillRect(R() * 1024, R() * 120, 1.5, 1.5); }
     // the far bank: low, hazy
-    for (let x = 0; x < 1024; x += 16) { const h = out ? 5 + R() * 9 : 2 + R() * 4; g.fillStyle = dark ? "#202B4C" : cold ? "#9FB2BF" : "#9CC0CF"; g.fillRect(x, 143 - h, 17, h + 2); if (dark && R() < 0.6) { g.fillStyle = "#FFD98A"; g.fillRect(x + 4 + R() * 8, 143 - h * 0.6, 2, 2); } }
-    const w = g.createLinearGradient(0, 143, 0, 256);
+    for (let x = 0; x < 1024; x += 16) { const h = out ? 5 + R() * 9 : 2 + R() * 4; g.fillStyle = dark ? "#202B4C" : cold ? "#9FB2BF" : "#9CC0CF"; g.fillRect(x, 155 - h, 17, h + 2); if (dark && R() < 0.6) { g.fillStyle = "#FFD98A"; g.fillRect(x + 4 + R() * 8, 155 - h * 0.6, 2, 2); } }
+    const w = g.createLinearGradient(0, 155, 0, 256);
     w.addColorStop(0, dark ? "#22345A" : cold ? "#86A3B1" : "#6DB7D3"); w.addColorStop(1, dark ? "#0E1A36" : cold ? "#4F7183" : "#2C7FA6");
-    g.fillStyle = w; g.fillRect(0, 143, 1024, 113);
-    for (let i = 0; i < 260; i++) { const y = 145 + R() * R() * 108, k = (y - 143) / 100; g.fillStyle = dark && R() < 0.35 ? `rgba(255,217,138,${0.15 + R() * 0.3})` : `rgba(255,255,255,${0.1 + R() * 0.28})`; g.fillRect(R() * 1024, y, 4 + k * 26 * R() + 3, 1 + k * 1.4); }
+    g.fillStyle = w; g.fillRect(0, 155, 1024, 101);
+    for (let i = 0; i < 260; i++) { const y = 157 + R() * R() * 96, k = (y - 155) / 100; g.fillStyle = dark && R() < 0.35 ? `rgba(255,217,138,${0.15 + R() * 0.3})` : `rgba(255,255,255,${0.1 + R() * 0.28})`; g.fillRect(R() * 1024, y, 4 + k * 26 * R() + 3, 1 + k * 1.4); }
     if (out) return;
     // the green lady (a bagel held high), on her little island
-    const x = 470, y = 146, c = dark ? "#4E8C7B" : "#6FB79F", s = dark ? "#38685C" : "#4F9480";
+    const x = 470, y = 158, c = dark ? "#4E8C7B" : "#6FB79F", s = dark ? "#38685C" : "#4F9480";
     g.fillStyle = dark ? "#2C3A3A" : "#8DA27C"; g.beginPath(); g.ellipse(x, y + 1, 34, 5, 0, 0, 7); g.fill();
     g.fillStyle = dark ? "#5A5C66" : "#C9BDA6"; g.fillRect(x - 9, y - 13, 18, 13); g.fillRect(x - 6, y - 19, 12, 7);
     g.fillStyle = c; g.beginPath(); g.moveTo(x - 5.5, y - 19); g.lineTo(x - 3, y - 37); g.lineTo(x + 3, y - 37); g.lineTo(x + 5.5, y - 19); g.fill();
@@ -122,7 +122,7 @@ function view(rt, { out, dark, cold, day }) {
     const city = layer(g => { sky(g, dark, cold); roofs(g, seeded(3), dark); }, { ...FAR, x: 7.05, clear: false });
     const water = layer(g => river(g, seeded(11), dark, cold, out), { ...FAR, x: 7, order: 1 });
     const towers = layer(g => skyline(g, seeded(out ? 5 : 9), dark), { x: 6.95, w: 22, h: 3.1, y: 0, order: 2 });
-    const ship = layer(g => boat(g, dark, out), { x: 6.9, w: 2.4, h: 1.2, y: 1.42, order: 3, size: [256, 128] });
+    const ship = layer(g => boat(g, dark, out), { x: 6.9, w: 2, h: 1, y: 1.3, order: 3, size: [256, 128] });
     const span = layer(g => steel(g, dark), { x: 3.4, w: 44, h: 4.6, y: 1.5, of: 1.6, order: 4 });
     const hole = layer(g => tunnel(g, seeded(21)), { x: 2.4, w: 60, h: 4.4, y: 1.5, of: 2.6, order: 5, clear: false });
     const stop = layer(platform, { x: 2.35, w: 40, h: 4.4, y: 1.5, of: 2, order: 6, clear: false });
@@ -134,8 +134,8 @@ function view(rt, { out, dark, cold, day }) {
         city.roll(sx * 0.055); water.roll(sx * 0.006); span.roll(sx * 0.5); hole.roll(sx * 0.6);
         city.show(br < 1 ? 1 : 0); water.show(tn < 1 ? br : 0);
         // the skyline comes up out of the river as she crosses (and sinks back into it on the way home)
-        const k = clamp((p - a) / (b - a)), s = 0.3 + 0.95 * k * k, on = tn < 1 ? clamp((p - a - 0.02) / 0.05) : 0;
-        towers.show(on); towers.each(m => { m.scale.set(s, s, 1); m.position.y = 1.86 + 1.55 * s; }); towers.at(-7 + k * 4);
+        const k = clamp((p - a) / (b - a)), s = 0.17 + 0.5 * Math.pow(k, 1.6), on = tn < 1 ? clamp((p - a - 0.02) / 0.05) : 0;
+        towers.show(on); towers.each(m => { m.scale.set(s, s, 1); m.position.y = 1.49 + 1.55 * s; }); towers.at(-7 + k * 4);
         ship.show(on); ship.at(dir * (6 - (out ? k : 1 - k) * 15));
         // the steel slides in from ahead, the tunnel's mouth after it, the platform last, slowing down
         span.show(br > 0 && tn < 1 ? 1 : 0); span.at((1 - ease(br)) * 44);

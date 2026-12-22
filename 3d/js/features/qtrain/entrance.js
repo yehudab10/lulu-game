@@ -22,8 +22,8 @@ function boards() {
     for (const [y, a, b] of [[0, STATION, "SUBWAY"], [256, "Q  to BROOKLYN", "Avenue J · Avenue M · Kings Hwy"]]) {
         g.fillStyle = "#121212"; g.fillRect(0, y, 1024, 256); g.fillStyle = "#FFFFFF"; g.fillRect(0, y + 20, 1024, 7);
         bullet(118, y + 142, 84);
-        g.fillStyle = "#FFFFFF"; g.textAlign = "left"; g.font = `700 ${y ? 78 : 74}px Arial, sans-serif`; g.fillText(y ? "to BROOKLYN" : a, 232, y + 116, 770);
-        g.fillStyle = y ? "#D7D7D7" : "#8FD6A8"; g.font = "600 46px Arial, sans-serif"; g.fillText(b, 232, y + 190, 770);
+        g.fillStyle = "#FFFFFF"; g.textAlign = "left"; g.font = `700 ${y ? 78 : 74}px Arial, sans-serif`; g.fillText(y ? "to BROOKLYN" : a, 232, y + 116, 730);
+        g.fillStyle = y ? "#D7D7D7" : "#8FD6A8"; g.font = "600 46px Arial, sans-serif"; g.fillText(b, 232, y + 190, 730);
     }
     const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;
@@ -42,13 +42,14 @@ export function build() {
         const y = -(i + 1) * S.rise, z = S.z0 + i * S.run;
         D.quad([-h, y, z + S.run], [h, y, z + S.run], [h, y, z], [-h, y, z], tone("#A7A39A", y));                       // the tread
         D.quad([-h, y + 0.004, z + 0.06], [h, y + 0.004, z + 0.06], [h, y + 0.004, z], [-h, y + 0.004, z], tone("#F2C230", y * 0.6));
-        D.quad([h, y, z], [h, y + S.rise, z], [-h, y + S.rise, z], [-h, y, z], tone("#7D7A72", y), true);                // the riser
+        const top = y + S.rise + (i ? 0 : 0.08);                       // (the first one closes up to the lid)
+        D.quad([h, y, z], [h, top, z], [-h, top, z], [-h, y, z], tone("#7D7A72", y), true);                // the riser
     }
     D.quad([-h, FLOOR, Z2], [h, FLOOR, Z2], [h, FLOOR, Z1], [-h, FLOOR, Z1], tone("#8D8A80", FLOOR));
     const wall = (y0, y1, c) => { const m = (y0 + y1) / 2;
         for (const s of [-1, 1]) D.quad([s * h, y0, S.z0], [s * h, y0, Z2], [s * h, y1, Z2], [s * h, y1, S.z0], tone(c, m), true);
         D.quad([-h, y0, Z2], [h, y0, Z2], [h, y1, Z2], [-h, y1, Z2], tone(c, m), true); };
-    for (let y = FLOOR; y < -0.01; y += 0.38) wall(y, Math.min(0.06, y + 0.38), "#F1ECDE");
+    for (let y = FLOOR; y < 0.05; y += 0.38) wall(y, Math.min(0.14, y + 0.38), "#F1ECDE");
     for (let y = FLOOR + 0.19; y < 0; y += 0.19) for (const s of [-1, 1]) D.quad([s * (h - 0.004), y, S.z0], [s * (h - 0.004), y, Z2], [s * (h - 0.004), y + 0.012, Z2], [s * (h - 0.004), y + 0.012, S.z0], tone("#CFC8B6", y), true);
     for (const s of [-1, 1]) D.quad([s * (h - 0.006), -0.62, S.z0], [s * (h - 0.006), -0.62, Z2], [s * (h - 0.006), -0.46, Z2], [s * (h - 0.006), -0.46, S.z0], "#1F6B4F", true);
     // the passage: warm light, a green frame
@@ -59,11 +60,12 @@ export function build() {
     for (const s of [-1, 1]) D.stick(s * (h - 0.07), 0.85, S.z0, s * (h - 0.07), FLOOR + 0.9, Z1, 0.045, "#D8B24A");
     const well = new THREE.Mesh(own(D.geometry()), own(new THREE.MeshBasicMaterial({ vertexColors: true }))); well.name = "QWell"; well.renderOrder = FIRST; grp.add(well);
     const lid = new THREE.Mesh(own(new THREE.PlaneGeometry(h * 2, Z2 - S.z0)), own(new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })));
-    lid.rotation.x = -Math.PI / 2; lid.position.set(0, 0.07, (S.z0 + Z2) / 2); lid.renderOrder = FIRST + 2; lid.name = "QLid"; grp.add(lid);
+    lid.rotation.x = -Math.PI / 2; lid.position.set(0, 0.052, (S.z0 + Z2) / 2); lid.renderOrder = FIRST + 2; lid.name = "QLid"; grp.add(lid);
     // ── on the street: a stone kerb round three sides, the railings, two posts with their globes, the board across ──
-    const st = "#A39D90", iron = "#1E5A41", dk = "#174733", o = h + 0.22, zb = Z2 + 0.22;
+    const st = "#A39D90", iron = "#2C7D5B", dk = "#1F5C43", o = h + 0.22, zb = Z2 + 0.22;
     for (const s of [-1, 1]) { G.box(Math.min(s * h, s * o), Math.max(s * h, s * o), 0, 0.26, S.z0, zb, st); G.box(Math.min(s * (h - 0.02), s * (o + 0.03)), Math.max(s * (h - 0.02), s * (o + 0.03)), 0.26, 0.32, S.z0 - 0.03, zb + 0.03, "#BDB7A9"); }
     G.box(-o, o, 0, 0.26, Z2, zb, st); G.box(-o - 0.03, o + 0.03, 0.26, 0.32, Z2 - 0.02, zb + 0.03, "#BDB7A9");
+    G.box(-h, h, 0, 0.065, S.z0 - 0.24, S.z0 + 0.015, "#BDB7A9");                    // (the sill at the top step)
     const rx = h + 0.11, zr = Z2 + 0.11, bar = (x, z) => G.box(x - 0.013, x + 0.013, 0.32, 1.12, z - 0.013, z + 0.013, iron);
     for (const s of [-1, 1]) {
         for (const y of [0.42, 1.12]) G.box(s * rx - 0.03, s * rx + 0.03, y, y + 0.05, S.z0, zr, dk);

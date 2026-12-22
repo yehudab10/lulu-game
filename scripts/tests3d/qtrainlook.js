@@ -4,7 +4,7 @@
 const path = require("path");
 const SHOTS = !!process.env.QT_SHOTS, UP = !!process.env.QT_UPRIGHT, ONLY = process.env.QT_ONLY ? new RegExp(process.env.QT_ONLY) : null;
 module.exports = {
-  name: "qtrainlook", fast: !SHOTS, viewport: UP ? { width: 390, height: 844 } : { width: 960, height: 540 }, deviceScaleFactor: SHOTS ? 2 : 1,
+  name: "qtrainlook", fast: !SHOTS, viewport: UP ? { width: 390, height: 844 } : { width: 960, height: 540 }, deviceScaleFactor: +process.env.QT_DSF || (SHOTS ? 2 : 1),
   query: "&enable=town,useit,foot,homes,atmos,cars,manhattan,wallst,qtrain,interiors,pins,world",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.QT_TIER || "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -20,11 +20,11 @@ module.exports = {
     await t.frames(40); await snap("street");
     for (const [when, w] of [["day", "noon"], ["night", "night"]]) {
       await time(w); await t.frames(20);
-      await cam(`entrance-${when}`, [-68.6, 2.4, -73.4], [-73.1, 1.2, -66.2], 20);
-      await cam(`stairs-${when}`, [-73.1, 3.3, -71.8], [-73.1, -0.9, -64.9]);
-      await cam(`across-${when}`, [-84.5, 2.0, -71], [-73, 1.6, -65.5]);
+      await cam(`entrance-${when}`, [-68.6, 2.4, -59.4], [-73.1, 1.2, -52.2], 20);
+      await cam(`stairs-${when}`, [-73.1, 3.3, -57.8], [-73.1, -0.9, -50.9]);
+      await cam(`across-${when}`, [-84.5, 2.0, -57], [-73, 1.6, -51.5]);
     }
-    await time("noon"); await cam("far-day", [-80, 3.2, -96], [-73, 2.4, -60], 12, 42); await cam("back-day", [-70.6, 2.2, -56.5], [-73.4, 0.9, -66]);
+    await time("noon"); await cam("far-day", [-80, 3.2, -84], [-73, 2.4, -46], 12, 42); await cam("back-day", [-70.6, 2.2, -42.5], [-73.4, 0.9, -52]);
     await g(`(window.__cam = null, true)`); await t.frames(10);
     if (!ONLY || ONLY.test("up")) { await g(`(ctx.qtrain.debug.E.up(), true)`); await snap("up-1", 30); await snap("up-2", 30); await snap("up-3", 25); await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "up on the street", 20000); }
     if (!ONLY || ONLY.test("down")) { await g(`(ctx.qtrain.debug.E.down(), true)`); await snap("down-1", 24); await snap("down-2", 40); await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "down the stairs", 20000); }

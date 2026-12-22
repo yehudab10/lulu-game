@@ -84,6 +84,8 @@ function standAt(x, z, h, line) {
 export function makeLine(L) {
     const Q = { to: null, key: "", exitS: null, n: 0, last: null, err: null }, CAR = { rt: null };
     const log = (what, e) => { Q.err = String(e && e.stack || e); console.error(`[q:${L.id}] ${what}`, e); };
+    /** She came by train on purpose: no "find a car to borrow" (Coney's own index.js keeps the park free of it). */
+    const quiet = () => { const F = L.takesCar && footF(); if (F && F.goal) F.goal = ""; };
     let going = false;
     /** Put her at the far end on foot (`where`: the line's own named spots) → a promise of true. */
     async function go(where) {
@@ -99,6 +101,7 @@ export function makeLine(L) {
                 if (!ctx.town.enter({ town: L.far.town, at: { x: w.x, z: w.z, h: w.h || 0 }, speed: 0 })) return false;
             }
             const ok = standAt(w.x, w.z, w.h || 0, pick(L.say.arrive));
+            quiet();
             ctx.car.place(L.far.away.x, L.far.away.z, 0);            // (the car she isn't in: far past the city's edge)
             return ok;
         } catch (e) { log("go", e); return false; } finally { going = false; }
@@ -119,6 +122,7 @@ export function makeLine(L) {
             const s = S.ST.list.find(q => q.name === L.ride.stop) || S.ST.list[0];
             const x = s.door.x + Math.sin(s.face) * 1.2, z = s.door.z + Math.cos(s.face) * 1.2;
             const ok = standAt(x, z, s.face, pick(L.say.home));
+            quiet();
             ctx.car.place(L.far.away.x, L.far.away.z, 0);
             return ok;
         } catch (e) { log("home", e); return false; } finally { going = false; }
@@ -134,7 +138,7 @@ export function makeLine(L) {
         behind(W[0], async () => {
             const I = ctx.interiors[L.room.id];
             try { await I.warm(); } catch (e) { /* the loading path */ }
-            I.enter({ to, exit: () => behind(W[1], () => off(to)) });
+            I.enter({ to, exit: () => { if (Q.to) behind(W[1], () => off(to)); } });
             const t0 = performance.now();
             const lift = () => { const r = current(); if ((r && r.ready) || performance.now() - t0 > 20000 || ctx.state !== "interior") cardHide(); else requestAnimationFrame(lift); };
             requestAnimationFrame(lift);
@@ -142,7 +146,9 @@ export function makeLine(L) {
     }
     async function off(to) {
         const out = to !== "home";
+        const n = Q.n;
         let ok = out ? await go() : await goHome(), at = to;
+        if (!Q.to || Q.n !== n) return;                       // (a new day began meanwhile)
         // (never stuck: the far end couldn't be put up → back out at the station in Midwood; the city couldn't → the far end again)
         if (!ok) { console.warn(`[q:${L.id}] the ride's far end failed:`, to, Q.err); at = out ? "home" : L.id; ok = out ? await goHome() : await go(); }
         Q.to = null; Q.last = { to, ok };
@@ -219,6 +225,10 @@ export function makeLine(L) {
         if (!ctx.foot || !ctx.foot.addSpot) return;
         ctx.foot.addSpot({ id: L.room.id, r: 6, pos: find, label: () => (spot && spot.to === "home" ? L.ride.homeLabel : L.ride.label), act });
     });
+
+    // (the title, a new day: a ride broken off is over — the next train runs as ever)
+    const reset = () => { if (!Q.to) return; Q.to = null; WAIT.fn = null; cardHide(); };
+    on("title", reset); on("run:start", reset);
 
     carRoom(L, Q, CAR);
     const line = { L, Q, CAR, board, find, outbound, go, goHome };
