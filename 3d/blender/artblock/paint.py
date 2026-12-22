@@ -203,6 +203,8 @@ if __name__ == "__main__":
     F = dict(brick=brick, paving=paving, asphalt=asphalt, stone=stone, awning=awning, panel=panel, cornice=cornice, shutter=shutter, roof=roof, paint=paint, leaves=leaves, bark=bark, iron=iron)
     for k, (x, y, w, h, mw, mh) in BANDS.items():
         rgb, al = F[k](w, h); A[y:y + h, x:x + w, :3] = np.clip(rgb, 0, 1); A[y:y + h, x:x + w, 3] = np.clip(al, 0, 1)
+    import paint_misc
+    for k, f in paint_misc.ALL.items(): x, y, w, h = PICS[k]; A[y:y + h, x:x + w] = f()
     if pics:
         for k, (x, y, w, h) in PICS.items():
             f = os.path.join(pics, k + ".png")

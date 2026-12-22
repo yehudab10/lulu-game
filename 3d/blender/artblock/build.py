@@ -9,8 +9,12 @@ if "atlas" in ONLY:
     im = Image.open(png); im.save(os.path.join(OUT, "artblock_atlas.webp"), quality=86, method=6, exact=True); im.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, "artblock_atlas_lo.webp"), quality=86, method=6, exact=True)
     print("atlas", os.path.getsize(os.path.join(OUT, "artblock_atlas.webp")) // 1024, "KB, half", os.path.getsize(os.path.join(OUT, "artblock_atlas_lo.webp")) // 1024, "KB")
 if "kit" in ONLY:
-    import bpy, kit, store; t = time.time(); nodes = []
-    for f in (store.storeA, store.storeB, store.storeC, store.roller, store.papered, *(lambda k=k: store.leaf(k) for k in range(4))): m = f(); st = m.name.startswith("store"); nodes.append((m.name, m, kit.occlusion(m) if st else [1] * len(m.P), kit.lampglow(m, store.LAMPS[m.name]) if st else [0] * len(m.P)))
+    import bpy, kit, store, street; t = time.time(); nodes = []; one = lambda m: [1] * len(m.P); dark = lambda m: [0] * len(m.P)
+    for f in (store.storeA, store.storeB, store.storeC): m = f(); nodes.append((m.name, m, kit.occlusion(m), kit.lampglow(m, store.LAMPS[m.name])))
+    m = street.pizza(); nodes.append((m.name, m, kit.occlusion(m), kit.lampglow(m, street.PLAMPS)))
+    for m in (store.roller(), store.papered(), *(store.leaf(k) for k in range(4)), street.road(-66.9, -4.6), street.gap(), *street.walks()): nodes.append((m.name, m, one(m), dark(m)))
+    for m in (street.kerb(), street.lamp(), street.hydrant(), street.mailbox(), street.bench(), street.basket(), street.crates(), *(street.car(s, f) for s in street.CARS for f in (False, True))): nodes.append((m.name, m, kit.occlusion(m, reach=1.1, k=.85), dark(m)))
+    for m in (street.tree("tree", 1, 1), street.tree("tree2", 2, 1), street.tree("tree_far", 1, 0)): nodes.append((m.name, m, kit.occlusion(m, reach=2.2, k=.8), dark(m)))
     kit.glb(os.path.join(OUT, "artblock_kit.glb"), nodes); print("%.1f s" % (time.time() - t))
 if "people" in ONLY:
     import bpy, numpy as np, kit, people; from PIL import Image

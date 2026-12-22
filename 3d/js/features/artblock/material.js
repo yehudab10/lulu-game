@@ -5,14 +5,14 @@
 // a 6 × 2.4 × 3.4 m box, looked up in one picture of that room, with a row of goods floating just behind the glass.
 import * as THREE from "three";
 
-export const U = { night: { value: 0 }, sky: { value: new THREE.Color("#9fd4fa") }, street: { value: new THREE.Color("#8d6f5e") }, signs: { value: null }, time: { value: 0 }, wet: { value: 0 } };
+export const U = { night: { value: 0 }, sky: { value: new THREE.Color("#9fd4fa") }, street: { value: new THREE.Color("#8d6f5e") }, signs: { value: null }, time: { value: 0 }, wet: { value: 0 }, her: { value: new THREE.Vector3(0, -99, 0) } };
 const ATLAS = 2048;
 
-export function blockMaterial(map) {
+export function blockMaterial(map, leaf = false) {
     const m = new THREE.MeshLambertMaterial({ map });
-    m.name = "Artblock";
+    m.name = leaf ? "ArtblockLeaf" : "Artblock";
     m.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, { abNight: U.night, abSky: U.sky, abStreet: U.street, abSigns: U.signs, abTime: U.time, abWet: U.wet });
+        Object.assign(sh.uniforms, { abNight: U.night, abSky: U.sky, abStreet: U.street, abSigns: U.signs, abTime: U.time, abWet: U.wet, abHer: U.her });
         sh.vertexShader = sh.vertexShader
             .replace("#include <common>", `#include <common>
 attribute vec4 acol; attribute vec4 aks; uniform float abTime;
@@ -26,7 +26,7 @@ vAw = (modelMatrix * vec4(transformed, 1.0)).xyz; vAn = normalize(mat3(modelMatr
 if (aks.x > 6.5) gl_Position.z -= 0.00035 * gl_Position.w;`);
         sh.fragmentShader = sh.fragmentShader
             .replace("#include <common>", `#include <common>
-uniform float abNight; uniform vec3 abSky; uniform vec3 abStreet; uniform sampler2D abSigns; uniform float abWet;
+uniform float abNight; uniform vec3 abSky; uniform vec3 abStreet; uniform sampler2D abSigns; uniform float abWet; uniform vec3 abHer;
 varying vec4 vAc; varying vec4 vAk; varying vec3 vAw; varying vec3 vAn;
 vec3 abGlow;`)
             .replace("#include <map_pars_fragment>", `#include <map_pars_fragment>
@@ -57,6 +57,7 @@ vec3 abRoom(vec2 uvm, vec3 V, vec3 N, float room, float goods, out float inside)
     inside = 1.0; return c;
 }`)
             .replace("#include <map_fragment>", `
+${leaf ? `{ vec3 ax = abHer - cameraPosition; float L = length(ax); ax /= max(L, 0.01); vec3 d = vAw - cameraPosition; float t = clamp(dot(d, ax), 0.0, L); float o = length(d - ax * t); float k = min(smoothstep(0.7, 1.9, o), smoothstep(1.6, 3.4, length(d))); if (k < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; }` : ""}
 float abK = floor(vAk.x + 0.5); abGlow = vec3(0.0);
 vec3 abV = normalize(vAw - cameraPosition), abN = normalize(vAn); float abF = 0.05 + 0.55 * pow(1.0 - clamp(-dot(abV, abN), 0.0, 1.0), 3.0);
 vec4 abT = abK == 5.0 ? texture2D(abSigns, vMapUv) : (abK == 2.0 || abK == 4.0) ? vec4(1.0) : texture2D(map, vMapUv);
@@ -73,7 +74,7 @@ if (abK == 2.0) {
 } else if (abK == 4.0) { diffuseColor.rgb = vAc.rgb * 0.8; abGlow = vAc.rgb * (0.10 + 1.25 * abNight); }
 else {
     diffuseColor.rgb = abT.rgb * mix(vec3(1.0), abK == 5.0 ? vec3(1.0) : vAc.rgb, abK == 5.0 ? 0.0 : abT.a) * abAO;
-    if (abK == 3.0) abGlow = abMirror(abV, abN) * abF * (1.0 - 0.6 * abNight);
+    if (abK == 3.0) { vec3 mr = abMirror(abV, abN); mr = mix(vec3(dot(mr, vec3(0.33))), mr, 0.45); abGlow = mr * (abF * 0.8 + 0.03) * (1.0 - 0.6 * abNight); }
     if (abK > 6.5 && abWet > 0.01) { diffuseColor.rgb *= 1.0 - 0.38 * abWet; abGlow = abMirror(abV, abN) * (0.10 + abF) * abWet * 0.8; }
 }
 /* the light the street gives back: warm from the pavement, more under a low sun's shade - the town's hemisphere alone left the shady side of the avenue near black */
@@ -81,6 +82,6 @@ if (abK != 2.0) abGlow += diffuseColor.rgb * vec3(0.30, 0.26, 0.24) * (0.75 - 0.
 abGlow += diffuseColor.rgb * vec3(1.0, 0.70, 0.40) * (vAk.z / 255.0) * abNight * 1.5 + (abK == 5.0 ? abT.rgb * abNight * 0.42 : vec3(0.0));`)
             .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += abGlow;");
     };
-    m.customProgramCacheKey = () => "artblock1";
+    m.customProgramCacheKey = () => leaf ? "artblock2leaf" : "artblock2";
     return m;
 }

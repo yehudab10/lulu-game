@@ -3,8 +3,8 @@ import { ctx } from "../../core/ctx.js";
 export function makePanel({ AB, flip }) {
     if (document.getElementById("artPanel")) return;
     const css = document.createElement("style");
-    css.textContent = `#artPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;align-items:center;font:700 13px/1 Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-#artPanel button{min-height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(22,20,32,.74);color:#fff;font:inherit;touch-action:manipulation;cursor:pointer}#artPanel button.on{background:#e91e63}#artPanel .fps{padding:0 8px;color:#fff;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}`;
+    css.textContent = `#artPanel{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(100px + env(safe-area-inset-top));z-index:9999;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center;font:700 13px/1 Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#artPanel button{min-height:36px;padding:0 12px;border:0;border-radius:12px;background:rgba(22,20,32,.74);color:#fff;font:inherit;touch-action:manipulation;cursor:pointer}#artPanel button.on{background:#e91e63}#artPanel .fps{padding:0 8px;color:#fff;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}`;
     document.head.appendChild(css);
     const box = document.createElement("div"); box.id = "artPanel"; document.body.appendChild(box);
     const btn = (t, fn) => { const b = document.createElement("button"); b.textContent = t; b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); fn(); paint(); }); for (const n of ["pointerdown", "touchstart"]) b.addEventListener(n, e => e.stopPropagation(), { passive: true }); box.appendChild(b); return b; };
